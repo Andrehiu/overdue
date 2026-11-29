@@ -758,6 +758,46 @@ async function menusFlow(name, opts) {
       }
       await page.click(`#${id} [data-act=${back}]`); await page.waitForTimeout(250);
     }
+    // v1.18.0 Book Bag: hidden until wing 1 is cleared; then a one-time card; shop and story bag row fit and read well
+    {
+      const hidden = await page.evaluate(() => { __overdue.setProgress({ fines: 1000, unlocked: 1, best: { 1: 3 }, cleared: [] }); return { row: !document.getElementById('bagRow') || document.getElementById('bagRow').hidden }; });
+      record(area, 'v1.18.0: bag hidden before wing 1 is cleared', hidden.row);
+      await page.evaluate(() => { __overdue.setProgress({ fines: 1000, lifetime: 1000, unlocked: 2, best: { 1: 7 }, cleared: [1], kits: { cart: true, badge: true, coat: true }, straps: 1, bag: ['cart'] }); localStorage.setItem('overdue.tips.v1', JSON.stringify({ seen: ['a2hs-off', 'whatsnew-1.17.0'] })); });
+      await page.reload(); await page.waitForTimeout(2200);
+      const card = await page.evaluate(() => { const c = document.getElementById('bagUnlock'); const r = c.querySelector('.nudge-card').getBoundingClientRect(); return { shown: !c.hidden, text: c.textContent, inside: r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth }; });
+      record(area, 'v1.18.0: one-time "Book Bag unlocked" card shows, fits the screen', card.shown && /pack one kit/i.test(card.text) && card.inside, card.text.slice(0, 50));
+      await shot(page, `${name}-bag-unlock-card`);
+      await page.click('#btnBagOk'); await page.waitForTimeout(200);
+      await page.reload(); await page.waitForTimeout(2200);
+      record(area, 'v1.18.0: the card never shows twice', await page.evaluate(() => document.getElementById('bagUnlock').hidden));
+      await page.click('#title [data-act=shop]'); await page.waitForTimeout(300);
+      await page.click('#shop [data-act=bag]'); await page.waitForTimeout(300);
+      await shot(page, `${name}-menu-bag`);
+      const bagBad = await page.evaluate(`(${FIT_CHECK})('bag')`);
+      record(area, 'v1.18.0: Book Bag shop fits without scrolling', !bagBad.length, bagBad.join('; '));
+      const bagRow = await check('bag');
+      record(area, 'v1.18.0: Book Bag bottom buttons on screen', !bagRow.length, bagRow.join(', '));
+      const lum = await page.evaluate(`(${LUM})(getComputedStyle(document.querySelector('#bagList strong')).color)`);
+      const lum2 = await page.evaluate(`(${LUM})(getComputedStyle(document.querySelector('#bagList small')).color)`);
+      record(area, 'v1.18.0: Book Bag text readable (name, gain)', lum > 0.5 && lum2 > 0.4, `luminance ${lum.toFixed(2)} / ${lum2.toFixed(2)}`);
+      await page.click('#bagList button[data-kit=lantern]'); await page.waitForTimeout(200);
+      const bought = await page.evaluate(() => ({ owned: __overdue.progress.kits.lantern, fines: __overdue.progress.fines, saved: JSON.parse(localStorage.getItem('overdue.progress.v1')) }));
+      record(area, 'v1.18.0: buying a kit spends fines and saves both in one write', bought.owned === true && bought.fines === 940 && bought.saved.kits.lantern === true && bought.saved.fines === 940, JSON.stringify([bought.fines, bought.saved.fines]));
+      await page.click('#bag [data-act=bagback]'); await page.waitForTimeout(200);
+      await page.click('#shop [data-act=shopback]'); await page.waitForTimeout(250);
+      await page.click('#title [data-act=story]'); await page.waitForTimeout(400);
+      await shot(page, `${name}-menu-story-bag`);
+      const sRow = await page.evaluate(() => { const r = document.getElementById('bagRow'); return { shown: !r.hidden && r.offsetParent !== null, slots: r.querySelectorAll('.bag-slot').length, info: document.getElementById('bagInfo').textContent }; });
+      record(area, 'v1.18.0: story screen shows the bag row with 2 slots (1 strap)', sRow.shown && sRow.slots === 2, JSON.stringify(sRow).slice(0, 90));
+      const sFit = await page.evaluate(`(${FIT_CHECK})('story')`);
+      record(area, 'v1.18.0: story screen with the bag row fits without scrolling', !sFit.length, sFit.join('; '));
+      const sBad2 = await check('story');
+      record(area, 'v1.18.0: story buttons on screen with the bag row', !sBad2.length, sBad2.join(', '));
+      await page.click('#bagSlots .bag-slot:nth-child(2)'); await page.waitForTimeout(150);
+      const packed = await page.evaluate(() => __overdue.progress.bag);
+      record(area, 'v1.18.0: tapping an empty slot packs the next kit you own (and saves)', packed.length === 2 && packed[0] === 'cart', packed.join(','));
+      await page.click('#story [data-act=back]'); await page.waitForTimeout(250);
+    }
     // v1.14.0: a finished run is logged to overdue.runs.v1; Settings -> Share stats makes an OVS1: code (box shown when the clipboard is refused) and still fits
     {
       const rlog = await page.evaluate(() => { const O = __overdue; localStorage.removeItem('overdue.runs.v1'); O.startRun('story', 1); O.drive(true); O.player.hp = 1; O.player.inv = 0; O.die(); O.stepN(1500); O.drive(false);

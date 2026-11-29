@@ -34,6 +34,9 @@ const RUNS = Math.max(1, Number(arg('runs', 20)));
 const WINGS = arg('wings', WINGS_TESTED.join(',')).split(',').map(Number).filter((n) => n >= 1 && n <= WINGS_ALL);
 const PICKED = arg('policies', POLICIES.join(',')).split(',').filter((p) => POLICIES.includes(p) || EXTRA_POLICIES.includes(p));
 const RENOS = arg('renos', 'both') === 'both' ? ['none', 'half'] : arg('renos', 'both').split(',').filter((r) => RENO_PRESETS.includes(r));
+// v1.18.0 Book Bag: --kits=none,k1,k3 packs a fixed bag on top of each Renovation preset (labels read "max+k1"). k1 = Returns Cart; k3 = Returns Cart + Shush Badge + Bookend Brace.
+const KIT_BAGS = { none: [], k1: ['cart'], k3: ['cart', 'badge', 'brace'] };
+const KITS_ARG = arg('kits', '').split(',').filter((k) => k in KIT_BAGS);
 const CURSED = arg('cursed', 'take');   // Mystery Shelf cursed book: take | walk
 const FORCE = parseForce(arg('force-perks', ''));
 const BAN = arg('ban-perks', '').split(',').filter((x) => /^[a-z_]+$/.test(x));   // bot only: never pick these (baseline runs, e.g. no orbit)
@@ -51,6 +54,15 @@ const saves = {
   p65: normalizeProgress({ unlocked: WINGS_ALL, reno: Object.fromEntries(RENOVATIONS.map((r) => [r.id, r.max <= 1 ? 0 : Math.round(r.max * 0.65)])) }),
   max: normalizeProgress({ unlocked: WINGS_ALL, reno: Object.fromEntries(RENOVATIONS.map((r) => [r.id, r.max])) }),   // every Renovation at its top tier
 };
+
+if (KITS_ARG.length) {
+  const base = RENOS.slice(); RENOS.length = 0;
+  for (const r of base) for (const k of KITS_ARG) {
+    const bag = KIT_BAGS[k];
+    saves[`${r}+${k}`] = normalizeProgress({ ...saves[r], kits: Object.fromEntries(bag.map((id) => [id, true])), straps: Math.max(0, bag.length - 1), bag });
+    RENOS.push(`${r}+${k}`);
+  }
+}
 
 await rm(OUT, { recursive: true, force: true });
 await mkdir(SITE, { recursive: true });

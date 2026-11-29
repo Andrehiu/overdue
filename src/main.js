@@ -21,7 +21,8 @@ import { actOf, WINGS_PER_ACT, WINGS, roomsIn, bossRoom, eliteRoom, SURVIVE_SECO
 import { DOORS, soleDoor, doorOffer, applyDoor, doorReward, mysteryPrize, rarePick } from './doors.js';
 import { GUIDE_FLAG, UNLOCK_FLAG, MENUS, unlockToast, hasPlayed, unlockedMenus, newUnlocks, shouldGuide, GUIDE_BEATS, guidePrompt, WHATS_NEW, whatsNewAction, whatsNewFlag, badgeFlag, badgedCards } from './newplayer.js';
 import { BACKUP_KEYS, encodeBackup, decodeBackup, describeBackup } from './backup.js';
-import { PROGRESS_KEY, RENOVATIONS, normalizeProgress, applyRenovations, runBonuses, recordRun, level, nextCost, canBuy, buy, renoText } from './meta.js';
+import { PROGRESS_KEY, RENOVATIONS, normalizeProgress, applyRenovations, runBonuses, recordRun, level, nextCost, canBuy, buy, renoText, bagUnlocked, slots, strapCost, buyKit, buyStrap, toggleBag } from './meta.js';
+import { KITS, kitById, applyKits, bagFlags, braceWeight, stampCards, applyStamp, coatHeals, kitField, cleanKitField, activeKits } from './kits.js';
 
 // ======================================================================
 // Setup, settings, content
@@ -323,6 +324,7 @@ const game = {
   owned: {}, noHitWave: true, clearT: 0, boss: null, deathT: 0, waveT: 0, surviveT: 0, ammoT: 0, ammo: null,
   mode: 'endless', wingN: 1, diff: null, fines: 0, cards: 3, banked: null, wingCleared: false,
   door: null, bonusPicks: 0, pickIsBonus: false, rarePick: false, rareId: null, cursedOffer: null, picks: [], doorLog: [], banished: new Set(), lastHit: null, lastHitElite: false, lastRun: null,
+  flags: { brace: false, tote: false, coat: false, stamp: false }, kit: '',   // Book Bag: flags for the packed kits, and the Hall of Fame kit field
 };
 let stats = baseStats();
 let rl = newCounters();          // run log counters (damage by source, book stats); reset every run
@@ -364,7 +366,8 @@ function startRun(mode = 'endless', wing = 1, opts = {}) {
   Object.assign(game, { wave: 0, score: 0, kills: 0, combo: 0, comboT: 0, bestCombo: 0, playTime: 0, owned: {}, renews: bonus.renews, banishes: bonus.banishes, banished: new Set(),
     freeze: 0, timeScale: 1, trauma: 0, flash: 0, boss: null, mode, wingN: mode === 'story' ? clamp(wing, 1, WINGS.length) : 1, diff: null,
     guide: null, fines: 0, cards: bonus.cards, banked: null, wingCleared: false, door: null, bonusPicks: 0, pickIsBonus: false, afterBonus: false, rarePick: false, rareId: null, cursedOffer: null });
-  stats = applyRenovations(baseStats(), progress);
+  stats = applyKits(applyRenovations(baseStats(), progress), progress.bag, mode);
+  game.flags = bagFlags(progress.bag, mode); game.kit = kitField(progress.bag, mode);
   rl = newCounters(); sm = makeMetrics(); zaps.length = 0; popGen = 0;
   Object.assign(game, { picks: [], doorLog: [], lastHit: null, lastHitElite: false, lastRun: null });
   player = makePlayer();
@@ -391,6 +394,7 @@ function startWave(n) {
   game.wave = n;
   clearWorld();
   game.diff = isStory() ? applyDoor(difficulty(game.wingN, n), game.door) : null;
+  if (game.diff && game.flags.stamp) game.diff = applyStamp(game.diff);   // Due-Date Stamp: a player-chosen cost on top of the curve
   // Story rooms keep the same shelf layout every time you play them, like handmade levels.
   arena = isStory() ? generateArena(layoutSeed(game.wingN, n), n, Math.round(game.diff.shelvesPerHalf * areaK()), roomShape(game.wingN, n)) : generateArena(game.seed, n);
   buildBackground();
@@ -456,6 +460,11 @@ function waveCleared() {
     player.hp = Math.min(stats.maxHp, player.hp + 1);
     floatText(player.x, player.y - 40, '+1 ♥ Reading break', '#ff6b81', 13, 1.4);
   }
+  // Patched Coat: a heart back after the elite room and after Rare Books rooms (on top of the Reading break).
+  if (isStory() && game.flags.coat && coatHeals(game.wave === eliteRoom(game.wingN), game.door) && player.hp < stats.maxHp) {
+    player.hp = Math.min(stats.maxHp, player.hp + 1);
+    floatText(player.x, player.y - 56, '+1 ♥ Patched Coat', '#ff6b81', 13, 1.4);
+  }
   if (isStory() && game.door === 'mystery') resolveMystery();
   if (isStory() && game.door === 'rare') game.rarePick = true;   // v1.14.1: the next perk pick is the Rare pick
   game.wingCleared = wingDone;
@@ -470,7 +479,7 @@ function waveCleared() {
 
 /** Mystery Shelf prize: 50% a cursed book you don't own (offered: take it or walk away), otherwise a bonus perk pick before the normal one. */
 function resolveMystery() {
-  const prize = mysteryPrize(game.seed, game.wingN, game.wave, game.owned, { banned: game.banished, lights: settings.lights });
+  const prize = mysteryPrize(game.seed, game.wingN, game.wave, game.owned, { banned: game.banished, lights: settings.lights, reroll: game.flags.tote });
   if (prize.kind === 'cursed') {
     game.cursedOffer = prize.id;   // v1.14.1: shown before the perk pick as Take it / Walk away
   } else {
@@ -493,10 +502,10 @@ function showUpgrades() {
   if (rare) {
     // Rare Books: one more card than usual, and one of them is guaranteed to fit the build (combo / Masterwork path).
     const g = rarePick(rng, game.owned, { banned: game.banished, lights: settings.lights });
-    choices = rollUpgrades(rng, game.owned, game.cards || 3, rollOpts(g ? { exclude: new Set([g.id]) } : {}));
+    choices = rollUpgrades(rng, game.owned, cardCount(), rollOpts(g ? { exclude: new Set([g.id]) } : {}));
     if (g) { choices.splice(rng.int(0, choices.length), 0, g); game.rareId = g.id; }
-    else choices = rollUpgrades(rng, game.owned, (game.cards || 3) + 1, rollOpts());
-  } else choices = rollUpgrades(rng, game.owned, game.cards || 3, rollOpts());
+    else choices = rollUpgrades(rng, game.owned, cardCount() + 1, rollOpts());
+  } else choices = rollUpgrades(rng, game.owned, cardCount(), rollOpts());
   if (!choices.length) return bonus ? showUpgrades() : nextRoom();
   const title = $('#upgradeTitle');
   title.textContent = rare ? `Room ${game.wave}/${roomsIn(game.wingN)} cleared — 💰 Rare pick: one extra card` : bonus ? '🎲 Mystery prize: bonus pick (1 of 2)' : second ? `Room ${game.wave} cleared — your normal pick (2 of 2)` : isStory() ? `Room ${game.wave}/${roomsIn(game.wingN)} cleared — choose a perk` : `Wave ${game.wave} cleared — choose a perk`;
@@ -550,7 +559,7 @@ function afterPick() {
 function nextRoom() {
   game.pickIsBonus = false; game.afterBonus = false; game.rareId = null;
   const full = player.hp >= stats.maxHp;
-  const offer = isStory() ? doorOffer(game.seed, game.wingN, game.wave, { atFullHp: full }) : [];
+  const offer = isStory() ? doorOffer(game.seed, game.wingN, game.wave, { atFullHp: full, fewRest: game.flags.tote }) : [];
   if (!offer.length) { game.door = null; return startWave(game.wave + 1); }
   const only = soleDoor(offer);
   if (only) return enterDoor(only, true);   // fixed Elite / Author door: nothing to choose, so skip the screen
@@ -625,7 +634,9 @@ let cardsArmedAt = 0;
 const cardsArmed = () => performance.now() >= cardsArmedAt;
 
 let currentChoices = [];
-function rollOpts(extra = {}) { return { lights: settings.lights, banned: game.banished, ...extra }; }
+function rollOpts(extra = {}) { return { lights: settings.lights, banned: game.banished, ...(game.flags.brace ? { weightMult: braceWeight } : {}), ...extra }; }
+/** Perk cards per pick: Catalogue bonus, plus the Due-Date Stamp's extra card every 3rd room. */
+const cardCount = () => (game.cards || 3) + (game.flags.stamp && isStory() ? stampCards(game.wave) : 0);
 
 /** One short tip strip above the cards (never covers them). Marked seen when shown. */
 function showPerkTip(choices) {
@@ -899,7 +910,7 @@ $('#btnRenew').addEventListener('click', () => {
   if (!(game.renews > 0) || game.state !== 'upgrade' || !cardsArmed()) return;
   game.renews--;
   sound.play('pickup');
-  renderCards(rollUpgrades(rng, game.owned, game.cards || 3, rollOpts()));
+  renderCards(rollUpgrades(rng, game.owned, cardCount(), rollOpts()));
   $('#cards button').focus();
 });
 
@@ -2988,12 +2999,13 @@ function drawAimStick() {
 // ======================================================================
 // DOM screens, settings, leaderboard
 // ======================================================================
-const SCREENS = ['title', 'howto', 'settings', 'leaderboard', 'upgrade', 'doors', 'pause', 'gameover', 'codex', 'story', 'shop', 'backup'];
+const SCREENS = ['title', 'howto', 'settings', 'leaderboard', 'upgrade', 'doors', 'pause', 'gameover', 'codex', 'story', 'shop', 'bag', 'backup'];
 let settingsReturn = 'title', shopReturn = 'title', currentScreen = 'title';
 function showScreen(id) {
   if (id) releaseTouches();   // a menu opened: any finger still on the stick is no longer steering
   for (const s of SCREENS) $('#' + s).hidden = s !== id;
   if (id !== currentScreen) $('#whatsNew').hidden = true;   // v1.16.1: no screen change leaves the What's-new card drawn on top
+  if (id !== currentScreen) $('#bagUnlock').hidden = true;
   currentScreen = id;
   closeBuildPop(); $('#nudge').hidden = true;
   document.body.classList.toggle('in-game', id === null);
@@ -3037,6 +3049,7 @@ function renderMenus() {
   menusAnnounce = true;
   updateFirstHint();
   maybeWhatsNew();
+  maybeBagUnlock(1400);
   const grid = document.querySelector('#title .menu-grid');
   if (grid) grid.classList.toggle('three', [...grid.children].filter((b) => !b.hidden).length % 2 === 1);
 }
@@ -3059,7 +3072,7 @@ function maybeWhatsNew() {
     $('#whatsNew').style.setProperty('--wn-clear', `${Math.max(0, Math.ceil(host.bottom - v.top) + 2)}px`);
   }, 500);
 }
-$('#btnWnOk').addEventListener('click', () => { $('#whatsNew').hidden = true; sound.play('click'); });
+$('#btnWnOk').addEventListener('click', () => { $('#whatsNew').hidden = true; sound.play('click'); maybeBagUnlock(500); });
 
 // ---- Late fees UI: fines balance, Renovations shop, story wing select ----
 function renderFineBadges() {
@@ -3069,6 +3082,7 @@ function renderFineBadges() {
 
 function renderShop() {
   renderFineBadges();
+  for (const b of document.querySelectorAll('#shop .bag-btn')) b.hidden = !bagUnlocked(progress);
   const list = $('#shopList');
   list.textContent = '';
   for (const r of RENOVATIONS) {
@@ -3099,6 +3113,79 @@ function renderShop() {
   }
 }
 
+// ---- Book Bag (v1.18.0): buy kits and straps (screen #bag), pack them on the story screen (#bagRow) ----
+let bagReturn = 'shop';
+function kitRow(opts) {
+  const li = document.createElement('li');
+  li.className = 'reno' + (opts.owned ? ' owned' : '');
+  const ic = document.createElement('span'); ic.className = 'icon'; ic.textContent = opts.icon;
+  const body = document.createElement('div');
+  const name = document.createElement('strong'); name.textContent = opts.name;
+  const gain = document.createElement('small'); gain.textContent = opts.gain;
+  body.append(name, gain);
+  if (opts.price) { const c = document.createElement('small'); c.className = 'cost-line'; c.textContent = `Cost: ${opts.price}`; body.append(c); }
+  if (opts.story) { const t = document.createElement('small'); t.className = 'tag-story'; t.textContent = 'Story only'; body.append(t); }
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'buy'; b.dataset.kit = opts.id;
+  b.textContent = opts.label; b.disabled = opts.disabled;
+  if (!b.disabled && opts.affordable) b.classList.add('affordable');
+  b.addEventListener('click', opts.onBuy);
+  li.append(ic, body, b);
+  return li;
+}
+function renderBag() {
+  renderFineBadges();
+  const list = $('#bagList');
+  list.textContent = '';
+  const sc = strapCost(progress), n = slots(progress);
+  list.appendChild(kitRow({ id: 'strap', icon: '🎒', name: n === 1 ? 'Second Strap' : n === 2 ? 'Third Strap' : 'Straps', owned: n > 1,
+    gain: n >= 3 ? 'All 3 kit slots unlocked' : `Pack ${n + 1} kits at once (now ${n})`, price: '', story: false,
+    label: sc === null ? '✓ Max' : `🪙 ${sc.toLocaleString()}`, disabled: sc === null || progress.fines < sc, affordable: sc !== null && progress.fines >= sc,
+    onBuy: () => { if (strapCost(progress) === null || progress.fines < strapCost(progress)) return; progress = buyStrap(progress); saveProgress(); sound.play('upgrade'); toast(`🎒 Bag slot ${slots(progress)} unlocked!`); renderBag(); } }));
+  for (const k of KITS) {
+    const owned = !!progress.kits[k.id];
+    list.appendChild(kitRow({ id: k.id, icon: k.icon, name: k.name, gain: k.gain, price: k.price, story: !!k.story, owned,
+      label: owned ? '✓ Owned' : `🪙 ${k.cost.toLocaleString()}`, disabled: owned || progress.fines < k.cost, affordable: !owned && progress.fines >= k.cost,
+      onBuy: () => { if (progress.kits[k.id] || progress.fines < k.cost) return; progress = buyKit(progress, k.id); saveProgress(); sound.play('upgrade'); toast(`${k.icon} ${k.name} bought! Pack it on the story screen.`); renderBag(); } }));
+  }
+}
+/** The story screen's bag row: one button per slot; tap a slot to cycle through the kits you own. */
+function renderBagRow() {
+  const row = $('#bagRow'), show = bagUnlocked(progress);
+  row.hidden = !show;
+  for (const b of document.querySelectorAll('.bag-btn')) b.hidden = !show;
+  if (!show) return;
+  const box = $('#bagSlots'); box.textContent = '';
+  const owned = KITS.filter((k) => progress.kits[k.id]);
+  for (let i = 0; i < slots(progress); i++) {
+    const k = kitById(progress.bag[i]);
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'bag-slot' + (k ? ' packed' : ''); b.textContent = k ? k.icon : '＋';
+    b.setAttribute('aria-label', k ? `Slot ${i + 1}: ${k.name}. Tap to change` : `Slot ${i + 1}: empty. Tap to pack a kit`);
+    b.disabled = !owned.length;
+    b.addEventListener('click', () => {
+      const free = owned.filter((x) => x.id === progress.bag[i] || !progress.bag.includes(x.id));   // kits not already in another slot
+      const at = free.findIndex((x) => x.id === progress.bag[i]);
+      const nextKit = at + 1 < free.length ? free[at + 1] : null;                                    // cycle: kit… kit → empty → first kit
+      const bag = progress.bag.slice(); bag[i] = nextKit ? nextKit.id : undefined;
+      progress = normalizeProgress({ ...progress, bag: bag.filter(Boolean) }); saveProgress(); sound.play('click'); renderBagRow();
+    });
+    box.appendChild(b);
+  }
+  const packed = progress.bag.map(kitById).filter(Boolean);
+  $('#bagInfo').textContent = !owned.length ? 'No kits yet: buy one in Renovations → Book Bag'
+    : packed.length ? packed.map((k) => `${k.icon} ${k.gain}${k.price ? ` · ${k.price}` : ''}`).join('  |  ') : 'Empty: tap ＋ to pack a kit';
+}
+// The one-time card (marked seen in the tips key, so it never shows twice).
+function maybeBagUnlock(delay = 700) {
+  if (!bagUnlocked(progress) || tipSeen('bag-unlock') || tester.on) return;
+  setTimeout(() => {
+    if (tipSeen('bag-unlock') || !$('#whatsNew').hidden || (game.state !== 'title' && game.state !== 'gameover')) return;
+    markTip('bag-unlock'); $('#bagUnlock').hidden = false;
+  }, delay);
+}
+$('#btnBagOk').addEventListener('click', () => { $('#bagUnlock').hidden = true; sound.play('click'); });
+
 let selectedWing = 1;
 /** The first unlocked wing you haven't cleared yet (or the last unlocked one). */
 function defaultWing() {
@@ -3117,6 +3204,7 @@ const LAST_ACT = Math.max(...WINGS.map((w) => w.act || 1));
 function setStoryAct(a) { storyAct = clamp(a, 1, LAST_ACT); renderStory(); }
 function renderStory() {
   renderFineBadges();
+  renderBagRow();
   const unlocked = effUnlocked();
   if (selectedWing > unlocked) selectedWing = unlocked;
   if (actOf(selectedWing) !== storyAct) { const first = WINGS.findIndex((w) => (w.act || 1) === storyAct) + 1; selectedWing = Math.min(first, unlocked) || selectedWing; }
@@ -3309,6 +3397,8 @@ document.addEventListener('click', (e) => {
   else if (act === 'enterwing') startRun('story', selectedWing);
   else if (act === 'nextwing') startRun('story', Math.min(WINGS.length, game.wingN + 1));
   else if (act === 'shop') { shopReturn = currentScreen || 'title'; renderShop(); showScreen('shop'); }
+  else if (act === 'bag') { bagReturn = currentScreen === 'story' ? 'story' : 'shop'; renderBag(); showScreen('bag'); }
+  else if (act === 'bagback') { if (bagReturn === 'story') renderStory(); else renderShop(); showScreen(bagReturn); }
   else if (act === 'shopback') { if (shopReturn === 'story') renderStory(); showScreen(shopReturn); }
   else if (act === 'fullscreen') toggleFullscreen();
   else if (act === 'howto') showScreen('howto');
@@ -3351,7 +3441,7 @@ async function loadLeaderboard(list, highlight = null) {
       const el = document.createElement('li');
       if (highlight && row.name === highlight.name && row.score === highlight.score) el.className = 'me';
       const rank = document.createElement('span'); rank.textContent = `#${i + 1}`;
-      const name = document.createElement('span'); name.textContent = row.name;
+      const name = document.createElement('span'); name.textContent = row.kit ? `${row.name} 🎒` : row.name;   // Book Bag run (v1.18.0); old entries have no kit
       const sc = document.createElement('span'); sc.textContent = `${row.score.toLocaleString()} · W${row.wave}`;
       el.append(rank, name, sc);
       list.appendChild(el);
@@ -3382,6 +3472,7 @@ function showGameOver() {
   markTip('firstrun'); if (!story) markTip('endless-run'); updateFirstHint(); freeQueue.length = 0; hideFreePerk();
   const score = Math.floor(game.score);
   // Personal best + Hall of Fame stay endless-only, so the numbers keep meaning the same thing.
+  maybeBagUnlock(1200);
   const best = loadJSON(BEST_KEY);
   const isBest = !story && score > (best.score || 0);
   if (isBest) saveJSON(BEST_KEY, { score, wave: game.wave });
@@ -3427,7 +3518,7 @@ $('#scoreForm').addEventListener('submit', async (e) => {
   const msg = $('#submitMsg');
   if (!/^[A-Za-z0-9 _-]{1,12}$/.test(name)) { msg.textContent = 'Name: 1–12 letters, numbers, spaces, _ or -'; return; }
   saveJSON('overdue.name.v1', { name });
-  const payload = { name, score: Math.floor(game.score), wave: game.wave, kills: game.kills, durationMs: Math.floor(game.playTime * 1000) };
+  const payload = { name, score: Math.floor(game.score), wave: game.wave, kills: game.kills, durationMs: Math.floor(game.playTime * 1000), kit: game.kit };
   const btn = e.submitter || $('#scoreForm button');
   btn.disabled = true; msg.textContent = 'Filing your record…';
   try {
