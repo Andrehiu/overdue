@@ -6,6 +6,7 @@
 //
 // Saved under its own key (PROGRESS_KEY) so no existing save is touched.
 import { roomsIn, WINGS, firstClearBonus } from './story.js';
+import { KITS, kitById, cleanBag, slotsFor, STRAP_COSTS, MAX_STRAPS } from './kits.js';
 
 export const PROGRESS_KEY = 'overdue.progress.v1';
 
@@ -49,7 +50,12 @@ export function normalizeProgress(raw) {
     if (Array.isArray(p.cleared) && p.cleared.includes(w)) cleared.push(w);
   }
   const unlocked = Math.max(1, int(p.unlocked, 1, WINGS.length), Math.min(WINGS.length, (cleared.length ? Math.max(...cleared) : 0) + 1));
-  return { v: 1, fines: int(p.fines, 0, 1e9), lifetime: int(p.lifetime, 0, 1e9), unlocked, best, cleared, reno };
+  // v1.18.0 Book Bag (additive): owned kits, straps (extra slots) and the packed bag. Old saves simply have none.
+  const kits = {};
+  for (const k of KITS) if (p.kits && typeof p.kits === 'object' && p.kits[k.id] === true) kits[k.id] = true;
+  const straps = int(p.straps, 0, MAX_STRAPS);
+  const bag = cleanBag(p.bag, kits, straps);
+  return { v: 1, fines: int(p.fines, 0, 1e9), lifetime: int(p.lifetime, 0, 1e9), unlocked, best, cleared, reno, kits, straps, bag };
 }
 
 export const level = (progress, id) => progress.reno[id] || 0;
@@ -61,6 +67,32 @@ export function buy(progress, id) {
   if (!canBuy(progress, id)) return progress;
   const cost = nextCost(progress, id);
   return { ...progress, fines: progress.fines - cost, reno: { ...progress.reno, [id]: level(progress, id) + 1 } };
+}
+
+// ---- Book Bag (v1.18.0) ----
+/** The bag stays hidden until the first clear of wing 1. */
+export const bagUnlocked = (progress) => progress.cleared.includes(1);
+export const slots = (progress) => slotsFor(progress.straps);
+export const strapCost = (progress) => (progress.straps >= MAX_STRAPS ? null : STRAP_COSTS[progress.straps]);
+
+/** Buy a kit: spends the fines and unlocks it in one write. Same object back if it can't be bought. */
+export function buyKit(progress, id) {
+  const k = kitById(id);
+  if (!k || progress.kits[id] || progress.fines < k.cost) return progress;
+  return { ...progress, fines: progress.fines - k.cost, kits: { ...progress.kits, [id]: true } };
+}
+/** Buy the next strap (one more slot). */
+export function buyStrap(progress) {
+  const c = strapCost(progress);
+  if (c === null || progress.fines < c) return progress;
+  return { ...progress, fines: progress.fines - c, straps: progress.straps + 1 };
+}
+/** Pack or unpack a kit. Packing into a full bag does nothing (unpack one first). */
+export function toggleBag(progress, id) {
+  if (!progress.kits[id]) return progress;
+  if (progress.bag.includes(id)) return { ...progress, bag: progress.bag.filter((x) => x !== id) };
+  if (progress.bag.length >= slots(progress)) return progress;
+  return { ...progress, bag: [...progress.bag, id] };
 }
 
 /** Apply every owned Renovation to a fresh baseStats() object. */

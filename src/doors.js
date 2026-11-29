@@ -21,7 +21,7 @@ export const DOORS = {
 export const POOL = ['rare', 'rest', 'mystery'];     // Break Room becomes The Stacks at full health
 
 /** Door ids offered after clearing `clearedRoom` (1–2 ids; [] when there is no door screen). */
-export function doorOffer(seed, wing, clearedRoom, { atFullHp = false } = {}) {
+export function doorOffer(seed, wing, clearedRoom, { atFullHp = false, fewRest = false } = {}) {
   if (clearedRoom >= roomsIn(wing) || clearedRoom < 1) return [];
   if (clearedRoom === eliteRoom(wing) - 1) return ['elite'];     // fixed doors in front of the elite room and the Rogue Author
   if (clearedRoom === roomsIn(wing) - 1) return ['author'];
@@ -29,7 +29,9 @@ export function doorOffer(seed, wing, clearedRoom, { atFullHp = false } = {}) {
   const picks = POOL.slice();
   picks.splice(rng.int(0, picks.length - 1), 1);   // drop one type, keep two different ones
   if (rng.chance(0.5)) picks.reverse();            // which card is on the left
-  return picks.map((id) => (id === 'rest' && atFullHp ? 'stacks' : id));
+  // Gambler's Tote (v1.18.0): half of the Break Rooms turn into The Stacks. Own seeded roll, so offers without the Tote never change.
+  const skipRest = fewRest && new Rng(hashString(`fewrest:${seed}:${wing}:${clearedRoom}`)).chance(0.5);
+  return picks.map((id) => (id === 'rest' && (atFullHp || skipRest) ? 'stacks' : id));
 }
 
 /** The door to walk through without a choice screen: the single offered door (fixed Elite / Author doors), else null. */
@@ -59,10 +61,16 @@ export function doorReward(wing, room, doorId) {
  * What a Mystery Shelf gives when its room is cleared: 50% a cursed book you don't own and haven't banished,
  * otherwise (or when none are left) a bonus perk pick. Own seeded RNG, like the offers.
  */
-export function mysteryPrize(seed, wing, room, owned = {}, { banned = new Set(), lights = true } = {}) {
+export function mysteryPrize(seed, wing, room, owned = {}, { banned = new Set(), lights = true, reroll = false } = {}) {
   const rng = new Rng(hashString(`mystery:${seed}:${wing}:${room}`));
   const pool = UPGRADES.filter((u) => u.kind === 'cursed' && !(owned[u.id] > 0) && !banned.has(u.id) && !(u.needsLights && lights === false));
-  if (pool.length && rng.chance(0.5)) return { kind: 'cursed', id: rng.pick(pool).id };
+  if (pool.length && rng.chance(0.5)) {
+    const first = { kind: 'cursed', id: rng.pick(pool).id };
+    // Gambler's Tote (v1.18.0): a cursed prize is rerolled once, from its own seeded RNG.
+    if (!reroll) return first;
+    const r2 = new Rng(hashString(`mystery2:${seed}:${wing}:${room}`));
+    return r2.chance(0.5) ? { kind: 'cursed', id: r2.pick(pool).id } : { kind: 'perk' };
+  }
   return { kind: 'perk' };
 }
 

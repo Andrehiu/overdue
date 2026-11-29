@@ -298,7 +298,7 @@ export function rollUpgrades(rng, owned = {}, n = 3, ctx = {}) {
     && !(u.needsLights && ctx.lights === false) && !banned.has(u.id) && !exclude.has(u.id)
     && !(ctx.noCursed && u.kind === 'cursed'));   // v1.16.4: free perks are never cursed books
   while (out.length < n && pool.length) {
-    const pick = rng.weighted(pool.map((u) => ({ u, w: u.weight * partnerBias(u, owned) })), 'w').u;
+    const pick = rng.weighted(pool.map((u) => ({ u, w: u.weight * partnerBias(u, owned) * (ctx.weightMult ? ctx.weightMult(u) : 1) })), 'w').u;
     out.push(pick);
     pool.splice(pool.indexOf(pick), 1);
   }
