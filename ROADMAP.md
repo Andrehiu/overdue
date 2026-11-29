@@ -4,7 +4,7 @@ The plan and the owner's decisions, kept current by the planner session. **Plann
 Coder sessions are tagged `overdue-coder` and titled `Overdue · v<version> <topic>`; their prompts are saved in `docs/handoffs/`.
 
 ## Current state (planning 7, 2026-11-29 03:10 UTC)
-- **Live: v1.17.0 (a8191e8)**, Pages + CI green. Shipped 26 Nov: 1.16.2–1.16.4, 1.17.0 (Act II wings 13–15 + Harbourmaster). History: `docs/roadmap-archive.md`.
+- **Live: v1.17.1 (cd363f0)**, Pages + CI green (29 Nov 04:49 UTC). Before: 1.17.0 (Act II wings 13–15 + Harbourmaster, 26 Nov). History: `docs/roadmap-archive.md`.
 - **Coders running (2, owner OK 29 Nov):** 1.17.1 playtest fixes `session_014kswNkfXmvAod5bDLLG4He` (branch `claude/1.17.1-playtest-fixes`,
   handoff `docs/handoffs/1.17.1-playtest-fixes.md`); 1.18.0 Book Bag `session_014kswNmi6LVFeVKvokGERm8` (`claude/1.18.0-book-bag`,
   `docs/handoffs/1.18.0-book-bag.md`). 1.17.1 ships first, then 1.18.0 rebases. Each gets a tester when done.
