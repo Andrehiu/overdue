@@ -9,7 +9,7 @@ import { BUILD, versionLabel, fetchLatestBuild } from './version.js';
 import { CATALOGUE } from './catalogue.js';
 import { computeFlowField, lineOfSight, wallRadius } from './flowfield.js';
 import { composeWave } from './waves.js';
-import { isWaterType, DRY_SWAP, EEL, BOAT, eelInit, eelStep, boatInit, boatStep, moveInWater, discInWater, inWater, waterSpawn, nearestWalkway, hasWater, HUNT, huntActive, labelPonds, nearestInPond } from './water-enemies.js';
+import { isWaterType, DRY_SWAP, EEL, BOAT, eelInit, eelStep, boatInit, boatStep, moveInWater, discInWater, inWater, waterSpawn, nearestWalkway, hasWater, HUNT, stepHunt, labelPonds, nearestInPond } from './water-enemies.js';
 import { NEW_IN_1_15, baseStats, rollUpgrades, UPGRADES, byId, masterworkFor, gainText, comboPartners, combosInReach, pips, buildChips, specialReason, levelInfo, perkTip, normalizeTips, TIPS } from './upgrades.js';
 import { Rng, clamp, lerp, TAU, hashString, angleDiff, pushCircleOutOfRect, cornerAssist, aimSource, aimStick } from './util.js';
 import { PLAYER, bookLook } from './palette.js';
@@ -75,9 +75,50 @@ let dpr = 1, viewScale = 1;
 // UW x UH is the screen-space "UI canvas" (equal to W x H whenever uiK is 1).
 let uiK = 1, UW = W, UH = H, layoutStory = false;
 const isPortraitScreen = () => innerHeight > innerWidth * 1.15;
+// v1.17.1: a touch device held in portrait shows the game rotated 90 degrees clockwise, so it is always landscape (works with the phone's rotation lock
+// on; a web page can't lock orientation on iPhone). Content's top edge is the screen's right edge, so the home side / Dynamic Island is on the content's
+// left, just as if the phone had been turned left. vw() x vh() is the LOGICAL (landscape) viewport; use them, never innerWidth / innerHeight.
+let rotated = false, booted = false;
+const vw = () => (rotated ? innerHeight : innerWidth);
+const vh = () => (rotated ? innerWidth : innerHeight);
+/** Bounding rect of an element in logical (unrotated) page coordinates. getBoundingClientRect reports the rotated box, so swap it back. */
+function contentRect(el) {
+  const r = el.getBoundingClientRect();
+  if (!rotated) return r;
+  const left = r.top, top = innerWidth - r.right, width = r.height, height = r.width;
+  return { left, top, width, height, right: left + width, bottom: top + height, x: left, y: top };
+}
+/** Screen (client) point -> logical point. */
+const toContent = (cx, cy) => (rotated ? { x: cy, y: innerWidth - cx } : { x: cx, y: cy });
+// Media queries read the REAL viewport, which is portrait while rotated. Heights of the logical page are the real width, so swap them in the stylesheet.
+const mqOriginal = new Map();
+function syncMediaRules() {
+  const swap = (t) => t.replace(/\b(min|max)-(width|height)\b/g, (m, a, b) => `${a}-${b === 'width' ? 'height' : 'width'}`).replace(/\(orientation:\s*portrait\)/g, '(orientation: landscape)');
+  const walk = (rules) => {
+    for (const r of rules) {
+      if (r.media && typeof r.media.mediaText === 'string' && /(width|height|orientation)/.test(r.media.mediaText)) {
+        if (!mqOriginal.has(r)) mqOriginal.set(r, r.media.mediaText);
+        const want = rotated ? swap(mqOriginal.get(r)) : mqOriginal.get(r);
+        if (r.media.mediaText !== want) r.media.mediaText = want;
+      }
+      if (r.cssRules && r.cssRules.length) walk(r.cssRules);
+    }
+  };
+  for (const sh of document.styleSheets) { try { walk(sh.cssRules); } catch { /* cross-origin sheet */ } }
+}
+function applyRotation() {
+  const need = touch.enabled && isPortraitScreen(), was = rotated;
+  rotated = need;
+  const st = document.body.style;
+  document.body.classList.toggle('rot', need); document.documentElement.classList.toggle('rot', need);
+  if (need) { st.width = innerHeight + 'px'; st.height = innerWidth + 'px'; st.transform = `translateX(${innerWidth}px) rotate(90deg)`; }
+  else { st.width = ''; st.height = ''; st.transform = ''; }
+  if (need !== was || (need && !mqOriginal.size)) syncMediaRules();
+  return need !== was;
+}
 /** Pick the arena shape for the current screen. Only called between runs. */
 function applyLayout(force = false) {
-  const [cols, rows] = gridForAspect(innerWidth / innerHeight, layoutStory);
+  const [cols, rows] = gridForAspect(vw() / vh(), layoutStory);
   if (force || cols !== COLS || rows !== ROWS) {
     setGrid(cols, rows);
     LAMPS = lampPositions();
@@ -91,9 +132,9 @@ function applyLayout(force = false) {
   resize();
 }
 function resize() {
-  const scale = Math.min(innerWidth / W, innerHeight / H);
-  const [lc, lr] = gridForAspect(innerWidth / innerHeight);   // the legacy (v1.13.1) grid for this screen
-  uiK = Math.max(1, Math.min(innerWidth / (lc * CELL), innerHeight / (lr * CELL)) / scale);
+  const scale = Math.min(vw() / W, vh() / H);
+  const [lc, lr] = gridForAspect(vw() / vh());   // the legacy (v1.13.1) grid for this screen
+  uiK = Math.max(1, Math.min(vw() / (lc * CELL), vh() / (lr * CELL)) / scale);
   UW = W / uiK; UH = H / uiK;
   const cw = Math.floor(W * scale), ch = Math.floor(H * scale);
   stage.style.width = cw + 'px'; stage.style.height = ch + 'px';
@@ -102,22 +143,20 @@ function resize() {
   canvas.width = Math.round(cw * dpr); canvas.height = Math.round(ch * dpr);
   viewScale = cw / W;
 }
-/** Touch devices held in portrait get a full-screen "turn your phone" overlay (desktop never does). */
+/** Rotate the page for touch devices held in portrait (no overlay since v1.17.1). A real orientation change mid-run pauses it, so the player
+ *  isn't hit while turning the phone; there is no auto-resume. */
 function updateRotateOverlay(canPause = false) {
-  const need = touch.enabled && isPortraitScreen();
-  const was = document.body.classList.contains('rotate-needed');
-  document.body.classList.toggle('rotate-needed', need);
-  $('#rotate').hidden = !need;
-  // Pause a run in progress; no auto-resume on rotating back, so the player isn't hit while turning the phone.
-  if (canPause && need && !was && game.state === 'playing') pause();
+  const changed = applyRotation();
+  if (canPause && changed && game.state === 'playing') pause();
+  return changed;
 }
 /** Re-check orientation and layout. iOS fires a portrait-sized resize while the page is hidden (app switcher) and
  *  often none on return, so this also runs on visibility / pageshow / orientation changes and once more shortly after. */
 function relayout(canPause = false) {
   if (document.hidden) return; // sizes reported while hidden are not the real ones
+  updateRotateOverlay(canPause);   // first: the layout below measures the logical (maybe rotated) viewport
   // Re-shape the arena on rotation only while no run is in progress.
   if (game.state === 'title' || game.state === 'gameover') applyLayout(); else resize();
-  updateRotateOverlay(canPause);
 }
 let relayoutTimer = 0;
 function relayoutSoon(canPause = false) {
@@ -144,8 +183,8 @@ const touch = { enabled: false, moveId: null, mx0: 0, my0: 0, mx: 0, my: 0, aimI
 const pad = { connected: false, mx: 0, my: 0, ax: 0, ay: 0, fire: false, prev: [] };
 
 function toLogical(e) {
-  const r = canvas.getBoundingClientRect();
-  return { x: ((e.clientX - r.left) / r.width) * W, y: ((e.clientY - r.top) / r.height) * H };
+  const r = contentRect(canvas), c = toContent(e.clientX, e.clientY);
+  return { x: ((c.x - r.left) / r.width) * W, y: ((c.y - r.top) / r.height) * H };
 }
 
 addEventListener('keydown', (e) => {
@@ -185,7 +224,7 @@ canvas.addEventListener('pointerdown', (e) => {
     e.preventDefault();
     enableTouch();
     if (touch.moveId === null) { touch.moveId = e.pointerId; touch.mx0 = touch.mx = p.x; touch.my0 = touch.my = p.y; }
-    else if (touch.aimId === null) { touch.aimId = e.pointerId; touch.ax0 = touch.ax = p.x; touch.ay0 = touch.ay = p.y; touch.dead = 10 * W / canvas.getBoundingClientRect().width; } // aim stick: origin = where the finger lands; deadzone ~10 CSS px
+    else if (touch.aimId === null) { touch.aimId = e.pointerId; touch.ax0 = touch.ax = p.x; touch.ay0 = touch.ay = p.y; touch.dead = 10 * W / contentRect(canvas).width; } // aim stick: origin = where the finger lands; deadzone ~10 CSS px
     try { canvas.setPointerCapture(e.pointerId); } catch { /* synthetic or stale pointer */ }
     return;
   }
@@ -231,7 +270,7 @@ function enableTouch() {
   if (touch.enabled) return;
   touch.enabled = true;
   document.body.classList.add('touch');
-  updateRotateOverlay();
+  if (updateRotateOverlay() && booted) relayout();   // the first touch can reveal a portrait phone: reshape at once
 }
 // Show touch controls from the first touch anywhere on the page (e.g. tapping "Start shift").
 addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') enableTouch(); }, { capture: true });
@@ -838,7 +877,7 @@ function openBuildPop(item, c) {
   }
   p.hidden = false;
   // Place it just above the chip (below if there is no room), kept inside the stage.
-  const sr = stage.getBoundingClientRect(), ir = item.getBoundingClientRect();
+  const sr = contentRect(stage), ir = contentRect(item);
   const pw = p.offsetWidth, ph = p.offsetHeight;
   const left = Math.max(4, Math.min(sr.width - pw - 4, ir.left - sr.left + ir.width / 2 - pw / 2));
   const above = ir.top - sr.top - ph - 6;
@@ -1625,7 +1664,8 @@ function boatDrop(e) {
 }
 
 /** Hunt (v1.16.0 fix): when only water enemies are left they come to you. One flow field per pond, aimed at the pond cell nearest the player. */
-let waterHunt = false, huntT = 0;
+let waterHunt = false;
+const huntSt = { only: 0, t: 0, active: false, sink: false };
 const ponds = { arena: null, labels: null, count: 0, fields: [], notWater: null };
 function huntDir(e) {
   if (ponds.arena !== arena) { const l = labelPonds(arena.water, COLS, ROWS); ponds.arena = arena; ponds.labels = l.labels; ponds.count = l.count; ponds.fields = []; ponds.notWater = Uint8Array.from(arena.water, (v) => (v ? 0 : 1)); }
@@ -1648,11 +1688,10 @@ function huntDir(e) {
 const ghostStat = { n: 0, g: 0 };   // debug only: share of enemy-ticks spent ghosting (v1.17.0 measurement)
 function updateEnemies(dt) {
   const p = player;
-  waterHunt = game.state === 'playing' && huntActive(enemies, spawnQueue.length + telegraphs.filter((t) => !t.boat).length);
-  huntT = waterHunt ? huntT + dt : 0;
-  if (huntT > HUNT.giveUp) {   // safety net: stragglers nobody can reach sink ("the water drains"), so a room can never stall
+  if (game.state === 'playing') stepHunt(huntSt, enemies, spawnQueue.length + telegraphs.filter((t) => !t.boat).length, dt); else { huntSt.only = 0; huntSt.t = 0; huntSt.active = false; huntSt.sink = false; }
+  waterHunt = huntSt.active;
+  if (huntSt.sink) {   // safety net: stragglers nobody can reach sink ("the water drains"), so a room can never stall
     for (const e of enemies) if (isWaterType(e.type) && !e.dead) { e.dead = true; burst(e.x, e.y, 14, ['#9ad8e0', '#fff'], 100, 0.6); floatText(e.x, e.y - 14, 'Sunk', '#bfeaf0', 13, 1); }
-    huntT = 0;
   }
   for (const e of enemies) {
     e.t += dt;
@@ -2968,14 +3007,14 @@ function fitPinnedRow(scr) {
   const row = scr?.querySelector(':scope > .menu.row:last-child');
   if (!row) return;
   const fit = () => {
-    const w = Math.max(0, ...[...scr.children].filter((c) => c !== row && !c.hidden && c.offsetParent !== null).map((c) => c.getBoundingClientRect().width));
+    const w = Math.max(0, ...[...scr.children].filter((c) => c !== row && !c.hidden && c.offsetParent !== null).map((c) => contentRect(c).width));
     // 12em floor so a very narrow block can't squash the buttons into a column of slivers
     // Short screens (phones): the row is one compact line as wide as the screen; the column cap applies to taller screens only.
-    const short = matchMedia('(max-height: 640px)').matches;
+    const short = vh() <= 640;
     // Taller screens keep the column cap, unless the buttons would have to wrap: then the row grows to one line.
     const btns = [...row.children].filter((b) => !b.hidden && b.offsetParent !== null);
     const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
-    const one = btns.reduce((a, b) => a + b.getBoundingClientRect().width, 0) + gap * Math.max(0, btns.length - 1);
+    const one = btns.reduce((a, b) => a + contentRect(b).width, 0) + gap * Math.max(0, btns.length - 1);
     const nowrap = getComputedStyle(row).flexWrap === 'nowrap';
     // v1.12.1: the band itself is full width; the cap now only insets the buttons (--row-cap drives the row's side padding)
     if (w && !short) row.style.setProperty('--row-cap', `max(${Math.ceil(w)}px, 12em${nowrap ? `, ${Math.ceil(one)}px` : ''})`); else row.style.removeProperty('--row-cap');
@@ -3016,7 +3055,7 @@ function maybeWhatsNew() {
     if (game.state !== 'title') return;
     // The backdrop stops above the title's version line so its 7-tap tester switch stays reachable.
     $('#whatsNew').hidden = false;
-    const v = document.querySelector('#title .version-label').getBoundingClientRect(), host = $('#whatsNew').getBoundingClientRect();
+    const v = contentRect(document.querySelector('#title .version-label')), host = contentRect($('#whatsNew'));
     $('#whatsNew').style.setProperty('--wn-clear', `${Math.max(0, Math.ceil(host.bottom - v.top) + 2)}px`);
   }, 500);
 }
@@ -3142,7 +3181,7 @@ function renderStory() {
   st.addEventListener('touchstart', (e) => { const t = e.changedTouches[0]; sx = t.clientX; sy = t.clientY; on = true; }, { passive: true });
   st.addEventListener('touchend', (e) => {
     if (!on) return; on = false;
-    const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+    const t = e.changedTouches[0], a0 = toContent(sx, sy), a1 = toContent(t.clientX, t.clientY), dx = a1.x - a0.x, dy = a1.y - a0.y;
     if (Math.abs(dx) > 60 && Math.abs(dy) < 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) setStoryAct(storyAct + (dx < 0 ? 1 : -1));
   }, { passive: true });
 }
@@ -3286,12 +3325,16 @@ document.addEventListener('click', (e) => {
   }
 });
 
+/** Ask the OS for landscape where it can (Android installs). Never throws or blocks; iPhone ignores it, hence the rotated page. */
+function lockLandscape() {
+  try { const p = screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape'); if (p && p.catch) p.catch(() => {}); } catch { /* unsupported */ }
+}
 async function toggleFullscreen() {
   try {
     if (document.fullscreenElement) await document.exitFullscreen();
     else {
       await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
-      try { await screen.orientation.lock('landscape'); } catch { /* unsupported */ }
+      lockLandscape();
     }
   } catch { toast('Fullscreen isn\u2019t available here'); }
 }
@@ -3421,7 +3464,10 @@ function frame(now) {
   render();
 }
 
+lockLandscape();
+applyRotation();
 applyLayout(true);
+booted = true;
 // ---- Version label + "update available" ----
 const drawVersionLabels = () => document.querySelectorAll('.version-label').forEach((el) => {
   el.textContent = versionLabel();

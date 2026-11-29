@@ -101,16 +101,36 @@ export const hasWater = (arena) => !!(arena && arena.water && arena.water.some(B
 // ---- the last water enemies hunt the player (v1.16.0 part B fix): otherwise a lone eel can sit in a far pond and stall the room ----
 /** When only water enemies (and the notices their boats dropped) are left, they come to the player. */
 /** upLen / under: while hunted down to the last few, an eel stays up longer (a thrown book takes ~0.9 s to cross the room) and dives for less. */
-export const HUNT = { maxLeft: 3, surfaceRange: 250, upLen: 2.4, under: [0.7, 1.0], giveUp: 45 };   // giveUp: seconds of hunting after which unreachable stragglers sink (a safety net so a room can never stall)
-export function huntActive(enemies, queued = 0) {
-  if (queued) return false;
+export const HUNT = { maxLeft: 3, graceAll: 8, surfaceRange: 250, upLen: 2.4, under: [0.7, 1.0], giveUp: 45 };   // graceAll (v1.17.1): seconds a room may hold ONLY water enemies, however many, before the hunt starts anyway   // giveUp: seconds of hunting after which unreachable stragglers sink (a safety net so a room can never stall)
+/** How many live water enemies are left when nothing else is (no dry enemy, nothing queued); 0 when the room still has other enemies or none. */
+export function waterOnlyCount(enemies, queued = 0) {
+  if (queued) return 0;
   let water = 0;
   for (const e of enemies) {
     if (e.dead) continue;
     if (isWaterType(e.type)) water++;
-    else if (!e.boat) return false;   // a real dry enemy is still around: no hunt
+    else if (!e.boat) return 0;   // a real dry enemy is still around: no hunt
   }
-  return water > 0 && water <= HUNT.maxLeft;
+  return water;
+}
+export function huntActive(enemies, queued = 0) {
+  const n = waterOnlyCount(enemies, queued);
+  return n > 0 && n <= HUNT.maxLeft;
+}
+/**
+ * v1.17.1: advance the hunt by dt. The old rule (hunt only when <= maxLeft water enemies remain) let a room with 4+ eels in far ponds stall for good:
+ * no hunt meant no giveUp timer either (wing 11 room 8). Now a room that holds only water enemies hunts after `graceAll` seconds whatever their number,
+ * and `sink` turns true `giveUp` seconds after the hunt starts, so such a room always ends. `st` = { only, t } (seconds with only water enemies left / hunting).
+ */
+export function stepHunt(st, enemies, queued, dt) {
+  const n = waterOnlyCount(enemies, queued);
+  st.only = n > 0 ? st.only + dt : 0;
+  const active = n > 0 && (n <= HUNT.maxLeft || st.only >= HUNT.graceAll);
+  st.t = active ? st.t + dt : 0;
+  st.active = active;
+  st.sink = st.t > HUNT.giveUp;
+  if (st.sink) st.t = 0;
+  return st;
 }
 /** Label each connected body of water (4-neighbour): returns { labels: Int16Array (-1 = not water), count }. */
 export function labelPonds(water, cols, rows) {
