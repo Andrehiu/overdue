@@ -850,40 +850,71 @@ async function menusFlow(name, opts) {
   return record.list;
 }
 
-// ---------------------------------------------------------------- 3b. portrait phone: rotate overlay (landscape-only since v1.4.0)
-async function rotateOverlayFlow() {
+// ---------------------------------------------------------------- 3b. portrait touch devices: the game is shown rotated, always landscape (v1.17.1, replaces the old "turn your phone" overlay)
+const PORTRAIT_DEVICES = [
+  ['iphone-13', devices['iPhone 13'], [390, 844]],
+  ['ipad-pro-11', devices['iPad Pro 11'], [834, 1194]],
+];
+async function portraitRotatedFlow(label, device, port) {
   const record = recorder();
-  const area = 'screens/iphone-rotate';
-  const ctx = await browser.newContext(devices['iPhone 13']);
+  const area = `screens/portrait-${label}`;
+  const ctx = await browser.newContext(device);
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  const tap = async (sel) => {
+    const c = await page.evaluate((sel) => { const r = document.querySelector(sel).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, sel);
+    await page.touchscreen.tap(c.x, c.y);
+  };
   try {
-    await page.goto(URL0); await page.waitForTimeout(700);
-    await shot(page, 'iphone-rotate-overlay');
-    const ov = await page.evaluate(() => {
-      const o = document.getElementById('rotate'), r = o.getBoundingClientRect(), t = document.querySelector('.logo').getBoundingClientRect();
-      const mid = document.elementFromPoint(innerWidth / 2, t.top + t.height / 2);
-      return { visible: !o.hidden && r.width >= innerWidth - 1 && r.height >= innerHeight - 1, covers: o.contains(mid), text: o.textContent };
-    });
-    record(area, 'rotate overlay visible and covers the title', ov.visible && ov.covers && /landscape/.test(ov.text) && /sideways/.test(ov.text));
-    // Start a run in landscape, then rotate to portrait
-    await page.setViewportSize({ width: 844, height: 390 }); await page.waitForTimeout(500);
-    record(area, 'overlay hidden in landscape', await page.evaluate(() => document.getElementById('rotate').hidden));
-    await page.evaluate(() => __overdue.startRun('endless')); await page.evaluate(() => __overdue.god()); await page.waitForTimeout(1500);
-    record(area, 'run started in landscape', await page.evaluate(() => __overdue.game.state === 'playing'));
-    await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(500);
-    const portrait = await page.evaluate(() => ({ shown: !document.getElementById('rotate').hidden, state: __overdue.game.state }));
-    record(area, 'rotating to portrait shows overlay and pauses', portrait.shown && portrait.state === 'paused', JSON.stringify(portrait));
-    await page.setViewportSize({ width: 844, height: 390 }); await page.waitForTimeout(600);
-    await shot(page, 'iphone-rotate-back');
-    const back = await page.evaluate(() => {
-      const st = document.getElementById('stage').getBoundingClientRect();
-      return { hidden: document.getElementById('rotate').hidden, pause: !document.getElementById('pause').hidden, state: __overdue.game.state, fill: (st.width * st.height) / (innerWidth * innerHeight) };
-    });
-    record(area, 'rotating back hides overlay, shows pause screen, no auto-resume', back.hidden && back.pause && back.state === 'paused', JSON.stringify(back));
-    record(area, 'arena fills screen after rotating back', back.fill >= FILL_MIN, `${Math.round(back.fill * 100)}% of screen`);
+    await page.goto(URL0); await page.waitForTimeout(800);
+    const t = await page.evaluate(`({ fill: (${FILL_JS})(), rot: document.body.classList.contains('rot'), overlay: !!document.getElementById('rotate'), grid: __overdue.grid(), ui: __overdue.ui(),
+      logo: (() => { const st = document.getElementById('stage').getBoundingClientRect(), lg = document.querySelector('.logo').getBoundingClientRect(); return lg.left >= st.left - 1 && lg.right <= st.right + 1 && lg.top >= st.top - 1 && lg.bottom <= st.bottom + 1; })(),
+      landscape: (() => { const [c, r] = __overdue.grid().split('x').map(Number); return c > r; })() })`);
+    await shot(page, `${label}-portrait-title`);
+    record(area, 'portrait: page is rotated, no "turn your phone" overlay', t.rot && !t.overlay);
+    record(area, 'portrait: the arena grid is landscape and fills the screen', t.landscape && t.fill >= FILL_MIN, `${t.grid} · ${Math.round(t.fill * 100)}%`);
+    record(area, 'portrait: title logo inside the stage', t.logo);
+    // start a run, freeze enemies, and drive the joystick with real touches
+    await page.evaluate(() => { __overdue.startRun('endless'); __overdue.god(); });   // (freeze() would freeze the player too; killAll() would end the room)
+    await page.waitForTimeout(1500);
+    const cdp = await ctx.newCDPSession(page);
+    const pos = () => page.evaluate(() => { const r = document.getElementById('game').getBoundingClientRect(), p = __overdue.player, { W, H } = __overdue;
+      return { x: r.right - (p.y / H) * r.width, y: r.top + (p.x / W) * r.height }; });   // logical -> screen, for a page turned 90deg clockwise
+    const drag = async (dx, dy) => {
+      const sx = port[0] / 2, sy = port[1] / 2;
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: sx, y: sy, id: 1 }] });
+      for (let i = 1; i <= 6; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: sx + (dx * i) / 6, y: sy + (dy * i) / 6, id: 1 }] });
+      await page.waitForTimeout(500);
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await page.waitForTimeout(150);
+    };
+    const p0 = await pos(); await drag(110, 0); const p1 = await pos(); await drag(0, -110); const p2 = await pos();
+    record(area, 'joystick: dragging right on the screen moves the player right', p1.x - p0.x > 20 && Math.abs(p1.y - p0.y) < (p1.x - p0.x) * 0.5, `dx ${Math.round(p1.x - p0.x)} dy ${Math.round(p1.y - p0.y)}`);
+    record(area, 'joystick: dragging up on the screen moves the player up', p1.y - p2.y > 20 && Math.abs(p2.x - p1.x) < (p1.y - p2.y) * 0.5, `dx ${Math.round(p2.x - p1.x)} dy ${Math.round(p2.y - p1.y)}`);
+    await shot(page, `${label}-portrait-play`);
+    // a tap on a DOM button lands on that button: pause
+    await tap('#btnPause'); await page.waitForTimeout(400);
+    record(area, 'tap on the pause button pauses', await page.evaluate(() => __overdue.game.state === 'paused'));
+    // perk screen: tap the second card
+    await page.evaluate(() => { __overdue.game.state = 'playing'; __overdue.showUpgrades(); }); await page.waitForTimeout(1300);
+    const before = await page.evaluate(() => JSON.stringify(__overdue.game.owned));
+    const hit = await page.evaluate(() => { const cs = [...document.querySelectorAll('#cards .card')]; const r = cs[1].getBoundingClientRect(); const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { n: cs.length, ok: cs[1].contains(e), id: cs[1].dataset.id || null, fits: cs.every((c) => { const q = c.getBoundingClientRect(); return q.left >= -1 && q.right <= innerWidth + 1 && q.top >= -1 && q.bottom <= innerHeight + 1; }) }; });
+    await shot(page, `${label}-portrait-perks`);
+    record(area, 'perk cards fit and the second card is under its own centre', hit.n >= 2 && hit.ok && hit.fits, JSON.stringify(hit));
+    const ids = await page.evaluate(() => [...document.querySelectorAll('#cards .card')].map((c) => c.querySelector('.name')?.textContent || c.textContent.slice(0, 20)));
+    await tap('#cards .card-wrap:nth-child(2) .card'); await page.waitForTimeout(700);
+    const after = await page.evaluate(() => ({ owned: JSON.stringify(__overdue.game.owned), state: __overdue.game.state }));
+    record(area, 'tap on a perk card picks that card', after.owned !== before && after.state !== 'upgrade', `${ids[1]} · ${after.state}`);
+    // a real orientation change mid-run pauses it, with no overlay
+    await page.evaluate(() => { __overdue.game.state = 'playing'; });
+    await page.setViewportSize({ width: port[1], height: port[0] }); await page.waitForTimeout(600);
+    const l = await page.evaluate(`({ rot: document.body.classList.contains('rot'), state: __overdue.game.state, overlay: !!document.getElementById('rotate'), fill: (${FILL_JS})() })`);
+    record(area, 'turning the phone to landscape mid-run: no rotation, run paused, no overlay', !l.rot && l.state === 'paused' && !l.overlay, JSON.stringify(l));
+    // a run keeps its arena shape while it lasts (no mid-run reshape), so a phone whose portrait viewport had a different shape may letterbox; fill after a reshape is covered by the rotate-* flows
+    const inside = await page.evaluate(() => { const r = document.getElementById('stage').getBoundingClientRect(); return r.left >= -1 && r.top >= -1 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1 && r.width > r.height; });
+    record(area, 'landscape (unrotated): the stage stays on screen, landscape-shaped', inside, `${Math.round(l.fill * 100)}%`);
   } catch (e) { record(area, 'flow completed', false, e.message.split('\n')[0]); }
   record(area, 'no page/console errors', errors.length === 0, errors.slice(0, 3).join(' | '));
   await ctx.close();
@@ -912,12 +943,11 @@ async function rotationFlow(label, port, land, kind) {
       await setHidden(true);
       await page.setViewportSize({ width: port[0], height: port[1] }); await page.waitForTimeout(300);
       await page.setViewportSize({ width: land[0], height: land[1] }); await page.waitForTimeout(300);
-      // Worst case: the page was shown the portrait overlay before the OS hid it
-      await page.evaluate(() => { document.body.classList.add('rotate-needed'); document.getElementById('rotate').hidden = false; });
+      // Worst case: the page was still turned (portrait) when the OS hid it
       await setHidden(false); await page.waitForTimeout(700);
     }
     else await page.setViewportSize({ width: land[0], height: land[1] }); await page.waitForTimeout(600);
-    const r = await page.evaluate(`({ fill: (${FILL_JS})(), fit: (${TITLE_FIT_JS})(), grid: __overdue.grid(), rot: document.getElementById('rotate').hidden })`);
+    const r = await page.evaluate(`({ fill: (${FILL_JS})(), fit: (${TITLE_FIT_JS})(), grid: __overdue.grid(), rot: !document.body.classList.contains('rot') })`);
     if (label === 'iphone-13') await shot(page, `rotate-${kind.startsWith('portrait') ? 'p2l' : kind.startsWith('app') ? 'appswitch' : 'l2p2l'}`);
     record(area, `${kind}: fill ≥ ${FILL_MIN * 100}% and title fits`, r.rot && r.fill >= FILL_MIN && r.fit.length === 0, `${Math.round(r.fill * 100)}% · ${r.grid} · ${r.fit.join(' | ')}`);
   } catch (e) { record(area, `${kind}: flow completed`, false, e.message.split('\n')[0]); }
@@ -1676,7 +1706,7 @@ async function basicsFlow() {
   if (want('screens')) for (const [name, opts] of TARGETS.filter(([n]) => fullOn(n))) tasks.push(() => screensFlow(name, opts, true));
   if (want('screens')) for (const [name, opts] of TARGETS.filter(([n]) => !fullOn(n))) tasks.push(() => screensFlow(name, opts, false));
   if (want('menus')) for (const [name, opts] of TARGETS) tasks.push(() => menusFlow(name, opts));
-  if (want('screens')) { tasks.push(() => rotateOverlayFlow()); for (const r of ROTATIONS) tasks.push(() => rotationFlow(...r)); }
+  if (want('screens')) { for (const d of PORTRAIT_DEVICES) tasks.push(() => portraitRotatedFlow(...d)); for (const r of ROTATIONS) tasks.push(() => rotationFlow(...r)); }
   if (want('shapes')) tasks.push(() => shapesFlow());
   if (want('status')) tasks.push(() => statusFlow());
   if (want('act2')) for (const [name, opts] of [TARGETS[0], TARGETS.find(([n]) => /ipad/i.test(n) && !/mini/i.test(n)) || TARGETS[1], TARGETS.find(([n]) => /iphone-se/i.test(n)) || TARGETS[0]]) tasks.push(() => harbourFlow(name, opts));
@@ -1718,8 +1748,10 @@ const PERF_SAMPLE_JS = `(async (N, MS) => {
       if (now - t0 < ms) requestAnimationFrame(tick); else res({ sim: wall > 0 ? play / wall : 0, fps: frames / ((now - t0) / 1000), books: O.counts().books, hazards: O.counts().hazards, skipped, measured: wall, why: O.game.state + "/" + (bossOf() ? "boss hp" + (bossOf().hp / bossOf().maxHp).toFixed(2) + " trans" + (bossOf().trans || 0).toFixed(2) + " ph" + bossOf().phase : "noboss")}); };
     requestAnimationFrame(tick); });
   await run(4000); // warm-up, discarded (fps climbs for the first few seconds as caches and JIT settle)
-  for (let s = 0; s < N; s++) {
+  // v1.17.1: a sample that lost most of its window (boss died, room restarted, long transition) is not counted, so keep sampling until N are valid (at most 2N tries)
+  for (let s = 0, good = 0; good < N && s < 2 * N; s++) {
     const r = await run(MS, s % 3);
+    if (r.measured >= 0.5) good++;
     // game-update time alone (no canvas): 60 steps with the real loop paused
     O.drive(true);
     try { reset(); O.game.freeze = 0; const t0 = performance.now(); for (let i = 0; i < 60; i++) { O.game.freeze = 0; O.stepN(1); } r.upd = (performance.now() - t0) / 60; } finally { O.drive(false); }
@@ -1730,7 +1762,7 @@ const PERF_SAMPLE_JS = `(async (N, MS) => {
 const perfSample = async (page) => {
   const r = await page.evaluate(`${PERF_SAMPLE_JS}(${PERF_SAMPLES}, ${PERF_SAMPLE_MS})`);
   const col = (k) => r.out.map((x) => x[k]);
-  // a sample with under 0.5 s of qualifying game time (the boss died, the room restarted) says nothing about speed: left out, and fewer than 3 valid samples fails
+  // a sample with under 0.5 s of qualifying game time (the boss died, the room restarted) says nothing about speed: left out, and fewer than 3 valid samples fails (the runner keeps sampling until it has PERF_SAMPLES valid ones, up to twice as many tries)
   const valid = r.out.filter((x) => x.measured >= 0.5);
   return { valid: valid.length, sim: valid.length >= 3 ? median(valid.map((x) => x.sim)) : 0, fps: median(col('fps')), books: Math.max(...col('books')), hazards: Math.max(...col('hazards')), upd: median(col('upd')),
     skipped: col('skipped'), why: col('why'), measured: col('measured'), simS: col('sim'), fpsS: col('fps'), updS: col('upd') };

@@ -95,7 +95,7 @@ body.touch.in-game #touchUI { display: block; }
   background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.35); touch-action: none; user-select: none; }
 #btnDash { right: 1.2em; bottom: 1.2em; }
 #btnShhh { right: 6.4em; bottom: 1.2em; }
-#btnPause { right: calc(1em + env(safe-area-inset-right, 0px)); top: calc(max(4.6em, 3.2em) + env(safe-area-inset-top, 0px)); width: 3em !important; height: 3em !important; }
+#btnPause { right: calc(1em + var(--sa-r)); top: calc(max(4.6em, 3.2em) + var(--sa-t)); width: 3em !important; height: 3em !important; }
 
 @media (max-height: 420px) { .logo { font-size: 2.8em; } .blurb { display: none; } }
 
@@ -110,8 +110,8 @@ body.touch .touch-hint, body.portrait .touch-hint { display: block; }
 @media (pointer: coarse) { .fs-only { display: block; } .touch-hint { display: block; } }
 
 #touchUI button { width: 5.9em; height: 5.9em; font-size: .85em; font-weight: bold; }
-#btnDash { right: calc(1.35em + env(safe-area-inset-right, 0px)); bottom: calc(6.7em + env(safe-area-inset-bottom, 0px)); background: rgba(155,231,220,.12); border-color: var(--teal); }
-#btnShhh { right: calc(7em + env(safe-area-inset-right, 0px)); bottom: calc(1.6em + env(safe-area-inset-bottom, 0px)); background: rgba(180,140,255,.12); border-color: var(--violet); }
+#btnDash { right: calc(1.35em + var(--sa-r)); bottom: calc(6.7em + var(--sa-b)); background: rgba(155,231,220,.12); border-color: var(--teal); }
+#btnShhh { right: calc(7em + var(--sa-r)); bottom: calc(1.6em + var(--sa-b)); background: rgba(180,140,255,.12); border-color: var(--violet); }
 #touchUI button:active { transform: scale(.92); }
 
 /* Portrait arena: narrower overlays */
@@ -314,7 +314,7 @@ body.portrait #upgrade > :last-child { margin-bottom: 0; }
 
 /* Version label + update bar */
 .version-label { font-size: .7em; letter-spacing: .06em; opacity: .7; font-variant-numeric: tabular-nums; }
-#updateBar { position: absolute; left: 50%; top: calc(.8em + env(safe-area-inset-top, 0px)); transform: translateX(-50%); z-index: 20;
+#updateBar { position: absolute; left: 50%; top: calc(.8em + var(--sa-t)); transform: translateX(-50%); z-index: 20;
   background: var(--teal); color: #08221f; border-color: var(--teal); font-weight: bold; font-size: .85em; white-space: nowrap;
   box-shadow: 0 .4em 1.2em rgba(0, 0, 0, .5); }
 body.in-game #updateBar { opacity: .85; font-size: .7em; }
@@ -408,31 +408,24 @@ body.portrait .reach-row { grid-template-columns: 1fr; }
 .screen > .menu.row:last-child { position: sticky; bottom: calc(-1 * var(--pad-b)); z-index: 2; box-sizing: border-box; flex-shrink: 0; justify-content: center; flex-wrap: wrap;
   /* v1.12.1: the band runs edge to edge: negative margins cancel the screen padding, padding puts the buttons back inside */
   align-self: stretch; margin-right: calc(-1 * var(--pad-r)); margin-bottom: calc(-1 * var(--pad-b)); margin-left: calc(-1 * var(--pad-l));
-  --row-inset: max(0px, calc((100% + var(--pad-l) + var(--pad-r) - var(--row-cap, 100vw)) / 2));
+  --row-inset: max(0px, calc((100% + var(--pad-l) + var(--pad-r) - var(--row-cap, 9999px)) / 2));
   padding: .5em max(var(--pad-r), var(--row-inset)) calc(.5em + var(--pad-b)) max(var(--pad-l), var(--row-inset));
   background: linear-gradient(to bottom, transparent, rgba(5, 3, 12, .92) 35%); }
 #goBuild { justify-content: flex-start; padding-left: 0; }
 
-/* Rotate overlay (v1.4.0): touch devices in portrait. Tokens scoped to the component. */
-#rotate {
-  --rot-bg: #0d0818; --rot-fg: #f4ecd8; --rot-accent: #ffb347;
-  position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: .8em; padding: 2em; text-align: center; background: var(--rot-bg); color: var(--rot-fg);
-}
-#rotate[hidden] { display: none; }
-#rotate svg { width: 6em; height: 6em; fill: none; stroke: var(--rot-accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; animation: rot-turn 2.4s ease-in-out infinite; }
-#rotate h2 { margin: 0; font-size: 1.5em; }
-#rotate p { margin: 0; font-size: 1.1em; opacity: .85; }
-@keyframes rot-turn { 0%, 20% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
-@media (prefers-reduced-motion: reduce) { #rotate svg { animation: none; } }
+/* Portrait touch devices (v1.17.1): JS turns the whole page 90deg clockwise (body.rot, size and transform set inline), so the game is always landscape.
+   Safe areas belong to the physical portrait edges: the notch (physical top) is the logical left, the home bar (bottom) the logical right. */
+html { --sa-t: env(safe-area-inset-top, 0px); --sa-r: env(safe-area-inset-right, 0px); --sa-b: env(safe-area-inset-bottom, 0px); --sa-l: env(safe-area-inset-left, 0px); }
+body.rot { position: fixed; left: 0; top: 0; transform-origin: 0 0; overflow: hidden; }
+html.rot { --sa-l: env(safe-area-inset-top, 0px); --sa-r: env(safe-area-inset-bottom, 0px); --sa-t: env(safe-area-inset-right, 0px); --sa-b: env(safe-area-inset-left, 0px); }
 
 /* Safe areas (v1.4.2): status bar, notch and home indicator never sit on menu text or buttons */
-.screen { --pad-r: max(1.2em, env(safe-area-inset-right, 0px)); --pad-b: max(1.2em, env(safe-area-inset-bottom, 0px)); --pad-l: max(1.2em, env(safe-area-inset-left, 0px));
-  padding: max(1.2em, env(safe-area-inset-top, 0px)) var(--pad-r) var(--pad-b) var(--pad-l); }
+.screen { --pad-r: max(1.2em, var(--sa-r)); --pad-b: max(1.2em, var(--sa-b)); --pad-l: max(1.2em, var(--sa-l));
+  padding: max(1.2em, var(--sa-t)) var(--pad-r) var(--pad-b) var(--pad-l); }
 
 /* Short stages (landscape phones, iPads with the browser bar): menus fit without scrolling where they can */
 @media (max-height: 640px) {
-  .screen { gap: .4em; --pad-b: max(.5em, env(safe-area-inset-bottom, 0px)); padding-top: max(.7em, env(safe-area-inset-top, 0px)); padding-bottom: var(--pad-b); }
+  .screen { gap: .4em; --pad-b: max(.5em, var(--sa-b)); padding-top: max(.7em, var(--sa-t)); padding-bottom: var(--pad-b); }
   .screen h2 { margin: 0; font-size: 1.3em; }
   #shop > p.small, #story > p.small { display: none; }
   .shop-list .reno { padding: .25em .5em; }
@@ -565,7 +558,7 @@ h3 .cap { display: inline; margin-left: .5em; }
 .renew { line-height: 1.15; }
 
 /* Guided first room: Skip button (top left, level with the pause button) and a pulse on the button being taught */
-#touchUI #btnGuideSkip { border-radius: 2em; width: auto; height: auto; padding: .35em .9em; font-size: .75em; left: calc(1em + env(safe-area-inset-left, 0px)); top: calc(8em + env(safe-area-inset-top, 0px)); display: none; }
+#touchUI #btnGuideSkip { border-radius: 2em; width: auto; height: auto; padding: .35em .9em; font-size: .75em; left: calc(1em + var(--sa-l)); top: calc(8em + var(--sa-t)); display: none; }
 body.guiding #touchUI #btnGuideSkip { display: block; }
 #touchUI button.guide-hl { animation: guide-pulse 1s ease-in-out infinite; border-color: #ffd54a; z-index: 3; }
 @keyframes guide-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 213, 74, .8), 0 0 1.2em rgba(255, 213, 74, .6); transform: scale(1); } 50% { box-shadow: 0 0 0 .7em rgba(255, 213, 74, 0), 0 0 1.6em rgba(255, 213, 74, .9); transform: scale(1.12); } }

@@ -115,7 +115,7 @@ test('hunt: only when just water enemies (and their boats\' notices) are left; p
   assert.equal(W.huntActive([eel, { type: 'notice' }]), false, 'a spawned (not dropped) notice counts as dry');
   assert.equal(W.huntActive([eel], 1), false, 'spawns still queued');
   assert.equal(W.huntActive([]), false);
-  assert.equal(W.huntActive([eel, eel, eel, eel]), false, 'more than 3 left: no hunt yet');
+  assert.equal(W.huntActive([eel, eel, eel, eel]), false, 'more than 3 left: huntActive alone is still false (stepHunt adds the grace timer)');
   assert.equal(W.huntActive([{ type: 'eel', dead: true }]), false);
   // two ponds on a 8x4 grid
   const cols = 8, rows = 4, water = new Uint8Array(cols * rows);
@@ -126,4 +126,27 @@ test('hunt: only when just water enemies (and their boats\' notices) are left; p
   assert.equal(labels[2 * cols + 3], -1);
   const c = W.nearestInPond(labels, labels[0], cols, rows, 30, 7 * 30, 0);
   assert.deepEqual(c, [1, 0], 'nearest cell of the left pond to a point on the right');
+});
+
+test('stall (wing 11 room 8): 4+ eels left in far ponds and nothing else always ends, via the grace timer then the giveUp sink', async () => {
+  const W = await load('water-enemies');
+  const eels = Array.from({ length: 6 }, () => ({ type: 'eel' }));
+  const st = { only: 0, t: 0 };
+  let huntAt = -1, sinkAt = -1;
+  for (let i = 0; i < 20 * 60 && sinkAt < 0; i++) {   // 20 simulated seconds is not enough: hunt starts at graceAll, sink giveUp later
+    W.stepHunt(st, eels, 0, 1 / 60);
+    if (st.active && huntAt < 0) huntAt = i / 60;
+  }
+  assert.ok(huntAt >= W.HUNT.graceAll - 0.05 && huntAt <= W.HUNT.graceAll + 0.1, `hunt starts after the grace time, got ${huntAt}`);
+  for (let i = 0; i < 100 * 60 && sinkAt < 0; i++) { W.stepHunt(st, eels, 0, 1 / 60); if (st.sink) sinkAt = i; }
+  assert.ok(sinkAt >= 0, 'the stragglers sink: the room cannot stall forever');
+  // total wait stays reasonable
+  assert.ok(W.HUNT.graceAll + W.HUNT.giveUp <= 60, 'worst case under a minute');
+  // few eels still hunt at once; a dry enemy or a queued spawn resets the timer and the hunt
+  const s2 = { only: 0, t: 0 };
+  W.stepHunt(s2, [eels[0], eels[1]], 0, 0.1); assert.equal(s2.active, true);
+  const s3 = { only: 0, t: 0 };
+  for (let i = 0; i < 600; i++) W.stepHunt(s3, [...eels, { type: 'bunny' }], 0, 0.1);
+  assert.equal(s3.active, false); assert.equal(s3.only, 0);
+  W.stepHunt(s3, eels, 1, 0.1); assert.equal(s3.active, false, 'spawns still queued: no hunt');
 });
