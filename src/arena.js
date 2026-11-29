@@ -373,6 +373,40 @@ export function hasPinch(solid) {
   return false;
 }
 
+/** v1.17.1: share of the room's cells that are free (not water, not shelf). `blocked` is a walk / solid mask. */
+export function walkableShare(blocked) {
+  let n = 0;
+  for (let i = 0; i < COLS * ROWS; i++) if (!blocked[i]) n++;
+  return n / (COLS * ROWS);
+}
+/** v1.17.1: true when some 3x3 block is all water, so an eel or a boat always has a real pond (not just a thin strip) to live in. */
+export function hasPond(water) {
+  for (let y = 0; y < ROWS - 2; y++) for (let x = 0; x < COLS - 2; x++) {
+    let ok = true;
+    for (let j = 0; j < 3 && ok; j++) for (let i = 0; i < 3; i++) if (!water[idx(x + i, y + j)]) { ok = false; break; }
+    if (ok) return true;
+  }
+  return false;
+}
+/** Water rooms keep at least this share of their cells walkable, shelves included (owner decision, v1.17.1). */
+export const MIN_WALKABLE = 0.55;
+
+/**
+ * v1.17.1: the 3-wide rule for water rooms. Every free cell sits in a fully free 3x3 block, so every walkway, bridge, causeway and
+ * shore strip is at least 3 cells (90 px) wide and the player always has room to dodge. Stricter than isWide (2x2).
+ */
+export function isWide3(blocked) {
+  const free = (x, y) => x >= 0 && y >= 0 && x < COLS && y < ROWS && !blocked[idx(x, y)];
+  const block = (x, y) => { for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) if (!free(x + i, y + j)) return false; return true; };
+  for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
+    if (blocked[idx(x, y)]) continue;
+    let ok = false;
+    for (let by = y - 2; by <= y && !ok; by++) for (let bx = x - 2; bx <= x && !ok; bx++) if (block(bx, by)) ok = true;
+    if (!ok) return false;
+  }
+  return true;
+}
+
 /**
  * Merge shelf rects (grid cells) that sit on the same row or column and touch or overlap, so a wall built
  * from several pieces is one continuous shelf when drawn. Same cells covered, so `solid` is unaffected.
@@ -451,10 +485,10 @@ function waterMask(rng, shape) {
   if (shape === 'causeway') {
     // One long walkway across the middle; a pool above and below with a stone shore all round; peninsulas
     // (side platforms) stick out from the walkway into the pools and piers cross them.
-    const top = 2, topH = cy - 3 - top, bot = cy + 3, botH = ROWS - 2 - bot;
-    fill(2, top, half - 2, topH); fill(2, bot, half - 2, botH);
+    const top = 3, topH = cy - 3 - top, bot = cy + 3, botH = ROWS - 3 - bot;   // 3-cell stone shore all round (v1.17.1)
+    fill(3, top, half - 3, topH); fill(3, bot, half - 3, botH);
     const slots = [];
-    for (let x = 4; x <= half - 6; x += 5) slots.push(x);
+    for (let x = 5; x <= half - 6; x += 5) slots.push(x);
     const pick = shuffled(rng, slots);
     pick.slice(0, Math.max(2, Math.ceil(slots.length * 0.6))).forEach((x) => {
       const w = rng.int(3, 4), up = rng.int(2, Math.max(2, topH - 1)), dn = rng.int(2, Math.max(2, botH - 1));
@@ -462,36 +496,37 @@ function waterMask(rng, shape) {
       if (rng.chance(0.65)) fill(x, bot, w, dn, 0);
     });
     // One pier all the way across each pool, so the shore ring is reachable from the walkway too.
-    const px = rng.int(4, Math.max(4, half - 8));
+    const px = rng.int(5, Math.max(5, half - 8));
     fill(px, top, 3, topH, 0); fill(px, bot, 3, botH, 0);
   } else {
-    // islands: shoreline columns left and right, a big centre island and one or two island pairs, joined by 2-wide bridges.
-    fill(2, 0, half - 2, ROWS);                                   // everything but the two shore columns is water...
-    const ix = SAFE.x0 - 3, iy = cy - 5;
-    fill(ix, iy, half - ix, 10, 0);                               // ...except the centre island (mirrors into one block)
-    const n = rng.chance(0.4) ? 2 : 1;
-    const ys = n === 1 ? [rng.chance(0.5) ? 3 : ROWS - 8] : [3, ROWS - 8];
-    for (const y of ys) {
-      const x = rng.int(5, Math.max(5, ix - 7)), w = rng.int(5, 6), h = 5;
-      fill(x, y, w, h, 0);
-      const bx = x + 1 + rng.int(0, w - 4);                       // bridge down/up from the island to the centre island
-      if (y < cy) fill(bx, y + h, 2, iy - (y + h), 0); else fill(bx, iy + 10, 2, y - (iy + 10), 0);
-      fill(2 - 2, y + 1, x, 2, 0);                                // bridge from the island to its shore
+    // islands (v1.17.1): a lake on each side of a stone centre, a 3-cell stone shore all round, one or two islands per lake joined to the
+    // centre by a 3-wide bridge. About a third of the room is water; the rest is stone to dodge on.
+    const ix = SAFE.x0 - 3, lx = 3, ly = 3, lw = ix - lx, lh = ROWS - 2 * ly;
+    fill(lx, ly, lw, lh);                                          // the lake (mirrors into the other half)
+    const n = lh >= 17 && rng.chance(0.5) ? 2 : 1;
+    const iw = Math.max(3, Math.min(6, lw - 5)), ih = 5;
+    for (let k = 0; k < n; k++) {
+      const x = lx + 1 + rng.int(0, Math.max(0, lw - iw - 2));
+      const slot = n === 1 ? ly + 1 + rng.int(0, Math.max(0, lh - ih - 2)) : (k === 0 ? ly + 1 : ROWS - ly - 1 - ih);
+      fill(x, slot, iw, ih, 0);
+      fill(x + iw, slot + 1, ix - (x + iw), 3, 0);                  // one 3-wide bridge from the island to the centre; open water all round the rest, so eels get real ponds
     }
-    // the centre island always reaches the shore: one 2-wide causeway on the centre row
-    fill(0, cy - 1, ix, 2, 0);
   }
   return water;
 }
 
 function waterArena(seed, wave, shelvesPerHalf, shape) {
   const rng = new Rng(hashString(`arena:${seed}:${wave}:${shape}`));
-  const water = waterMask(rng, shape);
   const walk = new Uint8Array(COLS * ROWS);
+  let water = null;
+  // The mask must itself be valid (connected, 3 cells wide everywhere, 60%+ walkable so shelves still leave 55%); redraw a few times, else let the caller fall back.
+  for (let attempt = 0; attempt < 12 && !water; attempt++) {
+    const m = waterMask(rng, shape);
+    if (isConnected(m) && isWide(m) && isWide3(m) && hasPond(m) && walkableShare(m) >= MIN_WALKABLE + 0.05) water = m;
+  }
+  if (!water) return null;
   walk.set(water);
   const half = COLS >> 1, shelves = [];
-  // The mask must itself be valid (connected, no 1-wide notch); otherwise let the caller fall back.
-  if (!isConnected(walk) || !isWide(walk)) return null;
   const solid = new Uint8Array(COLS * ROWS);
   const perHalf = Math.max(1, Math.round((shelvesPerHalf ?? 4) * 0.6));
   const cands = [];
@@ -510,7 +545,7 @@ function waterArena(seed, wave, shelvesPerHalf, shape) {
         const inside = yy >= r.y && yy < r.y + r.h && xx >= r.x && xx < r.x + r.w;
         if (inside ? water[idx(xx, yy)] : solid[idx(xx, yy)]) { ok = false; break; }
       }
-    if (!ok) continue;
+    if (!ok || walkableShare(walk) - (2 * r.w * r.h) / (COLS * ROWS) < MIN_WALKABLE) continue;   // shelves never push the room under the walkable minimum
     for (const s of [r, mirrorRect(r)]) for (let yy = s.y; yy < s.y + s.h; yy++) for (let xx = s.x; xx < s.x + s.w; xx++) { solid[idx(xx, yy)] = 1; walk[idx(xx, yy)] = 1; }
     if (!isConnected(walk) || !isWide(walk) || !isWideLinked(walk) || hasPinch(walk)) {
       for (const s of [r, mirrorRect(r)]) for (let yy = s.y; yy < s.y + s.h; yy++) for (let xx = s.x; xx < s.x + s.w; xx++) { solid[idx(xx, yy)] = 0; walk[idx(xx, yy)] = water[idx(xx, yy)]; }

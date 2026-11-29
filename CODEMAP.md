@@ -30,7 +30,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | File | Lines | What it is |
 |---|---|---|
 | `index.html` | 263 | Page shell: menus and screens as `<section id>` |
-| `src/arena.js` | 556 | Procedural, mirrored library layouts on a grid. Pure module (no DOM) so it is unit-testable. |
+| `src/arena.js` | 591 | Procedural, mirrored library layouts on a grid. Pure module (no DOM) so it is unit-testable. |
 | `src/audio.js` | 173 | 100% procedural audio: every sound effect and the adaptive soundtrack are synthesised |
 | `src/autoaim.js` | 44 | Auto-aim target choice (v1.15.3). Pure: main.js passes in what it knows (enemies, a line-of-sight test), so this is unit-tested. |
 | `src/backend.js` | 84 | Score storage. The game is fully static, so there are two places a Hall of Fame can live: |
@@ -70,6 +70,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/status.test.js` | 146 | Status effects (v1.15.0 part A): freeze rule, boss immunity, chain rule, proc scaling, ink/chill/zap maths. Pure, no DOM. |
 | `test/story-meta.test.js` | 353 | Story wings (C) + late-fee Renovations (A): pure rules, no DOM. |
 | `test/water-enemies.test.js` | 130 | Act II water enemies (v1.16.0 part B): eel surface/dive timer, boat drop cadence, spawn and movement only on water, endless/Act I untouched. Pure rules, no DOM. |
+| `test/water-rooms.test.js` | 48 | v1.17.1: water rooms leave room to dodge: >= 55% of cells walkable (shelves included), every walkway >= 3 cells wide. |
 | `scripts/qa/run.mjs` | 1866 | OVERDUE! QA suite: `npm run qa` (full) or `npm run qa -- --ci` (relaxed perf thresholds for slow CI runners). |
 | `scripts/build.mjs` | 50 | Bundles the game into ONE self-contained HTML file (dist/overdue.html) plus dist/version.json. |
 | `scripts/serve.mjs` | 20 | Zero-dependency static server for local play: `npm run dev` then open http://localhost:5173 |
@@ -81,7 +82,7 @@ Screens: title:23 · howto:44 · settings:79 · backup:109 · leaderboard:126 ·
 
 ## src/arena.js
 
-SAFE:12 · setGrid:18 · setOrientation:26 · gridForAspect:33 · storyGrid:44 · areaK:58 · legacyGrid:61 · idx:82 · cellOf:84 · isSolidPx:89 · isConnected:95 · overlapsSafe:118 · generateArena:126 · scatterArena:141 · SHAPES:185 · WATER_SHAPES:187 · shuffled:189 · SHAPE_GEN:195 · rectsOf:303 · isWide:324 · isWideLinked:342 · hasPinch:365 · mergeRects:380 · shapedArena:397 · mirrorRect:441 · waterMask:443 · waterArena:487 · harbourArena:535 · edgeCells:550
+SAFE:12 · setGrid:18 · setOrientation:26 · gridForAspect:33 · storyGrid:44 · areaK:58 · legacyGrid:61 · idx:82 · cellOf:84 · isSolidPx:89 · isConnected:95 · overlapsSafe:118 · generateArena:126 · scatterArena:141 · SHAPES:185 · WATER_SHAPES:187 · shuffled:189 · SHAPE_GEN:195 · rectsOf:303 · isWide:324 · isWideLinked:342 · hasPinch:365 · walkableShare:377 · hasPond:383 · isWide3:398 · mergeRects:414 · shapedArena:431 · mirrorRect:475 · waterMask:477 · waterArena:518 · harbourArena:570 · edgeCells:585
 
 ## src/audio.js
 
@@ -404,6 +405,12 @@ ENEMY_TYPES:3 · isBossWave:14 · baseBudget:17 · waveBudget:19 · composeWave:
 - 89: water enemies are opt-in: endless, Act I and wings without them never roll an eel or boat; wings 11-12 do
 - 104: a room without water swaps water enemies for dry ones of similar cost
 - 109: hunt: only when just water enemies (and their boats\
+
+## test/water-rooms.test.js
+
+- 9: every water shape keeps >= 55% walkable and 3-wide walkways, on every grid, over 200+ seeds
+- 29: harbour keeps >= 55% walkable too
+- 38: isWide3 / walkableShare helpers
 
 ## scripts/qa/run.mjs
 
