@@ -2,6 +2,34 @@
 
 Shipped history and done items moved out of ROADMAP.md on 2026-11-24 to keep it short (it is read at the start of every session). Nothing here is open.
 
+## Planning 5 state (2026-11-25, all shipped or superseded)
+- **Live:** v1.16.1 (6e23f80), Pages + CI green first try (2/2 since the build → deploy split). = Act II wings 9 rooms (elite 5,
+  survive 7 in wing 11, boss 9), +15% enemies (ACT2_BUDGET_MULT 1.15), wing 11 boost 1.25 / wing 12 boost 1.22 + elite 0.14 + gap 0.75;
+  **bug fix:** walkers used `arena.solid` for line of sight and stood at pond shores forever (now `walkGrid()`); What's-new card
+  blocks taps except the version line, text "New in 1.16", flag `whatsnew-1.16.0`. Bot (max Renos, 180/wing): 10 52%, 11 38%, 12 31%;
+  fresh save 0% in Act II. Before: 1.16.0 Act II wings 11–12 (live 08:30 UTC).
+- **Ready, not shipped:** v1.16.2 `claude/buttons-bannedbook` (27ecfef, being rebased on 1.16.1 by coder
+  `session_014kswNmfiiQKdCmUrzteg2D`): DASH right 1.35em/bottom 6.7em, SHHH 7em/1.6em, #touchUI fixed to the screen (likely cause of the
+  owner's bigger iPad gap), pause + guide Skip clear of iOS status/HUD, Banned Book +75% dmg / pierce 1 / lose ⅓ max hearts. Tester passed
+  except balance: take vs walk (60 runs, half Renos) wing 7 87/75, wing 10 50/33 (target ±5). **Needs owner: balance call + "ship".**
+- **Owner is playtesting** (log only; start nothing until "done testing"). Log so far:
+  1. bug: wing-cleared screen (iPad) — bottom buttons cover the "not ranked" line; rule: every screen fits without scrolling.
+  2. balance: Banned Book B (+75%, pierce, −⅓ hearts) — in 1.16.2.
+  3. feature: Renovation cards show the benefit now → next level.
+  4. fix: "+1 book" perk extra books fly side by side (parallel), not angled outward.
+- **Owner said "done testing" + approved (13:45 UTC):** 1.16.2 with Banned Book **A (+50% dmg)**, ship authorized; 1.16.3 = playtest notes 1, 3, 4 in one release (Trilogy 2–4 books side by side), coder `session_014kswNhXrL8KCuKhNuJym7M`, needs owner "ship". **Level plan (owner: go):** wings 13–15 next with gentle steps (max-Reno bot targets ~28 / 25 / 22%, wing 15 new boss), then Book Bag (Renovations 2.0, `docs/plans/renovations-2.md`) before wings 16–20 (target ~20% at wing 20). Max Renovations cost ~5,180 fines total, so most players are maxed by wing 11–12. **Next planner task: 3-option wing-15 boss page** (concept, attack patterns, Sunken Stacks look), then the 13–15 handoff.
+- **Usage (owner asked):** planner session was the biggest cost ($37 by 13:45 vs coders $10 / $1.4 / $0.3, testers $1.3 / $0.4): a long planner context is re-read on every check-in. Rules: start a fresh planner per ~half day (handover via this section); one start check, then rely on the coder's report message (it wakes the planner) plus one late fallback check; testers stay (caught 4 real bugs today) but re-run the bot only when the coder's numbers are near a target edge; coders run full `npm run qa` once at the end and cap bot tuning at baseline + 3 passes.
+- **Open decisions (lower priority):** Banned Book still +12–17 pts over walking (A +50% dmg = planner pick, B drop pierce, C leave);
+  Act II is 0% on a fresh save (intended end-game, or soften?); optional heart refill after room 7 in Act II.
+- **Planner rules learned today (CLAUDE.md):** push the handoff before starting a session, full prompt in `create_session` (a task sent by
+  `send_message` is untrusted and the session stops to ask); start check 5–10 min, then progress by size, 5-min check after any hiccup.
+  A usage-limit stop kills coder turns: after a reset, message each coder "continue" and check 5 min later.
+- **Roles / habits / deploys:** unchanged (see CLAUDE.md). Planner branch `claude/brave-galileo-jyg38o`.
+- **Next (owner-approved, not started):** cat readability; strong perks (tester data); Act II wings 13–20 + 2 bosses + crab; later
+  Acts III/IV, Book Bag, Player look. Owner to do: phone checks (aim, buttons, swipe vs iOS back, 7-tap switch, eels/boats, water fps,
+  Act II islands rooms: no enemy stuck at a shore); GitHub secret `QA_PRIVATE_TERMS`; secret scanning + push protection.
+
+
 ## Older decisions (2026-11-21 to 23, all shipped)
 | Date | Decision | Why |
 |---|---|---|
