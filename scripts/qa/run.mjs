@@ -916,6 +916,25 @@ async function portraitRotatedFlow(label, device, port) {
     record(area, 'portrait: page is rotated, no "turn your phone" overlay', t.rot && !t.overlay);
     record(area, 'portrait: the arena grid is landscape and fills the screen', t.landscape && t.fill >= FILL_MIN, `${t.grid} · ${Math.round(t.fill * 100)}%`);
     record(area, 'portrait: title logo inside the stage', t.logo);
+    // v1.18.0 Book Bag in the rotated-portrait mode: real touch taps buy a kit and pack a slot, everything inside the stage
+    {
+      await page.evaluate(() => { __overdue.setProgress({ fines: 1000, lifetime: 1000, unlocked: 2, best: { 1: 7 }, cleared: [1], kits: { cart: true, badge: true }, straps: 1, bag: ['cart'] }); localStorage.setItem('overdue.tips.v1', JSON.stringify({ seen: ['a2hs-off', 'bag-unlock', 'whatsnew-1.17.0'] })); });
+      await page.reload(); await page.waitForTimeout(900);
+      const inStage = (sel) => page.evaluate((sel) => { const st = document.getElementById('stage').getBoundingClientRect(); return [...document.querySelectorAll(sel)].filter((e) => e.offsetParent).every((e) => { const r = e.getBoundingClientRect(); return r.left >= st.left - 1 && r.right <= st.right + 1 && r.top >= st.top - 1 && r.bottom <= st.bottom + 1; }); }, sel);
+      await tap('#title [data-act=shop]'); await page.waitForTimeout(350);
+      await tap('#shop [data-act=bag]'); await page.waitForTimeout(350);
+      await shot(page, `${label}-portrait-bag`);
+      record(area, 'v1.18.0 portrait: Book Bag shop buttons and rows inside the stage', await inStage('#bag .menu button, #bagList li, #bagList button'));
+      await tap('#bagList button[data-kit=lantern]'); await page.waitForTimeout(250);
+      record(area, 'v1.18.0 portrait: a touch tap buys a kit (fines 1000 -> 940, saved)', await page.evaluate(() => __overdue.progress.kits.lantern === true && __overdue.progress.fines === 940 && JSON.parse(localStorage.getItem('overdue.progress.v1')).fines === 940));
+      await tap('#bag [data-act=bagback]'); await page.waitForTimeout(250); await tap('#shop [data-act=shopback]'); await page.waitForTimeout(250);
+      await tap('#title [data-act=story]'); await page.waitForTimeout(400);
+      await shot(page, `${label}-portrait-story-bag`);
+      record(area, 'v1.18.0 portrait: story bag row and buttons inside the stage', await inStage('#bagRow, #bagRow button, #story .menu button'));
+      await tap('#bagSlots .bag-slot:nth-child(2)'); await page.waitForTimeout(200);
+      record(area, 'v1.18.0 portrait: a touch tap on an empty slot packs a kit', await page.evaluate(() => __overdue.progress.bag.length === 2));
+      await tap('#story [data-act=back]'); await page.waitForTimeout(250);
+    }
     // start a run, freeze enemies, and drive the joystick with real touches
     await page.evaluate(() => { __overdue.startRun('endless'); __overdue.god(); });   // (freeze() would freeze the player too; killAll() would end the room)
     await page.waitForTimeout(1500);
