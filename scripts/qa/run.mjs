@@ -176,7 +176,7 @@ async function screensFlow(name, opts, full) {
   const record = recorder();
   const ctx = await browser.newContext(opts);
   // v1.13.1: the Home Screen nudge has its own checks (basics); here it would cover the end-screen buttons
-  await ctx.addInitScript(() => { try { if (localStorage.getItem('overdue.tips.v1') === null) localStorage.setItem('overdue.tips.v1', '{"seen":["a2hs-off"]}'); } catch {} });
+  await ctx.addInitScript(() => { try { if (localStorage.getItem('overdue.tips.v1') === null) localStorage.setItem('overdue.tips.v1', '{"seen":["a2hs-off","bag-unlock"]}'); } catch {} });
   const page = await ctx.newPage();
   const errors = [], failed = [];
   page.on('pageerror', (e) => errors.push(e.message));
