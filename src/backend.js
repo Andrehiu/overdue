@@ -2,6 +2,8 @@
 //  - on this device (localStorage) — the default, works anywhere, including GitHub Pages;
 //  - a claude.ai hosted page's shared store, when the game runs as a claude.ai Artifact.
 
+import { cleanKitField } from './kits.js';
+
 const NAME_RE = /^[A-Za-z0-9 _-]{1,12}$/;
 const LOCAL_KEY = 'overdue.halloffame.v1';
 const LOCAL_MAX = 50;
@@ -17,7 +19,7 @@ function localBackend() {
     async top(limit = 10) { return read().slice(0, limit); },
     async submit(payload) {
       const rows = read();
-      const entry = { name: payload.name, score: payload.score, wave: payload.wave, kills: payload.kills, at: Date.now() };
+      const entry = { name: payload.name, score: payload.score, wave: payload.wave, kills: payload.kills, kit: cleanKitField(payload.kit), at: Date.now() };
       rows.push(entry);
       rows.sort((a, b) => b.score - a.score || a.at - b.at);
       const rank = rows.indexOf(entry) + 1;
@@ -43,7 +45,7 @@ function artifactBackend() {
   };
   const clean = (doc) => {
     const v = doc.data() || {};
-    return { name: NAME_RE.test(String(v.name)) ? v.name : 'Anonymous', score: Number(v.score) || 0, wave: Number(v.wave) || 1, kills: Number(v.kills) || 0 };
+    return { name: NAME_RE.test(String(v.name)) ? v.name : 'Anonymous', score: Number(v.score) || 0, wave: Number(v.wave) || 1, kills: Number(v.kills) || 0, kit: cleanKitField(v.kit) };
   };
   return {
     kind: 'shared',

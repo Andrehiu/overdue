@@ -181,9 +181,15 @@
         <p id="wingInfo" class="muted small"></p>
         <p id="wingLock" class="muted small"></p>
       </div>
+      <div id="bagRow" class="bag-row" hidden>
+        <span class="bag-label">🎒 Bag</span>
+        <span id="bagSlots" class="bag-slots"></span>
+        <small id="bagInfo" class="bag-info"></small>
+      </div>
       <div class="menu row">
         <button id="btnEnterWing" data-act="enterwing" class="primary">▶ Enter wing</button>
         <button data-act="shop">🪙 Renovations</button>
+        <button data-act="bag" class="bag-btn" hidden>🎒 Book Bag</button>
         <button data-act="back">Back</button>
       </div>
     </section>
@@ -193,7 +199,15 @@
       <p class="muted small">Spend late fines on permanent upgrades. They apply to every run, story and endless. Fines come from coins, cleared rooms and bosses, and you keep them even when you lose.</p>
       <p class="fine-balance balance"></p>
       <ul id="shopList" class="shop-list"></ul>
-      <div class="menu row"><button data-act="shopback">Back</button></div>
+      <div class="menu row"><button data-act="bag" class="bag-btn" hidden>🎒 Book Bag</button><button data-act="shopback">Back</button></div>
+    </section>
+
+    <section id="bag" class="screen" hidden>
+      <h2>🎒 Book Bag</h2>
+      <p class="muted small">Buy kits once, then pack them before a run on the story screen. Every kit has a gain and a cost. Kits marked “story only” do nothing in endless.</p>
+      <p class="fine-balance balance"></p>
+      <ul id="bagList" class="shop-list"></ul>
+      <div class="menu row"><button data-act="bagback">Back</button></div>
     </section>
 
     <section id="gameover" class="screen" hidden>
@@ -245,6 +259,13 @@
         <h3 id="wnTitle"></h3>
         <ul id="wnLines"></ul>
         <div class="menu row"><button id="btnWnOk" type="button" class="primary">Got it</button></div>
+      </div>
+    </div>
+    <div id="bagUnlock" class="nudge" role="dialog" aria-label="Book Bag unlocked" hidden>
+      <div class="nudge-card">
+        <h3>🎒 Book Bag unlocked</h3>
+        <p>Pack one kit before each run. Buy kits with fines in Renovations → Book Bag.</p>
+        <div class="menu row"><button id="btnBagOk" type="button" class="primary">Got it</button></div>
       </div>
     </div>
     <div id="toast" role="status" hidden></div>

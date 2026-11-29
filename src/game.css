@@ -419,6 +419,18 @@ html { --sa-t: env(safe-area-inset-top, 0px); --sa-r: env(safe-area-inset-right,
 body.rot { position: fixed; left: 0; top: 0; transform-origin: 0 0; overflow: hidden; }
 html.rot { --sa-l: env(safe-area-inset-top, 0px); --sa-r: env(safe-area-inset-bottom, 0px); --sa-t: env(safe-area-inset-right, 0px); --sa-b: env(safe-area-inset-left, 0px); }
 
+/* Book Bag (v1.18.0): tokens scoped to the component */
+.bag-row { --bag-ink: #f3ead2; --bag-muted: #b7a98a; --bag-line: rgba(255, 213, 74, .5); --bag-bg: rgba(255, 213, 74, .08);
+  display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .3em .6em; color: var(--bag-ink); font-size: .85em; }
+.bag-row[hidden] { display: none; }
+.bag-label { font-weight: bold; color: var(--bag-ink); }
+.bag-slots { display: inline-flex; gap: .4em; }
+.bag-slot { min-width: 2.6em; padding: .25em .6em; font-size: 1em; color: var(--bag-ink); background: var(--bag-bg); border: 1px dashed var(--bag-line); border-radius: 8px; }
+.bag-slot.packed { border-style: solid; }
+.bag-info { color: var(--bag-muted); font-size: .85em; flex-basis: 100%; text-align: center; }
+.shop-list .reno .tag-story { color: var(--violet); }
+.shop-list .reno .cost-line { color: #e8a0a0; }
+
 /* Safe areas (v1.4.2): status bar, notch and home indicator never sit on menu text or buttons */
 .screen { --pad-r: max(1.2em, var(--sa-r)); --pad-b: max(1.2em, var(--sa-b)); --pad-l: max(1.2em, var(--sa-l));
   padding: max(1.2em, var(--sa-t)) var(--pad-r) var(--pad-b) var(--pad-l); }
@@ -427,7 +439,8 @@ html.rot { --sa-l: env(safe-area-inset-top, 0px); --sa-r: env(safe-area-inset-bo
 @media (max-height: 640px) {
   .screen { gap: .4em; --pad-b: max(.5em, var(--sa-b)); padding-top: max(.7em, var(--sa-t)); padding-bottom: var(--pad-b); }
   .screen h2 { margin: 0; font-size: 1.3em; }
-  #shop > p.small, #story > p.small { display: none; }
+  #shop > p.small, #story > p.small, #bag > p.small { display: none; }
+  .bag-info { flex-basis: auto; }
   .shop-list .reno { padding: .25em .5em; }
   .shop-list .icon { font-size: 1.25em; }
   .toggles { gap: .15em; }

@@ -254,7 +254,7 @@ test('runs bank fines, unlock the next wing once, and saves repair themselves', 
   const { normalizeProgress, recordRun } = await load('meta');
   const { firstClearBonus, WINGS } = await load('story');
   let p = normalizeProgress(null);
-  assert.deepEqual(p, { v: 1, fines: 0, lifetime: 0, unlocked: 1, best: {}, cleared: [], reno: {} });
+  assert.deepEqual(p, { v: 1, fines: 0, lifetime: 0, unlocked: 1, best: {}, cleared: [], reno: {}, kits: {}, straps: 0, bag: [] });
   // A lost run still pays and records the best room.
   let r = recordRun(p, { fines: 12, mode: 'story', wing: 1, room: 6, cleared: false });
   assert.equal(r.banked, 12); assert.equal(r.progress.best[1], 6); assert.equal(r.progress.unlocked, 1);
@@ -339,7 +339,7 @@ test('saves: an Act II best of 7 (the 1.16.0 boss) stays cleared with wing 12 un
   const old = { v: 1, fines: 120, lifetime: 400, unlocked: 12, best: { 1: 7, 10: 7, 11: 7, 12: 3 }, cleared: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], reno: { spines: 2 } };
   const p = normalizeProgress(JSON.parse(JSON.stringify(old)));
   assert.equal(p.best[11], 7); assert.ok(p.cleared.includes(11)); assert.equal(p.unlocked, 12); assert.equal(p.best[12], 3);
-  assert.deepEqual(Object.keys(p).sort(), ['best', 'cleared', 'fines', 'lifetime', 'reno', 'unlocked', 'v']);
+  assert.deepEqual(Object.keys(p).sort(), ['bag', 'best', 'cleared', 'fines', 'kits', 'lifetime', 'reno', 'straps', 'unlocked', 'v']);   // v1.18.0 added kits, straps, bag
   assert.equal(p.reno.spines, 2); assert.equal(p.fines, 120);
   // Clamp per wing: Act I stops at 7, Act II at 9.
   const q = normalizeProgress({ unlocked: 12, best: { 3: 9, 11: 12, 12: 9 }, cleared: [] });
