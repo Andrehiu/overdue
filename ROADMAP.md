@@ -20,6 +20,7 @@ Coder sessions are tagged `overdue-coder` and titled `Overdue · v<version> <top
 ## Decisions (newest first)
 | Date | Decision | Why |
 |---|---|---|
+| 2026-11-29 | Player look **B, Book Courier**. Ship 1.17.1. Wing 12 bot 35→25% after the floor change (borderline, accepted; owner feels it on phone, tune in 1.17.2 if needed). Planner check-ins cut: no start check, one fallback check per session, releases touching the same files run one at a time, bot re-checks only on request (CLAUDE.md). | Owner (token usage) |
 | 2026-11-29 | Playtest: water rooms ≥ 55% walkable + walkways ≥ 3 wide (A); always landscape via 90° rotation in portrait, overlay removed (A + lock where supported). Start 1.17.1 and 1.18.0 Book Bag in parallel (2 coders); player-art concepts by the planner meanwhile. | Owner |
 | 2026-11-26 | **Balance bot: check once per release** (tune only a wing that misses its target by > ±8 pts, one re-run); full Act II tuning pass once after wing 20. 1.17.0 stays one coder (A), started after 1.16.3 ships. | Owner (usage rationing) |
 | 2026-11-26 | "Overdue Game" sidebar group is manual: starting a session from the planner branch does not put it there (tested with the 1.16.2 re-test). Keep tagging `overdue`. | Tested |
@@ -39,9 +40,9 @@ Older decisions (2026-11-21 to 23, all shipped): `docs/roadmap-archive.md`. Prod
 | Version | What | Status |
 |---|---|---|
 | ≤ 1.17.0 | Everything through Act II wings 13–15 + Harbourmaster | Shipped (archive) |
-| 1.17.1 | Walkable-floor rule (water rooms), always landscape (no rotate overlay), eel-only room stall, QA flake pass | Coder running |
-| 1.18.0 | Book Bag (Renovations 2.0 A): 9 kits + 2 straps, Forbidden Satchel dropped; bot once | Coder running |
-| next | Player art: concepts page https://claude.ai/artifact/MonCLyiNofcRexQzSRahzJ (planner pick B Book Courier) → owner picks → coder prototypes `?player=a\|b\|c` | Planning (concepts) |
+| 1.17.1 | Walkable-floor rule (water rooms, islands 35%→66%+ walkable), always landscape (90° rotation in portrait), eel-only room stall (≤ 53 s), late-boss perf sampler | Shipped 2026-11-29 (cd363f0) |
+| 1.18.0 | Book Bag (Renovations 2.0 A): 7 kits + 2 straps, Forbidden Satchel dropped; bot w10 45/53/57% (none/1/3 kits), accepted | Tester running on `claude/1.18.0-book-bag-rebased` (4af3193, on top of 1.17.1) |
+| next | Player art: concepts page https://claude.ai/artifact/MonCLyiNofcRexQzSRahzJ → **owner picked B, Book Courier** (2026-11-29); coder after 1.18.0 ships → coder prototypes `?player=a\|b\|c` | Planning (concepts) |
 | 1.19+ | Act II wings 16–20 in batches + Old Inkmaw (giant eel finale, design https://claude.ai/artifact/Y2okcfTgkycMZzwahoxEWB B); then full Act II tuning | Planned |
 | later | Cursed books worth taking (Loud Reader / Lights Out upsides); Rare Books reward; Codex toast vs game-over heading; cat readability; Acts III–IV; New Acquisitions (Reno 2.0 B) | Planned |
 | — | Bigger map (camera-follow): revisit only if the cramped feeling returns | Parked |

@@ -24,9 +24,12 @@ message says "You are a coder session"; every other session is a planner.
     definition of done, and what to report back.
 - Starting a coder or tester: save and **push the handoff first**, then put the full prompt text in `create_session`'s
   `prompt` (no file placeholders; a task sent later by `send_message` arrives as untrusted peer data and the session stops to ask).
-- Check-ins are scheduled, never polled: a **start check 5–10 min** after starting (it is working, not waiting on a question),
-  then a **progress check by size** (small ~30 min, medium ~60, large ~90), and a **5-min check after any hiccup** (bad prompt,
-  interrupt, error).
+- Check-ins are scheduled, never polled, and kept few (every planner wake re-reads its whole context): **no start check**
+  (sessions report back by message and errors notify the planner), one **fallback check by size** that only matters if no report
+  has arrived (small ~45 min, medium ~75, large ~100), and a **5-min check after any hiccup** (bad prompt, interrupt, error,
+  refused push). Delete a scheduled check once its report arrives. (Owner, 2026-11-29.)
+- Releases that touch the same files run **one at a time** (parallel ones cost a rebase plus a second test). Balance-bot
+  re-checks beyond the one per release run only when the owner asks; report borderline numbers instead.
 - Checks on the coder until it finishes, then starts a **tester session** for the release (see Tester) and reviews its report,
   spot-checking key numbers and screenshots. Only then reports to the owner, with numbers.
 - If the coder's work is wrong, sends it fixes, or (after asking the owner) deletes its branch and starts again.
