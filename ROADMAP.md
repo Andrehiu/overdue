@@ -4,7 +4,7 @@ The plan and the owner's decisions, kept current by the planner session. **Plann
 Coder sessions are tagged `overdue-coder` and titled `Overdue · v<version> <topic>`; their prompts are saved in `docs/handoffs/`.
 
 ## Current state (planning 7, 2026-11-29 03:10 UTC)
-- **Live: v1.17.1 (cd363f0)**, Pages + CI green (29 Nov 04:49 UTC). Before: 1.17.0 (Act II wings 13–15 + Harbourmaster, 26 Nov). History: `docs/roadmap-archive.md`.
+- **Live: v1.18.0 (4af3193)**, Pages + CI green (29 Nov 15:17 UTC): Book Bag (7 kits + 2 straps) on top of 1.17.1 (floors, always landscape, eel stall).
 - **Coders running (2, owner OK 29 Nov):** 1.17.1 playtest fixes `session_014kswNkfXmvAod5bDLLG4He` (branch `claude/1.17.1-playtest-fixes`,
   handoff `docs/handoffs/1.17.1-playtest-fixes.md`); 1.18.0 Book Bag `session_014kswNmi6LVFeVKvokGERm8` (`claude/1.18.0-book-bag`,
   `docs/handoffs/1.18.0-book-bag.md`). 1.17.1 ships first, then 1.18.0 rebases. Each gets a tester when done.
@@ -41,7 +41,8 @@ Older decisions (2026-11-21 to 23, all shipped): `docs/roadmap-archive.md`. Prod
 |---|---|---|
 | ≤ 1.17.0 | Everything through Act II wings 13–15 + Harbourmaster | Shipped (archive) |
 | 1.17.1 | Walkable-floor rule (water rooms, islands 35%→66%+ walkable), always landscape (90° rotation in portrait), eel-only room stall (≤ 53 s), late-boss perf sampler | Shipped 2026-11-29 (cd363f0) |
-| 1.18.0 | Book Bag (Renovations 2.0 A): 7 kits + 2 straps, Forbidden Satchel dropped; bot w10 45/53/57% (none/1/3 kits), accepted | Tester running on `claude/1.18.0-book-bag-rebased` (4af3193, on top of 1.17.1) |
+| 1.18.0 | Book Bag (Renovations 2.0 A): 7 kits + 2 straps, Forbidden Satchel dropped; bot w10 45/53/57% (none/1/3 kits), accepted | Shipped 2026-11-29 (4af3193) |
+| 1.18.1 | Small fixes: Gambler's Tote card (cursed prizes ~50%→23%, say so), Patched Coat card (+1 extra after elite), bag slot compaction quirk, Harbourmaster perf sample counts only live-boss samples | Next (one coder) |
 | next | Player art: concepts page https://claude.ai/artifact/MonCLyiNofcRexQzSRahzJ → **owner picked B, Book Courier** (2026-11-29); coder after 1.18.0 ships → coder prototypes `?player=a\|b\|c` | Planning (concepts) |
 | 1.19+ | Act II wings 16–20 in batches + Old Inkmaw (giant eel finale, design https://claude.ai/artifact/Y2okcfTgkycMZzwahoxEWB B); then full Act II tuning | Planned |
 | later | Cursed books worth taking (Loud Reader / Lights Out upsides); Rare Books reward; Codex toast vs game-over heading; cat readability; Acts III–IV; New Acquisitions (Reno 2.0 B) | Planned |

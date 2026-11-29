@@ -1,0 +1,9 @@
+# Retro
+
+One row per release, added by the planner when it confirms the release is live (dev-sop v1.0). A problem in 2 rows (any
+project) becomes a one-line SOP proposal for the owner.
+
+| Version | Date | Sessions (cost) | Planner wakes | Rework rounds | What slipped | Proposed fix |
+|---|---|---|---|---|---|---|
+| 1.18.0 | 2026-11-29 | 1 coder (~$2.85), 1 tester | ~6 | 1 rebase + new branch (force push refused) | Ran in parallel with 1.17.1 → rebase, second test; tester's fallback check fired after its report | One release at a time (done, SOP 1.0); delete fallback check on report (done) |
+| 1.17.1 | 2026-11-29 | 1 coder, 1 tester | ~9 | 1 bot re-check (720 runs) | Start checks on every session (all found it working); islands rooms walkable share was worse on real grids (35%) than planner's 32×18 measure (48%) | No start checks (done, SOP 1.0); planner measures on real story grid sizes |

@@ -1,6 +1,7 @@
 # CLAUDE.md: how to work on OVERDUE!
 
-Claude Code reads this file automatically at the start of every session. Follow it. If a rule here
+Claude Code reads this file automatically at the start of every session. Follow it. Follows **dev-sop v1.0**
+(https://github.com/Andrehiu/dev-sop/blob/main/SOP.md); the rules below are Overdue's own and win for this project. If a rule here
 conflicts with a request, ask the owner, don't silently pick one.
 
 ## What this is
@@ -33,7 +34,7 @@ message says "You are a coder session"; every other session is a planner.
 - Checks on the coder until it finishes, then starts a **tester session** for the release (see Tester) and reviews its report,
   spot-checking key numbers and screenshots. Only then reports to the owner, with numbers.
 - If the coder's work is wrong, sends it fixes, or (after asking the owner) deletes its branch and starts again.
-- Ships to `main` only when the owner says so.
+- Ships to `main` only when the owner says so. After confirming a release is live, adds one row to `docs/retro.md`.
 
 **Tester (one session per release, model Sonnet, tags `overdue` + `overdue-tester`, title `Overdue · v<version> test`):** started by the
 planner once the coder says done. It never edits game code and never pushes. It checks the release branch independently:
