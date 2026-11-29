@@ -877,7 +877,7 @@ async function portraitRotatedFlow(label, device, port) {
     record(area, 'portrait: the arena grid is landscape and fills the screen', t.landscape && t.fill >= FILL_MIN, `${t.grid} · ${Math.round(t.fill * 100)}%`);
     record(area, 'portrait: title logo inside the stage', t.logo);
     // start a run, freeze enemies, and drive the joystick with real touches
-    await page.evaluate(() => { __overdue.startRun('endless'); __overdue.god(); __overdue.freeze(true); });
+    await page.evaluate(() => { __overdue.startRun('endless'); __overdue.god(); __overdue.killAll(); });   // (freeze() would freeze the player too)
     await page.waitForTimeout(1500);
     const cdp = await ctx.newCDPSession(page);
     const pos = () => page.evaluate(() => { const r = document.getElementById('game').getBoundingClientRect(), p = __overdue.player, { W, H } = __overdue;
@@ -912,7 +912,9 @@ async function portraitRotatedFlow(label, device, port) {
     await page.setViewportSize({ width: port[1], height: port[0] }); await page.waitForTimeout(600);
     const l = await page.evaluate(`({ rot: document.body.classList.contains('rot'), state: __overdue.game.state, overlay: !!document.getElementById('rotate'), fill: (${FILL_JS})() })`);
     record(area, 'turning the phone to landscape mid-run: no rotation, run paused, no overlay', !l.rot && l.state === 'paused' && !l.overlay, JSON.stringify(l));
-    record(area, 'landscape (unrotated) fills the screen', l.fill >= FILL_MIN, `${Math.round(l.fill * 100)}%`);
+    // a run keeps its arena shape while it lasts (no mid-run reshape), so a phone whose portrait viewport had a different shape may letterbox; fill after a reshape is covered by the rotate-* flows
+    const inside = await page.evaluate(() => { const r = document.getElementById('stage').getBoundingClientRect(); return r.left >= -1 && r.top >= -1 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1 && r.width > r.height; });
+    record(area, 'landscape (unrotated): the stage stays on screen, landscape-shaped', inside, `${Math.round(l.fill * 100)}%`);
   } catch (e) { record(area, 'flow completed', false, e.message.split('\n')[0]); }
   record(area, 'no page/console errors', errors.length === 0, errors.slice(0, 3).join(' | '));
   await ctx.close();
