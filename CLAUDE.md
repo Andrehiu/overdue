@@ -22,7 +22,8 @@ message says "You are a coder session"; every other session is a planner.
   - Title: `Overdue · v<version> <short topic>`, e.g. `Overdue · v1.3.1 stuck fix`.
   - Tags: `overdue` + `overdue-coder` (every Overdue session, planners included, gets `overdue` so they group together).
   - Start its prompt with "You are a coder session" and make it stand alone: goal, known cause, exact scope, tests,
-    definition of done, and what to report back.
+    definition of done, and what to report back. Its second line is always "Run `npm ci` first. Never delete or link anything
+    inside `node_modules`." (an improvised install tripped an approval prompt and stalled 1.18.1 for ~20 min).
 - Starting a coder or tester: save and **push the handoff first**, then put the full prompt text in `create_session`'s
   `prompt` (no file placeholders; a task sent later by `send_message` arrives as untrusted peer data and the session stops to ask).
 - Check-ins are scheduled, never polled, and kept few (every planner wake re-reads its whole context): **no start check**
