@@ -19,7 +19,7 @@ export const KITS = [
   { id: 'badge', icon: '🤐', name: 'Shush Badge', gain: 'SHHH! reaches 40% further and stuns 30% longer', price: '−15% throw speed', cost: 120,
     apply: (s) => { s.shhhRadius *= 1.4; s.shhhStun *= 1.3; s.fireRate *= 0.85; } },
   { id: 'tote', icon: '🎲', name: 'Gambler’s Tote', gain: 'Cursed Mystery prizes are half as common', price: 'Break Rooms show up less often', cost: 200, story: true },
-  { id: 'coat', icon: '🩹', name: 'Patched Coat', gain: 'Heal 1 heart after each elite and Rare Books room', price: '−10% move speed', cost: 250, story: true,
+  { id: 'coat', icon: '🩹', name: 'Patched Coat', gain: '+1 extra heart after elite and Rare Books rooms', price: '−10% move speed', cost: 250, story: true,
     apply: (s) => { s.speed *= 0.9; } },
   { id: 'stamp', icon: '📏', name: 'Due-Date Stamp', gain: 'Every 3rd room: +1 perk choice', price: 'Rooms carry 10% more enemies', cost: 500, story: true },
 ];
