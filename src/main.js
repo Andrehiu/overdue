@@ -3167,8 +3167,8 @@ function renderBagRow() {
       const free = owned.filter((x) => x.id === progress.bag[i] || !progress.bag.includes(x.id));   // kits not already in another slot
       const at = free.findIndex((x) => x.id === progress.bag[i]);
       const nextKit = at + 1 < free.length ? free[at + 1] : null;                                    // cycle: kit… kit → empty → first kit
-      const bag = progress.bag.slice(); bag[i] = nextKit ? nextKit.id : undefined;
-      progress = normalizeProgress({ ...progress, bag: bag.filter(Boolean) }); saveProgress(); sound.play('click'); renderBagRow();
+      const bag = progress.bag.slice(); while (bag.length < slots(progress)) bag.push(null); bag[i] = nextKit ? nextKit.id : null;   // slots keep their position
+      progress = normalizeProgress({ ...progress, bag }); saveProgress(); sound.play('click'); renderBagRow();
     });
     box.appendChild(b);
   }

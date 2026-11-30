@@ -40,9 +40,9 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/enemy-art.js` | 508 | Enemy art (v1.12.0): every enemy except the boss is drawn here. Look "Blend": library characters (own face per type) |
 | `src/flowfield.js` | 114 | Dijkstra flow field: one search from the player gives every enemy a path around the shelves. |
 | `src/harbour.js` | 149 | The Harbourmaster (v1.17.0): the wing-15 boss. A huge folded-paper flagship that sails in two water channels along the top and bottom walls. |
-| `src/kits.js` | 74 | The Book Bag (v1.18.0): permanent kits bought with fines, packed before a run. Pure module (no DOM), unit-tested. |
+| `src/kits.js` | 77 | The Book Bag (v1.18.0): permanent kits bought with fines, packed before a run. Pure module (no DOM), unit-tested. |
 | `src/main.js` | 3659 | OVERDUE! — Night Shift at the Meme Library |
-| `src/meta.js` | 136 | Late fees: permanent progression between runs. Pure module (no DOM) so it is unit-tested. |
+| `src/meta.js` | 143 | Late fees: permanent progression between runs. Pure module (no DOM) so it is unit-tested. |
 | `src/newplayer.js` | 95 | New-player help (v1.13.0): which menus a player has earned, and the scripted first room. Pure module (no DOM), unit-tested. |
 | `src/palette.js` | 60 | Projectile colours. Pure module (no DOM), unit-tested. |
 | `src/runlog.js` | 103 | Run log (v1.14.0): one compact record per finished run, kept on this phone, plus the "Share stats" code. |
@@ -58,7 +58,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/autoaim.test.js` | 46 |  |
 | `test/backup.test.js` | 63 | Save backup code (v1.13.1): pure encode / decode / validate rules, no DOM. |
 | `test/balance.test.js` | 138 | Balance bot (v1.7.1 tooling): pure helpers only, no browser. See scripts/balance-lib.mjs. |
-| `test/book-bag.test.js` | 167 | Book Bag (v1.18.0): kit rules, save migration, weights, doors. Pure rules, no DOM. |
+| `test/book-bag.test.js` | 191 | Book Bag (v1.18.0): kit rules, save migration, weights, doors. Pure rules, no DOM. |
 | `test/doors.test.js` | 173 | Story doors (v1.7.0): pure rules, no DOM. |
 | `test/enemy-art.test.js` | 35 | Enemy art colours and the patron ripple (pure data from src/enemy-art.js; no canvas needed). |
 | `test/game-logic.test.js` | 641 | Unit tests for the game's pure, DOM-free modules (ES modules loaded via dynamic import). |
@@ -124,7 +124,7 @@ HM:5 · laneYs:27 · channelYs:28 · newHarbour:30 · harbourPhase:37 · planWal
 
 ## src/kits.js
 
-SHELF_PERKS:8 · KITS:13 · kitById:26 · STRAP_COSTS:29 · slotsFor:31 · cleanBag:34 · activeKits:41 · applyKits:44 · bagFlags:50 · braceWeight:56 · stampCards:59 · applyStamp:62 · coatHeals:68 · kitField:71 · cleanKitField:73
+SHELF_PERKS:8 · KITS:13 · kitById:26 · STRAP_COSTS:29 · slotsFor:31 · cleanBag:36 · activeKits:44 · applyKits:47 · bagFlags:53 · braceWeight:59 · stampCards:62 · applyStamp:65 · coatHeals:71 · kitField:74 · cleanKitField:76
 
 ## src/main.js
 
@@ -143,7 +143,7 @@ SHELF_PERKS:8 · KITS:13 · kitById:26 · STRAP_COSTS:29 · slotsFor:31 · clean
 
 ## src/meta.js
 
-geo:13 · list:14 · RENOVATIONS:17 · renoText:34 · renoById:38 · int:40 · normalizeProgress:43 · level:61 · nextCost:62 · canBuy:63 · buy:66 · bagUnlocked:74 · slots:75 · strapCost:76 · buyKit:79 · buyStrap:85 · toggleBag:91 · applyRenovations:99 · runBonuses:105 · recordRun:120
+geo:13 · list:14 · RENOVATIONS:17 · renoText:34 · renoById:38 · int:40 · normalizeProgress:43 · level:61 · nextCost:62 · canBuy:63 · buy:66 · bagUnlocked:74 · slots:75 · strapCost:76 · buyKit:79 · buyStrap:85 · toggleBag:92 · applyRenovations:106 · runBonuses:112 · recordRun:127
 
 ## src/newplayer.js
 
@@ -255,6 +255,7 @@ ENEMY_TYPES:3 · isBossWave:14 · baseBudget:17 · waveBudget:19 · composeWave:
 - 135: Gambler’s Tote: offers without it never change; with it some Break Rooms become Stacks
 - 148: Gambler’s Tote rerolls a cursed Mystery prize once (fewer curses, never new ones without it)
 - 161: Hall of Fame kit field only keeps known ids
+- 168: slots keep their position: gaps allowed, v1.18.0 bags load unchanged
 
 ## test/doors.test.js
 

@@ -87,12 +87,19 @@ export function buyStrap(progress) {
   if (c === null || progress.fines < c) return progress;
   return { ...progress, fines: progress.fines - c, straps: progress.straps + 1 };
 }
-/** Pack or unpack a kit. Packing into a full bag does nothing (unpack one first). */
+/** Pack or unpack a kit. A kit goes into the first empty slot (gaps count) and stays there; unpacking leaves a gap.
+ *  Packing into a full bag does nothing (unpack one first). */
 export function toggleBag(progress, id) {
   if (!progress.kits[id]) return progress;
-  if (progress.bag.includes(id)) return { ...progress, bag: progress.bag.filter((x) => x !== id) };
-  if (progress.bag.length >= slots(progress)) return progress;
-  return { ...progress, bag: [...progress.bag, id] };
+  const bag = progress.bag.slice(), at = bag.indexOf(id);
+  if (at >= 0) bag[at] = null;
+  else {
+    const n = slots(progress); let i = 0;
+    while (i < n && bag[i]) i++;
+    if (i >= n) return progress;
+    bag[i] = id;
+  }
+  return { ...progress, bag: cleanBag(bag, progress.kits, progress.straps) };
 }
 
 /** Apply every owned Renovation to a fresh baseStats() object. */

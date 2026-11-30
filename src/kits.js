@@ -30,11 +30,14 @@ export const STRAP_COSTS = [400, 900];
 export const MAX_STRAPS = STRAP_COSTS.length;
 export const slotsFor = (straps) => 1 + Math.max(0, Math.min(MAX_STRAPS, straps | 0));
 
-/** A clean bag: known, owned, unique kit ids, trimmed to the slots. */
+/** A clean bag: one entry per slot, a kit id or null for an empty slot (so a kit keeps its slot position). Known, owned,
+ *  unique ids only; trailing empties are trimmed, so a bag with no gaps is the plain id list v1.18.0 saved. Old builds drop
+ *  the nulls on load (they only lose the gap), so the saved shape stays `bag: [id…]`. */
 export function cleanBag(raw, owned = {}, straps = 0) {
   const out = [];
-  for (const id of Array.isArray(raw) ? raw : []) if (typeof id === 'string' && kitById(id) && owned[id] && !out.includes(id)) out.push(id);
-  return out.slice(0, slotsFor(straps));
+  for (const id of (Array.isArray(raw) ? raw : []).slice(0, slotsFor(straps))) out.push(typeof id === 'string' && kitById(id) && owned[id] && !out.includes(id) ? id : null);
+  while (out.length && out[out.length - 1] === null) out.pop();
+  return out;
 }
 
 /** The kits that actually work in this mode (story-only kits are inert in endless). */
