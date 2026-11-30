@@ -9,6 +9,7 @@ import { BUILD, versionLabel, fetchLatestBuild } from './version.js';
 import { CATALOGUE } from './catalogue.js';
 import { computeFlowField, lineOfSight, wallRadius } from './flowfield.js';
 import { composeWave } from './waves.js';
+import { HIT_FALLOFF } from './falloff.js';
 import { isWaterType, DRY_SWAP, EEL, BOAT, eelInit, eelStep, boatInit, boatStep, moveInWater, discInWater, inWater, waterSpawn, nearestWalkway, hasWater, HUNT, stepHunt, labelPonds, nearestInPond } from './water-enemies.js';
 import { NEW_IN_1_15, baseStats, rollUpgrades, UPGRADES, byId, masterworkFor, gainText, comboPartners, combosInReach, pips, buildChips, specialReason, levelInfo, perkTip, normalizeTips, TIPS } from './upgrades.js';
 import { Rng, clamp, lerp, TAU, hashString, angleDiff, pushCircleOutOfRect, cornerAssist, aimSource, aimStick } from './util.js';
@@ -1359,7 +1360,7 @@ function spawnBook(x, y, a, extra = {}) {
   rl.thrown++;
   const book = game.ammo || pickBook();
   books.push({ x, y, vx: Math.cos(a) * stats.projSpeed, vy: Math.sin(a) * stats.projSpeed,
-    r: 6, life: stats.bookLife, age: 0, hitAny: false, rot: a, dmgMult: 1, scale: 1, spin: (Math.random() < 0.5 ? -1 : 1) * 14, bounces: stats.bounces, pierce: stats.pierce,
+    r: 6, life: stats.bookLife, age: 0, hitAny: false, rot: a, dmgMult: 1, fall: 1, scale: 1, spin: (Math.random() < 0.5 ? -1 : 1) * 14, bounces: stats.bounces, pierce: stats.pierce,
     wraps: stats.wraps, child: false, hit: new Set(), color: PLAYER.book, title: book.title,
     look: extra.color || extra.child ? null : currentLook, ...extra });
 }
@@ -2119,7 +2120,7 @@ function updateBooks(dt) {
     if (isSolidPx(arena.solid, b.x, b.y)) {
       if (!b.shelf) { b.shelf = true; rl.shelf = (rl.shelf || 0) + 1; }   // run log: books that reached a shelf/wall (balance measuring)
       if (b.bounces > 0) {
-        b.bounces--;
+        b.bounces--; b.fall *= HIT_FALLOFF;   // each ricochet hits softer
         if (stats.bounceAccel) { b.vx *= 1 + stats.bounceAccel; b.vy *= 1 + stats.bounceAccel; }
         // Reflect on the axis whose crossing put us into the wall.
         if (isSolidPx(arena.solid, b.x, oy)) b.vx = -b.vx;
@@ -2145,7 +2146,7 @@ function updateBooks(dt) {
         if ((e.x - b.x) ** 2 + (e.y - b.y) ** 2 < rr * rr) {
           b.hit.add(e);
           const crit = Math.random() < stats.critChance;
-          const base = stats.damage * b.dmgMult * lastChapterMult() * (stats.nookDamage && player.nookOn ? 2 : 1);
+          const base = stats.damage * b.dmgMult * b.fall * lastChapterMult() * (stats.nookDamage && player.nookOn ? 2 : 1);
           const dmg = crit ? base * stats.critMult : base;
           const s = Math.hypot(b.vx, b.vy) || 1;
           damageEnemy(e, dmg, (b.vx / s) * 160, (b.vy / s) * 160, crit, crit ? 'crit' : 'throw');
@@ -2154,11 +2155,11 @@ function updateBooks(dt) {
           if (!b.bonus || particles.length < 110) burst(b.x, b.y, 5, [b.color, '#fff'], 120, 0.3);   // side/rear/fan books skip hit sparks in a busy screen
           if (crit && stats.critBurst) inkBurst(e.x, e.y, stats.critBurst, stats.damage, '#7a5cff', 'splash');
           if (b.pierce > 0) {
-            b.pierce--;
+            b.pierce--; b.fall *= HIT_FALLOFF;   // each pierce hits softer
             // Unreliable Narrator: the story forks.
             if (stats.splitOnPierce && !b.child) {
               const a = Math.atan2(b.vy, b.vx);
-              for (const off of [-0.45, 0.45]) spawnBook(b.x, b.y, a + off, { child: true, pierce: 0, bounces: 0, life: 0.8, hit: new Set(b.hit), color: b.color, title: b.title });
+              for (const off of [-0.45, 0.45]) spawnBook(b.x, b.y, a + off, { child: true, fall: b.fall, pierce: 0, bounces: 0, life: 0.8, hit: new Set(b.hit), color: b.color, title: b.title });
             }
           } else { remove = true; break; }
         }
