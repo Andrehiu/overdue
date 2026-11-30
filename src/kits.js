@@ -18,8 +18,8 @@ export const KITS = [
     apply: (s) => { s.dashCharges += 1; s.shhhCd *= 1.3; } },
   { id: 'badge', icon: '🤐', name: 'Shush Badge', gain: 'SHHH! reaches 40% further and stuns 30% longer', price: '−15% throw speed', cost: 120,
     apply: (s) => { s.shhhRadius *= 1.4; s.shhhStun *= 1.3; s.fireRate *= 0.85; } },
-  { id: 'tote', icon: '🎲', name: 'Gambler’s Tote', gain: 'A cursed Mystery Shelf prize is rerolled once', price: 'Break Rooms show up less often', cost: 200, story: true },
-  { id: 'coat', icon: '🩹', name: 'Patched Coat', gain: 'Heal 1 heart after each elite and Rare Books room', price: '−10% move speed', cost: 250, story: true,
+  { id: 'tote', icon: '🎲', name: 'Gambler’s Tote', gain: 'Cursed Mystery prizes are half as common', price: 'Break Rooms show up less often', cost: 200, story: true },
+  { id: 'coat', icon: '🩹', name: 'Patched Coat', gain: '+1 extra heart after elite and Rare Books rooms', price: '−10% move speed', cost: 250, story: true,
     apply: (s) => { s.speed *= 0.9; } },
   { id: 'stamp', icon: '📏', name: 'Due-Date Stamp', gain: 'Every 3rd room: +1 perk choice', price: 'Rooms carry 10% more enemies', cost: 500, story: true },
 ];
@@ -30,11 +30,14 @@ export const STRAP_COSTS = [400, 900];
 export const MAX_STRAPS = STRAP_COSTS.length;
 export const slotsFor = (straps) => 1 + Math.max(0, Math.min(MAX_STRAPS, straps | 0));
 
-/** A clean bag: known, owned, unique kit ids, trimmed to the slots. */
+/** A clean bag: one entry per slot, a kit id or null for an empty slot (so a kit keeps its slot position). Known, owned,
+ *  unique ids only; trailing empties are trimmed, so a bag with no gaps is the plain id list v1.18.0 saved. Old builds drop
+ *  the nulls on load (they only lose the gap), so the saved shape stays `bag: [id…]`. */
 export function cleanBag(raw, owned = {}, straps = 0) {
   const out = [];
-  for (const id of Array.isArray(raw) ? raw : []) if (typeof id === 'string' && kitById(id) && owned[id] && !out.includes(id)) out.push(id);
-  return out.slice(0, slotsFor(straps));
+  for (const id of (Array.isArray(raw) ? raw : []).slice(0, slotsFor(straps))) out.push(typeof id === 'string' && kitById(id) && owned[id] && !out.includes(id) ? id : null);
+  while (out.length && out[out.length - 1] === null) out.pop();
+  return out;
 }
 
 /** The kits that actually work in this mode (story-only kits are inert in endless). */

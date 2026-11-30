@@ -164,3 +164,27 @@ test('Hall of Fame kit field only keeps known ids', () => {
   assert.equal(K.cleanKitField(undefined), '');
   assert.equal(K.cleanKitField(5), '');
 });
+
+test('slots keep their position: gaps allowed, v1.18.0 bags load unchanged', () => {
+  // a v1.18.0 save (plain id list, no gaps) round-trips exactly, through JSON like localStorage
+  const v118 = { v: 1, fines: 10, lifetime: 10, unlocked: 2, best: {}, cleared: [1], reno: {}, kits: { cart: true, badge: true, coat: true }, straps: 2, bag: ['cart', 'badge', 'coat'] };
+  const p = M.normalizeProgress(JSON.parse(JSON.stringify(v118)));
+  assert.deepEqual(p.bag, ['cart', 'badge', 'coat']);
+  assert.deepEqual(M.normalizeProgress(JSON.parse(JSON.stringify(p))), p);
+  // a kit packed with slot 1 empty stays in slot 2
+  const base = { ...p, bag: [] };
+  const a = M.toggleBag(base, 'badge');                         // first empty slot is slot 1
+  assert.deepEqual(a.bag, ['badge']);
+  const gap = { ...p, bag: [null, 'badge'] };
+  assert.deepEqual(M.normalizeProgress(JSON.parse(JSON.stringify(gap))).bag, [null, 'badge']);   // survives a save
+  // emptying slot 1 does not shift slot 2; trailing empties are trimmed
+  assert.deepEqual(M.toggleBag({ ...p, bag: ['cart', 'badge'] }, 'cart').bag, [null, 'badge']);
+  assert.deepEqual(M.toggleBag({ ...p, bag: ['cart', 'badge'] }, 'badge').bag, ['cart']);
+  // packing fills the gap; a full bag refuses
+  assert.deepEqual(M.toggleBag({ ...p, bag: [null, 'badge'] }, 'coat').bag, ['coat', 'badge']);
+  assert.deepEqual(M.toggleBag({ ...p, bag: ['cart', 'badge', 'coat'] }, 'brace').bag, ['cart', 'badge', 'coat']);
+  // gaps are harmless to the rules, and an old build's loader (drops non-strings) still accepts the saved array
+  assert.deepEqual(K.activeKits([null, 'cart'], 'story').map((k) => k.id), ['cart']);
+  assert.equal(K.kitField([null, 'cart'], 'story'), 'cart');
+  assert.deepEqual(JSON.parse(JSON.stringify([null, 'badge'])).filter((x) => typeof x === 'string'), ['badge']);
+});

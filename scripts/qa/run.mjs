@@ -1785,8 +1785,8 @@ async function basicsFlow() {
 // Perf sampling: warm up, then 5 x 2 s timed samples; judged on the MEDIAN so one slow sample (software raster, load) can't flip a check.
 // Also times the game update alone (JS we control, no canvas) per step with the real loop paused.
 const PERF_SAMPLES = 5, PERF_SAMPLE_MS = 2000;
-const PERF_SAMPLE_JS = `(async (N, MS) => {
-  const O = __overdue, out = [];
+const PERF_SAMPLE_JS = `(async (N, MS, WAVE) => {
+  const O = __overdue, out = [];   // WAVE: the room number that holds the boss (15 in endless; the Harbourmaster is story wing 15 room 9), used when a restarted room is needed
   // v1.16.4: speed is measured only over ticks where the game is 'playing' with a live boss that is not transforming (BOSS_TRANS), and
   // a boss that died (wave clear / upgrade screen stop game time) is replaced, so the median can't be dragged down by a phase change or a clear.
   const bossOf = () => O.enemies.find((e) => e.type === 'boss' && !e.dead);
@@ -1794,7 +1794,7 @@ const PERF_SAMPLE_JS = `(async (N, MS) => {
   // The boss is held inside ONE phase band per sample (heal to the top of the band when it drops near the bottom), so it never flips phase
   // (every flip is a 1 s BOSS_TRANS) and never dies (death ends the room and stops game time). Samples rotate through phases 1, 2, 3.
   const BAND = [[0.70, 1], [0.37, 0.66], [0.25, 0.33]];
-  const reset = (ph = 0) => { if (bossRun && (!bossOf() || O.game.state !== 'playing')) { O.startWave(15); O.god(); } const b = bossOf(); if (b) { b.hp = b.maxHp * BAND[ph][1]; O.player.x = b.x; O.player.y = Math.min(b.y + 160, 900); } };
+  const reset = (ph = 0) => { if (bossRun && (!bossOf() || O.game.state !== 'playing')) { O.startWave(WAVE); O.god(); } const b = bossOf(); if (b) { b.hp = b.maxHp * BAND[ph][1]; O.player.x = b.x; O.player.y = Math.min(b.y + 160, 900); } };
   const settle = async () => { for (let i = 0; i < 400 && bossRun && !(bossOf() && O.game.state === 'playing'); i++) await new Promise((r) => setTimeout(r, 25)); };   // a restarted room needs its intro + boss spawn
   const run = async (ms, ph = 0) => { reset(ph); await settle(); reset(ph); return runOnce(ms, ph); };
   const runOnce = (ms, ph = 0) => new Promise((res) => { const t0 = performance.now(); let prevT = t0, prevP = O.game.playTime, wall = 0, play = 0, frames = 0, skipped = 0;
@@ -1818,8 +1818,8 @@ const PERF_SAMPLE_JS = `(async (N, MS) => {
   }
   return { out };
 })`;
-const perfSample = async (page) => {
-  const r = await page.evaluate(`${PERF_SAMPLE_JS}(${PERF_SAMPLES}, ${PERF_SAMPLE_MS})`);
+const perfSample = async (page, wave = 15) => {
+  const r = await page.evaluate(`${PERF_SAMPLE_JS}(${PERF_SAMPLES}, ${PERF_SAMPLE_MS}, ${wave})`);
   const col = (k) => r.out.map((x) => x[k]);
   // a sample with under 0.5 s of qualifying game time (the boss died, the room restarted) says nothing about speed: left out, and fewer than 3 valid samples fails (the runner keeps sampling until it has PERF_SAMPLES valid ones, up to twice as many tries)
   const valid = r.out.filter((x) => x.measured >= 0.5);
@@ -1900,7 +1900,7 @@ if (want('perf')) {
     O.game.boss && (O.game.boss.hp = O.game.boss.maxHp * 0.3);
   });
   await page.waitForTimeout(3500);
-  const hm = await perfSample(page);
+  const hm = await perfSample(page, 9);
   await shot(page, 'perf-harbourmaster');
   record('perf', `wing 15 boss (Harbourmaster) game speed ≥ ${PERF.sim}x`, hm.sim >= PERF.sim, perfDetail(hm));
   await perfChecks(page, 'wing 15 boss (Harbourmaster)', hm);
