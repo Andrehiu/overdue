@@ -4,7 +4,7 @@ The plan and the owner's decisions, kept current by the planner session. **Plann
 Coder sessions are tagged `overdue-coder` and titled `Overdue · v<version> <topic>`; their prompts are saved in `docs/handoffs/`.
 
 ## Current state (planning 7, 2026-11-29 03:10 UTC)
-- **Live: v1.19.0 (400e2fa)**, Pages green (1 Dec): bounce/pierce falloff 0.7 (Tome exempt), spawn ease wings 4–15. Running: 1.19.1 weak-build buffs coder (owner: before new wings). Next milestone (before wings 16–20): decision review + ask players what "bored" means (CLAUDE.md, SOP v1.3).
+- **Live: v1.19.1 (c2dda19)**, Pages green (1 Dec): weak-build buffs (Orbit, Elemental perks; chilled bosses +50%), balance bot fixed (dodges shockwave rings, orbit builds close in). Nothing running. Open: owner answers on no-perk baseline fix (proposed: wait for player data) and accepting near-misses (Elemental W7 33 vs 40; combo +26 vs +20). Next milestone (wings 16–20): decision review + ask players what "bored" means.
 - **Coders running (2, owner OK 29 Nov):** 1.17.1 playtest fixes `session_014kswNkfXmvAod5bDLLG4He` (branch `claude/1.17.1-playtest-fixes`,
   handoff `docs/handoffs/1.17.1-playtest-fixes.md`); 1.18.0 Book Bag `session_014kswNmi6LVFeVKvokGERm8` (`claude/1.18.0-book-bag`,
   `docs/handoffs/1.18.0-book-bag.md`). 1.17.1 ships first, then 1.18.0 rebases. Each gets a tester when done.
@@ -45,7 +45,7 @@ Older decisions (2026-11-21 to 23, all shipped): `docs/roadmap-archive.md`. Prod
 | 1.18.0 | Book Bag (Renovations 2.0 A): 7 kits + 2 straps, Forbidden Satchel dropped; bot w10 45/53/57% (none/1/3 kits), accepted | Shipped 2026-11-29 (4af3193) |
 | 1.18.1 | Small fixes: Gambler's Tote card (cursed prizes ~50%→23%, say so), Patched Coat card (+1 extra after elite), bag slot compaction quirk, Harbourmaster perf sample counts only live-boss samples | Shipped 2026-11-30 (53533cb) |
 | 1.19.0 | Build balance: falloff 0.7 per bounce/pierce (Tome exempt), same in endless, spawn ease wings 4–15 | Shipped 1 Dec (400e2fa) |
-| 1.19.1 | Weak builds: diagnose then buff Orbit/Elemental/no-perk (0–5% from W7 without Renos); targets in handoff | Coder running |
+| 1.19.1 | Weak builds: Orbit +50% dmg/pick, ring 70; Leaky Pen, Cold Storage, Static Cling buffs; boss chill +50%; bot fixes. No-Reno W7: Orbit 57–72, Elemental 25–33, None 20 | Shipped 1 Dec (c2dda19) |
 | 1.20.0 / 1.21.0 | Wings 16–17, then 18–20 + Old Inkmaw (players want more levels) | Planned |
 | next | Player art: concepts page https://claude.ai/artifact/MonCLyiNofcRexQzSRahzJ → **owner picked B, Book Courier** (2026-11-29); coder after 1.18.0 ships → coder prototypes `?player=a\|b\|c` | Planning (concepts) |
 | 1.19+ | Act II wings 16–20 in batches + Old Inkmaw (giant eel finale, design https://claude.ai/artifact/Y2okcfTgkycMZzwahoxEWB B); then full Act II tuning | Planned |
