@@ -40,13 +40,13 @@ test('chill slows; bosses get half the slow; it ends with its timer', () => {
   applyChill(e, 0.2); assert.equal(e.chill, 0.2); assert.equal(e.chillT, CHILL_TIME);
 });
 
-test('chilled bosses take +25% damage; Brittle Pages adds +25% more when inked too', () => {
+test('chilled bosses take +50% damage; Brittle Pages adds +25% more when inked too', () => {
   const b = mk({ type: 'boss' });
   assert.equal(statusDamageMult(b, false), 1);
-  b.chillT = 1; assert.equal(statusDamageMult(b, false), 1.25);
-  assert.equal(statusDamageMult(b, true), 1.25, 'brittle needs ink too');
-  b.inkT = 1; assert.equal(statusDamageMult(b, true), 1.5);
-  assert.equal(statusDamageMult(b, false), 1.25);
+  b.chillT = 1; assert.equal(statusDamageMult(b, false), 1.5);
+  assert.equal(statusDamageMult(b, true), 1.5, 'brittle needs ink too');
+  b.inkT = 1; assert.equal(statusDamageMult(b, true), 1.75);
+  assert.equal(statusDamageMult(b, false), 1.5);
   assert.equal(statusDamageMult(mk({ chillT: 1 }), true), 1, 'normal enemies are unaffected');
 });
 

@@ -400,7 +400,7 @@ ENEMY_TYPES:3 · isBossWave:14 · baseBudget:17 · waveBudget:19 · composeWave:
 - 11: proc chance scales by 4 / hits per second, clamped 0.5..2 and never above 100%
 - 20: freeze rule: bosses are immune; others get a 3 s cooldown after a freeze
 - 33: chill slows; bosses get half the slow; it ends with its timer
-- 43: chilled bosses take +25% damage; Brittle Pages adds +25% more when inked too
+- 43: chilled bosses take +50% damage; Brittle Pages adds +25% more when inked too
 - 53: ink: total damage = fraction x hit over its duration, lands every 0.5 s, refreshes without stacking
 - 68: Brittle Pages: inked + slowed normal enemies shatter at 30% health, bosses never
 - 75: chain rule: ink, zap and pop damage never procs; only book hits do; burst budget drops extras

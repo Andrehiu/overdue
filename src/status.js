@@ -1,7 +1,7 @@
 // Status effects (v1.15.0 part A): ink, chill, static + Pop-up Book maths. Pure module (no DOM), unit-tested.
 //
 // Rules that every status perk obeys (owner decisions):
-//  - ONE freeze/stun rule: bosses are immune to freeze and stun from these perks (they take +25% damage while
+//  - ONE freeze/stun rule: bosses are immune to freeze and stun from these perks (they take +50% damage while
 //    chilled instead). Everything else gets a 3 s cooldown after a freeze.
 //  - ONE chain rule: damage from ink, zaps or pops never creates more ink, pops or zaps (across frames, because the
 //    source travels with the damage). Bursts are capped at 6 per frame; extras are dropped, not queued.
@@ -10,7 +10,7 @@
 export const INK_TICK = 0.5;          // ink damage lands every 0.5 s (merged damage numbers)
 export const CHILL_TIME = 1.5;        // a chill lasts this long after the last hit
 export const FREEZE_COOLDOWN = 3;     // seconds an elite / normal enemy can't be frozen again
-export const BOSS_CHILL_BONUS = 1.25; // bosses take this much more damage while chilled
+export const BOSS_CHILL_BONUS = 1.5;  // bosses take this much more damage while chilled
 export const BRITTLE_BOSS_BONUS = 0.25; // Brittle Pages: extra boss damage (added to the chill bonus) while inked AND chilled
 export const BRITTLE_HP = 0.3;        // Brittle Pages: inked + slowed enemies shatter at this share of health
 export const BURSTS_PER_FRAME = 6;

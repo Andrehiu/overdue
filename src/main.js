@@ -1947,7 +1947,7 @@ function damageEnemy(e, dmg, kx, ky, crit, src = 'other') {
   if (e.under) return;   // a submerged Ink Eel can't be hurt by anything (books, orbit, cat, ink, SHHH)
   if (e.trans > 0) { bossImmune(e); return; }   // boss is mid-transformation
   const quiet = isStatusSource(src);   // ink / zap / pop damage is silent and never chains
-  if (e.type === 'boss') dmg *= statusDamageMult(e, stats.brittle);   // chilled bosses take +25%
+  if (e.type === 'boss') dmg *= statusDamageMult(e, stats.brittle);   // chilled bosses take +50%
   addDealt(rl, src, dmg < e.hp ? dmg : e.hp);   // effective damage: overkill is not counted
   if (e.type === 'boss') { const b = rl.bossDealt || (rl.bossDealt = {}); b[src] = (b[src] || 0) + Math.min(dmg, e.hp); }   // balance bot: boss damage by source
   e.hp -= dmg;
