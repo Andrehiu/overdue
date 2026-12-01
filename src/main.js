@@ -1947,8 +1947,9 @@ function damageEnemy(e, dmg, kx, ky, crit, src = 'other') {
   if (e.under) return;   // a submerged Ink Eel can't be hurt by anything (books, orbit, cat, ink, SHHH)
   if (e.trans > 0) { bossImmune(e); return; }   // boss is mid-transformation
   const quiet = isStatusSource(src);   // ink / zap / pop damage is silent and never chains
-  if (e.type === 'boss') dmg *= statusDamageMult(e, stats.brittle);   // chilled bosses take +25%
+  if (e.type === 'boss') dmg *= statusDamageMult(e, stats.brittle);   // chilled bosses take +50%
   addDealt(rl, src, dmg < e.hp ? dmg : e.hp);   // effective damage: overkill is not counted
+  if (e.type === 'boss') { const b = rl.bossDealt || (rl.bossDealt = {}); b[src] = (b[src] || 0) + Math.min(dmg, e.hp); }   // balance bot: boss damage by source
   e.hp -= dmg;
   e.flash = 0.09;
   const kbScale = e.type === 'boss' ? 0.05 : e.type === 'golem' ? 0.3 : 1;
@@ -2170,7 +2171,7 @@ function updateBooks(dt) {
 }
 
 // Audiobook Orbit (v1.14.0 fair version): no page blocking, no stun. Only Surround Sound blocks, one page per book, then it rests.
-const ORBIT_RADIUS = 56, ORBIT_SCALE = 1.6, ORBIT_SPIN = 3.6, ORBIT_DAMAGE = 1.25, ORBIT_REHIT = 0.3, ORBIT_KNOCK = 90, ORBIT_CRIT_MAX = 2.5, ORBIT_BLOCK_REST = 2.5;
+const ORBIT_RADIUS = 70, ORBIT_SCALE = 1.6, ORBIT_SPIN = 3.6, ORBIT_DAMAGE = 1.25, ORBIT_REHIT = 0.18, ORBIT_KNOCK = 90, ORBIT_CRIT_MAX = 2.5, ORBIT_BLOCK_REST = 2.5;
 const orbitRest = [];   // Surround Sound: seconds until each book can block another page
 function orbiterPositions() {
   const n = stats.orbiters, out = [];
@@ -2192,9 +2193,9 @@ function updateOrbiters(dt) {
         const dx = e.x - player.x, dy = e.y - player.y, d = Math.hypot(dx, dy) || 1;
         // Crits use your crit chance but never more than x2.5 (Bibliography doesn't apply, and no Annotated splash).
         const crit = Math.random() < stats.critChance;
-        const dmg = stats.damage * ORBIT_DAMAGE * (crit ? Math.min(stats.critMult, ORBIT_CRIT_MAX) : 1);
+        const dmg = stats.damage * ORBIT_DAMAGE * stats.orbitDmg * (crit ? Math.min(stats.critMult, ORBIT_CRIT_MAX) : 1);
         damageEnemy(e, dmg, (dx / d) * ORBIT_KNOCK, (dy / d) * ORBIT_KNOCK, crit, 'orbit');
-        onBookHit(e, stats.damage * ORBIT_DAMAGE, 'orbit');
+        onBookHit(e, stats.damage * ORBIT_DAMAGE * stats.orbitDmg, 'orbit');
       }
     }
   }
@@ -3634,7 +3635,7 @@ requestAnimationFrame(frame);
 // Test hooks (only with ?debug) — used by the automated Playwright smoke test.
 if (DEBUG) {
   window.__overdue = {
-    game, get bg() { return bg; }, get arena() { return arena; }, get tester() { return tester; }, get cats() { return cats; }, grid: () => `${COLS}x${ROWS}`, get player() { return player; }, counts: () => ({ books: books.length, hazards: hazards.length, rings: rings.length, particles: particles.length, texts: texts.length, flashes: flashes.length, enemies: enemies.length }), get stats() { return stats; }, ghostStat, enemies, get content() { return content; },
+    game, get bg() { return bg; }, get arena() { return arena; }, get tester() { return tester; }, get cats() { return cats; }, grid: () => `${COLS}x${ROWS}`, get player() { return player; }, get rings() { return rings; }, counts: () => ({ books: books.length, hazards: hazards.length, rings: rings.length, particles: particles.length, texts: texts.length, flashes: flashes.length, enemies: enemies.length }), get stats() { return stats; }, ghostStat, enemies, get content() { return content; },
     fire, damageEnemy, orbiterPositions, consts: { STORY_ENEMY_SCALE, ORBIT_RADIUS, ORBIT_SCALE, BOSS_TRANS, MARGIN_SIDE, MARGIN_WIDE },   // QA only (v1.15.1 look & feel checks)
     get waterHunt() { return waterHunt; }, materialise, makeEnemy, freeze: (on) => { debugFreeze = !!on; }, startRun: (m, w) => startRun(m, w, { noGuide: true }), startWave, get guide() { return game.guide; }, tipsSeen: () => tips.seen.slice(), setSurviveT: (t) => { game.surviveT = t; }, killAll: () => { for (const e of [...enemies]) killEnemy(e, 'cleanup'); spawnQueue.length = 0; telegraphs.length = 0; },
     get progress() { return progress; }, setFines: (n) => { progress = { ...progress, fines: n }; saveProgress(); renderFineBadges(); },

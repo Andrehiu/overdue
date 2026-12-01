@@ -13,6 +13,7 @@
 //   npm run balance -- --rooms=old|new --viewport=844x390 --out=balance-report-x   (old = pre-1.14.0 room size, debug flag)
 //   npm run balance -- --policies=rare,rest --jobs=4
 //   npm run balance -- --renos=p65 --human=1   (p65 = 65% of every multi-level Renovation; human = reaction delay + sloppy dodging)
+//   npm run balance -- --dodge=0.8   (chance the bot notices each Patron shockwave ring; 0 = old 1.19.0 bot that never dodged them)
 //   npm run balance -- --policies=mystery --cursed=take|walk   (always Mystery Shelf; take or walk away from its cursed book)
 import { chromium } from 'playwright';
 import { createServer } from 'node:http';
@@ -43,6 +44,7 @@ const BAN = arg('ban-perks', '').split(',').filter((x) => /^[a-z_]+$/.test(x)); 
 const ROOMS_FLAG = arg('rooms', 'new') === 'old' ? '&legacyrooms=1' : '';
 const [VW, VH] = arg('viewport', '1280x720').split('x').map(Number);
 const HUMAN = arg('human', '0') === '1';   // human-like bot: reaction delay, sloppy dodging (v1.15.2)
+const DODGE = Number(arg('dodge', 0.8));   // chance the bot notices each shockwave ring (v1.19.1)
 const AIM = arg('aim', 'all');   // auto-aim variant for measuring: today | open | sticky | all (v1.15.3)
 const JOBS = Math.max(1, Number(arg('jobs', Math.min(4, cpus().length))));
 
@@ -112,13 +114,13 @@ async function worker(id) {
     const job = order[next++];
     let r;
     try {
-      r = await page.evaluate(async ({ wing, policy, progress, force, ban, seed, cursed, human, aim }) => {
+      r = await page.evaluate(async ({ wing, policy, progress, force, ban, seed, cursed, human, aim, dodge }) => {
         // Seeded randomness: run k of a cell gets the same seed in every batch, so old-vs-new room size compares like with like.
         let a = (seed * 2654435761) >>> 0;
         Math.random = () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
         const m = await import('/__bot/balance-bot.mjs');
-        return m.playRun(window.__overdue, { wing, policy, progress, force, ban, cursed, human, aim });
-      }, { wing: job.wing, policy: job.policy, progress: saves[job.renos], force: FORCE, ban: BAN, seed: job.seed, cursed: CURSED, human: HUMAN, aim: AIM });
+        return m.playRun(window.__overdue, { wing, policy, progress, force, ban, cursed, human, aim, dodge });
+      }, { wing: job.wing, policy: job.policy, progress: saves[job.renos], force: FORCE, ban: BAN, seed: job.seed, cursed: CURSED, human: HUMAN, aim: AIM, dodge: DODGE });
       if (page.pageErrors.length) { r.errors = [...(r.errors || []), ...page.pageErrors.splice(0)]; }
     } catch (e) {
       r = { wing: job.wing, policy: job.policy, outcome: 'error', room: 0, hearts: 0, fines: 0, time: 0, errors: [String(e.message || e).slice(0, 200)] };

@@ -1370,7 +1370,7 @@ async function lookFeelFlow() {
   });
   await page.waitForTimeout(300);
   await shot(page, 'lookfeel-orbit');
-  record('lookfeel', 'orbit books drawn about 1.6x on a 56 px ring', orb.n >= 3 && orb.scale >= 1.5 && orb.R === 56 && Math.abs(orb.d - 56) < 1, JSON.stringify(orb));
+  record('lookfeel', 'orbit books drawn about 1.6x on a 70 px ring', orb.n >= 3 && orb.scale >= 1.5 && orb.R === 70 && Math.abs(orb.d - 70) < 1, JSON.stringify(orb));
   // Margin Notes: diagonals at ±15.75° (level 1), ±10.5° / ±21° (level 3), rear unchanged
   const mg = await page.evaluate(() => {
     const O = __overdue; O.freeze(false); O.startRun('story', 1); O.startWave(2); O.god(); O.killAll();

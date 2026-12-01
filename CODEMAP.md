@@ -42,7 +42,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/flowfield.js` | 114 | Dijkstra flow field: one search from the player gives every enemy a path around the shelves. |
 | `src/harbour.js` | 149 | The Harbourmaster (v1.17.0): the wing-15 boss. A huge folded-paper flagship that sails in two water channels along the top and bottom walls. |
 | `src/kits.js` | 77 | The Book Bag (v1.18.0): permanent kits bought with fines, packed before a run. Pure module (no DOM), unit-tested. |
-| `src/main.js` | 3660 | OVERDUE! — Night Shift at the Meme Library |
+| `src/main.js` | 3661 | OVERDUE! — Night Shift at the Meme Library |
 | `src/meta.js` | 143 | Late fees: permanent progression between runs. Pure module (no DOM) so it is unit-tested. |
 | `src/newplayer.js` | 95 | New-player help (v1.13.0): which menus a player has earned, and the scripted first room. Pure module (no DOM), unit-tested. |
 | `src/palette.js` | 60 | Projectile colours. Pure module (no DOM), unit-tested. |
@@ -50,7 +50,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/status.js` | 139 | Status effects (v1.15.0 part A): ink, chill, static + Pop-up Book maths. Pure module (no DOM), unit-tested. |
 | `src/story.js` | 206 | Story mode: handmade library wings (7 rooms each in Act I, 9 in Act II), unlocked in order. Pure module (no DOM) so it is unit-tested. |
 | `src/themes.js` | 36 | Act themes (v1.16.0): one object per act, read by buildBackground() and the lamp glow in main.js. |
-| `src/upgrades.js` | 360 | Perks offered between waves. Pure data + a seeded roller (no DOM), so it is unit-tested. |
+| `src/upgrades.js` | 361 | Perks offered between waves. Pure data + a seeded roller (no DOM), so it is unit-tested. |
 | `src/util.js` | 132 | Small, dependency-free helpers shared by the game and its unit tests. |
 | `src/version.js` | 22 | Which build of the game is running. The build script injects the real values |
 | `src/water-enemies.js` | 166 | Act II water enemies (v1.16.0 part B): Ink Eel and Paper Boat. Pure rules (no DOM), unit-tested in test/water-enemies.test.js. |
@@ -58,7 +58,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/act2.test.js` | 125 | Act II foundation (v1.16.0): water layouts, themes, wings 11-12, tester-safe progress. Pure rules, no DOM. |
 | `test/autoaim.test.js` | 46 |  |
 | `test/backup.test.js` | 63 | Save backup code (v1.13.1): pure encode / decode / validate rules, no DOM. |
-| `test/balance.test.js` | 138 | Balance bot (v1.7.1 tooling): pure helpers only, no browser. See scripts/balance-lib.mjs. |
+| `test/balance.test.js` | 154 | Balance bot (v1.7.1 tooling): pure helpers only, no browser. See scripts/balance-lib.mjs. |
 | `test/book-bag.test.js` | 191 | Book Bag (v1.18.0): kit rules, save migration, weights, doors. Pure rules, no DOM. |
 | `test/doors.test.js` | 173 | Story doors (v1.7.0): pure rules, no DOM. |
 | `test/enemy-art.test.js` | 35 | Enemy art colours and the patron ripple (pure data from src/enemy-art.js; no canvas needed). |
@@ -142,10 +142,10 @@ SHELF_PERKS:8 · KITS:13 · kitById:26 · STRAP_COSTS:29 · slotsFor:31 · clean
 - **Spawning** (1006–1106): DEF:1011 · hpScaleNow:1024 · makeEnemy:1025 · spawnPoint:1046 · updateSpawning:1056 · materialise:1076
 - **Effects helpers** (1107–1135): shake:1110 · addLight:1113 · floatText:1117 · particle:1120 · burst:1121 · pages:1129
 - **Update** (1136–1434): step:1139 · playerSaves:1178 · startGuideBeat:1182 · updateGuide:1189 · endGuide:1207 · moveInput:1217 · nearestEnemy:1232 · updatePlayer:1243 · walkGrid:1338 · wallRects:1339 · collideWorld:1340 · spawnBook:1353 · MARGIN_SIDE:1369 · marginBook:1370 · fire:1372 · abilityReady:1407 · inkBurst:1418
-- **Status effects (v1.15.0 part A: ink, chill, static, pops). The maths lives in src/status.js.** (1435–2324): zaps:1441 · hitsPerSec:1444 · zapArc:1446 · onBookHit:1458 · doZap:1470 · popAt:1485 · inkSplash:1512 · tickStatus:1525 · updateStatusFx:1537 · statusSprites:1542 · statusSprite:1544 · drawStatus:1563 · drawZaps:1576 · nextToShelf:1590 · doShhh:1598 · updateFlow:1635 · seek:1646 · waterHeading:1661 · boatDrop:1667 · huntSt:1680 · ponds:1681 · huntDir:1682 · ghostStat:1700 · updateEnemies:1701 · HM_RNG:1845 · harbourAI:1847 · bossAI:1869 · shootHazard:1932 · fan:1937 · radial:1938 · bossImmune:1941 · damageEnemy:1945 · killEnemy:1979 · buzz:2024 · hurtPlayer:2029 · lastChapterMult:2069 · shelfBurstAt:2079 · updateBooks:2091 · orbitRest:2174 · orbiterPositions:2175 · updateOrbiters:2184 · cats:2207 · updateCats:2208 · catLand:2235 · updateHazards:2252 · updateRings:2278 · updatePickups:2292 · updateParticles:2309
-- **Rendering** (2325–2999): buildBackground:2329 · drawFlagstones:2422 · drawWater:2439 · lampPositions:2457 · lightSprite:2469 · glowCache:2475 · glowSprite:2476 · renderLights:2485 · render:2525 · drawThrownBook:2579 · drawCat:2613 · drawBook:2628 · drawPlayer:2636 · rim:2679 · drawEnemy:2684 · drawBoss:2697 · drawHarbourTells:2732 · drawTelegraph:2750 · drawPickup:2758 · hazardSprite:2771 · drawHazards:2779 · drawRing:2796 · drawParticles:2803 · heartPath:2816 · FONT:2826 · txt:2827 · drawHUD:2833 · drawSurviveTimer:2906 · drawGuidePrompt:2923 · cooldown:2936 · btnCache:2952 · setTouchButton:2953 · drawCrosshair:2965 · drawStick:2974 · aimStickShown:2982 · drawAimStick:2987
-- **DOM screens, settings, leaderboard** (3000–3534): SCREENS:3003 · showScreen:3005 · pinnedObservers:3018 · fitPinnedRow:3019 · renderMenus:3044 · maybeWhatsNew:3059 · renderFineBadges:3079 · renderShop:3084 · kitRow:3119 · renderBag:3137 · renderBagRow:3154 · maybeBagUnlock:3181 · defaultWing:3192 · wingStatus:3196 · setStoryAct:3205 · renderStory:3206 · logRun:3279 · bankRun:3291 · inRun:3299 · backupMsg:3304 · readAllKeys:3317 · setSetting:3365 · toast:3379 · lockLandscape:3420 · toggleFullscreen:3423 · loadLeaderboard:3433 · isStandalone:3456 · maybeNudge:3457 · closeNudge:3463 · showGameOver:3467
-- **Main loop (fixed 120 Hz simulation, render every animation frame)** (3535–3660): frame:3540 · drawVersionLabels:3564 · checkForUpdate:3585 · applyUpdate:3605
+- **Status effects (v1.15.0 part A: ink, chill, static, pops). The maths lives in src/status.js.** (1435–2325): zaps:1441 · hitsPerSec:1444 · zapArc:1446 · onBookHit:1458 · doZap:1470 · popAt:1485 · inkSplash:1512 · tickStatus:1525 · updateStatusFx:1537 · statusSprites:1542 · statusSprite:1544 · drawStatus:1563 · drawZaps:1576 · nextToShelf:1590 · doShhh:1598 · updateFlow:1635 · seek:1646 · waterHeading:1661 · boatDrop:1667 · huntSt:1680 · ponds:1681 · huntDir:1682 · ghostStat:1700 · updateEnemies:1701 · HM_RNG:1845 · harbourAI:1847 · bossAI:1869 · shootHazard:1932 · fan:1937 · radial:1938 · bossImmune:1941 · damageEnemy:1945 · killEnemy:1980 · buzz:2025 · hurtPlayer:2030 · lastChapterMult:2070 · shelfBurstAt:2080 · updateBooks:2092 · orbitRest:2175 · orbiterPositions:2176 · updateOrbiters:2185 · cats:2208 · updateCats:2209 · catLand:2236 · updateHazards:2253 · updateRings:2279 · updatePickups:2293 · updateParticles:2310
+- **Rendering** (2326–3000): buildBackground:2330 · drawFlagstones:2423 · drawWater:2440 · lampPositions:2458 · lightSprite:2470 · glowCache:2476 · glowSprite:2477 · renderLights:2486 · render:2526 · drawThrownBook:2580 · drawCat:2614 · drawBook:2629 · drawPlayer:2637 · rim:2680 · drawEnemy:2685 · drawBoss:2698 · drawHarbourTells:2733 · drawTelegraph:2751 · drawPickup:2759 · hazardSprite:2772 · drawHazards:2780 · drawRing:2797 · drawParticles:2804 · heartPath:2817 · FONT:2827 · txt:2828 · drawHUD:2834 · drawSurviveTimer:2907 · drawGuidePrompt:2924 · cooldown:2937 · btnCache:2953 · setTouchButton:2954 · drawCrosshair:2966 · drawStick:2975 · aimStickShown:2983 · drawAimStick:2988
+- **DOM screens, settings, leaderboard** (3001–3535): SCREENS:3004 · showScreen:3006 · pinnedObservers:3019 · fitPinnedRow:3020 · renderMenus:3045 · maybeWhatsNew:3060 · renderFineBadges:3080 · renderShop:3085 · kitRow:3120 · renderBag:3138 · renderBagRow:3155 · maybeBagUnlock:3182 · defaultWing:3193 · wingStatus:3197 · setStoryAct:3206 · renderStory:3207 · logRun:3280 · bankRun:3292 · inRun:3300 · backupMsg:3305 · readAllKeys:3318 · setSetting:3366 · toast:3380 · lockLandscape:3421 · toggleFullscreen:3424 · loadLeaderboard:3434 · isStandalone:3457 · maybeNudge:3458 · closeNudge:3464 · showGameOver:3468
+- **Main loop (fixed 120 Hz simulation, render every animation frame)** (3536–3661): frame:3541 · drawVersionLabels:3565 · checkForUpdate:3586 · applyUpdate:3606
 
 ## src/meta.js
 
@@ -177,7 +177,7 @@ ACTS:5 · BOOKS_WARM:10 · BOOKS_COOL:12 · THEMES:14 · themeOf:35
 
 ## src/upgrades.js
 
-baseStats:12 · perk:44 · cursed:45 · combo:46 · master:47 · UPGRADES:49 · NEW_IN_1_15:124 · times:131 · secs:132 · tier:133 · PREVIEW:134 · previewChange:156 · pct:171 · GAIN:172 · gainText:207 · comboHints:219 · comboPartners:230 · combosInReach:238 · buildChips:249 · pips:262 · byId:264 · unlockedCombos:267 · unlockedMasterworks:272 · masterworkFor:277 · partnerBias:281 · rollUpgrades:292 · specialReason:311 · levelInfo:322 · TIPS:334 · TIP_ORDER:341 · normalizeTips:344 · perkTip:350
+baseStats:12 · perk:44 · cursed:45 · combo:46 · master:47 · UPGRADES:49 · NEW_IN_1_15:124 · times:131 · secs:132 · tier:133 · PREVIEW:134 · previewChange:156 · pct:171 · GAIN:172 · gainText:208 · comboHints:220 · comboPartners:231 · combosInReach:239 · buildChips:250 · pips:263 · byId:265 · unlockedCombos:268 · unlockedMasterworks:273 · masterworkFor:278 · partnerBias:282 · rollUpgrades:293 · specialReason:312 · levelInfo:323 · TIPS:335 · TIP_ORDER:342 · normalizeTips:345 · perkTip:351
 
 ## src/util.js
 
@@ -234,14 +234,15 @@ ENEMY_TYPES:3 · isBossWave:14 · baseBudget:17 · waveBudget:19 · composeWave:
 
 - 6: door policies: rare, rest, mixed; Mystery Shelf only as a last resort; fixed doors are taken
 - 21: perk priority: specials first, then damage / throw rate / hearts, cursed books last
-- 30: steering: runs from a threat, avoids shelves, holds or drifts to centre when nothing is near
-- 47: aggregation: clear rate, death rooms, hearts, fines, time, timeouts; errors are left out
-- 64: what-stands-out: biggest wing drop, best policy, death pile-up; report renders
-- 82: the balance bot knows the wing length
-- 89: per-room stats: reached counts, death share and reach-conditional death rate
-- 101: survive check: compares with the clear rooms around it, verdict easy / fine / hard
-- 111: report shows goal and kind per room
-- 118: v1.14.0 tooling: force-perks parsing, histogram percentiles, pooled run-log metrics, report section
+- 30: steering (v1.19.1): steps off a Patron ring wavefront; orbit builds are pulled toward enemies
+- 46: steering: runs from a threat, avoids shelves, holds or drifts to centre when nothing is near
+- 63: aggregation: clear rate, death rooms, hearts, fines, time, timeouts; errors are left out
+- 80: what-stands-out: biggest wing drop, best policy, death pile-up; report renders
+- 98: the balance bot knows the wing length
+- 105: per-room stats: reached counts, death share and reach-conditional death rate
+- 117: survive check: compares with the clear rooms around it, verdict easy / fine / hard
+- 127: report shows goal and kind per room
+- 134: v1.14.0 tooling: force-perks parsing, histogram percentiles, pooled run-log metrics, report section
 
 ## test/book-bag.test.js
 
@@ -399,9 +400,9 @@ ENEMY_TYPES:3 · isBossWave:14 · baseBudget:17 · waveBudget:19 · composeWave:
 - 11: proc chance scales by 4 / hits per second, clamped 0.5..2 and never above 100%
 - 20: freeze rule: bosses are immune; others get a 3 s cooldown after a freeze
 - 33: chill slows; bosses get half the slow; it ends with its timer
-- 43: chilled bosses take +25% damage; Brittle Pages adds +25% more when inked too
+- 43: chilled bosses take +50% damage; Brittle Pages adds +25% more when inked too
 - 53: ink: total damage = fraction x hit over its duration, lands every 0.5 s, refreshes without stacking
-- 68: Brittle Pages: inked + slowed normal enemies shatter at 20% health, bosses never
+- 68: Brittle Pages: inked + slowed normal enemies shatter at 30% health, bosses never
 - 75: chain rule: ink, zap and pop damage never procs; only book hits do; burst budget drops extras
 - 85: Deep Freeze counts every 5th hit
 - 91: zap chain: nearest not-yet-hit enemy in reach, up to n hops; Conductive prefers inked
