@@ -45,18 +45,20 @@ export function pickPerk(choices, ban = []) {
 /**
  * Pick a move direction. Samples 16 headings; each costs the threat pressure at the spot a short step ahead
  * (enemies, plus enemy pages predicted a moment forward), a wall/shelf penalty and a corner penalty.
- * state: { x, y, threats: [{x, y, vx, vy, w}], isSolid(x, y), W, H, prev: {x, y} | null }
+ * state: { x, y, threats: [{x, y, vx, vy, w}], rings?: [{x, y, r, speed, width, max}], hug?: px, pull?: {list, k}, isSolid(x, y), W, H, prev: {x, y} | null }
  * Returns a unit vector, or {x:0, y:0} to hold position when nothing is close.
  */
 export function chooseMove(s) {
   const near = s.threats.filter((t) => Math.hypot(t.x - s.x, t.y - s.y) < 330);
   const cx = s.W / 2, cy = s.H / 2;
-  if (!near.length) {
+  const ringsNear = (s.rings || []).some((g) => Math.hypot(g.x - s.x, g.y - s.y) < g.max + 40);
+  if (!near.length && !ringsNear) {
     // Nobody close: drift back toward the middle so we never sit in a corner.
     const d = Math.hypot(cx - s.x, cy - s.y);
     return d > 90 ? { x: (cx - s.x) / d, y: (cy - s.y) / d } : { x: 0, y: 0 };
   }
   let best = null, bestCost = Infinity;
+  if (s.pull && s.pull.list && !s.pull.t) { let bd = 330; for (const t of s.pull.list) { const d = Math.hypot(t.x - s.x, t.y - s.y); if (d < bd) { bd = d; s.pull.t = t; } } }
   for (let k = 0; k < 16; k++) {
     const a = (k / 16) * Math.PI * 2, dx = Math.cos(a), dy = Math.sin(a);
     let cost = 0, blocked = false;
@@ -65,8 +67,15 @@ export function chooseMove(s) {
     const qx = s.x + dx * 55, qy = s.y + dy * 55;
     for (const t of near) {
       const tx = t.x + (t.vx || 0) * 0.35, ty = t.y + (t.vy || 0) * 0.35;
-      const d = Math.max(4, Math.hypot(qx - tx, qy - ty) - (t.r || 0));
+      const d = Math.max(4, Math.hypot(qx - tx, qy - ty) - (t.r || 0) + ((t.w || 1) <= 2.5 ? (t.w === 2.5 ? 0.6 : 1) * (s.hug || 0) : 0));   // hug: orbit builds let ordinary enemies come closer, like a person would
       cost += (t.w || 1) * 900 / (d * d + 600);
+    }
+    // Orbit builds want to be IN FRONT of enemies: a pull toward the nearest one, strongest ~55 px from its edge (books reach ~80 px).
+    if (s.pull && s.pull.t) { const g = Math.hypot(qx - s.pull.t.x, qy - s.pull.t.y) - (s.pull.t.r || 0) - 55; cost -= s.pull.k * Math.exp(-(g * g) / 2500); }
+    // Shockwave rings (Patrons): people sidestep them, so the bot does too. Cost = our spot sits on the wavefront ~0.4 s from now (v1.19.1).
+    for (const g of s.rings || []) {
+      const rr = Math.min(g.max || 1e9, g.r + g.speed * 0.4), gap = Math.abs(Math.hypot(qx - g.x, qy - g.y) - rr) - (g.width / 2 + 16);
+      if (gap < 0) cost += 5 + 0.1 * -gap;
     }
     // Stay out of corners: penalise ending up close to the outer wall, more so near two walls at once.
     const ex = Math.min(qx, s.W - qx), ey = Math.min(qy, s.H - qy);

@@ -27,6 +27,22 @@ test('perk priority: specials first, then damage / throw rate / hearts, cursed b
   assert.equal(pickPerk([c('somethingnew'), c('bannedbook', 'cursed')]), 0);
 });
 
+test('steering (v1.19.1): steps off a Patron ring wavefront; orbit builds are pulled toward enemies', () => {
+  const base = { W: 960, H: 540, isSolid: () => false, prev: null, x: 480, y: 270, threats: [] };
+  // A ring centred 100 px left of us, its front about to pass over us: staying on the wavefront costs, so the bot must leave it.
+  const ring = { x: 380, y: 270, r: 70, speed: 140, width: 12, max: 157 };
+  const m = chooseMove({ ...base, rings: [ring] });
+  assert.ok(m.x !== 0 || m.y !== 0, 'moves rather than standing on the wavefront');
+  const q = { x: 480 + m.x * 55, y: 270 + m.y * 55 }, front = Math.min(157, ring.r + ring.speed * 0.4);
+  assert.ok(Math.abs(Math.hypot(q.x - ring.x, q.y - ring.y) - front) > 22, 'ends clear of the front');
+  // Pull: with an enemy 200 px away and nothing else, an orbit build walks toward it; a normal build holds still.
+  const t = { x: 680, y: 270, r: 11, vx: 0, vy: 0, w: 1 };
+  const pulled = chooseMove({ ...base, threats: [t], pull: { list: [t], k: 1.2 } });
+  assert.ok(pulled.x > 0.5, 'walks toward the enemy');
+  const plain = chooseMove({ ...base, threats: [t] });
+  assert.ok(plain.x <= 0.5, 'a normal build does not close in');
+});
+
 test('steering: runs from a threat, avoids shelves, holds or drifts to centre when nothing is near', () => {
   const base = { W: 960, H: 540, isSolid: () => false, prev: null };
   const away = chooseMove({ ...base, x: 480, y: 270, threats: [{ x: 540, y: 270, vx: 0, vy: 0, r: 11, w: 1 }] });

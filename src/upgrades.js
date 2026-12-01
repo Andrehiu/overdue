@@ -13,7 +13,7 @@ export function baseStats() {
   return {
     maxHp: 5, speed: 210, fireRate: 4, damage: 1, projectiles: 1, spread: 0.2,
     bounces: 0, pierce: 0, homing: 0, homingRange: 0, critChance: 0.05, dashCd: 0.9,
-    shhhCd: 8, shhhRadius: 140, orbiters: 0, iframes: 0.8, projSpeed: 520,
+    shhhCd: 8, shhhRadius: 140, orbiters: 0, orbitDmg: 1, iframes: 0.8, projSpeed: 520,
     // behaviour perks (0/false = off)
     shelfBurst: 0,        // Spine Breaker: burst radius when a book hits a shelf or wall
     nook: 0,              // Reading Nook: extra throw rate while next to a shelf
@@ -36,7 +36,7 @@ export function baseStats() {
     catLvl: 0, colony: false,              // Library Cat level 0-3; Stray Colony: a second cat, pounces stun
     crossfire: false,                      // Margin Notes + Spine Breaker: side and rear books burst bigger on shelves
     // status perks (v1.15.0 part A; src/status.js)
-    ink: 0, inkDur: 0, chill: 0, staticChance: 0, staticLvl: 0, staticJumps: 0, staticDmg: 0.6, popLvl: 0, popRadius: 0, popMult: 0,
+    ink: 0, inkDur: 0, chill: 0, staticChance: 0, staticLvl: 0, staticJumps: 0, staticDmg: 1, popLvl: 0, popRadius: 0, popMult: 0,
     indelible: false, deepFreeze: false, finale: false, brittle: false, conductive: false, superconductor: false, inkBombs: false,
   };
 }
@@ -58,7 +58,7 @@ export const UPGRADES = [
   perk({ id: 'extendedloan', icon: '❤️', short: 'Ext. Loan', name: 'Extended Loan', desc: '+1 max heart and fully heal', max: 3, apply: (s, p) => { s.maxHp += 1; if (p) p.hp = s.maxHp; } }),
   perk({ id: 'quietplease', icon: '🤫', short: 'Quiet Please', name: 'Quiet Please', desc: 'SHHH! recharges 25% faster and reaches 20% further', max: 3, weight: 6, apply: (s) => { s.shhhCd *= 0.75; s.shhhRadius *= 1.2; } }),
   perk({ id: 'footnotes', icon: '✳️', short: 'Footnotes', name: 'Footnotes', desc: '+15% chance to crit for 2.5× damage', max: 3, apply: (s) => { s.critChance += 0.15; } }),
-  perk({ id: 'audiobook', icon: '🎧', short: 'Audiobook', name: 'Audiobook Orbit', desc: 'Books orbit you, smacking enemies (first pick: 2 books, then +1)', max: 3, weight: 5, apply: (s) => { s.orbiters = s.orbiters ? s.orbiters + 1 : 2; } }),
+  perk({ id: 'audiobook', icon: '🎧', short: 'Audiobook', name: 'Audiobook Orbit', desc: 'Books orbit you, smacking enemies (first pick: 2 books, then +1). Each pick: +50% orbit damage', max: 3, weight: 5, apply: (s) => { s.orbiters = s.orbiters ? s.orbiters + 1 : 2; s.orbitDmg += 0.5; } }),
   perk({ id: 'graceperiod', icon: '🕊️', short: 'Grace Period', name: 'Grace Period', desc: 'Heal 1 heart; +0.3s invulnerability after a hit', max: 3, weight: 6, apply: (s, p) => { s.iframes += 0.3; if (p) p.hp = Math.min(s.maxHp, p.hp + 1); } }),
 
   // ---- shelf play: the shelves are part of your arsenal ----
@@ -71,9 +71,9 @@ export const UPGRADES = [
   perk({ id: 'lastchapter', icon: '📉', short: 'Last Chapter', name: 'Last Chapter', desc: 'More damage for every heart you are missing', max: 3, weight: 5, apply: (s) => { s.lastChapter = s.lastChapter ? s.lastChapter + 0.1 : 0.2; } }),
   perk({ id: 'librarycat', icon: '🐈', short: 'Library Cat', name: 'Library Cat', desc: 'A cat pounces on enemies', max: 3, weight: 5, apply: (s) => { s.catLvl += 1; } }),
   // ---- status perks (v1.15.0): ink, cold and static; they meet each other in the combos below ----
-  perk({ id: 'leakypen', icon: '🖊️', short: 'Leaky Pen', name: 'Leaky Pen', desc: 'Hits soak enemies in ink', max: 3, weight: 5, apply: (s) => { s.ink = !s.ink ? 0.8 : s.ink < 0.85 ? 0.85 : 1; s.inkDur = s.ink >= 1 ? 3 : 2; } }),
-  perk({ id: 'coldstorage', icon: '❄️', short: 'Cold Storage', name: 'Cold Storage', desc: 'Hits slow enemies', max: 3, weight: 5, apply: (s) => { s.chill = !s.chill ? 0.3 : s.chill < 0.33 ? 0.35 : 0.4; } }),
-  perk({ id: 'static', icon: '🔌', short: 'Static Cling', name: 'Static Cling', desc: 'Hits sometimes zap a nearby enemy', max: 3, weight: 5, apply: (s) => { s.staticChance = [0.45, 0.5, 0.55][Math.min(2, s.staticLvl)]; s.staticLvl++; s.staticJumps = s.staticLvl >= 3 ? 2 : 0; } }),
+  perk({ id: 'leakypen', icon: '🖊️', short: 'Leaky Pen', name: 'Leaky Pen', desc: 'Hits soak enemies in ink', max: 3, weight: 5, apply: (s) => { s.ink = !s.ink ? 1.5 : s.ink < 2 ? 2 : 2.5; s.inkDur = 1.5; } }),
+  perk({ id: 'coldstorage', icon: '❄️', short: 'Cold Storage', name: 'Cold Storage', desc: 'Hits slow enemies', max: 3, weight: 5, apply: (s) => { s.chill = !s.chill ? 0.35 : s.chill < 0.4 ? 0.45 : 0.55; } }),
+  perk({ id: 'static', icon: '🔌', short: 'Static Cling', name: 'Static Cling', desc: 'Hits sometimes zap a nearby enemy', max: 3, weight: 5, apply: (s) => { s.staticChance = [0.6, 0.7, 0.8][Math.min(2, s.staticLvl)]; s.staticLvl++; s.staticJumps = s.staticLvl >= 3 ? 3 : 0; } }),
   perk({ id: 'popup', icon: '🎉', short: 'Pop-up Book', name: 'Pop-up Book', desc: 'Defeated enemies pop, hurting enemies nearby', max: 3, weight: 5, apply: (s) => { s.popLvl = Math.min(3, s.popLvl + 1); s.popRadius = POP_RADIUS[s.popLvl]; s.popMult = POP_MULT[s.popLvl]; } }),
 
   // ---- cursed books: big upside, real cost ----
@@ -90,7 +90,7 @@ export const UPGRADES = [
   combo({ id: 'collapsing', icon: '🏚️', short: 'Collapsing', name: 'Collapsing Stacks', requires: ['spinebreaker', 'bookmark'], desc: 'Every ricochet also bursts. Bounce your way through a crowd.', apply: (s) => { s.bounceBurst = true; s.bounces += 1; } }),
 
   combo({ id: 'crossfire', icon: '✖️', short: 'Crossfire', name: 'Crossfire', requires: ['margin', 'spinebreaker'], desc: 'Margin Notes books burst 50% bigger on shelves.', apply: (s) => { s.crossfire = true; } }),
-  combo({ id: 'brittle', icon: '💔', short: 'Brittle', name: 'Brittle Pages', requires: ['leakypen', 'coldstorage'], desc: 'Inked and slowed enemies shatter at 20% health. Bosses take 25% more damage instead.', apply: (s) => { s.brittle = true; } }),
+  combo({ id: 'brittle', icon: '💔', short: 'Brittle', name: 'Brittle Pages', requires: ['leakypen', 'coldstorage'], desc: 'Inked and slowed enemies shatter at 30% health. Bosses take 25% more damage instead.', apply: (s) => { s.brittle = true; } }),
   combo({ id: 'conductive', icon: '🔋', short: 'Conductive', name: 'Conductive Ink', requires: ['static', 'leakypen'], desc: 'Zaps seek out inked enemies and spread ink.', apply: (s) => { s.conductive = true; } }),
   combo({ id: 'superconductor', icon: '🥶', short: 'Superconduct', name: 'Superconductor', requires: ['coldstorage', 'static'], desc: 'Zaps freeze slowed enemies for 0.5s. Bosses are immune.', apply: (s) => { s.superconductor = true; } }),
   combo({ id: 'inkbombs', icon: '💣', short: 'Ink Bombs', name: 'Ink Bombs', requires: ['popup', 'leakypen'], desc: 'Pops spread ink onto everything they hit.', apply: (s) => { s.inkBombs = true; } }),
@@ -116,7 +116,7 @@ export const UPGRADES = [
   master('librarycat', { id: 'm_colony', icon: '🐾', short: 'Stray Colony', name: 'Stray Colony', desc: 'A second cat joins, and pounces stun.', apply: (s) => { s.colony = true; } }),
   master('leakypen', { id: 'm_indelible', icon: '✒️', short: 'Indelible', name: 'Indelible', desc: 'Inked enemies that die splash ink on everything nearby.', apply: (s) => { s.indelible = true; } }),
   master('coldstorage', { id: 'm_deepfreeze', icon: '🧊', short: 'Deep Freeze', name: 'Deep Freeze', desc: 'Every 5th hit on a slowed enemy freezes it for 1s. Bosses are immune.', apply: (s) => { s.deepFreeze = true; } }),
-  master('static', { id: 'm_powergrid', icon: '🏭', short: 'Power Grid', name: 'Power Grid', desc: 'Zaps jump 3 times at 75% damage.', apply: (s) => { s.staticJumps = 3; s.staticDmg = 0.75; } }),
+  master('static', { id: 'm_powergrid', icon: '🏭', short: 'Power Grid', name: 'Power Grid', desc: 'Zaps jump 5 times.', apply: (s) => { s.staticJumps = 5; } }),
   master('popup', { id: 'm_finale', icon: '🎆', short: 'Finale', name: 'Grand Finale', desc: 'Pops can set off more pops (one extra round).', apply: (s) => { s.finale = true; } }),
 ];
 
@@ -184,6 +184,7 @@ const GAIN = [
   ['dashCharges', (a, b) => `+${b - a} dash charge`],
   ['shhhCd', (a, b) => (a / b >= 2 ? `SHHH! recharges ${+(a / b).toFixed(1)}× faster` : `−${pct(1 - b / a)} SHHH! cooldown`)],
   ['shhhRadius', (a, b) => `+${pct(b / a - 1)} SHHH! size`],
+  ['orbitDmg', (a, b) => `+${pct(b - a)} orbit damage`],
   ['orbiters', (a, b) => (a > 0 && b === a * 2 ? 'Doubles your orbiting books' : `+${b - a} orbiting book${b - a > 1 ? 's' : ''}`)],
   ['iframes', (a, b) => `+${+(b - a).toFixed(1)}s safety after a hit`],
   ['shelfBurst', (a, b) => (a === 0 ? 'Books burst when they hit shelves' : 'Bigger shelf bursts')],
@@ -192,7 +193,7 @@ const GAIN = [
   ['marginLvl', (a, b) => (b === 1 ? '+2 books thrown diagonally' : b === 2 ? '+1 book thrown behind you' : '+2 more diagonal books')],
   ['lastChapter', (a, b) => `+${pct(b)} damage per missing heart (up to 3)`],
   ['catLvl', (a, b) => (b === 1 ? 'A cat pounces on enemies for 2× damage every 1.6 seconds' : b === 2 ? 'Pounces 30% more often and hit 50% harder' : 'Pounces hit everything nearby')],
-  ['ink', (a, b) => (a === 0 ? `Hits soak enemies in ink: +${pct(b)} damage over 2s` : `Ink deals +${pct(b)} of a hit over ${b >= 1 ? 3 : 2}s`)],
+  ['ink', (a, b) => (a === 0 ? `Hits soak enemies in ink: +${pct(b)} damage over 1.5s` : `Ink deals +${pct(b)} of a hit over 1.5s`)],
   ['chill', (a, b) => (a === 0 ? `Hits slow enemies ${pct(b)}` : `Slows enemies ${pct(b)}`)],
   ['staticChance', (a, b) => (a === 0 ? `${pct(b)} of hits zap a nearby enemy` : `${pct(b)} of hits zap`)],
   ['staticJumps', (a, b) => `Zaps jump ${b} times`],
