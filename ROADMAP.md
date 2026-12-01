@@ -4,7 +4,7 @@ The plan and the owner's decisions, kept current by the planner session. **Plann
 Coder sessions are tagged `overdue-coder` and titled `Overdue · v<version> <topic>`; their prompts are saved in `docs/handoffs/`.
 
 ## Current state (planning 7, 2026-11-29 03:10 UTC)
-- **Live: v1.18.1 (53533cb)**, Pages + CI green (30 Nov 08:05 UTC): Book Bag card fixes, slots keep position, Harbourmaster perf check fixed. Running: 1.19.0 build balance coder `session_014kswNkfvamghKZXgt3hbs8`.
+- **Live: v1.18.1 (53533cb)**, Pages + CI green (30 Nov 08:05 UTC): Book Bag card fixes, slots keep position, Harbourmaster perf check fixed. Running: 1.19.0 fix round (falloff 0.7 + Tome exempt, owner A 1 Dec) on coder `session_014kswNkfvamghKZXgt3hbs8`; tester passed 0.6 build (QA green) and measured 0.7.
 - **Coders running (2, owner OK 29 Nov):** 1.17.1 playtest fixes `session_014kswNkfXmvAod5bDLLG4He` (branch `claude/1.17.1-playtest-fixes`,
   handoff `docs/handoffs/1.17.1-playtest-fixes.md`); 1.18.0 Book Bag `session_014kswNmi6LVFeVKvokGERm8` (`claude/1.18.0-book-bag`,
   `docs/handoffs/1.18.0-book-bag.md`). 1.17.1 ships first, then 1.18.0 rebases. Each gets a tester when done.
@@ -44,7 +44,7 @@ Older decisions (2026-11-21 to 23, all shipped): `docs/roadmap-archive.md`. Prod
 | 1.17.1 | Walkable-floor rule (water rooms, islands 35%→66%+ walkable), always landscape (90° rotation in portrait), eel-only room stall (≤ 53 s), late-boss perf sampler | Shipped 2026-11-29 (cd363f0) |
 | 1.18.0 | Book Bag (Renovations 2.0 A): 7 kits + 2 straps, Forbidden Satchel dropped; bot w10 45/53/57% (none/1/3 kits), accepted | Shipped 2026-11-29 (4af3193) |
 | 1.18.1 | Small fixes: Gambler's Tote card (cursed prizes ~50%→23%, say so), Patched Coat card (+1 extra after elite), bag slot compaction quirk, Harbourmaster perf sample counts only live-boss samples | Shipped 2026-11-30 (53533cb) |
-| 1.19.0 | Build balance: bounce/pierce falloff (−25% per hit, owner A), same in endless (owner 1), small spawn ease wings 4–15, bot 6 builds × 5 wings | Coder running (started 30 Nov 07:55 UTC) |
+| 1.19.0 | Build balance: bounce/pierce falloff (−25% per hit, owner A), same in endless (owner 1), small spawn ease wings 4–15, bot 6 builds × 5 wings | Fix round: 0.6 over-nerfed (combo 45% < Crit 55% at W10, no Renos); owner A = 0.7 (combo 68%) + Tome ignores falloff. Then 1.19.1: buff Orbit/Elemental/no-perk (0–5% from W7 without Renos) |
 | 1.20.0 / 1.21.0 | Wings 16–17, then 18–20 + Old Inkmaw (players want more levels) | Planned |
 | next | Player art: concepts page https://claude.ai/artifact/MonCLyiNofcRexQzSRahzJ → **owner picked B, Book Courier** (2026-11-29); coder after 1.18.0 ships → coder prototypes `?player=a\|b\|c` | Planning (concepts) |
 | 1.19+ | Act II wings 16–20 in batches + Old Inkmaw (giant eel finale, design https://claude.ai/artifact/Y2okcfTgkycMZzwahoxEWB B); then full Act II tuning | Planned |
