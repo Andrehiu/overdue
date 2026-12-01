@@ -5,6 +5,7 @@ project) becomes a one-line SOP proposal for the owner.
 
 | Version | Date | Sessions (cost) | Planner wakes | Rework rounds | What slipped | Proposed fix |
 |---|---|---|---|---|---|---|
+| 1.19.0 | 2026-12-01 | 1 coder (2 rounds + fix), 1 tester | ~8 | 1 fix round (0.6 → 0.7, Tome) | Bot at max Renos saturated (clear % blind to the nerf); 0.6 over-nerfed; falloff hit the Tome Masterwork; container restart stalled coder ~6 h | Balance bots measure no-Reno too, plus hearts/time; decisions carry "why this could be wrong" + milestone review (SOP 1.3) |
 | 1.18.1 | 2026-11-30 | 1 coder, 1 tester (lean) | ~6 | 0 | Coder improvised an install (rm in node_modules + npm install), tripped an approval prompt, stalled ~20 min; no start check to catch it | Every coder/tester prompt starts with "Run `npm ci` first" (done) |
 | 1.18.0 | 2026-11-29 | 1 coder (~$2.85), 1 tester | ~6 | 1 rebase + new branch (force push refused) | Ran in parallel with 1.17.1 → rebase, second test; tester's fallback check fired after its report | One release at a time (done, SOP 1.0); delete fallback check on report (done) |
 | 1.17.1 | 2026-11-29 | 1 coder, 1 tester | ~9 | 1 bot re-check (720 runs) | Start checks on every session (all found it working); islands rooms walkable share was worse on real grids (35%) than planner's 32×18 measure (48%) | No start checks (done, SOP 1.0); planner measures on real story grid sizes |

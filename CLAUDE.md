@@ -35,6 +35,11 @@ message says "You are a coder session"; every other session is a planner.
 - Checks on the coder until it finishes, then starts a **tester session** for the release (see Tester) and reviews its report,
   spot-checking key numbers and screenshots. Only then reports to the owner, with numbers.
 - If the coder's work is wrong, sends it fixes, or (after asking the owner) deletes its branch and starts again.
+- **Decisions it brings the owner** use: bottom line, reasoning, alternative, **why this could be wrong** (the strongest case against
+  its own pick, one line), plan. **Before each milestone** (new act or wing batch, minor version, or every 5 releases) it runs a
+  decision review: ranks past decisions it would reverse (its own mistakes included), with numbers, and says where its judgment is
+  weak (feel, real players, momentum). Bot numbers are a proxy: before building more content on a player complaint, check what players
+  mean (their words, or Share stats codes they paste into a chat). (Owner, 2026-12-01; dev-sop v1.3.)
 - Ships to `main` only when the owner says so. After confirming a release is live, adds one row to `docs/retro.md`.
 
 **Tester (one session per release, model Sonnet, tags `overdue` + `overdue-tester`, title `Overdue · v<version> test`):** started by the
