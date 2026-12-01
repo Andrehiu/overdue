@@ -38,7 +38,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/catalogue.js` | 140 | Built-in book catalogue: the titles you throw and the authors bosses are named after. |
 | `src/doors.js` | 96 | Story doors: after most rooms you pick the next room from 2 doors. Pure module (no DOM) so it is unit-tested. |
 | `src/enemy-art.js` | 508 | Enemy art (v1.12.0): every enemy except the boss is drawn here. Look "Blend": library characters (own face per type) |
-| `src/falloff.js` | 7 | v1.19.0 hit falloff: every bounce and every pierce makes that book hit softer, so |
+| `src/falloff.js` | 10 | v1.19.0 hit falloff: every bounce and every pierce makes that book hit softer, so |
 | `src/flowfield.js` | 114 | Dijkstra flow field: one search from the player gives every enemy a path around the shelves. |
 | `src/harbour.js` | 149 | The Harbourmaster (v1.17.0): the wing-15 boss. A huge folded-paper flagship that sails in two water channels along the top and bottom walls. |
 | `src/kits.js` | 77 | The Book Bag (v1.18.0): permanent kits bought with fines, packed before a run. Pure module (no DOM), unit-tested. |
@@ -62,7 +62,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/book-bag.test.js` | 191 | Book Bag (v1.18.0): kit rules, save migration, weights, doors. Pure rules, no DOM. |
 | `test/doors.test.js` | 173 | Story doors (v1.7.0): pure rules, no DOM. |
 | `test/enemy-art.test.js` | 35 | Enemy art colours and the patron ripple (pure data from src/enemy-art.js; no canvas needed). |
-| `test/falloff.test.js` | 23 |  |
+| `test/falloff.test.js` | 31 |  |
 | `test/game-logic.test.js` | 641 | Unit tests for the game's pure, DOM-free modules (ES modules loaded via dynamic import). |
 | `test/harbour.test.js` | 120 | The Harbourmaster (v1.17.0): the harbour room and the boss's timers. Pure rules, deterministic with a seeded Rng. |
 | `test/new-perks.test.js` | 90 | v1.15.0 part B: Margin Notes, Last Chapter, Library Cat, Crossfire, plus the "What's new" card and NEW badges. Pure rules, no DOM. |
@@ -118,7 +118,7 @@ COL:22 · GOLD_TYPES:33 · BURST:36 · cache:43 · canvas:44 · spr:51 · tint:6
 
 ## src/falloff.js
 
-falloffMult:6
+falloffMult:6 · afterStep:9
 
 ## src/flowfield.js
 
@@ -288,6 +288,7 @@ ENEMY_TYPES:3 · isBossWave:14 · baseBudget:17 · waveBudget:19 · composeWave:
 - 8: falloff: hit 1 = 100%, then x HIT_FALLOFF per bounce/pierce
 - 14: falloff: 3/3 bounce + 3/3 pierce chain is a fraction of the old 16 full hits
 - 18: endless waves unchanged: waves 1-25 for a fixed seed match the v1.18.1 snapshot
+- 24: Tome keeps full damage on every pierce; other books soften each step
 
 ## test/game-logic.test.js
 

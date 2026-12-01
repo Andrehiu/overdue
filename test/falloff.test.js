@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { HIT_FALLOFF, falloffMult } from '../src/falloff.js';
+import { HIT_FALLOFF, falloffMult, afterStep } from '../src/falloff.js';
 import { composeWave } from '../src/waves.js';
 import { createHash } from 'node:crypto';
 import { Rng } from '../src/util.js';
@@ -19,4 +19,12 @@ test('endless waves unchanged: waves 1-25 for a fixed seed match the v1.18.1 sna
   const list = [];
   for (let w = 1; w <= 25; w++) list.push(composeWave(w, new Rng(777 + w)));
   assert.equal(createHash('sha256').update(JSON.stringify(list)).digest('hex'), 'd8bbc06c37302a927e705d210533199104496a0cd2efa379555e3c8207f3a62d');
+});
+
+test('Tome keeps full damage on every pierce; other books soften each step', () => {
+  let tome = 1, book = 1;
+  for (let i = 0; i < 5; i++) { tome = afterStep(tome, { tome: true }); book = afterStep(book, {}); }
+  assert.equal(tome, 1);
+  assert.ok(Math.abs(book - HIT_FALLOFF ** 5) < 1e-12);
+  assert.equal(HIT_FALLOFF, 0.7);
 });

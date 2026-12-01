@@ -9,7 +9,7 @@ import { BUILD, versionLabel, fetchLatestBuild } from './version.js';
 import { CATALOGUE } from './catalogue.js';
 import { computeFlowField, lineOfSight, wallRadius } from './flowfield.js';
 import { composeWave } from './waves.js';
-import { HIT_FALLOFF } from './falloff.js';
+import { afterStep } from './falloff.js';
 import { isWaterType, DRY_SWAP, EEL, BOAT, eelInit, eelStep, boatInit, boatStep, moveInWater, discInWater, inWater, waterSpawn, nearestWalkway, hasWater, HUNT, stepHunt, labelPonds, nearestInPond } from './water-enemies.js';
 import { NEW_IN_1_15, baseStats, rollUpgrades, UPGRADES, byId, masterworkFor, gainText, comboPartners, combosInReach, pips, buildChips, specialReason, levelInfo, perkTip, normalizeTips, TIPS } from './upgrades.js';
 import { Rng, clamp, lerp, TAU, hashString, angleDiff, pushCircleOutOfRect, cornerAssist, aimSource, aimStick } from './util.js';
@@ -2120,7 +2120,7 @@ function updateBooks(dt) {
     if (isSolidPx(arena.solid, b.x, b.y)) {
       if (!b.shelf) { b.shelf = true; rl.shelf = (rl.shelf || 0) + 1; }   // run log: books that reached a shelf/wall (balance measuring)
       if (b.bounces > 0) {
-        b.bounces--; b.fall *= HIT_FALLOFF;   // each ricochet hits softer
+        b.bounces--; b.fall = afterStep(b.fall, b);   // each ricochet hits softer
         if (stats.bounceAccel) { b.vx *= 1 + stats.bounceAccel; b.vy *= 1 + stats.bounceAccel; }
         // Reflect on the axis whose crossing put us into the wall.
         if (isSolidPx(arena.solid, b.x, oy)) b.vx = -b.vx;
@@ -2155,7 +2155,7 @@ function updateBooks(dt) {
           if (!b.bonus || particles.length < 110) burst(b.x, b.y, 5, [b.color, '#fff'], 120, 0.3);   // side/rear/fan books skip hit sparks in a busy screen
           if (crit && stats.critBurst) inkBurst(e.x, e.y, stats.critBurst, stats.damage, '#7a5cff', 'splash');
           if (b.pierce > 0) {
-            b.pierce--; b.fall *= HIT_FALLOFF;   // each pierce hits softer
+            b.pierce--; b.fall = afterStep(b.fall, b);   // each pierce hits softer (the giant Tome keeps full damage)
             // Unreliable Narrator: the story forks.
             if (stats.splitOnPierce && !b.child) {
               const a = Math.atan2(b.vy, b.vx);
