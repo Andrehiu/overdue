@@ -115,6 +115,12 @@ export const BOSS_BUDGET_STEP = 0.08;
 // v1.15.2: story enemies (and bosses) have 5% less HP in every wing. A flat factor, so the curve still only goes up. Endless doesn't use difficulty().
 export const STORY_HP_MULT = 0.95;
 
+/** Spawn-gap multiplier: a wing keeps the tightest pacing of any wing before it (<1 = more pressure). */
+const rawGap = (w) => Math.max(0.65, Math.min(...WINGS.slice(0, w + 1).map((x) => x.gapMult || 1)) * (1 - 0.015 * w));
+/** v1.19.0: from wing 4 on, only GAP_EASE of the squeeze beyond wing 3's pacing is kept (late wings: 0.65 becomes ~0.78), so non-combo
+ *  builds keep up. Monotone and equal to wing 3 at its own edge, so wing order stays harder; wings 1-3 untouched. Story only (endless uses composeWave directly). */
+export const GAP_EASE = 0.55;
+export const easeGap = (g, g3, w) => (w >= 3 ? g3 - (g3 - g) * GAP_EASE : g);
 export function difficulty(wing, room) {
   const w = wing - 1, r = curveRoom(room, wing);   // r: position on the old 10-room curve
   const def = WINGS[w] || WINGS[WINGS.length - 1];
@@ -131,7 +137,7 @@ export function difficulty(wing, room) {
     eliteChance: kind === 'elite' ? 1 : Math.min(def.eliteCap || 0.5, 0.025 * w + 0.008 * (r - 1) + Math.max(...WINGS.slice(0, w + 1).map((x) => x.eliteBonus || 0))),
     hazardSpeed: 1 + 0.03 * w + 0.01 * (r - 1),
     // Spawn pressure never relaxes: a wing keeps the tightest pacing of any wing before it.
-    gapMult: Math.max(0.65, Math.min(...WINGS.slice(0, w + 1).map((x) => x.gapMult || 1)) * (1 - 0.015 * w)),
+    gapMult: easeGap(rawGap(w), rawGap(2), w),
     eliteShootEvery: Math.max(1.5, 3.2 - 0.15 * w),
     deathBurst: w >= 3 ? 2 + w : 0,          // from wing 4, elites burst into pages when they go down
     bossTier: Math.floor(w / 3),             // 0..3: bosses learn a new pattern every 3 wings
