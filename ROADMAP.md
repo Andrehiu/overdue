@@ -3,19 +3,23 @@
 The plan and the owner's decisions, kept current by the planner session. **Planners: read this after CLAUDE.md.**
 Coder sessions are tagged `overdue-coder` and titled `Overdue · v<version> <topic>`; their prompts are saved in `docs/handoffs/`.
 
-## Current state (planning 7, 2026-11-29 03:10 UTC)
-- **Live: v1.19.1 (c2dda19)**, Pages green (1 Dec): weak-build buffs (Orbit, Elemental perks; chilled bosses +50%), balance bot fixed (dodges shockwave rings, orbit builds close in). Nothing running. Open: owner answers on no-perk baseline fix (proposed: wait for player data) and accepting near-misses (Elemental W7 33 vs 40; combo +26 vs +20). Next milestone (wings 16–20): decision review + ask players what "bored" means.
-- **Coders running (2, owner OK 29 Nov):** 1.17.1 playtest fixes `session_014kswNkfXmvAod5bDLLG4He` (branch `claude/1.17.1-playtest-fixes`,
-  handoff `docs/handoffs/1.17.1-playtest-fixes.md`); 1.18.0 Book Bag `session_014kswNmi6LVFeVKvokGERm8` (`claude/1.18.0-book-bag`,
-  `docs/handoffs/1.18.0-book-bag.md`). 1.17.1 ships first, then 1.18.0 rebases. Each gets a tester when done.
-- **Playtest 29 Nov (owner):** (1) water rooms too cramped to dodge (islands ~50% walkable) → rule ≥ 55% walkable + 3-wide walkways, unit-tested
-  (option A); (2) drop the rotate overlay, always landscape: rotate the game 90° in portrait + orientation lock where supported. Both in 1.17.1.
-- **Phone checks:** ✅ cursed books never free, ✅ no blue circle after iOS gestures, ✅ wall gaps reachable. Pending: Harbourmaster ship vs notch /
-  HP bar, anchor circle + ram line readable, golems not stuck in island rooms.
-- **Balance (bot, max Renos, 60 runs):** w10 52%, w11 42%, w12 30%, w13 28%, w14 15% (target 25), w15 13% (target 22). Wings 14–15 hard on purpose
-  until the full Act II tuning after wing 20. Bot once per release.
-- **Usage:** weekly limit reset Sun 29 Nov 09:00 SGT. Owner resumes usage-stopped sessions himself (no auto-resume). Testers lean.
-- **Planner branch** `claude/brave-galileo-jyg38o`; all sessions tagged `overdue` + role; "Overdue Game" sidebar group is manual.
+## Current state (planning 7 → 8, 2026-12-04)
+- **Live: v1.19.1 (c2dda19)**, Pages green (1 Dec). Shipped 29 Nov–1 Dec: 1.17.1 (walkable water rooms, always landscape, eel stall),
+  1.18.0 (Book Bag), 1.18.1 (bag fixes), 1.19.0 (bounce/pierce falloff 0.7, Tome exempt, spawn ease wings 4–15), 1.19.1 (Orbit/Elemental
+  buffs, chilled bosses +50%, balance bot fixed). **Nothing running.**
+- **Open owner questions:** (1) hold the no-perk baseline fix until player data (planner: yes); (2) accept near-misses: Elemental W7 33%
+  vs 40, combo +26 vs +20 over next build at W10 (planner: yes); (3) players' answers on what "bored" means + pasted Share stats codes.
+- **Balance (fixed bot, no Renos, rare policy, clear %):** Combo W10 90–93; Crit W10 67–68; Rate W10 67; Orbit W7 57–72 / W10 30;
+  Elemental W7 25–33 / W10 0; None W7 20 / W10 0. Max Renos: Combo W14 92, Crit 95, Rate 77, Orbit 67, Elemental 30, None 18.
+  **All bot numbers before 1.19.1 used a buggy bot** (no ring dodging, orbit kiting): old wing tables (w14 15%, w15 13%) need re-measuring.
+- **Next milestone (wings 16–20 + Old Inkmaw):** first the decision review (CLAUDE.md rule) and real player signal on "bored".
+  Then 1.20.0 wings 16–17, 1.21.0 wings 18–20 + Old Inkmaw; player art B (Book Courier) after.
+- **Phone checks pending:** Harbourmaster ship vs notch / HP bar, anchor circle + ram line readable, golems in island rooms, wing 12 feel,
+  rotation lock; new: orbit ring 70 fair/readable, ink/zap smooth on a late boss, combo throw still feels strong.
+- **Parked:** endless late-boss perf sampler (some 0.00 samples); "full bag refuses" unit test passes via ownership guard; Brittle card
+  wording ambiguous; orbit books slightly off-screen when hugging a wall (cosmetic).
+- **Process:** Overdue follows dev-sop v1.0 + the decision rule (dev-sop is at v1.3; upgrading Overdue is the owner's call). Planner branch
+  `claude/brave-galileo-jyg38o`; sessions tagged `overdue` + role; coder/tester prompts start with `npm ci`.
 
 ## Decisions (newest first)
 | Date | Decision | Why |
