@@ -3,7 +3,7 @@
 The plan and the owner's decisions, kept current by the planner session. **Planners: read this after CLAUDE.md.**
 Coder sessions are tagged `overdue-coder` and titled `Overdue · v<version> <topic>`; their prompts are saved in `docs/handoffs/`.
 
-## Current state (planning 7 → 8, 2026-12-04)
+## Current state (planning 8 → 9, 2026-12-04)
 - **Live: v1.19.1 (c2dda19)**, Pages green (1 Dec). Shipped 29 Nov–1 Dec: 1.17.1 (walkable water rooms, always landscape, eel stall),
   1.18.0 (Book Bag), 1.18.1 (bag fixes), 1.19.0 (bounce/pierce falloff 0.7, Tome exempt, spawn ease wings 4–15), 1.19.1 (Orbit/Elemental
   buffs, chilled bosses +50%, balance bot fixed). **Nothing running.**
