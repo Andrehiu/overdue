@@ -21,6 +21,8 @@ message says "You are a coder session"; every other session is a planner.
   it is grouped with the other Overdue sessions), one task per session and branch.
   - Title: `Overdue · v<version> <short topic>`, e.g. `Overdue · v1.3.1 stuck fix`.
   - Tags: `overdue` + `overdue-coder` (every Overdue session, planners included, gets `overdue` so they group together).
+  - Environment: pass the `overdue` environment's id (`list_environments`) to `create_session`; it installs pstack. A session only
+    inherits its parent's environment, and one started by another session can't switch, so always name it. (Owner, 2026-12-04.)
   - Start its prompt with "You are a coder session" and make it stand alone: goal, known cause, exact scope, tests,
     definition of done, and what to report back. Its second line is always "Run `npm ci` first. Never delete or link anything
     inside `node_modules`." (an improvised install tripped an approval prompt and stalled 1.18.1 for ~20 min).
@@ -51,6 +53,11 @@ confirm". Prompt template: `docs/handoffs/tester-template.md`. The planner reads
 screenshots, and only then asks the owner to ship. Testers don't count toward the owner's 2-coder limit.
 
 **Coder:** does the task it was given, following everything below. It never hands work to another session.
+
+## pstack plugin
+Installed by the `overdue` environment. Use a pstack skill only when the owner or the handoff names one ("pstack sharpen" = read
+`~/.claude/plugins/cache/cursor-plugins/pstack/*/skills/<skill>/SKILL.md` and follow it). CLAUDE.md wins on any conflict
+(e.g. `principle-never-block-on-the-human` never overrides "ask the owner" or "ship only on 'ship'"). poteto-mode only on the owner's request.
 
 ## Find code cheaply (read this first)
 **`CODEMAP.md`** lists every file, every section of `src/main.js` and every function with its line number, plus a

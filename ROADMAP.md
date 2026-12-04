@@ -18,6 +18,8 @@ Coder sessions are tagged `overdue-coder` and titled `Overdue · v<version> <top
   rotation lock; new: orbit ring 70 fair/readable, ink/zap smooth on a late boss, combo throw still feels strong.
 - **Parked:** endless late-boss perf sampler (some 0.00 samples); "full bag refuses" unit test passes via ownership guard; Brittle card
   wording ambiguous; orbit books slightly off-screen when hugging a wall (cosmetic).
+- **Environment (2026-12-04):** new `overdue` cloud environment (personal, same network as Default, setup script installs pstack, linked to
+  the repo). Planners start coders/testers in it by id. Open: does the app preselect it for new Overdue sessions? Owner to confirm.
 - **Process:** Overdue follows dev-sop v1.0 + the decision rule (dev-sop is at v1.3; upgrading Overdue is the owner's call). Planner branch
   `claude/brave-galileo-jyg38o`; sessions tagged `overdue` + role; coder/tester prompts start with `npm ci`.
 
