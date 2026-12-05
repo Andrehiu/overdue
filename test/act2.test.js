@@ -110,10 +110,10 @@ test('v1.16.2: walkers are at most 0.7 cells wide for walls, so a golem fits the
 });
 
 const load2 = (m) => import(`../src/${m}.js`);
-test('v1.17.0 wings 13-15: Act II, 9 rooms, harder than the previous wing at every room, elites/boss rooms open, wing 15 boss room is the harbour', async () => {
+test('v1.17.0 wings 13-16: Act II, 9 rooms, harder than the previous wing at every room, elites/boss rooms open, wing 15 boss room is the harbour, wing 16 is The Reservoir', async () => {
   const S = await load2('story'), A = await load2('arena');
-  assert.ok(S.WINGS.length >= 15);
-  for (const w of [13, 14, 15]) {
+  assert.ok(S.WINGS.length >= 16);
+  for (const w of [13, 14, 15, 16]) {
     assert.equal(S.actOf(w), 2); assert.equal(S.roomsIn(w), 9);
     for (let r = 1; r <= 9; r++) assert.ok(S.threat(S.difficulty(w, r)) > S.threat(S.difficulty(w - 1, r)), `wing ${w} room ${r} is harder than wing ${w - 1}`);
     assert.ok(S.WINGS[w - 1].shapes.some((x) => A.WATER_SHAPES.includes(x)));
@@ -121,4 +121,9 @@ test('v1.17.0 wings 13-15: Act II, 9 rooms, harder than the previous wing at eve
   }
   assert.equal(S.roomShape(15, 9), 'harbour'); assert.notEqual(S.roomShape(14, 9), 'harbour');
   assert.equal(S.WINGS[14].taunt, 'No ship leaves this harbour with an overdue book. Including yours.');
+  // v1.20.0: wing 16 uses the plain tome boss (no `boss` field), so its room 9 is an ordinary open-ground boss room, not the harbour
+  assert.equal(S.WINGS[15].id, 'reservoir'); assert.equal(S.WINGS[15].boss, undefined);
+  assert.notEqual(S.roomShape(16, 9), 'harbour'); assert.ok(!A.WATER_SHAPES.includes(S.roomShape(16, 9)), 'boss room is open ground');
+  assert.ok(S.WINGS[15].shapes.includes('causeway') && S.WINGS[15].shapes.includes('islands'));
+  assert.ok(S.bossRoom(16) === 9 && S.difficulty(16, 9).bossTier >= S.difficulty(15, 9).bossTier && S.difficulty(16, 9).bossHp > S.difficulty(15, 9).bossHp);
 });

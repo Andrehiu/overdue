@@ -40,6 +40,28 @@ test('every wing is harder than the previous wing, room for room (Act II compare
   }
 });
 
+test('v1.20.0 wing 16 (The Reservoir): every room beats the one before it, and beats wing 15 at every room', async () => {
+  const { WINGS, roomsIn, difficulty, threat } = await load('story');
+  assert.equal(WINGS[15].id, 'reservoir');
+  for (let r = 2; r <= roomsIn(16); r++) assert.ok(threat(difficulty(16, r)) > threat(difficulty(16, r - 1)), `wing 16 room ${r} beats room ${r - 1}`);
+  for (let r = 1; r <= roomsIn(16); r++) assert.ok(threat(difficulty(16, r)) > threat(difficulty(15, r)), `wing 16 room ${r} beats wing 15 room ${r}`);
+});
+
+test('wing 16 unlocks only after wing 15 is cleared (a loss or an earlier wing never opens it)', async () => {
+  const { normalizeProgress, recordRun } = await load('meta');
+  const { WINGS } = await load('story');
+  assert.equal(WINGS.length, 16);
+  const upTo14 = normalizeProgress({ cleared: Array.from({ length: 14 }, (_, i) => i + 1) });
+  assert.equal(upTo14.unlocked, 15, 'wing 14 cleared opens wing 15, not 16');
+  const lost = recordRun(upTo14, { fines: 10, mode: 'story', wing: 15, room: 9, cleared: false });
+  assert.equal(lost.progress.unlocked, 15); assert.equal(lost.unlockedWing, null);
+  const won = recordRun(upTo14, { fines: 10, mode: 'story', wing: 15, room: 9, cleared: true });
+  assert.equal(won.unlockedWing, 16); assert.equal(won.progress.unlocked, 16);
+  const last = recordRun(won.progress, { fines: 10, mode: 'story', wing: 16, room: 9, cleared: true });
+  assert.equal(last.unlockedWing, null, 'wing 16 is the last built wing: nothing after it yet'); assert.equal(last.progress.unlocked, 16);
+  assert.equal(normalizeProgress({ cleared: Array.from({ length: 15 }, (_, i) => i + 1) }).unlocked, 16, 'saves repair to wing 16 once wing 15 is cleared');
+});
+
 test('Act II: 9 rooms, elite at 5, boss at 9; wing 11 beats wing 10 at every position, rooms 8-9 beat wing 10\'s boss room', async () => {
   const S = await load('story');
   const { roomsIn, eliteRoom, bossRoom, roomKind, difficulty, threat, CURVE_ACT2, CURVE } = S;

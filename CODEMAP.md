@@ -48,14 +48,14 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/palette.js` | 60 | Projectile colours. Pure module (no DOM), unit-tested. |
 | `src/runlog.js` | 103 | Run log (v1.14.0): one compact record per finished run, kept on this phone, plus the "Share stats" code. |
 | `src/status.js` | 139 | Status effects (v1.15.0 part A): ink, chill, static + Pop-up Book maths. Pure module (no DOM), unit-tested. |
-| `src/story.js` | 206 | Story mode: handmade library wings (7 rooms each in Act I, 9 in Act II), unlocked in order. Pure module (no DOM) so it is unit-tested. |
+| `src/story.js` | 210 | Story mode: handmade library wings (7 rooms each in Act I, 9 in Act II), unlocked in order. Pure module (no DOM) so it is unit-tested. |
 | `src/themes.js` | 36 | Act themes (v1.16.0): one object per act, read by buildBackground() and the lamp glow in main.js. |
 | `src/upgrades.js` | 361 | Perks offered between waves. Pure data + a seeded roller (no DOM), so it is unit-tested. |
 | `src/util.js` | 132 | Small, dependency-free helpers shared by the game and its unit tests. |
 | `src/version.js` | 22 | Which build of the game is running. The build script injects the real values |
 | `src/water-enemies.js` | 166 | Act II water enemies (v1.16.0 part B): Ink Eel and Paper Boat. Pure rules (no DOM), unit-tested in test/water-enemies.test.js. |
 | `src/waves.js` | 62 | Budget-based wave composer. Pure + seeded => every run with the same seed plays the same waves. |
-| `test/act2.test.js` | 125 | Act II foundation (v1.16.0): water layouts, themes, wings 11-12, tester-safe progress. Pure rules, no DOM. |
+| `test/act2.test.js` | 130 | Act II foundation (v1.16.0): water layouts, themes, wings 11-12, tester-safe progress. Pure rules, no DOM. |
 | `test/autoaim.test.js` | 46 |  |
 | `test/backup.test.js` | 63 | Save backup code (v1.13.1): pure encode / decode / validate rules, no DOM. |
 | `test/balance.test.js` | 154 | Balance bot (v1.7.1 tooling): pure helpers only, no browser. See scripts/balance-lib.mjs. |
@@ -72,10 +72,10 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/rooms.test.js` | 69 | Rooms +20% (v1.14.0): story grids are bigger, endless keeps the legacy grid, every shape stays valid at the new sizes. |
 | `test/runlog.test.js` | 70 | Run log (v1.14.0): record build, ring buffer, Share stats code. Pure rules, no DOM. |
 | `test/status.test.js` | 146 | Status effects (v1.15.0 part A): freeze rule, boss immunity, chain rule, proc scaling, ink/chill/zap maths. Pure, no DOM. |
-| `test/story-meta.test.js` | 353 | Story wings (C) + late-fee Renovations (A): pure rules, no DOM. |
+| `test/story-meta.test.js` | 375 | Story wings (C) + late-fee Renovations (A): pure rules, no DOM. |
 | `test/water-enemies.test.js` | 153 | Act II water enemies (v1.16.0 part B): eel surface/dive timer, boat drop cadence, spawn and movement only on water, endless/Act I untouched. Pure rules, no DOM. |
 | `test/water-rooms.test.js` | 48 | v1.17.1: water rooms leave room to dodge: >= 55% of cells walkable (shelves included), every walkway >= 3 cells wide. |
-| `scripts/qa/run.mjs` | 1957 | OVERDUE! QA suite: `npm run qa` (full) or `npm run qa -- --ci` (relaxed perf thresholds for slow CI runners). |
+| `scripts/qa/run.mjs` | 1973 | OVERDUE! QA suite: `npm run qa` (full) or `npm run qa -- --ci` (relaxed perf thresholds for slow CI runners). |
 | `scripts/build.mjs` | 50 | Bundles the game into ONE self-contained HTML file (dist/overdue.html) plus dist/version.json. |
 | `scripts/serve.mjs` | 20 | Zero-dependency static server for local play: `npm run dev` then open http://localhost:5173 |
 | `scripts/codemap.mjs` | 113 | Generates CODEMAP.md: a token-cheap index of the code, so a session (person or AI) can jump straight |
@@ -169,7 +169,7 @@ STATUS_SOURCES:25 · isStatusSource:26 · PROC_SOURCES:28 · canProc:29 · clamp
 
 ## src/story.js
 
-roomsIn:20 · eliteRoom:21 · bossRoom:22 · CURVE:28 · CURVE_ACT2:30 · curveRoom:31 · SURVIVE_CHUNKS:39 · SURVIVE_ROOMS:40 · roomGoal:42 · WINGS:47 · actOf:99 · roomKind:102 · wingBudget:112 · wingHp:113 · rawGap:119 · easeGap:123 · difficulty:124 · threat:153 · composeRoom:158 · layoutSeed:180 · forcedRoom:182 · roomShape:188 · roomReward:200 · firstClearBonus:205
+roomsIn:20 · eliteRoom:21 · bossRoom:22 · CURVE:28 · CURVE_ACT2:30 · curveRoom:31 · SURVIVE_CHUNKS:39 · SURVIVE_ROOMS:40 · roomGoal:42 · WINGS:47 · actOf:103 · roomKind:106 · wingBudget:116 · wingHp:117 · rawGap:123 · easeGap:127 · difficulty:128 · threat:157 · composeRoom:162 · layoutSeed:184 · forcedRoom:186 · roomShape:192 · roomReward:204 · firstClearBonus:209
 
 ## src/themes.js
 
@@ -205,7 +205,7 @@ ENEMY_TYPES:3 · isBossWave:14 · baseBudget:17 · waveBudget:19 · composeWave:
 - 86: saves: wing 11 unlocks after wing 10 is cleared; tester runs never unlock, clear or set best rooms but still bank fines
 - 100: per-wing tuning dials never make a wing easier (budgetBoost >= 1)
 - 105: v1.16.2: walkers are at most 0.7 cells wide for walls, so a golem fits the 2-cell gaps the flow field plans through
-- 113: v1.17.0 wings 13-15: Act II, 9 rooms, harder than the previous wing at every room, elites/boss rooms open, wing 15 boss room is the harbour
+- 113: v1.17.0 wings 13-16: Act II, 9 rooms, harder than the previous wing at every room, elites/boss rooms open, wing 15 boss room is the harbour, wing 16 is The Reservoir
 
 ## test/autoaim.test.js
 
@@ -416,25 +416,27 @@ ENEMY_TYPES:3 · isBossWave:14 · baseBudget:17 · waveBudget:19 · composeWave:
 
 - 7: every room is harder than the one before it, in every wing
 - 27: every wing is harder than the previous wing, room for room (Act II compares at the same position on the old curve)
-- 43: Act II: 9 rooms, elite at 5, boss at 9; wing 11 beats wing 10 at every position, rooms 8-9 beat wing 10\
-- 69: wing 1 plays like the opening of endless (mapped onto the old curve); room 4 is elite and room 7 a boss
-- 92: roomGoal: never room 1, the elite or the boss room; capped per wing; deterministic; most wings have one
-- 109: a Survive room is never easier than the same room played plain, and its spawns fill the whole timer
-- 132: Survive rooms build up: every spawn lands well before the buzzer and the budget arrives in a rising crescendo
-- 155: fines: a full 7-room wing pays within 10% of the old 10-room wing, elite and boss stay the biggest
-- 165: fines: an Act II wing keeps Act II\
-- 176: an old 10-room save loads safely: best clamps to 7, wing 1 stays cleared, wing 2 stays unlocked
-- 183: composeWave without story options is unchanged (endless runs stay reproducible)
-- 193: story layouts are fixed per room and every room is connected
-- 208: Renovation costs rise with level and every stat stays finite at max
-- 223: Renovation cards show now -> next, "Now: none" at level 0 and "Maxed" at the top (v1.16.3)
-- 241: buying spends fines, refuses when broke or maxed
-- 253: runs bank fines, unlock the next wing once, and saves repair themselves
-- 279: a lost wing-1 run that dies in the room after the elite room still affords the cheapest Renovation
-- 288: every wing has room shapes; elite and boss rooms are open; shapes do not repeat back to back
-- 305: even the worst door route (cheapest door every time) still affords the cheapest Renovation by the room after the elite room
-- 330: every wing has an intro, taunt and cleared line, each 1-80 characters
-- 337: saves: an Act II best of 7 (the 1.16.0 boss) stays cleared with wing 12 unlocked; best clamps per wing (7 in Act I, 9 in Act II)
+- 43: v1.20.0 wing 16 (The Reservoir): every room beats the one before it, and beats wing 15 at every room
+- 50: wing 16 unlocks only after wing 15 is cleared (a loss or an earlier wing never opens it)
+- 65: Act II: 9 rooms, elite at 5, boss at 9; wing 11 beats wing 10 at every position, rooms 8-9 beat wing 10\
+- 91: wing 1 plays like the opening of endless (mapped onto the old curve); room 4 is elite and room 7 a boss
+- 114: roomGoal: never room 1, the elite or the boss room; capped per wing; deterministic; most wings have one
+- 131: a Survive room is never easier than the same room played plain, and its spawns fill the whole timer
+- 154: Survive rooms build up: every spawn lands well before the buzzer and the budget arrives in a rising crescendo
+- 177: fines: a full 7-room wing pays within 10% of the old 10-room wing, elite and boss stay the biggest
+- 187: fines: an Act II wing keeps Act II\
+- 198: an old 10-room save loads safely: best clamps to 7, wing 1 stays cleared, wing 2 stays unlocked
+- 205: composeWave without story options is unchanged (endless runs stay reproducible)
+- 215: story layouts are fixed per room and every room is connected
+- 230: Renovation costs rise with level and every stat stays finite at max
+- 245: Renovation cards show now -> next, "Now: none" at level 0 and "Maxed" at the top (v1.16.3)
+- 263: buying spends fines, refuses when broke or maxed
+- 275: runs bank fines, unlock the next wing once, and saves repair themselves
+- 301: a lost wing-1 run that dies in the room after the elite room still affords the cheapest Renovation
+- 310: every wing has room shapes; elite and boss rooms are open; shapes do not repeat back to back
+- 327: even the worst door route (cheapest door every time) still affords the cheapest Renovation by the room after the elite room
+- 352: every wing has an intro, taunt and cleared line, each 1-80 characters
+- 359: saves: an Act II best of 7 (the 1.16.0 boss) stays cleared with wing 12 unlocked; best clamps per wing (7 in Act I, 9 in Act II)
 
 ## test/water-enemies.test.js
 
@@ -455,7 +457,7 @@ ENEMY_TYPES:3 · isBossWave:14 · baseBudget:17 · waveBudget:19 · composeWave:
 
 ## scripts/qa/run.mjs
 
-results:29 · record:30 · want:34 · recorder:36 · pool:38 · sh:41 · TYPES:57 · TARGETS:67 · FULL_TARGETS:80 · FILL_JS:83 · TITLE_FIT_JS:84 · shot:96 · PINNED_CHECK:104 · FIT_CHECK:139 · RETURNING_SAVE:165 · TITLE_MENUS_JS:171 · screensFlow:175 · menusFlow:709 · PORTRAIT_DEVICES:894 · portraitRotatedFlow:898 · ROTATIONS:984 · rotationFlow:989 · shapesFlow:1019 · act2Flow:1048 · harbourFlow:1269 · statusFlow:1305 · lookFeelFlow:1337 · newPlayerFlow:1415 · newPerksFlow:1510 · steadyContext:1583 · basicsFlow:1601 · perfSample:1821 · perfDetail:1829 · perfChecks:1835 · md:1944
+results:29 · record:30 · want:34 · recorder:36 · pool:38 · sh:41 · TYPES:57 · TARGETS:67 · FULL_TARGETS:80 · FILL_JS:83 · TITLE_FIT_JS:84 · shot:96 · PINNED_CHECK:104 · FIT_CHECK:139 · RETURNING_SAVE:165 · TITLE_MENUS_JS:171 · screensFlow:175 · menusFlow:709 · PORTRAIT_DEVICES:894 · portraitRotatedFlow:898 · ROTATIONS:984 · rotationFlow:989 · shapesFlow:1019 · act2Flow:1048 · harbourFlow:1285 · statusFlow:1321 · lookFeelFlow:1353 · newPlayerFlow:1431 · newPerksFlow:1526 · steadyContext:1599 · basicsFlow:1617 · perfSample:1837 · perfDetail:1845 · perfChecks:1851 · md:1960
 
 ## scripts/build.mjs
 
