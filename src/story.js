@@ -37,7 +37,7 @@ export const SURVIVE_BUDGET_MULT = 1.05;   // total spawn budget vs the plain ro
 export const SURVIVE_END = SURVIVE_SECONDS - 10;     // no spawn after this, so the last enemies still have time to be fought
 // Budget shares and the time slice of the 30 s each chunk fills (thin start, heavy finish).
 export const SURVIVE_CHUNKS = [{ share: 0.2, from: 0.8, to: 6 }, { share: 0.3, from: 6.5, to: 12 }, { share: 0.5, from: 12.5, to: SURVIVE_END }];
-const SURVIVE_ROOMS = { 1: [3], 2: [], 3: [5], 4: [6], 5: [6], 6: [], 7: [5], 8: [3], 9: [], 10: [6], 11: [7], 12: [3], 13: [], 14: [6], 15: [] };
+const SURVIVE_ROOMS = { 1: [3], 2: [], 3: [5], 4: [6], 5: [6], 6: [], 7: [5], 8: [3], 9: [], 10: [6], 11: [7], 12: [3], 13: [], 14: [6], 15: [], 16: [] };
 /** 'clear' (kill everything) or 'survive' (stay alive SURVIVE_SECONDS). Deterministic per wing + room. */
 export const roomGoal = (wing, room) => ((SURVIVE_ROOMS[wing] || []).includes(room) ? 'survive' : 'clear');
 
@@ -93,6 +93,10 @@ export const WINGS = [
   { act: 2, id: 'harbour', boss: 'harbourmaster', shapes: ['islands', 'causeway', 'reading'], icon: '🏮', name: 'The Lantern Harbour', blurb: 'The last light on the water. The Harbourmaster is on duty.',
     intro: "Lanterns lit. The harbour is open for business.", taunt: "No ship leaves this harbour with an overdue book. Including yours.", cleared: "The Lantern Harbour goes dark. Quiet tide.",
     weights: { patron: 1.3, golem: 1.3 }, enemyTypes: { eel: 1.1, boat: 1.2 }, unlockShift: 6, eliteBonus: 0.14, eliteCap: 0.42, budgetBoost: 1.14, gapMult: 0.66, floorHue: 198, rug: '#0e2c36' },
+  // ---- v1.20.0: wing 16. Same dials trend as 13-15; a plain tome boss (no new enemies, art or mechanics).
+  { act: 2, id: 'reservoir', shapes: ['causeway', 'pillars', 'islands'], icon: '💧', name: 'The Reservoir', blurb: 'Still water, deep shelves, and boats that never stop circling.',
+    intro: "The water is still. The boats are not.", taunt: "Return it by Friday. Or return it to the deep.", cleared: "The Reservoir settles. Not a ripple, not a rumour.",
+    weights: { golem: 1.3, patron: 1.3, worm: 1.1 }, enemyTypes: { eel: 1.2, boat: 1.2 }, unlockShift: 6, eliteBonus: 0.14, eliteCap: 0.42, budgetBoost: 1.12, gapMult: 0.64, floorHue: 202, rug: '#0b2830' },
 ];
 
 /** Which act a wing belongs to (1 or 2; later acts add more). */

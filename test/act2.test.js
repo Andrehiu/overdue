@@ -122,3 +122,15 @@ test('v1.17.0 wings 13-15: Act II, 9 rooms, harder than the previous wing at eve
   assert.equal(S.roomShape(15, 9), 'harbour'); assert.notEqual(S.roomShape(14, 9), 'harbour');
   assert.equal(S.WINGS[14].taunt, 'No ship leaves this harbour with an overdue book. Including yours.');
 });
+
+test('v1.20.0 wing 16 (The Reservoir): harder than wing 15 at every room, harder every room, unlocks after wing 15', async () => {
+  const S = await load2('story'), A = await load2('arena'), M = await load2('meta');
+  assert.equal(S.WINGS[15].id, 'reservoir'); assert.equal(S.actOf(16), 2); assert.equal(S.roomsIn(16), 9);
+  for (let r = 1; r <= 9; r++) assert.ok(S.threat(S.difficulty(16, r)) > S.threat(S.difficulty(15, r)), `wing 16 room ${r} is harder than wing 15`);
+  for (let r = 2; r <= 9; r++) assert.ok(S.threat(S.difficulty(16, r)) > S.threat(S.difficulty(16, r - 1)), `wing 16 room ${r} is harder than room ${r - 1}`);
+  assert.ok(S.WINGS[15].shapes.some((x) => A.WATER_SHAPES.includes(x)));
+  assert.ok(!A.WATER_SHAPES.includes(S.roomShape(16, 5)) && !A.WATER_SHAPES.includes(S.roomShape(16, 9)), 'elite and boss rooms are open ground');
+  assert.notEqual(S.roomShape(16, 9), 'harbour');
+  assert.equal(M.normalizeProgress({ unlocked: 15, cleared: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15] }).unlocked, 16);
+  assert.equal(M.normalizeProgress({ unlocked: 15, cleared: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14] }).unlocked, 15);
+});

@@ -762,7 +762,7 @@ async function menusFlow(name, opts) {
     {
       const hidden = await page.evaluate(() => { __overdue.setProgress({ fines: 1000, unlocked: 1, best: { 1: 3 }, cleared: [] }); return { row: !document.getElementById('bagRow') || document.getElementById('bagRow').hidden }; });
       record(area, 'v1.18.0: bag hidden before wing 1 is cleared', hidden.row);
-      await page.evaluate(() => { __overdue.setProgress({ fines: 1000, lifetime: 1000, unlocked: 2, best: { 1: 7 }, cleared: [1], kits: { cart: true, badge: true, coat: true }, straps: 1, bag: ['cart'] }); localStorage.setItem('overdue.tips.v1', JSON.stringify({ seen: ['a2hs-off', 'whatsnew-1.17.0'] })); });
+      await page.evaluate(() => { __overdue.setProgress({ fines: 1000, lifetime: 1000, unlocked: 2, best: { 1: 7 }, cleared: [1], kits: { cart: true, badge: true, coat: true }, straps: 1, bag: ['cart'] }); localStorage.setItem('overdue.tips.v1', JSON.stringify({ seen: ['a2hs-off', 'whatsnew-1.20.0'] })); });
       await page.reload(); await page.waitForTimeout(2200);
       const card = await page.evaluate(() => { const c = document.getElementById('bagUnlock'); const r = c.querySelector('.nudge-card').getBoundingClientRect(); return { shown: !c.hidden, text: c.textContent, inside: r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth }; });
       record(area, 'v1.18.0: one-time "Book Bag unlocked" card shows, fits the screen', card.shown && /pack one kit/i.test(card.text) && card.inside, card.text.slice(0, 50));
@@ -918,7 +918,7 @@ async function portraitRotatedFlow(label, device, port) {
     record(area, 'portrait: title logo inside the stage', t.logo);
     // v1.18.0 Book Bag in the rotated-portrait mode: real touch taps buy a kit and pack a slot, everything inside the stage
     {
-      await page.evaluate(() => { __overdue.setProgress({ fines: 1000, lifetime: 1000, unlocked: 2, best: { 1: 7 }, cleared: [1], kits: { cart: true, badge: true }, straps: 1, bag: ['cart'] }); localStorage.setItem('overdue.tips.v1', JSON.stringify({ seen: ['a2hs-off', 'bag-unlock', 'whatsnew-1.17.0'] })); });
+      await page.evaluate(() => { __overdue.setProgress({ fines: 1000, lifetime: 1000, unlocked: 2, best: { 1: 7 }, cleared: [1], kits: { cart: true, badge: true }, straps: 1, bag: ['cart'] }); localStorage.setItem('overdue.tips.v1', JSON.stringify({ seen: ['a2hs-off', 'bag-unlock', 'whatsnew-1.20.0'] })); });
       await page.reload(); await page.waitForTimeout(900);
       const inStage = (sel) => page.evaluate((sel) => { const st = document.getElementById('stage').getBoundingClientRect(); return [...document.querySelectorAll(sel)].filter((e) => e.offsetParent).every((e) => { const r = e.getBoundingClientRect(); return r.left >= st.left - 1 && r.right <= st.right + 1 && r.top >= st.top - 1 && r.bottom <= st.bottom + 1; }); }, sel);
       await tap('#title [data-act=shop]'); await page.waitForTimeout(350);
@@ -1099,7 +1099,7 @@ async function act2Flow() {
   await page.click('#title [data-act="story"]'); await page.waitForTimeout(250);
   await page.click('#actNext'); await page.waitForTimeout(150);
   const open = await page.evaluate(() => [...document.querySelectorAll('#wingGrid .wing:not(.soon)')].map((b) => !b.disabled));
-  record('act2', 'tester mode opens wings 11-15', open.length === 5 && open.every(Boolean), JSON.stringify(open));
+  record('act2', 'tester mode opens wings 11-16', open.length === 6 && open.every(Boolean), JSON.stringify(open));
   // a tester run banks fines but never unlocks, clears or sets a best room
   await page.evaluate(() => { const O = __overdue; O.startRun('story', 11); O.startWave(3); O.game.fines = 12; O.die(); });
   await page.waitForTimeout(2500);
@@ -1135,7 +1135,7 @@ async function act2Flow() {
   const stuck = await page.evaluate(() => {
     const O = __overdue, bad = [], realRandom = Math.random, sfx0 = O.settings.sfx;
     O.setSetting('sfx', false);   // v1.16.2: sound effects draw from Math.random when audio is live, which shifted the seeded stream (flaky); muted = same result every run
-    for (const [w, room] of [[11, 2], [11, 4], [11, 6], [12, 6], [13, 3], [14, 4], [15, 6]]) for (const seed of [1, 2, 3, 6, 9, 22, 23, 32, 35, 40]) {   // v1.16.2: 3 -> 10 seeds; 6/9/22/23/32/35/40 are ones that used to freeze golems
+    for (const [w, room] of [[11, 2], [11, 4], [11, 6], [12, 6], [13, 3], [14, 4], [15, 6], [16, 3], [16, 6]]) for (const seed of [1, 2, 3, 6, 9, 22, 23, 32, 35, 40]) {   // v1.16.2: 3 -> 10 seeds; 6/9/22/23/32/35/40 are ones that used to freeze golems
       let a = (seed * 2654435761) >>> 0; Math.random = () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
       O.unlockAll(); O.startRun('story', w); O.startWave(room); O.god(); O.drive(true); O.setBotInput({ x: 0, y: 0 });
       O.stepN(40 * 120);                                         // spawns done and everyone has walked for a while
@@ -1145,7 +1145,23 @@ async function act2Flow() {
     }
     Math.random = realRandom; O.drive(false); O.setSetting('sfx', sfx0); return bad;
   });
-  record('act2', 'no ground enemy stands still at a shore in Act II water rooms (player standing still, 10 seeds x 7 rooms (wings 11-15))', stuck.length === 0, stuck.slice(0, 4).join(' | '));
+  record('act2', 'no ground enemy stands still at a shore in Act II water rooms (player standing still, 10 seeds x 9 rooms (wings 11-16))', stuck.length === 0, stuck.slice(0, 4).join(' | '));
+
+  // v1.20.0: wing 16 (The Reservoir) on the Act II page: locked until wing 15 is cleared, then open
+  for (const [cleared, label] of [[14, 'locked'], [15, 'unlocked']]) {
+    await page.evaluate((n) => { const c = Array.from({ length: n }, (_, i) => i + 1); __overdue.setProgress({ fines: 0, lifetime: 0, unlocked: Math.min(16, n + 1), best: {}, cleared: c }); }, cleared);
+    await page.click('#title [data-act="story"]'); await page.waitForTimeout(250);
+    await page.click('#actNext'); await page.waitForTimeout(200);
+    const t16 = await page.evaluate(() => { const b = document.querySelector('#wingGrid .wing[data-wing="16"]'); return b ? { off: b.disabled, name: b.querySelector('strong').textContent, num: b.querySelector('.num').textContent } : null; });
+    record('act2', `wing 16 tile on the Act II page is ${label} with wing 15 ${cleared === 15 ? '' : 'not '}cleared`, !!t16 && t16.name === (cleared === 15 ? 'The Reservoir' : t16.name) && t16.off === (cleared !== 15), JSON.stringify(t16));
+    if (cleared === 15) { await page.click('#wingGrid .wing[data-wing="16"]'); await page.waitForTimeout(200); await shot(page, 'act2-wingmap-wing16'); }
+    await page.evaluate(() => document.querySelector('#story [data-act="back"]').click()); await page.waitForTimeout(250);
+  }
+
+  await page.evaluate(() => { const O = __overdue; O.unlockAll(); O.startRun('story', 16); O.startWave(3); O.god(); O.freeze(false); }); await page.waitForTimeout(900);
+  await shot(page, 'act2-wing16-room3');
+  record('act2', 'wing 16 room 3 starts as ROOM 3/9 in the Reservoir', await page.evaluate(() => __overdue.game.banner === 'ROOM 3/9' && __overdue.game.wingN === 16), '');
+  await page.evaluate(() => { __overdue.game.state = 'title'; document.querySelectorAll('.screen').forEach((e) => { e.hidden = e.id !== 'title'; }); });
 
   // 3. an Act II water room: renders, the player can't step into water, books fly over it
   const pick = (() => { for (const w of [11, 12]) for (let r = 1; r <= roomsIn(w); r++) if (WATER_SHAPES.includes(roomShape(w, r))) return [w, r]; return null; })();
@@ -1538,9 +1554,9 @@ async function newPerksFlow(name, opts) {
       await page.click('#btnWnOk'); await page.waitForTimeout(200);
       record(area, "What's new card closes with its one button", await page.evaluate(() => document.getElementById('whatsNew').hidden));
       await page.reload(); await page.waitForTimeout(1100);
-      record(area, "What's new card never shows twice", await page.evaluate(() => document.getElementById('whatsNew').hidden && __overdue.tipsSeen().includes('whatsnew-1.17.0')));
+      record(area, "What's new card never shows twice", await page.evaluate(() => document.getElementById('whatsNew').hidden && __overdue.tipsSeen().includes('whatsnew-1.20.0')));
       // NEW badges on the first offer; this player has not been stamped as fresh, so the badges are still pending
-      await page.evaluate(() => { localStorage.setItem('overdue.tips.v1', '{"seen":["a2hs-off","whatsnew-1.17.0","perk-stack"]}'); }); await page.reload(); await page.waitForTimeout(700);
+      await page.evaluate(() => { localStorage.setItem('overdue.tips.v1', '{"seen":["a2hs-off","whatsnew-1.20.0","perk-stack"]}'); }); await page.reload(); await page.waitForTimeout(700);
       await page.evaluate(() => { __overdue.startRun('endless'); __overdue.game.banished.add('margin'); __overdue.game.banished.add('librarycat'); __overdue.showUpgrades(); __overdue.showCards(['margin', 'hardcover', 'librarycat']); }); await page.waitForTimeout(900);
       const cls = () => page.evaluate(() => [...document.querySelectorAll('#cards .card')].map((c) => c.classList.contains('new')));
       const first = await cls(); await shot(page, `${name}-perk-new-badge`);
@@ -1554,13 +1570,13 @@ async function newPerksFlow(name, opts) {
     // fresh install: nothing shown, everything stamped
     { const { ctx, page, errors } = await mk(false);
       await page.goto(URL0); await page.waitForTimeout(1100);
-      record(area, "What's new card never shows on a fresh install", await page.evaluate(() => document.getElementById('whatsNew').hidden && __overdue.tipsSeen().includes('whatsnew-1.17.0') && __overdue.tipsSeen().includes('badge-margin')));
+      record(area, "What's new card never shows on a fresh install", await page.evaluate(() => document.getElementById('whatsNew').hidden && __overdue.tipsSeen().includes('whatsnew-1.20.0') && __overdue.tipsSeen().includes('badge-margin')));
       await page.evaluate(() => { __overdue.startRun('endless'); __overdue.showCards(['margin', 'hardcover', 'librarycat']); }); await page.waitForTimeout(500);
       record(area, 'a brand-new player sees no NEW badge on new perks', await page.evaluate(() => document.querySelectorAll('#cards .card').length === 3 && !document.querySelector('#cards .card.new')));
       await ctx.close(); }
     // the cat and Margin Notes books in a room
     { const { ctx, page, errors } = await mk(true);
-      await page.goto(URL0); await page.evaluate(() => localStorage.setItem('overdue.tips.v1', '{"seen":["a2hs-off","whatsnew-1.17.0"]}')); await page.reload(); await page.waitForTimeout(900);
+      await page.goto(URL0); await page.evaluate(() => localStorage.setItem('overdue.tips.v1', '{"seen":["a2hs-off","whatsnew-1.20.0"]}')); await page.reload(); await page.waitForTimeout(900);
       await page.evaluate(() => { const O = __overdue; O.startRun('endless'); O.god(); O.grant('librarycat'); for (let i = 0; i < 3; i++) O.grant('margin'); O.grant('dewey'); });
       // Deterministic: hand-step the sim (real loop paused) until 4+ Margin books are airborne AND the cat has hit something, and take the
       // numbers at that very step. (v1.15.4 fix: the old version waited in real time, then screenshotted, then re-read the books: under load
