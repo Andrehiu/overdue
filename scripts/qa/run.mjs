@@ -1147,11 +1147,12 @@ async function act2Flow() {
   });
   record('act2', 'no ground enemy stands still at a shore in Act II water rooms (player standing still, 10 seeds x 9 rooms (wings 11-16))', stuck.length === 0, stuck.slice(0, 4).join(' | '));
 
+  await page.evaluate(() => { __overdue.drive(false); __overdue.game.state = 'title'; document.querySelectorAll('.screen').forEach((e) => { e.hidden = e.id !== 'title'; }); }); await page.waitForTimeout(300);
   // v1.20.0: wing 16 (The Reservoir) on the Act II page: locked until wing 15 is cleared, then open
   for (const [cleared, label] of [[14, 'locked'], [15, 'unlocked']]) {
     await page.evaluate((n) => { const c = Array.from({ length: n }, (_, i) => i + 1); __overdue.setProgress({ fines: 0, lifetime: 0, unlocked: Math.min(16, n + 1), best: {}, cleared: c }); }, cleared);
     await page.click('#title [data-act="story"]'); await page.waitForTimeout(250);
-    await page.click('#actNext'); await page.waitForTimeout(200);
+    if (/^Act I · /.test(await actTitle())) { await page.click('#actNext'); await page.waitForTimeout(200); }
     const t16 = await page.evaluate(() => { const b = document.querySelector('#wingGrid .wing[data-wing="16"]'); return b ? { off: b.disabled, name: b.querySelector('strong').textContent, num: b.querySelector('.num').textContent } : null; });
     record('act2', `wing 16 tile on the Act II page is ${label} with wing 15 ${cleared === 15 ? '' : 'not '}cleared`, !!t16 && t16.name === (cleared === 15 ? 'The Reservoir' : t16.name) && t16.off === (cleared !== 15), JSON.stringify(t16));
     if (cleared === 15) { await page.click('#wingGrid .wing[data-wing="16"]'); await page.waitForTimeout(200); await shot(page, 'act2-wingmap-wing16'); }
@@ -1550,7 +1551,7 @@ async function newPerksFlow(name, opts) {
       const tester = await page.evaluate(() => localStorage.getItem('overdue.tester.v1'));
       record(area, "version line stays visible and tappable with the What's-new card open (7 taps = tester mode)", hit && tester === '{"on":true}', JSON.stringify({ hit, tester }));
       for (let i = 0; i < 7; i++) await page.click('#title .version-label');
-      record(area, "What's new card shows for a returning save, on screen, 2-3 lines", !vis.hidden && /New in 1\.17: three new wings and the Harbourmaster/.test(vis.text) && vis.inView && vis.items >= 2 && vis.items <= 3, JSON.stringify({ ...vis, text: vis.text.slice(0, 60) }));
+      record(area, "What's new card shows for a returning save, on screen, 2-3 lines", !vis.hidden && /New in 1\.20: wing 16, The Reservoir/.test(vis.text) && vis.inView && vis.items >= 2 && vis.items <= 3, JSON.stringify({ ...vis, text: vis.text.slice(0, 60) }));
       await page.click('#btnWnOk'); await page.waitForTimeout(200);
       record(area, "What's new card closes with its one button", await page.evaluate(() => document.getElementById('whatsNew').hidden));
       await page.reload(); await page.waitForTimeout(1100);
