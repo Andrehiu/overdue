@@ -3,14 +3,12 @@
 The plan and the owner's decisions, kept current by the planner session. **Planners: read this after CLAUDE.md.**
 Coder sessions are tagged `overdue-coder` and titled `Overdue · v<version> <topic>`; their prompts are saved in `docs/handoffs/`.
 
-## Current state (planning 9, 2026-12-05)
+## Current state (planning 10, 2026-12-05)
 - **Live: v1.19.1 (c2dda19)**, Pages green (1 Dec). Shipped 29 Nov–1 Dec: 1.17.1 (walkable water rooms, always landscape, eel stall),
   1.18.0 (Book Bag), 1.18.1 (bag fixes), 1.19.0 (bounce/pierce falloff 0.7, Tome exempt, spawn ease wings 4–15), 1.19.1 (Orbit/Elemental
   buffs, chilled bosses +50%, balance bot fixed).
-- **Running: pstack A/B test (owner, 5 Dec).** Same wing 16 handoff to two Sonnet coders: arm A dev-sop
-  (`claude/wing16-devsop`), arm B `/pstack:poteto-mode` (`claude/wing16-pstack`). Same tester bar for both. Scorecard: cost (session result
-  events), wall time, rework rounds, tester pass/fail, bugs found. Goal is learning what to adopt from pstack; **neither ships until the owner
-  says so** ("bored" signal still pending). One sample per arm: rough size of the difference, not a verdict.
+- **Done: pstack A/B test on wing 16 (planning 10, 5 Dec).** Both arms built, tested, tester says ship, 0 bugs. Neither shipped (owner
+  says "ship"; "bored" signal pending). Branches: `claude/wing16-devsop` 34af98a, `claude/wing16-pstack` 0bb53f3. Scorecard below.
 - **pstack settings (owner, 4 Dec):** medium budget, Sonnet builds, Opus judgment, no Fable; written by the `overdue` setup script to
   `~/.claude/rules/pstack-models.md`. pstack isn't in the claude.ai catalog (Cursor marketplace), so the setup script is how it gets installed.
 - **Open owner questions:** (1) hold the no-perk baseline fix until player data (planner: yes); (2) accept near-misses: Elemental W7 33%
@@ -27,7 +25,29 @@ Coder sessions are tagged `overdue-coder` and titled `Overdue · v<version> <top
 - **Environment (2026-12-04):** new `overdue` cloud environment (personal, same network as Default, setup script installs pstack, linked to
   the repo). Planners start coders/testers in it by id. Open: does the app preselect it for new Overdue sessions? Owner to confirm.
 - **Process:** Overdue follows dev-sop v1.0 + the decision rule (dev-sop is at v1.3; upgrading Overdue is the owner's call). Planner branch
-  `claude/brave-galileo-jyg38o`; sessions tagged `overdue` + role; coder/tester prompts start with `npm ci`.
+  `claude/fervent-edison-9nupth` (planning 10; brave-galileo merged in); sessions tagged `overdue` + role; coder/tester prompts start with `npm ci`.
+
+### pstack A/B scorecard (wing 16, one sample per arm)
+| Metric | A: dev-sop | B: pstack poteto-mode |
+|---|---|---|
+| Cost, coder + tester (session usage) | $1.01 + $0.55 = **$1.56** | $1.60 + $0.67 = **$2.27** (+46%) |
+| Coder wall time (start → report) | 48 min | 36 min |
+| Rework | 5 test/QA fixes, 1 bot re-run, 1 dial trial (reverted) | 1 bot re-run, 0 code rework |
+| Tester | ship, 0 bugs (12 min) | ship, 0 bugs (11 min) |
+| Bot agrees with tester (±8), W16 Rate / Elemental | 53/53, 10/5 ✅ | 53/53, 3/8 ✅ |
+| Diff | 8 files, +62/−28 | 11 files, +106/−57 |
+| Scope creep | none | small, useful: stale TESTING.md line, package-lock 1.17.0→1.20.0, stale comments |
+| Extra tests | W16 > W15, rising rooms, unlock | same + "W16 clear unlocks nothing", save repair to 16 |
+| Asked the planner | yes (Orbit −43; planner: noise) | no |
+
+- Game code is near-identical (same dials; only copy lines and rug shade differ). The task was a ~25-line data change.
+- What B did that A didn't: delegated code to a `poteto-agent` subagent (135k tokens) and reviewed its diff before QA; audited for
+  hard-coded "15" limits (none found: all keys off `WINGS.length`); fixed stale docs/lockfile. Skipped architect/interrogate (no contested design).
+- Worth adopting into dev-sop: (1) "read your own diff + `npm test` before `npm run qa`" (B: 0 rework vs A: 5 QA-caught fixes);
+  (2) one handoff line "search for hard-coded limits when extending a list". Not worth it on data tasks: poteto-mode wholesale (+46% cost).
+- **Bot noise finding:** Orbit W15 on identical code: 78% (A) vs 55% (B), 23 pts apart at 40 runs. Second retro row with Orbit noise
+  (1.19.1: 72 vs 57) → SOP proposal: borderline builds use 100 runs, or compare wings with the same seeds in one run.
+- Caveat: one sample per arm, on a task with no design choices; pstack's design steps (architect, interrogate) were never exercised.
 
 ## Decisions (newest first)
 | Date | Decision | Why |
