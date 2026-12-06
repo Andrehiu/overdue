@@ -200,7 +200,7 @@ const GAIN = [
   ['catLvl', (a, b) => (b === 1 ? 'A cat pounces on enemies for 2× damage every 1.6 seconds' : b === 2 ? 'Pounces 30% more often and hit 50% harder' : 'Pounces hit everything nearby')],
   ['ink', (a, b) => (a === 0 ? `Hits soak enemies in ink: +${pct(b)} damage over 1.5s. Ink stacks up to 3×` : `Ink deals +${pct(b)} of a hit over 1.5s`)],
   ['chill', (a, b) => (a === 0 ? `Hits slow enemies ${pct(b)}` : `Slows enemies ${pct(b)}`)],
-  ['staticChance', (a, b) => (a === 0 ? `${pct(b)} of hits zap a nearby enemy` : `${pct(b)} of hits zap`)],
+  ['staticChance', (a, b) => (a === 0 ? `${pct(b)} of hits zap a nearby enemy for ${STATIC_DMG === 2 ? 'double' : `${+STATIC_DMG.toFixed(2)}×`} damage` : `${pct(b)} of hits zap`)],
   ['staticJumps', (a, b) => `Zaps jump ${b} times`],
   ['popRadius', (a, b) => (a === 0 ? 'Defeated enemies pop, hurting enemies nearby' : 'Bigger pops')],
   ['popMult', (a, b) => (a === 0 ? '' : 'Pops hit twice as hard')],

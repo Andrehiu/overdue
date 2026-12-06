@@ -114,7 +114,7 @@ test('status perks: levels, Masterworks and combos are wired and plain-spoken', 
   const pp = baseStats(), pu = byId('popup'); pu.apply(pp); assert.deepEqual([pp.popRadius, pp.popMult], [52, 1]); pu.apply(pp); assert.deepEqual([pp.popRadius, pp.popMult], [60, 1]); pu.apply(pp); assert.deepEqual([pp.popRadius, pp.popMult], [60, 2]);
   assert.deepEqual(gainText(byId('popup'), baseStats(), p), ['Defeated enemies pop, hurting enemies nearby']);
   assert.deepEqual(gainText(byId('coldstorage'), baseStats(), p), ['Hits slow enemies 35%']);
-  assert.deepEqual(gainText(byId('static'), baseStats(), p), ['60% of hits zap a nearby enemy']);
+  assert.deepEqual(gainText(byId('static'), baseStats(), p), ['60% of hits zap a nearby enemy for double damage']);
   for (const id of ['leakypen', 'coldstorage', 'static', 'popup']) for (const line of gainText(byId(id), baseStats(), p)) assert.ok(!/px|rad\b|rad\/s/.test(line), line);
   assert.match(byId('annotated').desc, /burst, hurting everything nearby/);
 });
@@ -190,4 +190,10 @@ test('v1.23.0 dials: orbit damage, ring by level, zap damage, card text', async 
   const a1 = byId('audiobook'); const s1 = { ...s }; a1.apply(s1);
   assert.doesNotMatch(card('audiobook'), /ring/i, 'pick 1: no ring text');
   assert.match(card('audiobook', s1), /Wider ring/, 'pick 2+');
+});
+test('Unreliable Narrator split children inherit the parent book share; tolerant of a missing share', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.match(src, /child: true, indirect: true, share: b\.share \?\? 1/, 'split children carry the parent share');
+  assert.match(src, /b\.dmgMult \* \(b\.share \?\? 1\)/, 'a book without a share still deals damage');
 });

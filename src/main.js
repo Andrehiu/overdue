@@ -2248,7 +2248,7 @@ function updateBooks(dt) {
         if ((e.x - b.x) ** 2 + (e.y - b.y) ** 2 < rr * rr) {
           b.hit.add(e);
           const crit = Math.random() < stats.critChance;
-          const base = stats.damage * b.dmgMult * b.share * b.fall * lastChapterMult() * (stats.nookDamage && player.nookOn ? 2 : 1);
+          const base = stats.damage * b.dmgMult * (b.share ?? 1) * b.fall * lastChapterMult() * (stats.nookDamage && player.nookOn ? 2 : 1);
           const dmg = crit ? base * stats.critMult : base;
           const s = Math.hypot(b.vx, b.vy) || 1;
           const blocked = damageEnemy(e, dmg, (b.vx / s) * 160, (b.vy / s) * 160, crit, crit ? 'crit' : 'throw', !!b.indirect);   // b.indirect: bounced or pierced already (Hardback only yields to a direct hit)
@@ -2261,7 +2261,7 @@ function updateBooks(dt) {
             // Unreliable Narrator: the story forks.
             if (stats.splitOnPierce && !b.child) {
               const a = Math.atan2(b.vy, b.vx);
-              for (const off of [-0.45, 0.45]) spawnBook(b.x, b.y, a + off, { child: true, indirect: true, fall: b.fall, pierce: 0, bounces: 0, life: 0.8, hit: new Set(b.hit), color: b.color, title: b.title });
+              for (const off of [-0.45, 0.45]) spawnBook(b.x, b.y, a + off, { child: true, indirect: true, share: b.share ?? 1, fall: b.fall, pierce: 0, bounces: 0, life: 0.8, hit: new Set(b.hit), color: b.color, title: b.title });
             }
           } else { remove = true; break; }
         }

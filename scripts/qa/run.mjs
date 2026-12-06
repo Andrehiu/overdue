@@ -1232,7 +1232,7 @@ async function act2Flow() {
         // while submerged: a book sitting on it and a direct damage call must do nothing (v1.16.2: the test book is marked as already hit on every other enemy, so a boat spawned next to the eel can't be killed by it: that was a flake)
         if (i % 7 === 0 && bookHpChecks < 12) {
           const hp = eel.hp;
-          O.books.push({ x: eel.x, y: eel.y, vx: 0, vy: 0, r: 6, life: 1, age: 0, hitAny: false, rot: 0, dmgMult: 1, scale: 1, spin: 0, bounces: 0, pierce: 0, wraps: 0, child: false, hit: new Set(O.enemies.filter((x) => x !== eel)), color: '#3f7fd6', title: 'x', look: null });
+          O.books.push({ x: eel.x, y: eel.y, vx: 0, vy: 0, r: 6, life: 1, age: 0, hitAny: false, rot: 0, dmgMult: 1, share: 1, scale: 1, spin: 0, bounces: 0, pierce: 0, wraps: 0, child: false, hit: new Set(O.enemies.filter((x) => x !== eel)), color: '#3f7fd6', title: 'x', look: null });
           O.damageEnemy(eel, 5, 0, 0, false, 'throw'); O.stepN(1);
           bookHpChecks++; if (eel.hp === hp && !eel.dead) bookHpOk++;
         }
@@ -1417,7 +1417,7 @@ async function editionsFlow() {
     const inject = (indirect) => page.evaluate((indirect) => {
       const O = __overdue, e = O.enemies.find((x) => x.edition === 'hardback' && !x.dead), hp0 = e.hp;
       O.books.length = 0;   // the book's own fields are the real damage path: `indirect` is what updateBooks sets after a bounce or a pierce
-      O.books.push({ x: e.x - 24, y: e.y, vx: 320, vy: 0, r: 6, life: 2, age: 0, hitAny: false, rot: 0, dmgMult: 1, fall: 1, scale: 1, spin: 0, bounces: 0, pierce: 0, wraps: 0, child: false, hit: new Set(), color: '#fff', title: 't', indirect });
+      O.books.push({ x: e.x - 24, y: e.y, vx: 320, vy: 0, r: 6, life: 2, age: 0, hitAny: false, rot: 0, dmgMult: 1, share: 1, fall: 1, scale: 1, spin: 0, bounces: 0, pierce: 0, wraps: 0, child: false, hit: new Set(), color: '#fff', title: 't', indirect });
       O.stepN(Math.ceil(0.2 / O.STEP));
       return { pips: e.pips, hpSame: e.hp === hp0, left: O.books.length };
     }, indirect);
