@@ -75,6 +75,17 @@ Editions fix "repetitive" before we build the harder three.
 - **Perf.** Cap stamps and puddles (start: 12 each). The perf budget (late boss ≥ 0.85x speed) must hold.
 - **Orbit stays the weakest build.** Due Date and Damp both punish standing close. Watch the Orbit numbers on wings 10 and 15.
 
-## Open questions for the owner
-1. Budget-neutral (same difficulty, more variety), or let Editions add difficulty too? Planner: neutral.
-2. Names: Annotated / Due Date / Overdue / Hardback / Bound Together / Damp. Keep, or rename any?
+## Owner decisions (2026-12-06)
+- Budget-neutral: same difficulty, more variety.
+- Names kept: Annotated / Due Date / Overdue / Hardback / Bound Together / Damp.
+
+## Art needed (small; all procedural canvas in `src/enemy-art.js`, cached like the existing sprites)
+No new characters and no new animation rigs. Per Edition: one badge glyph plus one small effect:
+- Annotated: scribble overlay; the split copies reuse the same sprite at 60% size.
+- Due Date: reuses the boss telegraph ring, with a stamp glyph in the middle.
+- Overdue: clock badge with a pie fill, and a white flash when it trips (reuses the hit flash).
+- Hardback: 2 pip dots that pop with a few particles when broken (reuses `burst`).
+- Bound Together: a thin line drawn each frame (1 line per pair).
+- Damp: drip particles, plus a puddle decal (one cached circle sprite).
+- The badge must not clash with the elite gold outline: put it above the head, ~8 px at phone size, enemy hues only.
+- Risk: readability at phone size. Before 1.21.0 the planner mocks 3 badge styles on one page for the owner to pick.
