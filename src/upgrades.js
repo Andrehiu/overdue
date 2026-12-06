@@ -11,7 +11,7 @@ import { POP_RADIUS, POP_MULT } from './status.js';
 import { TRILOGY_SHARE } from './falloff.js';
 
 // v1.23.0 balance dials (see docs/handoffs/1.23.0-balance-c.md)
-export const ORBIT_DAMAGE = 1.75, STATIC_DMG = 1.5, ORBIT_RING = [70, 80, 90];   // ORBIT_RING: ring radius by Audiobook level
+export const ORBIT_DAMAGE = 2.0, STATIC_DMG = 2.0, ORBIT_RING = [70, 80, 90];   // ORBIT_RING: ring radius by Audiobook level
 
 export function baseStats() {
   return {
