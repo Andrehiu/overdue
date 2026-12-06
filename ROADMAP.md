@@ -4,7 +4,7 @@ The plan and the owner's decisions, kept current by the planner session. **Plann
 Coder sessions are tagged `overdue-coder` and titled `Overdue · v<version> <topic>`; their prompts are saved in `docs/handoffs/`.
 
 ## Current state (planning 11, 2026-12-06)
-- **In progress: 1.23.0 balance option B** (coder `claude/balance-1230`, handoff `docs/handoffs/1.23.0-balance-c.md`): Trilogy extra books 80%, Orbit base 1.75 + ring 70/80/90, ink stacks ×3 + zaps ×1.5; applies in endless.
+- **Ready to ship: 1.23.0 balance option B** (`claude/balance-1230` 1744b47; tests 230/230, planner QA green; tester pass after fix round 1). Final: Trilogy extras 80%, Orbit base 2.0 + ring 70/80/90, ink stacks ×3, zaps ×2. Bot W10 no-reno (tester, base→branch): Combo 87→88 (target 75–85 not met: clear % insensitive, boss time +16%), Rate 85→82, Orbit 33→57 (boss −42%), Elemental 0→56; W7 Elemental 27→91, Orbit 77→91. Owner to pick A keep 80% / B 70% + re-run / C B + Orbit 1.85. QA flakes seen by coder (not in planner run): tether-snap, newplayer beat 3 on iPhone 15 Pro Max.
 - **Decision review (planning 11):** reverse (1) 1.19.1 number-only Orbit/Elemental buffs (Elemental W10 still 0 = no-perk); (3) relying on Hardback to rein in Combo (W8 −13 only); partly (2) 3 releases on bot signal before player words; keep (4) falloff 0.7.
 - **Live: v1.22.0 (1f637a5, Editions part 2)**, Pages green 6 Dec. Hardback (2 pips on W4/8/16, 1 on W11–15; only direct hits break a pip,
   bounced/pierced books glance; a crit breaks all pips; regrow 4 s), Bound Together (tethered pairs, line costs a heart, survivor +40%),
