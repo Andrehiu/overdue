@@ -90,7 +90,7 @@ Older decisions (2026-11-21 to 23, all shipped): `docs/roadmap-archive.md`. Prod
 | — | Bigger map (camera-follow): revisit only if the cramped feeling returns | Parked |
 
 ## Next ideas
-**Graphics revamp (owner, 2026-12-06):** planner proposal A "polish, not restyle": camera/scale (player and enemies are ~3% of screen height on iPhone), soft shadows, lamp sprites + dust in light pools, floor props, clearer water edges, hit juice, a display font for the UI; Book Courier player art folds in. B pixel-art remake and C painted look are bigger. Owner to pick.
+**Graphics polish (owner, 2026-12-06): option A, zoom stays the same.** Lamp sprites + dust, soft shadows, floor props, richer rug, Book Courier player, enemy shadow/rim light, bigger hit burst, new HUD (heart icons, brass plate, slab-serif), water edges + foam + reflections. Before/after mock: https://claude.ai/artifact/AU89wzJGZ2XUT2rm7Y43Nd. Order: after Editions (both touch rendering).
 **Cursed books (owner, 2026-11-23):** Banned Book done (+50%, 1.16.2). Still open: Lights Out upside → +50% fines and score (useful in story); Loud Reader upside → +50% SHHH size + longer stun; measure take-vs-walk with the bot.
 **Player art (owner, 2026-11-23):** 3 directions → coder prototypes behind `?player=a|b|c` → owner picks. Constraints: teal/player hues (`PLAYER` in `src/palette.js`, never enemy hues), clear facing + aim, keeps hit flash / invulnerability blink, readable inside the lantern at phone size, hitbox unchanged, cached sprites (perf budget), built in layers (body, outfit, hat, held book) so later cosmetics can swap parts.
 **Rare Books reward (owner, 2026-11-23):** option A (see archive decisions). Codex toast over game-over heading.
