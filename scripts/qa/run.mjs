@@ -1434,6 +1434,15 @@ async function editionsFlow() {
     await settle(); await inject(false); await settle();
     const d3 = await inject(false);
     record(area, 'Hardback: with no pips left a book deals damage', d3.pips === 0 && !d3.hpSame, JSON.stringify(d3));
+    // the badge shows the state: 2 of 2, 1 of 2 and 1 of 1 pips are three different pictures (same framing, only the badge differs)
+    const states = [['editions-badge-2of2', 2, 2], ['editions-badge-1of2', 1, 2], ['editions-badge-1of1', 1, 1]];
+    const png = [];
+    for (const [name, pips, max] of states) {
+      await page.evaluate(([pips, max]) => { const e = __overdue.enemies.find((x) => x.edition === 'hardback' && !x.dead); e.pips = pips; e.pipMax = max; }, [pips, max]);
+      await page.waitForTimeout(120); await crop(name, pos.x, pos.y - 14, 40);
+      png.push(createHash('sha1').update(readFileSync(join(OUT, `${name}.png`))).digest('hex'));
+    }
+    record(area, 'Hardback badge: 2-of-2, 1-of-2 and 1-of-1 pip sprites are three different images', new Set(png).size === 3, png.map((h) => h.slice(0, 8)).join(' '));
   }
   // ---- Bound Together (wing 5): a pair with a tether; the line costs a heart; killing one speeds the other up; it snaps when stretched ----
   const bd = await find(5, 'bound');

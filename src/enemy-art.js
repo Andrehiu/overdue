@@ -470,7 +470,7 @@ function badgeSprite(edition, step) {
 }
 /** Draw the badge above the head (`top` = y offset of the head's top, already scaled). Elites sit higher so it never touches the crown. */
 function drawBadge(ctx, e, top) {
-  const step = e.edition === 'overdue' ? pieStep(e.tripped ? 1 : Math.min(1, (e.edT || 0) / 6)) : e.edition === 'hardback' ? Math.max(0, Math.min(2, e.pips ?? 2)) + 3 * ((e.pipMax ?? 2) - 1) : 0;   // hardback: pips left + 3 x (pips at spawn - 1)
+  const step = e.edition === 'overdue' ? pieStep(e.tripped ? 1 : Math.min(1, (e.edT || 0) / 6)) : e.edition === 'hardback' ? Math.max(0, Math.min(2, e.pips ?? 2)) + 3 * (2 - (e.pipMax ?? 2)) : 0;   // hardback: pips left + 3 if it only had 1 pip at spawn (step >= 3 = the one-square layout)
   const c = badgeSprite(e.edition, step);
   const k = 1.05 * (e.vs || 1);   // 5.5 px disc radius at 1x
   const y = e.y + top - (e.elite ? 19 : 8) * (e.vs || 1) * (e.size || 1) - 2;
