@@ -79,7 +79,9 @@ export function editionPlan(wingDef, room, rooms, rng) {
  */
 export const HARDBACK = { pips: 2, regrow: 4, grace: 0.25 };
 /** Fresh Hardback state, for an enemy that has just spawned. */
-export const hardbackInit = (e) => { e.pips = HARDBACK.pips; e.pipT = 0; e.pipGrace = 0; return e; };
+/** Pips for a wing: 2 up to wing 10, 1 on wings 11-16 (Act II enemies are tougher already; fix round 1 balance). */
+export const hardbackPips = (wing) => (wing >= 11 ? 1 : HARDBACK.pips);
+export const hardbackInit = (e, pips = HARDBACK.pips) => { e.pips = e.pipMax = pips; e.pipT = 0; e.pipGrace = 0; return e; };
 /**
  * A hit lands on `e`. Returns 'pass' (damage goes through), 'block' (a pip broke or the hit was absorbed) or 'glance' (indirect hit on armour).
  * Any hit restarts the regrow clock. A critical DIRECT hit (`crit`) breaks all remaining pips at once; a bounced / pierced crit still glances.
@@ -98,7 +100,7 @@ export function hardbackHit(e, indirect, crit = false) {
 export function hardbackStep(e, dt) {
   if (e.edition !== 'hardback') return false;
   if (e.pipGrace > 0) e.pipGrace -= dt;
-  if ((e.pips || 0) >= HARDBACK.pips) { e.pipT = 0; return false; }
+  if ((e.pips || 0) >= (e.pipMax ?? HARDBACK.pips)) { e.pipT = 0; return false; }
   e.pipT = (e.pipT || 0) + dt;
   if (e.pipT >= HARDBACK.regrow) { e.pips++; e.pipT = 0; return true; }
   return false;

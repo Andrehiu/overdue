@@ -38,8 +38,8 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/banner.js` | 10 | Banner timing (v1.21.2). Pure, so the durations are unit-tested. |
 | `src/catalogue.js` | 140 | Built-in book catalogue: the titles you throw and the authors bosses are named after. |
 | `src/doors.js` | 96 | Story doors: after most rooms you pick the next room from 2 doors. Pure module (no DOM) so it is unit-tested. |
-| `src/editions.js` | 164 | Editions (v1.21.0; Hardback, Bound Together and Damp v1.22.0): a twist on an existing enemy, shown by a badge. Story mode only. Pure module (no DOM), unit-tested in test/editions.test.js. |
-| `src/enemy-art.js` | 562 | Enemy art (v1.12.0): every enemy except the boss is drawn here. Look "Blend": library characters (own face per type) |
+| `src/editions.js` | 166 | Editions (v1.21.0; Hardback, Bound Together and Damp v1.22.0): a twist on an existing enemy, shown by a badge. Story mode only. Pure module (no DOM), unit-tested in test/editions.test.js. |
+| `src/enemy-art.js` | 563 | Enemy art (v1.12.0): every enemy except the boss is drawn here. Look "Blend": library characters (own face per type) |
 | `src/falloff.js` | 10 | v1.19.0 hit falloff: every bounce and every pierce makes that book hit softer, so |
 | `src/flowfield.js` | 114 | Dijkstra flow field: one search from the player gives every enemy a path around the shelves. |
 | `src/harbour.js` | 149 | The Harbourmaster (v1.17.0): the wing-15 boss. A huge folded-paper flagship that sails in two water channels along the top and bottom walls. |
@@ -64,7 +64,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/banner.test.js` | 18 |  |
 | `test/book-bag.test.js` | 191 | Book Bag (v1.18.0): kit rules, save migration, weights, doors. Pure rules, no DOM. |
 | `test/doors.test.js` | 173 | Story doors (v1.7.0): pure rules, no DOM. |
-| `test/editions.test.js` | 234 | Editions (v1.21.0): pure rules, no DOM. Story only; endless must compose exactly as before. |
+| `test/editions.test.js` | 243 | Editions (v1.21.0): pure rules, no DOM. Story only; endless must compose exactly as before. |
 | `test/enemy-art.test.js` | 35 | Enemy art colours and the patron ripple (pure data from src/enemy-art.js; no canvas needed). |
 | `test/falloff.test.js` | 31 |  |
 | `test/game-logic.test.js` | 641 | Unit tests for the game's pure, DOM-free modules (ES modules loaded via dynamic import). |
@@ -122,11 +122,11 @@ DOORS:11 · POOL:21 · doorOffer:24 · soleDoor:38 · applyDoor:41 · doorReward
 
 ## src/editions.js
 
-ELIGIBLE:7 · isEligible:8 · editionCost:12 · editionRate:16 · EDITIONS:18 · editionName:26 · SPLIT:29 · splitHp:30 · splits:32 · STAMP:35 · stampProgress:38 · stampWarn:40 · stampStep:42 · inStamp:48 · OVERDUE:51 · overdueStep:53 · overdueFill:60 · editionPlan:66 · HARDBACK:80 · hardbackInit:82 · hardbackHit:87 · hardbackStep:98 · TETHER:111 · segDist:113 · tetherHit:119 · tetherStep:121 · bind:126 · tethered:128 · unbind:130 · PUDDLE:139 · dampStep:141 · puddleAdd:148 · puddleExpire:153 · inPuddle:157 · puddleSlow:163
+ELIGIBLE:7 · isEligible:8 · editionCost:12 · editionRate:16 · EDITIONS:18 · editionName:26 · SPLIT:29 · splitHp:30 · splits:32 · STAMP:35 · stampProgress:38 · stampWarn:40 · stampStep:42 · inStamp:48 · OVERDUE:51 · overdueStep:53 · overdueFill:60 · editionPlan:66 · HARDBACK:80 · hardbackPips:83 · hardbackInit:84 · hardbackHit:89 · hardbackStep:100 · TETHER:113 · segDist:115 · tetherHit:121 · tetherStep:123 · bind:128 · tethered:130 · unbind:132 · PUDDLE:141 · dampStep:143 · puddleAdd:150 · puddleExpire:155 · inPuddle:159 · puddleSlow:165
 
 ## src/enemy-art.js
 
-COL:22 · GOLD_TYPES:33 · BURST:36 · cache:43 · canvas:44 · spr:51 · tint:64 · white:70 · outlineOf:72 · goldOf:82 · redOf:83 · put:84 · shape:88 · circ:93 · ell:94 · dot:95 · bead:98 · bunnyBody:103 · eelBody:123 · eelFin:138 · boatBody:144 · noticeBody:154 · patronShoulders:173 · patronHead:178 · patronPhone:193 · wormHead:200 · wormRad:213 · golemStack:216 · coinBody:231 · coinFace:236 · crownSprite:242 · setFor:252 · bodyWithOutline:306 · hopY:317 · shadowK:319 · rippleOf:328 · depthOf:331 · isHead:332 · drawEnemy:335 · BADGE:441 · GLYPH:442 · PIP_X:450 · pieStep:452 · badgeSprite:453 · drawBadge:471 · puddleSprite:482 · drawWorms:491 · drawHarbourmaster:526
+COL:22 · GOLD_TYPES:33 · BURST:36 · cache:43 · canvas:44 · spr:51 · tint:64 · white:70 · outlineOf:72 · goldOf:82 · redOf:83 · put:84 · shape:88 · circ:93 · ell:94 · dot:95 · bead:98 · bunnyBody:103 · eelBody:123 · eelFin:138 · boatBody:144 · noticeBody:154 · patronShoulders:173 · patronHead:178 · patronPhone:193 · wormHead:200 · wormRad:213 · golemStack:216 · coinBody:231 · coinFace:236 · crownSprite:242 · setFor:252 · bodyWithOutline:306 · hopY:317 · shadowK:319 · rippleOf:328 · depthOf:331 · isHead:332 · drawEnemy:335 · BADGE:441 · GLYPH:442 · PIP_X:450 · pieStep:452 · badgeSprite:453 · drawBadge:472 · puddleSprite:483 · drawWorms:492 · drawHarbourmaster:527
 
 ## src/falloff.js
 
@@ -316,6 +316,7 @@ ENEMY_TYPES:5 · isBossWave:16 · baseBudget:19 · waveBudget:21 · composeWave:
 - 201: Damp: a puddle every 0.4 s, 1.5 s life, cap 12 (oldest first), slows the player 30%
 - 217: new Editions never roll on ineligible types (water enemies, coins, bosses)
 - 222: Hardback: a critical direct hit breaks every pip at once (no damage); a bounced crit still glances
+- 235: Hardback pips: 2 up to wing 10, 1 pip on wings 11-16; a 1-pip enemy regrows to 1, never 2
 
 ## test/enemy-art.test.js
 

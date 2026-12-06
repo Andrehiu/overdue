@@ -19,7 +19,7 @@ import { isStatusSource, canProc, procChance, freeze, chillFactor, applyChill, a
 import { BURST, shadowK, drawEnemy as drawArtEnemy, drawWorms, drawHarbourmaster, puddleSprite, PUDDLE_HALF } from './enemy-art.js';
 import { HM, newHarbour, harbourStep, harbourPhase, wallPages, contactRadius, laneYs } from './harbour.js';
 import { SoundEngine } from './audio.js';
-import { editionName, isEligible, EDITIONS, splits, splitHp, SPLIT, STAMP, MAX_STAMPS, stampStep, stampProgress, stampWarn, inStamp, overdueStep, OVERDUE, hardbackInit, hardbackHit, hardbackStep, HARDBACK, TETHER, tetherHit, tetherStep, bind, unbind, tethered, dampStep, puddleAdd, puddleExpire, puddleSlow, PUDDLE } from './editions.js';
+import { editionName, isEligible, EDITIONS, splits, splitHp, SPLIT, STAMP, MAX_STAMPS, stampStep, stampProgress, stampWarn, inStamp, overdueStep, OVERDUE, hardbackInit, hardbackPips, hardbackHit, hardbackStep, HARDBACK, TETHER, tetherHit, tetherStep, bind, unbind, tethered, dampStep, puddleAdd, puddleExpire, puddleSlow, PUDDLE } from './editions.js';
 import { actOf, WINGS_PER_ACT, WINGS, roomsIn, bossRoom, eliteRoom, SURVIVE_SECONDS, curveRoom, difficulty, composeRoom, layoutSeed, roomShape, roomReward } from './story.js';
 import { DOORS, soleDoor, doorOffer, applyDoor, doorReward, mysteryPrize, rarePick } from './doors.js';
 import { GUIDE_FLAG, UNLOCK_FLAG, MENUS, unlockToast, hasPlayed, unlockedMenus, newUnlocks, shouldGuide, GUIDE_BEATS, guidePrompt, WHATS_NEW, whatsNewAction, whatsNewFlag, badgeFlag, badgedCards } from './newplayer.js';
@@ -1123,7 +1123,7 @@ function materialise(type, x, y, elite = false, fromBoat = false, edition, bond 
 
 /** v1.22.0: per-Edition state for a freshly spawned Edition enemy: Hardback gets its pips; the 2nd of a Bound Together pair links up with the 1st. */
 function editionInit(e) {
-  if (e.edition === 'hardback') hardbackInit(e);
+  if (e.edition === 'hardback') hardbackInit(e, hardbackPips(game.wingN));
   else if (e.edition === 'bound' && e.bond) {
     for (const o of enemies) if (o !== e && !o.dead && o.bond === e.bond && !o.mate && o.edition === 'bound') { bind(o, e); break; }   // the first of the pair leads
   }

@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Rng } from '../src/util.js';
-import { HARDBACK, hardbackInit, hardbackHit, hardbackStep, TETHER, segDist, tetherHit, tetherStep, bind, unbind, tethered, PUDDLE, dampStep, puddleAdd, puddleExpire, inPuddle, puddleSlow, ELIGIBLE, SURCHARGE, editionRate, editionCost, splits, splitHp, SPLIT, STAMP, stampStep, stampProgress, stampWarn, inStamp, overdueStep, overdueFill, OVERDUE, EDITIONS } from '../src/editions.js';
+import { HARDBACK, hardbackPips, hardbackInit, hardbackHit, hardbackStep, TETHER, segDist, tetherHit, tetherStep, bind, unbind, tethered, PUDDLE, dampStep, puddleAdd, puddleExpire, inPuddle, puddleSlow, ELIGIBLE, SURCHARGE, editionRate, editionCost, splits, splitHp, SPLIT, STAMP, stampStep, stampProgress, stampWarn, inStamp, overdueStep, overdueFill, OVERDUE, EDITIONS } from '../src/editions.js';
 import { WINGS, roomsIn, difficulty, composeRoom, curveRoom, eliteRoom } from '../src/story.js';
 import { composeWave, ENEMY_TYPES } from '../src/waves.js';
 
@@ -230,4 +230,13 @@ test('Hardback: a critical direct hit breaks every pip at once (no damage); a bo
   const g = hardbackInit({ edition: 'hardback' });
   hardbackHit(g, false, false);
   assert.equal(hardbackHit(g, false, true), 'block'); assert.equal(g.pips, 1, 'inside the grace a crit is just absorbed');
+});
+
+test('Hardback pips: 2 up to wing 10, 1 pip on wings 11-16; a 1-pip enemy regrows to 1, never 2', () => {
+  assert.equal(hardbackPips(4), 2); assert.equal(hardbackPips(10), 2); assert.equal(hardbackPips(11), 1); assert.equal(hardbackPips(16), 1);
+  const e = hardbackInit({ edition: 'hardback' }, hardbackPips(12));
+  assert.equal(e.pips, 1);
+  assert.equal(hardbackHit(e, false), 'block'); assert.equal(e.pips, 0);
+  hardbackStep(e, 0.3); hardbackStep(e, 4.1); assert.equal(e.pips, 1);
+  hardbackStep(e, 10); assert.equal(e.pips, 1);
 });
