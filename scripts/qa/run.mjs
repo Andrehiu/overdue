@@ -1386,12 +1386,15 @@ async function editionsFlow() {
     const r = await page.evaluate(() => {
       const O = __overdue, e = O.enemies.find((x) => x.edition === 'overdue' && !x.dead);
       O.freeze(false); e.hp = e.maxHp = 1e9; const s0 = e.speed, t0 = e.edT || 0;   // (huge HP: the player's books must not kill it mid-test) O.player.x = 40; O.player.y = 40;
-      O.stepN(Math.ceil((5.7 - t0) / O.STEP)); const early = e.tripped || false;
-      O.stepN(Math.ceil(0.5 / O.STEP));
+      // step until it trips (hit-stop slows game time, so no fixed margin); cap 12 s of game time
+      let trips = 0, edAtTrip = 0, early = false;
+      for (let i = 0, n = Math.ceil(12 / O.STEP); i < n && !e.tripped; i++) {
+        O.stepN(1); if (e.tripped) { trips++; edAtTrip = e.edT; } else if (e.edT >= 6) early = true;
+      }
       const late = !!e.tripped, s1 = e.speed; O.stepN(Math.ceil(2 / O.STEP));
-      return { early, late, ratio: s1 / s0, again: e.speed / s0 };
+      return { early, late, trips, edAtTrip, ratio: s1 / s0, again: e.speed / s0 };
     });
-    record(area, 'Overdue: no change before 6 s, then +50% speed, once', !r.early && r.late && Math.abs(r.ratio - 1.5) < 1e-6 && Math.abs(r.again - 1.5) < 1e-6, JSON.stringify(r));
+    record(area, 'Overdue: trips once at edT >= 6, then +50% speed, once', !r.early && r.late && r.trips === 1 && r.edAtTrip >= 6 && Math.abs(r.ratio - 1.5) < 1e-6 && Math.abs(r.again - 1.5) < 1e-6, JSON.stringify(r));
   }
   // Endless never rolls Editions
   const endless = await page.evaluate(() => { const O = __overdue; O.startRun('endless', 1); O.god(); O.startWave(4); O.stepN(1800); return O.enemies.length > 0 && O.enemies.every((e) => !e.edition && !e.copy); });

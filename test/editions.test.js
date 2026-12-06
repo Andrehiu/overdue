@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Rng } from '../src/util.js';
-import { ELIGIBLE, SURCHARGE, editionRate, editionCost, splits, splitHp, SPLIT, STAMP, stampStep, inStamp, overdueStep, overdueFill, OVERDUE, EDITIONS } from '../src/editions.js';
+import { ELIGIBLE, SURCHARGE, editionRate, editionCost, splits, splitHp, SPLIT, STAMP, stampStep, stampProgress, stampWarn, inStamp, overdueStep, overdueFill, OVERDUE, EDITIONS } from '../src/editions.js';
 import { WINGS, roomsIn, difficulty, composeRoom, curveRoom } from '../src/story.js';
 import { composeWave, ENEMY_TYPES } from '../src/waves.js';
 
@@ -103,4 +103,15 @@ test('Overdue: +50% speed once, after 6 s; the badge fills over the 6 s', () => 
 test('surcharge is +20% of the type cost', () => {
   assert.equal(SURCHARGE, 0.2);
   assert.equal(editionCost(5, 'overdue'), 6); assert.equal(editionCost(5), 5);
+});
+
+test('Due Date: countdown fraction runs 0 -> 1 over 1.2 s, warns in the last 0.25 s', () => {
+  const s = { t: 0, done: false };
+  assert.equal(stampProgress(s), 0);
+  s.t = 0.6; assert.ok(Math.abs(stampProgress(s) - 0.5) < 1e-9);
+  assert.equal(stampWarn(s), false);
+  s.t = 0.96; assert.equal(stampWarn(s), true);
+  s.t = 1.2; assert.equal(stampProgress(s), 1);
+  s.t = 5; assert.equal(stampProgress(s), 1, 'clamped');
+  assert.equal(stampWarn({ t: 1.1, done: true }), false);
 });

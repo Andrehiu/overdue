@@ -18,7 +18,7 @@ import { isStatusSource, canProc, procChance, freeze, chillFactor, applyChill, a
 import { BURST, shadowK, drawEnemy as drawArtEnemy, drawWorms, drawHarbourmaster } from './enemy-art.js';
 import { HM, newHarbour, harbourStep, harbourPhase, wallPages, contactRadius, laneYs } from './harbour.js';
 import { SoundEngine } from './audio.js';
-import { editionName, isEligible, EDITIONS, splits, splitHp, SPLIT, STAMP, MAX_STAMPS, stampStep, inStamp, overdueStep, OVERDUE } from './editions.js';
+import { editionName, isEligible, EDITIONS, splits, splitHp, SPLIT, STAMP, MAX_STAMPS, stampStep, stampProgress, stampWarn, inStamp, overdueStep, OVERDUE } from './editions.js';
 import { actOf, WINGS_PER_ACT, WINGS, roomsIn, bossRoom, eliteRoom, SURVIVE_SECONDS, curveRoom, difficulty, composeRoom, layoutSeed, roomShape, roomReward } from './story.js';
 import { DOORS, soleDoor, doorOffer, applyDoor, doorReward, mysteryPrize, rarePick } from './doors.js';
 import { GUIDE_FLAG, UNLOCK_FLAG, MENUS, unlockToast, hasPlayed, unlockedMenus, newUnlocks, shouldGuide, GUIDE_BEATS, guidePrompt, WHATS_NEW, whatsNewAction, whatsNewFlag, badgeFlag, badgedCards } from './newplayer.js';
@@ -2050,7 +2050,7 @@ function updateStamps(dt) {
   for (let i = stamps.length - 1; i >= 0; i--) {
     const s = stamps[i];
     if (stampStep(s, dt)) {
-      burst(s.x, s.y, 14, ['#ff6b81', '#ffffff'], 160, 0.4); shake(0.15); sound.play('ring');
+      burst(s.x, s.y, 14, ['#ff4d5e', '#ffffff'], 160, 0.4); rings.push({ x: s.x, y: s.y, r: STAMP.r, max: STAMP.r + 26, speed: 160, friendly: true, faint: true, life: 1, color: '255,255,255' }); shake(0.15); sound.play('ring');
       if (game.state === 'playing' && inStamp(s, player.x, player.y, -player.r * 0.3)) hurtPlayer(s.x, s.y, 'stamp');
       for (const en of enemies) if (!en.dead && !en.under && en.type !== 'boss' && inStamp(s, en.x, en.y)) damageEnemy(en, stats.damage, 0, 0, false, 'other');
     }
@@ -2585,11 +2585,11 @@ function render() {
   if (game.boss && game.boss.harbour) drawHarbourTells(game.boss);
   drawHazards();
   for (const g of rings) drawRing(g);
-  for (const s of stamps) drawStamp(s);
   if (zaps.length) drawZaps();
   drawParticles();
 
   if (settings.lights) renderLights();
+  for (const s of stamps) drawStamp(s);   // above the dark overlay on purpose: a hazard must read at a glance (lighting itself unchanged)
 
   for (const t of texts) {
     ctx.globalAlpha = clamp(t.life / t.max * 1.5, 0, 1);
@@ -2786,13 +2786,15 @@ function drawHarbourTells(e) {
   if (h.mode === 'windup') { ctx.strokeStyle = 'rgba(255,60,60,0.7)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(e.x + Math.cos(h.cAim) * 700, e.y + Math.sin(h.cAim) * 700); ctx.stroke(); }
 }
 
-/** Due Date stamp: the spawn telegraph look (shrinking ring + filling disc) in the Edition pink, with the radius it will really hit. */
+/** Due Date stamp (v1.21.1): bright enemy-red ring + faint fill, an arc that sweeps closed over 1.2 s, whiter pulse in the last 0.25 s. */
 function drawStamp(s) {
-  const k = clamp(s.t / STAMP.dur, 0, 1), r = STAMP.r;
-  ctx.strokeStyle = `rgba(255,107,129,${0.35 + k * 0.6})`; ctx.lineWidth = 2;
+  const k = stampProgress(s), r = STAMP.r, warn = stampWarn(s), pulse = warn && Math.sin(s.t * 50) > 0;
+  ctx.fillStyle = pulse ? 'rgba(255,200,205,0.28)' : 'rgba(255,77,94,0.15)';
+  ctx.beginPath(); ctx.arc(s.x, s.y, r, 0, TAU); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,77,94,0.45)'; ctx.lineWidth = 2.5;   // full ring (the track)
   ctx.beginPath(); ctx.arc(s.x, s.y, r, 0, TAU); ctx.stroke();
-  ctx.fillStyle = `rgba(255,107,129,${k * 0.38})`; ctx.beginPath(); ctx.arc(s.x, s.y, r * k, 0, TAU); ctx.fill();
-  if (k > 0.8 && Math.sin(s.t * 60) > 0) { ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.beginPath(); ctx.arc(s.x, s.y, r, 0, TAU); ctx.stroke(); }
+  ctx.strokeStyle = pulse ? '#ffffff' : '#ff4d5e'; ctx.lineWidth = warn ? 3.5 : 2.5;   // sweeping arc: closes at k = 1
+  ctx.beginPath(); ctx.arc(s.x, s.y, r, -Math.PI / 2, -Math.PI / 2 + TAU * k); ctx.stroke();
 }
 function drawTelegraph(t) {
   const k = t.t / t.dur;

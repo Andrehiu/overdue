@@ -31,6 +31,10 @@ export const splits = (e) => e.edition === 'annotated' && !e.copy;
 /** Due Date: a stamp ring of this radius (game px) goes off after `dur` seconds. At most MAX_STAMPS live at once. */
 export const STAMP = { r: 40, dur: 1.2 };
 export const MAX_STAMPS = 12;
+/** Countdown fraction 0..1 over the stamp's life (drives the sweeping arc). */
+export const stampProgress = (s) => Math.min(1, Math.max(0, s.t / STAMP.dur));
+/** True during the last 0.25 s, when the ring pulses brighter. */
+export const stampWarn = (s) => !s.done && s.t >= STAMP.dur - 0.25;
 /** Advance a stamp; returns true on the frame it goes off. */
 export function stampStep(s, dt) {
   if (s.done) return false;
