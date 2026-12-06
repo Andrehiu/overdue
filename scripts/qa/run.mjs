@@ -1413,7 +1413,7 @@ async function editionsFlow() {
   record(area, 'wing 4 room has a Hardback enemy with 2 pips (land type)', !!hb && ['bunny', 'notice', 'patron', 'worm', 'golem'].includes(hb.type), JSON.stringify(hb));
   if (hb) {
     // park the player far away and hold the enemy still, so only the books injected below can reach it
-    await page.evaluate(() => { const O = __overdue, e = O.enemies.find((x) => x.edition === 'hardback' && !x.dead); e.hp = e.maxHp = 1e9; e.stun = 1e9; O.player.x = e.x < O.W / 2 ? O.W - 40 : 40; O.player.y = e.y < O.H / 2 ? O.H - 40 : 40; O.books.length = 0; });
+    await page.evaluate(() => { const O = __overdue, e = O.enemies.find((x) => x.edition === 'hardback' && !x.dead); e.hp = e.maxHp = 1e9; e.stun = 1e9; e.x = O.W / 2 + 90; e.y = O.H / 2 - 20; e.vx = e.vy = 0; O.player.x = 40; O.player.y = O.H - 40; O.books.length = 0; });
     const inject = (indirect) => page.evaluate((indirect) => {
       const O = __overdue, e = O.enemies.find((x) => x.edition === 'hardback' && !x.dead), hp0 = e.hp;
       O.books.length = 0;   // the book's own fields are the real damage path: `indirect` is what updateBooks sets after a bounce or a pierce
