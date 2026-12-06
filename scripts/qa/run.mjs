@@ -1551,10 +1551,10 @@ async function statusFlow() {
     const mk = (type, dx, dy) => { const e = O.makeEnemy(type, cx + dx, cy + dy); e.hp = e.maxHp = 9; return e; };
     O.player.x = cx - 170; O.player.y = cy + 90;
     const a = mk('bunny', -70, -40), b = mk('notice', 20, -50), c = mk('bunny', 110, -30), d = mk('patron', -20, 60), f = mk('bunny', 120, 70);
-    a.inkT = 2; a.inkDps = 1;                                    // ink
+    a.inkT = 2; a.inkDps = 1; a.inkStacks = 3;                    // ink (v1.23.0: 3 stacks shows ×3)
     b.chillT = 1.5; b.chill = 0.4;                                // chill
     c.staticT = 5;                                                // static spark
-    d.inkT = 2; d.inkDps = 1; d.chillT = 1.5; d.chill = 0.4; d.staticT = 5;   // all three
+    d.inkT = 2; d.inkDps = 1; d.inkStacks = 2; d.chillT = 1.5; d.chill = 0.4; d.staticT = 5;   // all three
     f.chillT = 1; f.frozenT = 1; f.stun = 1;                      // frozen
     O.zaps.push({ pts: [a.x, a.y, (a.x + b.x) / 2, a.y - 14, b.x, b.y, (b.x + c.x) / 2, b.y - 12, c.x, c.y], life: 99 });   // one zap arc
     O.freeze(true);
@@ -1562,6 +1562,7 @@ async function statusFlow() {
   });
   await page.waitForTimeout(400);
   await shot(page, 'status-effects');
+  await page.screenshot({ path: join(OUT, 'status-ink-stacks-closeup.png'), clip: { x: 230, y: 90, width: 300, height: 190 } });   // v1.23.0: an enemy with 3 ink stacks, close-up
   record('status', 'enemies with ink / chill / static / frozen and a zap arc draw without errors', info.n >= 5 && info.sprites.every(Boolean) && errs.length === 0, errs.join('; ').slice(0, 200));
   await ctx.close();
   return record.list;
