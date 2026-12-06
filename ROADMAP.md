@@ -5,6 +5,8 @@ Coder sessions are tagged `overdue-coder` and titled `Overdue · v<version> <top
 
 ## Current state (planning 10, 2026-12-05)
 - **Shipped: v1.20.0 (0bb53f3, wing 16 The Reservoir, pstack arm)** to main 6 Dec; Pages green.
+- **Next (proposal): Editions**, twists on existing enemies per wing, to fix "repetitive": `docs/plans/editions.md`. 1.21.0 (system +
+  Annotated, Due Date, Overdue), then 1.22.0 (Hardback, Bound Together, Damp). New wings 17–20 wait until it lands.
 - **Before: v1.19.1 (c2dda19)**, Pages green (1 Dec). Shipped 29 Nov–1 Dec: 1.17.1 (walkable water rooms, always landscape, eel stall),
   1.18.0 (Book Bag), 1.18.1 (bag fixes), 1.19.0 (bounce/pierce falloff 0.7, Tome exempt, spawn ease wings 4–15), 1.19.1 (Orbit/Elemental
   buffs, chilled bosses +50%, balance bot fixed).
