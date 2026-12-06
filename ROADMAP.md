@@ -4,9 +4,10 @@ The plan and the owner's decisions, kept current by the planner session. **Plann
 Coder sessions are tagged `overdue-coder` and titled `Overdue · v<version> <topic>`; their prompts are saved in `docs/handoffs/`.
 
 ## Current state (planning 10, 2026-12-05)
-- **Live: v1.21.0 (9019612, Editions part 1: Annotated, Due Date, Overdue on wings 2, 3, 6, 7, 10; surcharge +20%)**, Pages green 6 Dec.
+- **Before: v1.21.0 (9019612, Editions part 1: Annotated, Due Date, Overdue on wings 2, 3, 6, 7, 10; surcharge +20%)**, Pages green 6 Dec.
   Tester: pass, 0 game bugs.
-- **Ready to ship: v1.21.1 (claude/ring-1211 2d5ef75, brighter Due Date ring + Overdue QA flake)**: tester pass, waits for owner "ship".
+- **Live: v1.21.2 (be44dd5, includes 1.21.1)**: brighter Due Date ring; boss banner 1.2 s in a top strip; "Reroll" button text; 2 QA flakes fixed. Pages green 6 Dec.
+- **In progress: 1.22.0 Editions part 2** (coder session_014kswNmUXGo4JUvn3vRfvTf, branch claude/editions-1220).
 - **Order (owner, 6 Dec):** 1.21.2 (boss banner 1.2 s at the top, Renew → Reroll, endless-wave-4 QA flake) → 1.22.0 Editions part 2
   (include one Edition that blunts bounce/multishot) → 1.23.0 balance option C (Combo ~80% at W10 no-reno, Orbit/Elemental ≥ 50%) → graphics polish.
 - **Shipped: v1.20.0 (0bb53f3, wing 16 The Reservoir, pstack arm)** to main 6 Dec; Pages green.
