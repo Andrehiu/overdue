@@ -5,6 +5,7 @@ project) becomes a one-line SOP proposal for the owner.
 
 | Version | Date | Sessions (cost) | Planner wakes | Rework rounds | What slipped | Proposed fix |
 |---|---|---|---|---|---|---|
+| 1.21.0 | 2026-12-06 | 1 coder, 1 tester | ~4 | 1 (surcharge +40% → +20%, one re-run) | Editions at +40% made rooms easier for the bot (Rate W10 +17); owner shipped before the tester reported (tester then passed it); 1 flaky QA check (Overdue timing vs hit-stop) | QA checks step until a state flips, not fixed game-time margins |
 | 1.20.0 (A/B; arm B live 6 Dec) | 2026-12-05 | 2 coders ($1.01 dev-sop, $1.60 pstack), 2 testers ($0.55, $0.67) | 5 | A: 5 QA fixes + 1 dial trial; B: 0 | Orbit W15 78 vs 55 on identical code (40 runs); A spent a dial trial chasing it | Borderline builds: 100 runs or same-seed paired comparison; coders read own diff + `npm test` before QA |
 | 1.19.1 | 2026-12-01 | 1 coder (3 rounds), 1 tester | ~6 | 1 extra round (boss chill) | All earlier balance used a bot that never dodged rings and kited orbit builds; coder used wrong Crit/Rate force strings; Orbit W7 72 (coder) vs 57 (tester) | Handoffs paste exact force strings; bot fixes kept; borderline numbers reported, not re-run |
 | 1.19.0 | 2026-12-01 | 1 coder (2 rounds + fix), 1 tester | ~8 | 1 fix round (0.6 → 0.7, Tome) | Bot at max Renos saturated (clear % blind to the nerf); 0.6 over-nerfed; falloff hit the Tome Masterwork; container restart stalled coder ~6 h | Balance bots measure no-Reno too, plus hearts/time; decisions carry "why this could be wrong" + milestone review (SOP 1.3) |

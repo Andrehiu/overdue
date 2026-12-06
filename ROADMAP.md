@@ -4,6 +4,8 @@ The plan and the owner's decisions, kept current by the planner session. **Plann
 Coder sessions are tagged `overdue-coder` and titled `Overdue · v<version> <topic>`; their prompts are saved in `docs/handoffs/`.
 
 ## Current state (planning 10, 2026-12-05)
+- **Live: v1.21.0 (9019612, Editions part 1: Annotated, Due Date, Overdue on wings 2, 3, 6, 7, 10; surcharge +20%)**, Pages green 6 Dec.
+  Tester: pass, 0 game bugs. Next: 1.21.1 (fix flaky Overdue QA check; brighter Due Date ring if the owner finds it faint), 1.22.0 Editions part 2, then graphics polish.
 - **Shipped: v1.20.0 (0bb53f3, wing 16 The Reservoir, pstack arm)** to main 6 Dec; Pages green.
 - **Next (proposal): Editions**, twists on existing enemies per wing, to fix "repetitive": `docs/plans/editions.md`. 1.21.0 (system +
   Annotated, Due Date, Overdue), then 1.22.0 (Hardback, Bound Together, Damp). New wings 17–20 wait until it lands.
