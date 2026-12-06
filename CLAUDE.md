@@ -32,6 +32,8 @@ message says "You are a coder session"; every other session is a planner.
   (sessions report back by message and errors notify the planner), one **fallback check by size** that only matters if no report
   has arrived (small ~45 min, medium ~75, large ~100), and a **5-min check after any hiccup** (bad prompt, interrupt, error,
   refused push). Delete a scheduled check once its report arrives. (Owner, 2026-11-29.)
+- Handoffs that extend a list (wings, enemies, perks) add: "search for hard-coded limits (e.g. a literal 15) before adding the entry".
+  Borderline balance builds run 100 bot runs, not 40 (Orbit swung 23 pts at 40 runs on identical code). (Owner, 2026-12-06, A/B.)
 - Releases that touch the same files run **one at a time** (parallel ones cost a rebase plus a second test). Balance-bot
   re-checks beyond the one per release run only when the owner asks; report borderline numbers instead.
 - Checks on the coder until it finishes, then starts a **tester session** for the release (see Tester) and reviews its report,
@@ -76,7 +78,7 @@ npm run build   # dist/overdue.html (single file) + dist/version.json; this is e
 
 ## Definition of done (every change)
 1. Work on a branch: `claude/<short-topic>`. One task per session/branch.
-2. `npm run qa` passes. **Open the screenshots in `qa-report/`** (title, perks, game over at least),
+2. Read your own diff and run `npm test` before `npm run qa` (the A/B arm that did had 0 rework). `npm run qa` passes. **Open the screenshots in `qa-report/`** (title, perks, game over at least),
    because several bugs here were only visible by eye.
 3. Follow the checklist in **TESTING.md** for the kind of change you made.
 4. Release: bump `"version"` in package.json for anything players will notice (patch = fix, minor = feature).

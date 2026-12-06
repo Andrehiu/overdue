@@ -4,7 +4,8 @@ The plan and the owner's decisions, kept current by the planner session. **Plann
 Coder sessions are tagged `overdue-coder` and titled `Overdue · v<version> <topic>`; their prompts are saved in `docs/handoffs/`.
 
 ## Current state (planning 10, 2026-12-05)
-- **Live: v1.19.1 (c2dda19)**, Pages green (1 Dec). Shipped 29 Nov–1 Dec: 1.17.1 (walkable water rooms, always landscape, eel stall),
+- **Shipped: v1.20.0 (0bb53f3, wing 16 The Reservoir, pstack arm)** to main 6 Dec; Pages green.
+- **Before: v1.19.1 (c2dda19)**, Pages green (1 Dec). Shipped 29 Nov–1 Dec: 1.17.1 (walkable water rooms, always landscape, eel stall),
   1.18.0 (Book Bag), 1.18.1 (bag fixes), 1.19.0 (bounce/pierce falloff 0.7, Tome exempt, spawn ease wings 4–15), 1.19.1 (Orbit/Elemental
   buffs, chilled bosses +50%, balance bot fixed).
 - **Done: pstack A/B test on wing 16 (planning 10, 5 Dec).** Both arms built, tested, tester says ship, 0 bugs. Neither shipped (owner
@@ -52,6 +53,7 @@ Coder sessions are tagged `overdue-coder` and titled `Overdue · v<version> <top
 ## Decisions (newest first)
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-06 | Ship wing 16 from arm B (pstack). Adopt from the A/B: coders read own diff + `npm test` before QA; handoffs search for hard-coded limits; borderline bot builds use 100 runs. Player signal: "repetitive"; owner's read: enemy mechanics feel the same after a while. | Owner |
 | 2026-12-05 | **pstack A/B on wing 16** (option A): two coders, same handoff, dev-sop vs poteto-mode, compare cost and quality. Owner wants to learn what to adopt; building wing 16 before the "bored" signal is accepted because neither arm ships until the owner says so. | Owner |
 | 2026-11-30 | Players: one dominant build (Trilogy + Bookmark + Plot Twist), else spawns too fast; want more levels. Owner: fix balance first (falloff A, endless same rules 1), then wings 16–20. | Owner (player feedback) |
 | 2026-11-29 | Player look **B, Book Courier**. Ship 1.17.1. Wing 12 bot 35→25% after the floor change (borderline, accepted; owner feels it on phone, tune in 1.17.2 if needed). Planner check-ins cut: no start check, one fallback check per session, releases touching the same files run one at a time, bot re-checks only on request (CLAUDE.md). | Owner (token usage) |
