@@ -1,6 +1,7 @@
 // OVERDUE! — Night Shift at the Meme Library
 // Engine: fixed-timestep loop, flow-field AI, dynamic lighting, procedural audio, roguelite perks.
 import { chooseTarget, leadPoint } from './autoaim.js';
+import { bannerDuration, bannerAlpha } from './banner.js';
 import { W, H, CELL, COLS, ROWS, SAFE, PORTRAIT, setGrid, gridForAspect, areaK, generateArena, isSolidPx, cellOf, edgeCells, idx } from './arena.js';
 import { themeOf, ACTS } from './themes.js';
 import { RUN_KEY, newCounters, addDealt, addTaken, bookEnded, sampleFlight, buildRecord, pushRun, normalizeRuns, encodeStats } from './runlog.js';
@@ -322,7 +323,7 @@ function onPadPress(i) {
 // ======================================================================
 const game = {
   state: 'title', wave: 0, score: 0, kills: 0, combo: 0, comboT: 0, bestCombo: 0, time: 0, playTime: 0,
-  seed: 1, freeze: 0, timeScale: 1, trauma: 0, flash: 0, banner: '', bannerSub: '', bannerT: 0,
+  seed: 1, freeze: 0, timeScale: 1, trauma: 0, flash: 0, banner: '', bannerSub: '', bannerT: 0, bannerDur: 2.4, bannerTop: false,
   owned: {}, noHitWave: true, clearT: 0, boss: null, deathT: 0, waveT: 0, surviveT: 0, ammoT: 0, ammo: null,
   mode: 'endless', wingN: 1, diff: null, fines: 0, cards: 3, banked: null, wingCleared: false,
   door: null, bonusPicks: 0, pickIsBonus: false, rarePick: false, rareId: null, cursedOffer: null, picks: [], doorLog: [], banished: new Set(), lastHit: null, lastHitElite: false, lastRun: null,
@@ -425,9 +426,9 @@ function startWave(n) {
 
 // One big banner at a time: later ones wait their turn instead of stacking.
 const bannerQueue = [];
-function banner(text, sub = '') {
-  if (game.bannerT > 0.5 && game.banner !== text) { if (bannerQueue.length < 3) bannerQueue.push([text, sub]); return; }
-  game.banner = text; game.bannerSub = sub; game.bannerT = 2.4;
+function banner(text, sub = '', secs, top = false) {
+  if (game.bannerT > 0.5 && game.banner !== text) { if (bannerQueue.length < 3) bannerQueue.push([text, sub, secs, top]); return; }
+  game.banner = text; game.bannerSub = sub; game.bannerDur = bannerDuration(top, secs); game.bannerT = game.bannerDur; game.bannerTop = top;
 }
 
 /** Is this story room a Survive room (timer instead of "kill everything")? */
@@ -681,7 +682,7 @@ function renderCards(choices) {
   const renew = $('#btnRenew');
   renew.hidden = !(game.renews > 0);
   renew.innerHTML = '';
-  renew.append(`↻ Renew (${game.renews || 0})`, cap('reroll'));
+  renew.append(`↻ Reroll (${game.renews || 0})`);
   renderBuild($('#buildStrip'), choices);
 }
 
@@ -1093,7 +1094,7 @@ function materialise(type, x, y, elite = false, fromBoat = false, edition) {
       e.bar = '#e0344a'; e.glow = 'hsla(350, 80%, 60%, 1)';
     }
     game.boss = e;
-    banner(e.harbour ? `THE HARBOURMASTER` : `ROGUE AUTHOR`, e.harbour ? 'Flagship of the Lantern Harbour' : e.name);
+    banner(e.harbour ? `THE HARBOURMASTER` : `ROGUE AUTHOR`, e.harbour ? 'Flagship of the Lantern Harbour' : e.name, undefined, true);
     if (isStory()) floatText(x, y + 60, `${e.name}: ${wingDef().taunt}`, '#ffe9a8', 13, 2.5);
     sound.play('boss'); sound.setIntensity(2);
     shake(0.7);
@@ -1158,7 +1159,7 @@ function step(dt) {
   game.flash = Math.max(0, game.flash - dt * 2.5);
   game.bannerT = Math.max(0, game.bannerT - dt);
   if (game.phaseTag) game.phaseTag.t -= dt;
-  if (game.bannerT <= 0 && bannerQueue.length) { const [t, sb] = bannerQueue.shift(); banner(t, sb); }
+  if (game.bannerT <= 0 && bannerQueue.length) { const [t, sb, sc, tp] = bannerQueue.shift(); banner(t, sb, sc, tp); }
 
   if (game.state === 'playing') updateSpawning(sdt);
   if (game.state !== 'dying') updatePlayer(sdt);
@@ -1625,8 +1626,7 @@ function doShhh() {
   if (stats.shhhGlobal) {
     for (const e of enemies) e.stun = Math.max(e.stun, e.type === 'boss' ? 1 : 2.5);
     addLight(W / 2, H / 2, Math.max(W, H), 0.6, '#b48cff');
-    banner('ABSOLUTE SILENCE', '');
-    game.bannerT = 1.2;
+    banner('ABSOLUTE SILENCE', '', 1.2);
   }
   for (let i = hazards.length - 1; i >= 0; i--) {
     const h = hazards[i];
@@ -2024,7 +2024,7 @@ function killEnemy(e, src = 'other') {
     sound.play('explode'); sound.setIntensity(1);
     hazards.length = 0;
     if (isStory()) banner('AUTHOR DEFEATED', `${e.name} has been… shelved.`);
-    else { banner('AUTHOR DEFEATED', `${e.name} has been… shelved. +1 Renew`); game.renews = (game.renews || 0) + 1; }
+    else { banner('AUTHOR DEFEATED', `${e.name} has been… shelved. +1 Reroll`); game.renews = (game.renews || 0) + 1; }
     pickups.push({ type: 'heart', x: e.x, y: e.y, t: 0, life: 20 });
   }
   // Drops
@@ -2940,12 +2940,20 @@ function drawHUD() {
   }
   // Banner
   if (game.bannerT > 0) {
-    const a = clamp(Math.min(game.bannerT, 2.4 - game.bannerT) * 3, 0, 1);
+    const a = bannerAlpha(game.bannerT, game.bannerDur);
     const slide = (1 - a) * 30;
+    if (game.bannerTop) {   // boss intro: a short strip under the HUD row (hearts, room plate, score stay clear), arena untouched
+      const x0 = 150, w = Math.max(200, UW - 300), y0 = 56;
+      ctx.globalAlpha = a * 0.6; ctx.fillStyle = '#000'; ctx.fillRect(x0, y0, w, game.bannerSub ? 62 : 42);
+      ctx.globalAlpha = a;
+      txt(game.banner, UW / 2 + slide, y0 + 32, 30, '#fff3c4', 'center');
+      if (game.bannerSub) txt(game.bannerSub, UW / 2 - slide, y0 + 53, 14, '#d6c8ff', 'center');
+    } else {
     ctx.globalAlpha = a * 0.6; ctx.fillStyle = '#000'; ctx.fillRect(0, UH / 2 - 92, UW, game.bannerSub ? 84 : 60);
     ctx.globalAlpha = a;
     txt(game.banner, UW / 2 + slide, UH / 2 - 50, 44, '#fff3c4', 'center');
     if (game.bannerSub) txt(game.bannerSub, UW / 2 - slide, UH / 2 - 22, 16, '#d6c8ff', 'center');
+    }
     ctx.globalAlpha = 1;
   }
   if (DEBUG) txt(`fps ${fps.toFixed(0)}  e${enemies.length} p${particles.length} seed ${game.seed}`, 10, UH - 60, 11, '#0f0');

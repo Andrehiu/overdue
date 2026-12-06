@@ -259,7 +259,7 @@ async function screensFlow(name, opts, full) {
     record(area, 'perk cards render', cards.length >= 1 && cards.every((c) => c.gain.trim().length > 0), `${cards.length} cards`);
     record(area, 'no technical units on cards', !cards.some((c) => /\d\s?(px|rad)\b|rad\/s/.test(c.text)));
     record(area, 'Masterwork offered at 3/3', cards[0]?.kind.includes('master'));
-    record(area, 'perk captions: Masterwork "max-level bonus", Renew "reroll"', /max-level bonus/.test(cards[0]?.text || '') && /reroll/.test(await page.textContent('#btnRenew')), `${(cards[0]?.text || '').slice(-40)} | ${(await page.textContent('#btnRenew')).trim()}`);
+    record(area, 'perk captions: Masterwork "max-level bonus", button says Reroll', /max-level bonus/.test(cards[0]?.text || '') && /Reroll/.test(await page.textContent('#btnRenew')), `${(cards[0]?.text || '').slice(-40)} | ${(await page.textContent('#btnRenew')).trim()}`);
     // v1.11.0: learn perks as you go. Fresh tips store -> first perk screen shows the stacking tip.
     {
       const tipInfo = await page.evaluate(() => {
@@ -361,6 +361,18 @@ async function screensFlow(name, opts, full) {
     await page.waitForFunction(() => __overdue.enemies.some((e) => e.type === 'boss'), null, { timeout: 30000 }).catch(() => {});
     await shot(page, `${name}-5-boss`);
     record(area, 'boss spawns', await page.evaluate(() => __overdue.enemies.some((e) => e.type === 'boss')));
+    // v1.21.2: boss banner is 1.2 s, in the top strip; shots at 0.3 s, 1.0 s, 1.3 s after the boss appears
+    await page.evaluate(() => { const O = __overdue; O.freeze(true); O.startRun('endless', 1); O.god(); O.startWave(5); for (let i = 0; i < 3000 && !O.enemies.some((e) => e.type === 'boss'); i++) O.stepN(1); });
+    const bn = await page.evaluate(() => { const O = __overdue, g = O.game; return { text: g.banner, dur: g.bannerDur, top: g.bannerTop, t: g.bannerT, boss: O.enemies.some((e) => e.type === 'boss') }; });
+    record(area, 'boss banner: 1.2 s, top strip, shown at spawn', bn.boss && /ROGUE AUTHOR/.test(bn.text) && bn.dur === 1.2 && bn.top && bn.t > 1.1, JSON.stringify(bn));
+    // (game time, not step count: hit-stop slows the clock) banner time left 0.9 / 0.2 / 0 = 0.3 s / 1.0 s / 1.3 s in
+    for (const [left, tag] of [[0.9, '0.3s'], [0.2, '1.0s'], [0, '1.3s']]) {
+      await page.evaluate((l) => { const O = __overdue; O.freeze(true); for (let i = 0; i < 600 && O.game.bannerT > l; i++) O.stepN(1); if (l === 0) O.stepN(1); }, left);
+      await shot(page, `${name}-5b-boss-banner-${tag}`);
+    }
+    const bn2 = await page.evaluate(() => ({ t: __overdue.game.bannerT, q: __overdue.game.banner }));
+    record(area, 'boss banner gone by 1.3 s', bn2.t <= 0, JSON.stringify(bn2));
+    await page.evaluate(() => __overdue.freeze(false));
     }
 
     // Game over: stats readable, score can be filed
@@ -1397,7 +1409,8 @@ async function editionsFlow() {
     record(area, 'Overdue: trips once at edT >= 6, then +50% speed, once', !r.early && r.late && r.trips === 1 && r.edAtTrip >= 6 && Math.abs(r.ratio - 1.5) < 1e-6 && Math.abs(r.again - 1.5) < 1e-6, JSON.stringify(r));
   }
   // Endless never rolls Editions
-  const endless = await page.evaluate(() => { const O = __overdue; O.startRun('endless', 1); O.god(); O.startWave(4); O.stepN(1800); return O.enemies.length > 0 && O.enemies.every((e) => !e.edition && !e.copy); });
+  // (sampled during the wave: after 1800 steps the room is often already cleared)
+  const endless = await page.evaluate(() => { const O = __overdue; O.startRun('endless', 1); O.god(); O.startWave(4); let seen = 0, bad = 0; for (let i = 0; i < 30; i++) { O.stepN(60); if (O.enemies.length) seen++; if (O.enemies.some((e) => e.edition || e.copy)) bad++; } return seen > 0 && bad === 0; });
   record(area, 'endless wave 4: no enemy carries an Edition', endless);
   record(area, 'no page errors', errs.length === 0, errs.slice(0, 2).join(' | '));
   await ctx.close();
