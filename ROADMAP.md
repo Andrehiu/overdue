@@ -5,7 +5,10 @@ Coder sessions are tagged `overdue-coder` and titled `Overdue · v<version> <top
 
 ## Current state (planning 10, 2026-12-05)
 - **Live: v1.21.0 (9019612, Editions part 1: Annotated, Due Date, Overdue on wings 2, 3, 6, 7, 10; surcharge +20%)**, Pages green 6 Dec.
-  Tester: pass, 0 game bugs. Next: 1.21.1 (fix flaky Overdue QA check; brighter Due Date ring if the owner finds it faint), 1.22.0 Editions part 2, then graphics polish.
+  Tester: pass, 0 game bugs.
+- **Ready to ship: v1.21.1 (claude/ring-1211 2d5ef75, brighter Due Date ring + Overdue QA flake)**: tester pass, waits for owner "ship".
+- **Order (owner, 6 Dec):** 1.21.2 (boss banner 1.2 s at the top, Renew → Reroll, endless-wave-4 QA flake) → 1.22.0 Editions part 2
+  (include one Edition that blunts bounce/multishot) → 1.23.0 balance option C (Combo ~80% at W10 no-reno, Orbit/Elemental ≥ 50%) → graphics polish.
 - **Shipped: v1.20.0 (0bb53f3, wing 16 The Reservoir, pstack arm)** to main 6 Dec; Pages green.
 - **Next (proposal): Editions**, twists on existing enemies per wing, to fix "repetitive": `docs/plans/editions.md`. 1.21.0 (system +
   Annotated, Due Date, Overdue), then 1.22.0 (Hardback, Bound Together, Damp). New wings 17–20 wait until it lands.
@@ -57,6 +60,7 @@ Coder sessions are tagged `overdue-coder` and titled `Overdue · v<version> <top
 ## Decisions (newest first)
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-06 | Balance option C: mild Combo nerf (bounce falloff / weaker extra Trilogy books, aim ~80% W10 no-reno) + buff Orbit (22%) and Elemental (0%) to ≥ 50%. Editions part 2 before balance and before graphics. Boss banner shorter; "Renew" shown as "Reroll" (internal names unchanged). | Owner: bounce build too dominant (W10 Combo 89 vs Orbit 22, Elemental 0); banner hid first boss attacks |
 | 2026-12-06 | Ship wing 16 from arm B (pstack). Adopt from the A/B: coders read own diff + `npm test` before QA; handoffs search for hard-coded limits; borderline bot builds use 100 runs. Player signal: "repetitive"; owner's read: enemy mechanics feel the same after a while. | Owner |
 | 2026-12-05 | **pstack A/B on wing 16** (option A): two coders, same handoff, dev-sop vs poteto-mode, compare cost and quality. Owner wants to learn what to adopt; building wing 16 before the "bored" signal is accepted because neither arm ships until the owner says so. | Owner |
 | 2026-11-30 | Players: one dominant build (Trilogy + Bookmark + Plot Twist), else spawns too fast; want more levels. Owner: fix balance first (falloff A, endless same rules 1), then wings 16–20. | Owner (player feedback) |
