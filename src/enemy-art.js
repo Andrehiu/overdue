@@ -460,7 +460,7 @@ function badgeSprite(edition, step) {
     }
     if (edition === 'hardback') {   // `step` = pips left (0..2): a lost pip is an empty ring
       g.strokeStyle = BADGE.glyph; g.fillStyle = BADGE.glyph; g.lineWidth = 0.9;
-      const left = step % 3, xs = step >= 3 ? [0] : PIP_X;   // one pip on wings 11-16
+      const left = step % 3, xs = step >= 3 ? [0] : PIP_X;   // one pip on wings 11-15
       xs.forEach((x, i) => { g.beginPath(); g.rect(x - 1.3, -1.3, 2.6, 2.6); if (i < left) g.fill(); else g.stroke(); });   // two small squares (book corners)
       return;
     }

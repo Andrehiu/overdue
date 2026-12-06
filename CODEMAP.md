@@ -64,7 +64,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/banner.test.js` | 18 |  |
 | `test/book-bag.test.js` | 191 | Book Bag (v1.18.0): kit rules, save migration, weights, doors. Pure rules, no DOM. |
 | `test/doors.test.js` | 173 | Story doors (v1.7.0): pure rules, no DOM. |
-| `test/editions.test.js` | 243 | Editions (v1.21.0): pure rules, no DOM. Story only; endless must compose exactly as before. |
+| `test/editions.test.js` | 245 | Editions (v1.21.0): pure rules, no DOM. Story only; endless must compose exactly as before. |
 | `test/enemy-art.test.js` | 35 | Enemy art colours and the patron ripple (pure data from src/enemy-art.js; no canvas needed). |
 | `test/falloff.test.js` | 31 |  |
 | `test/game-logic.test.js` | 641 | Unit tests for the game's pure, DOM-free modules (ES modules loaded via dynamic import). |
@@ -316,7 +316,7 @@ ENEMY_TYPES:5 · isBossWave:16 · baseBudget:19 · waveBudget:21 · composeWave:
 - 201: Damp: a puddle every 0.4 s, 1.5 s life, cap 12 (oldest first), slows the player 30%
 - 217: new Editions never roll on ineligible types (water enemies, coins, bosses)
 - 222: Hardback: a critical direct hit breaks every pip at once (no damage); a bounced crit still glances
-- 235: Hardback pips: 2 up to wing 10, 1 pip on wings 11-16; a 1-pip enemy regrows to 1, never 2
+- 235: Hardback pips: 2 on wings 4, 8 and 16, 1 pip on wings 11-15; a 1-pip enemy regrows to 1, never 2
 
 ## test/enemy-art.test.js
 

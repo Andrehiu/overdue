@@ -79,8 +79,8 @@ export function editionPlan(wingDef, room, rooms, rng) {
  */
 export const HARDBACK = { pips: 2, regrow: 4, grace: 0.25 };
 /** Fresh Hardback state, for an enemy that has just spawned. */
-/** Pips for a wing: 2 up to wing 10, 1 on wings 11-16 (Act II enemies are tougher already; fix round 1 balance). */
-export const hardbackPips = (wing) => (wing >= 11 ? 1 : HARDBACK.pips);
+/** Pips for a wing: 2, except 1 on wings 11-15 (Act II's Damp wings; wing 16 keeps 2 so it stays the harder one). Balance, fix rounds 1-2. */
+export const hardbackPips = (wing) => (wing >= 11 && wing <= 15 ? 1 : HARDBACK.pips);
 export const hardbackInit = (e, pips = HARDBACK.pips) => { e.pips = e.pipMax = pips; e.pipT = 0; e.pipGrace = 0; return e; };
 /**
  * A hit lands on `e`. Returns 'pass' (damage goes through), 'block' (a pip broke or the hit was absorbed) or 'glance' (indirect hit on armour).

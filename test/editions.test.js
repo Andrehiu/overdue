@@ -232,8 +232,10 @@ test('Hardback: a critical direct hit breaks every pip at once (no damage); a bo
   assert.equal(hardbackHit(g, false, true), 'block'); assert.equal(g.pips, 1, 'inside the grace a crit is just absorbed');
 });
 
-test('Hardback pips: 2 up to wing 10, 1 pip on wings 11-16; a 1-pip enemy regrows to 1, never 2', () => {
-  assert.equal(hardbackPips(4), 2); assert.equal(hardbackPips(10), 2); assert.equal(hardbackPips(11), 1); assert.equal(hardbackPips(16), 1);
+test('Hardback pips: 2 on wings 4, 8 and 16, 1 pip on wings 11-15; a 1-pip enemy regrows to 1, never 2', () => {
+  for (let w = 1; w <= 16; w++) assert.equal(hardbackPips(w), w >= 11 && w <= 15 ? 1 : 2, `wing ${w}`);
+  for (const w of [4, 8, 16]) assert.ok(WINGS[w - 1].editions.includes('hardback') && hardbackPips(w) === 2);
+  for (const w of [12]) assert.ok(WINGS[w - 1].editions.includes('hardback') && hardbackPips(w) === 1);
   const e = hardbackInit({ edition: 'hardback' }, hardbackPips(12));
   assert.equal(e.pips, 1);
   assert.equal(hardbackHit(e, false), 'block'); assert.equal(e.pips, 0);
