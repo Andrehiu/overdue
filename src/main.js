@@ -10,9 +10,9 @@ import { BUILD, versionLabel, fetchLatestBuild } from './version.js';
 import { CATALOGUE } from './catalogue.js';
 import { computeFlowField, lineOfSight, wallRadius } from './flowfield.js';
 import { composeWave } from './waves.js';
-import { afterStep } from './falloff.js';
+import { afterStep, trilogyShare } from './falloff.js';
 import { isWaterType, DRY_SWAP, EEL, BOAT, eelInit, eelStep, boatInit, boatStep, moveInWater, discInWater, inWater, waterSpawn, nearestWalkway, hasWater, HUNT, stepHunt, labelPonds, nearestInPond } from './water-enemies.js';
-import { NEW_IN_1_15, baseStats, rollUpgrades, UPGRADES, byId, masterworkFor, gainText, comboPartners, combosInReach, pips, buildChips, specialReason, levelInfo, perkTip, normalizeTips, TIPS } from './upgrades.js';
+import { NEW_IN_1_15, ORBIT_DAMAGE, ORBIT_RING, baseStats, rollUpgrades, UPGRADES, byId, masterworkFor, gainText, comboPartners, combosInReach, pips, buildChips, specialReason, levelInfo, perkTip, normalizeTips, TIPS } from './upgrades.js';
 import { Rng, clamp, lerp, TAU, hashString, angleDiff, pushCircleOutOfRect, cornerAssist, aimSource, aimStick } from './util.js';
 import { PLAYER, bookLook } from './palette.js';
 import { isStatusSource, canProc, procChance, freeze, chillFactor, applyChill, applyInk, tickInk, shouldShatter, statusDamageMult, makeBurstBudget, deepFreezeHit, zapChain, makeMetrics, tickMetrics, ZAP_REACH, ZAP_POOL, ZAP_LIFE, DEEP_FREEZE_TIME, SUPER_FREEZE_TIME, SPLASH_RADIUS, SPLASH_STRENGTH, POP_CHAIN_HITS } from './status.js';
@@ -1397,7 +1397,7 @@ function spawnBook(x, y, a, extra = {}) {
   rl.thrown++;
   const book = game.ammo || pickBook();
   books.push({ x, y, vx: Math.cos(a) * stats.projSpeed, vy: Math.sin(a) * stats.projSpeed,
-    r: 6, life: stats.bookLife, age: 0, hitAny: false, rot: a, dmgMult: 1, fall: 1, scale: 1, spin: (Math.random() < 0.5 ? -1 : 1) * 14, bounces: stats.bounces, pierce: stats.pierce,
+    r: 6, life: stats.bookLife, age: 0, hitAny: false, rot: a, dmgMult: 1, share: 1, fall: 1, scale: 1, spin: (Math.random() < 0.5 ? -1 : 1) * 14, bounces: stats.bounces, pierce: stats.pierce,
     wraps: stats.wraps, child: false, hit: new Set(), color: PLAYER.book, title: book.title,
     look: extra.color || extra.child ? null : currentLook, ...extra });
 }
@@ -1418,7 +1418,7 @@ function fire() {
     const a = p.aim + (Math.random() - 0.5) * 0.04, side = (i - (n - 1) / 2) * BOOK_GAP;
     let x = p.x + Math.cos(a) * 14 + px * side, y = p.y + Math.sin(a) * 14 + py * side;
     if (side && isSolidPx(arena.solid, x, y)) { x = p.x + Math.cos(a) * 14; y = p.y + Math.sin(a) * 14; }
-    spawnBook(x, y, a);
+    spawnBook(x, y, a, i > 0 ? { share: trilogyShare(i) } : undefined);   // v1.23.0: Trilogy's extra books hit for TRILOGY_SHARE
   }
   // Margin Notes (v1.15.0): books off at an angle. They never home and are skipped first at the book cap.
   if (stats.marginLvl) {
@@ -1608,7 +1608,15 @@ function drawStatus(e) {
   if (e.staticT > 0) kinds.push('static');
   if (!kinds.length) return;
   const sz = e.type === 'boss' ? 26 : 18, x0 = e.x - (kinds.length * sz) / 2, y0 = e.y - e.r - sz - 2;
-  for (let i = 0; i < kinds.length; i++) ctx.drawImage(statusSprite(kinds[i]), x0 + i * sz, y0, sz, sz);
+  for (let i = 0; i < kinds.length; i++) {
+    ctx.drawImage(statusSprite(kinds[i]), x0 + i * sz, y0, sz, sz);
+    if (kinds[i] === 'ink' && e.inkStacks > 1) {   // v1.23.0: ink stacks show as a count on the drop
+      ctx.font = `bold ${Math.round(sz * 0.55)}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.lineWidth = 3; ctx.strokeStyle = '#1a1030'; ctx.fillStyle = '#fff';
+      const tx = x0 + i * sz + sz / 2, ty = y0 + sz * 0.62, t = '×' + e.inkStacks;
+      ctx.strokeText(t, tx, ty); ctx.fillText(t, tx, ty);
+    }
+  }
 }
 function drawZaps() {
   if (!zaps.length) return;
@@ -2240,7 +2248,7 @@ function updateBooks(dt) {
         if ((e.x - b.x) ** 2 + (e.y - b.y) ** 2 < rr * rr) {
           b.hit.add(e);
           const crit = Math.random() < stats.critChance;
-          const base = stats.damage * b.dmgMult * b.fall * lastChapterMult() * (stats.nookDamage && player.nookOn ? 2 : 1);
+          const base = stats.damage * b.dmgMult * b.share * b.fall * lastChapterMult() * (stats.nookDamage && player.nookOn ? 2 : 1);
           const dmg = crit ? base * stats.critMult : base;
           const s = Math.hypot(b.vx, b.vy) || 1;
           const blocked = damageEnemy(e, dmg, (b.vx / s) * 160, (b.vy / s) * 160, crit, crit ? 'crit' : 'throw', !!b.indirect);   // b.indirect: bounced or pierced already (Hardback only yields to a direct hit)
@@ -2264,13 +2272,13 @@ function updateBooks(dt) {
 }
 
 // Audiobook Orbit (v1.14.0 fair version): no page blocking, no stun. Only Surround Sound blocks, one page per book, then it rests.
-const ORBIT_RADIUS = 70, ORBIT_SCALE = 1.6, ORBIT_SPIN = 3.6, ORBIT_DAMAGE = 1.25, ORBIT_REHIT = 0.18, ORBIT_KNOCK = 90, ORBIT_CRIT_MAX = 2.5, ORBIT_BLOCK_REST = 2.5;
+const ORBIT_RADIUS = ORBIT_RING[0], ORBIT_SCALE = 1.6, ORBIT_SPIN = 3.6, ORBIT_REHIT = 0.18, ORBIT_KNOCK = 90, ORBIT_CRIT_MAX = 2.5, ORBIT_BLOCK_REST = 2.5;
 const orbitRest = [];   // Surround Sound: seconds until each book can block another page
 function orbiterPositions() {
   const n = stats.orbiters, out = [];
   for (let i = 0; i < n; i++) {
     const a = game.time * ORBIT_SPIN + (i / n) * TAU;
-    const rad = ORBIT_RADIUS + (stats.orbitPulse ? 30 * (0.5 + 0.5 * Math.sin(game.time * 2.2)) : 0);
+    const rad = ORBIT_RING[Math.min(2, Math.max(0, stats.orbitLvl - 1))] + (stats.orbitPulse ? 30 * (0.5 + 0.5 * Math.sin(game.time * 2.2)) : 0);
     out.push({ x: player.x + Math.cos(a) * rad, y: player.y + Math.sin(a) * rad, a });
   }
   return out;
@@ -3772,7 +3780,7 @@ requestAnimationFrame(frame);
 if (DEBUG) {
   window.__overdue = {
     game, get bg() { return bg; }, get arena() { return arena; }, get tester() { return tester; }, get cats() { return cats; }, grid: () => `${COLS}x${ROWS}`, get player() { return player; }, get rings() { return rings; }, get stamps() { return stamps; }, stampR: STAMP.r, get puddles() { return puddles; }, puddleR: PUDDLE.r, tethers: () => enemies.filter((e) => e.lead && tethered(e)).map((e) => ({ e, ax: e.x, ay: e.y, bx: e.mate.x, by: e.mate.y })), HARDBACK, TETHER, damageEnemy, counts: () => ({ books: books.length, hazards: hazards.length, rings: rings.length, particles: particles.length, texts: texts.length, flashes: flashes.length, enemies: enemies.length }), get stats() { return stats; }, ghostStat, enemies, get content() { return content; },
-    fire, damageEnemy, orbiterPositions, consts: { STORY_ENEMY_SCALE, ORBIT_RADIUS, ORBIT_SCALE, BOSS_TRANS, MARGIN_SIDE, MARGIN_WIDE },   // QA only (v1.15.1 look & feel checks)
+    fire, damageEnemy, orbiterPositions, consts: { STORY_ENEMY_SCALE, ORBIT_RADIUS, ORBIT_RING, ORBIT_SCALE, BOSS_TRANS, MARGIN_SIDE, MARGIN_WIDE },   // QA only (v1.15.1 look & feel checks)
     get waterHunt() { return waterHunt; }, materialise, makeEnemy, freeze: (on) => { debugFreeze = !!on; }, startRun: (m, w) => startRun(m, w, { noGuide: true }), startWave, get guide() { return game.guide; }, tipsSeen: () => tips.seen.slice(), setSurviveT: (t) => { game.surviveT = t; }, killAll: () => { for (const e of [...enemies]) killEnemy(e, 'cleanup'); spawnQueue.length = 0; telegraphs.length = 0; },
     get progress() { return progress; }, setFines: (n) => { progress = { ...progress, fines: n }; saveProgress(); renderFineBadges(); },
     unlockAll: () => { progress = { ...progress, unlocked: WINGS.length }; saveProgress(); },
