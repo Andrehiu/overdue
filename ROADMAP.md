@@ -3,13 +3,15 @@
 The plan and the owner's decisions, kept current by the planner session. **Planners: read this after CLAUDE.md.**
 Coder sessions are tagged `overdue-coder` and titled `Overdue · v<version> <topic>`; their prompts are saved in `docs/handoffs/`.
 
-## Current state (planning 10, 2026-12-05)
-- **Before: v1.21.0 (9019612, Editions part 1: Annotated, Due Date, Overdue on wings 2, 3, 6, 7, 10; surcharge +20%)**, Pages green 6 Dec.
-  Tester: pass, 0 game bugs.
-- **Live: v1.21.2 (be44dd5, includes 1.21.1)**: brighter Due Date ring; boss banner 1.2 s in a top strip; "Reroll" button text; 2 QA flakes fixed. Pages green 6 Dec.
-- **In progress: 1.22.0 Editions part 2** (coder session_014kswNmUXGo4JUvn3vRfvTf, branch claude/editions-1220).
-- **Order (owner, 6 Dec):** 1.21.2 (boss banner 1.2 s at the top, Renew → Reroll, endless-wave-4 QA flake) → 1.22.0 Editions part 2
-  (include one Edition that blunts bounce/multishot) → 1.23.0 balance option C (Combo ~80% at W10 no-reno, Orbit/Elemental ≥ 50%) → graphics polish.
+## Current state (planning 10 → 11, 2026-12-06)
+- **Live: v1.22.0 (1f637a5, Editions part 2)**, Pages green 6 Dec. Hardback (2 pips on W4/8/16, 1 on W11–15; only direct hits break a pip,
+  bounced/pierced books glance; a crit breaks all pips; regrow 4 s), Bound Together (tethered pairs, line costs a heart, survivor +40%),
+  Damp (puddles slow 30%, cap 12, drawn under entities). Every wing 2–16 now has Editions; wing 1 none. Surcharge +20%.
+  Bot (100 runs, rare, clear % live 1.21.2 → 1.22.0): W12 half renos Combo 56→63, Crit 69→72, Rate 26→33, Orbit 25→23, Elemental 5→5;
+  Combo W8 none 91→78; Crit W16 half 36→52 (+16, accepted: baseline itself read 36–44 at 100 runs).
+- **Before: v1.21.2 (be44dd5, incl. 1.21.1)**: brighter Due Date ring; boss banner 1.2 s top strip; "Reroll" text; 2 QA flakes fixed.
+- **Next (owner order, 6 Dec):** 1.23.0 balance option C (mild Combo nerf, aim ~80% W10 no-reno; Orbit 22% / Elemental 0% at W10 → ≥ 50%;
+  Hardback's counter to Combo turned out mild: only W8 −13) → graphics polish (`docs/plans/graphics-polish.md`, readability first).
 - **Shipped: v1.20.0 (0bb53f3, wing 16 The Reservoir, pstack arm)** to main 6 Dec; Pages green.
 - **Next (proposal): Editions**, twists on existing enemies per wing, to fix "repetitive": `docs/plans/editions.md`. 1.21.0 (system +
   Annotated, Due Date, Overdue), then 1.22.0 (Hardback, Bound Together, Damp). New wings 17–20 wait until it lands.
