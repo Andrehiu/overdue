@@ -88,4 +88,5 @@ No new characters and no new animation rigs. Per Edition: one badge glyph plus o
 - Bound Together: a thin line drawn each frame (1 line per pair).
 - Damp: drip particles, plus a puddle decal (one cached circle sprite).
 - The badge must not clash with the elite gold outline: put it above the head, ~8 px at phone size, enemy hues only.
-- Risk: readability at phone size. Before 1.21.0 the planner mocks 3 badge styles on one page for the owner to pick.
+- **Badge style: A+C (owner, 2026-12-06).** A dark disc with a pink glyph above the head (A), and the badge shows state (C): Overdue's clock
+  fills as its 6 s runs, and Hardback's two dots break off as pips are lost. Mock-up: https://claude.ai/artifact/KuDMPXXhooTs9E8Rp9XyfN
