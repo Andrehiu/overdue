@@ -2,13 +2,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Rng } from '../src/util.js';
-import { ELIGIBLE, SURCHARGE, editionRate, editionCost, splits, splitHp, SPLIT, STAMP, stampStep, stampProgress, stampWarn, inStamp, overdueStep, overdueFill, OVERDUE, EDITIONS } from '../src/editions.js';
-import { WINGS, roomsIn, difficulty, composeRoom, curveRoom } from '../src/story.js';
+import { HARDBACK, hardbackInit, hardbackHit, hardbackStep, TETHER, segDist, tetherHit, tetherStep, bind, unbind, tethered, PUDDLE, dampStep, puddleAdd, puddleExpire, inPuddle, puddleSlow, ELIGIBLE, SURCHARGE, editionRate, editionCost, splits, splitHp, SPLIT, STAMP, stampStep, stampProgress, stampWarn, inStamp, overdueStep, overdueFill, OVERDUE, EDITIONS } from '../src/editions.js';
+import { WINGS, roomsIn, difficulty, composeRoom, curveRoom, eliteRoom } from '../src/story.js';
 import { composeWave, ENEMY_TYPES } from '../src/waves.js';
 
-const EDITION_WINGS = { 2: ['annotated'], 3: ['duedate'], 6: ['overdue'], 7: ['annotated', 'overdue'], 10: ['duedate', 'overdue'] };
+const EDITION_WINGS = {
+  2: ['annotated'], 3: ['duedate'], 4: ['hardback'], 5: ['bound'], 6: ['overdue'], 7: ['annotated', 'overdue'], 8: ['hardback', 'duedate'], 9: ['bound', 'annotated'], 10: ['duedate', 'overdue'],
+  11: ['damp'], 12: ['damp', 'hardback'], 13: ['damp', 'annotated'], 14: ['bound', 'duedate'], 15: ['damp', 'overdue'], 16: ['hardback', 'bound'],
+};
 
-test('this release: Editions on wings 2, 3, 6, 7, 10 only', () => {
+test('Editions on every wing but wing 1 (the tutorial)', () => {
   WINGS.forEach((w, i) => assert.deepEqual(w.editions || [], EDITION_WINGS[i + 1] || [], `wing ${i + 1}`));
   for (const w of WINGS) for (const id of w.editions || []) assert.ok(EDITIONS[id], id);
 });
@@ -114,4 +117,104 @@ test('Due Date: countdown fraction runs 0 -> 1 over 1.2 s, warns in the last 0.2
   s.t = 1.2; assert.equal(stampProgress(s), 1);
   s.t = 5; assert.equal(stampProgress(s), 1, 'clamped');
   assert.equal(stampWarn({ t: 1.1, done: true }), false);
+});
+
+test('Hardback: a direct hit breaks a pip, an indirect (bounced / pierced) hit glances off and breaks nothing', () => {
+  const e = hardbackInit({ edition: 'hardback' });
+  assert.equal(e.pips, 2);
+  assert.equal(hardbackHit(e, true), 'glance'); assert.equal(e.pips, 2, 'a bounced / pierced book never breaks a pip');
+  assert.equal(hardbackHit(e, true), 'glance'); assert.equal(e.pips, 2);
+  assert.equal(hardbackHit(e, false), 'block'); assert.equal(e.pips, 1, 'a direct hit does');
+  assert.equal(hardbackHit(e, false), 'block', 'hits inside the 0.25 s grace are absorbed');
+  assert.equal(e.pips, 1, '...without costing a second pip');
+  hardbackStep(e, HARDBACK.grace + 0.01);
+  assert.equal(hardbackHit(e, false), 'block'); assert.equal(e.pips, 0);
+  hardbackStep(e, 0.3);
+  assert.equal(hardbackHit(e, false), 'pass', 'no pips left: damage goes through');
+  assert.equal(hardbackHit(e, true), 'pass', 'an indirect hit also does once the armour is gone');
+  assert.equal(hardbackHit({ edition: 'annotated' }, false), 'pass');
+  assert.equal(hardbackHit({}, true), 'pass');
+});
+
+test('Hardback: pips grow back one at a time after 4 s with no hits; any hit restarts the clock', () => {
+  const e = hardbackInit({ edition: 'hardback' });
+  hardbackHit(e, false); hardbackStep(e, 0.3); hardbackHit(e, false);
+  assert.equal(e.pips, 0);
+  assert.equal(hardbackStep(e, 3.9), false); assert.equal(e.pips, 0);
+  hardbackHit(e, false);   // a hit (it goes through, no pips) restarts the clock
+  assert.equal(hardbackStep(e, 3.9), false); assert.equal(e.pips, 0);
+  assert.equal(hardbackStep(e, 0.2), true); assert.equal(e.pips, 1, 'first pip back after 4 s');
+  assert.equal(hardbackStep(e, 3.9), false); assert.equal(e.pips, 1);
+  assert.equal(hardbackStep(e, 0.2), true); assert.equal(e.pips, 2, 'second pip another 4 s later');
+  assert.equal(hardbackStep(e, 10), false); assert.equal(e.pips, 2, 'never past 2');
+  assert.equal(hardbackStep({ edition: 'duedate' }, 10), false);
+});
+
+test('Bound Together: segment hit test, stretch timer, bind / unbind', () => {
+  const a = { x: 0, y: 0 }, b = { x: 100, y: 0 };
+  assert.ok(Math.abs(segDist(50, 20, 0, 0, 100, 0) - 20) < 1e-9);
+  assert.ok(Math.abs(segDist(-30, 40, 0, 0, 100, 0) - 50) < 1e-9, 'past the end: distance to the endpoint');
+  assert.equal(segDist(5, 5, 7, 7, 7, 7), Math.hypot(2, 2), 'zero-length segment');
+  assert.ok(tetherHit(a, b, 50, 6, 11), 'player circle r 11 on the line');
+  assert.ok(!tetherHit(a, b, 50, 12, 11), 'clear of it');
+  assert.ok(!tetherHit(a, b, 150, 0, 11), 'beyond the end');
+  const p = { x: 0, y: 0 }, q = { x: 300, y: 0 };
+  assert.equal(tetherStep(p, q, 1.9), false); assert.equal(tetherStep(p, q, 0.2), true, 'snaps after 2 s apart');
+  q.x = 200; assert.equal(tetherStep(p, q, 0.1), false); assert.equal(p.farT, 0, 'back in range resets the timer');
+  assert.equal(TETHER.maxDist, 260);
+});
+
+test('Bound Together: killing one frees the other; a tether needs two living partners', () => {
+  const a = { x: 0, y: 0 }, b = { x: 10, y: 0 };
+  bind(a, b);
+  assert.ok(tethered(a) && tethered(b)); assert.ok(a.lead && !b.lead);
+  b.dead = true; assert.ok(!tethered(a), 'a dead partner is no tether');
+  const c = { x: 0, y: 0 }, d = { x: 10, y: 0 };
+  bind(c, d);
+  assert.equal(unbind(c), d, 'the survivor is returned (it gets +40%)');
+  assert.equal(d.mate, null); assert.equal(c.mate, null);
+  assert.equal(unbind(c), null, 'nobody left to free');
+  assert.equal(TETHER.speedMult, 1.4);
+});
+
+test('Bound Together spawns as a pair (same type, same time) and pays for both; an elite partner is normal (except in the all-elite room)', () => {
+  let pairs = 0;
+  for (const wing of [5, 9, 14, 16]) for (let r = 1; r <= roomsIn(wing); r++) for (let seed = 1; seed <= 6; seed++) {
+    const { spawns } = composeRoom(wing, r, new Rng(seed), difficulty(wing, r), new Rng(seed * 7));
+    spawns.forEach((s, i) => {
+      if (s.pair === 1) {
+        pairs++;
+        const m = spawns.find((o, j) => j !== i && o.pair === 2 && o.t === s.t && o.type === s.type);
+        assert.ok(m, `wing ${wing} room ${r}: pair partner`);
+        assert.ok(m.edition === 'bound' && (!m.elite || r === eliteRoom(wing)), 'the partner is a normal enemy (an elite room: elite too)');
+      }
+    });
+    assert.equal(spawns.filter((s) => s.pair === 1).length, spawns.filter((s) => s.pair === 2).length);
+    assert.ok(spawns.every((s) => s.edition !== 'bound' || ELIGIBLE.includes(s.type)));
+  }
+  assert.ok(pairs > 30, `pairs actually roll (${pairs})`);
+  const d = difficulty(5, 3), { spawns } = composeRoom(5, 3, new Rng(3), d, new Rng(4));
+  const spent = spawns.filter((s) => s.type !== 'boss').reduce((n, s) => n + editionCost(ENEMY_TYPES[s.type].cost, s.edition), 0);
+  assert.ok(spent <= d.budget + 1e-9, 'a pair is 2 enemies, each with the surcharge');
+});
+
+test('Damp: a puddle every 0.4 s, 1.5 s life, cap 12 (oldest first), slows the player 30%', () => {
+  const e = { edition: 'damp' };
+  assert.equal(dampStep(e, 0.39), false); assert.equal(dampStep(e, 0.02), true); assert.equal(dampStep(e, 0.3), false);
+  assert.equal(dampStep({ edition: 'hardback' }, 9), false, 'never on other Editions');
+  const list = [];
+  for (let i = 0; i < 20; i++) puddleAdd(list, i * 50, 0);
+  assert.equal(list.length, PUDDLE.cap); assert.equal(list[0].x, 8 * 50, 'the oldest 8 went first');
+  assert.equal(PUDDLE.cap, 12);
+  puddleExpire(list, 1.4); assert.equal(list.length, 12);
+  puddleExpire(list, 0.2); assert.equal(list.length, 0, 'gone after 1.5 s');
+  puddleAdd(list, 100, 100);
+  assert.ok(inPuddle(list, 110, 100) && !inPuddle(list, 140, 100));
+  assert.equal(puddleSlow(list, 100, 100, 11), 0.7); assert.equal(puddleSlow(list, 300, 300, 11), 1);
+  assert.equal(PUDDLE.r, 14);
+});
+
+test('new Editions never roll on ineligible types (water enemies, coins, bosses)', () => {
+  for (const wing of [4, 5, 11, 12, 15, 16]) for (let r = 1; r <= roomsIn(wing); r++) for (let seed = 1; seed <= 5; seed++)
+    for (const s of composeRoom(wing, r, new Rng(seed), difficulty(wing, r), new Rng(seed + 50)).spawns) if (s.edition) assert.ok(ELIGIBLE.includes(s.type), `${s.type} in wing ${wing}`);
 });

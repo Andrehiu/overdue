@@ -42,16 +42,22 @@ export function pickPerk(choices, ban = []) {
   return best;
 }
 
+/** Distance from a point to the segment a-b (same maths as src/editions.js; inlined because this file also loads in the game page on its own). */
+function segDist(px, py, ax, ay, bx, by) {
+  const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy, t = l2 === 0 ? 0 : Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / l2));
+  return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
+}
 /**
  * Pick a move direction. Samples 16 headings; each costs the threat pressure at the spot a short step ahead
  * (enemies, plus enemy pages predicted a moment forward), a wall/shelf penalty and a corner penalty.
- * state: { x, y, threats: [{x, y, vx, vy, w}], rings?: [{x, y, r, speed, width, max}], stamps?: [{x, y, r}] (Due Date rings), hug?: px, pull?: {list, k}, isSolid(x, y), W, H, prev: {x, y} | null }
+ * state: { x, y, threats: [{x, y, vx, vy, w}], rings?: [{x, y, r, speed, width, max}], stamps?: [{x, y, r}] (Due Date rings), tethers?: [{ax, ay, bx, by}] (Bound Together lines), puddles?: [{x, y, r}] (Damp), hug?: px, pull?: {list, k}, isSolid(x, y), W, H, prev: {x, y} | null }
  * Returns a unit vector, or {x:0, y:0} to hold position when nothing is close.
  */
 export function chooseMove(s) {
   const near = s.threats.filter((t) => Math.hypot(t.x - s.x, t.y - s.y) < 330);
   const cx = s.W / 2, cy = s.H / 2;
-  const ringsNear = (s.rings || []).some((g) => Math.hypot(g.x - s.x, g.y - s.y) < g.max + 40) || (s.stamps || []).some((m) => Math.hypot(m.x - s.x, m.y - s.y) < m.r + 70);
+  const tethersNear = (s.tethers || []).some((t) => segDist(s.x, s.y, t.ax, t.ay, t.bx, t.by) < 110);
+  const ringsNear = tethersNear || (s.rings || []).some((g) => Math.hypot(g.x - s.x, g.y - s.y) < g.max + 40) || (s.stamps || []).some((m) => Math.hypot(m.x - s.x, m.y - s.y) < m.r + 70);
   if (!near.length && !ringsNear) {
     // Nobody close: drift back toward the middle so we never sit in a corner.
     const d = Math.hypot(cx - s.x, cy - s.y);
@@ -79,6 +85,10 @@ export function chooseMove(s) {
     }
     // Due Date stamp rings (v1.21.0): step out of any ring that is about to go off (we end the step outside its radius + our body).
     for (const m of s.stamps || []) { const dd = Math.hypot(qx - m.x, qy - m.y); if (dd < m.r + 14) cost += 8 + 0.15 * (m.r + 14 - dd); }
+    // Bound Together tethers (v1.22.0): touching the line costs a heart, so a step that ends on or crosses it is expensive.
+    for (const t of s.tethers || []) for (const f of [0.35, 0.7, 1]) if (segDist(s.x + dx * 55 * f, s.y + dy * 55 * f, t.ax, t.ay, t.bx, t.by) < 16) { cost += 14; break; }
+    // Damp puddles (v1.22.0): they only slow us, so a small cost: avoided when an equal path exists, never worth a hit.
+    for (const m of s.puddles || []) if (Math.hypot(qx - m.x, qy - m.y) < m.r + 10) cost += 1.5;
     // Stay out of corners: penalise ending up close to the outer wall, more so near two walls at once.
     const ex = Math.min(qx, s.W - qx), ey = Math.min(qy, s.H - qy);
     const px = ex < 70 ? (70 - ex) / 70 : 0, py = ey < 70 ? (70 - ey) / 70 : 0;

@@ -777,7 +777,7 @@ async function menusFlow(name, opts) {
     {
       const hidden = await page.evaluate(() => { __overdue.setProgress({ fines: 1000, unlocked: 1, best: { 1: 3 }, cleared: [] }); return { row: !document.getElementById('bagRow') || document.getElementById('bagRow').hidden }; });
       record(area, 'v1.18.0: bag hidden before wing 1 is cleared', hidden.row);
-      await page.evaluate(() => { __overdue.setProgress({ fines: 1000, lifetime: 1000, unlocked: 2, best: { 1: 7 }, cleared: [1], kits: { cart: true, badge: true, coat: true }, straps: 1, bag: ['cart'] }); localStorage.setItem('overdue.tips.v1', JSON.stringify({ seen: ['a2hs-off', 'whatsnew-1.21.0'] })); });
+      await page.evaluate(() => { __overdue.setProgress({ fines: 1000, lifetime: 1000, unlocked: 2, best: { 1: 7 }, cleared: [1], kits: { cart: true, badge: true, coat: true }, straps: 1, bag: ['cart'] }); localStorage.setItem('overdue.tips.v1', JSON.stringify({ seen: ['a2hs-off', 'whatsnew-1.22.0'] })); });
       await page.reload(); await page.waitForTimeout(2200);
       const card = await page.evaluate(() => { const c = document.getElementById('bagUnlock'); const r = c.querySelector('.nudge-card').getBoundingClientRect(); return { shown: !c.hidden, text: c.textContent, inside: r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth }; });
       record(area, 'v1.18.0: one-time "Book Bag unlocked" card shows, fits the screen', card.shown && /pack one kit/i.test(card.text) && card.inside, card.text.slice(0, 50));
@@ -933,7 +933,7 @@ async function portraitRotatedFlow(label, device, port) {
     record(area, 'portrait: title logo inside the stage', t.logo);
     // v1.18.0 Book Bag in the rotated-portrait mode: real touch taps buy a kit and pack a slot, everything inside the stage
     {
-      await page.evaluate(() => { __overdue.setProgress({ fines: 1000, lifetime: 1000, unlocked: 2, best: { 1: 7 }, cleared: [1], kits: { cart: true, badge: true }, straps: 1, bag: ['cart'] }); localStorage.setItem('overdue.tips.v1', JSON.stringify({ seen: ['a2hs-off', 'bag-unlock', 'whatsnew-1.21.0'] })); });
+      await page.evaluate(() => { __overdue.setProgress({ fines: 1000, lifetime: 1000, unlocked: 2, best: { 1: 7 }, cleared: [1], kits: { cart: true, badge: true }, straps: 1, bag: ['cart'] }); localStorage.setItem('overdue.tips.v1', JSON.stringify({ seen: ['a2hs-off', 'bag-unlock', 'whatsnew-1.22.0'] })); });
       await page.reload(); await page.waitForTimeout(900);
       const inStage = (sel) => page.evaluate((sel) => { const st = document.getElementById('stage').getBoundingClientRect(); return [...document.querySelectorAll(sel)].filter((e) => e.offsetParent).every((e) => { const r = e.getBoundingClientRect(); return r.left >= st.left - 1 && r.right <= st.right + 1 && r.top >= st.top - 1 && r.bottom <= st.bottom + 1; }); }, sel);
       await tap('#title [data-act=shop]'); await page.waitForTimeout(350);
@@ -1408,6 +1408,115 @@ async function editionsFlow() {
     });
     record(area, 'Overdue: trips once at edT >= 6, then +50% speed, once', !r.early && r.late && r.trips === 1 && r.edAtTrip >= 6 && Math.abs(r.ratio - 1.5) < 1e-6 && Math.abs(r.again - 1.5) < 1e-6, JSON.stringify(r));
   }
+  // ---- v1.22.0: Hardback (wing 4): 2 pips; a bounced/pierced book glances off, a direct hit breaks a pip ----
+  const hb = await find(4, 'hardback');
+  record(area, 'wing 4 room has a Hardback enemy with 2 pips (land type)', !!hb && ['bunny', 'notice', 'patron', 'worm', 'golem'].includes(hb.type), JSON.stringify(hb));
+  if (hb) {
+    // park the player far away and hold the enemy still, so only the books injected below can reach it
+    await page.evaluate(() => { const O = __overdue, e = O.enemies.find((x) => x.edition === 'hardback' && !x.dead); e.hp = e.maxHp = 1e9; e.stun = 1e9; O.player.x = e.x < O.W / 2 ? O.W - 40 : 40; O.player.y = e.y < O.H / 2 ? O.H - 40 : 40; O.books.length = 0; });
+    const inject = (indirect) => page.evaluate((indirect) => {
+      const O = __overdue, e = O.enemies.find((x) => x.edition === 'hardback' && !x.dead), hp0 = e.hp;
+      O.books.length = 0;   // the book's own fields are the real damage path: `indirect` is what updateBooks sets after a bounce or a pierce
+      O.books.push({ x: e.x - 24, y: e.y, vx: 320, vy: 0, r: 6, life: 2, age: 0, hitAny: false, rot: 0, dmgMult: 1, fall: 1, scale: 1, spin: 0, bounces: 0, pierce: 0, wraps: 0, child: false, hit: new Set(), color: '#fff', title: 't', indirect });
+      O.stepN(Math.ceil(0.2 / O.STEP));
+      return { pips: e.pips, hpSame: e.hp === hp0, left: O.books.length };
+    }, indirect);
+    const settle = () => page.evaluate(() => { const O = __overdue; O.books.length = 0; O.stepN(Math.ceil(0.3 / O.STEP)); return O.enemies.find((x) => x.edition === 'hardback' && !x.dead)?.pips; });
+    const pos = await page.evaluate(() => { const e = __overdue.enemies.find((x) => x.edition === 'hardback' && !x.dead); return { x: e.x, y: e.y }; });
+    await shot(page, 'editions-wing4-room'); await crop('editions-hardback-2pips', pos.x, pos.y - 14, 40);
+    const g = await inject(true);
+    record(area, 'Hardback: a bounced / pierced book glances off (pips stay 2, no damage)', g.pips === 2 && g.hpSame, JSON.stringify(g));
+    const d = await inject(false);
+    record(area, 'Hardback: a direct hit breaks a pip (2 -> 1) and deals no damage', d.pips === 1 && d.hpSame, JSON.stringify(d));
+    await settle(); await crop('editions-hardback-1pip', pos.x, pos.y - 14, 40);
+    const g2 = await inject(true);
+    record(area, 'Hardback with 1 pip: a bounced book still glances off', g2.pips === 1 && g2.hpSame, JSON.stringify(g2));
+    await settle(); await inject(false); await settle();
+    const d3 = await inject(false);
+    record(area, 'Hardback: with no pips left a book deals damage', d3.pips === 0 && !d3.hpSame, JSON.stringify(d3));
+  }
+  // ---- Bound Together (wing 5): a pair with a tether; the line costs a heart; killing one speeds the other up; it snaps when stretched ----
+  const bd = await find(5, 'bound');
+  record(area, 'wing 5 room has a Bound Together pair (same type, linked)', !!bd, JSON.stringify(bd));
+  if (bd) {
+    const info = await page.evaluate(() => {
+      const O = __overdue, t = O.tethers()[0], a = t && t.e, b = a && a.mate;
+      return { n: O.tethers().length, linked: !!(a && b && b.mate === a), same: !!(a && b && a.type === b.type && a.edition === 'bound' && b.edition === 'bound'), mx: t ? (t.ax + t.bx) / 2 : 0, my: t ? (t.ay + t.by) / 2 : 0, len: t ? Math.hypot(t.ax - t.bx, t.ay - t.by) : 0 };
+    });
+    record(area, 'Bound Together: the two enemies are the same type and linked to each other', info.n >= 1 && info.linked && info.same, JSON.stringify(info));
+    await shot(page, 'editions-wing5-tether'); await crop('editions-tether-closeup', info.mx, info.my, 60);
+    const hit = await page.evaluate(() => {
+      const O = __overdue, a = O.tethers()[0].e, b = a.mate; a.stun = b.stun = 1e9;
+      O.player.hp = 3; O.player.inv = 0; O.player.x = (a.x + b.x) / 2; O.player.y = (a.y + b.y) / 2;
+      O.stepN(2); const hp1 = O.player.hp;
+      O.player.inv = 0; O.player.x = a.x + (b.x - a.x) * 0.3 + 60; O.player.y = a.y + (b.y - a.y) * 0.3 + 60; O.stepN(2);   // well clear of the line
+      return { hp1, hp2: O.player.hp };
+    });
+    record(area, 'Bound Together: touching the line costs 1 heart (and standing clear of it costs nothing)', hit.hp1 === 2 && hit.hp2 === 2, JSON.stringify(hit));
+    const snap = await page.evaluate(() => {
+      const O = __overdue, a = O.tethers()[0].e, b = a.mate; a.stun = b.stun = 1e9; a.hp = a.maxHp = b.hp = b.maxHp = 1e9;
+      O.player.x = a.x < O.W / 2 ? O.W - 40 : 40; O.player.y = a.y < O.H / 2 ? O.H - 40 : 40;
+      b.x = a.x + (a.x < O.W / 2 ? 300 : -300); b.y = a.y;   // 300 px apart, held there
+      let at = -1; for (let i = 0, n = Math.ceil(3 / O.STEP); i < n && at < 0; i++) { O.stepN(1); if (!a.mate) at = (i + 1) * O.STEP; }
+      return { at: +at.toFixed(2) };
+    });
+    record(area, 'Bound Together: the tether snaps after ~2 s stretched past 260 px', snap.at >= 1.9 && snap.at <= 2.2, JSON.stringify(snap));
+    const bd2 = await find(5, 'bound');
+    const kill = await page.evaluate(() => {
+      const O = __overdue, a = O.tethers()[0].e, b = a.mate, s0 = b.speed; O.freeze(false);
+      O.damageEnemy(a, 1e9, 0, 0, false);
+      return { ratio: +(b.speed / s0).toFixed(3), flash: b.flash > 0, freed: !b.mate && !O.tethers().some((t) => t.e === b || t.e.mate === b) };
+    });
+    record(area, 'Bound Together: killing one gives the other +40% speed (one step, white flash) and frees it', !!bd2 && kill.ratio === 1.4 && kill.flash && kill.freed, JSON.stringify(kill));
+  }
+  // ---- Damp (wing 11): a puddle trail (cap 12, 1.5 s each); standing in puddles slows the player by 30% ----
+  const dm = await find(11, 'damp');
+  record(area, 'wing 11 room has a Damp enemy (land type)', !!dm && ['bunny', 'notice', 'patron', 'worm', 'golem'].includes(dm.type), JSON.stringify(dm));
+  if (dm) {
+    const trail = await page.evaluate(() => {
+      const O = __overdue; O.freeze(false); O.puddles.length = 0;
+      let max = 0, born = 0, prev = 0;
+      for (let i = 0, n = Math.ceil(4 / O.STEP); i < n; i++) { O.stepN(1); max = Math.max(max, O.puddles.length); if (O.puddles.length > prev) born += O.puddles.length - prev; prev = O.puddles.length; }
+      const old = O.puddles.reduce((m, p) => Math.max(m, p.t), 0);
+      return { max, born, oldest: +old.toFixed(2) };
+    });
+    record(area, 'Damp: enemies leave puddles that last 1.5 s, never more than 12 alive', trail.born >= 3 && trail.max <= 12 && trail.oldest <= 1.5, JSON.stringify(trail));
+    await page.evaluate(() => { __overdue.freeze(true); });
+    await shot(page, 'editions-wing11-puddles');
+    const pu = await page.evaluate(() => __overdue.puddles[0] ? { x: __overdue.puddles[0].x, y: __overdue.puddles[0].y } : null);
+    if (pu) await crop('editions-puddle-closeup', pu.x, pu.y, 60);
+    const slow = await page.evaluate(() => {
+      const O = __overdue; O.killAll(); O.freeze(true);
+      const run = (withPuddles) => {
+        O.puddles.length = 0; O.player.x = 120; O.player.y = O.H / 2; O.player.vx = O.player.vy = 0; O.player.inv = 9;
+        O.drive(true); O.setBotInput({ x: 1, y: 0 });
+        let t = 0;
+        while (t < 0.35) { if (withPuddles) { O.puddles.length = 0; for (let x = 100; x <= 400; x += 20) O.puddles.push({ x, y: O.player.y, t: 0 }); } O.stepN(1); t += O.STEP; }
+        O.setBotInput(null); O.drive(false);
+        return O.player.x - 120;
+      };
+      const free = run(false), wet = run(true);
+      return { free: +free.toFixed(1), wet: +wet.toFixed(1), ratio: +(wet / free).toFixed(3) };
+    });
+    record(area, 'Damp: walking through puddles slows the player by ~30%', slow.ratio > 0.62 && slow.ratio < 0.78, JSON.stringify(slow));
+  }
+  // ---- wing map at iPhone SE size: the longest two-Edition line fits (nothing cut off, above the Enter button) ----
+  {
+    const se = await browser.newContext(devices['iPhone SE landscape']);
+    const sp = await se.newPage();
+    await sp.goto(URL0 + (URL0.includes('?') ? '&' : '?') + 'debug=1'); await sp.waitForTimeout(500);
+    await sp.evaluate(() => __overdue.setProgress({ v: 1, fines: 0, lifetime: 0, unlocked: 16, best: {}, cleared: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], reno: {} }));
+    await sp.click('#title [data-act="story"]'); await sp.waitForTimeout(300);
+    const wings = [[10, 'The Restricted Section'], [8, 'Rare Books Vault'], [9, 'Map Room'], [14, 'The Dry Dock'], [15, 'The Lantern Harbour'], [16, 'The Reservoir']];
+    for (const [w, nm] of wings) {
+      if (w > 10) { await sp.evaluate(() => document.querySelector('#actNext').click()); await sp.waitForTimeout(150); } else await sp.evaluate(() => document.querySelector('#actPrev').click());
+      await sp.evaluate((w) => document.querySelector(`#wingGrid .wing[data-wing="${w}"]`).click(), w); await sp.waitForTimeout(150);
+      const fit = await sp.evaluate(() => { const i = document.querySelector('#wingInfo'), b = document.querySelector('#btnEnterWing'), r = i.getBoundingClientRect(), br = b.getBoundingClientRect(); return { text: i.textContent, overflowX: i.scrollWidth > i.clientWidth + 1, inView: r.right <= innerWidth + 0.5 && r.left >= 0, clearOfEnter: r.bottom <= br.top + 1, name: document.querySelector('#wingName').textContent }; });
+      record(area, `SE wing map: wing ${w} (${nm}) shows its Editions line in full, clear of the Enter button`, fit.text.includes('Editions:') && !fit.overflowX && fit.inView && fit.clearOfEnter, JSON.stringify(fit));
+      if (w === 10 || w === 16) await shot(sp, `editions-se-wingmap-wing${w}`);
+    }
+    await se.close();
+  }
   // Endless never rolls Editions
   // (sampled during the wave: after 1800 steps the room is often already cleared)
   const endless = await page.evaluate(() => { const O = __overdue; O.startRun('endless', 1); O.god(); O.startWave(4); let seen = 0, bad = 0; for (let i = 0; i < 30; i++) { O.stepN(60); if (O.enemies.length) seen++; if (O.enemies.some((e) => e.edition || e.copy)) bad++; } return seen > 0 && bad === 0; });
@@ -1648,13 +1757,13 @@ async function newPerksFlow(name, opts) {
       const tester = await page.evaluate(() => localStorage.getItem('overdue.tester.v1'));
       record(area, "version line stays visible and tappable with the What's-new card open (7 taps = tester mode)", hit && tester === '{"on":true}', JSON.stringify({ hit, tester }));
       for (let i = 0; i < 7; i++) await page.click('#title .version-label');
-      record(area, "What's new card shows for a returning save, on screen, 2-3 lines", !vis.hidden && /New in 1\.21: Editions/.test(vis.text) && vis.inView && vis.items >= 1 && vis.items <= 3, JSON.stringify({ ...vis, text: vis.text.slice(0, 60) }));
+      record(area, "What's new card shows for a returning save, on screen, 2-3 lines", !vis.hidden && /New in 1\.22: more Editions/.test(vis.text) && /Armoured, tethered and dripping enemies join the later wings\./.test(vis.text) && vis.inView && vis.items >= 1 && vis.items <= 3, JSON.stringify({ ...vis, text: vis.text.slice(0, 60) }));
       await page.click('#btnWnOk'); await page.waitForTimeout(200);
       record(area, "What's new card closes with its one button", await page.evaluate(() => document.getElementById('whatsNew').hidden));
       await page.reload(); await page.waitForTimeout(1100);
-      record(area, "What's new card never shows twice", await page.evaluate(() => document.getElementById('whatsNew').hidden && __overdue.tipsSeen().includes('whatsnew-1.21.0')));
+      record(area, "What's new card never shows twice", await page.evaluate(() => document.getElementById('whatsNew').hidden && __overdue.tipsSeen().includes('whatsnew-1.22.0')));
       // NEW badges on the first offer; this player has not been stamped as fresh, so the badges are still pending
-      await page.evaluate(() => { localStorage.setItem('overdue.tips.v1', '{"seen":["a2hs-off","whatsnew-1.21.0","perk-stack"]}'); }); await page.reload(); await page.waitForTimeout(700);
+      await page.evaluate(() => { localStorage.setItem('overdue.tips.v1', '{"seen":["a2hs-off","whatsnew-1.22.0","perk-stack"]}'); }); await page.reload(); await page.waitForTimeout(700);
       await page.evaluate(() => { __overdue.startRun('endless'); __overdue.game.banished.add('margin'); __overdue.game.banished.add('librarycat'); __overdue.showUpgrades(); __overdue.showCards(['margin', 'hardcover', 'librarycat']); }); await page.waitForTimeout(900);
       const cls = () => page.evaluate(() => [...document.querySelectorAll('#cards .card')].map((c) => c.classList.contains('new')));
       const first = await cls(); await shot(page, `${name}-perk-new-badge`);
@@ -1668,13 +1777,13 @@ async function newPerksFlow(name, opts) {
     // fresh install: nothing shown, everything stamped
     { const { ctx, page, errors } = await mk(false);
       await page.goto(URL0); await page.waitForTimeout(1100);
-      record(area, "What's new card never shows on a fresh install", await page.evaluate(() => document.getElementById('whatsNew').hidden && __overdue.tipsSeen().includes('whatsnew-1.21.0') && __overdue.tipsSeen().includes('badge-margin')));
+      record(area, "What's new card never shows on a fresh install", await page.evaluate(() => document.getElementById('whatsNew').hidden && __overdue.tipsSeen().includes('whatsnew-1.22.0') && __overdue.tipsSeen().includes('badge-margin')));
       await page.evaluate(() => { __overdue.startRun('endless'); __overdue.showCards(['margin', 'hardcover', 'librarycat']); }); await page.waitForTimeout(500);
       record(area, 'a brand-new player sees no NEW badge on new perks', await page.evaluate(() => document.querySelectorAll('#cards .card').length === 3 && !document.querySelector('#cards .card.new')));
       await ctx.close(); }
     // the cat and Margin Notes books in a room
     { const { ctx, page, errors } = await mk(true);
-      await page.goto(URL0); await page.evaluate(() => localStorage.setItem('overdue.tips.v1', '{"seen":["a2hs-off","whatsnew-1.21.0"]}')); await page.reload(); await page.waitForTimeout(900);
+      await page.goto(URL0); await page.evaluate(() => localStorage.setItem('overdue.tips.v1', '{"seen":["a2hs-off","whatsnew-1.22.0"]}')); await page.reload(); await page.waitForTimeout(900);
       await page.evaluate(() => { const O = __overdue; O.startRun('endless'); O.god(); O.grant('librarycat'); for (let i = 0; i < 3; i++) O.grant('margin'); O.grant('dewey'); });
       // Deterministic: hand-step the sim (real loop paused) until 4+ Margin books are airborne AND the cat has hit something, and take the
       // numbers at that very step. (v1.15.4 fix: the old version waited in real time, then screenshotted, then re-read the books: under load

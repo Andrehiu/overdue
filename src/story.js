@@ -42,7 +42,7 @@ const SURVIVE_ROOMS = { 1: [3], 2: [], 3: [5], 4: [6], 5: [6], 6: [], 7: [5], 8:
 /** 'clear' (kill everything) or 'survive' (stay alive SURVIVE_SECONDS). Deterministic per wing + room. */
 export const roomGoal = (wing, room) => ((SURVIVE_ROOMS[wing] || []).includes(room) ? 'survive' : 'clear');
 
-// editions (v1.21.0): the Editions this wing's enemies may carry (src/editions.js). Wings without the field have none yet (1.22.0 adds the rest).
+// editions (v1.21.0): the Editions this wing's enemies may carry (src/editions.js). Wings without the field have none: wing 1 (tutorial) and none other since 1.22.0.
 // eliteCap: a ceiling on the random-elite chance (default 0.5); wings 14-16 sit under it so late rooms aren't wall-to-wall elites (v1.17.0)
 // weights: enemy mix · unlockShift: enemy types arrive earlier · density: extra shelves per half
 // shapes: the room layouts this wing uses (see arena.js) · gapMult: < 1 means less breathing room between spawn groups · eliteBonus: extra elite chance
@@ -56,10 +56,10 @@ export const WINGS = [
   { act: 1, id: 'periodicals', editions: ['duedate'], shapes: ['aisles', 'scatter'], icon: '📰', name: 'Periodicals', blurb: 'Paper storms: swarms of overdue notices.',
     intro: "Yesterday's news wants a word. Several thousand words.", taunt: "Breaking news: you're done.", cleared: "Periodicals filed. Even the crossword is solved.",
     weights: { notice: 2.6 }, gapMult: 0.9, floorHue: 18, rug: '#2c3a1d' },
-  { act: 1, id: 'reference', shapes: ['reading', 'pillars'], icon: '📖', name: 'Reference Section', blurb: 'Loud patrons shout from behind the encyclopedias.',
+  { act: 1, id: 'reference', editions: ['hardback'], shapes: ['reading', 'pillars'], icon: '📖', name: 'Reference Section', blurb: 'Loud patrons shout from behind the encyclopedias.',
     intro: "Loud patrons, louder opinions. Bring a SHHH.", taunt: "Ahem. As I said in footnote 4,182...", cleared: "Reference closed. Citations: needed no longer.",
     weights: { patron: 1.7 }, unlockShift: 1, floorHue: 30, rug: '#3b1f4a' },
-  { act: 1, id: 'stacks', shapes: ['aisles', 'maze'], icon: '📚', name: 'The Stacks', blurb: 'Tight aisles. Bookworms burrow between the shelves.',
+  { act: 1, id: 'stacks', editions: ['bound'], shapes: ['aisles', 'maze'], icon: '📚', name: 'The Stacks', blurb: 'Tight aisles. Bookworms burrow between the shelves.',
     intro: "Aisles so long the bookworms brought snacks.", taunt: "I've read every book in here. Twice. Through the spine.", cleared: "The Stacks stand still. Mind the worm holes.",
     weights: { worm: 2.2 }, unlockShift: 1, density: 2, floorHue: 22, rug: '#4a3216' },
   { act: 1, id: 'archive', editions: ['overdue'], shapes: ['maze', 'bridge'], icon: '🗄️', name: 'Archive', blurb: 'Late Fee Golems guard the old ledgers. Rich in fines.',
@@ -68,10 +68,10 @@ export const WINGS = [
   { act: 1, id: 'studyhall', editions: ['annotated', 'overdue'], shapes: ['pillars', 'aisles'], icon: '✏️', name: 'Study Hall', blurb: "Everyone's here, and nobody is quiet.",
     intro: "Finals week. Nobody is quiet. Nobody.", taunt: "Sleep is for people who returned their books.", cleared: "Study Hall silent. Pencils down.",
     unlockShift: 3, gapMult: 0.85, floorHue: 28, rug: '#4a1f1f' },
-  { act: 1, id: 'vault', shapes: ['reading', 'maze'], icon: '💎', name: 'Rare Books Vault', blurb: 'Elite collectors who fight back. Fines galore.',
+  { act: 1, id: 'vault', editions: ['hardback', 'duedate'], shapes: ['reading', 'maze'], icon: '💎', name: 'Rare Books Vault', blurb: 'Elite collectors who fight back. Fines galore.',
     intro: "Behind glass, first editions with teeth.", taunt: "Mint condition. Unlike you, shortly.", cleared: "The Vault is sealed. Priceless, and quiet.",
     weights: { golem: 1.1 }, unlockShift: 4, eliteBonus: 0.04, floorHue: 270, rug: '#3a2050' },
-  { act: 1, id: 'maproom', shapes: ['pillars'], icon: '🗺️', name: 'Map Room', blurb: 'Wide open floor and nowhere to hide from the crowd.',
+  { act: 1, id: 'maproom', editions: ['bound', 'annotated'], shapes: ['pillars'], icon: '🗺️', name: 'Map Room', blurb: 'Wide open floor and nowhere to hide from the crowd.',
     intro: "Wide open floor. Nowhere to hide. Nowhere.", taunt: "You are here. Not for long.", cleared: "Map Room charted. You are, in fact, here.",
     unlockShift: 5, density: -1, gapMult: 0.8, floorHue: 160, rug: '#173d38' },
   { act: 1, id: 'restricted', editions: ['duedate', 'overdue'], shapes: ['maze', 'bridge', 'aisles'], icon: '🔒', name: 'The Restricted Section', blurb: 'The last door. Everything that was banned is awake.',
@@ -79,24 +79,24 @@ export const WINGS = [
     unlockShift: 5, eliteBonus: 0.07, gapMult: 0.85, floorHue: 0, rug: '#3d0d14' },
   // ---- Act II: The Sunken Stacks (v1.16.0). Wings 11-20 arrive in batches; this is the first.
   // `enemyTypes` is the hook for Act II's own enemies (Ink Eel, Paper Boat: part B, see waves.js optIn): extra weights merged into `weights`.
-  { act: 2, id: 'flooded', shapes: ['causeway', 'islands', 'pillars'], icon: '🌊', name: 'The Flooded Stacks', blurb: 'The basement took on water. Stay on the stone.',
+  { act: 2, id: 'flooded', editions: ['damp'], shapes: ['causeway', 'islands', 'pillars'], icon: '🌊', name: 'The Flooded Stacks', blurb: 'The basement took on water. Stay on the stone.',
     intro: "Mind the water. The shelves were here first.", taunt: "Sink or swim. Mostly sink.", cleared: "The Flooded Stacks drain slowly. Squelch.",
     weights: { patron: 1.2, golem: 0.9 }, enemyTypes: { eel: 0.8, boat: 0.8 }, unlockShift: 5, eliteBonus: 0.07, budgetBoost: 1.25, gapMult: 0.85, floorHue: 196, rug: '#173a44' },
-  { act: 2, id: 'cistern', shapes: ['islands', 'causeway', 'reading'], icon: '🕳️', name: 'The Cistern', blurb: 'Deep water, narrow stone, and something under the surface.',
+  { act: 2, id: 'cistern', editions: ['damp', 'hardback'], shapes: ['islands', 'causeway', 'reading'], icon: '🕳️', name: 'The Cistern', blurb: 'Deep water, narrow stone, and something under the surface.',
     intro: "The cistern echoes. Something answers.", taunt: "Down here, overdue means drowned.", cleared: "The Cistern is quiet. The water is not.",
     weights: { patron: 1.5, golem: 1.5, worm: 1.2 }, enemyTypes: { eel: 1, boat: 1 }, unlockShift: 6, eliteBonus: 0.14, budgetBoost: 1.22, gapMult: 0.75, floorHue: 190, rug: '#12343c' },
   // ---- v1.17.0: wings 13-15 (wing 16 follows below, v1.20.0). Gentle steps up from the Cistern (see budgetBoost / eliteBonus / gapMult); wing 15 ends on the Harbourmaster.
-  { act: 2, id: 'tidepools', shapes: ['islands', 'causeway', 'pillars'], icon: '🐚', name: 'The Tide Pools', blurb: 'Many small islands and a lot of bridges. The eels like it.',
+  { act: 2, id: 'tidepools', editions: ['damp', 'annotated'], shapes: ['islands', 'causeway', 'pillars'], icon: '🐚', name: 'The Tide Pools', blurb: 'Many small islands and a lot of bridges. The eels like it.',
     intro: "Low tide. Everything that lives here is awake.", taunt: "Shallow, shallow, shallow... deep.", cleared: "The Tide Pools settle. A shell clicks shut.",
     weights: { worm: 1 }, enemyTypes: { eel: 1.3, boat: 0.8 }, unlockShift: 6, eliteBonus: 0.14, budgetBoost: 1.19, gapMult: 0.7, floorHue: 188, rug: '#12343c' },
-  { act: 2, id: 'drydock', shapes: ['causeway', 'islands', 'reading'], icon: '⚓', name: 'The Dry Dock', blurb: 'Long causeways, boats everywhere, golems on the quay.',
+  { act: 2, id: 'drydock', editions: ['bound', 'duedate'], shapes: ['causeway', 'islands', 'reading'], icon: '⚓', name: 'The Dry Dock', blurb: 'Long causeways, boats everywhere, golems on the quay.',
     intro: "The boats are in. The captain is not.", taunt: "Anchors aweigh. Fines too.", cleared: "The Dry Dock empties. Somewhere, a bell.",
     weights: { golem: 1.2, patron: 1 }, enemyTypes: { boat: 1.4, eel: 0.9 }, unlockShift: 6, eliteBonus: 0.14, eliteCap: 0.42, budgetBoost: 1.16, gapMult: 0.68, floorHue: 192, rug: '#103038' },
-  { act: 2, id: 'harbour', boss: 'harbourmaster', shapes: ['islands', 'causeway', 'reading'], icon: '🏮', name: 'The Lantern Harbour', blurb: 'The last light on the water. The Harbourmaster is on duty.',
+  { act: 2, id: 'harbour', editions: ['damp', 'overdue'], boss: 'harbourmaster', shapes: ['islands', 'causeway', 'reading'], icon: '🏮', name: 'The Lantern Harbour', blurb: 'The last light on the water. The Harbourmaster is on duty.',
     intro: "Lanterns lit. The harbour is open for business.", taunt: "No ship leaves this harbour with an overdue book. Including yours.", cleared: "The Lantern Harbour goes dark. Quiet tide.",
     weights: { patron: 1.3, golem: 1.3 }, enemyTypes: { eel: 1.1, boat: 1.2 }, unlockShift: 6, eliteBonus: 0.14, eliteCap: 0.42, budgetBoost: 1.14, gapMult: 0.66, floorHue: 198, rug: '#0e2c36' },
   // ---- v1.20.0: wing 16. No `boss` field: its room 9 is the usual tome boss, with this wing's bossTier.
-  { act: 2, id: 'reservoir', shapes: ['causeway', 'pillars', 'islands'], icon: '💧', name: 'The Reservoir', blurb: 'Still water, deep shelves, and boats that never stop circling.',
+  { act: 2, id: 'reservoir', editions: ['hardback', 'bound'], shapes: ['causeway', 'pillars', 'islands'], icon: '💧', name: 'The Reservoir', blurb: 'Still water, deep shelves, and boats that never stop circling.',
     intro: "The reservoir is full. So is your reading list.", taunt: "Every overdue book ends up here. Eventually. At the bottom.", cleared: "The Reservoir settles. The water keeps your secrets.",
     weights: { golem: 1.3, patron: 1.3, worm: 1.1 }, enemyTypes: { eel: 1.2, boat: 1.2 }, unlockShift: 6, eliteBonus: 0.14, eliteCap: 0.42, budgetBoost: 1.12, gapMult: 0.64, floorHue: 202, rug: '#0c2830' },
 ];

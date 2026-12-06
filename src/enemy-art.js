@@ -443,7 +443,11 @@ const GLYPH = {
   annotated: 'M-3.6 0.8 q1.2 -2.8 2.4 0 t2.4 0 t2.4 0',
   duedate: 'M-1.6 -3.6 h3.2 v2.2 h-3.2z M-3.6 -0.6 h7.2 v2.6 h-7.2z',
   overdue: 'M-3.4 0 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 M0 -2 v2 h1.8',
+  // v1.22.0 (same mock-up). Hardback's two dots are drawn by hand (one per pip, so a lost pip shows hollow).
+  bound: 'M-3.6 0 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 M1.2 0 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 M-1.2 0 h2.4',
+  damp: 'M0 -3.6 C1.9 -1.1 2.6 0.4 2.6 1.1 A2.6 2.6 0 0 1 -2.6 1.1 C-2.6 0.4 -1.9 -1.1 0 -3.6Z',
 };
+const PIP_X = [-1.8, 1.8];   // Hardback pip centres (radius 1.4)
 export const PIE_STEPS = 12;
 export const pieStep = (fill) => Math.max(0, Math.min(PIE_STEPS, Math.round(fill * PIE_STEPS)));
 function badgeSprite(edition, step) {
@@ -454,17 +458,32 @@ function badgeSprite(edition, step) {
       g.fillStyle = 'rgba(255,143,160,0.6)'; g.beginPath(); g.moveTo(0, 0);
       g.arc(0, 0, 3.4, -Math.PI / 2, -Math.PI / 2 + TAU * (step / PIE_STEPS)); g.closePath(); g.fill();
     }
+    if (edition === 'hardback') {   // `step` = pips left (0..2): a lost pip is an empty ring
+      g.strokeStyle = BADGE.glyph; g.fillStyle = BADGE.glyph; g.lineWidth = 0.9;
+      PIP_X.forEach((x, i) => { g.beginPath(); g.arc(x, 0, 1.4, 0, TAU); if (i < step) g.fill(); else g.stroke(); });
+      return;
+    }
     g.strokeStyle = BADGE.glyph; g.lineWidth = 0.9; g.stroke(new Path2D(GLYPH[edition]));
   });
 }
 /** Draw the badge above the head (`top` = y offset of the head's top, already scaled). Elites sit higher so it never touches the crown. */
 function drawBadge(ctx, e, top) {
-  const step = e.edition === 'overdue' ? pieStep(e.tripped ? 1 : Math.min(1, (e.edT || 0) / 6)) : 0;
+  const step = e.edition === 'overdue' ? pieStep(e.tripped ? 1 : Math.min(1, (e.edT || 0) / 6)) : e.edition === 'hardback' ? Math.max(0, Math.min(2, e.pips ?? 2)) : 0;
   const c = badgeSprite(e.edition, step);
   const k = 1.05 * (e.vs || 1);   // 5.5 px disc radius at 1x
   const y = e.y + top - (e.elite ? 19 : 8) * (e.vs || 1) * (e.size || 1) - 2;
   const flash = e.edition === 'overdue' && e.tripped && e.flash > 0;
   ctx.drawImage(flash ? white(c) : c, e.x - c.half * k, y - c.half * k, c.half * 2 * k, c.half * 2 * k);
+}
+
+/** Damp puddle decal: one cached dark-blue circle with a lighter rim (v1.22.0). Drawn scaled to the puddle's radius. */
+export const PUDDLE_HALF = 16;
+export function puddleSprite() {
+  return spr('puddle', PUDDLE_HALF, (g) => {
+    g.fillStyle = 'rgba(30,70,130,0.75)'; g.beginPath(); g.ellipse(0, 0, 14, 11, 0, 0, TAU); g.fill();
+    g.strokeStyle = 'rgba(150,205,255,0.8)'; g.lineWidth = 1.4; g.beginPath(); g.ellipse(0, 0, 14, 11, 0, 0, TAU); g.stroke();
+    g.strokeStyle = 'rgba(190,230,255,0.5)'; g.lineWidth = 0.9; g.beginPath(); g.ellipse(-3, -2, 5, 3, 0, 3.4, 5.6); g.stroke();   // a glint
+  });
 }
 
 /** Every worm is ONE tube (outline pass, body pass, joint bands) instead of a row of circles. Call before the enemy loop. */

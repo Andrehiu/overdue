@@ -34,7 +34,8 @@ export function waveBudget(w) {
  *   eliteChance chance each enemy (not worms) spawns as an elite
  *   edition     story only: {pool, rate, rng, surcharge} (src/editions.js). Eligible enemies roll an Edition from their OWN rng (the
  *               main rng is never touched, so rooms without Editions and endless compose exactly as before). Elites always carry
- *               one. An Edition enemy costs +surcharge of its type cost, and only rolls if the budget covers that.
+ *               one. An Edition enemy costs +surcharge of its type cost, and only rolls if the budget covers that. Bound Together makes a pair
+ *               (`pair: 1` then `pair: 2`, same type and time; an elite's partner is a normal one, except in the all-elite room) and pays for both.
  */
 export function composeWave(wave, rng, opts = {}) {
   const boss = opts.boss ?? isBossWave(wave);
@@ -60,7 +61,11 @@ export function composeWave(wave, rng, opts = {}) {
       let cost = def.cost;
       if (ed && isEligible(def.type)) {
         const want = s.elite || ed.rng.chance(ed.rate), id = ed.rng.pick(ed.pool);   // always draw both: the stream stays aligned
-        if (want && budget >= def.cost * (1 + ed.surcharge) - 1e-9) { s.edition = id; cost = def.cost * (1 + ed.surcharge); }
+        const unit = def.cost * (1 + ed.surcharge), need = id === 'bound' ? 2 * unit : unit;   // Bound Together spawns a PAIR: 2 enemies, a surcharge on each
+        if (want && budget >= need - 1e-9) {
+          s.edition = id; cost = need;
+          if (id === 'bound') { s.pair = 1; spawns.push(s); spawns.push({ type: def.type, t: s.t, edition: 'bound', pair: 2, ...(opts.eliteChance >= 1 && def.type !== 'worm' ? { elite: true } : {}) }); budget -= cost; continue; }   // partner: same type, same time
+        }
       }
       spawns.push(s);
       budget -= cost;
