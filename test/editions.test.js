@@ -218,3 +218,16 @@ test('new Editions never roll on ineligible types (water enemies, coins, bosses)
   for (const wing of [4, 5, 11, 12, 15, 16]) for (let r = 1; r <= roomsIn(wing); r++) for (let seed = 1; seed <= 5; seed++)
     for (const s of composeRoom(wing, r, new Rng(seed), difficulty(wing, r), new Rng(seed + 50)).spawns) if (s.edition) assert.ok(ELIGIBLE.includes(s.type), `${s.type} in wing ${wing}`);
 });
+
+test('Hardback: a critical direct hit breaks every pip at once (no damage); a bounced crit still glances', () => {
+  const e = hardbackInit({ edition: 'hardback' });
+  assert.equal(hardbackHit(e, true, true), 'glance'); assert.equal(e.pips, 2);
+  assert.equal(hardbackHit(e, false, true), 'block'); assert.equal(e.pips, 0, 'all pips gone');
+  hardbackStep(e, 0.3);
+  assert.equal(hardbackHit(e, false, false), 'pass');
+  const f = hardbackInit({ edition: 'hardback' }); f.pips = 1;
+  assert.equal(hardbackHit(f, false, true), 'block'); assert.equal(f.pips, 0);
+  const g = hardbackInit({ edition: 'hardback' });
+  hardbackHit(g, false, false);
+  assert.equal(hardbackHit(g, false, true), 'block'); assert.equal(g.pips, 1, 'inside the grace a crit is just absorbed');
+});

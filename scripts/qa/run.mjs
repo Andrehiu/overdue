@@ -1445,6 +1445,7 @@ async function editionsFlow() {
     });
     record(area, 'Bound Together: the two enemies are the same type and linked to each other', info.n >= 1 && info.linked && info.same, JSON.stringify(info));
     await shot(page, 'editions-wing5-tether'); await crop('editions-tether-closeup', info.mx, info.my, 60);
+    { const bp = await page.evaluate(() => { const O = __overdue, e = O.tethers()[0].e, m = e.mate; e.x = O.W / 2 + 60; e.y = O.H / 2 - 30; m.x = e.x - 70; m.y = e.y + 10; return { x: e.x, y: e.y }; }); await page.waitForTimeout(150); await crop('editions-bound-badge-closeup', bp.x, bp.y - 14, 40); }
     const hit = await page.evaluate(() => {
       const O = __overdue, a = O.tethers()[0].e, b = a.mate; a.stun = b.stun = 1e9;
       O.player.hp = 3; O.player.inv = 0; O.player.x = (a.x + b.x) / 2; O.player.y = (a.y + b.y) / 2;
@@ -1485,6 +1486,7 @@ async function editionsFlow() {
     await shot(page, 'editions-wing11-puddles');
     const pu = await page.evaluate(() => __overdue.puddles[0] ? { x: __overdue.puddles[0].x, y: __overdue.puddles[0].y } : null);
     if (pu) await crop('editions-puddle-closeup', pu.x, pu.y, 60);
+    if (pu) { await page.evaluate((pu) => { const O = __overdue; O.player.x = pu.x; O.player.y = pu.y; }, pu); await page.waitForTimeout(150); await crop('editions-puddle-under-player', pu.x, pu.y, 60); }
     const slow = await page.evaluate(() => {
       const O = __overdue; O.killAll(); O.freeze(true);
       const run = (withPuddles) => {

@@ -82,15 +82,16 @@ export const HARDBACK = { pips: 2, regrow: 4, grace: 0.25 };
 export const hardbackInit = (e) => { e.pips = HARDBACK.pips; e.pipT = 0; e.pipGrace = 0; return e; };
 /**
  * A hit lands on `e`. Returns 'pass' (damage goes through), 'block' (a pip broke or the hit was absorbed) or 'glance' (indirect hit on armour).
- * Any hit restarts the regrow clock.
+ * Any hit restarts the regrow clock. A critical DIRECT hit (`crit`) breaks all remaining pips at once; a bounced / pierced crit still glances.
  */
-export function hardbackHit(e, indirect) {
+export function hardbackHit(e, indirect, crit = false) {
   if (e.edition !== 'hardback') return 'pass';
   e.pipT = 0;
   if ((e.pips || 0) <= 0) return 'pass';
   if (indirect) return 'glance';
   if (e.pipGrace > 0) return 'block';
-  e.pips--; e.pipGrace = HARDBACK.grace;
+  e.pips = crit ? 0 : e.pips - 1;   // a critical direct hit breaks every remaining pip at once (still no damage)
+  e.pipGrace = HARDBACK.grace;
   return 'block';
 }
 /** Advance the regrow clock; returns true on the frame a pip grows back. */

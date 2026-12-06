@@ -1990,7 +1990,7 @@ function damageEnemy(e, dmg, kx, ky, crit, src = 'other', indirect = false) {
   if (e.under) return false;   // a submerged Ink Eel can't be hurt by anything (books, orbit, cat, ink, SHHH)
   if (e.trans > 0) { bossImmune(e); return false; }   // boss is mid-transformation
   if (e.edition === 'hardback') {
-    const r = hardbackHit(e, indirect);
+    const r = hardbackHit(e, indirect, crit && src !== 'dash');   // (a dash always counts as a crit for its damage number, but it only breaks one pip)
     if (r !== 'pass') {
       e.flash = 0.09;
       if (r === 'glance') burst(e.x, e.y - e.r * 0.4, 3, ['#ffffff', '#ff8fa0'], 80, 0.18);   // a small spark: it bounced off the cover
@@ -2628,6 +2628,7 @@ function render() {
 
   for (const t of telegraphs) drawTelegraph(t);
   for (const k of pickups) drawPickup(k);
+  for (const s of puddles) drawPuddle(s);   // floor decals: under every enemy, the player and the lighting (v1.22.0)
   for (const e of enemies) { if (isWaterType(e.type)) continue; const k = shadowK(e); ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(e.x + 3, e.y + e.r * 0.8, e.r * 0.9 * k, e.r * 0.4 * k, 0, 0, TAU); ctx.fill(); }
   drawWorms(ctx, enemies);
   for (let i = enemies.length - 1; i >= 0; i--) drawEnemy(enemies[i]);
@@ -2645,7 +2646,7 @@ function render() {
   drawParticles();
 
   if (settings.lights) renderLights();
-  for (const s of puddles) drawPuddle(s);   // Damp puddles and Bound Together tethers (v1.22.0): hazards, so above the dark overlay like the stamps
+  // Damp puddles are on the floor layer (drawn before the enemies); Bound Together tethers are hazards, so above the dark overlay like the stamps
   for (const e of enemies) if (e.lead && tethered(e)) drawTether(e, e.mate);
   for (const s of stamps) drawStamp(s);   // above the dark overlay on purpose: a hazard must read at a glance (lighting itself unchanged)
 
@@ -2860,7 +2861,7 @@ const TETHER_BREAK = TETHER.breakAfter;
 /** Damp puddle: the cached sprite, fading over its last 0.5 s. */
 function drawPuddle(s) {
   const c = puddleSprite(), k = PUDDLE.r / 14, fade = Math.min(1, (PUDDLE.life - s.t) / 0.5);
-  ctx.globalAlpha = Math.max(0, fade);
+  ctx.globalAlpha = Math.max(0, fade) * 0.7;
   ctx.drawImage(c, s.x - PUDDLE_HALF * k, s.y - PUDDLE_HALF * k, PUDDLE_HALF * 2 * k, PUDDLE_HALF * 2 * k);
   ctx.globalAlpha = 1;
 }
