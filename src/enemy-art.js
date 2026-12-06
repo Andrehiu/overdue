@@ -343,6 +343,7 @@ export function drawEnemy(ctx, e, env) {
   let lift = 0;
   ctx.save(); ctx.translate(e.x, e.y);
   if (e.vs > 1) ctx.scale(e.vs, e.vs);   // story rooms: 20% bigger (hitbox scaled in main.js)
+  if (e.size) ctx.scale(e.size, e.size);   // Annotated copies: 60% size (hitbox scaled in main.js)
   if (e.stun > 0) ctx.rotate(Math.sin(e.t * 20) * 0.15);
   switch (type) {
     case 'bunny':
@@ -429,8 +430,41 @@ export function drawEnemy(ctx, e, env) {
   ctx.restore();
   if (e.elite && !(type === 'eel' && e.ph !== 'up')) { // crown stays upright, perched on the top of the own silhouette
     const c = crownSprite();
-    ctx.drawImage(c, e.x - c.half, e.y + (lift - set.top - 7) * (e.vs || 1) - c.half, c.half * 2, c.half * 2);
+    ctx.drawImage(c, e.x - c.half, e.y + (lift - set.top - 7) * (e.vs || 1) * (e.size || 1) - c.half, c.half * 2, c.half * 2);
   }
+  if (e.edition && !(type === 'eel')) drawBadge(ctx, e, (lift - set.top) * (e.vs || 1) * (e.size || 1));
+}
+
+// ---------------------------------------------------------------- Edition badges (v1.21.0, style A+C)
+// A dark disc with a pink glyph floating above the head; Overdue's clock pie fills over its 6 s. Enemy hues only (pink/red). Cached like the other sprites.
+// Glyph paths come from the owner-picked mock-up (12x12 view box, disc radius 5.4).
+const BADGE = { disc: '#1b0b10', rim: '#ff6b81', glyph: '#ff8fa0', half: 6.5 };
+const GLYPH = {
+  annotated: 'M-3.6 0.8 q1.2 -2.8 2.4 0 t2.4 0 t2.4 0',
+  duedate: 'M-1.6 -3.6 h3.2 v2.2 h-3.2z M-3.6 -0.6 h7.2 v2.6 h-7.2z',
+  overdue: 'M-3.4 0 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 M0 -2 v2 h1.8',
+};
+export const PIE_STEPS = 12;
+export const pieStep = (fill) => Math.max(0, Math.min(PIE_STEPS, Math.round(fill * PIE_STEPS)));
+function badgeSprite(edition, step) {
+  return spr(`badge:${edition}:${step}`, BADGE.half, (g) => {
+    g.fillStyle = BADGE.disc; g.strokeStyle = BADGE.rim; g.lineWidth = 0.6;
+    g.beginPath(); g.arc(0, 0, 5.4, 0, TAU); g.fill(); g.stroke();
+    if (edition === 'overdue' && step > 0) {   // the clock face fills like a pie
+      g.fillStyle = 'rgba(255,143,160,0.6)'; g.beginPath(); g.moveTo(0, 0);
+      g.arc(0, 0, 3.4, -Math.PI / 2, -Math.PI / 2 + TAU * (step / PIE_STEPS)); g.closePath(); g.fill();
+    }
+    g.strokeStyle = BADGE.glyph; g.lineWidth = 0.9; g.stroke(new Path2D(GLYPH[edition]));
+  });
+}
+/** Draw the badge above the head (`top` = y offset of the head's top, already scaled). Elites sit higher so it never touches the crown. */
+function drawBadge(ctx, e, top) {
+  const step = e.edition === 'overdue' ? pieStep(e.tripped ? 1 : Math.min(1, (e.edT || 0) / 6)) : 0;
+  const c = badgeSprite(e.edition, step);
+  const k = 1.05 * (e.vs || 1);   // 5.5 px disc radius at 1x
+  const y = e.y + top - (e.elite ? 19 : 8) * (e.vs || 1) * (e.size || 1) - 2;
+  const flash = e.edition === 'overdue' && e.tripped && e.flash > 0;
+  ctx.drawImage(flash ? white(c) : c, e.x - c.half * k, y - c.half * k, c.half * 2 * k, c.half * 2 * k);
 }
 
 /** Every worm is ONE tube (outline pass, body pass, joint bands) instead of a row of circles. Call before the enemy loop. */

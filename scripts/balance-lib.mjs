@@ -45,13 +45,13 @@ export function pickPerk(choices, ban = []) {
 /**
  * Pick a move direction. Samples 16 headings; each costs the threat pressure at the spot a short step ahead
  * (enemies, plus enemy pages predicted a moment forward), a wall/shelf penalty and a corner penalty.
- * state: { x, y, threats: [{x, y, vx, vy, w}], rings?: [{x, y, r, speed, width, max}], hug?: px, pull?: {list, k}, isSolid(x, y), W, H, prev: {x, y} | null }
+ * state: { x, y, threats: [{x, y, vx, vy, w}], rings?: [{x, y, r, speed, width, max}], stamps?: [{x, y, r}] (Due Date rings), hug?: px, pull?: {list, k}, isSolid(x, y), W, H, prev: {x, y} | null }
  * Returns a unit vector, or {x:0, y:0} to hold position when nothing is close.
  */
 export function chooseMove(s) {
   const near = s.threats.filter((t) => Math.hypot(t.x - s.x, t.y - s.y) < 330);
   const cx = s.W / 2, cy = s.H / 2;
-  const ringsNear = (s.rings || []).some((g) => Math.hypot(g.x - s.x, g.y - s.y) < g.max + 40);
+  const ringsNear = (s.rings || []).some((g) => Math.hypot(g.x - s.x, g.y - s.y) < g.max + 40) || (s.stamps || []).some((m) => Math.hypot(m.x - s.x, m.y - s.y) < m.r + 70);
   if (!near.length && !ringsNear) {
     // Nobody close: drift back toward the middle so we never sit in a corner.
     const d = Math.hypot(cx - s.x, cy - s.y);
@@ -77,6 +77,8 @@ export function chooseMove(s) {
       const rr = Math.min(g.max || 1e9, g.r + g.speed * 0.4), gap = Math.abs(Math.hypot(qx - g.x, qy - g.y) - rr) - (g.width / 2 + 16);
       if (gap < 0) cost += 5 + 0.1 * -gap;
     }
+    // Due Date stamp rings (v1.21.0): step out of any ring that is about to go off (we end the step outside its radius + our body).
+    for (const m of s.stamps || []) { const dd = Math.hypot(qx - m.x, qy - m.y); if (dd < m.r + 14) cost += 8 + 0.15 * (m.r + 14 - dd); }
     // Stay out of corners: penalise ending up close to the outer wall, more so near two walls at once.
     const ex = Math.min(qx, s.W - qx), ey = Math.min(qy, s.H - qy);
     const px = ex < 70 ? (70 - ex) / 70 : 0, py = ey < 70 ? (70 - ey) / 70 : 0;

@@ -18,6 +18,7 @@ import { isStatusSource, canProc, procChance, freeze, chillFactor, applyChill, a
 import { BURST, shadowK, drawEnemy as drawArtEnemy, drawWorms, drawHarbourmaster } from './enemy-art.js';
 import { HM, newHarbour, harbourStep, harbourPhase, wallPages, contactRadius, laneYs } from './harbour.js';
 import { SoundEngine } from './audio.js';
+import { editionName, isEligible, EDITIONS, splits, splitHp, SPLIT, STAMP, MAX_STAMPS, stampStep, inStamp, overdueStep, OVERDUE } from './editions.js';
 import { actOf, WINGS_PER_ACT, WINGS, roomsIn, bossRoom, eliteRoom, SURVIVE_SECONDS, curveRoom, difficulty, composeRoom, layoutSeed, roomShape, roomReward } from './story.js';
 import { DOORS, soleDoor, doorOffer, applyDoor, doorReward, mysteryPrize, rarePick } from './doors.js';
 import { GUIDE_FLAG, UNLOCK_FLAG, MENUS, unlockToast, hasPlayed, unlockedMenus, newUnlocks, shouldGuide, GUIDE_BEATS, guidePrompt, WHATS_NEW, whatsNewAction, whatsNewFlag, badgeFlag, badgedCards } from './newplayer.js';
@@ -336,7 +337,7 @@ let flow = null, flowCell = -1, flowT = 0;
 let bg = null;
 let rng = new Rng(1);
 let spawnQueue = [];
-const enemies = [], books = [], hazards = [], rings = [], particles = [], texts = [], pickups = [], telegraphs = [], flashes = [];
+const enemies = [], books = [], hazards = [], rings = [], particles = [], texts = [], pickups = [], telegraphs = [], flashes = [], stamps = [];   // stamps: Due Date rings (v1.21.0)
 
 function makePlayer() {
   return { x: W / 2, y: H / 2, vx: 0, vy: 0, r: 11, hp: 5, aim: 0, fireT: 0, dashT: 0, dashCd: 0, dashStock: 1, throws: 0, streak: 0, amnesty: false, dx: 1, dy: 0, revives: 0,
@@ -385,7 +386,7 @@ function startRun(mode = 'endless', wing = 1, opts = {}) {
 }
 
 function clearWorld() {
-  for (const arr of [enemies, books, hazards, rings, telegraphs, pickups, particles, texts, flashes, cats]) arr.length = 0;
+  for (const arr of [enemies, books, hazards, rings, telegraphs, pickups, particles, texts, flashes, cats, stamps]) arr.length = 0;
   spawnQueue = [];
   game.boss = null; game.bannerT = 0; bannerQueue.length = 0;
 }
@@ -402,7 +403,7 @@ function startWave(n) {
   flowCell = -1;
   player.x = W / 2; player.y = H / 2; player.vx = player.vy = 0;
   if (n !== 1) game.guide = null;
-  spawnQueue = game.guide ? [] : (isStory() ? composeRoom(game.wingN, n, rng, game.diff) : composeWave(n, rng)).spawns;   // guided room: beats add their own spawns
+  spawnQueue = game.guide ? [] : (isStory() ? composeRoom(game.wingN, n, rng, game.diff, new Rng(hashString(`editions:${game.seed}:${game.wingN}:${n}`))) : composeWave(n, rng)).spawns;   // guided room: beats add their own spawns
   game.waveT = 0; game.noHitWave = true; game.boss = null;
   game.surviveT = isSurvive() ? SURVIVE_SECONDS : 0;
   game.ammo = pickBook(); game.ammoT = 0;
@@ -471,7 +472,7 @@ function waveCleared() {
   game.wingCleared = wingDone;
   sound.play('wave');
   for (const h of hazards) burst(h.x, h.y, 3, ['#ff6b6b', '#fff'], 60, 0.3);
-  hazards.length = 0; rings.length = 0;
+  hazards.length = 0; rings.length = 0; stamps.length = 0;
   game.state = 'waveclear';
   game.clearT = wingDone ? 2.6 : 1.8;
   // Vacuum up leftover pickups for convenience.
@@ -1060,7 +1061,7 @@ function updateSpawning(dt) {
     // Water enemies spawn on water; in a room without water they swap for a dry enemy of about the same cost.
     const type = isWaterType(s.type) && !hasWater(arena) ? DRY_SWAP[s.type] : s.type;
     const p = type === 'boss' ? (arena.shape === 'harbour' ? { x: W / 2, y: laneYs(H, CELL)[0] + 40 } : { x: W / 2, y: 130 }) : isWaterType(type) ? (waterSpawn(arena.water, COLS, ROWS, CELL, player.x, player.y) || spawnPoint()) : spawnPoint();
-    telegraphs.push({ type, x: p.x, y: p.y, t: 0, dur: type === 'boss' ? 1.6 : 0.85, elite: !!s.elite });
+    telegraphs.push({ type, x: p.x, y: p.y, t: 0, dur: type === 'boss' ? 1.6 : 0.85, elite: !!s.elite, edition: isEligible(type) ? s.edition : undefined });
     sound.play('spawn');
   }
   for (let i = telegraphs.length - 1; i >= 0; i--) {
@@ -1068,17 +1069,17 @@ function updateSpawning(dt) {
     tg.t += dt;
     if (tg.t >= tg.dur) {
       telegraphs.splice(i, 1);
-      materialise(tg.type, tg.x, tg.y, tg.elite, tg.boat);
+      materialise(tg.type, tg.x, tg.y, tg.elite, tg.boat, tg.edition);
     }
   }
 }
 
-function materialise(type, x, y, elite = false, fromBoat = false) {
+function materialise(type, x, y, elite = false, fromBoat = false, edition) {
   if (type !== 'boss' && !isWaterType(type)) { x += (Math.random() - 0.5) * 8; y += (Math.random() - 0.5) * 8; }
   burst(x, y, 14, elite ? ['#ffd54a', '#fff'] : ['#b48cff', '#fff'], 120, 0.5);
   if (type === 'worm') {
     const headHp = game.diff ? 4 * (1 + curveRoom(game.wave, game.wingN) * 0.08) * (1 + 0.22 * (game.wingN - 1)) : 4 * (1 + game.wave * 0.08);
-    let prev = makeEnemy('worm', x, y, { hp: Math.round(headHp), head: true });
+    let prev = makeEnemy('worm', x, y, { hp: Math.round(headHp), head: true, ...(edition ? { edition } : {}) });
     prev.maxHp = prev.hp;
     for (let i = 0; i < 6; i++) prev = makeEnemy('worm', x, y, { leader: prev });
   } else if (type === 'boss') {
@@ -1101,7 +1102,17 @@ function materialise(type, x, y, elite = false, fromBoat = false) {
     e.hd = Math.random() * TAU; e.hdT = 0; e.wx = e.x; e.wy = e.y;
     if (type === 'eel') eelInit(e); else boatInit(e);
     if (!codex.seen.has(`enemy:${type}`)) { codex.seen.add(`enemy:${type}`); saveCodex(); }
-  } else makeEnemy(type, x, y, { ...(elite ? { elite: true } : {}), ...(fromBoat ? { boat: true } : {}) });
+  } else makeEnemy(type, x, y, { ...(elite ? { elite: true } : {}), ...(fromBoat ? { boat: true } : {}), ...(edition ? { edition } : {}) });
+  if (edition) editionTip(edition);
+}
+
+/** v1.21.0: the first time a player meets each Edition, a one-line tip (once per player, same store as the other tips). */
+function editionTip(id) {
+  const tip = EDITIONS[id]?.tip, flag = `edition-${id}`;
+  if (!tip || tipSeen(flag) || game.state !== 'playing') return;
+  markTip(flag);
+  const room = game.wave;
+  setTimeout(() => { if (game.state === 'playing' && game.wave === room) toast(`🏷️ ${tip}`, 3400, true); }, 600);
 }
 
 // ======================================================================
@@ -1159,6 +1170,7 @@ function step(dt) {
   updateCats(sdt);
   updateHazards(sdt);
   updateRings(sdt);
+  updateStamps(sdt);
   updatePickups(sdt);
   updateParticles(sdt);
 
@@ -1709,6 +1721,7 @@ function updateEnemies(dt) {
     e.t += dt;
     e.flash = Math.max(0, e.flash - dt);
     e.orbitHit = Math.max(0, e.orbitHit - dt);
+    if (e.edition === 'overdue' && game.state === 'playing' && overdueStep(e, dt)) { e.speed *= OVERDUE.speedMult; e.flash = 0.3; burst(e.x, e.y, 8, ['#ffffff', '#ff8fa0'], 110, 0.35); sound.play('spawn'); }   // Overdue: +50% speed after 6 s, once
     if (e.inkT > 0 || e.chillT > 0 || e.staticT > 0 || e.frozenT > 0) { tickStatus(e, dt); if (e.dead) continue; }
     if (e.elite || e.type === 'boss') { const bossy = e.type === 'boss'; if (bossy) sm.bossSec += dt; else sm.eliteSec += dt; if (e.frozenT > 0) { if (bossy) sm.bossFrozenSec += dt; else sm.eliteFrozenSec += dt; } }
     // Knockback decays
@@ -1999,6 +2012,7 @@ function killEnemy(e, src = 'other') {
   if (e.type === 'coin') { game.fines += 1; floatText(e.x, e.y - 12, '+1 🪙', '#ffd54a', 12, 0.7); }
   // From wing 4, elites burst into a ring of pages as they go down: don't stand on them.
   if (e.elite && game.diff && game.diff.deathBurst && game.state === 'playing') { hazPat = 'page:elite-burst'; radial(e.x, e.y, game.diff.deathBurst, 120, Math.random() * TAU); }
+  if (e.edition && game.state === 'playing' && src !== 'cleanup') editionDeath(e);   // (debug killAll must not spawn copies / stamps)
   if (e.type === 'golem') {
     for (let i = 0; i < 4; i++) { const a = (i / 4) * TAU; const c = makeEnemy('coin', e.x + Math.cos(a) * 14, e.y + Math.sin(a) * 14); c.vx = Math.cos(a) * 200; c.vy = Math.sin(a) * 200; }
     shake(0.3);
@@ -2018,6 +2032,29 @@ function killEnemy(e, src = 'other') {
     const r = Math.random();
     if (r < 0.035 && player.hp < stats.maxHp) pickups.push({ type: 'heart', x: e.x, y: e.y, t: 0, life: 10 });
     else if (r < 0.06) pickups.push({ type: 'coffee', x: e.x, y: e.y, t: 0, life: 10 });
+  }
+}
+
+/** v1.21.0 Editions on death: Annotated splits into 2 small copies (which never split), Due Date drops a stamp ring. */
+function editionDeath(e) {
+  if (splits(e)) {
+    for (let i = 0; i < SPLIT.count; i++) {
+      const a = (i / SPLIT.count) * TAU + Math.random() * 0.8;
+      const c = makeEnemy(e.type, e.x + Math.cos(a) * 6, e.y + Math.sin(a) * 6, { copy: true, ...(e.type === 'worm' ? { head: true } : {}) });
+      c.hp = c.maxHp = splitHp(e.maxHp); c.r = Math.round(e.r * SPLIT.size * 10) / 10; c.size = SPLIT.size; c.score = Math.round(e.score * 0.25);
+      c.vx = Math.cos(a) * 220; c.vy = Math.sin(a) * 220;
+    }
+  } else if (e.edition === 'duedate' && stamps.length < MAX_STAMPS) stamps.push({ x: e.x, y: e.y, t: 0, done: false });
+}
+function updateStamps(dt) {
+  for (let i = stamps.length - 1; i >= 0; i--) {
+    const s = stamps[i];
+    if (stampStep(s, dt)) {
+      burst(s.x, s.y, 14, ['#ff6b81', '#ffffff'], 160, 0.4); shake(0.15); sound.play('ring');
+      if (game.state === 'playing' && inStamp(s, player.x, player.y, -player.r * 0.3)) hurtPlayer(s.x, s.y, 'stamp');
+      for (const en of enemies) if (!en.dead && !en.under && en.type !== 'boss' && inStamp(s, en.x, en.y)) damageEnemy(en, stats.damage, 0, 0, false, 'other');
+    }
+    if (s.done) stamps.splice(i, 1);
   }
 }
 
@@ -2055,7 +2092,7 @@ function hurtPlayer(sx, sy, src = 'other', elite = false) {
   if (p.hp <= 0 && p.revives > 0) {
     // Second Wind (Renovation): back up with 2 hearts, and the room's pages are swept away.
     p.revives--; p.hp = Math.min(2, stats.maxHp); p.inv = 2.2;
-    hazards.length = 0; rings.length = 0;
+    hazards.length = 0; rings.length = 0; stamps.length = 0;
     banner('SECOND WIND', 'Back on your feet');
     burst(p.x, p.y, 40, ['#ffd54a', '#fff'], 260, 0.8); sound.play('upgrade');
     rings.push({ x: p.x, y: p.y, r: 10, max: 200, speed: 600, friendly: true, life: 1 });
@@ -2548,6 +2585,7 @@ function render() {
   if (game.boss && game.boss.harbour) drawHarbourTells(game.boss);
   drawHazards();
   for (const g of rings) drawRing(g);
+  for (const s of stamps) drawStamp(s);
   if (zaps.length) drawZaps();
   drawParticles();
 
@@ -2748,6 +2786,14 @@ function drawHarbourTells(e) {
   if (h.mode === 'windup') { ctx.strokeStyle = 'rgba(255,60,60,0.7)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(e.x + Math.cos(h.cAim) * 700, e.y + Math.sin(h.cAim) * 700); ctx.stroke(); }
 }
 
+/** Due Date stamp: the spawn telegraph look (shrinking ring + filling disc) in the Edition pink, with the radius it will really hit. */
+function drawStamp(s) {
+  const k = clamp(s.t / STAMP.dur, 0, 1), r = STAMP.r;
+  ctx.strokeStyle = `rgba(255,107,129,${0.35 + k * 0.6})`; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(s.x, s.y, r, 0, TAU); ctx.stroke();
+  ctx.fillStyle = `rgba(255,107,129,${k * 0.38})`; ctx.beginPath(); ctx.arc(s.x, s.y, r * k, 0, TAU); ctx.fill();
+  if (k > 0.8 && Math.sin(s.t * 60) > 0) { ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.beginPath(); ctx.arc(s.x, s.y, r, 0, TAU); ctx.stroke(); }
+}
 function drawTelegraph(t) {
   const k = t.t / t.dur;
   const r = t.type === 'boss' ? 46 : 16;
@@ -3261,6 +3307,7 @@ function renderStory() {
   $('#wingInfo').textContent = selectedWing === 1
     ? `${roomsIn(1)} rooms · room ${eliteRoom(1)} is elite · a Rogue Author waits in room ${bossRoom(1)}`
     : `${roomsIn(selectedWing) !== roomsIn(1) ? `${roomsIn(selectedWing)} rooms · ` : ''}Enemies ×${d1.hpMult.toFixed(2)} tougher · ${Math.round(d1.eliteChance * 100)}% elites${d1.deathBurst ? ' · elites burst into pages' : ''}`;
+  if (def.editions && def.editions.length) $('#wingInfo').textContent += ` · Editions: ${def.editions.map(editionName).join(' · ')}`;   // v1.21.0
   $('#btnEnterWing').textContent = `▶ Enter ${def.name}`;
   $('#btnEnterWing').disabled = selectedWing > unlocked;
 }
@@ -3635,7 +3682,7 @@ requestAnimationFrame(frame);
 // Test hooks (only with ?debug) — used by the automated Playwright smoke test.
 if (DEBUG) {
   window.__overdue = {
-    game, get bg() { return bg; }, get arena() { return arena; }, get tester() { return tester; }, get cats() { return cats; }, grid: () => `${COLS}x${ROWS}`, get player() { return player; }, get rings() { return rings; }, counts: () => ({ books: books.length, hazards: hazards.length, rings: rings.length, particles: particles.length, texts: texts.length, flashes: flashes.length, enemies: enemies.length }), get stats() { return stats; }, ghostStat, enemies, get content() { return content; },
+    game, get bg() { return bg; }, get arena() { return arena; }, get tester() { return tester; }, get cats() { return cats; }, grid: () => `${COLS}x${ROWS}`, get player() { return player; }, get rings() { return rings; }, get stamps() { return stamps; }, stampR: STAMP.r, damageEnemy, counts: () => ({ books: books.length, hazards: hazards.length, rings: rings.length, particles: particles.length, texts: texts.length, flashes: flashes.length, enemies: enemies.length }), get stats() { return stats; }, ghostStat, enemies, get content() { return content; },
     fire, damageEnemy, orbiterPositions, consts: { STORY_ENEMY_SCALE, ORBIT_RADIUS, ORBIT_SCALE, BOSS_TRANS, MARGIN_SIDE, MARGIN_WIDE },   // QA only (v1.15.1 look & feel checks)
     get waterHunt() { return waterHunt; }, materialise, makeEnemy, freeze: (on) => { debugFreeze = !!on; }, startRun: (m, w) => startRun(m, w, { noGuide: true }), startWave, get guide() { return game.guide; }, tipsSeen: () => tips.seen.slice(), setSurviveT: (t) => { game.surviveT = t; }, killAll: () => { for (const e of [...enemies]) killEnemy(e, 'cleanup'); spawnQueue.length = 0; telegraphs.length = 0; },
     get progress() { return progress; }, setFines: (n) => { progress = { ...progress, fines: n }; saveProgress(); renderFineBadges(); },

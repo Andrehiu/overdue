@@ -70,7 +70,8 @@ function think(o, prev, human) {
   for (const e of o.enemies) if (!e.dead) threats.push({ x: e.x, y: e.y, vx: 0, vy: 0, r: e.r, w: WEIGHT[e.type] || 1 });
   for (const h of o.hazards) threats.push({ x: h.x, y: h.y, vx: h.vx, vy: h.vy, r: h.r, w: 1.6 });
   const rings = o.rings.filter((g) => { if (g.friendly) return false; if (g.noticed === undefined) g.noticed = Math.random() < RING_DODGE; return g.noticed; });   // people miss some rings
-  let mv = chooseMove({ x: p.x, y: p.y, threats, rings, hug: o.stats.orbiters ? HUG : 0, pull: o.stats.orbiters ? { list: o.enemies.filter((e) => !e.dead && e.type !== 'patron'), k: PULL } : null, isSolid: o.isSolid, W: o.W, H: o.H, prev });
+  const stamps = (o.stamps || []).filter((m) => { if (m.noticed === undefined) m.noticed = Math.random() < RING_DODGE; return m.noticed; }).map((m) => ({ x: m.x, y: m.y, r: o.stampR }));   // Due Date rings (v1.21.0): same "people miss some" rule
+  let mv = chooseMove({ x: p.x, y: p.y, threats, rings, stamps, hug: o.stats.orbiters ? HUG : 0, pull: o.stats.orbiters ? { list: o.enemies.filter((e) => !e.dead && e.type !== 'patron'), k: PULL } : null, isSolid: o.isSolid, W: o.W, H: o.H, prev });
   // Closest thing that will hit us: used for dashing, and to pick a direction if we would otherwise stand still.
   let nearest = null, nd = Infinity, close = 0, danger = false;
   for (const t of threats) {

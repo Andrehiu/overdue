@@ -7,7 +7,8 @@
 //   - room to room inside a wing (more enemies, tougher, faster, more elites, faster pages);
 //   - wing to wing at the same room (every multiplier steps up, new enemy mixes, bosses learn patterns).
 import { baseBudget, composeWave } from './waves.js';
-import { hashString } from './util.js';
+import { hashString, Rng } from './util.js';
+import { editionPlan } from './editions.js';
 
 // Act I wings are 7 rooms (elite 4, boss 7). Act II wings (11+) are 9 rooms (elite 5, boss 9), v1.16.1.
 // ROOMS_PER_WING / ELITE_ROOM / BOSS_ROOM are the Act I values; use roomsIn / eliteRoom / bossRoom(wing) for anything per wing.
@@ -41,6 +42,7 @@ const SURVIVE_ROOMS = { 1: [3], 2: [], 3: [5], 4: [6], 5: [6], 6: [], 7: [5], 8:
 /** 'clear' (kill everything) or 'survive' (stay alive SURVIVE_SECONDS). Deterministic per wing + room. */
 export const roomGoal = (wing, room) => ((SURVIVE_ROOMS[wing] || []).includes(room) ? 'survive' : 'clear');
 
+// editions (v1.21.0): the Editions this wing's enemies may carry (src/editions.js). Wings without the field have none yet (1.22.0 adds the rest).
 // eliteCap: a ceiling on the random-elite chance (default 0.5); wings 14-16 sit under it so late rooms aren't wall-to-wall elites (v1.17.0)
 // weights: enemy mix · unlockShift: enemy types arrive earlier · density: extra shelves per half
 // shapes: the room layouts this wing uses (see arena.js) · gapMult: < 1 means less breathing room between spawn groups · eliteBonus: extra elite chance
@@ -48,10 +50,10 @@ export const WINGS = [
   { act: 1, id: 'frontdesk', shapes: ['scatter', 'reading'], icon: '🛎️', name: 'Front Desk', blurb: 'Where every shift begins. Dust bunnies and overdue notices.',
     intro: "Clock in. The returns bin is growling.", taunt: "Your fines have fines now, dear.", cleared: "Front Desk quiet. The bell rings for no one.",
     weights: { golem: 0.6 }, floorHue: 25, rug: '#4a1622' },
-  { act: 1, id: 'children', shapes: ['pillars', 'scatter'], icon: '🧸', name: "Children's Wing", blurb: 'Small readers, big messes. Bunnies everywhere.',
+  { act: 1, id: 'children', editions: ['annotated'], shapes: ['pillars', 'scatter'], icon: '🧸', name: "Children's Wing", blurb: 'Small readers, big messes. Bunnies everywhere.',
     intro: "Story time is over. The bunnies didn't hear.", taunt: "I'm drawing outside the lines. And on YOU.", cleared: "Nap time, finally. Every last bunny.",
     weights: { bunny: 2.4, patron: 0.6 }, floorHue: 38, rug: '#1f3d5a' },
-  { act: 1, id: 'periodicals', shapes: ['aisles', 'scatter'], icon: '📰', name: 'Periodicals', blurb: 'Paper storms: swarms of overdue notices.',
+  { act: 1, id: 'periodicals', editions: ['duedate'], shapes: ['aisles', 'scatter'], icon: '📰', name: 'Periodicals', blurb: 'Paper storms: swarms of overdue notices.',
     intro: "Yesterday's news wants a word. Several thousand words.", taunt: "Breaking news: you're done.", cleared: "Periodicals filed. Even the crossword is solved.",
     weights: { notice: 2.6 }, gapMult: 0.9, floorHue: 18, rug: '#2c3a1d' },
   { act: 1, id: 'reference', shapes: ['reading', 'pillars'], icon: '📖', name: 'Reference Section', blurb: 'Loud patrons shout from behind the encyclopedias.',
@@ -60,10 +62,10 @@ export const WINGS = [
   { act: 1, id: 'stacks', shapes: ['aisles', 'maze'], icon: '📚', name: 'The Stacks', blurb: 'Tight aisles. Bookworms burrow between the shelves.',
     intro: "Aisles so long the bookworms brought snacks.", taunt: "I've read every book in here. Twice. Through the spine.", cleared: "The Stacks stand still. Mind the worm holes.",
     weights: { worm: 2.2 }, unlockShift: 1, density: 2, floorHue: 22, rug: '#4a3216' },
-  { act: 1, id: 'archive', shapes: ['maze', 'bridge'], icon: '🗄️', name: 'Archive', blurb: 'Late Fee Golems guard the old ledgers. Rich in fines.',
+  { act: 1, id: 'archive', editions: ['overdue'], shapes: ['maze', 'bridge'], icon: '🗄️', name: 'Archive', blurb: 'Late Fee Golems guard the old ledgers. Rich in fines.',
     intro: "The ledgers remember every unpaid fine. Every one.", taunt: "Your balance is overdue. Settle up.", cleared: "Archive audited. The books are balanced.",
     weights: { golem: 2.4 }, unlockShift: 3, floorHue: 210, rug: '#24324a' },
-  { act: 1, id: 'studyhall', shapes: ['pillars', 'aisles'], icon: '✏️', name: 'Study Hall', blurb: "Everyone's here, and nobody is quiet.",
+  { act: 1, id: 'studyhall', editions: ['annotated', 'overdue'], shapes: ['pillars', 'aisles'], icon: '✏️', name: 'Study Hall', blurb: "Everyone's here, and nobody is quiet.",
     intro: "Finals week. Nobody is quiet. Nobody.", taunt: "Sleep is for people who returned their books.", cleared: "Study Hall silent. Pencils down.",
     unlockShift: 3, gapMult: 0.85, floorHue: 28, rug: '#4a1f1f' },
   { act: 1, id: 'vault', shapes: ['reading', 'maze'], icon: '💎', name: 'Rare Books Vault', blurb: 'Elite collectors who fight back. Fines galore.',
@@ -72,7 +74,7 @@ export const WINGS = [
   { act: 1, id: 'maproom', shapes: ['pillars'], icon: '🗺️', name: 'Map Room', blurb: 'Wide open floor and nowhere to hide from the crowd.',
     intro: "Wide open floor. Nowhere to hide. Nowhere.", taunt: "You are here. Not for long.", cleared: "Map Room charted. You are, in fact, here.",
     unlockShift: 5, density: -1, gapMult: 0.8, floorHue: 160, rug: '#173d38' },
-  { act: 1, id: 'restricted', shapes: ['maze', 'bridge', 'aisles'], icon: '🔒', name: 'The Restricted Section', blurb: 'The last door. Everything that was banned is awake.',
+  { act: 1, id: 'restricted', editions: ['duedate', 'overdue'], shapes: ['maze', 'bridge', 'aisles'], icon: '🔒', name: 'The Restricted Section', blurb: 'The last door. Everything that was banned is awake.',
     intro: "The last door. Everything banned is awake.", taunt: "Every story ends. Yours ends overdue.", cleared: "The library sleeps. Shift complete. SHHH.",
     unlockShift: 5, eliteBonus: 0.07, gapMult: 0.85, floorHue: 0, rug: '#3d0d14' },
   // ---- Act II: The Sunken Stacks (v1.16.0). Wings 11-20 arrive in batches; this is the first.
@@ -159,9 +161,11 @@ export function threat(d) {
 }
 
 /** The spawn list for a story room. Layout seeds are fixed per wing+room; spawns vary with the run seed. `d` = difficulty with a door applied. */
-export function composeRoom(wing, room, rng, d = difficulty(wing, room)) {
+export function composeRoom(wing, room, rng, d = difficulty(wing, room), edRng = new Rng(hashString(`editions:${wing}:${room}`))) {
   const def = WINGS[wing - 1];
   const opts = { boss: d.kind === 'boss', weights: { ...def.weights, ...def.enemyTypes }, unlockShift: def.unlockShift || 0, gapMult: d.gapMult, eliteChance: d.eliteChance };
+  const plan = editionPlan(def, room, roomsIn(wing), edRng);   // v1.21.0 Editions: own seeded stream, so the main rng is untouched
+  if (plan) opts.edition = plan;
   const pos = curveRoom(room, wing);
   if (d.goal !== 'survive') return composeWave(pos, rng, { ...opts, budget: d.budget });
   // Survive: a rising siege. The total budget is split into three chunks weighted toward the end (20% / 30% / 50%),

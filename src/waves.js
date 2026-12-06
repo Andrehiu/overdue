@@ -1,3 +1,5 @@
+import { isEligible } from './editions.js';
+
 // Budget-based wave composer. Pure + seeded => every run with the same seed plays the same waves.
 
 export const ENEMY_TYPES = {
@@ -30,6 +32,9 @@ export function waveBudget(w) {
  *   unlockShift unlock enemy types this many waves earlier
  *   gapMult     scales the time between spawn groups (<1 = more pressure)
  *   eliteChance chance each enemy (not worms) spawns as an elite
+ *   edition     story only: {pool, rate, rng, surcharge} (src/editions.js). Eligible enemies roll an Edition from their OWN rng (the
+ *               main rng is never touched, so rooms without Editions and endless compose exactly as before). Elites always carry
+ *               one. An Edition enemy costs +surcharge of its type cost, and only rolls if the budget covers that.
  */
 export function composeWave(wave, rng, opts = {}) {
   const boss = opts.boss ?? isBossWave(wave);
@@ -48,10 +53,17 @@ export function composeWave(wave, rng, opts = {}) {
     const maxCount = Math.max(1, Math.min(def.maxGroup, Math.floor(budget / def.cost)));
     const count = rng.int(1, maxCount);
     for (let i = 0; i < count; i++) {
+      const ed = opts.edition;
+      if (ed && budget < def.cost - 1e-9) break;   // surcharges ate the budget: stop the group (never overspend)
       const s = { type: def.type, t: +(t + i * 0.2).toFixed(3) };
       if (opts.eliteChance && def.type !== 'worm' && rng.chance(opts.eliteChance)) s.elite = true;
+      let cost = def.cost;
+      if (ed && isEligible(def.type)) {
+        const want = s.elite || ed.rng.chance(ed.rate), id = ed.rng.pick(ed.pool);   // always draw both: the stream stays aligned
+        if (want && budget >= def.cost * (1 + ed.surcharge) - 1e-9) { s.edition = id; cost = def.cost * (1 + ed.surcharge); }
+      }
       spawns.push(s);
-      budget -= def.cost;
+      budget -= cost;
     }
     t += gap * (0.7 + rng.next() * 0.6);
   }
