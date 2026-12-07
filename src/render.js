@@ -55,7 +55,7 @@ export function buildBackground() {
   g.strokeStyle = theme.floor.rugLine || '#c9a227'; g.lineWidth = 3; g.strokeRect(rx + 6, ry + 6, rw - 12, rh - 12);
   g.lineWidth = 1; g.strokeRect(rx + 12, ry + 12, rw - 24, rh - 24);
   g.save(); g.translate(rx + rw / 2, ry + rh / 2);
-  for (let i = 0; i < 8; i++) { g.rotate(TAU / 8); g.fillStyle = theme.floor.rugLine ? 'rgba(111,183,196,0.3)' : 'rgba(201,162,39,0.35)'; g.beginPath(); g.ellipse(26, 0, 18, 6, 0, 0, TAU); g.fill(); }
+  for (let i = 0; i < 8; i++) { g.rotate(TAU / 8); g.fillStyle = 'rgba(201,162,39,0.35)'; g.beginPath(); g.ellipse(26, 0, 18, 6, 0, 0, TAU); g.fill(); }
   g.restore();
   // Shelves: soft contact shadow, wooden case with a lit top edge and a dark front face,
   // then spines with the odd gap, leaning book and bookend.

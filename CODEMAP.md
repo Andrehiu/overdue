@@ -55,7 +55,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/state.js` | 133 | Shared game state: the world (game, player, arena, entity lists), the canvas handles and the saved-data stores. |
 | `src/status.js` | 146 | Status effects (v1.15.0 part A): ink, chill, static + Pop-up Book maths. Pure module (no DOM), unit-tested. |
 | `src/story.js` | 214 | Story mode: handmade library wings (7 rooms each in Act I, 9 in Act II), unlocked in order. Pure module (no DOM) so it is unit-tested. |
-| `src/themes.js` | 40 | Act themes (v1.16.0): one object per act, read by buildBackground() and the lamp glow in main.js. |
+| `src/themes.js` | 41 | Act themes (v1.16.0): one object per act, read by buildBackground() and the lamp glow in main.js. |
 | `src/upgrades.js` | 366 | Perks offered between waves. Pure data + a seeded roller (no DOM), so it is unit-tested. |
 | `src/util.js` | 132 | Small, dependency-free helpers shared by the game and its unit tests. |
 | `src/version.js` | 22 | Which build of the game is running. The build script injects the real values |
@@ -78,14 +78,14 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/privacy-scan.test.js` | 39 |  |
 | `test/qa-stats.test.js` | 18 |  |
 | `test/qa-timing.test.js` | 29 | Ratchet: scripts/qa/run.mjs may not gain fixed-time waits. Fixed waits made QA flaky in v1.21.0, v1.21.2, v1.23.0 and v1.23.1 |
-| `test/readability.test.js` | 34 | v1.24.0 readability: enemies must be brighter than the floor they stand on (value hierarchy), every wing floor stays distinct, planks are flatter. |
+| `test/readability.test.js` | 44 | v1.24.0 readability: enemies must be brighter than the floor they stand on (value hierarchy), every wing floor stays distinct, planks are flatter. |
 | `test/rooms.test.js` | 69 | Rooms +20% (v1.14.0): story grids are bigger, endless keeps the legacy grid, every shape stays valid at the new sizes. |
 | `test/runlog.test.js` | 70 | Run log (v1.14.0): record build, ring buffer, Share stats code. Pure rules, no DOM. |
 | `test/status.test.js` | 200 | Status effects (v1.15.0 part A): freeze rule, boss immunity, chain rule, proc scaling, ink/chill/zap maths. Pure, no DOM. |
 | `test/story-meta.test.js` | 375 | Story wings (C) + late-fee Renovations (A): pure rules, no DOM. |
 | `test/water-enemies.test.js` | 153 | Act II water enemies (v1.16.0 part B): eel surface/dive timer, boat drop cadence, spawn and movement only on water, endless/Act I untouched. Pure rules, no DOM. |
 | `test/water-rooms.test.js` | 48 | v1.17.1: water rooms leave room to dodge: >= 55% of cells walkable (shelves included), every walkway >= 3 cells wide. |
-| `scripts/qa/run.mjs` | 2214 | OVERDUE! QA suite: `npm run qa` (full) or `npm run qa -- --ci` (relaxed perf thresholds for slow CI runners). |
+| `scripts/qa/run.mjs` | 2217 | OVERDUE! QA suite: `npm run qa` (full) or `npm run qa -- --ci` (relaxed perf thresholds for slow CI runners). |
 | `scripts/build.mjs` | 50 | Bundles the game into ONE self-contained HTML file (dist/overdue.html) plus dist/version.json. |
 | `scripts/serve.mjs` | 20 | Zero-dependency static server for local play: `npm run dev` then open http://localhost:5173 |
 | `scripts/codemap.mjs` | 114 | Generates CODEMAP.md: a token-cheap index of the code, so a session (person or AI) can jump straight |
@@ -207,7 +207,7 @@ roomsIn:21 · eliteRoom:22 · bossRoom:23 · CURVE:29 · CURVE_ACT2:31 · curveR
 
 ## src/themes.js
 
-ACTS:5 · BOOKS_WARM:10 · BOOKS_COOL:12 · THEMES:14 · themeOf:35 · plankL:39
+ACTS:5 · BOOKS_WARM:10 · BOOKS_COOL:12 · THEMES:14 · themeOf:36 · plankL:40
 
 ## src/upgrades.js
 
@@ -453,6 +453,7 @@ ENEMY_TYPES:5 · isBossWave:16 · baseBudget:19 · waveBudget:21 · composeWave:
 
 - 17: planks are 30% flatter, same mean
 - 23: every enemy body is brighter than the brightest plank of every Act I wing by the contrast margin
+- 36: Act II rug border is warm brass, unlike the grey water lip; the lip is ~25% dimmer than in 1.24.0
 
 ## test/rooms.test.js
 
@@ -536,7 +537,7 @@ ENEMY_TYPES:5 · isBossWave:16 · baseBudget:19 · waveBudget:21 · composeWave:
 
 ## scripts/qa/run.mjs
 
-results:34 · record:35 · want:39 · recorder:41 · pool:43 · sh:46 · TYPES:62 · TARGETS:72 · FULL_TARGETS:85 · FILL_JS:88 · TITLE_FIT_JS:89 · shot:101 · PINNED_CHECK:109 · FIT_CHECK:144 · RETURNING_SAVE:170 · TITLE_MENUS_JS:176 · screensFlow:180 · menusFlow:728 · PORTRAIT_DEVICES:913 · portraitRotatedFlow:917 · ROTATIONS:1003 · rotationFlow:1008 · shapesFlow:1038 · act2Flow:1067 · harbourFlow:1305 · editionsFlow:1344 · statusFlow:1547 · readabilityFlow:1580 · lookFeelFlow:1592 · newPlayerFlow:1670 · newPerksFlow:1765 · steadyContext:1838 · basicsFlow:1856 · perfSample:2078 · perfDetail:2086 · perfChecks:2092 · md:2201
+results:34 · record:35 · want:39 · recorder:41 · pool:43 · sh:46 · TYPES:62 · TARGETS:72 · FULL_TARGETS:85 · FILL_JS:88 · TITLE_FIT_JS:89 · shot:101 · PINNED_CHECK:109 · FIT_CHECK:144 · RETURNING_SAVE:170 · TITLE_MENUS_JS:176 · screensFlow:180 · menusFlow:728 · PORTRAIT_DEVICES:913 · portraitRotatedFlow:917 · ROTATIONS:1003 · rotationFlow:1008 · shapesFlow:1038 · act2Flow:1067 · harbourFlow:1305 · editionsFlow:1344 · statusFlow:1549 · readabilityFlow:1582 · lookFeelFlow:1594 · newPlayerFlow:1672 · newPerksFlow:1767 · steadyContext:1841 · basicsFlow:1859 · perfSample:2081 · perfDetail:2089 · perfChecks:2095 · md:2204
 
 ## scripts/build.mjs
 

@@ -1583,7 +1583,7 @@ async function readabilityFlow() {   // v1.24.0: value hierarchy (enemies and th
   const record = recorder();
   const dev = devices['iPhone 13 landscape'], url = URL0.replace('?debug=1', '');
   const cap = await captureScenes(browser, dev, url, join(OUT, 'readability'), 'after');
-  record('readability', `${SCENES.length} scene crops + ${SCENES.length} squint (grey + blur) copies saved in qa-report/readability/ (wing 1, 6, 11 water, swarm; the wing 15 boss is perf-harbourmaster.png)`, cap.shots.length === SCENES.length * 2 && cap.errors.length === 0, cap.errors.join('; ') || cap.shots.map((f) => f.split('/').pop()).join(', '));
+  record('readability', `${SCENES.length} scene crops + ${SCENES.length} squint (grey + blur) copies saved in qa-report/readability/ (wing 1, 6, 11 water, wing 11 rug beside water, swarm; the wing 15 boss is perf-harbourmaster.png)`, cap.shots.length === SCENES.length * 2 && cap.errors.length === 0, cap.errors.join('; ') || cap.shots.map((f) => f.split('/').pop()).join(', '));
   const c = await contrastReading(browser, dev, url);
   const MIN = 0.22;   // 1.24.0 build: weakest 0.255 (a bunny mid-hop), rest 0.29-0.34; the 1.23.0 build read 0.19 (bunny, wing 6) to 0.30
   record('readability', `enemy body luminance minus floor luminance (same frame, same light) ≥ ${MIN}`, c.every((x) => x.diff >= MIN), c.map((x) => `${x.type}/w${x.wing} ${x.diff.toFixed(3)}`).join(' · '));

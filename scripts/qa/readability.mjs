@@ -8,6 +8,8 @@ export const SCENES = [
   { id: 'wing1', label: 'wing 1 room', setup: "O.startRun('story', 1); O.startWave(2)", foes: [['bunny', 90, -40], ['notice', 70, 50], ['patron', -90, -50]] },
   { id: 'wing6', label: 'wing 6', setup: "O.unlockAll(); O.startRun('story', 6); O.startWave(3)", foes: [['bunny', 90, -40], ['worm', 70, 50], ['golem', -100, -20]] },
   { id: 'wing11', label: 'wing 11 (water)', setup: "O.unlockAll(); O.startRun('story', 11); for (const w of [2, 3, 4, 5, 6, 7]) { O.startWave(w); if (O.arena.waterRects && O.arena.waterRects.length) break; }", foes: [['bunny', 90, -40], ['notice', 70, 50]], water: true },
+  // v1.24.1: where a rug meets water (the rug border must not read as water): the player stands between the rug edge and the nearest pond, nothing else on screen
+  { id: 'wing11rug', label: 'wing 11 rug beside water', setup: "O.unlockAll(); O.startRun('story', 11); for (const w of [2, 3, 4, 5, 6, 7]) { O.startWave(w); if (O.arena.waterRects && O.arena.waterRects.length) break; }", rugWater: true },
   { id: 'swarm', label: 'swarm around the player', setup: "O.startRun('endless', 1); O.startWave(8)", swarm: true },
 ];
 
@@ -29,6 +31,12 @@ export async function captureScenes(browser, device, url, outDir, prefix) {
       new Function('O', s.setup)(O); O.god(); if (!s.boss) O.killAll();
       const p = O.player; let px = O.W / 2 - 120, py = O.H / 2;
       const wr = O.arena.waterRects && [...O.arena.waterRects].sort((a, b) => b.w * b.h - a.w * a.h)[0];
+      if (s.rugWater && O.arena.waterRects && O.arena.waterRects.length) {   // the pond nearest the room centre: stand just on the centre side of its nearest edge
+        const cx = O.W / 2, cy = O.H / 2;
+        let best = null;
+        for (const r of O.arena.waterRects) { const nx = Math.max(r.x, Math.min(cx, r.x + r.w)), ny = Math.max(r.y, Math.min(cy, r.y + r.h)), d = Math.hypot(nx - cx, ny - cy); if (!best || d < best.d) best = { nx, ny, d }; }
+        const d = best.d || 1; px = best.nx + ((cx - best.nx) / d) * 46; py = best.ny + ((cy - best.ny) / d) * 46;
+      }
       if (s.water && wr) { px = wr.x + wr.w / 2; py = wr.y > 90 ? wr.y - 34 : wr.y + wr.h + 34; }
       if (!s.boss) { p.x = px; p.y = py; }
       for (const [t, dx, dy] of s.foes || []) { const e = O.makeEnemy(t, px + dx, py + dy); e.hp = e.maxHp = 9; }
