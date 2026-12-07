@@ -13,8 +13,16 @@ The owner gets one pass at a time (≤ 6 items) and replies "all ok" or the numb
 | 5 | Wing 15 boss | Smoothness during the fight | Stutter or slow motion | 1.24 (0.89x in QA, thin) |
 | 6 | Three runs: Orbit, Elemental (ink), Combo | Does each build feel worth picking? | One feels useless, or Combo wins on autopilot | 1.23 |
 
-## Waiting for 1.26.0 (not asked yet)
-- Player ring, bob and dash trail (1.24, 1.25) are dropped here: 1.26 replaces the player sprite; re-check them with the new look.
+## Pass 2 (after 1.26.0 ships; ask once pass 1 is answered)
+| # | Where | Look at | Bad looks like | From |
+|---|---|---|---|---|
+| 1 | Any story run | The player (Book Courier) | A teal blob; you can't tell which way it faces without the aim line | 1.26 |
+| 2 | Same run, take a hit with 2–3 kits packed | Hit flash, blink, dash rings on the new sprite | You can't tell you were hit or are invulnerable | 1.26 (not checked in QA) |
+| 3 | Notch iPhone, landscape, notch on the left | First heart and the coin | Cut by the notch or rounded corner | 1.26 |
+| 4 | A dim room at arm's length | Floor props (book piles, carts, chairs) | You only notice them when told, or they look like pickups | 1.26 |
+| 5 | Wings 11–16 in order | Floor and lamp colours | Wings 13–15 feel the same | 1.26 (floors known faint, B4) |
+| 6 | Wing 10 and the wing 15 boss, 2 min | Smoothness | Stutter on dash or lantern | 1.26 |
+Player ring, bob and dash trail checks from 1.24/1.25 are folded into #1–2 (1.26 replaced the sprite).
 
 ## Done
 (none recorded before 2026-12-07)
