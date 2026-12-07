@@ -73,13 +73,14 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/newplayer.test.js` | 87 | New-player help (v1.13.0): menu unlock rules from saves, the guided-room flag, the Survive room table. Pure rules, no DOM. |
 | `test/privacy-scan.test.js` | 39 |  |
 | `test/qa-stats.test.js` | 18 |  |
+| `test/qa-timing.test.js` | 29 | Ratchet: scripts/qa/run.mjs may not gain fixed-time waits. Fixed waits made QA flaky in v1.21.0, v1.21.2, v1.23.0 and v1.23.1 |
 | `test/rooms.test.js` | 69 | Rooms +20% (v1.14.0): story grids are bigger, endless keeps the legacy grid, every shape stays valid at the new sizes. |
 | `test/runlog.test.js` | 70 | Run log (v1.14.0): record build, ring buffer, Share stats code. Pure rules, no DOM. |
 | `test/status.test.js` | 200 | Status effects (v1.15.0 part A): freeze rule, boss immunity, chain rule, proc scaling, ink/chill/zap maths. Pure, no DOM. |
 | `test/story-meta.test.js` | 375 | Story wings (C) + late-fee Renovations (A): pure rules, no DOM. |
 | `test/water-enemies.test.js` | 153 | Act II water enemies (v1.16.0 part B): eel surface/dive timer, boat drop cadence, spawn and movement only on water, endless/Act I untouched. Pure rules, no DOM. |
 | `test/water-rooms.test.js` | 48 | v1.17.1: water rooms leave room to dodge: >= 55% of cells walkable (shelves included), every walkway >= 3 cells wide. |
-| `scripts/qa/run.mjs` | 2200 | OVERDUE! QA suite: `npm run qa` (full) or `npm run qa -- --ci` (relaxed perf thresholds for slow CI runners). |
+| `scripts/qa/run.mjs` | 2198 | OVERDUE! QA suite: `npm run qa` (full) or `npm run qa -- --ci` (relaxed perf thresholds for slow CI runners). |
 | `scripts/build.mjs` | 50 | Bundles the game into ONE self-contained HTML file (dist/overdue.html) plus dist/version.json. |
 | `scripts/serve.mjs` | 20 | Zero-dependency static server for local play: `npm run dev` then open http://localhost:5173 |
 | `scripts/codemap.mjs` | 113 | Generates CODEMAP.md: a token-cheap index of the code, so a session (person or AI) can jump straight |
@@ -422,6 +423,11 @@ ENEMY_TYPES:5 · isBossWave:16 · baseBudget:19 · waveBudget:21 · composeWave:
 - 12: median ignores one outlier sample
 - 15: spread reports min / median / max
 
+## test/qa-timing.test.js
+
+- 18: QA harness gains no new fixed waits (use stepUntil / __stepUntil / waitForFunction on a state)
+- 26: countUnmarked ignores lines marked fixed-wait ok
+
 ## test/rooms.test.js
 
 - 9: story grids are ~20% longer per side, even columns, follow the screen shape; endless keeps the legacy grid
@@ -504,7 +510,7 @@ ENEMY_TYPES:5 · isBossWave:16 · baseBudget:19 · waveBudget:21 · composeWave:
 
 ## scripts/qa/run.mjs
 
-results:32 · record:33 · want:37 · recorder:39 · pool:41 · sh:44 · TYPES:60 · TARGETS:70 · FULL_TARGETS:83 · FILL_JS:86 · TITLE_FIT_JS:87 · shot:99 · PINNED_CHECK:107 · FIT_CHECK:142 · RETURNING_SAVE:168 · TITLE_MENUS_JS:174 · screensFlow:178 · menusFlow:726 · PORTRAIT_DEVICES:911 · portraitRotatedFlow:915 · ROTATIONS:1001 · rotationFlow:1006 · shapesFlow:1036 · act2Flow:1065 · harbourFlow:1303 · editionsFlow:1342 · statusFlow:1546 · lookFeelFlow:1579 · newPlayerFlow:1657 · newPerksFlow:1752 · steadyContext:1825 · basicsFlow:1843 · perfSample:2064 · perfDetail:2072 · perfChecks:2078 · md:2187
+results:33 · record:34 · want:38 · recorder:40 · pool:42 · sh:45 · TYPES:61 · TARGETS:71 · FULL_TARGETS:84 · FILL_JS:87 · TITLE_FIT_JS:88 · shot:100 · PINNED_CHECK:108 · FIT_CHECK:143 · RETURNING_SAVE:169 · TITLE_MENUS_JS:175 · screensFlow:179 · menusFlow:727 · PORTRAIT_DEVICES:912 · portraitRotatedFlow:916 · ROTATIONS:1002 · rotationFlow:1007 · shapesFlow:1037 · act2Flow:1066 · harbourFlow:1303 · editionsFlow:1342 · statusFlow:1544 · lookFeelFlow:1577 · newPlayerFlow:1655 · newPerksFlow:1750 · steadyContext:1823 · basicsFlow:1841 · perfSample:2062 · perfDetail:2070 · perfChecks:2076 · md:2185
 
 ## scripts/build.mjs
 

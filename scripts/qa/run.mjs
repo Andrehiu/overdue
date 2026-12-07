@@ -15,6 +15,7 @@ import { pathToFileURL } from 'node:url';
 import { cpus } from 'node:os';
 import { createHash } from 'node:crypto';
 import { median } from './stats.mjs';
+import { installTiming } from './timing.mjs';   // window.__calm / window.__stepUntil: use these instead of fixed waits (test/qa-timing.test.js enforces it)
 import { composeWave } from '../../src/waves.js';
 import { Rng } from '../../src/util.js';
 import { scanText, parseTerms, summarize } from './privacy.mjs';
@@ -1072,7 +1073,7 @@ async function act2Flow() {
   const errs = [];
   page.on('pageerror', (e) => errs.push(e.message));
   const dbg = URL0 + (URL0.includes('?') ? '&' : '?') + 'debug=1';
-  await page.goto(dbg); await page.waitForTimeout(600);
+  await page.goto(dbg); await page.waitForTimeout(600); await installTiming(page);
   const progressKey = () => page.evaluate(() => localStorage.getItem('overdue.progress.v1'));
   const swipe = (dx) => page.evaluate((d) => {
     const el = document.querySelector('#story'), mk = (x) => new Touch({ identifier: 7, target: el, clientX: x, clientY: 200 });
@@ -1263,11 +1264,10 @@ async function act2Flow() {
   // 3c. the last water enemies hunt you and can never stall a room
   const hunt = await page.evaluate(() => {
     const O = __overdue, C = 30, [cols, rows] = O.grid().split('x').map(Number), a = O.arena;
-    O.startWave(O.game.wave); O.god(); O.freeze(false); O.killAll(); O.setSetting('autoaim', false); O.player.x = O.W / 2; O.player.y = O.H / 2;
+    window.__calm(); O.startWave(O.game.wave); O.god(); O.freeze(false); O.killAll(); O.setSetting('autoaim', false); O.player.x = O.W / 2; O.player.y = O.H / 2;
     let far = null, fd = -1; for (let y = 2; y < rows - 2; y++) for (let x = 2; x < cols - 2; x++) if ([[0,0],[-1,0],[1,0],[0,-1],[0,1]].every(([dx,dy]) => a.water[(y+dy)*cols+x+dx])) { const d = Math.hypot(x * C - O.W / 2, y * C - O.H / 2); if (d > fd) { fd = d; far = [x, y]; } }
     O.materialise('eel', far[0] * C + C / 2, far[1] * C + C / 2, false);
-    const e = O.enemies[0]; O.game.freeze = 0; O.game.timeScale = 1;   // no leftover hit-stop eating steps
-    for (let i = 0; i < 60 && !O.waterHunt; i++) O.stepN(1);   // hunting switches on within a few steps of the room's last water enemy; wait for it by state, not a fixed 2 steps
+    const e = O.enemies[0]; window.__stepUntil((o) => o.waterHunt, 60);   // hunting switches on within a few steps of the room's last water enemy; wait for it by state, not a fixed 2 steps
     const out = { hunting: O.waterHunt, d0: Math.round(Math.hypot(e.x - O.player.x, e.y - O.player.y)) };
     let minD = out.d0, maxUp = 0, t = 0, inWaterAll = true;
     for (; t < 120 * 60 && O.enemies.length; t++)   /* STEP is 1/120 s */ { O.stepN(1); minD = Math.min(minD, Math.hypot(e.x - O.player.x, e.y - O.player.y)); if (e.ph === 'up') maxUp = Math.max(maxUp, e.upLen || 0); const cx = Math.floor(e.x / C), cy = Math.floor(e.y / C); if (!a.water[cy * cols + cx]) inWaterAll = false; }
@@ -1349,9 +1349,7 @@ async function editionsFlow() {
   const errs = [];
   page.on('pageerror', (e) => errs.push(e.message));
   await page.goto(URL0 + (URL0.includes('?') ? '&' : '?') + 'debug=1'); await page.waitForTimeout(500);
-  // Determinism helper: hit-stop (game.freeze) and slow-mo (timeScale) make stepN() steps do nothing, and the player's own auto-fire
-  // hits whatever a check is measuring. calm() clears hit-stop/slow-mo (calm(true) also holds the player's fire); call it before (and inside the loop of) every timed measurement.
-  await page.evaluate(() => { window.__calm = (noFire) => { const O = __overdue; O.game.freeze = 0; O.game.timeScale = 1; if (noFire) O.player.fireT = 1e9; }; });
+  await installTiming(page);   // window.__calm() / __stepUntil(): hit-stop + slow-mo cleared before every measured step
   // Play a wing's rooms until an Edition enemy of the wanted kind is alive. Returns its summary, or null.
   const find = (wing, edition) => page.evaluate(([wing, edition]) => {
     const O = __overdue;
@@ -1464,9 +1462,9 @@ async function editionsFlow() {
     { const bp = await page.evaluate(() => { const O = __overdue, e = O.tethers()[0].e, m = e.mate; e.x = O.W / 2 + 60; e.y = O.H / 2 - 30; m.x = e.x - 70; m.y = e.y + 10; return { x: e.x, y: e.y }; }); await page.waitForTimeout(150); await crop('editions-bound-badge-closeup', bp.x, bp.y - 14, 40); }
     const hit = await page.evaluate(() => {
       const O = __overdue, a = O.tethers()[0].e, b = a.mate; a.stun = b.stun = 1e9;
-      window.__calm(); O.player.hp = 3; O.player.inv = 0; O.player.x = (a.x + b.x) / 2; O.player.y = (a.y + b.y) / 2;
+      window.__calm(true); O.player.hp = 3; O.player.inv = 0; O.player.x = (a.x + b.x) / 2; O.player.y = (a.y + b.y) / 2;
       O.stepN(2); const hp1 = O.player.hp;
-      window.__calm(); O.player.inv = 0; O.player.x = a.x + (b.x - a.x) * 0.3 + 60; O.player.y = a.y + (b.y - a.y) * 0.3 + 60; O.stepN(2);   // well clear of the line
+      window.__calm(true); O.player.inv = 0; O.player.x = a.x + (b.x - a.x) * 0.3 + 60; O.player.y = a.y + (b.y - a.y) * 0.3 + 60; O.stepN(2);   // well clear of the line
       return { hp1, hp2: O.player.hp };
     });
     record(area, 'Bound Together: touching the line costs 1 heart (and standing clear of it costs nothing)', hit.hp1 === 2 && hit.hp2 === 2, JSON.stringify(hit));
@@ -1474,7 +1472,7 @@ async function editionsFlow() {
       const O = __overdue, a = O.tethers()[0].e, b = a.mate; a.stun = b.stun = 1e9; a.hp = a.maxHp = b.hp = b.maxHp = 1e9;
       O.player.x = a.x < O.W / 2 ? O.W - 40 : 40; O.player.y = a.y < O.H / 2 ? O.H - 40 : 40;
       b.x = a.x + (a.x < O.W / 2 ? 300 : -300); b.y = a.y;   // 300 px apart, held there
-      let at = -1; for (let i = 0, n = Math.ceil(3 / O.STEP); i < n && at < 0; i++) { window.__calm(); O.stepN(1); if (!a.mate) at = (i + 1) * O.STEP; }
+      const used = window.__stepUntil(() => !a.mate, Math.ceil(3 / O.STEP), true), at = used < 0 ? -1 : used * O.STEP;
       return { at: +at.toFixed(2) };
     });
     record(area, 'Bound Together: the tether snaps after ~2 s stretched past 260 px', snap.at >= 1.9 && snap.at <= 2.2, JSON.stringify(snap));
