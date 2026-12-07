@@ -18,7 +18,7 @@ Squint test on a phone screenshot: find yourself and the threats in 1 second, or
 - Hit: 2-frame white flash, ring 6 → 22 px over 120 ms, 3–4 page scraps; particle pool capped at ~40. Hit numbers 12–14 px with outline, or drop them.
 - Water: stone lip (#8d939a, 3–4 px, 1 px darker inner edge), foam line, ripple texture drifting 1–2 px/s, reflections pulsing. Water layer drawn once; only offset/alpha change per frame.
 - Floor planks ~30% flatter so shadows and props show.
-## Release 2: atmosphere
+## Release 2: atmosphere (mock, 3 options: https://claude.ai/artifact/BDLt8JXQ7swF5tZ33EEWnZ)
 - Brass sconce lamps with a small warm halo (flat yellow discs read as pickups or bullets); pools a little warmer at the centre.
 - Dust motes ≤ 5 per pool, 1–2 px, 25% alpha, slow.
 - Baked shelf and rug shadows; rug pattern within ±10% of its base value.
