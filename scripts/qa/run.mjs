@@ -1422,7 +1422,7 @@ async function editionsFlow() {
   record(area, 'wing 4 room has a Hardback enemy with 2 pips (land type)', !!hb && ['bunny', 'notice', 'patron', 'worm', 'golem'].includes(hb.type), JSON.stringify(hb));
   if (hb) {
     // park the player far away and hold the enemy still, so only the books injected below can reach it
-    await page.evaluate(() => { const O = __overdue, e = O.enemies.find((x) => x.edition === 'hardback' && !x.dead); e.hp = e.maxHp = 1e9; e.stun = 1e9; e.x = O.W / 2 + 90; e.y = O.H / 2 - 20; e.vx = e.vy = 0; O.player.x = 40; O.player.y = O.H - 40; O.books.length = 0; O.stats.critChance = 0; /* a random crit breaks BOTH pips at once: this check is about a plain hit */ });
+    await page.evaluate(() => { const O = __overdue, e = O.enemies.find((x) => x.edition === 'hardback' && !x.dead); e.hp = e.maxHp = 1e9; e.stun = 1e9; e.x = O.W / 2 + 90; e.y = O.H / 2 - 20; e.vx = e.vy = 0; O.player.x = 40; O.player.y = O.H - 40; O.books.length = 0; O.stats.critChance = 0; window.__calm(true); /* hold fire: the live game runs during the screenshots below and the player's own book would break a pip first */ /* a random crit breaks BOTH pips at once: this check is about a plain hit */ });
     const inject = (indirect) => page.evaluate((indirect) => {
       const O = __overdue, e = O.enemies.find((x) => x.edition === 'hardback' && !x.dead), hp0 = e.hp;
       O.enemies.splice(0, O.enemies.length, e); O.hazards.length = 0;   // nobody else may stand in the book's path or hurt the player (a roaming enemy eats the injected book)
