@@ -4,8 +4,9 @@ The plan and the owner's decisions, kept current by the planner session. **Plann
 Coder sessions are tagged `overdue-coder` and titled `Overdue · v<version> <topic>`; their prompts are saved in `docs/handoffs/`.
 
 ## Current state (planning 11, 2026-12-06)
-- **Live: v1.24.1 (db8792b, readability + main.js split, incl. 1.24.0 and 1.23.1 QA flakes)**, Pages green 7 Dec. main.js 3,884 → 2,432 lines (state.js, render.js, screens.js). Brass rugs in water wings, dimmer water lip. Wing 15 boss 0.89x on software raster (thin margin; phone check). Tester note: wings 11–16 look alike (grey-blue stone, cyan lamps), pre-existing → consider in 1.26.0.
-- **In progress: 1.25.0 atmosphere** (`claude/atmosphere-1250`, option B, started 7 Dec 14:06 SGT).
+- **Live: v1.25.0 (c6d8be9, atmosphere, mock B)**, Pages green 7 Dec. Wall sconces (flat brackets), bob/squash, dash trail outlines, elite gold rim, dust ≤ 5.
+- **In progress: 1.26.0 dressing** (`claude/dressing-1260`, Book Courier sprite, HUD hearts/coin, Act II wing tints 11–16, floor props; started 7 Dec 15:19 SGT; fallback check 17:01 SGT).
+- **Before: v1.24.1 (db8792b, readability + main.js split)**: main.js 3,884 → 2,432 lines. Wing 15 boss 0.89x on software raster.
 - **Before: v1.23.0 (1744b47, build balance B)**: W10 no-reno Combo 88, Rate 82, Orbit 57, Elemental 56.
 - **Decision review (planning 11):** reverse (1) 1.19.1 number-only Orbit/Elemental buffs (Elemental W10 still 0 = no-perk); (3) relying on Hardback to rein in Combo (W8 −13 only); partly (2) 3 releases on bot signal before player words; keep (4) falloff 0.7.
 - **Live: v1.22.0 (1f637a5, Editions part 2)**, Pages green 6 Dec. Hardback (2 pips on W4/8/16, 1 on W11–15; only direct hits break a pip,
