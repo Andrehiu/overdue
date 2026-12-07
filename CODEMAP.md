@@ -49,7 +49,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/meta.js` | 143 | Late fees: permanent progression between runs. Pure module (no DOM) so it is unit-tested. |
 | `src/newplayer.js` | 95 | New-player help (v1.13.0): which menus a player has earned, and the scripted first room. Pure module (no DOM), unit-tested. |
 | `src/palette.js` | 60 | Projectile colours. Pure module (no DOM), unit-tested. |
-| `src/render.js` | 902 | Rendering: the background, lighting, every draw* function, the HUD and touch controls. Reads state.js; changes nothing in the game. |
+| `src/render.js` | 919 | Rendering: the background, lighting, every draw* function, the HUD and touch controls. Reads state.js; changes nothing in the game. |
 | `src/runlog.js` | 103 | Run log (v1.14.0): one compact record per finished run, kept on this phone, plus the "Share stats" code. |
 | `src/screens.js` | 552 | DOM screens: menus, settings, Renovations shop, story map, backup codes, leaderboard, game over. |
 | `src/state.js` | 133 | Shared game state: the world (game, player, arena, entity lists), the canvas handles and the saved-data stores. |
@@ -180,10 +180,10 @@ PLAYER:7 · ENEMY:30 · hueOf:33 · isEnemyHue:42 · bookLook:53
 
 ## src/render.js
 
-- **Background and lighting** (18–272): buildBackground:23 · drawSconce:114 · drawFlagstones:132 · drawWater:150 · waterTile:162 · drawWaterLive:163 · lampPositions:202 · resetLights:209 · lightSprite:219 · glowCache:225 · glowSprite:226 · renderLights:235
-- **The frame: render() draws one frame, then the things it draws** (273–644): render:276 · drawThrownBook:337 · drawCat:371 · drawBook:386 · drawDashTrail:395 · drawMotes:409 · drawPlayer:424 · rim:467 · drawEnemy:472 · drawBoss:485 · drawHarbourTells:520 · TETHER_DASH:538 · drawTether:540 · drawPuddle:552 · drawStamp:559 · drawTelegraph:568 · drawPickup:576 · hazardSprite:589 · drawHazards:597 · drawRing:614 · drawParticles:621 · heartPath:635
-- **HUD, touch controls and text** (645–829): FONT:648 · txt:649 · drawHUD:655 · drawSurviveTimer:736 · drawGuidePrompt:753 · cooldown:766 · btnCache:782 · setTouchButton:783 · drawCrosshair:795 · drawStick:804 · aimStickShown:812 · drawAimStick:817
-- **Status marks and hit feedback (their state lives in state.js; main.js updates it)** (830–902): statusSprites:833 · statusSprite:835 · drawStatus:854 · drawZaps:875 · drawHitFx:887
+- **Background and lighting** (18–289): buildBackground:23 · drawSconce:114 · drawBracket:133 · drawFlagstones:149 · drawWater:167 · waterTile:179 · drawWaterLive:180 · lampPositions:219 · resetLights:226 · lightSprite:236 · glowCache:242 · glowSprite:243 · renderLights:252
+- **The frame: render() draws one frame, then the things it draws** (290–661): render:293 · drawThrownBook:354 · drawCat:388 · drawBook:403 · drawDashTrail:412 · drawMotes:426 · drawPlayer:441 · rim:484 · drawEnemy:489 · drawBoss:502 · drawHarbourTells:537 · TETHER_DASH:555 · drawTether:557 · drawPuddle:569 · drawStamp:576 · drawTelegraph:585 · drawPickup:593 · hazardSprite:606 · drawHazards:614 · drawRing:631 · drawParticles:638 · heartPath:652
+- **HUD, touch controls and text** (662–846): FONT:665 · txt:666 · drawHUD:672 · drawSurviveTimer:753 · drawGuidePrompt:770 · cooldown:783 · btnCache:799 · setTouchButton:800 · drawCrosshair:812 · drawStick:821 · aimStickShown:829 · drawAimStick:834
+- **Status marks and hit feedback (their state lives in state.js; main.js updates it)** (847–919): statusSprites:850 · statusSprite:852 · drawStatus:871 · drawZaps:892 · drawHitFx:904
 
 ## src/runlog.js
 

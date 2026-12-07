@@ -29,7 +29,7 @@ export async function captureAtmosphere(browser, device, url, outDir, prefix) {
   await room(1);
   await page.evaluate(() => { const O = __overdue; O.player.x = O.W / 2 + 120; });
   await frames(page, 3);
-  { const p = await page.evaluate(() => ({ x: 26, y: __overdue.H * 0.3 })); await shot('lamp', p.x + 50, p.y, 190, 130); }
+  { const p = await page.evaluate(() => ({ x: 26, y: __overdue.H * 0.3, w2: __overdue.W / 2, hb: __overdue.H })); await shot('lamp', p.x + 50, p.y, 190, 130); await shot('lamp-bottom', p.w2, p.hb - 50, 190, 110); }
 
   // 2. a moving enemy pair (patron + worm walk at the player; sampled on both bob frames)
   await room(1);
@@ -46,7 +46,7 @@ export async function captureAtmosphere(browser, device, url, outDir, prefix) {
 
   // 3. a dash
   await room(1);
-  await page.evaluate(() => { const O = __overdue; O.player.x = O.W / 2 - 100; O.player.y = O.H / 2; O.player.dx = 1; O.player.dy = 0; const e = O.makeEnemy('bunny', O.player.x + 90, O.player.y + 6); e.hp = e.maxHp = 99; O.actions.dash = true; for (let i = 0; i < Math.ceil(0.12 / O.STEP || 14); i++) { __calm(true); O.stepN(1); } });
+  await page.evaluate(() => { const O = __overdue; O.player.x = O.W / 2 - 100; O.player.y = O.H / 2; O.player.dx = 1; O.player.dy = 0; for (const dx of [90, -30]) { const e = O.makeEnemy('bunny', O.player.x + dx, O.player.y + 6); e.hp = e.maxHp = 99; } O.actions.dash = true; for (let i = 0; i < Math.ceil(0.12 / O.STEP || 14); i++) { __calm(true); O.stepN(1); } });
   await frames(page, 2);
   { const p = await page.evaluate(() => ({ x: __overdue.player.x - 20, y: __overdue.player.y })); await shot('dash', p.x + 30, p.y, 200, 120); }
 

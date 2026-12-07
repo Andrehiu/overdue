@@ -77,7 +77,7 @@ test("What's new: once for a returning player, never for a fresh install, never 
   assert.equal(whatsNewAction(done, '1.25.0'), null, 'only once');
   assert.equal(whatsNewAction(done, '1.25.1'), null, 'a small release after it shows nothing');
   assert.equal(whatsNewAction(ret, '1.23.9'), null, 'older build: no card yet');
-  assert.equal(whatsNewAction(ret, '1.25.1'), 'show', 'a 1.23 player jumping to 1.24.1 still sees it once');
+  assert.equal(whatsNewAction(ret, '1.25.1'), 'show', 'a 1.23 player jumping to 1.25.1 still sees it once');
   assert.equal(whatsNewAction(ret, 'dev'), 'show');
   assert.ok(WHATS_NEW.lines.length >= 1 && WHATS_NEW.lines.length <= 3 && WHATS_NEW.title.includes('warmer library') && WHATS_NEW.release === '1.25.0');
   assert.equal(cmpVersion('1.9.0', '1.15.0'), -1);

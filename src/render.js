@@ -113,7 +113,8 @@ export function buildBackground() {
 /** A brass sconce on the wall: backplate, arm, flared shade, a warm bulb at the open end and a small halo. Faces into the room. Baked into the background. */
 function drawSconce(g, x, y, lamp) {
   const dx = W / 2 - x, dy = H / 2 - y;
-  const a = Math.abs(dx) / W > Math.abs(dy) / H ? (dx > 0 ? 0 : Math.PI) : (dy > 0 ? Math.PI / 2 : -Math.PI / 2);
+  if (Math.abs(dx) / W <= Math.abs(dy) / H) return drawBracket(g, x, y, dy > 0 ? 1 : -1, lamp);   // top / bottom wall
+  const a = dx > 0 ? 0 : Math.PI;
   g.save(); g.translate(x, y); g.rotate(a);
   const halo = g.createRadialGradient(8, 0, 0, 8, 0, 30);
   halo.addColorStop(0, lamp.halo); halo.addColorStop(1, 'rgba(0,0,0,0)');
@@ -125,6 +126,22 @@ function drawSconce(g, x, y, lamp) {
   g.beginPath(); g.moveTo(-5, -4); g.lineTo(7, -9); g.lineTo(7, 9); g.lineTo(-5, 4); g.closePath(); g.fill(); g.stroke();   // flared shade
   g.fillStyle = lamp.brassHi; g.beginPath(); g.moveTo(-4, -3.2); g.lineTo(6, -7.6); g.lineTo(6, -5.6); g.lineTo(-4, -1.6); g.closePath(); g.fill();
   g.fillStyle = lamp.bulb; g.beginPath(); g.ellipse(7, 0, 2.6, 7.4, 0, 0, TAU); g.fill();    // warm light at the open end (not a round disc)
+  g.restore();
+}
+
+/** Top / bottom wall sconce (dir = 1 faces down, -1 faces up): a flat bracket seen edge-on, so it never reads as a cup. Same colours as the side ones. */
+function drawBracket(g, x, y, dir, lamp) {
+  g.save(); g.translate(x, y); g.scale(1, dir);
+  const halo = g.createRadialGradient(0, 4, 0, 0, 4, 30);
+  halo.addColorStop(0, lamp.halo); halo.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = halo; g.beginPath(); g.arc(0, 4, 30, 0, TAU); g.fill();
+  g.lineJoin = 'round'; g.lineWidth = 1.5; g.strokeStyle = lamp.base; g.fillStyle = lamp.brass;
+  g.beginPath(); g.rect(-8, -19, 16, 8); g.fill(); g.stroke();                       // backplate on the wall
+  g.fillStyle = lamp.brassHi; g.fillRect(-7, -18, 14, 1.5);
+  g.fillStyle = lamp.brass; g.fillRect(-2, -11, 4, 4);                              // short arm
+  g.beginPath(); g.rect(-12, -7, 24, 5); g.fill(); g.stroke();                       // flat shade, edge-on
+  g.fillStyle = lamp.brassHi; g.fillRect(-11, -6, 22, 1.5);
+  g.fillStyle = lamp.bulb; g.beginPath(); g.ellipse(0, -0.5, 9, 2.2, 0, 0, TAU); g.fill();   // thin warm light strip
   g.restore();
 }
 
@@ -287,7 +304,6 @@ export function render() {
   for (const t of telegraphs) drawTelegraph(t);
   for (const k of pickups) drawPickup(k);
   for (const s of puddles) drawPuddle(s);   // floor decals: under every enemy, the player and the lighting (v1.22.0)
-  if (player.trail.length) drawDashTrail();
   for (const e of enemies) { if (isWaterType(e.type)) continue; const k = shadowK(e); ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(e.x + 2, e.y + e.r * 0.8, e.r * 0.75 * k, e.r * 0.32 * k, 0, 0, TAU); ctx.fill(); }
   drawWorms(ctx, enemies);
   for (let i = enemies.length - 1; i >= 0; i--) drawEnemy(enemies[i]);
@@ -305,6 +321,7 @@ export function render() {
   drawParticles();
 
   if (settings.lights) renderLights();
+  if (player.trail.length) drawDashTrail();
   if (settings.lights && settings.motion && game.state !== 'gameover') drawMotes();   // above the dark overlay: they sit in the lamp pools
   // Damp puddles are on the floor layer (drawn before the enemies); Bound Together tethers are hazards, so above the dark overlay like the stamps
   for (const e of enemies) if (e.lead && tethered(e)) drawTether(e, e.mate);
@@ -391,14 +408,14 @@ function drawBook(x, y, rot, color, scale) {
   ctx.restore();
 }
 
-/** v1.25.0 dash trail: up to 3 fading cardigan-coloured copies (alpha <= 0.3), drawn under the enemies so it never hides one. Off with reduced motion (nothing is pushed). */
+/** v1.25.0 dash trail: up to 3 fading thin teal outlines of the cardigan (alpha <= 0.35), drawn after the dark overlay so they show at phone size. Outline only, so an enemy under one stays visible. Off with reduced motion (nothing is pushed). */
 function drawDashTrail() {
   const gs = touch.enabled ? 1.3 : 1;
-  ctx.fillStyle = '#2bb3a3';
+  ctx.strokeStyle = '#9be7dc'; ctx.lineWidth = 2.5;
   for (const t of player.trail) {
-    ctx.globalAlpha = 0.3 * clamp(t.life / 0.15, 0, 1);
+    ctx.globalAlpha = 0.35 * clamp(t.life / 0.15, 0, 1);
     ctx.save(); ctx.translate(t.x, t.y); ctx.rotate(t.a); ctx.scale(gs, gs);
-    ctx.beginPath(); ctx.ellipse(0, 0, 10, 13, 0, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(0, 0, 10, 13, 0, 0, TAU); ctx.stroke();
     ctx.restore();
   }
   ctx.globalAlpha = 1;

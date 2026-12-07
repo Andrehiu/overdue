@@ -1596,7 +1596,7 @@ async function atmosphereFlow() {   // v1.25.0: lamps, dust, bob, dash trail, el
   const record = recorder();
   const dev = devices['iPhone 13 landscape'], url = URL0.replace('?debug=1', '');
   const cap = await captureAtmosphere(browser, dev, url, join(OUT, 'atmosphere'), 'after');
-  record('atmosphere', 'crops saved in qa-report/atmosphere/ (lamp, moving pair x2, dash, elites with Editions, wing 11 water + lamp), no page errors', cap.shots.length === 7 && cap.errors.length === 0, cap.errors.join('; ') || cap.shots.map((f) => f.split('/').pop()).join(', '));
+  record('atmosphere', 'crops saved in qa-report/atmosphere/ (lamp, bottom lamp, moving pair x2, dash, elites with Editions, wing 11 water + lamp), no page errors', cap.shots.length === 8 && cap.errors.length === 0, cap.errors.join('; ') || cap.shots.map((f) => f.split('/').pop()).join(', '));
   const m = await motionReading(browser, dev, url);
   const lamps = m.on.motesPerFrame / 5;
   record('atmosphere', 'motion on: dash leaves 1-3 trail copies, dust is 5 motes per lamp (at most 6 lamps), enemies bob while moving', m.on.maxTrail >= 1 && m.on.maxTrail <= 3 && Number.isInteger(lamps) && lamps >= 4 && lamps <= 6 && m.on.bobSpeed > 12, JSON.stringify(m.on));
