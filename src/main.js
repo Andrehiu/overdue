@@ -1,63 +1,34 @@
 // OVERDUE! — Night Shift at the Meme Library
 // Engine: fixed-timestep loop, flow-field AI, dynamic lighting, procedural audio, roguelite perks.
 import { chooseTarget, leadPoint } from './autoaim.js';
-import { bannerDuration, bannerAlpha } from './banner.js';
-import { W, H, CELL, COLS, ROWS, SAFE, PORTRAIT, setGrid, gridForAspect, areaK, generateArena, isSolidPx, cellOf, edgeCells, idx } from './arena.js';
-import { themeOf, ACTS, plankL } from './themes.js';
-import { RUN_KEY, newCounters, addDealt, addTaken, bookEnded, sampleFlight, buildRecord, pushRun, normalizeRuns, encodeStats } from './runlog.js';
-import { createBackend } from './backend.js';
+import { bannerDuration } from './banner.js';
+import { W, H, CELL, COLS, ROWS, PORTRAIT, setGrid, gridForAspect, areaK, generateArena, isSolidPx, cellOf, edgeCells, idx } from './arena.js';
+import { newCounters, addDealt, addTaken, bookEnded, sampleFlight } from './runlog.js';
 import { BUILD, versionLabel, fetchLatestBuild } from './version.js';
-import { CATALOGUE } from './catalogue.js';
 import { computeFlowField, lineOfSight, wallRadius } from './flowfield.js';
 import { composeWave } from './waves.js';
 import { afterStep, trilogyShare } from './falloff.js';
-import { isWaterType, DRY_SWAP, EEL, BOAT, eelInit, eelStep, boatInit, boatStep, moveInWater, discInWater, inWater, waterSpawn, nearestWalkway, hasWater, HUNT, stepHunt, labelPonds, nearestInPond } from './water-enemies.js';
-import { NEW_IN_1_15, ORBIT_DAMAGE, ORBIT_RING, baseStats, rollUpgrades, UPGRADES, byId, masterworkFor, gainText, comboPartners, combosInReach, pips, buildChips, specialReason, levelInfo, perkTip, normalizeTips, TIPS } from './upgrades.js';
+import { isWaterType, DRY_SWAP, EEL, BOAT, eelInit, eelStep, boatInit, boatStep, moveInWater, discInWater, waterSpawn, nearestWalkway, hasWater, HUNT, stepHunt, labelPonds, nearestInPond } from './water-enemies.js';
+import { NEW_IN_1_15, ORBIT_DAMAGE, ORBIT_RING, baseStats, rollUpgrades, UPGRADES, byId, masterworkFor, gainText, comboPartners, combosInReach, pips, buildChips, specialReason, levelInfo, perkTip, TIPS } from './upgrades.js';
 import { Rng, clamp, lerp, TAU, hashString, angleDiff, pushCircleOutOfRect, cornerAssist, aimSource, aimStick } from './util.js';
 import { PLAYER, bookLook } from './palette.js';
 import { isStatusSource, canProc, procChance, freeze, chillFactor, applyChill, applyInk, tickInk, shouldShatter, statusDamageMult, makeBurstBudget, deepFreezeHit, zapChain, makeMetrics, tickMetrics, ZAP_REACH, ZAP_POOL, ZAP_LIFE, DEEP_FREEZE_TIME, SUPER_FREEZE_TIME, SPLASH_RADIUS, SPLASH_STRENGTH, POP_CHAIN_HITS } from './status.js';
-import { BURST, shadowK, drawEnemy as drawArtEnemy, drawWorms, drawHarbourmaster, puddleSprite, PUDDLE_HALF } from './enemy-art.js';
+import { BURST } from './enemy-art.js';
+import { bg, buildBackground, resetLights, render, statusSprite, aimStickShown } from './render.js';
 import { HM, newHarbour, harbourStep, harbourPhase, wallPages, contactRadius, laneYs } from './harbour.js';
-import { SoundEngine } from './audio.js';
-import { editionName, isEligible, EDITIONS, splits, splitHp, SPLIT, STAMP, MAX_STAMPS, stampStep, stampProgress, stampWarn, inStamp, overdueStep, OVERDUE, hardbackInit, hardbackPips, hardbackHit, hardbackStep, HARDBACK, TETHER, tetherHit, tetherStep, bind, unbind, tethered, dampStep, puddleAdd, puddleExpire, puddleSlow, PUDDLE } from './editions.js';
-import { actOf, WINGS_PER_ACT, WINGS, roomsIn, bossRoom, eliteRoom, SURVIVE_SECONDS, curveRoom, difficulty, composeRoom, layoutSeed, roomShape, roomReward } from './story.js';
+import { isEligible, EDITIONS, splits, splitHp, SPLIT, STAMP, MAX_STAMPS, stampStep, inStamp, overdueStep, OVERDUE, hardbackInit, hardbackPips, hardbackHit, hardbackStep, HARDBACK, TETHER, tetherHit, tetherStep, bind, unbind, tethered, dampStep, puddleAdd, puddleExpire, puddleSlow, PUDDLE } from './editions.js';
+import { WINGS, roomsIn, bossRoom, eliteRoom, SURVIVE_SECONDS, curveRoom, difficulty, composeRoom, layoutSeed, roomShape } from './story.js';
 import { DOORS, soleDoor, doorOffer, applyDoor, doorReward, mysteryPrize, rarePick } from './doors.js';
-import { GUIDE_FLAG, UNLOCK_FLAG, MENUS, unlockToast, hasPlayed, unlockedMenus, newUnlocks, shouldGuide, GUIDE_BEATS, guidePrompt, WHATS_NEW, whatsNewAction, whatsNewFlag, badgeFlag, badgedCards } from './newplayer.js';
-import { BACKUP_KEYS, encodeBackup, decodeBackup, describeBackup } from './backup.js';
-import { PROGRESS_KEY, RENOVATIONS, normalizeProgress, applyRenovations, runBonuses, recordRun, level, nextCost, canBuy, buy, renoText, bagUnlocked, slots, strapCost, buyKit, buyStrap, toggleBag } from './meta.js';
-import { KITS, kitById, applyKits, bagFlags, braceWeight, stampCards, applyStamp, coatHeals, kitField, cleanKitField, activeKits } from './kits.js';
+import { GUIDE_FLAG, shouldGuide, GUIDE_BEATS, badgeFlag, badgedCards } from './newplayer.js';
+import { normalizeProgress, applyRenovations, runBonuses } from './meta.js';
+import { applyKits, bagFlags, braceWeight, stampCards, applyStamp, coatHeals, kitField } from './kits.js';
+import { DEBUG, $, content, rotated, touch, vw, vh, arena, game, player, uiK, UW, UH, stage, dpr, canvas, viewScale, sound, contentRect, toContent, keys, mouse, settings, progress, stats, rl, zaps, makePlayer, freeQueue, enemies, books, hazards, rings, telegraphs, pickups, particles, texts, flashes, cats, stamps, puddles, HITFX, spawnQueue, isStory, isSurvive, wingDef, tipSeen, markTip, loadJSON, saveJSON, tips, btnDash, btnShhh, BOSS_TRANS, comboMult, orbitRest, orbiterPositions, ORBIT_SCALE, tester, TESTER_KEY, saveProgress, hooks, setProgress, setStats, setRl, setPlayer, setArena, setSpawnQueue, setFps, setRotated, setView, setTester, fps } from './state.js';
+import { setSetting, toast, showScreen, BEST_KEY, showGameOver, lockLandscape, renderFineBadges, maybeNudge, isStandalone, initScreens } from './screens.js';
 
 // ======================================================================
 // Setup, settings, content
 // ======================================================================
-const canvas = document.getElementById('game');
-const ctx = canvas.getContext('2d');
-const stage = document.getElementById('stage');
-const $ = (s) => document.querySelector(s);
-const DEBUG = new URLSearchParams(location.search).has('debug');
 const LEGACY_ROOMS = DEBUG && new URLSearchParams(location.search).has('legacyrooms');   // balance bot: play story at the pre-1.14.0 room size
-
-const loadJSON = (k) => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch { return {}; } };
-const saveJSON = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage blocked */ } };
-const SETTINGS_KEY = 'overdue.settings.v1';
-const settings = Object.assign({ sfx: true, music: true, lights: true, motion: true, autofire: false, autoaim: true }, loadJSON(SETTINGS_KEY));
-
-const sound = new SoundEngine();
-sound.sfxOn = settings.sfx; sound.musicOn = settings.music;
-
-const content = CATALOGUE;
-
-// Late fees: permanent progression (fines + Renovations + story unlocks). Its own key; no old save is touched.
-let progress = normalizeProgress(loadJSON(PROGRESS_KEY));
-const saveProgress = () => saveJSON(PROGRESS_KEY, progress);
-// Hidden tester switch (v1.16.0): 7 taps on the title's version line. Its own additive key; progress is never touched.
-// In tester mode every wing is playable, but runs don't count for first-clear bonuses, best rooms or unlocks (fines still bank).
-const TESTER_KEY = 'overdue.tester.v1';
-let tester = { on: !!loadJSON(TESTER_KEY).on };
-const effUnlocked = () => (tester.on ? WINGS.length : progress.unlocked);
-const isStory = () => game.mode === 'story';
-const wingDef = () => WINGS[(game.wingN || 1) - 1];
-const backend = createBackend();
 
 function updateSourceBadge() {
   const el = $('#source');
@@ -68,32 +39,12 @@ const pickAuthor = () => {
   const a = content.authors && content.authors.length ? content.authors[(Math.random() * content.authors.length) | 0] : null;
   return (a && a.name) || 'The Anonymous Author';
 };
-const short = (s, n = 28) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
 
 // ======================================================================
 // Canvas sizing (logical 960x540 or 540x960 on portrait phones, letterboxed, HiDPI aware)
 // ======================================================================
-let dpr = 1, viewScale = 1;
-// v1.14.0: story rooms are bigger than the screen-fitting legacy grid, so the world draws smaller. uiK (>= 1) is how much
-// smaller; HUD, touch sticks and floating text are scaled up by it so they keep exactly their v1.13.1 on-screen size.
-// UW x UH is the screen-space "UI canvas" (equal to W x H whenever uiK is 1).
-let uiK = 1, UW = W, UH = H, layoutStory = false;
+let layoutStory = false, booted = false;
 const isPortraitScreen = () => innerHeight > innerWidth * 1.15;
-// v1.17.1: a touch device held in portrait shows the game rotated 90 degrees clockwise, so it is always landscape (works with the phone's rotation lock
-// on; a web page can't lock orientation on iPhone). Content's top edge is the screen's right edge, so the home side / Dynamic Island is on the content's
-// left, just as if the phone had been turned left. vw() x vh() is the LOGICAL (landscape) viewport; use them, never innerWidth / innerHeight.
-let rotated = false, booted = false;
-const vw = () => (rotated ? innerHeight : innerWidth);
-const vh = () => (rotated ? innerWidth : innerHeight);
-/** Bounding rect of an element in logical (unrotated) page coordinates. getBoundingClientRect reports the rotated box, so swap it back. */
-function contentRect(el) {
-  const r = el.getBoundingClientRect();
-  if (!rotated) return r;
-  const left = r.top, top = innerWidth - r.right, width = r.height, height = r.width;
-  return { left, top, width, height, right: left + width, bottom: top + height, x: left, y: top };
-}
-/** Screen (client) point -> logical point. */
-const toContent = (cx, cy) => (rotated ? { x: cy, y: innerWidth - cx } : { x: cx, y: cy });
 // Media queries read the REAL viewport, which is portrait while rotated. Heights of the logical page are the real width, so swap them in the stylesheet.
 const mqOriginal = new Map();
 function syncMediaRules() {
@@ -112,7 +63,7 @@ function syncMediaRules() {
 }
 function applyRotation() {
   const need = touch.enabled && isPortraitScreen(), was = rotated;
-  rotated = need;
+  setRotated(need);
   const st = document.body.style;
   document.body.classList.toggle('rot', need); document.documentElement.classList.toggle('rot', need);
   if (need) { st.width = innerHeight + 'px'; st.height = innerWidth + 'px'; st.transform = `translateX(${innerWidth}px) rotate(90deg)`; }
@@ -125,9 +76,8 @@ function applyLayout(force = false) {
   const [cols, rows] = gridForAspect(vw() / vh(), layoutStory);
   if (force || cols !== COLS || rows !== ROWS) {
     setGrid(cols, rows);
-    LAMPS = lampPositions();
-    lightCanvas.width = W * LS; lightCanvas.height = H * LS;
-    arena = generateArena(game.seed, Math.max(1, game.wave));
+    resetLights();
+    setArena(generateArena(game.seed, Math.max(1, game.wave)));
     player.x = W / 2; player.y = H / 2;
     buildBackground();
     flow = null;
@@ -138,14 +88,12 @@ function applyLayout(force = false) {
 function resize() {
   const scale = Math.min(vw() / W, vh() / H);
   const [lc, lr] = gridForAspect(vw() / vh());   // the legacy (v1.13.1) grid for this screen
-  uiK = Math.max(1, Math.min(vw() / (lc * CELL), vh() / (lr * CELL)) / scale);
-  UW = W / uiK; UH = H / uiK;
+  const k = Math.max(1, Math.min(vw() / (lc * CELL), vh() / (lr * CELL)) / scale);
   const cw = Math.floor(W * scale), ch = Math.floor(H * scale);
+  setView(Math.min(2, window.devicePixelRatio || 1), cw / W, k, W / k, H / k);   // dpr, viewScale, uiK, UW, UH (state.js)
   stage.style.width = cw + 'px'; stage.style.height = ch + 'px';
   stage.style.setProperty('--ui-scale', String(Math.max(0.55, Math.min(1.25, scale * uiK))));
-  dpr = Math.min(2, window.devicePixelRatio || 1);
   canvas.width = Math.round(cw * dpr); canvas.height = Math.round(ch * dpr);
-  viewScale = cw / W;
 }
 /** Rotate the page for touch devices held in portrait (no overlay since v1.17.1). A real orientation change mid-run pauses it, so the player
  *  isn't hit while turning the phone; there is no auto-resume. */
@@ -180,10 +128,7 @@ try { matchMedia('(orientation: portrait)').addEventListener('change', () => rel
 // ======================================================================
 // Input: keyboard + mouse, touch (virtual stick), gamepad
 // ======================================================================
-const keys = new Set();
 const actions = { dash: false, shhh: false };
-const mouse = { x: W / 2, y: H / 2, down: false, seen: false };
-const touch = { enabled: false, moveId: null, mx0: 0, my0: 0, mx: 0, my: 0, aimId: null, ax0: 0, ay0: 0, ax: 0, ay: 0, dead: 10, aimed: false };
 const pad = { connected: false, mx: 0, my: 0, ax: 0, ay: 0, fire: false, prev: [] };
 
 function toLogical(e) {
@@ -279,7 +224,6 @@ function enableTouch() {
 // Show touch controls from the first touch anywhere on the page (e.g. tapping "Start shift").
 addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') enableTouch(); }, { capture: true });
 if (window.matchMedia && matchMedia('(hover: none) and (pointer: coarse)').matches) enableTouch();
-const btnDash = $('#btnDash'), btnShhh = $('#btnShhh');
 $('#btnDash').addEventListener('pointerdown', (e) => { e.preventDefault(); actions.dash = true; });
 $('#btnShhh').addEventListener('pointerdown', (e) => { e.preventDefault(); actions.shhh = true; });
 $('#btnPause').addEventListener('click', () => (game.state === 'playing' ? pause() : null));
@@ -319,33 +263,11 @@ function onPadPress(i) {
 }
 
 // ======================================================================
-// World state
+// World state that only the simulation touches (the shared world is in state.js)
 // ======================================================================
-const game = {
-  state: 'title', wave: 0, score: 0, kills: 0, combo: 0, comboT: 0, bestCombo: 0, time: 0, playTime: 0,
-  seed: 1, freeze: 0, timeScale: 1, trauma: 0, flash: 0, banner: '', bannerSub: '', bannerT: 0, bannerDur: 2.4, bannerTop: false,
-  owned: {}, noHitWave: true, clearT: 0, boss: null, deathT: 0, waveT: 0, surviveT: 0, ammoT: 0, ammo: null,
-  mode: 'endless', wingN: 1, diff: null, fines: 0, cards: 3, banked: null, wingCleared: false,
-  door: null, bonusPicks: 0, pickIsBonus: false, rarePick: false, rareId: null, cursedOffer: null, picks: [], doorLog: [], banished: new Set(), lastHit: null, lastHitElite: false, lastRun: null,
-  flags: { brace: false, tote: false, coat: false, stamp: false }, kit: '',   // Book Bag: flags for the packed kits, and the Hall of Fame kit field
-};
-let stats = baseStats();
-let rl = newCounters();          // run log counters (damage by source, book stats); reset every run
 let hazPat = 'page';             // which attack the next hazard comes from (for 'what killed you')
-let player = makePlayer();
-let arena = generateArena(1, 1);
 let flow = null, flowCell = -1, flowT = 0;
-let bg = null;
 let rng = new Rng(1);
-let spawnQueue = [];
-const enemies = [], books = [], hazards = [], rings = [], particles = [], texts = [], pickups = [], telegraphs = [], flashes = [], stamps = [], puddles = [];   // stamps: Due Date rings (v1.21.0); puddles: Damp trail (v1.22.0)
-
-function makePlayer() {
-  return { x: W / 2, y: H / 2, vx: 0, vy: 0, r: 11, hp: 5, aim: 0, fireT: 0, dashT: 0, dashCd: 0, dashStock: 1, throws: 0, streak: 0, amnesty: false, dx: 1, dy: 0, revives: 0,
-    inv: 0, shhhT: 0, rapidT: 0, walk: 0, trail: [] };
-}
-
-const comboMult = () => Math.min(4, 1 + Math.floor(game.combo / 5) * 0.5);
 
 // ======================================================================
 // Run / wave flow
@@ -369,11 +291,11 @@ function startRun(mode = 'endless', wing = 1, opts = {}) {
   Object.assign(game, { wave: 0, score: 0, kills: 0, combo: 0, comboT: 0, bestCombo: 0, playTime: 0, owned: {}, renews: bonus.renews, banishes: bonus.banishes, banished: new Set(),
     freeze: 0, timeScale: 1, trauma: 0, flash: 0, boss: null, mode, wingN: mode === 'story' ? clamp(wing, 1, WINGS.length) : 1, diff: null,
     guide: null, fines: 0, cards: bonus.cards, banked: null, wingCleared: false, door: null, bonusPicks: 0, pickIsBonus: false, afterBonus: false, rarePick: false, rareId: null, cursedOffer: null });
-  stats = applyKits(applyRenovations(baseStats(), progress), progress.bag, mode);
+  setStats(applyKits(applyRenovations(baseStats(), progress), progress.bag, mode));
   game.flags = bagFlags(progress.bag, mode); game.kit = kitField(progress.bag, mode);
-  rl = newCounters(); sm = makeMetrics(); zaps.length = 0; popGen = 0;
+  setRl(newCounters()); sm = makeMetrics(); zaps.length = 0; popGen = 0;
   Object.assign(game, { picks: [], doorLog: [], lastHit: null, lastHitElite: false, lastRun: null });
-  player = makePlayer();
+  setPlayer(makePlayer());
   player.hp = stats.maxHp;
   player.revives = bonus.revives;
   // Head Start: free random perks (never specials) before room/wave 1.
@@ -389,7 +311,7 @@ function startRun(mode = 'endless', wing = 1, opts = {}) {
 function clearWorld() {
   for (const arr of [enemies, books, hazards, rings, telegraphs, pickups, particles, texts, flashes, cats, stamps, puddles]) arr.length = 0;
   for (const q of HITFX) q.on = false;
-  spawnQueue = [];
+  setSpawnQueue([]);
   game.boss = null; game.bannerT = 0; bannerQueue.length = 0;
 }
 
@@ -400,12 +322,12 @@ function startWave(n) {
   game.diff = isStory() ? applyDoor(difficulty(game.wingN, n), game.door) : null;
   if (game.diff && game.flags.stamp) game.diff = applyStamp(game.diff);   // Due-Date Stamp: a player-chosen cost on top of the curve
   // Story rooms keep the same shelf layout every time you play them, like handmade levels.
-  arena = isStory() ? generateArena(layoutSeed(game.wingN, n), n, Math.round(game.diff.shelvesPerHalf * areaK()), roomShape(game.wingN, n)) : generateArena(game.seed, n);
+  setArena(isStory() ? generateArena(layoutSeed(game.wingN, n), n, Math.round(game.diff.shelvesPerHalf * areaK()), roomShape(game.wingN, n)) : generateArena(game.seed, n));
   buildBackground();
   flowCell = -1;
   player.x = W / 2; player.y = H / 2; player.vx = player.vy = 0;
   if (n !== 1) game.guide = null;
-  spawnQueue = game.guide ? [] : (isStory() ? composeRoom(game.wingN, n, rng, game.diff, new Rng(hashString(`editions:${game.seed}:${game.wingN}:${n}`))) : composeWave(n, rng)).spawns;   // guided room: beats add their own spawns
+  setSpawnQueue(game.guide ? [] : (isStory() ? composeRoom(game.wingN, n, rng, game.diff, new Rng(hashString(`editions:${game.seed}:${game.wingN}:${n}`))) : composeWave(n, rng)).spawns);   // guided room: beats add their own spawns
   game.waveT = 0; game.noHitWave = true; game.boss = null;
   game.surviveT = isSurvive() ? SURVIVE_SECONDS : 0;
   game.ammo = pickBook(); game.ammoT = 0;
@@ -433,7 +355,6 @@ function banner(text, sub = '', secs, top = false) {
 }
 
 /** Is this story room a Survive room (timer instead of "kill everything")? */
-const isSurvive = () => isStory() && game.diff?.goal === 'survive';
 
 /** The timer ran out: whatever is left vanishes in a SHHH-style wave (no score), then the room clears. */
 function endSurvive() {
@@ -621,12 +542,6 @@ function enterDoor(id, auto) {
 
 const KIND_LABEL = { combo: 'Unlocked', cursed: 'Banned', master: 'Unlocked' };
 
-// ---- Tips: each one shows once per player ever (v1.11.0). Own key; additive. ----
-const TIPS_KEY = 'overdue.tips.v1';
-let tips = normalizeTips(loadJSON(TIPS_KEY));
-const saveTips = () => saveJSON(TIPS_KEY, tips);
-const tipSeen = (id) => tips.seen.includes(id);
-function markTip(id) { if (!tipSeen(id)) { tips.seen.push(id); saveTips(); } }
 
 // ---- Codex: what this player has ever seen / discovered (per device) ----
 const CODEX_KEY = 'overdue.codex.v1';
@@ -794,7 +709,6 @@ function buildCard(u, i, mode = '') {
 }
 
 // ---- Free perks (Head Start, Mystery Shelf cursed book): a small card for ~3 s, never blocks play ----
-const freeQueue = [];
 let freeTimer = 0, freeEl = null;
 const freeFresh = new Set();   // chips to pulse the next time the build strip is drawn
 function queueFreePerk(u, label) {
@@ -1162,7 +1076,6 @@ function burst(x, y, n, colors, speed = 160, life = 0.6, shape = 'sq') {
   }
 }
 // v1.24.0 hit feedback: one fixed pool of 40 slots (a ring 6 -> 22 px over 120 ms, or a page scrap). No allocation per hit; a full pool just skips the effect.
-const HITFX = Array.from({ length: 40 }, () => ({ on: false, ring: false, x: 0, y: 0, vx: 0, vy: 0, life: 0, max: 0, rot: 0, vr: 0 }));
 function hitFxSlot() { for (let i = 0; i < HITFX.length; i++) if (!HITFX[i].on) return HITFX[i]; return null; }
 function hitFx(x, y) {
   let q = hitFxSlot();
@@ -1180,21 +1093,6 @@ function updateHitFx(dt) {
     if ((q.life -= dt) <= 0) { q.on = false; continue; }
     if (!q.ring) { q.vx *= d; q.vy *= d; q.x += q.vx * dt; q.y += q.vy * dt; q.rot += q.vr * dt; }
   }
-}
-function drawHitFx() {
-  for (let i = 0; i < HITFX.length; i++) {
-    const q = HITFX[i]; if (!q.on) continue;
-    const f = q.life / q.max;
-    if (q.ring) {
-      ctx.globalAlpha = 0.85 * f; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(q.x, q.y, 6 + 16 * (1 - f), 0, TAU); ctx.stroke();
-    } else {
-      ctx.globalAlpha = Math.min(1, f * 1.6); ctx.fillStyle = '#f3ead2';
-      ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.rot); ctx.scale(Math.cos(q.rot * 2), 1);
-      ctx.fillRect(-3.5, -2.5, 7, 5); ctx.restore();
-    }
-  }
-  ctx.globalAlpha = 1;
 }
 function pages(x, y, n) {
   for (let i = 0; i < n; i++) {
@@ -1511,7 +1409,6 @@ function inkBurst(x, y, radius, dmg, color = '#e8d9b0', src = 'burst') {
 // ======================================================================
 const burstBudget = makeBurstBudget();   // at most 6 pops / splashes per frame; extras are dropped
 let sm = makeMetrics();                  // per-second counters (balance bot reads them)
-const zaps = [];                         // pool: at most ZAP_POOL short polylines
 let popGen = 0;                          // while a pop's damage runs: 1 + that pop's generation
 let popBudget = 0, popChain = 0;         // one pop chain (a pop + its Grand Finale round) hurts at most POP_CHAIN_HITS enemies
 const hitsPerSec = () => stats.fireRate * stats.projectiles;
@@ -1612,61 +1509,10 @@ function updateStatusFx(dt) {
   if (game.state === 'playing') tickMetrics(sm, dt);
 }
 
-const statusSprites = {};
-/** One cached 32x32 sprite per status (built once, like glowSprite), drawn small beside the enemy. No shadowBlur. */
-function statusSprite(kind) {
-  if (statusSprites[kind]) return statusSprites[kind];
-  const c = document.createElement('canvas'); c.width = c.height = 32;
-  const g = c.getContext('2d');
-  g.translate(16, 16); g.lineCap = 'round'; g.lineJoin = 'round';
-  if (kind === 'ink') {   // violet drop with a light rim
-    g.beginPath(); g.moveTo(0, -13); g.bezierCurveTo(10, -1, 11, 4, 11, 6); g.arc(0, 6, 11, 0, Math.PI); g.bezierCurveTo(-11, 4, -10, -1, 0, -13); g.closePath();
-    g.fillStyle = PLAYER.ink; g.fill(); g.lineWidth = 2.5; g.strokeStyle = PLAYER.inkRim; g.stroke();
-  } else if (kind === 'chill') {   // snowflake
-    g.strokeStyle = PLAYER.chill; g.lineWidth = 3;
-    for (let k = 0; k < 3; k++) { const a = (k / 3) * Math.PI; g.beginPath(); g.moveTo(Math.cos(a) * 13, Math.sin(a) * 13); g.lineTo(-Math.cos(a) * 13, -Math.sin(a) * 13); g.stroke(); }
-    g.strokeStyle = '#ffffff'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(0, -13); g.lineTo(0, 13); g.stroke();
-  } else {   // static: a lime spark
-    g.beginPath(); g.moveTo(3, -14); g.lineTo(-7, 2); g.lineTo(0, 2); g.lineTo(-4, 14); g.lineTo(8, -4); g.lineTo(1, -4); g.closePath();
-    g.fillStyle = PLAYER.static; g.fill(); g.lineWidth = 1.5; g.strokeStyle = '#4a5a10'; g.stroke();
-  }
-  return (statusSprites[kind] = c);
-}
-/** Status marks beside an enemy: a faint cold tint on the body, plus one small sprite per active status. */
-function drawStatus(e) {
-  if (e.chillT > 0 || e.frozenT > 0) {
-    ctx.globalAlpha = e.frozenT > 0 ? 0.4 : 0.16; ctx.fillStyle = PLAYER.chill;
-    ctx.beginPath(); ctx.arc(e.x, e.y, e.r * 0.95, 0, TAU); ctx.fill(); ctx.globalAlpha = 1;
-  }
-  const kinds = [];
-  if (e.inkT > 0) kinds.push('ink');
-  if (e.chillT > 0 || e.frozenT > 0) kinds.push('chill');
-  if (e.staticT > 0) kinds.push('static');
-  if (!kinds.length) return;
-  const sz = e.type === 'boss' ? 26 : 18, x0 = e.x - (kinds.length * sz) / 2, y0 = e.y - e.r - sz - 2;
-  for (let i = 0; i < kinds.length; i++) {
-    ctx.drawImage(statusSprite(kinds[i]), x0 + i * sz, y0, sz, sz);
-    if (kinds[i] === 'ink' && e.inkStacks > 1) {   // v1.23.0: ink stacks show as a count on the drop
-      ctx.font = `bold ${Math.round(sz * 0.55)}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.lineWidth = 3; ctx.strokeStyle = '#1a1030'; ctx.fillStyle = '#fff';
-      const tx = x0 + i * sz + sz / 2, ty = y0 + sz * 0.62, t = '×' + e.inkStacks;
-      ctx.strokeText(t, tx, ty); ctx.fillText(t, tx, ty);
-    }
-  }
-}
-function drawZaps() {
-  if (!zaps.length) return;
-  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-  for (const z of zaps) {
-    ctx.globalAlpha = clamp(z.life / ZAP_LIFE, 0, 1);
-    ctx.beginPath(); ctx.moveTo(z.pts[0], z.pts[1]);
-    for (let i = 2; i < z.pts.length; i += 2) ctx.lineTo(z.pts[i], z.pts[i + 1]);
-    ctx.strokeStyle = PLAYER.static; ctx.lineWidth = 3; ctx.stroke();
-    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1; ctx.stroke();
-  }
-  ctx.globalAlpha = 1;
-}
 
+// ======================================================================
+// Enemies and bosses: SHHH, flow field, updateEnemies, the boss and Harbourmaster AI, hazards
+// ======================================================================
 /** Reading Nook: is a shelf (not the outer wall) within reach of the player? */
 function nextToShelf(p) {
   for (let k = 0; k < 8; k++) {
@@ -2010,7 +1856,6 @@ function bossAI(e, dt) {
     }
   }
 }
-const BOSS_TRANS = 1.0;   // seconds the boss is busy (and immune) at a phase change
 const MAX_HAZARDS = 260;
 function shootHazard(x, y, a, s) {
   if (hazards.length >= MAX_HAZARDS) return;
@@ -2029,6 +1874,9 @@ function bossImmune(e) {
  * `indirect` (v1.22.0): this hit comes from a book that has already bounced or pierced. Hardback armour only lets a DIRECT hit break a pip.
  * Returns true when the hit was absorbed by armour (no damage, so a book's on-hit procs don't fire either).
  */
+// ======================================================================
+// Damage and death: damageEnemy, killEnemy, Edition death effects, hurting the player
+// ======================================================================
 function damageEnemy(e, dmg, kx, ky, crit, src = 'other', indirect = false) {
   if (e.dead) return false;
   if (e.under) return false;   // a submerged Ink Eel can't be hurt by anything (books, orbit, cat, ink, SHHH)
@@ -2205,6 +2053,9 @@ function hurtPlayer(sx, sy, src = 'other', elite = false) {
 
 
 /** Last Chapter: +X% damage per missing heart, counting at most 3. Read live, so it follows every hit and heal. */
+// ======================================================================
+// Books in flight, orbiters, cats, hazards, rings, pickups, particles
+// ======================================================================
 function lastChapterMult() {
   if (!stats.lastChapter) return 1;
   const m = 1 + stats.lastChapter * Math.min(3, Math.max(0, stats.maxHp - player.hp));
@@ -2308,18 +2159,7 @@ function updateBooks(dt) {
   }
 }
 
-// Audiobook Orbit (v1.14.0 fair version): no page blocking, no stun. Only Surround Sound blocks, one page per book, then it rests.
-const ORBIT_RADIUS = ORBIT_RING[0], ORBIT_SCALE = 1.6, ORBIT_SPIN = 3.6, ORBIT_REHIT = 0.18, ORBIT_KNOCK = 90, ORBIT_CRIT_MAX = 2.5, ORBIT_BLOCK_REST = 2.5;
-const orbitRest = [];   // Surround Sound: seconds until each book can block another page
-function orbiterPositions() {
-  const n = stats.orbiters, out = [];
-  for (let i = 0; i < n; i++) {
-    const a = game.time * ORBIT_SPIN + (i / n) * TAU;
-    const rad = ORBIT_RING[Math.min(2, Math.max(0, stats.orbitLvl - 1))] + (stats.orbitPulse ? 30 * (0.5 + 0.5 * Math.sin(game.time * 2.2)) : 0);
-    out.push({ x: player.x + Math.cos(a) * rad, y: player.y + Math.sin(a) * rad, a });
-  }
-  return out;
-}
+const ORBIT_RADIUS = ORBIT_RING[0], ORBIT_REHIT = 0.18, ORBIT_KNOCK = 90, ORBIT_CRIT_MAX = 2.5, ORBIT_BLOCK_REST = 2.5;   // (ORBIT_SCALE, ORBIT_SPIN: state.js)
 function updateOrbiters(dt) {
   if (!stats.orbiters || game.state === 'dying') return;
   for (let i = 0; i < orbitRest.length; i++) orbitRest[i] = Math.max(0, orbitRest[i] - dt);
@@ -2343,7 +2183,6 @@ function updateOrbiters(dt) {
 // level 2: 30% more often and 50% harder; level 3: the pounce hits everything nearby. Stray Colony: a second cat, and pounces stun
 // (never bosses or elites; a normal enemy can be stunned once per 3 s).
 const CAT_RANGE = 380, CAT_LEAP = 0.28, CAT_AREA = 70, CAT_STUN = 0.6, CAT_STUN_CD = 3;
-const cats = [];
 function updateCats(dt) {
   if (!stats.catLvl || game.state === 'dying') { if (cats.length) cats.length = 0; return; }
   const want = stats.colony ? 2 : 1, lvl = stats.catLvl;
@@ -2462,1313 +2301,22 @@ function updateParticles(dt) {
   for (let i = flashes.length - 1; i >= 0; i--) if ((flashes[i].life -= dt) <= 0) flashes.splice(i, 1);
 }
 
-// ======================================================================
-// Rendering
-// ======================================================================
-
-function buildBackground() {
-  bg = document.createElement('canvas');
-  bg.width = W * 2; bg.height = H * 2; // render at 2x for crispness on HiDPI
-  const g = bg.getContext('2d');
-  g.scale(2, 2);
-  const r = new Rng(hashString(`bg:${game.seed}:${game.wave}`));
-  // Story wings each have their own floor colour and rug.
-  const wing = game.mode === 'story' ? WINGS[game.wingN - 1] : null;
-  const theme = themeOf(wing ? wing.act : 1);
-  const hue = wing ? wing.floorHue : 25, sat = wing && (wing.floorHue < 10 || wing.floorHue > 60) ? 18 : 35;
-  // Floor: Act I wooden planks (unchanged), Act II flagstones
-  const ph = 18;
-  if (theme.floor.kind === 'flagstone') drawFlagstones(g, r, theme);
-  else for (let y = 0; y < H; y += ph) {
-    let x = -r.int(0, 120);
-    while (x < W) {
-      const len = r.int(90, 210);
-      const l = plankL(r.int(16, 23));
-      g.fillStyle = `hsl(${hue} ${sat}% ${l}%)`;
-      g.fillRect(x, y, len, ph);
-      g.strokeStyle = 'rgba(0,0,0,0.25)'; g.lineWidth = 1;   // v1.24.0: flatter planks (gap lines 0.35 -> 0.25)
-      g.strokeRect(x + 0.5, y + 0.5, len, ph);
-      g.strokeStyle = 'rgba(255,220,180,0.05)';
-      for (let k = 0; k < 3; k++) { const gy = y + 3 + r.int(0, ph - 6); g.beginPath(); g.moveTo(x + 4, gy); g.lineTo(x + len - 4, gy + r.float(-1, 1)); g.stroke(); }
-      x += len;
-    }
-  }
-  waterTheme = arena.waterRects && theme.floor.water ? theme : null;
-  if (waterTheme) drawWater(g, theme);
-  // Central rug
-  const rx = SAFE.x0 * CELL + 6, ry = SAFE.y0 * CELL + 6, rw = (SAFE.x1 - SAFE.x0 + 1) * CELL - 12, rh = (SAFE.y1 - SAFE.y0 + 1) * CELL - 12;
-  g.fillStyle = wing ? wing.rug : '#4a1622'; g.fillRect(rx, ry, rw, rh);
-  g.strokeStyle = theme.floor.rugLine || '#c9a227'; g.lineWidth = 3; g.strokeRect(rx + 6, ry + 6, rw - 12, rh - 12);
-  g.lineWidth = 1; g.strokeRect(rx + 12, ry + 12, rw - 24, rh - 24);
-  g.save(); g.translate(rx + rw / 2, ry + rh / 2);
-  for (let i = 0; i < 8; i++) { g.rotate(TAU / 8); g.fillStyle = theme.floor.rugLine ? 'rgba(111,183,196,0.3)' : 'rgba(201,162,39,0.35)'; g.beginPath(); g.ellipse(26, 0, 18, 6, 0, 0, TAU); g.fill(); }
-  g.restore();
-  // Shelves: soft contact shadow, wooden case with a lit top edge and a dark front face,
-  // then spines with the odd gap, leaning book and bookend.
-  for (const s of arena.rects) {
-    const horiz = s.w >= s.h;
-    g.save();
-    g.shadowColor = 'rgba(0,0,0,0.75)'; g.shadowBlur = 16; g.shadowOffsetX = 5; g.shadowOffsetY = 9;
-    g.fillStyle = theme.shelf.shadow; g.fillRect(s.x, s.y, s.w, s.h);
-    g.restore();
-    g.fillStyle = 'rgba(0,0,0,0.45)'; g.fillRect(s.x + 6, s.y + 6, s.w, s.h);  // contact shadow
-    g.fillStyle = theme.shelf.body; g.fillRect(s.x, s.y, s.w, s.h);
-    g.fillStyle = theme.shelf.top; g.fillRect(s.x, s.y, s.w, 3);                 // lit top edge
-    g.fillStyle = theme.shelf.face; g.fillRect(s.x, s.y + s.h - 7, s.w, 7);        // front face in shadow
-    g.fillStyle = theme.shelf.faceLine; g.fillRect(s.x, s.y + s.h - 7, s.w, 1);
-    g.fillStyle = theme.shelf.inside; g.fillRect(s.x + 3, s.y + 3, s.w - 6, s.h - 10); // inside of the case
-    let p = 4;
-    const lenAxis = horiz ? s.w : s.h - 7;
-    const across = horiz ? s.h - 10 : s.w - 6;
-    // bookends at both ends
-    g.fillStyle = theme.shelf.end;
-    if (horiz) { g.fillRect(s.x + 3, s.y + 3, 4, across); g.fillRect(s.x + s.w - 7, s.y + 3, 4, across); }
-    else { g.fillRect(s.x + 3, s.y + 3, across, 4); g.fillRect(s.x + 3, s.y + lenAxis - 4, across, 4); }
-    p += 4;
-    while (p < lenAxis - 10) {
-      const thick = r.int(4, 8);
-      if (r.chance(0.07)) { p += r.int(3, 6); continue; } // gap where a book is checked out
-      const depth = across - r.int(0, 5);
-      const col = r.pick(theme.books);
-      const lean = r.chance(0.07);
-      g.save();
-      if (horiz) {
-        g.translate(s.x + p, s.y + 3 + (across - depth));
-        if (lean) { g.translate(0, depth); g.rotate(-0.28); g.translate(0, -depth); }
-        g.fillStyle = col; g.fillRect(0, 0, thick - 1, depth);
-        g.fillStyle = 'rgba(255,255,255,0.22)'; g.fillRect(0, 2, thick - 1, 1.5);
-        g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(thick - 2, 0, 1, depth);
-      } else {
-        g.translate(s.x + 3 + (across - depth), s.y + p);
-        if (lean) { g.rotate(0.28); }
-        g.fillStyle = col; g.fillRect(0, 0, depth, thick - 1);
-        g.fillStyle = 'rgba(255,255,255,0.22)'; g.fillRect(2, 0, 1.5, thick - 1);
-        g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(0, thick - 2, depth, 1);
-      }
-      g.restore();
-      p += thick + (lean ? 3 : 0);
-    }
-    g.strokeStyle = theme.shelf.rim; g.lineWidth = 1.5; g.strokeRect(s.x + 0.75, s.y + 0.75, s.w - 1.5, s.h - 1.5);
-  }
-  // Reading lamps in the corners (also light sources)
-  for (const [x, y] of LAMPS) {
-    g.fillStyle = theme.lamp.base; g.beginPath(); g.arc(x, y, 12, 0, TAU); g.fill();
-    g.fillStyle = theme.lamp.bulb; g.beginPath(); g.arc(x, y, 7, 0, TAU); g.fill();
-  }
-  // Walls
-  g.strokeStyle = theme.wall; g.lineWidth = 10; g.strokeRect(0, 0, W, H);
-}
-
-/** Act II floor: dark flagstones with mortar lines and a few cracks. Own RNG calls only run for Act II, so Act I's background is untouched. */
-function drawFlagstones(g, r, theme) {
-  const [h, sat, l0, l1] = theme.floor.stone, th = 30;
-  for (let y = 0; y < H; y += th) {
-    let x = -r.int(0, 60);
-    while (x < W) {
-      const len = r.int(54, 96);
-      g.fillStyle = `hsl(${h + r.int(-4, 4)} ${sat}% ${plankL(r.int(l0, l1), (l0 + l1) / 2)}%)`;
-      g.fillRect(x, y, len, th);
-      g.strokeStyle = theme.floor.gap; g.lineWidth = 1.5; g.strokeRect(x + 0.5, y + 0.5, len, th);
-      g.fillStyle = 'rgba(190,225,240,0.04)'; g.fillRect(x + 2, y + 2, len - 4, 2);
-      if (r.chance(0.08)) { g.strokeStyle = 'rgba(0,0,0,0.35)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x + r.int(6, len - 6), y + 3); g.lineTo(x + r.int(6, len - 6), y + th - 3); g.stroke(); }
-      x += len;
-    }
-  }
-}
-
-/** Deep water, drawn once into the cached background: dark body, lighter middle, a stone lip (light edge + darker inner edge) and a pale foam line.
- *  The moving parts (ripple texture, reflections) are drawn per frame by drawWaterLive() from two cached tiles: only an offset and an alpha change. */
-function drawWater(g, theme) {
-  const wt = theme.floor.water;
-  for (const w of arena.waterRects) {
-    g.fillStyle = wt.deep; g.fillRect(w.x, w.y, w.w, w.h);
-    g.fillStyle = wt.mid; g.fillRect(w.x + 6, w.y + 6, w.w - 12, w.h - 12);
-    g.strokeStyle = wt.lip; g.lineWidth = 3.5; g.strokeRect(w.x + 1.75, w.y + 1.75, w.w - 3.5, w.h - 3.5);          // stone lip
-    g.strokeStyle = wt.lipIn; g.lineWidth = 1; g.strokeRect(w.x + 4.25, w.y + 4.25, w.w - 8.5, w.h - 8.5);          // 1 px darker inner edge
-    g.strokeStyle = wt.foam; g.lineWidth = 1.5; g.strokeRect(w.x + 6.75, w.y + 6.75, w.w - 13.5, w.h - 13.5);       // foam line
-  }
-}
-// Water motion (v1.24.0): two small tiles built once, tiled across each water rect with a slow drift.
-let waterTheme = null, waterPat = null, glintPat = null;
-function waterTile(size, draw) { const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d'); draw(g, size); return c; }
-function drawWaterLive() {
-  if (!waterTheme || !arena.waterRects) return;
-  const wt = waterTheme.floor.water;
-  if (!waterPat) {
-    const wr = new Rng(hashString('water-tile'));
-    const ripple = waterTile(192, (g, n) => {   // arcs wrap around the tile edges so the drift has no seam
-      g.strokeStyle = wt.ripple; g.lineWidth = 1.5;
-      for (let i = 0; i < 9; i++) {
-        const x = wr.float(0, n), y = wr.float(0, n), rw = wr.float(10, 26);
-        for (const ox of [-n, 0, n]) for (const oy of [-n, 0, n]) {
-          g.beginPath(); g.ellipse(x + ox, y + oy, rw, rw * 0.32, 0, 0.15 * Math.PI, 0.85 * Math.PI); g.stroke();
-          g.beginPath(); g.ellipse(x + ox + 3, y + oy + 5, rw * 0.6, rw * 0.2, 0, 1.15 * Math.PI, 1.85 * Math.PI); g.stroke();
-        }
-      }
-    });
-    const glint = waterTile(256, (g, n) => {   // soft pale reflections (blobs, not lines)
-      for (let i = 0; i < 6; i++) {
-        const x = wr.float(0, n), y = wr.float(0, n), rw = wr.float(16, 30);
-        for (const ox of [-n, 0, n]) for (const oy of [-n, 0, n]) {
-          g.save(); g.translate(x + ox, y + oy); g.scale(1, 0.4);
-          const gr = g.createRadialGradient(0, 0, 0, 0, 0, rw); gr.addColorStop(0, wt.glint); gr.addColorStop(1, 'rgba(190,240,245,0)');
-          g.fillStyle = gr; g.beginPath(); g.arc(0, 0, rw, 0, TAU); g.fill(); g.restore();
-        }
-      }
-    });
-    waterPat = ctx.createPattern(ripple, 'repeat'); glintPat = ctx.createPattern(glint, 'repeat');
-  }
-  const t = settings.motion ? game.time : 0;
-  const lay = (pat, dx, dy, w) => { ctx.save(); ctx.translate(dx, dy); ctx.fillStyle = pat; ctx.fillRect(w.x - dx, w.y - dy, w.w, w.h); ctx.restore(); };
-  for (const w of arena.waterRects) {
-    ctx.save();
-    ctx.beginPath(); ctx.rect(w.x + 6, w.y + 6, w.w - 12, w.h - 12); ctx.clip();
-    lay(waterPat, t * 1.5, t * 0.8, w);                                  // ripples drift ~1.7 px/s
-    ctx.globalAlpha = 0.4 + 0.3 * Math.sin(game.time * 1.4 + w.x * 0.01);   // reflections pulse
-    lay(glintPat, -t * 1.2, t * 0.5, w);                                 // and drift the other way
-    ctx.restore();
-  }
-}
-// Four wall lamps; story rooms (bigger than the legacy grid) add one on the top and bottom wall so the extra floor is not darker.
-function lampPositions() {
-  const l = [[26, H * 0.3], [W - 26, H * 0.3], [26, H * 0.66], [W - 26, H * 0.66]];
-  if (areaK() > 1.2) l.push([W / 2, 26], [W / 2, H - 26]);
-  return l;
-}
-let LAMPS = lampPositions();
-
-// Light layer: darkness with "holes" punched by light sprites (destination-out), at half resolution.
-const LS = 0.5;
-const lightCanvas = document.createElement('canvas');
-lightCanvas.width = W * LS; lightCanvas.height = H * LS;
-const lctx = lightCanvas.getContext('2d');
-const lightSprite = (() => {
-  const c = document.createElement('canvas'); c.width = c.height = 128;
-  const g = c.getContext('2d'); const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
-  g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return c;
-})();
-const glowCache = new Map();
-function glowSprite(color) {
-  if (glowCache.has(color)) return glowCache.get(color);
-  const c = document.createElement('canvas'); c.width = c.height = 64;
-  const g = c.getContext('2d'); const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-  gr.addColorStop(0, color); gr.addColorStop(1, 'rgba(0,0,0,0)');
-  g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
-  glowCache.set(color, c); return c;
-}
-
-function renderLights() {
-  const darkness = game.state === 'title' ? 0.55 : game.boss && game.boss.phase === 3 ? 0.86 + Math.sin(game.time * 23) * 0.04 : 0.8;
-  lctx.globalCompositeOperation = 'source-over';
-  lctx.clearRect(0, 0, lightCanvas.width, lightCanvas.height);
-  lctx.fillStyle = `rgba(6,4,18,${darkness})`;
-  lctx.fillRect(0, 0, lightCanvas.width, lightCanvas.height);
-  lctx.globalCompositeOperation = 'destination-out';
-  const L = (x, y, r, a = 1) => { lctx.globalAlpha = clamp(a, 0, 1); lctx.drawImage(lightSprite, (x - r) * LS, (y - r) * LS, r * 2 * LS, r * 2 * LS); };
-  for (const [x, y] of LAMPS) L(x, y, 170 + Math.sin(game.time * 3 + x) * 4, 0.8);
-  L(W / 2, H / 2, 200, 0.35);
-  if (game.state !== 'gameover' && !(game.state === 'dying' && game.deathT < 1.2)) L(player.x, player.y, 230 * stats.lanternScale, 1);
-  for (let i = 0; i < books.length && i < 24; i++) L(books[i].x, books[i].y, 55, 0.7); // light budget
-  for (const h of hazards) L(h.x, h.y, 30, 0.5);
-  let eliteLights = 0;
-  for (const e of enemies) {
-    if (e.type === 'boss') L(e.x, e.y, 160, 0.7);
-    else if (e.elite && eliteLights++ < 12) L(e.x, e.y, 70, 0.5); // light budget for elites
-    else if (e.type === 'golem') L(e.x, e.y, 60, 0.4);
-  }
-  for (const g of rings) L(g.x, g.y, g.r + 30, 0.3 * g.life);
-  for (const t of telegraphs) L(t.x, t.y, 70, t.t / t.dur);
-  for (const f of flashes) L(f.x, f.y, f.r, f.life / f.max);
-  lctx.globalAlpha = 1;
-  ctx.drawImage(lightCanvas, 0, 0, W, H);
-  // Coloured additive glows on top
-  ctx.globalCompositeOperation = 'lighter';
-  const G = (x, y, r, c, a) => { ctx.globalAlpha = a; ctx.drawImage(glowSprite(c), x - r, y - r, r * 2, r * 2); };
-  const lampGlow = themeOf(game.mode === 'story' ? wingDef().act : 1).lamp.glow;
-  for (const [x, y] of LAMPS) G(x, y, 90, lampGlow, 0.5);
-  const bookGlow = books.length > 24 ? 0.25 : 0.45;
-  for (let i = 0; i < books.length && i < 24; i++) G(books[i].x, books[i].y, 22, books[i].color, bookGlow);
-  for (const h of hazards) G(h.x, h.y, 18, 'rgba(255,80,80,1)', 0.6);
-  for (const f of flashes) if (f.color) G(f.x, f.y, f.r * 0.6, f.color, 0.4 * (f.life / f.max));
-  if (game.boss) G(game.boss.x, game.boss.y, 120, game.boss.glow || 'rgba(120,70,255,1)', 0.35);
-  let eliteGlows = 0;
-  for (const e of enemies) if (e.elite && eliteGlows++ < 12) G(e.x, e.y, e.r * 2.4, 'rgba(255,200,60,1)', 0.35);
-  ctx.globalAlpha = 1;
-  ctx.globalCompositeOperation = 'source-over';
-}
-
-function render() {
-  const s = viewScale * dpr;
-  const tr = game.trauma * game.trauma;
-  const ox = settings.motion ? (Math.random() * 2 - 1) * tr * 14 : 0;
-  const oy = settings.motion ? (Math.random() * 2 - 1) * tr * 14 : 0;
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.fillStyle = '#05030c'; ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.setTransform(s, 0, 0, s, ox * s, oy * s);
-  if (bg) ctx.drawImage(bg, 0, 0, W, H);
-  if (waterTheme) drawWaterLive();
-
-  for (const t of telegraphs) drawTelegraph(t);
-  for (const k of pickups) drawPickup(k);
-  for (const s of puddles) drawPuddle(s);   // floor decals: under every enemy, the player and the lighting (v1.22.0)
-  for (const e of enemies) { if (isWaterType(e.type)) continue; const k = shadowK(e); ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(e.x + 2, e.y + e.r * 0.8, e.r * 0.75 * k, e.r * 0.32 * k, 0, 0, TAU); ctx.fill(); }
-  drawWorms(ctx, enemies);
-  for (let i = enemies.length - 1; i >= 0; i--) drawEnemy(enemies[i]);
-  if (stats.ink || stats.chill || stats.staticChance) for (const e of enemies) if (e.inkT > 0 || e.chillT > 0 || e.frozenT > 0 || e.staticT > 0) drawStatus(e);   // only runs with a status perk
-  for (const b of books) drawThrownBook(b);
-  if (game.state !== 'title' && game.state !== 'gameover' && !(game.state === 'dying' && game.deathT < 1.5)) {
-    orbiterPositions().forEach((o, k) => { if (orbitRest[k] > 0) ctx.globalAlpha = 0.4; drawBook(o.x, o.y, o.a * 2, PLAYER.orbit, ORBIT_SCALE); ctx.globalAlpha = 1; });
-    drawPlayer();
-  }
-  for (const c of cats) drawCat(c);
-  if (game.boss && game.boss.harbour) drawHarbourTells(game.boss);
-  drawHazards();
-  for (const g of rings) drawRing(g);
-  if (zaps.length) drawZaps();
-  drawParticles();
-
-  if (settings.lights) renderLights();
-  // Damp puddles are on the floor layer (drawn before the enemies); Bound Together tethers are hazards, so above the dark overlay like the stamps
-  for (const e of enemies) if (e.lead && tethered(e)) drawTether(e, e.mate);
-  for (const s of stamps) drawStamp(s);   // above the dark overlay on purpose: a hazard must read at a glance (lighting itself unchanged)
-
-  for (const t of texts) {
-    ctx.globalAlpha = clamp(t.life / t.max * 1.5, 0, 1);
-    ctx.font = `bold ${t.size}px ui-monospace, Menlo, Consolas, monospace`;
-    ctx.textAlign = 'center';
-    ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(26,13,16,0.92)'; ctx.strokeText(t.text, t.x, t.y);
-    ctx.fillStyle = t.color; ctx.fillText(t.text, t.x, t.y);
-  }
-  ctx.globalAlpha = 1;
-
-  // Screen-space UI (no shake)
-  ctx.setTransform(s, 0, 0, s, 0, 0);
-  if (game.flash > 0) {
-    ctx.fillStyle = `rgba(255,40,60,${(settings.motion ? 0.35 : 0.15) * game.flash})`;
-    ctx.fillRect(0, 0, W, H);
-  }
-  ctx.setTransform(s * uiK, 0, 0, s * uiK, 0, 0);   // HUD: drawn on the UW x UH canvas so it keeps its on-screen size
-  if (game.state === 'playing' || game.state === 'waveclear' || game.state === 'dying') drawHUD();
-  ctx.setTransform(s, 0, 0, s, 0, 0);               // sticks and crosshair follow the finger in world coordinates (sizes scaled by uiK)
-  if (touch.enabled && touch.moveId !== null) drawStick();
-  if (aimStickShown()) drawAimStick();
-  if (!touch.enabled && mouse.seen && (game.state === 'playing' || game.state === 'waveclear')) drawCrosshair();
-}
-
-/** A thrown book wearing its perk traits (see bookLook in palette.js). Rect-only drawing: 100+ can fly at once. */
-function drawThrownBook(b) {
-  const L = b.look;
-  if (!L || L.plain) return drawBook(b.x, b.y, b.rot, b.color, b.scale || 1);
-  const s = L.size * (b.scale || 1);
-  ctx.save(); ctx.translate(b.x, b.y);
-  ctx.rotate(L.pointed ? Math.atan2(b.vy, b.vx) : b.rot);
-  const back = -7 * s;
-  if (L.trail) { // Dewey: teal dots, longer per level
-    ctx.fillStyle = PLAYER.trail;
-    for (let i = 1, n = 2 + L.trail * 2; i <= n; i++) { ctx.globalAlpha = 1 - 0.8 * i / (n + 1); ctx.fillRect(back - i * 6, -2 + Math.sin(i * 1.7 + game.time * 9) * 1.5, 4, 4); }
-    ctx.globalAlpha = 1;
-  }
-  if (L.streak) { // Speed Reader: motion streak, longer per level
-    ctx.fillStyle = PLAYER.streak;
-    ctx.globalAlpha = 0.4; ctx.fillRect(back - 9 * L.streak, -3, 9 * L.streak, 6);
-    ctx.globalAlpha = 0.75; ctx.fillRect(back - 4 * L.streak, -2, 4 * L.streak, 4);
-    ctx.globalAlpha = 1;
-  }
-  if (L.ribbon) { // Bouncy Bookmark: gold ribbon flapping behind
-    const w = Math.sin(game.time * 22 + b.spin) * 1.5;
-    ctx.fillStyle = PLAYER.ribbon; ctx.fillRect(back - 6, 3 * s + w * 0.5, 8, 2); ctx.fillRect(back - 10, 4 * s + w, 5, 2);
-  }
-  ctx.scale(s, s);
-  if (L.glint) { // Plot Twist: arrowhead
-    ctx.fillStyle = PLAYER.glint; ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(7, -4.5); ctx.lineTo(7, 4.5); ctx.fill();
-  }
-  ctx.fillStyle = b.color; ctx.fillRect(-7, -5, 14, 10);
-  ctx.fillStyle = '#f3ead2'; ctx.fillRect(-5, -4, 11, 8);
-  ctx.fillStyle = b.color; ctx.fillRect(-7, -5, 3, 10);
-  if (L.crack) { ctx.fillStyle = PLAYER.crack; ctx.fillRect(-6.6, -4.5, 1.6, 3); ctx.fillRect(-5.6, -1.5, 1.6, 3); ctx.fillRect(-6.6, 1.5, 1.6, 3); }
-  ctx.restore();
-}
-
-/** Library Cat: a small grey-blue cat with a teal collar (a sprite-sized shape, no shadowBlur). */
-function drawCat(c) {
-  const f = c.face || 1, y = c.y - (c.hop || 0), moving = c.leap > 0;
-  ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(c.x, c.y + 8, 9, 3.5, 0, 0, TAU); ctx.fill();
-  ctx.save(); ctx.translate(c.x, y); ctx.scale(f, 1);
-  ctx.fillStyle = PLAYER.cat;
-  ctx.beginPath(); ctx.ellipse(0, 2, moving ? 10 : 8, moving ? 4.5 : 5.5, 0, 0, TAU); ctx.fill();          // body (stretches mid-pounce)
-  ctx.beginPath(); ctx.arc(7, -2, 5, 0, TAU); ctx.fill();                                                    // head
-  ctx.beginPath(); ctx.moveTo(4, -5); ctx.lineTo(5.5, -10); ctx.lineTo(8, -6); ctx.moveTo(8, -6); ctx.lineTo(10.5, -10); ctx.lineTo(11, -4); ctx.fill(); // ears
-  ctx.strokeStyle = PLAYER.cat; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.moveTo(-7, 1); ctx.quadraticCurveTo(-14, -4 + Math.sin(game.time * 6 + c.i) * 3, -12, -9); ctx.stroke();   // tail
-  ctx.fillStyle = PLAYER.catCollar; ctx.fillRect(3, 0, 2.5, 5);                                              // teal collar
-  ctx.fillStyle = '#10202a'; ctx.fillRect(8, -3, 1.5, 1.5);                                                  // eye
-  ctx.restore();
-}
-
-function drawBook(x, y, rot, color, scale) {
-  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(scale, scale);
-  ctx.fillStyle = color; ctx.fillRect(-7, -5, 14, 10);
-  ctx.fillStyle = '#f3ead2'; ctx.fillRect(-5, -4, 11, 8);
-  ctx.fillStyle = color; ctx.fillRect(-7, -5, 3, 10);
-  ctx.restore();
-}
-
-function drawPlayer() {
-  const p = player;
-  for (const t of p.trail) {
-    ctx.globalAlpha = t.life * 1.6;
-    ctx.fillStyle = '#9be7dc'; ctx.beginPath(); ctx.arc(t.x, t.y, p.r, 0, TAU); ctx.fill();
-  }
-  ctx.globalAlpha = p.inv > 0 && Math.floor(game.time * 18) % 2 ? 0.35 : 1;
-  ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.beginPath(); ctx.ellipse(p.x + 3, p.y + 10, 12, 5, 0, 0, TAU); ctx.fill();
-  if (p.inZone) { ctx.fillStyle = 'rgba(255,140,60,0.25)'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r + 12 + Math.sin(game.time * 20) * 2, 0, TAU); ctx.fill(); }
-  if (p.amnesty) { ctx.strokeStyle = 'rgba(155,231,220,0.55)'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.arc(p.x, p.y, p.r + 6, 0, TAU); ctx.stroke(); ctx.setLineDash([]); }
-  if (p.nookOn) { ctx.strokeStyle = 'rgba(123,216,143,0.6)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p.x, p.y, p.r + 9 + Math.sin(game.time * 8) * 1.5, 0, TAU); ctx.stroke(); }
-  // Ground ring: always find yourself, even in a crowded fight
-  const gs = touch.enabled ? 1.3 : 1;
-  ctx.beginPath(); ctx.ellipse(p.x, p.y + 9 * gs, 18 * gs, 8 * gs, 0, 0, TAU);
-  ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fill();
-  ctx.strokeStyle = 'rgba(243,230,200,0.65)'; ctx.lineWidth = 2.5; ctx.stroke();   // v1.24.0: pale ring (was gold, which read like a pickup)
-  ctx.save(); ctx.translate(p.x, p.y + Math.sin(p.walk) * 1.2); ctx.rotate(p.aim);
-  if (touch.enabled) ctx.scale(1.3, 1.3);
-  ctx.fillStyle = 'rgba(243,230,200,0.9)';   // v1.24.0: thin light outline outside the dark one, so the player is the brightest silhouette
-  ctx.beginPath(); ctx.ellipse(0, 0, 13.6, 16.6, 0, 0, TAU); ctx.fill();
-  ctx.beginPath(); ctx.arc(-6, 0, 8.4, 0, TAU); ctx.fill();
-  ctx.fillRect(1.4, 3.9, 19.7, 13.2);
-  ctx.fillStyle = OUTLINE;
-  ctx.beginPath(); ctx.ellipse(0, 0, 12, 15, 0, 0, TAU); ctx.fill();
-  ctx.beginPath(); ctx.arc(-6, 0, 6.8, 0, TAU); ctx.fill();
-  ctx.fillRect(3, 5.5, 16.5, 10);
-  // Cardigan body
-  ctx.fillStyle = p.rapidT > 0 ? '#c69c6d' : '#2bb3a3';
-  ctx.beginPath(); ctx.ellipse(0, 0, 10, 13, 0, 0, TAU); ctx.fill();
-  ctx.strokeStyle = '#13544c'; ctx.lineWidth = 2; ctx.stroke();
-  // Arm + book in hand
-  ctx.fillStyle = '#2bb3a3'; ctx.fillRect(4, 7, 9, 5);
-  ctx.fillStyle = PLAYER.book; ctx.fillRect(11, 5, 7, 9);
-  // Head, bun, glasses
-  ctx.fillStyle = '#4a2c1a'; ctx.beginPath(); ctx.arc(-6, 0, 5, 0, TAU); ctx.fill();
-  ctx.fillStyle = '#f1c27d'; ctx.beginPath(); ctx.arc(1, 0, 7, 0, TAU); ctx.fill();
-  ctx.fillStyle = '#4a2c1a'; ctx.beginPath(); ctx.arc(-1, 0, 7, Math.PI * 0.55, Math.PI * 1.45); ctx.fill();
-  ctx.strokeStyle = '#222'; ctx.lineWidth = 1.4;
-  ctx.beginPath(); ctx.arc(5, -3, 2.4, 0, TAU); ctx.moveTo(7.4, 3); ctx.arc(5, 3, 2.4, 0, TAU); ctx.stroke();
-  ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.fillRect(5, -4, 1.5, 1.5); ctx.fillRect(5, 2, 1.5, 1.5);
-  ctx.restore();
-  ctx.save(); ctx.translate(p.x, p.y); if (touch.enabled) ctx.scale(1.3, 1.3); rim(13, 0.6); ctx.restore();
-  ctx.globalAlpha = 1;
-}
-
-const OUTLINE = '#120a06';
-/** Warm rim light on the upper-left edge (the lamps' side), in world orientation. */
-function rim(r, a = 0.55) {
-  ctx.strokeStyle = `rgba(255,226,170,${a})`; ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.arc(0, 0, r - 1, Math.PI * 1.05, Math.PI * 1.6); ctx.stroke();
-}
-
-function drawEnemy(e) {
-  // every enemy but the boss is drawn by src/enemy-art.js
-  if (e.type !== 'boss') return drawArtEnemy(ctx, e, { player, playing: game.state === 'playing' });
-  const look = Math.atan2(player.y - e.y, player.x - e.x);
-  ctx.save(); ctx.translate(e.x, e.y);
-  if (e.vs !== 1) ctx.scale(e.vs, e.vs);
-  if (e.trans > 0) { const k = 1 + 0.18 * Math.sin((e.trans / BOSS_TRANS) * Math.PI); ctx.scale(k, k); }
-  if (e.stun > 0) { ctx.rotate(Math.sin(e.t * 20) * 0.15); }
-  if (e.harbour) drawHarbourmaster(ctx, e, look, e.flash > 0 || (e.trans > 0 && Math.sin(e.trans * 40) > 0));
-  else drawBoss(e, look, e.flash > 0 || (e.trans > 0 && Math.sin(e.trans * 40) > 0));
-  ctx.restore();
-}
-
-function drawBoss(e, look, white) {
-  const flap = Math.sin(e.t * 6) * 0.25;
-  if (e.mode === 'windup') { ctx.strokeStyle = 'rgba(255,60,60,0.7)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(e.cAim) * 600, Math.sin(e.cAim) * 600); ctx.stroke(); }
-  // Open tome in this author's own binding: covers, gold corner foil, pages
-  for (const s of [-1, 1]) {
-    ctx.save(); ctx.scale(s, 1); ctx.rotate(flap * s * 0.3);
-    ctx.fillStyle = '#120a06'; ctx.beginPath(); ctx.roundRect(-1, -36, 50, 72, 7); ctx.fill();
-    ctx.fillStyle = white ? '#fff' : e.cover || '#3b1d8f'; ctx.beginPath(); ctx.roundRect(0, -34, 47, 68, 6); ctx.fill();
-    ctx.fillStyle = '#d4a72c';
-    for (const cy of [-34, 34]) { ctx.beginPath(); ctx.moveTo(47, cy); ctx.lineTo(39, cy); ctx.lineTo(47, cy - Math.sign(cy) * 8); ctx.fill(); }
-    ctx.fillStyle = '#f3ead2'; ctx.fillRect(8, -26, 31, 52);
-    ctx.strokeStyle = 'rgba(0,0,0,0.25)'; ctx.lineWidth = 1;
-    for (let y = -20; y < 22; y += 6) { ctx.beginPath(); ctx.moveTo(12, y); ctx.lineTo(35, y); ctx.stroke(); }
-    ctx.restore();
-  }
-  // Spine with the author's name in gold
-  ctx.fillStyle = e.spineCol || '#2a0f66'; ctx.fillRect(-6, -37, 12, 74);
-  // Foil name plate under the tome
-  const label = short(e.name.toUpperCase(), 16);
-  ctx.font = 'bold 9px ui-monospace, Menlo, monospace';
-  const pw = Math.max(48, ctx.measureText(label).width + 14);
-  ctx.fillStyle = OUTLINE; ctx.beginPath(); ctx.roundRect(-pw / 2 - 1.5, 38.5, pw + 3, 17, 4); ctx.fill();
-  ctx.fillStyle = e.spineCol || '#2a0f66'; ctx.beginPath(); ctx.roundRect(-pw / 2, 40, pw, 14, 3); ctx.fill();
-  ctx.strokeStyle = '#d4a72c'; ctx.lineWidth = 1; ctx.strokeRect(-pw / 2 + 2.5, 42.5, pw - 5, 9);
-  ctx.fillStyle = '#e8c35a'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(label, 0, 47.5);
-  ctx.textBaseline = 'alphabetic';
-  // The eye, set into the spine
-  ctx.fillStyle = '#120a06'; ctx.beginPath(); ctx.ellipse(0, 0, 18.5, 13.5, 0, 0, TAU); ctx.fill();
-  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(0, 0, 17, 12, 0, 0, TAU); ctx.fill();
-  ctx.fillStyle = e.phase === 3 ? '#ff2d55' : e.iris || '#6c3cff'; ctx.beginPath(); ctx.arc(Math.cos(look) * 6, Math.sin(look) * 4, 7, 0, TAU); ctx.fill();
-  ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(Math.cos(look) * 7, Math.sin(look) * 5, 3, 0, TAU); ctx.fill();
-  ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.beginPath(); ctx.arc(Math.cos(look) * 6 - 2.5, Math.sin(look) * 4 - 2.5, 1.6, 0, TAU); ctx.fill();
-}
-
-/** The Harbourmaster's tells in world space: the wall's flashing line (gaps left open), anchor circles and the ram's red line. */
-function drawHarbourTells(e) {
-  const h = e.h;
-  if (h.wall) {
-    const k = h.wall.t / HM.wall.tell, xs = wallPages(h.wall.plan, W);
-    ctx.fillStyle = `rgba(255,90,100,${0.15 + 0.3 * k * (0.6 + 0.4 * Math.sin(h.wall.t * 40))})`;
-    for (const x of xs) ctx.fillRect(x - 3, h.wall.y - 3, 6, 6);
-    ctx.strokeStyle = `rgba(255,120,130,${0.12 + 0.2 * k})`; ctx.lineWidth = 2; ctx.beginPath();
-    for (const g of h.wall.plan.gaps) { ctx.moveTo(g.c - g.w / 2, h.wall.y); ctx.lineTo(g.c - g.w / 2, h.wall.y + h.wall.dy * 40); ctx.moveTo(g.c + g.w / 2, h.wall.y); ctx.lineTo(g.c + g.w / 2, h.wall.y + h.wall.dy * 40); }
-    ctx.stroke();
-  }
-  for (const a of h.anchors) {
-    const k = clamp(a.t / HM.anchor.delay, 0, 1);
-    ctx.strokeStyle = `rgba(255,50,60,${0.5 + 0.4 * k})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(a.x, a.y, HM.anchor.r, 0, TAU); ctx.stroke();
-    ctx.fillStyle = `rgba(255,50,60,${0.1 + 0.3 * k})`; ctx.beginPath(); ctx.arc(a.x, a.y, HM.anchor.r * k, 0, TAU); ctx.fill();
-  }
-  if (h.mode === 'windup') { ctx.strokeStyle = 'rgba(255,60,60,0.7)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(e.x + Math.cos(h.cAim) * 700, e.y + Math.sin(h.cAim) * 700); ctx.stroke(); }
-}
-
-const TETHER_DASH = [5, 3];
-/** Bound Together tether: a thin enemy-pink dashed line between the pair; pulses white while it is stretched toward snapping. */
-function drawTether(a, b) {
-  const stretch = a.farT > 0 ? Math.min(1, a.farT / TETHER_BREAK) : 0, pulse = stretch > 0 && Math.sin(game.time * 30) > 0;
-  ctx.save();
-  ctx.lineCap = 'round'; ctx.setLineDash(TETHER_DASH); ctx.lineDashOffset = -game.time * 14;
-  ctx.strokeStyle = 'rgba(18,10,6,0.7)'; ctx.lineWidth = 4.5;   // dark under-line so it reads on any floor
-  ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-  ctx.strokeStyle = pulse ? '#ffffff' : '#ff6b81'; ctx.lineWidth = 2.4;
-  ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-  ctx.restore();
-}
-const TETHER_BREAK = TETHER.breakAfter;
-/** Damp puddle: the cached sprite, fading over its last 0.5 s. */
-function drawPuddle(s) {
-  const c = puddleSprite(), k = PUDDLE.r / 14, fade = Math.min(1, (PUDDLE.life - s.t) / 0.5);
-  ctx.globalAlpha = Math.max(0, fade) * 0.7;
-  ctx.drawImage(c, s.x - PUDDLE_HALF * k, s.y - PUDDLE_HALF * k, PUDDLE_HALF * 2 * k, PUDDLE_HALF * 2 * k);
-  ctx.globalAlpha = 1;
-}
-/** Due Date stamp (v1.21.1): bright enemy-red ring + faint fill, an arc that sweeps closed over 1.2 s, whiter pulse in the last 0.25 s. */
-function drawStamp(s) {
-  const k = stampProgress(s), r = STAMP.r, warn = stampWarn(s), pulse = warn && Math.sin(s.t * 50) > 0;
-  ctx.fillStyle = pulse ? 'rgba(255,200,205,0.28)' : 'rgba(255,77,94,0.15)';
-  ctx.beginPath(); ctx.arc(s.x, s.y, r, 0, TAU); ctx.fill();
-  ctx.strokeStyle = 'rgba(255,77,94,0.45)'; ctx.lineWidth = 2.5;   // full ring (the track)
-  ctx.beginPath(); ctx.arc(s.x, s.y, r, 0, TAU); ctx.stroke();
-  ctx.strokeStyle = pulse ? '#ffffff' : '#ff4d5e'; ctx.lineWidth = warn ? 3.5 : 2.5;   // sweeping arc: closes at k = 1
-  ctx.beginPath(); ctx.arc(s.x, s.y, r, -Math.PI / 2, -Math.PI / 2 + TAU * k); ctx.stroke();
-}
-function drawTelegraph(t) {
-  const k = t.t / t.dur;
-  const r = t.type === 'boss' ? 46 : 16;
-  ctx.strokeStyle = `rgba(180,140,255,${0.3 + k * 0.6})`; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.arc(t.x, t.y, r * (1.6 - k * 0.6), 0, TAU); ctx.stroke();
-  ctx.fillStyle = `rgba(180,140,255,${k * 0.35})`; ctx.beginPath(); ctx.arc(t.x, t.y, r * k, 0, TAU); ctx.fill();
-}
-
-function drawPickup(k) {
-  const bob = Math.sin(k.t * 5) * 2;
-  if (k.life < 3 && Math.floor(k.t * 10) % 2) return;
-  if (k.type === 'heart') { ctx.fillStyle = '#ff6b81'; heartPath(ctx, k.x, k.y - 8 + bob, 14); ctx.fill(); }
-  else {
-    ctx.fillStyle = '#f3ead2'; ctx.fillRect(k.x - 6, k.y - 6 + bob, 12, 13);
-    ctx.fillStyle = '#6f4e37'; ctx.fillRect(k.x - 5, k.y - 5 + bob, 10, 4);
-    ctx.strokeStyle = '#f3ead2'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(k.x + 7, k.y + bob, 3, -1.2, 1.2); ctx.stroke();
-  }
-}
-
-/** Enemy pages: solid red with a dark outline and a pulsing hot rim, so they never read as your books.
- *  Drawn as a batch (one stroke for every rim, one pre-rendered sprite per page): a late boss puts 100+ on screen. */
-const hazardSprite = (() => {
-  const c = document.createElement('canvas'); c.width = c.height = 32; // 2x for HiDPI
-  const g = c.getContext('2d'); g.scale(2, 2); g.translate(8, 8);
-  g.fillStyle = '#120a06'; g.fillRect(-6.5, -7.5, 13, 15);
-  g.fillStyle = '#ff3b4e'; g.fillRect(-5, -6, 10, 12);
-  g.fillStyle = '#ffd0d5'; g.fillRect(-3, -3, 6, 1.6); g.fillRect(-3, 0.5, 6, 1.6);
-  return c;
-})();
-function drawHazards() {
-  if (!hazards.length) return;
-  const pulse = 0.5 + 0.5 * Math.sin(game.time * 14);
-  ctx.strokeStyle = `rgba(255,60,80,${0.35 + pulse * 0.4})`; ctx.lineWidth = 2;
-  ctx.beginPath();
-  const r = 9 + pulse * 1.5;
-  for (const h of hazards) { ctx.moveTo(h.x + r, h.y); ctx.arc(h.x, h.y, r, 0, TAU); }
-  ctx.stroke();
-  const base = ctx.getTransform();
-  for (const h of hazards) {
-    const c = Math.cos(h.rot), s = Math.sin(h.rot);
-    ctx.setTransform(base.a * c, base.b + base.a * s, -base.d * s, base.d * c, base.a * h.x + base.e, base.d * h.y + base.f);
-    ctx.drawImage(hazardSprite, -8, -8, 16, 16);
-  }
-  ctx.setTransform(base);
-}
-
-function drawRing(g) {
-  ctx.strokeStyle = g.friendly ? `rgba(${g.color || '155,231,220'},${g.life * (g.faint ? 0.45 : 1)})` : `rgba(255,159,67,${0.4 + g.life * 0.6})`;
-  ctx.lineWidth = g.friendly ? (g.faint ? 2 : 6 * g.life + 1) : g.width;
-  ctx.beginPath(); ctx.arc(g.x, g.y, g.r, 0, TAU); ctx.stroke();
-  if (!g.friendly) { ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 2; ctx.stroke(); }
-}
-
-function drawParticles() {
-  drawHitFx();
-  for (const q of particles) {
-    ctx.globalAlpha = clamp(q.life / q.max, 0, 1);
-    ctx.fillStyle = q.color;
-    if (q.shape === 'circ') { ctx.beginPath(); ctx.arc(q.x, q.y, q.size * (q.life / q.max), 0, TAU); ctx.fill(); }
-    else if (q.shape === 'page') {
-      ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.rot); ctx.scale(Math.cos(q.rot * 2), 1);
-      ctx.fillRect(-q.size, -q.size * 0.7, q.size * 2, q.size * 1.4); ctx.restore();
-    } else ctx.fillRect(q.x - q.size / 2, q.y - q.size / 2, q.size, q.size);
-  }
-  ctx.globalAlpha = 1;
-}
-
-function heartPath(g, x, y, s) {
-  g.beginPath();
-  g.moveTo(x, y + s * 0.3);
-  g.bezierCurveTo(x, y, x - s * 0.5, y, x - s * 0.5, y + s * 0.3);
-  g.bezierCurveTo(x - s * 0.5, y + s * 0.6, x, y + s * 0.8, x, y + s);
-  g.bezierCurveTo(x, y + s * 0.8, x + s * 0.5, y + s * 0.6, x + s * 0.5, y + s * 0.3);
-  g.bezierCurveTo(x + s * 0.5, y, x, y, x, y + s * 0.3);
-  g.closePath();
-}
-
-const FONT = (px, w = 'bold') => `${w} ${px}px ui-monospace, Menlo, Consolas, monospace`;
-function txt(t, x, y, px, color, align = 'left') {
-  ctx.font = FONT(px); ctx.textAlign = align;
-  ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(0,0,0,0.75)'; ctx.strokeText(t, x, y);
-  ctx.fillStyle = color; ctx.fillText(t, x, y);
-}
-
-function drawHUD() {
-  // Hearts
-  if (stats.maxHp <= 12) {
-    for (let i = 0; i < stats.maxHp; i++) {
-      ctx.fillStyle = i < player.hp ? '#ff6b81' : 'rgba(255,255,255,0.15)';
-      heartPath(ctx, 22 + i * 24, 12, 18); ctx.fill();
-      ctx.strokeStyle = 'rgba(0,0,0,0.6)'; ctx.lineWidth = 1.5; ctx.stroke();
-    }
-  } else {
-    ctx.fillStyle = '#ff6b81'; heartPath(ctx, 22, 12, 18); ctx.fill();
-    txt(`× ${player.hp}`, 38, 28, 16, '#fff');
-  }
-  // Fines collected this run
-  txt(`🪙 ${game.fines} fines`, 14, 48, 13, '#ffd54a');
-  // Score + combo
-  if (!isStory()) txt(Math.floor(game.score).toLocaleString(), UW - 16, 32, 24, '#fff', 'right');   // story runs aren't ranked: no score
-  const m = comboMult();
-  if (game.combo > 1) {
-    txt(`${game.combo} combo  ×${m}`, UW - 16, 52, 13, m >= 3 ? '#ffd54a' : '#9be7dc', 'right');
-    ctx.fillStyle = 'rgba(255,255,255,0.15)'; ctx.fillRect(UW - 136, 58, 120, 4);
-    ctx.fillStyle = '#9be7dc'; ctx.fillRect(UW - 136, 58, 120 * clamp(game.comboT / 2.5, 0, 1), 4);
-  }
-  // Wave info
-  const left = enemies.length + telegraphs.length + spawnQueue.length;
-  if (isStory()) {
-    txt(`ROOM ${game.wave}/${roomsIn(game.wingN)}`, UW / 2, 26, 18, game.diff && game.diff.kind !== 'normal' ? '#ffd54a' : '#e8d9b0', 'center');
-    if (game.state === 'playing' && isSurvive()) drawSurviveTimer();
-    else if (game.state === 'playing' && !game.boss) txt(`${short(wingDef().name, 18)} · ${left} left`, UW / 2, 44, 11, 'rgba(232,217,176,0.8)', 'center');
-  } else {
-    txt(`WAVE ${game.wave}`, UW / 2, 26, 18, '#e8d9b0', 'center');
-    if (game.state === 'playing' && !game.boss) txt(`${left} disturbance${left === 1 ? '' : 's'} left`, UW / 2, 44, 11, 'rgba(232,217,176,0.8)', 'center');
-  }
-  drawGuidePrompt();
-  // Cooldowns
-  const dashReady = player.dashStock > 0;
-  const kDash = dashReady ? 1 : clamp(1 - player.dashCd / stats.dashCd, 0, 1), kShhh = clamp(1 - player.shhhT / stats.shhhCd, 0, 1);
-  const dashLabel = stats.dashCharges > 1 ? `DASH×${player.dashStock}` : 'DASH';
-  if (touch.enabled) {
-    // On touch the on-screen buttons show their own cooldown rings + countdown.
-    setTouchButton(btnDash, kDash, dashReady ? 0 : player.dashCd, dashLabel);
-    setTouchButton(btnShhh, kShhh, player.shhhT, 'SHHH');
-    if (player.rapidT > 0) cooldown(30, UH - 30, '☕x2', player.rapidT / 6, '#c69c6d');
-  } else {
-    cooldown(30, UH - 30, dashLabel, kDash, '#9be7dc', dashReady ? 0 : player.dashCd);
-    cooldown(80, UH - 30, 'SHHH', kShhh, '#b48cff', player.shhhT);
-    if (player.rapidT > 0) cooldown(130, UH - 30, '☕x2', player.rapidT / 6, '#c69c6d');
-  }
-  // Boss bar
-  if (game.boss) {
-    const b = game.boss, bw = Math.min(460, UW - 120), bx = (UW - bw) / 2, by = PORTRAIT ? 86 : UH - 34;
-    txt(`${b.name}`, UW / 2, by - 6, 13, '#d6c8ff', 'center');
-    ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(bx - 2, by - 2, bw + 4, 14);
-    ctx.fillStyle = b.phase === 3 ? '#ff2d55' : b.bar || '#6c3cff'; ctx.fillRect(bx, by, bw * clamp(b.hp / b.maxHp, 0, 1), 10);
-    ctx.fillStyle = 'rgba(255,255,255,0.4)'; ctx.fillRect(bx + bw * 0.33, by, 2, 10); ctx.fillRect(bx + bw * 0.66, by, 2, 10);
-  }
-  // Phase tag: small, top of the screen, never covers the play area
-  if (game.phaseTag && game.phaseTag.t > 0) {
-    ctx.globalAlpha = clamp(game.phaseTag.t * 4, 0, 1); txt(game.phaseTag.text, UW / 2, 70 * uiK + 22, 22, '#fff3c4', 'center'); ctx.globalAlpha = 1;
-  }
-  // Banner
-  if (game.bannerT > 0) {
-    const a = bannerAlpha(game.bannerT, game.bannerDur);
-    const slide = (1 - a) * 30;
-    if (game.bannerTop) {   // boss intro: a short strip under the HUD row (hearts, room plate, score stay clear), arena untouched
-      const x0 = 150, w = Math.max(200, UW - 300), y0 = 56;
-      ctx.globalAlpha = a * 0.6; ctx.fillStyle = '#000'; ctx.fillRect(x0, y0, w, game.bannerSub ? 62 : 42);
-      ctx.globalAlpha = a;
-      txt(game.banner, UW / 2 + slide, y0 + 32, 30, '#fff3c4', 'center');
-      if (game.bannerSub) txt(game.bannerSub, UW / 2 - slide, y0 + 53, 14, '#d6c8ff', 'center');
-    } else {
-    ctx.globalAlpha = a * 0.6; ctx.fillStyle = '#000'; ctx.fillRect(0, UH / 2 - 92, UW, game.bannerSub ? 84 : 60);
-    ctx.globalAlpha = a;
-    txt(game.banner, UW / 2 + slide, UH / 2 - 50, 44, '#fff3c4', 'center');
-    if (game.bannerSub) txt(game.bannerSub, UW / 2 - slide, UH / 2 - 22, 16, '#d6c8ff', 'center');
-    }
-    ctx.globalAlpha = 1;
-  }
-  if (DEBUG) txt(`fps ${fps.toFixed(0)}  e${enemies.length} p${particles.length} seed ${game.seed}`, 10, UH - 60, 11, '#0f0');
-}
-
-/** Survive rooms: a big countdown at the top centre (digits + a shrinking bar); pulses red in the last 5 s. */
-function drawSurviveTimer() {
-  const left = Math.max(0, game.surviveT), t = Math.ceil(left), last = left <= 5;
-  const pulse = last ? 1 + 0.12 * Math.abs(Math.sin(left * Math.PI * 2)) : 1;
-  const cx = UW / 2, cy = 74, col = last ? '#ff6b6b' : '#ffd54a';
-  ctx.save();
-  ctx.globalAlpha = 0.55; ctx.fillStyle = '#000';
-  ctx.beginPath(); ctx.roundRect(cx - 74, 36, 148, 62, 14); ctx.fill();
-  ctx.globalAlpha = 1;
-  txt('SURVIVE', cx, 50, 11, 'rgba(232,217,176,0.85)', 'center');
-  ctx.translate(cx, cy); ctx.scale(pulse, pulse);
-  txt(`${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`, 0, 12, 36, col, 'center');
-  ctx.restore();
-  ctx.fillStyle = 'rgba(255,255,255,0.18)'; ctx.fillRect(cx - 62, 90, 124, 4);
-  ctx.fillStyle = col; ctx.fillRect(cx - 62, 90, 124 * clamp(left / SURVIVE_SECONDS, 0, 1), 4);
-}
-
-/** Guided room: the one-line prompt near the top, and a glow on the button it points at. */
-function drawGuidePrompt() {
-  const g = game.guide;
-  if (!g || g.beat < 0) { if (btnDash.classList.contains('guide-hl') || btnShhh.classList.contains('guide-hl')) { btnDash.classList.remove('guide-hl'); btnShhh.classList.remove('guide-hl'); } return; }
-  const b = GUIDE_BEATS[g.beat], aimOff = touch.enabled && settings.autoaim === false;
-  const text = guidePrompt(g.beat, { aimOff, used: g.used });
-  ctx.font = FONT(18);
-  const w = Math.min(UW - 40, ctx.measureText(text).width + 36), y = 118;
-  ctx.globalAlpha = 0.65; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.roundRect((UW - w) / 2, y - 22, w, 34, 17); ctx.fill(); ctx.globalAlpha = 1;
-  txt(text, UW / 2, y + 1, 18, '#fff3c4', 'center');
-  btnDash.classList.toggle('guide-hl', b.hl === 'dash' && !g.used);
-  btnShhh.classList.toggle('guide-hl', b.hl === 'shhh' && !g.used);
-}
-
-function cooldown(x, y, label, k, color, secs = 0) {
-  k = clamp(k, 0, 1);
-  const ready = k >= 1;
-  if (ready) { ctx.globalAlpha = 0.35 + 0.15 * Math.sin(game.time * 5); ctx.drawImage(glowSprite(color), x - 30, y - 30, 60, 60); ctx.globalAlpha = 1; }
-  ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.beginPath(); ctx.arc(x, y, 18, 0, TAU); ctx.fill();
-  ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(x, y, 16, 0, TAU); ctx.stroke();
-  ctx.strokeStyle = ready ? color : 'rgba(255,255,255,0.45)';
-  ctx.beginPath(); ctx.arc(x, y, 16, -Math.PI / 2, -Math.PI / 2 + TAU * k); ctx.stroke();
-  ctx.textAlign = 'center';
-  if (!ready && secs > 0) {
-    ctx.font = FONT(12); ctx.fillStyle = '#ddd'; ctx.fillText(secs < 1 ? secs.toFixed(1) : String(Math.ceil(secs)), x, y + 4);
-    ctx.font = FONT(7); ctx.fillStyle = '#888'; ctx.fillText(label, x, y + 31);
-  } else { ctx.font = FONT(label.length > 5 ? 7 : 9); ctx.fillStyle = '#fff'; ctx.fillText(label, x, y + 3); }
-}
-
-/** Touch buttons: ring fills as it recharges, a countdown shows, and it lights up when ready. */
-const btnCache = new WeakMap();
-function setTouchButton(btn, k, secs, label) {
-  const ready = k >= 1;
-  const text = ready ? '' : secs < 1 ? secs.toFixed(1) : String(Math.ceil(secs));
-  const key = `${ready}|${text}|${label}|${k.toFixed(2)}`;
-  if (btnCache.get(btn) === key) return;
-  btnCache.set(btn, key);
-  btn.style.setProperty('--k', k.toFixed(3));
-  btn.classList.toggle('cooling', !ready);
-  btn.querySelector('.cd').textContent = text;
-  btn.querySelector('.lbl').textContent = label;
-}
-
-function drawCrosshair() {
-  const x = mouse.x, y = mouse.y;
-  ctx.strokeStyle = 'rgba(255,243,196,0.9)'; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.arc(x, y, 8, 0, TAU);
-  ctx.moveTo(x - 13, y); ctx.lineTo(x - 5, y); ctx.moveTo(x + 5, y); ctx.lineTo(x + 13, y);
-  ctx.moveTo(x, y - 13); ctx.lineTo(x, y - 5); ctx.moveTo(x, y + 5); ctx.lineTo(x, y + 13);
-  ctx.stroke();
-}
-
-function drawStick() {
-  ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 3 * uiK;
-  ctx.beginPath(); ctx.arc(touch.mx0, touch.my0, 45 * uiK, 0, TAU); ctx.stroke();
-  const dx = touch.mx - touch.mx0, dy = touch.my - touch.my0, d = Math.hypot(dx, dy), k = d > 45 * uiK ? 45 * uiK / d : 1;
-  ctx.fillStyle = 'rgba(255,255,255,0.4)'; ctx.beginPath(); ctx.arc(touch.mx0 + dx * k, touch.my0 + dy * k, 18 * uiK, 0, TAU); ctx.fill();
-}
-
-/** v1.16.4: with auto-aim, the aim stick appears only once a finger has dragged past the deadzone; manual aim shows it from the first touch. */
-function aimStickShown() {
-  if (!touch.enabled || touch.aimId === null) return false;
-  return settings.autoaim === false || Math.hypot(touch.ax - touch.ax0, touch.ay - touch.ay0) > touch.dead;
-}
-/** The aim stick: same ring + knob as the move stick, in library blue, with a tick on the ring showing the aim direction. */
-function drawAimStick() {
-  const { ax0: x0, ay0: y0 } = touch, dx = touch.ax - x0, dy = touch.ay - y0, d = Math.hypot(dx, dy), k = d > 45 * uiK ? 45 * uiK / d : 1;
-  const on = d > touch.dead;
-  ctx.strokeStyle = on ? 'rgba(125,190,255,0.75)' : 'rgba(125,190,255,0.4)'; ctx.lineWidth = 3 * uiK;
-  ctx.beginPath(); ctx.arc(x0, y0, 45 * uiK, 0, TAU); ctx.stroke();
-  ctx.fillStyle = on ? 'rgba(125,190,255,0.6)' : 'rgba(125,190,255,0.35)';
-  ctx.beginPath(); ctx.arc(x0 + dx * k, y0 + dy * k, 18 * uiK, 0, TAU); ctx.fill();
-  if (on) {
-    const a = Math.atan2(dy, dx), c = Math.cos(a), s = Math.sin(a);
-    ctx.lineWidth = 4 * uiK; ctx.beginPath(); ctx.moveTo(x0 + c * 66 * uiK, y0 + s * 66 * uiK); ctx.lineTo(x0 + c * 80 * uiK, y0 + s * 80 * uiK); ctx.stroke();
-  }
-}
-
-// ======================================================================
-// DOM screens, settings, leaderboard
-// ======================================================================
-const SCREENS = ['title', 'howto', 'settings', 'leaderboard', 'upgrade', 'doors', 'pause', 'gameover', 'codex', 'story', 'shop', 'bag', 'backup'];
-let settingsReturn = 'title', shopReturn = 'title', currentScreen = 'title';
-function showScreen(id) {
-  if (id) releaseTouches();   // a menu opened: any finger still on the stick is no longer steering
-  for (const s of SCREENS) $('#' + s).hidden = s !== id;
-  if (id !== currentScreen) $('#whatsNew').hidden = true;   // v1.16.1: no screen change leaves the What's-new card drawn on top
-  if (id !== currentScreen) $('#bagUnlock').hidden = true;
-  currentScreen = id;
-  closeBuildPop(); $('#nudge').hidden = true;
-  document.body.classList.toggle('in-game', id === null);
-  if (id === 'title') { renderFineBadges(); renderMenus(); }
-  if (id) fitPinnedRow(document.getElementById(id));
-}
-
-/** The pinned bottom button row is never wider than the content column above it (the widest block on that screen); buttons wrap. */
-const pinnedObservers = new WeakMap();
-function fitPinnedRow(scr) {
-  const row = scr?.querySelector(':scope > .menu.row:last-child');
-  if (!row) return;
-  const fit = () => {
-    const w = Math.max(0, ...[...scr.children].filter((c) => c !== row && !c.hidden && c.offsetParent !== null).map((c) => contentRect(c).width));
-    // 12em floor so a very narrow block can't squash the buttons into a column of slivers
-    // Short screens (phones): the row is one compact line as wide as the screen; the column cap applies to taller screens only.
-    const short = vh() <= 640;
-    // Taller screens keep the column cap, unless the buttons would have to wrap: then the row grows to one line.
-    const btns = [...row.children].filter((b) => !b.hidden && b.offsetParent !== null);
-    const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
-    const one = btns.reduce((a, b) => a + contentRect(b).width, 0) + gap * Math.max(0, btns.length - 1);
-    const nowrap = getComputedStyle(row).flexWrap === 'nowrap';
-    // v1.12.1: the band itself is full width; the cap now only insets the buttons (--row-cap drives the row's side padding)
-    if (w && !short) row.style.setProperty('--row-cap', `max(${Math.ceil(w)}px, 12em${nowrap ? `, ${Math.ceil(one)}px` : ''})`); else row.style.removeProperty('--row-cap');
-  };
-  fit();
-  if (pinnedObservers.has(scr) || typeof ResizeObserver === 'undefined') return;
-  const ro = new ResizeObserver(fit);
-  for (const c of scr.children) if (c !== row) ro.observe(c);
-  pinnedObservers.set(scr, ro);
-}
-
-// ---- Menus appear as they're earned (v1.13.0): derived from saves, flags only in the tips store ----
-let menusAnnounce = false;   // false at boot: a returning player is never greeted with "unlocked" toasts for old progress
-function renderMenus() {
-  const unlocked = unlockedMenus(playerSaves());
-  for (const m of MENUS) { const el = document.querySelector(`#title [data-menu="${m.id}"]`); if (el) el.hidden = !unlocked[m.id]; }
-  const fresh = newUnlocks(unlocked, tips.seen);
-  for (const id of fresh) markTip(UNLOCK_FLAG[id]);
-  if (menusAnnounce) fresh.forEach((id, i) => setTimeout(() => { if (game.state === 'title') toast(unlockToast(id), 3000); }, 350 + i * 3200));
-  menusAnnounce = true;
-  updateFirstHint();
-  maybeWhatsNew();
-  maybeBagUnlock(1400);
-  const grid = document.querySelector('#title .menu-grid');
-  if (grid) grid.classList.toggle('three', [...grid.children].filter((b) => !b.hidden).length % 2 === 1);
-}
-
-// ---- "What's new" card (v1.15.0): once, for big releases only, to returning players; a brand-new player just gets it stamped ----
-function maybeWhatsNew() {
-  const act = whatsNewAction({ seen: tips.seen, played: hasPlayed(playerSaves()) }, BUILD.version);
-  if (!act) return;
-  markTip(whatsNewFlag());
-  if (act === 'stamp') { for (const id of NEW_IN_1_15) markTip(badgeFlag(id)); return; }   // fresh install: nothing is "new" to them
-
-  $('#wnTitle').textContent = WHATS_NEW.title;
-  $('#wnLines').replaceChildren(...WHATS_NEW.lines.map((t) => Object.assign(document.createElement('li'), { textContent: t })));
-  $('#btnWnOk').textContent = WHATS_NEW.button;
-  setTimeout(() => {
-    if (game.state !== 'title') return;
-    // The backdrop stops above the title's version line so its 7-tap tester switch stays reachable.
-    $('#whatsNew').hidden = false;
-    const v = contentRect(document.querySelector('#title .version-label')), host = contentRect($('#whatsNew'));
-    $('#whatsNew').style.setProperty('--wn-clear', `${Math.max(0, Math.ceil(host.bottom - v.top) + 2)}px`);
-  }, 500);
-}
-$('#btnWnOk').addEventListener('click', () => { $('#whatsNew').hidden = true; sound.play('click'); maybeBagUnlock(500); });
-
-// ---- Late fees UI: fines balance, Renovations shop, story wing select ----
-function renderFineBadges() {
-  for (const el of document.querySelectorAll('.fine-balance')) el.textContent = `🪙 ${progress.fines.toLocaleString()} fines`;
-  for (const el of document.querySelectorAll('.fine-count')) el.textContent = progress.fines ? `· ${progress.fines.toLocaleString()} fines` : '';
-}
-
-function renderShop() {
-  renderFineBadges();
-  for (const b of document.querySelectorAll('#shop .bag-btn')) b.hidden = !bagUnlocked(progress);
-  const list = $('#shopList');
-  list.textContent = '';
-  for (const r of RENOVATIONS) {
-    const lvl = level(progress, r.id), cost = nextCost(progress, r.id);
-    const li = document.createElement('li');
-    li.className = 'reno' + (lvl ? ' owned' : '');
-    const ic = document.createElement('span'); ic.className = 'icon'; ic.textContent = r.icon;
-    const body = document.createElement('div');
-    const name = document.createElement('strong'); name.textContent = r.name;
-    const gain = document.createElement('small'); gain.textContent = renoText(r, lvl);
-    const lv = document.createElement('small'); lv.className = 'lvl'; lv.textContent = r.max > 1 ? `${pips(lvl, r.max)}  ${lvl}/${r.max}` : lvl ? 'Owned' : 'One-time';
-    body.append(name, gain, lv);
-    const b = document.createElement('button');
-    b.type = 'button'; b.className = 'buy'; b.dataset.reno = r.id;
-    b.textContent = cost === null ? '✓ Max' : `🪙 ${cost.toLocaleString()}`;
-    b.disabled = cost === null || !canBuy(progress, r.id);
-    if (cost !== null && !b.disabled) b.classList.add('affordable');
-    b.addEventListener('click', () => {
-      if (!canBuy(progress, r.id)) return;
-      progress = buy(progress, r.id); saveProgress();
-      sound.play('upgrade'); toast(`${r.icon} ${r.name} ${level(progress, r.id) > 1 ? `level ${level(progress, r.id)}` : 'built'}!`);
-      renderShop();
-      const again = document.querySelector(`#shopList button[data-reno="${r.id}"]`);
-      if (again && !again.disabled) again.focus();
-    });
-    li.append(ic, body, b);
-    list.appendChild(li);
-  }
-}
-
-// ---- Book Bag (v1.18.0): buy kits and straps (screen #bag), pack them on the story screen (#bagRow) ----
-let bagReturn = 'shop';
-function kitRow(opts) {
-  const li = document.createElement('li');
-  li.className = 'reno' + (opts.owned ? ' owned' : '');
-  const ic = document.createElement('span'); ic.className = 'icon'; ic.textContent = opts.icon;
-  const body = document.createElement('div');
-  const name = document.createElement('strong'); name.textContent = opts.name;
-  const gain = document.createElement('small'); gain.textContent = opts.gain;
-  body.append(name, gain);
-  if (opts.price) { const c = document.createElement('small'); c.className = 'cost-line'; c.textContent = `Cost: ${opts.price}`; body.append(c); }
-  if (opts.story) { const t = document.createElement('small'); t.className = 'tag-story'; t.textContent = 'Story only'; body.append(t); }
-  const b = document.createElement('button');
-  b.type = 'button'; b.className = 'buy'; b.dataset.kit = opts.id;
-  b.textContent = opts.label; b.disabled = opts.disabled;
-  if (!b.disabled && opts.affordable) b.classList.add('affordable');
-  b.addEventListener('click', opts.onBuy);
-  li.append(ic, body, b);
-  return li;
-}
-function renderBag() {
-  renderFineBadges();
-  const list = $('#bagList');
-  list.textContent = '';
-  const sc = strapCost(progress), n = slots(progress);
-  list.appendChild(kitRow({ id: 'strap', icon: '🎒', name: n === 1 ? 'Second Strap' : n === 2 ? 'Third Strap' : 'Straps', owned: n > 1,
-    gain: n >= 3 ? 'All 3 kit slots unlocked' : `Pack ${n + 1} kits at once (now ${n})`, price: '', story: false,
-    label: sc === null ? '✓ Max' : `🪙 ${sc.toLocaleString()}`, disabled: sc === null || progress.fines < sc, affordable: sc !== null && progress.fines >= sc,
-    onBuy: () => { if (strapCost(progress) === null || progress.fines < strapCost(progress)) return; progress = buyStrap(progress); saveProgress(); sound.play('upgrade'); toast(`🎒 Bag slot ${slots(progress)} unlocked!`); renderBag(); } }));
-  for (const k of KITS) {
-    const owned = !!progress.kits[k.id];
-    list.appendChild(kitRow({ id: k.id, icon: k.icon, name: k.name, gain: k.gain, price: k.price, story: !!k.story, owned,
-      label: owned ? '✓ Owned' : `🪙 ${k.cost.toLocaleString()}`, disabled: owned || progress.fines < k.cost, affordable: !owned && progress.fines >= k.cost,
-      onBuy: () => { if (progress.kits[k.id] || progress.fines < k.cost) return; progress = buyKit(progress, k.id); saveProgress(); sound.play('upgrade'); toast(`${k.icon} ${k.name} bought! Pack it on the story screen.`); renderBag(); } }));
-  }
-}
-/** The story screen's bag row: one button per slot; tap a slot to cycle through the kits you own. */
-function renderBagRow() {
-  const row = $('#bagRow'), show = bagUnlocked(progress);
-  row.hidden = !show;
-  for (const b of document.querySelectorAll('.bag-btn')) b.hidden = !show;
-  if (!show) return;
-  const box = $('#bagSlots'); box.textContent = '';
-  const owned = KITS.filter((k) => progress.kits[k.id]);
-  for (let i = 0; i < slots(progress); i++) {
-    const k = kitById(progress.bag[i]);
-    const b = document.createElement('button');
-    b.type = 'button'; b.className = 'bag-slot' + (k ? ' packed' : ''); b.textContent = k ? k.icon : '＋';
-    b.setAttribute('aria-label', k ? `Slot ${i + 1}: ${k.name}. Tap to change` : `Slot ${i + 1}: empty. Tap to pack a kit`);
-    b.disabled = !owned.length;
-    b.addEventListener('click', () => {
-      const free = owned.filter((x) => x.id === progress.bag[i] || !progress.bag.includes(x.id));   // kits not already in another slot
-      const at = free.findIndex((x) => x.id === progress.bag[i]);
-      const nextKit = at + 1 < free.length ? free[at + 1] : null;                                    // cycle: kit… kit → empty → first kit
-      const bag = progress.bag.slice(); while (bag.length < slots(progress)) bag.push(null); bag[i] = nextKit ? nextKit.id : null;   // slots keep their position
-      progress = normalizeProgress({ ...progress, bag }); saveProgress(); sound.play('click'); renderBagRow();
-    });
-    box.appendChild(b);
-  }
-  const packed = progress.bag.map(kitById).filter(Boolean);
-  $('#bagInfo').textContent = !owned.length ? 'No kits yet: buy one in Renovations → Book Bag'
-    : packed.length ? packed.map((k) => `${k.icon} ${k.gain}${k.price ? ` · ${k.price}` : ''}`).join('  |  ') : 'Empty: tap ＋ to pack a kit';
-}
-// The one-time card (marked seen in the tips key, so it never shows twice).
-function maybeBagUnlock(delay = 700) {
-  if (!bagUnlocked(progress) || tipSeen('bag-unlock') || tester.on) return;
-  setTimeout(() => {
-    if (tipSeen('bag-unlock') || !$('#whatsNew').hidden || (game.state !== 'title' && game.state !== 'gameover')) return;
-    markTip('bag-unlock'); $('#bagUnlock').hidden = false;
-  }, delay);
-}
-$('#btnBagOk').addEventListener('click', () => { $('#bagUnlock').hidden = true; sound.play('click'); });
-
-let selectedWing = 1;
-/** The first unlocked wing you haven't cleared yet (or the last unlocked one). */
-function defaultWing() {
-  for (let w = 1; w <= effUnlocked(); w++) if (!progress.cleared.includes(w) && (!tester.on || w <= progress.unlocked)) return w;
-  return Math.min(effUnlocked(), progress.unlocked);
-}
-function wingStatus(w) {
-  if (w > effUnlocked()) return 'Locked';
-  if (progress.cleared.includes(w)) return '✓ Cleared';
-  const best = progress.best[w];
-  return best ? `Best: room ${best}/${roomsIn(w)}` : 'New';
-}
-// Wing map: one page per act (10 wings each). Swipe or the arrows move between pages; Act II shows locked until wing 10 is cleared.
-let storyAct = 1;
-const LAST_ACT = Math.max(...WINGS.map((w) => w.act || 1));
-function setStoryAct(a) { storyAct = clamp(a, 1, LAST_ACT); renderStory(); }
-function renderStory() {
-  renderFineBadges();
-  renderBagRow();
-  const unlocked = effUnlocked();
-  if (selectedWing > unlocked) selectedWing = unlocked;
-  if (actOf(selectedWing) !== storyAct) { const first = WINGS.findIndex((w) => (w.act || 1) === storyAct) + 1; selectedWing = Math.min(first, unlocked) || selectedWing; }
-  const th = ACTS.find((a) => a.act === storyAct);
-  $('#actTitle').textContent = `${th.short} · ${th.name}`;
-  $('#actPrev').disabled = storyAct <= 1; $('#actNext').disabled = storyAct >= LAST_ACT;
-  const grid = $('#wingGrid');
-  grid.textContent = '';
-  const onPage = WINGS.map((def, i) => ({ def, w: i + 1 })).filter((x) => (x.def.act || 1) === storyAct);
-  onPage.forEach(({ def, w }) => {
-    const locked = w > unlocked;
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'wing' + (locked ? ' locked' : '') + (progress.cleared.includes(w) ? ' cleared' : '') + (w === selectedWing ? ' selected' : '');
-    b.dataset.wing = String(w);
-    b.disabled = locked;
-    b.innerHTML = '<span class="icon"></span><span class="num"></span><strong></strong><small></small>';
-    b.querySelector('.icon').textContent = locked ? '🔒' : def.icon;
-    b.querySelector('.num').textContent = String(w);
-    b.querySelector('strong').textContent = def.name;
-    b.querySelector('small').textContent = wingStatus(w);
-    b.addEventListener('click', () => { selectedWing = w; renderStory(); $('#btnEnterWing').focus(); });
-    grid.appendChild(b);
-  });
-  // Wings that are planned but not built yet: dim placeholders, so the page shows the act's full size.
-  for (let k = onPage.length; k < WINGS_PER_ACT && storyAct > 1; k++) {
-    const b = document.createElement('button');
-    b.type = 'button'; b.className = 'wing locked soon'; b.disabled = true;
-    b.innerHTML = '<span class="icon">🔒</span><span class="num"></span><strong>Coming soon</strong><small>?</small>';
-    b.querySelector('.num').textContent = String((storyAct - 1) * WINGS_PER_ACT + k + 1);
-    grid.appendChild(b);
-  }
-  const def = WINGS[selectedWing - 1];
-  const pageUnlocked = onPage.some(({ w }) => w <= unlocked);
-  const nextLocked = WINGS[unlocked];   // the wing that unlocks next (undefined once every built wing is open)
-  if (tester.on) $('#wingLock').textContent = 'TESTER mode: every wing is open. Runs here don’t unlock or clear anything.';
-  else if (nextLocked && (nextLocked.act || 1) === storyAct) $('#wingLock').textContent = `🔒 Clear ${WINGS[unlocked - 1].name} to unlock ${nextLocked.name}.`;
-  else if (!pageUnlocked) { const first = onPage[0].w; $('#wingLock').textContent = `🔒 Locked: clear ${WINGS[first - 2].name} (wing ${first - 1}) to open ${th.short}.`; }
-  else $('#wingLock').textContent = '';
-  if (!pageUnlocked) {   // a locked act page shows the act, not the last Act I wing that was selected
-    const first = onPage[0].w;
-    $('#wingName').textContent = `🔒 ${th.short} · ${th.name}`;
-    $('#wingBlurb').textContent = th.blurb;
-    $('#wingInfo').textContent = '';   // the lock line below already says what to clear
-    $('#btnEnterWing').textContent = '🔒 Locked';
-    $('#btnEnterWing').disabled = true;
-    return;
-  }
-  $('#wingName').textContent = `${def.icon} Wing ${selectedWing}: ${def.name}`;
-  $('#wingBlurb').textContent = def.blurb;
-  const d1 = difficulty(selectedWing, 1);
-  $('#wingInfo').textContent = selectedWing === 1
-    ? `${roomsIn(1)} rooms · room ${eliteRoom(1)} is elite · a Rogue Author waits in room ${bossRoom(1)}`
-    : `${roomsIn(selectedWing) !== roomsIn(1) ? `${roomsIn(selectedWing)} rooms · ` : ''}Enemies ×${d1.hpMult.toFixed(2)} tougher · ${Math.round(d1.eliteChance * 100)}% elites${d1.deathBurst ? ' · elites burst into pages' : ''}`;
-  if (def.editions && def.editions.length) $('#wingInfo').textContent += ` · Editions: ${def.editions.map(editionName).join(' · ')}`;   // v1.21.0
-  $('#btnEnterWing').textContent = `▶ Enter ${def.name}`;
-  $('#btnEnterWing').disabled = selectedWing > unlocked;
-}
-// Swipe left / right on the wing map to change act (the arrow buttons do the same).
-{
-  let sx = 0, sy = 0, on = false;
-  const st = $('#story');
-  st.addEventListener('touchstart', (e) => { const t = e.changedTouches[0]; sx = t.clientX; sy = t.clientY; on = true; }, { passive: true });
-  st.addEventListener('touchend', (e) => {
-    if (!on) return; on = false;
-    const t = e.changedTouches[0], a0 = toContent(sx, sy), a1 = toContent(t.clientX, t.clientY), dx = a1.x - a0.x, dy = a1.y - a0.y;
-    if (Math.abs(dx) > 60 && Math.abs(dy) < 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) setStoryAct(storyAct + (dx < 0 ? 1 : -1));
-  }, { passive: true });
-}
-
-/** Run log (v1.14.0): append this run to `overdue.runs.v1` (newest 50). Never throws: a full or blocked store just skips it. */
-function logRun(result) {
-  try {
-    const rec = buildRecord({ version: BUILD.version, mode: game.mode, wing: game.wingN, room: game.wave, result, killer: game.lastHit, elite: game.lastHitElite,
-      perks: game.picks, banished: [...game.banished], cursed: game.picks.filter((id) => byId(id)?.kind === 'cursed'), doors: game.doorLog,
-      reno: progress.reno, time: game.playTime, maxHp: stats.maxHp, counters: rl });
-    game.lastRun = rec;
-    let runs = []; try { runs = normalizeRuns(JSON.parse(localStorage.getItem(RUN_KEY))); } catch { /* none yet */ }
-    localStorage.setItem(RUN_KEY, JSON.stringify(pushRun(runs, rec)));
-  } catch { /* storage blocked or full */ }
-}
-
-/** Bank the run's fines once (game over, wing cleared, or quitting mid-run). */
-function bankRun(result = 'q') {
-  if (game.banked) return game.banked;
-  logRun(result);
-  const res = recordRun(progress, { fines: game.fines, mode: tester.on ? 'tester' : game.mode, wing: game.wingN, room: game.wave, cleared: game.wingCleared });
-  progress = res.progress; saveProgress();
-  game.banked = res;
-  return res;
-}
-const inRun = () => ['playing', 'paused', 'upgrade', 'doors', 'waveclear', 'dying'].includes(game.state);
-
-// ---- Progress tools (Settings): reset for a fresh start; debug helpers with ?debug=1 ----
-$('#btnShowTips').addEventListener('click', () => { tips = normalizeTips(null); saveTips(); toast('Tips will show again'); });
-// ---- Backup code (v1.13.1): copy all player keys as one code; restore validates fully before writing anything ----
-const backupMsg = (t, bad = false) => { const m = $('#backupMsg'); m.textContent = t; m.style.color = bad ? '#ff8a9b' : ''; };
-// ---- Share stats (v1.14.0): the on-device run log (`overdue.runs.v1`) as one OVS1: code. Not part of the backup code. ----
-$('#btnShareStats').addEventListener('click', async () => {
-  const btn = $('#btnShareStats'), say = (t) => { btn.textContent = t; setTimeout(() => { btn.textContent = 'Share stats'; }, 2400); };   // the label is the message: a toast would cover the settings
-  let runs = []; try { runs = normalizeRuns(JSON.parse(localStorage.getItem(RUN_KEY))); } catch { /* none */ }
-  const out = $('#statsOut');
-  if (!runs.length) { out.hidden = true; say('No runs yet'); return; }
-  const code = encodeStats(runs);
-  out.value = code;
-  try { await navigator.clipboard.writeText(code); out.hidden = true; say(`Copied ${runs.length} run${runs.length === 1 ? '' : 's'} ✓`); }
-  catch { out.hidden = false; out.focus(); out.select(); say('Copy the code below'); }
-});
-let pendingRestore = null;
-function readAllKeys() { const o = {}; for (const k of BACKUP_KEYS) { try { o[k] = localStorage.getItem(k); } catch { /* blocked */ } } return o; }
-$('#btnBackup').addEventListener('click', () => { pendingRestore = null; $('#restoreConfirm').hidden = true; $('#backupOut').hidden = true; $('#backupIn').value = ''; backupMsg(''); showScreen('backup'); });
-$('#btnCopyBackup').addEventListener('click', async () => {
-  const code = encodeBackup(readAllKeys());
-  const out = $('#backupOut'); out.value = code; out.hidden = false;
-  try { await navigator.clipboard.writeText(code); backupMsg('Copied! Paste it somewhere safe.'); }
-  catch { out.focus(); out.select(); backupMsg('Tap the code above, select all and copy it.'); }
-});
-$('#btnRestoreBackup').addEventListener('click', () => {
-  const r = decodeBackup($('#backupIn').value);
-  if (!r.ok) { pendingRestore = null; $('#restoreConfirm').hidden = true; backupMsg(r.error + ' Nothing was changed.', true); return; }
-  pendingRestore = r.keys;
-  $('#restoreWarn').textContent = `This replaces your progress on this phone with the backup (${describeBackup(r.keys)}).`;
-  $('#restoreConfirm').hidden = false; backupMsg('');
-});
-$('#btnRestoreNo').addEventListener('click', () => { pendingRestore = null; $('#restoreConfirm').hidden = true; });
-$('#btnRestoreYes').addEventListener('click', () => {
-  if (!pendingRestore) return;
-  const keys = pendingRestore; pendingRestore = null;
-  // Already validated. Keys the code doesn't have are removed so the phone matches the backup exactly.
-  try {
-    for (const k of BACKUP_KEYS) { if (k in keys) localStorage.setItem(k, k === PROGRESS_KEY ? JSON.stringify(normalizeProgress(JSON.parse(keys[k]))) : keys[k]); else localStorage.removeItem(k); }
-  } catch { backupMsg('Couldn’t write to this phone’s storage. Nothing may have changed.', true); return; }
-  backupMsg('Restored! Reloading…'); $('#restoreConfirm').hidden = true;
-  setTimeout(() => location.reload(), 700); // reload so every part of the game starts from the restored data
-});
-
-let resetArmedUntil = 0;
-const btnReset = $('#btnResetProgress');
-btnReset.addEventListener('click', () => {
-  if (game.state !== 'title' && game.state !== 'gameover') { toast('Finish or quit this shift first'); return; }
-  if (performance.now() > resetArmedUntil) {
-    // Two taps: the first one only arms it, so a stray tap can't wipe anything.
-    resetArmedUntil = performance.now() + 3000;
-    btnReset.textContent = 'Tap again to erase progress';
-    btnReset.classList.add('armed');
-    setTimeout(() => { if (performance.now() > resetArmedUntil) { btnReset.textContent = 'Reset progress'; btnReset.classList.remove('armed'); } }, 3100);
-    return;
-  }
-  resetArmedUntil = 0;
-  progress = normalizeProgress(null); saveProgress();
-  btnReset.textContent = 'Reset progress'; btnReset.classList.remove('armed');
-  renderFineBadges(); sound.play('click'); toast('Progress reset: 0 fines, wing 1, no Renovations');
-});
-document.body.classList.toggle('debug', DEBUG);
-$('#btnDebugFines').addEventListener('click', () => { progress = { ...progress, fines: progress.fines + 500 }; saveProgress(); renderFineBadges(); toast(`🪙 ${progress.fines} fines`); });
-$('#btnDebugUnlock').addEventListener('click', () => { progress = { ...progress, unlocked: WINGS.length }; saveProgress(); toast('All wings unlocked'); });
-
-function setSetting(k, v) {
-  settings[k] = v;
-  saveJSON(SETTINGS_KEY, settings);
-  if (k === 'sfx') sound.setSfx(v);
-  if (k === 'music') sound.setMusic(v);
-  const box = document.querySelector(`#settings input[data-k="${k}"]`);
-  if (box) box.checked = v;
-}
-document.querySelectorAll('#settings input[data-k]').forEach((box) => {
-  box.checked = !!settings[box.dataset.k];
-  box.addEventListener('change', () => setSetting(box.dataset.k, box.checked));
-});
-
-let toastTimer = 0;
-function toast(msg, ms = 1600, low = false) {
-  const el = $('#toast');
-  if (game.state === 'gameover') return; // v1.12.1: toasts never sit on the end-screen headings
-  el.textContent = msg; el.hidden = false; el.classList.toggle('low', low);
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => (el.hidden = true), ms);
-}
-
-document.addEventListener('click', (e) => {
-  const b = e.target.closest('[data-act]');
-  if (!b) return;
-  sound.init(); sound.play('click');
-  const act = b.dataset.act;
-  if (act === 'play') startRun('endless');
-  else if (act === 'again') startRun(game.mode, game.wingN);
-  else if (act === 'guideskip') { if (game.guide && game.state === 'playing') endGuide(true); }
-  else if (act === 'story') { selectedWing = defaultWing(); storyAct = actOf(selectedWing); renderStory(); showScreen('story'); }
-  else if (act === 'actprev') setStoryAct(storyAct - 1);
-  else if (act === 'actnext') setStoryAct(storyAct + 1);
-  else if (act === 'enterwing') startRun('story', selectedWing);
-  else if (act === 'nextwing') startRun('story', Math.min(WINGS.length, game.wingN + 1));
-  else if (act === 'shop') { shopReturn = currentScreen || 'title'; renderShop(); showScreen('shop'); }
-  else if (act === 'bag') { bagReturn = currentScreen === 'story' ? 'story' : 'shop'; renderBag(); showScreen('bag'); }
-  else if (act === 'bagback') { if (bagReturn === 'story') renderStory(); else renderShop(); showScreen(bagReturn); }
-  else if (act === 'shopback') { if (shopReturn === 'story') renderStory(); showScreen(shopReturn); }
-  else if (act === 'fullscreen') toggleFullscreen();
-  else if (act === 'howto') showScreen('howto');
-  else if (act === 'codex') { renderCodex(); showScreen('codex'); }
-  else if (act === 'settings') { settingsReturn = game.state === 'paused' ? 'pause' : 'title'; showScreen('settings'); }
-  else if (act === 'leaderboard') { showScreen('leaderboard'); loadLeaderboard($('#lbList')); }
-  else if (act === 'backupback') showScreen('settings');
-  else if (act === 'back') showScreen(game.state === 'paused' ? settingsReturn : 'title');
-  else if (act === 'resume') resume();
-  else if (act === 'quit' || act === 'menu') {
-    // Quitting mid-run still banks what you earned: every run counts.
-    if (act === 'quit' && inRun()) { const res = bankRun('q'); if (res.banked) setTimeout(() => toast(`🪙 +${res.banked} fines banked`), 50); }
-    game.state = 'title'; sound.setIntensity(0); sound.setMuffled(false); clearWorld(); freeQueue.length = 0; hideFreePerk(); player = makePlayer(); showScreen('title');
-  }
-});
-
-/** Ask the OS for landscape where it can (Android installs). Never throws or blocks; iPhone ignores it, hence the rotated page. */
-function lockLandscape() {
-  try { const p = screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape'); if (p && p.catch) p.catch(() => {}); } catch { /* unsupported */ }
-}
-async function toggleFullscreen() {
-  try {
-    if (document.fullscreenElement) await document.exitFullscreen();
-    else {
-      await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
-      lockLandscape();
-    }
-  } catch { toast('Fullscreen isn\u2019t available here'); }
-}
-
-async function loadLeaderboard(list, highlight = null) {
-  for (const h of document.querySelectorAll('.lb-title')) h.textContent = backend.label;
-  list.textContent = '';
-  const li = document.createElement('li'); li.className = 'muted'; li.textContent = 'Checking the records…'; list.appendChild(li);
-  try {
-    const rows = await backend.top(10);
-    list.textContent = '';
-    if (!rows.length) { li.textContent = 'No scores yet — be the first!'; list.appendChild(li); return; }
-    rows.forEach((row, i) => {
-      const el = document.createElement('li');
-      if (highlight && row.name === highlight.name && row.score === highlight.score) el.className = 'me';
-      const rank = document.createElement('span'); rank.textContent = `#${i + 1}`;
-      const name = document.createElement('span'); name.textContent = row.kit ? `${row.name} 🎒` : row.name;   // Book Bag run (v1.18.0); old entries have no kit
-      const sc = document.createElement('span'); sc.textContent = `${row.score.toLocaleString()} · W${row.wave}`;
-      el.append(rank, name, sc);
-      list.appendChild(el);
-    });
-  } catch (err) {
-    li.textContent = (err && err.message) || 'The Hall of Fame is unavailable right now.';
-  }
-}
-
-// ---- Home Screen nudge (v1.13.1): once, after the first cleared wing or first run of 3+ minutes; never in an installed app ----
-const isStandalone = () => navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
-function maybeNudge(won, playTime) {
-  if (isStandalone() || tipSeen('a2hs') || tipSeen('a2hs-off') || !(won || playTime >= 180)) return false;
-  markTip('a2hs'); // shown at most once, ever
-  setTimeout(() => { if (game.state === 'gameover') $('#nudge').hidden = false; }, 700);
-  return true;
-}
-const closeNudge = () => { $('#nudge').hidden = true; };
-$('#btnNudgeOk').addEventListener('click', closeNudge);
-$('#btnNudgeOff').addEventListener('click', () => { markTip('a2hs-off'); closeNudge(); });
-const BEST_KEY = 'overdue.best.v1';
-function showGameOver() {
-  const story = isStory(), won = story && game.wingCleared;
-  const res = bankRun(won ? 'c' : 'd');
-  game.state = 'gameover';
-  sound.setMuffled(true);
-  if (won) sound.play('wave');
-  markTip('firstrun'); if (!story) markTip('endless-run'); updateFirstHint(); freeQueue.length = 0; hideFreePerk();
-  const score = Math.floor(game.score);
-  // Personal best + Hall of Fame stay endless-only, so the numbers keep meaning the same thing.
-  maybeBagUnlock(1200);
-  const best = loadJSON(BEST_KEY);
-  const isBest = !story && score > (best.score || 0);
-  if (isBest) saveJSON(BEST_KEY, { score, wave: game.wave });
-  $('#goTitle').textContent = won ? `${wingDef().name}: cleared!` : 'Shift over';
-  $('#goSub').textContent = won ? wingDef().cleared : ''; $('#goSub').hidden = !won;
-  $('#goStats').innerHTML = '';
-  const fineLine = `+${res.banked.toLocaleString()} 🪙${res.firstClear ? ' (first clear!)' : ''}`;
-  const rows = [
-    ...(story ? [['Wing', `${game.wingN} · ${wingDef().name}`], ['Room reached', won ? `${roomsIn(game.wingN)}/${roomsIn(game.wingN)} ✓` : `${game.wave}/${roomsIn(game.wingN)}`]] : []),
-    ['Fines banked', fineLine], ['Fines to spend', `${progress.fines.toLocaleString()} 🪙`],
-    ...(res.unlockedWing ? [['Unlocked', `🔓 Wing ${res.unlockedWing}: ${WINGS[res.unlockedWing - 1].name}`]] : []),
-    ...(story ? [] : [['Score', score.toLocaleString() + (isBest ? ' ★ new personal best' : '')]]),
-    ...(story ? [] : [['Wave reached', game.wave]]), ['Disturbances shushed', game.kills], ['Best combo', game.bestCombo],
-    ['Time on shift', `${Math.floor(game.playTime / 60)}m ${Math.floor(game.playTime % 60)}s`],
-    ...(Object.keys(game.owned).length ? [] : [['Perks', 'none']]),
-  ];
-  for (const [k, v] of rows) {
-    const dt = document.createElement('dt'); dt.textContent = k;
-    const dd = document.createElement('dd'); dd.textContent = String(v);
-    $('#goStats').append(dt, dd);
-  }
-  const form = $('#scoreForm');
-  form.hidden = story;
-  $('#submitMsg').textContent = story ? 'Story runs aren’t ranked. Endless shift scores go to the Hall of Fame.' : '';
-  const nextBtn = $('#btnNextWing');
-  nextBtn.hidden = !(won && game.wingN < WINGS.length);
-  if (!nextBtn.hidden) nextBtn.textContent = `▶ Wing ${game.wingN + 1}: ${WINGS[game.wingN].name}`;
-  $('#btnAgain').textContent = story ? (won ? '↻ Replay wing' : '↻ Retry wing') : '↻ Another shift';
-  $('#btnAgain').classList.toggle('primary', nextBtn.hidden);
-  $('#nameInput').value = loadJSON('overdue.name.v1').name || '';
-  renderBuild($('#goBuild'));
-  $('#goBoard').hidden = story;
-  $('#toast').hidden = true; clearTimeout(toastTimer);
-  showScreen('gameover');
-  if (!story) loadLeaderboard($('#goList'));
-  maybeNudge(won, game.playTime);
-  if (!touch.enabled) (story ? (nextBtn.hidden ? $('#btnAgain') : nextBtn) : $('#nameInput')).focus();
-}
-
-$('#scoreForm').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const name = $('#nameInput').value.trim();
-  const msg = $('#submitMsg');
-  if (!/^[A-Za-z0-9 _-]{1,12}$/.test(name)) { msg.textContent = 'Name: 1–12 letters, numbers, spaces, _ or -'; return; }
-  saveJSON('overdue.name.v1', { name });
-  const payload = { name, score: Math.floor(game.score), wave: game.wave, kills: game.kills, durationMs: Math.floor(game.playTime * 1000), kit: game.kit };
-  const btn = e.submitter || $('#scoreForm button');
-  btn.disabled = true; msg.textContent = 'Filing your record…';
-  try {
-    const res = await backend.submit(payload);
-    msg.textContent = res.message;
-    $('#scoreForm').hidden = true;
-    loadLeaderboard($('#goList'), payload);
-  } catch (err) {
-    msg.textContent = `Couldn't submit: ${err.message}`;
-  } finally { btn.disabled = false; }
-});
+// The game actions screens.js calls (it cannot import this file), then its buttons and listeners (the DOM screens used to be defined here).
+Object.assign(hooks, { releaseTouches, closeBuildPop, playerSaves, updateFirstHint, startRun, endGuide, renderCodex, resume, clearWorld, hideFreePerk, renderBuild });
+initScreens();
 
 // ======================================================================
 // Main loop (fixed 120 Hz simulation, render every animation frame)
 // ======================================================================
 const STEP = 1 / 120;
-let last = performance.now(), acc = 0, fps = 60;
+let last = performance.now(), acc = 0;
 function frame(now) {
   requestAnimationFrame(frame);
   if (debugFreeze) { last = now; render(); return; } // debug: simulation frozen, still drawing (art screenshots)
   if (botDrive) { last = now; return; } // balance bot steps the simulation itself, faster than real time
   const dt = Math.min(0.1, (now - last) / 1000);
   last = now;
-  fps = lerp(fps, 1 / Math.max(dt, 1e-3), 0.05);
+  setFps(lerp(fps, 1 / Math.max(dt, 1e-3), 0.05));
   pollGamepad();
   if (game.state === 'playing' || game.state === 'waveclear' || game.state === 'dying') {
     acc += dt;
@@ -3800,7 +2348,7 @@ drawVersionLabels();
     taps = now - last < 1500 ? taps + 1 : 1; last = now;
     if (taps < 7) return;
     taps = 0;
-    tester = { on: !tester.on };
+    setTester({ on: !tester.on });
     saveJSON(TESTER_KEY, tester);
     drawVersionLabels();
     toast(tester.on ? 'Tester mode on' : 'Tester mode off');
@@ -3862,8 +2410,8 @@ if (DEBUG) {
     game, get bg() { return bg; }, get arena() { return arena; }, get tester() { return tester; }, get cats() { return cats; }, grid: () => `${COLS}x${ROWS}`, get player() { return player; }, get rings() { return rings; }, get stamps() { return stamps; }, stampR: STAMP.r, get puddles() { return puddles; }, puddleR: PUDDLE.r, tethers: () => enemies.filter((e) => e.lead && tethered(e)).map((e) => ({ e, ax: e.x, ay: e.y, bx: e.mate.x, by: e.mate.y })), HARDBACK, TETHER, damageEnemy, counts: () => ({ books: books.length, hazards: hazards.length, rings: rings.length, particles: particles.length, texts: texts.length, flashes: flashes.length, enemies: enemies.length }), get stats() { return stats; }, ghostStat, enemies, get content() { return content; },
     fire, damageEnemy, orbiterPositions, consts: { STORY_ENEMY_SCALE, ORBIT_RADIUS, ORBIT_RING, ORBIT_SCALE, BOSS_TRANS, MARGIN_SIDE, MARGIN_WIDE },   // QA only (v1.15.1 look & feel checks)
     get waterHunt() { return waterHunt; }, materialise, makeEnemy, freeze: (on) => { debugFreeze = !!on; }, startRun: (m, w) => startRun(m, w, { noGuide: true }), startWave, get guide() { return game.guide; }, tipsSeen: () => tips.seen.slice(), setSurviveT: (t) => { game.surviveT = t; }, killAll: () => { for (const e of [...enemies]) killEnemy(e, 'cleanup'); spawnQueue.length = 0; telegraphs.length = 0; },
-    get progress() { return progress; }, setFines: (n) => { progress = { ...progress, fines: n }; saveProgress(); renderFineBadges(); },
-    unlockAll: () => { progress = { ...progress, unlocked: WINGS.length }; saveProgress(); },
+    get progress() { return progress; }, setFines: (n) => { setProgress({ ...progress, fines: n }); saveProgress(); renderFineBadges(); },
+    unlockAll: () => { setProgress({ ...progress, unlocked: WINGS.length }); saveProgress(); },
 
     god: () => { player.hp = 999; stats.maxHp = 999; },
     grant: (id) => { const u = UPGRADES.find((x) => x.id === id); game.owned[id] = (game.owned[id] || 0) + 1; game.picks.push(id); u.apply(stats, player); },
@@ -3879,6 +2427,6 @@ if (DEBUG) {
     pickCard: (i) => { cardsArmedAt = 0; document.querySelectorAll('#cards .card')[i]?.click(); },
     pickDoor: (id) => { cardsArmedAt = 0; chooseDoor(id); },
     maybeNudge: (won, secs) => maybeNudge(won, secs), isStandalone,
-    setProgress: (raw) => { progress = normalizeProgress(raw); saveProgress(); }, setRenews: (n) => { game.renews = n; }, die: () => { player.hp = 1; player.inv = 0; hurtPlayer(player.x + 1, player.y); },
+    setProgress: (raw) => { setProgress(normalizeProgress(raw)); saveProgress(); }, setRenews: (n) => { game.renews = n; }, die: () => { player.hp = 1; player.inv = 0; hurtPlayer(player.x + 1, player.y); },
   };
 }
