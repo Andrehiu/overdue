@@ -20,4 +20,5 @@ Check out `origin/<BRANCH>` detached, `npm ci`.
 ## Report (send_message to your parent session; short)
 | Check | Result | Evidence (file / number) |
 Then: bugs found (severity, how to reproduce, screenshot path), things you could not test, and
-"what only a real device can confirm". Recommend: ship / fix first (list).
+"what only a real device can confirm" (numbered; each says where to go, what to look at, what bad looks like).
+Recommend: ship / fix first (list).

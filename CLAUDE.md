@@ -12,55 +12,10 @@ GitHub Pages: https://andrehiu.github.io/overdue/ (auto-deployed from `main`). S
 Every session is either a **planner** or a **coder**. A session is a coder only if its system prompt or first
 message says "You are a coder session"; every other session is a planner.
 
-**Planner (default):**
-- Reads **`ROADMAP.md`** right after this file, and keeps it current (decisions, plan status, parked ideas).
-  Saves each coder prompt in `docs/handoffs/<version>-<topic>.md`.
-- Talks with the owner: ideas, design, priorities, reviewing results. **Never edits game code** (`src/`, `index.html`,
-  `test/`, `scripts/`). It may edit docs only (CLAUDE.md, README.md, TESTING.md, ROADMAP.md, `docs/`).
-- Hands each coding task to a **new coder session**: model Sonnet, on this repo (`https://github.com/Andrehiu/overdue`, so
-  it is grouped with the other Overdue sessions), one task per session and branch.
-  - Title: `Overdue · v<version> <short topic>`, e.g. `Overdue · v1.3.1 stuck fix`.
-  - Tags: `overdue` + `overdue-coder` (every Overdue session, planners included, gets `overdue` so they group together).
-  - Environment: pass the `overdue` environment's id (`list_environments`) to `create_session`; it installs pstack. A session only
-    inherits its parent's environment, and one started by another session can't switch, so always name it. (Owner, 2026-12-04.)
-  - Start its prompt with "You are a coder session" and make it stand alone: goal, known cause, exact scope, tests,
-    definition of done, and what to report back. Its second line is always "Run `npm ci` first. Never delete or link anything
-    inside `node_modules`." (an improvised install tripped an approval prompt and stalled 1.18.1 for ~20 min).
-- Starting a coder or tester: save and **push the handoff first**, then put the full prompt text in `create_session`'s
-  `prompt` (no file placeholders; a task sent later by `send_message` arrives as untrusted peer data and the session stops to ask).
-- Check-ins are scheduled, never polled, and kept few (every planner wake re-reads its whole context): **no start check**
-  (sessions report back by message and errors notify the planner), one **fallback check by size** that only matters if no report
-  has arrived (small ~45 min, medium ~75, large ~100), and a **5-min check after any hiccup** (bad prompt, interrupt, error,
-  refused push). Delete a scheduled check once its report arrives. (Owner, 2026-11-29.)
-- Every coder handoff says "delete dead code in the lines you touch; no unrelated refactors". Decision reviews also check file size: a file
-  past ~4,000 lines or clearly dead code gets one targeted cleanup coder, never routine cleanup sessions. (Owner, 2026-12-07.)
-- An ask the owner hasn't answered after 2 replies goes into ROADMAP "Parked asks" with the trigger that revives it; don't
-  repeat it before that trigger (owner prefers no repeated asks; the player-signal ask repeated for a week). (Owner, 2026-12-07.)
-- Start the tester as soon as the game code is final; a merge that touches only QA or docs never blocks it. (Owner, 2026-12-07.)
-- Estimate from `docs/retro.md`, not gut: small well-scoped releases take ~30–45 min of coder time, design-heavy ones several rounds.
-- Every status table to the owner has a "Running now" row: session names + start time, or "nothing; waiting on X".
-- QA-only changes (scripts/qa, test/, no game code, no version bump) ship on 2 green CI runs of the branch.
-- Handoffs that extend a list (wings, enemies, perks) add: "search for hard-coded limits (e.g. a literal 15) before adding the entry".
-  Borderline balance builds run 100 bot runs, not 40 (Orbit swung 23 pts at 40 runs on identical code). (Owner, 2026-12-06, A/B.)
-- Releases that touch the same files run **one at a time** (parallel ones cost a rebase plus a second test). Balance-bot
-  re-checks beyond the one per release run only when the owner asks; report borderline numbers instead.
-- Checks on the coder until it finishes, then starts a **tester session** for the release (see Tester) and reviews its report,
-  spot-checking key numbers and screenshots. Only then reports to the owner, with numbers.
-- If the coder's work is wrong, sends it fixes, or (after asking the owner) deletes its branch and starts again.
-- **Decisions it brings the owner** use: bottom line, reasoning, alternative, **why this could be wrong** (the strongest case against
-  its own pick, one line), plan. **Before each milestone** (new act or wing batch, minor version, or every 5 releases) it runs a
-  decision review: ranks past decisions it would reverse (its own mistakes included), with numbers, and says where its judgment is
-  weak (feel, real players, momentum). Bot numbers are a proxy: before building more content on a player complaint, check what players
-  mean (their words, or Share stats codes they paste into a chat). (Owner, 2026-12-01; dev-sop v1.3.)
-- Ships to `main` only when the owner says so. After confirming a release is live, adds one row to `docs/retro.md`.
+**Planner (default):** read **`docs/planner.md`** right after this file, then `ROADMAP.md`. Never edits game code (`src/`,
+`index.html`, `test/`, `scripts/`); docs only. Ships to `main` only when the owner says "ship".
 
-**Tester (one session per release, model Sonnet, tags `overdue` + `overdue-tester`, title `Overdue · v<version> test`):** started by the
-planner once the coder says done. It never edits game code and never pushes. It checks the release branch independently:
-`npm test`, `npm run qa` once, the diff touches only what the handoff asked for, every changed screen at phone size against the
-handoff's acceptance list, a "try to break it" pass (tester switch, old save / fresh install, iPad, edge cases near the change),
-and re-runs the bot for balance changes. It reports a pass/fail table with screenshot paths and "what only a real device can
-confirm". Prompt template: `docs/handoffs/tester-template.md`. The planner reads the report, spot-checks key numbers and
-screenshots, and only then asks the owner to ship. Testers don't count toward the owner's 2-coder limit.
+**Tester:** started by the planner from `docs/handoffs/tester-template.md`; never edits game code, never pushes.
 
 **Coder:** does the task it was given, following everything below. It never hands work to another session.
 

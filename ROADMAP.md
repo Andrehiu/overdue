@@ -6,6 +6,7 @@ Coder sessions are tagged `overdue-coder` and titled `Overdue · v<version> <top
 ## Current state (planning 11, 2026-12-06)
 - **Live: v1.25.0 (c6d8be9, atmosphere, mock B)**, Pages green 7 Dec. Wall sconces (flat brackets), bob/squash, dash trail outlines, elite gold rim, dust ≤ 5.
 - **In progress: 1.26.0 dressing** (`claude/dressing-1260`, Book Courier sprite, HUD hearts/coin, Act II wing tints 11–16, floor props; started 7 Dec 15:19 SGT; fallback check 17:01 SGT).
+- **Next: 1.26.1 QA soak** (QA-only, after 1.26.0 ships): run full QA 10× on CI, list every check that fails once, fix in one pass. Handoff `docs/handoffs/1.26.1-qa-soak.md`.
 - **Before: v1.24.1 (db8792b, readability + main.js split)**: main.js 3,884 → 2,432 lines. Wing 15 boss 0.89x on software raster.
 - **Before: v1.23.0 (1744b47, build balance B)**: W10 no-reno Combo 88, Rate 82, Orbit 57, Elemental 56.
 - **Decision review (planning 11):** reverse (1) 1.19.1 number-only Orbit/Elemental buffs (Elemental W10 still 0 = no-perk); (3) relying on Hardback to rein in Combo (W8 −13 only); partly (2) 3 releases on bot signal before player words; keep (4) falloff 0.7.
@@ -73,6 +74,7 @@ Coder sessions are tagged `overdue-coder` and titled `Overdue · v<version> <top
 ## Decisions (newest first)
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-07 | Workflow: (1) one QA soak release finds all flakes at once (5 of 12 releases hit a flake); (2) visual releases get a halfway screenshot check (4 of 12 had an eye-only fix round); (3) planner rules moved to `docs/planner.md`, fixed handoff lines to `docs/handoffs/coder-template.md` (CLAUDE.md 137 → 92 lines); phone checks live in `docs/phone-checks.md`, one pass of ≤ 6 numbered items at a time. | Owner: "123", phone checks clearer |
 | 2026-12-07 | 1.25.0 atmosphere = mock option B (warm reading room), experience-first: 5 items in priority order (sconces, bob/squash, dash trail, elite gold rim, dust ≤ 5), each dropped rather than shipped rough; handoff `docs/handoffs/1.25.0-atmosphere.md`, starts after 1.24.1 is live. | Owner |
 | 2026-12-07 | Code cleanup option B: one targeted split of src/main.js (3,804 lines) into draw/HUD/orbit modules, no behaviour change, after 1.24.0 ships and before 1.25.0 (release 1.24.1); every handoff deletes dead code it touches; decision review checks files past ~4,000 lines. No routine cleanup sessions. | Owner: main.js +8% in 11 days; graphics releases 2–3 edit its draw code |
 | 2026-12-07 | 1.23.0: keep Trilogy extras at 80% (option A), ship. | Owner |
