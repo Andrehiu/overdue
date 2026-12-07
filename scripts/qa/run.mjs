@@ -1444,7 +1444,8 @@ async function editionsFlow() {
     const png = [];
     for (const [name, pips, max] of states) {
       await page.evaluate(([pips, max]) => { const e = __overdue.enemies.find((x) => x.edition === 'hardback' && !x.dead); e.pips = pips; e.pipMax = max; }, [pips, max]);
-      await page.waitForTimeout(120); await crop(name, pos.x, pos.y - 14, 40);
+      await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));   // two real frames drawn with the new pips (not a fixed 120 ms)
+      await crop(name, pos.x, pos.y - 14, 40);
       png.push(createHash('sha1').update(readFileSync(join(OUT, `${name}.png`))).digest('hex'));
     }
     record(area, 'Hardback badge: 2-of-2, 1-of-2 and 1-of-1 pip sprites are three different images', new Set(png).size === 3, png.map((h) => h.slice(0, 8)).join(' '));

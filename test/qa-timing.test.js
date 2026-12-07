@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const BASELINE = 212; // unmarked fixed waits allowed in scripts/qa/run.mjs (the count after the v1.23.1 fixes)
+const BASELINE = 211; // unmarked fixed waits allowed in scripts/qa/run.mjs (the count after the v1.23.1 fixes)
 
 export function countUnmarked(src) {
   let n = 0;
