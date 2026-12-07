@@ -10,6 +10,7 @@
     "codemap": "node scripts/codemap.mjs",
     "build": "node scripts/build.mjs",
     "qa": "node scripts/qa/run.mjs",
+    "qa:soak": "node scripts/qa/soak.mjs",
     "balance": "node scripts/balance.mjs"
   },
   "devDependencies": {
