@@ -10,25 +10,31 @@ import { EEL } from './water-enemies.js';
 
 const TAU = Math.PI * 2;
 const EEL_RISE = EEL.rise, EEL_DIVE = EEL.dive;
-const OL = '#120a06';
+const OL = '#1a0d10';   // v1.24.0: outline colour at 1.5 px visible
 const GOLD = '#ffd54a';
 const RED = '#ff4d5e';
 const SS = 3; // sprite pixel density (3x covers a 3x iPhone)
+
+/** v1.24.0 readability: mix a body fill toward white by `k` (default 15%) so enemies sit above the floor in value (hue is kept). */
+const lift = (hex, k = 0.15) => {
+  const n = parseInt(hex.slice(1), 16), m = (v) => Math.round(v + (255 - v) * k);
+  return '#' + [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => m(v).toString(16).padStart(2, '0')).join('');
+};
 
 /**
  * Body colours per type. Enemies own the red / orange / pink hues (see palette.js isEnemyHue, enforced in test/enemy-art.test.js);
  * the only exceptions are the gold golem and coin, allowed by name in GOLD_TYPES.
  */
 export const COL = {
-  bunny: { body: '#c98a9e', shade: '#7a3f55', light: '#e8b4c3' },
-  notice: { paper: '#f7c9c4', fold: '#d99a95', ink: '#b3202e' },
-  patron: { head: '#ff9f43', shoulders: '#c2571f', lit: '#d6682a' },
-  worm: { head: '#ff8fb1', seg: '#e0607f', seg2: '#c94a6a', band: '#7a2a40' },
-  golem: { book: '#b8860b', book2: '#9a700a', dark: '#6b4f0c' },
+  bunny: { body: '#e9a3b4', shade: '#7a3f55', light: '#f6cdd8' },
+  notice: { paper: lift('#f7c9c4'), fold: lift('#d99a95'), ink: '#b3202e' },
+  patron: { head: lift('#ff9f43'), shoulders: lift('#c2571f'), lit: lift('#d6682a') },
+  worm: { head: lift('#ff8fb1'), seg: lift('#e0607f'), seg2: lift('#c94a6a'), band: '#7a2a40' },
+  golem: { book: lift('#b8860b'), book2: lift('#9a700a'), dark: '#6b4f0c' },
   coin: { face: '#ffd54a', rim: '#b8860b' },
   // Act II (v1.16.0 part B). Ink fins are a very dark crimson (still an enemy hue), so the eel reads as an orange-red enemy.
-  eel: { body: '#ff6a3d', belly: '#ffb08a', fin: '#3a0a1c', tell: '#ff8a5c' },
-  boat: { paper: '#ffb3c1', fold: '#f08a9e', stripe: '#e0344a' },
+  eel: { body: lift('#ff6a3d'), belly: lift('#ffb08a'), fin: '#3a0a1c', tell: '#ff8a5c' },
+  boat: { paper: lift('#ffb3c1'), fold: lift('#f08a9e'), stripe: '#e0344a' },
 };
 export const GOLD_TYPES = ['golem', 'coin'];
 
@@ -84,7 +90,7 @@ const redOf = (c) => c._r || (c._r = outlineOf(c, RED));
 function put(ctx, c, s = 1) { ctx.drawImage(c, -c.half * s, -c.half * s, c.half * 2 * s, c.half * 2 * s); }
 
 // ---------------------------------------------------------------- shape helpers (inside sprites)
-const LW = 3.4; // black outline = LW/2 visible px
+const LW = 3; // dark outline = LW/2 = 1.5 visible px (v1.24.0; was 1.7)
 function shape(g, fill, path, lw = LW) {
   g.beginPath(); path(g);
   if (lw) { g.lineWidth = lw; g.strokeStyle = OL; g.stroke(); }
@@ -111,7 +117,7 @@ function bunnyBody(g, k, elite) {
   const lumps = [];
   for (let i = 0; i < 5; i++) { const a = (i / 5) * TAU - Math.PI / 2; lumps.push([Math.cos(a) * 0.42 * R, Math.sin(a) * 0.42 * R, 0.46 * R]); }
   lumps.push([0, 0, 0.62 * R]);
-  g.fillStyle = OL; for (const [x, y, r] of lumps) { g.beginPath(); g.arc(x, y, r + 1.7, 0, TAU); g.fill(); }
+  g.fillStyle = OL; for (const [x, y, r] of lumps) { g.beginPath(); g.arc(x, y, r + 1.5, 0, TAU); g.fill(); }
   g.fillStyle = c.body; for (const [x, y, r] of lumps) { g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }
   g.fillStyle = 'rgba(122,63,85,0.35)'; g.beginPath(); g.arc(0.25 * R, 0.4 * R, 0.5 * R, 0, TAU); g.fill();
   ell(g, 0, 0.12 * R, 0.55 * R, 0.38 * R, 0, c.light, 0); // lighter face patch
@@ -127,7 +133,7 @@ function eelBody(g, k, elite) {
     const [x, y, r] = pts[i]; g.fillStyle = c.fin; g.beginPath();
     g.moveTo(x - 2.2 * k, y - r * 0.6); g.lineTo(x + 0.6 * k, y - r - 4.6 * k); g.lineTo(x + 2.6 * k, y - r * 0.6); g.closePath(); g.fill();
   }
-  g.fillStyle = OL; for (const [x, y, r] of pts) { g.beginPath(); g.arc(x, y, r + 1.7, 0, TAU); g.fill(); }
+  g.fillStyle = OL; for (const [x, y, r] of pts) { g.beginPath(); g.arc(x, y, r + 1.5, 0, TAU); g.fill(); }
   g.fillStyle = c.body; for (const [x, y, r] of pts) { g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }
   g.fillStyle = c.belly; for (const [x, y, r] of pts) { g.beginPath(); g.ellipse(x, y + r * 0.35, r * 0.7, r * 0.4, 0, 0, TAU); g.fill(); }
   const [hx, hy, hr] = pts[7];

@@ -72,14 +72,14 @@ test('tips store keeps its shape: flags are plain ids in `seen`', () => {
 
 test("What's new: once for a returning player, never for a fresh install, never on small releases", () => {
   const ret = { seen: [], played: true }, fresh = { seen: [], played: false }, done = { seen: [whatsNewFlag()], played: true };
-  assert.equal(whatsNewAction(ret, '1.23.0'), 'show');
-  assert.equal(whatsNewAction(fresh, '1.23.0'), 'stamp', 'fresh install: recorded, not shown');
-  assert.equal(whatsNewAction(done, '1.23.0'), null, 'only once');
-  assert.equal(whatsNewAction(done, '1.23.1'), null, 'a small release after it shows nothing');
-  assert.equal(whatsNewAction(ret, '1.22.9'), null, 'older build: no card yet');
-  assert.equal(whatsNewAction(ret, '1.23.1'), 'show', 'a 1.22 player jumping to 1.23.1 still sees it once');
+  assert.equal(whatsNewAction(ret, '1.24.0'), 'show');
+  assert.equal(whatsNewAction(fresh, '1.24.0'), 'stamp', 'fresh install: recorded, not shown');
+  assert.equal(whatsNewAction(done, '1.24.0'), null, 'only once');
+  assert.equal(whatsNewAction(done, '1.24.1'), null, 'a small release after it shows nothing');
+  assert.equal(whatsNewAction(ret, '1.23.9'), null, 'older build: no card yet');
+  assert.equal(whatsNewAction(ret, '1.24.1'), 'show', 'a 1.23 player jumping to 1.24.1 still sees it once');
   assert.equal(whatsNewAction(ret, 'dev'), 'show');
-  assert.ok(WHATS_NEW.lines.length >= 1 && WHATS_NEW.lines.length <= 3 && WHATS_NEW.title.includes('build balance') && WHATS_NEW.release === '1.23.0');
+  assert.ok(WHATS_NEW.lines.length >= 1 && WHATS_NEW.lines.length <= 3 && WHATS_NEW.title.includes('clearer screen') && WHATS_NEW.release === '1.24.0');
   assert.equal(cmpVersion('1.9.0', '1.15.0'), -1);
 });
 

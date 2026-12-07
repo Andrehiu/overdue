@@ -3,7 +3,7 @@
 import { chooseTarget, leadPoint } from './autoaim.js';
 import { bannerDuration, bannerAlpha } from './banner.js';
 import { W, H, CELL, COLS, ROWS, SAFE, PORTRAIT, setGrid, gridForAspect, areaK, generateArena, isSolidPx, cellOf, edgeCells, idx } from './arena.js';
-import { themeOf, ACTS } from './themes.js';
+import { themeOf, ACTS, plankL } from './themes.js';
 import { RUN_KEY, newCounters, addDealt, addTaken, bookEnded, sampleFlight, buildRecord, pushRun, normalizeRuns, encodeStats } from './runlog.js';
 import { createBackend } from './backend.js';
 import { BUILD, versionLabel, fetchLatestBuild } from './version.js';
@@ -388,6 +388,7 @@ function startRun(mode = 'endless', wing = 1, opts = {}) {
 
 function clearWorld() {
   for (const arr of [enemies, books, hazards, rings, telegraphs, pickups, particles, texts, flashes, cats, stamps, puddles]) arr.length = 0;
+  for (const q of HITFX) q.on = false;
   spawnQueue = [];
   game.boss = null; game.bannerT = 0; bannerQueue.length = 0;
 }
@@ -1159,6 +1160,41 @@ function burst(x, y, n, colors, speed = 160, life = 0.6, shape = 'sq') {
     particle({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: life * (0.5 + Math.random() * 0.5), max: life,
       size: 2 + Math.random() * 3, color: colors[(Math.random() * colors.length) | 0], drag: 3, rot: Math.random() * TAU, vr: (Math.random() - 0.5) * 12, shape });
   }
+}
+// v1.24.0 hit feedback: one fixed pool of 40 slots (a ring 6 -> 22 px over 120 ms, or a page scrap). No allocation per hit; a full pool just skips the effect.
+const HITFX = Array.from({ length: 40 }, () => ({ on: false, ring: false, x: 0, y: 0, vx: 0, vy: 0, life: 0, max: 0, rot: 0, vr: 0 }));
+function hitFxSlot() { for (let i = 0; i < HITFX.length; i++) if (!HITFX[i].on) return HITFX[i]; return null; }
+function hitFx(x, y) {
+  let q = hitFxSlot();
+  if (q) { q.on = true; q.ring = true; q.x = x; q.y = y; q.vx = q.vy = 0; q.life = q.max = 0.12; q.rot = q.vr = 0; }
+  for (let i = 0; i < 3; i++) {
+    q = hitFxSlot(); if (!q) return;
+    const a = Math.random() * TAU, sp = 70 + Math.random() * 90;
+    q.on = true; q.ring = false; q.x = x; q.y = y; q.vx = Math.cos(a) * sp; q.vy = Math.sin(a) * sp; q.life = q.max = 0.4; q.rot = Math.random() * TAU; q.vr = (Math.random() - 0.5) * 12;
+  }
+}
+function updateHitFx(dt) {
+  const d = Math.exp(-3 * dt);
+  for (let i = 0; i < HITFX.length; i++) {
+    const q = HITFX[i]; if (!q.on) continue;
+    if ((q.life -= dt) <= 0) { q.on = false; continue; }
+    if (!q.ring) { q.vx *= d; q.vy *= d; q.x += q.vx * dt; q.y += q.vy * dt; q.rot += q.vr * dt; }
+  }
+}
+function drawHitFx() {
+  for (let i = 0; i < HITFX.length; i++) {
+    const q = HITFX[i]; if (!q.on) continue;
+    const f = q.life / q.max;
+    if (q.ring) {
+      ctx.globalAlpha = 0.85 * f; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(q.x, q.y, 6 + 16 * (1 - f), 0, TAU); ctx.stroke();
+    } else {
+      ctx.globalAlpha = Math.min(1, f * 1.6); ctx.fillStyle = '#f3ead2';
+      ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.rot); ctx.scale(Math.cos(q.rot * 2), 1);
+      ctx.fillRect(-3.5, -2.5, 7, 5); ctx.restore();
+    }
+  }
+  ctx.globalAlpha = 1;
 }
 function pages(x, y, n) {
   for (let i = 0; i < n; i++) {
@@ -2012,6 +2048,7 @@ function damageEnemy(e, dmg, kx, ky, crit, src = 'other', indirect = false) {
   if (e.type === 'boss') { const b = rl.bossDealt || (rl.bossDealt = {}); b[src] = (b[src] || 0) + Math.min(dmg, e.hp); }   // balance bot: boss damage by source
   e.hp -= dmg;
   e.flash = 0.09;
+  if (!quiet) hitFx(e.x, e.y);
   const kbScale = e.type === 'boss' ? 0.05 : e.type === 'golem' ? 0.3 : 1;
   e.vx += kx * kbScale; e.vy += ky * kbScale;
   const shown = Number.isInteger(dmg) ? dmg : dmg.toFixed(1);
@@ -2024,7 +2061,7 @@ function damageEnemy(e, dmg, kx, ky, crit, src = 'other', indirect = false) {
     prev.text = `${tot}`; prev.life = prev.max; prev.x = clamp(e.x, 70, W - 70);
     if (crit) { prev.color = '#ffd54a'; prev.size = 18 * uiK; }
   } else if (crit || e.type === 'boss' || texts.length < 8) {
-    floatText(e.x + (Math.random() - 0.5) * 10, e.y - e.r, `${shown}`, crit ? '#ffd54a' : src === 'ink' ? PLAYER.inkRim : src === 'zap' ? PLAYER.static : src === 'pop' ? PLAYER.pop : '#e8e0cc', crit ? 18 : 11, crit ? 0.7 : 0.5);
+    floatText(e.x + (Math.random() - 0.5) * 10, e.y - e.r, `${shown}`, crit ? '#ffd54a' : src === 'ink' ? PLAYER.inkRim : src === 'zap' ? PLAYER.static : src === 'pop' ? PLAYER.pop : '#e8e0cc', crit ? 18 : 13, crit ? 0.7 : 0.5);
     e.dmgText = texts[texts.length - 1]; e.dmgText.sum = dmg; e.dmgText.crit = crit;
   }
   if (!quiet) sound.play(crit ? 'crit' : 'hit', e.type === 'boss' ? 0.6 : 1);
@@ -2409,6 +2446,7 @@ function updatePickups(dt) {
 }
 
 function updateParticles(dt) {
+  updateHitFx(dt);
   for (let i = particles.length - 1; i >= 0; i--) {
     const q = particles[i];
     q.life -= dt;
@@ -2445,17 +2483,18 @@ function buildBackground() {
     let x = -r.int(0, 120);
     while (x < W) {
       const len = r.int(90, 210);
-      const l = r.int(16, 23);
+      const l = plankL(r.int(16, 23));
       g.fillStyle = `hsl(${hue} ${sat}% ${l}%)`;
       g.fillRect(x, y, len, ph);
-      g.strokeStyle = 'rgba(0,0,0,0.35)'; g.lineWidth = 1;
+      g.strokeStyle = 'rgba(0,0,0,0.25)'; g.lineWidth = 1;   // v1.24.0: flatter planks (gap lines 0.35 -> 0.25)
       g.strokeRect(x + 0.5, y + 0.5, len, ph);
       g.strokeStyle = 'rgba(255,220,180,0.05)';
       for (let k = 0; k < 3; k++) { const gy = y + 3 + r.int(0, ph - 6); g.beginPath(); g.moveTo(x + 4, gy); g.lineTo(x + len - 4, gy + r.float(-1, 1)); g.stroke(); }
       x += len;
     }
   }
-  if (arena.waterRects && theme.floor.water) drawWater(g, theme);
+  waterTheme = arena.waterRects && theme.floor.water ? theme : null;
+  if (waterTheme) drawWater(g, theme);
   // Central rug
   const rx = SAFE.x0 * CELL + 6, ry = SAFE.y0 * CELL + 6, rw = (SAFE.x1 - SAFE.x0 + 1) * CELL - 12, rh = (SAFE.y1 - SAFE.y0 + 1) * CELL - 12;
   g.fillStyle = wing ? wing.rug : '#4a1622'; g.fillRect(rx, ry, rw, rh);
@@ -2527,7 +2566,7 @@ function drawFlagstones(g, r, theme) {
     let x = -r.int(0, 60);
     while (x < W) {
       const len = r.int(54, 96);
-      g.fillStyle = `hsl(${h + r.int(-4, 4)} ${sat}% ${r.int(l0, l1)}%)`;
+      g.fillStyle = `hsl(${h + r.int(-4, 4)} ${sat}% ${plankL(r.int(l0, l1), (l0 + l1) / 2)}%)`;
       g.fillRect(x, y, len, th);
       g.strokeStyle = theme.floor.gap; g.lineWidth = 1.5; g.strokeRect(x + 0.5, y + 0.5, len, th);
       g.fillStyle = 'rgba(190,225,240,0.04)'; g.fillRect(x + 2, y + 2, len - 4, 2);
@@ -2537,22 +2576,57 @@ function drawFlagstones(g, r, theme) {
   }
 }
 
-/** Deep water, drawn once into the cached background: dark body, lighter middle, ripple arcs, a dark lip and a pale foam line on the stone side. */
+/** Deep water, drawn once into the cached background: dark body, lighter middle, a stone lip (light edge + darker inner edge) and a pale foam line.
+ *  The moving parts (ripple texture, reflections) are drawn per frame by drawWaterLive() from two cached tiles: only an offset and an alpha change. */
 function drawWater(g, theme) {
-  const wt = theme.floor.water, wr = new Rng(hashString(`water:${game.seed}:${game.wave}`));
+  const wt = theme.floor.water;
   for (const w of arena.waterRects) {
     g.fillStyle = wt.deep; g.fillRect(w.x, w.y, w.w, w.h);
-    g.fillStyle = wt.mid; g.fillRect(w.x + 5, w.y + 5, w.w - 10, w.h - 10);
-    g.save(); g.beginPath(); g.rect(w.x, w.y, w.w, w.h); g.clip();
-    g.strokeStyle = wt.ripple; g.lineWidth = 1.5;
-    for (let i = 0, n = Math.max(2, Math.round((w.w * w.h) / 1800)); i < n; i++) {
-      const x = w.x + wr.float(8, w.w - 8), y = w.y + wr.float(8, w.h - 8), rw = wr.float(10, 26);
-      g.beginPath(); g.ellipse(x, y, rw, rw * 0.32, 0, 0.15 * Math.PI, 0.85 * Math.PI); g.stroke();
-      g.beginPath(); g.ellipse(x + 3, y + 5, rw * 0.6, rw * 0.2, 0, 1.15 * Math.PI, 1.85 * Math.PI); g.stroke();
-    }
-    g.restore();
-    g.strokeStyle = wt.edge; g.lineWidth = 4; g.strokeRect(w.x + 2, w.y + 2, w.w - 4, w.h - 4);
-    g.strokeStyle = wt.foam; g.lineWidth = 1.5; g.strokeRect(w.x + 0.75, w.y + 0.75, w.w - 1.5, w.h - 1.5);
+    g.fillStyle = wt.mid; g.fillRect(w.x + 6, w.y + 6, w.w - 12, w.h - 12);
+    g.strokeStyle = wt.lip; g.lineWidth = 3.5; g.strokeRect(w.x + 1.75, w.y + 1.75, w.w - 3.5, w.h - 3.5);          // stone lip
+    g.strokeStyle = wt.lipIn; g.lineWidth = 1; g.strokeRect(w.x + 4.25, w.y + 4.25, w.w - 8.5, w.h - 8.5);          // 1 px darker inner edge
+    g.strokeStyle = wt.foam; g.lineWidth = 1.5; g.strokeRect(w.x + 6.75, w.y + 6.75, w.w - 13.5, w.h - 13.5);       // foam line
+  }
+}
+// Water motion (v1.24.0): two small tiles built once, tiled across each water rect with a slow drift.
+let waterTheme = null, waterPat = null, glintPat = null;
+function waterTile(size, draw) { const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d'); draw(g, size); return c; }
+function drawWaterLive() {
+  if (!waterTheme || !arena.waterRects) return;
+  const wt = waterTheme.floor.water;
+  if (!waterPat) {
+    const wr = new Rng(hashString('water-tile'));
+    const ripple = waterTile(192, (g, n) => {   // arcs wrap around the tile edges so the drift has no seam
+      g.strokeStyle = wt.ripple; g.lineWidth = 1.5;
+      for (let i = 0; i < 9; i++) {
+        const x = wr.float(0, n), y = wr.float(0, n), rw = wr.float(10, 26);
+        for (const ox of [-n, 0, n]) for (const oy of [-n, 0, n]) {
+          g.beginPath(); g.ellipse(x + ox, y + oy, rw, rw * 0.32, 0, 0.15 * Math.PI, 0.85 * Math.PI); g.stroke();
+          g.beginPath(); g.ellipse(x + ox + 3, y + oy + 5, rw * 0.6, rw * 0.2, 0, 1.15 * Math.PI, 1.85 * Math.PI); g.stroke();
+        }
+      }
+    });
+    const glint = waterTile(256, (g, n) => {   // soft pale reflections (blobs, not lines)
+      for (let i = 0; i < 6; i++) {
+        const x = wr.float(0, n), y = wr.float(0, n), rw = wr.float(16, 30);
+        for (const ox of [-n, 0, n]) for (const oy of [-n, 0, n]) {
+          g.save(); g.translate(x + ox, y + oy); g.scale(1, 0.4);
+          const gr = g.createRadialGradient(0, 0, 0, 0, 0, rw); gr.addColorStop(0, wt.glint); gr.addColorStop(1, 'rgba(190,240,245,0)');
+          g.fillStyle = gr; g.beginPath(); g.arc(0, 0, rw, 0, TAU); g.fill(); g.restore();
+        }
+      }
+    });
+    waterPat = ctx.createPattern(ripple, 'repeat'); glintPat = ctx.createPattern(glint, 'repeat');
+  }
+  const t = settings.motion ? game.time : 0;
+  const lay = (pat, dx, dy, w) => { ctx.save(); ctx.translate(dx, dy); ctx.fillStyle = pat; ctx.fillRect(w.x - dx, w.y - dy, w.w, w.h); ctx.restore(); };
+  for (const w of arena.waterRects) {
+    ctx.save();
+    ctx.beginPath(); ctx.rect(w.x + 6, w.y + 6, w.w - 12, w.h - 12); ctx.clip();
+    lay(waterPat, t * 1.5, t * 0.8, w);                                  // ripples drift ~1.7 px/s
+    ctx.globalAlpha = 0.4 + 0.3 * Math.sin(game.time * 1.4 + w.x * 0.01);   // reflections pulse
+    lay(glintPat, -t * 1.2, t * 0.5, w);                                 // and drift the other way
+    ctx.restore();
   }
 }
 // Four wall lamps; story rooms (bigger than the legacy grid) add one on the top and bottom wall so the extra floor is not darker.
@@ -2633,11 +2707,12 @@ function render() {
   ctx.fillStyle = '#05030c'; ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.setTransform(s, 0, 0, s, ox * s, oy * s);
   if (bg) ctx.drawImage(bg, 0, 0, W, H);
+  if (waterTheme) drawWaterLive();
 
   for (const t of telegraphs) drawTelegraph(t);
   for (const k of pickups) drawPickup(k);
   for (const s of puddles) drawPuddle(s);   // floor decals: under every enemy, the player and the lighting (v1.22.0)
-  for (const e of enemies) { if (isWaterType(e.type)) continue; const k = shadowK(e); ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(e.x + 3, e.y + e.r * 0.8, e.r * 0.9 * k, e.r * 0.4 * k, 0, 0, TAU); ctx.fill(); }
+  for (const e of enemies) { if (isWaterType(e.type)) continue; const k = shadowK(e); ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(e.x + 2, e.y + e.r * 0.8, e.r * 0.75 * k, e.r * 0.32 * k, 0, 0, TAU); ctx.fill(); }
   drawWorms(ctx, enemies);
   for (let i = enemies.length - 1; i >= 0; i--) drawEnemy(enemies[i]);
   if (stats.ink || stats.chill || stats.staticChance) for (const e of enemies) if (e.inkT > 0 || e.chillT > 0 || e.frozenT > 0 || e.staticT > 0) drawStatus(e);   // only runs with a status perk
@@ -2662,7 +2737,7 @@ function render() {
     ctx.globalAlpha = clamp(t.life / t.max * 1.5, 0, 1);
     ctx.font = `bold ${t.size}px ui-monospace, Menlo, Consolas, monospace`;
     ctx.textAlign = 'center';
-    ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(0,0,0,0.8)'; ctx.strokeText(t.text, t.x, t.y);
+    ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(26,13,16,0.92)'; ctx.strokeText(t.text, t.x, t.y);
     ctx.fillStyle = t.color; ctx.fillText(t.text, t.x, t.y);
   }
   ctx.globalAlpha = 1;
@@ -2752,11 +2827,15 @@ function drawPlayer() {
   if (p.nookOn) { ctx.strokeStyle = 'rgba(123,216,143,0.6)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p.x, p.y, p.r + 9 + Math.sin(game.time * 8) * 1.5, 0, TAU); ctx.stroke(); }
   // Ground ring: always find yourself, even in a crowded fight
   const gs = touch.enabled ? 1.3 : 1;
-  ctx.beginPath(); ctx.ellipse(p.x, p.y + 9 * gs, 17 * gs, 7 * gs, 0, 0, TAU);
+  ctx.beginPath(); ctx.ellipse(p.x, p.y + 9 * gs, 18 * gs, 8 * gs, 0, 0, TAU);
   ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fill();
-  ctx.strokeStyle = 'rgba(255,213,74,0.55)'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.strokeStyle = 'rgba(243,230,200,0.65)'; ctx.lineWidth = 2.5; ctx.stroke();   // v1.24.0: pale ring (was gold, which read like a pickup)
   ctx.save(); ctx.translate(p.x, p.y + Math.sin(p.walk) * 1.2); ctx.rotate(p.aim);
   if (touch.enabled) ctx.scale(1.3, 1.3);
+  ctx.fillStyle = 'rgba(243,230,200,0.9)';   // v1.24.0: thin light outline outside the dark one, so the player is the brightest silhouette
+  ctx.beginPath(); ctx.ellipse(0, 0, 13.6, 16.6, 0, 0, TAU); ctx.fill();
+  ctx.beginPath(); ctx.arc(-6, 0, 8.4, 0, TAU); ctx.fill();
+  ctx.fillRect(1.4, 3.9, 19.7, 13.2);
   ctx.fillStyle = OUTLINE;
   ctx.beginPath(); ctx.ellipse(0, 0, 12, 15, 0, 0, TAU); ctx.fill();
   ctx.beginPath(); ctx.arc(-6, 0, 6.8, 0, TAU); ctx.fill();
@@ -2937,6 +3016,7 @@ function drawRing(g) {
 }
 
 function drawParticles() {
+  drawHitFx();
   for (const q of particles) {
     ctx.globalAlpha = clamp(q.life / q.max, 0, 1);
     ctx.fillStyle = q.color;

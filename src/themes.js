@@ -23,7 +23,7 @@ export const THEMES = {
   2: {
     act: 2,
     floor: { kind: 'flagstone', stone: [196, 9, 14, 22], gap: 'rgba(0,0,0,0.5)', hue: 196, rug: '#173a44', rugLine: '#6fb7c4',
-      water: { deep: '#06222b', mid: '#0b3a46', ripple: 'rgba(150,225,235,0.16)', edge: '#0c141a', foam: 'rgba(190,240,245,0.22)' } },
+      water: { deep: '#06222b', mid: '#0b3a46', ripple: 'rgba(150,225,235,0.2)', glint: 'rgba(190,240,245,0.5)', edge: '#0c141a', lip: '#8d939a', lipIn: '#5a6067', foam: 'rgba(190,240,245,0.32)' } },
     shelf: { shadow: '#2a3238', body: '#434e55', top: '#7d8c95', face: '#161c20', faceLine: 'rgba(190,225,240,0.12)', inside: '#0c1114', end: '#7d8c95', rim: '#6e7f89' },
     books: BOOKS_COOL,
     lamp: { base: '#1b2a30', bulb: '#d6f6ff', glow: 'rgba(130,215,235,0.55)' },
@@ -33,3 +33,7 @@ export const THEMES = {
 
 /** The theme for an act number (unknown acts fall back to Act I). */
 export const themeOf = (act) => THEMES[act] || THEMES[1];
+
+/** v1.24.0: plank / flagstone lightness squeezed toward its mean (PLANK_FLAT = 0.7, so ~30% less plank-to-plank contrast; shadows and props show better). Same RNG draws as before. */
+export const PLANK_FLAT = 0.7;
+export const plankL = (l, mean = 19.5) => mean + (l - mean) * PLANK_FLAT;

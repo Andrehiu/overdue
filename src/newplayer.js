@@ -63,9 +63,9 @@ export function guidePrompt(beat, { aimOff = false, used = false } = {}) {
 
 /** The one-time card for a big release. Add a new entry only for big releases; small ones never show a card. */
 export const WHATS_NEW = {
-  release: '1.23.0',
-  title: 'New in 1.23: build balance',
-  lines: ['Orbit and elemental builds hit harder; extra Trilogy books hit a little softer.'],
+  release: '1.24.0',
+  title: 'New in 1.24: clearer screen',
+  lines: ['Enemies, you and water stand out better in the dark.'],
   button: 'Got it',
 };
 export const whatsNewFlag = (card = WHATS_NEW) => `whatsnew-${card.release}`;
