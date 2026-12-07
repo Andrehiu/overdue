@@ -43,7 +43,7 @@ export async function captureDressing(browser, device, url, outDir) {
   }
   // 2. the player in a swarm (normal + squint)
   await room(page, 'endless', 1, 8);
-  await page.evaluate(() => { const O = __overdue; O.game.kit = 'cart,badge'; const px = O.W / 2 - 120, py = O.H / 2; O.player.x = px; O.player.y = py; for (let i = 0; i < 26; i++) { const a = (i / 26) * Math.PI * 2, d = 55 + (i % 3) * 38; const e = O.makeEnemy(['bunny', 'notice', 'worm', 'patron'][i % 4], px + Math.cos(a) * d, py + Math.sin(a) * d); e.hp = e.maxHp = 9; } O.freeze(true); });
+  await page.evaluate(() => { const O = __overdue; O.game.kit = 'cart,badge'; const px = O.W / 2 - 120, py = O.H / 2; O.player.x = px; O.player.y = py; for (let i = 0; i < 26; i++) { const a = (i / 26) * Math.PI * 2, d = 55 + (i % 3) * 38; const e = O.makeEnemy(['bunny', 'golem', 'notice', 'bunny', 'worm', 'golem', 'patron'][i % 7], px + Math.cos(a) * d, py + Math.sin(a) * d); e.hp = e.maxHp = 9; } O.freeze(true); });
   await frames(page, 3);
   const sw = await clipAt(page, null, null, 420, 300);
   await snap('courier-swarm', sw); await snap('courier-swarm', sw, true);
