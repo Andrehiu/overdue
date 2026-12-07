@@ -24,7 +24,7 @@ Squint test on a phone screenshot: find yourself and the threats in 1 second, or
 - Baked shelf and rug shadows; rug pattern within ±10% of its base value.
 - Rim light; elites get a thin gold rim, not a big halo (several halos turn to mush).
 - Motion: 2-frame bob/squash on enemy movement, player lean, dash trail.
-## Release 3: dressing
+## Release 3: dressing (1.26.0 handoff: docs/handoffs/1.26.0-dressing.md; adds Act II wing variety, cuts the font change)
 - Floor props: desaturated, darker than anything interactive, off the main walkways.
 - Book Courier player sprite. HUD: heart icons up to 5 HP, "♥ × N" above; coin readable at ≥ 14 px; slab-serif font, icons on DASH/SHHH.
 - Lamp reflections on water.
