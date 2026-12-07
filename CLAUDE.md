@@ -27,7 +27,7 @@ Installed by the `overdue` environment. Use a pstack skill only when the owner o
 ## Find code cheaply (read this first)
 **`CODEMAP.md`** lists every file, every section of `src/main.js` and every function with its line number, plus a
 "where to change what" table. Read it first, then read only the lines you need (`Read` with offset/limit, or
-`grep -n`). Don't read `src/main.js` (~2,400 lines) whole. After editing code, run `npm run codemap`;
+`grep -n`). Don't read `src/main.js` (~2,450 lines) whole; drawing is in `src/render.js`, menus in `src/screens.js`, shared state in `src/state.js`. After editing code, run `npm run codemap`;
 `npm test` fails while CODEMAP.md is stale.
 
 ## Commands

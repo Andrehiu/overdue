@@ -4,8 +4,8 @@ The plan and the owner's decisions, kept current by the planner session. **Plann
 Coder sessions are tagged `overdue-coder` and titled `Overdue · v<version> <topic>`; their prompts are saved in `docs/handoffs/`.
 
 ## Current state (planning 11, 2026-12-06)
-- **Live: v1.25.0 (c6d8be9, atmosphere, mock B)**, Pages green 7 Dec. Wall sconces (flat brackets), bob/squash, dash trail outlines, elite gold rim, dust ≤ 5.
-- **In progress: 1.26.0 dressing** (`claude/dressing-1260`, Book Courier sprite, HUD hearts/coin, Act II wing tints 11–16, floor props; started 7 Dec 15:19 SGT; fallback check 17:01 SGT).
+- **Live: v1.26.0 (ea4c8c3, dressing)**, Pages green 7 Dec. Book Courier sprite (dark brim + face after fix round), hearts/coin HUD clear of the notch (15 px), Act II wing lamp tints 11–16, floor props. Perf 0.93–0.96x. Open: B4 Act II floors faint (13–15 alike).
+- **Before: v1.25.0 (c6d8be9, atmosphere, mock B)**.
 - **Next: 1.26.1 QA soak** (QA-only, after 1.26.0 ships): run full QA 10× on CI, list every check that fails once, fix in one pass. Handoff `docs/handoffs/1.26.1-qa-soak.md`.
 - **Before: v1.24.1 (db8792b, readability + main.js split)**: main.js 3,884 → 2,432 lines. Wing 15 boss 0.89x on software raster.
 - **Before: v1.23.0 (1744b47, build balance B)**: W10 no-reno Combo 88, Rate 82, Orbit 57, Elemental 56.
