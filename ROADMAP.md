@@ -4,7 +4,9 @@ The plan and the owner's decisions, kept current by the planner session. **Plann
 Coder sessions are tagged `overdue-coder` and titled `Overdue · v<version> <topic>`; their prompts are saved in `docs/handoffs/`.
 
 ## Current state (planning 11, 2026-12-06)
-- **Live: v1.23.0 (1744b47, build balance B)**, Pages green 7 Dec (owner: A, keep Trilogy 80%). W10 no-reno: Combo 88, Rate 82, Orbit 57, Elemental 56. CI QA on main red: flaky editions/endless checks (Damp slow ratio 0.79, Annotated copies, endless door screen), passed locally twice → **In progress (7 Dec, owner OK):** 1.23.1 QA flakes (`claude/qa-flakes-1231`, harness only) and 1.24.0 readability (`claude/readability-1240`, graphics release 1; merges main after 1.23.1 lands). 1.24.0 coder done 5a5c5e7 (planner: tests 232/232, QA green). 1.24.1 main.js split (`claude/split-1241`) chained on it, started 7 Dec; one tester covers both, ship together → 1.25.0 atmosphere → 1.26.0 dressing → wings 17–20 (needs player signal).
+- **Live: v1.24.1 (db8792b, readability + main.js split, incl. 1.24.0 and 1.23.1 QA flakes)**, Pages green 7 Dec. main.js 3,884 → 2,432 lines (state.js, render.js, screens.js). Brass rugs in water wings, dimmer water lip. Wing 15 boss 0.89x on software raster (thin margin; phone check). Tester note: wings 11–16 look alike (grey-blue stone, cyan lamps), pre-existing → consider in 1.26.0.
+- **In progress: 1.25.0 atmosphere** (`claude/atmosphere-1250`, option B, started 7 Dec 14:06 SGT).
+- **Before: v1.23.0 (1744b47, build balance B)**: W10 no-reno Combo 88, Rate 82, Orbit 57, Elemental 56.
 - **Decision review (planning 11):** reverse (1) 1.19.1 number-only Orbit/Elemental buffs (Elemental W10 still 0 = no-perk); (3) relying on Hardback to rein in Combo (W8 −13 only); partly (2) 3 releases on bot signal before player words; keep (4) falloff 0.7.
 - **Live: v1.22.0 (1f637a5, Editions part 2)**, Pages green 6 Dec. Hardback (2 pips on W4/8/16, 1 on W11–15; only direct hits break a pip,
   bounced/pierced books glance; a crit breaks all pips; regrow 4 s), Bound Together (tethered pairs, line costs a heart, survivor +40%),
