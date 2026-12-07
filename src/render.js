@@ -1,10 +1,12 @@
 // Rendering: the background, lighting, every draw* function, the HUD and touch controls. Reads state.js; changes nothing in the game.
 // Split out of main.js in v1.24.1 with no behaviour change.
 import { fps, game, arena, ctx, settings, player, stats, books, hazards, enemies, rings, telegraphs, flashes, wingDef, viewScale, dpr, canvas, pickups, puddles, orbiterPositions, orbitRest, ORBIT_SCALE, cats, zaps, stamps, texts, uiK, touch, mouse, BOSS_TRANS, short, particles, isStory, UW, comboMult, spawnQueue, isSurvive, btnDash, btnShhh, UH, DEBUG, HITFX } from './state.js';
-import { W, H, SAFE, CELL, areaK, PORTRAIT } from './arena.js';
+import { W, H, SAFE, CELL, COLS, ROWS, areaK, PORTRAIT } from './arena.js';
+import { planProps, drawProp } from './props.js';
+import { studCount, heartsView } from './courier.js';
 import { Rng, hashString, TAU, clamp } from './util.js';
 import { WINGS, roomsIn, SURVIVE_SECONDS } from './story.js';
-import { themeOf, plankL } from './themes.js';
+import { themeFor, plankL } from './themes.js';
 import { isWaterType } from './water-enemies.js';
 import { shadowK, drawWorms, drawEnemy as drawArtEnemy, drawHarbourmaster, puddleSprite, PUDDLE_HALF } from './enemy-art.js';
 import { PLAYER } from './palette.js';
@@ -28,7 +30,7 @@ export function buildBackground() {
   const r = new Rng(hashString(`bg:${game.seed}:${game.wave}`));
   // Story wings each have their own floor colour and rug.
   const wing = game.mode === 'story' ? WINGS[game.wingN - 1] : null;
-  const theme = themeOf(wing ? wing.act : 1);
+  const theme = themeFor(wing);
   const hue = wing ? wing.floorHue : 25, sat = wing && (wing.floorHue < 10 || wing.floorHue > 60) ? 18 : 35;
   // Floor: Act I wooden planks (unchanged), Act II flagstones
   const ph = 18;
@@ -57,6 +59,8 @@ export function buildBackground() {
   g.save(); g.translate(rx + rw / 2, ry + rh / 2);
   for (let i = 0; i < 8; i++) { g.rotate(TAU / 8); g.fillStyle = 'rgba(201,162,39,0.35)'; g.beginPath(); g.ellipse(26, 0, 18, 6, 0, 0, TAU); g.fill(); }
   g.restore();
+  // v1.26.0: a few dark props against the shelves (decoration only; shelves and their shadows draw over them)
+  for (const p of planProps(arena, game.seed, game.wave, { cols: COLS, rows: ROWS, cell: CELL, safe: SAFE })) drawProp(g, p);
   // Shelves: soft contact shadow, wooden case with a lit top edge and a dark front face,
   // then spines with the odd gap, leaning book and bookend.
   for (const s of arena.rects) {
@@ -276,7 +280,7 @@ function renderLights() {
   // Coloured additive glows on top
   ctx.globalCompositeOperation = 'lighter';
   const G = (x, y, r, c, a) => { ctx.globalAlpha = a; ctx.drawImage(glowSprite(c), x - r, y - r, r * 2, r * 2); };
-  const lampGlow = themeOf(game.mode === 'story' ? wingDef().act : 1).lamp.glow;
+  const lampGlow = themeFor(game.mode === 'story' ? wingDef() : null).lamp.glow;
   for (const [x, y] of LAMPS) { G(x, y, 90, lampGlow, 0.5); G(x, y, 42, lampGlow, 0.22); }   // v1.25.0: the pool is a little warmer at its centre
   const bookGlow = books.length > 24 ? 0.25 : 0.45;
   for (let i = 0; i < books.length && i < 24; i++) G(books[i].x, books[i].y, 22, books[i].color, bookGlow);
@@ -452,34 +456,57 @@ function drawPlayer() {
   ctx.strokeStyle = 'rgba(243,230,200,0.65)'; ctx.lineWidth = 2.5; ctx.stroke();   // v1.24.0: pale ring (was gold, which read like a pickup)
   ctx.save(); ctx.translate(p.x, p.y + Math.sin(p.walk) * 1.2); ctx.rotate(p.aim);
   if (touch.enabled) ctx.scale(1.3, 1.3);
-  ctx.fillStyle = 'rgba(243,230,200,0.9)';   // v1.24.0: thin light outline outside the dark one, so the player is the brightest silhouette
-  ctx.beginPath(); ctx.ellipse(0, 0, 13.6, 16.6, 0, 0, TAU); ctx.fill();
-  ctx.beginPath(); ctx.arc(-6, 0, 8.4, 0, TAU); ctx.fill();
-  ctx.fillRect(1.4, 3.9, 19.7, 13.2);
-  ctx.fillStyle = OUTLINE;
-  ctx.beginPath(); ctx.ellipse(0, 0, 12, 15, 0, 0, TAU); ctx.fill();
-  ctx.beginPath(); ctx.arc(-6, 0, 6.8, 0, TAU); ctx.fill();
-  ctx.fillRect(3, 5.5, 16.5, 10);
-  // Cardigan body
-  ctx.fillStyle = p.rapidT > 0 ? '#c69c6d' : '#2bb3a3';
-  ctx.beginPath(); ctx.ellipse(0, 0, 10, 13, 0, 0, TAU); ctx.fill();
-  ctx.strokeStyle = '#13544c'; ctx.lineWidth = 2; ctx.stroke();
-  // Arm + book in hand
-  ctx.fillStyle = '#2bb3a3'; ctx.fillRect(4, 7, 9, 5);
-  ctx.fillStyle = PLAYER.book; ctx.fillRect(11, 5, 7, 9);
-  // Head, bun, glasses
-  ctx.fillStyle = '#4a2c1a'; ctx.beginPath(); ctx.arc(-6, 0, 5, 0, TAU); ctx.fill();
-  ctx.fillStyle = '#f1c27d'; ctx.beginPath(); ctx.arc(1, 0, 7, 0, TAU); ctx.fill();
-  ctx.fillStyle = '#4a2c1a'; ctx.beginPath(); ctx.arc(-1, 0, 7, Math.PI * 0.55, Math.PI * 1.45); ctx.fill();
-  ctx.strokeStyle = '#222'; ctx.lineWidth = 1.4;
-  ctx.beginPath(); ctx.arc(5, -3, 2.4, 0, TAU); ctx.moveTo(7.4, 3); ctx.arc(5, 3, 2.4, 0, TAU); ctx.stroke();
-  ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.fillRect(5, -4, 1.5, 1.5); ctx.fillRect(5, 2, 1.5, 1.5);
+  const spr = courierSprite(studCount(game.kit), p.rapidT > 0);
+  ctx.drawImage(spr, -COURIER_HALF, -COURIER_HALF, COURIER_HALF * 2, COURIER_HALF * 2);
   ctx.restore();
   ctx.save(); ctx.translate(p.x, p.y); if (touch.enabled) ctx.scale(1.3, 1.3); rim(13, 0.6); ctx.restore();
   ctx.globalAlpha = 1;
 }
 
 const OUTLINE = '#120a06';
+// ---- The Book Courier (v1.26.0): drawn once per (studs, coffee) facing +x, then rotated to the aim. No per-frame path building. ----
+const COURIER_HALF = 24, COURIER_SS = 3;   // 48 x 48 logical px, drawn at 3x so it stays sharp at phone scale
+const courierCache = new Map();
+export function courierSprite(studs, coffee) {
+  const key = studs + (coffee ? 'c' : '');
+  let c = courierCache.get(key);
+  if (c) return c;
+  c = document.createElement('canvas'); c.width = c.height = COURIER_HALF * 2 * COURIER_SS;
+  const g = c.getContext('2d'); g.scale(COURIER_SS, COURIER_SS); g.translate(COURIER_HALF, COURIER_HALF);
+  const jacket = coffee ? '#c69c6d' : '#2bb3a3', jacketEdge = coffee ? '#7a5a36' : '#13544c';
+  const silhouette = (grow, fill) => {   // body, satchel and cap, grown by `grow` px: the pale outer outline and the dark outline are the same shape
+    g.fillStyle = fill;
+    g.beginPath(); g.ellipse(0, 0, 10 + grow, 13 + grow, 0, 0, TAU); g.fill();
+    g.fillRect(-20 - grow, -8 - grow, 13 + grow * 2, 16 + grow * 2);
+    g.beginPath(); g.arc(0, 0, 7.4 + grow, 0, TAU); g.fill();
+    g.beginPath(); g.ellipse(8, 0, 5 + grow, 6.6 + grow, 0, 0, TAU); g.fill();
+    g.fillRect(3 - grow * 0, 5 - grow, 17 + grow, 11 + grow * 2);
+  };
+  silhouette(2.6, 'rgba(243,230,200,0.9)');   // v1.24.0: thin light outline so the player is the brightest silhouette
+  silhouette(1.2, '#1a0d10');
+  // satchel on the back: brown body, lighter flap, dark edge; one gold stud per kit packed
+  g.fillStyle = '#8a5a2b'; g.fillRect(-19, -7, 12, 14);
+  g.fillStyle = '#a86f38'; g.fillRect(-19, -7, 6, 14);
+  g.strokeStyle = '#5a3818'; g.lineWidth = 1.2; g.strokeRect(-19, -7, 12, 14); g.beginPath(); g.moveTo(-13, -7); g.lineTo(-13, 7); g.stroke();
+  g.fillStyle = '#ffd54a';
+  for (let i = 0; i < studs; i++) { g.beginPath(); g.arc(-16, (i - (studs - 1) / 2) * 4.2, 1.5, 0, TAU); g.fill(); }
+  // jacket, then the strap across it
+  g.fillStyle = jacket; g.beginPath(); g.ellipse(0, 0, 10, 13, 0, 0, TAU); g.fill();
+  g.strokeStyle = jacketEdge; g.lineWidth = 2; g.stroke();
+  g.strokeStyle = '#5a3818'; g.lineWidth = 3; g.beginPath(); g.moveTo(-8, -9); g.lineTo(5, 9); g.stroke();
+  g.strokeStyle = '#8a5a2b'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(-8, -9); g.lineTo(5, 9); g.stroke();
+  // arm and the blue book in hand
+  g.fillStyle = jacket; g.fillRect(4, 7, 9, 5);
+  g.fillStyle = PLAYER.book; g.fillRect(11, 5, 7, 9);
+  g.fillStyle = 'rgba(255,255,255,0.35)'; g.fillRect(11, 5, 7, 1.5);
+  // head: skin, then the teal cap with its brim toward the aim and a gold button on top
+  g.fillStyle = '#f1c27d'; g.beginPath(); g.arc(0, 0, 7.4, 0, TAU); g.fill();
+  g.fillStyle = '#1d8a7e'; g.beginPath(); g.ellipse(8, 0, 4.4, 6, 0, 0, TAU); g.fill();   // brim
+  g.fillStyle = '#46d1be'; g.beginPath(); g.arc(-1, 0, 5.6, 0, TAU); g.fill();
+  g.strokeStyle = '#13544c'; g.lineWidth = 1; g.stroke();
+  g.fillStyle = '#ffd54a'; g.beginPath(); g.arc(-1.5, 0, 1.8, 0, TAU); g.fill();
+  return courierCache.set(key, c) && c;
+}
 /** Warm rim light on the upper-left edge (the lamps' side), in world orientation. */
 function rim(r, a = 0.55) {
   ctx.strokeStyle = `rgba(255,226,170,${a})`; ctx.lineWidth = 1.5;
@@ -649,6 +676,13 @@ function drawParticles() {
   ctx.globalAlpha = 1;
 }
 
+/** A small gold coin (drawn, not an emoji): dark outline, bright face, inner ring. */
+function drawCoin(x, y) {
+  ctx.fillStyle = '#1a0d10'; ctx.beginPath(); ctx.arc(x, y, 9, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#ffd54a'; ctx.beginPath(); ctx.arc(x, y, 7.4, 0, TAU); ctx.fill();
+  ctx.strokeStyle = '#b98a16'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, 4.6, 0, TAU); ctx.stroke();
+}
+
 function heartPath(g, x, y, s) {
   g.beginPath();
   g.moveTo(x, y + s * 0.3);
@@ -670,19 +704,13 @@ function txt(t, x, y, px, color, align = 'left') {
 }
 
 function drawHUD() {
-  // Hearts
-  if (stats.maxHp <= 12) {
-    for (let i = 0; i < stats.maxHp; i++) {
-      ctx.fillStyle = i < player.hp ? '#ff6b81' : 'rgba(255,255,255,0.15)';
-      heartPath(ctx, 22 + i * 24, 12, 18); ctx.fill();
-      ctx.strokeStyle = 'rgba(0,0,0,0.6)'; ctx.lineWidth = 1.5; ctx.stroke();
-    }
-  } else {
-    ctx.fillStyle = '#ff6b81'; heartPath(ctx, 22, 12, 18); ctx.fill();
-    txt(`× ${player.hp}`, 38, 28, 16, '#fff');
-  }
-  // Fines collected this run
-  txt(`🪙 ${game.fines} fines`, 14, 48, 13, '#ffd54a');
+  // Hearts (v1.26.0): an icon per max HP up to 5, then one heart and "♥ × N"; the fines count is a drawn coin + a 16 px number
+  const hv = heartsView(stats.maxHp, player.hp);
+  const heart = (x, on) => { ctx.fillStyle = on ? '#ff6b81' : 'rgba(255,255,255,0.18)'; heartPath(ctx, x, 10, 22); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,0.75)'; ctx.lineWidth = 2; ctx.stroke(); };
+  if (hv.label) { heart(26, true); txt(`× ${player.hp}`, 44, 29, 20, '#fff'); }
+  else for (let i = 0; i < hv.icons; i++) heart(26 + i * 28, i < hv.full);
+  drawCoin(24, 52);
+  txt(String(game.fines), 36, 58, 16, '#ffd54a');
   // Score + combo
   if (!isStory()) txt(Math.floor(game.score).toLocaleString(), UW - 16, 32, 24, '#fff', 'right');   // story runs aren't ranked: no score
   const m = comboMult();

@@ -63,9 +63,9 @@ export function guidePrompt(beat, { aimOff = false, used = false } = {}) {
 
 /** The one-time card for a big release. Add a new entry only for big releases; small ones never show a card. */
 export const WHATS_NEW = {
-  release: '1.25.0',
-  title: 'New in 1.25: a warmer library',
-  lines: ['Lamps, dust and a little more life in every room.'],
+  release: '1.26.0',
+  title: 'New in 1.26: the Book Courier',
+  lines: ['A new look for you, clearer hearts, and every flooded wing has its own colours.'],
   button: 'Got it',
 };
 export const whatsNewFlag = (card = WHATS_NEW) => `whatsnew-${card.release}`;

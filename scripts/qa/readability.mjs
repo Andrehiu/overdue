@@ -72,7 +72,7 @@ export async function contrastReading(browser, device, url) {
   const page = await ctx.newPage();
   await page.goto(url + (url.includes('?') ? '&' : '?') + 'debug=1'); await page.waitForTimeout(500);
   const out = [];
-  for (const [wing, type] of [[1, 'bunny'], [1, 'notice'], [1, 'patron'], [1, 'worm'], [6, 'bunny']]) {
+  for (const [wing, type] of [[1, 'bunny'], [1, 'notice'], [1, 'patron'], [1, 'worm'], [6, 'bunny'], [11, 'bunny'], [12, 'bunny'], [13, 'bunny'], [14, 'bunny'], [15, 'bunny'], [16, 'bunny']]) {
     const r = await page.evaluate(async ({ wing, type }) => {
       const O = __overdue;
       O.unlockAll(); O.startRun('story', wing); O.startWave(2); O.god(); O.killAll();

@@ -21,6 +21,7 @@ import { Rng } from '../../src/util.js';
 import { scanText, parseTerms, summarize } from './privacy.mjs';
 import { captureScenes, contrastReading, ringReading, SCENES } from './readability.mjs';
 import { captureAtmosphere, motionReading } from './atmosphere.mjs';
+import { captureDressing, captureHud } from './dressing.mjs';
 
 const ROOT = resolve(new URL('../..', import.meta.url).pathname);
 const OUT = join(ROOT, 'qa-report');
@@ -782,7 +783,7 @@ async function menusFlow(name, opts) {
     {
       const hidden = await page.evaluate(() => { __overdue.setProgress({ fines: 1000, unlocked: 1, best: { 1: 3 }, cleared: [] }); return { row: !document.getElementById('bagRow') || document.getElementById('bagRow').hidden }; });
       record(area, 'v1.18.0: bag hidden before wing 1 is cleared', hidden.row);
-      await page.evaluate(() => { __overdue.setProgress({ fines: 1000, lifetime: 1000, unlocked: 2, best: { 1: 7 }, cleared: [1], kits: { cart: true, badge: true, coat: true }, straps: 1, bag: ['cart'] }); localStorage.setItem('overdue.tips.v1', JSON.stringify({ seen: ['a2hs-off', 'whatsnew-1.25.0'] })); });
+      await page.evaluate(() => { __overdue.setProgress({ fines: 1000, lifetime: 1000, unlocked: 2, best: { 1: 7 }, cleared: [1], kits: { cart: true, badge: true, coat: true }, straps: 1, bag: ['cart'] }); localStorage.setItem('overdue.tips.v1', JSON.stringify({ seen: ['a2hs-off', 'whatsnew-1.26.0'] })); });
       await page.reload(); await page.waitForTimeout(2200);
       const card = await page.evaluate(() => { const c = document.getElementById('bagUnlock'); const r = c.querySelector('.nudge-card').getBoundingClientRect(); return { shown: !c.hidden, text: c.textContent, inside: r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth }; });
       record(area, 'v1.18.0: one-time "Book Bag unlocked" card shows, fits the screen', card.shown && /pack one kit/i.test(card.text) && card.inside, card.text.slice(0, 50));
@@ -938,7 +939,7 @@ async function portraitRotatedFlow(label, device, port) {
     record(area, 'portrait: title logo inside the stage', t.logo);
     // v1.18.0 Book Bag in the rotated-portrait mode: real touch taps buy a kit and pack a slot, everything inside the stage
     {
-      await page.evaluate(() => { __overdue.setProgress({ fines: 1000, lifetime: 1000, unlocked: 2, best: { 1: 7 }, cleared: [1], kits: { cart: true, badge: true }, straps: 1, bag: ['cart'] }); localStorage.setItem('overdue.tips.v1', JSON.stringify({ seen: ['a2hs-off', 'bag-unlock', 'whatsnew-1.25.0'] })); });
+      await page.evaluate(() => { __overdue.setProgress({ fines: 1000, lifetime: 1000, unlocked: 2, best: { 1: 7 }, cleared: [1], kits: { cart: true, badge: true }, straps: 1, bag: ['cart'] }); localStorage.setItem('overdue.tips.v1', JSON.stringify({ seen: ['a2hs-off', 'bag-unlock', 'whatsnew-1.26.0'] })); });
       await page.reload(); await page.waitForTimeout(900);
       const inStage = (sel) => page.evaluate((sel) => { const st = document.getElementById('stage').getBoundingClientRect(); return [...document.querySelectorAll(sel)].filter((e) => e.offsetParent).every((e) => { const r = e.getBoundingClientRect(); return r.left >= st.left - 1 && r.right <= st.right + 1 && r.top >= st.top - 1 && r.bottom <= st.bottom + 1; }); }, sel);
       await tap('#title [data-act=shop]'); await page.waitForTimeout(350);
@@ -1293,7 +1294,7 @@ async function act2Flow() {
   const grid = await page.evaluate(([w, r]) => { const O = __overdue; O.startRun('story', w); O.game.seed = 12345; O.startWave(r);
     const s = document.createElement('canvas'); s.width = 48; s.height = 27; const g = s.getContext('2d'); g.drawImage(O.bg, 0, 0, 48, 27);
     const d = g.getImageData(0, 0, 48, 27).data, out = []; for (let i = 0; i < 48 * 27; i++) out.push(d[i * 4], d[i * 4 + 1], d[i * 4 + 2]); return { out, size: O.grid() }; }, [3, 2]);
-  if (process.env.QA_WRITE_ACT1_BG) writeFileSync(join(ROOT, 'scripts/qa/act1-bg.json'), JSON.stringify({ ...ref, note: ref.note + ' Regenerated for v1.25.0 (brass sconces replace the lamp discs, on purpose; earlier: v1.24.0 flatter planks): QA_WRITE_ACT1_BG=1 npm run qa -- --only=act2', grid: grid.out }));
+  if (process.env.QA_WRITE_ACT1_BG) writeFileSync(join(ROOT, 'scripts/qa/act1-bg.json'), JSON.stringify({ ...ref, note: ref.note + ' Regenerated for v1.26.0 (floor props added, on purpose; earlier: v1.25.0 brass sconces, v1.24.0 flatter planks): QA_WRITE_ACT1_BG=1 npm run qa -- --only=act2', grid: grid.out }));
   let maxD = 0; ref.grid.forEach((v, i) => { maxD = Math.max(maxD, Math.abs(v - grid.out[i])); });
   record('act2', 'Act I background unchanged (wing 3 room 2, largest colour difference <= 6 of 255)', grid.size === ref.size && maxD <= 6, `size ${grid.size}, max diff ${maxD}`);
   record('act2', 'no script errors', errs.length === 0, errs.join('; ').slice(0, 200));
@@ -1603,6 +1604,17 @@ async function atmosphereFlow() {   // v1.25.0: lamps, dust, bob, dash trail, el
   record('atmosphere', 'reduced motion (Settings → motion off): no dash trail, no dust, no bob', m.off.maxTrail === 0 && m.off.motesPerFrame === 0 && m.off.bobSpeed === 0, JSON.stringify(m.off));
   return record.list;
 }
+async function dressingFlow() {   // v1.26.0: Book Courier, HUD hearts, Act II wing colours, floor props; crops land in qa-report/dressing/
+  const record = recorder();
+  const url = URL0.replace('?debug=1', ''), dir = join(OUT, 'dressing');
+  const cap = await captureDressing(browser, devices['iPhone 13 landscape'], url, dir);
+  record('dressing', 'Courier close-ups (4 facings x 0/1/3 kits), swarm (normal + squint), wings 11-16 (normal + squint) and a props room saved in qa-report/dressing/, no page errors', cap.shots.length === 12 + 2 + 12 + 1 && cap.errors.length === 0, cap.errors.join('; ') || `${cap.shots.length} shots`);
+  for (const [name, dev] of [['iphone-se', devices['iPhone SE landscape']], ['ipad', devices['iPad Pro 11 landscape']]]) {
+    const hud = await captureHud(browser, dev, url, dir, name);
+    record('dressing', `HUD at 1, 5 and 7 HP on ${name}: hearts, coin and fines drawn, no page errors`, hud.shots.length === 3 && hud.errors.length === 0, hud.errors.join('; ') || hud.shots.map((f) => f.split('/').pop()).join(', '));
+  }
+  return record.list;
+}
 async function lookFeelFlow() {
   const record = recorder();
   const ctx = await browser.newContext(devices['iPhone 13 landscape']);
@@ -1803,13 +1815,13 @@ async function newPerksFlow(name, opts) {
       const tester = await page.evaluate(() => localStorage.getItem('overdue.tester.v1'));
       record(area, "version line stays visible and tappable with the What's-new card open (7 taps = tester mode)", hit && tester === '{"on":true}', JSON.stringify({ hit, tester }));
       for (let i = 0; i < 7; i++) await page.click('#title .version-label');
-      record(area, "What's new card shows for a returning save, on screen, 2-3 lines", !vis.hidden && /New in 1\.25: a warmer library/.test(vis.text) && /Lamps, dust and a little more life in every room\./.test(vis.text) && vis.inView && vis.items >= 1 && vis.items <= 3, JSON.stringify({ ...vis, text: vis.text.slice(0, 60) }));
+      record(area, "What's new card shows for a returning save, on screen, 2-3 lines", !vis.hidden && /New in 1\.26: the Book Courier/.test(vis.text) && /A new look for you, clearer hearts, and every flooded wing has its own colours\./.test(vis.text) && vis.inView && vis.items >= 1 && vis.items <= 3, JSON.stringify({ ...vis, text: vis.text.slice(0, 60) }));
       await page.click('#btnWnOk'); await page.waitForTimeout(200);
       record(area, "What's new card closes with its one button", await page.evaluate(() => document.getElementById('whatsNew').hidden));
       await page.reload(); await page.waitForTimeout(1100);
-      record(area, "What's new card never shows twice", await page.evaluate(() => document.getElementById('whatsNew').hidden && __overdue.tipsSeen().includes('whatsnew-1.25.0')));
+      record(area, "What's new card never shows twice", await page.evaluate(() => document.getElementById('whatsNew').hidden && __overdue.tipsSeen().includes('whatsnew-1.26.0')));
       // NEW badges on the first offer; this player has not been stamped as fresh, so the badges are still pending
-      await page.evaluate(() => { localStorage.setItem('overdue.tips.v1', '{"seen":["a2hs-off","whatsnew-1.25.0","perk-stack"]}'); }); await page.reload(); await page.waitForTimeout(700);
+      await page.evaluate(() => { localStorage.setItem('overdue.tips.v1', '{"seen":["a2hs-off","whatsnew-1.26.0","perk-stack"]}'); }); await page.reload(); await page.waitForTimeout(700);
       await page.evaluate(() => { __overdue.startRun('endless'); __overdue.game.banished.add('margin'); __overdue.game.banished.add('librarycat'); __overdue.showUpgrades(); __overdue.showCards(['margin', 'hardcover', 'librarycat']); }); await page.waitForTimeout(900);
       const cls = () => page.evaluate(() => [...document.querySelectorAll('#cards .card')].map((c) => c.classList.contains('new')));
       const first = await cls(); await shot(page, `${name}-perk-new-badge`);
@@ -1823,13 +1835,13 @@ async function newPerksFlow(name, opts) {
     // fresh install: nothing shown, everything stamped
     { const { ctx, page, errors } = await mk(false);
       await page.goto(URL0); await page.waitForTimeout(1100);
-      record(area, "What's new card never shows on a fresh install", await page.evaluate(() => document.getElementById('whatsNew').hidden && __overdue.tipsSeen().includes('whatsnew-1.25.0') && __overdue.tipsSeen().includes('badge-margin')));
+      record(area, "What's new card never shows on a fresh install", await page.evaluate(() => document.getElementById('whatsNew').hidden && __overdue.tipsSeen().includes('whatsnew-1.26.0') && __overdue.tipsSeen().includes('badge-margin')));
       await page.evaluate(() => { __overdue.startRun('endless'); __overdue.showCards(['margin', 'hardcover', 'librarycat']); }); await page.waitForTimeout(500);
       record(area, 'a brand-new player sees no NEW badge on new perks', await page.evaluate(() => document.querySelectorAll('#cards .card').length === 3 && !document.querySelector('#cards .card.new')));
       await ctx.close(); }
     // the cat and Margin Notes books in a room
     { const { ctx, page, errors } = await mk(true);
-      await page.goto(URL0); await page.evaluate(() => localStorage.setItem('overdue.tips.v1', '{"seen":["a2hs-off","whatsnew-1.25.0"]}')); await page.reload(); await page.waitForTimeout(900);
+      await page.goto(URL0); await page.evaluate(() => localStorage.setItem('overdue.tips.v1', '{"seen":["a2hs-off","whatsnew-1.26.0"]}')); await page.reload(); await page.waitForTimeout(900);
       await page.evaluate(() => { const O = __overdue; O.startRun('endless'); O.god(); O.grant('librarycat'); for (let i = 0; i < 3; i++) O.grant('margin'); O.grant('dewey');
         { const tb = O.makeEnemy('bunny', O.W / 2 + 260, 60); tb.hp = tb.maxHp = 1e9; tb.stun = 1e9; } });   // one unkillable bunny keeps the room alive (the real ones can die before the cat's first pounce, ending the wave and stopping the sim)
       // Deterministic: hand-step the sim (real loop paused) until 4+ Margin books are airborne AND the cat has hit something, and take the
@@ -2044,6 +2056,7 @@ async function basicsFlow() {
   if (want('lookfeel')) tasks.push(() => lookFeelFlow());
   if (want('readability')) tasks.push(() => readabilityFlow());
   if (want('atmosphere')) tasks.push(() => atmosphereFlow());
+  if (want('dressing')) tasks.push(() => dressingFlow());
   if (want('newplayer')) for (const [name, opts] of TARGETS) tasks.push(() => newPlayerFlow(name, opts));
   if (want('newperks')) tasks.push(() => newPerksFlow(...TARGETS[0]));
   if (want('basics')) tasks.unshift(() => basicsFlow());

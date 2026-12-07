@@ -38,6 +38,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/backup.js` | 68 | Save backup code (v1.13.1): all player data as one short text code you can copy and paste on another phone. |
 | `src/banner.js` | 10 | Banner timing (v1.21.2). Pure, so the durations are unit-tested. |
 | `src/catalogue.js` | 140 | Built-in book catalogue: the titles you throw and the authors bosses are named after. |
+| `src/courier.js` | 12 | The Book Courier (v1.26.0): the pure rules behind the new player sprite and HUD hearts. No DOM, unit-tested. |
 | `src/doors.js` | 96 | Story doors: after most rooms you pick the next room from 2 doors. Pure module (no DOM) so it is unit-tested. |
 | `src/editions.js` | 166 | Editions (v1.21.0; Hardback, Bound Together and Damp v1.22.0): a twist on an existing enemy, shown by a badge. Story mode only. Pure module (no DOM), unit-tested in test/editions.test.js. |
 | `src/enemy-art.js` | 582 | Enemy art (v1.12.0): every enemy except the boss is drawn here. Look "Blend": library characters (own face per type) |
@@ -49,13 +50,14 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/meta.js` | 143 | Late fees: permanent progression between runs. Pure module (no DOM) so it is unit-tested. |
 | `src/newplayer.js` | 95 | New-player help (v1.13.0): which menus a player has earned, and the scripted first room. Pure module (no DOM), unit-tested. |
 | `src/palette.js` | 60 | Projectile colours. Pure module (no DOM), unit-tested. |
-| `src/render.js` | 919 | Rendering: the background, lighting, every draw* function, the HUD and touch controls. Reads state.js; changes nothing in the game. |
+| `src/props.js` | 61 | Floor props (v1.26.0): a few dark, desaturated book piles, carts and chairs baked into the cached background. |
+| `src/render.js` | 947 | Rendering: the background, lighting, every draw* function, the HUD and touch controls. Reads state.js; changes nothing in the game. |
 | `src/runlog.js` | 103 | Run log (v1.14.0): one compact record per finished run, kept on this phone, plus the "Share stats" code. |
 | `src/screens.js` | 552 | DOM screens: menus, settings, Renovations shop, story map, backup codes, leaderboard, game over. |
 | `src/state.js` | 133 | Shared game state: the world (game, player, arena, entity lists), the canvas handles and the saved-data stores. |
 | `src/status.js` | 146 | Status effects (v1.15.0 part A): ink, chill, static + Pop-up Book maths. Pure module (no DOM), unit-tested. |
 | `src/story.js` | 214 | Story mode: handmade library wings (7 rooms each in Act I, 9 in Act II), unlocked in order. Pure module (no DOM) so it is unit-tested. |
-| `src/themes.js` | 41 | Act themes (v1.16.0): one object per act, read by buildBackground() and the lamp glow in main.js. |
+| `src/themes.js` | 60 | Act themes (v1.16.0): one object per act, read by buildBackground() and the lamp glow in main.js. |
 | `src/upgrades.js` | 366 | Perks offered between waves. Pure data + a seeded roller (no DOM), so it is unit-tested. |
 | `src/util.js` | 132 | Small, dependency-free helpers shared by the game and its unit tests. |
 | `src/version.js` | 22 | Which build of the game is running. The build script injects the real values |
@@ -68,6 +70,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/banner.test.js` | 18 |  |
 | `test/book-bag.test.js` | 191 | Book Bag (v1.18.0): kit rules, save migration, weights, doors. Pure rules, no DOM. |
 | `test/doors.test.js` | 173 | Story doors (v1.7.0): pure rules, no DOM. |
+| `test/dressing.test.js` | 57 | v1.26.0 dressing: Book Courier studs, HUD hearts rule, Act II wing tints, floor props. Pure rules, no DOM. |
 | `test/editions.test.js` | 245 | Editions (v1.21.0): pure rules, no DOM. Story only; endless must compose exactly as before. |
 | `test/enemy-art.test.js` | 35 | Enemy art colours and the patron ripple (pure data from src/enemy-art.js; no canvas needed). |
 | `test/falloff.test.js` | 31 |  |
@@ -85,7 +88,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/story-meta.test.js` | 375 | Story wings (C) + late-fee Renovations (A): pure rules, no DOM. |
 | `test/water-enemies.test.js` | 153 | Act II water enemies (v1.16.0 part B): eel surface/dive timer, boat drop cadence, spawn and movement only on water, endless/Act I untouched. Pure rules, no DOM. |
 | `test/water-rooms.test.js` | 48 | v1.17.1: water rooms leave room to dodge: >= 55% of cells walkable (shelves included), every walkway >= 3 cells wide. |
-| `scripts/qa/run.mjs` | 2230 | OVERDUE! QA suite: `npm run qa` (full) or `npm run qa -- --ci` (relaxed perf thresholds for slow CI runners). |
+| `scripts/qa/run.mjs` | 2243 | OVERDUE! QA suite: `npm run qa` (full) or `npm run qa -- --ci` (relaxed perf thresholds for slow CI runners). |
 | `scripts/build.mjs` | 50 | Bundles the game into ONE self-contained HTML file (dist/overdue.html) plus dist/version.json. |
 | `scripts/serve.mjs` | 20 | Zero-dependency static server for local play: `npm run dev` then open http://localhost:5173 |
 | `scripts/codemap.mjs` | 114 | Generates CODEMAP.md: a token-cheap index of the code, so a session (person or AI) can jump straight |
@@ -121,6 +124,10 @@ bannerDuration:6 · bannerAlpha:9
 ## src/catalogue.js
 
 CATALOGUE:3
+
+## src/courier.js
+
+studCount:5 · heartsView:9
 
 ## src/doors.js
 
@@ -178,12 +185,16 @@ UNLOCK_FLAG:7 · MENUS:10 · unlockToast:16 · hasPlayed:19 · unlockedMenus:27 
 
 PLAYER:7 · ENEMY:30 · hueOf:33 · isEnemyHue:42 · bookLook:53
 
+## src/props.js
+
+PROP_KINDS:5 · planProps:13 · drawProp:45
+
 ## src/render.js
 
-- **Background and lighting** (18–289): buildBackground:23 · drawSconce:114 · drawBracket:133 · drawFlagstones:149 · drawWater:167 · waterTile:179 · drawWaterLive:180 · lampPositions:219 · resetLights:226 · lightSprite:236 · glowCache:242 · glowSprite:243 · renderLights:252
-- **The frame: render() draws one frame, then the things it draws** (290–661): render:293 · drawThrownBook:354 · drawCat:388 · drawBook:403 · drawDashTrail:412 · drawMotes:426 · drawPlayer:441 · rim:484 · drawEnemy:489 · drawBoss:502 · drawHarbourTells:537 · TETHER_DASH:555 · drawTether:557 · drawPuddle:569 · drawStamp:576 · drawTelegraph:585 · drawPickup:593 · hazardSprite:606 · drawHazards:614 · drawRing:631 · drawParticles:638 · heartPath:652
-- **HUD, touch controls and text** (662–846): FONT:665 · txt:666 · drawHUD:672 · drawSurviveTimer:753 · drawGuidePrompt:770 · cooldown:783 · btnCache:799 · setTouchButton:800 · drawCrosshair:812 · drawStick:821 · aimStickShown:829 · drawAimStick:834
-- **Status marks and hit feedback (their state lives in state.js; main.js updates it)** (847–919): statusSprites:850 · statusSprite:852 · drawStatus:871 · drawZaps:892 · drawHitFx:904
+- **Background and lighting** (20–293): buildBackground:25 · drawSconce:118 · drawBracket:137 · drawFlagstones:153 · drawWater:171 · waterTile:183 · drawWaterLive:184 · lampPositions:223 · resetLights:230 · lightSprite:240 · glowCache:246 · glowSprite:247 · renderLights:256
+- **The frame: render() draws one frame, then the things it draws** (294–695): render:297 · drawThrownBook:358 · drawCat:392 · drawBook:407 · drawDashTrail:416 · drawMotes:430 · drawPlayer:445 · courierCache:469 · courierSprite:470 · rim:511 · drawEnemy:516 · drawBoss:529 · drawHarbourTells:564 · TETHER_DASH:582 · drawTether:584 · drawPuddle:596 · drawStamp:603 · drawTelegraph:612 · drawPickup:620 · hazardSprite:633 · drawHazards:641 · drawRing:658 · drawParticles:665 · drawCoin:680 · heartPath:686
+- **HUD, touch controls and text** (696–874): FONT:699 · txt:700 · drawHUD:706 · drawSurviveTimer:781 · drawGuidePrompt:798 · cooldown:811 · btnCache:827 · setTouchButton:828 · drawCrosshair:840 · drawStick:849 · aimStickShown:857 · drawAimStick:862
+- **Status marks and hit feedback (their state lives in state.js; main.js updates it)** (875–947): statusSprites:878 · statusSprite:880 · drawStatus:899 · drawZaps:920 · drawHitFx:932
 
 ## src/runlog.js
 
@@ -207,7 +218,7 @@ roomsIn:21 · eliteRoom:22 · bossRoom:23 · CURVE:29 · CURVE_ACT2:31 · curveR
 
 ## src/themes.js
 
-ACTS:5 · BOOKS_WARM:10 · BOOKS_COOL:12 · THEMES:14 · themeOf:36 · plankL:40
+ACTS:5 · BOOKS_WARM:10 · BOOKS_COOL:12 · THEMES:14 · WING_TINTS:37 · themeCache:45 · themeFor:47 · themeOf:55 · plankL:59
 
 ## src/upgrades.js
 
@@ -315,6 +326,13 @@ ENEMY_TYPES:5 · isBossWave:16 · baseBudget:19 · waveBudget:21 · composeWave:
 - 126: v1.12.2: fixed Elite / Author doors are walked through without a screen; real choices are not
 - 139: Rare pick (v1.14.1): completes a combo first, else advances a Masterwork perk, else any owned perk, else nothing
 - 157: Act II doors: rooms 1-8 of a 9-room wing get offers, elite door before room 5, author door before room 9, none after the boss
+
+## test/dressing.test.js
+
+- 10: satchel studs: one per kit packed, 0-3, junk ignored
+- 16: HUD hearts: an icon per max HP up to 5, then "♥ × N"
+- 23: Act II: every wing has its own stone hue and lamp tint; Act I keeps the act theme
+- 33: props: deterministic, few, tucked against a shelf, never on water, spawn zone, wall ring or door lanes
 
 ## test/editions.test.js
 
@@ -537,7 +555,7 @@ ENEMY_TYPES:5 · isBossWave:16 · baseBudget:19 · waveBudget:21 · composeWave:
 
 ## scripts/qa/run.mjs
 
-results:35 · record:36 · want:40 · recorder:42 · pool:44 · sh:47 · TYPES:63 · TARGETS:73 · FULL_TARGETS:86 · FILL_JS:89 · TITLE_FIT_JS:90 · shot:102 · PINNED_CHECK:110 · FIT_CHECK:145 · RETURNING_SAVE:171 · TITLE_MENUS_JS:177 · screensFlow:181 · menusFlow:729 · PORTRAIT_DEVICES:914 · portraitRotatedFlow:918 · ROTATIONS:1004 · rotationFlow:1009 · shapesFlow:1039 · act2Flow:1068 · harbourFlow:1306 · editionsFlow:1345 · statusFlow:1550 · readabilityFlow:1583 · atmosphereFlow:1595 · lookFeelFlow:1606 · newPlayerFlow:1684 · newPerksFlow:1779 · steadyContext:1853 · basicsFlow:1871 · perfSample:2094 · perfDetail:2102 · perfChecks:2108 · md:2217
+results:36 · record:37 · want:41 · recorder:43 · pool:45 · sh:48 · TYPES:64 · TARGETS:74 · FULL_TARGETS:87 · FILL_JS:90 · TITLE_FIT_JS:91 · shot:103 · PINNED_CHECK:111 · FIT_CHECK:146 · RETURNING_SAVE:172 · TITLE_MENUS_JS:178 · screensFlow:182 · menusFlow:730 · PORTRAIT_DEVICES:915 · portraitRotatedFlow:919 · ROTATIONS:1005 · rotationFlow:1010 · shapesFlow:1040 · act2Flow:1069 · harbourFlow:1307 · editionsFlow:1346 · statusFlow:1551 · readabilityFlow:1584 · atmosphereFlow:1596 · dressingFlow:1607 · lookFeelFlow:1618 · newPlayerFlow:1696 · newPerksFlow:1791 · steadyContext:1865 · basicsFlow:1883 · perfSample:2107 · perfDetail:2115 · perfChecks:2121 · md:2230
 
 ## scripts/build.mjs
 

@@ -32,6 +32,25 @@ export const THEMES = {
   },
 };
 
+/** v1.26.0: each Act II wing gets its own floor stone hue (+ saturation) and lamp tint, the way Act I wings each have a floor hue.
+ *  Stone stays dark and low-saturation so enemies keep their contrast; water, rug border and shelves are shared by the act. */
+export const WING_TINTS = {
+  flooded:   { hue: 196, sat: 9,  lamp: { bulb: '#d6f6ff', glow: 'rgba(130,215,235,0.55)', halo: 'rgba(170,225,235,0.3)' } },    // cold blue (as before)
+  cistern:   { hue: 140, sat: 11, lamp: { bulb: '#d9ffd6', glow: 'rgba(130,230,150,0.55)', halo: 'rgba(170,235,185,0.3)' } },    // mossy green
+  tidepools: { hue: 52,  sat: 12, lamp: { bulb: '#fff1c8', glow: 'rgba(240,205,120,0.55)', halo: 'rgba(245,220,150,0.3)' } },    // wet sand, amber
+  drydock:   { hue: 14,  sat: 9,  lamp: { bulb: '#ffe3cc', glow: 'rgba(240,160,100,0.52)', halo: 'rgba(245,185,140,0.3)' } },    // brick quay, copper
+  harbour:   { hue: 232, sat: 14, lamp: { bulb: '#ffdca0', glow: 'rgba(255,170,80,0.55)', halo: 'rgba(255,195,120,0.32)' } },     // indigo night, lantern orange
+  reservoir: { hue: 275, sat: 10, lamp: { bulb: '#ecdcff', glow: 'rgba(185,150,240,0.55)', halo: 'rgba(205,180,245,0.3)' } },    // dusky violet
+};
+const themeCache = new Map();
+/** The theme for a wing (or null = Act I): its act's theme with the wing's stone hue and lamp tint applied. Cached, so repeated calls are free. */
+export function themeFor(wing) {
+  const base = themeOf(wing ? wing.act : 1), tint = wing && WING_TINTS[wing.id];
+  if (!tint) return base;
+  if (!themeCache.has(wing.id)) themeCache.set(wing.id, { ...base, floor: { ...base.floor, stone: [tint.hue, tint.sat, ...base.floor.stone.slice(2)] }, lamp: { ...base.lamp, ...tint.lamp } });
+  return themeCache.get(wing.id);
+}
+
 /** The theme for an act number (unknown acts fall back to Act I). */
 export const themeOf = (act) => THEMES[act] || THEMES[1];
 

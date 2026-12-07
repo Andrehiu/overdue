@@ -1,0 +1,80 @@
+// v1.26.0 dressing captures: Book Courier close-ups, player in a swarm, HUD hearts, one room per Act II wing, a room with props.
+// Crops land in `${outDir}/`. No fixed waits: frames are awaited with rAF.
+import { mkdir } from 'node:fs/promises';
+import { join } from 'node:path';
+import { installTiming } from './timing.mjs';
+import { SQUINT } from './readability.mjs';
+
+const frames = (page, n = 2) => page.evaluate((n) => new Promise((res) => { let i = 0; const f = () => (++i >= n ? res() : requestAnimationFrame(f)); requestAnimationFrame(f); }), n);
+const DIRS = [['right', 0], ['down', Math.PI / 2], ['left', Math.PI], ['up', -Math.PI / 2]];
+
+async function open(browser, device, url, scale = 2) {
+  const ctx = await browser.newContext({ ...device, deviceScaleFactor: scale });
+  const page = await ctx.newPage(); const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(url + (url.includes('?') ? '&' : '?') + 'debug=1');
+  await page.waitForFunction(() => window.__overdue); await installTiming(page);
+  return { ctx, page, errors };
+}
+const room = (page, mode, wing, wave) => page.evaluate(({ mode, wing, wave }) => { const O = __overdue; O.unlockAll(); O.startRun(mode, wing); O.startWave(wave); O.god(); O.killAll(); O.freeze(true); O.game.bannerT = 0; O.game.bannerQ = 0; }, { mode, wing, wave });
+/** Clip of `w` x `h` game px around (x, y) (or the player). */
+const clipAt = (page, x, y, w, h) => page.evaluate(({ x, y, w, h }) => { const O = __overdue, r = document.querySelector('canvas').getBoundingClientRect(), k = r.width / O.W; const cx = r.x + (x ?? O.player.x) * k, cy = r.y + (y ?? O.player.y) * k, cw = Math.min(w * k, innerWidth), ch = Math.min(h * k, innerHeight); return { x: Math.max(0, Math.min(innerWidth - cw, cx - cw / 2)), y: Math.max(0, Math.min(innerHeight - ch, cy - ch / 2)), width: cw, height: ch }; }, { x, y, w, h });
+
+/** Returns { shots, errors }. */
+export async function captureDressing(browser, device, url, outDir) {
+  await mkdir(outDir, { recursive: true });
+  const { ctx, page, errors } = await open(browser, device, url);
+  const shots = [];
+  const snap = async (name, clip, squint = false) => {
+    const f = join(outDir, `${name}${squint ? '-squint' : ''}.png`);
+    if (squint) await page.evaluate((f) => { document.documentElement.style.filter = f; }, SQUINT);
+    await page.screenshot({ path: f, clip }); shots.push(f);
+    if (squint) await page.evaluate(() => { document.documentElement.style.filter = ''; });
+  };
+  // 1. Courier close-ups: 4 facings x 0 / 1 / 3 kits packed (the satchel studs)
+  await room(page, 'story', 1, 2);
+  for (const kits of [0, 1, 3]) {
+    const kit = ['', 'cart', 'cart,badge,coat'][[0, 1, 3].indexOf(kits)];
+    for (const [name, aim] of DIRS) {
+      await page.evaluate(({ aim, kit }) => { const O = __overdue; O.game.kit = kit; O.player.aim = aim; O.player.x = O.W / 2 - 120; O.player.y = O.H / 2; O.player.inv = 0; }, { aim, kit });
+      await frames(page, 3);
+      await snap(`courier-${name}-${kits}kits`, await clipAt(page, null, null, 90, 70));
+    }
+  }
+  // 2. the player in a swarm (normal + squint)
+  await room(page, 'endless', 1, 8);
+  await page.evaluate(() => { const O = __overdue; O.game.kit = 'cart,badge'; const px = O.W / 2 - 120, py = O.H / 2; O.player.x = px; O.player.y = py; for (let i = 0; i < 26; i++) { const a = (i / 26) * Math.PI * 2, d = 55 + (i % 3) * 38; const e = O.makeEnemy(['bunny', 'notice', 'worm', 'patron'][i % 4], px + Math.cos(a) * d, py + Math.sin(a) * d); e.hp = e.maxHp = 9; } O.freeze(true); });
+  await frames(page, 3);
+  const sw = await clipAt(page, null, null, 420, 300);
+  await snap('courier-swarm', sw); await snap('courier-swarm', sw, true);
+  // 3. one room per Act II wing (contact sheet: normal + squint)
+  for (let wing = 11; wing <= 16; wing++) {
+    await room(page, 'story', wing, 3);
+    await page.evaluate(() => { const O = __overdue; O.game.kit = ''; O.player.x = O.W / 2 - 120; O.player.y = O.H / 2; O.makeEnemy('bunny', O.player.x + 80, O.player.y - 30).hp = 9; O.freeze(true); });
+    await frames(page, 3);
+    const full = await page.evaluate(() => { const r = document.querySelector('canvas').getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; });
+    await snap(`wing${wing}-room`, full); await snap(`wing${wing}-room`, full, true);
+  }
+  // 4. a room with props (the first wing-2 room that has any)
+  await room(page, 'story', 2, 2);
+  const full = await page.evaluate(() => { const r = document.querySelector('canvas').getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; });
+  await frames(page, 2); await snap('props-room', full);
+  await ctx.close();
+  return { shots, errors };
+}
+
+/** HUD hearts at 1, 5 and 7 HP (top-left crop) on one device. */
+export async function captureHud(browser, device, url, outDir, tag) {
+  await mkdir(outDir, { recursive: true });
+  const { ctx, page, errors } = await open(browser, device, url);
+  const shots = [];
+  await room(page, 'story', 1, 2);
+  for (const hp of [1, 5, 7]) {
+    await page.evaluate((hp) => { const O = __overdue; O.stats.maxHp = hp; O.player.hp = hp === 5 ? 3 : hp; O.game.fines = 1234; O.freeze(true); }, hp);
+    await frames(page, 3);
+    const f = join(outDir, `hud-${tag}-${hp}hp.png`);
+    await page.screenshot({ path: f, clip: { x: 0, y: 0, width: Math.min(300, device.viewport.width), height: Math.min(130, device.viewport.height) } }); shots.push(f);
+  }
+  await ctx.close();
+  return { shots, errors };
+}
