@@ -1,6 +1,7 @@
 name: QA soak (temporary)
 on:
-  workflow_dispatch:
+  push:
+    branches: [claude/qa-soak-1261]
 jobs:
   soak:
     runs-on: ubuntu-latest
