@@ -1,7 +1,7 @@
 // DOM screens: menus, settings, Renovations shop, story map, backup codes, leaderboard, game over.
 // Split out of main.js in v1.24.1 with no behaviour change. Game actions it needs (start a run, resume ...) come in through
 // `hooks` (state.js), which main.js fills at boot, so this file never imports main.js.
-import { $, contentRect, short, vh, tips, markTip, game, sound, progress, saveProgress, tipSeen, tester, effUnlocked, toContent, stats, rl, saveTips, keys, DEBUG, settings, saveJSON, SETTINGS_KEY, freeQueue, makePlayer, backend, isStory, loadJSON, wingDef, touch } from './state.js';
+import { $, contentRect, short, vh, tips, markTip, game, sound, progress, saveProgress, tipSeen, tester, effUnlocked, toContent, stats, rl, saveTips, keys, DEBUG, settings, saveJSON, SETTINGS_KEY, freeQueue, makePlayer, backend, isStory, loadJSON, wingDef, touch, hooks, setProgress, setTips, setPlayer } from './state.js';
 import { unlockedMenus, MENUS, newUnlocks, UNLOCK_FLAG, unlockToast, whatsNewAction, hasPlayed, whatsNewFlag, badgeFlag, WHATS_NEW } from './newplayer.js';
 import { BUILD } from './version.js';
 import { NEW_IN_1_15, pips, byId, normalizeTips } from './upgrades.js';
