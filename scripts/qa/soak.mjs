@@ -2,7 +2,7 @@
 // Usage: npm run qa:soak -- --runs 10 [extra qa flags, e.g. --ci --jobs=2]
 // Per-run reports are kept in qa-soak/run-<n>.md (qa wipes qa-report/ each run) (gitignored). Safe to rerun: it only writes under qa-report/.
 import { spawn } from 'node:child_process';
-import { mkdir, readFile, copyFile } from 'node:fs/promises';
+import { mkdir, readFile, copyFile, rm } from 'node:fs/promises';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -19,6 +19,7 @@ let crashes = 0;
 for (let run = 1; run <= RUNS; run++) {
   console.log(`\n===== soak run ${run}/${RUNS} =====`);
   const t0 = Date.now();
+  await rm(join(ROOT, 'qa-report', 'report.md'), { force: true });   // a crash must not be masked by the previous run's report
   const code = await new Promise((res) => spawn('node', ['scripts/qa/run.mjs', ...passthrough], { cwd: ROOT, stdio: ['ignore', 'inherit', 'inherit'] }).on('close', (c) => res(c)));
   const report = join(ROOT, 'qa-report', 'report.md');
   let md = '';

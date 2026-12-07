@@ -1360,8 +1360,9 @@ async function editionsFlow() {
     O.startRun('story', wing); O.god();
     for (const room of [5, 6, 3, 2, 1, 4]) {
       O.startWave(room);
-      for (let i = 0; i < 12; i++) { O.stepN(120); if (O.enemies.some((e) => e.edition === edition && !e.dead)) break; }
-      const e = O.enemies.find((x) => x.edition === edition && !x.dead);
+      const ready = () => (edition === 'bound' ? O.tethers().length > 0 : O.enemies.some((e) => e.edition === edition && !e.dead));   // a Bound Together enemy spawns before its mate: wait for the tether itself
+      for (let i = 0; i < 12; i++) { O.stepN(120); if (ready()) break; }
+      const e = ready() && O.enemies.find((x) => x.edition === edition && !x.dead);
       if (e) { O.freeze(true); return { type: e.type, room, n: O.enemies.length, x: e.x, y: e.y }; }
     }
     return null;
