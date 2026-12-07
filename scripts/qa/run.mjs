@@ -603,7 +603,7 @@ async function screensFlow(name, opts, full) {
     await page.evaluate(() => { __overdue.startRun('endless'); __overdue.god(); }); await page.waitForTimeout(1500);
     await clearRoom();
     await page.waitForFunction(() => __overdue.game.state === 'upgrade' && document.querySelectorAll('#cards .card').length >= 3, null, { timeout: 20000 }).catch(() => {});   // wait for the perk cards (state), not a fixed time
-    await page.locator('#cards .card').first().click();
+    await page.evaluate(() => __overdue.pickCard(0));   // cards ignore taps for 550 ms after they appear (real time): the debug hook skips that lock, so a fast runner can't click too early
     await page.waitForFunction(() => __overdue.game.state === 'playing' && __overdue.game.wave === 2, null, { timeout: 10000 }).catch(() => {});
     const endless = await page.evaluate(() => ({ mode: __overdue.game.mode, state: __overdue.game.state, wave: __overdue.game.wave, doorsHidden: document.getElementById('doors').hidden, door: __overdue.game.door === null ? null : 'set' }));
     record(area, 'endless shows no door screen', endless.mode === 'endless' && endless.state === 'playing' && endless.wave === 2 && endless.doorsHidden && endless.door === null, JSON.stringify(endless));
