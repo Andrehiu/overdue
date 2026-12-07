@@ -1450,7 +1450,7 @@ async function editionsFlow() {
     const states = [['editions-badge-2of2', 2, 2], ['editions-badge-1of2', 1, 2], ['editions-badge-1of1', 1, 1]];
     const png = [];
     for (const [name, pips, max] of states) {
-      await page.evaluate(([pips, max]) => { const e = __overdue.enemies.find((x) => x.edition === 'hardback' && !x.dead); e.pips = pips; e.pipMax = max; }, [pips, max]);
+      await page.evaluate(([pips, max, pos]) => { const e = __overdue.enemies.find((x) => x.edition === 'hardback' && !x.dead); e.pips = pips; e.pipMax = max; e.x = pos.x; e.y = pos.y; e.vx = e.vy = 0; }, [pips, max, pos]);   // back to where the crop looks: the injected books knocked it aside
       await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));   // two real frames drawn with the new pips (not a fixed 120 ms)
       await crop(name, pos.x, pos.y - 14, 40);
       png.push(createHash('sha1').update(readFileSync(join(OUT, `${name}.png`))).digest('hex'));
