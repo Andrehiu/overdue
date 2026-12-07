@@ -15,6 +15,7 @@ import { pathToFileURL } from 'node:url';
 import { cpus } from 'node:os';
 import { createHash } from 'node:crypto';
 import { median } from './stats.mjs';
+import { installTiming } from './timing.mjs';   // window.__calm / window.__stepUntil: use these instead of fixed waits (test/qa-timing.test.js enforces it)
 import { composeWave } from '../../src/waves.js';
 import { Rng } from '../../src/util.js';
 import { scanText, parseTerms, summarize } from './privacy.mjs';
@@ -377,7 +378,7 @@ async function screensFlow(name, opts, full) {
     }
 
     // Game over: stats readable, score can be filed
-    await page.evaluate(() => { const O = __overdue; O.stats.maxHp = 5; O.player.hp = 1; O.player.inv = 0; O.die(); }); await page.waitForTimeout(2700);
+    await page.evaluate(() => { const O = __overdue; O.stats.maxHp = 5; O.player.hp = 1; O.player.inv = 0; O.die(); }); await page.waitForFunction(() => __overdue.game.state === 'gameover', null, { timeout: 20000 }).catch(() => {}); await page.waitForTimeout(600);
     await shot(page, `${name}-6-gameover`);
     const goLum = await page.evaluate(`(${LUM})(getComputedStyle(document.querySelector('#goStats dd')).color)`);
     record(area, 'game-over stats readable', goLum > 0.5, `luminance ${goLum.toFixed(2)}`);
@@ -570,7 +571,7 @@ async function screensFlow(name, opts, full) {
     record(area, 'room 7 boss spawns', await page.evaluate(() => __overdue.enemies.some((e) => e.type === 'boss')));
     const taunt = await page.evaluate(TAUNTS);
     record(area, 'story boss shows its taunt', taunt.length > 0, taunt.join(' | '));
-    await clearRoom(); await page.waitForTimeout(3400);
+    await clearRoom(); await page.waitForFunction(() => __overdue.game.state === 'gameover', null, { timeout: 20000 }).catch(() => {}); await page.waitForTimeout(600);
     await shot(page, `${name}-13-wing-cleared`);
     record(area, 'wing-cleared screen shows 7/7', await page.evaluate(() => /7\/7/.test(document.getElementById('gameover').innerText)));
     const won = await page.evaluate(() => ({ title: document.querySelector('#goTitle').textContent, unlocked: __overdue.progress.unlocked, next: !document.querySelector('#btnNextWing').hidden }));
@@ -598,8 +599,10 @@ async function screensFlow(name, opts, full) {
       `after 1 tap: wing ${afterOne} open · after 2: ${reset.fines} fines, wing ${reset.unlocked}`);
     // Endless stays as it was: no door screen, the next wave just starts
     await page.evaluate(() => { __overdue.startRun('endless'); __overdue.god(); }); await page.waitForTimeout(1500);
-    await clearRoom(); await page.waitForTimeout(2600);
-    await page.locator('#cards .card').first().click(); await page.waitForTimeout(500);
+    await clearRoom();
+    await page.waitForFunction(() => __overdue.game.state === 'upgrade' && document.querySelectorAll('#cards .card').length >= 3, null, { timeout: 20000 }).catch(() => {});   // wait for the perk cards (state), not a fixed time
+    await page.locator('#cards .card').first().click();
+    await page.waitForFunction(() => __overdue.game.state === 'playing' && __overdue.game.wave === 2, null, { timeout: 10000 }).catch(() => {});
     record(area, 'endless shows no door screen', await page.evaluate(() => __overdue.game.mode === 'endless' && __overdue.game.state === 'playing' && __overdue.game.wave === 2 && document.getElementById('doors').hidden && __overdue.game.door === null));
     // v1.10.0: Auto-aim setting. Off = no throwing without a second finger; the finger sets the aim.
     {
@@ -1071,7 +1074,7 @@ async function act2Flow() {
   const errs = [];
   page.on('pageerror', (e) => errs.push(e.message));
   const dbg = URL0 + (URL0.includes('?') ? '&' : '?') + 'debug=1';
-  await page.goto(dbg); await page.waitForTimeout(600);
+  await page.goto(dbg); await page.waitForTimeout(600); await installTiming(page);
   const progressKey = () => page.evaluate(() => localStorage.getItem('overdue.progress.v1'));
   const swipe = (dx) => page.evaluate((d) => {
     const el = document.querySelector('#story'), mk = (x) => new Touch({ identifier: 7, target: el, clientX: x, clientY: 200 });
@@ -1156,7 +1159,7 @@ async function act2Flow() {
   await page.evaluate(() => { const O = __overdue; O.startRun('story', 11); O.startWave(5); O.god(); O.freeze(false); }); await page.waitForTimeout(900);
   await shot(page, 'act2-hud-room5of9');
   // game over after an Act II run (die in room 5)
-  await page.evaluate(() => { const O = __overdue; O.stats.maxHp = 5; O.player.hp = 1; O.player.inv = 0; O.die(); }); await page.waitForTimeout(2700);
+  await page.evaluate(() => { const O = __overdue; O.stats.maxHp = 5; O.player.hp = 1; O.player.inv = 0; O.die(); }); await page.waitForFunction(() => __overdue.game.state === 'gameover', null, { timeout: 20000 }).catch(() => {}); await page.waitForTimeout(600);
   const goText = await page.evaluate(() => document.getElementById('gameover').innerText || '');
   await shot(page, 'act2-gameover');
   record('act2', 'game over after an Act II run shows room x/9', /Room reached\s*5\/9/i.test(goText), goText.replace(/\s+/g, ' ').slice(0, 120));
@@ -1262,10 +1265,10 @@ async function act2Flow() {
   // 3c. the last water enemies hunt you and can never stall a room
   const hunt = await page.evaluate(() => {
     const O = __overdue, C = 30, [cols, rows] = O.grid().split('x').map(Number), a = O.arena;
-    O.startWave(O.game.wave); O.god(); O.freeze(false); O.killAll(); O.setSetting('autoaim', false); O.player.x = O.W / 2; O.player.y = O.H / 2;
+    window.__calm(); O.startWave(O.game.wave); O.god(); O.freeze(false); O.killAll(); O.setSetting('autoaim', false); O.player.x = O.W / 2; O.player.y = O.H / 2;
     let far = null, fd = -1; for (let y = 2; y < rows - 2; y++) for (let x = 2; x < cols - 2; x++) if ([[0,0],[-1,0],[1,0],[0,-1],[0,1]].every(([dx,dy]) => a.water[(y+dy)*cols+x+dx])) { const d = Math.hypot(x * C - O.W / 2, y * C - O.H / 2); if (d > fd) { fd = d; far = [x, y]; } }
     O.materialise('eel', far[0] * C + C / 2, far[1] * C + C / 2, false);
-    const e = O.enemies[0]; O.stepN(2);
+    const e = O.enemies[0]; window.__stepUntil((o) => o.waterHunt, 60);   // hunting switches on within a few steps of the room's last water enemy; wait for it by state, not a fixed 2 steps
     const out = { hunting: O.waterHunt, d0: Math.round(Math.hypot(e.x - O.player.x, e.y - O.player.y)) };
     let minD = out.d0, maxUp = 0, t = 0, inWaterAll = true;
     for (; t < 120 * 60 && O.enemies.length; t++)   /* STEP is 1/120 s */ { O.stepN(1); minD = Math.min(minD, Math.hypot(e.x - O.player.x, e.y - O.player.y)); if (e.ph === 'up') maxUp = Math.max(maxUp, e.upLen || 0); const cx = Math.floor(e.x / C), cy = Math.floor(e.y / C); if (!a.water[cy * cols + cx]) inWaterAll = false; }
@@ -1305,7 +1308,8 @@ async function harbourFlow(name, opts) {
   page.on('pageerror', (e) => errs.push(e.message));
   await page.goto(URL0 + (URL0.includes('?') ? '&' : '?') + 'debug=1'); await page.waitForTimeout(500);
   await page.evaluate(() => { const O = __overdue; O.unlockAll(); O.startRun('story', 15); O.startWave(9); O.god(); });
-  await page.waitForTimeout(4500);
+  await page.waitForFunction(() => !!__overdue.game.boss?.harbour, null, { timeout: 30000 }).catch(() => {});   // wait for the boss to appear (state), not a fixed 4.5 s that slow machines miss
+  await page.waitForTimeout(300);
   const info = await page.evaluate(() => { const O = __overdue, b = O.game.boss; return { shape: O.arena.shape, boss: !!b && !!b.harbour, name: b && b.name, y: b && Math.round(b.y), water: O.arena.water.reduce((a, v) => a + v, 0), grid: O.grid() }; });
   record(area, 'wing 15 boss room is the harbour with two channels and the Harbourmaster in a channel', info.shape === 'harbour' && info.boss && info.name === 'The Harbourmaster' && info.y < 70 && info.water > 0, JSON.stringify(info));
   await shot(page, `${name}-harbour-phase1`);
@@ -1347,6 +1351,7 @@ async function editionsFlow() {
   const errs = [];
   page.on('pageerror', (e) => errs.push(e.message));
   await page.goto(URL0 + (URL0.includes('?') ? '&' : '?') + 'debug=1'); await page.waitForTimeout(500);
+  await installTiming(page);   // window.__calm() / __stepUntil(): hit-stop + slow-mo cleared before every measured step
   // Play a wing's rooms until an Edition enemy of the wanted kind is alive. Returns its summary, or null.
   const find = (wing, edition) => page.evaluate(([wing, edition]) => {
     const O = __overdue;
@@ -1371,8 +1376,8 @@ async function editionsFlow() {
     await page.waitForTimeout(400); await shot(page, 'editions-wing2-room'); await crop('editions-badge-closeup', ann.x, ann.y - 14, 40);
     const sp = await page.evaluate(() => {
       const O = __overdue, e = O.enemies.find((x) => x.edition === 'annotated' && !x.dead), r0 = e.r, max = e.maxHp;
-      O.freeze(false); const before = O.enemies.length; O.damageEnemy(e, 9999, 0, 0, false);
-      const copies = O.enemies.filter((x) => x.copy && !x.dead);
+      O.freeze(false); window.__calm(); const known = new Set(O.enemies), before = O.enemies.length; O.damageEnemy(e, 9999, 0, 0, false);
+      const copies = O.enemies.filter((x) => !known.has(x) && x.copy && !x.dead);   // only the copies THIS kill made
       const ok = copies.length === 2 && copies.every((c) => !c.edition && !c.elite && Math.abs(c.r - r0 * 0.6) < 0.2 && c.maxHp === Math.max(1, Math.round(max * 0.3)));
       for (const c of copies) O.damageEnemy(c, 9999, 0, 0, false);
       return { ok, before, after: O.enemies.filter((x) => !x.dead).length, copiesLeft: O.enemies.filter((x) => x.copy && !x.dead).length };
@@ -1415,15 +1420,15 @@ async function editionsFlow() {
   record(area, 'wing 4 room has a Hardback enemy with 2 pips (land type)', !!hb && ['bunny', 'notice', 'patron', 'worm', 'golem'].includes(hb.type), JSON.stringify(hb));
   if (hb) {
     // park the player far away and hold the enemy still, so only the books injected below can reach it
-    await page.evaluate(() => { const O = __overdue, e = O.enemies.find((x) => x.edition === 'hardback' && !x.dead); e.hp = e.maxHp = 1e9; e.stun = 1e9; e.x = O.W / 2 + 90; e.y = O.H / 2 - 20; e.vx = e.vy = 0; O.player.x = 40; O.player.y = O.H - 40; O.books.length = 0; });
+    await page.evaluate(() => { const O = __overdue, e = O.enemies.find((x) => x.edition === 'hardback' && !x.dead); e.hp = e.maxHp = 1e9; e.stun = 1e9; e.x = O.W / 2 + 90; e.y = O.H / 2 - 20; e.vx = e.vy = 0; O.player.x = 40; O.player.y = O.H - 40; O.books.length = 0; O.stats.critChance = 0; /* a random crit breaks BOTH pips at once: this check is about a plain hit */ });
     const inject = (indirect) => page.evaluate((indirect) => {
       const O = __overdue, e = O.enemies.find((x) => x.edition === 'hardback' && !x.dead), hp0 = e.hp;
-      O.books.length = 0;   // the book's own fields are the real damage path: `indirect` is what updateBooks sets after a bounce or a pierce
+      window.__calm(true); O.books.length = 0;   // the book's own fields are the real damage path: `indirect` is what updateBooks sets after a bounce or a pierce
       O.books.push({ x: e.x - 24, y: e.y, vx: 320, vy: 0, r: 6, life: 2, age: 0, hitAny: false, rot: 0, dmgMult: 1, share: 1, fall: 1, scale: 1, spin: 0, bounces: 0, pierce: 0, wraps: 0, child: false, hit: new Set(), color: '#fff', title: 't', indirect });
-      O.stepN(Math.ceil(0.2 / O.STEP));
+      for (let i = 0, n = Math.ceil(0.2 / O.STEP); i < n; i++) { window.__calm(true); O.stepN(1); }
       return { pips: e.pips, hpSame: e.hp === hp0, left: O.books.length };
     }, indirect);
-    const settle = () => page.evaluate(() => { const O = __overdue; O.books.length = 0; O.stepN(Math.ceil(0.3 / O.STEP)); return O.enemies.find((x) => x.edition === 'hardback' && !x.dead)?.pips; });
+    const settle = () => page.evaluate(() => { const O = __overdue; O.books.length = 0; for (let i = 0, n = Math.ceil(0.3 / O.STEP); i < n; i++) { window.__calm(true); O.stepN(1); } return O.enemies.find((x) => x.edition === 'hardback' && !x.dead)?.pips; });
     const pos = await page.evaluate(() => { const e = __overdue.enemies.find((x) => x.edition === 'hardback' && !x.dead); return { x: e.x, y: e.y }; });
     await shot(page, 'editions-wing4-room'); await crop('editions-hardback-2pips', pos.x, pos.y - 14, 40);
     const g = await inject(true);
@@ -1441,7 +1446,8 @@ async function editionsFlow() {
     const png = [];
     for (const [name, pips, max] of states) {
       await page.evaluate(([pips, max]) => { const e = __overdue.enemies.find((x) => x.edition === 'hardback' && !x.dead); e.pips = pips; e.pipMax = max; }, [pips, max]);
-      await page.waitForTimeout(120); await crop(name, pos.x, pos.y - 14, 40);
+      await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));   // two real frames drawn with the new pips (not a fixed 120 ms)
+      await crop(name, pos.x, pos.y - 14, 40);
       png.push(createHash('sha1').update(readFileSync(join(OUT, `${name}.png`))).digest('hex'));
     }
     record(area, 'Hardback badge: 2-of-2, 1-of-2 and 1-of-1 pip sprites are three different images', new Set(png).size === 3, png.map((h) => h.slice(0, 8)).join(' '));
@@ -1459,9 +1465,9 @@ async function editionsFlow() {
     { const bp = await page.evaluate(() => { const O = __overdue, e = O.tethers()[0].e, m = e.mate; e.x = O.W / 2 + 60; e.y = O.H / 2 - 30; m.x = e.x - 70; m.y = e.y + 10; return { x: e.x, y: e.y }; }); await page.waitForTimeout(150); await crop('editions-bound-badge-closeup', bp.x, bp.y - 14, 40); }
     const hit = await page.evaluate(() => {
       const O = __overdue, a = O.tethers()[0].e, b = a.mate; a.stun = b.stun = 1e9;
-      O.player.hp = 3; O.player.inv = 0; O.player.x = (a.x + b.x) / 2; O.player.y = (a.y + b.y) / 2;
+      window.__calm(true); O.player.hp = 3; O.player.inv = 0; O.player.x = (a.x + b.x) / 2; O.player.y = (a.y + b.y) / 2;
       O.stepN(2); const hp1 = O.player.hp;
-      O.player.inv = 0; O.player.x = a.x + (b.x - a.x) * 0.3 + 60; O.player.y = a.y + (b.y - a.y) * 0.3 + 60; O.stepN(2);   // well clear of the line
+      window.__calm(true); O.player.inv = 0; O.player.x = a.x + (b.x - a.x) * 0.3 + 60; O.player.y = a.y + (b.y - a.y) * 0.3 + 60; O.stepN(2);   // well clear of the line
       return { hp1, hp2: O.player.hp };
     });
     record(area, 'Bound Together: touching the line costs 1 heart (and standing clear of it costs nothing)', hit.hp1 === 2 && hit.hp2 === 2, JSON.stringify(hit));
@@ -1469,7 +1475,7 @@ async function editionsFlow() {
       const O = __overdue, a = O.tethers()[0].e, b = a.mate; a.stun = b.stun = 1e9; a.hp = a.maxHp = b.hp = b.maxHp = 1e9;
       O.player.x = a.x < O.W / 2 ? O.W - 40 : 40; O.player.y = a.y < O.H / 2 ? O.H - 40 : 40;
       b.x = a.x + (a.x < O.W / 2 ? 300 : -300); b.y = a.y;   // 300 px apart, held there
-      let at = -1; for (let i = 0, n = Math.ceil(3 / O.STEP); i < n && at < 0; i++) { O.stepN(1); if (!a.mate) at = (i + 1) * O.STEP; }
+      const used = window.__stepUntil(() => !a.mate, Math.ceil(3 / O.STEP), true), at = used < 0 ? -1 : used * O.STEP;
       return { at: +at.toFixed(2) };
     });
     record(area, 'Bound Together: the tether snaps after ~2 s stretched past 260 px', snap.at >= 1.9 && snap.at <= 2.2, JSON.stringify(snap));
@@ -1504,7 +1510,7 @@ async function editionsFlow() {
         O.puddles.length = 0; O.player.x = 120; O.player.y = O.H / 2; O.player.vx = O.player.vy = 0; O.player.inv = 9;
         O.drive(true); O.setBotInput({ x: 1, y: 0 });
         let t = 0;
-        while (t < 0.35) { if (withPuddles) { O.puddles.length = 0; for (let x = 100; x <= 400; x += 20) O.puddles.push({ x, y: O.player.y, t: 0 }); } O.stepN(1); t += O.STEP; }
+        while (t < 0.35) { window.__calm(); if (withPuddles) { O.puddles.length = 0; for (let x = 100; x <= 400; x += 20) O.puddles.push({ x, y: O.player.y, t: 0 }); } O.stepN(1); t += O.STEP; }
         O.setBotInput(null); O.drive(false);
         return O.player.x - 120;
       };
@@ -1673,7 +1679,7 @@ async function newPlayerFlow(name, opts) {
   const rect = (sel) => page.evaluate((sel) => { const r = document.querySelector(sel).getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; }, sel);
   const hit = (a, b) => a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b;
   // Wait until the beat's enemies are out (up to 6 s), then clear the beat and wait for the next one to start (or the guide to end).
-  const beatReady = (n) => page.waitForFunction((n) => __overdue.guide?.beat >= 0 && __overdue.enemies.length >= n, n, { timeout: 8000 }).catch(() => {});
+  const beatReady = (n, beat) => page.waitForFunction(([n, beat]) => __overdue.guide?.beat === beat && __overdue.enemies.length >= n, [n, beat], { timeout: 8000 }).catch(() => {});   // wait for THIS beat (not an earlier one's leftovers)
   const clearBeat = async () => {
     const from = await page.evaluate(() => __overdue.guide?.beat ?? -2);
     await page.evaluate(() => __overdue.killAll());
@@ -1691,15 +1697,15 @@ async function newPlayerFlow(name, opts) {
       const cv = await rect('canvas'), hudTL = { l: cv.l, t: cv.t, r: cv.l + 0.2 * cv.w, b: cv.t + 0.105 * cv.h };   // hearts + fines block, top left
       return sk.w > 0 && sk.l >= 0 && sk.r <= (await page.evaluate(() => innerWidth)) && !hit(sk, pa) && !hit(sk, hudTL);
     })());
-    await beatReady(1);
+    await beatReady(1, 0);
     const b1 = await page.evaluate(() => ({ beat: __overdue.guide.beat, n: __overdue.enemies.length, slow: __overdue.enemies.every((e) => e.speed < 70) }));
     await shot(page, `${name}-guide-1-move`);
     record(area, 'beat 1: a few slow bunnies, move prompt', b1.beat === 0 && b1.n >= 1 && b1.slow, JSON.stringify(b1));
-    await clearBeat(); await beatReady(1); await page.waitForTimeout(400);
+    await clearBeat(); await beatReady(1, 1); await page.waitForTimeout(400);
     const b2 = await page.evaluate(() => ({ beat: __overdue.guide?.beat, hl: document.querySelector('#btnDash').classList.contains('guide-hl'), n: __overdue.enemies.length }));
     await shot(page, `${name}-guide-2-dash`);
     record(area, 'beat 2: one charger, DASH button highlighted', b2.beat === 1 && b2.hl, JSON.stringify(b2));
-    await clearBeat(); await beatReady(3); await page.waitForTimeout(400);
+    await clearBeat(); await beatReady(3, 2); await page.waitForTimeout(400);
     const b3 = await page.evaluate(() => ({ beat: __overdue.guide?.beat, hl: document.querySelector('#btnShhh').classList.contains('guide-hl'), dashHl: document.querySelector('#btnDash').classList.contains('guide-hl'), n: __overdue.enemies.length }));
     await shot(page, `${name}-guide-3-shhh`);
     record(area, 'beat 3: a small crowd, SHHH highlighted (not DASH)', b3.beat === 2 && b3.hl && !b3.dashHl && b3.n >= 3, JSON.stringify(b3));

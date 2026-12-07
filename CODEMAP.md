@@ -77,6 +77,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/newplayer.test.js` | 87 | New-player help (v1.13.0): menu unlock rules from saves, the guided-room flag, the Survive room table. Pure rules, no DOM. |
 | `test/privacy-scan.test.js` | 39 |  |
 | `test/qa-stats.test.js` | 18 |  |
+| `test/qa-timing.test.js` | 29 | Ratchet: scripts/qa/run.mjs may not gain fixed-time waits. Fixed waits made QA flaky in v1.21.0, v1.21.2, v1.23.0 and v1.23.1 |
 | `test/readability.test.js` | 34 | v1.24.0 readability: enemies must be brighter than the floor they stand on (value hierarchy), every wing floor stays distinct, planks are flatter. |
 | `test/rooms.test.js` | 69 | Rooms +20% (v1.14.0): story grids are bigger, endless keeps the legacy grid, every shape stays valid at the new sizes. |
 | `test/runlog.test.js` | 70 | Run log (v1.14.0): record build, ring buffer, Share stats code. Pure rules, no DOM. |
@@ -84,7 +85,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/story-meta.test.js` | 375 | Story wings (C) + late-fee Renovations (A): pure rules, no DOM. |
 | `test/water-enemies.test.js` | 153 | Act II water enemies (v1.16.0 part B): eel surface/dive timer, boat drop cadence, spawn and movement only on water, endless/Act I untouched. Pure rules, no DOM. |
 | `test/water-rooms.test.js` | 48 | v1.17.1: water rooms leave room to dodge: >= 55% of cells walkable (shelves included), every walkway >= 3 cells wide. |
-| `scripts/qa/run.mjs` | 2208 | OVERDUE! QA suite: `npm run qa` (full) or `npm run qa -- --ci` (relaxed perf thresholds for slow CI runners). |
+| `scripts/qa/run.mjs` | 2214 | OVERDUE! QA suite: `npm run qa` (full) or `npm run qa -- --ci` (relaxed perf thresholds for slow CI runners). |
 | `scripts/build.mjs` | 50 | Bundles the game into ONE self-contained HTML file (dist/overdue.html) plus dist/version.json. |
 | `scripts/serve.mjs` | 20 | Zero-dependency static server for local play: `npm run dev` then open http://localhost:5173 |
 | `scripts/codemap.mjs` | 114 | Generates CODEMAP.md: a token-cheap index of the code, so a session (person or AI) can jump straight |
@@ -443,6 +444,11 @@ ENEMY_TYPES:5 · isBossWave:16 · baseBudget:19 · waveBudget:21 · composeWave:
 - 12: median ignores one outlier sample
 - 15: spread reports min / median / max
 
+## test/qa-timing.test.js
+
+- 18: QA harness gains no new fixed waits (use stepUntil / __stepUntil / waitForFunction on a state)
+- 26: countUnmarked ignores lines marked fixed-wait ok
+
 ## test/readability.test.js
 
 - 17: planks are 30% flatter, same mean
@@ -530,7 +536,7 @@ ENEMY_TYPES:5 · isBossWave:16 · baseBudget:19 · waveBudget:21 · composeWave:
 
 ## scripts/qa/run.mjs
 
-results:33 · record:34 · want:38 · recorder:40 · pool:42 · sh:45 · TYPES:61 · TARGETS:71 · FULL_TARGETS:84 · FILL_JS:87 · TITLE_FIT_JS:88 · shot:100 · PINNED_CHECK:108 · FIT_CHECK:143 · RETURNING_SAVE:169 · TITLE_MENUS_JS:175 · screensFlow:179 · menusFlow:725 · PORTRAIT_DEVICES:910 · portraitRotatedFlow:914 · ROTATIONS:1000 · rotationFlow:1005 · shapesFlow:1035 · act2Flow:1064 · harbourFlow:1302 · editionsFlow:1340 · statusFlow:1541 · readabilityFlow:1574 · lookFeelFlow:1586 · newPlayerFlow:1664 · newPerksFlow:1759 · steadyContext:1832 · basicsFlow:1850 · perfSample:2072 · perfDetail:2080 · perfChecks:2086 · md:2195
+results:34 · record:35 · want:39 · recorder:41 · pool:43 · sh:46 · TYPES:62 · TARGETS:72 · FULL_TARGETS:85 · FILL_JS:88 · TITLE_FIT_JS:89 · shot:101 · PINNED_CHECK:109 · FIT_CHECK:144 · RETURNING_SAVE:170 · TITLE_MENUS_JS:176 · screensFlow:180 · menusFlow:728 · PORTRAIT_DEVICES:913 · portraitRotatedFlow:917 · ROTATIONS:1003 · rotationFlow:1008 · shapesFlow:1038 · act2Flow:1067 · harbourFlow:1305 · editionsFlow:1344 · statusFlow:1547 · readabilityFlow:1580 · lookFeelFlow:1592 · newPlayerFlow:1670 · newPerksFlow:1765 · steadyContext:1838 · basicsFlow:1856 · perfSample:2078 · perfDetail:2086 · perfChecks:2092 · md:2201
 
 ## scripts/build.mjs
 
