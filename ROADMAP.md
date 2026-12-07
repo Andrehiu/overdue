@@ -70,6 +70,7 @@ Coder sessions are tagged `overdue-coder` and titled `Overdue · v<version> <top
 ## Decisions (newest first)
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-07 | 1.25.0 atmosphere = mock option B (warm reading room), experience-first: 5 items in priority order (sconces, bob/squash, dash trail, elite gold rim, dust ≤ 5), each dropped rather than shipped rough; handoff `docs/handoffs/1.25.0-atmosphere.md`, starts after 1.24.1 is live. | Owner |
 | 2026-12-07 | Code cleanup option B: one targeted split of src/main.js (3,804 lines) into draw/HUD/orbit modules, no behaviour change, after 1.24.0 ships and before 1.25.0 (release 1.24.1); every handoff deletes dead code it touches; decision review checks files past ~4,000 lines. No routine cleanup sessions. | Owner: main.js +8% in 11 days; graphics releases 2–3 edit its draw code |
 | 2026-12-07 | 1.23.0: keep Trilogy extras at 80% (option A), ship. | Owner |
 | 2026-12-06 | 1.23.0 = option B of planning 11: Trilogy extra books deal 80% (range 70–90, falloff stays 0.7); Orbit base 1.25→1.75 + ring 70/80/90; Elemental ink stacks up to 3 + zaps ×1.5. Applies in endless (Hall of Fame less comparable). Targets W10 no-reno: Combo 75–85, Orbit/Elemental ≥ 50, Crit/Rate ±8. | Owner. Number-only buffs (1.19.1) left Elemental at 0%: status scales off a weak hit, so it needs stacking |
