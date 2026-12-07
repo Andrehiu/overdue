@@ -36,6 +36,10 @@ message says "You are a coder session"; every other session is a planner.
   past ~4,000 lines or clearly dead code gets one targeted cleanup coder, never routine cleanup sessions. (Owner, 2026-12-07.)
 - An ask the owner hasn't answered after 2 replies goes into ROADMAP "Parked asks" with the trigger that revives it; don't
   repeat it before that trigger (owner prefers no repeated asks; the player-signal ask repeated for a week). (Owner, 2026-12-07.)
+- Start the tester as soon as the game code is final; a merge that touches only QA or docs never blocks it. (Owner, 2026-12-07.)
+- Estimate from `docs/retro.md`, not gut: small well-scoped releases take ~30–45 min of coder time, design-heavy ones several rounds.
+- Every status table to the owner has a "Running now" row: session names + start time, or "nothing; waiting on X".
+- QA-only changes (scripts/qa, test/, no game code, no version bump) ship on 2 green CI runs of the branch.
 - Handoffs that extend a list (wings, enemies, perks) add: "search for hard-coded limits (e.g. a literal 15) before adding the entry".
   Borderline balance builds run 100 bot runs, not 40 (Orbit swung 23 pts at 40 runs on identical code). (Owner, 2026-12-06, A/B.)
 - Releases that touch the same files run **one at a time** (parallel ones cost a rebase plus a second test). Balance-bot
