@@ -1383,7 +1383,7 @@ async function editionsFlow() {
       const copies = O.enemies.filter((x) => !known.has(x) && x.copy && !x.dead);   // only the copies THIS kill made
       const ok = copies.length === 2 && copies.every((c) => !c.edition && !c.elite && Math.abs(c.r - r0 * 0.6) < 0.2 && c.maxHp === Math.max(1, Math.round(max * 0.3)));
       for (const c of copies) O.damageEnemy(c, 9999, 0, 0, false);
-      return { ok, before, after: O.enemies.filter((x) => !x.dead).length, copiesLeft: O.enemies.filter((x) => x.copy && !x.dead).length };
+      return { ok, before, after: O.enemies.filter((x) => !x.dead).length, copiesLeft: copies.filter((x) => !x.dead).length };   // only this kill's copies: the room may already hold copies from earlier splits
     });
     record(area, 'Annotated: 2 copies at 60% size / 30% HP, no Edition; killing a copy splits nothing', sp.ok && sp.copiesLeft === 0, JSON.stringify(sp));
   }
