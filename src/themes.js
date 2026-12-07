@@ -17,7 +17,7 @@ export const THEMES = {
     floor: { kind: 'planks' },                       // per-wing hue/rug still come from the wing
     shelf: { shadow: '#4a2f18', body: '#5b3a1e', top: '#86592f', face: '#1c1008', faceLine: 'rgba(255,220,170,0.12)', inside: '#140b05', end: '#8a6a3a', rim: '#8a5a2b' },
     books: BOOKS_WARM,
-    lamp: { base: '#2b1d10', bulb: '#ffd27a', glow: 'rgba(255,190,90,0.6)' },
+    lamp: { base: '#2b1d10', bulb: '#ffd27a', glow: 'rgba(255,190,90,0.6)', brass: '#b8893a', brassHi: '#e3bd68', halo: 'rgba(255,200,110,0.34)' },
     wall: '#120b06',
   },
   2: {
@@ -27,7 +27,7 @@ export const THEMES = {
       water: { deep: '#06222b', mid: '#0b3a46', ripple: 'rgba(150,225,235,0.2)', glint: 'rgba(190,240,245,0.5)', edge: '#0c141a', lip: '#6a6e74', lipIn: '#44484d', foam: 'rgba(190,240,245,0.24)' } },
     shelf: { shadow: '#2a3238', body: '#434e55', top: '#7d8c95', face: '#161c20', faceLine: 'rgba(190,225,240,0.12)', inside: '#0c1114', end: '#7d8c95', rim: '#6e7f89' },
     books: BOOKS_COOL,
-    lamp: { base: '#1b2a30', bulb: '#d6f6ff', glow: 'rgba(130,215,235,0.55)' },
+    lamp: { base: '#1b2a30', bulb: '#d6f6ff', glow: 'rgba(130,215,235,0.55)', brass: '#a58a4c', brassHi: '#d9c183', halo: 'rgba(170,225,235,0.3)' },
     wall: '#070d10',
   },
 };

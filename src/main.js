@@ -1274,7 +1274,7 @@ function updatePlayer(dt) {
   if (p.dashT > 0) {
     p.dashT -= dt;
     p.vx = p.dx * stats.speed * 3.3; p.vy = p.dy * stats.speed * 3.3;
-    p.trail.push({ x: p.x, y: p.y, a: p.aim, life: 0.25 });
+    if (settings.motion && (!p.trail.length || p.trail[p.trail.length - 1].life <= 0.10)) p.trail.push({ x: p.x, y: p.y, a: p.aim, life: 0.15 });   // v1.25.0: ~3 copies over 0.15 s, off with reduced motion
     if (stats.dashDamage) {
       for (const e of enemies) {
         if (e.dead || p.dashHits.has(e) || Math.hypot(e.x - p.x, e.y - p.y) > e.r + p.r + 6) continue;

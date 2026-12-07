@@ -85,7 +85,7 @@ function outlineOf(c, color, grow = 2.5) {
   g.globalCompositeOperation = 'source-in'; g.fillStyle = color; g.fillRect(0, 0, o.width, o.height);
   return o;
 }
-const goldOf = (c) => c._g || (c._g = outlineOf(c, GOLD));
+const goldOf = (c) => c._g || (c._g = outlineOf(c, GOLD, 2));   // v1.25.0: thin 2 px gold rim (was 2.5 px, pulsing, plus a halo)
 const redOf = (c) => c._r || (c._r = outlineOf(c, RED));
 function put(ctx, c, s = 1) { ctx.drawImage(c, -c.half * s, -c.half * s, c.half * 2 * s, c.half * 2 * s); }
 
@@ -312,12 +312,23 @@ function setFor(type, elite) {
 function bodyWithOutline(ctx, c, e, flash, warn) {
   if (e.elite) {
     const o = warn ? redOf(c) : goldOf(c);
-    ctx.globalAlpha = warn ? 0.95 : 0.8 + Math.sin(e.t * 5) * 0.12;
+    ctx.globalAlpha = warn ? 0.95 : 0.9;
     put(ctx, o, warn ? 1 + Math.sin(e.t * 40) * (1.5 / o.half) : 1);
     ctx.globalAlpha = 1;
   }
   put(ctx, flash ? white(c) : c);
 }
+
+/**
+ * v1.25.0 walk bob for the types with no motion of their own (patron, worm head): 2 frames at 8 Hz, 1.5 px up and a 5% squash.
+ * `e._bs` is how fast the enemy actually moved over its last sim step; stunned, frozen, dead or reduced-motion enemies stay still. Drawing only: hitboxes never move.
+ */
+function bobOf(e, env) {
+  if (!env.motion || e.dead || e.stun > 0 || e.frozenT > 0) return 0;
+  if (e._bt !== e.t) { const dt = e.t - (e._bt ?? e.t); e._bs = dt > 0 ? Math.hypot(e.x - (e._bx ?? e.x), e.y - (e._by ?? e.y)) / dt : 0; e._bt = e.t; e._bx = e.x; e._by = e.y; }
+  return e._bs > 12 && Math.floor(e.t * 8) % 2 ? 1 : 0;
+}
+const BOB_UP = 1.5, BOB_SQUASH = 0.05;
 
 /** Bunny hop height (px, negative = up). */
 const hopY = (e) => -Math.abs(Math.sin(e.t * 9)) * 4;
@@ -351,6 +362,8 @@ export function drawEnemy(ctx, e, env) {
   if (e.vs > 1) ctx.scale(e.vs, e.vs);   // story rooms: 20% bigger (hitbox scaled in main.js)
   if (e.size) ctx.scale(e.size, e.size);   // Annotated copies: 60% size (hitbox scaled in main.js)
   if (e.stun > 0) ctx.rotate(Math.sin(e.t * 20) * 0.15);
+  const bob = type === 'patron' || type === 'worm' ? bobOf(e, env) : 0;
+  if (bob) { lift = -BOB_UP; ctx.translate(0, lift); ctx.scale(1 - BOB_SQUASH, 1 + BOB_SQUASH); }   // rotation inside the cases (patron look, worm heading) stays untouched
   switch (type) {
     case 'bunny':
       lift = hopY(e); ctx.translate(0, lift);
@@ -364,7 +377,7 @@ export function drawEnemy(ctx, e, env) {
     case 'patron': {
       const ch = e.atkT < 0.5 ? (0.5 - e.atkT) / 0.5 : 0; // 0..1 charge-up before the shout
       ctx.rotate(look);
-      if (e.elite) { ctx.globalAlpha = warn ? 0.95 : 0.8 + Math.sin(e.t * 5) * 0.12; put(ctx, warn ? redOf(set.body) : goldOf(set.body)); ctx.globalAlpha = 1; }
+      if (e.elite) { ctx.globalAlpha = warn ? 0.95 : 0.9; put(ctx, warn ? redOf(set.body) : goldOf(set.body)); ctx.globalAlpha = 1; }
       ctx.save();
       ctx.rotate(Math.sin(e.t * 8) * 0.1);
       put(ctx, flash ? white(set.shoulders) : set.shoulders);

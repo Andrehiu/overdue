@@ -104,13 +104,28 @@ export function buildBackground() {
     }
     g.strokeStyle = theme.shelf.rim; g.lineWidth = 1.5; g.strokeRect(s.x + 0.75, s.y + 0.75, s.w - 1.5, s.h - 1.5);
   }
-  // Reading lamps in the corners (also light sources)
-  for (const [x, y] of LAMPS) {
-    g.fillStyle = theme.lamp.base; g.beginPath(); g.arc(x, y, 12, 0, TAU); g.fill();
-    g.fillStyle = theme.lamp.bulb; g.beginPath(); g.arc(x, y, 7, 0, TAU); g.fill();
-  }
+  // v1.25.0: brass wall sconces (were flat yellow discs that read as pickups). Pools and lighting are unchanged: only the fixture is drawn.
+  for (const [x, y] of LAMPS) drawSconce(g, x, y, theme.lamp);
   // Walls
   g.strokeStyle = theme.wall; g.lineWidth = 10; g.strokeRect(0, 0, W, H);
+}
+
+/** A brass sconce on the wall: backplate, arm, flared shade, a warm bulb at the open end and a small halo. Faces into the room. Baked into the background. */
+function drawSconce(g, x, y, lamp) {
+  const dx = W / 2 - x, dy = H / 2 - y;
+  const a = Math.abs(dx) / W > Math.abs(dy) / H ? (dx > 0 ? 0 : Math.PI) : (dy > 0 ? Math.PI / 2 : -Math.PI / 2);
+  g.save(); g.translate(x, y); g.rotate(a);
+  const halo = g.createRadialGradient(8, 0, 0, 8, 0, 30);
+  halo.addColorStop(0, lamp.halo); halo.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = halo; g.beginPath(); g.arc(8, 0, 30, 0, TAU); g.fill();
+  g.lineJoin = 'round'; g.lineWidth = 1.5; g.strokeStyle = lamp.base;
+  g.fillStyle = lamp.brass; g.beginPath(); g.rect(-19, -8, 8, 16); g.fill(); g.stroke();   // backplate on the wall
+  g.fillStyle = lamp.brassHi; g.fillRect(-18, -7, 1.5, 14);
+  g.fillStyle = lamp.brass; g.fillRect(-11, -2, 7, 4);                                       // arm
+  g.beginPath(); g.moveTo(-5, -4); g.lineTo(7, -9); g.lineTo(7, 9); g.lineTo(-5, 4); g.closePath(); g.fill(); g.stroke();   // flared shade
+  g.fillStyle = lamp.brassHi; g.beginPath(); g.moveTo(-4, -3.2); g.lineTo(6, -7.6); g.lineTo(6, -5.6); g.lineTo(-4, -1.6); g.closePath(); g.fill();
+  g.fillStyle = lamp.bulb; g.beginPath(); g.ellipse(7, 0, 2.6, 7.4, 0, 0, TAU); g.fill();    // warm light at the open end (not a round disc)
+  g.restore();
 }
 
 /** Act II floor: dark flagstones with mortar lines and a few cracks. Own RNG calls only run for Act II, so Act I's background is untouched. */
@@ -245,14 +260,12 @@ function renderLights() {
   ctx.globalCompositeOperation = 'lighter';
   const G = (x, y, r, c, a) => { ctx.globalAlpha = a; ctx.drawImage(glowSprite(c), x - r, y - r, r * 2, r * 2); };
   const lampGlow = themeOf(game.mode === 'story' ? wingDef().act : 1).lamp.glow;
-  for (const [x, y] of LAMPS) G(x, y, 90, lampGlow, 0.5);
+  for (const [x, y] of LAMPS) { G(x, y, 90, lampGlow, 0.5); G(x, y, 42, lampGlow, 0.22); }   // v1.25.0: the pool is a little warmer at its centre
   const bookGlow = books.length > 24 ? 0.25 : 0.45;
   for (let i = 0; i < books.length && i < 24; i++) G(books[i].x, books[i].y, 22, books[i].color, bookGlow);
   for (const h of hazards) G(h.x, h.y, 18, 'rgba(255,80,80,1)', 0.6);
   for (const f of flashes) if (f.color) G(f.x, f.y, f.r * 0.6, f.color, 0.4 * (f.life / f.max));
   if (game.boss) G(game.boss.x, game.boss.y, 120, game.boss.glow || 'rgba(120,70,255,1)', 0.35);
-  let eliteGlows = 0;
-  for (const e of enemies) if (e.elite && eliteGlows++ < 12) G(e.x, e.y, e.r * 2.4, 'rgba(255,200,60,1)', 0.35);
   ctx.globalAlpha = 1;
   ctx.globalCompositeOperation = 'source-over';
 }
@@ -274,6 +287,7 @@ export function render() {
   for (const t of telegraphs) drawTelegraph(t);
   for (const k of pickups) drawPickup(k);
   for (const s of puddles) drawPuddle(s);   // floor decals: under every enemy, the player and the lighting (v1.22.0)
+  if (player.trail.length) drawDashTrail();
   for (const e of enemies) { if (isWaterType(e.type)) continue; const k = shadowK(e); ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(e.x + 2, e.y + e.r * 0.8, e.r * 0.75 * k, e.r * 0.32 * k, 0, 0, TAU); ctx.fill(); }
   drawWorms(ctx, enemies);
   for (let i = enemies.length - 1; i >= 0; i--) drawEnemy(enemies[i]);
@@ -291,6 +305,7 @@ export function render() {
   drawParticles();
 
   if (settings.lights) renderLights();
+  if (settings.lights && settings.motion && game.state !== 'gameover') drawMotes();   // above the dark overlay: they sit in the lamp pools
   // Damp puddles are on the floor layer (drawn before the enemies); Bound Together tethers are hazards, so above the dark overlay like the stamps
   for (const e of enemies) if (e.lead && tethered(e)) drawTether(e, e.mate);
   for (const s of stamps) drawStamp(s);   // above the dark overlay on purpose: a hazard must read at a glance (lighting itself unchanged)
@@ -376,12 +391,38 @@ function drawBook(x, y, rot, color, scale) {
   ctx.restore();
 }
 
+/** v1.25.0 dash trail: up to 3 fading cardigan-coloured copies (alpha <= 0.3), drawn under the enemies so it never hides one. Off with reduced motion (nothing is pushed). */
+function drawDashTrail() {
+  const gs = touch.enabled ? 1.3 : 1;
+  ctx.fillStyle = '#2bb3a3';
+  for (const t of player.trail) {
+    ctx.globalAlpha = 0.3 * clamp(t.life / 0.15, 0, 1);
+    ctx.save(); ctx.translate(t.x, t.y); ctx.rotate(t.a); ctx.scale(gs, gs);
+    ctx.beginPath(); ctx.ellipse(0, 0, 10, 13, 0, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+  ctx.globalAlpha = 1;
+}
+
+// v1.25.0 dust motes: 5 per lamp pool, 1-2 px, ~25% alpha, drifting slowly. Positions are a pure function of time (no allocation, no state).
+const MOTES = 5;
+function drawMotes() {
+  const t = game.time;
+  ctx.fillStyle = 'rgba(255,236,196,0.25)';
+  for (let li = 0; li < LAMPS.length; li++) {
+    const lx = LAMPS[li][0], ly = LAMPS[li][1];
+    for (let m = 0; m < MOTES; m++) {
+      const k = li * 7 + m * 13 + 1;                       // fixed per-mote seed
+      const a = k * 2.399 + t * (0.05 + (k % 5) * 0.012);   // orbit angle, ~0.05-0.1 rad/s
+      const r = 30 + (k * 37 % 90) + Math.sin(t * 0.3 + k) * 8;
+      const sz = 1 + (k % 2);
+      ctx.fillRect(lx + Math.cos(a) * r, ly + Math.sin(a) * r * 0.8 + Math.sin(t * 0.4 + k * 1.7) * 6, sz, sz);
+    }
+  }
+}
+
 function drawPlayer() {
   const p = player;
-  for (const t of p.trail) {
-    ctx.globalAlpha = t.life * 1.6;
-    ctx.fillStyle = '#9be7dc'; ctx.beginPath(); ctx.arc(t.x, t.y, p.r, 0, TAU); ctx.fill();
-  }
   ctx.globalAlpha = p.inv > 0 && Math.floor(game.time * 18) % 2 ? 0.35 : 1;
   ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.beginPath(); ctx.ellipse(p.x + 3, p.y + 10, 12, 5, 0, 0, TAU); ctx.fill();
   if (p.inZone) { ctx.fillStyle = 'rgba(255,140,60,0.25)'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r + 12 + Math.sin(game.time * 20) * 2, 0, TAU); ctx.fill(); }
@@ -430,7 +471,7 @@ function rim(r, a = 0.55) {
 
 function drawEnemy(e) {
   // every enemy but the boss is drawn by src/enemy-art.js
-  if (e.type !== 'boss') return drawArtEnemy(ctx, e, { player, playing: game.state === 'playing' });
+  if (e.type !== 'boss') return drawArtEnemy(ctx, e, { player, playing: game.state === 'playing', motion: settings.motion });
   const look = Math.atan2(player.y - e.y, player.x - e.x);
   ctx.save(); ctx.translate(e.x, e.y);
   if (e.vs !== 1) ctx.scale(e.vs, e.vs);

@@ -40,7 +40,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/catalogue.js` | 140 | Built-in book catalogue: the titles you throw and the authors bosses are named after. |
 | `src/doors.js` | 96 | Story doors: after most rooms you pick the next room from 2 doors. Pure module (no DOM) so it is unit-tested. |
 | `src/editions.js` | 166 | Editions (v1.21.0; Hardback, Bound Together and Damp v1.22.0): a twist on an existing enemy, shown by a badge. Story mode only. Pure module (no DOM), unit-tested in test/editions.test.js. |
-| `src/enemy-art.js` | 569 | Enemy art (v1.12.0): every enemy except the boss is drawn here. Look "Blend": library characters (own face per type) |
+| `src/enemy-art.js` | 582 | Enemy art (v1.12.0): every enemy except the boss is drawn here. Look "Blend": library characters (own face per type) |
 | `src/falloff.js` | 15 | v1.19.0 hit falloff: every bounce and every pierce makes that book hit softer, so |
 | `src/flowfield.js` | 114 | Dijkstra flow field: one search from the player gives every enemy a path around the shelves. |
 | `src/harbour.js` | 149 | The Harbourmaster (v1.17.0): the wing-15 boss. A huge folded-paper flagship that sails in two water channels along the top and bottom walls. |
@@ -49,7 +49,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/meta.js` | 143 | Late fees: permanent progression between runs. Pure module (no DOM) so it is unit-tested. |
 | `src/newplayer.js` | 95 | New-player help (v1.13.0): which menus a player has earned, and the scripted first room. Pure module (no DOM), unit-tested. |
 | `src/palette.js` | 60 | Projectile colours. Pure module (no DOM), unit-tested. |
-| `src/render.js` | 861 | Rendering: the background, lighting, every draw* function, the HUD and touch controls. Reads state.js; changes nothing in the game. |
+| `src/render.js` | 902 | Rendering: the background, lighting, every draw* function, the HUD and touch controls. Reads state.js; changes nothing in the game. |
 | `src/runlog.js` | 103 | Run log (v1.14.0): one compact record per finished run, kept on this phone, plus the "Share stats" code. |
 | `src/screens.js` | 552 | DOM screens: menus, settings, Renovations shop, story map, backup codes, leaderboard, game over. |
 | `src/state.js` | 133 | Shared game state: the world (game, player, arena, entity lists), the canvas handles and the saved-data stores. |
@@ -85,7 +85,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/story-meta.test.js` | 375 | Story wings (C) + late-fee Renovations (A): pure rules, no DOM. |
 | `test/water-enemies.test.js` | 153 | Act II water enemies (v1.16.0 part B): eel surface/dive timer, boat drop cadence, spawn and movement only on water, endless/Act I untouched. Pure rules, no DOM. |
 | `test/water-rooms.test.js` | 48 | v1.17.1: water rooms leave room to dodge: >= 55% of cells walkable (shelves included), every walkway >= 3 cells wide. |
-| `scripts/qa/run.mjs` | 2217 | OVERDUE! QA suite: `npm run qa` (full) or `npm run qa -- --ci` (relaxed perf thresholds for slow CI runners). |
+| `scripts/qa/run.mjs` | 2230 | OVERDUE! QA suite: `npm run qa` (full) or `npm run qa -- --ci` (relaxed perf thresholds for slow CI runners). |
 | `scripts/build.mjs` | 50 | Bundles the game into ONE self-contained HTML file (dist/overdue.html) plus dist/version.json. |
 | `scripts/serve.mjs` | 20 | Zero-dependency static server for local play: `npm run dev` then open http://localhost:5173 |
 | `scripts/codemap.mjs` | 114 | Generates CODEMAP.md: a token-cheap index of the code, so a session (person or AI) can jump straight |
@@ -132,7 +132,7 @@ ELIGIBLE:7 · isEligible:8 · editionCost:12 · editionRate:16 · EDITIONS:18 ·
 
 ## src/enemy-art.js
 
-lift:19 · COL:28 · GOLD_TYPES:39 · BURST:42 · cache:49 · canvas:50 · spr:57 · tint:70 · white:76 · outlineOf:78 · goldOf:88 · redOf:89 · put:90 · shape:94 · circ:99 · ell:100 · dot:101 · bead:104 · bunnyBody:109 · eelBody:129 · eelFin:144 · boatBody:150 · noticeBody:160 · patronShoulders:179 · patronHead:184 · patronPhone:199 · wormHead:206 · wormRad:219 · golemStack:222 · coinBody:237 · coinFace:242 · crownSprite:248 · setFor:258 · bodyWithOutline:312 · hopY:323 · shadowK:325 · rippleOf:334 · depthOf:337 · isHead:338 · drawEnemy:341 · BADGE:447 · GLYPH:448 · PIP_X:456 · pieStep:458 · badgeSprite:459 · drawBadge:478 · puddleSprite:489 · drawWorms:498 · drawHarbourmaster:533
+lift:19 · COL:28 · GOLD_TYPES:39 · BURST:42 · cache:49 · canvas:50 · spr:57 · tint:70 · white:76 · outlineOf:78 · goldOf:88 · redOf:89 · put:90 · shape:94 · circ:99 · ell:100 · dot:101 · bead:104 · bunnyBody:109 · eelBody:129 · eelFin:144 · boatBody:150 · noticeBody:160 · patronShoulders:179 · patronHead:184 · patronPhone:199 · wormHead:206 · wormRad:219 · golemStack:222 · coinBody:237 · coinFace:242 · crownSprite:248 · setFor:258 · bodyWithOutline:312 · bobOf:326 · hopY:334 · shadowK:336 · rippleOf:345 · depthOf:348 · isHead:349 · drawEnemy:352 · BADGE:460 · GLYPH:461 · PIP_X:469 · pieStep:471 · badgeSprite:472 · drawBadge:491 · puddleSprite:502 · drawWorms:511 · drawHarbourmaster:546
 
 ## src/falloff.js
 
@@ -180,10 +180,10 @@ PLAYER:7 · ENEMY:30 · hueOf:33 · isEnemyHue:42 · bookLook:53
 
 ## src/render.js
 
-- **Background and lighting** (18–259): buildBackground:23 · drawFlagstones:117 · drawWater:135 · waterTile:147 · drawWaterLive:148 · lampPositions:187 · resetLights:194 · lightSprite:204 · glowCache:210 · glowSprite:211 · renderLights:220
-- **The frame: render() draws one frame, then the things it draws** (260–603): render:263 · drawThrownBook:322 · drawCat:356 · drawBook:371 · drawPlayer:379 · rim:426 · drawEnemy:431 · drawBoss:444 · drawHarbourTells:479 · TETHER_DASH:497 · drawTether:499 · drawPuddle:511 · drawStamp:518 · drawTelegraph:527 · drawPickup:535 · hazardSprite:548 · drawHazards:556 · drawRing:573 · drawParticles:580 · heartPath:594
-- **HUD, touch controls and text** (604–788): FONT:607 · txt:608 · drawHUD:614 · drawSurviveTimer:695 · drawGuidePrompt:712 · cooldown:725 · btnCache:741 · setTouchButton:742 · drawCrosshair:754 · drawStick:763 · aimStickShown:771 · drawAimStick:776
-- **Status marks and hit feedback (their state lives in state.js; main.js updates it)** (789–861): statusSprites:792 · statusSprite:794 · drawStatus:813 · drawZaps:834 · drawHitFx:846
+- **Background and lighting** (18–272): buildBackground:23 · drawSconce:114 · drawFlagstones:132 · drawWater:150 · waterTile:162 · drawWaterLive:163 · lampPositions:202 · resetLights:209 · lightSprite:219 · glowCache:225 · glowSprite:226 · renderLights:235
+- **The frame: render() draws one frame, then the things it draws** (273–644): render:276 · drawThrownBook:337 · drawCat:371 · drawBook:386 · drawDashTrail:395 · drawMotes:409 · drawPlayer:424 · rim:467 · drawEnemy:472 · drawBoss:485 · drawHarbourTells:520 · TETHER_DASH:538 · drawTether:540 · drawPuddle:552 · drawStamp:559 · drawTelegraph:568 · drawPickup:576 · hazardSprite:589 · drawHazards:597 · drawRing:614 · drawParticles:621 · heartPath:635
+- **HUD, touch controls and text** (645–829): FONT:648 · txt:649 · drawHUD:655 · drawSurviveTimer:736 · drawGuidePrompt:753 · cooldown:766 · btnCache:782 · setTouchButton:783 · drawCrosshair:795 · drawStick:804 · aimStickShown:812 · drawAimStick:817
+- **Status marks and hit feedback (their state lives in state.js; main.js updates it)** (830–902): statusSprites:833 · statusSprite:835 · drawStatus:854 · drawZaps:875 · drawHitFx:887
 
 ## src/runlog.js
 
@@ -537,7 +537,7 @@ ENEMY_TYPES:5 · isBossWave:16 · baseBudget:19 · waveBudget:21 · composeWave:
 
 ## scripts/qa/run.mjs
 
-results:34 · record:35 · want:39 · recorder:41 · pool:43 · sh:46 · TYPES:62 · TARGETS:72 · FULL_TARGETS:85 · FILL_JS:88 · TITLE_FIT_JS:89 · shot:101 · PINNED_CHECK:109 · FIT_CHECK:144 · RETURNING_SAVE:170 · TITLE_MENUS_JS:176 · screensFlow:180 · menusFlow:728 · PORTRAIT_DEVICES:913 · portraitRotatedFlow:917 · ROTATIONS:1003 · rotationFlow:1008 · shapesFlow:1038 · act2Flow:1067 · harbourFlow:1305 · editionsFlow:1344 · statusFlow:1549 · readabilityFlow:1582 · lookFeelFlow:1594 · newPlayerFlow:1672 · newPerksFlow:1767 · steadyContext:1841 · basicsFlow:1859 · perfSample:2081 · perfDetail:2089 · perfChecks:2095 · md:2204
+results:35 · record:36 · want:40 · recorder:42 · pool:44 · sh:47 · TYPES:63 · TARGETS:73 · FULL_TARGETS:86 · FILL_JS:89 · TITLE_FIT_JS:90 · shot:102 · PINNED_CHECK:110 · FIT_CHECK:145 · RETURNING_SAVE:171 · TITLE_MENUS_JS:177 · screensFlow:181 · menusFlow:729 · PORTRAIT_DEVICES:914 · portraitRotatedFlow:918 · ROTATIONS:1004 · rotationFlow:1009 · shapesFlow:1039 · act2Flow:1068 · harbourFlow:1306 · editionsFlow:1345 · statusFlow:1550 · readabilityFlow:1583 · atmosphereFlow:1595 · lookFeelFlow:1606 · newPlayerFlow:1684 · newPerksFlow:1779 · steadyContext:1853 · basicsFlow:1871 · perfSample:2094 · perfDetail:2102 · perfChecks:2108 · md:2217
 
 ## scripts/build.mjs
 
