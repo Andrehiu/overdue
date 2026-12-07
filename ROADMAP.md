@@ -62,6 +62,11 @@ Coder sessions are tagged `overdue-coder` and titled `Overdue · v<version> <top
   (1.19.1: 72 vs 57) → SOP proposal: borderline builds use 100 runs, or compare wings with the same seeds in one run.
 - Caveat: one sample per arm, on a task with no design choices; pstack's design steps (architect, interrogate) were never exercised.
 
+## Parked asks (don't repeat before the trigger)
+| Ask | Parked | Revive when |
+|---|---|---|
+| Players' words / Share stats codes on "repetitive" | 2026-12-07 (owner chose B over A) | Before starting wings 17–20, or the owner brings feedback |
+
 ## Decisions (newest first)
 | Date | Decision | Why |
 |---|---|---|

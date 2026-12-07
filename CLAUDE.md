@@ -34,6 +34,8 @@ message says "You are a coder session"; every other session is a planner.
   refused push). Delete a scheduled check once its report arrives. (Owner, 2026-11-29.)
 - Every coder handoff says "delete dead code in the lines you touch; no unrelated refactors". Decision reviews also check file size: a file
   past ~4,000 lines or clearly dead code gets one targeted cleanup coder, never routine cleanup sessions. (Owner, 2026-12-07.)
+- An ask the owner hasn't answered after 2 replies goes into ROADMAP "Parked asks" with the trigger that revives it; don't
+  repeat it before that trigger (owner prefers no repeated asks; the player-signal ask repeated for a week). (Owner, 2026-12-07.)
 - Handoffs that extend a list (wings, enemies, perks) add: "search for hard-coded limits (e.g. a literal 15) before adding the entry".
   Borderline balance builds run 100 bot runs, not 40 (Orbit swung 23 pts at 40 runs on identical code). (Owner, 2026-12-06, A/B.)
 - Releases that touch the same files run **one at a time** (parallel ones cost a rebase plus a second test). Balance-bot
@@ -115,6 +117,7 @@ npm run build   # dist/overdue.html (single file) + dist/version.json; this is e
 | Late boss ran at 0.4x speed (hit-stop chained on every hit) | Perf budget (median of 5 samples): wave-15 boss with a stacked build ≥ 0.85x speed and game update ≤ 4 ms/frame; ≥ 50 fps fails only with a GPU, else ⚠️ warning (software raster swings 35-59 fps) |
 | A privacy scan checked files but not commit messages | QA scans files *and* commit messages |
 | Flow-field heap compared float64 keys to a Float32Array | Pure logic stays in pure modules with unit tests |
+| QA checks with fixed waits flaked in CI (1.21.0, 1.21.2, 1.23.0) | QA waits use the step-until helper; `test/qa-timing.test.js` fails on a new unmarked fixed wait (from 1.23.1) |
 
 ## Privacy and security
 - Never put the owner's personal details (email, full name) in code, docs or commit messages.
