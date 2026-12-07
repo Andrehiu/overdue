@@ -1,6 +1,7 @@
 # CLAUDE.md: how to work on OVERDUE!
 
-Claude Code reads this file automatically at the start of every session. Follow it. If a rule here
+Claude Code reads this file automatically at the start of every session. Follow it. Follows **dev-sop v1.0**
+(https://github.com/Andrehiu/dev-sop/blob/main/SOP.md); the rules below are Overdue's own and win for this project. If a rule here
 conflicts with a request, ask the owner, don't silently pick one.
 
 ## What this is
@@ -11,23 +12,17 @@ GitHub Pages: https://andrehiu.github.io/overdue/ (auto-deployed from `main`). S
 Every session is either a **planner** or a **coder**. A session is a coder only if its system prompt or first
 message says "You are a coder session"; every other session is a planner.
 
-**Planner (default):**
-- Reads **`ROADMAP.md`** right after this file, and keeps it current (decisions, plan status, parked ideas).
-  Saves each coder prompt in `docs/handoffs/<version>-<topic>.md`.
-- Talks with the owner: ideas, design, priorities, reviewing results. **Never edits game code** (`src/`, `index.html`,
-  `test/`, `scripts/`). It may edit docs only (CLAUDE.md, README.md, TESTING.md, ROADMAP.md, `docs/`).
-- Hands each coding task to a **new coder session**: model Sonnet, on this repo (`https://github.com/Andrehiu/overdue`, so
-  it is grouped with the other Overdue sessions), one task per session and branch.
-  - Title: `Overdue · v<version> <short topic>`, e.g. `Overdue · v1.3.1 stuck fix`.
-  - Tag: `overdue-coder`.
-  - Start its prompt with "You are a coder session" and make it stand alone: goal, known cause, exact scope, tests,
-    definition of done, and what to report back.
-- Checks on the coder until it finishes, then **reviews its work itself**: fetches the branch, reads the diff, runs
-  `npm test` and `npm run qa`, and looks at the screenshots. Only then reports to the owner, with numbers.
-- If the coder's work is wrong, sends it fixes, or (after asking the owner) deletes its branch and starts again.
-- Ships to `main` only when the owner says so.
+**Planner (default):** read **`docs/planner.md`** right after this file, then `ROADMAP.md`. Never edits game code (`src/`,
+`index.html`, `test/`, `scripts/`); docs only. Ships to `main` only when the owner says "ship".
+
+**Tester:** started by the planner from `docs/handoffs/tester-template.md`; never edits game code, never pushes.
 
 **Coder:** does the task it was given, following everything below. It never hands work to another session.
+
+## pstack plugin
+Installed by the `overdue` environment. Use a pstack skill only when the owner or the handoff names one ("pstack sharpen" = read
+`~/.claude/plugins/cache/cursor-plugins/pstack/*/skills/<skill>/SKILL.md` and follow it). CLAUDE.md wins on any conflict
+(e.g. `principle-never-block-on-the-human` never overrides "ask the owner" or "ship only on 'ship'"). poteto-mode only on the owner's request.
 
 ## Find code cheaply (read this first)
 **`CODEMAP.md`** lists every file, every section of `src/main.js` and every function with its line number, plus a
@@ -46,17 +41,18 @@ npm run build   # dist/overdue.html (single file) + dist/version.json; this is e
 
 ## Definition of done (every change)
 1. Work on a branch: `claude/<short-topic>`. One task per session/branch.
-2. `npm run qa` passes. **Open the screenshots in `qa-report/`** (title, perks, game over at least),
+2. Read your own diff and run `npm test` before `npm run qa` (the A/B arm that did had 0 rework). `npm run qa` passes. **Open the screenshots in `qa-report/`** (title, perks, game over at least),
    because several bugs here were only visible by eye.
 3. Follow the checklist in **TESTING.md** for the kind of change you made.
 4. Release: bump `"version"` in package.json for anything players will notice (patch = fix, minor = feature).
 5. Ship: fast-forward `main` to your branch (`git push origin HEAD:main`) only when the owner asked to ship.
 6. **Never say "live" until the "Deploy to GitHub Pages" run for that commit is green.** If it fails with
-   "Fetching artifact metadata failed", that's a GitHub hiccup: re-run the workflow and check again.
+   "Fetching artifact metadata failed", that's a GitHub hiccup: start a fresh run (Actions → Deploy to GitHub Pages → Run workflow, i.e. workflow_dispatch) and check again. Don't use
+   "re-run failed jobs": it re-uploads into the same run and fails with "Multiple artifacts named github-pages".
 7. Players see the new version on next open; the title screen shows `v<version> · <commit>`.
 
 ## Product rules (owner decisions, don't change without asking)
-- **Mobile only, landscape** (since v1.10.1): iPhone landscape is the main target; iPad must also fill the screen. In portrait, touch devices show a rotate overlay. **Desktop is unsupported:** it may keep working, but it isn't tested, designed for or fixed; keep the keyboard/mouse code (handy for debugging) but don't build desktop features. Gamepads stay supported (they work with phones and iPads).
+- **Mobile only, landscape** (since v1.10.1): iPhone landscape is the main target; iPad must also fill the screen. In portrait, touch devices show the game rotated 90° so it is always landscape (since v1.17.1; no rotate overlay). **Desktop is unsupported:** it may keep working, but it isn't tested, designed for or fixed; keep the keyboard/mouse code (handy for debugging) but don't build desktop features. Gamepads stay supported (they work with phones and iPads).
 - **Keep the dynamic lighting** (dark room, lamp pools, lantern) as it is.
 - **Auto-aim prefers enemies in line of sight** (sticky, 50% lead); with none visible it targets the nearest enemy behind shelves (feeds Spine Breaker).
 - **Perk cards speak plainly:** "just the gain" (e.g. "+50% damage"). Never show internal units (px, rad/s).
@@ -80,11 +76,16 @@ npm run build   # dist/overdue.html (single file) + dist/version.json; this is e
 | Late boss ran at 0.4x speed (hit-stop chained on every hit) | Perf budget (median of 5 samples): wave-15 boss with a stacked build ≥ 0.85x speed and game update ≤ 4 ms/frame; ≥ 50 fps fails only with a GPU, else ⚠️ warning (software raster swings 35-59 fps) |
 | A privacy scan checked files but not commit messages | QA scans files *and* commit messages |
 | Flow-field heap compared float64 keys to a Float32Array | Pure logic stays in pure modules with unit tests |
+| QA checks with fixed waits flaked in CI (1.21.0, 1.21.2, 1.23.0) | QA waits use the step-until helper; `test/qa-timing.test.js` fails on a new unmarked fixed wait (from 1.23.1) |
 
 ## Privacy and security
 - Never put the owner's personal details (email, full name) in code, docs or commit messages.
 - `.qa-private-terms` (gitignored, one term per line) lets `npm run qa` scan for them locally.
 - No secrets exist or are needed: the game is static. Keep it that way.
+- Player data never enters the repo: tester exports (Share stats `OVS1:` codes, backups `OVD1:`, screenshots of name entry,
+  Hall of Fame rows) go into a chat, never into a commit or a doc. Summarise numbers instead (balance docs carry no names).
+- The game never sends data anywhere except the claude.ai-hosted Hall of Fame copy; adding any other network call, analytics
+  or upload needs the owner's OK first.
 
 ## Also exists
 - A claude.ai-hosted copy (shared Hall of Fame) is built with `npm run build -- --fragment` and
