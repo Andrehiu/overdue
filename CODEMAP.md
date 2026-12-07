@@ -51,7 +51,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/newplayer.js` | 95 | New-player help (v1.13.0): which menus a player has earned, and the scripted first room. Pure module (no DOM), unit-tested. |
 | `src/palette.js` | 60 | Projectile colours. Pure module (no DOM), unit-tested. |
 | `src/props.js` | 61 | Floor props (v1.26.0): a few dark, desaturated book piles, carts and chairs baked into the cached background. |
-| `src/render.js` | 947 | Rendering: the background, lighting, every draw* function, the HUD and touch controls. Reads state.js; changes nothing in the game. |
+| `src/render.js` | 961 | Rendering: the background, lighting, every draw* function, the HUD and touch controls. Reads state.js; changes nothing in the game. |
 | `src/runlog.js` | 103 | Run log (v1.14.0): one compact record per finished run, kept on this phone, plus the "Share stats" code. |
 | `src/screens.js` | 552 | DOM screens: menus, settings, Renovations shop, story map, backup codes, leaderboard, game over. |
 | `src/state.js` | 133 | Shared game state: the world (game, player, arena, entity lists), the canvas handles and the saved-data stores. |
@@ -88,7 +88,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/story-meta.test.js` | 375 | Story wings (C) + late-fee Renovations (A): pure rules, no DOM. |
 | `test/water-enemies.test.js` | 153 | Act II water enemies (v1.16.0 part B): eel surface/dive timer, boat drop cadence, spawn and movement only on water, endless/Act I untouched. Pure rules, no DOM. |
 | `test/water-rooms.test.js` | 48 | v1.17.1: water rooms leave room to dodge: >= 55% of cells walkable (shelves included), every walkway >= 3 cells wide. |
-| `scripts/qa/run.mjs` | 2243 | OVERDUE! QA suite: `npm run qa` (full) or `npm run qa -- --ci` (relaxed perf thresholds for slow CI runners). |
+| `scripts/qa/run.mjs` | 2245 | OVERDUE! QA suite: `npm run qa` (full) or `npm run qa -- --ci` (relaxed perf thresholds for slow CI runners). |
 | `scripts/build.mjs` | 50 | Bundles the game into ONE self-contained HTML file (dist/overdue.html) plus dist/version.json. |
 | `scripts/serve.mjs` | 20 | Zero-dependency static server for local play: `npm run dev` then open http://localhost:5173 |
 | `scripts/codemap.mjs` | 114 | Generates CODEMAP.md: a token-cheap index of the code, so a session (person or AI) can jump straight |
@@ -192,9 +192,9 @@ PROP_KINDS:5 · planProps:13 · drawProp:45
 ## src/render.js
 
 - **Background and lighting** (20–293): buildBackground:25 · drawSconce:118 · drawBracket:137 · drawFlagstones:153 · drawWater:171 · waterTile:183 · drawWaterLive:184 · lampPositions:223 · resetLights:230 · lightSprite:240 · glowCache:246 · glowSprite:247 · renderLights:256
-- **The frame: render() draws one frame, then the things it draws** (294–695): render:297 · drawThrownBook:358 · drawCat:392 · drawBook:407 · drawDashTrail:416 · drawMotes:430 · drawPlayer:445 · courierCache:469 · courierSprite:470 · rim:511 · drawEnemy:516 · drawBoss:529 · drawHarbourTells:564 · TETHER_DASH:582 · drawTether:584 · drawPuddle:596 · drawStamp:603 · drawTelegraph:612 · drawPickup:620 · hazardSprite:633 · drawHazards:641 · drawRing:658 · drawParticles:665 · drawCoin:680 · heartPath:686
-- **HUD, touch controls and text** (696–874): FONT:699 · txt:700 · drawHUD:706 · drawSurviveTimer:781 · drawGuidePrompt:798 · cooldown:811 · btnCache:827 · setTouchButton:828 · drawCrosshair:840 · drawStick:849 · aimStickShown:857 · drawAimStick:862
-- **Status marks and hit feedback (their state lives in state.js; main.js updates it)** (875–947): statusSprites:878 · statusSprite:880 · drawStatus:899 · drawZaps:920 · drawHitFx:932
+- **The frame: render() draws one frame, then the things it draws** (294–693): render:297 · drawThrownBook:358 · drawCat:392 · drawBook:407 · drawDashTrail:416 · drawMotes:430 · drawPlayer:445 · courierCache:469 · courierSprite:470 · rim:509 · drawEnemy:514 · drawBoss:527 · drawHarbourTells:562 · TETHER_DASH:580 · drawTether:582 · drawPuddle:594 · drawStamp:601 · drawTelegraph:610 · drawPickup:618 · hazardSprite:631 · drawHazards:639 · drawRing:656 · drawParticles:663 · drawCoin:678 · heartPath:684
+- **HUD, touch controls and text** (694–888): FONT:697 · txt:698 · safeLeftHud:707 · drawHUD:717 · drawSurviveTimer:795 · drawGuidePrompt:812 · cooldown:825 · btnCache:841 · setTouchButton:842 · drawCrosshair:854 · drawStick:863 · aimStickShown:871 · drawAimStick:876
+- **Status marks and hit feedback (their state lives in state.js; main.js updates it)** (889–961): statusSprites:892 · statusSprite:894 · drawStatus:913 · drawZaps:934 · drawHitFx:946
 
 ## src/runlog.js
 
@@ -555,7 +555,7 @@ ENEMY_TYPES:5 · isBossWave:16 · baseBudget:19 · waveBudget:21 · composeWave:
 
 ## scripts/qa/run.mjs
 
-results:36 · record:37 · want:41 · recorder:43 · pool:45 · sh:48 · TYPES:64 · TARGETS:74 · FULL_TARGETS:87 · FILL_JS:90 · TITLE_FIT_JS:91 · shot:103 · PINNED_CHECK:111 · FIT_CHECK:146 · RETURNING_SAVE:172 · TITLE_MENUS_JS:178 · screensFlow:182 · menusFlow:730 · PORTRAIT_DEVICES:915 · portraitRotatedFlow:919 · ROTATIONS:1005 · rotationFlow:1010 · shapesFlow:1040 · act2Flow:1069 · harbourFlow:1307 · editionsFlow:1346 · statusFlow:1551 · readabilityFlow:1584 · atmosphereFlow:1596 · dressingFlow:1607 · lookFeelFlow:1618 · newPlayerFlow:1696 · newPerksFlow:1791 · steadyContext:1865 · basicsFlow:1883 · perfSample:2107 · perfDetail:2115 · perfChecks:2121 · md:2230
+results:36 · record:37 · want:41 · recorder:43 · pool:45 · sh:48 · TYPES:64 · TARGETS:74 · FULL_TARGETS:87 · FILL_JS:90 · TITLE_FIT_JS:91 · shot:103 · PINNED_CHECK:111 · FIT_CHECK:146 · RETURNING_SAVE:172 · TITLE_MENUS_JS:178 · screensFlow:182 · menusFlow:730 · PORTRAIT_DEVICES:915 · portraitRotatedFlow:919 · ROTATIONS:1005 · rotationFlow:1010 · shapesFlow:1040 · act2Flow:1069 · harbourFlow:1307 · editionsFlow:1346 · statusFlow:1551 · readabilityFlow:1584 · atmosphereFlow:1596 · dressingFlow:1607 · lookFeelFlow:1620 · newPlayerFlow:1698 · newPerksFlow:1793 · steadyContext:1867 · basicsFlow:1885 · perfSample:2109 · perfDetail:2117 · perfChecks:2123 · md:2232
 
 ## scripts/build.mjs
 

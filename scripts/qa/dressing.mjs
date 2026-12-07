@@ -78,3 +78,23 @@ export async function captureHud(browser, device, url, outDir, tag) {
   await ctx.close();
   return { shots, errors };
 }
+
+/** Hearts vs the left safe-area inset: with --sa-l forced to 47 px (a notch in landscape), the leftmost heart pixel must sit at or right of it, and a heart is >= 14 css px tall. */
+export async function hudSafeArea(browser, device, url, outDir) {
+  await mkdir(outDir, { recursive: true });
+  const { ctx, page, errors } = await open(browser, device, url);
+  await room(page, 'story', 1, 2);
+  const r = await page.evaluate(async () => {
+    const O = __overdue; O.stats.maxHp = 3; O.player.hp = 3; O.freeze(true);
+    document.documentElement.style.setProperty('--sa-l', '47px'); window.dispatchEvent(new Event('resize'));
+    await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
+    const c = document.querySelector('canvas'), g = c.getContext('2d'), cr = c.getBoundingClientRect(), k = c.width / cr.width;   // canvas px per css px
+    const x0 = 0, w = Math.min(c.width, Math.round(260 * k)), h = Math.round(70 * k), d = g.getImageData(x0, 0, w, h).data;
+    let minX = 1e9, minY = 1e9, maxY = -1;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4; if (Math.abs(d[i] - 255) < 6 && Math.abs(d[i + 1] - 107) < 10 && Math.abs(d[i + 2] - 129) < 10) { minX = Math.min(minX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y); } }
+    return { leftCss: +(cr.left + minX / k).toFixed(1), heartHeightCss: +((maxY - minY + 1) / k).toFixed(1) };
+  });
+  await page.screenshot({ path: join(outDir, 'hud-safe-area-47px.png'), clip: { x: 0, y: 0, width: Math.min(300, device.viewport.width), height: 100 } });
+  await ctx.close();
+  return { ...r, errors };
+}

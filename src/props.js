@@ -8,7 +8,7 @@ export const MAX_PROPS = 6;
 /**
  * Where the props go for one room. A prop sits on a free cell that touches a shelf (so it is tucked against furniture, not in the
  * open), never on water, the spawn zone, the outer wall ring or the centre door lanes (the cross through the middle row / column),
- * and never next to water. Returns [{ kind, cx, cy, side, x, y, size }] with x, y = pixel centre, tucked against the shelf side.
+ * and never next to water. Returns [{ kind, cx, cy, side, x, y, size }] with x, y = pixel centre, one cell centre nudged away from a shelf to its right or below.
  */
 export function planProps(arena, seed, wave, { cols, rows, cell, safe }) {
   const solid = arena.solid, water = arena.water;
@@ -25,8 +25,8 @@ export function planProps(arena, seed, wave, { cols, rows, cell, safe }) {
     let near = false;
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (wet(cx + dx, cy + dy)) near = true;
     if (near) continue;
-    // the side that touches a shelf (shelf cells only; the outer wall is not furniture)
-    const sides = [[0, -1], [1, 0], [0, 1], [-1, 0]].filter(([dx, dy]) => { const j = at(cx + dx, cy + dy); return j >= 0 && solid[j]; });
+    // the side that touches a shelf (shelf cells only; the outer wall is not furniture). Only shelves to the right or below: shelf shadows fall down-right, so a prop above or left of a shelf stays out of its shadow (v1.26.0 fix: props sat under the shadow and vanished)
+    const sides = [[1, 0], [0, 1]].filter(([dx, dy]) => { const j = at(cx + dx, cy + dy); return j >= 0 && solid[j]; });
     if (sides.length) cands.push({ cx, cy, side: sides[0] });
   }
   const rng = new Rng(hashString(`props:${seed}:${wave}`));
@@ -36,7 +36,7 @@ export function planProps(arena, seed, wave, { cols, rows, cell, safe }) {
     if (out.some((o) => Math.abs(o.cx - c.cx) + Math.abs(o.cy - c.cy) < 6)) continue;   // spread out
     const size = 20, [dx, dy] = c.side;
     out.push({ kind: PROP_KINDS[rng.int(0, PROP_KINDS.length - 1)], cx: c.cx, cy: c.cy, side: c.side, size,
-      x: (c.cx + 0.5) * cell + dx * (cell / 2 - size / 2 - 1), y: (c.cy + 0.5) * cell + dy * (cell / 2 - size / 2 - 1) });
+      x: (c.cx + 0.5) * cell - dx * 2, y: (c.cy + 0.5) * cell - dy * 2 });   // cell centre nudged 2 px away from the shelf: ~7 px of floor between them
   }
   return out;
 }
@@ -47,14 +47,14 @@ export function drawProp(g, p) {
   g.save(); g.translate(p.x, p.y); g.scale(s, s);
   g.lineWidth = 1; g.strokeStyle = 'rgba(0,0,0,0.55)';
   if (p.kind === 'bookpile') {
-    [['#554f46', -6, 2, 12], ['#43595a', -5, -2, 10], ['#615044', -4, -6, 9]].forEach(([c, x, y, w]) => { g.fillStyle = c; g.fillRect(x, y, w, 4); g.strokeRect(x + 0.5, y + 0.5, w - 1, 3); });
+    [['#665f54', -6, 2, 12], ['#516b6c', -5, -2, 10], ['#756053', -4, -6, 9]].forEach(([c, x, y, w]) => { g.fillStyle = c; g.fillRect(x, y, w, 4); g.strokeRect(x + 0.5, y + 0.5, w - 1, 3); });
   } else if (p.kind === 'cart') {
-    g.fillStyle = '#4f493f'; g.fillRect(-7, -4, 14, 8); g.strokeRect(-6.5, -3.5, 13, 7);
-    g.fillStyle = '#3a362f'; g.fillRect(-5, -2, 10, 3);
+    g.fillStyle = '#5f594c'; g.fillRect(-7, -4, 14, 8); g.strokeRect(-6.5, -3.5, 13, 7);
+    g.fillStyle = '#454138'; g.fillRect(-5, -2, 10, 3);
     g.fillStyle = '#1f1d1a'; g.beginPath(); g.arc(-5, 6, 1.8, 0, 6.3); g.arc(5, 6, 1.8, 0, 6.3); g.fill();
   } else {
-    g.fillStyle = '#554a3f'; g.fillRect(-5, -5, 10, 10); g.strokeRect(-4.5, -4.5, 9, 9);
-    g.fillStyle = '#40372f'; g.fillRect(-5, 3, 10, 3);
+    g.fillStyle = '#665a4c'; g.fillRect(-5, -5, 10, 10); g.strokeRect(-4.5, -4.5, 9, 9);
+    g.fillStyle = '#4d4338'; g.fillRect(-5, 3, 10, 3);
   }
   g.restore();
 }

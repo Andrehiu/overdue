@@ -21,7 +21,7 @@ import { Rng } from '../../src/util.js';
 import { scanText, parseTerms, summarize } from './privacy.mjs';
 import { captureScenes, contrastReading, ringReading, SCENES } from './readability.mjs';
 import { captureAtmosphere, motionReading } from './atmosphere.mjs';
-import { captureDressing, captureHud } from './dressing.mjs';
+import { captureDressing, captureHud, hudSafeArea } from './dressing.mjs';
 
 const ROOT = resolve(new URL('../..', import.meta.url).pathname);
 const OUT = join(ROOT, 'qa-report');
@@ -1613,6 +1613,8 @@ async function dressingFlow() {   // v1.26.0: Book Courier, HUD hearts, Act II w
     const hud = await captureHud(browser, dev, url, dir, name);
     record('dressing', `HUD at 1, 5 and 7 HP on ${name}: hearts, coin and fines drawn, no page errors`, hud.shots.length === 3 && hud.errors.length === 0, hud.errors.join('; ') || hud.shots.map((f) => f.split('/').pop()).join(', '));
   }
+  const sa = await hudSafeArea(browser, devices['iPhone 13 landscape'], url, dir);
+  record('dressing', 'HUD hearts clear a 47 px left safe-area inset and are ≥ 14 css px tall (iPhone 13 landscape)', sa.errors.length === 0 && sa.leftCss >= 46.5 && sa.heartHeightCss >= 14, JSON.stringify(sa));
   return record.list;
 }
 async function lookFeelFlow() {

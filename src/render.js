@@ -474,16 +474,13 @@ export function courierSprite(studs, coffee) {
   c = document.createElement('canvas'); c.width = c.height = COURIER_HALF * 2 * COURIER_SS;
   const g = c.getContext('2d'); g.scale(COURIER_SS, COURIER_SS); g.translate(COURIER_HALF, COURIER_HALF);
   const jacket = coffee ? '#c69c6d' : '#2bb3a3', jacketEdge = coffee ? '#7a5a36' : '#13544c';
-  const silhouette = (grow, fill) => {   // body, satchel and cap, grown by `grow` px: the pale outer outline and the dark outline are the same shape
-    g.fillStyle = fill;
-    g.beginPath(); g.ellipse(0, 0, 10 + grow, 13 + grow, 0, 0, TAU); g.fill();
-    g.fillRect(-20 - grow, -8 - grow, 13 + grow * 2, 16 + grow * 2);
-    g.beginPath(); g.arc(0, 0, 7.4 + grow, 0, TAU); g.fill();
-    g.beginPath(); g.ellipse(8, 0, 5 + grow, 6.6 + grow, 0, 0, TAU); g.fill();
-    g.fillRect(3 - grow * 0, 5 - grow, 17 + grow, 11 + grow * 2);
-  };
-  silhouette(2.6, 'rgba(243,230,200,0.9)');   // v1.24.0: thin light outline so the player is the brightest silhouette
-  silhouette(1.2, '#1a0d10');
+  g.fillStyle = 'rgba(243,230,200,0.9)';   // v1.24.0: pale rim on the round body and head only, so the player is the brightest silhouette
+  g.beginPath(); g.ellipse(0, 0, 12.6, 15.6, 0, 0, TAU); g.fill();
+  g.fillStyle = '#1a0d10';   // one dark outline around the whole shape: body, satchel, cap and brim, arm and book
+  g.beginPath(); g.ellipse(0, 0, 11.2, 14.2, 0, 0, TAU); g.fill();
+  g.fillRect(-21.2, -9.2, 14.4, 18.4);
+  g.beginPath(); g.ellipse(10, 0, 4.8, 6.8, 0, 0, TAU); g.fill();
+  g.fillRect(2.8, 4.8, 16.4, 10.4);
   // satchel on the back: brown body, lighter flap, dark edge; one gold stud per kit packed
   g.fillStyle = '#8a5a2b'; g.fillRect(-19, -7, 12, 14);
   g.fillStyle = '#a86f38'; g.fillRect(-19, -7, 6, 14);
@@ -499,12 +496,13 @@ export function courierSprite(studs, coffee) {
   g.fillStyle = jacket; g.fillRect(4, 7, 9, 5);
   g.fillStyle = PLAYER.book; g.fillRect(11, 5, 7, 9);
   g.fillStyle = 'rgba(255,255,255,0.35)'; g.fillRect(11, 5, 7, 1.5);
-  // head: skin, then the teal cap with its brim toward the aim and a gold button on top
-  g.fillStyle = '#f1c27d'; g.beginPath(); g.arc(0, 0, 7.4, 0, TAU); g.fill();
-  g.fillStyle = '#1d8a7e'; g.beginPath(); g.ellipse(8, 0, 4.4, 6, 0, 0, TAU); g.fill();   // brim
-  g.fillStyle = '#46d1be'; g.beginPath(); g.arc(-1, 0, 5.6, 0, TAU); g.fill();
+  // head: skin (the face shows on the aim side), then the teal cap, and a dark brim with a gold trim pointing where you aim
+  g.fillStyle = '#f1c27d'; g.beginPath(); g.arc(2, 0, 7.6, 0, TAU); g.fill();
+  g.fillStyle = '#46d1be'; g.beginPath(); g.arc(-2, 0, 5.6, 0, TAU); g.fill();
   g.strokeStyle = '#13544c'; g.lineWidth = 1; g.stroke();
-  g.fillStyle = '#ffd54a'; g.beginPath(); g.arc(-1.5, 0, 1.8, 0, TAU); g.fill();
+  g.fillStyle = '#0d3d37'; g.beginPath(); g.ellipse(10, 0, 3.4, 5.4, 0, 0, TAU); g.fill();
+  g.strokeStyle = '#ffd54a'; g.lineWidth = 1; g.beginPath(); g.ellipse(10, 0, 3.4, 5.4, 0, -1.2, 1.2); g.stroke();
+  g.fillStyle = '#ffd54a'; g.beginPath(); g.arc(-2.5, 0, 1.8, 0, TAU); g.fill();
   return courierCache.set(key, c) && c;
 }
 /** Warm rim light on the upper-left edge (the lamps' side), in world orientation. */
@@ -703,14 +701,30 @@ function txt(t, x, y, px, color, align = 'left') {
   ctx.fillStyle = color; ctx.fillText(t, x, y);
 }
 
+// Left safe-area inset (notch) in HUD units: how far the canvas's left edge sits inside the inset, measured through a probe that reads --sa-l. Cached until the view changes.
+let safeKey = '', safeLeft = 0, safeProbe = null;
+window.addEventListener('resize', () => { safeKey = ''; });
+function safeLeftHud() {
+  const key = `${viewScale}|${uiK}`;
+  if (key !== safeKey) {
+    safeKey = key;
+    if (!safeProbe) { safeProbe = document.createElement('div'); safeProbe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;padding-left:var(--sa-l,0px)'; document.body.appendChild(safeProbe); }
+    safeLeft = Math.max(0, (parseFloat(getComputedStyle(safeProbe).paddingLeft) || 0) - canvas.getBoundingClientRect().left) / (viewScale * uiK);
+  }
+  return safeLeft;
+}
+
 function drawHUD() {
   // Hearts (v1.26.0): an icon per max HP up to 5, then one heart and "♥ × N"; the fines count is a drawn coin + a 16 px number
   const hv = heartsView(stats.maxHp, player.hp);
+  const hudUnit = viewScale * uiK, f = clamp(21 / (22 * hudUnit), 1, 2.2);   // hearts at least ~14 css px tall on phones (21 css px with the outline)
+  ctx.save(); ctx.translate(safeLeftHud(), 0); ctx.scale(f, f);
   const heart = (x, on) => { ctx.fillStyle = on ? '#ff6b81' : 'rgba(255,255,255,0.18)'; heartPath(ctx, x, 10, 22); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,0.75)'; ctx.lineWidth = 2; ctx.stroke(); };
   if (hv.label) { heart(26, true); txt(`× ${player.hp}`, 44, 29, 20, '#fff'); }
   else for (let i = 0; i < hv.icons; i++) heart(26 + i * 28, i < hv.full);
   drawCoin(24, 52);
   txt(String(game.fines), 36, 58, 16, '#ffd54a');
+  ctx.restore();
   // Score + combo
   if (!isStory()) txt(Math.floor(game.score).toLocaleString(), UW - 16, 32, 24, '#fff', 'right');   // story runs aren't ranked: no score
   const m = comboMult();
