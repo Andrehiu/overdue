@@ -422,7 +422,7 @@ async function screensFlow(name, opts, full) {
     record(area, 'story room starts', await page.evaluate(() => __overdue.game.mode === 'story' && __overdue.game.state === 'playing'));
     const clearRoom = () => page.evaluate(async () => {
       const O = __overdue;
-      for (let i = 0; i < 60 && O.game.state === 'playing'; i++) { O.killAll(); await new Promise((r) => setTimeout(r, 100)); }
+      for (const end = performance.now() + 30000; O.game.state === 'playing' && performance.now() < end;) { O.killAll(); await new Promise((r) => setTimeout(r, 100)); }   // deadline, not a fixed count: a busy runner spawns the room's waves slower than 60 x 100 ms and nothing else clears it
     });
     await clearRoom();
     await page.waitForFunction(() => __overdue.game.state === 'upgrade' && document.querySelectorAll('#cards .card').length >= 4, null, { timeout: 15000 }).catch(() => {});

@@ -1,6 +1,6 @@
 // QA soak: run the full QA N times, then print one table of every check that failed at least once.
 // Usage: npm run qa:soak -- --runs 10 [extra qa flags, e.g. --ci --jobs=2]
-// Per-run reports are kept in qa-report/soak/run-<n>.md (gitignored). Safe to rerun: it only writes under qa-report/.
+// Per-run reports are kept in qa-soak/run-<n>.md (qa wipes qa-report/ each run) (gitignored). Safe to rerun: it only writes under qa-report/.
 import { spawn } from 'node:child_process';
 import { mkdir, readFile, copyFile } from 'node:fs/promises';
 import { join, dirname } from 'node:path';
@@ -11,7 +11,7 @@ const args = process.argv.slice(2);
 const ri = args.findIndex((a) => a === '--runs' || a.startsWith('--runs='));
 const RUNS = Math.max(1, Number(ri < 0 ? 10 : args[ri].includes('=') ? args[ri].split('=')[1] : args[ri + 1]) || 10);
 const passthrough = args.filter((a, i) => ri < 0 || (i !== ri && !(args[ri] === '--runs' && i === ri + 1)));
-const DIR = join(ROOT, 'qa-report', 'soak');
+const DIR = join(ROOT, 'qa-soak');
 await mkdir(DIR, { recursive: true });
 
 const fails = new Map(); // "area · check" -> { n, first, runs: [] }
