@@ -32,6 +32,8 @@ message says "You are a coder session"; every other session is a planner.
   (sessions report back by message and errors notify the planner), one **fallback check by size** that only matters if no report
   has arrived (small ~45 min, medium ~75, large ~100), and a **5-min check after any hiccup** (bad prompt, interrupt, error,
   refused push). Delete a scheduled check once its report arrives. (Owner, 2026-11-29.)
+- Every coder handoff says "delete dead code in the lines you touch; no unrelated refactors". Decision reviews also check file size: a file
+  past ~4,000 lines or clearly dead code gets one targeted cleanup coder, never routine cleanup sessions. (Owner, 2026-12-07.)
 - Handoffs that extend a list (wings, enemies, perks) add: "search for hard-coded limits (e.g. a literal 15) before adding the entry".
   Borderline balance builds run 100 bot runs, not 40 (Orbit swung 23 pts at 40 runs on identical code). (Owner, 2026-12-06, A/B.)
 - Releases that touch the same files run **one at a time** (parallel ones cost a rebase plus a second test). Balance-bot
@@ -64,7 +66,7 @@ Installed by the `overdue` environment. Use a pstack skill only when the owner o
 ## Find code cheaply (read this first)
 **`CODEMAP.md`** lists every file, every section of `src/main.js` and every function with its line number, plus a
 "where to change what" table. Read it first, then read only the lines you need (`Read` with offset/limit, or
-`grep -n`). Don't read `src/main.js` (~2,200 lines) whole. After editing code, run `npm run codemap`;
+`grep -n`). Don't read `src/main.js` (~3,800 lines) whole. After editing code, run `npm run codemap`;
 `npm test` fails while CODEMAP.md is stale.
 
 ## Commands

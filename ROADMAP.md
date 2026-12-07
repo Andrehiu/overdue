@@ -4,7 +4,7 @@ The plan and the owner's decisions, kept current by the planner session. **Plann
 Coder sessions are tagged `overdue-coder` and titled `Overdue · v<version> <topic>`; their prompts are saved in `docs/handoffs/`.
 
 ## Current state (planning 11, 2026-12-06)
-- **Live: v1.23.0 (1744b47, build balance B)**, Pages green 7 Dec (owner: A, keep Trilogy 80%). W10 no-reno: Combo 88, Rate 82, Orbit 57, Elemental 56. CI QA on main red: flaky editions/endless checks (Damp slow ratio 0.79, Annotated copies, endless door screen), passed locally twice → **In progress (7 Dec, owner OK):** 1.23.1 QA flakes (`claude/qa-flakes-1231`, harness only) and 1.24.0 readability (`claude/readability-1240`, graphics release 1; merges main after 1.23.1 lands).
+- **Live: v1.23.0 (1744b47, build balance B)**, Pages green 7 Dec (owner: A, keep Trilogy 80%). W10 no-reno: Combo 88, Rate 82, Orbit 57, Elemental 56. CI QA on main red: flaky editions/endless checks (Damp slow ratio 0.79, Annotated copies, endless door screen), passed locally twice → **In progress (7 Dec, owner OK):** 1.23.1 QA flakes (`claude/qa-flakes-1231`, harness only) and 1.24.0 readability (`claude/readability-1240`, graphics release 1; merges main after 1.23.1 lands). Then 1.24.1 main.js split (no behaviour change) → 1.25.0 atmosphere → 1.26.0 dressing → wings 17–20 (needs player signal).
 - **Decision review (planning 11):** reverse (1) 1.19.1 number-only Orbit/Elemental buffs (Elemental W10 still 0 = no-perk); (3) relying on Hardback to rein in Combo (W8 −13 only); partly (2) 3 releases on bot signal before player words; keep (4) falloff 0.7.
 - **Live: v1.22.0 (1f637a5, Editions part 2)**, Pages green 6 Dec. Hardback (2 pips on W4/8/16, 1 on W11–15; only direct hits break a pip,
   bounced/pierced books glance; a crit breaks all pips; regrow 4 s), Bound Together (tethered pairs, line costs a heart, survivor +40%),
@@ -65,6 +65,7 @@ Coder sessions are tagged `overdue-coder` and titled `Overdue · v<version> <top
 ## Decisions (newest first)
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-07 | Code cleanup option B: one targeted split of src/main.js (3,804 lines) into draw/HUD/orbit modules, no behaviour change, after 1.24.0 ships and before 1.25.0 (release 1.24.1); every handoff deletes dead code it touches; decision review checks files past ~4,000 lines. No routine cleanup sessions. | Owner: main.js +8% in 11 days; graphics releases 2–3 edit its draw code |
 | 2026-12-07 | 1.23.0: keep Trilogy extras at 80% (option A), ship. | Owner |
 | 2026-12-06 | 1.23.0 = option B of planning 11: Trilogy extra books deal 80% (range 70–90, falloff stays 0.7); Orbit base 1.25→1.75 + ring 70/80/90; Elemental ink stacks up to 3 + zaps ×1.5. Applies in endless (Hall of Fame less comparable). Targets W10 no-reno: Combo 75–85, Orbit/Elemental ≥ 50, Crit/Rate ±8. | Owner. Number-only buffs (1.19.1) left Elemental at 0%: status scales off a weak hit, so it needs stacking |
 | 2026-12-06 | Balance option C: mild Combo nerf (bounce falloff / weaker extra Trilogy books, aim ~80% W10 no-reno) + buff Orbit (22%) and Elemental (0%) to ≥ 50%. Editions part 2 before balance and before graphics. Boss banner shorter; "Renew" shown as "Reroll" (internal names unchanged). | Owner: bounce build too dominant (W10 Combo 89 vs Orbit 22, Elemental 0); banner hid first boss attacks |
