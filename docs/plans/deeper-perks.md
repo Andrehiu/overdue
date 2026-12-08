@@ -10,6 +10,11 @@ Owner said: "can't tell what a card leads to" and "picks don't change how I play
 - Combo cards say what the combo does.
 - Applies to story and endless (one perk set; Hall of Fame less comparable, like 1.23.0).
 
+## Card layout (owner picked C, 8 Dec)
+Title + a plain keyword tag + a 2–3 word gain + ONE goal line (closest payoff: Masterwork now › combo › Masterwork path) + level dots.
+Goal lines name partners by keyword, never by perk name ("+ Homing → bounces seek enemies", not "+ Dewey"): the owner couldn't tell what "Dewey" does.
+Keywords: Ricochet (Bouncy Bookmark) · Wall burst (Spine Breaker) · Pierce (Plot Twist) · Homing (Dewey) · Multi-shot (Trilogy) · Orbit (Audiobook) · Ink (Leaky Pen) · Zap (Static Cling) · Pop (Pop-up Book) · Companion (Library Cat) · Crit (Footnotes) · Low health (Last Chapter). Mock: option C on the canvas.
+
 ## Draft: 12 deep perks (after owner's cuts) (each L1 → L2 → L3 = Masterwork)
 | Perk | Play style | Folds in |
 |---|---|---|
