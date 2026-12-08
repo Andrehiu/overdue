@@ -46,7 +46,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/flowfield.js` | 114 | Dijkstra flow field: one search from the player gives every enemy a path around the shelves. |
 | `src/harbour.js` | 149 | The Harbourmaster (v1.17.0): the wing-15 boss. A huge folded-paper flagship that sails in two water channels along the top and bottom walls. |
 | `src/kits.js` | 77 | The Book Bag (v1.18.0): permanent kits bought with fines, packed before a run. Pure module (no DOM), unit-tested. |
-| `src/main.js` | 2433 | OVERDUE! — Night Shift at the Meme Library |
+| `src/main.js` | 2434 | OVERDUE! — Night Shift at the Meme Library |
 | `src/meta.js` | 143 | Late fees: permanent progression between runs. Pure module (no DOM) so it is unit-tested. |
 | `src/newplayer.js` | 95 | New-player help (v1.13.0): which menus a player has earned, and the scripted first room. Pure module (no DOM), unit-tested. |
 | `src/palette.js` | 60 | Projectile colours. Pure module (no DOM), unit-tested. |
@@ -168,10 +168,10 @@ SHELF_PERKS:8 · KITS:13 · kitById:26 · STRAP_COSTS:29 · slotsFor:31 · clean
 - **Effects helpers** (1056–1103): shake:1059 · addLight:1062 · floatText:1066 · particle:1069 · burst:1070 · hitFxSlot:1079 · hitFx:1080 · updateHitFx:1089 · pages:1097
 - **Update** (1104–1405): step:1107 · playerSaves:1149 · startGuideBeat:1153 · updateGuide:1160 · endGuide:1178 · moveInput:1188 · nearestEnemy:1203 · updatePlayer:1214 · walkGrid:1309 · wallRects:1310 · collideWorld:1311 · spawnBook:1324 · MARGIN_SIDE:1340 · marginBook:1341 · fire:1343 · abilityReady:1378 · inkBurst:1389
 - **Status effects (v1.15.0 part A: ink, chill, static, pops). The maths lives in src/status.js.** (1406–1512): hitsPerSec:1414 · zapArc:1416 · onBookHit:1428 · doZap:1440 · popAt:1455 · inkSplash:1482 · tickStatus:1495 · updateStatusFx:1507
-- **Enemies and bosses: SHHH, flow field, updateEnemies, the boss and Harbourmaster AI, hazards** (1513–1876): nextToShelf:1517 · doShhh:1525 · updateFlow:1561 · seek:1572 · waterHeading:1587 · boatDrop:1593 · huntSt:1606 · ponds:1607 · huntDir:1608 · ghostStat:1626 · updateEnemies:1627 · HM_RNG:1774 · harbourAI:1776 · bossAI:1798 · shootHazard:1860 · fan:1865 · radial:1866 · bossImmune:1869
-- **Damage and death: damageEnemy, killEnemy, Edition death effects, hurting the player** (1877–2055): damageEnemy:1880 · killEnemy:1926 · editionDeath:1972 · updateTethers:1988 · updatePuddles:1997 · updateStamps:1998 · buzz:2011 · hurtPlayer:2016
-- **Books in flight, orbiters, cats, hazards, rings, pickups, particles** (2056–2307): lastChapterMult:2059 · shelfBurstAt:2069 · updateBooks:2081 · updateOrbiters:2163 · updateCats:2186 · catLand:2213 · updateHazards:2230 · updateRings:2256 · updatePickups:2270 · updateParticles:2287
-- **Main loop (fixed 120 Hz simulation, render every animation frame)** (2308–2433): frame:2313 · drawVersionLabels:2337 · checkForUpdate:2358 · applyUpdate:2378
+- **Enemies and bosses: SHHH, flow field, updateEnemies, the boss and Harbourmaster AI, hazards** (1513–1877): nextToShelf:1517 · doShhh:1525 · updateFlow:1561 · seek:1572 · waterHeading:1587 · boatDrop:1593 · huntSt:1606 · ponds:1607 · huntDir:1608 · ghostStat:1626 · updateEnemies:1627 · HM_RNG:1774 · harbourAI:1776 · bossAI:1798 · shootHazard:1861 · fan:1866 · radial:1867 · bossImmune:1870
+- **Damage and death: damageEnemy, killEnemy, Edition death effects, hurting the player** (1878–2056): damageEnemy:1881 · killEnemy:1927 · editionDeath:1973 · updateTethers:1989 · updatePuddles:1998 · updateStamps:1999 · buzz:2012 · hurtPlayer:2017
+- **Books in flight, orbiters, cats, hazards, rings, pickups, particles** (2057–2308): lastChapterMult:2060 · shelfBurstAt:2070 · updateBooks:2082 · updateOrbiters:2164 · updateCats:2187 · catLand:2214 · updateHazards:2231 · updateRings:2257 · updatePickups:2271 · updateParticles:2288
+- **Main loop (fixed 120 Hz simulation, render every animation frame)** (2309–2434): frame:2314 · drawVersionLabels:2338 · checkForUpdate:2359 · applyUpdate:2379
 
 ## src/meta.js
 

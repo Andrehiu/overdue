@@ -265,7 +265,7 @@ function renderLights() {
   L(W / 2, H / 2, 200, 0.35);
   if (game.state !== 'gameover' && !(game.state === 'dying' && game.deathT < 1.2)) L(player.x, player.y, 230 * stats.lanternScale, 1);
   for (let i = 0; i < books.length && i < 24; i++) L(books[i].x, books[i].y, 55, 0.7); // light budget
-  for (const h of hazards) L(h.x, h.y, 30, 0.5);
+  for (const h of hazards) if (h.lit) L(h.x, h.y, 30, 0.5);
   let eliteLights = 0;
   for (const e of enemies) {
     if (e.type === 'boss') L(e.x, e.y, 160, 0.7);
@@ -284,7 +284,7 @@ function renderLights() {
   for (const [x, y] of LAMPS) { G(x, y, 90, lampGlow, 0.5); G(x, y, 42, lampGlow, 0.22); }   // v1.25.0: the pool is a little warmer at its centre
   const bookGlow = books.length > 24 ? 0.25 : 0.45;
   for (let i = 0; i < books.length && i < 24; i++) G(books[i].x, books[i].y, 22, books[i].color, bookGlow);
-  for (const h of hazards) G(h.x, h.y, 18, 'rgba(255,80,80,1)', 0.6);
+  for (const h of hazards) if (h.lit) G(h.x, h.y, 18, 'rgba(255,80,80,1)', 0.6);
   for (const f of flashes) if (f.color) G(f.x, f.y, f.r * 0.6, f.color, 0.4 * (f.life / f.max));
   if (game.boss) G(game.boss.x, game.boss.y, 120, game.boss.glow || 'rgba(120,70,255,1)', 0.35);
   ctx.globalAlpha = 1;

@@ -8,6 +8,7 @@ import { median } from './stats.mjs';
 export const BOSS_CASES = [
   { id: 'wing5', label: 'wing 5 boss', mode: 'story', wing: 5, room: 7, peak: 15 },
   { id: 'wing9', label: 'wing 9 boss (summons)', mode: 'story', wing: 9, room: 7, peak: 25 },
+  { id: 'wing7', label: 'wing 7 boss (owner playtest)', mode: 'story', wing: 7, room: 7, peak: 20 },
   { id: 'wing10', label: 'wing 10 boss', mode: 'story', wing: 10, room: 7, peak: 12 },
   { id: 'wing15', label: 'wing 15 Harbourmaster', mode: 'story', wing: 15, room: 9, peak: 30 },
   { id: 'endless15', label: 'endless wave-15 boss', mode: 'endless', wing: 1, room: 15, peak: 9 },
