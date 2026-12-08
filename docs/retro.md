@@ -3,7 +3,7 @@
 One row per release, added by the planner when it confirms the release is live (dev-sop v1.0). A problem in 2 rows (any
 project) becomes a one-line SOP proposal for the owner.
 
-| Version | Date | Sessions (cost) | Planner wakes | Rework rounds | What slipped | Proposed fix |
+| Version | Date | Sessions (cost) | Planner wakes | Rework rounds (cap) | What slipped | Proposed fix |
 |---|---|---|---|---|---|---|
 | 1.26.0 | 2026-12-07 | 1 coder (~85 min + ~22 min fix round), 1 tester | ~6 | 1 (sprite read as a teal blob, props invisible, HUD not notch-safe) | Halfway screenshot check arrived after item 1 was done, so art issues still surfaced only at test; CI flaked once (Editions tether find) | Send the halfway-check line in the handoff itself (now in coder-template), not later by message |
 | 1.25.0 | 2026-12-07 | 1 coder (~40 min, 1 fix round), 1 tester | ~4 | 1 (top/bottom sconces read as a trophy; dash trail invisible under the dark overlay) | Visual reads only caught by eye in the tester's close-ups; endless door-screen QA flake recurred twice in coder runs | Handoffs ask for close-up + squint shots of every new sprite; harden the door-screen check (QA-only) |

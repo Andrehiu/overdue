@@ -20,6 +20,9 @@ then keep working; it replies only if something needs changing.>
 - <Perf / bot / new QA shots and unit tests for this task.>
 - `npm run codemap`, `npm test`, read your own diff, then one full `npm run qa`. Open the screenshots yourself. Push; branch CI green.
 
+## Stop rule
+Budget: <N> fix rounds or <2× the estimate> min, whichever comes first. Hit it → stop, push what works, and report what's left instead of trying again.
+
 ## Done
 Branch pushed; tests, full QA and CI green; each item shipped or dropped with a reason.
 
