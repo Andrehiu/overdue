@@ -1611,9 +1611,10 @@ async function dressingFlow() {   // v1.26.0: Book Courier, HUD hearts, Act II w
   const url = URL0.replace('?debug=1', ''), dir = join(OUT, 'dressing');
   const cap = await captureDressing(browser, devices['iPhone 13 landscape'], url, dir);
   record('dressing', 'Courier close-ups (4 facings x 0/1/3 kits), swarm (normal + squint), wings 11-16 (normal + squint) and a props room saved in qa-report/dressing/, no page errors', cap.shots.length === 12 + 2 + 12 + 1 && cap.errors.length === 0, cap.errors.join('; ') || `${cap.shots.length} shots`);
-  for (const [name, dev] of [['iphone-se', devices['iPhone SE landscape']], ['ipad', devices['iPad Pro 11 landscape']]]) {
-    const hud = await captureHud(browser, dev, url, dir, name);
-    record('dressing', `HUD at 1, 5 and 7 HP on ${name}: hearts, coin and fines drawn, no page errors`, hud.shots.length === 3 && hud.errors.length === 0, hud.errors.join('; ') || hud.shots.map((f) => f.split('/').pop()).join(', '));
+  for (const [name, dev, inset] of [['iphone-se', devices['iPhone SE landscape'], 0], ['iphone-13', devices['iPhone 13 landscape'], 0], ['iphone-13', devices['iPhone 13 landscape'], 47], ['ipad', devices['iPad Pro 11 landscape'], 0]]) {
+    const hud = await captureHud(browser, dev, url, dir, name, inset);
+    const bad = hud.boxes.filter((b) => !b.clearOfPause || !b.clearOfRoomLabel || !b.clearOfBossStrip || (inset && b.leftCss < inset - 0.5));
+    record('dressing', `HUD at 1, 5, 7, 10 and 15 max HP on ${name}${inset ? ` with a ${inset} px left inset` : ''}: icons + fines drawn, clear of pause button, room label and boss-intro strip, no page errors`, hud.shots.length === 5 && hud.errors.length === 0 && bad.length === 0, hud.errors.join('; ') || JSON.stringify(bad.length ? bad : hud.boxes));
   }
   const sa = await hudSafeArea(browser, devices['iPhone 13 landscape'], url, dir);
   record('dressing', 'HUD hearts clear a 47 px left safe-area inset and are ≥ 14 css px tall (iPhone 13 landscape)', sa.errors.length === 0 && sa.leftCss >= 46.5 && sa.heartHeightCss >= 14, JSON.stringify(sa));

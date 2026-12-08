@@ -3,7 +3,7 @@
 import { fps, game, arena, ctx, settings, player, stats, books, hazards, enemies, rings, telegraphs, flashes, wingDef, viewScale, dpr, canvas, pickups, puddles, orbiterPositions, orbitRest, ORBIT_SCALE, cats, zaps, stamps, texts, uiK, touch, mouse, BOSS_TRANS, short, particles, isStory, UW, comboMult, spawnQueue, isSurvive, btnDash, btnShhh, UH, DEBUG, HITFX } from './state.js';
 import { W, H, SAFE, CELL, COLS, ROWS, areaK, PORTRAIT } from './arena.js';
 import { planProps, drawProp } from './props.js';
-import { studCount, heartsView } from './courier.js';
+import { studCount, heartsView, HEART_ROW } from './courier.js';
 import { Rng, hashString, TAU, clamp } from './util.js';
 import { WINGS, roomsIn, SURVIVE_SECONDS } from './story.js';
 import { themeFor, plankL } from './themes.js';
@@ -714,16 +714,23 @@ function safeLeftHud() {
   return safeLeft;
 }
 
+/** Hearts are drawn at least ~14 css px tall on phones (21 css px with the outline): HUD-unit scale of the hearts/fines block. */
+const heartScale = () => clamp(21 / (22 * viewScale * uiK), 1, 2.2);
+
+/** Left edge (HUD units) of the boss-intro strip: right of the hearts block, which is scaled up on phones. */
+export const bossStripX0 = () => Math.max(150, safeLeftHud() + heartScale() * (26 + (Math.min(stats.maxHp, HEART_ROW) - 1) * 28 + 22) + 8);
+
 function drawHUD() {
-  // Hearts (v1.26.0): an icon per max HP up to 5, then one heart and "♥ × N"; the fines count is a drawn coin + a 16 px number
+  // Hearts: one icon per max HP in rows of 5 (filled = current HP); the fines coin + number sits under the last row
   const hv = heartsView(stats.maxHp, player.hp);
-  const hudUnit = viewScale * uiK, f = clamp(21 / (22 * hudUnit), 1, 2.2);   // hearts at least ~14 css px tall on phones (21 css px with the outline)
+  const f = heartScale();
   ctx.save(); ctx.translate(safeLeftHud(), 0); ctx.scale(f, f);
-  const heart = (x, on) => { ctx.fillStyle = on ? '#ff6b81' : 'rgba(255,255,255,0.18)'; heartPath(ctx, x, 10, 22); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,0.75)'; ctx.lineWidth = 2; ctx.stroke(); };
-  if (hv.label) { heart(26, true); txt(`× ${player.hp}`, 44, 29, 20, '#fff'); }
-  else for (let i = 0; i < hv.icons; i++) heart(26 + i * 28, i < hv.full);
-  drawCoin(24, 52);
-  txt(String(game.fines), 36, 58, 16, '#ffd54a');
+  const heart = (x, on, dy) => { ctx.fillStyle = on ? '#ff6b81' : 'rgba(255,255,255,0.18)'; heartPath(ctx, x, 10 + dy, 22); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,0.75)'; ctx.lineWidth = 2; ctx.stroke(); };
+  for (let i = 0; i < hv.icons; i++) heart(26 + (i % HEART_ROW) * 28, i < hv.full, Math.floor(i / HEART_ROW) * 26);
+  if (hv.more) txt('+', 26 + HEART_ROW * 28 - 8, 29 + (hv.rows - 1) * 26, 18, '#fff');
+  const coinY = 52 + (hv.rows - 1) * 26;
+  drawCoin(24, coinY);
+  txt(String(game.fines), 36, coinY + 6, 16, '#ffd54a');
   ctx.restore();
   // Score + combo
   if (!isStory()) txt(Math.floor(game.score).toLocaleString(), UW - 16, 32, 24, '#fff', 'right');   // story runs aren't ranked: no score
@@ -775,7 +782,7 @@ function drawHUD() {
     const a = bannerAlpha(game.bannerT, game.bannerDur);
     const slide = (1 - a) * 30;
     if (game.bannerTop) {   // boss intro: a short strip under the HUD row (hearts, room plate, score stay clear), arena untouched
-      const x0 = 150, w = Math.max(200, UW - 300), y0 = 56;
+      const x0 = bossStripX0(), w = Math.max(200, UW - 2 * x0), y0 = 56;   // starts right of the hearts block (it is scaled up on phones)
       ctx.globalAlpha = a * 0.6; ctx.fillStyle = '#000'; ctx.fillRect(x0, y0, w, game.bannerSub ? 62 : 42);
       ctx.globalAlpha = a;
       txt(game.banner, UW / 2 + slide, y0 + 32, 30, '#fff3c4', 'center');

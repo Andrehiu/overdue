@@ -63,20 +63,36 @@ export async function captureDressing(browser, device, url, outDir) {
   return { shots, errors };
 }
 
-/** HUD hearts at 1, 5 and 7 HP (top-left crop) on one device. */
-export async function captureHud(browser, device, url, outDir, tag) {
+/** HUD hearts at 1, 5, 7, 10 and 15 max HP (top-left crop) on one device, with the hearts + coin block measured against the pause button, the room label and the boss-intro strip (HUD units: strip starts x 150, y 56; room label ~ UW/2 ± 60). */
+export async function captureHud(browser, device, url, outDir, tag, insetPx = 0) {
   await mkdir(outDir, { recursive: true });
   const { ctx, page, errors } = await open(browser, device, url);
-  const shots = [];
+  const shots = [], boxes = [];
   await room(page, 'story', 1, 2);
-  for (const hp of [1, 5, 7]) {
-    await page.evaluate((hp) => { const O = __overdue; O.stats.maxHp = hp; O.player.hp = hp === 5 ? 3 : hp; O.game.fines = 1234; O.freeze(true); }, hp);
+  if (insetPx) await page.evaluate((px) => { document.documentElement.style.setProperty('--sa-l', px + 'px'); window.dispatchEvent(new Event('resize')); }, insetPx);
+  for (const hp of [1, 5, 7, 10, 15]) {
+    await page.evaluate((hp) => { const O = __overdue; O.stats.maxHp = hp; O.player.hp = hp; O.game.fines = 1234; O.freeze(true); }, hp);
     await frames(page, 3);
-    const f = join(outDir, `hud-${tag}-${hp}hp.png`);
-    await page.screenshot({ path: f, clip: { x: 0, y: 0, width: Math.min(300, device.viewport.width), height: Math.min(130, device.viewport.height) } }); shots.push(f);
+    // full hearts: pink pixels give the block's extent; the coin sits under the last row, so scan a little lower than the pink
+    const box = await page.evaluate(() => {
+      const O = __overdue, bossX0 = O.bossStripX0(), c = document.querySelector('canvas'), g = c.getContext('2d'), cr = c.getBoundingClientRect(), k = c.width / cr.width, u = O.ui(), unit = cr.width / u.UW;   // css px per HUD unit
+      const w = Math.min(c.width, Math.round(Math.min(cr.width * 0.4, 330) * k)), h = Math.round(Math.min(cr.height * 0.6, 200) * k), d = g.getImageData(0, 0, w, h).data;
+      let minX = 1e9, maxX = -1, maxPinkY = -1, maxY = -1;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4, r = d[i], gg = d[i + 1], b = d[i + 2];
+        if (Math.abs(r - 255) < 6 && Math.abs(gg - 107) < 10 && Math.abs(b - 129) < 10) { minX = Math.min(minX, x); maxX = Math.max(maxX, x); maxPinkY = Math.max(maxPinkY, y); maxY = Math.max(maxY, y); }
+        else if (x <= maxX + 6 * k && y > maxPinkY && y < maxPinkY + 40 * k && r > 240 && gg > 190 && gg < 225 && b < 110) maxY = Math.max(maxY, y); }   // fines text/coin gold
+      const pause = document.getElementById('btnPause').getBoundingClientRect();
+      return { bossX0, left: cr.left + minX / k, right: cr.left + (maxX + 1) / k, bottom: cr.top + (maxY + 1) / k, unit, canvasLeft: cr.left, canvasTop: cr.top, uw: u.UW, pause: { l: pause.left, t: pause.top, r: pause.right, b: pause.bottom }, vw: innerWidth };
+    });
+    const rightU = (box.right - box.canvasLeft) / box.unit, bottomU = (box.bottom - box.canvasTop) / box.unit;
+    boxes.push({ hp, rightU: +rightU.toFixed(1), bottomU: +bottomU.toFixed(1), leftCss: +box.left.toFixed(1), clearOfPause: box.right < box.pause.l || box.bottom < box.pause.t, clearOfRoomLabel: rightU < box.uw / 2 - 60 || bottomU < 30, clearOfBossStrip: rightU < 150 || bottomU < 56 || rightU < box.bossX0 });
+    await page.evaluate((hp) => { const O = __overdue; O.player.hp = Math.max(0, hp === 1 ? 1 : Math.ceil(hp * 0.6)); }, hp);
+    await frames(page, 2);
+    const f = join(outDir, `hud-${tag}${insetPx ? '-inset' : ''}-${hp}hp.png`);
+    await page.screenshot({ path: f, clip: { x: 0, y: 0, width: Math.min(340, device.viewport.width), height: Math.min(170, device.viewport.height) } }); shots.push(f);
   }
   await ctx.close();
-  return { shots, errors };
+  return { shots, boxes, errors };
 }
 
 /** Hearts vs the left safe-area inset: with --sa-l forced to 47 px (a notch in landscape), the leftmost heart pixel must sit at or right of it, and a heart is >= 14 css px tall. */

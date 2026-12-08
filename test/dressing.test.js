@@ -13,10 +13,13 @@ test('satchel studs: one per kit packed, 0-3, junk ignored', () => {
   assert.equal(studCount('nonsense,cart'), 1); assert.equal(studCount('cart,badge,coat,cart,badge'), 3);
 });
 
-test('HUD hearts: an icon per max HP up to 5, then "♥ × N"', () => {
-  assert.deepEqual(heartsView(5, 3), { icons: 5, full: 3, label: null });
-  assert.deepEqual(heartsView(1, 1), { icons: 1, full: 1, label: null });
-  assert.equal(heartsView(6, 6).label, '♥ × 6'); assert.equal(heartsView(9, 4).label, '♥ × 4'); assert.equal(heartsView(9, 4).icons, 0);
+test('HUD hearts: always one icon per max HP, rows of 5, filled = HP, god mode capped at 15', () => {
+  assert.deepEqual(heartsView(5, 3), { icons: 5, rows: 1, full: 3, more: false });
+  assert.deepEqual(heartsView(1, 1), { icons: 1, rows: 1, full: 1, more: false });
+  assert.deepEqual(heartsView(7, 7), { icons: 7, rows: 2, full: 7, more: false });   // 5 + 2
+  assert.equal(heartsView(10, 4).rows, 2); assert.equal(heartsView(11, 4).rows, 3);
+  assert.deepEqual(heartsView(15, 0), { icons: 15, rows: 3, full: 0, more: false });
+  assert.deepEqual(heartsView(999, 999), { icons: 15, rows: 3, full: 15, more: true });
   assert.equal(heartsView(5, -2).full, 0);
 });
 
