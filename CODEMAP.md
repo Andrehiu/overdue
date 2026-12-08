@@ -53,7 +53,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/props.js` | 61 | Floor props (v1.26.0): a few dark, desaturated book piles, carts and chairs baked into the cached background. |
 | `src/render.js` | 976 | Rendering: the background, lighting, every draw* function, the HUD and touch controls. Reads state.js; changes nothing in the game. |
 | `src/runlog.js` | 103 | Run log (v1.14.0): one compact record per finished run, kept on this phone, plus the "Share stats" code. |
-| `src/screens.js` | 552 | DOM screens: menus, settings, Renovations shop, story map, backup codes, leaderboard, game over. |
+| `src/screens.js` | 559 | DOM screens: menus, settings, Renovations shop, story map, backup codes, leaderboard, game over. |
 | `src/state.js` | 133 | Shared game state: the world (game, player, arena, entity lists), the canvas handles and the saved-data stores. |
 | `src/status.js` | 146 | Status effects (v1.15.0 part A): ink, chill, static + Pop-up Book maths. Pure module (no DOM), unit-tested. |
 | `src/story.js` | 214 | Story mode: handmade library wings (7 rooms each in Act I, 9 in Act II), unlocked in order. Pure module (no DOM) so it is unit-tested. |
@@ -88,7 +88,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/story-meta.test.js` | 375 | Story wings (C) + late-fee Renovations (A): pure rules, no DOM. |
 | `test/water-enemies.test.js` | 153 | Act II water enemies (v1.16.0 part B): eel surface/dive timer, boat drop cadence, spawn and movement only on water, endless/Act I untouched. Pure rules, no DOM. |
 | `test/water-rooms.test.js` | 48 | v1.17.1: water rooms leave room to dodge: >= 55% of cells walkable (shelves included), every walkway >= 3 cells wide. |
-| `scripts/qa/run.mjs` | 2261 | OVERDUE! QA suite: `npm run qa` (full) or `npm run qa -- --ci` (relaxed perf thresholds for slow CI runners). |
+| `scripts/qa/run.mjs` | 2298 | OVERDUE! QA suite: `npm run qa` (full) or `npm run qa -- --ci` (relaxed perf thresholds for slow CI runners). |
 | `scripts/build.mjs` | 50 | Bundles the game into ONE self-contained HTML file (dist/overdue.html) plus dist/version.json. |
 | `scripts/serve.mjs` | 20 | Zero-dependency static server for local play: `npm run dev` then open http://localhost:5173 |
 | `scripts/codemap.mjs` | 114 | Generates CODEMAP.md: a token-cheap index of the code, so a session (person or AI) can jump straight |
@@ -202,7 +202,7 @@ DEALT_SOURCES:11 · newCounters:16 · addDealt:29 · addTaken:31 · bookEnded:33
 
 ## src/screens.js
 
-SCREENS:17 · showScreen:19 · pinnedObservers:32 · fitPinnedRow:33 · renderMenus:58 · maybeWhatsNew:73 · renderFineBadges:92 · renderShop:97 · kitRow:132 · renderBag:150 · renderBagRow:167 · maybeBagUnlock:194 · defaultWing:204 · wingStatus:208 · setStoryAct:217 · renderStory:218 · logRun:282 · bankRun:294 · inRun:302 · backupMsg:306 · readAllKeys:309 · setSetting:314 · toast:324 · lockLandscape:334 · toggleFullscreen:337 · loadLeaderboard:347 · isStandalone:370 · maybeNudge:371 · closeNudge:377 · showGameOver:379 · initScreens:429
+SCREENS:17 · showScreen:19 · pinnedObservers:32 · fitPinnedRow:33 · renderMenus:65 · maybeWhatsNew:80 · renderFineBadges:99 · renderShop:104 · kitRow:139 · renderBag:157 · renderBagRow:174 · maybeBagUnlock:201 · defaultWing:211 · wingStatus:215 · setStoryAct:224 · renderStory:225 · logRun:289 · bankRun:301 · inRun:309 · backupMsg:313 · readAllKeys:316 · setSetting:321 · toast:331 · lockLandscape:341 · toggleFullscreen:344 · loadLeaderboard:354 · isStandalone:377 · maybeNudge:378 · closeNudge:384 · showGameOver:386 · initScreens:436
 
 ## src/state.js
 
@@ -555,7 +555,7 @@ ENEMY_TYPES:5 · isBossWave:16 · baseBudget:19 · waveBudget:21 · composeWave:
 
 ## scripts/qa/run.mjs
 
-results:37 · record:38 · want:42 · recorder:44 · pool:46 · sh:49 · TYPES:65 · TARGETS:75 · FULL_TARGETS:88 · FILL_JS:91 · TITLE_FIT_JS:92 · shot:104 · PINNED_CHECK:112 · FIT_CHECK:147 · RETURNING_SAVE:173 · TITLE_MENUS_JS:179 · screensFlow:183 · menusFlow:732 · PORTRAIT_DEVICES:917 · portraitRotatedFlow:921 · ROTATIONS:1007 · rotationFlow:1012 · shapesFlow:1042 · act2Flow:1071 · harbourFlow:1309 · editionsFlow:1348 · statusFlow:1554 · readabilityFlow:1587 · atmosphereFlow:1599 · dressingFlow:1610 · lookFeelFlow:1624 · newPlayerFlow:1702 · newPerksFlow:1797 · steadyContext:1871 · basicsFlow:1889 · perfSample:2113 · perfDetail:2121 · perfChecks:2127 · md:2248
+results:37 · record:38 · want:42 · recorder:44 · pool:46 · sh:49 · TYPES:65 · TARGETS:75 · FULL_TARGETS:88 · FILL_JS:91 · TITLE_FIT_JS:92 · shot:104 · PINNED_CHECK:112 · FIT_CHECK:147 · RETURNING_SAVE:173 · TITLE_MENUS_JS:179 · screensFlow:183 · menusFlow:732 · PORTRAIT_DEVICES:917 · portraitRotatedFlow:921 · ROTATIONS:1007 · rotationFlow:1012 · shapesFlow:1042 · act2Flow:1071 · harbourFlow:1309 · editionsFlow:1348 · statusFlow:1554 · readabilityFlow:1587 · atmosphereFlow:1599 · dressingFlow:1610 · endScreenEdgeFlow:1624 · lookFeelFlow:1660 · newPlayerFlow:1738 · newPerksFlow:1833 · steadyContext:1907 · basicsFlow:1925 · perfSample:2150 · perfDetail:2158 · perfChecks:2164 · md:2285
 
 ## scripts/build.mjs
 

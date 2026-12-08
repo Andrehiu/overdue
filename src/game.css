@@ -408,7 +408,10 @@ body.debug .debug-only { display: flex; }
 body.portrait .reach-row { grid-template-columns: 1fr; }
 /* Menus: the bottom button row stays pinned to the bottom edge (with a fade) while the content above scrolls.
    Applies to every screen whose last child is a .menu.row (howto, settings, leaderboard, codex, story, shop, game over). */
-.screen > .menu.row:last-child { position: sticky; bottom: calc(-1 * var(--pad-b)); z-index: 2; box-sizing: border-box; flex-shrink: 0; justify-content: center; flex-wrap: wrap;
+/* v1.26.3: never clip: buttons keep their natural width, and `safe` centring pins an overflowing row to the left padding instead of cutting its start off */
+.screen > .menu.row:last-child button { flex-shrink: 0; }
+.screen > .menu.row.wrap:last-child { flex-wrap: wrap !important; row-gap: .3em; }
+.screen > .menu.row:last-child { position: sticky; bottom: calc(-1 * var(--pad-b)); z-index: 2; box-sizing: border-box; flex-shrink: 0; justify-content: safe center; flex-wrap: wrap;
   /* v1.12.1: the band runs edge to edge: negative margins cancel the screen padding, padding puts the buttons back inside */
   align-self: stretch; margin-right: calc(-1 * var(--pad-r)); margin-bottom: calc(-1 * var(--pad-b)); margin-left: calc(-1 * var(--pad-l));
   --row-inset: max(0px, calc((100% + var(--pad-l) + var(--pad-r) - var(--row-cap, 9999px)) / 2));

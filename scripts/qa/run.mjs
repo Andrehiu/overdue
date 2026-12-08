@@ -1621,6 +1621,42 @@ async function dressingFlow() {   // v1.26.0: Book Courier, HUD hearts, Act II w
   record('dressing', 'HUD hearts clear a 47 px left safe-area inset and are ≥ 14 css px tall (iPhone 13 landscape)', sa.errors.length === 0 && sa.leftCss >= 46.5 && sa.heartHeightCss >= 14, JSON.stringify(sa));
   return record.list;
 }
+async function endScreenEdgeFlow() {   // v1.26.3: the end-of-run button row never clips (iPad cleared screen lost the left edge of its first button)
+  const record = recorder();
+  const { WINGS } = await import(pathToFileURL(join(ROOT, 'src/story.js')).href);
+  let wing = 1;   // the wing whose NEXT-wing label ("▶ Wing N: name") is the longest
+  for (let w = 1; w < WINGS.length; w++) if (WINGS[w].name.length > WINGS[wing].name.length) wing = w;
+  const url = URL0.includes('?') ? URL0 : URL0 + '?debug=1';
+  const cases = [['iphone-se', devices['iPhone SE landscape'], 0], ['iphone-13', devices['iPhone 13 landscape'], 47], ['ipad', devices['iPad Pro 11 landscape'], 0], ['ipad-pro-13', { ...devices['iPad Pro 11 landscape'], viewport: { width: 1366, height: 1024 }, screen: { width: 1366, height: 1024 } }, 0]];
+  for (const [name, dev, inset] of cases) {
+    const ctx = await browser.newContext(dev);
+    const page = await ctx.newPage();
+    const errs = [];
+    page.on('pageerror', (e) => errs.push(e.message));
+    await page.goto(url); await page.waitForFunction(() => window.__overdue);
+    await page.evaluate((px) => { document.documentElement.style.setProperty('--sa-l', px + 'px'); document.documentElement.style.setProperty('--sa-r', px + 'px'); window.dispatchEvent(new Event('resize')); }, inset);
+    // variants: as built; every button 0.3em wider per letter (stands in for wider iOS fonts); endless (no next-wing button)
+    for (const [label, wide, endless] of [['story cleared', false, false], ['story cleared, wide fonts', true, false], ['endless', false, true]]) {
+      await page.evaluate(([w, wide, endless]) => {
+        document.getElementById('qaWide')?.remove();
+        if (wide) { const st = document.createElement('style'); st.id = 'qaWide'; st.textContent = '#gameover .menu.row button { letter-spacing: .3em; }'; document.head.append(st); }
+        const O = __overdue; O.startRun(endless ? 'endless' : 'story', w); O.god();
+        if (endless) { O.stats.maxHp = 5; O.player.hp = 1; O.player.inv = 0; O.die(); } else { O.game.wingCleared = true; O.game.state = 'waveclear'; O.game.clearT = 0; }
+      }, [wing, wide, endless]);
+      await page.waitForFunction(() => __overdue.game.state === 'gameover' && !document.getElementById('gameover').hidden && document.getAnimations().length === 0, null, { timeout: 20000 }).catch(() => {});
+      const r = await page.evaluate((inset) => {
+        const bs = [...document.querySelectorAll('#gameover .menu.row button:not([hidden])')];
+        const out = bs.filter((b) => { const q = b.getBoundingClientRect(); return q.left < inset - 0.5 || q.right > innerWidth - inset + 0.5 || q.top < -0.5 || q.bottom > innerHeight + 0.5; }).map((b) => b.textContent.trim());
+        return { n: bs.length, out, next: bs.some((b) => b.id === 'btnNextWing'), minH: Math.round(Math.min(...bs.map((b) => b.getBoundingClientRect().height))), wrap: document.querySelector('#gameover .menu.row').classList.contains('wrap') };
+      }, inset);
+      record('endscreen', `${name}${inset ? ` (${inset} px inset)` : ''}, ${label}: every end-of-run button sits inside the screen and its safe area`, r.n >= 3 && r.out.length === 0 && r.next === !endless, r.out.join(', ') || `${r.n} buttons, min height ${r.minH}px${r.wrap ? ', wrapped to two lines' : ''}`);
+      if (!endless && !wide) await page.screenshot({ path: join(OUT, `endscreen-${name}-cleared.png`) });
+    }
+    record('endscreen', `${name}: no page errors`, errs.length === 0, errs.join('; '));
+    await ctx.close();
+  }
+  return record.list;
+}
 async function lookFeelFlow() {
   const record = recorder();
   const ctx = await browser.newContext(devices['iPhone 13 landscape']);
@@ -2063,6 +2099,7 @@ async function basicsFlow() {
   if (want('readability')) tasks.push(() => readabilityFlow());
   if (want('atmosphere')) tasks.push(() => atmosphereFlow());
   if (want('dressing')) tasks.push(() => dressingFlow());
+  if (want('endscreen')) tasks.push(() => endScreenEdgeFlow());
   if (want('newplayer')) for (const [name, opts] of TARGETS) tasks.push(() => newPlayerFlow(name, opts));
   if (want('newperks')) tasks.push(() => newPerksFlow(...TARGETS[0]));
   if (want('basics')) tasks.unshift(() => basicsFlow());

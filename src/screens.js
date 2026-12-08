@@ -41,14 +41,21 @@ function fitPinnedRow(scr) {
     // Taller screens keep the column cap, unless the buttons would have to wrap: then the row grows to one line.
     const btns = [...row.children].filter((b) => !b.hidden && b.offsetParent !== null);
     const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
-    const one = btns.reduce((a, b) => a + contentRect(b).width, 0) + gap * Math.max(0, btns.length - 1);
-    const nowrap = getComputedStyle(row).flexWrap === 'nowrap';
+    const one = btns.reduce((a, b) => a + b.offsetWidth, 0) + gap * Math.max(0, btns.length - 1);
+    // v1.26.3: when the one-line row is wider than the screen minus its side padding (long wing name, wide fonts), it wraps onto a second line instead of clipping
+    const cs = getComputedStyle(scr);
+    row.classList.remove('wrap');
+    const room = scr.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const wrap = one > room - btns.length;   // offsetWidth rounds each button, so keep a pixel each in hand
+    row.classList.toggle('wrap', wrap);
+    const nowrap = !wrap && getComputedStyle(row).flexWrap === 'nowrap';
     // v1.12.1: the band itself is full width; the cap now only insets the buttons (--row-cap drives the row's side padding)
     if (w && !short) row.style.setProperty('--row-cap', `max(${Math.ceil(w)}px, 12em${nowrap ? `, ${Math.ceil(one)}px` : ''})`); else row.style.removeProperty('--row-cap');
   };
   fit();
   if (pinnedObservers.has(scr) || typeof ResizeObserver === 'undefined') return;
   const ro = new ResizeObserver(fit);
+  ro.observe(scr);
   for (const c of scr.children) if (c !== row) ro.observe(c);
   pinnedObservers.set(scr, ro);
 }
