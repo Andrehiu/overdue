@@ -62,3 +62,9 @@ test('Head Start and Bookend Brace gain text match the new behaviour', () => {
 test('every perk text is plain: no px or rad', () => {
   for (const u of UPGRADES) assert.ok(!/\b(px|rad)\b/.test(`${u.desc} ${u.fx || ''} ${(u.quick || []).join(' ')}`), u.id);
 });
+
+test('the migrated codex is written back on load, and the Paused screen hides the pick toast', () => {
+  const src = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.match(src, /saveCodex\(\);   \/\/ write the migration back once/);
+  assert.match(src, /game\.state = 'paused';\n  \$\('#toast'\)\.hidden = true;/);
+});

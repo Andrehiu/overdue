@@ -1670,6 +1670,8 @@ async function deeperPerksFlow(name, opts) {
   page.on('pageerror', (e) => errors.push(e.message));
   try {
     await page.goto(URL0 + (URL0.includes('?') ? '&' : '?') + 'debug=1'); await page.waitForFunction(() => window.__overdue); await settle();
+    const mig0 = await page.evaluate(() => JSON.parse(localStorage.getItem('overdue.codex.v1')));
+    record(area, 'the migrated codex is written back on load (old ids kept)', mig0.seen.includes('hardcover') && mig0.seen.includes('footnotes') && mig0.seen.includes('bookmark') && mig0.found.includes('m_tome'), JSON.stringify(mig0));
     // 1. Card layout C: three states on screen, then EVERY perk (levels 1-3), combo and Masterwork card, none clipped
     const issues = (sel = '#cards .card') => page.evaluate((sel) => [...document.querySelectorAll(sel)].flatMap((c) => {
       const r = c.getBoundingClientRect(), out = [];
@@ -1729,6 +1731,11 @@ async function deeperPerksFlow(name, opts) {
     const hs3 = await page.evaluate(() => ({ state: __overdue.game.state, picks: __overdue.game.picks.length, wave: __overdue.game.wave }));
     record(area, 'Head Start: second pick, then room 1 starts with exactly 2 perks', /2 of 2/.test(hs2.title) && hs3.state === 'playing' && hs3.picks === 2 && hs3.wave === 1, JSON.stringify({ hs2, hs3 }));
     await page.evaluate(() => { __overdue.setProgress({ unlocked: 3 }); });
+    // pause right after a Masterwork pick: the toast must not sit on the Paused heading
+    await page.evaluate(() => { const O = __overdue; O.startRun('story', 1); O.god(); for (let i = 0; i < 3; i++) O.grant('plottwist'); O.showUpgrades(); O.pickCard(0); });
+    await page.waitForFunction(() => !!document.querySelector('#toast') && !document.getElementById('toast').hidden, null, { timeout: 5000 }).catch(() => {});
+    const pz = await page.evaluate(() => { const O = __overdue; O.game.state = 'playing'; document.querySelectorAll('.screen').forEach((e) => { e.hidden = true; }); document.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape' })); window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape' })); const t = document.getElementById('toast'), h = document.querySelector('#pause h2'); const a = t.getBoundingClientRect(), b = h.getBoundingClientRect(); return { state: O.game.state, toastHidden: t.hidden, overlap: !t.hidden && a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top }; });
+    record(area, 'pausing right after a pick leaves no toast over the Paused heading', pz.state === 'paused' && !pz.overlap, JSON.stringify(pz));
     // 4. Codex after the cull: an old save keeps its ids, the screen lists only today's perks
     await page.evaluate(() => __overdue.showCards(['dewey']));
     const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('overdue.codex.v1')));
@@ -1738,7 +1745,7 @@ async function deeperPerksFlow(name, opts) {
     await settle();
     const cx = await page.evaluate(() => ({ combos: document.querySelectorAll('#codexCombos li').length, masters: document.querySelectorAll('#codexMasters li').length, prog: document.getElementById('codexProgress').textContent, text: document.getElementById('codex').textContent }));
     await shot(page, `${name}-codex-deeper`);
-    record(area, 'Codex lists 10 combos and 12 Masterworks only (retired ones stay hidden), 1 found', cx.combos === 10 && cx.masters === 12 && /^1 of 22 discovered/.test(cx.prog) && !/Leather-Bound Tome|Brittle Pages/.test(cx.text), JSON.stringify({ ...cx, text: '' }));
+    record(area, 'Codex lists 10 combos and 12 Masterworks only (retired ones stay hidden), 2 found (one from the pause check)', cx.combos === 10 && cx.masters === 12 && /^2 of 22 discovered/.test(cx.prog) && !/Leather-Bound Tome|Brittle Pages/.test(cx.text), JSON.stringify({ ...cx, text: '' }));
     record(area, 'no page errors', errors.length === 0, errors.join('; ').slice(0, 200));
   } catch (e) { record(area, 'deeper perks flow completed', false, e.message.split('\n')[0]); }
   await ctx.close();

@@ -589,8 +589,10 @@ const KIND_LABEL = { combo: 'Unlocked', cursed: 'Banned', master: 'Unlocked' };
 
 // ---- Codex: what this player has ever seen / discovered (per device) ----
 const CODEX_KEY = 'overdue.codex.v1';
-const codex = (() => { const c = migrateCodex(loadJSON(CODEX_KEY)); return { seen: new Set(c.seen), found: new Set(c.found) }; })();   // v1.27.0: folded perks mark their new home as seen; old ids are never dropped
+const codexRaw = loadJSON(CODEX_KEY), codexMig = migrateCodex(codexRaw);
+const codex = { seen: new Set(codexMig.seen), found: new Set(codexMig.found) };   // v1.27.0: folded perks mark their new home as seen; old ids are never dropped
 const saveCodex = () => saveJSON(CODEX_KEY, { seen: [...codex.seen], found: [...codex.found] });
+if (codexMig.seen.length !== (Array.isArray(codexRaw.seen) ? codexRaw.seen.length : 0)) saveCodex();   // write the migration back once (only when it added ids)
 
 // Cards ignore taps for a moment after appearing, so a thumb still steering can't pick one by accident.
 let cardsArmedAt = 0;
@@ -936,6 +938,7 @@ function renderCodex() {
 function pause() {
   if (game.state !== 'playing') return;
   game.state = 'paused';
+  $('#toast').hidden = true;   // v1.27.0: a pick toast ("Masterwork: …") never sits on the Paused heading
   releaseTouches();
   sound.setMuffled(true);
   mouse.down = false;
