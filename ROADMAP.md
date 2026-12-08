@@ -6,7 +6,8 @@ Coder sessions are tagged `overdue-coder` and titled `Overdue · v<version> <top
 ## Current state (planning 11, 2026-12-06)
 - **Live: v1.26.0 (ea4c8c3, dressing)**, Pages green 7 Dec. Book Courier sprite (dark brim + face after fix round), hearts/coin HUD clear of the notch (15 px), Act II wing lamp tints 11–16, floor props. Perf 0.93–0.96x. Open: B4 Act II floors faint (13–15 alike).
 - **Before: v1.25.0 (c6d8be9, atmosphere, mock B)**.
-- **Next: 1.26.1 QA soak** (QA-only, after 1.26.0 ships): run full QA 10× on CI, list every check that fails once, fix in one pass. Handoff `docs/handoffs/1.26.1-qa-soak.md`.
+- **In progress: 1.26.2** hearts always icons (rows of 5) + boss-room lag (owner playtest 8 Dec); branch built on the 1.26.1 QA-soak branch, so shipping 1.26.2 ships both. Handoff `docs/handoffs/1.26.2-hearts-bosslag.md`.
+- **Waiting on ship: 1.26.1 QA soak** (a227f6c): 5 flakes fixed, 2 rare ones left (iPad new-player beat 3; one unexplained QA crash). Was (QA-only, after 1.26.0 ships): run full QA 10× on CI, list every check that fails once, fix in one pass. Handoff `docs/handoffs/1.26.1-qa-soak.md`.
 - **Before: v1.24.1 (db8792b, readability + main.js split)**: main.js 3,884 → 2,432 lines. Wing 15 boss 0.89x on software raster.
 - **Before: v1.23.0 (1744b47, build balance B)**: W10 no-reno Combo 88, Rate 82, Orbit 57, Elemental 56.
 - **Decision review (planning 11):** reverse (1) 1.19.1 number-only Orbit/Elemental buffs (Elemental W10 still 0 = no-perk); (3) relying on Hardback to rein in Combo (W8 −13 only); partly (2) 3 releases on bot signal before player words; keep (4) falloff 0.7.

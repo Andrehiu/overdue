@@ -33,6 +33,8 @@ Loaded only by planner sessions (CLAUDE.md points here), so coders and testers d
 - Read the tester report, spot-check key numbers and screenshots, then report to the owner with numbers and ask to ship.
 - QA-only changes (scripts/qa, test/, no game code, no version bump) ship on 2 green CI runs of the branch.
 - Ship to `main` only on the owner's "ship". After the Pages run is green, add one row to `docs/retro.md`.
+- QA soaks: one soak on CI (local runs never reproduced CI-only flakes), fix flakes failing ≥ 2/10, log the rest; never chase 0/10 (1.26.1 took ~6 h for 5 fixes).
+- QA-only changes still need the owner's "ship" before main.
 - Balance: borderline builds run 100 bot runs, not 40 (Orbit swung 23 pts at 40). Re-checks beyond one per release run only when the owner asks.
 
 ## Phone checks (owner, 2026-12-07: "so many things, I lose track")
