@@ -10,7 +10,7 @@ Owner said: "can't tell what a card leads to" and "picks don't change how I play
 - Combo cards say what the combo does.
 - Applies to story and endless (one perk set; Hall of Fame less comparable, like 1.23.0).
 
-## Draft: 12 deep perks (each L1 → L2 → L3 = Masterwork)
+## Draft: 12 deep perks (after owner's cuts) (each L1 → L2 → L3 = Masterwork)
 | Perk | Play style | Folds in |
 |---|---|---|
 | Bouncy Bookmark | ricochet off shelves | Interlibrary Loan (wrap through walls at L2) |
@@ -24,10 +24,9 @@ Owner said: "can't tell what a card leads to" and "picks don't change how I play
 | Pop-up Book | kills explode, chain | |
 | Library Cat | companion | |
 | Footnotes | crits | Hardcover (crit damage) |
-| Double Espresso | dash that hits | All-Nighter's dash damage at L2 |
-| Quiet Please | SHHH! build | |
 | Last Chapter | low-HP risk build | |
-Survival (Extended Loan, Grace Period): becomes a between-room heal choice, not a perk card (open question).
+Cut (owner, 8 Dec): Double Espresso (dash build) and Quiet Please (SHHH! build). DASH and SHHH! stay as base buttons, unchanged.
+Survival (planner proposal): Extended Loan and Grace Period leave the card pool. After the elite room and after the boss, a free pick: full heal or +1 max heart. Cards stay pure build choices.
 Cursed: keep 3 (Banned Book, Loud Reader, Lights Out).
 
 ## Risks / constraints
