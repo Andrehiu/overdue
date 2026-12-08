@@ -110,11 +110,11 @@ test('status perks: levels, Masterworks and combos are wired and plain-spoken', 
   const lp = byId('leakypen'); lp.apply(s); assert.equal(s.ink, 1.5); assert.equal(s.inkDur, 1.5); lp.apply(s); assert.equal(s.ink, 2); lp.apply(s); assert.equal(s.ink, 2.5); assert.equal(s.inkDur, 1.5, 'ink dps grows every level');
   const cs = byId('coldstorage'); const c = baseStats(); cs.apply(c); assert.equal(c.chill, 0.35); cs.apply(c); assert.equal(c.chill, 0.45); cs.apply(c); assert.equal(c.chill, 0.55);
   const st = baseStats(), sc = byId('static'); sc.apply(st); assert.equal(st.staticChance, 0.6); assert.equal(st.staticJumps, 0); sc.apply(st); assert.equal(st.staticChance, 0.7); sc.apply(st); assert.equal(st.staticChance, 0.8); assert.equal(st.staticJumps, 3);
-  byId('m_powergrid').apply(st); assert.equal(st.staticJumps, 5); assert.equal(st.staticDmg, 1);
+  byId('m_powergrid').apply(st); assert.equal(st.staticJumps, 5); assert.equal(st.staticDmg, 2);
   const pp = baseStats(), pu = byId('popup'); pu.apply(pp); assert.deepEqual([pp.popRadius, pp.popMult], [52, 1]); pu.apply(pp); assert.deepEqual([pp.popRadius, pp.popMult], [60, 1]); pu.apply(pp); assert.deepEqual([pp.popRadius, pp.popMult], [60, 2]);
   assert.deepEqual(gainText(byId('popup'), baseStats(), p), ['Defeated enemies pop, hurting enemies nearby']);
   assert.deepEqual(gainText(byId('coldstorage'), baseStats(), p), ['Hits slow enemies 35%']);
-  assert.deepEqual(gainText(byId('static'), baseStats(), p), ['60% of hits zap a nearby enemy']);
+  assert.deepEqual(gainText(byId('static'), baseStats(), p), ['60% of hits zap a nearby enemy for double damage']);
   for (const id of ['leakypen', 'coldstorage', 'static', 'popup']) for (const line of gainText(byId(id), baseStats(), p)) assert.ok(!/px|rad\b|rad\/s/.test(line), line);
   assert.match(byId('annotated').desc, /burst, hurting everything nearby/);
 });
@@ -142,4 +142,58 @@ test('every perk, combo and Masterwork has its own icon (variation selectors ign
     assert.ok(!seen.has(key), `${u.id} and ${seen.get(key)} share the icon ${u.icon}`);
     seen.set(key, u.id);
   }
+});
+
+// ---- v1.23.0: ink stacks, Trilogy share, orbit / static dials ----
+test('ink stacks: each book soak adds a stack up to 3, damage = per-stack dps x stacks', () => {
+  const e = mk();
+  for (let i = 0; i < 5; i++) applyInk(e, 1, 1.5, 1.5, 0);
+  assert.equal(e.inkStacks, 3, 'caps at 3');
+  assert.equal(e.inkDps, 1);
+  e.inkTick = 0.01;
+  assert.ok(Math.abs(tickInk(e, 0.02) - 3 * 1 * INK_TICK) < 1e-9, 'tick = dps x 3 stacks');
+});
+test('ink stacks: splashed / pop / Conductive ink (gen 1) refreshes but never adds a stack', () => {
+  const e = mk();
+  applyInk(e, 1, 1.5, 1.5, 0); applyInk(e, 1, 0.6, 1.5, 1); applyInk(e, 1, 0.6, 1.5, 1);
+  assert.equal(e.inkStacks, 1);
+  const f = mk(); applyInk(f, 1, 0.6, 1.5, 1); applyInk(f, 1, 0.6, 1.5, 1);
+  assert.equal(f.inkStacks, 1, 'gen-1 ink on a clean enemy is one stack');
+  assert.equal(f.inkGen, 1);
+  f.inkT = 0.2; applyInk(f, 1, 0.6, 1.5, 1);
+  assert.equal(f.inkT, 1.5, 'timer refreshed');
+});
+test('ink stacks reset once the ink has run out', () => {
+  const e = mk();
+  applyInk(e, 1, 1.5, 1.5, 0); applyInk(e, 1, 1.5, 1.5, 0); applyInk(e, 1, 1.5, 1.5, 0);
+  assert.equal(e.inkStacks, 3);
+  for (let i = 0; i < 200; i++) tickInk(e, 0.02);
+  assert.ok(e.inkT <= 0);
+  applyInk(e, 1, 1.5, 1.5, 0);
+  assert.equal(e.inkStacks, 1);
+});
+test('Trilogy share: books 2..n only, and only the Trilogy loop applies it', async () => {
+  const { trilogyShare, TRILOGY_SHARE } = await import('../src/falloff.js');
+  assert.equal(TRILOGY_SHARE, 0.8);
+  assert.deepEqual([0, 1, 2].map((i) => trilogyShare(i)), [1, 0.8, 0.8]);
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.equal(src.match(/share: trilogyShare/g).length, 1, 'Margin, Saga, Compass, splits and the Tome never set a share');
+});
+test('v1.23.0 dials: orbit damage, ring by level, zap damage, card text', async () => {
+  const { ORBIT_DAMAGE, ORBIT_RING, STATIC_DMG } = await import('../src/upgrades.js');
+  assert.ok(ORBIT_DAMAGE >= 1.5 && ORBIT_DAMAGE <= 2.0 && STATIC_DMG >= 1.25 && STATIC_DMG <= 2.0);
+  assert.deepEqual(ORBIT_RING, [70, 80, 90]);
+  const s = baseStats(), card = (id, st = s) => gainText(byId(id), st).join(' | ');
+  assert.match(card('trilogy'), /extra books hit for 80%/);
+  assert.match(card('leakypen'), /stacks up to 3×/);
+  const a1 = byId('audiobook'); const s1 = { ...s }; a1.apply(s1);
+  assert.doesNotMatch(card('audiobook'), /ring/i, 'pick 1: no ring text');
+  assert.match(card('audiobook', s1), /Wider ring/, 'pick 2+');
+});
+test('Unreliable Narrator split children inherit the parent book share; tolerant of a missing share', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.match(src, /child: true, indirect: true, share: b\.share \?\? 1/, 'split children carry the parent share');
+  assert.match(src, /b\.dmgMult \* \(b\.share \?\? 1\)/, 'a book without a share still deals damage');
 });

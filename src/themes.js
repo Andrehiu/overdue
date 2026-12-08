@@ -17,19 +17,43 @@ export const THEMES = {
     floor: { kind: 'planks' },                       // per-wing hue/rug still come from the wing
     shelf: { shadow: '#4a2f18', body: '#5b3a1e', top: '#86592f', face: '#1c1008', faceLine: 'rgba(255,220,170,0.12)', inside: '#140b05', end: '#8a6a3a', rim: '#8a5a2b' },
     books: BOOKS_WARM,
-    lamp: { base: '#2b1d10', bulb: '#ffd27a', glow: 'rgba(255,190,90,0.6)' },
+    lamp: { base: '#2b1d10', bulb: '#ffd27a', glow: 'rgba(255,190,90,0.6)', brass: '#b8893a', brassHi: '#e3bd68', halo: 'rgba(255,200,110,0.34)' },
     wall: '#120b06',
   },
   2: {
     act: 2,
-    floor: { kind: 'flagstone', stone: [196, 9, 14, 22], gap: 'rgba(0,0,0,0.5)', hue: 196, rug: '#173a44', rugLine: '#6fb7c4',
-      water: { deep: '#06222b', mid: '#0b3a46', ripple: 'rgba(150,225,235,0.16)', edge: '#0c141a', foam: 'rgba(190,240,245,0.22)' } },
+    floor: { kind: 'flagstone', stone: [196, 9, 14, 22], gap: 'rgba(0,0,0,0.5)', hue: 196, rug: '#173a44', rugLine: '#c9a227',
+      // v1.24.1: the rug border is brass like Act I (it used to match the grey water lip); lip and foam ~25% dimmer
+      water: { deep: '#06222b', mid: '#0b3a46', ripple: 'rgba(150,225,235,0.2)', glint: 'rgba(190,240,245,0.5)', edge: '#0c141a', lip: '#6a6e74', lipIn: '#44484d', foam: 'rgba(190,240,245,0.24)' } },
     shelf: { shadow: '#2a3238', body: '#434e55', top: '#7d8c95', face: '#161c20', faceLine: 'rgba(190,225,240,0.12)', inside: '#0c1114', end: '#7d8c95', rim: '#6e7f89' },
     books: BOOKS_COOL,
-    lamp: { base: '#1b2a30', bulb: '#d6f6ff', glow: 'rgba(130,215,235,0.55)' },
+    lamp: { base: '#1b2a30', bulb: '#d6f6ff', glow: 'rgba(130,215,235,0.55)', brass: '#a58a4c', brassHi: '#d9c183', halo: 'rgba(170,225,235,0.3)' },
     wall: '#070d10',
   },
 };
 
+/** v1.26.0: each Act II wing gets its own floor stone hue (+ saturation) and lamp tint, the way Act I wings each have a floor hue.
+ *  Stone stays dark and low-saturation so enemies keep their contrast; water, rug border and shelves are shared by the act. */
+export const WING_TINTS = {
+  flooded:   { hue: 196, sat: 9,  lamp: { bulb: '#d6f6ff', glow: 'rgba(130,215,235,0.55)', halo: 'rgba(170,225,235,0.3)' } },    // cold blue (as before)
+  cistern:   { hue: 140, sat: 11, lamp: { bulb: '#d9ffd6', glow: 'rgba(130,230,150,0.55)', halo: 'rgba(170,235,185,0.3)' } },    // mossy green
+  tidepools: { hue: 52,  sat: 12, lamp: { bulb: '#fff1c8', glow: 'rgba(240,205,120,0.55)', halo: 'rgba(245,220,150,0.3)' } },    // wet sand, amber
+  drydock:   { hue: 14,  sat: 9,  lamp: { bulb: '#ffe3cc', glow: 'rgba(240,160,100,0.52)', halo: 'rgba(245,185,140,0.3)' } },    // brick quay, copper
+  harbour:   { hue: 232, sat: 14, lamp: { bulb: '#ffdca0', glow: 'rgba(255,170,80,0.55)', halo: 'rgba(255,195,120,0.32)' } },     // indigo night, lantern orange
+  reservoir: { hue: 275, sat: 10, lamp: { bulb: '#ecdcff', glow: 'rgba(185,150,240,0.55)', halo: 'rgba(205,180,245,0.3)' } },    // dusky violet
+};
+const themeCache = new Map();
+/** The theme for a wing (or null = Act I): its act's theme with the wing's stone hue and lamp tint applied. Cached, so repeated calls are free. */
+export function themeFor(wing) {
+  const base = themeOf(wing ? wing.act : 1), tint = wing && WING_TINTS[wing.id];
+  if (!tint) return base;
+  if (!themeCache.has(wing.id)) themeCache.set(wing.id, { ...base, floor: { ...base.floor, stone: [tint.hue, tint.sat, ...base.floor.stone.slice(2)] }, lamp: { ...base.lamp, ...tint.lamp } });
+  return themeCache.get(wing.id);
+}
+
 /** The theme for an act number (unknown acts fall back to Act I). */
 export const themeOf = (act) => THEMES[act] || THEMES[1];
+
+/** v1.24.0: plank / flagstone lightness squeezed toward its mean (PLANK_FLAT = 0.7, so ~30% less plank-to-plank contrast; shadows and props show better). Same RNG draws as before. */
+export const PLANK_FLAT = 0.7;
+export const plankL = (l, mean = 19.5) => mean + (l - mean) * PLANK_FLAT;

@@ -8,12 +8,16 @@
 // Unlocked combos and Masterworks ("specials") always take the first card slot until taken.
 
 import { POP_RADIUS, POP_MULT } from './status.js';
+import { TRILOGY_SHARE } from './falloff.js';
+
+// v1.23.0 balance dials (see docs/handoffs/1.23.0-balance-c.md)
+export const ORBIT_DAMAGE = 2.0, STATIC_DMG = 2.0, ORBIT_RING = [70, 80, 90];   // ORBIT_RING: ring radius by Audiobook level
 
 export function baseStats() {
   return {
     maxHp: 5, speed: 210, fireRate: 4, damage: 1, projectiles: 1, spread: 0.2,
     bounces: 0, pierce: 0, homing: 0, homingRange: 0, critChance: 0.05, dashCd: 0.9,
-    shhhCd: 8, shhhRadius: 140, orbiters: 0, orbitDmg: 1, iframes: 0.8, projSpeed: 520,
+    shhhCd: 8, shhhRadius: 140, orbiters: 0, orbitDmg: 1, orbitLvl: 0, iframes: 0.8, projSpeed: 520,
     // behaviour perks (0/false = off)
     shelfBurst: 0,        // Spine Breaker: burst radius when a book hits a shelf or wall
     nook: 0,              // Reading Nook: extra throw rate while next to a shelf
@@ -50,7 +54,7 @@ export const UPGRADES = [
   // ---- core (rebalanced: no single card should carry a run) ----
   perk({ id: 'hardcover', icon: '📕', short: 'Hardcover', name: 'Hardcover Edition', desc: '+50% book damage', max: 3, weight: 9, apply: (s) => { s.damage += 0.5; } }),
   perk({ id: 'speedreader', icon: '⚡️', short: 'Speed Reader', name: 'Speed Reader', desc: '+30% of your starting throw rate', max: 3, weight: 9, apply: (s) => { s.fireRate += 1.2; } }),
-  perk({ id: 'trilogy', icon: '📚', short: 'Trilogy', name: 'Trilogy Box Set', desc: '+1 book per throw', max: 3, weight: 6, apply: (s) => { s.projectiles += 1; s.spread = Math.max(0.14, s.spread * 0.9); } }),
+  perk({ id: 'trilogy', icon: '📚', short: 'Trilogy', name: 'Trilogy Box Set', desc: `+1 book per throw (extra books hit for ${Math.round(TRILOGY_SHARE * 100)}%)`, max: 3, weight: 6, apply: (s) => { s.projectiles += 1; s.spread = Math.max(0.14, s.spread * 0.9); } }),
   perk({ id: 'bookmark', icon: '🔖', short: 'Bookmark', name: 'Bouncy Bookmark', desc: 'Books ricochet off shelves & walls (+1 bounce). Each bounce hits a little softer', max: 3, apply: (s) => { s.bounces += 1; } }),
   perk({ id: 'plottwist', icon: '🌀', short: 'Plot Twist', name: 'Plot Twist', desc: 'Books pierce through +1 enemy. Each pierce hits a little softer', max: 3, apply: (s) => { s.pierce += 1; } }),
   perk({ id: 'dewey', icon: '🧭', short: 'Dewey', name: 'Dewey Decimal Guidance', desc: 'Books home in on enemies. Each level turns harder and reaches further. Homing stops once a book comes back through a wall.', max: 3, weight: 6, apply: (s) => { s.homing += 2.4; s.homingRange = s.homingRange ? s.homingRange + 80 : 240; } }),
@@ -58,7 +62,7 @@ export const UPGRADES = [
   perk({ id: 'extendedloan', icon: '❤️', short: 'Ext. Loan', name: 'Extended Loan', desc: '+1 max heart and fully heal', max: 3, apply: (s, p) => { s.maxHp += 1; if (p) p.hp = s.maxHp; } }),
   perk({ id: 'quietplease', icon: '🤫', short: 'Quiet Please', name: 'Quiet Please', desc: 'SHHH! recharges 25% faster and reaches 20% further', max: 3, weight: 6, apply: (s) => { s.shhhCd *= 0.75; s.shhhRadius *= 1.2; } }),
   perk({ id: 'footnotes', icon: '✳️', short: 'Footnotes', name: 'Footnotes', desc: '+15% chance to crit for 2.5× damage', max: 3, apply: (s) => { s.critChance += 0.15; } }),
-  perk({ id: 'audiobook', icon: '🎧', short: 'Audiobook', name: 'Audiobook Orbit', desc: 'Books orbit you, smacking enemies (first pick: 2 books, then +1). Each pick: +50% orbit damage', max: 3, weight: 5, apply: (s) => { s.orbiters = s.orbiters ? s.orbiters + 1 : 2; s.orbitDmg += 0.5; } }),
+  perk({ id: 'audiobook', icon: '🎧', short: 'Audiobook', name: 'Audiobook Orbit', desc: 'Books orbit you, smacking enemies (first pick: 2 books, then +1). Each pick: +50% orbit damage', max: 3, weight: 5, apply: (s) => { s.orbiters = s.orbiters ? s.orbiters + 1 : 2; s.orbitDmg += 0.5; s.orbitLvl++; } }),
   perk({ id: 'graceperiod', icon: '🕊️', short: 'Grace Period', name: 'Grace Period', desc: 'Heal 1 heart; +0.3s invulnerability after a hit', max: 3, weight: 6, apply: (s, p) => { s.iframes += 0.3; if (p) p.hp = Math.min(s.maxHp, p.hp + 1); } }),
 
   // ---- shelf play: the shelves are part of your arsenal ----
@@ -71,9 +75,9 @@ export const UPGRADES = [
   perk({ id: 'lastchapter', icon: '📉', short: 'Last Chapter', name: 'Last Chapter', desc: 'More damage for every heart you are missing', max: 3, weight: 5, apply: (s) => { s.lastChapter = s.lastChapter ? s.lastChapter + 0.1 : 0.2; } }),
   perk({ id: 'librarycat', icon: '🐈', short: 'Library Cat', name: 'Library Cat', desc: 'A cat pounces on enemies', max: 3, weight: 5, apply: (s) => { s.catLvl += 1; } }),
   // ---- status perks (v1.15.0): ink, cold and static; they meet each other in the combos below ----
-  perk({ id: 'leakypen', icon: '🖊️', short: 'Leaky Pen', name: 'Leaky Pen', desc: 'Hits soak enemies in ink', max: 3, weight: 5, apply: (s) => { s.ink = !s.ink ? 1.5 : s.ink < 2 ? 2 : 2.5; s.inkDur = 1.5; } }),
+  perk({ id: 'leakypen', icon: '🖊️', short: 'Leaky Pen', name: 'Leaky Pen', desc: 'Hits soak enemies in ink. Ink stacks up to 3×', max: 3, weight: 5, apply: (s) => { s.ink = !s.ink ? 1.5 : s.ink < 2 ? 2 : 2.5; s.inkDur = 1.5; } }),
   perk({ id: 'coldstorage', icon: '❄️', short: 'Cold Storage', name: 'Cold Storage', desc: 'Hits slow enemies', max: 3, weight: 5, apply: (s) => { s.chill = !s.chill ? 0.35 : s.chill < 0.4 ? 0.45 : 0.55; } }),
-  perk({ id: 'static', icon: '🔌', short: 'Static Cling', name: 'Static Cling', desc: 'Hits sometimes zap a nearby enemy', max: 3, weight: 5, apply: (s) => { s.staticChance = [0.6, 0.7, 0.8][Math.min(2, s.staticLvl)]; s.staticLvl++; s.staticJumps = s.staticLvl >= 3 ? 3 : 0; } }),
+  perk({ id: 'static', icon: '🔌', short: 'Static Cling', name: 'Static Cling', desc: 'Hits sometimes zap a nearby enemy', max: 3, weight: 5, apply: (s) => { s.staticChance = [0.6, 0.7, 0.8][Math.min(2, s.staticLvl)]; s.staticLvl++; s.staticDmg = STATIC_DMG; s.staticJumps = s.staticLvl >= 3 ? 3 : 0; } }),
   perk({ id: 'popup', icon: '🎉', short: 'Pop-up Book', name: 'Pop-up Book', desc: 'Defeated enemies pop, hurting enemies nearby', max: 3, weight: 5, apply: (s) => { s.popLvl = Math.min(3, s.popLvl + 1); s.popRadius = POP_RADIUS[s.popLvl]; s.popMult = POP_MULT[s.popLvl]; } }),
 
   // ---- cursed books: big upside, real cost ----
@@ -173,7 +177,7 @@ const GAIN = [
   ['maxHp', (a, b) => (b > a ? `+${b - a} max heart${b - a > 1 ? 's' : ''}` : `−${a - b} max heart${a - b > 1 ? 's' : ''}`)],
   ['damage', (a, b) => `${b > a ? '+' : '−'}${pct(Math.abs(b - a) / BASE.damage)} damage`],
   ['fireRate', (a, b) => `+${pct(b / a - 1)} throw speed`],
-  ['projectiles', (a, b) => `+${b - a} book per throw`],
+  ['projectiles', (a, b) => `+${b - a} book per throw (extra books hit for ${Math.round(TRILOGY_SHARE * 100)}%)`],
   ['bounces', (a, b) => `+${b - a} bounce${b - a > 1 ? 's' : ''}. Each bounce hits a little softer`],
   ['pierce', (a, b) => (b >= 99 ? 'Books pierce everything, each hit a little softer' : `Pierce +${b - a} enemy. Each pierce hits a little softer`)],
   ['homing', (a, b) => (a === 0 ? 'Books home in on enemies. Homing stops once a book comes back through a wall' : b > 10 ? 'Perfect homing' : 'Stronger homing, longer reach')],
@@ -185,6 +189,7 @@ const GAIN = [
   ['shhhCd', (a, b) => (a / b >= 2 ? `SHHH! recharges ${+(a / b).toFixed(1)}× faster` : `−${pct(1 - b / a)} SHHH! cooldown`)],
   ['shhhRadius', (a, b) => `+${pct(b / a - 1)} SHHH! size`],
   ['orbitDmg', (a, b) => `+${pct(b - a)} orbit damage`],
+  ['orbitLvl', (a, b) => (b >= 2 ? 'Wider ring' : '')],
   ['orbiters', (a, b) => (a > 0 && b === a * 2 ? 'Doubles your orbiting books' : `+${b - a} orbiting book${b - a > 1 ? 's' : ''}`)],
   ['iframes', (a, b) => `+${+(b - a).toFixed(1)}s safety after a hit`],
   ['shelfBurst', (a, b) => (a === 0 ? 'Books burst when they hit shelves' : 'Bigger shelf bursts')],
@@ -193,9 +198,9 @@ const GAIN = [
   ['marginLvl', (a, b) => (b === 1 ? '+2 books thrown diagonally' : b === 2 ? '+1 book thrown behind you' : '+2 more diagonal books')],
   ['lastChapter', (a, b) => `+${pct(b)} damage per missing heart (up to 3)`],
   ['catLvl', (a, b) => (b === 1 ? 'A cat pounces on enemies for 2× damage every 1.6 seconds' : b === 2 ? 'Pounces 30% more often and hit 50% harder' : 'Pounces hit everything nearby')],
-  ['ink', (a, b) => (a === 0 ? `Hits soak enemies in ink: +${pct(b)} damage over 1.5s` : `Ink deals +${pct(b)} of a hit over 1.5s`)],
+  ['ink', (a, b) => (a === 0 ? `Hits soak enemies in ink: +${pct(b)} damage over 1.5s. Ink stacks up to 3×` : `Ink deals +${pct(b)} of a hit over 1.5s`)],
   ['chill', (a, b) => (a === 0 ? `Hits slow enemies ${pct(b)}` : `Slows enemies ${pct(b)}`)],
-  ['staticChance', (a, b) => (a === 0 ? `${pct(b)} of hits zap a nearby enemy` : `${pct(b)} of hits zap`)],
+  ['staticChance', (a, b) => (a === 0 ? `${pct(b)} of hits zap a nearby enemy for ${STATIC_DMG === 2 ? 'double' : `${+STATIC_DMG.toFixed(2)}×`} damage` : `${pct(b)} of hits zap`)],
   ['staticJumps', (a, b) => `Zaps jump ${b} times`],
   ['popRadius', (a, b) => (a === 0 ? 'Defeated enemies pop, hurting enemies nearby' : 'Bigger pops')],
   ['popMult', (a, b) => (a === 0 ? '' : 'Pops hit twice as hard')],

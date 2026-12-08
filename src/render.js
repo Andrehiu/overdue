@@ -1,0 +1,976 @@
+// Rendering: the background, lighting, every draw* function, the HUD and touch controls. Reads state.js; changes nothing in the game.
+// Split out of main.js in v1.24.1 with no behaviour change.
+import { fps, game, arena, ctx, settings, player, stats, books, hazards, enemies, rings, telegraphs, flashes, wingDef, viewScale, dpr, canvas, pickups, puddles, orbiterPositions, orbitRest, ORBIT_SCALE, cats, zaps, stamps, texts, uiK, touch, mouse, BOSS_TRANS, short, particles, isStory, UW, comboMult, spawnQueue, isSurvive, btnDash, btnShhh, UH, DEBUG, HITFX } from './state.js';
+import { W, H, SAFE, CELL, COLS, ROWS, areaK, PORTRAIT } from './arena.js';
+import { planProps, drawProp } from './props.js';
+import { studCount, heartsView, HEART_ROW } from './courier.js';
+import { Rng, hashString, TAU, clamp } from './util.js';
+import { WINGS, roomsIn, SURVIVE_SECONDS } from './story.js';
+import { themeFor, plankL } from './themes.js';
+import { isWaterType } from './water-enemies.js';
+import { shadowK, drawWorms, drawEnemy as drawArtEnemy, drawHarbourmaster, puddleSprite, PUDDLE_HALF } from './enemy-art.js';
+import { PLAYER } from './palette.js';
+import { tethered, TETHER, PUDDLE, stampProgress, STAMP, stampWarn } from './editions.js';
+import { HM, wallPages } from './harbour.js';
+import { bannerAlpha } from './banner.js';
+import { GUIDE_BEATS, guidePrompt } from './newplayer.js';
+import { ZAP_LIFE } from './status.js';
+
+
+// ======================================================================
+// Background and lighting
+// ======================================================================
+/** The pre-rendered floor, shelves and rug for the current room (rebuilt by buildBackground()). */
+export let bg = null;
+export function buildBackground() {
+  bg = document.createElement('canvas');
+  bg.width = W * 2; bg.height = H * 2; // render at 2x for crispness on HiDPI
+  const g = bg.getContext('2d');
+  g.scale(2, 2);
+  const r = new Rng(hashString(`bg:${game.seed}:${game.wave}`));
+  // Story wings each have their own floor colour and rug.
+  const wing = game.mode === 'story' ? WINGS[game.wingN - 1] : null;
+  const theme = themeFor(wing);
+  const hue = wing ? wing.floorHue : 25, sat = wing && (wing.floorHue < 10 || wing.floorHue > 60) ? 18 : 35;
+  // Floor: Act I wooden planks (unchanged), Act II flagstones
+  const ph = 18;
+  if (theme.floor.kind === 'flagstone') drawFlagstones(g, r, theme);
+  else for (let y = 0; y < H; y += ph) {
+    let x = -r.int(0, 120);
+    while (x < W) {
+      const len = r.int(90, 210);
+      const l = plankL(r.int(16, 23));
+      g.fillStyle = `hsl(${hue} ${sat}% ${l}%)`;
+      g.fillRect(x, y, len, ph);
+      g.strokeStyle = 'rgba(0,0,0,0.25)'; g.lineWidth = 1;   // v1.24.0: flatter planks (gap lines 0.35 -> 0.25)
+      g.strokeRect(x + 0.5, y + 0.5, len, ph);
+      g.strokeStyle = 'rgba(255,220,180,0.05)';
+      for (let k = 0; k < 3; k++) { const gy = y + 3 + r.int(0, ph - 6); g.beginPath(); g.moveTo(x + 4, gy); g.lineTo(x + len - 4, gy + r.float(-1, 1)); g.stroke(); }
+      x += len;
+    }
+  }
+  waterTheme = arena.waterRects && theme.floor.water ? theme : null;
+  if (waterTheme) drawWater(g, theme);
+  // Central rug
+  const rx = SAFE.x0 * CELL + 6, ry = SAFE.y0 * CELL + 6, rw = (SAFE.x1 - SAFE.x0 + 1) * CELL - 12, rh = (SAFE.y1 - SAFE.y0 + 1) * CELL - 12;
+  g.fillStyle = wing ? wing.rug : '#4a1622'; g.fillRect(rx, ry, rw, rh);
+  g.strokeStyle = theme.floor.rugLine || '#c9a227'; g.lineWidth = 3; g.strokeRect(rx + 6, ry + 6, rw - 12, rh - 12);
+  g.lineWidth = 1; g.strokeRect(rx + 12, ry + 12, rw - 24, rh - 24);
+  g.save(); g.translate(rx + rw / 2, ry + rh / 2);
+  for (let i = 0; i < 8; i++) { g.rotate(TAU / 8); g.fillStyle = 'rgba(201,162,39,0.35)'; g.beginPath(); g.ellipse(26, 0, 18, 6, 0, 0, TAU); g.fill(); }
+  g.restore();
+  // v1.26.0: a few dark props against the shelves (decoration only; shelves and their shadows draw over them)
+  for (const p of planProps(arena, game.seed, game.wave, { cols: COLS, rows: ROWS, cell: CELL, safe: SAFE })) drawProp(g, p);
+  // Shelves: soft contact shadow, wooden case with a lit top edge and a dark front face,
+  // then spines with the odd gap, leaning book and bookend.
+  for (const s of arena.rects) {
+    const horiz = s.w >= s.h;
+    g.save();
+    g.shadowColor = 'rgba(0,0,0,0.75)'; g.shadowBlur = 16; g.shadowOffsetX = 5; g.shadowOffsetY = 9;
+    g.fillStyle = theme.shelf.shadow; g.fillRect(s.x, s.y, s.w, s.h);
+    g.restore();
+    g.fillStyle = 'rgba(0,0,0,0.45)'; g.fillRect(s.x + 6, s.y + 6, s.w, s.h);  // contact shadow
+    g.fillStyle = theme.shelf.body; g.fillRect(s.x, s.y, s.w, s.h);
+    g.fillStyle = theme.shelf.top; g.fillRect(s.x, s.y, s.w, 3);                 // lit top edge
+    g.fillStyle = theme.shelf.face; g.fillRect(s.x, s.y + s.h - 7, s.w, 7);        // front face in shadow
+    g.fillStyle = theme.shelf.faceLine; g.fillRect(s.x, s.y + s.h - 7, s.w, 1);
+    g.fillStyle = theme.shelf.inside; g.fillRect(s.x + 3, s.y + 3, s.w - 6, s.h - 10); // inside of the case
+    let p = 4;
+    const lenAxis = horiz ? s.w : s.h - 7;
+    const across = horiz ? s.h - 10 : s.w - 6;
+    // bookends at both ends
+    g.fillStyle = theme.shelf.end;
+    if (horiz) { g.fillRect(s.x + 3, s.y + 3, 4, across); g.fillRect(s.x + s.w - 7, s.y + 3, 4, across); }
+    else { g.fillRect(s.x + 3, s.y + 3, across, 4); g.fillRect(s.x + 3, s.y + lenAxis - 4, across, 4); }
+    p += 4;
+    while (p < lenAxis - 10) {
+      const thick = r.int(4, 8);
+      if (r.chance(0.07)) { p += r.int(3, 6); continue; } // gap where a book is checked out
+      const depth = across - r.int(0, 5);
+      const col = r.pick(theme.books);
+      const lean = r.chance(0.07);
+      g.save();
+      if (horiz) {
+        g.translate(s.x + p, s.y + 3 + (across - depth));
+        if (lean) { g.translate(0, depth); g.rotate(-0.28); g.translate(0, -depth); }
+        g.fillStyle = col; g.fillRect(0, 0, thick - 1, depth);
+        g.fillStyle = 'rgba(255,255,255,0.22)'; g.fillRect(0, 2, thick - 1, 1.5);
+        g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(thick - 2, 0, 1, depth);
+      } else {
+        g.translate(s.x + 3 + (across - depth), s.y + p);
+        if (lean) { g.rotate(0.28); }
+        g.fillStyle = col; g.fillRect(0, 0, depth, thick - 1);
+        g.fillStyle = 'rgba(255,255,255,0.22)'; g.fillRect(2, 0, 1.5, thick - 1);
+        g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(0, thick - 2, depth, 1);
+      }
+      g.restore();
+      p += thick + (lean ? 3 : 0);
+    }
+    g.strokeStyle = theme.shelf.rim; g.lineWidth = 1.5; g.strokeRect(s.x + 0.75, s.y + 0.75, s.w - 1.5, s.h - 1.5);
+  }
+  // v1.25.0: brass wall sconces (were flat yellow discs that read as pickups). Pools and lighting are unchanged: only the fixture is drawn.
+  for (const [x, y] of LAMPS) drawSconce(g, x, y, theme.lamp);
+  // Walls
+  g.strokeStyle = theme.wall; g.lineWidth = 10; g.strokeRect(0, 0, W, H);
+}
+
+/** A brass sconce on the wall: backplate, arm, flared shade, a warm bulb at the open end and a small halo. Faces into the room. Baked into the background. */
+function drawSconce(g, x, y, lamp) {
+  const dx = W / 2 - x, dy = H / 2 - y;
+  if (Math.abs(dx) / W <= Math.abs(dy) / H) return drawBracket(g, x, y, dy > 0 ? 1 : -1, lamp);   // top / bottom wall
+  const a = dx > 0 ? 0 : Math.PI;
+  g.save(); g.translate(x, y); g.rotate(a);
+  const halo = g.createRadialGradient(8, 0, 0, 8, 0, 30);
+  halo.addColorStop(0, lamp.halo); halo.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = halo; g.beginPath(); g.arc(8, 0, 30, 0, TAU); g.fill();
+  g.lineJoin = 'round'; g.lineWidth = 1.5; g.strokeStyle = lamp.base;
+  g.fillStyle = lamp.brass; g.beginPath(); g.rect(-19, -8, 8, 16); g.fill(); g.stroke();   // backplate on the wall
+  g.fillStyle = lamp.brassHi; g.fillRect(-18, -7, 1.5, 14);
+  g.fillStyle = lamp.brass; g.fillRect(-11, -2, 7, 4);                                       // arm
+  g.beginPath(); g.moveTo(-5, -4); g.lineTo(7, -9); g.lineTo(7, 9); g.lineTo(-5, 4); g.closePath(); g.fill(); g.stroke();   // flared shade
+  g.fillStyle = lamp.brassHi; g.beginPath(); g.moveTo(-4, -3.2); g.lineTo(6, -7.6); g.lineTo(6, -5.6); g.lineTo(-4, -1.6); g.closePath(); g.fill();
+  g.fillStyle = lamp.bulb; g.beginPath(); g.ellipse(7, 0, 2.6, 7.4, 0, 0, TAU); g.fill();    // warm light at the open end (not a round disc)
+  g.restore();
+}
+
+/** Top / bottom wall sconce (dir = 1 faces down, -1 faces up): a flat bracket seen edge-on, so it never reads as a cup. Same colours as the side ones. */
+function drawBracket(g, x, y, dir, lamp) {
+  g.save(); g.translate(x, y); g.scale(1, dir);
+  const halo = g.createRadialGradient(0, 4, 0, 0, 4, 30);
+  halo.addColorStop(0, lamp.halo); halo.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = halo; g.beginPath(); g.arc(0, 4, 30, 0, TAU); g.fill();
+  g.lineJoin = 'round'; g.lineWidth = 1.5; g.strokeStyle = lamp.base; g.fillStyle = lamp.brass;
+  g.beginPath(); g.rect(-8, -19, 16, 8); g.fill(); g.stroke();                       // backplate on the wall
+  g.fillStyle = lamp.brassHi; g.fillRect(-7, -18, 14, 1.5);
+  g.fillStyle = lamp.brass; g.fillRect(-2, -11, 4, 4);                              // short arm
+  g.beginPath(); g.rect(-12, -7, 24, 5); g.fill(); g.stroke();                       // flat shade, edge-on
+  g.fillStyle = lamp.brassHi; g.fillRect(-11, -6, 22, 1.5);
+  g.fillStyle = lamp.bulb; g.beginPath(); g.ellipse(0, -0.5, 9, 2.2, 0, 0, TAU); g.fill();   // thin warm light strip
+  g.restore();
+}
+
+/** Act II floor: dark flagstones with mortar lines and a few cracks. Own RNG calls only run for Act II, so Act I's background is untouched. */
+function drawFlagstones(g, r, theme) {
+  const [h, sat, l0, l1] = theme.floor.stone, th = 30;
+  for (let y = 0; y < H; y += th) {
+    let x = -r.int(0, 60);
+    while (x < W) {
+      const len = r.int(54, 96);
+      g.fillStyle = `hsl(${h + r.int(-4, 4)} ${sat}% ${plankL(r.int(l0, l1), (l0 + l1) / 2)}%)`;
+      g.fillRect(x, y, len, th);
+      g.strokeStyle = theme.floor.gap; g.lineWidth = 1.5; g.strokeRect(x + 0.5, y + 0.5, len, th);
+      g.fillStyle = 'rgba(190,225,240,0.04)'; g.fillRect(x + 2, y + 2, len - 4, 2);
+      if (r.chance(0.08)) { g.strokeStyle = 'rgba(0,0,0,0.35)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x + r.int(6, len - 6), y + 3); g.lineTo(x + r.int(6, len - 6), y + th - 3); g.stroke(); }
+      x += len;
+    }
+  }
+}
+
+/** Deep water, drawn once into the cached background: dark body, lighter middle, a stone lip (light edge + darker inner edge) and a pale foam line.
+ *  The moving parts (ripple texture, reflections) are drawn per frame by drawWaterLive() from two cached tiles: only an offset and an alpha change. */
+function drawWater(g, theme) {
+  const wt = theme.floor.water;
+  for (const w of arena.waterRects) {
+    g.fillStyle = wt.deep; g.fillRect(w.x, w.y, w.w, w.h);
+    g.fillStyle = wt.mid; g.fillRect(w.x + 6, w.y + 6, w.w - 12, w.h - 12);
+    g.strokeStyle = wt.lip; g.lineWidth = 3.5; g.strokeRect(w.x + 1.75, w.y + 1.75, w.w - 3.5, w.h - 3.5);          // stone lip
+    g.strokeStyle = wt.lipIn; g.lineWidth = 1; g.strokeRect(w.x + 4.25, w.y + 4.25, w.w - 8.5, w.h - 8.5);          // 1 px darker inner edge
+    g.strokeStyle = wt.foam; g.lineWidth = 1.5; g.strokeRect(w.x + 6.75, w.y + 6.75, w.w - 13.5, w.h - 13.5);       // foam line
+  }
+}
+// Water motion (v1.24.0): two small tiles built once, tiled across each water rect with a slow drift.
+let waterTheme = null, waterPat = null, glintPat = null;
+function waterTile(size, draw) { const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d'); draw(g, size); return c; }
+function drawWaterLive() {
+  if (!waterTheme || !arena.waterRects) return;
+  const wt = waterTheme.floor.water;
+  if (!waterPat) {
+    const wr = new Rng(hashString('water-tile'));
+    const ripple = waterTile(192, (g, n) => {   // arcs wrap around the tile edges so the drift has no seam
+      g.strokeStyle = wt.ripple; g.lineWidth = 1.5;
+      for (let i = 0; i < 9; i++) {
+        const x = wr.float(0, n), y = wr.float(0, n), rw = wr.float(10, 26);
+        for (const ox of [-n, 0, n]) for (const oy of [-n, 0, n]) {
+          g.beginPath(); g.ellipse(x + ox, y + oy, rw, rw * 0.32, 0, 0.15 * Math.PI, 0.85 * Math.PI); g.stroke();
+          g.beginPath(); g.ellipse(x + ox + 3, y + oy + 5, rw * 0.6, rw * 0.2, 0, 1.15 * Math.PI, 1.85 * Math.PI); g.stroke();
+        }
+      }
+    });
+    const glint = waterTile(256, (g, n) => {   // soft pale reflections (blobs, not lines)
+      for (let i = 0; i < 6; i++) {
+        const x = wr.float(0, n), y = wr.float(0, n), rw = wr.float(16, 30);
+        for (const ox of [-n, 0, n]) for (const oy of [-n, 0, n]) {
+          g.save(); g.translate(x + ox, y + oy); g.scale(1, 0.4);
+          const gr = g.createRadialGradient(0, 0, 0, 0, 0, rw); gr.addColorStop(0, wt.glint); gr.addColorStop(1, 'rgba(190,240,245,0)');
+          g.fillStyle = gr; g.beginPath(); g.arc(0, 0, rw, 0, TAU); g.fill(); g.restore();
+        }
+      }
+    });
+    waterPat = ctx.createPattern(ripple, 'repeat'); glintPat = ctx.createPattern(glint, 'repeat');
+  }
+  const t = settings.motion ? game.time : 0;
+  const lay = (pat, dx, dy, w) => { ctx.save(); ctx.translate(dx, dy); ctx.fillStyle = pat; ctx.fillRect(w.x - dx, w.y - dy, w.w, w.h); ctx.restore(); };
+  for (const w of arena.waterRects) {
+    ctx.save();
+    ctx.beginPath(); ctx.rect(w.x + 6, w.y + 6, w.w - 12, w.h - 12); ctx.clip();
+    lay(waterPat, t * 1.5, t * 0.8, w);                                  // ripples drift ~1.7 px/s
+    ctx.globalAlpha = 0.4 + 0.3 * Math.sin(game.time * 1.4 + w.x * 0.01);   // reflections pulse
+    lay(glintPat, -t * 1.2, t * 0.5, w);                                 // and drift the other way
+    ctx.restore();
+  }
+}
+// Four wall lamps; story rooms (bigger than the legacy grid) add one on the top and bottom wall so the extra floor is not darker.
+function lampPositions() {
+  const l = [[26, H * 0.3], [W - 26, H * 0.3], [26, H * 0.66], [W - 26, H * 0.66]];
+  if (areaK() > 1.2) l.push([W / 2, 26], [W / 2, H - 26]);
+  return l;
+}
+let LAMPS = lampPositions();
+/** Layout changed (new grid): re-place the lamps and resize the light layer. Called by applyLayout() in main.js. */
+export function resetLights() {
+  LAMPS = lampPositions();
+  poolAt = -1;   // the cached lamp pools belong to the old layout: rebuild on the next frame
+  lightCanvas.width = W * LS; lightCanvas.height = H * LS;
+}
+
+// Light layer: darkness with "holes" punched by light sprites (destination-out), at half resolution.
+const LS = 0.5;
+const lightCanvas = document.createElement('canvas');
+lightCanvas.width = W * LS; lightCanvas.height = H * LS;
+const lctx = lightCanvas.getContext('2d');
+const lightSprite = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d'); const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return c;
+})();
+const glowCache = new Map();
+function glowSprite(color) {
+  if (glowCache.has(color)) return glowCache.get(color);
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const g = c.getContext('2d'); const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, color); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+  glowCache.set(color, c); return c;
+}
+
+let poolBase = null, poolCtx = null, poolAt = -1;
+function renderLights() {
+  const darkness = game.state === 'title' ? 0.55 : game.boss && game.boss.phase === 3 ? 0.86 + Math.sin(game.time * 23) * 0.04 : 0.8;
+  // The lamp pools and the room-centre glow barely move (a ±4 px shimmer), so they are punched into a cached full-darkness layer that is rebuilt
+  // at ~15 Hz and blitted once at the frame's darkness (same result as punching them every frame: darkness × Π(1 − alpha × sprite)).
+  const L = (c, x, y, r, a = 1) => { c.globalAlpha = clamp(a, 0, 1); c.drawImage(lightSprite, (x - r) * LS, (y - r) * LS, r * 2 * LS, r * 2 * LS); };
+  if (!poolBase || poolBase.width !== lightCanvas.width || poolBase.height !== lightCanvas.height || game.time - poolAt > 1 / 15 || game.time < poolAt) {
+    if (!poolBase) { poolBase = document.createElement('canvas'); poolCtx = poolBase.getContext('2d'); }
+    poolBase.width = lightCanvas.width; poolBase.height = lightCanvas.height; poolAt = game.time;   // (resizing clears it)
+    poolCtx.fillStyle = 'rgb(6,4,18)'; poolCtx.fillRect(0, 0, poolBase.width, poolBase.height);
+    poolCtx.globalCompositeOperation = 'destination-out';
+    for (const [x, y] of LAMPS) L(poolCtx, x, y, 170 + Math.sin(game.time * 3 + x) * 4, 0.8);
+    L(poolCtx, W / 2, H / 2, 200, 0.35);
+  }
+  lctx.globalCompositeOperation = 'copy'; lctx.globalAlpha = darkness;
+  lctx.drawImage(poolBase, 0, 0);
+  lctx.globalCompositeOperation = 'destination-out';
+  const Ld = (x, y, r, a = 1) => L(lctx, x, y, r, a);
+  if (game.state !== 'gameover' && !(game.state === 'dying' && game.deathT < 1.2)) Ld(player.x, player.y, 230 * stats.lanternScale, 1);
+  for (let i = 0; i < books.length && i < 24; i++) Ld(books[i].x, books[i].y, 55, 0.7); // light budget
+  for (const h of hazards) Ld(h.x, h.y, 30, 0.5);
+  let eliteLights = 0;
+  for (const e of enemies) {
+    if (e.type === 'boss') Ld(e.x, e.y, 160, 0.7);
+    else if (e.elite && eliteLights++ < 12) Ld(e.x, e.y, 70, 0.5); // light budget for elites
+    else if (e.type === 'golem') Ld(e.x, e.y, 60, 0.4);
+  }
+  for (const g of rings) Ld(g.x, g.y, g.r + 30, 0.3 * g.life);
+  for (const t of telegraphs) Ld(t.x, t.y, 70, t.t / t.dur);
+  for (const f of flashes) Ld(f.x, f.y, f.r, f.life / f.max);
+  lctx.globalAlpha = 1;
+  ctx.drawImage(lightCanvas, 0, 0, W, H);
+  // Coloured additive glows on top
+  ctx.globalCompositeOperation = 'lighter';
+  const G = (x, y, r, c, a) => { ctx.globalAlpha = a; ctx.drawImage(glowSprite(c), x - r, y - r, r * 2, r * 2); };
+  const lampGlow = themeFor(game.mode === 'story' ? wingDef() : null).lamp.glow;
+  for (const [x, y] of LAMPS) { G(x, y, 90, lampGlow, 0.5); G(x, y, 42, lampGlow, 0.22); }   // v1.25.0: the pool is a little warmer at its centre
+  const bookGlow = books.length > 24 ? 0.25 : 0.45;
+  for (let i = 0; i < books.length && i < 24; i++) G(books[i].x, books[i].y, 22, books[i].color, bookGlow);
+  for (const h of hazards) G(h.x, h.y, 18, 'rgba(255,80,80,1)', 0.6);
+  for (const f of flashes) if (f.color) G(f.x, f.y, f.r * 0.6, f.color, 0.4 * (f.life / f.max));
+  if (game.boss) G(game.boss.x, game.boss.y, 120, game.boss.glow || 'rgba(120,70,255,1)', 0.35);
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = 'source-over';
+}
+
+// ======================================================================
+// The frame: render() draws one frame, then the things it draws
+// ======================================================================
+export function render() {
+  const s = viewScale * dpr;
+  const tr = game.trauma * game.trauma;
+  const ox = settings.motion ? (Math.random() * 2 - 1) * tr * 14 : 0;
+  const oy = settings.motion ? (Math.random() * 2 - 1) * tr * 14 : 0;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = '#05030c'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.setTransform(s, 0, 0, s, ox * s, oy * s);
+  if (bg) ctx.drawImage(bg, 0, 0, W, H);
+  if (waterTheme) drawWaterLive();
+
+  for (const t of telegraphs) drawTelegraph(t);
+  for (const k of pickups) drawPickup(k);
+  for (const s of puddles) drawPuddle(s);   // floor decals: under every enemy, the player and the lighting (v1.22.0)
+  for (const e of enemies) { if (isWaterType(e.type)) continue; const k = shadowK(e); ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(e.x + 2, e.y + e.r * 0.8, e.r * 0.75 * k, e.r * 0.32 * k, 0, 0, TAU); ctx.fill(); }
+  drawWorms(ctx, enemies);
+  for (let i = enemies.length - 1; i >= 0; i--) drawEnemy(enemies[i]);
+  if (stats.ink || stats.chill || stats.staticChance) for (const e of enemies) if (e.inkT > 0 || e.chillT > 0 || e.frozenT > 0 || e.staticT > 0) drawStatus(e);   // only runs with a status perk
+  for (const b of books) drawThrownBook(b);
+  if (game.state !== 'title' && game.state !== 'gameover' && !(game.state === 'dying' && game.deathT < 1.5)) {
+    orbiterPositions().forEach((o, k) => { if (orbitRest[k] > 0) ctx.globalAlpha = 0.4; drawBook(o.x, o.y, o.a * 2, PLAYER.orbit, ORBIT_SCALE); ctx.globalAlpha = 1; });
+    drawPlayer();
+  }
+  for (const c of cats) drawCat(c);
+  if (game.boss && game.boss.harbour) drawHarbourTells(game.boss);
+  drawHazards();
+  for (const g of rings) drawRing(g);
+  if (zaps.length) drawZaps();
+  drawParticles();
+
+  if (settings.lights) renderLights();
+  if (player.trail.length) drawDashTrail();
+  if (settings.lights && settings.motion && game.state !== 'gameover') drawMotes();   // above the dark overlay: they sit in the lamp pools
+  // Damp puddles are on the floor layer (drawn before the enemies); Bound Together tethers are hazards, so above the dark overlay like the stamps
+  for (const e of enemies) if (e.lead && tethered(e)) drawTether(e, e.mate);
+  for (const s of stamps) drawStamp(s);   // above the dark overlay on purpose: a hazard must read at a glance (lighting itself unchanged)
+
+  for (const t of texts) {
+    ctx.globalAlpha = clamp(t.life / t.max * 1.5, 0, 1);
+    ctx.font = `bold ${t.size}px ui-monospace, Menlo, Consolas, monospace`;
+    ctx.textAlign = 'center';
+    ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(26,13,16,0.92)'; ctx.strokeText(t.text, t.x, t.y);
+    ctx.fillStyle = t.color; ctx.fillText(t.text, t.x, t.y);
+  }
+  ctx.globalAlpha = 1;
+
+  // Screen-space UI (no shake)
+  ctx.setTransform(s, 0, 0, s, 0, 0);
+  if (game.flash > 0) {
+    ctx.fillStyle = `rgba(255,40,60,${(settings.motion ? 0.35 : 0.15) * game.flash})`;
+    ctx.fillRect(0, 0, W, H);
+  }
+  ctx.setTransform(s * uiK, 0, 0, s * uiK, 0, 0);   // HUD: drawn on the UW x UH canvas so it keeps its on-screen size
+  if (game.state === 'playing' || game.state === 'waveclear' || game.state === 'dying') drawHUD();
+  ctx.setTransform(s, 0, 0, s, 0, 0);               // sticks and crosshair follow the finger in world coordinates (sizes scaled by uiK)
+  if (touch.enabled && touch.moveId !== null) drawStick();
+  if (aimStickShown()) drawAimStick();
+  if (!touch.enabled && mouse.seen && (game.state === 'playing' || game.state === 'waveclear')) drawCrosshair();
+}
+
+/** A thrown book wearing its perk traits (see bookLook in palette.js). Rect-only drawing: 100+ can fly at once. */
+function drawThrownBook(b) {
+  const L = b.look;
+  if (!L || L.plain) return drawBook(b.x, b.y, b.rot, b.color, b.scale || 1);
+  const s = L.size * (b.scale || 1);
+  ctx.save(); ctx.translate(b.x, b.y);
+  ctx.rotate(L.pointed ? Math.atan2(b.vy, b.vx) : b.rot);
+  const back = -7 * s;
+  if (L.trail) { // Dewey: teal dots, longer per level
+    ctx.fillStyle = PLAYER.trail;
+    for (let i = 1, n = 2 + L.trail * 2; i <= n; i++) { ctx.globalAlpha = 1 - 0.8 * i / (n + 1); ctx.fillRect(back - i * 6, -2 + Math.sin(i * 1.7 + game.time * 9) * 1.5, 4, 4); }
+    ctx.globalAlpha = 1;
+  }
+  if (L.streak) { // Speed Reader: motion streak, longer per level
+    ctx.fillStyle = PLAYER.streak;
+    ctx.globalAlpha = 0.4; ctx.fillRect(back - 9 * L.streak, -3, 9 * L.streak, 6);
+    ctx.globalAlpha = 0.75; ctx.fillRect(back - 4 * L.streak, -2, 4 * L.streak, 4);
+    ctx.globalAlpha = 1;
+  }
+  if (L.ribbon) { // Bouncy Bookmark: gold ribbon flapping behind
+    const w = Math.sin(game.time * 22 + b.spin) * 1.5;
+    ctx.fillStyle = PLAYER.ribbon; ctx.fillRect(back - 6, 3 * s + w * 0.5, 8, 2); ctx.fillRect(back - 10, 4 * s + w, 5, 2);
+  }
+  ctx.scale(s, s);
+  if (L.glint) { // Plot Twist: arrowhead
+    ctx.fillStyle = PLAYER.glint; ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(7, -4.5); ctx.lineTo(7, 4.5); ctx.fill();
+  }
+  ctx.fillStyle = b.color; ctx.fillRect(-7, -5, 14, 10);
+  ctx.fillStyle = '#f3ead2'; ctx.fillRect(-5, -4, 11, 8);
+  ctx.fillStyle = b.color; ctx.fillRect(-7, -5, 3, 10);
+  if (L.crack) { ctx.fillStyle = PLAYER.crack; ctx.fillRect(-6.6, -4.5, 1.6, 3); ctx.fillRect(-5.6, -1.5, 1.6, 3); ctx.fillRect(-6.6, 1.5, 1.6, 3); }
+  ctx.restore();
+}
+
+/** Library Cat: a small grey-blue cat with a teal collar (a sprite-sized shape, no shadowBlur). */
+function drawCat(c) {
+  const f = c.face || 1, y = c.y - (c.hop || 0), moving = c.leap > 0;
+  ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(c.x, c.y + 8, 9, 3.5, 0, 0, TAU); ctx.fill();
+  ctx.save(); ctx.translate(c.x, y); ctx.scale(f, 1);
+  ctx.fillStyle = PLAYER.cat;
+  ctx.beginPath(); ctx.ellipse(0, 2, moving ? 10 : 8, moving ? 4.5 : 5.5, 0, 0, TAU); ctx.fill();          // body (stretches mid-pounce)
+  ctx.beginPath(); ctx.arc(7, -2, 5, 0, TAU); ctx.fill();                                                    // head
+  ctx.beginPath(); ctx.moveTo(4, -5); ctx.lineTo(5.5, -10); ctx.lineTo(8, -6); ctx.moveTo(8, -6); ctx.lineTo(10.5, -10); ctx.lineTo(11, -4); ctx.fill(); // ears
+  ctx.strokeStyle = PLAYER.cat; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(-7, 1); ctx.quadraticCurveTo(-14, -4 + Math.sin(game.time * 6 + c.i) * 3, -12, -9); ctx.stroke();   // tail
+  ctx.fillStyle = PLAYER.catCollar; ctx.fillRect(3, 0, 2.5, 5);                                              // teal collar
+  ctx.fillStyle = '#10202a'; ctx.fillRect(8, -3, 1.5, 1.5);                                                  // eye
+  ctx.restore();
+}
+
+function drawBook(x, y, rot, color, scale) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(scale, scale);
+  ctx.fillStyle = color; ctx.fillRect(-7, -5, 14, 10);
+  ctx.fillStyle = '#f3ead2'; ctx.fillRect(-5, -4, 11, 8);
+  ctx.fillStyle = color; ctx.fillRect(-7, -5, 3, 10);
+  ctx.restore();
+}
+
+/** v1.25.0 dash trail: up to 3 fading thin teal outlines of the cardigan (alpha <= 0.35), drawn after the dark overlay so they show at phone size. Outline only, so an enemy under one stays visible. Off with reduced motion (nothing is pushed). */
+function drawDashTrail() {
+  const gs = touch.enabled ? 1.3 : 1;
+  ctx.strokeStyle = '#9be7dc'; ctx.lineWidth = 2.5;
+  for (const t of player.trail) {
+    ctx.globalAlpha = 0.35 * clamp(t.life / 0.15, 0, 1);
+    ctx.save(); ctx.translate(t.x, t.y); ctx.rotate(t.a); ctx.scale(gs, gs);
+    ctx.beginPath(); ctx.ellipse(0, 0, 10, 13, 0, 0, TAU); ctx.stroke();
+    ctx.restore();
+  }
+  ctx.globalAlpha = 1;
+}
+
+// v1.25.0 dust motes: 5 per lamp pool, 1-2 px, ~25% alpha, drifting slowly. Positions are a pure function of time (no allocation, no state).
+const MOTES = 5;
+function drawMotes() {
+  const t = game.time;
+  ctx.fillStyle = 'rgba(255,236,196,0.25)';
+  for (let li = 0; li < LAMPS.length; li++) {
+    const lx = LAMPS[li][0], ly = LAMPS[li][1];
+    for (let m = 0; m < MOTES; m++) {
+      const k = li * 7 + m * 13 + 1;                       // fixed per-mote seed
+      const a = k * 2.399 + t * (0.05 + (k % 5) * 0.012);   // orbit angle, ~0.05-0.1 rad/s
+      const r = 30 + (k * 37 % 90) + Math.sin(t * 0.3 + k) * 8;
+      const sz = 1 + (k % 2);
+      ctx.fillRect(lx + Math.cos(a) * r, ly + Math.sin(a) * r * 0.8 + Math.sin(t * 0.4 + k * 1.7) * 6, sz, sz);
+    }
+  }
+}
+
+function drawPlayer() {
+  const p = player;
+  ctx.globalAlpha = p.inv > 0 && Math.floor(game.time * 18) % 2 ? 0.35 : 1;
+  ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.beginPath(); ctx.ellipse(p.x + 3, p.y + 10, 12, 5, 0, 0, TAU); ctx.fill();
+  if (p.inZone) { ctx.fillStyle = 'rgba(255,140,60,0.25)'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r + 12 + Math.sin(game.time * 20) * 2, 0, TAU); ctx.fill(); }
+  if (p.amnesty) { ctx.strokeStyle = 'rgba(155,231,220,0.55)'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.arc(p.x, p.y, p.r + 6, 0, TAU); ctx.stroke(); ctx.setLineDash([]); }
+  if (p.nookOn) { ctx.strokeStyle = 'rgba(123,216,143,0.6)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p.x, p.y, p.r + 9 + Math.sin(game.time * 8) * 1.5, 0, TAU); ctx.stroke(); }
+  // Ground ring: always find yourself, even in a crowded fight
+  const gs = touch.enabled ? 1.3 : 1;
+  ctx.beginPath(); ctx.ellipse(p.x, p.y + 9 * gs, 18 * gs, 8 * gs, 0, 0, TAU);
+  ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fill();
+  ctx.strokeStyle = 'rgba(243,230,200,0.65)'; ctx.lineWidth = 2.5; ctx.stroke();   // v1.24.0: pale ring (was gold, which read like a pickup)
+  ctx.save(); ctx.translate(p.x, p.y + Math.sin(p.walk) * 1.2); ctx.rotate(p.aim);
+  if (touch.enabled) ctx.scale(1.3, 1.3);
+  const spr = courierSprite(studCount(game.kit), p.rapidT > 0);
+  ctx.drawImage(spr, -COURIER_HALF, -COURIER_HALF, COURIER_HALF * 2, COURIER_HALF * 2);
+  ctx.restore();
+  ctx.save(); ctx.translate(p.x, p.y); if (touch.enabled) ctx.scale(1.3, 1.3); rim(13, 0.6); ctx.restore();
+  ctx.globalAlpha = 1;
+}
+
+const OUTLINE = '#120a06';
+// ---- The Book Courier (v1.26.0): drawn once per (studs, coffee) facing +x, then rotated to the aim. No per-frame path building. ----
+const COURIER_HALF = 24, COURIER_SS = 3;   // 48 x 48 logical px, drawn at 3x so it stays sharp at phone scale
+const courierCache = new Map();
+export function courierSprite(studs, coffee) {
+  const key = studs + (coffee ? 'c' : '');
+  let c = courierCache.get(key);
+  if (c) return c;
+  c = document.createElement('canvas'); c.width = c.height = COURIER_HALF * 2 * COURIER_SS;
+  const g = c.getContext('2d'); g.scale(COURIER_SS, COURIER_SS); g.translate(COURIER_HALF, COURIER_HALF);
+  const jacket = coffee ? '#c69c6d' : '#2bb3a3', jacketEdge = coffee ? '#7a5a36' : '#13544c';
+  g.fillStyle = 'rgba(243,230,200,0.9)';   // v1.24.0: pale rim on the round body and head only, so the player is the brightest silhouette
+  g.beginPath(); g.ellipse(0, 0, 12.6, 15.6, 0, 0, TAU); g.fill();
+  g.fillStyle = '#1a0d10';   // one dark outline around the whole shape: body, satchel, cap and brim, arm and book
+  g.beginPath(); g.ellipse(0, 0, 11.2, 14.2, 0, 0, TAU); g.fill();
+  g.fillRect(-21.2, -9.2, 14.4, 18.4);
+  g.beginPath(); g.ellipse(10, 0, 4.8, 6.8, 0, 0, TAU); g.fill();
+  g.fillRect(2.8, 4.8, 16.4, 10.4);
+  // satchel on the back: brown body, lighter flap, dark edge; one gold stud per kit packed
+  g.fillStyle = '#8a5a2b'; g.fillRect(-19, -7, 12, 14);
+  g.fillStyle = '#a86f38'; g.fillRect(-19, -7, 6, 14);
+  g.strokeStyle = '#5a3818'; g.lineWidth = 1.2; g.strokeRect(-19, -7, 12, 14); g.beginPath(); g.moveTo(-13, -7); g.lineTo(-13, 7); g.stroke();
+  g.fillStyle = '#ffd54a';
+  for (let i = 0; i < studs; i++) { g.beginPath(); g.arc(-16, (i - (studs - 1) / 2) * 4.2, 1.5, 0, TAU); g.fill(); }
+  // jacket, then the strap across it
+  g.fillStyle = jacket; g.beginPath(); g.ellipse(0, 0, 10, 13, 0, 0, TAU); g.fill();
+  g.strokeStyle = jacketEdge; g.lineWidth = 2; g.stroke();
+  g.strokeStyle = '#5a3818'; g.lineWidth = 3; g.beginPath(); g.moveTo(-8, -9); g.lineTo(5, 9); g.stroke();
+  g.strokeStyle = '#8a5a2b'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(-8, -9); g.lineTo(5, 9); g.stroke();
+  // arm and the blue book in hand
+  g.fillStyle = jacket; g.fillRect(4, 7, 9, 5);
+  g.fillStyle = PLAYER.book; g.fillRect(11, 5, 7, 9);
+  g.fillStyle = 'rgba(255,255,255,0.35)'; g.fillRect(11, 5, 7, 1.5);
+  // head: skin (the face shows on the aim side), then the teal cap, and a dark brim with a gold trim pointing where you aim
+  g.fillStyle = '#f1c27d'; g.beginPath(); g.arc(2, 0, 7.6, 0, TAU); g.fill();
+  g.fillStyle = '#46d1be'; g.beginPath(); g.arc(-2, 0, 5.6, 0, TAU); g.fill();
+  g.strokeStyle = '#13544c'; g.lineWidth = 1; g.stroke();
+  g.fillStyle = '#0d3d37'; g.beginPath(); g.ellipse(10, 0, 3.4, 5.4, 0, 0, TAU); g.fill();
+  g.strokeStyle = '#ffd54a'; g.lineWidth = 1; g.beginPath(); g.ellipse(10, 0, 3.4, 5.4, 0, -1.2, 1.2); g.stroke();
+  g.fillStyle = '#ffd54a'; g.beginPath(); g.arc(-2.5, 0, 1.8, 0, TAU); g.fill();
+  return courierCache.set(key, c) && c;
+}
+/** Warm rim light on the upper-left edge (the lamps' side), in world orientation. */
+function rim(r, a = 0.55) {
+  ctx.strokeStyle = `rgba(255,226,170,${a})`; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(0, 0, r - 1, Math.PI * 1.05, Math.PI * 1.6); ctx.stroke();
+}
+
+function drawEnemy(e) {
+  // every enemy but the boss is drawn by src/enemy-art.js
+  if (e.type !== 'boss') return drawArtEnemy(ctx, e, { player, playing: game.state === 'playing', motion: settings.motion });
+  const look = Math.atan2(player.y - e.y, player.x - e.x);
+  ctx.save(); ctx.translate(e.x, e.y);
+  if (e.vs !== 1) ctx.scale(e.vs, e.vs);
+  if (e.trans > 0) { const k = 1 + 0.18 * Math.sin((e.trans / BOSS_TRANS) * Math.PI); ctx.scale(k, k); }
+  if (e.stun > 0) { ctx.rotate(Math.sin(e.t * 20) * 0.15); }
+  if (e.harbour) drawHarbourmaster(ctx, e, look, e.flash > 0 || (e.trans > 0 && Math.sin(e.trans * 40) > 0));
+  else drawBoss(e, look, e.flash > 0 || (e.trans > 0 && Math.sin(e.trans * 40) > 0));
+  ctx.restore();
+}
+
+function drawBoss(e, look, white) {
+  const flap = Math.sin(e.t * 6) * 0.25;
+  if (e.mode === 'windup') { ctx.strokeStyle = 'rgba(255,60,60,0.7)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(e.cAim) * 600, Math.sin(e.cAim) * 600); ctx.stroke(); }
+  // Open tome in this author's own binding: covers, gold corner foil, pages
+  for (const s of [-1, 1]) {
+    ctx.save(); ctx.scale(s, 1); ctx.rotate(flap * s * 0.3);
+    ctx.fillStyle = '#120a06'; ctx.beginPath(); ctx.roundRect(-1, -36, 50, 72, 7); ctx.fill();
+    ctx.fillStyle = white ? '#fff' : e.cover || '#3b1d8f'; ctx.beginPath(); ctx.roundRect(0, -34, 47, 68, 6); ctx.fill();
+    ctx.fillStyle = '#d4a72c';
+    for (const cy of [-34, 34]) { ctx.beginPath(); ctx.moveTo(47, cy); ctx.lineTo(39, cy); ctx.lineTo(47, cy - Math.sign(cy) * 8); ctx.fill(); }
+    ctx.fillStyle = '#f3ead2'; ctx.fillRect(8, -26, 31, 52);
+    ctx.strokeStyle = 'rgba(0,0,0,0.25)'; ctx.lineWidth = 1;
+    for (let y = -20; y < 22; y += 6) { ctx.beginPath(); ctx.moveTo(12, y); ctx.lineTo(35, y); ctx.stroke(); }
+    ctx.restore();
+  }
+  // Spine with the author's name in gold
+  ctx.fillStyle = e.spineCol || '#2a0f66'; ctx.fillRect(-6, -37, 12, 74);
+  // Foil name plate under the tome
+  const label = short(e.name.toUpperCase(), 16);
+  ctx.font = 'bold 9px ui-monospace, Menlo, monospace';
+  const pw = Math.max(48, ctx.measureText(label).width + 14);
+  ctx.fillStyle = OUTLINE; ctx.beginPath(); ctx.roundRect(-pw / 2 - 1.5, 38.5, pw + 3, 17, 4); ctx.fill();
+  ctx.fillStyle = e.spineCol || '#2a0f66'; ctx.beginPath(); ctx.roundRect(-pw / 2, 40, pw, 14, 3); ctx.fill();
+  ctx.strokeStyle = '#d4a72c'; ctx.lineWidth = 1; ctx.strokeRect(-pw / 2 + 2.5, 42.5, pw - 5, 9);
+  ctx.fillStyle = '#e8c35a'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(label, 0, 47.5);
+  ctx.textBaseline = 'alphabetic';
+  // The eye, set into the spine
+  ctx.fillStyle = '#120a06'; ctx.beginPath(); ctx.ellipse(0, 0, 18.5, 13.5, 0, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(0, 0, 17, 12, 0, 0, TAU); ctx.fill();
+  ctx.fillStyle = e.phase === 3 ? '#ff2d55' : e.iris || '#6c3cff'; ctx.beginPath(); ctx.arc(Math.cos(look) * 6, Math.sin(look) * 4, 7, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(Math.cos(look) * 7, Math.sin(look) * 5, 3, 0, TAU); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.beginPath(); ctx.arc(Math.cos(look) * 6 - 2.5, Math.sin(look) * 4 - 2.5, 1.6, 0, TAU); ctx.fill();
+}
+
+/** The Harbourmaster's tells in world space: the wall's flashing line (gaps left open), anchor circles and the ram's red line. */
+function drawHarbourTells(e) {
+  const h = e.h;
+  if (h.wall) {
+    const k = h.wall.t / HM.wall.tell, xs = wallPages(h.wall.plan, W);
+    ctx.fillStyle = `rgba(255,90,100,${0.15 + 0.3 * k * (0.6 + 0.4 * Math.sin(h.wall.t * 40))})`;
+    for (const x of xs) ctx.fillRect(x - 3, h.wall.y - 3, 6, 6);
+    ctx.strokeStyle = `rgba(255,120,130,${0.12 + 0.2 * k})`; ctx.lineWidth = 2; ctx.beginPath();
+    for (const g of h.wall.plan.gaps) { ctx.moveTo(g.c - g.w / 2, h.wall.y); ctx.lineTo(g.c - g.w / 2, h.wall.y + h.wall.dy * 40); ctx.moveTo(g.c + g.w / 2, h.wall.y); ctx.lineTo(g.c + g.w / 2, h.wall.y + h.wall.dy * 40); }
+    ctx.stroke();
+  }
+  for (const a of h.anchors) {
+    const k = clamp(a.t / HM.anchor.delay, 0, 1);
+    ctx.strokeStyle = `rgba(255,50,60,${0.5 + 0.4 * k})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(a.x, a.y, HM.anchor.r, 0, TAU); ctx.stroke();
+    ctx.fillStyle = `rgba(255,50,60,${0.1 + 0.3 * k})`; ctx.beginPath(); ctx.arc(a.x, a.y, HM.anchor.r * k, 0, TAU); ctx.fill();
+  }
+  if (h.mode === 'windup') { ctx.strokeStyle = 'rgba(255,60,60,0.7)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(e.x + Math.cos(h.cAim) * 700, e.y + Math.sin(h.cAim) * 700); ctx.stroke(); }
+}
+
+const TETHER_DASH = [5, 3];
+/** Bound Together tether: a thin enemy-pink dashed line between the pair; pulses white while it is stretched toward snapping. */
+function drawTether(a, b) {
+  const stretch = a.farT > 0 ? Math.min(1, a.farT / TETHER_BREAK) : 0, pulse = stretch > 0 && Math.sin(game.time * 30) > 0;
+  ctx.save();
+  ctx.lineCap = 'round'; ctx.setLineDash(TETHER_DASH); ctx.lineDashOffset = -game.time * 14;
+  ctx.strokeStyle = 'rgba(18,10,6,0.7)'; ctx.lineWidth = 4.5;   // dark under-line so it reads on any floor
+  ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+  ctx.strokeStyle = pulse ? '#ffffff' : '#ff6b81'; ctx.lineWidth = 2.4;
+  ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+  ctx.restore();
+}
+const TETHER_BREAK = TETHER.breakAfter;
+/** Damp puddle: the cached sprite, fading over its last 0.5 s. */
+function drawPuddle(s) {
+  const c = puddleSprite(), k = PUDDLE.r / 14, fade = Math.min(1, (PUDDLE.life - s.t) / 0.5);
+  ctx.globalAlpha = Math.max(0, fade) * 0.7;
+  ctx.drawImage(c, s.x - PUDDLE_HALF * k, s.y - PUDDLE_HALF * k, PUDDLE_HALF * 2 * k, PUDDLE_HALF * 2 * k);
+  ctx.globalAlpha = 1;
+}
+/** Due Date stamp (v1.21.1): bright enemy-red ring + faint fill, an arc that sweeps closed over 1.2 s, whiter pulse in the last 0.25 s. */
+function drawStamp(s) {
+  const k = stampProgress(s), r = STAMP.r, warn = stampWarn(s), pulse = warn && Math.sin(s.t * 50) > 0;
+  ctx.fillStyle = pulse ? 'rgba(255,200,205,0.28)' : 'rgba(255,77,94,0.15)';
+  ctx.beginPath(); ctx.arc(s.x, s.y, r, 0, TAU); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,77,94,0.45)'; ctx.lineWidth = 2.5;   // full ring (the track)
+  ctx.beginPath(); ctx.arc(s.x, s.y, r, 0, TAU); ctx.stroke();
+  ctx.strokeStyle = pulse ? '#ffffff' : '#ff4d5e'; ctx.lineWidth = warn ? 3.5 : 2.5;   // sweeping arc: closes at k = 1
+  ctx.beginPath(); ctx.arc(s.x, s.y, r, -Math.PI / 2, -Math.PI / 2 + TAU * k); ctx.stroke();
+}
+function drawTelegraph(t) {
+  const k = t.t / t.dur;
+  const r = t.type === 'boss' ? 46 : 16;
+  ctx.strokeStyle = `rgba(180,140,255,${0.3 + k * 0.6})`; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(t.x, t.y, r * (1.6 - k * 0.6), 0, TAU); ctx.stroke();
+  ctx.fillStyle = `rgba(180,140,255,${k * 0.35})`; ctx.beginPath(); ctx.arc(t.x, t.y, r * k, 0, TAU); ctx.fill();
+}
+
+function drawPickup(k) {
+  const bob = Math.sin(k.t * 5) * 2;
+  if (k.life < 3 && Math.floor(k.t * 10) % 2) return;
+  if (k.type === 'heart') { ctx.fillStyle = '#ff6b81'; heartPath(ctx, k.x, k.y - 8 + bob, 14); ctx.fill(); }
+  else {
+    ctx.fillStyle = '#f3ead2'; ctx.fillRect(k.x - 6, k.y - 6 + bob, 12, 13);
+    ctx.fillStyle = '#6f4e37'; ctx.fillRect(k.x - 5, k.y - 5 + bob, 10, 4);
+    ctx.strokeStyle = '#f3ead2'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(k.x + 7, k.y + bob, 3, -1.2, 1.2); ctx.stroke();
+  }
+}
+
+/** Enemy pages: solid red with a dark outline and a pulsing hot rim, so they never read as your books.
+ *  Drawn as a batch (one stroke for every rim, one pre-rendered sprite per page): a late boss puts 100+ on screen. */
+const hazardSprite = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 32; // 2x for HiDPI
+  const g = c.getContext('2d'); g.scale(2, 2); g.translate(8, 8);
+  g.fillStyle = '#120a06'; g.fillRect(-6.5, -7.5, 13, 15);
+  g.fillStyle = '#ff3b4e'; g.fillRect(-5, -6, 10, 12);
+  g.fillStyle = '#ffd0d5'; g.fillRect(-3, -3, 6, 1.6); g.fillRect(-3, 0.5, 6, 1.6);
+  return c;
+})();
+function drawHazards() {
+  if (!hazards.length) return;
+  const pulse = 0.5 + 0.5 * Math.sin(game.time * 14);
+  ctx.strokeStyle = `rgba(255,60,80,${0.35 + pulse * 0.4})`; ctx.lineWidth = 2;
+  ctx.beginPath();
+  const r = 9 + pulse * 1.5;
+  for (const h of hazards) { ctx.moveTo(h.x + r, h.y); ctx.arc(h.x, h.y, r, 0, TAU); }
+  ctx.stroke();
+  const base = ctx.getTransform();
+  for (const h of hazards) {
+    const c = Math.cos(h.rot), s = Math.sin(h.rot);
+    ctx.setTransform(base.a * c, base.b + base.a * s, -base.d * s, base.d * c, base.a * h.x + base.e, base.d * h.y + base.f);
+    ctx.drawImage(hazardSprite, -8, -8, 16, 16);
+  }
+  ctx.setTransform(base);
+}
+
+function drawRing(g) {
+  ctx.strokeStyle = g.friendly ? `rgba(${g.color || '155,231,220'},${g.life * (g.faint ? 0.45 : 1)})` : `rgba(255,159,67,${0.4 + g.life * 0.6})`;
+  ctx.lineWidth = g.friendly ? (g.faint ? 2 : 6 * g.life + 1) : g.width;
+  ctx.beginPath(); ctx.arc(g.x, g.y, g.r, 0, TAU); ctx.stroke();
+  if (!g.friendly) { ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 2; ctx.stroke(); }
+}
+
+function drawParticles() {
+  drawHitFx();
+  for (const q of particles) {
+    ctx.globalAlpha = clamp(q.life / q.max, 0, 1);
+    ctx.fillStyle = q.color;
+    if (q.shape === 'circ') { ctx.beginPath(); ctx.arc(q.x, q.y, q.size * (q.life / q.max), 0, TAU); ctx.fill(); }
+    else if (q.shape === 'page') {
+      ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.rot); ctx.scale(Math.cos(q.rot * 2), 1);
+      ctx.fillRect(-q.size, -q.size * 0.7, q.size * 2, q.size * 1.4); ctx.restore();
+    } else ctx.fillRect(q.x - q.size / 2, q.y - q.size / 2, q.size, q.size);
+  }
+  ctx.globalAlpha = 1;
+}
+
+/** A small gold coin (drawn, not an emoji): dark outline, bright face, inner ring. */
+function drawCoin(x, y) {
+  ctx.fillStyle = '#1a0d10'; ctx.beginPath(); ctx.arc(x, y, 9, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#ffd54a'; ctx.beginPath(); ctx.arc(x, y, 7.4, 0, TAU); ctx.fill();
+  ctx.strokeStyle = '#b98a16'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, 4.6, 0, TAU); ctx.stroke();
+}
+
+function heartPath(g, x, y, s) {
+  g.beginPath();
+  g.moveTo(x, y + s * 0.3);
+  g.bezierCurveTo(x, y, x - s * 0.5, y, x - s * 0.5, y + s * 0.3);
+  g.bezierCurveTo(x - s * 0.5, y + s * 0.6, x, y + s * 0.8, x, y + s);
+  g.bezierCurveTo(x, y + s * 0.8, x + s * 0.5, y + s * 0.6, x + s * 0.5, y + s * 0.3);
+  g.bezierCurveTo(x + s * 0.5, y, x, y, x, y + s * 0.3);
+  g.closePath();
+}
+
+// ======================================================================
+// HUD, touch controls and text
+// ======================================================================
+const FONT = (px, w = 'bold') => `${w} ${px}px ui-monospace, Menlo, Consolas, monospace`;
+function txt(t, x, y, px, color, align = 'left') {
+  ctx.font = FONT(px); ctx.textAlign = align;
+  ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(0,0,0,0.75)'; ctx.strokeText(t, x, y);
+  ctx.fillStyle = color; ctx.fillText(t, x, y);
+}
+
+// Left safe-area inset (notch) in HUD units: how far the canvas's left edge sits inside the inset, measured through a probe that reads --sa-l. Cached until the view changes.
+let safeKey = '', safeLeft = 0, safeProbe = null;
+window.addEventListener('resize', () => { safeKey = ''; });
+function safeLeftHud() {
+  const key = `${viewScale}|${uiK}`;
+  if (key !== safeKey) {
+    safeKey = key;
+    if (!safeProbe) { safeProbe = document.createElement('div'); safeProbe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;padding-left:var(--sa-l,0px)'; document.body.appendChild(safeProbe); }
+    safeLeft = Math.max(0, (parseFloat(getComputedStyle(safeProbe).paddingLeft) || 0) - canvas.getBoundingClientRect().left) / (viewScale * uiK);
+  }
+  return safeLeft;
+}
+
+/** Hearts are drawn at least ~14 css px tall on phones (21 css px with the outline): HUD-unit scale of the hearts/fines block. */
+const heartScale = () => clamp(21 / (22 * viewScale * uiK), 1, 2.2);
+
+/** Left edge (HUD units) of the boss-intro strip: right of the hearts block, which is scaled up on phones. */
+export const bossStripX0 = () => Math.max(150, safeLeftHud() + heartScale() * (26 + (Math.min(stats.maxHp, HEART_ROW) - 1) * 28 + 22) + 8);
+
+function drawHUD() {
+  // Hearts: one icon per max HP in rows of 5 (filled = current HP); the fines coin + number sits under the last row
+  const hv = heartsView(stats.maxHp, player.hp);
+  const f = heartScale();
+  ctx.save(); ctx.translate(safeLeftHud(), 0); ctx.scale(f, f);
+  const heart = (x, on, dy) => { ctx.fillStyle = on ? '#ff6b81' : 'rgba(255,255,255,0.18)'; heartPath(ctx, x, 10 + dy, 22); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,0.75)'; ctx.lineWidth = 2; ctx.stroke(); };
+  for (let i = 0; i < hv.icons; i++) heart(26 + (i % HEART_ROW) * 28, i < hv.full, Math.floor(i / HEART_ROW) * 26);
+  if (hv.more) txt('+', 26 + HEART_ROW * 28 - 8, 29 + (hv.rows - 1) * 26, 18, '#fff');
+  const coinY = 52 + (hv.rows - 1) * 26;
+  drawCoin(24, coinY);
+  txt(String(game.fines), 36, coinY + 6, 16, '#ffd54a');
+  ctx.restore();
+  // Score + combo
+  if (!isStory()) txt(Math.floor(game.score).toLocaleString(), UW - 16, 32, 24, '#fff', 'right');   // story runs aren't ranked: no score
+  const m = comboMult();
+  if (game.combo > 1) {
+    txt(`${game.combo} combo  ×${m}`, UW - 16, 52, 13, m >= 3 ? '#ffd54a' : '#9be7dc', 'right');
+    ctx.fillStyle = 'rgba(255,255,255,0.15)'; ctx.fillRect(UW - 136, 58, 120, 4);
+    ctx.fillStyle = '#9be7dc'; ctx.fillRect(UW - 136, 58, 120 * clamp(game.comboT / 2.5, 0, 1), 4);
+  }
+  // Wave info
+  const left = enemies.length + telegraphs.length + spawnQueue.length;
+  if (isStory()) {
+    txt(`ROOM ${game.wave}/${roomsIn(game.wingN)}`, UW / 2, 26, 18, game.diff && game.diff.kind !== 'normal' ? '#ffd54a' : '#e8d9b0', 'center');
+    if (game.state === 'playing' && isSurvive()) drawSurviveTimer();
+    else if (game.state === 'playing' && !game.boss) txt(`${short(wingDef().name, 18)} · ${left} left`, UW / 2, 44, 11, 'rgba(232,217,176,0.8)', 'center');
+  } else {
+    txt(`WAVE ${game.wave}`, UW / 2, 26, 18, '#e8d9b0', 'center');
+    if (game.state === 'playing' && !game.boss) txt(`${left} disturbance${left === 1 ? '' : 's'} left`, UW / 2, 44, 11, 'rgba(232,217,176,0.8)', 'center');
+  }
+  drawGuidePrompt();
+  // Cooldowns
+  const dashReady = player.dashStock > 0;
+  const kDash = dashReady ? 1 : clamp(1 - player.dashCd / stats.dashCd, 0, 1), kShhh = clamp(1 - player.shhhT / stats.shhhCd, 0, 1);
+  const dashLabel = stats.dashCharges > 1 ? `DASH×${player.dashStock}` : 'DASH';
+  if (touch.enabled) {
+    // On touch the on-screen buttons show their own cooldown rings + countdown.
+    setTouchButton(btnDash, kDash, dashReady ? 0 : player.dashCd, dashLabel);
+    setTouchButton(btnShhh, kShhh, player.shhhT, 'SHHH');
+    if (player.rapidT > 0) cooldown(30, UH - 30, '☕x2', player.rapidT / 6, '#c69c6d');
+  } else {
+    cooldown(30, UH - 30, dashLabel, kDash, '#9be7dc', dashReady ? 0 : player.dashCd);
+    cooldown(80, UH - 30, 'SHHH', kShhh, '#b48cff', player.shhhT);
+    if (player.rapidT > 0) cooldown(130, UH - 30, '☕x2', player.rapidT / 6, '#c69c6d');
+  }
+  // Boss bar
+  if (game.boss) {
+    const b = game.boss, bw = Math.min(460, UW - 120), bx = (UW - bw) / 2, by = PORTRAIT ? 86 : UH - 34;
+    txt(`${b.name}`, UW / 2, by - 6, 13, '#d6c8ff', 'center');
+    ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(bx - 2, by - 2, bw + 4, 14);
+    ctx.fillStyle = b.phase === 3 ? '#ff2d55' : b.bar || '#6c3cff'; ctx.fillRect(bx, by, bw * clamp(b.hp / b.maxHp, 0, 1), 10);
+    ctx.fillStyle = 'rgba(255,255,255,0.4)'; ctx.fillRect(bx + bw * 0.33, by, 2, 10); ctx.fillRect(bx + bw * 0.66, by, 2, 10);
+  }
+  // Phase tag: small, top of the screen, never covers the play area
+  if (game.phaseTag && game.phaseTag.t > 0) {
+    ctx.globalAlpha = clamp(game.phaseTag.t * 4, 0, 1); txt(game.phaseTag.text, UW / 2, 70 * uiK + 22, 22, '#fff3c4', 'center'); ctx.globalAlpha = 1;
+  }
+  // Banner
+  if (game.bannerT > 0) {
+    const a = bannerAlpha(game.bannerT, game.bannerDur);
+    const slide = (1 - a) * 30;
+    if (game.bannerTop) {   // boss intro: a short strip under the HUD row (hearts, room plate, score stay clear), arena untouched
+      const x0 = bossStripX0(), w = Math.max(200, UW - 2 * x0), y0 = 56;   // starts right of the hearts block (it is scaled up on phones)
+      ctx.globalAlpha = a * 0.6; ctx.fillStyle = '#000'; ctx.fillRect(x0, y0, w, game.bannerSub ? 62 : 42);
+      ctx.globalAlpha = a;
+      txt(game.banner, UW / 2 + slide, y0 + 32, 30, '#fff3c4', 'center');
+      if (game.bannerSub) txt(game.bannerSub, UW / 2 - slide, y0 + 53, 14, '#d6c8ff', 'center');
+    } else {
+    ctx.globalAlpha = a * 0.6; ctx.fillStyle = '#000'; ctx.fillRect(0, UH / 2 - 92, UW, game.bannerSub ? 84 : 60);
+    ctx.globalAlpha = a;
+    txt(game.banner, UW / 2 + slide, UH / 2 - 50, 44, '#fff3c4', 'center');
+    if (game.bannerSub) txt(game.bannerSub, UW / 2 - slide, UH / 2 - 22, 16, '#d6c8ff', 'center');
+    }
+    ctx.globalAlpha = 1;
+  }
+  if (DEBUG) txt(`fps ${fps.toFixed(0)}  e${enemies.length} p${particles.length} seed ${game.seed}`, 10, UH - 60, 11, '#0f0');
+}
+
+/** Survive rooms: a big countdown at the top centre (digits + a shrinking bar); pulses red in the last 5 s. */
+function drawSurviveTimer() {
+  const left = Math.max(0, game.surviveT), t = Math.ceil(left), last = left <= 5;
+  const pulse = last ? 1 + 0.12 * Math.abs(Math.sin(left * Math.PI * 2)) : 1;
+  const cx = UW / 2, cy = 74, col = last ? '#ff6b6b' : '#ffd54a';
+  ctx.save();
+  ctx.globalAlpha = 0.55; ctx.fillStyle = '#000';
+  ctx.beginPath(); ctx.roundRect(cx - 74, 36, 148, 62, 14); ctx.fill();
+  ctx.globalAlpha = 1;
+  txt('SURVIVE', cx, 50, 11, 'rgba(232,217,176,0.85)', 'center');
+  ctx.translate(cx, cy); ctx.scale(pulse, pulse);
+  txt(`${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`, 0, 12, 36, col, 'center');
+  ctx.restore();
+  ctx.fillStyle = 'rgba(255,255,255,0.18)'; ctx.fillRect(cx - 62, 90, 124, 4);
+  ctx.fillStyle = col; ctx.fillRect(cx - 62, 90, 124 * clamp(left / SURVIVE_SECONDS, 0, 1), 4);
+}
+
+/** Guided room: the one-line prompt near the top, and a glow on the button it points at. */
+function drawGuidePrompt() {
+  const g = game.guide;
+  if (!g || g.beat < 0) { if (btnDash.classList.contains('guide-hl') || btnShhh.classList.contains('guide-hl')) { btnDash.classList.remove('guide-hl'); btnShhh.classList.remove('guide-hl'); } return; }
+  const b = GUIDE_BEATS[g.beat], aimOff = touch.enabled && settings.autoaim === false;
+  const text = guidePrompt(g.beat, { aimOff, used: g.used });
+  ctx.font = FONT(18);
+  const w = Math.min(UW - 40, ctx.measureText(text).width + 36), y = 118;
+  ctx.globalAlpha = 0.65; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.roundRect((UW - w) / 2, y - 22, w, 34, 17); ctx.fill(); ctx.globalAlpha = 1;
+  txt(text, UW / 2, y + 1, 18, '#fff3c4', 'center');
+  btnDash.classList.toggle('guide-hl', b.hl === 'dash' && !g.used);
+  btnShhh.classList.toggle('guide-hl', b.hl === 'shhh' && !g.used);
+}
+
+function cooldown(x, y, label, k, color, secs = 0) {
+  k = clamp(k, 0, 1);
+  const ready = k >= 1;
+  if (ready) { ctx.globalAlpha = 0.35 + 0.15 * Math.sin(game.time * 5); ctx.drawImage(glowSprite(color), x - 30, y - 30, 60, 60); ctx.globalAlpha = 1; }
+  ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.beginPath(); ctx.arc(x, y, 18, 0, TAU); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(x, y, 16, 0, TAU); ctx.stroke();
+  ctx.strokeStyle = ready ? color : 'rgba(255,255,255,0.45)';
+  ctx.beginPath(); ctx.arc(x, y, 16, -Math.PI / 2, -Math.PI / 2 + TAU * k); ctx.stroke();
+  ctx.textAlign = 'center';
+  if (!ready && secs > 0) {
+    ctx.font = FONT(12); ctx.fillStyle = '#ddd'; ctx.fillText(secs < 1 ? secs.toFixed(1) : String(Math.ceil(secs)), x, y + 4);
+    ctx.font = FONT(7); ctx.fillStyle = '#888'; ctx.fillText(label, x, y + 31);
+  } else { ctx.font = FONT(label.length > 5 ? 7 : 9); ctx.fillStyle = '#fff'; ctx.fillText(label, x, y + 3); }
+}
+
+/** Touch buttons: ring fills as it recharges, a countdown shows, and it lights up when ready. */
+const btnCache = new WeakMap();
+function setTouchButton(btn, k, secs, label) {
+  const ready = k >= 1;
+  const text = ready ? '' : secs < 1 ? secs.toFixed(1) : String(Math.ceil(secs));
+  const key = `${ready}|${text}|${label}|${k.toFixed(2)}`;
+  if (btnCache.get(btn) === key) return;
+  btnCache.set(btn, key);
+  btn.style.setProperty('--k', k.toFixed(3));
+  btn.classList.toggle('cooling', !ready);
+  btn.querySelector('.cd').textContent = text;
+  btn.querySelector('.lbl').textContent = label;
+}
+
+function drawCrosshair() {
+  const x = mouse.x, y = mouse.y;
+  ctx.strokeStyle = 'rgba(255,243,196,0.9)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(x, y, 8, 0, TAU);
+  ctx.moveTo(x - 13, y); ctx.lineTo(x - 5, y); ctx.moveTo(x + 5, y); ctx.lineTo(x + 13, y);
+  ctx.moveTo(x, y - 13); ctx.lineTo(x, y - 5); ctx.moveTo(x, y + 5); ctx.lineTo(x, y + 13);
+  ctx.stroke();
+}
+
+function drawStick() {
+  ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 3 * uiK;
+  ctx.beginPath(); ctx.arc(touch.mx0, touch.my0, 45 * uiK, 0, TAU); ctx.stroke();
+  const dx = touch.mx - touch.mx0, dy = touch.my - touch.my0, d = Math.hypot(dx, dy), k = d > 45 * uiK ? 45 * uiK / d : 1;
+  ctx.fillStyle = 'rgba(255,255,255,0.4)'; ctx.beginPath(); ctx.arc(touch.mx0 + dx * k, touch.my0 + dy * k, 18 * uiK, 0, TAU); ctx.fill();
+}
+
+/** v1.16.4: with auto-aim, the aim stick appears only once a finger has dragged past the deadzone; manual aim shows it from the first touch. */
+export function aimStickShown() {
+  if (!touch.enabled || touch.aimId === null) return false;
+  return settings.autoaim === false || Math.hypot(touch.ax - touch.ax0, touch.ay - touch.ay0) > touch.dead;
+}
+/** The aim stick: same ring + knob as the move stick, in library blue, with a tick on the ring showing the aim direction. */
+function drawAimStick() {
+  const { ax0: x0, ay0: y0 } = touch, dx = touch.ax - x0, dy = touch.ay - y0, d = Math.hypot(dx, dy), k = d > 45 * uiK ? 45 * uiK / d : 1;
+  const on = d > touch.dead;
+  ctx.strokeStyle = on ? 'rgba(125,190,255,0.75)' : 'rgba(125,190,255,0.4)'; ctx.lineWidth = 3 * uiK;
+  ctx.beginPath(); ctx.arc(x0, y0, 45 * uiK, 0, TAU); ctx.stroke();
+  ctx.fillStyle = on ? 'rgba(125,190,255,0.6)' : 'rgba(125,190,255,0.35)';
+  ctx.beginPath(); ctx.arc(x0 + dx * k, y0 + dy * k, 18 * uiK, 0, TAU); ctx.fill();
+  if (on) {
+    const a = Math.atan2(dy, dx), c = Math.cos(a), s = Math.sin(a);
+    ctx.lineWidth = 4 * uiK; ctx.beginPath(); ctx.moveTo(x0 + c * 66 * uiK, y0 + s * 66 * uiK); ctx.lineTo(x0 + c * 80 * uiK, y0 + s * 80 * uiK); ctx.stroke();
+  }
+}
+
+// ======================================================================
+// Status marks and hit feedback (their state lives in state.js; main.js updates it)
+// ======================================================================
+const statusSprites = {};
+/** One cached 32x32 sprite per status (built once, like glowSprite), drawn small beside the enemy. No shadowBlur. */
+export function statusSprite(kind) {
+  if (statusSprites[kind]) return statusSprites[kind];
+  const c = document.createElement('canvas'); c.width = c.height = 32;
+  const g = c.getContext('2d');
+  g.translate(16, 16); g.lineCap = 'round'; g.lineJoin = 'round';
+  if (kind === 'ink') {   // violet drop with a light rim
+    g.beginPath(); g.moveTo(0, -13); g.bezierCurveTo(10, -1, 11, 4, 11, 6); g.arc(0, 6, 11, 0, Math.PI); g.bezierCurveTo(-11, 4, -10, -1, 0, -13); g.closePath();
+    g.fillStyle = PLAYER.ink; g.fill(); g.lineWidth = 2.5; g.strokeStyle = PLAYER.inkRim; g.stroke();
+  } else if (kind === 'chill') {   // snowflake
+    g.strokeStyle = PLAYER.chill; g.lineWidth = 3;
+    for (let k = 0; k < 3; k++) { const a = (k / 3) * Math.PI; g.beginPath(); g.moveTo(Math.cos(a) * 13, Math.sin(a) * 13); g.lineTo(-Math.cos(a) * 13, -Math.sin(a) * 13); g.stroke(); }
+    g.strokeStyle = '#ffffff'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(0, -13); g.lineTo(0, 13); g.stroke();
+  } else {   // static: a lime spark
+    g.beginPath(); g.moveTo(3, -14); g.lineTo(-7, 2); g.lineTo(0, 2); g.lineTo(-4, 14); g.lineTo(8, -4); g.lineTo(1, -4); g.closePath();
+    g.fillStyle = PLAYER.static; g.fill(); g.lineWidth = 1.5; g.strokeStyle = '#4a5a10'; g.stroke();
+  }
+  return (statusSprites[kind] = c);
+}
+/** Status marks beside an enemy: a faint cold tint on the body, plus one small sprite per active status. */
+function drawStatus(e) {
+  if (e.chillT > 0 || e.frozenT > 0) {
+    ctx.globalAlpha = e.frozenT > 0 ? 0.4 : 0.16; ctx.fillStyle = PLAYER.chill;
+    ctx.beginPath(); ctx.arc(e.x, e.y, e.r * 0.95, 0, TAU); ctx.fill(); ctx.globalAlpha = 1;
+  }
+  const kinds = [];
+  if (e.inkT > 0) kinds.push('ink');
+  if (e.chillT > 0 || e.frozenT > 0) kinds.push('chill');
+  if (e.staticT > 0) kinds.push('static');
+  if (!kinds.length) return;
+  const sz = e.type === 'boss' ? 26 : 18, x0 = e.x - (kinds.length * sz) / 2, y0 = e.y - e.r - sz - 2;
+  for (let i = 0; i < kinds.length; i++) {
+    ctx.drawImage(statusSprite(kinds[i]), x0 + i * sz, y0, sz, sz);
+    if (kinds[i] === 'ink' && e.inkStacks > 1) {   // v1.23.0: ink stacks show as a count on the drop
+      ctx.font = `bold ${Math.round(sz * 0.55)}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.lineWidth = 3; ctx.strokeStyle = '#1a1030'; ctx.fillStyle = '#fff';
+      const tx = x0 + i * sz + sz / 2, ty = y0 + sz * 0.62, t = '×' + e.inkStacks;
+      ctx.strokeText(t, tx, ty); ctx.fillText(t, tx, ty);
+    }
+  }
+}
+function drawZaps() {
+  if (!zaps.length) return;
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  for (const z of zaps) {
+    ctx.globalAlpha = clamp(z.life / ZAP_LIFE, 0, 1);
+    ctx.beginPath(); ctx.moveTo(z.pts[0], z.pts[1]);
+    for (let i = 2; i < z.pts.length; i += 2) ctx.lineTo(z.pts[i], z.pts[i + 1]);
+    ctx.strokeStyle = PLAYER.static; ctx.lineWidth = 3; ctx.stroke();
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1; ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+}
+function drawHitFx() {
+  for (let i = 0; i < HITFX.length; i++) {
+    const q = HITFX[i]; if (!q.on) continue;
+    const f = q.life / q.max;
+    if (q.ring) {
+      ctx.globalAlpha = 0.85 * f; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(q.x, q.y, 6 + 16 * (1 - f), 0, TAU); ctx.stroke();
+    } else {
+      ctx.globalAlpha = Math.min(1, f * 1.6); ctx.fillStyle = '#f3ead2';
+      ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.rot); ctx.scale(Math.cos(q.rot * 2), 1);
+      ctx.fillRect(-3.5, -2.5, 7, 5); ctx.restore();
+    }
+  }
+  ctx.globalAlpha = 1;
+}

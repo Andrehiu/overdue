@@ -158,6 +158,9 @@ body.portrait .card .kind { flex-basis: 100%; order: -1; }
 #touchUI #btnDash .lbl, #touchUI #btnShhh .lbl, #touchUI .cd { text-shadow: 0 0 .25em rgba(0,0,0,.9), 0 1px .1em rgba(0,0,0,.8); }
 #touchUI .cd { font-size: 1.5em; font-weight: bold; line-height: 1; font-variant-numeric: tabular-nums; }
 #touchUI .cd:empty { display: none; }
+#touchUI .ico { width: 1.5em; height: 1.5em; fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 1px rgba(0,0,0,.8)); }
+#touchUI #btnShhh .ico rect { fill: #fff; stroke: none; }
+#touchUI button.cooling .ico { display: none; }
 #touchUI button.cooling { filter: grayscale(.85) brightness(.75); box-shadow: none; }
 #touchUI button.cooling .lbl { font-size: .7em; opacity: .8; }
 #touchUI button.pop { animation: ready-pop .35s ease-out; }
@@ -405,7 +408,10 @@ body.debug .debug-only { display: flex; }
 body.portrait .reach-row { grid-template-columns: 1fr; }
 /* Menus: the bottom button row stays pinned to the bottom edge (with a fade) while the content above scrolls.
    Applies to every screen whose last child is a .menu.row (howto, settings, leaderboard, codex, story, shop, game over). */
-.screen > .menu.row:last-child { position: sticky; bottom: calc(-1 * var(--pad-b)); z-index: 2; box-sizing: border-box; flex-shrink: 0; justify-content: center; flex-wrap: wrap;
+/* v1.26.3: never clip: buttons keep their natural width, and `safe` centring pins an overflowing row to the left padding instead of cutting its start off */
+.screen > .menu.row:last-child button { flex-shrink: 0; }
+.screen > .menu.row.wrap:last-child { flex-wrap: wrap !important; row-gap: .3em; }
+.screen > .menu.row:last-child { position: sticky; bottom: calc(-1 * var(--pad-b)); z-index: 2; box-sizing: border-box; flex-shrink: 0; justify-content: safe center; flex-wrap: wrap;
   /* v1.12.1: the band runs edge to edge: negative margins cancel the screen padding, padding puts the buttons back inside */
   align-self: stretch; margin-right: calc(-1 * var(--pad-r)); margin-bottom: calc(-1 * var(--pad-b)); margin-left: calc(-1 * var(--pad-l));
   --row-inset: max(0px, calc((100% + var(--pad-l) + var(--pad-r) - var(--row-cap, 9999px)) / 2));

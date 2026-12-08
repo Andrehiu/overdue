@@ -55,14 +55,21 @@ export function applyChill(e, strength) {
   e.chillT = CHILL_TIME;
 }
 
+export const INK_MAX_STACKS = 3;      // v1.23.0: each new book soak adds a stack, up to this many
+
 /**
- * Soak `e` in ink worth `frac` × `hit` damage spread over `dur` s. Refreshes the timer, doesn't stack:
- * the stronger ink stays. `gen` 0 = a book's ink (can splash with Indelible), 1 = splashed / pop ink (never splashes).
+ * Soak `e` in ink worth `frac` × `hit` damage spread over `dur` s (per stack). Always refreshes the timer.
+ * `gen` 0 = a book's ink (can splash with Indelible): adds a stack (up to INK_MAX_STACKS). `gen` 1 = splashed / pop / Conductive
+ * ink: refreshes but never adds a stack. The per-stack damage is the strongest soak seen; stacks reset when the ink runs out.
  */
 export function applyInk(e, hit, frac, dur, gen = 0) {
   const dps = (frac * hit) / dur;
-  if ((e.inkT || 0) > 0 && (e.inkDps || 0) >= dps) { e.inkT = Math.max(e.inkT, dur); return; }
-  e.inkDps = dps; e.inkT = dur; e.inkGen = gen;
+  const fresh = !((e.inkT || 0) > 0);
+  if (fresh) { e.inkStacks = 0; e.inkDps = 0; e.inkGen = gen; }   // ink ran out: start fresh
+  e.inkStacks = gen === 0 ? Math.min(INK_MAX_STACKS, (e.inkStacks || 0) + 1) : Math.max(1, e.inkStacks || 0);
+  e.inkDps = Math.max(e.inkDps || 0, dps);
+  e.inkT = Math.max(e.inkT || 0, dur);
+  if (gen === 0) e.inkGen = 0;   // any book ink makes the soak a book's (Indelible can splash it)
   if (!(e.inkTick > 0)) e.inkTick = INK_TICK;
 }
 
@@ -72,7 +79,7 @@ export function tickInk(e, dt) {
   e.inkT -= dt; e.inkTick = (e.inkTick || INK_TICK) - dt;
   if (e.inkTick > 0) return 0;
   e.inkTick += INK_TICK;
-  return e.inkDps * INK_TICK;
+  return e.inkDps * (e.inkStacks || 1) * INK_TICK;
 }
 
 /** Brittle Pages: inked + slowed normal enemies at <= 20% health shatter. Bosses never shatter. */
