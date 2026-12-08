@@ -26,6 +26,8 @@ release order). Mock: https://claude.ai/artifact/1xzKgnQiyBmMuibFY2xQq9 (option 
 - Before 1.27.0 starts: decision review (minor version milestone, CLAUDE.md rule).
 
 ## Open
+- The game already heals +1 after the elite room ("Reading break", main.js ~384) and Patched Coat adds one: the heal-or-heart design replaces these, not adds to them.
+- Parked idea: make tester mode obvious (a TESTER tag on the wing map and end screen); the owner was confused by a wing not clearing in tester mode (8 Dec).
 - Phone checks: docs/phone-checks.md. Pass 1 (6 items) asked 7 Dec, unanswered; pass 2 (1.26.0) queued. Add 1.26.2's device items after ship.
 - Owner asked whether poteto-mode persists: answered (it stays in a conversation until it's summarised; run it again if needed).
 - claude.ai-hosted Hall of Fame copy not rebuilt since 1.20 (only if the owner asks).
