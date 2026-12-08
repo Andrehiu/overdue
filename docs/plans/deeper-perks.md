@@ -29,7 +29,7 @@ Cut (owner, 8 Dec): Double Espresso (dash build) and Quiet Please (SHHH! build).
 Survival (owner OK, 8 Dec): Extended Loan and Grace Period leave the card pool. After the elite room and after the boss, a free pick: full heal or +1 max heart. Cards stay pure build choices.
 Cursed: keep 3 (Banned Book, Loud Reader, Lights Out).
 
-## Renovations and Book Bag alignment (draft, owner asked 8 Dec)
+## Renovations and Book Bag alignment (owner OK, 8 Dec)
 Same ids kept, so saves carry over (`overdue.progress.v1`); only the effect text changes.
 | Item | Today | Proposal | Why |
 |---|---|---|---|
