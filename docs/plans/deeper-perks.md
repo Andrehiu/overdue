@@ -29,6 +29,25 @@ Cut (owner, 8 Dec): Double Espresso (dash build) and Quiet Please (SHHH! build).
 Survival (owner OK, 8 Dec): Extended Loan and Grace Period leave the card pool. After the elite room and after the boss, a free pick: full heal or +1 max heart. Cards stay pure build choices.
 Cursed: keep 3 (Banned Book, Loud Reader, Lights Out).
 
+## Renovations and Book Bag alignment (draft, owner asked 8 Dec)
+Same ids kept, so saves carry over (`overdue.progress.v1`); only the effect text changes.
+| Item | Today | Proposal | Why |
+|---|---|---|---|
+| Head Start (Reno) | +1 random perk at start | Pick your first perk before room 1 | Gives a direction from the first second |
+| Bookend Brace (kit) | Shelf perks show up 2× | Start with Spine Breaker 1/3; shelf bursts +25% | The game now leans toward your build anyway |
+| Patched Coat (kit) | +1 heart after elite and Rare Books | Heal-or-heart choice also after Rare Books rooms | Overlaps the new heal-or-heart |
+| Returns Cart, Shush Badge (kits) | Dash ×2 / bigger SHHH | Keep | Now the only home for dash and SHHH play |
+| Stat Renos (Spines, Chute, Shoes, Armchair) | Flat stats | Keep | Meta progress can stay numeric |
+| Catalogue, Library Card, Renewal Desk, Second Wind, Fine Collector, Due-Date Stamp, Lantern, Tote | | Keep | No conflict |
+
+## Effects pass (after the perk set is final)
+- Each of the 12 perks gets a signature look that grows with level (L1 subtle → L3 Masterwork unmistakable), plus a Masterwork unlock moment.
+- Prototype 3 first (Bouncy Bookmark, Spine Breaker, Leaky Pen) on the owner's phone, then the rest.
+- Gates: the throttled boss-room perf check from 1.26.2; squint readability (effects never hide enemies); reduced motion; lighting unchanged.
+
+## Release order
+1.26.2 hearts + lag (running) → 1.27.0 deeper perks + cards + steering + heal-or-heart + Reno/kit alignment + Codex migration + bot metric → 1.28.0 effects (3-perk prototype first).
+
 ## Risks / constraints
 - `overdue.codex.v1` stores perk and combo ids: needs a migration mapping old ids to new (CLAUDE.md saved-data rule).
 - Book Bag kits, Editions, story difficulty ratchet (`test/story-meta.test.js`) and the balance bot all reference perks.
