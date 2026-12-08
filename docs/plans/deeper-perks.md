@@ -26,7 +26,7 @@ Owner said: "can't tell what a card leads to" and "picks don't change how I play
 | Footnotes | crits | Hardcover (crit damage) |
 | Last Chapter | low-HP risk build | |
 Cut (owner, 8 Dec): Double Espresso (dash build) and Quiet Please (SHHH! build). DASH and SHHH! stay as base buttons, unchanged.
-Survival (planner proposal): Extended Loan and Grace Period leave the card pool. After the elite room and after the boss, a free pick: full heal or +1 max heart. Cards stay pure build choices.
+Survival (owner OK, 8 Dec): Extended Loan and Grace Period leave the card pool. After the elite room and after the boss, a free pick: full heal or +1 max heart. Cards stay pure build choices.
 Cursed: keep 3 (Banned Book, Loud Reader, Lights Out).
 
 ## Risks / constraints
@@ -36,6 +36,6 @@ Cursed: keep 3 (Banned Book, Loud Reader, Lights Out).
 
 ## Plan
 1. Owner reacts to this list (keep, cut, merge).
-2. Phone mock of the new cards (levels + Masterwork line + combo line); owner picks wording.
+2. Phone mock of the new cards and the heal-or-heart choice: https://claude.ai/artifact/1xzKgnQiyBmMuibFY2xQq9 ; owner picks wording.
 3. Coder: bot metric first (picks per run, % runs reaching a Masterwork / Combo) on the current game, then build, then re-measure.
 4. Owner plays 3 runs before/after: build known by room 3? payoff reached? best moment?
