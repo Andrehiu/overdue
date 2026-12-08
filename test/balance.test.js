@@ -1,6 +1,7 @@
 // Balance bot (v1.7.1 tooling): pure helpers only, no browser. See scripts/balance-lib.mjs.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+const L = await import('../scripts/balance-lib.mjs');
 const { chooseDoor, pickPerk, chooseMove, aggregate, findings, renderReport, roomStats, surviveChecks, ACT2_ROOMS, roomsFor } = await import('../scripts/balance-lib.mjs');
 
 test('door policies: rare, rest, mixed; Mystery Shelf only as a last resort; fixed doors are taken', () => {
@@ -18,12 +19,25 @@ test('door policies: rare, rest, mixed; Mystery Shelf only as a last resort; fix
   assert.equal(chooseDoor('rest', ['author'], 3), 'author');
 });
 
+test('bot builds and the build table (v1.27.0)', () => {
+  const kinds = { dewey: 'perk', cyoa: 'combo', m_infinite: 'master', bannedbook: 'cursed' };
+  assert.deepEqual(Object.keys(L.BUILDS), ['Ricochet', 'Wall burst', 'Pierce', 'Crit', 'Orbit', 'Ink', 'None']);
+  const runs = [
+    { build: 'Ricochet', wing: 7, outcome: 'clear', picks: ['dewey', 'cyoa', 'dewey'], owned: { dewey: 2, cyoa: 1 } },
+    { build: 'Ricochet', wing: 7, outcome: 'death', picks: ['dewey'], owned: { dewey: 1, m_infinite: 1 } },
+    { build: 'Ricochet', wing: 7, outcome: 'error', picks: [], owned: {} },
+  ];
+  const [t] = L.buildTable(runs, kinds);
+  assert.deepEqual([t.runs, t.picks, t.masterPct, t.comboPct, t.clearPct], [2, 2, 0.5, 0.5, 0.5], 'errors are skipped');
+});
+
 test('perk priority: specials first, then damage / throw rate / hearts, cursed books last', () => {
   const c = (id, kind = 'perk') => ({ id, kind });
-  assert.equal(pickPerk([c('bookmark'), c('hardcover'), c('speedreader')]), 1);
-  assert.equal(pickPerk([c('speedreader'), c('extendedloan'), c('trilogy')]), 0);
-  assert.equal(pickPerk([c('bannedbook', 'cursed'), c('readingnook')]), 1);
-  assert.equal(pickPerk([c('hardcover'), c('m_tome', 'master')]), 1);
+  assert.equal(pickPerk([c('bookmark'), c('trilogy'), c('popup')]), 1);
+  assert.equal(pickPerk([c('popup'), c('static'), c('plottwist')]), 2);
+  assert.equal(pickPerk([c('bannedbook', 'cursed'), c('spinebreaker')]), 1);
+  assert.equal(pickPerk([c('trilogy'), c('m_saga', 'master')]), 1);
+  assert.equal(pickPerk([c('trilogy'), c('popup'), c('static')], [], ['popup']), 1, 'a build list beats the default order');
   assert.equal(pickPerk([c('somethingnew'), c('bannedbook', 'cursed')]), 0);
 });
 

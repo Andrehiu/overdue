@@ -24,7 +24,7 @@ export const RENOVATIONS = [
   { id: 'shoes', icon: '👟', name: 'Quiet Shoes', gain: '+5% move speed', at: (n) => `+${5 * n}% move speed`, max: 5, cost: geo(30, 1.4),
     apply: (s, n) => { s.speed *= 1 + 0.05 * n; } },
   { id: 'catalogue', icon: '🗃️', name: 'Bigger Card Catalogue', gain: '4 perk choices instead of 3', at: () => '4 perk choices instead of 3', max: 1, cost: list(300) },
-  { id: 'headstart', icon: '🎒', name: 'Head Start', gain: 'Start every run with +1 random perk', at: (n) => `Start every run with +${n} random perk${n > 1 ? 's' : ''}`, max: 2, cost: list(120, 360) },
+  { id: 'headstart', icon: '🎒', name: 'Head Start', gain: 'Pick your first perk before room 1', at: (n) => `Pick your first ${n > 1 ? `${n} perks` : 'perk'} before room 1`, max: 2, cost: list(120, 360) },
   { id: 'librarycard', icon: '🪪', name: 'Library Card', gain: '+1 Banish every run', at: (n) => `+${n} Banish every run`, max: 2, cost: list(60, 180) },
   { id: 'renewals', icon: '🔄', name: 'Renewal Desk', gain: '+1 Reroll every run', at: (n) => `+${n} Reroll every run`, max: 2, cost: list(90, 260) },
   { id: 'collector', icon: '🪙', name: 'Fine Collector', gain: '+20% fines earned', at: (n) => `+${20 * n}% fines earned`, max: 5, cost: geo(50, 1.5) },

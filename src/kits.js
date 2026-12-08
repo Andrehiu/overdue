@@ -4,22 +4,23 @@
 // the rest are flags read by main.js through bagFlags(). `story: true` kits need doors or elite rooms, so they do
 // nothing at all in endless (gain and cost both), which keeps endless waves and Hall of Fame scores comparable.
 
-/** Perks that reward standing near shelves: Bookend Brace shows these twice as often. */
-export const SHELF_PERKS = ['spinebreaker', 'readingnook', 'interlibrary'];
-export const BRACE_SHELF = 2, BRACE_OTHER = 0.8;
+/** Bookend Brace (v1.27.0): you start with Spine Breaker, so it is offered at normal weight; every other perk shows 20% less often. */
+export const SHELF_PERKS = ['spinebreaker'];
+export const BRACE_SHELF = 1, BRACE_OTHER = 0.8, BRACE_BURST = 1.25;
 export const STAMP_EVERY = 3, STAMP_ENEMIES = 1.1;
 
 // id · icon · name · gain (plain words, shown on the card) · price (the trade-off, second line) · cost in fines
 export const KITS = [
   { id: 'lantern', icon: '🔦', name: 'Night Owl Lantern', gain: 'Bigger lantern: see enemies coming', price: '−1 max heart', cost: 60,
     apply: (s) => { s.lanternScale *= 1.3; s.maxHp = Math.max(1, s.maxHp - 1); } },
-  { id: 'brace', icon: '🧱', name: 'Bookend Brace', gain: 'Shelf perks show up twice as often', price: 'Other perks show up less often', cost: 90 },
+  { id: 'brace', icon: '🧱', name: 'Bookend Brace', gain: 'Start with Spine Breaker 1/3; shelf bursts hit 25% harder', price: 'Other perks show up less often', cost: 90,
+    apply: (s) => { s.burstMult *= BRACE_BURST; } },
   { id: 'cart', icon: '🏃', name: 'Returns Cart', gain: 'Dash twice in a row', price: 'SHHH! recharges 30% slower', cost: 150,
     apply: (s) => { s.dashCharges += 1; s.shhhCd *= 1.3; } },
   { id: 'badge', icon: '🤐', name: 'Shush Badge', gain: 'SHHH! reaches 40% further and stuns 30% longer', price: '−15% throw speed', cost: 120,
     apply: (s) => { s.shhhRadius *= 1.4; s.shhhStun *= 1.3; s.fireRate *= 0.85; } },
   { id: 'tote', icon: '🎲', name: 'Gambler’s Tote', gain: 'Cursed Mystery prizes are half as common', price: 'Break Rooms show up less often', cost: 200, story: true },
-  { id: 'coat', icon: '🩹', name: 'Patched Coat', gain: '+1 extra heart after elite and Rare Books rooms', price: '−10% move speed', cost: 250, story: true,
+  { id: 'coat', icon: '🩹', name: 'Patched Coat', gain: 'Heal-or-heart choice after Rare Books rooms too', price: '−10% move speed', cost: 250, story: true,
     apply: (s) => { s.speed *= 0.9; } },
   { id: 'stamp', icon: '📏', name: 'Due-Date Stamp', gain: 'Every 3rd room: +1 perk choice', price: 'Rooms carry 10% more enemies', cost: 500, story: true },
 ];
@@ -67,8 +68,18 @@ export function applyStamp(diff) {
   return { ...diff, budget: diff.budget * STAMP_ENEMIES };
 }
 
-/** Is a heart back after clearing this room? Patched Coat: the elite room, or any room entered through Rare Books. */
-export const coatHeals = (isEliteRoom, doorId) => isEliteRoom || doorId === 'rare';
+/** Patched Coat: does clearing a room entered through this door offer the heal-or-heart choice? (The elite room always does; the coat adds Rare Books rooms.) */
+export const coatHeals = (doorId) => doorId === 'rare';
+
+/**
+ * Heal-or-heart (v1.27.0): after this cleared room, does the player choose "Full heal" or "+1 max heart"? It replaces the automatic Reading break and
+ * Patched Coat hearts. Story: after the elite room, and after Rare Books rooms with the Coat (the boss room ends the wing, so nothing is offered
+ * there). Endless: after every boss wave (every 5th).
+ */
+export function healPickDue({ story, wave, isElite, wingEnd, coat, door }) {
+  if (story) return !wingEnd && (!!isElite || (!!coat && coatHeals(door)));
+  return wave > 0 && wave % 5 === 0;
+}
 
 /** The kit field of a Hall of Fame entry: the active kit ids as one string (additive; old entries have none). */
 export const kitField = (bag, mode) => activeKits(bag, mode).map((k) => k.id).join(',');

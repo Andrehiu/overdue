@@ -79,7 +79,7 @@ export let spawnQueue = [];
 export const enemies = [], books = [], hazards = [], rings = [], particles = [], texts = [], pickups = [], telegraphs = [], flashes = [], stamps = [], puddles = [];   // stamps: Due Date rings (v1.21.0); puddles: Damp trail (v1.22.0)
 
 export function makePlayer() {
-  return { x: W / 2, y: H / 2, vx: 0, vy: 0, r: 11, hp: 5, aim: 0, fireT: 0, dashT: 0, dashCd: 0, dashStock: 1, throws: 0, streak: 0, amnesty: false, dx: 1, dy: 0, revives: 0,
+  return { x: W / 2, y: H / 2, vx: 0, vy: 0, r: 11, hp: 5, aim: 0, fireT: 0, dashT: 0, dashCd: 0, dashStock: 1, throws: 0, dx: 1, dy: 0, revives: 0,
     inv: 0, shhhT: 0, rapidT: 0, walk: 0, trail: [] };
 }
 

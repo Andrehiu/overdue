@@ -4,7 +4,7 @@
 import { $, contentRect, short, vh, tips, markTip, game, sound, progress, saveProgress, tipSeen, tester, effUnlocked, toContent, stats, rl, saveTips, keys, DEBUG, settings, saveJSON, SETTINGS_KEY, freeQueue, makePlayer, backend, isStory, loadJSON, wingDef, touch, hooks, setProgress, setTips, setPlayer } from './state.js';
 import { unlockedMenus, MENUS, newUnlocks, UNLOCK_FLAG, unlockToast, whatsNewAction, hasPlayed, whatsNewFlag, badgeFlag, WHATS_NEW } from './newplayer.js';
 import { BUILD } from './version.js';
-import { NEW_IN_1_15, pips, byId, normalizeTips } from './upgrades.js';
+import { NEW_IN_1_15, NEW_IN_1_27, pips, byId, normalizeTips } from './upgrades.js';
 import { bagUnlocked, RENOVATIONS, level, nextCost, renoText, canBuy, buy, strapCost, slots, buyStrap, buyKit, normalizeProgress, recordRun, PROGRESS_KEY } from './meta.js';
 import { KITS, kitById } from './kits.js';
 import { roomsIn, actOf, WINGS, WINGS_PER_ACT, difficulty, eliteRoom, bossRoom } from './story.js';
@@ -81,7 +81,7 @@ function maybeWhatsNew() {
   const act = whatsNewAction({ seen: tips.seen, played: hasPlayed(hooks.playerSaves()) }, BUILD.version);
   if (!act) return;
   markTip(whatsNewFlag());
-  if (act === 'stamp') { for (const id of NEW_IN_1_15) markTip(badgeFlag(id)); return; }   // fresh install: nothing is "new" to them
+  if (act === 'stamp') { for (const id of [...NEW_IN_1_15, ...NEW_IN_1_27]) markTip(badgeFlag(id)); return; }   // fresh install: nothing is "new" to them
 
   $('#wnTitle').textContent = WHATS_NEW.title;
   $('#wnLines').replaceChildren(...WHATS_NEW.lines.map((t) => Object.assign(document.createElement('li'), { textContent: t })));

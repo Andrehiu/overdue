@@ -6,14 +6,10 @@
 
 export const PLAYER = {
   book: '#3f7fd6',     // standard library binding: every normal throw
-  tome: '#c9a227',     // Leather-Bound Tome (Masterwork)
   saga: '#7bd88f',     // Complete Saga fan (Masterwork)
-  volley: '#8f7bff',   // Silent Reading ring of books (combo)
   orbit: '#8f7bff',    // Audiobook Orbit
-  wrapped: '#9be7dc',  // Interdimensional Loan: came back through a wall
   // Perk traits drawn on normal books (shape/trail/attachment, never a new body colour)
   ribbon: '#d4a72c',   // Bouncy Bookmark: gold ribbon trailing behind
-  streak: '#8cbeff',   // Speed Reader: motion streak
   trail: '#9be7dc',    // Dewey Decimal Guidance: teal dotted homing trail
   glint: '#ffffff',    // Plot Twist: white arrowhead (pierce)
   crack: '#ffd54a',    // Spine Breaker: glowing cracked spine
@@ -22,7 +18,7 @@ export const PLAYER = {
   // Status effects (v1.15.0): each its own colour, none an enemy hue
   ink: '#9a6bff',      // Leaky Pen: violet ink drop
   inkRim: '#d9c8ff',   // ...with a light rim
-  chill: '#74e6ff',    // Cold Storage: cyan snowflake + faint body tint
+  chill: '#74e6ff',    // Leaky Pen's slow: cyan snowflake + faint body tint
   static: '#c8ff4d',   // Static Cling: lime spark + arc
   pop: '#9be7dc',      // Pop-up Book: teal ring (with white)
 };
@@ -48,12 +44,10 @@ export function isEnemyHue(hex) {
 
 /**
  * How a normal thrown book looks, from the perks you own. Each perk adds one trait; they stack.
- * Hardcover makes the book look bigger (visual only, the hitbox is unchanged).
  */
 export function bookLook(owned = {}) {
-  const L = { size: 1 + 0.15 * (owned.hardcover || 0), ribbon: !!owned.bookmark, streak: owned.speedreader || 0,
-    trail: owned.dewey || 0, glint: !!owned.plottwist, crack: !!owned.spinebreaker };
-  L.pointed = L.ribbon || L.streak > 0 || L.trail > 0 || L.glint; // directional traits: fly nose-first, no spin
-  L.plain = !L.pointed && !L.crack && L.size === 1;
+  const L = { size: 1, ribbon: !!owned.bookmark, trail: owned.dewey || 0, glint: !!owned.plottwist, crack: !!owned.spinebreaker };
+  L.pointed = L.ribbon || L.trail > 0 || L.glint; // directional traits: fly nose-first, no spin
+  L.plain = !L.pointed && !L.crack;
   return L;
 }

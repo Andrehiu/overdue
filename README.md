@@ -45,23 +45,24 @@ Or play online at **https://andrehiu.github.io/overdue/**. On a phone, use **Sha
   Fines are banked when a run ends, **even if you lose or quit**. Spend them on **Renovations**, permanent upgrades for both modes:
   - +10% damage (×10), +1 heart (×3), +8% throw speed (×5), +5% move speed (×5);
   - a 4th perk card;
-  - start with random perks;
+  - **Head Start**: pick your first perk (or two) from 3 cards before room 1;
   - extra Banishes and Rerolls;
   - +20% fines (×5);
   - **Second Wind**, a once-per-run revive.
 
 - **Enemies:** Dust Bunny, Overdue Notice, Loud Patron, Bookworm and Late Fee Golem, plus a three-phase **Rogue Author** boss every 5th wave.
 - **Perks between waves:**
-  - **15 core perks**, including shelf-play perks: Spine Breaker makes books burst on shelves, Reading Nook speeds up throwing next to a shelf, and Interlibrary Loan sends books back through the opposite wall.
+  - **12 build paths** (v1.27.0), each a direction with a keyword on its card: Ricochet, Wall burst, Pierce, Homing, Multi-shot, Orbit, Ink, Zap, Pop, Companion, Crit and Low health. Every perk level also gives +10% book damage. Bouncy Bookmark level 2 sends books back through the opposite wall; Spine Breaker also speeds up throwing next to a shelf; Trilogy level 2 adds angled extra books; Leaky Pen's ink also slows; Footnotes also adds crit damage.
+  - **Heal or heart** (v1.27.0): after the elite room (and after each endless boss wave) you choose a full heal or +1 max heart.
   - **3 cursed books**: big upsides with a real cost.
-  - **6 Collected Works combos** that unlock when you own both of their perks, for example Bouncy Bookmark + Dewey = *Choose Your Own Adventure*, where ricochets turn toward the nearest enemy.
+  - **10 Collected Works combos** that unlock when you own both of their perks, for example Bouncy Bookmark + Dewey = *Choose Your Own Adventure*, where ricochets turn toward the nearest enemy.
   - **Reroll**: beating a boss earns a free reroll of the perk choices.
-  - **The perk screen**: cards are styled as library catalogue index cards and state plainly what each one gives you. A card is marked when it would complete a combo with a perk you already own, and NEW the first time you ever see it. You can **Banish** one perk per run, the **"Your build" strip** shows everything you own as chips (icon, short name, level pips), and chips glow with a 🔗 when a card on offer pairs with them into a combo (card hints name the partner with its icon, too). Tap a chip for a popover with its full name, what it does, its level, the Masterwork it unlocks and its combos (✓ owned / needed); tap outside, tap again or press Esc to close. Cards ignore taps for half a second so a thumb that's still steering can't pick one by accident. **Learn as you go (v1.11.0):** one short tip strip above the cards teaches each rule once ever (perks stack to ●●●, pairs unlock Collected Works, unlocked cards take the first slot; stored in `overdue.tips.v1`, "Show tips again" in Settings). Cards at 2/3 tease a locked Masterwork without revealing it, level-ups show ●●○ → ●●●, and Masterwork / Collected Work cards carry an UNLOCKED stamp and a "because …" line.
+  - **The perk screen**: cards are styled as library catalogue index cards: an icon and title, a keyword tag, a 2-3 word gain, one goal line (the closest payoff: the Masterwork you reach now, a combo you can complete, or the Masterwork path) and level dots. Goal lines name partners by keyword ("+ Homing → bounces seek enemies"). A card is marked NEW the first time you ever see it. You can **Banish** one perk per run, the **"Your build" strip** shows everything you own as chips (icon, short name, level pips), and chips glow with a 🔗 when a card on offer pairs with them into a combo (card hints name the partner with its icon, too). Tap a chip for a popover with its full name, what it does, its level, the Masterwork it unlocks and its combos (✓ owned / needed); tap outside, tap again or press Esc to close. Cards ignore taps for half a second so a thumb that's still steering can't pick one by accident. **Learn as you go (v1.11.0):** one short tip strip above the cards teaches each rule once ever (perks stack to ●●●, pairs unlock Collected Works, unlocked cards take the first slot; stored in `overdue.tips.v1`, "Show tips again" in Settings). Cards at 2/3 tease a locked Masterwork without revealing it, level-ups show ●●○ → ●●●, and Masterwork / Collected Work cards carry an UNLOCKED stamp and a "because …" line.
   - **Library Codex**: a title-screen collection of every combo and Masterwork you've discovered.
-  - **Masterworks**: every perk tops out at 3/3. Taking it to 3/3 unlocks its Masterwork, a one-time card with outsized power. For example Hardcover leads to Leather-Bound Tome (every 5th throw is a giant tome that pierces everything) and Quiet Please leads to Absolute Silence (SHHH! freezes the whole library).
+  - **Masterworks**: every perk tops out at 3/3. Taking it to 3/3 unlocks its Masterwork, a one-time card with outsized power. Its effect is shown from the first pick. For example Bouncy Bookmark leads to Infinite Bookmark (+3 bounces, books speed up) and Footnotes leads to Bibliography (crits hit 5×).
 - **Readable at a glance:**
   - your books are always library blue, and enemy pages are always red;
-  - perks change how your books look: Hardcover makes them bigger, Bouncy Bookmark adds a gold ribbon, Speed Reader a motion streak, Dewey a teal homing trail, Plot Twist an arrowhead and Spine Breaker a glowing cracked spine, and these stack;
+  - perks change how your books look: Bouncy Bookmark adds a gold ribbon, Dewey a teal homing trail, Plot Twist an arrowhead and Spine Breaker a glowing cracked spine, and these stack;
   - perk cards name their combo partners, the pause screen lists **combos in reach**, and the Codex shows every combo's recipe.
 - **Scoring:** a combo multiplier up to ×4 and a flawless-wave bonus.
 - **Layouts:** a new mirror-symmetric library each wave. The arena is tall on phones held upright and wide everywhere else.
