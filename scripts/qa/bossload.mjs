@@ -19,7 +19,7 @@ const BAND = [[0.70, 1], [0.37, 0.66], [0.25, 0.33]];   // the boss is held insi
 const SETUP = ({ mode, wing, room }) => {
   const O = __overdue; O.unlockAll(); O.startRun(mode, wing); O.startWave(room); O.god(); O.drive(true);
   const seen = new Set();
-  for (let i = 0; i < 120 * 25 && !(O.game.state !== 'playing' && i > 600); i++) { O.stepN(1); for (const e of O.enemies) if (e.type !== 'boss' && !e.dead) seen.add(e.type); }
+  for (let i = 0; i < 120 * 12 && !(O.game.state !== 'playing' && i > 600); i++) { O.stepN(1); for (const e of O.enemies) if (e.type !== 'boss' && !e.dead) seen.add(e.type); }
   window.__bl = { types: [...seen].filter((t) => t !== 'cat' && t !== 'boat'), n: 0 };
   return window.__bl.types;
 };
@@ -41,17 +41,24 @@ const SAMPLE = ({ target, frames, band }) => {
   return { upd, draw, enemies: Math.max(...cnt), hazards: c.hazards, particles: c.particles, books: c.books };
 };
 
-export async function measureBossLoad(page, cdp, c, { stress = false, throttle = 4, samples = 5, frames = 120 } = {}) {
+/** One setup per case, then every config {stress, throttle} measured in turn: returns [{ stress, throttle, target, upd, draw, frame, hazards, particles, books, enemies }]. */
+export async function measureBossCase(page, cdp, c, configs, { samples = 5, frames = 120 } = {}) {
   await page.evaluate(SETUP, c);
-  const target = Math.round(c.peak * (stress ? 1.5 : 1));
-  await cdp.send('Emulation.setCPUThrottlingRate', { rate: throttle });
-  const out = [];
-  try { for (let s = 0; s < samples; s++) out.push(await page.evaluate(SAMPLE, { target, frames, band: BAND[s % 3] })); }
-  finally { await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 }); await page.evaluate(() => __overdue.drive(false)); }
-  const med = (k) => median(out.map((o) => median(o[k])));
-  const upd = med('upd'), draw = med('draw');
-  return { target, upd, draw, frame: upd + draw, hazards: Math.max(...out.map((o) => o.hazards)), particles: Math.max(...out.map((o) => o.particles)), books: Math.max(...out.map((o) => o.books)), enemies: Math.max(...out.map((o) => o.enemies)) };
+  const res = [];
+  try {
+    for (const { stress, throttle } of configs) {
+      const target = Math.round(c.peak * (stress ? 1.5 : 1));
+      await cdp.send('Emulation.setCPUThrottlingRate', { rate: throttle });
+      const out = [];
+      for (let s = 0; s < samples; s++) out.push(await page.evaluate(SAMPLE, { target, frames, band: BAND[s % 3] }));
+      const med = (k) => median(out.map((o) => median(o[k]))), mx = (k) => Math.max(...out.map((o) => o[k]));
+      const upd = med('upd'), draw = med('draw');
+      res.push({ stress, throttle, target, upd, draw, frame: upd + draw, hazards: mx('hazards'), particles: mx('particles'), books: mx('books'), enemies: mx('enemies') });
+    }
+  } finally { await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 }); await page.evaluate(() => __overdue.drive(false)); }
+  return res;
 }
+const measureBossLoad = async (page, cdp, c, o = {}) => (await measureBossCase(page, cdp, c, [{ stress: !!o.stress, throttle: o.throttle ?? 4 }]))[0];
 
 /** CPU profile of one case (CLI exploration only): top self-time functions as [name, ms per frame]. */
 export async function profileBossLoad(page, cdp, c, { stress = false, throttle = 4, frames = 240 } = {}) {

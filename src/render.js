@@ -253,28 +253,36 @@ function glowSprite(color) {
   glowCache.set(color, c); return c;
 }
 
+let poolBase = null, poolCtx = null, poolAt = -1;
 function renderLights() {
   const darkness = game.state === 'title' ? 0.55 : game.boss && game.boss.phase === 3 ? 0.86 + Math.sin(game.time * 23) * 0.04 : 0.8;
-  lctx.globalCompositeOperation = 'source-over';
-  lctx.clearRect(0, 0, lightCanvas.width, lightCanvas.height);
-  lctx.fillStyle = `rgba(6,4,18,${darkness})`;
-  lctx.fillRect(0, 0, lightCanvas.width, lightCanvas.height);
+  // The lamp pools and the room-centre glow barely move (a ±4 px shimmer), so they are punched into a cached full-darkness layer that is rebuilt
+  // at ~15 Hz and blitted once at the frame's darkness (same result as punching them every frame: darkness × Π(1 − alpha × sprite)).
+  const L = (c, x, y, r, a = 1) => { c.globalAlpha = clamp(a, 0, 1); c.drawImage(lightSprite, (x - r) * LS, (y - r) * LS, r * 2 * LS, r * 2 * LS); };
+  if (!poolBase || poolBase.width !== lightCanvas.width || poolBase.height !== lightCanvas.height || game.time - poolAt > 1 / 15 || game.time < poolAt) {
+    if (!poolBase) { poolBase = document.createElement('canvas'); poolCtx = poolBase.getContext('2d'); }
+    poolBase.width = lightCanvas.width; poolBase.height = lightCanvas.height; poolAt = game.time;   // (resizing clears it)
+    poolCtx.fillStyle = 'rgb(6,4,18)'; poolCtx.fillRect(0, 0, poolBase.width, poolBase.height);
+    poolCtx.globalCompositeOperation = 'destination-out';
+    for (const [x, y] of LAMPS) L(poolCtx, x, y, 170 + Math.sin(game.time * 3 + x) * 4, 0.8);
+    L(poolCtx, W / 2, H / 2, 200, 0.35);
+  }
+  lctx.globalCompositeOperation = 'copy'; lctx.globalAlpha = darkness;
+  lctx.drawImage(poolBase, 0, 0);
   lctx.globalCompositeOperation = 'destination-out';
-  const L = (x, y, r, a = 1) => { lctx.globalAlpha = clamp(a, 0, 1); lctx.drawImage(lightSprite, (x - r) * LS, (y - r) * LS, r * 2 * LS, r * 2 * LS); };
-  for (const [x, y] of LAMPS) L(x, y, 170 + Math.sin(game.time * 3 + x) * 4, 0.8);
-  L(W / 2, H / 2, 200, 0.35);
-  if (game.state !== 'gameover' && !(game.state === 'dying' && game.deathT < 1.2)) L(player.x, player.y, 230 * stats.lanternScale, 1);
-  for (let i = 0; i < books.length && i < 24; i++) L(books[i].x, books[i].y, 55, 0.7); // light budget
-  for (const h of hazards) if (h.lit) L(h.x, h.y, 30, 0.5);
+  const Ld = (x, y, r, a = 1) => L(lctx, x, y, r, a);
+  if (game.state !== 'gameover' && !(game.state === 'dying' && game.deathT < 1.2)) Ld(player.x, player.y, 230 * stats.lanternScale, 1);
+  for (let i = 0; i < books.length && i < 24; i++) Ld(books[i].x, books[i].y, 55, 0.7); // light budget
+  for (const h of hazards) if (h.lit) Ld(h.x, h.y, 30, 0.5);
   let eliteLights = 0;
   for (const e of enemies) {
-    if (e.type === 'boss') L(e.x, e.y, 160, 0.7);
-    else if (e.elite && eliteLights++ < 12) L(e.x, e.y, 70, 0.5); // light budget for elites
-    else if (e.type === 'golem') L(e.x, e.y, 60, 0.4);
+    if (e.type === 'boss') Ld(e.x, e.y, 160, 0.7);
+    else if (e.elite && eliteLights++ < 12) Ld(e.x, e.y, 70, 0.5); // light budget for elites
+    else if (e.type === 'golem') Ld(e.x, e.y, 60, 0.4);
   }
-  for (const g of rings) L(g.x, g.y, g.r + 30, 0.3 * g.life);
-  for (const t of telegraphs) L(t.x, t.y, 70, t.t / t.dur);
-  for (const f of flashes) L(f.x, f.y, f.r, f.life / f.max);
+  for (const g of rings) Ld(g.x, g.y, g.r + 30, 0.3 * g.life);
+  for (const t of telegraphs) Ld(t.x, t.y, 70, t.t / t.dur);
+  for (const f of flashes) Ld(f.x, f.y, f.r, f.life / f.max);
   lctx.globalAlpha = 1;
   ctx.drawImage(lightCanvas, 0, 0, W, H);
   // Coloured additive glows on top

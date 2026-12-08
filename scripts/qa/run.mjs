@@ -22,6 +22,7 @@ import { scanText, parseTerms, summarize } from './privacy.mjs';
 import { captureScenes, contrastReading, ringReading, SCENES } from './readability.mjs';
 import { captureAtmosphere, motionReading } from './atmosphere.mjs';
 import { captureDressing, captureHud, hudSafeArea } from './dressing.mjs';
+import { BOSS_CASES, FRAME_MS, measureBossCase } from './bossload.mjs';
 
 const ROOT = resolve(new URL('../..', import.meta.url).pathname);
 const OUT = join(ROOT, 'qa-report');
@@ -2202,6 +2203,18 @@ if (want('perf')) {
   await shot(page, 'perf-story-late');
   record('perf', `story wing 10 game speed ≥ ${PERF.sim}x`, story.sim >= PERF.sim, `${perfDetail(story)} · ${story.hazards} pages in flight`);
   await perfChecks(page, 'story wing 10', story);
+  // v1.26.2: boss rooms with the enemy count pushed to a real fight's peak (and 1.5x), CPU throttled 4x (a phone-ish core): JS frame = update + draw, median of 5 x 120 frames.
+  // Judged on the throttled frame (<= 16.7 ms = a 60 fps budget); raster is not in these numbers (it runs in the GPU process), see TESTING.md.
+  {
+    const cdp = await ctx.newCDPSession(page), rows = [];
+    for (const c of BOSS_CASES) {
+      const r = await measureBossCase(page, cdp, c, [{ stress: false, throttle: 4 }, { stress: true, throttle: 4 }, { stress: true, throttle: 1 }]);
+      rows.push(`${c.id} ${r.map((x) => `${x.stress ? '1.5x' : '1x'}/${x.throttle === 1 ? 'native' : '4x'} n${x.target} ${x.upd.toFixed(1)}+${x.draw.toFixed(1)}=${x.frame.toFixed(1)}`).join(' · ')}`);
+      const worst = Math.max(...r.filter((x) => x.throttle === 4).map((x) => x.frame));
+      record('perf', `boss room ${c.label}: CPU-throttled 4x frame (update + draw) ≤ ${FRAME_MS.toFixed(1)} ms at ${c.peak} and ${Math.round(c.peak * 1.5)} enemies`, worst <= FRAME_MS, r.map((x) => `${x.stress ? '1.5x' : '1x'} ${x.throttle === 1 ? 'native' : '4x throttle'}: ${x.target} enemies, update ${x.upd.toFixed(2)} + draw ${x.draw.toFixed(2)} = ${x.frame.toFixed(2)} ms (pages ${x.hazards}, particles ${x.particles})`).join(' | '));
+    }
+    console.log('boss-room load (ms, JS only):\n  ' + rows.join('\n  '));
+  }
   await ctx.close();
 }
 await browser.close();
