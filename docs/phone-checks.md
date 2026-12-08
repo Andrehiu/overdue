@@ -21,8 +21,15 @@ The owner gets one pass at a time (≤ 6 items) and replies "all ok" or the numb
 | 3 | Notch iPhone, landscape, notch on the left | First heart and the coin | Cut by the notch or rounded corner | 1.26 |
 | 4 | A dim room at arm's length | Floor props (book piles, carts, chairs) | You only notice them when told, or they look like pickups | 1.26 |
 | 5 | Wings 11–16 in order | Floor and lamp colours | Wings 13–15 feel the same | 1.26 (floors known faint, B4) |
-| 6 | Wing 10 and the wing 15 boss, 2 min | Smoothness | Stutter on dash or lantern | 1.26 |
+| 6 | Story wing 7 boss and wing 15 boss, 4+ min each | Smoothness with 15+ enemies and lots of flying pages | Stutter or slow-motion (if so: next fix = lower light-layer resolution) | 1.26.3 (was the top owner complaint) |
 Player ring, bob and dash trail checks from 1.24/1.25 are folded into #1–2 (1.26 replaced the sprite).
+
+## Pass 3 (live v1.26.3; ask with pass 2, top 3 only if pass 2 runs long)
+| # | Where | Look at | Bad looks like | From |
+|---|---|---|---|---|
+| 1 | Same boss fights as pass 2 #6 | Rows of flying pages | Some pages glow, others don't; spirals look darker | 1.26.3 |
+| 2 | iPhone, a build with 10–15 max hearts | Hearts top-left | Pages or shelves vanish under the heart rows | 1.26.2 |
+| 3 | iPad, clear a wing (not in tester mode) | Buttons on the cleared screen | First button cut off on the left, or buttons on 2 lines look broken | 1.26.3 |
 
 ## Done
 (none recorded before 2026-12-07)
