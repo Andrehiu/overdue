@@ -1856,12 +1856,11 @@ function bossAI(e, dt) {
     }
   }
 }
-const MAX_HAZARDS = 260, HAZARD_LIGHTS = 40;
-let hazLit = 0;
+const MAX_HAZARDS = 260;
 function shootHazard(x, y, a, s) {
   if (hazards.length >= MAX_HAZARDS) return;
   s *= game.diff ? game.diff.hazardSpeed : 1; // story: pages fly faster in later rooms and wings
-  hazards.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, r: 5, life: 6, rot: a, pat: hazPat, orb: false, lit: hazards.length < HAZARD_LIGHTS || hazLit++ % 3 === 0 });   // lit: gets a lamp cut-out + red glow (render budget: past 40 pages in flight only every 3rd page is lit, fixed at birth so nothing flickers)
+  hazards.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, r: 5, life: 6, rot: a, pat: hazPat, orb: false });
 }
 function fan(x, y, a, n, spread, s) { for (let i = 0; i < n; i++) shootHazard(x, y, a + (i - (n - 1) / 2) * spread, s); sound.play('shoot'); }
 function radial(x, y, n, s, off) { for (let i = 0; i < n; i++) shootHazard(x, y, off + (i / n) * TAU, s); sound.play('shoot'); }

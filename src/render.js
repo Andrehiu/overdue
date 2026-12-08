@@ -229,6 +229,7 @@ let LAMPS = lampPositions();
 /** Layout changed (new grid): re-place the lamps and resize the light layer. Called by applyLayout() in main.js. */
 export function resetLights() {
   LAMPS = lampPositions();
+  poolAt = -1;   // the cached lamp pools belong to the old layout: rebuild on the next frame
   lightCanvas.width = W * LS; lightCanvas.height = H * LS;
 }
 
@@ -273,7 +274,7 @@ function renderLights() {
   const Ld = (x, y, r, a = 1) => L(lctx, x, y, r, a);
   if (game.state !== 'gameover' && !(game.state === 'dying' && game.deathT < 1.2)) Ld(player.x, player.y, 230 * stats.lanternScale, 1);
   for (let i = 0; i < books.length && i < 24; i++) Ld(books[i].x, books[i].y, 55, 0.7); // light budget
-  for (const h of hazards) if (h.lit) Ld(h.x, h.y, 30, 0.5);
+  for (const h of hazards) Ld(h.x, h.y, 30, 0.5);
   let eliteLights = 0;
   for (const e of enemies) {
     if (e.type === 'boss') Ld(e.x, e.y, 160, 0.7);
@@ -292,7 +293,7 @@ function renderLights() {
   for (const [x, y] of LAMPS) { G(x, y, 90, lampGlow, 0.5); G(x, y, 42, lampGlow, 0.22); }   // v1.25.0: the pool is a little warmer at its centre
   const bookGlow = books.length > 24 ? 0.25 : 0.45;
   for (let i = 0; i < books.length && i < 24; i++) G(books[i].x, books[i].y, 22, books[i].color, bookGlow);
-  for (const h of hazards) if (h.lit) G(h.x, h.y, 18, 'rgba(255,80,80,1)', 0.6);
+  for (const h of hazards) G(h.x, h.y, 18, 'rgba(255,80,80,1)', 0.6);
   for (const f of flashes) if (f.color) G(f.x, f.y, f.r * 0.6, f.color, 0.4 * (f.life / f.max));
   if (game.boss) G(game.boss.x, game.boss.y, 120, game.boss.glow || 'rgba(120,70,255,1)', 0.35);
   ctx.globalAlpha = 1;
