@@ -68,15 +68,13 @@ npm run build   # dist/overdue.html (single file) + dist/version.json; this is e
 - **Endless mode stays as it was** (same waves for the same seed, Hall of Fame scores stay comparable). Story
   runs aren't ranked. Renovations apply to both modes.
 
-## Lessons learned (each became a QA check)
-| What slipped | Rule |
-|---|---|
-| Card colours were defined on `:root` and turned every menu dark-on-dark | Scope component tokens to the component; QA checks menu text contrast |
-| A deploy was reported live but had failed | Check the Pages run is green before saying live |
-| Late boss ran at 0.4x speed (hit-stop chained on every hit) | Perf budget (median of 5 samples): wave-15 boss with a stacked build ≥ 0.85x speed and game update ≤ 4 ms/frame; ≥ 50 fps fails only with a GPU, else ⚠️ warning (software raster swings 35-59 fps) |
-| A privacy scan checked files but not commit messages | QA scans files *and* commit messages |
-| Flow-field heap compared float64 keys to a Float32Array | Pure logic stays in pure modules with unit tests |
-| QA checks with fixed waits flaked in CI (1.21.0, 1.21.2, 1.23.0) | QA waits use the step-until helper; `test/qa-timing.test.js` fails on a new unmarked fixed wait (from 1.23.1) |
+## Lessons learned (each became a QA check; incidents in docs/roadmap-archive.md)
+- Scope component tokens to the component; QA checks menu text contrast
+- Check the Pages run is green before saying live
+- Perf budget (median of 5 samples): wave-15 boss with a stacked build ≥ 0.85x speed and game update ≤ 4 ms/frame; ≥ 50 fps fails only with a GPU, else ⚠️ warning (software raster swings 35-59 fps)
+- QA scans files *and* commit messages
+- Pure logic stays in pure modules with unit tests
+- QA waits use the step-until helper; `test/qa-timing.test.js` fails on a new unmarked fixed wait (from 1.23.1)
 
 ## Privacy and security
 - Never put the owner's personal details (email, full name) in code, docs or commit messages.

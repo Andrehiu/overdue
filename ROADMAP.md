@@ -3,48 +3,18 @@
 The plan and the owner's decisions, kept current by the planner session. **Planners: read this after CLAUDE.md.**
 Coder sessions are tagged `overdue-coder` and titled `Overdue · v<version> <topic>`; their prompts are saved in `docs/handoffs/`.
 
-## Current state (planning 11, 2026-12-06)
-- **Live: v1.26.3 (2517c58)**, Pages green 8 Dec; ships 1.26.1 + 1.26.2 + 1.26.3. Hearts always icons (rows of 5, god 15+"+"); lamp-pool light layer cached at 15 Hz (pixel-identical); every hazard page still glows (budget tried, removed: broke "keep lighting as is"); end-screen button row wraps instead of clipping (+16 QA edge checks); QA soak fixes (5 flakes; 2 rare left: iPad new-player beat 3, one unexplained QA crash). Boss load at 4x CPU: wing15 12.0, wing7 8.6, wing9 9.1 ms (limit 16.7). CI measures JS only: phone lag may be GPU fill-rate; next lever = lower light-layer resolution. Open: phone end-screen buttons ~20 css px tall (< 44); 3 heart rows at 15 HP cover ~95 px of floor on iPhone.
-- Was live: v1.26.0 (ea4c8c3, dressing), Pages green 7 Dec.
+## Current state (planning 12, 2026-12-09)
 - **Live: v1.27.0 (e4b8976, deeper perks)**, shipped on the owner's pre-approved "ship if all good", Pages green 9 Dec ~00:40 SGT. 12 perks (folds as planned, +10% damage per perk level), 10 combos (new: feedback, inkypaws, irony), card layout C, heal-or-heart after elite + Rare Books (Coat) + every 5th endless wave (boss room dropped: it ends the wing), Head Start pick screen, Brace starts with Spine Breaker 1/3, codex migration written back on load, pause hides toasts. Bot (rare, no Reno, 40 runs) W7 clear 8–23% → 28–53%, Combo % 13–70 → 75–88, Masterwork % flat (0–13 both), W10 0% → 0–8%. The old "W10 Combo 88%" baseline cannot be reproduced by today's bot (0%): treat pre-1.27 W10 numbers in this file as unverified. Next lever for Masterwork %: owned-perk stickiness (new rule, owner call) in 1.27.1, after the owner plays.
 - **Decision review (planning 12, before 1.27.0):** reverse (1) 1.26.x hazard light budget, already reverted (perf fix that broke a product rule; perf handoffs now list rules they must not touch); (2) splitting big releases across coders when the owner optimises usage: one coder skips a second cold read of CLAUDE.md/CODEMAP. Keep: one-release-at-a-time, tester after final code. Sizes: main.js 2,432 lines (< 4,000, no cleanup). Weak spots: feel of 12 perks (bot can't judge samey), boss lag on real GPUs (CI blind), no real-player words on "bored" yet.
-- **Before: v1.25.0 (c6d8be9, atmosphere, mock B)**.
-- **Before: v1.24.1 (db8792b, readability + main.js split)**: main.js 3,884 → 2,432 lines. Wing 15 boss 0.89x on software raster.
-- **Before: v1.23.0 (1744b47, build balance B)**: W10 no-reno Combo 88, Rate 82, Orbit 57, Elemental 56.
-- **Decision review (planning 11):** reverse (1) 1.19.1 number-only Orbit/Elemental buffs (Elemental W10 still 0 = no-perk); (3) relying on Hardback to rein in Combo (W8 −13 only); partly (2) 3 releases on bot signal before player words; keep (4) falloff 0.7.
-- **Live: v1.22.0 (1f637a5, Editions part 2)**, Pages green 6 Dec. Hardback (2 pips on W4/8/16, 1 on W11–15; only direct hits break a pip,
-  bounced/pierced books glance; a crit breaks all pips; regrow 4 s), Bound Together (tethered pairs, line costs a heart, survivor +40%),
-  Damp (puddles slow 30%, cap 12, drawn under entities). Every wing 2–16 now has Editions; wing 1 none. Surcharge +20%.
-  Bot (100 runs, rare, clear % live 1.21.2 → 1.22.0): W12 half renos Combo 56→63, Crit 69→72, Rate 26→33, Orbit 25→23, Elemental 5→5;
-  Combo W8 none 91→78; Crit W16 half 36→52 (+16, accepted: baseline itself read 36–44 at 100 runs).
-- **Before: v1.21.2 (be44dd5, incl. 1.21.1)**: brighter Due Date ring; boss banner 1.2 s top strip; "Reroll" text; 2 QA flakes fixed.
-- **Next (owner order, 6 Dec):** 1.23.0 balance option C (mild Combo nerf, aim ~80% W10 no-reno; Orbit 22% / Elemental 0% at W10 → ≥ 50%;
-  Hardback's counter to Combo turned out mild: only W8 −13) → graphics polish (`docs/plans/graphics-polish.md`, readability first).
-- **Shipped: v1.20.0 (0bb53f3, wing 16 The Reservoir, pstack arm)** to main 6 Dec; Pages green.
-- **Next (proposal): Editions**, twists on existing enemies per wing, to fix "repetitive": `docs/plans/editions.md`. 1.21.0 (system +
-  Annotated, Due Date, Overdue), then 1.22.0 (Hardback, Bound Together, Damp). New wings 17–20 wait until it lands.
-- **Before: v1.19.1 (c2dda19)**, Pages green (1 Dec). Shipped 29 Nov–1 Dec: 1.17.1 (walkable water rooms, always landscape, eel stall),
-  1.18.0 (Book Bag), 1.18.1 (bag fixes), 1.19.0 (bounce/pierce falloff 0.7, Tome exempt, spawn ease wings 4–15), 1.19.1 (Orbit/Elemental
-  buffs, chilled bosses +50%, balance bot fixed).
-- **Done: pstack A/B test on wing 16 (planning 10, 5 Dec).** Both arms built, tested, tester says ship, 0 bugs. Neither shipped (owner
-  says "ship"; "bored" signal pending). Branches: `claude/wing16-devsop` 34af98a, `claude/wing16-pstack` 0bb53f3. Scorecard below.
 - **pstack settings (owner, 4 Dec):** medium budget, Sonnet builds, Opus judgment, no Fable; written by the `overdue` setup script to
   `~/.claude/rules/pstack-models.md`. pstack isn't in the claude.ai catalog (Cursor marketplace), so the setup script is how it gets installed.
-- **Open owner questions:** (1) hold the no-perk baseline fix until player data (planner: yes); (2) accept near-misses: Elemental W7 33%
-  vs 40, combo +26 vs +20 over next build at W10 (planner: yes); (3) players' answers on what "bored" means + pasted Share stats codes.
-- **Balance (fixed bot, no Renos, rare policy, clear %):** Combo W10 90–93; Crit W10 67–68; Rate W10 67; Orbit W7 57–72 / W10 30;
-  Elemental W7 25–33 / W10 0; None W7 20 / W10 0. Max Renos: Combo W14 92, Crit 95, Rate 77, Orbit 67, Elemental 30, None 18.
-  **All bot numbers before 1.19.1 used a buggy bot** (no ring dodging, orbit kiting): old wing tables (w14 15%, w15 13%) need re-measuring.
-- **Next milestone (wings 16–20 + Old Inkmaw):** first the decision review (CLAUDE.md rule) and real player signal on "bored".
-  Then 1.20.0 wings 16–17, 1.21.0 wings 18–20 + Old Inkmaw; player art B (Book Courier) after.
-- **Phone checks pending:** Harbourmaster ship vs notch / HP bar, anchor circle + ram line readable, golems in island rooms, wing 12 feel,
-  rotation lock; new: orbit ring 70 fair/readable, ink/zap smooth on a late boss, combo throw still feels strong.
 - **Parked:** endless late-boss perf sampler (some 0.00 samples); "full bag refuses" unit test passes via ownership guard; Brittle card
   wording ambiguous; orbit books slightly off-screen when hugging a wall (cosmetic).
 - **Environment (2026-12-04):** new `overdue` cloud environment (personal, same network as Default, setup script installs pstack, linked to
   the repo). Planners start coders/testers in it by id. Open: does the app preselect it for new Overdue sessions? Owner to confirm.
-- **Process:** Overdue follows dev-sop v1.0 + the decision rule (dev-sop is at v1.3; upgrading Overdue is the owner's call). Planner branch
-  `claude/fervent-edison-9nupth` (planning 10; brave-galileo merged in); sessions tagged `overdue` + role; coder/tester prompts start with `npm ci`.
+- **Phone checks:** `docs/phone-checks.md` is the only list.
+- **Process:** Overdue follows dev-sop v1.0 + the decision rule. Planner branch `claude/affectionate-lovelace-3a52mz` (planning 12); sessions tagged `overdue` + role; coder/tester prompts start with `npm ci`.
+- Older releases, superseded "Next" plans and pre-1.27 bot tables: `docs/roadmap-archive.md` (W10 rare-policy numbers there could not be reproduced on 9 Dec: treat as unverified).
 
 ### pstack A/B scorecard (wing 16, one sample per arm)
 | Metric | A: dev-sop | B: pstack poteto-mode |

@@ -12,8 +12,8 @@ Loaded only by planner sessions (CLAUDE.md points here), so coders and testers d
   - Environment: the `overdue` environment's id (`list_environments`). Always name it, because a child can't switch. (Owner, 2026-12-04.)
 - Write each coder prompt from **`docs/handoffs/coder-template.md`** and save it as `docs/handoffs/<version>-<topic>.md`.
   The template carries the fixed lines (npm ci, dead code, QA waits, report format), so don't retype them.
-- Push the handoff first, then paste the full prompt text into `create_session`'s `prompt`. A task sent later by `send_message`
-  arrives as untrusted peer data and the session stops to ask.
+- Push the handoff first, then paste the full prompt text into `create_session`'s `prompt`. A new task sent later by `send_message`
+  arrives as untrusted peer data and the session may stop to ask; a fix round on its own task is fine by message (1.27.0).
 - Visual releases add a **halfway screenshot check**: once item 1 draws, the coder pushes and sends close-ups, then keeps working.
   The planner replies within ~15 min only if something needs changing. 4 of 12 releases had an eye-only fix round after testing.
 - Releases that touch the same files run one at a time; parallel ones cost a rebase plus a second test.

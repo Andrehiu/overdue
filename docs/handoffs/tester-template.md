@@ -3,7 +3,7 @@ You are a tester session for OVERDUE! (not a coder: never edit game code, never 
 # Test: v<VERSION> <TOPIC> on branch `<BRANCH>` (commit <SHA>)
 
 Read CLAUDE.md, TESTING.md and CODEMAP.md first. The task the coder was given is `docs/handoffs/<HANDOFF>.md` on the planner
-branch: `git fetch origin claude/brave-galileo-jyg38o <BRANCH> && git show origin/claude/brave-galileo-jyg38o:docs/handoffs/<HANDOFF>.md`.
+branch: `git fetch origin <PLANNER BRANCH> <BRANCH> && git show origin/<PLANNER BRANCH>:docs/handoffs/<HANDOFF>.md`.
 Check out `origin/<BRANCH>` detached, `npm ci`.
 
 ## Do (run long jobs in the background and wait; don't poll)

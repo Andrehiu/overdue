@@ -183,3 +183,49 @@ Shipped releases 1.3.1–1.13.1 (with review numbers and handoff links): `docs/r
 - **Later (only if the playtest still finds issues):** 1.14.2 tuning: wing 8 room 5 maze, wings 7/9 easier than neighbours,
   3→4 cliff, Orbit L3 too weak (6% of damage), Spine Breaker outlier. Then 1.16.0 Book Bag → 1.17.0 player look.
 
+## Planning 11–12 state (moved 2026-12-09, all shipped or superseded)
+W10 rare-policy bot numbers below could not be reproduced by the 1.27.0 tester (bot gives 0% at W10 for v1.26.3): treat as unverified.
+- **Live: v1.26.3 (2517c58)**, Pages green 8 Dec; ships 1.26.1 + 1.26.2 + 1.26.3. Hearts always icons (rows of 5, god 15+"+"); lamp-pool light layer cached at 15 Hz (pixel-identical); every hazard page still glows (budget tried, removed: broke "keep lighting as is"); end-screen button row wraps instead of clipping (+16 QA edge checks); QA soak fixes (5 flakes; 2 rare left: iPad new-player beat 3, one unexplained QA crash). Boss load at 4x CPU: wing15 12.0, wing7 8.6, wing9 9.1 ms (limit 16.7). CI measures JS only: phone lag may be GPU fill-rate; next lever = lower light-layer resolution. Open: phone end-screen buttons ~20 css px tall (< 44); 3 heart rows at 15 HP cover ~95 px of floor on iPhone.
+- Was live: v1.26.0 (ea4c8c3, dressing), Pages green 7 Dec.
+- **Before: v1.25.0 (c6d8be9, atmosphere, mock B)**.
+- **Before: v1.24.1 (db8792b, readability + main.js split)**: main.js 3,884 → 2,432 lines. Wing 15 boss 0.89x on software raster.
+- **Before: v1.23.0 (1744b47, build balance B)**: W10 no-reno Combo 88, Rate 82, Orbit 57, Elemental 56.
+- **Decision review (planning 11):** reverse (1) 1.19.1 number-only Orbit/Elemental buffs (Elemental W10 still 0 = no-perk); (3) relying on Hardback to rein in Combo (W8 −13 only); partly (2) 3 releases on bot signal before player words; keep (4) falloff 0.7.
+- **Live: v1.22.0 (1f637a5, Editions part 2)**, Pages green 6 Dec. Hardback (2 pips on W4/8/16, 1 on W11–15; only direct hits break a pip,
+  bounced/pierced books glance; a crit breaks all pips; regrow 4 s), Bound Together (tethered pairs, line costs a heart, survivor +40%),
+  Damp (puddles slow 30%, cap 12, drawn under entities). Every wing 2–16 now has Editions; wing 1 none. Surcharge +20%.
+  Bot (100 runs, rare, clear % live 1.21.2 → 1.22.0): W12 half renos Combo 56→63, Crit 69→72, Rate 26→33, Orbit 25→23, Elemental 5→5;
+  Combo W8 none 91→78; Crit W16 half 36→52 (+16, accepted: baseline itself read 36–44 at 100 runs).
+- **Before: v1.21.2 (be44dd5, incl. 1.21.1)**: brighter Due Date ring; boss banner 1.2 s top strip; "Reroll" text; 2 QA flakes fixed.
+- **Next (owner order, 6 Dec):** 1.23.0 balance option C (mild Combo nerf, aim ~80% W10 no-reno; Orbit 22% / Elemental 0% at W10 → ≥ 50%;
+  Hardback's counter to Combo turned out mild: only W8 −13) → graphics polish (`docs/plans/graphics-polish.md`, readability first).
+- **Shipped: v1.20.0 (0bb53f3, wing 16 The Reservoir, pstack arm)** to main 6 Dec; Pages green.
+- **Next (proposal): Editions**, twists on existing enemies per wing, to fix "repetitive": `docs/plans/editions.md`. 1.21.0 (system +
+  Annotated, Due Date, Overdue), then 1.22.0 (Hardback, Bound Together, Damp). New wings 17–20 wait until it lands.
+- **Before: v1.19.1 (c2dda19)**, Pages green (1 Dec). Shipped 29 Nov–1 Dec: 1.17.1 (walkable water rooms, always landscape, eel stall),
+  1.18.0 (Book Bag), 1.18.1 (bag fixes), 1.19.0 (bounce/pierce falloff 0.7, Tome exempt, spawn ease wings 4–15), 1.19.1 (Orbit/Elemental
+  buffs, chilled bosses +50%, balance bot fixed).
+- **Done: pstack A/B test on wing 16 (planning 10, 5 Dec).** Both arms built, tested, tester says ship, 0 bugs. Neither shipped (owner
+  says "ship"; "bored" signal pending). Branches: `claude/wing16-devsop` 34af98a, `claude/wing16-pstack` 0bb53f3. Scorecard below.
+- **Open owner questions:** (1) hold the no-perk baseline fix until player data (planner: yes); (2) accept near-misses: Elemental W7 33%
+  vs 40, combo +26 vs +20 over next build at W10 (planner: yes); (3) players' answers on what "bored" means + pasted Share stats codes.
+- **Balance (fixed bot, no Renos, rare policy, clear %):** Combo W10 90–93; Crit W10 67–68; Rate W10 67; Orbit W7 57–72 / W10 30;
+  Elemental W7 25–33 / W10 0; None W7 20 / W10 0. Max Renos: Combo W14 92, Crit 95, Rate 77, Orbit 67, Elemental 30, None 18.
+  **All bot numbers before 1.19.1 used a buggy bot** (no ring dodging, orbit kiting): old wing tables (w14 15%, w15 13%) need re-measuring.
+- **Next milestone (wings 16–20 + Old Inkmaw):** first the decision review (CLAUDE.md rule) and real player signal on "bored".
+  Then 1.20.0 wings 16–17, 1.21.0 wings 18–20 + Old Inkmaw; player art B (Book Courier) after.
+- **Phone checks pending:** Harbourmaster ship vs notch / HP bar, anchor circle + ram line readable, golems in island rooms, wing 12 feel,
+  rotation lock; new: orbit ring 70 fair/readable, ink/zap smooth on a late boss, combo throw still feels strong.
+- **Process:** Overdue follows dev-sop v1.0 + the decision rule (dev-sop is at v1.3; upgrading Overdue is the owner's call). Planner branch
+  `claude/fervent-edison-9nupth` (planning 10; brave-galileo merged in); sessions tagged `overdue` + role; coder/tester prompts start with `npm ci`.
+
+## CLAUDE.md lessons-learned incidents (moved 2026-12-09; rules stay in CLAUDE.md)
+| What slipped | Rule |
+|---|---|
+| Card colours were defined on `:root` and turned every menu dark-on-dark | Scope component tokens to the component; QA checks menu text contrast |
+| A deploy was reported live but had failed | Check the Pages run is green before saying live |
+| Late boss ran at 0.4x speed (hit-stop chained on every hit) | Perf budget (median of 5 samples): wave-15 boss with a stacked build ≥ 0.85x speed and game update ≤ 4 ms/frame; ≥ 50 fps fails only with a GPU, else ⚠️ warning (software raster swings 35-59 fps) |
+| A privacy scan checked files but not commit messages | QA scans files *and* commit messages |
+| Flow-field heap compared float64 keys to a Float32Array | Pure logic stays in pure modules with unit tests |
+| QA checks with fixed waits flaked in CI (1.21.0, 1.21.2, 1.23.0) | QA waits use the step-until helper; `test/qa-timing.test.js` fails on a new unmarked fixed wait (from 1.23.1) |
+

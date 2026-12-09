@@ -42,7 +42,7 @@ A check that exists only in the full flow does not run on the fit-only sizes: th
 ### Gameplay / balance (enemies, perks, waves, bosses)
 - [ ] Unit tests added or updated for any new rule (e.g. new perk: stats stay finite, unlock rules)
 - [ ] Play a run to wave 6+ yourself (or with `?debug=1`: `__overdue.startWave(n)`, `grant(id)`, `god()`)
-- [ ] New perk: its card shows a plain "gain" line, a level (●○○) and a combo hint where relevant
+- [ ] New perk: its card shows a keyword tag, a plain 2–3 word gain, one goal line (partners named by keyword, never perk name) and level dots
 - [ ] Note the difficulty change in the commit message (what got easier or harder, by how much)
 
 ### Story / late fees balance
@@ -51,10 +51,10 @@ A check that exists only in the full flow does not run on the fit-only sizes: th
 - [ ] Renovation prices: a wing-1 run that dies in room 6 should still afford the cheapest Renovation (25 fines)
 
 ### Visual / UI / CSS
-- [ ] Look at **title, perks, pause, game over and Codex** screenshots on **iPhone landscape and iPad landscape** (plus How to play) plus `iphone-rotate-overlay.png` and `iphone-rotate-back.png`, not just
+- [ ] Look at **title, perks, pause, game over and Codex** screenshots on **iPhone landscape and iPad landscape** (plus How to play), not just
       the screen you changed (one style change once broke every menu)
 - [ ] New colour tokens are scoped to their component, not `:root`
-- [ ] Nothing clipped or overlapping at iPhone landscape (844×390) and the rotate overlay at portrait (390 px wide)
+- [ ] Nothing clipped or overlapping at iPhone landscape (844×390), or in portrait (touch devices show the game rotated)
 
 ### Performance-sensitive (effects, particles, lights, more entities)
 - [ ] `npm run qa -- --only=perf` passes locally (not just in CI)
