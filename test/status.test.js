@@ -100,22 +100,22 @@ test('zap chain: nearest not-yet-hit enemy in reach, up to n hops; Conductive pr
 });
 
 test('status perks: levels, Masterworks and combos are wired and plain-spoken', () => {
-  for (const id of ['leakypen', 'coldstorage', 'static', 'popup']) {
+  for (const id of ['leakypen', 'static', 'popup']) {
     const u = byId(id); assert.equal(u.kind, 'perk'); assert.equal(u.max, 3); assert.equal(u.weight, 5);
   }
-  for (const id of ['m_indelible', 'm_deepfreeze', 'm_powergrid', 'm_finale']) assert.equal(byId(id).kind, 'master');
-  const combos = { brittle: ['leakypen', 'coldstorage'], conductive: ['static', 'leakypen'], superconductor: ['coldstorage', 'static'], inkbombs: ['popup', 'leakypen'] };
+  for (const id of ['m_indelible', 'm_powergrid', 'm_finale']) assert.equal(byId(id).kind, 'master');
+  const combos = { conductive: ['static', 'leakypen'], inkbombs: ['popup', 'leakypen'] };
   for (const [id, req] of Object.entries(combos)) assert.deepEqual(byId(id).requires, req, id);
   const s = baseStats(), p = { hp: 5 };
   const lp = byId('leakypen'); lp.apply(s); assert.equal(s.ink, 1.5); assert.equal(s.inkDur, 1.5); lp.apply(s); assert.equal(s.ink, 2); lp.apply(s); assert.equal(s.ink, 2.5); assert.equal(s.inkDur, 1.5, 'ink dps grows every level');
-  const cs = byId('coldstorage'); const c = baseStats(); cs.apply(c); assert.equal(c.chill, 0.35); cs.apply(c); assert.equal(c.chill, 0.45); cs.apply(c); assert.equal(c.chill, 0.55);
+  const c = baseStats(); lp.apply(c); assert.equal(c.chill, 0.25, 'Leaky Pen: ink also slows'); lp.apply(c); assert.equal(c.chill, 0.35); lp.apply(c); assert.equal(c.chill, 0.45);
   const st = baseStats(), sc = byId('static'); sc.apply(st); assert.equal(st.staticChance, 0.6); assert.equal(st.staticJumps, 0); sc.apply(st); assert.equal(st.staticChance, 0.7); sc.apply(st); assert.equal(st.staticChance, 0.8); assert.equal(st.staticJumps, 3);
   byId('m_powergrid').apply(st); assert.equal(st.staticJumps, 5); assert.equal(st.staticDmg, 2);
   const pp = baseStats(), pu = byId('popup'); pu.apply(pp); assert.deepEqual([pp.popRadius, pp.popMult], [52, 1]); pu.apply(pp); assert.deepEqual([pp.popRadius, pp.popMult], [60, 1]); pu.apply(pp); assert.deepEqual([pp.popRadius, pp.popMult], [60, 2]);
   assert.deepEqual(gainText(byId('popup'), baseStats(), p), ['Defeated enemies pop, hurting enemies nearby']);
-  assert.deepEqual(gainText(byId('coldstorage'), baseStats(), p), ['Hits slow enemies 35%']);
+  assert.ok(gainText(byId('leakypen'), baseStats(), p).includes('Ink slows enemies 25%'));
   assert.deepEqual(gainText(byId('static'), baseStats(), p), ['60% of hits zap a nearby enemy for double damage']);
-  for (const id of ['leakypen', 'coldstorage', 'static', 'popup']) for (const line of gainText(byId(id), baseStats(), p)) assert.ok(!/px|rad\b|rad\/s/.test(line), line);
+  for (const id of ['leakypen', 'static', 'popup']) for (const line of gainText(byId(id), baseStats(), p)) assert.ok(!/px|rad\b|rad\/s/.test(line), line);
   assert.match(byId('annotated').desc, /burst, hurting everything nearby/);
 });
 

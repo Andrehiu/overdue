@@ -91,14 +91,16 @@ test('story-only kits do nothing in endless (gain and cost)', () => {
   assert.equal(K.kitField([], 'story'), '');
 });
 
-test('Bookend Brace only changes weights: shelf perks up, others down, same pool, same combos', () => {
+test('Bookend Brace only changes weights: Spine Breaker normal, others 20% rarer, same pool, same combos', () => {
   for (const id of K.SHELF_PERKS) assert.ok(U.byId(id), id);
-  assert.ok(K.braceWeight(U.byId('spinebreaker')) > 1 && K.braceWeight(U.byId('hardcover')) < 1);
+  assert.equal(K.braceWeight(U.byId('spinebreaker')), 1, 'no 2x weighting any more (v1.27.0)');
+  assert.ok(K.braceWeight(U.byId('footnotes')) < 1);
+  const s = U.baseStats(); K.KITS.find((k) => k.id === 'brace').apply(s); assert.equal(s.burstMult, 1.25, 'shelf bursts +25%');
   const owned = {};
   const count = (opts) => { const c = {}; const rng = new Rng(9); for (let i = 0; i < 4000; i++) for (const u of U.rollUpgrades(rng, owned, 3, opts)) c[u.id] = (c[u.id] || 0) + 1; return c; };
   const a = count({}), w = count({ weightMult: K.braceWeight });
-  assert.ok(w.spinebreaker > a.spinebreaker * 1.4, 'shelf perk shows more');
-  assert.ok(w.hardcover < a.hardcover, 'other perks show less');
+  assert.ok(w.spinebreaker > a.spinebreaker, 'Spine Breaker keeps its weight while the rest shrink');
+  assert.ok(w.footnotes < a.footnotes, 'other perks show less');
   assert.deepEqual(Object.keys(w).sort(), Object.keys(a).sort());
   // combos and Masterworks still come first when unlocked
   const full = { spinebreaker: 3 };
@@ -126,10 +128,9 @@ test('Due-Date Stamp: every 3rd room +1 card, +10% enemies on top of the unchang
 });
 
 test('Patched Coat heals after the elite room and Rare Books rooms only', () => {
-  assert.equal(K.coatHeals(true, 'stacks'), true);
-  assert.equal(K.coatHeals(false, 'rare'), true);
-  assert.equal(K.coatHeals(false, 'rest'), false);
-  assert.equal(K.coatHeals(false, null), false);
+  assert.equal(K.coatHeals('rare'), true);   // the elite room always offers the choice; the coat adds Rare Books rooms
+  assert.equal(K.coatHeals('rest'), false);
+  assert.equal(K.coatHeals(null), false);
 });
 
 test('Gambler’s Tote: offers without it never change; with it some Break Rooms become Stacks', () => {

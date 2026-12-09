@@ -10,7 +10,7 @@ const HUG = 30;                         // px: an orbit build keeps ordinary ene
 const DECIDE_EVERY = 4;                 // steps (1/120 s each): the bot re-thinks at 30 Hz
 
 /** Play one run. progress = the save to start from. Never throws: failures come back as outcome 'error'. */
-export function playRun(o, { wing, policy, progress, force = [], ban = [], cursed = 'take', human = false, aim = 'all', dodge = 0.8, roomTimeout = 180, wallMs = 180000 }) {
+export function playRun(o, { wing, policy, progress, force = [], ban = [], build = [], buildName = '', cursed = 'take', human = false, aim = 'all', dodge = 0.8, roomTimeout = 180, wallMs = 180000 }) {
   const g = o.game, errors = [];
   RING_DODGE = dodge;
   try {
@@ -29,7 +29,7 @@ export function playRun(o, { wing, policy, progress, force = [], ban = [], curse
       if (st === 'upgrade') {
         const before = g.wave;
         if (o.cursedOffer) { o.takeCursed(cursed === 'take'); continue; }   // Mystery Shelf cursed book: take it or walk away
-        o.pickCard(pickPerk(o.choices, ban));
+        o.pickCard(pickPerk(o.choices, ban, build));
         if (g.state === 'upgrade' && g.wave === before && ++stuck > 20) { outcome = 'error'; errors.push('perk screen would not close'); }
         continue;
       }
@@ -56,7 +56,7 @@ export function playRun(o, { wing, policy, progress, force = [], ban = [], curse
     const metrics = { dealt: { ...c.dealt }, taken: { ...c.taken }, thrown: c.thrown, ended: c.ended, thrownHit: c.thrownHit, evict: c.evict, shelf: c.shelf || 0, flight: Array.from(c.flight), life: Array.from(c.life), pages: { ...c.pages }, bossKills: c.bossKills.slice(), seconds: g.playTime, bossDealt: { ...(c.bossDealt || {}) }, lcHits: c.lcHits || 0, lcSum: c.lcSum || 0, lcT: c.lcT || 0, lcLow: c.lcLow || 0 };
     const sm = o.statusMetrics;   // v1.15.0 status perks: stun shares, chain and burst numbers (src/status.js)
     if (sm) metrics.status = { kills: sm.kills, inkKills: sm.inkKills, bursts: sm.bursts, burstHist: sm.burstHist.slice(), maxStatusKills1s: sm.maxStatusKills1s, maxPopChain: sm.maxPopChain, bossSec: sm.bossSec, bossFrozenSec: sm.bossFrozenSec, eliteSec: sm.eliteSec, eliteFrozenSec: sm.eliteFrozenSec };
-    return { wing, policy, outcome, timeoutLeft, timeoutDump, room, hearts: o.player.hp, fines: banked ?? Math.round(g.fines), time: Math.round(g.playTime), kills: g.kills, errors, trace, metrics, ghost: [o.ghostStat.g, o.ghostStat.n], record: g.lastRun };
+    return { wing, policy, build: buildName, picks: g.picks.slice(), owned: { ...g.owned }, outcome, timeoutLeft, timeoutDump, room, hearts: o.player.hp, fines: banked ?? Math.round(g.fines), time: Math.round(g.playTime), kills: g.kills, errors, trace, metrics, ghost: [o.ghostStat.g, o.ghostStat.n], record: g.lastRun };
   } catch (e) {
     return { wing, policy, outcome: 'error', room: g.wave, hearts: 0, fines: 0, time: Math.round(g.playTime || 0), errors: [String(e && e.message || e)] };
   } finally {

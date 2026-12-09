@@ -97,9 +97,9 @@ async function perfRun(opt) {
   const { ctx, page, errors } = await open(opt);
   await page.evaluate(() => {
     const O = __overdue;
-    for (const id of ['hardcover', 'hardcover', 'hardcover', 'speedreader', 'speedreader', 'speedreader', 'trilogy', 'trilogy', 'trilogy',
+    for (const id of ['trilogy', 'trilogy', 'trilogy',
       'plottwist', 'plottwist', 'plottwist', 'footnotes', 'footnotes', 'audiobook', 'audiobook', 'bookmark', 'spinebreaker',
-      'm_tome', 'm_zone', 'm_saga', 'm_twist', 'm_biblio', 'unreliable', 'annotated']) O.grant(id);
+      'm_saga', 'm_twist', 'm_biblio', 'unreliable', 'annotated']) O.grant(id);
     O.startWave(15); O.god();
   });
   await page.waitForTimeout(3000);

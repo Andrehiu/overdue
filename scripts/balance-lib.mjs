@@ -27,16 +27,52 @@ export function chooseDoor(policy, offer, hearts) {
   return offer[0];
 }
 
-// Perk priority: damage, throw rate and hearts first. Cursed books last (they cost hearts / speed).
-const PERK_ORDER = ['hardcover', 'speedreader', 'extendedloan', 'graceperiod', 'trilogy', 'plottwist', 'coffee', 'dewey', 'bookmark',
-  'footnotes', 'quietplease', 'audiobook', 'readingnook', 'spinebreaker', 'interlibrary'];
+// Perk priority when no build list applies: throw count and reach first, then the status and companion perks. Cursed books last (they cost hearts / speed).
+const PERK_ORDER = ['trilogy', 'plottwist', 'dewey', 'bookmark', 'footnotes', 'spinebreaker', 'audiobook', 'librarycat', 'lastchapter', 'leakypen', 'static', 'popup'];
+
+/**
+ * Bot "builds" (v1.27.0): a perk priority list the bot follows before its default order. `None` has no list.
+ * BUILDS = the v1.27.0 set (the v1.26.3 baseline used Combo / Crit / Rate / Orbit / Elemental / None lists on the old perks: see docs/balance). A build is the perks a player would aim for.
+ */
+export const BUILDS = {
+  Ricochet: ['bookmark', 'dewey'],
+  'Wall burst': ['spinebreaker', 'bookmark'],
+  Pierce: ['plottwist', 'trilogy'],
+  Crit: ['footnotes', 'trilogy'],
+  Orbit: ['audiobook', 'static'],
+  Ink: ['leakypen', 'popup'],
+  None: [],
+};
+
+/** Per-run perk numbers for the build table. `kinds` maps perk id -> 'master' | 'combo' | other (from src/upgrades.js). */
+export function runPerkStats(r, kinds) {
+  const owned = Object.keys(r.owned || {});
+  return { picks: (r.picks || []).length, master: owned.some((id) => kinds[id] === 'master'), combo: owned.some((id) => kinds[id] === 'combo') };
+}
+
+/** Rows per build × wing: picks per run, % runs with ≥1 Masterwork, % with ≥1 Combo, clear %. Runs that errored are skipped. */
+export function buildTable(results, kinds) {
+  const groups = new Map();
+  for (const r of results) {
+    if (r.outcome === 'error' || !r.build) continue;
+    const k = `${r.build}|${r.wing}`;
+    if (!groups.has(k)) groups.set(k, { build: r.build, wing: r.wing, runs: [] });
+    groups.get(k).runs.push(r);
+  }
+  return [...groups.values()].map((g) => {
+    const st = g.runs.map((r) => runPerkStats(r, kinds)), n = g.runs.length;
+    return { build: g.build, wing: g.wing, runs: n, picks: st.reduce((a, x) => a + x.picks, 0) / n,
+      masterPct: st.filter((x) => x.master).length / n, comboPct: st.filter((x) => x.combo).length / n,
+      clearPct: g.runs.filter((r) => r.outcome === 'clear').length / n };
+  });
+}
 
 /** Index of the card to take. Unlocked Collected Works / Masterworks first, then the priority list, cursed last. */
-export function pickPerk(choices, ban = []) {
+export function pickPerk(choices, ban = [], build = []) {
   let best = 0, bestScore = -Infinity;
   choices.forEach((u, i) => {
-    const k = PERK_ORDER.indexOf(u.id);
-    const score = ban.includes(u.id) ? -500 : u.kind === 'combo' || u.kind === 'master' ? 1000 : u.kind === 'cursed' ? -100 : k >= 0 ? 100 - k : 0;
+    const k = PERK_ORDER.indexOf(u.id), b = build.indexOf(u.id);
+    const score = ban.includes(u.id) ? -500 : u.kind === 'combo' || u.kind === 'master' ? 1000 : u.kind === 'cursed' ? -100 : b >= 0 ? 300 - b : k >= 0 ? 100 - k : 0;
     if (score > bestScore) { bestScore = score; best = i; }
   });
   return best;
@@ -101,7 +137,7 @@ export function chooseMove(s) {
 
 // ---------------------------------------------------------------- run-log metrics (v1.14.0 part A)
 
-/** Parse "--force-perks=dewey:3,interlibrary:3" -> [['dewey', 3], ['interlibrary', 3]]. Junk entries are dropped; levels clamp to 1..3. */
+/** Parse "--force-perks=dewey:3,bookmark:3" -> [['dewey', 3], ['bookmark', 3]]. Junk entries are dropped; levels clamp to 1..3. */
 export function parseForce(text) {
   if (!text || text === 'none') return [];
   return String(text).split(',').map((p) => p.trim()).filter(Boolean).map((p) => { const [id, n] = p.split(':'); return [id, Math.max(1, Math.min(3, Math.floor(Number(n)) || 1))]; }).filter(([id]) => /^[a-z_]+$/.test(id));

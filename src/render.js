@@ -376,12 +376,6 @@ function drawThrownBook(b) {
     for (let i = 1, n = 2 + L.trail * 2; i <= n; i++) { ctx.globalAlpha = 1 - 0.8 * i / (n + 1); ctx.fillRect(back - i * 6, -2 + Math.sin(i * 1.7 + game.time * 9) * 1.5, 4, 4); }
     ctx.globalAlpha = 1;
   }
-  if (L.streak) { // Speed Reader: motion streak, longer per level
-    ctx.fillStyle = PLAYER.streak;
-    ctx.globalAlpha = 0.4; ctx.fillRect(back - 9 * L.streak, -3, 9 * L.streak, 6);
-    ctx.globalAlpha = 0.75; ctx.fillRect(back - 4 * L.streak, -2, 4 * L.streak, 4);
-    ctx.globalAlpha = 1;
-  }
   if (L.ribbon) { // Bouncy Bookmark: gold ribbon flapping behind
     const w = Math.sin(game.time * 22 + b.spin) * 1.5;
     ctx.fillStyle = PLAYER.ribbon; ctx.fillRect(back - 6, 3 * s + w * 0.5, 8, 2); ctx.fillRect(back - 10, 4 * s + w, 5, 2);
@@ -455,8 +449,6 @@ function drawPlayer() {
   const p = player;
   ctx.globalAlpha = p.inv > 0 && Math.floor(game.time * 18) % 2 ? 0.35 : 1;
   ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.beginPath(); ctx.ellipse(p.x + 3, p.y + 10, 12, 5, 0, 0, TAU); ctx.fill();
-  if (p.inZone) { ctx.fillStyle = 'rgba(255,140,60,0.25)'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r + 12 + Math.sin(game.time * 20) * 2, 0, TAU); ctx.fill(); }
-  if (p.amnesty) { ctx.strokeStyle = 'rgba(155,231,220,0.55)'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.arc(p.x, p.y, p.r + 6, 0, TAU); ctx.stroke(); ctx.setLineDash([]); }
   if (p.nookOn) { ctx.strokeStyle = 'rgba(123,216,143,0.6)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p.x, p.y, p.r + 9 + Math.sin(game.time * 8) * 1.5, 0, TAU); ctx.stroke(); }
   // Ground ring: always find yourself, even in a crowded fight
   const gs = touch.enabled ? 1.3 : 1;

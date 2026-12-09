@@ -145,10 +145,11 @@ test('Rare pick (v1.14.1): completes a combo first, else advances a Masterwork p
     assert.equal(rarePick(r(), {}), null, 'nothing owned: no guarantee');
     assert.equal(rarePick(r(), { dewey: 1 }).id, 'bookmark', 'bookmark completes Dewey combo (also the only combo partner)');
     // Owning two perks at 1/3 each with no combo path: the closest to max is advanced, ties are allowed
-    assert.equal(rarePick(r(), { coffee: 1 }).id, 'graceperiod', 'completing a combo beats advancing a perk');
-    const a = rarePick(r(), { extendedloan: 2, speedreader: 1 });
-    assert.equal(a.id, 'extendedloan', 'closest to its Masterwork wins');
-    assert.equal(rarePick(r(), { extendedloan: 3 }), null, 'a maxed perk is not a path (Masterworks come as specials)');
+    assert.equal(rarePick(r(), { audiobook: 1 }).id, 'static', 'completing a combo beats advancing a perk');
+    const done = { unreliable: 1, annotated: 1, irony: 1 };   // combos taken: nothing left to complete
+    const a = rarePick(r(), { plottwist: 2, footnotes: 1, ...done });
+    assert.equal(a.id, 'plottwist', 'closest to its Masterwork wins');
+    assert.equal(rarePick(r(), { plottwist: 3, ...done }), null, 'a maxed perk is not a path (Masterworks come as specials)');
     // banned perks are skipped
     assert.notEqual(rarePick(r(), { dewey: 1 }, { banned: new Set(['bookmark']) })?.id, 'bookmark');
   }

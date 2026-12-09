@@ -94,11 +94,11 @@ test('rollUpgrades returns distinct, non-maxed perks that mutate stats', async (
   const picks = rollUpgrades(rng, {}, 3);
   assert.equal(new Set(picks.map((p) => p.id)).size, 3);
   const owned = Object.fromEntries(UPGRADES.map((u) => [u.id, u.max]));
-  delete owned.hardcover;
-  assert.deepEqual(rollUpgrades(rng, owned, 3).map((u) => u.id), ['hardcover']);
-  const s = baseStats(), p = { hp: 1 };
-  UPGRADES.find((u) => u.id === 'extendedloan').apply(s, p);
-  assert.equal(s.maxHp, 6); assert.equal(p.hp, 6);
+  delete owned.footnotes;
+  assert.deepEqual(rollUpgrades(rng, owned, 3).map((u) => u.id), ['footnotes']);
+  const s = baseStats();
+  UPGRADES.find((u) => u.id === 'footnotes').apply(s, { hp: 1 });
+  assert.equal(s.critChance, 0.2); assert.equal(s.critMult, 2.75, 'Footnotes: +25% crit damage a level');
 });
 
 test('regression: flow field reaches every free cell on generated arenas', async () => {
@@ -173,10 +173,11 @@ test('cursed books are one-time, and Lights Out needs lighting on', async () => 
 });
 
 test('rebalance: no single core perk more than doubles output at level 1', async () => {
-  const { byId, baseStats } = await load('upgrades');
+  const { byId, baseStats, UPGRADES } = await load('upgrades');
   const s = baseStats();
-  byId('hardcover').apply(s); assert.equal(s.damage, 1.5);
+  byId('plottwist').apply(s); assert.ok(Math.abs(s.damage - 1.1) < 1e-9, 'every perk level gives +10% damage');
   byId('trilogy').apply(s); assert.equal(s.projectiles, 2);
+  for (const u of UPGRADES.filter((x) => x.kind === 'perk')) { const t = baseStats(); u.apply(t, { hp: 5 }); assert.ok(t.damage >= 1.1 - 1e-9, `${u.id} level 1 adds damage`); }
   const c = baseStats();
   byId('bannedbook').apply(c, { hp: 5 }); assert.equal(c.damage, 1.5); assert.equal(c.maxHp, 3, 'v1.16.2: lose a third of 5 hearts = 2'); assert.equal(c.pierce, 1, 'v1.14.1: Banned Book also pierces 1');
   const l = baseStats(); byId('lightsout').apply(l); assert.equal(l.fineMult, 1.5); assert.equal(l.scoreMult, 1.5); assert.equal(l.lanternScale, 0.5);
@@ -207,13 +208,12 @@ test('every stackable perk tops out at 3/3 and leads to exactly one Masterwork',
 test('perk cards preview changes in plain player terms', async () => {
   const { byId, baseStats, previewChange, pips, UPGRADES } = await load('upgrades');
   const s = baseStats();
-  assert.deepEqual(previewChange(byId('extendedloan'), s, { hp: 4 }), ['Max hearts 5 → 6', 'Hearts 4/5 → 6/6']);
+  assert.deepEqual(previewChange(byId('bannedbook'), s, { hp: 4 }).slice(-1), ['Hearts 4/5 → 3/3']);
   assert.equal(s.maxHp, 5, 'preview must not mutate real stats');
-  assert.deepEqual(previewChange(byId('dewey'), s, { hp: 5 }), ['Homing none → gentle']);
+  assert.deepEqual(previewChange(byId('dewey'), s, { hp: 5 }).filter((l) => /^Homing/.test(l)), ['Homing none → gentle']);
   byId('dewey').apply(s);
-  assert.deepEqual(previewChange(byId('dewey'), s, { hp: 5 }), ['Homing gentle → strong']);
-  assert.deepEqual(previewChange(byId('hardcover'), s, { hp: 5 }), ['Damage ×1 → ×1.5']);
-  assert.deepEqual(previewChange(byId('graceperiod'), s, { hp: 3 }), ['Safe time after a hit 0.8s → 1.1s', 'Hearts 3 → 4']);
+  assert.deepEqual(previewChange(byId('dewey'), s, { hp: 5 }).filter((l) => /^Homing/.test(l)), ['Homing gentle → strong']);
+  assert.deepEqual(previewChange(byId('plottwist'), s, { hp: 5 }).slice(0, 1), [`Damage ×1.1 → ×1.2`]);
   assert.equal(pips(2, 3), '●●○');
   // No internal units anywhere in any preview
   const st = baseStats();
@@ -227,15 +227,14 @@ test('cards say just the gain, hint at combos, and Banish keeps perks out of the
   // v1.16.2: the loss side pluralises too (Banned Book takes a third of your max hearts)
   assert.ok(gainText(byId('bannedbook'), { ...s, maxHp: 6 }, { hp: 6 }).includes('−2 max hearts'));
   assert.ok(gainText(byId('bannedbook'), { ...s, maxHp: 3 }, { hp: 3 }).includes('−1 max heart'));
-  assert.deepEqual(gainText(byId('extendedloan'), s, { hp: 3 }), ['+1 max heart', 'heals 2']);
-  assert.deepEqual(gainText(byId('extendedloan'), s, { hp: 5 }), ['+1 max heart']);
-  assert.deepEqual(gainText(byId('hardcover'), s, { hp: 5 }), ['+50% damage']);
+  assert.deepEqual(gainText(byId('footnotes'), s, { hp: 5 }), ['+15% crit chance', '+25% crit damage'], 'a perk\'s +10% damage is not a gain line');
+  assert.ok(gainText(byId('bannedbook'), s, { hp: 5 }).includes('+50% damage'), 'cursed books keep their damage line');
   assert.deepEqual(gainText(byId('loudreader'), s, { hp: 5 }), ['SHHH! recharges 3× faster', '+50% SHHH! size', '+50% SHHH! stun time', 'Enemies 15% faster']);
   // Hints only when you already hold the partner perk
   assert.deepEqual(comboHints(byId('bookmark'), {}), []);
   assert.deepEqual(comboHints(byId('bookmark'), { dewey: 1 }).map((h) => h.combo.id), ['cyoa']);
   assert.deepEqual(comboHints(byId('bookmark'), { dewey: 1, cyoa: 1 }), [], 'no hint once taken');
-  const banned = new Set(['hardcover', 'speedreader']);
+  const banned = new Set(['footnotes', 'trilogy']);
   for (let seed = 1; seed < 200; seed++) assert.ok(!rollUpgrades(new Rng(seed), {}, 3, { banned }).some((u) => banned.has(u.id)));
 });
 
@@ -292,16 +291,16 @@ test('everything the player throws stays out of the red/pink reserved for enemie
 test('combo partners and combos in reach explain what pairs with what', async () => {
   const { byId, comboPartners, combosInReach, UPGRADES } = await load('upgrades');
   // Every core perk that belongs to a combo names its partner
-  const p = comboPartners(byId('hardcover'), {});
-  assert.deepEqual(p.map((x) => [x.combo.id, x.partner.id, x.partnerOwned]), [['annotated', 'footnotes', false]]);
-  assert.ok(comboPartners(byId('hardcover'), { footnotes: 1 })[0].partnerOwned, 'owning the partner makes it a "completes" hint');
-  assert.deepEqual(comboPartners(byId('hardcover'), { annotated: 1 }), [], 'taken combos are not hinted');
+  const p = comboPartners(byId('lastchapter'), {});
+  assert.deepEqual(p.map((x) => [x.combo.id, x.partner.id, x.partnerOwned]), [['irony', 'footnotes', false]]);
+  assert.ok(comboPartners(byId('lastchapter'), { footnotes: 1 })[0].partnerOwned, 'owning the partner makes it a "completes" hint');
+  assert.deepEqual(comboPartners(byId('lastchapter'), { irony: 1 }), [], 'taken combos are not hinted');
   assert.deepEqual(comboPartners(byId('bannedbook'), {}), [], 'curses have no combos');
   // Half-way combos, closest first
   assert.deepEqual(combosInReach({}), []);
   const reach = combosInReach({ bookmark: 1, dewey: 1, footnotes: 1 });
   assert.equal(reach[0].combo.id, 'cyoa'); assert.equal(reach[0].need.length, 0);
-  assert.deepEqual(reach.slice(1).map((x) => x.combo.id).sort(), ['annotated', 'collapsing']);
+  assert.deepEqual(reach.slice(1).map((x) => x.combo.id).sort(), ['annotated', 'collapsing', 'irony']);
   for (const x of reach) assert.equal(x.have.length + x.need.length, 2);
   // Every combo recipe is two real perks
   for (const c of UPGRADES.filter((u) => u.kind === 'combo')) assert.ok(c.requires.every((r) => byId(r)?.kind === 'perk'));
@@ -311,14 +310,13 @@ test('perk art: each perk adds one trait, they stack, and normal books stay plai
   const { bookLook } = await load('palette');
   assert.ok(bookLook({}).plain);
   assert.ok(!bookLook({}).pointed, 'plain books still spin');
-  assert.ok(Math.abs(bookLook({ hardcover: 3 }).size - 1.45) < 1e-9, 'Hardcover grows the book 15% per level');
-  for (const [id, trait] of [['bookmark', 'ribbon'], ['speedreader', 'streak'], ['dewey', 'trail'], ['plottwist', 'glint'], ['spinebreaker', 'crack']]) {
+  for (const [id, trait] of [['bookmark', 'ribbon'], ['dewey', 'trail'], ['plottwist', 'glint'], ['spinebreaker', 'crack']]) {
     const L = bookLook({ [id]: 1 });
     assert.ok(L[trait] && !L.plain, `${id} shows ${trait}`);
   }
   assert.ok(bookLook({ dewey: 3 }).trail > bookLook({ dewey: 1 }).trail, 'Dewey trail grows per level');
-  const all = bookLook({ hardcover: 3, bookmark: 1, speedreader: 2, dewey: 1, plottwist: 1, spinebreaker: 1 });
-  assert.ok(all.ribbon && all.streak && all.trail && all.glint && all.crack && all.pointed, 'traits stack');
+  const all = bookLook({ bookmark: 1, dewey: 1, plottwist: 1, spinebreaker: 1 });
+  assert.ok(all.ribbon && all.trail && all.glint && all.crack && all.pointed, 'traits stack');
 });
 
 // ---- v1.3.1: wider aisles + corner assist ("I keep getting stuck") ----
@@ -414,15 +412,15 @@ test('every perk has a short name for the build strip, and buildChips links comb
   for (const u of UPGRADES) assert.ok(u.short && u.short.length <= 13, `${u.id} short name "${u.short}"`);
   assert.equal(new Set(shorts).size, shorts.length, 'short names are unique');
   // sorted master, combo, perk, cursed; reports level
-  const chips = buildChips({ bannedbook: 1, dewey: 2, cyoa: 1, m_tome: 1, hardcover: 3 });
+  const chips = buildChips({ bannedbook: 1, dewey: 2, cyoa: 1, m_saga: 1, trilogy: 3 });
   assert.deepEqual(chips.map((c) => c.kind), ['master', 'combo', 'perk', 'perk', 'cursed']);
   const dewey = chips.find((c) => c.id === 'dewey');
   assert.deepEqual([dewey.lvl, dewey.max, dewey.short, dewey.icon], [2, 3, 'Dewey', '🧭']);
   // linked: owned Dewey + offered Bouncy Bookmark completes CYOA
-  const offered = [byId('bookmark'), byId('speedreader')];
+  const offered = [byId('bookmark'), byId('popup')];
   assert.equal(buildChips({ dewey: 1 }, offered)[0].linked, true);
-  assert.equal(buildChips({ dewey: 1, speedreader: 1 }, offered).find((c) => c.id === 'speedreader').linked, false);
-  assert.equal(buildChips({ dewey: 1 }, [byId('speedreader')])[0].linked, false);
+  assert.equal(buildChips({ dewey: 1, popup: 1 }, offered).find((c) => c.id === 'popup').linked, false);
+  assert.equal(buildChips({ dewey: 1 }, [byId('popup')])[0].linked, false);
   assert.equal(buildChips({ dewey: 1, bookmark: 1, cyoa: 1 }, offered).find((c) => c.id === 'dewey').linked, false, 'taken combo: no link');
   assert.equal(buildChips({ dewey: 1 })[0].linked, false);
 });
@@ -553,20 +551,29 @@ test('v1.11.0 special cards say why they are on offer (every Masterwork and comb
   assert.equal(specialReason(byId('dewey'), {}), '');
 });
 
-test('v1.11.0 level text: now -> after pips, Masterwork teased at 2/3, named at 3/3, never revealed early', async () => {
-  const { UPGRADES, byId, levelInfo, masterworkFor } = await load('upgrades');
-  const perk = UPGRADES.find((u) => u.kind === 'perk' && u.max === 3 && masterworkFor(u.id));
-  const mw = masterworkFor(perk.id);
-  assert.deepEqual(levelInfo(perk, {}), { pips: '●○○', mw: null, mwText: '' });
-  const two = levelInfo(perk, { [perk.id]: 1 });
-  assert.equal(two.pips, '●○○ → ●●○');
-  assert.equal(two.mw, 'near');
-  assert.equal(two.mwText, 'Next level unlocks a Masterwork 🔒');
-  assert.ok(!two.mwText.includes(mw.name) && !two.mwText.includes(mw.desc), 'effect and name stay hidden at 2/3');
-  const three = levelInfo(perk, { [perk.id]: 2 });
-  assert.equal(three.pips, '●●○ → ●●●');
-  assert.equal(three.mwText, `Unlocks ${mw.name}`);
+test('level text (v1.27.0): now -> after pips, Masterwork flags at 2/3 and 3/3, its name and effect shown from the first pick', async () => {
+  const { UPGRADES, byId, levelInfo, masterworkFor, goalLine, tagOf, quickGain } = await load('upgrades');
+  const perk = byId('bookmark'), mw = masterworkFor(perk.id);
+  assert.deepEqual(levelInfo(perk, {}), { pips: '●○○', mw: null });
+  const two = levelInfo(perk, { bookmark: 1 });
+  assert.equal(two.pips, '●○○ → ●●○'); assert.equal(two.mw, 'near');
+  const three = levelInfo(perk, { bookmark: 2 });
+  assert.equal(three.pips, '●●○ → ●●●'); assert.equal(three.mw, 'finale');
   assert.equal(levelInfo(UPGRADES.find((u) => u.kind === 'cursed'), {}).pips, 'One-time');
+  // the goal line: Masterwork now > a combo this pick completes > the Masterwork path; partners by keyword, never perk name
+  assert.deepEqual(goalLine(perk, {}), { kind: 'path', text: `3/3 → ${mw.name}: ${mw.fx}` }, 'the destination shows on the very first pick');
+  assert.equal(goalLine(perk, { bookmark: 2 }).kind, 'now');
+  assert.match(goalLine(perk, { bookmark: 2 }).text, new RegExp(`Masterwork ${mw.name}`));
+  assert.deepEqual(goalLine(perk, { dewey: 1 }), { kind: 'combo', text: '+ Homing → bounces seek enemies' }, 'completing a combo beats the path');
+  assert.equal(goalLine(perk, { dewey: 1, bookmark: 2 }).kind, 'now', 'Masterwork now beats a combo');
+  assert.equal(goalLine(perk, { dewey: 1, cyoa: 1 }).kind, 'path', 'a taken combo is not offered again');
+  for (const u of UPGRADES.filter((x) => x.kind === 'perk')) for (const o of [{}, { [u.id]: 2 }]) {
+    const g = goalLine(u, o).text;
+    assert.ok(g && !/px|rad\b/.test(g), `${u.id} has a goal line`);
+    for (const other of UPGRADES.filter((x) => x.kind === 'perk' && x.id !== u.id)) assert.ok(!g.includes(other.name), `${u.id}: names ${other.name} instead of its keyword`);
+    assert.ok(tagOf(u) && quickGain(u, o).split(/\s+/).length <= 5, `${u.id} tag and short gain`);
+  }
+  const c = byId('cyoa'); assert.deepEqual([goalLine(c, {}).text, tagOf(c)], [c.desc, 'Combo']);
 });
 
 test('v1.11.0 tips: one at a time, in order, and a seen tip never fires again', async () => {

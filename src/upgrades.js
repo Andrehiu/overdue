@@ -12,6 +12,8 @@ import { TRILOGY_SHARE } from './falloff.js';
 
 // v1.23.0 balance dials (see docs/handoffs/1.23.0-balance-c.md)
 export const ORBIT_DAMAGE = 2.0, STATIC_DMG = 2.0, ORBIT_RING = [70, 80, 90];   // ORBIT_RING: ring radius by Audiobook level
+// v1.27.0 tuning dials: every perk level adds this much book damage (the one "numbers" dial); Spine Breaker's shelf throw rate per level; Footnotes' crit damage per level
+export const PERK_DAMAGE = 0.1, NOOK_RATE = 0.25, CRIT_DMG_STEP = 0.25;
 
 export function baseStats() {
   return {
@@ -20,114 +22,120 @@ export function baseStats() {
     shhhCd: 8, shhhRadius: 140, orbiters: 0, orbitDmg: 1, orbitLvl: 0, iframes: 0.8, projSpeed: 520,
     // behaviour perks (0/false = off)
     shelfBurst: 0,        // Spine Breaker: burst radius when a book hits a shelf or wall
-    nook: 0,              // Reading Nook: extra throw rate while next to a shelf
-    wraps: 0,             // Interlibrary Loan: times a book can come back through the opposite edge
+    nook: 0,              // Spine Breaker: extra throw rate while next to a shelf
+    wraps: 0,             // Bouncy Bookmark level 2: times a book can come back through the opposite edge
+    bookmarkLvl: 0, trilogyLvl: 0,   // perk levels the folded-in effects key off (Bookmark L2 wraps, Trilogy L2 angled extras)
     retarget: false,      // Choose Your Own Adventure: ricochets turn toward the nearest enemy
     splitOnPierce: false, // Unreliable Narrator: piercing books split in two
-    shhhVolley: 0,        // Silent Reading: books flung outward by SHHH!
-    dashDamage: 0,        // All-Nighter: damage multiplier dealt to enemies you dash through
     critBurst: 0,         // Annotated Edition: crits splash in this radius
     bounceBurst: false,   // Collapsing Stacks: every ricochet also bursts
+    feedback: false,      // Feedback: orbiting books always zap what they hit
+    inkyPaws: false,      // Inky Paws: the cat's pounces ink enemies
+    irony: false,         // Irony: +10% crit chance per missing heart
     // curses
     scoreMult: 1, lanternScale: 1, enemySpeedMult: 1, fineMult: 1, shhhStun: 1,   // fineMult: story fines per room (Lights Out); shhhStun: SHHH! stun length multiplier (Loud Reader)
     // masterworks
-    tomeEvery: 0, zone: false, sagaEvery: 0, bounceAccel: 0, bookLife: 1.3, dashCharges: 1,
-    regenPerWave: 0, shhhGlobal: false, critMult: 2.5, orbitPulse: false, amnesty: false,
-    burstMult: 1, nookDamage: 0, wrapHoming: false,
-    // v1.15.0 part B: Margin Notes, Last Chapter, Library Cat, Crossfire
-    marginLvl: 0, compass: false,          // Margin Notes level 0-3; Compass Rose: every 3rd throw fires 8 ways
+    sagaEvery: 0, bounceAccel: 0, bookLife: 1.3, dashCharges: 1,
+    critMult: 2.5, orbitPulse: false, burstMult: 1,
+    marginLvl: 0,                          // angled extra books (Trilogy level 2+): 1 = two diagonal books
     lastChapter: 0, cliffhanger: false,    // Last Chapter: damage bonus per missing heart (max 3 count); Cliffhanger: +50% throw rate at 1 heart
     catLvl: 0, colony: false,              // Library Cat level 0-3; Stray Colony: a second cat, pounces stun
-    crossfire: false,                      // Margin Notes + Spine Breaker: side and rear books burst bigger on shelves
+    crossfire: false,                      // Trilogy + Spine Breaker: the angled books burst bigger on shelves
     // status perks (v1.15.0 part A; src/status.js)
     ink: 0, inkDur: 0, chill: 0, staticChance: 0, staticLvl: 0, staticJumps: 0, staticDmg: 1, popLvl: 0, popRadius: 0, popMult: 0,
-    indelible: false, deepFreeze: false, finale: false, brittle: false, conductive: false, superconductor: false, inkBombs: false,
+    indelible: false, finale: false, conductive: false, inkBombs: false,
   };
 }
 
-const perk = (o) => ({ kind: 'perk', weight: 7, ...o });
+// Every perk level also adds PERK_DAMAGE book damage (replaces the old stat cards Hardcover and Speed Reader).
+const perk = (o) => ({ kind: 'perk', weight: 7, ...o, apply: (s, p) => { s.damage += PERK_DAMAGE; o.apply(s, p); } });
 const cursed = (o) => ({ kind: 'cursed', max: 1, weight: 3, ...o });
 const combo = (o) => ({ kind: 'combo', max: 1, weight: 0, ...o });
 const master = (perkId, o) => ({ kind: 'master', max: 1, weight: 0, requires: [perkId], ...o });
 
+// kw = keyword tag on the card; quick = the 2-3 word gain per level; fx = the effect in a few words (goal lines)
 export const UPGRADES = [
-  // ---- core (rebalanced: no single card should carry a run) ----
-  perk({ id: 'hardcover', icon: '📕', short: 'Hardcover', name: 'Hardcover Edition', desc: '+50% book damage', max: 3, weight: 9, apply: (s) => { s.damage += 0.5; } }),
-  perk({ id: 'speedreader', icon: '⚡️', short: 'Speed Reader', name: 'Speed Reader', desc: '+30% of your starting throw rate', max: 3, weight: 9, apply: (s) => { s.fireRate += 1.2; } }),
-  perk({ id: 'trilogy', icon: '📚', short: 'Trilogy', name: 'Trilogy Box Set', desc: `+1 book per throw (extra books hit for ${Math.round(TRILOGY_SHARE * 100)}%)`, max: 3, weight: 6, apply: (s) => { s.projectiles += 1; s.spread = Math.max(0.14, s.spread * 0.9); } }),
-  perk({ id: 'bookmark', icon: '🔖', short: 'Bookmark', name: 'Bouncy Bookmark', desc: 'Books ricochet off shelves & walls (+1 bounce). Each bounce hits a little softer', max: 3, apply: (s) => { s.bounces += 1; } }),
-  perk({ id: 'plottwist', icon: '🌀', short: 'Plot Twist', name: 'Plot Twist', desc: 'Books pierce through +1 enemy. Each pierce hits a little softer', max: 3, apply: (s) => { s.pierce += 1; } }),
-  perk({ id: 'dewey', icon: '🧭', short: 'Dewey', name: 'Dewey Decimal Guidance', desc: 'Books home in on enemies. Each level turns harder and reaches further. Homing stops once a book comes back through a wall.', max: 3, weight: 6, apply: (s) => { s.homing += 2.4; s.homingRange = s.homingRange ? s.homingRange + 80 : 240; } }),
-  perk({ id: 'coffee', icon: '☕', short: 'Espresso', name: 'Double Espresso', desc: '+12% move speed, −15% dash cooldown', max: 3, weight: 8, apply: (s) => { s.speed *= 1.12; s.dashCd *= 0.85; } }),
-  perk({ id: 'extendedloan', icon: '❤️', short: 'Ext. Loan', name: 'Extended Loan', desc: '+1 max heart and fully heal', max: 3, apply: (s, p) => { s.maxHp += 1; if (p) p.hp = s.maxHp; } }),
-  perk({ id: 'quietplease', icon: '🤫', short: 'Quiet Please', name: 'Quiet Please', desc: 'SHHH! recharges 25% faster and reaches 20% further', max: 3, weight: 6, apply: (s) => { s.shhhCd *= 0.75; s.shhhRadius *= 1.2; } }),
-  perk({ id: 'footnotes', icon: '✳️', short: 'Footnotes', name: 'Footnotes', desc: '+15% chance to crit for 2.5× damage', max: 3, apply: (s) => { s.critChance += 0.15; } }),
-  perk({ id: 'audiobook', icon: '🎧', short: 'Audiobook', name: 'Audiobook Orbit', desc: 'Books orbit you, smacking enemies (first pick: 2 books, then +1). Each pick: +50% orbit damage', max: 3, weight: 5, apply: (s) => { s.orbiters = s.orbiters ? s.orbiters + 1 : 2; s.orbitDmg += 0.5; s.orbitLvl++; } }),
-  perk({ id: 'graceperiod', icon: '🕊️', short: 'Grace Period', name: 'Grace Period', desc: 'Heal 1 heart; +0.3s invulnerability after a hit', max: 3, weight: 6, apply: (s, p) => { s.iframes += 0.3; if (p) p.hp = Math.min(s.maxHp, p.hp + 1); } }),
-
-  // ---- shelf play: the shelves are part of your arsenal ----
-  perk({ id: 'spinebreaker', icon: '💥', short: 'Spine Breaker', name: 'Spine Breaker', desc: 'Books that hit a shelf or wall burst, hurting everything nearby', max: 3, weight: 7, apply: (s) => { s.shelfBurst = s.shelfBurst ? s.shelfBurst + 15 : 55; } }),
-  perk({ id: 'readingnook', icon: '🛋️', short: 'Nook', name: 'Reading Nook', desc: '+40% throw rate while standing next to a shelf', max: 3, weight: 6, apply: (s) => { s.nook += 0.4; } }),
-  perk({ id: 'interlibrary', icon: '🔁', short: 'Loan', name: 'Interlibrary Loan', desc: 'Books leaving the library come back through the opposite wall', max: 3, weight: 5, apply: (s) => { s.wraps += 1; } }),
-
-  // ---- v1.15.0 part B: angles, nerve, a cat ----
-  perk({ id: 'margin', icon: '↗️', short: 'Margin Notes', name: 'Margin Notes', desc: 'Extra books fly off at an angle', max: 3, weight: 5, apply: (s) => { s.marginLvl += 1; } }),
-  perk({ id: 'lastchapter', icon: '📉', short: 'Last Chapter', name: 'Last Chapter', desc: 'More damage for every heart you are missing', max: 3, weight: 5, apply: (s) => { s.lastChapter = s.lastChapter ? s.lastChapter + 0.1 : 0.2; } }),
-  perk({ id: 'librarycat', icon: '🐈', short: 'Library Cat', name: 'Library Cat', desc: 'A cat pounces on enemies', max: 3, weight: 5, apply: (s) => { s.catLvl += 1; } }),
-  // ---- status perks (v1.15.0): ink, cold and static; they meet each other in the combos below ----
-  perk({ id: 'leakypen', icon: '🖊️', short: 'Leaky Pen', name: 'Leaky Pen', desc: 'Hits soak enemies in ink. Ink stacks up to 3×', max: 3, weight: 5, apply: (s) => { s.ink = !s.ink ? 1.5 : s.ink < 2 ? 2 : 2.5; s.inkDur = 1.5; } }),
-  perk({ id: 'coldstorage', icon: '❄️', short: 'Cold Storage', name: 'Cold Storage', desc: 'Hits slow enemies', max: 3, weight: 5, apply: (s) => { s.chill = !s.chill ? 0.35 : s.chill < 0.4 ? 0.45 : 0.55; } }),
-  perk({ id: 'static', icon: '🔌', short: 'Static Cling', name: 'Static Cling', desc: 'Hits sometimes zap a nearby enemy', max: 3, weight: 5, apply: (s) => { s.staticChance = [0.6, 0.7, 0.8][Math.min(2, s.staticLvl)]; s.staticLvl++; s.staticDmg = STATIC_DMG; s.staticJumps = s.staticLvl >= 3 ? 3 : 0; } }),
-  perk({ id: 'popup', icon: '🎉', short: 'Pop-up Book', name: 'Pop-up Book', desc: 'Defeated enemies pop, hurting enemies nearby', max: 3, weight: 5, apply: (s) => { s.popLvl = Math.min(3, s.popLvl + 1); s.popRadius = POP_RADIUS[s.popLvl]; s.popMult = POP_MULT[s.popLvl]; } }),
+  // ---- 12 build paths: each level 1 → 2 → 3 (= Masterwork) ----
+  perk({ id: 'bookmark', icon: '🔖', short: 'Bookmark', name: 'Bouncy Bookmark', kw: 'Ricochet', quick: ['+1 bounce', '+1 bounce, wraps walls', '+1 bounce'],
+    desc: 'Books ricochet off shelves & walls (+1 bounce). Level 2: books that leave the room come back through the opposite wall. Each bounce hits a little softer', max: 3,
+    apply: (s) => { s.bounces += 1; s.bookmarkLvl += 1; if (s.bookmarkLvl === 2) s.wraps += 1; } }),
+  perk({ id: 'spinebreaker', icon: '💥', short: 'Spine Breaker', name: 'Spine Breaker', kw: 'Wall burst', quick: ['Books burst on walls', 'Bigger bursts', 'Bigger bursts'],
+    desc: 'Books that hit a shelf or wall burst, hurting everything nearby. +25% throw rate next to shelves, each level', max: 3, weight: 7,
+    apply: (s) => { s.shelfBurst = s.shelfBurst ? s.shelfBurst + 15 : 55; s.nook += NOOK_RATE; } }),
+  perk({ id: 'plottwist', icon: '🌀', short: 'Plot Twist', name: 'Plot Twist', kw: 'Pierce', quick: ['+1 pierce', '+1 pierce', '+1 pierce'],
+    desc: 'Books pierce through +1 enemy. Each pierce hits a little softer', max: 3, apply: (s) => { s.pierce += 1; } }),
+  perk({ id: 'dewey', icon: '🧭', short: 'Dewey', name: 'Dewey Decimal Guidance', kw: 'Homing', quick: ['Books home in', 'Stronger homing', 'Stronger homing'],
+    desc: 'Books home in on enemies. Each level turns harder and reaches further. Homing stops once a book comes back through a wall.', max: 3, weight: 6,
+    apply: (s) => { s.homing += 2.4; s.homingRange = s.homingRange ? s.homingRange + 80 : 240; } }),
+  perk({ id: 'trilogy', icon: '📚', short: 'Trilogy', name: 'Trilogy Box Set', kw: 'Multi-shot', quick: ['+1 book per throw', '+1 book, angled extras', '+1 book per throw'],
+    desc: `+1 book per throw (extra books hit for ${Math.round(TRILOGY_SHARE * 100)}%). Level 2: two extra books fly off at an angle`, max: 3, weight: 6,
+    apply: (s) => { s.projectiles += 1; s.spread = Math.max(0.14, s.spread * 0.9); s.trilogyLvl += 1; if (s.trilogyLvl === 2) s.marginLvl = 1; } }),
+  perk({ id: 'audiobook', icon: '🎧', short: 'Audiobook', name: 'Audiobook Orbit', kw: 'Orbit', quick: ['2 orbiting books', '+1 orbiting book', '+1 orbiting book'],
+    desc: 'Books orbit you, smacking enemies (first pick: 2 books, then +1). Each pick: +50% orbit damage', max: 3, weight: 5,
+    apply: (s) => { s.orbiters = s.orbiters ? s.orbiters + 1 : 2; s.orbitDmg += 0.5; s.orbitLvl++; } }),
+  perk({ id: 'leakypen', icon: '🖊️', short: 'Leaky Pen', name: 'Leaky Pen', kw: 'Ink', quick: ['Ink and slow', 'More ink, more slow', 'Most ink and slow'],
+    desc: 'Hits soak enemies in ink (stacks up to 3×). Ink also slows them', max: 3, weight: 5,
+    apply: (s) => { s.ink = !s.ink ? 1.5 : s.ink < 2 ? 2 : 2.5; s.inkDur = 1.5; s.chill = !s.chill ? 0.25 : s.chill < 0.3 ? 0.35 : 0.45; } }),
+  perk({ id: 'static', icon: '🔌', short: 'Static Cling', name: 'Static Cling', kw: 'Zap', quick: ['Hits zap enemies', 'More zaps', 'Zaps jump 3 times'],
+    desc: 'Hits sometimes zap a nearby enemy', max: 3, weight: 5,
+    apply: (s) => { s.staticChance = [0.6, 0.7, 0.8][Math.min(2, s.staticLvl)]; s.staticLvl++; s.staticDmg = STATIC_DMG; s.staticJumps = s.staticLvl >= 3 ? 3 : 0; } }),
+  perk({ id: 'popup', icon: '🎉', short: 'Pop-up Book', name: 'Pop-up Book', kw: 'Pop', quick: ['Kills pop', 'Bigger pops', 'Biggest pops'],
+    desc: 'Defeated enemies pop, hurting enemies nearby', max: 3, weight: 5,
+    apply: (s) => { s.popLvl = Math.min(3, s.popLvl + 1); s.popRadius = POP_RADIUS[s.popLvl]; s.popMult = POP_MULT[s.popLvl]; } }),
+  perk({ id: 'librarycat', icon: '🐈', short: 'Library Cat', name: 'Library Cat', kw: 'Companion', quick: ['A cat pounces', 'Pounces faster, harder', 'Area pounces'],
+    desc: 'A cat pounces on enemies', max: 3, weight: 5, apply: (s) => { s.catLvl += 1; } }),
+  perk({ id: 'footnotes', icon: '✳️', short: 'Footnotes', name: 'Footnotes', kw: 'Crit', quick: ['+15% crit chance', '+15% crit chance', '+15% crit chance'],
+    desc: '+15% chance to crit, and crits hit 25% harder', max: 3, apply: (s) => { s.critChance += 0.15; s.critMult += CRIT_DMG_STEP; } }),
+  perk({ id: 'lastchapter', icon: '📉', short: 'Last Chapter', name: 'Last Chapter', kw: 'Low health', quick: ['More damage when hurt', 'Even more when hurt', 'Even more when hurt'],
+    desc: 'More damage for every heart you are missing', max: 3, weight: 5, apply: (s) => { s.lastChapter = s.lastChapter ? s.lastChapter + 0.1 : 0.2; } }),
 
   // ---- cursed books: big upside, real cost ----
-  cursed({ id: 'bannedbook', icon: '💀', short: 'Banned Book', name: 'Banned Book', desc: '+50% book damage, books pierce 1 enemy. Lose a third of your max hearts.', apply: (s, p) => { s.damage += 0.5; s.pierce += 1; s.maxHp = Math.max(1, s.maxHp - Math.max(1, Math.round(s.maxHp / 3))); if (p) p.hp = Math.min(p.hp, s.maxHp); } }),
-  cursed({ id: 'loudreader', icon: '📢', short: 'Loud Reader', name: 'Loud Reader', desc: 'SHHH! recharges 3× faster, is 50% bigger and stuns longer. Enemies move 15% faster.', apply: (s) => { s.shhhCd /= 3; s.shhhRadius *= 1.5; s.shhhStun *= 1.5; s.enemySpeedMult *= 1.15; } }),
-  cursed({ id: 'lightsout', icon: '🕯️', short: 'Lights Out', name: 'Lights Out', desc: '+50% fines and score. Your lantern shrinks to half.', needsLights: true, apply: (s) => { s.scoreMult *= 1.5; s.fineMult *= 1.5; s.lanternScale *= 0.5; } }),
+  cursed({ id: 'bannedbook', icon: '💀', short: 'Banned Book', name: 'Banned Book', kw: 'Cursed', desc: '+50% book damage, books pierce 1 enemy. Lose a third of your max hearts.', apply: (s, p) => { s.damage += 0.5; s.pierce += 1; s.maxHp = Math.max(1, s.maxHp - Math.max(1, Math.round(s.maxHp / 3))); if (p) p.hp = Math.min(p.hp, s.maxHp); } }),
+  cursed({ id: 'loudreader', icon: '📢', short: 'Loud Reader', name: 'Loud Reader', kw: 'Cursed', desc: 'SHHH! recharges 3× faster, is 50% bigger and stuns longer. Enemies move 15% faster.', apply: (s) => { s.shhhCd /= 3; s.shhhRadius *= 1.5; s.shhhStun *= 1.5; s.enemySpeedMult *= 1.15; } }),
+  cursed({ id: 'lightsout', icon: '🕯️', short: 'Lights Out', name: 'Lights Out', kw: 'Cursed', desc: '+50% fines and score. Your lantern shrinks to half.', needsLights: true, apply: (s) => { s.scoreMult *= 1.5; s.fineMult *= 1.5; s.lanternScale *= 0.5; } }),
 
-  // ---- Collected Works: own both perks to unlock ----
-  combo({ id: 'cyoa', icon: '🗺️', short: 'Adventure', name: 'Choose Your Own Adventure', requires: ['bookmark', 'dewey'], desc: 'Every ricochet turns toward the nearest enemy. +1 bounce.', apply: (s) => { s.retarget = true; s.bounces += 1; } }),
-  combo({ id: 'unreliable', icon: '🎭', short: 'Narrator', name: 'Unreliable Narrator', requires: ['plottwist', 'trilogy'], desc: 'A book that pierces an enemy splits into two.', apply: (s) => { s.splitOnPierce = true; } }),
-  combo({ id: 'silentreading', icon: '📖', short: 'Silent Read', name: 'Silent Reading', requires: ['quietplease', 'audiobook'], desc: 'SHHH! flings a ring of piercing books outward.', apply: (s) => { s.shhhVolley = 10; } }),
-  combo({ id: 'allnighter', icon: '🌙', short: 'All-Nighter', name: 'All-Nighter', requires: ['coffee', 'graceperiod'], desc: 'Dashing through enemies hits them for 3× damage. −20% dash cooldown.', apply: (s) => { s.dashDamage = 3; s.dashCd *= 0.8; } }),
-  combo({ id: 'annotated', icon: '🖋️', short: 'Annotated', name: 'Annotated Edition', requires: ['footnotes', 'hardcover'], desc: 'Critical hits burst, hurting everything nearby.', apply: (s) => { s.critBurst = 60; } }),
-  combo({ id: 'collapsing', icon: '🏚️', short: 'Collapsing', name: 'Collapsing Stacks', requires: ['spinebreaker', 'bookmark'], desc: 'Every ricochet also bursts. Bounce your way through a crowd.', apply: (s) => { s.bounceBurst = true; s.bounces += 1; } }),
-
-  combo({ id: 'crossfire', icon: '✖️', short: 'Crossfire', name: 'Crossfire', requires: ['margin', 'spinebreaker'], desc: 'Margin Notes books burst 50% bigger on shelves.', apply: (s) => { s.crossfire = true; } }),
-  combo({ id: 'brittle', icon: '💔', short: 'Brittle', name: 'Brittle Pages', requires: ['leakypen', 'coldstorage'], desc: 'Inked and slowed enemies shatter at 30% health. Bosses take 25% more damage instead.', apply: (s) => { s.brittle = true; } }),
-  combo({ id: 'conductive', icon: '🔋', short: 'Conductive', name: 'Conductive Ink', requires: ['static', 'leakypen'], desc: 'Zaps seek out inked enemies and spread ink.', apply: (s) => { s.conductive = true; } }),
-  combo({ id: 'superconductor', icon: '🥶', short: 'Superconduct', name: 'Superconductor', requires: ['coldstorage', 'static'], desc: 'Zaps freeze slowed enemies for 0.5s. Bosses are immune.', apply: (s) => { s.superconductor = true; } }),
-  combo({ id: 'inkbombs', icon: '💣', short: 'Ink Bombs', name: 'Ink Bombs', requires: ['popup', 'leakypen'], desc: 'Pops spread ink onto everything they hit.', apply: (s) => { s.inkBombs = true; } }),
+  // ---- Collected Works: own both perks to unlock (every perk is in at least one) ----
+  combo({ id: 'cyoa', icon: '🗺️', short: 'Adventure', name: 'Choose Your Own Adventure', requires: ['bookmark', 'dewey'], fx: 'bounces seek enemies', desc: 'Every ricochet turns toward the nearest enemy. +1 bounce.', apply: (s) => { s.retarget = true; s.bounces += 1; } }),
+  combo({ id: 'unreliable', icon: '🎭', short: 'Narrator', name: 'Unreliable Narrator', requires: ['plottwist', 'trilogy'], fx: 'pierced books split in two', desc: 'A book that pierces an enemy splits into two.', apply: (s) => { s.splitOnPierce = true; } }),
+  combo({ id: 'collapsing', icon: '🏚️', short: 'Collapsing', name: 'Collapsing Stacks', requires: ['spinebreaker', 'bookmark'], fx: 'every bounce bursts', desc: 'Every ricochet also bursts. Bounce your way through a crowd.', apply: (s) => { s.bounceBurst = true; s.bounces += 1; } }),
+  combo({ id: 'annotated', icon: '🖋️', short: 'Annotated', name: 'Annotated Edition', requires: ['footnotes', 'trilogy'], fx: 'crits burst', desc: 'Critical hits burst, hurting everything nearby.', apply: (s) => { s.critBurst = 60; } }),
+  combo({ id: 'crossfire', icon: '✖️', short: 'Crossfire', name: 'Crossfire', requires: ['trilogy', 'spinebreaker'], fx: 'angled books burst bigger', desc: 'The angled extra books burst 50% bigger on shelves.', apply: (s) => { s.crossfire = true; } }),
+  combo({ id: 'conductive', icon: '🔋', short: 'Conductive', name: 'Conductive Ink', requires: ['static', 'leakypen'], fx: 'zaps seek inked enemies', desc: 'Zaps seek out inked enemies and spread ink.', apply: (s) => { s.conductive = true; } }),
+  combo({ id: 'inkbombs', icon: '💣', short: 'Ink Bombs', name: 'Ink Bombs', requires: ['popup', 'leakypen'], fx: 'pops spread ink', desc: 'Pops spread ink onto everything they hit.', apply: (s) => { s.inkBombs = true; } }),
+  combo({ id: 'feedback', icon: '📡', short: 'Feedback', name: 'Feedback', requires: ['audiobook', 'static'], fx: 'orbiting books zap', desc: 'Orbiting books zap what they hit.', apply: (s) => { s.feedback = true; } }),
+  combo({ id: 'inkypaws', icon: '🖌️', short: 'Inky Paws', name: 'Inky Paws', requires: ['librarycat', 'leakypen'], fx: 'cat pounces ink enemies', desc: "The cat's pounces ink enemies.", apply: (s) => { s.inkyPaws = true; } }),
+  combo({ id: 'irony', icon: '🙃', short: 'Irony', name: 'Dramatic Irony', requires: ['lastchapter', 'footnotes'], fx: '+10% crit per missing heart', desc: '+10% crit chance for every heart you are missing.', apply: (s) => { s.irony = true; } }),
 
   // ---- Masterworks: take a perk to 3/3 to unlock its outsized finale ----
-  master('hardcover', { id: 'm_tome', icon: '📜', short: 'Tome', name: 'Leather-Bound Tome', desc: 'Every 5th throw is a giant tome: 5× damage, pierces everything.', apply: (s) => { s.tomeEvery = 5; } }),
-  master('speedreader', { id: 'm_zone', icon: '🔥', short: 'In the Zone', name: 'In the Zone', desc: 'After 2s of nonstop throwing, your throw rate doubles.', apply: (s) => { s.zone = true; } }),
-  master('trilogy', { id: 'm_saga', icon: '🏛️', short: 'Saga', name: 'Complete Saga', desc: 'Every 3rd throw adds a fan of 7 books.', apply: (s) => { s.sagaEvery = 3; } }),
-  master('bookmark', { id: 'm_infinite', icon: '♾️', short: 'Infinite', name: 'Infinite Bookmark', desc: '+3 bounces, and books speed up 15% with every bounce.', apply: (s) => { s.bounces += 3; s.bounceAccel = 0.15; } }),
-  master('plottwist', { id: 'm_twist', icon: '🎬', short: 'Twist End', name: 'Twist Ending', desc: 'Books pierce through everything.', apply: (s) => { s.pierce = 99; } }),
-  master('dewey', { id: 'm_congress', icon: '🔭', short: 'Congress', name: 'Library of Congress', desc: 'Near-perfect homing, and books fly twice as far.', apply: (s) => { s.homing = Math.max(s.homing, 14); s.homingRange = Math.max(s.homingRange, 420); s.bookLife *= 2; } }),
-  master('coffee', { id: 'm_caffeine', icon: '🥤', short: 'Caffeine', name: 'Caffeine Overdose', desc: 'Two dash charges.', apply: (s) => { s.dashCharges = 2; } }),
-  master('extendedloan', { id: 'm_lifetime', icon: '💳', short: 'Lifetime', name: 'Lifetime Membership', desc: 'Heal 1 heart every time you clear a wave.', apply: (s) => { s.regenPerWave = 1; } }),
-  master('quietplease', { id: 'm_silence', icon: '🔇', short: 'Silence', name: 'Absolute Silence', desc: 'SHHH! freezes every enemy in the library for 2.5s.', apply: (s) => { s.shhhGlobal = true; } }),
-  master('footnotes', { id: 'm_biblio', icon: '📑', short: 'Biblio', name: 'Bibliography', desc: 'Critical hits deal 5× damage instead of 2.5×.', apply: (s) => { s.critMult = 5; } }),
-  master('audiobook', { id: 'm_surround', icon: '🔊', short: 'Surround', name: 'Surround Sound', desc: 'Double the orbit. Each book blocks a page, then rests 2.5s.', apply: (s) => { s.orbiters *= 2; s.orbitPulse = true; } }),
-  master('graceperiod', { id: 'm_amnesty', icon: '🛡️', short: 'Amnesty', name: 'Amnesty', desc: 'Once per wave, a hit that would kill you is forgiven.', apply: (s) => { s.amnesty = true; } }),
-  master('spinebreaker', { id: 'm_demolition', icon: '🧨', short: 'Demolition', name: 'Demolition Crew', desc: 'Shelf bursts are twice as big and hit 3× harder.', apply: (s) => { s.shelfBurst *= 2; s.burstMult = 3; } }),
-  master('readingnook', { id: 'm_fortress', icon: '🏰', short: 'Fortress', name: 'Fortress of Solitude', desc: 'Next to a shelf you also deal double damage.', apply: (s) => { s.nookDamage = 1; } }),
-  master('interlibrary', { id: 'm_interdim', icon: '🌌', short: 'Interdim.', name: 'Interdimensional Loan', desc: 'Looped books home in once and hit twice as hard.', apply: (s) => { s.wrapHoming = true; } }),
-  master('margin', { id: 'm_compass', icon: '🌐', short: 'Compass Rose', name: 'Compass Rose', desc: 'Every 3rd throw fires books in 8 directions.', apply: (s) => { s.compass = true; } }),
-  master('lastchapter', { id: 'm_cliffhanger', icon: '🎞️', short: 'Cliffhanger', name: 'Cliffhanger', desc: 'At 1 heart, you throw 50% faster.', apply: (s) => { s.cliffhanger = true; } }),
-  master('librarycat', { id: 'm_colony', icon: '🐾', short: 'Stray Colony', name: 'Stray Colony', desc: 'A second cat joins, and pounces stun.', apply: (s) => { s.colony = true; } }),
-  master('leakypen', { id: 'm_indelible', icon: '✒️', short: 'Indelible', name: 'Indelible', desc: 'Inked enemies that die splash ink on everything nearby.', apply: (s) => { s.indelible = true; } }),
-  master('coldstorage', { id: 'm_deepfreeze', icon: '🧊', short: 'Deep Freeze', name: 'Deep Freeze', desc: 'Every 5th hit on a slowed enemy freezes it for 1s. Bosses are immune.', apply: (s) => { s.deepFreeze = true; } }),
-  master('static', { id: 'm_powergrid', icon: '🏭', short: 'Power Grid', name: 'Power Grid', desc: 'Zaps jump 5 times.', apply: (s) => { s.staticJumps = 5; } }),
-  master('popup', { id: 'm_finale', icon: '🎆', short: 'Finale', name: 'Grand Finale', desc: 'Pops can set off more pops (one extra round).', apply: (s) => { s.finale = true; } }),
+  master('bookmark', { id: 'm_infinite', icon: '♾️', short: 'Infinite', name: 'Infinite Bookmark', fx: '+3 bounces, books speed up', desc: '+3 bounces, and books speed up 15% with every bounce.', apply: (s) => { s.bounces += 3; s.bounceAccel = 0.15; } }),
+  master('spinebreaker', { id: 'm_demolition', icon: '🧨', short: 'Demolition', name: 'Demolition Crew', fx: 'huge, hard-hitting bursts', desc: 'Shelf bursts are twice as big and hit 3× harder.', apply: (s) => { s.shelfBurst *= 2; s.burstMult *= 3; } }),
+  master('plottwist', { id: 'm_twist', icon: '🎬', short: 'Twist End', name: 'Twist Ending', fx: 'books pierce everything', desc: 'Books pierce through everything.', apply: (s) => { s.pierce = 99; } }),
+  master('dewey', { id: 'm_congress', icon: '🔭', short: 'Congress', name: 'Library of Congress', fx: 'near-perfect homing, double range', desc: 'Near-perfect homing, and books fly twice as far.', apply: (s) => { s.homing = Math.max(s.homing, 14); s.homingRange = Math.max(s.homingRange, 420); s.bookLife *= 2; } }),
+  master('trilogy', { id: 'm_saga', icon: '🏛️', short: 'Saga', name: 'Complete Saga', fx: 'every 3rd throw fans 7 books', desc: 'Every 3rd throw adds a fan of 7 books.', apply: (s) => { s.sagaEvery = 3; } }),
+  master('audiobook', { id: 'm_surround', icon: '🔊', short: 'Surround', name: 'Surround Sound', fx: 'double orbit, books block pages', desc: 'Double the orbit. Each book blocks a page, then rests 2.5s.', apply: (s) => { s.orbiters *= 2; s.orbitPulse = true; } }),
+  master('leakypen', { id: 'm_indelible', icon: '✒️', short: 'Indelible', name: 'Indelible', fx: 'inked kills splash ink', desc: 'Inked enemies that die splash ink on everything nearby.', apply: (s) => { s.indelible = true; } }),
+  master('static', { id: 'm_powergrid', icon: '🏭', short: 'Power Grid', name: 'Power Grid', fx: 'zaps jump 5 times', desc: 'Zaps jump 5 times.', apply: (s) => { s.staticJumps = 5; } }),
+  master('popup', { id: 'm_finale', icon: '🎆', short: 'Finale', name: 'Grand Finale', fx: 'pops set off more pops', desc: 'Pops can set off more pops (one extra round).', apply: (s) => { s.finale = true; } }),
+  master('librarycat', { id: 'm_colony', icon: '🐾', short: 'Stray Colony', name: 'Stray Colony', fx: 'a second cat, stunning pounces', desc: 'A second cat joins, and pounces stun.', apply: (s) => { s.colony = true; } }),
+  master('footnotes', { id: 'm_biblio', icon: '📑', short: 'Biblio', name: 'Bibliography', fx: 'crits hit 5×', desc: 'Critical hits deal 5× damage.', apply: (s) => { s.critMult = Math.max(s.critMult, 5); } }),
+  master('lastchapter', { id: 'm_cliffhanger', icon: '🎞️', short: 'Cliffhanger', name: 'Cliffhanger', fx: '+50% throw rate at 1 heart', desc: 'At 1 heart, you throw 50% faster.', apply: (s) => { s.cliffhanger = true; } }),
 ];
 
-/** Every id added in 1.15.0 (new perks, Masterworks, combos): these get the NEW badge. One array, so a release only edits here. */
-export const NEW_IN_1_15 = ['leakypen', 'coldstorage', 'static', 'popup', 'margin', 'lastchapter', 'librarycat',
-  'm_indelible', 'm_deepfreeze', 'm_powergrid', 'm_finale', 'm_compass', 'm_cliffhanger', 'm_colony',
-  'brittle', 'conductive', 'superconductor', 'inkbombs', 'crossfire'];
+/** Perks folded into another in 1.27.0 (old id → the perk that now carries its effect). The Codex copies "seen" across; see migrateCodex(). */
+export const FOLDED = { interlibrary: 'bookmark', readingnook: 'spinebreaker', margin: 'trilogy', coldstorage: 'leakypen', hardcover: 'footnotes' };
+
+/** Codex save (v1.27.0): never drops an id; a folded perk also marks the perk that now carries it as seen. Idempotent. */
+export function migrateCodex(raw) {
+  const seen = new Set(raw && Array.isArray(raw.seen) ? raw.seen.filter((x) => typeof x === 'string') : []);
+  const found = new Set(raw && Array.isArray(raw.found) ? raw.found.filter((x) => typeof x === 'string') : []);
+  for (const id of [...seen]) if (FOLDED[id]) seen.add(FOLDED[id]);
+  return { seen: [...seen], found: [...found] };
+}
+
+/** Ids added in 1.15.0 that still exist: these get the NEW badge (retired ids dropped in 1.27.0). One array per release, so a release only edits here. */
+export const NEW_IN_1_15 = ['leakypen', 'static', 'popup', 'lastchapter', 'librarycat',
+  'm_indelible', 'm_powergrid', 'm_finale', 'm_cliffhanger', 'm_colony', 'conductive', 'inkbombs', 'crossfire'];
+export const NEW_IN_1_27 = ['feedback', 'inkypaws', 'irony'];
 
 // What a card changes, in player words: multipliers, plain-word tiers, counts and seconds
 // (no internal units like px or rad/s).
@@ -145,13 +153,9 @@ const PREVIEW = [
   ['homing', 'Homing', tier([0, 2.4, 4.8, 7.2], ['none', 'gentle', 'strong', 'relentless', 'perfect'])],
   ['critChance', 'Crit chance', (v) => `${Math.round(v * 100)}%`],
   ['critMult', 'Crit damage', (v) => `×${v}`],
-  ['speed', 'Move speed', times('speed')],
-  ['dashCd', 'Dash recharge', secs],
-  ['dashCharges', 'Dash charges', (v) => v],
   ['shhhCd', 'SHHH! recharge', secs],
   ['shhhRadius', 'SHHH! size', times('shhhRadius')],
   ['orbiters', 'Orbiting books', (v) => v],
-  ['iframes', 'Safe time after a hit', secs],
   ['shelfBurst', 'Burst size', tier([0, 55, 70, 85], ['none', 'small', 'medium', 'large', 'huge'])],
   ['nook', 'Throw speed near shelves', (v) => `+${Math.round(v * 100)}%`],
   ['wraps', 'Trips through the walls', (v) => v],
@@ -182,24 +186,20 @@ const GAIN = [
   ['pierce', (a, b) => (b >= 99 ? 'Books pierce everything, each hit a little softer' : `Pierce +${b - a} enemy. Each pierce hits a little softer`)],
   ['homing', (a, b) => (a === 0 ? 'Books home in on enemies. Homing stops once a book comes back through a wall' : b > 10 ? 'Perfect homing' : 'Stronger homing, longer reach')],
   ['critChance', (a, b) => `+${pct(b - a)} crit chance`],
-  ['critMult', (a, b) => `Crits hit ×${b}`],
-  ['speed', (a, b) => `+${pct(b / a - 1)} move speed`],
-  ['dashCd', (a, b) => `−${pct(1 - b / a)} dash cooldown`],
-  ['dashCharges', (a, b) => `+${b - a} dash charge`],
+  ['critMult', (a, b) => (b - a < 1 ? `+${Math.round((b - a) * 100)}% crit damage` : `Crits hit ×${b}`)],
   ['shhhCd', (a, b) => (a / b >= 2 ? `SHHH! recharges ${+(a / b).toFixed(1)}× faster` : `−${pct(1 - b / a)} SHHH! cooldown`)],
   ['shhhRadius', (a, b) => `+${pct(b / a - 1)} SHHH! size`],
   ['orbitDmg', (a, b) => `+${pct(b - a)} orbit damage`],
   ['orbitLvl', (a, b) => (b >= 2 ? 'Wider ring' : '')],
   ['orbiters', (a, b) => (a > 0 && b === a * 2 ? 'Doubles your orbiting books' : `+${b - a} orbiting book${b - a > 1 ? 's' : ''}`)],
-  ['iframes', (a, b) => `+${+(b - a).toFixed(1)}s safety after a hit`],
   ['shelfBurst', (a, b) => (a === 0 ? 'Books burst when they hit shelves' : 'Bigger shelf bursts')],
   ['nook', (a, b) => `+${pct(b - a)} throw speed next to shelves`],
   ['wraps', (a, b) => (a === 0 ? 'Books come back through the walls' : `+${b - a} trip through the walls`)],
-  ['marginLvl', (a, b) => (b === 1 ? '+2 books thrown diagonally' : b === 2 ? '+1 book thrown behind you' : '+2 more diagonal books')],
+  ['marginLvl', (a, b) => 'Two extra books fly off at an angle'],
   ['lastChapter', (a, b) => `+${pct(b)} damage per missing heart (up to 3)`],
   ['catLvl', (a, b) => (b === 1 ? 'A cat pounces on enemies for 2× damage every 1.6 seconds' : b === 2 ? 'Pounces 30% more often and hit 50% harder' : 'Pounces hit everything nearby')],
   ['ink', (a, b) => (a === 0 ? `Hits soak enemies in ink: +${pct(b)} damage over 1.5s. Ink stacks up to 3×` : `Ink deals +${pct(b)} of a hit over 1.5s`)],
-  ['chill', (a, b) => (a === 0 ? `Hits slow enemies ${pct(b)}` : `Slows enemies ${pct(b)}`)],
+  ['chill', (a, b) => (a === 0 ? `Ink slows enemies ${pct(b)}` : `Ink slows ${pct(b)}`)],
   ['staticChance', (a, b) => (a === 0 ? `${pct(b)} of hits zap a nearby enemy for ${STATIC_DMG === 2 ? 'double' : `${+STATIC_DMG.toFixed(2)}×`} damage` : `${pct(b)} of hits zap`)],
   ['staticJumps', (a, b) => `Zaps jump ${b} times`],
   ['popRadius', (a, b) => (a === 0 ? 'Defeated enemies pop, hurting enemies nearby' : 'Bigger pops')],
@@ -214,7 +214,10 @@ export function gainText(u, stats, player) {
   const s = { ...stats }, p = player ? { ...player } : null;
   u.apply(s, p);
   const out = [];
-  for (const [k, fmt] of GAIN) if (s[k] !== stats[k]) { const t = fmt(stats[k], s[k]); if (t) out.push(t); }
+  for (const [k, fmt] of GAIN) {
+    if (s[k] === stats[k] || (k === 'damage' && u.kind === 'perk')) continue;   // a perk's +10% damage is a footnote, not a gain line
+    const t = fmt(stats[k], s[k]); if (t) out.push(t);
+  }
   const healed = p && player ? p.hp - player.hp - Math.max(0, s.maxHp - stats.maxHp) : 0;
   if (p && player && p.hp > player.hp && s.maxHp === stats.maxHp) out.push(`Heals ${p.hp - player.hp}`);
   else if (healed > 0) out.push(`heals ${healed}`);
@@ -323,22 +326,45 @@ export function specialReason(u, owned = {}) {
 
 /**
  * Level text for a perk card. `from` pips are shown only when you already own the perk ("●●○ → ●●●").
- * `mw`: 'near' = this pick makes 2/3 (name and effect stay hidden), 'finale' = this pick makes 3/3 (name shown).
+ * `mw`: 'near' = this pick makes 2/3, 'finale' = this pick makes 3/3 (flags for the card's look; the Masterwork itself is named by goalLine()).
  */
 export function levelInfo(u, owned = {}) {
-  if (u.kind === 'combo') return { pips: 'Collected Work', mw: null, mwText: '' };
-  if (u.kind === 'master') return { pips: 'Masterwork', mw: null, mwText: '' };
-  if (!(u.max > 1)) return { pips: 'One-time', mw: null, mwText: '' };
+  if (u.kind === 'combo') return { pips: 'Collected Work', mw: null };
+  if (u.kind === 'master') return { pips: 'Masterwork', mw: null };
+  if (!(u.max > 1)) return { pips: 'One-time', mw: null };
   const cur = owned[u.id] || 0, next = cur + 1;
   const text = cur > 0 ? `${pips(cur, u.max)} → ${pips(next, u.max)}` : pips(next, u.max);
   const m = u.kind === 'perk' ? masterworkFor(u.id) : null;
-  if (m && next === u.max) return { pips: text, mw: 'finale', mwText: `Unlocks ${m.name}` };
-  if (m && next === u.max - 1) return { pips: text, mw: 'near', mwText: 'Next level unlocks a Masterwork 🔒' };
-  return { pips: text, mw: null, mwText: '' };
+  return { pips: text, mw: m && next === u.max ? 'finale' : m && next === u.max - 1 ? 'near' : null };
+}
+
+/** The keyword tag on a card ("Ricochet", "Combo", "Masterwork"). */
+export const tagOf = (u) => (u.kind === 'combo' ? 'Combo' : u.kind === 'master' ? 'Masterwork' : u.kw || '');
+
+/** The 2-3 word gain on a card: one phrase per level for perks; combos and Masterworks say what they are. */
+export function quickGain(u, owned = {}) {
+  if (u.kind === 'perk') return u.quick[Math.min(u.max, (owned[u.id] || 0) + 1) - 1];
+  return u.kind === 'combo' ? 'New combo' : u.kind === 'master' ? 'Masterwork' : '';
+}
+
+/**
+ * The ONE goal line on a card: the closest payoff. Masterwork now (this pick makes 3/3) › a combo this pick completes
+ * › the Masterwork path. Partners are named by keyword, never by perk name. Combo and Masterwork cards say what they do.
+ * -> { kind: 'now' | 'combo' | 'path' | 'effect' | '', text }
+ */
+export function goalLine(u, owned = {}) {
+  if (u.kind === 'combo' || u.kind === 'master') return { kind: 'effect', text: u.desc };
+  if (u.kind !== 'perk') return { kind: '', text: '' };
+  const m = masterworkFor(u.id);
+  if (m && (owned[u.id] || 0) + 1 === u.max) return { kind: 'now', text: `Unlocks Masterwork ${m.name}: ${m.fx}` };
+  const ready = comboHints(u, owned)[0];
+  if (ready) return { kind: 'combo', text: `+ ${ready.partner.kw} → ${ready.combo.fx}` };
+  if (m) return { kind: 'path', text: `${u.max}/${u.max} → ${m.name}: ${m.fx}` };
+  return { kind: '', text: '' };
 }
 
 export const TIPS = {
-  'perk-stack': 'Perks stack to ●●●. Max one to unlock its Masterwork (a max-level bonus).',
+  'perk-stack': 'Perks stack to ●●●, and every level adds +10% book damage. Max one to unlock its Masterwork.',
   'special-unlocked': 'Unlocked cards always take the first slot until you pick them.',
   'combo-pair': 'Two perks that pair unlock a Collected Work (a perk combo).',
   'masterwork-near': "One more level and this perk's Masterwork joins the deck.",

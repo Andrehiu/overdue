@@ -528,9 +528,14 @@ body.portrait .doors { flex-direction: column; align-items: center; }
   color: var(--tip-ink); background: var(--tip-bg); border: 1px solid var(--tip-line); border-radius: 999px; }
 .perk-tip[hidden] { display: none; }
 .cards .card .why { font-size: .72em; font-weight: bold; color: #3d2a86; line-height: 1.25; }
-.cards .card .why:empty, .cards .card .mw:empty { display: none; }
-.cards .card .mw { font-size: .72em; font-weight: bold; color: #4a3000; line-height: 1.25; }
-.cards .card.finale .mw { color: #0f5d52; }
+.cards .card .why:empty { display: none; }
+/* v1.27.0 card layout C: keyword tag, 2-3 word gain, one goal line */
+.cards .card .kw { font-size: .66em; font-weight: bold; letter-spacing: .1em; text-transform: uppercase; color: #3d2a86; border: 1px solid currentColor; border-radius: 999px; padding: 0 .55em; line-height: 1.5; }
+.cards .card .kw:empty { display: none; }
+.cards .card .hint.now { background: rgba(15, 93, 82, .18); color: #0f5d52; font-weight: bold; }
+.cards .card .hint.path { background: rgba(60, 100, 150, .1); color: #2b4a6b; }
+.cards .card .hint.effect { background: none; padding: 0; font-size: .78em; }
+.cards .card.heal .gain { margin-top: .4em; }
 .cards .card .hint.pulse { animation: hint-pulse 1s ease-in-out 3; }
 @keyframes hint-pulse { 50% { background: rgba(201, 162, 39, .75); transform: scale(1.04); } }
 @media (prefers-reduced-motion: reduce) { .cards .card .hint.pulse { animation: none; outline: 2px solid #a8790b; } }
@@ -657,7 +662,7 @@ body.guiding #touchUI #btnGuideSkip { display: block; }
 
 /* v1.16.4: layout notes from the iPhone SE tester */
 #gameover .stats dt { white-space: nowrap; }                    /* "Disturbances shushed" stays on one line */
-.cards .card .lvl .cap.inl, .cards .card .mw .cap.inl { display: block; margin-left: 0; white-space: normal; letter-spacing: 0; }   /* the "max-level bonus" label drops under "Masterwork" instead of clipping */
+.cards .card .lvl .cap.inl { display: block; margin-left: 0; white-space: normal; letter-spacing: 0; }   /* the "max-level bonus" label drops under "Masterwork" instead of clipping */
 /* v1.16.4: the debug buttons (?debug=1 only) float in the corner so they never push the settings list or its version line around */
 #settings .debug-only { position: absolute; top: .3em; left: .5em; flex-direction: column; gap: .2em; margin: 0; z-index: 1; }
 #settings .debug-only button { font-size: .6em; padding: .25em .5em; }
