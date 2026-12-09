@@ -3,6 +3,16 @@
 The only list of things a real phone must confirm. Rules: `docs/planner.md` → Phone checks.
 The owner gets one pass at a time (≤ 6 items) and replies "all ok" or the numbers that failed.
 
+## Pass 5 (live v1.28.0; ask first) ~5 min
+| # | Where | Look at | Bad looks like | From |
+|---|---|---|---|---|
+| 1 | Normal app, story wing 7 | After taking a perk, how often it is offered again | Same card in nearly every offer (little variety) | 1.27.1 |
+| 2 | Safari `andrehiu.github.io/overdue/?fx=new`, Bouncy Bookmark to 3/3 | Spark on bounce, gold streak | Too thin to see, or hides enemies | 1.28.0 |
+| 3 | Same, Spine Breaker in a dim room | Dust puff, shards, Demolition nudge | Burst invisible, or the nudge feels like taking a hit | 1.28.0 |
+| 4 | Same, Leaky Pen on a crowd + Indelible kills | Drips, stains, violet ring | Purple smear hides enemies, or you dodge your own ring | 1.28.0 |
+| 5 | Same, take any Masterwork | Ring + icon over the player | Icon shows as a box, or covers the player | 1.28.0 |
+| 6 | Same, late boss with a stacked build | Smoothness, flag on vs off | Visible stutter only with the flag on | 1.28.0 |
+
 ## Pass 1 (asked 2026-12-07; covers live v1.25.0) ~5 min
 | # | Where | Look at | Bad looks like | From |
 |---|---|---|---|---|
