@@ -44,7 +44,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/enemy-art.js` | 582 | Enemy art (v1.12.0): every enemy except the boss is drawn here. Look "Blend": library characters (own face per type) |
 | `src/falloff.js` | 15 | v1.19.0 hit falloff: every bounce and every pierce makes that book hit softer, so |
 | `src/flowfield.js` | 114 | Dijkstra flow field: one search from the player gives every enemy a path around the shelves. |
-| `src/fx.js` | 133 | Effects pass prototype (v1.28.0, behind ?fx=new): signature looks for Bouncy Bookmark, Spine Breaker and Leaky Pen that grow with |
+| `src/fx.js` | 134 | Effects pass prototype (v1.28.0, behind ?fx=new): signature looks for Bouncy Bookmark, Spine Breaker and Leaky Pen that grow with |
 | `src/harbour.js` | 149 | The Harbourmaster (v1.17.0): the wing-15 boss. A huge folded-paper flagship that sails in two water channels along the top and bottom walls. |
 | `src/kits.js` | 88 | The Book Bag (v1.18.0): permanent kits bought with fines, packed before a run. Pure module (no DOM), unit-tested. |
 | `src/main.js` | 2445 | OVERDUE! — Night Shift at the Meme Library |
@@ -154,7 +154,7 @@ NEIGH:4 · canStep:44 · computeFlowField:59 · lineOfSight:96 · wallRadius:113
 
 ## src/fx.js
 
-lvl:10 · calm:11 · sparks:13 · puffs:14 · stains:15 · hooks:17 · fxBind:20 · fxClear:21 · fxBounce:24 · fxStreak:28 · fxShelf:40 · fxInkTick:53 · fxInked:62 · fxInkSplash:74 · fxUnlock:84 · fxUpdate:86 · fxDrawFloor:95 · fxDrawWorld:107 · fxDrawTop:123
+lvl:10 · calm:12 · sparks:14 · puffs:15 · stains:16 · hooks:18 · fxBind:21 · fxClear:22 · fxBounce:25 · fxStreak:29 · fxShelf:41 · fxInkTick:54 · fxInked:63 · fxInkSplash:75 · fxUnlock:85 · fxUpdate:87 · fxDrawFloor:96 · fxDrawWorld:108 · fxDrawTop:124
 
 ## src/harbour.js
 

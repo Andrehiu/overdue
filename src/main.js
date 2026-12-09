@@ -1514,8 +1514,8 @@ function inkSplash(e) {
     if (Math.hypot(t.x - e.x, t.y - e.y) < SPLASH_RADIUS + t.r) applyInk(t, total, SPLASH_STRENGTH, stats.inkDur, 1);
   }
   burst(e.x, e.y, 7, [PLAYER.ink, PLAYER.inkRim], 130, 0.4);
-  rings.push({ x: e.x, y: e.y, r: 4, max: SPLASH_RADIUS, speed: SPLASH_RADIUS * 6, friendly: true, life: 1, faint: true, color: '154,107,255' });
-  if (FX) fxInkSplash(e.x, e.y, SPLASH_RADIUS);
+  if (FX) fxInkSplash(e.x, e.y, SPLASH_RADIUS);   // flag on: the ink splash ring in fx.js replaces the faint violet ring
+  else rings.push({ x: e.x, y: e.y, r: 4, max: SPLASH_RADIUS, speed: SPLASH_RADIUS * 6, friendly: true, life: 1, faint: true, color: '154,107,255' });
 }
 
 /** Per-enemy status tick (called from updateEnemies only for enemies that have a status). */

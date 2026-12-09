@@ -8,7 +8,8 @@ import { TAU, clamp } from './util.js';
 
 export const FX = FX_NEW;
 const lvl = (id) => game.owned[id] || 0;
-const calm = () => !settings.motion || matchMedia('(prefers-reduced-motion: reduce)').matches;   // reduced motion: no nudge, no ring, still drips
+const OS_REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;   // read once at load
+const calm = () => !settings.motion || OS_REDUCED;   // reduced motion: no nudge, no ring, still drips
 
 const sparks = [];   // bounce sparks (cap 16)
 const puffs = [];    // floor dust puffs + ink splash rings (cap 10)
