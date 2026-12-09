@@ -22,6 +22,7 @@ import { DOORS, soleDoor, doorOffer, applyDoor, doorReward, mysteryPrize, rarePi
 import { GUIDE_FLAG, shouldGuide, GUIDE_BEATS, badgeFlag, badgedCards } from './newplayer.js';
 import { normalizeProgress, applyRenovations, runBonuses } from './meta.js';
 import { applyKits, bagFlags, braceWeight, stampCards, applyStamp, healPickDue, kitField } from './kits.js';
+import { FX, fxBind, fxClear, fxBounce, fxShelf, fxInkSplash, fxUnlock, fxUpdate } from './fx.js';
 import { DEBUG, $, content, rotated, touch, vw, vh, arena, game, player, uiK, UW, UH, stage, dpr, canvas, viewScale, sound, contentRect, toContent, keys, mouse, settings, progress, stats, rl, zaps, makePlayer, freeQueue, enemies, books, hazards, rings, telegraphs, pickups, particles, texts, flashes, cats, stamps, puddles, HITFX, spawnQueue, isStory, isSurvive, wingDef, tipSeen, markTip, loadJSON, saveJSON, tips, btnDash, btnShhh, BOSS_TRANS, comboMult, orbitRest, orbiterPositions, ORBIT_SCALE, tester, TESTER_KEY, saveProgress, hooks, setProgress, setStats, setRl, setPlayer, setArena, setSpawnQueue, setFps, setRotated, setView, setTester, fps } from './state.js';
 import { setSetting, toast, showScreen, BEST_KEY, showGameOver, lockLandscape, renderFineBadges, maybeNudge, isStandalone, initScreens } from './screens.js';
 
@@ -310,6 +311,7 @@ function startRun(mode = 'endless', wing = 1, opts = {}) {
 }
 
 function clearWorld() {
+  fxClear();
   for (const arr of [enemies, books, hazards, rings, telegraphs, pickups, particles, texts, flashes, cats, stamps, puddles]) arr.length = 0;
   for (const q of HITFX) q.on = false;
   setSpawnQueue([]);
@@ -718,7 +720,7 @@ function buildCard(u, i, mode = '') {
     sound.play('upgrade');
     if (u.kind === 'combo' || u.kind === 'master') { codex.found.add(u.id); saveCodex(); }
     if (u.kind === 'combo') toast(`📚 ${u.name} added to your Collected Works`);
-    else if (u.kind === 'master') toast(`🏆 Masterwork: ${u.name}`);
+    else if (u.kind === 'master') { toast(`🏆 Masterwork: ${u.name}`); if (FX) fxUnlock(u.icon); }
     if ((u.kind === 'combo' || u.kind === 'master') && !tipSeen('codex')) setTimeout(() => { if (game.state === 'gameover' || tipSeen('codex')) return; markTip('codex'); toast(TIPS.codex); }, 1700);
     if (u.kind === 'perk' && mw) toast(`🏆 ${u.name} mastered! ${mw.name} will be offered next`);
     afterPick();
@@ -1102,6 +1104,7 @@ function editionTip(id) {
 // Effects helpers
 // ======================================================================
 function shake(a) { if (settings.motion) game.trauma = Math.min(1, game.trauma + a); }
+fxBind({ shake });
 // Effect budget: big moments (boss, Masterworks, deaths) always show; routine flashes are capped
 // so a screen full of perks doesn't drown the player in bloom.
 function addLight(x, y, r, life, color = null, big = false) {
@@ -1512,6 +1515,7 @@ function inkSplash(e) {
   }
   burst(e.x, e.y, 7, [PLAYER.ink, PLAYER.inkRim], 130, 0.4);
   rings.push({ x: e.x, y: e.y, r: 4, max: SPLASH_RADIUS, speed: SPLASH_RADIUS * 6, friendly: true, life: 1, faint: true, color: '154,107,255' });
+  if (FX) fxInkSplash(e.x, e.y, SPLASH_RADIUS);
 }
 
 /** Per-enemy status tick (called from updateEnemies only for enemies that have a status). */
@@ -2079,6 +2083,7 @@ function shelfBurstAt(b, x, y, bounce = false) {
     r = Math.min(CROSS_MAX_R, Math.round(r * 1.5));
   }
   inkBurst(x, y, r, stats.damage * stats.burstMult, '#ffb86b');
+  if (FX) fxShelf(x, y, r);
 }
 
 function updateBooks(dt) {
@@ -2123,6 +2128,7 @@ function updateBooks(dt) {
           const t = nearestEnemy(b.x, b.y, 700);
           if (t) { const sp = Math.hypot(b.vx, b.vy), a = Math.atan2(t.y - b.y, t.x - b.x); b.vx = Math.cos(a) * sp; b.vy = Math.sin(a) * sp; b.hit.clear(); }
         }
+        if (FX) fxBounce(b);
         if (stats.bounceBurst) shelfBurstAt(b, b.x, b.y, true);
         sound.play('ping');
       } else {
@@ -2289,6 +2295,7 @@ function updatePickups(dt) {
 
 function updateParticles(dt) {
   updateHitFx(dt);
+  if (FX) fxUpdate(dt);
   for (let i = particles.length - 1; i >= 0; i--) {
     const q = particles[i];
     q.life -= dt;
@@ -2428,6 +2435,7 @@ if (DEBUG) {
     get choices() { return currentChoices; }, get doors() { return currentDoors; },
     setBotInput: (mv) => { botInput = mv; }, drive: (on) => { botDrive = !!on; if (!on) botInput = null; },
     stepN: (n) => { for (let i = 0; i < n; i++) step(STEP); },
+    fxTest: { fxShelf, fxBounce, fxInkSplash, fxUnlock },   // v1.28.0 QA: trigger the ?fx=new effects on demand
     pickCard: (i) => { cardsArmedAt = 0; document.querySelectorAll('#cards .card')[i]?.click(); },
     pickDoor: (id) => { cardsArmedAt = 0; chooseDoor(id); },
     maybeNudge: (won, secs) => maybeNudge(won, secs), isStandalone,

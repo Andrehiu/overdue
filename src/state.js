@@ -17,6 +17,7 @@ export const ctx = canvas.getContext('2d');
 export const stage = document.getElementById('stage');
 export const $ = (s) => document.querySelector(s);
 export const DEBUG = new URLSearchParams(location.search).has('debug');
+export const FX_NEW = new URLSearchParams(location.search).get('fx') === 'new';   // v1.28.0 effects prototype; off = today's look
 export const loadJSON = (k) => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch { return {}; } };
 export const saveJSON = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage blocked */ } };
 export const SETTINGS_KEY = 'overdue.settings.v1';
