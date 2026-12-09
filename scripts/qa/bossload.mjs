@@ -16,8 +16,9 @@ export const BOSS_CASES = [
 export const FRAME_MS = 1000 / 60;
 const BAND = [[0.70, 1], [0.37, 0.66], [0.25, 0.33]];   // the boss is held inside one phase band per sample (no phase flips, no death)
 
-const SETUP = ({ mode, wing, room }) => {
+const SETUP = ({ mode, wing, room, grants = [] }) => {
   const O = __overdue; O.unlockAll(); O.startRun(mode, wing); O.startWave(room); O.god(); O.drive(true);
+  for (const g of grants) O.grant(g);   // v1.28.0: optional stacked build for a case
   const seen = new Set();
   for (let i = 0; i < 120 * 12 && !(O.game.state !== 'playing' && i > 600); i++) { O.stepN(1); for (const e of O.enemies) if (e.type !== 'boss' && !e.dead) seen.add(e.type); }
   window.__bl = { types: [...seen].filter((t) => t !== 'cat' && t !== 'boat'), n: 0 };

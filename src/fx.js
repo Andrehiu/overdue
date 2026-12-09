@@ -123,7 +123,7 @@ export function fxDrawWorld(ctx) {
 export function fxDrawTop(ctx) {
   if (!unlock) return;
   const k = unlock.t / 0.6, c = calm();
-  if (!c) { ctx.globalAlpha = 1 - k; ctx.strokeStyle = PLAYER.ribbon; ctx.lineWidth = 4 * (1 - k) + 1; ctx.beginPath(); ctx.arc(player.x, player.y, 12 + 40 * k, 0, TAU); ctx.stroke(); }
+  if (!c) { ctx.globalAlpha = 1 - k; ctx.strokeStyle = PLAYER.ribbon; ctx.lineWidth = 7 * (1 - k) + 1.5; ctx.beginPath(); ctx.arc(player.x, player.y, 14 + 46 * k, 0, TAU); ctx.stroke(); }
   const pop = c ? 1 : k < 0.25 ? 0.5 + 2 * (k / 0.25) * 0.6 : 1.1 - 0.1 * ((k - 0.25) / 0.75), y = player.y - 34 - (c ? 0 : 14 * k);
   ctx.globalAlpha = k < 0.7 ? 1 : 1 - (k - 0.7) / 0.3;
   ctx.font = `${Math.round(26 * pop)}px system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff';
