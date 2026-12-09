@@ -9,6 +9,7 @@ import { WINGS, roomsIn, SURVIVE_SECONDS } from './story.js';
 import { themeFor, plankL } from './themes.js';
 import { isWaterType } from './water-enemies.js';
 import { shadowK, drawWorms, drawEnemy as drawArtEnemy, drawHarbourmaster, puddleSprite, PUDDLE_HALF } from './enemy-art.js';
+import { FX, fxDrawFloor, fxDrawWorld, fxDrawTop, fxInked, fxStreak } from './fx.js';
 import { PLAYER } from './palette.js';
 import { tethered, TETHER, PUDDLE, stampProgress, STAMP, stampWarn } from './editions.js';
 import { HM, wallPages } from './harbour.js';
@@ -317,11 +318,12 @@ export function render() {
   for (const t of telegraphs) drawTelegraph(t);
   for (const k of pickups) drawPickup(k);
   for (const s of puddles) drawPuddle(s);   // floor decals: under every enemy, the player and the lighting (v1.22.0)
+  if (FX) fxDrawFloor(ctx);
   for (const e of enemies) { if (isWaterType(e.type)) continue; const k = shadowK(e); ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(e.x + 2, e.y + e.r * 0.8, e.r * 0.75 * k, e.r * 0.32 * k, 0, 0, TAU); ctx.fill(); }
   drawWorms(ctx, enemies);
   for (let i = enemies.length - 1; i >= 0; i--) drawEnemy(enemies[i]);
-  if (stats.ink || stats.chill || stats.staticChance) for (const e of enemies) if (e.inkT > 0 || e.chillT > 0 || e.frozenT > 0 || e.staticT > 0) drawStatus(e);   // only runs with a status perk
-  for (const b of books) drawThrownBook(b);
+  if (stats.ink || stats.chill || stats.staticChance) for (const e of enemies) if (e.inkT > 0 || e.chillT > 0 || e.frozenT > 0 || e.staticT > 0) { drawStatus(e); if (FX && e.inkT > 0) fxInked(ctx, e); }   // only runs with a status perk
+  for (const b of books) { if (FX) fxStreak(ctx, b); drawThrownBook(b); }
   if (game.state !== 'title' && game.state !== 'gameover' && !(game.state === 'dying' && game.deathT < 1.5)) {
     orbiterPositions().forEach((o, k) => { if (orbitRest[k] > 0) ctx.globalAlpha = 0.4; drawBook(o.x, o.y, o.a * 2, PLAYER.orbit, ORBIT_SCALE); ctx.globalAlpha = 1; });
     drawPlayer();
@@ -332,9 +334,11 @@ export function render() {
   for (const g of rings) drawRing(g);
   if (zaps.length) drawZaps();
   drawParticles();
+  if (FX) fxDrawWorld(ctx);
 
   if (settings.lights) renderLights();
   if (player.trail.length) drawDashTrail();
+  if (FX) fxDrawTop(ctx);
   if (settings.lights && settings.motion && game.state !== 'gameover') drawMotes();   // above the dark overlay: they sit in the lamp pools
   // Damp puddles are on the floor layer (drawn before the enemies); Bound Together tethers are hazards, so above the dark overlay like the stamps
   for (const e of enemies) if (e.lead && tethered(e)) drawTether(e, e.mate);
