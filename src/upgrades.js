@@ -294,6 +294,10 @@ export function partnerBias(u, owned = {}) {
   return hit ? PARTNER_BIAS : 1;
 }
 
+/** A perk you own below max is offered more, indexed by owned level (0/3, 1/3, 2/3), so more runs reach a Masterwork. Cursed books are exempt. */
+export const OWNED_BIAS = [1, 2.5, 4];
+export const ownedBias = (u, owned = {}) => (u.kind === 'perk' ? OWNED_BIAS[owned[u.id] || 0] ?? 1 : 1);
+
 /**
  * Draw `n` distinct perks. An unlocked combo always takes the first slot;
  * the rest are weighted by rarity. `ctx.lights` = whether dynamic lighting is on.
@@ -307,7 +311,7 @@ export function rollUpgrades(rng, owned = {}, n = 3, ctx = {}) {
     && !(u.needsLights && ctx.lights === false) && !banned.has(u.id) && !exclude.has(u.id)
     && !(ctx.noCursed && u.kind === 'cursed'));   // v1.16.4: free perks are never cursed books
   while (out.length < n && pool.length) {
-    const pick = rng.weighted(pool.map((u) => ({ u, w: u.weight * partnerBias(u, owned) * (ctx.weightMult ? ctx.weightMult(u) : 1) })), 'w').u;
+    const pick = rng.weighted(pool.map((u) => ({ u, w: u.weight * partnerBias(u, owned) * ownedBias(u, owned) * (ctx.weightMult ? ctx.weightMult(u) : 1) })), 'w').u;
     out.push(pick);
     pool.splice(pool.indexOf(pick), 1);
   }
