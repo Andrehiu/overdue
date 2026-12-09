@@ -3,16 +3,6 @@
 The only list of things a real phone must confirm. Rules: `docs/planner.md` → Phone checks.
 The owner gets one pass at a time (≤ 6 items) and replies "all ok" or the numbers that failed.
 
-## Pass 4 (live v1.27.0; ask first: it covers the release you'll play next)
-| # | Where | Look at | Bad looks like | From |
-|---|---|---|---|---|
-| 1 | Story wing 1, clear room 4 (elite) with 2 hearts | "Full heal" / "+1 max heart" cards, then perk pick | A heart added without choosing, or one tap takes both | 1.27.0 |
-| 2 | Any perk pick | Tag, gain, goal line, dots at arm's length | Text cut off or too small; can't tell where a card leads | 1.27.0 |
-| 3 | Your existing save after updating | Codex and Settings → Share stats | Empty screen, crash, or the Codex count drops with no reason | 1.27.0 |
-| 4 | Story run with Head Start (Renovation) | Pick screen(s) before room 1 | Stuck after the last pick, or the game starts before you pick | 1.27.0 |
-| 5 | 3 runs, different builds | By room 3, do you know your build? Do picks change how you play? | Perks feel the same as before | 1.27.0 |
-| 6 | Wing 7 | Difficulty | Much too easy now (bot clear % roughly doubled) | 1.27.0 |
-
 ## Pass 1 (asked 2026-12-07; covers live v1.25.0) ~5 min
 | # | Where | Look at | Bad looks like | From |
 |---|---|---|---|---|
@@ -43,3 +33,4 @@ Player ring, bob and dash trail checks from 1.24/1.25 are folded into #1–2 (1.
 
 ## Done
 (none recorded before 2026-12-07)
+| Pass 4 (v1.27.0 deeper perks: heal-or-heart, cards, old save, Head Start, build feel, wing 7) | 2026-12-09 | owner: all ok |
