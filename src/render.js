@@ -1,6 +1,6 @@
 // Rendering: the background, lighting, every draw* function, the HUD and touch controls. Reads state.js; changes nothing in the game.
 // Split out of main.js in v1.24.1 with no behaviour change.
-import { fps, game, arena, ctx, settings, player, stats, books, hazards, enemies, rings, telegraphs, flashes, wingDef, viewScale, dpr, canvas, pickups, puddles, orbiterPositions, orbitRest, ORBIT_SCALE, cats, zaps, stamps, texts, uiK, touch, mouse, BOSS_TRANS, short, particles, isStory, UW, comboMult, spawnQueue, isSurvive, btnDash, btnShhh, UH, DEBUG, HITFX } from './state.js';
+import { fps, game, arena, ctx, settings, player, stats, books, hazards, enemies, rings, telegraphs, flashes, wingDef, viewScale, dpr, canvas, pickups, puddles, orbiterPositions, orbitRest, ORBIT_SCALE, cats, zaps, stamps, texts, uiK, touch, mouse, BOSS_TRANS, short, particles, isStory, UW, comboMult, spawnQueue, isSurvive, btnDash, btnShhh, UH, DEBUG, HITFX, PERF, LIGHTRES, stress } from './state.js';
 import { W, H, SAFE, CELL, COLS, ROWS, areaK, PORTRAIT } from './arena.js';
 import { planProps, drawProp } from './props.js';
 import { studCount, heartsView, HEART_ROW } from './courier.js';
@@ -234,8 +234,8 @@ export function resetLights() {
   lightCanvas.width = W * LS; lightCanvas.height = H * LS;
 }
 
-// Light layer: darkness with "holes" punched by light sprites (destination-out), at half resolution.
-const LS = 0.5;
+// Light layer: darkness with "holes" punched by light sprites (destination-out), at half resolution (?lightres= overrides it, measurement only).
+const LS = LIGHTRES || 0.5;
 const lightCanvas = document.createElement('canvas');
 lightCanvas.width = W * LS; lightCanvas.height = H * LS;
 const lctx = lightCanvas.getContext('2d');
@@ -324,6 +324,7 @@ export function render() {
   for (let i = enemies.length - 1; i >= 0; i--) drawEnemy(enemies[i]);
   if (stats.ink || stats.chill || stats.staticChance) for (const e of enemies) if (e.inkT > 0 || e.chillT > 0 || e.frozenT > 0 || e.staticT > 0) { drawStatus(e); if (FX && e.inkT > 0) fxInked(ctx, e); }   // only runs with a status perk
   for (const b of books) { if (FX) fxStreak(ctx, b); drawThrownBook(b); }
+  if (PERF) for (const b of stress.books) drawThrownBook(b);   // ?perf=1 stress (v1.28.2)
   if (game.state !== 'title' && game.state !== 'gameover' && !(game.state === 'dying' && game.deathT < 1.5)) {
     orbiterPositions().forEach((o, k) => { if (orbitRest[k] > 0) ctx.globalAlpha = 0.4; drawBook(o.x, o.y, o.a * 2, PLAYER.orbit, ORBIT_SCALE); ctx.globalAlpha = 1; });
     drawPlayer();
@@ -334,6 +335,7 @@ export function render() {
   for (const g of rings) drawRing(g);
   if (zaps.length) drawZaps();
   drawParticles();
+  if (PERF) drawParticleList(stress.parts);
   if (FX) fxDrawWorld(ctx);
 
   if (settings.lights) renderLights();
@@ -667,7 +669,10 @@ function drawRing(g) {
 
 function drawParticles() {
   drawHitFx();
-  for (const q of particles) {
+  drawParticleList(particles);
+}
+function drawParticleList(list) {
+  for (const q of list) {
     ctx.globalAlpha = clamp(q.life / q.max, 0, 1);
     ctx.fillStyle = q.color;
     if (q.shape === 'circ') { ctx.beginPath(); ctx.arc(q.x, q.y, q.size * (q.life / q.max), 0, TAU); ctx.fill(); }
