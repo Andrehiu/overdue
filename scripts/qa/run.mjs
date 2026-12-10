@@ -1621,6 +1621,48 @@ async function dressingFlow() {   // v1.26.0: Book Courier, HUD hearts, Act II w
   record('dressing', 'HUD hearts clear a 47 px left safe-area inset and are ≥ 14 css px tall (iPhone 13 landscape)', sa.errors.length === 0 && sa.leftCss >= 46.5 && sa.heartHeightCss >= 14, JSON.stringify(sa));
   return record.list;
 }
+async function perfMeterFlow() {   // v1.28.2: ?perf=1 overlay + stress slider fit the phone; no params = no overlay; ?dpr and ?lightres apply
+  const record = recorder();
+  const base = URL0.split('?')[0];
+  const cases = [['iphone-13', devices['iPhone 13 landscape']], ['iphone-se', devices['iPhone SE landscape']], ['ipad', devices['iPad Pro 11 landscape']]];
+  for (const [name, dev] of cases) {
+    const ctx = await browser.newContext(dev);
+    const page = await ctx.newPage();
+    const errs = [];
+    page.on('pageerror', (e) => errs.push(e.message));
+    page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
+    await page.goto(`${base}?debug=1&perf=1&dpr=1.5&lightres=0.35`); await page.waitForFunction(() => window.__overdue); await installTiming(page);
+    await page.evaluate(() => { const O = __overdue; O.startRun('story', 1); O.god(); O.drive(false); });
+    await page.waitForFunction(() => document.getElementById('perfBox')?.firstChild.textContent.includes('Dropped'));   // the meter has painted at least once
+    await page.evaluate(() => { __overdue.stress.n = 150; const r = document.querySelector('#perfBox input'); r.value = '150'; r.dispatchEvent(new Event('input')); });
+    await page.waitForFunction(() => __overdue.stress.books.length === 150 && __overdue.stress.parts.length === 150);
+    const r = await page.evaluate(() => {
+      const q = (el) => { const b = el.getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom, w: b.width, h: b.height }; };
+      const box = q(document.getElementById('perfBox')), slider = q(document.querySelector('#perfBox input'));
+      const hit = (a, b) => a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t;
+      const others = ['btnPause', 'btnDash', 'btnShhh'].map((id) => [id, q(document.getElementById(id))]);
+      const fs = parseFloat(getComputedStyle(document.querySelector('#perfBox div div')).fontSize);
+      const U = __overdue.ui();
+      return { box, slider, fs, text: document.querySelector('#perfBox div div').textContent, overlaps: others.filter(([, o]) => o.w && hit(box, o)).map(([id]) => id), inside: box.l >= 0 && box.t >= 0 && box.r <= innerWidth && box.b <= innerHeight, heartsRight: 24 + 5 * 28 * Math.min(U.viewScale * U.UW / U.W, 1.6), dpr: U.dpr, canvasW: document.getElementById('game').width, stageW: document.getElementById('stage').getBoundingClientRect().width };
+    });
+    // the hearts row (5 hearts at the wing-1 start) is ~166 canvas px wide from the left safe edge: the box must start to its right
+    record('perfmeter', `${name}: overlay readable (>= 13 px), inside the screen, clear of pause / DASH / SHHH and the hearts; slider >= 30 px tall`,
+      r.fs >= 13 && r.inside && r.overlaps.length === 0 && r.box.l > r.heartsRight + 8 && r.slider.h >= 30, JSON.stringify({ fs: r.fs, box: r.box, overlaps: r.overlaps, heartsRight: Math.round(r.heartsRight), sliderH: r.slider.h }));
+    record('perfmeter', `${name}: ?dpr=1.5 sets the canvas pixel ratio, the meter shows plain-words lines`, r.dpr === 1.5 && r.text.includes(' fps · ') && r.text.includes('Pixels 1.5x · light 0.35'), `${r.dpr} · ${JSON.stringify(r.text.slice(0, 40))}`);
+    await page.screenshot({ path: join(OUT, `perf-meter-${name}.png`) });
+    await page.evaluate(() => { __overdue.stress.n = 0; });
+    record('perfmeter', `${name}: no page or console errors with ?perf=1&dpr=1.5&lightres=0.35`, errs.length === 0, errs.join('; '));
+    await ctx.close();
+  }
+  // No params: nothing extra exists and the canvas ratio is the old rule (min(2, devicePixelRatio))
+  const ctx = await browser.newContext(devices['iPhone 13 landscape']);
+  const page = await ctx.newPage();
+  await page.goto(`${base}?debug=1`); await page.waitForFunction(() => window.__overdue);
+  const d = await page.evaluate(() => ({ box: !!document.getElementById('perfBox'), dpr: __overdue.ui().dpr, want: Math.min(2, window.devicePixelRatio || 1), n: __overdue.stress.n }));
+  record('perfmeter', 'no params: no overlay element, canvas ratio = min(2, devicePixelRatio), stress off', !d.box && d.dpr === d.want && d.n === 0, JSON.stringify(d));
+  await ctx.close();
+  return record.list;
+}
 async function endScreenEdgeFlow() {   // v1.26.3: the end-of-run button row never clips (iPad cleared screen lost the left edge of its first button)
   const record = recorder();
   const { WINGS } = await import(pathToFileURL(join(ROOT, 'src/story.js')).href);
@@ -2194,6 +2236,7 @@ async function basicsFlow() {
   if (want('atmosphere')) tasks.push(() => atmosphereFlow());
   if (want('dressing')) tasks.push(() => dressingFlow());
   if (want('endscreen')) tasks.push(() => endScreenEdgeFlow());
+  if (want('perfmeter')) tasks.push(() => perfMeterFlow());
   if (want('newplayer')) for (const [name, opts] of TARGETS) tasks.push(() => newPlayerFlow(name, opts));
   if (want('newperks')) tasks.push(() => newPerksFlow(...TARGETS[0]));
   if (want('deeperperks')) for (const [name, opts] of TARGETS) tasks.push(() => deeperPerksFlow(name, opts));
