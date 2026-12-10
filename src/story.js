@@ -113,7 +113,8 @@ export const roomKind = (wing, room) => (room === bossRoom(wing) ? 'boss' : room
  */
 // v1.14.0: enemy HP per wing used to compound 1 + 0.22w with the budget (wing 8 needed ~6x the damage per second of wing 1).
 // The first two steps stay as they were; later wings climb more gently so the late game is reachable. Never decreases.
-export const HP_EARLY_STEP = 0.22, HP_LATE_STEP = 0.05;
+// v1.28.1: late step 0.05 -> 0.08 (wing 7 +7% HP, wing 10 +12%, wing 16 +22%) after 1.27.x perks made the late wings too easy. Wings 1-2 unchanged.
+export const HP_EARLY_STEP = 0.22, HP_LATE_STEP = 0.08;
 export const BUDGET_EARLY_STEP = 0.08, BUDGET_LATE_STEP = 0.05;
 export const wingBudget = (w) => 1 + BUDGET_EARLY_STEP * Math.min(w, 2) + BUDGET_LATE_STEP * Math.max(0, w - 2);
 export const wingHp = (w) => 1 + HP_EARLY_STEP * Math.min(w, 2) + HP_LATE_STEP * Math.max(0, w - 2);

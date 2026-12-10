@@ -57,7 +57,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/screens.js` | 559 | DOM screens: menus, settings, Renovations shop, story map, backup codes, leaderboard, game over. |
 | `src/state.js` | 134 | Shared game state: the world (game, player, arena, entity lists), the canvas handles and the saved-data stores. |
 | `src/status.js` | 146 | Status effects (v1.15.0 part A): ink, chill, static + Pop-up Book maths. Pure module (no DOM), unit-tested. |
-| `src/story.js` | 214 | Story mode: handmade library wings (7 rooms each in Act I, 9 in Act II), unlocked in order. Pure module (no DOM) so it is unit-tested. |
+| `src/story.js` | 215 | Story mode: handmade library wings (7 rooms each in Act I, 9 in Act II), unlocked in order. Pure module (no DOM) so it is unit-tested. |
 | `src/themes.js` | 60 | Act themes (v1.16.0): one object per act, read by buildBackground() and the lamp glow in main.js. |
 | `src/upgrades.js` | 396 | Perks offered between waves. Pure data + a seeded roller (no DOM), so it is unit-tested. |
 | `src/util.js` | 132 | Small, dependency-free helpers shared by the game and its unit tests. |
@@ -88,7 +88,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/rooms.test.js` | 69 | Rooms +20% (v1.14.0): story grids are bigger, endless keeps the legacy grid, every shape stays valid at the new sizes. |
 | `test/runlog.test.js` | 70 | Run log (v1.14.0): record build, ring buffer, Share stats code. Pure rules, no DOM. |
 | `test/status.test.js` | 200 | Status effects (v1.15.0 part A): freeze rule, boss immunity, chain rule, proc scaling, ink/chill/zap maths. Pure, no DOM. |
-| `test/story-meta.test.js` | 375 | Story wings (C) + late-fee Renovations (A): pure rules, no DOM. |
+| `test/story-meta.test.js` | 385 | Story wings (C) + late-fee Renovations (A): pure rules, no DOM. |
 | `test/water-enemies.test.js` | 153 | Act II water enemies (v1.16.0 part B): eel surface/dive timer, boat drop cadence, spawn and movement only on water, endless/Act I untouched. Pure rules, no DOM. |
 | `test/water-rooms.test.js` | 48 | v1.17.1: water rooms leave room to dodge: >= 55% of cells walkable (shelves included), every walkway >= 3 cells wide. |
 | `scripts/qa/run.mjs` | 2392 | OVERDUE! QA suite: `npm run qa` (full) or `npm run qa -- --ci` (relaxed perf thresholds for slow CI runners). |
@@ -221,7 +221,7 @@ STATUS_SOURCES:25 · isStatusSource:26 · PROC_SOURCES:28 · canProc:29 · clamp
 
 ## src/story.js
 
-roomsIn:21 · eliteRoom:22 · bossRoom:23 · CURVE:29 · CURVE_ACT2:31 · curveRoom:32 · SURVIVE_CHUNKS:40 · SURVIVE_ROOMS:41 · roomGoal:43 · WINGS:49 · actOf:105 · roomKind:108 · wingBudget:118 · wingHp:119 · rawGap:125 · easeGap:129 · difficulty:130 · threat:159 · composeRoom:164 · layoutSeed:188 · forcedRoom:190 · roomShape:196 · roomReward:208 · firstClearBonus:213
+roomsIn:21 · eliteRoom:22 · bossRoom:23 · CURVE:29 · CURVE_ACT2:31 · curveRoom:32 · SURVIVE_CHUNKS:40 · SURVIVE_ROOMS:41 · roomGoal:43 · WINGS:49 · actOf:105 · roomKind:108 · wingBudget:119 · wingHp:120 · rawGap:126 · easeGap:130 · difficulty:131 · threat:160 · composeRoom:165 · layoutSeed:189 · forcedRoom:191 · roomShape:197 · roomReward:209 · firstClearBonus:214
 
 ## src/themes.js
 
@@ -560,6 +560,7 @@ ENEMY_TYPES:5 · isBossWave:16 · baseBudget:19 · waveBudget:21 · composeWave:
 - 327: even the worst door route (cheapest door every time) still affords the cheapest Renovation by the room after the elite room
 - 352: every wing has an intro, taunt and cleared line, each 1-80 characters
 - 359: saves: an Act II best of 7 (the 1.16.0 boss) stays cleared with wing 12 unlocked; best clamps per wing (7 in Act I, 9 in Act II)
+- 376: v1.28.1 late ramp: wings 1-2 HP unchanged, wing 7+ HP higher than v1.28.0
 
 ## test/water-enemies.test.js
 

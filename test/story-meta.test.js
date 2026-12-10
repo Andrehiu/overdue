@@ -372,3 +372,13 @@ test('saves: an Act II best of 7 (the 1.16.0 boss) stays cleared with wing 12 un
   const r2 = recordRun(p, { fines: 10, mode: 'story', wing: 2, room: 9, cleared: false });
   assert.equal(r2.progress.best[2], 7);
 });
+
+test('v1.28.1 late ramp: wings 1-2 HP unchanged, wing 7+ HP higher than v1.28.0', async () => {
+  const { wingHp, difficulty, bossRoom } = await load('story');
+  // v1.28.0 curve: HP_LATE_STEP was 0.05. Wing index is 0-based inside wingHp (wing 7 -> 6).
+  const v1280 = (w) => 1 + 0.22 * Math.min(w, 2) + 0.05 * Math.max(0, w - 2);
+  for (const w of [0, 1, 2]) assert.equal(wingHp(w), v1280(w), `wingHp(${w}) unchanged`);
+  for (const w of [6, 9, 15]) assert.ok(wingHp(w) > v1280(w), `wingHp(${w}) is higher`);
+  assert.ok(difficulty(7, 1).hpMult > v1280(6) * 0.95, 'wing 7 room 1 HP above v1.28.0');
+  assert.ok(difficulty(7, bossRoom(7)).bossHp > Math.round(330 * 0.95 * v1280(6) * (1 + 0.08 * 6)), 'wing 7 boss HP above v1.28.0');
+});
