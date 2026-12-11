@@ -785,7 +785,7 @@ async function menusFlow(name, opts) {
     {
       const hidden = await page.evaluate(() => { __overdue.setProgress({ fines: 1000, unlocked: 1, best: { 1: 3 }, cleared: [] }); return { row: !document.getElementById('bagRow') || document.getElementById('bagRow').hidden }; });
       record(area, 'v1.18.0: bag hidden before wing 1 is cleared', hidden.row);
-      await page.evaluate(() => { __overdue.setProgress({ fines: 1000, lifetime: 1000, unlocked: 2, best: { 1: 7 }, cleared: [1], kits: { cart: true, badge: true, coat: true }, straps: 1, bag: ['cart'] }); localStorage.setItem('overdue.tips.v1', JSON.stringify({ seen: ['a2hs-off', 'whatsnew-1.27.0'] })); });
+      await page.evaluate(() => { __overdue.setProgress({ fines: 1000, lifetime: 1000, unlocked: 2, best: { 1: 7 }, cleared: [1], kits: { cart: true, badge: true, coat: true }, straps: 1, bag: ['cart'] }); localStorage.setItem('overdue.tips.v1', JSON.stringify({ seen: ['a2hs-off', 'whatsnew-1.29.0'] })); });
       await page.reload(); await page.waitForTimeout(2200);
       const card = await page.evaluate(() => { const c = document.getElementById('bagUnlock'); const r = c.querySelector('.nudge-card').getBoundingClientRect(); return { shown: !c.hidden, text: c.textContent, inside: r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth }; });
       record(area, 'v1.18.0: one-time "Book Bag unlocked" card shows, fits the screen', card.shown && /pack one kit/i.test(card.text) && card.inside, card.text.slice(0, 50));
@@ -941,7 +941,7 @@ async function portraitRotatedFlow(label, device, port) {
     record(area, 'portrait: title logo inside the stage', t.logo);
     // v1.18.0 Book Bag in the rotated-portrait mode: real touch taps buy a kit and pack a slot, everything inside the stage
     {
-      await page.evaluate(() => { __overdue.setProgress({ fines: 1000, lifetime: 1000, unlocked: 2, best: { 1: 7 }, cleared: [1], kits: { cart: true, badge: true }, straps: 1, bag: ['cart'] }); localStorage.setItem('overdue.tips.v1', JSON.stringify({ seen: ['a2hs-off', 'bag-unlock', 'whatsnew-1.27.0'] })); });
+      await page.evaluate(() => { __overdue.setProgress({ fines: 1000, lifetime: 1000, unlocked: 2, best: { 1: 7 }, cleared: [1], kits: { cart: true, badge: true }, straps: 1, bag: ['cart'] }); localStorage.setItem('overdue.tips.v1', JSON.stringify({ seen: ['a2hs-off', 'bag-unlock', 'whatsnew-1.29.0'] })); });
       await page.reload(); await page.waitForTimeout(900);
       const inStage = (sel) => page.evaluate((sel) => { const st = document.getElementById('stage').getBoundingClientRect(); return [...document.querySelectorAll(sel)].filter((e) => e.offsetParent).every((e) => { const r = e.getBoundingClientRect(); return r.left >= st.left - 1 && r.right <= st.right + 1 && r.top >= st.top - 1 && r.bottom <= st.bottom + 1; }); }, sel);
       await tap('#title [data-act=shop]'); await page.waitForTimeout(350);
@@ -1343,6 +1343,85 @@ async function harbourFlow(name, opts) {
   await ctx.close();
   return record.list;
 }
+// ---------------------------------------------------------------- v1.29.0: room events (Late return thief, Book drop). Shots + squint copies land in qa-report/events/
+async function eventsFlow(name, opts) {
+  const record = recorder(); const area = 'events', dir = join(OUT, 'events');
+  await mkdir(dir, { recursive: true });
+  const ctx = await browser.newContext({ ...opts, deviceScaleFactor: 2 });
+  const page = await ctx.newPage();
+  const errs = [];
+  page.on('pageerror', (e) => errs.push(e.message)); page.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
+  await page.goto(URL0); await page.waitForFunction(() => window.__overdue);
+  await installTiming(page);
+  const snap = async (tag) => {   // normal shot, plus a "squint" copy (blurred, as seen at arm's length)
+    await page.screenshot({ path: join(dir, `${name}-${tag}.png`) });
+    await page.evaluate(() => { document.documentElement.style.filter = 'blur(3px)'; });
+    await page.screenshot({ path: join(dir, `${name}-${tag}-squint.png`) });
+    await page.evaluate(() => { document.documentElement.style.filter = ''; });
+  };
+  const begin = (kind, light) => page.evaluate(([kind, light]) => { const O = __overdue; O.freeze(true); O.unlockAll(); O.setSetting('lights', light); O.startRun('story', 3); O.god(); O.forceEvent(kind); O.startWave(3); O.god(); window.__calm(true); window.__f0 = O.game.fines; }, [kind, light]);
+  const hit = () => page.evaluate(() => { const O = __overdue, th = O.event.th; O.books.push({ x: th.x, y: th.y, vx: 0, vy: 0, r: 6, life: 2, age: 0, rot: 0, spin: 0, hit: new Set(), pierce: 0, bounces: 0, wraps: 0, dmgMult: 1, fall: 1, color: '#fff' }); O.stepN(1); return th.hp; });
+  for (const light of [true, false]) {
+    const tag = light ? 'dark' : 'lit';
+    // ---- thief
+    await begin('thief', light);
+    const b = await page.evaluate(() => ({ t: __overdue.game.banner, sub: __overdue.game.bannerSub }));
+    record(area, `${name}/${tag}: banner names the event (Late return)`, b.sub === '📚 Late return! Catch the thief', JSON.stringify(b));
+    const used = await page.evaluate(() => window.__stepUntil((O) => O.event.th, 120 * 4));
+    record(area, `${name}/${tag}: thief appears about 3 s in, outside the enemy list`, used >= 120 * 2.8 && used <= 120 * 3.3 && (await page.evaluate(() => !__overdue.enemies.some((e) => e.type === 'thief'))), `${(used / 120).toFixed(2)} s`);
+    await page.evaluate(() => { const O = __overdue; O.killAll(); O.stepN(120); });
+    await snap(`thief-${tag}`);
+    const held = await page.evaluate(() => { const O = __overdue, th = O.event.th, sp = Math.hypot(th.pvx, th.pvy); O.stepN(120 * 3); return { state: O.game.state, left: O.event.th.t, hp: th.hp, sp, base: O.stats.speed }; });
+    record(area, `${name}/${tag}: the room stays open while the thief runs (nothing else left)`, held.state === 'playing' && held.hp === 3, JSON.stringify(held));
+    const speedOk = await page.evaluate(() => { const O = __overdue, th = O.event.th; let best = 0; for (let i = 0; i < 120; i++) { O.stepN(1); best = Math.max(best, Math.hypot(th.pvx, th.pvy)); } return best / O.stats.speed; });
+    record(area, `${name}/${tag}: thief runs at about 1.4x the player's speed`, speedOk > 1.35 && speedOk < 1.45, speedOk.toFixed(3));
+    const where = await page.evaluate(() => { const O = __overdue, th = O.event.th; let bad = 0; for (let i = 0; i < 120 * 3 && !O.event.done; i++) { O.stepN(1); const f = (x, y) => (x > 0.82 * O.W && y > 0.62 * O.H) || (x < 0.27 * O.W && y < 0.3 * O.H); if (f(th.x, th.y) || O.isSolid(th.x, th.y)) bad++; } return bad; });
+    record(area, `${name}/${tag}: thief never stands in a shelf or under the buttons / hearts`, where === 0, `${where} bad steps`);
+    const e1 = await page.evaluate(() => { const O = __overdue; window.__stepUntil((o) => o.game.state === 'waveclear', 120 * 14); return { escaped: O.event.entry.o, caught: O.event.caught, state: O.game.state, gain: O.game.fines - window.__f0, th: O.event.th && O.event.th.t }; });
+    record(area, `${name}/${tag}: thief escapes at 10 s, the room then clears, run log says escaped`, e1.state === 'waveclear' && e1.escaped === 'escaped' && !e1.caught && e1.th >= 10, JSON.stringify(e1));
+    // caught by three book hits (the third is a piercing book, which keeps flying)
+    await begin('thief', light);
+    await page.evaluate(() => window.__stepUntil((O) => O.event.th, 120 * 4)); await page.evaluate(() => __overdue.killAll());
+    const h = [await hit(), await hit()];
+    const pierce = await page.evaluate(() => { const O = __overdue, th = O.event.th; const pb = { x: th.x, y: th.y, vx: 0, vy: 0, r: 6, life: 2, age: 0, rot: 0, spin: 0, hit: new Set(), pierce: 1, bounces: 0, wraps: 0, dmgMult: 1, fall: 1, color: '#fff' }; O.books.push(pb); O.stepN(1); return { hp: th.hp, stillFlying: O.books.includes(pb) }; });
+    await snap(`thief-caught-${tag}`);
+    record(area, `${name}/${tag}: three book hits catch the thief (pierce counts, the piercing book flies on)`, h[0] === 2 && h[1] === 1 && pierce.hp === 0 && pierce.stillFlying === true, JSON.stringify({ h, pierce }));
+    const e3 = await page.evaluate(() => { const O = __overdue; window.__stepUntil((o) => o.game.state === 'waveclear', 120 * 4); return { gain: O.game.fines - window.__f0, logged: O.event.entry.o, caught: O.event.caught }; });
+    record(area, `${name}/${tag}: caught thief pays x3 fines for the room and is logged`, e3.caught && e3.logged === 'caught' && Math.abs(e3.gain - 3 * e1.gain) <= 1, JSON.stringify({ e1: e1.gain, e3 }));
+    // ---- book drop
+    await begin('drop', light);
+    const fell = await page.evaluate(() => window.__stepUntil((O) => O.pickupsList().some((p) => p.type === 'goldbook'), 120 * 3));
+    record(area, `${name}/${tag}: banner names the event and the first golden book falls about 2 s in`, (await page.evaluate(() => __overdue.game.bannerSub)) === '✨ Book drop! Grab 5 golden books' && fell >= 120 * 1.9 && fell <= 120 * 2.2, `${(fell / 120).toFixed(2)} s`);
+    await page.evaluate(() => { const O = __overdue; O.killAll(); window.__stepUntil((o) => o.pickupsList().filter((p) => p.type === 'goldbook').length >= 3, 120 * 8); });
+    const grab = (n) => page.evaluate((n) => { const O = __overdue; let got = 0; for (let i = 0; i < n; i++) { const k = O.pickupsList().find((p) => p.type === 'goldbook' && p.fall <= 0); if (!k) break; O.player.x = k.x; O.player.y = k.y; O.stepN(1); got++; } return { got, count: O.event.got }; }, n);
+    await page.evaluate(() => window.__stepUntil((O) => O.pickupsList().some((p) => p.type === 'goldbook' && p.fall <= 0), 120));
+    const g1 = await grab(1);
+    await snap(`drop-${tag}`);
+    const hud = await page.evaluate(() => { const O = __overdue; return { got: O.event.got, bonus: O.game.bonusPicks }; });
+    record(area, `${name}/${tag}: collecting counts up (✨ n/5), no pick yet`, hud.got === 1 && hud.bonus === 0, JSON.stringify({ g1, hud }));
+    // 4 books: nothing; 5: +1 perk pick (collected over the room's whole 12 s)
+    const win = await page.evaluate(() => { const O = __overdue; window.__stepUntil((o) => { const k = o.pickupsList().find((p) => p.type === 'goldbook' && p.fall <= 0); if (k) { o.player.x = k.x; o.player.y = k.y; } return o.event.got >= 4 || o.event.done; }, 120 * 14); const at4 = { got: O.event.got, bonus: O.game.bonusPicks };
+      window.__stepUntil((o) => { const k = o.pickupsList().find((p) => p.type === 'goldbook' && p.fall <= 0); if (k) { o.player.x = k.x; o.player.y = k.y; } return o.event.got >= 5 || o.event.done; }, 120 * 14); return { at4, at5: { got: O.event.got, bonus: O.game.bonusPicks } }; });
+    record(area, `${name}/${tag}: 4 books give nothing, the 5th gives exactly +1 perk pick`, win.at4.got === 4 && win.at4.bonus === 0 && win.at5.got === 5 && win.at5.bonus === 1, JSON.stringify(win));
+    await page.evaluate(() => window.__stepUntil((O) => O.game.state === 'upgrade', 120 * 14));
+    const title = await page.evaluate(() => ({ state: __overdue.game.state, title: document.querySelector('#upgradeTitle')?.textContent || '' }));
+    record(area, `${name}/${tag}: the bonus pick screen says Book drop`, title.state === 'upgrade' && /Book drop: bonus perk pick/.test(title.title), JSON.stringify(title));
+  }
+  // ---- rules in the live game: never in endless, wing 1 or elite / boss rooms; a drop with fewer than 5 gives nothing
+  const rules = await page.evaluate(() => { const O = __overdue; O.unlockAll(); const seen = [];
+    O.startRun('story', 1); O.god(); for (let r = 1; r <= 7; r++) { O.startWave(r); seen.push(O.event ? O.event.kind : null); }
+    O.startRun('endless', 1); O.god(); for (let w = 1; w <= 6; w++) { O.startWave(w); seen.push(O.event ? O.event.kind : null); }
+    O.startRun('story', 3); O.god(); for (const r of [4, 7]) { O.startWave(r); seen.push(O.event ? O.event.kind : null); }
+    return seen; });
+  record(area, `${name}: no event in wing 1, endless, or the elite / boss room`, rules.every((x) => x === null), JSON.stringify(rules));
+  const few = await page.evaluate(() => { const O = __overdue; O.startRun('story', 3); O.god(); O.forceEvent('drop'); O.startWave(3); O.killAll();
+    const used = window.__stepUntil((o) => o.game.state !== 'playing', 120 * 16);   // nothing collected: the room ends on its own once 5 is out of reach (well before all six have fallen)
+    return { state: O.game.state, used: used / 120, fell: O.event.fell, bonus: O.game.bonusPicks, log: O.game.eventLog.at(-1) }; });
+  record(area, `${name}: a drop with no books collected gives no pick and does not hold the room`, few.state === 'waveclear' && few.bonus === 0 && few.log.o === 0 && few.fell < 6, JSON.stringify(few));
+  record(area, `${name}: no page errors`, errs.length === 0, errs.slice(0, 2).join(' | '));
+  await ctx.close();
+  return record.list;
+}
 // ---------------------------------------------------------------- v1.21.0: Editions (badges, Annotated split, Due Date ring, Overdue clock) + endless untouched
 const ENDLESS_V1200_SHA1 = '7e247e616c7258f0fd85bcdc8cb35c767e374be0';   // sha1 of composeWave(1..5) for 3 seeds as of v1.20.0
 async function editionsFlow() {
@@ -1707,7 +1786,7 @@ async function deeperPerksFlow(name, opts) {
   const { UPGRADES, byId } = await import(pathToFileURL(join(ROOT, 'src/upgrades.js')).href);
   const { eliteRoom } = await import(pathToFileURL(join(ROOT, 'src/story.js')).href);
   const ctx = await browser.newContext(opts);
-  await ctx.addInitScript(`(${RETURNING_SAVE})(); try { localStorage.setItem('overdue.tips.v1', '{"seen":["a2hs-off","perk-stack","special-unlocked","combo-pair","masterwork-near","whatsnew-1.27.0"]}'); localStorage.setItem('overdue.codex.v1', JSON.stringify({ seen: ['hardcover', 'interlibrary', 'dewey'], found: ['m_tome', 'cyoa'] })); } catch {}`);
+  await ctx.addInitScript(`(${RETURNING_SAVE})(); try { localStorage.setItem('overdue.tips.v1', '{"seen":["a2hs-off","perk-stack","special-unlocked","combo-pair","masterwork-near","whatsnew-1.29.0"]}'); localStorage.setItem('overdue.codex.v1', JSON.stringify({ seen: ['hardcover', 'interlibrary', 'dewey'], found: ['m_tome', 'cyoa'] })); } catch {}`);
   const page = await ctx.newPage(); const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   try {
@@ -1997,9 +2076,9 @@ async function newPerksFlow(name, opts) {
       await page.click('#btnWnOk'); await page.waitForTimeout(200);
       record(area, "What's new card closes with its one button", await page.evaluate(() => document.getElementById('whatsNew').hidden));
       await page.reload(); await page.waitForTimeout(1100);
-      record(area, "What's new card never shows twice", await page.evaluate(() => document.getElementById('whatsNew').hidden && __overdue.tipsSeen().includes('whatsnew-1.27.0')));
+      record(area, "What's new card never shows twice", await page.evaluate(() => document.getElementById('whatsNew').hidden && __overdue.tipsSeen().includes('whatsnew-1.29.0')));
       // NEW badges on the first offer; this player has not been stamped as fresh, so the badges are still pending
-      await page.evaluate(() => { localStorage.setItem('overdue.tips.v1', '{"seen":["a2hs-off","whatsnew-1.27.0","perk-stack"]}'); }); await page.reload(); await page.waitForTimeout(700);
+      await page.evaluate(() => { localStorage.setItem('overdue.tips.v1', '{"seen":["a2hs-off","whatsnew-1.29.0","perk-stack"]}'); }); await page.reload(); await page.waitForTimeout(700);
       await page.evaluate(() => { __overdue.startRun('endless'); __overdue.game.banished.add('leakypen'); __overdue.game.banished.add('librarycat'); __overdue.showUpgrades(); __overdue.showCards(['leakypen', 'footnotes', 'librarycat']); }); await page.waitForTimeout(900);
       const cls = () => page.evaluate(() => [...document.querySelectorAll('#cards .card')].map((c) => c.classList.contains('new')));
       const first = await cls(); await shot(page, `${name}-perk-new-badge`);
@@ -2013,13 +2092,13 @@ async function newPerksFlow(name, opts) {
     // fresh install: nothing shown, everything stamped
     { const { ctx, page, errors } = await mk(false);
       await page.goto(URL0); await page.waitForTimeout(1100);
-      record(area, "What's new card never shows on a fresh install", await page.evaluate(() => document.getElementById('whatsNew').hidden && __overdue.tipsSeen().includes('whatsnew-1.27.0') && __overdue.tipsSeen().includes('badge-leakypen')));
+      record(area, "What's new card never shows on a fresh install", await page.evaluate(() => document.getElementById('whatsNew').hidden && __overdue.tipsSeen().includes('whatsnew-1.29.0') && __overdue.tipsSeen().includes('badge-leakypen')));
       await page.evaluate(() => { __overdue.startRun('endless'); __overdue.showCards(['leakypen', 'footnotes', 'librarycat']); }); await page.waitForTimeout(500);
       record(area, 'a brand-new player sees no NEW badge on new perks', await page.evaluate(() => document.querySelectorAll('#cards .card').length === 3 && !document.querySelector('#cards .card.new')));
       await ctx.close(); }
     // the cat and Margin Notes books in a room
     { const { ctx, page, errors } = await mk(true);
-      await page.goto(URL0); await page.evaluate(() => localStorage.setItem('overdue.tips.v1', '{"seen":["a2hs-off","whatsnew-1.27.0"]}')); await page.reload(); await page.waitForTimeout(900);
+      await page.goto(URL0); await page.evaluate(() => localStorage.setItem('overdue.tips.v1', '{"seen":["a2hs-off","whatsnew-1.29.0"]}')); await page.reload(); await page.waitForTimeout(900);
       await page.evaluate(() => { const O = __overdue; O.startRun('endless'); O.god(); O.grant('librarycat'); for (let i = 0; i < 2; i++) O.grant('trilogy'); O.grant('dewey');
         { const tb = O.makeEnemy('bunny', O.W / 2 + 260, 60); tb.hp = tb.maxHp = 1e9; tb.stun = 1e9; } });   // one unkillable bunny keeps the room alive (the real ones can die before the cat's first pounce, ending the wave and stopping the sim)
       // Deterministic: hand-step the sim (real loop paused) until 4+ Margin books are airborne AND the cat has hit something, and take the
@@ -2229,6 +2308,7 @@ async function basicsFlow() {
   if (want('shapes')) tasks.push(() => shapesFlow());
   if (want('status')) tasks.push(() => statusFlow());
   if (want('editions')) tasks.push(() => editionsFlow());
+  if (want('events')) for (const [n, o] of [TARGETS[0], TARGETS.find(([k]) => /iphone-se/.test(k)) || TARGETS[0], TARGETS.find(([k]) => /^ipad-landscape$/.test(k)) || TARGETS[1]]) tasks.push(() => eventsFlow(n, o));
   if (want('act2')) for (const [name, opts] of [TARGETS[0], TARGETS.find(([n]) => /ipad/i.test(n) && !/mini/i.test(n)) || TARGETS[1], TARGETS.find(([n]) => /iphone-se/i.test(n)) || TARGETS[0]]) tasks.push(() => harbourFlow(name, opts));
   if (want('act2')) tasks.push(() => act2Flow());
   if (want('lookfeel')) tasks.push(() => lookFeelFlow());

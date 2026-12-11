@@ -19,7 +19,7 @@ export function roomEvent(rng, wing, room, kind, goal, prevEvent) {
 export const THIEF = { spawnT: 3, hp: 3, escapeT: 10, speedMult: 1.4, r: 12, fineMult: 3 };
 
 /** Where the thief never goes: under the touch buttons (bottom right), the hearts (top left), the room label (top centre) and the combo / pause corner (top right). Shares of the screen. */
-export const thiefBlocked = (x, y, W, H) => (x > 0.82 * W && y > 0.62 * H) || (x < 0.23 * W && y < 0.26 * H) || (x > 0.86 * W && y < 0.23 * H) || (x > 0.3 * W && x < 0.7 * W && y < 0.13 * H);
+export const thiefBlocked = (x, y, W, H) => (x > 0.82 * W && y > 0.62 * H) || (x < 0.27 * W && y < 0.3 * H) || (x > 0.86 * W && y < 0.23 * H) || (x > 0.3 * W && x < 0.7 * W && y < 0.13 * H);
 
 /** The edge point to run for: of the four wall points nearest the thief, the one that is far from the player and not far for the thief. */
 export function fleeEdge(thief, player, W, H, margin = 44) {

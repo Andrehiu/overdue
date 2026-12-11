@@ -426,6 +426,7 @@ function updateThief(ev, dt) {
     if (ev.t < THIEF.spawnT) return;
     let sp = spawnPoint();
     for (let i = 0; i < 20 && thiefBlocked(sp.x, sp.y, W, H); i++) sp = spawnPoint();   // never under the buttons
+    sp = { x: clamp(sp.x, 30, W - 30), y: clamp(sp.y, 34, H - 34) };   // the walking box (the thief never touches the very edge)
     ev.th = { x: sp.x, y: sp.y, hp: THIEF.hp, t: 0, r: THIEF.r, hitT: 0, aimT: 0, tx: sp.x, ty: sp.y, pvx: 0, pvy: 0 };
     burst(sp.x, sp.y, 14, ['#4cc9f0', '#ffd54a', '#fff'], 120, 0.5); sound.play('spawn');
     return;
