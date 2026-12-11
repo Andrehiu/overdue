@@ -15,6 +15,7 @@ import { tethered, TETHER, PUDDLE, stampProgress, STAMP, stampWarn } from './edi
 import { HM, wallPages } from './harbour.js';
 import { bannerAlpha } from './banner.js';
 import { GUIDE_BEATS, guidePrompt } from './newplayer.js';
+import { THIEF, DROP } from './events.js';
 import { ZAP_LIFE } from './status.js';
 
 
@@ -345,6 +346,7 @@ export function render() {
   // Damp puddles are on the floor layer (drawn before the enemies); Bound Together tethers are hazards, so above the dark overlay like the stamps
   for (const e of enemies) if (e.lead && tethered(e)) drawTether(e, e.mate);
   for (const s of stamps) drawStamp(s);   // above the dark overlay on purpose: a hazard must read at a glance (lighting itself unchanged)
+  if (game.event) drawEvent(game.event);   // v1.29.0: thief and golden books also sit above the dark overlay, so they read in a dim room
 
   for (const t of texts) {
     ctx.globalAlpha = clamp(t.life / t.max * 1.5, 0, 1);
@@ -622,7 +624,43 @@ function drawTelegraph(t) {
   ctx.fillStyle = `rgba(180,140,255,${k * 0.35})`; ctx.beginPath(); ctx.arc(t.x, t.y, r * k, 0, TAU); ctx.fill();
 }
 
+/** Room events (v1.29.0). Teal-blue ring on the thief and a white-gold shimmer on the books: neither is an enemy red/pink/orange, a hazard page or a coin. */
+function drawEvent(ev) {
+  const pulse = 0.5 + 0.5 * Math.sin(game.time * 8);
+  if (ev.kind === 'thief' && ev.th && !ev.done) {
+    const th = ev.th, left = 10 - th.t;
+    if (left < 2.5 && Math.floor(game.time * 8) % 2) return;   // blinks when about to escape
+    const x = th.x, y = th.y + Math.sin(th.t * 12) * 1.5, flash = th.hitT > 0;
+    ctx.fillStyle = 'rgba(76,201,240,0.18)'; ctx.beginPath(); ctx.arc(x, y, 26 + pulse * 3, 0, TAU); ctx.fill();
+    ctx.strokeStyle = `rgba(76,201,240,${0.75 + pulse * 0.25})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, 21 + pulse * 2, 0, TAU); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(x, y, 24 + pulse * 2, 0, TAU); ctx.stroke();
+    const face = th.pvx < 0 ? -1 : 1;
+    ctx.fillStyle = '#10222c'; ctx.beginPath(); ctx.ellipse(x, y + 3, 11, 13, 0, 0, TAU); ctx.fill();           // hooded body
+    ctx.fillStyle = flash ? '#fff' : '#27465a'; ctx.beginPath(); ctx.arc(x, y - 6, 8, 0, TAU); ctx.fill();       // hood
+    ctx.fillStyle = '#4cc9f0'; ctx.fillRect(x + face * 2 - 1, y - 7, 2, 3); ctx.fillRect(x + face * 5 - 1, y - 7, 2, 3);   // eyes
+    ctx.fillStyle = '#7a5410'; ctx.fillRect(x + face * 9 - 6, y + 1, 12, 14);                                      // the stolen book: glowing gold
+    ctx.fillStyle = '#ffd54a'; ctx.fillRect(x + face * 9 - 5, y + 2, 10, 12);
+    ctx.fillStyle = '#fff6c8'; ctx.fillRect(x + face * 9 - 3, y + 5, 6, 2); ctx.fillRect(x + face * 9 - 3, y + 9, 6, 2);
+    for (let i = 0; i < THIEF.hp; i++) { ctx.fillStyle = i < th.hp ? '#4cc9f0' : 'rgba(255,255,255,0.2)'; ctx.fillRect(x - 11 + i * 8, y - 28, 6, 4); }   // hits left
+  }
+  if (ev.kind === 'drop') for (const k of pickups) {
+    if (k.type !== 'goldbook') continue;
+    const fade = k.life < 1 ? Math.max(0.15, k.life) : 1, drop = k.fall > 0 ? -(k.fall / 0.35) * 60 : 0, bob = k.fall > 0 ? 0 : Math.sin(k.t * 5) * 2;
+    if (k.life < 1 && Math.floor(k.t * 12) % 2) continue;
+    ctx.globalAlpha = fade;
+    if (!drop) { ctx.fillStyle = 'rgba(255,240,170,0.2)'; ctx.beginPath(); ctx.arc(k.x, k.y, 20 + pulse * 3, 0, TAU); ctx.fill(); ctx.strokeStyle = '#fff6c8'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(k.x, k.y, 17 + pulse * 2, 0, TAU); ctx.stroke(); }
+    const y = k.y + drop + bob;
+    ctx.fillStyle = '#7a5410'; ctx.fillRect(k.x - 9, y - 11, 18, 22);
+    ctx.fillStyle = '#ffd54a'; ctx.fillRect(k.x - 8, y - 10, 16, 20);
+    ctx.fillStyle = '#b8860b'; ctx.fillRect(k.x - 8, y - 10, 4, 20);
+    ctx.fillStyle = '#fff6c8'; ctx.fillRect(k.x - 2, y - 5, 8, 2); ctx.fillRect(k.x - 2, y, 8, 2);
+    ctx.fillStyle = '#fff'; ctx.fillRect(k.x + 8 + Math.sin(k.t * 9) * 2, y - 12, 3, 3);   // sparkle
+    ctx.globalAlpha = 1;
+  }
+}
+
 function drawPickup(k) {
+  if (k.type === 'goldbook') return;   // drawn by drawEvent, above the dark overlay
   const bob = Math.sin(k.t * 5) * 2;
   if (k.life < 3 && Math.floor(k.t * 10) % 2) return;
   if (k.type === 'heart') { ctx.fillStyle = '#ff6b81'; heartPath(ctx, k.x, k.y - 8 + bob, 14); ctx.fill(); }
@@ -741,6 +779,7 @@ function drawHUD() {
   const coinY = 52 + (hv.rows - 1) * 26;
   drawCoin(24, coinY);
   txt(String(game.fines), 36, coinY + 6, 16, '#ffd54a');
+  if (game.event?.kind === 'drop' && game.state === 'playing') txt(`✨ ${game.event.got}/${DROP.need}`, 14, coinY + 28, 16, game.event.got >= DROP.need ? '#9be7dc' : '#fff6c8');   // Book drop counter
   ctx.restore();
   // Score + combo
   if (!isStory()) txt(Math.floor(game.score).toLocaleString(), UW - 16, 32, 24, '#fff', 'right');   // story runs aren't ranked: no score

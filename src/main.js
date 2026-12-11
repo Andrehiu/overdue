@@ -9,6 +9,7 @@ import { computeFlowField, lineOfSight, wallRadius } from './flowfield.js';
 import { composeWave } from './waves.js';
 import { afterStep, trilogyShare } from './falloff.js';
 import { isWaterType, DRY_SWAP, EEL, BOAT, eelInit, eelStep, boatInit, boatStep, moveInWater, discInWater, waterSpawn, nearestWalkway, hasWater, HUNT, stepHunt, labelPonds, nearestInPond } from './water-enemies.js';
+import { roomEvent, EVENT_BANNER, THIEF, DROP, fleeEdge, thiefHeading, thiefBlocked, thiefOpen, dropOpen, dropTime, dropWins } from './events.js';
 import { NEW_IN_1_15, NEW_IN_1_27, ORBIT_DAMAGE, ORBIT_RING, baseStats, rollUpgrades, UPGRADES, byId, masterworkFor, gainText, comboPartners, combosInReach, pips, buildChips, specialReason, levelInfo, goalLine, tagOf, quickGain, migrateCodex, perkTip, TIPS } from './upgrades.js';
 import { Rng, clamp, lerp, TAU, hashString, angleDiff, pushCircleOutOfRect, cornerAssist, aimSource, aimStick } from './util.js';
 import { PLAYER, bookLook } from './palette.js';
@@ -292,7 +293,7 @@ function startRun(mode = 'endless', wing = 1, opts = {}) {
   const bonus = runBonuses(progress);
   Object.assign(game, { wave: 0, score: 0, kills: 0, combo: 0, comboT: 0, bestCombo: 0, playTime: 0, owned: {}, renews: bonus.renews, banishes: bonus.banishes, banished: new Set(),
     freeze: 0, timeScale: 1, trauma: 0, flash: 0, boss: null, mode, wingN: mode === 'story' ? clamp(wing, 1, WINGS.length) : 1, diff: null,
-    guide: null, fines: 0, cards: bonus.cards, banked: null, wingCleared: false, door: null, bonusPicks: 0, pickIsBonus: false, afterBonus: false, rarePick: false, rareId: null, cursedOffer: null, healPick: false, headLeft: 0, headTotal: 0 });
+    guide: null, fines: 0, cards: bonus.cards, banked: null, wingCleared: false, door: null, bonusPicks: 0, bonusFrom: [], event: null, prevEvent: null, eventLog: [], pickIsBonus: false, afterBonus: false, rarePick: false, rareId: null, cursedOffer: null, healPick: false, headLeft: 0, headTotal: 0 });
   setStats(applyKits(applyRenovations(baseStats(), progress), progress.bag, mode));
   game.flags = bagFlags(progress.bag, mode); game.kit = kitField(progress.bag, mode);
   setRl(newCounters()); sm = makeMetrics(); zaps.length = 0; popGen = 0;
@@ -334,6 +335,8 @@ function startWave(n) {
   setSpawnQueue(game.guide ? [] : (isStory() ? composeRoom(game.wingN, n, rng, game.diff, new Rng(hashString(`editions:${game.seed}:${game.wingN}:${n}`))) : composeWave(n, rng)).spawns);   // guided room: beats add their own spawns
   game.waveT = 0; game.noHitWave = true; game.boss = null;
   game.surviveT = isSurvive() ? SURVIVE_SECONDS : 0;
+  game.event = isStory() && !game.guide ? newEvent(n) : null;   // v1.29.0: some story rooms get a twist (events.js)
+  game.prevEvent = game.event?.kind ?? null;
   game.ammo = pickBook(); game.ammoT = 0;
   player.dashStock = stats.dashCharges; player.dashCd = 0;
   if (isStory()) player.shhhT = 0;   // story: SHHH is ready at the start of every room (endless keeps its cooldown)
@@ -341,7 +344,8 @@ function startWave(n) {
     const kind = game.diff.kind;
     const door = DOORS[game.door]?.banner;
     const sub = game.guide ? 'Quick training: you can skip it' : kind === 'boss' ? 'A rogue author approaches…' : kind === 'elite' ? '★ Elite room: they fight back' : n === 1 ? wingDef().intro : door || wingDef().name;
-    banner(`ROOM ${n}/${roomsIn(game.wingN)}`, isSurvive() ? `SURVIVE ${SURVIVE_SECONDS} s: stay alive, no need to clear the room${door && kind === 'normal' && n > 1 ? ' · ' + door.replace(/:.*/, '') : ''}` : sub);
+    const evSub = game.event ? EVENT_BANNER[game.event.kind] + (door && kind === 'normal' ? ' · ' + door.replace(/:.*/, '') : '') : '';
+    banner(`ROOM ${n}/${roomsIn(game.wingN)}`, isSurvive() ? `SURVIVE ${SURVIVE_SECONDS} s: stay alive, no need to clear the room${door && kind === 'normal' && n > 1 ? ' · ' + door.replace(/:.*/, '') : ''}` : evSub || sub);
     if (isSurvive() && !tipSeen('survive-room')) { markTip('survive-room'); setTimeout(() => { if (game.state === 'playing' && isSurvive()) toast('⏱️ Survive rooms: the timer ends the room. Dodge, throw, stay alive.', 3600, true); }, 1800); }
   } else banner(`WAVE ${n}`, n % 5 === 0 ? 'A rogue author approaches…' : '');
   sound.setIntensity(1); sound.setMuffled(false);
@@ -376,8 +380,9 @@ function waveCleared() {
   const bonus = Math.round((250 * game.wave + (game.noHitWave ? 500 : 0)) * stats.scoreMult);
   game.score += bonus;
   // Fines for the clear: story rooms pay by room type; endless pays more every 5 waves and for bosses.
-  const fine = isStory() ? Math.round(doorReward(game.wingN, game.wave, game.door) * stats.fineMult) : 1 + Math.floor(game.wave / 5) + (game.wave % 5 === 0 ? 15 : 0);
+  const fine = isStory() ? Math.round(doorReward(game.wingN, game.wave, game.door) * stats.fineMult * (game.event?.caught ? THIEF.fineMult : 1)) : 1 + Math.floor(game.wave / 5) + (game.wave % 5 === 0 ? 15 : 0);
   game.fines += fine;
+  if (game.event?.kind === 'drop') for (let i = pickups.length - 1; i >= 0; i--) if (pickups[i].type === 'goldbook') pickups.splice(i, 1);   // books still on the floor don't count
   const wingDone = isStory() && game.wave >= bossRoom(game.wingN);
   banner(wingDone ? 'WING CLEARED!' : 'SHELF CLEARED!', `${isStory() ? '' : `+${bonus.toLocaleString()} · `}+${fine} 🪙 fines${game.noHitWave ? ' · flawless!' : ''}`);
   // Heal-or-heart (v1.27.0): replaces the Reading break and Patched Coat's heart. The story boss room ends the wing, so nothing is offered there.
@@ -394,13 +399,106 @@ function waveCleared() {
   for (const p of pickups) p.magnet = true;
 }
 
+// ---- Room events (v1.29.0): Late return (a thief runs off with a book) and Book drop (grab golden books). Rules in src/events.js. ----
+let forcedEvent = null;   // debug hook: the next story room gets this event
+/** The event this room gets (or null), rolled from a per-room stream of the run seed so it never disturbs the main rng. */
+function newEvent(n) {
+  let kind = forcedEvent; forcedEvent = null;
+  if (!kind) {
+    kind = roomEvent(new Rng(hashString(`events:${game.seed}:${game.wingN}:${n}`)), game.wingN, n, game.diff.kind, game.diff.goal, game.prevEvent);
+    if (kind === 'drop' && !rollUpgrades(new Rng(1), game.owned, 1, rollOpts()).length) kind = null;   // nothing left to pick: the reward would be empty
+  }
+  if (!kind) return null;
+  const entry = { r: n, k: kind, o: kind === 'drop' ? 0 : 'escaped' };   // the run log entry; updated as the room goes
+  game.eventLog.push(entry);
+  return kind === 'thief' ? { kind, t: 0, th: null, caught: false, done: false, entry } : { kind, t: 0, fell: 0, got: 0, floor: 0, done: false, entry };
+}
+
+function updateEvent(dt) {
+  const ev = game.event;
+  if (!ev || ev.done) return;
+  ev.t += dt;
+  if (ev.kind === 'thief') updateThief(ev, dt); else updateDrop(ev, dt);
+}
+
+function updateThief(ev, dt) {
+  if (!ev.th) {
+    if (ev.t < THIEF.spawnT) return;
+    let sp = spawnPoint();
+    for (let i = 0; i < 20 && thiefBlocked(sp.x, sp.y, W, H); i++) sp = spawnPoint();   // never under the buttons
+    ev.th = { x: sp.x, y: sp.y, hp: THIEF.hp, t: 0, r: THIEF.r, hitT: 0, aimT: 0, tx: sp.x, ty: sp.y, pvx: 0, pvy: 0 };
+    burst(sp.x, sp.y, 14, ['#4cc9f0', '#ffd54a', '#fff'], 120, 0.5); sound.play('spawn');
+    return;
+  }
+  const th = ev.th;
+  th.t += dt; th.hitT = Math.max(0, th.hitT - dt);
+  if (th.hp <= 0) {
+    ev.caught = true; ev.done = true; ev.entry.o = 'caught';
+    burst(th.x, th.y, 26, ['#ffd54a', '#4cc9f0', '#fff'], 220, 0.8); sound.play('pickup'); shake(0.3);
+    floatText(th.x, th.y - 24, `+×${THIEF.fineMult} fines`, '#ffd54a', 22, 1.4);
+    return;
+  }
+  if (th.t >= THIEF.escapeT) {
+    ev.done = true;
+    burst(th.x, th.y, 20, ['#4cc9f0', '#fff'], 100, 0.6);
+    floatText(th.x, th.y - 24, 'Got away!', '#4cc9f0', 22, 1.4);
+    return;
+  }
+  th.aimT -= dt;
+  if (th.aimT <= 0) { th.aimT = 0.4; const e = fleeEdge(th, player, W, H); th.tx = e.x; th.ty = e.y; }
+  const sp = stats.speed * THIEF.speedMult, grid = walkGrid(), reach = th.r + 6;
+  const h = thiefHeading(th, player, { x: th.tx, y: th.ty }, th.t);
+  let a = Math.atan2(h.y, h.x);
+  for (const off of [0, 0.7, -0.7, 1.4, -1.4, 2.2, -2.2]) {   // steer round shelves: first free direction
+    const aa = a + off, px = th.x + Math.cos(aa) * reach, py = th.y + Math.sin(aa) * reach;
+    if (px > 8 && py > 8 && px < W - 8 && py < H - 8 && !isSolidPx(grid, px, py) && !thiefBlocked(px, py, W, H)) { a = aa; break; }
+  }
+  th.pvx = Math.cos(a) * sp; th.pvy = Math.sin(a) * sp;
+  const nx = th.x + th.pvx * dt, ny = th.y + th.pvy * dt;
+  if (!isSolidPx(grid, nx, th.y) && !thiefBlocked(nx, th.y, W, H)) th.x = clamp(nx, 30, W - 30); else th.pvx = 0;
+  if (!isSolidPx(grid, th.x, ny) && !thiefBlocked(th.x, ny, W, H)) th.y = clamp(ny, 34, H - 34); else th.pvy = 0;
+}
+
+function updateDrop(ev, dt) {
+  while (ev.fell < DROP.count && ev.t >= dropTime(ev.fell)) {
+    for (let tries = 0; tries < 30; tries++) {
+      const x = 30 + Math.random() * (W - 60), y = 50 + Math.random() * (H - 80);
+      if (isSolidPx(walkGrid(), x, y) || isSolidPx(walkGrid(), x + 12, y) || isSolidPx(walkGrid(), x - 12, y) || isSolidPx(walkGrid(), x, y + 12) || isSolidPx(walkGrid(), x, y - 12)) continue;
+      if (Math.hypot(x - player.x, y - player.y) < 50 && tries < 25) continue;
+      pickups.push({ type: 'goldbook', x, y, t: 0, life: DROP.life, fall: DROP.fall });
+      break;
+    }
+    ev.fell++;
+  }
+  let floor = 0;
+  for (let i = pickups.length - 1; i >= 0; i--) {
+    const k = pickups[i];
+    if (k.type !== 'goldbook') continue;
+    k.t += dt; k.life -= dt;
+    if (k.fall > 0) k.fall -= dt;
+    else if (Math.hypot(player.x - k.x, player.y - k.y) < player.r + 20) {
+      ev.got++; ev.entry.o = ev.got;
+      burst(k.x, k.y, 14, ['#ffd54a', '#fff'], 140, 0.5); sound.play('pickup');
+      if (dropWins(ev.got) && ev.got === DROP.need) {
+        game.bonusPicks++; game.bonusFrom.push('drop');
+        floatText(player.x, player.y - 40, '+1 perk pick', '#ffd54a', 20, 1.5);
+      } else floatText(player.x, player.y - 28, `✨ ${ev.got}/${DROP.need}`, '#ffd54a', 15, 0.8);
+      pickups.splice(i, 1); continue;
+    }
+    if (k.life <= 0) { pickups.splice(i, 1); burst(k.x, k.y, 6, ['#ffd54a'], 60, 0.3); continue; }
+    floor++;
+  }
+  ev.floor = floor;
+  if (ev.fell >= DROP.count && !floor) ev.done = true;
+}
+
 /** Mystery Shelf prize: 50% a cursed book you don't own (offered: take it or walk away), otherwise a bonus perk pick before the normal one. */
 function resolveMystery() {
   const prize = mysteryPrize(game.seed, game.wingN, game.wave, game.owned, { banned: game.banished, lights: settings.lights, reroll: game.flags.tote });
   if (prize.kind === 'cursed') {
     game.cursedOffer = prize.id;   // v1.14.1: shown before the perk pick as Take it / Walk away
   } else {
-    game.bonusPicks++;   // the bonus pick screen is labelled "1 of 2" / "2 of 2"
+    game.bonusPicks++; game.bonusFrom.push('mystery');   // the bonus pick screen is labelled "1 of 2" / "2 of 2"
   }
 }
 
@@ -411,6 +509,7 @@ function showUpgrades() {
   game.bannerT = 0; texts.length = 0;
   sound.setMuffled(true);
   const bonus = game.bonusPicks > 0;
+  const bonusSrc = bonus ? game.bonusFrom.shift() : null;
   if (bonus) game.bonusPicks--;
   const second = !bonus && game.afterBonus;   // the normal pick that follows a Mystery bonus pick
   if (bonus) game.afterBonus = true; else game.afterBonus = false;
@@ -426,7 +525,7 @@ function showUpgrades() {
   } else choices = rollUpgrades(rng, game.owned, cardCount(), rollOpts());
   if (!choices.length) return bonus ? showUpgrades() : nextRoom();
   const title = $('#upgradeTitle');
-  title.textContent = rare ? `Room ${game.wave}/${roomsIn(game.wingN)} cleared — 💰 Rare pick: one extra card` : bonus ? '🎲 Mystery prize: bonus pick (1 of 2)' : second ? `Room ${game.wave} cleared — your normal pick (2 of 2)` : isStory() ? `Room ${game.wave}/${roomsIn(game.wingN)} cleared — choose a perk` : `Wave ${game.wave} cleared — choose a perk`;
+  title.textContent = rare ? `Room ${game.wave}/${roomsIn(game.wingN)} cleared — 💰 Rare pick: one extra card` : bonus ? (bonusSrc === 'drop' ? '✨ Book drop: bonus perk pick' : '🎲 Mystery prize: bonus pick (1 of 2)') : second ? `Room ${game.wave} cleared — your normal pick (2 of 2)` : isStory() ? `Room ${game.wave}/${roomsIn(game.wingN)} cleared — choose a perk` : `Wave ${game.wave} cleared — choose a perk`;
   if (bonus || second) { const p = document.createElement('span'); p.className = 'pick-pips'; p.textContent = bonus ? '●○' : '●●'; p.setAttribute('aria-hidden', 'true'); title.appendChild(p); }
   renderCards(choices);
   showScreen('upgrade');
@@ -1166,7 +1265,7 @@ function step(dt) {
   if (game.phaseTag) game.phaseTag.t -= dt;
   if (game.bannerT <= 0 && bannerQueue.length) { const [t, sb, sc, tp] = bannerQueue.shift(); banner(t, sb, sc, tp); }
 
-  if (game.state === 'playing') updateSpawning(sdt);
+  if (game.state === 'playing') { updateSpawning(sdt); updateEvent(sdt); }
   if (game.state !== 'dying') updatePlayer(sdt);
   updateFlow(dt);
   updateEnemies(sdt);
@@ -1188,7 +1287,7 @@ function step(dt) {
 
   if (game.state === 'playing') updateGuide(sdt);
   if (game.state === 'playing' && isSurvive()) { game.surviveT -= sdt; if (game.surviveT <= 0) endSurvive(); }
-  else if (game.state === 'playing' && !game.guide && !spawnQueue.length && !telegraphs.length && !enemies.length) waveCleared();
+  else if (game.state === 'playing' && !game.guide && !spawnQueue.length && !telegraphs.length && !enemies.length && !thiefOpen(game.event) && !dropOpen(game.event)) waveCleared();
   if (game.state === 'waveclear') { game.clearT -= dt; if (game.clearT <= 0) (game.wingCleared ? showGameOver() : showUpgrades()); }
   if (game.state === 'dying') { game.deathT -= dt; if (game.deathT <= 0) showGameOver(); }
   actions.dash = actions.shhh = false;
@@ -1276,7 +1375,8 @@ function updatePlayer(dt) {
   else if (src === 'auto') {
     const vis = (e) => lineOfSight(arena.solid, COLS, ROWS, CELL, p.x, p.y, e.x, e.y);
     const rng = waterHunt ? Infinity : PORTRAIT ? 600 : 460;   // the last eels / boats can be anywhere: no range cap
-    const t = aimVariant === 'today' ? nearestEnemy(p.x, p.y, rng) : chooseTarget(p, enemies, rng, vis, aimVariant === 'open' ? null : autoTarget);
+    const th = game.event?.th;
+    const t = th && th.hp > 0 && Math.hypot(th.x - p.x, th.y - p.y) < rng && vis(th) ? th : aimVariant === 'today' ? nearestEnemy(p.x, p.y, rng) : chooseTarget(p, enemies, rng, vis, aimVariant === 'open' ? null : autoTarget);
     autoTarget = t;
     if (t) {
       const L = aimVariant === 'all' ? leadPoint(t, p, stats.projSpeed) : t;
@@ -2164,6 +2264,11 @@ function updateBooks(dt) {
         }
       }
     }
+    const th = game.event?.th;
+    if (!remove && th && th.hp > 0 && !b.hit.has(th) && (th.x - b.x) ** 2 + (th.y - b.y) ** 2 < (th.r + b.r) ** 2) {   // Late return: every hit counts one, pierce and bounce too
+      b.hit.add(th); th.hp--; th.hitT = 0.2; b.hitAny = true; sound.play('hit'); burst(b.x, b.y, 6, ['#ffd54a', '#fff'], 120, 0.3);
+      if (b.pierce > 0) { b.pierce--; b.indirect = true; b.fall = afterStep(b.fall, b); } else remove = true;
+    }
     if (remove) { bookEnded(rl, b.age, b.hitAny); books.splice(i, 1); }
   }
 }
@@ -2281,6 +2386,7 @@ function updatePickups(dt) {
   const p = player;
   for (let i = pickups.length - 1; i >= 0; i--) {
     const k = pickups[i];
+    if (k.type === 'goldbook') continue;   // updateEvent owns them
     k.t += dt; k.life -= dt;
     const dx = p.x - k.x, dy = p.y - k.y, d = Math.hypot(dx, dy) || 1;
     if (d < 90 || k.magnet) { const s = k.magnet ? 500 : 260; k.x += (dx / d) * s * dt; k.y += (dy / d) * s * dt; }
@@ -2434,7 +2540,7 @@ if (DEBUG) {
     grant: (id) => { const u = UPGRADES.find((x) => x.id === id); game.owned[id] = (game.owned[id] || 0) + 1; game.picks.push(id); u.apply(stats, player); },
     get statusMetrics() { return sm; }, zaps, statusSprite, get runCounters() { return rl; }, get lastRun() { return game.lastRun; }, ui: () => ({ uiK, viewScale, dpr, W, H, UW, UH }),
     showCards: (ids) => renderCards(ids.map(byId)),
-    showHealPick, waveCleared,
+    showHealPick, waveCleared, forceEvent: (id) => { forcedEvent = id; }, pickupsList: () => pickups, get event() { return game.event; },
     showFreePerk: (id, label) => { queueFreePerk(byId(id), label); flushFreePerks(); }, showUpgrades, showDoors, nextRoom, texts, get cursedOffer() { return game.cursedOffer; }, takeCursed: (take) => { cardsArmedAt = 0; resolveCursedOffer(take); }, get rareId() { return game.rareId; }, get door() { return game.door; },
     // isSolid = what WALKERS can't enter (shelves + Act II water): bot steering and QA
     // ---- balance bot (scripts/balance.mjs): drives the sim headless, faster than real time ----
