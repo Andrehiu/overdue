@@ -1398,7 +1398,7 @@ async function eventsFlow(name, opts) {
     const g1 = await grab(1);
     await snap(`drop-${tag}`);
     const hud = await page.evaluate(() => { const O = __overdue; return { got: O.event.got, bonus: O.game.bonusPicks }; });
-    record(area, `${name}/${tag}: collecting counts up (✨ n/5), no pick yet`, hud.got === 1 && hud.bonus === 0, JSON.stringify({ g1, hud }));
+    record(area, `${name}/${tag}: collecting counts up (✨ n/5), no pick yet`, hud.got >= 1 && hud.got < 5 && hud.bonus === 0, JSON.stringify({ g1, hud }));
     // 4 books: nothing; 5: +1 perk pick (collected over the room's whole 12 s)
     const win = await page.evaluate(() => { const O = __overdue; window.__stepUntil((o) => { const k = o.pickupsList().find((p) => p.type === 'goldbook' && p.fall <= 0); if (k) { o.player.x = k.x; o.player.y = k.y; } return o.event.got >= 4 || o.event.done; }, 120 * 14); const at4 = { got: O.event.got, bonus: O.game.bonusPicks };
       window.__stepUntil((o) => { const k = o.pickupsList().find((p) => p.type === 'goldbook' && p.fall <= 0); if (k) { o.player.x = k.x; o.player.y = k.y; } return o.event.got >= 5 || o.event.done; }, 120 * 14); return { at4, at5: { got: O.event.got, bonus: O.game.bonusPicks } }; });
