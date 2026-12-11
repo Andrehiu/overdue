@@ -400,11 +400,12 @@ function waveCleared() {
 }
 
 // ---- Room events (v1.29.0): Late return (a thief runs off with a book) and Book drop (grab golden books). Rules in src/events.js. ----
+const RANDOM_EVENTS = !DEBUG || new URLSearchParams(location.search).has('events');   // ?debug=1 runs have no random events (QA stays deterministic) unless &events=1; the balance bot passes it
 let forcedEvent = null;   // debug hook: the next story room gets this event
 /** The event this room gets (or null), rolled from a per-room stream of the run seed so it never disturbs the main rng. */
 function newEvent(n) {
   let kind = forcedEvent; forcedEvent = null;
-  if (!kind) {
+  if (!kind && RANDOM_EVENTS) {
     kind = roomEvent(new Rng(hashString(`events:${game.seed}:${game.wingN}:${n}`)), game.wingN, n, game.diff.kind, game.diff.goal, game.prevEvent);
     if (kind === 'drop' && !rollUpgrades(new Rng(1), game.owned, 1, rollOpts()).length) kind = null;   // nothing left to pick: the reward would be empty
   }
