@@ -109,6 +109,22 @@ test('book drop needs exactly 5 of 6; 4 is nothing', async () => {
   assert.equal(dropOpen({ kind: 'drop', done: true, got: 1, fell: 3, floor: 2 }), false);
 });
 
+test('pick label counts every stacked bonus pick plus the normal one', async () => {
+  const { pickProgress } = await load();
+  // Mystery + Book drop stacked: 2 bonus picks queued, then the normal pick = 3 in all
+  assert.deepEqual(pickProgress(2, 0), { n: 1, total: 3 });
+  assert.deepEqual(pickProgress(1, 3), { n: 2, total: 3 });
+  assert.deepEqual(pickProgress(0, 3), { n: 3, total: 3 });
+  // one bonus pick (as before): 1 of 2, 2 of 2
+  assert.deepEqual(pickProgress(1, 0), { n: 1, total: 2 });
+  assert.deepEqual(pickProgress(0, 2), { n: 2, total: 2 });
+});
+
+test('thief lingers 3 s once the room is clear; auto-aim yields to enemies within 150 px', async () => {
+  const { THIEF, THIEF_YIELD } = await load();
+  assert.equal(THIEF.lingerT, 3); assert.equal(THIEF_YIELD, 150);
+});
+
 test('run log: events are additive, optional and ignored by old readers', async () => {
   const { buildRecord, pushRun, normalizeRuns, encodeStats, decodeStats } = await import('../src/runlog.js');
   const base = { version: '1.29.0', mode: 'story', wing: 3, room: 4, result: 'd', counters: null };

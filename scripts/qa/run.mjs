@@ -1369,16 +1369,16 @@ async function eventsFlow(name, opts) {
     record(area, `${name}/${tag}: banner names the event (Late return)`, b.sub === '📚 Late return! Catch the thief', JSON.stringify(b));
     const used = await page.evaluate(() => window.__stepUntil((O) => O.event.th, 120 * 4));
     record(area, `${name}/${tag}: thief appears about 3 s in, outside the enemy list`, used >= 120 * 2.8 && used <= 120 * 3.3 && (await page.evaluate(() => !__overdue.enemies.some((e) => e.type === 'thief'))), `${(used / 120).toFixed(2)} s`);
-    await page.evaluate(() => { const O = __overdue; O.killAll(); O.stepN(120); });
+    await page.evaluate(() => { const O = __overdue; O.killAll(); O.stepN(60); });
     await snap(`thief-${tag}`);
-    const held = await page.evaluate(() => { const O = __overdue, th = O.event.th, sp = Math.hypot(th.pvx, th.pvy); O.stepN(120 * 3); return { state: O.game.state, left: O.event.th.t, hp: th.hp, sp, base: O.stats.speed }; });
+    const held = await page.evaluate(() => { const O = __overdue, th = O.event.th, sp = Math.hypot(th.pvx, th.pvy); O.stepN(60); return { state: O.game.state, left: O.event.th.t, hp: th.hp, sp, base: O.stats.speed }; });
     record(area, `${name}/${tag}: the room stays open while the thief runs (nothing else left)`, held.state === 'playing' && held.hp === 3, JSON.stringify(held));
-    const speedOk = await page.evaluate(() => { const O = __overdue, th = O.event.th; let best = 0; for (let i = 0; i < 120; i++) { O.stepN(1); best = Math.max(best, Math.hypot(th.pvx, th.pvy)); } return best / O.stats.speed; });
+    const speedOk = await page.evaluate(() => { const O = __overdue, th = O.event.th; let best = 0; for (let i = 0; i < 40; i++) { O.stepN(1); best = Math.max(best, Math.hypot(th.pvx, th.pvy)); } return best / O.stats.speed; });
     record(area, `${name}/${tag}: thief runs at about 1.4x the player's speed`, speedOk > 1.35 && speedOk < 1.45, speedOk.toFixed(3));
-    const where = await page.evaluate(() => { const O = __overdue, th = O.event.th; let bad = 0; for (let i = 0; i < 120 * 3 && !O.event.done; i++) { O.stepN(1); const f = (x, y) => (x > 0.82 * O.W && y > 0.62 * O.H) || (x < 0.27 * O.W && y < 0.3 * O.H); if (f(th.x, th.y) || O.isSolid(th.x, th.y)) bad++; } return bad; });
+    const where = await page.evaluate(() => { const O = __overdue, th = O.event.th; let bad = 0; for (let i = 0; i < 40 && !O.event.done; i++) { O.stepN(1); const f = (x, y) => (x > 0.82 * O.W && y > 0.62 * O.H) || (x < 0.27 * O.W && y < 0.3 * O.H); if (f(th.x, th.y) || O.isSolid(th.x, th.y)) bad++; } return bad; });
     record(area, `${name}/${tag}: thief never stands in a shelf or under the buttons / hearts`, where === 0, `${where} bad steps`);
     const e1 = await page.evaluate(() => { const O = __overdue; window.__stepUntil((o) => o.game.state === 'waveclear', 120 * 14); return { escaped: O.event.entry.o, caught: O.event.caught, state: O.game.state, gain: O.game.fines - window.__f0, th: O.event.th && O.event.th.t }; });
-    record(area, `${name}/${tag}: thief escapes at 10 s, the room then clears, run log says escaped`, e1.state === 'waveclear' && e1.escaped === 'escaped' && !e1.caught && e1.th >= 10, JSON.stringify(e1));
+    record(area, `${name}/${tag}: thief escapes 3 s after the room is otherwise clear, the room then clears, run log says escaped`, e1.state === 'waveclear' && e1.escaped === 'escaped' && !e1.caught && e1.th >= 2.9 && e1.th <= 3.3, JSON.stringify(e1));
     // caught by three book hits (the third is a piercing book, which keeps flying)
     await begin('thief', light);
     await page.evaluate(() => window.__stepUntil((O) => O.event.th, 120 * 4)); await page.evaluate(() => __overdue.killAll());
@@ -1405,8 +1405,12 @@ async function eventsFlow(name, opts) {
     record(area, `${name}/${tag}: 4 books give nothing, the 5th gives exactly +1 perk pick`, win.at4.got === 4 && win.at4.bonus === 0 && win.at5.got === 5 && win.at5.bonus === 1, JSON.stringify(win));
     await page.evaluate(() => window.__stepUntil((O) => O.game.state === 'upgrade', 120 * 14));
     const title = await page.evaluate(() => ({ state: __overdue.game.state, title: document.querySelector('#upgradeTitle')?.textContent || '' }));
-    record(area, `${name}/${tag}: the bonus pick screen says Book drop`, title.state === 'upgrade' && /Book drop: bonus perk pick/.test(title.title), JSON.stringify(title));
+    record(area, `${name}/${tag}: the bonus pick screen says Book drop`, title.state === 'upgrade' && /Book drop: bonus pick \(1 of 2\)/.test(title.title), JSON.stringify(title));
   }
+  // ---- stacked bonus picks are counted together (Mystery + Book drop + the normal pick = 3)
+  const picks = await page.evaluate(() => { const O = __overdue; O.freeze(true); O.startRun('story', 3); O.god(); O.game.bonusPicks = 2; O.game.bonusFrom = ['mystery', 'drop']; O.game.afterBonus = false; O.game.pickIsBonus = false;
+    const seen = []; O.showUpgrades(); for (let i = 0; i < 3; i++) { const t = document.querySelector('#upgradeTitle'); seen.push([t.textContent, t.querySelector('.pick-pips')?.textContent || '']); O.pickCard(0); } return seen; });   // picking a bonus card opens the next pick by itself
+  record(area, `${name}: stacked bonus picks read 1 of 3, 2 of 3, 3 of 3 (titles and pips)`, /\(1 of 3\)/.test(picks[0][0]) && picks[0][1] === '●○○' && /\(2 of 3\)/.test(picks[1][0]) && picks[1][1] === '●●○' && /\(3 of 3\)/.test(picks[2][0]) && picks[2][1] === '●●●', JSON.stringify(picks));
   // ---- rules in the live game: never in endless, wing 1 or elite / boss rooms; a drop with fewer than 5 gives nothing
   const rules = await page.evaluate(() => { const O = __overdue; O.unlockAll(); const seen = [];
     O.startRun('story', 1); O.god(); for (let r = 1; r <= 7; r++) { O.startWave(r); seen.push(O.event ? O.event.kind : null); }

@@ -626,10 +626,10 @@ function drawTelegraph(t) {
 
 /** Room events (v1.29.0). Teal-blue ring on the thief and a white-gold shimmer on the books: neither is an enemy red/pink/orange, a hazard page or a coin. */
 function drawEvent(ev) {
-  const pulse = 0.5 + 0.5 * Math.sin(game.time * 8);
+  const pulse = settings.motion ? 0.5 + 0.5 * Math.sin(game.time * 8) : 0.5;   // reduced motion: steady rings, no blinking
   if (ev.kind === 'thief' && ev.th && !ev.done) {
     const th = ev.th, left = 10 - th.t;
-    if (left < 2.5 && Math.floor(game.time * 8) % 2) return;   // blinks when about to escape
+    if (left < 2.5 && settings.motion && Math.floor(game.time * 8) % 2) return;   // blinks when about to escape
     const x = th.x, y = th.y + Math.sin(th.t * 12) * 1.5, flash = th.hitT > 0;
     ctx.fillStyle = 'rgba(76,201,240,0.18)'; ctx.beginPath(); ctx.arc(x, y, 26 + pulse * 3, 0, TAU); ctx.fill();
     ctx.strokeStyle = `rgba(76,201,240,${0.75 + pulse * 0.25})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, 21 + pulse * 2, 0, TAU); ctx.stroke();
@@ -646,7 +646,7 @@ function drawEvent(ev) {
   if (ev.kind === 'drop') for (const k of pickups) {
     if (k.type !== 'goldbook') continue;
     const fade = k.life < 1 ? Math.max(0.15, k.life) : 1, drop = k.fall > 0 ? -(k.fall / 0.35) * 60 : 0, bob = k.fall > 0 ? 0 : Math.sin(k.t * 5) * 2;
-    if (k.life < 1 && Math.floor(k.t * 12) % 2) continue;
+    if (k.life < 1 && settings.motion && Math.floor(k.t * 12) % 2) continue;
     ctx.globalAlpha = fade;
     if (!drop) { ctx.fillStyle = 'rgba(255,240,170,0.2)'; ctx.beginPath(); ctx.arc(k.x, k.y, 20 + pulse * 3, 0, TAU); ctx.fill(); ctx.strokeStyle = '#fff6c8'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(k.x, k.y, 17 + pulse * 2, 0, TAU); ctx.stroke(); }
     const y = k.y + drop + bob;
@@ -779,7 +779,7 @@ function drawHUD() {
   const coinY = 52 + (hv.rows - 1) * 26;
   drawCoin(24, coinY);
   txt(String(game.fines), 36, coinY + 6, 16, '#ffd54a');
-  if (game.event?.kind === 'drop' && game.state === 'playing') txt(`✨ ${game.event.got}/${DROP.need}`, 14, coinY + 28, 16, game.event.got >= DROP.need ? '#9be7dc' : '#fff6c8');   // Book drop counter
+  if (game.event?.kind === 'drop' && game.state === 'playing') txt(`✨ ${game.event.got}/${DROP.need}`, 14, coinY + 28, 16, game.event.got >= DROP.need ? '#9be7dc' : '#ffd54a');   // Book drop counter
   ctx.restore();
   // Score + combo
   if (!isStory()) txt(Math.floor(game.score).toLocaleString(), UW - 16, 32, 24, '#fff', 'right');   // story runs aren't ranked: no score

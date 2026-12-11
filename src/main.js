@@ -9,7 +9,7 @@ import { computeFlowField, lineOfSight, wallRadius } from './flowfield.js';
 import { composeWave } from './waves.js';
 import { afterStep, trilogyShare } from './falloff.js';
 import { isWaterType, DRY_SWAP, EEL, BOAT, eelInit, eelStep, boatInit, boatStep, moveInWater, discInWater, waterSpawn, nearestWalkway, hasWater, HUNT, stepHunt, labelPonds, nearestInPond } from './water-enemies.js';
-import { roomEvent, EVENT_BANNER, THIEF, DROP, fleeEdge, thiefHeading, thiefBlocked, thiefOpen, dropOpen, dropTime, dropWins } from './events.js';
+import { roomEvent, EVENT_BANNER, THIEF, DROP, fleeEdge, thiefHeading, thiefBlocked, THIEF_YIELD, thiefOpen, dropOpen, pickProgress, dropTime, dropWins } from './events.js';
 import { NEW_IN_1_15, NEW_IN_1_27, ORBIT_DAMAGE, ORBIT_RING, baseStats, rollUpgrades, UPGRADES, byId, masterworkFor, gainText, comboPartners, combosInReach, pips, buildChips, specialReason, levelInfo, goalLine, tagOf, quickGain, migrateCodex, perkTip, TIPS } from './upgrades.js';
 import { Rng, clamp, lerp, TAU, hashString, angleDiff, pushCircleOutOfRect, cornerAssist, aimSource, aimStick } from './util.js';
 import { PLAYER, bookLook } from './palette.js';
@@ -434,13 +434,14 @@ function updateThief(ev, dt) {
   }
   const th = ev.th;
   th.t += dt; th.hitT = Math.max(0, th.hitT - dt);
+  if (!enemies.length && !spawnQueue.length && !telegraphs.length) ev.cleanT = (ev.cleanT || 0) + dt;   // the room is otherwise clear: the thief only lingers THIEF.lingerT more
   if (th.hp <= 0) {
     ev.caught = true; ev.done = true; ev.entry.o = 'caught';
     burst(th.x, th.y, 26, ['#ffd54a', '#4cc9f0', '#fff'], 220, 0.8); sound.play('pickup'); shake(0.3);
     floatText(th.x, th.y - 24, `+×${THIEF.fineMult} fines`, '#ffd54a', 22, 1.4);
     return;
   }
-  if (th.t >= THIEF.escapeT) {
+  if (th.t >= THIEF.escapeT || (ev.cleanT || 0) >= THIEF.lingerT) {
     ev.done = true;
     burst(th.x, th.y, 20, ['#4cc9f0', '#fff'], 100, 0.6);
     floatText(th.x, th.y - 24, 'Got away!', '#4cc9f0', 22, 1.4);
@@ -511,6 +512,8 @@ function showUpgrades() {
   game.bannerT = 0; texts.length = 0;
   sound.setMuffled(true);
   const bonus = game.bonusPicks > 0;
+  const prog = pickProgress(game.bonusPicks, game.afterBonus ? game.pickTotal : 0);   // "n of total" counts every stacked bonus pick plus the normal one
+  game.pickTotal = prog.total;
   const bonusSrc = bonus ? game.bonusFrom.shift() : null;
   if (bonus) game.bonusPicks--;
   const second = !bonus && game.afterBonus;   // the normal pick that follows a Mystery bonus pick
@@ -527,8 +530,8 @@ function showUpgrades() {
   } else choices = rollUpgrades(rng, game.owned, cardCount(), rollOpts());
   if (!choices.length) return bonus ? showUpgrades() : nextRoom();
   const title = $('#upgradeTitle');
-  title.textContent = rare ? `Room ${game.wave}/${roomsIn(game.wingN)} cleared — 💰 Rare pick: one extra card` : bonus ? (bonusSrc === 'drop' ? '✨ Book drop: bonus perk pick' : '🎲 Mystery prize: bonus pick (1 of 2)') : second ? `Room ${game.wave} cleared — your normal pick (2 of 2)` : isStory() ? `Room ${game.wave}/${roomsIn(game.wingN)} cleared — choose a perk` : `Wave ${game.wave} cleared — choose a perk`;
-  if (bonus || second) { const p = document.createElement('span'); p.className = 'pick-pips'; p.textContent = bonus ? '●○' : '●●'; p.setAttribute('aria-hidden', 'true'); title.appendChild(p); }
+  title.textContent = rare ? `Room ${game.wave}/${roomsIn(game.wingN)} cleared — 💰 Rare pick: one extra card` : bonus ? (bonusSrc === 'drop' ? '✨ Book drop' : '🎲 Mystery prize') + `: bonus pick (${prog.n} of ${prog.total})` : second ? `Room ${game.wave} cleared — your normal pick (${prog.n} of ${prog.total})` : isStory() ? `Room ${game.wave}/${roomsIn(game.wingN)} cleared — choose a perk` : `Wave ${game.wave} cleared — choose a perk`;
+  if (bonus || second) { const p = document.createElement('span'); p.className = 'pick-pips'; p.textContent = '●'.repeat(prog.n) + '○'.repeat(prog.total - prog.n); p.setAttribute('aria-hidden', 'true'); title.appendChild(p); }
   renderCards(choices);
   showScreen('upgrade');
   if (!touch.enabled) $('#cards button').focus();
@@ -1378,7 +1381,7 @@ function updatePlayer(dt) {
     const vis = (e) => lineOfSight(arena.solid, COLS, ROWS, CELL, p.x, p.y, e.x, e.y);
     const rng = waterHunt ? Infinity : PORTRAIT ? 600 : 460;   // the last eels / boats can be anywhere: no range cap
     const th = game.event?.th;
-    const t = th && th.hp > 0 && Math.hypot(th.x - p.x, th.y - p.y) < rng && vis(th) ? th : aimVariant === 'today' ? nearestEnemy(p.x, p.y, rng) : chooseTarget(p, enemies, rng, vis, aimVariant === 'open' ? null : autoTarget);
+    const t = th && th.hp > 0 && Math.hypot(th.x - p.x, th.y - p.y) < rng && vis(th) && !enemies.some((e) => !e.under && (e.x - p.x) ** 2 + (e.y - p.y) ** 2 < THIEF_YIELD ** 2) ? th : aimVariant === 'today' ? nearestEnemy(p.x, p.y, rng) : chooseTarget(p, enemies, rng, vis, aimVariant === 'open' ? null : autoTarget);
     autoTarget = t;
     if (t) {
       const L = aimVariant === 'all' ? leadPoint(t, p, stats.projSpeed) : t;

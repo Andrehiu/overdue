@@ -16,7 +16,9 @@ export function roomEvent(rng, wing, room, kind, goal, prevEvent) {
 }
 
 // ---- Late return ----
-export const THIEF = { spawnT: 3, hp: 3, escapeT: 10, speedMult: 1.4, r: 12, fineMult: 3 };
+export const THIEF = { spawnT: 3, hp: 3, escapeT: 10, speedMult: 1.4, r: 12, fineMult: 3, lingerT: 3 };   // lingerT: once nothing else is left in the room, the thief escapes within this many seconds
+/** Auto-aim takes the thief only when no enemy is this close (px): enemies near you come first. */
+export const THIEF_YIELD = 150;
 
 /** Where the thief never goes: under the touch buttons (bottom right), the hearts (top left), the room label (top centre) and the combo / pause corner (top right). Shares of the screen. */
 export const thiefBlocked = (x, y, W, H) => (x > 0.82 * W && y > 0.62 * H) || (x < 0.27 * W && y < 0.3 * H) || (x > 0.86 * W && y < 0.23 * H) || (x > 0.3 * W && x < 0.7 * W && y < 0.13 * H);
@@ -44,6 +46,10 @@ export function thiefHeading(thief, player, target, t) {
 
 /** Is the thief still part of the room (not yet spawned, or fleeing)? The room can't clear until it is caught or gone. */
 export const thiefOpen = (ev) => !!ev && ev.kind === 'thief' && !ev.done;
+
+// ---- Bonus picks ----
+/** "n of total" for a perk pick. `left` = bonus picks still queued (before this one is taken), `prevTotal` = the total of a sequence already under way (0 at its start). Counts stacked bonus picks (Mystery, Book drop) plus the normal one. */
+export const pickProgress = (left, prevTotal = 0) => { const total = prevTotal || left + 1; return { n: total - left, total }; };
 
 // ---- Book drop ----
 export const DROP = { count: 6, need: 5, startT: 2, spanT: 10, life: 4, fade: 1, fall: 0.35 };
