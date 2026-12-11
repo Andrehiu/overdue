@@ -22,8 +22,9 @@ import { DOORS, soleDoor, doorOffer, applyDoor, doorReward, mysteryPrize, rarePi
 import { GUIDE_FLAG, shouldGuide, GUIDE_BEATS, badgeFlag, badgedCards } from './newplayer.js';
 import { normalizeProgress, applyRenovations, runBonuses } from './meta.js';
 import { applyKits, bagFlags, braceWeight, stampCards, applyStamp, healPickDue, kitField } from './kits.js';
+import { perfInit, perfRecord, stressUpdate } from './perf.js';
 import { FX, fxBind, fxClear, fxBounce, fxShelf, fxInkSplash, fxUnlock, fxUpdate } from './fx.js';
-import { DEBUG, $, content, rotated, touch, vw, vh, arena, game, player, uiK, UW, UH, stage, dpr, canvas, viewScale, sound, contentRect, toContent, keys, mouse, settings, progress, stats, rl, zaps, makePlayer, freeQueue, enemies, books, hazards, rings, telegraphs, pickups, particles, texts, flashes, cats, stamps, puddles, HITFX, spawnQueue, isStory, isSurvive, wingDef, tipSeen, markTip, loadJSON, saveJSON, tips, btnDash, btnShhh, BOSS_TRANS, comboMult, orbitRest, orbiterPositions, ORBIT_SCALE, tester, TESTER_KEY, saveProgress, hooks, setProgress, setStats, setRl, setPlayer, setArena, setSpawnQueue, setFps, setRotated, setView, setTester, fps } from './state.js';
+import { DEBUG, PERF, DPR_OVERRIDE, stress, $, content, rotated, touch, vw, vh, arena, game, player, uiK, UW, UH, stage, dpr, canvas, viewScale, sound, contentRect, toContent, keys, mouse, settings, progress, stats, rl, zaps, makePlayer, freeQueue, enemies, books, hazards, rings, telegraphs, pickups, particles, texts, flashes, cats, stamps, puddles, HITFX, spawnQueue, isStory, isSurvive, wingDef, tipSeen, markTip, loadJSON, saveJSON, tips, btnDash, btnShhh, BOSS_TRANS, comboMult, orbitRest, orbiterPositions, ORBIT_SCALE, tester, TESTER_KEY, saveProgress, hooks, setProgress, setStats, setRl, setPlayer, setArena, setSpawnQueue, setFps, setRotated, setView, setTester, fps } from './state.js';
 import { setSetting, toast, showScreen, BEST_KEY, showGameOver, lockLandscape, renderFineBadges, maybeNudge, isStandalone, initScreens } from './screens.js';
 
 // ======================================================================
@@ -91,7 +92,7 @@ function resize() {
   const [lc, lr] = gridForAspect(vw() / vh());   // the legacy (v1.13.1) grid for this screen
   const k = Math.max(1, Math.min(vw() / (lc * CELL), vh() / (lr * CELL)) / scale);
   const cw = Math.floor(W * scale), ch = Math.floor(H * scale);
-  setView(Math.min(2, window.devicePixelRatio || 1), cw / W, k, W / k, H / k);   // dpr, viewScale, uiK, UW, UH (state.js)
+  setView(DPR_OVERRIDE || Math.min(2, window.devicePixelRatio || 1), cw / W, k, W / k, H / k);   // dpr, viewScale, uiK, UW, UH (state.js)
   stage.style.width = cw + 'px'; stage.style.height = ch + 'px';
   stage.style.setProperty('--ui-scale', String(Math.max(0.55, Math.min(1.25, scale * uiK))));
   canvas.width = Math.round(cw * dpr); canvas.height = Math.round(ch * dpr);
@@ -2327,6 +2328,8 @@ function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000);
   last = now;
   setFps(lerp(fps, 1 / Math.max(dt, 1e-3), 0.05));
+  const p0 = PERF ? performance.now() : 0;   // ?perf=1 only: JS time of the simulation and of render()
+  if (PERF) stressUpdate(dt);
   pollGamepad();
   if (game.state === 'playing' || game.state === 'waveclear' || game.state === 'dying') {
     acc += dt;
@@ -2336,9 +2339,13 @@ function frame(now) {
     game.time += dt;
     updateParticles(dt);
   }
+  if (!PERF) { render(); return; }
+  const p1 = performance.now();
   render();
+  perfRecord(now, p1 - p0, performance.now() - p1);
 }
 
+perfInit();
 lockLandscape();
 applyRotation();
 applyLayout(true);
@@ -2435,6 +2442,7 @@ if (DEBUG) {
     get choices() { return currentChoices; }, get doors() { return currentDoors; },
     setBotInput: (mv) => { botInput = mv; }, drive: (on) => { botDrive = !!on; if (!on) botInput = null; },
     stepN: (n) => { for (let i = 0; i < n; i++) step(STEP); },
+    stress,   // v1.28.2: set stress.n to add fake books + particles (needs ?perf=1)
     fxTest: { fxShelf, fxBounce, fxInkSplash, fxUnlock },   // v1.28.0 QA: trigger the ?fx=new effects on demand
     pickCard: (i) => { cardsArmedAt = 0; document.querySelectorAll('#cards .card')[i]?.click(); },
     pickDoor: (id) => { cardsArmedAt = 0; chooseDoor(id); },

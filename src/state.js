@@ -17,7 +17,14 @@ export const ctx = canvas.getContext('2d');
 export const stage = document.getElementById('stage');
 export const $ = (s) => document.querySelector(s);
 export const DEBUG = new URLSearchParams(location.search).has('debug');
-export const FX_NEW = new URLSearchParams(location.search).get('fx') === 'new';   // v1.28.0 effects prototype; off = today's look
+const QS = new URLSearchParams(location.search);
+export const FX_NEW = QS.get('fx') === 'new';   // v1.28.0 effects prototype; off = today's look
+// v1.28.2 phone meter, URL only: no params = nothing changes and nothing extra runs per frame.
+export const PERF = QS.get('perf') === '1';                                                  // overlay + stress slider
+export const DPR_OVERRIDE = ['1', '1.5', '2'].includes(QS.get('dpr')) ? Number(QS.get('dpr')) : 0;   // canvas pixel ratio (0 = automatic, max 2)
+export const LIGHTRES = ['0.25', '0.35', '0.5'].includes(QS.get('lightres')) ? Number(QS.get('lightres')) : 0;   // light layer scale (0 = 0.5)
+/** ?perf=1 stress: extra fake books and particles (not part of the simulation, only drawn) so the owner can find the count where the phone stutters. */
+export const stress = { n: 0, books: [], parts: [] };
 export const loadJSON = (k) => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch { return {}; } };
 export const saveJSON = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage blocked */ } };
 export const SETTINGS_KEY = 'overdue.settings.v1';
