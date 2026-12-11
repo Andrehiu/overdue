@@ -3,6 +3,16 @@
 The only list of things a real phone must confirm. Rules: `docs/planner.md` → Phone checks.
 The owner gets one pass at a time (≤ 6 items) and replies "all ok" or the numbers that failed.
 
+## Pass 6 (live v1.28.2; ask first) ~10 min
+| # | Where | Look at | Bad looks like | From |
+|---|---|---|---|---|
+| 1 | Safari `andrehiu.github.io/overdue/?perf=1`, lights on, story wing 7 boss, slider 0 | fps, "slowest 5%", Rest, Dropped over ~10 s | (just note the numbers) | 1.28.2 |
+| 2 | Same, slider up in steps of 50 | Count where Dropped climbs or slowest 5% > 25 ms | (note the count) | 1.28.2 |
+| 3 | Reload with `&dpr=1.5`, repeat 2 | Stutter count, sharpness | Blurry enough to bother you | 1.28.2 |
+| 4 | Reload with `&lightres=0.35`, repeat 2 | Stutter count, lamp edges | Lamp light looks blocky | 1.28.2 |
+| 5 | Normal app, story wings 1–3 | Feel | Early rooms tougher than before (they shouldn't be) | 1.28.1 |
+| 6 | Normal app, story wing 7+ | Feel | A wall rather than a ramp | 1.28.1 |
+
 ## Pass 5 (live v1.28.0; ask first) ~5 min
 | # | Where | Look at | Bad looks like | From |
 |---|---|---|---|---|
