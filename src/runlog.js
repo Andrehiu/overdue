@@ -51,7 +51,8 @@ const roundMap = (m) => { const o = {}; for (const k of Object.keys(m)) { const 
 
 /**
  * The compact record that is stored and shared (versioned: v 1).
- * info: { version, mode, wing, room, result: 'c'|'d'|'q', killer, elite, perks[], banished[], cursed[], doors[], reno{}, time, maxHp, counters }
+ * info: { version, mode, wing, room, result: 'c'|'d'|'q', killer, elite, perks[], banished[], cursed[], doors[], reno{}, time, maxHp, counters, events[] }
+ * events (v1.29.0, optional, additive): [{ r: room, k: 'thief'|'drop', o: 'caught'|'escaped' | books 0-6 }]
  */
 export function buildRecord(info) {
   const c = info.counters || newCounters();
@@ -64,6 +65,7 @@ export function buildRecord(info) {
     t: Math.round(info.time || 0), hp: info.maxHp | 0,
     dealt: roundMap(c.dealt), taken: roundMap(c.taken),
   };
+  if (info.events?.length) rec.ev = info.events.slice(0, 20);   // v1.29.0: only present when a room event happened
   if (rec.res === 'd') { rec.killer = String(info.killer || 'other'); rec.elite = info.elite ? 1 : 0; }
   return rec;
 }

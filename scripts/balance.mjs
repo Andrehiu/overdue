@@ -88,7 +88,7 @@ const server = createServer(async (req, res) => {
   try { const body = await readFile(file); res.writeHead(200, { 'Content-Type': TYPES[extname(file)] || 'application/octet-stream' }).end(body); }
   catch { res.writeHead(404).end(); }
 }).listen(0);
-const URL0 = `http://localhost:${server.address().port}/?debug=1${ROOMS_FLAG}`;
+const URL0 = `http://localhost:${server.address().port}/?debug=1&events=1${ROOMS_FLAG}`;
 
 const browser = await chromium.launch();
 async function newPage() {

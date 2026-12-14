@@ -290,7 +290,7 @@ function logRun(result) {
   try {
     const rec = buildRecord({ version: BUILD.version, mode: game.mode, wing: game.wingN, room: game.wave, result, killer: game.lastHit, elite: game.lastHitElite,
       perks: game.picks, banished: [...game.banished], cursed: game.picks.filter((id) => byId(id)?.kind === 'cursed'), doors: game.doorLog,
-      reno: progress.reno, time: game.playTime, maxHp: stats.maxHp, counters: rl });
+      reno: progress.reno, time: game.playTime, maxHp: stats.maxHp, counters: rl, events: game.eventLog });
     game.lastRun = rec;
     let runs = []; try { runs = normalizeRuns(JSON.parse(localStorage.getItem(RUN_KEY))); } catch { /* none yet */ }
     localStorage.setItem(RUN_KEY, JSON.stringify(pushRun(runs, rec)));
