@@ -125,6 +125,7 @@ function overlapsSafe(x, y, w, h) {
  */
 export function generateArena(seed, wave, shelvesPerHalf = null, shape = 'scatter') {
   if (shape === 'harbour') return harbourArena(seed, wave, shelvesPerHalf);
+  if (shape === HULL_SHAPE) { const a = hullArena(seed, wave); if (a) return a; shape = 'pillars'; }   // the fallback never happens in practice
   if (WATER_SHAPES.includes(shape)) {
     const a = waterArena(seed, wave, shelvesPerHalf, shape);
     if (a) return a;
@@ -185,6 +186,8 @@ function scatterArena(seed, wave, shelvesPerHalf) {
 export const SHAPES = ['scatter', 'aisles', 'pillars', 'maze', 'reading', 'bridge'];
 /** Act II (v1.16.0): shapes with deep water. `arena.water` marks the cells, `arena.walk` = shelves + water (what walkers can't enter). */
 export const WATER_SHAPES = ['causeway', 'islands'];
+/** v1.30.0: the sunken ship's deck (wing 18). Its water is a pair of bands outside the hull, so it is built by hullArena() and not by waterMask(). */
+export const HULL_SHAPE = 'hull';
 
 function shuffled(rng, list) {
   const a = list.slice();
@@ -579,6 +582,44 @@ function harbourArena(seed, wave, shelvesPerHalf) {
   const rects = px(keep);
   const waterRects = [{ x: 0, y: 0, w: COLS * CELL, h: HARBOUR_ROWS * CELL }, { x: 0, y: (ROWS - HARBOUR_ROWS) * CELL, w: COLS * CELL, h: HARBOUR_ROWS * CELL }];
   return { seed, wave, shape: 'harbour', shelves: keep, rects, solid, water, walk, waterRects, wrects: [...rects, ...waterRects] };
+}
+
+/**
+ * v1.30.0: the Wreck's hull room (wing 18). A sunken ship's deck runs the full width: three rows of water along the top and bottom walls (the sea outside),
+ * a 1-row hull rail just inside each (walkers can't cross it, books and pages fly over it like water, so eels and boats stay in the fight) with 3-4 cells wide
+ * gaps (2 or 3 per rail, mirrored), and 1-2 pairs of 2x2 masts on the deck (solid: real cover). The deck between the rails is plank floor; entry points are
+ * on the left and right walls. Same result shape as a water room, plus `hullRects` (the rails) and `deck` (the plank area, px).
+ */
+export const HULL_WATER_ROWS = 3;
+function hullArena(seed, wave) {
+  const rng = new Rng(hashString(`arena:${seed}:${wave}:hull`));
+  const half = COLS >> 1, top = HULL_WATER_ROWS, bot = ROWS - 1 - HULL_WATER_ROWS;   // rail rows
+  for (let attempt = 0; attempt < 16; attempt++) {
+    const water = new Uint8Array(COLS * ROWS), solid = new Uint8Array(COLS * ROWS), walk = new Uint8Array(COLS * ROWS), rail = new Uint8Array(COLS * ROWS);
+    for (let x = 0; x < COLS; x++) for (let k = 0; k < HULL_WATER_ROWS; k++) { water[idx(x, k)] = 1; water[idx(x, ROWS - 1 - k)] = 1; }
+    for (const y of [top, bot]) {   // the rail, minus gaps: one per half (mirrored), sometimes one more across the seam
+      const g = rng.int(4, half - 8), centre = rng.chance(0.45);
+      for (let x = 0; x < COLS; x++) {
+        const inGap = (x >= g && x < g + 3) || (x >= COLS - g - 3 && x < COLS - g) || (centre && x >= half - 2 && x < half + 2);
+        if (!inGap) rail[idx(x, y)] = 1;
+      }
+    }
+    const pairs = rng.chance(0.5) ? 2 : 1, shelves = [], xs = [];
+    for (let k = 0; k < pairs; k++) {   // masts: 2x2, on the deck with 3 free rows to the rails, outside the spawn rug
+      const x = rng.int(5, SAFE.x0 - 5), y = rng.int(top + 4, bot - 5);
+      if (xs.some((o) => Math.abs(o - x) < 5)) continue;
+      xs.push(x);
+      for (const r of [{ x, y, w: 2, h: 2 }, mirrorRect({ x, y, w: 2, h: 2 })]) { shelves.push(r); for (let yy = r.y; yy < r.y + 2; yy++) for (let xx = r.x; xx < r.x + 2; xx++) solid[idx(xx, yy)] = 1; }
+    }
+    for (let i = 0; i < walk.length; i++) walk[i] = water[i] | solid[i] | rail[i];
+    if (!shelves.length || !isConnected(walk) || !isWide(walk) || !isWide3(walk) || !isWideLinked(walk) || hasPinch(walk) || !hasPond(water) || walkableShare(walk) < MIN_WALKABLE) continue;
+    const px = (list) => list.map((s) => ({ x: s.x * CELL, y: s.y * CELL, w: s.w * CELL, h: s.h * CELL }));
+    const rects = px(shelves), waterRects = px([{ x: 0, y: 0, w: COLS, h: HULL_WATER_ROWS }, { x: 0, y: ROWS - HULL_WATER_ROWS, w: COLS, h: HULL_WATER_ROWS }]);
+    const hullRects = px(rectsOf(Array.from(rail.keys()).filter((i) => rail[i])));
+    const deck = { x: 0, y: (top + 1) * CELL, w: COLS * CELL, h: (bot - top - 1) * CELL };
+    return { seed, wave, shape: HULL_SHAPE, shelves, rects, solid, water, walk, waterRects, hullRects, deck, wrects: [...rects, ...waterRects, ...hullRects] };
+  }
+  return null;
 }
 
 /** Free cells on the outer ring, used as enemy entry points (pass `arena.walk || arena.solid` so water cells are skipped). */

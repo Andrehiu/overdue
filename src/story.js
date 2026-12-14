@@ -99,6 +99,15 @@ export const WINGS = [
   { act: 2, id: 'reservoir', editions: ['hardback', 'bound'], shapes: ['causeway', 'pillars', 'islands'], icon: '💧', name: 'The Reservoir', blurb: 'Still water, deep shelves, and boats that never stop circling.',
     intro: "The reservoir is full. So is your reading list.", taunt: "Every overdue book ends up here. Eventually. At the bottom.", cleared: "The Reservoir settles. The water keeps your secrets.",
     weights: { golem: 1.3, patron: 1.3, worm: 1.1 }, enemyTypes: { eel: 1.2, boat: 1.2 }, unlockShift: 6, eliteBonus: 0.14, eliteCap: 0.42, budgetBoost: 1.12, gapMult: 0.64, floorHue: 202, rug: '#0c2830' },
+  // ---- v1.30.0: wings 17-18 (Act II continues), one new thing each. No `boss` field: room 9 is the usual tome boss. `forced` = the shape of the elite and boss rooms (default: the wing's most open dry shape).
+  // Wing 17's twist is the rising tide (src/tide.js): stone next to water floods now and then and slows you. Its elite and boss rooms keep water (islands), or there would be nothing to flood.
+  { act: 2, id: 'floodgates', editions: ['annotated', 'duedate'], tide: true, forced: 'islands', shapes: ['causeway', 'islands'], icon: '🚪', name: 'The Floodgates', blurb: 'The gates are open and the tide comes in. Watch the shore.',
+    intro: "The gates are open. So is your account.", taunt: "Every tide brings something back. Usually you.", cleared: "The Floodgates close. The tide forgets you, for now.",
+    weights: { patron: 1.3, golem: 1.2, worm: 1 }, enemyTypes: { eel: 1.2, boat: 1.3 }, unlockShift: 7, eliteBonus: 0.14, eliteCap: 0.42, budgetBoost: 1.12, gapMult: 0.63, floorHue: 172, rug: '#123f3a' },
+  // Wing 18's twist is the hull room (arena.js): a sunken ship's deck with masts for cover and water all round. Elite and boss rooms are on deck too.
+  { act: 2, id: 'wreck', editions: ['bound', 'overdue'], forced: 'hull', shapes: ['hull', 'causeway', 'islands'], icon: '⛵', name: 'The Wreck', blurb: 'A sunken ship, wide open to the sea. Boats and eels have moved in.',
+    intro: "The ship went down with every overdue book aboard.", taunt: "Abandon ship. Or your fines. Your pick.", cleared: "The Wreck groans and settles. Nothing left to salvage.",
+    weights: { golem: 1.3, patron: 1.2, worm: 1.1 }, enemyTypes: { eel: 1.4, boat: 1.5 }, unlockShift: 7, eliteBonus: 0.14, eliteCap: 0.42, budgetBoost: 1.12, gapMult: 0.62, floorHue: 340, rug: '#3a1424' },
 ];
 
 /** Which act a wing belongs to (1 or 2; later acts add more). */
@@ -197,7 +206,7 @@ const forcedRoom = (wing, room) => room === eliteRoom(wing) || room === bossRoom
 export function roomShape(wing, room) {
   const list = (WINGS[wing - 1] || WINGS[0]).shapes;
   if (room === bossRoom(wing) && (WINGS[wing - 1] || {}).boss === 'harbourmaster') return 'harbour';   // v1.17.0: the Harbourmaster's channels
-  if (forcedRoom(wing, room)) return ['pillars', 'reading'].find((x) => list.includes(x)) || 'scatter';   // Act II elite / boss rooms: the most open shape too (never water-heavy)
+  if (forcedRoom(wing, room)) return (WINGS[wing - 1] || {}).forced || ['pillars', 'reading'].find((x) => list.includes(x)) || 'scatter';   // Act II elite / boss rooms: the most open shape too (never water-heavy)
   const start = hashString(`shape:${layoutSeed(wing, room)}`) % list.length;
   const prev = room > 1 ? roomShape(wing, room - 1) : null;
   const next = forcedRoom(wing, room + 1) ? roomShape(wing, room + 1) : null;

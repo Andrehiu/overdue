@@ -2,6 +2,7 @@
 // Split out of main.js in v1.24.1 with no behaviour change.
 import { fps, game, arena, ctx, settings, player, stats, books, hazards, enemies, rings, telegraphs, flashes, wingDef, viewScale, dpr, canvas, pickups, puddles, orbiterPositions, orbitRest, ORBIT_SCALE, cats, zaps, stamps, texts, uiK, touch, mouse, BOSS_TRANS, short, particles, isStory, UW, comboMult, spawnQueue, isSurvive, btnDash, btnShhh, UH, DEBUG, HITFX, PERF, LIGHTRES, stress } from './state.js';
 import { W, H, SAFE, CELL, COLS, ROWS, areaK, PORTRAIT } from './arena.js';
+import { tidePhase, TIDE } from './tide.js';
 import { planProps, drawProp } from './props.js';
 import { studCount, heartsView, HEART_ROW } from './courier.js';
 import { Rng, hashString, TAU, clamp } from './util.js';
@@ -53,6 +54,7 @@ export function buildBackground() {
   }
   waterTheme = arena.waterRects && theme.floor.water ? theme : null;
   if (waterTheme) drawWater(g, theme);
+  if (arena.deck && theme.deck) drawDeck(g, r, theme);   // v1.30.0: the Wreck's plank floor, over the stone and under the rug
   // Central rug
   const rx = SAFE.x0 * CELL + 6, ry = SAFE.y0 * CELL + 6, rw = (SAFE.x1 - SAFE.x0 + 1) * CELL - 12, rh = (SAFE.y1 - SAFE.y0 + 1) * CELL - 12;
   g.fillStyle = wing ? wing.rug : '#4a1622'; g.fillRect(rx, ry, rw, rh);
@@ -63,9 +65,11 @@ export function buildBackground() {
   g.restore();
   // v1.26.0: a few dark props against the shelves (decoration only; shelves and their shadows draw over them)
   for (const p of planProps(arena, game.seed, game.wave, { cols: COLS, rows: ROWS, cell: CELL, safe: SAFE })) drawProp(g, p);
+  if (arena.hullRects) for (const h of arena.hullRects) drawHullRail(g, h);   // v1.30.0: the ship's rails, under the masts (shelves)
   // Shelves: soft contact shadow, wooden case with a lit top edge and a dark front face,
   // then spines with the odd gap, leaning book and bookend.
   for (const s of arena.rects) {
+    if (arena.shape === 'hull') { drawMast(g, s); continue; }   // v1.30.0: the Wreck's shelves are masts
     const horiz = s.w >= s.h;
     g.save();
     g.shadowColor = 'rgba(0,0,0,0.75)'; g.shadowBlur = 16; g.shadowOffsetX = 5; g.shadowOffsetY = 9;
@@ -166,6 +170,86 @@ function drawFlagstones(g, r, theme) {
       x += len;
     }
   }
+}
+
+
+/** A broken mast standing in the deck (2x2 cells): a round timber post with iron bands, a lit rim and a long shadow. Solid cover, like a shelf. */
+function drawMast(g, s) {
+  const cx = s.x + s.w / 2, cy = s.y + s.h / 2, r = Math.min(s.w, s.h) / 2 - 5;
+  g.fillStyle = 'rgba(0,0,0,0.32)'; g.beginPath(); g.ellipse(cx + 5, cy + 7, r + 5, r + 2, 0, 0, TAU); g.fill();
+  g.fillStyle = '#3a2616'; g.beginPath(); g.arc(cx, cy, r + 3, 0, TAU); g.fill();
+  g.fillStyle = '#6b4a2a'; g.beginPath(); g.arc(cx, cy, r, 0, TAU); g.fill();
+  g.fillStyle = '#85603a'; g.beginPath(); g.arc(cx - 3, cy - 3, r * 0.62, 0, TAU); g.fill();
+  g.strokeStyle = '#2a2d31'; g.lineWidth = 3;
+  g.beginPath(); g.arc(cx, cy, r - 3, 0, TAU); g.stroke();
+  g.strokeStyle = 'rgba(255,225,185,0.25)'; g.lineWidth = 1.5; g.beginPath(); g.arc(cx, cy, r + 1.5, Math.PI * 1.05, Math.PI * 1.6); g.stroke();
+}
+
+/** v1.30.0 the Wreck: weathered deck planks (dark wet timber, its own hue so it never reads as Act I's floor), baked into the background. */
+function drawDeck(g, r, theme) {
+  const d = arena.deck, { hue, sat } = theme.deck, ph = 18;
+  g.save(); g.beginPath(); g.rect(d.x, d.y, d.w, d.h); g.clip();
+  for (let y = d.y; y < d.y + d.h; y += ph) {
+    let x = d.x - r.int(0, 100);
+    while (x < d.x + d.w) {
+      const len = r.int(80, 190);
+      g.fillStyle = `hsl(${hue + r.int(-3, 3)} ${sat}% ${plankL(r.int(12, 18), 15)}%)`;
+      g.fillRect(x, y, len, ph);
+      g.strokeStyle = 'rgba(0,0,0,0.38)'; g.lineWidth = 1; g.strokeRect(x + 0.5, y + 0.5, len, ph);
+      if (r.chance(0.5)) { g.fillStyle = 'rgba(0,0,0,0.18)'; g.beginPath(); g.arc(x + r.int(8, len - 8), y + 5 + r.int(0, ph - 10), 1.6, 0, TAU); g.fill(); }   // a nail head
+      x += len;
+    }
+  }
+  g.restore();
+}
+/** The hull rail: a dark timber bar with a lit top edge and plank seams every cell; the gaps between rails are the breaches. */
+function drawHullRail(g, h) {
+  g.fillStyle = 'rgba(0,0,0,0.3)'; g.fillRect(h.x, h.y + h.h, h.w, 4);   // contact shadow on the deck side
+  g.fillStyle = '#2c1d12'; g.fillRect(h.x, h.y, h.w, h.h);
+  g.fillStyle = '#4a3220'; g.fillRect(h.x, h.y + 2, h.w, 7);
+  g.fillStyle = 'rgba(255,225,185,0.16)'; g.fillRect(h.x, h.y + 2, h.w, 1.5);
+  g.strokeStyle = 'rgba(0,0,0,0.45)'; g.lineWidth = 1;
+  for (let x = h.x + CELL; x < h.x + h.w - 1; x += CELL) { g.beginPath(); g.moveTo(x + 0.5, h.y + 2); g.lineTo(x + 0.5, h.y + h.h); g.stroke(); }
+  g.strokeStyle = '#6a4a2c'; g.lineWidth = 1.5; g.strokeRect(h.x + 0.75, h.y + 0.75, h.w - 1.5, h.h - 1.5);
+}
+
+// Rising tide (v1.30.0, wing 17): the flooded stone is cached once per room (a tint layer and two ripple layers); a frame only picks alphas.
+let tideFor = null, tideBase = null, tideRipA = null, tideRipB = null;
+function buildTideLayers() {
+  tideFor = arena;
+  const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
+  tideBase = mk(); tideRipA = mk(); tideRipB = mk();
+  const b = tideBase.getContext('2d'), a = tideRipA.getContext('2d'), c = tideRipB.getContext('2d');
+  for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
+    if (!arena.tide[y * COLS + x]) continue;
+    const px = x * CELL, py = y * CELL;
+    b.fillStyle = 'rgba(28,128,142,0.7)'; b.fillRect(px, py, CELL, CELL);
+    b.fillStyle = 'rgba(150,225,235,0.16)'; b.fillRect(px + 2, py + 2, CELL - 4, 2);
+    for (const [g, k] of [[a, 0.45], [c, 0.8]]) {   // two sets of rings (small and wide) that take turns, so the tile looks like it ripples
+      g.strokeStyle = 'rgba(190,240,245,0.85)'; g.lineWidth = 1.5;
+      g.beginPath(); g.ellipse(px + CELL / 2, py + CELL / 2, CELL * 0.36 * k + 3, CELL * 0.17 * k + 1.5, 0, 0, TAU); g.stroke();
+    }
+  }
+}
+/** Warn: ripples on the tiles about to flood (reduced motion: a still tint). Flood: the tiles are under water, fading in and out over ~0.3 s. */
+function drawTide() {
+  if (!arena.tide || game.state === 'title') return;
+  const ph = tidePhase(game.tideT || 0);
+  if (ph.phase === 'dry') return;
+  if (tideFor !== arena) buildTideLayers();
+  if (ph.phase === 'warn') {
+    ctx.globalAlpha = 0.3; ctx.drawImage(tideBase, 0, 0, W, H);
+    if (settings.motion) {
+      const s = Math.sin(game.time * 7);
+      ctx.globalAlpha = 0.25 + 0.45 * Math.max(0, s); ctx.drawImage(tideRipA, 0, 0, W, H);
+      ctx.globalAlpha = 0.25 + 0.45 * Math.max(0, -s); ctx.drawImage(tideRipB, 0, 0, W, H);
+    }
+  } else {
+    const t = ph.k * TIDE.flood, edge = Math.min(1, t / 0.3, ph.left / 0.4);
+    ctx.globalAlpha = 0.3 + 0.7 * Math.max(0, edge); ctx.drawImage(tideBase, 0, 0, W, H);
+    if (settings.motion) { ctx.globalAlpha = 0.25 * Math.max(0, edge); ctx.drawImage(tideRipA, 0, 0, W, H); }
+  }
+  ctx.globalAlpha = 1;
 }
 
 /** Deep water, drawn once into the cached background: dark body, lighter middle, a stone lip (light edge + darker inner edge) and a pale foam line.
@@ -318,6 +402,7 @@ export function render() {
 
   for (const t of telegraphs) drawTelegraph(t);
   for (const k of pickups) drawPickup(k);
+  drawTide();   // v1.30.0: flooded stone is a floor decal too
   for (const s of puddles) drawPuddle(s);   // floor decals: under every enemy, the player and the lighting (v1.22.0)
   if (FX) fxDrawFloor(ctx);
   for (const e of enemies) { if (isWaterType(e.type)) continue; const k = shadowK(e); ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(e.x + 2, e.y + e.r * 0.8, e.r * 0.75 * k, e.r * 0.32 * k, 0, 0, TAU); ctx.fill(); }

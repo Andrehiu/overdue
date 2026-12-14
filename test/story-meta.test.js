@@ -47,19 +47,61 @@ test('v1.20.0 wing 16 (The Reservoir): every room beats the one before it, and b
   for (let r = 1; r <= roomsIn(16); r++) assert.ok(threat(difficulty(16, r)) > threat(difficulty(15, r)), `wing 16 room ${r} beats wing 15 room ${r}`);
 });
 
-test('wing 16 unlocks only after wing 15 is cleared (a loss or an earlier wing never opens it)', async () => {
+test('v1.30.0 wings 17 (The Floodgates) and 18 (The Wreck): every room beats the one before it, and beats the previous wing at every room', async () => {
+  const { WINGS, roomsIn, difficulty, threat } = await load('story');
+  assert.equal(WINGS[16].id, 'floodgates'); assert.equal(WINGS[17].id, 'wreck');
+  for (const w of [17, 18]) {
+    assert.equal(WINGS[w - 1].boss, undefined, 'room 9 is the usual tome boss'); assert.equal(roomsIn(w), 9);
+    for (let r = 2; r <= roomsIn(w); r++) assert.ok(threat(difficulty(w, r)) > threat(difficulty(w, r - 1)), `wing ${w} room ${r} beats room ${r - 1}`);
+    for (let r = 1; r <= roomsIn(w); r++) assert.ok(threat(difficulty(w, r)) > threat(difficulty(w - 1, r)), `wing ${w} room ${r} beats wing ${w - 1} room ${r}`);
+    assert.equal(WINGS[w - 1].eliteCap, 0.42);
+  }
+});
+
+test('wings unlock in order: 16 clear opens 17, 17 opens 18, 18 is the last built wing (a loss or an earlier wing never opens one)', async () => {
   const { normalizeProgress, recordRun } = await load('meta');
   const { WINGS } = await load('story');
-  assert.equal(WINGS.length, 16);
+  assert.equal(WINGS.length, 18);
   const upTo14 = normalizeProgress({ cleared: Array.from({ length: 14 }, (_, i) => i + 1) });
   assert.equal(upTo14.unlocked, 15, 'wing 14 cleared opens wing 15, not 16');
   const lost = recordRun(upTo14, { fines: 10, mode: 'story', wing: 15, room: 9, cleared: false });
   assert.equal(lost.progress.unlocked, 15); assert.equal(lost.unlockedWing, null);
   const won = recordRun(upTo14, { fines: 10, mode: 'story', wing: 15, room: 9, cleared: true });
   assert.equal(won.unlockedWing, 16); assert.equal(won.progress.unlocked, 16);
-  const last = recordRun(won.progress, { fines: 10, mode: 'story', wing: 16, room: 9, cleared: true });
-  assert.equal(last.unlockedWing, null, 'wing 16 is the last built wing: nothing after it yet'); assert.equal(last.progress.unlocked, 16);
-  assert.equal(normalizeProgress({ cleared: Array.from({ length: 15 }, (_, i) => i + 1) }).unlocked, 16, 'saves repair to wing 16 once wing 15 is cleared');
+  const w16 = recordRun(won.progress, { fines: 10, mode: 'story', wing: 16, room: 9, cleared: true });
+  assert.equal(w16.unlockedWing, 17, 'clearing wing 16 now opens wing 17'); assert.equal(w16.progress.unlocked, 17);
+  const w17 = recordRun(w16.progress, { fines: 10, mode: 'story', wing: 17, room: 9, cleared: true });
+  assert.equal(w17.unlockedWing, 18); assert.equal(w17.progress.unlocked, 18);
+  const last = recordRun(w17.progress, { fines: 10, mode: 'story', wing: 18, room: 9, cleared: true });
+  assert.equal(last.unlockedWing, null, 'wing 18 is the last built wing: nothing after it yet'); assert.equal(last.progress.unlocked, 18);
+  assert.equal(normalizeProgress({ cleared: Array.from({ length: 17 }, (_, i) => i + 1) }).unlocked, 18, 'saves repair to wing 18 once wing 17 is cleared');
+});
+
+test('v1.29 save that cleared wing 16 (unlocked: 16, no wing 17 data): loads, repairs to wing 17 open, keeps everything else; the next clear unlocks 18', async () => {
+  const { normalizeProgress, recordRun } = await load('meta');
+  const v129 = { v: 1, fines: 321, lifetime: 900, unlocked: 16, best: { 15: 9, 16: 9 }, cleared: Array.from({ length: 16 }, (_, i) => i + 1), reno: { spines: 3, armchair: 1 } };
+  const p = normalizeProgress(JSON.parse(JSON.stringify(v129)));
+  assert.equal(p.unlocked, 17, 'wing 16 cleared opens wing 17');
+  assert.equal(p.fines, 321); assert.equal(p.lifetime, 900); assert.equal(p.best[16], 9); assert.equal(p.best[17], undefined); assert.deepEqual(p.cleared, v129.cleared); assert.equal(p.reno.spines, 3);
+  const a = recordRun(p, { fines: 5, mode: 'story', wing: 17, room: 4, cleared: false });
+  assert.equal(a.progress.best[17], 4); assert.equal(a.progress.unlocked, 17);
+  const b = recordRun(a.progress, { fines: 5, mode: 'story', wing: 17, room: 9, cleared: true });
+  assert.equal(b.progress.best[17], 9); assert.equal(b.unlockedWing, 18);
+  assert.deepEqual(normalizeProgress(b.progress), b.progress, 'normalising a saved v1.30 save changes nothing');
+  // an unlocked value beyond the built wings (a tampered or future save) is clamped
+  assert.equal(normalizeProgress({ unlocked: 99 }).unlocked, 18);
+});
+
+test('wing 17 floods (rooms keep water), wing 18 uses the hull shape in at least 3 of 9 rooms, and no earlier wing does', async () => {
+  const { WINGS, roomsIn, roomShape, eliteRoom, bossRoom } = await load('story');
+  const { WATER_SHAPES } = await load('arena');
+  for (let r = 1; r <= roomsIn(17); r++) assert.ok(WATER_SHAPES.includes(roomShape(17, r)), `wing 17 room ${r} has water to flood: ${roomShape(17, r)}`);
+  assert.equal(WINGS[16].tide, true);
+  assert.ok(WINGS.filter((w) => w.tide).length === 1, 'only wing 17 has a tide');
+  const hulls = Array.from({ length: roomsIn(18) }, (_, i) => roomShape(18, i + 1)).filter((s) => s === 'hull').length;
+  assert.ok(hulls >= 3, `wing 18 hull rooms: ${hulls}`);
+  assert.equal(roomShape(18, eliteRoom(18)), 'hull'); assert.equal(roomShape(18, bossRoom(18)), 'hull');
+  for (let w = 1; w <= 17; w++) for (let r = 1; r <= roomsIn(w); r++) assert.notEqual(roomShape(w, r), 'hull', `wing ${w} room ${r}`);
 });
 
 test('Act II: 9 rooms, elite at 5, boss at 9; wing 11 beats wing 10 at every position, rooms 8-9 beat wing 10\'s boss room', async () => {
@@ -309,11 +351,11 @@ test('a lost wing-1 run that dies in the room after the elite room still affords
 
 test('every wing has room shapes; elite and boss rooms are open; shapes do not repeat back to back', async () => {
   const { WINGS, roomsIn, eliteRoom, bossRoom, roomShape } = await load('story');
-  const { SHAPES, WATER_SHAPES } = await load('arena');
+  const { SHAPES, WATER_SHAPES, HULL_SHAPE } = await load('arena');
   for (let w = 1; w <= WINGS.length; w++) {
     const list = WINGS[w - 1].shapes;
-    assert.ok(list.length >= 1 && list.length <= 3 && list.every((s) => SHAPES.includes(s) || WATER_SHAPES.includes(s)), `wing ${w} shapes`);
-    const open = ['pillars', 'reading'].find((s) => list.includes(s)) || 'scatter';
+    assert.ok(list.length >= 1 && list.length <= 3 && list.every((s) => SHAPES.includes(s) || WATER_SHAPES.includes(s) || s === HULL_SHAPE), `wing ${w} shapes`);
+    const open = WINGS[w - 1].forced || ['pillars', 'reading'].find((s) => list.includes(s)) || 'scatter';
     for (let r = 1; r <= roomsIn(w); r++) {
       const s = roomShape(w, r);
       assert.equal(s, roomShape(w, r), 'deterministic');

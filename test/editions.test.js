@@ -8,7 +8,7 @@ import { composeWave, ENEMY_TYPES } from '../src/waves.js';
 
 const EDITION_WINGS = {
   2: ['annotated'], 3: ['duedate'], 4: ['hardback'], 5: ['bound'], 6: ['overdue'], 7: ['annotated', 'overdue'], 8: ['hardback', 'duedate'], 9: ['bound', 'annotated'], 10: ['duedate', 'overdue'],
-  11: ['damp'], 12: ['damp', 'hardback'], 13: ['damp', 'annotated'], 14: ['bound', 'duedate'], 15: ['damp', 'overdue'], 16: ['hardback', 'bound'],
+  11: ['damp'], 12: ['damp', 'hardback'], 13: ['damp', 'annotated'], 14: ['bound', 'duedate'], 15: ['damp', 'overdue'], 16: ['hardback', 'bound'], 17: ['annotated', 'duedate'], 18: ['bound', 'overdue'],
 };
 
 test('Editions on every wing but wing 1 (the tutorial)', () => {
