@@ -785,7 +785,7 @@ async function menusFlow(name, opts) {
     {
       const hidden = await page.evaluate(() => { __overdue.setProgress({ fines: 1000, unlocked: 1, best: { 1: 3 }, cleared: [] }); return { row: !document.getElementById('bagRow') || document.getElementById('bagRow').hidden }; });
       record(area, 'v1.18.0: bag hidden before wing 1 is cleared', hidden.row);
-      await page.evaluate(() => { __overdue.setProgress({ fines: 1000, lifetime: 1000, unlocked: 2, best: { 1: 7 }, cleared: [1], kits: { cart: true, badge: true, coat: true }, straps: 1, bag: ['cart'] }); localStorage.setItem('overdue.tips.v1', JSON.stringify({ seen: ['a2hs-off', 'whatsnew-1.29.0'] })); });
+      await page.evaluate(() => { __overdue.setProgress({ fines: 1000, lifetime: 1000, unlocked: 2, best: { 1: 7 }, cleared: [1], kits: { cart: true, badge: true, coat: true }, straps: 1, bag: ['cart'] }); localStorage.setItem('overdue.tips.v1', JSON.stringify({ seen: ['a2hs-off', 'whatsnew-1.30.0'] })); });
       await page.reload(); await page.waitForTimeout(2200);
       const card = await page.evaluate(() => { const c = document.getElementById('bagUnlock'); const r = c.querySelector('.nudge-card').getBoundingClientRect(); return { shown: !c.hidden, text: c.textContent, inside: r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth }; });
       record(area, 'v1.18.0: one-time "Book Bag unlocked" card shows, fits the screen', card.shown && /pack one kit/i.test(card.text) && card.inside, card.text.slice(0, 50));
@@ -941,7 +941,7 @@ async function portraitRotatedFlow(label, device, port) {
     record(area, 'portrait: title logo inside the stage', t.logo);
     // v1.18.0 Book Bag in the rotated-portrait mode: real touch taps buy a kit and pack a slot, everything inside the stage
     {
-      await page.evaluate(() => { __overdue.setProgress({ fines: 1000, lifetime: 1000, unlocked: 2, best: { 1: 7 }, cleared: [1], kits: { cart: true, badge: true }, straps: 1, bag: ['cart'] }); localStorage.setItem('overdue.tips.v1', JSON.stringify({ seen: ['a2hs-off', 'bag-unlock', 'whatsnew-1.29.0'] })); });
+      await page.evaluate(() => { __overdue.setProgress({ fines: 1000, lifetime: 1000, unlocked: 2, best: { 1: 7 }, cleared: [1], kits: { cart: true, badge: true }, straps: 1, bag: ['cart'] }); localStorage.setItem('overdue.tips.v1', JSON.stringify({ seen: ['a2hs-off', 'bag-unlock', 'whatsnew-1.30.0'] })); });
       await page.reload(); await page.waitForTimeout(900);
       const inStage = (sel) => page.evaluate((sel) => { const st = document.getElementById('stage').getBoundingClientRect(); return [...document.querySelectorAll(sel)].filter((e) => e.offsetParent).every((e) => { const r = e.getBoundingClientRect(); return r.left >= st.left - 1 && r.right <= st.right + 1 && r.top >= st.top - 1 && r.bottom <= st.bottom + 1; }); }, sel);
       await tap('#title [data-act=shop]'); await page.waitForTimeout(350);
@@ -1042,13 +1042,13 @@ async function rotationFlow(label, port, land, kind) {
 async function shapesFlow() {
   const record = recorder();
   const { WINGS, roomsIn, roomShape } = await import(pathToFileURL(join(ROOT, 'src/story.js')).href);
-  const { SHAPES, WATER_SHAPES } = await import(pathToFileURL(join(ROOT, 'src/arena.js')).href);
+  const { SHAPES, WATER_SHAPES, HULL_SHAPE } = await import(pathToFileURL(join(ROOT, 'src/arena.js')).href);
   const ctx = await browser.newContext(devices['iPhone 13 landscape']);
   const page = await ctx.newPage();
   const errs = [];
   page.on('pageerror', (e) => errs.push(e.message));
   await page.goto(URL0); await page.waitForTimeout(500);
-  for (const shape of [...SHAPES, ...WATER_SHAPES]) {
+  for (const shape of [...SHAPES, ...WATER_SHAPES, HULL_SHAPE]) {
     // Prefer a mid-to-late normal room so the shape is at a decent density.
     let pick = null;
     for (const r of [6, 5, 3, 2, 1, 4, 7, 8, 9]) for (let w = 1; w <= WINGS.length && !pick; w++) if (roomShape(w, r) === shape) pick = [w, r];
@@ -1109,11 +1109,11 @@ async function act2Flow() {
   record('act2', 'arrow button moves back to Act I', /^Act I · /.test(await actTitle()));
   record('act2', 'browsing the wing map never changes saved progress', (await progressKey()) === before);
 
-  // v1.20.0: wing 16 (The Reservoir) sits on the Act II page: locked on a fresh save, unlocked once wing 15 is cleared, still 10 tiles (4 placeholders)
+  // v1.20.0: wing 16 (The Reservoir) sits on the Act II page: locked on a fresh save, unlocked once wing 15 is cleared, still 10 tiles (2 placeholders since 1.30.0)
   const tile16 = () => page.evaluate(() => { const t = [...document.querySelectorAll('#wingGrid .wing')], b = t.find((x) => x.dataset.wing === '16'); return { n: t.length, soon: t.filter((x) => x.classList.contains('soon')).length, found: !!b, locked: !!b && b.disabled, name: b ? b.querySelector('strong').textContent : '' }; });
   await page.click('#actNext'); await page.waitForTimeout(150);
   const fresh16 = await tile16();
-  record('act2', 'wing 16 The Reservoir is on the Act II page, locked on a fresh save (10 tiles, 4 coming soon)', fresh16.found && fresh16.locked && fresh16.name === 'The Reservoir' && fresh16.n === 10 && fresh16.soon === 4, JSON.stringify(fresh16));
+  record('act2', 'wing 16 The Reservoir is on the Act II page, locked on a fresh save (10 tiles, 2 coming soon)', fresh16.found && fresh16.locked && fresh16.name === 'The Reservoir' && fresh16.n === 10 && fresh16.soon === 2, JSON.stringify(fresh16));
   await page.evaluate(() => __overdue.setProgress({ v: 1, fines: 0, lifetime: 0, unlocked: 15, best: {}, cleared: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], reno: {} }));
   await page.click('#actPrev'); await page.click('#actNext'); await page.waitForTimeout(150);
   const w15 = await tile16();
@@ -1121,7 +1121,7 @@ async function act2Flow() {
   await page.evaluate(() => __overdue.setProgress({ v: 1, fines: 0, lifetime: 0, unlocked: 16, best: {}, cleared: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], reno: {} }));
   await page.click('#actPrev'); await page.click('#actNext'); await page.waitForTimeout(150);
   const open16 = await tile16();
-  record('act2', 'wing 16 is unlocked once wing 15 is cleared (10 tiles, 4 coming soon)', open16.found && !open16.locked && open16.n === 10 && open16.soon === 4, JSON.stringify(open16));
+  record('act2', 'wing 16 is unlocked once wing 15 is cleared (10 tiles, 2 coming soon)', open16.found && !open16.locked && open16.n === 10 && open16.soon === 2, JSON.stringify(open16));
   await shot(page, 'act2-wingmap-wing16');
   await page.evaluate(() => { __overdue.setProgress(null); }); await page.click('#actPrev'); await page.waitForTimeout(150);
 
@@ -1138,7 +1138,7 @@ async function act2Flow() {
   await page.click('#title [data-act="story"]'); await page.waitForTimeout(250);
   await page.click('#actNext'); await page.waitForTimeout(150);
   const open = await page.evaluate(() => [...document.querySelectorAll('#wingGrid .wing:not(.soon)')].map((b) => !b.disabled));
-  record('act2', 'tester mode opens wings 11-16', open.length === 6 && open.every(Boolean), JSON.stringify(open));
+  record('act2', 'tester mode opens wings 11-18', open.length === 8 && open.every(Boolean), JSON.stringify(open));
   // a tester run banks fines but never unlocks, clears or sets a best room
   await page.evaluate(() => { const O = __overdue; O.startRun('story', 11); O.startWave(3); O.game.fines = 12; O.die(); });
   await page.waitForTimeout(2500);
@@ -1174,7 +1174,7 @@ async function act2Flow() {
   const stuck = await page.evaluate(() => {
     const O = __overdue, bad = [], realRandom = Math.random, sfx0 = O.settings.sfx;
     O.setSetting('sfx', false);   // v1.16.2: sound effects draw from Math.random when audio is live, which shifted the seeded stream (flaky); muted = same result every run
-    for (const [w, room] of [[11, 2], [11, 4], [11, 6], [12, 6], [13, 3], [14, 4], [15, 6], [16, 4]]) for (const seed of [1, 2, 3, 6, 9, 22, 23, 32, 35, 40]) {   // v1.16.2: 3 -> 10 seeds; 6/9/22/23/32/35/40 are ones that used to freeze golems
+    for (const [w, room] of [[11, 2], [11, 4], [11, 6], [12, 6], [13, 3], [14, 4], [15, 6], [16, 4], [17, 4], [17, 6], [18, 5], [18, 3]]) for (const seed of [1, 2, 3, 6, 9, 22, 23, 32, 35, 40]) {   // v1.16.2: 3 -> 10 seeds; 6/9/22/23/32/35/40 are ones that used to freeze golems
       let a = (seed * 2654435761) >>> 0; Math.random = () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
       O.unlockAll(); O.startRun('story', w); O.startWave(room); O.god(); O.drive(true); O.setBotInput({ x: 0, y: 0 });
       O.stepN(40 * 120);                                         // spawns done and everyone has walked for a while
@@ -1184,7 +1184,7 @@ async function act2Flow() {
     }
     Math.random = realRandom; O.drive(false); O.setSetting('sfx', sfx0); return bad;
   });
-  record('act2', 'no ground enemy stands still at a shore in Act II water rooms (player standing still, 10 seeds x 8 rooms (wings 11-16))', stuck.length === 0, stuck.slice(0, 4).join(' | '));
+  record('act2', 'no ground enemy stands still at a shore in Act II water rooms (player standing still, 10 seeds x 12 rooms (wings 11-18))', stuck.length === 0, stuck.slice(0, 4).join(' | '));
 
   // 3. an Act II water room: renders, the player can't step into water, books fly over it
   const pick = (() => { for (const w of [11, 12]) for (let r = 1; r <= roomsIn(w); r++) if (WATER_SHAPES.includes(roomShape(w, r))) return [w, r]; return null; })();
@@ -1616,7 +1616,7 @@ async function editionsFlow() {
     await sp.goto(URL0 + (URL0.includes('?') ? '&' : '?') + 'debug=1'); await sp.waitForTimeout(500);
     await sp.evaluate(() => __overdue.setProgress({ v: 1, fines: 0, lifetime: 0, unlocked: 16, best: {}, cleared: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], reno: {} }));
     await sp.click('#title [data-act="story"]'); await sp.waitForTimeout(300);
-    const wings = [[10, 'The Restricted Section'], [8, 'Rare Books Vault'], [9, 'Map Room'], [14, 'The Dry Dock'], [15, 'The Lantern Harbour'], [16, 'The Reservoir']];
+    const wings = [[10, 'The Restricted Section'], [8, 'Rare Books Vault'], [9, 'Map Room'], [14, 'The Dry Dock'], [15, 'The Lantern Harbour'], [16, 'The Reservoir'], [17, 'The Floodgates'], [18, 'The Wreck']];
     for (const [w, nm] of wings) {
       if (w > 10) { await sp.evaluate(() => document.querySelector('#actNext').click()); await sp.waitForTimeout(150); } else await sp.evaluate(() => document.querySelector('#actPrev').click());
       await sp.evaluate((w) => document.querySelector(`#wingGrid .wing[data-wing="${w}"]`).click(), w); await sp.waitForTimeout(150);
@@ -1690,11 +1690,80 @@ async function atmosphereFlow() {   // v1.25.0: lamps, dust, bob, dash trail, el
   record('atmosphere', 'reduced motion (Settings → motion off): no dash trail, no dust, no bob', m.off.maxTrail === 0 && m.off.motesPerFrame === 0 && m.off.bobSpeed === 0, JSON.stringify(m.off));
   return record.list;
 }
+// ---------------------------------------------------------------- v1.30.0: wings 17-18 (rising tide, hull room). Shots + squint copies land in qa-report/wings/
+async function wingsFlow(name, opts) {
+  const record = recorder(); const area = 'wings', dir = join(OUT, 'wings');
+  await mkdir(dir, { recursive: true });
+  const ctx = await browser.newContext({ ...opts, deviceScaleFactor: 2 });
+  const page = await ctx.newPage();
+  const errs = [];
+  page.on('pageerror', (e) => errs.push(e.message)); page.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
+  await page.goto(URL0); await page.waitForFunction(() => window.__overdue);
+  await installTiming(page);
+  const snap = async (tag) => {
+    await page.screenshot({ path: join(dir, `${name}-${tag}.png`) });
+    await page.evaluate(() => { document.documentElement.style.filter = 'grayscale(1) blur(2.5px)'; });
+    await page.screenshot({ path: join(dir, `${name}-${tag}-squint.png`) });
+    await page.evaluate(() => { document.documentElement.style.filter = ''; });
+  };
+  const begin = (wing, room, light) => page.evaluate(([wing, room, light]) => { const O = __overdue; O.freeze(true); O.unlockAll(); O.setSetting('lights', light); O.setSetting('motion', true); O.startRun('story', wing); O.startWave(room); O.god(); O.killAll(); O.game.kit = ''; O.game.state = 'playing'; }, [wing, room, light]);
+  const frames = (n = 3) => page.evaluate((n) => new Promise((res) => { let i = 0; const f = () => (++i >= n ? res() : requestAnimationFrame(f)); requestAnimationFrame(f); }), n);
+  // displacement of a player who walks right from rest for 8 sim ticks, standing on `cell` (game px centre-left of it)
+  const walk = (x, y) => page.evaluate(([x, y]) => { const O = __overdue, p = O.player; O.drive(true); p.x = x; p.y = y; p.vx = p.vy = 0; O.setBotInput({ x: 1, y: 0 }); O.stepN(8); const d = p.x - x; O.setBotInput({ x: 0, y: 0 }); O.drive(false); return d; }, [x, y]);
+  const bunny = () => page.evaluate(() => { const O = __overdue; O.game.kit = ''; O.player.x = O.W / 2 - 150; O.player.y = O.H / 2; O.player.vx = O.player.vy = 0; const e = O.makeEnemy('bunny', O.player.x + 90, O.player.y - 40); e.hp = e.maxHp = 9; O.freeze(true); });   // one enemy for contrast (and the room stays "live")
+  for (const light of [true, false]) {
+    const tag = light ? 'dim' : 'lit';
+    // ---- wing 17: the tide. Shots first (stepping the game with nobody left would clear the room)
+    await begin(17, 3, light); await bunny();
+    for (const [t, nm] of [[2, 'dry'], [7.4, 'telegraph'], [9.5, 'flood']]) { await page.evaluate((t) => __overdue.setTide(t), t); await frames(); await snap(`w17-${nm}-${tag}`); }
+    const info = await page.evaluate(() => { const O = __overdue, m = O.arena.tide; let n = 0, i0 = -1; const cols = +O.grid().split('x')[0]; for (let i = 0; i < m.length; i++) if (m[i]) { n++; if (i0 < 0 && m[i + 1] && m[i + 2]) i0 = i; } return { n, i0, cols, free: O.arena.walk.reduce((a, v) => a + (v ? 0 : 1), 0), room: O.game.wave }; });
+    record(area, `${name}/${tag}: wing 17 room 3 has a flood mask, >= 55% of the dry floor stays dry`, info.n > 0 && info.i0 >= 0 && 1 - info.n / info.free >= 0.55, JSON.stringify(info));
+    const cx = (info.i0 % info.cols) * 30 + 6, cy = Math.floor(info.i0 / info.cols) * 30 + 15;
+    await page.evaluate(() => { __overdue.enemies.length = 0; __overdue.setTide(2); }); const dry = await walk(cx, cy);
+    await page.evaluate(() => __overdue.setTide(7.2)); const warn = await walk(cx, cy);
+    await page.evaluate(() => __overdue.setTide(9.5)); const wet = await walk(cx, cy);
+    record(area, `${name}/${tag}: flooded stone slows you by 40% (x0.6), the telegraph and dry spells do not`, Math.abs(wet / dry - 0.6) < 0.06 && Math.abs(warn / dry - 1) < 0.06, JSON.stringify({ dry, warn, wet }));
+    // reduced motion: the telegraph is a still tint. Render twice 0.2 s of game time apart: pixels change with motion on (the ripples), not with it off
+    const drift = (motion) => page.evaluate((motion) => { const O = __overdue, c = document.querySelector('canvas'), g = c.getContext('2d'); O.setSetting('motion', motion); O.setTide(7.4); O.game.time = 10; O.render(); const a = g.getImageData(0, 0, c.width, c.height).data.slice(); O.game.time = 10.2; O.render(); const b = g.getImageData(0, 0, c.width, c.height).data; let d = 0; for (let i = 0; i < a.length; i += 7) if (Math.abs(a[i] - b[i]) > 8) d++; return d; }, motion);
+    const [moving, stillPx] = [await drift(true), await drift(false)];
+    record(area, `${name}/${tag}: reduced motion, the telegraph is a still tint (ripples animate only with motion on)`, moving >= 5 && stillPx === 0, `motion on ${moving} px, off ${stillPx} px changed`);
+    await page.evaluate(() => __overdue.setSetting('motion', true));
+    // ---- wing 17 boss room keeps water (there is something to flood)
+    await begin(17, 9, light);
+    record(area, `${name}/${tag}: wing 17 room 9 (boss) has water and a flood mask`, await page.evaluate(() => !!__overdue.arena.water && __overdue.arena.tide.some(Boolean)));
+    // ---- wing 18: the hull room
+    await begin(18, 5, light); await bunny();
+    await page.evaluate(() => { const O = __overdue; O.makeEnemy('boat', O.W / 2 + 60, 45); O.makeEnemy('eel', O.W / 2 + 200, O.H - 45); O.freeze(true); }); await frames(); await snap(`w18-hull-${tag}`);
+    await begin(18, 2, light); await bunny(); await frames(); await snap(`w18-room2-${tag}`);
+    await begin(18, 5, light);
+    const hull = await page.evaluate(() => { const O = __overdue; return { shape: O.arena.shape, tide: O.arena.tide, masts: O.arena.rects.length, rails: O.arena.hullRects.length }; });
+    record(area, `${name}/${tag}: wing 18 elite room is a hull (masts, rails), with no tide`, hull.shape === 'hull' && hull.masts >= 2 && hull.rails >= 2 && !hull.tide, JSON.stringify(hull));
+    const y0 = await page.evaluate(() => { const O = __overdue, p = O.player; O.drive(true); O.setBotInput({ x: 0, y: -1 }); O.stepN(300); const y = p.y; O.setBotInput({ x: 0, y: 0 }); O.drive(false); return y; });
+    record(area, `${name}/${tag}: the player cannot walk into the sea outside the hull`, y0 > 3 * 30 + 4, `y ${Math.round(y0)}`);
+  }
+  record(area, `${name}: no page or console errors`, errs.length === 0, errs.join('; ').slice(0, 200));
+  // ---- the wing map shows all 18 wings (Act II page: 8 wings + 2 coming soon), 17 and 18 unlock in order
+  await page.evaluate(() => { __overdue.game.state = 'title'; document.querySelectorAll('.screen').forEach((e) => { e.hidden = e.id !== 'title'; }); __overdue.freeze(false); });
+  const tiles = () => page.evaluate(() => { const t = [...document.querySelectorAll('#wingGrid .wing')], f = (w) => t.find((x) => x.dataset.wing === String(w)); return { n: t.length, soon: t.filter((x) => x.classList.contains('soon')).length, l17: !!f(17)?.disabled, l18: !!f(18)?.disabled, n17: f(17)?.querySelector('strong').textContent, n18: f(18)?.querySelector('strong').textContent }; });
+  const mapAt = async (cleared) => { await page.evaluate((cleared) => __overdue.setProgress({ v: 1, fines: 0, lifetime: 0, unlocked: cleared.length + 1, best: {}, cleared, reno: {} }), cleared); await page.evaluate(() => document.querySelector('#title [data-act="story"]').click()); await frames(15); await page.evaluate(() => { const n = document.querySelector('#actNext'); if (n && !n.disabled) n.click(); }); await frames(15); const r = await tiles(); await page.evaluate(() => document.querySelector('#story [data-act="back"]').click()); await frames(15); return r; };
+  const to = (n) => Array.from({ length: n }, (_, i) => i + 1);
+  const m15 = await mapAt(to(15)), m16 = await mapAt(to(16)), m17 = await mapAt(to(17));
+  record(area, `${name}: wing map: 17 Floodgates locked until 16 is cleared, 18 The Wreck locked until 17 is cleared (10 tiles, 2 coming soon)`, m15.l17 && m15.l18 && !m16.l17 && m16.l18 && !m17.l17 && !m17.l18 && m17.n === 10 && m17.soon === 2 && m17.n17 === 'The Floodgates' && m17.n18 === 'The Wreck', JSON.stringify({ m15, m16, m17 }));
+  await page.evaluate((c) => __overdue.setProgress({ v: 1, fines: 0, lifetime: 0, unlocked: 18, best: {}, cleared: c, reno: {} }), to(17));
+  await page.evaluate(() => document.querySelector('#title [data-act="story"]').click()); await frames(15); await page.evaluate(() => { const n = document.querySelector('#actNext'); if (n && !n.disabled) n.click(); }); await frames(15);
+  await page.screenshot({ path: join(dir, `${name}-wingmap-act2-18wings.png`) });
+  await page.evaluate(() => document.querySelector('#wingGrid .wing[data-wing="18"]').click()); await frames(15);
+  const fit = await page.evaluate(() => { const i = document.querySelector('#wingInfo'), b = document.querySelector('#btnEnterWing'), r = i.getBoundingClientRect(), br = b.getBoundingClientRect(); return { text: i.textContent, overflowX: i.scrollWidth > i.clientWidth + 1, inView: r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1, clear: r.bottom <= br.top + 1 }; });
+  record(area, `${name}: wing 18 info (Editions line) fits, clear of the Enter button`, fit.text.includes('Editions:') && !fit.overflowX && fit.inView && fit.clear, JSON.stringify(fit));
+  await page.screenshot({ path: join(dir, `${name}-wingmap-wing18-info.png`) });
+  await ctx.close();
+  return record.list;
+}
 async function dressingFlow() {   // v1.26.0: Book Courier, HUD hearts, Act II wing colours, floor props; crops land in qa-report/dressing/
   const record = recorder();
   const url = URL0.replace('?debug=1', ''), dir = join(OUT, 'dressing');
   const cap = await captureDressing(browser, devices['iPhone 13 landscape'], url, dir);
-  record('dressing', 'Courier close-ups (4 facings x 0/1/3 kits), swarm (normal + squint), wings 11-16 (normal + squint) and a props room saved in qa-report/dressing/, no page errors', cap.shots.length === 12 + 2 + 12 + 1 && cap.errors.length === 0, cap.errors.join('; ') || `${cap.shots.length} shots`);
+  record('dressing', 'Courier close-ups (4 facings x 0/1/3 kits), swarm (normal + squint), wings 11-18 (normal + squint) and a props room saved in qa-report/dressing/, no page errors', cap.shots.length === 12 + 2 + 16 + 1 && cap.errors.length === 0, cap.errors.join('; ') || `${cap.shots.length} shots`);
   for (const [name, dev, inset] of [['iphone-se', devices['iPhone SE landscape'], 0], ['iphone-13', devices['iPhone 13 landscape'], 0], ['iphone-13', devices['iPhone 13 landscape'], 47], ['ipad', devices['iPad Pro 11 landscape'], 0]]) {
     const hud = await captureHud(browser, dev, url, dir, name, inset);
     const bad = hud.boxes.filter((b) => !b.clearOfPause || !b.clearOfRoomLabel || !b.clearOfBossStrip || (inset && b.leftCss < inset - 0.5));
@@ -1790,7 +1859,7 @@ async function deeperPerksFlow(name, opts) {
   const { UPGRADES, byId } = await import(pathToFileURL(join(ROOT, 'src/upgrades.js')).href);
   const { eliteRoom } = await import(pathToFileURL(join(ROOT, 'src/story.js')).href);
   const ctx = await browser.newContext(opts);
-  await ctx.addInitScript(`(${RETURNING_SAVE})(); try { localStorage.setItem('overdue.tips.v1', '{"seen":["a2hs-off","perk-stack","special-unlocked","combo-pair","masterwork-near","whatsnew-1.29.0"]}'); localStorage.setItem('overdue.codex.v1', JSON.stringify({ seen: ['hardcover', 'interlibrary', 'dewey'], found: ['m_tome', 'cyoa'] })); } catch {}`);
+  await ctx.addInitScript(`(${RETURNING_SAVE})(); try { localStorage.setItem('overdue.tips.v1', '{"seen":["a2hs-off","perk-stack","special-unlocked","combo-pair","masterwork-near","whatsnew-1.30.0"]}'); localStorage.setItem('overdue.codex.v1', JSON.stringify({ seen: ['hardcover', 'interlibrary', 'dewey'], found: ['m_tome', 'cyoa'] })); } catch {}`);
   const page = await ctx.newPage(); const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   try {
@@ -2076,13 +2145,13 @@ async function newPerksFlow(name, opts) {
       const tester = await page.evaluate(() => localStorage.getItem('overdue.tester.v1'));
       record(area, "version line stays visible and tappable with the What's-new card open (7 taps = tester mode)", hit && tester === '{"on":true}', JSON.stringify({ hit, tester }));
       for (let i = 0; i < 7; i++) await page.click('#title .version-label');
-      record(area, "What's new card shows for a returning save, on screen, 2-3 lines", !vis.hidden && /New in 1\.29: room twists/.test(vis.text) && /Some rooms now have a twist: chase down a book thief, or grab falling golden books for an extra perk\./.test(vis.text) && vis.inView && vis.items >= 1 && vis.items <= 3, JSON.stringify({ ...vis, text: vis.text.slice(0, 60) }));
+      record(area, "What's new card shows for a returning save, on screen, 2-3 lines", !vis.hidden && /New in 1\.30: two new wings/.test(vis.text) && /Two new wings: the Floodgates, where the tide comes in, and the Wreck, a sunken ship full of trouble\./.test(vis.text) && vis.inView && vis.items >= 1 && vis.items <= 3, JSON.stringify({ ...vis, text: vis.text.slice(0, 60) }));
       await page.click('#btnWnOk'); await page.waitForTimeout(200);
       record(area, "What's new card closes with its one button", await page.evaluate(() => document.getElementById('whatsNew').hidden));
       await page.reload(); await page.waitForTimeout(1100);
-      record(area, "What's new card never shows twice", await page.evaluate(() => document.getElementById('whatsNew').hidden && __overdue.tipsSeen().includes('whatsnew-1.29.0')));
+      record(area, "What's new card never shows twice", await page.evaluate(() => document.getElementById('whatsNew').hidden && __overdue.tipsSeen().includes('whatsnew-1.30.0')));
       // NEW badges on the first offer; this player has not been stamped as fresh, so the badges are still pending
-      await page.evaluate(() => { localStorage.setItem('overdue.tips.v1', '{"seen":["a2hs-off","whatsnew-1.29.0","perk-stack"]}'); }); await page.reload(); await page.waitForTimeout(700);
+      await page.evaluate(() => { localStorage.setItem('overdue.tips.v1', '{"seen":["a2hs-off","whatsnew-1.30.0","perk-stack"]}'); }); await page.reload(); await page.waitForTimeout(700);
       await page.evaluate(() => { __overdue.startRun('endless'); __overdue.game.banished.add('leakypen'); __overdue.game.banished.add('librarycat'); __overdue.showUpgrades(); __overdue.showCards(['leakypen', 'footnotes', 'librarycat']); }); await page.waitForTimeout(900);
       const cls = () => page.evaluate(() => [...document.querySelectorAll('#cards .card')].map((c) => c.classList.contains('new')));
       const first = await cls(); await shot(page, `${name}-perk-new-badge`);
@@ -2096,13 +2165,13 @@ async function newPerksFlow(name, opts) {
     // fresh install: nothing shown, everything stamped
     { const { ctx, page, errors } = await mk(false);
       await page.goto(URL0); await page.waitForTimeout(1100);
-      record(area, "What's new card never shows on a fresh install", await page.evaluate(() => document.getElementById('whatsNew').hidden && __overdue.tipsSeen().includes('whatsnew-1.29.0') && __overdue.tipsSeen().includes('badge-leakypen')));
+      record(area, "What's new card never shows on a fresh install", await page.evaluate(() => document.getElementById('whatsNew').hidden && __overdue.tipsSeen().includes('whatsnew-1.30.0') && __overdue.tipsSeen().includes('badge-leakypen')));
       await page.evaluate(() => { __overdue.startRun('endless'); __overdue.showCards(['leakypen', 'footnotes', 'librarycat']); }); await page.waitForTimeout(500);
       record(area, 'a brand-new player sees no NEW badge on new perks', await page.evaluate(() => document.querySelectorAll('#cards .card').length === 3 && !document.querySelector('#cards .card.new')));
       await ctx.close(); }
     // the cat and Margin Notes books in a room
     { const { ctx, page, errors } = await mk(true);
-      await page.goto(URL0); await page.evaluate(() => localStorage.setItem('overdue.tips.v1', '{"seen":["a2hs-off","whatsnew-1.29.0"]}')); await page.reload(); await page.waitForTimeout(900);
+      await page.goto(URL0); await page.evaluate(() => localStorage.setItem('overdue.tips.v1', '{"seen":["a2hs-off","whatsnew-1.30.0"]}')); await page.reload(); await page.waitForTimeout(900);
       await page.evaluate(() => { const O = __overdue; O.startRun('endless'); O.god(); O.grant('librarycat'); for (let i = 0; i < 2; i++) O.grant('trilogy'); O.grant('dewey');
         { const tb = O.makeEnemy('bunny', O.W / 2 + 260, 60); tb.hp = tb.maxHp = 1e9; tb.stun = 1e9; } });   // one unkillable bunny keeps the room alive (the real ones can die before the cat's first pounce, ending the wave and stopping the sim)
       // Deterministic: hand-step the sim (real loop paused) until 4+ Margin books are airborne AND the cat has hit something, and take the
@@ -2314,6 +2383,7 @@ async function basicsFlow() {
   if (want('editions')) tasks.push(() => editionsFlow());
   if (want('events')) for (const [n, o] of [TARGETS[0], TARGETS.find(([k]) => /iphone-se/.test(k)) || TARGETS[0], TARGETS.find(([k]) => /^ipad-landscape$/.test(k)) || TARGETS[1]]) tasks.push(() => eventsFlow(n, o));
   if (want('act2')) for (const [name, opts] of [TARGETS[0], TARGETS.find(([n]) => /ipad/i.test(n) && !/mini/i.test(n)) || TARGETS[1], TARGETS.find(([n]) => /iphone-se/i.test(n)) || TARGETS[0]]) tasks.push(() => harbourFlow(name, opts));
+  if (want('wings')) for (const [n, o] of [TARGETS[0], TARGETS.find(([k]) => /iphone-se/.test(k)) || TARGETS[0], TARGETS.find(([k]) => /^ipad-landscape$/.test(k)) || TARGETS[1]]) tasks.push(() => wingsFlow(n, o));
   if (want('act2')) tasks.push(() => act2Flow());
   if (want('lookfeel')) tasks.push(() => lookFeelFlow());
   if (want('readability')) tasks.push(() => readabilityFlow());

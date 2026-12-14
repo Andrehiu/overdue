@@ -48,7 +48,7 @@ export async function captureDressing(browser, device, url, outDir) {
   const sw = await clipAt(page, null, null, 420, 300);
   await snap('courier-swarm', sw); await snap('courier-swarm', sw, true);
   // 3. one room per Act II wing (contact sheet: normal + squint)
-  for (let wing = 11; wing <= 16; wing++) {
+  for (let wing = 11; wing <= 18; wing++) {
     await room(page, 'story', wing, 3);
     await page.evaluate(() => { const O = __overdue; O.game.kit = ''; O.player.x = O.W / 2 - 120; O.player.y = O.H / 2; O.makeEnemy('bunny', O.player.x + 80, O.player.y - 30).hp = 9; O.freeze(true); });
     await frames(page, 3);

@@ -11,16 +11,18 @@ export const BOSS_CASES = [
   { id: 'wing7', label: 'wing 7 boss (owner playtest)', mode: 'story', wing: 7, room: 7, peak: 20 },
   { id: 'wing10', label: 'wing 10 boss', mode: 'story', wing: 10, room: 7, peak: 12 },
   { id: 'wing15', label: 'wing 15 Harbourmaster', mode: 'story', wing: 15, room: 9, peak: 30 },
+  { id: 'wing17', label: 'wing 17 boss, held mid-flood (v1.30.0)', mode: 'story', wing: 17, room: 9, peak: 20, flood: true },
+  { id: 'wing18', label: 'wing 18 boss on the hull deck (v1.30.0)', mode: 'story', wing: 18, room: 9, peak: 20 },
   { id: 'endless15', label: 'endless wave-15 boss', mode: 'endless', wing: 1, room: 15, peak: 9 },
 ];
 export const FRAME_MS = 1000 / 60;
 const BAND = [[0.70, 1], [0.37, 0.66], [0.25, 0.33]];   // the boss is held inside one phase band per sample (no phase flips, no death)
 
-const SETUP = ({ mode, wing, room }) => {
+const SETUP = ({ mode, wing, room, flood }) => {
   const O = __overdue; O.unlockAll(); O.startRun(mode, wing); O.startWave(room); O.god(); O.drive(true);
   const seen = new Set();
   for (let i = 0; i < 120 * 12 && !(O.game.state !== 'playing' && i > 600); i++) { O.stepN(1); for (const e of O.enemies) if (e.type !== 'boss' && !e.dead) seen.add(e.type); }
-  window.__bl = { types: [...seen].filter((t) => t !== 'cat' && t !== 'boat'), n: 0 };
+  window.__bl = { types: [...seen].filter((t) => t !== 'cat' && t !== 'boat'), n: 0, flood: !!flood };
   return window.__bl.types;
 };
 /** Runs inside the page: `frames` timed frames at `target` enemies; returns per-frame arrays. */
@@ -31,9 +33,9 @@ const SAMPLE = ({ target, frames, band }) => {
   const heal = () => { const b = boss(); if (b && b.hp < b.maxHp * band[0]) b.hp = b.maxHp * band[1]; if (!b && O.game.state === 'playing') return false; return true; };
   const upd = [], draw = [], cnt = [];
   O.player.hp = O.stats.maxHp = 999;
-  for (let i = 0; i < 30; i++) { topUp(); heal(); O.game.freeze = 0; O.stepN(2); O.render(); }   // warm-up
+  for (let i = 0; i < 30; i++) { topUp(); heal(); O.game.freeze = 0; if (window.__bl.flood) O.setTide(8.5); O.stepN(2); O.render(); }   // warm-up (a flood case holds the tide up)
   for (let i = 0; i < frames; i++) {
-    topUp(); if (!heal()) break; O.game.freeze = 0;
+    topUp(); if (!heal()) break; O.game.freeze = 0; if (window.__bl.flood) O.setTide(8.5);
     const t0 = performance.now(); O.stepN(2); const t1 = performance.now(); O.render(); const t2 = performance.now();
     upd.push(t1 - t0); draw.push(t2 - t1); cnt.push(O.enemies.length);
   }
