@@ -3,6 +3,16 @@
 The only list of things a real phone must confirm. Rules: `docs/planner.md` → Phone checks.
 The owner gets one pass at a time (≤ 6 items) and replies "all ok" or the numbers that failed.
 
+## Pass 7 (live v1.30.0; with friends' week) ~10 min
+| # | Where | Look at | Bad looks like | From |
+|---|---|---|---|---|
+| 1 | Story wing 2+, a thief room | Catch it with auto-aim + one dash | Never catchable, or caught instantly | 1.29.0 |
+| 2 | A Book drop room | Golden books vs coins | Can't tell them apart | 1.29.0 |
+| 3 | Wing 17 (unlock via wing 16) | Ripples warn, flood reads as pale green, slow feels like a nudge | Stepping into flood by surprise, or feeling stuck | 1.30.0 |
+| 4 | Wing 18, lights dim | Masts, rail and gaps | Bumping into a mast or rail you couldn't see | 1.30.0 |
+| 5 | Wing 18 boss | Smoothness | Stutter | 1.30.0 |
+| 6 | Any | Is it fun? Best and worst moment | (your words) | brief |
+
 ## Pass 6 (live v1.28.2; ask first) ~10 min
 | # | Where | Look at | Bad looks like | From |
 |---|---|---|---|---|
