@@ -1142,7 +1142,7 @@ function updateSpawning(dt) {
     const type = isWaterType(s.type) && !hasWater(arena) ? DRY_SWAP[s.type] : s.type;
     if (s.pair === 1) { bondSeq++; bondPt = null; }
     let p = s.pair === 2 && bondPt ? pairPoint(bondPt) : null;
-    if (!p) p = type === 'boss' ? (arena.shape === 'harbour' ? { x: W / 2, y: laneYs(H, CELL)[0] + 40 } : { x: W / 2, y: 130 }) : isWaterType(type) ? (waterSpawn(arena.water, COLS, ROWS, CELL, player.x, player.y) || spawnPoint()) : spawnPoint();
+    if (!p) p = type === 'boss' ? (arena.shape === 'harbour' ? { x: W / 2, y: laneYs(H, CELL)[0] + 40 } : { x: W / 2, y: 130 }) : isWaterType(type) ? (waterSpawn(arena.water, COLS, ROWS, CELL, player.x, player.y, Math.random, 260, 1, arena.shape === 'hull' ? (x, y) => !thiefBlocked(x, y, W, H) : null) || waterSpawn(arena.water, COLS, ROWS, CELL, player.x, player.y) || spawnPoint()) : spawnPoint();
     if (s.pair === 1) bondPt = p;
     telegraphs.push({ type, x: p.x, y: p.y, t: 0, dur: type === 'boss' ? 1.6 : 0.85, elite: !!s.elite, edition: isEligible(type) ? s.edition : undefined, bond: s.pair ? bondSeq : 0 });
     sound.play('spawn');
@@ -1841,6 +1841,7 @@ function updateEnemies(dt) {
     }
     if (isWaterType(e.type)) {   // water enemies only ever move into water cells
       const r = moveInWater(arena.water, COLS, ROWS, CELL, e.x, e.y, (mx + e.vx) * dt, (my + e.vy) * dt, e.r * 0.6);
+      if (arena.shape === 'hull' && thiefBlocked(r.x, r.y, W, H) && !thiefBlocked(e.x, e.y, W, H)) { r.x = e.x; r.y = e.y; r.blocked = true; }   // v1.30.0: in the hull room boats and eels stay out of the HUD zones (room label, hearts, buttons), like the thief
       e.x = r.x; e.y = r.y; if (r.blocked) e.blk = true;
     } else if ((e.type !== 'boss' || e.mode !== 'charge') && !e.harbour) { e.x += (mx + e.vx) * dt; e.y += (my + e.vy) * dt; }
   }

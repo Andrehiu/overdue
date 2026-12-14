@@ -1733,12 +1733,14 @@ async function wingsFlow(name, opts) {
     record(area, `${name}/${tag}: wing 17 room 9 (boss) has water and a flood mask`, await page.evaluate(() => !!__overdue.arena.water && __overdue.arena.tide.some(Boolean)));
     // ---- wing 18: the hull room
     await begin(18, 5, light); await bunny();
-    await page.evaluate(() => { const O = __overdue; O.makeEnemy('boat', O.W / 2 + 60, 45); O.makeEnemy('eel', O.W / 2 + 200, O.H - 45); O.freeze(true); }); await frames(); await snap(`w18-hull-${tag}`);
+    await page.evaluate(() => { const O = __overdue; O.makeEnemy('boat', O.W * 0.25, 45); O.makeEnemy('eel', O.W / 2 + 200, O.H - 45); O.freeze(true); }); await frames(); await snap(`w18-hull-${tag}`);
     await begin(18, 2, light); await bunny(); await frames(); await snap(`w18-room2-${tag}`);
     await begin(18, 5, light);
     const hull = await page.evaluate(() => { const O = __overdue; return { shape: O.arena.shape, tide: O.arena.tide, masts: O.arena.rects.length, rails: O.arena.hullRects.length }; });
     record(area, `${name}/${tag}: wing 18 elite room is a hull (masts, rails), with no tide`, hull.shape === 'hull' && hull.masts >= 2 && hull.rails >= 2 && !hull.tide, JSON.stringify(hull));
     const y0 = await page.evaluate(() => { const O = __overdue, p = O.player; O.drive(true); O.setBotInput({ x: 0, y: -1 }); O.stepN(300); const y = p.y; O.setBotInput({ x: 0, y: 0 }); O.drive(false); return y; });
+    const hud = await page.evaluate(() => { const O = __overdue; O.player.x = O.W / 2; O.player.y = O.H / 2; O.drive(true); O.setBotInput({ x: 0, y: 0 }); const bad = []; for (let k = 0; k < 6; k++) { O.makeEnemy('boat', O.W * 0.2, 45); O.makeEnemy('eel', O.W * 0.8, 45); } for (let i = 0; i < 40; i++) { O.stepN(60); for (const e of O.enemies) if ((e.type === 'boat' || e.type === 'eel') && e.x > 0.3 * O.W && e.x < 0.7 * O.W && e.y < 0.13 * O.H) bad.push(Math.round(e.x) + ',' + Math.round(e.y)); } O.drive(false); return bad; });
+    record(area, `${name}/${tag}: boats and eels in the hull room never enter the room-label strip (20 s, 12 of them)`, hud.length === 0, hud.slice(0, 3).join(' | '));
     record(area, `${name}/${tag}: the player cannot walk into the sea outside the hull`, y0 > 3 * 30 + 4, `y ${Math.round(y0)}`);
   }
   record(area, `${name}: no page or console errors`, errs.length === 0, errs.join('; ').slice(0, 200));

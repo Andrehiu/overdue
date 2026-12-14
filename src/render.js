@@ -66,6 +66,14 @@ export function buildBackground() {
   // v1.26.0: a few dark props against the shelves (decoration only; shelves and their shadows draw over them)
   for (const p of planProps(arena, game.seed, game.wave, { cols: COLS, rows: ROWS, cell: CELL, safe: SAFE })) drawProp(g, p);
   if (arena.hullRects) for (const h of arena.hullRects) drawHullRail(g, h);   // v1.30.0: the ship's rails, under the masts (shelves)
+  if (arena.hullRects) for (const y of [Math.round(arena.hullRects[0].y / CELL), Math.round(arena.hullRects[arena.hullRects.length - 1].y / CELL)]) {   // the gaps: pale, wet planks with a foam edge on the sea side, so they read as openings in the hull
+    const top = y < ROWS / 2;
+    for (let x = 0; x < COLS; x++) {
+      if (arena.walk[y * COLS + x]) continue;
+      g.fillStyle = 'rgba(205,235,225,0.24)'; g.fillRect(x * CELL, y * CELL, CELL, CELL);
+      g.fillStyle = 'rgba(235,255,250,0.7)'; g.fillRect(x * CELL, top ? y * CELL : (y + 1) * CELL - 3, CELL, 3);
+    }
+  }
   // Shelves: soft contact shadow, wooden case with a lit top edge and a dark front face,
   // then spines with the odd gap, leaning book and bookend.
   for (const s of arena.rects) {
@@ -178,11 +186,11 @@ function drawMast(g, s) {
   const cx = s.x + s.w / 2, cy = s.y + s.h / 2, r = Math.min(s.w, s.h) / 2 - 5;
   g.fillStyle = 'rgba(0,0,0,0.32)'; g.beginPath(); g.ellipse(cx + 5, cy + 7, r + 5, r + 2, 0, 0, TAU); g.fill();
   g.fillStyle = '#3a2616'; g.beginPath(); g.arc(cx, cy, r + 3, 0, TAU); g.fill();
-  g.fillStyle = '#6b4a2a'; g.beginPath(); g.arc(cx, cy, r, 0, TAU); g.fill();
-  g.fillStyle = '#85603a'; g.beginPath(); g.arc(cx - 3, cy - 3, r * 0.62, 0, TAU); g.fill();
+  g.fillStyle = '#8a6a44'; g.beginPath(); g.arc(cx, cy, r, 0, TAU); g.fill();
+  g.fillStyle = '#c4a06a'; g.beginPath(); g.arc(cx - 3, cy - 3, r * 0.62, 0, TAU); g.fill();
   g.strokeStyle = '#2a2d31'; g.lineWidth = 3;
   g.beginPath(); g.arc(cx, cy, r - 3, 0, TAU); g.stroke();
-  g.strokeStyle = 'rgba(255,225,185,0.25)'; g.lineWidth = 1.5; g.beginPath(); g.arc(cx, cy, r + 1.5, Math.PI * 1.05, Math.PI * 1.6); g.stroke();
+  g.strokeStyle = 'rgba(255,235,200,0.6)'; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, r + 1.5, 0, TAU); g.stroke();
 }
 
 /** v1.30.0 the Wreck: weathered deck planks (dark wet timber, its own hue so it never reads as Act I's floor), baked into the background. */
@@ -206,11 +214,13 @@ function drawDeck(g, r, theme) {
 function drawHullRail(g, h) {
   g.fillStyle = 'rgba(0,0,0,0.3)'; g.fillRect(h.x, h.y + h.h, h.w, 4);   // contact shadow on the deck side
   g.fillStyle = '#2c1d12'; g.fillRect(h.x, h.y, h.w, h.h);
-  g.fillStyle = '#4a3220'; g.fillRect(h.x, h.y + 2, h.w, 7);
-  g.fillStyle = 'rgba(255,225,185,0.16)'; g.fillRect(h.x, h.y + 2, h.w, 1.5);
+  g.fillStyle = '#6e4e30'; g.fillRect(h.x, h.y + 2, h.w, 7);
+  g.fillStyle = 'rgba(255,225,185,0.4)'; g.fillRect(h.x, h.y + 2, h.w, 1.5);
+  g.fillStyle = 'rgba(255,230,190,0.6)'; g.fillRect(h.x, h.y + h.h - 3, h.w, 2);   // the deck-side edge catches the light: the rail reads as a line
+  g.fillStyle = '#b08a58'; g.fillRect(h.x, h.y, 5, h.h); g.fillRect(h.x + h.w - 5, h.y, 5, h.h);   // end posts: a gap starts and ends with a bright post
   g.strokeStyle = 'rgba(0,0,0,0.45)'; g.lineWidth = 1;
   for (let x = h.x + CELL; x < h.x + h.w - 1; x += CELL) { g.beginPath(); g.moveTo(x + 0.5, h.y + 2); g.lineTo(x + 0.5, h.y + h.h); g.stroke(); }
-  g.strokeStyle = '#6a4a2c'; g.lineWidth = 1.5; g.strokeRect(h.x + 0.75, h.y + 0.75, h.w - 1.5, h.h - 1.5);
+  g.strokeStyle = '#8a6a44'; g.lineWidth = 1.5; g.strokeRect(h.x + 0.75, h.y + 0.75, h.w - 1.5, h.h - 1.5);
 }
 
 // Rising tide (v1.30.0, wing 17): the flooded stone is cached once per room (a tint layer and two ripple layers); a frame only picks alphas.
@@ -223,10 +233,10 @@ function buildTideLayers() {
   for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
     if (!arena.tide[y * COLS + x]) continue;
     const px = x * CELL, py = y * CELL;
-    b.fillStyle = 'rgba(28,128,142,0.7)'; b.fillRect(px, py, CELL, CELL);
-    b.fillStyle = 'rgba(150,225,235,0.16)'; b.fillRect(px + 2, py + 2, CELL - 4, 2);
+    b.fillStyle = 'rgba(96,196,160,0.66)'; b.fillRect(px, py, CELL, CELL);
+    b.fillStyle = 'rgba(225,255,235,0.3)'; b.fillRect(px + 2, py + 2, CELL - 4, 2);
     for (const [g, k] of [[a, 0.45], [c, 0.8]]) {   // two sets of rings (small and wide) that take turns, so the tile looks like it ripples
-      g.strokeStyle = 'rgba(190,240,245,0.85)'; g.lineWidth = 1.5;
+      g.strokeStyle = 'rgba(235,255,240,0.9)'; g.lineWidth = 1.5;
       g.beginPath(); g.ellipse(px + CELL / 2, py + CELL / 2, CELL * 0.36 * k + 3, CELL * 0.17 * k + 1.5, 0, 0, TAU); g.stroke();
     }
   }
@@ -361,11 +371,13 @@ function renderLights() {
   if (game.state !== 'gameover' && !(game.state === 'dying' && game.deathT < 1.2)) Ld(player.x, player.y, 230 * stats.lanternScale, 1);
   for (let i = 0; i < books.length && i < 24; i++) Ld(books[i].x, books[i].y, 55, 0.7); // light budget
   for (const h of hazards) Ld(h.x, h.y, 30, 0.5);
+  if (arena.shape === 'hull') for (const m of arena.rects) Ld(m.x + m.w / 2, m.y + m.h / 2, 70, 0.55);   // v1.30.0: masts catch some light even far from a lamp, so the cover reads in a dim room
   let eliteLights = 0;
   for (const e of enemies) {
     if (e.type === 'boss') Ld(e.x, e.y, 160, 0.7);
     else if (e.elite && eliteLights++ < 12) Ld(e.x, e.y, 70, 0.5); // light budget for elites
     else if (e.type === 'golem') Ld(e.x, e.y, 60, 0.4);
+    else if (arena.shape === 'hull' && isWaterType(e.type) && !e.under) Ld(e.x, e.y, 62, 0.75);   // v1.30.0: eels and boats out on the dark water stay readable in the hull room
   }
   for (const g of rings) Ld(g.x, g.y, g.r + 30, 0.3 * g.life);
   for (const t of telegraphs) Ld(t.x, t.y, 70, t.t / t.dur);
