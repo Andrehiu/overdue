@@ -18,6 +18,7 @@ import { BURST } from './enemy-art.js';
 import { bg, buildBackground, resetLights, render, statusSprite, aimStickShown, bossStripX0 } from './render.js';
 import { HM, newHarbour, harbourStep, harbourPhase, wallPages, contactRadius, laneYs } from './harbour.js';
 import { isEligible, EDITIONS, splits, splitHp, SPLIT, STAMP, MAX_STAMPS, stampStep, inStamp, overdueStep, OVERDUE, hardbackInit, hardbackPips, hardbackHit, hardbackStep, HARDBACK, TETHER, tetherHit, tetherStep, bind, unbind, tethered, dampStep, puddleAdd, puddleExpire, puddleSlow, PUDDLE } from './editions.js';
+import { tidePhase, tideMask, tideSlow } from './tide.js';
 import { WINGS, roomsIn, bossRoom, eliteRoom, SURVIVE_SECONDS, curveRoom, difficulty, composeRoom, layoutSeed, roomShape } from './story.js';
 import { DOORS, soleDoor, doorOffer, applyDoor, doorReward, mysteryPrize, rarePick } from './doors.js';
 import { GUIDE_FLAG, shouldGuide, GUIDE_BEATS, badgeFlag, badgedCards } from './newplayer.js';
@@ -328,6 +329,7 @@ function startWave(n) {
   if (game.diff && game.flags.stamp) game.diff = applyStamp(game.diff);   // Due-Date Stamp: a player-chosen cost on top of the curve
   // Story rooms keep the same shelf layout every time you play them, like handmade levels.
   setArena(isStory() ? generateArena(layoutSeed(game.wingN, n), n, Math.round(game.diff.shelvesPerHalf * areaK()), roomShape(game.wingN, n)) : generateArena(game.seed, n));
+  arena.tide = isStory() && wingDef().tide ? tideMask(arena, COLS, ROWS) : null; game.tideT = 0; game.tidePh = 'dry';   // v1.30.0: wing 17's rising tide (src/tide.js); the mask is the same every time for a layout
   buildBackground();
   flowCell = -1;
   player.x = W / 2; player.y = H / 2; player.vx = player.vy = 0;
@@ -1140,7 +1142,7 @@ function updateSpawning(dt) {
     const type = isWaterType(s.type) && !hasWater(arena) ? DRY_SWAP[s.type] : s.type;
     if (s.pair === 1) { bondSeq++; bondPt = null; }
     let p = s.pair === 2 && bondPt ? pairPoint(bondPt) : null;
-    if (!p) p = type === 'boss' ? (arena.shape === 'harbour' ? { x: W / 2, y: laneYs(H, CELL)[0] + 40 } : { x: W / 2, y: 130 }) : isWaterType(type) ? (waterSpawn(arena.water, COLS, ROWS, CELL, player.x, player.y) || spawnPoint()) : spawnPoint();
+    if (!p) p = type === 'boss' ? (arena.shape === 'harbour' ? { x: W / 2, y: laneYs(H, CELL)[0] + 40 } : { x: W / 2, y: 130 }) : isWaterType(type) ? (waterSpawn(arena.water, COLS, ROWS, CELL, player.x, player.y, Math.random, 260, 1, arena.shape === 'hull' ? (x, y) => !thiefBlocked(x, y, W, H) : null) || waterSpawn(arena.water, COLS, ROWS, CELL, player.x, player.y) || spawnPoint()) : spawnPoint();
     if (s.pair === 1) bondPt = p;
     telegraphs.push({ type, x: p.x, y: p.y, t: 0, dur: type === 'boss' ? 1.6 : 0.85, elite: !!s.elite, edition: isEligible(type) ? s.edition : undefined, bond: s.pair ? bondSeq : 0 });
     sound.play('spawn');
@@ -1283,6 +1285,7 @@ function step(dt) {
   updateStamps(sdt);
   updateTethers(sdt);
   updatePuddles(sdt);
+  if (arena.tide && game.state === 'playing') { game.tideT += sdt; game.tidePh = tidePhase(game.tideT).phase; }
   updatePickups(sdt);
   updateParticles(sdt);
 
@@ -1430,7 +1433,7 @@ function updatePlayer(dt) {
     p.vx = p.dx * stats.speed * 3.3; p.vy = p.dy * stats.speed * 3.3;
     if (settings.motion && (!p.trail.length || p.trail[p.trail.length - 1].life <= 0.10)) p.trail.push({ x: p.x, y: p.y, a: p.aim, life: 0.15 });   // v1.25.0: ~3 copies over 0.15 s, off with reduced motion
   } else {
-    const k = 1 - Math.exp(-dt * 14), sp = stats.speed * (puddles.length ? puddleSlow(puddles, p.x, p.y, p.r) : 1);   // Damp puddles slow walking by 30% (a dash is not slowed)
+    const k = 1 - Math.exp(-dt * 14), sp = stats.speed * (puddles.length ? puddleSlow(puddles, p.x, p.y, p.r) : 1) * tideSlow(arena.tide, game.tidePh, COLS, ROWS, CELL, p.x, p.y);   // Damp puddles slow walking by 30%, flooded stone by 40% (a dash is not slowed; the two don't stack: the slower wins)
     p.vx = lerp(p.vx, mv.x * sp, k);
     p.vy = lerp(p.vy, mv.y * sp, k);
   }
@@ -1823,6 +1826,7 @@ function updateEnemies(dt) {
     }
     e.tryMove = e.stun <= 0 && game.state === 'playing' && e.speed > 0 && Math.hypot(mx, my) > e.speed * 0.3 && Math.hypot(p.x - e.x, p.y - e.y) > p.r + e.r + 40;   // v1.17.0: ghosting only while it is really trying to walk
     if (e.chillT > 0) { const f = chillFactor(e); mx *= f; my *= f; }   // Cold Storage (bosses get half the slow)
+    if (arena.tide && game.tidePh === 'flood' && e.type !== 'boss' && !isWaterType(e.type)) { const f = tideSlow(arena.tide, game.tidePh, COLS, ROWS, CELL, e.x, e.y); mx *= f; my *= f; }   // v1.30.0: flooded stone slows walkers too
     // Elites return fire: an aimed page (a 3-page fan from wing 7) when they can see you.
     if (e.elite && e.stun <= 0 && !e.under && game.state === 'playing') {
       e.shootT -= dt;
@@ -1837,6 +1841,7 @@ function updateEnemies(dt) {
     }
     if (isWaterType(e.type)) {   // water enemies only ever move into water cells
       const r = moveInWater(arena.water, COLS, ROWS, CELL, e.x, e.y, (mx + e.vx) * dt, (my + e.vy) * dt, e.r * 0.6);
+      if (arena.shape === 'hull' && thiefBlocked(r.x, r.y, W, H) && !thiefBlocked(e.x, e.y, W, H)) { r.x = e.x; r.y = e.y; r.blocked = true; }   // v1.30.0: in the hull room boats and eels stay out of the HUD zones (room label, hearts, buttons), like the thief
       e.x = r.x; e.y = r.y; if (r.blocked) e.blk = true;
     } else if ((e.type !== 'boss' || e.mode !== 'charge') && !e.harbour) { e.x += (mx + e.vx) * dt; e.y += (my + e.vy) * dt; }
   }
@@ -2541,6 +2546,7 @@ if (DEBUG) {
     get progress() { return progress; }, setFines: (n) => { setProgress({ ...progress, fines: n }); saveProgress(); renderFineBadges(); },
     unlockAll: () => { setProgress({ ...progress, unlocked: WINGS.length }); saveProgress(); },
 
+    setTide: (t) => { game.tideT = t; game.tidePh = tidePhase(t).phase; },   // QA: jump to a point of the tide cycle (v1.30.0)
     bossStripX0, render, god: () => { player.hp = 999; stats.maxHp = 999; },
     grant: (id) => { const u = UPGRADES.find((x) => x.id === id); game.owned[id] = (game.owned[id] || 0) + 1; game.picks.push(id); u.apply(stats, player); },
     get statusMetrics() { return sm; }, zaps, statusSprite, get runCounters() { return rl; }, get lastRun() { return game.lastRun; }, ui: () => ({ uiK, viewScale, dpr, W, H, UW, UH }),

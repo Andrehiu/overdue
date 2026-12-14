@@ -25,9 +25,9 @@ test('HUD hearts: always one icon per max HP, rows of 5, filled = HP, god mode c
 
 test('Act II: every wing has its own stone hue and lamp tint; Act I keeps the act theme', () => {
   const act2 = WINGS.filter((w) => w.act === 2);
-  assert.equal(act2.length, 6);
+  assert.equal(act2.length, 8);
   const hues = act2.map((w) => themeFor(w).floor.stone[0]), glows = act2.map((w) => themeFor(w).lamp.glow);
-  assert.equal(new Set(hues).size, 6, 'six distinct floor hues'); assert.equal(new Set(glows).size, 6, 'six distinct lamp glows');
+  assert.equal(new Set(hues).size, 8, 'eight distinct floor hues'); assert.equal(new Set(glows).size, 8, 'eight distinct lamp glows');
   for (const w of act2) { const t = themeFor(w); assert.ok(WING_TINTS[w.id]); assert.equal(t.floor.water, THEMES[2].floor.water, 'water is shared'); assert.equal(t.floor.rugLine, '#c9a227'); assert.ok(t.floor.stone[1] <= 14, 'stays desaturated'); assert.deepEqual(t.floor.stone.slice(2), THEMES[2].floor.stone.slice(2), 'same lightness range'); }
   for (const w of WINGS.filter((x) => x.act === 1)) assert.equal(themeFor(w), THEMES[1]);
   assert.equal(themeFor(null), THEMES[1]);

@@ -41,13 +41,15 @@ export const WING_TINTS = {
   drydock:   { hue: 14,  sat: 9,  lamp: { bulb: '#ffe3cc', glow: 'rgba(240,160,100,0.52)', halo: 'rgba(245,185,140,0.3)' } },    // brick quay, copper
   harbour:   { hue: 232, sat: 14, lamp: { bulb: '#ffdca0', glow: 'rgba(255,170,80,0.55)', halo: 'rgba(255,195,120,0.32)' } },     // indigo night, lantern orange
   reservoir: { hue: 275, sat: 10, lamp: { bulb: '#ecdcff', glow: 'rgba(185,150,240,0.55)', halo: 'rgba(205,180,245,0.3)' } },    // dusky violet
+  floodgates: { hue: 172, sat: 10, lamp: { bulb: '#d8fff0', glow: 'rgba(110,235,190,0.55)', halo: 'rgba(160,240,205,0.3)' } },   // verdigris gates, sea-green
+  wreck:     { hue: 340, sat: 8,  deck: { hue: 24, sat: 26 }, lamp: { bulb: '#fff0dc', glow: 'rgba(255,215,170,0.5)', halo: 'rgba(255,225,190,0.3)' } },   // wine-dark stone, wet timber deck
 };
 const themeCache = new Map();
 /** The theme for a wing (or null = Act I): its act's theme with the wing's stone hue and lamp tint applied. Cached, so repeated calls are free. */
 export function themeFor(wing) {
   const base = themeOf(wing ? wing.act : 1), tint = wing && WING_TINTS[wing.id];
   if (!tint) return base;
-  if (!themeCache.has(wing.id)) themeCache.set(wing.id, { ...base, floor: { ...base.floor, stone: [tint.hue, tint.sat, ...base.floor.stone.slice(2)] }, lamp: { ...base.lamp, ...tint.lamp } });
+  if (!themeCache.has(wing.id)) themeCache.set(wing.id, { ...base, floor: { ...base.floor, stone: [tint.hue, tint.sat, ...base.floor.stone.slice(2)] }, lamp: { ...base.lamp, ...tint.lamp }, ...(tint.deck ? { deck: tint.deck } : {}) });
   return themeCache.get(wing.id);
 }
 

@@ -71,11 +71,11 @@ export function moveInWater(water, cols, rows, cell, x, y, dx, dy, r = 0) {
   return { x, y, blocked: true };
 }
 /** A random water cell centre at least `minDist` px from (px,py); falls back to the farthest one. null if no water. */
-export function waterSpawn(water, cols, rows, cell, px, py, rng = Math.random, minDist = 260, edge = 1) {
+export function waterSpawn(water, cols, rows, cell, px, py, rng = Math.random, minDist = 260, edge = 1, ok = null) {
   const all = [];
   for (let cy = edge; cy < rows - edge; cy++) for (let cx = edge; cx < cols - edge; cx++) if (water[cy * cols + cx] === 1) {
     // keep spawn cells with water on all four sides, so a disc fits
-    if (water[cy * cols + cx - 1] === 1 && water[cy * cols + cx + 1] === 1 && water[(cy - 1) * cols + cx] === 1 && water[(cy + 1) * cols + cx] === 1) all.push([cx, cy]);
+    if (water[cy * cols + cx - 1] === 1 && water[cy * cols + cx + 1] === 1 && water[(cy - 1) * cols + cx] === 1 && water[(cy + 1) * cols + cx] === 1 && (!ok || ok(cx * cell + cell / 2, cy * cell + cell / 2))) all.push([cx, cy]);
   }
   if (!all.length) return null;
   const pt = ([cx, cy]) => ({ x: cx * cell + cell / 2, y: cy * cell + cell / 2 });
