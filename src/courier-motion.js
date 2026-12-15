@@ -25,7 +25,10 @@ export const PUNCHY = {
 };
 export const P = PUNCHY;
 
-export function makeCourier(rnd = Math.random) {
+/** The courier's own cosmetic random numbers (a small LCG). It never touches Math.random: the balance bot seeds that, and a cosmetic roll must not shift the game's stream. */
+const cosmeticRng = (seed = 12345) => () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
+
+export function makeCourier(rnd = cosmeticRng()) {
   return {
     rnd, t: 0, step: 0, hop: 0, still: 0, mov: 0, vA: 0, ax: 0, ay: 0, pvx: 0, pvy: 0, havePrev: false,
     sat: { x: 0, y: 0, vx: 0, vy: 0 }, cap: { x: 0, y: 0, vx: 0, vy: 0 },
@@ -115,7 +118,7 @@ export function poseOf(m, aim, motionOn) {
   o.feetOn = mov > 0.08; o.feet = Math.sin(m.step) * P.feetReach;
   // recoil: 6 px opposite the aim over 250 ms
   const re = m.hurtT < P.hurtTime ? 1 - m.hurtT / P.hurtTime : 0;
-  o.recoilX = -Math.cos(aim) * P.hurtRecoil * re; o.recoilY = -Math.sin(aim) * P.hurtRecoil * re;
+  o.recoilX = -Math.cos(aim) * P.hurtRecoil * re || 0; o.recoilY = -Math.sin(aim) * P.hurtRecoil * re || 0;   // (|| 0: no negative zero)
   // cheer spin (ease-out)
   const sk = m.cheerT < P.cheerTime ? m.cheerT / P.cheerTime : 1;
   o.spin = m.cheerT < P.cheerTime ? (1 - (1 - sk) ** 3) * TAU : 0;

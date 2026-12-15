@@ -1446,7 +1446,6 @@ function updatePlayer(dt) {
   // and slides around a shelf corner they only clip by a few px instead of snagging on it.
   if (p.dashT <= 0) for (const rect of wallRects()) cornerAssist(p, { x: px, y: py }, PLAYER_WALL_R, rect, 8, 3);
   collideWorld(p, PLAYER_WALL_R);
-  p.walk += Math.hypot(p.vx, p.vy) * dt * 0.08;
   stepCourier(courier, dt, { x: p.x, y: p.y, vx: p.vx, vy: p.vy, aim: p.aim, moving: mv.x !== 0 || mv.y !== 0 }, settings.motion);
   for (let i = p.trail.length - 1; i >= 0; i--) if ((p.trail[i].life -= dt) <= 0) p.trail.splice(i, 1);
 

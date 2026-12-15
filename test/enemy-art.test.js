@@ -1,15 +1,16 @@
 // Enemy art colours and the patron ripple (pure data from src/enemy-art.js; no canvas needed).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { COL, BURST, GOLD_TYPES, rippleOf, shadowK } from '../src/enemy-art.js';
+import { COL, GOLEM_TRIM, BURST, GOLD_TYPES, rippleOf, shadowK } from '../src/enemy-art.js';
 import { isEnemyHue, hueOf } from '../src/palette.js';
 
-test('every enemy colour is in the enemy hue range, except the gold golem and coin', () => {
+test('every enemy colour is in the enemy hue range, except the gold coin (and the golem\'s gold trim)', () => {
   for (const [type, cols] of Object.entries(COL)) {
     if (GOLD_TYPES.includes(type)) continue;
     for (const [name, hex] of Object.entries(cols)) assert.ok(isEnemyHue(hex), `${type}.${name} ${hex} (hue ${hueOf(hex).toFixed(0)}) is outside the enemy hues`);
   }
   for (const type of GOLD_TYPES) for (const hex of Object.values(COL[type])) assert.ok(hueOf(hex) >= 35 && hueOf(hex) <= 50, `${type} ${hex} should stay gold`);
+  for (const hex of Object.values(GOLEM_TRIM)) assert.ok(hueOf(hex) >= 35 && hueOf(hex) <= 50, `golem trim ${hex} should stay gold`);   // v1.31.0: the golem body is red, only its bands and eyes are gold
 });
 
 test('kill-burst colours follow the body hues (gold types excepted)', () => {

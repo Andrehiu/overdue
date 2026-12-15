@@ -1,13 +1,15 @@
-// Enemy art (v1.12.0): every enemy except the boss is drawn here. Look "Blend": library characters (own face per type)
-// on their own silhouettes and size ladder, a bunny hop, a patron charge ripple, elites outlined in gold instead of a ring.
-// Spec and history: docs/plans/art-directions-enemies.md.
+// Enemy art: every enemy except the boss is drawn here. Look "Blend" (v1.12.0): library characters (own face per type) on their own
+// silhouettes and size ladder, elites outlined in gold instead of a ring. v1.31.0 (Cast redesign R1): the bunny, notice, patron, worm and golem
+// are redrawn in the shared toon look of src/toon.js (ink outline, shadow side, lamp-side highlight, big eyes that follow you); the coin, eel and
+// boat keep the 1.12 look until R2. Spec and history: docs/plans/art-directions-enemies.md.
 //
-// Pure canvas code. Every body is pre-rendered ONCE into an offscreen canvas (per type / elite / flash state)
+// Pure canvas code. Every body is pre-rendered ONCE into an offscreen canvas (per type / elite / pose / flash state)
 // and then drawn with drawImage + a transform, so there is no shadowBlur / filter / path rebuild per enemy per frame.
-// Hitboxes are untouched: only the drawing size changes (visual R below, DEF.r in main.js stays).
+// Bodies that turn (patron, worm head) are cached per light bucket (toon.js lightBucket) so the light stays upper-left in the world.
+// Pupils are the one live part: a tiny cached sprite offset toward the player. Hitboxes are untouched: only the drawing changes (visual R below, DEF.r in main.js stays).
 
 import { EEL } from './water-enemies.js';
-import { spr, cacheGet, cacheSet, white, goldOf, redOf, put, canvas, tint, toon, tEll, tBox, tPoly, fillEll, stroke, eyeWhite, pupilSprite, pupilAt, brow, lightBucket, bucketVec, INK, light, dark, LIGHT } from './toon.js';
+import { spr, cacheGet, cacheSet, white, goldOf, redOf, put, tEll, tBox, tPoly, fillEll, stroke, eyeWhite, pupilSprite, pupilAt, lightBucket, bucketVec, INK, light, dark, LIGHT } from './toon.js';
 
 const TAU = Math.PI * 2;
 const EEL_RISE = EEL.rise, EEL_DIVE = EEL.dive;
@@ -25,9 +27,9 @@ const lift = (hex, k = 0.15) => {
  * the only exceptions are the gold golem and coin, allowed by name in GOLD_TYPES.
  */
 export const COL = {
-  bunny: { body: '#f09ab8', shade: '#7a3f55', light: '#f6cdd8', ear: '#ff5c8a', eye: '#c0182b' },
-  notice: { paper: '#ffb9b3', fold: '#e08a85', ink: '#b3202e' },
-  patron: { head: '#f0b98a', shoulders: '#e8743c', lit: '#f08a4a', hair: '#8a3a1a', rim: '#ff9f43' },
+  bunny: { body: '#ffb0cc', shade: '#7a3f55', ear: '#ff5c8a', eye: '#c0182b' },
+  notice: { paper: '#ffd3ce', fold: '#e8a09a', ink: '#b3202e' },
+  patron: { head: '#f0b98a', shoulders: '#e8743c', hair: '#f8ae5c', rim: '#ff9f43' },
   worm: { head: '#ff8fb1', seg: '#e86a8a', seg2: '#d6537a', band: '#7a2a40', tail: '#c0182b', rim: '#ff9f43' },
   golem: { book: '#ea5a4a', book2: '#c93a46', book3: '#a02a3a', book4: '#f06a3a' },
   coin: { face: '#ffd54a', rim: '#b8860b' },
@@ -115,8 +117,9 @@ function bunnyBody(g, k, elite, ear) {
     K.ell(0, -8, 3.4, 9, c.body); K.flat(0, -8, 1.6, 6, c.ear);
     g.restore();
   }
-  for (let i = 0; i < 9; i++) { const a = (i / 9) * TAU; K.ell(Math.cos(a) * 10, Math.sin(a) * 9, 4, 4, c.body, 0, 2.2); }   // fluff tufts (a thinner ink line, so the ball stays pink)
+  for (let i = 0; i < 9; i++) { const a = (i / 9) * TAU; K.ell(Math.cos(a) * 10, Math.sin(a) * 9, 4, 4, c.body, 0, 3); }   // fluff tufts (a thinner ink line, so the ball stays pink)
   K.ell(0, 0, 11, 10, c.body);
+  K.flat(0, 1, 7, 4.8, '#ffe3ee');   // a lighter face patch under the eyes
   for (const [x, y] of BUNNY_EYE) K.eye(x, y, BUNNY_ER);
   K.flat(0, 4, 1.6, 1.1, c.ear);   // nose
   K.line([[-7, -5.2], [-2, -3.6]], INK, 1.8); K.line([[7, -5.2], [2, -3.6]], INK, 1.8);   // angry brows

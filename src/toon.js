@@ -8,7 +8,7 @@
 
 export const TAU = Math.PI * 2;
 export const INK = '#140a08';
-export const TOON_LW = 3.4;              // outline stroke width in logical px (about 1.7 px shows outside the fill)
+export const TOON_LW = 4.4;              // outline stroke width in logical px: about 2.2 px shows outside the fill = about 1.5 css px at phone scale (story rooms draw at 0.57 x 1.2 for enemies)
 export const GOLD = '#ffd54a';
 export const RED = '#ff4d5e';
 export const SS = 3;                     // sprite pixel density (3x covers a 3x iPhone)
@@ -119,7 +119,6 @@ export function pupilSprite(r, iris = INK) {
 }
 /** Draw a pupil at the eye centre (x, y), shifted by (lx, ly) = unit look vector, in the current transform. */
 export function pupilAt(ctx, p, x, y, lx, ly, r) {
-  const o = r * 0.4;
+  const o = r * 0.5;
   ctx.drawImage(p, x + lx * o - p.half, y + ly * o - p.half, p.half * 2, p.half * 2);
 }
-export function brow(g, x, y, w, a, lw = 1.8) { stroke(g, [[x - w, y - a], [x + w, y + a]], INK, lw); }
