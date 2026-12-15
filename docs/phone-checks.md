@@ -3,6 +3,16 @@
 The only list of things a real phone must confirm. Rules: `docs/planner.md` → Phone checks.
 The owner gets one pass at a time (≤ 6 items) and replies "all ok" or the numbers that failed.
 
+## Pass 8 (v1.31.0 cast R1; tester report pending) ~10 min
+| # | Where | Look at | Bad looks like | From |
+|---|---|---|---|---|
+| 1 | Any story run, 10+ min | Courier motion (Punchy) | Laggy, rubbery, or hard to judge where you are | 1.31.0 |
+| 2 | Move one way, aim another | Cap brim + book hand | Can't tell which way you throw without the aim line | 1.31.0 |
+| 3 | Get hit in a crowd | 60 ms freeze + shake + cap pop | Feels like a stutter, or the cap/stars hide you | 1.31.0 |
+| 4 | Wing 1 and wing 6, outside the lantern | Normal bunny and notice | Still a smudge on the floor; ink outline looks heavy | 1.31.0 |
+| 5 | Near a patron | Head swells, mouth opens just before the shout | Swell and shout out of step | 1.31.0 |
+| 6 | Safari `?perf=1`, a big swarm | "Courier draw" / "Enemy draw" lines | Enemy draw above ~1 ms | 1.31.0 |
+
 ## Pass 7 (live v1.30.0; with friends' week) ~10 min
 | # | Where | Look at | Bad looks like | From |
 |---|---|---|---|---|
