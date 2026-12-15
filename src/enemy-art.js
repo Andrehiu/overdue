@@ -7,13 +7,12 @@
 // Hitboxes are untouched: only the drawing size changes (visual R below, DEF.r in main.js stays).
 
 import { EEL } from './water-enemies.js';
+import { spr, cacheGet, cacheSet, white, goldOf, redOf, put, canvas, tint, toon, tEll, tBox, tPoly, fillEll, stroke, eyeWhite, pupilSprite, pupilAt, brow, lightBucket, bucketVec, INK, light, dark, LIGHT } from './toon.js';
 
 const TAU = Math.PI * 2;
 const EEL_RISE = EEL.rise, EEL_DIVE = EEL.dive;
 const OL = '#1a0d10';   // v1.24.0: outline colour at 1.5 px visible
 const GOLD = '#ffd54a';
-const RED = '#ff4d5e';
-const SS = 3; // sprite pixel density (3x covers a 3x iPhone)
 
 /** v1.24.0 readability: mix a body fill toward white by `k` (default 15%) so enemies sit above the floor in value (hue is kept). */
 const lift = (hex, k = 0.15) => {
@@ -26,68 +25,26 @@ const lift = (hex, k = 0.15) => {
  * the only exceptions are the gold golem and coin, allowed by name in GOLD_TYPES.
  */
 export const COL = {
-  bunny: { body: '#e9a3b4', shade: '#7a3f55', light: '#f6cdd8' },
-  notice: { paper: lift('#f7c9c4'), fold: lift('#d99a95'), ink: '#b3202e' },
-  patron: { head: lift('#ff9f43'), shoulders: lift('#c2571f'), lit: lift('#d6682a') },
-  worm: { head: lift('#ff8fb1'), seg: lift('#e0607f'), seg2: lift('#c94a6a'), band: '#7a2a40' },
-  golem: { book: lift('#b8860b'), book2: lift('#9a700a'), dark: '#6b4f0c' },
+  bunny: { body: '#f09ab8', shade: '#7a3f55', light: '#f6cdd8', ear: '#ff5c8a', eye: '#c0182b' },
+  notice: { paper: '#ffb9b3', fold: '#e08a85', ink: '#b3202e' },
+  patron: { head: '#f0b98a', shoulders: '#e8743c', lit: '#f08a4a', hair: '#8a3a1a', rim: '#ff9f43' },
+  worm: { head: '#ff8fb1', seg: '#e86a8a', seg2: '#d6537a', band: '#7a2a40', tail: '#c0182b', rim: '#ff9f43' },
+  golem: { book: '#ea5a4a', book2: '#c93a46', book3: '#a02a3a', book4: '#f06a3a' },
   coin: { face: '#ffd54a', rim: '#b8860b' },
   // Act II (v1.16.0 part B). Ink fins are a very dark crimson (still an enemy hue), so the eel reads as an orange-red enemy.
   eel: { body: lift('#ff6a3d'), belly: lift('#ffb08a'), fin: '#3a0a1c', tell: '#ff8a5c' },
   boat: { paper: lift('#ffb3c1'), fold: lift('#f08a9e'), stripe: '#e0344a' },
 };
-export const GOLD_TYPES = ['golem', 'coin'];
+/** Gold trim on the red golem (spine bands and glowing eyes). Gold is the one off-hue accent the golem keeps. */
+export const GOLEM_TRIM = { band: '#e8b23a', eye: '#ffcf4a' };
+export const GOLD_TYPES = ['coin'];
 
 /** Death-burst colours per type (the boss keeps its own in main.js). Follow COL's hues. */
 export const BURST = {
   bunny: [COL.bunny.body, COL.bunny.shade], notice: [COL.notice.paper, COL.notice.ink], patron: [COL.patron.head, '#ffd8a8'],
-  worm: [COL.worm.seg, COL.worm.head], golem: ['#d4a017', '#8a6d1a'], coin: [COL.coin.face],
+  worm: [COL.worm.seg, COL.worm.head], golem: [COL.golem.book, COL.golem.book3], coin: [COL.coin.face],
   eel: [COL.eel.body, COL.eel.belly], boat: [COL.boat.paper, COL.boat.stripe],
 };
-
-// ---------------------------------------------------------------- sprite cache helpers
-const cache = new Map();
-function canvas(half) {
-  const c = document.createElement('canvas');
-  c.width = c.height = Math.ceil(half * 2 * SS);
-  c.half = half;
-  return c;
-}
-/** Render `draw(g)` centred at (0,0) into a cached offscreen canvas. */
-function spr(key, half, draw) {
-  let c = cache.get(key);
-  if (!c) {
-    c = canvas(half);
-    const g = c.getContext('2d');
-    g.scale(SS, SS); g.translate(half, half);
-    g.lineJoin = 'round'; g.lineCap = 'round';
-    draw(g);
-    cache.set(key, c);
-  }
-  return c;
-}
-/** Same shape filled with one colour (hit flash = white, elite outline = gold/red). */
-function tint(src, color) {
-  const c = canvas(src.half), g = c.getContext('2d');
-  g.drawImage(src, 0, 0);
-  g.globalCompositeOperation = 'source-in'; g.fillStyle = color; g.fillRect(0, 0, c.width, c.height);
-  return c;
-}
-function white(c) { return c._w || (c._w = tint(c, '#fff')); }
-/** Silhouette grown by `grow` px in `color` (drawn 16 times around a ring, once, at load). */
-function outlineOf(c, color, grow = 2.5) {
-  const half = c.half + grow + 1, o = canvas(half), g = o.getContext('2d');
-  const off = (half - c.half) * SS;
-  for (let i = 0; i < 16; i++) {
-    const a = (i / 16) * TAU;
-    g.drawImage(c, off + Math.cos(a) * grow * SS, off + Math.sin(a) * grow * SS);
-  }
-  g.globalCompositeOperation = 'source-in'; g.fillStyle = color; g.fillRect(0, 0, o.width, o.height);
-  return o;
-}
-const goldOf = (c) => c._g || (c._g = outlineOf(c, GOLD, 2));   // v1.25.0: thin 2 px gold rim (was 2.5 px, pulsing, plus a halo)
-const redOf = (c) => c._r || (c._r = outlineOf(c, RED));
-function put(ctx, c, s = 1) { ctx.drawImage(c, -c.half * s, -c.half * s, c.half * 2 * s, c.half * 2 * s); }
 
 // ---------------------------------------------------------------- shape helpers (inside sprites)
 const LW = 3; // dark outline = LW/2 = 1.5 visible px (v1.24.0; was 1.7)
@@ -103,25 +60,6 @@ function dot(g, x, y, r, fill) { g.fillStyle = fill; g.beginPath(); g.arc(x, y, 
 /** Bead / dot eye. Elites get a red iris in the type's own eye style. */
 function bead(g, x, y, r, elite) {
   if (elite) { dot(g, x, y, r + 0.7, '#ff3b4e'); dot(g, x, y, r * 0.5, OL); } else dot(g, x, y, r, OL);
-}
-
-// ---------------------------------------------------------------- bunny: eared dust puff
-function bunnyBody(g, k, elite) {
-  const R = 9 * k, c = COL.bunny;
-  for (const s of [-1, 1]) { // long ears (up, away from centre)
-    ell(g, s * 0.4 * R, -1.05 * R, 0.3 * R, 0.75 * R, s * 0.2, c.body);
-    ell(g, s * 0.4 * R, -1.05 * R, 0.13 * R, 0.5 * R, s * 0.2, c.light, 0);
-  }
-  circ(g, 0, 0.82 * R, 2.4 * k, '#f2e2e7', 2.4); // dust tail puff
-  // fluffy ball: 5 lumps + core, outline as one silhouette
-  const lumps = [];
-  for (let i = 0; i < 5; i++) { const a = (i / 5) * TAU - Math.PI / 2; lumps.push([Math.cos(a) * 0.42 * R, Math.sin(a) * 0.42 * R, 0.46 * R]); }
-  lumps.push([0, 0, 0.62 * R]);
-  g.fillStyle = OL; for (const [x, y, r] of lumps) { g.beginPath(); g.arc(x, y, r + 1.5, 0, TAU); g.fill(); }
-  g.fillStyle = c.body; for (const [x, y, r] of lumps) { g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }
-  g.fillStyle = 'rgba(122,63,85,0.35)'; g.beginPath(); g.arc(0.25 * R, 0.4 * R, 0.5 * R, 0, TAU); g.fill();
-  ell(g, 0, 0.12 * R, 0.55 * R, 0.38 * R, 0, c.light, 0); // lighter face patch
-  for (const s of [-1, 1]) bead(g, s * 0.27 * R, 0.08 * R, 1.6, elite);
 }
 
 // ---------------------------------------------------------------- Act II: ink eel (swims in water) and paper boat
@@ -156,81 +94,140 @@ function boatBody(g, k, elite) {
   bead(g, R * 0.2, -R * 0.38, 1.7 * k, elite);
 }
 
-// ---------------------------------------------------------------- notice: pink slip, one angry eye, DUE stamp
+// ---------------------------------------------------------------- toon kit: draw in mock units, scaled by m (outlines stay 3.4 px)
+const kit = (g, m, L) => ({
+  ell: (x, y, rx, ry, c, rot = 0, lw) => tEll(g, x * m, y * m, rx * m, ry * m, c, L, rot, lw),
+  box: (x, y, w, h, r, c) => tBox(g, x * m, y * m, w * m, h * m, r * m, c, L),
+  poly: (pts, c, lw) => tPoly(g, pts.map(([x, y]) => [x * m, y * m]), c, L, lw),
+  flat: (x, y, rx, ry, c, rot = 0) => fillEll(g, x * m, y * m, rx * m, ry * m, c, rot),
+  line: (pts, c, w) => stroke(g, pts.map(([x, y]) => [x * m, y * m]), c, Math.max(1, w * m)),
+  eye: (x, y, r) => eyeWhite(g, x * m, y * m, r * m),
+});
+const irisOf = (base, elite) => (elite ? '#ff3b4e' : base);   // elites get a red iris in their own eye style
+
+// ---------------------------------------------------------------- bunny: dusty-rose fluff ball, long ears with hot-pink insides, red bead eyes
+const BUNNY_M = 0.62, BUNNY_EARS = [0.25, 0.05, 0.75];   // ear splay: rest, perked (in the air), flopped (landing)
+const BUNNY_EYE = [[-4, -1], [4, -1]], BUNNY_ER = 2.8;
+function bunnyBody(g, k, elite, ear) {
+  const m = BUNNY_M * k, K = kit(g, m), c = COL.bunny;
+  for (const s of [-1, 1]) {   // ears first (behind the ball), splayed away from the middle
+    g.save(); g.translate(s * 4 * m, -9 * m); g.rotate(s * ear);
+    K.ell(0, -8, 3.4, 9, c.body); K.flat(0, -8, 1.6, 6, c.ear);
+    g.restore();
+  }
+  for (let i = 0; i < 9; i++) { const a = (i / 9) * TAU; K.ell(Math.cos(a) * 10, Math.sin(a) * 9, 4, 4, c.body, 0, 2.2); }   // fluff tufts (a thinner ink line, so the ball stays pink)
+  K.ell(0, 0, 11, 10, c.body);
+  for (const [x, y] of BUNNY_EYE) K.eye(x, y, BUNNY_ER);
+  K.flat(0, 4, 1.6, 1.1, c.ear);   // nose
+  K.line([[-7, -5.2], [-2, -3.6]], INK, 1.8); K.line([[7, -5.2], [2, -3.6]], INK, 1.8);   // angry brows
+}
+const bunnyPupil = (k, elite) => pupilSprite(BUNNY_ER * BUNNY_M * k, irisOf(COL.bunny.eye, elite));
+
+// ---------------------------------------------------------------- notice: paper slip, folded corner, one huge angry eye, paper teeth, red DUE stamp
+const NOTICE_M = 0.8, NOTICE_EYE = [0, -3], NOTICE_ER = 5.2;
 function noticeBody(g, k, elite) {
-  const R = 11 * k, hw = 0.9 * R, hh = 1.2 * R, f = 0.5 * R; // half width / half height, fold leg
-  const c = COL.notice;
-  shape(g, c.paper, (g2) => { // slip with a folded top-right corner
-    g2.moveTo(-hw, -hh); g2.lineTo(hw - f, -hh); g2.lineTo(hw, -hh + f); g2.lineTo(hw, hh); g2.lineTo(-hw, hh); g2.closePath();
-  });
-  shape(g, c.fold, (g2) => { g2.moveTo(hw - f, -hh); g2.lineTo(hw - f, -hh + f); g2.lineTo(hw, -hh + f); g2.closePath(); }, 1.6);
-  const ey = -0.28 * R;
-  dot(g, 0, ey, 0.36 * R, '#fff'); g.strokeStyle = OL; g.lineWidth = 1; g.beginPath(); g.arc(0, ey, 0.36 * R, 0, TAU); g.stroke();
-  dot(g, 0.5 * k, ey + 0.4 * k, 0.19 * R, elite ? '#ff3b4e' : c.ink);
-  dot(g, 0.5 * k, ey + 0.4 * k, 0.07 * R, OL);
-  g.strokeStyle = OL; g.lineWidth = 1.8; g.beginPath(); g.moveTo(-0.5 * R, ey - 0.62 * R); g.lineTo(0.42 * R, ey - 0.3 * R); g.stroke(); // brow
-  g.save(); g.translate(0, 0.62 * R); g.rotate(-0.2);
-  g.strokeStyle = c.ink; g.lineWidth = 1.1; g.strokeRect(-0.62 * R, -0.28 * R, 1.24 * R, 0.56 * R);
-  g.fillStyle = c.ink; g.font = `bold ${3.9 * k}px ui-monospace, monospace`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  const m = NOTICE_M * k, K = kit(g, m), c = COL.notice;
+  K.poly([[-12, -16], [8, -16], [13, -11], [13, 16], [-12, 16]], c.paper);
+  K.poly([[8, -16], [8, -11], [13, -11]], c.fold, 1.6);
+  for (let i = 0; i < 4; i++) K.line([[-8, -9 + i * 5], [6, -9 + i * 5]], 'rgba(120,50,50,0.3)', 1);
+  g.fillStyle = '#3a0d12'; g.fillRect(-9 * m, 9 * m, 19 * m, 2 * m);   // mouth with five paper teeth
+  for (let i = 0; i < 5; i++) K.flat(-7 + i * 4, 9.4, 1.6, 1.8, '#fff1e6');
+  K.eye(NOTICE_EYE[0], NOTICE_EYE[1], NOTICE_ER);
+  K.line([[-5.7, -10.8], [5.7, -7.7]], INK, 1.8);   // angry brow
+  g.save(); g.translate(4 * m, 6 * m); g.rotate(-0.25);
+  g.strokeStyle = c.ink; g.lineWidth = Math.max(1, 1.6 * m); g.strokeRect(-7 * m, -4 * m, 14 * m, 8 * m);
+  g.fillStyle = c.ink; g.font = `900 ${6.5 * m}px ui-monospace, Menlo, monospace`; g.textAlign = 'center'; g.textBaseline = 'middle';
   g.fillText('DUE', 0, 0.3); g.restore();
 }
+const noticePupil = (k, elite) => pupilSprite(NOTICE_ER * NOTICE_M * k, irisOf(COL.notice.ink, elite));
 
-// ---------------------------------------------------------------- patron (faces +x; the sprite is rotated toward the player)
-function patronShoulders(g, k) {
-  const R = 17 * k;
-  ell(g, -0.12 * R, 0, 0.52 * R, 1.0 * R, 0, COL.patron.shoulders);
-  ell(g, -0.12 * R, 0, 0.3 * R, 0.8 * R, 0, COL.patron.lit, 0);
+// ---------------------------------------------------------------- patron: orange cardigan, hair bun, cat-eye glasses, lit phone (faces +x; rotated toward the player)
+// Rotates every frame, so each part is cached per light bucket (8) and built the first time it is needed.
+function patronShoulders(g, k, L) {
+  const R = 17 * k, c = COL.patron;
+  tEll(g, -0.12 * R, 0, 0.52 * R, 1.0 * R, c.shoulders, L);
+  stroke(g, [[-0.5 * R, 0], [0.3 * R, 0]], dark(c.shoulders, 0.4), 1.2);   // cardigan placket
+  for (const x of [-0.2, 0.08]) fillEll(g, x * R, 0, 1, 1, '#ffd8a8');
+  fillEll(g, 0.43 * R, 0.86 * R, 0.5 * R, 0.5 * R, 'rgba(255,240,170,0.22)');   // glow of the phone on the cardigan
+  tBox(g, 0.28 * R, 0.62 * R, 0.3 * R, 0.5 * R, 1.2, '#2a2a34', L);   // the phone
+  fillEll(g, 0.43 * R, 0.87 * R, 0.09 * R, 0.17 * R, 'rgba(255,240,170,0.95)');   // its lit screen
 }
-function patronHead(g, k, elite, shout) {
-  const R = 17 * k, hr = 0.56 * R, hx = 0.2 * R;
-  circ(g, hx, 0, hr, COL.patron.head);
-  g.fillStyle = 'rgba(184,92,18,0.4)'; g.beginPath(); g.arc(hx - hr * 0.2, hr * 0.25, hr * 0.7, 0.2, 2.6); g.fill();
-  for (const s of [-1, 1]) { // half-closed eyes: flat arcs (red iris line on elites)
-    g.strokeStyle = elite ? '#ff3b4e' : OL; g.lineWidth = 1.5; g.beginPath(); g.arc(hx + hr * 0.1, s * hr * 0.42, hr * 0.2, 0, Math.PI); g.stroke();
+function patronHead(g, k, elite, shout, L) {
+  const R = 17 * k, hr = 0.56 * R, hx = 0.2 * R, c = COL.patron;
+  tEll(g, hx, 0, hr, hr, c.head, L);
+  tEll(g, hx - hr * 0.42, 0, hr * 0.62, hr * 0.84, c.hair, L);   // hair swept back
+  tEll(g, hx - hr * 0.78, 0, hr * 0.36, hr * 0.38, dark(c.hair, 0.15), L);   // the bun
+  for (const s of [-1, 1]) {   // cat-eye glasses: pink rims, the pupil looks forward (the whole patron already faces you)
+    const lx = hx + hr * 0.5, ly = s * hr * 0.42;
+    fillEll(g, lx, ly, hr * 0.27, hr * 0.31, '#fff');
+    g.strokeStyle = '#d02a8a'; g.lineWidth = 1.2; g.beginPath(); g.ellipse(lx, ly, hr * 0.27, hr * 0.31, s * 0.4, 0, TAU); g.stroke();
+    fillEll(g, lx + 0.8, ly, hr * 0.13, hr * 0.15, elite ? '#ff3b4e' : INK);
   }
-  g.fillStyle = '#3a0d0d'; g.beginPath();
-  if (shout) g.roundRect(hx + hr * 0.3, -hr * 0.55, hr * 0.62, hr * 1.1, 1); else g.ellipse(hx + hr * 0.58, 0, hr * 0.26, hr * 0.38, 0, 0, TAU);
-  g.fill();
-  if (shout) { // "))" sound arcs in front of the mouth
-    g.strokeStyle = COL.patron.head; g.lineWidth = 1.3;
-    for (let i = 0; i < 2; i++) { g.beginPath(); g.arc(hx + hr * 0.9, 0, hr * (0.55 + i * 0.4), -0.7, 0.7); g.stroke(); }
-  }
+  if (shout) {   // the 0.5 s charge-up: the mouth opens wide and the "))" arcs show
+    g.fillStyle = '#3a0d0d'; g.beginPath(); g.roundRect(hx + hr * 0.62, -hr * 0.42, hr * 0.38, hr * 0.84, 1.2); g.fill();
+    g.strokeStyle = c.rim; g.lineWidth = 1.3;
+    for (let i = 0; i < 2; i++) { g.beginPath(); g.arc(hx + hr * 1.0, 0, hr * (0.55 + i * 0.4), -0.7, 0.7); g.stroke(); }
+  } else fillEll(g, hx + hr * 0.82, 0, hr * 0.12, hr * 0.2, '#5a1810');
 }
-function patronPhone(g, k) {
-  const R = 17 * k;
-  g.fillStyle = OL; g.beginPath(); g.roundRect(0.28 * R, 0.62 * R, 0.3 * R, 0.5 * R, 1); g.fill();
-  g.fillStyle = '#6a5a58'; g.fillRect(0.32 * R, 0.68 * R, 0.22 * R, 0.14 * R);
+/** The patron's cached parts for light bucket `bk`: { sh, head, shout, body }. */
+function patronParts(set, bk) {
+  let p = set.pb[bk];
+  if (p) return p;
+  const { k, elite, key } = set, L = bucketVec(bk), half = 22 * k;
+  p = set.pb[bk] = {
+    sh: spr(`${key}|sh${bk}`, half, (g) => patronShoulders(g, k, L)),
+    head: spr(`${key}|hd${bk}`, half, (g) => patronHead(g, k, elite, false, L)),
+    shout: spr(`${key}|hs${bk}`, half, (g) => patronHead(g, k, elite, true, L)),
+  };
+  p.body = spr(`${key}|bd${bk}`, half, (g) => { patronShoulders(g, k, L); patronHead(g, k, elite, false, L); });   // only the elite outline is cut from it
+  return p;
 }
 
-// ---------------------------------------------------------------- worm: head with reading glasses; the body is one tube (drawWorms)
-function wormHead(g, k, elite) {
-  const R = 11 * k; // 1.1 x visual radius 10
-  circ(g, 0, 0, R, COL.worm.head);
-  g.fillStyle = 'rgba(179,77,109,0.4)'; g.beginPath(); g.arc(-R * 0.15, R * 0.3, R * 0.7, 0.2, 2.7); g.fill();
-  g.strokeStyle = OL; g.lineWidth = 1.3;
+/** The worm head sprite for light bucket `bk` (mouth closed or open), built the first time it is needed. */
+function wormHeadFor(set, bk, open) {
+  const i = bk * 2 + (open ? 1 : 0);
+  return set.hb[i] || (set.hb[i] = spr(`${set.key}|wh${i}`, 18 * set.k, (g) => wormHead(g, set.k, set.elite, open, bucketVec(bk))));
+}
+
+// ---------------------------------------------------------------- worm: pink head with reading glasses and buck teeth; the body is one tube (drawWorms) ending in a bookmark
+function wormHead(g, k, elite, open, L) {
+  const R = 11 * k, c = COL.worm;
+  tEll(g, 0, 0, R, R * 0.95, c.head, L);
+  g.strokeStyle = c.rim; g.lineWidth = 1.1;
   for (const s of [-1, 1]) {
-    dot(g, R * 0.3, s * R * 0.42, R * 0.3, '#ffe9f0');
-    g.beginPath(); g.arc(R * 0.3, s * R * 0.42, R * 0.3, 0, TAU); g.stroke();
-    bead(g, R * 0.36, s * R * 0.42, 1.2, elite);
+    const ex = R * 0.3, ey = s * R * 0.42, er = 2.9 * k;
+    eyeWhite(g, ex, ey, er);
+    g.beginPath(); g.arc(ex, ey, er + 1.8, 0, TAU); g.stroke();   // round reading glasses
+    g.beginPath(); g.moveTo(ex - er - 1.6, ey + s * (er * 0.4)); g.lineTo(-R * 0.55, s * R * 0.8); g.stroke();   // temple arm
   }
-  g.beginPath(); g.moveTo(R * 0.3, -R * 0.12); g.lineTo(R * 0.3, R * 0.12); g.stroke(); // bridge
-  g.beginPath(); g.moveTo(R * 0.3, -R * 0.7); g.lineTo(-R * 0.4, -R * 0.78); g.moveTo(R * 0.3, R * 0.7); g.lineTo(-R * 0.4, R * 0.78); g.stroke(); // arms
+  g.beginPath(); g.moveTo(R * 0.3, -R * 0.1); g.lineTo(R * 0.3, R * 0.1); g.stroke();   // bridge
+  if (open) fillEll(g, R * 0.82, 0, R * 0.3, R * 0.42, '#3a0d12');   // mouth open (something is close)
+  else fillEll(g, R * 0.95, 0, R * 0.08, R * 0.3, '#3a0d12');
+  for (const s of [-1, 1]) tBox(g, R * 0.78, s * R * 0.2 - R * 0.1, R * 0.28, R * 0.2, 1, '#fff1e6', L);   // buck teeth
 }
-const wormRad = (depth) => 9 - depth * 0.33; // tube radius: 9 at the head tapering to 7
+const WORM_ER = (k) => 2.9 * k;
+const wormPupil = (k, elite) => pupilSprite(WORM_ER(k), irisOf(INK, elite));
+const wormRad = (depth) => 9 - depth * 0.33;   // tube radius: 9 at the head tapering to 7
+const bookmarkTail = () => spr('worm|bookmark', 9, (g) => {
+  tPoly(g, [[0, -3.6], [11, -4.6], [7, 0], [11, 4.6], [0, 3.6]], COL.worm.tail, undefined, 2.4);
+});
 
-// ---------------------------------------------------------------- golem: a stack of three ledgers
+// ---------------------------------------------------------------- golem: a stack of red and maroon hardbacks with gold spine bands, eyes glowing in the gap
 function golemStack(g, k, elite) {
-  const c = COL.golem, w = 46 * k, h = 15.5 * k, X = [-1.5, 2, -0.5], Y = [-23 * k, -7.5 * k, 8 * k], C = [c.book, c.book2, c.book];
-  for (let i = 0; i < 3; i++) {
-    shape(g, C[i], (g2) => g2.roundRect(-w / 2 + X[i], Y[i], w, h, 4 * k));
-    g.fillStyle = 'rgba(255,226,170,0.32)'; g.fillRect(-w / 2 + X[i] + 4, Y[i] + 2, w - 12, 1.8);
-    g.fillStyle = c.dark; g.fillRect(-w / 2 + X[i] + 3, Y[i] + h - 4, w - 6, 1.4); // page edge
+  const c = COL.golem, T = GOLEM_TRIM, h = 11 * k;
+  const books = [[c.book3, 28, 12 * k], [c.book2, 24, 1 * k], [c.book, 26, -10 * k], [c.book4, 20, -21 * k]];   // bottom to top: [colour, width, top y]
+  for (const s of [-1, 1]) for (let i = 0; i < 3; i++) {   // book-stack arms hang at the sides
+    tBox(g, s * 19 * k - 4.5 * k, (-5 + i * 6.2) * k, 9 * k, 6.2 * k, 1.4 * k, i % 2 ? c.book3 : c.book2);
   }
-  g.fillStyle = c.dark; g.font = `bold ${14 * k}px ui-monospace, monospace`; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillText('$', X[2], Y[2] + h * 0.52);
-  for (const sx of [-1, 1]) { // slot eyes set into the top book
-    g.fillStyle = elite ? '#ff3b4e' : '#ffef9f'; g.fillRect(sx * 8 * k - 3 + X[0], Y[0] + h * 0.5 - 1.2, 6, 2.4);
-  }
+  books.forEach(([col, w, y]) => {
+    tBox(g, (-w / 2) * k, y, w * k, h, 2.2 * k, col);
+    g.fillStyle = T.band; g.fillRect((-w / 2 + 2.5) * k, y + h * 0.42, (w - 5) * k, 1.7 * k);   // gold spine band
+  });
+  g.fillStyle = T.band; g.font = `bold ${8 * k}px ui-monospace, monospace`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText('$', 0, 12 * k + h * 0.48 - 3 * k);
+  g.fillStyle = '#1a0808'; g.beginPath(); g.roundRect(-10 * k, -7 * k, 20 * k, 5.4 * k, 1.2 * k); g.fill();   // the gap between the books
+  for (const sx of [-1, 1]) { fillEll(g, sx * 5 * k, -4.3 * k, 2.8 * k, 1.8 * k, elite ? '#ff3b4e' : T.eye); stroke(g, [[sx * 8 * k, -8.2 * k], [sx * 2.4 * k, -6.9 * k]], INK, 1.6); }
+  stroke(g, [[-8 * k, -21 * k], [-10 * k, -27 * k]], T.band, 1.6); stroke(g, [[6 * k, -21 * k], [8.5 * k, -26 * k]], c.book3, 1.6);   // bookmark ribbons
 }
 
 // ---------------------------------------------------------------- coin
@@ -240,8 +237,8 @@ function coinBody(g, k) {
   g.fillStyle = 'rgba(255,255,255,0.5)'; g.fillRect(-3 * k, -3.4 * k, 2 * k, 1.3);
 }
 function coinFace(g, k, elite) {
-  for (const s of [-1, 1]) dot(g, s * 2 * k, -1 * k, 0.8, elite ? '#ff3b4e' : COL.golem.dark);
-  g.strokeStyle = COL.golem.dark; g.lineWidth = 0.9; g.beginPath(); g.arc(0.4 * k, 1.2 * k, 2.4 * k, 0.2, Math.PI - 0.5); g.stroke();
+  for (const s of [-1, 1]) dot(g, s * 2 * k, -1 * k, 0.8, elite ? '#ff3b4e' : '#6b4f0c');
+  g.strokeStyle = '#6b4f0c'; g.lineWidth = 0.9; g.beginPath(); g.arc(0.4 * k, 1.2 * k, 2.4 * k, 0.2, Math.PI - 0.5); g.stroke();
 }
 
 // ---------------------------------------------------------------- crown (elites)
@@ -257,37 +254,34 @@ function crownSprite() {
 /** Everything cached for one (type, elite). `top` = how far above the centre the silhouette reaches (crown height). */
 function setFor(type, elite) {
   const key = `${type}|${elite ? 'e' : 'n'}`;
-  let s = cache.get(key);
+  let s = cacheGet(key);
   if (s) return s;
   const k = elite ? 1.25 : 1, id = (n) => `${key}|${n}`;
-  s = { top: 12 * k };
+  s = { top: 12 * k, k, elite, key };
   switch (type) {
-    case 'bunny':
-      s.body = spr(id('b'), 17 * k, (g) => bunnyBody(g, k, elite));
-      s.top = 15 * k;
+    case 'bunny':   // three ear poses (rest, perked in the air, flopped on landing), each its own cached body
+      s.frames = BUNNY_EARS.map((ear, i) => spr(id(`b${i}`), 19 * k, (g) => bunnyBody(g, k, elite, ear)));
+      s.body = s.frames[0];
+      s.pupil = bunnyPupil(k, elite);
+      s.top = 16 * k;
       break;
     case 'notice':
       s.body = spr(id('b'), 15 * k, (g) => noticeBody(g, k, elite));
+      s.pupil = noticePupil(k, elite);
       s.top = 13.2 * k;
       break;
-    case 'patron': {
-      const half = 22 * k;
-      s.shoulders = spr(id('s'), half, (g) => patronShoulders(g, k));
-      s.head = spr(id('h'), half, (g) => patronHead(g, k, elite, false));
-      s.shout = spr(id('hs'), half, (g) => patronHead(g, k, elite, true));
-      s.phone = spr(id('p'), half, (g) => patronPhone(g, k));
-      // composite, only to cut the elite outline from
-      s.body = spr(id('b'), half, (g) => { patronShoulders(g, k); patronHead(g, k, elite, false); patronPhone(g, k); });
+    case 'patron':
+      s.pb = [];   // per light bucket, see patronParts
       s.top = 17 * k;
       break;
-    }
-    case 'worm': // heads only; the rest of the chain is one tube
-      s.body = spr(id('b'), 18 * k, (g) => wormHead(g, k, elite));
+    case 'worm': // heads only (closed and open mouth, per light bucket); the rest of the chain is one tube
+      s.hb = [];
+      s.pupil = wormPupil(k, elite);
       s.top = 11 * k;
       break;
     case 'golem':
       s.body = spr(id('b'), 32 * k, (g) => golemStack(g, k, elite));
-      s.top = 24 * k;
+      s.top = 27 * k;
       break;
     case 'eel':
       s.body = spr(id('b'), 30 * k, (g) => eelBody(g, k, elite));
@@ -305,7 +299,7 @@ function setFor(type, elite) {
       break;
     default: return null;
   }
-  cache.set(key, s);
+  cacheSet(key, s);
   return s;
 }
 
@@ -330,11 +324,11 @@ function bobOf(e, env) {
 }
 const BOB_UP = 1.5, BOB_SQUASH = 0.05;
 
-/** Bunny hop height (px, negative = up). */
-const hopY = (e) => -Math.abs(Math.sin(e.t * 9)) * 4;
-/** Ground-shadow scale for the shared shadow pass in main.js (the hop's shadow shrinks at the top of each hop). */
-export function shadowK(e) {
-  return e.type === 'bunny' ? 1 - 0.3 * Math.abs(Math.sin(e.t * 9)) : 1;
+/** Bunny hop phase 0..1 (1 = top of the hop). It follows the real movement: the bunny's speed pulses with |sin(t * 7)| in main.js, so it is fastest at the top. */
+const hopPhase = (e) => Math.abs(Math.sin(e.t * 7));
+/** Ground-shadow scale for the shared shadow pass in main.js (the hop's shadow shrinks at the top of each hop; none when motion is off). */
+export function shadowK(e, motion = true) {
+  return e.type === 'bunny' && motion ? 1 - 0.3 * hopPhase(e) : 1;
 }
 
 /**
@@ -354,7 +348,7 @@ export function drawEnemy(ctx, e, env) {
   if (type === 'worm' && !isHead(e)) return;
   const flash = e.flash > 0;
   const warn = !!e.elite && e.shootT !== undefined && e.shootT < 0.4 && env.playing;
-  const look = Math.atan2(env.player.y - e.y, env.player.x - e.x);
+  const look = Math.atan2(env.player.y - e.y, env.player.x - e.x), lookX = Math.cos(look), lookY = Math.sin(look);
   const set = setFor(type, !!e.elite);
   if (!set) return;
   let lift = 0;
@@ -365,33 +359,39 @@ export function drawEnemy(ctx, e, env) {
   const bob = type === 'patron' || type === 'worm' ? bobOf(e, env) : 0;
   if (bob) { lift = -BOB_UP; ctx.translate(0, lift); ctx.scale(1 - BOB_SQUASH, 1 + BOB_SQUASH); }   // rotation inside the cases (patron look, worm heading) stays untouched
   switch (type) {
-    case 'bunny':
-      lift = hopY(e); ctx.translate(0, lift);
-      bodyWithOutline(ctx, set.body, e, flash, warn);
+    case 'bunny': {   // real states: it hops (speed pulses with |sin(t*7)|). Landing = ears flop and a small squash; in the air = ears up.
+      const ph = hopPhase(e), land = env.motion && ph < 0.22, air = env.motion && ph > 0.75;
+      if (env.motion) { lift = -ph * 4; ctx.translate(0, lift); if (land) { ctx.translate(0, 7); ctx.scale(1.1, 0.9); ctx.translate(0, -7); } }
+      const body = set.frames[land ? 2 : air ? 1 : 0];
+      bodyWithOutline(ctx, body, e, flash, warn);
+      if (!flash) for (const [x, y] of BUNNY_EYE) pupilAt(ctx, set.pupil, x * BUNNY_M * set.k, y * BUNNY_M * set.k, lookX, lookY, BUNNY_ER * BUNNY_M * set.k);
       break;
-    case 'notice':
-      ctx.rotate(Math.sin(e.t * 6) * 0.35);
-      ctx.scale(Math.max(0.75, Math.abs(Math.cos(e.t * 4)) * 0.5 + 0.6), 1);
+    }
+    case 'notice': {   // contact only, so idle flutter and a lean into its drift; the eye follows you
+      let rot = 0;
+      if (env.motion) { rot = Math.sin(e.t * 6) * 0.35; ctx.rotate(rot); ctx.scale(Math.max(0.75, Math.abs(Math.cos(e.t * 4)) * 0.5 + 0.6), 1); }
       bodyWithOutline(ctx, set.body, e, flash, warn);
+      if (!flash) { const c = Math.cos(rot), s2 = Math.sin(rot); pupilAt(ctx, set.pupil, NOTICE_EYE[0] * NOTICE_M * set.k, NOTICE_EYE[1] * NOTICE_M * set.k, lookX * c + lookY * s2, -lookX * s2 + lookY * c, NOTICE_ER * NOTICE_M * set.k); }
       break;
-    case 'patron': {
+    }
+    case 'patron': {   // real states: it paces, then a 0.5 s charge-up (atkT) before the shout ring. The head swell + open mouth start and end with that charge-up.
       const ch = e.atkT < 0.5 ? (0.5 - e.atkT) / 0.5 : 0; // 0..1 charge-up before the shout
+      const pp = patronParts(set, lightBucket(look));
       ctx.rotate(look);
-      if (e.elite) { ctx.globalAlpha = warn ? 0.95 : 0.9; put(ctx, warn ? redOf(set.body) : goldOf(set.body)); ctx.globalAlpha = 1; }
+      if (e.elite) { ctx.globalAlpha = warn ? 0.95 : 0.9; put(ctx, warn ? redOf(pp.body) : goldOf(pp.body)); ctx.globalAlpha = 1; }
       ctx.save();
-      ctx.rotate(Math.sin(e.t * 8) * 0.1);
-      put(ctx, flash ? white(set.shoulders) : set.shoulders);
+      if (env.motion) ctx.rotate(Math.sin(e.t * 8) * 0.1);
+      put(ctx, flash ? white(pp.sh) : pp.sh);
       ctx.restore();
       ctx.save();
-      if (ch > 0) { ctx.translate(0.2 * 17, 0); ctx.scale(1 + 0.3 * ch, 1 + 0.3 * ch); ctx.translate(-0.2 * 17, 0); }
-      const head = ch > 0 ? set.shout : set.head;
+      if (ch > 0) { ctx.translate(0.2 * 17 * set.k, 0); const hs = 1 + 0.3 * ch; ctx.scale(hs, hs); ctx.translate(-0.2 * 17 * set.k, 0); }
+      const head = ch > 0 ? pp.shout : pp.head;
       put(ctx, flash ? white(head) : head);
       ctx.restore();
-      put(ctx, flash ? white(set.phone) : set.phone);
       ctx.rotate(-look);
       const rip = rippleOf(ch);
       if (rip) {
-        ctx.strokeStyle = COL.patron.head; ctx.lineWidth = 1;
+        ctx.strokeStyle = COL.patron.rim; ctx.lineWidth = 1;
         ctx.globalAlpha = rip.alpha * (1 - rip.phase);
         ctx.beginPath(); ctx.arc(0, 0, 17 + 10 * rip.phase, 0, TAU); ctx.stroke(); ctx.globalAlpha = 1;
       }
@@ -402,13 +402,23 @@ export function drawEnemy(ctx, e, env) {
       const dx = e.x - (e._px ?? e.x), dy = e.y - (e._py ?? e.y);
       if (dx * dx + dy * dy > 0.04) e._ang = Math.atan2(dy, dx);
       e._px = e.x; e._py = e.y;
-      ctx.rotate((e._ang ?? look) + Math.sin(e.t * 8) * 0.2);
-      bodyWithOutline(ctx, set.body, e, flash, warn);
+      const rot = (e._ang ?? look) + (env.motion ? Math.sin(e.t * 8) * 0.2 : 0);
+      const open = Math.hypot(env.player.x - e.x, env.player.y - e.y) < 64 * (e.vs || 1);   // the mouth opens when you are close
+      const head = wormHeadFor(set, lightBucket(rot), open);
+      ctx.rotate(rot);
+      bodyWithOutline(ctx, head, e, flash, warn);
+      if (!flash) {
+        const c = Math.cos(rot), s2 = Math.sin(rot), lx = lookX * c + lookY * s2, ly = -lookX * s2 + lookY * c, R = 11 * set.k;
+        for (const sy of [-1, 1]) pupilAt(ctx, set.pupil, R * 0.3, sy * R * 0.42, lx, ly, WORM_ER(set.k));
+      }
       break;
     }
-    case 'golem': {
+    case 'golem': {   // contact only: a slow sway, a lean into its walk, and its stomp squash
       const st = Math.abs(Math.sin(e.t * 6));
-      ctx.translate(0, 24); ctx.scale(1 + st * 0.03, 1 - st * 0.06); ctx.translate(0, -24);
+      if (env.motion) {
+        ctx.rotate(Math.sin(e.t * 1.5) * 0.04 + Math.cos(look) * 0.05);
+        ctx.translate(0, 24); ctx.scale(1 + st * 0.03, 1 - st * 0.06); ctx.translate(0, -24);
+      }
       bodyWithOutline(ctx, set.body, e, flash, warn);
       ctx.restore(); ctx.save(); ctx.translate(e.x, e.y); if (e.vs > 1) ctx.scale(e.vs, e.vs); // HP bar stays level
       if (e.hp < e.maxHp) { ctx.fillStyle = '#000'; ctx.fillRect(-18, 29, 36, 4); ctx.fillStyle = GOLD; ctx.fillRect(-18, 29, 36 * (e.hp / e.maxHp), 4); }
@@ -507,37 +517,60 @@ export function puddleSprite() {
   });
 }
 
-/** Every worm is ONE tube (outline pass, body pass, joint bands) instead of a row of circles. Call before the enemy loop. */
-export function drawWorms(ctx, enemies) {
-  const outl = new Map(), body = new Map(), bands = [];
+/**
+ * Every worm is ONE tube per colour (an outline pass, a base pass, a shadow side and a highlight toward the lamps, joint bands) instead of a row of circles.
+ * With motion on, each segment sways a little sideways in a wave that travels down the chain (drawing only). The last segment wears a bookmark. Call before the enemy loop.
+ */
+export function drawWorms(ctx, enemies, motion = true) {
+  const outl = new Map(), body = new Map(), bands = [], tails = [];
+  const pos = (e) => {   // drawn position: the real one plus a travelling sideways wave
+    if (!motion) return e;
+    const L = e.leader, d = depthOf(e), a = Math.atan2(L.y - e.y, L.x - e.x) + Math.PI / 2, w = Math.sin(e.t * 8 - d * 0.9) * 1.3 * (e.vs || 1);
+    return { x: e.x + Math.cos(a) * w, y: e.y + Math.sin(a) * w };
+  };
+  const hasFollower = new Set();
+  for (const e of enemies) if (e.type === 'worm' && e.leader && !e.leader.dead) hasFollower.add(e.leader);
   for (const e of enemies) {
     if (e.type !== 'worm' || isHead(e)) continue;
-    const d = depthOf(e), col = e.flash > 0 ? '#fff' : d & 1 ? COL.worm.seg2 : COL.worm.seg;
+    const d = depthOf(e), flash = e.flash > 0, col = flash ? '#fff' : d & 1 ? COL.worm.seg2 : COL.worm.seg;
+    e._p = pos(e); e._lp = e.leader.type === 'worm' && !isHead(e.leader) ? pos(e.leader) : e.leader;
     (outl.get(d) || outl.set(d, []).get(d)).push(e);
     const k = `${d}|${col}`;
     (body.get(k) || body.set(k, []).get(k)).push(e);
     bands.push(e);
+    if (!hasFollower.has(e)) tails.push(e);
   }
   if (!outl.size) return;
   ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  ctx.strokeStyle = OL;
-  for (const [d, list] of outl) {
-    ctx.lineWidth = (wormRad(d) * 2 + 3.4) * (list[0].vs || 1); ctx.beginPath();
-    for (const e of list) { ctx.moveTo(e.x, e.y); ctx.lineTo(e.leader.x, e.leader.y); }
+  const pass = (list, style, width, ox = 0, oy = 0, alpha = 1) => {
+    ctx.strokeStyle = style; ctx.lineWidth = width * (list[0].vs || 1); ctx.globalAlpha = alpha; ctx.beginPath();
+    for (const e of list) { ctx.moveTo(e._p.x + ox, e._p.y + oy); ctx.lineTo(e._lp.x + ox, e._lp.y + oy); }
     ctx.stroke();
-  }
+  };
+  for (const [d, list] of outl) pass(list, INK, wormRad(d) * 2 + 3.4);
+  const [lx, ly] = [Math.cos(LIGHT), Math.sin(LIGHT)];
   for (const [k, list] of body) {
-    const [d, col] = k.split('|');
-    ctx.strokeStyle = col; ctx.lineWidth = wormRad(+d) * 2 * (list[0].vs || 1); ctx.beginPath();
-    for (const e of list) { ctx.moveTo(e.x, e.y); ctx.lineTo(e.leader.x, e.leader.y); }
-    ctx.stroke();
+    const [d, col] = k.split('|'), w = wormRad(+d) * 2, flash = col === '#fff';
+    pass(list, col, w);
+    if (!flash) {   // toon shading: a shadow on the far side, a highlight on the lamp side
+      pass(list, dark(col), w * 0.5, -lx * w * 0.26, -ly * w * 0.26, 0.55);
+      pass(list, light(col), w * 0.26, lx * w * 0.2, ly * w * 0.2, 0.6);
+    }
   }
+  ctx.globalAlpha = 1;
   ctx.strokeStyle = COL.worm.band; ctx.lineWidth = 1; ctx.lineCap = 'butt'; ctx.beginPath();
   for (const e of bands) {
-    const L = e.leader, a = Math.atan2(L.y - e.y, L.x - e.x) + Math.PI / 2, r = wormRad(depthOf(e)) * 0.92 * (e.vs || 1);
-    ctx.moveTo(e.x - Math.cos(a) * r, e.y - Math.sin(a) * r); ctx.lineTo(e.x + Math.cos(a) * r, e.y + Math.sin(a) * r);
+    const L = e._lp, a = Math.atan2(L.y - e._p.y, L.x - e._p.x) + Math.PI / 2, r = wormRad(depthOf(e)) * 0.92 * (e.vs || 1);
+    ctx.moveTo(e._p.x - Math.cos(a) * r, e._p.y - Math.sin(a) * r); ctx.lineTo(e._p.x + Math.cos(a) * r, e._p.y + Math.sin(a) * r);
   }
   ctx.stroke();
+  const bm = bookmarkTail();   // the tail end is a curled bookmark, pointing away from the head
+  for (const e of tails) {
+    const a = Math.atan2(e._p.y - e._lp.y, e._p.x - e._lp.x), r = (wormRad(depthOf(e)) + 1) * (e.vs || 1);
+    ctx.save(); ctx.translate(e._p.x + Math.cos(a) * r * 0.6, e._p.y + Math.sin(a) * r * 0.6); ctx.rotate(a); if (e.vs > 1) ctx.scale(e.vs, e.vs);
+    if (e.flash > 0) ctx.drawImage(white(bm), -bm.half, -bm.half, bm.half * 2, bm.half * 2); else ctx.drawImage(bm, -bm.half, -bm.half, bm.half * 2, bm.half * 2);
+    ctx.restore();
+  }
   ctx.restore();
 }
 

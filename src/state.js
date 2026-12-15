@@ -11,6 +11,7 @@ import { W, H, generateArena } from './arena.js';
 import { baseStats, normalizeTips, ORBIT_RING } from './upgrades.js';
 import { newCounters } from './runlog.js';
 import { TAU } from './util.js';
+import { makeCourier } from './courier-motion.js';
 
 export const canvas = document.getElementById('game');
 export const ctx = canvas.getContext('2d');
@@ -82,6 +83,7 @@ export const game = {
 export let stats = baseStats();
 export let rl = newCounters();          // run log counters (damage by source, book stats); reset every run
 export let player = makePlayer();
+export const courier = makeCourier();   // v1.31.0: the courier's motion state (springs, pose timers, particles); see src/courier-motion.js
 export let arena = generateArena(1, 1);
 export let spawnQueue = [];
 export const enemies = [], books = [], hazards = [], rings = [], particles = [], texts = [], pickups = [], telegraphs = [], flashes = [], stamps = [], puddles = [];   // stamps: Due Date rings (v1.21.0); puddles: Damp trail (v1.22.0)

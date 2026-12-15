@@ -13,6 +13,7 @@ import { roomEvent, EVENT_BANNER, THIEF, DROP, fleeEdge, thiefHeading, thiefBloc
 import { NEW_IN_1_15, NEW_IN_1_27, ORBIT_DAMAGE, ORBIT_RING, baseStats, rollUpgrades, UPGRADES, byId, masterworkFor, gainText, comboPartners, combosInReach, pips, buildChips, specialReason, levelInfo, goalLine, tagOf, quickGain, migrateCodex, perkTip, TIPS } from './upgrades.js';
 import { Rng, clamp, lerp, TAU, hashString, angleDiff, pushCircleOutOfRect, cornerAssist, aimSource, aimStick } from './util.js';
 import { PLAYER, bookLook } from './palette.js';
+import { stepCourier, courierEvent, resetCourier } from './courier-motion.js';
 import { isStatusSource, canProc, procChance, chillFactor, applyChill, applyInk, tickInk, statusDamageMult, makeBurstBudget, zapChain, makeMetrics, tickMetrics, ZAP_REACH, ZAP_POOL, ZAP_LIFE, SPLASH_RADIUS, SPLASH_STRENGTH, POP_CHAIN_HITS } from './status.js';
 import { BURST } from './enemy-art.js';
 import { bg, buildBackground, resetLights, render, statusSprite, aimStickShown, bossStripX0 } from './render.js';
@@ -26,7 +27,7 @@ import { normalizeProgress, applyRenovations, runBonuses } from './meta.js';
 import { applyKits, bagFlags, braceWeight, stampCards, applyStamp, healPickDue, kitField } from './kits.js';
 import { perfInit, perfRecord, stressUpdate } from './perf.js';
 import { FX, fxBind, fxClear, fxBounce, fxShelf, fxInkSplash, fxUnlock, fxUpdate } from './fx.js';
-import { DEBUG, PERF, DPR_OVERRIDE, stress, $, content, rotated, touch, vw, vh, arena, game, player, uiK, UW, UH, stage, dpr, canvas, viewScale, sound, contentRect, toContent, keys, mouse, settings, progress, stats, rl, zaps, makePlayer, freeQueue, enemies, books, hazards, rings, telegraphs, pickups, particles, texts, flashes, cats, stamps, puddles, HITFX, spawnQueue, isStory, isSurvive, wingDef, tipSeen, markTip, loadJSON, saveJSON, tips, btnDash, btnShhh, BOSS_TRANS, comboMult, orbitRest, orbiterPositions, ORBIT_SCALE, tester, TESTER_KEY, saveProgress, hooks, setProgress, setStats, setRl, setPlayer, setArena, setSpawnQueue, setFps, setRotated, setView, setTester, fps } from './state.js';
+import { DEBUG, PERF, DPR_OVERRIDE, stress, $, content, rotated, touch, vw, vh, arena, game, player, courier, uiK, UW, UH, stage, dpr, canvas, viewScale, sound, contentRect, toContent, keys, mouse, settings, progress, stats, rl, zaps, makePlayer, freeQueue, enemies, books, hazards, rings, telegraphs, pickups, particles, texts, flashes, cats, stamps, puddles, HITFX, spawnQueue, isStory, isSurvive, wingDef, tipSeen, markTip, loadJSON, saveJSON, tips, btnDash, btnShhh, BOSS_TRANS, comboMult, orbitRest, orbiterPositions, ORBIT_SCALE, tester, TESTER_KEY, saveProgress, hooks, setProgress, setStats, setRl, setPlayer, setArena, setSpawnQueue, setFps, setRotated, setView, setTester, fps } from './state.js';
 import { setSetting, toast, showScreen, BEST_KEY, showGameOver, lockLandscape, renderFineBadges, maybeNudge, isStandalone, initScreens } from './screens.js';
 
 // ======================================================================
@@ -299,7 +300,7 @@ function startRun(mode = 'endless', wing = 1, opts = {}) {
   game.flags = bagFlags(progress.bag, mode); game.kit = kitField(progress.bag, mode);
   setRl(newCounters()); sm = makeMetrics(); zaps.length = 0; popGen = 0;
   Object.assign(game, { picks: [], doorLog: [], lastHit: null, lastHitElite: false, lastRun: null });
-  setPlayer(makePlayer());
+  setPlayer(makePlayer()); resetCourier(courier);
   player.hp = stats.maxHp;
   player.revives = bonus.revives;
   freeQueue.length = 0; hideFreePerk();
@@ -393,6 +394,7 @@ function waveCleared() {
   if (isStory() && game.door === 'rare') game.rarePick = true;   // v1.14.1: the next perk pick is the Rare pick
   game.wingCleared = wingDone;
   sound.play('wave');
+  courierEvent(courier, 'cheer', { x: player.x, y: player.y }, settings.motion);
   for (const h of hazards) burst(h.x, h.y, 3, ['#ff6b6b', '#fff'], 60, 0.3);
   hazards.length = 0; rings.length = 0; stamps.length = 0; puddles.length = 0;
   game.state = 'waveclear';
@@ -1425,13 +1427,14 @@ function updatePlayer(dt) {
     p.dashStock--; if (p.dashCd <= 0) p.dashCd = stats.dashCd;
     sound.play('dash');
     burst(p.x, p.y, 8, ['#9be7dc', '#fff'], 90, 0.3);
+    courierEvent(courier, 'dash', { x: p.x, y: p.y }, settings.motion);
   }
   if (actions.shhh && game.state === 'playing') doShhh();
 
   if (p.dashT > 0) {
     p.dashT -= dt;
     p.vx = p.dx * stats.speed * 3.3; p.vy = p.dy * stats.speed * 3.3;
-    if (settings.motion && (!p.trail.length || p.trail[p.trail.length - 1].life <= 0.10)) p.trail.push({ x: p.x, y: p.y, a: p.aim, life: 0.15 });   // v1.25.0: ~3 copies over 0.15 s, off with reduced motion
+    if (settings.motion && (!p.trail.length || p.trail[p.trail.length - 1].life <= 0.15)) p.trail.push({ x: p.x, y: p.y, a: p.aim, life: 0.2 });   // v1.31.0: 4 fading copies over the dash (was 3), off with reduced motion
   } else {
     const k = 1 - Math.exp(-dt * 14), sp = stats.speed * (puddles.length ? puddleSlow(puddles, p.x, p.y, p.r) : 1) * tideSlow(arena.tide, game.tidePh, COLS, ROWS, CELL, p.x, p.y);   // Damp puddles slow walking by 30%, flooded stone by 40% (a dash is not slowed; the two don't stack: the slower wins)
     p.vx = lerp(p.vx, mv.x * sp, k);
@@ -1444,6 +1447,7 @@ function updatePlayer(dt) {
   if (p.dashT <= 0) for (const rect of wallRects()) cornerAssist(p, { x: px, y: py }, PLAYER_WALL_R, rect, 8, 3);
   collideWorld(p, PLAYER_WALL_R);
   p.walk += Math.hypot(p.vx, p.vy) * dt * 0.08;
+  stepCourier(courier, dt, { x: p.x, y: p.y, vx: p.vx, vy: p.vy, aim: p.aim, moving: mv.x !== 0 || mv.y !== 0 }, settings.motion);
   for (let i = p.trail.length - 1; i >= 0; i--) if ((p.trail[i].life -= dt) <= 0) p.trail.splice(i, 1);
 
   p.fireT -= dt;
@@ -1492,6 +1496,7 @@ function fire() {
   const p = player, n = stats.projectiles;
   currentLook = bookLook(game.owned); // perks change how books look (cheap: a few flags per throw)
   p.throws++;
+  courierEvent(courier, 'throw', {}, settings.motion);
   if (DEBUG) p.lastThrow = { aim: p.aim }; // QA only
   // Trilogy (v1.16.3): the books of one throw fly side by side, parallel to the aim, in a centred row
   // (perpendicular offset), not fanned out. A book whose offset spot is inside a shelf starts on the centre line.
@@ -2151,7 +2156,8 @@ function hurtPlayer(sx, sy, src = 'other', elite = false) {
   game.combo = 0; game.comboT = 0;
   const dx = p.x - sx, dy = p.y - sy, d = Math.hypot(dx, dy) || 1;
   p.vx += (dx / d) * 380; p.vy += (dy / d) * 380;
-  shake(0.6); game.flash = 0.5; game.freeze = 0.07;
+  shake(0.6); game.flash = 0.5; game.freeze = 0.06;   // v1.31.0: 60 ms freeze (was 70) + the courier's flinch
+  courierEvent(courier, 'hurt', { aim: p.aim }, settings.motion);
   sound.play('hurt');
   burst(p.x, p.y, 18, ['#ff6b6b', '#fff'], 200, 0.5);
   if (p.hp <= 0 && p.revives > 0) {
@@ -2559,6 +2565,7 @@ if (DEBUG) {
     get choices() { return currentChoices; }, get doors() { return currentDoors; },
     setBotInput: (mv) => { botInput = mv; }, drive: (on) => { botDrive = !!on; if (!on) botInput = null; },
     stepN: (n) => { for (let i = 0; i < n; i++) step(STEP); },
+    courier, resetCourier: () => resetCourier(courier), courierEvent: (k) => courierEvent(courier, k, { x: player.x, y: player.y, aim: player.aim }, settings.motion),   // v1.31.0: courier motion hooks (QA)
     stress,   // v1.28.2: set stress.n to add fake books + particles (needs ?perf=1)
     fxTest: { fxShelf, fxBounce, fxInkSplash, fxUnlock },   // v1.28.0 QA: trigger the ?fx=new effects on demand
     pickCard: (i) => { cardsArmedAt = 0; document.querySelectorAll('#cards .card')[i]?.click(); },
