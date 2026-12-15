@@ -27,7 +27,7 @@ const lift = (hex, k = 0.15) => {
  * the only exceptions are the gold golem and coin, allowed by name in GOLD_TYPES.
  */
 export const COL = {
-  bunny: { body: '#ffb0cc', shade: '#7a3f55', ear: '#ff5c8a', eye: '#c0182b' },
+  bunny: { body: '#ffbdd5', shade: '#7a3f55', ear: '#ff5c8a', eye: '#c0182b' },
   notice: { paper: '#ffd3ce', fold: '#e8a09a', ink: '#b3202e' },
   patron: { head: '#f0b98a', shoulders: '#e8743c', hair: '#f8ae5c', rim: '#ff9f43' },
   worm: { head: '#ff8fb1', seg: '#e86a8a', seg2: '#d6537a', band: '#7a2a40', tail: '#c0182b', rim: '#ff9f43' },
@@ -119,7 +119,7 @@ function bunnyBody(g, k, elite, ear) {
   }
   for (let i = 0; i < 9; i++) { const a = (i / 9) * TAU; K.ell(Math.cos(a) * 10, Math.sin(a) * 9, 4, 4, c.body, 0, 3); }   // fluff tufts (a thinner ink line, so the ball stays pink)
   K.ell(0, 0, 11, 10, c.body);
-  K.flat(0, 1, 7, 4.8, '#ffe3ee');   // a lighter face patch under the eyes
+  K.flat(0, 2.5, 8, 6, '#ffe3ee');   // a lighter face patch under the eyes
   for (const [x, y] of BUNNY_EYE) K.eye(x, y, BUNNY_ER);
   K.flat(0, 4, 1.6, 1.1, c.ear);   // nose
   K.line([[-7, -5.2], [-2, -3.6]], INK, 1.8); K.line([[7, -5.2], [2, -3.6]], INK, 1.8);   // angry brows
