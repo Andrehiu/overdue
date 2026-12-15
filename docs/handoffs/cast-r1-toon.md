@@ -7,6 +7,7 @@ Read CLAUDE.md, CODEMAP.md and TESTING.md first; read only the lines you need. A
 Design (owner confirmed 15 Dec, planning 13):
 - Cast: https://claude.ai/artifact/FaUAmYmGRTwAnNdK1fpf1J, style **A · Toon polish**. Its source is a working reference for shapes, colours and faces: copy numbers and looks, not its code structure.
 - Courier motion: https://claude.ai/artifact/LVxrZCv3dnkqCQYY5Nifsh, the "Pushed" stage with the **Punchy** preset and the 13 ideas it opens with (footstep dust and low-health sweat are OFF).
+- Copies of both pages are in the repo: `docs/mocks/cast-toon.html` and `docs/mocks/courier-motion.html` (open locally; read only the drawing functions you need).
 Branch `claude/cast-r1-1310` from `origin/main` (0ac2c65e77bea6b6194ab9830a9c55121ebe1419, v1.30.0). Don't push to main, don't open a PR. Bump to **1.31.0** (minor).
 What's-new card: "The Book Courier and the regulars got a makeover: new faces, bolder colours, and a courier with moves (wind-up throws, a stretchy dash, a cap that flies off when you're hit)."
 Delete dead code in the lines you touch; no unrelated refactors. QA waits use `scripts/qa/timing.mjs` (no new fixed waits). If you rebase, push to `<branch>-r2`; never force-push.

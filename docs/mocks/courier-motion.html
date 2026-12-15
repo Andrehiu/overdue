@@ -1,0 +1,298 @@
+<title>Courier pushed further</title>
+<meta name="claude:search" content="Interactive game-feel lab for a top-down player character, the Book Courier. Today's sprite walks beside a pushed version with springy steps, satchel swing, throw wind-up, dash ghosts, hurt stars and shaded art. Toggle each idea, switch feel presets and trigger actions, with a cost note on each idea.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#120c0a;--panel:#1d1512;--ink:#f3e6c8;--dim:#bfae8e;--teal:#2bb3a3;--gold:#ffd54a;--line:#3a2b22}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(22px,4vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;margin:0 0 .4em}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(24px,3.4vw,34px)}h3{font-size:19px;margin:0}
+p{margin:.3em 0 .8em;max-width:72ch}.dim{color:var(--dim)}
+.stages{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:12px}
+.st{background:#0b0706;border:1px solid var(--line);border-radius:16px;overflow:hidden;position:relative}
+.st canvas{width:100%;aspect-ratio:400/260;display:block;touch-action:none}
+.st label{position:absolute;left:12px;top:8px;font-family:Fredoka,sans-serif;font-size:17px;pointer-events:none;text-shadow:0 1px 3px #000}
+.st label b{color:var(--gold)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 2px;align-items:center}
+.bar span{color:var(--dim);font-size:14px;margin-right:4px}
+button{font:700 15px Nunito,sans-serif;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--teal);color:#08201d;border-color:var(--teal)}
+button:focus-visible,input:focus-visible+i{outline:3px solid var(--gold);outline-offset:2px}
+.pk{font-size:11px;background:var(--gold);color:#1a0d10;border-radius:99px;padding:1px 7px;margin-left:5px;vertical-align:2px}
+.ideas{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:14px}
+.idea{display:flex;gap:12px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;min-height:44px}
+.idea input{position:absolute;opacity:0}
+.idea i{flex:none;width:40px;height:24px;border-radius:12px;background:#3a2b22;position:relative;margin-top:2px;transition:background .15s}
+.idea i::after{content:'';position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#f3e6c8;transition:transform .15s}
+.idea input:checked+i{background:var(--teal)}.idea input:checked+i::after{transform:translateX(16px)}
+.idea small{display:block;color:var(--dim);font-size:13px;line-height:1.35;margin-top:2px}
+.routes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card p{font-size:15px}
+.verdict{background:#16322e;border:1px solid #2bb3a355;border-radius:14px;padding:18px}
+.small{font-size:13px;color:var(--dim)}
+@media(max-width:800px){.stages,.routes{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.idea i,.idea i::after{transition:none}}
+</style>
+
+<section class="band"><div class="wrap">
+<h1>Courier A, pushed further</h1>
+<p class="dim">The same top-down courier, rotating to the aim. On the right are the ideas you kept (footstep dust and sweat are off), with the Punchy feel. Tap a stage to move the target, and switch ideas off to see what each one adds.</p>
+<div class="stages">
+ <div class="st"><canvas id="c0"></canvas><label>Today</label></div>
+ <div class="st"><canvas id="c1"></canvas><label><b>Pushed</b> · <span id="feelName">Punchy</span></label></div>
+</div>
+<div class="bar" id="feel"><span>Feel</span></div>
+<div class="bar" id="acts"><span>Do it</span></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2>The ideas, each with its cost</h2>
+<p class="dim">Costs are <b>inferred</b>, not measured on a phone. For scale, today's courier costs about 0.01 ms a frame, and the game's update budget is 4 ms. With everything on, the courier draws about 8 small parts plus up to 40 specks, roughly 0.1 ms. The only real risk is particles in a crowded wave, so they're capped.</p>
+<div class="ideas" id="ideas"></div>
+</div></section>
+
+<section class="band" style="background:#1a120e"><div class="wrap">
+<h2>How it's built: a paper puppet</h2>
+<p>Think of a paper doll on strings. The courier is cut into about 8 parts (feet, body, satchel, two arms, book, head, cap). Each part is drawn once and kept as a ready-made picture. Every frame, code only moves, turns and stretches those parts. That's why this much motion stays cheap: the game never redraws the art, it just repositions the cut-outs.</p>
+<h2 style="margin-top:28px">Better art: three routes</h2>
+<div class="routes">
+ <div class="card"><h3>1 · Shaded code parts <span class="pk">now</span></h3><p>What's on the right: real shapes (shoulders, hands, a cap with seams, a book with a page block) with light from the lamp side, a shadow plane and a rim. Claude can do it alone and iterate in minutes. Ceiling: a clean "vector toy" look.</p></div>
+ <div class="card"><h3>2 · Pixel-art sprite sheet</h3><p>A crisp retro look, but every enemy, boss and room in Overdue is smooth-drawn, so one pixel character would clash. Doing it properly means redrawing the whole game. Not worth it for this goal.</p></div>
+ <div class="card"><h3>3 · Painted parts as images <span class="pk">later</span></h3><p>You sketch it, or we paint it with an image tool, then cut the result into the same puppet parts as PNGs. The highest ceiling, and it suits hats and cosmetics. Costs an asset step, plus a licence check if an AI tool makes the art.</p></div>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap verdict">
+<h2>Feel chosen: Punchy (owner, 15 Dec)</h2>
+<p class="small">Earlier pick was Bouncy; the owner found the bounce too much. Kept: 13 ideas. Dropped: footstep dust, low-health sweat.</p>
+<p><b>Why Punchy works:</b> the courier stays easy to read in a crowd, and the energy goes into hits, throws and dashes, the moments that matter. <span class="small">Earlier reasoning for Bouncy, kept for the record:</span> Overdue is a whimsical library with fines, a Library Cat and books as weapons, played with friends. A springy, round courier fits that tone. At about 60 px on a phone, exaggerated motion carries character better than detail does. The punch goes only where it matters: a short freeze and shake when a book lands or you get hit. The game already has freeze and shake, so this extends them to the player.</p>
+<p><b>Why this could be wrong:</b> too much bounce on a 15-minute run can feel floaty or tiring, and the extra motion could make your exact position harder to read in a crowd. The ground ring stays, and the "Subtle" preset is the fallback. A phone test would settle it.</p>
+</div></section>
+
+<script>
+{
+const TAU=Math.PI*2,W=400,H=260,LIGHT=-2.4;
+const FEEL={bouncy:{n:'Bouncy',sq:1,hop:1,stop:0.05,shake:2.5,spr:1},punchy:{n:'Punchy',sq:0.55,hop:0.35,stop:0.1,shake:6,spr:0.6},subtle:{n:'Subtle',sq:0.3,hop:0.25,stop:0.025,shake:1,spr:0.45}};
+const IDEAS=[
+['bounce','Springy steps','Squash on landing, stretch on the hop · transforms only, free'],
+['lean','Lean into the run','Body drifts toward where you move · free'],
+['feet','Feet that step','Two small feet show the walk direction, separate from aim · +2 parts'],
+['satchel','Satchel swings','Lags behind on a spring when you turn · free (same part, moved)'],
+['cap','Cap bounces, flies off when hit','Then hops back on · +1 part for 1 s'],
+['throw','Throw wind-up and follow-through','Arm pulls back, snaps, settles · free'],
+['hitstop','Freeze-frame and shake on hits','40–100 ms pause when a book lands · free'],
+['dash','Dash stretch, ghosts and dust','+3 ghost draws for 0.25 s, ~6 specks'],
+['hurt','Hurt flinch and stars','Recoil, white flash, 3 stars · ~4 shapes for 0.7 s'],
+['dust','Footstep dust','~2 specks per step, capped'],
+['idle','Idle breathing and look-around','When you stop · free'],
+['pages','Loose pages flutter from the satchel','≤ 4 alive · capped'],
+['sweat','Low-health sweat','Only on 1 heart · ≤ 6 specks'],
+['cheer','Room-clear spin','One spin and a page burst · ~12 specks once'],
+['shade','Shaded art (lamp-side light)','Real parts, light and shadow planes · cached once, free per frame'],
+];
+const on=Object.fromEntries(IDEAS.map(i=>[i[0],!['dust','sweat'].includes(i[0])]));
+let feel=FEEL.punchy;
+const $=id=>document.getElementById(id);
+$('ideas').innerHTML=IDEAS.map(([id,n,c])=>`<label class="idea" for="i-${id}"><input type="checkbox" id="i-${id}" data-k="${id}" ${on[id]?'checked':''}><i></i><div><h3>${n}</h3><small>${c}</small></div></label>`).join('');
+$('ideas').addEventListener('change',e=>{on[e.target.dataset.k]=e.target.checked});
+$('feel').insertAdjacentHTML('beforeend',Object.entries(FEEL).map(([k,f])=>`<button id="feel-${k}" data-k="${k}" aria-pressed="${k==='punchy'}">${f.n}${k==='punchy'?'<span class="pk">pick</span>':''}</button>`).join(''));
+$('feel').onclick=e=>{const b=e.target.closest('button');if(!b)return;feel=FEEL[b.dataset.k];$('feelName').textContent=feel.n;$('feel').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+const ACTS=[['auto','Auto demo'],['throw','Throw'],['dash','Dash'],['hurt','Get hit'],['cheer','Clear room'],['low','Low health'],['zoom','Close-up']];
+$('acts').insertAdjacentHTML('beforeend',ACTS.map(([k,n])=>`<button id="act-${k}" data-k="${k}" aria-pressed="${k==='auto'}">${n}</button>`).join(''));
+
+/* ---------------- simulation (shared by both stages) ---------------- */
+const S={t:0,tl:0,u:0,x:200,y:150,vx:0,vy:0,pvx:0,pvy:0,aim:0,step:0,hop:0,moving:1,auto:true,zoom:false,low:false,
+ throwT:9,dashT:9,hurtT:9,cheerT:9,freeze:0,shake:0,fire:0,look:0,lookT:0,
+ sat:{x:0,y:0,vx:0,vy:0},capS:{x:0,y:0,vx:0,vy:0},capFly:null,books:[],parts:[],ghosts:[],tg:{x:200,y:52,flash:0,manual:null}};
+const act={
+ throw(){S.throwT=0;setTimeout(()=>spawnBook(),70)},
+ dash(){S.dashT=0;if(on.dash)for(let i=0;i<6;i++)puff(S.x,S.y+8,1.4)},
+ hurt(){S.hurtT=0;S.shake=Math.max(S.shake,1);if(on.hitstop)S.freeze=feel.stop*1.6;
+   if(on.cap){const a=S.aim+Math.PI+(Math.random()-.5);S.capFly={t:0,dx:Math.cos(a),dy:Math.sin(a)}}},
+ cheer(){S.cheerT=0;if(on.cheer)for(let i=0;i<12;i++){const a=i/12*TAU;S.parts.push({k:'page',x:S.x,y:S.y,vx:Math.cos(a)*90,vy:Math.sin(a)*90,r:Math.random()*6,life:1,max:1})}},
+};
+$('acts').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;
+ if(k==='auto'){S.auto=!S.auto;b.setAttribute('aria-pressed',S.auto)}
+ else if(k==='low'){S.low=!S.low;b.setAttribute('aria-pressed',S.low)}
+ else if(k==='zoom'){S.zoom=!S.zoom;b.setAttribute('aria-pressed',S.zoom)}
+ else act[k]()};
+function puff(x,y,sp=1){if(S.parts.length>60)return;const a=Math.random()*TAU;S.parts.push({k:'dust',x,y,vx:Math.cos(a)*14*sp,vy:Math.sin(a)*10*sp,r:2+Math.random()*2,life:.45,max:.45})}
+function hand(){return{x:S.x+Math.cos(S.aim)*14-Math.sin(S.aim)*9,y:S.y+Math.sin(S.aim)*14+Math.cos(S.aim)*9}}
+function spawnBook(){const h=hand(),a=Math.atan2(S.tg.y-h.y,S.tg.x-h.x);S.books.push({x:h.x,y:h.y,vx:Math.cos(a)*420,vy:Math.sin(a)*420,r:0})}
+const clamp=(v,m)=>Math.max(-m,Math.min(m,v));
+function springStep(s,ax,ay,dt,k,c){s.vx+=(-k*s.x-c*s.vx-ax)*dt;s.vy+=(-k*s.y-c*s.vy-ay)*dt;s.x=clamp(s.x+s.vx*dt,7);s.y=clamp(s.y+s.vy*dt,7)}
+function update(dt){
+ S.t+=dt;
+ // timeline
+ if(S.auto){const p=S.tl;S.tl=(S.tl+dt)%13;const c=t=>p<t&&S.tl>=t;
+   if(c(3))act.dash();if(c(5.4))act.hurt();if(c(11))act.cheer();}
+ const idle=S.auto&&S.tl>7&&S.tl<9.6;
+ S.moving=idle?0:1;
+ if(S.moving&&S.cheerT>0.7){S.fire-=dt;if(S.fire<=0){S.fire=0.8;act.throw()}}
+ const spd=S.dashT<0.22?3.4:S.moving;
+ S.u+=dt*0.85*spd;
+ const nx=200+120*Math.sin(S.u),ny=152+48*Math.sin(2*S.u);
+ S.pvx=S.vx;S.pvy=S.vy;S.vx=(nx-S.x)/dt;S.vy=(ny-S.y)/dt;S.x=nx;S.y=ny;
+ const ax=clamp((S.vx-S.pvx)/dt,900),ay=clamp((S.vy-S.pvy)/dt,900);
+ springStep(S.sat,ax*0.012,ay*0.012,dt,140*feel.spr,7);
+ springStep(S.capS,ax*0.006,ay*0.006,dt,220,9);
+ // target
+ const tg=S.tg;if(tg.manual){tg.x+=(tg.manual.x-tg.x)*Math.min(1,dt*6);tg.y+=(tg.manual.y-tg.y)*Math.min(1,dt*6)}else{tg.x=200+130*Math.sin(S.t*0.5);tg.y=48+12*Math.sin(S.t*1.3)}
+ tg.flash=Math.max(0,tg.flash-dt);
+ S.aim=Math.atan2(tg.y-S.y,tg.x-S.x);
+ // steps
+ const sp=Math.hypot(S.vx,S.vy);const prev=Math.sin(S.step);S.step+=dt*sp*0.105;const now=Math.sin(S.step);
+ S.hop=Math.abs(now);if(sp>5&&prev*now<0&&on.dust){puff(S.x-S.vx*0.03,S.y+9);puff(S.x-S.vx*0.03,S.y+9)}
+ if(!S.moving)S.hop*=0.85;
+ // idle look-around
+ S.lookT-=dt;if(S.lookT<0){S.lookT=0.8+Math.random();S.look=idle?(Math.random()-.5)*1.4:0}
+ // timers
+ S.throwT+=dt;S.dashT+=dt;S.hurtT+=dt;S.cheerT+=dt;S.shake=Math.max(0,S.shake-dt*3);
+ if(S.capFly){S.capFly.t+=dt;if(S.capFly.t>1.05)S.capFly=null}
+ if(S.dashT<0.25&&on.dash){S.ghosts.push({x:S.x,y:S.y,a:S.aim});if(S.ghosts.length>4)S.ghosts.shift()}else if(S.ghosts.length&&Math.random()<0.5)S.ghosts.shift();
+ if(on.pages&&S.moving&&Math.random()<dt*1.3&&S.parts.filter(p=>p.k==='page').length<4){const b=S.aim+Math.PI;S.parts.push({k:'page',x:S.x+Math.cos(b)*14,y:S.y+Math.sin(b)*14,vx:-S.vx*0.15+(Math.random()-.5)*20,vy:-S.vy*0.15+(Math.random()-.5)*20,r:Math.random()*6,life:1.1,max:1.1})}
+ if(on.sweat&&S.low&&Math.random()<dt*5){const a=Math.random()*TAU;S.parts.push({k:'sweat',x:S.x+Math.cos(a)*8,y:S.y-4+Math.sin(a)*8,vx:Math.cos(a)*40,vy:Math.sin(a)*40-20,r:a,life:.45,max:.45})}
+ // books
+ for(const b of S.books){b.x+=b.vx*dt;b.y+=b.vy*dt;b.r+=dt*14;
+   if(Math.hypot(b.x-tg.x,b.y-tg.y)<16){b.dead=1;tg.flash=0.12;if(on.hitstop){S.freeze=feel.stop;S.shake=Math.max(S.shake,0.6)}for(let i=0;i<4;i++)puff(tg.x,tg.y,2.5)}
+   if(b.x<-20||b.x>W+20||b.y<-20||b.y>H+20)b.dead=1}
+ S.books=S.books.filter(b=>!b.dead);
+ for(const p of S.parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=0.94;p.vy*=0.94;if(p.k==='page')p.r+=dt*4;p.life-=dt}
+ S.parts=S.parts.filter(p=>p.life>0);
+}
+
+/* ---------------- drawing ---------------- */
+function room(g){g.fillStyle='#0b0706';g.fillRect(-W,-H,3*W,3*H);g.fillStyle='#1b120d';g.fillRect(0,0,W,H);
+ g.fillStyle='#2a1c13';for(let y=0;y<H;y+=26)for(let x=(y/26%2)*20;x<W;x+=40)g.fillRect(x,y,38,24);
+ g.fillStyle='#3b2516';g.fillRect(0,0,W,16);g.fillStyle='#4f3220';for(let x=4;x<W;x+=22){g.fillRect(x,3,6+(x%3)*2,11)}
+ const r=g.createRadialGradient(S.x,S.y,8,S.x,S.y,190);r.addColorStop(0,'rgba(255,205,130,0.22)');r.addColorStop(.6,'rgba(0,0,0,0.15)');r.addColorStop(1,'rgba(0,0,0,0.72)');g.fillStyle=r;g.fillRect(0,0,W,H)}
+function target(g){const t=S.tg;g.save();g.translate(t.x,t.y);g.rotate(Math.sin(S.t*3)*0.15);
+ ell(g,0,10,11,4,'rgba(0,0,0,.35)');g.fillStyle='#120a06';g.fillRect(-10,-13,20,26);g.fillStyle=t.flash>0?'#fff':'#ff3b4e';g.fillRect(-8.5,-11.5,17,23);
+ g.fillStyle='#fff';g.fillRect(-5,-4,4,4);g.fillRect(2,-4,4,4);g.fillStyle='#120a06';g.fillRect(-4,-3,2,2);g.fillRect(3,-3,2,2);g.restore()}
+function ell(g,x,y,rx,ry,c){g.fillStyle=c;g.beginPath();g.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),0,0,TAU);g.fill()}
+function bookShape(g,x,y,fl){g.fillStyle='#1a0d10';g.fillRect(x-1,y-1,9,11);g.fillStyle=fl?'#fff':'#3f7fd6';g.fillRect(x,y,7,9);
+ if(on.shade&&!fl){g.fillStyle='#f3ead2';g.fillRect(x+5.5,y+0.8,1.5,7.4);g.fillStyle='#2b5ea6';g.fillRect(x,y,1.8,9);g.fillStyle='#d4a72c';g.fillRect(x,y+3.5,7,1.2);g.fillStyle='rgba(255,255,255,.35)';g.fillRect(x+1.8,y,3.7,1.3)}}
+
+/* today: v1.26 courier, only the walk bob */
+function drawToday(g){
+ g.save();g.translate(S.x,S.y);ell(g,3,10,12,5,'rgba(0,0,0,0.4)');
+ g.beginPath();g.ellipse(0,9,18,8,0,0,TAU);g.fillStyle='rgba(0,0,0,.35)';g.fill();g.strokeStyle='rgba(243,230,200,.65)';g.lineWidth=2.5;g.stroke();
+ g.translate(0,Math.sin(S.u*12)*1.2);g.rotate(S.aim);
+ ell(g,0,0,12.6,15.6,'rgba(243,230,200,.9)');ell(g,0,0,11.2,14.2,'#1a0d10');g.fillStyle='#1a0d10';g.fillRect(-21.2,-9.2,14.4,18.4);g.fillRect(2.8,4.8,16.4,10.4);
+ g.fillStyle='#8a5a2b';g.fillRect(-19,-7,12,14);g.fillStyle='#a86f38';g.fillRect(-19,-7,6,14);g.fillStyle='#ffd54a';for(let i=0;i<3;i++){g.beginPath();g.arc(-16,(i-1)*4.2,1.5,0,TAU);g.fill()}
+ ell(g,0,0,10,13,'#2bb3a3');g.strokeStyle='#5a3818';g.lineWidth=3;g.beginPath();g.moveTo(-8,-9);g.lineTo(5,9);g.stroke();
+ g.fillStyle='#2bb3a3';g.fillRect(4,7,9,5);g.fillStyle='#3f7fd6';g.fillRect(11,5,7,9);
+ ell(g,2,0,7.6,7.6,'#f1c27d');ell(g,-2,0,5.6,5.6,'#46d1be');ell(g,10,0,3.4,5.4,'#0d3d37');g.restore();
+ for(const b of S.books){g.save();g.translate(b.x,b.y);g.rotate(b.r);bookShape(g,-3.5,-4.5,0);g.restore()}
+}
+
+/* pushed: a paper puppet of ~8 parts */
+function part(g,x,y,rx,ry,base,dark,light,rot,fl){ // shaded ellipse with outline
+ ell(g,x,y,rx+1.3,ry+1.3,'#1a0d10');
+ if(fl){ell(g,x,y,rx,ry,'#fff');return}
+ if(!on.shade){ell(g,x,y,rx,ry,base);return}
+ const la=LIGHT-rot,cx=Math.cos(la),cy=Math.sin(la);
+ g.save();g.beginPath();g.ellipse(x,y,rx,ry,0,0,TAU);g.clip();
+ ell(g,x,y,rx,ry,dark);ell(g,x+cx*rx*0.28,y+cy*ry*0.28,rx*0.92,ry*0.92,base);
+ ell(g,x+cx*rx*0.5,y+cy*ry*0.5,rx*0.32,ry*0.26,light);g.restore()}
+function drawPushed(g){
+ const fl=S.hurtT<0.09&&on.hurt;
+ const blink=on.hurt&&S.hurtT>0.09&&S.hurtT<0.7&&Math.floor(S.t*18)%2;
+ const sp=Math.hypot(S.vx,S.vy),vA=Math.atan2(S.vy,S.vx),mov=Math.min(1,sp/60);
+ // world-space extras under the courier
+ for(const p of S.parts)if(p.k==='dust'){g.globalAlpha=p.life/p.max*0.55;ell(g,p.x,p.y,p.r*(1.6-p.life/p.max),p.r*(1.6-p.life/p.max)*0.7,'#d8c3a0')}
+ g.globalAlpha=1;
+ S.ghosts.forEach((q,i)=>{g.globalAlpha=0.12+i*0.06;g.save();g.translate(q.x,q.y);g.rotate(q.a);ell(g,0,0,10,14,'#46d1be');g.restore()});g.globalAlpha=1;
+ const hopA=on.bounce?S.hop*feel.hop*mov:0;
+ ell(g,S.x+3,S.y+11,12*(1-hopA*0.2),5*(1-hopA*0.2),'rgba(0,0,0,0.42)');
+ g.beginPath();g.ellipse(S.x,S.y+9,18,8,0,0,TAU);g.fillStyle='rgba(0,0,0,.35)';g.fill();g.strokeStyle='rgba(243,230,200,.65)';g.lineWidth=2.5;g.stroke();
+ g.save();g.translate(S.x,S.y);g.globalAlpha=blink?0.4:1;
+ g.translate(0,-hopA*4);
+ if(on.lean)g.translate(clamp(S.vx*0.025,3),clamp(S.vy*0.025,3));
+ if(on.hurt&&S.hurtT<0.25){const e=1-S.hurtT/0.25;g.translate(-Math.cos(S.aim)*6*e,-Math.sin(S.aim)*6*e)}
+ // squash and stretch along movement
+ let along=1;
+ if(on.bounce)along+=feel.sq*mov*(0.1*S.hop-0.07*(1-S.hop));
+ if(on.dash&&S.dashT<0.3)along+=0.5*feel.sq*Math.sin(S.dashT/0.3*Math.PI);
+ if(!S.moving&&on.idle)along=1;
+ g.rotate(vA);g.scale(along,1/along);
+ if(on.feet&&sp>5){const s=Math.sin(S.step);ell(g,s*5,-4.5,3.6,2.6,'#1a0d10');ell(g,-s*5,4.5,3.6,2.6,'#1a0d10');ell(g,s*5,-4.5,2.6,1.7,'#5a3818');ell(g,-s*5,4.5,2.6,1.7,'#5a3818')}
+ g.rotate(-vA);
+ let spin=0;if(on.cheer&&S.cheerT<0.6){const k=S.cheerT/0.6;spin=(1-(1-k)**3)*TAU}
+ const rot=S.aim+spin;g.rotate(rot);
+ if(on.throw&&S.throwT<0.2){const k=S.throwT;const s=k<0.07?-0.06*(k/0.07):0.1*Math.max(0,1-(k-0.07)/0.13);g.scale(1+s*feel.sq,1-s*0.6*feel.sq)}
+ const breath=!S.moving&&on.idle?1+Math.sin(S.t*3.2)*0.035:1;g.scale(breath,breath);
+ // satchel (spring lag, converted into the rotated frame)
+ const cr=Math.cos(-rot),sr=Math.sin(-rot);
+ const sx=on.satchel?S.sat.x*cr-S.sat.y*sr:0,sy=on.satchel?S.sat.x*sr+S.sat.y*cr:0;
+ g.save();g.translate(-13+sx,sy);g.rotate(on.satchel?clamp(sy*0.06,0.4):0);
+ g.fillStyle='#1a0d10';g.beginPath();g.roundRect(-7.2,-8.2,14.4,16.4,3);g.fill();
+ g.fillStyle=fl?'#fff':'#8a5a2b';g.beginPath();g.roundRect(-6,-7,12,14,2.5);g.fill();
+ if(!fl){g.fillStyle=on.shade?'#a86f38':'#a86f38';g.beginPath();g.roundRect(-6,-7,6.5,14,2.5);g.fill();
+  if(on.shade){g.fillStyle='#5a3818';g.fillRect(-0.5,-7,1.2,14);g.fillStyle='#d4a72c';g.fillRect(-2.6,-1.6,3,3.2)}}
+ g.fillStyle='#ffd54a';for(let i=0;i<3;i++){g.beginPath();g.arc(-3.5,(i-1)*4.2,1.4,0,TAU);g.fill()}
+ g.restore();
+ // throw arm offset: wind-up, snap, settle
+ let ax=0;if(on.throw&&S.throwT<0.3){const k=S.throwT;ax=k<0.07?-5*(k/0.07):k<0.12?-5+13*((k-0.07)/0.05):8*(1-(k-0.12)/0.18)}
+ else if(!on.throw&&S.throwT<0.12)ax=4;
+ const swing=on.bounce||on.feet?Math.sin(S.step)*3.5*mov:0;
+ const J='#2bb3a3',Jd='#1c8578',Jl='#7fe6d6';
+ // off arm (swings with the walk)
+ part(g,3+swing,-11.5,4.4,3.4,J,Jd,Jl,rot,fl);ell(g,7.5+swing,-12.5,2.6,2.6,fl?'#fff':'#f1c27d');
+ // body (shoulders)
+ part(g,0,0,9.5,13.5,J,Jd,Jl,rot,fl);
+ if(!fl){g.strokeStyle='#5a3818';g.lineWidth=3;g.beginPath();g.moveTo(-8,-9);g.lineTo(5,10);g.stroke();
+  if(on.shade){g.strokeStyle='#a86f38';g.lineWidth=1.2;g.beginPath();g.moveTo(-8,-9);g.lineTo(5,10);g.stroke();g.fillStyle='#ffd54a';g.beginPath();g.arc(-1.5,0.5,1.3,0,TAU);g.fill()}}
+ // book arm
+ const showBook=!(on.throw?S.throwT>0.07&&S.throwT<0.35:S.throwT<0.35);
+ part(g,6+ax*0.6,10,5.2,3.6,J,Jd,Jl,rot,fl);
+ ell(g,11+ax,10.5,2.8,2.8,'#1a0d10');ell(g,11+ax,10.5,2.2,2.2,fl?'#fff':'#f1c27d');
+ if(showBook){g.save();g.translate(13+ax,10.5);g.rotate(0.15);bookShape(g,-1,-4.5,fl);g.restore()}
+ // head + cap (look-around turns only the head)
+ g.save();g.translate(2.5,0);g.rotate(S.look*(on.idle?1:0));
+ part(g,0,0,7.4,7.4,'#f1c27d','#c9935a','#ffe2b0',rot,fl);
+ const capOn=!(on.cap&&S.capFly);
+ if(capOn){const lx=on.cap?S.capS.x*cr-S.capS.y*sr:0,ly=on.cap?S.capS.x*sr+S.capS.y*cr:0;g.translate(lx*0.6,ly*0.6);drawCap(g,rot,fl)}
+ else{ell(g,-1.5,0,5.6,6,'#3a2418');ell(g,-2.5,-1.5,2,1.5,'#5a3a26')}
+ g.restore();
+ g.restore();g.globalAlpha=1;
+ // world extras over the courier
+ if(S.capFly&&on.cap){const c=S.capFly,t=c.t;let d,z;if(t<0.55){d=t/0.55*16;z=Math.sin(t/0.55*Math.PI)*16}else if(t<0.8){d=16;z=0}else{const k=(t-0.8)/0.25;d=16*(1-k);z=Math.sin(k*Math.PI)*8}
+   const cx=S.x+c.dx*d,cy=S.y+c.dy*d;ell(g,cx+2,cy+4,6,3,'rgba(0,0,0,.35)');g.save();g.translate(cx,cy-z);g.rotate(S.aim+t*9);const s=1+z/90;g.scale(s,s);drawCap(g,S.aim+t*9,false);g.restore()}
+ if(on.hurt&&S.hurtT<0.75){for(let i=0;i<3;i++){const a=S.t*7+i*TAU/3;star(g,S.x+Math.cos(a)*13,S.y-8+Math.sin(a)*5)}}
+ for(const p of S.parts){const k=p.life/p.max;g.globalAlpha=Math.min(1,k*2);
+   if(p.k==='page'){g.save();g.translate(p.x,p.y);g.rotate(p.r);g.fillStyle='#1a0d10';g.fillRect(-3.5,-4.5,7,9);g.fillStyle='#f3ead2';g.fillRect(-2.7,-3.7,5.4,7.4);g.fillStyle='#bfae8e';g.fillRect(-1.8,-2,3.6,.8);g.fillRect(-1.8,0,3.6,.8);g.restore()}
+   if(p.k==='sweat'){ell(g,p.x,p.y,1.7,2.4,'#9be7ff')}}
+ g.globalAlpha=1;
+ for(const b of S.books){g.save();g.translate(b.x,b.y);g.rotate(b.r);bookShape(g,-3.5,-4.5,0);g.restore()}
+}
+function drawCap(g,rot,fl){
+ part(g,-1,0,6.2,6.2,'#46d1be','#23998b','#a6f0e5',rot,fl);
+ ell(g,8.2,0,4.4,6.4,'#1a0d10');ell(g,8.2,0,3.3,5.3,fl?'#fff':'#0d3d37');
+ if(on.shade&&!fl){g.strokeStyle='#ffd54a';g.lineWidth=1;g.beginPath();g.ellipse(8.2,0,3.3,5.3,0,-1.2,1.2);g.stroke();
+  g.strokeStyle='rgba(13,61,55,.6)';g.lineWidth=.8;for(const a of[-0.9,0.9]){g.beginPath();g.moveTo(-1,0);g.lineTo(-1+Math.cos(a)*6,Math.sin(a)*6);g.stroke()}}
+ ell(g,-1,0,1.6,1.6,fl?'#fff':'#ffd54a')}
+function star(g,x,y){g.fillStyle='#ffd54a';g.beginPath();for(let i=0;i<10;i++){const r=i%2?1.3:3.2,a=i/10*TAU-Math.PI/2;g.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r)}g.fill()}
+
+/* ---------------- stages ---------------- */
+const cv=[$('c0'),$('c1')];
+function fit(){for(const c of cv){const d=Math.min(2,devicePixelRatio||1);c.width=Math.round(c.clientWidth*d);c.height=Math.round(c.clientWidth*d*260/400)}}
+const ro=new ResizeObserver(fit);cv.forEach(c=>ro.observe(c));
+cv.forEach(c=>c.addEventListener('pointerdown',e=>{const r=c.getBoundingClientRect();let x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;
+ if(S.zoom){x=S.x+(x-W/2)/2.6;y=S.y+(y-H/2)/2.6}S.tg.manual={x,y}}));
+function paint(c,which){const g=c.getContext('2d');const k=c.width/W;g.setTransform(k,0,0,k,0,0);
+ if(S.zoom){g.translate(W/2,H/2);g.scale(2.6,2.6);g.translate(-S.x,-S.y)}
+ if(which&&on.hitstop&&S.shake>0){const m=S.shake*feel.shake;g.translate((Math.random()-.5)*m,(Math.random()-.5)*m)}
+ room(g);target(g);which?drawPushed(g):drawToday(g)}
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let last=performance.now();
+function frame(now){const dt=Math.min(0.033,(now-last)/1000);last=now;
+ if(!reduce){if(S.freeze>0)S.freeze-=dt;else update(dt)}
+ paint(cv[0],0);paint(cv[1],1);requestAnimationFrame(frame)}
+fit();update(0.016);requestAnimationFrame(frame);
+}
+</script>
