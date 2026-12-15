@@ -3,7 +3,8 @@
 The plan and the owner's decisions, kept current by the planner session. **Planners: read this after CLAUDE.md.**
 Coder sessions are tagged `overdue-coder` and titled `Overdue · v<version> <topic>`; their prompts are saved in `docs/handoffs/`.
 
-## Current state (planning 12, 2026-12-09)
+## Current state (planning 13, 2026-12-15)
+- **Player motion (planning 13, owner 15 Dec):** courier stays top-down and rotating (A); paper-puppet parts + shaded art + 13 motion ideas, **Punchy** feel; footstep dust and sweat dropped. Lab: https://claude.ai/artifact/LVxrZCv3dnkqCQYY5Nifsh (earlier ¾-view options page https://claude.ai/artifact/M7NRPmB39xnUFGoLh7hhMh, not picked). Handoff `docs/handoffs/courier-motion.md`, version set when started; **unstarted, paused** (needs the owner's OK). Planner suggests it goes before 1.31.0 perk looks (they build on the parts). Hats/cosmetics: later, painted parts.
 - **Live: v1.29.0 (f3a070c)**, Pages green 14 Dec: room events Late return (thief, ×3 fines) + Book drop (5 golden books = +1 pick), ~1 in 3 story rooms from wing 2; Power cut parked (lighting-rule OK needed).
 - **Owner standing ship (14 Dec, "ship as its ready"):** 1.30.0 only (queue cancelled 14 Dec) ships when all good = tests + full QA + CI green, tester (gameplay/visual) says ship with 0 open bugs, story ratchet passes, bot inside its target ± noise. Else hold and ask. Pages green before saying live.
 - **Live: v1.30.0 (0ac2c65)**, Pages green 14 Dec: wing 17 Floodgates (tide: 6.5 s dry, 1.5 s ripple, 4 s flood ×0.6 slow, pale-green flood tint) + wing 18 The Wreck (hull deck, rails with gaps, masts; budgetBoost 1.34, bot W16 33 / W17 27 / W18 25 % at max Renos; 1.36+ breaks room 8 < 9 ratchet). Masts and surfaced boats/eels in hull rooms give a small glow (wing-only, like hazard pages). **PAUSED** after this ship (owner 14 Dec): no new coders; 1.31–1.33 handoffs written, unstarted.
@@ -53,6 +54,7 @@ Coder sessions are tagged `overdue-coder` and titled `Overdue · v<version> <top
 ## Decisions (newest first)
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-15 | Player model: keep top-down A, push it with motion (13 ideas) + shaded paper-puppet parts, Punchy feel (not Bouncy); no freeze on every book hit (existing hit-stop budget stays). Spec `docs/handoffs/courier-motion.md`. | Owner: "I like A", "bounce is too much, just punchy", no dust/sweat |
 | 2026-12-08 | Fun before scale: new wings (17–20) paused until a run feels fun. Next big release = option C, fewer deeper perks (~22 → ~12), Masterwork effects shown from the first pick (planner's call, owner delegated), combo effects shown. Draft `docs/plans/deeper-perks.md`. Starts after 1.26.2. | Owner: "A and C" (can't tell what a card leads to; picks don't change play) |
 | 2026-12-07 | Workflow: (1) one QA soak release finds all flakes at once (5 of 12 releases hit a flake); (2) visual releases get a halfway screenshot check (4 of 12 had an eye-only fix round); (3) planner rules moved to `docs/planner.md`, fixed handoff lines to `docs/handoffs/coder-template.md` (CLAUDE.md 137 → 92 lines); phone checks live in `docs/phone-checks.md`, one pass of ≤ 6 numbered items at a time. | Owner: "123", phone checks clearer |
 | 2026-12-07 | 1.25.0 atmosphere = mock option B (warm reading room), experience-first: 5 items in priority order (sconces, bob/squash, dash trail, elite gold rim, dust ≤ 5), each dropped rather than shipped rough; handoff `docs/handoffs/1.25.0-atmosphere.md`, starts after 1.24.1 is live. | Owner |
