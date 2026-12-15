@@ -1,13 +1,13 @@
 You are a coder session.
 Run `npm ci` first. Never delete or link anything inside `node_modules`.
 
-# Task: <VERSION> Cast redesign R1: Toon polish for the courier + 5 common enemies
+# Task: 1.31.0 Cast redesign R1: Toon polish for the courier + 5 common enemies
 
 Read CLAUDE.md, CODEMAP.md and TESTING.md first; read only the lines you need. Also read the header of `src/enemy-art.js` and `docs/plans/art-directions-enemies.md` (the current look and its rules).
 Design (owner confirmed 15 Dec, planning 13):
 - Cast: https://claude.ai/artifact/FaUAmYmGRTwAnNdK1fpf1J, style **A · Toon polish**. Its source is a working reference for shapes, colours and faces: copy numbers and looks, not its code structure.
 - Courier motion: https://claude.ai/artifact/LVxrZCv3dnkqCQYY5Nifsh, the "Pushed" stage with the **Punchy** preset and the 13 ideas it opens with (footstep dust and low-health sweat are OFF).
-Branch `claude/cast-r1-<version digits>` from `origin/main` (<SHA>, v<LIVE VERSION>). Don't push to main, don't open a PR. Bump to **<VERSION>** (minor).
+Branch `claude/cast-r1-1310` from `origin/main` (0ac2c65e77bea6b6194ab9830a9c55121ebe1419, v1.30.0). Don't push to main, don't open a PR. Bump to **1.31.0** (minor).
 What's-new card: "The Book Courier and the regulars got a makeover: new faces, bolder colours, and a courier with moves (wind-up throws, a stretchy dash, a cap that flies off when you're hit)."
 Delete dead code in the lines you touch; no unrelated refactors. QA waits use `scripts/qa/timing.mjs` (no new fixed waits). If you rebase, push to `<branch>-r2`; never force-push.
 
@@ -52,6 +52,6 @@ Budget: 3 fix rounds or 180 min, whichever comes first (estimate ~90 min; design
 ## Done
 Branch pushed; tests, full QA and CI green; each item shipped or dropped with a reason.
 
-## Report back (send_message to your parent planner session `<PLANNER SESSION ID>`; short tables)
+## Report back (send_message to your parent planner session `session_014kswNktf3wvypo8aSq7LeT`; short tables)
 SHA; test/QA counts; per item: shipped/dropped, values, screenshot paths (copy key shots to your scratchpad: qa-report is wiped per run);
 the state → pose map you used per enemy; files touched; rework; perf and bot before/after; "what only a real device can confirm" (numbered, each with where to look and what bad looks like). Expected: each enemy tellable at a glance at phone size; courier facing readable without the aim line; Punchy not floaty over a full run; `?perf=1` reading.

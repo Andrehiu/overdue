@@ -5,7 +5,7 @@ Coder sessions are tagged `overdue-coder` and titled `Overdue · v<version> <top
 
 ## Current state (planning 13, 2026-12-15)
 - **Cast redesign (planning 13, owner 15 Dec): Toon polish (A)** for the courier + all 11 characters, keeping world, lighting and rooms. Cast page https://claude.ai/artifact/FaUAmYmGRTwAnNdK1fpf1J (A chosen; planner had picked B Papercraft). Courier motion lab https://claude.ai/artifact/LVxrZCv3dnkqCQYY5Nifsh (Punchy, 13 ideas; no footstep dust or sweat). Explored and not picked: ¾ view https://claude.ai/artifact/M7NRPmB39xnUFGoLh7hhMh, 12 wild worlds https://claude.ai/artifact/62ARocnCtKL1ikpakztqJj (owner: too big a scope). **Unstarted, paused; each release needs the owner's OK.** Planner suggests it goes before 1.31–1.33 (perk looks build on the parts).
-  - **R1** `docs/handoffs/cast-r1-toon.md`: shared toon renderer, courier puppet + Punchy motion, bunny/notice/patron/worm/golem.
+  - **R1 = v1.31.0** `docs/handoffs/cast-r1-toon.md` (coder started 15 Dec on the owner's OK; the queued perk-looks / impacts / wings handoffs renumber to 1.32+ when started): shared toon renderer, courier puppet + Punchy motion, bunny/notice/patron/worm/golem.
   - **R2** (spec after R1 ships): coin, eel, boat in toon; elite trims (crown + gold rim) for all types; same state-only motion rule.
   - **R3** (spec after R2): the Author tome (flapping covers, spine eye that turns red on the existing windup, ribbon bookmarks) and the Harbourmaster polished in its current shape (the mock's new walrus-captain shape only if the owner asks).
   - Rule for all three: art only shows states that already exist; hitboxes, timings and AI unchanged; bot on the same seeds before/after.
