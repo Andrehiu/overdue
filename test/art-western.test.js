@@ -44,13 +44,37 @@ test('the bell and the duel draw in every state', () => {
   const a = stub.calls.canvases; let most = 0; const go = (what, fn) => { most = Math.max(most, run(fn, what)); };
   for (const env of ENVS) {
     for (const drop of [0, 0.4, 1]) for (const tolls of [0, 1, 2, 3]) for (const tt of [0, 0.2, 4]) go('bell', (c) => W.drawBell(c, 400, 0, { drop, tolls, tt, s: 1 }, env));
-    for (const k of [0, 0.5, 1]) { go('toll', (c) => W.drawTollRing(c, { x: 5, y: 5, k, R: 700 }, env)); go('edges', (c) => W.drawEdges(c, 844, 390, k, env)); go('line', (c) => W.drawDuelLine(c, { x: 0, y: 0, angle: 1, len: 400, w: 70, k }, env)); go('dust', (c) => W.drawDustCloud(c, { x: 0, y: 0, R: 90, k, seed: 2 }, env)); for (const now of [false, true]) for (const pressed of [false, true]) go('button', (c) => W.drawDrawButton(c, 0, 0, 34, { k, now, pressed }, env)); }
+    for (const k of [0, 0.5, 1]) { go('toll', (c) => W.drawTollRing(c, { x: 5, y: 5, k, R: 700 }, env)); go('edges', (c) => W.drawEdges(c, 844, 390, k, env)); go('dust', (c) => W.drawDustCloud(c, { x: 0, y: 0, R: 90, k, seed: 2 }, env)); for (const now of [false, true]) for (const pressed of [false, true]) go('button', (c) => W.drawDrawButton(c, 0, 0, 34, { k, now, pressed }, env)); }
     for (const r of [0, 20, 46, 50, 90, 240]) for (const stutter of [false, true]) go('ring', (c) => W.drawDuelRing(c, { x: 0, y: 0, r, hit: 46, band: 9, stutter, t: 0.3 }, env));
     for (const who of ['boss', 'slinger']) for (const state of [...W.HAND_STATES, 'nonsense']) go('hand', (c) => W.drawHandClose(c, 0, 0, 150, 100, { who, state, t: 0.3 }, env));
     for (const t of [0, 0.3, 3]) { go('bank', (c) => W.drawBankNow(c, 0, 0, 34, { t }, env)); for (const angle of [0, 3]) go('book', (c) => W.drawHugeBook(c, { x: 0, y: 0, angle, t }, env)); for (const kind of W.RESULTS) go(kind, (c) => W.drawDuelResult(c, 0, 0, { kind, t }, env)); go('bounty', (c) => W.drawBounty(c, 0, 0, { amount: 60, t }, env)); }
     for (const kind of [...W.DECALS, 'nonsense']) go('decal', (c) => W.drawFloorDecal(c, kind, 0, 0));
   }
   console.log(`bell, duel, dust, decals: ${stub.calls.canvases - a} sprites, no piece needs more than ${most} drawImage`); assert.ok(most <= 10);
+});
+
+const shot = (n, of) => ({ n, of, last: n === of });
+test('the clean draw draws for every shot, angle and moment, and the art keeps no clock', () => {
+  const a = stub.calls.canvases, from = { x: 400, y: 300 };
+  for (const env of ENVS) for (const n of [1, 2, 3, 8]) for (const k of [0, 0.05, 0.3, 0.7, 1]) for (const angle of [0, 2, -3]) {
+    const to = { x: 400 + Math.cos(angle) * 300, y: 300 + Math.sin(angle) * 300 }, S = shot(n, 8);
+    run((c) => W.drawFanHand(c, { ...from, angle, t: k * 0.2, ...S }, env), 'hand'); run((c) => W.drawFanHand(c, { ...from, angle, wind: k, ...S }, env), 'wind-up'); run((c) => W.drawFanShot(c, { from, to, k, ...S }, env), 'shot');
+    run((c) => W.drawFanShot(c, { from, to: from, k, ...S }, env), 'shot at no distance'); run((c) => W.drawFanHit(c, { ...to, r: 18, angle, k, n, hero: from }, env), 'hit');
+    for (const boss of [false, true]) run((c) => W.drawSlam(c, { ...to, r: 40, angle, k, boss, hero: from }, env), 'slam'); run((c) => W.drawFanCount(c, 0, 0, { n: n - 1, t: k }, env), 'count');
+    assert.ok(Math.hypot(...W.fanBack(angle, k, env)) <= 9.01);
+  }
+  console.log(`clean draw: ${stub.calls.canvases - a} new sprites`);
+});
+
+test('the clean draw at 60 enemies: at most 215 drawImage a frame, and the flashes stay small', () => {
+  const of = 60, gaps = Array.from({ length: of - 2 }, (_, i) => 0.09 - 0.05 * Math.min(1, i / 12)), sum = gaps.reduce((x, y) => x + y, 0), scale = Math.min(1, 1 / sum), at = [0.15]; for (const g of gaps) at.push(at.at(-1) + g * scale); at.push(at.at(-1) + 0.2);
+  const env = ENVS[0], hero = { x: 735, y: 340 }; let most = 0, flash = 0;
+  for (let t = 0; t < 3; t += 1 / 60) {
+    let d = 0, area = 0; at.forEach((s, i) => { const S = shot(i + 1, of), u = t - s, angle = i * 0.7, to = { x: 735 + Math.cos(angle) * 300, y: 340 + Math.sin(angle) * 300 }; if (u < 0) return;
+      if (u < 0.1) d += run((c) => W.drawFanShot(c, { from: hero, to, k: u / 0.1, ...S }, env), 'shot'); else if (S.last) d += run((c) => W.drawSlam(c, { ...to, r: 40, k: (u - 0.1) / 1.2, hero }, env), 'slam'); else if (u < 1.5) { d += run((c) => W.drawFanHit(c, { ...to, r: 18, angle, k: (u - 0.1) / 1.4, n: i + 1, hero }, env), 'hit'); if (u < 0.24) area += Math.PI * 24 ** 2; } });
+    d += run((c) => W.drawFanHand(c, { ...hero, angle: 0, t: 0, n: 1 }, env), 'hand') + run((c) => W.drawFanCount(c, 0, 0, { n: 9, t: 0 }, env), 'count'); most = Math.max(most, d); flash = Math.max(flash, area * (844 / 1470) ** 2);
+  }
+  console.log(`60 enemies: at most ${most} drawImage a frame, bright flash area ${Math.round(flash)} css px2`); assert.ok(most <= 215, `${most}`); assert.ok(flash < 341 * 256 / 4, `${flash}`);
 });
 
 /** Everything a call paints, as text: two moments that paint the same cannot be told apart. */
@@ -68,6 +92,13 @@ test('with movement off, honest, bluff, now, late and all duel poses still look 
 test('with movement off the bell does not swing and sends no rings; "now" is exactly the window the game gives', () => {
   const still = ENVS[1], bell = (tt) => paint((c) => W.drawBell(c, 0, 0, { drop: 1, tolls: 2, tt }, still)); assert.equal(bell(0), bell(0.3)); assert.equal(paint((c) => W.drawTollRing(c, { x: 0, y: 0, k: 0.5 }, still)), '');
   const now = (r) => /strokeStyle=#22b8a0/.test(paint((c) => W.drawDuelRing(c, { x: 0, y: 0, r, hit: 46, band: 9 }, still))); assert.deepEqual([36.9, 37, 46, 55, 55.1].map(now), [false, true, true, true, false]);
+});
+
+test('with movement off the clean draw has no streaks and nothing moves, but gone and still standing differ', () => {
+  const still = ENVS[1], p = { x: 300, y: 0, r: 20, angle: 0, n: 2 }, from = { x: 0, y: 0 };
+  assert.equal(paint((c) => W.drawFanShot(c, { from, to: p, k: 0.5, n: 1, of: 3 }, still)), ''); assert.deepEqual(W.fanBack(0, 0.04, still), [0, 0]);
+  const hit = (k) => paint((c) => W.drawFanHit(c, { ...p, k }, still)), slam = (k, boss) => paint((c) => W.drawSlam(c, { ...p, k, boss }, still)); assert.equal(hit(0.02), hit(0.6)); assert.equal(slam(0.02), slam(0.6)); assert.notEqual(slam(0.5, true), slam(0.5, false));
+  const moving = paint((c) => W.drawSlam(c, { ...p, k: 0.02, hero: from }, ENVS[0])); assert.ok(moving.includes('clip(evenodd)'), 'the courier is cut out of the effect'); assert.ok(!W.drawDuelLine, 'no line and no aim');
 });
 
 test('every attack warning paints more than the calm pose', () => {
@@ -99,7 +130,7 @@ test('far from any lamp the eyes, the duel hand, the warnings and the ring keep 
 
 test('floor, shelves, lamps, dust and the player\'s side never use an enemy hue, and gold stays with coins, bounty and the bell', () => {
   const T = W.WESTERN_THEME; for (const part of ['shelf', 'lamp']) assert.deepEqual(Object.keys(T[part]).sort(), Object.keys(THEMES[1][part]).sort()); assert.equal(T.books.length, 12);
-  for (const hex of [...T.books, ...Object.values(T.lamp), ...Object.values(T.shelf), T.wall, T.floor.rugLine, W.WESTERN_WING.rug, W.SIGN.mint, W.SIGN.teal, W.SIGN.now, W.SIGN.early, W.SIGN.dust]) if (hex.startsWith('#')) { assert.ok(!isEnemyHue(hex), `${hex} belongs to the enemies`); const [r, g, b] = px(hex); assert.ok(!(r > 180 && g > 140 && b < 110), `${hex} reads as gold`); }
+  for (const hex of [...T.books, ...Object.values(T.lamp), ...Object.values(T.shelf), T.wall, T.floor.rugLine, W.WESTERN_WING.rug, W.SIGN.mint, W.SIGN.teal, W.SIGN.now, W.SIGN.early, W.SIGN.dust, '#3f7fd6', '#e8f6ff', '#dff6ff', '#dffaf3', '#f4fffb']) if (hex.startsWith('#')) { assert.ok(!isEnemyHue(hex), `${hex} belongs to the enemies`); const [r, g, b] = px(hex); assert.ok(!(r > 180 && g > 140 && b < 110), `${hex} reads as gold`); }
 });
 
 test('the duel fits: ring, button and close-up stay on the screen and apart, at both phone sizes', () => {
