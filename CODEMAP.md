@@ -116,7 +116,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/art/shelf.js` | 640 | The bookshelf (art for v2.0.0): the story menu, the open book, torn pages and the "Overdue 2.0" notice. Drawing and layout only, no game rules. |
 | `src/art/sunken.js` | 683 | The Sunken Stacks (book 2) art: Old Inkmaw, the tide and its gauge, and the coin, eel and boat in the toon look. |
 | `src/art/unwritten.js` | 731 | The Unwritten (book 7, the last) art: The Ghostwriter, Typos, Red Pen, Blot, First Draft, the floor that draws itself, theme, cover, spine, chapters. |
-| `src/art/western.js` | 879 | The Western (book 4) art: The Fastest Pen, the Gunslinger, Tumblepage, Rattlespine, Dust Jacket, Paper Vulture, the bell, the duel, theme, cover, spine, chapters. |
+| `src/art/western.js` | 894 | The Western (book 4) art: The Fastest Pen, the Gunslinger, Tumblepage, Rattlespine, Dust Jacket, Paper Vulture, the bell, the duel, theme, cover, spine, chapters. |
 | `test/act2.test.js` | 130 | Act II foundation (v1.16.0): water layouts, themes, wings 11-12, tester-safe progress. Pure rules, no DOM. |
 | `test/art-clockwork.test.js` | 98 | The Clockwork Archive art (src/art/clockwork.js): every draw function runs for every state on a stub canvas, colours keep to their side, and the per-frame cost stays small. |
 | `test/art-conservatory.test.js` | 99 | The Overgrown Conservatory art (src/art/conservatory.js): every draw function runs for every state on a stub canvas, colours keep to their side, and the per-frame cost stays small. |
@@ -151,6 +151,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/fit-clockwork.test.js` | 88 | Book 6: the drawn attack shapes against the rules, in px, and every state on both sides (src/fit/clockwork.js). |
 | `test/fit-conservatory.test.js` | 81 | Book 5: the drawn attack shapes against the rules, in px, and every state on both sides (src/fit/conservatory.js). |
 | `test/fit-horror.test.js` | 49 | Book 3: the drawn attack shapes against the rules, in px, and every state on both sides (src/fit/horror.js). |
+| `test/fit-western.test.js` | 87 | Book 4: the drawn attack shapes against the rules, in px, the duel's ring against a real tap, and every state on both sides (src/fit/western.js). |
 | `test/game-logic.test.js` | 633 | Unit tests for the game's pure, DOM-free modules (ES modules loaded via dynamic import). |
 | `test/gears.test.js` | 169 | Gears (book 6): placement in every real room shape, the 45% cap, easing, reversal, curving books and the aim helper. |
 | `test/harbour.test.js` | 120 | The Harbourmaster (v1.17.0): the harbour room and the boss's timers. Pure rules, deterministic with a seeded Rng. |
@@ -570,14 +571,14 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 
 ## src/art/western.js
 
-- **The two gunslingers share one rig. Units: y = 0 is the hitbox centre, feet at +33, the front hand is on the +x side** (146–375): penShape:150 · gLeg:154 · gBody:160 · gHolster:174 · gUpper:180 · FINGERS:181 · HANDS:187 · gloveShape:188 · gFore:196 · gHand:201 · GEYE:202 · GFACE:204 · gEyes:205 · gHead:211 · gGlow:220 · hatShape:221 · gHat:228 · gHatRim:229 · gHeap:230 · GP:239 · aimAngle:258 · gunPose:259 · gunFrame:279 · gunArm:282 · drawGun:288 · gunPupils:309 · DUELING:314 · gunTell:315 · splat:336 · muzzle:337 · drawGunslinger:339 · drawGunslingerTell:340 · drawFastestPen:341 · drawFastestPenTell:343 · flyPen:362 · bottle:363 · drop:364 · lanes:365 · lane:371
-- **Tumblepage: a ball of loose pages that rolls and grows. Units: ball radius 16. The face stays upright while the paper turns** (376–420): tumbleSize:380 · tFringe:381 · tBall:388 · tCrease:389 · tFace:390 · tPage:395 · drawTumblepage:396 · tumbleFace:414 · drawTumblepageTell:415
-- **Rattlespine: a snake of book spines. Units at r = 13; head faces +x** (421–485): rSeg:425 · b8:426 · rRattle:427 · rCoil:428 · rHead:431 · REYE:438 · rEye:439 · rattlePose:441 · rattleHead:451 · seg:456 · drawRattlespine:457 · drawRattlespineTell:478
-- **Dust Jacket: a coat with nobody inside. Its eyes are its buttons. Units at r = 15, hem at +18** (486–530): jBody:490 · jSleeve:498 · jEyes:499 · jHeap:500 · JP:502 · jacketPose:503 · jFrame:508 · jFace:509 · drawDustJacket:510 · drawDustJacketTell:517 · puff:522 · drawDustCloud:524
-- **Paper Vulture: folded from the obituary page. Units at r = 13. x, y is the shadow on the floor, the bird flies above it** (531–575): vWing:535 · vBody:536 · vHead:542 · loot:547 · coinFace:548 · vHeap:549 · vultureHeight:551 · vPose:552 · vFace:559 · drawVulture:560 · drawVultureTell:569
-- **The bell (screen space) and its rings on the floor (world)** (576–622): bellBody:580 · bellYoke:586 · pip:587 · drawBell:588 · drawTollRing:598 · bankLabel:602 · drawBankNow:603 · drawEdges:607 · btnFace:612 · drawDrawButton:617
-- **The duel: the ring, the hand, the huge book, the result, the bounty, the clean draw** (623–794): wedge:626 · drawDuelRing:628 · duelLayout:649 · bigFinger:656 · bigHand:657 · closeBack:671 · closeHand:681 · closePen:682 · drawHandClose:684 · closeBang:696 · bigBook:698 · drawHugeBook:704 · RES:709 · plate:710 · drawDuelResult:711 · coin:716 · bountyPaper:717 · drawBounty:718 · keepOff:726 · FAN_COL:727 · fanBook:728 · fanGlove:729 · paperBit:730 · burst:731 · holePage:733 · cracks:740 · fanBack:743 · drawFanHand:744 · drawFanShot:752 · drawFanHit:760 · drawSlam:767 · countPlate:782 · drawFanCount:783 · DRAW_DECAL:788 · drawFloorDecal:793
-- **Cover (150 x 200), spine (78 x 216) and the five chapter pictures (120 x 80), for registerArt() or any box** (795–879): STILL:798 · wash:799 · moon:800 · stars:801 · flatP:802 · house:804 · courier:811 · cast:816 · PICS:818 · wash2:859 · coverArt:860 · WESTERN_ART:869 · drawCover:870 · drawSpine:872 · drawChapter:878
+- **The two gunslingers share one rig. Units: y = 0 is the hitbox centre, feet at +33, the front hand is on the +x side** (163–387): penShape:167 · gLeg:171 · gBody:177 · gHolster:191 · gUpper:197 · FINGERS:198 · HANDS:204 · gloveShape:205 · gFore:213 · gHand:218 · GEYE:219 · GFACE:221 · gEyes:222 · gHead:228 · gGlow:237 · hatShape:238 · gHat:245 · gHatRim:246 · gHeap:247 · GP:256 · aimAngle:275 · gunPose:278 · gunFrame:298 · gunArm:301 · drawGun:307 · gunPupils:328 · DUELING:333 · gunTell:334 · splat:355 · muzzle:356 · drawGunslinger:358 · drawGunslingerTell:359 · drawFastestPen:360 · drawFastestPenTell:362 · FANS:384 · bottle:385 · drop:386
+- **Tumblepage: a ball of loose pages that rolls and grows. Units: ball radius 16. The face stays upright while the paper turns** (388–432): tumbleSize:392 · tFringe:393 · tBall:400 · tCrease:401 · tFace:402 · tPage:407 · drawTumblepage:408 · tumbleFace:426 · drawTumblepageTell:427
+- **Rattlespine: a snake of book spines. Units at r = 13; head faces +x** (433–498): rSeg:437 · b8:438 · rRattle:439 · rCoil:440 · rHead:443 · REYE:450 · rEye:451 · rattlePose:453 · rattleHead:463 · seg:468 · drawRattlespine:469 · drawRattlespineTell:491
+- **Dust Jacket: a coat with nobody inside. Its eyes are its buttons. Units at r = 15, hem at +18** (499–544): jBody:503 · jSleeve:511 · jEyes:512 · jHeap:513 · JP:515 · jacketPose:516 · jFrame:521 · jFace:522 · drawDustJacket:523 · drawDustJacketTell:530 · puff:536 · drawDustCloud:538
+- **Paper Vulture: folded from the obituary page. Units at r = 13. x, y is the shadow on the floor, the bird flies above it** (545–590): vWing:549 · vBody:550 · vHead:556 · loot:561 · coinFace:562 · vHeap:563 · vultureHeight:565 · vPose:566 · vFace:573 · drawVulture:574 · drawVultureTell:583
+- **The bell (screen space) and its rings on the floor (world)** (591–637): bellBody:595 · bellYoke:601 · pip:602 · drawBell:603 · drawTollRing:613 · bankLabel:617 · drawBankNow:618 · drawEdges:622 · btnFace:627 · drawDrawButton:632
+- **The duel: the ring, the hand, the huge book, the result, the bounty, the clean draw** (638–809): wedge:641 · drawDuelRing:643 · duelLayout:664 · bigFinger:671 · bigHand:672 · closeBack:686 · closeHand:696 · closePen:697 · drawHandClose:699 · closeBang:711 · bigBook:713 · drawHugeBook:719 · RES:724 · plate:725 · drawDuelResult:726 · coin:731 · bountyPaper:732 · drawBounty:733 · keepOff:741 · FAN_COL:742 · fanBook:743 · fanGlove:744 · paperBit:745 · burst:746 · holePage:748 · cracks:755 · fanBack:758 · drawFanHand:759 · drawFanShot:767 · drawFanHit:775 · drawSlam:782 · countPlate:797 · drawFanCount:798 · DRAW_DECAL:803 · drawFloorDecal:808
+- **Cover (150 x 200), spine (78 x 216) and the five chapter pictures (120 x 80), for registerArt() or any box** (810–894): STILL:813 · wash:814 · moon:815 · stars:816 · flatP:817 · house:819 · courier:826 · cast:831 · PICS:833 · wash2:874 · coverArt:875 · WESTERN_ART:884 · drawCover:885 · drawSpine:887 · drawChapter:893
 
 ## test/act2.test.js
 
@@ -995,6 +996,16 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 - 27: The Quiet One: the fan on the floor is where the blow lands, and it lands with the arms out
 - 35: Long Arm: the strip is where the grab lands, before it and while it lasts
 - 44: a squeal and a shout only call: no danger area, and lamps flicker by the rules\
+
+## test/fit-western.test.js
+
+- 18: every rule state has an art state, and every art state is used or listed
+- 29: Rattlespine: the strip is where the strike runs you over, and the drawn head is on the hitbox
+- 40: The Fastest Pen: lasso and ink are drawn where they catch you, from the last moment of the warning to the end
+- 48: The Fastest Pen: the fan is where the pages still to come will fly
+- 56: dust: the cloud is as wide as the rules hide, all its life; its warning is not red; the vulture marks the coin
+- 65: the duel: the ring lights in exactly the moments when a tap is clean, on every tier, honest or bluff
+- 78: the duel, start to end: bell, button, hand, figure and result all come from the view; a clean draw\
 
 ## test/game-logic.test.js
 

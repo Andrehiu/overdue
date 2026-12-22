@@ -10,13 +10,13 @@
 // The art never moves a hitbox, never decides timing and never reads or changes game state. It only writes e._dir (which way the figure is flipped).
 //
 // | draw             | default r | size at that r (w x h) | states and extra fields the game must supply
-// | drawFastestPen   | 34        | 78 x 118, feet at y+33 | PEN_STATES. e.range = attack reach in px (default 170) · warnBlot / blot also need e.tx, e.ty (where the ink lands) and e.blot (radius, default 46)
+// | drawFastestPen   | 34        | 78 x 118, feet at y+33 | PEN_STATES. All of it from src/fit/western.js: e.range = reach in px (default 170), e.half = half width of the lasso or of a page's hit, e.grow = the player's body, e.fans [[lo, hi]..] with e.nFans and e.rays (radians round facing), e.tx, e.ty, e.blot (the ink)
 // | drawGunslinger   | 15        | 34 x 58, feet at y+17  | SLINGER_STATES. The others who freeze in a duel: keep their state, pass env.motion = false
 // | drawTumblepage   | 10 16 24  | 2.4 r x 2.4 r          | TUMBLE_STATES: idle roll warn charge grow hit defeated. e.size = 1 | 2 | 3 (default: from r)
-// | drawRattlespine  | 13        | coil 44; strike e.reach| RATTLE_STATES: idle slither warn strike hit defeated. e.reach = strike length in px (default 130), it strikes along facing
-// | drawDustJacket   | 15        | 50 x 62, hem at y+18   | JACKET_STATES: idle walk warn kick hit defeated
-// | drawVulture      | 13        | 78 wide, flies 46 up   | VULTURE_STATES: circle glide warn dive flee hit defeated. x, y = the shadow on the floor; dive uses k (0 up, 0.5 at the floor, 1 up again); flee carries the coins
-// | drawDustCloud    | -         | 2 R                    | (ctx, { x, y, R, k: age 0..1, seed }, env) AFTER the enemies, BEFORE hazards (enemy shots), books and the player: it may hide a monster's outline, never a shot
+// | drawRattlespine  | 13        | coil 44; strike e.reach| RATTLE_STATES: idle slither warn strike hit defeated. e.reach = strike length in px (default 130) along facing, e.half = half width that hurts, strike: x, y = the HEAD (the hitbox moves), e.back = px it has come
+// | drawDustJacket   | 15        | 50 x 62, hem at y+18   | JACKET_STATES: idle walk warn kick hit defeated. e.range = radius of the cloud to come (default 70)
+// | drawVulture      | 13        | 78 wide, flies 46 up   | VULTURE_STATES: circle glide warn dive flee hit defeated. x, y = the shadow on the floor; dive uses k (0 up, 0.5 at the floor, 1 up again); flee carries the coins · e.tx, e.ty = the coin it is after
+// | drawDustCloud    | -         | 2 R                    | (ctx, { x, y, R, k: age 0..1, open 0..1, fadeAt (share of its life), seed }, env) AFTER the enemies, BEFORE hazards (enemy shots), books and the player: it may hide a monster's outline, never a shot
 //
 // THE BELL AND THE DUEL. CSS px = screen space over everything (HUD); world px = the room, always AFTER renderLights().
 // | drawBell         | CSS px    | 60 x 92 at s = 1       | (ctx, x centre, y top, { drop 0..1, tolls 0..3, tt: seconds since the last toll, s }, env). Reduced motion: still, only the pips fill
@@ -24,7 +24,7 @@
 // | drawBankNow      | CSS px    | round the SHHH! button | (ctx, x, y, r of the button, { t }, env) while the bell tolls
 // | drawEdges        | CSS px    | the whole screen       | (ctx, W, H, k 0..1, env) the screen edges darken. Never covers the middle; BEFORE drawHandClose and drawDrawButton
 // | drawDrawButton   | CSS px    | radius r               | (ctx, x, y, r, { k 0..1: SHHH! turns into DRAW, now, pressed }, env)
-// | drawDuelRing     | world px  | radius o.r             | (ctx, { x, y, r: radius now, hit: the perfect radius (>= 2.6 e.r for the boss, 3 e.r for a Gunslinger, so it never covers a hand), band: +- px that count, stutter, t, nowT: seconds since now began (optional) }, env). The art lights up "now" itself: |r - hit| <= band. r below the band = late
+// | drawDuelRing     | world px  | radius o.r             | (ctx, { x, y, r: radius now, hit: the perfect radius (>= 2.6 e.r for the boss, 3 e.r for a Gunslinger, so it never covers a hand), band: +- px that count, stutter, t, nowT: seconds since now began (optional) }, env). The art lights up "now" itself: |r - hit| <= band, unless the game says it with o.now. r below the band = late
 // | drawHandClose    | CSS px    | any 3:2 box, >= 96 wide| (ctx, x, y, w, h, { who: 'boss' | 'slinger', state: stare twitch bluff draw, t }, env) a close-up of the hand. Put it beside the gunslinger
 // | drawHugeBook     | world px  | 104 x 78 at s = 1      | (ctx, { x, y, angle, s, t }, env) the clean shot
 // | drawDuelResult   | world px  | about 150 x 40         | (ctx, x, y, { kind: 'clean' | 'early' | 'late', t, s }, env)
@@ -80,7 +80,7 @@ export const COL = {
   vulture: { wing: '#e8577a', wingLight: '#ff9aa8', body: '#d64566', head: '#ffc4a8', ruff: '#fff0e6', beak: '#ff8a4a' },
 };
 /** Colours of the signs drawn over the dark layer. Danger is the enemies'; mint and white are the player's; gold is coins, bounty and the bell. */
-export const SIGN = { danger: '#ff4d5e', rim: '#ffd0bc', edge: '#ffa98c', mint: '#8ff0dc', teal: '#22b8a0', now: '#ffffff', violet: '#b48cff', early: '#c3d3e6', dust: '#8f9486' };
+export const SIGN = { danger: '#ff4d5e', rim: '#ffd0bc', edge: '#ffa98c', mint: '#8ff0dc', teal: '#22b8a0', now: '#ffffff', violet: '#b48cff', early: '#c3d3e6', dust: '#8f9486', haze: '#e4e8d8' };
 
 // ---------------------------------------------------------------- theme: moonlit boardwalk, weathered blue-green barn wood, tin lanterns with a cool flame
 export const WESTERN_THEME = {
@@ -136,6 +136,23 @@ function lids(g, x, y, r, lid, slope, s, skin) {
 }
 const cross = (g, x, y, r) => { stroke(g, [[x - r, y - r], [x + r, y + r]], INK, 2.8); stroke(g, [[x + r, y - r], [x - r, y + r]], INK, 2.8); };
 const wince = (g, x, y, q) => stroke(g, [[x - 4.5 * q, y - 4], [x + 3.5 * q, y], [x - 4.5 * q, y + 4]], INK, 2.8);
+/** Danger areas and strikes leave a clear round window over env.look (the player), so whoever stands in one is never tinted or drawn over. */
+const CLEAR = 27;
+function spare(ctx, env, fn) { if (!env.look) { fn(); return; } ctx.save(); keepOff(ctx, env.look, CLEAR); fn(); ctx.restore(); }
+/** A danger area, true to the px: faint, with a stronger part that grows to full as the blow comes. path(u) adds the shape at size u. */
+function area(ctx, path, k) {
+  ctx.fillStyle = 'rgba(255,77,94,0.17)'; ctx.beginPath(); path(1); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.stroke(); ctx.strokeStyle = SIGN.danger; ctx.lineWidth = 2.6; ctx.stroke();
+  if (k > 0.02) { ctx.fillStyle = 'rgba(255,77,94,0.34)'; ctx.beginPath(); path(k); ctx.fill(); }
+}
+/** A straight strip from (x, y) along a: x0..x1, w to each side, round ends. */
+const strip = (ctx, x, y, a, x0, x1, w, k) => { ctx.save(); ctx.translate(x, y); ctx.rotate(a); area(ctx, (u) => ctx.roundRect(x0 - w, -w, (x1 - x0) * u + w * 2, w * 2, w), k); ctx.restore(); };
+/** Round pages flying out between the angles lo and hi, their hit reach w to each side. */
+function fanPath(ctx, lo, hi, r0, R, w) {
+  const Q = Math.PI / 2, P = (a, r, o) => [Math.cos(a) * r - Math.sin(a) * o, Math.sin(a) * r + Math.cos(a) * o]; ctx.moveTo(...P(lo, r0, -w)); ctx.lineTo(...P(lo, R, -w)); ctx.arc(...P(lo, R, 0), w, lo - Q, lo);
+  if (hi > lo) ctx.arc(0, 0, R + w, lo, hi); ctx.arc(...P(hi, R, 0), w, hi, hi + Q); ctx.lineTo(...P(hi, r0, w)); ctx.closePath();
+}
+/** The last tenth of a warning, 0..1: a throw or a bite travels in it, so it arrives on the hit. */
+const LEAD = 0.9, shoot = (k) => clamp01((k - LEAD) / (1 - LEAD));
 const bang = (ctx, x, y, s) => put(ctx, spr('ws|bang', 17, (g) => { const p = [[[-0.5, -11], [0.5, 1]], [[0, 9], [0, 9.2]]]; for (const q of p) stroke(g, q, INK, 10); for (const q of p) stroke(g, q, SIGN.danger, 5.6); }), x, y, s);
 const starPts = (n, R, r) => Array.from({ length: n * 2 }, (_, i) => { const a = (i / (n * 2)) * TAU - Math.PI / 2, q = i % 2 ? r : R; return [Math.cos(a) * q, Math.sin(a) * q]; });
 const star = () => spr('ws|star', 9, (g) => tPoly(g, starPts(5, 6, 2.6), '#ffd0b0', undefined, 3));
@@ -256,8 +273,10 @@ const GP = {
   lasso: [0.1, 1, 2, 0, 0, 1.75, 1.7, 'fist', 1.3, 1.8, 'open', 'wide', 1, 0, -3, 0],
 };
 const aimAngle = (e, d) => Math.PI / 2 - Math.atan2(Math.sin(e.facing || 0), Math.cos(e.facing || 0) * d);   // arm angle that points along facing, in the flipped frame
+/** The bottle and the lasso leave his hand before the warning ends: they land on the hit. */
+const THROW = 0.62, thrown = (e, s) => (s === 'warnBlot' && e.k > THROW ? 'blot' : s === 'warnLasso' && e.k > LEAD ? 'lasso' : s);
 function gunPose(e, env, who, list) {
-  const s = stateOf(e, list), t = e.t || 0, d = dirOf(e), k0 = (who === 'boss' ? (e.r || 34) / 34 : (e.r || 15) / 29), time = env.time + (e.seed || 0), P = (GP[s] || GP.idle).slice(), aim = aimAngle(e, d);
+  const s = stateOf(e, list), t = e.t || 0, d = dirOf(e), k0 = (who === 'boss' ? (e.r || 34) / 34 : (e.r || 15) / 29), time = env.time + (e.seed || 0), P = (GP[thrown(e, s)] || GP.idle).slice(), aim = aimAngle(e, d);
   let step = 0, shake = 0, foot = 0;
   for (let i = 0; i < P.length; i++) if (P[i] === 'aim') P[i] = aim + P[0];
   if (s === 'fan') { P[5] = P[6] = aim + P[0]; }
@@ -339,39 +358,32 @@ function muzzle(ctx, x, y, a, d, k, t) { const q = clamp01(t * 5); if (q >= 1) r
 export const drawGunslinger = (ctx, e, env) => drawGun(ctx, e, env, 'slinger', SLINGER_STATES);
 export const drawGunslingerTell = (ctx, e, env) => gunTell(ctx, e, env, 'slinger', SLINGER_STATES);
 export const drawFastestPen = (ctx, e, env) => drawGun(ctx, e, env, 'boss', PEN_STATES);
-/** warnFan: three lanes · warnBlot: a circle where the bottle lands · warnLasso: a ribbon loop overhead and a circle round the boss. */
+/** warnFan, fan: where its pages will still fly · warnBlot, blot: the ink's circle · warnLasso, lasso: the line of the throw. Each stays up while it can hurt. */
 export function drawFastestPenTell(ctx, e, env) {
-  const s = stateOf(e, PEN_STATES), k = (e.r || 34) / 34, t = e.t || 0, q = clamp01(e.k ?? t * 2), a = e.facing || 0, R = e.range || 170, m = env.motion, d = dirOf(e), top = e.y - 104 * k;
-  if (s === 'warnFan') lanes(ctx, e.x, e.y, a, 40 * k, R, q);
-  if (s === 'fan') for (const f of [-0.36, 0, 0.36]) { const D = 46 * k + (R - 40 * k) * (m ? q : 0.6); turned(ctx, flyPen(), e.x + Math.cos(a + f) * D, e.y + Math.sin(a + f) * D, a + f - Math.PI / 2, 1.1 * k); }
+  const s = stateOf(e, PEN_STATES), k = (e.r || 34) / 34, t = e.t || 0, q = clamp01(e.k ?? t * 2), a = e.facing || 0, R = e.range || 170, m = env.motion, d = dirOf(e), top = e.y - 104 * k, warn = s.startsWith('warn'), full = warn ? q : 1, g = e.grow || 0;
+  if (s === 'warnFan' || s === 'fan') spare(ctx, env, () => {
+    ctx.save(); ctx.translate(e.x, e.y); ctx.rotate(a); const F = e.fans || FANS; for (let i = 0; i < (e.nFans ?? F.length); i++) area(ctx, (u) => fanPath(ctx, F[i][0], F[i][1], 40 * k, mix(40 * k, R, u), e.half ?? 14), full);
+    if (warn) for (const f of e.rays || RAYS) { ctx.save(); ctx.rotate(f); stroke(ctx, [[40 * k, 0], [mix(40 * k, R, q), 0]], SIGN.danger, 3); ctx.restore(); } ctx.restore();
+  });
   if (s === 'warnBlot' || s === 'blot') {
-    const tx = e.tx ?? e.x + Math.cos(a) * R, ty = e.ty ?? e.y + Math.sin(a) * R, B = e.blot || 46;
-    if (s === 'warnBlot') { ctx.globalAlpha = 0.18; fillEll(ctx, tx, ty, B, B, SIGN.danger); ctx.globalAlpha = 0.4; fillEll(ctx, tx, ty, B * q, B * q, SIGN.danger); ctx.globalAlpha = 1; ring(ctx, tx, ty, B, INK, 6); ring(ctx, tx, ty, B, SIGN.danger, 3); put(ctx, drop(), tx, ty, 1); }
-    else if (q < 0.6 && m) { const u = q / 0.6; turned(ctx, bottle(), mix(e.x + 30 * d * k, tx, u), mix(e.y - 50 * k, ty, u) - 90 * Math.sin(u * Math.PI), u * 9, k); ring(ctx, tx, ty, B, SIGN.danger, 3); } else { const u = m ? clamp01((q - 0.6) / 0.4) : 1; put(ctx, splat(), tx, ty, (B / 21) * (0.5 + 0.5 * ease(u))); }
+    const tx = e.tx ?? e.x + Math.cos(a) * R, ty = e.ty ?? e.y + Math.sin(a) * R, B = e.blot || 46, u = clamp01((q - THROW) / (1 - THROW));
+    spare(ctx, env, () => { area(ctx, (v) => ctx.arc(tx, ty, (B + g) * v, 0, TAU), full); if (s === 'blot') put(ctx, splat(), tx, ty, B / 22); else if (!m || !u) put(ctx, drop(), tx, ty, 1); });
+    if (warn && m && u) turned(ctx, bottle(), mix(e.x + 30 * d * k, tx, u), mix(e.y - 50 * k, ty, u) - 90 * Math.sin(u * Math.PI), u * 9, k);
   }
   if (s === 'warnLasso' || s === 'lasso') {
-    const spin = m ? t * 13 : 0.6, hx = e.x + 17 * d * k, hy = e.y - 56 * k;
-    if (s === 'warnLasso') {
-      ctx.globalAlpha = 0.14; fillEll(ctx, e.x, e.y, R * q, R * q, SIGN.danger); ctx.globalAlpha = 1; ring(ctx, e.x, e.y, R, INK, 5); ring(ctx, e.x, e.y, R, SIGN.danger, 3);
-      for (const [c, w] of [[INK, 8], ['#ff9aa8', 4]]) { ctx.strokeStyle = c; ctx.lineWidth = w * k; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx + Math.cos(spin) * 30 * k, hy - 26 * k + Math.sin(spin) * 9 * k); ctx.stroke(); ctx.beginPath(); ctx.ellipse(hx, hy - 26 * k, 34 * k, 11 * k, Math.sin(spin) * 0.1, 0, TAU); ctx.stroke(); }
-    } else { const r = mix(40 * k, R, m ? ease(q) : 0.8); for (const [c, w] of [[INK, 11], ['#ff9aa8', 6]]) ring(ctx, e.x, e.y, r, c, w); for (let i = 0; i < 6; i++) { const b = spin + (i / 6) * TAU; fillEll(ctx, e.x + Math.cos(b) * r, e.y + Math.sin(b) * r, 5, 5, SIGN.danger); } }
+    const spin = m ? t * 13 : 0.6, hx = e.x + 17 * d * k, hy = e.y - 56 * k, w = e.half ?? 14, fly = warn ? shoot(q) : 1;
+    spare(ctx, env, () => {
+      strip(ctx, e.x, e.y, a, 0, R, w + g, full);
+      if (fly) { const D = (R - w) * fly, lx = e.x + Math.cos(a) * D, ly = e.y + Math.sin(a) * D; for (const [c, z] of [[INK, 9], ['#ff9aa8', 4.6]]) { stroke(ctx, [[hx, e.y - 20 * k], [lx - Math.cos(a) * w, ly - Math.sin(a) * w]], c, z * k); ring(ctx, lx, ly, w, c, z * k); } }
+    });
+    if (!fly) for (const [c, z] of [[INK, 8], ['#ff9aa8', 4]]) { ctx.strokeStyle = c; ctx.lineWidth = z * k; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx + Math.cos(spin) * 30 * k, hy - 26 * k + Math.sin(spin) * 9 * k); ctx.stroke(); ctx.beginPath(); ctx.ellipse(hx, hy - 26 * k, 34 * k, 11 * k, Math.sin(spin) * 0.1, 0, TAU); ctx.stroke(); }
   }
-  gunTell(ctx, e, env, 'boss', PEN_STATES);
-  if (s.startsWith('warn')) bang(ctx, e.x - 34 * d * k, top + 12 * k, 1.3 * k);
+  if (warn || s === 'fan' || s === 'blot' || s === 'lasso') spare(ctx, env, () => gunTell(ctx, e, env, 'boss', PEN_STATES)); else gunTell(ctx, e, env, 'boss', PEN_STATES);
+  if (warn) bang(ctx, e.x - 34 * d * k, top + 12 * k, 1.3 * k);
 }
-const flyPen = () => sprAt('ws|pen', 21, 0, 17, (g) => penShape(g, SIGN.danger, LV[1]));
+const FANS = [[-0.36, 0.36]], RAYS = [-0.36, 0, 0.36];
 const bottle = () => sprAt('ws|bottle', 18, 0, 34, (g) => { tBox(g, -11, 23, 22, 20, 4, '#ff5c7e'); tBox(g, -5, 40, 10, 8, 2, '#ffe2d2'); });
 const drop = () => spr('ws|drop', 13, (g) => toon(g, (q) => { q.moveTo(0, -10); q.bezierCurveTo(3, -4, 8, 0, 7, 4); q.bezierCurveTo(6, 11, -6, 11, -7, 4); q.bezierCurveTo(-8, 0, -3, -4, 0, -10); q.closePath(); }, SIGN.danger, { cx: 0, cy: 1, rx: 7, ry: 9 }, undefined, 3.6));
-function lanes(ctx, x, y, a, r0, R, q) {
-  ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.lineCap = 'round';
-  for (const f of [-0.36, 0, 0.36]) { ctx.save(); ctx.rotate(f); stroke(ctx, [[r0, 0], [R, 0]], 'rgba(255,77,94,0.36)', 8); stroke(ctx, [[r0, 0], [mix(r0, R, q), 0]], SIGN.danger, 3.4); ctx.restore(); }
-  ctx.restore();
-}
-/** One straight danger lane with a filling bar: Rattlespine, Tumblepage. */
-function lane(ctx, x, y, a, r0, R, w, q) {
-  ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.fillStyle = 'rgba(255,77,94,0.16)'; ctx.fillRect(r0, -w, R - r0, w * 2); ctx.fillStyle = 'rgba(255,77,94,0.34)'; ctx.fillRect(r0, -w, (R - r0) * q, w * 2);
-  ctx.strokeStyle = SIGN.danger; ctx.lineWidth = 2.6; ctx.strokeRect(r0, -w, R - r0, w * 2); ctx.restore();
-}
 
 // ======================================================================
 // Tumblepage: a ball of loose pages that rolls and grows. Units: ball radius 16. The face stays upright while the paper turns
@@ -400,7 +412,7 @@ export function drawTumblepage(ctx, e, env) {
   let turn = 0.2, hop = 0, sx = 1, sy = 1;
   if (m) {
     if (s === 'idle') { turn = Math.sin(time * 1.7) * 0.2; sy = 1 + Math.sin(time * 3.4) * 0.03; }
-    if (s === 'roll') { turn = time * 5 * dir; hop = Math.abs(Math.sin(time * 5)) * 4; }
+    if (s === 'roll') { turn = e.spin ?? time * 5 * dir; hop = Math.abs(Math.sin(time * 5)) * 4; }
     if (s === 'charge') { turn = time * 15 * dir; hop = Math.abs(Math.sin(time * 14)) * 2; }
     if (s === 'warn') { turn = -t * 9 * dir; sx = 1 + 0.12 * q; sy = 1 - 0.16 * q; }
     if (s === 'grow') { const g = 1 + 0.3 * Math.sin(Math.min(1, q) * Math.PI); sx = sy = g; turn = t * 6; }
@@ -415,7 +427,7 @@ function tumbleFace(ctx, e, env, s, n) { const f = s === 'hit' ? 'hurt' : s === 
 export function drawTumblepageTell(ctx, e, env) {
   const s = stateOf(e, TUMBLE_STATES), r = (e.r || 10) / 16, q = clamp01(e.k ?? (e.t || 0) * 2); if (s === 'defeated') return;
   if (!e.flash) { ctx.save(); ctx.translate(e.x, e.y); ctx.scale(r, r); tumbleFace(ctx, e, env, s, tumbleSize(e)); ctx.restore(); }
-  if (s === 'warn') { lane(ctx, e.x, e.y, e.facing || 0, 22 * r, 22 * r + 78, 15 * r, q); bang(ctx, e.x, e.y - 42 * r, 0.7 + r * 0.3); }
+  if (s === 'warn') { spare(ctx, env, () => strip(ctx, e.x, e.y, e.facing || 0, 22 * r, 22 * r + 78, 15 * r, q)); bang(ctx, e.x, e.y - 42 * r, 0.7 + r * 0.3); }
 }
 
 // ======================================================================
@@ -440,13 +452,13 @@ const rEye = (f) => spr(`wr|eye|${f}`, 10, (g) => { if (f === 'x') return cross(
 /** Where the head is and which way it points, in units, plus the neck from the coil. */
 function rattlePose(e, env) {
   const s = stateOf(e, RATTLE_STATES), t = e.t || 0, m = env.motion, time = env.time + (e.seed || 0), a = e.facing || 0, k = (e.r || 13) / 13, q = clamp01(e.k ?? t * 3), d = dirOf(e);
-  let hx = 8 * d, hy = -27, ha = d < 0 ? Math.PI : 0, mouth = 'shut', eye = 'calm';
+  let hx = 8 * d, hy = -27, ha = d < 0 ? Math.PI : 0, mouth = 'shut', eye = 'calm', back = 0;
   if (s === 'idle' && m) { hx += Math.sin(time * 1.9) * 2; hy += Math.sin(time * 2.6) * 1.6; }
   if (s === 'warn') { hx = -9 * Math.cos(a); hy = -30 - 3 * Math.sin(a) + (m ? Math.sin(t * 34) * 0.7 : 0); ha = Math.atan2(Math.sin(a) + 0.02, Math.cos(a)); mouth = 'open'; eye = 'mad'; }
-  if (s === 'strike') { const L = (e.reach || 130) / k * (m ? Math.sin(Math.min(1, q * 1.5) * Math.PI / 2) : 1); hx = Math.cos(a) * L; hy = Math.sin(a) * L; ha = a; mouth = 'open'; eye = 'mad'; }
+  if (s === 'strike') { hx = 0; hy = 0; back = (e.back ?? (e.reach || 130) * q) / k; ha = a; mouth = 'open'; eye = 'mad'; }
   if (s === 'slither') { const w = Math.sin(m ? time * 9 : 1) * 2; hx = 2 * Math.cos(a) - Math.sin(a) * w; hy = 2 * Math.sin(a) + Math.cos(a) * w; ha = a; }
   if (s === 'hit') { hx = -14 * d; hy = -24; ha += -0.7 * d; mouth = 'open'; eye = 'hurt'; if (m) hy -= 5 * Math.exp(-t * 6); }
-  return { s, t, m, time, a, k, q, d, hx, hy, ha, mouth, eye };
+  return { s, t, m, time, a, k, q, d, hx, hy, ha, mouth, eye, back };
 }
 function rattleHead(ctx, e, env, G, only) {
   const f = Math.cos(G.ha) < -0.001 ? -1 : 1;
@@ -464,21 +476,22 @@ export function drawRattlespine(ctx, e, env) {
     for (let i = 5; i >= 1; i--) { const p = at(i), o = at(i - 1); seg(ctx, p[0], p[1], Math.atan2(o[1] - p[1], o[0] - p[0]), i, 1 - i * 0.05, fl); }
     rattleHead(ctx, e, env, G); ctx.restore(); return;
   }
-  shadow(ctx, 2, 18, 27, 7);
+  const ox = -Math.cos(a) * G.back, oy = -Math.sin(a) * G.back;   // a strike: the head is the hitbox and goes ahead, the coil stays where it began
+  shadow(ctx, 2 + ox, 18 + oy, 27, 7);
   if (s === 'defeated') {   // shelved: the spines fall into a neat row, the head on top
     for (let i = 0; i < 5; i++) seg(ctx, -22 + i * 11, 12 + (i % 2), i === 4 ? 0.5 : 0, i, 1, fl); turned(ctx, pick(rRattle(), fl), 28, 14, 0.7, 0.8);
     ctx.save(); ctx.translate(-8, -3); ctx.rotate(0.12); put(ctx, pick(rHead('shut', 1), fl)); if (!fl) put(ctx, rEye('x'), REYE[0], REYE[1]); ctx.restore(); ctx.restore(); return;
   }
-  const shake = s === 'warn' && m ? Math.sin(t * 70) * 0.35 : s === 'idle' && m ? Math.sin(time * 3) * 0.08 : 0; turned(ctx, pick(rRattle(), fl), -17 * d, -2, -Math.PI / 2 - 0.35 * d + shake, s === 'warn' ? 1.15 : 0.95);
-  put(ctx, pick(rCoil(), fl));
-  const bx = 0, by = -5, D = Math.hypot(G.hx - bx, G.hy - by), n = Math.max(2, Math.min(12, Math.round(D / 11))), na = Math.atan2(G.hy - by, G.hx - bx);
+  const shake = s === 'warn' && m ? Math.sin(t * 70) * 0.35 : s === 'idle' && m ? Math.sin(time * 3) * 0.08 : 0; turned(ctx, pick(rRattle(), fl), ox - 17 * d, oy - 2, -Math.PI / 2 - 0.35 * d + shake, s === 'warn' ? 1.15 : 0.95);
+  put(ctx, pick(rCoil(), fl), ox, oy);
+  const bx = ox, by = oy - (s === 'strike' ? 0 : 5), D = Math.hypot(G.hx - bx, G.hy - by), n = Math.max(2, Math.min(12, Math.round(D / 11))), na = Math.atan2(G.hy - by, G.hx - bx);
   for (let i = 0; i < n; i++) { const u = (i + 0.35) / n, side = s === 'strike' ? 0 : Math.sin(u * Math.PI) * 5 * d; seg(ctx, mix(bx, G.hx, u) + side, mix(by, G.hy, u), na, i, 0.9, fl); }
   rattleHead(ctx, e, env, G); ctx.restore();
 }
 export function drawRattlespineTell(ctx, e, env) {
-  const G = rattlePose(e, env), { s, t, m, k, a, q, d } = G, W = e.reach || 130; if (s === 'defeated') return;
-  if (s === 'warn') lane(ctx, e.x, e.y, a, 24 * k, W + 14, 12 * k, q);
-  ctx.save(); ctx.translate(e.x, e.y); ctx.scale(k, k); if (s !== 'hit') rattleHead(ctx, e, env, G, s !== 'warn' && s !== 'strike');
+  const G = rattlePose(e, env), { s, t, m, k, a, q, d } = G, W = e.reach || 130; if (s === 'defeated') return; const hot = s === 'warn' || s === 'strike', head = () => { ctx.save(); ctx.translate(e.x, e.y); ctx.scale(k, k); rattleHead(ctx, e, env, G, !hot); ctx.restore(); };
+  if (hot) spare(ctx, env, () => { strip(ctx, e.x, e.y, a, 0, Math.max(0, W - G.back * k), e.half ?? 20 * k, s === 'warn' ? q : 1); head(); }); else if (s !== 'hit') head();
+  ctx.save(); ctx.translate(e.x, e.y); ctx.scale(k, k);
   if (s === 'warn') for (const f of [-1, 1]) for (let i = 0; i < 2; i++) { const o = 13 + i * 6 + (m ? Math.sin(t * 40) * 1.4 : 0); ctx.lineCap = 'round'; for (const [c, w] of [[INK, 5.4], [SIGN.danger, 2.6]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.arc(-20 * d, -16, o, f < 0 ? Math.PI - 0.5 : -0.5, f < 0 ? Math.PI + 0.5 : 0.5); ctx.stroke(); } }   // the rattle, for the ears you may have switched off
   ctx.restore(); if (s === 'warn') bang(ctx, e.x, e.y - 60 * k, 0.95 * k);
 }
@@ -517,13 +530,14 @@ export function drawDustJacket(ctx, e, env) {
 export function drawDustJacketTell(ctx, e, env) {
   const G = jacketPose(e, env), { s, k, q } = G; if (s === 'defeated') return;
   if (!e.flash) { ctx.save(); jFrame(ctx, e, G); jFace(ctx, e, env, G); ctx.restore(); }
-  if (s === 'warn') { const D = e.range || 90; ring(ctx, e.x, e.y + 8 * k, D, INK, 5); ctx.setLineDash([10, 8]); ring(ctx, e.x, e.y + 8 * k, D, SIGN.danger, 3); ctx.setLineDash([]); ctx.globalAlpha = 0.14; fillEll(ctx, e.x, e.y + 8 * k, D * q, D * q, SIGN.danger); ctx.globalAlpha = 1; bang(ctx, e.x, e.y - 74 * k, 0.95 * k); }
+  if (s === 'warn') spare(ctx, env, () => { const D = e.range || 70; ring(ctx, e.x, e.y, D, INK, 5); ctx.setLineDash([10, 8]); ring(ctx, e.x, e.y, D, SIGN.haze, 3); ctx.setLineDash([]); ctx.globalAlpha = 0.16; fillEll(ctx, e.x, e.y, D * q, D * q, SIGN.haze); ctx.globalAlpha = 1; });   // dust hides, it does not hurt: never red
+  if (s === 'warn') bang(ctx, e.x, e.y - 74 * k, 0.95 * k);
 }
 const puff = (i) => spr(`wj|puff${i}`, 42, (g) => { const c = ['#8f9486', '#7f877c', '#9ea294'][i]; for (let j = 0; j < 7; j++) { const a = j * 0.9 + i, D = j ? 17 : 0; fillEll(g, Math.cos(a) * D, Math.sin(a) * D, 20, 18, dark(c, 0.2)); } for (let j = 0; j < 7; j++) { const a = j * 0.9 + i, D = j ? 16 : 0; fillEll(g, Math.cos(a) * D - 1.6, Math.sin(a) * D - 2.4, 17.6, 15.6, c); } g.strokeStyle = light(c, 0.28); g.lineWidth = 2; for (const [x, y] of [[-14, -14], [8, -16], [-4, 6]]) { g.beginPath(); g.arc(x, y, 9, 3.3, 5.2); g.stroke(); } });
 /** Dust hides outlines: 9 puffs, 88% solid in the middle of its life. Draw it after the enemies and before hazards, books and the player. */
 export function drawDustCloud(ctx, o, env) {
-  const q = clamp01(o.k ?? 0.3), D = o.R || 90, m = env.motion, sd = o.seed || 0, a0 = 0.88 * (q > 0.65 ? 1 - (q - 0.65) / 0.35 : 1); if (a0 <= 0) return;
-  ctx.globalAlpha = a0; const open = m ? ease(clamp01(q * 6)) : 1;
+  const q = clamp01(o.k ?? 0.3), D = o.R || 90, m = env.motion, sd = o.seed || 0, f0 = o.fadeAt ?? 0.65, a0 = 0.88 * (q > f0 ? 1 - (q - f0) / (1 - f0) : 1); if (a0 <= 0) return;
+  ctx.globalAlpha = a0; const open = o.open ?? (m ? ease(clamp01(q * 6)) : 1);
   for (let i = 0; i < 9; i++) { const a = i * 2.4 + sd, r = i ? D * 0.62 * Math.sqrt(i / 8) * open : 0, w = m ? Math.sin(env.time * 1.3 + i) * 3 : 0; put(ctx, puff(i % 3), o.x + Math.cos(a) * r + w, o.y + Math.sin(a) * r * 0.86, (D / 84) * (0.55 + 0.45 * open)); }
   ctx.globalAlpha = 1;
 }
@@ -569,7 +583,8 @@ export function drawVulture(ctx, e, env) {
 export function drawVultureTell(ctx, e, env) {
   const G = vPose(e, env), { s, k, h, tilt } = G, q = clamp01(e.k ?? (e.t || 0) * 2); if (s === 'defeated') return;
   if (!e.flash) { ctx.save(); ctx.translate(e.x, e.y - h); ctx.scale(k, k); ctx.rotate(tilt); ctx.globalAlpha = s === 'warn' || s === 'dive' ? 1 : 0.8; vFace(ctx, e, env, G, true); ctx.globalAlpha = 1; if (s === 'flee') put(ctx, loot(), 0, 28); ctx.restore(); }
-  if (s === 'warn') { ring(ctx, e.x, e.y, mix(42, 20, env.motion ? q : 0.6) * k, INK, 6); ring(ctx, e.x, e.y, mix(42, 20, env.motion ? q : 0.6) * k, SIGN.danger, 3.4); fillEll(ctx, e.x, e.y, 5 * k, 5 * k, SIGN.danger); bang(ctx, e.x + 30 * k, e.y - h - 26 * k, 0.9 * k); }
+  if (s === 'warn' || s === 'dive') { const x = e.tx ?? e.x, y = e.ty ?? e.y, w = s === 'warn' ? mix(42, 20, env.motion ? q : 0.6) * k : 20 * k; if (q < 0.5 || s === 'warn') for (const [c, z] of [[INK, 6], [SIGN.edge, 3.4]]) ring(ctx, x, y, w, c, z); }   // round the coin it is after: it steals, it does not hurt
+  if (s === 'warn') bang(ctx, e.x + 30 * k, e.y - h - 26 * k, 0.9 * k);
   if (s === 'dive') { ctx.lineCap = 'round'; for (const x of [-9, 9]) stroke(ctx, [[e.x + x * k, e.y - h - 34 * k], [e.x + x * k, e.y - h - 56 * k]], SIGN.danger, 3 * k); }
 }
 
@@ -626,7 +641,7 @@ export function drawDrawButton(ctx, x, y, r, o, env) {
 const wedge = (on) => sprAt(`wd|wedge${on}`, 13, 0, 0, (g) => tPoly(g, [[-9, -8], [8, 0], [-9, 8]], on ? '#ffffff' : SIGN.mint, undefined, 4));
 /** Shape, not only colour: far = a thin ring and a target in four pieces; now = one solid, thick ring with four wedges locked across it (a short extra-thick snap; without movement it is simply thick); late = a thin broken red ring. */
 export function drawDuelRing(ctx, o, env) {
-  const { x, y } = o, m0 = env.motion, hit = o.hit || 46, band = o.band || 9, r = Math.max(2, o.r ?? hit), now = !o.stutter && Math.abs(r - hit) <= band, late = r < hit - band, t = o.t || 0, m = env.motion;
+  const { x, y } = o, m0 = env.motion, hit = o.hit || 46, band = o.band || 9, r = Math.max(2, o.r ?? hit), now = o.now ?? (!o.stutter && Math.abs(r - hit) <= band), late = !now && r < hit - band, t = o.t || 0, m = env.motion;
   const snap = now ? (m0 ? 16 * Math.exp(-(o.nowT ?? 0.1) * 12) + 3 : 9) : 0;
   if (now) { ring(ctx, x, y, hit, INK, band * 2 + 8 + snap); ring(ctx, x, y, hit, SIGN.teal, band * 2 + 3 + snap); ring(ctx, x, y, hit, '#ffffff', band * 2 - 3 + snap); }
   else for (const [c, w] of [['rgba(8,18,18,0.5)', band * 2 + 5], [late ? 'rgba(255,77,94,0.4)' : 'rgba(143,240,220,0.34)', band * 2]]) for (let i = 0; i < 4; i++) { ctx.lineCap = 'butt'; ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.arc(x, y, hit, (i - 0.5) * TAU / 4 + TAU / 8 - 0.5, (i - 0.5) * TAU / 4 + TAU / 8 + 0.5); ctx.stroke(); }   // four pieces with gaps where the wedges will lock in

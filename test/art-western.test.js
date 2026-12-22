@@ -102,7 +102,7 @@ test('with movement off the clean draw has no streaks and nothing moves, but gon
 });
 
 test('every attack warning paints more than the calm pose', () => {
-  for (const [draw, warns] of [[W.drawFastestPenTell, ['warnFan', 'warnBlot', 'warnLasso']], [W.drawTumblepageTell, ['warn']], [W.drawRattlespineTell, ['warn']], [W.drawDustJacketTell, ['warn']], [W.drawVultureTell, ['warn']]]) { const n = (state) => paint((c) => draw(c, { x: 0, y: 0, state, t: 0.3, k: 0.5, facing: 0 }, ENVS[1])); for (const w of warns) { assert.ok(n(w).length > n('idle').length, w); assert.ok(n(w).includes('#ff4d5e') || w === 'warnBlot', w); } }
+  for (const [draw, warns] of [[W.drawFastestPenTell, ['warnFan', 'warnBlot', 'warnLasso']], [W.drawTumblepageTell, ['warn']], [W.drawRattlespineTell, ['warn']], [W.drawDustJacketTell, ['warn']], [W.drawVultureTell, ['warn']]]) { const n = (state) => paint((c) => draw(c, { x: 0, y: 0, state, t: 0.3, k: 0.5, facing: 0 }, ENVS[1])); for (const w of warns) { assert.ok(n(w).length > n('idle').length, w); assert.equal(n(w).includes('#ff4d5e'), draw !== W.drawDustJacketTell && draw !== W.drawVultureTell, `${w}: red is for what hurts; dust hides and the vulture steals`); } }
 });
 
 test('cover, spine and all five chapters draw, alone and through the bookshelf', () => {

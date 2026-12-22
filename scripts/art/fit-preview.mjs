@@ -21,6 +21,10 @@ import * as QO from '../../src/quiet-one.js';
 import * as HE from '../../src/horror-enemies.js';
 import * as HA from '../../src/art/horror.js';
 import * as HF from '../../src/fit/horror.js';
+import * as DU from '../../src/duel.js';
+import * as WE from '../../src/western-enemies.js';
+import * as WA from '../../src/art/western.js';
+import * as WF from '../../src/fit/western.js';
 
 const IN_BROWSER = typeof window !== 'undefined', CELL = 30, DT = 1 / 60, REACT = 0.45;
 
@@ -192,6 +196,59 @@ BOOKS.horror = {
   ],
 };
 
+/** Force the pen's next attack. */
+const next = (i) => (s) => { if (s.pen.state !== 'idle') { s.pen.state = 'idle'; } s.pen.i = i; s.pen.left = 0.05; s.R.player.x = s.boss.x + 110; s.R.player.y = s.boss.y + 120; };
+const near = (kind, d) => (s) => { const f = s.R.foes.find((q) => q.kind === kind && q.hp > 0), p = s.R.player; if (f) for (let k = 0; k < 24; k++) { const x = p.x + Math.cos(k) * d, y = p.y + Math.sin(k) * d; if (s.R.free(x, y) && s.R.sees(p, { x, y })) { f.m.x = x; f.m.y = y; break; } } };
+BOOKS.western = {
+  name: '4 The Western', rooms: [0, 1],
+  make(n, go) {
+    const seed = 41 + n + go * 10, R = new Room(seed, n ? 'open' : 'scatter', WA.WESTERN_THEME, { hue: WA.WESTERN_WING.floorHue }), P = R.player, clouds = [], coins = [], wind = WE.newWind(R.rng), Z = 844 / R.W, hit = n ? 88 : 46;
+    const H = { tumble: [WF.fitTumble, WA.drawTumblepage, WA.drawTumblepageTell], rattler: [WF.fitRattler, WA.drawRattlespine, WA.drawRattlespineTell], dust: [WF.fitDust, WA.drawDustJacket, WA.drawDustJacketTell], vulture: [WF.fitVulture, WA.drawVulture, WA.drawVultureTell] }, D = WE.WESTERN_DEF;
+    const put = (kind, x, y, hp) => R.add({ id: R.foes.length, x, y, r: D[kind].r }, { kind, fit: H[kind][0], draw: H[kind][1], tell: H[kind][2] }, hp * 3); for (const [k, c] of n ? [['tumble', 3]] : [['tumble', 3], ['rattler', 2], ['dust', 2], ['vulture', 1]]) for (let i = 0; i < c; i++) { const a = R.spot(200); put(k, a.x, a.y, D[k].hp); }
+    for (let i = 0; i < 8; i++) { const a = R.spot(60); coins.push({ id: i, x: a.x, y: a.y, value: 1 }); }
+    const boss = n ? { x: R.W / 2, y: R.H * 0.38, r: 34, hp: 100, wince: 9 } : null, pen = WE.newPen(), fig = figure(), duel = DU.createDuel(seed, n ? 5 : 2), live = []; DU.startRoom(duel, { boss: !!n }); duel.autoAt = 3; if (boss) P.y = R.H * 0.75;
+    let v = DU.view(duel), slinger = null, frozen = false, r0 = 130, hand = null, react = 0; const sf = figure(), o = { bell: {}, ring: {}, hand: {}, btn: {}, res: {}, vol: {} }, hits = [], btn = { x: 844 - 105, y: 390 - 46, r: 34 };
+    const duelEnv = () => ({ noise: R.noise, roomT: R.t, enemies: R.foes.filter((f) => f.hp > 0).length + (boss ? 1 : 0), roomFines: 40, nearest: 300, bossHp: boss ? boss.hp / 100 : 1, player: P, targets: [...R.foes.filter((f) => f.hp > 0).map((f) => ({ id: f.m.id, x: f.m.x, y: f.m.y, gunslinger: f === slinger })), ...(boss ? [{ id: 'boss', x: boss.x, y: boss.y, boss: true }] : []), ...(slinger && !R.foes.includes(slinger) ? [{ id: 'g', x: slinger.m.x, y: slinger.m.y, gunslinger: true }] : [])] });
+    const event = (e) => {
+      if (e.type === 'freeze') frozen = true; if (e.type === 'unfreeze') frozen = false; if (e.type === 'duelStart') R.holdFire = true; if (e.type === 'throwsOn') R.holdFire = false;
+      if (e.type === 'stepOut') { let g = boss; if (!boss) { const a = R.spot(200, 24, 330); slinger = { m: { x: clamp(a.x, 260, R.W - 420), y: clamp(a.y, 150, R.H - 150), r: 15 } }; g = slinger.m; } const L = WA.duelLayout(844, 390, { x: g.x * Z, y: g.y * Z }, hit * Z, btn, { x: P.x * Z, y: P.y * Z }); r0 = L.r0 / Z; hand = L.hand; }
+      if (e.type === 'shot') { hits.push({ x: e.x, y: e.y, r: 18, angle: Math.atan2(e.y - P.y, e.x - P.x), t: 0, n: e.n, hero: P, last: e.last, boss: e.boss }); const f = R.foes[e.id]; if (f) f.hp = 0; if (e.boss) boss.hp -= 12; }
+    };
+    const danger = (q) => R.foes.some(({ kind, m, hp }) => kind === 'rattler' && hp > 0 && (m.state === 'warn' || m.state === 'strike') && WF.lassoHits({ x: m.lx, y: m.ly, aim: m.facing, len: m.reach, width: 30 }, q)) || !!(boss && pen.since > REACT * !/^(fan|blot|lasso)$/.test(pen.state) && ((/lasso/i.test(pen.state) && WF.lassoHits({ x: boss.x, y: boss.y, aim: pen.facing, len: pen.range, width: 34 }, q)) || (/blot/i.test(pen.state) && Math.hypot(q.x - pen.tx, q.y - pen.ty) < 62)));
+    return {
+      R, boss, pen, duel, get v() { return v; }, step(dt) {
+        R.noise = 0.65; const T = R.foes.filter((f) => f.hp > 0 && WE.aimable(clouds, f.m, P)).map((f) => ({ x: f.m.x, y: f.m.y, r: f.m.r, take: (d) => { f.hp -= d; f.wince = 0; } })); if (boss) T.push({ x: boss.x, y: boss.y, r: boss.r, take: () => { boss.hp = Math.max(boss.hp - 0.35, DU.bossFloor(duel) * 100, 1); boss.wince = 0; } });
+        if (v.state === 'volley' || slinger || (boss && DU.holdsRoom(duel))) { const h = { x: P.x, y: P.y }; R.play(dt, T, () => false); P.x = h.x; P.y = h.y; } else R.play(dt, T, danger);
+        const e = duelEnv(); DU.step(duel, dt, e).forEach(event); v = DU.view(duel); if (v.state === 'now' && (react += dt) > 0.14) { DU.tap(duel, 0, e).events.forEach(event); react = 0; v = DU.view(duel); } if (v.state === 'result' && v.k > 0.95) slinger = null; for (const h of hits) h.t += dt; while (hits.length && hits[0].t > 1.4) hits.shift();
+        const W = WE.windAt(wind, R.t);
+        if (!frozen) for (const f of R.foes) if (f.hp > 0) {
+          const m = f.m, sp = D[f.kind].speed, go = (x, y) => { if (R.free(m.x + x + Math.sign(x) * m.r, m.y)) m.x += x; else if (f.kind === 'tumble') WE.tumbleBounce(m, -Math.sign(x), 0); if (R.free(m.x, m.y + y + Math.sign(y) * m.r)) m.y += y; else if (f.kind === 'tumble') WE.tumbleBounce(m, 0, -Math.sign(y)); };
+          if (f.kind === 'tumble') { const q = WE.tumbleStep(m, dt, { wind: W, speed: sp }); go(q.mx, q.my); } else if (f.kind === 'rattler') { const q = WE.rattlerStep(m, dt, { player: P, speed: sp, rng: R.rng }); go(q.mx, q.my); } else if (f.kind === 'dust') { const q = WE.dustStep(m, dt, { player: P, speed: sp, rng: R.rng }); go(q.mx, q.my); if (q.cloud) WE.addCloud(clouds, q.cloud.x, q.cloud.y); }
+          else { const q = WE.vultureStep(m, dt, { player: P, coins, rng: R.rng }); if (q.take !== null) coins.splice(coins.findIndex((c) => c.id === q.take), 1); } if (f.kind !== 'vulture' && Math.hypot(m.x - P.x, m.y - P.y) < m.r + P.r - 3) R.hit(f.kind);
+        }
+        WE.cloudsStep(clouds, frozen ? 0 : dt); for (const c of clouds) c.fig ||= {}; for (const f of R.foes) { if (!f.m.state) continue; f.fit(f.m, f.fig, P); R.over(f, dt); } for (const c of clouds) WF.fitDustCloud(c, c.fig);
+        if (boss) { boss.wince += dt; boss.flash = boss.wince < 0.06; for (const q of WE.penStep(pen, dt, { x: boss.x, y: boss.y, player: P, hold: DU.holdsRoom(duel) || DU.duelPending(duel, e) })) { if (q.type === 'shot') R.shoot([{ x: boss.x, y: boss.y, vx: Math.cos(q.angle) * q.speed, vy: Math.sin(q.angle) * q.speed }], { by: 'pen' }); if (q.type === 'lasso' || q.type === 'blot') live.push({ ...q, t: 0 }); } for (const l of live) { l.t += dt; if ((l.type === 'lasso' ? WF.lassoHits : WF.blotHits)(l, P)) R.hit(l.type); } while (live.length && live[0].t > live[0].live) live.shift(); WF.fitPen(pen, boss, fig, P, v, duel); if (v.figure !== 'idle') fig.facing = Math.atan2(P.y - boss.y, P.x - boss.x); }
+        if (slinger) { WF.fitDuelist(duel, v, slinger.m, sf); sf.facing = Math.atan2(P.y - slinger.m.y, P.x - slinger.m.x); } if (!frozen) R.stepPages(dt);
+      },
+      under(ctx) { for (const c of coins) { ctx.fillStyle = '#ffcf4a'; ctx.beginPath(); ctx.arc(c.x, c.y, 6, 0, TAU); ctx.fill(); } },
+      figures(ctx, env2) { if (boss) WA.drawFastestPen(ctx, fig, env2); R.drawFigures(ctx, frozen ? { ...env2, motion: false } : env2, 'draw'); if (slinger) WA.drawGunslinger(ctx, sf, env2); for (const c of clouds) WA.drawDustCloud(ctx, c.fig, env2); },
+      tells(ctx, env2) {
+        const css = (fn) => { ctx.save(); ctx.scale(1 / Z, 1 / Z); fn(); ctx.restore(); }, g = boss || slinger?.m; css(() => { const k = WF.edges(v); if (k) WA.drawEdges(ctx, 844, 390, k, env2); });
+        if (boss) WA.drawFastestPenTell(ctx, fig, env2); R.drawFigures(ctx, frozen ? { ...env2, motion: false } : env2, 'tell'); if (slinger) WA.drawGunslingerTell(ctx, sf, env2);
+        if (g) { const r = WF.fitRing(duel, v, g.x, g.y, hit, r0, o.ring); if (r) WA.drawDuelRing(ctx, r, env2); } const q = WF.fitVolley(v, P, o.vol); if (q) { WA.drawFanHand(ctx, q.hand, env2); if (q.shot) WA.drawFanShot(ctx, q.shot, env2); }
+        for (const h of hits) if (h.last) WA.drawSlam(ctx, { ...h, k: h.t / 1.2, r: h.boss ? 34 : 18 }, env2); else WA.drawFanHit(ctx, { ...h, k: h.t / 1.4 }, env2); if (q) WA.drawFanCount(ctx, P.x + 60, P.y - 50, q.count, env2);
+        css(() => { const b = WF.fitBell(duel, v, o.bell); if (b) { WA.drawBell(ctx, 422, 0, { ...b, s: 1 }, env2); } const h = WF.fitHand(duel, v, o.hand); if (h && hand && v.state !== 'volley' && v.state !== 'result') WA.drawHandClose(ctx, hand.x, hand.y, hand.w, hand.h, h, env2); const d = WF.fitButton(duel, v, o.btn); if (d) WA.drawDrawButton(ctx, btn.x, btn.y, btn.r, d, env2); const z = WF.fitResult(duel, v, o.res); if (z) WA.drawDuelResult(ctx, 422, 60, z, env2); });
+      },
+    };
+  },
+  shots: [
+    ['vulture picks a coin', 0, foe('vulture', 'warn', 0.6)], ['rattlespine warns', 0, foe('rattler', 'warn', 0.6), near('rattler', 95)], ['rattlespine strikes', 0, foe('rattler', 'strike', 0.4)], ['dust jacket warns', 0, foe('dust', 'warn', 0.6), near('dust', 110)], ['dust hides', 0, foe('dust', 'idle', 0.5)],
+    ['the bell', 1, (s) => s.v.state === 'toll' && s.v.toll === 2 && s.v.k > 0.4, (s) => { s.boss.hp = 75; }], ['the ring closes', 1, (s) => s.v.state === 'ring' && s.v.k > 0.6], ['now', 1, (s) => s.v.state === 'now' && s.v.k > 0.3], ['fanning', 1, (s) => s.v.state === 'volley' && s.v.volley.n >= 2], ['clean', 1, (s) => s.v.state === 'result' && s.v.k > 0.3],
+    ['fan warning', 1, (s) => s.pen.state === 'warnFan' && s.pen.k > 0.6, next(0)], ['fan', 1, (s) => s.pen.state === 'fan' && s.pen.shot === 3], ['lasso warning', 1, (s) => s.pen.state === 'warnLasso' && s.pen.k > 0.6, next(1)], ['lasso', 1, (s) => s.pen.state === 'lasso' && s.pen.k > 0.2], ['blot warning', 1, (s) => s.pen.state === 'warnBlot' && s.pen.k > 0.8, next(2)], ['blot', 1, (s) => s.pen.state === 'blot' && s.pen.k > 0.2],
+    ['saloon duel, bluff', 0, (s) => s.v.ring?.broken, (s) => { s.duel.state === 'over' && Object.assign(s.duel, { state: 'idle', done: 0, autoAt: 0, lastBluff: false }); s.duel.cfg.bluff = 1; }],
+  ],
+};
+
 // ======================================================================
 // Browser half
 // ======================================================================
@@ -199,7 +256,7 @@ const NAMES = () => Object.keys(BOOKS);
 /** One frame in the game's order: floor, decals, figures, player, dark, tells. */
 function frame(cv, s) {
   const ctx = cv.getContext('2d'), R = s.R, z = cv.width / R.W, env = R.env(); R.bg ||= background(R); ctx.setTransform(z, 0, 0, z, 0, 0); ctx.globalAlpha = 1; ctx.lineJoin = ctx.lineCap = 'round';
-  ctx.drawImage(R.bg, 0, 0, R.W, R.H); s.under?.(ctx, env); s.figures(ctx, env); for (const b of R.books) book(ctx, b); hero(ctx, R); if (!s.bright) lights(ctx, R, s.boss && !s.boss.dead ? s.boss : null); s.tells(ctx, env); R.drawPages(ctx);
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cv.width / z, cv.height / z); ctx.drawImage(R.bg, 0, 0, R.W, R.H); s.under?.(ctx, env); s.figures(ctx, env); for (const b of R.books) book(ctx, b); hero(ctx, R); if (!s.bright) lights(ctx, R, s.boss && !s.boss.dead ? s.boss : null); s.tells(ctx, env); R.drawPages(ctx);
 }
 if (IN_BROWSER) {
   /** Play until each moment comes (at most 150 s each room), and return { name: png data url }. */

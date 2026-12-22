@@ -22,3 +22,5 @@ export function pose(f, m, state, t = m.t, k = m.k) {
 }
 /** The game's own moments, which the rules do not have: 'hit' (the white flash and wince) and 'defeated'. Call after the fit. t = seconds since, dur = how long it lasts. */
 export function override(f, state, t, dur = 0.5) { f.state = state; f.t = t; f.k = Math.min(1, t / dur); return f; }
+/** How close the player's middle must come to a monster's to be hurt by its body (enemies.js: both radii, less 3). */
+export const contact = (m, p) => m.r + (p?.r ?? PLAYER_R) - 3;
