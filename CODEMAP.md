@@ -80,7 +80,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/librarians.js` | 400 | The playable librarians: courier (today's, unchanged), the Cat, the Janitor, the Archivist and the Deputy. Pure rules (no DOM), unit-tested in |
 | `src/looks-live.js` | 156 | The build looks in play: which look leads, and where its hits, stains, paths and tears are. Drawing state only: nothing here |
 | `src/main.js` | 1911 | OVERDUE! — Night Shift at the Meme Library |
-| `src/mechanic-duel.js` | 451 | Book 4, The Western as a mechanic (src/mechanics.js): the four monsters here, the quick-draw duel below them. |
+| `src/mechanic-duel.js` | 452 | Book 4, The Western as a mechanic (src/mechanics.js): the four monsters here, the quick-draw duel below them. |
 | `src/mechanic-harbour.js` | 30 | Wing 15's harbour as a mechanic (src/mechanics.js): the Harbourmaster's tells, under the pages and the lights. The boss itself is in src/bosses.js. |
 | `src/mechanic-noise-tide.js` | 77 | The Sunken Stacks' noise tide as a mechanic (src/mechanics.js). Rules: src/noise-tide.js. Art: src/art/sunken.js. Joined by src/fit/bosses.js. |
 | `src/mechanic-quiet-one.js` | 210 | Book 3, The Horror: The Quiet One and the floor monsters as a mechanic (src/mechanics.js). The rules are in src/quiet-one.js and |
@@ -210,7 +210,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/runlog.test.js` | 70 | Run log (v1.14.0): record build, ring buffer, Share stats code. Pure rules, no DOM. |
 | `test/shelf.test.js` | 76 | The bookshelf art (src/art/shelf.js): every draw function runs for every state on a stub canvas; layouts fit and tap targets are big enough. |
 | `test/status.test.js` | 200 | Status effects (v1.15.0 part A): freeze rule, boss immunity, chain rule, proc scaling, ink/chill/zap maths. Pure, no DOM. |
-| `test/story-meta.test.js` | 445 | Story wings (C) + late-fee Renovations (A): pure rules, no DOM. |
+| `test/story-meta.test.js` | 450 | Story wings (C) + late-fee Renovations (A): pure rules, no DOM. |
 | `test/sunken-play.test.js` | 60 | The Sunken Stacks in play (books stage 5): the tide in every room of its five main chapters, on phone, tall and iPad screens. |
 | `test/tide.test.js` | 87 | v1.30.0: wing 17's rising tide (pure schedule + flood mask) and wing 18's hull room shape. |
 | `test/torn-pages.test.js` | 52 | Torn pages (src/torn-pages.js): the table, when a page comes out, where it lands. |
@@ -437,7 +437,7 @@ lead:14 · s:15 · pool:18 · flights:22 · clearLooks:25 · syncLook:28 · is:3
 
 ## src/mechanic-duel.js
 
-COIN:21 · art:22 · still:23 · roomSeed:26 · artEnv:27 · FIT:30 · rules:34 · STEP:40 · HIT:88 · fighting:93 · gunDown:94 · duelRunning:96 · screen:99 · layoutAt:112 · findSpot:115 · duelEnv:128 · leave:141 · stepOut:148 · clearShots:161 · beat:163 · ON:165 · handle:213 · padHeld:222 · isHeld:223 · pressShhh:225 · stepPress:233 · stepShot:244 · stepDuel:254 · slingerPose:271 · O:278 · drawWorld:281 · spotlight:312 · drawShot:320 · drawHud:328 · drawCall:351 · duelRoom:360 · dropCoin:363 · collect:365 · payCoins:368 · stepRoom:375 · coinDot:384 · drawFloor:391 · drawOver:403 · paintFloor:409 · newRoom:414
+COIN:21 · art:22 · still:23 · roomSeed:26 · artEnv:27 · FIT:30 · rules:34 · STEP:40 · HIT:88 · fighting:93 · gunDown:94 · duelRunning:96 · screen:99 · layoutAt:112 · findSpot:115 · duelEnv:128 · leave:141 · stepOut:148 · clearShots:161 · beat:163 · ON:165 · handle:213 · padHeld:222 · isHeld:223 · pressShhh:225 · stepPress:233 · stepShot:244 · stepDuel:254 · slingerPose:272 · O:279 · drawWorld:282 · spotlight:313 · drawShot:321 · drawHud:329 · drawCall:352 · duelRoom:361 · dropCoin:364 · collect:366 · payCoins:369 · stepRoom:376 · coinDot:385 · drawFloor:392 · drawOver:404 · paintFloor:410 · newRoom:415
 
 ## src/mechanic-harbour.js
 
@@ -1518,33 +1518,33 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 ## test/story-meta.test.js
 
 - 7: every room is harder than the one before it, in every wing
-- 37: all seven books: threat rises chapter by chapter and ending by ending; past wing 18 only health climbs, evenly, from 2.6x to 3x
-- 53: built books: speed, health, budget and boss never ease off from one chapter (or book ending) to the next
-- 69: v1.20.0 wing 16 (The Reservoir): every room beats the one before it
-- 75: v1.30.0 wings 17 (The Floodgates) and 18 (The Wreck): every room beats the one before it
-- 85: chapters unlock by books: each main chapter opens the next, chapter 5 opens the next book; a loss or a lost chapter opens nothing
-- 98: v1.29 save that cleared wing 16 (unlocked: 16, no wing 17 data): loads, repairs to wing 17 open, keeps everything else; the next clear unlocks 18
-- 113: wing 17 floods (rooms keep water), wing 18 uses the hull shape in at least 3 of 9 rooms, and no earlier wing does
-- 125: Act II: 9 rooms, elite at 5, boss at 9; wing 11 beats wing 10 at every position, rooms 8-9 beat wing 10\
-- 151: wing 1 plays like the opening of endless (mapped onto the old curve); room 4 is elite and room 7 a boss
-- 174: roomGoal: never room 1, the elite or the boss room; capped per wing; deterministic; most wings have one
-- 191: a Survive room is never easier than the same room played plain, and its spawns fill the whole timer
-- 214: Survive rooms build up: every spawn lands well before the buzzer and the budget arrives in a rising crescendo
-- 237: fines: a full 7-room wing pays within 10% of the old 10-room wing, elite and boss stay the biggest
-- 247: fines: an Act II wing keeps Act II\
-- 258: an old 10-room save loads safely: best clamps to 7, wing 1 stays cleared, wing 2 stays unlocked
-- 265: composeWave without story options is unchanged (endless runs stay reproducible)
-- 275: story layouts are fixed per room and every room is connected
-- 290: Renovation costs rise with level and every stat stays finite at max
-- 305: Renovation cards show now -> next, "Now: none" at level 0 and "Maxed" at the top (v1.16.3)
-- 323: buying spends fines, refuses when broke or maxed
-- 335: runs bank fines, unlock the next wing once, and saves repair themselves
-- 361: a lost wing-1 run that dies in the room after the elite room still affords the cheapest Renovation
-- 370: every wing has room shapes; elite and boss rooms are open; shapes do not repeat back to back
-- 387: even the worst door route (cheapest door every time) still affords the cheapest Renovation by the room after the elite room
-- 412: every wing has an intro, taunt and cleared line, each 1-80 characters
-- 419: saves: an Act II best of 7 (the 1.16.0 boss) stays cleared with wing 12 unlocked; best clamps per wing (7 in Act I, 9 in Act II)
-- 436: v1.28.1 late ramp: wings 1-2 HP unchanged, wing 7+ HP higher than v1.28.0
+- 42: all seven books: threat rises chapter by chapter and ending by ending; past wing 18 only health climbs, evenly, from 2.6x to 3x
+- 58: built books: speed, health, budget and boss never ease off from one chapter (or book ending) to the next
+- 74: v1.20.0 wing 16 (The Reservoir): every room beats the one before it
+- 80: v1.30.0 wings 17 (The Floodgates) and 18 (The Wreck): every room beats the one before it
+- 90: chapters unlock by books: each main chapter opens the next, chapter 5 opens the next book; a loss or a lost chapter opens nothing
+- 103: v1.29 save that cleared wing 16 (unlocked: 16, no wing 17 data): loads, repairs to wing 17 open, keeps everything else; the next clear unlocks 18
+- 118: wing 17 floods (rooms keep water), wing 18 uses the hull shape in at least 3 of 9 rooms, and no earlier wing does
+- 130: Act II: 9 rooms, elite at 5, boss at 9; wing 11 beats wing 10 at every position, rooms 8-9 beat wing 10\
+- 156: wing 1 plays like the opening of endless (mapped onto the old curve); room 4 is elite and room 7 a boss
+- 179: roomGoal: never room 1, the elite or the boss room; capped per wing; deterministic; most wings have one
+- 196: a Survive room is never easier than the same room played plain, and its spawns fill the whole timer
+- 219: Survive rooms build up: every spawn lands well before the buzzer and the budget arrives in a rising crescendo
+- 242: fines: a full 7-room wing pays within 10% of the old 10-room wing, elite and boss stay the biggest
+- 252: fines: an Act II wing keeps Act II\
+- 263: an old 10-room save loads safely: best clamps to 7, wing 1 stays cleared, wing 2 stays unlocked
+- 270: composeWave without story options is unchanged (endless runs stay reproducible)
+- 280: story layouts are fixed per room and every room is connected
+- 295: Renovation costs rise with level and every stat stays finite at max
+- 310: Renovation cards show now -> next, "Now: none" at level 0 and "Maxed" at the top (v1.16.3)
+- 328: buying spends fines, refuses when broke or maxed
+- 340: runs bank fines, unlock the next wing once, and saves repair themselves
+- 366: a lost wing-1 run that dies in the room after the elite room still affords the cheapest Renovation
+- 375: every wing has room shapes; elite and boss rooms are open; shapes do not repeat back to back
+- 392: even the worst door route (cheapest door every time) still affords the cheapest Renovation by the room after the elite room
+- 417: every wing has an intro, taunt and cleared line, each 1-80 characters
+- 424: saves: an Act II best of 7 (the 1.16.0 boss) stays cleared with wing 12 unlocked; best clamps per wing (7 in Act I, 9 in Act II)
+- 441: v1.28.1 late ramp: wings 1-2 HP unchanged, wing 7+ HP higher than v1.28.0
 
 ## test/sunken-play.test.js
 

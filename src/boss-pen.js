@@ -14,7 +14,7 @@ import { setHazPat, shootHazard } from './hazards.js';
 import { burst } from './effects.js';
 import { sim } from './sim.js';
 
-export const PEN_BOSS = { r: 34, contact: 22, walk: 55, hp: 1, hurry: [1, 1.25, 1.5] };   // hurry: how much shorter his rests are, by health phase (never a warning)
+export const PEN_BOSS = { r: 34, contact: 22, walk: 55, hp: 2.6, hurry: [1, 1.25, 1.5] };   // hurry: how much shorter his rests are, by health phase (never a warning)
 const art = { time: 0, motion: true, look: player };
 const env = () => { art.time = game.time; art.motion = settings.motion; return art; };
 /** He keeps to the middle of the room, so a duel with him always fits on the screen. */

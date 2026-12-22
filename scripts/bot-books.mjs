@@ -66,5 +66,45 @@ export function playSunken(o, mv, mem, { loud = false } = {}) {
   return mv;
 }
 
-const PLAY = { nightshift: playNightShift, sunken: playSunken };
+const gauss = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
+
+/**
+ * The Western. Draws 0.25 s (plus a normal spread) after the hand drops; `careless` '1' never draws in half the duels, 'never' in none,
+ * 'off' takes the duels out (to measure what they are worth). Never taps before that
+ * (a player who watches the hand). Calls Wanted's duels in a crowd at Rowdy, dashes their shot, and walks out of The Fastest Pen's line and ink.
+ */
+export function playWestern(o, mv, mem, { careless = '0' } = {}) {
+  const R = o.duel, p = o.player, g = o.game;
+  if (!R?.duel) return mv;
+  if (careless === 'off') R.duel.cfg.duels = false;
+  const d = R.duel, running = ['toll', 'stepOut', 'stare', 'ring', 'now'].includes(d.state);
+  if (d.t && running && mem.t !== d.t) {
+    mem.t = d.t;
+    R.botTap = careless === 'never' || (careless === '1' && Math.random() < 0.5) ? null : d.t.openAt + Math.max(0.15, 0.25 + 0.04 * gauss());
+  }
+  const near = o.enemies.filter((e) => e.type !== 'slinger' && Math.hypot(e.x - p.x, e.y - p.y) < o.stats.shhhRadius * 0.85).length;
+  let want = !running && (o.noisy ? o.shhhReady() && near >= 2 : near >= 4 && p.shhhT <= 0);
+  const call = d.cfg.caller === 'player' && !d.boss && d.state === 'idle' && d.armed && g.noise.n >= 0.6 && g.waveT >= 5 && o.enemies.length >= 4;
+  R.botHold = call || !!R.press;
+  if (call) want = !R.press; else if (R.press) want = false;
+  if (R.shot && R.shot.t > R.shot.flight * 0.4 && p.dashStock > 0) { R.shot.noticed ??= Math.random() < (careless === '0' ? 0.8 : 0.4); if (R.shot.noticed) o.actions.dash = true; }
+  const b = g.boss, s = b?.pen;
+  if (s && (s.state === 'warnLasso' || s.state === 'warnBlot') && s.since >= 0.4) {
+    if (s.state === 'warnBlot') { const x = p.x - s.tx, y = p.y - s.ty; if (Math.hypot(x, y) < s.blot + p.r + 10) mv = unit(x || 1, y); }
+    else {
+      const c = Math.cos(s.facing), n = Math.sin(s.facing), side = (p.y - b.y) * c - (p.x - b.x) * n;
+      if (Math.abs(side) < 14 + p.r + 12) { const k = side >= 0 ? 1 : -1, free = !o.isSolid(p.x - n * k * 50, p.y + c * k * 50); mv = unit(-n * k * (free ? 1 : -1), c * k * (free ? 1 : -1)); }
+    }
+  }
+  // Tumblepages roll with the wind, not at the player: once only a few are left (or the room drags), go and get the nearest.
+  if (!running && !b && (o.enemies.length <= 3 || g.waveT > 60)) {
+    let far = null, fd = 130;
+    for (const e of o.enemies) { const d = Math.hypot(e.x - p.x, e.y - p.y); if (e.type !== 'slinger' && (far ? d < fd : d > fd)) { far = e; fd = d; } }
+    if (far) mv = walkTo(o, far.x, far.y) || mv;
+  }
+  o.actions.shhh = !!want;
+  return mv;
+}
+
+const PLAY = { nightshift: playNightShift, sunken: playSunken, western: playWestern };
 export const playFor = (wing) => PLAY[bookOf(wing)?.id] || null;

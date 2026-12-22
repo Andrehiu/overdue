@@ -253,6 +253,7 @@ function stepShot(dt) {
 
 function stepDuel(dt) {
   stepPress(dt);
+  if (R.botTap != null && R.duel.clock + dt >= R.botTap) { const r = tap(R.duel, R.botTap - R.duel.clock, duelEnv()); R.botTap = null; handle(r.events); }   // the balance bot's draw, judged at its own moment
   handle(duelStep(R.duel, dt, duelEnv()));
   stepShot(dt);
   if (invulnerable(R.duel)) player.inv = Math.max(player.inv, 0.25);
@@ -330,7 +331,7 @@ function drawHud(ctx) {
   if (v.state === 'idle' && !call && !R.res) return;
   const s = screen(), k = canvas.width / s.W;
   ctx.save(); ctx.setTransform(k, 0, 0, k, 0, 0);
-  const dim = edges(v);
+  const dim = edges(v) * (d.plan?.frozen ? 1 : 0.35);   // the crowd still moves (chapters 3 to 5): its attacks must stay visible
   if (dim) ART.drawEdges(ctx, s.W, s.H, dim, env);
   const bell = fitBell(d, v, O.bell);
   if (bell) { bell.s = Math.min(1, s.H / 375); ART.drawBell(ctx, s.W / 2, 0, bell, env); }
@@ -412,7 +413,7 @@ function paintFloor(g) {
 }
 
 function newRoom() {
-  return { duel: null, gun: null, was: null, spot: null, shot: null, press: null, res: null, bounty: null, screen: null, layout: null, holding: false, respite: 0, total: 0, count: 0, bypass: false, botHold: false,
+  return { duel: null, gun: null, was: null, spot: null, shot: null, press: null, res: null, bounty: null, screen: null, layout: null, holding: false, respite: 0, total: 0, count: 0, bypass: false, botHold: false, botTap: null,
     stats: { clean: 0, early: 0, late: 0 }, rings: [], hits: [], t: 0, seq: 1, rng: new Rng(roomSeed('western')), wind: newWind(new Rng(roomSeed('wind'))), clouds: [], coins: [], corpses: [], vultures: new Set(), frozen: false };
 }
 
