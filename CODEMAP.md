@@ -54,7 +54,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/duel.js` | 404 | The Western (book 4): the quick-draw duel. Pure module (no DOM), own seeded random stream, unit-tested in test/duel.test.js. |
 | `src/editions.js` | 166 | Editions (v1.21.0; Hardback, Bound Together and Damp v1.22.0): a twist on an existing enemy, shown by a badge. Story mode only. Pure module (no DOM), unit-tested in test/editions.test.js. |
 | `src/effects.js` | 54 | Effects helpers: shake, lights, floating text, particles, hit feedback. Moved out of main.js unchanged. |
-| `src/enemies.js` | 330 | Enemies: creation, spawning and how each one behaves every step. Moved out of main.js unchanged. |
+| `src/enemies.js` | 331 | Enemies: creation, spawning and how each one behaves every step. Moved out of main.js unchanged. |
 | `src/enemy-art.js` | 618 | Enemy art: every enemy except the boss is drawn here. Look "Blend" (v1.12.0): library characters (own face per type) on their own |
 | `src/events.js` | 68 | Room events (v1.29.0): some story rooms get a twist. Pure module (no DOM), unit-tested in test/events.test.js. |
 | `src/falloff.js` | 15 | v1.19.0 hit falloff: every bounce and every pierce makes that book hit softer, so |
@@ -68,7 +68,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/ink.js` | 385 | The drawn floor (book 7, The Unwritten): the room is blank paper that draws itself around the player, and noise erases it again. |
 | `src/inkmaw.js` | 212 | Old Inkmaw, rules only: the boss of chapter 5 of The Sunken Stacks, a giant eel. Higher water makes him bolder; when the water drops he is |
 | `src/kits.js` | 88 | The Book Bag (v1.18.0): permanent kits bought with fines, packed before a run. Pure module (no DOM), unit-tested. |
-| `src/librarian-live.js` | 50 | The playable librarians in the game: who works tonight, their rules each step, what their events do and how they are drawn. |
+| `src/librarian-live.js` | 100 | The playable librarians in the game: who works tonight, their rules each step, what their events do and how they are drawn. |
 | `src/librarians.js` | 400 | The playable librarians: courier (today's, unchanged), the Cat, the Janitor, the Archivist and the Deputy. Pure rules (no DOM), unit-tested in |
 | `src/looks-live.js` | 159 | The build looks in play: which look leads, and where its hits, stains, paths and tears are. Drawing state only: nothing here |
 | `src/main.js` | 1900 | OVERDUE! — Night Shift at the Meme Library |
@@ -87,7 +87,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/perfmath.js` | 22 | Phone performance meter maths (v1.28.2, ?perf=1). Pure (no DOM), unit-tested in test/perfmath.test.js. |
 | `src/props.js` | 61 | Floor props (v1.26.0): a few dark, desaturated book piles, carts and chairs baked into the cached background. |
 | `src/quiet-one.js` | 340 | The Quiet One (book 3, The Horror): a former librarian with no mouth who hunts by sound and can't be killed. |
-| `src/render.js` | 1075 | Rendering: the background, lighting, every draw* function, the HUD and touch controls. Reads state.js; changes nothing in the game. |
+| `src/render.js` | 1077 | Rendering: the background, lighting, every draw* function, the HUD and touch controls. Reads state.js; changes nothing in the game. |
 | `src/room-events.js` | 106 | Room events (v1.29.0): Late return (a thief runs off with a book) and Book drop (grab golden books). Rules in src/events.js. |
 | `src/runlog.js` | 108 | Run log (v1.14.0): one compact record per finished run, kept on this phone, plus the "Share stats" code. |
 | `src/screens.js` | 561 | DOM screens: menus, settings, Renovations shop, story map, backup codes, leaderboard, game over. |
@@ -299,7 +299,7 @@ shake:6 · addLight:9 · floatText:13 · particle:16 · burst:17 · hitFxSlot:26
 
 ## src/enemies.js
 
-waterHeading:23 · boatDrop:29 · huntSt:42 · ponds:43 · huntDir:44 · STEPS:63 · DEF:127 · hpScaleNow:141 · makeEnemy:142 · pairPoint:165 · updateSpawning:173 · materialise:196 · editionInit:217 · editionTip:225 · move:233 · ghostStat:234 · updateEnemies:235
+waterHeading:24 · boatDrop:30 · huntSt:43 · ponds:44 · huntDir:45 · STEPS:64 · DEF:128 · hpScaleNow:142 · makeEnemy:143 · pairPoint:166 · updateSpawning:174 · materialise:197 · editionInit:218 · editionTip:226 · move:234 · ghostStat:235 · updateEnemies:236
 
 ## src/enemy-art.js
 
@@ -355,7 +355,7 @@ SHELF_PERKS:8 · KITS:13 · kitById:27 · STRAP_COSTS:30 · slotsFor:32 · clean
 
 ## src/librarian-live.js
 
-f:12 · notes:13 · active:14 · note:15 · startRun:18 · roomStart:24 · step:30 · drawBody:40 · drawAbove:47 · ghost:48 · nameOf:49
+f:16 · notes:17 · active:18 · note:19 · startRun:22 · roomStart:28 · step:35 · ON:45 · TURNS:59 · steer:61 · shown:75 · drawFloor:77 · drawTop:83 · covered:88 · drawBody:90 · drawAbove:97 · ghost:98 · nameOf:99
 
 ## src/librarians.js
 
@@ -443,9 +443,9 @@ QUIET:15 · SOUND:46 · QUIET_STATES:49 · MOVING:50 · noiseTier:52 · BODY:55 
 
 - **Background and lighting** (30–368): buildBackground:35 · drawSconce:139 · drawBracket:158 · drawFlagstones:174 · drawMast:192 · drawDeck:204 · drawHullRail:221 · drawWater:235 · waterTile:247 · drawWaterLive:248 · lampPositions:287 · resetLights:294 · lightSprite:305 · glowCache:311 · glowSprite:312 · renderLights:322
 - **The frame: render() draws one frame, then the things it draws** (369–370): 
-- **The floor is baked at 2x (bg). Rescaling it to the screen every frame costs more than copying it, so a copy at the canvas's own** (371–779): fittedBg:376 · render:387 · drawThrownBook:465 · drawCat:494 · drawBook:509 · drawDashTrail:518 · drawMotes:531 · drawPlayer:546 · rim:571 · artEnv:577 · drawEnemy:578 · drawBossFrame:585 · drawTells:598 · drawBoss:602 · TETHER_DASH:636 · drawTether:638 · drawPuddle:650 · drawStamp:657 · drawTelegraph:666 · drawEvent:675 · drawPickup:709 · hazardSprite:723 · drawHazards:731 · drawRing:748 · drawParticles:755 · drawParticleList:759 · drawCoin:773
-- **HUD, touch controls and text** (780–1002): FONT:783 · txt:784 · safeLeftHud:793 · heartScale:804 · bossStripX0:807 · drawHUD:809 · noiseMeterShown:893 · drawNoise:896 · drawSurviveTimer:909 · drawGuidePrompt:926 · cooldown:939 · btnCache:955 · setTouchButton:956 · drawCrosshair:968 · drawStick:977 · aimStickShown:985 · drawAimStick:990
-- **Status marks and hit feedback (their state lives in state.js; main.js updates it)** (1003–1075): statusSprites:1006 · statusSprite:1008 · drawStatus:1027 · drawZaps:1048 · drawHitFx:1060
+- **The floor is baked at 2x (bg). Rescaling it to the screen every frame costs more than copying it, so a copy at the canvas's own** (371–781): fittedBg:376 · render:387 · drawThrownBook:467 · drawCat:496 · drawBook:511 · drawDashTrail:520 · drawMotes:533 · drawPlayer:548 · rim:573 · artEnv:579 · drawEnemy:580 · drawBossFrame:587 · drawTells:600 · drawBoss:604 · TETHER_DASH:638 · drawTether:640 · drawPuddle:652 · drawStamp:659 · drawTelegraph:668 · drawEvent:677 · drawPickup:711 · hazardSprite:725 · drawHazards:733 · drawRing:750 · drawParticles:757 · drawParticleList:761 · drawCoin:775
+- **HUD, touch controls and text** (782–1004): FONT:785 · txt:786 · safeLeftHud:795 · heartScale:806 · bossStripX0:809 · drawHUD:811 · noiseMeterShown:895 · drawNoise:898 · drawSurviveTimer:911 · drawGuidePrompt:928 · cooldown:941 · btnCache:957 · setTouchButton:958 · drawCrosshair:970 · drawStick:979 · aimStickShown:987 · drawAimStick:992
+- **Status marks and hit feedback (their state lives in state.js; main.js updates it)** (1005–1077): statusSprites:1008 · statusSprite:1010 · drawStatus:1029 · drawZaps:1050 · drawHitFx:1062
 
 ## src/room-events.js
 

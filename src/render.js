@@ -397,6 +397,7 @@ export function render() {
   ctx.setTransform(s, 0, 0, s, ox * s, oy * s);
   if (waterTheme) drawWaterLive();
   drawLooksFloor(ctx);
+  lib.drawFloor(ctx);
 
   for (const t of telegraphs) drawTelegraph(t);
   for (const k of pickups) drawPickup(k);
@@ -428,6 +429,7 @@ export function render() {
 
   if (settings.lights) renderLights();
   drawLooksTop(ctx);
+  lib.drawTop(ctx);
   if (tells) drawTells();   // after the lights, so a tell reads in the dark
   mech.drawAbove?.(ctx);
   if (player.trail.length) drawDashTrail();
@@ -547,7 +549,7 @@ function drawPlayer() {
   const p = player, pose = poseOf(courier, p.aim, settings.motion), gs = touch.enabled ? 1.3 : 1;
   drawLooksUnderfoot(ctx, pose, gs);
   drawCourierBelow(ctx, courier);
-  ctx.globalAlpha = p.inv > 0 && Math.floor(game.time * 18) % 2 ? 0.35 : 1;
+  ctx.globalAlpha = p.inv > 0 && !lib.covered() && Math.floor(game.time * 18) % 2 ? 0.35 : 1;
   const sk = pose.shadowK;
   ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.beginPath(); ctx.ellipse(p.x + 3, p.y + 10, 12 * sk, 5 * sk, 0, 0, TAU); ctx.fill();
   if (p.nookOn) { ctx.strokeStyle = 'rgba(123,216,143,0.6)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p.x, p.y, p.r + 9 + Math.sin(game.time * 8) * 1.5, 0, TAU); ctx.stroke(); }

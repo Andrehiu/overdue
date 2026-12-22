@@ -18,6 +18,7 @@ import { setHazPat, shootHazard, fan } from './hazards.js';
 import { burst, floatText } from './effects.js';
 import { spawnBoss, bossKind } from './bosses.js';
 import { sim } from './sim.js';
+import * as lib from './librarian-live.js';
 
 /** Water enemies wander toward the player (+ jitter); when a step is refused (shore) they turn away. `jit` = how wild the wander is (rad). */
 function waterHeading(e, dt, tx, ty, jit) {
@@ -255,14 +256,14 @@ export function updateEnemies(dt) {
     move.x = move.y = 0;
     if (e.stun > 0) { e.stun -= dt; }
     else if (game.state === 'dying') { /* freeze AI */ }
-    else MONSTERS[e.type]?.step?.(e, dt, move);
+    else if (!lib.steer(e, dt, move)) MONSTERS[e.type]?.step?.(e, dt, move);
     let mx = move.x, my = move.y;
     e.tryMove = e.stun <= 0 && game.state === 'playing' && e.speed > 0 && Math.hypot(mx, my) > e.speed * 0.3 && Math.hypot(p.x - e.x, p.y - e.y) > p.r + e.r + 40;   // v1.17.0: ghosting only while it is really trying to walk
     if (e.type !== 'boss') { mx *= loud; my *= loud; }
     if (e.chillT > 0) { const f = chillFactor(e); mx *= f; my *= f; }   // Cold Storage (bosses get half the slow)
     if (mech.enemyPace) { const f = mech.enemyPace(e); mx *= f; my *= f; }   // the room's mechanic (wing 17's flooded stone slows walkers)
     // Elites return fire: an aimed page (a 3-page fan from wing 7) when they can see you.
-    if (e.elite && e.stun <= 0 && !e.under && game.state === 'playing') {
+    if (e.elite && e.stun <= 0 && !(e.flee > 0) && !e.under && game.state === 'playing') {
       e.shootT -= dt;
       if (e.shootT <= 0) {
         e.shootT = (game.diff ? game.diff.eliteShootEvery : 3) * (0.8 + Math.random() * 0.4);

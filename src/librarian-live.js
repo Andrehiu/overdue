@@ -1,11 +1,15 @@
 // The playable librarians in the game: who works tonight, their rules each step, what their events do and how they are drawn.
 // Rules: src/librarians.js (+ small-duel.js). Art: src/art/librarians-2.js (covers all five), joined only through src/fit/librarians.js.
 // Every call here does nothing for the Book Courier, so the courier plays and draws exactly as before.
-import { game, player, settings, courier, progress } from './state.js';
+import { game, player, arena, enemies, settings, courier, progress, sound } from './state.js';
 import { newLibrarian, tonight, applyLibrarian, stepLibrarian, librarianById } from './librarians.js';
 import { drawLibrarian, drawLibrarianOver, drawLibrarianAbove, librarianGhost, warmLibrarian } from './art/librarians-2.js';
+import { drawHiss, drawHissTop } from './art/librarians.js';
+import { COLS, ROWS, CELL, isSolidPx } from './arena.js';
 import { fitLibrarian } from './fit/librarians.js';
 import { hashString } from './util.js';
+import { walkGrid } from './nav.js';
+import { isWaterType } from './water-enemies.js';
 import { lead } from './looks-live.js';
 
 let s = null;                 // the rules' state, fresh per room
@@ -17,7 +21,7 @@ export const note = (k) => { if (s?.rule) notes[k] = true; };
 /** Run start: the one place that says who plays. Returns the stats with the librarian's hearts and speed. */
 export function startRun(mode, stats) {
   game.who = tonight(progress.books?.who, mode, progress.books?.librarians);
-  s = null;
+  roomStart(0);   // drawn as themselves at once, behind the Head Start cards too
   return applyLibrarian(stats, game.who);
 }
 
@@ -25,6 +29,7 @@ export function roomStart(n) {
   s = game.who === 'courier' ? null : newLibrarian(game.who, hashString(`${game.seed}:${game.wingN}:${n}`));
   for (const k in notes) delete notes[k];
   if (s) warmLibrarian(s.id);
+  for (const e of enemies) e.flee = 0;
 }
 
 export function step(dt) {
@@ -32,10 +37,55 @@ export function step(dt) {
   const p = player;
   const env = { x: p.x, y: p.y, moving: Math.hypot(p.vx, p.vy) > 20, dashing: p.dashT > 0, down: game.state === 'dying', ...notes };
   for (const k in notes) delete notes[k];
-  stepLibrarian(s, dt, env);
+  if (s.rule === 'hiss') env.enemies = enemies.filter((e) => !(e.type === 'worm' && e.leader && !e.leader.dead));   // a worm's body follows its head
+  for (const ev of stepLibrarian(s, dt, env)) ON[ev.type]?.(ev);
+}
+
+/** What each event of the rules does to the game. */
+const ON = {
+  hissStart(ev) { player.inv = Math.max(player.inv, ev.cover); },
+  hiss({ scared, flinched }) {
+    for (const { e, t, vx, vy } of scared) {
+      e.vx += vx; e.vy += vy; e.flee = t; e.flash = 0.09;
+      if (e.atkT !== undefined) e.atkT = Math.max(e.atkT, 1.2);   // the wind-up is dropped
+      if (e.shootT !== undefined) e.shootT = Math.max(e.shootT, 1);
+    }
+    for (const { e, t } of flinched) e.stun = Math.max(e.stun, t);   // a boss only flinches: its timers stand still that long
+    sound.play('shhh');
+  },
+};
+
+// ---------------------------------------------------------------- scared enemies walk away (called by enemies.js)
+const TURNS = [0, 1.2, -1.2, 2.3, -2.3];
+/** True = this enemy is busy walking away: `move` is set and its own behaviour is skipped. */
+export function steer(e, dt, move) {
+  if (!(e.flee > 0)) return false;
+  e.flee -= dt;
+  const away = Math.atan2(e.y - player.y, e.x - player.x), look = e.r + 10;
+  for (const t of TURNS) {   // round a shelf rather than into it
+    const a = away + t, x = e.x + Math.cos(a) * look, y = e.y + Math.sin(a) * look;
+    if (!isWaterType(e.type) && (x < 0 || y < 0 || x >= COLS * CELL || y >= ROWS * CELL || isSolidPx(walkGrid(), x, y))) continue;
+    move.x = Math.cos(a) * e.speed; move.y = Math.sin(a) * e.speed;
+    break;
+  }
+  return true;
 }
 
 // ---------------------------------------------------------------- drawing
+const shown = () => s?.rule && game.state !== 'title' && game.state !== 'gameover';
+/** Floor layer: called every frame before the telegraphs; also fits the rules' state to the art. */
+export function drawFloor(ctx) {
+  if (!shown()) return;
+  fitLibrarian(s, f, settings.motion);
+  if (f.act === 'hiss' || f.act === 'hiss-windup') drawHiss(ctx, player, f);
+}
+/** After the lighting: what has to read in the dark. */
+export function drawTop(ctx) {
+  if (!shown()) return;
+  if (f.act === 'hiss' || f.act === 'hiss-windup') drawHissTop(ctx, player, f);
+}
+/** No hurt blink for the Cat's own cover after a DASH. */
+export const covered = () => !!s && s.cover > 0;
 /** The player, instead of the courier's puppet. under/over are the level-3 costume's two halves. */
 export function drawBody(ctx, pose, studs, coffee, gs, under, over) {
   fitLibrarian(s, f, settings.motion);
