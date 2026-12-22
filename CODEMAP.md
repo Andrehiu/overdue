@@ -112,7 +112,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/art/night-editor.js` | 336 | The Night Editor (art for v2.0.0): the boss of The Night Shift, a huge owl editor who sleeps at the desk. Drawing only, no game rules. |
 | `src/art/shelf.js` | 640 | The bookshelf (art for v2.0.0): the story menu, the open book, torn pages and the "Overdue 2.0" notice. Drawing and layout only, no game rules. |
 | `src/art/sunken.js` | 683 | The Sunken Stacks (book 2) art: Old Inkmaw, the tide and its gauge, and the coin, eel and boat in the toon look. |
-| `src/art/unwritten.js` | 787 | The Unwritten (book 7, the last) art: The Ghostwriter, Typos, Red Pen, Blot, First Draft, the floor that draws itself, theme, cover, spine, chapters. |
+| `src/art/unwritten.js` | 825 | The Unwritten (book 7, the last) art: The Ghostwriter, Typos, Red Pen, Blot, First Draft, the floor that draws itself, theme, cover, spine, chapters. |
 | `src/art/western.js` | 879 | The Western (book 4) art: The Fastest Pen, the Gunslinger, Tumblepage, Rattlespine, Dust Jacket, Paper Vulture, the bell, the duel, theme, cover, spine, chapters. |
 | `test/act2.test.js` | 130 | Act II foundation (v1.16.0): water layouts, themes, wings 11-12, tester-safe progress. Pure rules, no DOM. |
 | `test/art-clockwork.test.js` | 98 | The Clockwork Archive art (src/art/clockwork.js): every draw function runs for every state on a stub canvas, colours keep to their side, and the per-frame cost stays small. |
@@ -123,7 +123,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/art-looks-2.test.js` | 105 | Build looks 2 (src/art/looks-2.js, called through looks.js): the other nine perks on a stub canvas, for every level and librarian (no DOM). |
 | `test/art-looks.test.js` | 109 | Build looks (src/art/looks.js): which build leads, and every draw function at every level on a stub canvas (no DOM). |
 | `test/art-sunken.test.js` | 116 | The Sunken Stacks art (src/art/sunken.js): every draw function runs for every state on a stub canvas, colours keep to their side, and the per-frame cost stays small. |
-| `test/art-unwritten.test.js` | 130 | The Unwritten art (src/art/unwritten.js): every draw function runs for every state on a stub canvas, the floor repaints only what changed, colours keep to their side, and the per-frame cost stays small. |
+| `test/art-unwritten.test.js` | 143 | The Unwritten art (src/art/unwritten.js): every draw function runs for every state on a stub canvas, the floor repaints only what changed, colours keep to their side, and the per-frame cost stays small. |
 | `test/art-western.test.js` | 146 | The Western art (src/art/western.js): every draw function runs for every state on a stub canvas, colours keep to the enemy hues, and the per-frame cost stays small. |
 | `test/autoaim.test.js` | 46 |  |
 | `test/backup.test.js` | 63 | Save backup code (v1.13.1): pure encode / decode / validate rules, no DOM. |
@@ -539,13 +539,13 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 
 ## src/art/unwritten.js
 
-- **The drawn floor: inked library inside the line, blank paper outside it** (176–288): CELL:180 · canStand:182 · makeFloor:185 · pencilLine:187 · drawPencilShelf:192 · paintPaper:200 · wob:212 · outline:214 · poly:229 · xy:230 · grown:231 · linePath:232 · ticks:234 · bake:236 · stillPaper:257 · blit:264 · each:268 · drawFloor:270 · crumb:276 · drawFloorTell:278
-- **Typos: loose letters, harmless until they line up into a word** (289–342): TYPO_STATES:292 · typoLettersAt:295 · T_EYES:306 · typoFace:307 · squig:308 · typoLegs:310 · crowd:312 · typoAll:313 · drawTypos:327 · drawTyposTell:328
-- **Blot: hit it and it becomes three, and those hide in the dark ink** (343–383): BLOT_STATES:346 · blotSpr:349 · blotFace:353 · blotSplat:354 · blotSplitAt:356 · blotOne:357 · blotPool:361 · blotInk:362 · blotAll:365 · drawBlot:375 · hidEyes:376 · drawBlotTell:377
-- **Red Pen: strikes a line right through the room. What it crosses out is gone** (384–430): PEN_STATES:387 · penBody:389 · penFace:393 · penGlow:394 · penWreck:395 · crossedOut:398 · strikeWarn:403 · lineOf:406 · penAt:408 · penPose:409 · penFig:416 · drawPen:418 · drawPenTell:423
-- **First Draft: an early sketch of you, one second late** (431–483): DRAFT_STATES:434 · sketch:437 · oval:438 · tagSpr:439 · draftBody:441 · draftFace:446 · draftCrump:447 · doodleBook:448 · drawScrawl:450 · drawScrawlTell:451 · COPY:452 · bubble:454 · draftPose:455 · draftFig:464 · drawDraft:472 · drawDraftTell:476
-- **The Ghostwriter: a tall ink ghost with a page for a face. It writes the fight, and you can shoot the words** (484–680): GHOST_STATES:487 · GHOST_WORDS:489 · BORROWED:490 · GDUR:492 · robePath:493 · robe:494 · HEM:499 · hem:500 · quill:502 · hand:507 · rubber:508 · EYE:509 · facePage:511 · glint:521 · puddle:522 · wordOf:524 · NOG:525 · rainOf:526 · spinQ:527 · ghostLettersAt:529 · brick:538 · ghostWord:539 · blue:552 · wordWarn:554 · drawLetterPage:568 · drawLetterPageTell:569 · lineArt:571 · BORROW:572 · borrowSpr:588 · B_EYE:589 · inkPool:590 · eelOut:592 · rising:597 · sweepA:606 · swingLane:607 · borrowed:612 · erT:621 · ghostPose:622 · ghostFig:637 · armPts:638 · drips:639 · ghostBody:641 · rubbing:649 · revealPage:650 · reveal:652 · ghostEnd:658 · drawGhostwriter:665 · drawGhostwriterTell:670
-- **The place: theme, floor and shelf dressing, cover, spine, chapter pictures** (681–787): UNWRITTEN_THEME:685 · UNWRITTEN_WING:693 · paintFloor:695 · paintShelf:702 · drawEraserNoise:707 · CHAPTERS:714 · STILL:715 · figure:716 · glowAt:717 · dim:718 · paperRoom:720 · inkedRoom:725 · blobPath:730 · bookcase:732 · tinyCourier:738 · note:742 · lantern:743 · SCENES:744 · picture:768 · drawChapter:769 · drawCover:771 · drawSpine:779 · UNWRITTEN_ART:786
+- **The drawn floor: inked library inside the line, blank paper outside it** (179–318): CELL:183 · canStand:185 · makeFloor:188 · pencilLine:190 · drawPencilShelf:195 · paintPaper:203 · wob:215 · outline:217 · poly:232 · xy:233 · grown:234 · linePath:235 · ticks:237 · bake:239 · patches:271 · mark:278 · copy:284 · stillPaper:291 · each:297 · drawFloor:299 · crumb:305 · drawFloorTell:307
+- **Typos: loose letters, harmless until they line up into a word** (319–373): TYPO_STATES:322 · typoLettersAt:325 · T_EYES:336 · typoFace:337 · squig:338 · typoLegs:340 · crowd:342 · typoAll:343 · drawTypos:357 · drawTyposTell:358
+- **Blot: hit it and it becomes three, and those hide in the dark ink** (374–415): BLOT_STATES:377 · blotSpr:380 · blotFace:384 · blotSplat:385 · blotSplitAt:387 · blotOne:388 · blotPool:392 · blotInk:393 · blotAll:396 · drawBlot:406 · hidEyes:407 · drawBlotTell:408
+- **Red Pen: strikes a line right through the room. What it crosses out is gone** (416–463): PEN_STATES:419 · penBody:421 · penFace:425 · penGlow:426 · penWreck:427 · crossedOut:430 · strikeWarn:435 · lineOf:438 · penAt:440 · penPose:441 · penFig:448 · drawPen:450 · drawPenTell:455
+- **First Draft: an early sketch of you, one second late** (464–517): DRAFT_STATES:467 · sketch:470 · oval:471 · tagSpr:472 · draftBody:474 · draftFace:479 · draftCrump:480 · doodleBook:481 · drawScrawl:483 · drawScrawlTell:484 · COPY:485 · bubble:487 · draftPose:488 · draftFig:497 · drawDraft:505 · drawDraftTell:509
+- **The Ghostwriter: a tall ink ghost with a page for a face. It writes the fight, and you can shoot the words** (518–718): GHOST_STATES:521 · GHOST_WORDS:523 · BORROWED:524 · figK:528 · GDUR:529 · robePath:530 · robe:531 · HEM:536 · hem:537 · quill:539 · hand:544 · rubber:545 · EYE:546 · facePage:548 · glint:558 · puddle:559 · wordOf:561 · NOG:562 · rainOf:563 · spinQ:564 · ghostLettersAt:566 · brick:575 · ghostWord:576 · blue:589 · wordWarn:591 · drawLetterPage:605 · drawLetterPageTell:606 · lineArt:608 · BORROW:609 · borrowSpr:625 · B_EYE:626 · inkPool:627 · eelOut:629 · rising:634 · sweepA:643 · swingLane:644 · borrowed:649 · erT:658 · ghostPose:659 · ghostFig:674 · armPts:675 · drips:676 · ghostBody:678 · rubbing:686 · revealPage:687 · reveal:689 · ghostEnd:695 · drawGhostwriter:702 · drawGhostwriterTell:707
+- **The place: theme, floor and shelf dressing, cover, spine, chapter pictures** (719–825): UNWRITTEN_THEME:723 · UNWRITTEN_WING:731 · paintFloor:733 · paintShelf:740 · drawEraserNoise:745 · CHAPTERS:752 · STILL:753 · figure:754 · glowAt:755 · dim:756 · paperRoom:758 · inkedRoom:763 · blobPath:768 · bookcase:770 · tinyCourier:776 · note:780 · lantern:781 · SCENES:782 · picture:806 · drawChapter:807 · drawCover:809 · drawSpine:817 · UNWRITTEN_ART:824
 
 ## src/art/western.js
 
@@ -677,13 +677,16 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 - 69: a flying letter is one picture, before and after the lights
 - 76: the floor draws any mask, with motion on and off, and k at both ends
 - 82: only the cells that change (and their neighbours) are painted again
-- 88: about to go and being drawn look different from plain floor over the dark, with motion off too
-- 92: sign, floor and shelf dressing, scrawl, cover, spine and all five chapters draw
-- 99: every attack has a warning over the dark that differs from the calm pose, with motion off too
-- 110: you can see where the floor is: paper against boards, lit and far from any lamp, and an edge that shines over both
-- 115: a hole is not mistaken for blank paper or for boards, lit or dark
-- 121: monster colours: ink-black with a pale rim, or an enemy hue, or pale; and they stand out on paper and on boards
-- 126: the theme has the shape of an act theme, and the place never uses an enemy hue
+- 88: sheets are copied only where there is something on them
+- 93: the boss is drawn smaller, but his letters and his pen stay where the rules say
+- 97: danger areas leave a window round the player
+- 101: about to go and being drawn look different from plain floor over the dark, with motion off too
+- 105: sign, floor and shelf dressing, scrawl, cover, spine and all five chapters draw
+- 112: every attack has a warning over the dark that differs from the calm pose, with motion off too
+- 123: you can see where the floor is: paper against boards, lit and far from any lamp, and an edge that shines over both
+- 128: a hole is not mistaken for blank paper or for boards, lit or dark
+- 134: monster colours: ink-black with a pale rim, or an enemy hue, or pale; and they stand out on paper and on boards
+- 139: the theme has the shape of an act theme, and the place never uses an enemy hue
 
 ## test/art-western.test.js
 

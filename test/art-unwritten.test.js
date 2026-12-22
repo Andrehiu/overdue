@@ -81,12 +81,25 @@ test('the floor draws any mask, with motion on and off, and k at both ends', () 
 
 test('only the cells that change (and their neighbours) are painted again', () => {
   const f = room(), s = mask((x, y) => (x > 2 && x < 9 && y > 1 && y < 6 ? 2 : 0)), draw = () => { U.drawFloor(stub.ctx(), f, s, ENVS[1]); U.drawFloorTell(stub.ctx(), f, s, ENVS[1]); }; draw(); assert.equal(stub.calls.canvases > 0, true); const made = stub.calls.canvases;
-  const wiped = () => { const g = f.body.getContext('2d'), n = []; g.clearRect = (...a) => n.push(a); draw(); return n; }; assert.equal(wiped().length, 0, 'nothing changed, nothing painted'); s.k.fill(0.9); assert.equal(wiped().length, 0, 'progress alone paints nothing');
-  s.step[3 * COLS + 5] = 3; const n = wiped(); assert.equal(n.length, 9); for (const [x, y, w] of n) assert.ok(w === 30 && Math.abs(x / 30 - 5) <= 1 && Math.abs(y / 30 - 3) <= 1); assert.equal(stub.calls.canvases, made, 'no new sheets');
+  const wiped = () => { const g = f.tiles[0].body.getContext('2d'), n = []; g.clearRect = (...a) => n.push(a); draw(); return n; }; assert.equal(wiped().length, 0, 'nothing changed, nothing painted'); s.k.fill(0.9); assert.equal(wiped().length, 0, 'progress alone paints nothing');
+  s.step[3 * COLS + 5] = 3; assert.deepEqual(wiped(), [[120, 60, 90, 90]], 'one box: the cell and the eight round it'); assert.equal(stub.calls.canvases, made, 'no new sheets');
+});
+
+test('sheets are copied only where there is something on them', () => {
+  const f = room(), c = stub.ctx(), full = mask(() => 2); let area = 0; c.drawImage = (img, a, b, w, h) => { area += w * h; }; U.drawFloor(c, f, full, ENVS[1]); U.drawFloorTell(c, f, full, ENVS[1]); assert.equal(area, 0, 'all inked: nothing to copy');
+  U.drawFloor(c, f, mask((x, y) => (x === 1 && y === 1 ? 4 : 2)), ENVS[1]); assert.ok(area > 0 && area < f.w * f.h * 2.25 / 3, 'one hole: one corner');
+});
+
+test('the boss is drawn smaller, but his letters and his pen stay where the rules say', () => {
+  assert.equal(U.GHOST_SCALE, 0.75); const e = { x: 300, y: 200, r: 50, state: 'write', word: 'RAIN', k: 0.5 }, at = (scale) => U.ghostLettersAt({ ...e, scale }, ENVS[1]).map((l) => [l.x, l.y, l.r]); assert.deepEqual(at(1), at(0.6)); assert.deepEqual(at(undefined), at(1));
+});
+
+test('danger areas leave a window round the player', () => {
+  const c = stub.ctx(); let odd = 0; c.clip = (r) => { if (r === 'evenodd') odd++; }; const e = { x: 0, y: 0, r: 50, state: 'warnErase', k: 0.5, target: { x: 200, y: 200, r: 75 } }; U.drawGhostwriterTell(c, e, { time: 0, motion: false, look: P(210, 190) }); assert.ok(odd > 0); odd = 0; U.drawGhostwriterTell(c, e, { time: 0, motion: false, look: P(900, 900) }); assert.equal(odd, 0, 'far away: no extra work');
 });
 
 test('about to go and being drawn look different from plain floor over the dark, with motion off too', () => {
-  const lines = (v) => { const f = room(), c = stub.ctx(); let n = 0; c.stroke = () => { n++; }; const s = mask(() => v); U.drawFloor(stub.ctx(), f, s, ENVS[1]); U.drawFloorTell(c, f, s, ENVS[1]); return n; }; assert.equal(lines(2), 0); assert.ok(lines(3) >= 2 && lines(1) >= 1);
+  const lines = (v) => { const f = room(), c = stub.ctx(); let n = 0; c.stroke = () => { n++; }; const s = mask(() => v); U.drawFloor(stub.ctx(), f, s, ENVS[1]); U.drawFloorTell(c, f, s, ENVS[1]); return n; }; assert.equal(lines(2), 0); assert.ok(lines(3) >= 1 && lines(1) >= 1);
 });
 
 test('sign, floor and shelf dressing, scrawl, cover, spine and all five chapters draw', () => {
@@ -114,7 +127,7 @@ test('you can see where the floor is: paper against boards, lit and far from any
 
 test('a hole is not mistaken for blank paper or for boards, lit or dark', () => {
   assert.ok(ratio(lum(paper), lum(hole)) >= 6, 'against paper'); assert.ok(ratio(lum(BOARD), lum(hole)) >= 2, 'against boards'); for (const hex of [paper, BOARD, hole]) assert.ok(ratio(lum(torn), far(hex)) >= 8, 'its torn edge in the dark'); assert.ok(!isEnemyHue(torn) && !isEnemyHue(hole));
-  const seen = (v) => { const f = room(), g = new Set(); f.edge; U.drawFloor(stub.ctx(), f, mask(() => 2), ENVS[1]); for (const n of ['body', 'edge']) { const c = f[n].getContext('2d'); for (const m of ['fill', 'stroke']) c[m] = () => g.add(m === 'fill' ? c.fillStyle : c.strokeStyle); } U.drawFloor(stub.ctx(), f, mask((x, y) => (x === 5 && y === 5 ? v : 2)), ENVS[1]); return g; };
+  const seen = (v) => { const f = room(), g = new Set(); U.drawFloor(stub.ctx(), f, mask(() => 2), ENVS[1]); for (const n of ['body', 'edge']) { const c = f.tiles[0][n].getContext('2d'); for (const m of ['fill', 'stroke']) c[m] = () => g.add(m === 'fill' ? c.fillStyle : c.strokeStyle); } U.drawFloor(stub.ctx(), f, mask((x, y) => (x === 5 && y === 5 ? v : 2)), ENVS[1]); return g; };
   const h = seen(4), b = seen(0); assert.ok(h.has(hole) && h.has(torn)); assert.ok(!b.has(hole) && !b.has(torn));
 });
 

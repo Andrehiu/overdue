@@ -5,11 +5,11 @@
 //   e   = { x, y, r, state, t, k, facing, flash, seed }   x, y = hitbox centre in world px · r = hitbox radius (art scales with it) · seed = any number (optional)
 //         state = one of the lists below (unknown -> the first one) · t = seconds since the state began · k = 0..1 progress of a timed state (left out: a default length is used)
 //         facing = angle in radians · flash = true while the white hit flash shows
-//   env = { time, motion, look }   time = game seconds · motion = false for reduced motion · look = { x, y } the pupils follow (optional, default: along facing)
+//   env = { time, motion, look }   time = game seconds · motion = false for reduced motion · look = { x, y } the player: the pupils follow it, and every danger area leaves a clear window of 27 px round it (optional)
 // The art never moves a hitbox and never reads or changes game state. It only writes e._dir (which way the figure is flipped). Reaches and radii are inputs, in world px.
 //
 // | draw              | default r | size at that r | states, and what the game must supply
-// | drawGhostwriter   | 50        | 220 x 270, arms and quill beyond | GHOST_STATES: idle write(k) alive(k) warnStrike(k) strike(k) warnErase(k) erase(k) rewrite(k) borrow(k) hit open defeated(k) reveal(k)
+// | drawGhostwriter   | 50        | 165 x 203 (GHOST_SCALE 0.75), arms and quill beyond | GHOST_STATES: idle write(k) alive(k) warnStrike(k) strike(k) warnErase(k) erase(k) rewrite(k) borrow(k) hit open defeated(k) reveal(k)
 // |                   |           |                | e.phase 1..3 (clean page, corrected in red, torn; in 'rewrite' the NEW phase) · open = "hit it now"
 // |                   |           |                | write: e.word, e.at { x, y } its middle (default x, y + 95), letters 34 apart, e.gone [bool] = shot away. ghostLettersAt(e, env) = where each one is: hit-test those
 // |                   |           |                | alive: e.cast (or e.word) = what is coming; it hits when k = 1. The letters are pictures, the game sends the pages: drawLetterPage(ctx, { x, y, vx, vy, ch, r (9), t }, env) and drawLetterPageTell
@@ -28,7 +28,7 @@
 //
 // THE FLOOR   const f = makeFloor({ w, h, cell, cols, rows, shelves }) once a room; s = { step: Uint8Array of CELL.x, k: 0..1 of each cell's 'drawing' or 'fading' }, any mask, row by row
 //   drawFloor(ctx, f, s, env)      right after the finished background (the whole library, inked), before pages, pickups and figures: it lays the paper over what is not there
-//   drawFloorTell(ctx, f, s, env)  AFTER renderLights(), before the monsters' tells: the blue pencil edge, boards on their way, red hatching on what is about to go
+//   drawFloorTell(ctx, f, s, env)  AFTER renderLights(), before the monsters' tells: the blue pencil edge, boards on their way, a thin dusty-red line and light hatching round a patch that is about to go
 //   step and k are ink.state and ink.k of src/ink.js. blank = harmless paper · erased = a hole through the page: dark, with a torn pale edge. Only cells whose step changed (and their neighbours) are painted again; k costs no repaint
 //   drawEraserNoise(ctx, x, y, noise, env)   HUD sign, 48 x 70, top left at x, y
 //
@@ -47,7 +47,7 @@
 //   Red Pen              20         1.3 MB   13      6.5
 //   Blot                 16         1.1 MB   30     12.1        (30 only while it splits)
 //   First Draft          13         1.2 MB    8      4.6
-//   the floor, a room     3        21   MB    3      3          (+ 1 a crumb, at most 28 for half a second). Three sheets the size of the room; make a new one for each room and drop the old
+//   the floor, a room    21        23   MB    26     20          Sheets the size of the room, in tiles; only the used blocks are copied. Make a new one for each room and drop the old
 //   cover, spine, 5 chapters 7      9.5 MB    1      1   each   (menus only)
 
 import { TAU, INK, LIGHT, SS, spr, white, cacheGet, cacheSet, toon, tEll, tBox, tPoly, fillEll, stroke, eyeWhite, pupilSprite, dark, light } from '../toon.js';
@@ -65,7 +65,7 @@ export const RIM = '#d9cdf2';
 /** Signs drawn over the dark. danger = "will hit here", open = "hit this now". */
 export const SIGN = { danger: '#ff4d5e', eye: '#fff0ea', open: '#ffffff', dust: '#ffd9a0' };
 /** The floor. paper = lit page (a tired grey-cream, so a lamp never makes it glare) · edge = blue pencil: the line you can stand behind · fade = "this bit is going" · hole, side, torn = where the eraser went right through the page: the dark below, the thickness of the paper, its torn edge. */
-export const FLOOR = { paper: '#cbc4b4', pencil: '#3a3642', rule: '#6f7f9c', margin: '#a8505a', edge: '#cfe0ff', fade: '#ff4d5e', ink: '#140a08', hole: '#07050d', side: '#8a8069', torn: '#fff1cf' };
+export const FLOOR = { paper: '#cbc4b4', pencil: '#3a3642', rule: '#6f7f9c', margin: '#a8505a', edge: '#cfe0ff', fade: '#d98088', ink: '#140a08', hole: '#07050d', side: '#8a8069', torn: '#fff1cf' };
 
 // ---------------------------------------------------------------- small helpers (as in clockwork.js)
 const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
@@ -164,9 +164,12 @@ function area(ctx, path, k) {
   ctx.fillStyle = 'rgba(255,77,94,0.2)'; ctx.beginPath(); path(1); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.stroke(); ctx.strokeStyle = SIGN.danger; ctx.lineWidth = 2.6; ctx.stroke();
   if (k > 0.02) { ctx.fillStyle = 'rgba(255,77,94,0.36)'; ctx.beginPath(); path(k); ctx.fill(); }
 }
-const ringArea = (ctx, x, y, r, k) => at(ctx, x, y, 0, 1, 1, () => area(ctx, (q) => ctx.arc(0, 0, r * q, 0, TAU), k));
+/** Danger areas leave a clear round window over env.look (the player), so whoever stands in one is never tinted or lined over. Set by every Tell. */
+let look = null; const CLEAR = 27, seeFor = (env) => { look = env.look || null; };
+function spare(ctx, fn, near = true) { if (!look || !near) { fn(); return; } ctx.save(); ctx.beginPath(); ctx.rect(look.x - 3000, look.y - 3000, 6000, 6000); ctx.moveTo(look.x + CLEAR, look.y); ctx.arc(look.x, look.y, CLEAR, 0, TAU); ctx.clip('evenodd'); fn(); ctx.restore(); }
+const ringArea = (ctx, x, y, r, k) => spare(ctx, () => at(ctx, x, y, 0, 1, 1, () => area(ctx, (q) => ctx.arc(0, 0, r * q, 0, TAU), k)), look && Math.hypot(look.x - x, look.y - y) < r + CLEAR + 4);
 /** A lane from (x, y) along a, R long and w to each side, filling as k goes to 1. */
-function lane(ctx, x, y, a, R, w, k, from = 0) { at(ctx, x, y, a, 1, 1, () => area(ctx, (q) => ctx.roundRect(from, -w, Math.max(1, (R - from) * q), w * 2, Math.max(0, Math.min(w, (R - from) * q / 2))), k)); }
+function lane(ctx, x, y, a, R, w, k, from = 0) { const u = look ? (look.x - x) * Math.cos(a) + (look.y - y) * Math.sin(a) : 0, v = look ? (look.y - y) * Math.cos(a) - (look.x - x) * Math.sin(a) : 0, b = CLEAR + 4; spare(ctx, () => at(ctx, x, y, a, 1, 1, () => area(ctx, (q) => ctx.roundRect(from, -w, Math.max(1, (R - from) * q), w * 2, Math.max(0, Math.min(w, (R - from) * q / 2))), k)), look && u > from - b && u < R + b && Math.abs(v) < w + b); }
 function chevs(ctx, x, y, a, d0, d1, step, s = 0.8) { for (let d = d0; d <= d1; d += step) at(ctx, x + Math.cos(a) * d, y + Math.sin(a) * d, a, 1, 1, () => put(ctx, chev(), 0, 0, s)); }
 /** Two small pen or eraser arcs: a sound you can see. */
 function arcs(ctx, x, y, r, a, half, col, w) { ctx.lineCap = 'round'; for (const [c, n] of [[INK, w + 3.6], [col, w]]) { ctx.strokeStyle = c; ctx.lineWidth = n; ctx.beginPath(); ctx.arc(x, y, Math.max(0.1, r), a - half, a + half); ctx.stroke(); } }
@@ -182,7 +185,7 @@ export const CELL = { blank: 0, drawing: 1, inked: 2, fading: 3, erased: 4 };
 export const canStand = (step) => step === CELL.inked || step === CELL.fading;
 const FD = 1.5, PD = 1;   // px per world px: the sheet with the edge, and the plain paper under it
 /** Once per room. room = { w, h, cell, cols, rows, shelves: [{ x, y, w, h }] }; shelves outside the ink are drawn as pencil outlines. */
-export function makeFloor(room) { const n = room.cols * room.rows; return { ...room, shelves: room.shelves || [], last: new Uint8Array(n).fill(255), at: new Float32Array(n).fill(-9), was: new Uint8Array(n), paper: null, body: null, edge: null, front: [] }; }
+export function makeFloor(room) { const n = room.cols * room.rows; return { ...room, shelves: room.shelves || [], last: new Uint8Array(n).fill(255), at: new Float32Array(n).fill(-9), was: new Uint8Array(n), paper: null, tiles: null, runs: null }; }
 /** A pencil line, gone over twice, never quite straight. */
 function pencilLine(g, x0, y0, x1, y1, seed, a = 0.55, w = 1.3) {
   g.strokeStyle = FLOOR.pencil; g.lineWidth = w; const l = Math.hypot(x1 - x0, y1 - y0) || 1, nx = -(y1 - y0) / l, ny = (x1 - x0) / l;
@@ -234,24 +237,55 @@ const linePath = (g, f, inside, cells) => { g.beginPath(); outline(f, inside, ce
 function ticks(g, f, inside, cells, len) { g.beginPath(); outline(f, inside, cells, null, (p, s) => { for (const i of p.length > 3 ? [1, 4] : [1]) { const [x, y, nx, ny] = p[i], [a, b] = wob(x, y), l = len * (0.6 + 0.8 * rnd(x * 0.3 + y)), o = 3 * Math.sign(len); g.moveTo(a + nx * s * o, b + ny * s * o); g.lineTo(a + nx * s * (o + l), b + ny * s * (o + l)); } }); g.stroke(); }
 /** Bring the two sheets up to date: only the cells that changed, and the ones they touch, are painted again. */
 function bake(f, st, env) {
-  const W = f.w, H = f.h; if (!f.paper) for (const [n, d] of [['paper', PD], ['body', FD], ['edge', FD]]) { const c = document.createElement('canvas'); c.width = Math.ceil(W * d); c.height = Math.ceil(H * d); const g = c.getContext('2d'); g.scale(d, d); g.lineJoin = g.lineCap = 'round'; f[n] = c; if (n === 'paper') paintPaper(g, W, H, f.shelves, 1); }
+  const W = f.w, H = f.h, sheet = (x, y, w, h, d) => { const c = document.createElement('canvas'); c.width = Math.ceil(w * d); c.height = Math.ceil(h * d); const g = c.getContext('2d'); g.scale(d, d); g.translate(-x, -y); g.lineJoin = g.lineCap = 'round'; return c; };
+  if (!f.paper) {   // the two sheets are in tiles, because the browser copies a whole canvas after any change to it. Each tile has one cell to spare on its right and bottom, for the overlap in copy()
+    f.paper = sheet(0, 0, W, H, PD); paintPaper(f.paper.getContext('2d'), W, H, f.shelves, 1); f.tiles = [];
+    for (let y0 = 0; y0 < f.rows; y0 += TILE) for (let x0 = 0; x0 < f.cols; x0 += TILE) { const x1 = Math.min(f.cols - 1, x0 + TILE), y1 = Math.min(f.rows - 1, y0 + TILE), x = x0 * f.cell, y = y0 * f.cell, w = Math.min(W, (x1 + 1) * f.cell) - x, h = Math.min(H, (y1 + 1) * f.cell) - y; f.tiles.push({ x0, y0, x1, y1, x, y, w, h, body: sheet(x, y, w, h, FD), edge: sheet(x, y, w, h, FD) }); }
+  }
   const dirty = []; for (let i = 0; i < f.last.length; i++) if (f.last[i] !== st[i]) dirty.push(i); if (!dirty.length) return;
   for (const i of dirty) { f.was[i] = f.last[i] === 255 ? st[i] : f.last[i]; f.at[i] = f.last[i] === 255 ? -9 : env.time; f.last[i] = st[i]; }
-  const wipe = grown(f, dirty), cells = [...grown(f, wipe)].map((i) => xy(f, i)), S = f.last, is = (fn) => (x, y) => fn(S[y * f.cols + x]), stand = is(canStand), hole = is((s) => canStand(s) || s === CELL.drawing), fading = is((s) => s === CELL.fading), coming = is((s) => s === CELL.drawing), C = f.cell;
-  const open = (c) => { const g = c.getContext('2d'); g.save(); g.beginPath(); for (const i of wipe) g.rect((i % f.cols) * C, ((i / f.cols) | 0) * C, C, C); for (const i of wipe) g.clearRect((i % f.cols) * C, ((i / f.cols) | 0) * C, C, C); g.clip(); return g; };
-  let g = open(f.body); g.drawImage(f.paper, 0, 0, W, H); const gone = is((s) => s === CELL.erased), holes = () => { g.beginPath(); outline(f, gone, cells, (p) => poly(g, p, true), null); };
-  if (dirty.some((i) => S[i] === CELL.erased) || cells.some(([x, y]) => gone(x, y))) { holes(); g.fillStyle = FLOOR.side; g.fill(); g.save(); holes(); g.clip(); g.translate(0, 8); holes(); g.fillStyle = FLOOR.hole; g.fill(); g.lineWidth = 1; g.strokeStyle = FLOOR.hole; g.stroke(); g.restore(); }
-  g.strokeStyle = FLOOR.pencil; g.lineWidth = 1.8; g.globalAlpha = 0.75; ticks(g, f, stand, cells, 9); g.globalAlpha = 0.2; g.strokeStyle = '#2a2230'; g.lineWidth = 13; linePath(g, f, stand, cells); g.stroke(); g.globalAlpha = 1;
-  g.globalCompositeOperation = 'destination-out'; g.beginPath(); outline(f, hole, cells, (p) => poly(g, p, true), null); g.fill(); g.lineWidth = 0.8; g.stroke(); g.globalCompositeOperation = 'source-over';
-  g.strokeStyle = FLOOR.ink; g.lineWidth = 5; linePath(g, f, stand, cells); g.stroke(); g.restore();
-  g = open(f.edge); g.strokeStyle = FLOOR.edge; g.globalAlpha = 0.13; g.lineWidth = 30; linePath(g, f, stand, cells); g.stroke(); g.globalAlpha = 1; g.globalCompositeOperation = 'destination-out'; g.beginPath(); outline(f, stand, cells, (p) => poly(g, p, true), null); g.fill(); g.lineWidth = 0.8; g.stroke(); g.globalCompositeOperation = 'source-over';   // a breath of light on the paper side only
-  g.strokeStyle = FLOOR.edge; g.globalAlpha = 0.6; g.lineWidth = 1.7; ticks(g, f, stand, cells, 9); g.globalAlpha = 1; for (const [c, w] of [[INK, 6.6], [FLOOR.edge, 2.8]]) { g.strokeStyle = c; g.lineWidth = w; linePath(g, f, stand, cells); g.stroke(); }
-  g.setLineDash([5, 6]); g.strokeStyle = FLOOR.edge; g.lineWidth = 2; g.globalAlpha = 0.8; linePath(g, f, coming, cells); g.stroke(); g.globalAlpha = 1; g.setLineDash([]);
-  for (const [c, w] of [[INK, 7.4], [FLOOR.fade, 3.8]]) { g.strokeStyle = c; g.lineWidth = w; linePath(g, f, fading, cells); g.stroke(); }
-  if (cells.some(([x, y]) => gone(x, y))) {   // a hole: torn paper all round, bits of it hanging in, and pale scratches where the floor was
-    g.save(); holes(); g.clip(); g.strokeStyle = FLOOR.torn; g.lineWidth = 1.6; g.globalAlpha = 0.34; g.beginPath(); for (const [x, y] of cells) if (gone(x, y)) for (const o of [0.25, 0.75]) { g.moveTo((x + o - 0.2) * C, (y + 0.12) * C); g.lineTo((x + o + 0.2) * C, (y + 0.88) * C); } g.stroke(); g.restore(); g.globalAlpha = 1;
-    g.strokeStyle = FLOOR.torn; g.lineWidth = 1.8; g.globalAlpha = 0.6; ticks(g, f, gone, cells, -5); g.globalAlpha = 1; for (const [c, w] of [[INK, 5.4], [FLOOR.torn, 2.4]]) { g.strokeStyle = c; g.lineWidth = w; linePath(g, f, gone, cells); g.stroke(); }
-  } g.restore();
+  // one box per changed patch: clear it, clip to it once, paint every outline that passes through it as one joined line
+  const S = f.last, C = f.cell, is = (fn) => (x, y) => fn(S[y * f.cols + x]), stand = is(canStand), solid = is((s) => canStand(s) || s === CELL.erased), hole = is((s) => canStand(s) || s === CELL.drawing), fading = is((s) => s === CELL.fading), coming = is((s) => s === CELL.drawing), gone = is((s) => s === CELL.erased);
+  for (const [a0, b0, a1, b1] of patches(f, dirty)) for (const T of f.tiles) {
+    const x0 = Math.max(a0, T.x0), y0 = Math.max(b0, T.y0), x1 = Math.min(a1, T.x1), y1 = Math.min(b1, T.y1); if (x0 > x1 || y0 > y1) continue;
+    const X = x0 * C, Y = y0 * C, BW = Math.min(W, (x1 + 1) * C) - X, BH = Math.min(H, (y1 + 1) * C) - Y, cells = []; for (let y = Math.max(0, y0 - 1); y <= Math.min(f.rows - 1, y1 + 1); y++) for (let x = Math.max(0, x0 - 1); x <= Math.min(f.cols - 1, x1 + 1); x++) cells.push([x, y]);
+    const has = (fn) => cells.some(([x, y]) => fn(x, y)), open = (c) => { const g = c.getContext('2d'); g.save(); g.beginPath(); g.rect(X, Y, BW, BH); g.clearRect(X, Y, BW, BH); g.clip(); return g; }, shape = (g, fn) => { g.beginPath(); outline(f, fn, cells, (p) => poly(g, p, true), null); }, cut = (g, fn) => { g.globalCompositeOperation = 'destination-out'; fn(); g.globalCompositeOperation = 'source-over'; };
+    const holes = has(gone), line = (g, fn, list) => { linePath(g, f, fn, cells); for (const [c, w] of list) { g.strokeStyle = c; g.lineWidth = w; g.stroke(); } };
+    let g = open(T.body); g.drawImage(f.paper, X * PD, Y * PD, BW * PD, BH * PD, X, Y, BW, BH);
+    if (has(solid)) { g.strokeStyle = FLOOR.pencil; g.lineWidth = 1.8; g.globalAlpha = 0.75; ticks(g, f, solid, cells, 9); g.globalAlpha = 0.2; line(g, solid, [['#2a2230', 13]]); g.globalAlpha = 1; }
+    if (has(hole)) cut(g, () => { shape(g, hole); g.fill(); g.lineWidth = 0.8; g.stroke(); });
+    if (holes) { shape(g, gone); g.fillStyle = FLOOR.side; g.fill(); g.save(); g.clip(); g.translate(0, 8); shape(g, gone); g.fillStyle = FLOOR.hole; g.fill(); g.lineWidth = 1; g.strokeStyle = FLOOR.hole; g.stroke(); g.restore(); }   // straight through the page: its thickness, then the dark
+    if (has(solid)) line(g, stand, [[FLOOR.ink, 5]]); g.restore();
+    g = open(T.edge);
+    if (has(solid)) { g.globalAlpha = 0.13; line(g, solid, [[FLOOR.edge, 30]]); g.globalAlpha = 1; cut(g, () => { shape(g, solid); g.fill(); g.lineWidth = 0.8; g.stroke(); });   // a breath of light on the paper side only
+      g.strokeStyle = FLOOR.edge; g.globalAlpha = 0.6; g.lineWidth = 1.7; ticks(g, f, solid, cells, 9); g.globalAlpha = 1; line(g, solid, [[INK, 6.6], [FLOOR.edge, 2.8]]); }
+    if (has(coming)) { g.setLineDash([5, 6]); g.globalAlpha = 0.8; line(g, coming, [[FLOOR.edge, 2]]); g.globalAlpha = 1; g.setLineDash([]); }
+    // both quieter than any attack: one thin line round the whole patch
+    if (has(fading)) { cut(g, () => line(g, fading, [[INK, 7]])); line(g, fading, [['rgba(20,10,8,0.7)', 4.4], [FLOOR.fade, 1.9]]); }
+    if (holes) { cut(g, () => { shape(g, gone); g.fill(); g.lineWidth = 7; g.stroke(); }); shape(g, gone); g.fillStyle = 'rgba(7,5,13,0.55)'; g.fill(); g.save(); g.clip(); g.globalAlpha = 0.5; g.translate(0, 5); line(g, gone, [[FLOOR.side, 4]]); g.restore(); line(g, gone, [['rgba(20,10,8,0.7)', 4.2], [FLOOR.torn, 1.7]]); }
+    g.restore();
+  }
+  mark(f, S);
+}
+/** The changed cells as a few boxes [x0, y0, x1, y1], one cell of margin round them; boxes that touch become one if that wastes little. */
+function patches(f, dirty) {
+  const B = []; for (const i of dirty) { const [x, y] = xy(f, i); let b = [Math.max(0, x - 1), Math.max(0, y - 1), Math.min(f.cols - 1, x + 1), Math.min(f.rows - 1, y + 1)];
+    for (let j = 0; j < B.length; j++) { const o = B[j], u = [Math.min(b[0], o[0]), Math.min(b[1], o[1]), Math.max(b[2], o[2]), Math.max(b[3], o[3])], size = (q) => (q[2] - q[0] + 1) * (q[3] - q[1] + 1); if (size(u) <= size(b) + size(o)) { b = u; B.splice(j, 1); j = -1; } } B.push(b); }
+  return B;
+}
+/** Which blocks of BLOCK x BLOCK cells have anything on each sheet: only those are copied each frame. Inside the inked floor both sheets are empty. */
+const BLOCK = 4, TILE = 12;
+function mark(f, S) {
+  const N = Math.ceil(f.cols / BLOCK), M = Math.ceil(f.rows / BLOCK); f.runs = { body: [], edge: [] };
+  const busy = (bx, by, sheet) => { const x0 = bx * BLOCK - 1, y0 = by * BLOCK - 1; let a = -1; for (let y = Math.max(0, y0); y <= Math.min(f.rows - 1, y0 + BLOCK + 1); y++) for (let x = Math.max(0, x0); x <= Math.min(f.cols - 1, x0 + BLOCK + 1); x++) { const v = S[y * f.cols + x]; if (a < 0) a = v; else if (v !== a) return true; } return sheet === 'body' ? a === CELL.blank || a === CELL.erased : a === CELL.erased; };
+  for (const sheet of ['body', 'edge']) { let above = []; for (let y = 0; y < M; y++) { const row = []; for (let x = 0; x < N; x++) if (busy(x, y, sheet)) { const l = row.at(-1); if (l && l[2] === x - 1) l[2] = x; else row.push([x, y, x, y]); } const next = []; for (const q of row) { const o = above.find((v) => v[0] === q[0] && v[2] === q[2]); if (o) { o[3] = y; next.push(o); } else { f.runs[sheet].push(q); next.push(q); } } above = next; } }
+}
+/** `lap`: a pixel of overlap where blocks meet, so no seam shows. */
+function copy(ctx, f, sheet, lap) {
+  const C = f.cell; for (const [a, b, u, v] of f.runs[sheet]) for (const T of f.tiles) {
+    const x0 = Math.max(a * BLOCK, T.x0), y0 = Math.max(b * BLOCK, T.y0), x1 = Math.min((u + 1) * BLOCK, T.x0 + TILE), y1 = Math.min((v + 1) * BLOCK, T.y0 + TILE); if (x0 >= x1 || y0 >= y1) continue;
+    const x = x0 * C, y = y0 * C, w = Math.min(f.w, x1 * C + lap) - x, h = Math.min(f.h, y1 * C + lap) - y; if (w > 0 && h > 0) ctx.drawImage(T[sheet], (x - T.x) * FD, (y - T.y) * FD, w * FD, h * FD, x, y, w, h);
+  }
 }
 /** Boards go in one after the other, the pen running left and right. Adds what is still paper in cell i to the path and returns the pen's place. */
 function stillPaper(g, f, i, k) {
@@ -260,30 +294,26 @@ function stillPaper(g, f, i, k) {
   if (back) { g.moveTo(x, y + row * h); g.lineTo(x + Math.max(0, C - a + s), y + row * h); g.lineTo(x + Math.max(0, C - a - s), y + (row + 1) * h); g.lineTo(x, y + (row + 1) * h); } else { g.moveTo(x + C, y + row * h); g.lineTo(x + Math.min(C, a + s), y + row * h); g.lineTo(x + Math.min(C, a - s), y + (row + 1) * h); g.lineTo(x + C, y + (row + 1) * h); } g.closePath();
   if (row < N - 1) g.rect(x, y + (row + 1) * h, C, C - (row + 1) * h); return [x + (back ? C - a : a), y + (row + 0.5) * h];
 }
-/** Copy only the part of a full-room sheet that covers the cells `want` says yes to, m cells of margin round them. */
-function blit(ctx, f, c, d, st, want, m) {
-  let a = 1e9, b = 1e9, u = -1, v = -1; for (let i = 0; i < st.length; i++) if (want(st[i])) { const [x, y] = xy(f, i); a = Math.min(a, x); b = Math.min(b, y); u = Math.max(u, x); v = Math.max(v, y); } if (u < 0) return;
-  const C = f.cell, x = Math.max(0, a - m) * C, y = Math.max(0, b - m) * C, w = Math.min(f.w, (u + 1 + m) * C) - x, h = Math.min(f.h, (v + 1 + m) * C) - y; if (w > 0 && h > 0) ctx.drawImage(c, x * d, y * d, w * d, h * d, x, y, w, h);
-}
 const each = (f, st, want, fn) => { for (let i = 0; i < st.length; i++) if (st[i] === want) fn(i); };
 /** Right after the finished background (which is the whole inked library), before pages, pickups and figures. s = { step, k }. */
 export function drawFloor(ctx, f, s, env) {
   bake(f, s.step, env); let any = false; const K = (i) => (s.k ? s.k[i] : 0.5);
   each(f, s.step, CELL.drawing, () => { any = true; });
-  if (any) { ctx.save(); ctx.beginPath(); each(f, s.step, CELL.drawing, (i) => stillPaper(ctx, f, i, K(i))); ctx.clip(); blit(ctx, f, f.paper, PD, s.step, (v) => v === CELL.drawing, 0); ctx.restore(); }
-  ctx.drawImage(f.body, 0, 0, f.w, f.h);
+  if (any) { ctx.save(); ctx.beginPath(); each(f, s.step, CELL.drawing, (i) => stillPaper(ctx, f, i, K(i))); ctx.fillStyle = f.sheet || (f.sheet = ctx.createPattern?.(f.paper, 'no-repeat') || FLOOR.paper); ctx.fill(); ctx.restore(); }   // PD is 1: the pattern lies exactly on the paper
+  copy(ctx, f, 'body', 1);
 }
 const crumb = () => part('uf|crumb', [-7, -5, 7, 5], (g) => { g.fillStyle = INK; g.beginPath(); g.roundRect(-5.4, -3, 10.8, 6, 3); g.fill(); g.fillStyle = '#e4e0ea'; g.beginPath(); g.roundRect(-4, -1.7, 8, 3.4, 1.7); g.fill(); });
 /** AFTER renderLights(), before the monsters' tells: the edge, boards on their way, and cells that are about to go. */
 export function drawFloorTell(ctx, f, s, env) {
-  if (!f.edge) return; const m = env.motion, C = f.cell, st = s.step, K = (i) => clamp01(s.k ? s.k[i] : 0.5); ctx.globalAlpha = 0.92; blit(ctx, f, f.edge, FD, st, (v) => v !== CELL.blank, 2); ctx.globalAlpha = 1; ctx.lineCap = 'round';
-  // about to go: eraser strokes cross the cell out, more of them the closer it is
-  let n = 0; const rub = () => { ctx.beginPath(); each(f, st, CELL.fading, (i) => { n++; const [cx, cy] = xy(f, i), q = Math.min(4, Math.ceil(K(i) * 4 + 0.001)), j = m ? Math.sin(env.time * 30 + i) * 1.1 : 0; for (let a = 0; a < q; a++) { const o = [0, 2, 1, 3][a] * C / 4 + C / 8, x = cx * C + j, y = cy * C; ctx.moveTo(x + o - 5, y + C - 6); ctx.lineTo(x + o + 5, y + 6); } }); };
-  rub(); if (n) { ctx.strokeStyle = 'rgba(20,10,8,0.8)'; ctx.lineWidth = 5.6; ctx.stroke(); ctx.strokeStyle = FLOOR.fade; ctx.globalAlpha = m ? 0.78 + 0.22 * Math.sin(env.time * 12) : 0.95; ctx.lineWidth = 2.7; ctx.stroke(); ctx.globalAlpha = 1; }
+  if (!f.tiles) return; const m = env.motion, C = f.cell, st = s.step, K = (i) => clamp01(s.k ? s.k[i] : 0.5); ctx.globalAlpha = 0.92; copy(ctx, f, 'edge', 0); ctx.globalAlpha = 1; ctx.lineCap = 'round';
+  // about to go: light pencil strokes cross the patch out, more of them the closer it is. Quieter than any attack
+  let n = 0; ctx.beginPath(); each(f, st, CELL.fading, (i) => { n++; const [cx, cy] = xy(f, i), q = Math.min(4, Math.ceil(K(i) * 4 + 0.001)), x = cx * C, y = cy * C; for (let a = 0; a < q; a++) { const o = [0, 2, 1, 3][a] * C / 4 + C / 8; ctx.moveTo(x + o - 5, y + C - 4); ctx.lineTo(x + o + 5, y + 4); } });
+  if (n) { ctx.strokeStyle = FLOOR.fade; ctx.globalAlpha = 0.5; ctx.lineWidth = 1.5; ctx.stroke(); ctx.globalAlpha = 1; }
   // on its way: the tip of the pen in every cell
   n = 0; ctx.beginPath(); each(f, st, CELL.drawing, (i) => { n++; const [cx, cy] = xy(f, i), k = K(i), q = k * 4, row = Math.min(3, q | 0), u = Math.min(1, q - row), back = (row + cx + cy) % 2, x = (cx + (back ? 1 - u : u)) * C, y = (cy + (row + 0.5) / 4) * C, x0 = (cx + (back ? 1 : 0)) * C; ctx.moveTo(x0 + (back ? -3 : 3), y); ctx.lineTo(x, y); ctx.moveTo(x + 2, y - 5); ctx.lineTo(x - 2, y + 5); }); if (n) { ctx.strokeStyle = FLOOR.edge; ctx.globalAlpha = 0.85; ctx.lineWidth = 2; ctx.stroke(); ctx.globalAlpha = 1; }
-  if (!m) return; let c = 0;   // decoration: crumbs fly where the floor has just been rubbed out
-  for (let i = 0; i < st.length && c < 28; i++) { const u = (env.time - f.at[i]) / 0.5; if (u < 0 || u >= 1 || canStand(st[i]) || !canStand(f.was[i])) continue; const [cx, cy] = xy(f, i); c++; const a = rnd(i, 50) * TAU; ctx.globalAlpha = 1 - u; at(ctx, (cx + 0.5) * C + Math.cos(a) * u * 20, (cy + 0.5) * C + Math.sin(a) * u * 14 - Math.sin(u * Math.PI) * 14, a + u * 6, 1, 1, () => put(ctx, crumb())); } ctx.globalAlpha = 1;
+  if (!m) return; let c = 0; ctx.beginPath();   // decoration: crumbs fly where the floor has just been rubbed out, all in one path
+  for (let i = 0; i < st.length && c < 28; i++) { const u = (env.time - f.at[i]) / 0.5; if (u < 0 || u >= 1 || canStand(st[i]) || !canStand(f.was[i])) continue; const [cx, cy] = xy(f, i), a = rnd(i, 50) * TAU, l = 3.4 * (1 - u), x = (cx + 0.5) * C + Math.cos(a) * u * 20, y = (cy + 0.5) * C + Math.sin(a) * u * 14 - Math.sin(u * Math.PI) * 14; c++; ctx.moveTo(x - Math.cos(a + u * 6) * l, y - Math.sin(a + u * 6) * l); ctx.lineTo(x + Math.cos(a + u * 6) * l, y + Math.sin(a + u * 6) * l); }
+  if (c) for (const [col, w] of [[INK, 5.6], ['#e4e0ea', 3]]) { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.stroke(); }
 }
 
 // ======================================================================
@@ -326,6 +356,7 @@ function typoAll(ctx, e, env, tell) {
  *  'BLOT' + e.mark { x, y, r } = where the floor goes · 'BANG' + e.line = letters fly out all round, but not along the line · or e.reach = a radius round the word. */
 export function drawTypos(ctx, e, env) { typoAll(ctx, e, env, false); }
 export function drawTyposTell(ctx, e, env) {
+  seeFor(env);
   const s = stateOf(e, TYPO_STATES), z = (e.r || TY) / TY, t = e.t || 0, m = env.motion; if (s === 'defeated') return; const all = typoLettersAt(e, env), L = all.filter((o) => !o.gone), n = L.length, q = progress(e, 0.8); if (!n) return;
   const A = L[0], B = L[n - 1], D = Math.hypot(B.x - A.x, B.y - A.y), ux = D > 1 ? (B.x - A.x) / D : 1, uy = D > 1 ? (B.y - A.y) / D : 0, sg = ux < 0 ? -1 : 1, on = (d, o) => [A.x + ux * d - uy * o * sg, A.y + uy * d + ux * o * sg];   // along the word, and o below it
   if (s === 'warn' || s === 'active') {
@@ -375,6 +406,7 @@ function blotAll(ctx, e, env, tell) {
 export function drawBlot(ctx, e, env) { blotInk(ctx, e, false); blotAll(ctx, e, env, false); }
 const hidEyes = () => part('ub|hid', [-13, -8, 13, 8], (g) => { for (const x of [-5.6, 5.6]) { fillEll(g, x, 0, 5.4, 5, COL.blot.ink); fillEll(g, x, 0, 4, 3.7, '#fff'); g.fillStyle = COL.blot.ink; g.beginPath(); g.moveTo(x - 6, -6); g.lineTo(x + 6, -6); g.lineTo(x + (x < 0 ? 6 : -6), -1.4); g.lineTo(x + (x < 0 ? -6 : 6), -3.6); g.fill(); } });
 export function drawBlotTell(ctx, e, env) {
+  seeFor(env);
   const s = stateOf(e, BLOT_STATES), z = (e.r || B) / B, t = e.t || 0, m = env.motion;
   blotInk(ctx, e, true); if (s === 'hidden') { const T = env.time + (e.seed || 0) * 1.7, wink = m && T % 2.7 < 0.13 ? 0.12 : 1, k = Math.max(1, z * 1.4); at(ctx, e.x, e.y, 0, k, k * wink, () => { put(ctx, hidEyes()); pupils(ctx, [[-5.6, 0.4], [5.6, 0.4]], 3.8, lookAt(e, env), 1, HOT); }); return; }
   if (s === 'rise') { const q = progress(e, 0.6); ringArea(ctx, e.x, e.y + 6 * z, 24 * z, q); }
@@ -421,6 +453,7 @@ export function drawPen(ctx, e, env) {
   shadow(ctx, o.x, o.y + PEN_L * z, (13 - o.up * 0.2) * z, 4.4 * z); penFig(ctx, o, () => { put(ctx, penBody(o.f), 0, 0, 1, fl); if (!fl && (o.f === 'calm' || o.f === 'yell')) pupils(ctx, P_EYES, 4.4, lookAt(e, env) - o.a, 1, o.f === 'yell' ? HOT : INK); });
 }
 export function drawPenTell(ctx, e, env) {
+  seeFor(env);
   const o = penPose(e, env), { s, z, q } = o, t = e.t || 0, { A, B } = lineOf(e), w = e.width ?? 13; if (s === 'defeated') return;
   if (s === 'aim') strikeWarn(ctx, A, B, w, q, env); if (s === 'strike') { ctx.globalAlpha = 0.35; lane(ctx, A.x, A.y, Math.atan2(B.y - A.y, B.x - A.x), Math.hypot(B.x - A.x, B.y - A.y), w, 0); ctx.globalAlpha = 1; crossedOut(ctx, A, B, w, ease(q)); } if (s === 'lifted') crossedOut(ctx, A, B, w, 1, clamp01(1 - t * 1.4) * 0.7);
   if (!e.flash) penFig(ctx, o, () => { ctx.globalAlpha = s === 'idle' || s === 'hit' ? DIM_LIFT + 0.1 : 0.85; put(ctx, penBody(o.f)); ctx.globalAlpha = 1; put(ctx, penGlow(o.f)); if (o.f === 'calm' || o.f === 'yell') pupils(ctx, P_EYES, 4.4, lookAt(e, env) - o.a, 1, o.f === 'yell' ? HOT : INK); });
@@ -474,6 +507,7 @@ export function drawDraft(ctx, e, env) {
   shadow(ctx, e.x, e.y + 26 * z, 15 * z, 4.6 * z); if (s === 'dash') for (const i of [2, 1]) { ctx.globalAlpha = 0.5 - i * 0.16; put(ctx, draftBody('mean', i), e.x - Math.cos(a) * 17 * i * z, e.y - Math.sin(a) * 17 * i * z, z); ctx.globalAlpha = 1; } draftFig(ctx, e, o, fl);
 }
 export function drawDraftTell(ctx, e, env) {
+  seeFor(env);
   const o = draftPose(e, env), { s, z, q } = o, a = e.facing || 0, t = e.t || 0, c = COPY.includes(e.copy) ? e.copy : 'dash'; if (s === 'defeated') return;
   if (s === 'warn' && c !== 'walk' && (e.range ?? 110) > 0) { const D = e.range ?? 110; lane(ctx, e.x, e.y, a, D, (c === 'dash' ? 14 : 7) * z, q, 18 * z); chevs(ctx, e.x, e.y, a, 36 * z, D - 12, 28, c === 'dash' ? 0.75 : 0.5); }
   if (s === 'dash') for (const w of [-9, 0, 9]) { const p = (u) => [e.x - Math.cos(a) * u * z - Math.sin(a) * w * z, e.y - Math.sin(a) * u * z + Math.cos(a) * w * z]; stroke(ctx, [p(26), p(w ? 48 : 62)], INK, 5); stroke(ctx, [p(26), p(w ? 48 : 62)], D0.fill, 2); }
@@ -488,7 +522,10 @@ export const GHOST_STATES = ['idle', 'write', 'alive', 'warnStrike', 'strike', '
 /** The three words it knows, and what each one does. Any other word just swells and shakes where it was written. */
 export const GHOST_WORDS = { RAIN: 'rain', WALL: 'wall', SPIN: 'spin' };
 export const BORROWED = ['inkmaw', 'clock'];
-const G0 = COL.ghost, GU = 28, FACE_Y = -39, GROUND = 62, NIB = 25, WZ = 1.45, WGAP = 34;   // figure units: the owner's drawing, hitbox middle at (0, -10)
+const G0 = COL.ghost, GU = 28, FACE_Y = -39, GROUND = 62, NIB = 25, WZ = 1.45, WGAP = 34;
+/** How big he is drawn, about his middle: 1 = 220 x 270 at r 50, 0.75 = 165 x 203. Only the figure: hitbox, words, letters, warnings, targets and borrowed bosses keep their sizes. e.scale overrides it (the preview's size switch). */
+export const GHOST_SCALE = 0.75;
+const figK = (e) => (e.r || 50) / GU * (e.scale ?? GHOST_SCALE);   // figure units: the owner's drawing, hitbox middle at (0, -10)
 const GDUR = { write: 1.8, alive: 1.4, warnStrike: 1, strike: 0.45, warnErase: 1.2, erase: 1.2, rewrite: 1.8, borrow: 2.6, defeated: 2.4, reveal: 3.4 };
 const robePath = (q) => { q.moveTo(-34, -30); q.bezierCurveTo(-34, -88, 34, -88, 36, -30); q.bezierCurveTo(46, 4, 56, 30, 61, 54); q.quadraticCurveTo(0, 66, -57, 54); q.bezierCurveTo(-52, 30, -46, 6, -34, -30); q.closePath(); };
 const robe = () => part('ug|robe', [-62, -80, 66, 66], (g) => {
@@ -558,7 +595,7 @@ function wordWarn(ctx, e, env, q, front) {   // front = over the figure: the wal
     blue(ctx, ...[-1, 1].map((u) => [[R.gapAt + u * (g - 14), R.y - d * 16], [R.gapAt + u * (g - 4), R.y - d * 16], [R.gapAt + u * (g - 4), R.y + d * 58], [R.gapAt + u * (g - 14), R.y + d * 58]])); }
   if (kind === 'spin') { const S = spinOf(e), k = spinQ(e), R = 250, wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), p = (a, r) => [e.x + Math.cos(a) * r, e.y + Math.sin(a) * r];
     if (front) { blue(ctx, ...[-1, 1].map((u) => [p(S.safe + u * (S.half - 0.05), 70), p(S.safe + u * (S.half - 0.05), R), p(S.safe + u * (S.half - 0.12), R)])); return; }
-    ctx.globalAlpha = 0.16; ctx.fillStyle = SIGN.danger; ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.arc(e.x, e.y, k < 1 ? 60 + (R - 60) * k : R, S.safe + S.half, S.safe - S.half + TAU); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;   // the arms sweep all of this
+    spare(ctx, () => { ctx.globalAlpha = 0.16; ctx.fillStyle = SIGN.danger; ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.arc(e.x, e.y, k < 1 ? 60 + (R - 60) * k : R, S.safe + S.half, S.safe - S.half + TAU); ctx.closePath(); ctx.fill(); }); ctx.globalAlpha = 1;   // the arms sweep all of this
     if (k >= 1) return; const far = 60 + (R - 60) * k;   // three arms of letters: each flies straight out, and the hand turns 1.5 rad/s while they do 120 px/s
     const arms = () => { ctx.beginPath(); for (let i = 0; i < 3; i++) for (let r = 74; r <= far; r += 30) { const a = i * TAU / 3 - (r - 50) * 0.0125; if (Math.abs(wrap(a - S.safe)) < S.half + 0.06) continue; const [x, y] = p(a, r), [u, v] = [Math.cos(a), Math.sin(a)]; ctx.moveTo(x - u * 6 - v * 9, y - v * 6 + u * 9); ctx.lineTo(x + u * 5, y + v * 5); ctx.lineTo(x - u * 6 + v * 9, y - v * 6 - u * 9); } };
     ctx.lineCap = ctx.lineJoin = 'round'; for (const [c, w] of [[INK, 8], [SIGN.danger, 4.4]]) { arms(); ctx.strokeStyle = c; ctx.lineWidth = w; ctx.stroke(); } ctx.globalAlpha = 1;
@@ -598,7 +635,7 @@ function rising(ctx, e, env, tell) {
   const q = progress(e, GDUR.borrow), c = e.at || { x: e.x - 190, y: e.y + 60 }, z = (e.size ?? 72) / 72, p = e.target || { x: c.x + 130, y: c.y + 60, r: 60 }, R = p.r || 60, m = env.motion, d = p.x < c.x ? -1 : 1, by = c.y + 60 * z, out = clamp01((q - 0.88) / 0.12), a0 = ctx.globalAlpha;
   if (tell && q < 0.7) ringArea(ctx, p.x, p.y, R, clamp01(q / 0.7));
   if (q < 0.56) { const k = clamp01(q / 0.4), gone = clamp01((q - 0.42) / 0.12); ctx.globalAlpha = a0 * (1 - clamp01((q - 0.5) / 0.06)); put(ctx, inkPool(), c.x, by, z * Math.max(0.2, k)); ctx.save(); ctx.beginPath(); ctx.rect(c.x - 130 * z, by - 145 * z, 260 * z, 170 * z * k); ctx.clip(); eelOut(ctx, c.x, by, z, d, 1 - gone * gone, e, env); ctx.restore(); }
-  if (q > 0.44) { const w = clamp01((q - 0.44) / 0.2), up = clamp01((q - 0.64) / 0.06); ctx.globalAlpha = a0 * (1 - out); if (!tell || up > 0) put(ctx, inkPool(), p.x, p.y + 8, R / 60 * (0.25 + 0.75 * w)); /* until he is out, nothing covers whoever stands on the mark */ if (up > 0) eelOut(ctx, p.x, p.y + 8, z, -d, ease(up) * (1 - out), e, env); else if (tell) for (let i = 0; i < 4; i++) { const b = m ? (env.time * 1.6 + i * 0.27) % 1 : 0.5; fillEll(ctx, p.x + [-26, 14, 30, -8][i] * w, p.y + [4, 12, -2, -4][i] - b * 14, 2 + 3 * b, 2 + 3 * b, RIM); }
+  if (q > 0.44) { const w = clamp01((q - 0.44) / 0.2), up = clamp01((q - 0.64) / 0.06); ctx.globalAlpha = a0 * (1 - out); if (!tell || up > 0) put(ctx, inkPool(), p.x, p.y + 8, R / 60 * (0.25 + 0.75 * w)); /* until he is out, nothing covers whoever stands on the mark */ if (up > 0) eelOut(ctx, p.x, p.y + 8, z, -d, ease(up) * (1 - out), e, env); else if (tell) for (let i = 0; i < 4; i++) { const b = m ? (env.time * 1.6 + i * 0.27) % 1 : 0.5; fillEll(ctx, p.x + [-38, 32, 42, -34][i], p.y + [4, 20, -4, -12][i] - b * 14, 2 + 3 * b, 2 + 3 * b, RIM); }
     if (tell && up >= 1 && q < 0.88) for (const a of [0.2, Math.PI - 0.2]) arcs(ctx, p.x, p.y + 8, R * (m ? 0.8 + (q - 0.7) * 2 : 1.05), a, 0.5, SIGN.dust, 3.4); }
   ctx.globalAlpha = a0;
 }
@@ -610,7 +647,7 @@ function swingLane(ctx, S, q) {
 }
 /** e.borrow, e.at (its middle), e.size (72 = half its height), e.target { x, y, r (60) } where its one blow lands, at k = 0.7. Drawn in k 0..0.4, washed out from 0.88. */
 function borrowed(ctx, e, env, tell) {
-  const n = 'clock'; if (e.borrow !== n) { rising(ctx, e, env, tell); return; } const q = progress(e, GDUR.borrow), c = e.at || { x: e.x - 190, y: e.y + 60 }, z = (e.size ?? 72) / 72, p = e.target || { x: c.x + 130, y: c.y + 90 }, m = env.motion, k = clamp01(q / 0.4), u = clamp01((q - 0.45) / 0.25), out = clamp01((q - 0.88) / 0.12), hitT = ease(u) ** 2; const S = n === 'clock' && e.sweep; if (tell) { if (S) { if (q < 0.86) swingLane(ctx, S, q); } else if (q < 0.72) ringArea(ctx, p.x, p.y, p.r || 60, clamp01(q / 0.7)); }
+  const n = 'clock'; if (e.borrow !== n) { rising(ctx, e, env, tell); return; } const q = progress(e, GDUR.borrow), c = e.at || { x: e.x - 190, y: e.y + 60 }, z = (e.size ?? 72) / 72, p = e.target || { x: c.x + 130, y: c.y + 90 }, m = env.motion, k = clamp01(q / 0.4), u = clamp01((q - 0.45) / 0.25), out = clamp01((q - 0.88) / 0.12), hitT = ease(u) ** 2; const S = n === 'clock' && e.sweep; if (tell) { if (S) { if (q < 0.86) spare(ctx, () => swingLane(ctx, S, q)); } else if (q < 0.72) ringArea(ctx, p.x, p.y, p.r || 60, clamp01(q / 0.7)); }
   ctx.globalAlpha = 1 - out; if (!tell) shadow(ctx, c.x, c.y + 62 * z, 50 * z * k, 11 * z);
   ctx.save(); ctx.beginPath(); ctx.rect(c.x - 90 * z, c.y - 90 * z, 180 * z, (14 + 166 * k) * z); ctx.clip(); put(ctx, borrowSpr(n), c.x, c.y, z); if (k > 0.5) for (const [x, y] of B_EYE[n]) at(ctx, c.x + x * z, c.y + y * z, 0, z, z, () => { fillEll(ctx, 0, 0, 7, 8, '#fff'); put(ctx, pupilSprite(6, HOT), Math.cos(lookAt(e, env, c.x, c.y)) * 2, Math.sin(lookAt(e, env, c.x, c.y)) * 2); }); ctx.restore();
   if (q > 0.36) { const g = clamp01((q - 0.36) / 0.09); let pts; if (S) { const a = Number.isFinite(e.bobA) ? e.bobA : sweepA(S, q), l = S.len * (0.25 + 0.75 * g); pts = [[c.x, c.y], [S.x + Math.cos(a) * l, S.y + Math.sin(a) * l]]; } else { const a0 = Math.atan2(p.x - c.x, Math.max(20, p.y - c.y)), l = Math.hypot(p.x - c.x, p.y - c.y) * (0.4 + 0.6 * g), a = mix(a0 - 1.5 * Math.sign(a0 || 1), a0, hitT); pts = [[c.x, c.y], [c.x + Math.sin(a) * l, c.y + Math.cos(a) * l]]; }
@@ -620,7 +657,7 @@ function borrowed(ctx, e, env, tell) {
 // ---------------------------------------------------------------- the figure
 const erT = (e) => e.target || { x: e.x - 120, y: e.y + 170, r: 80 };
 function ghostPose(e, env) {
-  const s = stateOf(e, GHOST_STATES), k = (e.r || 50) / GU, t = e.t || 0, m = env.motion, T = env.time + (e.seed || 0), q = progress(e, GDUR[s] || 1), ph = Math.max(1, Math.min(3, e.phase || 1)), loc = (p) => [(p.x - e.x) / k, (p.y - e.y) / k - 10], tip = (p, a) => { const [x, y] = loc(p); return [x + Math.sin(a) * NIB, y - Math.cos(a) * NIB]; };
+  const s = stateOf(e, GHOST_STATES), k = figK(e), t = e.t || 0, m = env.motion, T = env.time + (e.seed || 0), q = progress(e, GDUR[s] || 1), ph = Math.max(1, Math.min(3, e.phase || 1)), loc = (p) => [(p.x - e.x) / k, (p.y - e.y) / k - 10], tip = (p, a) => { const [x, y] = loc(p); return [x + Math.sin(a) * NIB, y - Math.cos(a) * NIB]; };
   const o = { s, k, q, ph, y: m ? Math.sin(T * 1.2) * 4 : 0, lean: 0, sx: 1, sy: 1, hand: [-58 + (m ? Math.sin(T * 1.7) * 3 : 0), 12], qa: 0.12 + (m ? Math.sin(T * 1.7) * 0.05 : 0), hand2: null, tool: 'quill', f: 'calm', fa: m ? Math.sin(T * 0.9) * 0.04 : 0, fx: 0, fy: 0, fsx: 1, d: 0 };
   if (s === 'write') { o.f = 'write'; o.y = 0; const L = ghostLettersAt(e, env), i = Math.max(0, L.findIndex((l) => l.written < 1)), l = L[L.every((v) => v.written >= 1) ? L.length - 1 : i], p = writeGlyph(NOG, l.ch, '', 1, Math.min(0.999, l.written)), up = l.written <= 0 ? 8 : 0; o.qa = 0.32 + (m ? Math.sin(t * 22) * 0.06 : 0); o.hand = tip({ x: l.x + p[0] * WZ, y: l.y + p[1] * WZ - up }, o.qa); o.fa = -0.08; }
   if (s === 'alive') { o.f = 'angry'; o.y = 0; o.hand = [-50, -44]; o.qa = 0.5; o.hand2 = [54, -40]; o.sy = 1.04; }
@@ -650,13 +687,13 @@ function rubbing(ctx, c, q, env, tell) { const R = c.r || 80, N = 9; ctx.beginPa
 const revealPage = () => part('ug|leaf', [-74, -92, 74, 78], (g) => { const e = [[-68, -84], [66, -86], [69, 70], [-66, 72], [-68, -84]]; g.beginPath(); e.forEach(([x, y]) => g.lineTo(x, y)); g.fillStyle = '#e9e2d0'; g.fill(); stroke(g, e, INK, 5); g.fillStyle = 'rgba(60,40,60,0.16)'; g.beginPath(); g.moveTo(66, -84); g.lineTo(67, 68); g.lineTo(-64, 70); g.lineTo(-64, 63); g.quadraticCurveTo(56, 62, 57, -84); g.fill(); g.strokeStyle = 'rgba(90,120,170,0.35)'; g.lineWidth = 1.2; for (let y = -70; y < 66; y += 11) { g.beginPath(); g.moveTo(-64, y); g.lineTo(65, y); g.stroke(); } stroke(g, [[-22, -83], [-21, 70]], G0.quill, 1.8); for (let i = 0; i < 9; i++) stroke(g, [[-14, -66 + i * 11], [58 - rnd(i, 2) * 26, -66 + i * 11]], 'rgba(60,45,70,0.5)', 1.8); }, 2);
 /** The margin voice: notes appear in the margin (k 0..0.4), the ink of them runs together and stands up (0.4..0.75), and it steps off the page. e.note = two short lines. */
 function reveal(ctx, e, env, tell) {
-  const q = progress(e, GDUR.reveal), k = (e.r || 50) / GU, N = e.note || ['IT WAS', 'ME'], w = clamp01(q / 0.38), up = ease(clamp01((q - 0.42) / 0.34)), away = clamp01((q - 0.8) / 0.2), m = env.motion;
+  const q = progress(e, GDUR.reveal), k = figK(e), N = e.note || ['IT WAS', 'ME'], w = clamp01(q / 0.38), up = ease(clamp01((q - 0.42) / 0.34)), away = clamp01((q - 0.8) / 0.2), m = env.motion;
   at(ctx, e.x, e.y + 10 * k, 0, k, k, () => { ctx.globalAlpha = (tell ? 0.6 : 1) * (1 - away * 0.75); at(ctx, 6 + away * 16, 0, away * 0.12, 1, 1, () => put(ctx, revealPage())); ctx.globalAlpha = 1 - up; const all = N.join('').length; let i = 0; N.forEach((line, r) => { [...line].forEach((ch, j) => { const d = clamp01(w * (all + 0.5) - i++); if (d > 0) at(ctx, -50 + j * 6.4, -52 + r * 14, -0.05, 0.42, 0.42, () => writeGlyph(ctx, ch, G0.quill, 4.4, d)); }); });
     if (up < 0.5 && q > 0.36) { ctx.globalAlpha = 1; for (let j = 0; j < 4; j++) limbLive(ctx, [[-52 + j * 9, -40], [-46 + j * 4, -20 + 50 * clamp01((q - 0.36) / 0.2) + rnd(j) * 8]], 3.4, 'body'); } ctx.globalAlpha = 1; });
   if (up > 0) { const o = ghostPose({ ...e, state: 'idle' }, env); o.sx = Math.max(0.05, up); o.x = -42 * (1 - up); o.sy = 0.5 + 0.5 * up; o.y = m ? o.y * up : 0; o.f = up < 0.8 ? 'none' : 'calm'; o.tool = up > 0.9 ? 'quill' : null; ghostFig(ctx, e, o, () => ghostBody(ctx, e, env, o, !tell && e.flash, tell ? 0.8 : 1)); }
 }
 function ghostEnd(ctx, e, env, tell) {   // the ink runs out of it, the page floats down, the quill stays standing
-  const q = env.motion ? progress(e, GDUR.defeated) : 1, k = (e.r || 50) / GU, a = clamp01(q / 0.55), f = clamp01((q - 0.1) / 0.8), o = { ...ghostPose({ ...e, state: 'open' }, env), hand2: null }; o.hand = [-40, 40];
+  const q = env.motion ? progress(e, GDUR.defeated) : 1, k = figK(e), a = clamp01(q / 0.55), f = clamp01((q - 0.1) / 0.8), o = { ...ghostPose({ ...e, state: 'open' }, env), hand2: null }; o.hand = [-40, 40];
   at(ctx, e.x, e.y + (10 + GROUND - 4) * k, 0, k, k, () => { const z = 0.35 + 0.65 * a; if (!tell) put(ctx, rimOf(puddle()), 0, 0, z); put(ctx, puddle(), 0, 0, z); if (tell) { ctx.globalAlpha = 0.6; put(ctx, rimOf(puddle()), 0, 0, z); ctx.globalAlpha = 1; put(ctx, puddle(), 0, 0, z); } });
   if (a < 1) { o.sy = 0.84 * (1 - a) + 0.04; o.sx = 1.06 + a * 0.3; ghostFig(ctx, e, o, () => { if (!e.flash) put(ctx, rimOf(robe())); put(ctx, robe(), 0, 0, 1, !tell && !!e.flash); }); }
   at(ctx, e.x, e.y + 10 * k, 0, k, k, () => { ctx.globalAlpha = tell ? 0.8 : 1; at(ctx, 48, GROUND - 20, 0.2, 0.8, 0.8, () => put(ctx, quill())); at(ctx, Math.sin(f * 7) * 14 * (1 - f) - 4, mix(FACE_Y, GROUND - 10, f), Math.sin(f * 7 + 1) * 0.3 * (1 - f) - 0.1 * f, 1, mix(1, 0.86, f), () => put(ctx, facePage(f > 0.5 ? 'end' : 'dead', e.phase === 3 ? 2 : 1))); ctx.globalAlpha = 1; });
@@ -668,9 +705,10 @@ export function drawGhostwriter(ctx, e, env) {
   const over = s === 'borrow' && (e.borrow === 'clock' ? !!e.sweep : o.q > 0.45); if (s === 'borrow' && !over) borrowed(ctx, e, env, false); ghostWord(ctx, e, env, false); if (s === 'open') at(ctx, e.x - 78 * k, e.y + (10 + GROUND + 4) * k, -1.4, k, k, () => put(ctx, quill())); ghostFig(ctx, e, o, () => ghostBody(ctx, e, env, o, !!e.flash, 1)); if (over) borrowed(ctx, e, env, false);   // the clock hangs where he stands: it goes in front of him
 }
 export function drawGhostwriterTell(ctx, e, env) {
+  seeFor(env);
   const s = stateOf(e, GHOST_STATES), t = e.t || 0, m = env.motion; if (s === 'reveal') { reveal(ctx, e, env, true); return; } if (s === 'defeated') { ghostEnd(ctx, e, env, true); return; } const o = ghostPose(e, env), k = o.k, q = o.q;
   if (s === 'alive') wordWarn(ctx, e, env, q); const over = s === 'borrow' && (e.borrow === 'clock' ? !!e.sweep : o.q > 0.45); if (s === 'warnStrike') { const { A, B } = lineOf(e); strikeWarn(ctx, A, B, e.width ?? 22, q, env); } if (s === 'strike') { const { A, B } = lineOf(e); crossedOut(ctx, A, B, e.width ?? 22, ease(q)); }
-  if (s === 'warnErase') { const c = erT(e); ringArea(ctx, c.x, c.y, c.r || 80, q); } if (s === 'erase') { const c = erT(e); ringArea(ctx, c.x, c.y, c.r || 80, 0); rubbing(ctx, c, q, env, true); } if (s === 'borrow' && !over) borrowed(ctx, e, env, true);
+  if (s === 'warnErase') { const c = erT(e); ringArea(ctx, c.x, c.y, c.r || 80, q); } if (s === 'erase') { const c = erT(e); ringArea(ctx, c.x, c.y, c.r || 80, 0); spare(ctx, () => rubbing(ctx, c, q, env, true)); } if (s === 'borrow' && !over) borrowed(ctx, e, env, true);
   if (!e.flash) { if (s === 'open') { ctx.globalAlpha = 0.7; at(ctx, e.x - 78 * k, e.y + (10 + GROUND + 4) * k, -1.4, k, k, () => put(ctx, quill())); ctx.globalAlpha = 1; } ghostFig(ctx, e, o, () => ghostBody(ctx, e, env, o, false, s === 'open' ? 1 : 0.82)); } if (over) borrowed(ctx, e, env, true); if (s === 'alive') wordWarn(ctx, e, env, q, true); ghostWord(ctx, e, env, true);
   if (s === 'rewrite') { const W = 'REWRITE'; for (let i = 0; i < W.length; i++) { const a = (m ? t * 2.4 : 0.4) + i / W.length * TAU; at(ctx, e.x + Math.cos(a) * 62 * k, e.y + Math.sin(a) * 24 * k, Math.sin(a) * 0.2, 1.1, 1.1, () => put(ctx, letterSpr(W[i], 'ink'))); } }
   if (s === 'write' && q < 1) { const n = [e.x + o.hand[0] * k - Math.sin(o.qa) * NIB * k, e.y + (10 + o.y + o.hand[1]) * k + Math.cos(o.qa) * NIB * k]; for (const r of [9, 16]) arcs(ctx, n[0], n[1], r, Math.PI * 0.6, 0.45, SIGN.dust, 2); }   // the scratch of the pen, seen
