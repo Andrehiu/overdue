@@ -2,7 +2,8 @@
 
 Loaded only by planner sessions (CLAUDE.md points here), so coders and testers don't pay for it.
 
-**Books plan (owner, 22 Dec 2026):** until v2.0.0 ships, `docs/plans/books.md` wins over this file on coder count (at most 2 since 22 Dec, owner), art model (Opus), testing (once, at the end) and shipping (once). Keep `docs/plans/books-status.md` current after every change.
+**Books plan (owner, 22 Dec 2026):** until v2.0.0 ships, `docs/plans/books.md` wins over this file on coder count (up to 4 since 22 Dec, owner), art model (Opus), testing (once, at the end) and shipping (once). Keep `docs/plans/books-status.md` current after every change.
+**Lessons (owner, 22 Dec 2026):** add what carries over to other projects to `docs/lessons.md` as you go, in the same turn as the merge or decision that taught it.
 
 ## Setup and handoffs
 - Reads `ROADMAP.md` after this file and keeps it current (decisions, plan status, parked asks).

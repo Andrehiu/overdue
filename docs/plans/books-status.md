@@ -55,6 +55,7 @@ Checks: fallback 22:35 SGT. Daily update to the owner about 20:30 SGT. The usage
 - The Unwritten's rules (`claude/unwritten-rules` 74cb1f6; CI green on d91452e, later change is test-only). Tests 590/590 after merge. Fix round running, merge again.
 
 ## Notes for the next planner
+- **Standing request from the owner:** keep `docs/lessons.md` growing as you go. When v2.0 is live, review it with them and offer to add the general rules to dev-sop (a separate repo: ask first).
 - Stages 16 and 17, connecting: what the game must supply and act on is in the headers of `src/ink.js` and `src/unwritten-enemies.js`. Walls = `ink.blocked` (rebuild paths on a `paths` event), books and pages = `ink.solid`. 'drawing' cells can be walked on, although the art's `canStand()` says no: use the rules. No shelf inside `ghostKeepOut()`. Chapter 4 uses `INK.roughRate`.
 - Stages 16 and 17: measure the paper floor first (about 16 ms a frame while erasing, at iPhone size without a graphics chip; 21 MB per room); drop the old floor at each new room. Avoid boss targets directly behind its body. The game changes the floor cells itself; the art only shows them.
 - Stages 8 and 10, connecting librarians: the full list of what the game must supply and act on is in the header of `stepLibrarian()`. Trap damage 4x a book, 6 traps; duel needs 12 beaten enemies. SHHH! fires on release while `canDuel()`. Planner decision: no small duel while a boss is alive (pass `bigDuel: true`), because its calm would slow the boss too. Early draw also costs one hit.
