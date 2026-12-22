@@ -1,8 +1,8 @@
-# Books status (updated 22 Dec 2026, 19:42 SGT)
+# Books status (updated 22 Dec 2026, 20:20 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
-**Shared branch:** `claude/books-200` @ 26993e1 (v1.33.0 + foundations + Cat, Janitor, Horror, Western and Conservatory rules + art: Horror, all 12 build looks, shelf, Sunken Stacks, all 4 librarians, Western, Conservatory, Clockwork)
+**Shared branch:** `claude/books-200` @ 5c868f5 (v1.33.0 + foundations + Cat, Janitor, Horror, Western and Conservatory rules + art: Horror, all 12 build looks, shelf, Sunken Stacks, all 4 librarians, Western, Conservatory, Clockwork)
 **Stages merged:** 2 of 17 (noise and instant Masterworks; refactor). **Preview:** https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq (update this same page after each stage)
 **Owner's dashboard:** https://claude.ai/artifact/JY7B7d4EiqqAbJ6AmgCTPj. In the same turn as every change to this file, edit `docs/plans/progress.json` (statuses: done, building, next, later; set `updated`; newest 6 in `log`) and write it with ArtifactData: `set`, collection `data`, doc_id `progress`, `file_path`, `if_version` from a `get`. Never put names or personal details in it.
 
@@ -14,7 +14,7 @@
 | session_014kswNhpUT81FUp6rrKuCYg (Sonnet) | Same-look speed work (integration lane) | `claude/books-speed` | render, main, art helpers, scripts | 22:25 |
 | session_014kswNmSAtPCjE3VAYnX2DD (Opus) | The Unwritten art | `claude/art-unwritten` | `src/art/unwritten.js` | 23:30 |
 | session_014kswNiwtDpohk1o61NwQ2L (Sonnet) | The Unwritten's rules | `claude/unwritten-rules` | `ink.js`, `unwritten-enemies.js` | 22:45 |
-| session_014kswNiU9NALXrxsiRHgiq5 (Sonnet) | Dewey's birds (B), Archivist and Deputy rules | `claude/librarian-rules-2` | `librarians.js`, `small-duel.js`, `looks-2-builds.js` | 22:15 |
+| see title "books first two bosses" (Sonnet) | The Night Editor, the noise tide, Old Inkmaw | `claude/first-boss-rules` | `night-editor.js`, `inkmaw.js`, `noise-tide.js` | 23:20 |
 
 Checks: fallback 22:35 SGT. Daily update to the owner about 20:30 SGT. The usage limit resets again at about 00:20 SGT.
 
@@ -49,15 +49,17 @@ Checks: fallback 22:35 SGT. Daily update to the owner about 20:30 SGT. The usage
 - The Clockwork Archive art (`claude/art-clockwork` e30cdf6). Preview https://claude.ai/artifact/3BAsEZjcNfkvuZnuhdUnre. Tests 512/512 after merge.
 - The Clockwork Archive's rules (`claude/clockwork-rules` 9d520a8, CI green). Tests 535/535 after merge.
 - **Stage 2, refactor** (`claude/books-s2` 71c1c5a, CI green). Tests 540/540 after merge; replay of 76 rooms identical, drawn picture included.
+- The Archivist's and the Deputy's rules, smaller Dewey birds (`claude/librarian-rules-2` a4ae8a7; its CI was green on 19b1a30, a4ae8a7 only changes a comment). Tests 553/553 after merge.
 
 ## Notes for the next planner
+- Stages 8 and 10, connecting librarians: the full list of what the game must supply and act on is in the header of `stepLibrarian()`. Trap damage 4x a book, 6 traps; duel needs 12 beaten enemies. SHHH! fires on release while `canDuel()`. Planner decision: no small duel while a boss is alive (pass `bigDuel: true`), because its calm would slow the boss too. Early draw also costs one hit.
 - Stages 14-15, game must: carry() the player and ordinary enemies but NOT the five clockwork monsters (their step() already does); pass `keepOut: [grandfatherKeepOut(W, H)]` in the boss room; SHHH! calls reverseGears(); boss damage x `dmgMult`; draw the crab's `walk` as `ready` with no tell; the pendulum hits along the bob's lane. Owner confirmed both extra boss attacks (told the art session).
 - Owner confirmed Archivist 4 hearts, Deputy 5 (told the art session).
 - After stage 5: ask the owner to compare the preview with the live game on their phone, before the heavier books go in. Clearly slower = build the new drawing engine then.
 - Stages 7, 9, 12, 14, 16: 9 rooms per chapter, elite 5, boss 9 (`src/chapters.js`).
 - Stages 14-15: the boss's extra attacks are a chime (sound rings) and falling weights (artist's choice, planner default). Gear bodies are faint far from lamps: the bright edge and arrows carry them. In a full boss fight the gear arrows get busy: check by playing. About 39 MB if all loaded.
 - Stages 9-10 (owner, 22 Dec): **no monsters arrive during a duel**; a clean draw leaves the screen empty, then a short breather (start at 2 s, tune by playing), then they come again. Hold the spawn timers, never skip spawns, so the room keeps its full count. A missed draw gets no breather. A duel stops throws for about 5 s; longer rooms are fine (owner, 22 Dec), so don't shorten the bell or stare just to save time. Call `cancel(d)` before any room change; after `holdCall` fires, swallow the SHHH! release. The full list is at the top of `src/duel.js`.
-- Stages 8 and 10: import all librarians from `src/art/librarians-2.js`. Archivist 4 hearts, Deputy 5 (planner default): put them in `LIBRARIANS`; their rules aren't written yet, so include them in the stage 8 and 10 handoffs. Trap reach 70, leaves the hands at 0.6 of `lay`. Check in play that no trap is left 1.5 s after SHHH! (seen once).
+- Stages 8 and 10: import all librarians from `src/art/librarians-2.js`. Archivist 4 hearts, Deputy 5 (planner default): put them in `LIBRARIANS`; rules are in `src/librarians.js`. Trap reach 70, leaves the hands at 0.6 of `lay`. Check in play that no trap is left 1.5 s after SHHH! (seen once).
 - Stages 12-13: state names differ between `conservatory-enemies.js` and `src/art/conservatory.js`: map them (Mantis flat = hidden; Puff drift = idle; boss lash / seeds / thorns against art warnLash / warnRoots / warnPetals; vine stage numbers). Pass the rules' reaches and radii to the art. Thorns is a ring with one gap, art draws 8 petals: draw the ring where it hits. "What the game must do" is at the top of both rules files.
 - Stages 12-13, tuning: Mantiscript never hit the bot (it keeps over 130 px away, trigger 72): check by playing. Vines block 5-11% of the floor and never seal a path.
 - `npm test` now takes about 51 s: "never sealed" (38 s) and the Quiet One simulation (23 s). Split both across files so they run side by side, same coverage; give it to the next integration coder.

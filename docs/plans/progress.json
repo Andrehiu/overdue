@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-22T11:31:23Z",
- "headline": "Four sessions at work: speed, the last book’s art and rules, and two librarians. Nothing new is live for players.",
+ "updated": "2026-12-22T12:16:18Z",
+ "headline": "Four sessions at work: speed, the last book’s art and rules, and the bosses of books 1 and 2. Nothing new is live for players.",
  "stages": [
   {
    "id": "s01",
@@ -176,26 +176,26 @@
   {
    "order": 1,
    "task": "Speed work, same look",
-   "latest": "Measuring old against new",
+   "latest": "First speed-up is in, more to come",
    "note": "Has until 22:25"
   },
   {
    "order": 2,
    "task": "The Unwritten’s art",
-   "latest": "Just started",
+   "latest": "Everything drawn, now checking it",
    "note": "Has until 23:30"
   },
   {
    "order": 3,
    "task": "The Unwritten’s rules",
-   "latest": "Just started",
+   "latest": "Everything written, now testing it",
    "note": "Has until 22:45"
   },
   {
    "order": 4,
-   "task": "Dewey’s birds, then the Archivist and the Deputy",
+   "task": "The Night Editor, the tide and Old Inkmaw, rules",
    "latest": "Just started",
-   "note": "Has until 22:15"
+   "note": "Has until 23:20"
   }
  ],
  "next": [
@@ -242,6 +242,12 @@
  ],
  "log": [
   {
+   "id": "lb",
+   "at": "2026-12-22T12:16:18Z",
+   "text": "Smaller Dewey birds, and how the Archivist and the Deputy play",
+   "link": ""
+  },
+  {
    "id": "s2",
    "at": "2026-12-22T08:22:21Z",
    "text": "Stage 2: the groundwork for seven books",
@@ -270,12 +276,6 @@
    "at": "2026-12-22T07:28:33Z",
    "text": "The Archivist and the Deputy, art",
    "link": "https://claude.ai/artifact/62QsjM4gMJSqGeRPujRz73"
-  },
-  {
-   "id": "l1",
-   "at": "2026-12-22T07:13:20Z",
-   "text": "The Conservatory’s rules: vines, four monsters and The Perennial",
-   "link": ""
   }
  ]
 }
