@@ -23,7 +23,7 @@ export function playRun(o, { wing, policy, progress, force = [], ban = [], build
     o.drive(true);
     o.setAimVariant(aim);
     o.setProgress(progress);
-    o.ghostStat.n = 0; o.ghostStat.g = 0;
+    o.ghostStat.n = 0; o.ghostStat.g = 0; o.ghostStat.trapped = 0;
     o.startRun('story', wing);
     const book = playFor(wing), mem = {};   // bot-books.mjs: how to play this book's mechanic
     let bossSecs = 0, pageSeen = false;
@@ -76,6 +76,21 @@ export function playRun(o, { wing, policy, progress, force = [], ban = [], build
   }
 }
 
+/** The Archivist's habit: walk (which lays traps), lean away so the nearest trap lies between them and the monsters, and count who is on one. */
+function trapper(o, p, nearestD, mv) {
+  const traps = (o.lib.state()?.traps || []).filter((t) => t.state === 'armed'), live = o.enemies.filter((e) => !e.dead && !e.under);
+  if (!traps.length || !live.length) return { mv, on: 0 };
+  const reach = 70, on = live.filter((e) => traps.some((t) => Math.hypot(e.x - t.x, e.y - t.y) < reach + e.r)).length;
+  if (nearestD < 90) return { mv, on };   // dodging comes first
+  const cx = live.reduce((s, e) => s + e.x, 0) / live.length, cy = live.reduce((s, e) => s + e.y, 0) / live.length;
+  const t = traps.reduce((a, b) => (Math.hypot(b.x - p.x, b.y - p.y) < Math.hypot(a.x - p.x, a.y - p.y) ? b : a));
+  if (Math.hypot(t.x - p.x, t.y - p.y) > 240) return { mv, on };
+  const away = Math.hypot(t.x - cx, t.y - cy) || 1, gx = t.x + ((t.x - cx) / away) * 60 - p.x, gy = t.y + ((t.y - cy) / away) * 60 - p.y, d = Math.hypot(gx, gy);
+  if (d < 14 || o.isSolid(p.x + (gx / d) * 24, p.y + (gy / d) * 24)) return { mv, on };
+  const x = mv.x + (gx / d) * 0.7, y = mv.y + (gy / d) * 0.7, n = Math.hypot(x, y) || 1;   // a lean towards the trap, not instead of dodging
+  return { mv: { x: x / n, y: y / n }, on };
+}
+
 /** One decision: steer, and maybe dash / SHHH. Returns the chosen direction (for the anti-jitter bias). */
 function think(o, prev, human, book = null) {
   const p = o.player, threats = [];
@@ -102,9 +117,12 @@ function think(o, prev, human, book = null) {
     mv = { x: mv.x * c - mv.y * sn, y: mv.x * sn + mv.y * c };
   }
   if (book) mv = book(mv);
+  const trap = o.game.who === 'archivist' ? trapper(o, p, nd, mv) : null;
+  if (trap) mv = trap.mv;
   o.setBotInput(mv);
   if (danger && !(human && Math.random() < 0.25) && p.dashStock > 0 && p.dashT <= 0 && p.inv <= 0 && (mv.x || mv.y)) o.actions.dash = true;
-  if (book) { /* the book's own SHHH! rule, set above */ }
+  if (trap?.on >= 3 && o.shhhReady()) { o.actions.shhh = true; o.ghostStat.trapped = (o.ghostStat.trapped || 0) + trap.on; }
+  else if (book) { /* the book's own SHHH! rule, set above */ }
   else if (o.noisy) { if (o.shhhReady() && o.game.noise.n >= SHHH_AT && (close >= 2 || danger)) o.actions.shhh = true; }
   else if (close >= 4 && p.shhhT <= 0) o.actions.shhh = true;
   return mv;

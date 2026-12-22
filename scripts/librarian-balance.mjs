@@ -42,15 +42,17 @@ await Promise.all(Array.from({ length: Math.min(4, cpus().length) }, async () =>
   });
   for (let job = jobs.shift(); job; job = jobs.shift()) {
     const page = await ctx.newPage();
+    // no animation frames and a frozen clock (as in qa/trace.mjs), so the same seed plays the same game
+    await page.addInitScript(() => { try { localStorage.clear(); } catch { /* opaque page */ } window.requestAnimationFrame = () => 0; performance.now = () => 0; Date.now = () => 1700000000000; });
     await page.goto('http://overdue.test/?debug=1');
-    await page.waitForFunction(() => window.__overdue);
+    await page.waitForFunction(() => window.__overdue, null, { polling: 50 });
     const r = await page.evaluate(async ({ wing, progress, seed, duel }) => {
+      const m = await import('/__bot/balance-bot.mjs');   // before seeding: a frame drawn during an await would use up random numbers
       let a = (seed * 2654435761) >>> 0;
       Math.random = () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-      const m = await import('/__bot/balance-bot.mjs');
       window.__overdue.lib.autoDuel(duel);
       const r = m.playRun(window.__overdue, { wing, policy: 'mixed', progress });
-      return { outcome: r.outcome, room: r.room, who: window.__overdue.game.who, errors: r.errors };
+      return { outcome: r.outcome, room: r.room, who: window.__overdue.game.who, errors: r.errors, trapped: window.__overdue.ghostStat.trapped || 0 };
     }, { wing: job.wing, progress: save(job.preset, job.id), seed: job.seed, duel });
     await page.close();
     if (r.who !== job.id) throw new Error(`asked for ${job.id}, played ${r.who}`);
@@ -72,3 +74,4 @@ for (const id of who) {
   const cells = wings.map((w) => { const l = mine.filter((r) => r.wing === w); return `${rate(l).toFixed(1)}% | ${mean(l).toFixed(1)}`; });
   console.log(`| ${id} | ${cells.join(' | ')} | ${rate(mine).toFixed(1)}% | ${(rate(mine) - base >= 0 ? '+' : '') + (rate(mine) - base).toFixed(1)} | ${mine.filter((r) => r.outcome === 'error' || r.outcome === 'timeout').length} |`);
 }
+if (who.includes('archivist')) console.log(`monsters on a trap when the bot set them off, per Archivist run: ${(results.filter((r) => r.id === 'archivist').reduce((a, r) => a + r.trapped, 0) / results.filter((r) => r.id === 'archivist').length).toFixed(1)}`);
