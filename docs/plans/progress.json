@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-22T17:54:13Z",
- "headline": "Stages 4 to 8 are being built side by side by five sessions. Nothing new is live for players.",
+ "updated": "2026-12-22T18:27:26Z",
+ "headline": "Stages 4 to 10 are being built side by side by five sessions. Nothing new is live for players.",
  "stages": [
   {
    "id": "s01",
@@ -56,13 +56,13 @@
    "id": "s09",
    "n": 9,
    "title": "The Western, chapters 1–2",
-   "status": "later"
+   "status": "building"
   },
   {
    "id": "s10",
    "n": 10,
    "title": "The Western, chapters 3–5, the boss and the Deputy",
-   "status": "later"
+   "status": "building"
   },
   {
    "id": "s11",
@@ -200,6 +200,13 @@
    "task": "Stages 7 and 8: The Horror",
    "latest": "All chapters and the boss play, balancing",
    "note": "Has until 05:05"
+  },
+  {
+   "id": "w6",
+   "order": 5,
+   "task": "Stages 9 and 10: The Western",
+   "latest": "Just started",
+   "note": "Has until 07:00"
   }
  ],
  "next": [
@@ -216,22 +223,22 @@
    "detail": "On the perk card, at 3/3, and on the last hit of a room. Fights keep their speed."
   },
   {
-   "id": "n2",
-   "order": 3,
-   "title": "Stages 9 and 10: The Western",
-   "detail": "With the duel and the Deputy."
-  },
-  {
    "id": "n5",
-   "order": 4,
+   "order": 3,
    "title": "Stages 11 to 17",
    "detail": "The Conservatory, The Clockwork Archive and The Unwritten."
   },
   {
    "id": "n6",
-   "order": 5,
+   "order": 4,
    "title": "Final test, then one question: ship?",
    "detail": "Testers and 35 chapters of bot games. Then you get the preview and a phone list of at most 15 items."
+  },
+  {
+   "id": "n10",
+   "order": 5,
+   "title": "Stages 12 and 13: The Overgrown Conservatory",
+   "detail": "Starts when a session is free."
   }
  ],
  "asks": [
