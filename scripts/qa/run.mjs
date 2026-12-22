@@ -787,6 +787,11 @@ async function menusFlow(name, opts) {
         const ov = await page.evaluate(`(${PINNED_CHECK})('${id}')`);
         record(area, `${id}: pinned row covers nothing and fits the column`, !ov.length, ov.join('; '));
       }
+      if (id === 'settings') {   // a stray merge marker once dropped the backup boxes' rule (1.26.3 to 1.35.0)
+        const bk = await page.evaluate(() => [...document.querySelectorAll('.backup-text')].map((e) => { const c = getComputedStyle(e); return { border: c.borderTopColor, color: c.color }; }));
+        const lum = await Promise.all(bk.map((b) => page.evaluate(`(${LUM})('${b.color}')`)));
+        record(area, 'backup and share boxes: their styling applies and the text is light on dark', bk.length === 2 && bk.every((b) => /155, 231, 220/.test(b.border)) && lum.every((l) => l > 0.6), JSON.stringify(bk));
+      }
       if (id === 'shop') {
         const rt = await page.$$eval('#shopList .reno > div > small:not(.lvl)', (els) => els.map((e) => e.textContent));
         record(area, 'shop: every card shows "Now: … → Next: …" (v1.16.3)', rt.length === 10 && rt.every((t) => /^(Now: .+ → Next: .+|Maxed: .+)$/.test(t)), rt[0]);
