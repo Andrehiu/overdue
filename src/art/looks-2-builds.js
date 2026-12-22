@@ -5,7 +5,7 @@
 // One entry per build:
 //  col          its colours (test: none is an enemy hue)
 //  book         { half, back, band, frames, draw(g, level, f) }   back = how far the art sits forward in its sprite, band = half height worth copying
-//  hits, glints { name: [variants, draw(g, v)] }                  56 px half; a glint is the same shape as a thin hollow line
+//  hits, glints { name: [variants, draw(g, v), half] }            half = 56 px when missing; a glint is the same shape and size as a thin hollow line
 //  place(put, q)   where the hit's sprites go. put(name, variant, x, y, rot, sx, sy, alpha, band); names without a glint are skipped above the dark
 //  life         how long a hit stays (s)
 //  mark(g, v)   floor stain, 20 px half, two variants, flat and dull
@@ -85,6 +85,7 @@ export const LOOKS2 = {};
     tPoly(g, [[x - 7, y - 5.4], [x - 2, y - 7.4], [x + 6, y - 6.4], [x + 8, y - 1], [x + 7, y + 5.6], [x - 1, y + 7.4], [x - 7, y + 5]], C.stone, L);
     for (const d of [-2.6, 1.8]) stroke(g, [[x + 3, y + d], [x + 7, y + d]], C.stoneDeep, 1.5); stroke(g, [[x - 4, y - 5], [x - 2, y - 1], [x - 5, y + 2]], C.stoneDeep, 1.2);
   };
+  const fall = (g, i) => { const a = (i / 6) * TAU + 0.75, d = 32 + rnd(i + 4) * 8; g.translate(Math.cos(a) * d, Math.sin(a) * d); g.rotate(a + rnd(i) * 1.4); };
   LOOKS2.spinebreaker = {
     col: C, life: 0.5,
     book: { half: 29, back: 4, band: 17, frames: 2, draw(g, level, f) {
@@ -96,9 +97,9 @@ export const LOOKS2 = {};
     } },
     hits: {
       crack: [1, (g) => { g.lineJoin = 'miter'; for (const p of CRACK) stroke(g, p, INK, 7); for (const p of CRACK) stroke(g, p, C.crack, 2.8); tPoly(g, CRACK.map(([a], i) => [Math.cos((i / 7) * TAU + 0.3) * (i % 2 ? 9 : 14), Math.sin((i / 7) * TAU + 0.3) * (i % 2 ? 9 : 14)]), C.stone, undefined, 4); }],
-      rain: [1, (g) => { const cs = [C.blue, C.green, C.cover, C.brass, C.blue, C.green]; for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU + 0.75, d = 32 + rnd(i + 4) * 8; sheet(g, Math.cos(a) * d, Math.sin(a) * d, a + rnd(i) * 1.4, 18, 13, cs[i], C.page); } }],
+      rain: [1, (g) => { const cs = [C.blue, C.green, C.cover, C.brass, C.blue, C.green]; for (let i = 0; i < 6; i++) g.save(), fall(g, i), sheet(g, 0, 0, 0, 19, 14, cs[i], C.page), g.restore(); }],
     },
-    glints: { crack: [1, (g) => { g.lineJoin = 'miter'; for (const p of CRACK) stroke(g, p.slice(1), C.dust, 1.5); }] },
+    glints: { rain: [1, (g) => { g.strokeStyle = C.dust; g.lineWidth = 1.7; for (let i = 0; i < 6; i++) { g.save(); fall(g, i); g.strokeRect(-10, -7.5, 20, 15); g.restore(); } }] },
     place(put, q) {
       put('crack', 0, q.x, q.y, q.angle, q.size, q.size, q.fade);
       const u = q.motion ? 1 - (1 - Math.min(1, q.k * 1.9)) ** 2 : 1; put('rain', 0, q.x, q.y, q.angle + (q.motion ? u * 0.5 : 0), q.size * (0.35 + 0.65 * u), q.size * (0.35 + 0.65 * u), q.fade);
@@ -112,7 +113,82 @@ export const LOOKS2 = {};
     },
     floor(o) { const k = o.motion ? o.footfall(o.pose) : 0; if (k > 0.05) o.free('dust', 0, o.p.x, o.p.y + 9 * o.gs, 0, o.gs * (1.5 - k * 0.4), o.gs * (1.3 - k * 0.4), k * 0.8); },
     under() {},
-    over(o) { const { pose } = o; o.body(() => { o.at('slab', 0, 0, 0); o.at('fist', 0, 12 + pose.armX, 12); o.at('fist', 0, 8.4 + pose.arm, -13); }); },
+    over(o) { const { pose } = o; o.body(() => { o.at('slab', 0, 0, 0); o.at('fist', 0, 10.4 + pose.armX, 12, 0, 0.88); o.at('fist', 0, 7.6 + pose.arm, -13, 0, 0.88); }); },
     unlock: { hit: ['crack', 0, 0], bit: 'bit' },
+  };
+}
+
+// ================================================================ Plot Twist: a long, thin paper spear, half black, half white
+{
+  const C = { white: '#f7f4ea', black: '#34313f', edge: '#c9c6d6', grey: '#8f8c9e', stain: '#4a4756', pale: '#ffffff' };
+  const RIP = [[-46, -2], [-37, 5], [-28, -5], [-19, 5], [-10, -5], [-1, 5], [8, -5], [17, 5], [26, -5], [35, 4], [46, -3]];
+  const half = (s) => [...RIP, [42, s * 31], [-42, s * 31]];
+  const lines = (g, s, c) => { for (const y of [13, 20]) stroke(g, [[-32, s * y], [y === 20 ? 14 : 32, s * y]], c, 2.2); };
+  LOOKS2.plottwist = {
+    col: C, life: 0.3,
+    book: { half: 33, back: 4, band: 8, frames: 2, draw(g, level, f) {
+      const L = 12 + level * 5, b = -L - 4;
+      tPoly(g, [[b - 4, -5.6 - f], [b + 6, -3], [b + 6, 3], [b - 4, 5.6 + f], [b + 1, 0]], C.grey, MID, 4);   // split tail
+      tPoly(g, [[b + 2, -3], [16, -3.4], [29, 0], [16, 3.4], [b + 2, 3]], C.white, MID, 4.4);
+      poly(g, [[b + 2, 0], [29, 0], [16, 3.4], [b + 2, 3]]); g.fillStyle = C.black; g.fill();
+      for (let i = 0; i < 1 + level; i++) stroke(g, [[8 - i * 9, -3], [5 - i * 9, 3]], C.edge, 1.1);
+    } },
+    hits: { half: [2, (g, v) => { const s = v ? 1 : -1; tPoly(g, half(s), v ? C.black : C.white, MID, 5); lines(g, s, v ? C.grey : C.edge); if (v) { stroke(g, RIP, C.edge, 1.6); stroke(g, [[-42, 31], [42, 31]], C.grey, 1.2); } }] },
+    glints: { half: [2, (g, v) => { const s = v ? 1 : -1; g.strokeStyle = C.pale; g.lineWidth = 1.6; g.beginPath(); g.moveTo(...RIP[0]); g.lineTo(-42, s * 31); g.lineTo(42, s * 31); g.lineTo(...RIP[10]); g.stroke(); }] },
+    place(put, q) {   // torn along the book's flight, apart, then shut again
+      const gap = (q.motion ? Math.sin(Math.PI * Math.min(1, 0.2 + q.k * 0.9)) : 1) * 9 * q.size, c = Math.cos(q.angle), n = Math.sin(q.angle), z = q.size * 0.86;
+      for (const v of [0, 1]) { const s = v ? 1 : -1; put('half', v, q.x - n * gap * s, q.y + c * gap * s, q.angle + (q.motion ? s * gap * 0.012 : s * 0.08), z, z, q.fade); }
+    },
+    mark(g, v) { g.scale(1, 0.72); poly(g, [[-13, -7], [3, -9 + v * 2], [-2, 1], [-10, 3]]); g.fillStyle = C.grey; g.fill(); poly(g, [[1, 3], [13, -2 - v * 2], [11, 8], [3, 9]]); g.fillStyle = C.stain; g.fill(); },
+    parts: {   // v = which side is black
+      coat: [34, true, 2, (g, L, v) => { for (const s of [-1, 1]) { const b = (s > 0) === !v, p = [[8, 0], [8, s * 14], [-10, s * 18.5], [-27, s * 17], [-23, s * 9], [-28, s * 2], [-20, 0]]; tPoly(g, p, b ? C.black : C.white, L); stroke(g, [[-23, s * 14.5], [-8, s * 15.5]], b ? C.edge : C.grey, 1.5); } }],
+      yoke: [23, true, 2, (g, L, v) => { for (const s of [-1, 1]) { const b = (s > 0) === !v; toon(g, (q) => { q.moveTo(-10, 0); q.quadraticCurveTo(-13, s * 13, -3, s * 17); q.quadraticCurveTo(7, s * 16, 6.6, s * 8.4); q.quadraticCurveTo(-5, s * 8, -5.6, 0); q.closePath(); }, b ? C.black : C.white, { cx: -3, cy: s * 9, rx: 10, ry: 9 }, L); if (b) stroke(g, [[-8.6, s * 9], [-3, s * 14.6], [3, s * 14]], C.edge, 1.4); } }],
+      bit: [15, false, 1, (g) => { tPoly(g, [[-9, 0], [0, -6], [10, 0]], C.white, MID, 4); tPoly(g, [[-9, 0], [0, 6], [10, 0]], C.black, MID, 0.1); }],
+    },
+    /** Which way round, and how far through the flip: the coat folds to a line and opens the other way round. */
+    turn(o) {
+      if (o.s.side !== undefined) { const k = Math.min(1, Math.abs(o.pose.armX) / 8); return [o.s.side & 1, o.motion ? 1 - 0.45 * k : 1]; }
+      if (!o.motion) return [0, 1];
+      const u = o.t / 1.6, f = u - Math.floor(u); return [Math.floor(u) & 1, f < 0.1 ? 0.3 + f * 7 : f > 0.92 ? 1 - (f - 0.92) * 8.75 : 1];
+    },
+    under(o) { const [v, w] = this.turn(o); o.body(() => o.at('coat', v, o.pose.satX * 0.4, o.pose.satY * 0.4, 0, 0.9, 0.9 * w)); },
+    over(o) { const [v, w] = this.turn(o); o.body(() => o.at('yoke', v, 0, 0, 0, 1, 0.5 + 0.5 * w)); },
+    unlock: { hit: ['half', 0, 3.14], bit: 'bit' },
+  };
+}
+
+// ================================================================ Dewey: folded paper birds
+{
+  const C = { paper: '#f1fbf8', fold: '#8fdcd6', deep: '#3f9d97', pale: '#d6fffa', stain: '#3b625f', stainLit: '#6f9a95' };
+  /** A folded crane from above, beak to +x. f = 0 wings out, 1 swept, 2 back. */
+  const crane = (g, f, z = 1) => {
+    g.save(); g.scale(z, z); const [wx, wy] = [[-3, 17], [-8, 14.5], [-13, 10]][f];
+    tPoly(g, [[-6, -2.6], [-19, -4.6], [-15, 0], [-19, 4.6], [-6, 2.6]], C.fold, MID, 4 / z);
+    for (const s of [-1, 1]) { tPoly(g, [[7, 0], [wx, s * wy], [-8, 0]], C.paper, MID, 4 / z); poly(g, [[-1, 0], [wx, s * wy], [-8, 0]]); g.fillStyle = C.fold; g.fill(); }
+    tPoly(g, [[-8, 0], [4, -3.2], [18, 0], [4, 3.2]], C.paper, MID, 3.4 / z); stroke(g, [[-6, 0], [11, 0]], C.deep, 1.2); g.restore();
+  };
+  const spot = (q, i, n) => {   // round the target, then down onto it
+    const dive = q.motion ? Math.max(0, (q.k - 0.55) / 0.45) : 0, a = (i / n) * TAU + (q.motion ? q.k * 5.2 : 0.5), r = 37 * q.size * (1 - dive * 0.86); return [q.x + Math.cos(a) * r, q.y + Math.sin(a) * r * 0.92, dive > 0 ? a + Math.PI : a + 1.75];
+  };
+  LOOKS2.dewey = {
+    col: C, life: 0.5,
+    book: { half: 28, back: 7, band: 21, frames: 3, draw(g, level, f) { crane(g, f, 1); for (let i = 1; i < level; i++) { g.save(); g.translate(-25, i === 1 ? -9 : 9); crane(g, (f + i) % 3, 0.42); g.restore(); } } },
+    hits: { bird: [2, (g, v) => crane(g, v * 2, 1.15), 26] },
+    glints: { bird: [2, (g, v) => { g.strokeStyle = C.pale; g.lineWidth = 1.7; const [wx, wy] = v ? [-15, 11.5] : [-3.5, 19.5]; g.beginPath(); g.moveTo(-3, 0); g.lineTo(wx, -wy); g.lineTo(21, 0); g.lineTo(wx, wy); g.closePath(); g.stroke(); }] },
+    place(put, q) { const n = q.level > 2 ? 5 : 4; for (let i = 0; i < n; i++) { const [x, y, a] = spot(q, i, n); put('bird', q.motion ? (q.k > 0.55 ? 1 : Math.floor(q.k * 14 + i) & 1) : 0, x, y, a, q.size * 0.72, q.size * 0.72, q.k < 0.88 ? q.fade / Math.max(0.01, q.k < 0.6 ? 1 : (1 - q.k) / 0.4) : q.fade); } },
+    mark(g, v) { g.scale(1, 0.72); g.rotate(v ? 0.6 : -0.7); poly(g, [[9, 0], [-3, -9], [-8, 0], [-3, 9]]); g.fillStyle = C.stain; g.fill(); poly(g, [[9, 0], [-3, -9], [-3, 0]]); g.fillStyle = C.stainLit; g.fill(); },
+    parts: {
+      bird: [24, false, 3, (g, L, v) => crane(g, v, 0.86)],
+      ruff: [21, true, 1, (g, L) => { for (let i = 0; i < 9; i++) { const a = 1.05 + i * 0.523, u = Math.cos(a), v = Math.sin(a), p = (r, w) => [u * r * 0.82 - v * w, v * r + u * w]; tPoly(g, [p(6.5, -4), p(16.5, 0), p(6.5, 4)], i % 2 ? C.fold : C.paper, L, 3.6); } }],   // a collar of folded points
+    },
+    under() {},
+    over(o) {   // perched on the shoulders; they lift off ahead of the throw and settle again
+      const { pose, t, motion } = o, fly = Math.max(0, pose.armX) / 8;
+      o.body(() => {
+        o.at('ruff', 0, 0, 0);
+        for (const s of [-1, 1]) { const up = fly * (s > 0 ? 1 : 0.7), v = up > 0.08 ? Math.floor(t * 18 + (s > 0)) % 2 : 2, bob = motion ? Math.sin(t * 6 + s) * 0.06 : 0; o.at('bird', v, -2 + up * 24, s * (13.5 + up * 7), s * (0.32 - up * 0.3) + bob, 0.86 + up * 0.2); }
+      });
+    },
+    unlock: { hit: ['bird', 0, 0.5], bit: 'bird' },
   };
 }

@@ -222,7 +222,7 @@ async function main() {
     const bg = await game.evaluate(() => { const c = document.createElement('canvas'); c.width = 1980; c.height = 900; c.getContext('2d').drawImage(__overdue.bg, 0, 0, 1980, 900); return c.toDataURL('image/jpeg', 0.8); }); await game.close();
     const js = (await build({ entryPoints: [new URL(import.meta.url).pathname], bundle: true, format: 'esm', minify: true, write: false, external: ['node:*', 'esbuild', 'playwright'], define: { ROOM_BG: JSON.stringify(bg) } })).outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
     const file = join(out, 'looks-2-preview.html'); writeFileSync(file, HTML(js)); console.log(`Wrote ${file}`); if (!shots) return;
-    const p = await browser.newPage({ viewport: { width: 1000, height: 900 }, deviceScaleFactor: 1 }), errors = []; p.on('pageerror', (e) => errors.push(String(e)));
+    const p = await browser.newPage({ viewport: { width: 1000, height: 900 }, deviceScaleFactor: 1 }), errors = []; p.on('pageerror', (e) => { errors.push(String(e)); console.error(String(e)); }); p.setDefaultTimeout(6000);
     await p.goto(`file://${file}`, { waitUntil: 'domcontentloaded' }); await p.waitForFunction(() => globalThis.__looks); await p.evaluate(() => { globalThis.__stop = true; });
     const save = async (name, png) => writeFileSync(join(out, `${name}.png`), Buffer.from(await png, 'base64'));
     const sheet = (name, q) => save(`all-${name}`, p.evaluate((v) => __looks.sheet(v), q)), still = (name, q) => save(name, p.evaluate((v) => __looks.still(v), q));

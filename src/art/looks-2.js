@@ -51,8 +51,8 @@ export const lookFade = (s = NONE) => 1 - 0.65 * Math.max(0, Math.min(1, s.crowd
 
 // ---------------------------------------------------------------- sprites
 const bookSprite = (b, level, f) => { const k = LOOKS2[b].book; return spr(`l2|${b}|book|${level}|${f}`, k.half, (g) => { g.translate(k.back, 0); k.draw(g, level, f); }); };
-const hitSprite = (b, name, v) => spr(`l2|${b}|hit|${name}|${v}`, HIT_HALF, (g) => LOOKS2[b].hits[name][1](g, v));
-const glintSprite = (b, name, v) => spr(`l2|${b}|glint|${name}|${v}`, HIT_HALF, (g) => LOOKS2[b].glints[name][1](g, v));
+const hitSprite = (b, name, v) => spr(`l2|${b}|hit|${name}|${v}`, LOOKS2[b].hits[name][2] || HIT_HALF, (g) => LOOKS2[b].hits[name][1](g, v));
+const glintSprite = (b, name, v) => spr(`l2|${b}|glint|${name}|${v}`, LOOKS2[b].hits[name][2] || HIT_HALF, (g) => LOOKS2[b].glints[name][1](g, v));
 const markSprite = (b, v) => spr(`l2|${b}|mark|${v}`, 20, (g) => LOOKS2[b].mark(g, v));
 const pathSprite = (b, name, thin) => { const q = LOOKS2[b].path[name]; return spr(`l2|${b}|path|${name}|${+thin}`, q[0], (g) => q[1](g, thin)); };
 const partSprite = (b, name, v, light) => { const [half, lit, , draw] = LOOKS2[b].parts[name], n = lit ? light : 0; return spr(`l2|${b}|part|${name}|${v}|${n}`, half, (g) => draw(g, lit ? bucketVec(n) : [0, 0], v)); };
@@ -136,8 +136,8 @@ const o = {   // one reused bag for the builds' under / over / floor
   head() { o.ctx.translate(2.5, 0); if (o.pose.headTurn) o.ctx.rotate(o.pose.headTurn); },
 };
 function wear(when, ctx, b, level, p, pose, gs, t, motion, s) {
-  const f = LOOKS2[b][when]; if (level < 3 || !f) return;
-  o.ctx = ctx; o.b = b; o.p = p; o.pose = pose; o.gs = gs; o.t = t; o.motion = motion; o.s = s; f(o);
+  const B = LOOKS2[b]; if (level < 3 || !B[when]) return;
+  o.ctx = ctx; o.b = b; o.p = p; o.pose = pose; o.gs = gs; o.t = t; o.motion = motion; o.s = s; B[when](o);
 }
 export function under2(ctx, b, level, p, pose, gs = 1, t = 0, motion = true, s = NONE) { wear('under', ctx, b, level, p, pose, gs, t, motion, s); }
 export function over2(ctx, b, level, p, pose, gs = 1, t = 0, motion = true, s = NONE) { wear('over', ctx, b, level, p, pose, gs, t, motion, s); }
