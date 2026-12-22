@@ -11,6 +11,7 @@ Overdue’s story mode becomes seven books of five chapters, shipped as **one bi
 
 ## Added by the owner after the plan was written
 
+- **23 Dec: slow moments that show the shooting art (B).** Fights keep their speed. The art is shown on the perk card (slow loop), when a perk reaches 3/3 (longer costume moment with one slow throw), and on the last hit of a room or boss (about 0.5 s of slow motion). Brief: `docs/handoffs/books-look-moments.md`; build it after stages 4 to 8 are merged.
 - **22 Dec: The Western, a clean draw clears the room.** Every enemy on the screen is beaten, one shot each in quick succession (“fan the hammer”); bosses survive. Explain the duel in simpler words: “When the bell rings, watch his hand. Tap DRAW when it drops to clear the room.”
 - **22 Dec: five chapters per book, 9 rooms per chapter in books 3 to 7** (elite in room 5, boss in room 9, like The Sunken Stacks). The Night Shift keeps 7 rooms, The Sunken Stacks 9. The other 8 wings stay as lost chapters.
 - **22 Dec: no new drawing engine for now.** Stick with the books, plus every speed-up that keeps effects and art. Planner's check: compare the preview with the live game on the owner's phone after stage 5, and build the engine (`books-speed.md`, option B) only if it is clearly slower.

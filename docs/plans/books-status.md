@@ -23,6 +23,7 @@ Checks: fallback 02:26 (trig_01QfuJGfAadsE7Sn8j3bAbZw), resume after the reset 0
 ## Next three
 1. Review and merge 4B, 4A and 5 as they report (regenerate CODEMAP.md, tests plus replay), update the preview.
 2. After stage 5: ask the owner to compare the preview with the live game on their phone (engine decision), give a measured time estimate, and run the decision review in `docs/planner.md`.
+   Also then: the slow look moments (owner chose B, 23 Dec), `docs/handoffs/books-look-moments.md`, one Sonnet session.
 3. Then stages 9-10 (Western), 12-13 (Conservatory) and 14-15 (Clockwork) side by side, then 16-17.
 - Correction: Mort Script (The Horror's boss) had art but no rules; the Horror session writes them. Before starting each later book, check that every figure in its art file has rules (`NO_RULES` in `src/fit/*`).
 

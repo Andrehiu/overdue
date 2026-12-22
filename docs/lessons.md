@@ -32,6 +32,7 @@ Started 22 Dec 2026, at stage 2 of 17. Review it when v2.0 is live.
 - **Nothing covers the player:** not a boss's hand, not a warning circle.
 - **Offer three options in one picture of the real scene, with a pick.** The owner answers in seconds. Skip the preview when there is nothing to decide.
 - **Name the approved design in the brief when another piece borrows it.** A copy of the old eel was first drawn as an octopus.
+- **Fast art needs a slow stage.** At 4+ shots a second the owner couldn't enjoy the effects. Show them where nothing can hurt the player: the upgrade card, the unlock and the last hit.
 
 ## Rules and balance
 - **Write "fair" as something a test can check.** For the last boss: walking only, 0.4 s to react, from any spot, holes and overlapping attacks included.
