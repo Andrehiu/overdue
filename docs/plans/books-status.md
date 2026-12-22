@@ -1,8 +1,8 @@
-# Books status (updated 22 Dec 2026, 10:42 SGT)
+# Books status (updated 22 Dec 2026, 10:46 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
-**Shared branch:** `claude/books-200` @ 8f85ebc (v1.31.0 + The Horror art + build looks + foundations)
+**Shared branch:** `claude/books-200` @ ec4fc38 (v1.31.0 + foundations + art: Horror, build looks, shelf)
 **Stages merged:** 0 of 17
 
 ## Running (6 of 6)
@@ -13,14 +13,14 @@
 | session_014kswNjqPKw9FqsEKfktViB (Opus) | The Cat, the Janitor, librarian choice screen | `claude/art-librarians-1` | `src/art/librarians.js` | 13:50 |
 | session_014kswNhRJRozZykzdcr6iaU (Opus) | Old Inkmaw, tide, coin/eel/boat | `claude/art-sunken` | `src/art/sunken.js` | 14:15 |
 | session_014kswNkU6wU258HpKFqka7v (Sonnet) | The Quiet One's rules + 3 small Horror monsters | `claude/horror-rules` | `quiet-one.js`, `horror-enemies.js` | 12:25 |
-| session_014kswNjdTyQCbkJ3tNZ7keg (Opus) | Bookshelf, torn pages, The Night Editor, 2.0 notice | `claude/art-shelf` | `src/art/shelf.js`, `src/art/night-editor.js` | 13:55 |
+| session_014kswNkB3GamyeDwbjszCKx (Opus) | The Western and the duel | `claude/art-western` | `src/art/western.js` | 14:43 |
 
 Checks: fallback 11:47 SGT (trig_01YXBvPc7YhRZX9624frs9G4). Daily update to the owner about 20:30 SGT.
 
 ## Next three
 1. Review and merge each wave 1 branch into `claude/books-200` as it reports (regenerate CODEMAP.md on every merge).
 2. Stage 2 refactor (integration lane), once noise and foundations are merged: record the live trace first. The handoff uses books.md "Balancing 35 chapters": books 1-2 keep today's numbers, and `difficulty()` takes a stored tier with speed capped at wing 18 and health rising from 2.6x to about 3x for chapters after 18.
-3. As slots free up: The Western art (Opus). Coder limit is 6 (owner, 22 Dec).
+3. As slots free up: duel rules and the bell (Sonnet); the other 9 perk looks (Opus); Conservatory art (Opus). Coder limit is 6 (owner, 22 Dec).
 
 ## Questions for the owner (work goes on with the default)
 1. The Night Editor (A night owl, B haunted typewriter, C tired editor) and the 2.0 notice (A newspaper, B opened book, C stamped card): https://claude.ai/artifact/QijFVjGJP69h8wH268ft4x Default being built: **owl A, notice B** (artist's and planner's picks).
@@ -33,8 +33,10 @@ Checks: fallback 11:47 SGT (trig_01YXBvPc7YhRZX9624frs9G4). Daily update to the 
 - The Horror art (`claude/art-horror` 8193f82): cast, cover, spine, chapters. Preview https://claude.ai/artifact/6hDJcqJguHwQjN2fVm8feo. Tests 295/295, full QA 1,578 passed.
 - Ink, Zap and Crit looks (`claude/art-looks-1` c5e8b7a). Preview https://claude.ai/artifact/Wk4fpaqawQKDNeLcQFzG6z. Tests 302/302 after merge.
 - Foundations (`claude/books-foundations` 82e53dc): fixed recording in `npm test`, `npm run trace`, `books.js`, `book-progress.js`. Tests 323/323 after merge, its CI green.
+- Bookshelf, torn pages, The Night Editor, 2.0 notice (`claude/art-shelf` c6c4bac). Tappable preview https://claude.ai/artifact/PSWRfdq6428JFCgvEB25WE. Tests 336/336 after merge.
 
 ## Notes for the next planner
+- Stage 4 handoff: keep one book list (`src/books.js`; `src/art/shelf.js` has its own copy of names, rules, colours). Save the notice's "seen" flag inside the `books` field, not under a new key. Aim the owl's stamp close to its body, so picture and floor circle agree.
 - Stage 2 handoff, saves: add `books: normalizeBooks(p)` to `normalizeProgress()` FIRST, or lost chapters open by mistake; then `recordRun()`, the story map and Continue use `openWings`, `isOpen`, `continueChapter`. Record the trace on post-noise code before the refactor. Name book 1 "The Night Shift"; take spine colours from `src/art/shelf.js`. The trace barely covers perks.
 - Stage 6: Cat hides in The Night Shift, Janitor in The Sunken Stacks (planner default).
 - Stage 3 handoff: 100 books cost about 4.6 ms in the looks against 0.7 ms today, on a machine without a GPU. Run the late-boss speed check right after connecting; same look, faster code. The blue glow behind books is lighting: leave it.
