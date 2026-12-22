@@ -145,6 +145,12 @@ export function playConservatory(o, mv, mem, { loud = false, human = false, care
     mem.flee = null;
     if (tells.length && danger(p.x + mv.x * 30, p.y + mv.y * 30, p.r + 4)) mv = { x: 0, y: 0 };
   }
+  // A Snapdragon never comes to you: once only they are left, go to the nearest, staying out of its reach.
+  if (!tells.length && !b && o.enemies.length && o.enemies.every((e) => e.type === 'snapdragon')) {
+    let best = null, bd = Infinity;
+    for (const e of o.enemies) { const d = Math.hypot(e.x - p.x, e.y - p.y); if (d < bd) { best = e; bd = d; } }
+    if (bd > 100) mv = walkTo(o, best.x, best.y) || unit(best.x - p.x, best.y - p.y);
+  }
   const near = o.enemies.filter((e) => e.type !== 'root' && Math.hypot(e.x - p.x, e.y - p.y) < o.stats.shhhRadius * 0.85).length;
   o.actions.shhh = !loud && (o.noisy ? o.shhhReady() && near >= 2 : near >= 4 && p.shhhT <= 0);
   return mv;
