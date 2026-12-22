@@ -1,8 +1,8 @@
-# Books status (updated 22 Dec 2026, 20:20 SGT)
+# Books status (updated 22 Dec 2026, 21:00 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
-**Shared branch:** `claude/books-200` @ 5c868f5 (v1.33.0 + foundations + Cat, Janitor, Horror, Western and Conservatory rules + art: Horror, all 12 build looks, shelf, Sunken Stacks, all 4 librarians, Western, Conservatory, Clockwork)
+**Shared branch:** `claude/books-200` @ adfa079 (v1.33.0 + foundations + Cat, Janitor, Horror, Western and Conservatory rules + art: Horror, all 12 build looks, shelf, Sunken Stacks, all 4 librarians, Western, Conservatory, Clockwork)
 **Stages merged:** 2 of 17 (noise and instant Masterworks; refactor). **Preview:** https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq (update this same page after each stage)
 **Owner's dashboard:** https://claude.ai/artifact/JY7B7d4EiqqAbJ6AmgCTPj. In the same turn as every change to this file, edit `docs/plans/progress.json` (statuses: done, building, next, later; set `updated`; newest 6 in `log`) and write it with ArtifactData: `set`, collection `data`, doc_id `progress`, `file_path`, `if_version` from a `get`. Never put names or personal details in it.
 
@@ -12,7 +12,7 @@
 | Session | Task | Branch | Files | Budget ends (SGT) |
 |---|---|---|---|---|
 | session_014kswNhpUT81FUp6rrKuCYg (Sonnet) | Same-look speed work (integration lane) | `claude/books-speed` | render, main, art helpers, scripts | 22:25 |
-| session_014kswNmSAtPCjE3VAYnX2DD (Opus) | The Unwritten art | `claude/art-unwritten` | `src/art/unwritten.js` | 23:30 |
+| session_014kswNmSAtPCjE3VAYnX2DD (Opus) | The Unwritten art, fix round: boss must match the rules (eel, sweep, RAIN/WALL/SPIN, letter pages, hand off the player) | `claude/art-unwritten` | `src/art/unwritten.js` | 21:55 |
 | session_014kswNiwtDpohk1o61NwQ2L (Sonnet) | The Unwritten's rules | `claude/unwritten-rules` | `ink.js`, `unwritten-enemies.js` | 22:45 |
 | session_014kswNmfjhZ6kfhwdaRn2BU (Sonnet) | The Night Editor, the noise tide, Old Inkmaw | `claude/first-boss-rules` | `night-editor.js`, `inkmaw.js`, `noise-tide.js` | 23:20 |
 
@@ -50,8 +50,10 @@ Checks: fallback 22:35 SGT. Daily update to the owner about 20:30 SGT. The usage
 - The Clockwork Archive's rules (`claude/clockwork-rules` 9d520a8, CI green). Tests 535/535 after merge.
 - **Stage 2, refactor** (`claude/books-s2` 71c1c5a, CI green). Tests 540/540 after merge; replay of 76 rooms identical, drawn picture included.
 - The Archivist's and the Deputy's rules, smaller Dewey birds (`claude/librarian-rules-2` a4ae8a7; its CI was green on 19b1a30, a4ae8a7 only changes a comment). Tests 553/553 after merge.
+- The Unwritten art (`claude/art-unwritten` a895331). Preview https://claude.ai/artifact/K392ZCtf9sg4ub63WCJGFh. Tests 565/565 after merge. Fix round running, merge again.
 
 ## Notes for the next planner
+- Stages 16 and 17: measure the paper floor first (about 16 ms a frame while erasing, at iPhone size without a graphics chip; 21 MB per room); drop the old floor at each new room. Avoid boss targets directly behind its body. The game changes the floor cells itself; the art only shows them.
 - Stages 8 and 10, connecting librarians: the full list of what the game must supply and act on is in the header of `stepLibrarian()`. Trap damage 4x a book, 6 traps; duel needs 12 beaten enemies. SHHH! fires on release while `canDuel()`. Planner decision: no small duel while a boss is alive (pass `bigDuel: true`), because its calm would slow the boss too. Early draw also costs one hit.
 - Stages 14-15, game must: carry() the player and ordinary enemies but NOT the five clockwork monsters (their step() already does); pass `keepOut: [grandfatherKeepOut(W, H)]` in the boss room; SHHH! calls reverseGears(); boss damage x `dmgMult`; draw the crab's `walk` as `ready` with no tell; the pendulum hits along the bob's lane. Owner confirmed both extra boss attacks (told the art session).
 - Owner confirmed Archivist 4 hearts, Deputy 5 (told the art session).

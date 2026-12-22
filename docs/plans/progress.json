@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-22T12:16:18Z",
+ "updated": "2026-12-22T12:53:00Z",
  "headline": "Four sessions at work: speed, the last book’s art and rules, and the bosses of books 1 and 2. Nothing new is live for players.",
  "stages": [
   {
@@ -166,7 +166,7 @@
    "id": "b7",
    "n": 7,
    "name": "The Unwritten",
-   "art": "building",
+   "art": "done",
    "rules": "building",
    "game": "later",
    "link": ""
@@ -182,8 +182,8 @@
   {
    "order": 2,
    "task": "The Unwritten’s art",
-   "latest": "Everything drawn, now checking it",
-   "note": "Has until 23:30"
+   "latest": "Merged; now matching the boss to its rules",
+   "note": "Has until 21:55"
   },
   {
    "order": 3,
@@ -242,6 +242,12 @@
  ],
  "log": [
   {
+   "id": "lu",
+   "at": "2026-12-22T12:53:00Z",
+   "text": "Art for The Unwritten, the last book",
+   "link": "https://claude.ai/artifact/K392ZCtf9sg4ub63WCJGFh"
+  },
+  {
    "id": "lb",
    "at": "2026-12-22T12:16:18Z",
    "text": "Smaller Dewey birds, and how the Archivist and the Deputy play",
@@ -270,12 +276,6 @@
    "at": "2026-12-22T07:44:02Z",
    "text": "The Western’s rules and the room-clearing draw",
    "link": ""
-  },
-  {
-   "id": "l0",
-   "at": "2026-12-22T07:28:33Z",
-   "text": "The Archivist and the Deputy, art",
-   "link": "https://claude.ai/artifact/62QsjM4gMJSqGeRPujRz73"
   }
  ]
 }
