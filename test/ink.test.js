@@ -47,10 +47,10 @@ test('erasing warns 0.9 s or more, then erased (blocks walking, not books), then
   const ev = I.erase(ink, { kind: 'circle', x: 600, y: 270, r: 50 }, env);
   assert.ok(ev.length && ev[0].time >= 0.9);
   const i = ev[0].cells[0], c = I.cellCentre(ink, i);
-  assert.equal(I.cellState(ink, i), 'erasing');
+  assert.equal(I.cellState(ink, i), 'fading');
   assert.ok(!I.isBlockedAt(ink, c.x, c.y));
   run(ink, env, 0.9);
-  assert.equal(I.cellState(ink, i), 'erasing');
+  assert.equal(I.cellState(ink, i), 'fading');
   const gone = run(ink, env, 0.4);
   assert.equal(I.cellState(ink, i), 'erased');
   assert.ok(gone.some((e) => e.type === 'paths') && gone.some((e) => e.type === 'erased'));
@@ -91,6 +91,16 @@ test('noise: louder erases more and redraws slower, under a cap, easing in; off 
   const ink = I.newInk(5, open());
   I.step(ink, 0.1, at(480, 270, { noise: 1 }));
   assert.ok(ink.level <= I.INK.rise * 0.1 + 1e-9);
+});
+
+test('The Rough Draft: noise erases faster, under the same caps', () => {
+  const count = (rate) => {
+    const ink = I.newInk(5, open(), { rate }), env = at(480, 270, { noise: 1 });
+    let patches = 0;
+    for (let t = 0; t < 40; t += 0.05) { patches += I.step(ink, 0.05, env).filter((e) => e.type === 'warn').length; assert.ok(I.goneShare(ink) <= I.INK.share[3] + 0.001); }
+    return patches;
+  };
+  assert.ok(count(I.INK.roughRate) > count(1) * 1.15, `${count(I.INK.roughRate)} vs ${count(1)}`);
 });
 
 test('SHHH! draws a circle back at once', () => {

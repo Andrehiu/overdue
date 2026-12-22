@@ -5,16 +5,16 @@
 // Every monster: { type, x, y, r, state, t, dur, k (0..1 through a timed state), under, flies, facing (rad), dead }.
 //   under = true: can't be hit and must be left out of auto-aim.   flies = true: crosses holes (ink.js env.enemies uses it).
 //
-// STATES (fields for drawing)
-//   typo        drift · gather (moving into the line) · warn (word, line, mark) · act (BITE only lunges) · scatter      (ch = its letter, group)
-//   pen         move · aim (line {x0,y0,x1,y1,w}) · strike · stuck (open)
-//   blot        big: creep. small: creep · sink (going to hide) · hidden (under) · rise (coming out) · out          (pool {x,y,r}, size)
-//   draft       wait · copy · warn (line: the dash it is about to copy) · dash
-//   letter      held (a letter of the boss's word)                                                                  (ch, n)
-//   ghostwriter idle · write (under; word, shown) · open (broken word or a tired pen: open to hits) ·
-//               rain (spots [{x,y,r}]) · wall (row {axis, gap, gapAt}) · spin (spin {safe, half}) ·
-//               line (line) · circle (mark {x,y,r}) · rise (mark) · swing (sweep, from src/clockwork-enemies.js) · swinging
-//               (cast = which word or attack, phase 1..3)
+// STATES and fields, named as src/art/unwritten.js draws them
+//   typo crew (m.group, draw this)  loose · drift (moving into the word) · warn · active (BITE lunges) ; word (3..6, as spelled), letters
+//                [{x, y, ch, gone}], kind ('BITE' | 'BLOT' | 'BANG'), line, mark, reach. Each letter is a monster with its crew's state.
+//   pen          idle · aim · strike · lifted (stuck)        from, to {x, y}, width
+//   blot         big · small · hidden (under) · rise         (size, pool {x,y,r}; to = [{x,y}] on a big one once split)
+//   draft        walk · warn (copy = 'dash', range) · dash · throw
+//   letter       held: a letter of the boss's word (hit-test it; the art draws the word from the boss)   (ch, n)
+//   ghostwriter  idle · write (under; word, at, gone[]) · alive (the word happens; cast 'RAIN' | 'WALL' | 'SPIN') ·
+//                warnStrike · strike (from, to, width) · warnErase · erase (target {x,y,r}) ·
+//                borrow (borrow 'inkmaw' | 'clock', at, target; the clock also has sweep) · rewrite (new phase, under) · open
 //
 // env = { W, H, player: {x, y, r}, playerVel: {x, y}, playerSpeed, rng, free(x, y) -> bool (walking), solid(x, y) -> bool (drawn shelf),
 //         dash: {x, y} unit direction while the player is dashing, else null, threw: angle of a throw this step, else null,
@@ -35,9 +35,9 @@ import { CLOCK, grandfatherSpot, sweepOf, inSweep, safeSpot, swingLen } from './
 /** Every number in one block. Distances in px, times in s, speeds in px/s. */
 export const UNWRITTEN = {
   def: {   // suggested DEF rows for main.js
-    typo: { r: 9, hp: 3, speed: 46, score: 30 }, pen: { r: 15, hp: 8, speed: 80, score: 200 }, blot: { r: 24, hp: 9, speed: 48, score: 220 },
+    typo: { r: 13, hp: 3, speed: 46, score: 30 }, pen: { r: 15, hp: 8, speed: 80, score: 200 }, blot: { r: 24, hp: 9, speed: 48, score: 220 },
     blotling: { r: 11, hp: 3, speed: 82, score: 60 }, draft: { r: 13, hp: 10, speed: 0, score: 240 }, letter: { r: 12, hp: 1, speed: 0, score: 10 },
-    ghostwriter: { r: 34, hp: 1, speed: 0, score: 2800 },
+    ghostwriter: { r: 50, hp: 1, speed: 0, score: 2800 },
   },
   playerSpeed: 210,
   typo: {
@@ -45,15 +45,16 @@ export const UNWRITTEN = {
     lunge: 360, lungeTime: 0.45, mark: 46, ring: 16, ringGap: 110, ringSpeed: 120, words: ['BITE', 'BLOT', 'BANG'],
   },
   pen: { walk: [1.4, 2.6], range: 190, warn: 0.95, strike: 0.3, stuck: 1.7, w: 12 },
-  blot: { split: 3, scatter: 60, out: [3, 4], sink: 0.45, hide: [1.6, 2.8], rise: 0.5, pool: 30, seek: 110 },
-  draft: { delay: 1, off: 22, warn: 0.75, throwEvery: 1.1, throwFrom: 90, pageSpeed: 140, jitter: 0.2, dashTime: 0.17 },
+  blot: { split: 3, scatter: 52, out: [3, 4], hide: [1.6, 2.8], rise: 0.5, pool: 30, seek: 110 },
+  draft: { throwShow: 0.25, delay: 1, off: 22, warn: 0.75, throwEvery: 1.1, throwFrom: 90, pageSpeed: 140, jitter: 0.2, dashTime: 0.17 },
   ghost: {
-    wake: 1.2, idle: [1.1, 0.9, 0.7], write: 0.45, hold: 0.35, need: [3, 4, 4], open: 3, tired: 2.2, tiredEvery: 4,
+    wake: 1.2, idle: [1.1, 0.9, 0.7], write: 0.45, hold: 0.35, need: [3, 4, 4], open: 3, tired: 2.5, tiredEvery: 4,
     dmgMult: 0.35, openMult: 1.5, phaseAt: [0.66, 0.33], words: ['RAIN', 'WALL', 'SPIN'],
     rainWarn: 1.1, rainCount: [5, 7, 9], rainR: 32, rainSpread: 120,
     wallWarn: 0.9, wallSpeed: 115, wallSpacing: 24, wallGap: 110, wallLead: 190,
     spinWarn: 1, spinArms: 3, spinEvery: 0.16, spinTime: 2.6, spinTurn: 1.5, spinSpeed: 120, spinHalf: 0.6,
-    lineWarn: 1, lineW: 15, circleR: 75, circleWarn: 1.1, riseWarn: 0.9, riseR: 60, walkShare: 0.6,
+    lineWarn: 1, lineW: 15, strike: 0.45, circleR: 75, circleWarn: 1.1, erase: 1.2, rewrite: 1.8, walkShare: 0.6,
+    borrow: 2.6, blow: 0.7, riseR: 60, swingFrom: 0.55, swingTo: 0.85, letterGap: 34, wordDrop: 95,
   },
 };
 
@@ -128,11 +129,12 @@ export function spell(word, n) {
 /** A crew of loose letters (3..6). Returns the letters: each is a monster; they share `group`. */
 export function newTypos(x, y, rng, count) {
   const T = UNWRITTEN.typo, n = count ?? rng.int(...T.count);
-  const group = { letters: [], state: 'drift', t: 0, dur: T.first, k: 0, word: null, next: rng.int(0, 2), line: null, mark: null, bit: false };
+  const group = { letters: [], x, y, kind: null, reach: 0, state: 'loose', t: 0, dur: T.first, k: 0, word: null, next: rng.int(0, 2), line: null, mark: null, bit: false };
   const word = spell(T.words[group.next], n);
+  group.word = word.join('');
   for (let i = 0; i < n; i++) {
     const a = rng.float(0, Math.PI * 2);
-    group.letters.push({ ...base('typo', x + Math.cos(a) * 40, y + Math.sin(a) * 40, 'drift'), flies: true, ch: word[i], group, vx: Math.cos(a + 1.3), vy: Math.sin(a + 1.3), slot: null });
+    group.letters.push({ ...base('typo', x + Math.cos(a) * 40, y + Math.sin(a) * 40, 'loose'), flies: true, gone: false, ch: word[i], group, vx: Math.cos(a + 1.3), vy: Math.sin(a + 1.3), slot: null });
   }
   return group.letters.slice();
 }
@@ -161,37 +163,41 @@ function formLine(g, env) {
 
 /** Hitting any letter while the word is forming, warned or happening breaks it. */
 function breakWord(g, ev) {
-  if (g.state !== 'warn' && g.state !== 'act') return;   // while they are still lining up it isn't a word yet
-  ev.push({ type: 'broken', word: g.word });
-  g.line = g.mark = null;
-  setGroup(g, 'scatter', ev, UNWRITTEN.typo.scatter);
+  if (g.state !== 'warn' && g.state !== 'active') return;   // while they are still lining up it isn't a word yet
+  ev.push({ type: 'broken', word: g.kind });
+  g.line = g.mark = null; g.reach = 0;
+  g.hurry = true;
+  setGroup(g, 'loose', ev, UNWRITTEN.typo.scatter + UNWRITTEN.typo.again[0]);
 }
 
 function stepGroup(g, dt, env, ev) {
   const T = UNWRITTEN.typo, p = env.player, live = g.letters.filter((l) => !l.dead);
+  for (const l of g.letters) l.gone = l.dead;
   if (!live.length) return;
+  g.x = live.reduce((s, l) => s + l.x, 0) / live.length; g.y = live.reduce((s, l) => s + l.y, 0) / live.length;
   g.t += dt;
-  if (g.state === 'drift') {
+  if (g.state === 'loose') {
     if (g.t >= g.dur && live.length >= T.count[0]) {
-      g.word = T.words[g.next % T.words.length];
-      const chars = spell(g.word, live.length);
+      g.kind = T.words[g.next % T.words.length];
+      const chars = spell(g.kind, live.length);
       live.forEach((l, i) => { l.ch = chars[i]; });
+      g.word = g.letters.map((l) => l.ch).join('');
       g.line = formLine(g, env);
-      if (g.line) { g.next++; setGroup(g, 'gather', ev, T.gather); } else g.t = 0;
+      if (g.line) { g.next++; setGroup(g, 'drift', ev, T.gather); } else g.t = 0;
     }
-  } else if (g.state === 'gather') {
+  } else if (g.state === 'drift') {
     if (g.t >= g.dur) {
       setGroup(g, 'warn', ev, T.warn);
-      if (g.word === 'BLOT') g.mark = { x: p.x, y: p.y, r: T.mark };
-      ev.push({ type: 'warn', what: g.word, time: T.warn, x: live[0].x, y: live[0].y });
+      if (g.kind === 'BLOT') { g.mark = { x: p.x, y: p.y, r: T.mark }; g.reach = T.mark; }
+      ev.push({ type: 'warn', what: g.kind, time: T.warn, x: live[0].x, y: live[0].y });
     }
   } else if (g.state === 'warn') {
     if (g.t >= g.dur) {
       const c = live[live.length >> 1];
-      ev.push({ type: 'word', word: g.word, x: c.x, y: c.y });
-      if (g.word === 'BITE') { g.bit = false; setGroup(g, 'act', ev, T.lungeTime); }
+      ev.push({ type: 'word', word: g.kind, x: c.x, y: c.y });
+      if (g.kind === 'BITE') { g.bit = false; setGroup(g, 'active', ev, T.lungeTime); }
       else {
-        if (g.word === 'BLOT') ev.push({ type: 'erase', shape: { kind: 'circle', ...g.mark } });
+        if (g.kind === 'BLOT') ev.push({ type: 'erase', shape: { kind: 'circle', ...g.mark } });
         else {
           const half = Math.asin(Math.min(0.95, T.ringGap / 2 / Math.max(70, dist(c, p)))), gap = Math.atan2(p.y - c.y, p.x - c.x), list = [];
           // two gaps: one where the player stands, one behind
@@ -202,20 +208,18 @@ function stepGroup(g, dt, env, ev) {
           }
           ev.push({ type: 'pages', by: 'typo', list });
         }
-        g.line = g.mark = null;
-        setGroup(g, 'scatter', ev, T.scatter);
+        g.line = g.mark = null; g.reach = 0;
+        g.hurry = true; setGroup(g, 'loose', ev, T.scatter + env.rng.float(...T.again));
       }
     }
-  } else if (g.state === 'act') {
+  } else if (g.state === 'active') {
     const L = g.line, len = Math.hypot(L.x1 - L.x0, L.y1 - L.y0) || 1, ux = (L.x1 - L.x0) / len, uy = (L.y1 - L.y0) / len;
     for (const l of live) {
       const nx = l.x + ux * T.lunge * dt, ny = l.y + uy * T.lunge * dt;
       if (inRoom(env, nx, ny, l.r) && !env.solid?.(nx, ny)) { l.x = nx; l.y = ny; }
       if (!g.bit && !env.dash && dist(l, p) <= l.r + p.r) { g.bit = true; hit(ev, env, 'BITE', l.x, l.y); }
     }
-    if (g.t >= g.dur) { g.line = null; setGroup(g, 'scatter', ev, T.scatter); }
-  } else if (g.state === 'scatter') {
-    if (g.t >= g.dur) setGroup(g, 'drift', ev, env.rng.float(...T.again));
+    if (g.t >= g.dur) { g.line = null; g.hurry = true; setGroup(g, 'loose', ev, T.scatter + env.rng.float(...T.again)); }
   }
   g.k = g.dur ? clamp(g.t / g.dur, 0, 1) : 0;
 }
@@ -224,9 +228,9 @@ function stepTypo(m, dt, env) {
   const T = UNWRITTEN.typo, g = m.group, sp = UNWRITTEN.def.typo.speed;
   if (m.state !== g.state) { m.state = g.state; }
   m.t = g.t; m.dur = g.dur;
-  if (g.state === 'gather' && m.slot) glide(m, m.slot.x, m.slot.y, T.gatherSpeed, dt);
-  else if (g.state === 'drift' || g.state === 'scatter') {
-    const s = g.state === 'scatter' ? sp * 2.4 : sp;
+  if (g.state === 'drift' && m.slot) glide(m, m.slot.x, m.slot.y, T.gatherSpeed, dt);
+  else if (g.state === 'loose') {
+    const s = g.hurry && g.t < T.scatter ? sp * 2.4 : sp;   // scattering after a word
     let nx = m.x + m.vx * s * dt, ny = m.y + m.vy * s * dt;
     // drifts freely, bounces off walls and drawn shelves so it is always hittable
     const inside = env.solid?.(m.x, m.y);   // caught in a shelf: straight out, no bouncing
@@ -243,7 +247,7 @@ function stepTypo(m, dt, env) {
 // ---- Red Pen ---------------------------------------------------------------------------------------------------------------
 
 export function newPen(x, y, rng) {
-  return { ...base('pen', x, y, 'move', rng.float(...UNWRITTEN.pen.walk)), line: null, side: rng.chance(0.5) ? 1 : -1 };
+  return { ...base('pen', x, y, 'idle', rng.float(...UNWRITTEN.pen.walk)), line: null, from: null, to: null, width: UNWRITTEN.pen.w, side: rng.chance(0.5) ? 1 : -1 };
 }
 
 /** The strike: through where the player stands, wall to wall, starting at the end nearer the pen. */
@@ -251,43 +255,42 @@ const penLine = (m, env) => roomLine(env, env.player.x, env.player.y, Math.atan2
 
 function stepPen(m, dt, env, ev) {
   const C = UNWRITTEN.pen, p = env.player;
-  if (m.state === 'move') {
+  if (m.state === 'idle') {
     const a = Math.atan2(m.y - p.y, m.x - p.x) + m.side * 0.5;
     if (walk(m, clamp(p.x + Math.cos(a) * C.range, m.r, env.W - m.r), clamp(p.y + Math.sin(a) * C.range, m.r, env.H - m.r), UNWRITTEN.def.pen.speed, dt, env)) m.side = -m.side;
     if (m.t >= m.dur) {
       const line = penLine(m, env);
       if (!findSafe((x, y, r) => lineDist(line, x, y) <= line.w + r, p, env, speedOf(env) * C.warn * 0.6)) { m.t = m.dur - 0.5; return; }
-      m.line = line; m.facing = Math.atan2(line.y1 - line.y0, line.x1 - line.x0);
+      // it ends on the last free spot of the line, so books can always reach the stuck pen
+      for (let u = 1; u >= 0; u -= 0.02) {
+        const x = line.x0 + (line.x1 - line.x0) * u, y = line.y0 + (line.y1 - line.y0) * u;
+        if (inRoom(env, x, y, m.r) && free(env, x, y)) { line.x1 = x; line.y1 = y; break; }
+      }
+      m.line = line; m.from = { x: line.x0, y: line.y0 }; m.to = { x: line.x1, y: line.y1 };
+      m.facing = Math.atan2(line.y1 - line.y0, line.x1 - line.x0);
       enter(m, 'aim', ev, C.warn);
       ev.push({ type: 'warn', what: 'pen', time: C.warn, x: m.x, y: m.y });
     }
   } else if (m.state === 'aim') {
     if (m.t >= m.dur) {
       const L = m.line;
-      if (!env.dash && lineDist(L, p.x, p.y) <= L.w + p.r) hit(ev, env, 'pen', p.x, p.y);
+      if (lineDist(L, p.x, p.y) <= L.w + p.r) hit(ev, env, 'pen', p.x, p.y);
       ev.push({ type: 'erase', shape: { kind: 'line', ...L } });
-      // it ends on the last free spot of the line, so books can always reach it
-      const from = { x: m.x, y: m.y };
-      for (let u = 1; u >= 0; u -= 0.05) {
-        const x = L.x0 + (L.x1 - L.x0) * u, y = L.y0 + (L.y1 - L.y0) * u;
-        if (inRoom(env, x, y, m.r) && free(env, x, y)) { from.x = x; from.y = y; break; }
-      }
-      m.from = { x: m.x, y: m.y }; m.to = from;
       enter(m, 'strike', ev, C.strike);
     }
   } else if (m.state === 'strike') {
-    const u = Math.min(1, m.t / m.dur);
-    m.x = m.from.x + (m.to.x - m.from.x) * u; m.y = m.from.y + (m.to.y - m.from.y) * u;
-    if (u >= 1) { m.line = null; ev.push({ type: 'thud', x: m.x, y: m.y, r: m.r }); enter(m, 'stuck', ev, C.stuck); }
-  } else if (m.state === 'stuck') {
-    if (m.t >= m.dur) enter(m, 'move', ev, env.rng.float(...C.walk));
+    const u = Math.min(1, m.t / m.dur), e = u * u * (3 - 2 * u);
+    m.x = m.from.x + (m.to.x - m.from.x) * e; m.y = m.from.y + (m.to.y - m.from.y) * e;
+    if (u >= 1) { m.line = null; ev.push({ type: 'thud', x: m.x, y: m.y, r: m.r }); enter(m, 'lifted', ev, C.stuck); }
+  } else if (m.state === 'lifted') {
+    if (m.t >= m.dur) enter(m, 'idle', ev, env.rng.float(...C.walk));
   }
 }
 
 // ---- Blot ------------------------------------------------------------------------------------------------------------------
 
 export function newBlot(x, y) {
-  return { ...base('blot', x, y, 'creep'), size: 'big', pool: null };
+  return { ...base('blot', x, y, 'big'), size: 'big', pool: null, to: null };
 }
 
 /** A big blot that has been beaten: three small ones, each with its own pool of dark ink. */
@@ -301,8 +304,9 @@ export function split(m, env) {
       const nx = m.x + Math.cos(a) * d, ny = m.y + Math.sin(a) * d;
       if (inRoom(env, nx, ny, UNWRITTEN.def.blotling.r) && free(env, nx, ny)) { x = nx; y = ny; break; }
     }
-    out.push({ ...base('blot', x, y, 'creep', env.rng.float(...B.out)), r: UNWRITTEN.def.blotling.r, size: 'small', pool: { x, y, r: B.pool } });
+    out.push({ ...base('blot', x, y, 'small', env.rng.float(...B.out)), r: UNWRITTEN.def.blotling.r, size: 'small', pool: { x, y, r: B.pool } });
   }
+  m.to = out.map((o) => ({ x: o.x, y: o.y }));   // for the splitting picture
   return out;
 }
 
@@ -311,23 +315,20 @@ function stepBlot(m, dt, env, ev) {
   const sp = small ? UNWRITTEN.def.blotling.speed : UNWRITTEN.def.blot.speed;
   const touch = () => { if (dist(m, p) <= m.r * 0.8 + p.r) hit(ev, env, 'blot', m.x, m.y); };
   if (!small) { walk(m, p.x, p.y, sp, dt, env); touch(); return; }
-  if (m.state === 'creep' || m.state === 'out') {
+  if (m.state === 'small') {
     // stays out for its time, then heads home to its pool to hide
     const home = m.t >= m.dur && dist(m, m.pool) <= B.seek * 2;
-    const tx = home ? m.pool.x : p.x, ty = home ? m.pool.y : p.y;
-    const stuck = walk(m, tx, ty, sp, dt, env);
+    const stuck = walk(m, home ? m.pool.x : p.x, home ? m.pool.y : p.y, sp, dt, env);
     touch();
     if (m.t >= m.dur && (dist(m, m.pool) <= m.pool.r || stuck || m.t >= m.dur + 1.5)) {
       if (dist(m, m.pool) > m.pool.r) m.pool = { x: m.x, y: m.y, r: B.pool };   // too far from home: it leaves a new pool
-      enter(m, 'sink', ev, B.sink);
+      m.under = true; enter(m, 'hidden', ev, env.rng.float(...B.hide));
     }
-  } else if (m.state === 'sink') {
-    if (m.t >= m.dur) { m.under = true; enter(m, 'hidden', ev, env.rng.float(...B.hide)); }
   } else if (m.state === 'hidden') {
     glide(m, m.pool.x, m.pool.y, sp, dt);
     if (m.t >= m.dur) { m.under = false; enter(m, 'rise', ev, B.rise); ev.push({ type: 'warn', what: 'blot', time: B.rise, x: m.x, y: m.y }); }
   } else if (m.state === 'rise') {
-    if (m.t >= m.dur) enter(m, 'out', ev, env.rng.float(...B.out));
+    if (m.t >= m.dur) enter(m, 'small', ev, env.rng.float(...B.out));
   }
 }
 
@@ -335,7 +336,7 @@ function stepBlot(m, dt, env, ev) {
 
 export function newDraft(x, y, rng) {
   const D = UNWRITTEN.draft, a = rng.float(0, Math.PI * 2);
-  return { ...base('draft', x, y, 'wait', D.delay), flies: true, ox: Math.cos(a) * D.off, oy: Math.sin(a) * D.off, past: [], now: 0, cool: 0, dashes: [], wasDash: false, line: null };
+  return { ...base('draft', x, y, 'walk'), copy: 'walk', range: 0, flies: true, ox: Math.cos(a) * D.off, oy: Math.sin(a) * D.off, past: [], now: 0, cool: 0, dashes: [], wasDash: false, line: null };
 }
 
 function stepDraft(m, dt, env, ev) {
@@ -355,6 +356,7 @@ function stepDraft(m, dt, env, ev) {
   const next = m.dashes[0], start = next ? next.at + D.delay : Infinity;
   if (next && m.state !== 'warn' && m.state !== 'dash' && m.now >= start - D.warn) {
     next.due = Math.max(start, m.now + D.warn);   // two dashes back to back: the second still gets its whole warning
+    m.copy = 'dash'; m.range = Math.hypot(next.x1 - next.x0, next.y1 - next.y0); m.facing = Math.atan2(next.y1 - next.y0, next.x1 - next.x0);
     m.line = { x0: clampX(next.x0 + m.ox), y0: clampY(next.y0 + m.oy), x1: clampX(next.x1 + m.ox), y1: clampY(next.y1 + m.oy), w: m.r };
     enter(m, 'warn', ev, next.due - m.now);
     ev.push({ type: 'warn', what: 'draft', time: next.due - m.now, x: m.x, y: m.y });
@@ -367,18 +369,19 @@ function stepDraft(m, dt, env, ev) {
     const u = Math.min(1, m.t / m.dur), L = m.line, x = L.x0 + (L.x1 - L.x0) * u, y = L.y0 + (L.y1 - L.y0) * u;
     if (!m.bit && !env.dash && lineDist({ x0: m.x, y0: m.y, x1: x, y1: y }, p.x, p.y) <= m.r + p.r) { m.bit = true; hit(ev, env, 'draft', x, y); }
     m.x = x; m.y = y;
-    if (u >= 1) { m.dashes.shift(); m.line = null; enter(m, 'copy', ev); }
+    if (u >= 1) { m.dashes.shift(); m.line = null; m.copy = 'walk'; m.range = 0; enter(m, 'walk', ev); }
     return;
   }
+  if (m.state === 'throw' && m.t >= m.dur) enter(m, 'walk', ev);
   if (s) {
-    if (m.state === 'wait') enter(m, 'copy', ev);
     // walks to the old spot rather than snapping, and never faster than the player could
     const tx = clampX(s.x + m.ox), ty = clampY(s.y + m.oy);
-    if (dist(m, { x: tx, y: ty }) > 0.5) m.facing = Math.atan2(ty - m.y, tx - m.x);
+    if (m.state !== 'warn' && dist(m, { x: tx, y: ty }) > 0.5) m.facing = Math.atan2(ty - m.y, tx - m.x);
     glide(m, tx, ty, speedOf(env) * 1.15, dt);
   }
   if (threw && m.cool <= 0 && dist(m, p) >= D.throwFrom) {   // never a page from point-blank
     m.cool = D.throwEvery;
+    if (m.state === 'walk') enter(m, 'throw', ev, D.throwShow);
     const a = Math.atan2(p.y - m.y, p.x - m.x) + (env.rng.next() * 2 - 1) * D.jitter;
     ev.push({ type: 'pages', by: 'draft', list: [{ x: m.x + Math.cos(a) * m.r, y: m.y + Math.sin(a) * m.r, vx: Math.cos(a) * D.pageSpeed, vy: Math.sin(a) * D.pageSpeed }] });
   }
@@ -386,14 +389,15 @@ function stepDraft(m, dt, env, ev) {
 
 // ---- The Ghostwriter -------------------------------------------------------------------------------------------------------
 
-export const ghostSpot = (W, H) => ({ x: W / 2, y: Math.max(80, H * 0.22) });
+export const ghostSpot = (W, H) => ({ x: W / 2, y: Math.max(90, H * 0.22) });
 /** The room must have no shelf here (or he stands in it and books can't reach him). */
-export const ghostKeepOut = (W, H) => ({ ...ghostSpot(W, H), r: UNWRITTEN.def.ghostwriter.r + 12 });
+export const ghostKeepOut = (W, H) => ({ x: W / 2, y: ghostSpot(W, H).y + 45, r: 115 });
 
 export function newGhostwriter(env, opts = {}) {
   const G = UNWRITTEN.ghost, at = opts.pivot || ghostSpot(env.W, env.H);
   return { ...base('ghostwriter', at.x, at.y, 'idle', G.wake), phase: 1, turn: 0, unbroken: 0, word: null, cast: null, shown: 0, hits: 0, letters: [],
-    dmgMult: G.dmgMult, spots: [], mark: null, line: null, row: null, spin: null, sweep: null, swingBob: CLOCK.grandfather.bob, queue: [] };
+    dmgMult: G.dmgMult, spots: [], targets: null, target: null, line: null, from: null, to: null, width: 0, row: null, spin: null, range: 90, sweep: null, borrow: null,
+    at: { x: at.x, y: at.y + G.wordDrop }, gone: [], queue: [] };
 }
 
 function clearLetters(m) {
@@ -401,16 +405,10 @@ function clearLetters(m) {
   m.letters = [];
 }
 
-/** Writes letter `i` of the word, in an arc under the boss, on free floor if it can. */
-function writeLetter(m, i, env) {
-  const n = m.word.length;
-  const a = Math.PI / 2 + ((i - (n - 1) / 2) * 0.62);
-  let x = m.x, y = m.y;
-  for (let d = 70; d <= 120; d += 10) {
-    x = clamp(m.x + Math.cos(a) * d * 1.3, 12, env.W - 12); y = clamp(m.y + Math.sin(a) * d, 12, env.H - 12);
-    if (!env.solid?.(x, y)) break;
-  }
-  return { ...base('letter', x, y, 'held'), flies: true, ch: m.word[i], n: i, owner: m };
+/** Writes letter `i` of the word: in a row under the boss, where the art draws it. */
+function writeLetter(m, i) {
+  const x = m.at.x + (i - (m.word.length - 1) / 2) * UNWRITTEN.ghost.letterGap;
+  return { ...base('letter', x, m.at.y, 'held'), flies: true, ch: m.word[i], n: i, owner: m };
 }
 
 function open(m, ev, secs) {
@@ -426,7 +424,7 @@ export function struck(m, env) {
   if (m.type === 'typo') breakWord(m.group, ev);
   else if (m.type === 'letter') {
     const boss = m.owner, G = UNWRITTEN.ghost;
-    m.dead = true;
+    m.dead = true; boss.gone[m.n] = true;
     boss.letters = boss.letters.filter((l) => l !== m);
     if (boss.state === 'write' && ++boss.hits >= G.need[boss.phase - 1]) {
       ev.push({ type: 'broken', word: boss.word });
@@ -450,7 +448,7 @@ function startAttack(m, what, env, ev) {
     const danger = (x, y, r) => spots.some((s) => Math.hypot(x - s.x, y - s.y) <= s.r + r * 0.5);
     while (spots.length > 1 && !findSafe(danger, p, env, reach(G.rainWarn))) spots.pop();
     if (!findSafe(danger, p, env, reach(G.rainWarn))) return false;
-    m.spots = spots; enter(m, 'rain', ev, G.rainWarn); warn(G.rainWarn, p.x, p.y);
+    m.spots = m.targets = spots; enter(m, 'alive', ev, G.rainWarn); warn(G.rainWarn, p.x, p.y);
   } else if (what === 'WALL') {
     // a level row from the far side (top or bottom), with a gap the player can walk to
     const down = p.y >= env.H / 2 ? 1 : -1, y0 = clamp(p.y - down * G.wallLead, 12, env.H - 12), time = G.wallWarn + Math.abs(p.y - y0) / G.wallSpeed;
@@ -461,7 +459,8 @@ function startAttack(m, what, env, ev) {
     const gapAt = far.length ? rng.pick(far.slice(0, 4)) : spots.find(clear);
     if (gapAt === undefined) return false;
     m.row = { axis: 'x', y: y0, dir: down, gap: G.wallGap, gapAt, speed: G.wallSpeed };
-    enter(m, 'wall', ev, G.wallWarn); warn(G.wallWarn);
+    m.from = { x: 0, y: y0 }; m.to = { x: env.W, y: y0 }; m.width = 9;
+    enter(m, 'alive', ev, G.wallWarn); warn(G.wallWarn);
   } else if (what === 'SPIN') {
     // the arms sweep round everything but one quiet wedge, drawn during the warning
     const at = Math.atan2(p.y - m.y, p.x - m.x), d = Math.max(90, dist(m, p));
@@ -473,28 +472,33 @@ function startAttack(m, what, env, ev) {
     });
     if (safe === undefined) return false;
     m.spin = { safe, half, fired: 0 };
-    enter(m, 'spin', ev, G.spinWarn + G.spinTime); warn(G.spinWarn);
+    enter(m, 'alive', ev, G.spinWarn + G.spinTime); warn(G.spinWarn);
   } else if (what === 'line') {
     const line = roomLine(env, p.x, p.y, Math.atan2(p.y - m.y, p.x - m.x), G.lineW);
     if (!findSafe((x, y, r) => lineDist(line, x, y) <= line.w + r, p, env, reach(G.lineWarn))) return false;
-    m.line = line; enter(m, 'line', ev, G.lineWarn); warn(G.lineWarn);
+    m.line = line; m.from = { x: line.x0, y: line.y0 }; m.to = { x: line.x1, y: line.y1 }; m.width = line.w;
+    enter(m, 'warnStrike', ev, G.lineWarn); warn(G.lineWarn);
   } else if (what === 'circle') {
-    m.mark = { x: p.x, y: p.y, r: G.circleR };
-    ev.push({ type: 'erase', shape: { kind: 'circle', ...m.mark } });
-    enter(m, 'circle', ev, G.circleWarn); warn(G.circleWarn, p.x, p.y);
+    m.target = { x: p.x, y: p.y, r: G.circleR };
+    ev.push({ type: 'erase', shape: { kind: 'circle', ...m.target } });
+    enter(m, 'warnErase', ev, G.circleWarn); warn(G.circleWarn, p.x, p.y);
   } else if (what === 'rise') {
-    const mark = { x: p.x, y: p.y, r: G.riseR };
-    if (!findSafe((x, y, r) => Math.hypot(x - mark.x, y - mark.y) <= mark.r + r, p, env, reach(G.riseWarn) + 6)) return false;
-    m.mark = mark; enter(m, 'rise', ev, G.riseWarn); warn(G.riseWarn, p.x, p.y);
+    const mark = { x: p.x, y: p.y, r: G.riseR }, time = G.borrow * G.blow;
+    if (!findSafe((x, y, r) => Math.hypot(x - mark.x, y - mark.y) <= mark.r + r, p, env, reach(time))) return false;
+    m.borrow = 'inkmaw'; m.target = mark; m.at = { x: clamp(mark.x + (mark.x < env.W / 2 ? 130 : -130), 80, env.W - 80), y: clamp(mark.y - 60, 80, env.H - 80) };
+    enter(m, 'borrow', ev, G.borrow); warn(time, p.x, p.y);
   } else if (what === 'swing') {
     const C = CLOCK.grandfather, pivot = grandfatherSpot(env.W, env.H), g = { x: pivot.x, y: pivot.y, bob: C.bob };
-    const len = swingLen(g, p, env), far = speedOf(env) * C.safeWalk * C.point;
+    const len = swingLen(g, p, env), time = G.borrow * G.swingFrom, far = speedOf(env) * C.safeWalk * time;
     const fair = [0, 1, 2].filter((i) => safeSpot(sweepOf(g, i, len), p, env, far));
     if (!fair.length) return false;
     const under = fair.filter((i) => inSweep(sweepOf(g, i, len), p.x, p.y, p.r));
     const s = sweepOf(g, rng.pick(under.length ? under : fair), len);
     s.from = s.a0; s.to = s.a1;
-    m.sweep = s; m.at = s.from; enter(m, 'swing', ev, C.point); warn(C.point, pivot.x, pivot.y);
+    const mid = (s.a0 + s.a1) / 2;
+    m.borrow = 'clock'; m.sweep = s; m.bobA = s.from; m.bit = false; m.at = { x: pivot.x, y: pivot.y };
+    m.target = { x: pivot.x + Math.cos(mid) * len, y: pivot.y + Math.sin(mid) * len, r: s.bob };
+    enter(m, 'borrow', ev, G.borrow); warn(time, pivot.x, pivot.y);
   }
   m.cast = what;
   return true;
@@ -510,25 +514,30 @@ function nextAttack(m, env, ev) {
   }
   const what = m.queue.shift();
   if (what.startsWith('write:')) {
-    m.word = what.slice(6); m.shown = 0; m.hits = 0; m.under = true;
+    m.word = what.slice(6); m.shown = 0; m.hits = 0; m.under = true; m.gone = []; m.at = { x: clamp(m.x, 90, env.W - 90), y: m.y + G.wordDrop };
     enter(m, 'write', ev, m.word.length * G.write + G.hold);
   } else if (!startAttack(m, what, env, ev)) m.t = 0;
 }
 
 function done(m, env, ev) {
-  m.spots = []; m.mark = m.line = m.row = m.spin = m.sweep = null; m.cast = null; m.dmgMult = UNWRITTEN.ghost.dmgMult;
+  m.spots = []; m.targets = m.target = m.line = m.from = m.to = m.row = m.spin = m.sweep = m.borrow = null; m.cast = null;
+  m.at = { x: m.x, y: m.y + UNWRITTEN.ghost.wordDrop }; m.dmgMult = UNWRITTEN.ghost.dmgMult;
   enter(m, 'idle', ev, UNWRITTEN.ghost.idle[m.phase - 1]);
 }
 
 function stepGhost(m, dt, env, ev) {
   const G = UNWRITTEN.ghost, p = env.player;
   const frac = env.hpFrac ?? 1, want = frac <= G.phaseAt[1] ? 3 : frac <= G.phaseAt[0] ? 2 : 1;
-  if (want > m.phase && (m.state === 'idle' || m.state === 'open')) { m.phase = want; m.queue = []; ev.push({ type: 'phase', phase: want }); }
+  if (want > m.phase && (m.state === 'idle' || m.state === 'open')) {
+    m.phase = want; m.queue = []; m.under = true; m.dmgMult = G.dmgMult; ev.push({ type: 'phase', phase: want });
+    enter(m, 'rewrite', ev, G.rewrite); return;
+  }
   if (m.state === 'idle') { if (m.t >= m.dur) nextAttack(m, env, ev); }
-  else if (m.state === 'open') { if (m.t >= m.dur) done(m, env, ev); }
+  else if (m.state === 'open' || m.state === 'erase') { if (m.t >= m.dur) done(m, env, ev); }
+  else if (m.state === 'rewrite') { if (m.t >= m.dur) { m.under = false; done(m, env, ev); } }
   else if (m.state === 'write') {
     const spawned = [];
-    while (m.shown < m.word.length && m.t >= m.shown * G.write) { const l = writeLetter(m, m.shown++, env); m.letters.push(l); spawned.push(l); }
+    while (m.shown < m.word.length && m.t >= (m.shown * m.dur) / (m.word.length + 0.4)) { const l = writeLetter(m, m.shown++); m.letters.push(l); spawned.push(l); }
     if (spawned.length) ev.push({ type: 'spawn', list: spawned });
     if (m.t >= m.dur) {
       const word = m.word;
@@ -538,7 +547,7 @@ function stepGhost(m, dt, env, ev) {
       m.word = null;
       if (!startAttack(m, word, env, ev)) done(m, env, ev);
     }
-  } else if (m.state === 'rain') {
+  } else if (m.state === 'alive' && m.cast === 'RAIN') {
     if (m.t >= m.dur) {
       let got = false;
       for (const s of m.spots) {
@@ -547,7 +556,7 @@ function stepGhost(m, dt, env, ev) {
       }
       done(m, env, ev);
     }
-  } else if (m.state === 'wall') {
+  } else if (m.state === 'alive' && m.cast === 'WALL') {
     if (m.t >= m.dur) {
       const R = m.row, list = [];
       for (let x = G.wallSpacing / 2, i = 0; x < env.W; x += G.wallSpacing, i++) {
@@ -557,7 +566,7 @@ function stepGhost(m, dt, env, ev) {
       ev.push({ type: 'pages', by: 'WALL', list });
       done(m, env, ev);
     }
-  } else if (m.state === 'spin') {
+  } else if (m.state === 'alive' && m.cast === 'SPIN') {
     const S = m.spin;
     while (m.t >= G.spinWarn + S.fired * G.spinEvery && S.fired * G.spinEvery < G.spinTime) {
       const list = [], turn = S.fired * G.spinEvery * G.spinTurn;
@@ -570,30 +579,31 @@ function stepGhost(m, dt, env, ev) {
       if (list.length) ev.push({ type: 'pages', by: 'SPIN', list });
     }
     if (m.t >= m.dur) done(m, env, ev);
-  } else if (m.state === 'line') {
+  } else if (m.state === 'warnStrike') {
     if (m.t >= m.dur) {
       if (lineDist(m.line, p.x, p.y) <= m.line.w + p.r) hit(ev, env, 'line', p.x, p.y);
       ev.push({ type: 'erase', shape: { kind: 'line', ...m.line } });
-      done(m, env, ev);
+      enter(m, 'strike', ev, G.strike);
     }
-  } else if (m.state === 'circle') {
-    if (m.t >= m.dur) done(m, env, ev);   // the floor itself warns and goes (src/ink.js): no damage
-  } else if (m.state === 'rise') {
-    if (m.t >= m.dur) {
-      ev.push({ type: 'thud', x: m.mark.x, y: m.mark.y, r: m.mark.r });
-      if (dist(m.mark, p) <= m.mark.r + p.r * 0.5) hit(ev, env, 'rise', m.mark.x, m.mark.y);
-      done(m, env, ev);
+  } else if (m.state === 'strike') {
+    if (m.t >= m.dur) done(m, env, ev);
+  } else if (m.state === 'warnErase') {   // the floor itself warns and goes (src/ink.js): no damage
+    if (m.t >= m.dur) enter(m, 'erase', ev, G.erase);
+  } else if (m.state === 'borrow' && m.borrow === 'inkmaw') {
+    const was = m.t - dt, at = G.blow * m.dur;
+    if (was < at && m.t >= at) {
+      ev.push({ type: 'thud', x: m.target.x, y: m.target.y, r: m.target.r });
+      if (dist(m.target, p) <= m.target.r + p.r * 0.5) hit(ev, env, 'rise', m.target.x, m.target.y);
     }
-  } else if (m.state === 'swing') {
-    if (m.t >= m.dur) { enter(m, 'swinging', ev, CLOCK.grandfather.sweep[1]); m.bit = false; }
-  } else if (m.state === 'swinging') {
-    const s = m.sweep, u = Math.min(1, m.t / m.dur), was = m.at;
-    m.at = s.from + (s.to - s.from) * u * u * (3 - 2 * u);
-    for (let i = 0; i <= 4 && !m.bit && !env.dash; i++) {
-      const a = was + ((m.at - was) * i) / 4;
+    if (m.t >= m.dur) done(m, env, ev);
+  } else if (m.state === 'borrow') {
+    const s = m.sweep, u = clamp((m.t / m.dur - G.swingFrom) / (G.swingTo - G.swingFrom), 0, 1), was = m.bobA;
+    m.bobA = s.from + (s.to - s.from) * u * u * (3 - 2 * u);   // the bob's screen angle
+    for (let i = 0; i <= 4 && u > 0 && u < 1 && !m.bit && !env.dash; i++) {
+      const a = was + ((m.bobA - was) * i) / 4;
       if (Math.hypot(p.x - s.x - Math.cos(a) * s.len, p.y - s.y - Math.sin(a) * s.len) <= s.bob + p.r) { m.bit = true; hit(ev, env, 'swing', p.x, p.y); }
     }
-    if (u >= 1) done(m, env, ev);
+    if (m.t >= m.dur) done(m, env, ev);
   }
 }
 

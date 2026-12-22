@@ -5,13 +5,13 @@
 //   blank    not drawn yet: no floor, no shelf. Enemies cross it; books and pages fly over it.
 //   drawing  the pencil is on it (k). Floor is walkable already; a shelf is NOT solid yet.
 //   inked    real. A shelf now blocks walking, books and pages.
-//   erasing  the warning (k, >= 0.9 s): still walkable.
+//   fading   the warning (k, >= 0.9 s): still walkable.
 //   erased   gone (k = how far through its stay): the player and ordinary enemies can't walk on it; DASH, books and pages cross it.
 //
 // MASKS (cols x rows Uint8Array, kept up to date):
 //   solid    drawn shelves: books, pages and line of sight
 //   blocked  solid | erased: walking and the flow field (rebuild it on a 'paths' event)
-//   inked    1 where the cell is real (inked or erasing)
+//   inked    1 where the cell is real (inked or fading)
 //
 // room = { cols, rows, cell, solid (the arena's shelves), walk? (all cells walkers can't enter; default solid) }
 // env  = { player: {x, y, r}, vel: {x, y}, dashing, enemies: [{x, y, r, under?, flies?}], pickups: [{x, y}], doors: [{x, y}], noise: 0..1,
@@ -44,6 +44,7 @@ export const INK = {
   hardShare: 0.28,              // cap including what monsters erase
   chunk: 4,                     // cells per patch in a monster's line or circle
   rise: 0.6, fall: 0.3,         // how fast the floor reacts to the noise (per s)
+  roughRate: 1.6,               // The Rough Draft: patches come this much more often
   safe: 55,                     // a new patch never starts this close to the player
   near: 420,                    // and mostly starts within this of them, where it is seen
   clear: 8,                     // gap kept around enemies and pickups
@@ -51,8 +52,9 @@ export const INK = {
   check: 0.5,                   // s between "is everyone still joined up" checks
 };
 
-export const INK_STATES = ['blank', 'drawing', 'inked', 'erasing', 'erased'];
-const BLANK = 0, DRAWING = 1, INKED = 2, ERASING = 3, ERASED = 4;
+/** The index is what ink.state holds: src/art/unwritten.js reads { step: ink.state, k: ink.k } with the same numbers and names. */
+export const INK_STATES = ['blank', 'drawing', 'inked', 'fading', 'erased'];
+const BLANK = 0, DRAWING = 1, INKED = 2, FADING = 3, ERASED = 4;
 const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
 const byNoise = (list, level, edges) => {
@@ -66,12 +68,15 @@ const byNoise = (list, level, edges) => {
   return list[0];
 };
 
-/** A new room. opts: { ink (false = an ordinary, fully drawn floor that never erases), start: {x, y} (drawn already), cfg }. */
+/**
+ * A new room. opts: { ink (false = an ordinary, fully drawn floor that never erases), start: {x, y} (drawn already),
+ * rate (how much faster noise erases: chapter 4, The Rough Draft, uses INK.roughRate; the caps don't change), cfg }.
+ */
 export function newInk(seed, room, opts = {}) {
   const { cols, rows, cell } = room, n = cols * rows, walk = room.walk || room.solid;
   const ink = {
     cfg: { ...INK, ...opts.cfg }, rng: new Rng(seed), cols, rows, cell, walk, shelf: room.solid, on: opts.ink !== false,
-    state: new Uint8Array(n), t: new Float32Array(n), k: new Float32Array(n), patch: new Int32Array(n),
+    rate: opts.rate || 1, state: new Uint8Array(n), t: new Float32Array(n), k: new Float32Array(n), patch: new Int32Array(n),
     solid: new Uint8Array(n), blocked: new Uint8Array(n), inked: new Uint8Array(n),
     drawing: new Set(), patches: new Map(), nextPatch: 1, gone: 0, floor: 0,
     level: 0, spawnT: 0, checkT: 0, version: 0, dirty: false,
@@ -94,7 +99,7 @@ function setState(ink, i, s) {
   const was = ink.state[i];
   ink.state[i] = s; ink.t[i] = 0; ink.k[i] = s === INKED ? 1 : 0;
   if (s === DRAWING) ink.drawing.add(i); else if (was === DRAWING) ink.drawing.delete(i);
-  ink.inked[i] = s === INKED || s === ERASING ? 1 : 0;
+  ink.inked[i] = s === INKED || s === FADING ? 1 : 0;
   const solid = ink.shelf[i] && ink.inked[i] ? 1 : 0;
   const blocked = solid || s === ERASED || (ink.walk[i] && !ink.shelf[i]) ? 1 : 0;
   if (solid !== ink.solid[i] || blocked !== ink.blocked[i]) ink.dirty = true;
@@ -157,7 +162,7 @@ function flood(ink, mask, start) {
 /** All shelves (drawn or not) plus everything gone or going: the worst the room can be. */
 function worstMask(ink) {
   const m = ink.mask;
-  for (let i = 0; i < m.length; i++) m[i] = ink.walk[i] || ink.state[i] === ERASING || ink.state[i] === ERASED ? 1 : 0;
+  for (let i = 0; i < m.length; i++) m[i] = ink.walk[i] || ink.state[i] === FADING || ink.state[i] === ERASED ? 1 : 0;
   return m;
 }
 
@@ -186,15 +191,15 @@ export function canErase(ink, cells) {
 
 function startPatch(ink, cells, stay, ev) {
   const id = ink.nextPatch++;
-  for (const i of cells) { setState(ink, i, ERASING); ink.patch[i] = id; }
-  ink.patches.set(id, { id, cells, state: ERASING, t: 0, held: 0, stay });
+  for (const i of cells) { setState(ink, i, FADING); ink.patch[i] = id; }
+  ink.patches.set(id, { id, cells, state: FADING, t: 0, held: 0, stay });
   ink.gone += cells.length;
   ev.push({ type: 'warn', what: 'erase', cells, time: ink.cfg.warn });
 }
 
 /** A patch ends: cancelled while warning, or drawn back after being erased. */
 function restore(ink, p, ev, now = false) {
-  for (const i of p.cells) { ink.patch[i] = 0; setState(ink, i, p.state === ERASING || now ? INKED : DRAWING); }
+  for (const i of p.cells) { ink.patch[i] = 0; setState(ink, i, p.state === FADING || now ? INKED : DRAWING); }
   ink.gone -= p.cells.length;
   ink.patches.delete(p.id);
   if (p.state === ERASED) ev.push({ type: 'redrawn', cells: p.cells });
@@ -319,7 +324,7 @@ export function step(ink, dt, env) {
 
   for (const patch of ink.patches.values()) {
     patch.t += dt;
-    if (patch.state === ERASING) {
+    if (patch.state === FADING) {
       const k = Math.min(1, patch.t / c.warn);
       for (const i of patch.cells) ink.k[i] = k;
       if (k < 1) continue;
@@ -338,7 +343,7 @@ export function step(ink, dt, env) {
   }
 
   ink.spawnT += dt;
-  if (ink.spawnT >= byNoise(c.every, ink.level, edges)) {
+  if (ink.spawnT >= byNoise(c.every, ink.level, edges) / ink.rate) {
     ink.spawnT = 0;
     const room = Math.floor(ink.floor * byNoise(c.share, ink.level, edges)) - ink.gone;
     const size = Math.min(room, Math.round(byNoise(c.size, ink.level, edges)));

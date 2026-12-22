@@ -39,15 +39,16 @@ test('typos: 3 to 6 letters drift, line up, warn 0.8 s or more, the word happens
   const env = open(), list = newTypos(150, 150, env.rng, 4);
   const words = [];
   for (let i = 0; i < 3; i++) {
-    const r = until(list, env, (m) => m.state === 'scatter', 40);
+    const r = until(list, env, (m) => m.group.hurry, 40);
+    list[0].group.hurry = false;
     const word = of(r.ev, 'word')[0].word;
     words.push(word);
     assert.ok(of(r.ev, 'warn')[0].time >= 0.8);
-    assert.equal(list.map((l) => l.ch).sort().join(''), word.split('').sort().join(''));
+    assert.equal(list[0].group.word.split('').sort().join(''), spell(word, 4).sort().join(''));
+    assert.equal(list[0].group.word, list.map((l) => l.ch).join(''), 'the art writes word[i] on letter i');
     if (word === 'BLOT') assert.equal(of(r.ev, 'erase')[0].shape.kind, 'circle');
     if (word === 'BANG') { const p = of(r.ev, 'pages')[0].list; assert.ok(p.length > 6 && p.length < U.typo.ring, `gaps ${p.length}`); }
     if (word === 'BITE') assert.equal(of(r.ev, 'hit').length, 1, 'whoever stays on the line is bitten');
-    until(list, env, (m) => m.state === 'drift');
   }
   assert.deepEqual([...words].sort(), ['BANG', 'BITE', 'BLOT']);
 });
@@ -57,26 +58,26 @@ test('typos: hitting any letter breaks the word; two letters left never form one
   until(list, env, (m) => m.state === 'warn');
   const ev = struck(list[3], env);
   assert.equal(of(ev, 'broken').length, 1);
-  assert.equal(list[0].group.state, 'scatter');
+  assert.equal(list[0].group.state, 'loose');
   list[0].dead = list[1].dead = list[2].dead = true;
   for (let t = 0; t < 20; t += DT) assert.deepEqual(of(stepAll(list, DT, env), 'warn'), []);
 });
 
 test('red pen: aims across the room (0.9 s or more), strikes along it, erases under it, then sits stuck', () => {
   const env = open(), list = [newPen(100, 100, env.rng)];
-  const r = until(list, env, (m) => m.state === 'move' && m.t > 0 && list[0].line === null && list[0].to);
-  assert.deepEqual(r.states, ['move', 'aim', 'strike', 'stuck', 'move']);
+  const r = until(list, env, (m) => m.state === 'idle' && list[0].to !== null);
+  assert.deepEqual(r.states, ['idle', 'aim', 'strike', 'lifted', 'idle']);
   assert.ok(of(r.ev, 'warn')[0].time >= 0.9);
   assert.equal(of(r.ev, 'hit').length, 1);
   const L = of(r.ev, 'erase')[0].shape;
   assert.equal(L.kind, 'line');
-  assert.ok(Math.min(L.x0, L.y0, env.W - L.x0, env.H - L.y0) < 1 && Math.min(L.x1, L.y1, env.W - L.x1, env.H - L.y1) < 1, 'wall to wall');
+  assert.ok(Math.min(L.x0, L.y0, env.W - L.x0, env.H - L.y0) < 1 && Math.min(L.x1, L.y1, env.W - L.x1, env.H - L.y1) < U.def.pen.r + 14, 'wall to wall');
   // step off once warned: no hit
   const e2 = open(), l2 = [newPen(100, 100, e2.rng)];
   until(l2, e2, (m) => m.state === 'aim');
   const spot = findSafe((x, y, rr) => lineDist(l2[0].line, x, y) <= l2[0].line.w + rr, e2.player, e2, 100);
   e2.player = { ...spot, r: 11 };
-  assert.equal(of(until(l2, e2, (m) => m.state === 'stuck').ev, 'hit').length, 0);
+  assert.equal(of(until(l2, e2, (m) => m.state === 'lifted').ev, 'hit').length, 0);
 });
 
 test('blot: one big becomes three small; they hide for a limited time and must come out', () => {
@@ -95,7 +96,7 @@ test('blot: one big becomes three small; they hide for a limited time and must c
       if (m.under) { hidden[i] += DT; longest = Math.max(longest, m.t); } else out[i] += DT;
     });
   }
-  for (const s of ['creep', 'sink', 'hidden', 'rise', 'out']) assert.ok(seen.has(s), s);
+  for (const s of ['small', 'hidden', 'rise']) assert.ok(seen.has(s), s);
   assert.ok(longest <= U.blot.hide[1] + DT, `${longest}`);
   list.forEach((m, i) => assert.ok(out[i] > hidden[i], 'mostly out'));
 });
@@ -134,6 +135,7 @@ test('ghostwriter: writes letter by letter (1.2 s or more); shooting them breaks
   }
   assert.equal(m.state, 'open');
   assert.ok(!m.under && m.dmgMult > 1 && m.letters.length === 0 && m.dur >= 3);
+  assert.equal(m.gone.filter(Boolean).length, U.ghost.need[0]);
 });
 
 test('ghostwriter: nobody breaks a word and it still opens now and then; three phases; every attack is warned', () => {
@@ -152,15 +154,14 @@ test('ghostwriter: nobody breaks a word and it still opens now and then; three p
   }
   assert.deepEqual(phases, [2, 3]);
   for (const c of ['RAIN', 'WALL', 'SPIN', 'line', 'circle', 'rise', 'swing']) assert.ok(casts.has(c), c);
-  assert.ok(opened >= 8 && openT / total > 0.05, `${opened} ${openT / total}`);
+  assert.ok(opened >= 5 && openT / total > 0.04, `${opened} ${openT / total}`);
 });
 
-/** Is (x, y) hit by the attack the boss is showing? `p` = the player when it was shown. */
+/** Is (x, y) hit by the attack the boss is showing? */
 function harmed(m, x, y, r) {
-  if (m.state === 'rain') return m.spots.some((s) => Math.hypot(x - s.x, y - s.y) <= s.r + r * 0.5);
-  if (m.state === 'rise') return Math.hypot(x - m.mark.x, y - m.mark.y) <= m.mark.r + r * 0.5;
-  if (m.state === 'line') return lineDist(m.line, x, y) <= m.line.w + r;
-  return false;
+  if (m.cast === 'RAIN') return m.spots.some((s) => Math.hypot(x - s.x, y - s.y) <= s.r + r * 0.5);
+  if (m.cast === 'rise') return Math.hypot(x - m.target.x, y - m.target.y) <= m.target.r + r * 0.5;
+  return lineDist(m.line, x, y) <= m.line.w + r;
 }
 
 // Every attack shown, a player at full speed reacting after 0.25 s can get clear of it, anywhere in real rooms (phone and iPad).

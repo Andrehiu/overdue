@@ -64,16 +64,16 @@ function play(kind, seed, noise, react, { seconds = SECONDS, blots = 1, clear = 
       const alert = warned >= 0 && t >= warned + react;
       for (const m of list) {
         if (!alert) break;
-        const lines = (m.type === 'pen' && m.state === 'aim') || (m.type === 'draft' && (m.state === 'warn' || m.state === 'dash')) || (m.type === 'typo' && m.group.word === 'BITE' && (m.state === 'warn' || m.state === 'act')) ? m.line || m.group?.line : null;
+        const lines = (m.type === 'pen' && m.state === 'aim') || (m.type === 'draft' && (m.state === 'warn' || m.state === 'dash')) || (m.type === 'typo' && m.group.kind === 'BITE' && (m.state === 'warn' || m.state === 'active')) ? m.line || m.group?.line : null;
         let danger = null;
         if (lines) danger = (x, y, r) => lineDist(lines, x, y) <= lines.w + r;
         if (m.type === 'ghostwriter') {
-          if (m.state === 'rain') danger = (x, y, r) => m.spots.some((s) => Math.hypot(x - s.x, y - s.y) <= s.r + r * 0.5);
-          if (m.state === 'rise') danger = (x, y, r) => Math.hypot(x - m.mark.x, y - m.mark.y) <= m.mark.r + r * 0.5;
-          if (m.state === 'line') danger = (x, y, r) => lineDist(m.line, x, y) <= m.line.w + r;
-          if (m.state === 'swing' || m.state === 'swinging') danger = (x, y, r) => Math.abs(Math.hypot(x - m.sweep.x, y - m.sweep.y) - m.sweep.len) <= m.sweep.bob + r;
-          if (m.state === 'wall' && m.row) plan = { spot: () => ({ x: m.row.gapAt, y: p.y }), until: t + 3, at: m.row.gapAt };
-          if (m.state === 'spin') { const d = Math.max(90, dist(m, p)); plan = { at: null, until: t + 1.5, spot: () => ({ x: m.x + Math.cos(m.spin?.safe ?? 0) * d, y: m.y + Math.sin(m.spin?.safe ?? 0) * d }), q: { x: m.x + Math.cos(m.spin.safe) * d, y: m.y + Math.sin(m.spin.safe) * d } }; }
+          if (m.cast === 'RAIN' && m.spots.length) danger = (x, y, r) => m.spots.some((s) => Math.hypot(x - s.x, y - s.y) <= s.r + r * 0.5);
+          if (m.cast === 'rise' && m.state === 'borrow') danger = (x, y, r) => Math.hypot(x - m.target.x, y - m.target.y) <= m.target.r + r * 0.5;
+          if (m.state === 'warnStrike') danger = (x, y, r) => lineDist(m.line, x, y) <= m.line.w + r;
+          if (m.cast === 'swing' && m.sweep) danger = (x, y, r) => Math.abs(Math.hypot(x - m.sweep.x, y - m.sweep.y) - m.sweep.len) <= m.sweep.bob + r;
+          if (m.cast === 'WALL' && m.row) plan = { spot: null, until: t + 3, at: m.row.gapAt };
+          if (m.cast === 'SPIN' && m.spin) { const d = Math.max(90, dist(m, p)); plan = { at: null, until: t + 1.5, q: { x: m.x + Math.cos(m.spin.safe) * d, y: m.y + Math.sin(m.spin.safe) * d } }; }
         }
         if (danger) { const s = findSafe(danger, p, env, 180); if (s) { dir = to(s); speed = 210; } }
       }
