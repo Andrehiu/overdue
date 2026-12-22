@@ -51,6 +51,7 @@ const SURVIVE_ROOMS = { 1: [3], 2: [], 3: [5], 4: [6], 5: [6], 6: [], 7: [5], 8:
 export const roomGoal = (wing, room) => ((SURVIVE_ROOMS[wing] || []).includes(room) ? 'survive' : 'clear');
 
 // editions (v1.21.0): the Editions this wing's enemies may carry (src/editions.js). Wings without the field have none: wing 1 (tutorial) and none other since 1.22.0.
+// roomEase: { room: { budget: share, deathBurst: pages, weights } } eases one room where the bot found a spike; the room must stay harder than the one before and than the same room a wing earlier
 // eliteCap: a ceiling on the random-elite chance (default 0.5); wings 14-16 sit under it so late rooms aren't wall-to-wall elites (v1.17.0)
 // weights: enemy mix · unlockShift: enemy types arrive earlier · density: extra shelves per half
 // shapes: the room layouts this wing uses (see arena.js) · gapMult: < 1 means less breathing room between spawn groups · eliteBonus: extra elite chance
@@ -82,7 +83,7 @@ export const WINGS = [
   { act: 1, id: 'maproom', editions: ['bound', 'annotated'], shapes: ['pillars'], icon: '🗺️', name: 'Map Room', blurb: 'Wide open floor and nowhere to hide from the crowd.',
     intro: "Wide open floor. Nowhere to hide. Nowhere.", taunt: "You are here. Not for long.", cleared: "Map Room charted. You are, in fact, here.",
     unlockShift: 5, density: -1, gapMult: 0.8, floorHue: 160, rug: '#173d38' },
-  { act: 1, id: 'restricted', editions: ['duedate', 'overdue'], shapes: ['maze', 'bridge', 'aisles'], icon: '🔒', name: 'The Restricted Section', blurb: 'The last door. Everything that was banned is awake.',
+  { act: 1, id: 'restricted', editions: ['duedate', 'overdue'], boss: 'editor', roomEase: { 3: { budget: 0.97, deathBurst: 10, weights: { patron: 0.5 } } }, shapes: ['maze', 'bridge', 'aisles'], icon: '🔒', name: 'The Restricted Section', blurb: 'The last door. Everything that was banned is awake.',
     intro: "The last door. Everything banned is awake.", taunt: "Every story ends. Yours ends overdue.", cleared: "The library sleeps. Shift complete. SHHH.",
     unlockShift: 5, eliteBonus: 0.07, gapMult: 0.85, floorHue: 0, rug: '#3d0d14' },
   // ---- Act II: The Sunken Stacks (v1.16.0). Wings 11-20 arrive in batches; this is the first.
@@ -175,7 +176,7 @@ export function difficulty(wing, room) {
   const goal = roomGoal(wing, room);
   const base = baseBudget(r);
   const budgetMult = wingBudget(w) * (dials.budgetBoost || 1) * chapterFor(dialWing).budgetMult * (chapterFor(wing).spawnMult || 1);   // per-wing tuning dial (budgetBoost, Act II): never below 1, so wings only get harder
-  const budget = base * budgetMult * (kind === 'boss' ? 0.35 : kind === 'elite' ? 0.75 : 1) * (goal === 'survive' ? SURVIVE_BUDGET_MULT : 1);
+  const budget = base * budgetMult * (def.roomEase?.[room]?.budget || 1) * (kind === 'boss' ? 0.35 : kind === 'elite' ? 0.75 : 1) * (goal === 'survive' ? SURVIVE_BUDGET_MULT : 1);
   return {
     wing, room, kind, goal, pos: r,
     budget,
@@ -186,7 +187,7 @@ export function difficulty(wing, room) {
     // Spawn pressure never relaxes: a wing keeps the tightest pacing of any wing before it.
     gapMult: easeGap(rawGap(w), rawGap(2), w),
     eliteShootEvery: Math.max(1.5, 3.2 - 0.15 * w),
-    deathBurst: w >= 3 ? 2 + w : 0,          // from wing 4, elites burst into pages when they go down
+    deathBurst: def.roomEase?.[room]?.deathBurst ?? (w >= 3 ? 2 + w : 0),          // from wing 4, elites burst into pages when they go down
     bossTier: Math.floor(w / 3),             // 0..3: bosses learn a new pattern every 3 wings
     bossHp: kind === 'boss' ? Math.round(330 * wingHp(tier) * STORY_HP_MULT * (1 + BOSS_BUDGET_STEP * w) * Math.max(1, chapterFor(wing).spawnMult || 1)) : 0,
     shelvesPerHalf: Math.max(1, Math.min(7, 2 + Math.floor((r + 1) / 2) + (def.density || 0))),
@@ -201,10 +202,12 @@ export function threat(d) {
   return (d.budget * d.hpMult * (1 + 1.2 * d.eliteChance * (d.eliteHpMult || 1)) + d.bossHp / 4) * d.speedMult * d.hazardSpeed;
 }
 
+const mix = (def, room) => ({ ...def.weights, ...def.enemyTypes, ...def.roomEase?.[room]?.weights });
+
 /** The spawn list for a story room. Layout seeds are fixed per wing+room; spawns vary with the run seed. `d` = difficulty with a door applied. */
 export function composeRoom(wing, room, rng, d = difficulty(wing, room), edRng = new Rng(hashString(`editions:${wing}:${room}`))) {
   const def = WINGS[wing - 1];
-  const opts = { boss: d.kind === 'boss', weights: { ...def.weights, ...def.enemyTypes }, unlockShift: def.unlockShift ?? chapterFor(wing).unlockShift, gapMult: d.gapMult, eliteChance: d.eliteChance };
+  const opts = { boss: d.kind === 'boss', weights: mix(def, room), unlockShift: def.unlockShift ?? chapterFor(wing).unlockShift, gapMult: d.gapMult, eliteChance: d.eliteChance };
   const plan = editionPlan(def, room, roomsIn(wing), edRng);   // v1.21.0 Editions: own seeded stream, so the main rng is untouched
   if (plan) opts.edition = plan;
   const pos = curveRoom(room, wing);
@@ -228,7 +231,7 @@ export function composeRoom(wing, room, rng, d = difficulty(wing, room), edRng =
 /** Noise reinforcements (v1.32.0): one group of about `cost`, themed like the room. The caller passes its own rng, so nothing else shifts. */
 export function composeExtra(wing, room, rng, d, cost) {
   const def = WINGS[wing - 1];
-  return composeWave(curveRoom(room, wing), rng, { boss: false, budget: cost, weights: { ...def.weights, ...def.enemyTypes }, unlockShift: def.unlockShift ?? chapterFor(wing).unlockShift, eliteChance: d.eliteChance }).spawns;
+  return composeWave(curveRoom(room, wing), rng, { boss: false, budget: cost, weights: mix(def, room), unlockShift: def.unlockShift ?? chapterFor(wing).unlockShift, eliteChance: d.eliteChance }).spawns;
 }
 
 /** Seed for a room's shelf layout: the same every time you play it, like a handmade level. */
