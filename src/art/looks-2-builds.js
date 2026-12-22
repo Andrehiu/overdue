@@ -160,35 +160,134 @@ export const LOOKS2 = {};
 // ================================================================ Dewey: folded paper birds
 {
   const C = { paper: '#f1fbf8', fold: '#8fdcd6', deep: '#3f9d97', pale: '#d6fffa', stain: '#3b625f', stainLit: '#6f9a95' };
-  /** A folded crane from above, beak to +x. f = 0 wings out, 1 swept, 2 back. */
-  const crane = (g, f, z = 1) => {
-    g.save(); g.scale(z, z); const [wx, wy] = [[-3, 17], [-8, 14.5], [-13, 10]][f];
-    tPoly(g, [[-6, -2.6], [-19, -4.6], [-15, 0], [-19, 4.6], [-6, 2.6]], C.fold, MID, 4 / z);
-    for (const s of [-1, 1]) { tPoly(g, [[7, 0], [wx, s * wy], [-8, 0]], C.paper, MID, 4 / z); poly(g, [[-1, 0], [wx, s * wy], [-8, 0]]); g.fillStyle = C.fold; g.fill(); }
-    tPoly(g, [[-8, 0], [4, -3.2], [18, 0], [4, 3.2]], C.paper, MID, 3.4 / z); stroke(g, [[-6, 0], [11, 0]], C.deep, 1.2); g.restore();
+  /** A folded paper bird from above, beak to +x. f = 0 wings out, 1 half way, 2 folded back (perched). */
+  const WING = [[[7, 1], [3, 11], [-5, 19.5], [-7, 9], [-9, 1]], [[6, 1], [-2, 10], [-13, 15.5], [-10, 7], [-9, 1]], [[5, 1], [0, 7.4], [-9, 8.6], [-17, 5], [-10, 1]]];
+  const bird = (g, f, z = 1) => {
+    g.save(); g.scale(z, z);
+    tPoly(g, [[-6, -2.4], [-19, -6], [-15.5, 0], [-19, 6], [-6, 2.4]], C.fold, MID, 4 / z);
+    for (const s of [-1, 1]) { const w = WING[f].map(([x, y]) => [x, y * s]); tPoly(g, w, C.paper, MID, 4 / z); poly(g, [w[1], w[2], w[3], w[4]]); g.fillStyle = C.fold; g.fill(); stroke(g, [w[1], w[3]], C.deep, 1); }
+    tPoly(g, [[13, -2], [20.5, 0], [13, 2]], BRASS, MID, 3.4 / z); tPoly(g, [[-9, 0], [0, -4], [9, -4.6], [15, 0], [9, 4.6], [0, 4]], C.paper, MID, 3.6 / z);
+    stroke(g, [[-7, 0], [5, 0]], C.deep, 1.2); for (const s of [-1, 1]) fillEll(g, 9.6, s * 2.2, 1.2, 1.2, INK); g.restore();
   };
   const spot = (q, i, n) => {   // round the target, then down onto it
     const dive = q.motion ? Math.max(0, (q.k - 0.55) / 0.45) : 0, a = (i / n) * TAU + (q.motion ? q.k * 5.2 : 0.5), r = 37 * q.size * (1 - dive * 0.86); return [q.x + Math.cos(a) * r, q.y + Math.sin(a) * r * 0.92, dive > 0 ? a + Math.PI : a + 1.75];
   };
   LOOKS2.dewey = {
     col: C, life: 0.5,
-    book: { half: 28, back: 7, band: 21, frames: 3, draw(g, level, f) { crane(g, f, 1); for (let i = 1; i < level; i++) { g.save(); g.translate(-25, i === 1 ? -9 : 9); crane(g, (f + i) % 3, 0.42); g.restore(); } } },
-    hits: { bird: [2, (g, v) => crane(g, v * 2, 1.15), 26] },
-    glints: { bird: [2, (g, v) => { g.strokeStyle = C.pale; g.lineWidth = 1.7; const [wx, wy] = v ? [-15, 11.5] : [-3.5, 19.5]; g.beginPath(); g.moveTo(-3, 0); g.lineTo(wx, -wy); g.lineTo(21, 0); g.lineTo(wx, wy); g.closePath(); g.stroke(); }] },
+    book: { half: 29, back: 6, band: 22, frames: 3, draw(g, level, f) { bird(g, f, 1); for (let i = 1; i < level; i++) { g.save(); g.translate(-25, i === 1 ? -9 : 9); bird(g, (f + i) % 3, 0.42); g.restore(); } } },
+    hits: { bird: [2, (g, v) => bird(g, v * 2, 1.15), 26] },
+    glints: { bird: [2, (g, v) => { g.strokeStyle = C.pale; g.lineWidth = 1.7; const [wx, wy] = v ? [-15, 17] : [-5, 21.5]; g.beginPath(); g.moveTo(-9, 0); g.lineTo(wx, -wy); g.lineTo(21, 0); g.lineTo(wx, wy); g.closePath(); g.stroke(); }] },
     place(put, q) { const n = q.level > 2 ? 5 : 4; for (let i = 0; i < n; i++) { const [x, y, a] = spot(q, i, n); put('bird', q.motion ? (q.k > 0.55 ? 1 : Math.floor(q.k * 14 + i) & 1) : 0, x, y, a, q.size * 0.72, q.size * 0.72, q.k < 0.88 ? q.fade / Math.max(0.01, q.k < 0.6 ? 1 : (1 - q.k) / 0.4) : q.fade); } },
     mark(g, v) { g.scale(1, 0.72); g.rotate(v ? 0.6 : -0.7); poly(g, [[9, 0], [-3, -9], [-8, 0], [-3, 9]]); g.fillStyle = C.stain; g.fill(); poly(g, [[9, 0], [-3, -9], [-3, 0]]); g.fillStyle = C.stainLit; g.fill(); },
     parts: {
-      bird: [24, false, 3, (g, L, v) => crane(g, v, 0.86)],
-      ruff: [21, true, 1, (g, L) => { for (let i = 0; i < 9; i++) { const a = 1.05 + i * 0.523, u = Math.cos(a), v = Math.sin(a), p = (r, w) => [u * r * 0.82 - v * w, v * r + u * w]; tPoly(g, [p(6.5, -4), p(16.5, 0), p(6.5, 4)], i % 2 ? C.fold : C.paper, L, 3.6); } }],   // a collar of folded points
+      bird: [24, false, 3, (g, L, v) => bird(g, v, 0.86)],
+      ruff: [21, true, 1, (g, L) => { for (let i = 0; i < 9; i++) { const a = 1.05 + i * 0.523, u = Math.cos(a), v = Math.sin(a), p = (r, w) => [u * r * 0.82 - v * w, v * r + u * w]; tPoly(g, [p(6.5, -4), p(16.5, 0), p(6.5, 4)], C.fold, L, 3.6); } }],   // a collar of folded points
     },
     under() {},
     over(o) {   // perched on the shoulders; they lift off ahead of the throw and settle again
       const { pose, t, motion } = o, fly = Math.max(0, pose.armX) / 8;
       o.body(() => {
         o.at('ruff', 0, 0, 0);
-        for (const s of [-1, 1]) { const up = fly * (s > 0 ? 1 : 0.7), v = up > 0.08 ? Math.floor(t * 18 + (s > 0)) % 2 : 2, bob = motion ? Math.sin(t * 6 + s) * 0.06 : 0; o.at('bird', v, -2 + up * 24, s * (13.5 + up * 7), s * (0.32 - up * 0.3) + bob, 0.86 + up * 0.2); }
+        for (const s of [-1, 1]) { const up = fly * (s > 0 ? 1 : 0.7), v = up > 0.08 ? Math.floor(t * 18 + (s > 0)) % 2 : 2, bob = motion ? Math.sin(t * 6 + s) * 0.06 : 0; o.at('bird', v, -1 + up * 24, s * (14.5 + up * 6), s * (0.2 - up * 0.2) + bob, 0.8 + up * 0.25); }
       });
     },
     unlock: { hit: ['bird', 0, 0.5], bit: 'bird' },
+  };
+}
+
+// ================================================================ Trilogy: three matching volumes; all three hits spell THE END
+{
+  const C = { vol: '#4f7dff', deep: '#2b4cb8', pale: '#dfe9ff', page: PAGE, trim: BRASS, stain: '#2c3c78', ghost: '#a9c4ff' };
+  const T = { T: [[[0, 0], [10, 0]], [[5, 0], [5, 14]]], H: [[[0, 0], [0, 14]], [[10, 0], [10, 14]], [[0, 7], [10, 7]]], E: [[[9, 0], [0, 0], [0, 14], [9, 14]], [[0, 7], [7.5, 7]]], N: [[[0, 14], [0, 0], [10, 14], [10, 0]]], D: [[[0, 0], [0, 14], [5, 14], [10, 10.5], [10, 3.5], [5, 0], [0, 0]]] };   // drawn letters: no font to wait for
+  const word = (g, w, y, z, c, lw, ink) => { for (let i = 0; i < 3; i++) for (const p of T[w[i]]) stroke(g, p.map(([x, v]) => [((i - 1) * 16.5 + x - 5) * z, y + v * z]), ink ? INK : c, lw + (ink ? 5 : 0)); };
+  const end = (g, c, lw, ink) => { word(g, 'THE', -47, 1.5, c, lw, ink); word(g, 'END', 24, 1.5, c, lw, ink); };
+  const volume = (g, x, y, n, w = 19, h = 7.4) => { tBox(g, x - w / 2, y - h / 2, w, h, 1.2, C.vol, MID); rect(g, x + w / 2 - 2, y - h / 2 + 1, 1.8, h - 2, C.page); rect(g, x - w / 2, y - h / 2, 2, h, C.trim); for (let i = 0; i < n; i++) rect(g, x - 2.6 + i * 3 - (n - 1) * 1.5 + 1.4, y - 2.2, 1.7, 4.4, C.pale); };
+  const BARS = [[-13, 0], [0, 6], [13, 0]];
+  LOOKS2.trilogy = {
+    col: C, life: 0.6,
+    book: { half: 24, back: 4, band: 17, frames: 2, draw(g, level, f) {
+      if (level > 1) for (const y of [-10, 0, 10]) stroke(g, [[-14 - f * 3 + (y ? 0 : 5), y], [-20 - level - f * 2 + (y ? 0 : 5), y]], C.pale, 1.6);
+      volume(g, -2, -10, 1); volume(g, -2, 10, 3); volume(g, 4, 0, 2);
+    } },
+    hits: {
+      end: [1, (g) => { end(g, '', 5, true); end(g, C.pale, 5, false); }],
+      bars: [1, (g) => { for (const [y, x] of BARS) { tBox(g, x - 17, y - 4, 34, 8, 1.4, C.vol); rect(g, x + 13, y - 2.8, 3, 5.6, C.page); rect(g, x - 15, y - 3.4, 2.4, 6.8, C.trim); } }, 26],
+    },
+    glints: { end: [1, (g) => end(g, C.vol, 2.2, false)], bars: [1, (g) => { g.strokeStyle = C.vol; g.lineWidth = 1.6; for (const [y, x] of BARS) g.strokeRect(x - 18, y - 5, 36, 10); }, 26] },
+    place(put, q) {
+      if (q.s.all === false) { const z = q.size * q.grow; put('bars', 0, q.x + Math.cos(q.angle) * 6, q.y + Math.sin(q.angle) * 6, q.angle, z, z, q.fade * (q.k < 0.35 ? 1 : Math.max(0, 1 - (q.k - 0.35) * 3))); return; }
+      const z = q.size * (q.motion ? Math.min(1, 0.5 + q.k * 5) + 0.14 * Math.max(0, 1 - Math.abs(q.k - 0.14) * 9) : 1) * 0.9; put('end', 0, q.x, q.y, 0, z, z, q.fade);   // always upright, the enemy between the two words
+    },
+    mark(g, v) { g.scale(1, 0.72); g.rotate(v ? 0.5 : -0.35); for (const [y, x] of [[-7, 0], [0, 3], [7, 0]]) { rect(g, x - 11, y - 2.2, 22, 4.4, C.stain); rect(g, x - 9, y - 2.2, 1.8, 4.4, C.deep); } },
+    parts: {
+      cape: [30, true, 1, (g, L) => { for (const [s, x] of [[-1, -24], [1, -24], [0, -27]]) tBox(g, x, s * 12.4 - 5.4, 30, 10.8, 2, C.vol, L); for (const [s, x] of [[-1, -22], [1, -22], [0, -25]]) rect(g, x, s * 12.4 - 4.6, 2, 9.2, C.trim); }],   // three book spines down the back
+      collar: [21, true, 1, (g, L) => { for (const s of [-1, 1]) { tBox(g, -7, s * 12.6 - 4.6, 14, 9.2, 1.6, C.vol, L); for (let i = 0; i < 3; i++) rect(g, -4.2 + i * 3.4, s * 12.6 - 2.8, 1.7, 5.6, C.pale); } }],
+      ghost: [26, false, (who) => [`${who}0`, `${who}1`], (g, L, v) => ghost(g, v.slice(0, -1), v.endsWith('1'))],   // the same librarian, see-through, book held or thrown
+      bit: [15, false, 1, (g) => volume(g, 0, 0, 3)],
+    },
+    under(o) {
+      const { p, pose, gs, t, motion, s } = o, r = pose.rot, thrown = !pose.showBook, who = s.who || 'courier';
+      for (const e of [-1, 1]) { const bob = motion ? Math.sin(t * 3.4 + e) * 1.6 : 0, a = -9 + (motion ? Math.max(0, pose.armX) * 0.7 : 0), b = e * 31; o.free('ghost', who + +thrown, p.x + (Math.cos(r) * a - Math.sin(r) * b) * gs, p.y + (Math.sin(r) * a + Math.cos(r) * b) * gs + bob, r, gs * 0.82, gs * 0.82, 0.55); }
+      o.body(() => o.at('cape', 0, pose.satX * 0.4, pose.satY * 0.4, 0, 0.9));
+    },
+    over(o) { o.body(() => o.at('collar', 0, 0, 0)); },
+    unlock: { hit: ['end', 0, 0], bit: 'bit', upright: true },
+  };
+  function ghost(g, who, thrown) {
+    const body = (c, w) => {   // one silhouette, first as a line, then filled
+      const E = (x, y, rx, ry, a = 0) => { g.beginPath(); g.ellipse(x, y, rx, ry, a, 0, TAU); if (w) g.stroke(); else g.fill(); }; g.strokeStyle = g.fillStyle = c; g.lineWidth = w || 1;
+      if (who === 'cat') { stroke(g, [[-8, 0], [-14, 3], [-19, -4]], c, 4 + (w || 0)); for (const s of [-1, 1]) { poly(g, [[5, s * 6], [3, s * 15], [-4, s * 5]]); g.fillStyle = c; if (w) { g.lineWidth = w; g.stroke(); } else g.fill(); } g.fillStyle = c; g.lineWidth = w || 1; }
+      if (who === 'courier') E(-13, 0, 7, 7); if (who === 'janitor') E(-14.5, 0, 9, 9);
+      E(0, 0, 9.6, who === 'cat' ? 11.4 : 13.6); E(thrown ? 14 : 7, 10.6, 5, 3.6); E(5, -11, 5, 3.4); E(3, 0, 8, 8.4); if (who === 'courier') E(10.5, 0, 4, 6);
+    };
+    body(C.pale, 3.4); body(C.ghost, 0);
+    g.strokeStyle = C.deep; g.lineWidth = 1.2; g.beginPath(); g.arc(3, 0, 7.4, 0, TAU); g.stroke();
+    for (const s of [-1, 1]) fillEll(g, 6.4, s * 3.2, 1.6, 2, C.deep);
+    if (!thrown) volume(g, 14, 10.6, 0, 9, 8);
+  }
+}
+
+// ================================================================ Audiobook Orbit: spinning records, notes and a beat
+{
+  const C = { vinyl: '#39435c', groove: '#7f90b4', label: '#5fd3ff', deep: '#1f86b8', pale: '#dcf7ff', stain: '#2b4a5c', cup: '#46566f' };
+  const NOTE = [
+    [[[-7, 14, 7.6, 5.6]], [[0, 13], [0, -17], [11, -10], [11, -2]]],
+    [[[-13, 14, 6.8, 5], [9, 10, 6.8, 5]], [[-7, 13], [-7, -13], [15, -17], [15, 9]]],
+    [[[-5, 13, 7.6, 5.6]], [[2, 12], [2, -18]]],
+  ];
+  const note = (g, v, c, w, x = 0, y = 0) => { g.save(); g.translate(x, y); const [heads, stem] = NOTE[v]; stroke(g, stem, c, w); if (v === 1) stroke(g, [[-7, -9], [15, -13]], c, w + 1.4); for (const [a, b, rx, ry] of heads) fillEll(g, a, b, rx + (w - 4) / 2, ry + (w - 4) / 2, c, -0.35); g.restore(); };
+  const arcs = (g, r, c, w, n = 4) => { g.strokeStyle = c; g.lineWidth = w; g.lineCap = 'round'; for (let i = 0; i < n; i++) { const a = (i / n) * TAU + 0.4; g.beginPath(); g.arc(0, 0, r, a, a + (TAU / n) * 0.62); g.stroke(); } };   // broken rings: an unbroken circle is how enemies warn
+  LOOKS2.audiobook = {
+    col: C, life: 0.45,
+    book: { half: 17, back: 0, band: 17, frames: 1, spin: 9, draw(g, level) {
+      tEll(g, 0, 0, 12.4, 12.4, C.vinyl, MID); g.strokeStyle = C.groove; g.lineWidth = 0.9; for (const r of [6.6, 9]) { g.beginPath(); g.arc(0, 0, r, 0, TAU); g.stroke(); }
+      for (const a of [0.2, 0.2 + Math.PI]) { g.strokeStyle = C.pale; g.lineWidth = 3.4; g.lineCap = 'butt'; g.beginPath(); g.arc(0, 0, 9, a, a + 0.7); g.stroke(); }   // the shine that shows it turning
+      if (level > 1) { g.strokeStyle = C.label; g.lineWidth = level > 2 ? 2 : 1.3; g.beginPath(); g.arc(0, 0, 11.6, 0, TAU); g.stroke(); }
+      fillEll(g, 0, 0, 5, 5, C.label); rect(g, -3.4, -0.7, 2.6, 1.4, C.deep); fillEll(g, 0, 0, 1.4, 1.4, INK);
+    } },
+    hits: {
+      ring: [1, (g) => { arcs(g, 45, INK, 8); arcs(g, 45, C.label, 4); arcs(g, 33, INK, 6, 3); arcs(g, 33, C.deep, 2.8, 3); }],
+      note: [3, (g, v) => { note(g, v, INK, 9); note(g, v, C.pale, 4); }, 28],
+    },
+    glints: { ring: [1, (g) => arcs(g, 45, C.label, 1.8)], note: [3, (g, v) => note(g, v, C.label, 1.6), 28] },
+    place(put, q) {
+      const u = q.motion ? 1 - (1 - q.k) ** 2 : 0.75, z = q.size * (0.35 + 0.65 * u); put('ring', 0, q.x, q.y, q.angle, z, z, q.fade);
+      const v = q.seed % 3, side = q.seed & 1 ? 1 : -1, rise = q.motion ? u * 12 : 8; put('note', v, q.x + side * 27 * q.size, q.y - (15 + rise) * q.size, side * 0.12, q.size * 0.95, q.size * 0.95, q.fade);
+    },
+    mark(g, v) { g.scale(0.62, 0.5); note(g, v, C.stain, 6, 0, 2); },
+    parts: {
+      cups: [24, true, 1, (g, L) => {   // a wide band over the head, a big cup on each ear
+        const arc = (c, w) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(-0.6, -12); g.quadraticCurveTo(-5.6, 0, -0.6, 12); g.stroke(); }; arc(INK, 8.6); arc(C.label, 4.4); arc(C.pale, 1.2);
+        for (const s of [-1, 1]) { tBox(g, -7, s * 13 - 4.8, 14, 9.6, 4, C.cup, L); fillEll(g, 0, s * 14.4, 4.2, 2.6, C.label); }
+      }],
+      beat: [46, false, 2, (g, L, v) => { for (let i = 0; i < 16; i++) { const a = (i / 16) * TAU, l = 5 + ((i * 7 + v * 5) % 4) * 3.4, u = Math.cos(a), n = Math.sin(a); stroke(g, [[u * 28, n * 28], [u * (28 + l), n * (28 + l)]], i % 2 ? C.label : C.deep, 3.4); } }],   // level bars round the feet
+      bit: [28, false, 1, (g) => { g.scale(0.7, 0.7); note(g, 1, INK, 9); note(g, 1, C.pale, 4); }],
+    },
+    floor(o) {
+      const k = o.s.beat ?? (o.t * 2) % 1, n = o.motion ? Math.floor(o.t * 2) & 1 : 0, z = o.motion ? 1.14 - 0.2 * k : 1; o.free('beat', n, o.p.x, o.p.y + 5 * o.gs, 0, o.gs * z, o.gs * z * 0.82, o.motion ? 0.75 - 0.4 * k : 0.55);
+    },
+    under() {},
+    over(o) { o.body(() => { o.head(); o.at('cups', 0, 0, 0); }); },
+    unlock: { hit: ['ring', 0, 0.8], bit: 'bit', upright: true },
   };
 }

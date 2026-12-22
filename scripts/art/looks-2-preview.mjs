@@ -1,6 +1,7 @@
 // Preview of all twelve build looks (dev only): src/art/looks.js + looks-2.js in a copy of the game's room, lighting and cast. Nothing here ships.
 //   node scripts/art/looks-2-preview.mjs [outDir]            -> looks-2-preview.html (one self-contained page). Default: art-shots/looks-2 (gitignored).
 //   node scripts/art/looks-2-preview.mjs [outDir] --shots    -> also screenshots (sheets of all twelve, single looks, 844x390 and 667x331) and the draw cost.   --only=popup,dewey limits the single shots.
+//   node scripts/art/looks-2-preview.mjs [outDir] --sheets   -> only the sheets of all twelve (a few seconds), for quick looks while drawing.
 // The same file is the page's script: esbuild bundles it, and `document` decides which half runs. The room picture is taken from the real game.
 import * as looks from '../../src/art/looks.js';
 import { costumeFit, drawLibrarian, drawLibrarianOver, drawLibrarianAbove } from '../../src/art/librarians.js';
@@ -211,7 +212,7 @@ label{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-righ
 async function main() {
   const { writeFileSync, mkdirSync } = await import('node:fs'), { resolve, join } = await import('node:path'), { spawn } = await import('node:child_process');
   const { build } = await import('esbuild'), { chromium, devices } = await import('playwright');
-  const args = process.argv.slice(2), shots = args.includes('--shots'), only = args.find((v) => v.startsWith('--only='))?.slice(7).split(','), dir = args.find((v) => !v.startsWith('--'));
+  const args = process.argv.slice(2), sheets = args.includes('--sheets'), shots = args.includes('--shots') || sheets, only = args.find((v) => v.startsWith('--only='))?.slice(7).split(','), dir = args.find((v) => !v.startsWith('--'));
   const root = resolve(new URL('../..', import.meta.url).pathname), out = resolve(dir || join(root, 'art-shots/looks-2')); mkdirSync(out, { recursive: true });
   const srv = spawn('node', [join(root, 'scripts/serve.mjs')], { env: { ...process.env, PORT: '5191' } }), browser = await chromium.launch();
   try {
@@ -230,6 +231,7 @@ async function main() {
     await sheet('3-dim', { dim: true }); await sheet('3-still', { calm: true }); await sheet('unlock', { unlock: true });
     for (const who of ['courier', 'cat', 'janitor']) await sheet(`close-${who}`, { who, zoom: 4, streak: 1 });
     if (looks.BUILDS.includes('lastchapter')) await sheet('lastchapter-hearts', { list: ['lastchapter'], zoom: 4, lost: 0 }); if (looks.BUILDS.includes('lastchapter')) for (const lost of [1, 2, 3]) await sheet(`lastchapter-hearts-${lost}`, { list: ['lastchapter'], zoom: 4, lost });
+    if (sheets) { console.log(errors.length ? errors : 'no page errors'); return; }
     for (const build of only || looks.BUILDS.slice(3)) for (const level of [1, 2, 3]) await still(`${build}-${level}`, { cur: { build, level } });
     await still('crowd', { cur: { build: looks.BUILDS[4] || 'bookmark', level: 3 }, crowd: 1 });
     await p.click('#small'); for (const build of only || ['bookmark', 'dewey', 'popup'].filter((b) => looks.BUILDS.includes(b))) await still(`small-${build}`, { cur: { build, level: 3 } }); await p.click('#small');
