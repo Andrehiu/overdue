@@ -49,7 +49,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/boss-mort.js` | 103 | Mort Script in the game: his rules (src/mort.js) wired to The Quiet One's room (src/mechanic-quiet-one.js) and the art. |
 | `src/bosses.js` | 133 | Bosses: creation and AI. Moved out of main.js unchanged. A new boss is one addBoss() call (src/monsters.js) from its own file |
 | `src/build-strip.js` | 109 | The "Your build" chips, their details popover and the pause screen's combos in reach. |
-| `src/card-loops.js` | 125 | The small slow loop on a perk card that changes the look: the new book at level 1, its hit at level 2, the librarian in costume at |
+| `src/card-loops.js` | 131 | The small slow loop on a perk card that changes the look: the new book at level 1, its hit at level 2, the librarian in costume at |
 | `src/catalogue.js` | 140 | Built-in book catalogue: the titles you throw and the authors bosses are named after. |
 | `src/chapters.js` | 18 | What a book's chapters (wings) are made of, by book id. Pure data (no imports), read through chapterFor(wing) in story.js. |
 | `src/clockwork-enemies.js` | 458 | The Clockwork Archive's monsters (book 6): Tick, Card Shark, Qwerty Crab, Cuckoo and the boss, The Grandfather. |
@@ -306,7 +306,7 @@ freeFresh:6 · renderBuild:12 · pop:44 · closeBuildPop:45 · openBuildPop:49 �
 
 ## src/card-loops.js
 
-at:16 · s:17 · cardCost:18 · startCardLoops:21 · tick:26 · gap:46 · makeRoom:53 · place:70 · draw:100 · librarian:113
+FIT:16 · at:19 · s:20 · cardCost:21 · startCardLoops:24 · tick:29 · gap:49 · makeRoom:56 · place:73 · drawLoop:104 · librarian:119
 
 ## src/catalogue.js
 
