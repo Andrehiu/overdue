@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-22T20:10:38Z",
+ "updated": "2026-12-22T21:26:10Z",
  "headline": "Stages 1 to 6 are done and in the preview. Stages 7 to 15 are being built. Nothing new is live for players.",
  "stages": [
   {
@@ -177,36 +177,36 @@
    "id": "w4",
    "order": 1,
    "task": "Stage 11: bigger art on the perk cards",
-   "latest": "Just started",
-   "note": "Has until 05:40"
+   "latest": "Restarted 05:27",
+   "note": "Has until 06:00"
   },
   {
    "id": "w5",
    "order": 2,
    "task": "Stages 7 and 8: The Horror",
-   "latest": "Last checks",
-   "note": "Has until 05:05"
+   "latest": "Restarted 05:30, last checks",
+   "note": "Merges first"
   },
   {
    "id": "w6",
    "order": 3,
    "task": "Stages 9 and 10: The Western",
-   "latest": "Last checks",
+   "latest": "Restarted 05:27, last checks",
    "note": "Has until 07:00"
   },
   {
    "id": "w7",
    "order": 4,
    "task": "Stages 12 and 13: The Conservatory",
-   "latest": "Fixing a bug, then balancing",
+   "latest": "Restarted 05:27",
    "note": "Has until 07:30"
   },
   {
    "id": "w8",
    "order": 5,
    "task": "Stages 14 and 15: The Clockwork Archive",
-   "latest": "Gears, monsters and the boss work",
-   "note": "Has until 08:10"
+   "latest": "Paused until a slot is free",
+   "note": "Built, not balanced yet"
   }
  ],
  "next": [

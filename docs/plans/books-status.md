@@ -1,4 +1,4 @@
-# Books status (updated 23 Dec 2026, 04:15 SGT)
+# Books status (updated 23 Dec 2026, 05:30 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
@@ -65,6 +65,7 @@ Checks: fallback 03:55, resume after the reset 05:25 (trig_01SZo1Yc7UCpCRNK7LiLu
 - **Stage 3, perk looks and gold hearts** (`claude/books-s3` c4f70b4, CI green, full QA passed). Tests 672/672 after merge, replay of 76 rooms identical.
 
 ## Notes for the next planner
+- **23 Dec 05:30:** the usage limit stopped all five sessions at about 04:40; it reset at 05:20 and the limit is 4 sessions again. Restarted: Horror (445c03b, one CI failure to explain: Riot SHHH), Western (d82975d), Conservatory (c687dd8, must push its stale-player fix first), look-moments2 (190cea6, repeatable balance runs done; taller cards left). **Waiting for a slot: The Clockwork** (81e65bf, CI green, not balanced), then codex2, then The Unwritten.
 - **Look moments merged 23 Dec 04:15** (fe2d97f → f8cd6d1): 695 tests, replay identical. The card loop is too small (32 px): the same session makes it bigger on `claude/books-look-moments2` and fixes the balance bot's seeding.
 - **Balance numbers so far are rougher than reported:** same seeds did not give the same games. Read gaps as ±15 points at 80 games, ±9 at 240. Re-measure in the final balance pass once the seeding is fixed.
 - Codex by book merged 23 Dec 03:36 (717d36b → d80a218). Session session_014kswNkq2XXCjA5udMMxF81 adds the creatures of books 3 to 6 and counts already-met creatures (small, `claude/books-s4-codex2`; ON HOLD until a slot is free, message it to start: limit is 5).
