@@ -41,7 +41,7 @@ const CAT_C = alt((ctx, pose, b, s) => {   // the big fluff: round, white, viole
 });
 const swing = (s) => (s.act === 'sweep' ? 1.15 - 2.3 * s.k : 0);
 const JAN_B = alt((ctx, pose, b, s) => {   // storm coat: yellow oilskin and wide hat, a glass tank on the back, a squeegee
-  const n = L.fillStep(s.fill), foot = pt('sfoot', b, 7, (g, l) => tEll(g, 0, 0, 4, 3, '#2f559c', l)); if (pose.feetOn) { at(ctx, foot, pose.feet, -5); at(ctx, foot, -pose.feet, 5); }
+  const n = Math.min(3, Math.ceil((s.bucket || 0) * 0.75)), foot = pt('sfoot', b, 7, (g, l) => tEll(g, 0, 0, 4, 3, '#2f559c', l)); if (pose.feetOn) { at(ctx, foot, pose.feet, -5); at(ctx, foot, -pose.feet, 5); }
   at(ctx, pt(`stank${n}`, b, 16, (g, l) => { tBox(g, -6, -10, 11, 20, 4, '#c3d2de', l); g.fillStyle = '#2c3b4c'; g.fillRect(-4, -8, 6, 16); g.fillStyle = '#f7efd8'; g.fillRect(-4, 8 - n * 5.33, 6, n * 5.33); }), -13 + pose.satX, pose.satY);
   at(ctx, pt('sbody', b, 22, (g, l) => { fillEll(g, 0, 0, 13, 17, 'rgba(243,230,200,0.9)'); tEll(g, 0, 0, 10.4, 14.4, '#e8c93e', l); stroke(g, [[8, -1.4], [-4, -1.4]], '#a8892a', 1.6); }), 0, 0);
   ctx.save(); ctx.rotate(swing(s)); const far = s.act === 'sweep' ? 16 : 0;
@@ -49,7 +49,7 @@ const JAN_B = alt((ctx, pose, b, s) => {   // storm coat: yellow oilskin and wid
   ctx.translate(1, 0); ctx.rotate(pose.headTurn); at(ctx, pt('shat', b, 17, (g, l) => { tEll(g, -1, 0, 11.5, 11.5, '#e8c93e', l); tEll(g, 0, 0, 6, 6, '#f4dc6a', l, 0, 2.6); for (const q of [-1, 1]) eye(g, 9.4, q * 4, 2.6, '#fff'); }), 0, 0);
 });
 const JAN_C = alt((ctx, pose, b, s) => {   // the cart: a bucket on wheels pushed ahead, headscarf and apron
-  const n = L.fillStep(s.fill), foot = pt('kfoot', b, 7, (g, l) => tEll(g, 0, 0, 3.8, 2.8, '#54478a', l)); if (pose.feetOn) { at(ctx, foot, pose.feet - 3, -5); at(ctx, foot, -pose.feet - 3, 5); }
+  const n = Math.min(3, Math.ceil((s.bucket || 0) * 0.75)), foot = pt('kfoot', b, 7, (g, l) => tEll(g, 0, 0, 3.8, 2.8, '#54478a', l)); if (pose.feetOn) { at(ctx, foot, pose.feet - 3, -5); at(ctx, foot, -pose.feet - 3, 5); }
   ctx.save(); ctx.rotate(swing(s) * 0.8); at(ctx, pt(`kcart${n}`, b, 40, (g, l) => { for (const q of [-1, 1]) { tEll(g, 14, q * 9, 3, 1.8, '#3a3350', l); tEll(g, 27, q * 9, 3, 1.8, '#3a3350', l); stroke(g, [[6, q * 7], [14, q * 6]], INK, 4.6); stroke(g, [[6, q * 7], [14, q * 6]], '#c3d2de', 2.2); } tBox(g, 12, -8.6, 18, 17.2, 4, '#e8c93e', l); g.fillStyle = INK; g.fillRect(14.5, -6, 13, 12); g.fillStyle = '#7fd8e8'; if (n) g.fillRect(15.4, -5, 11.2, 10); for (let i = 0; i < n * 2; i++) { g.save(); g.translate(17.5 + (i % 3) * 3.6, i < 3 ? -2.4 : 2.6); g.rotate(i); g.fillStyle = INK; g.fillRect(-3.2, -3.8, 6.4, 7.6); g.fillStyle = '#f7efd8'; g.fillRect(-2.4, -3, 4.8, 6); g.restore(); } }), pose.armX * 0.6 - 4, 0); ctx.restore();
   at(ctx, pt('kbody', b, 20, (g, l) => { fillEll(g, -3, 0, 12, 16, 'rgba(243,230,200,0.9)'); tEll(g, -3, 0, 9, 13, '#8f7bff', l); for (const q of [-1, 1]) { tEll(g, 4, q * 10, 5, 3.4, '#8f7bff', l); tEll(g, 8.4, q * 8.6, 2.8, 2.8, '#7f6b5a', l); } tBox(g, 0, -6, 6, 12, 2, '#f0ead8', l); }), 0, 0);
   ctx.rotate(pose.headTurn); at(ctx, pt('khead', b, 16, (g, l) => { tPoly(g, [[-7, -3], [-14, -6], [-11, 0], [-14, 6], [-7, 3]], '#7bd88f', l); tEll(g, 0, 0, 7.6, 7.8, '#7f6b5a', l); toon(g, (q) => { q.arc(-1, 0, 8, 0.9, TAU - 0.9); q.quadraticCurveTo(0, 0, 4, 6.2); q.closePath(); }, '#7bd88f', { cx: -2, cy: 0, rx: 7, ry: 8 }, l, 3); for (const q of [-1, 1]) eye(g, 4.6, q * 3.2, 2.6, '#fff'); }), 0, 0);
@@ -59,7 +59,7 @@ const ALT = { catB: CAT_B, catC: CAT_C, janB: JAN_B, janC: JAN_C };
 // ---------------------------------------------------------------- a live scene
 const radial = (n, stops) => { const c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'), r = g.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2); for (const [o, s] of stops) r.addColorStop(o, s); g.fillStyle = r; g.fillRect(0, 0, n, n); return c; };
 let hole, warm;
-const DUR = { throw: 0.35, dash: 0.3, hiss: 0.8, sweep: 0.5, hurl: 0.8, shhh: 0.6, hurt: 1.05, cheer: 0.6, freed: L.FREED_LIFE }, HOLD = { hiss: 0.72, sweep: 0.42, hurl: 0.6, throw: 0.4 }, EVENT = { throw: 1, dash: 1, hurt: 1, cheer: 1 };
+const DUR = { throw: 0.35, dash: 0.3, 'hiss-windup': 0.35, hiss: 0.45, sweep: 0.5, hurl: 0.8, shush: 0.6, hurt: 1.05, cheer: 0.6, freed: L.FREED_LIFE }, HOLD = { 'hiss-windup': 0.7, hiss: 0.35, sweep: 0.42, hurl: 0.6, throw: 0.4 }, EVENT = { throw: 1, dash: 1, hurt: 1, cheer: 1 };
 /** o = { view, scale, motion, lantern, dsf, foes: [[type, x, y, elite]], figs: [{ who, x, y, act, run, aim, fill, build, freeze }] }. act may be a list: played in turn. */
 function makeScene(cv, bg, o) {
   hole ||= radial(128, [[0, 'rgba(255,255,255,1)'], [0.5, 'rgba(255,255,255,0.55)'], [1, 'rgba(255,255,255,0)']]); warm ||= radial(64, [[0, 'rgba(255,170,70,0.5)'], [1, 'rgba(0,0,0,0)']]);
@@ -69,7 +69,7 @@ function makeScene(cv, bg, o) {
     foes = (o.foes || []).map(([type, x, y, elite], i) => ({ type, x, y, hx: x, hy: y, elite, i, vs: 1.2, t: i * 1.3, r: type === 'golem' ? 24 : 13, flash: 0, hp: 5, maxHp: 5, atkT: 1 + (i % 3), stun: 0 }));
   };
   const list = (f) => (Array.isArray(f.act) ? f.act : [f.act]), actNow = (f) => list(f)[f.turn % list(f).length];
-  const dur = (a) => DUR[a] || 1.6, rest = (f, a) => (a && a !== 'run' && DUR[a] ? f.gap ?? 0.5 : 0);
+  const dur = (a) => DUR[a] || 1.6, rest = (f, a) => (a && a !== 'hiss-windup' && a !== 'run' && DUR[a] ? f.gap ?? 0.5 : 0);
   function step(dt) {
     t += dt;
     for (const f of figs) {
@@ -92,10 +92,10 @@ function makeScene(cv, bg, o) {
     ctx.setTransform(z, 0, 0, z, -X * z, -Y * z); ctx.fillStyle = '#05030c'; ctx.fillRect(X, Y, W, H); ctx.drawImage(bg, 0, 0, ROOM.W, ROOM.H);
     const now = figs.map((f) => {
       const a0 = actNow(f), live = !DUR[a0] || f.tt < DUR[a0], held = !o.motion || f.hold, a = a0 === 'run' || a0 === 'idle' || a0 === 'throw' && o.motion ? null : live || held ? a0 : null;
-      return { f, act: a, k: f.at ?? (held ? HOLD[a0] ?? 0.5 : Math.min(0.999, f.tt / (DUR[a0] || 1))), t, motion: o.motion, fill: typeof f.fill === 'function' ? f.fill(t) : f.fill ?? 0 };
+      return { f, act: a, k: f.at ?? (held ? HOLD[a0] ?? 0.5 : Math.min(0.999, f.tt / (DUR[a0] || 1))), t, motion: o.motion, bucket: typeof f.fill === 'function' ? f.fill(t) : f.fill ?? 0, angle: f.rot };
     });
     for (const [x, y] of o.warn || []) { const q = (t * 0.8 + x) % 1, r = 16; ctx.strokeStyle = `rgba(180,140,255,${0.3 + q * 0.6})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, r * (1.6 - q * 0.6), 0, TAU); ctx.stroke(); ctx.fillStyle = `rgba(180,140,255,${q * 0.35})`; ctx.beginPath(); ctx.arc(x, y, r * q, 0, TAU); ctx.fill(); }   // drawTelegraph() of src/render.js
-    for (const s of now) { if (s.act === 'hiss') L.drawHiss(ctx, s.f, s.k, undefined, o.motion); if (s.act === 'sweep') L.drawSweep(ctx, s.f, s.f.rot, s); }
+    for (const s of now) { L.drawHiss(ctx, s.f, s); if (s.act === 'sweep') L.drawSweep(ctx, s.f, s); }
     for (const e of foes) { const q = shadowK(e, o.motion); ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(e.x + 2, e.y + e.r * 0.8, e.r * 0.75 * q, e.r * 0.32 * q, 0, 0, TAU); ctx.fill(); drawEnemy(ctx, e, { player: now[0].f, playing: true, motion: o.motion }); }
     for (const [x, y, c] of o.things || []) { ctx.fillStyle = c ? '#7a5410' : '#120a06'; ctx.fillRect(x - 9, y - 11, 18, 22); ctx.fillStyle = c ? '#ffd54a' : '#ff3b4e'; ctx.fillRect(x - 8, y - 10, 16, 20); ctx.fillStyle = c ? '#fff6c8' : '#ffd0d5'; ctx.fillRect(x - 3, y - 5, 8, 2); ctx.fillRect(x - 3, y, 8, 2); }   // the gold book and an enemy page, for comparison
     for (const s of now) for (const q of s.f.shots) L.drawHurled(ctx, q.x, q.y, q.a, t, o.motion, 1.2);
@@ -114,7 +114,7 @@ function makeScene(cv, bg, o) {
     const punch = (x, y, r, al) => { lx.globalAlpha = al; lx.drawImage(hole, (x - X - r) * q, (y - Y - r) * q, r * 2 * q, r * 2 * q); };
     for (const [x, y] of LAMPS) punch(x, y, 170, 0.8); punch(660, 300, 200, 0.35); for (const s of now) if (s.act !== 'trapped') punch(s.f.x, s.f.y, o.lantern || 230, 1); else punch(s.f.x, s.f.y, 90, 0.6);
     ctx.drawImage(lc, X, Y, W, H); ctx.globalCompositeOperation = 'lighter'; for (const [x, y] of LAMPS) { ctx.globalAlpha = 0.5; ctx.drawImage(warm, x - 90, y - 90, 180, 180); } ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
-    for (const s of now) { if (s.act === 'hiss') L.drawHissTop(ctx, s.f, s.k, undefined, o.motion); if (s.act === 'sweep') L.drawSweepTop(ctx, s.f, s.f.rot, s); if (s.f.who === 'janitor' && s.act !== 'trapped' && s.act !== 'freed' && s.act !== 'down') L.drawBucketPips(ctx, s.f, s.act === 'hurl' && s.k >= L.HURL_RELEASE ? 0 : s.fill, GS, t, o.motion); if (s.act === 'trapped') L.drawHelpSign(ctx, s.f, t, o.motion); }
+    for (const s of now) { L.drawHissTop(ctx, s.f, s); if (s.act === 'sweep') L.drawSweepTop(ctx, s.f, s); if (s.f.who === 'janitor' && s.act !== 'trapped' && s.act !== 'freed' && s.act !== 'down') L.drawBucketPips(ctx, s.f, s.act === 'hurl' && s.k >= L.HURL_RELEASE ? 0 : s.bucket, GS, t, o.motion); if (s.act === 'trapped') L.drawHelpSign(ctx, s.f, t, o.motion); }
   }
   reset(); return { cv, o, step, draw, reset, run(n) { for (let i = 0; i < n; i++) step(1 / 60); draw(); } };
 }
@@ -138,7 +138,7 @@ const DIRS = {
 function looksPage(bg) {
   const motion = !matchMedia('(prefers-reduced-motion: reduce)').matches, scenes = [];
   for (const cv of document.querySelectorAll('canvas[data-who]')) {
-    const { who, mode } = cv.dataset, jan = who.startsWith('jan'), acts = who === 'cat' ? ['idle', 'run', 'run', 'throw', 'throw', 'hiss'] : who === 'janitor' ? ['idle', 'run', 'sweep', 'sweep', 'hurl'] : jan ? ['idle', 'run', 'sweep', 'sweep'] : ['idle', 'run', 'run', 'throw', 'throw'], fill = (t) => (Math.floor(t / 1.1) % 4) / 3;
+    const { who, mode } = cv.dataset, jan = who.startsWith('jan'), acts = who === 'cat' ? ['idle', 'run', 'run', 'throw', 'throw', 'hiss-windup', 'hiss'] : who === 'janitor' ? ['idle', 'run', 'sweep', 'sweep', 'hurl'] : jan ? ['idle', 'run', 'sweep', 'sweep'] : ['idle', 'run', 'run', 'throw', 'throw'], fill = (t) => Math.floor(t / 1.1) % 5;
     const big = mode === 'big', o = big ? { view: SPOT, scale: 2.1, figs: [{ who, x: SPOT[0], y: SPOT[1] - 4, act: acts, roam: 20, fill, gap: 0.35 }] }
       : { view: SPOT, scale: PHONE, lantern: mode === 'dim' ? 95 : 230, figs: [{ who, x: SPOT[0] - 74, y: SPOT[1], act: acts, roam: 20, fill, gap: 0.35 }, { who: 'courier', x: SPOT[0] + 84, y: SPOT[1], act: ['idle', 'run', 'throw', 'throw'], roam: 20 }], foes: [['bunny', 420, 250], ['notice', 425, 345]] };
     const s = makeScene(cv, bg, { ...o, motion }); s.run(70); scenes.push(s);
@@ -147,17 +147,17 @@ function looksPage(bg) {
 }
 
 // ---------------------------------------------------------------- page 2: every pose, costumes, choice screen
-const POSES = { cat: [['idle', 'Idle'], ['run', 'Run'], ['throw', 'Throw'], ['dash', 'DASH'], ['hiss', 'Hiss'], ['shhh', 'SHHH!'], ['hurt', 'Hurt'], ['down', 'Down'], ['cheer', 'Cheering'], ['trapped', 'Trapped'], ['freed', 'Freed']], janitor: [['idle', 'Idle'], ['run', 'Walk'], ['sweep', 'Mop sweep'], ['hurl', 'Hurl'], ['throw', 'Throw'], ['dash', 'DASH'], ['shhh', 'SHHH!'], ['hurt', 'Hurt'], ['down', 'Down'], ['cheer', 'Cheering'], ['trapped', 'Trapped'], ['freed', 'Freed']] };
+const POSES = { cat: [['idle', 'Idle'], ['run', 'Run'], ['throw', 'Throw'], ['dash', 'DASH'], ['hiss-windup', 'Hiss wind-up'], ['hiss', 'Hiss burst'], ['shush', 'SHHH!'], ['hurt', 'Hurt'], ['down', 'Down'], ['cheer', 'Cheering'], ['trapped', 'Trapped'], ['freed', 'Freed']], janitor: [['idle', 'Idle'], ['run', 'Walk'], ['sweep', 'Mop sweep'], ['hurl', 'Hurl'], ['throw', 'Throw'], ['dash', 'DASH'], ['shush', 'SHHH!'], ['hurt', 'Hurt'], ['down', 'Down'], ['cheer', 'Cheering'], ['trapped', 'Trapped'], ['freed', 'Freed']] };
 const CROWD = [['bunny', 500, 210], ['notice', 550, 300], ['patron', 480, 400], ['bunny', 600, 420], ['golem', 900, 270], ['notice', 840, 180], ['bunny', 930, 380], ['patron', 850, 430, true], ['bunny', 760, 130], ['notice', 660, 480], ['bunny', 780, 490, true], ['notice', 430, 270], ['bunny', 980, 200]];
 const WARN = [[735, 285], [590, 365]], THINGS = [[700, 372], [745, 335], [592, 262, 1]];
 function posesPage(bg) {
   const $ = (id) => document.getElementById(id), st = { who: 'cat', act: 'idle', fill: 0, build: '', motion: !matchMedia('(prefers-reduced-motion: reduce)').matches, dim: false };
   const fig = { who: 'cat', x: 660, y: 300, act: 'idle', roam: 60, gap: 0.6 }, big = makeScene($('big'), bg, { warn: WARN, things: THINGS, view: [660, 300], scale: PHONE, motion: st.motion, foes: CROWD, figs: [fig] }), zoom = makeScene($('zoom'), bg, { view: SPOT, scale: 2.4, motion: st.motion, figs: [{ ...fig, x: SPOT[0], y: SPOT[1], roam: 16 }] }), scenes = [big, zoom];
-  for (const cv of document.querySelectorAll('canvas[data-fit]')) { const [who, build] = cv.dataset.fit.split('-'); const s = makeScene(cv, bg, { view: [SPOT[0], SPOT[1] + 10], scale: 1.7, motion: st.motion, figs: [{ who, build, x: SPOT[0], y: SPOT[1], act: ['idle', 'run', 'throw', 'throw'], roam: 16, fill: 0.7 }] }); s.run(100); scenes.push(s); }
-  for (const cv of document.querySelectorAll('canvas[data-pose]')) { const [who, act, fill] = cv.dataset.pose.split('-'), phone = cv.dataset.size === 'phone'; const s = makeScene(cv, bg, { view: SPOT, scale: phone ? PHONE : act === 'hurl' ? 1.05 : act === 'sweep' || act === 'hiss' ? 0.85 : act === 'trapped' ? 1.2 : 1.45, motion: st.motion, figs: [{ who, act, pin: true, aim: act === 'run' ? undefined : 0.35, x: SPOT[0], y: SPOT[1], roam: 14, fill: +fill || 0 }] }); s.run(act === 'hurt' || act === 'dash' ? 12 : 30); scenes.push(s); }
+  for (const cv of document.querySelectorAll('canvas[data-fit]')) { const [who, build] = cv.dataset.fit.split('-'); const s = makeScene(cv, bg, { view: [SPOT[0], SPOT[1] + 10], scale: 1.7, motion: st.motion, figs: [{ who, build, x: SPOT[0], y: SPOT[1], act: ['idle', 'run', 'throw', 'throw'], roam: 16, fill: 3 }] }); s.run(100); scenes.push(s); }
+  for (const cv of document.querySelectorAll('canvas[data-pose]')) { const [who, act, fill] = cv.dataset.pose.split('|'), phone = cv.dataset.size === 'phone'; const s = makeScene(cv, bg, { view: SPOT, scale: phone ? PHONE : act === 'hurl' ? 1.05 : act === 'sweep' || act.startsWith('hiss') ? 0.8 : act === 'trapped' ? 1.2 : 1.45, motion: st.motion, figs: [{ who, act, pin: true, aim: act === 'run' ? undefined : 0.35, x: SPOT[0], y: SPOT[1], roam: 14, fill: +fill || 0 }] }); s.run(act === 'hurt' || act === 'dash' ? 12 : 30); scenes.push(s); }
   const set = () => {
     for (const s of [big, zoom]) { Object.assign(s.o.figs[0], { who: st.who, act: st.act, fill: st.fill, build: st.build || null, helper: st.who === 'cat' ? [-52, 24] : null, aim: st.act === 'run' ? undefined : 0.35 }); s.reset(); }
-    zoom.o.scale = st.act === 'sweep' || st.act === 'hiss' ? 1.25 : 2.4; for (const s of scenes) s.o.motion = st.motion; big.o.lantern = st.dim ? 95 : 230; $('fills').hidden = st.who !== 'janitor';
+    zoom.o.scale = st.act === 'sweep' || st.act.startsWith('hiss') ? 1.25 : 2.4; for (const s of scenes) s.o.motion = st.motion; big.o.lantern = st.dim ? 95 : 230; $('fills').hidden = st.who !== 'janitor';
     $('poses').innerHTML = POSES[st.who].map(([v, n]) => `<button data-set="act" value="${v}">${n}</button>`).join('');
     for (const b of document.querySelectorAll('button[data-set]')) { const v = st[b.dataset.set]; b.setAttribute('aria-pressed', String(typeof v === 'number' ? Math.abs(v - +b.value) < 0.01 : v === b.value)); }
     for (const s of [big, zoom]) s.run(st.act === 'idle' ? 60 : 1); $('zoom').hidden = false;
@@ -212,7 +212,7 @@ const PREVIEW = (js) => `${HEAD('Cat and Janitor preview', 'Every pose of the ca
 <div class="phone" style="margin-top:12px"><canvas id="big"></canvas></div>
 <canvas id="zoom"></canvas>
 <div class="row" id="poses"></div>
-<div class="row" id="fills"><span>Bucket</span>${[['0', 'Empty'], ['0.34', 'A third'], ['0.67', 'Two thirds'], ['1', 'Full']].map(([v, n]) => btn('fill', v, n)).join('')}</div>
+<div class="row" id="fills"><span>Bucket</span>${[['0', 'Empty'], ['1', '1'], ['2', '2'], ['3', '3'], ['4', 'Full']].map(([v, n]) => btn('fill', v, n)).join('')}</div>
 <div class="row"><span>Level 3 costume</span>${btn('build', '', 'None')}${btn('build', 'ink', 'Ink')}${btn('build', 'zap', 'Zap')}${btn('build', 'crit', 'Crit')}</div>
 <div class="row"><label><input type="checkbox" id="calm">Reduced motion</label><label><input type="checkbox" id="dim">Dim room</label><label><input type="checkbox" id="squint">Squint (blur)</label></div>
 <h2>Who works tonight</h2>
@@ -223,7 +223,7 @@ const PREVIEW = (js) => `${HEAD('Cat and Janitor preview', 'Every pose of the ca
 <div class="g">${['cat', 'janitor'].flatMap((w) => ['ink', 'zap', 'crit'].map((b) => `<figure><canvas data-fit="${w}-${b}" style="height:190px"></canvas><div class="cap">${b[0].toUpperCase() + b.slice(1)}, scale ${L.FIT[w][b].scale}${L.FIT[w][b].x ? `, ${L.FIT[w][b].x} forward` : ''}</div></figure>`)).join('')}</div>
 <h2>All poses side by side</h2>
 <p>Large above, real phone size below.</p>
-${Object.entries(POSES).map(([w, l]) => `<h3 style="margin:14px 0 8px">${w === 'cat' ? 'The Cat' : 'The Janitor'}</h3><div class="poses">${l.map(([a, n]) => `<figure><canvas data-pose="${w}-${a}-0.67"></canvas><canvas data-pose="${w}-${a}-0.67" data-size="phone"></canvas><div class="cap">${n}</div></figure>`).join('')}${w === 'janitor' ? [['0', 'empty'], ['0.34', 'a third'], ['0.67', 'two thirds'], ['1', 'full']].map(([f, n]) => `<figure><canvas data-pose="janitor-idle-${f}"></canvas><canvas data-pose="janitor-idle-${f}" data-size="phone"></canvas><div class="cap">Bucket ${n}</div></figure>`).join('') : ''}</div>`).join('')}
+${Object.entries(POSES).map(([w, l]) => `<h3 style="margin:14px 0 8px">${w === 'cat' ? 'The Cat' : 'The Janitor'}</h3><div class="poses">${l.map(([a, n]) => `<figure><canvas data-pose="${w}|${a}|2"></canvas><canvas data-pose="${w}|${a}|2" data-size="phone"></canvas><div class="cap">${n}</div></figure>`).join('')}${w === 'janitor' ? [['0', 'empty'], ['1', '1 of 4'], ['2', '2 of 4'], ['3', '3 of 4'], ['4', 'full']].map(([f, n]) => `<figure><canvas data-pose="janitor|idle|${f}"></canvas><canvas data-pose="janitor|idle|${f}" data-size="phone"></canvas><div class="cap">Bucket ${n}</div></figure>`).join('') : ''}</div>`).join('')}
 </main>
 <script type="module">${js}</script>
 `;
@@ -247,7 +247,7 @@ async function main() {
         const p = await open('preview.html', 1240);
         const save = async (name) => { const f = join(out, `${name}-${size}`); await p.locator('#shot').screenshot({ path: `${f}.png` }); await p.evaluate(() => { document.getElementById('shot').style.filter = 'blur(4px)'; }); await p.locator('#shot').screenshot({ path: `${f}-squint.png` }); await p.evaluate(() => { document.getElementById('shot').style.filter = ''; }); };
         await p.evaluate(([w, h]) => { globalThis.__stop = true; document.body.innerHTML = `<style>body{padding:0!important}</style><div id="shot" style="position:relative;width:${w}px;height:${h}px;overflow:hidden"></div>`; }, [w, h]);
-        for (const [name, who, act, extra] of [['cat-run', 'cat', 'run', {}], ['cat-hiss-windup', 'cat', 'hiss', { at: 0.35 }], ['cat-hiss-burst', 'cat', 'hiss', { at: 0.75 }], ['janitor-idle', 'janitor', 'idle', { fill: 0.34 }], ['janitor-sweep', 'janitor', 'sweep', { at: 0.4, fill: 0.67 }], ['janitor-hurl', 'janitor', 'hurl', { at: 0.6, fill: 1 }], ['janitor-full', 'janitor', 'idle', { fill: 1 }], ['cat-trapped', 'cat', 'trapped', {}], ['janitor-trapped', 'janitor', 'trapped', {}]]) for (const dim of name === 'cat-run' || name === 'janitor-full' ? [0, 1] : [0]) {
+        for (const [name, who, act, extra] of [['cat-run', 'cat', 'run', {}], ['cat-hiss-windup', 'cat', 'hiss-windup', { at: 0.7 }], ['cat-hiss-burst', 'cat', 'hiss', { at: 0.4 }], ['janitor-idle', 'janitor', 'idle', { fill: 1 }], ['janitor-sweep', 'janitor', 'sweep', { at: 0.4, fill: 2 }], ['janitor-hurl', 'janitor', 'hurl', { at: 0.6, fill: 4 }], ['janitor-full', 'janitor', 'idle', { fill: 4 }], ['cat-trapped', 'cat', 'trapped', {}], ['janitor-trapped', 'janitor', 'trapped', {}]]) for (const dim of name === 'cat-run' || name === 'janitor-full' ? [0, 1] : [0]) {
           await p.evaluate(([w, h, who, act, extra, dim, foes, warn, things]) => { const d = document.getElementById('shot'), cv = document.createElement('canvas'); d.innerHTML = ''; cv.style.cssText = `width:${w}px;height:${h}px;border-radius:0`; d.append(cv); const s = __page.make(cv, { view: [660, 300], scale: Math.min(w / 1320, h / 600), motion: true, lantern: dim ? 95 : 230, foes, warn, things, figs: [{ who, act, x: 660, y: 300, aim: act === 'run' ? undefined : 0.35, roam: 60, hold: true, helper: who === 'cat' ? [-52, 24] : null, ...extra }] }); s.run(48); }, [w, h, who, act, extra, dim, CROWD, WARN, THINGS]);
           await save(name + (dim ? '-dim' : ''));
         }
@@ -259,7 +259,7 @@ async function main() {
       }));
       const cost = await p.evaluate(() => {   // script + paint of one figure on a 2x phone canvas, 40 at a time
         const { L, poseOf, makeCourier } = __page, c = document.createElement('canvas'); c.width = 1688; c.height = 780; const g = c.getContext('2d'); g.scale(1.28, 1.28); const pose = poseOf(makeCourier(), 0.35, true), res = {};
-        for (const [n, who, s] of [['cat', 'cat', {}], ['cat hiss', 'cat', { act: 'hiss', k: 0.7 }], ['janitor', 'janitor', { fill: 1 }], ['janitor sweep', 'janitor', { act: 'sweep', k: 0.4 }]]) { const f = () => { for (let i = 0; i < 40; i++) { const q = { x: 40 + (i % 10) * 120, y: 60 + Math.floor(i / 10) * 140 }; if (s.act === 'hiss') L.drawHiss(g, q, s.k); if (s.act === 'sweep') L.drawSweep(g, q, 0, s); L.drawLibrarian(g, who, q, pose, 0, false, 1.3, s); } }; f(); g.getImageData(0, 0, 1, 1); const t = performance.now(); for (let i = 0; i < 40; i++) f(); g.getImageData(0, 0, 1, 1); res[n] = +((performance.now() - t) / 1600).toFixed(3); }
+        for (const [n, who, s] of [['cat', 'cat', {}], ['cat hiss', 'cat', { act: 'hiss', k: 0.4 }], ['janitor', 'janitor', { bucket: 4 }], ['janitor sweep', 'janitor', { act: 'sweep', k: 0.4 }]]) { const f = () => { for (let i = 0; i < 40; i++) { const q = { x: 40 + (i % 10) * 120, y: 60 + Math.floor(i / 10) * 140 }; if (s.act === 'hiss') L.drawHiss(g, q, s); if (s.act === 'sweep') L.drawSweep(g, q, s); L.drawLibrarian(g, who, q, pose, 0, false, 1.3, s); } }; f(); g.getImageData(0, 0, 1, 1); const t = performance.now(); for (let i = 0; i < 40; i++) f(); g.getImageData(0, 0, 1, 1); res[n] = +((performance.now() - t) / 1600).toFixed(3); }
         return res;
       });
       console.log('ms per figure per frame (software paint):', cost);

@@ -34,7 +34,7 @@ test('both librarians draw in every act, pose, facing and motion setting, and no
   for (const who of ['cat', 'janitor']) {
     let most = 0; const p = Object.freeze({ x: 5, y: 5 });
     const sweep = () => { for (const motion of [true, false]) for (const [m, pose] of poses(motion)) for (const act of L.ACTS[who]) for (const k of [undefined, 0, 0.4, 0.51, 1]) {
-      const c = stubCtx(), s = { act, k, t: 2.3, motion, fill: k ?? 0.7 }; L.drawLibrarian(c, who, p, pose, 0, false, 1.3, s); most = Math.max(most, c.drawn);
+      const c = stubCtx(), s = { act, k, t: 2.3, motion, bucket: Math.round((k ?? 0.7) * 4), angle: act === 'sweep' ? 2 : undefined }; L.drawLibrarian(c, who, p, pose, 0, false, 1.3, s); most = Math.max(most, c.drawn);
       for (const b of [null, 'ink', 'zap', 'crit']) L.drawLibrarianOver(c, who, b, p, pose, 1.3, s); L.drawLibrarianAbove(c, who, m, p, pose); whole(c, `${who} ${act}`);
     } };
     const before = made; sweep(); const n = made - before, again = made; sweep(); assert.equal(made, again, 'cached');
@@ -52,14 +52,18 @@ test('missing state, studs, coffee and warm-up are fine', () => {
 
 test('effects, signs and pips draw at every moment, and hiss and sweep reach exactly as far as told', () => {
   for (const motion of [true, false]) for (const k of [0, 0.3, 0.5, 0.75, 0.95, 1]) {
-    const c = stubCtx(), p = { x: 1, y: 2 }, s = { act: 'sweep', k, motion };
-    L.drawHiss(c, p, k, 80, motion); L.drawHissTop(c, p, k, undefined, motion); L.drawSweep(c, p, 1, s); L.drawSweepTop(c, p, 1, { ...s, reach: 90, half: 0.8 }); L.drawBucketPips(c, p, k, 1.3, 2, motion); L.drawHurled(c, 1, 2, 3, k, motion); L.drawHelpSign(c, p, k, motion); whole(c, `k ${k}`);
+    const c = stubCtx(), p = { x: 1, y: 2 }, s = { act: 'sweep', k, motion, angle: 1 };
+    for (const act of ['hiss-windup', 'hiss']) { L.drawHiss(c, p, { act, k, reach: 80, motion }); L.drawHissTop(c, p, { act, k, motion }); } L.drawSweep(c, p, s); L.drawSweepTop(c, p, { ...s, reach: 90, half: 0.8 }); L.drawBucketPips(c, p, k * 4, 1.3, 2, motion); L.drawHurled(c, 1, 2, 3, k, motion); L.drawHelpSign(c, p, k, motion); whole(c, `k ${k}`);
   }
-  const far = (reach) => { const c = stubCtx(); let z = 0; c.translate = (x, y) => { z = Math.max(z, Math.hypot(x, y)); }; L.drawSweepTop(c, { x: 0, y: 0 }, 0, { k: 0.4, reach }); return z; };
+  const far = (reach) => { const c = stubCtx(); let z = 0; c.translate = (x, y) => { z = Math.max(z, Math.hypot(x, y)); }; L.drawSweepTop(c, { x: 0, y: 0 }, { angle: 0, k: 0.4, reach }); return z; };
   assert.ok(Math.abs(far(60) - 55) < 1e-9 && Math.abs(far(120) - 115) < 1e-9);   // suds are 5 px across the middle, so their outer edge is the reach
 });
 
-test('the bucket has four steps: only 0 is empty, only 1 is full', () => { assert.deepEqual([0, 0.01, 0.4, 0.5, 0.99, 1, 5, -1, undefined].map(L.fillStep), [0, 1, 1, 2, 2, 3, 3, 0, 0]); });
+test('the bucket runs 0 to 4: only 0 looks empty, only 4 looks full', () => { assert.deepEqual([0, 0.2, 1, 2, 3, 3.9, 4, 9, -1, undefined].map(L.bucketStep), [0, 1, 1, 2, 3, 3, 4, 4, 0, 0]); });
+
+test('the state names agreed with the librarian rules are all known', () => {
+  const both = ['idle', 'run', 'throw', 'dash', 'shush', 'hurt', 'down', 'cheer']; for (const n of [...both, 'hiss-windup', 'hiss']) assert.ok(L.ACTS.cat.includes(n), n); for (const n of [...both, 'sweep', 'hurl']) assert.ok(L.ACTS.janitor.includes(n), n);
+});
 
 test('costumes: a fit for each of the six pairs, and the courier is left alone', () => {
   const pose = poseOf(makeCourier(), 0, true), p = { x: 10, y: 20 };

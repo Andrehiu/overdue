@@ -73,7 +73,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/waves.js` | 79 | Budget-based wave composer. Pure + seeded => every run with the same seed plays the same waves. |
 | `test/act2.test.js` | 130 | Act II foundation (v1.16.0): water layouts, themes, wings 11-12, tester-safe progress. Pure rules, no DOM. |
 | `test/art-horror.test.js` | 90 | The Horror art (src/art/horror.js): every draw function runs for every state on a stub canvas, colours keep to the enemy hues, and the per-frame cost stays small. |
-| `test/art-librarians.test.js` | 93 | The Cat and the Janitor (src/art/librarians.js): every draw function in every state on a stub canvas, the player's colours only, floor contrast, cost, and the choice screen. |
+| `test/art-librarians.test.js` | 97 | The Cat and the Janitor (src/art/librarians.js): every draw function in every state on a stub canvas, the player's colours only, floor contrast, cost, and the choice screen. |
 | `test/art-looks.test.js` | 108 | Build looks (src/art/looks.js): which build leads, and every draw function at every level on a stub canvas (no DOM). |
 | `test/autoaim.test.js` | 46 |  |
 | `test/backup.test.js` | 63 | Save backup code (v1.13.1): pure encode / decode / validate rules, no DOM. |
@@ -316,11 +316,12 @@ ENEMY_TYPES:5 · isBossWave:16 · baseBudget:19 · waveBudget:21 · composeWave:
 - 33: both librarians draw in every act, pose, facing and motion setting, and nothing is rebuilt afterwards
 - 45: missing state, studs, coffee and warm-up are fine
 - 53: effects, signs and pips draw at every moment, and hiss and sweep reach exactly as far as told
-- 62: the bucket has four steps: only 0 is empty, only 1 is full
-- 64: costumes: a fit for each of the six pairs, and the courier is left alone
-- 74: no enemy hue in the colours, and none typed straight into the drawing code (the courier portrait keeps today\
-- 80: the bodies stand out from the brightest floor plank of every theme
-- 86: choice screen: three states told apart by words, the hiding book is named and escaped, four empty places
+- 62: the bucket runs 0 to 4: only 0 looks empty, only 4 looks full
+- 64: the state names agreed with the librarian rules are all known
+- 68: costumes: a fit for each of the six pairs, and the courier is left alone
+- 78: no enemy hue in the colours, and none typed straight into the drawing code (the courier portrait keeps today\
+- 84: the bodies stand out from the brightest floor plank of every theme
+- 90: choice screen: three states told apart by words, the hiding book is named and escaped, four empty places
 
 ## test/art-looks.test.js
 
