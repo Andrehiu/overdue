@@ -300,8 +300,10 @@ export const librarianGhost = (who) => flat(`ghost|${who}`, 24, (g) => {
 
 // ---------------------------------------------------------------- costume fit: looks.js draws for the courier's body; this says where that body is on these two
 export const FIT = {
-  cat: { ink: { x: 0.5, scale: 0.86 }, zap: { x: 0, scale: 0.9 }, crit: { x: 0, scale: 0.88 } },
-  janitor: { ink: { x: 0, scale: 1.04 }, zap: { x: 0, scale: 1 }, crit: { x: 0, scale: 1.03 } },
+  cat: { ink: { x: 0.5, scale: 0.86 }, zap: { x: 0, scale: 0.9 }, crit: { x: 0, scale: 0.88 },
+    bookmark: { x: 0, scale: 0.92 }, spinebreaker: { x: -1, scale: 0.88 }, plottwist: { x: 0, scale: 0.9 }, dewey: { x: -2.5, scale: 1 }, trilogy: { x: 0, scale: 0.9 }, audiobook: { x: 0, scale: 0.95 }, popup: { x: -5, scale: 0.84 }, librarycat: { x: -5, scale: 0.86 }, lastchapter: { x: 0, scale: 0.88 } },
+  janitor: { ink: { x: 0, scale: 1.04 }, zap: { x: 0, scale: 1 }, crit: { x: 0, scale: 1.03 },
+    bookmark: { x: 1, scale: 1 }, spinebreaker: { x: -4, scale: 0.96 }, plottwist: { x: 0, scale: 1.02 }, dewey: { x: -1, scale: 1.02 }, trilogy: { x: 0, scale: 1 }, audiobook: { x: 0.5, scale: 1 }, popup: { x: 0, scale: 0.95 }, librarycat: { x: 3, scale: 0.98 }, lastchapter: { x: 0, scale: 1.02 } },
 };
 const fitOut = { p: { x: 0, y: 0 }, gs: 1 };
 /** The same object every call. x is along the aim, in courier units. */
