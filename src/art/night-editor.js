@@ -1,7 +1,7 @@
 // The Night Editor (art for v2.0.0): the boss of The Night Shift, a huge owl editor who sleeps at the desk. Drawing only, no game rules.
 //
 // CONTRACT (every function draws at the CURRENT ctx origin in world px; the game translates to the boss centre first, as render.js does today)
-//   drawNightEditor(ctx, e, env)   the boss, about 104 x 100 px (today's tome: 94 x 92). Hitbox stays the game's (r 40). Draws no shadow and no name plate.
+//   drawNightEditor(ctx, e, env)   the boss, about 104 x 100 px (today's tome: 94 x 92); warnings reach further: storm 185 wide, stamp 150 tall. Hitbox stays the game's (r 40). Draws no shadow and no name plate.
 //     e.pose   one of POSES (below)                e.phase  1 | 2 | 3 (angrier each time; asleep and hit use it too)
 //     e.t      seconds since this pose began       e.k      0..1 progress of a warn / attack / stir / settle pose (optional: from e.t and POSE_S)
 //     e.look   angle to the player, radians        e.aim    angle of the attack (pen, storm), radians; its sign of cos picks the pen side
@@ -202,7 +202,7 @@ export function drawNightEditor(ctx, e, env = {}) {
   const motion = env.motion !== false, p = Math.max(1, Math.min(3, Math.round(e.phase || 1))), t = motion ? e.t || 0 : 0, k = poseK(e, motion), pose = e.pose;
   const look = e.look ?? Math.PI / 2, f = !!e.flash, side = Math.cos(e.aim ?? 0) < 0 ? -1 : 1;
   const sw = (hz, a) => (motion ? Math.sin(t * hz) * a : 0);
-  const wing = (s, shape, x, y, rot = 0, sy = 1) => at(ctx, shape === 'open' ? wingOpen(p) : wingFold(p), s * x, y, s * rot, -s, sy, f);   // sprites are drawn for the left; -s mirrors the right one
+  const wing = (s, shape, x, y, rot = 0, sy = 1, sx = 1) => at(ctx, shape === 'open' ? wingOpen(p) : wingFold(p), s * x, y, s * rot, -s * sx, sy, f);   // sprites are drawn for the left; -s mirrors the right one
   const awakeEyes = p === 1 ? ['half', 'open'] : ['angry', 'angry'];
   const hat = p === 3 ? null : 'visor';
 
@@ -233,24 +233,24 @@ export function drawNightEditor(ctx, e, env = {}) {
     if (hit) at(ctx, pen(), hx + 18, hy, a, 1.2, 1.2, f);
     if (hit) wing(1, 'open', 24, 0, lerp(-1.2, 0.35, q)); else wing(1, 'fold', 28, -2, 0.15);
   } else if (pose === 'warnStorm' || pose === 'attackStorm') {
-    // WIDE silhouette: both wings thrown open and a ring of loose pages lifts off, then the wings clap forward and the pages go
-    const hit = pose === 'attackStorm', q = hit ? easeOut(k) : back(k), rot = hit ? lerp(-0.55, 0.75, q) : lerp(0.7, -0.55, q);
+    // WIDE, LOW silhouette: crouched with both wings straight out and an arc of loose pages floating clear of the body, then the wings clap forward and the pages go
+    const hit = pose === 'attackStorm', q = hit ? easeOut(k) : back(k), rot = hit ? lerp(-0.05, 0.75, q) : lerp(0.7, -0.05, q), low = hit ? 6 * (1 - q) : 6 * q;
     at(ctx, feet(), 0, 38, 0, 1, 1, f);
-    wing(-1, 'open', 25, -2, rot, 1.12); wing(1, 'open', 25, -2, rot, 1.12);
-    at(ctx, body(p), 0, 8 - (hit ? 0 : 3 * q), 0, 1 + 0.05 * q, 1, f);
-    drawHead(ctx, p, 0, -21 - (hit ? -3 : 3 * q), 0, ['angry', 'angry'], hat, look, f);
+    const reach = hit ? lerp(1.3, 1, q) : lerp(1, 1.3, q); wing(-1, 'open', 24, 2 + low, rot, 0.95, reach); wing(1, 'open', 24, 2 + low, rot, 0.95, reach);
+    at(ctx, body(p), 0, 8 + low * 0.7, 0, 1 + low * 0.012, 1 - low * 0.02, f);
+    drawHead(ctx, p, 0, -19 + low * 1.4, 0, ['angry', 'angry'], hat, look, f);
     const n = 4 + p;
     for (let i = 0; i < n; i++) {
-      const u = (i + 0.5) / n, a0 = Math.PI + u * Math.PI, wob = motion ? Math.sin(t * 9 + i * 2) * 3 : 0;
-      if (!hit) at(ctx, pageS(), Math.cos(a0) * 62 * q, 6 + Math.sin(a0) * 58 * q + wob, (u - 0.5) * 1.6 + wob * 0.05, q, q);
+      const u = (i + 0.5) / n, a0 = Math.PI * (1.12 + u * 0.76), wob = motion ? Math.sin(t * 9 + i * 2) * 3 : 0;
+      if (!hit) at(ctx, pageS(), Math.cos(a0) * 78 * q, 8 + Math.sin(a0) * 74 * q + wob, (u - 0.5) * 1.6 + wob * 0.05, q, q);
       else { const a1 = (e.aim ?? Math.PI / 2) + (u - 0.5) * 1.5, r = lerp(24, 74, q); at(ctx, pageS(), Math.cos(a1) * r, Math.sin(a1) * r, a1 + Math.PI / 2); }
     }
   } else if (pose === 'warnStamp' || pose === 'attackStamp') {
-    // TALL silhouette: up on tiptoe with the stamp held high in both wings, then the whole owl squashes down on it
+    // TALL, NARROW silhouette: up on tiptoe, both wings straight up against the stamp, then the whole owl squashes down on it
     const hit = pose === 'attackStamp', q = hit ? easeOut(clamp01(k * 1.6)) : back(k), h = hit ? lerp(1, 0, q) : q;
     at(ctx, feet(), 0, 38, 0, 1, 1, f);
     const by = 8 - 9 * h, sq = hit ? 1 - 0.16 * Math.sin(Math.min(1, q) * Math.PI * 0.5) : 1 + 0.06 * h;
-    wing(-1, 'open', 27, lerp(8, -14, h), lerp(0.35, -1.0, h)); wing(1, 'open', 27, lerp(8, -14, h), lerp(0.35, -1.0, h));
+    wing(-1, 'open', 27, lerp(8, -20, h), lerp(0.35, -1.62, h)); wing(1, 'open', 27, lerp(8, -20, h), lerp(0.35, -1.62, h));
     at(ctx, body(p), 0, by, 0, 2 - sq, sq, f);
     if (hit) { drawHead(ctx, p, 0, lerp(-30, -14, q), 0, ['angry', 'angry'], hat, Math.PI / 2, f); }
     else drawHead(ctx, p, 0, lerp(-20, -26, h), 0, ['angry', 'angry'], hat, look, f);

@@ -29,14 +29,14 @@ export const FONT = 'ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", Nuni
 const CREAM = '#f3ead2', PAPER = '#fff4d8', PAPER2 = '#f0dfb6', BROWN = '#2a1a14', SOFT = '#5b4335', TEAL = '#2bb3a3', TEALINK = '#081f1c';
 export const OPEN_S = 0.5, LOST_S = 2.6;
 
-/** Books in shelf order. h = spine height share; lines = the title split over the spine. */
+/** Books in shelf order. h = spine height share; lines = the short spine title (the full name is on the cover and the open book). */
 export const BOOKS = [
   { id: 'nightshift', name: 'The Night Shift', lines: ['The Night', 'Shift'], color: '#2f6fc0', h: 0.93, rule: 'Louder pays more, and wakes more.' },
   { id: 'sunken', name: 'The Sunken Stacks', lines: ['The Sunken', 'Stacks'], color: '#1f9a8c', h: 1, rule: 'The tide rises. Loud raises it faster.' },
   { id: 'horror', name: 'The Horror', lines: ['The', 'Horror'], color: '#6a4fb0', h: 0.89, rule: '' },
   { id: 'western', name: 'The Western', lines: ['The', 'Western'], color: '#c98a45', h: 0.97, rule: '' },
-  { id: 'conservatory', name: 'The Overgrown Conservatory', lines: ['The', 'Overgrown', 'Conservatory'], color: '#4f9a45', h: 0.91, rule: '' },
-  { id: 'clockwork', name: 'The Clockwork Archive', lines: ['The', 'Clockwork', 'Archive'], color: '#b08a2c', h: 0.985, rule: '' },
+  { id: 'conservatory', name: 'The Overgrown Conservatory', lines: ['The', 'Conservatory'], color: '#4f9a45', h: 0.99, rule: '' },
+  { id: 'clockwork', name: 'The Clockwork Archive', lines: ['The', 'Clockwork'], color: '#b08a2c', h: 0.93, rule: '' },
   { id: 'unwritten', name: 'The Unwritten', lines: ['The', 'Unwritten'], color: '#e9e0c8', h: 0.94, rule: '' },
 ];
 export const bookOf = (id) => BOOKS.find((b) => b.id === id) || BOOKS[0];
@@ -51,7 +51,7 @@ export const CHAPTERS = {
 };
 export const NOTICE = {
   title: 'Overdue 2.0', sub: 'The library has grown.', button: 'To the bookshelf',
-  lines: [['Seven books', 'Story mode is now a shelf of books, five chapters each.'], ['Noise', 'Loud books pay more, and wake more.'], ['Librarians', 'Choose who works the night shift.']],
+  lines: [['Seven books', 'Story mode is now a shelf of books, five chapters each.'], ['Noise', 'Louder rooms pay more, and wake more.'], ['Librarians', 'Find them in the books, then play as them.']],
 };
 
 // ================================================================ cache and small helpers
@@ -170,7 +170,7 @@ export function drawSpine(g, id, w, h, state, done = 0, total = 5) {
   g.fillStyle = INK; g.fillRect(0, h - 51.6 * u, w, 7.6 * u); g.fillStyle = band; g.fillRect(0, h - 50 * u, w * 0.72, 4.4 * u); g.fillStyle = dark(band, 0.35); g.fillRect(w * 0.72, h - 50 * u, w, 4.4 * u);
   g.restore();
   drawEmblem(g, id, w / 2 - (state === 'open' ? 8 * u : 0), 38.5 * u, 36 * u);
-  const y0 = 68 * u, y1 = h - (state === 'locked' ? 61 : 55) * u, len = y1 - y0 - 6 * u;
+  const y0 = 66 * u, y1 = h - (state === 'locked' ? 61 : 55) * u, len = y1 - y0 - 3 * u;
   g.save(); g.translate(w / 2, (y0 + y1) / 2); g.rotate(-Math.PI / 2);
   // all lines share one size: the largest that lets the longest one fit
   g.font = `800 100px ${FONT}`; const wide = Math.max(...b.lines.map((s) => g.measureText(s).width)), n = b.lines.length, fs = Math.min(24 * u, (len / wide) * 100, (w * 0.84) / (n * 1.1));

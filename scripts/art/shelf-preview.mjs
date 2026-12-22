@@ -74,8 +74,8 @@ function canvasOf(w, h, draw, label) { const d = 2, c = el('canvas', { width: w 
 
 function looksPage() {
   const S = 0.92;
-  const boss = (draw) => (g) => { floor(g, 750, 230); ['asleep', 'awake', 'warning'].forEach((n, i) => { const x = 135 + i * 240; shadow(g, x, 160, 44); g.save(); g.translate(x, 122); g.scale(S, S); draw(g, i); g.restore(); say(g, n, x, 212, 17); }); };
-  document.getElementById('nedA').append(canvasOf(750, 230, boss((g, i) => ned.drawNightEditor(g, { pose: ['asleep', 'awake', 'warnStamp'][i], phase: i + 1, t: 1, k: 1, look: 1.4 }, { motion: false })), 'Owl editor asleep, awake and warning'));
+  const boss = (draw, names = ['asleep', 'awake', 'warning']) => (g) => { floor(g, 750, 230); names.forEach((n, i) => { const x = 750 * (i + 0.5) / names.length; shadow(g, x, 160, 44); g.save(); g.translate(x, 122); g.scale(S, S); draw(g, i); g.restore(); say(g, n, x, 212, 17); }); };
+  document.getElementById('nedA').append(canvasOf(750, 230, boss((g, i) => ned.drawNightEditor(g, { pose: ['asleep', 'awake', 'warnPen', 'warnStorm', 'warnStamp'][i], phase: [1, 2, 3, 3, 3][i], t: 1, k: 1, look: 1.4, aim: 0 }, { motion: false }), ['asleep', 'awake', 'pencil', 'pages', 'stamp']), 'Owl editor asleep, awake and its three warnings'));
   document.getElementById('nedB').append(canvasOf(750, 230, boss((g, i) => typewriter(g, ['sleep', 'awake', 'warn'][i])), 'Typewriter asleep, awake and warning'));
   document.getElementById('nedC').append(canvasOf(750, 230, boss((g, i) => human(g, ['sleep', 'awake', 'warn'][i])), 'Human editor asleep, awake and warning'));
   document.getElementById('notA').append(canvasOf(844, 390, (g) => noticeA(g, 844, 390), 'Notice A, newspaper front page'));
@@ -161,7 +161,7 @@ const PAGES = {
   looks: ['Overdue art looks', 'Compare three designs for a sleeping boss and three designs for a one-time update notice in a phone arcade game about a library at night, plus the finished bookshelf menu. Static drawings at phone size on a dark wood page.', `
 <section class="band"><h1>Three looks each</h1><p class="w">Everything is drawn at phone size by the game's own drawing code. Answer with letters, for example "A and B". Work continues with my picks until you say otherwise.</p></section>
 <section class="band alt"><h2>The Night Editor</h2><p class="w">Boss of The Night Shift. Asleep at the desk until noise wakes it, angrier each time.</p>
-<h3>A. The night owl <span class="pick">my pick</span></h3><p class="w">Huge eyes and wide wings, so asleep, awake and each warning have different outlines even at phone size.</p><div class="shot" id="nedA"></div>
+<h3>A. The night owl <span class="pick">my pick</span></h3><p class="w">Huge eyes and wide wings, so asleep, awake and all three warnings (pencil, pages, stamp) have different outlines even at phone size.</p><div class="shot" id="nedA"></div>
 <h3>B. The haunted typewriter</h3><p class="w">The desk itself wakes up, with keys for teeth. It can only rattle and spit, so its three warnings would look alike.</p><div class="shot" id="nedB"></div>
 <h3>C. The tired editor</h3><p class="w">A person in shirtsleeves with a red pencil. Funny, but small features, and easy to confuse with the loud patrons.</p><div class="shot" id="nedC"></div></section>
 <section class="band"><h2>The 2.0 notice</h2><p class="w">Shown once to returning players on the title screen.</p>
