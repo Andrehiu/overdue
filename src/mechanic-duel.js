@@ -24,7 +24,7 @@ const still = { time: 0, motion: false, look: player };   // for whoever is froz
 let R = null;   // the running room
 
 const roomSeed = (tag) => hashString(`${tag}:${game.seed}:${game.wingN}:${game.wave}`);
-const artEnv = (frozen = false) => { const e = frozen ? still : art; e.time = game.time; if (!frozen) e.motion = settings.motion; return e; };
+const artEnv = (frozen = false) => { const e = frozen ? still : art; e.time = game.time; e.look = player; if (!frozen) e.motion = settings.motion; return e; };
 
 // ---------------------------------------------------------------- the four monsters
 const FIT = { tumble: [fitTumble, ART.drawTumblepage, ART.drawTumblepageTell], rattler: [fitRattler, ART.drawRattlespine, ART.drawRattlespineTell],

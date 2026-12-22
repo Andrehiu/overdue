@@ -24,7 +24,7 @@ let R = null;   // the running room
 
 const roomSeed = (tag) => hashString(`${tag}:${game.seed}:${game.wingN}:${game.wave}`);
 const env2 = { time: 0, motion: true, look: player };
-const artEnv = () => { env2.time = game.time; env2.motion = settings.motion; return env2; };
+const artEnv = () => { env2.time = game.time; env2.motion = settings.motion; env2.look = player; return env2; };
 
 // ---------------------------------------------------------------- the four monsters
 const solid = (x, y) => x < 0 || y < 0 || x >= W || y >= H || isSolidPx(arena.solid, x, y);
@@ -57,6 +57,7 @@ function rules(e) {
 
 /** One monster, one step: m = the velocity the game should give it. */
 function stepPlant(e, dt, m) {
+  plantEnv.player = player;
   const w = rules(e), was = w.state, pace = e.speed / (e.type === 'snapdragon' ? 1 : e.type === 'puff' ? PLANTS.puff.speed : e.type === 'hog' ? PLANTS.hog.walk : PLANTS.mantis.creep);
   if (e.type === 'hog') {
     plantEnv.friends.length = 0;
@@ -222,7 +223,7 @@ addMechanic('vines', {
     fitVines(R.v, R.view, 0);
     rebuild();
   },
-  step(dt) { if (R) stepVines(dt); },
+  step(dt) { if (R) { plantEnv.player = player; stepVines(dt); } },
   noise(x, y, loud) { if (R?.v.steer && R.noises.length < 8) R.noises.push({ x, y, loud: loud ?? 1 }); },
   kill(e, src) {
     if (!R) return;

@@ -75,7 +75,7 @@ function pose(e, f, x, y) {
 }
 
 function draw(g, e, look, white) {
-  art.time = game.time; art.motion = settings.motion;
+  art.time = game.time; art.motion = settings.motion; art.look = player;
   const f = pose(e, e.fig, near.x, near.y);
   f.flash = white;
   drawMort(g, f, art);
@@ -83,7 +83,7 @@ function draw(g, e, look, white) {
 
 /** Over the dark layer: the art's warnings, and before the pages fly, the lines they will take (so the openings show in time). */
 function tell(g, e) {
-  art.time = game.time; art.motion = settings.motion;
+  art.time = game.time; art.motion = settings.motion; art.look = player;
   if (e.m.state === 'warnPages') {
     g.save(); g.strokeStyle = SIGN.danger; g.globalAlpha = 0.25 + 0.5 * e.m.k; g.lineWidth = 3; g.setLineDash([10, 9]);
     for (const a of fanAngles(e.m)) { g.beginPath(); g.moveTo(e.x + Math.cos(a) * 46, e.y + Math.sin(a) * 46); g.lineTo(e.x + Math.cos(a) * 260, e.y + Math.sin(a) * 260); g.stroke(); }

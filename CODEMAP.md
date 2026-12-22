@@ -81,7 +81,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/mechanic-harbour.js` | 30 | Wing 15's harbour as a mechanic (src/mechanics.js): the Harbourmaster's tells, under the pages and the lights. The boss itself is in src/bosses.js. |
 | `src/mechanic-quiet-one.js` | 210 | Book 3, The Horror: The Quiet One and the floor monsters as a mechanic (src/mechanics.js). The rules are in src/quiet-one.js and |
 | `src/mechanic-tide.js` | 56 | Wing 17's rising tide as a mechanic (src/mechanics.js). The rules (when, where, how slow) are in src/tide.js. |
-| `src/mechanic-vines.js` | 254 | Book 5, The Overgrown Conservatory as a mechanic (src/mechanics.js): the vines here, the four monsters below them. |
+| `src/mechanic-vines.js` | 255 | Book 5, The Overgrown Conservatory as a mechanic (src/mechanics.js): the vines here, the four monsters below them. |
 | `src/mechanics.js` | 29 | A book's mechanic: one small set of hooks, all optional. No DOM, no game state. |
 | `src/meta.js` | 146 | Late fees: permanent progression between runs. Pure module (no DOM) so it is unit-tested. |
 | `src/monsters.js` | 20 | The monster and boss tables: what a type does each step and how it is drawn. No DOM, no game state. |
@@ -200,6 +200,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/rooms.test.js` | 69 | Rooms +20% (v1.14.0): story grids are bigger, endless keeps the legacy grid, every shape stays valid at the new sizes. |
 | `test/runlog.test.js` | 70 | Run log (v1.14.0): record build, ring buffer, Share stats code. Pure rules, no DOM. |
 | `test/shelf.test.js` | 75 | The bookshelf art (src/art/shelf.js): every draw function runs for every state on a stub canvas; layouts fit and tap targets are big enough. |
+| `test/stale-player.test.js` | 32 | startRun() replaces the player object (state.js setPlayer), so a module-level object that captured it goes stale |
 | `test/status.test.js` | 200 | Status effects (v1.15.0 part A): freeze rule, boss immunity, chain rule, proc scaling, ink/chill/zap maths. Pure, no DOM. |
 | `test/story-meta.test.js` | 446 | Story wings (C) + late-fee Renovations (A): pure rules, no DOM. |
 | `test/tide.test.js` | 87 | v1.30.0: wing 17's rising tide (pure schedule + flood mask) and wing 18's hull room shape. |
@@ -430,7 +431,7 @@ buildTideLayers:11 · drawTide:28
 
 ## src/mechanic-vines.js
 
-roomSeed:25 · env2:26 · artEnv:27 · solid:30 · plantEnv:32 · lieEnv:35 · KIND:37 · rules:45 · stepPlant:59 · popCloud:91 · placeAmbushers:99 · stepPlants:109 · drawCorpses:119 · rebuild:128 · handle:131 · vineEnv:140 · cutting:148 · swing:163 · stepVines:172 · headStart:186 · newRoom:191 · drawFloor:199 · drawOver:205 · drawLit:206 · drawAbove:211 · paintFloor:213 · vineRoom:253
+roomSeed:25 · env2:26 · artEnv:27 · solid:30 · plantEnv:32 · lieEnv:35 · KIND:37 · rules:45 · stepPlant:59 · popCloud:92 · placeAmbushers:100 · stepPlants:110 · drawCorpses:120 · rebuild:129 · handle:132 · vineEnv:141 · cutting:149 · swing:164 · stepVines:173 · headStart:187 · newRoom:192 · drawFloor:200 · drawOver:206 · drawLit:207 · drawAbove:212 · paintFloor:214 · vineRoom:254
 
 ## src/mechanics.js
 
@@ -1441,6 +1442,10 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 - 62: chapter ids and names match src/story.js, every one has a picture, and every wing is in one book
 - 68: full-screen layers do not pile up, and freeShelf drops them
 - 74: the torn page keeps out of enemy hues
+
+## test/stale-player.test.js
+
+- 12: every module-level object that holds the player is refreshed
 
 ## test/status.test.js
 

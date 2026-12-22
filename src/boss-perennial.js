@@ -24,7 +24,7 @@ const solid = (x, y) => x < 0 || y < 0 || x >= W || y >= H || isSolidPx(arena.so
 const closed = (x, y) => { if (solid(x, y)) return true; const [cx, cy] = cellOf(x, y); return !!arena.walk?.[cy * COLS + cx]; };
 const env = { player, free: (x, y) => !solid(x, y), open: (x, y) => !closed(x, y), get W() { return W; }, get H() { return H; } };
 const art = { time: 0, motion: true, look: player };
-const artEnv = () => { art.time = game.time; art.motion = settings.motion; return art; };
+const artEnv = () => { art.time = game.time; art.motion = settings.motion; art.look = player; return art; };
 
 function init(e) {
   e.name = 'The Perennial'; e.vs = 1; e.anchor = { x: e.x, y: e.y };
