@@ -9,7 +9,7 @@ import { mech } from './mechanics.js';
 import { curveRoom, paceTier } from './story.js';
 import { thiefBlocked } from './events.js';
 import { speedMult } from './noise.js';
-import { game, player, arena, stats, enemies, telegraphs, rings, puddles, spawnQueue, sound, isStory, isNoisy, tipSeen, markTip } from './state.js';
+import { game, player, arena, stats, enemies, telegraphs, rings, puddles, spawnQueue, sound, isStory, isNoisy, tipSeen, markTip, wingDef } from './state.js';
 import { toast } from './screens.js';
 import { clamp, TAU } from './util.js';
 import { MONSTERS, BOSSES, addMonster } from './monsters.js';
@@ -171,9 +171,15 @@ function pairPoint(from) {
   return { x: from.x, y: from.y };
 }
 
+const WORM_PARTS = 7;   // a head and six segments
 export function updateSpawning(dt) {
   game.waveT += dt;
-  while (spawnQueue.length && spawnQueue[0].t <= game.waveT) {
+  // A room may cap its living ordinary monsters (Mort Script's, so he and The Quiet One stay readable): the rest wait, none are dropped.
+  const cap = (game.diff?.kind === 'boss' && wingDef()?.crowd) || Infinity;
+  // a worm is a chain of WORM_PARTS; a waiting one holds until the whole chain fits
+  const parts = (s) => (s.type === 'worm' ? WORM_PARTS : s.type === 'boss' ? 0 : 1);
+  const crowd = () => enemies.filter((e) => e.type !== 'boss').length + telegraphs.reduce((a, t) => a + parts(t), 0);
+  while (spawnQueue.length && spawnQueue[0].t <= game.waveT && (cap === Infinity || spawnQueue[0].type === 'boss' || crowd() + parts(spawnQueue[0]) <= cap)) {
     const s = spawnQueue.shift();
     // Water enemies spawn on water; in a room without water they swap for a dry enemy of about the same cost.
     const type = isWaterType(s.type) && !hasWater(arena) ? DRY_SWAP[s.type] : s.type;
@@ -202,7 +208,7 @@ export function materialise(type, x, y, elite = false, fromBoat = false, edition
     const headHp = game.diff ? 4 * (1 + curveRoom(game.wave, game.wingN) * 0.08) * (1 + 0.22 * paceTier(game.wingN)) : 4 * (1 + game.wave * 0.08);
     let prev = makeEnemy('worm', x, y, { hp: Math.round(headHp), head: true, ...(edition ? { edition } : {}), ...(bond ? { bond } : {}) });
     prev.maxHp = prev.hp; carrier = prev;
-    for (let i = 0; i < 6; i++) prev = makeEnemy('worm', x, y, { leader: prev });
+    for (let i = 1; i < WORM_PARTS; i++) prev = makeEnemy('worm', x, y, { leader: prev });
   } else if (type === 'boss') {
     spawnBoss(x, y);
   } else if (isWaterType(type)) {
