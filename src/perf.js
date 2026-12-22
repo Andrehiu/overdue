@@ -8,6 +8,7 @@ import { summarize, LONG_MS } from './perfmath.js';
 
 export const STRESS_MAX = 300;
 const frames = [];
+let sect = {};   // v1.31.0: JS ms of named draw sections this frame (the courier, the enemies), see perfMark
 let lastNow = 0, shownAt = 0, text = null, label = null;
 const FULL_LOOK = bookLook({ bookmark: 1, dewey: 3, plottwist: 1, spinebreaker: 1 });   // every trim at once: the worst case a 3/3 build can throw
 const SPARK = ['#9be7dc', '#ffd54a', '#b48cff', '#f3ead2', '#7fc8ff'];
@@ -31,21 +32,32 @@ export function stressUpdate(dt) {
   }
 }
 
+/** ?perf=1 only: add `ms` to the named draw section of this frame (render.js times the courier and the enemy loop). */
+export function perfMark(name, ms) { if (PERF) sect[name] = (sect[name] || 0) + ms; }
+/** Mean per-frame ms of each named section over the meter window (also read by the QA/dev measurement via window.__perfSect). */
+export function perfSections() {
+  const out = {};
+  for (const name of new Set(frames.flatMap((f) => Object.keys(f.sec || {})))) { let t = 0; for (const f of frames) t += f.sec?.[name] || 0; out[name] = t / frames.length; }
+  return out;
+}
+
 /** Called once per animation frame with the rAF time and the JS ms spent in the simulation and in render(). */
 export function perfRecord(now, upd, drw) {
   if (!PERF) return;
-  if (lastNow) frames.push({ t: now, dt: now - lastNow, upd, drw });
+  if (lastNow) frames.push({ t: now, dt: now - lastNow, upd, drw, sec: sect });
+  sect = {};
   lastNow = now;
   while (frames.length && frames[0].t < now - LONG_MS) frames.shift();
   if (now - shownAt < 250 || !text) return;   // repaint the text 4x a second: the meter must not become the load
   shownAt = now;
-  const s = summarize(frames, now), f = (v) => v.toFixed(1);
-  text.textContent = `${Math.round(s.fps)} fps · ${f(s.avg)} ms/frame\nSlowest 5%: ${f(s.p95)} ms\nGame logic ${f(s.upd)} ms\nDrawing ${f(s.drw)} ms (JS)\nRest ${f(s.rest)} ms (GPU etc.)\nDropped in 10 s: ${s.dropped}\nPixels ${dpr}x · light ${LIGHTRES || 0.5}`;
+  const s = summarize(frames, now), f = (v) => v.toFixed(1), sec = perfSections();
+  text.textContent = `${Math.round(s.fps)} fps · ${f(s.avg)} ms/frame\nSlowest 5%: ${f(s.p95)} ms\nGame logic ${f(s.upd)} ms\nDrawing ${f(s.drw)} ms (JS)\nRest ${f(s.rest)} ms (GPU etc.)\nCourier draw ${f(sec.player || 0)} ms\nEnemy draw ${f(sec.enemies || 0)} ms\nDropped in 10 s: ${s.dropped}\nPixels ${dpr}x · light ${LIGHTRES || 0.5}`;
 }
 
 /** Build the overlay (top-right, just left of the pause button; clear of hearts, coin, DASH / SHHH and the notch). */
 export function perfInit() {
   if (!PERF) return;
+  window.__perfSect = perfSections;
   const box = document.createElement('div');
   box.id = 'perfBox';
   box.style.cssText = 'position:fixed;z-index:25;top:calc(4px + var(--sa-t,0px));right:max(58px,calc(5em + var(--sa-r,0px)));width:190px;box-sizing:border-box;padding:6px 8px;border-radius:6px;background:rgba(5,3,12,.7);color:#9be7dc;user-select:none;-webkit-user-select:none;touch-action:none';

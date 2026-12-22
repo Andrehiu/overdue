@@ -63,9 +63,9 @@ export function guidePrompt(beat, { aimOff = false, used = false } = {}) {
 
 /** The one-time card for a big release. Add a new entry only for big releases; small ones never show a card. */
 export const WHATS_NEW = {
-  release: '1.30.0',
-  title: 'New in 1.30: two new wings',
-  lines: ['Two new wings: the Floodgates, where the tide comes in, and the Wreck, a sunken ship full of trouble.'],
+  release: '1.31.0',
+  title: 'New in 1.31: a makeover for the cast',
+  lines: ['The Book Courier and the regulars got a makeover: new faces, bolder colours, and a courier with moves (wind-up throws, a stretchy dash, a cap that flies off when you\'re hit).'],
   button: 'Got it',
 };
 export const whatsNewFlag = (card = WHATS_NEW) => `whatsnew-${card.release}`;

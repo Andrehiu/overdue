@@ -21,6 +21,7 @@ import { Rng } from '../../src/util.js';
 import { scanText, parseTerms, summarize } from './privacy.mjs';
 import { captureScenes, contrastReading, ringReading, SCENES } from './readability.mjs';
 import { captureAtmosphere, motionReading } from './atmosphere.mjs';
+import { captureCast } from './cast.mjs';
 import { captureDressing, captureHud, hudSafeArea } from './dressing.mjs';
 import { BOSS_CASES, FRAME_MS, measureBossCase } from './bossload.mjs';
 
@@ -785,7 +786,7 @@ async function menusFlow(name, opts) {
     {
       const hidden = await page.evaluate(() => { __overdue.setProgress({ fines: 1000, unlocked: 1, best: { 1: 3 }, cleared: [] }); return { row: !document.getElementById('bagRow') || document.getElementById('bagRow').hidden }; });
       record(area, 'v1.18.0: bag hidden before wing 1 is cleared', hidden.row);
-      await page.evaluate(() => { __overdue.setProgress({ fines: 1000, lifetime: 1000, unlocked: 2, best: { 1: 7 }, cleared: [1], kits: { cart: true, badge: true, coat: true }, straps: 1, bag: ['cart'] }); localStorage.setItem('overdue.tips.v1', JSON.stringify({ seen: ['a2hs-off', 'whatsnew-1.30.0'] })); });
+      await page.evaluate(() => { __overdue.setProgress({ fines: 1000, lifetime: 1000, unlocked: 2, best: { 1: 7 }, cleared: [1], kits: { cart: true, badge: true, coat: true }, straps: 1, bag: ['cart'] }); localStorage.setItem('overdue.tips.v1', JSON.stringify({ seen: ['a2hs-off', 'whatsnew-1.31.0'] })); });
       await page.reload(); await page.waitForTimeout(2200);
       const card = await page.evaluate(() => { const c = document.getElementById('bagUnlock'); const r = c.querySelector('.nudge-card').getBoundingClientRect(); return { shown: !c.hidden, text: c.textContent, inside: r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth }; });
       record(area, 'v1.18.0: one-time "Book Bag unlocked" card shows, fits the screen', card.shown && /pack one kit/i.test(card.text) && card.inside, card.text.slice(0, 50));
@@ -941,7 +942,7 @@ async function portraitRotatedFlow(label, device, port) {
     record(area, 'portrait: title logo inside the stage', t.logo);
     // v1.18.0 Book Bag in the rotated-portrait mode: real touch taps buy a kit and pack a slot, everything inside the stage
     {
-      await page.evaluate(() => { __overdue.setProgress({ fines: 1000, lifetime: 1000, unlocked: 2, best: { 1: 7 }, cleared: [1], kits: { cart: true, badge: true }, straps: 1, bag: ['cart'] }); localStorage.setItem('overdue.tips.v1', JSON.stringify({ seen: ['a2hs-off', 'bag-unlock', 'whatsnew-1.30.0'] })); });
+      await page.evaluate(() => { __overdue.setProgress({ fines: 1000, lifetime: 1000, unlocked: 2, best: { 1: 7 }, cleared: [1], kits: { cart: true, badge: true }, straps: 1, bag: ['cart'] }); localStorage.setItem('overdue.tips.v1', JSON.stringify({ seen: ['a2hs-off', 'bag-unlock', 'whatsnew-1.31.0'] })); });
       await page.reload(); await page.waitForTimeout(900);
       const inStage = (sel) => page.evaluate((sel) => { const st = document.getElementById('stage').getBoundingClientRect(); return [...document.querySelectorAll(sel)].filter((e) => e.offsetParent).every((e) => { const r = e.getBoundingClientRect(); return r.left >= st.left - 1 && r.right <= st.right + 1 && r.top >= st.top - 1 && r.bottom <= st.bottom + 1; }); }, sel);
       await tap('#title [data-act=shop]'); await page.waitForTimeout(350);
@@ -1679,6 +1680,35 @@ async function readabilityFlow() {   // v1.24.0: value hierarchy (enemies and th
   record('readability', 'player ground ring is brighter than the floor beside it (ratio ≥ 1.2)', ring.ratio >= 1.2, `ring ${ring.ring} vs floor ${ring.floor} = ${ring.ratio.toFixed(2)}x`);
   return record.list;
 }
+async function castFlow() {   // v1.31.0: the redrawn cast (toon enemies + the paper-puppet courier); shots land in qa-report/cast/
+  const record = recorder();
+  const dev = devices['iPhone 13 landscape'], url = URL0.replace('?debug=1', '');
+  const cap = await captureCast(browser, dev, url, join(OUT, 'cast'), 'cast');
+  record('cast', 'line-up (5 regulars, normal + elite, in the lantern and in the dark) and courier idle / throw / dash / hurt saved in qa-report/cast/, no page errors', cap.shots.length === 6 && cap.errors.length === 0, cap.errors.join('; ') || cap.shots.map((f) => f.split('/').pop()).join(', '));
+  const ctx = await browser.newContext(dev), page = await ctx.newPage(), errs = [];
+  page.on('pageerror', (e) => errs.push(e.message));
+  await page.goto(url + (url.includes('?') ? '&' : '?') + 'debug=1'); await page.waitForFunction(() => window.__overdue); await installTiming(page);
+  const r = await page.evaluate(() => {
+    const O = __overdue, out = {};
+    O.startRun('endless', 1); O.god(); O.killAll(); O.stepN(3); O.game.clearT = 99;
+    for (let i = 0; i < 10; i++) { O.courierEvent('cheer'); O.courierEvent('dash'); }   // spam: one shared cap of 24 particles
+    out.parts = O.courier.parts.length;
+    O.resetCourier(); O.setSetting('motion', false);
+    for (const k of ['throw', 'dash', 'hurt', 'cheer']) O.courierEvent(k);
+    O.stepN(20); O.player.vx = 300; O.stepN(20);
+    const p = O.courier.pose; out.off = { parts: O.courier.parts.length, along: p.along, armX: p.armX, spin: p.spin, capFly: p.capFly, stars: p.stars, trail: O.player.trail.length };
+    O.setSetting('motion', true); O.startRun('endless', 1); O.god(); O.resetCourier(); O.player.inv = 0; O.game.freeze = 0;
+    const e = O.makeEnemy('bunny', O.player.x, O.player.y); e.hp = e.maxHp = 99; e.speed = 0; O.stepN(2);   // a contact hit while playing
+    out.state = O.game.state; out.freeze = O.game.freeze; out.hurtT = O.courier.hurtT;
+    return out;
+  });
+  record('cast', 'courier particles share one cap of 24 alive', r.parts <= 24 && r.parts > 0, `alive after spamming room-clear and dash: ${r.parts}`);
+  record('cast', 'motion off: no squash, spin, cap pop, stars, ghosts or particles', r.off.parts === 0 && r.off.along === 1 && r.off.armX === 0 && r.off.spin === 0 && !r.off.capFly && !r.off.stars && r.off.trail === 0, JSON.stringify(r.off));
+  record('cast', 'getting hit freezes the game for 60 ms (and starts the courier flinch)', r.freeze > 0.05 && r.freeze <= 0.06 + 1e-9 && r.hurtT < 0.05, `state ${r.state}, freeze ${r.freeze}, hurtT ${r.hurtT}`);
+  record('cast', 'no page errors', errs.length === 0, errs.join('; '));
+  await ctx.close();
+  return record.list;
+}
 async function atmosphereFlow() {   // v1.25.0: lamps, dust, bob, dash trail, elite rim; crops land in qa-report/atmosphere/
   const record = recorder();
   const dev = devices['iPhone 13 landscape'], url = URL0.replace('?debug=1', '');
@@ -1686,7 +1716,7 @@ async function atmosphereFlow() {   // v1.25.0: lamps, dust, bob, dash trail, el
   record('atmosphere', 'crops saved in qa-report/atmosphere/ (lamp, bottom lamp, moving pair x2, dash, elites with Editions, wing 11 water + lamp), no page errors', cap.shots.length === 8 && cap.errors.length === 0, cap.errors.join('; ') || cap.shots.map((f) => f.split('/').pop()).join(', '));
   const m = await motionReading(browser, dev, url);
   const lamps = m.on.motesPerFrame / 5;
-  record('atmosphere', 'motion on: dash leaves 1-3 trail copies, dust is 5 motes per lamp (at most 6 lamps), enemies bob while moving', m.on.maxTrail >= 1 && m.on.maxTrail <= 3 && Number.isInteger(lamps) && lamps >= 4 && lamps <= 6 && m.on.bobSpeed > 12, JSON.stringify(m.on));
+  record('atmosphere', 'motion on: dash leaves 1-4 trail copies, dust is 5 motes per lamp (at most 6 lamps), enemies bob while moving', m.on.maxTrail >= 1 && m.on.maxTrail <= 4 && Number.isInteger(lamps) && lamps >= 4 && lamps <= 6 && m.on.bobSpeed > 12, JSON.stringify(m.on));
   record('atmosphere', 'reduced motion (Settings → motion off): no dash trail, no dust, no bob', m.off.maxTrail === 0 && m.off.motesPerFrame === 0 && m.off.bobSpeed === 0, JSON.stringify(m.off));
   return record.list;
 }
@@ -1861,7 +1891,7 @@ async function deeperPerksFlow(name, opts) {
   const { UPGRADES, byId } = await import(pathToFileURL(join(ROOT, 'src/upgrades.js')).href);
   const { eliteRoom } = await import(pathToFileURL(join(ROOT, 'src/story.js')).href);
   const ctx = await browser.newContext(opts);
-  await ctx.addInitScript(`(${RETURNING_SAVE})(); try { localStorage.setItem('overdue.tips.v1', '{"seen":["a2hs-off","perk-stack","special-unlocked","combo-pair","masterwork-near","whatsnew-1.30.0"]}'); localStorage.setItem('overdue.codex.v1', JSON.stringify({ seen: ['hardcover', 'interlibrary', 'dewey'], found: ['m_tome', 'cyoa'] })); } catch {}`);
+  await ctx.addInitScript(`(${RETURNING_SAVE})(); try { localStorage.setItem('overdue.tips.v1', '{"seen":["a2hs-off","perk-stack","special-unlocked","combo-pair","masterwork-near","whatsnew-1.31.0"]}'); localStorage.setItem('overdue.codex.v1', JSON.stringify({ seen: ['hardcover', 'interlibrary', 'dewey'], found: ['m_tome', 'cyoa'] })); } catch {}`);
   const page = await ctx.newPage(); const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   try {
@@ -2147,13 +2177,13 @@ async function newPerksFlow(name, opts) {
       const tester = await page.evaluate(() => localStorage.getItem('overdue.tester.v1'));
       record(area, "version line stays visible and tappable with the What's-new card open (7 taps = tester mode)", hit && tester === '{"on":true}', JSON.stringify({ hit, tester }));
       for (let i = 0; i < 7; i++) await page.click('#title .version-label');
-      record(area, "What's new card shows for a returning save, on screen, 2-3 lines", !vis.hidden && /New in 1\.30: two new wings/.test(vis.text) && /Two new wings: the Floodgates, where the tide comes in, and the Wreck, a sunken ship full of trouble\./.test(vis.text) && vis.inView && vis.items >= 1 && vis.items <= 3, JSON.stringify({ ...vis, text: vis.text.slice(0, 60) }));
+      record(area, "What's new card shows for a returning save, on screen, 2-3 lines", !vis.hidden && /New in 1\.31: a makeover for the cast/.test(vis.text) && /The Book Courier and the regulars got a makeover/.test(vis.text) && vis.inView && vis.items >= 1 && vis.items <= 3, JSON.stringify({ ...vis, text: vis.text.slice(0, 60) }));
       await page.click('#btnWnOk'); await page.waitForTimeout(200);
       record(area, "What's new card closes with its one button", await page.evaluate(() => document.getElementById('whatsNew').hidden));
       await page.reload(); await page.waitForTimeout(1100);
-      record(area, "What's new card never shows twice", await page.evaluate(() => document.getElementById('whatsNew').hidden && __overdue.tipsSeen().includes('whatsnew-1.30.0')));
+      record(area, "What's new card never shows twice", await page.evaluate(() => document.getElementById('whatsNew').hidden && __overdue.tipsSeen().includes('whatsnew-1.31.0')));
       // NEW badges on the first offer; this player has not been stamped as fresh, so the badges are still pending
-      await page.evaluate(() => { localStorage.setItem('overdue.tips.v1', '{"seen":["a2hs-off","whatsnew-1.30.0","perk-stack"]}'); }); await page.reload(); await page.waitForTimeout(700);
+      await page.evaluate(() => { localStorage.setItem('overdue.tips.v1', '{"seen":["a2hs-off","whatsnew-1.31.0","perk-stack"]}'); }); await page.reload(); await page.waitForTimeout(700);
       await page.evaluate(() => { __overdue.startRun('endless'); __overdue.game.banished.add('leakypen'); __overdue.game.banished.add('librarycat'); __overdue.showUpgrades(); __overdue.showCards(['leakypen', 'footnotes', 'librarycat']); }); await page.waitForTimeout(900);
       const cls = () => page.evaluate(() => [...document.querySelectorAll('#cards .card')].map((c) => c.classList.contains('new')));
       const first = await cls(); await shot(page, `${name}-perk-new-badge`);
@@ -2167,13 +2197,13 @@ async function newPerksFlow(name, opts) {
     // fresh install: nothing shown, everything stamped
     { const { ctx, page, errors } = await mk(false);
       await page.goto(URL0); await page.waitForTimeout(1100);
-      record(area, "What's new card never shows on a fresh install", await page.evaluate(() => document.getElementById('whatsNew').hidden && __overdue.tipsSeen().includes('whatsnew-1.30.0') && __overdue.tipsSeen().includes('badge-leakypen')));
+      record(area, "What's new card never shows on a fresh install", await page.evaluate(() => document.getElementById('whatsNew').hidden && __overdue.tipsSeen().includes('whatsnew-1.31.0') && __overdue.tipsSeen().includes('badge-leakypen')));
       await page.evaluate(() => { __overdue.startRun('endless'); __overdue.showCards(['leakypen', 'footnotes', 'librarycat']); }); await page.waitForTimeout(500);
       record(area, 'a brand-new player sees no NEW badge on new perks', await page.evaluate(() => document.querySelectorAll('#cards .card').length === 3 && !document.querySelector('#cards .card.new')));
       await ctx.close(); }
     // the cat and Margin Notes books in a room
     { const { ctx, page, errors } = await mk(true);
-      await page.goto(URL0); await page.evaluate(() => localStorage.setItem('overdue.tips.v1', '{"seen":["a2hs-off","whatsnew-1.30.0"]}')); await page.reload(); await page.waitForTimeout(900);
+      await page.goto(URL0); await page.evaluate(() => localStorage.setItem('overdue.tips.v1', '{"seen":["a2hs-off","whatsnew-1.31.0"]}')); await page.reload(); await page.waitForTimeout(900);
       await page.evaluate(() => { const O = __overdue; O.startRun('endless'); O.god(); O.grant('librarycat'); for (let i = 0; i < 2; i++) O.grant('trilogy'); O.grant('dewey');
         { const tb = O.makeEnemy('bunny', O.W / 2 + 260, 60); tb.hp = tb.maxHp = 1e9; tb.stun = 1e9; } });   // one unkillable bunny keeps the room alive (the real ones can die before the cat's first pounce, ending the wave and stopping the sim)
       // Deterministic: hand-step the sim (real loop paused) until 4+ Margin books are airborne AND the cat has hit something, and take the
@@ -2391,6 +2421,7 @@ async function basicsFlow() {
   if (want('readability')) tasks.push(() => readabilityFlow());
   if (want('atmosphere')) tasks.push(() => atmosphereFlow());
   if (want('dressing')) tasks.push(() => dressingFlow());
+  if (want('cast')) tasks.push(() => castFlow());
   if (want('endscreen')) tasks.push(() => endScreenEdgeFlow());
   if (want('perfmeter')) tasks.push(() => perfMeterFlow());
   if (want('newplayer')) for (const [name, opts] of TARGETS) tasks.push(() => newPlayerFlow(name, opts));

@@ -1,6 +1,6 @@
 // Rendering: the background, lighting, every draw* function, the HUD and touch controls. Reads state.js; changes nothing in the game.
 // Split out of main.js in v1.24.1 with no behaviour change.
-import { fps, game, arena, ctx, settings, player, stats, books, hazards, enemies, rings, telegraphs, flashes, wingDef, viewScale, dpr, canvas, pickups, puddles, orbiterPositions, orbitRest, ORBIT_SCALE, cats, zaps, stamps, texts, uiK, touch, mouse, BOSS_TRANS, short, particles, isStory, UW, comboMult, spawnQueue, isSurvive, btnDash, btnShhh, UH, DEBUG, HITFX, PERF, LIGHTRES, stress } from './state.js';
+import { fps, game, arena, ctx, settings, player, courier, stats, books, hazards, enemies, rings, telegraphs, flashes, wingDef, viewScale, dpr, canvas, pickups, puddles, orbiterPositions, orbitRest, ORBIT_SCALE, cats, zaps, stamps, texts, uiK, touch, mouse, BOSS_TRANS, short, particles, isStory, UW, comboMult, spawnQueue, isSurvive, btnDash, btnShhh, UH, DEBUG, HITFX, PERF, LIGHTRES, stress } from './state.js';
 import { W, H, SAFE, CELL, COLS, ROWS, areaK, PORTRAIT } from './arena.js';
 import { tidePhase, TIDE } from './tide.js';
 import { planProps, drawProp } from './props.js';
@@ -12,6 +12,9 @@ import { isWaterType } from './water-enemies.js';
 import { shadowK, drawWorms, drawEnemy as drawArtEnemy, drawHarbourmaster, puddleSprite, PUDDLE_HALF } from './enemy-art.js';
 import { FX, fxDrawFloor, fxDrawWorld, fxDrawTop, fxInked, fxStreak } from './fx.js';
 import { PLAYER } from './palette.js';
+import { perfMark } from './perf.js';
+import { poseOf } from './courier-motion.js';
+import { drawCourier, drawCourierBelow, drawCourierAbove, courierGhost } from './courier-art.js';
 import { tethered, TETHER, PUDDLE, stampProgress, STAMP, stampWarn } from './editions.js';
 import { HM, wallPages } from './harbour.js';
 import { bannerAlpha } from './banner.js';
@@ -417,15 +420,19 @@ export function render() {
   drawTide();   // v1.30.0: flooded stone is a floor decal too
   for (const s of puddles) drawPuddle(s);   // floor decals: under every enemy, the player and the lighting (v1.22.0)
   if (FX) fxDrawFloor(ctx);
-  for (const e of enemies) { if (isWaterType(e.type)) continue; const k = shadowK(e); ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(e.x + 2, e.y + e.r * 0.8, e.r * 0.75 * k, e.r * 0.32 * k, 0, 0, TAU); ctx.fill(); }
-  drawWorms(ctx, enemies);
+  for (const e of enemies) { if (isWaterType(e.type)) continue; const k = shadowK(e, settings.motion); ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(e.x + 2, e.y + e.r * 0.8, e.r * 0.75 * k, e.r * 0.32 * k, 0, 0, TAU); ctx.fill(); }
+  const tE = PERF ? performance.now() : 0;
+  drawWorms(ctx, enemies, settings.motion);
   for (let i = enemies.length - 1; i >= 0; i--) drawEnemy(enemies[i]);
+  if (PERF) perfMark('enemies', performance.now() - tE);
   if (stats.ink || stats.chill || stats.staticChance) for (const e of enemies) if (e.inkT > 0 || e.chillT > 0 || e.frozenT > 0 || e.staticT > 0) { drawStatus(e); if (FX && e.inkT > 0) fxInked(ctx, e); }   // only runs with a status perk
   for (const b of books) { if (FX) fxStreak(ctx, b); drawThrownBook(b); }
   if (PERF) for (const b of stress.books) drawThrownBook(b);   // ?perf=1 stress (v1.28.2)
   if (game.state !== 'title' && game.state !== 'gameover' && !(game.state === 'dying' && game.deathT < 1.5)) {
     orbiterPositions().forEach((o, k) => { if (orbitRest[k] > 0) ctx.globalAlpha = 0.4; drawBook(o.x, o.y, o.a * 2, PLAYER.orbit, ORBIT_SCALE); ctx.globalAlpha = 1; });
+    const tP = PERF ? performance.now() : 0;
     drawPlayer();
+    if (PERF) perfMark('player', performance.now() - tP);
   }
   for (const c of cats) drawCat(c);
   if (game.boss && game.boss.harbour) drawHarbourTells(game.boss);
@@ -521,13 +528,12 @@ function drawBook(x, y, rot, color, scale) {
 }
 
 /** v1.25.0 dash trail: up to 3 fading thin teal outlines of the cardigan (alpha <= 0.35), drawn after the dark overlay so they show at phone size. Outline only, so an enemy under one stays visible. Off with reduced motion (nothing is pushed). */
-function drawDashTrail() {
-  const gs = touch.enabled ? 1.3 : 1;
-  ctx.strokeStyle = '#9be7dc'; ctx.lineWidth = 2.5;
+function drawDashTrail() {   // v1.31.0: up to 4 fading teal copies of the courier's silhouette
+  const gs = touch.enabled ? 1.3 : 1, g = courierGhost();
   for (const t of player.trail) {
-    ctx.globalAlpha = 0.35 * clamp(t.life / 0.15, 0, 1);
+    ctx.globalAlpha = 0.3 * clamp(t.life / 0.2, 0, 1);
     ctx.save(); ctx.translate(t.x, t.y); ctx.rotate(t.a); ctx.scale(gs, gs);
-    ctx.beginPath(); ctx.ellipse(0, 0, 10, 13, 0, 0, TAU); ctx.stroke();
+    ctx.drawImage(g, -g.half, -g.half, g.half * 2, g.half * 2);
     ctx.restore();
   }
   ctx.globalAlpha = 1;
@@ -551,66 +557,23 @@ function drawMotes() {
 }
 
 function drawPlayer() {
-  const p = player;
+  const p = player, pose = poseOf(courier, p.aim, settings.motion), gs = touch.enabled ? 1.3 : 1;
+  drawCourierBelow(ctx, courier);
   ctx.globalAlpha = p.inv > 0 && Math.floor(game.time * 18) % 2 ? 0.35 : 1;
-  ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.beginPath(); ctx.ellipse(p.x + 3, p.y + 10, 12, 5, 0, 0, TAU); ctx.fill();
+  const sk = pose.shadowK;
+  ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.beginPath(); ctx.ellipse(p.x + 3, p.y + 10, 12 * sk, 5 * sk, 0, 0, TAU); ctx.fill();
   if (p.nookOn) { ctx.strokeStyle = 'rgba(123,216,143,0.6)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p.x, p.y, p.r + 9 + Math.sin(game.time * 8) * 1.5, 0, TAU); ctx.stroke(); }
   // Ground ring: always find yourself, even in a crowded fight
-  const gs = touch.enabled ? 1.3 : 1;
   ctx.beginPath(); ctx.ellipse(p.x, p.y + 9 * gs, 18 * gs, 8 * gs, 0, 0, TAU);
   ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fill();
   ctx.strokeStyle = 'rgba(243,230,200,0.65)'; ctx.lineWidth = 2.5; ctx.stroke();   // v1.24.0: pale ring (was gold, which read like a pickup)
-  ctx.save(); ctx.translate(p.x, p.y + Math.sin(p.walk) * 1.2); ctx.rotate(p.aim);
-  if (touch.enabled) ctx.scale(1.3, 1.3);
-  const spr = courierSprite(studCount(game.kit), p.rapidT > 0);
-  ctx.drawImage(spr, -COURIER_HALF, -COURIER_HALF, COURIER_HALF * 2, COURIER_HALF * 2);
-  ctx.restore();
+  drawCourier(ctx, p, pose, studCount(game.kit), p.rapidT > 0, gs);
   ctx.save(); ctx.translate(p.x, p.y); if (touch.enabled) ctx.scale(1.3, 1.3); rim(13, 0.6); ctx.restore();
+  drawCourierAbove(ctx, courier, p, pose);
   ctx.globalAlpha = 1;
 }
 
 const OUTLINE = '#120a06';
-// ---- The Book Courier (v1.26.0): drawn once per (studs, coffee) facing +x, then rotated to the aim. No per-frame path building. ----
-const COURIER_HALF = 24, COURIER_SS = 3;   // 48 x 48 logical px, drawn at 3x so it stays sharp at phone scale
-const courierCache = new Map();
-export function courierSprite(studs, coffee) {
-  const key = studs + (coffee ? 'c' : '');
-  let c = courierCache.get(key);
-  if (c) return c;
-  c = document.createElement('canvas'); c.width = c.height = COURIER_HALF * 2 * COURIER_SS;
-  const g = c.getContext('2d'); g.scale(COURIER_SS, COURIER_SS); g.translate(COURIER_HALF, COURIER_HALF);
-  const jacket = coffee ? '#c69c6d' : '#2bb3a3', jacketEdge = coffee ? '#7a5a36' : '#13544c';
-  g.fillStyle = 'rgba(243,230,200,0.9)';   // v1.24.0: pale rim on the round body and head only, so the player is the brightest silhouette
-  g.beginPath(); g.ellipse(0, 0, 12.6, 15.6, 0, 0, TAU); g.fill();
-  g.fillStyle = '#1a0d10';   // one dark outline around the whole shape: body, satchel, cap and brim, arm and book
-  g.beginPath(); g.ellipse(0, 0, 11.2, 14.2, 0, 0, TAU); g.fill();
-  g.fillRect(-21.2, -9.2, 14.4, 18.4);
-  g.beginPath(); g.ellipse(10, 0, 4.8, 6.8, 0, 0, TAU); g.fill();
-  g.fillRect(2.8, 4.8, 16.4, 10.4);
-  // satchel on the back: brown body, lighter flap, dark edge; one gold stud per kit packed
-  g.fillStyle = '#8a5a2b'; g.fillRect(-19, -7, 12, 14);
-  g.fillStyle = '#a86f38'; g.fillRect(-19, -7, 6, 14);
-  g.strokeStyle = '#5a3818'; g.lineWidth = 1.2; g.strokeRect(-19, -7, 12, 14); g.beginPath(); g.moveTo(-13, -7); g.lineTo(-13, 7); g.stroke();
-  g.fillStyle = '#ffd54a';
-  for (let i = 0; i < studs; i++) { g.beginPath(); g.arc(-16, (i - (studs - 1) / 2) * 4.2, 1.5, 0, TAU); g.fill(); }
-  // jacket, then the strap across it
-  g.fillStyle = jacket; g.beginPath(); g.ellipse(0, 0, 10, 13, 0, 0, TAU); g.fill();
-  g.strokeStyle = jacketEdge; g.lineWidth = 2; g.stroke();
-  g.strokeStyle = '#5a3818'; g.lineWidth = 3; g.beginPath(); g.moveTo(-8, -9); g.lineTo(5, 9); g.stroke();
-  g.strokeStyle = '#8a5a2b'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(-8, -9); g.lineTo(5, 9); g.stroke();
-  // arm and the blue book in hand
-  g.fillStyle = jacket; g.fillRect(4, 7, 9, 5);
-  g.fillStyle = PLAYER.book; g.fillRect(11, 5, 7, 9);
-  g.fillStyle = 'rgba(255,255,255,0.35)'; g.fillRect(11, 5, 7, 1.5);
-  // head: skin (the face shows on the aim side), then the teal cap, and a dark brim with a gold trim pointing where you aim
-  g.fillStyle = '#f1c27d'; g.beginPath(); g.arc(2, 0, 7.6, 0, TAU); g.fill();
-  g.fillStyle = '#46d1be'; g.beginPath(); g.arc(-2, 0, 5.6, 0, TAU); g.fill();
-  g.strokeStyle = '#13544c'; g.lineWidth = 1; g.stroke();
-  g.fillStyle = '#0d3d37'; g.beginPath(); g.ellipse(10, 0, 3.4, 5.4, 0, 0, TAU); g.fill();
-  g.strokeStyle = '#ffd54a'; g.lineWidth = 1; g.beginPath(); g.ellipse(10, 0, 3.4, 5.4, 0, -1.2, 1.2); g.stroke();
-  g.fillStyle = '#ffd54a'; g.beginPath(); g.arc(-2.5, 0, 1.8, 0, TAU); g.fill();
-  return courierCache.set(key, c) && c;
-}
 /** Warm rim light on the upper-left edge (the lamps' side), in world orientation. */
 function rim(r, a = 0.55) {
   ctx.strokeStyle = `rgba(255,226,170,${a})`; ctx.lineWidth = 1.5;
