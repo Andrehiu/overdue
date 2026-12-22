@@ -26,8 +26,11 @@ export async function captureMoments(browser, device, url, dir, name) {
         await page.evaluate((ids) => document.querySelectorAll('#cards .card').forEach((c, n) => { if (n < 3) { c.dataset.perk = ids[n]; const q = c.querySelector('canvas'); if (q) delete q.dataset.still; } }), PERKS.slice(i, i + 3));
         await page.waitForTimeout(700);   // wait-ok: the loops run on the real clock
         const read = () => page.evaluate(() => [...document.querySelectorAll('#cards .card')].slice(0, 3).map((c) => {
-          const q = c.querySelector('canvas'), box = q?.getBoundingClientRect(), title = c.querySelector('strong').getBoundingClientRect(), card = c.getBoundingClientRect();
-          return { perk: c.dataset.perk, drawn: !!q && q.getContext('2d').getImageData(0, 0, q.width, q.height).data.some((v, k) => k % 4 === 3 && v > 0), clear: !!box && box.bottom <= title.top + 1, fits: card.right <= innerWidth && card.bottom <= innerHeight, pic: q?.toDataURL() };
+          const q = c.querySelector('canvas'), box = q?.getBoundingClientRect(), card = c.getBoundingClientRect(), wide = !!q?.dataset.wide;
+          // the wide window covers no text and stays inside the card; the small fallback stays above the card's name
+          const text = [...c.querySelectorAll('strong, .kw, .why, .gain, .hint, .lvl')].filter((e) => e.offsetHeight && e.textContent).map((e) => e.getBoundingClientRect());
+          const clear = !!box && (wide ? box.height >= 43 && box.bottom <= card.bottom && text.every((t) => box.bottom <= t.top + 1 || box.top >= t.bottom - 1) : box.bottom <= c.querySelector('strong').getBoundingClientRect().top + 1);
+          return { perk: c.dataset.perk, drawn: !!q && q.getContext('2d').getImageData(0, 0, q.width, q.height).data.some((v, k) => k % 4 === 3 && v > 0), clear, wide, tall: Math.round(box?.height || 0), fits: card.right <= innerWidth && card.bottom <= innerHeight, pic: q?.toDataURL() };
         }));
         const a = await read();
         await page.screenshot({ path: join(dir, `${name}-cards-${motion ? '' : 'still-'}${i / 3 + 1}.png`) });

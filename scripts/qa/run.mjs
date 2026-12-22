@@ -1921,7 +1921,7 @@ async function momentsFlow(name, device) {   // slow look moments: card loops, t
   const r = await captureMoments(browser, device, URL0.replace('?debug=1', ''), join(OUT, 'moments'), name);
   const bad = (list, ok) => list.filter((c) => !ok(c)).map((c) => c.perk);
   const c = r.cards?.list || [], st = r.still?.list || [];
-  record(area, 'each of the 12 card loops draws and moves, stays above the card name, and the cards still fit', c.length === 12 && !bad(c, (x) => x.drawn && x.moved && x.clear && x.fits).length, `failed: ${bad(c, (x) => x.drawn && x.moved && x.clear && x.fits).join(' ') || 'none'} · a frame of the loops: mean ${r.cards?.cost.mean.toFixed(2)} ms, worst ${r.cards?.cost.max.toFixed(1)} ms`);
+  record(area, 'each of the 12 card loops draws and moves, covers no text, and the cards still fit', c.length === 12 && !bad(c, (x) => x.drawn && x.moved && x.clear && x.fits).length, `failed: ${bad(c, (x) => x.drawn && x.moved && x.clear && x.fits).join(' ') || 'none'} · wide windows on ${c.filter((x) => x.wide).length}/12 of the cards dealt (the rest have under 44 px free) · a frame of the loops: mean ${r.cards?.cost.mean.toFixed(2)} ms, worst ${r.cards?.cost.max.toFixed(1)} ms`);
   record(area, 'reduced motion: every card shows one still picture', st.length === 12 && st.every((x) => x.drawn && !x.moved), bad(st, (x) => x.drawn && !x.moved).join(' '));
   record(area, '3/3: nothing moves for the moment, then the room starts', r.moment?.held < 0.05 && r.moment.later > 0.4, JSON.stringify(r.moment));
   record(area, '3/3: a tap skips it', r.skip?.then > 0.2, JSON.stringify(r.skip));
