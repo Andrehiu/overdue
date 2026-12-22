@@ -3,8 +3,8 @@
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
 **Shared branch:** `claude/books-200` @ d31dc0d (v1.37.0 + foundations + Cat, Janitor, Horror, Western and Conservatory rules + art: Horror, all 12 build looks, shelf, Sunken Stacks, all 4 librarians, Western, Conservatory, Clockwork)
-**Stages merged:** 8 of 17 (noise and instant Masterworks; refactor; perk looks and gold hearts, which also covers most of stage 11: the slow moments finish it; bookshelf and The Night Shift; the Sunken Stacks' water and Old Inkmaw). **Preview:** https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq (update this same page after each stage)
-**Owner's dashboard:** https://claude.ai/artifact/JY7B7d4EiqqAbJ6AmgCTPj. In the same turn as every change to this file, edit `docs/plans/progress.json` (statuses: done, building, next, later; set `updated`; newest 6 in `log`) and write it with ArtifactData: `set`, collection `data`, doc_id `progress`, `file_path`, `if_version` from a `get`. Never put names or personal details in it.
+**Stages merged:** 9 of 17 (1 to 8 and 11) (noise and instant Masterworks; refactor; perk looks and gold hearts, which also covers most of stage 11: the slow moments finish it; bookshelf and The Night Shift; the Sunken Stacks' water and Old Inkmaw). **Preview:** https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq (update this same page after each stage)
+**Owner's dashboard:** https://claude.ai/artifact/JY7B7d4EiqqAbJ6AmgCTPj. In the same turn as every change to this file, edit `docs/plans/progress.json` (statuses: done, building, next, later; set `updated`; newest 6 in `log`) and write it with `mcp__claude-artifacts__db_write_files` (slug 8e03381c-b4de-4789-9d6b-ada80467e536, op `set`, path `data/progress`, `ifVersion` from a `db_get`). Never put names or personal details in it.
 
 **Session limit: 5 until the 05:20 SGT usage reset on 23 Dec (owner, 23 Dec 00:28: "see how far you can get, use 2 more sessions"), then 4 again.** One is always the integration lane (stages in order); the others take art, rules or small fixes in their own files.
 
@@ -17,11 +17,9 @@
 | session_014kswNkq2XXCjA5udMMxF81 (Sonnet) | Codex creatures of books 3-6; two perk card fixes | `claude/books-s4-codex2` | 07:20 |
 
 ## Next three
-1. Review and merge 4B, 4A and 5 as they report (regenerate CODEMAP.md, tests plus replay), update the preview.
-2. After stage 5: ask the owner to compare the preview with the live game on their phone (engine decision), give a measured time estimate, and run the decision review in `docs/planner.md`.
-   Also then: the slow look moments (owner chose B, 23 Dec), `docs/handoffs/books-look-moments.md`, one Sonnet session.
-3. Then stages 16-17 (The Unwritten). Each new book branches from the one before it, because wing numbers follow on.
-- Correction: Mort Script (The Horror's boss) had art but no rules; the Horror session writes them. Before starting each later book, check that every figure in its art file has rules (`NO_RULES` in `src/fit/*`).
+1. Review and merge The Western, then Conservatory, then Clockwork (codex2 any time); update the preview each time.
+2. **As soon as a slot is free (after The Western): start The Unwritten**, handoff `docs/handoffs/books-s16-unwritten.md`, Sonnet, `source_revision` `claude/books-s14-clockwork`.
+3. Final test: 35 chapters by bot, testers, decision review, 2.0 notice on, then one "ship" question.
 
 ## Questions for the owner (work goes on with the default)
 - **Answered 22 Dec:** Dewey's level 3 hit = B, 3 birds in half the ring (being built on `claude/librarian-rules-2`).

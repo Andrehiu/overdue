@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-22T22:10:33Z",
- "headline": "Stages 1 to 8 are done and in the preview. Stages 9 to 15 are being built. Nothing new is live for players.",
+ "updated": "2026-12-22T22:11:19Z",
+ "headline": "Stages 1 to 8 and 11 are done and in the preview. Stages 9, 10 and 12 to 15 are being built. Nothing new is live for players.",
  "stages": [
   {
    "id": "s01",
@@ -68,7 +68,7 @@
    "id": "s11",
    "n": 11,
    "title": "New looks for the other 9 perks",
-   "status": "building"
+   "status": "done"
   },
   {
    "id": "s12",
@@ -98,7 +98,7 @@
    "id": "s16",
    "n": 16,
    "title": "The Unwritten, first half",
-   "status": "later"
+   "status": "next"
   },
   {
    "id": "s17",
