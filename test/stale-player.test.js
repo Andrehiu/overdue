@@ -29,3 +29,13 @@ test('every module-level object that holds the player is refreshed', () => {
   }
   assert.ok(found >= 6, `the scan found only ${found} captures`);
 });
+
+// The room's size changes from room to room too (arena.js `export let W, H`): a rules view made once must read them live.
+test('no module-level object keeps the room size it saw at load', () => {
+  for (const f of files) {
+    const src = readFileSync(new URL(f, SRC), 'utf8');
+    if (!/import \{[^}]*\bW\b[^}]*\} from '[./]*arena\.js'/.test(src)) continue;
+    const held = src.match(/^(?:export )?const \w+ = \{[^\n]*?(?<=[{,]\s*)[WH](?=\s*[,}])[^\n]*$/m);
+    assert.equal(held, null, `${f}: ${held?.[0]}`);
+  }
+});

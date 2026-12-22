@@ -29,7 +29,7 @@ export const PLANTS = {
   hog: { r: 15, walk: 55, roll: 280, trigger: 260, curl: 0.7, maxRoll: 2.4, maxBounces: 0, dizzy: 1.8, cooldown: 1.5, curled: 0.5, rolling: 0.35, knock: 320 },
   mantis: { r: 14, reach: 80, width: 30, trigger: 72, creep: 28, lie: 1, unfold: 0.65, strike: 0.2, fold: 0.7, flat: 0.5, twitchEvery: 2.4, twitch: 0.45 },
   boss: {
-    r: 34, lives: 3, bloom: 1.2, idle: 1.4, rest: 1, wither: 1.2, regrow: 6, lastRegrow: 9,
+    r: 34, lives: 3, react: 0.4, bloom: 1.2, idle: 1.4, rest: 1, wither: 1.2, regrow: 6, lastRegrow: 9,
     roots: 4, rootDist: 120, rootR: 14, rootHp: 0.04, weaken: 0.08,       // rootHp: share of base HP; weaken: next life's HP lost per cut root
     lastBloom: 0.25,                                                      // HP share if the last roots are left in the ground
     lash: { warn: 0.8, attack: 0.25, len: 240, width: 32 },
@@ -62,15 +62,18 @@ function enter(m, state, dur, ev) {
 const tick = (m, dt) => { m.t += dt; m.k = m.dur ? Math.min(1, m.t / m.dur) : 0; };
 const done = (m) => m.dur && m.t >= m.dur - 1e-9;
 
-/** One step along env.path (or straight) towards (x, y), stopping at shelves. */
+/** One step along env.path (or straight) towards (x, y). env.push(m, r), if given, slides it off shelves, walls and vines as every
+ *  walker is slid; without it (tests) it stops at shelves. */
 function walk(m, goal, speed, dt, env) {
   const d = dist(m, goal);
   if (d < 1) return false;
   let dir = env.path?.(m.x, m.y, goal.x, goal.y);
   if (!dir || (!dir.x && !dir.y)) dir = { x: (goal.x - m.x) / d, y: (goal.y - m.y) / d };
   const move = Math.min(speed * dt, d), nx = m.x + dir.x * move, ny = m.y + dir.y * move, r = Math.min(m.r, 12);
-  if (fits(env, nx, m.y, r)) m.x = nx;
-  if (fits(env, m.x, ny, r)) m.y = ny;
+  if (env.push) { m.x = nx; m.y = ny; env.push(m, m.r); } else {
+    if (fits(env, nx, m.y, r)) m.x = nx;
+    if (fits(env, m.x, ny, r)) m.y = ny;
+  }
   m.angle = Math.atan2(dir.y, dir.x);
   return true;
 }
@@ -143,9 +146,13 @@ export function stepPuff(m, dt, env) {
     return ev;
   }
   m.phase += dt;
-  const a = toward(m, p) + Math.sin(m.phase * 1.7) * c.wobble, nx = m.x + Math.cos(a) * c.speed * dt, ny = m.y + Math.sin(a) * c.speed * dt;
-  if (fits(env, nx, m.y, m.r)) m.x = nx;
-  if (fits(env, m.x, ny, m.r)) m.y = ny;
+  let a = toward(m, p) + Math.sin(m.phase * 1.7) * c.wobble, nx = m.x + Math.cos(a) * c.speed * dt, ny = m.y + Math.sin(a) * c.speed * dt;
+  const way = !fits(env, nx, ny, m.r) && env.path?.(m.x, m.y, p.x, p.y);   // a shelf in the way: go round it
+  if (way) { a = Math.atan2(way.y, way.x); nx = m.x + way.x * c.speed * dt; ny = m.y + way.y * c.speed * dt; }
+  if (env.slide) { m.x = nx; m.y = ny; env.slide(m, m.r); } else {
+    if (fits(env, nx, m.y, m.r)) m.x = nx;
+    if (fits(env, m.x, ny, m.r)) m.y = ny;
+  }
   m.angle = a;
   if (dist(m, p) <= m.r + p.r) {
     enter(m, 'warn', c.warn, ev);

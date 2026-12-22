@@ -9,10 +9,10 @@ import { figure, override } from './fit/common.js';
 import * as ART from './art/conservatory.js';
 import { game, player, arena, stats, enemies, books, cats, pickups, telegraphs, settings, sound, wingDef, isNoisy, tipSeen, markTip, orbiterPositions } from './state.js';
 import { isStatusSource } from './status.js';
-import { Rng, hashString } from './util.js';
+import { Rng, hashString, pushCircleOutOfRect } from './util.js';
 import { addMechanic } from './mechanics.js';
 import { addMonster } from './monsters.js';
-import { resetFlow, seek } from './nav.js';
+import { resetFlow, seek, collideWorld } from './nav.js';
 import { toast } from './screens.js';
 import { floatText, burst } from './effects.js';
 import { sim } from './sim.js';
@@ -29,7 +29,8 @@ const artEnv = () => { env2.time = game.time; env2.motion = settings.motion; env
 // ---------------------------------------------------------------- the four monsters
 const solid = (x, y) => x < 0 || y < 0 || x >= W || y >= H || isSolidPx(arena.solid, x, y);
 /** The rules' view of the room. free: shelves and walls only (a puff drifts over vines, a rolling hog breaks them). */
-const plantEnv = { player, W, H, free: (x, y) => !solid(x, y), friends: [],
+const plantEnv = { player, get W() { return W; }, get H() { return H; }, free: (x, y) => !solid(x, y), friends: [], push: (m, r) => { collideWorld(m, r); },
+  slide: (m, r) => { for (const q of arena.rects) pushCircleOutOfRect(m, r, q); m.x = Math.max(r, Math.min(W - r, m.x)); m.y = Math.max(r, Math.min(H - r, m.y)); },   // shelves only: pollen floats over vines
   path: (x, y) => { const s = seek({ x, y }); return { x: s.x, y: s.y }; } };
 /** Where an ambusher may lie: open floor, not on a closed cell, away from where you came in. */
 const lieEnv = () => ({ W, H, free: (x, y) => !solid(x, y) && !R.v.blocked[((y / CELL) | 0) * COLS + ((x / CELL) | 0)], start: { x: W / 2, y: H / 2 }, guards: pickups });
