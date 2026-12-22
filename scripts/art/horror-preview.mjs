@@ -130,7 +130,7 @@ function looksPage() {
 
 // ---------------------------------------------------------------- the pose page
 const CAST = [
-  { id: 'quiet', name: 'The Quiet One', r: 16, up: 46, cell: 170, h: 220, draw: H.drawQuietOne, tell: H.drawQuietTell, states: H.QUIET_STATES, say: 'Wanders, stops to listen, notices, hunts, warns, strikes. Never defeated, only driven back.' },
+  { id: 'quiet', name: 'The Quiet One', r: 16, up: 60, cell: 170, h: 220, draw: H.drawQuietOne, tell: H.drawQuietTell, states: H.QUIET_STATES, say: 'Wanders, stops to listen, notices, hunts, warns, strikes. Never defeated, only driven back.' },
   { id: 'squeaker', name: 'Squeaker', r: 10, up: 10, cell: 120, h: 110, draw: H.drawSqueaker, tell: H.drawSqueakerTell, states: H.SQUEAKER_STATES, say: 'Step on it or hit it and it tells on you.' },
   { id: 'arm', name: 'Long Arm', r: 11, up: 0, cell: 190, h: 110, dx: -60, draw: H.drawLongArm, tell: H.drawArmTell, states: H.ARM_STATES, say: 'Watch the gaps in the shelves for fingers.' },
   { id: 'whisper', name: 'Whisperer', r: 14, up: 22, cell: 140, h: 160, draw: H.drawWhisperer, tell: H.drawWhisperTell, states: H.WHISPER_STATES, say: 'The mouth The Quiet One lost. One bar, two bars, three bars, shout.' },
@@ -216,7 +216,7 @@ ${['A', 'B', 'C'].map((k, i) => `<section class="band${i % 2 ? '' : ' alt'}"><h2
 const sw = (id, t) => `<label class="sw"><input type="checkbox" id="${id}">${t}</label>`;
 const posesHtml = `${head('Horror cast preview', 'A moving preview of the art for The Horror, book 3 of the game Overdue: The Quiet One, Squeaker, Long Arm, Whisperer and Mort Script, each with a button for every pose, plus the lit room, book cover, spine and five chapter pictures.')}
 <style>.wide{overflow-x:auto;margin-top:14px}.wide canvas{max-width:none}.squint canvas{filter:blur(2.5px)}.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:2;background:var(--bg);padding-block:4px}.cast{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:18px;align-items:start;margin-top:14px}@media(max-width:820px){.cast{grid-template-columns:minmax(0,1fr)}}h3{font-weight:400;font-size:15px;color:var(--dim);margin:18px 0 0}</style>
-<div class="band"><h1>The Horror: the whole cast, moving</h1><p>Everything below is at real phone size unless it says bigger. Eyes, footprints, lamp sparks and warnings sit on top of the dark, so you can follow The Quiet One with the sound off.</p></div>
+<div class="band"><h1>The Horror: the whole cast, moving</h1><p>Everything below is at real phone size, except the single figures beside the pose buttons, which are 2.4 times bigger. Eyes, footprints, lamp sparks and warnings sit on top of the dark, so you can follow The Quiet One with the sound off.</p></div>
 <div class="band bar">${sw('still', 'Reduced motion')}${sw('dim', 'Poses in the dark')}${sw('left', 'Face left')}${sw('squint', 'Squint')}</div>
 <section class="band alt"><h2>In the room</h2>${sw('small', 'Small phone (667 x 331)')}${sw('lights', 'Lighting off')}<div class="wide"><canvas id="room"></canvas></div></section>
 ${CAST_HTML()}
