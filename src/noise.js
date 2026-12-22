@@ -8,7 +8,7 @@ export const NOISE = {
     { id: 'rowdy', name: 'Rowdy', at: 0.6, bonus: 1, color: '#ffd54a' },
     { id: 'riot', name: 'Riot', at: 0.88, bonus: 2, color: '#ffffff' },
   ],
-  perRoom: 0.7,        // noise from killing everything in a room's own spawn list (bigger enemies cost more, so they are louder)
+  perRoom: 0.5,        // noise from killing everything in a room's own spawn list (bigger enemies cost more, so they are louder)
   elite: 1.5,          // elites are this much louder
   fade: 0.01,          // noise lost per second of play
   hitKeep: 0.6,        // a hit keeps this share of the noise ...
