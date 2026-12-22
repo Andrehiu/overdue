@@ -21,9 +21,8 @@ Checks: fallback 11:47 SGT (trig_01YXBvPc7YhRZX9624frs9G4). Daily update to the 
 3. Wave 2 beside it: The Quiet One's hunting rules (Sonnet); bookshelf, torn pages and The Night Editor (Opus); Old Inkmaw and tide art (Opus).
 
 ## Questions for the owner (work goes on with the default)
-1. The Quiet One's look: A The Last Shift, B The Paper Shade, C The Ink Cloak. https://claude.ai/artifact/PoTAUKn1nbeScMRQkiLBXB Default being built: **A** (artist's and planner's pick).
-2. Ink, Zap and Crit looks: A Full costume, B Badges, C Pure strokes. https://claude.ai/artifact/TAqjZYoXHzpbQED6DwGV3h Default being built: **A** (artist's and planner's pick).
-- More art pages with three looks arrive during the day; default = the artist's pick after planner review.
+- None open. More art pages with three looks arrive as each art session starts; default = the artist's pick after planner review.
+- Answered 22 Dec: A for The Quiet One (The Last Shift) and A for Ink, Zap and Crit (Full costume).
 
 ## Notes for the next planner
 - Halfway review of noise found 2 HUD bugs (meter behind the boss title, 4-digit BANK clipped); coder says fixed in bb56e1d, not yet re-checked.
