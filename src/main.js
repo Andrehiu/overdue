@@ -42,6 +42,7 @@ import { quietRoom } from './mechanic-quiet-one.js';
 import './boss-mort.js';
 import { duelRoom } from './mechanic-duel.js';
 import './boss-pen.js';
+import { vineRoom } from './mechanic-vines.js';
 import { MONSTERS } from './monsters.js';
 import { walkGrid, wallRects, collideWorld, updateFlow, resetFlow, dropFlow } from './nav.js';
 import { setHazPat, radial } from './hazards.js';
@@ -334,6 +335,7 @@ function startRun(mode = 'endless', wing = 1, opts = {}) {
 function clearWorld() {
   fxClear();
   clearLooks();
+  mech.leave?.();
   setMechanic(null);
   for (const arr of [enemies, books, hazards, rings, telegraphs, pickups, particles, texts, flashes, cats, stamps, puddles]) arr.length = 0;
   for (const q of HITFX) q.on = false;
@@ -1873,6 +1875,7 @@ if (DEBUG) {
     unlockAll: () => { setProgress({ ...progress, unlocked: WINGS.length }); saveProgress(); },
 
     useMechanic: (hooks) => { addMechanic('qa', hooks); qaMechanic = 'qa'; }, setTide: (t) => { game.tideT = t; game.tidePh = tidePhase(t).phase; },   // QA: jump to a point of the tide cycle (v1.30.0)
+    get vineRoom() { return vineRoom(); },   // book 5: the vines (balance bot, QA)
     get duel() { return duelRoom(); },   // book 4: the duel and the monsters (balance bot, QA)
     get quietRoom() { return quietRoom(); },   // book 3: The Quiet One and the floor monsters (balance bot, QA)
     bossStripX0, render, god: () => { player.hp = 999; stats.maxHp = 999; },

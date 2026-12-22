@@ -128,6 +128,7 @@ export function buildBackground() {
       p += thick + (lean ? 3 : 0);
     }
     g.strokeStyle = theme.shelf.rim; g.lineWidth = 1.5; g.strokeRect(s.x + 0.75, s.y + 0.75, s.w - 1.5, s.h - 1.5);
+    mech.paintShelf?.(g, s);   // the room's mechanic may dress the shelf (the Conservatory's ivy)
   }
   // v1.25.0: brass wall sconces (were flat yellow discs that read as pickups). Pools and lighting are unchanged: only the fixture is drawn.
   for (const [x, y] of LAMPS) drawSconce(g, x, y, theme.lamp);
@@ -457,7 +458,7 @@ export function render() {
     ctx.fillRect(0, 0, W, H);
   }
   ctx.setTransform(s * uiK, 0, 0, s * uiK, 0, 0);   // HUD: drawn on the UW x UH canvas so it keeps its on-screen size
-  if (game.state === 'playing' || game.state === 'waveclear' || game.state === 'dying') { drawHUD(); mech.drawHud?.(ctx); }
+  if (game.state === 'playing' || game.state === 'waveclear' || game.state === 'dying') { drawHUD(); mech.drawHud?.(ctx, safeLeftHud() + 8, 70 * heartScale() + 8); }
   ctx.setTransform(s, 0, 0, s, 0, 0);               // sticks and crosshair follow the finger in world coordinates (sizes scaled by uiK)
   if (touch.enabled && touch.moveId !== null) drawStick();
   if (aimStickShown()) drawAimStick();
