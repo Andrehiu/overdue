@@ -12,7 +12,7 @@
 Lanes side by side since 23 Dec 00:25 (planner decision: art and rules are done, so each lane owns its own files; the table in each handoff says which). Merge order: 7, 9, 12, 14 (look moments whenever ready). If merges are painless, run books 3, 4 and 5 the same way.
 | Session | Task | Branch | Budget ends (SGT) |
 |---|---|---|---|
-| SESSION14 (Sonnet) | Stages 14-15: The Clockwork Archive (built on the Conservatory branch) | `claude/books-s14-clockwork` | 08:10 |
+| session_014kswNijpwNWKw5GCtQo2MK (Sonnet) | Stages 14-15: The Clockwork Archive (built on the Conservatory branch) | `claude/books-s14-clockwork` | 08:10 |
 | session_014kswNhJRhG613LQZo1tS3j (Sonnet) | Stage 11: slow look moments (`books-look-moments.md`), then the Archivist luring check | `claude/books-look-moments` | 05:10 |
 | session_014kswNjQ17EoPVpcm8kcCLX (Sonnet) | Stages 7-8: The Horror, all five chapters, Mort Script's rules | `claude/books-s7-horror` | 05:05 |
 | session_014kswNm9BRjsg24PANjQ3J6 (Sonnet) | Stages 9-10: The Western, duel, The Fastest Pen (built on the Horror branch) | `claude/books-s9-western` | 07:00 |
@@ -65,7 +65,7 @@ Checks: fallback 03:55, resume after the reset 05:25 (trig_01SZo1Yc7UCpCRNK7LiLu
 - **Stage 3, perk looks and gold hearts** (`claude/books-s3` c4f70b4, CI green, full QA passed). Tests 672/672 after merge, replay of 76 rooms identical.
 
 ## Notes for the next planner
-- Codex by book merged 23 Dec 03:36 (717d36b → d80a218). Session session_014kswNkq2XXCjA5udMMxF81 adds the creatures of books 3 to 6 and counts already-met creatures (small, `claude/books-s4-codex2`, not counted as a full session).
+- Codex by book merged 23 Dec 03:36 (717d36b → d80a218). Session session_014kswNkq2XXCjA5udMMxF81 adds the creatures of books 3 to 6 and counts already-met creatures (small, `claude/books-s4-codex2`; ON HOLD until a slot is free, message it to start: limit is 5).
 - **Finale rule:** The Western adds a measured `mechanic` factor (2 at most) to the finale-against-finale check only; the proof is the bot's clear rate.
 - **Stage 5 merged 23 Dec 02:58** (0374466 → books-200 6d549c6, v1.36.0): 690 tests; replay changes only wings 11, 13, 15, 17, 18. Same bot, old against new: 45/50/90/68/63 → 60/48/83/78/63%. Wing 18's boss room draws about 14% slower than before (12.4 → 14.1 ms, throttled, first run) and holds about 52 MB more: watch on the owner's phone. `src/mechanic-tide.js` and `src/tide.js` are unused now. Replay baseline is 6d549c6.
 - **Owner asked 23 Dec 03:00** to compare preview and live game on their phone (engine decision). Not blocking.
