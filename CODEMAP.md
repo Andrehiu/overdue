@@ -49,7 +49,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/flowfield.js` | 114 | Dijkstra flow field: one search from the player gives every enemy a path around the shelves. |
 | `src/fx.js` | 134 | Effects pass prototype (v1.28.0, behind ?fx=new): signature looks for Bouncy Bookmark, Spine Breaker and Leaky Pen that grow with |
 | `src/harbour.js` | 149 | The Harbourmaster (v1.17.0): the wing-15 boss. A huge folded-paper flagship that sails in two water channels along the top and bottom walls. |
-| `src/horror-enemies.js` | 100 | The Horror's three small monsters (book 3): Squeaker, Long Arm and Whisperer. Their noise is what calls The Quiet One. |
+| `src/horror-enemies.js` | 121 | The Horror's three small monsters (book 3): Squeaker, Long Arm and Whisperer. Their noise is what calls The Quiet One. |
 | `src/kits.js` | 88 | The Book Bag (v1.18.0): permanent kits bought with fines, packed before a run. Pure module (no DOM), unit-tested. |
 | `src/main.js` | 2576 | OVERDUE! — Night Shift at the Meme Library |
 | `src/meta.js` | 143 | Late fees: permanent progression between runs. Pure module (no DOM) so it is unit-tested. |
@@ -58,7 +58,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/perf.js` | 78 | Phone performance meter (v1.28.2, URL only: ?perf=1). Imported by main.js but every export is a no-op unless state.js says PERF. |
 | `src/perfmath.js` | 22 | Phone performance meter maths (v1.28.2, ?perf=1). Pure (no DOM), unit-tested in test/perfmath.test.js. |
 | `src/props.js` | 61 | Floor props (v1.26.0): a few dark, desaturated book piles, carts and chairs baked into the cached background. |
-| `src/quiet-one.js` | 291 | The Quiet One (book 3, The Horror): a former librarian with no mouth who hunts by sound and can't be killed. |
+| `src/quiet-one.js` | 305 | The Quiet One (book 3, The Horror): a former librarian with no mouth who hunts by sound and can't be killed. |
 | `src/render.js` | 1077 | Rendering: the background, lighting, every draw* function, the HUD and touch controls. Reads state.js; changes nothing in the game. |
 | `src/runlog.js` | 105 | Run log (v1.14.0): one compact record per finished run, kept on this phone, plus the "Share stats" code. |
 | `src/screens.js` | 559 | DOM screens: menus, settings, Renovations shop, story map, backup codes, leaderboard, game over. |
@@ -90,7 +90,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/falloff.test.js` | 31 |  |
 | `test/game-logic.test.js` | 648 | Unit tests for the game's pure, DOM-free modules (ES modules loaded via dynamic import). |
 | `test/harbour.test.js` | 120 | The Harbourmaster (v1.17.0): the harbour room and the boss's timers. Pure rules, deterministic with a seeded Rng. |
-| `test/horror-enemies.test.js` | 87 | The Horror's three small monsters: Squeaker, Long Arm, Whisperer. |
+| `test/horror-enemies.test.js` | 110 | The Horror's three small monsters: Squeaker, Long Arm, Whisperer. |
 | `test/new-perks.test.js` | 113 | v1.15.0 part B: Margin Notes, Last Chapter, Library Cat, Crossfire, plus the "What's new" card and NEW badges. Pure rules, no DOM. |
 | `test/newplayer.test.js` | 87 | New-player help (v1.13.0): menu unlock rules from saves, the guided-room flag, the Survive room table. Pure rules, no DOM. |
 | `test/owned-bias.test.js` | 34 | v1.27.1 Masterwork reach: owned perks below max are offered more often. Pure rules, no DOM. |
@@ -98,7 +98,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/privacy-scan.test.js` | 39 |  |
 | `test/qa-stats.test.js` | 18 |  |
 | `test/qa-timing.test.js` | 29 | Ratchet: scripts/qa/run.mjs may not gain fixed-time waits. Fixed waits made QA flaky in v1.21.0, v1.21.2, v1.23.0 and v1.23.1 |
-| `test/quiet-one.test.js` | 280 | The Quiet One: state machine, fairness, lure, off switch, and simulated players on real story rooms. |
+| `test/quiet-one.test.js` | 298 | The Quiet One: state machine, fairness, lure, off switch, and simulated players on real story rooms. |
 | `test/readability.test.js` | 44 | v1.24.0 readability: enemies must be brighter than the floor they stand on (value hierarchy), every wing floor stays distinct, planks are flatter. |
 | `test/rooms.test.js` | 69 | Rooms +20% (v1.14.0): story grids are bigger, endless keeps the legacy grid, every shape stays valid at the new sizes. |
 | `test/runlog.test.js` | 70 | Run log (v1.14.0): record build, ring buffer, Share stats code. Pure rules, no DOM. |
@@ -190,7 +190,7 @@ HM:5 · laneYs:27 · channelYs:28 · newHarbour:30 · harbourPhase:37 · planWal
 
 ## src/horror-enemies.js
 
-SQUEAKER:8 · LONG_ARM:9 · WHISPERER:10 · to:12 · newSqueaker:15 · squeakerStep:18 · newLongArm:36 · longArmHittable:38 · reachDistance:41 · longArmStep:47 · longArmSpots:63 · newWhisperer:78 · whispererStep:83
+SQUEAKER:9 · LONG_ARM:10 · WHISPERER:11 · to:14 · progress:18 · base:19 · newSqueaker:22 · squeakerStep:25 · newLongArm:44 · longArmHittable:46 · inGrab:49 · longArmStep:56 · longArmSpots:74 · newWhisperer:89 · whispererStep:94
 
 ## src/kits.js
 
@@ -238,7 +238,7 @@ PROP_KINDS:5 · planProps:13 · drawProp:45
 
 ## src/quiet-one.js
 
-QUIET:14 · SOUND:41 · STATES:43 · MOVING:44 · noiseTier:46 · speedFor:48 · hearRange:52 · dist:54 · nearDoor:55 · pickSpot:58 · newQuietOne:71 · enter:80 · flicker:85 · flickerPath:92 · startRush:102 · listenFor:109 · hear:120 · walk:139 · unstick:157 · strike:164 · step:176 · makePath:267
+QUIET:14 · SOUND:42 · QUIET_STATES:45 · MOVING:46 · noiseTier:48 · speedFor:50 · hearRange:54 · dist:56 · nearDoor:57 · inWedge:60 · lampCloseness:67 · pickSpot:70 · newQuietOne:83 · enter:92 · flicker:97 · flickerPath:104 · startRush:114 · listenFor:121 · hear:132 · walk:151 · unstick:169 · strike:176 · step:188 · makePath:281
 
 ## src/render.js
 
@@ -536,13 +536,15 @@ ENEMY_TYPES:5 · isBossWave:16 · baseBudget:19 · waveBudget:21 · composeWave:
 
 ## test/horror-enemies.test.js
 
-- 11: Squeaker: lies still, twitches when close, calms down if you back off
-- 18: Squeaker: stepped on or hit, it warns, squeals, runs down
-- 31: Long Arm: fingers, warning, then one grab along a straight line
-- 45: Long Arm: a side-step avoids the grab, and a hit sends it back
-- 57: Long Arm spots are shelf faces with a clear line in front
-- 68: Whisperer: fills in 3 steps, warns, shouts, rests, starts again
-- 82: Whisperer: same seed, same drift
+- 14: radii match the art
+- 18: Squeaker: lies still, rattles when close, calms down if you back off
+- 25: Squeaker: stepped on or hit, it warns, squeals, runs down and breaks
+- 38: Long Arm: warns at least 0.6 s with k running 0 to 1, then one grab
+- 50: Long Arm: the grab area is the drawn strip; a side-step avoids it; a hit sends it back
+- 67: Long Arm spots are shelf faces with a clear line in front
+- 78: Whisperer: fills in 3 steps, shouts, goes quiet, starts again
+- 93: Whisperer: a hit only makes it flinch; defeat stops the shout
+- 105: Whisperer: same seed, same drift
 
 ## test/new-perks.test.js
 
@@ -604,23 +606,25 @@ ENEMY_TYPES:5 · isBossWave:16 · baseBudget:19 · waveBudget:21 · composeWave:
 
 ## test/quiet-one.test.js
 
-- 37: each state change: a clear sound goes notice, hunt, warn, strike, lose, wander
-- 44: a faint sound goes listen first; too far away is not heard
-- 54: quiet sounds are looked into but never struck
-- 62: it goes to where the sound was, not to the player, and the strike lands where it aimed
-- 73: warning lasts at least 0.6 s, one strike is one normal hit, then it backs off
-- 89: slower than the player at every noise tier, including Riot
-- 100: noise raises hearing and speed; noiseEffect false ignores the meter
-- 110: SHHH! resets the meter and it rushes to the old spot, from any distance
-- 123: SHHH! during a back-off is remembered and rushed afterwards
-- 134: lure: the strike hits everything in reach for heavy damage, the boss included
-- 142: books push it back briefly and can\
-- 150: a push cancels a warning, and it can\
-- 161: appears at a safe distance and never wanders to a door
-- 171: never stuck for more than 3 s, even with a path function that leads nowhere
-- 189: footprints, lamp flickers and the alert number
-- 203: same seed, same run
-- 269: quiet play is not found in 60 s on 20 real rooms; simulated players over 100 rooms each
+- 38: state names, radius and footprint match the art
+- 44: the strike is a wedge in front of it
+- 50: each state change: a clear sound goes notice, hunt, warn, strike, lose, wander
+- 57: a faint sound goes listen first; too far away is not heard
+- 67: quiet sounds are looked into but never struck
+- 75: it goes to where the sound was, not to the player, and the strike lands where it aimed
+- 86: warning lasts at least 0.6 s, one strike is one normal hit, then it backs off
+- 102: slower than the player at every noise tier, including Riot
+- 113: noise raises hearing and speed; noiseEffect false ignores the meter
+- 123: SHHH! resets the meter and it rushes to the old spot, from any distance
+- 136: SHHH! during a back-off is remembered and rushed afterwards
+- 147: lure: the strike hits everything in reach for heavy damage, the boss included
+- 155: books push it back briefly and can\
+- 163: a push cancels a warning, and it can\
+- 174: appears at a safe distance and never wanders to a door
+- 184: never stuck for more than 3 s, even with a path function that leads nowhere
+- 202: footprints, lamp flickers and the alert number
+- 217: same seed, same run
+- 286: quiet play is not found in 60 s on 20 real rooms; simulated players over 100 rooms each
 
 ## test/readability.test.js
 

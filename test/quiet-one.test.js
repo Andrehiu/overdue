@@ -3,7 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as A from '../src/arena.js';
 import { Rng } from '../src/util.js';
-import { QUIET, SOUND, STATES, step, newQuietOne, makePath, speedFor, noiseTier, hearRange } from '../src/quiet-one.js';
+import { QUIET, SOUND, QUIET_STATES, step, newQuietOne, makePath, speedFor, noiseTier, hearRange, inWedge } from '../src/quiet-one.js';
+import * as ART from '../src/art/horror.js';
 
 const DT = 1 / 30;
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -34,11 +35,23 @@ function until(q, env, done, max = 30) {
 }
 const is = (s) => (ev) => ev.some((e) => e.type === 'state' && e.to === s);
 
+test('state names, radius and footprint match the art', () => {
+  assert.deepEqual(QUIET_STATES, ART.QUIET_STATES);
+  assert.equal(QUIET.r, 16);
+  assert.deepEqual([QUIET.wedge.len, QUIET.wedge.half, QUIET.print.step, QUIET.print.life, QUIET.flicker.r], [74, 0.6, 26, 5, 320]);
+});
+
+test('the strike is a wedge in front of it', () => {
+  const q = { x: 0, y: 0 }, p = (x, y) => ({ x, y, r: 10 });
+  assert.ok(inWedge(q, 0, p(60, 0)) && inWedge(q, 0, p(50, 30)));
+  assert.ok(!inWedge(q, 0, p(-60, 0)) && !inWedge(q, 0, p(0, 60)) && !inWedge(q, 0, p(95, 0)));
+});
+
 test('each state change: a clear sound goes notice, hunt, warn, strike, lose, wander', () => {
   const env = open(), q = place(env, 100, 100);
   env.sounds = [snd(260, 100, 'kill')];
   const r = until(q, env, is('wander'));
-  assert.deepEqual(r.ev.filter((e) => e.type === 'state').map((e) => e.to), ['notice', 'hunt', 'warn', 'strike', 'lose', 'wander']);
+  assert.deepEqual(r.ev.filter((e) => e.type === 'state').map((e) => e.to), ['notice', 'hunt', 'reach', 'strike', 'lost', 'wander']);
 });
 
 test('a faint sound goes listen first; too far away is not heard', () => {
@@ -62,26 +75,26 @@ test('quiet sounds are looked into but never struck', () => {
 test('it goes to where the sound was, not to the player, and the strike lands where it aimed', () => {
   const env = open({ player: { x: 320, y: 100, r: 11 } }), q = place(env, 100, 100);
   env.sounds = [snd(300, 100, 'kill')];
-  until(q, env, is('warn'));
+  until(q, env, is('reach'));
   env.player = { x: 300, y: 250, r: 11 };   // side-step during the warning
   const r = until(q, env, is('strike'));
   const s = r.ev.find((e) => e.type === 'strike');
-  assert.deepEqual([s.x, s.y], [300, 100]);
+  assert.ok(dist(s, { x: 300, y: 100 }) <= QUIET.arrive && Math.abs(s.angle) < 0.01, 'aimed at the sound');
   assert.ok(!r.ev.some((e) => e.type === 'hit'));
 });
 
 test('warning lasts at least 0.6 s, one strike is one normal hit, then it backs off', () => {
   const env = open({ player: { x: 300, y: 100, r: 11 } }), q = place(env, 100, 100);
   env.sounds = [snd(300, 100, 'kill')];
-  until(q, env, is('warn'));
+  until(q, env, is('reach'));
   const r = until(q, env, is('strike'));
   assert.ok(r.t >= 0.6, `warned ${r.t.toFixed(2)}s`);
   const hits = r.ev.filter((e) => e.type === 'hit');
   assert.equal(hits.length, 1); assert.equal(hits[0].damage, 1);
-  until(q, env, is('lose'));
+  until(q, env, is('lost'));
   const back = [];
-  for (let t = 0; t < QUIET.lose - 0.1; t += DT) { env.sounds = [snd(q.x, q.y, 'kill')]; back.push(...step(q, DT, env)); }
-  assert.equal(q.state, 'lose', 'deaf to new kills while it backs off');
+  for (let t = 0; t < QUIET.lost - 0.1; t += DT) { env.sounds = [snd(q.x, q.y, 'kill')]; back.push(...step(q, DT, env)); }
+  assert.equal(q.state, 'lost', 'deaf to new kills while it backs off');
   assert.ok(!back.some((e) => e.type === 'strike'));
   assert.ok(dist(q, { x: 300, y: 100 }) > 150, 'it moved away');
 });
@@ -116,17 +129,17 @@ test('SHHH! resets the meter and it rushes to the old spot, from any distance', 
   env.sounds = []; env.player = { x: 200, y: 450, r: 11 };   // bank, then move
   const r = until(q, env, is('strike'));
   const s = r.ev.find((e) => e.type === 'strike');
-  assert.deepEqual([s.x, s.y], [850, 450]);
+  assert.ok(dist(s, { x: 850, y: 450 }) <= QUIET.arrive && inWedge(s, s.angle, { x: 850, y: 450, r: 1 }));
   assert.ok(!r.ev.some((e) => e.type === 'hit'));
 });
 
 test('SHHH! during a back-off is remembered and rushed afterwards', () => {
   const env = open(), q = place(env, 100, 100);
   env.sounds = [snd(150, 100, 'kill')];
-  until(q, env, is('lose'));
+  until(q, env, is('lost'));
   env.sounds = [snd(700, 300, 'shhh')];
   step(q, DT, env); env.sounds = [];
-  assert.equal(q.state, 'lose');
+  assert.equal(q.state, 'lost');
   until(q, env, is('rush'));
   assert.deepEqual([q.target.x, q.target.y], [700, 300]);
 });
@@ -150,7 +163,7 @@ test('books push it back briefly and can\'t be chained', () => {
 test('a push cancels a warning, and it can\'t interrupt a strike', () => {
   const env = open(), q = place(env, 100, 100);
   env.sounds = [snd(150, 100, 'kill')];
-  until(q, env, is('warn'));
+  until(q, env, is('reach'));
   env.bookHits = [{ dx: -1, dy: 0 }];
   const ev = step(q, DT, env); env.bookHits = [];
   assert.equal(q.state, 'driven');
@@ -178,24 +191,25 @@ test('never stuck for more than 3 s, even with a path function that leads nowher
     for (let n = 0; n < 2400; n++) {
       env.sounds = rng.chance(0.01) ? [snd(rng.float(0, env.W), rng.float(0, env.H), 'kill')] : [];
       step(q, DT, env);
-      const moving = ['wander', 'hunt', 'lose', 'rush'].includes(q.state);
+      const moving = ['wander', 'hunt', 'lost', 'rush'].includes(q.state);
       if (!moving || dist(q, anchor) > QUIET.stuckMove) { anchor = { x: q.x, y: q.y }; still = 0; } else worst = Math.max(worst, still += DT);
-      assert.ok(q.x >= 0 && q.y >= 0 && q.x <= env.W && q.y <= env.H && STATES.includes(q.state));
+      assert.ok(q.x >= 0 && q.y >= 0 && q.x <= env.W && q.y <= env.H && QUIET_STATES.includes(q.state));
     }
     assert.ok(worst <= 3, `room ${i}: stuck ${worst.toFixed(1)}s`);
   }
 });
 
 test('footprints, lamp flickers and the alert number', () => {
-  const env = open({ lamps: [{ x: 300, y: 100 }, { x: 600, y: 100 }, { x: 100, y: 500 }], reduced: { motion: true } }), q = place(env, 100, 100);
+  const env = open({ lamps: [{ x: 300, y: 100 }, { x: 600, y: 100 }, { x: 100, y: 540 }], reduced: { motion: true } }), q = place(env, 100, 100);
   env.sounds = [snd(650, 100, 'shout')];
   const calm = q.alert;
-  const r = until(q, env, is('warn'));
+  const r = until(q, env, is('reach'));
   const lamps = r.ev.filter((e) => e.type === 'flicker');
-  assert.deepEqual(lamps.map((e) => e.lamp), [0, 1], 'the lamps on its path, not the one off it');
+  assert.deepEqual([...new Set(lamps.map((e) => e.lamp))].sort(), [0, 1], 'the lamps on its path, not the far one');
   assert.ok(lamps[1].in > lamps[0].in && lamps[0].steady);
   const prints = r.ev.filter((e) => e.type === 'footprint');
-  assert.ok(prints.length > 5 && Math.abs(prints[0].angle) < 0.01);
+  assert.ok(prints.length > 5 && Math.abs(prints[0].angle) < 0.01 && prints[0].side === -prints[1].side);
+  assert.ok(lamps.every((l) => l.k > 0 && l.k <= 1) && q.prints.every((p) => p.k >= 0 && p.k <= 1));
   assert.ok(q.prints.every((p) => p.age <= QUIET.print.life) && q.prints.length <= QUIET.print.max);
   assert.ok(q.alert > calm && q.alert <= 1);
 });
@@ -221,6 +235,7 @@ const PLAYERS = {
   careless: { walk: 150, stepEvery: 0.4, killEvery: 2.5, killDist: [40, 160], dashEvery: 3, shhhEvery: 15, noise: 0.45, react: null },
   'careless, dodges': { walk: 150, stepEvery: 0.4, killEvery: 2.5, killDist: [40, 160], dashEvery: 3, shhhEvery: 15, noise: 0.45, react: 0.3 },
   loud: { walk: 190, stepEvery: 0.3, killEvery: 0.7, killDist: [30, 120], dashEvery: 2, shhhEvery: 20, noise: 0.95, react: null },
+  'loud, stands still': { walk: 0, stepEvery: 0.3, killEvery: 0.7, killDist: [30, 120], dashEvery: 2, shhhEvery: 20, noise: 0.95, react: null },
   'loud, dodges': { walk: 190, stepEvery: 0.3, killEvery: 0.7, killDist: [30, 120], dashEvery: 2, shhhEvery: 20, noise: 0.95, react: 0.3 },
 };
 
@@ -234,8 +249,10 @@ function play(cfg, seed, seconds = 60) {
     let dir = env.path(p.x, p.y, goal.x, goal.y) || { x: (goal.x - p.x) / (dist(p, goal) || 1), y: (goal.y - p.y) / (dist(p, goal) || 1) };
     let speed = cfg.walk;
     if (dodge && t >= dodge.at) {
-      const d = dist(p, dodge) || 1;
-      if (d < QUIET.strikeR + 25) { dir = d > 1 ? { x: (p.x - dodge.x) / d, y: (p.y - dodge.y) / d } : { x: 1, y: 0 }; speed = 210; } else speed = 0;
+      if (inWedge(dodge, dodge.angle, p, 1.2)) {
+        const side = Math.sin(Math.atan2(p.y - dodge.y, p.x - dodge.x) - dodge.angle) >= 0 ? 1 : -1;
+        dir = { x: -Math.sin(dodge.angle) * side, y: Math.cos(dodge.angle) * side }; speed = 210;
+      } else speed = 0;
     }
     p.x = Math.min(env.W - 11, Math.max(11, p.x + dir.x * speed * DT)); p.y = Math.min(env.H - 11, Math.max(11, p.y + dir.y * speed * DT));
     const sounds = [];
@@ -248,11 +265,11 @@ function play(cfg, seed, seconds = 60) {
     if (due(cfg.shhhEvery)) sounds.push(snd(p.x, p.y, 'shhh'));
     env.sounds = sounds; env.noise = cfg.noise;
     for (const e of step(q, DT, env)) {
-      if (e.type === 'warn') { warns++; if (cfg.react != null) dodge = { x: e.x, y: e.y, at: t + cfg.react }; }
+      if (e.type === 'warn') { warns++; if (cfg.react != null) dodge = { x: e.x, y: e.y, angle: e.angle, at: t + cfg.react }; }
       if (e.type === 'strike') { dodge = null; if (dist(e, p) <= FOUND) found = true; }
       if (e.type === 'hit' && e.target === 'player') hits++;
     }
-    if (q.state !== 'warn' && q.state !== 'strike') dodge = null;
+    if (q.state !== 'reach' && q.state !== 'strike') dodge = null;
   }
   return { hits, warns, found };
 }
@@ -274,6 +291,7 @@ test('quiet play is not found in 60 s on 20 real rooms; simulated players over 1
   t.diagnostic(`quiet, 20 seeds: ${JSON.stringify(q20)}`);
   assert.equal(q20['rooms found %'], 0); assert.equal(q20['hits/min'], 0);
   assert.ok(by.loud['rooms found %'] >= 75, `a loud room is found (${by.loud['rooms found %']}%)`);
-  assert.ok(by.loud['hits/min'] >= 0.4, `standing your ground costs hits (${by.loud['hits/min']}/min)`);
+  assert.ok(by['loud, stands still']['hits/min'] >= 0.8, `standing your ground costs hits (${by['loud, stands still']['hits/min']}/min)`);
+  assert.ok(by.loud['hits/min'] > 0, 'walking while loud is not safe');
   assert.ok(by['loud, dodges']['hits/min'] < by.loud['hits/min'] / 2, 'the warning is enough to get out');
 });
