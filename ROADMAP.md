@@ -64,6 +64,7 @@ Coder sessions are tagged `overdue-coder` and titled `Overdue · v<version> <top
 ## Decisions (newest first)
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-22 | The Ghostwriter is drawn at 75% size, and all its attacks must be dodgeable. | Owner |
 | 2026-12-22 | Up to 4 sessions at once again. Dewey's level 3 hit gets smaller: 3 birds in half the ring. | Owner |
 | 2026-12-22 | Five chapters per book, 9 rooms per chapter in books 3 to 7. No new drawing engine now: books first, plus same-look speed-ups that keep every effect. | Owner |
 | 2026-12-22 | Same-look speed work is part of 2.0 (live game slows slightly at peak on the owner's phone); no graphics lost. Brief: `docs/plans/books-speed.md`. Platform rewrite assessed: planner advises against. | Owner |

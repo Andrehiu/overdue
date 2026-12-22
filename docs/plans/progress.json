@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-22T13:04:50Z",
+ "updated": "2026-12-22T13:14:59Z",
  "headline": "Four sessions at work: speed, the last book’s art and rules, and the bosses of books 1 and 2. Nothing new is live for players.",
  "stages": [
   {
@@ -182,14 +182,14 @@
   {
    "order": 2,
    "task": "The Unwritten’s art",
-   "latest": "Merged; now matching the boss to its rules",
-   "note": "Has until 21:55"
+   "latest": "Making the last boss smaller and its warnings clearer",
+   "note": "Has until 22:15"
   },
   {
    "order": 3,
    "task": "The Unwritten’s rules",
-   "latest": "Merged; now tuning how hard it is",
-   "note": "Has until 22:05"
+   "latest": "Making sure every attack can be dodged, and tuning",
+   "note": "Has until 22:35"
   },
   {
    "order": 4,
@@ -226,22 +226,15 @@
  ],
  "asks": [
   {
-   "id": "a4",
-   "order": 1,
-   "title": "How big should The Ghostwriter be?",
-   "detail": "A as now, B three quarters (my pick), C smaller. I go with B unless you say otherwise.",
-   "link": ""
-  },
-  {
    "id": "a1",
-   "order": 2,
+   "order": 1,
    "title": "Looks for the Archivist and the Deputy",
    "link": "https://claude.ai/artifact/LpGABkm42ADpd1DXtJJh28",
    "detail": "Default: A for both, The Night Reader and The Good Hat. Both are drawn; another letter means a redraw."
   },
   {
    "id": "a2",
-   "order": 3,
+   "order": 2,
    "title": "How do the duel’s quick shots feel?",
    "link": "https://claude.ai/artifact/WWcuSiBsP3mTP26t1oh9hp",
    "detail": "Right, too fast or too slow. Default: keep the speed as it is."
