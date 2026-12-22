@@ -89,6 +89,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/harbour.test.js` | 120 | The Harbourmaster (v1.17.0): the harbour room and the boss's timers. Pure rules, deterministic with a seeded Rng. |
 | `test/new-perks.test.js` | 113 | v1.15.0 part B: Margin Notes, Last Chapter, Library Cat, Crossfire, plus the "What's new" card and NEW badges. Pure rules, no DOM. |
 | `test/newplayer.test.js` | 87 | New-player help (v1.13.0): menu unlock rules from saves, the guided-room flag, the Survive room table. Pure rules, no DOM. |
+| `test/night-editor.test.js` | 45 | The Night Editor art (src/art/night-editor.js): every draw function runs for every state on a stub canvas, and stays inside its draw budget. |
 | `test/owned-bias.test.js` | 34 | v1.27.1 Masterwork reach: owned perks below max are offered more often. Pure rules, no DOM. |
 | `test/perfmath.test.js` | 35 | v1.28.2 phone performance meter: the stats maths behind ?perf=1. Pure, no DOM. |
 | `test/privacy-scan.test.js` | 39 |  |
@@ -97,6 +98,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/readability.test.js` | 44 | v1.24.0 readability: enemies must be brighter than the floor they stand on (value hierarchy), every wing floor stays distinct, planks are flatter. |
 | `test/rooms.test.js` | 69 | Rooms +20% (v1.14.0): story grids are bigger, endless keeps the legacy grid, every shape stays valid at the new sizes. |
 | `test/runlog.test.js` | 70 | Run log (v1.14.0): record build, ring buffer, Share stats code. Pure rules, no DOM. |
+| `test/shelf.test.js` | 75 | The bookshelf art (src/art/shelf.js): every draw function runs for every state on a stub canvas; layouts fit and tap targets are big enough. |
 | `test/status.test.js` | 200 | Status effects (v1.15.0 part A): freeze rule, boss immunity, chain rule, proc scaling, ink/chill/zap maths. Pure, no DOM. |
 | `test/story-meta.test.js` | 427 | Story wings (C) + late-fee Renovations (A): pure rules, no DOM. |
 | `test/tide.test.js` | 87 | v1.30.0: wing 17's rising tide (pure schedule + flood mask) and wing 18's hull room shape. |
@@ -536,6 +538,14 @@ ENEMY_TYPES:5 · isBossWave:16 · baseBudget:19 · waveBudget:21 · composeWave:
 - 65: guided room beats: slow bunnies, one charger, a small crowd; prompts match the controls
 - 80: Survive rooms: at most one per wing, never room 1 / elite / boss, later room kept for wings 3, 5, 7, 10
 
+## test/night-editor.test.js
+
+- 9: every pose draws in every phase, with and without motion, at any progress, within MAX_DRAWS
+- 22: desk, floor warnings and marks draw for every kind and wear
+- 31: sprites are built once and reused
+- 38: the boss wears enemy hues only (gold trim and paper aside)
+- 42: reduced motion holds the full warning; timed poses run 0 to 1
+
 ## test/owned-bias.test.js
 
 - 14: an owned 1/3 perk is offered more often than an unowned one; a 3/3 perk never
@@ -588,6 +598,17 @@ ENEMY_TYPES:5 · isBossWave:16 · baseBudget:19 · waveBudget:21 · composeWave:
 - 36: ring buffer keeps the newest 50 and drops junk
 - 46: Share stats code round-trips, is one line, and rejects bad input
 - 62: decode script: turns runs into a per-run table and a summary
+
+## test/shelf.test.js
+
+- 16: shelf: every spine state on every screen
+- 22: open book: every row state, lost pages found or missing, every selection, the opening
+- 29: a book from another session works before its art arrives, and after registerArt
+- 36: spines, covers, pictures, emblems, icons, torn page, both "found" moments and the notice all draw
+- 48: tap targets: at least 44 px, on screen, clear of the notch, not overlapping
+- 62: chapter ids and names match src/story.js, every one has a picture, and every wing is in one book
+- 68: full-screen layers do not pile up, and freeShelf drops them
+- 74: the torn page keeps out of enemy hues
 
 ## test/status.test.js
 
