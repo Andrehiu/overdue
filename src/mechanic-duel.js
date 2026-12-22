@@ -426,6 +426,7 @@ addMechanic('duel', {
     if (run.duel.cfg.caller === 'player' && !tipSeen('duel-call')) { markTip('duel-call'); const room = R; setTimeout(() => { if (R === room && game.state === 'playing') toast('Make it Rowdy, then hold SHHH! to call a duel.', 4200, true); }, 2600); }
   },
   step(dt) { if (R) { stepRoom(dt); stepDuel(dt); } },
+  leave() { btnShhh.style.opacity = ''; R = null; },
   roomEnd() { if (!R) return; handle(cancel(R.duel)); if (R.gun) leave(); payCoins(); btnShhh.style.opacity = ''; },
   shhh: pressShhh,
   throwsOn: () => !R?.holding,

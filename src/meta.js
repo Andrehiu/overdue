@@ -6,7 +6,7 @@
 //
 // Saved under its own key (PROGRESS_KEY) so no existing save is touched.
 import { roomsIn, WINGS, firstClearBonus } from './story.js';
-import { normalizeBooks } from './book-progress.js';
+import { normalizeBooks, afterClear, openWings } from './book-progress.js';
 import { KITS, kitById, cleanBag, slotsFor, STRAP_COSTS, MAX_STRAPS } from './kits.js';
 
 export const PROGRESS_KEY = 'overdue.progress.v1';
@@ -56,7 +56,7 @@ export function normalizeProgress(raw) {
   for (const k of KITS) if (p.kits && typeof p.kits === 'object' && p.kits[k.id] === true) kits[k.id] = true;
   const straps = int(p.straps, 0, MAX_STRAPS);
   const bag = cleanBag(p.bag, kits, straps);
-  // Books (additive, v1.33.0): what the old rules had open is kept for good (src/book-progress.js). Unlocking does not use it yet.
+  // Books (additive, v1.33.0): what the old rules had open is kept for good, and unlocking is by books (src/book-progress.js).
   // It is taken from `raw`, so anything that rewrites progress must spread the whole object.
   return { v: 1, fines: int(p.fines, 0, 1e9), lifetime: int(p.lifetime, 0, 1e9), unlocked, best, cleared, reno, kits, straps, bag, books: normalizeBooks(raw) };
 }
@@ -123,12 +123,15 @@ export function runBonuses(progress) {
   };
 }
 
+/** Open everything (debug and QA): the old `unlocked` and the books' snapshot, which is what decides. */
+export const unlockEverything = (progress) => ({ ...progress, unlocked: WINGS.length, books: { ...normalizeBooks(progress), opened: WINGS.length } });
+
 /**
  * Bank a finished run. `run` = { fines (before the collector bonus), mode, wing?, room?, cleared? }.
- * A wing's first clear adds its one-time bonus. Returns { progress, banked, firstClear, unlockedWing }.
+ * A wing's first clear adds its one-time bonus. Returns { progress, banked, firstClear, unlockedWing (newly opened, or null) }.
  */
 export function recordRun(progress, run) {
-  const p = { ...progress, best: { ...progress.best }, cleared: [...progress.cleared] };
+  let p = { ...progress, best: { ...progress.best }, cleared: [...progress.cleared] };
   let banked = Math.max(0, Math.round((run.fines || 0) * runBonuses(progress).fineMult));
   let firstClear = false, unlockedWing = null;
   if (run.mode === 'story' && run.wing >= 1 && run.wing <= WINGS.length) {
@@ -136,8 +139,11 @@ export function recordRun(progress, run) {
     if (run.cleared && !p.cleared.includes(run.wing)) {
       firstClear = true;
       banked += firstClearBonus(run.wing);
-      p.cleared.push(run.wing);
-      if (run.wing < WINGS.length && p.unlocked <= run.wing) { p.unlocked = run.wing + 1; unlockedWing = run.wing + 1; }
+      const before = openWings(p);
+      p = afterClear(p, run.wing);   // takes the books' snapshot first, so a clear never widens it
+      unlockedWing = openWings(p).find((w) => w !== run.wing && !before.includes(w)) ?? null;
+      // The old field is still kept up to date (nothing decides by it any more), so the save reads right on an older build.
+      if (run.wing < WINGS.length && p.unlocked <= run.wing) p.unlocked = run.wing + 1;
     }
   }
   p.fines += banked; p.lifetime += banked;

@@ -25,6 +25,13 @@ export function hintFor(lostWing) {
   return PAGES[w].when === 'loud' ? `Get loud to Riot in ${where}.` : `Stay quiet for ${QUIET_S} s in ${where}.`;
 }
 
+/** The same hint as two short sentences, for the narrow page of the open book; null for a wing that hides none. */
+export function hintLines(lostWing) {
+  const w = Object.keys(PAGES).find((k) => PAGES[k].lost === lostWing);
+  if (!w) return null;
+  return [`Hidden in chapter ${chapterOf(+w)}.`, PAGES[w].when === 'loud' ? 'Get loud to Riot there.' : `Stay quiet for ${QUIET_S} s there.`];
+}
+
 /** The hunt for this room, or null: story rooms of a hiding chapter from room 2, never the boss room, never once it is owned. */
 export function newHunt({ story, wing, room, boss, owned = [] }) {
   const p = PAGES[wing];
