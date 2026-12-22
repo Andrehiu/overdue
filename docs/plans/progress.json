@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-22T14:22:33Z",
- "headline": "Three sessions are finishing. Nothing new starts until the usage limit resets at 00:20. Nothing new is live for players.",
+ "updated": "2026-12-22T14:27:38Z",
+ "headline": "Stage 3 is finishing. Nothing new starts until the usage limit resets at 00:20. Nothing new is live for players.",
  "stages": [
   {
    "id": "s01",
@@ -178,18 +178,6 @@
    "task": "Stage 3: 12 perk looks and gold hearts",
    "latest": "Finishing",
    "note": "Report due soon"
-  },
-  {
-   "order": 2,
-   "task": "The Unwritten’s rules",
-   "latest": "Finishing",
-   "note": "Report due soon"
-  },
-  {
-   "order": 3,
-   "task": "Books 1 to 6: running art and rules together",
-   "latest": "Finishing",
-   "note": "Report due soon"
   }
  ],
  "next": [
@@ -236,6 +224,18 @@
  ],
  "log": [
   {
+   "id": "lf",
+   "at": "2026-12-22T14:27:38Z",
+   "text": "Books 1 to 6: warnings now match where attacks hit",
+   "link": ""
+  },
+  {
+   "id": "lu",
+   "at": "2026-12-22T14:27:38Z",
+   "text": "The last boss: every attack can be dodged",
+   "link": ""
+  },
+  {
    "id": "ls",
    "at": "2026-12-22T13:36:10Z",
    "text": "Speed work: 15 to 22% less drawing time without a graphics chip, same look",
@@ -257,18 +257,6 @@
    "id": "lv",
    "at": "2026-12-22T12:55:55Z",
    "text": "Rules for The Unwritten: the floor that draws itself, four monsters and the boss",
-   "link": ""
-  },
-  {
-   "id": "lu",
-   "at": "2026-12-22T12:53:00Z",
-   "text": "Art for The Unwritten, the last book",
-   "link": "https://claude.ai/artifact/K392ZCtf9sg4ub63WCJGFh"
-  },
-  {
-   "id": "lb",
-   "at": "2026-12-22T12:16:18Z",
-   "text": "Smaller Dewey birds, and how the Archivist and the Deputy play",
    "link": ""
   }
  ]
