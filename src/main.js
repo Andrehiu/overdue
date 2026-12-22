@@ -43,6 +43,7 @@ import { tideState } from './mechanic-noise-tide.js';
 import { inkEscape } from './boss-inkmaw.js';
 import { MONSTERS, BOSSES } from './monsters.js';
 import { bossKind } from './bosses.js';
+import { renderCodexBooks } from './codex-books.js';
 import { pageReset, pageRoom, pageStep, pageSpot } from './torn-pages-live.js';
 import { walkGrid, wallRects, collideWorld, updateFlow, resetFlow, dropFlow } from './nav.js';
 import { setHazPat, radial } from './hazards.js';
@@ -885,23 +886,8 @@ $('#btnRenew').addEventListener('click', () => {
 });
 
 /** Library Codex: every combo and Masterwork, found or still a mystery. */
-/** Creatures met (Act II): ids `enemy:<type>` in codex.seen (same saved shape, just new ids). */
-const CREATURES = [
-  { id: 'enemy:eel', icon: '🐍', name: 'Ink Eel', how: 'Swims under the water, then surfaces and spits a fan of pages. Only hittable while it is up.', hint: 'Lives in Act II water' },
-  { id: 'enemy:boat', icon: '⛵', name: 'Paper Boat', how: 'Drifts on the water and drops an Overdue Notice on the walkway every few seconds. Fragile.', hint: 'Lives in Act II water' },
-];
 function renderCodex() {
-  const cl = $('#codexCreatures');
-  cl.textContent = '';
-  for (const c of CREATURES) {
-    const has = codex.seen.has(c.id);
-    const li = document.createElement('li'); li.className = has ? 'found' : 'locked';
-    const ic = document.createElement('span'); ic.className = 'icon'; ic.textContent = has ? c.icon : '?';
-    const body = document.createElement('div');
-    const name = document.createElement('strong'); name.textContent = has ? c.name : '???';
-    const how = document.createElement('small'); how.textContent = has ? c.how : c.hint;
-    body.append(name, how); li.append(ic, body); cl.appendChild(li);
-  }
+  renderCodexBooks(codex);
   const specials = UPGRADES.filter((u) => u.kind === 'combo' || u.kind === 'master');
   const found = specials.filter((u) => codex.found.has(u.id)).length;
   $('#codexProgress').textContent = `${found} of ${specials.length} discovered`;

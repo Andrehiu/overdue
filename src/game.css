@@ -280,6 +280,8 @@ body.portrait .card .preview { flex-basis: 100%; }
 .codex-list strong { color: var(--accent); font-size: .9em; }
 .codex-list small { color: var(--muted); font-size: .75em; }
 .codex-list li.locked { opacity: .55; }
+.codex-list li.group { display: block; padding: .2em 0 0; background: none; color: var(--ink); font-size: .8em; }
+.codex-art { flex: none; }
 .codex-list li.locked .icon { color: var(--muted); font-weight: bold; }
 
 /* phones: index cards as wide strips */
