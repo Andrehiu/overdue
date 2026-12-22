@@ -1,8 +1,8 @@
-# Books status (updated 22 Dec 2026, 10:48 SGT)
+# Books status (updated 22 Dec 2026, 10:55 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
-**Shared branch:** `claude/books-200` @ ec4fc38 (v1.31.0 + foundations + art: Horror, build looks, shelf)
+**Shared branch:** `claude/books-200` @ 071eaf4 (v1.31.0 + foundations + art: Horror, build looks, shelf, Sunken Stacks)
 **Stages merged:** 0 of 17
 
 ## Running (6 of 6)
@@ -11,7 +11,7 @@
 | session_014kswNj4zMg1XSj9EHajthn (Sonnet) | Stage 1, noise + instant Masterworks (integration lane) | `claude/noise-1320` | main, render, screens, state, upgrades, noise.js | 14:16 |
 | session_014kswNiuysSgM4opEi7SBn9 (Sonnet) | Cat and Janitor rules, rescue | `claude/librarian-rules` | `src/librarians.js` | 13:09 |
 | session_014kswNjqPKw9FqsEKfktViB (Opus) | The Cat, the Janitor, librarian choice screen | `claude/art-librarians-1` | `src/art/librarians.js` | 13:50 |
-| session_014kswNhRJRozZykzdcr6iaU (Opus) | Old Inkmaw, tide, coin/eel/boat | `claude/art-sunken` | `src/art/sunken.js` | 14:15 |
+| session_014kswNi9f7TvsAw8mqkFZjH (Sonnet) | The Western's rules: duel, bell, 4 monsters | `claude/western-rules` | `duel.js`, `western-enemies.js` | 13:23 |
 | session_014kswNkU6wU258HpKFqka7v (Sonnet) | The Quiet One's rules: done at 6f05a7c, one more round (more threat, noise tiers) | `claude/horror-rules` | `quiet-one.js`, `horror-enemies.js` | 11:35 |
 | session_014kswNkB3GamyeDwbjszCKx (Opus) | The Western and the duel | `claude/art-western` | `src/art/western.js` | 14:43 |
 
@@ -20,7 +20,7 @@ Checks: fallback 11:47 SGT (trig_01YXBvPc7YhRZX9624frs9G4). Daily update to the 
 ## Next three
 1. Review and merge each wave 1 branch into `claude/books-200` as it reports (regenerate CODEMAP.md on every merge).
 2. Stage 2 refactor (integration lane), once noise and foundations are merged: record the live trace first. The handoff uses books.md "Balancing 35 chapters": books 1-2 keep today's numbers, and `difficulty()` takes a stored tier with speed capped at wing 18 and health rising from 2.6x to about 3x for chapters after 18.
-3. As slots free up: duel rules and the bell (Sonnet); the other 9 perk looks (Opus); Conservatory art (Opus). Coder limit is 6 (owner, 22 Dec).
+3. As slots free up: the other 9 perk looks (Opus); Conservatory art (Opus). Coder limit is 6 (owner, 22 Dec).
 
 ## Questions for the owner (work goes on with the default)
 1. The Night Editor (A night owl, B haunted typewriter, C tired editor) and the 2.0 notice (A newspaper, B opened book, C stamped card): https://claude.ai/artifact/QijFVjGJP69h8wH268ft4x Default being built: **owl A, notice B** (artist's and planner's picks).
@@ -34,8 +34,10 @@ Checks: fallback 11:47 SGT (trig_01YXBvPc7YhRZX9624frs9G4). Daily update to the 
 - Ink, Zap and Crit looks (`claude/art-looks-1` c5e8b7a). Preview https://claude.ai/artifact/Wk4fpaqawQKDNeLcQFzG6z. Tests 302/302 after merge.
 - Foundations (`claude/books-foundations` 82e53dc): fixed recording in `npm test`, `npm run trace`, `books.js`, `book-progress.js`. Tests 323/323 after merge, its CI green.
 - Bookshelf, torn pages, The Night Editor, 2.0 notice (`claude/art-shelf` c6c4bac). Tappable preview https://claude.ai/artifact/PSWRfdq6428JFCgvEB25WE. Tests 336/336 after merge.
+- The Sunken Stacks art (`claude/art-sunken` c4920c9). Preview https://claude.ai/artifact/JKnYbiD5S7QMQDzYwSRMC2. Tests 346/346 after merge.
 
 ## Notes for the next planner
+- Stage 5: Old Inkmaw plus tide use about 52 MB; build all 4 water levels while the room loads, or the first change of level stutters. His rise hits at k = 0.5, with 0.8 s of warning before it.
 - Stages 7-8: keep The Quiet One out of `enemies` (no contact damage, never blocks a room clear); idle Squeakers out of auto-aim; pass the player's CURRENT speed, slows included.
 - Stage 4 handoff: keep one book list (`src/books.js`; `src/art/shelf.js` has its own copy of names, rules, colours). Save the notice's "seen" flag inside the `books` field, not under a new key. Aim the owl's stamp close to its body, so picture and floor circle agree.
 - Stage 2 handoff, saves: add `books: normalizeBooks(p)` to `normalizeProgress()` FIRST, or lost chapters open by mistake; then `recordRun()`, the story map and Continue use `openWings`, `isOpen`, `continueChapter`. Record the trace on post-noise code before the refactor. Name book 1 "The Night Shift"; take spine colours from `src/art/shelf.js`. The trace barely covers perks.
