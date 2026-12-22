@@ -1,9 +1,9 @@
-# Books status (updated 23 Dec 2026, 03:00 SGT)
+# Books status (updated 23 Dec 2026, 03:10 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
-**Shared branch:** `claude/books-200` @ 6d549c6 (v1.36.0 + foundations + Cat, Janitor, Horror, Western and Conservatory rules + art: Horror, all 12 build looks, shelf, Sunken Stacks, all 4 librarians, Western, Conservatory, Clockwork)
-**Stages merged:** 5 of 17 (noise and instant Masterworks; refactor; perk looks and gold hearts, which also covers most of stage 11: the slow moments finish it; bookshelf and The Night Shift; the Sunken Stacks' water and Old Inkmaw). **Preview:** https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq (update this same page after each stage)
+**Shared branch:** `claude/books-200` @ e91d904 (v1.37.0 + foundations + Cat, Janitor, Horror, Western and Conservatory rules + art: Horror, all 12 build looks, shelf, Sunken Stacks, all 4 librarians, Western, Conservatory, Clockwork)
+**Stages merged:** 6 of 17 (noise and instant Masterworks; refactor; perk looks and gold hearts, which also covers most of stage 11: the slow moments finish it; bookshelf and The Night Shift; the Sunken Stacks' water and Old Inkmaw). **Preview:** https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq (update this same page after each stage)
 **Owner's dashboard:** https://claude.ai/artifact/JY7B7d4EiqqAbJ6AmgCTPj. In the same turn as every change to this file, edit `docs/plans/progress.json` (statuses: done, building, next, later; set `updated`; newest 6 in `log`) and write it with ArtifactData: `set`, collection `data`, doc_id `progress`, `file_path`, `if_version` from a `get`. Never put names or personal details in it.
 
 **Session limit: 5 until the 05:20 SGT usage reset on 23 Dec (owner, 23 Dec 00:28: "see how far you can get, use 2 more sessions"), then 4 again.** One is always the integration lane (stages in order); the others take art, rules or small fixes in their own files.
@@ -13,7 +13,7 @@ Lanes side by side since 23 Dec 00:25 (planner decision: art and rules are done,
 | Session | Task | Branch | Budget ends (SGT) |
 |---|---|---|---|
 | session_014kswNkq2XXCjA5udMMxF81 (Sonnet) | Stage 4 follow-up: Codex pages, Editions line, iPhone SE card | `claude/books-s4-codex` | 03:50 |
-| session_014kswNhJRhG613LQZo1tS3j (Sonnet) | Stage 6: all four librarians playable, rescues | `claude/books-s6-librarians` | 04:35 |
+| session_014kswNhJRhG613LQZo1tS3j (Sonnet) | Stage 11: slow look moments (`books-look-moments.md`), then the Archivist luring check | `claude/books-look-moments` | 05:10 |
 | session_014kswNjQ17EoPVpcm8kcCLX (Sonnet) | Stages 7-8: The Horror, all five chapters, Mort Script's rules | `claude/books-s7-horror` | 05:05 |
 | session_014kswNm9BRjsg24PANjQ3J6 (Sonnet) | Stages 9-10: The Western, duel, The Fastest Pen (built on the Horror branch) | `claude/books-s9-western` | 07:00 |
 | session_014kswNkp1mFFzHdDkZZiSKN (Sonnet) | Stages 12-13: The Overgrown Conservatory (built on the Western branch) | `claude/books-s12-conservatory` | 07:30 |
@@ -68,8 +68,8 @@ Checks: fallback 03:55, resume after the reset 05:25 (trig_01SZo1Yc7UCpCRNK7LiLu
 - **Stage 5 merged 23 Dec 02:58** (0374466 → books-200 6d549c6, v1.36.0): 690 tests; replay changes only wings 11, 13, 15, 17, 18. Same bot, old against new: 45/50/90/68/63 → 60/48/83/78/63%. Wing 18's boss room draws about 14% slower than before (12.4 → 14.1 ms, throttled, first run) and holds about 52 MB more: watch on the owner's phone. `src/mechanic-tide.js` and `src/tide.js` are unused now. Replay baseline is 6d549c6.
 - **Owner asked 23 Dec 03:00** to compare preview and live game on their phone (engine decision). Not blocking.
 - **Stage 4A merged 23 Dec 02:50** (9107add → books-200 abbf656, v1.35.0): 688 tests, replay identical, old v1.31.0 saves keep everything (looked at the mid-Act-I save on two phone sizes). `NOTICE_ON` in `src/bookshelf.js` turns the 2.0 notice on for everyone: do that in v2.0.0. Replay baseline is now abbf656.
-- **Open question for the owner (asked 23 Dec 01:58):** Archivist 4 or 5 hearts? The owner chose 4; the bot does 11 to 12 points worse than the courier at 4 and 2.5 worse at 5, but it never lures monsters onto traps. Default: 4 stays until the owner says otherwise.
-- Stage 6 reported 5464b51: Cat +3.8, Janitor +5.6, Archivist -2.5 (at 5 hearts), Deputy -1.9 points vs the courier. Merging e0d56df and going back to 4 hearts before I review it.
+- **Open question for the owner (asked 23 Dec 01:58):** Archivist 4 or 5 hearts? The owner chose 4; the bot does 11 to 12 points worse than the courier at 4 and 2.5 worse at 5, but it never lures monsters onto traps. With the better bot the gap at 4 hearts is 17.5 points. Default: 4 stays until the owner says otherwise.
+- **Stage 6 merged 23 Dec 03:08** (e8d3f8f → books-200 e91d904, v1.37.0): 690 tests, courier replay identical, choice screen and saved pick checked by hand. Better bot, wing 7, 80 games: courier 52.5%, Cat 51.3, Janitor 58.8, Deputy 45, Archivist 35 (4 hearts). The bot does not lure onto traps: a luring bot is being tried before anyone changes the hearts.
 - **Stage 4B merged 23 Dec 01:55** (925bcbb → books-200 e0d56df): 678 tests, replay changes only the wing 10 boss. Better bot, 120 games, Night Shift chapters 1 to 5: 98/99/83/73/40% (targets 90 falling to 45); chapters 1 and 2 are easy on purpose. Loud torn pages are never found by a player who always stays quiet: the shelf's hint must carry it, watch this in the final test. QA's iPad perks shot shows the Masterwork toast over the title (check).
 - **For the final balance pass:** the improved bot clears The Sunken Stacks 60/48/83/78/63% (40 games) against targets 55/47/40/32/25%. Planner decision 23 Dec: keep the wings' numbers for now (the plan says books 1 and 2 keep them, and more budget breaks harder-every-room); the session compares with the old game. If the gap is real, add a spawn dial for boss rooms in wings 15 to 18.
 - Stage 3 facts: the looks hook in through `src/looks-live.js`; for other librarians set `s.who` there and pass `who` to `warmLooks` (stage 6). Trilogy at 3/3 draws about 14-16% slower than before: the added effects, kept as the owner wants. Dewey and Library Cat read weakest at phone size: look again in the final test.

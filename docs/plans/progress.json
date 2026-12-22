@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-22T18:52:46Z",
- "headline": "Stages 1 to 5 are done and in the preview. Stages 6 to 13 are being built. Nothing new is live for players.",
+ "updated": "2026-12-22T19:00:32Z",
+ "headline": "Stages 1 to 6 are done and in the preview. Stages 7 to 13 are being built. Nothing new is live for players.",
  "stages": [
   {
    "id": "s01",
@@ -38,7 +38,7 @@
    "id": "s06",
    "n": 6,
    "title": "Playable librarians: the Cat and the Janitor",
-   "status": "building"
+   "status": "done"
   },
   {
    "id": "s07",
@@ -68,7 +68,7 @@
    "id": "s11",
    "n": 11,
    "title": "New looks for the other 9 perks",
-   "status": "later"
+   "status": "building"
   },
   {
    "id": "s12",
@@ -183,9 +183,9 @@
   {
    "id": "w4",
    "order": 2,
-   "task": "Stage 6: playable librarians",
-   "latest": "Last checks",
-   "note": "Has until 04:35"
+   "task": "Stage 11: slow moments that show the shooting art",
+   "latest": "Just started",
+   "note": "Has until 05:10"
   },
   {
    "id": "w5",
@@ -211,20 +211,14 @@
  ],
  "next": [
   {
-   "id": "n9",
-   "order": 1,
-   "title": "Stage 11: slow moments that show the shooting art",
-   "detail": "On the perk card, at 3/3, and on the last hit of a room. Fights keep their speed."
-  },
-  {
    "id": "n5",
-   "order": 2,
+   "order": 1,
    "title": "Stages 14 to 17",
    "detail": "The Clockwork Archive and The Unwritten."
   },
   {
    "id": "n6",
-   "order": 3,
+   "order": 2,
    "title": "Final test, then one question: ship?",
    "detail": "Testers and 35 chapters of bot games. Then you get the preview and a phone list of at most 15 items."
   }
@@ -260,6 +254,12 @@
   }
  ],
  "log": [
+  {
+   "id": "l6",
+   "at": "2026-12-22T19:00:32Z",
+   "text": "Stage 6: four playable librarians and who works tonight",
+   "link": "https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq"
+  },
   {
    "id": "l5",
    "at": "2026-12-22T18:52:46Z",
