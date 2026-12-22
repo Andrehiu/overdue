@@ -123,7 +123,7 @@ async function worker(id) {
     let r, page;
     try {
       page = await newPage();   // a fresh game per run: nothing carries over, so a seed always plays the same game
-      r = await page.evaluate(async ({ wing, policy, progress, force, ban, build, buildName, seed, cursed, human, aim, dodge, shhh }) => {
+      r = await page.evaluate(async ({ wing, policy, progress, force, ban, build, buildName, seed, cursed, human, loud, aim, dodge, shhh, careless }) => {
         // Seeded randomness: run k of a cell gets the same seed in every batch, so old-vs-new room size compares like with like.
         const m = await import('/__bot/balance-bot.mjs');
         window.__reseed((seed * 2654435761) >>> 0);
