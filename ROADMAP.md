@@ -64,6 +64,7 @@ Coder sessions are tagged `overdue-coder` and titled `Overdue · v<version> <top
 ## Decisions (newest first)
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-22 | Coder limit raised from 4 to 6 for now. Still one session at a time on the main game files. | Owner ("2 additional coders") |
 | 2026-12-22 | Keep the full effects: no automatic quality or trimming for speed before v2.0.0 ships (drops item 1 of `docs/handoffs/1.31.0-perk-looks-auto-quality.md`). Room label and Codex pop-up fixes go into stage 4. After 2.0: fixes only (2.0.1-2.0.3) until 2.1, the library. | Owner |
 | 2026-12-22 | Balance end point: a fully upgraded bot beats the last chapter 1 time in 5. From book 3 enemy speed is capped at wing 18's level and health tops out near 3x; the mechanic carries the rest. Targets in `docs/plans/books.md`, used from stage 2. | Owner |
 | 2026-12-22 | Looks for the other 9 perks chosen (stage 11). After v2.0.0 is live, not before: the library, second Masterworks, Final Notices; these replace kit levels (on hold), and prices need the owner's OK. | Owner |
