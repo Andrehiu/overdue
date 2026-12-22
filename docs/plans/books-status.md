@@ -1,24 +1,26 @@
-# Books status (updated 22 Dec 2026, 09:45 SGT)
+# Books status (updated 22 Dec 2026, 09:57 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
 **Shared branch:** `claude/books-200` @ e98fd68 (= main, v1.31.0)
 **Stages merged:** 0 of 17
 
-## Running (4 of 4)
+## Running (6 of 6)
 | Session | Task | Branch | Files | Budget ends (SGT) |
 |---|---|---|---|---|
 | session_014kswNj4zMg1XSj9EHajthn (Sonnet) | Stage 1, noise + instant Masterworks (integration lane) | `claude/noise-1320` | main, render, screens, state, upgrades, noise.js | 14:16 |
 | session_014kswNiF6HiRFttEDQKwHyP (Sonnet) | Recordings, book lists, save upgrade | `claude/books-foundations` | new files only (`books.js`, `book-progress.js`, trace) | 12:06 |
 | session_014kswNmKdEfhxwEM91HXdaM (Opus) | Ink, Zap and Crit looks | `claude/art-looks-1` | `src/art/looks.js` | 12:36 |
 | session_014kswNmTWF6kCfFgApXB1kA (Opus) | The Horror and The Quiet One | `claude/art-horror` | `src/art/horror.js` | 13:36 |
+| session_014kswNkU6wU258HpKFqka7v (Sonnet) | The Quiet One's rules + 3 small Horror monsters | `claude/horror-rules` | `quiet-one.js`, `horror-enemies.js` | 12:25 |
+| session_014kswNjdTyQCbkJ3tNZ7keg (Opus) | Bookshelf, torn pages, The Night Editor, 2.0 notice | `claude/art-shelf` | `src/art/shelf.js`, `src/art/night-editor.js` | 13:55 |
 
 Checks: fallback 11:47 SGT (trig_01YXBvPc7YhRZX9624frs9G4). Daily update to the owner about 20:30 SGT.
 
 ## Next three
 1. Review and merge each wave 1 branch into `claude/books-200` as it reports (regenerate CODEMAP.md on every merge).
 2. Stage 2 refactor (integration lane), once noise and foundations are merged: record the live trace first. The handoff uses books.md "Balancing 35 chapters": books 1-2 keep today's numbers, and `difficulty()` takes a stored tier with speed capped at wing 18 and health rising from 2.6x to about 3x for chapters after 18.
-3. Wave 2 beside it: The Quiet One's hunting rules (Sonnet); bookshelf, torn pages, The Night Editor and the big "Overdue 2.0" title notice (Opus; owner's addition, see books.md); Old Inkmaw and tide art (Opus).
+3. As slots free up: Old Inkmaw and tide art, with coin, eel and boat redrawn (Opus); librarian rules (Sonnet); the Cat and the Janitor (Opus). Coder limit is 6 (owner, 22 Dec).
 
 ## Questions for the owner (work goes on with the default)
 - None open. More art pages with three looks arrive as each art session starts; default = the artist's pick after planner review.
