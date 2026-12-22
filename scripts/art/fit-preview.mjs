@@ -31,6 +31,10 @@ import * as NT from '../../src/noise-tide.js';
 import * as NA from '../../src/art/night-editor.js';
 import * as SA from '../../src/art/sunken.js';
 import * as BF from '../../src/fit/bosses.js';
+import * as LR from '../../src/librarians.js';
+import * as LA from '../../src/art/librarians-2.js';
+import * as L1 from '../../src/art/librarians.js';
+import * as LF from '../../src/fit/librarians.js';
 import { THEMES } from '../../src/themes.js';
 
 const IN_BROWSER = typeof window !== 'undefined', CELL = 30, DT = 1 / 60, REACT = 0.45;
@@ -249,7 +253,8 @@ BOOKS.western = {
     };
   },
   shots: [
-    ['vulture picks a coin', 0, foe('vulture', 'warn', 0.6)], ['rattlespine warns', 0, foe('rattler', 'warn', 0.6), near('rattler', 95)], ['rattlespine strikes', 0, foe('rattler', 'strike', 0.4)], ['dust jacket warns', 0, foe('dust', 'warn', 0.6), near('dust', 110)], ['dust hides', 0, foe('dust', 'idle', 0.5)],
+    ['rattlespine warns', 0, foe('rattler', 'warn', 0.6), near('rattler', 95)], ['rattlespine strikes', 0, foe('rattler', 'strike', 0.4)], ['dust jacket warns', 0, foe('dust', 'warn', 0.6), near('dust', 110)], ['dust hides', 0, foe('dust', 'idle', 0.5)],
+    ['vulture picks a coin', 0, foe('vulture', 'warn', 0.6), (s) => { s.R.holdFire = true; const f = s.R.foes.find((q) => q.kind === 'vulture'); f.hp = 30; f.gone = false; f.dead = 9; f.m.state = 'circle'; f.m.left = 0.05; }],
     ['the bell', 1, (s) => s.v.state === 'toll' && s.v.toll === 2 && s.v.k > 0.4, (s) => { s.boss.hp = 75; }], ['the ring closes', 1, (s) => s.v.state === 'ring' && s.v.k > 0.6], ['now', 1, (s) => s.v.state === 'now' && s.v.k > 0.3], ['fanning', 1, (s) => s.v.state === 'volley' && s.v.volley.n >= 2], ['clean', 1, (s) => s.v.state === 'result' && s.v.k > 0.3],
     ['fan warning', 1, (s) => s.pen.state === 'warnFan' && s.pen.k > 0.6, next(0)], ['fan', 1, (s) => s.pen.state === 'fan' && s.pen.shot === 3], ['lasso warning', 1, (s) => s.pen.state === 'warnLasso' && s.pen.k > 0.6, next(1)], ['lasso', 1, (s) => s.pen.state === 'lasso' && s.pen.k > 0.2], ['blot warning', 1, (s) => s.pen.state === 'warnBlot' && s.pen.k > 0.8, next(2)], ['blot', 1, (s) => s.pen.state === 'blot' && s.pen.k > 0.2],
     ['saloon duel, bluff', 0, (s) => s.v.ring?.broken, (s) => { s.duel.state === 'over' && Object.assign(s.duel, { state: 'idle', done: 0, autoAt: 0, lastBluff: false }); s.duel.cfg.bluff = 1; }],
@@ -287,6 +292,46 @@ BOOKS.bosses = {
   ],
 };
 
+/** One room each for the Cat, the Janitor, the Archivist and the Deputy. Plain chasers; the player DASHes, throws and SHHH!es by the clock. */
+const libIs = (act, k) => (s) => s.fig.act === act && s.fig.k > k;
+BOOKS.librarians = {
+  name: 'The librarians', rooms: [0, 1, 2, 3],
+  make(n, go) {
+    const seed = 71 + n + go * 10, R = new Room(seed, n === 3 ? 'open' : 'scatter', THEMES[1], { hue: 200 + n * 40 }), P = R.player, s = LR.newLibrarian(['cat', 'janitor', 'archivist', 'deputy'][n], seed), fig = {}, flying = [], o = { call: {}, hat: {}, ring: {}, hand: {}, btn: {}, res: {}, shot: {} }, Z = 844 / R.W, btn = { x: 844 - 105, y: 390 - 46, r: 34 };
+    const env = { x: P.x, y: P.y, enemies: [], pages: R.pages, free: R.free, doors: R.doors, noise: 0.5 }, S = { R, s, fig, dashT: 0, dashAt: 1.4, shotAt: 1, shush: 0, react: 0, v: null, beaten: null }; LA.warmLibrarian(s.id); if (n === 3) s.charge = 0;
+    const put = () => { const a = R.spot(200); R.add({ x: a.x, y: a.y, r: 14, t: 0, hp: 5, maxHp: 5, state: 'crawl', k: 0 }, { kind: 'foe', fit: (m, f) => { f.state = 'idle'; f.x = m.x; f.y = m.y; f.r = m.r; f.t = m.t; f.k = 0; f.facing = Math.atan2(P.y - m.y, P.x - m.x); }, draw: WA.drawDustJacket, tell: WA.drawDustJacketTell }, 5); }; for (let i = 0; i < 6; i++) put();
+    const kill = (m, d) => { const f = R.foes.find((q) => q.m === m); if (f) { f.hp -= d; f.wince = 0; m.hp = f.hp; if (f.hp <= 0) { m.dead = true; env.beaten = (env.beaten || 0) + 1; } } };
+    return Object.assign(S, {
+      step(dt) {
+        const calm = LR.duelCalm(s), live = R.foes.filter((f) => f.hp > 0); R.noise = 0.5; R.holdFire = calm.noThrow || s.hurlT >= 0 || (n === 1 && s.bucket === LR.TUNE.janitor.bucket); const x0 = P.x, y0 = P.y, books = R.books.length; env.beaten = 0; for (const f of live) f.m.t += dt;
+        R.play(dt, live.map((f) => ({ x: f.m.x, y: f.m.y, r: f.m.r, take: (d) => kill(f.m, d) })), () => false); env.threw = R.books.length > books; if (calm.noThrow) { P.x = x0; P.y = y0; }
+        if (n === 0 && R.t > S.dashAt) { S.dashAt = R.t + 1.6; S.dashT = 0.17; const t = live.sort((a, b) => Math.hypot(a.m.x - P.x, a.m.y - P.y) - Math.hypot(b.m.x - P.x, b.m.y - P.y))[0]; S.dir = t ? Math.atan2(t.m.y - P.y, t.m.x - P.x) : 0; }
+        env.dashing = S.dashT > 0; if (env.dashing) { S.dashT -= dt; const x = P.x + Math.cos(S.dir) * 620 * dt, y = P.y + Math.sin(S.dir) * 620 * dt; if (R.free(x, y)) { P.x = x; P.y = y; } }
+        if (n === 1 && (S.shotAt -= dt) <= 0 && live.length) { S.shotAt = 0.35; const m = live[(R.t * 7 | 0) % live.length].m, a = Math.atan2(P.y - m.y, P.x - m.x); R.shoot([{ x: m.x, y: m.y, vx: Math.cos(a) * 170, vy: Math.sin(a) * 170 }]); }
+        env.x = P.x; env.y = P.y; env.aim = R.aim; env.moving = Math.hypot(P.vx, P.vy) > 20; env.enemies = live.map((f) => f.m); env.hurt = R.hurt === 0; env.shushed = n === 2 && s.traps.filter((q) => q.state === 'armed').length >= 3 && s.traps.some((q) => env.enemies.some((e) => Math.hypot(e.x - q.x, e.y - q.y) < 70)) && !s.traps.some((q) => q.state === 'burst');
+        const ev = LR.stepLibrarian(s, dt, env); if (n === 1 && s.bucket >= LR.TUNE.janitor.bucket && live.length) LR.tryHurl(s, R.aim); if (n === 3 && !s.duel && R.t > 1) { s.charge = LR.TUNE.deputy.charge; ev.push(...LR.holdDuel(s, S.held = (S.held || 0) + dt, env).events); } else S.held = 0;
+        if (s.duel?.d.state === 'now' && (S.react += dt) > 0.12) { ev.push(...LR.tapDuel(s, 0).events); S.react = 0; }
+        for (const e of ev) { if (e.type === 'hiss') for (const q of e.scared) { q.e.flee = q.t; q.e.x += q.vx * 0.05; q.e.y += q.vy * 0.05; } if (e.type === 'sweep') for (const h of e.pages) R.pages.splice(R.pages.indexOf(h), 1); if (e.type === 'hurl') for (const a of e.angles) flying.push({ x: e.x, y: e.y, a, t: 0 }); if (e.type === 'trapBurst') for (const h of e.hits) kill(h.e, h.damage); if (e.type === 'duelClean') { S.beaten = e.e; e.e.gone = true; } if (e.type === 'duelEnd' && S.beaten) { kill(S.beaten, 99); S.beaten = null; } }
+        for (const m of env.enemies) { m.flee = Math.max(0, (m.flee || 0) - dt); if (s.duel?.e === m) continue; const w = R.path(m.x, m.y, P.x, P.y) || { x: 0, y: 0 }, v = 62 * calm.pace * (m.flee ? -1 : 1) * dt, x = m.x + w.x * v, y = m.y + w.y * v; if (Math.hypot(m.x - P.x, m.y - P.y) > 30 || m.flee) { if (R.free(x, m.y)) m.x = x; if (R.free(m.x, y)) m.y = y; } }
+        for (const h of flying) { h.t += dt; h.x += Math.cos(h.a) * 420 * dt; h.y += Math.sin(h.a) * 420 * dt; for (const m of env.enemies) if (!h.hit && !m.dead && Math.hypot(m.x - h.x, m.y - h.y) < 22) { h.hit = true; kill(m, 1.5); } } for (let i = flying.length - 1; i >= 0; i--) if (flying[i].t > 1 || flying[i].hit) flying.splice(i, 1);
+        if (R.foes.filter((f) => f.hp > 0).length < 5) put(); for (const f of R.foes) { f.fit(f.m, f.fig); R.over(f, dt); } if (!calm.noShoot) R.stepPages(dt); S.v = LR.duelView(s); LF.fitLibrarian(s, fig);
+      },
+      under(ctx, e) { for (const t of fig.traps) LA.drawTrap(ctx, t, e.time, true); L1.drawHiss(ctx, P, fig); if (fig.act === 'sweep') L1.drawSweep(ctx, P, fig); },
+      figures(ctx, e) { R.drawFigures(ctx, e, 'draw'); for (const h of flying) L1.drawHurled(ctx, h.x, h.y, h.a, h.t, true, 1); },
+      hero(ctx) { fillEll(ctx, P.x, P.y + 12, 23, 10, 'rgba(0,0,0,0.35)'); LA.drawLibrarian(ctx, s.id, P, poseOf(R.hero, S.v ? Math.atan2(S.v.e.y - P.y, S.v.e.x - P.x) : R.aim, true), 0, false, 1.3, fig); },
+      tells(ctx, e) {
+        R.drawFigures(ctx, e, 'tell'); for (const t of fig.traps) LA.drawTrapTop(ctx, t, e.time, true); L1.drawHissTop(ctx, P, fig); if (fig.act === 'sweep') L1.drawSweepTop(ctx, P, fig); if (n === 1) L1.drawBucketPips(ctx, P, fig.bucket, 1.3, e.time, true); if (n === 3 && !S.v) LA.drawDuelReady(ctx, P, fig.charge, 1.3, e.time, true);
+        const v = S.v, d = s.duel?.d; if (!v) return; const c = LF.fitCalledOut(v, e.time, o.call), h = LF.fitDuelist(v, P, e.time, o.hat), r = WF.fitRing(d, v, v.e.x, v.e.y, 46, 125, o.ring), b = LF.fitShot(v, P, LA.SMALL_SHOT, o.shot); if (c) LA.drawCalledOut(ctx, v.e, c); if (h) LA.drawDuelist(ctx, v.e, h); if (r) WA.drawDuelRing(ctx, r, e); if (b) WA.drawHugeBook(ctx, b, e);
+        ctx.save(); ctx.scale(1 / Z, 1 / Z); const L = WA.duelLayout(844, 390, { x: v.e.x * Z, y: v.e.y * Z }, 46 * Z, btn, { x: P.x * Z, y: P.y * Z }), q = WF.fitHand(d, v, o.hand), t = WF.fitButton(d, v, o.btn), z = WF.fitResult(d, v, o.res); if (q && v.state !== 'volley' && v.state !== 'result') WA.drawHandClose(ctx, L.hand.x, L.hand.y, L.hand.w, L.hand.h, q, e); if (t) WA.drawDrawButton(ctx, btn.x, btn.y, btn.r, t, e); if (z) WA.drawDuelResult(ctx, 422, 60, z, e); ctx.restore();
+      },
+    });
+  },
+  shots: [
+    ['the cat winds up', 0, libIs('hiss-windup', 0.5)], ['the hiss', 0, libIs('hiss', 0)], ['the mop', 1, libIs('sweep', 0.4)], ['bucket full', 1, (s) => s.s.bucket >= 3], ['the hurl', 1, libIs('hurl', 0.6)], ['laying a trap', 2, libIs('lay', 0.3)], ['traps armed', 2, (s) => s.fig.traps.filter((t) => t.state === 'armed').length >= 2], ['traps burst', 2, (s) => s.fig.traps.some((t) => t.state === 'burst')],
+    ['called out', 3, libIs('call', 0.7)], ['the ring', 3, (s) => s.v?.state === 'ring' && s.v.k > 0.6], ['now', 3, (s) => s.v?.state === 'now' && s.v.k > 0.1], ['the shot', 3, (s) => s.v?.shot > 0.4], ['clean', 3, (s) => s.v?.state === 'result' && s.v.k > 0.25],
+  ],
+};
+
 // ======================================================================
 // Browser half
 // ======================================================================
@@ -294,7 +339,7 @@ const NAMES = () => Object.keys(BOOKS);
 /** One frame in the game's order: floor, decals, figures, player, dark, tells. */
 function frame(cv, s) {
   const ctx = cv.getContext('2d'), R = s.R, z = cv.width / R.W, env = R.env(); R.bg ||= background(R); ctx.setTransform(z, 0, 0, z, 0, 0); ctx.globalAlpha = 1; ctx.lineJoin = ctx.lineCap = 'round';
-  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cv.width / z, cv.height / z); ctx.drawImage(R.bg, 0, 0, R.W, R.H); s.under?.(ctx, env); s.figures(ctx, env); for (const b of R.books) book(ctx, b); hero(ctx, R); s.over?.(ctx, env); if (!s.bright) lights(ctx, R, s.boss && !s.boss.dead ? s.boss : null); s.tells(ctx, env); R.drawPages(ctx);
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cv.width / z, cv.height / z); ctx.drawImage(R.bg, 0, 0, R.W, R.H); s.under?.(ctx, env); s.figures(ctx, env); for (const b of R.books) book(ctx, b); if (s.hero) s.hero(ctx, env); else hero(ctx, R); s.over?.(ctx, env); if (!s.bright) lights(ctx, R, s.boss && !s.boss.dead ? s.boss : null); s.tells(ctx, env); R.drawPages(ctx);
 }
 if (IN_BROWSER) {
   /** Play until each moment comes (at most 150 s each room), and return { name: png data url }. */

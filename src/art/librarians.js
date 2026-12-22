@@ -334,7 +334,7 @@ function hissAt(ctx, p, s, ring, burst, dim) {
     if (motion) at(ctx, ring, p.x, p.y, z * (1 - 0.62 * ease(k)));   // a second ring draws in as the cat winds up
   } else {
     ctx.globalAlpha = was * dim * (k < 0.5 ? 1 : (1 - k) * 2);
-    turn(ctx, burst, p.x, p.y, motion ? k * 0.25 : 0, z * (motion ? Math.min(1, 0.45 + k * 1.8) : 1));
+    turn(ctx, burst, p.x, p.y, motion ? k * 0.25 - 0.4 * Math.max(0, 1 - k * 3) ** 2 : 0, z);   // it scares on its first frame, so it is full size from there and swings in
   }
   ctx.globalAlpha = was;
 }

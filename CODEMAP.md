@@ -107,7 +107,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/art/clockwork.js` | 712 | The Clockwork Archive (book 6) art: The Grandfather, Tick, Card Shark, Qwerty Crab, Cuckoo, the turning gears, theme, cover, spine, chapters. |
 | `src/art/conservatory.js` | 844 | The Overgrown Conservatory (book 5) art: The Perennial, Snapdragon, Pollen Puff, Hedge Hog, Mantiscript, the vines, theme, cover, spine, chapters. |
 | `src/art/horror.js` | 735 | The Horror (book 3) art: The Quiet One, Squeaker, Long Arm, Whisperer, Mort Script, footprints, lamp flicker, theme, cover, spine, chapters. |
-| `src/art/librarians-2.js` | 405 | The next two librarians (art-librarians-2): the Archivist (with traps) and the Deputy (with the small duel), and their rescue poses. |
+| `src/art/librarians-2.js` | 406 | The next two librarians (art-librarians-2): the Archivist (with traps) and the Deputy (with the small duel), and their rescue poses. |
 | `src/art/librarians.js` | 529 | Two new librarians (art-librarians-1): the Cat and the Janitor, their rescue poses, and the "Who works tonight?" screen. |
 | `src/art/looks-2-builds.js` | 444 | The nine builds of art-looks-2: only what each one looks like. When and where to call them: src/art/looks-2.js. Drawing only, like looks.js. |
 | `src/art/looks-2.js` | 170 | Build looks 2 (art-looks-2): the other nine perks. Same rules and same calls as src/art/looks.js, which passes these builds on, so the game only imports looks.js. |
@@ -152,6 +152,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/fit-clockwork.test.js` | 88 | Book 6: the drawn attack shapes against the rules, in px, and every state on both sides (src/fit/clockwork.js). |
 | `test/fit-conservatory.test.js` | 81 | Book 5: the drawn attack shapes against the rules, in px, and every state on both sides (src/fit/conservatory.js). |
 | `test/fit-horror.test.js` | 49 | Book 3: the drawn attack shapes against the rules, in px, and every state on both sides (src/fit/horror.js). |
+| `test/fit-librarians.test.js` | 58 | The librarians: the drawn reaches and moments against the rules, and every state on both sides (src/fit/librarians.js). |
 | `test/fit-western.test.js` | 87 | Book 4: the drawn attack shapes against the rules, in px, the duel's ring against a real tap, and every state on both sides (src/fit/western.js). |
 | `test/game-logic.test.js` | 633 | Unit tests for the game's pure, DOM-free modules (ES modules loaded via dynamic import). |
 | `test/gears.test.js` | 169 | Gears (book 6): placement in every real room shape, the 45% cap, easing, reversal, curving books and the aim helper. |
@@ -528,7 +529,7 @@ WESTERN_TYPES:14 · WESTERN_DEF:16 · set:23 · tick:25 · progress:26 · unit:2
 
 ## src/art/librarians-2.js
 
-NEW_WHO:37 · BASE:38 · ACTS:39 · TRAP_STATES:40 · COL:43 · clamp01:51 · ease:52 · at:53 · turn:54 · part:55 · flat:56 · isNew:57 · actOf:58 · FACE:59 · upright:60 · liftOf:61 · puppet:64 · throwReach:76 · holds:77 · eyes:80 · inked:90 · speedLines:91 · hushLines:92 · blueBook:93 · handOf:97 · ARC:100 · archivistHead:130 · drawArchivist:135 · DEP:158 · deputyHead:185 · drawDeputy:189 · drawFlash:215 · drawerFront:218 · drawerBack:223 · ropes:224 · shade:231 · freeBurst:232 · tremble:233 · DRAW:234 · drawLibrarian:236 · drawLibrarianOver:247 · above:258 · drawLibrarianAbove:260 · librarianGhost:268 · FIT:274 · fitOut:278 · costumeFit:280 · ANCHORS:287 · spikes:294 · jaw:295 · jawTop:302 · plateDot:307 · crown:310 · crownSize:317 · drawTrap:318 · drawTrapTop:326 · spot:331 · trapSpot:333 · lettering:336 · target:338 · readyPlate:339 · drawDuelReady:341 · youSign:344 · corner:348 · headTop:349 · drawCalledOut:350 · blackHat:355 · dustLine:360 · ticks:361 · huh:362 · drawDuelist:363 · warmLibrarian:372 · portraitBook:382 · portraitArchivist:383 · portraitDeputy:393
+NEW_WHO:37 · BASE:38 · ACTS:39 · TRAP_STATES:40 · COL:43 · clamp01:51 · ease:52 · at:53 · turn:54 · part:55 · flat:56 · isNew:57 · actOf:58 · FACE:59 · upright:60 · liftOf:61 · puppet:64 · throwReach:76 · holds:77 · eyes:80 · inked:90 · speedLines:91 · hushLines:92 · blueBook:93 · handOf:97 · ARC:100 · archivistHead:130 · drawArchivist:135 · DEP:158 · deputyHead:185 · drawDeputy:189 · drawFlash:215 · drawerFront:218 · drawerBack:223 · ropes:224 · shade:231 · freeBurst:232 · tremble:233 · DRAW:234 · drawLibrarian:236 · drawLibrarianOver:247 · above:258 · drawLibrarianAbove:260 · librarianGhost:268 · FIT:274 · fitOut:278 · costumeFit:280 · ANCHORS:287 · spikes:294 · jaw:295 · jawTop:302 · plateDot:307 · crown:310 · crownAt:318 · drawTrap:319 · drawTrapTop:327 · spot:332 · trapSpot:334 · lettering:337 · target:339 · readyPlate:340 · drawDuelReady:342 · youSign:345 · corner:349 · headTop:350 · drawCalledOut:351 · blackHat:356 · dustLine:361 · ticks:362 · huh:363 · drawDuelist:364 · warmLibrarian:373 · portraitBook:383 · portraitArchivist:384 · portraitDeputy:394
 
 ## src/art/librarians.js
 
@@ -1006,6 +1007,14 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 - 27: The Quiet One: the fan on the floor is where the blow lands, and it lands with the arms out
 - 35: Long Arm: the strip is where the grab lands, before it and while it lasts
 - 44: a squeal and a shout only call: no danger area, and lamps flicker by the rules\
+
+## test/fit-librarians.test.js
+
+- 18: every rule state has an art state, and every art state is used or listed
+- 27: the hiss: full reach on the very frame it scares
+- 32: the mop: suds along the real reach and both ends of the real arc
+- 38: traps: laid where the hands are, and full size on the frame they burst
+- 44: the small duel: the ring lights exactly while a tap is clean, the button says DRAW while a tap counts, the hat, the call and the book come on time
 
 ## test/fit-western.test.js
 

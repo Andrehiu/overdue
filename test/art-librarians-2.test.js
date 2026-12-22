@@ -80,7 +80,7 @@ test('every state looks different with movement off', () => {
 test('the burst reaches exactly as far as told, and the duel is ready only when it is', () => {
   const size = (r, k) => { const c = stub.ctx(); c.globalAlpha = 1; let w = 0; c.drawImage = (s, x, y, dw) => { w = Math.max(w, dw); }; L.drawTrapTop(c, { x: 0, y: 0, state: 'burst', k, r }, 0, true); return w; };
   assert.ok(Math.abs(size(120, 0.45) / 2 - 120 * (65 / 60)) < 1e-9);   // the sprite is 65 half wide with the points at 60
-  assert.ok(Math.abs(size(60, 0.45) * 2 - size(120, 0.45)) < 1e-9); assert.ok(size(60, 0.05) < size(60, 0.45));
+  assert.ok(Math.abs(size(60, 0.45) * 2 - size(120, 0.45)) < 1e-9); assert.equal(size(60, 0), size(60, 0.45));   // it hurts on its first frame, so it is full size from there
   const mark = (k) => { const c = stub.ctx(); let s; c.drawImage = (q) => { s = q; }; L.drawDuelReady(c, { x: 0, y: 0 }, k); return s; }; assert.notEqual(mark(0.999), mark(1)); assert.equal(mark(1), mark(7));
 });
 
