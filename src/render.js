@@ -419,6 +419,7 @@ export function render() {
     if (PERF) perfMark('player', performance.now() - tP);
   }
   for (const c of cats) drawCat(c);
+  lib.drawRescue(ctx);
   mech.drawTells?.(ctx);
   drawHazards();
   for (const g of rings) drawRing(g);

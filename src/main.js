@@ -435,6 +435,7 @@ function endSurvive() {
 
 function waveCleared() {
   mech.roomEnd?.(true);
+  lib.roomCleared();
   const bonus = Math.round((250 * game.wave + (game.noHitWave ? 500 : 0)) * stats.scoreMult);
   game.score += bonus;
   // Fines for the clear: story rooms pay by room type; endless pays more every 5 waves and for bosses.

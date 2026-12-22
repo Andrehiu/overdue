@@ -1,11 +1,15 @@
 // The playable librarians in the game: who works tonight, their rules each step, what their events do and how they are drawn.
 // Rules: src/librarians.js (+ small-duel.js). Art: src/art/librarians-2.js (covers all five), joined only through src/fit/librarians.js.
 // Every call here does nothing for the Book Courier, so the courier plays and draws exactly as before.
-import { game, player, enemies, hazards, settings, courier, progress, sound } from './state.js';
-import { newLibrarian, tonight, applyLibrarian, stepLibrarian, tryHurl, librarianById } from './librarians.js';
+import { game, player, enemies, hazards, settings, courier, progress, setProgress, saveProgress, tester, sound, touch } from './state.js';
+import { newLibrarian, tonight, applyLibrarian, stepLibrarian, tryHurl, librarianById, planRescue, rescueSpot, rescueCleared } from './librarians.js';
 import { drawLibrarian, drawLibrarianOver, drawLibrarianAbove, librarianGhost, warmLibrarian } from './art/librarians-2.js';
-import { drawHiss, drawHissTop, drawSweep, drawSweepTop, drawHurled, drawBucketPips } from './art/librarians.js';
-import { COLS, ROWS, CELL, isSolidPx } from './arena.js';
+import { drawHiss, drawHissTop, drawSweep, drawSweepTop, drawHurled, drawBucketPips, drawHelpSign, FREED_LIFE } from './art/librarians.js';
+import { W, H, COLS, ROWS, CELL, isSolidPx } from './arena.js';
+import { roomsIn, roomKind } from './story.js';
+import { addLibrarian } from './book-progress.js';
+import { makeCourier, poseOf } from './courier-motion.js';
+import { toast } from './screens.js';
 import { fitLibrarian } from './fit/librarians.js';
 import { hashString } from './util.js';
 import { walkGrid } from './nav.js';
@@ -16,6 +20,8 @@ import { sim } from './sim.js';
 import { PLAYER } from './palette.js';
 
 let s = null;                 // the rules' state, fresh per room
+let plan = null;              // the trapped librarian of this run: { id, room, spot, freed, at }
+const still = makeCourier();  // never moves: the trapped librarian's pose
 const f = {};                 // the art's state, one object for good
 const notes = {};             // what happened since the last step: threw, shushed, hurt, cheer
 export const active = () => !!s && !!s.rule;
@@ -24,6 +30,8 @@ export const note = (k) => { if (s?.rule) notes[k] = true; };
 /** Run start: the one place that says who plays. Returns the stats with the librarian's hearts and speed. */
 export function startRun(mode, stats) {
   game.who = tonight(progress.books?.who, mode, progress.books?.librarians);
+  const kinds = mode === 'story' ? Array.from({ length: roomsIn(game.wingN) }, (_, i) => roomKind(game.wingN, i + 1)) : null;
+  plan = kinds && planRescue(game.seed, game.wingN, kinds, progress.books?.librarians);
   roomStart(0);   // drawn as themselves at once, behind the Head Start cards too
   return applyLibrarian(stats, game.who);
 }
@@ -33,6 +41,30 @@ export function roomStart(n) {
   for (const k in notes) delete notes[k];
   if (s) warmLibrarian(s.id);
   for (const e of enemies) e.flee = 0;
+  if (plan && plan.room === n && !plan.freed) {
+    plan.spot = rescueSpot(`${game.seed}:${game.wingN}`, { W, H, free, player: { x: W / 2, y: H / 2 } });
+    warmLibrarian(plan.id);
+  }
+}
+const free = (x, y) => x > 0 && y > 0 && x < W && y < H && !isSolidPx(walkGrid(), x, y);
+
+/** The room was cleared: whoever was trapped in it is free and saved at once, so a later loss keeps them. */
+export function roomCleared() {
+  for (const ev of rescueCleared(plan, game.wave)) {
+    plan.at = game.time;
+    if (!tester.on) { setProgress(addLibrarian(progress, ev.id)); saveProgress(); }   // tester runs unlock nothing
+    toast(`${nameOf(ev.id)} is free. Pick who works tonight.`, 3600, true);
+    sound.play('upgrade');
+  }
+}
+
+/** The trapped figure, then a short freed hop. Drawn with the cats, under the pages and the lights. */
+const rescueShown = () => !!plan?.spot && plan.room === game.wave && game.state !== 'title' && game.state !== 'gameover' && (!plan.freed || game.time - plan.at < FREED_LIFE);
+const rf = {};
+export function drawRescue(ctx) {
+  if (!rescueShown()) return;
+  rf.act = plan.freed ? 'freed' : 'trapped'; rf.k = plan.freed ? (game.time - plan.at) / FREED_LIFE : 0; rf.t = game.time; rf.motion = settings.motion;
+  drawLibrarian(ctx, plan.id, plan.spot, poseOf(still, Math.PI / 2, settings.motion), 0, false, touch.enabled ? 1.3 : 1, rf);
 }
 
 export function step(dt) {
@@ -100,6 +132,7 @@ export function drawFloor(ctx) {
 }
 /** After the lighting: what has to read in the dark. */
 export function drawTop(ctx, gs) {
+  if (rescueShown() && !plan.freed) drawHelpSign(ctx, plan.spot, game.time, settings.motion);
   if (!shown()) return;
   if (f.act === 'hiss' || f.act === 'hiss-windup') drawHissTop(ctx, player, f);
   else if (f.act === 'sweep') drawSweepTop(ctx, player, f);
@@ -119,4 +152,4 @@ export const drawAbove = (ctx, pose) => drawLibrarianAbove(ctx, s.id, courier, p
 export const ghost = () => librarianGhost(s.id);
 export const nameOf = (id) => librarianById(id).name;
 /** ?debug=1 only: what QA and the fairness bot look at. */
-export const debug = { state: () => s };
+export const debug = { state: () => s, plan: () => plan };
