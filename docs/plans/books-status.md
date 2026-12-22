@@ -1,8 +1,8 @@
-# Books status (updated 22 Dec 2026, 10:12 SGT)
+# Books status (updated 22 Dec 2026, 10:18 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
-**Shared branch:** `claude/books-200` @ c8d336f (v1.31.0 + The Horror art)
+**Shared branch:** `claude/books-200` @ ab5bf32 (v1.31.0 + The Horror art + build looks)
 **Stages merged:** 0 of 17
 
 ## Running (6 of 6)
@@ -10,7 +10,7 @@
 |---|---|---|---|---|
 | session_014kswNj4zMg1XSj9EHajthn (Sonnet) | Stage 1, noise + instant Masterworks (integration lane) | `claude/noise-1320` | main, render, screens, state, upgrades, noise.js | 14:16 |
 | session_014kswNiF6HiRFttEDQKwHyP (Sonnet) | Recordings, book lists, save upgrade | `claude/books-foundations` | new files only (`books.js`, `book-progress.js`, trace) | 12:06 |
-| session_014kswNmKdEfhxwEM91HXdaM (Opus) | Ink, Zap and Crit looks | `claude/art-looks-1` | `src/art/looks.js` | 12:36 |
+| session_014kswNjqPKw9FqsEKfktViB (Opus) | The Cat, the Janitor, librarian choice screen | `claude/art-librarians-1` | `src/art/librarians.js` | 13:50 |
 | session_014kswNhRJRozZykzdcr6iaU (Opus) | Old Inkmaw, tide, coin/eel/boat | `claude/art-sunken` | `src/art/sunken.js` | 14:15 |
 | session_014kswNkU6wU258HpKFqka7v (Sonnet) | The Quiet One's rules + 3 small Horror monsters | `claude/horror-rules` | `quiet-one.js`, `horror-enemies.js` | 12:25 |
 | session_014kswNjdTyQCbkJ3tNZ7keg (Opus) | Bookshelf, torn pages, The Night Editor, 2.0 notice | `claude/art-shelf` | `src/art/shelf.js`, `src/art/night-editor.js` | 13:55 |
@@ -20,7 +20,7 @@ Checks: fallback 11:47 SGT (trig_01YXBvPc7YhRZX9624frs9G4). Daily update to the 
 ## Next three
 1. Review and merge each wave 1 branch into `claude/books-200` as it reports (regenerate CODEMAP.md on every merge).
 2. Stage 2 refactor (integration lane), once noise and foundations are merged: record the live trace first. The handoff uses books.md "Balancing 35 chapters": books 1-2 keep today's numbers, and `difficulty()` takes a stored tier with speed capped at wing 18 and health rising from 2.6x to about 3x for chapters after 18.
-3. As slots free up: librarian rules (Sonnet); the Cat and the Janitor (Opus). Coder limit is 6 (owner, 22 Dec).
+3. As slots free up: librarian rules (Sonnet); The Western art (Opus). Coder limit is 6 (owner, 22 Dec).
 
 ## Questions for the owner (work goes on with the default)
 1. The Night Editor (A night owl, B haunted typewriter, C tired editor) and the 2.0 notice (A newspaper, B opened book, C stamped card): https://claude.ai/artifact/QijFVjGJP69h8wH268ft4x Default being built: **owl A, notice B** (artist's and planner's picks).
@@ -29,8 +29,10 @@ Checks: fallback 11:47 SGT (trig_01YXBvPc7YhRZX9624frs9G4). Daily update to the 
 
 ## Merged into `claude/books-200`
 - The Horror art (`claude/art-horror` 8193f82): cast, cover, spine, chapters. Preview https://claude.ai/artifact/6hDJcqJguHwQjN2fVm8feo. Tests 295/295, full QA 1,578 passed.
+- Ink, Zap and Crit looks (`claude/art-looks-1` c5e8b7a). Preview https://claude.ai/artifact/Wk4fpaqawQKDNeLcQFzG6z. Tests 302/302 after merge.
 
 ## Notes for the next planner
+- Stage 3 handoff: 100 books cost about 4.6 ms in the looks against 0.7 ms today, on a machine without a GPU. Run the late-boss speed check right after connecting; same look, faster code. The blue glow behind books is lighting: leave it.
 - Stage 2 handoff: also make `scripts/codemap.mjs` scan `src/art/`. Stage 7-8: `drawXTell`, footprints and lamp flicker draw after `renderLights()`; Mort Script needs the boss light (dim far from lamps).
 - Balance targets (books.md, "Balancing 35 chapters") apply from stage 2 on: 40 bot games per chapter as each book is finished, with the upgrades a player would own by then; 200 per finale in the final test.
 - Speed (owner): keep the full effects. No automatic quality and no trimming before v2.0.0 ships. If the speed check fails, make the code faster with the same look, or ask the owner. Don't ask for a `?perf=1` reading unless the owner says the shipped game lags.
