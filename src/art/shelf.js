@@ -510,6 +510,8 @@ function bookScene(g, W, H, L, m) {
   const ts = Math.min(1.5, u), fs = txt(g, b.name, q.x, L.titleY, 30 * ts, BROWN, { w: 800, max: q.w }), rs = Math.max(15, 18.5 * Math.min(1.3, u));
   const lines = wrap(g, m.rule ?? b.rule, rs, 600, q.w); let y = L.titleY + rs * 0.35 + fs * 0.42;
   for (const s of lines) { txt(g, s, q.x, (y += rs * 0.82), rs, SOFT, { w: 600 }); y += rs * 0.36; }
+  const limit = (L.lost.length ? L.lostY : L.start.y) - L.fs - 4;   // the note is left out where the page has no room (small phones)
+  if (m.note && y + L.fs * 1.25 <= limit) txt(g, m.note, q.x, (y += L.fs * 1.25), L.fs, SOFT, { w: 800, max: q.w });
   const top = y + 4 * u, room = L.lostY - 15 * u - top, c = selOf(m) || m.chapters[0];
   if (room > 90) framed(g, c.id, q.x, top + 8, q.w, room - 22, 10, 4);   // iPad: the selected chapter's picture fills the page
   if (L.lost.length) {
@@ -556,10 +558,10 @@ export function drawTornPage(ctx, x, y, env = {}) {
 function lostPanel(ctx, x, y, w, h, o, k) {
   const c = pic(`lost|${o.id}|${o.name}|${o.found}|${o.total}`, w, h, 12, (g) => {
     slab(g, 0, 0, w, h, 14, '#12463f', 3.4); rrect(g, 5, 5, w - 10, h - 10, 10); g.strokeStyle = `rgba(${HALO},0.8)`; g.lineWidth = 2; g.stroke();
-    const px = h * 1.02, fs = Math.min(h * 0.25, 26), mw = w - px - 14; txt(g, 'Lost chapter found', px, h * 0.31, fs * 0.92, '#9be7dc', { w: 800, max: mw });
-    txt(g, o.name, px, h * 0.6, fs * 1.3, '#fff', { w: 800, max: mw, ol: 4 });
-    const n = o.total, d = Math.min(h * 0.16, mw / (n * 1.4 + 6)); for (let i = 0; i < n; i++) { const cx = px + d * 0.5 + i * d * 1.4; g.beginPath(); g.rect(cx - d * 0.45, h * 0.72, d * 0.9, d * 1.02); g.fillStyle = i < o.found ? GOLD : 'rgba(255,255,255,0.12)'; g.fill(); g.strokeStyle = i < o.found ? INK : '#9be7dc'; g.lineWidth = 1.8; g.stroke(); }
-    txt(g, `${o.found} of ${n} torn pages`, px + n * d * 1.4 + 6, h * 0.72 + d * 0.86, fs * 0.78, CREAM, { w: 600, max: mw - n * d * 1.4 - 8 });
+    const px = h * 1.02, fs = Math.min(h * 0.25, 26), mw = w - px - 14; txt(g, 'Lost chapter found', px, h * 0.35, fs * 0.88, '#9be7dc', { w: 800, max: mw });
+    txt(g, o.name, px, h * 0.64, fs * 1.25, '#fff', { w: 800, max: mw, ol: 4 });
+    const n = o.total, d = Math.min(h * 0.16, mw / (n * 1.4 + 6)); for (let i = 0; i < n; i++) { const cx = px + d * 0.5 + i * d * 1.4; g.beginPath(); g.rect(cx - d * 0.45, h * 0.74, d * 0.9, d * 1.02); g.fillStyle = i < o.found ? GOLD : 'rgba(255,255,255,0.12)'; g.fill(); g.strokeStyle = i < o.found ? INK : '#9be7dc'; g.lineWidth = 1.8; g.stroke(); }
+    txt(g, `${o.found} of ${n} torn pages`, px + n * d * 1.4 + 6, h * 0.74 + d * 0.86, fs * 0.78, CREAM, { w: 600, max: mw - n * d * 1.4 - 8 });
   });
   blit(ctx, c, x, y);
   const pg = pic(`lostpg|${o.id}`, h * 0.78, h * 0.86, 6, (g) => { const W = h * 0.78, H = h * 0.86; g.beginPath(); tornPath(g, 0, 0, W, H); g.fillStyle = '#fffbe9'; g.fill(); g.save(); g.clip(); g.translate(W * 0.07, W * 0.07); drawPicture(g, o.id, W * 0.86, H * 0.74); g.restore(); g.beginPath(); tornPath(g, 0, 0, W, H); g.strokeStyle = INK; g.lineWidth = 3; g.stroke(); });

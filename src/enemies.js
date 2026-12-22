@@ -208,8 +208,8 @@ export function materialise(type, x, y, elite = false, fromBoat = false, edition
     const e = makeEnemy(type, x, y, { ...(elite ? { elite: true } : {}), ...(type === 'boat' ? { hp: BOAT.hp, maxHp: BOAT.hp } : {}) });
     e.hd = Math.random() * TAU; e.hdT = 0; e.wx = e.x; e.wy = e.y;
     if (type === 'eel') eelInit(e); else boatInit(e);
-    sim.discover(`enemy:${type}`);
   } else carrier = makeEnemy(type, x, y, { ...(elite ? { elite: true } : {}), ...(fromBoat ? { boat: true } : {}), ...(edition ? { edition } : {}), ...(bond ? { bond } : {}) });
+  if (type !== 'boss') sim.discover(`enemy:${type}`);   // the Codex's Field Notes
   if (edition && carrier) { editionInit(carrier); editionTip(edition); }
 }
 
