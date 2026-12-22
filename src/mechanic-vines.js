@@ -16,6 +16,7 @@ import { resetFlow, seek } from './nav.js';
 import { toast } from './screens.js';
 import { floatText, burst } from './effects.js';
 import { sim } from './sim.js';
+import { hurtable, rootKilled } from './boss-perennial.js';
 
 export const VINE_TIP = 'Your books cut the vines. Loud makes them grow.';
 const ORBIT_CUT = 9, CAT_CUT = 12, PICKUP_CLEAR = 14;   // px
@@ -107,15 +108,18 @@ function placeAmbushers() {
 
 function stepPlants(dt) {
   placeAmbushers();
-  for (const e of enemies) if (e.anchor) { e.x = e.anchor.x; e.y = e.anchor.y; e.vx = e.vy = 0; }   // rooted: nothing moves it
+  for (const e of enemies) if (e.anchor) {   // rooted: nothing moves it, and no vine covers a bare root
+    e.x = e.anchor.x; e.y = e.anchor.y; e.vx = e.vy = 0;
+    if (e.type === 'root' && R.v.blocked[((e.y / CELL) | 0) * COLS + ((e.x / CELL) | 0)]) handle(crush(R.v, e.x, e.y, e.r));
+  }
   for (const e of stepClouds(R.clouds, R.sneeze, dt, plantEnv)) if (e.type === 'sneeze') { sound.play('ping'); floatText(player.x, player.y - 30, 'SNEEZE!', '#ffe9a8', 14, 0.8); }
   for (const c of R.clouds) { fitCloud(c, c.fig, player); fitBurst(c, c.burst); }
 }
 
 function drawCorpses(ctx) {
   for (let i = R.corpses.length - 1; i >= 0; i--) {
-    const c = R.corpses[i], age = game.time - c.at;
-    if (age > 0.5) R.corpses.splice(i, 1); else c.draw(ctx, override(c.fig, 'defeated', age, 0.5), artEnv());
+    const c = R.corpses[i], age = game.time - c.at, keep = c.keep || 0.5;
+    if (age > keep) R.corpses.splice(i, 1); else c.draw(ctx, override(c.fig, 'defeated', age, keep), artEnv());
   }
 }
 
@@ -136,6 +140,7 @@ function handle(events, a = 0) {
 function vineEnv() {
   R.keep.length = 0;
   for (const t of telegraphs) R.keep.push({ x: t.x, y: t.y, r: 40 });
+  if (game.boss?.pn) R.keep.push({ x: game.boss.x, y: game.boss.y, r: 80 });
   return { player, enemies, pickups, keepClear: R.keep, noise: isNoisy() ? game.noise.n : 0, noiseEffect: isNoisy(), noises: R.noises, thick: game.boss?.pn?.thick || 0 };
 }
 
@@ -223,7 +228,9 @@ addMechanic('vines', {
     if (!R) return;
     // Pop-up Book: its burst cuts too
     if (stats.popRadius && !(isStatusSource(src) && src !== 'pop')) handle(crush(R.v, e.x, e.y, stats.popRadius));
-    if (e.type === 'puff' && e.w) for (const v of popPuff(e.w)) { if (v.type === 'pop') popCloud(v); }   // beaten, it still bursts
+    if (e.type === 'root') rootKilled(e);
+    else if (e.type === 'boss') { if (e.remains) R.corpses.push(e.remains(e)); }
+    else if (e.type === 'puff' && e.w) for (const v of popPuff(e.w)) { if (v.type === 'pop') popCloud(v); }   // beaten, it still bursts
     else if (KIND[e.type] && e.w) {
       const K = KIND[e.type], fig = K.fit(e.w, figure(e.fig.seed), player);
       fig.x = e.x; fig.y = e.y; fig.flash = false;
@@ -236,6 +243,7 @@ addMechanic('vines', {
   drawOver,
   drawLit,
   drawAbove,
+  aimable: (e) => e.type !== 'boss' || hurtable(e),   // while it regrows, the books go for the roots
   drawHud(ctx, left = 8, top = 78) { if (R) ART.drawVineNoise(ctx, left, top, R.view, artEnv()); },
   paintFloor,
   paintShelf(g, s) { ART.paintShelf(g, s.x, s.y, s.w, s.h, (((s.x * 7 + s.y * 13) / 30) | 0) % 89 + 1); },

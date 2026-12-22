@@ -356,6 +356,19 @@ function bloom(b, ev) {
   ev.push({ type: 'bloom', life: b.life, maxHp: b.maxHp });
 }
 
+/** Where the thorn ring opens: to one side of the player, but only if the walk round to it (at the player's distance) is clear of
+ *  anything that stops them (env.open, else env.free). Else straight at them: standing still is then the way through. */
+function gapFor(b, env) {
+  const p = env.player, at = toward(b, p), d = dist(b, p), open = env.open || env.free;
+  for (let i = 0; i < 8; i++) {
+    const off = b.rng.float(-1.4, 1.4);
+    let clear = true;
+    for (let k = 1; k <= 8 && clear; k++) { const a = at + (off * k) / 8; clear = open(b.x + Math.cos(a) * d, b.y + Math.sin(a) * d); }
+    if (clear) return at + off;
+  }
+  return at;
+}
+
 function aim(b, env, ev) {
   const c = PLANTS.boss, p = env.player, name = BOSS_ATTACKS[b.life - 1], a = c[name];
   b.attack = name; b.hitDone = false;
@@ -367,7 +380,7 @@ function aim(b, env, ev) {
       spots.push({ x: clamp(p.x + Math.cos(t) * a.spread, a.r, env.W - a.r), y: clamp(p.y + Math.sin(t) * a.spread, a.r, env.H - a.r), r: a.r });
     }
     b.hazard = { spots };
-  } else b.hazard = { x: b.x, y: b.y, r: a.from, thick: a.thick, to: a.to, gapAngle: toward(b, p) + b.rng.float(-1.4, 1.4), gapHalf: a.gap };
+  } else b.hazard = { x: b.x, y: b.y, r: a.from, thick: a.thick, to: a.to, gapAngle: gapFor(b, env), gapHalf: a.gap };
   enter(b, 'warn', a.warn, ev);
   ev.push({ type: 'warn', attack: name, hazard: b.hazard, time: a.warn });
 }

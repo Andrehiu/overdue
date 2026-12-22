@@ -167,3 +167,15 @@ test('puff: it swells for 0.4 s before it bursts, and whoever reacts 0.4 s late 
   assert.ok(warned >= 0 && popped - warned >= 0.4 - 1e-6 && ev.filter((e) => e.type === 'pop').length === 1);
   assert.ok(!ev.some((e) => e.type === 'sneeze'), 'out of it in time');
 });
+
+test('The Perennial: the thorn ring opens where you can walk to, else straight at you', () => {
+  for (let seed = 1; seed <= 200; seed++) {
+    // a wall of something below the boss: the gap must not be placed round the far side of it
+    const open = (x, y) => !(x > 520 && x < 540 && y > 200);
+    const env = world({ player: { x: 450, y: 420, r: 11 }, open }), b = E.newPerennial(seed, 480, 270, 100, env);
+    b.life = 3;
+    for (let i = 0; i < 600 && b.state !== 'warn'; i++) E.stepPerennial(b, DT, env);
+    const h = b.hazard, p = env.player, d = Math.hypot(p.x - b.x, p.y - b.y), at = Math.atan2(p.y - b.y, p.x - b.x);
+    for (let k = 1; k <= 8; k++) { const a = at + ((h.gapAngle - at) * k) / 8; assert.ok(open(b.x + Math.cos(a) * d, b.y + Math.sin(a) * d), `seed ${seed}: the walk to the gap is clear`); }
+  }
+});
