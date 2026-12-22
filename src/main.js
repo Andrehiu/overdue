@@ -11,6 +11,7 @@ import { afterStep, trilogyShare } from './falloff.js';
 
 import { EVENT_BANNER, THIEF, THIEF_YIELD, thiefOpen, dropOpen, pickProgress } from './events.js';
 import { NEW_IN_1_15, NEW_IN_1_27, ORBIT_RING, baseStats, rollUpgrades, UPGRADES, byId, takeUpgrade, gainText, specialReason, levelInfo, goalLine, tagOf, quickGain, migrateCodex, perkTip, TIPS } from './upgrades.js';
+import { goldTipDue } from './courier.js';
 import { Rng, clamp, lerp, TAU, hashString, angleDiff, cornerAssist, aimSource, aimStick } from './util.js';
 import { PLAYER, bookLook } from './palette.js';
 import { stepCourier, courierEvent, resetCourier } from './courier-motion.js';
@@ -359,6 +360,7 @@ function startWave(n) {
   game.ammo = pickBook(); game.ammoT = 0;
   player.dashStock = stats.dashCharges; player.dashCd = 0;
   if (isStory()) startNoiseRoom(n);
+  if (goldTipDue(stats.maxHp, tipSeen('gold-heart'))) { markTip('gold-heart'); setTimeout(() => { if (game.state === 'playing') toast(TIPS['gold-heart'], 3600, true); }, 1800); }
   if (isNoisy() && !tipSeen('noise-tip')) { markTip('noise-tip'); setTimeout(() => { if (game.state === 'playing') toast('Louder pays more. SHHH! to bank it.', 3600, true); }, 1800); }
   if (isStory()) {
     const kind = game.diff.kind;

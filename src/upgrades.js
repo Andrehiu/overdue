@@ -380,6 +380,7 @@ export const TIPS = {
   'combo-pair': 'Two perks that pair unlock a Collected Work (a perk combo).',
   'masterwork-near': "One more level and this perk's Masterwork is yours.",
   codex: '📚 Added to your Library Codex (title screen)',
+  'gold-heart': 'Gold hearts are extra. You lose them first.',
 };
 const TIP_ORDER = ['perk-stack', 'special-unlocked', 'combo-pair', 'masterwork-near'];
 

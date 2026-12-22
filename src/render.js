@@ -6,7 +6,8 @@ import { drawLooksFloor, drawLooksTop, drawLookThrown, drawLookOrbiter, drawSpli
 import { W, H, SAFE, CELL, COLS, ROWS, areaK, PORTRAIT } from './arena.js';
 import { mech } from './mechanics.js';
 import { planProps, drawProp } from './props.js';
-import { studCount, heartsView, HEART_ROW } from './courier.js';
+import { studCount, heartsView, HEART_ROW, HEART_TIERS } from './courier.js';
+import { drawHeart, heartPath } from './heart-art.js';
 import { Rng, hashString, TAU, clamp } from './util.js';
 import { WINGS, roomsIn, SURVIVE_SECONDS, chapterFor } from './story.js';
 import { themeFor, plankL } from './themes.js';
@@ -770,15 +771,6 @@ function drawCoin(x, y) {
   ctx.strokeStyle = '#b98a16'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, 4.6, 0, TAU); ctx.stroke();
 }
 
-function heartPath(g, x, y, s) {
-  g.beginPath();
-  g.moveTo(x, y + s * 0.3);
-  g.bezierCurveTo(x, y, x - s * 0.5, y, x - s * 0.5, y + s * 0.3);
-  g.bezierCurveTo(x - s * 0.5, y + s * 0.6, x, y + s * 0.8, x, y + s);
-  g.bezierCurveTo(x, y + s * 0.8, x + s * 0.5, y + s * 0.6, x + s * 0.5, y + s * 0.3);
-  g.bezierCurveTo(x + s * 0.5, y, x, y, x, y + s * 0.3);
-  g.closePath();
-}
 
 // ======================================================================
 // HUD, touch controls and text
@@ -807,17 +799,16 @@ function safeLeftHud() {
 const heartScale = () => clamp(21 / (22 * viewScale * uiK), 1, 2.2);
 
 /** Left edge (HUD units) of the boss-intro strip: right of the hearts block, which is scaled up on phones. */
-export const bossStripX0 = () => Math.max(150, safeLeftHud() + heartScale() * (26 + (Math.min(stats.maxHp, HEART_ROW) - 1) * 28 + 22) + 8);
+export const bossStripX0 = () => Math.max(150, safeLeftHud() + heartScale() * (26 + (Math.min(stats.maxHp, HEART_ROW) - 1) * 28 + 22 + (stats.maxHp > HEART_ROW * HEART_TIERS ? 14 : 0)) + 8);
 
 function drawHUD() {
-  // Hearts: one icon per max HP in rows of 5 (filled = current HP); the fines coin + number sits under the last row
+  // Hearts: one row of at most five, extra max health adds a colour (heartsView); the fines coin + number sits under it
   const hv = heartsView(stats.maxHp, player.hp);
   const f = heartScale();
   ctx.save(); ctx.translate(safeLeftHud(), 0); ctx.scale(f, f);
-  const heart = (x, on, dy) => { ctx.fillStyle = on ? '#ff6b81' : 'rgba(255,255,255,0.18)'; heartPath(ctx, x, 10 + dy, 22); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,0.75)'; ctx.lineWidth = 2; ctx.stroke(); };
-  for (let i = 0; i < hv.icons; i++) heart(26 + (i % HEART_ROW) * 28, i < hv.full, Math.floor(i / HEART_ROW) * 26);
-  if (hv.more) txt('+', 26 + HEART_ROW * 28 - 8, 29 + (hv.rows - 1) * 26, 18, '#fff');
-  const coinY = 52 + (hv.rows - 1) * 26;
+  for (let i = 0; i < hv.hearts.length; i++) drawHeart(ctx, 26 + i * 28, 10, 22, hv.hearts[i]);
+  if (hv.more) txt('+', 26 + HEART_ROW * 28 - 8, 29, 18, '#fff');
+  const coinY = 52;
   drawCoin(24, coinY);
   txt(String(game.fines), 36, coinY + 6, 16, '#ffd54a');
   if (isNoisy() && game.noise.pot >= 0.5) txt(`+${Math.round(game.noise.pot)}`, 44 + ctx.measureText(String(game.fines)).width, coinY + 6, 16, '#9be7dc');   // unbanked noise bonus
