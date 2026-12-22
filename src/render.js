@@ -2,6 +2,7 @@
 // Split out of main.js in v1.24.1 with no behaviour change.
 import { NOISE, tierIndex, shhhNeed } from './noise.js';
 import { fps, game, arena, ctx, settings, player, courier, stats, books, hazards, enemies, rings, telegraphs, flashes, wingDef, viewScale, dpr, canvas, pickups, puddles, orbiterPositions, orbitRest, ORBIT_SCALE, cats, zaps, stamps, texts, uiK, touch, mouse, BOSS_TRANS, short, particles, isStory, UW, comboMult, spawnQueue, isSurvive, btnDash, btnShhh, UH, DEBUG, HITFX, PERF, LIGHTRES, stress, isNoisy, shhhReady } from './state.js';
+import * as lib from './librarian-live.js';
 import { drawLooksFloor, drawLooksTop, drawLookThrown, drawLookOrbiter, drawSplitEnemy, drawLooksUnderfoot, drawLooksUnder, drawLooksOver, looksShake, ownBolts, setLookScale } from './looks-live.js';
 import { W, H, SAFE, CELL, COLS, ROWS, areaK, PORTRAIT } from './arena.js';
 import { mech } from './mechanics.js';
@@ -400,6 +401,7 @@ export function render() {
   ctx.setTransform(s, 0, 0, s, ox * s, oy * s);
   if (waterTheme) drawWaterLive();
   drawLooksFloor(ctx);
+  lib.drawFloor(ctx);
 
   mech.drawGround?.(ctx);   // the room's mechanic: under everything that lies on the floor (the Sunken Stacks' water)
   for (const t of telegraphs) drawTelegraph(t);
@@ -424,6 +426,7 @@ export function render() {
     if (PERF) perfMark('player', performance.now() - tP);
   }
   for (const c of cats) drawCat(c);
+  lib.drawRescue(ctx);
   mech.drawTells?.(ctx);
   drawHazards();
   for (const g of rings) drawRing(g);
@@ -434,6 +437,7 @@ export function render() {
 
   if (settings.lights) renderLights();
   drawLooksTop(ctx);
+  lib.drawTop(ctx, touch.enabled ? 1.3 : 1);
   if (tells) drawTells();   // after the lights, so a tell reads in the dark
   mech.drawAbove?.(ctx);
   if (player.trail.length) drawDashTrail();
@@ -470,6 +474,7 @@ export function render() {
 
 /** A thrown book wearing its perk traits (see bookLook in palette.js). Rect-only drawing: 100+ can fly at once. */
 function drawThrownBook(b) {
+  if (b.hurled) return lib.drawPage(ctx, b);
   if (drawLookThrown(ctx, b)) return;
   const L = b.look;
   if (!L || L.plain) return drawBook(b.x, b.y, b.rot, b.color, b.scale || 1);
@@ -523,7 +528,7 @@ function drawBook(x, y, rot, color, scale) {
 
 /** v1.25.0 dash trail: up to 3 fading thin teal outlines of the cardigan (alpha <= 0.35), drawn after the dark overlay so they show at phone size. Outline only, so an enemy under one stays visible. Off with reduced motion (nothing is pushed). */
 function drawDashTrail() {   // v1.31.0: up to 4 fading teal copies of the courier's silhouette
-  const gs = touch.enabled ? 1.3 : 1, g = courierGhost();
+  const gs = touch.enabled ? 1.3 : 1, g = lib.active() ? lib.ghost() : courierGhost();
   for (const t of player.trail) {
     ctx.globalAlpha = 0.3 * clamp(t.life / 0.2, 0, 1);
     ctx.save(); ctx.translate(t.x, t.y); ctx.rotate(t.a); ctx.scale(gs, gs);
@@ -554,7 +559,7 @@ function drawPlayer() {
   const p = player, pose = poseOf(courier, p.aim, settings.motion), gs = touch.enabled ? 1.3 : 1;
   drawLooksUnderfoot(ctx, pose, gs);
   drawCourierBelow(ctx, courier);
-  ctx.globalAlpha = p.inv > 0 && Math.floor(game.time * 18) % 2 ? 0.35 : 1;
+  ctx.globalAlpha = p.inv > 0 && !lib.covered() && Math.floor(game.time * 18) % 2 ? 0.35 : 1;
   const sk = pose.shadowK;
   ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.beginPath(); ctx.ellipse(p.x + 3, p.y + 10, 12 * sk, 5 * sk, 0, 0, TAU); ctx.fill();
   if (p.nookOn) { ctx.strokeStyle = 'rgba(123,216,143,0.6)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p.x, p.y, p.r + 9 + Math.sin(game.time * 8) * 1.5, 0, TAU); ctx.stroke(); }
@@ -562,11 +567,14 @@ function drawPlayer() {
   ctx.beginPath(); ctx.ellipse(p.x, p.y + 9 * gs, 18 * gs, 8 * gs, 0, 0, TAU);
   ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fill();
   ctx.strokeStyle = 'rgba(243,230,200,0.65)'; ctx.lineWidth = 2.5; ctx.stroke();   // v1.24.0: pale ring (was gold, which read like a pickup)
-  drawLooksUnder(ctx, pose, gs);
-  drawCourier(ctx, p, pose, studCount(game.kit), p.rapidT > 0, gs);
-  drawLooksOver(ctx, pose, gs);
+  if (lib.active()) lib.drawBody(ctx, pose, studCount(game.kit), p.rapidT > 0, gs, () => drawLooksUnder(ctx, pose, gs), () => drawLooksOver(ctx, pose, gs));
+  else {
+    drawLooksUnder(ctx, pose, gs);
+    drawCourier(ctx, p, pose, studCount(game.kit), p.rapidT > 0, gs);
+    drawLooksOver(ctx, pose, gs);
+  }
   ctx.save(); ctx.translate(p.x, p.y); if (touch.enabled) ctx.scale(1.3, 1.3); rim(13, 0.6); ctx.restore();
-  drawCourierAbove(ctx, courier, p, pose);
+  if (lib.active()) lib.drawAbove(ctx, pose); else drawCourierAbove(ctx, courier, p, pose);
   ctx.globalAlpha = 1;
 }
 
@@ -855,7 +863,8 @@ function drawHUD() {
   if (touch.enabled) {
     // On touch the on-screen buttons show their own cooldown rings + countdown.
     setTouchButton(btnDash, kDash, dashReady ? 0 : player.dashCd, dashLabel);
-    setTouchButton(btnShhh, kShhh, shhhSecs, shhhLabel);
+    const duel = lib.button();   // the Deputy: hold to duel, then DRAW
+    setTouchButton(btnShhh, duel ? duel.k : kShhh, duel ? 0 : shhhSecs, duel ? duel.label : shhhLabel);
     if (player.rapidT > 0) cooldown(30, UH - 30, '☕x2', player.rapidT / 6, '#c69c6d');
   } else {
     cooldown(30, UH - 30, dashLabel, kDash, '#9be7dc', dashReady ? 0 : player.dashCd);

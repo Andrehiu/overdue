@@ -3,6 +3,7 @@
 import { game, player, stats, enemies, zaps, settings, touch, courier } from './state.js';
 import { ZAP_LIFE } from './status.js';
 import { poseOf } from './courier-motion.js';
+import { costumeFit } from './art/librarians-2.js';
 import { clamp } from './util.js';
 import {
   leadLook, warmLooks, setLookScale, lookLife, lookFade, lookShake, HIT_CAP, MARK_CAP, MARK_LIFE, UNLOCK_LIFE, PATH_LIFE, PATH_CAP, SPLIT_LIFE,
@@ -32,7 +33,7 @@ export function syncLook() {
   else if (level < 3) unlock = null;
   lead.build = build; lead.level = level;
   clearLooks();
-  warmLooks(build, level);
+  warmLooks(build, level, game.who);
 }
 
 const is = (b) => lead.build === b;
@@ -85,7 +86,7 @@ function refill() {
   s.crowd = clamp((enemies.length - 8) / 32, 0, 1);
   s.side = player.throws; s.streak = clamp(game.combo / 10, 0, 1);
   s.lost = Math.max(0, Math.ceil(stats.maxHp - player.hp)); s.heartsK = clamp(s.lost / Math.max(1, stats.maxHp - 1), 0, 1);
-  s.age = undefined; s.all = true;
+  s.age = undefined; s.all = true; s.who = game.who;
 }
 const age = (q, life) => (q.on ? (game.time - q.t) / life : 1);
 const first = () => lead.build === 'ink' || lead.build === 'zap' || lead.build === 'crit';   // those three do not fade themselves
@@ -149,7 +150,9 @@ export function drawSplitEnemy(ctx, e, draw) {
 
 // ---------------------------------------------------------------- the librarian (level 3)
 export function drawLooksUnderfoot(ctx, pose, gs) { if (lead.level > 2) { refill(); drawLookFloor(ctx, lead.build, lead.level, player, pose, gs, game.time, settings.motion, s); } }
-export function drawLooksUnder(ctx, pose, gs) { drawLookCourierUnder(ctx, lead.build, lead.level, player, pose, gs, game.time, settings.motion, s); }
-export function drawLooksOver(ctx, pose, gs) { drawLookCourierOver(ctx, lead.build, lead.level, player, pose, gs, game.time, settings.motion, s); }
+/** Where the costume sits on whoever is playing: the courier's own spot, or the fit for this librarian. */
+const fitted = (pose, gs) => (game.who === 'courier' ? { p: player, gs } : costumeFit(game.who, lead.build, player, pose, gs));
+export function drawLooksUnder(ctx, pose, gs) { const c = fitted(pose, gs); drawLookCourierUnder(ctx, lead.build, lead.level, c.p, pose, c.gs, game.time, settings.motion, s); }
+export function drawLooksOver(ctx, pose, gs) { const c = fitted(pose, gs); drawLookCourierOver(ctx, lead.build, lead.level, c.p, pose, c.gs, game.time, settings.motion, s); }
 /** Spine Breaker's footfall: px to add to the camera's y. */
 export const looksShake = () => (lead.build === 'spinebreaker' && lead.level > 2 && (game.state === 'playing' || game.state === 'waveclear') ? lookShake(lead.build, lead.level, poseOf(courier, player.aim, settings.motion), settings.motion) : 0);

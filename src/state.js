@@ -76,7 +76,7 @@ export const game = {
   state: 'title', wave: 0, score: 0, kills: 0, combo: 0, comboT: 0, bestCombo: 0, time: 0, playTime: 0,
   seed: 1, freeze: 0, timeScale: 1, trauma: 0, flash: 0, banner: '', bannerSub: '', bannerT: 0, bannerDur: 2.4, bannerTop: false,
   owned: {}, noise: newNoise(), shushReady: false, noHitWave: true, clearT: 0, boss: null, deathT: 0, waveT: 0, tideT: 0, tidePh: 'dry', surviveT: 0, ammoT: 0, ammo: null,
-  mode: 'endless', wingN: 1, diff: null, fines: 0, cards: 3, banked: null, wingCleared: false,
+  mode: 'endless', who: 'courier', wingN: 1, diff: null, fines: 0, cards: 3, banked: null, wingCleared: false,
   door: null, bonusPicks: 0, bonusFrom: [], event: null, prevEvent: null, eventLog: [], pickIsBonus: false, rarePick: false, rareId: null, cursedOffer: null, picks: [], doorLog: [], banished: new Set(), lastHit: null, lastHitElite: false, lastRun: null,
   flags: { brace: false, tote: false, coat: false, stamp: false }, kit: '',   // Book Bag: flags for the packed kits, and the Hall of Fame kit field
 };
