@@ -2,7 +2,7 @@
 // Split out of main.js in v1.24.1 with no behaviour change.
 import { NOISE, tierIndex, shhhNeed } from './noise.js';
 import { fps, game, arena, ctx, settings, player, courier, stats, books, hazards, enemies, rings, telegraphs, flashes, wingDef, viewScale, dpr, canvas, pickups, puddles, orbiterPositions, orbitRest, ORBIT_SCALE, cats, zaps, stamps, texts, uiK, touch, mouse, BOSS_TRANS, short, particles, isStory, UW, comboMult, spawnQueue, isSurvive, btnDash, btnShhh, UH, DEBUG, HITFX, PERF, LIGHTRES, stress, isNoisy, shhhReady } from './state.js';
-import { drawLooksFloor, drawLooksTop, drawLookThrown, drawLookOrbiter, drawSplitEnemy, drawLooksUnderfoot, drawLooksUnder, drawLooksOver, looksShake, ownBolts } from './looks-live.js';
+import { drawLooksFloor, drawLooksTop, drawLookThrown, drawLookOrbiter, drawSplitEnemy, drawLooksUnderfoot, drawLooksUnder, drawLooksOver, looksShake, ownBolts, setLookScale } from './looks-live.js';
 import { W, H, SAFE, CELL, COLS, ROWS, areaK, PORTRAIT } from './arena.js';
 import { mech } from './mechanics.js';
 import { planProps, drawProp } from './props.js';
@@ -385,6 +385,7 @@ function fittedBg(s) {
 
 export function render() {
   const s = viewScale * dpr;
+  setLookScale(s);
   const tr = game.trauma * game.trauma;
   const ox = settings.motion ? (Math.random() * 2 - 1) * tr * 14 : 0;
   const oy = (settings.motion ? (Math.random() * 2 - 1) * tr * 14 : 0) + looksShake();

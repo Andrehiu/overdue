@@ -28,7 +28,9 @@
 //
 // THE OTHER NINE PERKS live in looks-2.js; every call below passes them on, and its header says what `s` (one more, last argument) may hold. The first three builds ignore `s`.
 import { TAU, INK, GOLD, spr, white, toon, tEll, tBox, tPoly, fillEll, stroke, lightBucket, bucketVec } from '../toon.js';
+import { drawTurned, clearTurned } from './looks-turned.js';
 import { BUILDS_2, LOOK_PERKS_2, SPRITES_2, isLook2, lookLife2, warm2, book2, hit2, hitTop2, mark2, under2, over2, unlock2 } from './looks-2.js';
+export { setLookScale } from './looks-turned.js';
 export { PATH_LIFE, PATH_CAP, SPLIT_LIFE, lookFade, lookShake, drawLookPath, drawLookPathTop, drawLookSplit, drawLookFloor } from './looks-2.js';
 
 export const BUILDS = ['ink', 'zap', 'crit', ...BUILDS_2];
@@ -118,7 +120,8 @@ export function drawLookBook(ctx, build, level, x, y, angle, t = 0, motion = tru
   if (!build || level < 1) return;
   if (isLook2(build)) return book2(ctx, build, level, x, y, angle, t, motion, scale, s);
   const back = BOOK_BACK * scale;
-  stamp(ctx, bookSprite(build, level, frameAt(t + x * 0.003, 12, BOOK_FRAMES, motion)), x - Math.cos(angle) * back, y - Math.sin(angle) * back, angle, scale, scale, 1, BOOK_BAND);
+  const c = bookSprite(build, level, frameAt(t + x * 0.003, 12, BOOK_FRAMES, motion)), bx = x - Math.cos(angle) * back, by = y - Math.sin(angle) * back;
+  if (!drawTurned(ctx, c, bx, by, angle, scale, BOOK_BAND)) stamp(ctx, c, bx, by, angle, scale, scale, 1, BOOK_BAND);
 }
 
 // ---------------------------------------------------------------- hits (behind the enemy, reaching out past it)
@@ -318,6 +321,7 @@ export function drawLookUnlock(ctx, build, x, y, k, motion = true) {
 
 /** Build every sprite a look needs. Call it once when the look changes. */
 export function warmLooks(build, level, who) {
+  clearTurned();
   if (!build || level < 1) return;
   if (isLook2(build)) return warm2(build, level, who);
   for (let f = 0; f < BOOK_FRAMES; f++) bookSprite(build, level, f);

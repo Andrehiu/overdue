@@ -69,7 +69,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/inkmaw.js` | 212 | Old Inkmaw, rules only: the boss of chapter 5 of The Sunken Stacks, a giant eel. Higher water makes him bolder; when the water drops he is |
 | `src/kits.js` | 88 | The Book Bag (v1.18.0): permanent kits bought with fines, packed before a run. Pure module (no DOM), unit-tested. |
 | `src/librarians.js` | 400 | The playable librarians: courier (today's, unchanged), the Cat, the Janitor, the Archivist and the Deputy. Pure rules (no DOM), unit-tested in |
-| `src/looks-live.js` | 155 | The build looks in play: which look leads, and where its hits, stains, paths and tears are. Drawing state only: nothing here |
+| `src/looks-live.js` | 156 | The build looks in play: which look leads, and where its hits, stains, paths and tears are. Drawing state only: nothing here |
 | `src/main.js` | 1893 | OVERDUE! — Night Shift at the Meme Library |
 | `src/mechanic-harbour.js` | 30 | Wing 15's harbour as a mechanic (src/mechanics.js): the Harbourmaster's tells, under the pages and the lights. The boss itself is in src/bosses.js. |
 | `src/mechanic-tide.js` | 56 | Wing 17's rising tide as a mechanic (src/mechanics.js). The rules (when, where, how slow) are in src/tide.js. |
@@ -86,7 +86,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/perfmath.js` | 22 | Phone performance meter maths (v1.28.2, ?perf=1). Pure (no DOM), unit-tested in test/perfmath.test.js. |
 | `src/props.js` | 61 | Floor props (v1.26.0): a few dark, desaturated book piles, carts and chairs baked into the cached background. |
 | `src/quiet-one.js` | 340 | The Quiet One (book 3, The Horror): a former librarian with no mouth who hunts by sound and can't be killed. |
-| `src/render.js` | 1070 | Rendering: the background, lighting, every draw* function, the HUD and touch controls. Reads state.js; changes nothing in the game. |
+| `src/render.js` | 1071 | Rendering: the background, lighting, every draw* function, the HUD and touch controls. Reads state.js; changes nothing in the game. |
 | `src/room-events.js` | 106 | Room events (v1.29.0): Late return (a thief runs off with a book) and Book drop (grab golden books). Rules in src/events.js. |
 | `src/runlog.js` | 108 | Run log (v1.14.0): one compact record per finished run, kept on this phone, plus the "Share stats" code. |
 | `src/screens.js` | 561 | DOM screens: menus, settings, Renovations shop, story map, backup codes, leaderboard, game over. |
@@ -112,8 +112,9 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/art/librarians-2.js` | 405 | The next two librarians (art-librarians-2): the Archivist (with traps) and the Deputy (with the small duel), and their rescue poses. |
 | `src/art/librarians.js` | 525 | Two new librarians (art-librarians-1): the Cat and the Janitor, their rescue poses, and the "Who works tonight?" screen. |
 | `src/art/looks-2-builds.js` | 444 | The nine builds of art-looks-2: only what each one looks like. When and where to call them: src/art/looks-2.js. Drawing only, like looks.js. |
-| `src/art/looks-2.js` | 170 | Build looks 2 (art-looks-2): the other nine perks. Same rules and same calls as src/art/looks.js, which passes these builds on, so the game only imports looks.js. |
-| `src/art/looks.js` | 331 | Build looks (art-looks-1): what an Ink, Zap or Crit build looks like. Drawing only: no state, no timers, no particles, no Math.random. |
+| `src/art/looks-2.js` | 172 | Build looks 2 (art-looks-2): the other nine perks. Same rules and same calls as src/art/looks.js, which passes these builds on, so the game only imports looks.js. |
+| `src/art/looks-turned.js` | 33 | Thrown books fly straight, and 100 can be in the air. Turning and shrinking a sprite for each one every frame costs several |
+| `src/art/looks.js` | 335 | Build looks (art-looks-1): what an Ink, Zap or Crit build looks like. Drawing only: no state, no timers, no particles, no Math.random. |
 | `src/art/night-editor.js` | 336 | The Night Editor (art for v2.0.0): the boss of The Night Shift, a huge owl editor who sleeps at the desk. Drawing only, no game rules. |
 | `src/art/shelf.js` | 640 | The bookshelf (art for v2.0.0): the story menu, the open book, torn pages and the "Overdue 2.0" notice. Drawing and layout only, no game rules. |
 | `src/art/sunken.js` | 683 | The Sunken Stacks (book 2) art: Old Inkmaw, the tide and its gauge, and the coin, eel and boat in the toon look. |
@@ -349,7 +350,7 @@ TUNE:13 · LIBRARIANS:43 · librarianById:50 · tonight:53 · applyLibrarian:58 
 
 ## src/looks-live.js
 
-lead:13 · s:14 · pool:17 · flights:21 · clearLooks:24 · syncLook:27 · is:37 · addHit:38 · lookThrown:47 · lookBookHit:51 · lookOrbitHit:62 · lookPounce:66 · lookZap:67 · lookPop:68 · lookWall:69 · lookPierce:70 · lookBounce:77 · lookWrap:78 · lookEnded:79 · endPath:80 · refill:83 · age:89 · first:90 · drawLooksFloor:93 · drawLooksTop:110 · eachHit:119 · ownBolts:124 · eachBolt:125 · drawLookThrown:131 · drawLookOrbiter:138 · drawSplitEnemy:144 · drawLooksUnderfoot:150 · drawLooksUnder:151 · drawLooksOver:152 · looksShake:154
+lead:14 · s:15 · pool:18 · flights:22 · clearLooks:25 · syncLook:28 · is:38 · addHit:39 · lookThrown:48 · lookBookHit:52 · lookOrbitHit:63 · lookPounce:67 · lookZap:68 · lookPop:69 · lookWall:70 · lookPierce:71 · lookBounce:78 · lookWrap:79 · lookEnded:80 · endPath:81 · refill:84 · age:90 · first:91 · drawLooksFloor:94 · drawLooksTop:111 · eachHit:120 · ownBolts:125 · eachBolt:126 · drawLookThrown:132 · drawLookOrbiter:139 · drawSplitEnemy:145 · drawLooksUnderfoot:151 · drawLooksUnder:152 · drawLooksOver:153 · looksShake:155
 
 ## src/main.js
 
@@ -429,9 +430,9 @@ QUIET:15 · SOUND:46 · QUIET_STATES:49 · MOVING:50 · noiseTier:52 · BODY:55 
 
 - **Background and lighting** (29–367): buildBackground:34 · drawSconce:138 · drawBracket:157 · drawFlagstones:173 · drawMast:191 · drawDeck:203 · drawHullRail:220 · drawWater:234 · waterTile:246 · drawWaterLive:247 · lampPositions:286 · resetLights:293 · lightSprite:304 · glowCache:310 · glowSprite:311 · renderLights:321
 - **The frame: render() draws one frame, then the things it draws** (368–369): 
-- **The floor is baked at 2x (bg). Rescaling it to the screen every frame costs more than copying it, so a copy at the canvas's own** (370–774): fittedBg:375 · render:386 · drawThrownBook:463 · drawCat:492 · drawBook:507 · drawDashTrail:516 · drawMotes:529 · drawPlayer:544 · rim:566 · artEnv:572 · drawEnemy:573 · drawBossFrame:580 · drawTells:593 · drawBoss:597 · TETHER_DASH:631 · drawTether:633 · drawPuddle:645 · drawStamp:652 · drawTelegraph:661 · drawEvent:670 · drawPickup:704 · hazardSprite:718 · drawHazards:726 · drawRing:743 · drawParticles:750 · drawParticleList:754 · drawCoin:768
-- **HUD, touch controls and text** (775–997): FONT:778 · txt:779 · safeLeftHud:788 · heartScale:799 · bossStripX0:802 · drawHUD:804 · noiseMeterShown:888 · drawNoise:891 · drawSurviveTimer:904 · drawGuidePrompt:921 · cooldown:934 · btnCache:950 · setTouchButton:951 · drawCrosshair:963 · drawStick:972 · aimStickShown:980 · drawAimStick:985
-- **Status marks and hit feedback (their state lives in state.js; main.js updates it)** (998–1070): statusSprites:1001 · statusSprite:1003 · drawStatus:1022 · drawZaps:1043 · drawHitFx:1055
+- **The floor is baked at 2x (bg). Rescaling it to the screen every frame costs more than copying it, so a copy at the canvas's own** (370–775): fittedBg:375 · render:386 · drawThrownBook:464 · drawCat:493 · drawBook:508 · drawDashTrail:517 · drawMotes:530 · drawPlayer:545 · rim:567 · artEnv:573 · drawEnemy:574 · drawBossFrame:581 · drawTells:594 · drawBoss:598 · TETHER_DASH:632 · drawTether:634 · drawPuddle:646 · drawStamp:653 · drawTelegraph:662 · drawEvent:671 · drawPickup:705 · hazardSprite:719 · drawHazards:727 · drawRing:744 · drawParticles:751 · drawParticleList:755 · drawCoin:769
+- **HUD, touch controls and text** (776–998): FONT:779 · txt:780 · safeLeftHud:789 · heartScale:800 · bossStripX0:803 · drawHUD:805 · noiseMeterShown:889 · drawNoise:892 · drawSurviveTimer:905 · drawGuidePrompt:922 · cooldown:935 · btnCache:951 · setTouchButton:952 · drawCrosshair:964 · drawStick:973 · aimStickShown:981 · drawAimStick:986
+- **Status marks and hit feedback (their state lives in state.js; main.js updates it)** (999–1071): statusSprites:1002 · statusSprite:1004 · drawStatus:1023 · drawZaps:1044 · drawHitFx:1056
 
 ## src/room-events.js
 
@@ -553,11 +554,15 @@ MID:17 · rnd:18 · blit:19 · clamp01:20 · line:21 · rect:22 · sheet:24 · p
 
 ## src/art/looks-2.js
 
-NONE:40 · countOf:43 · isLook2:47 · lookLife2:48 · lookFade:50 · bookSprite:53 · hitSprite:54 · glintSprite:55 · markSprite:56 · pathSprite:57 · partSprite:58 · stamp:61 · additive:67 · book2:70 · q:77 · hitAt:78 · hit2:87 · hitTop2:88 · mark2:89 · pathAt:95 · drawLookPath:105 · drawLookPathTop:106 · TEAR:109 · drawLookSplit:110 · o:122 · wear:138 · under2:142 · over2:143 · drawLookFloor:144 · footfall:146 · lookShake:148 · unlock2:151 · warm2:160
+NONE:41 · countOf:44 · isLook2:48 · lookLife2:49 · lookFade:51 · bookSprite:54 · hitSprite:55 · glintSprite:56 · markSprite:57 · pathSprite:58 · partSprite:59 · stamp:62 · additive:68 · book2:71 · q:79 · hitAt:80 · hit2:89 · hitTop2:90 · mark2:91 · pathAt:97 · drawLookPath:107 · drawLookPathTop:108 · TEAR:111 · drawLookSplit:112 · o:124 · wear:140 · under2:144 · over2:145 · drawLookFloor:146 · footfall:148 · lookShake:150 · unlock2:153 · warm2:162
+
+## src/art/looks-turned.js
+
+setLookScale:8 · clearTurned:10 · turn:12 · drawTurned:23
 
 ## src/art/looks.js
 
-BUILDS:34 · LOOK_PERKS:37 · lookLife:39 · LOOK_COL:41 · SPRITES:50 · leadLook:54 · rnd:66 · frameAt:67 · blit:68 · stamp:70 · blobs:77 · spikes:79 · quill:85 · BOOK:93 · bookSprite:116 · drawLookBook:117 · HIT:125 · hitSprite:141 · GLINT:143 · GLINT_COL:148 · glintSprite:149 · hitAt:150 · drawLookHit:158 · additive:163 · drawLookHitTop:164 · BOLT_LEN:170 · boltSprite:171 · boltAt:179 · drawLookBolt:185 · drawLookBoltTop:186 · MARK:189 · markSprite:200 · drawLookMark:201 · dropSprite:208 · quillSprite:209 · sparkSprite:210 · arcSprite:216 · PART:221 · costume:251 · inPose:253 · quills:264 · drawLookCourierUnder:271 · drawLookCourierOver:287 · drawLookUnlock:309 · warmLooks:320
+BUILDS:36 · LOOK_PERKS:39 · lookLife:41 · LOOK_COL:43 · SPRITES:52 · leadLook:56 · rnd:68 · frameAt:69 · blit:70 · stamp:72 · blobs:79 · spikes:81 · quill:87 · BOOK:95 · bookSprite:118 · drawLookBook:119 · HIT:128 · hitSprite:144 · GLINT:146 · GLINT_COL:151 · glintSprite:152 · hitAt:153 · drawLookHit:161 · additive:166 · drawLookHitTop:167 · BOLT_LEN:173 · boltSprite:174 · boltAt:182 · drawLookBolt:188 · drawLookBoltTop:189 · MARK:192 · markSprite:203 · drawLookMark:204 · dropSprite:211 · quillSprite:212 · sparkSprite:213 · arcSprite:219 · PART:224 · costume:254 · inPose:256 · quills:267 · drawLookCourierUnder:274 · drawLookCourierOver:290 · drawLookUnlock:312 · warmLooks:323
 
 ## src/art/night-editor.js
 

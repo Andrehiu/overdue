@@ -5,11 +5,12 @@ import { ZAP_LIFE } from './status.js';
 import { poseOf } from './courier-motion.js';
 import { clamp } from './util.js';
 import {
-  leadLook, warmLooks, lookLife, lookFade, lookShake, HIT_CAP, MARK_CAP, MARK_LIFE, UNLOCK_LIFE, PATH_LIFE, PATH_CAP, SPLIT_LIFE,
+  leadLook, warmLooks, setLookScale, lookLife, lookFade, lookShake, HIT_CAP, MARK_CAP, MARK_LIFE, UNLOCK_LIFE, PATH_LIFE, PATH_CAP, SPLIT_LIFE,
   drawLookMark, drawLookUnlock, drawLookHit, drawLookHitTop, drawLookBolt, drawLookBoltTop, drawLookBook, drawLookPath, drawLookPathTop,
   drawLookSplit, drawLookFloor, drawLookCourierUnder, drawLookCourierOver,
 } from './art/looks.js';
 
+export { setLookScale };
 export const lead = { build: null, level: 0 };
 const s = { crowd: 0, seed: 0, age: undefined, all: true, side: 0, who: 'courier', streak: 0, lost: 0, heartsK: 0 };   // one bag, refilled
 

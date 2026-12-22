@@ -30,6 +30,7 @@
 //
 // COST. Sprites are toon-cached once each: the count per look is in SPRITES_2 (level 3, one librarian). A book is 1 drawImage in every look. Measured numbers: node scripts/art/looks-2-preview.mjs --cost.
 import { spr, white, lightBucket, bucketVec } from '../toon.js';
+import { drawTurned } from './looks-turned.js';
 import { LOOKS2, blit } from './looks-2-builds.js';
 
 export const BUILDS_2 = Object.keys(LOOKS2);
@@ -70,7 +71,8 @@ function additive(ctx, draw) { const was = ctx.globalCompositeOperation; ctx.glo
 export function book2(ctx, b, level, x, y, angle, t = 0, motion = true, scale = 1, s = NONE) {
   const k = LOOKS2[b].book, back = k.back * scale, rot = k.spin ? (motion ? t * k.spin : 0.6) : angle;
   const f = k.frame ? k.frame(s, motion) : motion ? Math.floor(Math.max(0, t + x * 0.003) * 12) % k.frames : 0;
-  stamp(ctx, bookSprite(b, level, f), x - Math.cos(rot) * back, y - Math.sin(rot) * back, rot, scale, scale, 1, k.band);
+  const c = bookSprite(b, level, f), bx = x - Math.cos(rot) * back, by = y - Math.sin(rot) * back;
+  if (!drawTurned(ctx, c, bx, by, rot, scale, k.band)) stamp(ctx, c, bx, by, rot, scale, scale, 1, k.band);
 }
 
 // ---------------------------------------------------------------- hits
