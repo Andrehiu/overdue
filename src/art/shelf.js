@@ -23,32 +23,27 @@
 // COST: each screen is painted once into a cached layer per state (key = everything that shows). A frame is then 1 drawImage plus 2 small sparkles per finished book (3 on the notice).
 // The torn page is 2 drawImage + 2 sparkle fills. No image files, no filters, no shadowBlur, no network, no storage.
 
+import { BOOKS as LIST, isBuilt } from '../books.js';
+import { WINGS } from '../story.js';
 import { TAU, INK, GOLD, light, dark, tEll, tBox, tPoly, toon, fillEll, stroke, eyeWhite } from '../toon.js';
 
 export const FONT = 'ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", Nunito, system-ui, sans-serif';
 const CREAM = '#f3ead2', PAPER = '#fff4d8', PAPER2 = '#f0dfb6', BROWN = '#2a1a14', SOFT = '#5b4335', TEAL = '#2bb3a3', TEALINK = '#081f1c';
 export const OPEN_S = 0.5, LOST_S = 2.6;
 
-/** Books in shelf order. h = spine height share; lines = the short spine title (the full name is on the cover and the open book). */
-export const BOOKS = [
-  { id: 'nightshift', name: 'The Night Shift', lines: ['The Night', 'Shift'], color: '#2f6fc0', h: 0.93, rule: 'Louder pays more, and wakes more.' },
-  { id: 'sunken', name: 'The Sunken Stacks', lines: ['The Sunken', 'Stacks'], color: '#1f9a8c', h: 1, rule: 'The tide rises. Loud raises it faster.' },
-  { id: 'horror', name: 'The Horror', lines: ['The', 'Horror'], color: '#6a4fb0', h: 0.89, rule: '' },
-  { id: 'western', name: 'The Western', lines: ['The', 'Western'], color: '#c98a45', h: 0.97, rule: '' },
-  { id: 'conservatory', name: 'The Overgrown Conservatory', lines: ['The', 'Conservatory'], color: '#4f9a45', h: 0.99, rule: '' },
-  { id: 'clockwork', name: 'The Clockwork Archive', lines: ['The', 'Clockwork'], color: '#b08a2c', h: 0.93, rule: '' },
-  { id: 'unwritten', name: 'The Unwritten', lines: ['The', 'Unwritten'], color: '#e9e0c8', h: 0.94, rule: '' },
-];
+/** The books in shelf order, as drawn: names, rules and colours come from src/books.js. h = spine height share; lines = the short
+ *  spine title (the full name is on the cover and the open book). */
+const LOOK = { nightshift: [['The Night', 'Shift'], 0.93], sunken: [['The Sunken', 'Stacks'], 1], horror: [['The', 'Horror'], 0.89], western: [['The', 'Western'], 0.97],
+  conservatory: [['The', 'Conservatory'], 0.99], clockwork: [['The', 'Clockwork'], 0.93], unwritten: [['The', 'Unwritten'], 0.94] };
+export const BOOKS = LIST.map((b) => ({ id: b.id, name: b.name, rule: b.rule, color: b.spine, lines: LOOK[b.id][0], h: LOOK[b.id][1] }));
 export const bookOf = (id) => BOOKS.find((b) => b.id === id) || BOOKS[0];
 export const SPINE_STATES = ['done', 'open', 'locked', 'soon'];
 export const ROW_STATES = ['cleared', 'new', 'locked'];
-/** Chapters and lost chapters of the two finished books (wing ids and names from src/story.js, mostly without the leading "The"). */
-export const CHAPTERS = {
-  nightshift: { chapters: [['frontdesk', 'Front Desk'], ['children', "Children's Wing"], ['reference', 'Reference Section'], ['studyhall', 'Study Hall'], ['restricted', 'Restricted Section']],
-    lost: [['periodicals', 'Periodicals'], ['stacks', 'The Stacks'], ['archive', 'Archive'], ['vault', 'Rare Books Vault'], ['maproom', 'Map Room']] },
-  sunken: { chapters: [['flooded', 'Flooded Stacks'], ['tidepools', 'Tide Pools'], ['harbour', 'Lantern Harbour'], ['floodgates', 'Floodgates'], ['wreck', 'The Wreck']],
-    lost: [['cistern', 'Cistern'], ['drydock', 'Dry Dock'], ['reservoir', 'Reservoir']] },
-};
+/** Chapters and lost chapters of the built books, as [picture id, name]: lists from src/books.js, wings from src/story.js. */
+export const CHAPTERS = Object.fromEntries(LIST.filter((b) => isBuilt(b)).map((b) => {
+  const rows = (wings) => wings.map((w) => [WINGS[w - 1].id, WINGS[w - 1].name]);
+  return [b.id, { chapters: rows(b.main), lost: rows(b.lost) }];
+}));
 export const NOTICE = {
   title: 'Overdue 2.0', sub: 'The library has grown.', button: 'To the bookshelf',
   lines: [['Seven books', 'Story mode is now a shelf of books, five chapters each.'], ['Noise', 'Louder rooms pay more, and wake more.'], ['Librarians', 'Find them in the books, then play as them.']],
@@ -397,7 +392,7 @@ export function shelfHits(L, model) {
   const say = { done: 'finished', open: 'open', locked: 'locked', soon: 'coming later' };
   return [{ id: 'back', label: 'Title', ...L.back }, ...model.books.map((b, i) => ({ id: `b${i}`, label: `${b.state === 'soon' ? 'A later book' : bookOf(b.id).name}, ${say[b.state]}${b.state === 'open' ? `, ${b.done} of ${b.total} chapters` : ''}`, ...L.spines[i] })), { id: 'go', label: contLabel(model.cont), ...L.go }];
 }
-const contLabel = (c) => (c ? `Continue: chapter ${c.chapter}, ${c.name}` : 'Start a new shift');
+const contLabel = (c) => (c ? `Continue: ${c.chapter ? `chapter ${c.chapter}, ` : ''}${c.name}` : 'Start a new shift');
 const drawHeader = (g, L, back, fines) => {
   button(g, L.back, back, '#6b4636', CREAM, 17);
   txt(g, String(fines ?? 0), L.fines.x, L.fines.y + 7, 20, GOLD, { a: 'right', w: 800, ol: 4 });
