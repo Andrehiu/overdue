@@ -652,11 +652,11 @@ function showCursedOffer() {
   if (!touch.enabled) wrap.querySelector('[data-act="take"]').focus();
 }
 
-function resolveCursedOffer(take) {
+function resolveCursedOffer(accept) {
   if (!cardsArmed() || game.state !== 'upgrade' || !game.cursedOffer) return;
   const u = byId(game.cursedOffer);
   game.cursedOffer = null;
-  if (take) {
+  if (accept) {
     take(u);
     freeFresh.add(u.id);
     sound.play('upgrade');

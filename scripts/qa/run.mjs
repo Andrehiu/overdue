@@ -304,6 +304,8 @@ async function screensFlow(name, opts, full) {
     }
     const cardLum = await page.evaluate(`(${LUM})(getComputedStyle(document.querySelector('#cards .card strong')).color)`);
     record(area, 'card title readable on paper', cardLum < 0.3, `luminance ${cardLum.toFixed(2)}`);
+    // The combo card above needed Bookmark owned; the strip checks below need it unowned again.
+    await page.evaluate(() => { const O = __overdue; delete O.game.owned.bookmark; O.game.picks.splice(O.game.picks.indexOf('bookmark'), 1); });
     // Build strip: short names as text, linked chip when a combo partner is offered, popover opens without picking a card
     await page.evaluate(() => __overdue.showCards(['bookmark', 'popup', 'plottwist']));
     await page.waitForTimeout(800);
@@ -321,7 +323,7 @@ async function screensFlow(name, opts, full) {
     await page.locator('#buildStrip .build-item[data-id=dewey]').click();
     await page.waitForTimeout(200);
     const pp = await page.evaluate(() => { const p = document.querySelector('#buildPop'), r = p.getBoundingClientRect(); return { hidden: p.hidden, text: p.textContent, state: __overdue.game.state, l: r.left, t: r.top, r: r.right, b: r.bottom, vw: innerWidth, vh: innerHeight, n: Object.keys(__overdue.game.owned).length }; });
-    record(area, 'chip tap opens popover, picks no card', !pp.hidden && pp.state === 'upgrade' && /Dewey Decimal Guidance/.test(pp.text) && /1\/3/.test(pp.text) && /Choose Your Own Adventure: 🔖 Bookmark needed/.test(pp.text) && /Unlocks/.test(pp.text), pp.text.slice(0, 160));
+    record(area, 'chip tap opens popover, picks no card', !pp.hidden && pp.state === 'upgrade' && /Dewey Decimal Guidance/.test(pp.text) && /1\/3/.test(pp.text) && /Choose Your Own Adventure: 🔖 Bookmark needed/.test(pp.text) && /Grants/.test(pp.text), pp.text.slice(0, 160));
     record(area, 'popover stays on screen', pp.l >= 0 && pp.t >= 0 && pp.r <= pp.vw && pp.b <= pp.vh, `${Math.round(pp.l)},${Math.round(pp.t)}-${Math.round(pp.r)},${Math.round(pp.b)} in ${pp.vw}x${pp.vh}`);
     await shot(page, `${name}-build-popover`);
     if (full) {
@@ -340,7 +342,7 @@ async function screensFlow(name, opts, full) {
     record(area, 'a card point outside the popover exists to tap', !!tapPoint);
     if (tapPoint) await page.mouse.click(tapPoint.x, tapPoint.y);
     await page.waitForTimeout(250);
-    record(area, 'tap outside closes popover without picking a card', await page.evaluate(() => document.querySelector('#buildPop').hidden && __overdue.game.state === 'upgrade' && Object.keys(__overdue.game.owned).length === 2), await page.evaluate(() => JSON.stringify(__overdue.game.owned)));
+    record(area, 'tap outside closes popover without picking a card', await page.evaluate(() => document.querySelector('#buildPop').hidden && __overdue.game.state === 'upgrade' && Object.keys(__overdue.game.owned).filter((id) => !id.startsWith('m_')).length === 2), await page.evaluate(() => JSON.stringify(__overdue.game.owned)));
     await page.locator('#buildStrip .build-item[data-id=dewey]').click();
     await page.waitForTimeout(150);
     await page.keyboard.press('Escape');
@@ -1828,7 +1830,9 @@ async function noiseFlow(name, opts) {
     }
     await room(7, 7, 0.95, 124); await snap('riot-boss');
     const intro = await page.evaluate(() => {   // boss intro at Riot with a 4-digit bonus: no meter behind the strip, the amount fits the ring
-      const O = __overdue; O.freeze(false); O.startRun('story', 7); O.startWave(7); O.god(); O.game.noise.n = 0.95; O.game.noise.pot = 1250; O.game.freeze = 0; O.freeze(true); O.render();
+      const O = __overdue; O.freeze(false); O.startRun('story', 7); O.startWave(7); O.god(); O.drive(true);
+      for (let i = 0; i < 1200 && !(O.game.bannerTop && O.game.bannerT > 0); i++) O.stepN(1);
+      O.stepN(30); O.game.noise.n = 0.95; O.game.noise.pot = 1250; O.game.freeze = 0; O.freeze(true); O.drive(false); O.render();
       const b = document.getElementById('btnShhh'), B = b.getBoundingClientRect(), L = b.querySelector('.lbl').getBoundingClientRect();
       const reach = Math.max(...[[L.left, L.top], [L.right, L.top], [L.left, L.bottom], [L.right, L.bottom]].map(([x, y]) => Math.hypot(x - B.left - B.width / 2, y - B.top - B.height / 2)));
       return { strip: O.game.bannerTop && O.game.bannerT > 0, meter: O.noiseMeterShown(), label: b.querySelector('.lbl').textContent, reach: Math.round(reach), inner: Math.round(B.width / 2 - 4) };
@@ -2075,7 +2079,7 @@ async function lookFeelFlow() {
   });
   await page.waitForTimeout(300);
   await shot(page, 'lookfeel-orbit');
-  record('lookfeel', 'orbit books drawn about 1.6x on a 90 px ring at 3/3 (v1.23.0: ring 70 / 80 / 90)', orb.n >= 3 && orb.scale >= 1.5 && orb.R === 90 && Math.abs(orb.d - 90) < 1, JSON.stringify(orb));
+  record('lookfeel', 'orbit books drawn about 1.6x on a 90 px ring at 3/3, pulsing out up to +30 with Surround Sound (granted at 3/3)', orb.n >= 3 && orb.scale >= 1.5 && orb.R === 90 && orb.d > 89 && orb.d < 121, JSON.stringify(orb));
   // Trilogy level 2 (was Margin Notes): two angled books at ±15.75°
   const mg = await page.evaluate(() => {
     const O = __overdue; O.freeze(false); O.startRun('story', 1); O.startWave(2); O.god(); O.killAll();
@@ -2240,7 +2244,7 @@ async function newPerksFlow(name, opts) {
       const tester = await page.evaluate(() => localStorage.getItem('overdue.tester.v1'));
       record(area, "version line stays visible and tappable with the What's-new card open (7 taps = tester mode)", hit && tester === '{"on":true}', JSON.stringify({ hit, tester }));
       for (let i = 0; i < 7; i++) await page.click('#title .version-label');
-      record(area, "What's new card shows for a returning save, on screen, 2-3 lines", !vis.hidden && /New in 1\.31: a makeover for the cast/.test(vis.text) && /The Book Courier and the regulars got a makeover/.test(vis.text) && vis.inView && vis.items >= 1 && vis.items <= 3, JSON.stringify({ ...vis, text: vis.text.slice(0, 60) }));
+      record(area, "What's new card shows for a returning save, on screen, 2-3 lines", !vis.hidden && /New in 1\.32: noise/.test(vis.text) && /The library hears you\. Kills make noise/.test(vis.text) && vis.inView && vis.items >= 1 && vis.items <= 3, JSON.stringify({ ...vis, text: vis.text.slice(0, 60) }));
       await page.click('#btnWnOk'); await page.waitForTimeout(200);
       record(area, "What's new card closes with its one button", await page.evaluate(() => document.getElementById('whatsNew').hidden));
       await page.reload(); await page.waitForTimeout(1100);
