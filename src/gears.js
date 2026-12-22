@@ -97,16 +97,16 @@ function tryPlace(env, want, rng) {
 
 /**
  * Fit 2 to 4 gears into a room. `arena` = what generateArena() returns (rects, wrects), W x H its size in px.
- * opts: start {x, y} (default the centre) · doors [{x, y}] (default the middle of each wall)
+ * opts: count [min, max] (default GEARS.count) · pace = speed multiplier (createGears) · start {x, y} (default the centre) · doors [{x, y}] (default the middle of each wall)
  * · keepOut [{x, y, r}] other floor to leave alone (the boss's feet). Deterministic for (seed, room).
  */
 export function placeGears(arena, W, H, seed, opts = {}) {
   const rng = new Rng(hashString(`gears:${seed}`));
   const env = { W, H, rects: arena.wrects || arena.rects || [], start: opts.start || { x: W / 2, y: H / 2 }, doors: opts.doors || defaultDoors(W, H), keepOut: opts.keepOut || [], list: [] };
-  const want = rng.int(...GEARS.count);
+  const count = opts.count || GEARS.count, want = rng.int(...count);
   for (let attempt = 0; attempt < 6; attempt++) {
     const list = tryPlace(env, want, rng);
-    if (list.length >= GEARS.count[0]) return list;
+    if (list.length >= count[0]) return list;
   }
   // Fallback: one each side of the start spot (the spawn zone is always clear of shelves).
   const r = GEARS.minR, off = r + GEARS.startClear;
@@ -117,14 +117,14 @@ export function placeGears(arena, W, H, seed, opts = {}) {
 export function createGears(arena, W, H, seed, opts = {}) {
   const on = opts.gears !== false;
   const gs = { on, list: placeGears(arena, W, H, seed, opts), state: on ? 'turning' : 'still', k: 0, tier: 0,
-    level: GEARS.speed[0], from: GEARS.speed[0], to: GEARS.speed[0], t: GEARS.ease, revT: 0, flip: 1, walk: GEARS.playerSpeed };
+    pace: opts.pace || 1, level: GEARS.speed[0], from: GEARS.speed[0], to: GEARS.speed[0], t: GEARS.ease, revT: 0, flip: 1, walk: GEARS.playerSpeed };
   apply(gs, 0);
   return gs;
 }
 
 function apply(gs, dt) {
   for (const g of gs.list) {
-    g.speed = gs.on ? g.dir * gs.flip * Math.min(GEARS.maxOmega, gs.level / g.peak) * g.boost : 0;
+    g.speed = gs.on ? g.dir * gs.flip * Math.min(GEARS.maxOmega, (gs.level * gs.pace) / g.peak) * g.boost : 0;
     g.angle = (g.angle + g.speed * dt) % (Math.PI * 2);
     g.state = gs.state;
     g.a = g.angle; g.w = g.speed;

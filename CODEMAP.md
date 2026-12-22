@@ -38,6 +38,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/backend.js` | 86 | Score storage. The game is fully static, so there are two places a Hall of Fame can live: |
 | `src/backup.js` | 68 | Save backup code (v1.13.1): all player data as one short text code you can copy and paste on another phone. |
 | `src/banner.js` | 10 | Banner timing (v1.21.2). Pure, so the durations are unit-tested. |
+| `src/book-clockwork.js` | 34 | Book 6, The Clockwork Archive (wings 34-38): its chapters as data, added through NEW_BOOKS in story.js. Pure (no DOM). |
 | `src/book-conservatory.js` | 38 | Book 5, The Overgrown Conservatory (wings 29-33): its chapters as data, added through NEW_BOOKS in story.js. Pure (no DOM). |
 | `src/book-horror.js` | 32 | Book 3, The Horror (wings 19-23): its chapters as data, added through NEW_BOOKS in story.js. Pure (no DOM). |
 | `src/book-progress.js` | 88 | What a save has open under the books (pure, no DOM, unit-tested). It adds ONE optional field, `books`, inside |
@@ -104,10 +105,10 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/small-duel.js` | 81 | The Deputy's small duel: one enemy, no bell, no bluff. Pure module (no DOM), unit-tested in test/librarians.test.js. |
 | `src/state.js` | 148 | Shared game state: the world (game, player, arena, entity lists), the canvas handles and the saved-data stores. |
 | `src/status.js` | 146 | Status effects (v1.15.0 part A): ink, chill, static + Pop-up Book maths. Pure module (no DOM), unit-tested. |
-| `src/story.js` | 263 | Story mode: handmade library wings (7 rooms each in Act I, 9 in Act II), unlocked in order. Pure module (no DOM) so it is unit-tested. |
+| `src/story.js` | 264 | Story mode: handmade library wings (7 rooms each in Act I, 9 in Act II), unlocked in order. Pure module (no DOM) so it is unit-tested. |
 | `src/themes.js` | 67 | Act themes (v1.16.0): one object per act, read by buildBackground() and the lamp glow in main.js. |
 | `src/tide.js` | 55 | Rising tide (v1.30.0, wing 17 "The Floodgates"): every TIDE.period seconds the water creeps over the stone next to it. |
-| `src/toon.js` | 125 | Toon renderer (v1.31.0, Cast redesign R1). The shared look of the cast: every part is a path + a base colour, cached ONCE into an |
+| `src/toon.js` | 127 | Toon renderer (v1.31.0, Cast redesign R1). The shared look of the cast: every part is a path + a base colour, cached ONCE into an |
 | `src/unwritten-enemies.js` | 782 | The Unwritten's monsters (book 7): Typos, Red Pen, Blot, First Draft and the boss, The Ghostwriter. |
 | `src/upgrades.js` | 404 | Perks offered between waves. Pure data + a seeded roller (no DOM), so it is unit-tested. |
 | `src/util.js` | 132 | Small, dependency-free helpers shared by the game and its unit tests. |
@@ -245,6 +246,10 @@ BACKUP_KEYS:4 · enc:10 · checksum:13 · toB64:18 · fromB64:22 · encodeBackup
 ## src/banner.js
 
 bannerDuration:6 · bannerAlpha:9
+
+## src/book-clockwork.js
+
+WAVE:10 · BURST:11 · wing:15 · CLOCKWORK:17
 
 ## src/book-conservatory.js
 
@@ -526,7 +531,7 @@ STATUS_SOURCES:25 · isStatusSource:26 · PROC_SOURCES:28 · canProc:29 · clamp
 
 ## src/story.js
 
-chapterCache:27 · chapterFor:29 · roomsIn:39 · eliteRoom:40 · bossRoom:41 · curveRoom:42 · SURVIVE_CHUNKS:50 · SURVIVE_ROOMS:51 · roomGoal:53 · WINGS:59 · NEW_BOOKS:125 · addBook:126 · actOf:136 · roomKind:139 · capTier:153 · wingBudget:154 · wingHp:155 · paceTier:160 · rawGap:166 · easeGap:170 · difficulty:171 · threat:202 · composeRoom:207 · composeExtra:231 · layoutSeed:237 · forcedRoom:239 · roomShape:245 · roomReward:257 · firstClearBonus:262
+chapterCache:28 · chapterFor:30 · roomsIn:40 · eliteRoom:41 · bossRoom:42 · curveRoom:43 · SURVIVE_CHUNKS:51 · SURVIVE_ROOMS:52 · roomGoal:54 · WINGS:60 · NEW_BOOKS:126 · addBook:127 · actOf:137 · roomKind:140 · capTier:154 · wingBudget:155 · wingHp:156 · paceTier:161 · rawGap:167 · easeGap:171 · difficulty:172 · threat:203 · composeRoom:208 · composeExtra:232 · layoutSeed:238 · forcedRoom:240 · roomShape:246 · roomReward:258 · firstClearBonus:263
 
 ## src/themes.js
 
@@ -538,7 +543,7 @@ TIDE:5 · tidePhase:8 · tideMask:19 · dryShare:42 · tideSlow:50
 
 ## src/toon.js
 
-rgbOf:18 · toHex:19 · dark:21 · light:23 · cache:26 · cacheGet:27 · cacheSet:28 · canvas:29 · spr:36 · tint:49 · white:55 · outlineOf:57 · goldOf:67 · redOf:68 · put:69 · lightBucket:73 · bucketVec:75 · WORLD_L:76 · toon:83 · tEll:97 · tBox:98 · tPoly:99 · fillEll:104 · stroke:105 · eyeWhite:109 · pupilSprite:114 · pupilAt:121
+rgbOf:18 · toHex:19 · dark:21 · light:23 · cache:26 · cacheGet:27 · cacheSet:28 · cacheDrop:30 · canvas:31 · spr:38 · tint:51 · white:57 · outlineOf:59 · goldOf:69 · redOf:70 · put:71 · lightBucket:75 · bucketVec:77 · WORLD_L:78 · toon:85 · tEll:99 · tBox:100 · tPoly:101 · fillEll:106 · stroke:107 · eyeWhite:111 · pupilSprite:116 · pupilAt:123
 
 ## src/unwritten-enemies.js
 
