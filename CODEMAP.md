@@ -76,6 +76,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/act2.test.js` | 130 | Act II foundation (v1.16.0): water layouts, themes, wings 11-12, tester-safe progress. Pure rules, no DOM. |
 | `test/art-horror.test.js` | 90 | The Horror art (src/art/horror.js): every draw function runs for every state on a stub canvas, colours keep to the enemy hues, and the per-frame cost stays small. |
 | `test/art-looks.test.js` | 108 | Build looks (src/art/looks.js): which build leads, and every draw function at every level on a stub canvas (no DOM). |
+| `test/art-western.test.js` | 104 | The Western art (src/art/western.js): every draw function runs for every state on a stub canvas, colours keep to the enemy hues, and the per-frame cost stays small. |
 | `test/autoaim.test.js` | 46 |  |
 | `test/backup.test.js` | 63 | Save backup code (v1.13.1): pure encode / decode / validate rules, no DOM. |
 | `test/balance.test.js` | 168 | Balance bot (v1.7.1 tooling): pure helpers only, no browser. See scripts/balance-lib.mjs. |
@@ -334,6 +335,19 @@ ENEMY_TYPES:5 · isBossWave:16 · baseBudget:19 · waveBudget:21 · composeWave:
 - 77: nothing is drawn without a build or below its level
 - 89: warmLooks builds every sprite: none is made while drawing, and the count matches SPRITES
 - 105: the moment stays short and the pools stay small
+
+## test/art-western.test.js
+
+- 29: every figure draws in every state, facing, size and motion setting
+- 39: missing or unknown fields fall back instead of throwing
+- 43: the bell and the duel draw in every state
+- 60: with movement off, honest, bluff, now, late and all duel poses still look different
+- 68: with movement off the bell does not swing and sends no rings; "now" is exactly the window the game gives
+- 73: every attack warning paints more than the calm pose
+- 77: cover, spine and all five chapters draw, alone and through the bookshelf
+- 88: monster colours are enemy hues, brighter than the sand by the game\
+- 95: far from any lamp the eyes, the duel hand, the warnings and the ring keep the margin
+- 100: floor, shelves, lamps, dust and the player\
 
 ## test/autoaim.test.js
 
