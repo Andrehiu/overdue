@@ -1,14 +1,14 @@
-# Books status (updated 22 Dec 2026, 14:54 SGT)
+# Books status (updated 22 Dec 2026, 15:02 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
-**Shared branch:** `claude/books-200` @ 6be3c60 (v1.31.0 + foundations + Cat, Janitor and Horror rules + art: Horror, build looks, shelf, Sunken Stacks, librarians, Western)
-**Stages merged:** 0 of 17
+**Shared branch:** `claude/books-200` @ a3a52dc (v1.32.0 + foundations + Cat, Janitor and Horror rules + art: Horror, build looks, shelf, Sunken Stacks, librarians, Western)
+**Stages merged:** 1 of 17 (noise and instant Masterworks). **Preview:** https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq (update this same page after each stage)
 
 ## Running (6 of 6)
 | Session | Task | Branch | Files | Budget ends (SGT) |
 |---|---|---|---|---|
-| session_014kswNj4zMg1XSj9EHajthn (Sonnet) | Stage 1, noise + instant Masterworks (integration lane) | `claude/noise-1320` | main, render, screens, state, upgrades, noise.js | 16:00 |
+| session_014kswNmVFRpijbcNomqknAy (Sonnet) | Stage 2, refactor for seven books (integration lane) | `claude/books-s2` | main, render, screens, story, meta, books.js, enemies, bosses | 19:55 |
 | session_014kswNi9f7TvsAw8mqkFZjH (Sonnet) | The Western's rules: base done at 72419a7 (CI green), now the fan-the-hammer clean draw | `claude/western-rules` | `duel.js`, `western-enemies.js` | 16:05 |
 | session_014kswNhnjXUKjzDkeDyDbKK (Opus) | The Archivist and the Deputy | `claude/art-librarians-2` | `src/art/librarians-2.js` | 18:20 |
 | session_014kswNjJA7uNhMtDqc675VM (Sonnet) | The Conservatory's rules: vines, 4 monsters, boss | `claude/conservatory-rules` | `vines.js`, `conservatory-enemies.js` | 17:30 |
@@ -18,8 +18,8 @@
 Checks: fallback 16:15 SGT. Daily update to the owner about 20:30 SGT.
 
 ## Next three
-1. Noise review still needs: bot tables, the guided room on a fresh install, the two HUD fixes (boss banner, two-line BANK label). Review and merge each branch into `claude/books-200` as it reports (regenerate CODEMAP.md on every merge).
-2. Stage 2 refactor (integration lane), once noise and foundations are merged: record the live trace first. The handoff uses books.md "Balancing 35 chapters": books 1-2 keep today's numbers, and `difficulty()` takes a stored tier with speed capped at wing 18 and health rising from 2.6x to about 3x for chapters after 18.
+1. Review and merge each branch into `claude/books-200` as it reports (regenerate CODEMAP.md on every merge).
+2. Stage 3 (integration lane) once stage 2 is merged: connect `looks.js`, plus gold hearts. Then stage 4: bookshelf, The Night Shift, The Night Editor, torn pages, unlocking by books rules.
 3. As slots free up: gear rules (Sonnet); Clockwork Archive art (Opus). Coder limit is 6 (owner, 22 Dec).
 
 ## Questions for the owner (work goes on with the default)
@@ -37,13 +37,15 @@ Checks: fallback 16:15 SGT. Daily update to the owner about 20:30 SGT.
 - The Cat and the Janitor: art plus choice screen (`claude/art-librarians-1` 8682f40), rules (`claude/librarian-rules` 3fce348). Preview https://claude.ai/artifact/JWK7pNwg52wYFW16y9GjBs. Tests 369/369 after merge (1 opt-in skipped).
 - The Western art (`claude/art-western` f7407e1, fan-the-hammer clean draw 681b7e9, 414/414 after merge). Playable duel https://claude.ai/artifact/WWcuSiBsP3mTP26t1oh9hp. Tests 380/380 after merge.
 - The Quiet One's rules and three Horror monsters (`claude/horror-rules` 11f42dc, CI green on its second attempt). Tests 411/411 after merge.
+- **Stage 1, noise and instant Masterworks** (`claude/noise-1320` c4d7da1, CI green). Tests 423/423 after merge.
 
 ## Notes for the next planner
+- Noise results (280 bot runs per wing): early-banking bot clears wing 7 in 46.8% (target was 35-42%, v1.31.0 45.0%). A bot that never uses SHHH! clears 21% and earns 153 a run against 191 before, because it dies more; per room it earns the same or more. Tune at stage 4 with the Night Shift targets (90% / 45%).
 - Duel: his hand drops exactly when the timing band opens, matching "Tap DRAW when it drops"; the rules coder is changing it (72419a7 dropped it a second early).
 - Stages 7-8: send the player's `step` (every 0.5 s or less while moving), `dash` and `throw` sounds to The Quiet One, or its aim doesn't lead and it is too easy (0.2 hits/min instead of 1.0). Loud and standing still = 6.7 hits/min against 5 hearts: check by playing.
 - Unsteady QA check: iPad mini "dragging that finger past the deadzone" failed once, then passed on the same commit (`scripts/qa/run.mjs` about line 661). Fix the cause in stage 2; never skip it.
 - Stage 9-10: in Wanted, tap SHHH! banks and holding it 0.4 s calls the duel (planner default). Average simulated player: 80% clean at Quiet, 50% at Riot; needs a phone check.
-- QA's "enemy body luminance" check is random near its limit (0.218 against 0.22 once, 0.238 to 0.344 in nine other runs). Give that check a fixed seed in stage 2; don't lower the limit.
+- QA's "enemy body luminance": measured 7 runs each on v1.31.0 and 1.32.0, 1 of 7 fails on both, lowest 0.216 against 0.22. Not caused by noise. Stage 2 makes the check repeatable; the limit stays.
 - **Usage limit** stopped every session about 11:15 to 14:20 on 22 Dec. Sessions cut off that way show as failed and don't report: compare branch and report, then message them to continue. Owner, 22 Dec: keep all 6 slots busy, there is enough usage.
 - Stage 6 also: scared enemies need a new "walk away" state; use `librarianState()` names, not `artState()`, if the art takes them as is; the choice line and hearts come from `LIBRARIANS`; run the real balance (own sim: Cat -3.5, Janitor +5.5 points).
 - Stage 5: Old Inkmaw plus tide use about 52 MB; build all 4 water levels while the room loads, or the first change of level stutters. His rise hits at k = 0.5, with 0.8 s of warning before it.
@@ -58,6 +60,5 @@ Checks: fallback 16:15 SGT. Daily update to the owner about 20:30 SGT.
 - Stage 4 handoff must include two small fixes: room label cut at 18 characters; Codex pop-up over the game-over heading.
 - Stage 11 looks are already chosen by the owner (table in books.md), so that art session needs no three-looks page.
 - Do NOT start anything under "After v2.0.0" (library, second Masterworks, Final Notices) before v2.0.0 is live. Kit levels are on hold.
-- Halfway review of noise found 2 HUD bugs (meter behind the boss title, 4-digit BANK clipped); coder says fixed in bb56e1d, not yet re-checked.
 - The owner allowed deleting remote branch `claude/noise-brief-1320`, but this environment refuses branch deletion (git push and API). Owner to delete it; don't retry.
-- "Overdue preview" page not made yet: first one after noise merges.
+- Preview page: `node scripts/build.mjs --fragment <file>`, change the title to "Overdue preview", publish to the same url with no capabilities (its Hall of Fame is off on purpose).
