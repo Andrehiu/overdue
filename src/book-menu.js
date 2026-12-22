@@ -1,6 +1,7 @@
 // What the story menus show, worked out from a save: the shelf, the open book, "next chapter" and the book / chapter / room labels.
 // Pure (no DOM), unit-tested. Drawing: src/art/shelf.js. Screens: src/bookshelf.js. Unlock rules: src/book-progress.js.
-import { BOOKS, bookById, bookOf, chapterOf, hintFor, isBuilt, nextChapter } from './books.js';
+import { BOOKS, bookById, bookOf, chapterOf, isBuilt, nextChapter } from './books.js';
+import { hintLines } from './torn-pages.js';
 import { continueChapter, isBookFinished, isBookOpen, isOpen, normalizeBooks } from './book-progress.js';
 import { WINGS, roomsIn } from './story.js';
 
@@ -57,7 +58,7 @@ export function bookModel(progress, bookId, sel, { tester = false } = {}) {
   return {
     id: bookId, fines: progress.fines, sel, chapters: book.main.map(row),
     lost: book.lost.map((x) => ({ id: WINGS[x - 1].id, name: WINGS[x - 1].name, found: playable(progress, x, tester) })),
-    ...(String(sel)[0] === 'l' && !found ? { hint: hintFor(w) } : {}),
+    ...(String(sel)[0] === 'l' && !found ? { hint: hintLines(w) } : {}),
   };
 }
 

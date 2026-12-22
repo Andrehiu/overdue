@@ -3,7 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 const M = await import('../src/book-menu.js');
 const { normalizeProgress } = await import('../src/meta.js');
-const { hintFor, BOOKS, HIDDEN } = await import('../src/books.js');
+const { BOOKS } = await import('../src/books.js');
+const { hintFor, hintLines } = await import('../src/torn-pages.js');
 
 const P = (o) => normalizeProgress(o);
 const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
@@ -26,14 +27,14 @@ test('open book: rows, best result, lost chapters and the starting selection', (
   assert.deepEqual(b.chapters.map((c) => c.state), ['cleared', 'new', 'locked', 'locked', 'locked']);
   assert.equal(b.chapters[1].best, 'Room 4/7'); assert.equal(b.chapters[0].best, undefined);
   assert.equal(b.lost.every((l) => !l.found), true); assert.equal(b.hint, undefined);
-  assert.deepEqual(M.bookModel(p, 'nightshift', 'l1').hint, ['Hidden in chapter 2.', "It comes out when it's quiet."]);
+  assert.deepEqual(M.bookModel(p, 'nightshift', 'l1').hint, ['Hidden in chapter 2.', 'Stay quiet for 12 s there.']);
   assert.equal(M.selFor(P({ cleared: range(1, 10) }), 'nightshift'), 'c4', 'a finished book offers its last chapter');
   assert.equal(M.selFor(p, 'nightshift', 1), 'c0', 'a named wing wins');
 });
 
-test('every lost chapter of a built book has a hint, from a main chapter of its own book', () => {
-  for (const b of BOOKS.slice(0, 2)) for (const w of b.lost) { assert.ok(hintFor(w), `wing ${w}`); assert.ok(HIDDEN[w][0] >= 1 && HIDDEN[w][0] <= 5); }
-  assert.equal(hintFor(1), null);
+test('every lost chapter has a hint', () => {
+  for (const b of BOOKS) for (const w of b.lost) { assert.ok(hintFor(w), `wing ${w}`); assert.equal(hintLines(w).length, 2, `wing ${w}`); }
+  assert.equal(hintFor(1), ''); assert.equal(hintLines(1), null);
 });
 
 test('next chapter: along the book, into the next book, and nothing after the last one built', () => {

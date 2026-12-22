@@ -23,12 +23,6 @@ export const NEW_TIERS = {
   39: 38, 40: 39, 41: 40, 42: 41, 43: 42,   // The Unwritten
 };
 
-/** Where a lost chapter's torn page hides: [main chapter of the same book, the noise that brings it out]. Stage 4B's torn-pages.js
- *  drops the pages from the same table. */
-export const HIDDEN = { 3: [1, 'loud'], 5: [2, 'quiet'], 6: [3, 'loud'], 8: [4, 'quiet'], 9: [5, 'loud'], 12: [1, 'loud'], 14: [2, 'quiet'], 16: [4, 'loud'] };
-/** The hint for a lost chapter that isn't found yet, in two sentences; null for anything else. */
-export const hintFor = (wing) => (HIDDEN[wing] ? [`Hidden in chapter ${HIDDEN[wing][0]}.`, `It comes out when it's ${HIDDEN[wing][1]}.`] : null);
-
 export const bookById = (id) => BOOKS.find((b) => b.id === id) || null;
 export const wingsOf = (book) => [...book.main, ...book.lost].sort((a, b) => a - b);
 /** True once every wing of the book exists in story.js. `count` = how many wings exist (tests pass their own). */
