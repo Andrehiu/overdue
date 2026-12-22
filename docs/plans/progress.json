@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-22T12:53:00Z",
+ "updated": "2026-12-22T12:55:55Z",
  "headline": "Four sessions at work: speed, the last book’s art and rules, and the bosses of books 1 and 2. Nothing new is live for players.",
  "stages": [
   {
@@ -167,7 +167,7 @@
    "n": 7,
    "name": "The Unwritten",
    "art": "done",
-   "rules": "building",
+   "rules": "done",
    "game": "later",
    "link": ""
   }
@@ -188,8 +188,8 @@
   {
    "order": 3,
    "task": "The Unwritten’s rules",
-   "latest": "Everything written, now testing it",
-   "note": "Has until 22:45"
+   "latest": "Merged; now tuning how hard it is",
+   "note": "Has until 22:05"
   },
   {
    "order": 4,
@@ -242,6 +242,12 @@
  ],
  "log": [
   {
+   "id": "lv",
+   "at": "2026-12-22T12:55:55Z",
+   "text": "Rules for The Unwritten: the floor that draws itself, four monsters and the boss",
+   "link": ""
+  },
+  {
    "id": "lu",
    "at": "2026-12-22T12:53:00Z",
    "text": "Art for The Unwritten, the last book",
@@ -270,12 +276,6 @@
    "at": "2026-12-22T08:00:28Z",
    "text": "The Clockwork Archive’s art",
    "link": "https://claude.ai/artifact/3BAsEZjcNfkvuZnuhdUnre"
-  },
-  {
-   "id": "w1",
-   "at": "2026-12-22T07:44:02Z",
-   "text": "The Western’s rules and the room-clearing draw",
-   "link": ""
   }
  ]
 }
