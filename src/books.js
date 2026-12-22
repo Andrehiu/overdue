@@ -7,7 +7,7 @@ export const BOOKS = [
   { id: 'nightshift', name: 'Night Shift', rule: 'Louder pays more, and wakes more.', spine: '#8c2f39', main: [1, 2, 4, 7, 10], lost: [3, 5, 6, 8, 9], boss: 'The Night Editor' },
   { id: 'sunken', name: 'The Sunken Stacks', rule: 'The tide rises. Loud raises it faster.', spine: '#1f6f78', main: [11, 13, 15, 17, 18], lost: [12, 14, 16], boss: 'Old Inkmaw' },
   { id: 'horror', name: 'The Horror', rule: "The Quiet One hunts by sound, and nothing can kill it.", spine: '#4b2a63', main: [19, 20, 21, 22, 23], lost: [], boss: null },
-  { id: 'western', name: 'The Western', rule: 'Your throws stop for a quick-draw duel, where louder is faster and pays a bigger bounty.', spine: '#a8662b', main: [24, 25, 26, 27, 28], lost: [], boss: null },
+  { id: 'western', name: 'The Western', rule: 'When the bell rings, draw in time to clear the room.', spine: '#a8662b', main: [24, 25, 26, 27, 28], lost: [], boss: null },
   { id: 'conservatory', name: 'The Overgrown Conservatory', rule: 'Vines close your paths and books cut them, but loud makes them grow.', spine: '#3f7d3a', main: [29, 30, 31, 32, 33], lost: [], boss: null },
   { id: 'clockwork', name: 'The Clockwork Archive', rule: 'The floor turns and carries everything, and loud speeds it up.', spine: '#b59a3c', main: [34, 35, 36, 37, 38], lost: [], boss: null },
   { id: 'unwritten', name: 'The Unwritten', rule: 'The room draws itself around you, and loud erases the floor.', spine: '#d9d2c0', main: [39, 40, 41, 42, 43], lost: [], boss: null },
