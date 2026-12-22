@@ -3,6 +3,8 @@
 import { game, player, stats, enemies, zaps, settings, touch, courier } from './state.js';
 import { ZAP_LIFE } from './status.js';
 import { poseOf } from './courier-motion.js';
+import { costumeFit } from './art/librarians-2.js';
+import * as moment from './look-moments.js';
 import { clamp } from './util.js';
 import {
   leadLook, warmLooks, setLookScale, lookLife, lookFade, lookShake, HIT_CAP, MARK_CAP, MARK_LIFE, UNLOCK_LIFE, PATH_LIFE, PATH_CAP, SPLIT_LIFE,
@@ -20,6 +22,7 @@ const hits = pool(HIT_CAP, () => ({ on: false, x: 0, y: 0, a: 0, r: 0, t: 0, see
 const marks = pool(MARK_CAP, () => ({ on: false, x: 0, y: 0, t: 0, seed: 0 }));
 const paths = pool(PATH_CAP, () => ({ on: false, pts: null, t: 0 }));
 let flights = new WeakMap(), splits = new WeakMap(), unlock = null, count = 0;
+const m = moment.newMoments();
 
 /** A new room: nothing stays lying about. (A level-3 moment picked between rooms still plays.) */
 export function clearLooks() { hits.clear(); marks.clear(); paths.clear(); flights = new WeakMap(); splits = new WeakMap(); }
@@ -28,11 +31,11 @@ export function clearLooks() { hits.clear(); marks.clear(); paths.clear(); fligh
 export function syncLook() {
   const { build, level } = leadLook(game.owned);
   if (build === lead.build && level === lead.level) return;
-  if (level === 3 && lead.level < 3) unlock = { build, t: null, x: 0, y: 0 };
-  else if (level < 3) unlock = null;
+  if (level === 3 && lead.level < 3) { unlock = { build, t: null, x: 0, y: 0 }; moment.reached(m, build); }
+  else if (level < 3) { unlock = null; moment.reached(m, null); }
   lead.build = build; lead.level = level;
   clearLooks();
-  warmLooks(build, level);
+  warmLooks(build, level, game.who);
 }
 
 const is = (b) => lead.build === b;
@@ -85,7 +88,7 @@ function refill() {
   s.crowd = clamp((enemies.length - 8) / 32, 0, 1);
   s.side = player.throws; s.streak = clamp(game.combo / 10, 0, 1);
   s.lost = Math.max(0, Math.ceil(stats.maxHp - player.hp)); s.heartsK = clamp(s.lost / Math.max(1, stats.maxHp - 1), 0, 1);
-  s.age = undefined; s.all = true;
+  s.age = undefined; s.all = true; s.who = game.who;
 }
 const age = (q, life) => (q.on ? (game.time - q.t) / life : 1);
 const first = () => lead.build === 'ink' || lead.build === 'zap' || lead.build === 'crit';   // those three do not fade themselves
@@ -101,8 +104,9 @@ export function drawLooksFloor(ctx) {
   eachHit(ctx, drawLookHit);
   eachBolt(ctx, drawLookBolt);
   ctx.globalAlpha = was;
-  if (unlock && game.state === 'playing') {
-    if (unlock.t === null) { unlock.t = game.time; unlock.x = player.x; unlock.y = player.y; }
+  if (m.costume) showpiece(ctx, false);
+  else if (unlock && game.state === 'playing') {
+    if (unlock.t === null) { unlock.t = game.time; unlock.x = player.x; unlock.y = player.y; moment.reached(m, null); }   // 3/3 in the middle of a room: no hold
     const k = (game.time - unlock.t) / UNLOCK_LIFE;
     if (k < 1) drawLookUnlock(ctx, unlock.build, unlock.x, unlock.y, k, motion); else unlock = null;
   }
@@ -114,6 +118,7 @@ export function drawLooksTop(ctx) {
   if (first()) ctx.globalAlpha = was * lookFade(s);
   eachHit(ctx, drawLookHitTop);
   eachBolt(ctx, drawLookBoltTop);
+  if (m.costume) showpiece(ctx, true);
   for (const q of paths.list) { const k = age(q, PATH_LIFE); if (k < 1) drawLookPathTop(ctx, build, level, q.pts, k, settings.motion, s); }
   ctx.globalAlpha = was;
 }
@@ -147,9 +152,33 @@ export function drawSplitEnemy(ctx, e, draw) {
   if (k < 1) drawLookSplit(ctx, lead.build, lead.level, e.x, e.y, e.r, q.a, k, settings.motion, () => draw(e)); else draw(e);
 }
 
+// ---------------------------------------------------------------- the slow moments (rules: look-moments.js)
+/** A new room, before anything moves: a 3/3 picked since the last one gets its moment. */
+export function lookRoomStart() { moment.roomStart(m); if (m.costume) unlock = null; }
+export function lookKilled(e) { moment.killed(m, e, game.time); }
+/** The room is cleared: slow the killing blow and draw the look's hit on it in full. */
+export function lookCleared() {
+  const k = moment.cleared(m, game.time, settings.motion);
+  if (k && lead.build) addHit(k.x, k.y, Math.atan2(k.y - player.y, k.x - player.x), k.r);
+}
+/** Real seconds -> the share of them the simulation gets. */
+export const lookRate = (dt) => moment.rate(m, dt);
+export const lookSkip = () => moment.skip(m);
+if (typeof addEventListener === 'function') for (const type of ['pointerdown', 'keydown']) addEventListener(type, lookSkip, { capture: true });
+
+/** The costume moment: the unlock burst, then one big slow book that is only a picture, so it can harm nothing. */
+function showpiece(ctx, top) {
+  const { build, t } = m.costume, motion = settings.motion, a = player.aim || 0;
+  const fly = motion ? clamp((t - 0.2) / 1, 0, 1) : 0.6, d = 36 + 190 * fly, x = player.x + Math.cos(a) * d, y = player.y + Math.sin(a) * d;
+  if (!top) { drawLookUnlock(ctx, build, player.x, player.y, motion ? t / moment.MOMENT_LIFE : 0.5, motion); if (fly < 1) { s.age = fly; drawLookBook(ctx, build, 3, x, y, a, t, motion, 2.2, s); } }
+  if (fly >= 1) { s.seed = 1; s.all = true; (top ? drawLookHitTop : drawLookHit)(ctx, build, 3, x, y, a, clamp((t - 1.2) / 0.4, 0, 0.99), 26, motion, s); }
+}
+
 // ---------------------------------------------------------------- the librarian (level 3)
 export function drawLooksUnderfoot(ctx, pose, gs) { if (lead.level > 2) { refill(); drawLookFloor(ctx, lead.build, lead.level, player, pose, gs, game.time, settings.motion, s); } }
-export function drawLooksUnder(ctx, pose, gs) { drawLookCourierUnder(ctx, lead.build, lead.level, player, pose, gs, game.time, settings.motion, s); }
-export function drawLooksOver(ctx, pose, gs) { drawLookCourierOver(ctx, lead.build, lead.level, player, pose, gs, game.time, settings.motion, s); }
+/** Where the costume sits on whoever is playing: the courier's own spot, or the fit for this librarian. */
+const fitted = (pose, gs) => (game.who === 'courier' ? { p: player, gs } : costumeFit(game.who, lead.build, player, pose, gs));
+export function drawLooksUnder(ctx, pose, gs) { const c = fitted(pose, gs); drawLookCourierUnder(ctx, lead.build, lead.level, c.p, pose, c.gs, game.time, settings.motion, s); }
+export function drawLooksOver(ctx, pose, gs) { const c = fitted(pose, gs); drawLookCourierOver(ctx, lead.build, lead.level, c.p, pose, c.gs, game.time, settings.motion, s); }
 /** Spine Breaker's footfall: px to add to the camera's y. */
 export const looksShake = () => (lead.build === 'spinebreaker' && lead.level > 2 && (game.state === 'playing' || game.state === 'waveclear') ? lookShake(lead.build, lead.level, poseOf(courier, player.aim, settings.motion), settings.motion) : 0);

@@ -12,7 +12,7 @@ export const BOSS_CASES = [
   { id: 'wing10', label: 'wing 10 boss', mode: 'story', wing: 10, room: 7, peak: 12 },
   { id: 'wing15', label: 'wing 15 Harbourmaster', mode: 'story', wing: 15, room: 9, peak: 30 },
   { id: 'wing17', label: 'wing 17 boss, held mid-flood (v1.30.0)', mode: 'story', wing: 17, room: 9, peak: 20, flood: true },
-  { id: 'wing18', label: 'wing 18 boss on the hull deck (v1.30.0)', mode: 'story', wing: 18, room: 9, peak: 20 },
+  { id: 'wing18', label: 'wing 18 Old Inkmaw on the hull deck, water at knee height', mode: 'story', wing: 18, room: 9, peak: 20, flood: true },
   { id: 'endless15', label: 'endless wave-15 boss', mode: 'endless', wing: 1, room: 15, peak: 9 },
 ];
 export const FRAME_MS = 1000 / 60;
@@ -32,10 +32,11 @@ const SAMPLE = ({ target, frames, band }) => {
   const topUp = () => { let guard = 0; while (O.enemies.length < target && guard++ < 60) { const a = Math.random() * 6.283, d = 150 + Math.random() * 250; const e = O.makeEnemy(types[(window.__bl.n++) % types.length], W / 2 + Math.cos(a) * d, H / 2 + Math.sin(a) * d); e.hp = e.maxHp = Math.max(e.maxHp, 60); } };
   const heal = () => { const b = boss(); if (b && b.hp < b.maxHp * band[0]) b.hp = b.maxHp * band[1]; if (!b && O.game.state === 'playing') return false; return true; };
   const upd = [], draw = [], cnt = [];
+  const holdWater = () => { const t = O.noiseTide?.(); if (t) { t.level = 2; t.dir = 0; t.phase = 'hold'; t.t = 0; t.wait = 999; } };
   O.player.hp = O.stats.maxHp = 999;
-  for (let i = 0; i < 30; i++) { topUp(); heal(); O.game.freeze = 0; if (window.__bl.flood) O.setTide(8.5); O.stepN(2); O.render(); }   // warm-up (a flood case holds the tide up)
+  for (let i = 0; i < 30; i++) { topUp(); heal(); O.game.freeze = 0; if (window.__bl.flood) holdWater(); O.stepN(2); O.render(); }   // warm-up (a flood case holds the tide up)
   for (let i = 0; i < frames; i++) {
-    topUp(); if (!heal()) break; O.game.freeze = 0; if (window.__bl.flood) O.setTide(8.5);
+    topUp(); if (!heal()) break; O.game.freeze = 0; if (window.__bl.flood) holdWater();
     const t0 = performance.now(); O.stepN(2); const t1 = performance.now(); O.render(); const t2 = performance.now();
     upd.push(t1 - t0); draw.push(t2 - t1); cnt.push(O.enemies.length);
   }

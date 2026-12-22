@@ -1,0 +1,51 @@
+// Torn pages (src/torn-pages.js): the table, when a page comes out, where it lands.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+const T = await import('../src/torn-pages.js');
+const { BOOKS } = await import('../src/books.js');
+const { Rng } = await import('../src/util.js');
+
+const loud = { noise: 0.9, alive: true }, hush = { noise: 0.1, alive: true };
+
+test('every page sits in a main chapter and opens a lost chapter of the same book, once', () => {
+  for (const id of ['nightshift', 'sunken']) {
+    const book = BOOKS.find((b) => b.id === id), mine = Object.entries(T.PAGES).filter(([w]) => book.main.includes(+w));
+    assert.deepEqual(mine.map(([, p]) => p.lost).sort((a, b) => a - b), book.lost);
+    for (const [, p] of mine) { const h = T.hintFor(p.lost); assert.ok(h.includes(book.name) && h.length < 110, h); }
+  }
+  assert.equal(T.hintFor(1), '');
+});
+
+test('no hunt in endless, lost or unlisted chapters, room 1, a boss room, or once it is owned', () => {
+  const base = { story: true, wing: 1, room: 2, boss: false, owned: [] };
+  assert.ok(T.newHunt(base));
+  for (const off of [{ story: false }, { wing: 3 }, { wing: 15 }, { room: 1 }, { boss: true }, { owned: [3] }]) assert.equal(T.newHunt({ ...base, ...off }), null);
+});
+
+test('loud: the first time noise reaches Riot', () => {
+  const h = T.newHunt({ story: true, wing: 1, room: 2 });
+  assert.equal(T.stepHunt(h, 1, { noise: 0.87, alive: true }), false);
+  assert.equal(T.stepHunt(h, 0.01, loud), true);
+  assert.equal(T.stepHunt(h, 0.01, loud), false);
+});
+
+test('quiet: 12 s in a row below Murmur with monsters alive; noise resets it, an empty room does not count', () => {
+  const h = T.newHunt({ story: true, wing: 2, room: 3 });
+  for (let i = 0; i < 11; i++) assert.equal(T.stepHunt(h, 1, hush), false);
+  assert.equal(T.stepHunt(h, 1, { noise: 0.3, alive: true }), false);
+  assert.equal(h.quiet, 0);
+  for (let i = 0; i < 11; i++) T.stepHunt(h, 1, hush);
+  assert.equal(T.stepHunt(h, 5, { noise: 0.1, alive: false }), false);
+  assert.equal(T.stepHunt(h, 1, hush), true);
+});
+
+test('it lands on reachable open floor 100 to 220 px from the player', () => {
+  const cols = 30, rows = 16, cell = 30, walk = new Uint8Array(cols * rows);
+  for (let y = 0; y < rows; y++) walk[y * cols + 15] = 1;   // a wall across the room
+  for (let seed = 1; seed < 60; seed++) {
+    const p = T.landingSpot({ walk, cols, rows, cell, x: 300, y: 240, rng: new Rng(seed) }), d = Math.hypot(p.x - 300, p.y - 240);
+    assert.ok(d >= T.NEAR && d <= T.FAR, `${d}`);
+    assert.ok(p.x < 15 * cell, 'never across the wall');
+    assert.equal(walk[Math.floor(p.y / cell) * cols + Math.floor(p.x / cell)], 0);
+  }
+});
