@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-22T08:14:42Z",
- "headline": "Stage 2 is in its last checks. Art is ready for 6 of the 7 books and rules for 3, and two sessions are at work. Nothing new is live for players.",
+ "updated": "2026-12-22T08:22:21Z",
+ "headline": "Paused until 19:25 while the usage limit resets. Stage 2 is done; the speed work is next. Nothing new is live for players.",
  "stages": [
   {
    "id": "s01",
@@ -12,7 +12,7 @@
    "id": "s02",
    "n": 2,
    "title": "Groundwork for seven books (nothing visible)",
-   "status": "building",
+   "status": "done",
    "part": 8,
    "parts": 8
   },
@@ -158,7 +158,7 @@
    "n": 6,
    "name": "The Clockwork Archive",
    "art": "done",
-   "rules": "building",
+   "rules": "done",
    "game": "later",
    "link": "https://claude.ai/artifact/3BAsEZjcNfkvuZnuhdUnre"
   },
@@ -174,31 +174,23 @@
  ],
  "sessions": [
   {
-   "id": "r1",
    "order": 1,
-   "task": "Stage 2, groundwork",
-   "latest": "19:55",
-   "note": "All 8 parts are pushed; tidying and final checks. The game must play exactly as before."
-  },
-  {
-   "id": "r4",
-   "order": 4,
-   "task": "The Clockwork Archive’s rules",
-   "latest": "18:20",
-   "note": "Turning gears, four monsters and the boss."
+   "task": "Speed work, same look",
+   "latest": "Paused, carries on at 19:25",
+   "note": ""
   }
  ],
  "next": [
   {
    "id": "n1",
    "order": 1,
-   "title": "Finish the two running sessions",
-   "detail": "Each one is checked and merged as it reports. After that, at most 2 run at once."
+   "title": "Pick up again at 19:25",
+   "detail": "The usage limit resets at 19:20. Finished work is saved and merged."
   },
   {
    "id": "speed",
    "title": "Speed work, same look",
-   "detail": "Starts once stage 2 is merged. Every effect and all the art stay as they are.",
+   "detail": "Carries on first. Every effect and all the art stay as they are.",
    "order": 2
   },
   {
@@ -250,6 +242,18 @@
  ],
  "log": [
   {
+   "id": "s2",
+   "at": "2026-12-22T08:22:21Z",
+   "text": "Stage 2: the groundwork for seven books",
+   "link": ""
+  },
+  {
+   "id": "c2",
+   "at": "2026-12-22T08:22:21Z",
+   "text": "The Clockwork Archive’s rules",
+   "link": ""
+  },
+  {
    "id": "c1",
    "at": "2026-12-22T08:00:28Z",
    "text": "The Clockwork Archive’s art",
@@ -272,18 +276,6 @@
    "at": "2026-12-22T07:13:20Z",
    "text": "The Conservatory’s rules: vines, four monsters and The Perennial",
    "link": ""
-  },
-  {
-   "id": "l2",
-   "at": "2026-12-22T07:11:41Z",
-   "text": "Looks for the other 9 perks",
-   "link": "https://claude.ai/artifact/7XyaP1pAxWUAhrJiaHVTBu"
-  },
-  {
-   "id": "l3",
-   "at": "2026-12-22T07:09:51Z",
-   "text": "The Conservatory’s art",
-   "link": "https://claude.ai/artifact/WiuvDbrpNDBQcWM48TELeu"
   }
  ]
 }

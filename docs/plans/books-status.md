@@ -1,20 +1,18 @@
-# Books status (updated 22 Dec 2026, 16:18 SGT)
+# Books status (updated 22 Dec 2026, 16:25 SGT)
 
-**State:** RUNNING
+**State:** PAUSED until 19:25 SGT, 22 Dec (owner: usage limit resets 19:20)
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
-**Shared branch:** `claude/books-200` @ 26e1516 (v1.32.0 + foundations + Cat, Janitor, Horror, Western and Conservatory rules + art: Horror, all 12 build looks, shelf, Sunken Stacks, all 4 librarians, Western, Conservatory, Clockwork)
-**Stages merged:** 1 of 17 (noise and instant Masterworks). **Preview:** https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq (update this same page after each stage)
+**Shared branch:** `claude/books-200` @ 26993e1 (v1.33.0 + foundations + Cat, Janitor, Horror, Western and Conservatory rules + art: Horror, all 12 build looks, shelf, Sunken Stacks, all 4 librarians, Western, Conservatory, Clockwork)
+**Stages merged:** 2 of 17 (noise and instant Masterworks; refactor). **Preview:** https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq (update this same page after each stage)
 **Owner's dashboard:** https://claude.ai/artifact/JY7B7d4EiqqAbJ6AmgCTPj. In the same turn as every change to this file, edit `docs/plans/progress.json` (statuses: done, building, next, later; set `updated`; newest 6 in `log`) and write it with ArtifactData: `set`, collection `data`, doc_id `progress`, `file_path`, `if_version` from a `get`. Never put names or personal details in it.
 
 **Session limit: 2 (owner, 22 Dec 15:12), until the owner says otherwise.** Those below finish first; start nothing new until fewer than 2 are running. Slot 1 = integration lane (stages in order), slot 2 = the next art or rules task.
 
-## Running (2: the limit)
-| Session | Task | Branch | Files | Budget ends (SGT) |
-|---|---|---|---|---|
-| session_014kswNmVFRpijbcNomqknAy (Sonnet) | Stage 2, refactor for seven books (integration lane) | `claude/books-s2` | main, render, screens, story, meta, books.js, enemies, bosses | 19:55 |
-| session_014kswNhWHppMttyG9Ni6ebp (Sonnet) | The Clockwork Archive's rules: gears, 4 monsters, boss | `claude/clockwork-rules` | `gears.js`, `clockwork-enemies.js` | 18:20 |
-
-Checks: fallback 16:15 SGT. Daily update to the owner about 20:30 SGT.
+## Paused: restart list for 19:25 SGT
+1. Message session_014kswNhpUT81FUp6rrKuCYg (Sonnet, `claude/books-speed`, integration lane, handoff `books-speed.md`) to carry on. Started 16:20, paused 16:25; 180 minutes of budget left. If it is dead, start a new one from the handoff.
+2. Dewey birds: the owner finds the level 3 ring too large, and the planner agrees (about 3.5x the target's width, on every hit). Show three smaller versions (`place()` and `spot()` in `src/art/looks-2-builds.js`; now ring 37, birds 0.72, 5 birds): A ring 21, birds 0.46, 5 birds; B ring 19, 0.52, 3 birds (planner's pick); C ring 16, 0.4, 3 birds. The preview script uses a fixed port 5191, so run them one after another. The change goes to the next art session, before stage 11.
+3. Slot 2: write the handoff for The Unwritten art (Opus) and start it. Its ink rules (Sonnet) come after.
+4. Rebuild the preview page with stage 2, then schedule the next fallback check. Daily update to the owner stays at 20:30 SGT.
 
 ## Next three
 1. Review and merge each branch into `claude/books-200` as it reports (regenerate CODEMAP.md on every merge).
@@ -44,8 +42,12 @@ Checks: fallback 16:15 SGT. Daily update to the owner about 20:30 SGT.
 - The Archivist and the Deputy (`claude/art-librarians-2` ac75212). Preview https://claude.ai/artifact/62QsjM4gMJSqGeRPujRz73. Tests 473/473 after merge.
 - The Western's rules (`claude/western-rules` 77b9d4d; CI green on ad51f7a, still running on 77b9d4d at 15:44: check it). Tests 502/502 after merge.
 - The Clockwork Archive art (`claude/art-clockwork` e30cdf6). Preview https://claude.ai/artifact/3BAsEZjcNfkvuZnuhdUnre. Tests 512/512 after merge.
+- The Clockwork Archive's rules (`claude/clockwork-rules` 9d520a8, CI green). Tests 535/535 after merge.
+- **Stage 2, refactor** (`claude/books-s2` 71c1c5a, CI green). Tests 540/540 after merge; replay of 76 rooms identical, drawn picture included.
 
 ## Notes for the next planner
+- Stages 14-15, game must: carry() the player and ordinary enemies but NOT the five clockwork monsters (their step() already does); pass `keepOut: [grandfatherKeepOut(W, H)]` in the boss room; SHHH! calls reverseGears(); boss damage x `dmgMult`; draw the crab's `walk` as `ready` with no tell; the pendulum hits along the bob's lane. Owner confirmed both extra boss attacks (told the art session).
+- Owner confirmed Archivist 4 hearts, Deputy 5 (told the art session).
 - After stage 5: ask the owner to compare the preview with the live game on their phone, before the heavier books go in. Clearly slower = build the new drawing engine then.
 - Stages 7, 9, 12, 14, 16: 9 rooms per chapter, elite 5, boss 9 (`src/chapters.js`).
 - Stages 14-15: the boss's extra attacks are a chime (sound rings) and falling weights (artist's choice, planner default). Gear bodies are faint far from lamps: the bright edge and arrows carry them. In a full boss fight the gear arrows get busy: check by playing. About 39 MB if all loaded.
