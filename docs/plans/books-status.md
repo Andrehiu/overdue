@@ -65,6 +65,7 @@ Checks: fallback 02:26 (trig_01QfuJGfAadsE7Sn8j3bAbZw), resume after the reset 0
 - **Stage 3, perk looks and gold hearts** (`claude/books-s3` c4f70b4, CI green, full QA passed). Tests 672/672 after merge, replay of 76 rooms identical.
 
 ## Notes for the next planner
+- **For the final balance pass:** the improved bot clears The Sunken Stacks 60/48/83/78/63% (40 games) against targets 55/47/40/32/25%. Planner decision 23 Dec: keep the wings' numbers for now (the plan says books 1 and 2 keep them, and more budget breaks harder-every-room); the session compares with the old game. If the gap is real, add a spawn dial for boss rooms in wings 15 to 18.
 - Stage 3 facts: the looks hook in through `src/looks-live.js`; for other librarians set `s.who` there and pass `who` to `warmLooks` (stage 6). Trilogy at 3/3 draws about 14-16% slower than before: the added effects, kept as the owner wants. Dewey and Library Cat read weakest at phone size: look again in the final test.
 - Torn pages (planner decision, from the direction doc): one per main chapter, some come out when loud, some when quiet; table in `docs/handoffs/books-s4-play.md`.
 - **Connecting any book: use `src/fit/<book>.js` (header says what the game supplies), never the raw art states.** One `figure()` per monster; fit, draw, Tell; draw the player after the figures; pass the player as `env.look`. See `scripts/art/fit-preview.mjs` for a working example per book.
