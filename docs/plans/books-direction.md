@@ -96,7 +96,7 @@ Everything here is a proposal. Books throw themselves as usual between duels, wi
 1. A bell tolls three times, shown on screen as well as heard: a swinging bell, three filling pips and a gold ring from the gunslinger’s side. This is the last chance to SHHH! and bank.
 2. Auto-throw stops, one gunslinger steps out and the other enemies freeze.
 3. The SHHH button becomes DRAW, and a ring shrinks around the gunslinger. The louder the room was, the faster the ring and the bigger the bounty.
-4. Tap as the ring closes: **a clean draw beats every enemy on the screen; bosses take a big hit but survive** (owner, 22 Dec). The bounty joins the unbanked bonus. Tap early and it misses. Tap late and the gunslinger shoots first, but DASH can still dodge it.
+4. Tap as the ring closes: **a clean draw beats every enemy on the screen; bosses take a big hit but survive** (owner, 22 Dec). The bounty joins the unbanked bonus. The hits come “fan the hammer” style: one shot per enemy in quick succession, nearest first, the gunslinger or boss last, all within about a second (owner, 22 Dec). Tap early and it misses. Tap late and the gunslinger shoots first, but DASH can still dodge it.
 5. A clean draw adds no noise. A miss or a late draw jumps noise up one tier.
 
 The player never aims by hand, so the one-thumb controls stay.

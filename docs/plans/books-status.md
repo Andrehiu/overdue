@@ -14,7 +14,7 @@
 | session_014kswNjJA7uNhMtDqc675VM (Sonnet) | The Conservatory's rules: vines, 4 monsters, boss | `claude/conservatory-rules` | `vines.js`, `conservatory-enemies.js` | 17:30 |
 | session_014kswNmYaMNAeepNm7YZNt4 (Opus) | The other 9 build looks | `claude/art-looks-2` | `src/art/looks-2.js`, small edits in `looks.js`, `librarians.js` | 18:25 |
 | session_014kswNmTfAoAA99bmRW1r5S (Opus) | The Overgrown Conservatory | `claude/art-conservatory` | `src/art/conservatory.js` | 18:25 |
-| session_014kswNkB3GamyeDwbjszCKx (Opus) | Short follow-up: whole-room clean draw | `claude/art-western` | `src/art/western.js` | 15:45 |
+| session_014kswNkB3GamyeDwbjszCKx (Opus) | Short follow-up: clean draw as "fan the hammer" | `claude/art-western` | `src/art/western.js` | 16:15 |
 
 Checks: fallback 16:15 SGT. Daily update to the owner about 20:30 SGT.
 
