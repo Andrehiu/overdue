@@ -1,4 +1,4 @@
-# Books status (updated 23 Dec 2026, 06:00 SGT)
+# Books status (updated 23 Dec 2026, 06:10 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
@@ -65,6 +65,8 @@ Checks: fallback 03:55, resume after the reset 05:25 (trig_01SZo1Yc7UCpCRNK7LiLu
 - **Stage 3, perk looks and gold hearts** (`claude/books-s3` c4f70b4, CI green, full QA passed). Tests 672/672 after merge, replay of 76 rooms identical.
 
 ## Notes for the next planner
+- **23 Dec 06:10:** The Western reported (dcb4411, v1.41.0, 708 tests, replay identical to books-200). 120 games each: 40/42/22/33/27% (targets 42/37/32/27/23). Chapter 3 is being eased while it waits for The Horror to merge. Balance browser dies near 350 pages: one chapter per call.
+- The dashboard is now written with `mcp__claude-artifacts__db_write_files` (the ArtifactData tool is gone); previews with `publish_files`.
 - **23 Dec 06:00:** wide art loops on perk cards and repeatable balance runs merged (645668e → 99b39f8; 695 tests, replay identical). The Clockwork restarted. **Next small job (codex2 session, when a slot is free):** creatures of books 3-6 in the Codex, plus two card fixes: the Pop-up Book is cut off at top and bottom in the wide window (level 1), and at 667x331 the small loop sticks out above the card's edge.
 - **23 Dec 05:30:** the usage limit stopped all five sessions at about 04:40; it reset at 05:20 and the limit is 4 sessions again. Restarted: Horror (445c03b, one CI failure to explain: Riot SHHH), Western (d82975d), Conservatory (c687dd8, must push its stale-player fix first), look-moments2 (190cea6, repeatable balance runs done; taller cards left). **Waiting for a slot: The Clockwork** (81e65bf, CI green, not balanced), then codex2, then The Unwritten.
 - **Look moments merged 23 Dec 04:15** (fe2d97f → f8cd6d1): 695 tests, replay identical. The card loop is too small (32 px): the same session makes it bigger on `claude/books-look-moments2` and fixes the balance bot's seeding.

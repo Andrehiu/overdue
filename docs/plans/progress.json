@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-22T21:57:36Z",
+ "updated": "2026-12-22T22:06:45Z",
  "headline": "Stages 1 to 6 are done and in the preview. Stages 7 to 15 are being built. Nothing new is live for players.",
  "stages": [
   {
@@ -184,8 +184,8 @@
    "id": "w6",
    "order": 2,
    "task": "Stages 9 and 10: The Western",
-   "latest": "Restarted 05:27, last checks",
-   "note": "Has until 07:00"
+   "latest": "Finished; easing chapter 3",
+   "note": "Merges right after The Horror"
   },
   {
    "id": "w7",
