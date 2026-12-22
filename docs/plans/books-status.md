@@ -1,11 +1,11 @@
-# Books status (updated 22 Dec 2026, 14:50 SGT)
+# Books status (updated 22 Dec 2026, 14:54 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
-**Shared branch:** `claude/books-200` @ 2fc8d06 (v1.31.0 + foundations + Cat, Janitor and Horror rules + art: Horror, build looks, shelf, Sunken Stacks, librarians, Western)
+**Shared branch:** `claude/books-200` @ 6be3c60 (v1.31.0 + foundations + Cat, Janitor and Horror rules + art: Horror, build looks, shelf, Sunken Stacks, librarians, Western)
 **Stages merged:** 0 of 17
 
-## Running (6, plus one short follow-up)
+## Running (6 of 6)
 | Session | Task | Branch | Files | Budget ends (SGT) |
 |---|---|---|---|---|
 | session_014kswNj4zMg1XSj9EHajthn (Sonnet) | Stage 1, noise + instant Masterworks (integration lane) | `claude/noise-1320` | main, render, screens, state, upgrades, noise.js | 16:00 |
@@ -14,7 +14,6 @@
 | session_014kswNjJA7uNhMtDqc675VM (Sonnet) | The Conservatory's rules: vines, 4 monsters, boss | `claude/conservatory-rules` | `vines.js`, `conservatory-enemies.js` | 17:30 |
 | session_014kswNmYaMNAeepNm7YZNt4 (Opus) | The other 9 build looks | `claude/art-looks-2` | `src/art/looks-2.js`, small edits in `looks.js`, `librarians.js` | 18:25 |
 | session_014kswNmTfAoAA99bmRW1r5S (Opus) | The Overgrown Conservatory | `claude/art-conservatory` | `src/art/conservatory.js` | 18:25 |
-| session_014kswNkB3GamyeDwbjszCKx (Opus) | Short follow-up: clean draw as "fan the hammer" | `claude/art-western` | `src/art/western.js` | 16:15 |
 
 Checks: fallback 16:15 SGT. Daily update to the owner about 20:30 SGT.
 
@@ -24,7 +23,7 @@ Checks: fallback 16:15 SGT. Daily update to the owner about 20:30 SGT.
 3. As slots free up: gear rules (Sonnet); Clockwork Archive art (Opus). Coder limit is 6 (owner, 22 Dec).
 
 ## Questions for the owner (work goes on with the default)
-- **Owner asked to be shown the duel preview as soon as it's ready** (`claude/art-western` follow-up): check it, then send the link at once.
+- **Duel preview shown to the owner 22 Dec** (fan the hammer): https://claude.ai/artifact/WWcuSiBsP3mTP26t1oh9hp. Any notes from them go to a new round on `claude/art-western`.
 - **Answered 22 Dec, final:** The Night Editor = owl (A); 2.0 notice = opened book (B); Old Inkmaw = old eel (A); the Cat = Reading Cat (A); the Janitor = mop and bucket (A); The Fastest Pen = lean legend (A). None open.
 - More art pages with three looks arrive as each art session starts; default = the artist's pick after planner review.
 - Answered 22 Dec: A for The Quiet One (The Last Shift) and A for Ink, Zap and Crit (Full costume).
@@ -36,10 +35,11 @@ Checks: fallback 16:15 SGT. Daily update to the owner about 20:30 SGT.
 - Bookshelf, torn pages, The Night Editor, 2.0 notice (`claude/art-shelf` c6c4bac). Tappable preview https://claude.ai/artifact/PSWRfdq6428JFCgvEB25WE. Tests 336/336 after merge.
 - The Sunken Stacks art (`claude/art-sunken` c4920c9). Preview https://claude.ai/artifact/JKnYbiD5S7QMQDzYwSRMC2. Tests 346/346 after merge.
 - The Cat and the Janitor: art plus choice screen (`claude/art-librarians-1` 8682f40), rules (`claude/librarian-rules` 3fce348). Preview https://claude.ai/artifact/JWK7pNwg52wYFW16y9GjBs. Tests 369/369 after merge (1 opt-in skipped).
-- The Western art (`claude/art-western` f7407e1). Playable duel https://claude.ai/artifact/WWcuSiBsP3mTP26t1oh9hp. Tests 380/380 after merge.
+- The Western art (`claude/art-western` f7407e1, fan-the-hammer clean draw 681b7e9, 414/414 after merge). Playable duel https://claude.ai/artifact/WWcuSiBsP3mTP26t1oh9hp. Tests 380/380 after merge.
 - The Quiet One's rules and three Horror monsters (`claude/horror-rules` 11f42dc, CI green on its second attempt). Tests 411/411 after merge.
 
 ## Notes for the next planner
+- Duel: his hand drops exactly when the timing band opens, matching "Tap DRAW when it drops"; the rules coder is changing it (72419a7 dropped it a second early).
 - Stages 7-8: send the player's `step` (every 0.5 s or less while moving), `dash` and `throw` sounds to The Quiet One, or its aim doesn't lead and it is too easy (0.2 hits/min instead of 1.0). Loud and standing still = 6.7 hits/min against 5 hearts: check by playing.
 - Unsteady QA check: iPad mini "dragging that finger past the deadzone" failed once, then passed on the same commit (`scripts/qa/run.mjs` about line 661). Fix the cause in stage 2; never skip it.
 - Stage 9-10: in Wanted, tap SHHH! banks and holding it 0.4 s calls the duel (planner default). Average simulated player: 80% clean at Quiet, 50% at Riot; needs a phone check.
