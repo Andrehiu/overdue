@@ -1,4 +1,4 @@
-# Books status (updated 22 Dec 2026, 21:40 SGT)
+# Books status (updated 22 Dec 2026, 21:50 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
@@ -8,14 +8,17 @@
 
 **Session limit: 4 (owner, 22 Dec 19:35), until the owner says otherwise.** One is always the integration lane (stages in order); the others take art, rules or small fixes in their own files.
 
+## Paused 21:50 to 00:20 SGT (owner: usage limit)
+All three sessions below were told to push and stop. A scheduled task resumes them at 00:25: message each to carry on. Budgets don't count the pause. Stage 3 halfway (01dfd0a): all 12 looks and hearts work, replay identical, 628 tests; left: speed, full QA, readability, and the drawn size of Pop-up's and Spine Breaker's hits against their real radius.
+
 ## Running (3 of 4)
 | Session | Task | Branch | Files | Budget ends (SGT) |
 |---|---|---|---|---|
-| title "books stage 3 looks" (Sonnet) | **Integration lane:** stage 3, 12 perk looks and gold hearts | `claude/books-s3` | game files | 00:10 |
+| session_014kswNi1YiXKFwDB6ys7ndW (Sonnet) | **Integration lane:** stage 3, 12 perk looks and gold hearts | `claude/books-s3` | game files | 00:10 |
 | session_014kswNiwtDpohk1o61NwQ2L (Sonnet) | The Unwritten's rules, fix round: boss words must land, loud must visibly erase, Typos and First Draft balance | `claude/unwritten-rules` | `ink.js`, `unwritten-enemies.js` | 22:35 |
-| title "books art fit" (Opus) | Runs art and rules of books 1-6 together, fixes mismatches, faster vines | `claude/books-fit` | `src/fit/*`, `src/art/*` except unwritten | 01:35 |
+| session_014kswNmXMS7FEXpZAsJP5K8 (Opus) | Runs art and rules of books 1-6 together, fixes mismatches, faster vines | `claude/books-fit` | `src/fit/*`, `src/art/*` except unwritten | 01:35 |
 
-Checks: fallback 22:35 SGT. Daily update to the owner about 20:30 SGT. The usage limit resets again at about 00:20 SGT.
+Checks: resume 00:25 (then set a new fallback check).
 
 ## Next three
 1. Review and merge each branch into `claude/books-200` as it reports (regenerate CODEMAP.md on every merge).

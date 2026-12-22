@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-22T13:36:10Z",
- "headline": "Stage 3 has started: the 12 perk looks and gold hearts. Nothing new is live for players.",
+ "updated": "2026-12-22T14:21:35Z",
+ "headline": "Paused until 00:20, when the usage limit resets. Stage 3 is past halfway. Nothing new is live for players.",
  "stages": [
   {
    "id": "s01",
@@ -177,19 +177,19 @@
    "order": 1,
    "task": "Stage 3: 12 perk looks and gold hearts",
    "latest": "Just started",
-   "note": "Has until 00:10"
+   "note": "Paused until 00:25"
   },
   {
    "order": 2,
    "task": "The Unwritten’s rules",
    "latest": "Making sure every attack can be dodged, and tuning",
-   "note": "Has until 22:35"
+   "note": "Paused until 00:25"
   },
   {
    "order": 3,
    "task": "Books 1 to 6: running art and rules together",
    "latest": "Just started",
-   "note": "Has until 01:35"
+   "note": "Paused until 00:25"
   }
  ],
  "next": [
