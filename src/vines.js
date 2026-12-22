@@ -1,5 +1,5 @@
 // Vines (book 5, The Overgrown Conservatory): they grow from walls and shelves and close paths; anything you throw cuts them.
-// Pure rules (no DOM), own seeded random stream, unit-tested in test/vines.test.js. The game owns drawing, sound and collision.
+// Pure rules (no DOM), own seeded random stream, unit-tested in test/vines.test.js and test/vines-sealed.mjs. The game owns drawing, sound and collision.
 //
 // CELL STATES (VINE_STATES), each with progress k 0..1:
 //   sprout -> thin -> thick -> budding ("about to block", >= 1 s warning) -> blocking (only this one stops walking)

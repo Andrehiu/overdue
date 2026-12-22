@@ -84,7 +84,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/perfmath.js` | 22 | Phone performance meter maths (v1.28.2, ?perf=1). Pure (no DOM), unit-tested in test/perfmath.test.js. |
 | `src/props.js` | 61 | Floor props (v1.26.0): a few dark, desaturated book piles, carts and chairs baked into the cached background. |
 | `src/quiet-one.js` | 340 | The Quiet One (book 3, The Horror): a former librarian with no mouth who hunts by sound and can't be killed. |
-| `src/render.js` | 1056 | Rendering: the background, lighting, every draw* function, the HUD and touch controls. Reads state.js; changes nothing in the game. |
+| `src/render.js` | 1072 | Rendering: the background, lighting, every draw* function, the HUD and touch controls. Reads state.js; changes nothing in the game. |
 | `src/room-events.js` | 106 | Room events (v1.29.0): Late return (a thief runs off with a book) and Book drop (grab golden books). Rules in src/events.js. |
 | `src/runlog.js` | 108 | Run log (v1.14.0): one compact record per finished run, kept on this phone, plus the "Share stats" code. |
 | `src/screens.js` | 561 | DOM screens: menus, settings, Renovations shop, story map, backup codes, leaderboard, game over. |
@@ -136,7 +136,9 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/book-progress.test.js` | 133 | What old and new saves have open under the books (src/book-progress.js). Saves in test/fixtures/saves are made up. |
 | `test/books.test.js` | 34 | The seven books' lists and helpers (src/books.js). Pure data, no DOM. |
 | `test/chapters.test.js` | 28 | Chapter data (src/chapters.js): rooms, elite and boss room, curve, budget, unlock shift and theme come from the wing's book. |
-| `test/clockwork-enemies.test.js` | 418 | The Clockwork Archive's monsters and boss: every state change, fairness, and simulated players on real rooms. |
+| `test/clockwork-enemies.test.js` | 244 | The Clockwork Archive's monsters and boss: every state change, fairness. Simulated players: clockwork-sim-*.test.js. |
+| `test/clockwork-sim-fights.test.js` | 23 | Simulated players against each Clockwork monster. npm test runs a short sample; CLOCK_SIM=100 runs the full table. |
+| `test/clockwork-sim-throws.test.js` | 21 | Simulated auto-throws on turning gears. npm test runs a short sample; CLOCK_SIM=100 runs the full table. |
 | `test/conservatory-enemies.test.js` | 157 | The Conservatory's monsters and boss (book 5): pure rules, no DOM. |
 | `test/conservatory-sim.test.js` | 235 | A simulated player with auto-throw (it never aims at vines) in Conservatory rooms: are vines ever in the way of finishing? |
 | `test/courier-motion.test.js` | 146 | Courier motion (v1.31.0, Punchy): springs, pose timelines, squash, particles and the motion-off path. Pure maths, no canvas. |
@@ -166,7 +168,9 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/privacy-scan.test.js` | 39 |  |
 | `test/qa-stats.test.js` | 18 |  |
 | `test/qa-timing.test.js` | 29 | Ratchet: scripts/qa/run.mjs may not gain fixed-time waits. Fixed waits made QA flaky in v1.21.0, v1.21.2, v1.23.0 and v1.23.1 |
-| `test/quiet-one.test.js` | 340 | The Quiet One: state machine, fairness, lure, off switch, and simulated players on real story rooms. |
+| `test/quiet-one-players-1.test.js` | 13 | The Quiet One against simulated players on real story rooms, part 1 of 2: the quiet and the careless ones. |
+| `test/quiet-one-players-2.test.js` | 12 | The Quiet One against simulated players on real story rooms, part 2 of 2: the loud ones. |
+| `test/quiet-one.test.js` | 255 | The Quiet One: state machine, fairness, lure, off switch, (Simulated players: quiet-one-players-1/2.test.js.) |
 | `test/readability.test.js` | 44 | v1.24.0 readability: enemies must be brighter than the floor they stand on (value hierarchy), every wing floor stays distinct, planks are flatter. |
 | `test/record-fixed.test.js` | 28 | The story refactor must change nothing: recompute every recorded number and compare with test/fixtures/fixed.json. |
 | `test/rooms.test.js` | 69 | Rooms +20% (v1.14.0): story grids are bigger, endless keeps the legacy grid, every shape stays valid at the new sizes. |
@@ -177,7 +181,10 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/tide.test.js` | 87 | v1.30.0: wing 17's rising tide (pure schedule + flood mask) and wing 18's hull room shape. |
 | `test/unwritten-enemies.test.js` | 222 | The Unwritten's monsters and boss: every state change, fairness, and simulated players with auto-throw on real rooms with a drawn floor. |
 | `test/unwritten-sim.test.js` | 222 | The Unwritten played by a simulated player with auto-throw (it never aims), on real rooms with the drawn floor and its noise. |
-| `test/vines.test.js` | 232 | Vines (book 5): pure rules, no DOM. |
+| `test/vines-sealed-1.test.js` | 6 | Vines never seal the room: part 1 of 3 of the room shapes (the check is in vines-sealed.mjs). |
+| `test/vines-sealed-2.test.js` | 6 | Vines never seal the room: part 2 of 3 of the room shapes (the check is in vines-sealed.mjs). |
+| `test/vines-sealed-3.test.js` | 6 | Vines never seal the room: part 3 of 3 of the room shapes (the check is in vines-sealed.mjs). |
+| `test/vines.test.js` | 171 | Vines (book 5): pure rules, no DOM. |
 | `test/water-enemies.test.js` | 153 | Act II water enemies (v1.16.0 part B): eel surface/dive timer, boat drop cadence, spawn and movement only on water, endless/Act I untouched. Pure rules, no DOM. |
 | `test/water-rooms.test.js` | 48 | v1.17.1: water rooms leave room to dodge: >= 55% of cells walkable (shelves included), every walkway >= 3 cells wide. |
 | `test/western-enemies.test.js` | 106 |  |
@@ -411,9 +418,10 @@ QUIET:15 · SOUND:46 · QUIET_STATES:49 · MOVING:50 · noiseTier:52 · BODY:55 
 ## src/render.js
 
 - **Background and lighting** (27–365): buildBackground:32 · drawSconce:136 · drawBracket:155 · drawFlagstones:171 · drawMast:189 · drawDeck:201 · drawHullRail:218 · drawWater:232 · waterTile:244 · drawWaterLive:245 · lampPositions:284 · resetLights:291 · lightSprite:302 · glowCache:308 · glowSprite:309 · renderLights:319
-- **The frame: render() draws one frame, then the things it draws** (366–759): render:369 · drawThrownBook:443 · drawCat:471 · drawBook:486 · drawDashTrail:495 · drawMotes:508 · drawPlayer:523 · rim:542 · artEnv:548 · drawEnemy:549 · drawBossFrame:556 · drawTells:569 · drawBoss:573 · TETHER_DASH:607 · drawTether:609 · drawPuddle:621 · drawStamp:628 · drawTelegraph:637 · drawEvent:646 · drawPickup:680 · hazardSprite:694 · drawHazards:702 · drawRing:719 · drawParticles:726 · drawParticleList:730 · drawCoin:744 · heartPath:750
-- **HUD, touch controls and text** (760–983): FONT:763 · txt:764 · safeLeftHud:773 · heartScale:784 · bossStripX0:787 · drawHUD:789 · noiseMeterShown:874 · drawNoise:877 · drawSurviveTimer:890 · drawGuidePrompt:907 · cooldown:920 · btnCache:936 · setTouchButton:937 · drawCrosshair:949 · drawStick:958 · aimStickShown:966 · drawAimStick:971
-- **Status marks and hit feedback (their state lives in state.js; main.js updates it)** (984–1056): statusSprites:987 · statusSprite:989 · drawStatus:1008 · drawZaps:1029 · drawHitFx:1041
+- **The frame: render() draws one frame, then the things it draws** (366–367): 
+- **The floor is baked at 2x (bg). Rescaling it to the screen every frame costs more than copying it, so a copy at the canvas's own** (368–775): fittedBg:373 · render:384 · drawThrownBook:459 · drawCat:487 · drawBook:502 · drawDashTrail:511 · drawMotes:524 · drawPlayer:539 · rim:558 · artEnv:564 · drawEnemy:565 · drawBossFrame:572 · drawTells:585 · drawBoss:589 · TETHER_DASH:623 · drawTether:625 · drawPuddle:637 · drawStamp:644 · drawTelegraph:653 · drawEvent:662 · drawPickup:696 · hazardSprite:710 · drawHazards:718 · drawRing:735 · drawParticles:742 · drawParticleList:746 · drawCoin:760 · heartPath:766
+- **HUD, touch controls and text** (776–999): FONT:779 · txt:780 · safeLeftHud:789 · heartScale:800 · bossStripX0:803 · drawHUD:805 · noiseMeterShown:890 · drawNoise:893 · drawSurviveTimer:906 · drawGuidePrompt:923 · cooldown:936 · btnCache:952 · setTouchButton:953 · drawCrosshair:965 · drawStick:974 · aimStickShown:982 · drawAimStick:987
+- **Status marks and hit feedback (their state lives in state.js; main.js updates it)** (1000–1072): statusSprites:1003 · statusSprite:1005 · drawStatus:1024 · drawZaps:1045 · drawHitFx:1057
 
 ## src/room-events.js
 
@@ -818,18 +826,18 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 
 ## test/clockwork-enemies.test.js
 
-- 36: tick: walk, crouch, jump, ride, counts from five, one hit
-- 46: tick: DASH throws it off along the dash and it bursts among enemies; the count waits out invulnerability
-- 64: tick: a missed jump goes back to walking; never more than one on the player
-- 87: card shark: circles under, warns, leaps along the line, lies stuck and open, dives
-- 101: card shark: always lands on free floor, and bites whoever stays on the line
-- 113: qwerty crab: warns, types a level row with a gap the player fits through, Ding!, slides back
-- 132: cuckoo: safe while shut, warns, shouts pages while open, and keeps opening with nobody else left
-- 153: grandfather: the warning is 0.8 s or more, he runs down after a run of swings, 3 phases speed up gears
-- 180: grandfather: every pendulum swing has a safe spot the player can reach in time, anywhere in real rooms
-- 372: a walking player ends up under 40 px off after 1 s at Quiet and under 90 px at Riot
-- 393: time per step: 4 gears, 60 enemies, 100 books stays under 0.3 ms
-- 412: SHHH! turns the floor the other way
+- 28: tick: walk, crouch, jump, ride, counts from five, one hit
+- 38: tick: DASH throws it off along the dash and it bursts among enemies; the count waits out invulnerability
+- 56: tick: a missed jump goes back to walking; never more than one on the player
+- 79: card shark: circles under, warns, leaps along the line, lies stuck and open, dives
+- 93: card shark: always lands on free floor, and bites whoever stays on the line
+- 105: qwerty crab: warns, types a level row with a gap the player fits through, Ding!, slides back
+- 124: cuckoo: safe while shut, warns, shouts pages while open, and keeps opening with nobody else left
+- 145: grandfather: the warning is 0.8 s or more, he runs down after a run of swings, 3 phases speed up gears
+- 172: grandfather: every pendulum swing has a safe spot the player can reach in time, anywhere in real rooms
+- 198: a walking player ends up under 40 px off after 1 s at Quiet and under 90 px at Riot
+- 219: time per step: 4 gears, 60 enemies, 100 books stays under 0.3 ms
+- 238: SHHH! turns the floor the other way
 
 ## test/conservatory-enemies.test.js
 
@@ -1200,30 +1208,37 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 - 18: QA harness gains no new fixed waits (use stepUntil / __stepUntil / waitForFunction on a state)
 - 26: countUnmarked ignores lines marked fixed-wait ok
 
+## test/quiet-one-players-1.test.js
+
+- 6: quiet play is not found in 60 s on 20 real rooms; quiet and careless players over 100 rooms each
+
+## test/quiet-one-players-2.test.js
+
+- 6: loud players over 100 rooms each are found, and the warning is enough to get out
+
 ## test/quiet-one.test.js
 
-- 38: state names, radius and footprint match the art
-- 44: the strike is a wedge in front of it
-- 50: the aim leads a heard heading and locks when the warning starts
-- 73: noise tier edges are an input, defaulting to the noise module\
-- 79: two warnings are never closer than 4 s, even when books cancel them
-- 89: each state change: a clear sound goes notice, hunt, warn, strike, lose, wander
-- 96: a faint sound goes listen first; too far away is not heard
-- 106: quiet sounds are looked into but never struck
-- 114: it goes to where the sound was, not to the player, and the strike lands where it aimed
-- 125: warning lasts at least 0.6 s, one strike is one normal hit, then it backs off
-- 141: slower than the player at every noise tier, including Riot
-- 152: noise raises hearing and speed; noiseEffect false ignores the meter
-- 162: SHHH! resets the meter and it rushes to the old spot, from any distance
-- 175: SHHH! during a back-off is remembered and rushed afterwards
-- 186: lure: the strike hits everything in reach for heavy damage, the boss included
-- 194: books push it back briefly and can\
-- 202: a push cancels a warning, and it can\
-- 213: appears at a safe distance and never wanders to a door
-- 223: never stuck for more than 3 s, even with a path function that leads nowhere
-- 241: footprints, lamp flickers and the alert number
-- 256: same seed, same run
-- 328: quiet play is not found in 60 s on 20 real rooms; simulated players over 100 rooms each
+- 25: state names, radius and footprint match the art
+- 31: the strike is a wedge in front of it
+- 37: the aim leads a heard heading and locks when the warning starts
+- 60: noise tier edges are an input, defaulting to the noise module\
+- 66: two warnings are never closer than 4 s, even when books cancel them
+- 76: each state change: a clear sound goes notice, hunt, warn, strike, lose, wander
+- 83: a faint sound goes listen first; too far away is not heard
+- 93: quiet sounds are looked into but never struck
+- 101: it goes to where the sound was, not to the player, and the strike lands where it aimed
+- 112: warning lasts at least 0.6 s, one strike is one normal hit, then it backs off
+- 128: slower than the player at every noise tier, including Riot
+- 139: noise raises hearing and speed; noiseEffect false ignores the meter
+- 149: SHHH! resets the meter and it rushes to the old spot, from any distance
+- 162: SHHH! during a back-off is remembered and rushed afterwards
+- 173: lure: the strike hits everything in reach for heavy damage, the boss included
+- 181: books push it back briefly and can\
+- 189: a push cancels a warning, and it can\
+- 200: appears at a safe distance and never wanders to a door
+- 210: never stuck for more than 3 s, even with a path function that leads nowhere
+- 228: footprints, lamp flickers and the alert number
+- 243: same seed, same run
 
 ## test/readability.test.js
 
@@ -1343,20 +1358,31 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 - 186: a room of Blots and a Ghostwriter can always be finished
 - 196: a step with 60 monsters and the floor at Riot costs under 0.3 ms
 
+## test/vines-sealed-1.test.js
+
+- 5: never sealed (1 of 3): every cell walkers could reach is still reachable, on these room shapes
+
+## test/vines-sealed-2.test.js
+
+- 5: never sealed (2 of 3): every cell walkers could reach is still reachable, on these room shapes
+
+## test/vines-sealed-3.test.js
+
+- 5: never sealed (3 of 3): every cell walkers could reach is still reachable, on these room shapes
+
 ## test/vines.test.js
 
-- 22: a vine goes sprout, thin, thick, about-to-block (1 s or more), blocking, and k stays 0..1
-- 42: growth is faster with noise, inside the cap; noiseEffect off keeps it steady; vines off grows nothing
-- 51: same seed and same input give the same run
-- 57: cutting: one hit for sprout and thin, two for thick and budding, three for blocking; one hit per pass
-- 74: cutting sweeps the whole step, an orbiting book counts again each lap, and a cut cell rests then regrows
-- 86: a cut cell with something standing on it waits, then regrows, and is never listed twice
-- 97: forget() lets the same source hit again, and crush() flattens what a disc touches
-- 109: later boss lives need one more cut for blocking vines only
-- 117: nothing grows on or near the player, enemies, pickups, doors or kept-clear spots
-- 134: a block is called off if something walks in during the warning, and warns again for a full second
-- 147: hedge walls run straighter; noise steers the night garden
-- 174: never sealed: every cell walkers could reach is still reachable, on every room shape
+- 21: a vine goes sprout, thin, thick, about-to-block (1 s or more), blocking, and k stays 0..1
+- 41: growth is faster with noise, inside the cap; noiseEffect off keeps it steady; vines off grows nothing
+- 50: same seed and same input give the same run
+- 56: cutting: one hit for sprout and thin, two for thick and budding, three for blocking; one hit per pass
+- 73: cutting sweeps the whole step, an orbiting book counts again each lap, and a cut cell rests then regrows
+- 85: a cut cell with something standing on it waits, then regrows, and is never listed twice
+- 96: forget() lets the same source hit again, and crush() flattens what a disc touches
+- 108: later boss lives need one more cut for blocking vines only
+- 116: nothing grows on or near the player, enemies, pickups, doors or kept-clear spots
+- 133: a block is called off if something walks in during the warning, and warns again for a full second
+- 146: hedge walls run straighter; noise steers the night garden
 
 ## test/water-enemies.test.js
 
