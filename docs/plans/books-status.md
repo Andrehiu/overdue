@@ -13,8 +13,8 @@
 |---|---|---|---|---|
 | session_014kswNhpUT81FUp6rrKuCYg (Sonnet) | Same-look speed work (integration lane) | `claude/books-speed` | render, main, art helpers, scripts | 22:25 |
 | session_014kswNmSAtPCjE3VAYnX2DD (Opus) | The Unwritten art | `claude/art-unwritten` | `src/art/unwritten.js` | 23:30 |
-| unwritten-rules (Sonnet) | The Unwritten's rules | `claude/unwritten-rules` | `ink.js`, `unwritten-enemies.js` | 22:45 |
-| librarian-rules-2 (Sonnet) | Dewey's birds (B), Archivist and Deputy rules | `claude/librarian-rules-2` | `librarians.js`, `small-duel.js`, `looks-2-builds.js` | 22:15 |
+| session_014kswNiwtDpohk1o61NwQ2L (Sonnet) | The Unwritten's rules | `claude/unwritten-rules` | `ink.js`, `unwritten-enemies.js` | 22:45 |
+| session_014kswNiU9NALXrxsiRHgiq5 (Sonnet) | Dewey's birds (B), Archivist and Deputy rules | `claude/librarian-rules-2` | `librarians.js`, `small-duel.js`, `looks-2-builds.js` | 22:15 |
 
 Checks: fallback 22:35 SGT. Daily update to the owner about 20:30 SGT. The usage limit resets again at about 00:20 SGT.
 
