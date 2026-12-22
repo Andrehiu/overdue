@@ -104,7 +104,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/water-enemies.js` | 166 | Act II water enemies (v1.16.0 part B): Ink Eel and Paper Boat. Pure rules (no DOM), unit-tested in test/water-enemies.test.js. |
 | `src/waves.js` | 79 | Budget-based wave composer. Pure + seeded => every run with the same seed plays the same waves. |
 | `src/western-enemies.js` | 218 | The Western (book 4): four monsters and the boss's three attacks. Pure rules (no DOM), unit-tested in test/western-enemies.test.js. |
-| `src/art/clockwork.js` | 692 | The Clockwork Archive (book 6) art: The Grandfather, Tick, Card Shark, Qwerty Crab, Cuckoo, the turning gears, theme, cover, spine, chapters. |
+| `src/art/clockwork.js` | 712 | The Clockwork Archive (book 6) art: The Grandfather, Tick, Card Shark, Qwerty Crab, Cuckoo, the turning gears, theme, cover, spine, chapters. |
 | `src/art/conservatory.js` | 844 | The Overgrown Conservatory (book 5) art: The Perennial, Snapdragon, Pollen Puff, Hedge Hog, Mantiscript, the vines, theme, cover, spine, chapters. |
 | `src/art/horror.js` | 720 | The Horror (book 3) art: The Quiet One, Squeaker, Long Arm, Whisperer, Mort Script, footprints, lamp flicker, theme, cover, spine, chapters. |
 | `src/art/librarians-2.js` | 405 | The next two librarians (art-librarians-2): the Archivist (with traps) and the Deputy (with the small duel), and their rescue poses. |
@@ -148,6 +148,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/enemy-art.test.js` | 36 | Enemy art colours and the patron ripple (pure data from src/enemy-art.js; no canvas needed). |
 | `test/events.test.js` | 141 | Room events (v1.29.0): picker rules, thief flee, book drop. Pure rules, no DOM. |
 | `test/falloff.test.js` | 31 |  |
+| `test/fit-clockwork.test.js` | 88 | Book 6: the drawn attack shapes against the rules, in px, and every state on both sides (src/fit/clockwork.js). |
 | `test/fit-conservatory.test.js` | 81 | Book 5: the drawn attack shapes against the rules, in px, and every state on both sides (src/fit/conservatory.js). |
 | `test/game-logic.test.js` | 633 | Unit tests for the game's pure, DOM-free modules (ES modules loaded via dynamic import). |
 | `test/gears.test.js` | 169 | Gears (book 6): placement in every real room shape, the 45% cap, easing, reversal, curving books and the aim helper. |
@@ -494,13 +495,13 @@ WESTERN_TYPES:14 · WESTERN_DEF:16 · set:23 · tick:25 · progress:26 · unit:2
 
 ## src/art/clockwork.js
 
-- **Tick: a stopwatch with legs. Jumps on your back and counts down** (153–216): TICK_STATES:156 · tickLeg:158 · tickBody:159 · tickFace:165 · tickGlow:170 · countSpr:172 · boom:173 · tickBits:174 · tickWreck:175 · countOf:178 · tickPose:179 · tickFig:190 · tickLegs:191 · drawTick:192 · drawTickTell:202
-- **Card Shark: swims under the floor, only a fin of index cards shows** (217–288): SHARK_STATES:220 · cards:223 · finSpr:225 · wake:229 · peek:230 · sharkMouth:231 · sharkBody:233 · sharkEye:243 · sharkGlow:244 · sharkTail:245 · splash:247 · hole:248 · jaws:249 · sharkHeap:250 · targetOf:251 · sharkPose:252 · sharkFig:259 · drawShark:261 · drawSharkTell:273
-- **Qwerty Crab: types a row, "Ding!", slides back** (289–349): CRAB_STATES:292 · crabBody:294 · crabFace:299 · crabGlow:300 · crabLeg:301 · crabClaw:302 · paperSpr:303 · keyHot:304 · bellSpr:305 · crabWreck:306 · shoveSpr:307 · crabPose:309 · crabFig:319 · crabLegs:320 · drawCrab:321 · drawCrabTell:334 · keySpr:345 · drawLetter:347 · drawLetterTell:348
-- **Cuckoo: safe inside its clock, open to a hit only while it shouts** (350–404): CUCKOO_STATES:353 · cuckooHouse:355 · shutters:363 · shutGlow:367 · bird:368 · birdEye:372 · birdGlow:373 · cone:374 · cuckooBirdAt:376 · birdFig:381 · drawCuckoo:387 · drawCuckooTell:395
-- **The Grandfather: a clock as tall as the room. The pendulum sweeps the floor, the moustache points to where** (405–542): GRANDFATHER_STATES:408 · phaseOf:410 · SWEEPS:412 · sweepOf:413 · hoodSpr:414 · waistSpr:423 · baseSpr:429 · G_FACE:431 · feat:432 · mouHalf:439 · bobSpr:443 · bobEye:444 · bobGlow:445 · keySprite:446 · weightSpr:447 · dent:451 · sprungSpr:452 · spareCog:453 · puffSpr:454 · pendulumAt:458 · clockPose:468 · rod:487 · bob:488 · clockHead:490 · noseSpr:499 · bigKey:500 · steamEars:502 · chain:503 · weightUp:505 · drawGrandfather:506 · strip:518 · drawGrandfatherTell:521
-- **Gears: round floor plates that carry everything** (543–598): gearLevel:547 · gearTeeth:550 · RQ:551 · gearBox:552 · gearSpr:554 · gearEdge:562 · arrows:564 · paintArrows:568 · wayOf:569 · turnSpr:571 · loudSpr:573 · drawGear:575 · drawGearTell:580 · dialSpr:587 · drawGearNoise:589 · ventSpr:595 · drawSteam:597
-- **The place: theme, floor and shelf dressing, cover, spine, chapter pictures** (599–692): CLOCKWORK_THEME:603 · CLOCKWORK_WING:611 · paintFloor:613 · paintShelf:624 · CHAPTERS:630 · STILL:631 · figure:632 · glowAt:633 · title:634 · wall:636 · pipe:637 · plates:638 · floorGear:639 · cabinet:640 · steam:641 · tinyCourier:643 · gaslamp:648 · SCENES:649 · picture:674 · drawChapter:675 · drawCover:676 · drawSpine:684 · CLOCKWORK_ART:691
+- **Tick: a stopwatch with legs. Jumps on your back and counts down** (161–225): TICK_STATES:164 · tickLeg:166 · tickBody:167 · tickFace:173 · tickGlow:178 · countSpr:180 · boom:181 · tickBits:182 · tickWreck:183 · countOf:186 · tickPose:187 · tickFig:198 · tickLegs:199 · drawTick:200 · drawTickTell:210
+- **Card Shark: swims under the floor, only a fin of index cards shows** (226–297): SHARK_STATES:229 · cards:232 · finSpr:234 · wake:238 · peek:239 · sharkMouth:240 · sharkBody:242 · sharkEye:252 · sharkGlow:253 · sharkTail:254 · splash:256 · hole:257 · jaws:258 · sharkHeap:259 · targetOf:260 · sharkPose:261 · sharkFig:268 · drawShark:270 · drawSharkTell:282
+- **Qwerty Crab: types a row, "Ding!", slides back** (298–361): CRAB_STATES:301 · crabBody:303 · crabFace:308 · crabGlow:309 · crabLeg:310 · crabClaw:311 · paperSpr:312 · keyHot:313 · bellSpr:314 · crabWreck:315 · shoveSpr:316 · crabPose:318 · crabFig:329 · crabLegs:330 · drawCrab:331 · crabRow:344 · drawCrabTell:346 · keySpr:357 · drawLetter:359 · drawLetterTell:360
+- **Cuckoo: safe inside its clock, open to a hit only while it shouts** (362–415): CUCKOO_STATES:365 · cuckooHouse:367 · shutters:375 · shutGlow:379 · bird:380 · birdEye:384 · birdGlow:385 · cone:386 · cuckooBirdAt:388 · birdFig:393 · drawCuckoo:399 · drawCuckooTell:407
+- **The Grandfather: a clock as tall as the room. The pendulum sweeps the floor, the moustache points to where** (416–560): GRANDFATHER_STATES:419 · phaseOf:421 · SWEEPS:423 · sweepOf:424 · hoodSpr:425 · waistSpr:434 · baseSpr:440 · G_FACE:442 · feat:443 · mouHalf:450 · bobSpr:454 · bobEye:455 · bobGlow:456 · keySprite:457 · weightSpr:458 · dent:462 · sprungSpr:463 · spareCog:464 · puffSpr:465 · pendulumAt:469 · clockPose:479 · rod:498 · bob:499 · clockHead:501 · noseSpr:510 · bigKey:511 · steamEars:513 · chain:514 · weightUp:516 · drawGrandfather:517 · strip:529 · fanSide:531 · drawGrandfatherTell:534
+- **Gears: round floor plates that carry everything** (561–618): gearLevel:565 · levelOf:567 · gearTeeth:570 · RQ:571 · gearBox:572 · gearSpr:574 · gearEdge:582 · arrows:584 · paintArrows:588 · wayOf:589 · turnSpr:591 · loudSpr:593 · drawGear:595 · drawGearTell:600 · dialSpr:607 · drawGearNoise:609 · ventSpr:615 · drawSteam:617
+- **The place: theme, floor and shelf dressing, cover, spine, chapter pictures** (619–712): CLOCKWORK_THEME:623 · CLOCKWORK_WING:631 · paintFloor:633 · paintShelf:644 · CHAPTERS:650 · STILL:651 · figure:652 · glowAt:653 · title:654 · wall:656 · pipe:657 · plates:658 · floorGear:659 · cabinet:660 · steam:661 · tinyCourier:663 · gaslamp:668 · SCENES:669 · picture:694 · drawChapter:695 · drawCover:696 · drawSpine:704 · CLOCKWORK_ART:711
 
 ## src/art/conservatory.js
 
@@ -964,6 +965,18 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 - 14: falloff: 3/3 bounce + 3/3 pierce chain is a fraction of the old 16 full hits
 - 18: endless waves unchanged: waves 1-25 for a fixed seed match the v1.18.1 snapshot
 - 24: Tome keeps full damage on every pierce; other books soften each step
+
+## test/fit-clockwork.test.js
+
+- 22: every rule state has an art state, and every art state is used or listed as the game\
+- 32: Tick: the disc is every place a leap can catch you from, and in the air the lane is where it goes
+- 39: Card Shark: the whole leap is marked, not only its landing
+- 44: Qwerty Crab: arrows mark the row that will be typed, then every letter but the gap
+- 54: Cuckoo: the three lanes are where its pages fly
+- 60: The Grandfather\
+- 67: The Grandfather\
+- 72: The Grandfather\
+- 82: gears: the sign for a change shows only while the rules warn, and arrow heads go by how hard the floor pushes
 
 ## test/fit-conservatory.test.js
 

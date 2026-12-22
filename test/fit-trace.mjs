@@ -26,7 +26,7 @@ export function traceCtx() {
     quadraticCurveTo(a, b, x, y) { const [px, py] = at; for (let i = 1; i <= 8; i++) { const t = i / 8, u = 1 - t; to(u * u * px + 2 * u * t * a + t * t * x, u * u * py + 2 * u * t * b + t * t * y); } },
     bezierCurveTo(a, b, c, d, x, y) { const [px, py] = at; for (let i = 1; i <= 10; i++) { const t = i / 10, u = 1 - t; to(u ** 3 * px + 3 * u * u * t * a + 3 * u * t * t * c + t ** 3 * x, u ** 3 * py + 3 * u * u * t * b + 3 * u * t * t * d + t ** 3 * y); } },
     fill() { shapes.push({ fill: String(g.fillStyle), alpha: g.globalAlpha, loops: loops.filter((l) => l.length > 2) }); },
-    drawImage(c) { if (!(c.width > 0)) throw new Error('empty canvas'); g.count.drawImage++; images.push({ c, at: P(0, 0) }); },
+    drawImage(c, x = 0, y = 0, w = 0, h = 0) { if (!(c.width > 0)) throw new Error('empty canvas'); g.count.drawImage++; images.push({ c, at: P(0, 0), box: [P(x, y), P(x + w, y + h)] }); },
     measureText: (s) => ({ width: String(s).length * 6 }), createLinearGradient: () => ({ addColorStop() {} }), createRadialGradient: () => ({ addColorStop() {} }),
     getTransform: () => ({ a: m[0], b: m[1], c: m[2], d: m[3], e: m[4], f: m[5] }),
   };

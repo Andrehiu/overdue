@@ -8,11 +8,15 @@ import { Rng, TAU, clamp } from '../../src/util.js';
 import { INK, fillEll } from '../../src/toon.js';
 import { makeCourier, stepCourier, poseOf, courierEvent } from '../../src/courier-motion.js';
 import { drawCourier } from '../../src/courier-art.js';
-import { figure, override } from '../../src/fit/common.js';
+import { figure, override, PAGE_REACH } from '../../src/fit/common.js';
 import * as CE from '../../src/conservatory-enemies.js';
 import * as V from '../../src/vines.js';
 import * as CA from '../../src/art/conservatory.js';
 import * as CF from '../../src/fit/conservatory.js';
+import * as KE from '../../src/clockwork-enemies.js';
+import * as G from '../../src/gears.js';
+import * as KA from '../../src/art/clockwork.js';
+import * as KF from '../../src/fit/clockwork.js';
 
 const IN_BROWSER = typeof window !== 'undefined', CELL = 30, DT = 1 / 60, REACT = 0.45;
 
@@ -22,7 +26,7 @@ const IN_BROWSER = typeof window !== 'undefined', CELL = 30, DT = 1 / 60, REACT 
 class Room {
   constructor(seed, shape, theme, dress = {}) {
     A.setGrid(...A.gridForAspect(844 / 390, true)); const a = A.generateArena(seed, 4, 4, shape);
-    Object.assign(this, { seed, theme, dress, cols: A.COLS, rows: A.ROWS, W: A.W, H: A.H, solid: a.solid, rects: a.rects, blocked: a.solid, rng: new Rng(seed), t: 0, foes: [], books: [], fields: new Map(), hurt: 9, hits: [], throwT: 0, goalT: 0, move: { x: 0, y: 0 }, hero: makeCourier(), aim: 0, noise: 0.4 });
+    Object.assign(this, { seed, theme, dress, cols: A.COLS, rows: A.ROWS, W: A.W, H: A.H, solid: a.solid, rects: a.rects, blocked: a.solid, rng: new Rng(seed), t: 0, foes: [], books: [], fields: new Map(), pages: [], hurt: 9, hits: [], throwT: 0, goalT: 0, move: { x: 0, y: 0 }, hero: makeCourier(), aim: 0, noise: 0.4 });
     this.player = { x: this.W / 2, y: this.H / 2, r: 11, vx: 0, vy: 0 }; this.start = { x: this.W / 2, y: this.H / 2 }; this.doors = [{ x: 0, y: this.H / 2 }, { x: this.W, y: this.H / 2 }];
     this.free = (x, y) => x >= 0 && y >= 0 && x < this.W && y < this.H && !this.solid[this.cell(x, y)]; this.open = (x, y) => x >= 0 && y >= 0 && x < this.W && y < this.H && !this.blocked[this.cell(x, y)];
     this.path = (x0, y0, x1, y1) => { const cx = clamp(x1 / CELL | 0, 0, this.cols - 1), cy = clamp(y1 / CELL | 0, 0, this.rows - 1), key = cy * this.cols + cx; let f = this.fields.get(key); if (!f) { if (this.fields.size > 40) this.fields.clear(); this.fields.set(key, f = computeFlowField(this.blocked, this.cols, this.rows, cx, cy, true)); } const i = this.cell(x0, y0); return f.dirX[i] || f.dirY[i] ? { x: f.dirX[i], y: f.dirY[i] } : null; };
@@ -43,13 +47,18 @@ class Room {
       if (any && (!near || d > 240)) this.move = this.path(p.x, p.y, any.x, any.y) || this.move;
       else if (any) { let best = -1e9; for (let k = 0; k < 16; k++) { const x = Math.cos(k / 16 * TAU), y = Math.sin(k / 16 * TAU), q = { x: p.x + x * 60, y: p.y + y * 60 }; if (!this.open(q.x, q.y) || !this.open(p.x + x * 28, p.y + y * 28)) continue; const s = -Math.abs(Math.hypot(any.x - q.x, any.y - q.y) - 170) - Math.hypot(q.x - this.W / 2, q.y - this.H / 2) * 0.1 + (x * p.vx + y * p.vy) * 0.08; if (s > best) { best = s; this.move = { x, y }; } } }
     }
-    if (danger({ x: p.x, y: p.y, r: p.r })) for (let k = 0; k < 16; k++) { const x = Math.cos(k / 16 * TAU), y = Math.sin(k / 16 * TAU), q = { x: p.x + x * 60, y: p.y + y * 60, r: p.r }; if (this.open(q.x, q.y) && !danger(q)) { this.move = { x, y }; this.goalT = 0.15; break; } }
+    danger = this.dodge(danger); if (danger({ x: p.x, y: p.y, r: p.r })) for (let k = 0; k < 16; k++) { const x = Math.cos(k / 16 * TAU), y = Math.sin(k / 16 * TAU), q = { x: p.x + x * 60, y: p.y + y * 60, r: p.r }; if (this.open(q.x, q.y) && !danger(q)) { this.move = { x, y }; this.goalT = 0.15; break; } }
     const x0 = p.x, y0 = p.y, nx = clamp(p.x + this.move.x * 200 * dt, 14, this.W - 14), ny = clamp(p.y + this.move.y * 200 * dt, 14, this.H - 14); if (this.open(nx + Math.sign(this.move.x) * 9, p.y)) p.x = nx; if (this.open(p.x, ny + Math.sign(this.move.y) * 9)) p.y = ny; p.vx = (p.x - x0) / dt; p.vy = (p.y - y0) / dt;
     if (any) this.aim = Math.atan2(any.y - p.y, any.x - p.x);
     if ((this.throwT -= dt) <= 0 && near && !this.holdFire) { this.throwT = 0.3; const a = this.aim + (this.scatter?.() || 0); this.books.push({ x: p.x, y: p.y, vx: Math.cos(a) * 520, vy: Math.sin(a) * 520, a, t: 0 }); courierEvent(this.hero, 'throw', { aim: a }, true); }
     for (let i = this.books.length - 1; i >= 0; i--) { const b = this.books[i], x = b.x + b.vx * dt, y = b.y + b.vy * dt; onBook?.(b, x, y); b.x = x; b.y = y; b.t += dt; let gone = b.t > 1.3 || !this.free(x, y) || b.gone; if (!gone) for (const t of targets) if (Math.hypot(t.x - x, t.y - y) <= t.r + 6) { t.take(1, b); gone = true; break; } if (gone) this.books.splice(i, 1); }
     stepCourier(this.hero, dt, { x: p.x, y: p.y, vx: p.vx, vy: p.vy, aim: this.aim }, true);
   }
+  /** Enemy pages: they fly on until a shelf or a wall. draw / tell = the art's own (letters); without them the game's red page. */
+  shoot(list, more) { for (const p of list) this.pages.push({ ...p, t: 0, ...more }); }
+  stepPages(dt) { const q = this.player; for (let i = this.pages.length - 1; i >= 0; i--) { const h = this.pages[i]; h.t += dt; h.x += h.vx * dt; h.y += h.vy * dt; const hit = Math.hypot(h.x - q.x, h.y - q.y) < PAGE_REACH; if (hit) this.hit(h.by || 'page'); if (hit || h.t > 6 || !this.free(h.x, h.y)) this.pages.splice(i, 1); } }
+  dodge(danger) { return (q) => danger(q) || this.pages.some((h) => { const v = Math.hypot(h.vx, h.vy) || 1, t = ((q.x - h.x) * h.vx + (q.y - h.y) * h.vy) / v; return t > -8 && t < v * 0.55 && Math.abs((q.x - h.x) * h.vy - (q.y - h.y) * h.vx) / v < PAGE_REACH + 3; }); }
+  drawPages(ctx) { for (const h of this.pages) if (!h.own) { ctx.save(); ctx.translate(h.x, h.y); ctx.strokeStyle = 'rgba(255,60,80,0.6)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, 9.7, 0, TAU); ctx.stroke(); ctx.rotate(h.t * 6); ctx.fillStyle = '#120a06'; ctx.fillRect(-6.5, -7.5, 13, 15); ctx.fillStyle = '#ff3b4e'; ctx.fillRect(-5, -6, 10, 12); ctx.fillStyle = '#ffd0d5'; ctx.fillRect(-3, -3, 6, 1.6); ctx.fillRect(-3, 0.5, 6, 1.6); ctx.restore(); } }
   env() { return { time: this.t, motion: true, look: this.player }; }
   drawFigures(ctx, env, which) { for (const f of this.foes) if (f.gone !== true) f[which]?.(ctx, f.fig, env, f); }
   /** Age the game's own moments and lay them over the fitted figure. */
@@ -85,6 +94,7 @@ function book(ctx, b) { ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.t * 14
 // ======================================================================
 const BOOKS = {};
 const within = (m, p, d) => Math.hypot(m.x - p.x, m.y - p.y) < d;
+const foe = (kind, state, k) => (s) => s.R.foes.some((f) => f.kind === kind && f.hp > 0 && f.m.state === state && f.m.k > k), bossIs = (state, k) => (s) => s.boss.state === state && s.boss.k > k;
 
 BOOKS.conservatory = {
   name: '5 The Overgrown Conservatory',
@@ -117,6 +127,39 @@ BOOKS.conservatory = {
   ],
 };
 
+BOOKS.clockwork = {
+  name: '6 The Clockwork Archive',
+  make(n, go) {
+    const seed = 21 + n + go * 10, R = new Room(seed, n ? 'open' : 'scatter', KA.CLOCKWORK_THEME, { floor: KA.paintFloor, shelf: KA.paintShelf }), P = R.player, env = { ...R, player: P, playerVel: { x: 0, y: 0 }, playerSpeed: 200, dash: null }; if (n) { env.free = R.free; }
+    const gs = env.gears = G.createGears({ rects: R.rects }, R.W, R.H, seed, n ? { keepOut: [KE.grandfatherKeepOut(R.W, R.H)] } : {}), gf = gs.list.map(() => ({})), letters = [], lf = {};
+    const H = { tick: [KF.fitTick, KA.drawTick, KA.drawTickTell], shark: [KF.fitShark, KA.drawShark, KA.drawSharkTell], crab: [KF.fitCrab, KA.drawCrab, KA.drawCrabTell], cuckoo: [KF.fitCuckoo, KA.drawCuckoo, KA.drawCuckooTell] };
+    const put = (kind, m, hp) => R.add(m, { kind, fit: H[kind][0], draw: H[kind][1], tell: H[kind][2] }, hp); let boss = null, fig = null, dash = 0, turn = 9;
+    if (n) { boss = KE.newGrandfather(env); fig = figure(); P.y = R.H * 0.75; } else { for (let i = 0; i < 2; i++) { let q = R.spot(260); put('tick', KE.newTick(q.x, q.y), 6); q = R.spot(200); put('shark', KE.newShark(q.x, q.y, R.rng), 10); } let q = R.spot(260, 20); put('crab', KE.newCrab(q.x, q.y), 14); const c = KE.cuckooSpot({ ...env, rng: R.rng }); put('cuckoo', KE.newCuckoo(c.x, c.y, R.rng), 14); }
+    const seg = (L, q) => { const dx = L.x1 - L.x0, dy = L.y1 - L.y0, t = clamp(((q.x - L.x0) * dx + (q.y - L.y0) * dy) / (dx * dx + dy * dy || 1), 0, 1); return Math.hypot(q.x - L.x0 - dx * t, q.y - L.y0 - dy * t); };
+    const danger = (q) => R.foes.some(({ kind, m, hp }) => hp > 0 && m.t > REACT && ((kind === 'tick' && m.state === 'warn' && within(m, q, 135)) || (kind === 'shark' && m.line && seg(m.line, q) < 32))) || !!(boss && boss.t > REACT * (boss.state !== 'sweep') && ((boss.swing && (boss.state === 'point' || boss.state === 'sweep') && KE.inSweep(boss.swing, q.x, q.y, 14)) || (boss.state === 'warnWeights' && boss.targets.some((s) => within(s, q, s.r + 9)))));
+    const each = (e) => { if (e.type === 'hit') R.hit(e.by); if (e.type === 'letter') letters.push({ ...e, t: 0 }); if (e.type === 'pages') { if (e.by === 'crab') { letters.length = 0; R.shoot(e.list, { own: true, by: e.by }); } else R.shoot(e.list, { by: e.by }); } if (e.type === 'burst') for (const f of R.foes) if (f.kind !== 'tick' && within(f.m, e, e.r + f.m.r)) { f.hp -= 6; f.wince = 0; } };
+    return {
+      R, boss, gs, step(dt) {
+        const alive = R.foes.filter((f) => f.hp > 0), T = alive.filter((f) => !f.m.under).map((f) => ({ x: f.m.x, y: f.m.y, r: f.m.r, take: (d) => { f.hp -= d; f.wince = 0; } })); if (boss) T.push({ x: boss.x, y: boss.y, r: boss.r, take: () => { boss.wince = 0; } });
+        R.play(dt, T, danger, (b) => G.bend(gs, b, dt)); env.playerVel.x = P.vx; env.playerVel.y = P.vy; const c = G.carry(gs, P.x, P.y, P.r, dt, 200); if (R.free(P.x + c.dx, P.y + c.dy)) { P.x += c.dx; P.y += c.dy; }
+        const ride = R.foes.find((f) => f.kind === 'tick' && f.m.state === 'ride'); dash = ride ? (ride.m.count <= 2 ? 0.1 : 0) : 0; env.dash = dash ? { x: Math.cos(R.aim), y: Math.sin(R.aim) } : null;
+        if ((turn -= dt) < 0) { turn = 12; G.reverseGears(gs); } G.updateGears(gs, dt, { noise: R.noise = n ? 0.7 : 0.45, walkSpeed: 200 }); gs.list.forEach((g, i) => KF.fitGear(g, gf[i], !!boss));
+        env.enemies = alive.filter((f) => f.kind !== 'tick').map((f) => f.m); KE.stepAll(alive.map((f) => f.m), dt, env).forEach(each);
+        for (const f of R.foes) { if (f.m.dead) f.gone = true; f.fit(f.m, f.fig, P); R.over(f, dt); } if (!R.foes.some((f) => f.kind === 'crab' && f.hp > 0)) letters.length = 0;
+        if (boss) { env.hpFrac = R.t < 22 ? 1 : R.t < 48 ? 0.5 : 0.2; boss.wince = (boss.wince ?? 9) + dt; KE.step(boss, dt, env).forEach(each); boss.flash = boss.wince < 0.09; KF.fitGrandfather(boss, fig, P); }
+        for (const l of letters) l.t += dt; for (const h of R.pages) G.bend(gs, h, dt, true); R.stepPages(dt);
+      },
+      under(ctx, env2) { for (const g of gf) KA.drawGear(ctx, g, env2); },
+      figures(ctx, env2) { if (boss) KA.drawGrandfather(ctx, fig, env2); R.drawFigures(ctx, env2, 'draw'); for (const l of letters) KA.drawLetter(ctx, KF.fitLetter(l, lf, l.t), env2); for (const h of R.pages) if (h.own) KA.drawLetter(ctx, KF.fitLetter(h, lf, h.t), env2); },
+      tells(ctx, env2) { for (const g of gf) KA.drawGearTell(ctx, g, env2); if (boss) KA.drawGrandfatherTell(ctx, fig, env2); R.drawFigures(ctx, env2, 'tell'); for (const l of letters) KA.drawLetterTell(ctx, KF.fitLetter(l, lf, l.t), env2); for (const h of R.pages) if (h.own) KA.drawLetterTell(ctx, KF.fitLetter(h, lf, h.t), env2); KA.drawGearNoise(ctx, 16, 12, R.noise, env2); },
+    };
+  },
+  shots: [
+    ['tick crouches', 0, foe('tick', 'warn', 0.55)], ['tick on the back', 0, (s) => s.R.foes.some((f) => f.m.state === 'ride' && f.m.count === 3), (s) => { const m = s.R.foes.find((f) => f.kind === 'tick' && f.hp > 0)?.m, p = s.R.player; if (m) Object.assign(m, { state: 'jump', t: 0, dur: 0.35, x: p.x + 8, y: p.y, tx: p.x, ty: p.y }); }], ['shark warns', 0, foe('shark', 'warn', 0.55)], ['crab types', 0, foe('crab', 'type', 0.8)], ['ding', 0, foe('crab', 'ding', 0.4)], ['cuckoo warns', 0, foe('cuckoo', 'warn', 0.5)], ['gears about to turn', 0, (s) => s.gs.state === 'warn' && s.gs.k > 0.2],
+    ['pendulum warning', 1, bossIs('point', 0.6)], ['pendulum', 1, bossIs('sweep', 0.4)], ['chime warning', 1, bossIs('warnChime', 0.6)], ['chime', 1, bossIs('chime', 0.4)], ['stopped', 1, bossIs('stopped', 0.3)], ['weights warning', 1, bossIs('warnWeights', 0.6)], ['weights falling', 1, bossIs('warnWeights', 0.93)],
+  ],
+};
+
 // ======================================================================
 // Browser half
 // ======================================================================
@@ -124,18 +167,18 @@ const NAMES = () => Object.keys(BOOKS);
 /** One frame in the game's order: floor, decals, figures, player, dark, tells. */
 function frame(cv, s) {
   const ctx = cv.getContext('2d'), R = s.R, z = cv.width / R.W, env = R.env(); R.bg ||= background(R); ctx.setTransform(z, 0, 0, z, 0, 0); ctx.globalAlpha = 1; ctx.lineJoin = ctx.lineCap = 'round';
-  ctx.drawImage(R.bg, 0, 0, R.W, R.H); s.under?.(ctx, env); s.figures(ctx, env); for (const b of R.books) book(ctx, b); hero(ctx, R); if (!s.bright) lights(ctx, R, s.boss && !s.boss.dead ? s.boss : null); s.tells(ctx, env);
+  ctx.drawImage(R.bg, 0, 0, R.W, R.H); s.under?.(ctx, env); s.figures(ctx, env); for (const b of R.books) book(ctx, b); hero(ctx, R); if (!s.bright) lights(ctx, R, s.boss && !s.boss.dead ? s.boss : null); s.tells(ctx, env); R.drawPages(ctx);
 }
 if (IN_BROWSER) {
   /** Play until each moment comes (at most 150 s each room), and return { name: png data url }. */
   window.__shots = (id) => {
     const B = BOOKS[id], out = [], cv = document.createElement('canvas'); cv.width = 1688; cv.height = 780; const rooms = {};
-    for (const [name, n, when, set] of B.shots) { let s = rooms[n]?.length ? rooms[n][0] : null; const t0 = performance.now(); for (let go = 0; go < 4; go++) { if (!s || s.R.t > 100) { s = B.make(n, go); rooms[n] = [s]; } set?.(s); let ok = false; for (let i = 0; i < 60 * 70; i++) { s.step(DT); if (when(s)) { ok = true; break; } } if (ok) { frame(cv, s); out.push([name, cv.toDataURL('image/png'), s.R.t]); break; } s = null; if (performance.now() - t0 > 20000) break; } if (out.at(-1)?.[0] !== name) out.push([name, null, 0]); }
+    for (const [name, n, when, set] of B.shots) { let s = rooms[n]?.length ? rooms[n][0] : null; const t0 = performance.now(); for (let go = 0; go < 4; go++) { if (!s || s.R.t > 100) { s = B.make(n, go || 0); rooms[n] = [s]; } set?.(s); let ok = false; for (let i = 0; i < 60 * 70; i++) { s.step(DT); if (when(s)) { ok = true; break; } } if (ok) { frame(cv, s); out.push([name, cv.toDataURL('image/png'), s.R.t]); break; } s = null; if (performance.now() - t0 > 20000) break; } if (out.at(-1)?.[0] !== name) out.push([name, null, 0]); }
     return out;
   };
   if (location.hash !== '#shots') {
     const live = []; for (const id of NAMES()) for (const n of BOOKS[id].rooms || [0, 1]) { const h = document.createElement('h2'), cv = document.createElement('canvas'); h.textContent = `${BOOKS[id].name}${n ? ', the boss' : ''}`; cv.width = 1688; cv.height = 780; document.body.append(h, cv); live.push({ cv, id, n, s: null }); }
-    let last = 0; const tick = (now) => { const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now; for (const l of live) { const b = l.cv.getBoundingClientRect(); if (b.bottom < 0 || b.top > innerHeight) continue; l.s ||= BOOKS[l.id].make(l.n); for (let t = dt; t > 0; t -= DT) l.s.step(Math.min(t, DT)); if (l.s.R.t > 120) l.s = null; else frame(l.cv, l.s); } requestAnimationFrame(tick); }; requestAnimationFrame(tick);
+    let last = 0; const tick = (now) => { const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now; for (const l of live) { const b = l.cv.getBoundingClientRect(); if (b.bottom < 0 || b.top > innerHeight) continue; l.s ||= BOOKS[l.id].make(l.n, 0); for (let t = dt; t > 0; t -= DT) l.s.step(Math.min(t, DT)); if (l.s.R.t > 120) l.s = null; else frame(l.cv, l.s); } requestAnimationFrame(tick); }; requestAnimationFrame(tick);
   }
 }
 
