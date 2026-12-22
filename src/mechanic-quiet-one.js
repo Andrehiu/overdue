@@ -137,7 +137,7 @@ function step(dt) {
 /** Figures that stand on the floor: drawn under the monsters and the player, so nothing covers them. */
 function drawFigures(ctx) {
   if (!R?.q) return;
-  art.time = game.time; art.motion = settings.motion;
+  art.time = game.time; art.motion = settings.motion; art.look = player;
   for (const p of R.props) {
     if (p.kind === 'squeaker') ART.drawSqueaker(ctx, fitSqueaker(p.m, p.fig), art);
     else ART.drawLongArm(ctx, fitLongArm(p.m, p.fig, player), art);
@@ -166,7 +166,7 @@ function drawSigns(ctx) {
 addMechanic('quiet-one', {
   roomStart() {
     R = { q: null, t: 0, stepT: 0, sounds: [], props: [], corpses: [], bait: null };
-    game.quiet ||= { hits: 0, dealt: 0, all: 0, time: 0 };   // bot and QA numbers, one per run
+    if (game.quiet?.run !== game.seed) game.quiet = { run: game.seed, hits: 0, dealt: 0, all: 0, time: 0 };   // bot and QA numbers, one per run
   },
   step(dt) { step(dt); game.quiet.time += dt; },
   targets: quietTargets,
@@ -200,7 +200,7 @@ addMonster('whisperer', {
   },
   draw(ctx, e) {
     if (!e.w) return;
-    art.time = game.time; art.motion = settings.motion;
+    art.time = game.time; art.motion = settings.motion; art.look = player;
     const f = fitWhisperer(e.w, e.fig, player);
     f.x = e.x; f.y = e.y; f.r = e.r; f.flash = e.flash > 0;
     ART.drawWhisperer(ctx, f, art);

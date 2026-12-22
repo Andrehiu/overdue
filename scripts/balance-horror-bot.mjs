@@ -78,7 +78,7 @@ function think(o, prev, style, memo) {
     if (careful && pr.kind === 'squeaker' && (m.state === 'idle' || m.state === 'warn')) threats.push({ x: m.x, y: m.y, vx: 0, vy: 0, r: 50, w: 0.5 });
     if (pr.kind === 'arm' && m.state !== 'defeated' && m.state !== 'hidden') threats.push({ x: m.x + m.dx * 45, y: m.y + m.dy * 45, vx: 0, vy: 0, r: 45, w: 1.4 });
   }
-  if (q && careful) threats.push({ x: q.x, y: q.y, vx: 0, vy: 0, r: q.state === 'wander' || q.state === 'lost' ? 70 : 110, w: 2 });
+  if (q && careful) threats.push({ x: q.x, y: q.y, vx: 0, vy: 0, r: style === 'lure' ? (q.state === 'reach' ? 90 : 45) : q.state === 'wander' || q.state === 'lost' ? 70 : 110, w: 2 });
   if (memo.lure) {
     if (o.game.waveT > memo.lure.until || (q && q.state === 'strike')) memo.lure = null;
     else threats.push({ x: memo.lure.x, y: memo.lure.y, vx: 0, vy: 0, r: 110, w: 2.5 });

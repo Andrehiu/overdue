@@ -27,9 +27,10 @@ function twin(S, w, r, p) {
 // The pairs that must get harder (books plan): each main chapter against the one before it in its book, and each book's
 // last chapter against the last chapter of the book before. Lost chapters and a new book's first chapter are free.
 // What a finale's mechanic adds on top of the numbers threat() counts. Used only when a finale is compared with the finale before it
-// (never within a book), only from a measurement, never above 2. The proof stays the bot: docs/balance/.
-//   28 (The Western): duels lost and their shots, as measured on the Western's branch.
-const MECHANIC = { 28: 2 };
+// (never within a book), only from a measurement, never above 2. The proof stays the bot: docs/balance/1.41.0-western.md.
+//   28 (The Western): duels lost and their shots. 120 games, max Renovations: 0% cleared losing every duel, 31% with no duels.
+//   38 (The Clockwork Archive): the gears, its four monsters and The Grandfather. See docs/balance/books-s14-clockwork.md.
+const MECHANIC = { 28: 2, 38: 1.6 };
 
 async function ladder() {
   const { BOOKS } = await load('books');
@@ -51,7 +52,7 @@ test('all seven books: threat rises chapter by chapter and ending by ending; pas
       const a = difficulty(18, r), b = difficulty(w, r);
       for (const k of ['speedMult', 'hazardSpeed', 'gapMult', 'eliteChance', 'eliteShootEvery', 'deathBurst', 'bossTier']) assert.equal(b[k], a[k], `${k} wing ${w} room ${r}`);
     }
-    if ((w - 19) % 5) assert.ok(difficulty(w, bossRoom(w)).bossHp > difficulty(w - 1, bossRoom(w - 1)).bossHp);
+    if ((w - 19) % 5 !== 0) assert.ok(difficulty(w, bossRoom(w)).bossHp > difficulty(w - 1, bossRoom(w - 1)).bossHp);
   }
 });
 
@@ -92,7 +93,8 @@ test('chapters unlock by books: each main chapter opens the next, chapter 5 open
   const run = (p, wing, cleared = true) => recordRun(p, { fines: 10, mode: 'story', wing, room: 7, cleared });
   let p = normalizeProgress({});
   assert.equal(run(p, 1, false).unlockedWing, null);
-  const main = [1, 2, 4, 7, 10, 11, 13, 15, 17, 18, ...Array.from({ length: 20 }, (_, i) => 19 + i)];   // books 3 to 6: wings 19-38
+  const { BOOKS } = await load('books'), { WINGS } = await load('story');
+  const main = BOOKS.flatMap((b) => b.main).filter((w) => w <= WINGS.length);
   main.forEach((w, i) => { const res = run(p, w); assert.equal(res.unlockedWing, main[i + 1] ?? null, `clearing wing ${w}`); p = res.progress; });
   assert.equal(run(p, 3).unlockedWing, null, 'a lost chapter opens nothing');
   const old = normalizeProgress({ cleared: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14] });

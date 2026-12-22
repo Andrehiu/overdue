@@ -14,7 +14,7 @@ const HUG = 30;                         // px: an orbit build keeps ordinary ene
 const DECIDE_EVERY = 4;                 // steps (1/120 s each): the bot re-thinks at 30 Hz
 
 /** Play one run. progress = the save to start from. Never throws: failures come back as outcome 'error'. */
-export function playRun(o, { wing, policy, progress, force = [], ban = [], build = [], buildName = '', cursed = 'take', human = false, loud = false, aim = 'all', dodge = 0.8, shhh = 'early', hunt = false, roomTimeout = 180, wallMs = 180000 }) {
+export function playRun(o, { wing, policy, progress, force = [], ban = [], build = [], buildName = '', cursed = 'take', human = false, loud = false, aim = 'all', careless = '0', dodge = 0.8, shhh = 'early', hunt = false, roomTimeout = 180, wallMs = 180000 }) {
   const g = o.game, errors = [];
   RING_DODGE = dodge;
   SHHH_AT = SHHH_WHEN[shhh] ?? 0;
@@ -23,7 +23,7 @@ export function playRun(o, { wing, policy, progress, force = [], ban = [], build
     o.drive(true);
     o.setAimVariant(aim);
     o.setProgress(progress);
-    o.ghostStat.n = 0; o.ghostStat.g = 0;
+    o.ghostStat.n = 0; o.ghostStat.g = 0; o.ghostStat.trapped = 0;
     o.startRun('story', wing);
     const book = playFor(wing), mem = {};   // bot-books.mjs: how to play this book's mechanic
     let bossSecs = 0, pageSeen = false;
@@ -52,9 +52,11 @@ export function playRun(o, { wing, policy, progress, force = [], ban = [], build
       if (st === 'playing' && g.wave !== seen) { seen = g.wave; trace.push({ room: g.wave, hp: o.player.hp, door: lastDoor, taken: { ...o.runCounters.taken } }); lastDoor = null; }
       if (st === 'playing') {
         if (g.waveT > roomTimeout || Date.now() - t0 > wallMs) { outcome = 'timeout'; timeoutLeft = o.enemies.map((e) => `${e.type}${e.under ? '~' : ''}@${Math.round(Math.hypot(e.x - o.player.x, e.y - o.player.y))}`).join(','); timeoutDump = { shape: o.arena.shape, grid: o.grid(), p: [Math.round(o.player.x), Math.round(o.player.y)], e: o.enemies.map((e) => [e.type, Math.round(e.x), Math.round(e.y), Math.round(e.r), +(e.ghostT || 0).toFixed(1), !!e.tryMove, !!e.under]) }; break; }
-        prev = think(o, prev, human, book && ((mv) => book(o, mv, mem, { human, hunt, loud })));
+        prev = think(o, prev, human, book && ((mv) => book(o, mv, mem, { human, hunt, loud, careless })));
       } else o.setBotInput({ x: 0, y: 0 });
       o.stepN(human ? HUMAN_DECIDE_EVERY : DECIDE_EVERY);
+      const R = o.duel;   // The Western: what every duel of the run came to
+      if (R?.duel) { mem.duels ||= { rooms: 0, clean: 0, early: 0, late: 0 }; if (mem.room !== R) { mem.room = R; mem.duels.rooms++; mem.last = { clean: 0, early: 0, late: 0 }; } for (const k of ['clean', 'early', 'late']) { mem.duels[k] += R.stats[k] - mem.last[k]; mem.last[k] = R.stats[k]; } }
       if (g.boss) bossSecs += (human ? HUMAN_DECIDE_EVERY : DECIDE_EVERY) / 120;
       if (o.page) pageSeen = true;
       maxPot = Math.max(maxPot, g.noise?.pot || 0);
@@ -68,12 +70,27 @@ export function playRun(o, { wing, policy, progress, force = [], ban = [], build
     const sm = o.statusMetrics;   // v1.15.0 status perks: stun shares, chain and burst numbers (src/status.js)
     if (sm) metrics.status = { kills: sm.kills, inkKills: sm.inkKills, bursts: sm.bursts, burstHist: sm.burstHist.slice(), maxStatusKills1s: sm.maxStatusKills1s, maxPopChain: sm.maxPopChain, bossSec: sm.bossSec, bossFrozenSec: sm.bossFrozenSec, eliteSec: sm.eliteSec, eliteFrozenSec: sm.eliteFrozenSec };
     const n = g.noise, nz = n && { banked: n.banked, lost: Math.round(n.lost), shushes: n.shushes, peak: Math.round(n.peak * 100) / 100, maxPot: Math.round(maxPot) };
-    return { noise: nz, wing, policy, build: buildName, picks: g.picks.slice(), owned: { ...g.owned }, outcome, timeoutLeft, timeoutDump, room, hearts: o.player.hp, fines: banked ?? Math.round(g.fines), time: Math.round(g.playTime), kills: g.kills, errors, trace, metrics, ghost: [o.ghostStat.g, o.ghostStat.n], record: g.lastRun, bossSecs, pageSeen, pageFound: g.pageFound, warns: mem.warns || 0, wet: mem.wet || 0, frames: mem.frames || 0 };
+    return { noise: nz, wing, policy, build: buildName, picks: g.picks.slice(), owned: { ...g.owned }, outcome, timeoutLeft, timeoutDump, room, hearts: o.player.hp, fines: banked ?? Math.round(g.fines), time: Math.round(g.playTime), kills: g.kills, errors, trace, metrics, ghost: [o.ghostStat.g, o.ghostStat.n], record: g.lastRun, bossSecs, pageSeen, pageFound: g.pageFound, duels: mem.duels, warns: mem.warns || 0, wet: mem.wet || 0, frames: mem.frames || 0 };
   } catch (e) {
     return { wing, policy, outcome: 'error', room: g.wave, hearts: 0, fines: 0, time: Math.round(g.playTime || 0), errors: [String(e && e.message || e)] };
   } finally {
     o.drive(false);
   }
+}
+
+/** The Archivist's habit: walk (which lays traps), lean away so the nearest trap lies between them and the monsters, and count who is on one. */
+function trapper(o, p, nearestD, mv) {
+  const traps = (o.lib.state()?.traps || []).filter((t) => t.state === 'armed'), live = o.enemies.filter((e) => !e.dead && !e.under);
+  if (!traps.length || !live.length) return { mv, on: 0 };
+  const reach = 70, on = live.filter((e) => traps.some((t) => Math.hypot(e.x - t.x, e.y - t.y) < reach + e.r)).length;
+  if (nearestD < 90) return { mv, on };   // dodging comes first
+  const cx = live.reduce((s, e) => s + e.x, 0) / live.length, cy = live.reduce((s, e) => s + e.y, 0) / live.length;
+  const t = traps.reduce((a, b) => (Math.hypot(b.x - p.x, b.y - p.y) < Math.hypot(a.x - p.x, a.y - p.y) ? b : a));
+  if (Math.hypot(t.x - p.x, t.y - p.y) > 240) return { mv, on };
+  const away = Math.hypot(t.x - cx, t.y - cy) || 1, gx = t.x + ((t.x - cx) / away) * 60 - p.x, gy = t.y + ((t.y - cy) / away) * 60 - p.y, d = Math.hypot(gx, gy);
+  if (d < 14 || o.isSolid(p.x + (gx / d) * 24, p.y + (gy / d) * 24)) return { mv, on };
+  const x = mv.x + (gx / d) * 0.7, y = mv.y + (gy / d) * 0.7, n = Math.hypot(x, y) || 1;   // a lean towards the trap, not instead of dodging
+  return { mv: { x: x / n, y: y / n }, on };
 }
 
 /** One decision: steer, and maybe dash / SHHH. Returns the chosen direction (for the anti-jitter bias). */
@@ -102,9 +119,12 @@ function think(o, prev, human, book = null) {
     mv = { x: mv.x * c - mv.y * sn, y: mv.x * sn + mv.y * c };
   }
   if (book) mv = book(mv);
+  const trap = o.game.who === 'archivist' ? trapper(o, p, nd, mv) : null;
+  if (trap) mv = trap.mv;
   o.setBotInput(mv);
   if (danger && !(human && Math.random() < 0.25) && p.dashStock > 0 && p.dashT <= 0 && p.inv <= 0 && (mv.x || mv.y)) o.actions.dash = true;
-  if (book) { /* the book's own SHHH! rule, set above */ }
+  if (trap?.on >= 3 && o.shhhReady()) { o.actions.shhh = true; o.ghostStat.trapped = (o.ghostStat.trapped || 0) + trap.on; }
+  else if (book) { /* the book's own SHHH! rule, set above */ }
   else if (o.noisy) { if (o.shhhReady() && o.game.noise.n >= SHHH_AT && (close >= 2 || danger)) o.actions.shhh = true; }
   else if (close >= 4 && p.shhhT <= 0) o.actions.shhh = true;
   return mv;

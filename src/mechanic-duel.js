@@ -14,6 +14,7 @@ import { addMonster } from './monsters.js';
 import { floatText, shake, burst } from './effects.js';
 import { makeEnemy } from './enemies.js';
 import { roomReward } from './story.js';
+import { duelling as smallDuel } from './librarian-live.js';
 import { chapterOf } from './books.js';
 import { toast } from './screens.js';
 import { sim } from './sim.js';
@@ -24,7 +25,7 @@ const still = { time: 0, motion: false, look: player };   // for whoever is froz
 let R = null;   // the running room
 
 const roomSeed = (tag) => hashString(`${tag}:${game.seed}:${game.wingN}:${game.wave}`);
-const artEnv = (frozen = false) => { const e = frozen ? still : art; e.time = game.time; if (!frozen) e.motion = settings.motion; return e; };
+const artEnv = (frozen = false) => { const e = frozen ? still : art; e.time = game.time; e.look = player; if (!frozen) e.motion = settings.motion; return e; };   // a new run replaces the player object
 
 // ---------------------------------------------------------------- the four monsters
 const FIT = { tumble: [fitTumble, ART.drawTumblepage, ART.drawTumblepageTell], rattler: [fitRattler, ART.drawRattlespine, ART.drawRattlespineTell],
@@ -105,6 +106,8 @@ function screen() {
       const q = el && contentRect(el);
       if (q?.width) also.push({ x: q.left - c.left + q.width / 2, y: q.top - c.top + q.height / 2, r: q.width / 2 });
     }
+    for (const x of [40, 130]) also.push({ x, y: 30, r: 34 });                  // hearts and fines, top left
+    also.push({ x: c.width / 2, y: 22, r: 44 });                                // room name and noise meter
     R.screen = { W: c.width, H: c.height, z: c.width / W, btn, also };
   }
   return R.screen;
@@ -130,7 +133,7 @@ function duelEnv() {
   let near = Infinity;
   for (const e of alive) if (e.type !== 'slinger') near = Math.min(near, Math.hypot(e.x - player.x, e.y - player.y));
   return {
-    noise: game.noise.n, roomT: game.waveT, enemies: alive.length, stunned: false, bossWarning: !!boss?.busy?.(), playerDown: player.hp <= 0 || game.state === 'dying',
+    noise: game.noise.n, roomT: game.waveT, enemies: alive.length, stunned: smallDuel(), bossWarning: !!boss?.busy?.(), playerDown: player.hp <= 0 || game.state === 'dying',
     gunslingerAlive: !gunDown(), nearest: near, roomFines: Math.round(roomReward(game.wingN, game.wave) * stats.fineMult), bossHp: boss ? boss.hp / boss.maxHp : 1,
     player, targets: alive.map((e) => ({ id: e, x: e.x, y: e.y, elite: !!e.elite, boss: e.type === 'boss', gunslinger: e === R.gun })),
     isAlive: (e) => !e.dead,
@@ -253,6 +256,7 @@ function stepShot(dt) {
 
 function stepDuel(dt) {
   stepPress(dt);
+  if (R.botTap != null && R.duel.clock + dt >= R.botTap) { const r = tap(R.duel, R.botTap - R.duel.clock, duelEnv()); R.botTap = null; handle(r.events); }   // the balance bot's draw, judged at its own moment
   handle(duelStep(R.duel, dt, duelEnv()));
   stepShot(dt);
   if (invulnerable(R.duel)) player.inv = Math.max(player.inv, 0.25);
@@ -312,7 +316,7 @@ function drawWorld(ctx) {
 function spotlight(ctx, g, r) {
   ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(g.x, g.y + (r > 60 ? 26 : 14)); ctx.scale(1, 0.45);
   const q = ctx.createRadialGradient(0, 0, 4, 0, 0, r * 1.2);
-  q.addColorStop(0, 'rgba(255,214,120,0.5)'); q.addColorStop(1, 'rgba(255,214,120,0)');
+  q.addColorStop(0, 'rgba(255,214,120,0.35)'); q.addColorStop(1, 'rgba(255,214,120,0)');
   ctx.fillStyle = q; ctx.beginPath(); ctx.arc(0, 0, r * 1.2, 0, Math.PI * 2); ctx.fill(); ctx.restore();
 }
 
@@ -330,7 +334,7 @@ function drawHud(ctx) {
   if (v.state === 'idle' && !call && !R.res) return;
   const s = screen(), k = canvas.width / s.W;
   ctx.save(); ctx.setTransform(k, 0, 0, k, 0, 0);
-  const dim = edges(v);
+  const dim = edges(v) * (d.plan?.frozen ? 1 : 0.35);   // the crowd still moves (chapters 3 to 5): its attacks must stay visible
   if (dim) ART.drawEdges(ctx, s.W, s.H, dim, env);
   const bell = fitBell(d, v, O.bell);
   if (bell) { bell.s = Math.min(1, s.H / 375); ART.drawBell(ctx, s.W / 2, 0, bell, env); }
@@ -349,9 +353,9 @@ function drawHud(ctx) {
 
 /** Wanted: the button says it can call a duel, and fills while it is held. */
 function drawCall(ctx, b, k) {
-  const y = b.y - b.r - 18;
-  ctx.fillStyle = 'rgba(7,16,18,0.85)'; ctx.beginPath(); ctx.roundRect(b.x - 52, y - 11, 104, 22, 11); ctx.fill();
-  ctx.fillStyle = '#ffd54a'; ctx.font = '800 12px ui-monospace, Menlo, Consolas, monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('HOLD: DUEL', b.x, y);
+  const y = b.y - b.r - 18, x = b.x - 34;   // left of the button: DASH sits above and to the right
+  ctx.fillStyle = 'rgba(7,16,18,0.85)'; ctx.beginPath(); ctx.roundRect(x - 52, y - 11, 104, 22, 11); ctx.fill();
+  ctx.fillStyle = '#ffd54a'; ctx.font = '800 12px ui-monospace, Menlo, Consolas, monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('HOLD: DUEL', x, y);
   ctx.textBaseline = 'alphabetic';
   ctx.strokeStyle = '#ffd54a'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(b.x, b.y, b.r + 4, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0.001, k)); ctx.stroke();
 }
@@ -412,7 +416,7 @@ function paintFloor(g) {
 }
 
 function newRoom() {
-  return { duel: null, gun: null, was: null, spot: null, shot: null, press: null, res: null, bounty: null, screen: null, layout: null, holding: false, respite: 0, total: 0, count: 0, bypass: false, botHold: false,
+  return { duel: null, gun: null, was: null, spot: null, shot: null, press: null, res: null, bounty: null, screen: null, layout: null, holding: false, respite: 0, total: 0, count: 0, bypass: false, botHold: false, botTap: null,
     stats: { clean: 0, early: 0, late: 0 }, rings: [], hits: [], t: 0, seq: 1, rng: new Rng(roomSeed('western')), wind: newWind(new Rng(roomSeed('wind'))), clouds: [], coins: [], corpses: [], vultures: new Set(), frozen: false };
 }
 
@@ -426,8 +430,10 @@ addMechanic('duel', {
     if (run.duel.cfg.caller === 'player' && !tipSeen('duel-call')) { markTip('duel-call'); const room = R; setTimeout(() => { if (R === room && game.state === 'playing') toast('Make it Rowdy, then hold SHHH! to call a duel.', 4200, true); }, 2600); }
   },
   step(dt) { if (R) { stepRoom(dt); stepDuel(dt); } },
+  leave() { btnShhh.style.opacity = ''; R = null; },
   roomEnd() { if (!R) return; handle(cancel(R.duel)); if (R.gun) leave(); payCoins(); btnShhh.style.opacity = ''; },
   shhh: pressShhh,
+  bigDuel: () => !!R?.duel && (fighting() || !!R.press || canCall(R.duel, duelEnv())),   // the Deputy's small duel never overlaps the room's
   throwsOn: () => !R?.holding,
   canFinish: () => !R || (!fighting() && !R.gun && !R.shot),
   frozen: () => !!R?.frozen,

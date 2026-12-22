@@ -1,0 +1,87 @@
+// QA for the slow look moments: the 12 card loops, the 3/3 moment, the slow last hit and reduced motion (pictures in qa-report/moments/).
+import { mkdir } from 'node:fs/promises';
+import { join } from 'node:path';
+
+const PERKS = ['leakypen', 'static', 'footnotes', 'bookmark', 'spinebreaker', 'plottwist', 'dewey', 'trilogy', 'audiobook', 'popup', 'librarycat', 'lastchapter'];
+
+export async function captureMoments(browser, device, url, dir, name) {
+  await mkdir(dir, { recursive: true });
+  const ctx = await browser.newContext(device), page = await ctx.newPage(), errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  const open = async (motion) => {
+    await page.goto(`${url}?debug=1`);
+    await page.evaluate((motion) => { localStorage.clear(); localStorage.setItem('overdue.settings.v1', JSON.stringify({ motion })); }, motion);
+    await page.reload();
+    await page.waitForFunction(() => window.__overdue);
+  };
+  const out = { errors };
+  try {
+    // the loops: put each of the 12 perks on a real card, three at a time
+    const cards = async (motion) => {
+      await open(motion);
+      await page.evaluate(() => { const o = window.__overdue; o.startRun('story', 1); o.showUpgrades(); });
+      await page.waitForFunction(() => document.querySelectorAll('#cards .card').length >= 3);
+      const list = [];
+      for (let i = 0; i < PERKS.length; i += 3) {
+        await page.evaluate((ids) => document.querySelectorAll('#cards .card').forEach((c, n) => { if (n < 3) { c.dataset.perk = ids[n]; const q = c.querySelector('canvas'); if (q) delete q.dataset.still; } }), PERKS.slice(i, i + 3));
+        await page.waitForTimeout(700);   // wait-ok: the loops run on the real clock
+        const read = () => page.evaluate(() => [...document.querySelectorAll('#cards .card')].slice(0, 3).map((c) => {
+          const q = c.querySelector('canvas'), box = q?.getBoundingClientRect(), title = c.querySelector('strong').getBoundingClientRect(), card = c.getBoundingClientRect();
+          return { perk: c.dataset.perk, drawn: !!q && q.getContext('2d').getImageData(0, 0, q.width, q.height).data.some((v, k) => k % 4 === 3 && v > 0), clear: !!box && box.bottom <= title.top + 1, fits: card.right <= innerWidth && card.bottom <= innerHeight, pic: q?.toDataURL() };
+        }));
+        const a = await read();
+        await page.screenshot({ path: join(dir, `${name}-cards-${motion ? '' : 'still-'}${i / 3 + 1}.png`) });
+        await page.waitForTimeout(450);   // wait-ok: a later frame of the same loop
+        const b = await read();
+        list.push(...a.map((c, n) => ({ ...c, moved: c.pic !== b[n].pic, pic: undefined })));
+      }
+      return { list, cost: await page.evaluate(() => { const c = window.__overdue.cardCost; return { mean: c.ms / c.frames, max: c.max }; }) };
+    };
+    out.cards = await cards(true);
+    out.still = await cards(false);
+
+    // 3/3: the room holds before anything moves, then goes on; a tap skips it
+    const moment = async (tap) => {
+      await open(true);
+      await page.evaluate(() => { const o = window.__overdue; o.startRun('story', 1); for (let i = 0; i < 3; i++) o.grant('leakypen'); o.startWave(2); o.god(); });
+      const t = () => page.evaluate(() => window.__overdue.game.time);
+      const t0 = await t();
+      await page.waitForTimeout(500);   // wait-ok: the moment runs on the real clock
+      if (!tap) await page.screenshot({ path: join(dir, `${name}-moment.png`) }); else await page.touchscreen.tap(200, 150);
+      const t1 = await t();
+      await page.waitForTimeout(600);   // wait-ok
+      const t2 = await t();
+      await page.waitForTimeout(1200);   // wait-ok
+      return { held: t1 - t0, then: t2 - t1, later: (await t()) - t2 };
+    };
+    out.moment = await moment(false);
+    out.skip = await moment(true);
+
+    // the last hit of a room: a real thrown book kills the only enemy left
+    const last = async (motion) => {
+      await open(motion);
+      await page.evaluate(() => {
+        const o = window.__overdue; o.startRun('story', 1); o.startWave(2); o.god(); o.drive(true); o.stepN(5); o.killAll();
+        const p = o.player, e = o.makeEnemy('bunny', p.x + 70, p.y); e.hp = 0.01; e.speed = 0; o.drive(false); p.aim = 0; o.fire();
+      });
+      // the share of each frame the simulation gets, measured in the page so a loaded machine reads the same
+      const d = await page.evaluate(() => new Promise((done) => {
+        const g = window.__overdue.game;
+        let last = null, seen = 0, sim = 0, real = 0, waited = 0;
+        const tick = (now) => {
+          const dt = last === null ? 0 : Math.min(0.1, (now - last) / 1000);
+          if (g.state === 'waveclear' || real > 0) { if (seen !== 0 && dt) { sim += g.time - seen; real += dt; } seen = g.time; }
+          last = now;
+          if (real >= 0.25 || ++waited > 600) done(sim / real); else requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }));
+      await page.screenshot({ path: join(dir, `${name}-last-hit${motion ? '' : '-still'}.png`) });
+      return d;
+    };
+    out.slow = await last(true);
+    out.noSlow = await last(false);
+  } catch (e) { errors.push(e.message); }
+  await ctx.close();
+  return out;
+}
