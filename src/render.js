@@ -6,6 +6,7 @@ import * as lib from './librarian-live.js';
 import { drawLooksFloor, drawLooksTop, drawLookThrown, drawLookOrbiter, drawSplitEnemy, drawLooksUnderfoot, drawLooksUnder, drawLooksOver, looksShake, ownBolts, setLookScale } from './looks-live.js';
 import { W, H, SAFE, CELL, COLS, ROWS, areaK, PORTRAIT } from './arena.js';
 import { mech } from './mechanics.js';
+import { drawPage, drawPageNews } from './torn-pages-live.js';
 import { planProps, drawProp } from './props.js';
 import { studCount, heartsView, HEART_ROW, HEART_TIERS } from './courier.js';
 import { drawHeart, heartPath } from './heart-art.js';
@@ -439,6 +440,7 @@ export function render() {
   // Damp puddles are on the floor layer (drawn before the enemies); Bound Together tethers are hazards, so above the dark overlay like the stamps
   for (const e of enemies) if (e.lead && tethered(e)) drawTether(e, e.mate);
   for (const s of stamps) drawStamp(s);   // above the dark overlay on purpose: a hazard must read at a glance (lighting itself unchanged)
+  drawPage(ctx);
   if (game.event) drawEvent(game.event);   // v1.29.0: thief and golden books also sit above the dark overlay, so they read in a dim room
 
   for (const t of texts) {
@@ -457,7 +459,7 @@ export function render() {
     ctx.fillRect(0, 0, W, H);
   }
   ctx.setTransform(s * uiK, 0, 0, s * uiK, 0, 0);   // HUD: drawn on the UW x UH canvas so it keeps its on-screen size
-  if (game.state === 'playing' || game.state === 'waveclear' || game.state === 'dying') { drawHUD(); mech.drawHud?.(ctx); }
+  if (game.state === 'playing' || game.state === 'waveclear' || game.state === 'dying') { drawHUD(); mech.drawHud?.(ctx); drawPageNews(ctx); }
   ctx.setTransform(s, 0, 0, s, 0, 0);               // sticks and crosshair follow the finger in world coordinates (sizes scaled by uiK)
   if (touch.enabled && touch.moveId !== null) drawStick();
   if (aimStickShown()) drawAimStick();
@@ -587,8 +589,9 @@ function drawEnemy(e) {
 }
 /** The common boss frame (turned toward the player, scaled, transforming); each boss draws itself inside it. */
 function drawBossFrame(ctx, e) {
-  const look = Math.atan2(player.y - e.y, player.x - e.x);
+  const look = Math.atan2(player.y - e.y, player.x - e.x), B = BOSSES[e.bossKind || 'author'];
   ctx.save(); ctx.translate(e.x, e.y);
+  if (B.plain) { B.draw(ctx, e); ctx.restore(); return; }   // draws its own poses: no turning, squash or shake
   if (e.vs !== 1) ctx.scale(e.vs, e.vs);
   if (e.trans > 0) { const k = 1 + 0.18 * Math.sin((e.trans / BOSS_TRANS) * Math.PI); ctx.scale(k, k); }
   if (e.stun > 0) { ctx.rotate(Math.sin(e.t * 20) * 0.15); }

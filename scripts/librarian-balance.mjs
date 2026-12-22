@@ -36,8 +36,9 @@ await Promise.all(Array.from({ length: Math.min(4, cpus().length) }, async () =>
   await ctx.route('**/*', (route) => {
     const path = new URL(route.request().url()).pathname;
     if (path === '/') return route.fulfill({ contentType: 'text/html', body: html });
-    const bot = path.match(/^\/__bot\/(balance-(bot|lib)\.mjs)$/);
-    return bot ? route.fulfill({ contentType: 'text/javascript', body: readFileSync(join(ROOT, 'scripts', bot[1]), 'utf8') }) : route.fulfill({ status: 404, body: '' });
+    // the bot's own modules live in scripts/; it also reads the game's pure rules from src/
+    const file = path.startsWith('/__bot/') ? join('scripts', path.slice(7)) : path.startsWith('/src/') ? path.slice(1) : null;
+    return file && !file.includes('..') ? route.fulfill({ contentType: 'text/javascript', body: readFileSync(join(ROOT, file), 'utf8') }) : route.fulfill({ status: 404, body: '' });
   });
   for (let job = jobs.shift(); job; job = jobs.shift()) {
     const page = await ctx.newPage();

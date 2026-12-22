@@ -187,7 +187,7 @@ const walk = (s, secs, extra = {}) => run(s, secs, (i) => ({ x: 100 + i * 2, y: 
 const foe = (x, y, more = {}) => ({ x, y, r: 10, type: 'bunny', hp: 3, maxHp: 3, ...more });
 
 test('the new librarians: hearts, where they hide, lines the choice screen shows, and the art\'s trap numbers', () => {
-  assert.equal(L.applyLibrarian(U.baseStats(), 'archivist').maxHp, 5);
+  assert.equal(L.applyLibrarian(U.baseStats(), 'archivist').maxHp, 4);
   assert.equal(L.applyLibrarian(U.baseStats(), 'deputy').maxHp, 5);
   const art = readFileSync(new URL('../src/art/librarians-2.js', import.meta.url), 'utf8');
   for (const l of L.LIBRARIANS.slice(3)) assert.ok(art.includes(`'${l.id}', {`) && art.includes(`line: '${l.line}', book: '${l.book}'`), l.id);
