@@ -99,7 +99,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/themes.js` | 67 | Act themes (v1.16.0): one object per act, read by buildBackground() and the lamp glow in main.js. |
 | `src/tide.js` | 55 | Rising tide (v1.30.0, wing 17 "The Floodgates"): every TIDE.period seconds the water creeps over the stone next to it. |
 | `src/toon.js` | 125 | Toon renderer (v1.31.0, Cast redesign R1). The shared look of the cast: every part is a path + a base colour, cached ONCE into an |
-| `src/torn-pages-live.js` | 51 | Torn pages in the game: the drop, the pickup, the save and the drawing. Rules in torn-pages.js, art in art/shelf.js. |
+| `src/torn-pages-live.js` | 56 | Torn pages in the game: the drop, the pickup, the save and the drawing. Rules in torn-pages.js, art in art/shelf.js. |
 | `src/torn-pages.js` | 71 | Torn pages, rules only (pure, unit-tested in test/torn-pages.test.js): which main chapter hides which lost chapter's page, |
 | `src/unwritten-enemies.js` | 782 | The Unwritten's monsters (book 7): Typos, Red Pen, Blot, First Draft and the boss, The Ghostwriter. |
 | `src/upgrades.js` | 404 | Perks offered between waves. Pure data + a seeded roller (no DOM), so it is unit-tested. |
@@ -497,7 +497,7 @@ rgbOf:18 · toHex:19 · dark:21 · light:23 · cache:26 · cacheGet:27 · cacheS
 
 ## src/torn-pages-live.js
 
-pageSpot:17 · pageReset:18 · pageRoom:19 · pageStep:23 · take:33 · drawPage:44 · drawPageNews:48
+pageSpot:17 · pageReset:18 · pageRoom:19 · pageStep:23 · take:33 · drawPage:44 · drawPageNews:49
 
 ## src/torn-pages.js
 

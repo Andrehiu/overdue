@@ -49,7 +49,7 @@ export function playRun(o, { wing, policy, progress, force = [], ban = [], build
       }
       if (st !== 'playing' && st !== 'waveclear' && st !== 'dying') { outcome = 'error'; errors.push(`unexpected state ${st}`); break; }
       stuck = 0;
-      if (st === 'playing' && g.wave !== seen) { seen = g.wave; trace.push({ room: g.wave, hp: o.player.hp, door: lastDoor }); lastDoor = null; }
+      if (st === 'playing' && g.wave !== seen) { seen = g.wave; trace.push({ room: g.wave, hp: o.player.hp, door: lastDoor, taken: { ...o.runCounters.taken } }); lastDoor = null; }
       if (st === 'playing') {
         if (g.waveT > roomTimeout || Date.now() - t0 > wallMs) { outcome = 'timeout'; timeoutLeft = o.enemies.map((e) => `${e.type}${e.under ? '~' : ''}@${Math.round(Math.hypot(e.x - o.player.x, e.y - o.player.y))}`).join(','); timeoutDump = { shape: o.arena.shape, grid: o.grid(), p: [Math.round(o.player.x), Math.round(o.player.y)], e: o.enemies.map((e) => [e.type, Math.round(e.x), Math.round(e.y), Math.round(e.r), +(e.ghostT || 0).toFixed(1), !!e.tryMove, !!e.under]) }; break; }
         prev = think(o, prev, human, book && ((mv) => book(o, mv, mem, { human, hunt })));

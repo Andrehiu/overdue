@@ -2,8 +2,8 @@
 // Own random stream; nothing here touches the game's.
 import { CELL, COLS, ROWS } from './arena.js';
 import { game, player, enemies, progress, setProgress, saveProgress, tester, sound, settings, viewScale, dpr, uiK, UW, UH } from './state.js';
-import { newHunt, stepHunt, landingSpot } from './torn-pages.js';
-import { addPage, normalizeBooks } from './book-progress.js';
+import { PAGES, newHunt, stepHunt, landingSpot } from './torn-pages.js';
+import { addPage, isOpen } from './book-progress.js';
 import { bookOf } from './books.js';
 import { WINGS } from './story.js';
 import { drawTornPage, drawLostFound, LOST_S } from './art/shelf.js';
@@ -17,7 +17,7 @@ let hunt = null, spot = null, news = null;
 export const pageSpot = () => spot;
 export function pageReset() { hunt = null; spot = null; news = null; }
 export function pageRoom(room, { story, boss }) {
-  hunt = newHunt({ story, wing: game.wingN, room, boss, owned: normalizeBooks(progress).pages });
+  hunt = newHunt({ story, wing: game.wingN, room, boss, owned: isOpen(progress, PAGES[game.wingN]?.lost) ? [PAGES[game.wingN].lost] : [] });   // found, or open anyway (old saves)
 }
 
 export function pageStep(dt) {
@@ -37,14 +37,19 @@ function take() {
   const next = addPage(progress, lost);
   if (!tester.on) { setProgress(next); saveProgress(); }   // saved at once, so a death doesn't lose it; tester runs don't unlock
   game.pageFound = lost;                                    // the lost chapter, for the end screen
-  news = { t: 0, id: WINGS[lost - 1].id, name: WINGS[lost - 1].name, found: next.books.pages.filter((w) => book.lost.includes(w)).length, total: book.lost.length };
+  news = { t: 0, id: WINGS[lost - 1].id, name: WINGS[lost - 1].name, found: book.lost.filter((w) => isOpen(next, w)).length, total: book.lost.length };
 }
 
 /** On the floor, drawn after the lights so it reads in a dark corner. */
 export function drawPage(ctx) {
   if (spot && game.state !== 'gameover') drawTornPage(ctx, spot.x, spot.y, { t: game.time, motion: settings.motion, dpr: viewScale * dpr });
 }
-/** The "Lost chapter found" strip, on the HUD canvas. */
+/** The "Lost chapter found" strip, on the HUD canvas: just under the noise meter, so the meter stays readable. In a Survive room the big
+ *  timer is there, so it sits left of the timer instead and never reaches the middle of the room. */
 export function drawPageNews(ctx) {
-  if (news) drawLostFound(ctx, UW, UH, news, { motion: settings.motion, dpr: viewScale * dpr * uiK });
+  if (!news) return;
+  const survive = game.surviveT > 0, W = survive ? UW / 2 - 74 : UW;   // 74 = half the timer's plate (render.js)
+  const top = survive ? 58 : 73;                                     // 73 = just under the meter (drawn at y 58, 11 tall)
+  const drop = 54 * Math.max(0.9, Math.min(1.5, W / 844, UH / 390));  // where art/shelf.js puts the strip by itself
+  drawLostFound(ctx, W, UH, news, { motion: settings.motion, dpr: viewScale * dpr * uiK, safe: { t: top - drop } });
 }
