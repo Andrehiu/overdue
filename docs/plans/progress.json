@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-22T19:33:40Z",
+ "updated": "2026-12-22T20:10:38Z",
  "headline": "Stages 1 to 6 are done and in the preview. Stages 7 to 15 are being built. Nothing new is live for players.",
  "stages": [
   {
@@ -176,36 +176,36 @@
   {
    "id": "w4",
    "order": 1,
-   "task": "Stage 11: slow moments that show the shooting art",
+   "task": "Stage 11: bigger art on the perk cards",
    "latest": "Just started",
-   "note": "Has until 05:10"
+   "note": "Has until 05:40"
   },
   {
    "id": "w5",
    "order": 2,
    "task": "Stages 7 and 8: The Horror",
-   "latest": "Balancing",
+   "latest": "Last checks",
    "note": "Has until 05:05"
   },
   {
    "id": "w6",
    "order": 3,
    "task": "Stages 9 and 10: The Western",
-   "latest": "All chapters and the boss play, balancing",
+   "latest": "Last checks",
    "note": "Has until 07:00"
   },
   {
    "id": "w7",
    "order": 4,
    "task": "Stages 12 and 13: The Conservatory",
-   "latest": "Vines and four chapters work",
+   "latest": "Fixing a bug, then balancing",
    "note": "Has until 07:30"
   },
   {
    "id": "w8",
    "order": 5,
    "task": "Stages 14 and 15: The Clockwork Archive",
-   "latest": "Just started",
+   "latest": "Gears, monsters and the boss work",
    "note": "Has until 08:10"
   }
  ],
@@ -232,28 +232,27 @@
    "detail": "Play a boss room late in The Sunken Stacks in both. This decides whether a new drawing engine is needed."
   },
   {
-   "id": "a4",
-   "order": 2,
-   "title": "Archivist: 4 or 5 hearts?",
-   "link": "",
-   "detail": "Default: 4, as you chose."
-  },
-  {
    "id": "a1",
-   "order": 3,
+   "order": 2,
    "title": "Looks for the Archivist and the Deputy",
    "link": "https://claude.ai/artifact/LpGABkm42ADpd1DXtJJh28",
    "detail": "Default: A for both, The Night Reader and The Good Hat. Both are drawn; another letter means a redraw."
   },
   {
    "id": "a2",
-   "order": 4,
+   "order": 3,
    "title": "How do the duel’s quick shots feel?",
    "link": "https://claude.ai/artifact/WWcuSiBsP3mTP26t1oh9hp",
    "detail": "Right, too fast or too slow. Default: keep the speed as it is."
   }
  ],
  "log": [
+  {
+   "id": "l11",
+   "at": "2026-12-22T20:10:38Z",
+   "text": "Slow moments that show the shooting art",
+   "link": "https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq"
+  },
   {
    "id": "l6",
    "at": "2026-12-22T19:00:32Z",

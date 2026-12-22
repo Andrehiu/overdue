@@ -1,8 +1,8 @@
-# Books status (updated 23 Dec 2026, 03:38 SGT)
+# Books status (updated 23 Dec 2026, 04:15 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
-**Shared branch:** `claude/books-200` @ d80a218 (v1.37.0 + foundations + Cat, Janitor, Horror, Western and Conservatory rules + art: Horror, all 12 build looks, shelf, Sunken Stacks, all 4 librarians, Western, Conservatory, Clockwork)
+**Shared branch:** `claude/books-200` @ f8cd6d1 (v1.37.0 + foundations + Cat, Janitor, Horror, Western and Conservatory rules + art: Horror, all 12 build looks, shelf, Sunken Stacks, all 4 librarians, Western, Conservatory, Clockwork)
 **Stages merged:** 6 of 17 (noise and instant Masterworks; refactor; perk looks and gold hearts, which also covers most of stage 11: the slow moments finish it; bookshelf and The Night Shift; the Sunken Stacks' water and Old Inkmaw). **Preview:** https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq (update this same page after each stage)
 **Owner's dashboard:** https://claude.ai/artifact/JY7B7d4EiqqAbJ6AmgCTPj. In the same turn as every change to this file, edit `docs/plans/progress.json` (statuses: done, building, next, later; set `updated`; newest 6 in `log`) and write it with ArtifactData: `set`, collection `data`, doc_id `progress`, `file_path`, `if_version` from a `get`. Never put names or personal details in it.
 
@@ -13,7 +13,7 @@ Lanes side by side since 23 Dec 00:25 (planner decision: art and rules are done,
 | Session | Task | Branch | Budget ends (SGT) |
 |---|---|---|---|
 | session_014kswNijpwNWKw5GCtQo2MK (Sonnet) | Stages 14-15: The Clockwork Archive (built on the Conservatory branch) | `claude/books-s14-clockwork` | 08:10 |
-| session_014kswNhJRhG613LQZo1tS3j (Sonnet) | Stage 11: slow look moments (`books-look-moments.md`), then the Archivist luring check | `claude/books-look-moments` | 05:10 |
+| session_014kswNhJRhG613LQZo1tS3j (Sonnet) | Bigger card loops; repeatable balance runs | `claude/books-look-moments2` | 05:40 |
 | session_014kswNjQ17EoPVpcm8kcCLX (Sonnet) | Stages 7-8: The Horror, all five chapters, Mort Script's rules | `claude/books-s7-horror` | 05:05 |
 | session_014kswNm9BRjsg24PANjQ3J6 (Sonnet) | Stages 9-10: The Western, duel, The Fastest Pen (built on the Horror branch) | `claude/books-s9-western` | 07:00 |
 | session_014kswNkp1mFFzHdDkZZiSKN (Sonnet) | Stages 12-13: The Overgrown Conservatory (built on the Western branch) | `claude/books-s12-conservatory` | 07:30 |
@@ -65,12 +65,14 @@ Checks: fallback 03:55, resume after the reset 05:25 (trig_01SZo1Yc7UCpCRNK7LiLu
 - **Stage 3, perk looks and gold hearts** (`claude/books-s3` c4f70b4, CI green, full QA passed). Tests 672/672 after merge, replay of 76 rooms identical.
 
 ## Notes for the next planner
+- **Look moments merged 23 Dec 04:15** (fe2d97f → f8cd6d1): 695 tests, replay identical. The card loop is too small (32 px): the same session makes it bigger on `claude/books-look-moments2` and fixes the balance bot's seeding.
+- **Balance numbers so far are rougher than reported:** same seeds did not give the same games. Read gaps as ±15 points at 80 games, ±9 at 240. Re-measure in the final balance pass once the seeding is fixed.
 - Codex by book merged 23 Dec 03:36 (717d36b → d80a218). Session session_014kswNkq2XXCjA5udMMxF81 adds the creatures of books 3 to 6 and counts already-met creatures (small, `claude/books-s4-codex2`; ON HOLD until a slot is free, message it to start: limit is 5).
 - **Finale rule:** The Western adds a measured `mechanic` factor (2 at most) to the finale-against-finale check only; the proof is the bot's clear rate.
 - **Stage 5 merged 23 Dec 02:58** (0374466 → books-200 6d549c6, v1.36.0): 690 tests; replay changes only wings 11, 13, 15, 17, 18. Same bot, old against new: 45/50/90/68/63 → 60/48/83/78/63%. Wing 18's boss room draws about 14% slower than before (12.4 → 14.1 ms, throttled, first run) and holds about 52 MB more: watch on the owner's phone. `src/mechanic-tide.js` and `src/tide.js` are unused now. Replay baseline is 6d549c6.
 - **Owner asked 23 Dec 03:00** to compare preview and live game on their phone (engine decision). Not blocking.
 - **Stage 4A merged 23 Dec 02:50** (9107add → books-200 abbf656, v1.35.0): 688 tests, replay identical, old v1.31.0 saves keep everything (looked at the mid-Act-I save on two phone sizes). `NOTICE_ON` in `src/bookshelf.js` turns the 2.0 notice on for everyone: do that in v2.0.0. Replay baseline is now abbf656.
-- **Open question for the owner (asked 23 Dec 01:58):** Archivist 4 or 5 hearts? The owner chose 4; the bot does 11 to 12 points worse than the courier at 4 and 2.5 worse at 5, but it never lures monsters onto traps. With the better bot the gap at 4 hearts is 17.5 points. Default: 4 stays until the owner says otherwise.
+- **Archivist hearts: settled at 4** (the owner's own choice). A bot that uses the traps, wing 7, 240 games: courier 44.2%, Archivist 44.6% with 4 hearts, 54.6% with 5.
 - **Stage 6 merged 23 Dec 03:08** (e8d3f8f → books-200 e91d904, v1.37.0): 690 tests, courier replay identical, choice screen and saved pick checked by hand. Better bot, wing 7, 80 games: courier 52.5%, Cat 51.3, Janitor 58.8, Deputy 45, Archivist 35 (4 hearts). The bot does not lure onto traps: a luring bot is being tried before anyone changes the hearts.
 - **Stage 4B merged 23 Dec 01:55** (925bcbb → books-200 e0d56df): 678 tests, replay changes only the wing 10 boss. Better bot, 120 games, Night Shift chapters 1 to 5: 98/99/83/73/40% (targets 90 falling to 45); chapters 1 and 2 are easy on purpose. Loud torn pages are never found by a player who always stays quiet: the shelf's hint must carry it, watch this in the final test. QA's iPad perks shot shows the Masterwork toast over the title (check).
 - **For the final balance pass:** the improved bot clears The Sunken Stacks 60/48/83/78/63% (40 games) against targets 55/47/40/32/25%. Planner decision 23 Dec: keep the wings' numbers for now (the plan says books 1 and 2 keep them, and more budget breaks harder-every-room); the session compares with the old game. If the gap is real, add a spawn dial for boss rooms in wings 15 to 18.
