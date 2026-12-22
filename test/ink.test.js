@@ -93,14 +93,16 @@ test('noise: louder erases more and redraws slower, under a cap, easing in; off 
   assert.ok(ink.level <= I.INK.rise * 0.1 + 1e-9);
 });
 
-test('The Rough Draft: noise erases faster, under the same caps', () => {
-  const count = (rate) => {
-    const ink = I.newInk(5, open(), { rate }), env = at(480, 270, { noise: 1 });
-    let patches = 0;
-    for (let t = 0; t < 40; t += 0.05) { patches += I.step(ink, 0.05, env).filter((e) => e.type === 'warn').length; assert.ok(I.goneShare(ink) <= I.INK.share[3] + 0.001); }
-    return patches;
+test('The Rough Draft: noise erases more, under the same caps', () => {
+  const share = (rate) => {
+    let sum = 0, n = 0;
+    for (let seed = 1; seed <= 4; seed++) {
+      const ink = I.newInk(seed, open(), { rate, start: { x: 480, y: 270 } }), env = at(480, 270, { noise: 0.6 });
+      for (let t = 0; t < 40; t += 0.05) { I.step(ink, 0.05, env); assert.ok(I.goneShare(ink) <= I.INK.share[2] + 0.001); if (t > 10) { sum += I.goneShare(ink); n++; } }
+    }
+    return sum / n;
   };
-  assert.ok(count(I.INK.roughRate) > count(1) * 1.15, `${count(I.INK.roughRate)} vs ${count(1)}`);
+  assert.ok(share(I.INK.roughRate) > share(1) * 1.1, `${share(I.INK.roughRate)} vs ${share(1)}`);
 });
 
 test('SHHH! draws a circle back at once', () => {

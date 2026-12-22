@@ -8,6 +8,8 @@
 //   fading   the warning (k, >= 0.9 s): still walkable.
 //   erased   gone (k = how far through its stay): the player and ordinary enemies can't walk on it; DASH, books and pages cross it.
 //
+// WALKABLE: drawing, inked and fading. Not walkable: erased, and a drawn (inked or fading) shelf. Blank is paper the player never reaches.
+//
 // MASKS (cols x rows Uint8Array, kept up to date):
 //   solid    drawn shelves: books, pages and line of sight
 //   blocked  solid | erased: walking and the flow field (rebuild it on a 'paths' event)
@@ -38,13 +40,13 @@ export const INK = {
   tiers: [0.3, 0.6, 0.88],
   // by noise: quiet, murmur, rowdy, riot (eased in between)
   share: [0.03, 0.08, 0.13, 0.18],   // cap on the share of floor gone or going
-  every: [4.5, 2.6, 1.7, 1.1],       // s between patches
+  every: [1.9, 0.9, 0.5, 0.2],     // s between patches
   size: [4, 6, 8, 9],                // cells per patch
-  stay: [3.5, 4.5, 6, 7.5],          // s a patch stays erased
+  stay: [3.5, 4.5, 6.5, 9.5],            // s a patch stays erased
   hardShare: 0.28,              // cap including what monsters erase
   chunk: 4,                     // cells per patch in a monster's line or circle
   rise: 0.6, fall: 0.3,         // how fast the floor reacts to the noise (per s)
-  roughRate: 1.6,               // The Rough Draft: patches come this much more often
+  roughRate: 2,               // The Rough Draft: patches come this much more often and stay this much longer
   safe: 55,                     // a new patch never starts this close to the player
   near: 420,                    // and mostly starts within this of them, where it is seen
   clear: 8,                     // gap kept around enemies and pickups
@@ -70,7 +72,7 @@ const byNoise = (list, level, edges) => {
 
 /**
  * A new room. opts: { ink (false = an ordinary, fully drawn floor that never erases), start: {x, y} (drawn already),
- * rate (how much faster noise erases: chapter 4, The Rough Draft, uses INK.roughRate; the caps don't change), cfg }.
+ * rate (how much harder noise erases: chapter 4, The Rough Draft, uses INK.roughRate; the caps don't change), cfg }.
  */
 export function newInk(seed, room, opts = {}) {
   const { cols, rows, cell } = room, n = cols * rows, walk = room.walk || room.solid;
@@ -212,7 +214,7 @@ function pickPatch(ink, size, env) {
   for (let attempt = 0; attempt < 24; attempt++) {
     const first = ink.rng.int(0, ink.state.length - 1);
     if (!usable(first) || (attempt < 16 && gap(ink, first, p) > c.near)) continue;
-    const w = size >= 9 ? 3 : size >= 6 ? (ink.rng.chance(0.5) ? 3 : 2) : 2, h = size >= 9 ? 3 : size >= 8 ? 4 : size >= 6 ? 5 - w : size >= 4 ? 2 : 1;
+    const w = size >= 9 ? 3 : size >= 6 ? (ink.rng.chance(0.5) ? 3 : 2) : 2, h = size >= 9 ? 3 : size >= 8 ? (w === 3 ? 2 : 4) : size >= 6 ? 5 - w : size >= 4 ? 2 : 1;
     const x0 = first % ink.cols, y0 = (first / ink.cols) | 0, cells = [];
     for (let y = y0; y < Math.min(ink.rows, y0 + h); y++) for (let x = x0; x < Math.min(ink.cols, x0 + w); x++) if (usable(y * ink.cols + x)) cells.push(y * ink.cols + x);
     if (cells.length >= Math.min(size, w * h) - 1 && cells.length >= 2 && canErase(ink, cells)) return cells;
@@ -348,7 +350,7 @@ export function step(ink, dt, env) {
     const room = Math.floor(ink.floor * byNoise(c.share, ink.level, edges)) - ink.gone;
     const size = Math.min(room, Math.round(byNoise(c.size, ink.level, edges)));
     const cells = size >= 2 ? pickPatch(ink, size, env) : null;
-    if (cells) startPatch(ink, cells, byNoise(c.stay, ink.level, edges), ev);
+    if (cells) startPatch(ink, cells, byNoise(c.stay, ink.level, edges) * ink.rate, ev);   // a faster eraser also redraws later
   }
 
   ink.checkT += dt;

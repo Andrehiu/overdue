@@ -10,7 +10,7 @@
 //                [{x, y, ch, gone}], kind ('BITE' | 'BLOT' | 'BANG'), line, mark, reach. Each letter is a monster with its crew's state.
 //   pen          idle · aim · strike · lifted (stuck)        from, to {x, y}, width
 //   blot         big · small · hidden (under) · rise         (size, pool {x,y,r}; to = [{x,y}] on a big one once split)
-//   draft        walk · warn (copy = 'dash', range) · dash · throw
+//   draft        walk · warn (copy = 'dash', range) · dash · throw (wind-up: copy = 'throw', facing = the page's line, range)
 //   letter       held: a letter of the boss's word (hit-test it; the art draws the word from the boss)   (ch, n)
 //   ghostwriter  idle · write (under; word, at, gone[]) · alive (the word happens; cast 'RAIN' | 'WALL' | 'SPIN') ·
 //                warnStrike · strike (from, to, width) · warnErase · erase (target {x,y,r}) ·
@@ -27,7 +27,7 @@
 //
 // env = { W, H, player: {x, y, r}, playerVel: {x, y}, playerSpeed, rng, free(x, y) -> bool (walking), solid(x, y) -> bool (drawn shelf),
 //         dash: {x, y} unit direction while the player is dashing, else null, threw: angle of a throw this step, else null,
-//         hpFrac (the boss's hp / max), path(x0, y0, x1, y1) -> {x, y} unit }
+//         fireRate (books thrown a second: fire rate x books per throw; default UNWRITTEN.fireRate), hpFrac (the boss's hp / max), path(x0, y0, x1, y1) -> {x, y} unit }
 // Only W, H, player and rng are required.
 //
 // EVENTS  {type:'state', from, to} · {type:'warn', what, time, x, y} · {type:'hit', by, damage, x, y} (damage = normal hits on the player)
@@ -36,7 +36,7 @@
 //   {type:'phase', phase}
 //
 // The game must: call struck(m, env) every time a book (or anything) hits a typo or a boss letter, and add the events it returns;
-// call split(blot) when a big blot dies and add what it returns; multiply the boss's damage taken by m.dmgMult; give letters no contact
+// never take HP off a boss letter (struck() decides when it is gone); call split(blot) when a big blot dies and add what it returns; multiply the boss's damage taken by m.dmgMult; give letters no contact
 // damage; remove every monster with dead = true.
 import { clamp } from './util.js';
 import { CLOCK, grandfatherSpot, sweepOf, inSweep, safeSpot, swingLen } from './clockwork-enemies.js';
@@ -45,19 +45,22 @@ import { CLOCK, grandfatherSpot, sweepOf, inSweep, safeSpot, swingLen } from './
 export const UNWRITTEN = {
   def: {   // suggested DEF rows for main.js
     typo: { r: 13, hp: 3, speed: 46, score: 30 }, pen: { r: 15, hp: 8, speed: 80, score: 200 }, blot: { r: 24, hp: 9, speed: 48, score: 220 },
-    blotling: { r: 11, hp: 3, speed: 82, score: 60 }, draft: { r: 13, hp: 10, speed: 0, score: 240 }, letter: { r: 12, hp: 1, speed: 0, score: 10 },
+    blotling: { r: 11, hp: 3, speed: 82, score: 60 }, draft: { r: 13, hp: 10, speed: 0, score: 240 }, letter: { r: 12, hp: 99, speed: 0, score: 10 },
     ghostwriter: { r: 50, hp: 1, speed: 0, score: 2800 },
   },
   playerSpeed: 210,
+  fireRate: 4,   // books a second of a plain build (src/upgrades.js)
   typo: {
-    count: [3, 6], first: 1.2, again: [2.5, 4], gather: 0.8, gatherSpeed: 190, spacing: 22, warn: 0.8, scatter: 0.9,
-    lunge: 360, lungeTime: 0.45, mark: 46, ring: 16, ringGap: 110, ringSpeed: 120, words: ['BITE', 'BLOT', 'BANG'],
+    count: [3, 6], first: 1.2, again: [2.5, 4], gather: 0.8, gatherSpeed: 190, snapSpeed: 500, spacing: 22, warn: 0.8, scatter: 0.9,
+    lunge: 360, lungeTime: 0.45, mark: 46, ring: 16, ringGap: 110, ringNear: 100, side: 1.5, ringSpeed: 120, words: ['BITE', 'BLOT', 'BANG'],
   },
   pen: { walk: [1.4, 2.6], range: 190, warn: 0.95, strike: 0.3, stuck: 1.7, w: 12 },
   blot: { split: 3, scatter: 52, out: [3, 4], hide: [1.6, 2.8], rise: 0.5, pool: 30, seek: 110 },
-  draft: { throwShow: 0.25, delay: 1, off: 22, warn: 0.75, throwEvery: 1.1, throwFrom: 90, pageSpeed: 140, jitter: 0.2, dashTime: 0.17 },
+  draft: { windup: 0.45, delay: 1, off: 22, warn: 0.75, throwEvery: 2.2, throwFrom: 80, pageSpeed: 100, jitter: 0.2, dashTime: 0.17 },
   ghost: {
-    wake: 1.2, idle: [1.1, 0.9, 0.7], write: 0.45, hold: 0.35, need: [3, 4, 4], open: 3, tired: 2.5, tiredEvery: 4,
+    wake: 1.2, idle: [1.1, 0.9, 0.7], write: 0.45, hold: 0.35, open: 3, tired: 2.5, tiredEvery: 4,
+    // hits needed to break a word, as a share of the books thrown while it is written (env.fireRate), drawn per word from [lo, hi] by phase
+    breakShare: [[0.5, 1.1], [0.45, 1.05], [0.45, 1.05]], minNeed: 2,
     dmgMult: 0.35, openMult: 1.5, phaseAt: [0.66, 0.33], words: ['RAIN', 'WALL', 'SPIN'],
     rainWarn: 1.1, rainCount: [5, 7, 9], rainR: 32, rainSpread: 120,
     wallWarn: 0.9, wallSpeed: 115, wallSpacing: 24, wallGap: 110, wallLead: 190,
@@ -196,6 +199,7 @@ function stepGroup(g, dt, env, ev) {
     }
   } else if (g.state === 'drift') {
     if (g.t >= g.dur) {
+      g.line = formLine(g, env) || g.line;   // aimed where the player is now, not where they were when it started forming
       setGroup(g, 'warn', ev, T.warn);
       if (g.kind === 'BLOT') { g.mark = { x: p.x, y: p.y, r: T.mark }; g.reach = T.mark; }
       ev.push({ type: 'warn', what: g.kind, time: T.warn, x: live[0].x, y: live[0].y });
@@ -209,9 +213,10 @@ function stepGroup(g, dt, env, ev) {
         if (g.kind === 'BLOT') ev.push({ type: 'erase', shape: { kind: 'circle', ...g.mark } });
         else {
           const half = Math.asin(Math.min(0.95, T.ringGap / 2 / Math.max(70, dist(c, p)))), gap = Math.atan2(p.y - c.y, p.x - c.x), list = [];
-          // two gaps: one where the player stands, one behind
+          // two gaps: one a step to the side of where the player stands (standing still is hit), one behind. From close up it stays on them.
+          const near = dist(c, p) < T.ringNear, mid = gap + (near ? 0 : (env.rng.chance(0.5) ? 1 : -1) * half * T.side);
           for (let i = 0; i < T.ring; i++) {
-            const a = (i / T.ring) * Math.PI * 2, off = Math.abs(Math.atan2(Math.sin(a - gap), Math.cos(a - gap)));
+            const a = (i / T.ring) * Math.PI * 2, off = Math.abs(Math.atan2(Math.sin(a - mid), Math.cos(a - mid)));
             if (off < half || off > Math.PI - half) continue;
             list.push({ x: c.x, y: c.y, vx: Math.cos(a) * T.ringSpeed, vy: Math.sin(a) * T.ringSpeed });
           }
@@ -237,7 +242,7 @@ function stepTypo(m, dt, env) {
   const T = UNWRITTEN.typo, g = m.group, sp = UNWRITTEN.def.typo.speed;
   if (m.state !== g.state) { m.state = g.state; }
   m.t = g.t; m.dur = g.dur;
-  if (g.state === 'drift' && m.slot) glide(m, m.slot.x, m.slot.y, T.gatherSpeed, dt);
+  if ((g.state === 'drift' || g.state === 'warn') && m.slot) glide(m, m.slot.x, m.slot.y, g.state === 'warn' ? T.snapSpeed : T.gatherSpeed, dt);
   else if (g.state === 'loose') {
     const s = g.hurry && g.t < T.scatter ? sp * 2.4 : sp;   // scattering after a word
     let nx = m.x + m.vx * s * dt, ny = m.y + m.vy * s * dt;
@@ -345,7 +350,7 @@ function stepBlot(m, dt, env, ev) {
 
 export function newDraft(x, y, rng) {
   const D = UNWRITTEN.draft, a = rng.float(0, Math.PI * 2);
-  return { ...base('draft', x, y, 'walk'), copy: 'walk', range: 0, flies: true, ox: Math.cos(a) * D.off, oy: Math.sin(a) * D.off, past: [], now: 0, cool: 0, dashes: [], wasDash: false, line: null };
+  return { ...base('draft', x, y, 'walk'), copy: 'walk', range: 0, flies: true, ox: Math.cos(a) * D.off, oy: Math.sin(a) * D.off, past: [], now: 0, cool: 0, aim: null, dashes: [], wasDash: false, line: null };
 }
 
 function stepDraft(m, dt, env, ev) {
@@ -363,7 +368,7 @@ function stepDraft(m, dt, env, ev) {
   const clampX = (x) => clamp(x, m.r, env.W - m.r), clampY = (y) => clamp(y, m.r, env.H - m.r);
 
   const next = m.dashes[0], start = next ? next.at + D.delay : Infinity;
-  if (next && m.state !== 'warn' && m.state !== 'dash' && m.now >= start - D.warn) {
+  if (next && m.state !== 'warn' && m.state !== 'dash' && m.state !== 'throw' && m.now >= start - D.warn) {
     next.due = Math.max(start, m.now + D.warn);   // two dashes back to back: the second still gets its whole warning
     m.copy = 'dash'; m.range = Math.hypot(next.x1 - next.x0, next.y1 - next.y0); m.facing = Math.atan2(next.y1 - next.y0, next.x1 - next.x0);
     m.line = { x0: clampX(next.x0 + m.ox), y0: clampY(next.y0 + m.oy), x1: clampX(next.x1 + m.ox), y1: clampY(next.y1 + m.oy), w: m.r };
@@ -381,18 +386,23 @@ function stepDraft(m, dt, env, ev) {
     if (u >= 1) { m.dashes.shift(); m.line = null; m.copy = 'walk'; m.range = 0; enter(m, 'walk', ev); }
     return;
   }
-  if (m.state === 'throw' && m.t >= m.dur) enter(m, 'walk', ev);
+  if (m.state === 'throw' && m.t >= m.dur) {   // the page leaves at the end of the wind-up, along the line shown at its start
+    const a = m.aim;
+    ev.push({ type: 'pages', by: 'draft', list: [{ x: m.x + Math.cos(a) * m.r, y: m.y + Math.sin(a) * m.r, vx: Math.cos(a) * D.pageSpeed, vy: Math.sin(a) * D.pageSpeed }] });
+    m.aim = null; m.range = 0; m.copy = 'walk'; enter(m, 'walk', ev);
+  }
   if (s) {
     // walks to the old spot rather than snapping, and never faster than the player could
     const tx = clampX(s.x + m.ox), ty = clampY(s.y + m.oy);
-    if (m.state !== 'warn' && dist(m, { x: tx, y: ty }) > 0.5) m.facing = Math.atan2(ty - m.y, tx - m.x);
+    if (m.state !== 'warn' && m.state !== 'throw' && dist(m, { x: tx, y: ty }) > 0.5) m.facing = Math.atan2(ty - m.y, tx - m.x);
     glide(m, tx, ty, speedOf(env) * 1.15, dt);
   }
-  if (threw && m.cool <= 0 && dist(m, p) >= D.throwFrom) {   // never a page from point-blank
+  if (threw && m.cool <= 0 && m.state === 'walk' && dist(m, p) >= D.throwFrom) {   // never a page from point-blank
     m.cool = D.throwEvery;
-    if (m.state === 'walk') enter(m, 'throw', ev, D.throwShow);
-    const a = Math.atan2(p.y - m.y, p.x - m.x) + (env.rng.next() * 2 - 1) * D.jitter;
-    ev.push({ type: 'pages', by: 'draft', list: [{ x: m.x + Math.cos(a) * m.r, y: m.y + Math.sin(a) * m.r, vx: Math.cos(a) * D.pageSpeed, vy: Math.sin(a) * D.pageSpeed }] });
+    m.aim = m.facing = Math.atan2(p.y - m.y, p.x - m.x) + (env.rng.next() * 2 - 1) * D.jitter;
+    m.copy = 'throw'; m.range = dist(m, p);
+    enter(m, 'throw', ev, D.windup);
+    ev.push({ type: 'warn', what: 'draft', time: D.windup, x: m.x, y: m.y });
   }
 }
 
@@ -404,7 +414,7 @@ export const ghostKeepOut = (W, H) => ({ x: W / 2, y: ghostSpot(W, H).y + 45, r:
 
 export function newGhostwriter(env, opts = {}) {
   const G = UNWRITTEN.ghost, at = opts.pivot || ghostSpot(env.W, env.H);
-  return { ...base('ghostwriter', at.x, at.y, 'idle', G.wake), phase: 1, turn: 0, unbroken: 0, word: null, cast: null, shown: 0, hits: 0, letters: [],
+  return { ...base('ghostwriter', at.x, at.y, 'idle', G.wake), phase: 1, turn: 0, unbroken: 0, tired: false, happened: [], word: null, cast: null, shown: 0, hits: 0, need: 0, letters: [],
     dmgMult: G.dmgMult, spots: [], targets: null, target: null, line: null, from: null, to: null, width: 0, row: null, spin: null, range: 90, sweep: null, borrow: null,
     at: { x: at.x, y: at.y + G.wordDrop }, gone: [], queue: [] };
 }
@@ -417,7 +427,7 @@ function clearLetters(m) {
 /** Writes letter `i` of the word: in a row under the boss, where the art draws it. */
 function writeLetter(m, i) {
   const x = m.at.x + (i - (m.word.length - 1) / 2) * UNWRITTEN.ghost.letterGap;
-  return { ...base('letter', x, m.at.y, 'held'), flies: true, ch: m.word[i], n: i, owner: m };
+  return { ...base('letter', x, m.at.y, 'held'), flies: true, ch: m.word[i], n: i, owner: m, left: Math.ceil(m.need / m.word.length) };
 }
 
 function open(m, ev, secs) {
@@ -433,11 +443,13 @@ export function struck(m, env) {
   if (m.type === 'typo') breakWord(m.group, ev);
   else if (m.type === 'letter') {
     const boss = m.owner, G = UNWRITTEN.ghost;
-    m.dead = true; boss.gone[m.n] = true;
-    boss.letters = boss.letters.filter((l) => l !== m);
-    if (boss.state === 'write' && ++boss.hits >= G.need[boss.phase - 1]) {
+    if (--m.left <= 0) {   // this letter is shot away
+      m.dead = true; boss.gone[m.n] = true;
+      boss.letters = boss.letters.filter((l) => l !== m);
+    }
+    if (boss.state === 'write' && ++boss.hits >= boss.need) {
       ev.push({ type: 'broken', word: boss.word });
-      boss.unbroken = 0;
+      boss.unbroken = 0; boss.tired = false;
       open(boss, ev, G.open);
     }
   }
@@ -517,20 +529,26 @@ function startAttack(m, what, env, ev) {
 function nextAttack(m, env, ev) {
   const G = UNWRITTEN.ghost;
   if (!m.queue.length) {
-    const words = G.words, a = words[m.turn % 3], b = words[(m.turn + 1) % 3];
-    m.queue = m.phase === 1 ? [`write:${a}`, 'line', `write:${b}`, 'circle'] : [`write:${a}`, 'rise', 'line', `write:${b}`, 'swing', 'circle'];
-    m.turn += 2;
+    m.queue = m.phase === 1 ? ['write', 'line', 'write', 'circle'] : ['write', 'rise', 'line', 'write', 'swing', 'circle'];
   }
   const what = m.queue.shift();
-  if (what.startsWith('write:')) {
-    m.word = what.slice(6); m.shown = 0; m.hits = 0; m.under = true; m.gone = []; m.at = { x: clamp(m.x, 90, env.W - 90), y: m.y + G.wordDrop };
-    enter(m, 'write', ev, m.word.length * G.write + G.hold);
+  if (what === 'write' || what.startsWith('write:')) {
+    // a word that has not happened yet comes first, so a fight shows all three
+    if (m.happened.length >= G.words.length) m.happened = [];
+    const order = G.words.map((_, i) => G.words[(m.turn + i) % G.words.length]);
+    m.word = what.slice(6) || order.find((w) => !m.happened.includes(w)) || order[0];
+    m.turn++; m.shown = 0; m.hits = 0; m.under = true; m.gone = []; m.at = { x: clamp(m.x, 90, env.W - 90), y: m.y + G.wordDrop };
+    const dur = m.word.length * G.write + G.hold;
+    m.need = Math.max(G.minNeed, Math.round((env.fireRate || UNWRITTEN.fireRate) * dur * env.rng.float(...G.breakShare[m.phase - 1])));
+    enter(m, 'write', ev, dur);
   } else if (!startAttack(m, what, env, ev)) m.t = 0;
 }
 
 function done(m, env, ev) {
+  const tired = m.tired;
   m.spots = []; m.targets = m.target = m.line = m.from = m.to = m.row = m.spin = m.sweep = m.borrow = null; m.cast = null;
   m.at = { x: m.x, y: m.y + UNWRITTEN.ghost.wordDrop }; m.dmgMult = UNWRITTEN.ghost.dmgMult;
+  if (tired) { m.tired = false; m.unbroken = 0; open(m, ev, UNWRITTEN.ghost.tired); return; }
   enter(m, 'idle', ev, UNWRITTEN.ghost.idle[m.phase - 1]);
 }
 
@@ -551,10 +569,11 @@ function stepGhost(m, dt, env, ev) {
     if (m.t >= m.dur) {
       const word = m.word;
       clearLetters(m); m.under = false;
-      if (++m.unbroken >= G.tiredEvery) { m.unbroken = 0; open(m, ev, G.tired); return; }   // the pen tires: every build can win
-      ev.push({ type: 'word', word, x: m.x, y: m.y });
       m.word = null;
-      if (!startAttack(m, word, env, ev)) done(m, env, ev);
+      if (++m.unbroken >= G.tiredEvery) m.tired = true;   // the pen tires after this word: every build can win
+      if (!startAttack(m, word, env, ev)) { done(m, env, ev); return; }
+      m.happened.push(word);
+      ev.push({ type: 'word', word, x: m.x, y: m.y });
     }
   } else if (m.state === 'alive' && m.cast === 'RAIN') {
     if (m.t >= m.dur) {

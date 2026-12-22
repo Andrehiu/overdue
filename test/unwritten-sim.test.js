@@ -23,7 +23,7 @@ const PHONE = A.gridForAspect(844 / 390, true);
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
 /** One room. `react`: s after a warning before answering it (null = ignores every warning and page). */
-function play(kind, seed, noise, react, { seconds = SECONDS, blots = 1, clear = false } = {}) {
+function play(kind, seed, noise, react, { seconds = SECONDS, blots = 1, clear = false, frac = null } = {}) {
   A.setGrid(...PHONE);
   const a = A.generateArena(seed, 1 + (seed % 7), 2 + (seed % 4), SHAPES[seed % SHAPES.length]), W = A.W, H = A.H, cols = A.COLS, rows = A.ROWS;
   A.setGrid(32, 18);
@@ -106,6 +106,7 @@ function play(kind, seed, noise, react, { seconds = SECONDS, blots = 1, clear = 
     }
     for (const e of I.step(ink, DT, inkEnv())) if (e.type === 'paths') path = makePath(ink.blocked, cols, rows, 30);
     env.hpFrac = kind === 'ghostwriter' && list[0] ? Math.max(0, list.find((m) => m.type === 'ghostwriter')?.hp / 60 || 0) : 1;
+    if (frac != null) { env.hpFrac = frac; for (const m of list) if (m.type === 'ghostwriter') m.hp = 60; }
     const events = stepAll(list, DT, env);
     for (let i = books.length - 1; i >= 0; i--) {
       const b = books[i];
@@ -113,7 +114,7 @@ function play(kind, seed, noise, react, { seconds = SECONDS, blots = 1, clear = 
       const m = list.find((q) => !q.dead && !q.under && dist(q, b) < q.r + 6);
       if (m) {
         if (m.type === 'typo' || m.type === 'letter') events.push(...struck(m, env));
-        m.hp -= m.type === 'ghostwriter' ? m.dmgMult : 1;
+        if (m.type !== 'letter') m.hp -= m.type === 'ghostwriter' ? m.dmgMult : 1;
         if (m.hp <= 0) { m.dead = true; if (m.type === 'blot') list.push(...tough(split(m, env))); if (m.type === 'ghostwriter') bossDown = true; }
       }
       if (m || b.life <= 0 || I.isSolidAt(ink, b.x, b.y)) books.splice(i, 1);
@@ -167,19 +168,21 @@ test('hits per minute, per monster: answering warnings after 0.25 s beats ignori
       totals[0] += a; totals[1] += b;
       row(t, kind, NOISE.tiers[tier].name, a.toFixed(1), b.toFixed(1));
     }
-    if (kind !== 'typo') assert.ok(totals[1] > 0, `${kind} can hurt`);   // its bite is covered in unwritten-enemies.test.js
+    if (kind !== 'typo' && kind !== 'blot') assert.ok(totals[1] > 0, `${kind} can hurt`);   // a moving, throwing player rarely lets those two touch: unwritten-enemies.test.js
     // Blots only hurt by touch; Typos and the Ghostwriter aim where you were, so a player on the move dodges much of it either way
     if (kind === 'pen' || kind === 'draft') assert.ok(totals[0] < totals[1], `${kind}: ${totals}`);
   }
 });
 
-test('words: some happen and some are broken by auto-throw alone', (t) => {
-  row(t, 'monster', 'words /min', 'broken /min');
-  for (const kind of ['typo', 'ghostwriter']) {
-    let w = 0, b = 0, s = 0;
-    for (let i = 1; i <= ROOMS * 2; i++) { const r = play(kind, i, 0.1, 0.25); w += r.words; b += r.broken; s += r.secs; }
-    row(t, kind, ((w / s) * 60).toFixed(1), ((b / s) * 60).toFixed(1));
-    assert.ok(w > 0 && b > 0, `${kind}: ${w} happened, ${b} broken`);
+test('words: the Ghostwriter\'s happen about half the time, the Typos\' often enough, against a plain build', (t) => {
+  row(t, 'who', 'happen', 'broken', 'share happening', 'hits/min answering');
+  const n = FULL ? 100 : 12;
+  for (const [who, kind, frac] of [['ghost phase 1', 'ghostwriter', 1], ['ghost phase 2', 'ghostwriter', 0.5], ['ghost phase 3', 'ghostwriter', 0.2], ['typos', 'typo', null]]) {
+    let w = 0, b = 0, h = 0, s = 0;
+    for (let i = 1; i <= n; i++) { const r = play(kind, i, 0.1, 0.25, { frac, seconds: 30 }); w += r.words; b += r.broken; h += r.hits; s += r.secs; }
+    const share = w / (w + b);
+    row(t, who, w, b, `${(share * 100).toFixed(0)}%`, ((h / s) * 60).toFixed(1));
+    assert.ok(share > (kind === 'typo' ? 0.2 : 0.3) && share < 0.75, `${who}: ${share}`);
   }
 });
 
