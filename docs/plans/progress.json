@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-22T22:16:20Z",
+ "updated": "2026-12-22T22:36:46Z",
  "headline": "Stages 1 to 11 are done and in the preview. Stages 12 to 17, the last three books, are being built. Nothing new is live for players.",
  "stages": [
   {
@@ -198,7 +198,7 @@
    "id": "w10",
    "order": 4,
    "task": "Stages 16 and 17: The Unwritten",
-   "latest": "Started 06:14",
+   "latest": "Halfway: floor and monsters work",
    "note": "Has until 11:20"
   }
  ],
