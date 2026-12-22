@@ -11,7 +11,7 @@
 //
 // | draw                | default r | size at that r (w x h)  | states the game must supply
 // | drawQuietOne        | 16        | 34 x 100, feet at y+14  | QUIET_STATES: wander listen notice hunt reach strike lost rush driven (k: reach = warning, strike = the blow)
-// | drawQuietTell       |           | wedge 74 r, eyes, sign  | also drawSqueakerTell, drawArmTell, drawWhisperTell, drawMortTell (Mort: e.range = attack reach in px, default 150)
+// | drawQuietTell       |           | wedge 74 px, 0.6 rad  | also drawSqueakerTell, drawArmTell, drawWhisperTell, drawMortTell (Mort: e.range = attack reach in px, default 150)
 // | drawSqueaker        | 10        | 30 x 30                 | SQUEAKER_STATES: idle warn squeal wound broken
 // | drawLongArm         | 11        | gap 34, arm = e.reach   | ARM_STATES: hidden warn grab hit defeated. x, y = the gap on the shelf edge · facing = out of the shelf · reach = arm length in px (default 90)
 // | drawWhisperer       | 14        | 30..56 wide             | WHISPER_STATES: idle fill1 fill2 fill3 shout hit defeated
@@ -23,8 +23,8 @@
 // HORROR_THEME has the same shape as an entry of THEMES in themes.js; HORROR_WING holds the floorHue and rug a wing supplies.
 // Every sound has a drawn sign, so nothing here needs sound.
 //
-// COST: sprites are built once, on first use, in the toon cache (118 poses and parts, +99 white flash copies if every one is ever hit). At most per frame:
-// The Quiet One 16 drawImage, Mort 15, Long Arm 9, Squeaker 5, Whisperer 3, plus a few tiny strokes; a footprint is 1, a lamp flicker 1 and a dot. Asserted in test/art-horror.test.js.
+// COST: sprites are built once, on first use, in the toon cache (140 poses and parts, +99 white flash copies if every one is ever hit). At most per frame:
+// The Quiet One 21 drawImage, Mort 15, Long Arm 9, Squeaker 5, Whisperer 3, plus a few tiny strokes; a footprint is 1, a lamp flicker 1 and a dot. Asserted in test/art-horror.test.js.
 
 import { TAU, INK, LIGHT, SS, spr, white, cacheGet, cacheSet, toon, tEll, tBox, tPoly, fillEll, stroke, eyeWhite, pupilSprite, dark, light } from '../toon.js';
 
@@ -44,7 +44,7 @@ export const COL = {
   mort: { cape: '#c22f4a', lining: '#ff7a55', suit: '#8e3350', skin: '#ffdccb', hair: '#7a2040', book: '#e8743c' },
 };
 /** Colours of the signs drawn over the dark layer. */
-export const SIGN = { danger: '#ff4d5e', eye: '#fff0ea', ink: '#ff7088', hush: '#ffb9c2' };
+export const SIGN = { danger: '#ff4d5e', eye: '#fff0ea', ink: '#ff7088', hush: '#ffb9c2', rim: '#ffc9bf' };
 
 // ---------------------------------------------------------------- theme (floor, shelves, lamp): violet boards, gaslight, dusty books
 export const HORROR_THEME = {
@@ -169,6 +169,17 @@ const qHead = (face, d) => sprAt(`hq|head|${face}|${d}`, 32, 0, -14, (g) => {   
 /** Only the eyes, for drawQuietTell above the dark. */
 const qGlow = (face) => sprAt(`hq|glow|${face}`, 15, 2, -22, (g) => qEyes(g, face, '#3a1420', SIGN.ink));
 
+/** Pale edges on the cap and shoulders, for the dark: the light side is brighter. */
+const qRim = (part, d) => sprAt(`hq|rim|${part}|${d}`, part === 'cap' ? 21 : 20, part === 'cap' ? 2 : 0, part === 'cap' ? -33 : -18, (g) => {
+  g.strokeStyle = SIGN.rim; g.lineWidth = 2.2; g.beginPath();
+  if (part === 'cap') { g.moveTo(-13.5, -28); g.bezierCurveTo(-14, -42, 13, -43, 14, -28.5); g.stroke(); stroke(g, [[10, -26.6], [18, -28.4]], SIGN.rim, 1.8); } else { g.moveTo(-10.5, -4); g.quadraticCurveTo(-9.5, -18, -9, -30); g.quadraticCurveTo(0, -35, 9, -30); g.stroke(); }
+});
+/** The face without the neck, and the hand without the bit inside the sleeve: what is really in view, for drawing again over the dark. */
+const qFaceOnly = (face, d) => sprAt(`hq|face|${face}|${d}`, 32, 0, -14, (g) => { g.beginPath(); g.rect(-46, -60, 92, 56); g.clip(); put(g, qHead(face, d)); });
+const qHandOnly = (h, d) => sprAt(`hq|hnd2|${h}|${d}`, 23, 0, 18, (g) => { g.beginPath(); g.rect(-30, 5, 60, 40); g.clip(); put(g, qHand(h, d)); });
+/** How strongly the face and hands are drawn again over the dark layer. On a lit figure this repeats the same pixels, so nothing changes there. */
+export const DIM_LIFT = 0.42;
+
 // Angles: 0 = arm hanging, +PI/2 = straight ahead, PI = up. sF/eF = front upper arm / forearm, sB/eB = the far arm. Everything blends linearly.
 const QP = {
   //        lean  tall  hx  hy  tilt   sF    eF   hF       sB    eB    hB      face     skew
@@ -216,6 +227,7 @@ function quietArm(ctx, x, y, a, b, hand, d, fl, reach) {
   ctx.save(); ctx.translate(ex, ey); ctx.rotate(-b); if (reach !== 1) ctx.scale(1, reach); put(ctx, pick(qHand(hand, d), fl)); ctx.restore();
   ctx.save(); ctx.translate(x, y); ctx.rotate(-a); if (reach !== 1) ctx.scale(1, reach); put(ctx, pick(qSleeve(d), fl)); ctx.restore();
 }
+function handAgain(ctx, x, a, b, hand, d, reach) { ctx.save(); ctx.translate(x + Math.sin(a) * 19 * reach, -40 + Math.cos(a) * 19 * reach); ctx.rotate(-b); ctx.scale(1, reach); put(ctx, qHandOnly(hand, d)); ctx.restore(); }
 /** Where the pupils go: toward env.look, or straight ahead. In the figure's flipped frame. */
 function lookOf(e, env, d) {
   let a = e.facing || 0;
@@ -246,8 +258,13 @@ export function drawQuietOne(ctx, e, env) {
 /** Over the dark layer: the eyes, and one sign per state. This is how a player with the sound off keeps track. */
 export function drawQuietTell(ctx, e, env) {
   const d = dirOf(e), P = quietPose(e, env), s = (e.r || 16) / 16, t = e.t || 0, m = env.motion;
-  ctx.save(); quietFrame(ctx, e, P, d); ctx.translate(P.hx, -44 + P.hy); ctx.rotate(P.tilt);
-  ctx.globalAlpha = P.face === 'half' ? 0.8 : 0.95; put(ctx, qGlow(P.face)); quietPupils(ctx, e, env, P, d);
+  ctx.save(); quietFrame(ctx, e, P, d);
+  ctx.globalAlpha = DIM_LIFT; if (Math.abs(P.sB) > 0.4) handAgain(ctx, -7, P.sB, P.eB, P.hB, d, P.reach);
+  ctx.save(); if (P.skew) ctx.transform(1, 0, -P.skew, 1, P.skew * -30, 0); ctx.globalAlpha = 0.7; put(ctx, qRim('coat', d), 0, -13); ctx.restore();
+  ctx.save(); ctx.translate(P.hx, -44 + P.hy); ctx.rotate(P.tilt); put(ctx, qFaceOnly(P.face, d)); ctx.globalAlpha = 0.7; put(ctx, qRim('cap', d)); ctx.restore();
+  handAgain(ctx, 7, P.sF, P.eF, P.hF, d, P.reach);
+  ctx.translate(P.hx, -44 + P.hy); ctx.rotate(P.tilt);
+  ctx.globalAlpha = P.face === 'half' ? 0.9 : 1; put(ctx, qGlow(P.face)); quietPupils(ctx, e, env, P, d);
   ctx.restore(); ctx.globalAlpha = 1;
   const top = e.y - 104 * s, pop = m ? 1 + 0.5 * Math.exp(-t * 9) : 1;
   if (P.s === 'notice') put(ctx, glyph('!', SIGN.danger), e.x, top - 22 * s, 1.25 * pop * s);

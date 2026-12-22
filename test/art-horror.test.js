@@ -42,7 +42,7 @@ test('every monster draws in every state, facing and motion setting', () => {
   for (const [name, draw, tell, states, r] of CAST) {
     const before = made, normal = sweep(draw, tell, states, r, [false]), sprites = made - before; sweep(draw, tell, states, r, [true]);
     total += made - before; console.log(`${name}: ${sprites} sprites (+${made - before - sprites} hit flashes), at most ${normal} drawImage a frame`);
-    assert.ok(normal <= 16, `${name} needs ${normal} drawImage calls`);
+    assert.ok(normal <= 21, `${name} needs ${normal} drawImage calls`);
     const cached = made; sweep(draw, tell, states, r); assert.equal(made, cached, `${name}: nothing is rebuilt after the first use`);
   }
   console.log(`all monsters: ${total} sprites if every pose, facing and flash is seen`);
@@ -74,6 +74,12 @@ test('monster colours are enemy hues, brighter than the floor by the game\'s mar
   const floor = lum(hsl(H.HORROR_WING.floorHue, 18, plankL(23))), C = H.COL; let worst = 1;
   for (const [n, hex] of Object.entries({ quietCoat: C.quiet.coat, quietFace: C.quiet.skin, squeaker: C.squeaker.body, sleeve: C.arm.sleeve, hand: C.arm.hand, whisper: C.whisper.bubble, mortCape: C.mort.cape, mortFace: C.mort.skin })) { const d = lum(hex) - floor; worst = Math.min(worst, d); assert.ok(d >= 0.1, `${n}: ${d.toFixed(3)}`); }
   console.log('worst Horror body minus brightest plank:', worst.toFixed(3));
+});
+
+test('The Quiet One still stands out far from any light: eyes, face and rim keep the margin', () => {
+  const px = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), L = (c) => 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]);
+  const dim = (c) => mix(c, [6, 4, 18], 0.8), floor = L(dim(px(hsl(H.HORROR_WING.floorHue, 18, plankL(23))))), face = dim(px(H.COL.quiet.skin)), cap = dim(px(H.COL.quiet.cap));   // 0.8 dark = renderLights()
+  for (const [n, c] of [['face and hands', mix(face, px(H.COL.quiet.skin), H.DIM_LIFT)], ['rim', mix(cap, px(H.SIGN.rim), 0.7)], ['eyes', px('#ffffff')], ['footprints', mix(dim(px('#1d1830')), px(H.SIGN.ink), 0.85)]]) { const d = L(c) - floor; console.log(`dim ${n}: +${d.toFixed(3)}`); assert.ok(d >= 0.1, `${n}: ${d.toFixed(3)}`); }
 });
 
 test('the theme has the shape of an act theme, and never uses an enemy hue', () => {
