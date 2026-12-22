@@ -426,9 +426,9 @@ function shelfScene(g, W, H, L, m) {
   if (right > 50 * u) globe(g, W - L.s.r - right / 2 + 2 * u, L.plankY, Math.min(1, right / (70 * u)) * u);
   m.books.forEach((b, i) => { const s = L.spines[i]; if (i === m.sel) return; g.save(); g.translate(s.x, s.y); drawSpine(g, b.id, s.w, s.h, b.state, b.done, b.total); g.restore(); });
   drawHeader(g, L, 'Title', m.fines);
-  const cx = W / 2, room = Math.min(W - 2 * (L.back.x + L.back.w) - 24, L.fines.x - 90 - cx > 0 ? 2 * (L.fines.x - 90 - cx) : 300);
+  const cx = tall ? Math.max(W / 2, lx + 150 * u) : W / 2, room = Math.min(W - 2 * (L.back.x + L.back.w) - 24, L.fines.x - 90 - cx > 0 ? 2 * (L.fines.x - 90 - cx) : 300);
   if (m.msg) { const y = tall ? L.titleY - 10 * u : L.back.y + 22; g.font = `700 17px ${FONT}`; const w = Math.min(room, g.measureText(m.msg).width + 34); rrect(g, cx - w / 2, y - 21, w, 42, 12); g.fillStyle = INK; g.fill(); g.strokeStyle = GOLD; g.lineWidth = 2; g.stroke(); txt(g, m.msg, cx, y + 6, 17, GOLD, { a: 'center', max: w - 24 }); }
-  else txt(g, 'Pick a book', tall ? cx : Math.max(cx, lx + 116 * u), L.titleY, L.titleSize, CREAM, { a: 'center', w: 800, ol: 5 });
+  else txt(g, 'Pick a book', Math.max(W / 2, lx + (tall ? 134 : 116) * u), L.titleY, L.titleSize, CREAM, { a: 'center', w: 800, ol: 5 });
   button(g, L.go, contLabel(m.cont), TEAL, TEALINK, 18 * Math.min(1.25, Math.max(0.95, u)));
 }
 function sleepingCat(g, x, y, s) {   // the Library Cat, asleep on the end of the shelf
