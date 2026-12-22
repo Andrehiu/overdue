@@ -5,6 +5,7 @@
 //   · 'reversing' (easing through zero the other way, gear.k 0..1). Speed changes ease too: gears.k is their progress 0..1.
 // GEAR FIELDS for drawing: x, y, r (px) · rim (px, the outer band where the push fades in) · angle (rad) · speed (signed rad/s,
 //   + = clockwise on screen) · dir (+1/-1) · boost (boss speed-up, 1 = none) · state · k.
+//   The same values under the names src/art/clockwork.js reads: a = angle · w = speed · turn (0..1 while a reversal warns) · noise (0..1).
 // Switches: createGears(arena, seed, { gears: false }) = a still floor; updateGears(.., { noiseEffect: false }) = steady speed.
 import { Rng, hashString, clamp } from './util.js';
 import { tierIndex } from './noise.js';
@@ -22,7 +23,7 @@ export const GEARS = {
   ease: 1.4, warn: 1.1, reverse: 1.4,             // speed change · reversal warning · reversal
   boost: 1.3,                                     // boss phase speed-up of one gear
   bookShare: 0.55, bookMaxBend: 0.45,             // how much of the gear's turn a thrown book takes, and at most (rad)
-  pageShare: 0.3, pageMaxBend: 0.28,              // same for enemy pages (gentler, so they stay dodgeable)
+  pageShare: 0.2, pageMaxBend: 0.14,              // same for enemy pages (gentler, so they stay dodgeable)
 };
 
 const smooth = (u) => u * u * (3 - 2 * u);
@@ -49,6 +50,7 @@ function roomAt(x, y, env) {
     Math.hypot(x - env.start.x, y - env.start.y) - GEARS.startClear);
   for (const q of env.rects) { if (r < GEARS.minR) return r; r = Math.min(r, rectDist(x, y, q) - GEARS.shelfGap); }
   for (const d of env.doors) r = Math.min(r, Math.hypot(x - d.x, y - d.y) - GEARS.doorClear);
+  for (const k of env.keepOut) r = Math.min(r, Math.hypot(x - k.x, y - k.y) - k.r);
   for (const g of env.list) r = Math.min(r, Math.hypot(x - g.x, y - g.y) - g.r - GEARS.gap);
   return r;
 }
@@ -95,11 +97,12 @@ function tryPlace(env, want, rng) {
 
 /**
  * Fit 2 to 4 gears into a room. `arena` = what generateArena() returns (rects, wrects), W x H its size in px.
- * opts: start {x, y} (default the centre) · doors [{x, y}] (default the middle of each wall). Deterministic for (seed, room).
+ * opts: start {x, y} (default the centre) · doors [{x, y}] (default the middle of each wall)
+ * · keepOut [{x, y, r}] other floor to leave alone (the boss's feet). Deterministic for (seed, room).
  */
 export function placeGears(arena, W, H, seed, opts = {}) {
   const rng = new Rng(hashString(`gears:${seed}`));
-  const env = { W, H, rects: arena.wrects || arena.rects || [], start: opts.start || { x: W / 2, y: H / 2 }, doors: opts.doors || defaultDoors(W, H), list: [] };
+  const env = { W, H, rects: arena.wrects || arena.rects || [], start: opts.start || { x: W / 2, y: H / 2 }, doors: opts.doors || defaultDoors(W, H), keepOut: opts.keepOut || [], list: [] };
   const want = rng.int(...GEARS.count);
   for (let attempt = 0; attempt < 6; attempt++) {
     const list = tryPlace(env, want, rng);
@@ -124,6 +127,9 @@ function apply(gs, dt) {
     g.speed = gs.on ? g.dir * gs.flip * Math.min(GEARS.maxOmega, gs.level / g.peak) * g.boost : 0;
     g.angle = (g.angle + g.speed * dt) % (Math.PI * 2);
     g.state = gs.state;
+    g.a = g.angle; g.w = g.speed;
+    g.turn = gs.state === 'warn' ? Math.min(1, gs.revT / GEARS.warn) : 0;
+    g.noise = (gs.level - GEARS.speed[0]) / (GEARS.speed[GEARS.speed.length - 1] - GEARS.speed[0]);
     g.k = gs.state === 'warn' ? Math.min(1, gs.revT / GEARS.warn) : gs.state === 'reversing' ? Math.min(1, (gs.revT - GEARS.warn) / GEARS.reverse) : 0;
   }
 }

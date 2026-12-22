@@ -40,6 +40,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/book-progress.js` | 88 | What a save has open under the books (pure, no DOM, unit-tested). It adds ONE optional field, `books`, inside |
 | `src/books.js` | 41 | The seven books of story mode: which wings belong to which book, in order. Pure data + helpers (no DOM), unit-tested. |
 | `src/catalogue.js` | 140 | Built-in book catalogue: the titles you throw and the authors bosses are named after. |
+| `src/clockwork-enemies.js` | 458 | The Clockwork Archive's monsters (book 6): Tick, Card Shark, Qwerty Crab, Cuckoo and the boss, The Grandfather. |
 | `src/courier-art.js` | 139 | The Book Courier as a paper puppet (v1.31.0, Cast redesign R1). Replaces the single cached sprite of v1.26.0. |
 | `src/courier-motion.js` | 153 | Courier motion, "Punchy" preset (v1.31.0). Pure maths, no DOM, unit-tested (test/courier-motion.test.js): springs, pose timelines, |
 | `src/courier.js` | 13 | The Book Courier (v1.26.0): the pure rules behind the new player sprite and HUD hearts. No DOM, unit-tested. |
@@ -50,7 +51,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/falloff.js` | 15 | v1.19.0 hit falloff: every bounce and every pierce makes that book hit softer, so |
 | `src/flowfield.js` | 114 | Dijkstra flow field: one search from the player gives every enemy a path around the shelves. |
 | `src/fx.js` | 134 | Effects pass prototype (v1.28.0, behind ?fx=new): signature looks for Bouncy Bookmark, Spine Breaker and Leaky Pen that grow with |
-| `src/gears.js` | 242 | Gears (book 6, The Clockwork Archive): round plates in the floor that turn, and carry whatever is on them. |
+| `src/gears.js` | 248 | Gears (book 6, The Clockwork Archive): round plates in the floor that turn, and carry whatever is on them. |
 | `src/harbour.js` | 149 | The Harbourmaster (v1.17.0): the wing-15 boss. A huge folded-paper flagship that sails in two water channels along the top and bottom walls. |
 | `src/horror-enemies.js` | 121 | The Horror's three small monsters (book 3): Squeaker, Long Arm and Whisperer. Their noise is what calls The Quiet One. |
 | `src/kits.js` | 88 | The Book Bag (v1.18.0): permanent kits bought with fines, packed before a run. Pure module (no DOM), unit-tested. |
@@ -93,6 +94,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/book-bag.test.js` | 192 | Book Bag (v1.18.0): kit rules, save migration, weights, doors. Pure rules, no DOM. |
 | `test/book-progress.test.js` | 102 | What old and new saves have open under the books (src/book-progress.js). Saves in test/fixtures/saves are made up. |
 | `test/books.test.js` | 33 | The seven books' lists and helpers (src/books.js). Pure data, no DOM. |
+| `test/clockwork-enemies.test.js` | 418 | The Clockwork Archive's monsters and boss: every state change, fairness, and simulated players on real rooms. |
 | `test/courier-motion.test.js` | 146 | Courier motion (v1.31.0, Punchy): springs, pose timelines, squash, particles and the motion-off path. Pure maths, no canvas. |
 | `test/deeper-perks.test.js` | 71 | v1.27.0 deeper perks: codex migration, heal-or-heart, Head Start and Bookend Brace text. Pure rules, no DOM. |
 | `test/doors.test.js` | 174 | Story doors (v1.7.0): pure rules, no DOM. |
@@ -171,6 +173,10 @@ BOOKS:6 · NEW_TIERS:16 · bookById:18 · wingsOf:19 · isBuilt:21 · bookOf:22 
 
 CATALOGUE:3
 
+## src/clockwork-enemies.js
+
+CLOCK:30 · dist:51 · free:52 · speedOf:53 · base:55 · enter:58 · ride:62 · walk:68 · hit:76 · newTick:80 · burst:85 · stepTick:90 · newShark:131 · leapLine:136 · stepShark:149 · newCrab:178 · planRow:187 · stepCrab:200 · newCuckoo:235 · cuckooSpot:240 · stepCuckoo:254 · grandfatherSpot:279 · grandfatherKeepOut:280 · newGrandfather:283 · fromDown:290 · sweepOf:293 · inSweep:299 · safeSpot:307 · safeReach:321 · swingLen:324 · startSwing:329 · nextAttack:344 · gapHalf:371 · chimeRing:376 · stepGrandfather:390 · STEP:435 · busyTick:436 · step:439 · stepAll:449
+
 ## src/courier-art.js
 
 part:16 · jacket:17 · drawFoot:19 · drawSatchel:20 · drawOffArm:28 · drawBody:29 · drawBookArm:35 · drawHand:36 · drawHead:45 · drawCap:49 · P_FOOT:58 · P_SAT:59 · P_OFF:60 · P_BODY:61 · P_BARM:62 · P_HAND:63 · P_HEAD:64 · P_CAP:65 · courierGhost:67 · draw:69 · at:76 · drawCourier:82 · star:106 · drawCourierBelow:112 · drawCourierAbove:120
@@ -213,7 +219,7 @@ lvl:10 · calm:12 · sparks:14 · puffs:15 · stains:16 · hooks:18 · fxBind:21
 
 ## src/gears.js
 
-GEARS:13 · smooth:28 · fade:30 · peakOf:32 · makeGear:39 · rectDist:44 · roomAt:47 · meshes:56 · dirFor:59 · defaultDoors:70 · tryPlace:72 · placeGears:100 · createGears:114 · apply:122 · updateGears:135 · reverseGears:163 · boostGear:170 · gearAt:178 · carry:189 · bend:203 · aimThrough:220
+GEARS:14 · smooth:29 · fade:31 · peakOf:33 · makeGear:40 · rectDist:45 · roomAt:48 · meshes:58 · dirFor:61 · defaultDoors:72 · tryPlace:74 · placeGears:103 · createGears:117 · apply:125 · updateGears:141 · reverseGears:169 · boostGear:176 · gearAt:184 · carry:195 · bend:209 · aimThrough:226
 
 ## src/harbour.js
 
@@ -524,6 +530,21 @@ ENEMY_TYPES:5 · isBossWave:16 · baseBudget:19 · waveBudget:21 · composeWave:
 - 20: nextChapter follows book order and stops at what is built
 - 25: a book is built only when all its wings exist
 - 30: tiers: wing - 1 for existing wings, not yet stored for new ones
+
+## test/clockwork-enemies.test.js
+
+- 36: tick: walk, crouch, jump, ride, counts from five, one hit
+- 46: tick: DASH throws it off along the dash and it bursts among enemies; the count waits out invulnerability
+- 64: tick: a missed jump goes back to walking; never more than one on the player
+- 87: card shark: circles under, warns, leaps along the line, lies stuck and open, dives
+- 101: card shark: always lands on free floor, and bites whoever stays on the line
+- 113: qwerty crab: warns, types a level row with a gap the player fits through, Ding!, slides back
+- 132: cuckoo: safe while shut, warns, shouts pages while open, and keeps opening with nobody else left
+- 153: grandfather: the warning is 0.8 s or more, he runs down after a run of swings, 3 phases speed up gears
+- 180: grandfather: every pendulum swing has a safe spot the player can reach in time, anywhere in real rooms
+- 372: a walking player ends up under 40 px off after 1 s at Quiet and under 90 px at Riot
+- 393: time per step: 4 gears, 60 enemies, 100 books stays under 0.3 ms
+- 412: SHHH! turns the floor the other way
 
 ## test/courier-motion.test.js
 
