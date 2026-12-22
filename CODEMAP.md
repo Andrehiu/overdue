@@ -51,6 +51,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/flowfield.js` | 114 | Dijkstra flow field: one search from the player gives every enemy a path around the shelves. |
 | `src/fx.js` | 134 | Effects pass prototype (v1.28.0, behind ?fx=new): signature looks for Bouncy Bookmark, Spine Breaker and Leaky Pen that grow with |
 | `src/harbour.js` | 149 | The Harbourmaster (v1.17.0): the wing-15 boss. A huge folded-paper flagship that sails in two water channels along the top and bottom walls. |
+| `src/horror-enemies.js` | 121 | The Horror's three small monsters (book 3): Squeaker, Long Arm and Whisperer. Their noise is what calls The Quiet One. |
 | `src/kits.js` | 88 | The Book Bag (v1.18.0): permanent kits bought with fines, packed before a run. Pure module (no DOM), unit-tested. |
 | `src/librarians.js` | 241 | The playable librarians: courier (today's, unchanged), the Cat and the Janitor. Pure rules (no DOM), unit-tested in |
 | `src/main.js` | 2576 | OVERDUE! — Night Shift at the Meme Library |
@@ -60,6 +61,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/perf.js` | 78 | Phone performance meter (v1.28.2, URL only: ?perf=1). Imported by main.js but every export is a no-op unless state.js says PERF. |
 | `src/perfmath.js` | 22 | Phone performance meter maths (v1.28.2, ?perf=1). Pure (no DOM), unit-tested in test/perfmath.test.js. |
 | `src/props.js` | 61 | Floor props (v1.26.0): a few dark, desaturated book piles, carts and chairs baked into the cached background. |
+| `src/quiet-one.js` | 340 | The Quiet One (book 3, The Horror): a former librarian with no mouth who hunts by sound and can't be killed. |
 | `src/render.js` | 1077 | Rendering: the background, lighting, every draw* function, the HUD and touch controls. Reads state.js; changes nothing in the game. |
 | `src/runlog.js` | 105 | Run log (v1.14.0): one compact record per finished run, kept on this phone, plus the "Share stats" code. |
 | `src/screens.js` | 559 | DOM screens: menus, settings, Renovations shop, story map, backup codes, leaderboard, game over. |
@@ -97,6 +99,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/falloff.test.js` | 31 |  |
 | `test/game-logic.test.js` | 648 | Unit tests for the game's pure, DOM-free modules (ES modules loaded via dynamic import). |
 | `test/harbour.test.js` | 120 | The Harbourmaster (v1.17.0): the harbour room and the boss's timers. Pure rules, deterministic with a seeded Rng. |
+| `test/horror-enemies.test.js` | 110 | The Horror's three small monsters: Squeaker, Long Arm, Whisperer. |
 | `test/librarians.test.js` | 315 | The playable librarians (src/librarians.js): pure rules, no DOM. `LIB_BALANCE=1 node --test test/librarians.test.js` |
 | `test/new-perks.test.js` | 113 | v1.15.0 part B: Margin Notes, Last Chapter, Library Cat, Crossfire, plus the "What's new" card and NEW badges. Pure rules, no DOM. |
 | `test/newplayer.test.js` | 87 | New-player help (v1.13.0): menu unlock rules from saves, the guided-room flag, the Survive room table. Pure rules, no DOM. |
@@ -106,6 +109,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/privacy-scan.test.js` | 39 |  |
 | `test/qa-stats.test.js` | 18 |  |
 | `test/qa-timing.test.js` | 29 | Ratchet: scripts/qa/run.mjs may not gain fixed-time waits. Fixed waits made QA flaky in v1.21.0, v1.21.2, v1.23.0 and v1.23.1 |
+| `test/quiet-one.test.js` | 340 | The Quiet One: state machine, fairness, lure, off switch, and simulated players on real story rooms. |
 | `test/readability.test.js` | 44 | v1.24.0 readability: enemies must be brighter than the floor they stand on (value hierarchy), every wing floor stays distinct, planks are flatter. |
 | `test/record-fixed.test.js` | 28 | The story refactor must change nothing: recompute every recorded number and compare with test/fixtures/fixed.json. |
 | `test/rooms.test.js` | 69 | Rooms +20% (v1.14.0): story grids are bigger, endless keeps the legacy grid, every shape stays valid at the new sizes. |
@@ -205,6 +209,10 @@ lvl:10 · calm:12 · sparks:14 · puffs:15 · stains:16 · hooks:18 · fxBind:21
 
 HM:5 · laneYs:27 · channelYs:28 · newHarbour:30 · harbourPhase:37 · planWall:43 · wallPages:57 · contactRadius:64 · harbourStep:76
 
+## src/horror-enemies.js
+
+SQUEAKER:9 · LONG_ARM:10 · WHISPERER:11 · to:14 · progress:18 · base:19 · newSqueaker:22 · squeakerStep:25 · newLongArm:44 · longArmHittable:46 · inGrab:49 · longArmStep:56 · longArmSpots:74 · newWhisperer:89 · whispererStep:94
+
 ## src/kits.js
 
 SHELF_PERKS:8 · KITS:13 · kitById:27 · STRAP_COSTS:30 · slotsFor:32 · cleanBag:37 · activeKits:45 · applyKits:48 · bagFlags:54 · braceWeight:60 · stampCards:63 · applyStamp:66 · coatHeals:72 · healPickDue:79 · kitField:85 · cleanKitField:87
@@ -252,6 +260,10 @@ percentile:6 · summarize:14
 ## src/props.js
 
 PROP_KINDS:5 · planProps:13 · drawProp:45
+
+## src/quiet-one.js
+
+QUIET:15 · SOUND:46 · QUIET_STATES:49 · MOVING:50 · noiseTier:52 · BODY:55 · speedFor:57 · hearRange:61 · dist:63 · nearDoor:64 · inWedge:67 · lampCloseness:74 · pickSpot:77 · newQuietOne:90 · enter:99 · flicker:104 · flickerPath:111 · startRush:121 · listenFor:128 · hear:139 · follow:159 · leadPoint:174 · walk:181 · unstick:199 · strike:206 · step:218 · makePath:316
 
 ## src/render.js
 
@@ -621,6 +633,18 @@ ENEMY_TYPES:5 · isBossWave:16 · baseBudget:19 · waveBudget:21 · composeWave:
 - 100: Harbourmaster HP is the boss formula x 0.85; wings 14-15 cap the random-elite chance but stay harder by threat
 - 109: the first broadside waits for the boss banner (>= 2.5 s, and never while the banner is up)
 
+## test/horror-enemies.test.js
+
+- 14: radii match the art
+- 18: Squeaker: lies still, rattles when close, calms down if you back off
+- 25: Squeaker: stepped on or hit, it warns, squeals, runs down and breaks
+- 38: Long Arm: warns at least 0.6 s with k running 0 to 1, then one grab
+- 50: Long Arm: the grab area is the drawn strip; a side-step avoids it; a hit sends it back
+- 67: Long Arm spots are shelf faces with a clear line in front
+- 78: Whisperer: fills in 3 steps, shouts, goes quiet, starts again
+- 93: Whisperer: a hit only makes it flinch; defeat stops the shout
+- 105: Whisperer: same seed, same drift
+
 ## test/librarians.test.js
 
 - 17: the courier changes no stat and no rule
@@ -702,6 +726,31 @@ ENEMY_TYPES:5 · isBossWave:16 · baseBudget:19 · waveBudget:21 · composeWave:
 
 - 18: QA harness gains no new fixed waits (use stepUntil / __stepUntil / waitForFunction on a state)
 - 26: countUnmarked ignores lines marked fixed-wait ok
+
+## test/quiet-one.test.js
+
+- 38: state names, radius and footprint match the art
+- 44: the strike is a wedge in front of it
+- 50: the aim leads a heard heading and locks when the warning starts
+- 73: noise tier edges are an input, defaulting to the noise module\
+- 79: two warnings are never closer than 4 s, even when books cancel them
+- 89: each state change: a clear sound goes notice, hunt, warn, strike, lose, wander
+- 96: a faint sound goes listen first; too far away is not heard
+- 106: quiet sounds are looked into but never struck
+- 114: it goes to where the sound was, not to the player, and the strike lands where it aimed
+- 125: warning lasts at least 0.6 s, one strike is one normal hit, then it backs off
+- 141: slower than the player at every noise tier, including Riot
+- 152: noise raises hearing and speed; noiseEffect false ignores the meter
+- 162: SHHH! resets the meter and it rushes to the old spot, from any distance
+- 175: SHHH! during a back-off is remembered and rushed afterwards
+- 186: lure: the strike hits everything in reach for heavy damage, the boss included
+- 194: books push it back briefly and can\
+- 202: a push cancels a warning, and it can\
+- 213: appears at a safe distance and never wanders to a door
+- 223: never stuck for more than 3 s, even with a path function that leads nowhere
+- 241: footprints, lamp flickers and the alert number
+- 256: same seed, same run
+- 328: quiet play is not found in 60 s on 20 real rooms; simulated players over 100 rooms each
 
 ## test/readability.test.js
 
