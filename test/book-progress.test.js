@@ -100,7 +100,7 @@ test('fixtures load twice to the same books', () => {
   }
 });
 
-// ---- v1.33.0: the save keeps `books`. Unlocking is still the old rule. ----
+// ---- the save keeps `books` ----
 const SAVES = ['new-player', 'mid-act1', 'wing10-cleared', 'all-18-cleared'];
 const unpack = () => JSON.parse(decodeBackup(readFileSync(new URL('./fixtures/saves/backup-code.txt', import.meta.url), 'utf8').split('\n')[1]).keys['overdue.progress.v1']);
 const oldSaves = () => [...SAVES.map((n) => [n, save(n)]), ['old backup code', unpack()]];
@@ -115,7 +115,7 @@ test('old saves gain `books` and keep every other field', () => {
     assert.deepEqual(normalizeProgress(JSON.parse(JSON.stringify(p))), p, `${name}: loading again changes nothing`);
   }
 });
-test('everything that rewrites progress keeps `books`, and unlocking is unchanged', async () => {
+test('everything that rewrites progress keeps `books`', async () => {
   const M = await import('../src/meta.js');
   const books = { v: 1, opened: 3, pages: [5], librarians: ['cat'], later: true };
   let p = normalizeProgress({ fines: 1e6, unlocked: 3, cleared: [1, 2], books });
@@ -126,7 +126,7 @@ test('everything that rewrites progress keeps `books`, and unlocking is unchange
   p = keeps(M.buyStrap(p), 'buyStrap');
   p = keeps(M.toggleBag(p, 'cart'), 'toggleBag');
   p = keeps(M.recordRun(p, { fines: 5, mode: 'endless' }).progress, 'endless run');
-  const res = M.recordRun(p, { fines: 5, mode: 'story', wing: 3, room: 7, cleared: true });
-  assert.equal(res.unlockedWing, 4);
-  assert.equal(keeps(res.progress, 'wing clear').unlocked, 4);   // the old rule still unlocks
+  const res = M.recordRun(p, { fines: 5, mode: 'story', wing: 4, room: 7, cleared: true });
+  assert.equal(res.unlockedWing, 7);   // chapter 3 of The Night Shift opens chapter 4
+  assert.equal(keeps(res.progress, 'wing clear').unlocked, 5);   // the old field is still kept up to date
 });

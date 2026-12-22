@@ -1,0 +1,7 @@
+{
+ "_note": "// synthetic fixture: made-up play in the real v1.31.0 game",
+ "overdue.best.v1": "{\"score\":12340,\"wave\":4}",
+ "overdue.progress.v1": "{\"v\":1,\"fines\":3888,\"lifetime\":3888,\"unlocked\":18,\"best\":{\"1\":7,\"2\":7,\"3\":7,\"4\":7,\"5\":7,\"6\":7,\"7\":7,\"8\":7,\"9\":7,\"10\":7,\"11\":9,\"12\":9,\"13\":9,\"14\":9,\"15\":9,\"16\":9,\"17\":9,\"18\":9},\"cleared\":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18],\"reno\":{},\"kits\":{},\"straps\":0,\"bag\":[]}",
+ "overdue.settings.v1": "{\"sfx\":true,\"music\":false,\"lights\":true,\"motion\":true,\"autofire\":false,\"autoaim\":true}",
+ "overdue.tips.v1": "{\"seen\":[\"whatsnew-1.31.0\",\"badge-leakypen\",\"badge-static\",\"badge-popup\",\"badge-lastchapter\",\"badge-librarycat\",\"badge-m_indelible\",\"badge-m_powergrid\",\"badge-m_finale\",\"badge-m_cliffhanger\",\"badge-m_colony\",\"badge-conductive\",\"badge-inkbombs\",\"badge-crossfire\",\"badge-feedback\",\"badge-inkypaws\",\"badge-irony\",\"firstrun\",\"a2hs\",\"bag-unlock\",\"endless-run\"]}"
+}

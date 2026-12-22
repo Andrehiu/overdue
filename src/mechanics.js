@@ -18,6 +18,9 @@
 //   aimable(e)            false = auto-aim passes this enemy over · aim(from, to) = the throw angle auto-aim should use · placed(player) = move the start spot
 //   frozen() · holdSpawns()             true = monsters and their pages stand still · no new ones arrive
 //   paintFloor(g)         baked into the floor · drawOver(ctx) right after the monsters
+//   canFinish() · throwsOn()            return false to keep the room open / to stop throwing
+//   playerSpeed(x, y) · enemyPace(e)    multiplier on walking speed
+//   drawGround(ctx) under all floor things · drawWade(ctx, figure) after each figure · drawHud(ctx, left, top)
 //   drawFloor(ctx)        floor decals · drawTells(ctx) under the enemy pages and the lights · drawAbove(ctx) after the lights · drawHud(ctx)
 export const MECHANICS = {};
 export const addMechanic = (id, hooks) => (MECHANICS[id] = { ...MECHANICS[id], ...hooks });

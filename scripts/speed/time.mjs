@@ -9,6 +9,7 @@ const BUILD = ['trilogy', 'trilogy', 'trilogy', 'spinebreaker', 'spinebreaker', 
 const CASES = [
   { id: 'wing15boss', mode: 'story', wing: 15, room: 9, enemies: 30 },
   { id: 'wing17flood', mode: 'story', wing: 17, room: 9, enemies: 20, flood: true },
+  { id: 'wing18boss', mode: 'story', wing: 18, room: 9, enemies: 20, flood: true },
   { id: 'wave15stack', mode: 'endless', wing: 1, room: 15, enemies: 20, perks: BUILD },
 ];
 const SAMPLES = +process.env.SAMPLES || 7, FRAMES = +process.env.FRAMES || 180, THROTTLE = +process.env.THROTTLE || 4;
@@ -28,7 +29,7 @@ const run = async ({ c, frames, raster }) => {
     let guard = 0;
     while (o.enemies.length < c.enemies && guard++ < 60) { const a = Math.random() * 6.283, d = 150 + Math.random() * 250; const e = o.makeEnemy(types[n++ % types.length], o.W / 2 + Math.cos(a) * d, o.H / 2 + Math.sin(a) * d); e.hp = e.maxHp = Math.max(e.maxHp, 60); }
     const b = boss(); if (b && b.hp < b.maxHp * 0.4) b.hp = b.maxHp * 0.65;
-    o.player.hp = o.stats.maxHp = 999; g.freeze = 0; if (c.flood) o.setTide(8.5);
+    o.player.hp = o.stats.maxHp = 999; g.freeze = 0; if (c.flood) { o.setTide?.(8.5); const t = o.noiseTide?.(); if (t) { t.level = 2; t.dir = 0; t.phase = 'hold'; t.t = 0; t.wait = 999; } }   // hold the water up (old timed tide, or the noise tide)
   };
   const cv = document.querySelector('canvas'), ctx = cv.getContext('2d');
   const upd = [], draw = []; let pages = 0, foes = 0;

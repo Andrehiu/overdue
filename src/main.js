@@ -22,9 +22,10 @@ import { bg, buildBackground, resetLights, render, statusSprite, aimStickShown, 
 import { splits, splitHp, SPLIT, STAMP, MAX_STAMPS, stampStep, inStamp, hardbackHit, HARDBACK, TETHER, tetherHit, tetherStep, unbind, tethered, puddleExpire, puddleSlow, PUDDLE } from './editions.js';
 import { tidePhase } from './tide.js';
 import { chapterFor, WINGS, roomsIn, bossRoom, eliteRoom, SURVIVE_SECONDS, difficulty, composeRoom, layoutSeed, roomShape, composeExtra } from './story.js';
+import { placeName } from './book-menu.js';
 import { DOORS, soleDoor, doorOffer, applyDoor, doorReward, mysteryPrize, rarePick } from './doors.js';
 import { GUIDE_FLAG, shouldGuide, GUIDE_BEATS, badgeFlag, badgedCards } from './newplayer.js';
-import { normalizeProgress, applyRenovations, runBonuses } from './meta.js';
+import { normalizeProgress, applyRenovations, runBonuses, unlockEverything } from './meta.js';
 import { applyKits, bagFlags, braceWeight, stampCards, applyStamp, healPickDue, kitField } from './kits.js';
 import { perfInit, perfRecord, stressUpdate } from './perf.js';
 import { FX, fxBind, fxClear, fxBounce, fxShelf, fxInkSplash, fxUnlock, fxUpdate } from './fx.js';
@@ -45,10 +46,16 @@ import './boss-pen.js';
 import { vineRoom } from './mechanic-vines.js';
 import { gearRoom } from './mechanic-gears.js';
 import './boss-grandfather.js';
-import { MONSTERS } from './monsters.js';
+import { tideState } from './mechanic-noise-tide.js';
+import { inkEscape } from './boss-inkmaw.js';
+import { MONSTERS, BOSSES } from './monsters.js';
+import { bossKind } from './bosses.js';
+import { renderCodexBooks } from './codex-books.js';
+import { pageReset, pageRoom, pageStep, pageSpot } from './torn-pages-live.js';
 import { walkGrid, wallRects, collideWorld, updateFlow, resetFlow, dropFlow } from './nav.js';
 import { setHazPat, radial } from './hazards.js';
 import { shake, addLight, floatText, burst, hitFx, hideHitFx, updateHitFx, pages } from './effects.js';
+import * as lib from './librarian-live.js';
 import { syncLook, clearLooks, lookThrown, lookBookHit, lookZap, lookPop, lookWall, lookPierce, lookBounce, lookWrap, lookEnded, lead as lookLead } from './looks-live.js';
 import { makeEnemy, materialise, updateSpawning, updateEnemies, waterHunt, ghostStat, STORY_ENEMY_SCALE } from './enemies.js';
 
@@ -166,7 +173,7 @@ addEventListener('keydown', (e) => {
   if (!keys.has(k)) onKeyPress(k);
   keys.add(k);
 });
-addEventListener('keyup', (e) => keys.delete(e.code));
+addEventListener('keyup', (e) => { keys.delete(e.code); if ((e.code === 'KeyE' || e.code === 'KeyQ') && lib.shhhUp()) actions.shhh = true; });
 addEventListener('blur', () => { keys.clear(); mouse.down = false; if (game.state === 'playing') pause(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && game.state === 'playing') pause(); });
 
@@ -174,7 +181,7 @@ function onKeyPress(k) {
   sound.init();
   if (game.state === 'playing') {
     if (k === 'Space' || k === 'ShiftLeft' || k === 'ShiftRight') actions.dash = true;
-    if (k === 'KeyE' || k === 'KeyQ') actions.shhh = true;
+    if ((k === 'KeyE' || k === 'KeyQ') && !lib.shhhDown()) actions.shhh = true;
     if (k === 'KeyP' || k === 'Escape') pause();
   } else if (game.state === 'paused' && (k === 'KeyP' || k === 'Escape')) resume();
   else if (game.state === 'upgrade' && /^Digit[1-4]$/.test(k)) {
@@ -248,7 +255,8 @@ function enableTouch() {
 addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') enableTouch(); }, { capture: true });
 if (window.matchMedia && matchMedia('(hover: none) and (pointer: coarse)').matches) enableTouch();
 $('#btnDash').addEventListener('pointerdown', (e) => { e.preventDefault(); actions.dash = true; });
-$('#btnShhh').addEventListener('pointerdown', (e) => { e.preventDefault(); actions.shhh = true; });
+$('#btnShhh').addEventListener('pointerdown', (e) => { e.preventDefault(); if (!lib.shhhDown()) actions.shhh = true; });
+for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) $('#btnShhh').addEventListener(t, () => { if (lib.shhhUp()) actions.shhh = true; });   // the Deputy: a short press is SHHH!, held it calls a duel
 $('#btnPause').addEventListener('click', () => (game.state === 'playing' ? pause() : null));
 
 function pollGamepad() {
@@ -264,6 +272,7 @@ function pollGamepad() {
   pad.fire = Math.hypot(pad.ax, pad.ay) > 0.35 || b(7);
   for (const i of [0, 1, 4, 5, 9, 12, 13, 14, 15]) {
     if (b(i) && !pad.prev[i]) onPadPress(i);
+    if (!b(i) && pad.prev[i] && (i === 1 || i === 4) && lib.shhhUp()) actions.shhh = true;
     pad.prev[i] = b(i);
   }
 }
@@ -271,13 +280,14 @@ function onPadPress(i) {
   sound.init();
   if (game.state === 'playing') {
     if (i === 0 || i === 5) actions.dash = true;
-    if (i === 1 || i === 4) actions.shhh = true;
+    if ((i === 1 || i === 4) && !lib.shhhDown()) actions.shhh = true;
     if (i === 9) pause();
     return;
   }
   if (game.state === 'paused' && i === 9) return resume();
   // Menu navigation: move focus between visible buttons, A to activate.
-  const btns = [...document.querySelectorAll('.screen:not([hidden]) button:not([disabled])')];
+  const who = document.getElementById('whoScreen');   // the librarian choice lies over the screens
+  const btns = [...(who ? who.querySelectorAll('button') : document.querySelectorAll('.screen:not([hidden]) button:not([disabled])'))];
   if (!btns.length) return;
   const cur = btns.indexOf(document.activeElement);
   if (i === 12 || i === 14) btns[(cur - 1 + btns.length) % btns.length].focus();
@@ -305,6 +315,8 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && ga
 /** mode 'endless' (classic waves) or 'story' (one wing of ROOMS_PER_WING rooms). */
 function startRun(mode = 'endless', wing = 1, opts = {}) {
   sound.init();
+  if (mode === 'story' && !opts.picked && !opts.noGuide && lib.askWho(() => startRun(mode, wing, { ...opts, picked: true }))) return;   // who works tonight?
+  lib.closeWho();
   keepAwake();
   layoutStory = mode === 'story' && !LEGACY_ROOMS;   // endless keeps the legacy grid (same waves for the same seed)
   applyLayout();
@@ -314,8 +326,8 @@ function startRun(mode = 'endless', wing = 1, opts = {}) {
   const bonus = runBonuses(progress);
   Object.assign(game, { wave: 0, score: 0, kills: 0, combo: 0, comboT: 0, bestCombo: 0, playTime: 0, owned: {}, renews: bonus.renews, banishes: bonus.banishes, banished: new Set(),
     freeze: 0, timeScale: 1, trauma: 0, flash: 0, boss: null, mode, wingN: mode === 'story' ? clamp(wing, 1, WINGS.length) : 1, diff: null,
-    guide: null, fines: 0, cards: bonus.cards, banked: null, wingCleared: false, door: null, bonusPicks: 0, bonusFrom: [], event: null, prevEvent: null, eventLog: [], pickIsBonus: false, afterBonus: false, rarePick: false, rareId: null, cursedOffer: null, healPick: false, headLeft: 0, headTotal: 0, noise: newNoise(), shushReady: false });
-  setStats(applyKits(applyRenovations(baseStats(), progress), progress.bag, mode));
+    guide: null, fines: 0, cards: bonus.cards, banked: null, wingCleared: false, pageFound: null, door: null, bonusPicks: 0, bonusFrom: [], event: null, prevEvent: null, eventLog: [], pickIsBonus: false, afterBonus: false, rarePick: false, rareId: null, cursedOffer: null, healPick: false, headLeft: 0, headTotal: 0, noise: newNoise(), shushReady: false });
+  setStats(applyKits(applyRenovations(lib.startRun(mode, baseStats()), progress), progress.bag, mode));
   game.flags = bagFlags(progress.bag, mode); game.kit = kitField(progress.bag, mode);
   syncLook();
   setRl(newCounters()); sm = makeMetrics(); zaps.length = 0; popGen = 0;
@@ -339,6 +351,7 @@ function clearWorld() {
   clearLooks();
   mech.leave?.();
   setMechanic(null);
+  pageReset();
   for (const arr of [enemies, books, hazards, rings, telegraphs, pickups, particles, texts, flashes, cats, stamps, puddles]) arr.length = 0;
   for (const q of HITFX) q.on = false;
   setSpawnQueue([]);
@@ -356,6 +369,7 @@ function startWave(n) {
   arena.tide = null; game.tideT = 0; game.tidePh = 'dry';
   setMechanic(isStory() ? qaMechanic || (wingDef().mechanic ?? chapterFor(game.wingN).mechanic) : null);   // src/mechanics.js
   mech.roomStart?.(n);
+  lib.roomStart(n);
   buildBackground();
   resetFlow();
   player.x = W / 2; player.y = H / 2; player.vx = player.vy = 0;
@@ -369,13 +383,15 @@ function startWave(n) {
   game.ammo = pickBook(); game.ammoT = 0;
   player.dashStock = stats.dashCharges; player.dashCd = 0;
   if (isStory()) startNoiseRoom(n);
+  pageRoom(n, { story: isStory(), boss: isStory() && game.diff.kind === 'boss' });
   if (goldTipDue(stats.maxHp, tipSeen('gold-heart'))) { markTip('gold-heart'); setTimeout(() => { if (game.state === 'playing') toast(TIPS['gold-heart'], 3600, true); }, 1800); }
   if (isNoisy() && !tipSeen('noise-tip')) { markTip('noise-tip'); setTimeout(() => { if (game.state === 'playing') toast('Louder pays more. SHHH! to bank it.', 3600, true); }, 1800); }
   if (isStory()) {
     const kind = game.diff.kind;
     const door = DOORS[game.door]?.banner;
-    const sub = game.guide ? 'Quick training: you can skip it' : kind === 'boss' ? 'A rogue author approaches…' : kind === 'elite' ? '★ Elite room: they fight back' : n === 1 ? wingDef().intro : door || wingDef().name;
+    const sub = game.guide ? 'Quick training: you can skip it' : kind === 'boss' ? BOSSES[bossKind()].lead || 'A rogue author approaches…' : kind === 'elite' ? '★ Elite room: they fight back' : n === 1 ? wingDef().intro : door || wingDef().name;
     const evSub = game.event ? EVENT_BANNER[game.event.kind] + (door && kind === 'normal' ? ' · ' + door.replace(/:.*/, '') : '') : '';
+    game.kicker = game.guide ? '' : placeName(game.wingN);   // shown over the ROOM banner (the guided room's prompt sits there)
     banner(`ROOM ${n}/${roomsIn(game.wingN)}`, isSurvive() ? `SURVIVE ${SURVIVE_SECONDS} s: stay alive, no need to clear the room${door && kind === 'normal' && n > 1 ? ' · ' + door.replace(/:.*/, '') : ''}` : evSub || sub);
     if (isSurvive() && !tipSeen('survive-room')) { markTip('survive-room'); setTimeout(() => { if (game.state === 'playing' && isSurvive()) toast('⏱️ Survive rooms: the timer ends the room. Dodge, throw, stay alive.', 3600, true); }, 1800); }
   } else banner(`WAVE ${n}`, n % 5 === 0 ? 'A rogue author approaches…' : '');
@@ -442,6 +458,7 @@ function endSurvive() {
 
 function waveCleared() {
   mech.roomEnd?.(true);
+  lib.roomCleared();
   const bonus = Math.round((250 * game.wave + (game.noHitWave ? 500 : 0)) * stats.scoreMult);
   game.score += bonus;
   // Fines for the clear: story rooms pay by room type; endless pays more every 5 waves and for bosses.
@@ -450,7 +467,7 @@ function waveCleared() {
   if (game.event?.kind === 'drop') for (let i = pickups.length - 1; i >= 0; i--) if (pickups[i].type === 'goldbook') pickups.splice(i, 1);   // books still on the floor don't count
   const wingDone = isStory() && game.wave >= bossRoom(game.wingN);
   const noisePay = wingDone ? bankNoise() : 0;   // clearing the wing banks the pot
-  banner(wingDone ? 'WING CLEARED!' : 'SHELF CLEARED!', `${isStory() ? '' : `+${bonus.toLocaleString()} · `}+${fine} 🪙 fines${noisePay ? ` · +${noisePay} noise bonus banked` : ''}${game.noHitWave ? ' · flawless!' : ''}`);
+  banner(wingDone ? 'CHAPTER CLEARED!' : 'SHELF CLEARED!', `${isStory() ? '' : `+${bonus.toLocaleString()} · `}+${fine} 🪙 fines${noisePay ? ` · +${noisePay} noise bonus banked` : ''}${game.noHitWave ? ' · flawless!' : ''}`);
   // Heal-or-heart (v1.27.0): replaces the Reading break and Patched Coat's heart. The story boss room ends the wing, so nothing is offered there.
   game.healPick = healPickDue({ story: isStory(), wave: game.wave, isElite: isStory() && game.wave === eliteRoom(game.wingN), wingEnd: wingDone, coat: game.flags.coat, door: game.door });
   if (isStory() && game.door === 'mystery') resolveMystery();
@@ -458,6 +475,7 @@ function waveCleared() {
   game.wingCleared = wingDone;
   sound.play('wave');
   courierEvent(courier, 'cheer', { x: player.x, y: player.y }, settings.motion);
+  lib.note('cheer');
   for (const h of hazards) burst(h.x, h.y, 3, ['#ff6b6b', '#fff'], 60, 0.3);
   hazards.length = 0; rings.length = 0; stamps.length = 0; puddles.length = 0;
   game.state = 'waveclear';
@@ -876,23 +894,8 @@ $('#btnRenew').addEventListener('click', () => {
 });
 
 /** Library Codex: every combo and Masterwork, found or still a mystery. */
-/** Creatures met (Act II): ids `enemy:<type>` in codex.seen (same saved shape, just new ids). */
-const CREATURES = [
-  { id: 'enemy:eel', icon: '🐍', name: 'Ink Eel', how: 'Swims under the water, then surfaces and spits a fan of pages. Only hittable while it is up.', hint: 'Lives in Act II water' },
-  { id: 'enemy:boat', icon: '⛵', name: 'Paper Boat', how: 'Drifts on the water and drops an Overdue Notice on the walkway every few seconds. Fragile.', hint: 'Lives in Act II water' },
-];
 function renderCodex() {
-  const cl = $('#codexCreatures');
-  cl.textContent = '';
-  for (const c of CREATURES) {
-    const has = codex.seen.has(c.id);
-    const li = document.createElement('li'); li.className = has ? 'found' : 'locked';
-    const ic = document.createElement('span'); ic.className = 'icon'; ic.textContent = has ? c.icon : '?';
-    const body = document.createElement('div');
-    const name = document.createElement('strong'); name.textContent = has ? c.name : '???';
-    const how = document.createElement('small'); how.textContent = has ? c.how : c.hint;
-    body.append(name, how); li.append(ic, body); cl.appendChild(li);
-  }
+  renderCodexBooks(codex);
   const specials = UPGRADES.filter((u) => u.kind === 'combo' || u.kind === 'master');
   const found = specials.filter((u) => codex.found.has(u.id)).length;
   $('#codexProgress').textContent = `${found} of ${specials.length} discovered`;
@@ -948,7 +951,7 @@ function die() {
 }
 
 fxBind({ shake });
-Object.assign(sim, { doShhh, critChance, damageEnemy, onBookHit, nearestEnemy, rollOpts, cardsArmed: () => cardsArmed(), hurtPlayer, banner, tickStatus, metrics: () => sm, discover: (id) => { if (!codex.seen.has(id)) { codex.seen.add(id); saveCodex(); } } });
+Object.assign(sim, { spawnBook, critChance, damageEnemy, killEnemy, onBookHit, nearestEnemy, rollOpts, cardsArmed: () => cardsArmed(), hurtPlayer, banner, tickStatus, metrics: () => sm, discover: (id) => { if (!codex.seen.has(id)) { codex.seen.add(id); saveCodex(); } } });
 
 // ======================================================================
 // Update
@@ -968,8 +971,9 @@ function step(dt) {
 
   // A book's mechanic may stop the room (The Western's duel): no new monsters while `holdSpawns`, and nothing of theirs moves while `frozen`.
   const frozen = !!mech.frozen?.(), edt = frozen ? 0 : sdt;
-  if (game.state === 'playing' && !mech.holdSpawns?.()) { updateSpawning(sdt); updateEvent(sdt); }
+  if (game.state === 'playing' && !mech.holdSpawns?.()) { if (!lib.hushed()) updateSpawning(sdt); updateEvent(sdt); }
   if (game.state !== 'dying') updatePlayer(sdt);
+  lib.step(sdt);
   updateFlow(dt);
   if (!frozen) updateEnemies(sdt);
   updateStatusFx(edt);
@@ -985,6 +989,7 @@ function step(dt) {
 
   if (game.state === 'playing') updateGuide(sdt);
   if (game.state === 'playing' && isNoisy()) updateNoise(sdt);
+  pageStep(sdt);
   if (game.state === 'playing' && isSurvive()) { game.surviveT -= sdt; if (game.surviveT <= 0 && mech.canFinish?.() !== false) endSurvive(); }
   else if (game.state === 'playing' && !game.guide && !spawnQueue.length && !telegraphs.length && !enemies.length && !thiefOpen(game.event) && !dropOpen(game.event) && mech.canFinish?.() !== false) waveCleared();
   if (game.state === 'waveclear') { game.clearT -= dt; if (game.clearT <= 0) (game.wingCleared ? showGameOver() : showUpgrades()); }
@@ -1089,7 +1094,7 @@ function updatePlayer(dt) {
   if (pad.fire) firing = true;
   // auto-fire with auto-aim off keeps throwing in the last stick direction, but only once the stick has been deflected this run
   if (settings.autofire && enemies.length && (src !== 'none' || !touch.enabled || touch.aimed)) firing = true;
-  if (game.state !== 'playing' || (mech.throwsOn && !mech.throwsOn())) firing = false;
+  if (game.state !== 'playing' || (mech.throwsOn && !mech.throwsOn()) || lib.hushed()) firing = false;
 
   p.inv = Math.max(0, p.inv - dt);
   // Dash charges recharge one at a time (Caffeine Overdose gives 2).
@@ -1142,7 +1147,7 @@ function updatePlayer(dt) {
   if (stats.lastChapter && game.state === 'playing') { rl.lcT = (rl.lcT || 0) + dt; if (p.hp <= 1) rl.lcLow = (rl.lcLow || 0) + dt; }
   p.nookOn = stats.nook > 0 && nextToShelf(p);
   const rate = stats.fireRate * (stats.cliffhanger && p.hp <= 1 ? 1.5 : 1) * (p.rapidT > 0 ? 2 : 1) * (p.nookOn ? 1 + stats.nook : 1);
-  if (firing && p.fireT <= 0) { p.fireT = 1 / rate; if (!mech.throw?.(p)) fire(); }
+  if (firing && p.fireT <= 0) { p.fireT = 1 / rate; if (!mech.throw?.(p) && !lib.tryThrow(p.aim)) fire(); }
 }
 
 const MAX_BOOKS = 110;
@@ -1171,6 +1176,7 @@ function fire() {
   currentLook = bookLook(game.owned); // perks change how books look (cheap: a few flags per throw)
   p.throws++;
   courierEvent(courier, 'throw', {}, settings.motion);
+  lib.note('threw');
   if (DEBUG) p.lastThrow = { aim: p.aim }; // QA only
   // Trilogy (v1.16.3): the books of one throw fly side by side, parallel to the aim, in a centred row
   // (perpendicular offset), not fanned out. A book whose offset spot is inside a shelf starts on the centre line.
@@ -1346,13 +1352,14 @@ function doShhh() {
   const R = stats.shhhRadius * pw.reach;
   rings.push({ x: p.x, y: p.y, r: 8, max: R, speed: 700, friendly: true, life: 1 });
   for (const e of enemies) {
+    if (e.type === 'boss') BOSSES[e.bossKind]?.shushed?.(e);   // heard anywhere in the room
     const dx = e.x - p.x, dy = e.y - p.y, d = Math.hypot(dx, dy) || 1;
-    if (d < R + e.r) {
+    if (d < R + e.r && !e.rooted) {
       const kb = e.type === 'boss' ? 60 : 420;
       e.vx += (dx / d) * kb; e.vy += (dy / d) * kb;
       e.stun = (e.type === 'boss' ? 0.4 : 1.5) * stats.shhhStun * pw.stun;
       damageEnemy(e, pw.dmg, 0, 0, false, 'shhh');
-    }
+    } else if (e.rooted && d < R + e.r) damageEnemy(e, pw.dmg, 0, 0, false, 'shhh');
   }
   for (let i = hazards.length - 1; i >= 0; i--) {
     const h = hazards[i];
@@ -1362,6 +1369,7 @@ function doShhh() {
     }
   }
   floatText(p.x, p.y - 26, 'SHHH!', '#9be7dc', pw.riot ? 34 : 22, 1);
+  lib.note('shushed');
   sound.play('shhh'); emit(p.x, p.y, 'shhh');
   shake(0.35);
   addLight(p.x, p.y, R * 1.4, 0.5, '#9be7dc');
@@ -1400,6 +1408,7 @@ function damageEnemy(e, dmg, kx, ky, crit, src = 'other', indirect = false) {
   }
   const quiet = isStatusSource(src);   // ink / zap / pop damage is silent and never chains
   if (e.type === 'boss') dmg *= statusDamageMult(e, false);   // chilled bosses take +50%
+  if (e.dmgMult !== undefined) dmg *= e.dmgMult;   // a boss's weak (or hard) moment: a stranded eel, a sleeping editor
   addDealt(rl, src, dmg < e.hp ? dmg : e.hp);   // effective damage: overkill is not counted
   if (e.type === 'boss') { const b = rl.bossDealt || (rl.bossDealt = {}); b[src] = (b[src] || 0) + Math.min(dmg, e.hp); }   // balance bot: boss damage by source
   e.hp -= dmg;
@@ -1428,13 +1437,14 @@ function damageEnemy(e, dmg, kx, ky, crit, src = 'other', indirect = false) {
     game.lastBossStop = game.time;
     game.freeze = Math.max(game.freeze, 0.012);
   }
-  if (e.hp <= 0) killEnemy(e, src);
+  if (e.hp <= 0 && !(e.type === 'boss' && BOSSES[e.bossKind]?.fall?.(e, src))) killEnemy(e, src);
   return false;
 }
 
 function killEnemy(e, src = 'other') {
   e.dead = true;
   mech.kill?.(e, src); emit(e.x, e.y, 'kill');
+  if (src !== 'cleanup') lib.killed(e);
   sm.kills++; if (isStatusSource(src)) { sm.statusKillsSec++; if (src === 'ink') sm.inkKills++; }
   if (e.type === 'boss') rl.bossKills.push(Math.round(game.waveT * 10) / 10);   // run log: seconds from room start to boss kill
   if (isNoisy() && src !== 'cleanup' && src !== 'duel') onKill(game.noise, killCost(e), { elite: !!e.elite });
@@ -1544,6 +1554,7 @@ function hurtPlayer(sx, sy, src = 'other', elite = false) {
   p.vx += (dx / d) * 380; p.vy += (dy / d) * 380;
   shake(0.6); game.flash = 0.5; game.freeze = 0.06;   // v1.31.0: 60 ms freeze (was 70) + the courier's flinch
   courierEvent(courier, 'hurt', { aim: p.aim }, settings.motion);
+  lib.note('hurt');
   sound.play('hurt');
   burst(p.x, p.y, 18, ['#ff6b6b', '#fff'], 200, 0.5);
   if (p.hp <= 0 && p.revives > 0) {
@@ -1871,13 +1882,13 @@ requestAnimationFrame(frame);
 // Test hooks (only with ?debug) — used by the automated Playwright smoke test.
 if (DEBUG) {
   window.__overdue = {
-    game, get bg() { return bg; }, get arena() { return arena; }, get tester() { return tester; }, get cats() { return cats; }, grid: () => `${COLS}x${ROWS}`, get player() { return player; }, get rings() { return rings; }, get stamps() { return stamps; }, stampR: STAMP.r, get puddles() { return puddles; }, puddleR: PUDDLE.r, tethers: () => enemies.filter((e) => e.lead && tethered(e)).map((e) => ({ e, ax: e.x, ay: e.y, bx: e.mate.x, by: e.mate.y })), HARDBACK, TETHER, damageEnemy, counts: () => ({ books: books.length, hazards: hazards.length, rings: rings.length, particles: particles.length, texts: texts.length, flashes: flashes.length, enemies: enemies.length }), get stats() { return stats; }, ghostStat, enemies, get content() { return content; },
+    lib: lib.debug, game, get bg() { return bg; }, get arena() { return arena; }, get tester() { return tester; }, get cats() { return cats; }, grid: () => `${COLS}x${ROWS}`, get player() { return player; }, get rings() { return rings; }, get stamps() { return stamps; }, stampR: STAMP.r, get puddles() { return puddles; }, puddleR: PUDDLE.r, tethers: () => enemies.filter((e) => e.lead && tethered(e)).map((e) => ({ e, ax: e.x, ay: e.y, bx: e.mate.x, by: e.mate.y })), HARDBACK, TETHER, damageEnemy, counts: () => ({ books: books.length, hazards: hazards.length, rings: rings.length, particles: particles.length, texts: texts.length, flashes: flashes.length, enemies: enemies.length }), get stats() { return stats; }, ghostStat, enemies, get content() { return content; },
     fire, damageEnemy, orbiterPositions, consts: { STORY_ENEMY_SCALE, ORBIT_RADIUS, ORBIT_RING, ORBIT_SCALE, BOSS_TRANS, MARGIN_SIDE },   // QA only (v1.15.1 look & feel checks)
     get waterHunt() { return waterHunt; }, shhhReady, doShhh, get noisy() { return isNoisy(); }, noiseMeterShown, materialise, makeEnemy, freeze: (on) => { debugFreeze = !!on; }, startRun: (m, w) => startRun(m, w, { noGuide: true }), startWave, get guide() { return game.guide; }, tipsSeen: () => tips.seen.slice(), setSurviveT: (t) => { game.surviveT = t; }, killAll: () => { for (const e of [...enemies]) killEnemy(e, 'cleanup'); spawnQueue.length = 0; telegraphs.length = 0; },
     get progress() { return progress; }, setFines: (n) => { setProgress({ ...progress, fines: n }); saveProgress(); renderFineBadges(); },
-    unlockAll: () => { setProgress({ ...progress, unlocked: WINGS.length }); saveProgress(); },
+    unlockAll: () => { setProgress(unlockEverything(progress)); saveProgress(); },
 
-    useMechanic: (hooks) => { addMechanic('qa', hooks); qaMechanic = 'qa'; }, setTide: (t) => { game.tideT = t; game.tidePh = tidePhase(t).phase; },   // QA: jump to a point of the tide cycle (v1.30.0)
+    noiseTide: tideState, inkEscape, useMechanic: (hooks) => { addMechanic('qa', hooks); qaMechanic = 'qa'; }, setTide: (t) => { game.tideT = t; game.tidePh = tidePhase(t).phase; },   // QA: jump to a point of the tide cycle (v1.30.0)
     get vineRoom() { return vineRoom(); },   // book 5: the vines (balance bot, QA)
     get gearRoom() { return gearRoom(); },   // book 6: the gears
     get duel() { return duelRoom(); },   // book 4: the duel and the monsters (balance bot, QA)
@@ -1886,7 +1897,7 @@ if (DEBUG) {
     grant: (id) => { if (!game.owned[id] || byId(id).kind !== 'master') take(byId(id)); },   // a Masterwork already granted by its 3/3 is not applied twice
     get statusMetrics() { return sm; }, get look() { return lookLead; }, zaps, statusSprite, get runCounters() { return rl; }, get lastRun() { return game.lastRun; }, ui: () => ({ uiK, viewScale, dpr, W, H, UW, UH }),
     showCards: (ids) => renderCards(ids.map(byId)),
-    showHealPick, waveCleared, forceEvent, pickupsList: () => pickups, get event() { return game.event; },
+    showHealPick, waveCleared, forceEvent, pickupsList: () => pickups, get page() { return pageSpot(); }, get event() { return game.event; },
     showFreePerk: (id, label) => { queueFreePerk(byId(id), label); flushFreePerks(); }, showUpgrades, showDoors, nextRoom, texts, get cursedOffer() { return game.cursedOffer; }, takeCursed: (take) => { cardsArmedAt = 0; resolveCursedOffer(take); }, get rareId() { return game.rareId; }, get door() { return game.door; },
     // isSolid = what WALKERS can't enter (shelves + Act II water): bot steering and QA
     // ---- balance bot (scripts/balance.mjs): drives the sim headless, faster than real time ----

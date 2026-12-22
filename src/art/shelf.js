@@ -8,8 +8,9 @@
 //     model = { fines, books: [{ id, state: 'done' | 'open' | 'locked' | 'soon', done, total }] x7 in BOOKS order, cont: { chapter, name }, msg, sel }
 //     msg replaces "Pick a book" (why a book is locked); sel = index of the pressed book (it lifts). Hit ids: 'back', 'go', 'b0'..'b6'.
 //   layoutBook(W, H, safe, nLost)  -> rects       drawOpenBook(ctx, W, H, book, env)       bookHits(L, book)
-//     book = { id, rule?, fines, chapters: [{ id, name, state: 'cleared' | 'new' | 'locked' }] x5, lost: [{ id, name, found }], sel: 'c2' | 'l0' }
-//     env.open 0..1 = the opening (cover comes forward, then the spread opens); draw the shelf first while it is < 1; OPEN_S seconds. Hit ids: 'back', 'start', 'c0'.., 'l0'.. (found only).
+//     book = { id, rule?, fines, chapters: [{ id, name, state: 'cleared' | 'new' | 'locked', best? }] x5, lost: [{ id, name, found }], sel: 'c2' | 'l0', hint? }
+//     best = 'Room 4/7'; hint = two short lines shown instead of the lost-chapter heading and count.
+//     env.open 0..1 = the opening (cover comes forward, then the spread opens); draw the shelf first while it is < 1; OPEN_S seconds. Hit ids: 'back', 'start', 'c0'.., 'l0'...
 //   drawSpine(g, id, w, h, state, done, total)   drawCover(g, id, w, h)   drawPicture(g, id, w, h)   drawEmblem(g, id, x, y, size)     top-left at the origin (emblem: centre)
 //     ids: books in BOOKS, pictures = wing ids of src/story.js. Books 3-7 have a spine only: registerArt(bookId, { cover(g, w, h), pictures: { id: fn(g) in 120 x 80 } }).
 //   drawTornPage(ctx, x, y, env)      the floor pickup, about 32 x 38 world px (glow 64); a coin is 18
@@ -23,32 +24,27 @@
 // COST: each screen is painted once into a cached layer per state (key = everything that shows). A frame is then 1 drawImage plus 2 small sparkles per finished book (3 on the notice).
 // The torn page is 2 drawImage + 2 sparkle fills. No image files, no filters, no shadowBlur, no network, no storage.
 
+import { BOOKS as LIST, isBuilt } from '../books.js';
+import { WINGS } from '../story.js';
 import { TAU, INK, GOLD, light, dark, tEll, tBox, tPoly, toon, fillEll, stroke, eyeWhite } from '../toon.js';
 
 export const FONT = 'ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", Nunito, system-ui, sans-serif';
 const CREAM = '#f3ead2', PAPER = '#fff4d8', PAPER2 = '#f0dfb6', BROWN = '#2a1a14', SOFT = '#5b4335', TEAL = '#2bb3a3', TEALINK = '#081f1c';
 export const OPEN_S = 0.5, LOST_S = 2.6;
 
-/** Books in shelf order. h = spine height share; lines = the short spine title (the full name is on the cover and the open book). */
-export const BOOKS = [
-  { id: 'nightshift', name: 'The Night Shift', lines: ['The Night', 'Shift'], color: '#2f6fc0', h: 0.93, rule: 'Louder pays more, and wakes more.' },
-  { id: 'sunken', name: 'The Sunken Stacks', lines: ['The Sunken', 'Stacks'], color: '#1f9a8c', h: 1, rule: 'The tide rises. Loud raises it faster.' },
-  { id: 'horror', name: 'The Horror', lines: ['The', 'Horror'], color: '#6a4fb0', h: 0.89, rule: '' },
-  { id: 'western', name: 'The Western', lines: ['The', 'Western'], color: '#c98a45', h: 0.97, rule: '' },
-  { id: 'conservatory', name: 'The Overgrown Conservatory', lines: ['The', 'Conservatory'], color: '#4f9a45', h: 0.99, rule: '' },
-  { id: 'clockwork', name: 'The Clockwork Archive', lines: ['The', 'Clockwork'], color: '#b08a2c', h: 0.93, rule: '' },
-  { id: 'unwritten', name: 'The Unwritten', lines: ['The', 'Unwritten'], color: '#e9e0c8', h: 0.94, rule: '' },
-];
+/** The books in shelf order, as drawn: names, rules and colours come from src/books.js. h = spine height share; lines = the short
+ *  spine title (the full name is on the cover and the open book). */
+const LOOK = { nightshift: [['The Night', 'Shift'], 0.93], sunken: [['The Sunken', 'Stacks'], 1], horror: [['The', 'Horror'], 0.89], western: [['The', 'Western'], 0.97],
+  conservatory: [['The', 'Conservatory'], 0.99], clockwork: [['The', 'Clockwork'], 0.93], unwritten: [['The', 'Unwritten'], 0.94] };
+export const BOOKS = LIST.map((b) => ({ id: b.id, name: b.name, rule: b.rule, color: b.spine, lines: LOOK[b.id][0], h: LOOK[b.id][1] }));
 export const bookOf = (id) => BOOKS.find((b) => b.id === id) || BOOKS[0];
 export const SPINE_STATES = ['done', 'open', 'locked', 'soon'];
 export const ROW_STATES = ['cleared', 'new', 'locked'];
-/** Chapters and lost chapters of the two finished books (wing ids and names from src/story.js, mostly without the leading "The"). */
-export const CHAPTERS = {
-  nightshift: { chapters: [['frontdesk', 'Front Desk'], ['children', "Children's Wing"], ['reference', 'Reference Section'], ['studyhall', 'Study Hall'], ['restricted', 'Restricted Section']],
-    lost: [['periodicals', 'Periodicals'], ['stacks', 'The Stacks'], ['archive', 'Archive'], ['vault', 'Rare Books Vault'], ['maproom', 'Map Room']] },
-  sunken: { chapters: [['flooded', 'Flooded Stacks'], ['tidepools', 'Tide Pools'], ['harbour', 'Lantern Harbour'], ['floodgates', 'Floodgates'], ['wreck', 'The Wreck']],
-    lost: [['cistern', 'Cistern'], ['drydock', 'Dry Dock'], ['reservoir', 'Reservoir']] },
-};
+/** Chapters and lost chapters of the built books, as [picture id, name]: lists from src/books.js, wings from src/story.js. */
+export const CHAPTERS = Object.fromEntries(LIST.filter((b) => isBuilt(b)).map((b) => {
+  const rows = (wings) => wings.map((w) => [WINGS[w - 1].id, WINGS[w - 1].name]);
+  return [b.id, { chapters: rows(b.main), lost: rows(b.lost) }];
+}));
 export const NOTICE = {
   title: 'Overdue 2.0', sub: 'The library has grown.', button: 'To the bookshelf',
   lines: [['Seven books', 'Story mode is now a shelf of books, five chapters each.'], ['Noise', 'Louder rooms pay more, and wake more.'], ['Librarians', 'Find them in the books, then play as them.']],
@@ -397,7 +393,7 @@ export function shelfHits(L, model) {
   const say = { done: 'finished', open: 'open', locked: 'locked', soon: 'coming later' };
   return [{ id: 'back', label: 'Title', ...L.back }, ...model.books.map((b, i) => ({ id: `b${i}`, label: `${b.state === 'soon' ? 'A later book' : bookOf(b.id).name}, ${say[b.state]}${b.state === 'open' ? `, ${b.done} of ${b.total} chapters` : ''}`, ...L.spines[i] })), { id: 'go', label: contLabel(model.cont), ...L.go }];
 }
-const contLabel = (c) => (c ? `Continue: chapter ${c.chapter}, ${c.name}` : 'Start a new shift');
+const contLabel = (c) => (c ? `Continue: ${c.chapter ? `chapter ${c.chapter}, ` : ''}${c.name}` : 'Start a new shift');
 const drawHeader = (g, L, back, fines) => {
   button(g, L.back, back, '#6b4636', CREAM, 17);
   txt(g, String(fines ?? 0), L.fines.x, L.fines.y + 7, 20, GOLD, { a: 'right', w: 800, ol: 4 });
@@ -476,10 +472,10 @@ export function layoutBook(W, H, safe, nLost = 5) {
 }
 const locksWhy = (book) => { const i = book.chapters.findIndex((c) => c.state === 'locked'); return i > 0 ? `Clear chapter ${i} first` : 'Locked'; };
 const selOf = (book) => { const i = +String(book.sel || 'c0').slice(1); return String(book.sel)[0] === 'l' ? book.lost[i] && { ...book.lost[i], state: book.lost[i].found ? 'new' : 'locked' } : book.chapters[i]; };
-const startLabel = (book) => { const c = selOf(book) || book.chapters[0]; return c.state === 'locked' ? locksWhy(book) : `Start: ${c.name}`; };
+const startLabel = (book) => { const c = selOf(book) || book.chapters[0]; return c.state === 'locked' ? (String(book.sel)[0] === 'l' ? 'Not found yet' : locksWhy(book)) : `Start: ${c.name}`; };
 export function bookHits(L, book) {
   const say = { cleared: 'cleared', new: 'new', locked: 'locked' };
-  return [{ id: 'back', label: 'Shelf', ...L.back }, ...book.lost.flatMap((l, i) => (l.found ? [{ id: `l${i}`, label: `Lost chapter ${l.name}, found`, ...L.lost[i] }] : [])),
+  return [{ id: 'back', label: 'Shelf', ...L.back }, ...book.lost.map((l, i) => ({ id: `l${i}`, label: l.found ? `Lost chapter ${l.name}, found` : 'A lost chapter, not found yet', ...L.lost[i] })),
     { id: 'start', label: startLabel(book), ...L.start }, ...book.chapters.map((c, i) => ({ id: `c${i}`, label: `Chapter ${i + 1}, ${c.name}, ${say[c.state]}`, x: L.rows[i].x, y: L.rows[i].y - L.gap / 2, w: L.rows[i].w, h: L.rows[i].h + L.gap }))];
 }
 function spread(g, L, color) {   // cover board, page edges, two curved pages
@@ -493,16 +489,17 @@ function lostSquare(g, r, l, on) {
   if (l.found) {
     g.save(); g.beginPath(); tornPath(g, x, y, w, h); g.clip(); g.fillStyle = PAPER; g.fillRect(x, y, w, h); g.translate(x + 3, y + 3); drawPicture(g, l.id, w - 6, h * 0.8); g.restore();
     g.beginPath(); tornPath(g, x, y, w, h); g.strokeStyle = on ? TEAL : INK; g.lineWidth = on ? 6 : 2.8; g.stroke(); if (on) { g.strokeStyle = INK; g.lineWidth = 2; g.stroke(); } tick(g, x + w - 7, y + 7, 7.5);
-  } else { g.beginPath(); tornPath(g, x, y, w, h); g.fillStyle = 'rgba(160,120,60,0.14)'; g.fill(); g.setLineDash([5, 4]); g.strokeStyle = '#8a7150'; g.lineWidth = 2.6; g.stroke(); g.setLineDash([]); txt(g, '?', x + w / 2, y + h * 0.64, h * 0.48, '#7a6040', { a: 'center', w: 800 }); }
+  } else { g.beginPath(); tornPath(g, x, y, w, h); g.fillStyle = 'rgba(160,120,60,0.14)'; g.fill(); g.setLineDash([5, 4]); g.strokeStyle = '#8a7150'; g.lineWidth = 2.6; g.stroke(); g.setLineDash([]); txt(g, '?', x + w / 2, y + h * 0.64, h * 0.48, '#7a6040', { a: 'center', w: 800 }); if (on) { g.beginPath(); tornPath(g, x, y, w, h); g.strokeStyle = INK; g.lineWidth = 3; g.stroke(); } }
 }
 function chapterRow(g, r, i, c, on, color) {
   const { x, y, w, h } = r, lock = c.state === 'locked', fs = Math.min(27, Math.max(15.5, h * 0.36)), z = Math.min(1.45, Math.max(1, h / 54)), th = h - 8, tw = Math.min(th * 1.5, w * 0.3), base = on ? color : lock ? '#e0cfa6' : PAPER2, pale = on && color === '#e9e0c8';
   slab(g, x, y, w, h, 10, base, on ? 3.6 : 2); if (!on) { rrect(g, x, y, w, h, 10); g.strokeStyle = lock ? '#a08a68' : '#7a6040'; g.lineWidth = 2; g.stroke(); }
   framed(g, c.id, x + 5, y + 3.4, tw, th, 7, 2.2);
   if (lock) { g.save(); rrect(g, x + 5, y + 3.4, tw, th, 7); g.clip(); g.fillStyle = 'rgba(58,40,33,0.72)'; g.fillRect(x, y, tw + 10, h); g.restore(); padlock(g, x + 5 + tw / 2, y + h / 2 - th * 0.06, th * 0.62); }
-  const tag = (c.state === 'cleared' ? 30 : c.state === 'new' ? 54 : 58) * z, tx = x + tw + 15;
+  const tag = (c.state === 'cleared' ? 30 : c.state === 'new' ? (c.best ? 74 : 54) : 68) * z, tx = x + tw + 15;
   txt(g, `${i + 1}. ${c.name}`, tx, y + h / 2 + fs * 0.34, fs, on && !pale ? '#fff' : lock ? '#6f5a3e' : BROWN, { w: 800, max: x + w - tag - tx - 4, ol: on && !pale ? 3.6 : 0 });
   if (c.state === 'cleared') tick(g, x + w - 20 * z, y + h / 2 - 1, 11 * z);
+  else if (c.state === 'new' && c.best) txt(g, c.best, x + w - 10, y + h / 2 + 5, 14 * z, on && !pale ? '#fff' : BROWN, { a: 'right', w: 800, ol: on && !pale ? 3 : 0 });
   else if (c.state === 'new') { slab(g, x + w - 54 * z, y + h / 2 - 13 * z, 46 * z, 24 * z, 8, GOLD, 2.4); txt(g, 'New', x + w - 31 * z, y + h / 2 + 4 * z, 14.5 * z, INK, { a: 'center', w: 800 }); }
   else txt(g, 'Locked', x + w - 11, y + h / 2 + 5, 14 * z, '#6f5a3e', { a: 'right', w: 700 });
   if (on) { const m = y + h / 2; tPoly(g, [[x - 7, m - 9], [x + 5, m], [x - 7, m + 9]], GOLD, undefined, 3.4); }
@@ -513,11 +510,13 @@ function bookScene(g, W, H, L, m) {
   const ts = Math.min(1.5, u), fs = txt(g, b.name, q.x, L.titleY, 30 * ts, BROWN, { w: 800, max: q.w }), rs = Math.max(15, 18.5 * Math.min(1.3, u));
   const lines = wrap(g, m.rule ?? b.rule, rs, 600, q.w); let y = L.titleY + rs * 0.35 + fs * 0.42;
   for (const s of lines) { txt(g, s, q.x, (y += rs * 0.82), rs, SOFT, { w: 600 }); y += rs * 0.36; }
+  const limit = (L.lost.length ? L.lostY : L.start.y) - L.fs - 4;   // the note is left out where the page has no room (small phones)
+  if (m.note && y + L.fs * 1.25 <= limit) txt(g, m.note, q.x, (y += L.fs * 1.25), L.fs, SOFT, { w: 800, max: q.w });
   const top = y + 4 * u, room = L.lostY - 15 * u - top, c = selOf(m) || m.chapters[0];
   if (room > 90) framed(g, c.id, q.x, top + 8, q.w, room - 22, 10, 4);   // iPad: the selected chapter's picture fills the page
   if (L.lost.length) {
-    txt(g, 'Lost chapters', q.x, L.lostY, L.fs + 1, SOFT, { w: 800 }); m.lost.forEach((l, i) => lostSquare(g, L.lost[i], l, m.sel === `l${i}`));
-    txt(g, `${m.lost.filter((l) => l.found).length} of ${m.lost.length} torn pages found`, q.x, L.foundY, L.fs, SOFT, { w: 600, max: q.w });
+    txt(g, m.hint ? m.hint[0] : 'Lost chapters', q.x, L.lostY, L.fs + 1, SOFT, { w: 800, max: q.w }); m.lost.forEach((l, i) => lostSquare(g, L.lost[i], l, m.sel === `l${i}`));
+    txt(g, m.hint ? m.hint[1] : `${m.lost.filter((l) => l.found).length} of ${m.lost.length} torn pages found`, q.x, L.foundY, L.fs, SOFT, { w: 600, max: q.w });
   }
   const off = c.state === 'locked'; button(g, L.start, startLabel(m), off ? '#b9a684' : TEAL, off ? '#4a3a2a' : TEALINK, 18 * Math.min(1.25, Math.max(0.92, u)));
   m.chapters.forEach((ch, i) => chapterRow(g, L.rows[i], i, ch, m.sel === `c${i}`, b.color));
@@ -559,10 +558,10 @@ export function drawTornPage(ctx, x, y, env = {}) {
 function lostPanel(ctx, x, y, w, h, o, k) {
   const c = pic(`lost|${o.id}|${o.name}|${o.found}|${o.total}`, w, h, 12, (g) => {
     slab(g, 0, 0, w, h, 14, '#12463f', 3.4); rrect(g, 5, 5, w - 10, h - 10, 10); g.strokeStyle = `rgba(${HALO},0.8)`; g.lineWidth = 2; g.stroke();
-    const px = h * 1.02, fs = Math.min(h * 0.25, 26), mw = w - px - 14; txt(g, 'Lost chapter found', px, h * 0.31, fs * 0.92, '#9be7dc', { w: 800, max: mw });
-    txt(g, o.name, px, h * 0.6, fs * 1.3, '#fff', { w: 800, max: mw, ol: 4 });
-    const n = o.total, d = Math.min(h * 0.16, mw / (n * 1.4 + 6)); for (let i = 0; i < n; i++) { const cx = px + d * 0.5 + i * d * 1.4; g.beginPath(); g.rect(cx - d * 0.45, h * 0.72, d * 0.9, d * 1.02); g.fillStyle = i < o.found ? GOLD : 'rgba(255,255,255,0.12)'; g.fill(); g.strokeStyle = i < o.found ? INK : '#9be7dc'; g.lineWidth = 1.8; g.stroke(); }
-    txt(g, `${o.found} of ${n} torn pages`, px + n * d * 1.4 + 6, h * 0.72 + d * 0.86, fs * 0.78, CREAM, { w: 600, max: mw - n * d * 1.4 - 8 });
+    const px = h * 1.02, fs = Math.min(h * 0.25, 26), mw = w - px - 14; txt(g, 'Lost chapter found', px, h * 0.35, fs * 0.88, '#9be7dc', { w: 800, max: mw });
+    txt(g, o.name, px, h * 0.64, fs * 1.25, '#fff', { w: 800, max: mw, ol: 4 });
+    const n = o.total, d = Math.min(h * 0.16, mw / (n * 1.4 + 6)); for (let i = 0; i < n; i++) { const cx = px + d * 0.5 + i * d * 1.4; g.beginPath(); g.rect(cx - d * 0.45, h * 0.74, d * 0.9, d * 1.02); g.fillStyle = i < o.found ? GOLD : 'rgba(255,255,255,0.12)'; g.fill(); g.strokeStyle = i < o.found ? INK : '#9be7dc'; g.lineWidth = 1.8; g.stroke(); }
+    txt(g, `${o.found} of ${n} torn pages`, px + n * d * 1.4 + 6, h * 0.74 + d * 0.86, fs * 0.78, CREAM, { w: 600, max: mw - n * d * 1.4 - 8 });
   });
   blit(ctx, c, x, y);
   const pg = pic(`lostpg|${o.id}`, h * 0.78, h * 0.86, 6, (g) => { const W = h * 0.78, H = h * 0.86; g.beginPath(); tornPath(g, 0, 0, W, H); g.fillStyle = '#fffbe9'; g.fill(); g.save(); g.clip(); g.translate(W * 0.07, W * 0.07); drawPicture(g, o.id, W * 0.86, H * 0.74); g.restore(); g.beginPath(); tornPath(g, 0, 0, W, H); g.strokeStyle = INK; g.lineWidth = 3; g.stroke(); });

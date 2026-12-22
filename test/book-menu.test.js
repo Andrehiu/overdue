@@ -1,0 +1,62 @@
+// What the story menus show (src/book-menu.js): shelf states, the open book, hints, "next chapter" and labels. Pure, no DOM.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+const M = await import('../src/book-menu.js');
+const { normalizeProgress } = await import('../src/meta.js');
+const { BOOKS } = await import('../src/books.js');
+const { hintFor, hintLines } = await import('../src/torn-pages.js');
+
+const P = (o) => normalizeProgress(o);
+const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+
+test('shelf: a new save, a finished first book, and books that are not built', () => {
+  const fresh = M.shelfModel(P({}));
+  assert.deepEqual(fresh.books.map((b) => b.state), ['open', 'locked', 'locked', 'locked', 'locked', 'locked', 'soon']);
+  assert.deepEqual(fresh.cont, { chapter: 1, name: 'Front Desk' });
+  const p = P({ cleared: range(1, 10), unlocked: 11 }), m = M.shelfModel(p);
+  assert.deepEqual(m.books.slice(0, 2).map((b) => [b.state, b.done, b.total]), [['done', 5, 5], ['open', 0, 5]]);
+  assert.equal(M.lockedWhy(P({}), 'sunken'), 'Finish The Night Shift to open');
+  assert.equal(M.lockedWhy(P({}), 'horror'), 'Finish The Sunken Stacks to open');
+  assert.equal(M.lockedWhy(P({}), 'unwritten'), 'Coming later');
+  assert.equal(M.shelfModel(P({}), { tester: true }).books[1].state, 'open');
+});
+
+test('open book: rows, best result, lost chapters and the starting selection', () => {
+  const p = P({ unlocked: 1, cleared: [1], best: { 1: 7, 2: 4 }, books: { opened: 1 } });
+  assert.equal(M.selFor(p, 'nightshift'), 'c1');
+  const b = M.bookModel(p, 'nightshift', 'c1');
+  assert.deepEqual(b.chapters.map((c) => c.state), ['cleared', 'new', 'locked', 'locked', 'locked']);
+  assert.equal(b.chapters[1].best, 'Room 4/7'); assert.equal(b.chapters[0].best, undefined);
+  assert.equal(b.lost.every((l) => !l.found), true); assert.equal(b.hint, undefined);
+  assert.deepEqual(M.bookModel(p, 'nightshift', 'l1').hint, ['Hidden in chapter 2.', 'Stay quiet for 12 s there.']);
+  assert.equal(M.selFor(P({ cleared: range(1, 10) }), 'nightshift'), 'c4', 'a finished book offers its last chapter');
+  assert.equal(M.selFor(p, 'nightshift', 1), 'c0', 'a named wing wins');
+});
+
+test('every lost chapter has a hint', () => {
+  for (const b of BOOKS) for (const w of b.lost) { assert.ok(hintFor(w), `wing ${w}`); assert.equal(hintLines(w).length, 2, `wing ${w}`); }
+  assert.equal(hintFor(1), ''); assert.equal(hintLines(1), null);
+});
+
+test('next chapter: along the book, into the next book, and nothing after the last one built', () => {
+  const after = (cleared) => P({ cleared, books: { opened: 1 } });
+  assert.equal(M.nextUp(after([1]), 1), 2);
+  assert.equal(M.nextUp(after([1, 2, 4, 7, 10]), 10), 11);
+  assert.equal(M.nextUp(P({ cleared: range(1, 18) }), 18), 19);
+  assert.equal(M.nextUp(P({ cleared: range(1, 38) }), 38), null);
+  assert.equal(M.nextUp(P({ cleared: [1, 2, 3], books: { opened: 4 } }), 3), 4, 'from a lost chapter: the next main one');
+});
+
+test('labels, Continue and the lost-chapter news', () => {
+  assert.equal(M.placeName(4), 'The Night Shift · Chapter 3');
+  assert.equal(M.placeName(12), 'The Sunken Stacks · Lost chapter');
+  assert.equal(M.contInfo(P({})).wing, 1);
+  assert.deepEqual(M.lostNews(P({}), 3), { id: 'periodicals', name: 'Periodicals', found: 1, total: 5 });
+});
+
+test('the open book names the selected chapter\'s Editions, only when it has any', () => {
+  const p = P({ cleared: range(1, 3) });
+  assert.equal(M.bookModel(p, 'nightshift', 'c0').note, undefined, 'the tutorial chapter has none');
+  assert.equal(M.bookModel(p, 'nightshift', 'c1').note, "Editions: Annotated");
+  assert.equal(M.bookModel(P({}), 'nightshift', 'l0').note, undefined, 'an unfound lost chapter gives nothing away');
+});
