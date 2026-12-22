@@ -15,8 +15,9 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | Add or change a story wing | `src/story.js` `WINGS` (enemy mix, density, floor, rug) |
 | Add or reprice a Renovation | `src/meta.js` `RENOVATIONS` (+ `runBonuses()` if it is not a stat) |
 | Endless wave pacing | `src/waves.js` `ENEMY_TYPES`, `waveBudget()`, `composeWave()` |
-| New enemy type | `src/waves.js` `ENEMY_TYPES` → `main.js` `DEF`, `updateEnemies()` switch, `killEnemy()` colours · `src/render.js` `drawEnemy()` |
-| Boss behaviour | `main.js` `bossAI()` (tiers come from `difficulty().bossTier`) |
+| New enemy type | its own file with one `addMonster()` (`src/monsters.js`), imported by `src/enemies.js`; today's types: `src/enemies.js` `DEF` + `STEPS` |
+| Boss behaviour | `src/bosses.js` `addBoss()`, `bossAI()` (tiers come from `difficulty().bossTier`) |
+| A book's mechanic | `src/mechanics.js` (the hooks) · example: `src/mechanic-tide.js`; a wing picks it with `mechanic:` |
 | Player feel (move, dash, fire) | `main.js` `updatePlayer()`, `fire()`, `spawnBook()` |
 | A menu / screen | `index.html` `<section id=…>` + `src/screens.js` `SCREENS`, the `data-act` click handler, `render*()` for that screen · CSS in `src/game.css` (scope tokens to the component) |
 | HUD, drawing, lighting | `src/render.js` `drawHUD()`, `render()`, `buildBackground()`, `renderLights()` |
@@ -38,7 +39,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/backup.js` | 68 | Save backup code (v1.13.1): all player data as one short text code you can copy and paste on another phone. |
 | `src/banner.js` | 10 | Banner timing (v1.21.2). Pure, so the durations are unit-tested. |
 | `src/book-progress.js` | 88 | What a save has open under the books (pure, no DOM, unit-tested). It adds ONE optional field, `books`, inside |
-| `src/books.js` | 48 | The seven books of story mode: which wings belong to which book, in order. Pure data + helpers (no DOM), unit-tested. |
+| `src/books.js` | 50 | The seven books of story mode: which wings belong to which book, in order. Pure data + helpers (no DOM), unit-tested. |
 | `src/bosses.js` | 131 | Bosses: creation and AI. Moved out of main.js unchanged. A new boss is one addBoss() call (src/monsters.js) from its own file |
 | `src/catalogue.js` | 140 | Built-in book catalogue: the titles you throw and the authors bosses are named after. |
 | `src/chapters.js` | 18 | What a book's chapters (wings) are made of, by book id. Pure data (no imports), read through chapterFor(wing) in story.js. |
@@ -88,6 +89,13 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/version.js` | 22 | Which build of the game is running. The build script injects the real values |
 | `src/water-enemies.js` | 166 | Act II water enemies (v1.16.0 part B): Ink Eel and Paper Boat. Pure rules (no DOM), unit-tested in test/water-enemies.test.js. |
 | `src/waves.js` | 79 | Budget-based wave composer. Pure + seeded => every run with the same seed plays the same waves. |
+| `src/art/horror.js` | 720 | The Horror (book 3) art: The Quiet One, Squeaker, Long Arm, Whisperer, Mort Script, footprints, lamp flicker, theme, cover, spine, chapters. |
+| `src/art/librarians.js` | 527 | Two new librarians (art-librarians-1): the Cat and the Janitor, their rescue poses, and the "Who works tonight?" screen. |
+| `src/art/looks.js` | 317 | Build looks (art-looks-1): what an Ink, Zap or Crit build looks like. Drawing only: no state, no timers, no particles, no Math.random. |
+| `src/art/night-editor.js` | 336 | The Night Editor (art for v2.0.0): the boss of The Night Shift, a huge owl editor who sleeps at the desk. Drawing only, no game rules. |
+| `src/art/shelf.js` | 640 | The bookshelf (art for v2.0.0): the story menu, the open book, torn pages and the "Overdue 2.0" notice. Drawing and layout only, no game rules. |
+| `src/art/sunken.js` | 683 | The Sunken Stacks (book 2) art: Old Inkmaw, the tide and its gauge, and the coin, eel and boat in the toon look. |
+| `src/art/western.js` | 879 | The Western (book 4) art: The Fastest Pen, the Gunslinger, Tumblepage, Rattlespine, Dust Jacket, Paper Vulture, the bell, the duel, theme, cover, spine, chapters. |
 | `test/act2.test.js` | 130 | Act II foundation (v1.16.0): water layouts, themes, wings 11-12, tester-safe progress. Pure rules, no DOM. |
 | `test/art-horror.test.js` | 90 | The Horror art (src/art/horror.js): every draw function runs for every state on a stub canvas, colours keep to the enemy hues, and the per-frame cost stays small. |
 | `test/art-librarians.test.js` | 112 | The Cat and the Janitor (src/art/librarians.js): every draw function in every state on a stub canvas, the player's colours only, floor contrast, cost, and the choice screen. |
@@ -137,7 +145,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `scripts/qa/run.mjs` | 2735 | OVERDUE! QA suite: `npm run qa` (full) or `npm run qa -- --ci` (relaxed perf thresholds for slow CI runners). |
 | `scripts/build.mjs` | 50 | Bundles the game into ONE self-contained HTML file (dist/overdue.html) plus dist/version.json. |
 | `scripts/serve.mjs` | 20 | Zero-dependency static server for local play: `npm run dev` then open http://localhost:5173 |
-| `scripts/codemap.mjs` | 114 | Generates CODEMAP.md: a token-cheap index of the code, so a session (person or AI) can jump straight |
+| `scripts/codemap.mjs` | 116 | Generates CODEMAP.md: a token-cheap index of the code, so a session (person or AI) can jump straight |
 
 ## index.html
 
@@ -173,7 +181,7 @@ obj:14 · wingList:15 · idList:16 · whole:17 · clearedOf:18 · oldOpened:21 �
 
 ## src/books.js
 
-setBuiltWings:6 · BOOKS:7 · NEW_TIERS:17 · bookById:25 · wingsOf:26 · isBuilt:28 · bookOf:29 · isLost:30 · chapterOf:32 · nextChapter:38 · tierOf:47
+setBuiltWings:7 · spine:8 · BOOKS:9 · NEW_TIERS:19 · bookById:27 · wingsOf:28 · isBuilt:30 · bookOf:31 · isLost:32 · chapterOf:34 · nextChapter:40 · tierOf:49
 
 ## src/bosses.js
 
@@ -383,6 +391,49 @@ WATER_TYPES:4 · isWaterType:5 · DRY_SWAP:7 · EEL:10 · EEL_PHASES:11 · eelIn
 ## src/waves.js
 
 ENEMY_TYPES:5 · isBossWave:16 · baseBudget:19 · waveBudget:21 · composeWave:40
+
+## src/art/horror.js
+
+- **The Quiet One: a former librarian in your old uniform, faded. No mouth. Sleeves too short for the arms.** (102–103): 
+- **Parts face +x and are cached per flip (2) so the light stays put. Units are world px at r = 16; y = 0 is the hitbox centre, feet at +13.** (104–319): FACES:107 · HANDS:108 · EYE:109 · qCoat:111 · qBag:120 · qShoe:123 · qSleeve:124 · HAND:128 · qHand:134 · lids:139 · LID:146 · qEyes:147 · qHead:155 · qGlow:170 · qRim:173 · qFaceOnly:178 · qHandOnly:179 · QP:184 · quietPose:197 · quietFrame:221 · quietArm:225 · handAgain:230 · lookOf:232 · quietPupils:237 · drawQuietOne:246 · drawQuietTell:259 · jolt:289 · print:294 · drawFootprint:298 · gutter:305 · drawLampFlicker:312
+- **Whisperer: the mouth The Quiet One lost, in a speech bubble that swells the longer it lives** (320–377): bubblePath:325 · lips:332 · WB:341 · hexMix:345 · wBody:346 · drawWhisperer:354 · drawWhisperTell:369
+- **Squeaker: a wind-up mouse somebody left on the floor** (378–427): sBody:382 · sKey:404 · drawSqueaker:405 · drawSqueakerTell:419
+- **Long Arm: a striped sleeve out of a gap in the shelves. Frame: +x points out of the shelf, y runs along it** (428–477): quarter:433 · quarterL:434 · aGap:435 · aFinger:436 · aSeg:437 · aHand:438 · aLimp:444 · armLength:450 · drawLongArm:457 · drawArmTell:469
+- **Mort Script: the author. Cape, quill, monocle, no indoor voice** (478–621): mCape:482 · mSuit:495 · mCollar:502 · mFace:503 · mHead:520 · ITEM:528 · mArm:534 · MP:541 · mHeap:553 · drawMort:561 · mPupils:592 · star:597 · page:598 · drawMortTell:600
+- **Cover, spine and the five chapter pictures (each a cached picture; per frame one drawImage)** (622–720): STILL:625 · quietIn:627 · glow:628 · title:629 · drawCover:631 · drawSpine:642 · tinyCourier:654 · caseOf:660 · lampOn:665 · cutout:670 · floorOf:671 · eyesIn:672 · SCENES:673 · drawChapter:719
+
+## src/art/librarians.js
+
+WHO_IDS:47 · ACTS:48 · SWEEP:50 · COL:52 · clamp01:59 · ease:60 · at:61 · turn:62 · part:63 · flat:64 · bucketStep:66 · actOf:68 · FACE:69 · puppet:72 · rotOf:83 · liftOf:84 · face:87 · speedLines:99 · hushLines:100 · blueBook:101 · CAT:107 · CAT_EARS_BACK:141 · drawCat:142 · JAN:168 · mopAt:204 · sweepAngle:209 · hurlPath:211 · drawJanitor:217 · cage:253 · bookPile:258 · DRAW:262 · drawLibrarian:264 · tremble:270 · shade:271 · freeBurst:272 · drawLibrarianOver:275 · above:286 · drawLibrarianAbove:288 · librarianGhost:296 · FIT:302 · fitOut:306 · costumeFit:308 · hissTicks:316 · claws:318 · hissBurst:326 · hissAt:327 · drawHiss:339 · drawHissTop:340 · wet:345 · suds:349 · sudsAt:350 · sweepFade:351 · drawSweep:352 · drawSweepTop:357 · wad:360 · drawHurled:365 · pipStrip:366 · drawBucketPips:371 · helpSign:372 · drawHelpSign:376 · warmLibrarian:379 · eyesFront:388 · PORTRAIT:389 · WHO:419 · registerWho:425 · someone:426 · hidden:428 · drawWho:439 · box:446 · txt:447 · lines:451 · button:454 · heart:459 · badge:464 · layoutWho:470 · entry:479 · whoHits:481 · plate:485 · drawWhoScreen:489 · mountWho:516
+
+## src/art/looks.js
+
+BUILDS:30 · LOOK_PERKS:33 · LOOK_COL:35 · SPRITES:44 · leadLook:48 · rnd:60 · frameAt:61 · blit:62 · stamp:64 · blobs:71 · spikes:73 · quill:79 · BOOK:87 · bookSprite:110 · drawLookBook:111 · HIT:118 · hitSprite:134 · GLINT:136 · GLINT_COL:141 · glintSprite:142 · hitAt:143 · drawLookHit:151 · additive:155 · drawLookHitTop:156 · BOLT_LEN:161 · boltSprite:162 · boltAt:170 · drawLookBolt:176 · drawLookBoltTop:177 · MARK:180 · markSprite:191 · drawLookMark:192 · dropSprite:198 · quillSprite:199 · sparkSprite:200 · arcSprite:206 · PART:211 · costume:241 · inPose:243 · quills:254 · drawLookCourierUnder:261 · drawLookCourierOver:276 · drawLookUnlock:297 · warmLooks:307
+
+## src/art/night-editor.js
+
+POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDITOR_BURST:39 · clamp01:41 · lerp:42 · easeOut:43 · back:44 · ledger:47 · S:48 · ruff:51 · body:58 · head:75 · lid:89 · irisCol:107 · PUP:108 · iris:109 · wingFold:111 · wingOpen:117 · feet:122 · visor:123 · cap:127 · pen:132 · stamp:137 · pageS:142 · zed:143 · bang:144 · star:145 · zig:146 · desk:148 · LIDS:161 · warmNightEditor:163 · editorStats:168 · at:174 · drawHead:177 · poseK:194 · drawNightEditor:201 · atDesk:271 · drawEditorDesk:295 · TELLS:298 · drawEditorTell:299 · mark:320 · drawEditorHit:324
+
+## src/art/shelf.js
+
+- **Teal, cream and gold only: a big pale page standing in a teal halo. Coins are small gold discs and enemy pages small red squares, so size, shape and colour all differ.** (542–640): pageArt:545 · pagePic:551 · pageOnly:552 · drawTornPage:553 · lostPanel:559 · drawLostFound:572 · drawLostCard:579 · layoutNotice:582 · noticeHits:589 · noticeIcon:590 · drawNoticeIcon:596 · noticeScene:597 · drawNotice:612 · mountHits:626 · warmShelf:639
+
+## src/art/sunken.js
+
+- **Old Inkmaw: a giant old eel of ink and drowned books** (98–429): plate:103 · body:113 · bez:126 · NECK:129 · atWater:131 · neck:132 · coil:133 · fan:135 · tailUp:141 · tailFlat:147 · EYES:150 · FACE:152 · nib:153 · rag:156 · eyeBall:159 · eyes:166 · brows:167 · HEADBOX:168 · head:169 · glow:198 · collar:201 · splash:207 · steam:211 · star:215 · blot:217 · blotRim:223 · IP:227 · pose:238 · coilsOf:252 · tailOf:256 · headFrame:257 · pupils:258 · cut:264 · trail:266 · taper:273 · lurkBook:277 · drawUnder:278 · underTell:286 · reach:297 · stuckBody:308 · stuckLift:310 · wreck:311 · drawDown:316 · drawInkmaw:324 · fillShape:371 · chev:375 · bang:376 · roarArcs:377 · drawInkmawTell:378 · drop:416 · drawInkPool:417 · drawInkPoolTell:423 · drawInkGlob:424
+- **The tide: three depths of water with a clear edge, foam at the shelves, rising and falling signs, and a gauge** (430–583): outlines:435 · trace:461 · makeTide:463 · loopsOf:464 · sheet:465 · wetAt:466 · rnd:468 · dryShelves:470 · drawEdge:471 · layersOf:473 · marksOf:514 · levelOf:525 · drawTide:526 · arrow:536 · drawTideTell:543 · wade:556 · drawWade:562 · tube:568 · tubeGlass:572 · waveUp:573 · drawTideGauge:574
+- **Coin, eel, boat: today's three, in the toon look, at today's size** (584–683): crown:587 · dressed:589 · stand:593 · bigK:594 · dotEye:596 · coinSpr:598 · coinTurn:605 · drawCoin:606 · drawCoinTell:611 · eelSpr:618 · eelFin:631 · eelLurk:632 · EEL_PH:633 · eelPart:634 · ringsE:635 · turnTo:637 · drawEel:638 · drawEelTell:650 · boatSpr:661 · boatFull:672 · boatPose:673 · drawBoat:674 · drawBoatTell:678
+
+## src/art/western.js
+
+- **The two gunslingers share one rig. Units: y = 0 is the hitbox centre, feet at +33, the front hand is on the +x side** (146–375): penShape:150 · gLeg:154 · gBody:160 · gHolster:174 · gUpper:180 · FINGERS:181 · HANDS:187 · gloveShape:188 · gFore:196 · gHand:201 · GEYE:202 · GFACE:204 · gEyes:205 · gHead:211 · gGlow:220 · hatShape:221 · gHat:228 · gHatRim:229 · gHeap:230 · GP:239 · aimAngle:258 · gunPose:259 · gunFrame:279 · gunArm:282 · drawGun:288 · gunPupils:309 · DUELING:314 · gunTell:315 · splat:336 · muzzle:337 · drawGunslinger:339 · drawGunslingerTell:340 · drawFastestPen:341 · drawFastestPenTell:343 · flyPen:362 · bottle:363 · drop:364 · lanes:365 · lane:371
+- **Tumblepage: a ball of loose pages that rolls and grows. Units: ball radius 16. The face stays upright while the paper turns** (376–420): tumbleSize:380 · tFringe:381 · tBall:388 · tCrease:389 · tFace:390 · tPage:395 · drawTumblepage:396 · tumbleFace:414 · drawTumblepageTell:415
+- **Rattlespine: a snake of book spines. Units at r = 13; head faces +x** (421–485): rSeg:425 · b8:426 · rRattle:427 · rCoil:428 · rHead:431 · REYE:438 · rEye:439 · rattlePose:441 · rattleHead:451 · seg:456 · drawRattlespine:457 · drawRattlespineTell:478
+- **Dust Jacket: a coat with nobody inside. Its eyes are its buttons. Units at r = 15, hem at +18** (486–530): jBody:490 · jSleeve:498 · jEyes:499 · jHeap:500 · JP:502 · jacketPose:503 · jFrame:508 · jFace:509 · drawDustJacket:510 · drawDustJacketTell:517 · puff:522 · drawDustCloud:524
+- **Paper Vulture: folded from the obituary page. Units at r = 13. x, y is the shadow on the floor, the bird flies above it** (531–575): vWing:535 · vBody:536 · vHead:542 · loot:547 · coinFace:548 · vHeap:549 · vultureHeight:551 · vPose:552 · vFace:559 · drawVulture:560 · drawVultureTell:569
+- **The bell (screen space) and its rings on the floor (world)** (576–622): bellBody:580 · bellYoke:586 · pip:587 · drawBell:588 · drawTollRing:598 · bankLabel:602 · drawBankNow:603 · drawEdges:607 · btnFace:612 · drawDrawButton:617
+- **The duel: the ring, the hand, the huge book, the result, the bounty, the clean draw** (623–794): wedge:626 · drawDuelRing:628 · duelLayout:649 · bigFinger:656 · bigHand:657 · closeBack:671 · closeHand:681 · closePen:682 · drawHandClose:684 · closeBang:696 · bigBook:698 · drawHugeBook:704 · RES:709 · plate:710 · drawDuelResult:711 · coin:716 · bountyPaper:717 · drawBounty:718 · keepOff:726 · FAN_COL:727 · fanBook:728 · fanGlove:729 · paperBit:730 · burst:731 · holePage:733 · cracks:740 · fanBack:743 · drawFanHand:744 · drawFanShot:752 · drawFanHit:760 · drawSlam:767 · countPlate:782 · drawFanCount:783 · DRAW_DECAL:788 · drawFloorDecal:793
+- **Cover (150 x 200), spine (78 x 216) and the five chapter pictures (120 x 80), for registerArt() or any box** (795–879): STILL:798 · wash:799 · moon:800 · stars:801 · flatP:802 · house:804 · courier:811 · cast:816 · PICS:818 · wash2:859 · coverArt:860 · WESTERN_ART:869 · drawCover:870 · drawSpine:872 · drawChapter:878
 
 ## test/act2.test.js
 
@@ -963,4 +1014,4 @@ types:9
 
 ## scripts/codemap.mjs
 
-TASKS:16 · files:34 · purpose:40 · mapFile:45 · generate:77
+TASKS:16 · files:35 · purpose:42 · mapFile:47 · generate:79
