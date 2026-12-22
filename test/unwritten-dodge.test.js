@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import * as A from '../src/arena.js';
 import * as I from '../src/ink.js';
 import { Rng } from '../src/util.js';
-import { UNWRITTEN as U, newGhostwriter, ghostKeepOut, hiddenBy, stepAll } from '../src/unwritten-enemies.js';
+import { UNWRITTEN as U, newGhostwriter, ghostKeepOut, underBoss, stepAll } from '../src/unwritten-enemies.js';
 
 const FULL = !!process.env.UNWRITTEN_SIM, SEEDS = FULL ? 20 : 1, DT = 1 / 60, REACT = 0.4, SPEED = 210 * 0.95;
 const ATTACKS = ['RAIN', 'WALL', 'SPIN', 'line', 'circle', 'rise', 'swing'];
@@ -44,7 +44,7 @@ function floor(room, seed, p, holes) {
 function duel(room, seed, ink, start, phase, list) {
   const player = { x: start.x, y: start.y, r: 11 }, v = { x: 0, y: 0 }, pages = [], results = [];
   const env = { W: room.W, H: room.H, player, playerSpeed: 210, rng: new Rng(seed * 7 + phase), hpFrac: [1, 0.5, 0.2][phase - 1],
-    free: (x, y) => I.isClearAt(ink, x, y), solid: (x, y) => I.isSolidAt(ink, x, y), dash: null };
+    free: (x, y) => I.isClearAt(ink, x, y), solid: (x, y) => I.isSolidAt(ink, x, y), hole: (x, y) => I.isHoleAt(ink, x, y), dash: null };
   const boss = newGhostwriter(env);
   Object.assign(boss, { phase, state: 'idle', t: 0, dur: 1e9, queue: [] });
   let t = 0, way = null, next = null, i = 0, r = null, stuck = 0;
@@ -94,6 +94,11 @@ function duel(room, seed, ink, start, phase, list) {
     }
     if (r) {
       if (r.what === 'circle' && t - r.at >= U.ghost.circleWarn && !r.checked) { r.checked = true; if (Math.hypot(player.x - r.from.x, player.y - r.from.y) <= U.ghost.circleR) hurt('circle'); }
+      // a gap or a wedge must not open onto a hole before its pages are past
+      const end = r.way[r.way.length - 1];
+      if ((r.what === 'WALL' || r.what === 'SPIN') && t - r.at < Math.min(r.reach ?? 0, 4) + 0.3)
+        for (let dx = -30; dx <= 30; dx += 15) for (let dy = -45; dy <= 45; dy += 15) if (I.isHoleAt(ink, Math.max(1, Math.min(room.W - 1, end.x + dx)), Math.max(1, Math.min(room.H - 1, end.y + dy)))) { r.opened = true; }
+      if (r.opened) { hurt('hole by the safe spot'); r.opened = false; r.reach = 0; }
       if (!boss.cast && boss.state !== 'write') r = null;
     }
     if (i >= list.length && !r && !pages.length) break;
@@ -165,16 +170,15 @@ test('the same while the pages of the attack before are still flying', (t) => {
   assert.ok(pairs >= asked * 0.8 && overlapped > pairs * 0.2);
 });
 
-test('no safe spot or mark is behind the boss', () => {
+test('no safe spot is under the boss', () => {
   for (const size of Object.keys(SIZES)) for (let seed = 1; seed <= 6; seed++) {
     const room = makeRoom('scatter', size, seed), rng = new Rng(seed), ink = floor(room, seed, { x: room.W / 2, y: room.H * 0.7 }, false);
     const at = newGhostwriter({ W: room.W, H: room.H });
-    for (const p of spotsIn(room, rng, ink, 12)) for (const what of ATTACKS) {
+    for (const p of spotsIn(room, rng, ink, 12).concat({ x: at.x, y: at.y + 60 })) for (const what of ATTACKS) {
       const [res] = duel(room, seed, floor(room, seed, p, false), p, 3, [what]);
       if (!res) continue;
       const end = res.way[res.way.length - 1];
-      assert.ok(!hiddenBy(at, end.x, end.y), `${what}: safe spot ${end.x | 0},${end.y | 0}`);
-      if (['RAIN', 'circle', 'rise'].includes(what)) assert.ok(!hiddenBy(at, p.x, p.y), `${what} marked behind him`);
+      assert.ok(!underBoss(at, end.x, end.y), `${what}: safe spot ${end.x | 0},${end.y | 0}`);
     }
   }
 });

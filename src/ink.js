@@ -368,6 +368,8 @@ export const isBlockedAt = (ink, x, y) => x < 0 || y < 0 || x >= ink.cols * ink.
 /** Floor a way out may be planned over: no hole, and no shelf or water even if not drawn yet. */
 export const isClearAt = (ink, x, y) => { if (x < 0 || y < 0 || x >= ink.cols * ink.cell || y >= ink.rows * ink.cell) return false; const i = cellAt(ink, x, y); return !ink.walk[i] && ink.state[i] !== ERASED; };
 
+export const isHoleAt = (ink, x, y) => x >= 0 && y >= 0 && x < ink.cols * ink.cell && y < ink.rows * ink.cell && ink.state[cellAt(ink, x, y)] === ERASED;
+
 /** Every cell for the art: state name and progress. */
 export const cellState = (ink, i) => INK_STATES[ink.state[i]];
 

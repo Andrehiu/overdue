@@ -201,7 +201,7 @@ test('a step with 60 monsters and the floor at Riot costs under 0.3 ms', (t) => 
   const a = A.generateArena(3, 4, 4, 'aisles'), W = A.W, H = A.H, ink = I.newInk(3, { cols: A.COLS, rows: A.ROWS, cell: 30, solid: a.solid });
   A.setGrid(32, 18);
   const rng = new Rng(4), p = { x: W / 2, y: H / 2, r: 11 };
-  const env = { W, H, player: p, rng, free: (x, y) => !I.isBlockedAt(ink, x, y), solid: (x, y) => I.isSolidAt(ink, x, y), dash: null, threw: null };
+  const env = { W, H, player: p, rng, free: (x, y) => !I.isBlockedAt(ink, x, y), solid: (x, y) => I.isSolidAt(ink, x, y), hole: (x, y) => I.isHoleAt(ink, x, y), dash: null, threw: null };
   const at = () => [rng.float(30, W - 30), rng.float(30, H - 30)];
   const list = [];
   for (let i = 0; i < 6; i++) list.push(...newTypos(...at(), rng, 4));
