@@ -28,6 +28,7 @@
 //
 // THE OTHER NINE PERKS live in looks-2.js; every call below passes them on, and its header says what `s` (one more, last argument) may hold. The first three builds ignore `s`.
 import { TAU, INK, GOLD, spr, white, toon, tEll, tBox, tPoly, fillEll, stroke, lightBucket, bucketVec } from '../toon.js';
+import { copySprite } from './looks-boxes.js';
 import { drawTurned, clearTurned } from './looks-turned.js';
 import { BUILDS_2, LOOK_PERKS_2, SPRITES_2, isLook2, lookLife2, warm2, book2, hit2, hitTop2, mark2, under2, over2, unlock2 } from './looks-2.js';
 export { setLookScale } from './looks-turned.js';
@@ -70,9 +71,8 @@ const frameAt = (t, fps, n, motion) => (motion ? Math.floor(Math.max(0, t) * fps
 const blit = (ctx, c, x, y, s = 1) => ctx.drawImage(c, x - c.half * s, y - c.half * s, c.half * 2 * s, c.half * 2 * s);
 /** Sprite at (x, y), turned and scaled, at `alpha` of the current alpha. `band` = half height of the part worth copying: long thin art skips its empty top and bottom (a third off the paint time of 100 books). */
 function stamp(ctx, c, x, y, rot, sx = 1, sy = sx, alpha = 1, band = c.half) {
-  const h = c.half, k = c.width / (h * 2);
   ctx.save(); ctx.globalAlpha *= Math.max(0, Math.min(1, alpha)); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(sx, sy);
-  if (band < h) ctx.drawImage(c, 0, (h - band) * k, c.width, band * 2 * k, -h, -band, h * 2, band * 2); else blit(ctx, c, 0, 0);
+  copySprite(ctx, c, band);
   ctx.restore();
 }
 /** Several circles as one outlined blob. */

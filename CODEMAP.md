@@ -113,6 +113,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/art/librarians.js` | 525 | Two new librarians (art-librarians-1): the Cat and the Janitor, their rescue poses, and the "Who works tonight?" screen. |
 | `src/art/looks-2-builds.js` | 445 | The nine builds of art-looks-2: only what each one looks like. When and where to call them: src/art/looks-2.js. Drawing only, like looks.js. |
 | `src/art/looks-2.js` | 172 | Build looks 2 (art-looks-2): the other nine perks. Same rules and same calls as src/art/looks.js, which passes these builds on, so the game only imports looks.js. |
+| `src/art/looks-boxes.js` | 38 | Effect sprites are mostly empty, and without a GPU every empty pixel copied still costs. So each sprite is scanned once for the |
 | `src/art/looks-turned.js` | 33 | Thrown books fly straight, and 100 can be in the air. Turning and shrinking a sprite for each one every frame costs several |
 | `src/art/looks.js` | 335 | Build looks (art-looks-1): what an Ink, Zap or Crit build looks like. Drawing only: no state, no timers, no particles, no Math.random. |
 | `src/art/night-editor.js` | 336 | The Night Editor (art for v2.0.0): the boss of The Night Shift, a huge owl editor who sleeps at the desk. Drawing only, no game rules. |
@@ -554,7 +555,11 @@ MID:17 · rnd:18 · blit:19 · clamp01:20 · line:21 · rect:22 · sheet:24 · p
 
 ## src/art/looks-2.js
 
-NONE:41 · countOf:44 · isLook2:48 · lookLife2:49 · lookFade:51 · bookSprite:54 · hitSprite:55 · glintSprite:56 · markSprite:57 · pathSprite:58 · partSprite:59 · stamp:62 · additive:68 · book2:71 · q:79 · hitAt:80 · hit2:89 · hitTop2:90 · mark2:91 · pathAt:97 · drawLookPath:107 · drawLookPathTop:108 · TEAR:111 · drawLookSplit:112 · o:124 · wear:140 · under2:144 · over2:145 · drawLookFloor:146 · footfall:148 · lookShake:150 · unlock2:153 · warm2:162
+NONE:42 · countOf:45 · isLook2:49 · lookLife2:50 · lookFade:52 · bookSprite:55 · hitSprite:56 · glintSprite:57 · markSprite:58 · pathSprite:59 · partSprite:60 · stamp:63 · additive:68 · book2:71 · q:79 · hitAt:80 · hit2:89 · hitTop2:90 · mark2:91 · pathAt:97 · drawLookPath:107 · drawLookPathTop:108 · TEAR:111 · drawLookSplit:112 · o:124 · wear:140 · under2:144 · over2:145 · drawLookFloor:146 · footfall:148 · lookShake:150 · unlock2:153 · warm2:162
+
+## src/art/looks-boxes.js
+
+boxesOf:3 · scan:7 · copySprite:29
 
 ## src/art/looks-turned.js
 
@@ -562,7 +567,7 @@ setLookScale:8 · clearTurned:10 · turn:12 · drawTurned:23
 
 ## src/art/looks.js
 
-BUILDS:36 · LOOK_PERKS:39 · lookLife:41 · LOOK_COL:43 · SPRITES:52 · leadLook:56 · rnd:68 · frameAt:69 · blit:70 · stamp:72 · blobs:79 · spikes:81 · quill:87 · BOOK:95 · bookSprite:118 · drawLookBook:119 · HIT:128 · hitSprite:144 · GLINT:146 · GLINT_COL:151 · glintSprite:152 · hitAt:153 · drawLookHit:161 · additive:166 · drawLookHitTop:167 · BOLT_LEN:173 · boltSprite:174 · boltAt:182 · drawLookBolt:188 · drawLookBoltTop:189 · MARK:192 · markSprite:203 · drawLookMark:204 · dropSprite:211 · quillSprite:212 · sparkSprite:213 · arcSprite:219 · PART:224 · costume:254 · inPose:256 · quills:267 · drawLookCourierUnder:274 · drawLookCourierOver:290 · drawLookUnlock:312 · warmLooks:323
+BUILDS:37 · LOOK_PERKS:40 · lookLife:42 · LOOK_COL:44 · SPRITES:53 · leadLook:57 · rnd:69 · frameAt:70 · blit:71 · stamp:73 · blobs:79 · spikes:81 · quill:87 · BOOK:95 · bookSprite:118 · drawLookBook:119 · HIT:128 · hitSprite:144 · GLINT:146 · GLINT_COL:151 · glintSprite:152 · hitAt:153 · drawLookHit:161 · additive:166 · drawLookHitTop:167 · BOLT_LEN:173 · boltSprite:174 · boltAt:182 · drawLookBolt:188 · drawLookBoltTop:189 · MARK:192 · markSprite:203 · drawLookMark:204 · dropSprite:211 · quillSprite:212 · sparkSprite:213 · arcSprite:219 · PART:224 · costume:254 · inPose:256 · quills:267 · drawLookCourierUnder:274 · drawLookCourierOver:290 · drawLookUnlock:312 · warmLooks:323
 
 ## src/art/night-editor.js
 

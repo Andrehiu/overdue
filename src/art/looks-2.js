@@ -30,6 +30,7 @@
 //
 // COST. Sprites are toon-cached once each: the count per look is in SPRITES_2 (level 3, one librarian). A book is 1 drawImage in every look. Measured numbers: node scripts/art/looks-2-preview.mjs --cost.
 import { spr, white, lightBucket, bucketVec } from '../toon.js';
+import { copySprite } from './looks-boxes.js';
 import { drawTurned } from './looks-turned.js';
 import { LOOKS2, blit } from './looks-2-builds.js';
 
@@ -60,9 +61,8 @@ const partSprite = (b, name, v, light) => { const [half, lit, , draw] = LOOKS2[b
 
 /** As stamp() in looks.js: sprite at (x, y), turned and scaled, at `alpha` of the current alpha; `band` skips the empty top and bottom of long thin art. */
 function stamp(ctx, c, x, y, rot, sx = 1, sy = sx, alpha = 1, band = c.half) {
-  const h = c.half, k = c.width / (h * 2);
   ctx.save(); ctx.globalAlpha *= Math.max(0, Math.min(1, alpha)); ctx.translate(x, y); if (rot) ctx.rotate(rot); ctx.scale(sx, sy);
-  if (band < h) ctx.drawImage(c, 0, (h - band) * k, c.width, band * 2 * k, -h, -band, h * 2, band * 2); else blit(ctx, c, 0, 0);
+  copySprite(ctx, c, band);
   ctx.restore();
 }
 function additive(ctx, draw) { const was = ctx.globalCompositeOperation; ctx.globalCompositeOperation = 'lighter'; draw(); ctx.globalCompositeOperation = was; }
