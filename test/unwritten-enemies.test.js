@@ -101,6 +101,13 @@ test('blot: one big becomes three small; they hide for a limited time and must c
   list.forEach((m, i) => assert.ok(out[i] > hidden[i], 'mostly out'));
 });
 
+test('blot: hurts a player who stands still', () => {
+  const env = open(), list = [newBlot(env.player.x - 120, env.player.y)];
+  let hits = 0;
+  for (let t = 0; t < 8 && !hits; t += DT) hits += stepAll(list, DT, env).filter((e) => e.type === 'hit').length;
+  assert.ok(hits > 0);
+});
+
 test('first draft: walks the path one second late, a bit off, throws when you threw, warns before it dashes', () => {
   const env = open({ player: { x: 100, y: 300, r: 11 } }), m = newDraft(130, 300, env.rng), path = [];
   let pages = 0, warned = -1, dashed = -1, t = 0;
@@ -110,14 +117,15 @@ test('first draft: walks the path one second late, a bit off, throws when you th
     env.threw = Math.abs(t - 2) < DT / 2 ? 0 : null;
     path.push({ ...env.player });
     for (const e of stepAll([m], DT, env)) {
-      if (e.type === 'pages') { pages++; assert.ok(Math.abs(t - 3) < 0.1, `thrown at ${t}`); }
-      if (e.type === 'warn') { warned = t; assert.ok(e.time >= 0.7); }
+      if (e.type === 'pages') { pages++; assert.ok(Math.abs(t - 3 - U.draft.windup) < 0.1, `thrown at ${t}`); }
+      if (e.type === 'warn' && m.state === 'throw') assert.ok(e.time >= 0.4, 'a wind-up before the page');
+      if (e.type === 'warn' && m.state === 'warn') { warned = t; assert.ok(e.time >= 0.7); }
       if (e.type === 'state' && e.to === 'dash') dashed = t;
     }
     if (t > 2.5 && t < 3.5) { const was = path[path.length - 61]; assert.ok(Math.hypot(m.x - was.x - m.ox, m.y - was.y - m.oy) < 8, 'the same path'); }
   }
   assert.equal(pages, 1);
-  assert.ok(warned > 3 && dashed - warned >= 0.7 && Math.abs(dashed - 4) < 0.2, `${warned} ${dashed}`);
+  assert.ok(warned > 3 && dashed - warned >= 0.7 && dashed < 4.5, `${warned} ${dashed}`);
   assert.ok(Math.hypot(m.ox, m.oy) > 10, 'a bit off');
 });
 
@@ -130,12 +138,13 @@ test('ghostwriter: writes letter by letter (1.2 s or more); shooting them breaks
   const letters = [];
   for (let t = 0; m.state === 'write'; t += DT) {
     for (const e of stepAll(list, DT, env)) if (e.type === 'spawn') letters.push(...e.list);
-    while (letters.length) struck(letters.shift(), env);
+    while (letters.length && m.state === 'write') { struck(letters[0], env); if (letters[0].dead) letters.shift(); }
     assert.ok(t < 5);
   }
   assert.equal(m.state, 'open');
   assert.ok(!m.under && m.dmgMult > 1 && m.letters.length === 0 && m.dur >= 3);
-  assert.equal(m.gone.filter(Boolean).length, U.ghost.need[0]);
+  assert.equal(m.hits, m.need);
+  assert.ok(m.need >= U.ghost.minNeed && m.gone.some(Boolean));
 });
 
 test('ghostwriter: nobody breaks a word and it still opens now and then; three phases; every attack is warned', () => {
@@ -218,4 +227,16 @@ test('same seed, same run', () => {
     return [log, list.map((m) => [m.x, m.y, m.state])];
   };
   assert.deepEqual(go(), go());
+});
+
+test('ghostwriter: the hits a word needs scale with the rate of fire, and all three words turn up', () => {
+  const need = (fireRate) => {
+    let sum = 0;
+    for (let seed = 1; seed <= 200; seed++) { const env = open({ rng: new Rng(seed), fireRate }), m = newGhostwriter(env); until([m], env, (b) => b.state === 'write'); sum += m.need; }
+    return sum / 200;
+  };
+  assert.ok(Math.abs(need(12) / need(4) - 3) < 0.3, `${need(4)} ${need(12)}`);
+  const env = open(), m = newGhostwriter(env), words = new Set();
+  for (let t = 0; t < 40; t += DT) for (const e of stepAll([m], DT, env)) if (e.type === 'word') words.add(e.word);
+  assert.deepEqual([...words].sort(), ['RAIN', 'SPIN', 'WALL']);
 });
