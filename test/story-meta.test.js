@@ -24,6 +24,22 @@ function twin(S, w, r) {
   return best;
 }
 
+test('all 43 chapters: threat rises with every one; past wing 18 only health climbs, evenly, from 2.6x to 3x', async () => {
+  const S = await load('story');
+  const { roomsIn, difficulty, threat, wingHp, bossRoom } = S;
+  for (let w = 2; w <= 43; w++) for (let r = 1; r <= roomsIn(w); r++) assert.ok(threat(difficulty(w, r)) > threat(difficulty(w - 1, twin(S, w, r))), `wing ${w} room ${r}`);
+  assert.equal(wingHp(17).toFixed(2), '2.64'); assert.equal(wingHp(42), 3); assert.equal(wingHp(99), 3);
+  const step = (3 - wingHp(17)) / 25;
+  for (let w = 19; w <= 43; w++) {
+    assert.ok(Math.abs(wingHp(w - 1) - wingHp(w - 2) - step) < 1e-12, `even step at wing ${w}`);
+    for (let r = 1; r <= 9; r++) {
+      const a = difficulty(18, r), b = difficulty(w, r);
+      for (const k of ['budget', 'speedMult', 'hazardSpeed', 'gapMult', 'eliteChance', 'eliteShootEvery', 'deathBurst', 'bossTier']) assert.equal(b[k], a[k], `${k} wing ${w} room ${r}`);
+    }
+    assert.ok(difficulty(w, bossRoom(w)).bossHp > difficulty(w - 1, bossRoom(w - 1)).bossHp);
+  }
+});
+
 test('every wing is harder than the previous wing, room for room (Act II compares at the same position on the old curve)', async () => {
   const S = await load('story');
   const { WINGS, roomsIn, SURVIVE_BUDGET_MULT, difficulty, threat } = S;
@@ -318,7 +334,7 @@ test('runs bank fines, unlock the next wing once, and saves repair themselves', 
   const { normalizeProgress, recordRun } = await load('meta');
   const { firstClearBonus, WINGS } = await load('story');
   let p = normalizeProgress(null);
-  assert.deepEqual(p, { v: 1, fines: 0, lifetime: 0, unlocked: 1, best: {}, cleared: [], reno: {}, kits: {}, straps: 0, bag: [] });
+  assert.deepEqual(p, { v: 1, fines: 0, lifetime: 0, unlocked: 1, best: {}, cleared: [], reno: {}, kits: {}, straps: 0, bag: [], books: { v: 1, opened: 1, pages: [], librarians: [] } });   // v1.33.0 added books
   // A lost run still pays and records the best room.
   let r = recordRun(p, { fines: 12, mode: 'story', wing: 1, room: 6, cleared: false });
   assert.equal(r.banked, 12); assert.equal(r.progress.best[1], 6); assert.equal(r.progress.unlocked, 1);
@@ -403,7 +419,7 @@ test('saves: an Act II best of 7 (the 1.16.0 boss) stays cleared with wing 12 un
   const old = { v: 1, fines: 120, lifetime: 400, unlocked: 12, best: { 1: 7, 10: 7, 11: 7, 12: 3 }, cleared: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], reno: { spines: 2 } };
   const p = normalizeProgress(JSON.parse(JSON.stringify(old)));
   assert.equal(p.best[11], 7); assert.ok(p.cleared.includes(11)); assert.equal(p.unlocked, 12); assert.equal(p.best[12], 3);
-  assert.deepEqual(Object.keys(p).sort(), ['bag', 'best', 'cleared', 'fines', 'kits', 'lifetime', 'reno', 'straps', 'unlocked', 'v']);   // v1.18.0 added kits, straps, bag
+  assert.deepEqual(Object.keys(p).sort(), ['bag', 'best', 'books', 'cleared', 'fines', 'kits', 'lifetime', 'reno', 'straps', 'unlocked', 'v']);   // v1.18.0 added kits, straps, bag; v1.33.0 books
   assert.equal(p.reno.spines, 2); assert.equal(p.fines, 120);
   // Clamp per wing: Act I stops at 7, Act II at 9.
   const q = normalizeProgress({ unlocked: 12, best: { 3: 9, 11: 12, 12: 9 }, cleared: [] });

@@ -99,3 +99,34 @@ test('fixtures load twice to the same books', () => {
     assert.deepEqual(load(p).books, p.books, name);
   }
 });
+
+// ---- v1.33.0: the save keeps `books`. Unlocking is still the old rule. ----
+const SAVES = ['new-player', 'mid-act1', 'wing10-cleared', 'all-18-cleared'];
+const unpack = () => JSON.parse(decodeBackup(readFileSync(new URL('./fixtures/saves/backup-code.txt', import.meta.url), 'utf8').split('\n')[1]).keys['overdue.progress.v1']);
+const oldSaves = () => [...SAVES.map((n) => [n, save(n)]), ['old backup code', unpack()]];
+
+test('old saves gain `books` and keep every other field', () => {
+  const want = { 'new-player': [1, 1], 'mid-act1': [6, 6], 'wing10-cleared': [11, 11], 'all-18-cleared': [18, 18], 'old backup code': [8, 8] };
+  for (const [name, raw] of oldSaves()) {
+    const p = normalizeProgress(raw);
+    assert.deepEqual([p.unlocked, p.books.opened], want[name], name);
+    assert.deepEqual(p.books, { v: 1, opened: p.unlocked, pages: [], librarians: [] }, name);
+    for (const k of ['fines', 'lifetime', 'best', 'cleared', 'reno']) if (raw[k] !== undefined) assert.deepEqual(p[k], raw[k], `${name} ${k}`);
+    assert.deepEqual(normalizeProgress(JSON.parse(JSON.stringify(p))), p, `${name}: loading again changes nothing`);
+  }
+});
+test('everything that rewrites progress keeps `books`, and unlocking is unchanged', async () => {
+  const M = await import('../src/meta.js');
+  const books = { v: 1, opened: 3, pages: [5], librarians: ['cat'], later: true };
+  let p = normalizeProgress({ fines: 1e6, unlocked: 3, cleared: [1, 2], books });
+  const keeps = (q, what) => { assert.deepEqual(q.books, books, what); assert.deepEqual(normalizeProgress(q).books, books, `${what}, reloaded`); return q; };
+  keeps(p, 'load');
+  p = keeps(M.buy(p, 'spines'), 'buy');
+  p = keeps(M.buyKit(p, 'cart'), 'buyKit');
+  p = keeps(M.buyStrap(p), 'buyStrap');
+  p = keeps(M.toggleBag(p, 'cart'), 'toggleBag');
+  p = keeps(M.recordRun(p, { fines: 5, mode: 'endless' }).progress, 'endless run');
+  const res = M.recordRun(p, { fines: 5, mode: 'story', wing: 3, room: 7, cleared: true });
+  assert.equal(res.unlockedWing, 4);
+  assert.equal(keeps(res.progress, 'wing clear').unlocked, 4);   // the old rule still unlocks
+});

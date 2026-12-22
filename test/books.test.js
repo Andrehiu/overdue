@@ -27,6 +27,7 @@ test('a book is built only when all its wings exist', () => {
   assert.equal(isBuilt(BOOKS[2], 22), false); assert.equal(isBuilt(BOOKS[2], 23), true);
   assert.ok(WINGS.length >= 18);
 });
-test('tiers: wing - 1 for existing wings, not yet stored for new ones', () => {
-  assert.equal(tierOf(1), 0); assert.equal(tierOf(18), 17); assert.equal(tierOf(19), null); assert.equal(tierOf(99), null);
+test('tiers: wing - 1 for existing wings, stored for new ones', () => {
+  assert.equal(tierOf(1), 0); assert.equal(tierOf(18), 17); assert.equal(tierOf(19), 18); assert.equal(tierOf(43), 42); assert.equal(tierOf(99), null);
+  for (let w = 1; w <= 43; w++) assert.ok(Number.isInteger(tierOf(w)), `wing ${w} has a tier`);
 });

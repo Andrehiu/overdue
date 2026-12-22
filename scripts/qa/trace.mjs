@@ -5,6 +5,8 @@
 //   node scripts/qa/trace.mjs --record <file>    write a baseline
 //   node scripts/qa/trace.mjs --compare <file>   replay and name the first second (and fields) that differ, per room
 //   options: --jobs=N (default 4 or the CPU count) · --only=<part of a case name>, e.g. --only="wing 15"
+//   --pixels also draws the frame every 5th game second and hashes the canvas (for moving drawing code; record and compare with the same flag)
+// Build cases play the 12 perks at 3/3 with their Masterworks (and the combos those unlock), and noise at Riot with a SHHH!.
 // Needs the ?debug=1 hooks (window.__overdue). Same commit and browser => identical files.
 import { chromium } from 'playwright';
 import { execFileSync } from 'node:child_process';
@@ -23,10 +25,20 @@ const ORIGIN = 'http://overdue.test';   // never leaves the machine: every reque
 
 const args = process.argv.slice(2);
 const opt = (name) => { const i = args.findIndex((a) => a === `--${name}` || a.startsWith(`--${name}=`)); if (i < 0) return null; return args[i].includes('=') ? args[i].slice(args[i].indexOf('=') + 1) : args[i + 1]; };
-const recordTo = opt('record'), compareWith = opt('compare'), only = opt('only');
+const recordTo = opt('record'), compareWith = opt('compare'), only = opt('only'), pixels = args.includes('--pixels');
 if (!recordTo === !compareWith) { console.error('Use exactly one of --record <file> or --compare <file>'); process.exit(2); }
 const JOBS = Number(opt('jobs')) || Math.min(4, cpus().length);
 const baseline = compareWith ? JSON.parse(readFileSync(compareWith, 'utf8')) : null;
+
+// Each build takes its perks to 3/3 (which grants the Masterwork), then the combos they unlock. Together: all 12 perks.
+const BUILDS = [
+  { name: 'ricochet', perks: ['bookmark', 'spinebreaker', 'dewey', 'cyoa', 'collapsing'], rooms: [[6, 6, 'normal'], [10, 7, 'boss']], wave: 7 },
+  { name: 'multishot', perks: ['plottwist', 'trilogy', 'footnotes', 'spinebreaker', 'unreliable', 'annotated', 'crossfire'], rooms: [[8, 4, 'elite'], [14, 8, 'normal']], wave: 10 },
+  { name: 'ink', perks: ['audiobook', 'static', 'leakypen', 'conductive', 'feedback'], rooms: [[12, 9, 'boss'], [17, 8, 'normal']], wave: 9 },
+  { name: 'cat', perks: ['popup', 'librarycat', 'leakypen', 'inkbombs', 'inkypaws'], rooms: [[15, 5, 'elite'], [18, 6, 'normal']], wave: 8 },
+  { name: 'hurt', perks: ['lastchapter', 'footnotes', 'popup', 'irony'], rooms: [[9, 6, 'normal']], wave: 6, lowHp: true },   // at 1 heart and never hit: Cliffhanger, Irony
+  { name: 'riot', perks: ['trilogy', 'leakypen'], rooms: [[7, 4, 'elite'], [10, 7, 'boss'], [15, 9, 'boss'], [17, 9, 'boss']], wave: 10, riot: true },
+];
 
 function cases() {
   const list = [];
@@ -37,6 +49,12 @@ function cases() {
     for (const [kind, room] of [['normal', normal], ['elite', eliteRoom(wing)], ['boss', bossRoom(wing)]]) list.push({ name: `wing ${wing} ${kind} (room ${room})`, mode: 'story', wing, room, kind });
   }
   for (const wave of ENDLESS) list.push({ name: `endless wave ${wave}`, mode: 'endless', wing: 1, room: wave, kind: 'endless' });
+  for (const b of BUILDS) {
+    for (const [wing, room, kind] of b.rooms) {
+      list.push({ name: `build ${b.name} wing ${wing} room ${room}`, mode: 'story', wing, room, kind, perks: b.perks, riot: b.riot, lowHp: b.lowHp });
+    }
+    list.push({ name: `build ${b.name} endless wave ${b.wave}`, mode: 'endless', wing: 1, room: b.wave, kind: 'endless', perks: b.perks, lowHp: b.lowHp });
+  }
   return list.map((c, i) => ({ ...c, seed: 1000 + i, seconds: SECONDS[c.kind] })).filter((c) => !only || c.name.includes(only));
 }
 
@@ -52,7 +70,7 @@ function sandbox() {
 }
 
 /** In the page: play one case in one synchronous go (no timer can run in between) and return one record per game second. */
-function play({ mode, wing, room, kind, seed, seconds, bossDamage }) {
+function play({ mode, wing, room, kind, seed, seconds, bossDamage, perks, riot, lowHp, pixels }) {
   const o = window.__overdue, g = o.game;
   window.__reseed(seed);
   o.drive(true);
@@ -61,6 +79,9 @@ function play({ mode, wing, room, kind, seed, seconds, bossDamage }) {
   o.startWave(room);
   o.god();
   if (kind === 'boss') o.stats.damage *= bossDamage;
+  for (const id of perks || []) for (let i = 0; i < (['cyoa', 'collapsing', 'unreliable', 'annotated', 'crossfire', 'conductive', 'feedback', 'inkbombs', 'inkypaws', 'irony'].includes(id) ? 1 : 3); i++) o.grant(id);
+  const hurt = () => { if (lowHp) { o.player.hp = 1; o.player.inv = 1e9; o.stats.maxHp = 5; } };
+  hurt();
   const r = (v) => (typeof v === 'number' ? Math.round(v * 1000) / 1000 : v ?? null);
   const fnv = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0).toString(16).padStart(8, '0'); };
   const xy = (list) => list.map((q) => [r(q.x), r(q.y), r(q.vx), r(q.vy), r(q.r)]);
@@ -76,6 +97,7 @@ function play({ mode, wing, room, kind, seed, seconds, bossDamage }) {
       [g.state, g.kills, r(g.score), r(g.fines), g.tidePh, g.event?.kind || ''],
       [a.shape, fnv(Array.from(a.walk || a.solid).join(''))],
     ];
+    if (perks) world.push(xy(o.zaps.map((z) => ({ x: z.pts[0], y: z.pts[1], r: z.pts.length }))), [r(g.noise.n), r(g.noise.pot), g.noise.banked, g.noise.shushes], o.counts().flashes);
     return {
       t, hash: fnv(JSON.stringify(world)), state: g.state,
       enemies: c.enemies, types: Object.keys(types).sort().map((k) => `${k}:${types[k]}`).join(' '),
@@ -85,15 +107,21 @@ function play({ mode, wing, room, kind, seed, seconds, bossDamage }) {
     };
   };
   const out = [snap(0)];
+  const picture = () => { o.render(); return fnv(document.querySelector('canvas').toDataURL()); };
   const STEPS = 12;   // the scripted input changes 10 times a second
   for (let i = 0; i < seconds * 10; i++) {
     if (g.state !== 'playing' && g.state !== 'waveclear') break;
     const t = i / 10;
     o.setBotInput({ x: Math.cos(t * 0.8), y: Math.sin(t * 0.8) });   // a wide circle
     if (i % 40 === 15) o.actions.dash = true;
-    if (i % 70 === 35) o.actions.shhh = true;
+    if (i % 70 === 35) { o.actions.shhh = true; if (riot) g.noise.n = 1; }
+    if (riot && i % 70 === 5) g.noise.n = 0.95;   // kills and pages at Riot before the SHHH!
     o.stepN(STEPS);
-    if (i % 10 === 9) { out.push(snap((i + 1) / 10)); o.player.hp = 999; }
+    if (i % 10 === 9) {
+      const s = snap((i + 1) / 10);
+      if (pixels && i % 50 === 49) s.px = picture();
+      out.push(s); o.player.hp = 999; hurt();
+    }
   }
   if (out[out.length - 1].state !== g.state) out.push(snap('end'));
   o.setBotInput(null);
@@ -126,7 +154,7 @@ try {
       current = c.name;
       await page.goto(`${ORIGIN}/?debug=1&events=1`);   // a fresh page per case, so no state carries over
       await page.waitForFunction(() => window.__overdue, null, { polling: 50, timeout: 20000 });
-      try { results[c.name] = await page.evaluate(play, { ...c, bossDamage: bossDamageMult(c.wing) }); }
+      try { results[c.name] = await page.evaluate(play, { ...c, bossDamage: bossDamageMult(c.wing), pixels }); }
       catch (e) { errors.push(`${c.name}: ${e.message.split('\n')[0]}`); }
     }
     await ctx.close();

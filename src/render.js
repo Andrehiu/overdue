@@ -3,11 +3,11 @@
 import { NOISE, tierIndex, shhhNeed } from './noise.js';
 import { fps, game, arena, ctx, settings, player, courier, stats, books, hazards, enemies, rings, telegraphs, flashes, wingDef, viewScale, dpr, canvas, pickups, puddles, orbiterPositions, orbitRest, ORBIT_SCALE, cats, zaps, stamps, texts, uiK, touch, mouse, BOSS_TRANS, short, particles, isStory, UW, comboMult, spawnQueue, isSurvive, btnDash, btnShhh, UH, DEBUG, HITFX, PERF, LIGHTRES, stress, isNoisy, shhhReady } from './state.js';
 import { W, H, SAFE, CELL, COLS, ROWS, areaK, PORTRAIT } from './arena.js';
-import { tidePhase, TIDE } from './tide.js';
+import { mech } from './mechanics.js';
 import { planProps, drawProp } from './props.js';
 import { studCount, heartsView, HEART_ROW } from './courier.js';
 import { Rng, hashString, TAU, clamp } from './util.js';
-import { WINGS, roomsIn, SURVIVE_SECONDS } from './story.js';
+import { WINGS, roomsIn, SURVIVE_SECONDS, chapterFor } from './story.js';
 import { themeFor, plankL } from './themes.js';
 import { isWaterType } from './water-enemies.js';
 import { shadowK, drawWorms, drawEnemy as drawArtEnemy, drawHarbourmaster, puddleSprite, PUDDLE_HALF } from './enemy-art.js';
@@ -17,7 +17,7 @@ import { perfMark } from './perf.js';
 import { poseOf } from './courier-motion.js';
 import { drawCourier, drawCourierBelow, drawCourierAbove, courierGhost } from './courier-art.js';
 import { tethered, TETHER, PUDDLE, stampProgress, STAMP, stampWarn } from './editions.js';
-import { HM, wallPages } from './harbour.js';
+import { MONSTERS, BOSSES, addMonster, addBoss, tells } from './monsters.js';
 import { bannerAlpha } from './banner.js';
 import { GUIDE_BEATS, guidePrompt } from './newplayer.js';
 import { THIEF, DROP } from './events.js';
@@ -37,7 +37,7 @@ export function buildBackground() {
   const r = new Rng(hashString(`bg:${game.seed}:${game.wave}`));
   // Story wings each have their own floor colour and rug.
   const wing = game.mode === 'story' ? WINGS[game.wingN - 1] : null;
-  const theme = themeFor(wing);
+  const theme = themeFor(wing, wing && chapterFor(game.wingN).theme);
   const hue = wing ? wing.floorHue : 25, sat = wing && (wing.floorHue < 10 || wing.floorHue > 60) ? 18 : 35;
   // Floor: Act I wooden planks (unchanged), Act II flagstones
   const ph = 18;
@@ -227,45 +227,6 @@ function drawHullRail(g, h) {
   g.strokeStyle = '#8a6a44'; g.lineWidth = 1.5; g.strokeRect(h.x + 0.75, h.y + 0.75, h.w - 1.5, h.h - 1.5);
 }
 
-// Rising tide (v1.30.0, wing 17): the flooded stone is cached once per room (a tint layer and two ripple layers); a frame only picks alphas.
-let tideFor = null, tideBase = null, tideRipA = null, tideRipB = null;
-function buildTideLayers() {
-  tideFor = arena;
-  const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
-  tideBase = mk(); tideRipA = mk(); tideRipB = mk();
-  const b = tideBase.getContext('2d'), a = tideRipA.getContext('2d'), c = tideRipB.getContext('2d');
-  for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
-    if (!arena.tide[y * COLS + x]) continue;
-    const px = x * CELL, py = y * CELL;
-    b.fillStyle = 'rgba(96,196,160,0.66)'; b.fillRect(px, py, CELL, CELL);
-    b.fillStyle = 'rgba(225,255,235,0.3)'; b.fillRect(px + 2, py + 2, CELL - 4, 2);
-    for (const [g, k] of [[a, 0.45], [c, 0.8]]) {   // two sets of rings (small and wide) that take turns, so the tile looks like it ripples
-      g.strokeStyle = 'rgba(235,255,240,0.9)'; g.lineWidth = 1.5;
-      g.beginPath(); g.ellipse(px + CELL / 2, py + CELL / 2, CELL * 0.36 * k + 3, CELL * 0.17 * k + 1.5, 0, 0, TAU); g.stroke();
-    }
-  }
-}
-/** Warn: ripples on the tiles about to flood (reduced motion: a still tint). Flood: the tiles are under water, fading in and out over ~0.3 s. */
-function drawTide() {
-  if (!arena.tide || game.state === 'title') return;
-  const ph = tidePhase(game.tideT || 0);
-  if (ph.phase === 'dry') return;
-  if (tideFor !== arena) buildTideLayers();
-  if (ph.phase === 'warn') {
-    ctx.globalAlpha = 0.3; ctx.drawImage(tideBase, 0, 0, W, H);
-    if (settings.motion) {
-      const s = Math.sin(game.time * 7);
-      ctx.globalAlpha = 0.25 + 0.45 * Math.max(0, s); ctx.drawImage(tideRipA, 0, 0, W, H);
-      ctx.globalAlpha = 0.25 + 0.45 * Math.max(0, -s); ctx.drawImage(tideRipB, 0, 0, W, H);
-    }
-  } else {
-    const t = ph.k * TIDE.flood, edge = Math.min(1, t / 0.3, ph.left / 0.4);
-    ctx.globalAlpha = 0.3 + 0.7 * Math.max(0, edge); ctx.drawImage(tideBase, 0, 0, W, H);
-    if (settings.motion) { ctx.globalAlpha = 0.25 * Math.max(0, edge); ctx.drawImage(tideRipA, 0, 0, W, H); }
-  }
-  ctx.globalAlpha = 1;
-}
-
 /** Deep water, drawn once into the cached background: dark body, lighter middle, a stone lip (light edge + darker inner edge) and a pale foam line.
  *  The moving parts (ripple texture, reflections) are drawn per frame by drawWaterLive() from two cached tiles: only an offset and an alpha change. */
 function drawWater(g, theme) {
@@ -391,7 +352,7 @@ function renderLights() {
   // Coloured additive glows on top
   ctx.globalCompositeOperation = 'lighter';
   const G = (x, y, r, c, a) => { ctx.globalAlpha = a; ctx.drawImage(glowSprite(c), x - r, y - r, r * 2, r * 2); };
-  const lampGlow = themeFor(game.mode === 'story' ? wingDef() : null).lamp.glow;
+  const lampGlow = themeFor(game.mode === 'story' ? wingDef() : null, game.mode === 'story' ? chapterFor(game.wingN).theme : undefined).lamp.glow;
   for (const [x, y] of LAMPS) { G(x, y, 90, lampGlow, 0.5); G(x, y, 42, lampGlow, 0.22); }   // v1.25.0: the pool is a little warmer at its centre
   const bookGlow = books.length > 24 ? 0.25 : 0.45;
   for (let i = 0; i < books.length && i < 24; i++) G(books[i].x, books[i].y, 22, books[i].color, bookGlow);
@@ -418,7 +379,7 @@ export function render() {
 
   for (const t of telegraphs) drawTelegraph(t);
   for (const k of pickups) drawPickup(k);
-  drawTide();   // v1.30.0: flooded stone is a floor decal too
+  mech.drawFloor?.(ctx);   // the room's mechanic: floor decals (wing 17's flooded stone)
   for (const s of puddles) drawPuddle(s);   // floor decals: under every enemy, the player and the lighting (v1.22.0)
   if (FX) fxDrawFloor(ctx);
   for (const e of enemies) { if (isWaterType(e.type)) continue; const k = shadowK(e, settings.motion); ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(e.x + 2, e.y + e.r * 0.8, e.r * 0.75 * k, e.r * 0.32 * k, 0, 0, TAU); ctx.fill(); }
@@ -436,7 +397,7 @@ export function render() {
     if (PERF) perfMark('player', performance.now() - tP);
   }
   for (const c of cats) drawCat(c);
-  if (game.boss && game.boss.harbour) drawHarbourTells(game.boss);
+  mech.drawTells?.(ctx);
   drawHazards();
   for (const g of rings) drawRing(g);
   if (zaps.length) drawZaps();
@@ -445,6 +406,8 @@ export function render() {
   if (FX) fxDrawWorld(ctx);
 
   if (settings.lights) renderLights();
+  if (tells) drawTells();   // after the lights, so a tell reads in the dark
+  mech.drawAbove?.(ctx);
   if (player.trail.length) drawDashTrail();
   if (FX) fxDrawTop(ctx);
   if (settings.lights && settings.motion && game.state !== 'gameover') drawMotes();   // above the dark overlay: they sit in the lamp pools
@@ -469,7 +432,7 @@ export function render() {
     ctx.fillRect(0, 0, W, H);
   }
   ctx.setTransform(s * uiK, 0, 0, s * uiK, 0, 0);   // HUD: drawn on the UW x UH canvas so it keeps its on-screen size
-  if (game.state === 'playing' || game.state === 'waveclear' || game.state === 'dying') drawHUD();
+  if (game.state === 'playing' || game.state === 'waveclear' || game.state === 'dying') { drawHUD(); mech.drawHud?.(ctx); }
   ctx.setTransform(s, 0, 0, s, 0, 0);               // sticks and crosshair follow the finger in world coordinates (sizes scaled by uiK)
   if (touch.enabled && touch.moveId !== null) drawStick();
   if (aimStickShown()) drawAimStick();
@@ -581,17 +544,30 @@ function rim(r, a = 0.55) {
   ctx.beginPath(); ctx.arc(0, 0, r - 1, Math.PI * 1.05, Math.PI * 1.6); ctx.stroke();
 }
 
+// What draws each type: its own `draw` in the monster table (src/monsters.js), else src/enemy-art.js.
+const artEnv = { player: null, playing: false, motion: true };
 function drawEnemy(e) {
-  // every enemy but the boss is drawn by src/enemy-art.js
-  if (e.type !== 'boss') return drawArtEnemy(ctx, e, { player, playing: game.state === 'playing', motion: settings.motion });
+  const draw = MONSTERS[e.type]?.draw;
+  artEnv.player = player; artEnv.playing = game.state === 'playing'; artEnv.motion = settings.motion;
+  if (draw) return draw(ctx, e, artEnv);
+  drawArtEnemy(ctx, e, artEnv);
+}
+/** The common boss frame (turned toward the player, scaled, transforming); each boss draws itself inside it. */
+function drawBossFrame(ctx, e) {
   const look = Math.atan2(player.y - e.y, player.x - e.x);
   ctx.save(); ctx.translate(e.x, e.y);
   if (e.vs !== 1) ctx.scale(e.vs, e.vs);
   if (e.trans > 0) { const k = 1 + 0.18 * Math.sin((e.trans / BOSS_TRANS) * Math.PI); ctx.scale(k, k); }
   if (e.stun > 0) { ctx.rotate(Math.sin(e.t * 20) * 0.15); }
-  if (e.harbour) drawHarbourmaster(ctx, e, look, e.flash > 0 || (e.trans > 0 && Math.sin(e.trans * 40) > 0));
-  else drawBoss(e, look, e.flash > 0 || (e.trans > 0 && Math.sin(e.trans * 40) > 0));
+  BOSSES[e.bossKind || 'author'].draw(ctx, e, look, e.flash > 0 || (e.trans > 0 && Math.sin(e.trans * 40) > 0));
   ctx.restore();
+}
+addMonster('boss', { draw: drawBossFrame });
+addBoss('author', { draw: (g, e, look, white) => drawBoss(e, look, white) });
+addBoss('harbourmaster', { draw: drawHarbourmaster });
+
+function drawTells() {
+  for (const e of enemies) { MONSTERS[e.type]?.tell?.(ctx, e); if (e.bossKind) BOSSES[e.bossKind].tell?.(ctx, e); }
 }
 
 function drawBoss(e, look, white) {
@@ -626,25 +602,6 @@ function drawBoss(e, look, white) {
   ctx.fillStyle = e.phase === 3 ? '#ff2d55' : e.iris || '#6c3cff'; ctx.beginPath(); ctx.arc(Math.cos(look) * 6, Math.sin(look) * 4, 7, 0, TAU); ctx.fill();
   ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(Math.cos(look) * 7, Math.sin(look) * 5, 3, 0, TAU); ctx.fill();
   ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.beginPath(); ctx.arc(Math.cos(look) * 6 - 2.5, Math.sin(look) * 4 - 2.5, 1.6, 0, TAU); ctx.fill();
-}
-
-/** The Harbourmaster's tells in world space: the wall's flashing line (gaps left open), anchor circles and the ram's red line. */
-function drawHarbourTells(e) {
-  const h = e.h;
-  if (h.wall) {
-    const k = h.wall.t / HM.wall.tell, xs = wallPages(h.wall.plan, W);
-    ctx.fillStyle = `rgba(255,90,100,${0.15 + 0.3 * k * (0.6 + 0.4 * Math.sin(h.wall.t * 40))})`;
-    for (const x of xs) ctx.fillRect(x - 3, h.wall.y - 3, 6, 6);
-    ctx.strokeStyle = `rgba(255,120,130,${0.12 + 0.2 * k})`; ctx.lineWidth = 2; ctx.beginPath();
-    for (const g of h.wall.plan.gaps) { ctx.moveTo(g.c - g.w / 2, h.wall.y); ctx.lineTo(g.c - g.w / 2, h.wall.y + h.wall.dy * 40); ctx.moveTo(g.c + g.w / 2, h.wall.y); ctx.lineTo(g.c + g.w / 2, h.wall.y + h.wall.dy * 40); }
-    ctx.stroke();
-  }
-  for (const a of h.anchors) {
-    const k = clamp(a.t / HM.anchor.delay, 0, 1);
-    ctx.strokeStyle = `rgba(255,50,60,${0.5 + 0.4 * k})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(a.x, a.y, HM.anchor.r, 0, TAU); ctx.stroke();
-    ctx.fillStyle = `rgba(255,50,60,${0.1 + 0.3 * k})`; ctx.beginPath(); ctx.arc(a.x, a.y, HM.anchor.r * k, 0, TAU); ctx.fill();
-  }
-  if (h.mode === 'windup') { ctx.strokeStyle = 'rgba(255,60,60,0.7)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(e.x + Math.cos(h.cAim) * 700, e.y + Math.sin(h.cAim) * 700); ctx.stroke(); }
 }
 
 const TETHER_DASH = [5, 3];

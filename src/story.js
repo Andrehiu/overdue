@@ -9,27 +9,34 @@
 import { baseBudget, composeWave } from './waves.js';
 import { hashString, Rng } from './util.js';
 import { editionPlan } from './editions.js';
+import { CHAPTERS, CURVE, CURVE_ACT2 } from './chapters.js';
+import { bookOf, tierOf, setBuiltWings, EXISTING_WINGS } from './books.js';
+import { registerTheme } from './themes.js';
 
-// Act I wings are 7 rooms (elite 4, boss 7). Act II wings (11+) are 9 rooms (elite 5, boss 9), v1.16.1.
-// ROOMS_PER_WING / ELITE_ROOM / BOSS_ROOM are the Act I values; use roomsIn / eliteRoom / bossRoom(wing) for anything per wing.
-export const ROOMS_PER_WING = 7;
-export const ELITE_ROOM = 4;
-export const BOSS_ROOM = 7;
-export const ACT2_ROOMS = 9;
-export const ACT2_ELITE_ROOM = 5;
-export const ACT2_BOSS_ROOM = 9;
-export const roomsIn = (wing) => (actOf(wing) === 2 ? ACT2_ROOMS : ROOMS_PER_WING);
-export const eliteRoom = (wing) => (actOf(wing) === 2 ? ACT2_ELITE_ROOM : ELITE_ROOM);
-export const bossRoom = (wing) => roomsIn(wing);
-/** v1.16.1: Act II spawn budget +15% (longer wings, more to fight in every room), on top of each wing's own budgetBoost. */
-export const ACT2_BUDGET_MULT = 1.15;
+export { CURVE, CURVE_ACT2 };
 
-// Wings used to be 10 rooms. The new rooms sit on the old difficulty curve at these positions, so the
-// opening and the boss are exactly as hard as before and only the middle is compressed.
-export const CURVE = [1, 2, 4, 5, 7, 8, 10];
-// Act II's 9 rooms: elite (room 5) sits at the old elite position 5, the boss (room 9) at 10.
-export const CURVE_ACT2 = [1, 2, 3, 4, 5, 6, 8, 9, 10];
-export const curveRoom = (room, wing = 1) => { const c = actOf(wing) === 2 ? CURVE_ACT2 : CURVE; return c[Math.min(c.length, Math.max(1, room)) - 1]; };
+// Rooms per wing, elite and boss room, the difficulty curve, budget multiplier, spawn-unlock shift and theme come from the wing's
+// book (src/chapters.js), overridable per wing: always go through roomsIn / eliteRoom / bossRoom / curveRoom / chapterFor(wing).
+// ROOMS_PER_WING / ELITE_ROOM / BOSS_ROOM and the ACT2_ values are the first two books' numbers, kept for tests and tools.
+export const { rooms: ROOMS_PER_WING, elite: ELITE_ROOM, boss: BOSS_ROOM } = CHAPTERS.nightshift;
+export const { rooms: ACT2_ROOMS, elite: ACT2_ELITE_ROOM, boss: ACT2_BOSS_ROOM, budgetMult: ACT2_BUDGET_MULT } = CHAPTERS.sunken;
+
+const chapterCache = new Map();
+/** The chapter data of a wing. A wing that isn't built yet takes its book's entry, else the last built wing's. */
+export function chapterFor(wing) {
+  let c = chapterCache.get(wing);
+  if (!c) {
+    const def = WINGS[wing - 1], own = CHAPTERS[bookOf(wing)?.id];
+    if (def) c = { ...own, ...def.chapter };
+    else c = own || (wing > WINGS.length ? chapterFor(WINGS.length) : chapterFor(1));
+    chapterCache.set(wing, c);
+  }
+  return c;
+}
+export const roomsIn = (wing) => chapterFor(wing).rooms;
+export const eliteRoom = (wing) => chapterFor(wing).elite;
+export const bossRoom = (wing) => chapterFor(wing).boss;
+export const curveRoom = (room, wing = 1) => { const c = chapterFor(wing).curve; return c[Math.min(c.length, Math.max(1, room)) - 1]; };
 
 // Survive rooms: 30 s on the clock while enemies keep coming. Handmade per wing, never room 1, the elite
 // room or the boss room; at most one per wing (v1.13.0, plain early rooms for new players). Fines are the plain room's.
@@ -92,7 +99,7 @@ export const WINGS = [
   { act: 2, id: 'drydock', editions: ['bound', 'duedate'], shapes: ['causeway', 'islands', 'reading'], icon: '⚓', name: 'The Dry Dock', blurb: 'Long causeways, boats everywhere, golems on the quay.',
     intro: "The boats are in. The captain is not.", taunt: "Anchors aweigh. Fines too.", cleared: "The Dry Dock empties. Somewhere, a bell.",
     weights: { golem: 1.2, patron: 1 }, enemyTypes: { boat: 1.4, eel: 0.9 }, unlockShift: 6, eliteBonus: 0.14, eliteCap: 0.42, budgetBoost: 1.16, gapMult: 0.68, floorHue: 192, rug: '#103038' },
-  { act: 2, id: 'harbour', editions: ['damp', 'overdue'], boss: 'harbourmaster', shapes: ['islands', 'causeway', 'reading'], icon: '🏮', name: 'The Lantern Harbour', blurb: 'The last light on the water. The Harbourmaster is on duty.',
+  { act: 2, id: 'harbour', editions: ['damp', 'overdue'], boss: 'harbourmaster', mechanic: 'harbour', shapes: ['islands', 'causeway', 'reading'], icon: '🏮', name: 'The Lantern Harbour', blurb: 'The last light on the water. The Harbourmaster is on duty.',
     intro: "Lanterns lit. The harbour is open for business.", taunt: "No ship leaves this harbour with an overdue book. Including yours.", cleared: "The Lantern Harbour goes dark. Quiet tide.",
     weights: { patron: 1.3, golem: 1.3 }, enemyTypes: { eel: 1.1, boat: 1.2 }, unlockShift: 6, eliteBonus: 0.14, eliteCap: 0.42, budgetBoost: 1.14, gapMult: 0.66, floorHue: 198, rug: '#0e2c36' },
   // ---- v1.20.0: wing 16. No `boss` field: its room 9 is the usual tome boss, with this wing's bossTier.
@@ -101,7 +108,7 @@ export const WINGS = [
     weights: { golem: 1.3, patron: 1.3, worm: 1.1 }, enemyTypes: { eel: 1.2, boat: 1.2 }, unlockShift: 6, eliteBonus: 0.14, eliteCap: 0.42, budgetBoost: 1.12, gapMult: 0.64, floorHue: 202, rug: '#0c2830' },
   // ---- v1.30.0: wings 17-18 (Act II continues), one new thing each. No `boss` field: room 9 is the usual tome boss. `forced` = the shape of the elite and boss rooms (default: the wing's most open dry shape).
   // Wing 17's twist is the rising tide (src/tide.js): stone next to water floods now and then and slows you. Its elite and boss rooms keep water (islands), or there would be nothing to flood.
-  { act: 2, id: 'floodgates', editions: ['annotated', 'duedate'], tide: true, forced: 'islands', shapes: ['causeway', 'islands'], icon: '🚪', name: 'The Floodgates', blurb: 'The gates are open and the tide comes in. Watch the shore.',
+  { act: 2, id: 'floodgates', editions: ['annotated', 'duedate'], tide: true, mechanic: 'tide', forced: 'islands', shapes: ['causeway', 'islands'], icon: '🚪', name: 'The Floodgates', blurb: 'The gates are open and the tide comes in. Watch the shore.',
     intro: "The gates are open. So is your account.", taunt: "Every tide brings something back. Usually you.", cleared: "The Floodgates close. The tide forgets you, for now.",
     weights: { patron: 1.3, golem: 1.2, worm: 1 }, enemyTypes: { eel: 1.2, boat: 1.3 }, unlockShift: 7, eliteBonus: 0.14, eliteCap: 0.42, budgetBoost: 1.12, gapMult: 0.63, floorHue: 172, rug: '#123f3a' },
   // Wing 18's twist is the hull room (arena.js): a sunken ship's deck with masts for cover and water all round. Elite and boss rooms are on deck too.
@@ -109,6 +116,18 @@ export const WINGS = [
     intro: "The ship went down with every overdue book aboard.", taunt: "Abandon ship. Or your fines. Your pick.", cleared: "The Wreck groans and settles. Nothing left to salvage.",
     weights: { golem: 1.3, patron: 1.2, worm: 1.1 }, enemyTypes: { eel: 1.4, boat: 1.5 }, unlockShift: 7, eliteBonus: 0.14, eliteCap: 0.42, budgetBoost: 1.34, gapMult: 0.62, floorHue: 340, rug: '#3a1424' },
 ];
+
+/** New books live in their own files: each is { id (books.js), chapter (chapters.js fields), wings: [...], theme?: {act, name, short, blurb, colours} }.
+ *  Import it above and add it here, in wing-number order (the first one's wings are 19 onwards). */
+const NEW_BOOKS = [];
+export function addBook(b) {
+  CHAPTERS[b.id] = b.chapter;
+  WINGS.push(...b.wings);
+  if (b.theme) registerTheme(b.chapter.theme, b.theme.colours, b.theme);
+  setBuiltWings(WINGS.length);
+  chapterCache.clear();
+}
+NEW_BOOKS.forEach(addBook);
 
 /** Which act a wing belongs to (1 or 2; later acts add more). */
 export const actOf = (wing) => (WINGS[wing - 1] || WINGS[0]).act || 1;
@@ -125,8 +144,17 @@ export const roomKind = (wing, room) => (room === bossRoom(wing) ? 'boss' : room
 // v1.28.1: late step 0.05 -> 0.08 (wing 7 +7% HP, wing 10 +12%, wing 16 +22%) after 1.27.x perks made the late wings too easy. Wings 1-2 unchanged. (0.10 was tried: W7 clear 43.6% vs 45.4%, within noise, so not worth the untested wing 16 +33%.)
 export const HP_EARLY_STEP = 0.22, HP_LATE_STEP = 0.08;
 export const BUDGET_EARLY_STEP = 0.08, BUDGET_LATE_STEP = 0.05;
-export const wingBudget = (w) => 1 + BUDGET_EARLY_STEP * Math.min(w, 2) + BUDGET_LATE_STEP * Math.max(0, w - 2);
-export const wingHp = (w) => 1 + HP_EARLY_STEP * Math.min(w, 2) + HP_LATE_STEP * Math.max(0, w - 2);
+// Difficulty tiers (books.js tierOf): wings 1-18 are tiers 0-17 with the numbers above. Beyond tier 17, speed, page speed, spawn gaps,
+// elites, boss patterns and budget stay at wing 18's level, and only health climbs, evenly, to END_HP at the last chapter (tier 42, wing 43).
+export const TOP_TIER = EXISTING_WINGS - 1, END_TIER = 42, END_HP = 3;
+const capTier = (t) => Math.min(t, TOP_TIER);
+export const wingBudget = (t) => 1 + BUDGET_EARLY_STEP * Math.min(capTier(t), 2) + BUDGET_LATE_STEP * Math.max(0, capTier(t) - 2);
+export function wingHp(t) {
+  const hp = 1 + HP_EARLY_STEP * Math.min(capTier(t), 2) + HP_LATE_STEP * Math.max(0, capTier(t) - 2);
+  return t <= TOP_TIER ? hp : hp + (END_HP - hp) * Math.min(1, (t - TOP_TIER) / (END_TIER - TOP_TIER));
+}
+/** The tier that everything except health is scaled by: the wing's tier, at most wing 18's. */
+export const paceTier = (wing) => capTier(tierOf(wing) ?? Math.max(0, wing - 1));
 export const BOSS_BUDGET_STEP = 0.08;
 // v1.15.2: story enemies (and bosses) have 5% less HP in every wing. A flat factor, so the curve still only goes up. Endless doesn't use difficulty().
 export const STORY_HP_MULT = 0.95;
@@ -138,26 +166,28 @@ const rawGap = (w) => Math.max(0.65, Math.min(...WINGS.slice(0, w + 1).map((x) =
 export const GAP_EASE = 0.55;
 export const easeGap = (g, g3, w) => (w >= 3 ? g3 - (g3 - g) * GAP_EASE : g);
 export function difficulty(wing, room) {
-  const w = wing - 1, r = curveRoom(room, wing);   // r: position on the old 10-room curve
-  const def = WINGS[w] || WINGS[WINGS.length - 1];
+  const tier = tierOf(wing) ?? Math.max(0, wing - 1), w = capTier(tier), r = curveRoom(room, wing);   // r: position on the old 10-room curve
+  const def = WINGS[wing - 1] || WINGS[WINGS.length - 1];
+  // Past the top tier the budget and elite dials are wing 18's, not the new wing's own.
+  const past = tier > TOP_TIER, dials = past ? WINGS[TOP_TIER] : def, dialWing = past ? TOP_TIER + 1 : wing;
   const kind = roomKind(wing, room);
   const goal = roomGoal(wing, room);
   const base = baseBudget(r);
-  const budgetMult = wingBudget(w) * (def.budgetBoost || 1) * (def.act === 2 ? ACT2_BUDGET_MULT : 1);   // per-wing tuning dial (Act II): never below 1, so wings only get harder
+  const budgetMult = wingBudget(w) * (dials.budgetBoost || 1) * chapterFor(dialWing).budgetMult;   // per-wing tuning dial (budgetBoost, Act II): never below 1, so wings only get harder
   const budget = base * budgetMult * (kind === 'boss' ? 0.35 : kind === 'elite' ? 0.75 : 1) * (goal === 'survive' ? SURVIVE_BUDGET_MULT : 1);
   return {
     wing, room, kind, goal, pos: r,
     budget,
-    hpMult: (1 + 0.08 * (r - 1)) * wingHp(w) * STORY_HP_MULT,
+    hpMult: (1 + 0.08 * (r - 1)) * wingHp(tier) * STORY_HP_MULT,
     speedMult: (1 + Math.min(0.35, r * 0.015)) * (1 + 0.02 * w),
-    eliteChance: kind === 'elite' ? 1 : Math.min(def.eliteCap || 0.5, 0.025 * w + 0.008 * (r - 1) + Math.max(...WINGS.slice(0, w + 1).map((x) => x.eliteBonus || 0))),
+    eliteChance: kind === 'elite' ? 1 : Math.min(dials.eliteCap || 0.5, 0.025 * w + 0.008 * (r - 1) + Math.max(...WINGS.slice(0, w + 1).map((x) => x.eliteBonus || 0))),
     hazardSpeed: 1 + 0.03 * w + 0.01 * (r - 1),
     // Spawn pressure never relaxes: a wing keeps the tightest pacing of any wing before it.
     gapMult: easeGap(rawGap(w), rawGap(2), w),
     eliteShootEvery: Math.max(1.5, 3.2 - 0.15 * w),
     deathBurst: w >= 3 ? 2 + w : 0,          // from wing 4, elites burst into pages when they go down
     bossTier: Math.floor(w / 3),             // 0..3: bosses learn a new pattern every 3 wings
-    bossHp: kind === 'boss' ? Math.round(330 * wingHp(w) * STORY_HP_MULT * (1 + BOSS_BUDGET_STEP * w)) : 0,
+    bossHp: kind === 'boss' ? Math.round(330 * wingHp(tier) * STORY_HP_MULT * (1 + BOSS_BUDGET_STEP * w)) : 0,
     shelvesPerHalf: Math.max(1, Math.min(7, 2 + Math.floor((r + 1) / 2) + (def.density || 0))),
   };
 }
@@ -173,7 +203,7 @@ export function threat(d) {
 /** The spawn list for a story room. Layout seeds are fixed per wing+room; spawns vary with the run seed. `d` = difficulty with a door applied. */
 export function composeRoom(wing, room, rng, d = difficulty(wing, room), edRng = new Rng(hashString(`editions:${wing}:${room}`))) {
   const def = WINGS[wing - 1];
-  const opts = { boss: d.kind === 'boss', weights: { ...def.weights, ...def.enemyTypes }, unlockShift: def.unlockShift || 0, gapMult: d.gapMult, eliteChance: d.eliteChance };
+  const opts = { boss: d.kind === 'boss', weights: { ...def.weights, ...def.enemyTypes }, unlockShift: def.unlockShift ?? chapterFor(wing).unlockShift, gapMult: d.gapMult, eliteChance: d.eliteChance };
   const plan = editionPlan(def, room, roomsIn(wing), edRng);   // v1.21.0 Editions: own seeded stream, so the main rng is untouched
   if (plan) opts.edition = plan;
   const pos = curveRoom(room, wing);
@@ -197,7 +227,7 @@ export function composeRoom(wing, room, rng, d = difficulty(wing, room), edRng =
 /** Noise reinforcements (v1.32.0): one group of about `cost`, themed like the room. The caller passes its own rng, so nothing else shifts. */
 export function composeExtra(wing, room, rng, d, cost) {
   const def = WINGS[wing - 1];
-  return composeWave(curveRoom(room, wing), rng, { boss: false, budget: cost, weights: { ...def.weights, ...def.enemyTypes }, unlockShift: def.unlockShift || 0, eliteChance: d.eliteChance }).spawns;
+  return composeWave(curveRoom(room, wing), rng, { boss: false, budget: cost, weights: { ...def.weights, ...def.enemyTypes }, unlockShift: def.unlockShift ?? chapterFor(wing).unlockShift, eliteChance: d.eliteChance }).spawns;
 }
 
 /** Seed for a room's shelf layout: the same every time you play it, like a handmade level. */

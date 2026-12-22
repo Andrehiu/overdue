@@ -19,8 +19,9 @@ const TASKS = [
   ['Add or change a story wing', '`src/story.js` `WINGS` (enemy mix, density, floor, rug)'],
   ['Add or reprice a Renovation', '`src/meta.js` `RENOVATIONS` (+ `runBonuses()` if it is not a stat)'],
   ['Endless wave pacing', '`src/waves.js` `ENEMY_TYPES`, `waveBudget()`, `composeWave()`'],
-  ['New enemy type', '`src/waves.js` `ENEMY_TYPES` → `main.js` `DEF`, `updateEnemies()` switch, `killEnemy()` colours · `src/render.js` `drawEnemy()`'],
-  ['Boss behaviour', '`main.js` `bossAI()` (tiers come from `difficulty().bossTier`)'],
+  ['New enemy type', 'its own file with one `addMonster()` (`src/monsters.js`), imported by `src/enemies.js`; today\'s types: `src/enemies.js` `DEF` + `STEPS`'],
+  ['Boss behaviour', '`src/bosses.js` `addBoss()`, `bossAI()` (tiers come from `difficulty().bossTier`)'],
+  ['A book\'s mechanic', '`src/mechanics.js` (the hooks) · example: `src/mechanic-tide.js`; a wing picks it with `mechanic:`'],
   ['Player feel (move, dash, fire)', '`main.js` `updatePlayer()`, `fire()`, `spawnBook()`'],
   ['A menu / screen', '`index.html` `<section id=…>` + `src/screens.js` `SCREENS`, the `data-act` click handler, `render*()` for that screen · CSS in `src/game.css` (scope tokens to the component)'],
   ['HUD, drawing, lighting', '`src/render.js` `drawHUD()`, `render()`, `buildBackground()`, `renderLights()`'],
@@ -32,6 +33,7 @@ const TASKS = [
 ];
 
 const files = ['index.html', ...readdirSync(join(ROOT, 'src')).filter((f) => f.endsWith('.js')).sort().map((f) => `src/${f}`),
+  ...readdirSync(join(ROOT, 'src/art')).filter((f) => f.endsWith('.js')).sort().map((f) => `src/art/${f}`),
   ...readdirSync(join(ROOT, 'test')).filter((f) => f.endsWith('.js')).sort().map((f) => `test/${f}`),
   ...['scripts/qa/run.mjs', 'scripts/build.mjs', 'scripts/serve.mjs', 'scripts/codemap.mjs'].filter((f) => existsSync(join(ROOT, f)))];
 

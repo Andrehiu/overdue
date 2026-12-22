@@ -6,6 +6,7 @@
 //
 // Saved under its own key (PROGRESS_KEY) so no existing save is touched.
 import { roomsIn, WINGS, firstClearBonus } from './story.js';
+import { normalizeBooks } from './book-progress.js';
 import { KITS, kitById, cleanBag, slotsFor, STRAP_COSTS, MAX_STRAPS } from './kits.js';
 
 export const PROGRESS_KEY = 'overdue.progress.v1';
@@ -55,7 +56,9 @@ export function normalizeProgress(raw) {
   for (const k of KITS) if (p.kits && typeof p.kits === 'object' && p.kits[k.id] === true) kits[k.id] = true;
   const straps = int(p.straps, 0, MAX_STRAPS);
   const bag = cleanBag(p.bag, kits, straps);
-  return { v: 1, fines: int(p.fines, 0, 1e9), lifetime: int(p.lifetime, 0, 1e9), unlocked, best, cleared, reno, kits, straps, bag };
+  // Books (additive, v1.33.0): what the old rules had open is kept for good (src/book-progress.js). Unlocking does not use it yet.
+  // It is taken from `raw`, so anything that rewrites progress must spread the whole object.
+  return { v: 1, fines: int(p.fines, 0, 1e9), lifetime: int(p.lifetime, 0, 1e9), unlocked, best, cleared, reno, kits, straps, bag, books: normalizeBooks(raw) };
 }
 
 export const level = (progress, id) => progress.reno[id] || 0;

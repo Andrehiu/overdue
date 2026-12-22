@@ -45,9 +45,14 @@ export const WING_TINTS = {
   wreck:     { hue: 340, sat: 8,  deck: { hue: 24, sat: 26 }, lamp: { bulb: '#fff0dc', glow: 'rgba(255,215,170,0.5)', halo: 'rgba(255,225,190,0.3)' } },   // wine-dark stone, wet timber deck
 };
 const themeCache = new Map();
-/** The theme for a wing (or null = Act I): its act's theme with the wing's stone hue and lamp tint applied. Cached, so repeated calls are free. */
-export function themeFor(wing) {
-  const base = themeOf(wing ? wing.act : 1), tint = wing && WING_TINTS[wing.id];
+/** A book file's theme (and, with `page` = {act, name, short, blurb}, its story-map page). `key` is what the book's chapter.theme names. */
+export function registerTheme(key, theme, page) {
+  THEMES[key] = theme; themeCache.clear();
+  if (page?.name && !ACTS.some((a) => a.act === page.act)) ACTS.push({ act: page.act, name: page.name, short: page.short, blurb: page.blurb });
+}
+/** The theme for a wing (or null = Act I): the theme `key` (its chapter's; default its act) with the wing's stone hue and lamp tint applied. Cached, so repeated calls are free. */
+export function themeFor(wing, key = wing?.act) {
+  const base = themeOf(wing ? key : 1), tint = wing && WING_TINTS[wing.id];
   if (!tint) return base;
   if (!themeCache.has(wing.id)) themeCache.set(wing.id, { ...base, floor: { ...base.floor, stone: [tint.hue, tint.sat, ...base.floor.stone.slice(2)] }, lamp: { ...base.lamp, ...tint.lamp }, ...(tint.deck ? { deck: tint.deck } : {}) });
   return themeCache.get(wing.id);
