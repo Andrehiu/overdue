@@ -64,8 +64,9 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/harbour.js` | 149 | The Harbourmaster (v1.17.0): the wing-15 boss. A huge folded-paper flagship that sails in two water channels along the top and bottom walls. |
 | `src/hazards.js` | 15 | Enemy pages: the one way anything shoots at the player. Moved out of main.js unchanged. |
 | `src/horror-enemies.js` | 121 | The Horror's three small monsters (book 3): Squeaker, Long Arm and Whisperer. Their noise is what calls The Quiet One. |
+| `src/ink.js` | 377 | The drawn floor (book 7, The Unwritten): the room is blank paper that draws itself around the player, and noise erases it again. |
 | `src/kits.js` | 88 | The Book Bag (v1.18.0): permanent kits bought with fines, packed before a run. Pure module (no DOM), unit-tested. |
-| `src/librarians.js` | 241 | The playable librarians: courier (today's, unchanged), the Cat and the Janitor. Pure rules (no DOM), unit-tested in |
+| `src/librarians.js` | 400 | The playable librarians: courier (today's, unchanged), the Cat, the Janitor, the Archivist and the Deputy. Pure rules (no DOM), unit-tested in |
 | `src/main.js` | 1875 | OVERDUE! — Night Shift at the Meme Library |
 | `src/mechanic-harbour.js` | 30 | Wing 15's harbour as a mechanic (src/mechanics.js): the Harbourmaster's tells, under the pages and the lights. The boss itself is in src/bosses.js. |
 | `src/mechanic-tide.js` | 56 | Wing 17's rising tide as a mechanic (src/mechanics.js). The rules (when, where, how slow) are in src/tide.js. |
@@ -85,12 +86,14 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/runlog.js` | 108 | Run log (v1.14.0): one compact record per finished run, kept on this phone, plus the "Share stats" code. |
 | `src/screens.js` | 561 | DOM screens: menus, settings, Renovations shop, story map, backup codes, leaderboard, game over. |
 | `src/sim.js` | 4 | What main.js lends to the simulation code moved out of it (enemies.js, bosses.js and the rest), so those files never import main.js. |
+| `src/small-duel.js` | 81 | The Deputy's small duel: one enemy, no bell, no bluff. Pure module (no DOM), unit-tested in test/librarians.test.js. |
 | `src/state.js` | 148 | Shared game state: the world (game, player, arena, entity lists), the canvas handles and the saved-data stores. |
 | `src/status.js` | 146 | Status effects (v1.15.0 part A): ink, chill, static + Pop-up Book maths. Pure module (no DOM), unit-tested. |
 | `src/story.js` | 260 | Story mode: handmade library wings (7 rooms each in Act I, 9 in Act II), unlocked in order. Pure module (no DOM) so it is unit-tested. |
 | `src/themes.js` | 67 | Act themes (v1.16.0): one object per act, read by buildBackground() and the lamp glow in main.js. |
 | `src/tide.js` | 55 | Rising tide (v1.30.0, wing 17 "The Floodgates"): every TIDE.period seconds the water creeps over the stone next to it. |
 | `src/toon.js` | 125 | Toon renderer (v1.31.0, Cast redesign R1). The shared look of the cast: every part is a path + a base colour, cached ONCE into an |
+| `src/unwritten-enemies.js` | 632 | The Unwritten's monsters (book 7): Typos, Red Pen, Blot, First Draft and the boss, The Ghostwriter. |
 | `src/upgrades.js` | 403 | Perks offered between waves. Pure data + a seeded roller (no DOM), so it is unit-tested. |
 | `src/util.js` | 132 | Small, dependency-free helpers shared by the game and its unit tests. |
 | `src/version.js` | 22 | Which build of the game is running. The build script injects the real values |
@@ -146,7 +149,8 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/gears.test.js` | 169 | Gears (book 6): placement in every real room shape, the 45% cap, easing, reversal, curving books and the aim helper. |
 | `test/harbour.test.js` | 120 | The Harbourmaster (v1.17.0): the harbour room and the boss's timers. Pure rules, deterministic with a seeded Rng. |
 | `test/horror-enemies.test.js` | 110 | The Horror's three small monsters: Squeaker, Long Arm, Whisperer. |
-| `test/librarians.test.js` | 315 | The playable librarians (src/librarians.js): pure rules, no DOM. `LIB_BALANCE=1 node --test test/librarians.test.js` |
+| `test/ink.test.js` | 238 | The drawn floor (book 7): every state change, the floor under the player, never sealing, and the cost of a step. |
+| `test/librarians.test.js` | 553 | The playable librarians (src/librarians.js, src/small-duel.js): pure rules, no DOM. `LIB_BALANCE=1 node --test test/librarians.test.js` |
 | `test/new-perks.test.js` | 113 | v1.15.0 part B: Margin Notes, Last Chapter, Library Cat, Crossfire, plus the "What's new" card and NEW badges. Pure rules, no DOM. |
 | `test/newplayer.test.js` | 87 | New-player help (v1.13.0): menu unlock rules from saves, the guided-room flag, the Survive room table. Pure rules, no DOM. |
 | `test/night-editor.test.js` | 45 | The Night Editor art (src/art/night-editor.js): every draw function runs for every state on a stub canvas, and stays inside its draw budget. |
@@ -165,6 +169,8 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/status.test.js` | 200 | Status effects (v1.15.0 part A): freeze rule, boss immunity, chain rule, proc scaling, ink/chill/zap maths. Pure, no DOM. |
 | `test/story-meta.test.js` | 443 | Story wings (C) + late-fee Renovations (A): pure rules, no DOM. |
 | `test/tide.test.js` | 87 | v1.30.0: wing 17's rising tide (pure schedule + flood mask) and wing 18's hull room shape. |
+| `test/unwritten-enemies.test.js` | 222 | The Unwritten's monsters and boss: every state change, fairness, and simulated players with auto-throw on real rooms with a drawn floor. |
+| `test/unwritten-sim.test.js` | 222 | The Unwritten played by a simulated player with auto-throw (it never aims), on real rooms with the drawn floor and its noise. |
 | `test/vines.test.js` | 232 | Vines (book 5): pure rules, no DOM. |
 | `test/water-enemies.test.js` | 153 | Act II water enemies (v1.16.0 part B): eel surface/dive timer, boat drop cadence, spawn and movement only on water, endless/Act I untouched. Pure rules, no DOM. |
 | `test/water-rooms.test.js` | 48 | v1.17.1: water rooms leave room to dodge: >= 55% of cells walkable (shelves included), every walkway >= 3 cells wide. |
@@ -306,13 +312,17 @@ setHazPat:6 · shootHazard:8 · fan:13 · radial:14
 
 SQUEAKER:9 · LONG_ARM:10 · WHISPERER:11 · to:14 · progress:18 · base:19 · newSqueaker:22 · squeakerStep:25 · newLongArm:44 · longArmHittable:46 · inGrab:49 · longArmStep:56 · longArmSpots:74 · newWhisperer:89 · whispererStep:94
 
+## src/ink.js
+
+INK:28 · INK_STATES:56 · DIRS:58 · byNoise:60 · newInk:75 · setState:98 · cellCentre:109 · cellAt:110 · gap:113 · within:119 · bodies:130 · onBody:132 · held:134 · flood:142 · worstMask:163 · mainArea:169 · canErase:182 · startPatch:192 · restore:201 · pickPatch:209 · erase:227 · shush:253 · relink:267 · flush:290 · step:297 · isSolidAt:361 · isBlockedAt:363 · cellState:366 · wallRects:369 · goneShare:376
+
 ## src/kits.js
 
 SHELF_PERKS:8 · KITS:13 · kitById:27 · STRAP_COSTS:30 · slotsFor:32 · cleanBag:37 · activeKits:45 · applyKits:48 · bagFlags:54 · braceWeight:60 · stampCards:63 · applyStamp:66 · coatHeals:72 · healPickDue:79 · kitField:85 · cleanKitField:87
 
 ## src/librarians.js
 
-TUNE:10 · LIBRARIANS:29 · librarianById:34 · tonight:37 · applyLibrarian:42 · ACT_TIME:51 · newLibrarian:53 · RULES:63 · stepLibrarian:140 · tryHurl:159 · librarianState:170 · artState:187 · RESCUE:195 · planRescue:207 · rescueSpot:221 · rescueCleared:236
+TUNE:13 · LIBRARIANS:43 · librarianById:50 · tonight:53 · applyLibrarian:58 · ACT_TIME:67 · newLibrarian:70 · RULES:82 · trapPlace:178 · layStep:186 · burst:203 · settle:215 · stepLibrarian:247 · tryHurl:267 · canDuel:276 · holdDuel:284 · tapDuel:295 · cancelDuel:301 · duelCalm:307 · duelView:313 · librarianState:320 · artState:345 · RESCUE:354 · planRescue:366 · rescueSpot:380 · rescueCleared:395
 
 ## src/main.js
 
@@ -403,6 +413,10 @@ SCREENS:18 · showScreen:20 · pinnedObservers:33 · fitPinnedRow:34 · renderMe
 
 sim:3
 
+## src/small-duel.js
+
+SMALL:6 · PHASE:14 · strongest:17 · createSmallDuel:24 · translate:35 · env:49 · running:50 · calmNow:52 · decided:54 · stepSmallDuel:56 · tapSmallDuel:61 · cancelSmallDuel:67 · smallView:75
+
 ## src/state.js
 
 - **World state** (73–148): game:76 · spawnQueue:89 · enemies:90 · makePlayer:92 · comboMult:97 · isSurvive:99 · isNoisy:101 · shhhReady:103 · saveTips:107 · tipSeen:108 · markTip:109 · freeQueue:110 · zaps:112 · orbitRest:116 · orbiterPositions:117 · cats:126 · setTester:132 · setProgress:133 · setTips:134 · setStats:135 · setRl:136 · setPlayer:137 · setArena:138 · setSpawnQueue:139 · setFps:140 · setRotated:141 · setView:143 · hooks:147
@@ -426,6 +440,10 @@ TIDE:5 · tidePhase:8 · tideMask:19 · dryShare:42 · tideSlow:50
 ## src/toon.js
 
 rgbOf:18 · toHex:19 · dark:21 · light:23 · cache:26 · cacheGet:27 · cacheSet:28 · canvas:29 · spr:36 · tint:49 · white:55 · outlineOf:57 · goldOf:67 · redOf:68 · put:69 · lightBucket:73 · bucketVec:75 · WORLD_L:76 · toon:83 · tEll:97 · tBox:98 · tPoly:99 · fillEll:104 · stroke:105 · eyeWhite:109 · pupilSprite:114 · pupilAt:121
+
+## src/unwritten-enemies.js
+
+UNWRITTEN:36 · dist:61 · free:62 · speedOf:63 · hit:64 · inRoom:65 · base:67 · enter:70 · walk:75 · glide:85 · lineDist:90 · roomLine:95 · findSafe:106 · spell:122 · newTypos:130 · setGroup:142 · formLine:148 · breakWord:165 · stepGroup:173 · stepTypo:227 · newPen:249 · penLine:254 · stepPen:256 · newBlot:292 · split:297 · stepBlot:313 · newDraft:337 · stepDraft:342 · ghostSpot:392 · ghostKeepOut:394 · newGhostwriter:396 · clearLetters:403 · writeLetter:409 · open:414 · struck:421 · startAttack:439 · nextAttack:508 · done:522 · stepGhost:528 · STEP:612 · step:615 · stepAll:625
 
 ## src/upgrades.js
 
@@ -1004,21 +1022,48 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 - 93: Whisperer: a hit only makes it flinch; defeat stops the shout
 - 105: Whisperer: same seed, same drift
 
+## test/ink.test.js
+
+- 19: blank, drawing, inked: the pencil runs ahead of the player
+- 32: a shelf blocks only once inked, and never draws itself onto the player or an enemy
+- 43: erasing warns 0.9 s or more, then erased (blocks walking, not books), then draws itself back
+- 64: floor waits for a body standing on it and gives up; a dash crosses a hole and where it lands is drawn back
+- 80: noise: louder erases more and redraws slower, under a cap, easing in; off keeps it quiet
+- 96: The Rough Draft: noise erases faster, under the same caps
+- 106: SHHH! draws a circle back at once
+- 116: off switch: a normal floor, nothing erases
+- 144: floor under the player is always real and nothing is sealed, every shape, noise level and speed
+- 192: same seed, same run
+- 202: nobody is ever cut off: lines and circles erased across rooms, enemies standing still
+
 ## test/librarians.test.js
 
-- 17: the courier changes no stat and no rule
-- 25: stat changes: the Cat has 3 hearts and is faster, extra hearts add to the 3; the Janitor is a bit slower
-- 36: endless and unrescued picks fall back to the courier
-- 43: the Cat hisses once at the end of a DASH, scaring only what is near
-- 56: bosses only flinch, and not again until the cooldown is over
-- 67: the bucket fills from swept pages, hurls a fan on the next throw, and empties
-- 98: the mop is not a shield: pages outside the arc or between sweeps get through
-- 118: state for the art: names, progress 0-1, and the real reach
-- 132: the art hears one hiss act with the burst at half way
-- 143: rescue: seeded, only in their book, never the boss room or chapter 1, none once rescued
-- 160: rescue spot is seeded, on free floor and away from doors and the player
-- 172: clearing the room frees them once, and the save keeps them after a loss
-- 303: balance comparison
+- 18: the courier changes no stat and no rule
+- 26: stat changes: the Cat has 3 hearts and is faster, extra hearts add to the 3; the Janitor is a bit slower
+- 37: endless and unrescued picks fall back to the courier
+- 44: the Cat hisses once at the end of a DASH, scaring only what is near
+- 57: bosses only flinch, and not again until the cooldown is over
+- 68: the bucket fills from swept pages, hurls a fan on the next throw, and empties
+- 99: the mop is not a shield: pages outside the arc or between sweeps get through
+- 119: state for the art: names, progress 0-1, and the real reach
+- 133: the art hears one hiss act with the burst at half way
+- 144: rescue: seeded, only in their book, never the boss room or chapter 1, none once rescued
+- 161: rescue spot is seeded, on free floor and away from doors and the player
+- 173: clearing the room frees them once, and the save keeps them after a loss
+- 189: the new librarians: hearts, where they hide, lines the choice screen shows, and the art\
+- 203: traps: laid while walking only, six at most, and the oldest shuts when a seventh is laid
+- 217: SHHH! sets every trap off at once, in the real radius, and none stays armed
+- 234: a trap still in the hands goes off too
+- 246: traps go on real floor only and never on a door
+- 277: the meter fills with beaten enemies; a tap never calls a duel and a hold calls the strongest ordinary enemy
+- 294: never on a boss, never out of reach, never during The Western\
+- 306: a clean draw beats only the called enemy; an elite loses most of its health instead
+- 321: a clean draw already made still lands if The Western\
+- 329: early, late and no draw are each one hit, and nothing is beaten
+- 342: the duel is 3 s or less from call to result, and the room is calm only while it runs
+- 358: the art hears call, stare and draw, and the ring comes from The Western\
+- 375: same seed, same duel; going down gives the charge back
+- 541: balance comparison
 
 ## test/new-perks.test.js
 
@@ -1221,6 +1266,26 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 - 27: tide mask: only dry stone touching water floods, never water or shelves; >= 55% of the dry floor stays dry; same room, same mask
 - 49: tide slows only while flooded, only on flooded tiles: 40% (x0.6), nothing else
 - 59: hull room: planks, rails with 2-3 gaps each, masts as cover, water outside; >= 55% walkable and 3-wide walkways on real story grids, 50 seeds
+
+## test/unwritten-enemies.test.js
+
+- 35: typos: 3 to 6 letters drift, line up, warn 0.8 s or more, the word happens, they scatter
+- 56: typos: hitting any letter breaks the word; two letters left never form one
+- 66: red pen: aims across the room (0.9 s or more), strikes along it, erases under it, then sits stuck
+- 83: blot: one big becomes three small; they hide for a limited time and must come out
+- 104: first draft: walks the path one second late, a bit off, throws when you threw, warns before it dashes
+- 126: ghostwriter: writes letter by letter (1.2 s or more); shooting them breaks the word and opens it up
+- 141: ghostwriter: nobody breaks a word and it still opens now and then; three phases; every attack is warned
+- 168: every boss attack has a safe spot the player can reach in time
+- 213: same seed, same run
+
+## test/unwritten-sim.test.js
+
+- 148: share of floor erased while playing, by noise tier
+- 159: hits per minute, per monster: answering warnings after 0.25 s beats ignoring them
+- 176: words: some happen and some are broken by auto-throw alone
+- 186: a room of Blots and a Ghostwriter can always be finished
+- 196: a step with 60 monsters and the floor at Riot costs under 0.3 ms
 
 ## test/vines.test.js
 
