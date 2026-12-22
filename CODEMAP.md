@@ -112,9 +112,9 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/art/looks-2-builds.js` | 444 | The nine builds of art-looks-2: only what each one looks like. When and where to call them: src/art/looks-2.js. Drawing only, like looks.js. |
 | `src/art/looks-2.js` | 170 | Build looks 2 (art-looks-2): the other nine perks. Same rules and same calls as src/art/looks.js, which passes these builds on, so the game only imports looks.js. |
 | `src/art/looks.js` | 331 | Build looks (art-looks-1): what an Ink, Zap or Crit build looks like. Drawing only: no state, no timers, no particles, no Math.random. |
-| `src/art/night-editor.js` | 336 | The Night Editor (art for v2.0.0): the boss of The Night Shift, a huge owl editor who sleeps at the desk. Drawing only, no game rules. |
+| `src/art/night-editor.js` | 338 | The Night Editor (art for v2.0.0): the boss of The Night Shift, a huge owl editor who sleeps at the desk. Drawing only, no game rules. |
 | `src/art/shelf.js` | 640 | The bookshelf (art for v2.0.0): the story menu, the open book, torn pages and the "Overdue 2.0" notice. Drawing and layout only, no game rules. |
-| `src/art/sunken.js` | 683 | The Sunken Stacks (book 2) art: Old Inkmaw, the tide and its gauge, and the coin, eel and boat in the toon look. |
+| `src/art/sunken.js` | 704 | The Sunken Stacks (book 2) art: Old Inkmaw, the tide and its gauge, and the coin, eel and boat in the toon look. |
 | `src/art/unwritten.js` | 731 | The Unwritten (book 7, the last) art: The Ghostwriter, Typos, Red Pen, Blot, First Draft, the floor that draws itself, theme, cover, spine, chapters. |
 | `src/art/western.js` | 894 | The Western (book 4) art: The Fastest Pen, the Gunslinger, Tumblepage, Rattlespine, Dust Jacket, Paper Vulture, the bell, the duel, theme, cover, spine, chapters. |
 | `test/act2.test.js` | 130 | Act II foundation (v1.16.0): water layouts, themes, wings 11-12, tester-safe progress. Pure rules, no DOM. |
@@ -148,6 +148,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/enemy-art.test.js` | 36 | Enemy art colours and the patron ripple (pure data from src/enemy-art.js; no canvas needed). |
 | `test/events.test.js` | 141 | Room events (v1.29.0): picker rules, thief flee, book drop. Pure rules, no DOM. |
 | `test/falloff.test.js` | 31 |  |
+| `test/fit-bosses.test.js` | 77 | Books 1 and 2, the bosses and the tide: the drawn attack shapes against the rules, in px, and every state on both sides (src/fit/bosses.js). |
 | `test/fit-clockwork.test.js` | 88 | Book 6: the drawn attack shapes against the rules, in px, and every state on both sides (src/fit/clockwork.js). |
 | `test/fit-conservatory.test.js` | 81 | Book 5: the drawn attack shapes against the rules, in px, and every state on both sides (src/fit/conservatory.js). |
 | `test/fit-horror.test.js` | 49 | Book 3: the drawn attack shapes against the rules, in px, and every state on both sides (src/fit/horror.js). |
@@ -547,7 +548,7 @@ BUILDS:34 · LOOK_PERKS:37 · lookLife:39 · LOOK_COL:41 · SPRITES:50 · leadLo
 
 ## src/art/night-editor.js
 
-POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDITOR_BURST:39 · clamp01:41 · lerp:42 · easeOut:43 · back:44 · ledger:47 · S:48 · ruff:51 · body:58 · head:75 · lid:89 · irisCol:107 · PUP:108 · iris:109 · wingFold:111 · wingOpen:117 · feet:122 · visor:123 · cap:127 · pen:132 · stamp:137 · pageS:142 · zed:143 · bang:144 · star:145 · zig:146 · desk:148 · LIDS:161 · warmNightEditor:163 · editorStats:168 · at:174 · drawHead:177 · poseK:194 · drawNightEditor:201 · atDesk:271 · drawEditorDesk:295 · TELLS:298 · drawEditorTell:299 · mark:320 · drawEditorHit:324
+POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDITOR_BURST:39 · clamp01:41 · lerp:42 · easeOut:43 · back:44 · ledger:47 · S:48 · ruff:51 · body:58 · head:75 · lid:89 · irisCol:107 · PUP:108 · iris:109 · wingFold:111 · wingOpen:117 · feet:122 · visor:123 · cap:127 · pen:132 · stamp:137 · pageS:142 · zed:143 · bang:144 · star:145 · zig:146 · desk:148 · LIDS:161 · warmNightEditor:163 · editorStats:168 · at:174 · drawHead:177 · poseK:194 · drawNightEditor:203 · atDesk:272 · drawEditorDesk:296 · TELLS:299 · spare:302 · area:304 · fanPath:309 · drawEditorTell:313 · mark:322 · drawEditorHit:326
 
 ## src/art/shelf.js
 
@@ -555,9 +556,9 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 
 ## src/art/sunken.js
 
-- **Old Inkmaw: a giant old eel of ink and drowned books** (98–429): plate:103 · body:113 · bez:126 · NECK:129 · atWater:131 · neck:132 · coil:133 · fan:135 · tailUp:141 · tailFlat:147 · EYES:150 · FACE:152 · nib:153 · rag:156 · eyeBall:159 · eyes:166 · brows:167 · HEADBOX:168 · head:169 · glow:198 · collar:201 · splash:207 · steam:211 · star:215 · blot:217 · blotRim:223 · IP:227 · pose:238 · coilsOf:252 · tailOf:256 · headFrame:257 · pupils:258 · cut:264 · trail:266 · taper:273 · lurkBook:277 · drawUnder:278 · underTell:286 · reach:297 · stuckBody:308 · stuckLift:310 · wreck:311 · drawDown:316 · drawInkmaw:324 · fillShape:371 · chev:375 · bang:376 · roarArcs:377 · drawInkmawTell:378 · drop:416 · drawInkPool:417 · drawInkPoolTell:423 · drawInkGlob:424
-- **The tide: three depths of water with a clear edge, foam at the shelves, rising and falling signs, and a gauge** (430–583): outlines:435 · trace:461 · makeTide:463 · loopsOf:464 · sheet:465 · wetAt:466 · rnd:468 · dryShelves:470 · drawEdge:471 · layersOf:473 · marksOf:514 · levelOf:525 · drawTide:526 · arrow:536 · drawTideTell:543 · wade:556 · drawWade:562 · tube:568 · tubeGlass:572 · waveUp:573 · drawTideGauge:574
-- **Coin, eel, boat: today's three, in the toon look, at today's size** (584–683): crown:587 · dressed:589 · stand:593 · bigK:594 · dotEye:596 · coinSpr:598 · coinTurn:605 · drawCoin:606 · drawCoinTell:611 · eelSpr:618 · eelFin:631 · eelLurk:632 · EEL_PH:633 · eelPart:634 · ringsE:635 · turnTo:637 · drawEel:638 · drawEelTell:650 · boatSpr:661 · boatFull:672 · boatPose:673 · drawBoat:674 · drawBoatTell:678
+- **Old Inkmaw: a giant old eel of ink and drowned books** (100–443): plate:105 · body:115 · bez:128 · NECK:131 · atWater:133 · neck:134 · coil:135 · fan:137 · tailUp:143 · tailFlat:149 · EYES:152 · FACE:154 · nib:155 · rag:158 · eyeBall:161 · eyes:168 · brows:169 · HEADBOX:170 · head:171 · glow:200 · collar:203 · splash:209 · steam:213 · star:217 · blot:219 · blotRim:225 · IP:229 · pose:240 · coilsOf:254 · tailOf:258 · headFrame:259 · pupils:260 · lungeLag:266 · cut:268 · trail:270 · taper:277 · lurkBook:281 · drawUnder:282 · underTell:290 · reach:301 · stuckBody:312 · stuckLift:314 · wreck:315 · drawDown:320 · drawInkmaw:328 · spare:377 · fanPath:379 · fillShape:382 · chev:386 · bang:387 · roarArcs:388 · drawInkmawTell:389 · overDark:395 · drop:430 · drawInkPool:431 · drawInkPoolTell:437 · drawInkGlob:438
+- **The tide: three depths of water with a clear edge, foam at the shelves, rising and falling signs, and a gauge** (444–604): outlines:449 · trace:480 · makeTide:482 · loopsOf:483 · sheet:486 · wetAt:487 · rnd:489 · dryShelves:491 · drawEdge:492 · layersOf:494 · marksOf:535 · levelOf:546 · drawTide:547 · arrow:557 · drawTideTell:564 · wade:577 · drawWade:583 · tube:589 · tubeGlass:593 · waveUp:594 · drawTideGauge:595
+- **Coin, eel, boat: today's three, in the toon look, at today's size** (605–704): crown:608 · dressed:610 · stand:614 · bigK:615 · dotEye:617 · coinSpr:619 · coinTurn:626 · drawCoin:627 · drawCoinTell:632 · eelSpr:639 · eelFin:652 · eelLurk:653 · EEL_PH:654 · eelPart:655 · ringsE:656 · turnTo:658 · drawEel:659 · drawEelTell:671 · boatSpr:682 · boatFull:693 · boatPose:694 · drawBoat:695 · drawBoatTell:699
 
 ## src/art/unwritten.js
 
@@ -967,6 +968,15 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 - 14: falloff: 3/3 bounce + 3/3 pierce chain is a fraction of the old 16 full hits
 - 18: endless waves unchanged: waves 1-25 for a fixed seed match the v1.18.1 snapshot
 - 24: Tome keeps full damage on every pierce; other books soften each step
+
+## test/fit-bosses.test.js
+
+- 20: every rule state has an art state, and every art state is used or listed
+- 30: The Night Editor: pen and stamp are drawn where they hit, up to the moment they hit and not after
+- 36: The Night Editor: the storm\
+- 49: Old Inkmaw: every warning is drawn where the blow lands, and stays while it can
+- 57: Old Inkmaw: the tip of his snout is where the lunge bites; ink lands when the rules say; pools are as wide as they slow
+- 64: the tide: the drawn water is where the rules slow you, on every room shape and level
 
 ## test/fit-clockwork.test.js
 

@@ -8,16 +8,16 @@
 //     e.flash  true = the white hit flash          env.motion  false = reduced motion: every pose holds its clearest frame
 //   drawEditorDesk(ctx, wear)      the desk, 128 x 58 px, origin at its centre. wear 0 whole | 1 cracked | 2 split. Poses in DESK_POSES draw the desk
 //                                  themselves (owl slumped over it, boss centre 26 px above the desk centre), so skip this call during those.
-//   drawEditorTell(ctx, kind, o, env)   floor warning under the boss, origin = boss centre. Colours are enemy red.
-//     'pen'   { aim, len, w, k }   lane that will be struck out      'storm' { aim, arc, r, k }   cone the pages fly into
-//     'stamp' { x, y, r, k }       circle the stamp lands in (x, y relative to the boss)
+//   drawEditorTell(ctx, kind, o, env)   floor warning, origin = boss centre, AFTER renderLights(). All of it from src/fit/bosses.js; o.hero = the player from the boss centre, kept clear
+//     'pen'   { aim, from, len, w, k }   lane that will be struck out      'storm' { fans [[lo, hi]..] (radians), nFans, half, from, r, k }   where pages will fly, open at the gaps
+//     'stamp' { x, y, r, k }             circle the stamp lands in (x, y relative to the boss)
 //   drawEditorHit(ctx, kind, o, env)    what the attack leaves behind, k 0..1 fades it: 'pen' { aim, len, w, k } · 'stamp' { x, y, r, k }
 //   warmNightEditor()              builds every sprite now (call it on the loading or door screen; else each is built on first use)
 //   editorStats()                  { sprites, bytes } built so far.  EDITOR_BURST: death-burst colours.  POSE_S: suggested seconds per pose.
 //   The game supplies: when it sleeps and wakes, movement, damage, hazards, sound, the soft floor shadow and the boss bar.
 //
 // COST: every part is one cached toon sprite (count: editorStats, asserted in test/night-editor.test.js). A frame is at most MAX_DRAWS drawImage calls,
-// no path building, no filters or shadowBlur. The floor tells are 2-4 plain path fills while a warning shows.
+// no path building, no filters or shadowBlur. The floor tells are 2-6 plain path fills while a warning shows.
 
 import { TAU, INK, spr, white, put, tEll, tBox, tPoly, toon, fillEll, stroke, eyeWhite, pupilSprite, pupilAt, light, dark } from '../toon.js';
 
@@ -198,6 +198,8 @@ export function poseK(e, motion = true) {
   return d ? clamp01((e.t || 0) / d) : 1;
 }
 
+/** The last tenth of a warning, 0..1: the pencil and the stamp come down in it, so they arrive on the hit. */
+const LEAD = 0.9, shoot = (k) => clamp01((k - LEAD) / (1 - LEAD));
 export function drawNightEditor(ctx, e, env = {}) {
   const motion = env.motion !== false, p = Math.max(1, Math.min(3, Math.round(e.phase || 1))), t = motion ? e.t || 0 : 0, k = poseK(e, motion), pose = e.pose;
   const look = e.look ?? Math.PI / 2, f = !!e.flash, side = Math.cos(e.aim ?? 0) < 0 ? -1 : 1;
@@ -220,11 +222,11 @@ export function drawNightEditor(ctx, e, env = {}) {
     if (p === 3) at(ctx, zig(), 33, -52 + b * 2, 0, 1 + b * 0.1, 1 + b * 0.1);
   } else if (pose === 'warnPen' || pose === 'attackPen') {
     // DIAGONAL silhouette: the red pencil is drawn right back over one shoulder, then swept across to the aim side
-    const hit = pose === 'attackPen', q = hit ? easeOut(k) : back(k), lean = hit ? lerp(-0.2, 0.26, q) : -0.2 * q;
+    const hit = pose === 'attackPen' || (motion && k > LEAD), q = pose === 'attackPen' ? 1 : hit ? easeOut(shoot(k)) : back(k / LEAD), lean = hit ? lerp(-0.2, 0.26, q) : -0.2 * q;
     const a = hit ? lerp(-2.45, 0.5, q) : lerp(-0.4, -2.45, q), hx = hit ? lerp(-40, 34, q) : lerp(10, -40, q), hy = hit ? lerp(-40, 10, q) : lerp(4, -36, q);
     ctx.scale(side, 1);
     at(ctx, feet(), 0, 38, 0, 1, 1, f);
-    if (hit) { ctx.strokeStyle = 'rgba(255,59,78,0.55)'; ctx.lineWidth = 13; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(0, 0, 58, -2.3, lerp(-2.3, 0.35, q)); ctx.stroke(); }
+    if (hit) { ctx.strokeStyle = `rgba(255,59,78,${pose === 'attackPen' && motion ? 0.55 * (1 - k) : 0.55})`; ctx.lineWidth = 13; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(0, 0, 58, -2.3, lerp(-2.3, 0.35, q)); ctx.stroke(); }
     ctx.rotate(lean);
     if (!hit) at(ctx, pen(), hx, hy, a, 1.2, 1.2, f);
     wing(-1, 'open', 25, 0, hit ? 0.1 : lerp(0.6, -0.85, q));
@@ -242,12 +244,11 @@ export function drawNightEditor(ctx, e, env = {}) {
     const n = 4 + p;
     for (let i = 0; i < n; i++) {
       const u = (i + 0.5) / n, a0 = Math.PI * (1.12 + u * 0.76), wob = motion ? Math.sin(t * 9 + i * 2) * 3 : 0;
-      if (!hit) at(ctx, pageS(), Math.cos(a0) * 78 * q, 8 + Math.sin(a0) * 74 * q + wob, (u - 0.5) * 1.6 + wob * 0.05, q, q);
-      else { const a1 = (e.aim ?? Math.PI / 2) + (u - 0.5) * 1.5, r = lerp(24, 74, q); at(ctx, pageS(), Math.cos(a1) * r, Math.sin(a1) * r, a1 + Math.PI / 2); }
+      if (!hit) at(ctx, pageS(), Math.cos(a0) * 78 * q, 8 + Math.sin(a0) * 74 * q + wob, (u - 0.5) * 1.6 + wob * 0.05, q, q);   // once thrown they are the game's own pages, with the gaps between them
     }
   } else if (pose === 'warnStamp' || pose === 'attackStamp') {
     // TALL, NARROW silhouette: up on tiptoe, both wings straight up against the stamp, then the whole owl squashes down on it
-    const hit = pose === 'attackStamp', q = hit ? easeOut(clamp01(k * 1.6)) : back(k), h = hit ? lerp(1, 0, q) : q;
+    const hit = pose === 'attackStamp' || (motion && k > LEAD), q = pose === 'attackStamp' ? 1 : hit ? easeOut(shoot(k)) : back(k / LEAD), h = hit ? lerp(1, 0, q) : q;
     at(ctx, feet(), 0, 38, 0, 1, 1, f);
     const by = 8 - 9 * h, sq = hit ? 1 - 0.16 * Math.sin(Math.min(1, q) * Math.PI * 0.5) : 1 + 0.06 * h;
     wing(-1, 'open', 27, lerp(8, -20, h), lerp(0.35, -1.62, h)); wing(1, 'open', 27, lerp(8, -20, h), lerp(0.35, -1.62, h));
@@ -296,25 +297,26 @@ export function drawEditorDesk(ctx, wear = 0) { put(ctx, desk(Math.max(0, Math.m
 
 // ================================================================ floor warnings and marks (world space, plain paths)
 export const TELLS = ['pen', 'storm', 'stamp'];
+/** Danger areas leave a clear round window over o.hero (the player, from the boss centre), so whoever stands in one is never tinted or lined over. */
+const CLEAR = 27;
+function spare(ctx, p, fn) { ctx.save(); if (p) { ctx.beginPath(); ctx.rect(p.x - 3000, p.y - 3000, 6000, 6000); ctx.moveTo(p.x + CLEAR, p.y); ctx.arc(p.x, p.y, CLEAR, 0, TAU); ctx.clip('evenodd'); } fn(); ctx.restore(); }
+/** True to the px: faint, with a stronger part that grows to full as the blow comes. path(u) adds the shape at size u. */
+function area(ctx, path, k) {
+  ctx.fillStyle = 'rgba(255,77,94,0.17)'; ctx.beginPath(); path(1); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.stroke(); ctx.strokeStyle = '#ff4d5e'; ctx.lineWidth = 2.6; ctx.stroke();
+  if (k > 0.02) { ctx.fillStyle = 'rgba(255,77,94,0.34)'; ctx.beginPath(); path(k); ctx.fill(); }
+}
+/** Round pages flying out between the angles lo and hi, their hit reach w to each side. */
+function fanPath(ctx, lo, hi, r0, R, w) {
+  const Q = Math.PI / 2, P = (a, r, q) => [Math.cos(a) * r - Math.sin(a) * q, Math.sin(a) * r + Math.cos(a) * q]; ctx.moveTo(...P(lo, r0, -w)); ctx.lineTo(...P(lo, R, -w)); ctx.arc(...P(lo, R, 0), w, lo - Q, lo);
+  if (hi > lo) ctx.arc(0, 0, R + w, lo, hi); ctx.arc(...P(hi, R, 0), w, hi, hi + Q); ctx.lineTo(...P(hi, r0, w)); ctx.closePath();
+}
 export function drawEditorTell(ctx, kind, o, env = {}) {
-  const k = env.motion === false ? Math.max(0.5, clamp01(o.k ?? 1)) : clamp01(o.k ?? 1), a = 0.45 + 0.45 * k;
-  ctx.save(); ctx.lineCap = 'round';
-  if (kind === 'pen') {
-    ctx.rotate(o.aim); const w = o.w / 2;
-    ctx.fillStyle = `rgba(255,59,78,${0.12 + 0.12 * k})`; ctx.fillRect(0, -w, o.len, o.w);
-    ctx.fillStyle = `rgba(255,59,78,${0.22 + 0.2 * k})`; ctx.fillRect(0, -w, o.len * k, o.w);   // fills along the lane as the swing nears
-    ctx.strokeStyle = `rgba(255,120,130,${a})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, -w); ctx.lineTo(o.len, -w); ctx.moveTo(0, w); ctx.lineTo(o.len, w); ctx.stroke();
-  } else if (kind === 'storm') {
-    ctx.rotate(o.aim); const h = o.arc / 2;
-    for (const [r, al] of [[o.r, 0.12 + 0.1 * k], [o.r * k, 0.2 + 0.16 * k]]) { ctx.fillStyle = `rgba(255,59,78,${al})`; ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, Math.max(1, r), -h, h); ctx.closePath(); ctx.fill(); }
-    ctx.strokeStyle = `rgba(255,120,130,${a})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(Math.cos(-h) * o.r, Math.sin(-h) * o.r); ctx.lineTo(0, 0); ctx.lineTo(Math.cos(h) * o.r, Math.sin(h) * o.r); ctx.stroke();
-  } else {
-    ctx.translate(o.x, o.y);
-    ctx.fillStyle = 'rgba(40,6,12,0.35)'; ctx.beginPath(); ctx.arc(0, 0, o.r, 0, TAU); ctx.fill();   // the stamp's falling shadow
-    ctx.fillStyle = `rgba(255,59,78,${0.16 + 0.26 * k})`; ctx.beginPath(); ctx.arc(0, 0, Math.max(1, o.r * k), 0, TAU); ctx.fill();
-    ctx.strokeStyle = `rgba(255,120,130,${a})`; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0, 0, o.r, 0, TAU); ctx.stroke();
-  }
-  ctx.restore();
+  const k = env.motion === false ? Math.max(0.5, clamp01(o.k ?? 1)) : clamp01(o.k ?? 1);
+  spare(ctx, o.hero, () => {
+    if (kind === 'pen') { const w = o.w / 2, x = o.from || 0; ctx.rotate(o.aim); area(ctx, (u) => ctx.rect(x, -w, (o.len - x) * u, o.w), k); }
+    else if (kind === 'storm') { const F = o.fans || [[o.aim - o.arc / 2, o.aim + o.arc / 2]], r0 = o.from ?? 36; for (let i = 0; i < (o.nFans ?? F.length); i++) area(ctx, (u) => fanPath(ctx, F[i][0], F[i][1], r0, lerp(r0, o.r, u), o.half ?? 14), k); }
+    else { ctx.translate(o.x, o.y); ctx.fillStyle = 'rgba(40,6,12,0.35)'; ctx.beginPath(); ctx.arc(0, 0, o.r, 0, TAU); ctx.fill(); area(ctx, (u) => ctx.arc(0, 0, Math.max(1, o.r * u), 0, TAU), k); }   // with the stamp's falling shadow
+  });
 }
 /** The "NO" ring a landed stamp leaves (cached). */
 const mark = () => S('mark', 44, (g) => {

@@ -25,6 +25,13 @@ import * as DU from '../../src/duel.js';
 import * as WE from '../../src/western-enemies.js';
 import * as WA from '../../src/art/western.js';
 import * as WF from '../../src/fit/western.js';
+import * as NE from '../../src/night-editor.js';
+import * as IM from '../../src/inkmaw.js';
+import * as NT from '../../src/noise-tide.js';
+import * as NA from '../../src/art/night-editor.js';
+import * as SA from '../../src/art/sunken.js';
+import * as BF from '../../src/fit/bosses.js';
+import { THEMES } from '../../src/themes.js';
 
 const IN_BROWSER = typeof window !== 'undefined', CELL = 30, DT = 1 / 60, REACT = 0.45;
 
@@ -249,6 +256,37 @@ BOOKS.western = {
   ],
 };
 
+/** Wait for the boss's next attack of this kind: the others are cut short. Room 0 = The Night Editor, 1 = Old Inkmaw and the tide. */
+const only = (...ks) => (s) => { s.only = ks; };
+BOOKS.bosses = {
+  name: '1 and 2, the bosses and the tide', rooms: [0, 1],
+  make(n, go) {
+    const seed = 51 + n + go * 10, R = new Room(seed, 'open', THEMES[1], { hue: n ? 190 : 265 }), P = R.player, boss = n ? IM.newInkmaw(seed, R) : NE.newEditor(seed, R), f = figure(), o = {}, h = {}, globs = [], tide = n ? NT.newNoiseTide({ cols: R.cols, rows: R.rows, cell: CELL, solid: R.solid }, { chapter: 5, seed }) : null, sheet = n ? SA.makeTide(BF.tideRoom(tide)) : null, slowAt = (x, y) => (n ? NT.worstSlow(tide, x, y) * IM.poolSlow(boss, x, y) : 1);
+    const env = { W: R.W, H: R.H, player: P, playerVel: { x: 0, y: 0 }, playerSpeed: 200, free: R.free, slowAt, hpFrac: 1 }, S = { R, boss, tide, only: null }; P.y = R.H * 0.75;
+    const danger = (q) => !!boss.tell && boss.t > REACT && (n ? IM.inkDanger(boss.tell, q.x, q.y, q.r * 1.3) : boss.state.startsWith('warn') && NE.tellDanger(boss.tell, q.x, q.y, q.r * 1.3));
+    return Object.assign(S, {
+      step(dt) {
+        R.noise = 0.75; env.noise = R.noise; env.playerVel.x = P.vx; env.playerVel.y = P.vy; env.hpFrac = R.t < 14 ? 1 : R.t < 30 ? 0.6 : 0.3; boss.wince = (boss.wince ?? 9) + dt;
+        R.play(dt, boss.under || boss.dmgMult === 0 ? [] : [{ x: boss.x, y: boss.y, r: boss.r, take: () => { boss.wince = 0; } }], danger);
+        if (n) { const t = NT.stepTide(tide, dt, env); S.fell = t.some((e) => e.type === 'fell') || (S.fell && boss.state === 'stuck'); env.level = tide.level; env.wetAt = (x, y) => NT.wetAt(tide, x, y); }
+        for (const e of n ? IM.stepInkmaw(boss, dt, env) : NE.stepEditor(boss, dt, env)) { if (e.type === 'hit') R.hit(e.by); if (e.type === 'pages') R.shoot(e.list, { by: e.by }); if (e.type === 'warn' && S.only && !S.only.includes(e.what) && e.what !== 'rise') { boss.t = boss.dur; boss.cut = true; } else if (e.type === 'warn') boss.cut = false; }
+        boss.flash = boss.wince < 0.06; if (n) { BF.fitInkmaw(boss, f, P); BF.fitGlobs(boss, globs); } else BF.fitEditor(boss, f); R.stepPages(dt);
+      },
+      under(ctx, env2) { if (n) { SA.drawTide(ctx, sheet, tide, env2); for (const q of boss.pools) SA.drawInkPool(ctx, q, env2); } else if (!NA.DESK_POSES.includes(f.pose)) { ctx.save(); ctx.translate(NE.editorHome(R.W, R.H).x, NE.editorHome(R.W, R.H).y + 26); NA.drawEditorDesk(ctx, boss.phase - 1); ctx.restore(); } },
+      figures(ctx, env2) { if (n) SA.drawInkmaw(ctx, f, env2); else { ctx.save(); ctx.translate(boss.x, boss.y); NA.drawNightEditor(ctx, f, env2); ctx.restore(); } },
+      over(ctx, env2) { const l = n ? BF.wadeLevel(tide, P.x, P.y) : 0; if (l) SA.drawWade(ctx, { x: P.x, y: P.y, r: 13 }, l, env2); },
+      tells(ctx, env2) {
+        if (n) { SA.drawTideTell(ctx, sheet, tide, env2); for (const q of boss.pools) SA.drawInkPoolTell(ctx, q, env2); SA.drawInkmawTell(ctx, f, env2); for (const g of globs) SA.drawInkGlob(ctx, g, env2); SA.drawTideGauge(ctx, 14, 14, tide, env2); return; }
+        const t = BF.fitEditorTell(boss, P, o), q = BF.fitEditorHit(boss, h); ctx.save(); ctx.translate(boss.x, boss.y); if (t) NA.drawEditorTell(ctx, t.kind, t, env2); if (q) NA.drawEditorHit(ctx, q.kind, q, env2); ctx.restore();
+      },
+    });
+  },
+  shots: [
+    ['asleep', 0, (s) => s.boss.state === 'asleep' && s.boss.k > 0.3], ['pen warning', 0, bossIs('warnPen', 0.6), only('pen')], ['pen', 0, bossIs('attackPen', 0.1)], ['stamp warning', 0, bossIs('warnStamp', 0.6), only('stamp')], ['stamp', 0, bossIs('attackStamp', 0.1)], ['storm warning', 0, bossIs('warnStorm', 0.6), only('storm')], ['storm', 0, bossIs('attackStorm', 0.4)],
+    ['rises', 1, bossIs('rise', 0.4)], ['lunge warning', 1, bossIs('warnLunge', 0.6), only('lunge')], ['lunge', 1, bossIs('lunge', 0.6)], ['sweep warning', 1, bossIs('warnSweep', 0.6), only('sweep')], ['sweep', 1, bossIs('sweep', 0.4)], ['spit warning', 1, bossIs('warnSpit', 0.6), only('spit')], ['ink in the air', 1, bossIs('spit', 0.5)], ['water rising', 1, (s) => s.tide.dir === 1 && s.tide.level === 1 && s.tide.k > 0.5], ['stuck on the dry floor', 1, bossIs('stuck', 0.2)],
+  ],
+};
+
 // ======================================================================
 // Browser half
 // ======================================================================
@@ -256,7 +294,7 @@ const NAMES = () => Object.keys(BOOKS);
 /** One frame in the game's order: floor, decals, figures, player, dark, tells. */
 function frame(cv, s) {
   const ctx = cv.getContext('2d'), R = s.R, z = cv.width / R.W, env = R.env(); R.bg ||= background(R); ctx.setTransform(z, 0, 0, z, 0, 0); ctx.globalAlpha = 1; ctx.lineJoin = ctx.lineCap = 'round';
-  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cv.width / z, cv.height / z); ctx.drawImage(R.bg, 0, 0, R.W, R.H); s.under?.(ctx, env); s.figures(ctx, env); for (const b of R.books) book(ctx, b); hero(ctx, R); if (!s.bright) lights(ctx, R, s.boss && !s.boss.dead ? s.boss : null); s.tells(ctx, env); R.drawPages(ctx);
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cv.width / z, cv.height / z); ctx.drawImage(R.bg, 0, 0, R.W, R.H); s.under?.(ctx, env); s.figures(ctx, env); for (const b of R.books) book(ctx, b); hero(ctx, R); s.over?.(ctx, env); if (!s.bright) lights(ctx, R, s.boss && !s.boss.dead ? s.boss : null); s.tells(ctx, env); R.drawPages(ctx);
 }
 if (IN_BROWSER) {
   /** Play until each moment comes (at most 150 s each room), and return { name: png data url }. */
