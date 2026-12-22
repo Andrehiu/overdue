@@ -513,7 +513,7 @@ export function drawDraft(ctx, e, env) {
 export function drawDraftTell(ctx, e, env) {
   seeFor(env);
   const o = draftPose(e, env), { s, z, q } = o, a = e.facing || 0, t = e.t || 0, c = COPY.includes(e.copy) ? e.copy : 'dash'; if (s === 'defeated') return;
-  if (s === 'warn' && c !== 'walk' && (e.range ?? 110) > 0) { const D = e.range ?? 110; lane(ctx, e.x, e.y, a, D, (c === 'dash' ? 14 : 7) * z, q, 18 * z); chevs(ctx, e.x, e.y, a, 36 * z, D - 12, 28, c === 'dash' ? 0.75 : 0.5); }
+  if (s === 'warn' && c !== 'walk' && (e.range ?? 110) > 0) { const D = e.range ?? 110; lane(ctx, e.x, e.y, a, D, e.half ?? (c === 'dash' ? 14 : 7) * z, q, 18 * z); chevs(ctx, e.x, e.y, a, 36 * z, D - 12, 28, c === 'dash' ? 0.75 : 0.5); }
   if (s === 'dash') for (const w of [-9, 0, 9]) { const p = (u) => [e.x - Math.cos(a) * u * z - Math.sin(a) * w * z, e.y - Math.sin(a) * u * z + Math.cos(a) * w * z]; stroke(ctx, [p(26), p(w ? 48 : 62)], INK, 5); stroke(ctx, [p(26), p(w ? 48 : 62)], D0.fill, 2); }
   if (!e.flash) { ctx.globalAlpha = 0.66; draftFig(ctx, e, o, false); ctx.globalAlpha = 1; }
   if (s === 'warn') { const x = e.x - 25 * z * o.d, y = e.y - 50 * z; put(ctx, bubble(c), x, y, z * (env.motion ? 1 + 0.4 * Math.exp(-t * 9) : 1)); ctx.lineCap = 'butt'; ctx.strokeStyle = c === 'walk' ? LEAD : SIGN.danger; ctx.lineWidth = 3.4 * z; ctx.beginPath(); ctx.arc(x, y, 21.5 * z, -Math.PI / 2, -Math.PI / 2 + TAU * Math.max(0.02, q)); ctx.stroke(); ctx.lineCap = 'round'; }   // the ring fills in the second it is late by

@@ -92,7 +92,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/mechanic-duel.js` | 456 | Book 4, The Western as a mechanic (src/mechanics.js): the four monsters here, the quick-draw duel below them. |
 | `src/mechanic-gears.js` | 243 | Book 6, The Clockwork Archive as a mechanic (src/mechanics.js): the gears in the floor here, the four monsters below them. |
 | `src/mechanic-harbour.js` | 30 | Wing 15's harbour as a mechanic (src/mechanics.js): the Harbourmaster's tells, under the pages and the lights. The boss itself is in src/bosses.js. |
-| `src/mechanic-ink.js` | 157 | Book 7, The Unwritten as a mechanic (src/mechanics.js): the floor that draws itself here, the four monsters below it. |
+| `src/mechanic-ink.js` | 324 | Book 7, The Unwritten as a mechanic (src/mechanics.js): the floor that draws itself here, the four monsters below it. |
 | `src/mechanic-noise-tide.js` | 77 | The Sunken Stacks' noise tide as a mechanic (src/mechanics.js). Rules: src/noise-tide.js. Art: src/art/sunken.js. Joined by src/fit/bosses.js. |
 | `src/mechanic-quiet-one.js` | 210 | Book 3, The Horror: The Quiet One and the floor monsters as a mechanic (src/mechanics.js). The rules are in src/quiet-one.js and |
 | `src/mechanic-tide.js` | 56 | Wing 17's rising tide as a mechanic (src/mechanics.js). The rules (when, where, how slow) are in src/tide.js. |
@@ -125,7 +125,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/toon.js` | 127 | Toon renderer (v1.31.0, Cast redesign R1). The shared look of the cast: every part is a path + a base colour, cached ONCE into an |
 | `src/torn-pages-live.js` | 56 | Torn pages in the game: the drop, the pickup, the save and the drawing. Rules in torn-pages.js, art in art/shelf.js. |
 | `src/torn-pages.js` | 78 | Torn pages, rules only (pure, unit-tested in test/torn-pages.test.js): which main chapter hides which lost chapter's page, |
-| `src/unwritten-enemies.js` | 782 | The Unwritten's monsters (book 7): Typos, Red Pen, Blot, First Draft and the boss, The Ghostwriter. |
+| `src/unwritten-enemies.js` | 793 | The Unwritten's monsters (book 7): Typos, Red Pen, Blot, First Draft and the boss, The Ghostwriter. |
 | `src/upgrades.js` | 404 | Perks offered between waves. Pure data + a seeded roller (no DOM), so it is unit-tested. |
 | `src/util.js` | 132 | Small, dependency-free helpers shared by the game and its unit tests. |
 | `src/version.js` | 22 | Which build of the game is running. The build script injects the real values |
@@ -191,7 +191,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/fit-conservatory.test.js` | 81 | Book 5: the drawn attack shapes against the rules, in px, and every state on both sides (src/fit/conservatory.js). |
 | `test/fit-horror.test.js` | 49 | Book 3: the drawn attack shapes against the rules, in px, and every state on both sides (src/fit/horror.js). |
 | `test/fit-librarians.test.js` | 58 | The librarians: the drawn reaches and moments against the rules, and every state on both sides (src/fit/librarians.js). |
-| `test/fit-unwritten.test.js` | 38 | The Unwritten: rules to art. Every rules state gives a state the art can draw, and the floor's walls cover exactly the rules' cells. |
+| `test/fit-unwritten.test.js` | 95 | The Unwritten: rules to art. Every rules state gives a state the art can draw, and the floor's walls cover exactly the rules' cells. |
 | `test/fit-western.test.js` | 87 | Book 4: the drawn attack shapes against the rules, in px, the duel's ring against a real tap, and every state on both sides (src/fit/western.js). |
 | `test/game-logic.test.js` | 633 | Unit tests for the game's pure, DOM-free modules (ES modules loaded via dynamic import). |
 | `test/gears.test.js` | 169 | Gears (book 6): placement in every real room shape, the 45% cap, easing, reversal, curving books and the aim helper. |
@@ -502,7 +502,7 @@ drawHarbourTells:9
 
 ## src/mechanic-ink.js
 
-roomSeed:19 · art:20 · artEnv:21 · rebuild:25 · probe:34 · playerWalls:36 · things:48 · onTheFloor:49 · keepReachable:61 · bodies:75 · inkEnv:76 · refreshInkEnv:78 · applyInk:88 · stepRoom:96 · newRoom:102 · placed:116 · noise:127 · drawGround:134 · drawLit:135 · inkRoom:156
+roomSeed:25 · art:26 · artEnv:27 · rebuild:31 · probe:40 · playerWalls:42 · things:54 · onTheFloor:55 · keepReachable:67 · bodies:81 · inkEnv:82 · refreshInkEnv:84 · applyInk:94 · solidAt:103 · vel2:104 · monsterEnv:106 · refreshEnv:113 · rulePages:122 · act:134 · adopt:147 · hatch:162 · dress:172 · sync:174 · stepCrew:176 · stepMonsterOf:185 · FIT:198 · DRAW:199 · posed:200 · paint:202 · monster:212 · hit:216 · kill:217 · threw:228 · stepRoom:230 · newRoom:239 · placed:254 · noise:265 · drawGround:272 · page:273 · eachPage:275 · drawFloorOver:287 · drawLit:297 · inkRoom:323
 
 ## src/mechanic-noise-tide.js
 
@@ -638,7 +638,7 @@ at:7 · PAGES:9 · hintFor:20 · hintLines:29 · newHunt:36 · stepHunt:43 · la
 
 ## src/unwritten-enemies.js
 
-UNWRITTEN:48 · dist:78 · free:79 · speedOf:80 · hit:81 · inRoom:82 · base:84 · enter:87 · walk:92 · glide:102 · lineDist:107 · roomLine:112 · findSafe:123 · underBoss:137 · pagesMiss:143 · wayOut:158 · spell:200 · newTypos:208 · setGroup:220 · formLine:226 · breakWord:243 · stepGroup:251 · stepTypo:307 · newPen:329 · penLine:334 · stepPen:336 · newBlot:372 · split:377 · stepBlot:393 · newDraft:417 · stepDraft:422 · ghostSpot:477 · ghostKeepOut:479 · newGhostwriter:481 · clearLetters:489 · writeLetter:495 · open:500 · struck:507 · wallPages:527 · spinPages:537 · holeAt:547 · patchRound:550 · startAttack:560 · nextAttack:642 · done:667 · stepGhost:675 · STEP:762 · step:765 · stepAll:775
+UNWRITTEN:48 · dist:78 · free:79 · speedOf:80 · hit:81 · inRoom:82 · base:84 · enter:87 · walk:92 · glide:102 · lineDist:107 · roomLine:112 · findSafe:123 · underBoss:137 · pagesMiss:143 · wayOut:158 · spell:200 · newTypos:208 · setGroup:220 · formLine:226 · aimGap:246 · breakWord:255 · stepGroup:263 · stepTypo:318 · newPen:340 · penLine:345 · stepPen:347 · newBlot:383 · split:388 · stepBlot:404 · newDraft:428 · stepDraft:433 · ghostSpot:488 · ghostKeepOut:490 · newGhostwriter:492 · clearLetters:500 · writeLetter:506 · open:511 · struck:518 · wallPages:538 · spinPages:548 · holeAt:558 · patchRound:561 · startAttack:571 · nextAttack:653 · done:678 · stepGhost:686 · STEP:773 · step:776 · stepAll:786
 
 ## src/upgrades.js
 
@@ -1235,9 +1235,12 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 
 ## test/fit-unwritten.test.js
 
-- 8: the floor: the art and the rules number the cells the same way, and the fit hands over the rules\
-- 16: wall rects cover the set cells exactly once, whatever the shape
-- 26: a loud room: the player is never standing on a hole, and every hole is in the walking walls
+- 11: the floor: the art and the rules number the cells the same way, and the fit hands over the rules\
+- 19: wall rects cover the set cells exactly once, whatever the shape
+- 29: a loud room: the player is never standing on a hole, and every hole is in the walking walls
+- 45: every monster state the rules can reach has a drawable art state
+- 52: a long fight: every state the rules pass through is mapped and every figure has finite numbers
+- 78: BANG: the line shown in the warning is where the gap opens
 
 ## test/fit-western.test.js
 

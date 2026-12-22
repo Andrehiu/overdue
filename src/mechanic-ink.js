@@ -1,14 +1,20 @@
 // Book 7, The Unwritten as a mechanic (src/mechanics.js): the floor that draws itself here, the four monsters below it.
 // Rules: src/ink.js and src/unwritten-enemies.js. Art: src/art/unwritten.js, joined only through src/fit/unwritten.js.
 import { W, H, CELL, COLS, ROWS } from './arena.js';
-import { INK, newInk, step as stepInk, shush } from './ink.js';
-import { ghostKeepOut } from './unwritten-enemies.js';
-import { fitFloor, rectsOf } from './fit/unwritten.js';
+import { newInk, step as stepInk, shush, erase, isClearAt, isHoleAt, isSolidAt } from './ink.js';
+import { ghostKeepOut, newTypos, newPen, newBlot, newDraft, split, struck, stepAll } from './unwritten-enemies.js';
+import { fitFloor, rectsOf, fitTypos, fitPen, fitBlot, fitDraft } from './fit/unwritten.js';
+import { figure, override } from './fit/common.js';
 import * as ART from './art/unwritten.js';
-import { game, player, arena, stats, enemies, rings, pickups, settings, wingDef, isNoisy, tipSeen, markTip } from './state.js';
-import { hashString, pushCircleOutOfRect } from './util.js';
+import { game, player, arena, stats, enemies, rings, pickups, hazards, settings, sound, wingDef, isNoisy, tipSeen, markTip } from './state.js';
+import { Rng, hashString, pushCircleOutOfRect } from './util.js';
 import { addMechanic } from './mechanics.js';
-import { resetFlow } from './nav.js';
+import { addMonster } from './monsters.js';
+import { makeEnemy } from './enemies.js';
+import { shootHazard, setHazPat } from './hazards.js';
+import { burst, shake } from './effects.js';
+import { sim } from './sim.js';
+import { resetFlow, seek } from './nav.js';
 import { pageSpot } from './torn-pages-live.js';
 import * as lib from './librarian-live.js';
 import { toast } from './screens.js';
@@ -93,8 +99,139 @@ function applyInk(events) {
   }
   if (paths) rebuild();
 }
+// ---------------------------------------------------------------- the four monsters
+const solidAt = (x, y) => isSolidAt(R.ink, x, y);
+const vel2 = { x: 0, y: 0 }, dashDir = { x: 0, y: 0 };
+/** The rules' view of the room (unwritten-enemies.js, `env`). */
+export const monsterEnv = {
+  W, H, player, playerVel: vel2, playerSpeed: 210, rng: null, dash: null, threw: null, fireRate: 4, hpFrac: 1,
+  free: (x, y) => x >= 0 && y >= 0 && x < W && y < H && isClearAt(R.ink, x, y),
+  hole: (x, y) => isHoleAt(R.ink, x, y),
+  solid: solidAt,
+  path: (x0, y0, x1, y1) => { if (Math.hypot(x1 - player.x, y1 - player.y) > 30) return null; const s = seek({ x: x0, y: y0 }); return { x: s.x, y: s.y }; },
+};
+export function refreshEnv() {
+  const e = monsterEnv;
+  e.W = W; e.H = H; e.player = player; e.rng = R.rng; e.playerSpeed = stats.speed; vel2.x = player.vx; vel2.y = player.vy;
+  dashDir.x = player.dx; dashDir.y = player.dy; e.dash = player.dashT > 0 ? dashDir : null; e.threw = R.threw;
+  e.fireRate = stats.fireRate * stats.projectiles; e.hpFrac = game.boss ? game.boss.hp / game.boss.maxHp : 1;
+  return e;
+}
+
+/** Enemy pages at the rules' own speed (shootHazard scales by the room's hazardSpeed, so take it out first). own = drawn here, not as a page. */
+function rulePages(list, pat, own) {
+  setHazPat(pat);
+  for (const p of list) {
+    const n = hazards.length;
+    shootHazard(p.x, p.y, Math.atan2(p.vy, p.vx), Math.hypot(p.vx, p.vy) / (game.diff?.hazardSpeed || 1));
+    if (hazards.length === n) return;
+    const h = hazards[n];
+    h.straight = true;
+    if (own) { h.own = own; h.letter = p.ch; h.born = game.time; h.r = p.r ?? h.r; }
+  }
+}
+/** What a monster's (or the boss's) step said happened. */
+export function act(events, e) {
+  for (const v of events) {
+    if (v.type === 'hit') sim.hurtPlayer(v.x, v.y, v.by, !!e?.elite);
+    else if (v.type === 'warn') sound.play('spawn');
+    else if (v.type === 'pages') { rulePages(v.list, `page:${v.by}`, v.by === 'draft' ? 'scrawl' : v.list[0]?.ch ? 'glyph' : null); sound.play('shoot'); }
+    else if (v.type === 'erase') applyInk(erase(R.ink, v.shape, refreshInkEnv()));
+    else if (v.type === 'word') sound.play('ring');
+    else if (v.type === 'broken') sound.play('ping', 0.8);
+    else if (v.type === 'thud') { shake(0.15); burst(v.x, v.y, 8, ['#fff3d6', '#1d1626'], 110, 0.4); }
+  }
+}
+
+/** Give a newly arrived enemy its rules (e.w): the game owns x, y and hp, the rules own states and timers. */
+function adopt(e) {
+  e.fig = figure(R.seq++);
+  e.cr = -100;   // only their attacks hurt
+  e.born = game.time;
+  if (e.w) return;
+  if (e.type === 'typo') {
+    const boss = game.diff?.kind === 'boss';
+    const crew = newTypos(e.x, e.y, R.rng, boss ? R.rng.int(3, 4) : undefined);
+    crew[0].x = e.x; crew[0].y = e.y; e.w = crew[0];
+    for (const w of crew.slice(1)) R.born.push({ type: 'typo', w });
+  } else if (e.type === 'pen') e.w = newPen(e.x, e.y, R.rng);
+  else if (e.type === 'draft') e.w = newDraft(e.x, e.y, R.rng);
+  else e.w = newBlot(e.x, e.y);
+}
+/** The other letters of a crew, and the small blots out of a big one: they arrive after the loop that made them. */
+function hatch() {
+  if (!R.born.length) return;
+  for (const b of R.born) {
+    const e = makeEnemy(b.type, b.w.x, b.w.y, { w: b.w, copy: true });
+    adopt(e);
+    if (b.type === 'typo') dress(e);
+  }
+  R.born.length = 0;
+}
+/** Letters and drafts are placed by their rules alone: no game movement, pushing or separation. */
+function dress(e) { e.fixed = true; e.ghostT = 1e9; e.w.e = e; }
+
+const sync = (e) => { const w = e.w; w.x = e.x; w.y = e.y; w.r = e.r; w.flash = e.flash > 0; return w; };
+/** A crew moves as one: the first of its letters to be stepped in a frame steps them all. */
+function stepCrew(e, dt) {
+  const g = e.w.group;
+  if (g.at === game.time) return;
+  g.at = game.time;
+  const crew = g.letters.filter((l) => !l.dead);
+  for (const l of crew) if (l.e) sync(l.e);
+  act(stepAll(crew, dt, refreshEnv()), e);
+  for (const l of crew) if (l.e && !(l.e.stun > 0)) { l.e.x = l.x; l.e.y = l.y; }
+}
+function stepMonsterOf(e, dt, m) {
+  if (!e.fig) { adopt(e); if (e.type === 'typo' || e.type === 'draft') dress(e); }
+  if (e.type === 'typo') { stepCrew(e, dt); return; }
+  const w = sync(e), x = e.x, y = e.y;
+  act(stepAll([w], dt, refreshEnv()), e);
+  if (e.type === 'draft') { e.x = w.x; e.y = w.y; return; }
+  e.under = w.under;
+  const exact = e.type === 'pen' ? w.state !== 'idle' : w.state === 'hidden' || w.state === 'rise';
+  e.float = e.type === 'pen' ? w.state === 'strike' || w.state === 'lifted' : w.state === 'hidden';
+  if (e.float || e.under) { e.ghostT = 0.2; e.vx = e.vy = 0; }
+  if (exact) { e.x = w.x; e.y = w.y; m.x = m.y = 0; } else { m.x = (w.x - x) / dt; m.y = (w.y - y) / dt; }
+}
+
+const FIT = { pen: fitPen, blot: fitBlot, blotling: fitBlot, draft: fitDraft };
+const DRAW = { pen: [ART.drawPen, ART.drawPenTell], blot: [ART.drawBlot, ART.drawBlotTell], blotling: [ART.drawBlot, ART.drawBlotTell], draft: [ART.drawDraft, ART.drawDraftTell] };
+const posed = (e) => { sync(e); const f = FIT[e.type](e.w, e.fig, player); f.x = e.x; f.y = e.y; f.r = e.r; f.flash = e.flash > 0; return f; };
+const SPLIT = 0.45;
+function paint(ctx, e, tell) {
+  if (!R || !e.fig) return;
+  if (e.type === 'typo') {
+    const g = e.w.group;
+    if (e.w !== g.letters.find((l) => !l.dead)) return;   // one picture for the crew
+    for (const l of g.letters) if (l.e) l.flash = l.e.flash > 0;
+    const f = fitTypos(g, g.fig ||= figure(e.fig.seed), player);
+    (tell ? ART.drawTyposTell : ART.drawTypos)(ctx, f, artEnv());
+  } else if (!(e.type === 'blotling' && game.time - e.born < SPLIT)) DRAW[e.type][tell ? 1 : 0](ctx, posed(e), artEnv());
+}
+const monster = { step(e, dt, m) { if (R?.live && dt > 0) stepMonsterOf(e, dt, m); }, draw(ctx, e) { paint(ctx, e, false); }, tell(ctx, e) { paint(ctx, e, true); } };
+for (const type of ['typo', 'pen', 'blot', 'blotling', 'draft']) addMonster(type, monster);
+
+/** A book (or anything) landed: a letter of a word being warned or done breaks it. */
+function hit(e) { if (R?.live && e.type === 'typo' && e.w) act(struck(e.w, refreshEnv()), e); }
+function kill(e) {
+  if (!R?.live || !e.fig) return;
+  if (e.w) e.w.dead = true;
+  if (e.type === 'typo') return;
+  const big = e.type === 'blot';
+  const f = posed(e);
+  if (big) for (const w of split(e.w, refreshEnv())) R.born.push({ type: 'blotling', w });
+  R.corpses.push({ at: game.time, fig: f, draw: DRAW[e.type][0], keep: big ? SPLIT : 0.5, state: big ? 'split' : 'defeated' });
+  if (big) f.to = e.w.to;
+}
+/** First Draft copies your throws: note the angle, the throw itself stays the game's. */
+function threw(p) { if (R) R.threw = p.aim; return false; }
+
 function stepRoom(dt) {
   if (!R.live) return;
+  for (const e of enemies) if (!e.fig && (FIT[e.type] || e.type === 'typo')) { adopt(e); if (e.type === 'typo' || e.type === 'draft') dress(e); }
+  hatch();
+  R.threw = null;
   applyInk(stepInk(R.ink, dt, refreshInkEnv()));
   keepReachable();
 }
@@ -109,7 +246,8 @@ function newRoom() {
       for (const q of gone) for (let y = q.y + 1; y < q.y + q.h; y += CELL) for (let x = q.x + 1; x < q.x + q.w; x += CELL) arena.solid[Math.floor(y / CELL) * COLS + Math.floor(x / CELL)] = 0;
     }
   }
-  return { boss, live: false, ink: null, shelf: Uint8Array.from(arena.walk || arena.solid), sheet: null, floor: {}, holeMask: new Uint8Array(COLS * ROWS), holeRects: [], solidRects: [], walls: [] };
+  return { boss, live: false, ink: null, shelf: Uint8Array.from(arena.walk || arena.solid),
+    rng: new Rng(hashString(`ink:${game.seed}:${game.wingN}:${game.wave}`)), seq: 1, born: [], corpses: [], threw: null, sheet: null, floor: {}, holeMask: new Uint8Array(COLS * ROWS), holeRects: [], solidRects: [], walls: [] };
 }
 
 /** The room is drawn (with its shelves inked): from here on the rules own the floor. Called once the player is placed. */
@@ -132,7 +270,31 @@ function noise(x, y, loud, kind) {
 
 // ---------------------------------------------------------------- drawing
 function drawGround(ctx) { if (R?.live) ART.drawFloor(ctx, R.sheet, fitFloor(R.ink, R.floor), artEnv()); }
-function drawLit(ctx) { if (R?.live) ART.drawFloorTell(ctx, R.sheet, fitFloor(R.ink, R.floor), artEnv()); }
+const page = {};
+/** The pages drawn here: a Draft's scrawled book, a letter of a word. */
+function eachPage(tell) {
+  return (ctx) => {
+    const a = artEnv();
+    for (const h of hazards) {
+      if (h.own !== 'scrawl' && h.own !== 'glyph') continue;
+      page.x = h.x; page.y = h.y; page.vx = h.vx; page.vy = h.vy; page.ch = h.letter; page.r = h.r; page.t = game.time - h.born; page.a = undefined;
+      if (h.own === 'scrawl') { page.a = 0; page.r = 8; (tell ? ART.drawScrawlTell : ART.drawScrawl)(ctx, page, a); }
+      else (tell ? ART.drawLetterPageTell : ART.drawLetterPage)(ctx, page, a);
+    }
+  };
+}
+const pages = eachPage(false), pageTells = eachPage(true);
+function drawFloorOver(ctx) {
+  if (!R?.live) return;
+  const a = artEnv();
+  for (let i = R.corpses.length - 1; i >= 0; i--) {
+    const c = R.corpses[i], age = game.time - c.at;
+    if (age > c.keep) { R.corpses.splice(i, 1); continue; }
+    override(c.fig, c.state, age, c.keep);
+    c.draw(ctx, c.fig, a);
+  }
+}
+function drawLit(ctx) { if (R?.live) { ART.drawFloorTell(ctx, R.sheet, fitFloor(R.ink, R.floor), artEnv()); pageTells(ctx); } }
 
 addMechanic('ink', {
   roomStart() { R = newRoom(); },
@@ -140,12 +302,17 @@ addMechanic('ink', {
   step(dt) { if (R) stepRoom(dt); },
   noise,
   playerWalls,
+  hit,
+  kill,
+  throw: threw,
   leave() {
     for (const t of R?.sheet?.tiles || []) { t.body.width = 0; t.edge.width = 0; }   // free the sheets at once (about 23 MB a room)
     if (R?.sheet?.paper) R.sheet.paper.width = 0;
     R = null;
   },
   drawGround,
+  drawFloor: drawFloorOver,
+  drawOver: pages,
   drawLit,
   drawHud(ctx, left = 8, top = 78) { if (R?.live) ART.drawEraserNoise(ctx, left, top, R.ink.level, artEnv()); },
   paintFloor(g) { ART.paintFloor(g, W, H, (roomSeed('floor') % 97) + 1); },
