@@ -84,8 +84,9 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/ja
 const server = createServer(async (req, res) => {
   const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   const bot = path.startsWith('/__bot/');                       // the bot's own modules live in scripts/, not in the game
-  const base = bot ? join(ROOT, 'scripts') : SITE;
-  const file = join(base, bot ? path.slice(7) : path.endsWith('/') ? 'index.html' : path);
+  const src = path.startsWith('/src/');                          // the bot reads the game's pure rules (bot-books.mjs)
+  const base = bot ? join(ROOT, 'scripts') : src ? join(ROOT, 'src') : SITE;
+  const file = join(base, bot ? path.slice(7) : src ? path.slice(5) : path.endsWith('/') ? 'index.html' : path);
   if (!file.startsWith(base)) { res.writeHead(403).end(); return; }
   try { const body = await readFile(file); res.writeHead(200, { 'Content-Type': TYPES[extname(file)] || 'application/octet-stream' }).end(body); }
   catch { res.writeHead(404).end(); }
