@@ -66,7 +66,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/horror-enemies.js` | 121 | The Horror's three small monsters (book 3): Squeaker, Long Arm and Whisperer. Their noise is what calls The Quiet One. |
 | `src/ink.js` | 377 | The drawn floor (book 7, The Unwritten): the room is blank paper that draws itself around the player, and noise erases it again. |
 | `src/kits.js` | 88 | The Book Bag (v1.18.0): permanent kits bought with fines, packed before a run. Pure module (no DOM), unit-tested. |
-| `src/librarians.js` | 241 | The playable librarians: courier (today's, unchanged), the Cat and the Janitor. Pure rules (no DOM), unit-tested in |
+| `src/librarians.js` | 400 | The playable librarians: courier (today's, unchanged), the Cat, the Janitor, the Archivist and the Deputy. Pure rules (no DOM), unit-tested in |
 | `src/main.js` | 1875 | OVERDUE! — Night Shift at the Meme Library |
 | `src/mechanic-harbour.js` | 30 | Wing 15's harbour as a mechanic (src/mechanics.js): the Harbourmaster's tells, under the pages and the lights. The boss itself is in src/bosses.js. |
 | `src/mechanic-tide.js` | 56 | Wing 17's rising tide as a mechanic (src/mechanics.js). The rules (when, where, how slow) are in src/tide.js. |
@@ -86,6 +86,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/runlog.js` | 108 | Run log (v1.14.0): one compact record per finished run, kept on this phone, plus the "Share stats" code. |
 | `src/screens.js` | 561 | DOM screens: menus, settings, Renovations shop, story map, backup codes, leaderboard, game over. |
 | `src/sim.js` | 4 | What main.js lends to the simulation code moved out of it (enemies.js, bosses.js and the rest), so those files never import main.js. |
+| `src/small-duel.js` | 81 | The Deputy's small duel: one enemy, no bell, no bluff. Pure module (no DOM), unit-tested in test/librarians.test.js. |
 | `src/state.js` | 148 | Shared game state: the world (game, player, arena, entity lists), the canvas handles and the saved-data stores. |
 | `src/status.js` | 146 | Status effects (v1.15.0 part A): ink, chill, static + Pop-up Book maths. Pure module (no DOM), unit-tested. |
 | `src/story.js` | 260 | Story mode: handmade library wings (7 rooms each in Act I, 9 in Act II), unlocked in order. Pure module (no DOM) so it is unit-tested. |
@@ -111,6 +112,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/art/night-editor.js` | 336 | The Night Editor (art for v2.0.0): the boss of The Night Shift, a huge owl editor who sleeps at the desk. Drawing only, no game rules. |
 | `src/art/shelf.js` | 640 | The bookshelf (art for v2.0.0): the story menu, the open book, torn pages and the "Overdue 2.0" notice. Drawing and layout only, no game rules. |
 | `src/art/sunken.js` | 683 | The Sunken Stacks (book 2) art: Old Inkmaw, the tide and its gauge, and the coin, eel and boat in the toon look. |
+| `src/art/unwritten.js` | 731 | The Unwritten (book 7, the last) art: The Ghostwriter, Typos, Red Pen, Blot, First Draft, the floor that draws itself, theme, cover, spine, chapters. |
 | `src/art/western.js` | 879 | The Western (book 4) art: The Fastest Pen, the Gunslinger, Tumblepage, Rattlespine, Dust Jacket, Paper Vulture, the bell, the duel, theme, cover, spine, chapters. |
 | `test/act2.test.js` | 130 | Act II foundation (v1.16.0): water layouts, themes, wings 11-12, tester-safe progress. Pure rules, no DOM. |
 | `test/art-clockwork.test.js` | 98 | The Clockwork Archive art (src/art/clockwork.js): every draw function runs for every state on a stub canvas, colours keep to their side, and the per-frame cost stays small. |
@@ -121,6 +123,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/art-looks-2.test.js` | 105 | Build looks 2 (src/art/looks-2.js, called through looks.js): the other nine perks on a stub canvas, for every level and librarian (no DOM). |
 | `test/art-looks.test.js` | 109 | Build looks (src/art/looks.js): which build leads, and every draw function at every level on a stub canvas (no DOM). |
 | `test/art-sunken.test.js` | 116 | The Sunken Stacks art (src/art/sunken.js): every draw function runs for every state on a stub canvas, colours keep to their side, and the per-frame cost stays small. |
+| `test/art-unwritten.test.js` | 109 | The Unwritten art (src/art/unwritten.js): every draw function runs for every state on a stub canvas, the floor repaints only what changed, colours keep to their side, and the per-frame cost stays small. |
 | `test/art-western.test.js` | 146 | The Western art (src/art/western.js): every draw function runs for every state on a stub canvas, colours keep to the enemy hues, and the per-frame cost stays small. |
 | `test/autoaim.test.js` | 46 |  |
 | `test/backup.test.js` | 63 | Save backup code (v1.13.1): pure encode / decode / validate rules, no DOM. |
@@ -147,7 +150,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/harbour.test.js` | 120 | The Harbourmaster (v1.17.0): the harbour room and the boss's timers. Pure rules, deterministic with a seeded Rng. |
 | `test/horror-enemies.test.js` | 110 | The Horror's three small monsters: Squeaker, Long Arm, Whisperer. |
 | `test/ink.test.js` | 238 | The drawn floor (book 7): every state change, the floor under the player, never sealing, and the cost of a step. |
-| `test/librarians.test.js` | 315 | The playable librarians (src/librarians.js): pure rules, no DOM. `LIB_BALANCE=1 node --test test/librarians.test.js` |
+| `test/librarians.test.js` | 553 | The playable librarians (src/librarians.js, src/small-duel.js): pure rules, no DOM. `LIB_BALANCE=1 node --test test/librarians.test.js` |
 | `test/new-perks.test.js` | 113 | v1.15.0 part B: Margin Notes, Last Chapter, Library Cat, Crossfire, plus the "What's new" card and NEW badges. Pure rules, no DOM. |
 | `test/newplayer.test.js` | 87 | New-player help (v1.13.0): menu unlock rules from saves, the guided-room flag, the Survive room table. Pure rules, no DOM. |
 | `test/night-editor.test.js` | 45 | The Night Editor art (src/art/night-editor.js): every draw function runs for every state on a stub canvas, and stays inside its draw budget. |
@@ -319,7 +322,7 @@ SHELF_PERKS:8 · KITS:13 · kitById:27 · STRAP_COSTS:30 · slotsFor:32 · clean
 
 ## src/librarians.js
 
-TUNE:10 · LIBRARIANS:29 · librarianById:34 · tonight:37 · applyLibrarian:42 · ACT_TIME:51 · newLibrarian:53 · RULES:63 · stepLibrarian:140 · tryHurl:159 · librarianState:170 · artState:187 · RESCUE:195 · planRescue:207 · rescueSpot:221 · rescueCleared:236
+TUNE:13 · LIBRARIANS:43 · librarianById:50 · tonight:53 · applyLibrarian:58 · ACT_TIME:67 · newLibrarian:70 · RULES:82 · trapPlace:178 · layStep:186 · burst:203 · settle:215 · stepLibrarian:247 · tryHurl:267 · canDuel:276 · holdDuel:284 · tapDuel:295 · cancelDuel:301 · duelCalm:307 · duelView:313 · librarianState:320 · artState:345 · RESCUE:354 · planRescue:366 · rescueSpot:380 · rescueCleared:395
 
 ## src/main.js
 
@@ -409,6 +412,10 @@ SCREENS:18 · showScreen:20 · pinnedObservers:33 · fitPinnedRow:34 · renderMe
 ## src/sim.js
 
 sim:3
+
+## src/small-duel.js
+
+SMALL:6 · PHASE:14 · strongest:17 · createSmallDuel:24 · translate:35 · env:49 · running:50 · calmNow:52 · decided:54 · stepSmallDuel:56 · tapSmallDuel:61 · cancelSmallDuel:67 · smallView:75
 
 ## src/state.js
 
@@ -530,6 +537,16 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 - **The tide: three depths of water with a clear edge, foam at the shelves, rising and falling signs, and a gauge** (430–583): outlines:435 · trace:461 · makeTide:463 · loopsOf:464 · sheet:465 · wetAt:466 · rnd:468 · dryShelves:470 · drawEdge:471 · layersOf:473 · marksOf:514 · levelOf:525 · drawTide:526 · arrow:536 · drawTideTell:543 · wade:556 · drawWade:562 · tube:568 · tubeGlass:572 · waveUp:573 · drawTideGauge:574
 - **Coin, eel, boat: today's three, in the toon look, at today's size** (584–683): crown:587 · dressed:589 · stand:593 · bigK:594 · dotEye:596 · coinSpr:598 · coinTurn:605 · drawCoin:606 · drawCoinTell:611 · eelSpr:618 · eelFin:631 · eelLurk:632 · EEL_PH:633 · eelPart:634 · ringsE:635 · turnTo:637 · drawEel:638 · drawEelTell:650 · boatSpr:661 · boatFull:672 · boatPose:673 · drawBoat:674 · drawBoatTell:678
 
+## src/art/unwritten.js
+
+- **The drawn floor: inked library inside the line, blank paper outside it** (174–285): CELL:178 · canStand:179 · makeFloor:182 · pencilLine:184 · drawPencilShelf:189 · paintPaper:197 · wob:209 · outline:211 · poly:226 · xy:227 · grown:228 · linePath:229 · ticks:231 · smudge:232 · bake:238 · stillPaper:254 · blit:261 · each:265 · drawFloor:267 · crumb:273 · drawFloorTell:275
+- **Typos: loose letters, harmless until they line up into a word** (286–330): TYPO_STATES:289 · typoLettersAt:292 · T_EYES:303 · typoFace:304 · squig:305 · typoLegs:307 · typoAll:308 · drawTypos:321 · drawTyposTell:322
+- **Blot: hit it and it becomes three, and those hide in the dark ink** (331–367): BLOT_STATES:334 · blotSpr:337 · blotFace:341 · blotSplat:342 · blotSplitAt:344 · blotOne:345 · blotAll:349 · drawBlot:359 · hidEyes:360 · drawBlotTell:361
+- **Red Pen: strikes a line right through the room. What it crosses out is gone** (368–414): PEN_STATES:371 · penBody:373 · penFace:377 · penGlow:378 · penWreck:379 · crossedOut:382 · strikeWarn:387 · lineOf:390 · penAt:392 · penPose:393 · penFig:400 · drawPen:402 · drawPenTell:407
+- **First Draft: an early sketch of you, one second late** (415–467): DRAFT_STATES:418 · sketch:421 · oval:422 · tagSpr:423 · draftBody:425 · draftFace:430 · draftCrump:431 · doodleBook:432 · drawScrawl:434 · drawScrawlTell:435 · COPY:436 · bubble:438 · draftPose:439 · draftFig:448 · drawDraft:456 · drawDraftTell:460
+- **The Ghostwriter: a tall ink ghost with a page for a face. It writes the fight, and you can shoot the words** (468–624): GHOST_STATES:471 · GHOST_WORDS:473 · BORROWED:474 · GDUR:476 · robePath:477 · robe:478 · HEM:483 · hem:484 · quill:486 · hand:491 · rubber:492 · EYE:493 · facePage:495 · glint:505 · puddle:506 · wordOf:508 · NOG:509 · runLine:510 · ghostLettersAt:512 · ghostWord:526 · wordWarn:541 · lineArt:548 · BORROW:549 · borrowSpr:554 · B_EYE:555 · borrowed:557 · erT:566 · ghostPose:567 · ghostFig:581 · armPts:582 · drips:583 · ghostBody:585 · rubbing:593 · revealPage:594 · reveal:596 · ghostEnd:602 · drawGhostwriter:609 · drawGhostwriterTell:614
+- **The place: theme, floor and shelf dressing, cover, spine, chapter pictures** (625–731): UNWRITTEN_THEME:629 · UNWRITTEN_WING:637 · paintFloor:639 · paintShelf:646 · drawEraserNoise:651 · CHAPTERS:658 · STILL:659 · figure:660 · glowAt:661 · dim:662 · paperRoom:664 · inkedRoom:669 · blobPath:674 · bookcase:676 · tinyCourier:682 · note:686 · lantern:687 · SCENES:688 · picture:712 · drawChapter:713 · drawCover:715 · drawSpine:723 · UNWRITTEN_ART:730
+
 ## src/art/western.js
 
 - **The two gunslingers share one rig. Units: y = 0 is the hitbox centre, feet at +33, the front hand is on the +x side** (146–375): penShape:150 · gLeg:154 · gBody:160 · gHolster:174 · gUpper:180 · FINGERS:181 · HANDS:187 · gloveShape:188 · gFore:196 · gHand:201 · GEYE:202 · GFACE:204 · gEyes:205 · gHead:211 · gGlow:220 · hatShape:221 · gHat:228 · gHatRim:229 · gHeap:230 · GP:239 · aimAngle:258 · gunPose:259 · gunFrame:279 · gunArm:282 · drawGun:288 · gunPupils:309 · DUELING:314 · gunTell:315 · splat:336 · muzzle:337 · drawGunslinger:339 · drawGunslingerTell:340 · drawFastestPen:341 · drawFastestPenTell:343 · flyPen:362 · bottle:363 · drop:364 · lanes:365 · lane:371
@@ -649,6 +666,21 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 - 98: enemies keep to the enemy hues, and the water and gauge never use them
 - 103: bodies, pages and coins stand out from the dry floor by the game\
 - 112: far from any light the eyes, his head, the warnings and the water edge still read
+
+## test/art-unwritten.test.js
+
+- 33: every monster draws in every state, facing, input and motion setting
+- 42: missing or unknown fields fall back instead of throwing
+- 47: the red pen writes exactly along the line the game asks for
+- 51: the words of the Ghostwriter go where the game says
+- 61: the floor draws any mask, with motion on and off, and k at both ends
+- 67: only the cells that change (and their neighbours) are painted again
+- 73: about to go and being drawn look different from plain floor over the dark, with motion off too
+- 77: sign, floor and shelf dressing, scrawl, cover, spine and all five chapters draw
+- 84: every attack has a warning over the dark that differs from the calm pose, with motion off too
+- 95: you can see where the floor is: paper against boards, lit and far from any lamp, and an edge that shines over both
+- 100: monster colours: ink-black with a pale rim, or an enemy hue, or pale; and they stand out on paper and on boards
+- 105: the theme has the shape of an act theme, and the place never uses an enemy hue
 
 ## test/art-western.test.js
 
@@ -1004,19 +1036,32 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 
 ## test/librarians.test.js
 
-- 17: the courier changes no stat and no rule
-- 25: stat changes: the Cat has 3 hearts and is faster, extra hearts add to the 3; the Janitor is a bit slower
-- 36: endless and unrescued picks fall back to the courier
-- 43: the Cat hisses once at the end of a DASH, scaring only what is near
-- 56: bosses only flinch, and not again until the cooldown is over
-- 67: the bucket fills from swept pages, hurls a fan on the next throw, and empties
-- 98: the mop is not a shield: pages outside the arc or between sweeps get through
-- 118: state for the art: names, progress 0-1, and the real reach
-- 132: the art hears one hiss act with the burst at half way
-- 143: rescue: seeded, only in their book, never the boss room or chapter 1, none once rescued
-- 160: rescue spot is seeded, on free floor and away from doors and the player
-- 172: clearing the room frees them once, and the save keeps them after a loss
-- 303: balance comparison
+- 18: the courier changes no stat and no rule
+- 26: stat changes: the Cat has 3 hearts and is faster, extra hearts add to the 3; the Janitor is a bit slower
+- 37: endless and unrescued picks fall back to the courier
+- 44: the Cat hisses once at the end of a DASH, scaring only what is near
+- 57: bosses only flinch, and not again until the cooldown is over
+- 68: the bucket fills from swept pages, hurls a fan on the next throw, and empties
+- 99: the mop is not a shield: pages outside the arc or between sweeps get through
+- 119: state for the art: names, progress 0-1, and the real reach
+- 133: the art hears one hiss act with the burst at half way
+- 144: rescue: seeded, only in their book, never the boss room or chapter 1, none once rescued
+- 161: rescue spot is seeded, on free floor and away from doors and the player
+- 173: clearing the room frees them once, and the save keeps them after a loss
+- 189: the new librarians: hearts, where they hide, lines the choice screen shows, and the art\
+- 203: traps: laid while walking only, six at most, and the oldest shuts when a seventh is laid
+- 217: SHHH! sets every trap off at once, in the real radius, and none stays armed
+- 234: a trap still in the hands goes off too
+- 246: traps go on real floor only and never on a door
+- 277: the meter fills with beaten enemies; a tap never calls a duel and a hold calls the strongest ordinary enemy
+- 294: never on a boss, never out of reach, never during The Western\
+- 306: a clean draw beats only the called enemy; an elite loses most of its health instead
+- 321: a clean draw already made still lands if The Western\
+- 329: early, late and no draw are each one hit, and nothing is beaten
+- 342: the duel is 3 s or less from call to result, and the room is calm only while it runs
+- 358: the art hears call, stare and draw, and the ring comes from The Western\
+- 375: same seed, same duel; going down gives the charge back
+- 541: balance comparison
 
 ## test/new-perks.test.js
 
