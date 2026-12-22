@@ -4,6 +4,7 @@
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
 **Shared branch:** `claude/books-200` @ 9cb7153 (v1.32.0 + foundations + Cat, Janitor, Horror and Conservatory rules + art: Horror, all 12 build looks, shelf, Sunken Stacks, librarians, Western, Conservatory)
 **Stages merged:** 1 of 17 (noise and instant Masterworks). **Preview:** https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq (update this same page after each stage)
+**Owner's dashboard:** https://claude.ai/artifact/JY7B7d4EiqqAbJ6AmgCTPj. In the same turn as every change to this file, edit `docs/plans/progress.json` (statuses: done, building, next, later; set `updated`; newest 6 in `log`) and write it with ArtifactData: `set`, collection `data`, doc_id `progress`, `file_path`, `if_version` from a `get`. Never put names or personal details in it.
 
 **Session limit: 2 (owner, 22 Dec 15:12), until the owner says otherwise.** Those below finish first; start nothing new until fewer than 2 are running. Slot 1 = integration lane (stages in order), slot 2 = the next art or rules task.
 

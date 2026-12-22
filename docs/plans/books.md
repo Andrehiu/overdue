@@ -71,7 +71,7 @@ The owner wants to leave this alone for a whole day. A foreman session, woken ev
 
 1. When a session reports, review it at once, then start the next task that is ready.
 2. Keep one scheduled fallback check for the longest-running session, so a lost report can’t stop the day.
-3. After every change, update `docs/plans/books-status.md` on the planner branch and push it.
+3. After every change, update `docs/plans/books-status.md` on the planner branch and push it. Update the owner's dashboard in the same turn (how: top of the status file).
 4. Before ending a turn, check that something is running, a check is scheduled, or the status says why not.
 
 ### The status file

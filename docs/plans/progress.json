@@ -1,0 +1,304 @@
+{
+ "updated": "2026-12-22T07:15:12Z",
+ "headline": "Stage 2 is nearly done. Art is ready for 5 of the 7 books, and five sessions are at work. Nothing new is live for players.",
+ "stages": [
+  {
+   "id": "s01",
+   "n": 1,
+   "title": "Noise meter, SHHH! as a bank, and instant Masterworks",
+   "status": "done"
+  },
+  {
+   "id": "s02",
+   "n": 2,
+   "title": "Groundwork for seven books (nothing visible)",
+   "status": "building",
+   "part": 7,
+   "parts": 8
+  },
+  {
+   "id": "s03",
+   "n": 3,
+   "title": "New looks for Ink, Zap and Crit, plus gold hearts",
+   "status": "next"
+  },
+  {
+   "id": "s04",
+   "n": 4,
+   "title": "The bookshelf, The Night Shift and torn pages",
+   "status": "later"
+  },
+  {
+   "id": "s05",
+   "n": 5,
+   "title": "The Sunken Stacks, with the tide in every chapter",
+   "status": "later"
+  },
+  {
+   "id": "s06",
+   "n": 6,
+   "title": "Playable librarians: the Cat and the Janitor",
+   "status": "later"
+  },
+  {
+   "id": "s07",
+   "n": 7,
+   "title": "The Horror, chapters 1–2",
+   "status": "later"
+  },
+  {
+   "id": "s08",
+   "n": 8,
+   "title": "The Horror, chapters 3–5, the boss and the Archivist",
+   "status": "later"
+  },
+  {
+   "id": "s09",
+   "n": 9,
+   "title": "The Western, chapters 1–2",
+   "status": "later"
+  },
+  {
+   "id": "s10",
+   "n": 10,
+   "title": "The Western, chapters 3–5, the boss and the Deputy",
+   "status": "later"
+  },
+  {
+   "id": "s11",
+   "n": 11,
+   "title": "New looks for the other 9 perks",
+   "status": "later"
+  },
+  {
+   "id": "s12",
+   "n": 12,
+   "title": "The Overgrown Conservatory, first half",
+   "status": "later"
+  },
+  {
+   "id": "s13",
+   "n": 13,
+   "title": "The Overgrown Conservatory, second half",
+   "status": "later"
+  },
+  {
+   "id": "s14",
+   "n": 14,
+   "title": "The Clockwork Archive, first half",
+   "status": "later"
+  },
+  {
+   "id": "s15",
+   "n": 15,
+   "title": "The Clockwork Archive, second half",
+   "status": "later"
+  },
+  {
+   "id": "s16",
+   "n": 16,
+   "title": "The Unwritten, first half",
+   "status": "later"
+  },
+  {
+   "id": "s17",
+   "n": 17,
+   "title": "The Unwritten, second half",
+   "status": "later"
+  }
+ ],
+ "books": [
+  {
+   "id": "b1",
+   "n": 1,
+   "name": "The Night Shift",
+   "art": "done",
+   "rules": "later",
+   "game": "later",
+   "link": "https://claude.ai/artifact/PSWRfdq6428JFCgvEB25WE"
+  },
+  {
+   "id": "b2",
+   "n": 2,
+   "name": "The Sunken Stacks",
+   "art": "done",
+   "rules": "later",
+   "game": "later",
+   "link": "https://claude.ai/artifact/JKnYbiD5S7QMQDzYwSRMC2"
+  },
+  {
+   "id": "b3",
+   "n": 3,
+   "name": "The Horror",
+   "art": "done",
+   "rules": "done",
+   "game": "later",
+   "link": "https://claude.ai/artifact/6hDJcqJguHwQjN2fVm8feo"
+  },
+  {
+   "id": "b4",
+   "n": 4,
+   "name": "The Western",
+   "art": "done",
+   "rules": "building",
+   "game": "later",
+   "link": "https://claude.ai/artifact/WWcuSiBsP3mTP26t1oh9hp"
+  },
+  {
+   "id": "b5",
+   "n": 5,
+   "name": "The Overgrown Conservatory",
+   "art": "done",
+   "rules": "done",
+   "game": "later",
+   "link": "https://claude.ai/artifact/WiuvDbrpNDBQcWM48TELeu"
+  },
+  {
+   "id": "b6",
+   "n": 6,
+   "name": "The Clockwork Archive",
+   "art": "building",
+   "rules": "building",
+   "game": "later",
+   "link": ""
+  },
+  {
+   "id": "b7",
+   "n": 7,
+   "name": "The Unwritten",
+   "art": "next",
+   "rules": "later",
+   "game": "later",
+   "link": ""
+  }
+ ],
+ "sessions": [
+  {
+   "id": "r1",
+   "order": 1,
+   "task": "Stage 2, groundwork",
+   "latest": "19:55",
+   "note": "7 of 8 parts done. Moves code into shape for seven books; the game must play exactly as before."
+  },
+  {
+   "id": "r2",
+   "order": 2,
+   "task": "The Western’s rules",
+   "latest": "16:05",
+   "note": "The room-clearing draw, one quick shot per monster."
+  },
+  {
+   "id": "r3",
+   "order": 3,
+   "task": "The Archivist and the Deputy",
+   "latest": "18:20",
+   "note": "Art. The Deputy’s hat is being redrawn so it reads as a hat."
+  },
+  {
+   "id": "r4",
+   "order": 4,
+   "task": "The Clockwork Archive’s rules",
+   "latest": "18:20",
+   "note": "Turning gears, four monsters and the boss."
+  },
+  {
+   "id": "r5",
+   "order": 5,
+   "task": "The Clockwork Archive’s art",
+   "latest": "19:15",
+   "note": "Drawing the monsters now, starting with the Tick."
+  }
+ ],
+ "next": [
+  {
+   "id": "n1",
+   "order": 1,
+   "title": "Finish the five running sessions",
+   "detail": "Each one is checked and merged as it reports. After that, at most 2 run at once."
+  },
+  {
+   "id": "n2",
+   "order": 2,
+   "title": "Stage 3: new looks and gold hearts",
+   "detail": "The first new costumes and hits inside the game itself."
+  },
+  {
+   "id": "n3",
+   "order": 3,
+   "title": "Stage 4: the bookshelf and The Night Shift",
+   "detail": "The new menu, torn pages and The Night Editor. Old saves get tested here."
+  },
+  {
+   "id": "n4",
+   "order": 4,
+   "title": "The Unwritten, art then rules",
+   "detail": "Runs alongside the stages in the second slot."
+  },
+  {
+   "id": "n5",
+   "order": 5,
+   "title": "Stages 5 to 17",
+   "detail": "One at a time, in order."
+  },
+  {
+   "id": "n6",
+   "order": 6,
+   "title": "Final test, then one question: ship?",
+   "detail": "Testers and 35 chapters of bot games. Then you get the preview and a phone list of at most 15 items."
+  }
+ ],
+ "asks": [
+  {
+   "id": "a1",
+   "order": 1,
+   "title": "Looks for the Archivist and the Deputy",
+   "link": "https://claude.ai/artifact/LpGABkm42ADpd1DXtJJh28",
+   "detail": "Default: A for both, The Night Reader and The Good Hat."
+  },
+  {
+   "id": "a2",
+   "order": 2,
+   "title": "How do the duel’s quick shots feel?",
+   "link": "https://claude.ai/artifact/WWcuSiBsP3mTP26t1oh9hp",
+   "detail": "Right, too fast or too slow. Default: keep the speed as it is."
+  }
+ ],
+ "log": [
+  {
+   "id": "l1",
+   "at": "2026-12-22T07:13:20Z",
+   "text": "The Conservatory’s rules: vines, four monsters and The Perennial",
+   "link": ""
+  },
+  {
+   "id": "l2",
+   "at": "2026-12-22T07:11:41Z",
+   "text": "Looks for the other 9 perks",
+   "link": "https://claude.ai/artifact/7XyaP1pAxWUAhrJiaHVTBu"
+  },
+  {
+   "id": "l3",
+   "at": "2026-12-22T07:09:51Z",
+   "text": "The Conservatory’s art",
+   "link": "https://claude.ai/artifact/WiuvDbrpNDBQcWM48TELeu"
+  },
+  {
+   "id": "l4",
+   "at": "2026-12-22T06:52:06Z",
+   "text": "Stage 1: noise and instant Masterworks",
+   "link": "https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq"
+  },
+  {
+   "id": "l5",
+   "at": "2026-12-22T06:48:24Z",
+   "text": "The duel’s room-clearing draw",
+   "link": "https://claude.ai/artifact/WWcuSiBsP3mTP26t1oh9hp"
+  },
+  {
+   "id": "l6",
+   "at": "2026-12-22T06:43:15Z",
+   "text": "The Quiet One’s rules and three Horror monsters",
+   "link": ""
+  }
+ ]
+}
