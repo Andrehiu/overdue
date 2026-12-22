@@ -9,27 +9,34 @@
 import { baseBudget, composeWave } from './waves.js';
 import { hashString, Rng } from './util.js';
 import { editionPlan } from './editions.js';
+import { CHAPTERS, CURVE, CURVE_ACT2 } from './chapters.js';
+import { bookOf } from './books.js';   // (books.js imports WINGS from here: both only use each other inside functions)
+import { registerTheme } from './themes.js';
 
-// Act I wings are 7 rooms (elite 4, boss 7). Act II wings (11+) are 9 rooms (elite 5, boss 9), v1.16.1.
-// ROOMS_PER_WING / ELITE_ROOM / BOSS_ROOM are the Act I values; use roomsIn / eliteRoom / bossRoom(wing) for anything per wing.
-export const ROOMS_PER_WING = 7;
-export const ELITE_ROOM = 4;
-export const BOSS_ROOM = 7;
-export const ACT2_ROOMS = 9;
-export const ACT2_ELITE_ROOM = 5;
-export const ACT2_BOSS_ROOM = 9;
-export const roomsIn = (wing) => (actOf(wing) === 2 ? ACT2_ROOMS : ROOMS_PER_WING);
-export const eliteRoom = (wing) => (actOf(wing) === 2 ? ACT2_ELITE_ROOM : ELITE_ROOM);
-export const bossRoom = (wing) => roomsIn(wing);
-/** v1.16.1: Act II spawn budget +15% (longer wings, more to fight in every room), on top of each wing's own budgetBoost. */
-export const ACT2_BUDGET_MULT = 1.15;
+export { CURVE, CURVE_ACT2 };
 
-// Wings used to be 10 rooms. The new rooms sit on the old difficulty curve at these positions, so the
-// opening and the boss are exactly as hard as before and only the middle is compressed.
-export const CURVE = [1, 2, 4, 5, 7, 8, 10];
-// Act II's 9 rooms: elite (room 5) sits at the old elite position 5, the boss (room 9) at 10.
-export const CURVE_ACT2 = [1, 2, 3, 4, 5, 6, 8, 9, 10];
-export const curveRoom = (room, wing = 1) => { const c = actOf(wing) === 2 ? CURVE_ACT2 : CURVE; return c[Math.min(c.length, Math.max(1, room)) - 1]; };
+// Rooms per wing, elite and boss room, the difficulty curve, budget multiplier, spawn-unlock shift and theme come from the wing's
+// book (src/chapters.js), overridable per wing: always go through roomsIn / eliteRoom / bossRoom / curveRoom / chapterFor(wing).
+// ROOMS_PER_WING / ELITE_ROOM / BOSS_ROOM and the ACT2_ values are the first two books' numbers, kept for tests and tools.
+export const { rooms: ROOMS_PER_WING, elite: ELITE_ROOM, boss: BOSS_ROOM } = CHAPTERS.nightshift;
+export const { rooms: ACT2_ROOMS, elite: ACT2_ELITE_ROOM, boss: ACT2_BOSS_ROOM, budgetMult: ACT2_BUDGET_MULT } = CHAPTERS.sunken;
+
+const chapterCache = new Map();
+/** The chapter data of a wing. A wing that isn't built yet takes its book's entry, else the last built wing's. */
+export function chapterFor(wing) {
+  let c = chapterCache.get(wing);
+  if (!c) {
+    const def = WINGS[wing - 1], own = CHAPTERS[bookOf(wing)?.id];
+    if (def) c = { ...own, ...def.chapter };
+    else c = own || (wing > WINGS.length ? chapterFor(WINGS.length) : chapterFor(1));
+    chapterCache.set(wing, c);
+  }
+  return c;
+}
+export const roomsIn = (wing) => chapterFor(wing).rooms;
+export const eliteRoom = (wing) => chapterFor(wing).elite;
+export const bossRoom = (wing) => chapterFor(wing).boss;
+export const curveRoom = (room, wing = 1) => { const c = chapterFor(wing).curve; return c[Math.min(c.length, Math.max(1, room)) - 1]; };
 
 // Survive rooms: 30 s on the clock while enemies keep coming. Handmade per wing, never room 1, the elite
 // room or the boss room; at most one per wing (v1.13.0, plain early rooms for new players). Fines are the plain room's.
@@ -110,6 +117,17 @@ export const WINGS = [
     weights: { golem: 1.3, patron: 1.2, worm: 1.1 }, enemyTypes: { eel: 1.4, boat: 1.5 }, unlockShift: 7, eliteBonus: 0.14, eliteCap: 0.42, budgetBoost: 1.34, gapMult: 0.62, floorHue: 340, rug: '#3a1424' },
 ];
 
+/** New books live in their own files: each is { id (books.js), chapter (chapters.js fields), wings: [...], theme?: {act, name, short, blurb, colours} }.
+ *  Import it above and add it here, in wing-number order (the first one's wings are 19 onwards). */
+const NEW_BOOKS = [];
+export function addBook(b) {
+  CHAPTERS[b.id] = b.chapter;
+  WINGS.push(...b.wings);
+  if (b.theme) registerTheme(b.chapter.theme, b.theme.colours, b.theme);
+  chapterCache.clear();
+}
+NEW_BOOKS.forEach(addBook);
+
 /** Which act a wing belongs to (1 or 2; later acts add more). */
 export const actOf = (wing) => (WINGS[wing - 1] || WINGS[0]).act || 1;
 export const WINGS_PER_ACT = 10;
@@ -143,7 +161,7 @@ export function difficulty(wing, room) {
   const kind = roomKind(wing, room);
   const goal = roomGoal(wing, room);
   const base = baseBudget(r);
-  const budgetMult = wingBudget(w) * (def.budgetBoost || 1) * (def.act === 2 ? ACT2_BUDGET_MULT : 1);   // per-wing tuning dial (Act II): never below 1, so wings only get harder
+  const budgetMult = wingBudget(w) * (def.budgetBoost || 1) * chapterFor(wing).budgetMult;   // per-wing tuning dial (budgetBoost, Act II): never below 1, so wings only get harder
   const budget = base * budgetMult * (kind === 'boss' ? 0.35 : kind === 'elite' ? 0.75 : 1) * (goal === 'survive' ? SURVIVE_BUDGET_MULT : 1);
   return {
     wing, room, kind, goal, pos: r,
@@ -173,7 +191,7 @@ export function threat(d) {
 /** The spawn list for a story room. Layout seeds are fixed per wing+room; spawns vary with the run seed. `d` = difficulty with a door applied. */
 export function composeRoom(wing, room, rng, d = difficulty(wing, room), edRng = new Rng(hashString(`editions:${wing}:${room}`))) {
   const def = WINGS[wing - 1];
-  const opts = { boss: d.kind === 'boss', weights: { ...def.weights, ...def.enemyTypes }, unlockShift: def.unlockShift || 0, gapMult: d.gapMult, eliteChance: d.eliteChance };
+  const opts = { boss: d.kind === 'boss', weights: { ...def.weights, ...def.enemyTypes }, unlockShift: def.unlockShift ?? chapterFor(wing).unlockShift, gapMult: d.gapMult, eliteChance: d.eliteChance };
   const plan = editionPlan(def, room, roomsIn(wing), edRng);   // v1.21.0 Editions: own seeded stream, so the main rng is untouched
   if (plan) opts.edition = plan;
   const pos = curveRoom(room, wing);
@@ -197,7 +215,7 @@ export function composeRoom(wing, room, rng, d = difficulty(wing, room), edRng =
 /** Noise reinforcements (v1.32.0): one group of about `cost`, themed like the room. The caller passes its own rng, so nothing else shifts. */
 export function composeExtra(wing, room, rng, d, cost) {
   const def = WINGS[wing - 1];
-  return composeWave(curveRoom(room, wing), rng, { boss: false, budget: cost, weights: { ...def.weights, ...def.enemyTypes }, unlockShift: def.unlockShift || 0, eliteChance: d.eliteChance }).spawns;
+  return composeWave(curveRoom(room, wing), rng, { boss: false, budget: cost, weights: { ...def.weights, ...def.enemyTypes }, unlockShift: def.unlockShift ?? chapterFor(wing).unlockShift, eliteChance: d.eliteChance }).spawns;
 }
 
 /** Seed for a room's shelf layout: the same every time you play it, like a handmade level. */

@@ -7,7 +7,7 @@ import { tidePhase, TIDE } from './tide.js';
 import { planProps, drawProp } from './props.js';
 import { studCount, heartsView, HEART_ROW } from './courier.js';
 import { Rng, hashString, TAU, clamp } from './util.js';
-import { WINGS, roomsIn, SURVIVE_SECONDS } from './story.js';
+import { WINGS, roomsIn, SURVIVE_SECONDS, chapterFor } from './story.js';
 import { themeFor, plankL } from './themes.js';
 import { isWaterType } from './water-enemies.js';
 import { shadowK, drawWorms, drawEnemy as drawArtEnemy, drawHarbourmaster, puddleSprite, PUDDLE_HALF } from './enemy-art.js';
@@ -37,7 +37,7 @@ export function buildBackground() {
   const r = new Rng(hashString(`bg:${game.seed}:${game.wave}`));
   // Story wings each have their own floor colour and rug.
   const wing = game.mode === 'story' ? WINGS[game.wingN - 1] : null;
-  const theme = themeFor(wing);
+  const theme = themeFor(wing, wing && chapterFor(game.wingN).theme);
   const hue = wing ? wing.floorHue : 25, sat = wing && (wing.floorHue < 10 || wing.floorHue > 60) ? 18 : 35;
   // Floor: Act I wooden planks (unchanged), Act II flagstones
   const ph = 18;
@@ -391,7 +391,7 @@ function renderLights() {
   // Coloured additive glows on top
   ctx.globalCompositeOperation = 'lighter';
   const G = (x, y, r, c, a) => { ctx.globalAlpha = a; ctx.drawImage(glowSprite(c), x - r, y - r, r * 2, r * 2); };
-  const lampGlow = themeFor(game.mode === 'story' ? wingDef() : null).lamp.glow;
+  const lampGlow = themeFor(game.mode === 'story' ? wingDef() : null, game.mode === 'story' ? chapterFor(game.wingN).theme : undefined).lamp.glow;
   for (const [x, y] of LAMPS) { G(x, y, 90, lampGlow, 0.5); G(x, y, 42, lampGlow, 0.22); }   // v1.25.0: the pool is a little warmer at its centre
   const bookGlow = books.length > 24 ? 0.25 : 0.45;
   for (let i = 0; i < books.length && i < 24; i++) G(books[i].x, books[i].y, 22, books[i].color, bookGlow);
