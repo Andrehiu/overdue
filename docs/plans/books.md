@@ -1,6 +1,6 @@
 # Overdue books: release plan and planner handover
 
-Copied 22 Dec 2026 (updated 09:50 SGT) from the owner's plan: https://claude.ai/artifact/SfgvoPbxLRAcP8tEb7CEGQ (the owner's page wins if it changes).
+Copied 22 Dec 2026 (updated 09:55 SGT) from the owner's plan: https://claude.ai/artifact/SfgvoPbxLRAcP8tEb7CEGQ (the owner's page wins if it changes).
 
 
 Overdue’s story mode becomes seven books of five chapters, shipped as **one big release, v2.0.0**. The planner builds it in 17 stages without daily input from the owner. It needs one staged refactor, not a rewrite from scratch.
@@ -11,6 +11,7 @@ Overdue’s story mode becomes seven books of five chapters, shipped as **one bi
 
 ## Added by the owner after the plan was written
 
+- **22 Dec: two small fixes go into stage 4:** long names no longer cut off in the room label (limit is 18 characters, "The Restricted Section" has 22), and the Codex pop-up moves off the game-over heading.
 - **22 Dec: marked as v2.0, with a bigger notice on the title screen.** The title shows v2.0. Returning players see one large "Overdue 2.0" notice on the title screen the first time they open it: the shelf of seven books, noise and librarians, each in one plain line, and one button to the bookshelf. It shows once and fits a landscape iPhone without scrolling. New players skip it and go straight to their first book.
   - It replaces the small what's-new cards of stages 1 to 17 (1.32's noise card included): players jump from 1.31 to 2.0, so they get one notice.
   - Drawn by the bookshelf art session in wave 2 (three looks, one pick). Built in stage 4, final words after stage 17.
@@ -351,13 +352,28 @@ The main risk of one big release is finding out late that noise isn’t fun, bec
 - **The refactor drags on.** Stop after 2 fix rounds. Keep the chapter lists and save upgrade, and move enemy code later, one enemy at a time.
 - **The two versions drift apart.** Merge every fix on `main` into the shared branch the same day.
 - **Too many sessions.** If two parallel sessions clash twice, drop to 2 coders and note it in `docs/retro.md`.
-- **Slow phones.** The late-boss speed check runs in the busiest room of every book, as each book is built.
+- **Slow phones.** The owner wants the full effects kept. Don’t build automatic quality or trim effects for speed before v2.0.0 ships. If the existing speed check fails, make the code faster without changing the look. If that isn’t possible, ask the owner.
 
 Estimate each stage from `docs/retro.md`. Recent visual releases took about 45 to 110 minutes of coder time including fixes, plus testing. New books will be larger.
 
 ## After v2.0.0: more reasons to earn fines
 
 The owner chose these three. **Don’t start them until v2.0.0 is live.** The details below are proposals, and prices need the owner’s OK once real fines per run are known. Kit levels are on hold, because these replace them.
+
+### Fixes first
+
+No new features between 2.0 and 2.1, so any problem can be traced to the rework.
+
+| Version | What |
+| --- | --- |
+| 2.0.1 | Crashes, lost saves and unfair deaths only |
+| 2.0.2 | Chapters where real players do much better or worse than the bot |
+| 2.0.3 | Anything hard to read on a phone, unclear card wording, orbiting books slipping off-screen, and removing old test switches |
+| 2.1 | The library |
+
+**Lag:** do nothing unless the owner says the shipped game is laggy. Then take a `?perf=1` reading on their phone before choosing a fix, and try fixes that keep the effects first. Automatic quality is the last resort.
+
+**Two small fixes go in before 2.0:** stage 4 stops long names being cut off in the room label (today’s limit is 18 characters, and “The Restricted Section” has 22), and moves the Codex pop-up off the game-over heading.
 
 ### 1. The library
 

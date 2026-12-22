@@ -26,6 +26,8 @@ Checks: fallback 11:47 SGT (trig_01YXBvPc7YhRZX9624frs9G4). Daily update to the 
 
 ## Notes for the next planner
 - Balance targets (books.md, "Balancing 35 chapters") apply from stage 2 on: 40 bot games per chapter as each book is finished, with the upgrades a player would own by then; 200 per finale in the final test.
+- Speed (owner): keep the full effects. No automatic quality and no trimming before v2.0.0 ships. If the speed check fails, make the code faster with the same look, or ask the owner. Don't ask for a `?perf=1` reading unless the owner says the shipped game lags.
+- Stage 4 handoff must include two small fixes: room label cut at 18 characters; Codex pop-up over the game-over heading.
 - Stage 11 looks are already chosen by the owner (table in books.md), so that art session needs no three-looks page.
 - Do NOT start anything under "After v2.0.0" (library, second Masterworks, Final Notices) before v2.0.0 is live. Kit levels are on hold.
 - Halfway review of noise found 2 HUD bugs (meter behind the boss title, 4-digit BANK clipped); coder says fixed in bb56e1d, not yet re-checked.
