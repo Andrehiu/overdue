@@ -24,6 +24,7 @@ import { readFileSync } from 'node:fs';
 import { cpus } from 'node:os';
 import { extname, join, resolve } from 'node:path';
 import { BUILDS, buildTable, EXTRA_POLICIES, aggregate, findings, renderReport, parseForce, POLICIES, WINGS_TESTED, RENO_PRESETS } from './balance-lib.mjs';
+import { sandbox } from './sandbox.mjs';
 import { RENOVATIONS, normalizeProgress } from '../src/meta.js';
 import { UPGRADES } from '../src/upgrades.js';
 import { roomGoal, roomKind, WINGS as ALL_WINGS } from '../src/story.js';
@@ -97,12 +98,12 @@ const URL0 = `http://localhost:${server.address().port}/?debug=1&events=1${ROOMS
 const browser = await chromium.launch();
 async function newPage() {
   const ctx = await browser.newContext({ viewport: { width: VW, height: VH } });
-  await ctx.addInitScript(() => { try { localStorage.setItem('overdue.settings.v1', JSON.stringify({ sfx: false, music: false })); } catch { /* blocked */ } });
+  await ctx.addInitScript(sandbox);
   const page = await ctx.newPage();
   page.pageErrors = [];
   page.on('pageerror', (e) => page.pageErrors.push(e.message));
   await page.goto(URL0);
-  await page.waitForFunction(() => window.__overdue, null, { timeout: 15000 });
+  await page.waitForFunction(() => window.__overdue, null, { timeout: 15000, polling: 50 });
   return page;
 }
 
@@ -116,31 +117,30 @@ const results = [];
 const started = Date.now();
 let next = 0;
 async function worker(id) {
-  let page = await newPage();
   while (next < order.length) {
     const job = order[next++];
-    let r;
+    let r, page;
     try {
+      page = await newPage();   // a fresh game per run: nothing carries over, so a seed always plays the same game
       r = await page.evaluate(async ({ wing, policy, progress, force, ban, build, buildName, seed, cursed, human, aim, dodge, shhh, careless }) => {
         // Seeded randomness: run k of a cell gets the same seed in every batch, so old-vs-new room size compares like with like.
-        let a = (seed * 2654435761) >>> 0;
-        Math.random = () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
         const m = await import('/__bot/balance-bot.mjs');
+        window.__reseed((seed * 2654435761) >>> 0);
+        window.__overdue.game.time = 0;
         return m.playRun(window.__overdue, { wing, policy, progress, force, ban, build, buildName, cursed, human, aim, dodge, shhh, careless });
       }, { wing: job.wing, policy: job.policy, progress: saves[job.renos], force: FORCE, ban: BAN, build: BUILD_SET ? BUILD_SET[job.build] : [], buildName: job.build, seed: job.seed, cursed: CURSED, human: HUMAN, aim: AIM, dodge: DODGE, shhh: SHHH, careless: CARELESS });
       if (page.pageErrors.length) { r.errors = [...(r.errors || []), ...page.pageErrors.splice(0)]; }
     } catch (e) {
       r = { wing: job.wing, policy: job.policy, outcome: 'error', room: 0, hearts: 0, fines: 0, time: 0, errors: [String(e.message || e).slice(0, 200)] };
-      try { await page.context().close(); } catch { /* gone */ }
-      page = await newPage();
+    } finally {
+      try { await page?.context().close(); } catch { /* gone */ }
     }
-    results.push({ renos: job.renos, ...r });
+    results.push({ renos: job.renos, seed: job.seed, ...r });
     if (results.length % 10 === 0 || results.length === order.length) {
       const el = (Date.now() - started) / 1000;
       console.log(`  ${results.length}/${order.length} runs · ${Math.round(el)}s elapsed · ~${Math.round(el / results.length * (order.length - results.length))}s left`);
     }
   }
-  await page.context().close();
 }
 await Promise.all(Array.from({ length: JOBS }, (_, i) => worker(i)));
 await browser.close();
