@@ -52,6 +52,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/fx.js` | 134 | Effects pass prototype (v1.28.0, behind ?fx=new): signature looks for Bouncy Bookmark, Spine Breaker and Leaky Pen that grow with |
 | `src/harbour.js` | 149 | The Harbourmaster (v1.17.0): the wing-15 boss. A huge folded-paper flagship that sails in two water channels along the top and bottom walls. |
 | `src/kits.js` | 88 | The Book Bag (v1.18.0): permanent kits bought with fines, packed before a run. Pure module (no DOM), unit-tested. |
+| `src/librarians.js` | 241 | The playable librarians: courier (today's, unchanged), the Cat and the Janitor. Pure rules (no DOM), unit-tested in |
 | `src/main.js` | 2576 | OVERDUE! — Night Shift at the Meme Library |
 | `src/meta.js` | 143 | Late fees: permanent progression between runs. Pure module (no DOM) so it is unit-tested. |
 | `src/newplayer.js` | 95 | New-player help (v1.13.0): which menus a player has earned, and the scripted first room. Pure module (no DOM), unit-tested. |
@@ -95,6 +96,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/falloff.test.js` | 31 |  |
 | `test/game-logic.test.js` | 648 | Unit tests for the game's pure, DOM-free modules (ES modules loaded via dynamic import). |
 | `test/harbour.test.js` | 120 | The Harbourmaster (v1.17.0): the harbour room and the boss's timers. Pure rules, deterministic with a seeded Rng. |
+| `test/librarians.test.js` | 315 | The playable librarians (src/librarians.js): pure rules, no DOM. `LIB_BALANCE=1 node --test test/librarians.test.js` |
 | `test/new-perks.test.js` | 113 | v1.15.0 part B: Margin Notes, Last Chapter, Library Cat, Crossfire, plus the "What's new" card and NEW badges. Pure rules, no DOM. |
 | `test/newplayer.test.js` | 87 | New-player help (v1.13.0): menu unlock rules from saves, the guided-room flag, the Survive room table. Pure rules, no DOM. |
 | `test/night-editor.test.js` | 45 | The Night Editor art (src/art/night-editor.js): every draw function runs for every state on a stub canvas, and stays inside its draw budget. |
@@ -205,6 +207,10 @@ HM:5 · laneYs:27 · channelYs:28 · newHarbour:30 · harbourPhase:37 · planWal
 ## src/kits.js
 
 SHELF_PERKS:8 · KITS:13 · kitById:27 · STRAP_COSTS:30 · slotsFor:32 · cleanBag:37 · activeKits:45 · applyKits:48 · bagFlags:54 · braceWeight:60 · stampCards:63 · applyStamp:66 · coatHeals:72 · healPickDue:79 · kitField:85 · cleanKitField:87
+
+## src/librarians.js
+
+TUNE:10 · LIBRARIANS:29 · librarianById:34 · tonight:37 · applyLibrarian:42 · ACT_TIME:51 · newLibrarian:53 · RULES:63 · stepLibrarian:140 · tryHurl:159 · librarianState:170 · artState:187 · RESCUE:195 · planRescue:207 · rescueSpot:221 · rescueCleared:236
 
 ## src/main.js
 
@@ -599,6 +605,22 @@ ENEMY_TYPES:5 · isBossWave:16 · baseBudget:19 · waveBudget:21 · composeWave:
 - 89: sailing: laps along a channel, changes channel after a lap; contact is none in a channel, full while ramming, none while changing channel
 - 100: Harbourmaster HP is the boss formula x 0.85; wings 14-15 cap the random-elite chance but stay harder by threat
 - 109: the first broadside waits for the boss banner (>= 2.5 s, and never while the banner is up)
+
+## test/librarians.test.js
+
+- 17: the courier changes no stat and no rule
+- 25: stat changes: the Cat has 3 hearts and is faster, extra hearts add to the 3; the Janitor is a bit slower
+- 36: endless and unrescued picks fall back to the courier
+- 43: the Cat hisses once at the end of a DASH, scaring only what is near
+- 56: bosses only flinch, and not again until the cooldown is over
+- 67: the bucket fills from swept pages, hurls a fan on the next throw, and empties
+- 98: the mop is not a shield: pages outside the arc or between sweeps get through
+- 118: state for the art: names, progress 0-1, and the real reach
+- 132: the art hears one hiss act with the burst at half way
+- 143: rescue: seeded, only in their book, never the boss room or chapter 1, none once rescued
+- 160: rescue spot is seeded, on free floor and away from doors and the player
+- 172: clearing the room frees them once, and the save keeps them after a loss
+- 303: balance comparison
 
 ## test/new-perks.test.js
 
