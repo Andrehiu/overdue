@@ -38,3 +38,19 @@ test('never sealed: 225 Conservatory rooms at Riot, with each chapter\'s own vin
   assert.ok(rooms >= 200 && most > 0.05, `${rooms} rooms, most closed ${most}`);
   console.log(`# ${rooms} rooms at Riot: closed share of the floor on average ${(share / rooms * 100).toFixed(1)}%, at worst ${(most * 100).toFixed(1)}%`);
 });
+
+test('chapters 1 to 4: vines alone, then Puffs, then hedges and Snapdragons, then the Hog and Mantiscript in a garden that hears you', async () => {
+  const { Rng } = await import('../src/util.js');
+  const seen = (wing) => {
+    const types = new Set();
+    for (let room = 1; room <= S.roomsIn(wing); room++) for (let seed = 1; seed <= 30; seed++) for (const s of S.composeRoom(wing, room, new Rng(seed)).spawns) types.add(s.type);
+    return ['snapdragon', 'puff', 'hog', 'mantis'].filter((t) => types.has(t));
+  };
+  assert.deepEqual(seen(29), []);
+  assert.deepEqual(seen(30), ['puff']);
+  assert.deepEqual(seen(31), ['snapdragon', 'puff']);
+  assert.deepEqual(seen(32), ['snapdragon', 'puff', 'hog', 'mantis']);
+  assert.deepEqual(seen(33), ['snapdragon', 'puff', 'hog', 'mantis']);
+  assert.ok(S.WINGS[28].vines.cfg.spawnEvery > V.VINES.spawnEvery, 'chapter 1 grows slowly');
+  assert.ok(S.WINGS[30].vines.walls && S.WINGS[31].vines.steer);
+});
