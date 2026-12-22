@@ -1,8 +1,8 @@
-# Books status (updated 23 Dec 2026, 05:30 SGT)
+# Books status (updated 23 Dec 2026, 06:00 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
-**Shared branch:** `claude/books-200` @ f8cd6d1 (v1.37.0 + foundations + Cat, Janitor, Horror, Western and Conservatory rules + art: Horror, all 12 build looks, shelf, Sunken Stacks, all 4 librarians, Western, Conservatory, Clockwork)
+**Shared branch:** `claude/books-200` @ 99b39f8 (v1.37.0 + foundations + Cat, Janitor, Horror, Western and Conservatory rules + art: Horror, all 12 build looks, shelf, Sunken Stacks, all 4 librarians, Western, Conservatory, Clockwork)
 **Stages merged:** 6 of 17 (noise and instant Masterworks; refactor; perk looks and gold hearts, which also covers most of stage 11: the slow moments finish it; bookshelf and The Night Shift; the Sunken Stacks' water and Old Inkmaw). **Preview:** https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq (update this same page after each stage)
 **Owner's dashboard:** https://claude.ai/artifact/JY7B7d4EiqqAbJ6AmgCTPj. In the same turn as every change to this file, edit `docs/plans/progress.json` (statuses: done, building, next, later; set `updated`; newest 6 in `log`) and write it with ArtifactData: `set`, collection `data`, doc_id `progress`, `file_path`, `if_version` from a `get`. Never put names or personal details in it.
 
@@ -65,6 +65,7 @@ Checks: fallback 03:55, resume after the reset 05:25 (trig_01SZo1Yc7UCpCRNK7LiLu
 - **Stage 3, perk looks and gold hearts** (`claude/books-s3` c4f70b4, CI green, full QA passed). Tests 672/672 after merge, replay of 76 rooms identical.
 
 ## Notes for the next planner
+- **23 Dec 06:00:** wide art loops on perk cards and repeatable balance runs merged (645668e → 99b39f8; 695 tests, replay identical). The Clockwork restarted. **Next small job (codex2 session, when a slot is free):** creatures of books 3-6 in the Codex, plus two card fixes: the Pop-up Book is cut off at top and bottom in the wide window (level 1), and at 667x331 the small loop sticks out above the card's edge.
 - **23 Dec 05:30:** the usage limit stopped all five sessions at about 04:40; it reset at 05:20 and the limit is 4 sessions again. Restarted: Horror (445c03b, one CI failure to explain: Riot SHHH), Western (d82975d), Conservatory (c687dd8, must push its stale-player fix first), look-moments2 (190cea6, repeatable balance runs done; taller cards left). **Waiting for a slot: The Clockwork** (81e65bf, CI green, not balanced), then codex2, then The Unwritten.
 - **Look moments merged 23 Dec 04:15** (fe2d97f → f8cd6d1): 695 tests, replay identical. The card loop is too small (32 px): the same session makes it bigger on `claude/books-look-moments2` and fixes the balance bot's seeding.
 - **Balance numbers so far are rougher than reported:** same seeds did not give the same games. Read gaps as ±15 points at 80 games, ±9 at 240. Re-measure in the final balance pass once the seeding is fixed.
