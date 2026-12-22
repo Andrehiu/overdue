@@ -76,6 +76,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/act2.test.js` | 130 | Act II foundation (v1.16.0): water layouts, themes, wings 11-12, tester-safe progress. Pure rules, no DOM. |
 | `test/art-horror.test.js` | 90 | The Horror art (src/art/horror.js): every draw function runs for every state on a stub canvas, colours keep to the enemy hues, and the per-frame cost stays small. |
 | `test/art-looks.test.js` | 108 | Build looks (src/art/looks.js): which build leads, and every draw function at every level on a stub canvas (no DOM). |
+| `test/art-sunken.test.js` | 116 | The Sunken Stacks art (src/art/sunken.js): every draw function runs for every state on a stub canvas, colours keep to their side, and the per-frame cost stays small. |
 | `test/autoaim.test.js` | 46 |  |
 | `test/backup.test.js` | 63 | Save backup code (v1.13.1): pure encode / decode / validate rules, no DOM. |
 | `test/balance.test.js` | 168 | Balance bot (v1.7.1 tooling): pure helpers only, no browser. See scripts/balance-lib.mjs. |
@@ -334,6 +335,19 @@ ENEMY_TYPES:5 · isBossWave:16 · baseBudget:19 · waveBudget:21 · composeWave:
 - 77: nothing is drawn without a build or below its level
 - 89: warmLooks builds every sprite: none is made while drawing, and the count matches SPRITES
 - 105: the moment stays short and the pools stay small
+
+## test/art-sunken.test.js
+
+- 24: Old Inkmaw draws in every state, facing, phase, level and motion setting
+- 39: Inkmaw takes the places the game gives him, and falls back when they are missing
+- 44: every attack has a warning over the dark that the calm pose does not have
+- 51: ink pools and globs draw through their whole life
+- 60: the tide draws at every level, rising, falling and still
+- 70: the water edge follows the cells: closed lines, wet inside, dry outside, more water at each level
+- 83: coin, eel and boat draw in every state they have today
+- 98: enemies keep to the enemy hues, and the water and gauge never use them
+- 103: bodies, pages and coins stand out from the dry floor by the game\
+- 112: far from any light the eyes, his head, the warnings and the water edge still read
 
 ## test/autoaim.test.js
 
