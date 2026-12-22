@@ -82,6 +82,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/waves.js` | 79 | Budget-based wave composer. Pure + seeded => every run with the same seed plays the same waves. |
 | `src/western-enemies.js` | 218 | The Western (book 4): four monsters and the boss's three attacks. Pure rules (no DOM), unit-tested in test/western-enemies.test.js. |
 | `test/act2.test.js` | 130 | Act II foundation (v1.16.0): water layouts, themes, wings 11-12, tester-safe progress. Pure rules, no DOM. |
+| `test/art-clockwork.test.js` | 98 | The Clockwork Archive art (src/art/clockwork.js): every draw function runs for every state on a stub canvas, colours keep to their side, and the per-frame cost stays small. |
 | `test/art-conservatory.test.js` | 98 | The Overgrown Conservatory art (src/art/conservatory.js): every draw function runs for every state on a stub canvas, colours keep to their side, and the per-frame cost stays small. |
 | `test/art-horror.test.js` | 90 | The Horror art (src/art/horror.js): every draw function runs for every state on a stub canvas, colours keep to the enemy hues, and the per-frame cost stays small. |
 | `test/art-librarians-2.test.js` | 104 | The Archivist and the Deputy (src/art/librarians-2.js): every draw function in every state on a stub canvas, the player's colours only, floor contrast, reach, cost. |
@@ -369,6 +370,19 @@ WESTERN_TYPES:14 · WESTERN_DEF:16 · set:23 · tick:25 · progress:26 · unit:2
 - 100: per-wing tuning dials never make a wing easier (budgetBoost >= 1)
 - 105: v1.16.2: walkers are at most 0.7 cells wide for walls, so a golem fits the 2-cell gaps the flow field plans through
 - 113: v1.17.0 wings 13-16: Act II, 9 rooms, harder than the previous wing at every room, elites/boss rooms open, wing 15 boss room is the harbour, wing 16 is The Reservoir
+
+## test/art-clockwork.test.js
+
+- 30: every monster draws in every state, facing, input and motion setting
+- 39: missing or unknown fields fall back instead of throwing
+- 44: the pendulum swings exactly along the arc the game asks for
+- 50: the cuckoo comes out exactly as far as the game says, along facing
+- 54: gears draw in every way, and more speed shows as more arrow heads
+- 63: letters, steam, gauge, floor, shelf, cover, spine and all five chapters draw
+- 70: every attack has a warning over the dark that differs from the calm pose, with motion off too
+- 82: monster colours are enemy hues, brighter than the floor and the gears by the game\
+- 89: gears are dull metal: no enemy hue, far from a coin, and their signs are neither coin, enemy nor player
+- 94: the theme has the shape of an act theme, and never uses an enemy hue
 
 ## test/art-conservatory.test.js
 
