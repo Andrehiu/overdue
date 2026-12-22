@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-22T08:00:28Z",
+ "updated": "2026-12-22T08:14:42Z",
  "headline": "Stage 2 is in its last checks. Art is ready for 6 of the 7 books and rules for 3, and two sessions are at work. Nothing new is live for players.",
  "stages": [
   {
@@ -198,7 +198,7 @@
   {
    "id": "speed",
    "title": "Speed work, same look",
-   "detail": "Right after stage 2, so every later book benefits. No graphics are cut.",
+   "detail": "Starts once stage 2 is merged. Every effect and all the art stay as they are.",
    "order": 2
   },
   {
@@ -234,22 +234,15 @@
  ],
  "asks": [
   {
-   "id": "a0",
-   "title": "Try a faster drawing engine?",
-   "link": "",
-   "detail": "Same game, same art. Default without a yes: tune the current one.",
-   "order": 1
-  },
-  {
    "id": "a1",
-   "order": 2,
+   "order": 1,
    "title": "Looks for the Archivist and the Deputy",
    "link": "https://claude.ai/artifact/LpGABkm42ADpd1DXtJJh28",
    "detail": "Default: A for both, The Night Reader and The Good Hat. Both are drawn; another letter means a redraw."
   },
   {
    "id": "a2",
-   "order": 3,
+   "order": 2,
    "title": "How do the duel’s quick shots feel?",
    "link": "https://claude.ai/artifact/WWcuSiBsP3mTP26t1oh9hp",
    "detail": "Right, too fast or too slow. Default: keep the speed as it is."

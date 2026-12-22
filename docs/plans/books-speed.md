@@ -23,9 +23,9 @@ Owner, 22 Dec 2026: the live game slows slightly at peak on an iPhone Duo. Make 
 | B. New drawing engine (WebGL) in the same web game: same art canvases uploaded once, all sprites sent in a few batches | Most of the sprite cost | Medium: must match pixel for pixel; text and live shapes need cached sprites |
 | C. Rewrite on another platform (Swift, Unity, Godot) | Same as B, plus store features | High: all drawing code, QA, saves and instant updates |
 
-**Planner's pick: B as a trial, with A as the fallback. Not C.**
+**Decided by the owner, 22 Dec: A now** (handoff `docs/handoffs/books-speed.md`). B waits until a phone shows it is needed; the planner checks after stage 5. Not C.
 
-## The trial (one session, 240 min, own branch, throwaway if it fails)
+## If B is ever needed: the trial (one session, 240 min, own branch, throwaway if it fails)
 1. A drop-in object with the canvas calls the draw code already uses (`drawImage`, transforms, alpha, `lighter`, `destination-out`), so `src/art/*` runs unchanged. Shapes and text go through cached sprites. If WebGL is missing or its context is lost, today's canvas draws instead.
 2. Prove the look: same seed, same frame, both engines, side by side on 12 scenes; differences under what the eye sees, listed per scene.
 3. Prove the speed on the owner's phone with `?perf=1` and the stress slider, both engines in one build by URL switch.

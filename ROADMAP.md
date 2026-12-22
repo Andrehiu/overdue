@@ -64,6 +64,7 @@ Coder sessions are tagged `overdue-coder` and titled `Overdue · v<version> <top
 ## Decisions (newest first)
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-22 | Five chapters per book, 9 rooms per chapter in books 3 to 7. No new drawing engine now: books first, plus same-look speed-ups that keep every effect. | Owner |
 | 2026-12-22 | Same-look speed work is part of 2.0 (live game slows slightly at peak on the owner's phone); no graphics lost. Brief: `docs/plans/books-speed.md`. Platform rewrite assessed: planner advises against. | Owner |
 | 2026-12-22 | The Western: no monsters arrive during a duel; a clean draw clears the screen, then a brief respite before they come again. | Owner |
 | 2026-12-22 | At most 2 sessions at once, after the six running that afternoon finish, until the owner says otherwise. Replaces the limits of 6 and 4. | Owner |

@@ -1,4 +1,4 @@
-# Books status (updated 22 Dec 2026, 16:02 SGT)
+# Books status (updated 22 Dec 2026, 16:18 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
@@ -18,11 +18,11 @@ Checks: fallback 16:15 SGT. Daily update to the owner about 20:30 SGT.
 
 ## Next three
 1. Review and merge each branch into `claude/books-200` as it reports (regenerate CODEMAP.md on every merge).
-2. After stage 2: the speed work (`books-speed.md`), engine trial only on the owner's yes, else option A. Then stage 3: connect `looks.js`, plus gold hearts. Then stage 4: bookshelf, The Night Shift, The Night Editor, torn pages, unlocking by books rules.
+2. After stage 2 merges: start `docs/handoffs/books-speed.md` (Sonnet, `claude/books-speed`). Then stage 3: connect `looks.js`, plus gold hearts. Then stage 4: bookshelf, The Night Shift, The Night Editor, torn pages, unlocking by books rules.
 3. Slot 2, one at a time: The Unwritten art (Opus), then its ink rules (Sonnet).
 
 ## Questions for the owner (work goes on with the default)
-- **Open:** trial the new drawing engine (option B in `books-speed.md`)? Also a `?perf=1` reading, open and folded.
+- **Answered 22 Dec:** five chapters per book, 9 rooms in books 3 to 7; no new drawing engine now, only same-look tuning. Still welcome: a `?perf=1` reading, open and folded.
 - **Open:** the Archivist and the Deputy, https://claude.ai/artifact/LpGABkm42ADpd1DXtJJh28. Default A (The Night Reader) and A (The Good Hat), drawn and merged; the hat is fixed. Another letter means a redraw.
 - **Duel preview shown to the owner 22 Dec** (fan the hammer): https://claude.ai/artifact/WWcuSiBsP3mTP26t1oh9hp. Any notes from them go to a new round on `claude/art-western`.
 - **Answered 22 Dec, final:** The Quiet One = The Last Shift (A); Ink, Zap, Crit = Full costume (A); The Night Editor = owl (A); 2.0 notice = opened book (B); Old Inkmaw = old eel (A); the Cat = Reading Cat (A); the Janitor = mop and bucket (A); The Fastest Pen = lean legend (A). None open.
@@ -46,6 +46,8 @@ Checks: fallback 16:15 SGT. Daily update to the owner about 20:30 SGT.
 - The Clockwork Archive art (`claude/art-clockwork` e30cdf6). Preview https://claude.ai/artifact/3BAsEZjcNfkvuZnuhdUnre. Tests 512/512 after merge.
 
 ## Notes for the next planner
+- After stage 5: ask the owner to compare the preview with the live game on their phone, before the heavier books go in. Clearly slower = build the new drawing engine then.
+- Stages 7, 9, 12, 14, 16: 9 rooms per chapter, elite 5, boss 9 (`src/chapters.js`).
 - Stages 14-15: the boss's extra attacks are a chime (sound rings) and falling weights (artist's choice, planner default). Gear bodies are faint far from lamps: the bright edge and arrows carry them. In a full boss fight the gear arrows get busy: check by playing. About 39 MB if all loaded.
 - Stages 9-10 (owner, 22 Dec): **no monsters arrive during a duel**; a clean draw leaves the screen empty, then a short breather (start at 2 s, tune by playing), then they come again. Hold the spawn timers, never skip spawns, so the room keeps its full count. A missed draw gets no breather. A duel stops throws for about 5 s; longer rooms are fine (owner, 22 Dec), so don't shorten the bell or stare just to save time. Call `cancel(d)` before any room change; after `holdCall` fires, swallow the SHHH! release. The full list is at the top of `src/duel.js`.
 - Stages 8 and 10: import all librarians from `src/art/librarians-2.js`. Archivist 4 hearts, Deputy 5 (planner default): put them in `LIBRARIANS`; their rules aren't written yet, so include them in the stage 8 and 10 handoffs. Trap reach 70, leaves the hands at 0.6 of `lay`. Check in play that no trap is left 1.5 s after SHHH! (seen once).
