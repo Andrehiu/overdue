@@ -1921,7 +1921,9 @@ async function momentsFlow(name, device) {   // slow look moments: card loops, t
   const r = await captureMoments(browser, device, URL0.replace('?debug=1', ''), join(OUT, 'moments'), name);
   const bad = (list, ok) => list.filter((c) => !ok(c)).map((c) => c.perk);
   const c = r.cards?.list || [], st = r.still?.list || [];
-  record(area, 'each of the 12 card loops draws and moves, stays above the card name, and the cards still fit', c.length === 12 && !bad(c, (x) => x.drawn && x.moved && x.clear && x.fits).length, `failed: ${bad(c, (x) => x.drawn && x.moved && x.clear && x.fits).join(' ') || 'none'} · a frame of the loops: mean ${r.cards?.cost.mean.toFixed(2)} ms, worst ${r.cards?.cost.max.toFixed(1)} ms`);
+  record(area, 'each of the 12 card loops draws and moves, covers no text, and the cards still fit', c.length === 12 && !bad(c, (x) => x.drawn && x.moved && x.clear && x.fits).length, `failed: ${bad(c, (x) => x.drawn && x.moved && x.clear && x.fits).join(' ') || 'none'} · wide windows on ${c.filter((x) => x.wide).length}/12 of the cards dealt (the rest have under 44 px free) · a frame of the loops: mean ${r.cards?.cost.mean.toFixed(2)} ms, worst ${r.cards?.cost.max.toFixed(1)} ms`);
+  record(area, 'the screen holds the cards, Banish and the owned perks with the row grown', !r.overflow?.length, (r.overflow || []).slice(0, 2).join(' | '));
+  record(area, 'a tall enough screen gives most dealt cards the wide loop (hands are random: 20 of 36 is the floor)', device.viewport.height < 370 || (r.wide?.of === 36 && r.wide.wide >= 20), `wide on ${r.wide?.wide} of ${r.wide?.of} cards`);
   record(area, 'reduced motion: every card shows one still picture', st.length === 12 && st.every((x) => x.drawn && !x.moved), bad(st, (x) => x.drawn && !x.moved).join(' '));
   record(area, '3/3: nothing moves for the moment, then the room starts', r.moment?.held < 0.05 && r.moment.later > 0.4, JSON.stringify(r.moment));
   record(area, '3/3: a tap skips it', r.skip?.then > 0.2, JSON.stringify(r.skip));
@@ -2597,7 +2599,7 @@ async function basicsFlow() {
   if (want('atmosphere')) tasks.push(() => atmosphereFlow());
   if (want('dressing')) tasks.push(() => dressingFlow());
   if (want('looks')) tasks.push(() => looksFlow());
-  if (want('looks')) for (const [n, d] of [['iphone-13', devices['iPhone 13 landscape']], ['iphone-se', { ...devices['iPhone 13 landscape'], viewport: { width: 667, height: 331 }, screen: { width: 667, height: 375 } }]]) tasks.push(() => momentsFlow(n, d));
+  if (want('looks')) for (const [n, d] of [['phone-844x390', { ...devices['iPhone 13 landscape'], viewport: { width: 844, height: 390 }, screen: { width: 844, height: 390 } }], ['iphone-se', { ...devices['iPhone 13 landscape'], viewport: { width: 667, height: 331 }, screen: { width: 667, height: 375 } }]]) tasks.push(() => momentsFlow(n, d));
   if (want('cast')) tasks.push(() => castFlow());
   if (want('endscreen')) tasks.push(() => endScreenEdgeFlow());
   if (want('perfmeter')) tasks.push(() => perfMeterFlow());

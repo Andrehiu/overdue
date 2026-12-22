@@ -14,6 +14,7 @@ import { cpus } from 'node:os';
 import { extname, join, resolve } from 'node:path';
 import { RENOVATIONS, normalizeProgress, canBuy, buy, nextCost } from '../src/meta.js';
 import { PAGES } from '../src/torn-pages.js';
+import { sandbox } from './sandbox.mjs';
 
 const ROOT = resolve(new URL('..', import.meta.url).pathname);
 const arg = (name, dflt) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? dflt;
@@ -32,23 +33,29 @@ const server = createServer(async (req, res) => {
   catch { res.writeHead(404).end(); }
 }).listen(0);
 const browser = await chromium.launch();
-const pages = await Promise.all(Array.from({ length: JOBS }, async () => {
+/** A fresh game per run: nothing carries over, so a seed always plays the same game. */
+async function fresh() {
   const ctx = await browser.newContext({ viewport: { width: 844, height: 390 } });
-  await ctx.addInitScript(() => { try { localStorage.setItem('overdue.settings.v1', JSON.stringify({ sfx: false, music: false })); } catch { /* blocked */ } });
+  await ctx.addInitScript(sandbox);
   const page = await ctx.newPage();
   page.on('pageerror', (e) => console.log('page error:', e.message));
   await page.goto(`http://localhost:${server.address().port}/?debug=1&events=1`);
-  await page.waitForFunction(() => window.__overdue, null, { timeout: 15000 });
+  await page.waitForFunction(() => window.__overdue, null, { timeout: 15000, polling: 50 });
   return page;
-}));
+}
 
-const play = (page, wing, progress, seed) => page.evaluate(async ({ wing, progress, seed, policy, human, hunt, loud }) => {
-  let a = (seed * 2654435761) >>> 0;
-  Math.random = () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-  const m = await import('/__bot/balance-bot.mjs');
-  const r = m.playRun(window.__overdue, { wing, policy, progress, human, hunt, loud });
-  return { outcome: r.outcome, killer: r.record?.killer, room: r.room, errors: r.errors, taken: r.metrics?.taken || {}, bossSecs: r.bossSecs, pageSeen: r.pageSeen, pageFound: r.pageFound, warns: r.warns, wet: r.wet, frames: r.frames, trace: r.trace, after: window.__overdue.progress };
-}, { wing, progress, seed, policy: POLICY, human: HUMAN, hunt: HUNT, loud: LOUD });
+const play = async (wing, progress, seed) => {
+  const page = await fresh();
+  const out = await page.evaluate(async ({ wing, progress, seed, policy, human, hunt, loud }) => {
+    const m = await import('/__bot/balance-bot.mjs');
+    window.__reseed((seed * 2654435761) >>> 0);
+    window.__overdue.game.time = 0;
+    const r = m.playRun(window.__overdue, { wing, policy, progress, human, hunt, loud });
+    return { outcome: r.outcome, killer: r.record?.killer, room: r.room, errors: r.errors, taken: r.metrics?.taken || {}, bossSecs: r.bossSecs, pageSeen: r.pageSeen, pageFound: r.pageFound, warns: r.warns, wet: r.wet, frames: r.frames, trace: r.trace, after: window.__overdue.progress };
+  }, { wing, progress, seed, policy: POLICY, human: HUMAN, hunt: HUNT, loud: LOUD });
+  await page.context().close();
+  return out;
+};
 
 /** Spend everything on the cheapest Renovation that can be bought. */
 function shop(p) {
@@ -71,16 +78,16 @@ function roomReport(out, room) {
   return `room ${room}: entered ${entered}, died ${died}, hearts lost ${JSON.stringify(Object.fromEntries(Object.entries(lost).sort((a, b) => b[1] - a[1])))}`;
 }
 
-async function pool(jobs, fn) { let next = 0; await Promise.all(pages.map(async (page) => { while (next < jobs.length) await fn(page, jobs[next++]); })); }
+async function pool(jobs, fn) { let next = 0; await Promise.all(Array.from({ length: JOBS }, async () => { while (next < jobs.length) await fn(jobs[next++]); })); }
 
 const kept = SAVES && existsSync(SAVES);
 const saves = kept ? JSON.parse(readFileSync(SAVES, 'utf8')) : Object.fromEntries(WINGS.map((w) => [w, []]));
-if (!kept) await pool(Array.from({ length: CAMPAIGNS }, (_, i) => i), async (page, c) => {
+if (!kept) await pool(Array.from({ length: CAMPAIGNS }, (_, i) => i), async (c) => {
   let save = normalizeProgress({});
   for (const wing of WINGS) {
     saves[wing][c] = save;
     for (let t = 0; t < TRIES; t++) {
-      const r = await play(page, wing, save, 9000 + c * 100 + wing * 7 + t);
+      const r = await play(wing, save, 9000 + c * 100 + wing * 7 + t);
       save = shop(normalizeProgress(r.after));
       if (r.outcome === 'clear') break;
     }
@@ -91,10 +98,10 @@ if (SAVES && !kept) await writeFile(SAVES, JSON.stringify(saves));
 console.log(`books balance: ${RUNS} runs per chapter, ${CAMPAIGNS} campaigns, policy ${POLICY}${HUMAN ? ', human-like' : ''}`);
 for (const wing of MEASURE) {
   const out = [];
-  await pool(Array.from({ length: RUNS }, (_, i) => i), async (page, i) => {
+  await pool(Array.from({ length: RUNS }, (_, i) => i), async (i) => {
     // no torn pages in the save, so every run can find its chapter's
     const s = saves[wing][i % CAMPAIGNS], save = { ...s, books: { ...s.books, pages: [] } };
-    out.push(await play(page, wing, save, 100 + i));
+    out.push(await play(wing, save, 100 + i));
   });
   const n = (f) => out.filter(f).length, errors = out.flatMap((r) => r.errors || []);
   const hits = out.reduce((a, r) => a + Object.entries(r.taken).filter(([k]) => k.startsWith('boss:editor') || k.startsWith('page:editor')).reduce((x, [, v]) => x + v, 0), 0);
