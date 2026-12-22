@@ -1,4 +1,4 @@
-# Books status (updated 22 Dec 2026, 10:46 SGT)
+# Books status (updated 22 Dec 2026, 10:48 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
@@ -12,7 +12,7 @@
 | session_014kswNiuysSgM4opEi7SBn9 (Sonnet) | Cat and Janitor rules, rescue | `claude/librarian-rules` | `src/librarians.js` | 13:09 |
 | session_014kswNjqPKw9FqsEKfktViB (Opus) | The Cat, the Janitor, librarian choice screen | `claude/art-librarians-1` | `src/art/librarians.js` | 13:50 |
 | session_014kswNhRJRozZykzdcr6iaU (Opus) | Old Inkmaw, tide, coin/eel/boat | `claude/art-sunken` | `src/art/sunken.js` | 14:15 |
-| session_014kswNkU6wU258HpKFqka7v (Sonnet) | The Quiet One's rules + 3 small Horror monsters | `claude/horror-rules` | `quiet-one.js`, `horror-enemies.js` | 12:25 |
+| session_014kswNkU6wU258HpKFqka7v (Sonnet) | The Quiet One's rules: done at 6f05a7c, one more round (more threat, noise tiers) | `claude/horror-rules` | `quiet-one.js`, `horror-enemies.js` | 11:35 |
 | session_014kswNkB3GamyeDwbjszCKx (Opus) | The Western and the duel | `claude/art-western` | `src/art/western.js` | 14:43 |
 
 Checks: fallback 11:47 SGT (trig_01YXBvPc7YhRZX9624frs9G4). Daily update to the owner about 20:30 SGT.
@@ -36,6 +36,7 @@ Checks: fallback 11:47 SGT (trig_01YXBvPc7YhRZX9624frs9G4). Daily update to the 
 - Bookshelf, torn pages, The Night Editor, 2.0 notice (`claude/art-shelf` c6c4bac). Tappable preview https://claude.ai/artifact/PSWRfdq6428JFCgvEB25WE. Tests 336/336 after merge.
 
 ## Notes for the next planner
+- Stages 7-8: keep The Quiet One out of `enemies` (no contact damage, never blocks a room clear); idle Squeakers out of auto-aim; pass the player's CURRENT speed, slows included.
 - Stage 4 handoff: keep one book list (`src/books.js`; `src/art/shelf.js` has its own copy of names, rules, colours). Save the notice's "seen" flag inside the `books` field, not under a new key. Aim the owl's stamp close to its body, so picture and floor circle agree.
 - Stage 2 handoff, saves: add `books: normalizeBooks(p)` to `normalizeProgress()` FIRST, or lost chapters open by mistake; then `recordRun()`, the story map and Continue use `openWings`, `isOpen`, `continueChapter`. Record the trace on post-noise code before the refactor. Name book 1 "The Night Shift"; take spine colours from `src/art/shelf.js`. The trace barely covers perks.
 - Stage 6: Cat hides in The Night Shift, Janitor in The Sunken Stacks (planner default).
