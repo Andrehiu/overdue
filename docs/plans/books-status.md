@@ -1,4 +1,4 @@
-# Books status (updated 22 Dec 2026, 15:02 SGT)
+# Books status (updated 22 Dec 2026, 15:05 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
@@ -23,10 +23,10 @@ Checks: fallback 16:15 SGT. Daily update to the owner about 20:30 SGT.
 3. As slots free up: gear rules (Sonnet); Clockwork Archive art (Opus). Coder limit is 6 (owner, 22 Dec).
 
 ## Questions for the owner (work goes on with the default)
+- **Open:** the Archivist and the Deputy, https://claude.ai/artifact/LpGABkm42ADpd1DXtJJh28. Default A (The Night Reader) and A (The Good Hat); the artist is fixing A's hat and scarf, which looked like a fish.
 - **Duel preview shown to the owner 22 Dec** (fan the hammer): https://claude.ai/artifact/WWcuSiBsP3mTP26t1oh9hp. Any notes from them go to a new round on `claude/art-western`.
-- **Answered 22 Dec, final:** The Night Editor = owl (A); 2.0 notice = opened book (B); Old Inkmaw = old eel (A); the Cat = Reading Cat (A); the Janitor = mop and bucket (A); The Fastest Pen = lean legend (A). None open.
+- **Answered 22 Dec, final:** The Quiet One = The Last Shift (A); Ink, Zap, Crit = Full costume (A); The Night Editor = owl (A); 2.0 notice = opened book (B); Old Inkmaw = old eel (A); the Cat = Reading Cat (A); the Janitor = mop and bucket (A); The Fastest Pen = lean legend (A). None open.
 - More art pages with three looks arrive as each art session starts; default = the artist's pick after planner review.
-- Answered 22 Dec: A for The Quiet One (The Last Shift) and A for Ink, Zap and Crit (Full costume).
 
 ## Merged into `claude/books-200`
 - The Horror art (`claude/art-horror` 8193f82): cast, cover, spine, chapters. Preview https://claude.ai/artifact/6hDJcqJguHwQjN2fVm8feo. Tests 295/295, full QA 1,578 passed.
