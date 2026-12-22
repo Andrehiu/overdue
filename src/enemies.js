@@ -18,6 +18,7 @@ import { setHazPat, shootHazard, fan } from './hazards.js';
 import { burst, floatText } from './effects.js';
 import { spawnBoss, bossKind } from './bosses.js';
 import { sim } from './sim.js';
+import * as lib from './librarian-live.js';
 
 /** Water enemies wander toward the player (+ jitter); when a step is refused (shore) they turn away. `jit` = how wild the wander is (rad). */
 function waterHeading(e, dt, tx, ty, jit) {
@@ -27,7 +28,7 @@ function waterHeading(e, dt, tx, ty, jit) {
 }
 /** Paper Boat: drop an Overdue Notice (telegraphed, 0.85 s) on the walkway cell nearest to the boat. */
 function boatDrop(e) {
-  if (game.state !== 'playing' || enemies.length > 40) return;
+  if (game.state !== 'playing' || enemies.length > 40 || lib.hushed()) return;
   const live = enemies.filter((n) => n.boat && !n.dead).length + telegraphs.filter((t) => t.boat).length;
   if (live >= BOAT.maxNotices) return;
   const c = nearestWalkway(walkGrid(), COLS, ROWS, CELL, e.x, e.y);
@@ -103,7 +104,7 @@ const STEPS = {
   if (hd && !hd.stay && e.ph === 'under' && Math.hypot(p.x - e.x, p.y - e.y) > HUNT.surfaceRange) e.phT = Math.max(e.phT, 0.2);
   // Under water it swims toward you (staying on water); then rises (ripple + fin: the tell), spits a 3-page fan, dives. It can only be hit while it is up.
   const st = eelStep(e, dt, Math.random, waterHunt);
-  if (st.fire && game.state === 'playing') { const a = Math.atan2(p.y - e.y, p.x - e.x); setHazPat('page:eel'); fan(e.x, e.y, a, EEL.fanPages, EEL.fanSpread, EEL.pageSpeed); }
+  if (st.fire && game.state === 'playing' && !lib.hushed()) { const a = Math.atan2(p.y - e.y, p.x - e.x); setHazPat('page:eel'); fan(e.x, e.y, a, EEL.fanPages, EEL.fanSpread, EEL.pageSpeed); }
   const sp = e.ph === 'under' ? e.speed : e.ph === 'dive' ? e.speed * 0.25 : e.speed * 0.15;
   if (hd) { e.hd = hd.a; e.hdT = 0.3; } else waterHeading(e, dt, p.x, p.y, 1.2);
   const hk = hd ? (hd.stay ? 0 : e.ph === 'under' ? 1.4 : 1) : 1;
@@ -255,14 +256,14 @@ export function updateEnemies(dt) {
     move.x = move.y = 0;
     if (e.stun > 0) { e.stun -= dt; }
     else if (game.state === 'dying') { /* freeze AI */ }
-    else MONSTERS[e.type]?.step?.(e, dt, move);
+    else if (!lib.steer(e, dt, move)) { MONSTERS[e.type]?.step?.(e, dt, move); lib.slow(e, dt, move); }
     let mx = move.x, my = move.y;
     e.tryMove = e.stun <= 0 && game.state === 'playing' && e.speed > 0 && Math.hypot(mx, my) > e.speed * 0.3 && Math.hypot(p.x - e.x, p.y - e.y) > p.r + e.r + 40;   // v1.17.0: ghosting only while it is really trying to walk
     if (e.type !== 'boss') { mx *= loud; my *= loud; }
     if (e.chillT > 0) { const f = chillFactor(e); mx *= f; my *= f; }   // Cold Storage (bosses get half the slow)
     if (mech.enemyPace) { const f = mech.enemyPace(e); mx *= f; my *= f; }   // the room's mechanic (wing 17's flooded stone slows walkers)
     // Elites return fire: an aimed page (a 3-page fan from wing 7) when they can see you.
-    if (e.elite && e.stun <= 0 && !e.under && game.state === 'playing') {
+    if (e.elite && e.stun <= 0 && !(e.flee > 0) && !lib.hushed() && !e.under && game.state === 'playing') {
       e.shootT -= dt;
       if (e.shootT <= 0) {
         e.shootT = (game.diff ? game.diff.eliteShootEvery : 3) * (0.8 + Math.random() * 0.4);
@@ -277,7 +278,7 @@ export function updateEnemies(dt) {
       const r = moveInWater(arena.water, COLS, ROWS, CELL, e.x, e.y, (mx + e.vx) * dt, (my + e.vy) * dt, e.r * 0.6);
       if (arena.shape === 'hull' && thiefBlocked(r.x, r.y, W, H) && !thiefBlocked(e.x, e.y, W, H)) { r.x = e.x; r.y = e.y; r.blocked = true; }   // v1.30.0: in the hull room boats and eels stay out of the HUD zones (room label, hearts, buttons), like the thief
       e.x = r.x; e.y = r.y; if (r.blocked) e.blk = true;
-    } else if ((e.type !== 'boss' || e.mode !== 'charge') && !e.harbour) { e.x += (mx + e.vx) * dt; e.y += (my + e.vy) * dt; }
+    } else if ((e.type !== 'boss' || e.mode !== 'charge') && !e.harbour && !e.fixed) { e.x += (mx + e.vx) * dt; e.y += (my + e.vy) * dt; }
   }
   // Separation (cheap O(n²); n stays < ~100) + world collision
   for (let i = 0; i < enemies.length; i++) {
@@ -285,7 +286,7 @@ export function updateEnemies(dt) {
     for (let j = i + 1; j < enemies.length; j++) {
       const b = enemies[j];
       if (a.type === 'worm' && b.type === 'worm') continue;
-      if (a.ghostT > 0 || b.ghostT > 0) continue;   // v1.16.2 stuck recovery: a walker that made no progress passes through others for a moment
+      if (a.ghostT > 0 || b.ghostT > 0 || (a.fixed && a.under) || (b.fixed && b.under)) continue;   // v1.16.2 stuck recovery: a walker that made no progress passes through others for a moment
       const dx = b.x - a.x, dy = b.y - a.y, min = a.r + b.r, d2 = dx * dx + dy * dy;
       if (d2 < min * min && d2 > 0.01) {
         const d = Math.sqrt(d2), push = (min - d) / 2, nx = dx / d, ny = dy / d;
@@ -296,7 +297,8 @@ export function updateEnemies(dt) {
     }
   }
   for (const e of enemies) {
-    if (e.harbour) e.x = clamp(e.x, e.r * 0.5, W - e.r * 0.5);
+    if (e.fixed) { /* a boss its own rules place */ }
+    else if (e.harbour) e.x = clamp(e.x, e.r * 0.5, W - e.r * 0.5);
     else if (e.type === 'boss') { e.x = clamp(e.x, e.r, W - e.r); e.y = clamp(e.y, e.r, H - e.r); }
     else if (isWaterType(e.type)) {   // separation may nudge them: if that left the water, go back to the last good spot
       if (discInWater(arena.water, COLS, ROWS, CELL, e.x, e.y, e.r * 0.6)) { e.wx = e.x; e.wy = e.y; } else { e.x = e.wx; e.y = e.wy; }

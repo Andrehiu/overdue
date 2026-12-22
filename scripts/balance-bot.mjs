@@ -14,7 +14,7 @@ const HUG = 30;                         // px: an orbit build keeps ordinary ene
 const DECIDE_EVERY = 4;                 // steps (1/120 s each): the bot re-thinks at 30 Hz
 
 /** Play one run. progress = the save to start from. Never throws: failures come back as outcome 'error'. */
-export function playRun(o, { wing, policy, progress, force = [], ban = [], build = [], buildName = '', cursed = 'take', human = false, aim = 'all', dodge = 0.8, shhh = 'early', hunt = false, roomTimeout = 180, wallMs = 180000 }) {
+export function playRun(o, { wing, policy, progress, force = [], ban = [], build = [], buildName = '', cursed = 'take', human = false, loud = false, aim = 'all', dodge = 0.8, shhh = 'early', hunt = false, roomTimeout = 180, wallMs = 180000 }) {
   const g = o.game, errors = [];
   RING_DODGE = dodge;
   SHHH_AT = SHHH_WHEN[shhh] ?? 0;
@@ -52,7 +52,7 @@ export function playRun(o, { wing, policy, progress, force = [], ban = [], build
       if (st === 'playing' && g.wave !== seen) { seen = g.wave; trace.push({ room: g.wave, hp: o.player.hp, door: lastDoor, taken: { ...o.runCounters.taken } }); lastDoor = null; }
       if (st === 'playing') {
         if (g.waveT > roomTimeout || Date.now() - t0 > wallMs) { outcome = 'timeout'; timeoutLeft = o.enemies.map((e) => `${e.type}${e.under ? '~' : ''}@${Math.round(Math.hypot(e.x - o.player.x, e.y - o.player.y))}`).join(','); timeoutDump = { shape: o.arena.shape, grid: o.grid(), p: [Math.round(o.player.x), Math.round(o.player.y)], e: o.enemies.map((e) => [e.type, Math.round(e.x), Math.round(e.y), Math.round(e.r), +(e.ghostT || 0).toFixed(1), !!e.tryMove, !!e.under]) }; break; }
-        prev = think(o, prev, human, book && ((mv) => book(o, mv, mem, { human, hunt })));
+        prev = think(o, prev, human, book && ((mv) => book(o, mv, mem, { human, hunt, loud })));
       } else o.setBotInput({ x: 0, y: 0 });
       o.stepN(human ? HUMAN_DECIDE_EVERY : DECIDE_EVERY);
       if (g.boss) bossSecs += (human ? HUMAN_DECIDE_EVERY : DECIDE_EVERY) / 120;
@@ -68,7 +68,7 @@ export function playRun(o, { wing, policy, progress, force = [], ban = [], build
     const sm = o.statusMetrics;   // v1.15.0 status perks: stun shares, chain and burst numbers (src/status.js)
     if (sm) metrics.status = { kills: sm.kills, inkKills: sm.inkKills, bursts: sm.bursts, burstHist: sm.burstHist.slice(), maxStatusKills1s: sm.maxStatusKills1s, maxPopChain: sm.maxPopChain, bossSec: sm.bossSec, bossFrozenSec: sm.bossFrozenSec, eliteSec: sm.eliteSec, eliteFrozenSec: sm.eliteFrozenSec };
     const n = g.noise, nz = n && { banked: n.banked, lost: Math.round(n.lost), shushes: n.shushes, peak: Math.round(n.peak * 100) / 100, maxPot: Math.round(maxPot) };
-    return { noise: nz, wing, policy, build: buildName, picks: g.picks.slice(), owned: { ...g.owned }, outcome, timeoutLeft, timeoutDump, room, hearts: o.player.hp, fines: banked ?? Math.round(g.fines), time: Math.round(g.playTime), kills: g.kills, errors, trace, metrics, ghost: [o.ghostStat.g, o.ghostStat.n], record: g.lastRun, bossSecs, pageSeen, pageFound: g.pageFound, warns: mem.warns || 0 };
+    return { noise: nz, wing, policy, build: buildName, picks: g.picks.slice(), owned: { ...g.owned }, outcome, timeoutLeft, timeoutDump, room, hearts: o.player.hp, fines: banked ?? Math.round(g.fines), time: Math.round(g.playTime), kills: g.kills, errors, trace, metrics, ghost: [o.ghostStat.g, o.ghostStat.n], record: g.lastRun, bossSecs, pageSeen, pageFound: g.pageFound, warns: mem.warns || 0, wet: mem.wet || 0, frames: mem.frames || 0 };
   } catch (e) {
     return { wing, policy, outcome: 'error', room: g.wave, hearts: 0, fines: 0, time: Math.round(g.playTime || 0), errors: [String(e && e.message || e)] };
   } finally {

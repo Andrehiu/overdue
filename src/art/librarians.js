@@ -280,7 +280,7 @@ export function drawLibrarianOver(ctx, who, build, p, pose, gs = 1, s = NONE) {
     if (who === 'janitor' && act !== 'hurl' && !down) at(ctx, f(JAN.bucket(b, bucketStep(s.bucket))), BACK_X + pose.satX * 0.6, pose.satY * 0.6);
     ctx.translate(who === 'cat' ? 3.5 : HEAD_X, 0); const ht = down ? (who === 'cat' ? 0.6 : -0.5) : pose.headTurn; if (ht) ctx.rotate(ht);
     const kind = FACE[act] || 'open';
-    if (who === 'cat') { at(ctx, f(CAT.ears(b, !!CAT_EARS_BACK[act])), 0, 0); if (zap) at(ctx, f(CAT.head(b, kind)), 0, 0); }
+    if (who === 'cat') { at(ctx, f(CAT.ears(b, !!CAT_EARS_BACK[act])), 0, 0); if (zap || build === 'dewey') at(ctx, f(CAT.head(b, kind)), 0, 0); }   // Dewey's pale birds swallow the cream face
     else if (zap && act !== 'hurl') { at(ctx, f(JAN.head(b, kind)), 0, 0); if (act !== 'hurt' && !down) at(ctx, f(JAN.cap(b, 0)), pose.capX, pose.capY); }
   });
 }
