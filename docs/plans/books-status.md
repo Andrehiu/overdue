@@ -1,4 +1,4 @@
-# Books status (updated 22 Dec 2026, 21:50 SGT)
+# Books status (updated 22 Dec 2026, 22:25 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
@@ -8,8 +8,8 @@
 
 **Session limit: 4 (owner, 22 Dec 19:35), until the owner says otherwise.** One is always the integration lane (stages in order); the others take art, rules or small fixes in their own files.
 
-## Paused 21:50 to 00:20 SGT (owner: usage limit)
-All three sessions below were told to push and stop. A scheduled task resumes them at 00:25: message each to carry on. Budgets don't count the pause. Stage 3 halfway (01dfd0a): all 12 looks and hearts work, replay identical, 628 tests; left: speed, full QA, readability, and the drawn size of Pop-up's and Spine Breaker's hits against their real radius.
+## Winding down until 00:20 SGT (owner: usage limit; "if they are nearly complete just let them finish")
+The three sessions below are finishing and reporting. **Start nothing new before 00:25**, when a scheduled task resumes the plan. If one stopped without reporting, message it then. Art fit: all six rows pushed (9311299), report due. The Unwritten's rules: 53 of 50,400 attack pairs still hit, accepted. Stage 3: last speed fix, then full QA.
 
 ## Running (3 of 4)
 | Session | Task | Branch | Files | Budget ends (SGT) |
