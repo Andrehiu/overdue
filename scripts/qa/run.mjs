@@ -1346,6 +1346,42 @@ async function harbourFlow(name, opts) {
   await ctx.close();
   return record.list;
 }
+// Books stage 2: every hook of a book's mechanic (src/mechanics.js) is called by the game. A counting mechanic stands in for a real one.
+async function hooksFlow(name, opts) {
+  const record = recorder(), area = `hooks/${name}`;
+  const ctx = await browser.newContext(opts), page = await ctx.newPage(), errs = [];
+  page.on('pageerror', (e) => errs.push(e.message));
+  await page.goto(URL0 + (URL0.includes('?') ? '&' : '?') + 'debug=1'); await page.waitForFunction(() => window.__overdue);
+  const got = await page.evaluate(() => {
+    const O = __overdue, n = {}, hit = (k) => { n[k] = (n[k] || 0) + 1; };
+    let eat = false, open = false;
+    const hooks = {};
+    for (const k of ['roomStart', 'step', 'kill', 'hit', 'hurt', 'noise', 'roomEnd', 'drawFloor', 'drawTells', 'drawAbove', 'drawHud']) hooks[k] = () => hit(k);
+    hooks.throw = () => { hit('throw'); return false; };
+    hooks.shhh = () => { hit('shhh'); return eat; };
+    hooks.canFinish = () => { hit('canFinish'); return open; };
+    hooks.throwsOn = () => { hit('throwsOn'); return true; };
+    hooks.playerSpeed = () => { hit('playerSpeed'); return 1; };
+    hooks.enemyPace = () => { hit('enemyPace'); return 1; };
+    O.useMechanic(hooks); O.unlockAll(); O.freeze(true); O.startRun('story', 2); O.startWave(3); O.god(); O.drive(true); O.setBotInput({ x: 1, y: 0 });
+    for (let i = 0; i < 120 * 20 && !(n.kill && n.throw && n.hit); i++) O.stepN(1);
+    eat = true; const rings = O.rings.length; O.doShhh(); const eaten = O.rings.length === rings; eat = false;
+    O.killAll(); O.stepN(120); const held = O.game.state;
+    open = true; O.stepN(2); const cleared = O.game.state;
+    O.startWave(4); O.player.hp = 3; O.player.inv = 0; O.die(); O.drive(false); O.freeze(false);
+    window.__hookN = n;
+    return { n, eaten, held, cleared };
+  });
+  const drawn = await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done(['drawFloor', 'drawTells', 'drawAbove', 'drawHud'].filter((k) => !window.__hookN[k]))))));
+  const want = ['roomStart', 'step', 'kill', 'hit', 'hurt', 'noise', 'throw', 'shhh', 'roomEnd', 'canFinish', 'throwsOn', 'playerSpeed', 'enemyPace'];
+  const missing = want.filter((k) => !got.n[k]);
+  record(area, "every rule hook of a room's mechanic is called", missing.length === 0, missing.join(', '));
+  record(area, 'a mechanic can use up a SHHH! tap and keep a cleared room open', got.eaten && got.held === 'playing' && got.cleared === 'waveclear', JSON.stringify({ eaten: got.eaten, held: got.held, cleared: got.cleared }));
+  record(area, 'every draw hook is called', drawn.length === 0, drawn.join(', '));
+  record(area, 'no page errors', errs.length === 0, errs.slice(0, 2).join(' | '));
+  await ctx.close();
+  return record.list;
+}
 // ---------------------------------------------------------------- v1.29.0: room events (Late return thief, Book drop). Shots + squint copies land in qa-report/events/
 async function eventsFlow(name, opts) {
   const record = recorder(); const area = 'events', dir = join(OUT, 'events');
@@ -2483,6 +2519,7 @@ async function basicsFlow() {
   if (want('screens') || want('noise')) for (const [n, o] of [TARGETS[0], TARGETS.find(([k]) => /iphone-se/.test(k)) || TARGETS[0], TARGETS.find(([k]) => /^ipad-landscape$/.test(k)) || TARGETS[1]]) tasks.push(() => noiseFlow(n, o));
   if (want('events')) for (const [n, o] of [TARGETS[0], TARGETS.find(([k]) => /iphone-se/.test(k)) || TARGETS[0], TARGETS.find(([k]) => /^ipad-landscape$/.test(k)) || TARGETS[1]]) tasks.push(() => eventsFlow(n, o));
   if (want('act2')) for (const [name, opts] of [TARGETS[0], TARGETS.find(([n]) => /ipad/i.test(n) && !/mini/i.test(n)) || TARGETS[1], TARGETS.find(([n]) => /iphone-se/i.test(n)) || TARGETS[0]]) tasks.push(() => harbourFlow(name, opts));
+  if (want('act2')) tasks.push(() => hooksFlow(...TARGETS[0]));
   if (want('wings')) for (const [n, o] of [TARGETS[0], TARGETS.find(([k]) => /iphone-se/.test(k)) || TARGETS[0], TARGETS.find(([k]) => /^ipad-landscape$/.test(k)) || TARGETS[1]]) tasks.push(() => wingsFlow(n, o));
   if (want('act2')) tasks.push(() => act2Flow());
   if (want('lookfeel')) tasks.push(() => lookFeelFlow());

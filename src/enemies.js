@@ -5,7 +5,7 @@ import { computeFlowField, lineOfSight, wallRadius } from './flowfield.js';
 import { isWaterType, DRY_SWAP, EEL, BOAT, eelInit, eelStep, boatInit, boatStep, moveInWater, discInWater, waterSpawn, nearestWalkway, hasWater, HUNT, stepHunt, labelPonds, nearestInPond } from './water-enemies.js';
 import { isEligible, EDITIONS, hardbackInit, hardbackPips, hardbackStep, overdueStep, OVERDUE, bind, dampStep, puddleAdd } from './editions.js';
 import { chillFactor } from './status.js';
-import { tideSlow } from './tide.js';
+import { mech } from './mechanics.js';
 import { curveRoom, paceTier } from './story.js';
 import { thiefBlocked } from './events.js';
 import { speedMult } from './noise.js';
@@ -260,7 +260,7 @@ export function updateEnemies(dt) {
     e.tryMove = e.stun <= 0 && game.state === 'playing' && e.speed > 0 && Math.hypot(mx, my) > e.speed * 0.3 && Math.hypot(p.x - e.x, p.y - e.y) > p.r + e.r + 40;   // v1.17.0: ghosting only while it is really trying to walk
     if (e.type !== 'boss') { mx *= loud; my *= loud; }
     if (e.chillT > 0) { const f = chillFactor(e); mx *= f; my *= f; }   // Cold Storage (bosses get half the slow)
-    if (arena.tide && game.tidePh === 'flood' && e.type !== 'boss' && !isWaterType(e.type)) { const f = tideSlow(arena.tide, game.tidePh, COLS, ROWS, CELL, e.x, e.y); mx *= f; my *= f; }   // v1.30.0: flooded stone slows walkers too
+    if (mech.enemyPace) { const f = mech.enemyPace(e); mx *= f; my *= f; }   // the room's mechanic (wing 17's flooded stone slows walkers)
     // Elites return fire: an aimed page (a 3-page fan from wing 7) when they can see you.
     if (e.elite && e.stun <= 0 && !e.under && game.state === 'playing') {
       e.shootT -= dt;

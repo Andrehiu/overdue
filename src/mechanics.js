@@ -1,0 +1,21 @@
+// A book's mechanic: one small set of hooks, all optional. No DOM, no game state.
+//
+// A new mechanic, from its own file (imported by main.js): addMechanic('duel', { ...hooks }); a chapter or wing picks it with `mechanic: 'duel'`
+// (story only: endless has none). Entries merge, like the monster table. An absent hook is skipped, so it costs nothing.
+//   roomStart(n)          the room is built; a fresh state for it goes here
+//   step(dt)              every simulation step while playing
+//   kill(e, src) · hit(e, dmg, src)     an enemy died / took damage · hurt(src): the player lost a heart
+//   throw(player)         a throw is due; return true to replace it
+//   noise(x, y, loud, kind)             'throw' | 'dash' | 'kill' | 'shhh'; loud is undefined = the listener's default for that kind
+//   shhh()                SHHH! was tapped; return true to use up the tap
+//   roomEnd(cleared)      cleared = false when the player died
+//   canFinish() · throwsOn()            return false to keep the room open / to stop throwing
+//   playerSpeed(x, y) · enemyPace(e)    multiplier on walking speed
+//   drawFloor(ctx)        floor decals · drawTells(ctx) under the enemy pages and the lights · drawAbove(ctx) after the lights · drawHud(ctx)
+export const MECHANICS = {};
+export const addMechanic = (id, hooks) => (MECHANICS[id] = { ...MECHANICS[id], ...hooks });
+
+const NONE = Object.freeze({});
+/** The running room's mechanic ({} when it has none). */
+export let mech = NONE;
+export function setMechanic(id) { mech = (id && MECHANICS[id]) || NONE; return mech; }

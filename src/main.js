@@ -19,8 +19,8 @@ import { BURST } from './enemy-art.js';
 import { bg, buildBackground, resetLights, render, statusSprite, aimStickShown, bossStripX0, noiseMeterShown } from './render.js';
 
 import { splits, splitHp, SPLIT, STAMP, MAX_STAMPS, stampStep, inStamp, hardbackHit, HARDBACK, TETHER, tetherHit, tetherStep, unbind, tethered, puddleExpire, puddleSlow, PUDDLE } from './editions.js';
-import { tidePhase, tideMask, tideSlow } from './tide.js';
-import { WINGS, roomsIn, bossRoom, eliteRoom, SURVIVE_SECONDS, difficulty, composeRoom, layoutSeed, roomShape, composeExtra } from './story.js';
+import { tidePhase } from './tide.js';
+import { chapterFor, WINGS, roomsIn, bossRoom, eliteRoom, SURVIVE_SECONDS, difficulty, composeRoom, layoutSeed, roomShape, composeExtra } from './story.js';
 import { DOORS, soleDoor, doorOffer, applyDoor, doorReward, mysteryPrize, rarePick } from './doors.js';
 import { GUIDE_FLAG, shouldGuide, GUIDE_BEATS, badgeFlag, badgedCards } from './newplayer.js';
 import { normalizeProgress, applyRenovations, runBonuses } from './meta.js';
@@ -31,6 +31,9 @@ import { NOISE, newNoise, startRoom, onKill, onHit, fade, bank, reinforce, shhhN
 import { DEBUG, PERF, DPR_OVERRIDE, stress, $, content, rotated, touch, vw, vh, arena, game, player, courier, uiK, UW, UH, stage, dpr, canvas, viewScale, sound, contentRect, toContent, keys, mouse, settings, progress, stats, rl, zaps, makePlayer, freeQueue, enemies, books, hazards, rings, telegraphs, pickups, particles, texts, flashes, cats, stamps, puddles, HITFX, spawnQueue, isStory, isSurvive, isNoisy, shhhReady, wingDef, tipSeen, markTip, loadJSON, saveJSON, tips, btnDash, btnShhh, BOSS_TRANS, comboMult, orbitRest, orbiterPositions, ORBIT_SCALE, tester, TESTER_KEY, saveProgress, hooks, setProgress, setStats, setRl, setPlayer, setArena, setSpawnQueue, setFps, setRotated, setView, setTester, fps } from './state.js';
 import { setSetting, toast, showScreen, BEST_KEY, showGameOver, lockLandscape, renderFineBadges, maybeNudge, isStandalone, initScreens } from './screens.js';
 import { sim } from './sim.js';
+import { mech, setMechanic, addMechanic } from './mechanics.js';
+import './mechanic-tide.js';
+import './mechanic-harbour.js';
 import { MONSTERS } from './monsters.js';
 import { walkGrid, wallRects, collideWorld, spawnPoint, updateFlow, resetFlow, dropFlow } from './nav.js';
 import { setHazPat, radial } from './hazards.js';
@@ -274,6 +277,9 @@ function onPadPress(i) {
 // World state that only the simulation touches (the shared world is in state.js)
 // ======================================================================
 let rng = new Rng(1);
+let qaMechanic = null;   // debug hook: every story room uses this mechanic
+/** Tell the room's mechanic about a sound the player made (or caused). */
+const emit = (x, y, kind) => mech.noise?.(x, y, undefined, kind);
 
 // ======================================================================
 // Run / wave flow
@@ -317,6 +323,7 @@ function startRun(mode = 'endless', wing = 1, opts = {}) {
 
 function clearWorld() {
   fxClear();
+  setMechanic(null);
   for (const arr of [enemies, books, hazards, rings, telegraphs, pickups, particles, texts, flashes, cats, stamps, puddles]) arr.length = 0;
   for (const q of HITFX) q.on = false;
   setSpawnQueue([]);
@@ -331,7 +338,9 @@ function startWave(n) {
   if (game.diff && game.flags.stamp) game.diff = applyStamp(game.diff);   // Due-Date Stamp: a player-chosen cost on top of the curve
   // Story rooms keep the same shelf layout every time you play them, like handmade levels.
   setArena(isStory() ? generateArena(layoutSeed(game.wingN, n), n, Math.round(game.diff.shelvesPerHalf * areaK()), roomShape(game.wingN, n)) : generateArena(game.seed, n));
-  arena.tide = isStory() && wingDef().tide ? tideMask(arena, COLS, ROWS) : null; game.tideT = 0; game.tidePh = 'dry';   // v1.30.0: wing 17's rising tide (src/tide.js); the mask is the same every time for a layout
+  arena.tide = null; game.tideT = 0; game.tidePh = 'dry';
+  setMechanic(isStory() ? qaMechanic || (wingDef().mechanic ?? chapterFor(game.wingN).mechanic) : null);   // src/mechanics.js
+  mech.roomStart?.(n);
   buildBackground();
   resetFlow();
   player.x = W / 2; player.y = H / 2; player.vx = player.vy = 0;
@@ -415,6 +424,7 @@ function endSurvive() {
 }
 
 function waveCleared() {
+  mech.roomEnd?.(true);
   const bonus = Math.round((250 * game.wave + (game.noHitWave ? 500 : 0)) * stats.scoreMult);
   game.score += bonus;
   // Fines for the clear: story rooms pay by room type; endless pays more every 5 waves and for bosses.
@@ -1107,6 +1117,7 @@ function resume() {
 }
 
 function die() {
+  mech.roomEnd?.(false);
   game.state = 'dying';
   game.deathT = 1.8;
   game.timeScale = 0.25;
@@ -1149,7 +1160,7 @@ function step(dt) {
   updateStamps(sdt);
   updateTethers(sdt);
   updatePuddles(sdt);
-  if (arena.tide && game.state === 'playing') { game.tideT += sdt; game.tidePh = tidePhase(game.tideT).phase; }
+  if (mech.step && game.state === 'playing') mech.step(sdt);
   updatePickups(sdt);
   updateParticles(sdt);
 
@@ -1159,8 +1170,8 @@ function step(dt) {
 
   if (game.state === 'playing') updateGuide(sdt);
   if (game.state === 'playing' && isNoisy()) updateNoise(sdt);
-  if (game.state === 'playing' && isSurvive()) { game.surviveT -= sdt; if (game.surviveT <= 0) endSurvive(); }
-  else if (game.state === 'playing' && !game.guide && !spawnQueue.length && !telegraphs.length && !enemies.length && !thiefOpen(game.event) && !dropOpen(game.event)) waveCleared();
+  if (game.state === 'playing' && isSurvive()) { game.surviveT -= sdt; if (game.surviveT <= 0 && mech.canFinish?.() !== false) endSurvive(); }
+  else if (game.state === 'playing' && !game.guide && !spawnQueue.length && !telegraphs.length && !enemies.length && !thiefOpen(game.event) && !dropOpen(game.event) && mech.canFinish?.() !== false) waveCleared();
   if (game.state === 'waveclear') { game.clearT -= dt; if (game.clearT <= 0) (game.wingCleared ? showGameOver() : showUpgrades()); }
   if (game.state === 'dying') { game.deathT -= dt; if (game.deathT <= 0) showGameOver(); }
   actions.dash = actions.shhh = false;
@@ -1263,7 +1274,7 @@ function updatePlayer(dt) {
   if (pad.fire) firing = true;
   // auto-fire with auto-aim off keeps throwing in the last stick direction, but only once the stick has been deflected this run
   if (settings.autofire && enemies.length && (src !== 'none' || !touch.enabled || touch.aimed)) firing = true;
-  if (game.state !== 'playing') firing = false;
+  if (game.state !== 'playing' || (mech.throwsOn && !mech.throwsOn())) firing = false;
 
   p.inv = Math.max(0, p.inv - dt);
   // Dash charges recharge one at a time (Caffeine Overdose gives 2).
@@ -1288,7 +1299,7 @@ function updatePlayer(dt) {
     } else { p.dx = Math.cos(p.aim); p.dy = Math.sin(p.aim); } // mouse: dash where you aim
     p.dashT = 0.17; p.dashHits = new Set();
     p.dashStock--; if (p.dashCd <= 0) p.dashCd = stats.dashCd;
-    sound.play('dash');
+    sound.play('dash'); emit(p.x, p.y, 'dash');
     burst(p.x, p.y, 8, ['#9be7dc', '#fff'], 90, 0.3);
     courierEvent(courier, 'dash', { x: p.x, y: p.y }, settings.motion);
   }
@@ -1299,7 +1310,7 @@ function updatePlayer(dt) {
     p.vx = p.dx * stats.speed * 3.3; p.vy = p.dy * stats.speed * 3.3;
     if (settings.motion && (!p.trail.length || p.trail[p.trail.length - 1].life <= 0.15)) p.trail.push({ x: p.x, y: p.y, a: p.aim, life: 0.2 });   // v1.31.0: 4 fading copies over the dash (was 3), off with reduced motion
   } else {
-    const k = 1 - Math.exp(-dt * 14), sp = stats.speed * (puddles.length ? puddleSlow(puddles, p.x, p.y, p.r) : 1) * tideSlow(arena.tide, game.tidePh, COLS, ROWS, CELL, p.x, p.y);   // Damp puddles slow walking by 30%, flooded stone by 40% (a dash is not slowed; the two don't stack: the slower wins)
+    const k = 1 - Math.exp(-dt * 14), sp = stats.speed * (puddles.length ? puddleSlow(puddles, p.x, p.y, p.r) : 1) * (mech.playerSpeed ? mech.playerSpeed(p.x, p.y) : 1);   // Damp puddles slow walking by 30%, the room's mechanic may too (flooded stone: 40%) (a dash is not slowed; the two don't stack: the slower wins)
     p.vx = lerp(p.vx, mv.x * sp, k);
     p.vy = lerp(p.vy, mv.y * sp, k);
   }
@@ -1316,7 +1327,7 @@ function updatePlayer(dt) {
   if (stats.lastChapter && game.state === 'playing') { rl.lcT = (rl.lcT || 0) + dt; if (p.hp <= 1) rl.lcLow = (rl.lcLow || 0) + dt; }
   p.nookOn = stats.nook > 0 && nextToShelf(p);
   const rate = stats.fireRate * (stats.cliffhanger && p.hp <= 1 ? 1.5 : 1) * (p.rapidT > 0 ? 2 : 1) * (p.nookOn ? 1 + stats.nook : 1);
-  if (firing && p.fireT <= 0) { p.fireT = 1 / rate; fire(); }
+  if (firing && p.fireT <= 0) { p.fireT = 1 / rate; if (!mech.throw?.(p)) fire(); }
 }
 
 const MAX_BOOKS = 110;
@@ -1360,7 +1371,7 @@ function fire() {
   if (stats.sagaEvery && p.throws % stats.sagaEvery === 0) {
     for (let i = 0; i < 7; i++) spawnBook(p.x, p.y, p.aim + (i - 3) * 0.16, { color: PLAYER.saga, bonus: true });
   }
-  sound.play('throw');
+  sound.play('throw'); emit(p.x, p.y, 'throw');
 }
 
 /** Feedback the moment an ability is usable again. */
@@ -1508,6 +1519,7 @@ function nextToShelf(p) {
 function doShhh() {
   // Endless and the guided room: a recharge timer. Story: no timer, it needs noise, grows with it, and banks the pot.
   const p = player, noisy = isNoisy();
+  if (mech.shhh?.()) return;
   if (!shhhReady()) return;
   if (!noisy) p.shhhT = stats.shhhCd;
   const pw = noisy ? shhhPower(game.noise.n, shhhNeed(stats.shhhCd)) : { reach: 1, stun: 1, dmg: 1, riot: false };
@@ -1530,7 +1542,7 @@ function doShhh() {
     }
   }
   floatText(p.x, p.y - 26, 'SHHH!', '#9be7dc', pw.riot ? 34 : 22, 1);
-  sound.play('shhh');
+  sound.play('shhh'); emit(p.x, p.y, 'shhh');
   shake(0.35);
   addLight(p.x, p.y, R * 1.4, 0.5, '#9be7dc');
   if (!noisy) return;
@@ -1570,6 +1582,7 @@ function damageEnemy(e, dmg, kx, ky, crit, src = 'other', indirect = false) {
   if (e.type === 'boss') { const b = rl.bossDealt || (rl.bossDealt = {}); b[src] = (b[src] || 0) + Math.min(dmg, e.hp); }   // balance bot: boss damage by source
   e.hp -= dmg;
   e.flash = 0.09;
+  mech.hit?.(e, dmg, src);
   if (!quiet) hitFx(e.x, e.y);
   const kbScale = e.type === 'boss' ? 0.05 : e.type === 'golem' ? 0.3 : 1;
   e.vx += kx * kbScale; e.vy += ky * kbScale;
@@ -1599,6 +1612,7 @@ function damageEnemy(e, dmg, kx, ky, crit, src = 'other', indirect = false) {
 
 function killEnemy(e, src = 'other') {
   e.dead = true;
+  mech.kill?.(e, src); emit(e.x, e.y, 'kill');
   sm.kills++; if (isStatusSource(src)) { sm.statusKillsSec++; if (src === 'ink') sm.inkKills++; }
   if (e.type === 'boss') rl.bossKills.push(Math.round(game.waveT * 10) / 10);   // run log: seconds from room start to boss kill
   if (isNoisy() && src !== 'cleanup') onKill(game.noise, killCost(e), { elite: !!e.elite });
@@ -1697,6 +1711,7 @@ function hurtPlayer(sx, sy, src = 'other', elite = false) {
     return;
   }
   p.hp -= 1; addTaken(rl, src); game.lastHit = src; game.lastHitElite = elite;
+  mech.hurt?.(src);
   buzz(p.hp <= 0 ? [60, 40, 120] : 35);
   p.inv = stats.iframes;
   game.noHitWave = false;
@@ -2099,7 +2114,7 @@ if (DEBUG) {
     get progress() { return progress; }, setFines: (n) => { setProgress({ ...progress, fines: n }); saveProgress(); renderFineBadges(); },
     unlockAll: () => { setProgress({ ...progress, unlocked: WINGS.length }); saveProgress(); },
 
-    setTide: (t) => { game.tideT = t; game.tidePh = tidePhase(t).phase; },   // QA: jump to a point of the tide cycle (v1.30.0)
+    useMechanic: (hooks) => { addMechanic('qa', hooks); qaMechanic = 'qa'; }, setTide: (t) => { game.tideT = t; game.tidePh = tidePhase(t).phase; },   // QA: jump to a point of the tide cycle (v1.30.0)
     bossStripX0, render, god: () => { player.hp = 999; stats.maxHp = 999; },
     grant: (id) => { if (!game.owned[id] || byId(id).kind !== 'master') take(byId(id)); },   // a Masterwork already granted by its 3/3 is not applied twice
     get statusMetrics() { return sm; }, zaps, statusSprite, get runCounters() { return rl; }, get lastRun() { return game.lastRun; }, ui: () => ({ uiK, viewScale, dpr, W, H, UW, UH }),
