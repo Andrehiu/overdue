@@ -12,6 +12,7 @@ Overdue’s story mode becomes seven books of five chapters, shipped as **one bi
 ## Added by the owner after the plan was written
 
 - **22 Dec: The Western, a clean draw clears the room.** Every enemy on the screen is beaten, one shot each in quick succession (“fan the hammer”); bosses survive. Explain the duel in simpler words: “When the bell rings, watch his hand. Tap DRAW when it drops to clear the room.”
+- **22 Dec: same-look speed work is part of 2.0.** The live game slows slightly at peak on the owner's iPhone Duo. No graphics may be lost: no quality tiers, no trimming. It runs in the integration lane after stage 2, before stage 3 (brief: `docs/plans/books-speed.md`). This replaces "do nothing unless the owner says it lags".
 - **22 Dec, The Western:** monsters stop arriving during a duel. After a clean draw everything on screen is cleared, there is a brief respite, then monsters come again.
 - **22 Dec, latest: at most 2 sessions at once**, art included, once the six running that afternoon are done, until the owner says otherwise. This replaces the earlier limits of 6 and 4 everywhere in this file.
 - **22 Dec: two small fixes go into stage 4:** long names no longer cut off in the room label (limit is 18 characters, "The Restricted Section" has 22), and the Codex pop-up moves off the game-over heading.

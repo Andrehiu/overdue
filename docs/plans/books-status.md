@@ -19,10 +19,11 @@ Checks: fallback 16:15 SGT. Daily update to the owner about 20:30 SGT.
 
 ## Next three
 1. Review and merge each branch into `claude/books-200` as it reports (regenerate CODEMAP.md on every merge).
-2. Stage 3 (integration lane) once stage 2 is merged: connect `looks.js`, plus gold hearts. Then stage 4: bookshelf, The Night Shift, The Night Editor, torn pages, unlocking by books rules.
+2. After stage 2: the speed work (`books-speed.md`), engine trial only on the owner's yes, else option A. Then stage 3: connect `looks.js`, plus gold hearts. Then stage 4: bookshelf, The Night Shift, The Night Editor, torn pages, unlocking by books rules.
 3. Slot 2, one at a time: The Unwritten art (Opus), then its ink rules (Sonnet).
 
 ## Questions for the owner (work goes on with the default)
+- **Open:** trial the new drawing engine (option B in `books-speed.md`)? Also a `?perf=1` reading, open and folded.
 - **Open:** the Archivist and the Deputy, https://claude.ai/artifact/LpGABkm42ADpd1DXtJJh28. Default A (The Night Reader) and A (The Good Hat), drawn and merged; the hat is fixed. Another letter means a redraw.
 - **Duel preview shown to the owner 22 Dec** (fan the hammer): https://claude.ai/artifact/WWcuSiBsP3mTP26t1oh9hp. Any notes from them go to a new round on `claude/art-western`.
 - **Answered 22 Dec, final:** The Quiet One = The Last Shift (A); Ink, Zap, Crit = Full costume (A); The Night Editor = owl (A); 2.0 notice = opened book (B); Old Inkmaw = old eel (A); the Cat = Reading Cat (A); the Janitor = mop and bucket (A); The Fastest Pen = lean legend (A). None open.
@@ -67,7 +68,7 @@ Checks: fallback 16:15 SGT. Daily update to the owner about 20:30 SGT.
 - Stage 3 handoff: 100 books cost about 4.6 ms in the looks against 0.7 ms today, on a machine without a GPU. Run the late-boss speed check right after connecting; same look, faster code. The blue glow behind books is lighting: leave it.
 - Stage 2 handoff: also make `scripts/codemap.mjs` scan `src/art/`. Stage 7-8: `drawXTell`, footprints and lamp flicker draw after `renderLights()`; Mort Script needs the boss light (dim far from lamps).
 - Balance targets (books.md, "Balancing 35 chapters") apply from stage 2 on: 40 bot games per chapter as each book is finished, with the upgrades a player would own by then; 200 per finale in the final test.
-- Speed (owner): keep the full effects. No automatic quality and no trimming before v2.0.0 ships. If the speed check fails, make the code faster with the same look, or ask the owner. Don't ask for a `?perf=1` reading unless the owner says the shipped game lags.
+- Speed (owner, 22 Dec, new): same-look speed work is part of 2.0, between stages 2 and 3; brief and measurements in `docs/plans/books-speed.md`. Still no automatic quality and no trimming.
 - Stage 4 handoff must include two small fixes: room label cut at 18 characters; Codex pop-up over the game-over heading.
 - Stage 11: contract in the header of `src/art/looks-2.js`; hits last `lookLife(build)`; measure `drawLookSplit` (not timed yet). Old `looks-preview.mjs` shows nine untitled builds: use `looks-2-preview.mjs`.
 - Do NOT start anything under "After v2.0.0" (library, second Masterworks, Final Notices) before v2.0.0 is live. Kit levels are on hold.
