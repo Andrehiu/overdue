@@ -6,7 +6,8 @@
 // env = { W, H, player: {x, y, r}, playerSpeed, noise: 0..1, noiseEffect (false = ignore the meter),
 //         sounds: [{x, y, loud, kind}] (this step only), path(x0, y0, x1, y1) -> unit {x, y} or null,
 //         free(x, y) -> bool, targets: [{id, x, y, r, kind: 'enemy' | 'boss'}], bookHits: [{dx, dy}],
-//         lamps: [{x, y}], doors: [{x, y}], reduced: {motion} }   (everything but W, H and player is optional)
+//         lamps: [{x, y}], doors: [{x, y}], reduced: {motion}, tiers: [murmur, rowdy, riot] }   (everything but W, H and player is optional)
+// To lead its aim it needs the player's own sounds ('step' while moving, 'dash', 'throw') in env.sounds; without them it strikes the noise.
 import { Rng, clamp, angleDiff } from './util.js';
 import { computeFlowField } from './flowfield.js';
 
@@ -16,7 +17,7 @@ export const QUIET = {
   speed: { wander: 55, hunt: 115, lost: 90, rush: 160, driven: 150 },
   maxShare: 0.8,                        // never faster than this share of the player's speed, at any noise tier
   playerSpeed: 210,                     // used when env.playerSpeed is missing
-  tiers: [0.25, 0.5, 0.8],              // noise at or above these = tier 1 (murmur), 2 (loud), 3 (riot)
+  tiers: [0.3, 0.6, 0.88],              // default noise tier edges: murmur, rowdy, riot (env.tiers overrides)
   tierSpeed: [1, 1.1, 1.2, 1.3],
   tierHear: [1, 1.15, 1.3, 1.5],
   hear: 620, hearCap: 950,              // hearing distance = loudness x hear x tier, never above hearCap
@@ -27,6 +28,9 @@ export const QUIET = {
   pushCd: 6,                            // books can push it back once per this many seconds
   keep: 0.6,                            // a new sound takes over if it weighs at least this share of the old one
   arrive: 56,                           // it winds up once the sound is this close
+  // Aim that leads: close by, it hears which way you are going. hear = px, fresh = s a heading stays usable, max = px ahead.
+  lead: { hear: 300, fresh: 0.5, max: 90, from: 74 },   // from = how near the led point must be to wind up
+  warnGap: 4,                           // at least this long between the starts of two warnings
   wedge: { len: 74, half: 0.6 },        // the strike: a wedge from its body, as src/art/horror.js draws it
   hitShare: 0.8,                        // share of the player's radius that must be inside the wedge
   damage: { player: 1, enemy: 0.75, boss: 0.12 },   // player: normal hits; enemy and boss: share of max HP
@@ -45,7 +49,10 @@ export const SOUND = { step: 0.05, throw: 0.1, dash: 0.25, kill: 0.45, bait: 0.9
 export const QUIET_STATES = ['wander', 'listen', 'notice', 'hunt', 'reach', 'strike', 'lost', 'rush', 'driven'];
 const MOVING = new Set(['wander', 'hunt', 'lost', 'rush']);
 
-export const noiseTier = (noise, on = true) => (on ? QUIET.tiers.filter((t) => (noise || 0) >= t).length : 0);
+export const noiseTier = (noise, on = true, edges = QUIET.tiers) => (on ? edges.filter((t) => (noise || 0) >= t).length : 0);
+
+/** Sounds the player's own body makes: the only ones a heading can be read from. */
+const BODY = new Set(['step', 'dash', 'throw']);
 
 export function speedFor(state, tier, playerSpeed = QUIET.playerSpeed) {
   return Math.min((QUIET.speed[state] || 0) * QUIET.tierSpeed[tier], QUIET.maxShare * playerSpeed);
@@ -84,7 +91,7 @@ export function newQuietOne(seed, env) {
   const rng = new Rng(seed), at = pickSpot(rng, env, env.player, QUIET.safe);
   return {
     rng, x: at.x, y: at.y, r: QUIET.r, angle: 0, facing: 0, state: 'wander', prev: 'wander', t: 0, k: 0, dur: 0, goalT: 0, goal: pickSpot(rng, env), target: null, aim: null,
-    pending: null, pushCd: 0, push: { x: 0, y: 0 }, resume: 'wander', left: 0, alert: QUIET.alert.wander,
+    pending: null, track: null, warnCd: 0, pushCd: 0, push: { x: 0, y: 0 }, resume: 'wander', left: 0, alert: QUIET.alert.wander,
     anchor: { x: at.x, y: at.y }, stuckT: 0, slip: 0, walked: 0, side: 1, prints: [], lampCd: [],
   };
 }
@@ -148,6 +155,29 @@ function hear(q, tier, env, ev) {
   else if (q.state === 'listen' && s.clear) enter(q, 'notice', ev);
 }
 
+/** Remember where the last body sound close by came from, and which way it was going. */
+function follow(q, dt, env) {
+  const tr = q.track;
+  if (tr) tr.age += dt;
+  const s = (env.sounds || []).find((n) => BODY.has(n.kind) && dist(q, n) <= QUIET.lead.hear);
+  if (!s) return;
+  const next = { x: s.x, y: s.y, vx: 0, vy: 0, age: 0 };
+  if (tr && tr.age <= QUIET.lead.fresh) {
+    if (tr.age < 0.1) return;   // two sounds at once say nothing about direction
+    const vx = (s.x - tr.x) / tr.age, vy = (s.y - tr.y) / tr.age;
+    if (Math.hypot(vx, vy) <= 1.5 * (env.playerSpeed || QUIET.playerSpeed)) { next.vx = vx; next.vy = vy; }
+  }
+  q.track = next;
+}
+
+/** Where the thing it is tracking will be when the blow lands (at most lead.max ahead), or null if the trail is cold. */
+export function leadPoint(q) {
+  const tr = q.track;
+  if (!tr || tr.age > QUIET.lead.fresh) return null;
+  const v = Math.hypot(tr.vx, tr.vy), ahead = Math.min(QUIET.lead.max, v * (QUIET.reach + tr.age));
+  return v ? { x: tr.x + (tr.vx / v) * ahead, y: tr.y + (tr.vy / v) * ahead } : { x: tr.x, y: tr.y };
+}
+
 function walk(q, goal, speed, dt, env, ev) {
   const d = dist(q, goal);
   if (d < 1) return;
@@ -186,8 +216,9 @@ function strike(q, env, ev) {
 
 /** Advance by dt. Mutates q and returns the events of this step (see the top of the file). */
 export function step(q, dt, env) {
-  const ev = [], on = env.noiseEffect !== false, tier = noiseTier(env.noise, on);
-  q.t += dt; q.goalT += dt; q.pushCd = Math.max(0, q.pushCd - dt);
+  const ev = [], on = env.noiseEffect !== false, tier = noiseTier(env.noise, on, env.tiers);
+  q.t += dt; q.goalT += dt; q.pushCd = Math.max(0, q.pushCd - dt); q.warnCd = Math.max(0, q.warnCd - dt);
+  follow(q, dt, env);
   for (let i = 0; i < q.lampCd.length; i++) if (q.lampCd[i] > 0) q.lampCd[i] -= dt;
   for (const p of q.prints) { p.age += dt; p.k = Math.min(1, p.age / QUIET.print.life); }
   while (q.prints.length && q.prints[0].age > QUIET.print.life) q.prints.shift();
@@ -222,14 +253,18 @@ export function step(q, dt, env) {
       break;
     case 'hunt':
     case 'rush': {
-      walk(q, q.target, speed, dt, env, ev);
-      const d = dist(q, q.target), attack = q.target.loud >= QUIET.strikeLoud;
-      if (d <= QUIET.arrive && attack) {
-        q.aim = { x: q.target.x, y: q.target.y };
-        if (d > 4) q.angle = Math.atan2(q.aim.y - q.y, q.aim.x - q.x);
-        enter(q, 'reach', ev);
+      // A hunt follows a heading it can hear; SHHH! (rush) always goes to the old spot.
+      const attack = q.target.loud >= QUIET.strikeLoud, ahead = q.state === 'hunt' && attack ? leadPoint(q) : null, goal = ahead || q.target;
+      walk(q, goal, speed, dt, env, ev);
+      const d = dist(q, goal);
+      if (d <= (ahead ? QUIET.lead.from : QUIET.arrive) && attack && q.warnCd <= 0) {
+        // the aim locks here: never beyond its own reach, and it does not follow afterwards
+        const far = dist(q, goal), k = far > QUIET.wedge.len ? QUIET.wedge.len / far : 1;
+        q.aim = { x: q.x + (goal.x - q.x) * k, y: q.y + (goal.y - q.y) * k };
+        if (far > 4) q.angle = Math.atan2(q.aim.y - q.y, q.aim.x - q.x);
+        enter(q, 'reach', ev); q.warnCd = QUIET.warnGap;
         ev.push({ type: 'warn', x: q.x, y: q.y, angle: q.angle, len: QUIET.wedge.len, half: QUIET.wedge.half, time: QUIET.reach });
-      } else if (d < 20 || q.t > QUIET.huntMax) {
+      } else if ((d < 20 && !(attack && q.warnCd > 0)) || q.t > QUIET.huntMax) {
         // nothing worth striking, or it can't get there: look around briefly and move on
         q.goal = pickSpot(q.rng, env, q.target, 150);
         enter(q, 'lost', ev); q.dur = QUIET.search;

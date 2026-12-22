@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as A from '../src/arena.js';
 import { Rng } from '../src/util.js';
-import { QUIET, SOUND, QUIET_STATES, step, newQuietOne, makePath, speedFor, noiseTier, hearRange, inWedge } from '../src/quiet-one.js';
+import { QUIET, SOUND, QUIET_STATES, step, newQuietOne, makePath, speedFor, noiseTier, hearRange, inWedge, leadPoint } from '../src/quiet-one.js';
 import * as ART from '../src/art/horror.js';
 
 const DT = 1 / 30;
@@ -45,6 +45,45 @@ test('the strike is a wedge in front of it', () => {
   const q = { x: 0, y: 0 }, p = (x, y) => ({ x, y, r: 10 });
   assert.ok(inWedge(q, 0, p(60, 0)) && inWedge(q, 0, p(50, 30)));
   assert.ok(!inWedge(q, 0, p(-60, 0)) && !inWedge(q, 0, p(0, 60)) && !inWedge(q, 0, p(95, 0)));
+});
+
+test('the aim leads a heard heading and locks when the warning starts', () => {
+  const env = open(), q = place(env, 300, 300);
+  let x = 540, warn = null;
+  env.sounds = [snd(360, 300, 'kill')];
+  for (let n = 0; n < 90 && !warn; n++) {
+    if (n % 9 === 0) env.sounds.push(snd((x -= 30), 300, 'step'));   // walking left at 100 px/s
+    warn = step(q, DT, env).find((e) => e.type === 'warn'); env.sounds = [];
+  }
+  assert.ok(warn, 'it winds up');
+  const p = leadPoint(q);
+  assert.ok(p.x < q.track.x && q.track.x - p.x <= QUIET.lead.max, `leads ${(q.track.x - p.x).toFixed(0)}px`);
+  assert.ok(dist(q, q.aim) <= QUIET.wedge.len + 1e-6, 'never beyond its reach');
+  const aim = { ...q.aim }, angle = warn.angle;
+  let strike = null;
+  for (let n = 0; n < 60 && !strike; n++) {
+    if (n % 9 === 0) env.sounds = [snd(q.x, q.y + 60 + n, 'step')];   // turns away
+    const ev = step(q, DT, env); env.sounds = [];
+    strike = ev.find((e) => e.type === 'strike');
+    if (!strike) assert.deepEqual(q.aim, aim);
+  }
+  assert.equal(strike.angle, angle);
+});
+
+test('noise tier edges are an input, defaulting to the noise module\'s', () => {
+  assert.deepEqual(QUIET.tiers, [0.3, 0.6, 0.88]);
+  assert.deepEqual([0.29, 0.3, 0.6, 0.88].map((n) => noiseTier(n)), [0, 1, 2, 3]);
+  assert.equal(noiseTier(0.3, true, [0.5, 0.6, 0.7]), 0);
+});
+
+test('two warnings are never closer than 4 s, even when books cancel them', () => {
+  const env = open(), q = place(env, 300, 300), at = [];
+  for (let t = 0; t < 60; t += DT) {
+    env.sounds = [snd(q.x + 20, q.y, 'kill')];
+    env.bookHits = q.state === 'reach' ? [{ dx: 1, dy: 0 }] : [];
+    if (step(q, DT, env).some((e) => e.type === 'warn')) at.push(t);
+  }
+  assert.ok(at.length > 3 && at.every((t, i) => !i || t - at[i - 1] >= QUIET.warnGap - 1e-6), at.map((t) => t.toFixed(1)).join(' '));
 });
 
 test('each state change: a clear sound goes notice, hunt, warn, strike, lose, wander', () => {
@@ -242,7 +281,8 @@ const PLAYERS = {
 function play(cfg, seed, seconds = 60) {
   const env = room(seed), p = env.player, rng = new Rng(1000 + seed), q = newQuietOne(seed, env);
   const freeSpot = () => { for (;;) { const s = { x: rng.float(30, env.W - 30), y: rng.float(30, env.H - 30) }; if (env.free(s.x, s.y)) return s; } };
-  let goal = freeSpot(), hits = 0, warns = 0, found = false, dodge = null, next = 0;
+  let goal = freeSpot(), hits = 0, warns = 0, found = false, dodge = null, next = 0, last = null;
+  const gaps = [];
   const due = (every) => every && rng.chance(DT / every);
   for (let t = 0; t < seconds; t += DT) {
     if (dist(p, goal) < 25) goal = freeSpot();
@@ -265,22 +305,24 @@ function play(cfg, seed, seconds = 60) {
     if (due(cfg.shhhEvery)) sounds.push(snd(p.x, p.y, 'shhh'));
     env.sounds = sounds; env.noise = cfg.noise;
     for (const e of step(q, DT, env)) {
-      if (e.type === 'warn') { warns++; if (cfg.react != null) dodge = { x: e.x, y: e.y, angle: e.angle, at: t + cfg.react }; }
+      if (e.type === 'warn') { warns++; if (last != null) gaps.push(t - last); last = t; if (cfg.react != null) dodge = { x: e.x, y: e.y, angle: e.angle, at: t + cfg.react }; }
       if (e.type === 'strike') { dodge = null; if (dist(e, p) <= FOUND) found = true; }
       if (e.type === 'hit' && e.target === 'player') hits++;
     }
     if (q.state !== 'reach' && q.state !== 'strike') dodge = null;
   }
-  return { hits, warns, found };
+  return { hits, warns, found, gaps };
 }
 
 function sim(name, rooms) {
   let hits = 0, warns = 0, found = 0, hit = 0;
+  const gaps = [];
   for (let seed = 1; seed <= rooms; seed++) {
     const r = play(PLAYERS[name], seed);
-    hits += r.hits; warns += r.warns; if (r.found) found++; if (r.hits) hit++;
+    hits += r.hits; warns += r.warns; gaps.push(...r.gaps); if (r.found) found++; if (r.hits) hit++;
   }
-  return { player: name, rooms, 'hits/min': +(hits / rooms).toFixed(2), 'warnings/min': +(warns / rooms).toFixed(2), 'rooms found %': Math.round((100 * found) / rooms), 'rooms hit %': Math.round((100 * hit) / rooms) };
+  return { player: name, rooms, 'hits/min': +(hits / rooms).toFixed(2), 'warnings/min': +(warns / rooms).toFixed(2), 'rooms found %': Math.round((100 * found) / rooms), 'rooms hit %': Math.round((100 * hit) / rooms),
+    'gap min s': gaps.length ? +Math.min(...gaps).toFixed(1) : null, 'gap median s': gaps.length ? +gaps.sort((a, b) => a - b)[gaps.length >> 1].toFixed(1) : null };
 }
 
 test('quiet play is not found in 60 s on 20 real rooms; simulated players over 100 rooms each', (t) => {
@@ -291,7 +333,7 @@ test('quiet play is not found in 60 s on 20 real rooms; simulated players over 1
   t.diagnostic(`quiet, 20 seeds: ${JSON.stringify(q20)}`);
   assert.equal(q20['rooms found %'], 0); assert.equal(q20['hits/min'], 0);
   assert.ok(by.loud['rooms found %'] >= 75, `a loud room is found (${by.loud['rooms found %']}%)`);
-  assert.ok(by['loud, stands still']['hits/min'] >= 0.8, `standing your ground costs hits (${by['loud, stands still']['hits/min']}/min)`);
-  assert.ok(by.loud['hits/min'] > 0, 'walking while loud is not safe');
-  assert.ok(by['loud, dodges']['hits/min'] < by.loud['hits/min'] / 2, 'the warning is enough to get out');
+  assert.ok(by.loud['hits/min'] >= 0.8 && by.loud['hits/min'] <= 1.5, `walking alone must not beat it (${by.loud['hits/min']}/min)`);
+  for (const n of ['loud, dodges', 'careless, dodges']) assert.ok(by[n]['hits/min'] <= 0.1, `${n}: the warning is enough (${by[n]['hits/min']}/min)`);
+  for (const r of table) assert.ok(r['gap min s'] == null || r['gap min s'] >= 4, `${r.player}: warnings ${r['gap min s']}s apart`);
 });

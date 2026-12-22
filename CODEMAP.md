@@ -58,7 +58,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/perf.js` | 78 | Phone performance meter (v1.28.2, URL only: ?perf=1). Imported by main.js but every export is a no-op unless state.js says PERF. |
 | `src/perfmath.js` | 22 | Phone performance meter maths (v1.28.2, ?perf=1). Pure (no DOM), unit-tested in test/perfmath.test.js. |
 | `src/props.js` | 61 | Floor props (v1.26.0): a few dark, desaturated book piles, carts and chairs baked into the cached background. |
-| `src/quiet-one.js` | 305 | The Quiet One (book 3, The Horror): a former librarian with no mouth who hunts by sound and can't be killed. |
+| `src/quiet-one.js` | 340 | The Quiet One (book 3, The Horror): a former librarian with no mouth who hunts by sound and can't be killed. |
 | `src/render.js` | 1077 | Rendering: the background, lighting, every draw* function, the HUD and touch controls. Reads state.js; changes nothing in the game. |
 | `src/runlog.js` | 105 | Run log (v1.14.0): one compact record per finished run, kept on this phone, plus the "Share stats" code. |
 | `src/screens.js` | 559 | DOM screens: menus, settings, Renovations shop, story map, backup codes, leaderboard, game over. |
@@ -98,7 +98,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/privacy-scan.test.js` | 39 |  |
 | `test/qa-stats.test.js` | 18 |  |
 | `test/qa-timing.test.js` | 29 | Ratchet: scripts/qa/run.mjs may not gain fixed-time waits. Fixed waits made QA flaky in v1.21.0, v1.21.2, v1.23.0 and v1.23.1 |
-| `test/quiet-one.test.js` | 298 | The Quiet One: state machine, fairness, lure, off switch, and simulated players on real story rooms. |
+| `test/quiet-one.test.js` | 340 | The Quiet One: state machine, fairness, lure, off switch, and simulated players on real story rooms. |
 | `test/readability.test.js` | 44 | v1.24.0 readability: enemies must be brighter than the floor they stand on (value hierarchy), every wing floor stays distinct, planks are flatter. |
 | `test/rooms.test.js` | 69 | Rooms +20% (v1.14.0): story grids are bigger, endless keeps the legacy grid, every shape stays valid at the new sizes. |
 | `test/runlog.test.js` | 70 | Run log (v1.14.0): record build, ring buffer, Share stats code. Pure rules, no DOM. |
@@ -238,7 +238,7 @@ PROP_KINDS:5 · planProps:13 · drawProp:45
 
 ## src/quiet-one.js
 
-QUIET:14 · SOUND:42 · QUIET_STATES:45 · MOVING:46 · noiseTier:48 · speedFor:50 · hearRange:54 · dist:56 · nearDoor:57 · inWedge:60 · lampCloseness:67 · pickSpot:70 · newQuietOne:83 · enter:92 · flicker:97 · flickerPath:104 · startRush:114 · listenFor:121 · hear:132 · walk:151 · unstick:169 · strike:176 · step:188 · makePath:281
+QUIET:15 · SOUND:46 · QUIET_STATES:49 · MOVING:50 · noiseTier:52 · BODY:55 · speedFor:57 · hearRange:61 · dist:63 · nearDoor:64 · inWedge:67 · lampCloseness:74 · pickSpot:77 · newQuietOne:90 · enter:99 · flicker:104 · flickerPath:111 · startRush:121 · listenFor:128 · hear:139 · follow:159 · leadPoint:174 · walk:181 · unstick:199 · strike:206 · step:218 · makePath:316
 
 ## src/render.js
 
@@ -608,23 +608,26 @@ ENEMY_TYPES:5 · isBossWave:16 · baseBudget:19 · waveBudget:21 · composeWave:
 
 - 38: state names, radius and footprint match the art
 - 44: the strike is a wedge in front of it
-- 50: each state change: a clear sound goes notice, hunt, warn, strike, lose, wander
-- 57: a faint sound goes listen first; too far away is not heard
-- 67: quiet sounds are looked into but never struck
-- 75: it goes to where the sound was, not to the player, and the strike lands where it aimed
-- 86: warning lasts at least 0.6 s, one strike is one normal hit, then it backs off
-- 102: slower than the player at every noise tier, including Riot
-- 113: noise raises hearing and speed; noiseEffect false ignores the meter
-- 123: SHHH! resets the meter and it rushes to the old spot, from any distance
-- 136: SHHH! during a back-off is remembered and rushed afterwards
-- 147: lure: the strike hits everything in reach for heavy damage, the boss included
-- 155: books push it back briefly and can\
-- 163: a push cancels a warning, and it can\
-- 174: appears at a safe distance and never wanders to a door
-- 184: never stuck for more than 3 s, even with a path function that leads nowhere
-- 202: footprints, lamp flickers and the alert number
-- 217: same seed, same run
-- 286: quiet play is not found in 60 s on 20 real rooms; simulated players over 100 rooms each
+- 50: the aim leads a heard heading and locks when the warning starts
+- 73: noise tier edges are an input, defaulting to the noise module\
+- 79: two warnings are never closer than 4 s, even when books cancel them
+- 89: each state change: a clear sound goes notice, hunt, warn, strike, lose, wander
+- 96: a faint sound goes listen first; too far away is not heard
+- 106: quiet sounds are looked into but never struck
+- 114: it goes to where the sound was, not to the player, and the strike lands where it aimed
+- 125: warning lasts at least 0.6 s, one strike is one normal hit, then it backs off
+- 141: slower than the player at every noise tier, including Riot
+- 152: noise raises hearing and speed; noiseEffect false ignores the meter
+- 162: SHHH! resets the meter and it rushes to the old spot, from any distance
+- 175: SHHH! during a back-off is remembered and rushed afterwards
+- 186: lure: the strike hits everything in reach for heavy damage, the boss included
+- 194: books push it back briefly and can\
+- 202: a push cancels a warning, and it can\
+- 213: appears at a safe distance and never wanders to a door
+- 223: never stuck for more than 3 s, even with a path function that leads nowhere
+- 241: footprints, lamp flickers and the alert number
+- 256: same seed, same run
+- 328: quiet play is not found in 60 s on 20 real rooms; simulated players over 100 rooms each
 
 ## test/readability.test.js
 
