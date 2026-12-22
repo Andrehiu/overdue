@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-22T08:22:21Z",
- "headline": "Paused until 19:25 while the usage limit resets. Stage 2 is done; the speed work is next. Nothing new is live for players.",
+ "updated": "2026-12-22T11:29:22Z",
+ "headline": "Working again since 19:25: the speed work, and the art for the last book. Nothing new is live for players.",
  "stages": [
   {
    "id": "s01",
@@ -166,7 +166,7 @@
    "id": "b7",
    "n": 7,
    "name": "The Unwritten",
-   "art": "next",
+   "art": "building",
    "rules": "later",
    "game": "later",
    "link": ""
@@ -176,65 +176,66 @@
   {
    "order": 1,
    "task": "Speed work, same look",
-   "latest": "Paused, carries on at 19:25",
-   "note": ""
+   "latest": "Measuring old against new",
+   "note": "Has until 22:25"
+  },
+  {
+   "order": 2,
+   "task": "The Unwritten’s art",
+   "latest": "Just started",
+   "note": "Has until 23:30"
   }
  ],
  "next": [
   {
-   "id": "n1",
-   "order": 1,
-   "title": "Pick up again at 19:25",
-   "detail": "The usage limit resets at 19:20. Finished work is saved and merged."
-  },
-  {
-   "id": "speed",
-   "title": "Speed work, same look",
-   "detail": "Carries on first. Every effect and all the art stay as they are.",
-   "order": 2
-  },
-  {
    "id": "n2",
-   "order": 3,
+   "order": 1,
    "title": "Stage 3: new looks and gold hearts",
    "detail": "The first new costumes and hits inside the game itself."
   },
   {
    "id": "n3",
-   "order": 4,
+   "order": 2,
    "title": "Stage 4: the bookshelf and The Night Shift",
    "detail": "The new menu, torn pages and The Night Editor. Old saves get tested here."
   },
   {
    "id": "n4",
-   "order": 5,
-   "title": "The Unwritten, art then rules",
-   "detail": "Runs alongside the stages in the second slot."
+   "order": 3,
+   "title": "The Unwritten’s rules",
+   "detail": "Starts once its art is done."
   },
   {
    "id": "n5",
-   "order": 6,
+   "order": 4,
    "title": "Stages 5 to 17",
    "detail": "One at a time, in order."
   },
   {
    "id": "n6",
-   "order": 7,
+   "order": 5,
    "title": "Final test, then one question: ship?",
    "detail": "Testers and 35 chapters of bot games. Then you get the preview and a phone list of at most 15 items."
   }
  ],
  "asks": [
   {
+   "id": "a3",
+   "title": "How big should Dewey’s birds be?",
+   "link": "",
+   "detail": "Pictures are in the chat. Default: B, 3 birds in half the ring.",
+   "order": 1
+  },
+  {
    "id": "a1",
-   "order": 1,
+   "order": 2,
    "title": "Looks for the Archivist and the Deputy",
    "link": "https://claude.ai/artifact/LpGABkm42ADpd1DXtJJh28",
    "detail": "Default: A for both, The Night Reader and The Good Hat. Both are drawn; another letter means a redraw."
   },
   {
    "id": "a2",
-   "order": 2,
+   "order": 3,
    "title": "How do the duel’s quick shots feel?",
    "link": "https://claude.ai/artifact/WWcuSiBsP3mTP26t1oh9hp",
    "detail": "Right, too fast or too slow. Default: keep the speed as it is."
