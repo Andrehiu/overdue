@@ -31,7 +31,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 
 | File | Lines | What it is |
 |---|---|---|
-| `index.html` | 265 | Page shell: menus and screens as `<section id>` |
+| `index.html` | 267 | Page shell: menus and screens as `<section id>` |
 | `src/arena.js` | 632 | Procedural, mirrored library layouts on a grid. Pure module (no DOM) so it is unit-testable. |
 | `src/audio.js` | 173 | 100% procedural audio: every sound effect and the adaptive soundtrack are synthesised |
 | `src/autoaim.js` | 44 | Auto-aim target choice (v1.15.3). Pure: main.js passes in what it knows (enemies, a line-of-sight test), so this is unit-tested. |
@@ -193,7 +193,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/runlog.test.js` | 70 | Run log (v1.14.0): record build, ring buffer, Share stats code. Pure rules, no DOM. |
 | `test/shelf.test.js` | 75 | The bookshelf art (src/art/shelf.js): every draw function runs for every state on a stub canvas; layouts fit and tap targets are big enough. |
 | `test/status.test.js` | 200 | Status effects (v1.15.0 part A): freeze rule, boss immunity, chain rule, proc scaling, ink/chill/zap maths. Pure, no DOM. |
-| `test/story-meta.test.js` | 436 | Story wings (C) + late-fee Renovations (A): pure rules, no DOM. |
+| `test/story-meta.test.js` | 444 | Story wings (C) + late-fee Renovations (A): pure rules, no DOM. |
 | `test/tide.test.js` | 87 | v1.30.0: wing 17's rising tide (pure schedule + flood mask) and wing 18's hull room shape. |
 | `test/unwritten-dodge.test.js` | 185 | The Ghostwriter can always be dodged on foot: every attack, every phase, every room shape, phone and iPad, dry and with holes at Riot's cap, |
 | `test/unwritten-enemies.test.js` | 243 | The Unwritten's monsters and boss: every state change, fairness, and simulated players with auto-throw on real rooms with a drawn floor. |
@@ -205,14 +205,14 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/water-enemies.test.js` | 153 | Act II water enemies (v1.16.0 part B): eel surface/dive timer, boat drop cadence, spawn and movement only on water, endless/Act I untouched. Pure rules, no DOM. |
 | `test/water-rooms.test.js` | 48 | v1.17.1: water rooms leave room to dodge: >= 55% of cells walkable (shelves included), every walkway >= 3 cells wide. |
 | `test/western-enemies.test.js` | 106 |  |
-| `scripts/qa/run.mjs` | 2749 | OVERDUE! QA suite: `npm run qa` (full) or `npm run qa -- --ci` (relaxed perf thresholds for slow CI runners). |
+| `scripts/qa/run.mjs` | 2781 | OVERDUE! QA suite: `npm run qa` (full) or `npm run qa -- --ci` (relaxed perf thresholds for slow CI runners). |
 | `scripts/build.mjs` | 50 | Bundles the game into ONE self-contained HTML file (dist/overdue.html) plus dist/version.json. |
 | `scripts/serve.mjs` | 20 | Zero-dependency static server for local play: `npm run dev` then open http://localhost:5173 |
 | `scripts/codemap.mjs` | 116 | Generates CODEMAP.md: a token-cheap index of the code, so a session (person or AI) can jump straight |
 
 ## index.html
 
-Screens: title:23 · howto:47 · settings:82 · backup:112 · leaderboard:129 · upgrade:135 · doors:144 · pause:151 · codex:163 · story:174 · shop:183 · bag:191 · gameover:204
+Screens: title:23 · howto:47 · settings:82 · backup:112 · leaderboard:129 · upgrade:135 · doors:144 · pause:151 · codex:163 · story:174 · shop:183 · bag:191 · gameover:206
 
 ## src/arena.js
 
@@ -1424,33 +1424,33 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 ## test/story-meta.test.js
 
 - 7: every room is harder than the one before it, in every wing
-- 27: all 43 chapters: threat rises with every one; past wing 18 only health climbs, evenly, from 2.6x to 3x
-- 43: every wing is harder than the previous wing, room for room (Act II compares at the same position on the old curve)
-- 59: v1.20.0 wing 16 (The Reservoir): every room beats the one before it, and beats wing 15 at every room
-- 66: v1.30.0 wings 17 (The Floodgates) and 18 (The Wreck): every room beats the one before it, and beats the previous wing at every room
-- 77: chapters unlock by books: each main chapter opens the next, chapter 5 opens the next book; a loss or a lost chapter opens nothing
-- 89: v1.29 save that cleared wing 16 (unlocked: 16, no wing 17 data): loads, repairs to wing 17 open, keeps everything else; the next clear unlocks 18
-- 104: wing 17 floods (rooms keep water), wing 18 uses the hull shape in at least 3 of 9 rooms, and no earlier wing does
-- 116: Act II: 9 rooms, elite at 5, boss at 9; wing 11 beats wing 10 at every position, rooms 8-9 beat wing 10\
-- 142: wing 1 plays like the opening of endless (mapped onto the old curve); room 4 is elite and room 7 a boss
-- 165: roomGoal: never room 1, the elite or the boss room; capped per wing; deterministic; most wings have one
-- 182: a Survive room is never easier than the same room played plain, and its spawns fill the whole timer
-- 205: Survive rooms build up: every spawn lands well before the buzzer and the budget arrives in a rising crescendo
-- 228: fines: a full 7-room wing pays within 10% of the old 10-room wing, elite and boss stay the biggest
-- 238: fines: an Act II wing keeps Act II\
-- 249: an old 10-room save loads safely: best clamps to 7, wing 1 stays cleared, wing 2 stays unlocked
-- 256: composeWave without story options is unchanged (endless runs stay reproducible)
-- 266: story layouts are fixed per room and every room is connected
-- 281: Renovation costs rise with level and every stat stays finite at max
-- 296: Renovation cards show now -> next, "Now: none" at level 0 and "Maxed" at the top (v1.16.3)
-- 314: buying spends fines, refuses when broke or maxed
-- 326: runs bank fines, unlock the next wing once, and saves repair themselves
-- 352: a lost wing-1 run that dies in the room after the elite room still affords the cheapest Renovation
-- 361: every wing has room shapes; elite and boss rooms are open; shapes do not repeat back to back
-- 378: even the worst door route (cheapest door every time) still affords the cheapest Renovation by the room after the elite room
-- 403: every wing has an intro, taunt and cleared line, each 1-80 characters
-- 410: saves: an Act II best of 7 (the 1.16.0 boss) stays cleared with wing 12 unlocked; best clamps per wing (7 in Act I, 9 in Act II)
-- 427: v1.28.1 late ramp: wings 1-2 HP unchanged, wing 7+ HP higher than v1.28.0
+- 37: all seven books: threat rises chapter by chapter and ending by ending; past wing 18 only health climbs, evenly, from 2.6x to 3x
+- 53: built books: speed, health, budget and boss never ease off from one chapter (or book ending) to the next
+- 69: v1.20.0 wing 16 (The Reservoir): every room beats the one before it
+- 75: v1.30.0 wings 17 (The Floodgates) and 18 (The Wreck): every room beats the one before it
+- 85: chapters unlock by books: each main chapter opens the next, chapter 5 opens the next book; a loss or a lost chapter opens nothing
+- 97: v1.29 save that cleared wing 16 (unlocked: 16, no wing 17 data): loads, repairs to wing 17 open, keeps everything else; the next clear unlocks 18
+- 112: wing 17 floods (rooms keep water), wing 18 uses the hull shape in at least 3 of 9 rooms, and no earlier wing does
+- 124: Act II: 9 rooms, elite at 5, boss at 9; wing 11 beats wing 10 at every position, rooms 8-9 beat wing 10\
+- 150: wing 1 plays like the opening of endless (mapped onto the old curve); room 4 is elite and room 7 a boss
+- 173: roomGoal: never room 1, the elite or the boss room; capped per wing; deterministic; most wings have one
+- 190: a Survive room is never easier than the same room played plain, and its spawns fill the whole timer
+- 213: Survive rooms build up: every spawn lands well before the buzzer and the budget arrives in a rising crescendo
+- 236: fines: a full 7-room wing pays within 10% of the old 10-room wing, elite and boss stay the biggest
+- 246: fines: an Act II wing keeps Act II\
+- 257: an old 10-room save loads safely: best clamps to 7, wing 1 stays cleared, wing 2 stays unlocked
+- 264: composeWave without story options is unchanged (endless runs stay reproducible)
+- 274: story layouts are fixed per room and every room is connected
+- 289: Renovation costs rise with level and every stat stays finite at max
+- 304: Renovation cards show now -> next, "Now: none" at level 0 and "Maxed" at the top (v1.16.3)
+- 322: buying spends fines, refuses when broke or maxed
+- 334: runs bank fines, unlock the next wing once, and saves repair themselves
+- 360: a lost wing-1 run that dies in the room after the elite room still affords the cheapest Renovation
+- 369: every wing has room shapes; elite and boss rooms are open; shapes do not repeat back to back
+- 386: even the worst door route (cheapest door every time) still affords the cheapest Renovation by the room after the elite room
+- 411: every wing has an intro, taunt and cleared line, each 1-80 characters
+- 418: saves: an Act II best of 7 (the 1.16.0 boss) stays cleared with wing 12 unlocked; best clamps per wing (7 in Act I, 9 in Act II)
+- 435: v1.28.1 late ramp: wings 1-2 HP unchanged, wing 7+ HP higher than v1.28.0
 
 ## test/tide.test.js
 
@@ -1543,7 +1543,7 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 
 ## scripts/qa/run.mjs
 
-results:39 · record:40 · want:44 · recorder:46 · pool:48 · sh:51 · TYPES:67 · TARGETS:77 · FULL_TARGETS:90 · FILL_JS:93 · TITLE_FIT_JS:94 · shot:106 · PINNED_CHECK:114 · FIT_CHECK:149 · RETURNING_SAVE:175 · TITLE_MENUS_JS:181 · screensFlow:185 · menusFlow:739 · PORTRAIT_DEVICES:924 · portraitRotatedFlow:928 · ROTATIONS:1014 · rotationFlow:1019 · shapesFlow:1049 · act2Flow:1078 · harbourFlow:1316 · hooksFlow:1354 · eventsFlow:1390 · editionsFlow:1474 · statusFlow:1680 · readabilityFlow:1713 · castFlow:1725 · atmosphereFlow:1754 · wingsFlow:1766 · dressingFlow:1836 · looksFlow:1850 · noiseFlow:1860 · perfMeterFlow:1919 · endScreenEdgeFlow:1961 · deeperPerksFlow:1998 · lookFeelFlow:2095 · newPlayerFlow:2172 · newPerksFlow:2269 · steadyContext:2343 · basicsFlow:2361 · perfSample:2594 · perfDetail:2602 · perfChecks:2608 · md:2736
+results:39 · record:40 · want:44 · recorder:46 · pool:48 · sh:51 · TYPES:67 · TARGETS:77 · FULL_TARGETS:90 · FILL_JS:93 · TITLE_FIT_JS:94 · HIT:114 · HITS:115 · shot:116 · PINNED_CHECK:124 · FIT_CHECK:159 · RETURNING_SAVE:185 · TITLE_MENUS_JS:191 · screensFlow:195 · menusFlow:753 · noticeFlow:942 · PORTRAIT_DEVICES:974 · portraitRotatedFlow:978 · ROTATIONS:1071 · rotationFlow:1076 · shapesFlow:1106 · act2Flow:1135 · harbourFlow:1347 · hooksFlow:1385 · eventsFlow:1421 · editionsFlow:1505 · statusFlow:1710 · readabilityFlow:1743 · castFlow:1755 · atmosphereFlow:1784 · wingsFlow:1796 · dressingFlow:1867 · looksFlow:1881 · noiseFlow:1891 · perfMeterFlow:1950 · endScreenEdgeFlow:1992 · deeperPerksFlow:2029 · lookFeelFlow:2126 · newPlayerFlow:2203 · newPerksFlow:2300 · steadyContext:2374 · basicsFlow:2392 · perfSample:2626 · perfDetail:2634 · perfChecks:2640 · md:2768
 
 ## scripts/build.mjs
 
