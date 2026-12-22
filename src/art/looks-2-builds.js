@@ -336,7 +336,8 @@ export const LOOKS2 = {};
     }] },
     glints: { fig: [3, (g, v) => { g.translate(0, 2); g.strokeStyle = C.mint; g.lineWidth = 6; for (const [p] of FIG[v]) outline(g, p); g.globalCompositeOperation = 'destination-out'; g.lineWidth = 2.6; for (const [p] of FIG[v]) { poly(g, p); g.fill(); g.stroke(); } }] },
     place(put, q) {   // springs up from the floor, overshoots, folds away
-      const k = q.k, up = !q.motion ? 1 : k < 0.2 ? (k / 0.2) * 1.18 : k < 0.32 ? 1.18 - ((k - 0.2) / 0.12) * 0.18 : k > 0.8 ? 1 - (k - 0.8) * 4 : 1, z = q.size * 0.9, foot = 38 * z; put('fig', q.seed % 3, q.x, q.y + 14 + foot * (1 - up) - 14 * (1 - up), 0, z, z * Math.max(0.05, up), k > 0.8 ? q.fade * 0.8 : Math.max(q.fade, (1 - k) * 2 * q.fade));
+      const k = q.k, up = !q.motion ? 1 : k < 0.2 ? (k / 0.2) * 1.18 : k < 0.32 ? 1.18 - ((k - 0.2) / 0.12) * 0.18 : k > 0.8 ? 1 - (k - 0.8) * 4 : 1, z = q.size * 0.675, foot = 38 * z; put('fig', q.seed % 3, q.x, q.y + 10.5 + foot * (1 - up) - 10.5 * (1 - up),   // never drawn past the blast (POP_RADIUS)
+      0, z, z * Math.max(0.05, up), k > 0.8 ? q.fade * 0.8 : Math.max(q.fade, (1 - k) * 2 * q.fade));
     },
     mark(g, v) { g.scale(1, 0.72); for (let i = 0; i < 6; i++) { const a = i * 1.05 + v, d = 7 + rnd(i + v * 5) * 9; g.save(); g.translate(Math.cos(a) * d, Math.sin(a) * d); g.rotate(a * 2); rect(g, -2.6, -2, 5.2, 4, i % 2 ? C.stain : C.navy); g.restore(); } },
     parts: {
