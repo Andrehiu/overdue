@@ -1,9 +1,9 @@
 // Book 6, The Clockwork Archive as a mechanic (src/mechanics.js): the gears in the floor here, the four monsters below them.
 // Rules: src/gears.js and src/clockwork-enemies.js. Art: src/art/clockwork.js, joined only through src/fit/clockwork.js.
-import { W, H, CELL, COLS, isSolidPx, cellOf } from './arena.js';
+import { W, H, CELL, COLS, isSolidPx } from './arena.js';
 import { CLOCK, step as stepMonster, newTick, newShark, newCrab, newCuckoo, cuckooSpot, grandfatherKeepOut, grandfatherSpot } from './clockwork-enemies.js';
 import { createGears, updateGears, reverseGears, carry, bend, aimThrough } from './gears.js';
-import { fitTick, fitShark, fitCrab, fitCuckoo, fitLetter, fitGear, grandfatherCase } from './fit/clockwork.js';
+import { fitTick, fitShark, fitCrab, fitCuckoo, fitLetter, fitGear, standClock } from './fit/clockwork.js';
 import { figure, override } from './fit/common.js';
 import * as ART from './art/clockwork.js';
 import { game, player, arena, stats, enemies, books, hazards, pickups, telegraphs, settings, sound, wingDef, isNoisy, tipSeen, markTip } from './state.js';
@@ -163,27 +163,12 @@ function stepRoom(dt) {
   if (R.tipT <= 0 && !tipSeen('gears-tip')) { markTip('gears-tip'); toast(GEAR_TIP, 4200, true); }
 }
 
-/** The Grandfather's room: his case stands on the floor. It blocks walkers, not books or sight. Shelves under it go. */
-function standClock() {
-  const pivot = grandfatherSpot(W, H), box = grandfatherCase(pivot);
-  const over = (q) => box.some((c) => q.x < c.x + c.w + 20 && q.x + q.w > c.x - 20 && q.y < c.y + c.h && q.y + q.h > c.y);
-  const gone = arena.rects.filter(over);
-  if (gone.length) {
-    arena.rects = arena.rects.filter((q) => !over(q));
-    for (const q of gone) for (let y = q.y + 1; y < q.y + q.h; y += CELL) for (let x = q.x + 1; x < q.x + q.w; x += CELL) { const [cx, cy] = cellOf(x, y); arena.solid[cy * COLS + cx] = 0; }
-  }
-  const walk = Uint8Array.from(arena.walk || arena.solid);
-  for (const c of box) for (let cy = Math.floor(c.y / CELL); cy * CELL < c.y + c.h; cy++) for (let cx = Math.floor(c.x / CELL); cx * CELL < c.x + c.w; cx++)
-    if (cx >= 0 && cy >= 0 && cx < COLS && cy * CELL < H) walk[cy * COLS + cx] = 1;
-  arena.walk = walk; arena.wrects = arena.rects.concat(box);
-  return { x: Math.round(pivot.x - 250), y: Math.round(H * 0.7) };
-}
 /** He has run down: the case no longer blocks the way (so nothing he drops is out of reach). */
 function dropClock() { arena.walk = undefined; arena.wrects = undefined; resetFlow(); R.start = null; }
 
 function newRoom() {
   const boss = game.diff?.kind === 'boss' && wingDef().boss === 'grandfather';
-  const start = boss ? standClock() : null;
+  const start = boss ? standClock(arena, grandfatherSpot(W, H), H, COLS, CELL) : null;
   const opts = { ...wingDef().gears, ...(boss ? { start, keepOut: [grandfatherKeepOut(W, H)] } : {}) };
   return { gears: createGears(arena, W, H, roomSeed('gears'), opts), figs: [], start, boss, rng: new Rng(hashString(`clock:${game.seed}:${game.wingN}:${game.wave}`)),
     seq: 1, corpses: [], tipT: 1.2 };

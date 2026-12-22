@@ -71,3 +71,21 @@ export function fitGear(g, f, calm = false) {
 export function grandfatherCase(pivot, k = 1) {
   return [[-108, -164, 216, 248], [-82, 60, 164, 214], [-106, 254, 212, 72]].map(([x, y, w, h]) => ({ x: pivot.x + x * k, y: pivot.y + y * k, w: w * k, h: h * k }));
 }
+
+/**
+ * Stand the clock on a room's floor: it blocks walkers (arena.walk / wrects), not books or sight (arena.solid); shelves under it go.
+ * Changes `arena` and returns where the player should start (beside it, not inside).
+ */
+export function standClock(arena, pivot, H, cols, cell) {
+  const box = grandfatherCase(pivot), over = (q) => box.some((c) => q.x < c.x + c.w + 20 && q.x + q.w > c.x - 20 && q.y < c.y + c.h && q.y + q.h > c.y);
+  const gone = arena.rects.filter(over);
+  if (gone.length) {
+    arena.rects = arena.rects.filter((q) => !over(q));
+    for (const q of gone) for (let y = q.y + 1; y < q.y + q.h; y += cell) for (let x = q.x + 1; x < q.x + q.w; x += cell) arena.solid[Math.floor(y / cell) * cols + Math.floor(x / cell)] = 0;
+  }
+  const walk = Uint8Array.from(arena.walk || arena.solid);
+  for (const c of box) for (let cy = Math.floor(c.y / cell); cy * cell < c.y + c.h; cy++) for (let cx = Math.floor(c.x / cell); cx * cell < c.x + c.w; cx++)
+    if (cx >= 0 && cy >= 0 && cx < cols && cy * cell < H) walk[cy * cols + cx] = 1;
+  arena.walk = walk; arena.wrects = arena.rects.concat(box);
+  return { x: Math.round(pivot.x - 250), y: Math.round(H * 0.7) };
+}
