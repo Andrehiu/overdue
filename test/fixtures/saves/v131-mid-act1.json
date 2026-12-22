@@ -1,0 +1,4 @@
+{
+ "overdue.progress.v1": "{\"v\":1,\"fines\":496,\"lifetime\":521,\"unlocked\":6,\"best\":{\"1\":7,\"2\":7,\"3\":7,\"4\":7,\"5\":7,\"6\":3},\"cleared\":[1,2,3,4,5],\"reno\":{\"spines\":1},\"kits\":{},\"straps\":0,\"bag\":[]}",
+ "overdue.tips.v1": "{\"seen\":[\"whatsnew-1.31.0\",\"badge-leakypen\",\"badge-static\",\"badge-popup\",\"badge-lastchapter\",\"badge-librarycat\",\"badge-m_indelible\",\"badge-m_powergrid\",\"badge-m_finale\",\"badge-m_cliffhanger\",\"badge-m_colony\",\"badge-conductive\",\"badge-inkbombs\",\"badge-crossfire\",\"badge-feedback\",\"badge-inkypaws\",\"badge-irony\",\"firstrun\",\"a2hs\"]}"
+}
