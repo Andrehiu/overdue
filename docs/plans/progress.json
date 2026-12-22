@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-22T18:44:08Z",
+ "updated": "2026-12-22T18:44:22Z",
  "headline": "Stage 4 is done: the bookshelf is in the preview. Stages 5 to 10 are being built. Nothing new is live for players.",
  "stages": [
   {
@@ -219,26 +219,26 @@
   {
    "id": "n9",
    "order": 2,
-   "title": "Slow moments that show the shooting art",
+   "title": "Stage 11: slow moments that show the shooting art",
    "detail": "On the perk card, at 3/3, and on the last hit of a room. Fights keep their speed."
   },
   {
-   "id": "n5",
+   "id": "n10",
    "order": 3,
-   "title": "Stages 11 to 17",
-   "detail": "The Conservatory, The Clockwork Archive and The Unwritten."
+   "title": "Stages 12 and 13: The Overgrown Conservatory",
+   "detail": "Starts when a session is free."
+  },
+  {
+   "id": "n5",
+   "order": 4,
+   "title": "Stages 14 to 17",
+   "detail": "The Clockwork Archive and The Unwritten."
   },
   {
    "id": "n6",
-   "order": 4,
+   "order": 5,
    "title": "Final test, then one question: ship?",
    "detail": "Testers and 35 chapters of bot games. Then you get the preview and a phone list of at most 15 items."
-  },
-  {
-   "id": "n10",
-   "order": 5,
-   "title": "Stages 12 and 13: The Overgrown Conservatory",
-   "detail": "Starts when a session is free."
   }
  ],
  "asks": [
@@ -258,6 +258,12 @@
   }
  ],
  "log": [
+  {
+   "id": "l4",
+   "at": "2026-12-22T18:44:22Z",
+   "text": "Stage 4: the bookshelf, The Night Shift and the Night Editor",
+   "link": "https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq"
+  },
   {
    "id": "l3",
    "at": "2026-12-22T16:25:36Z",

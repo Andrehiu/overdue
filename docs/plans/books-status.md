@@ -3,7 +3,7 @@
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
 **Shared branch:** `claude/books-200` @ ff85f8e (v1.34.0 + foundations + Cat, Janitor, Horror, Western and Conservatory rules + art: Horror, all 12 build looks, shelf, Sunken Stacks, all 4 librarians, Western, Conservatory, Clockwork)
-**Stages merged:** 3 of 17 (noise and instant Masterworks; refactor; perk looks and gold hearts, which also covers most of stage 11). **Preview:** https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq (update this same page after each stage)
+**Stages merged:** 4 of 17 (noise and instant Masterworks; refactor; perk looks and gold hearts, which also covers most of stage 11: the slow moments finish it; bookshelf and The Night Shift). **Preview:** https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq (update this same page after each stage)
 **Owner's dashboard:** https://claude.ai/artifact/JY7B7d4EiqqAbJ6AmgCTPj. In the same turn as every change to this file, edit `docs/plans/progress.json` (statuses: done, building, next, later; set `updated`; newest 6 in `log`) and write it with ArtifactData: `set`, collection `data`, doc_id `progress`, `file_path`, `if_version` from a `get`. Never put names or personal details in it.
 
 **Session limit: 5 until the 05:20 SGT usage reset on 23 Dec (owner, 23 Dec 00:28: "see how far you can get, use 2 more sessions"), then 4 again.** One is always the integration lane (stages in order); the others take art, rules or small fixes in their own files.
