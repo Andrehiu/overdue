@@ -74,7 +74,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/looks-live.js` | 156 | The build looks in play: which look leads, and where its hits, stains, paths and tears are. Drawing state only: nothing here |
 | `src/main.js` | 1898 | OVERDUE! — Night Shift at the Meme Library |
 | `src/mechanic-harbour.js` | 30 | Wing 15's harbour as a mechanic (src/mechanics.js): the Harbourmaster's tells, under the pages and the lights. The boss itself is in src/bosses.js. |
-| `src/mechanic-quiet-one.js` | 209 | Book 3, The Horror: The Quiet One and the floor monsters as a mechanic (src/mechanics.js). The rules are in src/quiet-one.js and |
+| `src/mechanic-quiet-one.js` | 210 | Book 3, The Horror: The Quiet One and the floor monsters as a mechanic (src/mechanics.js). The rules are in src/quiet-one.js and |
 | `src/mechanic-tide.js` | 56 | Wing 17's rising tide as a mechanic (src/mechanics.js). The rules (when, where, how slow) are in src/tide.js. |
 | `src/mechanics.js` | 23 | A book's mechanic: one small set of hooks, all optional. No DOM, no game state. |
 | `src/meta.js` | 146 | Late fees: permanent progression between runs. Pure module (no DOM) so it is unit-tested. |
@@ -171,6 +171,8 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/ink.test.js` | 240 | The drawn floor (book 7): every state change, the floor under the player, never sealing, and the cost of a step. |
 | `test/inkmaw.test.js` | 117 | Old Inkmaw's rules (src/inkmaw.js). |
 | `test/librarians.test.js` | 553 | The playable librarians (src/librarians.js, src/small-duel.js): pure rules, no DOM. `LIB_BALANCE=1 node --test test/librarians.test.js` |
+| `test/mort-dodge.test.js` | 61 | Mort Script can always be dodged on foot: every attack, phone and iPad, in his room's shapes. The player reacts 0.4 s after the warning and only |
+| `test/mort.test.js` | 69 | Mort Script's rules: books can't hurt him, noise beside him brings The Quiet One, and he never flees for ever. |
 | `test/new-perks.test.js` | 113 | v1.15.0 part B: Margin Notes, Last Chapter, Library Cat, Crossfire, plus the "What's new" card and NEW badges. Pure rules, no DOM. |
 | `test/newplayer.test.js` | 87 | New-player help (v1.13.0): menu unlock rules from saves, the guided-room flag, the Survive room table. Pure rules, no DOM. |
 | `test/night-editor-rules.test.js` | 135 | The Night Editor's rules (src/night-editor.js). The art has its own test (night-editor.test.js). |
@@ -392,7 +394,7 @@ drawHarbourTells:9
 
 ## src/mechanic-quiet-one.js
 
-art:24 · quietRoom:28 · say:30 · roomSeed:32 · freeSpot:34 · build:44 · hitProps:70 · stepProps:84 · strikeTargets:98 · react:104 · step:117 · drawFigures:137 · drawSigns:153 · quietTargets:184
+art:25 · quietRoom:29 · say:31 · roomSeed:33 · freeSpot:35 · build:45 · hitProps:71 · stepProps:85 · strikeTargets:99 · react:105 · step:118 · drawFigures:138 · drawSigns:154 · quietTargets:185
 
 ## src/mechanic-tide.js
 
@@ -1210,6 +1212,20 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 - 358: the art hears call, stare and draw, and the ring comes from The Western\
 - 375: same seed, same duel; going down gives the charge back
 - 541: balance comparison
+
+## test/mort-dodge.test.js
+
+- 37: every attack of Mort Script can be walked out of, from anywhere in his room
+
+## test/mort.test.js
+
+- 11: noise beside him carries: a dash or a SHHH! does, a footstep or a throw does not, and distance ends it
+- 17: after a blow he reels, and the next noise cannot carry until the guard is down
+- 26: scared while The Quiet One comes: he stays where it can reach him, and is himself again if it gives up
+- 34: a book only makes him show it, and never cuts a warning short
+- 41: every attack is warned for at least 0.8 s, and all three come
+- 54: the pages leave an opening each side of the player
+- 62: one line of help after 15 s without a blow, once; none if he has been struck
 
 ## test/new-perks.test.js
 

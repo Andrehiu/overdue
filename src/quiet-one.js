@@ -32,7 +32,7 @@ export const QUIET = {
   lead: { hear: 300, fresh: 0.5, max: 90, from: 74 },   // from = how near the led point must be to wind up
   warnGap: 4,                           // at least this long between the starts of two warnings
   wedge: { len: 74, half: 0.6 },        // the strike: a wedge from its body, as src/art/horror.js draws it
-  sweep: 105,                           // the blow shakes the floor: MONSTERS this close are hit too (never the player, never a boss)
+  sweep: 135,                           // the blow shakes the floor: MONSTERS this close are hit too (never the player, never a boss)
   hitShare: 0.8,                        // share of the player's radius that must be inside the wedge
   damage: { player: 1, enemy: 0.75, boss: 0.115 },   // player: normal hits; enemy and boss: share of max HP
   safe: 320, doorClear: 130,            // never appears closer than `safe` to the player; never wanders to a door

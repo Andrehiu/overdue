@@ -20,6 +20,7 @@ import { shake, burst } from './effects.js';
 import { sim } from './sim.js';
 
 const STEP_EVERY = 0.4;   // s between footstep sounds while moving: its aim needs them to lead (quiet-one.js)
+const KILL_LOUD = 0.8;    // in the game a monster going down carries further than the rules' default: it is what calls it to the crowd
 const ARM_HP = 3;         // x the room's health multiplier
 const art = { time: 0, motion: true, look: player };
 let R = null;             // the running room
@@ -169,7 +170,7 @@ addMechanic('quiet-one', {
   },
   step(dt) { step(dt); game.quiet.time += dt; },
   targets: quietTargets,
-  noise(x, y, loud, kind) { say({ x, y, loud, kind }); },
+  noise(x, y, loud, kind) { say({ x, y, loud: loud ?? (kind === 'kill' ? KILL_LOUD : undefined), kind }); },
   hit(e, dmg, src) { const d = Math.max(0, Math.min(dmg, e.hp + dmg)); game.quiet.all += d; if (src === 'quiet') game.quiet.dealt += d; },
   kill(e) {
     if (!R) return;
