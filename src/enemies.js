@@ -277,7 +277,7 @@ export function updateEnemies(dt) {
       const r = moveInWater(arena.water, COLS, ROWS, CELL, e.x, e.y, (mx + e.vx) * dt, (my + e.vy) * dt, e.r * 0.6);
       if (arena.shape === 'hull' && thiefBlocked(r.x, r.y, W, H) && !thiefBlocked(e.x, e.y, W, H)) { r.x = e.x; r.y = e.y; r.blocked = true; }   // v1.30.0: in the hull room boats and eels stay out of the HUD zones (room label, hearts, buttons), like the thief
       e.x = r.x; e.y = r.y; if (r.blocked) e.blk = true;
-    } else if ((e.type !== 'boss' || e.mode !== 'charge') && !e.harbour) { e.x += (mx + e.vx) * dt; e.y += (my + e.vy) * dt; }
+    } else if ((e.type !== 'boss' || e.mode !== 'charge') && !e.harbour && !e.fixed) { e.x += (mx + e.vx) * dt; e.y += (my + e.vy) * dt; }
   }
   // Separation (cheap O(n²); n stays < ~100) + world collision
   for (let i = 0; i < enemies.length; i++) {
@@ -285,7 +285,7 @@ export function updateEnemies(dt) {
     for (let j = i + 1; j < enemies.length; j++) {
       const b = enemies[j];
       if (a.type === 'worm' && b.type === 'worm') continue;
-      if (a.ghostT > 0 || b.ghostT > 0) continue;   // v1.16.2 stuck recovery: a walker that made no progress passes through others for a moment
+      if (a.ghostT > 0 || b.ghostT > 0 || (a.fixed && a.under) || (b.fixed && b.under)) continue;   // v1.16.2 stuck recovery: a walker that made no progress passes through others for a moment
       const dx = b.x - a.x, dy = b.y - a.y, min = a.r + b.r, d2 = dx * dx + dy * dy;
       if (d2 < min * min && d2 > 0.01) {
         const d = Math.sqrt(d2), push = (min - d) / 2, nx = dx / d, ny = dy / d;
@@ -296,7 +296,8 @@ export function updateEnemies(dt) {
     }
   }
   for (const e of enemies) {
-    if (e.harbour) e.x = clamp(e.x, e.r * 0.5, W - e.r * 0.5);
+    if (e.fixed) { /* a boss its own rules place */ }
+    else if (e.harbour) e.x = clamp(e.x, e.r * 0.5, W - e.r * 0.5);
     else if (e.type === 'boss') { e.x = clamp(e.x, e.r, W - e.r); e.y = clamp(e.y, e.r, H - e.r); }
     else if (isWaterType(e.type)) {   // separation may nudge them: if that left the water, go back to the last good spot
       if (discInWater(arena.water, COLS, ROWS, CELL, e.x, e.y, e.r * 0.6)) { e.wx = e.x; e.wy = e.y; } else { e.x = e.wx; e.y = e.wy; }

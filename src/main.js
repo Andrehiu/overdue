@@ -39,6 +39,8 @@ import { sim } from './sim.js';
 import { mech, setMechanic, addMechanic } from './mechanics.js';
 import './mechanic-tide.js';
 import './mechanic-harbour.js';
+import { tideState } from './mechanic-noise-tide.js';
+import { inkEscape } from './boss-inkmaw.js';
 import { MONSTERS, BOSSES } from './monsters.js';
 import { bossKind } from './bosses.js';
 import { pageReset, pageRoom, pageStep, pageSpot } from './torn-pages-live.js';
@@ -333,6 +335,7 @@ function startRun(mode = 'endless', wing = 1, opts = {}) {
 function clearWorld() {
   fxClear();
   clearLooks();
+  mech.leave?.();
   setMechanic(null);
   pageReset();
   for (const arr of [enemies, books, hazards, rings, telegraphs, pickups, particles, texts, flashes, cats, stamps, puddles]) arr.length = 0;
@@ -1401,7 +1404,7 @@ function damageEnemy(e, dmg, kx, ky, crit, src = 'other', indirect = false) {
   }
   const quiet = isStatusSource(src);   // ink / zap / pop damage is silent and never chains
   if (e.type === 'boss') dmg *= statusDamageMult(e, false);   // chilled bosses take +50%
-  if (e.dmgMult !== undefined) dmg *= e.dmgMult;   // a sleeping Night Editor takes half
+  if (e.dmgMult !== undefined) dmg *= e.dmgMult;   // a boss's weak (or hard) moment: a stranded eel, a sleeping editor
   addDealt(rl, src, dmg < e.hp ? dmg : e.hp);   // effective damage: overkill is not counted
   if (e.type === 'boss') { const b = rl.bossDealt || (rl.bossDealt = {}); b[src] = (b[src] || 0) + Math.min(dmg, e.hp); }   // balance bot: boss damage by source
   e.hp -= dmg;
@@ -1877,7 +1880,7 @@ if (DEBUG) {
     get progress() { return progress; }, setFines: (n) => { setProgress({ ...progress, fines: n }); saveProgress(); renderFineBadges(); },
     unlockAll: () => { setProgress(unlockEverything(progress)); saveProgress(); },
 
-    useMechanic: (hooks) => { addMechanic('qa', hooks); qaMechanic = 'qa'; }, setTide: (t) => { game.tideT = t; game.tidePh = tidePhase(t).phase; },   // QA: jump to a point of the tide cycle (v1.30.0)
+    noiseTide: tideState, inkEscape, useMechanic: (hooks) => { addMechanic('qa', hooks); qaMechanic = 'qa'; }, setTide: (t) => { game.tideT = t; game.tidePh = tidePhase(t).phase; },   // QA: jump to a point of the tide cycle (v1.30.0)
     bossStripX0, render, god: () => { player.hp = 999; stats.maxHp = 999; },
     grant: (id) => { if (!game.owned[id] || byId(id).kind !== 'master') take(byId(id)); },   // a Masterwork already granted by its 3/3 is not applied twice
     get statusMetrics() { return sm; }, get look() { return lookLead; }, zaps, statusSprite, get runCounters() { return rl; }, get lastRun() { return game.lastRun; }, ui: () => ({ uiK, viewScale, dpr, W, H, UW, UH }),

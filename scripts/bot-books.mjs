@@ -53,5 +53,18 @@ export function playNightShift(o, mv, mem, { human = false, hunt = false } = {})
   return mv;
 }
 
-const PLAY = { nightshift: playNightShift };
+/**
+ * The Sunken Stacks. Walk out of Old Inkmaw's warnings (people miss some). Bank with SHHH! while the water is up, or when crowded.
+ * `loud` = a player who never SHHHs, for comparing time spent in the water. mem.wet / mem.frames = decisions taken standing in water.
+ */
+export function playSunken(o, mv, mem, { loud = false } = {}) {
+  const p = o.player, t = o.noiseTide?.(), out = o.inkEscape?.();
+  if (out) { out.tell.noticed ??= Math.random() < 0.8; if (out.tell.noticed) mv = { x: out.x, y: out.y }; }
+  mem.frames = (mem.frames || 0) + 1;
+  if (t) { const i = Math.floor(p.y / t.cell) * t.cols + Math.floor(p.x / t.cell); if (t.depth[i] && t.depth[i] <= t.level) mem.wet = (mem.wet || 0) + 1; }
+  o.actions.shhh = !loud && o.shhhReady() && ((t?.level || 0) > 0 || o.enemies.filter((e) => Math.hypot(e.x - p.x, e.y - p.y) < o.stats.shhhRadius * 0.85).length >= 2);
+  return mv;
+}
+
+const PLAY = { nightshift: playNightShift, sunken: playSunken };
 export const playFor = (wing) => PLAY[bookOf(wing)?.id] || null;
