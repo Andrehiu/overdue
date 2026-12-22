@@ -26,7 +26,7 @@ const L = await import('../src/art/looks.js');
 
 test('leadLook: none, levels, highest wins, ties go to the first taken, Masterwork is level 3', () => {
   assert.deepEqual(L.leadLook(), { build: null, level: 0 });
-  assert.deepEqual(L.leadLook({ bookmark: 3, trilogy: 1 }), { build: null, level: 0 });
+  assert.deepEqual(L.leadLook({ cyoa: 1, nosuchperk: 3 }), { build: null, level: 0 });
   for (const [b, [perk, master]] of Object.entries(L.LOOK_PERKS)) {
     for (const n of [1, 2, 3]) assert.deepEqual(L.leadLook({ [perk]: n }), { build: b, level: n });
     assert.deepEqual(L.leadLook({ [perk]: 3, [master]: 1 }), { build: b, level: 3 });
@@ -40,7 +40,7 @@ test('leadLook: none, levels, highest wins, ties go to the first taken, Masterwo
 
 test('the perks behind each look exist, with the matching tag', () => {
   for (const [b, [perk, master]] of Object.entries(L.LOOK_PERKS)) {
-    assert.equal(UPGRADES.find((u) => u.id === perk).kw.toLowerCase(), b);
+    const u = UPGRADES.find((v) => v.id === perk); assert.ok(b === perk || b === u.kw.toLowerCase(), b);   // the first three are named after the tag, the others after the perk
     assert.deepEqual(UPGRADES.find((u) => u.id === master).requires, [perk]);
   }
 });
@@ -74,11 +74,12 @@ test('every draw function runs for every build, level and pose, and leaves the c
   for (const c of made) { assert.equal(c.g.calls.depth, 0); assert.deepEqual(c.g.calls.bad, []); }
 });
 
+const FIRST = ['ink', 'zap', 'crit'];   // the nine of looks-2.js have their own counts: test/art-looks-2.test.js
 test('nothing is drawn without a build or below its level', () => {
   const g = stubCtx();
   all(g, null, 0); assert.equal(g.calls.drawImage, 0);
   const n = (f) => { const c = stubCtx(); f(c); return c.calls.drawImage; }, pose = poses()[0][0];
-  for (const b of L.BUILDS) {
+  for (const b of FIRST) {
     assert.equal(n((c) => L.drawLookBook(c, b, 1, 0, 0, 0)), 1);
     assert.equal(n((c) => { L.drawLookHit(c, b, 1, 0, 0, 0, 0.2); L.drawLookHitTop(c, b, 1, 0, 0, 0, 0.2); L.drawLookMark(c, b, 1, 0, 0, 0.2); L.drawLookBolt(c, b, 1, 0, 0, 90, 0, 0.2); }), 0);
     assert.equal(n((c) => { L.drawLookCourierUnder(c, b, 2, { x: 0, y: 0 }, pose); L.drawLookCourierOver(c, b, 2, { x: 0, y: 0 }, pose); }), 0);
@@ -89,7 +90,7 @@ test('nothing is drawn without a build or below its level', () => {
 test('warmLooks builds every sprite: none is made while drawing, and the count matches SPRITES', async () => {
   const F = await import('../src/art/looks.js'), { cacheGet } = await import('../src/toon.js');
   const names = { ink: ['cloak', 'mantle', 'hood', 'drop'], zap: ['sash', 'glove', 'spark', 'arc', 'bolt', 'thin'], crit: ['coat', 'trim', 'plume', 'quill'] };
-  for (const b of F.BUILDS) {
+  for (const b of FIRST) {
     F.warmLooks(b, 3); let n = 0;
     for (let f = 0; f < 9; f++) if (cacheGet(`lk|book|${b}|3|${f}`)) n++;
     if (cacheGet(`lk|hit|${b}`)) n++; if (cacheGet(`lk|glint|${b}`)) n++;

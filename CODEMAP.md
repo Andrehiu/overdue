@@ -77,7 +77,8 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/act2.test.js` | 130 | Act II foundation (v1.16.0): water layouts, themes, wings 11-12, tester-safe progress. Pure rules, no DOM. |
 | `test/art-horror.test.js` | 90 | The Horror art (src/art/horror.js): every draw function runs for every state on a stub canvas, colours keep to the enemy hues, and the per-frame cost stays small. |
 | `test/art-librarians.test.js` | 112 | The Cat and the Janitor (src/art/librarians.js): every draw function in every state on a stub canvas, the player's colours only, floor contrast, cost, and the choice screen. |
-| `test/art-looks.test.js` | 108 | Build looks (src/art/looks.js): which build leads, and every draw function at every level on a stub canvas (no DOM). |
+| `test/art-looks-2.test.js` | 105 | Build looks 2 (src/art/looks-2.js, called through looks.js): the other nine perks on a stub canvas, for every level and librarian (no DOM). |
+| `test/art-looks.test.js` | 109 | Build looks (src/art/looks.js): which build leads, and every draw function at every level on a stub canvas (no DOM). |
 | `test/art-sunken.test.js` | 116 | The Sunken Stacks art (src/art/sunken.js): every draw function runs for every state on a stub canvas, colours keep to their side, and the per-frame cost stays small. |
 | `test/autoaim.test.js` | 46 |  |
 | `test/backup.test.js` | 63 | Save backup code (v1.13.1): pure encode / decode / validate rules, no DOM. |
@@ -347,15 +348,27 @@ ENEMY_TYPES:5 · isBossWave:16 · baseBudget:19 · waveBudget:21 · composeWave:
 - 100: choice screen: Start only for someone found, hidden ones keep their name secret, only listed librarians are shown
 - 107: choice screen: extra hearts are drawn like the HUD, with a + past 15
 
+## test/art-looks-2.test.js
+
+- 35: warmLooks builds exactly SPRITES sprites per look, and drawing builds none
+- 45: every draw function runs for every build, level and librarian, and leaves the canvas as it found it
+- 54: levels: 1 is the book, 2 adds the hit, 3 adds the librarian; a book is one image and the costume at most nine
+- 66: the strongest perk leads, ties go to the one taken first, the Masterwork is level 3
+- 75: no enemy hue in any colour, listed or typed into the drawing code; gold only as brass trim
+- 80: a full room fades effects but never to nothing
+- 85: reduced motion: no footstep shake, no floor dust, and the beat stands still
+- 93: a torn enemy is always drawn: twice while split, once otherwise, and the halves stay within 4 px
+- 99: hits stay short, paths stay small, costumes fit all three librarians
+
 ## test/art-looks.test.js
 
 - 27: leadLook: none, levels, highest wins, ties go to the first taken, Masterwork is level 3
 - 41: the perks behind each look exist, with the matching tag
 - 48: no player colour is an enemy hue
 - 69: every draw function runs for every build, level and pose, and leaves the canvas as it found it
-- 77: nothing is drawn without a build or below its level
-- 89: warmLooks builds every sprite: none is made while drawing, and the count matches SPRITES
-- 105: the moment stays short and the pools stay small
+- 78: nothing is drawn without a build or below its level
+- 90: warmLooks builds every sprite: none is made while drawing, and the count matches SPRITES
+- 106: the moment stays short and the pools stay small
 
 ## test/art-sunken.test.js
 

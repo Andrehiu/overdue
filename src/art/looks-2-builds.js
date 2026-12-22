@@ -11,7 +11,7 @@
 //  mark(g, v)   floor stain, 20 px half, two variants, flat and dull
 //  parts        { name: [half, lit, variants, draw(g, L, v)] }    librarian parts; lit = cached per 8 light directions
 //  under(o), over(o), floor(o)   level 3 librarian. o = { ctx, p, pose, gs, t, motion, s, body(draw), part(name, v), free(name, v, x, y, rot, sx, sy, alpha) }
-//  unlock       { hit: [name, variant, spin], bit: part name }
+//  unlock       { hit: [name, variant, spin], pair, bit: part name }   pair = the hit's variants 0 and 1, this far apart
 import { TAU, INK, GOLD, toon, tEll, tBox, tPoly, fillEll, stroke } from '../toon.js';
 
 const MID = [0, 0], BRASS = '#c99f2e', PAGE = '#f3ead2';
@@ -114,7 +114,7 @@ export const LOOKS2 = {};
     floor(o) { const k = o.motion ? o.footfall(o.pose) : 0; if (k > 0.05) o.free('dust', 0, o.p.x, o.p.y + 9 * o.gs, 0, o.gs * (1.5 - k * 0.4), o.gs * (1.3 - k * 0.4), k * 0.8); },
     under() {},
     over(o) { const { pose } = o; o.body(() => { o.at('slab', 0, 0, 0); o.at('fist', 0, 10.4 + pose.armX, 12, 0, 0.88); o.at('fist', 0, 7.6 + pose.arm, -13, 0, 0.88); }); },
-    unlock: { hit: ['crack', 0, 0], bit: 'bit' },
+    unlock: { hit: ['rain', 0, 0.6], bit: 'bit' },
   };
 }
 
@@ -153,7 +153,7 @@ export const LOOKS2 = {};
     },
     under(o) { const [v, w] = this.turn(o); o.body(() => o.at('coat', v, o.pose.satX * 0.4, o.pose.satY * 0.4, 0, 0.9, 0.9 * w)); },
     over(o) { const [v, w] = this.turn(o); o.body(() => o.at('yoke', v, 0, 0, 0, 1, 0.5 + 0.5 * w)); },
-    unlock: { hit: ['half', 0, 3.14], bit: 'bit' },
+    unlock: { hit: ['half', 0, 0], pair: 14, bit: 'bit' },
   };
 }
 
@@ -355,7 +355,7 @@ export const LOOKS2 = {};
 
 // ================================================================ Library Cat: paw prints, one giant paw, and the cat along for the ride
 {
-  const C = { fur: '#8fa6c0', deep: '#5f7691', dark: '#33455a', pale: '#dbe9f7', collar: '#2fc4b2', hood: '#2b7f88', cover: '#4f6f96', stain: '#3d4c60', page: PAGE };
+  const C = { fur: '#a3bad4', deep: '#647c99', dark: '#33455a', pale: '#dbe9f7', collar: '#2fc4b2', hood: '#3f9fb0', cover: '#4f6f96', stain: '#3d4c60', page: PAGE };
   const TOES = [[-25, -5, 8, 10.5, -0.5], [-9.5, -20, 8.4, 11.4, -0.15], [9.5, -20, 8.4, 11.4, 0.15], [25, -5, 8, 10.5, 0.5]];
   const pad = (q) => { q.moveTo(0, 0); q.bezierCurveTo(12, 0, 24, 14, 21, 25); q.bezierCurveTo(18, 35, 8, 29, 0, 30); q.bezierCurveTo(-8, 29, -18, 35, -21, 25); q.bezierCurveTo(-24, 14, -12, 0, 0, 0); q.closePath(); };
   /** A flat paw print, toes to +x. */
@@ -377,7 +377,7 @@ export const LOOKS2 = {};
     mark(g, v) { g.scale(1, 0.72); print(g, 0, 0, 0.36, C.stain, -Math.PI / 2 + (v ? 0.4 : -0.3)); },
     parts: {
       hood: [23, true, 1, (g, L) => {   // the ears belong to the hood: teal, wide apart
-        for (const s of [-1, 1]) { tPoly(g, [[4.6, s * 6], [-0.6, s * 18], [-8, s * 5]], C.hood, L, 4); tPoly(g, [[1.6, s * 8.4], [-1, s * 14], [-4.4, s * 7.6]], C.pale, L, 0.1); }
+        for (const s of [-1, 1]) { tPoly(g, [[5.6, s * 6.4], [0, s * 20], [-9, s * 6]], C.hood, L, 4); tPoly(g, [[2, s * 9], [-0.6, s * 15.6], [-5, s * 8.4]], C.pale, L, 0.1); }
         toon(g, (q) => { q.moveTo(5.5, -8.8); q.quadraticCurveTo(-5, -13, -13, 0); q.quadraticCurveTo(-5, 13, 5.5, 8.8); q.quadraticCurveTo(0.5, 0, 5.5, -8.8); }, C.hood, { cx: -3, cy: 0, rx: 10, ry: 10 }, L);
       }],
       rider: [21, true, 2, (g, L, v) => {   // the helper cat, lying across the head: grey-blue, teal collar, closed eyes
@@ -426,14 +426,14 @@ export const LOOKS2 = {};
       }],
       yoke: [23, true, 1, (g, L) => { for (const s of [-1, 1]) { toon(g, (q) => { q.moveTo(-9, s * 2); q.quadraticCurveTo(-11, s * 14, -2, s * 17); q.quadraticCurveTo(7, s * 16, 6, s * 9); q.quadraticCurveTo(-4, s * 8, -5, s * 2); q.closePath(); }, C.coat, { cx: -2, cy: s * 10, rx: 9, ry: 8 }, L, 4); stroke(g, [[-7, s * 10], [-1, s * 14], [4, s * 13]], C.coatDeep, 1.3); } }],
       fire: [22, false, 2, (g, L, v) => tongue(g, 6, 0, v ? 0.12 : -0.12, v ? 19 : 16, 5, 3.4)],
-      glow: [46, false, 1, (g) => { for (let i = 0; i < 14; i++) { const a = (i / 14) * TAU, l = i % 2 ? 12 : 7; g.save(); g.rotate(a); poly(g, [[25, -4], [25 + l, 0], [25, 4]]); g.fillStyle = i % 2 ? C.flame : C.edge; g.fill(); g.restore(); } }],   // short white rays on the floor
+      glow: [44, false, 1, (g) => { g.globalAlpha = 0.07; for (let r = 42; r > 14; r -= 2) fillEll(g, 0, 0, r, r, r > 28 ? C.edge : C.flame); g.globalAlpha = 1; }],   // a soft pool of white light, added to the floor
       bit: [18, false, 1, (g) => scrap(g, 0, 0, 0.3, 1.1)],
     },
-    floor(o) { const k = clamp01(o.s.heartsK ?? (o.s.lost || 0) / 3); if (k > 0) o.free('glow', 0, o.p.x, o.p.y + 4 * o.gs, o.motion ? o.t * 0.5 : 0, o.gs * (0.92 + 0.12 * k), undefined, (0.25 + 0.6 * k) * (o.motion ? 0.88 + 0.12 * Math.sin(o.t * 8) : 1)); },
+    floor(o) { const k = clamp01(o.s.heartsK ?? (o.s.lost || 0) / 3); if (k <= 0) return; const was = o.ctx.globalCompositeOperation; o.ctx.globalCompositeOperation = 'lighter'; o.free('glow', 0, o.p.x, o.p.y + 4 * o.gs, 0, o.gs * (0.8 + 0.25 * k), undefined, (0.2 + 0.8 * k) * (o.motion ? 0.9 + 0.1 * Math.sin(o.t * 8) : 1)); o.ctx.globalCompositeOperation = was; },
     under(o) {
       const v = Math.max(0, Math.min(3, Math.round(o.s.lost || 0))), { t, motion, pose } = o;
       o.body(() => {
-        for (let i = 0; i < v; i++) { const s = i === 2 ? 0 : i ? 1 : -1; o.at('fire', motion ? (Math.floor(t * 9) + i) & 1 : 0, -23 + (s ? 0 : -2), s * 11, s * -0.16 + (motion ? Math.sin(t * 9 + i * 2) * 0.12 : 0), 0.62 + v * 0.1); }   // the hem burns, one flame per lost heart
+        for (let i = 0; i < v; i++) { const s = i === 2 ? 0 : i ? 1 : -1; o.at('fire', motion ? (Math.floor(t * 9) + i) & 1 : 0, -23 + (s ? 0 : -2), s * 11, s * -0.16 + (motion ? Math.sin(t * 9 + i * 2) * 0.12 : 0), 0.6 + v * 0.16); }   // the hem burns, one flame per lost heart
         o.at('coat', v, pose.satX * 0.4, pose.satY * 0.4, 0, 0.86);
       });
     },

@@ -1,7 +1,7 @@
 // Preview of all twelve build looks (dev only): src/art/looks.js + looks-2.js in a copy of the game's room, lighting and cast. Nothing here ships.
 //   node scripts/art/looks-2-preview.mjs [outDir]            -> looks-2-preview.html (one self-contained page). Default: art-shots/looks-2 (gitignored).
-//   node scripts/art/looks-2-preview.mjs [outDir] --shots    -> also screenshots (sheets of all twelve, single looks, 844x390 and 667x331) and the draw cost.   --only=popup,dewey limits the single shots.
-//   node scripts/art/looks-2-preview.mjs [outDir] --sheets   -> only the sheets of all twelve (a few seconds), for quick looks while drawing.
+//   node scripts/art/looks-2-preview.mjs [outDir] --shots    -> also screenshots (sheets of all twelve, single looks, 844x390 and 667x331).   --only=popup,dewey limits the single shots.
+//   node scripts/art/looks-2-preview.mjs [outDir] --sheets   -> only the sheets of all twelve (a few seconds), for quick looks while drawing.   --cost   -> the draw cost of every look (run it alone, or other work skews it).
 // The same file is the page's script: esbuild bundles it, and `document` decides which half runs. The room picture is taken from the real game.
 import * as looks from '../../src/art/looks.js';
 import { costumeFit, drawLibrarian, drawLibrarianOver, drawLibrarianAbove } from '../../src/art/librarians.js';
@@ -171,7 +171,7 @@ function page(bg) {
     list.forEach((b, i) => { const cv = document.createElement('canvas'), z = q.zoom || 1, s = makeScene(cv, { bg, dsf: 2, w: cw, h: ch, scale: ROOM.scale * z, motion: !q.calm, lantern: q.dim ? 115 : 230, ...CELL, ...(z > 1.5 ? { view: [CELL.x, CELL.y] } : {}), build: b, level: q.level || 3, who: q.who || 'courier', lost: q.lost ?? 2, streak: q.streak }); if (q.unlock) { for (let j = 0; j < 30; j++) s.step(1 / 60); s.unlock(); for (let j = 0; j < 16; j++) s.step(1 / 60); } else s.toHit(); s.draw(); g.save(); g.beginPath(); g.rect((i % cols) * cw * 2, Math.floor(i / cols) * ch * 2, cw * 2 - 4, ch * 2 - 4); g.clip(); if (q.blur) g.filter = 'blur(8px)'; g.drawImage(cv, (i % cols) * cw * 2, Math.floor(i / cols) * ch * 2); g.restore(); });
     return out.toDataURL('image/png').split(',')[1];
   };
-  globalThis.__looks = { big, scenes, set, cur, looks, sheet, still(q) { Object.assign(cur, { who: 'courier', lost: 2, ...q.cur }); Object.assign(big.o, { motion: !q.calm, lantern: q.dim ? 115 : 230, crowd: q.crowd || 0, dsf: 2 }); set(); if (q.unlock) { big.unlock(); for (let i = 0; i < 18; i++) big.step(1 / 60); } else big.toHit(); big.draw(); return $('big').toDataURL('image/png').split(',')[1]; } };
+  globalThis.__looks = { pose: () => ({ ...poseOf(makeCourier(), 0, true), flash: false }), big, scenes, set, cur, looks, sheet, still(q) { Object.assign(cur, { who: 'courier', lost: 2, ...q.cur }); Object.assign(big.o, { motion: !q.calm, lantern: q.dim ? 115 : 230, crowd: q.crowd || 0, dsf: 2 }); set(); if (q.unlock) { big.unlock(); for (let i = 0; i < 18; i++) big.step(1 / 60); } else big.toHit(); big.draw(); return $('big').toDataURL('image/png').split(',')[1]; } };
 }
 if (globalThis.document && typeof ROOM_BG !== 'undefined') { const bg = new Image(); bg.onload = () => page(bg); bg.src = ROOM_BG; }
 
@@ -212,7 +212,7 @@ label{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-righ
 async function main() {
   const { writeFileSync, mkdirSync } = await import('node:fs'), { resolve, join } = await import('node:path'), { spawn } = await import('node:child_process');
   const { build } = await import('esbuild'), { chromium, devices } = await import('playwright');
-  const args = process.argv.slice(2), sheets = args.includes('--sheets'), shots = args.includes('--shots') || sheets, only = args.find((v) => v.startsWith('--only='))?.slice(7).split(','), dir = args.find((v) => !v.startsWith('--'));
+  const args = process.argv.slice(2), sheets = args.includes('--sheets'), costs = args.includes('--cost'), shots = args.includes('--shots') || sheets, only = args.find((v) => v.startsWith('--only='))?.slice(7).split(','), dir = args.find((v) => !v.startsWith('--'));
   const root = resolve(new URL('../..', import.meta.url).pathname), out = resolve(dir || join(root, 'art-shots/looks-2')); mkdirSync(out, { recursive: true });
   const srv = spawn('node', [join(root, 'scripts/serve.mjs')], { env: { ...process.env, PORT: '5191' } }), browser = await chromium.launch();
   try {
@@ -222,11 +222,12 @@ async function main() {
     await game.evaluate(() => __overdue.startRun('story', 1)); await game.waitForFunction(() => __overdue.bg && __overdue.W === 1320);
     const bg = await game.evaluate(() => { const c = document.createElement('canvas'); c.width = 1980; c.height = 900; c.getContext('2d').drawImage(__overdue.bg, 0, 0, 1980, 900); return c.toDataURL('image/jpeg', 0.8); }); await game.close();
     const js = (await build({ entryPoints: [new URL(import.meta.url).pathname], bundle: true, format: 'esm', minify: true, write: false, external: ['node:*', 'esbuild', 'playwright'], define: { ROOM_BG: JSON.stringify(bg) } })).outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
-    const file = join(out, 'looks-2-preview.html'); writeFileSync(file, HTML(js)); console.log(`Wrote ${file}`); if (!shots) return;
+    const file = join(out, 'looks-2-preview.html'); writeFileSync(file, HTML(js)); console.log(`Wrote ${file}`); if (!shots && !costs) return;
     const p = await browser.newPage({ viewport: { width: 1000, height: 900 }, deviceScaleFactor: 1 }), errors = []; p.on('pageerror', (e) => { errors.push(String(e)); console.error(String(e)); }); p.setDefaultTimeout(6000);
     await p.goto(`file://${file}`, { waitUntil: 'domcontentloaded' }); await p.waitForFunction(() => globalThis.__looks); await p.evaluate(() => { globalThis.__stop = true; });
     const save = async (name, png) => writeFileSync(join(out, `${name}.png`), Buffer.from(await png, 'base64'));
     const sheet = (name, q) => save(`all-${name}`, p.evaluate((v) => __looks.sheet(v), q)), still = (name, q) => save(name, p.evaluate((v) => __looks.still(v), q));
+    if (shots) {
     for (const level of [1, 2, 3]) { await sheet(level, { level }); await sheet(`${level}-squint`, { level, blur: true }); }
     await sheet('3-dim', { dim: true }); await sheet('3-still', { calm: true }); await sheet('unlock', { unlock: true });
     for (const who of ['courier', 'cat', 'janitor']) await sheet(`close-${who}`, { who, zoom: 4, streak: 1 });
@@ -237,20 +238,25 @@ async function main() {
     await p.click('#small'); for (const build of only || ['bookmark', 'dewey', 'popup'].filter((b) => looks.BUILDS.includes(b))) await still(`small-${build}`, { cur: { build, level: 3 } }); await p.click('#small');
     await p.reload(); await p.waitForFunction(() => globalThis.__looks); await p.screenshot({ path: join(out, 'page.png'), fullPage: true });
     await p.setViewportSize({ width: 390, height: 844 }); const wide = await p.evaluate(() => document.documentElement.scrollWidth); if (wide > 390) errors.push(`page scrolls sideways at 390: ${wide}`); await p.screenshot({ path: join(out, 'page-phone.png') });
-    const cost = await p.evaluate(async () => {   // 100 books, a full pool of hits and marks, paths, and the librarian's costume, on a 2x phone canvas
-      globalThis.__stop = true; const K = __looks.looks, c = document.createElement('canvas'); c.width = 1688; c.height = 780; const g = c.getContext('2d'); g.scale(1.279, 1.279);
+    }
+    if (costs) { const cost = await p.evaluate(async () => {   // 100 books, a full pool of hits and marks, and paths, on a 2x phone canvas; worn = the level 3 costume's drawImage calls
+      globalThis.__stop = true; const K = __looks.looks, pose = __looks.pose(), c = document.createElement('canvas'); c.width = 1688; c.height = 780; const g = c.getContext('2d'); g.scale(1.279, 1.279);
       let n = 0; const d = g.drawImage.bind(g); g.drawImage = (...v) => { n++; d(...v); };
-      const ms = (f) => { f(); g.getImageData(0, 0, 1, 1); const l = []; for (let r = 0; r < 3; r++) { const t = performance.now(); for (let i = 0; i < 20; i++) f(); g.getImageData(0, 0, 1, 1); l.push((performance.now() - t) / 20); } return +l.sort((u, v) => u - v)[1].toFixed(2); };   // getImageData waits for the painting: script + raster, median of 3
-      const each = (k, f) => () => { for (let i = 0; i < k; i++) f(i); }, out = {};
+      const once = (f) => { g.getImageData(0, 0, 1, 1); const t = performance.now(); for (let i = 0; i < 8; i++) f(); g.getImageData(0, 0, 1, 1); return (performance.now() - t) / 8; };   // getImageData waits for the painting: script + raster
+      const each = (k, f) => () => { for (let i = 0; i < k; i++) f(i); }, out = {}, jobs = [];
       for (const b of K.BUILDS) {
         K.warmLooks(b, 3); const s = { seed: 0, streak: 1, lost: 3, heartsK: 1 };
         const books = each(100, (i) => K.drawLookBook(g, b, 3, (i * 137) % 1300, (i * 71) % 600, i, i * 0.1, true, 1, s)), hits = each(K.HIT_CAP, (i) => { s.seed = i; K.drawLookHit(g, b, 3, i * 80, 200, i, 0.3, 14, true, s); K.drawLookHitTop(g, b, 3, i * 80, 200, i, 0.3, 14, true, s); }), marks = each(K.MARK_CAP, (i) => K.drawLookMark(g, b, 3, i * 50, 400, 0.2, i, s));
         const paths = each(K.PATH_CAP, (i) => { const v = [i * 90, 100, i * 90 + 120, 200, i * 90, 300, i * 90 + 150, 380]; K.drawLookPath(g, b, 3, v, 0.2, true, s); K.drawLookPathTop(g, b, 3, v, 0.2, true, s); });
-        const row = { sprites: K.SPRITES[b] }; n = 0; books(); hits(); marks(); paths(); row.images = n; row.books100 = ms(books); row.hits16 = ms(hits); row.marks24 = ms(marks); row.paths8 = ms(paths); out[b] = row;
+        const row = { sprites: K.SPRITES[b] }; n = 0; books(); hits(); marks(); paths(); row.images = n; n = 0; for (const f of [K.drawLookFloor, K.drawLookCourierUnder, K.drawLookCourierOver]) f(g, b, 3, { x: 300, y: 300 }, pose, 1.3, 1, true, s); row.worn = n;
+        for (const [name, f] of Object.entries({ books100: books, hits16: hits, marks24: marks, paths8: paths })) { f(); jobs.push([row, name, f, []]); } out[b] = row;
       }
+      for (let k = 0; k < 9; k++) for (const v of jobs) v[3].push(once(v[2]));   // round robin, so a busy moment hits every look alike; the median counts
+      for (const [row, name, , l] of jobs) row[name] = +l.sort((u, v) => u - v)[4].toFixed(2);
       return out;
     });
-    console.table(cost); writeFileSync(join(out, 'cost.json'), JSON.stringify(cost)); console.log(errors.length ? errors : 'no page errors'); if (errors.length) process.exitCode = 1;
+    console.table(cost); writeFileSync(join(out, 'cost.json'), JSON.stringify(cost)); }
+    console.log(errors.length ? errors : 'no page errors'); if (errors.length) process.exitCode = 1;
   } finally { await browser.close(); srv.kill(); }
 }
 if (!globalThis.document && process.argv[1]?.endsWith('looks-2-preview.mjs')) await main();

@@ -28,7 +28,7 @@
 //  Layer 4, GLINT: drawLookPathTop(...)                       same arguments as drawLookPath.
 //  lookShake(build, level, pose, motion)  -> px to add to the camera's y this frame (spinebreaker level 3, a footfall, at most 0.9; 0 with reduced motion).
 //
-// COST. Sprites are toon-cached once each: the count per look is in SPRITES_2 (level 3, one librarian). A book is 1 drawImage in every look. Measured numbers: node scripts/art/looks-2-preview.mjs --shots.
+// COST. Sprites are toon-cached once each: the count per look is in SPRITES_2 (level 3, one librarian). A book is 1 drawImage in every look. Measured numbers: node scripts/art/looks-2-preview.mjs --cost.
 import { spr, white, lightBucket, bucketVec } from '../toon.js';
 import { LOOKS2, blit } from './looks-2-builds.js';
 
@@ -150,8 +150,8 @@ export const lookShake = (b, level, pose, motion) => (b === 'spinebreaker' && le
 // ---------------------------------------------------------------- the unlock moment
 export function unlock2(ctx, b, x, y, k, motion = true) {
   if (k >= 1) return;
-  const { hit: [name, v, spin], bit } = LOOKS2[b].unlock, e = motion ? 1 - (1 - k) ** 3 : 0.8, a = k < 0.6 ? 1 : (1 - k) / 0.4;
-  stamp(ctx, hitSprite(b, name, v), x, y, motion ? spin * e : 0, 0.9 + 1.4 * e, undefined, a * 0.8);
+  const { hit: [name, v, spin], bit, pair } = LOOKS2[b].unlock, e = motion ? 1 - (1 - k) ** 3 : 0.8, a = k < 0.6 ? 1 : (1 - k) / 0.4;
+  for (const d of pair ? [-1, 1] : [0]) stamp(ctx, hitSprite(b, name, d > 0 ? 1 : v), x, y + d * (pair || 0) * e, motion ? spin * e : 0, 0.9 + 1.4 * e, undefined, a * 0.8);
   const c = partSprite(b, bit, 0, 0);
   for (let i = 0; i < 8; i++) { const d = (i / 8) * Math.PI * 2 + 0.2, r = 40 + 92 * e; stamp(ctx, c, x + Math.cos(d) * r, y + Math.sin(d) * r * 0.85, LOOKS2[b].unlock.upright ? 0 : d, 1.15, undefined, a); }
 }
