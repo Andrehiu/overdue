@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-22T07:28:33Z",
- "headline": "Stage 2 is nearly done. Art is ready for 5 of the 7 books and all four new librarians, and four sessions are at work. Nothing new is live for players.",
+ "updated": "2026-12-22T07:44:02Z",
+ "headline": "Stage 2 is in its last checks. Art is ready for 5 of the 7 books and rules for 3, and three sessions are at work. Nothing new is live for players.",
  "stages": [
   {
    "id": "s01",
@@ -13,7 +13,7 @@
    "n": 2,
    "title": "Groundwork for seven books (nothing visible)",
    "status": "building",
-   "part": 7,
+   "part": 8,
    "parts": 8
   },
   {
@@ -140,7 +140,7 @@
    "n": 4,
    "name": "The Western",
    "art": "done",
-   "rules": "building",
+   "rules": "done",
    "game": "later",
    "link": "https://claude.ai/artifact/WWcuSiBsP3mTP26t1oh9hp"
   },
@@ -178,14 +178,7 @@
    "order": 1,
    "task": "Stage 2, groundwork",
    "latest": "19:55",
-   "note": "7 of 8 parts done. Moves code into shape for seven books; the game must play exactly as before."
-  },
-  {
-   "id": "r2",
-   "order": 2,
-   "task": "The Western’s rules",
-   "latest": "16:05",
-   "note": "The room-clearing draw, one quick shot per monster."
+   "note": "All 8 parts are pushed; tidying and final checks. The game must play exactly as before."
   },
   {
    "id": "r4",
@@ -206,7 +199,7 @@
   {
    "id": "n1",
    "order": 1,
-   "title": "Finish the four running sessions",
+   "title": "Finish the three running sessions",
    "detail": "Each one is checked and merged as it reports. After that, at most 2 run at once."
   },
   {
@@ -258,6 +251,12 @@
  ],
  "log": [
   {
+   "id": "w1",
+   "at": "2026-12-22T07:44:02Z",
+   "text": "The Western’s rules and the room-clearing draw",
+   "link": ""
+  },
+  {
    "id": "l0",
    "at": "2026-12-22T07:28:33Z",
    "text": "The Archivist and the Deputy, art",
@@ -286,12 +285,6 @@
    "at": "2026-12-22T06:52:06Z",
    "text": "Stage 1: noise and instant Masterworks",
    "link": "https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq"
-  },
-  {
-   "id": "l5",
-   "at": "2026-12-22T06:48:24Z",
-   "text": "The duel’s room-clearing draw",
-   "link": "https://claude.ai/artifact/WWcuSiBsP3mTP26t1oh9hp"
   }
  ]
 }

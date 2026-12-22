@@ -1,18 +1,17 @@
-# Books status (updated 22 Dec 2026, 15:35 SGT)
+# Books status (updated 22 Dec 2026, 15:44 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
-**Shared branch:** `claude/books-200` @ d3a7371 (v1.32.0 + foundations + Cat, Janitor, Horror and Conservatory rules + art: Horror, all 12 build looks, shelf, Sunken Stacks, all 4 librarians, Western, Conservatory)
+**Shared branch:** `claude/books-200` @ 7ea8c6f (v1.32.0 + foundations + Cat, Janitor, Horror, Western and Conservatory rules + art: Horror, all 12 build looks, shelf, Sunken Stacks, all 4 librarians, Western, Conservatory)
 **Stages merged:** 1 of 17 (noise and instant Masterworks). **Preview:** https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq (update this same page after each stage)
 **Owner's dashboard:** https://claude.ai/artifact/JY7B7d4EiqqAbJ6AmgCTPj. In the same turn as every change to this file, edit `docs/plans/progress.json` (statuses: done, building, next, later; set `updated`; newest 6 in `log`) and write it with ArtifactData: `set`, collection `data`, doc_id `progress`, `file_path`, `if_version` from a `get`. Never put names or personal details in it.
 
 **Session limit: 2 (owner, 22 Dec 15:12), until the owner says otherwise.** Those below finish first; start nothing new until fewer than 2 are running. Slot 1 = integration lane (stages in order), slot 2 = the next art or rules task.
 
-## Running (4, no new ones)
+## Running (3, no new ones)
 | Session | Task | Branch | Files | Budget ends (SGT) |
 |---|---|---|---|---|
 | session_014kswNmVFRpijbcNomqknAy (Sonnet) | Stage 2, refactor for seven books (integration lane) | `claude/books-s2` | main, render, screens, story, meta, books.js, enemies, bosses | 19:55 |
-| session_014kswNi9f7TvsAw8mqkFZjH (Sonnet) | The Western's rules: base done at 72419a7 (CI green), now the fan-the-hammer clean draw | `claude/western-rules` | `duel.js`, `western-enemies.js` | 16:05 |
 | session_014kswNhWHppMttyG9Ni6ebp (Sonnet) | The Clockwork Archive's rules: gears, 4 monsters, boss | `claude/clockwork-rules` | `gears.js`, `clockwork-enemies.js` | 18:20 |
 | session_014kswNkwetrXS9pDbY7z4hm (Opus) | The Clockwork Archive | `claude/art-clockwork` | `src/art/clockwork.js` | 19:15 |
 
@@ -43,8 +42,10 @@ Checks: fallback 16:15 SGT. Daily update to the owner about 20:30 SGT.
 - Looks for the other 9 perks (`claude/art-looks-2` ae4fc1a). Preview https://claude.ai/artifact/7XyaP1pAxWUAhrJiaHVTBu. Tests 442/442 after merge.
 - The Conservatory's rules (`claude/conservatory-rules` bf02a68, CI green). Tests 464/464 after merge.
 - The Archivist and the Deputy (`claude/art-librarians-2` ac75212). Preview https://claude.ai/artifact/62QsjM4gMJSqGeRPujRz73. Tests 473/473 after merge.
+- The Western's rules (`claude/western-rules` 77b9d4d; CI green on ad51f7a, still running on 77b9d4d at 15:44: check it). Tests 502/502 after merge.
 
 ## Notes for the next planner
+- Stages 9-10: monsters keep arriving during a duel but stand frozen (planner default), so a clean draw clears 41-65% of a room's enemies instead of 19-40%. Compare both in the real game. A duel stops throws for about 5 s: if rooms get slower for an average player, shorten the bell and stare before touching rewards. Call `cancel(d)` before any room change; after `holdCall` fires, swallow the SHHH! release. The full list is at the top of `src/duel.js`.
 - Stages 8 and 10: import all librarians from `src/art/librarians-2.js`. Archivist 4 hearts, Deputy 5 (planner default): put them in `LIBRARIANS`; their rules aren't written yet, so include them in the stage 8 and 10 handoffs. Trap reach 70, leaves the hands at 0.6 of `lay`. Check in play that no trap is left 1.5 s after SHHH! (seen once).
 - Stages 12-13: state names differ between `conservatory-enemies.js` and `src/art/conservatory.js`: map them (Mantis flat = hidden; Puff drift = idle; boss lash / seeds / thorns against art warnLash / warnRoots / warnPetals; vine stage numbers). Pass the rules' reaches and radii to the art. Thorns is a ring with one gap, art draws 8 petals: draw the ring where it hits. "What the game must do" is at the top of both rules files.
 - Stages 12-13, tuning: Mantiscript never hit the bot (it keeps over 130 px away, trigger 72): check by playing. Vines block 5-11% of the floor and never seal a path.
@@ -52,7 +53,6 @@ Checks: fallback 16:15 SGT. Daily update to the owner about 20:30 SGT.
 - Stage 12: a room full of vines costs 9-11 ms a frame and 22-28 ms while cells change, without a GPU. Redraw only the changed cells and close vines in small patches; same look. Run the speed check right after connecting.
 - Stage 2 halfway (9ea193f): items 1-4 of 8 done, trace identical over 76 rooms. Its `books.opened` snapshot is taken before unlocking switches in stage 4; this only affects preview saves, because players jump from 1.31 to 2.0. Stage 4 must test exactly that jump.
 - Noise results (280 bot runs per wing): early-banking bot clears wing 7 in 46.8% (target was 35-42%, v1.31.0 45.0%). A bot that never uses SHHH! clears 21% and earns 153 a run against 191 before, because it dies more; per room it earns the same or more. Tune at stage 4 with the Night Shift targets (90% / 45%).
-- Duel: his hand drops exactly when the timing band opens, matching "Tap DRAW when it drops"; the rules coder is changing it (72419a7 dropped it a second early).
 - Stages 7-8: send the player's `step` (every 0.5 s or less while moving), `dash` and `throw` sounds to The Quiet One, or its aim doesn't lead and it is too easy (0.2 hits/min instead of 1.0). Loud and standing still = 6.7 hits/min against 5 hearts: check by playing.
 - Unsteady QA check: iPad mini "dragging that finger past the deadzone" failed once, then passed on the same commit (`scripts/qa/run.mjs` about line 661). Fix the cause in stage 2; never skip it.
 - Stage 9-10: in Wanted, tap SHHH! banks and holding it 0.4 s calls the duel (planner default). Average simulated player: 80% clean at Quiet, 50% at Riot; needs a phone check.
