@@ -18,8 +18,12 @@
 //  Layer 3, COURIER: inside drawPlayer(), with the invulnerability alpha already set.
 //   drawLookCourierUnder(ctx, build, level, p, pose, gs, t, motion)  level 3. Just before drawCourier().
 //   drawLookCourierOver(ctx, build, level, p, pose, gs, t, motion)   level 3. Just after drawCourier(), before drawCourierAbove().
+//  Layer 4, GLINT: right after renderLights(), BEFORE drawTether / drawStamp / drawEvent / texts. Same pools, same arguments. The floor hit is dimmed by the dark room;
+//                  this repeats only its thin outline, additive ('lighter') and hollow, so a thin line may cross a warning for a moment but never blot it out.
+//   drawLookHitTop(ctx, build, level, x, y, angle, k, r, motion)     level 2+.
+//   drawLookBoltTop(ctx, build, level, x0, y0, x1, y1, k, seed)      zap level 2+.
 //
-// COST. Sprites are toon-cached: the count per look is in SPRITES below. Per frame: a book is 1 drawImage, a mark 1, a hit 1 (crit level 3: 2), a bolt 1,
+// COST. Sprites are toon-cached: the count per look is in SPRITES below. Per frame: a book is 1 drawImage, a mark 1, a hit 2 with its glint (crit level 3: 4), a bolt 2,
 // the unlock 9 (crit 10), the courier at most 7. No path is built per frame. Nothing goes into particles[], so the 220 cap is untouched.
 import { TAU, INK, GOLD, spr, white, toon, tEll, tBox, tPoly, fillEll, stroke, lightBucket, bucketVec } from '../toon.js';
 
@@ -31,13 +35,13 @@ export const LOOK_PERKS = { ink: ['leakypen', 'm_indelible'], zap: ['static', 'm
 export const LOOK_COL = {
   ink: '#8f62ff', inkDeep: '#5236c4', inkPale: '#d9c8ff', inkStain: '#3d2aa0',
   zap: '#c8ff4d', zapDeep: '#5f9a22', zapPale: '#f4ffd0', scorch: '#3f6a1c',
-  gold: GOLD, quill: '#ffe48a', coat: '#3a62c8', cut: '#a98a2e', page: '#f3ead2',
+  gold: GOLD, quill: '#fdf6e0', steel: '#cfe0ff', cloak: '#6a47d6', spike: '#86b832', coat: '#3a62c8', cut: '#a98a2e', page: '#f3ead2',
 };
 const C = LOOK_COL, MID = [0, 0];   // MID light: sprites that turn freely are lit from the middle, so no 8 light copies
 const BOOK_FRAMES = 3, BOOK_BACK = 6, BOOK_BAND = 15, SLASH_BAND = 22, BOLT_BAND = 15;
 
 /** The most distinct sprites one look can build at level 3 (8 light copies of each turning costume part). A hurt flash adds a white copy of the parts on show. */
-export const SPRITES = { ink: 31, zap: 32, crit: 31 };
+export const SPRITES = { ink: 32, zap: 39, crit: 32 };
 
 // ---------------------------------------------------------------- which build leads
 /** Highest level wins; on a tie the one taken first (game.owned keeps the order perks were first picked). Owning the Masterwork is level 3. */
@@ -98,9 +102,9 @@ const BOOK = {
     const len = 4 + level * 5 + f * 1.5;
     g.globalAlpha = 0.75; tPoly(g, [[-14, -1.8], [-14 - len, 0], [-14, 1.8]], C.quill, MID, 0.1); g.globalAlpha = 1;
     tPoly(g, [[-5, -3], [-19, -8], [-15, 0], [-19, 8], [-5, 3]], C.quill, MID, 4);
-    tBox(g, -8, -5.4, 15, 10.8, 1.6, GOLD, MID);
-    g.fillStyle = C.cut; g.fillRect(-5, -5, 2, 10); g.fillStyle = C.page; g.fillRect(-1.2, -2.8, 5.4, 5.6);
-    tPoly(g, [[6, -7.4], [24, 0], [6, 7.4]], GOLD, MID, 4); stroke(g, [[9, 0], [16, 0]], INK, 1.2);
+    tBox(g, -8, -5.4, 15, 10.8, 1.6, C.coat, MID);
+    g.fillStyle = GOLD; g.fillRect(-5, -5, 1.6, 10); g.fillStyle = C.page; g.fillRect(-1.2, -2.8, 5.4, 5.6);
+    tPoly(g, [[6, -7.4], [24, 0], [6, 7.4]], C.quill, MID, 4); stroke(g, [[9, 0], [16, 0]], INK, 1.2);
   },
 };
 const bookSprite = (b, level, f) => spr(`lk|book|${b}|${level}|${f}`, 31, (g) => { g.translate(BOOK_BACK, 0); BOOK[b](g, level, f); });   // the trail makes it back-heavy, so the art sits forward in a smaller sprite
@@ -123,36 +127,54 @@ const HIT = {
   },
   crit(g) {   // a crescent cut, facing +x
     g.translate(0, 6);
-    toon(g, (q) => { q.moveTo(-53, 9); q.quadraticCurveTo(0, -31, 53, 9); q.quadraticCurveTo(0, -1, -53, 9); }, GOLD, { cx: 0, cy: -3, rx: 1, ry: 1 }, MID);
-    toon(g, (q) => { q.moveTo(-40, 1.5); q.quadraticCurveTo(0, -25, 40, 1.5); q.quadraticCurveTo(0, -8, -40, 1.5); }, C.quill, { cx: 0, cy: -8, rx: 1, ry: 1 }, MID, 0.1);
+    toon(g, (q) => { q.moveTo(-53, 9); q.quadraticCurveTo(0, -31, 53, 9); q.quadraticCurveTo(0, -1, -53, 9); }, C.quill, { cx: 0, cy: -3, rx: 1, ry: 1 }, MID);
+    toon(g, (q) => { q.moveTo(-40, 1.5); q.quadraticCurveTo(0, -25, 40, 1.5); q.quadraticCurveTo(0, -8, -40, 1.5); }, C.steel, { cx: 0, cy: -8, rx: 1, ry: 1 }, MID, 0.1);
   },
 };
 const hitSprite = (b) => spr(`lk|hit|${b}`, 56, HIT[b]);
-export function drawLookHit(ctx, build, level, x, y, angle, k, r = 14, motion = true) {
-  if (!build || level < 2 || k >= 1) return;
-  const c = hitSprite(build), size = Math.min(1.5, r / 14) * (level > 2 ? 1.25 : 1), grow = motion ? Math.min(1, 0.45 + k * 2.6) : 1, a = k < 0.55 ? 1 : (1 - k) / 0.45;
+/** The same hit as a thin hollow line, for the pass above the dark. */
+const GLINT = {
+  ink(g) { for (let i = 0; i < 9; i++) { const a = (i / 9) * TAU, d = 20 + rnd(i + 2) * 9, q = 5 + rnd(i) * 4; g.beginPath(); g.arc(Math.cos(a) * d, Math.sin(a) * d, q, a - 1.35, a + 1.35); g.stroke(); } },
+  zap(g) { const p = spikes(9, 17, 45, 5); g.lineJoin = 'miter'; g.beginPath(); p.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.stroke(); },
+  crit(g) { g.translate(0, 6); for (const [m, w] of [[-31, 2.4], [-26, 1.2]]) { g.lineWidth = w; g.beginPath(); g.moveTo(-53, 9); g.quadraticCurveTo(0, m, 53, 9); g.stroke(); } g.globalCompositeOperation = 'destination-out'; fillEll(g, 0, -6, 13, 13, '#000'); },   // a gap in the middle: the enemy's own face stays clear
+};
+const GLINT_COL = { ink: C.inkPale, zap: C.zap, crit: C.quill };
+const glintSprite = (b) => spr(`lk|glint|${b}`, 56, (g) => { g.strokeStyle = GLINT_COL[b]; g.lineWidth = 2; GLINT[b](g); });
+function hitAt(ctx, c, build, level, x, y, angle, k, r, motion) {
+  const size = Math.min(1.5, r / 14) * (level > 2 ? 1.25 : 1), grow = motion ? Math.min(1, 0.45 + k * 2.6) : 1, a = k < 0.55 ? 1 : (1 - k) / 0.45;
   if (build === 'crit') {
     const s = size * 1.25;
     stamp(ctx, c, x, y, angle - 0.8, s * grow, s, a, SLASH_BAND);
     if (level > 2) stamp(ctx, c, x, y, angle + 0.8, s * grow, -s, a, SLASH_BAND);
   } else stamp(ctx, c, x, y, build === 'zap' && motion && k > 0.3 ? angle + 0.35 : angle, size * grow * 0.95, undefined, a);
 }
+export function drawLookHit(ctx, build, level, x, y, angle, k, r = 14, motion = true) {
+  if (build && level > 1 && k < 1) hitAt(ctx, hitSprite(build), build, level, x, y, angle, k, r, motion);
+}
+/** Run `draw` with additive blending: it adds light and hides nothing. */
+function additive(ctx, draw) { const was = ctx.globalCompositeOperation; ctx.globalCompositeOperation = 'lighter'; draw(); ctx.globalCompositeOperation = was; }
+export function drawLookHitTop(ctx, build, level, x, y, angle, k, r = 14, motion = true) {
+  if (build && level > 1 && k < 1) additive(ctx, () => hitAt(ctx, glintSprite(build), build, level, x, y, angle, k, r, motion));
+}
 
 // ---------------------------------------------------------------- the jumping bolt: three lengths, two shapes, stretched to fit
 const BOLT_LEN = [50, 100, 150];
-const boltSprite = (i, v) => spr(`lk|bolt|${i}|${v}`, BOLT_LEN[i] / 2 + 6, (g) => {
+const boltSprite = (i, v, thin = false) => spr(`lk|${thin ? 'thin' : 'bolt'}|${i}|${v}`, BOLT_LEN[i] / 2 + 6, (g) => {
   const L = BOLT_LEN[i], n = 3 + i * 3, p = [[-L / 2, 0]];
   for (let j = 1; j < n; j++) p.push([-L / 2 + (L * j) / n, (j % 2 ? -1 : 1) * (v ? -1 : 1) * (5 + rnd(j + i * 7 + v) * 4)]);
   p.push([L / 2, 0]);
   g.lineJoin = 'miter';
+  if (thin) { stroke(g, p, C.zap, 2.2); return; }
   stroke(g, p, INK, 9); stroke(g, p, C.zap, 5.4); stroke(g, p, C.zapPale, 1.8);
 });
-export function drawLookBolt(ctx, build, level, x0, y0, x1, y1, k, seed = 0) {
+function boltAt(ctx, thin, build, level, x0, y0, x1, y1, k, seed) {
   if (build !== 'zap' || level < 2 || k >= 1) return;
   const d = Math.hypot(x1 - x0, y1 - y0); if (d < 4) return;
   const i = d < 75 ? 0 : d < 125 ? 1 : 2;
-  stamp(ctx, boltSprite(i, seed & 1), (x0 + x1) / 2, (y0 + y1) / 2, Math.atan2(y1 - y0, x1 - x0), d / BOLT_LEN[i], level > 2 ? 1.25 : 1, k < 0.5 ? 1 : (1 - k) * 2, BOLT_BAND);
+  stamp(ctx, boltSprite(i, seed & 1, thin), (x0 + x1) / 2, (y0 + y1) / 2, Math.atan2(y1 - y0, x1 - x0), d / BOLT_LEN[i], level > 2 ? 1.25 : 1, k < 0.5 ? 1 : (1 - k) * 2, BOLT_BAND);
 }
+export function drawLookBolt(ctx, build, level, x0, y0, x1, y1, k, seed = 0) { boltAt(ctx, false, build, level, x0, y0, x1, y1, k, seed); }
+export function drawLookBoltTop(ctx, build, level, x0, y0, x1, y1, k, seed = 0) { additive(ctx, () => boltAt(ctx, true, build, level, x0, y0, x1, y1, k, seed)); }
 
 // ---------------------------------------------------------------- floor marks (flat, dull, no outline: scenery, not a warning)
 const MARK = {
@@ -189,7 +211,7 @@ const arcSprite = (f) => spr(`lk|arc|${f}`, 18, (g) => {   // hand to hand, bowe
 const PART = {
   cloak: [41, (g, L) => {   // ragged, dripping hem behind the shoulders
     const hem = [[-25, -15, 5.4], [-31, -7, 4], [-27, 1, 5.6], [-32, 9, 3.8], [-24, 15.5, 5.2]];
-    toon(g, (q) => { q.moveTo(9, 14); q.quadraticCurveTo(-6, 24, -25, 20); q.lineTo(-25, -20); q.quadraticCurveTo(-6, -24, 9, -14); q.closePath(); blobs(hem)(q); }, C.ink, { cx: -9, cy: 0, rx: 23, ry: 22 }, L);
+    toon(g, (q) => { q.moveTo(9, 14); q.quadraticCurveTo(-6, 24, -25, 20); q.lineTo(-25, -20); q.quadraticCurveTo(-6, -24, 9, -14); q.closePath(); blobs(hem)(q); }, C.cloak, { cx: -9, cy: 0, rx: 23, ry: 22 }, L);
     for (const y of [-11, 11]) stroke(g, [[-4, y * 0.9], [-22, y * 1.15]], C.inkDeep, 2);
   }],
   mantle: [22, (g, L) => {   // over the shoulders, open for the head
@@ -213,8 +235,9 @@ const PART = {
     toon(g, (q) => { q.moveTo(2, -4); q.quadraticCurveTo(-8, -15, -20, -7); q.quadraticCurveTo(-14, -6, -15, -1); q.quadraticCurveTo(-7, -4, 2, -1); q.closePath(); }, C.quill, { cx: -9, cy: -6, rx: 11, ry: 5 }, L, 3.6);
   }],
   glove: [9, (g, L) => { tEll(g, 0, 0, 5, 5, C.zap, L, 0, 3.4); }],
-  sash: [34, (g, L) => { tPoly(g, [[7, -15], [-6, -25], [-7, -17], [-22, -21], [-17, -11], [-29, -7], [-19, 0], [-29, 7], [-17, 11], [-22, 21], [-7, 17], [-6, 25], [7, 15]], C.zap, L); g.lineJoin = 'miter'; stroke(g, [[-2, -14], [-12, -14], [-9, -7], [-20, -5], [-13, 0], [-20, 5], [-9, 7], [-12, 14], [-2, 14]], C.zapDeep, 2.4); }],
+  sash: [34, (g, L) => { tPoly(g, [[7, -15], [-6, -25], [-7, -17], [-22, -21], [-17, -11], [-29, -7], [-19, 0], [-29, 7], [-17, 11], [-22, 21], [-7, 17], [-6, 25], [7, 15]], C.spike, L); g.lineJoin = 'miter'; stroke(g, [[-2, -14], [-12, -14], [-9, -7], [-20, -5], [-13, 0], [-20, 5], [-9, 7], [-12, 14], [-2, 14]], C.zapDeep, 2.4); }],
 };
+const COSTUME = 0.84;   // cloak, spikes and coat tails stay close to the body and duller than it: the hitbox does not grow, so the look must not suggest it does
 const costume = (name, b) => spr(`lk|${name}|${b}`, PART[name][0], (g) => PART[name][1](g, bucketVec(b)));
 /** Same moves as drawCourier() in courier-art.js, so the costume follows lean, hop, squash, throw, recoil, spin and breathing. */
 function inPose(ctx, p, pose, gs, draw) {
@@ -227,12 +250,12 @@ function inPose(ctx, p, pose, gs, draw) {
   draw((name) => { const c = costume(name, b); return pose.flash ? white(c) : c; });
   ctx.restore();
 }
-/** Quills circle the courier; half are drawn under, half over, by where they are on the ring. */
+/** Quills circle the courier, thin and see-through so they never read as body; half are drawn under, half over, by where they are on the ring. */
 function quills(ctx, p, gs, t, motion, front) {
   const c = quillSprite(), a0 = motion ? t * 2.6 : 0.6;
   for (let i = 0; i < 4; i++) {
     const a = a0 + (i / 4) * TAU, s = Math.sin(a);
-    if (s >= 0 === front) stamp(ctx, c, p.x + Math.cos(a) * 36 * gs, p.y + s * 30 * gs, a + Math.PI / 2, gs);
+    if (s >= 0 === front) stamp(ctx, c, p.x + Math.cos(a) * 28 * gs, p.y + s * 24 * gs, a + Math.PI / 2, gs * 0.8, gs * 0.6, 0.6);
   }
 }
 export function drawLookCourierUnder(ctx, build, level, p, pose, gs = 1, t = 0, motion = true) {
@@ -240,14 +263,14 @@ export function drawLookCourierUnder(ctx, build, level, p, pose, gs = 1, t = 0, 
   if (build === 'crit') quills(ctx, p, gs, t, motion, false);
   inPose(ctx, p, pose, gs, (part) => {
     const c = part(build === 'ink' ? 'cloak' : build === 'zap' ? 'sash' : 'coat'), sway = motion ? 1 + Math.sin(t * 7) * 0.05 : 1;
-    ctx.translate(pose.satX * 0.5, pose.satY * 0.5); ctx.scale(sway, 1);   // the tail swings with the satchel spring
+    ctx.translate(pose.satX * 0.5, pose.satY * 0.5); ctx.scale(sway * COSTUME, COSTUME);   // the tail swings with the satchel spring
     blit(ctx, c, 0, 0);
   });
   if (build !== 'ink') return;
   const d = dropSprite();   // drops falling off the hem, in world space
   for (let i = 0; i < 3; i++) {
     const k = motion ? (t * 1.1 + i / 3) % 1 : 0.35, a = pose.rot + Math.PI + (i - 1) * 0.55;
-    stamp(ctx, d, p.x + Math.cos(a) * 33 * gs, p.y + Math.sin(a) * 33 * gs + k * 13, 0, 1.15 - k * 0.5, undefined, 1 - k * 0.6);
+    stamp(ctx, d, p.x + Math.cos(a) * 28 * gs, p.y + Math.sin(a) * 28 * gs + k * 13, 0, 1.15 - k * 0.5, undefined, 1 - k * 0.6);
   }
 }
 export function drawLookCourierOver(ctx, build, level, p, pose, gs = 1, t = 0, motion = true) {
@@ -285,8 +308,8 @@ export function warmLooks(build, level) {
   if (!build || level < 1) return;
   for (let f = 0; f < BOOK_FRAMES; f++) bookSprite(build, level, f);
   if (level < 2) return;
-  hitSprite(build); markSprite(build, 0); markSprite(build, 1);
-  if (build === 'zap') for (let i = 0; i < 3; i++) for (let v = 0; v < 2; v++) boltSprite(i, v);
+  hitSprite(build); glintSprite(build); markSprite(build, 0); markSprite(build, 1);
+  if (build === 'zap') for (let i = 0; i < 3; i++) for (let v = 0; v < 2; v++) { boltSprite(i, v); boltSprite(i, v, true); }
   if (level < 3) return;
   if (build === 'ink') dropSprite(); else if (build === 'crit') quillSprite(); else for (let f = 0; f < 2; f++) { sparkSprite(f); arcSprite(f); }
   for (const name of { ink: ['cloak', 'mantle', 'hood'], zap: ['sash', 'glove'], crit: ['coat', 'trim', 'plume'] }[build]) for (let b = 0; b < 8; b++) costume(name, b);

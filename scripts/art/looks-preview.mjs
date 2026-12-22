@@ -99,6 +99,10 @@ export function makeScene(cv, o) {
     for (const [x, y] of LAMPS) { add(x, y, 90, 'rgba(255,170,70,0.5)', 0.5); add(x, y, 42, 'rgba(255,170,70,0.5)', 0.22); }
     for (const a of acts) a.books.slice(0, 24).forEach((b) => add(b.x, b.y, 22, '#3f7fd6', a.books.length > 24 ? 0.25 : 0.45));   // unchanged: the game's blue book glow
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    for (const a of acts) if (k.drawLookHitTop) {   // layer 4: glints above the dark
+      for (const q of a.hits) if (q.look) k.drawLookHitTop(ctx, a.build, a.level, q.x, q.y, q.a, q.t / looks.HIT_LIFE, q.r, o.motion);
+      for (const q of a.bolts) k.drawLookBoltTop(ctx, a.build, a.level, q.p.x, q.p.y, q.q.x, q.q.y, q.t / 0.2, q.s);
+    }
     for (const a of acts) for (const q of a.texts) { ctx.globalAlpha = Math.min(1, 2 - q.t * 4); ctx.font = 'bold 30px ui-monospace, Menlo, monospace'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(26,13,16,0.92)'; ctx.strokeText('2.5', q.x, q.y - q.t * 40); ctx.fillStyle = '#ffd54a'; ctx.fillText('2.5', q.x, q.y - q.t * 40); ctx.globalAlpha = 1; }
   }
   reset();
@@ -173,7 +177,7 @@ label{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-righ
 <div class="row"><button data-set="build" value="ink">Ink</button><button data-set="build" value="zap">Zap</button><button data-set="build" value="crit">Crit</button><button data-set="level" value="1">Level 1</button><button data-set="level" value="2">Level 2</button><button data-set="level" value="3">Level 3</button><button id="unlock">Play unlock moment</button><button id="hurt">Take a hit</button></div>
 <div class="row"><label><input type="checkbox" id="calm">Reduced motion</label><label><input type="checkbox" id="dim">Dim (half lantern)</label><label><input type="checkbox" id="squint">Squint (blur)</label><label><input type="checkbox" id="small">Small phone (667 × 331)</label></div>
 <h2>All nine at once</h2>
-<p>Level 1 changes the thrown book, level 2 the hit, level 3 the librarian. Hits are drawn on the floor, so enemies and warnings always sit on top.</p>
+<p>Level 1 changes the thrown book, level 2 the hit, level 3 the librarian. Hits are drawn on the floor, under enemies and warnings. Only a thin, hollow glint shows above the dark, and it adds light without covering anything.</p>
 ${looks.BUILDS.map((b) => `<h3>${NAME[b]}</h3><div class="g">${[1, 2, 3].map((l) => `<figure><canvas data-b="${b}" data-l="${l}"></canvas><figcaption>Level ${l}: ${LEVEL[l]}</figcaption></figure>`).join('')}</div>`).join('\n')}
 </main>
 <script type="module">${js}</script>
@@ -213,7 +217,7 @@ async function main() {
       const out = { today: { books100: ms(each(100, (i) => { g.save(); g.translate((i * 137) % 1300, (i * 71) % 600); g.rotate(i); for (const [f, x, y, w, h] of [['#3f7fd6', -7, -5, 14, 10], ['#f3ead2', -5, -4, 11, 8], ['#3f7fd6', -7, -5, 3, 10]]) { g.fillStyle = f; g.fillRect(x, y, w, h); } g.restore(); })) } };
       for (const b of K.BUILDS) {
         K.warmLooks(b, 3);
-        const books = each(100, (i) => K.drawLookBook(g, b, 3, (i * 137) % 1300, (i * 71) % 600, i, i * 0.1)), hits = each(K.HIT_CAP, (i) => K.drawLookHit(g, b, 3, i * 80, 200, i, 0.4)), marks = each(K.MARK_CAP, (i) => K.drawLookMark(g, b, 3, i * 50, 400, 0.2, i)), bolts = each(12, (i) => K.drawLookBolt(g, b, 3, i * 90, 100, i * 90 + 90, 180, 0.2, i));
+        const books = each(100, (i) => K.drawLookBook(g, b, 3, (i * 137) % 1300, (i * 71) % 600, i, i * 0.1)), hits = each(K.HIT_CAP, (i) => { K.drawLookHit(g, b, 3, i * 80, 200, i, 0.4); K.drawLookHitTop(g, b, 3, i * 80, 200, i, 0.4); }), marks = each(K.MARK_CAP, (i) => K.drawLookMark(g, b, 3, i * 50, 400, 0.2, i)), bolts = each(12, (i) => { K.drawLookBolt(g, b, 3, i * 90, 100, i * 90 + 90, 180, 0.2, i); K.drawLookBoltTop(g, b, 3, i * 90, 100, i * 90 + 90, 180, 0.2, i); });
         n = 0; books(); hits(); marks(); bolts(); out[b] = { drawImages: n, books100: ms(books), hits16: ms(hits), marks24: ms(marks), bolts12: ms(bolts) };
       }
       return out;

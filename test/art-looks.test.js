@@ -8,7 +8,7 @@ import { makeCourier, stepCourier, courierEvent, poseOf } from '../src/courier-m
 const made = [];
 function stubCtx() {
   const calls = { drawImage: 0, depth: 0, bad: [] };
-  const g = new Proxy({ globalAlpha: 1, calls }, {
+  const g = new Proxy({ globalAlpha: 1, globalCompositeOperation: 'source-over', calls }, {
     get(o, k) {
       if (k in o) return o[k];
       return (...a) => {
@@ -61,15 +61,15 @@ const poses = () => {
 const all = (g, b, l) => {
   for (const motion of [true, false]) {
     for (const a of [0, 1, -2.5]) L.drawLookBook(g, b, l, 10, 20, a, 1.3, motion);
-    for (const k of [0, 0.4, 0.99, 1]) { L.drawLookHit(g, b, l, 10, 20, 1, k, 24, motion); L.drawLookUnlock(g, l < 3 ? null : b, 10, 20, k, motion); }
+    for (const k of [0, 0.4, 0.99, 1]) { L.drawLookHit(g, b, l, 10, 20, 1, k, 24, motion); L.drawLookHitTop(g, b, l, 10, 20, 1, k, 24, motion); L.drawLookUnlock(g, l < 3 ? null : b, 10, 20, k, motion); }
   }
-  for (const k of [0, 0.5, 1]) for (const seed of [0, 1, 2, 3]) { L.drawLookMark(g, b, l, 1, 2, k, seed); for (const d of [0, 40, 100, 300]) L.drawLookBolt(g, b, l, 0, 0, d, 5, k, seed); }
+  for (const k of [0, 0.5, 1]) for (const seed of [0, 1, 2, 3]) { L.drawLookMark(g, b, l, 1, 2, k, seed); for (const d of [0, 40, 100, 300]) { L.drawLookBolt(g, b, l, 0, 0, d, 5, k, seed); L.drawLookBoltTop(g, b, l, 0, 0, d, 5, k, seed); } }
   for (const [pose, motion] of poses()) { L.drawLookCourierUnder(g, b, l, { x: 5, y: 5 }, pose, 1.3, 2, motion); L.drawLookCourierOver(g, b, l, { x: 5, y: 5 }, pose, 1.3, 2, motion); }
 };
 test('every draw function runs for every build, level and pose, and leaves the canvas as it found it', () => {
   for (const b of L.BUILDS) for (const l of [1, 2, 3]) {
     const g = stubCtx(); L.warmLooks(b, l); all(g, b, l);
-    assert.ok(g.calls.drawImage > 0); assert.equal(g.calls.depth, 0, `${b} ${l}: save / restore out of balance`); assert.deepEqual(g.calls.bad, []);
+    assert.ok(g.calls.drawImage > 0); assert.equal(g.calls.depth, 0, `${b} ${l}: save / restore out of balance`); assert.equal(g.globalCompositeOperation, 'source-over'); assert.deepEqual(g.calls.bad, []);
   }
   for (const c of made) { assert.equal(c.g.calls.depth, 0); assert.deepEqual(c.g.calls.bad, []); }
 });
@@ -80,7 +80,7 @@ test('nothing is drawn without a build or below its level', () => {
   const n = (f) => { const c = stubCtx(); f(c); return c.calls.drawImage; }, pose = poses()[0][0];
   for (const b of L.BUILDS) {
     assert.equal(n((c) => L.drawLookBook(c, b, 1, 0, 0, 0)), 1);
-    assert.equal(n((c) => { L.drawLookHit(c, b, 1, 0, 0, 0, 0.2); L.drawLookMark(c, b, 1, 0, 0, 0.2); L.drawLookBolt(c, b, 1, 0, 0, 90, 0, 0.2); }), 0);
+    assert.equal(n((c) => { L.drawLookHit(c, b, 1, 0, 0, 0, 0.2); L.drawLookHitTop(c, b, 1, 0, 0, 0, 0.2); L.drawLookMark(c, b, 1, 0, 0, 0.2); L.drawLookBolt(c, b, 1, 0, 0, 90, 0, 0.2); }), 0);
     assert.equal(n((c) => { L.drawLookCourierUnder(c, b, 2, { x: 0, y: 0 }, pose); L.drawLookCourierOver(c, b, 2, { x: 0, y: 0 }, pose); }), 0);
     assert.ok(n((c) => { L.drawLookCourierUnder(c, b, 3, { x: 0, y: 0 }, pose); L.drawLookCourierOver(c, b, 3, { x: 0, y: 0 }, pose); }) <= 7);
   }
@@ -88,16 +88,16 @@ test('nothing is drawn without a build or below its level', () => {
 
 test('warmLooks builds every sprite: none is made while drawing, and the count matches SPRITES', async () => {
   const F = await import('../src/art/looks.js'), { cacheGet } = await import('../src/toon.js');
-  const names = { ink: ['cloak', 'mantle', 'hood', 'drop'], zap: ['sash', 'glove', 'spark', 'arc', 'bolt'], crit: ['coat', 'trim', 'plume', 'quill'] };
+  const names = { ink: ['cloak', 'mantle', 'hood', 'drop'], zap: ['sash', 'glove', 'spark', 'arc', 'bolt', 'thin'], crit: ['coat', 'trim', 'plume', 'quill'] };
   for (const b of F.BUILDS) {
     F.warmLooks(b, 3); let n = 0;
     for (let f = 0; f < 9; f++) if (cacheGet(`lk|book|${b}|3|${f}`)) n++;
-    if (cacheGet(`lk|hit|${b}`)) n++;
+    if (cacheGet(`lk|hit|${b}`)) n++; if (cacheGet(`lk|glint|${b}`)) n++;
     for (let v = 0; v < 9; v++) if (cacheGet(`lk|mark|${b}|${v}`)) n++;
     for (const p of names[b]) { if (cacheGet(`lk|${p}`)) n++; for (let i = 0; i < 9; i++) { if (cacheGet(`lk|${p}|${i}`)) n++; for (let v = 0; v < 2; v++) if (cacheGet(`lk|${p}|${i}|${v}`)) n++; } }
     assert.equal(n, F.SPRITES[b], b);
     const before = made.length, g = stubCtx();
-    for (let a = 0; a < 6.3; a += 0.3) { const p = poseOf(makeCourier(), a, true); p.flash = false; F.drawLookCourierUnder(g, b, 3, { x: 0, y: 0 }, p, 1, a); F.drawLookCourierOver(g, b, 3, { x: 0, y: 0 }, p, 1, a); F.drawLookBook(g, b, 3, a, a, a, a); F.drawLookHit(g, b, 3, 0, 0, a, 0.3); F.drawLookUnlock(g, b, 0, 0, 0.3); F.drawLookMark(g, b, 3, 0, 0, 0, Math.round(a * 3)); F.drawLookBolt(g, b, 3, 0, 0, a * 30, 0, 0, Math.round(a * 3)); }
+    for (let a = 0; a < 6.3; a += 0.3) { const p = poseOf(makeCourier(), a, true); p.flash = false; F.drawLookCourierUnder(g, b, 3, { x: 0, y: 0 }, p, 1, a); F.drawLookCourierOver(g, b, 3, { x: 0, y: 0 }, p, 1, a); F.drawLookBook(g, b, 3, a, a, a, a); F.drawLookHit(g, b, 3, 0, 0, a, 0.3); F.drawLookHitTop(g, b, 3, 0, 0, a, 0.3); F.drawLookBoltTop(g, b, 3, 0, 0, a * 30, 0, 0, Math.round(a * 3)); F.drawLookUnlock(g, b, 0, 0, 0.3); F.drawLookMark(g, b, 3, 0, 0, 0, Math.round(a * 3)); F.drawLookBolt(g, b, 3, 0, 0, a * 30, 0, 0, Math.round(a * 3)); }
     assert.equal(made.length, before, `${b}: a sprite was built mid-frame`);
   }
 });
