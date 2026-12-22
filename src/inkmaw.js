@@ -130,7 +130,7 @@ function beach(e, env, ev) {
     if (dry(x, y) && Math.hypot(x - p.x, y - p.y) > 90) at = { x, y };
   }
   if (!at) return false;
-  e.x = at.x; e.y = at.y; e.tell = null; e.base = e.tail = null; e.targets = []; e.facing = Math.atan2(p.y - e.y, p.x - e.x);
+  e.x = at.x; e.y = at.y; e.tell = e.spot = null; e.base = e.tail = null; e.targets = []; e.facing = Math.atan2(p.y - e.y, p.x - e.x);
   e.stuckCd = INKMAW.stuck + INKMAW.stuckAgain;
   enter(e, 'stuck', ev, INKMAW.stuck);
   ev.push({ type: 'stuck', x: e.x, y: e.y });
