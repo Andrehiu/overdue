@@ -8,7 +8,7 @@ import { body, pose } from './common.js';
 /** Rule state -> art state. The boss's 'warn' and 'attack' go by his attack, see BOSS_MAP. */
 export const MAP = {
   snapdragon: { idle: 'idle', warn: 'warn', bite: 'bite', stuck: 'stuck', recover: 'idle' },
-  puff: { drift: 'idle', popped: 'cloud' },
+  puff: { drift: 'idle', warn: 'warn', popped: 'cloud' },
   hog: { walk: 'walk', curl: 'curl', roll: 'roll', dizzy: 'dizzy' },
   mantis: { flat: 'hidden', unfold: 'unfold', strike: 'strike', fold: 'idle' },
   perennial: { bloom: 'bloom', idle: 'idle', warn: null, attack: null, rest: 'idle', wither: 'wilt', regrow: 'exposed', dead: 'defeated' },
@@ -17,7 +17,7 @@ export const BOSS_MAP = { lash: ['warnLash', 'lash'], seeds: ['warnRoots', 'root
 /** Art states the rules never reach, and why. */
 export const ART_ONLY = {
   snapdragon: ['hit', 'defeated'], hog: ['hit', 'defeated'], mantis: ['hit', 'defeated'],   // the game's: fit/common.js override()
-  puff: ['warn', 'hit', 'defeated'],         // the puff pops at a touch, without a warning
+  puff: ['hit', 'defeated'],                 // beaten, it bursts into its cloud instead
   perennial: ['bud', 'regrow', 'hit'],       // its roots are bare for the whole time it grows back, so it is drawn 'exposed'
 };
 /** Vine state (its number in vines.js) -> art step. Budding is the art's thick vine past CLOSING; resting is bare floor. */

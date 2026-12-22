@@ -51,7 +51,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/chapters.js` | 18 | What a book's chapters (wings) are made of, by book id. Pure data (no imports), read through chapterFor(wing) in story.js. |
 | `src/clockwork-enemies.js` | 458 | The Clockwork Archive's monsters (book 6): Tick, Card Shark, Qwerty Crab, Cuckoo and the boss, The Grandfather. |
 | `src/companions.js` | 80 | What fights beside you: the orbiting books and the Library Cat. Moved out of main.js unchanged. |
-| `src/conservatory-enemies.js` | 411 | The Overgrown Conservatory's monsters and boss (book 5). Pure rules (no DOM), unit-tested in test/conservatory-enemies.test.js. |
+| `src/conservatory-enemies.js` | 419 | The Overgrown Conservatory's monsters and boss (book 5). Pure rules (no DOM), unit-tested in test/conservatory-enemies.test.js. |
 | `src/courier-art.js` | 139 | The Book Courier as a paper puppet (v1.31.0, Cast redesign R1). Replaces the single cached sprite of v1.26.0. |
 | `src/courier-motion.js` | 153 | Courier motion, "Punchy" preset (v1.31.0). Pure maths, no DOM, unit-tested (test/courier-motion.test.js): springs, pose timelines, |
 | `src/courier.js` | 17 | The Book Courier (v1.26.0): the pure rules behind the new player sprite and HUD hearts. No DOM, unit-tested. |
@@ -80,8 +80,8 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/mechanic-harbour.js` | 30 | Wing 15's harbour as a mechanic (src/mechanics.js): the Harbourmaster's tells, under the pages and the lights. The boss itself is in src/bosses.js. |
 | `src/mechanic-quiet-one.js` | 210 | Book 3, The Horror: The Quiet One and the floor monsters as a mechanic (src/mechanics.js). The rules are in src/quiet-one.js and |
 | `src/mechanic-tide.js` | 56 | Wing 17's rising tide as a mechanic (src/mechanics.js). The rules (when, where, how slow) are in src/tide.js. |
-| `src/mechanic-vines.js` | 122 | Book 5, The Overgrown Conservatory as a mechanic (src/mechanics.js): the vines here, the four monsters below them. |
-| `src/mechanics.js` | 28 | A book's mechanic: one small set of hooks, all optional. No DOM, no game state. |
+| `src/mechanic-vines.js` | 246 | Book 5, The Overgrown Conservatory as a mechanic (src/mechanics.js): the vines here, the four monsters below them. |
+| `src/mechanics.js` | 29 | A book's mechanic: one small set of hooks, all optional. No DOM, no game state. |
 | `src/meta.js` | 146 | Late fees: permanent progression between runs. Pure module (no DOM) so it is unit-tested. |
 | `src/monsters.js` | 20 | The monster and boss tables: what a type does each step and how it is drawn. No DOM, no game state. |
 | `src/mort.js` | 145 | Mort Script, the boss of chapter 5 of The Horror: rules only. Pure (no DOM), unit-tested in test/mort.test.js and test/mort-dodge.test.js. |
@@ -95,7 +95,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/perfmath.js` | 22 | Phone performance meter maths (v1.28.2, ?perf=1). Pure (no DOM), unit-tested in test/perfmath.test.js. |
 | `src/props.js` | 61 | Floor props (v1.26.0): a few dark, desaturated book piles, carts and chairs baked into the cached background. |
 | `src/quiet-one.js` | 342 | The Quiet One (book 3, The Horror): a former librarian with no mouth who hunts by sound and can't be killed. |
-| `src/render.js` | 1076 | Rendering: the background, lighting, every draw* function, the HUD and touch controls. Reads state.js; changes nothing in the game. |
+| `src/render.js` | 1077 | Rendering: the background, lighting, every draw* function, the HUD and touch controls. Reads state.js; changes nothing in the game. |
 | `src/room-events.js` | 106 | Room events (v1.29.0): Late return (a thief runs off with a book) and Book drop (grab golden books). Rules in src/events.js. |
 | `src/runlog.js` | 108 | Run log (v1.14.0): one compact record per finished run, kept on this phone, plus the "Share stats" code. |
 | `src/screens.js` | 561 | DOM screens: menus, settings, Renovations shop, story map, backup codes, leaderboard, game over. |
@@ -152,7 +152,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/clockwork-enemies.test.js` | 244 | The Clockwork Archive's monsters and boss: every state change, fairness. Simulated players: clockwork-sim-*.test.js. |
 | `test/clockwork-sim-fights.test.js` | 23 | Simulated players against each Clockwork monster. npm test runs a short sample; CLOCK_SIM=100 runs the full table. |
 | `test/clockwork-sim-throws.test.js` | 21 | Simulated auto-throws on turning gears. npm test runs a short sample; CLOCK_SIM=100 runs the full table. |
-| `test/conservatory-enemies.test.js` | 157 | The Conservatory's monsters and boss (book 5): pure rules, no DOM. |
+| `test/conservatory-enemies.test.js` | 170 | The Conservatory's monsters and boss (book 5): pure rules, no DOM. |
 | `test/conservatory-rooms.test.js` | 41 | Book 5 in its own rooms: every chapter and room of the Conservatory, 5 seeds each (225 rooms), at top noise, on a landscape phone |
 | `test/conservatory-sim.test.js` | 235 | A simulated player with auto-throw (it never aims at vines) in Conservatory rooms: are vines ever in the way of finishing? |
 | `test/courier-motion.test.js` | 146 | Courier motion (v1.31.0, Punchy): springs, pose timelines, squash, particles and the motion-off path. Pure maths, no canvas. |
@@ -299,7 +299,7 @@ updateOrbiters:11 · updateCats:35 · catLand:62
 
 ## src/conservatory-enemies.js
 
-PLANTS:24 · BOSS_ATTACKS:41 · dist:43 · toward:44 · inLine:47 · fits:53 · clearOfEntrances:56 · enter:58 · tick:62 · done:63 · walk:66 · newSnapdragon:80 · placeSnapdragon:86 · stepSnapdragon:99 · newPuff:122 · popPuff:128 · stepPuff:137 · addCloud:151 · newSneeze:156 · stepClouds:159 · scatterAngle:179 · newHog:183 · rollMove:187 · stepHog:207 · newMantis:238 · placeMantis:244 · stepMantis:253 · newPerennial:284 · HURTABLE:301 · perennialTargets:303 · hurtPerennial:309 · hurtRoot:321 · finish:335 · bloom:342 · aim:351 · strikes:367 · stepPerennial:375
+PLANTS:24 · BOSS_ATTACKS:41 · dist:43 · toward:44 · inLine:47 · fits:53 · clearOfEntrances:56 · enter:58 · tick:62 · done:63 · walk:66 · newSnapdragon:80 · placeSnapdragon:86 · stepSnapdragon:99 · newPuff:122 · popPuff:128 · stepPuff:137 · addCloud:158 · newSneeze:163 · stepClouds:166 · scatterAngle:187 · newHog:191 · rollMove:195 · stepHog:215 · newMantis:246 · placeMantis:252 · stepMantis:261 · newPerennial:292 · HURTABLE:309 · perennialTargets:311 · hurtPerennial:317 · hurtRoot:329 · finish:343 · bloom:350 · aim:359 · strikes:375 · stepPerennial:383
 
 ## src/courier-art.js
 
@@ -425,11 +425,11 @@ buildTideLayers:11 · drawTide:28
 
 ## src/mechanic-vines.js
 
-roomSeed:18 · env2:19 · artEnv:20 · rebuild:23 · handle:26 · vineEnv:35 · cutting:42 · swing:57 · stepVines:66 · headStart:79 · newRoom:84 · drawFloor:91 · drawTells:92 · paintFloor:94 · vineRoom:121
+roomSeed:24 · env2:25 · artEnv:26 · solid:29 · plantEnv:31 · lieEnv:34 · KIND:36 · rules:44 · stepPlant:58 · popCloud:90 · placeAmbushers:98 · stepPlants:108 · drawCorpses:115 · rebuild:124 · handle:127 · vineEnv:136 · cutting:143 · swing:158 · stepVines:167 · headStart:181 · newRoom:186 · drawFloor:194 · drawOver:200 · drawLit:201 · drawAbove:206 · paintFloor:208 · vineRoom:245
 
 ## src/mechanics.js
 
-MECHANICS:21 · addMechanic:22 · setMechanic:27
+MECHANICS:22 · addMechanic:23 · setMechanic:28
 
 ## src/meta.js
 
@@ -487,9 +487,9 @@ QUIET:15 · SOUND:47 · QUIET_STATES:50 · MOVING:51 · noiseTier:53 · BODY:56 
 
 - **Background and lighting** (29–371): buildBackground:34 · drawSconce:140 · drawBracket:159 · drawFlagstones:175 · drawMast:193 · drawDeck:205 · drawHullRail:222 · drawWater:236 · waterTile:248 · drawWaterLive:249 · lampPositions:288 · lampList:295 · resetLights:297 · lightSprite:308 · glowCache:314 · glowSprite:315 · renderLights:325
 - **The frame: render() draws one frame, then the things it draws** (372–373): 
-- **The floor is baked at 2x (bg). Rescaling it to the screen every frame costs more than copying it, so a copy at the canvas's own** (374–780): fittedBg:379 · render:390 · drawThrownBook:469 · drawCat:498 · drawBook:513 · drawDashTrail:522 · drawMotes:535 · drawPlayer:550 · rim:572 · artEnv:578 · drawEnemy:579 · drawBossFrame:586 · drawTells:599 · drawBoss:603 · TETHER_DASH:637 · drawTether:639 · drawPuddle:651 · drawStamp:658 · drawTelegraph:667 · drawEvent:676 · drawPickup:710 · hazardSprite:724 · drawHazards:732 · drawRing:749 · drawParticles:756 · drawParticleList:760 · drawCoin:774
-- **HUD, touch controls and text** (781–1003): FONT:784 · txt:785 · safeLeftHud:794 · heartScale:805 · bossStripX0:808 · drawHUD:810 · noiseMeterShown:894 · drawNoise:897 · drawSurviveTimer:910 · drawGuidePrompt:927 · cooldown:940 · btnCache:956 · setTouchButton:957 · drawCrosshair:969 · drawStick:978 · aimStickShown:986 · drawAimStick:991
-- **Status marks and hit feedback (their state lives in state.js; main.js updates it)** (1004–1076): statusSprites:1007 · statusSprite:1009 · drawStatus:1028 · drawZaps:1049 · drawHitFx:1061
+- **The floor is baked at 2x (bg). Rescaling it to the screen every frame costs more than copying it, so a copy at the canvas's own** (374–781): fittedBg:379 · render:390 · drawThrownBook:470 · drawCat:499 · drawBook:514 · drawDashTrail:523 · drawMotes:536 · drawPlayer:551 · rim:573 · artEnv:579 · drawEnemy:580 · drawBossFrame:587 · drawTells:600 · drawBoss:604 · TETHER_DASH:638 · drawTether:640 · drawPuddle:652 · drawStamp:659 · drawTelegraph:668 · drawEvent:677 · drawPickup:711 · hazardSprite:725 · drawHazards:733 · drawRing:750 · drawParticles:757 · drawParticleList:761 · drawCoin:775
+- **HUD, touch controls and text** (782–1004): FONT:785 · txt:786 · safeLeftHud:795 · heartScale:806 · bossStripX0:809 · drawHUD:811 · noiseMeterShown:895 · drawNoise:898 · drawSurviveTimer:911 · drawGuidePrompt:928 · cooldown:941 · btnCache:957 · setTouchButton:958 · drawCrosshair:970 · drawStick:979 · aimStickShown:987 · drawAimStick:992
+- **Status marks and hit feedback (their state lives in state.js; main.js updates it)** (1005–1077): statusSprites:1008 · statusSprite:1010 · drawStatus:1029 · drawZaps:1050 · drawHitFx:1062
 
 ## src/room-events.js
 
@@ -920,11 +920,12 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 - 23: snapdragon: warns 0.6 s or more, bites along a line, is stuck and open, and never moves
 - 36: ambushers are placed away from the start and doors; a snapdragon beside what it guards
 - 48: puff: drifts harmlessly, pops once when touched or beaten, and its cloud makes throws scatter for about 2 s
-- 72: hedge hog: curls 0.6 s or more, rolls, bounces up to its limit, knocks friends, breaks vines, ends dizzy
+- 72: hedge hog: curls 0.6 s or more, rolls one straight leg, knocks friends, breaks vines, ends dizzy
 - 92: mantiscript: lies flat with a tell, unfolds 0.6 s or more, strikes, folds, and never creeps into the start or a door
 - 114: perennial: three lives, one attack each, warnings 0.6 s or more, thicker vines each time
 - 132: perennial: cut roots weaken the next life; cutting them all after the third ends it
 - 147: perennial: beatable without touching a root, after one small last bloom
+- 158: puff: it swells for 0.4 s before it bursts, and whoever reacts 0.4 s late still walks out of the cloud
 
 ## test/conservatory-rooms.test.js
 
@@ -1085,7 +1086,7 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 
 - 19: every rule state has an art state, and every art state is used or listed as the game\
 - 37: snapdragon and mantiscript: the red lane is where the bite lands, and the jaws arrive with it
-- 46: hedge hog: the lane is its first straight roll, up to the shelf
+- 46: hedge hog: the lane is its whole roll, one straight leg up to the shelf
 - 53: the pollen cloud: the rim is where sneezing starts, from its first moment to its last
 - 58: the Perennial: lash, seeds and thorns are drawn where they hit, in the warning and while they last
 - 69: the boss\

@@ -432,6 +432,7 @@ export function render() {
 
   if (settings.lights) renderLights();
   drawLooksTop(ctx);
+  mech.drawLit?.(ctx);   // after the lights, under every warning (the Conservatory's vine edges)
   if (tells) drawTells();   // after the lights, so a tell reads in the dark
   mech.drawAbove?.(ctx);
   if (player.trail.length) drawDashTrail();

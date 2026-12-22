@@ -69,7 +69,7 @@ test('puff: drifts harmlessly, pops once when touched or beaten, and its cloud m
   assert.ok(starts >= 2 && longest <= 2.05 && sneezing / 30 < 0.6, `${starts} ${longest} ${sneezing}`);
 });
 
-test('hedge hog: curls 0.6 s or more, rolls, bounces up to its limit, knocks friends, breaks vines, ends dizzy', () => {
+test('hedge hog: curls 0.6 s or more, rolls one straight leg, knocks friends, breaks vines, ends dizzy', () => {
   const env = world({ player: { x: 600, y: 270, r: 11 }, friends: [{ id: 'f', x: 520, y: 272, r: 11 }] });
   const m = E.newHog(440, 270);
   const ev = run(E.stepHog, m, 6, env, () => {
@@ -81,12 +81,12 @@ test('hedge hog: curls 0.6 s or more, rolls, bounces up to its limit, knocks fri
   assert.equal(ev.filter((e) => e.type === 'knock' && e.at < 3.5).length, 1);
   assert.equal(ev.filter((e) => e.type === 'hit' && e.at < 3.5).length, 1);
   assert.ok(ev.some((e) => e.type === 'crush'));
-  // shelves turn it round
+  // a shelf ends the roll: nothing it does is ever unwarned
   const boxed = world({ free: (x, y) => x > 300 && x < 660 && y > 150 && y < 390, player: { x: 600, y: 270, r: 11 } });
   const n = E.newHog(440, 270);
-  let flips = 0, last = 0;
-  run(E.stepHog, n, 4, boxed, () => { if (n.state === 'roll') { if (last && Math.sign(n.vx) !== last) flips++; last = Math.sign(n.vx); assert.ok(n.x > 300 && n.x < 660); } });
-  assert.ok(flips >= 1);
+  let away = 0;
+  const two = run(E.stepHog, n, 4, boxed, () => { if (n.state === 'roll') { if (n.vx < 0) away++; assert.ok(n.x > 300 && n.x < 660); } });
+  assert.ok(away === 0 && gap(two, 'roll', 'dizzy') < 1.2, 'it stops dizzy at the shelf instead of bouncing back');
 });
 
 test('mantiscript: lies flat with a tell, unfolds 0.6 s or more, strikes, folds, and never creeps into the start or a door', () => {
@@ -153,4 +153,17 @@ test('perennial: beatable without touching a root, after one small last bloom', 
   }
   assert.ok(b.dead);
   assert.deepEqual(deaths, [100, 100, 100, 25]);
+});
+
+test('puff: it swells for 0.4 s before it bursts, and whoever reacts 0.4 s late still walks out of the cloud', () => {
+  const env = world({ player: { x: 300, y: 270, r: 11 } }), p = env.player, m = E.newPuff(320, 270), clouds = [], sneeze = E.newSneeze();
+  const ev = [];
+  let t = 0, warned = -1, popped = -1;
+  for (; t < 3; t += DT) {
+    if (warned >= 0 && t - warned >= 0.4) p.x -= 190 * DT;   // walking away, after reacting
+    for (const e of E.stepPuff(m, DT, env)) { ev.push(e); if (e.type === 'warn') warned = t; if (e.type === 'pop') { popped = t; E.addCloud(clouds, e); } }
+    for (const e of E.stepClouds(clouds, sneeze, DT, env)) ev.push(e);
+  }
+  assert.ok(warned >= 0 && popped - warned >= 0.4 - 1e-6 && ev.filter((e) => e.type === 'pop').length === 1);
+  assert.ok(!ev.some((e) => e.type === 'sneeze'), 'out of it in time');
 });

@@ -3,9 +3,9 @@
 //
 // STATES (every one has progress k 0..1 = t / dur; k stays 0 where dur is 0):
 //   Snapdragon    idle -> warn -> bite -> stuck (open) -> recover -> idle            fields: angle, reach, width
-//   Pollen Puff   drift -> popped (remove it)                                        fields: r, cloudR
+//   Pollen Puff   drift -> warn (touched: it swells and stops) -> popped (remove it); its cloud spreads from nothing                                        fields: r, cloudR
 //     cloud       {x, y, r, t, dur, k}                                               sneeze {left, k}: > 0 = throws scatter
-//   Hedge Hog     walk -> curl -> roll -> dizzy (open) -> walk                       fields: angle, r, bounces
+//   Hedge Hog     walk -> curl -> roll (one straight leg: it ends at the first wall) -> dizzy (open) -> walk                       fields: angle, r, bounces
 //   Mantiscript   flat (twitch 0..1 is the tell) -> unfold -> strike -> fold -> flat fields: angle, reach, width, twitch
 //   The Perennial bloom -> idle -> warn -> attack -> rest -> idle ... -> wither -> regrow (roots exposed) -> bloom | dead
 //                 fields: life 1..3, attack 'lash' | 'seeds' | 'thorns', hazard, roots [{x, y, r, hp, cut}], thick (for the vines)
@@ -25,8 +25,8 @@ export const PLANTS = {
   hitShare: 0.8,               // share of the player's radius that must be inside an attack
   safe: 220, doorClear: 130,   // no ambush placed or creeping closer than this to the room's start / a door
   snapdragon: { r: 15, reach: 110, width: 26, warn: 0.7, bite: 0.2, stuck: 1.6, recover: 0.6, closed: 0.35, guardNear: 40, guardFar: 95 },
-  puff: { r: 12, speed: 34, wobble: 1.1, cloudR: 55, cloud: 2.5, maxClouds: 4, sneeze: 2, immune: 2, scatter: 0.6 },
-  hog: { r: 15, walk: 55, roll: 280, trigger: 260, curl: 0.7, maxRoll: 2.4, maxBounces: 3, dizzy: 1.8, cooldown: 1.5, curled: 0.5, rolling: 0.35, knock: 320 },
+  puff: { r: 12, speed: 34, wobble: 1.1, warn: 0.4, spread: 0.45, cloudR: 55, cloud: 2.5, maxClouds: 4, sneeze: 2, immune: 2, scatter: 0.6 },
+  hog: { r: 15, walk: 55, roll: 280, trigger: 260, curl: 0.7, maxRoll: 2.4, maxBounces: 0, dizzy: 1.8, cooldown: 1.5, curled: 0.5, rolling: 0.35, knock: 320 },
   mantis: { r: 14, reach: 80, width: 30, trigger: 72, creep: 28, lie: 1, unfold: 0.65, strike: 0.2, fold: 0.7, flat: 0.5, twitchEvery: 2.4, twitch: 0.45 },
   boss: {
     r: 34, lives: 3, bloom: 1.2, idle: 1.4, rest: 1, wither: 1.2, regrow: 6, lastRegrow: 9,
@@ -138,18 +138,25 @@ export function stepPuff(m, dt, env) {
   const ev = [], c = PLANTS.puff, p = env.player;
   if (m.dead) return ev;
   tick(m, dt);
+  if (m.state === 'warn') {
+    if (done(m)) ev.push(...popPuff(m));
+    return ev;
+  }
   m.phase += dt;
   const a = toward(m, p) + Math.sin(m.phase * 1.7) * c.wobble, nx = m.x + Math.cos(a) * c.speed * dt, ny = m.y + Math.sin(a) * c.speed * dt;
   if (fits(env, nx, m.y, m.r)) m.x = nx;
   if (fits(env, m.x, ny, m.r)) m.y = ny;
   m.angle = a;
-  if (dist(m, p) <= m.r + p.r) ev.push(...popPuff(m));
+  if (dist(m, p) <= m.r + p.r) {
+    enter(m, 'warn', c.warn, ev);
+    ev.push({ type: 'warn', x: m.x, y: m.y, r: m.cloudR, time: c.warn });
+  }
   return ev;
 }
 
 /** Add the cloud of a 'pop' event; the oldest goes once there are too many. */
 export function addCloud(clouds, pop) {
-  clouds.push({ x: pop.x, y: pop.y, r: pop.r, t: 0, dur: pop.dur, k: 0 });
+  clouds.push({ x: pop.x, y: pop.y, r: 1, full: pop.r, t: 0, dur: pop.dur, k: 0 });
   if (clouds.length > PLANTS.puff.maxClouds) clouds.shift();
 }
 
@@ -161,6 +168,7 @@ export function stepClouds(clouds, sneeze, dt, env) {
   for (let i = clouds.length - 1; i >= 0; i--) {
     const cl = clouds[i];
     cl.t += dt; cl.k = Math.min(1, cl.t / cl.dur);
+    if (cl.full) cl.r = Math.max(1, cl.full * Math.min(1, cl.t / c.spread));   // it spreads, so whoever saw the puff swell can walk out of it
     if (cl.t >= cl.dur) clouds.splice(i, 1);
   }
   if (sneeze.left > 0) {

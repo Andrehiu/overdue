@@ -1,15 +1,21 @@
 // Book 5, The Overgrown Conservatory as a mechanic (src/mechanics.js): the vines here, the four monsters below them.
 // Rules: src/vines.js and src/conservatory-enemies.js. Art: src/art/conservatory.js, joined only through src/fit/conservatory.js.
-import { W, H, CELL, COLS, ROWS } from './arena.js';
+import { W, H, CELL, COLS, ROWS, isSolidPx } from './arena.js';
+import { PLANTS, stepSnapdragon, stepPuff, stepHog, stepMantis, popPuff, addCloud, stepClouds, newSneeze, scatterAngle,
+  newSnapdragon, newPuff, newHog, newMantis, placeSnapdragon, placeMantis } from './conservatory-enemies.js';
 import { newVines, step as vineStep, cut, forget, crush, blockedRects, blockedShare } from './vines.js';
-import { vineView, fitVines, vineCut } from './fit/conservatory.js';
+import { vineView, fitVines, vineCut, fitSnap, fitPuff, fitCloud, fitBurst, fitSneeze, fitHog, fitMantis } from './fit/conservatory.js';
+import { figure, override } from './fit/common.js';
 import * as ART from './art/conservatory.js';
 import { game, player, arena, stats, enemies, books, cats, pickups, telegraphs, settings, sound, wingDef, isNoisy, tipSeen, markTip, orbiterPositions } from './state.js';
 import { isStatusSource } from './status.js';
-import { hashString } from './util.js';
+import { Rng, hashString } from './util.js';
 import { addMechanic } from './mechanics.js';
-import { resetFlow } from './nav.js';
+import { addMonster } from './monsters.js';
+import { resetFlow, seek } from './nav.js';
 import { toast } from './screens.js';
+import { floatText, burst } from './effects.js';
+import { sim } from './sim.js';
 
 export const VINE_TIP = 'Your books cut the vines. Loud makes them grow.';
 const ORBIT_CUT = 9, CAT_CUT = 12, PICKUP_CLEAR = 14;   // px
@@ -19,6 +25,101 @@ const roomSeed = (tag) => hashString(`${tag}:${game.seed}:${game.wingN}:${game.w
 const env2 = { time: 0, motion: true, look: player };
 const artEnv = () => { env2.time = game.time; env2.motion = settings.motion; return env2; };
 
+// ---------------------------------------------------------------- the four monsters
+const solid = (x, y) => x < 0 || y < 0 || x >= W || y >= H || isSolidPx(arena.solid, x, y);
+/** The rules' view of the room. free: shelves and walls only (a puff drifts over vines, a rolling hog breaks them). */
+const plantEnv = { player, W, H, free: (x, y) => !solid(x, y), friends: [],
+  path: (x, y) => { const s = seek({ x, y }); return { x: s.x, y: s.y }; } };
+/** Where an ambusher may lie: open floor, not on a closed cell, away from where you came in. */
+const lieEnv = () => ({ W, H, free: (x, y) => !solid(x, y) && !R.v.blocked[((y / CELL) | 0) * COLS + ((x / CELL) | 0)], start: { x: W / 2, y: H / 2 }, guards: pickups });
+
+const KIND = {
+  snapdragon: { make: newSnapdragon, step: stepSnapdragon, fit: fitSnap, draw: ART.drawSnap, tell: ART.drawSnapTell, place: placeSnapdragon },
+  puff: { make: newPuff, step: stepPuff, fit: fitPuff, draw: ART.drawPuff, tell: ART.drawPuffTell },
+  hog: { make: newHog, step: stepHog, fit: (m, f, p) => fitHog(m, f, p, plantEnv), draw: ART.drawHog, tell: ART.drawHogTell },
+  mantis: { make: newMantis, step: stepMantis, fit: fitMantis, draw: ART.drawMantis, tell: ART.drawMantisTell, place: placeMantis },
+};
+
+/** The rule object rides on the enemy as e.w: the game owns x, y and hp; the rules own states and timers. */
+function rules(e) {
+  if (!e.w) {
+    e.w = KIND[e.type].make(e.x, e.y, R ? R.seq : 0);
+    e.fig = figure(R ? R.seq++ : 0);
+    e.clamp = (dmg) => dmg * e.w.damageMult;   // curled up, lying flat or closed: books do less
+    if (e.type === 'snapdragon') e.anchor = { x: e.x, y: e.y };
+    if (e.type === 'puff') e.float = true;   // it drifts over the vines
+    if (e.type !== 'hog') e.cr = -100;   // only their attack hurts
+  }
+  e.w.x = e.x; e.w.y = e.y; e.w.r = e.r; e.w.flash = e.flash > 0;
+  return e.w;
+}
+
+/** One monster, one step: m = the velocity the game should give it. */
+function stepPlant(e, dt, m) {
+  const w = rules(e), was = w.state, pace = e.speed / (e.type === 'snapdragon' ? 1 : e.type === 'puff' ? PLANTS.puff.speed : e.type === 'hog' ? PLANTS.hog.walk : PLANTS.mantis.creep);
+  if (e.type === 'hog') {
+    plantEnv.friends.length = 0;
+    enemies.forEach((o, id) => { if (o !== e && !o.dead && o.type !== 'hog' && o.type !== 'snapdragon' && o.type !== 'boss') plantEnv.friends.push({ id, x: o.x, y: o.y, r: o.r }); });
+  }
+  const events = KIND[e.type].step(w, dt, plantEnv);
+  for (const v of events) {
+    if (v.type === 'hit') sim.hurtPlayer(w.x, w.y, v.by, !!e.elite);
+    else if (v.type === 'warn') sound.play('spawn');
+    else if (v.type === 'pop') { popCloud(v); e.dead = true; }
+    else if (v.type === 'crush') handle(crush(R.v, v.x, v.y, v.r), w.angle);
+    else if (v.type === 'knock') { const o = enemies[v.id]; if (o) { o.vx += v.dx * v.force; o.vy += v.dy * v.force; } }
+  }
+  if (e.type === 'snapdragon') return;
+  if (e.type === 'hog') {
+    e.cr = w.state === 'walk' ? undefined : -100;
+    if (w.state === 'roll' || was === 'roll') { e.x = w.x; e.y = w.y; e.vx = e.vy = 0; return; }   // exactly along the lane it showed
+  }
+  m.x = ((w.x - e.x) / dt) * pace; m.y = ((w.y - e.y) / dt) * pace;
+}
+
+for (const type of Object.keys(KIND)) {
+  const K = KIND[type];
+  const pose = (e) => { const f = K.fit(rules(e), e.fig, player); f.x = e.x; f.y = e.y; f.r = e.r; f.flash = e.flash > 0; return f; };
+  addMonster(type, {
+    step(e, dt, m) { if (R && dt > 0) stepPlant(e, dt, m); },
+    draw(ctx, e) { if (e.w) K.draw(ctx, pose(e), artEnv()); },
+    tell(ctx, e) { if (e.w) K.tell(ctx, pose(e), artEnv()); },
+  });
+}
+
+function popCloud(pop) {
+  addCloud(R.clouds, pop);
+  const c = R.clouds[R.clouds.length - 1];
+  c.fig = {}; c.burst = figure();
+  sound.play('shoot');
+}
+
+/** Ambushers appear where they can lie in wait, not at the room's edge: their arrival marker moves there first. */
+function placeAmbushers() {
+  for (const t of telegraphs) {
+    const K = KIND[t.type];
+    if (!K?.place || t.placed) continue;
+    t.placed = true;
+    const spot = K.place(hashString(`lie:${game.seed}:${game.wingN}:${game.wave}:${R.seq++}`), lieEnv());
+    if (spot) { t.x = spot.x; t.y = spot.y; }
+  }
+}
+
+function stepPlants(dt) {
+  placeAmbushers();
+  for (const e of enemies) if (e.anchor) { e.x = e.anchor.x; e.y = e.anchor.y; e.vx = e.vy = 0; }   // rooted: nothing moves it
+  for (const e of stepClouds(R.clouds, R.sneeze, dt, plantEnv)) if (e.type === 'sneeze') { sound.play('ping'); floatText(player.x, player.y - 30, 'SNEEZE!', '#ffe9a8', 14, 0.8); }
+  for (const c of R.clouds) { fitCloud(c, c.fig, player); fitBurst(c, c.burst); }
+}
+
+function drawCorpses(ctx) {
+  for (let i = R.corpses.length - 1; i >= 0; i--) {
+    const c = R.corpses[i], age = game.time - c.at;
+    if (age > 0.5) R.corpses.splice(i, 1); else c.draw(ctx, override(c.fig, 'defeated', age, 0.5), artEnv());
+  }
+}
+
+// ---------------------------------------------------------------- the vines
 /** The vines changed shape: walkers' walls and paths follow at once. */
 function rebuild() { arena.wrects = arena.rects.concat(blockedRects(R.v)); resetFlow(); }
 
@@ -71,6 +172,7 @@ function stepVines(dt) {
   handle(vineStep(R.v, dt, vineEnv()));
   R.noises.length = 0;
   fitVines(R.v, R.view, dt, isNoisy() ? game.noise.n : 0, isNoisy());
+  stepPlants(dt);
   R.tipT -= dt;
   if (R.tipT <= 0 && !tipSeen('vines-tip')) { markTip('vines-tip'); toast(VINE_TIP, 4200, true); }
 }
@@ -85,11 +187,23 @@ function newRoom() {
   const opts = wingDef().vines || {}, room = { cols: COLS, rows: ROWS, cell: CELL, solid: arena.solid, walk: arena.walk || arena.solid };
   const v = newVines(roomSeed('vines'), room, opts);
   return { v, view: vineView(v), art: ART.makeVines({ w: W, h: H, cell: CELL, cols: COLS, rows: ROWS, solid: arena.solid }),
-    keep: [], noises: [], last: new Map(), dashing: false, cutT: 0, cuts: 0, tipT: 1.2 };
+    keep: [], noises: [], last: new Map(), dashing: false, cutT: 0, cuts: 0, tipT: 1.2,
+    seq: 1, clouds: [], sneeze: newSneeze(), sneezeFig: {}, corpses: [], rng: new Rng(roomSeed('sneeze')) };
 }
 
-function drawFloor(ctx) { if (R) ART.drawVines(ctx, R.art, R.view, artEnv()); }
-function drawTells(ctx) { if (R) ART.drawVinesTell(ctx, R.art, R.view, artEnv()); }
+function drawFloor(ctx) {
+  if (!R) return;
+  for (const c of R.clouds) ART.drawPollen(ctx, c.fig, artEnv());
+  ART.drawVines(ctx, R.art, R.view, artEnv());
+  drawCorpses(ctx);
+}
+function drawOver(ctx) { if (R) for (const c of R.clouds) if (c.t < 0.3) ART.drawPuff(ctx, c.burst, artEnv()); }
+function drawLit(ctx) {
+  if (!R) return;
+  for (const c of R.clouds) ART.drawPollenTell(ctx, c.fig, artEnv());
+  ART.drawVinesTell(ctx, R.art, R.view, artEnv());
+}
+function drawAbove(ctx) { if (R && R.sneeze.left > 0) ART.drawSneeze(ctx, fitSneeze(R.sneeze, player, player.aim, R.sneezeFig), artEnv()); }
 
 function paintFloor(g) {
   ART.paintFloor(g, W, H, (roomSeed('floor') % 97) + 1);
@@ -106,12 +220,22 @@ addMechanic('vines', {
   step(dt) { if (R) stepVines(dt); },
   noise(x, y, loud) { if (R?.v.steer && R.noises.length < 8) R.noises.push({ x, y, loud: loud ?? 1 }); },
   kill(e, src) {
+    if (!R) return;
     // Pop-up Book: its burst cuts too
-    if (R && stats.popRadius && !(isStatusSource(src) && src !== 'pop')) handle(crush(R.v, e.x, e.y, stats.popRadius));
+    if (stats.popRadius && !(isStatusSource(src) && src !== 'pop')) handle(crush(R.v, e.x, e.y, stats.popRadius));
+    if (e.type === 'puff' && e.w) for (const v of popPuff(e.w)) { if (v.type === 'pop') popCloud(v); }   // beaten, it still bursts
+    else if (KIND[e.type] && e.w) {
+      const K = KIND[e.type], fig = K.fit(e.w, figure(e.fig.seed), player);
+      fig.x = e.x; fig.y = e.y; fig.flash = false;
+      R.corpses.push({ at: game.time, fig, draw: K.draw });
+    }
   },
+  throw(p) { if (R && R.sneeze.left > 0) p.aim += scatterAngle(R.sneeze, R.rng); return false; },   // a sneeze scatters your books
   leave() { R = null; },   // the vine sheets (two canvases) go with it
   drawFloor,
-  drawTells,
+  drawOver,
+  drawLit,
+  drawAbove,
   drawHud(ctx, left = 8, top = 78) { if (R) ART.drawVineNoise(ctx, left, top, R.view, artEnv()); },
   paintFloor,
   paintShelf(g, s) { ART.paintShelf(g, s.x, s.y, s.w, s.h, (((s.x * 7 + s.y * 13) / 30) | 0) % 89 + 1); },
