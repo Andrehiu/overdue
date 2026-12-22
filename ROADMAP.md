@@ -3,7 +3,8 @@
 The plan and the owner's decisions, kept current by the planner session. **Planners: read this after CLAUDE.md.**
 Coder sessions are tagged `overdue-coder` and titled `Overdue · v<version> <topic>`; their prompts are saved in `docs/handoffs/`.
 
-## Current state (planning 13, 2026-12-15)
+## Current state (planning 14, 2026-12-22)
+- **Building now: v1.32.0 noise + instant Masterworks** (owner approved 22 Dec; "nothing goes live until I say ship"). Brief https://claude.ai/artifact/UQnCSB8YH5F3ikrbBGsJJm, coder prompt `docs/handoffs/1.32.0-noise.md`, run by planning 14 (`docs/handoffs/planning-14.md`). Owner plays three story runs before any ship. The wider direction doc is background only. Queued perk-looks / impacts / wings handoffs renumber when started.
 - **No-limits ideas + Acts III-V draft (owner asked 22 Dec; nothing approved or started):** playable toy https://claude.ai/artifact/Q9nneL6vKrY8xZXuUKNmPk, acts page https://claude.ai/artifact/GnmZBGY3ncMqB4ncgJF8Ln, text `docs/plans/acts-3-5.md`.
 - **Open owner reports on v1.31.0 (17 Dec):** room name cut at 18 characters (`short(wingDef().name, 18)`, src/render.js; "The Restricted Section" is 22; old behaviour) and a **steady** slight lag in wing 10 (so not the first-time sprite hitch). Cause unknown until a phone `?perf=1` reading.
 - **Shipped v1.31.0 (e98fd68)** on the owner's "ship it" (15 Dec), before the tester reported (branch CI full QA green). Cast R1: toon renderer, courier puppet + Punchy motion, bunny/notice/patron/worm/golem. Tester (after ship): recommend ship, 0 bugs, full QA 1589 ✅ / 0 ❌, bot W4 80% vs main 83% (80 runs, noise), dimmest enemy = normal bunny (check on phone). Not tested: water wings with the new cast, GPU fps. Phone pass 8 added. Pages green 15 Dec (live).
@@ -61,6 +62,7 @@ Coder sessions are tagged `overdue-coder` and titled `Overdue · v<version> <top
 ## Decisions (newest first)
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-22 | 1.32.0 = noise (kills raise it, louder pays more and wakes more, SHHH! banks the bonus) + instant Masterworks at 3/3, story and endless; noise is story only. | Owner approved the build handover |
 | 2026-12-15 | Cast redesign = Toon polish (A), all 11 characters in 3 releases (R1 courier + 5 common, R2 coin/eel/boat + elites, R3 bosses); world, lighting and rooms unchanged. Owner prefers polishing what's there over reinventing (overruled ¾ view, Bouncy, Papercraft). | Owner: "feels very basic and unpolished", "A Toon polish", wild worlds "too big of a scope" |
 | 2026-12-15 | Player model: keep top-down A, push it with motion (13 ideas) + shaded paper-puppet parts, Punchy feel (not Bouncy); no freeze on every book hit (existing hit-stop budget stays). Folded into `docs/handoffs/cast-r1-toon.md`. | Owner: "I like A", "bounce is too much, just punchy", no dust/sweat |
 | 2026-12-08 | Fun before scale: new wings (17–20) paused until a run feels fun. Next big release = option C, fewer deeper perks (~22 → ~12), Masterwork effects shown from the first pick (planner's call, owner delegated), combo effects shown. Draft `docs/plans/deeper-perks.md`. Starts after 1.26.2. | Owner: "A and C" (can't tell what a card leads to; picks don't change play) |
