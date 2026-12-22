@@ -50,6 +50,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/falloff.js` | 15 | v1.19.0 hit falloff: every bounce and every pierce makes that book hit softer, so |
 | `src/flowfield.js` | 114 | Dijkstra flow field: one search from the player gives every enemy a path around the shelves. |
 | `src/fx.js` | 134 | Effects pass prototype (v1.28.0, behind ?fx=new): signature looks for Bouncy Bookmark, Spine Breaker and Leaky Pen that grow with |
+| `src/gears.js` | 242 | Gears (book 6, The Clockwork Archive): round plates in the floor that turn, and carry whatever is on them. |
 | `src/harbour.js` | 149 | The Harbourmaster (v1.17.0): the wing-15 boss. A huge folded-paper flagship that sails in two water channels along the top and bottom walls. |
 | `src/horror-enemies.js` | 121 | The Horror's three small monsters (book 3): Squeaker, Long Arm and Whisperer. Their noise is what calls The Quiet One. |
 | `src/kits.js` | 88 | The Book Bag (v1.18.0): permanent kits bought with fines, packed before a run. Pure module (no DOM), unit-tested. |
@@ -101,6 +102,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/events.test.js` | 141 | Room events (v1.29.0): picker rules, thief flee, book drop. Pure rules, no DOM. |
 | `test/falloff.test.js` | 31 |  |
 | `test/game-logic.test.js` | 633 | Unit tests for the game's pure, DOM-free modules (ES modules loaded via dynamic import). |
+| `test/gears.test.js` | 169 | Gears (book 6): placement in every real room shape, the 45% cap, easing, reversal, curving books and the aim helper. |
 | `test/harbour.test.js` | 120 | The Harbourmaster (v1.17.0): the harbour room and the boss's timers. Pure rules, deterministic with a seeded Rng. |
 | `test/horror-enemies.test.js` | 110 | The Horror's three small monsters: Squeaker, Long Arm, Whisperer. |
 | `test/librarians.test.js` | 315 | The playable librarians (src/librarians.js): pure rules, no DOM. `LIB_BALANCE=1 node --test test/librarians.test.js` |
@@ -208,6 +210,10 @@ NEIGH:4 · canStep:44 · computeFlowField:59 · lineOfSight:96 · wallRadius:113
 ## src/fx.js
 
 lvl:10 · calm:12 · sparks:14 · puffs:15 · stains:16 · hooks:18 · fxBind:21 · fxClear:22 · fxBounce:25 · fxStreak:29 · fxShelf:41 · fxInkTick:54 · fxInked:63 · fxInkSplash:75 · fxUnlock:85 · fxUpdate:87 · fxDrawFloor:96 · fxDrawWorld:108 · fxDrawTop:124
+
+## src/gears.js
+
+GEARS:13 · smooth:28 · fade:30 · peakOf:32 · makeGear:39 · rectDist:44 · roomAt:47 · meshes:56 · dirFor:59 · defaultDoors:70 · tryPlace:72 · placeGears:100 · createGears:114 · apply:122 · updateGears:135 · reverseGears:163 · boostGear:170 · gearAt:178 · carry:189 · bend:203 · aimThrough:220
 
 ## src/harbour.js
 
@@ -655,6 +661,18 @@ ENEMY_TYPES:5 · isBossWave:16 · baseBudget:19 · waveBudget:21 · composeWave:
 - 564: v1.11.0 tips: one at a time, in order, and a seen tip never fires again
 - 588: v1.11.2 touching collinear shelves merge into one rect: same cells as solid, nothing left to merge
 - 610: v1.16.4: Head Start never hands out a cursed book (cursed books are only ever an offered choice)
+
+## test/gears.test.js
+
+- 24: 2 to 4 gears in every real room shape, phone and iPad, 20 seeds: clear of shelves, walls, doors and the start spot
+- 52: same seed = same gears and same run
+- 62: the push is never more than 45% of the current walking speed, at any noise level, slows and boosts included
+- 76: nothing jumps at the edge: the push fades in over the outer rim, and it never changes the distance to the centre
+- 89: noise speeds the gears up, easing over 1 s or more; noiseEffect false keeps them steady
+- 103: a direction change warns for 1 s or more, then eases through zero
+- 120: off switch: gears false is a still floor
+- 131: books and pages curve gently over a gear, keep their speed, and pages curve less
+- 146: the aim helper: a throw along its angle still hits the target
 
 ## test/harbour.test.js
 
