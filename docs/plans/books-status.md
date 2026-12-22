@@ -22,6 +22,7 @@ Checks: fallback 11:47 SGT (trig_01YXBvPc7YhRZX9624frs9G4). Daily update to the 
 
 ## Questions for the owner (work goes on with the default)
 1. The Quiet One's look: A The Last Shift, B The Paper Shade, C The Ink Cloak. https://claude.ai/artifact/PoTAUKn1nbeScMRQkiLBXB Default being built: **A** (artist's and planner's pick).
+2. Ink, Zap and Crit looks: A Full costume, B Badges, C Pure strokes. https://claude.ai/artifact/TAqjZYoXHzpbQED6DwGV3h Default being built: **A** (artist's and planner's pick).
 - More art pages with three looks arrive during the day; default = the artist's pick after planner review.
 
 ## Notes for the next planner
