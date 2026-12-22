@@ -1,4 +1,4 @@
-# Books status (updated 22 Dec 2026, 11:09 SGT)
+# Books status (updated 22 Dec 2026, 11:13 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
@@ -15,7 +15,14 @@
 | session_014kswNkU6wU258HpKFqka7v (Sonnet) | The Quiet One's rules: done at 6f05a7c, one more round (more threat, noise tiers) | `claude/horror-rules` | `quiet-one.js`, `horror-enemies.js` | 11:35 |
 | session_014kswNkB3GamyeDwbjszCKx (Opus) | The Western and the duel | `claude/art-western` | `src/art/western.js` | 14:43 |
 
-Checks: fallback 11:47 SGT (trig_01YXBvPc7YhRZX9624frs9G4). Daily update to the owner about 20:30 SGT.
+Checks: resume 14:20 SGT (trig_01YXBvPc7YhRZX9624frs9G4), backup 14:50. Daily update to the owner about 20:30 SGT.
+
+## Resume after the pause (usage limit expected; owner asked for 14:20 SGT, 22 Dec)
+Sessions run until the limit stops them; all were told to push now and after every step. At 14:20:
+1. Read pending notifications. For each session in the table, compare its branch's last commit with its report; if it stopped without reporting, message it to continue from its last push. Pause time doesn't count against budgets.
+2. Review and merge what has reported, noise first. Noise review still needs: bot tables, a guided room that can be finished on a fresh install, and a look at the two HUD fixes (boss banner, two-line BANK label).
+3. Waiting on second rounds: Quiet One rules (0.8 to 1.5 hits/min when walking, at most 0.1 when dodging) and the librarian choice screen (fits 5 to 7, in-game hearts, bookshelf style).
+4. Start stage 2, set the time above, push, schedule a new fallback check, then delete this section.
 
 ## Next three
 1. Review and merge each wave 1 branch into `claude/books-200` as it reports (regenerate CODEMAP.md on every merge).
