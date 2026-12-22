@@ -1,4 +1,4 @@
-# Books status (updated 22 Dec 2026, 09:38 SGT)
+# Books status (updated 22 Dec 2026, 09:45 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
@@ -21,7 +21,8 @@ Checks: fallback 11:47 SGT (trig_01YXBvPc7YhRZX9624frs9G4). Daily update to the 
 3. Wave 2 beside it: The Quiet One's hunting rules (Sonnet); bookshelf, torn pages and The Night Editor (Opus); Old Inkmaw and tide art (Opus).
 
 ## Questions for the owner (work goes on with the default)
-- None yet. Art pages with three looks each arrive during the day; default = the artist's pick after planner review.
+1. The Quiet One's look: A The Last Shift, B The Paper Shade, C The Ink Cloak. https://claude.ai/artifact/PoTAUKn1nbeScMRQkiLBXB Default being built: **A** (artist's and planner's pick).
+- More art pages with three looks arrive during the day; default = the artist's pick after planner review.
 
 ## Notes for the next planner
 - Halfway review of noise found 2 HUD bugs (meter behind the boss title, 4-digit BANK clipped); coder says fixed in bb56e1d, not yet re-checked.
