@@ -1,8 +1,8 @@
-# Books status (updated 22 Dec 2026, 15:14 SGT)
+# Books status (updated 22 Dec 2026, 15:20 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
-**Shared branch:** `claude/books-200` @ efb4bf0 (v1.32.0 + foundations + Cat, Janitor and Horror rules + art: Horror, build looks, shelf, Sunken Stacks, librarians, Western, Conservatory)
+**Shared branch:** `claude/books-200` @ d6838a4 (v1.32.0 + foundations + Cat, Janitor and Horror rules + art: Horror, all 12 build looks, shelf, Sunken Stacks, librarians, Western, Conservatory)
 **Stages merged:** 1 of 17 (noise and instant Masterworks). **Preview:** https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq (update this same page after each stage)
 
 ## Running (6 of 6)
@@ -12,7 +12,7 @@
 | session_014kswNi9f7TvsAw8mqkFZjH (Sonnet) | The Western's rules: base done at 72419a7 (CI green), now the fan-the-hammer clean draw | `claude/western-rules` | `duel.js`, `western-enemies.js` | 16:05 |
 | session_014kswNhnjXUKjzDkeDyDbKK (Opus) | The Archivist and the Deputy | `claude/art-librarians-2` | `src/art/librarians-2.js` | 18:20 |
 | session_014kswNjJA7uNhMtDqc675VM (Sonnet) | The Conservatory's rules: vines, 4 monsters, boss | `claude/conservatory-rules` | `vines.js`, `conservatory-enemies.js` | 17:30 |
-| session_014kswNmYaMNAeepNm7YZNt4 (Opus) | The other 9 build looks | `claude/art-looks-2` | `src/art/looks-2.js`, small edits in `looks.js`, `librarians.js` | 18:25 |
+| @@ (Sonnet) | The Clockwork Archive's rules: gears, 4 monsters, boss | `claude/clockwork-rules` | `gears.js`, `clockwork-enemies.js` | 18:20 |
 | session_014kswNkwetrXS9pDbY7z4hm (Opus) | The Clockwork Archive | `claude/art-clockwork` | `src/art/clockwork.js` | 19:15 |
 
 Checks: fallback 16:15 SGT. Daily update to the owner about 20:30 SGT.
@@ -20,7 +20,7 @@ Checks: fallback 16:15 SGT. Daily update to the owner about 20:30 SGT.
 ## Next three
 1. Review and merge each branch into `claude/books-200` as it reports (regenerate CODEMAP.md on every merge).
 2. Stage 3 (integration lane) once stage 2 is merged: connect `looks.js`, plus gold hearts. Then stage 4: bookshelf, The Night Shift, The Night Editor, torn pages, unlocking by books rules.
-3. As slots free up: gear rules (Sonnet); The Unwritten art (Opus). Coder limit is 6 (owner, 22 Dec).
+3. As slots free up: The Unwritten art (Opus); its ink rules (Sonnet). Coder limit is 6 (owner, 22 Dec).
 
 ## Questions for the owner (work goes on with the default)
 - **Open:** the Archivist and the Deputy, https://claude.ai/artifact/LpGABkm42ADpd1DXtJJh28. Default A (The Night Reader) and A (The Good Hat); the artist is fixing A's hat and scarf, which looked like a fish.
@@ -39,6 +39,7 @@ Checks: fallback 16:15 SGT. Daily update to the owner about 20:30 SGT.
 - The Quiet One's rules and three Horror monsters (`claude/horror-rules` 11f42dc, CI green on its second attempt). Tests 411/411 after merge.
 - **Stage 1, noise and instant Masterworks** (`claude/noise-1320` c4d7da1, CI green). Tests 423/423 after merge.
 - The Conservatory art (`claude/art-conservatory` 5465a71). Preview https://claude.ai/artifact/WiuvDbrpNDBQcWM48TELeu. Tests 433/433 after merge.
+- Looks for the other 9 perks (`claude/art-looks-2` ae4fc1a). Preview https://claude.ai/artifact/7XyaP1pAxWUAhrJiaHVTBu. Tests 442/442 after merge.
 
 ## Notes for the next planner
 - Stage 12: a room full of vines costs 9-11 ms a frame and 22-28 ms while cells change, without a GPU. Redraw only the changed cells and close vines in small patches; same look. Run the speed check right after connecting.
@@ -61,7 +62,7 @@ Checks: fallback 16:15 SGT. Daily update to the owner about 20:30 SGT.
 - Balance targets (books.md, "Balancing 35 chapters") apply from stage 2 on: 40 bot games per chapter as each book is finished, with the upgrades a player would own by then; 200 per finale in the final test.
 - Speed (owner): keep the full effects. No automatic quality and no trimming before v2.0.0 ships. If the speed check fails, make the code faster with the same look, or ask the owner. Don't ask for a `?perf=1` reading unless the owner says the shipped game lags.
 - Stage 4 handoff must include two small fixes: room label cut at 18 characters; Codex pop-up over the game-over heading.
-- Stage 11 looks are already chosen by the owner (table in books.md), so that art session needs no three-looks page.
+- Stage 11: contract in the header of `src/art/looks-2.js`; hits last `lookLife(build)`; measure `drawLookSplit` (not timed yet). Old `looks-preview.mjs` shows nine untitled builds: use `looks-2-preview.mjs`.
 - Do NOT start anything under "After v2.0.0" (library, second Masterworks, Final Notices) before v2.0.0 is live. Kit levels are on hold.
 - The owner allowed deleting remote branch `claude/noise-brief-1320`, but this environment refuses branch deletion (git push and API). Owner to delete it; don't retry.
 - Preview page: `node scripts/build.mjs --fragment <file>`, change the title to "Overdue preview", publish to the same url with no capabilities (its Hall of Fame is off on purpose).
