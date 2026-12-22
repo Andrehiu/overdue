@@ -1,6 +1,8 @@
 You are a coder session (art, drawn in code).
 Run `npm ci` first. Never delete or link anything inside `node_modules`.
 
+> **Changed by the owner, 22 Dec:** a clean draw beats every enemy on the screen, bosses survive. This replaces "hits everything in the line" below.
+
 # Task: books art, The Western (book 4) and the quick-draw duel
 
 Read CLAUDE.md and CODEMAP.md first; read only the lines you need. Look at `src/toon.js`, `src/enemy-art.js`, `src/art/horror.js` (the standard to match: contract, cost notes, preview script) and `src/art/shelf.js` (`registerArt`, the spine size and colour `#c98a45` for this book).

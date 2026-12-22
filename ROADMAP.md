@@ -64,6 +64,7 @@ Coder sessions are tagged `overdue-coder` and titled `Overdue · v<version> <top
 ## Decisions (newest first)
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-22 | The Western: a clean draw beats every enemy on the screen, bosses survive; simpler explanation. Planner defaults: bosses lose 12% and never die from it; in Wanted, one call per climb to Rowdy. | Owner |
 | 2026-12-22 | Looks chosen: The Night Editor owl (A), 2.0 notice opened book (B), Old Inkmaw old eel (A), Reading Cat (A), Janitor with mop and bucket (A), The Fastest Pen lean legend (A). | Owner ("Keep all six picks") |
 | 2026-12-22 | Coder limit raised from 4 to 6 for now. Still one session at a time on the main game files. | Owner ("2 additional coders") |
 | 2026-12-22 | Keep the full effects: no automatic quality or trimming for speed before v2.0.0 ships (drops item 1 of `docs/handoffs/1.31.0-perk-looks-auto-quality.md`). Room label and Codex pop-up fixes go into stage 4. After 2.0: fixes only (2.0.1-2.0.3) until 2.1, the library. | Owner |

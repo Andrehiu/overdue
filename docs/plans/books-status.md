@@ -1,19 +1,20 @@
-# Books status (updated 22 Dec 2026, 14:36 SGT)
+# Books status (updated 22 Dec 2026, 14:41 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
 **Shared branch:** `claude/books-200` @ 0b9fe7e (v1.31.0 + foundations + Cat and Janitor rules + art: Horror, build looks, shelf, Sunken Stacks, librarians, Western)
 **Stages merged:** 0 of 17
 
-## Running (6 of 6)
+## Running (6, plus one short follow-up)
 | Session | Task | Branch | Files | Budget ends (SGT) |
 |---|---|---|---|---|
 | session_014kswNj4zMg1XSj9EHajthn (Sonnet) | Stage 1, noise + instant Masterworks (integration lane) | `claude/noise-1320` | main, render, screens, state, upgrades, noise.js | 16:00 |
-| session_014kswNi9f7TvsAw8mqkFZjH (Sonnet) | The Western's rules: duel, bell, 4 monsters | `claude/western-rules` | `duel.js`, `western-enemies.js` | 16:25 |
+| session_014kswNi9f7TvsAw8mqkFZjH (Sonnet) | The Western's rules: duel (clean draw clears the room), bell, 4 monsters | `claude/western-rules` | `duel.js`, `western-enemies.js` | 16:25 |
 | session_014kswNkU6wU258HpKFqka7v (Sonnet) | The Quiet One's rules: done at 6f05a7c, one more round (more threat, noise tiers) | `claude/horror-rules` | `quiet-one.js`, `horror-enemies.js` | 15:00 |
 | session_014kswNjJA7uNhMtDqc675VM (Sonnet) | The Conservatory's rules: vines, 4 monsters, boss | `claude/conservatory-rules` | `vines.js`, `conservatory-enemies.js` | 17:30 |
 | session_014kswNmYaMNAeepNm7YZNt4 (Opus) | The other 9 build looks | `claude/art-looks-2` | `src/art/looks-2.js`, small edits in `looks.js`, `librarians.js` | 18:25 |
 | session_014kswNmTfAoAA99bmRW1r5S (Opus) | The Overgrown Conservatory | `claude/art-conservatory` | `src/art/conservatory.js` | 18:25 |
+| session_014kswNkB3GamyeDwbjszCKx (Opus) | Short follow-up: whole-room clean draw | `claude/art-western` | `src/art/western.js` | 15:45 |
 
 Checks: fallback 16:15 SGT. Daily update to the owner about 20:30 SGT.
 

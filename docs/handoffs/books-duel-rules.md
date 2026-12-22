@@ -1,6 +1,8 @@
 You are a coder session.
 Run `npm ci` first. Never delete or link anything inside `node_modules`.
 
+> **Changed by the owner, 22 Dec:** a clean draw beats every enemy on the screen, bosses survive. This replaces "hits everything in the line" below.
+
 # Task: books, rules for The Western (book 4): the quick-draw duel, the bell and four monsters
 
 Read CLAUDE.md, CODEMAP.md and TESTING.md first; read only the lines you need. Pattern to copy: `src/harbour.js` and `src/tide.js` (pure rules, unit-tested, connected to the game by someone else). See `src/state.js` for the player's numbers and `src/waves.js` for enemy numbers.

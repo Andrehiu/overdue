@@ -96,17 +96,19 @@ Everything here is a proposal. Books throw themselves as usual between duels, wi
 1. A bell tolls three times, shown on screen as well as heard: a swinging bell, three filling pips and a gold ring from the gunslinger’s side. This is the last chance to SHHH! and bank.
 2. Auto-throw stops, one gunslinger steps out and the other enemies freeze.
 3. The SHHH button becomes DRAW, and a ring shrinks around the gunslinger. The louder the room was, the faster the ring and the bigger the bounty.
-4. Tap as the ring closes: one huge book hits everything in the line and the bounty joins the unbanked bonus. Tap early and it misses. Tap late and the gunslinger shoots first, but DASH can still dodge it.
+4. Tap as the ring closes: **a clean draw beats every enemy on the screen; bosses take a big hit but survive** (owner, 22 Dec). The bounty joins the unbanked bonus. Tap early and it misses. Tap late and the gunslinger shoots first, but DASH can still dodge it.
 5. A clean draw adds no noise. A miss or a late draw jumps noise up one tier.
 
 The player never aims by hand, so the one-thumb controls stay.
+
+**What the player is told:** “When the bell rings, watch his hand. Tap DRAW when it drops to clear the room.”
 
 **Chapters:**
 
 1. **High Noon (teach):** an empty street, a slow ring and one duel per room.
 2. **The Saloon (twist):** gunslingers bluff. The ring stutters or stops, so watch the hand, not the ring.
 3. **The Night Train (mix):** the crowd no longer freezes. The DRAW has to land while enemies close in.
-4. **Wanted (flip):** you are the outlaw. From Rowdy up, you call the duel, on any enemy, whenever you like.
+4. **Wanted (flip):** you are the outlaw. You call the duel on any enemy, once each time noise climbs to Rowdy (planner default, because a clean draw clears the room).
 5. **The Fastest Pen (exam):** the boss duels three times. One is honest, one is a bluff, and in the last the crowd moves too. Between draws it is a normal fight.
 
 **Monsters:**
