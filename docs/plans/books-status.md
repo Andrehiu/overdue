@@ -9,7 +9,7 @@
 | Session | Task | Branch | Files | Budget ends (SGT) |
 |---|---|---|---|---|
 | session_014kswNj4zMg1XSj9EHajthn (Sonnet) | Stage 1, noise + instant Masterworks (integration lane) | `claude/noise-1320` | main, render, screens, state, upgrades, noise.js | 14:16 |
-| session_014kswNiF6HiRFttEDQKwHyP (Sonnet) | Recordings, book lists, save upgrade | `claude/books-foundations` | new files only (`books.js`, `book-progress.js`, trace) | 12:06 |
+| session_014kswNiuysSgM4opEi7SBn9 (Sonnet) | Cat and Janitor rules, rescue | `claude/librarian-rules` | `src/librarians.js` | 13:09 |
 | session_014kswNjqPKw9FqsEKfktViB (Opus) | The Cat, the Janitor, librarian choice screen | `claude/art-librarians-1` | `src/art/librarians.js` | 13:50 |
 | session_014kswNhRJRozZykzdcr6iaU (Opus) | Old Inkmaw, tide, coin/eel/boat | `claude/art-sunken` | `src/art/sunken.js` | 14:15 |
 | session_014kswNkU6wU258HpKFqka7v (Sonnet) | The Quiet One's rules + 3 small Horror monsters | `claude/horror-rules` | `quiet-one.js`, `horror-enemies.js` | 12:25 |
