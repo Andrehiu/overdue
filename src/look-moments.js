@@ -2,6 +2,8 @@
 // feeds the simulation less real time (none during the costume moment, a third during the slow last hit), so the same steps run, later.
 import { LOOK_PERKS } from './art/looks.js';
 export const MOMENT_LIFE = 1.6, SLOW_LIFE = 0.5, SLOW_RATE = 0.3;
+// The room is declared cleared a step or two after the killing blow (dead enemies leave on the next step; a boss death also freezes 0.15 s).
+export const KILL_WINDOW = 0.3;
 
 export const newMoments = () => ({ pending: null, costume: null, slow: 0, kill: null });
 /** A look has just reached 3/3 (or, with null, no look is at 3/3). */
@@ -15,10 +17,10 @@ export function roomStart(m) {
 export function skip(m) { m.costume = null; }
 /** A real kill (not a clean-up) at this simulation time. */
 export function killed(m, e, time) { m.kill = { x: e.x, y: e.y, r: e.r, time }; }
-/** The room is cleared, so nothing alive or flying is left. Returns the killing blow if it landed on this very step, and starts the slow motion. */
+/** The room is cleared, so nothing alive or flying is left. Returns the killing blow if it has just landed, and starts the slow motion. */
 export function cleared(m, time, motion) {
   const k = m.kill; m.kill = null;
-  if (!motion || !k || k.time !== time) return null;
+  if (!motion || !k || time - k.time > KILL_WINDOW) return null;
   m.slow = SLOW_LIFE;
   return k;
 }

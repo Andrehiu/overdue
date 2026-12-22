@@ -76,7 +76,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/kits.js` | 88 | The Book Bag (v1.18.0): permanent kits bought with fines, packed before a run. Pure module (no DOM), unit-tested. |
 | `src/librarian-live.js` | 325 | The playable librarians in the game: who works tonight, their rules each step, what their events do and how they are drawn. |
 | `src/librarians.js` | 400 | The playable librarians: courier (today's, unchanged), the Cat, the Janitor, the Archivist and the Deputy. Pure rules (no DOM), unit-tested in |
-| `src/look-moments.js` | 40 | When the slow look moments may play (pure rules, no drawing). Neither moment changes a simulation step: the real-time loop in main.js |
+| `src/look-moments.js` | 42 | When the slow look moments may play (pure rules, no drawing). Neither moment changes a simulation step: the real-time loop in main.js |
 | `src/looks-live.js` | 185 | The build looks in play: which look leads, and where its hits, stains, paths and tears are. Drawing state only: nothing here |
 | `src/main.js` | 1925 | OVERDUE! — Night Shift at the Meme Library |
 | `src/mechanic-harbour.js` | 30 | Wing 15's harbour as a mechanic (src/mechanics.js): the Harbourmaster's tells, under the pages and the lights. The boss itself is in src/bosses.js. |
@@ -218,7 +218,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/water-enemies.test.js` | 153 | Act II water enemies (v1.16.0 part B): eel surface/dive timer, boat drop cadence, spawn and movement only on water, endless/Act I untouched. Pure rules, no DOM. |
 | `test/water-rooms.test.js` | 48 | v1.17.1: water rooms leave room to dodge: >= 55% of cells walkable (shelves included), every walkway >= 3 cells wide. |
 | `test/western-enemies.test.js` | 106 |  |
-| `scripts/qa/run.mjs` | 2792 | OVERDUE! QA suite: `npm run qa` (full) or `npm run qa -- --ci` (relaxed perf thresholds for slow CI runners). |
+| `scripts/qa/run.mjs` | 2807 | OVERDUE! QA suite: `npm run qa` (full) or `npm run qa -- --ci` (relaxed perf thresholds for slow CI runners). |
 | `scripts/build.mjs` | 50 | Bundles the game into ONE self-contained HTML file (dist/overdue.html) plus dist/version.json. |
 | `scripts/serve.mjs` | 20 | Zero-dependency static server for local play: `npm run dev` then open http://localhost:5173 |
 | `scripts/codemap.mjs` | 116 | Generates CODEMAP.md: a token-cheap index of the code, so a session (person or AI) can jump straight |
@@ -405,7 +405,7 @@ TUNE:13 · LIBRARIANS:43 · librarianById:50 · tonight:53 · applyLibrarian:58 
 
 ## src/look-moments.js
 
-newMoments:6 · reached:8 · roomStart:10 · skip:15 · killed:17 · cleared:19 · rate:26 · cardLook:33
+newMoments:8 · reached:10 · roomStart:12 · skip:17 · killed:19 · cleared:21 · rate:28 · cardLook:35
 
 ## src/looks-live.js
 
@@ -1274,7 +1274,7 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 
 - 5: costume moment: only when a room starts after 3/3, holds the fight for its length, once
 - 15: costume moment: a tap skips it
-- 20: slow last hit: only for a killing blow on the clearing step, about half a second, never with reduced motion
+- 20: slow last hit: only for a killing blow just before the room clears, about half a second, never with reduced motion
 - 32: card loops: all 12 looks, at the level the card would bring
 
 ## test/merge-markers.test.js
@@ -1616,7 +1616,7 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 
 ## scripts/qa/run.mjs
 
-results:39 · record:40 · want:44 · recorder:46 · pool:48 · sh:51 · TYPES:67 · TARGETS:77 · FULL_TARGETS:90 · FILL_JS:93 · TITLE_FIT_JS:94 · HIT:114 · HITS:115 · shot:116 · PINNED_CHECK:124 · FIT_CHECK:159 · RETURNING_SAVE:185 · TITLE_MENUS_JS:191 · screensFlow:195 · menusFlow:753 · noticeFlow:947 · PORTRAIT_DEVICES:979 · portraitRotatedFlow:983 · ROTATIONS:1076 · rotationFlow:1081 · shapesFlow:1111 · act2Flow:1140 · harbourFlow:1352 · hooksFlow:1390 · eventsFlow:1426 · editionsFlow:1510 · statusFlow:1715 · readabilityFlow:1748 · castFlow:1760 · atmosphereFlow:1789 · wingsFlow:1801 · dressingFlow:1895 · looksFlow:1909 · noiseFlow:1919 · perfMeterFlow:1978 · endScreenEdgeFlow:2020 · deeperPerksFlow:2057 · lookFeelFlow:2154 · newPlayerFlow:2231 · newPerksFlow:2328 · steadyContext:2385 · basicsFlow:2403 · perfSample:2637 · perfDetail:2645 · perfChecks:2651 · md:2779
+results:40 · record:41 · want:45 · recorder:47 · pool:49 · sh:52 · TYPES:68 · TARGETS:78 · FULL_TARGETS:91 · FILL_JS:94 · TITLE_FIT_JS:95 · HIT:115 · HITS:116 · shot:117 · PINNED_CHECK:125 · FIT_CHECK:160 · RETURNING_SAVE:186 · TITLE_MENUS_JS:192 · screensFlow:196 · menusFlow:754 · noticeFlow:948 · PORTRAIT_DEVICES:980 · portraitRotatedFlow:984 · ROTATIONS:1077 · rotationFlow:1082 · shapesFlow:1112 · act2Flow:1141 · harbourFlow:1353 · hooksFlow:1391 · eventsFlow:1427 · editionsFlow:1511 · statusFlow:1716 · readabilityFlow:1749 · castFlow:1761 · atmosphereFlow:1790 · wingsFlow:1802 · dressingFlow:1896 · looksFlow:1910 · momentsFlow:1919 · noiseFlow:1933 · perfMeterFlow:1992 · endScreenEdgeFlow:2034 · deeperPerksFlow:2071 · lookFeelFlow:2168 · newPlayerFlow:2245 · newPerksFlow:2342 · steadyContext:2399 · basicsFlow:2417 · perfSample:2652 · perfDetail:2660 · perfChecks:2666 · md:2794
 
 ## scripts/build.mjs
 

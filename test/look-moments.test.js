@@ -17,12 +17,12 @@ test('costume moment: a tap skips it', () => {
   assert.equal(rate(m, 0.016), 1);
 });
 
-test('slow last hit: only for a killing blow on the clearing step, about half a second, never with reduced motion', () => {
+test('slow last hit: only for a killing blow just before the room clears, about half a second, never with reduced motion', () => {
   const e = { x: 1, y: 2, r: 9 }, m = newMoments();
-  assert.equal(cleared(m, 5, true), null, 'a room with no kill on the last step (survive rooms)');
+  assert.equal(cleared(m, 5, true), null, 'a room with no kill (survive rooms)');
   killed(m, e, 4); assert.equal(cleared(m, 5, true), null, 'the last kill was earlier');
   killed(m, e, 5); assert.equal(cleared(m, 5, false), null); assert.equal(rate(m, 0.016), 1);
-  killed(m, e, 5); assert.deepEqual(cleared(m, 5, true), { x: 1, y: 2, r: 9, time: 5 });
+  killed(m, e, 4.9); assert.deepEqual(cleared(m, 5, true), { x: 1, y: 2, r: 9, time: 4.9 });
   assert.equal(cleared(m, 5, true), null, 'once');
   let n = 0; while (rate(m, 0.05) === SLOW_RATE) n++;
   assert.ok(Math.abs(n * 0.05 - SLOW_LIFE) < 0.06, `${n * 0.05} s`);
