@@ -9,8 +9,8 @@ import { lineOfSight } from './flowfield.js';
 import { composeWave, ENEMY_TYPES } from './waves.js';
 import { afterStep, trilogyShare } from './falloff.js';
 
-import { roomEvent, EVENT_BANNER, THIEF, DROP, fleeEdge, thiefHeading, thiefBlocked, THIEF_YIELD, thiefOpen, dropOpen, pickProgress, dropTime, dropWins } from './events.js';
-import { NEW_IN_1_15, NEW_IN_1_27, ORBIT_DAMAGE, ORBIT_RING, baseStats, rollUpgrades, UPGRADES, byId, masterworkFor, takeUpgrade, gainText, combosInReach, pips, buildChips, specialReason, levelInfo, goalLine, tagOf, quickGain, migrateCodex, perkTip, TIPS } from './upgrades.js';
+import { EVENT_BANNER, THIEF, THIEF_YIELD, thiefOpen, dropOpen, pickProgress } from './events.js';
+import { NEW_IN_1_15, NEW_IN_1_27, ORBIT_RING, baseStats, rollUpgrades, UPGRADES, byId, takeUpgrade, gainText, specialReason, levelInfo, goalLine, tagOf, quickGain, migrateCodex, perkTip, TIPS } from './upgrades.js';
 import { Rng, clamp, lerp, TAU, hashString, angleDiff, cornerAssist, aimSource, aimStick } from './util.js';
 import { PLAYER, bookLook } from './palette.js';
 import { stepCourier, courierEvent, resetCourier } from './courier-motion.js';
@@ -30,12 +30,15 @@ import { FX, fxBind, fxClear, fxBounce, fxShelf, fxInkSplash, fxUnlock, fxUpdate
 import { NOISE, newNoise, startRoom, onKill, onHit, fade, bank, reinforce, shhhNeed, shhhPower } from './noise.js';
 import { DEBUG, PERF, DPR_OVERRIDE, stress, $, content, rotated, touch, vw, vh, arena, game, player, courier, uiK, UW, UH, stage, dpr, canvas, viewScale, sound, contentRect, toContent, keys, mouse, settings, progress, stats, rl, zaps, makePlayer, freeQueue, enemies, books, hazards, rings, telegraphs, pickups, particles, texts, flashes, cats, stamps, puddles, HITFX, spawnQueue, isStory, isSurvive, isNoisy, shhhReady, wingDef, tipSeen, markTip, loadJSON, saveJSON, tips, btnDash, btnShhh, BOSS_TRANS, comboMult, orbitRest, orbiterPositions, ORBIT_SCALE, tester, TESTER_KEY, saveProgress, hooks, setProgress, setStats, setRl, setPlayer, setArena, setSpawnQueue, setFps, setRotated, setView, setTester, fps } from './state.js';
 import { setSetting, toast, showScreen, BEST_KEY, showGameOver, lockLandscape, renderFineBadges, maybeNudge, isStandalone, initScreens } from './screens.js';
+import { newEvent, updateEvent, forceEvent } from './room-events.js';
+import { freeFresh, renderBuild, closeBuildPop, renderReach } from './build-strip.js';
+import { updateOrbiters, updateCats, ORBIT_RADIUS } from './companions.js';
 import { sim } from './sim.js';
 import { mech, setMechanic, addMechanic } from './mechanics.js';
 import './mechanic-tide.js';
 import './mechanic-harbour.js';
 import { MONSTERS } from './monsters.js';
-import { walkGrid, wallRects, collideWorld, spawnPoint, updateFlow, resetFlow, dropFlow } from './nav.js';
+import { walkGrid, wallRects, collideWorld, updateFlow, resetFlow, dropFlow } from './nav.js';
 import { setHazPat, radial } from './hazards.js';
 import { shake, addLight, floatText, burst, hitFx, updateHitFx, pages } from './effects.js';
 import { makeEnemy, materialise, updateSpawning, updateEnemies, waterHunt, ghostStat, STORY_ENEMY_SCALE } from './enemies.js';
@@ -449,102 +452,6 @@ function waveCleared() {
   for (const p of pickups) p.magnet = true;
 }
 
-// ---- Room events (v1.29.0): Late return (a thief runs off with a book) and Book drop (grab golden books). Rules in src/events.js. ----
-const RANDOM_EVENTS = !DEBUG || new URLSearchParams(location.search).has('events');   // ?debug=1 runs have no random events (QA stays deterministic) unless &events=1; the balance bot passes it
-let forcedEvent = null;   // debug hook: the next story room gets this event
-/** The event this room gets (or null), rolled from a per-room stream of the run seed so it never disturbs the main rng. */
-function newEvent(n) {
-  let kind = forcedEvent; forcedEvent = null;
-  if (!kind && RANDOM_EVENTS) {
-    kind = roomEvent(new Rng(hashString(`events:${game.seed}:${game.wingN}:${n}`)), game.wingN, n, game.diff.kind, game.diff.goal, game.prevEvent);
-    if (kind === 'drop' && !rollUpgrades(new Rng(1), game.owned, 1, rollOpts()).length) kind = null;   // nothing left to pick: the reward would be empty
-  }
-  if (!kind) return null;
-  const entry = { r: n, k: kind, o: kind === 'drop' ? 0 : 'escaped' };   // the run log entry; updated as the room goes
-  game.eventLog.push(entry);
-  return kind === 'thief' ? { kind, t: 0, th: null, caught: false, done: false, entry } : { kind, t: 0, fell: 0, got: 0, floor: 0, done: false, entry };
-}
-
-function updateEvent(dt) {
-  const ev = game.event;
-  if (!ev || ev.done) return;
-  ev.t += dt;
-  if (ev.kind === 'thief') updateThief(ev, dt); else updateDrop(ev, dt);
-}
-
-function updateThief(ev, dt) {
-  if (!ev.th) {
-    if (ev.t < THIEF.spawnT) return;
-    let sp = spawnPoint();
-    for (let i = 0; i < 20 && thiefBlocked(sp.x, sp.y, W, H); i++) sp = spawnPoint();   // never under the buttons
-    sp = { x: clamp(sp.x, 30, W - 30), y: clamp(sp.y, 34, H - 34) };   // the walking box (the thief never touches the very edge)
-    ev.th = { x: sp.x, y: sp.y, hp: THIEF.hp, t: 0, r: THIEF.r, hitT: 0, aimT: 0, tx: sp.x, ty: sp.y, pvx: 0, pvy: 0 };
-    burst(sp.x, sp.y, 14, ['#4cc9f0', '#ffd54a', '#fff'], 120, 0.5); sound.play('spawn');
-    return;
-  }
-  const th = ev.th;
-  th.t += dt; th.hitT = Math.max(0, th.hitT - dt);
-  if (!enemies.length && !spawnQueue.length && !telegraphs.length) ev.cleanT = (ev.cleanT || 0) + dt;   // the room is otherwise clear: the thief only lingers THIEF.lingerT more
-  if (th.hp <= 0) {
-    ev.caught = true; ev.done = true; ev.entry.o = 'caught';
-    burst(th.x, th.y, 26, ['#ffd54a', '#4cc9f0', '#fff'], 220, 0.8); sound.play('pickup'); shake(0.3);
-    floatText(th.x, th.y - 24, `+×${THIEF.fineMult} fines`, '#ffd54a', 22, 1.4);
-    return;
-  }
-  if (th.t >= THIEF.escapeT || (ev.cleanT || 0) >= THIEF.lingerT) {
-    ev.done = true;
-    burst(th.x, th.y, 20, ['#4cc9f0', '#fff'], 100, 0.6);
-    floatText(th.x, th.y - 24, 'Got away!', '#4cc9f0', 22, 1.4);
-    return;
-  }
-  th.aimT -= dt;
-  if (th.aimT <= 0) { th.aimT = 0.4; const e = fleeEdge(th, player, W, H); th.tx = e.x; th.ty = e.y; }
-  const sp = stats.speed * THIEF.speedMult, grid = walkGrid(), reach = th.r + 6;
-  const h = thiefHeading(th, player, { x: th.tx, y: th.ty }, th.t);
-  let a = Math.atan2(h.y, h.x);
-  for (const off of [0, 0.7, -0.7, 1.4, -1.4, 2.2, -2.2]) {   // steer round shelves: first free direction
-    const aa = a + off, px = th.x + Math.cos(aa) * reach, py = th.y + Math.sin(aa) * reach;
-    if (px > 8 && py > 8 && px < W - 8 && py < H - 8 && !isSolidPx(grid, px, py) && !thiefBlocked(px, py, W, H)) { a = aa; break; }
-  }
-  th.pvx = Math.cos(a) * sp; th.pvy = Math.sin(a) * sp;
-  const nx = th.x + th.pvx * dt, ny = th.y + th.pvy * dt;
-  if (!isSolidPx(grid, nx, th.y) && !thiefBlocked(nx, th.y, W, H)) th.x = clamp(nx, 30, W - 30); else th.pvx = 0;
-  if (!isSolidPx(grid, th.x, ny) && !thiefBlocked(th.x, ny, W, H)) th.y = clamp(ny, 34, H - 34); else th.pvy = 0;
-}
-
-function updateDrop(ev, dt) {
-  while (ev.fell < DROP.count && ev.t >= dropTime(ev.fell)) {
-    for (let tries = 0; tries < 30; tries++) {
-      const x = 30 + Math.random() * (W - 60), y = 50 + Math.random() * (H - 80);
-      if (isSolidPx(walkGrid(), x, y) || isSolidPx(walkGrid(), x + 12, y) || isSolidPx(walkGrid(), x - 12, y) || isSolidPx(walkGrid(), x, y + 12) || isSolidPx(walkGrid(), x, y - 12)) continue;
-      if (Math.hypot(x - player.x, y - player.y) < 50 && tries < 25) continue;
-      pickups.push({ type: 'goldbook', x, y, t: 0, life: DROP.life, fall: DROP.fall });
-      break;
-    }
-    ev.fell++;
-  }
-  let floor = 0;
-  for (let i = pickups.length - 1; i >= 0; i--) {
-    const k = pickups[i];
-    if (k.type !== 'goldbook') continue;
-    k.t += dt; k.life -= dt;
-    if (k.fall > 0) k.fall -= dt;
-    else if (Math.hypot(player.x - k.x, player.y - k.y) < player.r + 20) {
-      ev.got++; ev.entry.o = ev.got;
-      burst(k.x, k.y, 14, ['#ffd54a', '#fff'], 140, 0.5); sound.play('pickup');
-      if (dropWins(ev.got) && ev.got === DROP.need) {
-        game.bonusPicks++; game.bonusFrom.push('drop');
-        floatText(player.x, player.y - 40, '+1 perk pick', '#ffd54a', 20, 1.5);
-      } else floatText(player.x, player.y - 28, `✨ ${ev.got}/${DROP.need}`, '#ffd54a', 15, 0.8);
-      pickups.splice(i, 1); continue;
-    }
-    if (k.life <= 0) { pickups.splice(i, 1); burst(k.x, k.y, 6, ['#ffd54a'], 60, 0.3); continue; }
-    floor++;
-  }
-  ev.floor = floor;
-  if (ev.fell >= DROP.count && !floor) ev.done = true;
-}
-
 /** Mystery Shelf prize: 50% a cursed book you don't own (offered: take it or walk away), otherwise a bonus perk pick before the normal one. */
 function resolveMystery() {
   const prize = mysteryPrize(game.seed, game.wingN, game.wave, game.owned, { banned: game.banished, lights: settings.lights, reroll: game.flags.tote });
@@ -914,7 +821,6 @@ function buildCard(u, i, mode = '') {
 
 // ---- Free perks (Head Start, Mystery Shelf cursed book): a small card for ~3 s, never blocks play ----
 let freeTimer = 0, freeEl = null;
-const freeFresh = new Set();   // chips to pulse the next time the build strip is drawn
 function queueFreePerk(u, label) {
   const gain = gainText(u, stats, player);   // read before the perk is applied: it is the gain this perk gives
   freeQueue.push({ id: u.id, icon: u.icon, name: u.name, gain: gain.length ? gain.join(' · ') : u.desc, label });
@@ -946,88 +852,6 @@ function hasFinishedRun() {
 }
 function updateFirstHint() { const h = $('#firstHint'); if (h) h.hidden = hasFinishedRun(); }
 
-/**
- * "Your build": one chip per owned upgrade (icon + short name + pips). `offered` = the cards on screen, so chips
- * that pair with one of them glow and show 🔗. Tapping a chip opens a details popover (never picks a card).
- */
-function renderBuild(el, offered = []) {
-  closeBuildPop();
-  el.textContent = '';
-  const chips = buildChips(game.owned, offered);
-  if (!chips.length) { el.hidden = true; return; }
-  el.hidden = false;
-  const label = document.createElement('span'); label.className = 'build-label'; label.textContent = 'Your build';
-  el.appendChild(label);
-  for (const c of chips) {
-    const item = document.createElement('button');
-    item.type = 'button';
-    item.className = `build-item ${c.kind}${c.linked ? ' linked' : ''}${el.id === 'buildStrip' && freeFresh.has(c.id) ? ' fresh' : ''}`;
-    item.dataset.id = c.id;
-    item.title = c.name;
-    item.setAttribute('aria-label', `${c.name}, tap for details`);
-    const ic = document.createElement('span'); ic.className = 'bi-icon'; ic.textContent = c.icon;
-    const nm = document.createElement('span'); nm.className = 'bi-name'; nm.textContent = c.short;
-    const sub = document.createElement('small');
-    sub.textContent = c.kind === 'perk' ? pips(c.lvl, c.max) : c.kind === 'cursed' ? 'cursed' : c.kind === 'combo' ? 'combo' : 'master';
-    item.append(ic, nm, sub);
-    if (c.linked) { const l = document.createElement('span'); l.className = 'bi-link'; l.textContent = '🔗'; l.setAttribute('aria-hidden', 'true'); item.appendChild(l); }
-    item.addEventListener('click', (e) => {
-      e.stopPropagation();
-      if (game.state === 'upgrade' && !cardsArmed()) return;
-      if (pop.item === item) closeBuildPop(); else openBuildPop(item, c);
-    });
-    el.appendChild(item);
-  }
-  if (el.id === 'buildStrip') freeFresh.clear();
-}
-
-// ---- Build chip details popover ----
-const pop = { el: $('#buildPop'), item: null };
-function closeBuildPop() {
-  if (pop.item) pop.item.classList.remove('open');
-  pop.item = null; pop.el.hidden = true;
-}
-function openBuildPop(item, c) {
-  closeBuildPop();
-  const u = byId(c.id), p = pop.el;
-  p.textContent = '';
-  const add = (tag, cls, text) => { const n = document.createElement(tag); n.className = cls; n.textContent = text; p.appendChild(n); return n; };
-  add('strong', 'bp-title', `${u.icon} ${u.name}`);
-  add('span', 'bp-desc', u.desc);
-  if (u.kind === 'perk') {
-    add('span', 'bp-lvl', `${pips(c.lvl, u.max)} ${c.lvl}/${u.max}`);
-    const mw = c.lvl < u.max ? masterworkFor(u.id) : null;
-    if (mw) add('span', 'bp-note', `Grants ${mw.icon} ${mw.name} at ${u.max}/${u.max}`);
-    for (const cb of UPGRADES.filter((x) => x.kind === 'combo' && x.requires.includes(u.id))) {
-      const partner = byId(cb.requires.find((r) => r !== u.id));
-      const state = game.owned[cb.id] ? 'owned' : game.owned[partner.id] ? '✓' : 'needed';
-      add('span', `bp-combo ${state === 'needed' ? 'need' : 'have'}`, `${cb.icon} ${cb.name}: ${partner.icon} ${partner.short} ${state}`);
-    }
-  } else if (u.kind === 'combo') {
-    add('span', 'bp-note', `Made from ${u.requires.map((r) => `${byId(r).icon} ${byId(r).short}`).join(' + ')}`);
-  } else if (u.kind === 'master') {
-    add('span', 'bp-note', `${byId(u.requires[0]).icon} ${byId(u.requires[0]).short} mastered`);
-  }
-  p.hidden = false;
-  // Place it just above the chip (below if there is no room), kept inside the stage.
-  const sr = contentRect(stage), ir = contentRect(item);
-  const pw = p.offsetWidth, ph = p.offsetHeight;
-  const left = Math.max(4, Math.min(sr.width - pw - 4, ir.left - sr.left + ir.width / 2 - pw / 2));
-  const above = ir.top - sr.top - ph - 6;
-  p.style.left = `${left}px`;
-  p.style.top = `${above >= 4 ? above : Math.min(sr.height - ph - 4, ir.bottom - sr.top + 6)}px`;
-  item.classList.add('open'); pop.item = item;
-}
-// A tap outside the popover only closes it: the click that follows is swallowed so nothing underneath (a card, Renew, Resume) fires.
-let swallowClickUntil = 0;
-document.addEventListener('pointerdown', (e) => {
-  if (pop.item && !e.target.closest('#buildPop, .build-item')) { closeBuildPop(); swallowClickUntil = performance.now() + 600; }
-}, true);
-document.addEventListener('click', (e) => {
-  if (performance.now() < swallowClickUntil) { swallowClickUntil = 0; e.stopPropagation(); e.preventDefault(); }
-}, true);
-addEventListener('keydown', (e) => { if (e.code === 'Escape' && pop.item) { e.stopImmediatePropagation(); closeBuildPop(); } }, true);
-
 $('#btnRenew').addEventListener('click', () => {
   if (!(game.renews > 0) || game.state !== 'upgrade' || !cardsArmed()) return;
   game.renews--;
@@ -1035,26 +859,6 @@ $('#btnRenew').addEventListener('click', () => {
   renderCards(rollUpgrades(rng, game.owned, cardCount(), rollOpts()));
   $('#cards button').focus();
 });
-
-/** Pause screen: combos you're half-way to ("Annotated Edition: Hardcover ✓ + Footnotes"). */
-const REACH_MAX = 3;
-function renderReach(el) {
-  const rows = combosInReach(game.owned);
-  el.textContent = '';
-  el.hidden = !rows.length;
-  if (!rows.length) return;
-  const h = document.createElement('p'); h.className = 'reach-label'; h.textContent = 'Combos in reach'; el.appendChild(h);
-  for (const { combo, have, need } of rows.slice(0, REACH_MAX)) {   // closest first; with 12 perks every perk is in a combo, so an unbounded list would push the pause screen off a phone
-    const li = document.createElement('div'); li.className = 'reach-row';
-    const name = document.createElement('strong'); name.textContent = `${combo.icon} ${combo.name}`;
-    const recipe = document.createElement('span');
-    recipe.append(...[...have.map((u) => ['have', `${u.icon} ${u.name} ✓`]), ...need.map((u) => ['need', `${u.icon} ${u.name}`])]
-      .flatMap(([cls, t], i) => { const s = document.createElement('span'); s.className = cls; s.textContent = t; return i ? [' + ', s] : [s]; }));
-    li.append(name, recipe);
-    el.appendChild(li);
-  }
-  if (rows.length > REACH_MAX) { const more = document.createElement('p'); more.className = 'reach-label'; more.textContent = `+${rows.length - REACH_MAX} more`; el.appendChild(more); }
-}
 
 /** Library Codex: every combo and Masterwork, found or still a mystery. */
 /** Creatures met (Act II): ids `enemy:<type>` in codex.seen (same saved shape, just new ids). */
@@ -1129,7 +933,7 @@ function die() {
 }
 
 fxBind({ shake });
-Object.assign(sim, { hurtPlayer, banner, tickStatus, metrics: () => sm, discover: (id) => { if (!codex.seen.has(id)) { codex.seen.add(id); saveCodex(); } } });
+Object.assign(sim, { critChance, damageEnemy, onBookHit, nearestEnemy, rollOpts, cardsArmed: () => cardsArmed(), hurtPlayer, banner, tickStatus, metrics: () => sm, discover: (id) => { if (!codex.seen.has(id)) { codex.seen.add(id); saveCodex(); } } });
 
 // ======================================================================
 // Update
@@ -1851,75 +1655,7 @@ function updateBooks(dt) {
   }
 }
 
-const ORBIT_RADIUS = ORBIT_RING[0], ORBIT_REHIT = 0.18, ORBIT_KNOCK = 90, ORBIT_CRIT_MAX = 2.5, ORBIT_BLOCK_REST = 2.5;   // (ORBIT_SCALE, ORBIT_SPIN: state.js)
-function updateOrbiters(dt) {
-  if (!stats.orbiters || game.state === 'dying') return;
-  for (let i = 0; i < orbitRest.length; i++) orbitRest[i] = Math.max(0, orbitRest[i] - dt);
-  for (const o of orbiterPositions()) {
-    for (const e of enemies) {
-      if (e.dead || e.orbitHit > 0) continue;
-      if ((e.x - o.x) ** 2 + (e.y - o.y) ** 2 < (e.r + 8 * ORBIT_SCALE / 1.1) ** 2) {
-        e.orbitHit = ORBIT_REHIT;
-        const dx = e.x - player.x, dy = e.y - player.y, d = Math.hypot(dx, dy) || 1;
-        // Crits use your crit chance but never more than x2.5 (Bibliography doesn't apply, and no Annotated splash).
-        const crit = Math.random() < critChance();
-        const dmg = stats.damage * ORBIT_DAMAGE * stats.orbitDmg * (crit ? Math.min(stats.critMult, ORBIT_CRIT_MAX) : 1);
-        damageEnemy(e, dmg, (dx / d) * ORBIT_KNOCK, (dy / d) * ORBIT_KNOCK, crit, 'orbit');
-        onBookHit(e, stats.damage * ORBIT_DAMAGE * stats.orbitDmg, 'orbit');
-      }
-    }
-  }
-}
-
-// Library Cat (v1.15.0): pounces on the nearest enemy (ignores line of sight, it's a cat). Level 1: 2x damage every 1.6 s;
-// level 2: 30% more often and 50% harder; level 3: the pounce hits everything nearby. Stray Colony: a second cat, and pounces stun
-// (never bosses or elites; a normal enemy can be stunned once per 3 s).
-const CAT_RANGE = 380, CAT_LEAP = 0.28, CAT_AREA = 70, CAT_STUN = 0.6, CAT_STUN_CD = 3;
-function updateCats(dt) {
-  if (!stats.catLvl || game.state === 'dying') { if (cats.length) cats.length = 0; return; }
-  const want = stats.colony ? 2 : 1, lvl = stats.catLvl;
-  while (cats.length < want) { const i = cats.length; cats.push({ x: player.x, y: player.y, i, cd: 0.5 + i * 0.8, leap: 0, from: null, tx: 0, ty: 0, target: null, face: 1, hop: 0 }); }
-  const cd = 1.6 / (lvl >= 2 ? 1.3 : 1), dmg = stats.damage * 2 * (lvl >= 2 ? 1.5 : 1);
-  for (const c of cats) {
-    if (c.leap > 0) {
-      c.leap -= dt;
-      const t = 1 - Math.max(0, c.leap) / CAT_LEAP;
-      if (c.target && !c.target.dead) { c.tx = c.target.x; c.ty = c.target.y; }
-      c.x = c.fx + (c.tx - c.fx) * t; c.y = c.fy + (c.ty - c.fy) * t; c.hop = Math.sin(t * Math.PI) * 22;
-      c.face = c.tx >= c.fx ? 1 : -1;
-      if (c.leap <= 0) { c.hop = 0; catLand(c, dmg, lvl); c.cd = cd; }
-      continue;
-    }
-    // follow: sit a little behind the player (second cat on the other side)
-    const side = c.i ? -1 : 1, hx = player.x - side * 26, hy = player.y + 14;
-    const dx = hx - c.x, dy = hy - c.y, d = Math.hypot(dx, dy);
-    if (d > 4) { const sp = Math.min(d * 6, 320) * dt; c.x += (dx / d) * sp; c.y += (dy / d) * sp; c.face = dx >= 0 ? 1 : -1; }
-    c.cd -= dt;
-    if (c.cd <= 0 && game.state === 'playing') {
-      const t = nearestEnemy(player.x, player.y, CAT_RANGE);
-      if (t) { c.target = t; c.fx = c.x; c.fy = c.y; c.tx = t.x; c.ty = t.y; c.leap = CAT_LEAP; }
-      else c.cd = 0.2;
-    }
-  }
-}
-function catLand(c, dmg, lvl) {
-  const hits = [];
-  for (const e of enemies) {
-    if (e.dead) continue;
-    const d = Math.hypot(e.x - c.tx, e.y - c.ty);
-    if (e === c.target || (lvl >= 3 && d < CAT_AREA + e.r)) hits.push(e);
-  }
-  for (const e of hits) {
-    const dx = e.x - c.fx, dy = e.y - c.fy, d = Math.hypot(dx, dy) || 1;
-    damageEnemy(e, dmg, (dx / d) * 140, (dy / d) * 140, false, 'cat');
-    if (stats.inkyPaws && !e.dead) applyInk(e, dmg, stats.ink, stats.inkDur, 0);   // Inky Paws
-    if (stats.colony && !e.dead && e.type !== 'boss' && !e.elite && game.time >= (e.catStunUntil || 0)) { e.stun = Math.max(e.stun || 0, CAT_STUN); e.catStunUntil = game.time + CAT_STUN_CD; }
-  }
-  burst(c.tx, c.ty, 6, [PLAYER.cat, PLAYER.catCollar], 110, 0.3);
-  if (lvl >= 3) rings.push({ x: c.tx, y: c.ty, r: 4, max: CAT_AREA, speed: 300, friendly: true, life: 1, faint: true, color: '120,200,190' });
-  sound.play('hit', 0.6);
-}
-
+const ORBIT_BLOCK_REST = 2.5;   // Catalogue: an orbiting book that stopped a page rests this long
 function updateHazards(dt) {
   const orbs = stats.orbiters && hazards.length ? orbiterPositions() : null;   // run log: which pages fly through an orbit book
   for (let i = hazards.length - 1; i >= 0; i--) {
@@ -2119,7 +1855,7 @@ if (DEBUG) {
     grant: (id) => { if (!game.owned[id] || byId(id).kind !== 'master') take(byId(id)); },   // a Masterwork already granted by its 3/3 is not applied twice
     get statusMetrics() { return sm; }, zaps, statusSprite, get runCounters() { return rl; }, get lastRun() { return game.lastRun; }, ui: () => ({ uiK, viewScale, dpr, W, H, UW, UH }),
     showCards: (ids) => renderCards(ids.map(byId)),
-    showHealPick, waveCleared, forceEvent: (id) => { forcedEvent = id; }, pickupsList: () => pickups, get event() { return game.event; },
+    showHealPick, waveCleared, forceEvent, pickupsList: () => pickups, get event() { return game.event; },
     showFreePerk: (id, label) => { queueFreePerk(byId(id), label); flushFreePerks(); }, showUpgrades, showDoors, nextRoom, texts, get cursedOffer() { return game.cursedOffer; }, takeCursed: (take) => { cardsArmedAt = 0; resolveCursedOffer(take); }, get rareId() { return game.rareId; }, get door() { return game.door; },
     // isSolid = what WALKERS can't enter (shelves + Act II water): bot steering and QA
     // ---- balance bot (scripts/balance.mjs): drives the sim headless, faster than real time ----
