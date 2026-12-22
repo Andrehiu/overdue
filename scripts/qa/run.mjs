@@ -655,6 +655,9 @@ async function screensFlow(name, opts, full) {
       const ptr = (type, id, x, y) => page.evaluate(([type, id, x, y]) => { const c = document.getElementById('game') || document.querySelector('canvas'); const r = c.getBoundingClientRect();
         c.dispatchEvent(new PointerEvent(type, { pointerId: id, pointerType: 'touch', clientX: r.left + x * r.width / __overdue.W, clientY: r.top + y * r.height / __overdue.H, bubbles: true, cancelable: true, isPrimary: id === 11 })); }, [type, id, x, y]);
       const tc = (type, n) => page.evaluate(([type, n]) => { document.dispatchEvent(new TouchEvent(type, { touches: [], changedTouches: [], bubbles: true })); }, [type, n]);
+      // Hold the room open BEFORE the fingers go down: if it were empty or cleared, sim() would start a new run (or the perk screen would open) and
+      // both release every finger, so the drag below would find the finger already gone (the unsteady iPad mini check).
+      await sim(`${LIVE_TARGET} O.god(); O.hazards.length = 0;`);
       await page.evaluate(() => { const O = __overdue; O.setSetting('autoaim', true); O.releaseTouches(); O.touch.enabled = true; });
       const shown = () => page.evaluate(() => ({ aimId: __overdue.touch.aimId, shown: __overdue.aimStickShown() }));
       await ptr('pointerdown', 11, 200, 300); await ptr('pointerdown', 12, 700, 300);

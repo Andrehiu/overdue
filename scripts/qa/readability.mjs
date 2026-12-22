@@ -79,6 +79,9 @@ export async function contrastReading(browser, device, url) {
       O.player.x = O.W / 2 - 120; O.player.y = O.H / 2;
       const e = O.makeEnemy(type, O.player.x + 80, O.player.y); e.hp = e.maxHp = 99;
       O.freeze(true);
+      // One fixed pose and time, so every run reads the same picture (e.t starts random: a bunny was read at a random moment of its hop,
+      // and about 1 run in 7 dipped under the limit). e.t = half-way up the hop (the rest ears, no squash).
+      e.t = Math.asin(0.5) / 7; O.game.time = 10;
       await new Promise((res) => setTimeout(res, 400));
       const c = document.querySelector('canvas'), g = c.getContext('2d'), k = c.width / O.W;
       const lum = (x, y) => { const d = g.getImageData(Math.round(x * k) - 2, Math.round(y * k) - 2, 5, 5).data; let s = 0; for (let i = 0; i < d.length; i += 4) { const f = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; s += 0.2126 * f(d[i]) + 0.7152 * f(d[i + 1]) + 0.0722 * f(d[i + 2]); } return s / 25; };
