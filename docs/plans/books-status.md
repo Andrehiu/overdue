@@ -1,4 +1,4 @@
-# Books status (updated 23 Dec 2026, 02:30 SGT)
+# Books status (updated 23 Dec 2026, 02:55 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
@@ -12,7 +12,7 @@
 Lanes side by side since 23 Dec 00:25 (planner decision: art and rules are done, so each lane owns its own files; the table in each handoff says which). Merge order: 4B, 4A, 5, 6, 7, 9. If merges are painless, run books 3, 4 and 5 the same way.
 | Session | Task | Branch | Budget ends (SGT) |
 |---|---|---|---|
-| session_014kswNkq2XXCjA5udMMxF81 (Sonnet) | Stage 4A: shelf, open book, saves, 2.0 notice | `claude/books-s4-menus` | 03:55 |
+| session_014kswNkq2XXCjA5udMMxF81 (Sonnet) | Stage 4 follow-up: Codex pages, Editions line, iPhone SE card | `claude/books-s4-codex` | 03:50 |
 | session_014kswNhtza6RVBhDHN2FmVb (Sonnet) | Stage 5: noise tide, Old Inkmaw, Sunken balance | `claude/books-s5-play` | 03:55 |
 | session_014kswNhJRhG613LQZo1tS3j (Sonnet) | Stage 6: all four librarians playable, rescues | `claude/books-s6-librarians` | 04:35 |
 | session_014kswNjQ17EoPVpcm8kcCLX (Sonnet) | Stages 7-8: The Horror, all five chapters, Mort Script's rules | `claude/books-s7-horror` | 05:05 |
@@ -65,6 +65,7 @@ Checks: fallback 03:55, resume after the reset 05:25 (trig_01SZo1Yc7UCpCRNK7LiLu
 - **Stage 3, perk looks and gold hearts** (`claude/books-s3` c4f70b4, CI green, full QA passed). Tests 672/672 after merge, replay of 76 rooms identical.
 
 ## Notes for the next planner
+- **Stage 4A merged 23 Dec 02:50** (9107add → books-200 abbf656, v1.35.0): 688 tests, replay identical, old v1.31.0 saves keep everything (looked at the mid-Act-I save on two phone sizes). `NOTICE_ON` in `src/bookshelf.js` turns the 2.0 notice on for everyone: do that in v2.0.0. Replay baseline is now abbf656.
 - **Open question for the owner (asked 23 Dec 01:58):** Archivist 4 or 5 hearts? The owner chose 4; the bot does 11 to 12 points worse than the courier at 4 and 2.5 worse at 5, but it never lures monsters onto traps. Default: 4 stays until the owner says otherwise.
 - Stage 6 reported 5464b51: Cat +3.8, Janitor +5.6, Archivist -2.5 (at 5 hearts), Deputy -1.9 points vs the courier. Merging e0d56df and going back to 4 hearts before I review it.
 - **Stage 4B merged 23 Dec 01:55** (925bcbb → books-200 e0d56df): 678 tests, replay changes only the wing 10 boss. Better bot, 120 games, Night Shift chapters 1 to 5: 98/99/83/73/40% (targets 90 falling to 45); chapters 1 and 2 are easy on purpose. Loud torn pages are never found by a player who always stays quiet: the shelf's hint must carry it, watch this in the final test. QA's iPad perks shot shows the Masterwork toast over the title (check).
