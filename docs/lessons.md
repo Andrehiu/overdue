@@ -20,6 +20,7 @@ Started 22 Dec 2026, at stage 2 of 17. Review it when v2.0 is live.
 - **Push after every finished item.** Usage limits stop sessions silently, and only pushed work is safe.
 - **Don't let the next stage wait for a last measurement.** The code was finished an hour before the report; once review passed, the next stage could start.
 - **When picture and rules are built separately, budget one session to run them together before connecting.** Six books had mismatches: warnings up to 0.2 s late, a red zone that hurt nobody, a leap that could land outside its warning. Each side's own tests passed.
+- **Check "done" against a list of every figure, not every file.** Twice a boss had art but no rules while its book was marked complete.
 - **Schedule one fallback check just after the usage limit resets.** A stopped session doesn't report.
 - **Check what a "done" report covers.** Messages sent while a session is busy are read later, so its report can miss the newest requests. Look at the branch itself.
 - **Keep one status file that a new planner can start from,** and one simple dashboard for the owner. Update both in the same turn as the change.

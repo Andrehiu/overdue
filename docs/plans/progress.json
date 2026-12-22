@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-22T16:25:36Z",
- "headline": "Stage 3 is done. Stages 4 and 5 are being built side by side. Nothing new is live for players.",
+ "updated": "2026-12-22T16:31:44Z",
+ "headline": "Stages 4 to 8 are being built side by side by five sessions. Nothing new is live for players.",
  "stages": [
   {
    "id": "s01",
@@ -38,19 +38,19 @@
    "id": "s06",
    "n": 6,
    "title": "Playable librarians: the Cat and the Janitor",
-   "status": "later"
+   "status": "building"
   },
   {
    "id": "s07",
    "n": 7,
    "title": "The Horror, chapters 1–2",
-   "status": "later"
+   "status": "building"
   },
   {
    "id": "s08",
    "n": 8,
    "title": "The Horror, chapters 3–5, the boss and the Archivist",
-   "status": "later"
+   "status": "building"
   },
   {
    "id": "s09",
@@ -131,7 +131,7 @@
    "n": 3,
    "name": "The Horror",
    "art": "done",
-   "rules": "done",
+   "rules": "building",
    "game": "later",
    "link": "https://claude.ai/artifact/6hDJcqJguHwQjN2fVm8feo"
   },
@@ -193,6 +193,20 @@
    "latest": "Just started",
    "note": "Has until 03:55",
    "id": "w3"
+  },
+  {
+   "id": "w4",
+   "order": 4,
+   "task": "Stage 6: playable librarians",
+   "latest": "Just started",
+   "note": "Has until 04:35"
+  },
+  {
+   "id": "w5",
+   "order": 5,
+   "task": "Stages 7 and 8: The Horror",
+   "latest": "Just started",
+   "note": "Has until 05:05"
   }
  ],
  "next": [
@@ -205,8 +219,8 @@
   {
    "id": "n2",
    "order": 2,
-   "title": "Stages 6 to 10: librarians, The Horror, The Western",
-   "detail": "Built side by side if stages 4 and 5 fit together well."
+   "title": "Stages 9 and 10: The Western",
+   "detail": "With the duel and the Deputy."
   },
   {
    "id": "n5",

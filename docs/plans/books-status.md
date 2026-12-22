@@ -1,4 +1,4 @@
-# Books status (updated 23 Dec 2026, 00:30 SGT)
+# Books status (updated 23 Dec 2026, 00:35 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
@@ -6,22 +6,25 @@
 **Stages merged:** 3 of 17 (noise and instant Masterworks; refactor; perk looks and gold hearts, which also covers most of stage 11). **Preview:** https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq (update this same page after each stage)
 **Owner's dashboard:** https://claude.ai/artifact/JY7B7d4EiqqAbJ6AmgCTPj. In the same turn as every change to this file, edit `docs/plans/progress.json` (statuses: done, building, next, later; set `updated`; newest 6 in `log`) and write it with ArtifactData: `set`, collection `data`, doc_id `progress`, `file_path`, `if_version` from a `get`. Never put names or personal details in it.
 
-**Session limit: 4 (owner, 22 Dec 19:35), until the owner says otherwise.** One is always the integration lane (stages in order); the others take art, rules or small fixes in their own files.
+**Session limit: 5 until the 05:20 SGT usage reset on 23 Dec (owner, 23 Dec 00:28: "see how far you can get, use 2 more sessions"), then 4 again.** One is always the integration lane (stages in order); the others take art, rules or small fixes in their own files.
 
-## Running (3 of 4)
-Three lanes side by side since 23 Dec 00:25 (planner decision: art and rules are done, so each lane owns its own files; the table in each handoff says which). Merge order: 4B, 4A, 5. If merges are painless, run books 3, 4 and 5 the same way.
+## Running (5 of 5)
+Lanes side by side since 23 Dec 00:25 (planner decision: art and rules are done, so each lane owns its own files; the table in each handoff says which). Merge order: 4B, 4A, 5, 6, 7. If merges are painless, run books 3, 4 and 5 the same way.
 | Session | Task | Branch | Budget ends (SGT) |
 |---|---|---|---|
 | session_014kswNkq2XXCjA5udMMxF81 (Sonnet) | Stage 4A: shelf, open book, saves, 2.0 notice | `claude/books-s4-menus` | 03:55 |
 | session_014kswNmLBTtJGQx9HAUpjf1 (Sonnet) | Stage 4B: Night Editor, torn pages, Night Shift balance | `claude/books-s4-play` | 03:55 |
 | session_014kswNhtza6RVBhDHN2FmVb (Sonnet) | Stage 5: noise tide, Old Inkmaw, Sunken balance | `claude/books-s5-play` | 03:55 |
+| session_014kswNhJRhG613LQZo1tS3j (Sonnet) | Stage 6: all four librarians playable, rescues | `claude/books-s6-librarians` | 04:35 |
+| session_014kswNjQ17EoPVpcm8kcCLX (Sonnet) | Stages 7-8: The Horror, all five chapters, Mort Script's rules | `claude/books-s7-horror` | 05:05 |
 
-Checks: fallback 02:26 (trig_01QfuJGfAadsE7Sn8j3bAbZw), daily update 20:30.
+Checks: fallback 02:26 (trig_01QfuJGfAadsE7Sn8j3bAbZw), resume after the reset 05:25 (trig_01SZo1Yc7UCpCRNK7LiLuZSz), daily update 20:30.
 
 ## Next three
 1. Review and merge 4B, 4A and 5 as they report (regenerate CODEMAP.md, tests plus replay), update the preview.
 2. After stage 5: ask the owner to compare the preview with the live game on their phone (engine decision), give a measured time estimate, and run the decision review in `docs/planner.md`.
-3. Then stages 7-8 (Horror), 9-10 (Western), 12-13 (Conservatory) in parallel lanes, stage 6 (librarians) beside them.
+3. Then stages 9-10 (Western), 12-13 (Conservatory) and 14-15 (Clockwork) side by side, then 16-17.
+- Correction: Mort Script (The Horror's boss) had art but no rules; the Horror session writes them. Before starting each later book, check that every figure in its art file has rules (`NO_RULES` in `src/fit/*`).
 
 ## Questions for the owner (work goes on with the default)
 - **Answered 22 Dec:** Dewey's level 3 hit = B, 3 birds in half the ring (being built on `claude/librarian-rules-2`).
