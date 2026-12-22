@@ -47,6 +47,7 @@ import { vineRoom } from './mechanic-vines.js';
 import { gearRoom } from './mechanic-gears.js';
 import { inkRoom } from './mechanic-ink.js';
 import './boss-grandfather.js';
+import './boss-ghostwriter.js';
 import { tideState } from './mechanic-noise-tide.js';
 import { inkEscape } from './boss-inkmaw.js';
 import { MONSTERS, BOSSES } from './monsters.js';

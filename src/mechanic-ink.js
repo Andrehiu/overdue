@@ -3,10 +3,10 @@
 import { W, H, CELL, COLS, ROWS } from './arena.js';
 import { newInk, step as stepInk, shush, erase, isClearAt, isHoleAt, isSolidAt } from './ink.js';
 import { ghostKeepOut, newTypos, newPen, newBlot, newDraft, split, struck, stepAll } from './unwritten-enemies.js';
-import { fitFloor, rectsOf, fitTypos, fitPen, fitBlot, fitDraft } from './fit/unwritten.js';
+import { fitFloor, rectsOf, openStage, fitTypos, fitPen, fitBlot, fitDraft } from './fit/unwritten.js';
 import { figure, override } from './fit/common.js';
 import * as ART from './art/unwritten.js';
-import { game, player, arena, stats, enemies, rings, pickups, hazards, settings, sound, wingDef, isNoisy, tipSeen, markTip } from './state.js';
+import { game, player, arena, stats, enemies, rings, pickups, hazards, settings, sound, spawnQueue, telegraphs, wingDef, isNoisy, tipSeen, markTip } from './state.js';
 import { Rng, hashString, pushCircleOutOfRect } from './util.js';
 import { addMechanic } from './mechanics.js';
 import { addMonster } from './monsters.js';
@@ -215,6 +215,7 @@ for (const type of ['typo', 'pen', 'blot', 'blotling', 'draft']) addMonster(type
 /** A book (or anything) landed: a letter of a word being warned or done breaks it. */
 function hit(e) { if (R?.live && e.type === 'typo' && e.w) act(struck(e.w, refreshEnv()), e); }
 function kill(e) {
+  if (e.type === 'boss') { e.remains?.(e); return; }   // the Ghostwriter: boss-ghostwriter.js
   if (!R?.live || !e.fig) return;
   if (e.w) e.w.dead = true;
   if (e.type === 'typo') return;
@@ -227,8 +228,47 @@ function kill(e) {
 /** First Draft copies your throws: note the angle, the throw itself stays the game's. */
 function threw(p) { if (R) R.threw = p.aim; return false; }
 
+// ---------------------------------------------------------------- the end of the story
+export const ENDING = { fallen: 2.4, lines: ['Every author you beat was him.', 'There is nobody left to write it.', 'The page is yours now.'], every: 1, dur: 5.8 };
+/** The Ghostwriter has fallen: his last scene (fig = his picture), then the closing lines. The room is not cleared until they are done. */
+export function startEnding(fig) {
+  if (!R || R.ending) return;
+  spawnQueue.length = 0; telegraphs.length = 0;
+  R.ending = { t: 0, fig, done: false };
+  if (typeof addEventListener !== 'function') return;
+  const end = R.ending, skip = () => { if (end.t > 0.4) end.done = true; };   // not the tap that was already aiming
+  addEventListener('pointerdown', skip, { capture: true });
+  addEventListener('keydown', skip, { capture: true });
+  end.off = () => { removeEventListener('pointerdown', skip, { capture: true }); removeEventListener('keydown', skip, { capture: true }); };
+}
+function stepEnding(dt) {
+  const end = R.ending;
+  game.bannerT = 0;   // no banner over his last scene (the chapter's own comes after)
+  end.t += dt; player.inv = Math.max(player.inv, 0.5);
+  if (end.t >= ENDING.dur) end.done = true;
+  if (end.done) { end.off?.(); end.off = null; }
+}
+function drawEnding(ctx) {
+  const end = R.ending;
+  if (!end) return;
+  const a = artEnv(), f = end.fig;
+  f.t = end.t; f.k = Math.min(1, end.t / ENDING.fallen);
+  ART.drawGhostwriter(ctx, f, a); ART.drawGhostwriterTell(ctx, f, a);
+  const from = ENDING.fallen;
+  if (end.t < from) return;
+  ctx.save();
+  ctx.fillStyle = `rgba(7,5,13,${Math.min(0.72, (end.t - from) * 1.5)})`; ctx.fillRect(0, 0, W, H);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = 'bold 22px ui-monospace, Menlo, monospace'; ctx.fillStyle = '#fff3d6';
+  ENDING.lines.forEach((line, i) => {
+    const k = Math.max(0, Math.min(1, (end.t - from - i * ENDING.every) * 2.5));
+    if (k > 0) { ctx.globalAlpha = k; ctx.fillText(line, W / 2, H / 2 + (i - (ENDING.lines.length - 1) / 2) * 34); }
+  });
+  ctx.restore();
+}
+
 function stepRoom(dt) {
   if (!R.live) return;
+  if (R.ending) stepEnding(dt);
   for (const e of enemies) if (!e.fig && (FIT[e.type] || e.type === 'typo')) { adopt(e); if (e.type === 'typo' || e.type === 'draft') dress(e); }
   hatch();
   R.threw = null;
@@ -238,16 +278,9 @@ function stepRoom(dt) {
 
 function newRoom() {
   const boss = game.diff?.kind === 'boss' && wingDef().boss === 'ghostwriter';
-  if (boss) {   // no shelf where he stands (books must reach him)
-    const k = ghostKeepOut(W, H), over = (q) => Math.hypot(Math.max(q.x, Math.min(k.x, q.x + q.w)) - k.x, Math.max(q.y, Math.min(k.y, q.y + q.h)) - k.y) < k.r;
-    const gone = arena.rects.filter(over);
-    if (gone.length) {
-      arena.rects = arena.rects.filter((q) => !over(q));
-      for (const q of gone) for (let y = q.y + 1; y < q.y + q.h; y += CELL) for (let x = q.x + 1; x < q.x + q.w; x += CELL) arena.solid[Math.floor(y / CELL) * COLS + Math.floor(x / CELL)] = 0;
-    }
-  }
+  if (boss) openStage(arena, ghostKeepOut(W, H), COLS, CELL);
   return { boss, live: false, ink: null, shelf: Uint8Array.from(arena.walk || arena.solid),
-    rng: new Rng(hashString(`ink:${game.seed}:${game.wingN}:${game.wave}`)), seq: 1, born: [], corpses: [], threw: null, sheet: null, floor: {}, holeMask: new Uint8Array(COLS * ROWS), holeRects: [], solidRects: [], walls: [] };
+    rng: new Rng(hashString(`ink:${game.seed}:${game.wingN}:${game.wave}`)), seq: 1, born: [], corpses: [], threw: null, ending: null, sheet: null, floor: {}, holeMask: new Uint8Array(COLS * ROWS), holeRects: [], solidRects: [], walls: [] };
 }
 
 /** The room is drawn (with its shelves inked): from here on the rules own the floor. Called once the player is placed. */
@@ -306,6 +339,7 @@ addMechanic('ink', {
   kill,
   throw: threw,
   leave() {
+    R?.ending?.off?.();
     for (const t of R?.sheet?.tiles || []) { t.body.width = 0; t.edge.width = 0; }   // free the sheets at once (about 23 MB a room)
     if (R?.sheet?.paper) R.sheet.paper.width = 0;
     R = null;
@@ -314,6 +348,8 @@ addMechanic('ink', {
   drawFloor: drawFloorOver,
   drawOver: pages,
   drawLit,
+  drawAbove(ctx) { if (R?.live) drawEnding(ctx); },
+  canFinish: () => !R?.ending || R.ending.done,
   drawHud(ctx, left = 8, top = 78) { if (R?.live) ART.drawEraserNoise(ctx, left, top, R.ink.level, artEnv()); },
   paintFloor(g) { ART.paintFloor(g, W, H, (roomSeed('floor') % 97) + 1); },
   paintShelf(g, s) { ART.paintShelf(g, s.x, s.y, s.w, s.h, (((s.x * 7 + s.y * 13) / 30) | 0) % 89 + 1); },

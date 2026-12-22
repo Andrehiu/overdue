@@ -3,6 +3,7 @@
 // The floor: drawFloor(ctx, sheet, fitFloor(ink, f), env). The art's cell numbers are the rules' (INK_STATES).
 
 import { PAGE_REACH, PLAYER_R, pose } from './common.js';
+export { PLAYER_R };
 
 /** Rule state -> art state. 'split' is the game's own moment (a big Blot coming apart). */
 export const MAP = {
@@ -34,8 +35,31 @@ export function fitDraft(m, f, p) {
   return f;
 }
 
+const GHOST_KEYS = ['state', 't', 'k', 'phase', 'word', 'at', 'gone', 'cast', 'targets', 'row', 'from', 'to', 'spin', 'borrow', 'bobA'];
+/** The Ghostwriter: the rules' own fields, with every red area widened to where the player's middle is hit (rules: see stepGhost). */
+export function fitGhost(m, f, p) {
+  const pr = p?.r ?? PLAYER_R;
+  for (const k of GHOST_KEYS) f[k] = m[k];
+  f.x = m.x; f.y = m.y; f.r = m.r; f.warn = 1;
+  if (m.targets) { const l = f.lots ||= []; l.length = m.targets.length; for (let i = 0; i < l.length; i++) { const a = m.targets[i], b = l[i] ||= {}; b.x = a.x; b.y = a.y; b.r = a.r + pr * 0.5; } f.targets = l; }
+  f.width = m.state === 'warnStrike' || m.state === 'strike' ? m.width + pr : m.width;
+  f.target = m.target ? Object.assign(f.disc ||= {}, m.target, { r: m.state === 'borrow' ? m.target.r + pr * 0.5 : m.target.r }) : null;
+  f.sweep = m.sweep ? Object.assign(f.arc ||= {}, m.sweep, { bob: m.sweep.bob + pr }) : null;
+  return f;
+}
+
 /** The art reads { step, k }: the rules' own arrays, so nothing is copied. */
 export function fitFloor(ink, f = {}) { f.step = ink.state; f.k = ink.k; return f; }
+
+/** No shelf where the Ghostwriter stands (books must reach him): every shelf touching the circle k {x, y, r} goes from the room. */
+export function openStage(arena, k, cols, cell) {
+  const over = (q) => Math.hypot(Math.max(q.x, Math.min(k.x, q.x + q.w)) - k.x, Math.max(q.y, Math.min(k.y, q.y + q.h)) - k.y) < k.r;
+  const gone = arena.rects.filter(over);
+  if (!gone.length) return arena;
+  arena.rects = arena.rects.filter((q) => !over(q));
+  for (const q of gone) for (let y = q.y + 1; y < q.y + q.h; y += cell) for (let x = q.x + 1; x < q.x + q.w; x += cell) arena.solid[Math.floor(y / cell) * cols + Math.floor(x / cell)] = 0;
+  return arena;
+}
 
 /** Cells set in `mask` as few rects: runs along each row, merged with the same run above. */
 export function rectsOf(mask, cols, rows, cell) {
