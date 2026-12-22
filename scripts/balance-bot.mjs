@@ -92,12 +92,15 @@ function think(o, prev, human) {
   }
   for (const g of rings) if (Math.abs(Math.hypot(g.x - p.x, g.y - p.y) - g.r) < g.width / 2 + p.r + 14) danger = true;   // a ring is about to cross us: dash through it
   if (!mv.x && !mv.y && nearest && nd < 90) { const d = Math.hypot(p.x - nearest.x, p.y - nearest.y) || 1; mv = { x: (p.x - nearest.x) / d, y: (p.y - nearest.y) / d }; }
+  const out = o.inkEscape?.();   // Old Inkmaw's warnings: walk out of them (people miss some, like the rings)
+  if (out) { if (out.tell.noticed === undefined) out.tell.noticed = Math.random() < RING_DODGE; if (out.tell.noticed) mv = { x: out.x, y: out.y }; }
   if (human && (mv.x || mv.y)) {   // sloppy steering: up to ±0.45 rad off, and 25% of dash chances missed
     const a = (Math.random() - 0.5) * 0.9, c = Math.cos(a), sn = Math.sin(a);
     mv = { x: mv.x * c - mv.y * sn, y: mv.x * sn + mv.y * c };
   }
   o.setBotInput(mv);
   if (danger && !(human && Math.random() < 0.25) && p.dashStock > 0 && p.dashT <= 0 && p.inv <= 0 && (mv.x || mv.y)) o.actions.dash = true;
+  if ((o.noiseTide?.()?.level || 0) > 0 && SHHH_AT < Infinity && o.noisy && o.shhhReady()) o.actions.shhh = true;   // the Sunken Stacks: bank with SHHH! while the water is up
   if (o.noisy) { if (o.shhhReady() && o.game.noise.n >= SHHH_AT && (close >= 2 || danger)) o.actions.shhh = true; }
   else if (close >= 4 && p.shhhT <= 0) o.actions.shhh = true;
   return mv;

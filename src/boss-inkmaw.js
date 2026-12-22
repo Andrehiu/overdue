@@ -1,7 +1,8 @@
 // Old Inkmaw in the game (boss of wing 18). Rules: src/inkmaw.js. Art: src/art/sunken.js. Joined by src/fit/bosses.js.
 // e.ink is the rules' own object; the game's enemy follows it (place, under, damage x). The game keeps HP, damage and drawing.
 import { W, H, isSolidPx } from './arena.js';
-import { newInkmaw, stepInkmaw, inkmawHp, poolSlow, INKMAW } from './inkmaw.js';
+import { newInkmaw, stepInkmaw, inkmawHp, inkDanger, poolSlow, INKMAW } from './inkmaw.js';
+import { escapeSpot } from './night-editor.js';
 import { worstSlow, wetAt } from './noise-tide.js';
 import { fitInkmaw, fitGlobs } from './fit/bosses.js';
 import { figure } from './fit/common.js';
@@ -29,6 +30,15 @@ function look(e, dt) {
   env.level = tideState()?.level || 0; env.hpFrac = e.hp / e.maxHp;
   env.slowAt = (x, y) => { const t = tideState(); return (t ? worstSlow(t, x, y) : 1) * poolSlow(e.ink, x, y); };
   return env;
+}
+/** For the balance bot (debug hook): the way out of the warning on the floor, or null when there is none. */
+export function inkEscape() {
+  const e = game.boss, tell = e?.ink?.tell;
+  if (!tell || !env.player) return null;
+  const to = escapeSpot((x, y, r) => inkDanger(tell, x, y, r), env, 9);
+  if (!to) return null;
+  const dx = to.x - player.x, dy = to.y - player.y, d = Math.hypot(dx, dy);
+  return d < 1 ? null : { x: dx / d, y: dy / d, tell };
 }
 /** The enemy follows the rules' eel. */
 function follow(e) {
