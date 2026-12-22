@@ -40,6 +40,7 @@ Checks: fallback 16:15 SGT. Daily update to the owner about 20:30 SGT.
 - **Stage 1, noise and instant Masterworks** (`claude/noise-1320` c4d7da1, CI green). Tests 423/423 after merge.
 
 ## Notes for the next planner
+- Stage 2 halfway (9ea193f): items 1-4 of 8 done, trace identical over 76 rooms. Its `books.opened` snapshot is taken before unlocking switches in stage 4; this only affects preview saves, because players jump from 1.31 to 2.0. Stage 4 must test exactly that jump.
 - Noise results (280 bot runs per wing): early-banking bot clears wing 7 in 46.8% (target was 35-42%, v1.31.0 45.0%). A bot that never uses SHHH! clears 21% and earns 153 a run against 191 before, because it dies more; per room it earns the same or more. Tune at stage 4 with the Night Shift targets (90% / 45%).
 - Duel: his hand drops exactly when the timing band opens, matching "Tap DRAW when it drops"; the rules coder is changing it (72419a7 dropped it a second early).
 - Stages 7-8: send the player's `step` (every 0.5 s or less while moving), `dash` and `throw` sounds to The Quiet One, or its aim doesn't lead and it is too easy (0.2 hits/min instead of 1.0). Loud and standing still = 6.7 hits/min against 5 hearts: check by playing.
