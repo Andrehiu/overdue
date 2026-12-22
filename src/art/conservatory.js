@@ -32,7 +32,12 @@
 //   paintFloor(g, w, h, seed) over the finished floor and paintShelf(g, x, y, w, h, seed) over each finished shelf, once, while the background is built
 //   drawCover / drawSpine(ctx, x, y, w, h)   drawChapter(ctx, i 0..4, x, y, w, h)   registerArt('conservatory', CONSERVATORY_ART) hands them to src/art/shelf.js
 //
-// @@COST@@
+// COST (drawImage per frame, body + tell; the limits are asserted in test/art-conservatory.test.js). Every sprite is drawn once, on first use, and kept.
+//   | The Perennial     15 on average, 35 at most   115 sprites with all three lives and white flashes, 11.7 MB (one life: 5.8 MB)
+//   | Snapdragon / Puff / Hog / Mantiscript         14 / 12 / 14 / 13 at most, 4 to 5 on average · 35 / 14 / 31 / 49 sprites, 3.7 / 1.1 / 1.8 / 6.5 MB
+//   | vines, whole room 2 room sheets + 36 at most  15 sprites and the two sheets, 20 MB (17 MB of it the sheets, once per room). A changed cell repaints itself and its 8 neighbours;
+//   |                                               a closing cell adds 1, plus 1 for each side on the border of its patch
+//   | pollen, sneeze, petal shots 10 sprites, 0.3 MB · cover + spine 3.3 MB · five chapter pictures 6.2 MB (built only when shown)
 
 import { TAU, INK, LIGHT, SS, spr, white, cacheGet, cacheSet, toon, tEll, tBox, tPoly, fillEll, stroke, eyeWhite, pupilSprite, lightBucket, bucketVec, dark, light } from '../toon.js';
 
@@ -516,7 +521,7 @@ const lanesOf = (e) => (e.lanes && e.lanes.length ? e.lanes : [e.facing || 0]);
 /** The coil that rises beside the stem before the lash. */
 function coil(ctx, e, o, s) { const k = o.k, q = ease(clamp01(k * 1.6)), x = e.x - o.d * 34 * s, y = e.y + 48 * s, p = []; for (let i = 0; i <= 16; i++) { const u = i / 16 * q, a = u * 5.4 - 0.4; p.push([x - o.d * (14 + 26 * u) * Math.sin(a) * s, y - (u * 96 - Math.cos(a) * 9) * s]); } tube(ctx, p, 9.5 * s, RO.cane, false); for (let i = 3; i < 16; i += 3) at(ctx, p[i][0], p[i][1], i * 1.3, s, s, () => put(ctx, thornSpr(), 0, -6)); }
 function flower(ctx, e, env, o, fl, tell) {   // origin at the middle of the flower
-  if (o.bud > 0.02) { const z = o.bud * (o.s === 'bloom' ? 1 : 1); ctx.save(); if (o.s === 'bloom') ctx.globalAlpha *= o.bud; at(ctx, 0, 12 * (1 - z) + 4, env.motion ? Math.sin(env.time * 2) * 0.03 : 0, z, z, () => put(ctx, budSpr(o.life), 0, 0, 1, fl)); ctx.restore(); }
+  if (o.bud > 0.02) { const z = o.bud; ctx.save(); if (o.s === 'bloom') ctx.globalAlpha *= o.bud; at(ctx, 0, 12 * (1 - z) + 4, env.motion ? Math.sin(env.time * 2) * 0.03 : 0, z, z, () => put(ctx, budSpr(o.life), 0, 0, 1, fl)); ctx.restore(); }
   if (!o.flower) return; const a0 = ctx.globalAlpha;
   for (let i = 0; i < 3; i++) at(ctx, 0, 0, o.spin * [1, -0.7, 0.4][i], o.R[i], o.R[i], () => { if (o.dry < 1) put(ctx, ringSpr(o.life, i, false), 0, 0, 1, fl); if (o.dry > 0 && !fl) { ctx.globalAlpha = a0 * o.dry; put(ctx, ringSpr(o.life, i, true)); ctx.globalAlpha = a0; } });
   const z = Math.min(1, o.R[2]); put(ctx, roseFace(o.face, o.life), 0, 0, z, fl); if (!fl && !tell) rosePupils(ctx, e, env, o, z);
@@ -662,12 +667,14 @@ export function drawVines(ctx, v, s, env) {
   }
 }
 const CLOSE_N = 8;
-/** One frame of the closing sign: brackets, thorns moving in, and a fill that climbs. */
-const closeSpr = (n) => spr(`cv|close|${n}`, 23, (g) => {
-  const q = n / CLOSE_N, z = mix(1.25, 0.9, q); g.fillStyle = VINE.sign; g.globalAlpha = 0.24 + 0.2 * q; g.fillRect(-12, 12 - 24 * q, 24, 24 * q); g.globalAlpha = 1;
-  for (const [c, w] of [[INK, 6.4], [VINE.sign, 3]]) for (const [u, w0] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) stroke(g, [[u * 14.5, w0 * 5.5], [u * 14.5, w0 * 14.5], [u * 5.5, w0 * 14.5]], c, w);
-  for (let i = 0; i < 4; i++) { g.save(); g.rotate(i / 4 * TAU); g.scale(z, z); g.beginPath(); g.moveTo(17, -3.8); g.lineTo(9, 0); g.lineTo(17, 3.8); g.closePath(); g.strokeStyle = INK; g.lineWidth = 4; g.stroke(); g.fillStyle = VINE.sign; g.fill(); g.restore(); }
+/** The closing sign, 1 of 2: a fill that climbs through the cell, with thorns moving in to its middle. */
+const closeSpr = (n) => spr(`cv|close|${n}`, 17, (g) => {
+  const q = n / CLOSE_N, d = mix(11, 4, q); g.fillStyle = VINE.sign; g.globalAlpha = 0.2 + 0.2 * q; g.fillRect(-15, 15 - 30 * q, 30, 30 * q); g.globalAlpha = 1;
+  for (let i = 0; i < 4; i++) { g.save(); g.rotate(i / 4 * TAU + Math.PI / 4); g.beginPath(); g.moveTo(d + 6, -3); g.lineTo(d, 0); g.lineTo(d + 6, 3); g.closePath(); g.strokeStyle = INK; g.lineWidth = 3; g.stroke(); g.fillStyle = VINE.sign; g.fill(); g.restore(); }
 });
+/** 2 of 2: the outline, only on sides whose neighbour is not closing too, so a patch gets one border and not a grid. */
+const closeSide = () => spr('cv|closeside', 20, (g) => { for (const [c, w] of [[INK, 6.6], [VINE.sign, 3.2]]) stroke(g, [[15, -14], [15, 14]], c, w); });
+const isClosing = (v, s, i) => s.step[i] === 3 && !v.solid[i] && !!s.k && s.k[i] >= CLOSING;
 const cutHalf = () => part('cv|half', [-4, -14, 24, 14], (g) => { stroke(g, [[0, 0], [9, -2], [17, 3]], INK, 11); stroke(g, [[0, 0], [9, -2], [17, 3]], VINE.strand[3], 7); vLeaf(g, 8, -3, -1, 12, VINE.leaf, 3); fillEll(g, 0, 0, 4.6, 5.4, INK); fillEll(g, 0, 0, 3.2, 4, VINE.cutFace); }, SS);
 const slash = () => part('cv|slash', [-32, -9, 32, 9], (g) => { for (const [c, h] of [[INK, 7.5], ['#ffffff', 4.4]]) { g.fillStyle = c; g.beginPath(); g.moveTo(-31, 0); g.quadraticCurveTo(0, -h, 31, 0); g.quadraticCurveTo(0, h, -31, 0); g.fill(); } }, SS);
 const pushSpr = () => spr('cv|push', 12, (g) => { for (const [c, w] of [[INK, 6.4], [VINE.sign, 3]]) for (const y of [-3, 4]) stroke(g, [[-6, y + 3], [0, y - 3], [6, y + 3]], c, w); });
@@ -676,7 +683,7 @@ export function drawVinesTell(ctx, v, s, env) {
   if (!v.edge) return; const m = env.motion, C = v.cell, z = C / 30, st = s.step; ctx.globalAlpha = 0.72; ctx.drawImage(v.edge, 0, 0, v.w, v.h); ctx.globalAlpha = 1; const noise = clamp01(s.noise || 0); let loud = 0;
   for (let i = 0; i < st.length; i++) {
     const n = st[i]; if (!n || n > 3 || v.solid[i]) continue; const k = s.k ? s.k[i] : 0, x = (i % v.cols + 0.5) * C, y = (((i / v.cols) | 0) + 0.5) * C;
-    if (n === 3 && k >= CLOSING) { const q = clamp01((k - CLOSING) / (1 - CLOSING)), p = m ? 0.75 + 0.25 * Math.sin(env.time * (8 + q * 10)) : 1; ctx.globalAlpha = p; put(ctx, closeSpr(Math.round(q * CLOSE_N)), x, y, z); ctx.globalAlpha = 1; } else if (noise > 0.4 && k > 0.05 && loud < 18 && rnd(i, 90) < 0.45) { loud++; const u = m ? (env.time * (0.8 + noise * 1.6) + rnd(i, 91)) % 1 : 0.4; ctx.globalAlpha = m ? Math.sin(u * Math.PI) : 0.9; put(ctx, pushSpr(), x, y - (4 + u * 12) * z, z * (0.7 + 0.35 * noise)); ctx.globalAlpha = 1; }
+    if (n === 3 && k >= CLOSING) { const q = clamp01((k - CLOSING) / (1 - CLOSING)), p = m ? 0.75 + 0.25 * Math.sin(env.time * (8 + q * 10)) : 1; ctx.globalAlpha = p; put(ctx, closeSpr(Math.round(q * CLOSE_N)), x, y, z); const cx = i % v.cols; for (let d = 0; d < 4; d++) { const ox = [1, 0, -1, 0][d], j = i + ox + [0, 1, 0, -1][d] * v.cols, same = cx + ox >= 0 && cx + ox < v.cols && j >= 0 && j < st.length && isClosing(v, s, j); if (!same) at(ctx, x, y, d * Math.PI / 2, z, z, () => put(ctx, closeSide())); } ctx.globalAlpha = 1; } else if (noise > 0.4 && k > 0.05 && loud < 18 && rnd(i, 90) < 0.45) { loud++; const u = m ? (env.time * (0.8 + noise * 1.6) + rnd(i, 91)) % 1 : 0.4; ctx.globalAlpha = m ? Math.sin(u * Math.PI) : 0.9; put(ctx, pushSpr(), x, y - (4 + u * 12) * z, z * (0.7 + 0.35 * noise)); ctx.globalAlpha = 1; }
   }
   for (const c of s.cuts || []) {   // c = { x, y, a: the way the book flew, t: seconds since the cut }
     const u = clamp01((c.t || 0) / CUT_S); if (u >= 1) continue; const a = c.a || 0, f = m ? ease(u) : 0.35; ctx.globalAlpha = u < 0.6 ? 1 : (1 - u) / 0.4;

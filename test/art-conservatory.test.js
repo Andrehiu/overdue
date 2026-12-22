@@ -14,12 +14,14 @@ const CAST = [   // name, draw, tell, states, r, most drawImage per frame (body 
   ['Hedge Hog', C.drawHog, C.drawHogTell, C.HOG_STATES, 15, 16, [{}, { spin: 2, range: 60 }]], ['Mantiscript', C.drawMantis, C.drawMantisTell, C.MANTIS_STATES, 14, 16, [{}, { range: 50, arc: 0.5 }]],
 ];
 const ENVS = [{ time: 3.7, motion: true, look: { x: 50, y: 80 } }, { time: 0, motion: false }];
+/** The stub does not bring alpha back in restore(); a real canvas does, so the alpha checks need it. */
+function alphaCtx() { const c = stub.ctx(), save = c.save, restore = c.restore, was = []; c.globalAlpha = 1; c.save = () => { was.push(c.globalAlpha); save(); }; c.restore = () => { c.globalAlpha = was.pop(); restore(); }; return c; }
 /** Every state x facing x time x progress x flash x motion x inputs. Returns the most drawImage calls in one frame. */
 function sweep(draw, tell, states, r, extras) {
   let most = 0;
   for (const state of states) for (const facing of [0, Math.PI / 2, Math.PI, -Math.PI / 2, 0.6]) for (const t of [0, 0.1, 0.6, 5]) for (const k of [undefined, 0, 0.3, 0.6, 1]) for (const flash of [false, true]) for (const env of ENVS) for (const more of extras) {
-    const ctx = stub.ctx(), e = { x: 100, y: 200, r, state, t, k, facing, flash, prev: states[0], ...more }, was = JSON.stringify(e);
-    ctx.globalAlpha = 1; draw(ctx, e, env); tell(ctx, e, env); most = Math.max(most, ctx.count.drawImage);
+    const ctx = alphaCtx(), e = { x: 100, y: 200, r, state, t, k, facing, flash, prev: states[0], ...more }, was = JSON.stringify(e);
+    draw(ctx, e, env); tell(ctx, e, env); most = Math.max(most, ctx.count.drawImage);
     assert.equal(ctx.depth, 0, `${state}: save and restore match`); assert.equal(ctx.globalAlpha, 1, `${state}: alpha is put back`); delete e._dir; assert.equal(JSON.stringify(e), was, 'the art never changes the enemy');
   }
   return most;
@@ -47,7 +49,7 @@ test('the snapdragon head reaches exactly as far as the game says, along facing'
 test('vines draw at every step, only changed rooms are painted again, and the per-frame cost stays small', () => {
   for (const env of ENVS) for (const step of [0, 1, 2, 3, 4]) for (const k of [0, 0.5, 1]) {
     const { v, s } = room(step); s.k.fill(k); s.noise = k; s.cuts = [{ x: 5, y: 5, a: 1, t: 0 }, { x: 5, y: 5, a: 1, t: 0.3 }, { x: 5, y: 5, a: 1, t: 9 }];
-    const ctx = stub.ctx(); ctx.globalAlpha = 1; C.drawVines(ctx, v, s, env); C.drawVinesTell(ctx, v, s, env); C.drawVineNoise(ctx, 0, 0, s, env); assert.equal(ctx.depth, 0); assert.equal(ctx.globalAlpha, 1);
+    const ctx = alphaCtx(); C.drawVines(ctx, v, s, env); C.drawVinesTell(ctx, v, s, env); C.drawVineNoise(ctx, 0, 0, s, env); assert.equal(ctx.depth, 0); assert.equal(ctx.globalAlpha, 1);
   }
   const { v, s } = room(4), body = () => { let n = 0; const g = v.body.getContext(), c = g.clearRect; g.clearRect = () => { n++; }; C.drawVines(stub.ctx(), v, s, { time: 50, motion: false }); g.clearRect = c; return n; };
   C.drawVines(stub.ctx(), v, s, ENVS[1]); assert.equal(body(), 0, 'nothing changed: nothing painted'); s.step[30] = 0; assert.equal(body(), 9, 'one cut cell: it and its 8 neighbours');
@@ -60,7 +62,7 @@ test('a vine that closes or is cut shows in the same frame; plain growth waits a
 });
 
 test('cloud, sneeze, petals, floor, shelf, cover, spine and all five chapters draw', () => {
-  for (const env of ENVS) for (const k of [0, 0.5, 0.9, 1, 2]) { const c = stub.ctx(); c.globalAlpha = 1; for (const f of [C.drawPollen, C.drawPollenTell]) f(c, { x: 5, y: 5, r: 60, t: 0.1, k }, env); C.drawSneeze(c, { x: 5, y: 5, aim: 1, spread: 0.6, t: 0.2, k }, env); for (const life of [1, 2, 3]) { C.drawPetalShot(c, { x: 1, y: 1, a: 1, life }, env); C.drawPetalShotTell(c, { x: 1, y: 1, a: 1, life }, env); } assert.equal(c.depth, 0); assert.equal(c.globalAlpha, 1); }
+  for (const env of ENVS) for (const k of [0, 0.5, 0.9, 1, 2]) { const c = alphaCtx(); for (const f of [C.drawPollen, C.drawPollenTell]) f(c, { x: 5, y: 5, r: 60, t: 0.1, k }, env); C.drawSneeze(c, { x: 5, y: 5, aim: 1, spread: 0.6, t: 0.2, k }, env); for (const life of [1, 2, 3]) { C.drawPetalShot(c, { x: 1, y: 1, a: 1, life }, env); C.drawPetalShotTell(c, { x: 1, y: 1, a: 1, life }, env); } assert.equal(c.depth, 0); assert.equal(c.globalAlpha, 1); }
   const g = stub.ctx(); C.paintFloor(g, 900, 500, 2); C.paintShelf(g, 0, 0, 180, 60, 2); C.paintShelf(g, 0, 0, 60, 180, 2); assert.equal(g.depth, 0);
   const c = stub.ctx(); C.drawCover(c, 0, 0, 120, 168); C.drawSpine(c, 0, 0, 78, 216); for (let i = 0; i < 5; i++) C.drawChapter(c, i, 0, 0, 240, 150); assert.equal(c.count.drawImage, 7, 'each picture is one drawImage');
   assert.deepEqual(Object.keys(C.CONSERVATORY_ART.pictures), C.CHAPTERS.map((q) => q.id)); C.CONSERVATORY_ART.cover(c, 120, 168); for (const f of Object.values(C.CONSERVATORY_ART.pictures)) f(c); assert.equal(stub.calls.nan, 0);
