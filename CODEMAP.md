@@ -40,6 +40,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/book-progress.js` | 88 | What a save has open under the books (pure, no DOM, unit-tested). It adds ONE optional field, `books`, inside |
 | `src/books.js` | 41 | The seven books of story mode: which wings belong to which book, in order. Pure data + helpers (no DOM), unit-tested. |
 | `src/catalogue.js` | 140 | Built-in book catalogue: the titles you throw and the authors bosses are named after. |
+| `src/clockwork-enemies.js` | 458 | The Clockwork Archive's monsters (book 6): Tick, Card Shark, Qwerty Crab, Cuckoo and the boss, The Grandfather. |
 | `src/conservatory-enemies.js` | 411 | The Overgrown Conservatory's monsters and boss (book 5). Pure rules (no DOM), unit-tested in test/conservatory-enemies.test.js. |
 | `src/courier-art.js` | 139 | The Book Courier as a paper puppet (v1.31.0, Cast redesign R1). Replaces the single cached sprite of v1.26.0. |
 | `src/courier-motion.js` | 153 | Courier motion, "Punchy" preset (v1.31.0). Pure maths, no DOM, unit-tested (test/courier-motion.test.js): springs, pose timelines, |
@@ -52,6 +53,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/falloff.js` | 15 | v1.19.0 hit falloff: every bounce and every pierce makes that book hit softer, so |
 | `src/flowfield.js` | 114 | Dijkstra flow field: one search from the player gives every enemy a path around the shelves. |
 | `src/fx.js` | 134 | Effects pass prototype (v1.28.0, behind ?fx=new): signature looks for Bouncy Bookmark, Spine Breaker and Leaky Pen that grow with |
+| `src/gears.js` | 248 | Gears (book 6, The Clockwork Archive): round plates in the floor that turn, and carry whatever is on them. |
 | `src/harbour.js` | 149 | The Harbourmaster (v1.17.0): the wing-15 boss. A huge folded-paper flagship that sails in two water channels along the top and bottom walls. |
 | `src/horror-enemies.js` | 121 | The Horror's three small monsters (book 3): Squeaker, Long Arm and Whisperer. Their noise is what calls The Quiet One. |
 | `src/kits.js` | 88 | The Book Bag (v1.18.0): permanent kits bought with fines, packed before a run. Pure module (no DOM), unit-tested. |
@@ -98,6 +100,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/book-bag.test.js` | 192 | Book Bag (v1.18.0): kit rules, save migration, weights, doors. Pure rules, no DOM. |
 | `test/book-progress.test.js` | 102 | What old and new saves have open under the books (src/book-progress.js). Saves in test/fixtures/saves are made up. |
 | `test/books.test.js` | 33 | The seven books' lists and helpers (src/books.js). Pure data, no DOM. |
+| `test/clockwork-enemies.test.js` | 418 | The Clockwork Archive's monsters and boss: every state change, fairness, and simulated players on real rooms. |
 | `test/conservatory-enemies.test.js` | 157 | The Conservatory's monsters and boss (book 5): pure rules, no DOM. |
 | `test/conservatory-sim.test.js` | 235 | A simulated player with auto-throw (it never aims at vines) in Conservatory rooms: are vines ever in the way of finishing? |
 | `test/courier-motion.test.js` | 146 | Courier motion (v1.31.0, Punchy): springs, pose timelines, squash, particles and the motion-off path. Pure maths, no canvas. |
@@ -110,6 +113,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/events.test.js` | 141 | Room events (v1.29.0): picker rules, thief flee, book drop. Pure rules, no DOM. |
 | `test/falloff.test.js` | 31 |  |
 | `test/game-logic.test.js` | 633 | Unit tests for the game's pure, DOM-free modules (ES modules loaded via dynamic import). |
+| `test/gears.test.js` | 169 | Gears (book 6): placement in every real room shape, the 45% cap, easing, reversal, curving books and the aim helper. |
 | `test/harbour.test.js` | 120 | The Harbourmaster (v1.17.0): the harbour room and the boss's timers. Pure rules, deterministic with a seeded Rng. |
 | `test/horror-enemies.test.js` | 110 | The Horror's three small monsters: Squeaker, Long Arm, Whisperer. |
 | `test/librarians.test.js` | 315 | The playable librarians (src/librarians.js): pure rules, no DOM. `LIB_BALANCE=1 node --test test/librarians.test.js` |
@@ -180,6 +184,10 @@ BOOKS:6 · NEW_TIERS:16 · bookById:18 · wingsOf:19 · isBuilt:21 · bookOf:22 
 
 CATALOGUE:3
 
+## src/clockwork-enemies.js
+
+CLOCK:30 · dist:51 · free:52 · speedOf:53 · base:55 · enter:58 · ride:62 · walk:68 · hit:76 · newTick:80 · burst:85 · stepTick:90 · newShark:131 · leapLine:136 · stepShark:149 · newCrab:178 · planRow:187 · stepCrab:200 · newCuckoo:235 · cuckooSpot:240 · stepCuckoo:254 · grandfatherSpot:279 · grandfatherKeepOut:280 · newGrandfather:283 · fromDown:290 · sweepOf:293 · inSweep:299 · safeSpot:307 · safeReach:321 · swingLen:324 · startSwing:329 · nextAttack:344 · gapHalf:371 · chimeRing:376 · stepGrandfather:390 · STEP:435 · busyTick:436 · step:439 · stepAll:449
+
 ## src/conservatory-enemies.js
 
 PLANTS:24 · BOSS_ATTACKS:41 · dist:43 · toward:44 · inLine:47 · fits:53 · clearOfEntrances:56 · enter:58 · tick:62 · done:63 · walk:66 · newSnapdragon:80 · placeSnapdragon:86 · stepSnapdragon:99 · newPuff:122 · popPuff:128 · stepPuff:137 · addCloud:151 · newSneeze:156 · stepClouds:159 · scatterAngle:179 · newHog:183 · rollMove:187 · stepHog:207 · newMantis:238 · placeMantis:244 · stepMantis:253 · newPerennial:284 · HURTABLE:301 · perennialTargets:303 · hurtPerennial:309 · hurtRoot:321 · finish:335 · bloom:342 · aim:351 · strikes:367 · stepPerennial:375
@@ -227,6 +235,10 @@ NEIGH:4 · canStep:44 · computeFlowField:59 · lineOfSight:96 · wallRadius:113
 ## src/fx.js
 
 lvl:10 · calm:12 · sparks:14 · puffs:15 · stains:16 · hooks:18 · fxBind:21 · fxClear:22 · fxBounce:25 · fxStreak:29 · fxShelf:41 · fxInkTick:54 · fxInked:63 · fxInkSplash:75 · fxUnlock:85 · fxUpdate:87 · fxDrawFloor:96 · fxDrawWorld:108 · fxDrawTop:124
+
+## src/gears.js
+
+GEARS:14 · smooth:29 · fade:31 · peakOf:33 · makeGear:40 · rectDist:45 · roomAt:48 · meshes:58 · dirFor:61 · defaultDoors:72 · tryPlace:74 · placeGears:103 · createGears:117 · apply:125 · updateGears:141 · reverseGears:169 · boostGear:176 · gearAt:184 · carry:195 · bend:209 · aimThrough:226
 
 ## src/harbour.js
 
@@ -571,6 +583,21 @@ WESTERN_TYPES:14 · WESTERN_DEF:16 · set:23 · tick:25 · progress:26 · unit:2
 - 25: a book is built only when all its wings exist
 - 30: tiers: wing - 1 for existing wings, not yet stored for new ones
 
+## test/clockwork-enemies.test.js
+
+- 36: tick: walk, crouch, jump, ride, counts from five, one hit
+- 46: tick: DASH throws it off along the dash and it bursts among enemies; the count waits out invulnerability
+- 64: tick: a missed jump goes back to walking; never more than one on the player
+- 87: card shark: circles under, warns, leaps along the line, lies stuck and open, dives
+- 101: card shark: always lands on free floor, and bites whoever stays on the line
+- 113: qwerty crab: warns, types a level row with a gap the player fits through, Ding!, slides back
+- 132: cuckoo: safe while shut, warns, shouts pages while open, and keeps opening with nobody else left
+- 153: grandfather: the warning is 0.8 s or more, he runs down after a run of swings, 3 phases speed up gears
+- 180: grandfather: every pendulum swing has a safe spot the player can reach in time, anywhere in real rooms
+- 372: a walking player ends up under 40 px off after 1 s at Quiet and under 90 px at Riot
+- 393: time per step: 4 gears, 60 enemies, 100 books stays under 0.3 ms
+- 412: SHHH! turns the floor the other way
+
 ## test/conservatory-enemies.test.js
 
 - 23: snapdragon: warns 0.6 s or more, bites along a line, is stuck and open, and never moves
@@ -747,6 +774,18 @@ WESTERN_TYPES:14 · WESTERN_DEF:16 · set:23 · tick:25 · progress:26 · unit:2
 - 564: v1.11.0 tips: one at a time, in order, and a seen tip never fires again
 - 588: v1.11.2 touching collinear shelves merge into one rect: same cells as solid, nothing left to merge
 - 610: v1.16.4: Head Start never hands out a cursed book (cursed books are only ever an offered choice)
+
+## test/gears.test.js
+
+- 24: 2 to 4 gears in every real room shape, phone and iPad, 20 seeds: clear of shelves, walls, doors and the start spot
+- 52: same seed = same gears and same run
+- 62: the push is never more than 45% of the current walking speed, at any noise level, slows and boosts included
+- 76: nothing jumps at the edge: the push fades in over the outer rim, and it never changes the distance to the centre
+- 89: noise speeds the gears up, easing over 1 s or more; noiseEffect false keeps them steady
+- 103: a direction change warns for 1 s or more, then eases through zero
+- 120: off switch: gears false is a still floor
+- 131: books and pages curve gently over a gear, keep their speed, and pages curve less
+- 146: the aim helper: a throw along its angle still hits the target
 
 ## test/harbour.test.js
 
