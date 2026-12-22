@@ -411,6 +411,162 @@ export function drawDraftTell(ctx, e, env) {
 }
 
 // ======================================================================
+// The Ghostwriter: a tall ink ghost with a page for a face. It writes the fight, and you can shoot the words
+// ======================================================================
+export const GHOST_STATES = ['idle', 'write', 'alive', 'warnStrike', 'strike', 'warnErase', 'erase', 'rewrite', 'borrow', 'hit', 'open', 'defeated', 'reveal'];
+/** The three words it knows, and what each one does. Any other word just swells and shakes where it was written. */
+export const GHOST_WORDS = { FALL: 'fall', SPIN: 'spin', RUN: 'run' };
+export const BORROWED = ['inkmaw', 'clock'];
+const G0 = COL.ghost, GU = 28, FACE_Y = -39, GROUND = 62, NIB = 25, WZ = 1.45, WGAP = 34;   // figure units: the owner's drawing, hitbox middle at (0, -10)
+const GDUR = { write: 1.8, alive: 1.4, warnStrike: 1, strike: 0.45, warnErase: 1.2, erase: 1.2, rewrite: 1.8, borrow: 2.6, defeated: 2.4, reveal: 3.4 };
+const robePath = (q) => { q.moveTo(-34, -30); q.bezierCurveTo(-34, -88, 34, -88, 36, -30); q.bezierCurveTo(46, 4, 56, 30, 61, 54); q.quadraticCurveTo(0, 66, -57, 54); q.bezierCurveTo(-52, 30, -46, 6, -34, -30); q.closePath(); };
+const robe = () => part('ug|robe', [-62, -80, 66, 66], (g) => {
+  g.beginPath(); robePath(g); g.fillStyle = G0.ink; g.fill(); g.save(); g.clip(); g.fillStyle = '#33274a'; g.beginPath(); g.ellipse(-16, -30, 26, 48, 0.12, 0, TAU); g.fill(); g.fillStyle = G0.ink; g.beginPath(); g.ellipse(-9, -22, 27, 52, 0.12, 0, TAU); g.fill();
+  for (const s of [-1, 1]) for (const [a, w] of [[0, 3], [13, 2.2]]) { g.strokeStyle = G0.fold; g.lineWidth = w; g.beginPath(); g.moveTo(s * (18 + a * 0.5), a - 4); g.bezierCurveTo(s * (24 + a), 20, s * (28 + a), 34, s * (30 + a), 56); g.stroke(); } g.restore(); g.fillStyle = 'rgba(255,255,255,0.6)'; g.beginPath(); g.ellipse(-19, -62, 7, 3, -0.8, 0, TAU); g.fill();
+}, 2.5);
+const drip = () => part('ug|drip', [-14, -10, 14, 30], (g) => { g.fillStyle = G0.ink; g.beginPath(); g.moveTo(-12, -8); g.quadraticCurveTo(-9, 8, -5, 17); g.quadraticCurveTo(0, 32, 5, 17); g.quadraticCurveTo(9, 8, 12, -8); g.closePath(); g.fill(); }, 2.5);
+const DRIPS = [-45, -24, -3, 19, 40, 52];
+/** A red goose quill. Held at (0, 0), nib at (0, NIB), feather up. */
+const quill = () => part('ug|quill', [-22, -92, 24, 30], (g) => {
+  const f = (q) => { q.moveTo(0, -8); q.quadraticCurveTo(-16, -26, -12, -48); q.lineTo(-7, -46); q.lineTo(-11, -56); q.quadraticCurveTo(-7, -80, 14, -88); q.quadraticCurveTo(20, -66, 15, -48); q.lineTo(9, -47); q.lineTo(14, -40); q.quadraticCurveTo(12, -20, 0, -8); q.closePath(); };
+  toon(g, f, G0.quill, { cx: 1, cy: -48, rx: 16, ry: 40 }, L0, 5); g.strokeStyle = dark(G0.quill, 0.35); g.lineWidth = 1.5; for (let i = 0; i < 6; i++) { g.beginPath(); g.moveTo(1 + i * 1.2, -24 - i * 9); g.lineTo(-7 + i * 1.6, -33 - i * 9); g.moveTo(1 + i * 1.2, -24 - i * 9); g.lineTo(10 + i, -34 - i * 9); g.stroke(); }
+  const p = quad([0, 16], [-1, -30], [11, -78], 10); stroke(g, p, INK, 5.4); stroke(g, p, G0.shaft, 2.6); tPoly(g, [[-3, 13], [3, 13], [0, 25]], '#f3d9b0', L0, 3.4); fillEll(g, 0, 23.6, 1.4, 2.4, G0.quill);
+});
+const hand = () => part('ug|hand', [-13, -12, 13, 12], (g) => { tEll(g, 0, 0, 9, 8, G0.page, L0); for (const y of [-2.6, 1.2]) stroke(g, [[-7.6, y], [-2.4, y + 0.6]], INK, 1.5); });
+const rubber = () => part('ug|rubber', [-20, -16, 20, 18], (g) => { g.rotate(-0.25); tBox(g, -15, -9, 30, 19, 4, '#ff9aa8', L0); tBox(g, -15, -9, 17, 19, 3, '#fff3ea', L0); for (const x of [-11, -6]) stroke(g, [[x, -6], [x, 7]], G0.quill, 1.8); });
+const EYE = [[-8.4, -4.6], [8.4, -4.6]];
+/** The page. Phase 2 is corrected in red, phase 3 is torn. Eyes are ink, so it is always clear which side is up. */
+const facePage = (m, ph) => part(`ug|face|${m}|${ph}`, [-27, -30, 27, 30], (g) => {
+  const e = ph > 2 ? [[-21, -20], [-15, -23], [-8, -18], [0, -23], [7, -19], [15, -23], [21, -21], [19, -6], [22, 3], [19, 12], [21, 23], [11, 19], [4, 24], [-4, 19], [-12, 23], [-20, 20], [-18, 8], [-22, -4]] : [[-21, -23], [14, -23], [21, -16], [21, 23], [-21, 23]]; tPoly(g, e, G0.page, L0, 4.4);
+  if (ph < 3) { g.fillStyle = '#d8cdb8'; g.beginPath(); g.moveTo(14, -23); g.lineTo(14, -16); g.lineTo(21, -16); g.closePath(); g.fill(); stroke(g, [[14, -22], [14, -16], [20, -16]], INK, 1.4); } for (let s = 0; s < 3; s++) stroke(g, [[-14, 11 + s * 4], [14 - s * 6, 11 + s * 4]], 'rgba(60,40,60,0.34)', 1.5);
+  if (ph > 1) { stroke(g, [[-16, 12], [13, 9.6]], G0.quill, 2); stroke(g, [[-14, 18], [2, 15]], G0.quill, 1.8); g.strokeStyle = G0.quill; g.lineWidth = 1.7; g.beginPath(); g.ellipse(9, 18, 6, 3.4, -0.2, 0, TAU); g.stroke(); } if (ph > 2) { fillEll(g, 14, -15, 3.4, 2.8, G0.ink); fillEll(g, 9.6, -18, 1.4, 1.3, G0.ink); }
+  const c = G0.ink, tear = () => { stroke(g, [[-8.4, 1], [-8.4, 6]], c, 2.6); fillEll(g, -8.4, 8, 2.3, 2.9, c); };
+  if (m === 'wince' || m === 'daze' || m === 'dead') { EYE.forEach(([x, y], i) => (m === 'daze' ? swirl(g, x, y, 6.6) : eye(g, x, y, 6, m, i ? -1 : 1, c))); if (m === 'daze') { fillEll(g, 0, 8, 3.6, 4.4, c); } tear(); return; }
+  if (m === 'end') { for (const [x, y] of EYE) { g.strokeStyle = c; g.lineWidth = 2.4; g.beginPath(); g.arc(x, y - 2, 5, 0.2, Math.PI - 0.2); g.stroke(); } writeWord(g, 'THE', 0, 5, 0.42, c, 1.7); writeWord(g, 'END', 0, 14, 0.42, c, 1.7); return; }
+  if (m === 'none') return; for (const [i, [x, y]] of EYE.entries()) { const s = i ? 1 : -1; fillEll(g, x, y, 5.2, 7.6, c); if (m === 'angry') { g.fillStyle = G0.page; g.beginPath(); g.moveTo(x - 8, y - 9.4); g.lineTo(x + 8, y - 9.4); g.lineTo(x + 8, y - (s > 0 ? 7.4 : 1.8)); g.lineTo(x - 8, y - (s > 0 ? 1.8 : 7.4)); g.fill(); stroke(g, [[x - s * 7, y - 2.4], [x + s * 7, y - 8]], c, 2.8); } if (m === 'write') { g.fillStyle = G0.page; g.fillRect(x - 7, y - 9, 14, 6.4); stroke(g, [[x - 6, y - 2.6], [x + 6, y - 2.6]], c, 2.4); } }
+  if (m === 'angry') { g.fillStyle = c; g.beginPath(); g.moveTo(-6, 6.6); g.quadraticCurveTo(0, 1.4, 7, 6); g.quadraticCurveTo(0, 12, -6, 6.6); g.fill(); } tear();
+});
+const glint = (n) => spr(`ug|glint|${n}`, 4, (g) => fillEll(g, 0, 0, n > 2 ? 2.5 : 1.9, n > 2 ? 2.9 : 2.3, n > 2 ? '#ff4d5e' : G0.quill));
+const puddle = () => part('ug|puddle', [-74, -24, 74, 26], (g) => { g.fillStyle = G0.ink; g.beginPath(); for (let i = 0; i <= 70; i++) { const a = i / 70 * TAU, r = 1 + 0.12 * Math.sin(a * 6) + 0.07 * Math.sin(a * 11 + 1); g.lineTo(Math.cos(a) * 58 * r, Math.sin(a) * 16 * r); } g.fill(); fillEll(g, -22, -6, 14, 2.6, 'rgba(255,255,255,0.4)', -0.06); fillEll(g, 64, 6, 5, 2.6, G0.ink); fillEll(g, -66, -5, 4, 2.2, G0.ink); }, 2);
+// ---------------------------------------------------------------- its words
+const wordOf = (e) => String(e.word || 'FALL').toUpperCase().slice(0, 7), atOf = (e) => e.at || { x: e.x - 3.8 * (e.r || 50), y: e.y + 1.2 * (e.r || 50) };
+const NOG = { beginPath() {}, moveTo() {}, lineTo() {}, stroke() {} };
+const runLine = (e) => { const A = e.from || atOf(e); return { A, B: e.to || { x: A.x + 420, y: A.y } }; };
+/** Where every letter of its word is: [{ x, y, z: height, a, ch, r, gone, live }]. Hit-test these (at y - z) in 'write' and 'alive'. e.gone = [true, ...] for letters shot away. */
+export function ghostLettersAt(e, env = { time: 0, motion: false }) {
+  const s = stateOf(e, GHOST_STATES), w = wordOf(e), n = w.length, kind = GHOST_WORDS[w], c = atOf(e), q = progress(e, GDUR[s] || 1), out = []; if (s !== 'write' && s !== 'alive') return out;
+  for (let i = 0; i < n; i++) {
+    const o = { x: c.x + (i - (n - 1) / 2) * WGAP, y: c.y, z: 0, a: 0, ch: w[i], r: 17, gone: !!e.gone?.[i], live: s === 'alive', written: s === 'write' ? clamp01(q * (n + 0.4) - i) : 1 };
+    if (s === 'alive') {
+      if (kind === 'fall') { const p = e.targets?.[i] || { x: o.x, y: o.y + 90 }, t0 = 0.12 * i, up = ease(clamp01((q - t0 * 0.6) / 0.28)), dn = clamp01((q - 0.36 - t0) / 0.16); o.x = mix(o.x, p.x, up); o.y = mix(o.y, p.y, up); o.z = 130 * up * (1 - dn * dn); o.a = dn >= 1 ? (i % 2 ? 0.14 : -0.14) : 0; o.hit = dn >= 1; o.target = p; }
+      if (kind === 'spin') { const R = (e.range ?? 90) * ease(clamp01(q * 5)), a = (e.spin ?? q * TAU * 2) + i / n * TAU; o.x = c.x + Math.cos(a) * R; o.y = c.y + Math.sin(a) * R; o.a = 0; }
+      if (kind === 'run') { const { A, B } = runLine(e), l = Math.hypot(B.x - A.x, B.y - A.y) || 1, u = ease(q) * l + ((B.x >= A.x ? i - (n - 1) : -i)) * WGAP * (B.x >= A.x ? 1 : 1) * Math.min(1, q * 6), k = u / l; o.x = A.x + (B.x - A.x) * k; o.y = A.y + (B.y - A.y) * k; o.z = env.motion ? Math.abs(Math.sin(env.time * 15 + i * 1.2)) * 7 : 3; o.a = 0.12 * Math.sign(B.x - A.x); if (q < 0.1) { o.x = mix(c.x + (i - (n - 1) / 2) * WGAP, o.x, q / 0.1); o.y = mix(c.y, o.y, q / 0.1); } }
+      if (!kind) { o.z = env.motion ? Math.max(0, Math.sin((e.t || 0) * 9 - i * 0.8)) * 7 : 3; }
+    }
+    out.push(o);
+  }
+  return out;
+}
+function ghostWord(ctx, e, env, tell) {
+  const L = ghostLettersAt(e, env), s = stateOf(e, GHOST_STATES), kind = GHOST_WORDS[wordOf(e)], m = env.motion, t = e.t || 0;
+  for (const [i, o] of L.entries()) {
+    if (o.gone || o.written <= 0) continue; if (!tell) { if (o.live) shadow(ctx, o.x, o.y + 18, 15 - o.z * 0.04, 5); }
+    const z = WZ * (o.live ? 1.06 : o.written < 1 ? 1 : 1 + (m ? 0.05 * Math.sin(t * 9 + i) : 0));
+    at(ctx, o.x, o.y - o.z, o.a, z, z, () => {
+      if (o.written < 1) { for (const [c, w] of [[INK, 9.4], ['#fff3ea', 7], [G0.quill, 4.6]]) writeGlyph(ctx, o.ch, c, w, o.written); return; }
+      if (o.live && kind === 'run') for (const u of [-1, 1]) { const f = m ? Math.sin(env.time * 24 + i + (u > 0 ? Math.PI : 0)) * 6 : u * 5; for (const [c, w] of [['#fff3ea', 7], [INK, 5.4], [G0.quill, 2.2]]) stroke(ctx, [[u * 4, 9], [u * 4 + f, 17], [u * 4 + f + 3, 17]], c, w); }
+      put(ctx, letterSpr(o.ch, 'word')); if (o.live) { put(ctx, typoFace('sly'), 0, 0, 0.9); pupils(ctx, T_EYES.map(([x, y]) => [x * 0.9, y * 0.9]), 3.4, lookAt(e, env, o.x, o.y), 1, HOT); }
+    });
+    if (tell && o.hit && (!m || (progress(e, GDUR.alive) - 0.52 - 0.12 * i) < 0.2)) for (const a of [0.3, Math.PI - 0.3]) arcs(ctx, o.x, o.y + 6, 30, a, 0.45, SIGN.dust, 2.8);
+  }
+  if (tell && s === 'alive' && kind === 'spin') { const c = atOf(e), a0 = Math.atan2(L[0].y - c.y, L[0].x - c.x), R = Math.hypot(L[0].x - c.x, L[0].y - c.y); ctx.globalAlpha = 0.75; for (let i = 0; i < L.length; i++) if (!L[i].gone) { ctx.strokeStyle = SIGN.danger; ctx.lineWidth = 4; ctx.beginPath(); const a = a0 + i / L.length * TAU; ctx.arc(c.x, c.y, Math.max(1, R), a - 1, a - 0.34); ctx.stroke(); } ctx.globalAlpha = 1; }
+}
+/** What the word will do, drawn while it is being written: it is complete exactly when the last letter is. */
+function wordWarn(ctx, e, env, q, live) {
+  const kind = GHOST_WORDS[wordOf(e)], c = atOf(e), L = live ? ghostLettersAt(e, env) : null, n = wordOf(e).length; if (live) ctx.globalAlpha = 0.5;
+  if (kind === 'fall') for (let i = 0; i < n; i++) { const p = e.targets?.[i] || { x: c.x + (i - (n - 1) / 2) * WGAP, y: c.y + 90 }; if (e.gone?.[i] || (L && L[i].hit)) continue; ringArea(ctx, p.x, p.y, p.r || 26, live ? 1 : q); }
+  if (kind === 'spin') ringArea(ctx, c.x, c.y, (e.range ?? 90) + 17, live ? 0 : q);
+  if (kind === 'run') { const { A, B } = runLine(e), a = Math.atan2(B.y - A.y, B.x - A.x), D = Math.hypot(B.x - A.x, B.y - A.y); lane(ctx, A.x, A.y, a, D, e.width ?? 20, live ? 0 : q); if (!live) chevs(ctx, A.x, A.y, a, 90, D - 20, 60, 1); } ctx.globalAlpha = 1;
+}
+// ---------------------------------------------------------------- borrowed bosses: only an outline, in ink
+const lineArt = (g, path, w = 2.6, c = RIM) => { g.beginPath(); path(g); g.strokeStyle = c; g.lineWidth = w; g.stroke(); };
+const BORROW = {
+  inkmaw(g) { const ink = (p) => { g.beginPath(); p(g); g.fillStyle = G0.ink; g.fill(); g.strokeStyle = G0.ink; g.lineWidth = 3; g.stroke(); }; for (const s of [-1, 1]) for (const [x, y, u, v] of [[52, 34, 62, 6], [38, 48, 60, 50], [16, 52, 30, 62]]) { const p = quad([s * 10, 18], [s * x, y], [s * u, v], 12); stroke(g, p, RIM, 15); stroke(g, p, G0.ink, 11.4); for (let i = 5; i < 12; i += 2) fillEll(g, p[i][0], p[i][1], 1.6, 1.6, RIM); }
+    const dome = (q) => { q.moveTo(-30, 24); q.bezierCurveTo(-50, -10, -34, -58, 0, -58); q.bezierCurveTo(34, -58, 50, -10, 30, 24); q.quadraticCurveTo(0, 38, -30, 24); q.closePath(); }; ink(dome); lineArt(g, dome, 3); lineArt(g, (q) => { q.moveTo(-18, -44); q.quadraticCurveTo(-28, -32, -28, -18); q.moveTo(9, 15); q.quadraticCurveTo(0, 9, -9, 15); }, 2.2); },
+  clock(g) { const box = (x, y, w, h) => { g.fillStyle = G0.ink; g.fillRect(x, y, w, h); lineArt(g, (q) => q.rect(x, y, w, h), 3); }; box(-26, -14, 52, 64); box(-32, 48, 64, 12); box(-34, -50, 68, 40); g.fillStyle = G0.ink; g.beginPath(); g.moveTo(-38, -48); g.lineTo(0, -70); g.lineTo(38, -48); g.closePath(); g.fill(); lineArt(g, (q) => { q.moveTo(-38, -48); q.lineTo(0, -70); q.lineTo(38, -48); q.closePath(); }, 3); fillEll(g, 0, -28, 21, 21, G0.ink); lineArt(g, (q) => q.arc(0, -28, 21, 0, TAU), 3); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; stroke(g, [[Math.cos(a) * 18, -28 + Math.sin(a) * 18], [Math.cos(a) * 16, -28 + Math.sin(a) * 16]], RIM, 1.6); } for (const s of [-1, 1]) lineArt(g, (q) => { q.moveTo(0, -20); q.quadraticCurveTo(s * 10, -26, s * 18, -17); q.quadraticCurveTo(s * 9, -13, 0, -20); }, 2.4); lineArt(g, (q) => q.rect(-18, -4, 36, 46), 1.8); },
+};
+const borrowSpr = (n) => part(`ug|borrow|${n}`, [-72, -76, 72, 72], BORROW[n]);
+const B_EYE = { inkmaw: [[-14, -10], [14, -10]], clock: [[-8, -33], [8, -33]] };
+/** e.borrow, e.at (its middle), e.size (72 = half its height), e.target { x, y, r (60) } where its one blow lands, at k = 0.7. Drawn in k 0..0.4, washed out from 0.88. */
+function borrowed(ctx, e, env, tell) {
+  const n = BORROWED.includes(e.borrow) ? e.borrow : BORROWED[0], q = progress(e, GDUR.borrow), c = atOf(e), z = (e.size ?? 72) / 72, p = e.target || { x: c.x + 130, y: c.y + 90 }, m = env.motion, k = clamp01(q / 0.4), u = clamp01((q - 0.45) / 0.25), out = clamp01((q - 0.88) / 0.12), hitT = ease(u) ** 2; if (tell && q < 0.72) { ringArea(ctx, p.x, p.y, p.r || 60, clamp01(q / 0.7)); }
+  ctx.globalAlpha = 1 - out; if (!tell) shadow(ctx, c.x, c.y + 62 * z, 50 * z * k, 11 * z);
+  ctx.save(); ctx.beginPath(); ctx.rect(c.x - 90 * z, c.y - 90 * z, 180 * z, (14 + 166 * k) * z); ctx.clip(); put(ctx, borrowSpr(n), c.x, c.y, z); if (k > 0.5) for (const [x, y] of B_EYE[n]) at(ctx, c.x + x * z, c.y + y * z, 0, z, z, () => { fillEll(ctx, 0, 0, 7, 8, '#fff'); put(ctx, pupilSprite(6, HOT), Math.cos(lookAt(e, env, c.x, c.y)) * 2, Math.sin(lookAt(e, env, c.x, c.y)) * 2); }); ctx.restore();
+  if (q > 0.36) { const g = clamp01((q - 0.36) / 0.09); let pts; if (n === 'inkmaw') { const hi = { x: c.x + (p.x - c.x) * 0.35, y: Math.min(c.y, p.y) - 110 * z }, tip = { x: mix(hi.x, p.x, hitT), y: mix(hi.y, p.y, hitT) }; pts = quad([c.x + Math.sign(p.x - c.x || 1) * 26 * z, c.y + 8 * z], [mix(c.x, hi.x, 0.7), hi.y - 20 * z], [mix(c.x, tip.x, g), mix(c.y, tip.y, g)], 14); } else { const a0 = Math.atan2(p.x - c.x, Math.max(20, p.y - c.y)), l = Math.hypot(p.x - c.x, p.y - c.y) * (0.4 + 0.6 * g), a = mix(a0 - 1.5 * Math.sign(a0 || 1), a0, hitT); pts = [[c.x, c.y], [c.x + Math.sin(a) * l, c.y + Math.cos(a) * l]]; }
+    const w = n === 'inkmaw' ? 17 * z : 5 * z, E = pts.at(-1); for (const pass of ['rim', 'body']) { limbLive(ctx, pts, w, pass); if (n === 'clock') fillEll(ctx, E[0], E[1], (pass === 'rim' ? 21 : 18.6) * z, (pass === 'rim' ? 21 : 18.6) * z, pass === 'rim' ? RIM : G0.ink); } if (n === 'inkmaw') for (let i = 6; i < 14; i += 2) fillEll(ctx, pts[i][0], pts[i][1], 2.6 * z, 2.6 * z, RIM); else fillEll(ctx, E[0], E[1], 8 * z, 8 * z, HOT); if (tell && u >= 1 && q < 0.86) for (const a of [0.4, Math.PI - 0.4]) arcs(ctx, p.x, p.y, (p.r || 60) * (m ? 0.6 + (q - 0.7) * 2.6 : 0.9), a, 0.5, SIGN.dust, 3.4); }
+  ctx.globalAlpha = 1;
+}
+// ---------------------------------------------------------------- the figure
+const erT = (e) => e.target || { x: e.x - 120, y: e.y + 170, r: 80 };
+function ghostPose(e, env) {
+  const s = stateOf(e, GHOST_STATES), k = (e.r || 50) / GU, t = e.t || 0, m = env.motion, T = env.time + (e.seed || 0), q = progress(e, GDUR[s] || 1), ph = Math.max(1, Math.min(3, e.phase || 1)), loc = (p) => [(p.x - e.x) / k, (p.y - e.y) / k - 10], tip = (p, a) => { const [x, y] = loc(p); return [x + Math.sin(a) * NIB, y - Math.cos(a) * NIB]; };
+  const o = { s, k, q, ph, y: m ? Math.sin(T * 1.2) * 4 : 0, lean: 0, sx: 1, sy: 1, hand: [-58 + (m ? Math.sin(T * 1.7) * 3 : 0), 12], qa: 0.12 + (m ? Math.sin(T * 1.7) * 0.05 : 0), hand2: null, tool: 'quill', f: 'calm', fa: m ? Math.sin(T * 0.9) * 0.04 : 0, fx: 0, fy: 0, fsx: 1, d: 0 };
+  if (s === 'write') { o.f = 'write'; o.y = 0; const L = ghostLettersAt(e, env), i = Math.max(0, L.findIndex((l) => l.written < 1)), l = L[L.every((v) => v.written >= 1) ? L.length - 1 : i], p = writeGlyph(NOG, l.ch, '', 1, Math.min(0.999, l.written)), up = l.written <= 0 ? 8 : 0; o.qa = 0.32 + (m ? Math.sin(t * 22) * 0.06 : 0); o.hand = tip({ x: l.x + p[0] * WZ, y: l.y + p[1] * WZ - up }, o.qa); o.fa = -0.08; }
+  if (s === 'alive') { o.f = 'angry'; o.y = 0; o.hand = [-50, -44]; o.qa = 0.5; o.hand2 = [54, -40]; o.sy = 1.04; }
+  if (s === 'warnStrike') { o.f = 'angry'; const { A } = lineOf(e), h = tip(A, -0.5), w = ease(q); o.hand = [mix(-58, h[0], w), mix(12, h[1] - 16, w) - Math.sin(w * Math.PI) * 30]; o.qa = mix(0.1, -0.5 * Math.sign(lineOf(e).B.x - A.x || 1), w); o.x = m ? Math.sin(t * 40) * 0.6 : 0; o.y = 0; }
+  if (s === 'strike') { o.f = 'angry'; const { A, B } = lineOf(e), u = ease(q); o.qa = 0.5 * Math.sign(B.x - A.x || 1); o.hand = tip({ x: mix(A.x, B.x, u), y: mix(A.y, B.y, u) }, o.qa); o.lean = 0.05 * Math.sign(B.x - A.x || 1); o.y = 0; }
+  if (s === 'warnErase' || s === 'erase') { o.f = 'angry'; o.tool = 'rubber'; o.y = 0; const c = erT(e), l = loc(c), u = s === 'erase' ? q : 0, R = (c.r || 80) / k; o.hand = s === 'erase' ? [l[0] + (m ? Math.sin(t * 17) : 0.4) * R * 0.6 * (0.4 + u * 0.6), l[1] - 6 + (m ? Math.cos(t * 5) : 0) * R * 0.3 * u] : [mix(-58, l[0], ease(q)), mix(12, l[1] - 26, ease(q)) - Math.sin(q * Math.PI) * 26]; }
+  if (s === 'rewrite') { o.f = 'none'; const u = clamp01(q * 1.05); o.sx = 1 - 0.1 * Math.sin(u * Math.PI); o.sy = 1 + 0.07 * Math.sin(u * Math.PI); o.fsx = Math.max(0.04, Math.abs(1 - u * 2)); o.ph = u < 0.5 ? Math.max(1, ph - 1) : ph; o.f = u < 0.42 ? 'dead' : u < 0.6 ? 'none' : u < 0.8 ? 'calm' : 'angry'; o.hand = [mix(-44, 14, Math.sin(u * Math.PI)), -20]; o.hand2 = [48, -8]; o.qa = 0.5; }
+  if (s === 'borrow') { o.f = q < 0.4 ? 'write' : 'angry'; const p = atOf(e), u = q < 0.4 ? q / 0.4 : 1; o.qa = 0.3; o.y = 0; if (q < 0.4) o.hand = tip({ x: p.x + (m ? Math.sin(t * 19) : 0) * 40, y: p.y + (-60 + 120 * u) }, o.qa); else { o.hand = [-52, -36]; o.hand2 = [52, -38]; } }
+  if (s === 'hit') { o.f = 'wince'; o.lean = 0.07; o.y = 2; o.hand = [-54, -14]; o.qa = -0.3; o.fa = 0.12; }
+  if (s === 'open') { o.f = 'daze'; o.tool = null; o.sy = 0.84; o.sx = 1.06; o.y = 0; o.hand = [-52, 44]; o.hand2 = [54, 46]; o.lean = m ? Math.sin(t * 2.2) * 0.04 : -0.03; o.fa = 0.2 + (m ? Math.sin(t * 2.2 + 1) * 0.07 : 0); o.fx = 3; o.fy = 7; }
+  return o;
+}
+const ghostFig = (ctx, e, o, fn) => at(ctx, e.x + (o.x || 0) * o.k, e.y + (10 + o.y) * o.k, 0, o.k, o.k, () => { ctx.translate(0, GROUND); if (o.lean) ctx.rotate(o.lean); ctx.scale(o.sx, o.sy); ctx.translate(0, -GROUND); fn(); });
+const armPts = (from, to, side) => quad(from, [(from[0] + to[0]) / 2 + side * 6, Math.min(from[1], to[1]) + Math.abs(to[0] - from[0]) * 0.02 - 8], to, 12);
+function drips(ctx, env, o, pass, fl) { DRIPS.forEach((x, i) => { const l = 0.62 + 0.2 * rnd(i, 3) + (o.ph - 1) * 0.12 + (env.motion ? Math.sin(env.time * 3 + i * 1.7) * 0.16 : 0); at(ctx, x, 52, 0, 0.92, l, () => put(ctx, pass === 'rim' && !fl ? rimOf(drip()) : drip(), 0, 0, 1, fl)); }); }
+/** Ink first (all the rims, then all the black), then page, hands and tool. pageA = how strongly the pale parts are drawn. */
+function ghostBody(ctx, e, env, o, fl, pageA) {
+  const arms = [[[-27, -8], o.hand, -1]]; if (o.hand2) arms.push([[28, -8], o.hand2, 1]); const a0 = ctx.globalAlpha;
+  if (!fl) { drips(ctx, env, o, 'rim'); put(ctx, rimOf(robe())); for (const [a, b, s] of arms) limbLive(ctx, armPts(a, b, s), 15, 'rim'); } drips(ctx, env, o, 'body', fl); put(ctx, robe(), 0, 0, 1, fl);
+  ctx.globalAlpha = a0 * pageA; at(ctx, o.fx, FACE_Y + o.fy, o.fa, o.fsx, 1, () => { put(ctx, facePage(o.f, o.ph), 0, 0, 1, fl); if (!fl && 'calm angry write'.includes(o.f)) { const l = lookAt(e, env, e.x, e.y - 30 * o.k), g = glint(o.ph); for (const [x, y] of EYE) put(ctx, g, x + Math.cos(l) * 1.9, y + (o.f === 'calm' ? 0 : 1.6) + Math.sin(l) * (o.f === 'calm' ? 3 : 1.6)); } }); ctx.globalAlpha = a0;
+  for (const [a, b, s] of arms) limbLive(ctx, armPts(a, b, s), 15, 'body', fl);
+  if (o.tool === 'quill') at(ctx, o.hand[0], o.hand[1], o.qa, 1, 1, () => put(ctx, quill(), 0, 0, 1, fl)); if (o.tool === 'rubber') put(ctx, rubber(), o.hand[0] - 3, o.hand[1] + 8, 1, fl); ctx.globalAlpha = a0 * pageA; for (const [, b] of arms) put(ctx, hand(), b[0], b[1], 1, fl); ctx.globalAlpha = a0;
+}
+/** Rubbing out: pale strokes to and fro, wider as k grows. The floor itself goes through drawFloor. */
+function rubbing(ctx, c, q, env, tell) { const R = c.r || 80, N = 9; ctx.beginPath(); for (let i = 0; i <= Math.ceil(N * q); i++) { const u = i / N, y = c.y - R * 0.8 + u * R * 1.6, w = Math.sqrt(Math.max(0, R * R - (y - c.y) ** 2)) * 0.86; const x = c.x + (i % 2 ? w : -w); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); } ctx.lineCap = ctx.lineJoin = 'round'; ctx.strokeStyle = FLOOR.paper; ctx.globalAlpha = tell ? 0.4 : 0.8; ctx.lineWidth = tell ? 5 : R * 0.2; ctx.stroke(); ctx.globalAlpha = 1; if (tell) for (let i = 0; i < 9; i++) { const a = rnd(i, 60) * TAU, u = env.motion ? (env.time * 1.9 + i / 9) % 1 : 0.5, d = R * (0.3 + 0.8 * u); ctx.globalAlpha = 1 - u * 0.8; at(ctx, c.x + Math.cos(a) * d, c.y + Math.sin(a) * d * 0.8 - Math.sin(u * Math.PI) * 16, a + u * 5, 1.4, 1.4, () => put(ctx, crumb())); } ctx.globalAlpha = 1; }
+const revealPage = () => part('ug|leaf', [-74, -92, 74, 78], (g) => { tPoly(g, [[-68, -84], [66, -86], [69, 70], [-66, 72]], '#e9e2d0', L0, 5); g.strokeStyle = 'rgba(90,120,170,0.35)'; g.lineWidth = 1.2; for (let y = -70; y < 66; y += 11) { g.beginPath(); g.moveTo(-64, y); g.lineTo(65, y); g.stroke(); } stroke(g, [[-22, -83], [-21, 70]], G0.quill, 1.8); for (let i = 0; i < 9; i++) stroke(g, [[-14, -66 + i * 11], [58 - rnd(i, 2) * 26, -66 + i * 11]], 'rgba(60,45,70,0.5)', 1.8); }, 2);
+/** The margin voice: notes appear in the margin (k 0..0.4), the ink of them runs together and stands up (0.4..0.75), and it steps off the page. e.note = two short lines. */
+function reveal(ctx, e, env, tell) {
+  const q = progress(e, GDUR.reveal), k = (e.r || 50) / GU, N = e.note || ['IT WAS', 'ME'], w = clamp01(q / 0.38), up = ease(clamp01((q - 0.42) / 0.34)), away = clamp01((q - 0.8) / 0.2), m = env.motion;
+  at(ctx, e.x, e.y + 10 * k, 0, k, k, () => { ctx.globalAlpha = (tell ? 0.6 : 1) * (1 - away * 0.75); at(ctx, 6 + away * 16, 0, away * 0.12, 1, 1, () => put(ctx, revealPage())); ctx.globalAlpha = 1 - up; const all = N.join('').length; let i = 0; N.forEach((line, r) => { [...line].forEach((ch, j) => { const d = clamp01(w * (all + 0.5) - i++); if (d > 0) at(ctx, -57 + j * 6.4, -52 + r * 14, -0.05, 0.42, 0.42, () => writeGlyph(ctx, ch, G0.quill, 4.4, d)); }); });
+    if (up < 0.5 && q > 0.36) { ctx.globalAlpha = 1; for (let j = 0; j < 4; j++) limbLive(ctx, [[-52 + j * 9, -40], [-46 + j * 4, -20 + 50 * clamp01((q - 0.36) / 0.2) + rnd(j) * 8]], 3.4, 'body'); } ctx.globalAlpha = 1; });
+  if (up > 0) { const o = ghostPose({ ...e, state: 'idle' }, env); o.sx = Math.max(0.05, up); o.x = -42 * (1 - up); o.sy = 0.5 + 0.5 * up; o.y = m ? o.y * up : 0; o.f = up < 0.8 ? 'none' : 'calm'; o.tool = up > 0.9 ? 'quill' : null; ghostFig(ctx, e, o, () => ghostBody(ctx, e, env, o, !tell && e.flash, tell ? 0.8 : 1)); }
+}
+function ghostEnd(ctx, e, env, tell) {   // the ink runs out of it, the page floats down, the quill stays standing
+  const q = env.motion ? progress(e, GDUR.defeated) : 1, k = (e.r || 50) / GU, a = clamp01(q / 0.55), f = clamp01((q - 0.1) / 0.8), o = { ...ghostPose({ ...e, state: 'open' }, env), hand2: null }; o.hand = [-40, 40];
+  at(ctx, e.x, e.y + (10 + GROUND - 4) * k, 0, k, k, () => { const z = 0.35 + 0.65 * a; if (!tell) put(ctx, rimOf(puddle()), 0, 0, z); put(ctx, puddle(), 0, 0, z); if (tell) { ctx.globalAlpha = 0.6; put(ctx, rimOf(puddle()), 0, 0, z); ctx.globalAlpha = 1; put(ctx, puddle(), 0, 0, z); } });
+  if (a < 1) { o.sy = 0.84 * (1 - a) + 0.04; o.sx = 1.06 + a * 0.3; ghostFig(ctx, e, o, () => { if (!e.flash) put(ctx, rimOf(robe())); put(ctx, robe(), 0, 0, 1, !tell && !!e.flash); }); }
+  at(ctx, e.x, e.y + 10 * k, 0, k, k, () => { ctx.globalAlpha = tell ? 0.8 : 1; at(ctx, 48, GROUND - 20, 0.2, 0.8, 0.8, () => put(ctx, quill())); at(ctx, Math.sin(f * 7) * 14 * (1 - f) - 4, mix(FACE_Y, GROUND - 10, f), Math.sin(f * 7 + 1) * 0.3 * (1 - f) - 0.1 * f, 1, mix(1, 0.86, f), () => put(ctx, facePage(f > 0.5 ? 'end' : 'dead', e.phase === 3 ? 2 : 1))); ctx.globalAlpha = 1; });
+}
+/** Size and inputs: see the contract at the top. Order: its word and the borrowed boss first, then the figure, so the pen is always on top. */
+export function drawGhostwriter(ctx, e, env) {
+  const s = stateOf(e, GHOST_STATES); if (s === 'reveal') { reveal(ctx, e, env, false); return; } if (s === 'defeated') { ghostEnd(ctx, e, env, false); return; }
+  const o = ghostPose(e, env), k = o.k; shadow(ctx, e.x, e.y + (GROUND + 14) * k, 60 * k * o.sx, 12 * k); if (s === 'strike') { const { A, B } = lineOf(e); crossedOut(ctx, A, B, e.width ?? 22, ease(o.q)); } if (s === 'erase') rubbing(ctx, erT(e), o.q, env, false);
+  if (s === 'borrow') borrowed(ctx, e, env, false); ghostWord(ctx, e, env, false); if (s === 'open') at(ctx, e.x, e.y + 10 * k, 1.9, k, k, () => put(ctx, quill(), 62, 66)); ghostFig(ctx, e, o, () => ghostBody(ctx, e, env, o, !!e.flash, 1));
+}
+export function drawGhostwriterTell(ctx, e, env) {
+  const s = stateOf(e, GHOST_STATES), t = e.t || 0, m = env.motion; if (s === 'reveal') { reveal(ctx, e, env, true); return; } if (s === 'defeated') { ghostEnd(ctx, e, env, true); return; } const o = ghostPose(e, env), k = o.k, q = o.q;
+  if (s === 'write' || s === 'alive') wordWarn(ctx, e, env, q, s === 'alive'); if (s === 'warnStrike') { const { A, B } = lineOf(e); strikeWarn(ctx, A, B, e.width ?? 22, q, env); } if (s === 'strike') { const { A, B } = lineOf(e); crossedOut(ctx, A, B, e.width ?? 22, ease(q)); }
+  if (s === 'warnErase') { const c = erT(e); ringArea(ctx, c.x, c.y, c.r || 80, q); } if (s === 'erase') { const c = erT(e); ringArea(ctx, c.x, c.y, c.r || 80, 0); rubbing(ctx, c, q, env, true); } if (s === 'borrow') borrowed(ctx, e, env, true);
+  if (!e.flash) { if (s === 'open') { ctx.globalAlpha = 0.7; at(ctx, e.x, e.y + 10 * k, 1.9, k, k, () => put(ctx, quill(), 62, 66)); ctx.globalAlpha = 1; } ghostFig(ctx, e, o, () => ghostBody(ctx, e, env, o, false, s === 'open' ? 1 : 0.82)); } ghostWord(ctx, e, env, true);
+  if (s === 'rewrite') { const W = 'REWRITE'; for (let i = 0; i < W.length; i++) { const a = (m ? t * 2.4 : 0.4) + i / W.length * TAU; at(ctx, e.x + Math.cos(a) * 62 * k, e.y + Math.sin(a) * 24 * k, Math.sin(a) * 0.2, 1.1, 1.1, () => put(ctx, letterSpr(W[i], 'ink'))); } }
+  if (s === 'write' && q < 1) { const n = [e.x + o.hand[0] * k - Math.sin(o.qa) * NIB * k, e.y + (10 + o.y + o.hand[1]) * k + Math.cos(o.qa) * NIB * k]; for (const r of [9, 16]) arcs(ctx, n[0], n[1], r, Math.PI * 0.6, 0.45, SIGN.dust, 2); }   // the scratch of the pen, seen
+  if (s === 'warnStrike' || s === 'warnErase') warnMark(ctx, e.x + 44 * k, e.y - 74 * k, env, t, 1.5);
+  if (s === 'open') { stars(ctx, e.x, e.y - 64 * k, 30 * k, env, t, 1.5); marks(ctx, e.x, e.y + 2 * k, 60 * k, 62 * k, env, t, 1.5); }
+}
+
+// ======================================================================
 // The place: theme, floor and shelf dressing, cover, spine, chapter pictures
 // ======================================================================
 /** Same shape as an entry of THEMES in themes.js. The inside is a real library, inked and washed: sepia boards, a green rug, many-coloured books. */

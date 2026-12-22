@@ -109,7 +109,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/art/night-editor.js` | 336 | The Night Editor (art for v2.0.0): the boss of The Night Shift, a huge owl editor who sleeps at the desk. Drawing only, no game rules. |
 | `src/art/shelf.js` | 640 | The bookshelf (art for v2.0.0): the story menu, the open book, torn pages and the "Overdue 2.0" notice. Drawing and layout only, no game rules. |
 | `src/art/sunken.js` | 683 | The Sunken Stacks (book 2) art: Old Inkmaw, the tide and its gauge, and the coin, eel and boat in the toon look. |
-| `src/art/unwritten.js` | 438 | ---------------------------------------------------------------- small helpers (as in clockwork.js) |
+| `src/art/unwritten.js` | 594 | ---------------------------------------------------------------- small helpers (as in clockwork.js) |
 | `src/art/western.js` | 879 | The Western (book 4) art: The Fastest Pen, the Gunslinger, Tumblepage, Rattlespine, Dust Jacket, Paper Vulture, the bell, the duel, theme, cover, spine, chapters. |
 | `test/act2.test.js` | 130 | Act II foundation (v1.16.0): water layouts, themes, wings 11-12, tester-safe progress. Pure rules, no DOM. |
 | `test/art-clockwork.test.js` | 98 | The Clockwork Archive art (src/art/clockwork.js): every draw function runs for every state on a stub canvas, colours keep to their side, and the per-frame cost stays small. |
@@ -525,7 +525,8 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 - **Blot: hit it and it becomes three, and those hide in the dark ink** (276–312): BLOT_STATES:279 · blotSpr:282 · blotFace:286 · blotSplat:287 · blotSplitAt:289 · blotOne:290 · blotAll:294 · drawBlot:304 · hidEyes:305 · drawBlotTell:306
 - **Red Pen: strikes a line right through the room. What it crosses out is gone** (313–359): PEN_STATES:316 · penBody:318 · penFace:322 · penGlow:323 · penWreck:324 · crossedOut:327 · strikeWarn:332 · lineOf:335 · penAt:337 · penPose:338 · penFig:345 · drawPen:347 · drawPenTell:352
 - **First Draft: an early sketch of you, one second late** (360–412): DRAFT_STATES:363 · sketch:366 · oval:367 · tagSpr:368 · draftBody:370 · draftFace:375 · draftCrump:376 · doodleBook:377 · drawScrawl:379 · drawScrawlTell:380 · COPY:381 · bubble:383 · draftPose:384 · draftFig:393 · drawDraft:401 · drawDraftTell:405
-- **The place: theme, floor and shelf dressing, cover, spine, chapter pictures** (413–438): UNWRITTEN_THEME:417 · UNWRITTEN_WING:425 · paintFloor:427 · paintShelf:434
+- **The Ghostwriter: a tall ink ghost with a page for a face. It writes the fight, and you can shoot the words** (413–568): GHOST_STATES:416 · GHOST_WORDS:418 · BORROWED:419 · GDUR:421 · robePath:422 · robe:423 · drip:427 · DRIPS:428 · quill:430 · hand:435 · rubber:436 · EYE:437 · facePage:439 · glint:449 · puddle:450 · wordOf:452 · NOG:453 · runLine:454 · ghostLettersAt:456 · ghostWord:470 · wordWarn:485 · lineArt:492 · BORROW:493 · borrowSpr:498 · B_EYE:499 · borrowed:501 · erT:510 · ghostPose:511 · ghostFig:525 · armPts:526 · drips:527 · ghostBody:529 · rubbing:537 · revealPage:538 · reveal:540 · ghostEnd:546 · drawGhostwriter:553 · drawGhostwriterTell:558
+- **The place: theme, floor and shelf dressing, cover, spine, chapter pictures** (569–594): UNWRITTEN_THEME:573 · UNWRITTEN_WING:581 · paintFloor:583 · paintShelf:590
 
 ## src/art/western.js
 
