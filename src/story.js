@@ -10,7 +10,7 @@ import { baseBudget, composeWave } from './waves.js';
 import { hashString, Rng } from './util.js';
 import { editionPlan } from './editions.js';
 import { CHAPTERS, CURVE, CURVE_ACT2 } from './chapters.js';
-import { bookOf } from './books.js';   // (books.js imports WINGS from here: both only use each other inside functions)
+import { bookOf, tierOf, setBuiltWings, EXISTING_WINGS } from './books.js';
 import { registerTheme } from './themes.js';
 
 export { CURVE, CURVE_ACT2 };
@@ -124,6 +124,7 @@ export function addBook(b) {
   CHAPTERS[b.id] = b.chapter;
   WINGS.push(...b.wings);
   if (b.theme) registerTheme(b.chapter.theme, b.theme.colours, b.theme);
+  setBuiltWings(WINGS.length);
   chapterCache.clear();
 }
 NEW_BOOKS.forEach(addBook);
@@ -143,8 +144,17 @@ export const roomKind = (wing, room) => (room === bossRoom(wing) ? 'boss' : room
 // v1.28.1: late step 0.05 -> 0.08 (wing 7 +7% HP, wing 10 +12%, wing 16 +22%) after 1.27.x perks made the late wings too easy. Wings 1-2 unchanged. (0.10 was tried: W7 clear 43.6% vs 45.4%, within noise, so not worth the untested wing 16 +33%.)
 export const HP_EARLY_STEP = 0.22, HP_LATE_STEP = 0.08;
 export const BUDGET_EARLY_STEP = 0.08, BUDGET_LATE_STEP = 0.05;
-export const wingBudget = (w) => 1 + BUDGET_EARLY_STEP * Math.min(w, 2) + BUDGET_LATE_STEP * Math.max(0, w - 2);
-export const wingHp = (w) => 1 + HP_EARLY_STEP * Math.min(w, 2) + HP_LATE_STEP * Math.max(0, w - 2);
+// Difficulty tiers (books.js tierOf): wings 1-18 are tiers 0-17 with the numbers above. Beyond tier 17, speed, page speed, spawn gaps,
+// elites, boss patterns and budget stay at wing 18's level, and only health climbs, evenly, to END_HP at the last chapter (tier 42, wing 43).
+export const TOP_TIER = EXISTING_WINGS - 1, END_TIER = 42, END_HP = 3;
+const capTier = (t) => Math.min(t, TOP_TIER);
+export const wingBudget = (t) => 1 + BUDGET_EARLY_STEP * Math.min(capTier(t), 2) + BUDGET_LATE_STEP * Math.max(0, capTier(t) - 2);
+export function wingHp(t) {
+  const hp = 1 + HP_EARLY_STEP * Math.min(capTier(t), 2) + HP_LATE_STEP * Math.max(0, capTier(t) - 2);
+  return t <= TOP_TIER ? hp : hp + (END_HP - hp) * Math.min(1, (t - TOP_TIER) / (END_TIER - TOP_TIER));
+}
+/** The tier that everything except health is scaled by: the wing's tier, at most wing 18's. */
+export const paceTier = (wing) => capTier(tierOf(wing) ?? Math.max(0, wing - 1));
 export const BOSS_BUDGET_STEP = 0.08;
 // v1.15.2: story enemies (and bosses) have 5% less HP in every wing. A flat factor, so the curve still only goes up. Endless doesn't use difficulty().
 export const STORY_HP_MULT = 0.95;
@@ -156,26 +166,28 @@ const rawGap = (w) => Math.max(0.65, Math.min(...WINGS.slice(0, w + 1).map((x) =
 export const GAP_EASE = 0.55;
 export const easeGap = (g, g3, w) => (w >= 3 ? g3 - (g3 - g) * GAP_EASE : g);
 export function difficulty(wing, room) {
-  const w = wing - 1, r = curveRoom(room, wing);   // r: position on the old 10-room curve
-  const def = WINGS[w] || WINGS[WINGS.length - 1];
+  const tier = tierOf(wing) ?? Math.max(0, wing - 1), w = capTier(tier), r = curveRoom(room, wing);   // r: position on the old 10-room curve
+  const def = WINGS[wing - 1] || WINGS[WINGS.length - 1];
+  // Past the top tier the budget and elite dials are wing 18's, not the new wing's own.
+  const past = tier > TOP_TIER, dials = past ? WINGS[TOP_TIER] : def, dialWing = past ? TOP_TIER + 1 : wing;
   const kind = roomKind(wing, room);
   const goal = roomGoal(wing, room);
   const base = baseBudget(r);
-  const budgetMult = wingBudget(w) * (def.budgetBoost || 1) * chapterFor(wing).budgetMult;   // per-wing tuning dial (budgetBoost, Act II): never below 1, so wings only get harder
+  const budgetMult = wingBudget(w) * (dials.budgetBoost || 1) * chapterFor(dialWing).budgetMult;   // per-wing tuning dial (budgetBoost, Act II): never below 1, so wings only get harder
   const budget = base * budgetMult * (kind === 'boss' ? 0.35 : kind === 'elite' ? 0.75 : 1) * (goal === 'survive' ? SURVIVE_BUDGET_MULT : 1);
   return {
     wing, room, kind, goal, pos: r,
     budget,
-    hpMult: (1 + 0.08 * (r - 1)) * wingHp(w) * STORY_HP_MULT,
+    hpMult: (1 + 0.08 * (r - 1)) * wingHp(tier) * STORY_HP_MULT,
     speedMult: (1 + Math.min(0.35, r * 0.015)) * (1 + 0.02 * w),
-    eliteChance: kind === 'elite' ? 1 : Math.min(def.eliteCap || 0.5, 0.025 * w + 0.008 * (r - 1) + Math.max(...WINGS.slice(0, w + 1).map((x) => x.eliteBonus || 0))),
+    eliteChance: kind === 'elite' ? 1 : Math.min(dials.eliteCap || 0.5, 0.025 * w + 0.008 * (r - 1) + Math.max(...WINGS.slice(0, w + 1).map((x) => x.eliteBonus || 0))),
     hazardSpeed: 1 + 0.03 * w + 0.01 * (r - 1),
     // Spawn pressure never relaxes: a wing keeps the tightest pacing of any wing before it.
     gapMult: easeGap(rawGap(w), rawGap(2), w),
     eliteShootEvery: Math.max(1.5, 3.2 - 0.15 * w),
     deathBurst: w >= 3 ? 2 + w : 0,          // from wing 4, elites burst into pages when they go down
     bossTier: Math.floor(w / 3),             // 0..3: bosses learn a new pattern every 3 wings
-    bossHp: kind === 'boss' ? Math.round(330 * wingHp(w) * STORY_HP_MULT * (1 + BOSS_BUDGET_STEP * w)) : 0,
+    bossHp: kind === 'boss' ? Math.round(330 * wingHp(tier) * STORY_HP_MULT * (1 + BOSS_BUDGET_STEP * w)) : 0,
     shelvesPerHalf: Math.max(1, Math.min(7, 2 + Math.floor((r + 1) / 2) + (def.density || 0))),
   };
 }

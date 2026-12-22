@@ -38,7 +38,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/backup.js` | 68 | Save backup code (v1.13.1): all player data as one short text code you can copy and paste on another phone. |
 | `src/banner.js` | 10 | Banner timing (v1.21.2). Pure, so the durations are unit-tested. |
 | `src/book-progress.js` | 88 | What a save has open under the books (pure, no DOM, unit-tested). It adds ONE optional field, `books`, inside |
-| `src/books.js` | 41 | The seven books of story mode: which wings belong to which book, in order. Pure data + helpers (no DOM), unit-tested. |
+| `src/books.js` | 48 | The seven books of story mode: which wings belong to which book, in order. Pure data + helpers (no DOM), unit-tested. |
 | `src/catalogue.js` | 140 | Built-in book catalogue: the titles you throw and the authors bosses are named after. |
 | `src/chapters.js` | 18 | What a book's chapters (wings) are made of, by book id. Pure data (no imports), read through chapterFor(wing) in story.js. |
 | `src/courier-art.js` | 139 | The Book Courier as a paper puppet (v1.31.0, Cast redesign R1). Replaces the single cached sprite of v1.26.0. |
@@ -69,7 +69,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/screens.js` | 561 | DOM screens: menus, settings, Renovations shop, story map, backup codes, leaderboard, game over. |
 | `src/state.js` | 148 | Shared game state: the world (game, player, arena, entity lists), the canvas handles and the saved-data stores. |
 | `src/status.js` | 146 | Status effects (v1.15.0 part A): ink, chill, static + Pop-up Book maths. Pure module (no DOM), unit-tested. |
-| `src/story.js` | 248 | Story mode: handmade library wings (7 rooms each in Act I, 9 in Act II), unlocked in order. Pure module (no DOM) so it is unit-tested. |
+| `src/story.js` | 260 | Story mode: handmade library wings (7 rooms each in Act I, 9 in Act II), unlocked in order. Pure module (no DOM) so it is unit-tested. |
 | `src/themes.js` | 67 | Act themes (v1.16.0): one object per act, read by buildBackground() and the lamp glow in main.js. |
 | `src/tide.js` | 55 | Rising tide (v1.30.0, wing 17 "The Floodgates"): every TIDE.period seconds the water creeps over the stone next to it. |
 | `src/toon.js` | 125 | Toon renderer (v1.31.0, Cast redesign R1). The shared look of the cast: every part is a path + a base colour, cached ONCE into an |
@@ -90,7 +90,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/banner.test.js` | 18 |  |
 | `test/book-bag.test.js` | 192 | Book Bag (v1.18.0): kit rules, save migration, weights, doors. Pure rules, no DOM. |
 | `test/book-progress.test.js` | 133 | What old and new saves have open under the books (src/book-progress.js). Saves in test/fixtures/saves are made up. |
-| `test/books.test.js` | 33 | The seven books' lists and helpers (src/books.js). Pure data, no DOM. |
+| `test/books.test.js` | 34 | The seven books' lists and helpers (src/books.js). Pure data, no DOM. |
 | `test/chapters.test.js` | 28 | Chapter data (src/chapters.js): rooms, elite and boss room, curve, budget, unlock shift and theme come from the wing's book. |
 | `test/courier-motion.test.js` | 146 | Courier motion (v1.31.0, Punchy): springs, pose timelines, squash, particles and the motion-off path. Pure maths, no canvas. |
 | `test/deeper-perks.test.js` | 71 | v1.27.0 deeper perks: codex migration, heal-or-heart, Head Start and Bookend Brace text. Pure rules, no DOM. |
@@ -120,7 +120,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/runlog.test.js` | 70 | Run log (v1.14.0): record build, ring buffer, Share stats code. Pure rules, no DOM. |
 | `test/shelf.test.js` | 75 | The bookshelf art (src/art/shelf.js): every draw function runs for every state on a stub canvas; layouts fit and tap targets are big enough. |
 | `test/status.test.js` | 200 | Status effects (v1.15.0 part A): freeze rule, boss immunity, chain rule, proc scaling, ink/chill/zap maths. Pure, no DOM. |
-| `test/story-meta.test.js` | 427 | Story wings (C) + late-fee Renovations (A): pure rules, no DOM. |
+| `test/story-meta.test.js` | 443 | Story wings (C) + late-fee Renovations (A): pure rules, no DOM. |
 | `test/tide.test.js` | 87 | v1.30.0: wing 17's rising tide (pure schedule + flood mask) and wing 18's hull room shape. |
 | `test/water-enemies.test.js` | 153 | Act II water enemies (v1.16.0 part B): eel surface/dive timer, boat drop cadence, spawn and movement only on water, endless/Act I untouched. Pure rules, no DOM. |
 | `test/water-rooms.test.js` | 48 | v1.17.1: water rooms leave room to dodge: >= 55% of cells walkable (shelves included), every walkway >= 3 cells wide. |
@@ -163,7 +163,7 @@ obj:14 · wingList:15 · idList:16 · whole:17 · clearedOf:18 · oldOpened:21 �
 
 ## src/books.js
 
-BOOKS:6 · NEW_TIERS:16 · bookById:18 · wingsOf:19 · isBuilt:21 · bookOf:22 · isLost:23 · chapterOf:25 · nextChapter:31 · tierOf:40
+setBuiltWings:6 · BOOKS:7 · NEW_TIERS:17 · bookById:25 · wingsOf:26 · isBuilt:28 · bookOf:29 · isLost:30 · chapterOf:32 · nextChapter:38 · tierOf:47
 
 ## src/catalogue.js
 
@@ -302,7 +302,7 @@ STATUS_SOURCES:25 · isStatusSource:26 · PROC_SOURCES:28 · canProc:29 · clamp
 
 ## src/story.js
 
-chapterCache:24 · chapterFor:26 · roomsIn:36 · eliteRoom:37 · bossRoom:38 · curveRoom:39 · SURVIVE_CHUNKS:47 · SURVIVE_ROOMS:48 · roomGoal:50 · WINGS:56 · NEW_BOOKS:122 · addBook:123 · actOf:132 · roomKind:135 · wingBudget:146 · wingHp:147 · rawGap:153 · easeGap:157 · difficulty:158 · threat:187 · composeRoom:192 · composeExtra:216 · layoutSeed:222 · forcedRoom:224 · roomShape:230 · roomReward:242 · firstClearBonus:247
+chapterCache:24 · chapterFor:26 · roomsIn:36 · eliteRoom:37 · bossRoom:38 · curveRoom:39 · SURVIVE_CHUNKS:47 · SURVIVE_ROOMS:48 · roomGoal:50 · WINGS:56 · NEW_BOOKS:122 · addBook:123 · actOf:133 · roomKind:136 · capTier:150 · wingBudget:151 · wingHp:152 · paceTier:157 · rawGap:163 · easeGap:167 · difficulty:168 · threat:199 · composeRoom:204 · composeExtra:228 · layoutSeed:234 · forcedRoom:236 · roomShape:242 · roomReward:254 · firstClearBonus:259
 
 ## src/themes.js
 
@@ -498,7 +498,7 @@ ENEMY_TYPES:5 · isBossWave:16 · baseBudget:19 · waveBudget:21 · composeWave:
 - 15: bookOf, chapterOf, isLost
 - 20: nextChapter follows book order and stops at what is built
 - 25: a book is built only when all its wings exist
-- 30: tiers: wing - 1 for existing wings, not yet stored for new ones
+- 30: tiers: wing - 1 for existing wings, stored for new ones
 
 ## test/chapters.test.js
 
@@ -849,32 +849,33 @@ ENEMY_TYPES:5 · isBossWave:16 · baseBudget:19 · waveBudget:21 · composeWave:
 ## test/story-meta.test.js
 
 - 7: every room is harder than the one before it, in every wing
-- 27: every wing is harder than the previous wing, room for room (Act II compares at the same position on the old curve)
-- 43: v1.20.0 wing 16 (The Reservoir): every room beats the one before it, and beats wing 15 at every room
-- 50: v1.30.0 wings 17 (The Floodgates) and 18 (The Wreck): every room beats the one before it, and beats the previous wing at every room
-- 61: wings unlock in order: 16 clear opens 17, 17 opens 18, 18 is the last built wing (a loss or an earlier wing never opens one)
-- 80: v1.29 save that cleared wing 16 (unlocked: 16, no wing 17 data): loads, repairs to wing 17 open, keeps everything else; the next clear unlocks 18
-- 95: wing 17 floods (rooms keep water), wing 18 uses the hull shape in at least 3 of 9 rooms, and no earlier wing does
-- 107: Act II: 9 rooms, elite at 5, boss at 9; wing 11 beats wing 10 at every position, rooms 8-9 beat wing 10\
-- 133: wing 1 plays like the opening of endless (mapped onto the old curve); room 4 is elite and room 7 a boss
-- 156: roomGoal: never room 1, the elite or the boss room; capped per wing; deterministic; most wings have one
-- 173: a Survive room is never easier than the same room played plain, and its spawns fill the whole timer
-- 196: Survive rooms build up: every spawn lands well before the buzzer and the budget arrives in a rising crescendo
-- 219: fines: a full 7-room wing pays within 10% of the old 10-room wing, elite and boss stay the biggest
-- 229: fines: an Act II wing keeps Act II\
-- 240: an old 10-room save loads safely: best clamps to 7, wing 1 stays cleared, wing 2 stays unlocked
-- 247: composeWave without story options is unchanged (endless runs stay reproducible)
-- 257: story layouts are fixed per room and every room is connected
-- 272: Renovation costs rise with level and every stat stays finite at max
-- 287: Renovation cards show now -> next, "Now: none" at level 0 and "Maxed" at the top (v1.16.3)
-- 305: buying spends fines, refuses when broke or maxed
-- 317: runs bank fines, unlock the next wing once, and saves repair themselves
-- 343: a lost wing-1 run that dies in the room after the elite room still affords the cheapest Renovation
-- 352: every wing has room shapes; elite and boss rooms are open; shapes do not repeat back to back
-- 369: even the worst door route (cheapest door every time) still affords the cheapest Renovation by the room after the elite room
-- 394: every wing has an intro, taunt and cleared line, each 1-80 characters
-- 401: saves: an Act II best of 7 (the 1.16.0 boss) stays cleared with wing 12 unlocked; best clamps per wing (7 in Act I, 9 in Act II)
-- 418: v1.28.1 late ramp: wings 1-2 HP unchanged, wing 7+ HP higher than v1.28.0
+- 27: all 43 chapters: threat rises with every one; past wing 18 only health climbs, evenly, from 2.6x to 3x
+- 43: every wing is harder than the previous wing, room for room (Act II compares at the same position on the old curve)
+- 59: v1.20.0 wing 16 (The Reservoir): every room beats the one before it, and beats wing 15 at every room
+- 66: v1.30.0 wings 17 (The Floodgates) and 18 (The Wreck): every room beats the one before it, and beats the previous wing at every room
+- 77: wings unlock in order: 16 clear opens 17, 17 opens 18, 18 is the last built wing (a loss or an earlier wing never opens one)
+- 96: v1.29 save that cleared wing 16 (unlocked: 16, no wing 17 data): loads, repairs to wing 17 open, keeps everything else; the next clear unlocks 18
+- 111: wing 17 floods (rooms keep water), wing 18 uses the hull shape in at least 3 of 9 rooms, and no earlier wing does
+- 123: Act II: 9 rooms, elite at 5, boss at 9; wing 11 beats wing 10 at every position, rooms 8-9 beat wing 10\
+- 149: wing 1 plays like the opening of endless (mapped onto the old curve); room 4 is elite and room 7 a boss
+- 172: roomGoal: never room 1, the elite or the boss room; capped per wing; deterministic; most wings have one
+- 189: a Survive room is never easier than the same room played plain, and its spawns fill the whole timer
+- 212: Survive rooms build up: every spawn lands well before the buzzer and the budget arrives in a rising crescendo
+- 235: fines: a full 7-room wing pays within 10% of the old 10-room wing, elite and boss stay the biggest
+- 245: fines: an Act II wing keeps Act II\
+- 256: an old 10-room save loads safely: best clamps to 7, wing 1 stays cleared, wing 2 stays unlocked
+- 263: composeWave without story options is unchanged (endless runs stay reproducible)
+- 273: story layouts are fixed per room and every room is connected
+- 288: Renovation costs rise with level and every stat stays finite at max
+- 303: Renovation cards show now -> next, "Now: none" at level 0 and "Maxed" at the top (v1.16.3)
+- 321: buying spends fines, refuses when broke or maxed
+- 333: runs bank fines, unlock the next wing once, and saves repair themselves
+- 359: a lost wing-1 run that dies in the room after the elite room still affords the cheapest Renovation
+- 368: every wing has room shapes; elite and boss rooms are open; shapes do not repeat back to back
+- 385: even the worst door route (cheapest door every time) still affords the cheapest Renovation by the room after the elite room
+- 410: every wing has an intro, taunt and cleared line, each 1-80 characters
+- 417: saves: an Act II best of 7 (the 1.16.0 boss) stays cleared with wing 12 unlocked; best clamps per wing (7 in Act I, 9 in Act II)
+- 434: v1.28.1 late ramp: wings 1-2 HP unchanged, wing 7+ HP higher than v1.28.0
 
 ## test/tide.test.js
 

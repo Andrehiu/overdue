@@ -24,6 +24,22 @@ function twin(S, w, r) {
   return best;
 }
 
+test('all 43 chapters: threat rises with every one; past wing 18 only health climbs, evenly, from 2.6x to 3x', async () => {
+  const S = await load('story');
+  const { roomsIn, difficulty, threat, wingHp, bossRoom } = S;
+  for (let w = 2; w <= 43; w++) for (let r = 1; r <= roomsIn(w); r++) assert.ok(threat(difficulty(w, r)) > threat(difficulty(w - 1, twin(S, w, r))), `wing ${w} room ${r}`);
+  assert.equal(wingHp(17).toFixed(2), '2.64'); assert.equal(wingHp(42), 3); assert.equal(wingHp(99), 3);
+  const step = (3 - wingHp(17)) / 25;
+  for (let w = 19; w <= 43; w++) {
+    assert.ok(Math.abs(wingHp(w - 1) - wingHp(w - 2) - step) < 1e-12, `even step at wing ${w}`);
+    for (let r = 1; r <= 9; r++) {
+      const a = difficulty(18, r), b = difficulty(w, r);
+      for (const k of ['budget', 'speedMult', 'hazardSpeed', 'gapMult', 'eliteChance', 'eliteShootEvery', 'deathBurst', 'bossTier']) assert.equal(b[k], a[k], `${k} wing ${w} room ${r}`);
+    }
+    assert.ok(difficulty(w, bossRoom(w)).bossHp > difficulty(w - 1, bossRoom(w - 1)).bossHp);
+  }
+});
+
 test('every wing is harder than the previous wing, room for room (Act II compares at the same position on the old curve)', async () => {
   const S = await load('story');
   const { WINGS, roomsIn, SURVIVE_BUDGET_MULT, difficulty, threat } = S;

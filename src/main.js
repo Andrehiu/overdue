@@ -20,7 +20,7 @@ import { bg, buildBackground, resetLights, render, statusSprite, aimStickShown, 
 import { HM, newHarbour, harbourStep, harbourPhase, wallPages, contactRadius, laneYs } from './harbour.js';
 import { isEligible, EDITIONS, splits, splitHp, SPLIT, STAMP, MAX_STAMPS, stampStep, inStamp, overdueStep, OVERDUE, hardbackInit, hardbackPips, hardbackHit, hardbackStep, HARDBACK, TETHER, tetherHit, tetherStep, bind, unbind, tethered, dampStep, puddleAdd, puddleExpire, puddleSlow, PUDDLE } from './editions.js';
 import { tidePhase, tideMask, tideSlow } from './tide.js';
-import { WINGS, roomsIn, bossRoom, eliteRoom, SURVIVE_SECONDS, curveRoom, difficulty, composeRoom, layoutSeed, roomShape, composeExtra } from './story.js';
+import { WINGS, roomsIn, bossRoom, eliteRoom, SURVIVE_SECONDS, curveRoom, difficulty, paceTier, composeRoom, layoutSeed, roomShape, composeExtra } from './story.js';
 import { DOORS, soleDoor, doorOffer, applyDoor, doorReward, mysteryPrize, rarePick } from './doors.js';
 import { GUIDE_FLAG, shouldGuide, GUIDE_BEATS, badgeFlag, badgedCards } from './newplayer.js';
 import { normalizeProgress, applyRenovations, runBonuses } from './meta.js';
@@ -1141,7 +1141,7 @@ function makeEnemy(type, x, y, extra = {}) {
   const d = DEF[type];
   const hpScale = hpScaleNow();
   // Story: even 1-HP enemies toughen up in later wings (only the wing part of the curve).
-  const oneHp = game.diff ? Math.max(1, Math.floor(1 + 0.22 * (game.wingN - 1))) : 1;
+  const oneHp = game.diff ? Math.max(1, Math.floor(1 + 0.22 * paceTier(game.wingN))) : 1;
   const hp = Math.max(1, Math.round(d.hp > 1 ? d.hp * hpScale : oneHp));
   const speedScale = game.diff ? game.diff.speedMult : 1 + Math.min(0.35, game.wave * 0.015);
   const e = { type, x, y, vx: 0, vy: 0, r: d.r, hp, maxHp: hp, speed: d.speed * speedScale * stats.enemySpeedMult,
@@ -1206,7 +1206,7 @@ function materialise(type, x, y, elite = false, fromBoat = false, edition, bond 
   burst(x, y, 14, elite ? ['#ffd54a', '#fff'] : ['#b48cff', '#fff'], 120, 0.5);
   let carrier = null;   // the enemy that carries the Edition (a worm's head)
   if (type === 'worm') {
-    const headHp = game.diff ? 4 * (1 + curveRoom(game.wave, game.wingN) * 0.08) * (1 + 0.22 * (game.wingN - 1)) : 4 * (1 + game.wave * 0.08);
+    const headHp = game.diff ? 4 * (1 + curveRoom(game.wave, game.wingN) * 0.08) * (1 + 0.22 * paceTier(game.wingN)) : 4 * (1 + game.wave * 0.08);
     let prev = makeEnemy('worm', x, y, { hp: Math.round(headHp), head: true, ...(edition ? { edition } : {}), ...(bond ? { bond } : {}) });
     prev.maxHp = prev.hp; carrier = prev;
     for (let i = 0; i < 6; i++) prev = makeEnemy('worm', x, y, { leader: prev });
