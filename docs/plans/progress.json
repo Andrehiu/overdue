@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-22T17:03:26Z",
+ "updated": "2026-12-22T17:54:13Z",
  "headline": "Stages 4 to 8 are being built side by side by five sessions. Nothing new is live for players.",
  "stages": [
   {
@@ -176,36 +176,29 @@
   {
    "order": 1,
    "task": "Stage 4: the bookshelf and your saves",
-   "latest": "Shelf, open book and labels work",
+   "latest": "Fitting in The Night Shift, last checks",
    "note": "Has until 03:55",
    "id": "w1"
   },
   {
    "order": 2,
-   "task": "Stage 4: The Night Editor and torn pages",
-   "latest": "Everything built, last checks",
-   "note": "Has until 03:55",
-   "id": "w2"
-  },
-  {
-   "order": 3,
    "task": "Stage 5: rising water and Old Inkmaw",
-   "latest": "Water and Old Inkmaw work",
+   "latest": "Comparing difficulty with the old game",
    "note": "Has until 03:55",
    "id": "w3"
   },
   {
    "id": "w4",
-   "order": 4,
+   "order": 3,
    "task": "Stage 6: playable librarians",
-   "latest": "Three of four librarians work",
+   "latest": "All four librarians work, last checks",
    "note": "Has until 04:35"
   },
   {
    "id": "w5",
-   "order": 5,
+   "order": 4,
    "task": "Stages 7 and 8: The Horror",
-   "latest": "Just started",
+   "latest": "All chapters and the boss play, balancing",
    "note": "Has until 05:05"
   }
  ],

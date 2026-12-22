@@ -1,4 +1,4 @@
-# Books status (updated 23 Dec 2026, 00:35 SGT)
+# Books status (updated 23 Dec 2026, 01:56 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
@@ -8,12 +8,11 @@
 
 **Session limit: 5 until the 05:20 SGT usage reset on 23 Dec (owner, 23 Dec 00:28: "see how far you can get, use 2 more sessions"), then 4 again.** One is always the integration lane (stages in order); the others take art, rules or small fixes in their own files.
 
-## Running (5 of 5)
+## Running (4 of 5)
 Lanes side by side since 23 Dec 00:25 (planner decision: art and rules are done, so each lane owns its own files; the table in each handoff says which). Merge order: 4B, 4A, 5, 6, 7. If merges are painless, run books 3, 4 and 5 the same way.
 | Session | Task | Branch | Budget ends (SGT) |
 |---|---|---|---|
 | session_014kswNkq2XXCjA5udMMxF81 (Sonnet) | Stage 4A: shelf, open book, saves, 2.0 notice | `claude/books-s4-menus` | 03:55 |
-| session_014kswNmLBTtJGQx9HAUpjf1 (Sonnet) | Stage 4B: Night Editor, torn pages, Night Shift balance | `claude/books-s4-play` | 03:55 |
 | session_014kswNhtza6RVBhDHN2FmVb (Sonnet) | Stage 5: noise tide, Old Inkmaw, Sunken balance | `claude/books-s5-play` | 03:55 |
 | session_014kswNhJRhG613LQZo1tS3j (Sonnet) | Stage 6: all four librarians playable, rescues | `claude/books-s6-librarians` | 04:35 |
 | session_014kswNjQ17EoPVpcm8kcCLX (Sonnet) | Stages 7-8: The Horror, all five chapters, Mort Script's rules | `claude/books-s7-horror` | 05:05 |
@@ -65,6 +64,7 @@ Checks: fallback 02:26 (trig_01QfuJGfAadsE7Sn8j3bAbZw), resume after the reset 0
 - **Stage 3, perk looks and gold hearts** (`claude/books-s3` c4f70b4, CI green, full QA passed). Tests 672/672 after merge, replay of 76 rooms identical.
 
 ## Notes for the next planner
+- **Stage 4B merged 23 Dec 01:55** (925bcbb → books-200 e0d56df): 678 tests, replay changes only the wing 10 boss. Better bot, 120 games, Night Shift chapters 1 to 5: 98/99/83/73/40% (targets 90 falling to 45); chapters 1 and 2 are easy on purpose. Loud torn pages are never found by a player who always stays quiet: the shelf's hint must carry it, watch this in the final test. QA's iPad perks shot shows the Masterwork toast over the title (check).
 - **For the final balance pass:** the improved bot clears The Sunken Stacks 60/48/83/78/63% (40 games) against targets 55/47/40/32/25%. Planner decision 23 Dec: keep the wings' numbers for now (the plan says books 1 and 2 keep them, and more budget breaks harder-every-room); the session compares with the old game. If the gap is real, add a spawn dial for boss rooms in wings 15 to 18.
 - Stage 3 facts: the looks hook in through `src/looks-live.js`; for other librarians set `s.who` there and pass `who` to `warmLooks` (stage 6). Trilogy at 3/3 draws about 14-16% slower than before: the added effects, kept as the owner wants. Dewey and Library Cat read weakest at phone size: look again in the final test.
 - Torn pages (planner decision, from the direction doc): one per main chapter, some come out when loud, some when quiet; table in `docs/handoffs/books-s4-play.md`.
