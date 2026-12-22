@@ -13,6 +13,7 @@
 //   canFinish() · throwsOn()            return false to keep the room open / to stop throwing
 //   playerSpeed(x, y) · enemyPace(e)    multiplier on walking speed
 //   aimable(e)            false = auto-aim passes this enemy over
+//   frozen() · holdSpawns()             true = monsters and their pages stand still · no new ones arrive
 //   paintFloor(g)         baked into the floor · drawOver(ctx) right after the monsters
 //   drawFloor(ctx)        floor decals · drawTells(ctx) under the enemy pages and the lights · drawAbove(ctx) after the lights · drawHud(ctx)
 export const MECHANICS = {};

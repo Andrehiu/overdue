@@ -73,12 +73,12 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/kits.js` | 88 | The Book Bag (v1.18.0): permanent kits bought with fines, packed before a run. Pure module (no DOM), unit-tested. |
 | `src/librarians.js` | 400 | The playable librarians: courier (today's, unchanged), the Cat, the Janitor, the Archivist and the Deputy. Pure rules (no DOM), unit-tested in |
 | `src/looks-live.js` | 156 | The build looks in play: which look leads, and where its hits, stains, paths and tears are. Drawing state only: nothing here |
-| `src/main.js` | 1899 | OVERDUE! — Night Shift at the Meme Library |
-| `src/mechanic-duel.js` | 151 | Book 4, The Western as a mechanic (src/mechanics.js): the four monsters here, the quick-draw duel below them. |
+| `src/main.js` | 1898 | OVERDUE! — Night Shift at the Meme Library |
+| `src/mechanic-duel.js` | 446 | Book 4, The Western as a mechanic (src/mechanics.js): the four monsters here, the quick-draw duel below them. |
 | `src/mechanic-harbour.js` | 30 | Wing 15's harbour as a mechanic (src/mechanics.js): the Harbourmaster's tells, under the pages and the lights. The boss itself is in src/bosses.js. |
 | `src/mechanic-quiet-one.js` | 210 | Book 3, The Horror: The Quiet One and the floor monsters as a mechanic (src/mechanics.js). The rules are in src/quiet-one.js and |
 | `src/mechanic-tide.js` | 56 | Wing 17's rising tide as a mechanic (src/mechanics.js). The rules (when, where, how slow) are in src/tide.js. |
-| `src/mechanics.js` | 25 | A book's mechanic: one small set of hooks, all optional. No DOM, no game state. |
+| `src/mechanics.js` | 26 | A book's mechanic: one small set of hooks, all optional. No DOM, no game state. |
 | `src/meta.js` | 146 | Late fees: permanent progression between runs. Pure module (no DOM) so it is unit-tested. |
 | `src/monsters.js` | 20 | The monster and boss tables: what a type does each step and how it is drawn. No DOM, no game state. |
 | `src/mort.js` | 145 | Mort Script, the boss of chapter 5 of The Horror: rules only. Pure (no DOM), unit-tested in test/mort.test.js and test/mort-dodge.test.js. |
@@ -126,7 +126,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/art/shelf.js` | 640 | The bookshelf (art for v2.0.0): the story menu, the open book, torn pages and the "Overdue 2.0" notice. Drawing and layout only, no game rules. |
 | `src/art/sunken.js` | 704 | The Sunken Stacks (book 2) art: Old Inkmaw, the tide and its gauge, and the coin, eel and boat in the toon look. |
 | `src/art/unwritten.js` | 838 | The Unwritten (book 7, the last) art: The Ghostwriter, Typos, Red Pen, Blot, First Draft, the floor that draws itself, theme, cover, spine, chapters. |
-| `src/art/western.js` | 894 | The Western (book 4) art: The Fastest Pen, the Gunslinger, Tumblepage, Rattlespine, Dust Jacket, Paper Vulture, the bell, the duel, theme, cover, spine, chapters. |
+| `src/art/western.js` | 895 | The Western (book 4) art: The Fastest Pen, the Gunslinger, Tumblepage, Rattlespine, Dust Jacket, Paper Vulture, the bell, the duel, theme, cover, spine, chapters. |
 | `test/act2.test.js` | 130 | Act II foundation (v1.16.0): water layouts, themes, wings 11-12, tester-safe progress. Pure rules, no DOM. |
 | `test/art-clockwork.test.js` | 98 | The Clockwork Archive art (src/art/clockwork.js): every draw function runs for every state on a stub canvas, colours keep to their side, and the per-frame cost stays small. |
 | `test/art-conservatory.test.js` | 99 | The Overgrown Conservatory art (src/art/conservatory.js): every draw function runs for every state on a stub canvas, colours keep to their side, and the per-frame cost stays small. |
@@ -387,16 +387,16 @@ lead:14 · s:15 · pool:18 · flights:22 · clearLooks:25 · syncLook:28 · is:3
 - **Input: keyboard + mouse, touch (virtual stick), gamepad** (147–283): actions:150 · pad:151 · toLogical:153 · onKeyPress:169 · endPointer:214 · releaseTouches:223 · syncTouches:228 · enableTouch:237 · pollGamepad:250 · onPadPress:266
 - **World state that only the simulation touches (the shared world is in state.js)** (284–291): rng:287 · emit:290
 - **Run / wave flow** (292–946): keepAwake:296 · startRun:302 · clearWorld:333 · startWave:343 · killCost:386 · startNoiseRoom:387 · updateNoise:395 · bankNoise:410 · bannerQueue:417 · banner:418 · endSurvive:426 · waveCleared:437 · resolveMystery:464 · showUpgrades:473 · showHealPick:506 · showHeadStart:546 · showCursedOffer:559 · resolveCursedOffer:580 · afterPick:594 · nextRoom:600 · currentDoors:611 · showDoors:612 · chooseDoor:640 · enterDoor:647 · KIND_LABEL:659 · codexTip:661 · take:664 · codex:679 · saveCodex:680 · cardsArmed:685 · currentChoices:687 · rollOpts:688 · cardCount:690 · showPerkTip:693 · NEW_BADGES:705 · newIds:706 · badgeIds:707 · applyNew:708 · badgeShown:713 · renderCards:718 · banishCard:739 · cap:772 · buildCard:774 · queueFreePerk:833 · flushFreePerks:838 · hideFreePerk:839 · showNextFree:840 · hasFinishedRun:859 · updateFirstHint:862 · CREATURES:874 · renderCodex:878 · pause:913 · resume:925 · die:932
-- **Update** (947–1221): step:950 · playerSaves:994 · startGuideBeat:998 · updateGuide:1005 · endGuide:1023 · moveInput:1033 · nearestEnemy:1048 · updatePlayer:1059 · spawnBook:1147 · MARGIN_SIDE:1164 · marginBook:1165 · fire:1167 · abilityReady:1194 · inkBurst:1205
-- **Status effects (v1.15.0 part A: ink, chill, static, pops). The maths lives in src/status.js.** (1222–1324): hitsPerSec:1230 · zapArc:1232 · onBookHit:1244 · doZap:1255 · popAt:1270 · inkSplash:1298 · tickStatus:1312 · updateStatusFx:1320
-- **Enemies and bosses: SHHH, flow field, updateEnemies, the boss and Harbourmaster AI, hazards** (1325–1380): nextToShelf:1329 · doShhh:1337 · bossImmune:1373
-- **Damage and death: damageEnemy, killEnemy, Edition death effects, hurting the player** (1381–1558): damageEnemy:1384 · killEnemy:1432 · editionDeath:1480 · updateTethers:1496 · updatePuddles:1505 · updateStamps:1506 · buzz:1519 · hurtPlayer:1524
-- **Books in flight, orbiters, cats, hazards, rings, pickups, particles** (1559–1761): critChance:1563 · lastChapterMult:1564 · shelfBurstAt:1574 · updateBooks:1588 · updateHazards:1682 · updateRings:1708 · updatePickups:1722 · updateParticles:1740
-- **Main loop (fixed 120 Hz simulation, render every animation frame)** (1762–1899): frame:1767 · drawVersionLabels:1797 · checkForUpdate:1818 · applyUpdate:1838
+- **Update** (947–1217): step:950 · playerSaves:990 · startGuideBeat:994 · updateGuide:1001 · endGuide:1019 · moveInput:1029 · nearestEnemy:1044 · updatePlayer:1055 · spawnBook:1143 · MARGIN_SIDE:1160 · marginBook:1161 · fire:1163 · abilityReady:1190 · inkBurst:1201
+- **Status effects (v1.15.0 part A: ink, chill, static, pops). The maths lives in src/status.js.** (1218–1320): hitsPerSec:1226 · zapArc:1228 · onBookHit:1240 · doZap:1251 · popAt:1266 · inkSplash:1294 · tickStatus:1308 · updateStatusFx:1316
+- **Enemies and bosses: SHHH, flow field, updateEnemies, the boss and Harbourmaster AI, hazards** (1321–1376): nextToShelf:1325 · doShhh:1333 · bossImmune:1369
+- **Damage and death: damageEnemy, killEnemy, Edition death effects, hurting the player** (1377–1556): damageEnemy:1380 · killEnemy:1429 · editionDeath:1478 · updateTethers:1494 · updatePuddles:1503 · updateStamps:1504 · buzz:1517 · hurtPlayer:1522
+- **Books in flight, orbiters, cats, hazards, rings, pickups, particles** (1557–1759): critChance:1561 · lastChapterMult:1562 · shelfBurstAt:1572 · updateBooks:1586 · updateHazards:1680 · updateRings:1706 · updatePickups:1720 · updateParticles:1738
+- **Main loop (fixed 120 Hz simulation, render every animation frame)** (1760–1898): frame:1765 · drawVersionLabels:1795 · checkForUpdate:1816 · applyUpdate:1836
 
 ## src/mechanic-duel.js
 
-COIN:15 · art:16 · still:17 · roomSeed:20 · artEnv:21 · FIT:24 · rules:28 · STEP:34 · dropCoin:82 · collect:84 · payCoins:87 · stepRoom:94 · coinDot:103 · drawFloor:110 · drawOver:121 · paintFloor:127 · newRoom:132
+COIN:21 · art:22 · still:23 · roomSeed:26 · artEnv:27 · FIT:30 · rules:34 · STEP:40 · HIT:88 · fighting:93 · gunDown:94 · screen:97 · layoutAt:110 · findSpot:113 · duelEnv:126 · leave:139 · stepOut:146 · clearShots:159 · beat:161 · ON:163 · handle:211 · padHeld:220 · isHeld:221 · pressShhh:223 · stepPress:231 · stepShot:242 · stepDuel:252 · slingerPose:269 · O:276 · drawWorld:279 · spotlight:310 · drawShot:318 · drawHud:326 · drawCall:349 · duelRoom:358 · dropCoin:361 · collect:363 · payCoins:366 · stepRoom:373 · coinDot:382 · drawFloor:389 · drawOver:400 · paintFloor:406 · newRoom:411
 
 ## src/mechanic-harbour.js
 
@@ -412,7 +412,7 @@ buildTideLayers:11 · drawTide:28
 
 ## src/mechanics.js
 
-MECHANICS:18 · addMechanic:19 · setMechanic:24
+MECHANICS:19 · addMechanic:20 · setMechanic:25
 
 ## src/meta.js
 
@@ -640,8 +640,8 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 - **Dust Jacket: a coat with nobody inside. Its eyes are its buttons. Units at r = 15, hem at +18** (499–544): jBody:503 · jSleeve:511 · jEyes:512 · jHeap:513 · JP:515 · jacketPose:516 · jFrame:521 · jFace:522 · drawDustJacket:523 · drawDustJacketTell:530 · puff:536 · drawDustCloud:538
 - **Paper Vulture: folded from the obituary page. Units at r = 13. x, y is the shadow on the floor, the bird flies above it** (545–590): vWing:549 · vBody:550 · vHead:556 · loot:561 · coinFace:562 · vHeap:563 · vultureHeight:565 · vPose:566 · vFace:573 · drawVulture:574 · drawVultureTell:583
 - **The bell (screen space) and its rings on the floor (world)** (591–637): bellBody:595 · bellYoke:601 · pip:602 · drawBell:603 · drawTollRing:613 · bankLabel:617 · drawBankNow:618 · drawEdges:622 · btnFace:627 · drawDrawButton:632
-- **The duel: the ring, the hand, the huge book, the result, the bounty, the clean draw** (638–809): wedge:641 · drawDuelRing:643 · duelLayout:664 · bigFinger:671 · bigHand:672 · closeBack:686 · closeHand:696 · closePen:697 · drawHandClose:699 · closeBang:711 · bigBook:713 · drawHugeBook:719 · RES:724 · plate:725 · drawDuelResult:726 · coin:731 · bountyPaper:732 · drawBounty:733 · keepOff:741 · FAN_COL:742 · fanBook:743 · fanGlove:744 · paperBit:745 · burst:746 · holePage:748 · cracks:755 · fanBack:758 · drawFanHand:759 · drawFanShot:767 · drawFanHit:775 · drawSlam:782 · countPlate:797 · drawFanCount:798 · DRAW_DECAL:803 · drawFloorDecal:808
-- **Cover (150 x 200), spine (78 x 216) and the five chapter pictures (120 x 80), for registerArt() or any box** (810–894): STILL:813 · wash:814 · moon:815 · stars:816 · flatP:817 · house:819 · courier:826 · cast:831 · PICS:833 · wash2:874 · coverArt:875 · WESTERN_ART:884 · drawCover:885 · drawSpine:887 · drawChapter:893
+- **The duel: the ring, the hand, the huge book, the result, the bounty, the clean draw** (638–810): wedge:641 · drawDuelRing:643 · duelLayout:665 · bigFinger:672 · bigHand:673 · closeBack:687 · closeHand:697 · closePen:698 · drawHandClose:700 · closeBang:712 · bigBook:714 · drawHugeBook:720 · RES:725 · plate:726 · drawDuelResult:727 · coin:732 · bountyPaper:733 · drawBounty:734 · keepOff:742 · FAN_COL:743 · fanBook:744 · fanGlove:745 · paperBit:746 · burst:747 · holePage:749 · cracks:756 · fanBack:759 · drawFanHand:760 · drawFanShot:768 · drawFanHit:776 · drawSlam:783 · countPlate:798 · drawFanCount:799 · DRAW_DECAL:804 · drawFloorDecal:809
+- **Cover (150 x 200), spine (78 x 216) and the five chapter pictures (120 x 80), for registerArt() or any box** (811–895): STILL:814 · wash:815 · moon:816 · stars:817 · flatP:818 · house:820 · courier:827 · cast:832 · PICS:834 · wash2:875 · coverArt:876 · WESTERN_ART:885 · drawCover:886 · drawSpine:888 · drawChapter:894
 
 ## test/act2.test.js
 
