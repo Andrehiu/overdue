@@ -1,17 +1,17 @@
-// DOM screens: menus, settings, Renovations shop, story map, backup codes, leaderboard, game over.
+// DOM screens: menus, settings, Renovations shop, story menus, backup codes, leaderboard, game over.
 // Split out of main.js in v1.24.1 with no behaviour change. Game actions it needs (start a run, resume ...) come in through
 // `hooks` (state.js), which main.js fills at boot, so this file never imports main.js.
 import { forfeit } from './noise.js';
-import { $, contentRect, short, vh, tips, markTip, game, sound, progress, saveProgress, tipSeen, tester, effUnlocked, toContent, stats, rl, saveTips, keys, DEBUG, settings, saveJSON, SETTINGS_KEY, freeQueue, makePlayer, backend, isStory, loadJSON, wingDef, touch, hooks, setProgress, setTips, setPlayer } from './state.js';
-import { unlockedMenus, MENUS, newUnlocks, UNLOCK_FLAG, unlockToast, whatsNewAction, hasPlayed, whatsNewFlag, badgeFlag, WHATS_NEW } from './newplayer.js';
+import { $, contentRect, vh, tips, markTip, game, sound, progress, saveProgress, tipSeen, tester, stats, rl, saveTips, keys, DEBUG, settings, saveJSON, SETTINGS_KEY, freeQueue, makePlayer, backend, isStory, loadJSON, wingDef, touch, hooks, setProgress, setTips, setPlayer } from './state.js';
+import { unlockedMenus, MENUS, newUnlocks, UNLOCK_FLAG, unlockToast, whatsNewAction, hasPlayed, whatsNewFlag, badgeFlag } from './newplayer.js';
 import { BUILD } from './version.js';
 import { NEW_IN_1_15, NEW_IN_1_27, pips, byId, normalizeTips } from './upgrades.js';
 import { bagUnlocked, RENOVATIONS, level, nextCost, renoText, canBuy, buy, strapCost, slots, buyStrap, buyKit, normalizeProgress, recordRun, unlockEverything, PROGRESS_KEY } from './meta.js';
 import { KITS, kitById } from './kits.js';
-import { roomsIn, actOf, WINGS, WINGS_PER_ACT, difficulty, eliteRoom, bossRoom } from './story.js';
-import { clamp } from './util.js';
-import { ACTS } from './themes.js';
-import { editionName } from './editions.js';
+import { roomsIn, WINGS } from './story.js';
+import { bookOf, chapterOf } from './books.js';
+import { chapterLabel, contInfo, nextUp, placeName } from './book-menu.js';
+import { initBookshelf, prepareStory, syncShelf, maybeNotice, hideNotice, showLostCard } from './bookshelf.js';
 import { buildRecord, normalizeRuns, RUN_KEY, pushRun, encodeStats } from './runlog.js';
 import { BACKUP_KEYS, encodeBackup, decodeBackup, describeBackup } from './backup.js';
 
@@ -20,13 +20,30 @@ let settingsReturn = 'title', shopReturn = 'title', currentScreen = 'title';
 export function showScreen(id) {
   if (id) hooks.releaseTouches();   // a menu opened: any finger still on the stick is no longer steering
   for (const s of SCREENS) $('#' + s).hidden = s !== id;
-  if (id !== currentScreen) $('#whatsNew').hidden = true;   // v1.16.1: no screen change leaves the What's-new card drawn on top
+  if (id !== 'title') hideNotice();
   if (id !== currentScreen) $('#bagUnlock').hidden = true;
   currentScreen = id;
   hooks.closeBuildPop(); $('#nudge').hidden = true;
   document.body.classList.toggle('in-game', id === null);
   if (id === 'title') { renderFineBadges(); renderMenus(); }
-  if (id) fitPinnedRow(document.getElementById(id));
+  if (id === 'pause') renderPauseWhere();
+  syncShelf(id);
+  if (id && id !== 'story') fitPinnedRow(document.getElementById(id));
+}
+/** Pause: which book, chapter and room this is (story only). */
+function renderPauseWhere() {
+  const el = $('#pauseWhere');
+  el.hidden = !isStory();
+  if (isStory()) el.textContent = `${placeName(game.wingN)} · Room ${game.wave}/${roomsIn(game.wingN)}`;
+}
+
+/** A returning player gets a one-tap Continue beside the bookshelf; a brand-new one a single Story button. */
+function renderStoryButtons() {
+  const played = hasPlayed(hooks.playerSaves()), c = contInfo(progress);
+  $('#btnContinue').hidden = !played;
+  $('#btnContinue .cap').textContent = c.chapter ? `${c.book} · chapter ${c.chapter}` : `Lost chapter: ${c.name}`;
+  $('#btnStory').classList.toggle('primary', !played);
+  $('#btnStory').firstChild.textContent = played ? '📚 Bookshelf' : '▶ Story';
 }
 
 /** The pinned bottom button row is never wider than the content column above it (the widest block on that screen); buttons wrap. */
@@ -71,29 +88,18 @@ function renderMenus() {
   if (menusAnnounce) fresh.forEach((id, i) => setTimeout(() => { if (game.state === 'title') toast(unlockToast(id), 3000); }, 350 + i * 3200));
   menusAnnounce = true;
   hooks.updateFirstHint();
-  maybeWhatsNew();
-  maybeBagUnlock(1400);
+  stampNewPlayer();
+  renderStoryButtons();
+  if (!maybeNotice(hasPlayed(hooks.playerSaves()))) maybeBagUnlock(1400);
   const grid = document.querySelector('#title .menu-grid');
   if (grid) grid.classList.toggle('three', [...grid.children].filter((b) => !b.hidden).length % 2 === 1);
 }
 
-// ---- "What's new" card (v1.15.0): once, for big releases only, to returning players; a brand-new player just gets it stamped ----
-function maybeWhatsNew() {
-  const act = whatsNewAction({ seen: tips.seen, played: hasPlayed(hooks.playerSaves()) }, BUILD.version);
-  if (!act) return;
+// ---- New-player stamp (v1.15.0): a brand-new player gets the NEW badges marked as seen, so nothing is "new" to them ----
+function stampNewPlayer() {
+  if (whatsNewAction({ seen: tips.seen, played: hasPlayed(hooks.playerSaves()) }, BUILD.version) !== 'stamp') return;
   markTip(whatsNewFlag());
-  if (act === 'stamp') { for (const id of [...NEW_IN_1_15, ...NEW_IN_1_27]) markTip(badgeFlag(id)); return; }   // fresh install: nothing is "new" to them
-
-  $('#wnTitle').textContent = WHATS_NEW.title;
-  $('#wnLines').replaceChildren(...WHATS_NEW.lines.map((t) => Object.assign(document.createElement('li'), { textContent: t })));
-  $('#btnWnOk').textContent = WHATS_NEW.button;
-  setTimeout(() => {
-    if (game.state !== 'title') return;
-    // The backdrop stops above the title's version line so its 7-tap tester switch stays reachable.
-    $('#whatsNew').hidden = false;
-    const v = contentRect(document.querySelector('#title .version-label')), host = contentRect($('#whatsNew'));
-    $('#whatsNew').style.setProperty('--wn-clear', `${Math.max(0, Math.ceil(host.bottom - v.top) + 2)}px`);
-  }, 500);
+  for (const id of [...NEW_IN_1_15, ...NEW_IN_1_27]) markTip(badgeFlag(id));
 }
 
 // ---- Late fees UI: fines balance, Renovations shop, story wing select ----
@@ -135,7 +141,7 @@ function renderShop() {
   }
 }
 
-// ---- Book Bag (v1.18.0): buy kits and straps (screen #bag), pack them on the story screen (#bagRow) ----
+// ---- Book Bag (v1.18.0): buy kits and straps, and pack them (screen #bag, row #bagRow) ----
 let bagReturn = 'shop';
 function kitRow(opts) {
   const li = document.createElement('li');
@@ -157,6 +163,7 @@ function kitRow(opts) {
 }
 function renderBag() {
   renderFineBadges();
+  renderBagRow();
   const list = $('#bagList');
   list.textContent = '';
   const sc = strapCost(progress), n = slots(progress);
@@ -168,10 +175,10 @@ function renderBag() {
     const owned = !!progress.kits[k.id];
     list.appendChild(kitRow({ id: k.id, icon: k.icon, name: k.name, gain: k.gain, price: k.price, story: !!k.story, owned,
       label: owned ? '✓ Owned' : `🪙 ${k.cost.toLocaleString()}`, disabled: owned || progress.fines < k.cost, affordable: !owned && progress.fines >= k.cost,
-      onBuy: () => { if (progress.kits[k.id] || progress.fines < k.cost) return; setProgress(buyKit(progress, k.id)); saveProgress(); sound.play('upgrade'); toast(`${k.icon} ${k.name} bought! Pack it on the story screen.`); renderBag(); } }));
+      onBuy: () => { if (progress.kits[k.id] || progress.fines < k.cost) return; setProgress(buyKit(progress, k.id)); saveProgress(); sound.play('upgrade'); toast(`${k.icon} ${k.name} bought! Pack it in the row above.`); renderBag(); } }));
   }
 }
-/** The story screen's bag row: one button per slot; tap a slot to cycle through the kits you own. */
+/** The packed row: one button per slot; tap a slot to cycle through the kits you own. */
 function renderBagRow() {
   const row = $('#bagRow'), show = bagUnlocked(progress);
   row.hidden = !show;
@@ -202,89 +209,10 @@ function renderBagRow() {
 function maybeBagUnlock(delay = 700) {
   if (!bagUnlocked(progress) || tipSeen('bag-unlock') || tester.on) return;
   setTimeout(() => {
-    if (tipSeen('bag-unlock') || !$('#whatsNew').hidden || (game.state !== 'title' && game.state !== 'gameover')) return;
+    if (tipSeen('bag-unlock') || !$('#notice2').hidden || (game.state !== 'title' && game.state !== 'gameover') || currentScreen === 'story') return;
     markTip('bag-unlock'); $('#bagUnlock').hidden = false;
   }, delay);
 }
-
-let selectedWing = 1;
-/** The first unlocked wing you haven't cleared yet (or the last unlocked one). */
-function defaultWing() {
-  for (let w = 1; w <= effUnlocked(); w++) if (!progress.cleared.includes(w) && (!tester.on || w <= progress.unlocked)) return w;
-  return Math.min(effUnlocked(), progress.unlocked);
-}
-function wingStatus(w) {
-  if (w > effUnlocked()) return 'Locked';
-  if (progress.cleared.includes(w)) return '✓ Cleared';
-  const best = progress.best[w];
-  return best ? `Best: room ${best}/${roomsIn(w)}` : 'New';
-}
-// Wing map: one page per act (10 wings each). Swipe or the arrows move between pages; Act II shows locked until wing 10 is cleared.
-let storyAct = 1;
-const LAST_ACT = Math.max(...WINGS.map((w) => w.act || 1));
-function setStoryAct(a) { storyAct = clamp(a, 1, LAST_ACT); renderStory(); }
-function renderStory() {
-  renderFineBadges();
-  renderBagRow();
-  const unlocked = effUnlocked();
-  if (selectedWing > unlocked) selectedWing = unlocked;
-  if (actOf(selectedWing) !== storyAct) { const first = WINGS.findIndex((w) => (w.act || 1) === storyAct) + 1; selectedWing = Math.min(first, unlocked) || selectedWing; }
-  const th = ACTS.find((a) => a.act === storyAct);
-  $('#actTitle').textContent = `${th.short} · ${th.name}`;
-  $('#actPrev').disabled = storyAct <= 1; $('#actNext').disabled = storyAct >= LAST_ACT;
-  const grid = $('#wingGrid');
-  grid.textContent = '';
-  const onPage = WINGS.map((def, i) => ({ def, w: i + 1 })).filter((x) => (x.def.act || 1) === storyAct);
-  onPage.forEach(({ def, w }) => {
-    const locked = w > unlocked;
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'wing' + (locked ? ' locked' : '') + (progress.cleared.includes(w) ? ' cleared' : '') + (w === selectedWing ? ' selected' : '');
-    b.dataset.wing = String(w);
-    b.disabled = locked;
-    b.innerHTML = '<span class="icon"></span><span class="num"></span><strong></strong><small></small>';
-    b.querySelector('.icon').textContent = locked ? '🔒' : def.icon;
-    b.querySelector('.num').textContent = String(w);
-    b.querySelector('strong').textContent = def.name;
-    b.querySelector('small').textContent = wingStatus(w);
-    b.addEventListener('click', () => { selectedWing = w; renderStory(); $('#btnEnterWing').focus(); });
-    grid.appendChild(b);
-  });
-  // Wings that are planned but not built yet: dim placeholders, so the page shows the act's full size.
-  for (let k = onPage.length; k < WINGS_PER_ACT && storyAct > 1; k++) {
-    const b = document.createElement('button');
-    b.type = 'button'; b.className = 'wing locked soon'; b.disabled = true;
-    b.innerHTML = '<span class="icon">🔒</span><span class="num"></span><strong>Coming soon</strong><small>?</small>';
-    b.querySelector('.num').textContent = String((storyAct - 1) * WINGS_PER_ACT + k + 1);
-    grid.appendChild(b);
-  }
-  const def = WINGS[selectedWing - 1];
-  const pageUnlocked = onPage.some(({ w }) => w <= unlocked);
-  const nextLocked = WINGS[unlocked];   // the wing that unlocks next (undefined once every built wing is open)
-  if (tester.on) $('#wingLock').textContent = 'TESTER mode: every wing is open. Runs here don’t unlock or clear anything.';
-  else if (nextLocked && (nextLocked.act || 1) === storyAct) $('#wingLock').textContent = `🔒 Clear ${WINGS[unlocked - 1].name} to unlock ${nextLocked.name}.`;
-  else if (!pageUnlocked) { const first = onPage[0].w; $('#wingLock').textContent = `🔒 Locked: clear ${WINGS[first - 2].name} (wing ${first - 1}) to open ${th.short}.`; }
-  else $('#wingLock').textContent = '';
-  if (!pageUnlocked) {   // a locked act page shows the act, not the last Act I wing that was selected
-    const first = onPage[0].w;
-    $('#wingName').textContent = `🔒 ${th.short} · ${th.name}`;
-    $('#wingBlurb').textContent = th.blurb;
-    $('#wingInfo').textContent = '';   // the lock line below already says what to clear
-    $('#btnEnterWing').textContent = '🔒 Locked';
-    $('#btnEnterWing').disabled = true;
-    return;
-  }
-  $('#wingName').textContent = `${def.icon} Wing ${selectedWing}: ${def.name}`;
-  $('#wingBlurb').textContent = def.blurb;
-  const d1 = difficulty(selectedWing, 1);
-  $('#wingInfo').textContent = selectedWing === 1
-    ? `${roomsIn(1)} rooms · room ${eliteRoom(1)} is elite · a Rogue Author waits in room ${bossRoom(1)}`
-    : `${roomsIn(selectedWing) !== roomsIn(1) ? `${roomsIn(selectedWing)} rooms · ` : ''}Enemies ×${d1.hpMult.toFixed(2)} tougher · ${Math.round(d1.eliteChance * 100)}% elites${d1.deathBurst ? ' · elites burst into pages' : ''}`;
-  if (def.editions && def.editions.length) $('#wingInfo').textContent += ` · Editions: ${def.editions.map(editionName).join(' · ')}`;   // v1.21.0
-  $('#btnEnterWing').textContent = `▶ Enter ${def.name}`;
-  $('#btnEnterWing').disabled = selectedWing > unlocked;
-}
-// Swipe left / right on the wing map to change act (the arrow buttons do the same).
 
 /** Run log (v1.14.0): append this run to `overdue.runs.v1` (newest 50). Never throws: a full or blocked store just skips it. */
 function logRun(result) {
@@ -385,6 +313,12 @@ export function maybeNudge(won, playTime) {
 }
 const closeNudge = () => { $('#nudge').hidden = true; };
 export const BEST_KEY = 'overdue.best.v1';
+let nextWing = null;
+/** After chapter 5 the book closes and the next one opens. */
+const opensNextBook = (next) => bookOf(next) !== bookOf(game.wingN) && chapterOf(game.wingN) === 5 && chapterOf(next) === 1;
+const unlockedName = (wing) => (chapterOf(wing) === 1 ? bookOf(wing).name : `Chapter ${chapterOf(wing)}: ${WINGS[wing - 1].name}`);
+/** Open the story menus. */
+function openStory(opts) { prepareStory({ played: hasPlayed(hooks.playerSaves()), ...opts }); showScreen('story'); }
 export function showGameOver() {
   const story = isStory(), won = story && game.wingCleared;
   const res = bankRun(won ? 'c' : 'd');
@@ -403,9 +337,9 @@ export function showGameOver() {
   $('#goStats').innerHTML = '';
   const fineLine = `+${res.banked.toLocaleString()} 🪙${res.firstClear ? ' (first clear!)' : ''}${story && game.noise.banked ? ` · ${game.noise.banked} from noise` : ''}`;
   const rows = [
-    ...(story ? [['Wing', `${game.wingN} · ${wingDef().name}`], ['Room reached', won ? `${roomsIn(game.wingN)}/${roomsIn(game.wingN)} ✓` : `${game.wave}/${roomsIn(game.wingN)}`]] : []),
+    ...(story ? [[bookOf(game.wingN).name, `${chapterLabel(game.wingN)} · ${wingDef().name}`], ['Room reached', won ? `${roomsIn(game.wingN)}/${roomsIn(game.wingN)} ✓` : `${game.wave}/${roomsIn(game.wingN)}`]] : []),
     ['Fines banked', fineLine], ['Fines to spend', `${progress.fines.toLocaleString()} 🪙`],
-    ...(res.unlockedWing ? [['Unlocked', `🔓 Wing ${res.unlockedWing}: ${WINGS[res.unlockedWing - 1].name}`]] : []),
+    ...(res.unlockedWing ? [['Unlocked', `🔓 ${unlockedName(res.unlockedWing)}`]] : []),
     ...(story ? [] : [['Score', score.toLocaleString() + (isBest ? ' ★ new personal best' : '')]]),
     ...(story ? [] : [['Wave reached', game.wave]]), ['Disturbances shushed', game.kills], ['Best combo', game.bestCombo],
     ['Time on shift', `${Math.floor(game.playTime / 60)}m ${Math.floor(game.playTime % 60)}s`],
@@ -419,16 +353,18 @@ export function showGameOver() {
   const form = $('#scoreForm');
   form.hidden = story;
   $('#submitMsg').textContent = story ? 'Story runs aren’t ranked. Endless shift scores go to the Hall of Fame.' : '';
-  const nextBtn = $('#btnNextWing');
-  nextBtn.hidden = !(won && game.wingN < WINGS.length);
-  if (!nextBtn.hidden) nextBtn.textContent = `▶ Wing ${game.wingN + 1}: ${WINGS[game.wingN].name}`;
-  $('#btnAgain').textContent = story ? (won ? '↻ Replay wing' : '↻ Retry wing') : '↻ Another shift';
+  const nextBtn = $('#btnNextWing'), next = won ? nextUp(progress, game.wingN, tester.on) : null;
+  nextBtn.hidden = !next;
+  nextWing = next;
+  if (next) nextBtn.textContent = opensNextBook(next) ? `▶ Open ${bookOf(next).name}` : `▶ Next chapter: ${WINGS[next - 1].name}`;
+  $('#btnAgain').textContent = story ? (won ? '↻ Replay chapter' : '↻ Retry chapter') : '↻ Another shift';
   $('#btnAgain').classList.toggle('primary', nextBtn.hidden);
   $('#nameInput').value = loadJSON('overdue.name.v1').name || '';
   hooks.renderBuild($('#goBuild'));
   $('#goBoard').hidden = story;
   $('#toast').hidden = true; clearTimeout(toastTimer);
   showScreen('gameover');
+  showLostCard(story ? game.pageFound : null);
   if (!story) loadLeaderboard($('#goList'));
   maybeNudge(won, game.playTime);
   if (!touch.enabled) (story ? (nextBtn.hidden ? $('#btnAgain') : nextBtn) : $('#nameInput')).focus();
@@ -436,18 +372,8 @@ export function showGameOver() {
 
 /** Wire up the screens' buttons and listeners. main.js calls this once at boot, at the point where these listeners used to be registered (the order of listeners on `document` matters). */
 export function initScreens() {
-  $('#btnWnOk').addEventListener('click', () => { $('#whatsNew').hidden = true; sound.play('click'); maybeBagUnlock(500); });
   $('#btnBagOk').addEventListener('click', () => { $('#bagUnlock').hidden = true; sound.play('click'); });
-  {
-    let sx = 0, sy = 0, on = false;
-    const st = $('#story');
-    st.addEventListener('touchstart', (e) => { const t = e.changedTouches[0]; sx = t.clientX; sy = t.clientY; on = true; }, { passive: true });
-    st.addEventListener('touchend', (e) => {
-      if (!on) return; on = false;
-      const t = e.changedTouches[0], a0 = toContent(sx, sy), a1 = toContent(t.clientX, t.clientY), dx = a1.x - a0.x, dy = a1.y - a0.y;
-      if (Math.abs(dx) > 60 && Math.abs(dy) < 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) setStoryAct(storyAct + (dx < 0 ? 1 : -1));
-    }, { passive: true });
-  }
+  initBookshelf({ start: (wing) => hooks.startRun('story', wing), leave: () => showScreen('title'), shelf: () => openStory() });
   $('#btnShowTips').addEventListener('click', () => { setTips(normalizeTips(null)); saveTips(); toast('Tips will show again'); });
   $('#btnShareStats').addEventListener('click', async () => {
     const btn = $('#btnShareStats'), say = (t) => { btn.textContent = t; setTimeout(() => { btn.textContent = 'Share stats'; }, 2400); };   // the label is the message: a toast would cover the settings
@@ -514,15 +440,17 @@ export function initScreens() {
     if (act === 'play') hooks.startRun('endless');
     else if (act === 'again') hooks.startRun(game.mode, game.wingN);
     else if (act === 'guideskip') { if (game.guide && game.state === 'playing') hooks.endGuide(true); }
-    else if (act === 'story') { selectedWing = defaultWing(); storyAct = actOf(selectedWing); renderStory(); showScreen('story'); }
-    else if (act === 'actprev') setStoryAct(storyAct - 1);
-    else if (act === 'actnext') setStoryAct(storyAct + 1);
-    else if (act === 'enterwing') hooks.startRun('story', selectedWing);
-    else if (act === 'nextwing') hooks.startRun('story', Math.min(WINGS.length, game.wingN + 1));
+    else if (act === 'story') openStory();
+    else if (act === 'continue') hooks.startRun('story', contInfo(progress).wing);
+    else if (act === 'nextwing') {
+      if (!nextWing) return;
+      if (opensNextBook(nextWing)) { game.state = 'title'; hooks.clearWorld(); setPlayer(makePlayer()); openStory({ book: bookOf(nextWing).id, wing: nextWing, animate: true }); }
+      else hooks.startRun('story', nextWing);
+    }
     else if (act === 'shop') { shopReturn = currentScreen || 'title'; renderShop(); showScreen('shop'); }
     else if (act === 'bag') { bagReturn = currentScreen === 'story' ? 'story' : 'shop'; renderBag(); showScreen('bag'); }
-    else if (act === 'bagback') { if (bagReturn === 'story') renderStory(); else renderShop(); showScreen(bagReturn); }
-    else if (act === 'shopback') { if (shopReturn === 'story') renderStory(); showScreen(shopReturn); }
+    else if (act === 'bagback') { if (bagReturn === 'shop') renderShop(); showScreen(bagReturn); }
+    else if (act === 'shopback') showScreen(shopReturn);
     else if (act === 'fullscreen') toggleFullscreen();
     else if (act === 'howto') showScreen('howto');
     else if (act === 'codex') { hooks.renderCodex(); showScreen('codex'); }
