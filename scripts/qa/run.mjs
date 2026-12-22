@@ -1921,7 +1921,7 @@ async function momentsFlow(name, device) {   // slow look moments: card loops, t
   const r = await captureMoments(browser, device, URL0.replace('?debug=1', ''), join(OUT, 'moments'), name);
   const bad = (list, ok) => list.filter((c) => !ok(c)).map((c) => c.perk);
   const c = r.cards?.list || [], st = r.still?.list || [];
-  record(area, 'each of the 12 card loops draws and moves, covers no text, and the cards still fit', c.length === 12 && !bad(c, (x) => x.drawn && x.moved && x.clear && x.fits).length, `failed: ${bad(c, (x) => x.drawn && x.moved && x.clear && x.fits).join(' ') || 'none'} · wide windows on ${c.filter((x) => x.wide).length}/12 of the cards dealt (the rest have under 44 px free) · a frame of the loops: mean ${r.cards?.cost.mean.toFixed(2)} ms, worst ${r.cards?.cost.max.toFixed(1)} ms`);
+  record(area, 'each of the 12 card loops draws and moves, covers no text, and the cards still fit', c.length === 12 && !bad(c, (x) => x.drawn && x.moved && x.clear && x.fits).length, `failed: ${c.flatMap((x) => { const no = ['drawn', 'moved', 'clear', 'fits'].filter((k) => !x[k]); return no.length ? [`${x.perk} (not ${no.join(', ')}; ${x.wide ? 'wide' : 'small'})`] : []; }).join(' ') || 'none'}${r.errors.length ? ` · ${r.errors[0]}` : ''} · wide windows on ${c.filter((x) => x.wide).length}/12 of the cards dealt (the rest have under 44 px free) · a frame of the loops: mean ${r.cards?.cost.mean.toFixed(2)} ms, worst ${r.cards?.cost.max.toFixed(1)} ms`);
   record(area, 'the screen holds the cards, Banish and the owned perks with the row grown', !r.overflow?.length, (r.overflow || []).slice(0, 2).join(' | '));
   record(area, 'a tall enough screen gives most dealt cards the wide loop (hands are random: 20 of 36 is the floor)', device.viewport.height < 370 || (r.wide?.of === 36 && r.wide.wide >= 20), `wide on ${r.wide?.wide} of ${r.wide?.of} cards`);
   record(area, 'reduced motion: every card shows one still picture', st.length === 12 && st.every((x) => x.drawn && !x.moved), bad(st, (x) => x.drawn && !x.moved).join(' '));
@@ -1967,6 +1967,7 @@ async function noiseFlow(name, opts) {
       const O = __overdue; O.freeze(false); O.drive(true); const p = O.player;
       O.game.noise.n = 1; O.game.noise.pot = 90; O.books.length = 0; O.hazards.length = 0;
       for (let i = 0; i < 12; i++) { const a = (i / 12) * 6.283; O.hazards.push({ x: p.x + Math.cos(a) * 90, y: p.y + Math.sin(a) * 90, vx: 0, vy: 0, r: 6, life: 5, t: 0 }); }
+      for (let i = O.enemies.length - 1; i >= 0; i--) if (O.enemies[i].elite) O.enemies.splice(i, 1);   // an elite killed by the SHHH bursts into new pages, which isn't what this checks
       const fines = O.game.fines; O.doShhh(); const out = { books: O.books.length, pages: O.hazards.length, banked: O.game.fines - fines, noise: O.game.noise.n, pot: O.game.noise.pot };
       O.stepN(12); O.freeze(true); O.drive(false); O.render(); return out;
     });

@@ -12,6 +12,9 @@ import { cardLook } from './look-moments.js';
 const LOOP = 2000, H = 46;   // the art is drawn on a box H units tall, whatever size it is shown at
 const TALL = 72, LEAST = 44, SMALL = 32, SMALL_W = 78;   // px: the wide window at most and at least; the fallback over the icon
 const GROW = 34, ROOMY = 370;   // px: the most a row of cards may grow, on a screen at least this tall
+// The pictures that reach above or below the window: build + level: [scale, shift down in art units]. Measured over a whole loop (every librarian at level 3).
+const FIT = { ink2: [0.71, -2], ink3: [0.95, -5], zap2: [0.72, 0], crit2: [0.56, -10], crit3: [0.9, 0], bookmark2: [0.95, -5], spinebreaker2: [0.58, -1], plottwist2: [0.72, 0],
+  dewey1: [0.7, 0], dewey2: [0.83, 0], trilogy2: [0.57, 1], trilogy3: [0.59, 0], audiobook2: [0.61, 1], audiobook3: [0.7, -4], popup1: [0.84, 0], popup2: [0.73, -7], librarycat2: [0.56, 3], lastchapter2: [0.55, 1] };
 const still = makeCourier();   // never moves
 const at = { x: 0, y: 0 }, f = {};
 const s = { crowd: 0, seed: 1, age: undefined, all: true, side: 0, who: 'courier', streak: 0, lost: 0, heartsK: 0 };
@@ -35,7 +38,7 @@ function tick(now) {
     const c = place(card);
     n++;
     if (!settings.motion && c.dataset.still) continue;
-    draw(c.getContext('2d'), c.height / H, c.width / (c.height / H), look, settings.motion ? (now % LOOP) / LOOP : 0.6, settings.motion);
+    drawLoop(c.getContext('2d'), c.height / H, c.width / (c.height / H), look, settings.motion ? (now % LOOP) / LOOP : 0.6, settings.motion);
     c.dataset.still = settings.motion ? '' : '1';
   }
   const ms = performance.now() - t0;
@@ -82,8 +85,9 @@ function place(card) {
     h = Math.floor(Math.min(TALL, g.room)); w = Math.floor(card.clientWidth - left - right);
     x = left; y = Math.floor(g.top + (g.room - h) / 2);
   } else {
-    h = SMALL; w = SMALL_W;
-    x = Math.round(icon.offsetLeft + (icon.offsetWidth - w) / 2); y = icon.offsetTop + icon.offsetHeight + 2 - h;
+    const name = card.querySelector('strong');
+    h = Math.min(SMALL, name.offsetTop - 3); w = SMALL_W;   // over the icon, inside the card and clear of the name
+    x = Math.max(2, Math.round(icon.offsetLeft + (icon.offsetWidth - w) / 2)); y = Math.max(2, icon.offsetTop + icon.offsetHeight + 2 - h);
   }
   const key = `${x} ${y} ${w} ${h}`;
   if (c.dataset.at !== key) {
@@ -97,11 +101,13 @@ function place(card) {
 }
 
 /** One still of the loop at k (0..1). */
-function draw(ctx, px, W, { build, level }, k, motion) {
+export function drawLoop(ctx, px, W, { build, level }, k, motion) {
   const t = (k * LOOP) / 1000;
   ctx.setTransform(px, 0, 0, px, 0, 0);
   ctx.clearRect(0, 0, W, H);
   ctx.translate(W / 2, H / 2);
+  const [z, dy] = FIT[build + level] || [1, 0];
+  ctx.scale(z, z); ctx.translate(0, dy);
   s.who = game.who; s.age = k;
   if (level === 1) drawLookBook(ctx, build, 1, motion ? (k - 0.5) * (W - 36) : 0, 0, 0, t, motion, 1.3, s);
   else if (level === 2) {
