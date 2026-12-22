@@ -16,7 +16,7 @@ import { PLAYER, bookLook } from './palette.js';
 import { stepCourier, courierEvent, resetCourier } from './courier-motion.js';
 import { isStatusSource, canProc, procChance, chillFactor, applyChill, applyInk, tickInk, statusDamageMult, makeBurstBudget, zapChain, makeMetrics, tickMetrics, ZAP_REACH, ZAP_POOL, ZAP_LIFE, SPLASH_RADIUS, SPLASH_STRENGTH, POP_CHAIN_HITS } from './status.js';
 import { BURST } from './enemy-art.js';
-import { bg, buildBackground, resetLights, render, statusSprite, aimStickShown, bossStripX0 } from './render.js';
+import { bg, buildBackground, resetLights, render, statusSprite, aimStickShown, bossStripX0, noiseMeterShown } from './render.js';
 import { HM, newHarbour, harbourStep, harbourPhase, wallPages, contactRadius, laneYs } from './harbour.js';
 import { isEligible, EDITIONS, splits, splitHp, SPLIT, STAMP, MAX_STAMPS, stampStep, inStamp, overdueStep, OVERDUE, hardbackInit, hardbackPips, hardbackHit, hardbackStep, HARDBACK, TETHER, tetherHit, tetherStep, bind, unbind, tethered, dampStep, puddleAdd, puddleExpire, puddleSlow, PUDDLE } from './editions.js';
 import { tidePhase, tideMask, tideSlow } from './tide.js';
@@ -2603,7 +2603,7 @@ if (DEBUG) {
   window.__overdue = {
     game, get bg() { return bg; }, get arena() { return arena; }, get tester() { return tester; }, get cats() { return cats; }, grid: () => `${COLS}x${ROWS}`, get player() { return player; }, get rings() { return rings; }, get stamps() { return stamps; }, stampR: STAMP.r, get puddles() { return puddles; }, puddleR: PUDDLE.r, tethers: () => enemies.filter((e) => e.lead && tethered(e)).map((e) => ({ e, ax: e.x, ay: e.y, bx: e.mate.x, by: e.mate.y })), HARDBACK, TETHER, damageEnemy, counts: () => ({ books: books.length, hazards: hazards.length, rings: rings.length, particles: particles.length, texts: texts.length, flashes: flashes.length, enemies: enemies.length }), get stats() { return stats; }, ghostStat, enemies, get content() { return content; },
     fire, damageEnemy, orbiterPositions, consts: { STORY_ENEMY_SCALE, ORBIT_RADIUS, ORBIT_RING, ORBIT_SCALE, BOSS_TRANS, MARGIN_SIDE },   // QA only (v1.15.1 look & feel checks)
-    get waterHunt() { return waterHunt; }, shhhReady, doShhh, get noisy() { return isNoisy(); }, materialise, makeEnemy, freeze: (on) => { debugFreeze = !!on; }, startRun: (m, w) => startRun(m, w, { noGuide: true }), startWave, get guide() { return game.guide; }, tipsSeen: () => tips.seen.slice(), setSurviveT: (t) => { game.surviveT = t; }, killAll: () => { for (const e of [...enemies]) killEnemy(e, 'cleanup'); spawnQueue.length = 0; telegraphs.length = 0; },
+    get waterHunt() { return waterHunt; }, shhhReady, doShhh, get noisy() { return isNoisy(); }, noiseMeterShown, materialise, makeEnemy, freeze: (on) => { debugFreeze = !!on; }, startRun: (m, w) => startRun(m, w, { noGuide: true }), startWave, get guide() { return game.guide; }, tipsSeen: () => tips.seen.slice(), setSurviveT: (t) => { game.surviveT = t; }, killAll: () => { for (const e of [...enemies]) killEnemy(e, 'cleanup'); spawnQueue.length = 0; telegraphs.length = 0; },
     get progress() { return progress; }, setFines: (n) => { setProgress({ ...progress, fines: n }); saveProgress(); renderFineBadges(); },
     unlockAll: () => { setProgress({ ...progress, unlocked: WINGS.length }); saveProgress(); },
 

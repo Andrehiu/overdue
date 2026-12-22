@@ -17,6 +17,7 @@ export function playRun(o, { wing, policy, progress, force = [], ban = [], build
   const g = o.game, errors = [];
   RING_DODGE = dodge;
   SHHH_AT = SHHH_WHEN[shhh] ?? 0;
+  let maxPot = 0;
   try {
     o.drive(true);
     o.setAimVariant(aim);
@@ -51,6 +52,7 @@ export function playRun(o, { wing, policy, progress, force = [], ban = [], build
         prev = think(o, prev, human);
       } else o.setBotInput({ x: 0, y: 0 });
       o.stepN(human ? HUMAN_DECIDE_EVERY : DECIDE_EVERY);
+      maxPot = Math.max(maxPot, g.noise?.pot || 0);
     }
     o.setBotInput(null);
     const room = g.wave, won = g.state === 'gameover' && g.wingCleared;
@@ -60,7 +62,7 @@ export function playRun(o, { wing, policy, progress, force = [], ban = [], build
     const metrics = { dealt: { ...c.dealt }, taken: { ...c.taken }, thrown: c.thrown, ended: c.ended, thrownHit: c.thrownHit, evict: c.evict, shelf: c.shelf || 0, flight: Array.from(c.flight), life: Array.from(c.life), pages: { ...c.pages }, bossKills: c.bossKills.slice(), seconds: g.playTime, bossDealt: { ...(c.bossDealt || {}) }, lcHits: c.lcHits || 0, lcSum: c.lcSum || 0, lcT: c.lcT || 0, lcLow: c.lcLow || 0 };
     const sm = o.statusMetrics;   // v1.15.0 status perks: stun shares, chain and burst numbers (src/status.js)
     if (sm) metrics.status = { kills: sm.kills, inkKills: sm.inkKills, bursts: sm.bursts, burstHist: sm.burstHist.slice(), maxStatusKills1s: sm.maxStatusKills1s, maxPopChain: sm.maxPopChain, bossSec: sm.bossSec, bossFrozenSec: sm.bossFrozenSec, eliteSec: sm.eliteSec, eliteFrozenSec: sm.eliteFrozenSec };
-    const n = g.noise, nz = n && { banked: n.banked, lost: Math.round(n.lost), shushes: n.shushes, peak: Math.round(n.peak * 100) / 100 };
+    const n = g.noise, nz = n && { banked: n.banked, lost: Math.round(n.lost), shushes: n.shushes, peak: Math.round(n.peak * 100) / 100, maxPot: Math.round(maxPot) };
     return { noise: nz, wing, policy, build: buildName, picks: g.picks.slice(), owned: { ...g.owned }, outcome, timeoutLeft, timeoutDump, room, hearts: o.player.hp, fines: banked ?? Math.round(g.fines), time: Math.round(g.playTime), kills: g.kills, errors, trace, metrics, ghost: [o.ghostStat.g, o.ghostStat.n], record: g.lastRun };
   } catch (e) {
     return { wing, policy, outcome: 'error', room: g.wave, hearts: 0, fines: 0, time: Math.round(g.playTime || 0), errors: [String(e && e.message || e)] };

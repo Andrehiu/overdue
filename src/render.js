@@ -861,14 +861,14 @@ function drawHUD() {
     txt(`WAVE ${game.wave}`, UW / 2, 26, 18, '#e8d9b0', 'center');
     if (game.state === 'playing' && !game.boss) txt(`${left} disturbance${left === 1 ? '' : 's'} left`, UW / 2, 44, 11, 'rgba(232,217,176,0.8)', 'center');
   }
-  if (isNoisy() && game.state === 'playing') drawNoise(isSurvive() ? 108 : 58);
+  if (noiseMeterShown()) drawNoise(isSurvive() ? 108 : 58);
   drawGuidePrompt();
   // Cooldowns
   const dashReady = player.dashStock > 0;
   const noisy = isNoisy(), kDash = dashReady ? 1 : clamp(1 - player.dashCd / stats.dashCd, 0, 1);
   // Story (v1.32.0): the SHHH ring fills with noise, and shows what a SHHH! would bank. Endless: the recharge timer.
   const kShhh = noisy ? (shhhReady() ? 1 : clamp(game.noise.n / shhhNeed(stats.shhhCd), 0, 0.99)) : clamp(1 - player.shhhT / stats.shhhCd, 0, 1);
-  const shhhSecs = noisy ? 0 : player.shhhT, shhhLabel = noisy && kShhh >= 1 && game.noise.pot >= 0.5 ? `BANK ${Math.round(game.noise.pot)}` : 'SHHH';
+  const shhhSecs = noisy ? 0 : player.shhhT, shhhLabel = noisy && kShhh >= 1 && game.noise.pot >= 0.5 ? `BANK\n${Math.round(game.noise.pot)}` : 'SHHH';
   const dashLabel = stats.dashCharges > 1 ? `DASH×${player.dashStock}` : 'DASH';
   if (touch.enabled) {
     // On touch the on-screen buttons show their own cooldown rings + countdown.
@@ -912,6 +912,9 @@ function drawHUD() {
   }
   if (DEBUG) txt(`fps ${fps.toFixed(0)}  e${enemies.length} p${particles.length} seed ${game.seed}`, 10, UH - 60, 11, '#0f0');
 }
+
+/** Story rooms show the meter, except while the boss-intro strip covers its spot. */
+export const noiseMeterShown = () => isNoisy() && game.state === 'playing' && !(game.bannerT > 0 && game.bannerTop);
 
 /** Noise meter under the room label: the bar, the tier marks and the tier name. No red or pink: those mean enemies. */
 function drawNoise(y) {

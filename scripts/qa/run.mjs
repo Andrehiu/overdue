@@ -1824,9 +1824,17 @@ async function noiseFlow(name, opts) {
     for (const [tier, noise, pot] of [['quiet', 0.05, 0], ['murmur', 0.42, 9], ['rowdy', 0.72, 37], ['riot', 0.95, 888]]) {
       await room(7, 3, noise, pot); await snap(`tier-${tier}`);
       const hud = await page.evaluate(() => { const O = __overdue, { UW } = O.ui(); return { left: UW / 2 - 92, heartsRight: O.bossStripX0(), label: document.querySelector('#btnShhh .lbl').textContent, ready: O.shhhReady() }; });
-      record(area, `${tier}: meter starts right of the hearts block; SHHH label matches`, hud.left >= hud.heartsRight && (tier === 'quiet' ? !hud.ready && hud.label === 'SHHH' : hud.ready && hud.label === `BANK ${pot}`), JSON.stringify(hud));
+      record(area, `${tier}: meter starts right of the hearts block; SHHH label matches`, hud.left >= hud.heartsRight && (tier === 'quiet' ? !hud.ready && hud.label === 'SHHH' : hud.ready && hud.label === `BANK\n${pot}`), JSON.stringify(hud));
     }
     await room(7, 7, 0.95, 124); await snap('riot-boss');
+    const intro = await page.evaluate(() => {   // boss intro at Riot with a 4-digit bonus: no meter behind the strip, the amount fits the ring
+      const O = __overdue; O.freeze(false); O.startRun('story', 7); O.startWave(7); O.god(); O.game.noise.n = 0.95; O.game.noise.pot = 1250; O.game.freeze = 0; O.freeze(true); O.render();
+      const b = document.getElementById('btnShhh'), B = b.getBoundingClientRect(), L = b.querySelector('.lbl').getBoundingClientRect();
+      const reach = Math.max(...[[L.left, L.top], [L.right, L.top], [L.left, L.bottom], [L.right, L.bottom]].map(([x, y]) => Math.hypot(x - B.left - B.width / 2, y - B.top - B.height / 2)));
+      return { strip: O.game.bannerTop && O.game.bannerT > 0, meter: O.noiseMeterShown(), label: b.querySelector('.lbl').textContent, reach: Math.round(reach), inner: Math.round(B.width / 2 - 4) };
+    });
+    await snap('boss-intro-riot');
+    record(area, 'boss intro hides the noise meter; a 4-digit BANK fits inside the SHHH ring', intro.strip && !intro.meter && intro.label === 'BANK\n1250' && intro.reach <= intro.inner, JSON.stringify(intro));
     const riot = await page.evaluate(() => {
       const O = __overdue; O.freeze(false); O.drive(true); const p = O.player;
       O.game.noise.n = 1; O.game.noise.pot = 90; O.books.length = 0; O.hazards.length = 0;
