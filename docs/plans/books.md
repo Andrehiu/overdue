@@ -1,6 +1,6 @@
 # Overdue books: release plan and planner handover
 
-Copied 22 Dec 2026 from the owner's plan: https://claude.ai/artifact/SfgvoPbxLRAcP8tEb7CEGQ (the owner's page wins if it changes).
+Copied 22 Dec 2026 (updated 09:50 SGT) from the owner's plan: https://claude.ai/artifact/SfgvoPbxLRAcP8tEb7CEGQ (the owner's page wins if it changes).
 
 
 Overdue’s story mode becomes seven books of five chapters, shipped as **one big release, v2.0.0**. The planner builds it in 17 stages without daily input from the owner. It needs one staged refactor, not a rewrite from scratch.
@@ -157,7 +157,7 @@ These are build stages, not separate releases. Each builds on the one before, an
 | 12–13 | 1.43–1.44 | The Overgrown Conservatory, in two halves | Vines never need manual aiming |
 | 14–15 | 1.45–1.46 | The Clockwork Archive, in two halves | Riding the gears never feels like lost control |
 | 16–17 | 1.47–1.48 | The Unwritten, in two halves | The Ghostwriter reveal lands |
-| 18+ | later | The Long Night, fusions, kit levels | Needs a new brief |
+| 18+ | later | Second Masterworks, the library and Final Notices, then The Long Night and fusions | See “After v2.0.0” |
 
 After stages 5, 10 and 17, run the decision review in `docs/planner.md`.
 
@@ -261,6 +261,25 @@ All new art is drawn in code by Opus sessions, one book or set per session, and 
 
 Coders use plain stand-in shapes until the art arrives, so neither side waits. The final test doesn’t start while any stand-ins are left.
 
+### Looks for the other 9 perks (stage 11)
+
+The owner likes these. As with Ink, Zap and Crit, level 1 changes the book, level 2 the hit and level 3 the librarian. They change looks only, not damage or reach.
+
+| Perk | Book | Hit | Librarian at level 3 |
+| --- | --- | --- | --- |
+| Bouncy Bookmark | Trails a long ribbon | The ribbon stays briefly, drawing the zigzag path | Ribbon scarf that whips on each throw |
+| Spine Breaker | Huge brass-cornered book | Shelves crack and rain books | Stone gauntlets, a small shake per step |
+| Plot Twist | Long, thin paper spear | Enemies split like a torn page, then snap back | Half black, half white coat that swaps sides |
+| Dewey Decimal Guidance | Folded paper birds | Birds circle the target, then dive | Birds perch on the shoulders and take off to throw |
+| Trilogy Box Set | Three matching volumes | Hitting with all three spells “THE END” | Two ghost copies throw alongside |
+| Audiobook Orbit | Spinning records | Each hit plays a note and sends out a ring | Big headphones, and the floor pulses to a beat |
+| Pop-up Book | Opens in mid-flight | A paper castle, whale or dragon springs up | Paper wings unfold on a kill streak |
+| Library Cat | Paw-print trail | A giant paw slams down | The cat rides on the head, with ears on the hood |
+| Last Chapter | Pages burn away in white fire | Torn pages swirl inward | The coat gets more tattered and glows brighter with each lost heart |
+
+- Turn off the footstep shake and floor pulse when reduced motion is on.
+- Effects must never hide an enemy, a page or a warning. If a crowded room gets hard to read, fade the effect first.
+
 ## Rules for every stage
 
 ### Playable with the sound off
@@ -299,6 +318,30 @@ Every chapter is harder than the one before it in the same book, and each new bo
 
 This replaces “every wing is harder than the previous wing” from stage 4 on. Update `CLAUDE.md` and `test/story-meta.test.js` in that stage, not before.
 
+## Balancing 35 chapters
+
+The current formula can’t be stretched to 35 chapters. It would give the last one 4.0× the enemy health of wing 1 and 68% more speed, against 2.6× and 34% in wing 18 today. Players own nearly every upgrade by the end of book 2, so they couldn’t keep up.
+
+- **Books 1 and 2** keep the numbers their wings have now.
+- **From book 3,** enemy speed never goes above wing 18’s level, and health creeps from 2.6× to about 3× by the last chapter. The rest of the difficulty comes from the book’s mechanic.
+- **Each new book** opens about as hard as chapter 3 of the one before, then climbs to a harder finale.
+
+The owner chose the end point: a fully upgraded bot beats the last chapter 1 time in 5. The other targets are starting points:
+
+| Book | Chapter 1 clear rate | Chapter 5 clear rate |
+| --- | --- | --- |
+| The Night Shift | 90% | 45% |
+| The Sunken Stacks | 55% | 25% |
+| Books 3 to 7 | 40–45% | 24%, falling to 20% |
+
+**How to check it:**
+
+1. Give the bot the upgrades a player would own by that chapter. Take them from fines earned so far.
+2. Teach the bot each book’s mechanic before trusting its numbers for that book.
+3. As each book is finished, run 40 games per chapter automatically. Nobody waits for the owner.
+4. In the final test, run 200 games on every finale and on any chapter that looks wrong. That is accurate to about 7 points either way.
+5. The finales are only about 1 point apart, too close for the bot to separate. Prove their order with the calculated threat score in the unit tests, extended to count each book’s mechanic.
+
 ## Risks and when to stop
 
 The main risk of one big release is finding out late that noise isn’t fun, because all seven books depend on it.
@@ -311,3 +354,48 @@ The main risk of one big release is finding out late that noise isn’t fun, bec
 - **Slow phones.** The late-boss speed check runs in the busiest room of every book, as each book is built.
 
 Estimate each stage from `docs/retro.md`. Recent visual releases took about 45 to 110 minutes of coder time including fixes, plus testing. New books will be larger.
+
+## After v2.0.0: more reasons to earn fines
+
+The owner chose these three. **Don’t start them until v2.0.0 is live.** The details below are proposals, and prices need the owner’s OK once real fines per run are known. Kit levels are on hold, because these replace them.
+
+### 1. The library
+
+Players spend fines to restore a ruined library, one room at a time. It comes first because the other two features live in it. It gives information and convenience, not damage: all rooms together may add at most 5 points to a clear rate.
+
+| Room | What it gives |
+| --- | --- |
+| Café | Pick one of three small snacks before a run |
+| Map room | Shows what is behind the doors one room further ahead |
+| Bindery | Buy and choose second Masterworks |
+| Notice board | Opens Final Notices |
+| Gallery | Shows finished spines, trophies and rescued librarians |
+
+### 2. Second Masterworks
+
+Each perk gets a second level 3 to buy once, then choose before a run. It is different, not stronger: on the same chapter, its clear rate must be within 7 points of the original’s. Story only, so endless scores stay comparable.
+
+| Perk | Second Masterwork |
+| --- | --- |
+| Bouncy Bookmark | Books fly back to you instead of bouncing more |
+| Spine Breaker | Bursts leave a pile of books that blocks pages for a moment |
+| Plot Twist | Pierced enemies turn around and walk the wrong way |
+| Dewey Decimal Guidance | One giant bird replaces the flock |
+| Trilogy Box Set | All the books merge into one enormous volume |
+| Audiobook Orbit | Dashing flings the orbiting books outward |
+| Leaky Pen | Hits leave ink pools instead of splashing |
+| Static Cling | Zaps charge up, then land as one big bolt |
+| Pop-up Book | Pops leave a paper creature that fights for a few seconds |
+| Library Cat | The cat stays close and bats pages away |
+| Footnotes | Every fifth throw is a guaranteed crit |
+| Last Chapter | Losing a heart releases a burst around you |
+
+### 3. Final Notices
+
+Replay a finished chapter with up to three harsh rules, for bigger payouts and a gold spine.
+
+- **Example rules:** no healing, SHHH! needs twice the noise, two elites in every room, a smaller lantern, or half the hearts.
+- **Payout:** 1.1 × the normal clear rate ÷ the clear rate with the rules on. A rule that cuts 40% to 25% pays about 1.8×.
+- They are optional, so they don’t count toward the difficulty targets above.
+
+Store all three in new, optional saved fields. Existing saves must load unchanged.

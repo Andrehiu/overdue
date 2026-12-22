@@ -17,7 +17,7 @@ Checks: fallback 11:47 SGT (trig_01YXBvPc7YhRZX9624frs9G4). Daily update to the 
 
 ## Next three
 1. Review and merge each wave 1 branch into `claude/books-200` as it reports (regenerate CODEMAP.md on every merge).
-2. Stage 2 refactor (integration lane), once noise and foundations are merged: record the live trace first.
+2. Stage 2 refactor (integration lane), once noise and foundations are merged: record the live trace first. The handoff uses books.md "Balancing 35 chapters": books 1-2 keep today's numbers, and `difficulty()` takes a stored tier with speed capped at wing 18 and health rising from 2.6x to about 3x for chapters after 18.
 3. Wave 2 beside it: The Quiet One's hunting rules (Sonnet); bookshelf, torn pages, The Night Editor and the big "Overdue 2.0" title notice (Opus; owner's addition, see books.md); Old Inkmaw and tide art (Opus).
 
 ## Questions for the owner (work goes on with the default)
@@ -25,6 +25,9 @@ Checks: fallback 11:47 SGT (trig_01YXBvPc7YhRZX9624frs9G4). Daily update to the 
 - Answered 22 Dec: A for The Quiet One (The Last Shift) and A for Ink, Zap and Crit (Full costume).
 
 ## Notes for the next planner
+- Balance targets (books.md, "Balancing 35 chapters") apply from stage 2 on: 40 bot games per chapter as each book is finished, with the upgrades a player would own by then; 200 per finale in the final test.
+- Stage 11 looks are already chosen by the owner (table in books.md), so that art session needs no three-looks page.
+- Do NOT start anything under "After v2.0.0" (library, second Masterworks, Final Notices) before v2.0.0 is live. Kit levels are on hold.
 - Halfway review of noise found 2 HUD bugs (meter behind the boss title, 4-digit BANK clipped); coder says fixed in bb56e1d, not yet re-checked.
 - The owner allowed deleting remote branch `claude/noise-brief-1320`, but this environment refuses branch deletion (git push and API). Owner to delete it; don't retry.
 - "Overdue preview" page not made yet: first one after noise merges.

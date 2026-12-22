@@ -64,6 +64,8 @@ Coder sessions are tagged `overdue-coder` and titled `Overdue · v<version> <top
 ## Decisions (newest first)
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-22 | Balance end point: a fully upgraded bot beats the last chapter 1 time in 5. From book 3 enemy speed is capped at wing 18's level and health tops out near 3x; the mechanic carries the rest. Targets in `docs/plans/books.md`, used from stage 2. | Owner |
+| 2026-12-22 | Looks for the other 9 perks chosen (stage 11). After v2.0.0 is live, not before: the library, second Masterworks, Final Notices; these replace kit levels (on hold), and prices need the owner's OK. | Owner |
 | 2026-12-22 | The books release is marked v2.0 and gets one bigger notice on the title screen, replacing the small what's-new cards of its stages. App icon and name unchanged. | Owner (icon part: product rule) |
 | 2026-12-22 | Looks: The Quiet One = A The Last Shift (https://claude.ai/artifact/PoTAUKn1nbeScMRQkiLBXB); Ink, Zap and Crit = A Full costume (https://claude.ai/artifact/TAqjZYoXHzpbQED6DwGV3h). | Owner ("A is cool") |
 | 2026-12-22 | Books plan: seven books (Night Shift, Sunken Stacks, Horror, Western, Overgrown Conservatory, Clockwork Archive, Unwritten), 17 stages, one release v2.0.0, one final test, one "ship". Replaces the noise brief's playtest, tester and ship steps. | Owner |
