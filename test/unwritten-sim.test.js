@@ -160,7 +160,7 @@ test('hits per minute, per monster: answering warnings after 0.25 s beats ignori
   row(t, 'monster', 'tier', 'answers /min', 'ignores /min');
   for (const kind of KINDS) {
     const totals = [0, 0];
-    for (const tier of TIERS) {
+    for (const tier of FULL ? TIERS : [3]) {   // the short run: Riot only (the slowest test here)
       const rooms = kind === 'pen' || kind === 'draft' ? Math.max(ROOMS, 8) : ROOMS;   // the two that are asserted on
       const run = (react) => { let h = 0, s = 0; for (let i = 1; i <= rooms; i++) { const r = play(kind, i, NOISE.tiers[tier].at, react); h += r.hits; s += r.secs; } return (h / s) * 60; };
       const a = run(0.25), b = run(null);
