@@ -90,6 +90,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/book-progress.test.js` | 102 | What old and new saves have open under the books (src/book-progress.js). Saves in test/fixtures/saves are made up. |
 | `test/books.test.js` | 33 | The seven books' lists and helpers (src/books.js). Pure data, no DOM. |
 | `test/conservatory-enemies.test.js` | 157 | The Conservatory's monsters and boss (book 5): pure rules, no DOM. |
+| `test/conservatory-sim.test.js` | 235 | A simulated player with auto-throw (it never aims at vines) in Conservatory rooms: are vines ever in the way of finishing? |
 | `test/courier-motion.test.js` | 146 | Courier motion (v1.31.0, Punchy): springs, pose timelines, squash, particles and the motion-off path. Pure maths, no canvas. |
 | `test/deeper-perks.test.js` | 71 | v1.27.0 deeper perks: codex migration, heal-or-heart, Head Start and Bookend Brace text. Pure rules, no DOM. |
 | `test/doors.test.js` | 174 | Story doors (v1.7.0): pure rules, no DOM. |
@@ -493,6 +494,10 @@ ENEMY_TYPES:5 · isBossWave:16 · baseBudget:19 · waveBudget:21 · composeWave:
 - 114: perennial: three lives, one attack each, warnings 0.6 s or more, thicker vines each time
 - 132: perennial: cut roots weaken the next life; cutting them all after the third ends it
 - 147: perennial: beatable without touching a root, after one small last bloom
+
+## test/conservatory-sim.test.js
+
+- 217: a step of a room full of vines takes under 0.3 ms on average
 
 ## test/courier-motion.test.js
 
