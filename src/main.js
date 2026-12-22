@@ -942,7 +942,7 @@ function die() {
 }
 
 fxBind({ shake });
-Object.assign(sim, { critChance, damageEnemy, onBookHit, nearestEnemy, rollOpts, cardsArmed: () => cardsArmed(), hurtPlayer, banner, tickStatus, metrics: () => sm, discover: (id) => { if (!codex.seen.has(id)) { codex.seen.add(id); saveCodex(); } } });
+Object.assign(sim, { spawnBook, critChance, damageEnemy, onBookHit, nearestEnemy, rollOpts, cardsArmed: () => cardsArmed(), hurtPlayer, banner, tickStatus, metrics: () => sm, discover: (id) => { if (!codex.seen.has(id)) { codex.seen.add(id); saveCodex(); } } });
 
 // ======================================================================
 // Update
@@ -1141,7 +1141,7 @@ function updatePlayer(dt) {
   if (stats.lastChapter && game.state === 'playing') { rl.lcT = (rl.lcT || 0) + dt; if (p.hp <= 1) rl.lcLow = (rl.lcLow || 0) + dt; }
   p.nookOn = stats.nook > 0 && nextToShelf(p);
   const rate = stats.fireRate * (stats.cliffhanger && p.hp <= 1 ? 1.5 : 1) * (p.rapidT > 0 ? 2 : 1) * (p.nookOn ? 1 + stats.nook : 1);
-  if (firing && p.fireT <= 0) { p.fireT = 1 / rate; if (!mech.throw?.(p)) fire(); }
+  if (firing && p.fireT <= 0) { p.fireT = 1 / rate; if (!mech.throw?.(p) && !lib.tryThrow(p.aim)) fire(); }
 }
 
 const MAX_BOOKS = 110;
@@ -1869,7 +1869,7 @@ requestAnimationFrame(frame);
 // Test hooks (only with ?debug) — used by the automated Playwright smoke test.
 if (DEBUG) {
   window.__overdue = {
-    game, get bg() { return bg; }, get arena() { return arena; }, get tester() { return tester; }, get cats() { return cats; }, grid: () => `${COLS}x${ROWS}`, get player() { return player; }, get rings() { return rings; }, get stamps() { return stamps; }, stampR: STAMP.r, get puddles() { return puddles; }, puddleR: PUDDLE.r, tethers: () => enemies.filter((e) => e.lead && tethered(e)).map((e) => ({ e, ax: e.x, ay: e.y, bx: e.mate.x, by: e.mate.y })), HARDBACK, TETHER, damageEnemy, counts: () => ({ books: books.length, hazards: hazards.length, rings: rings.length, particles: particles.length, texts: texts.length, flashes: flashes.length, enemies: enemies.length }), get stats() { return stats; }, ghostStat, enemies, get content() { return content; },
+    lib: lib.debug, game, get bg() { return bg; }, get arena() { return arena; }, get tester() { return tester; }, get cats() { return cats; }, grid: () => `${COLS}x${ROWS}`, get player() { return player; }, get rings() { return rings; }, get stamps() { return stamps; }, stampR: STAMP.r, get puddles() { return puddles; }, puddleR: PUDDLE.r, tethers: () => enemies.filter((e) => e.lead && tethered(e)).map((e) => ({ e, ax: e.x, ay: e.y, bx: e.mate.x, by: e.mate.y })), HARDBACK, TETHER, damageEnemy, counts: () => ({ books: books.length, hazards: hazards.length, rings: rings.length, particles: particles.length, texts: texts.length, flashes: flashes.length, enemies: enemies.length }), get stats() { return stats; }, ghostStat, enemies, get content() { return content; },
     fire, damageEnemy, orbiterPositions, consts: { STORY_ENEMY_SCALE, ORBIT_RADIUS, ORBIT_RING, ORBIT_SCALE, BOSS_TRANS, MARGIN_SIDE },   // QA only (v1.15.1 look & feel checks)
     get waterHunt() { return waterHunt; }, shhhReady, doShhh, get noisy() { return isNoisy(); }, noiseMeterShown, materialise, makeEnemy, freeze: (on) => { debugFreeze = !!on; }, startRun: (m, w) => startRun(m, w, { noGuide: true }), startWave, get guide() { return game.guide; }, tipsSeen: () => tips.seen.slice(), setSurviveT: (t) => { game.surviveT = t; }, killAll: () => { for (const e of [...enemies]) killEnemy(e, 'cleanup'); spawnQueue.length = 0; telegraphs.length = 0; },
     get progress() { return progress; }, setFines: (n) => { setProgress({ ...progress, fines: n }); saveProgress(); renderFineBadges(); },

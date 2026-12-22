@@ -1,16 +1,19 @@
 // The playable librarians in the game: who works tonight, their rules each step, what their events do and how they are drawn.
 // Rules: src/librarians.js (+ small-duel.js). Art: src/art/librarians-2.js (covers all five), joined only through src/fit/librarians.js.
 // Every call here does nothing for the Book Courier, so the courier plays and draws exactly as before.
-import { game, player, arena, enemies, settings, courier, progress, sound } from './state.js';
-import { newLibrarian, tonight, applyLibrarian, stepLibrarian, librarianById } from './librarians.js';
+import { game, player, enemies, hazards, settings, courier, progress, sound } from './state.js';
+import { newLibrarian, tonight, applyLibrarian, stepLibrarian, tryHurl, librarianById } from './librarians.js';
 import { drawLibrarian, drawLibrarianOver, drawLibrarianAbove, librarianGhost, warmLibrarian } from './art/librarians-2.js';
-import { drawHiss, drawHissTop } from './art/librarians.js';
+import { drawHiss, drawHissTop, drawSweep, drawSweepTop, drawHurled, drawBucketPips } from './art/librarians.js';
 import { COLS, ROWS, CELL, isSolidPx } from './arena.js';
 import { fitLibrarian } from './fit/librarians.js';
 import { hashString } from './util.js';
 import { walkGrid } from './nav.js';
 import { isWaterType } from './water-enemies.js';
 import { lead } from './looks-live.js';
+import { burst } from './effects.js';
+import { sim } from './sim.js';
+import { PLAYER } from './palette.js';
 
 let s = null;                 // the rules' state, fresh per room
 const f = {};                 // the art's state, one object for good
@@ -38,6 +41,7 @@ export function step(dt) {
   const env = { x: p.x, y: p.y, moving: Math.hypot(p.vx, p.vy) > 20, dashing: p.dashT > 0, down: game.state === 'dying', ...notes };
   for (const k in notes) delete notes[k];
   if (s.rule === 'hiss') env.enemies = enemies.filter((e) => !(e.type === 'worm' && e.leader && !e.leader.dead));   // a worm's body follows its head
+  if (s.rule === 'mop') env.pages = hazards;
   for (const ev of stepLibrarian(s, dt, env)) ON[ev.type]?.(ev);
 }
 
@@ -53,7 +57,21 @@ const ON = {
     for (const { e, t } of flinched) e.stun = Math.max(e.stun, t);   // a boss only flinches: its timers stand still that long
     sound.play('shhh');
   },
+  sweep({ pages }) {
+    for (const h of pages) { const i = hazards.indexOf(h); if (i >= 0) { hazards.splice(i, 1); burst(h.x, h.y, 4, ['#d9fff2', '#7fd8e8'], 80, 0.25); } }
+    sound.play('pickup');
+  },
+  bucketFull() { sound.play('ready'); },
+  hurl({ x, y, angles, damage }) {
+    for (const a of angles) sim.spawnBook(x + Math.cos(a) * 14, y + Math.sin(a) * 14, a, { bonus: true, hurled: true, dmgMult: damage, look: null, color: PLAYER.book });
+    sound.play('throw', 1.3);
+  },
 };
+
+/** A throw is due: true = the Janitor's bucket is full and this throw is the hurl instead. */
+export const tryThrow = (aim) => !!s && tryHurl(s, aim);
+/** A book of the hurled bucket is drawn as a page. */
+export const drawPage = (ctx, b) => drawHurled(ctx, b.x, b.y, Math.atan2(b.vy, b.vx), game.time, settings.motion, b.scale || 1);
 
 // ---------------------------------------------------------------- scared enemies walk away (called by enemies.js)
 const TURNS = [0, 1.2, -1.2, 2.3, -2.3];
@@ -78,11 +96,14 @@ export function drawFloor(ctx) {
   if (!shown()) return;
   fitLibrarian(s, f, settings.motion);
   if (f.act === 'hiss' || f.act === 'hiss-windup') drawHiss(ctx, player, f);
+  else if (f.act === 'sweep') drawSweep(ctx, player, f);
 }
 /** After the lighting: what has to read in the dark. */
-export function drawTop(ctx) {
+export function drawTop(ctx, gs) {
   if (!shown()) return;
   if (f.act === 'hiss' || f.act === 'hiss-windup') drawHissTop(ctx, player, f);
+  else if (f.act === 'sweep') drawSweepTop(ctx, player, f);
+  if (s.rule === 'mop') drawBucketPips(ctx, player, s.bucket, gs, game.time, settings.motion);
 }
 /** No hurt blink for the Cat's own cover after a DASH. */
 export const covered = () => !!s && s.cover > 0;
@@ -97,3 +118,5 @@ export function drawBody(ctx, pose, studs, coffee, gs, under, over) {
 export const drawAbove = (ctx, pose) => drawLibrarianAbove(ctx, s.id, courier, player, pose);
 export const ghost = () => librarianGhost(s.id);
 export const nameOf = (id) => librarianById(id).name;
+/** ?debug=1 only: what QA and the fairness bot look at. */
+export const debug = { state: () => s };

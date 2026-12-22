@@ -429,7 +429,7 @@ export function render() {
 
   if (settings.lights) renderLights();
   drawLooksTop(ctx);
-  lib.drawTop(ctx);
+  lib.drawTop(ctx, touch.enabled ? 1.3 : 1);
   if (tells) drawTells();   // after the lights, so a tell reads in the dark
   mech.drawAbove?.(ctx);
   if (player.trail.length) drawDashTrail();
@@ -465,6 +465,7 @@ export function render() {
 
 /** A thrown book wearing its perk traits (see bookLook in palette.js). Rect-only drawing: 100+ can fly at once. */
 function drawThrownBook(b) {
+  if (b.hurled) return lib.drawPage(ctx, b);
   if (drawLookThrown(ctx, b)) return;
   const L = b.look;
   if (!L || L.plain) return drawBook(b.x, b.y, b.rot, b.color, b.scale || 1);
