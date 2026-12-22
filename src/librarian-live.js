@@ -2,7 +2,7 @@
 // Rules: src/librarians.js (+ small-duel.js). Art: src/art/librarians-2.js (covers all five), joined only through src/fit/librarians.js.
 // Every call here does nothing for the Book Courier, so the courier plays and draws exactly as before.
 import { game, player, enemies, hazards, settings, courier, progress, setProgress, saveProgress, tester, sound, touch } from './state.js';
-import { newLibrarian, tonight, applyLibrarian, stepLibrarian, tryHurl, librarianById, planRescue, rescueSpot, rescueCleared } from './librarians.js';
+import { newLibrarian, tonight, applyLibrarian, stepLibrarian, tryHurl, librarianById, LIBRARIANS, planRescue, rescueSpot, rescueCleared } from './librarians.js';
 import { drawLibrarian, drawLibrarianOver, drawLibrarianAbove, librarianGhost, warmLibrarian } from './art/librarians-2.js';
 import { drawHiss, drawHissTop, drawSweep, drawSweepTop, drawHurled, drawBucketPips, drawHelpSign, FREED_LIFE } from './art/librarians.js';
 import { W, H, COLS, ROWS, CELL, isSolidPx } from './arena.js';
@@ -10,6 +10,11 @@ import { roomsIn, roomKind } from './story.js';
 import { addLibrarian } from './book-progress.js';
 import { makeCourier, poseOf } from './courier-motion.js';
 import { toast } from './screens.js';
+import { mountWho } from './art/librarians.js';
+import { SHELF_CSS } from './art/shelf.js';
+import { baseStats } from './upgrades.js';
+import { applyRenovations } from './meta.js';
+import { applyKits } from './kits.js';
 import { fitLibrarian } from './fit/librarians.js';
 import { hashString } from './util.js';
 import { walkGrid } from './nav.js';
@@ -151,5 +156,46 @@ export function drawBody(ctx, pose, studs, coffee, gs, under, over) {
 export const drawAbove = (ctx, pose) => drawLibrarianAbove(ctx, s.id, courier, player, pose);
 export const ghost = () => librarianGhost(s.id);
 export const nameOf = (id) => librarianById(id).name;
+// ---------------------------------------------------------------- "Who works tonight?", before a story run once someone is rescued
+/** True = the choice is on screen and `go` runs from its Start button. False = nobody to choose from: start as before. */
+export function askWho(go) {
+  const rescued = progress.books?.librarians || [];
+  if (!LIBRARIANS.some((l) => l.book && rescued.includes(l.id))) return false;
+  closeWho();
+  if (!document.getElementById('whoCss')) document.head.append(Object.assign(document.createElement('style'), { id: 'whoCss', textContent: SHELF_CSS }));
+  const el = document.createElement('div');
+  el.id = 'whoScreen';
+  el.style.cssText = 'position:fixed;inset:0;z-index:40;overflow:hidden;background:#35211a';
+  document.body.append(el);
+  const pick = (id) => { setProgress({ ...progress, books: { ...progress.books, who: id } }); saveProgress(); sound.play('click'); };
+  const list = LIBRARIANS.map((l) => ({
+    id: l.id, found: !l.book || rescued.includes(l.id), book: l.book, line: l.line,
+    hearts: applyKits(applyRenovations(applyLibrarian(baseStats(), l.id), progress), progress.bag, 'story').maxHp,   // as the HUD will show them
+  }));
+  const screen = mountWho(el, {
+    list, tonight: tonight(progress.books?.who, 'story', rescued), safe: safeArea(),
+    onPick: pick, onBack: () => { sound.play('click'); closeWho(); }, onStart: (id) => { pick(id); closeWho(); go(); },
+  });
+  onResize = () => screen.paint();
+  addEventListener('resize', onResize);
+  el.querySelector('.art-hit[data-id="start"]')?.focus();
+  return true;
+}
+let onResize = null;
+export function closeWho() {
+  if (onResize) removeEventListener('resize', onResize);
+  onResize = null;
+  document.getElementById('whoScreen')?.remove();
+}
+/** The notch and home-bar insets in px (game.css sets --sa-*, turned with the page). */
+function safeArea() {
+  const probe = document.createElement('div');
+  probe.style.cssText = 'position:absolute;visibility:hidden;padding:var(--sa-t) var(--sa-r) var(--sa-b) var(--sa-l)';
+  document.body.append(probe);
+  const c = getComputedStyle(probe), out = { t: parseFloat(c.paddingTop) || 0, r: parseFloat(c.paddingRight) || 0, b: parseFloat(c.paddingBottom) || 0, l: parseFloat(c.paddingLeft) || 0 };
+  probe.remove();
+  return out;
+}
+
 /** ?debug=1 only: what QA and the fairness bot look at. */
 export const debug = { state: () => s, plan: () => plan };

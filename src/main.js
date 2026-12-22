@@ -271,7 +271,8 @@ function onPadPress(i) {
   }
   if (game.state === 'paused' && i === 9) return resume();
   // Menu navigation: move focus between visible buttons, A to activate.
-  const btns = [...document.querySelectorAll('.screen:not([hidden]) button:not([disabled])')];
+  const who = document.getElementById('whoScreen');   // the librarian choice lies over the screens
+  const btns = [...(who ? who.querySelectorAll('button') : document.querySelectorAll('.screen:not([hidden]) button:not([disabled])'))];
   if (!btns.length) return;
   const cur = btns.indexOf(document.activeElement);
   if (i === 12 || i === 14) btns[(cur - 1 + btns.length) % btns.length].focus();
@@ -299,6 +300,8 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && ga
 /** mode 'endless' (classic waves) or 'story' (one wing of ROOMS_PER_WING rooms). */
 function startRun(mode = 'endless', wing = 1, opts = {}) {
   sound.init();
+  if (mode === 'story' && !opts.picked && !opts.noGuide && lib.askWho(() => startRun(mode, wing, { ...opts, picked: true }))) return;   // who works tonight?
+  lib.closeWho();
   keepAwake();
   layoutStory = mode === 'story' && !LEGACY_ROOMS;   // endless keeps the legacy grid (same waves for the same seed)
   applyLayout();
