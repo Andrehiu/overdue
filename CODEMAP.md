@@ -82,6 +82,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/act2.test.js` | 130 | Act II foundation (v1.16.0): water layouts, themes, wings 11-12, tester-safe progress. Pure rules, no DOM. |
 | `test/art-conservatory.test.js` | 98 | The Overgrown Conservatory art (src/art/conservatory.js): every draw function runs for every state on a stub canvas, colours keep to their side, and the per-frame cost stays small. |
 | `test/art-horror.test.js` | 90 | The Horror art (src/art/horror.js): every draw function runs for every state on a stub canvas, colours keep to the enemy hues, and the per-frame cost stays small. |
+| `test/art-librarians-2.test.js` | 104 | The Archivist and the Deputy (src/art/librarians-2.js): every draw function in every state on a stub canvas, the player's colours only, floor contrast, reach, cost. |
 | `test/art-librarians.test.js` | 112 | The Cat and the Janitor (src/art/librarians.js): every draw function in every state on a stub canvas, the player's colours only, floor contrast, cost, and the choice screen. |
 | `test/art-looks-2.test.js` | 105 | Build looks 2 (src/art/looks-2.js, called through looks.js): the other nine perks on a stub canvas, for every level and librarian (no DOM). |
 | `test/art-looks.test.js` | 109 | Build looks (src/art/looks.js): which build leads, and every draw function at every level on a stub canvas (no DOM). |
@@ -379,6 +380,18 @@ ENEMY_TYPES:5 · isBossWave:16 · baseBudget:19 · waveBudget:21 · composeWave:
 - 72: monster colours are enemy hues, brighter than the floor by the game\
 - 79: The Quiet One still stands out far from any light: eyes, face and rim keep the margin
 - 85: the theme has the shape of an act theme, and never uses an enemy hue
+
+## test/art-librarians-2.test.js
+
+- 23: both librarians draw in every act, pose, facing and motion setting, and nothing is rebuilt afterwards
+- 35: missing state, studs, coffee and warm-up are fine
+- 43: the first two librarians pass straight through, and the choice screen knows the new ones
+- 52: costumes: a fit for each of the six pairs, and anchors for the ones still to be drawn
+- 60: traps, ready mark, sign and hat draw at every moment, moving or still
+- 70: every state looks different with movement off
+- 80: the burst reaches exactly as far as told, and the duel is ready only when it is
+- 92: no enemy hue in the colours, and none typed straight into the drawing code
+- 97: bodies stand out from the brightest floor plank of every theme, and armed traps and duel signs also far from any light
 
 ## test/art-librarians.test.js
 
