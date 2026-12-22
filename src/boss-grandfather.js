@@ -12,7 +12,7 @@ import { game, player, sound } from './state.js';
 import { floatText, shake, burst } from './effects.js';
 import { sim } from './sim.js';
 
-export const GRANDFATHER = { hp: 1.15 };   // share of the story boss HP (his dmgMult and open time come on top: see CLOCK.grandfather)
+export const GRANDFATHER = { hp: 1.9 };   // share of the story boss HP (his dmgMult and open time come on top: see CLOCK.grandfather)
 
 /** Books hit what is drawn: the case, or the dial's circle. */
 export function hitsClock(e, b) {
