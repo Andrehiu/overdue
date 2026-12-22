@@ -44,7 +44,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/courier-motion.js` | 153 | Courier motion, "Punchy" preset (v1.31.0). Pure maths, no DOM, unit-tested (test/courier-motion.test.js): springs, pose timelines, |
 | `src/courier.js` | 13 | The Book Courier (v1.26.0): the pure rules behind the new player sprite and HUD hearts. No DOM, unit-tested. |
 | `src/doors.js` | 96 | Story doors: after most rooms you pick the next room from 2 doors. Pure module (no DOM) so it is unit-tested. |
-| `src/duel.js` | 272 | The Western (book 4): the quick-draw duel. Pure module (no DOM), own seeded random stream, unit-tested in test/duel.test.js. |
+| `src/duel.js` | 374 | The Western (book 4): the quick-draw duel. Pure module (no DOM), own seeded random stream, unit-tested in test/duel.test.js. |
 | `src/editions.js` | 166 | Editions (v1.21.0; Hardback, Bound Together and Damp v1.22.0): a twist on an existing enemy, shown by a badge. Story mode only. Pure module (no DOM), unit-tested in test/editions.test.js. |
 | `src/enemy-art.js` | 618 | Enemy art: every enemy except the boss is drawn here. Look "Blend" (v1.12.0): library characters (own face per type) on their own |
 | `src/events.js` | 68 | Room events (v1.29.0): some story rooms get a twist. Pure module (no DOM), unit-tested in test/events.test.js. |
@@ -75,7 +75,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/version.js` | 22 | Which build of the game is running. The build script injects the real values |
 | `src/water-enemies.js` | 166 | Act II water enemies (v1.16.0 part B): Ink Eel and Paper Boat. Pure rules (no DOM), unit-tested in test/water-enemies.test.js. |
 | `src/waves.js` | 79 | Budget-based wave composer. Pure + seeded => every run with the same seed plays the same waves. |
-| `src/western-enemies.js` | 199 | The Western (book 4): four monsters and the boss's three attacks. Pure rules (no DOM), unit-tested in test/western-enemies.test.js. |
+| `src/western-enemies.js` | 215 | The Western (book 4): four monsters and the boss's three attacks. Pure rules (no DOM), unit-tested in test/western-enemies.test.js. |
 | `test/act2.test.js` | 130 | Act II foundation (v1.16.0): water layouts, themes, wings 11-12, tester-safe progress. Pure rules, no DOM. |
 | `test/art-horror.test.js` | 90 | The Horror art (src/art/horror.js): every draw function runs for every state on a stub canvas, colours keep to the enemy hues, and the per-frame cost stays small. |
 | `test/art-librarians.test.js` | 112 | The Cat and the Janitor (src/art/librarians.js): every draw function in every state on a stub canvas, the player's colours only, floor contrast, cost, and the choice screen. |
@@ -93,7 +93,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/deeper-perks.test.js` | 71 | v1.27.0 deeper perks: codex migration, heal-or-heart, Head Start and Bookend Brace text. Pure rules, no DOM. |
 | `test/doors.test.js` | 174 | Story doors (v1.7.0): pure rules, no DOM. |
 | `test/dressing.test.js` | 60 | v1.26.0 dressing: Book Courier studs, HUD hearts rule, Act II wing tints, floor props. Pure rules, no DOM. |
-| `test/duel.test.js` | 309 | ---- Simulated players. A player is what they do with each duel: the time they tap (or null). ---- |
+| `test/duel.test.js` | 382 | ---- Simulated players. A player is what they do with each duel: the time they tap (or null). ---- |
 | `test/editions.test.js` | 245 | Editions (v1.21.0): pure rules, no DOM. Story only; endless must compose exactly as before. |
 | `test/enemy-art.test.js` | 36 | Enemy art colours and the patron ripple (pure data from src/enemy-art.js; no canvas needed). |
 | `test/events.test.js` | 141 | Room events (v1.29.0): picker rules, thief flee, book drop. Pure rules, no DOM. |
@@ -119,7 +119,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/tide.test.js` | 87 | v1.30.0: wing 17's rising tide (pure schedule + flood mask) and wing 18's hull room shape. |
 | `test/water-enemies.test.js` | 153 | Act II water enemies (v1.16.0 part B): eel surface/dive timer, boat drop cadence, spawn and movement only on water, endless/Act I untouched. Pure rules, no DOM. |
 | `test/water-rooms.test.js` | 48 | v1.17.1: water rooms leave room to dodge: >= 55% of cells walkable (shelves included), every walkway >= 3 cells wide. |
-| `test/western-enemies.test.js` | 91 |  |
+| `test/western-enemies.test.js` | 99 |  |
 | `scripts/qa/run.mjs` | 2622 | OVERDUE! QA suite: `npm run qa` (full) or `npm run qa -- --ci` (relaxed perf thresholds for slow CI runners). |
 | `scripts/build.mjs` | 50 | Bundles the game into ONE self-contained HTML file (dist/overdue.html) plus dist/version.json. |
 | `scripts/serve.mjs` | 20 | Zero-dependency static server for local play: `npm run dev` then open http://localhost:5173 |
@@ -183,7 +183,7 @@ DOORS:11 · POOL:21 · doorOffer:24 · soleDoor:38 · applyDoor:41 · doorReward
 
 ## src/duel.js
 
-DUEL:36 · CHAPTERS:58 · RUNNING:67 · tierFor:68 · createDuel:71 · startRoom:77 · holdsRoom:83 · duelPending:85 · bossFloor:87 · blocked:89 · enter:91 · begin:93 · call:104 · maybeStart:111 · layout:127 · pose:144 · closedAt:147 · release:157 · resolve:163 · abort:180 · step:190 · tap:245 · clamp01:259 · ringView:260 · view:267
+DUEL:43 · CHAPTERS:66 · RUNNING:77 · tierFor:78 · createDuel:81 · startRoom:87 · holdsRoom:93 · invulnerable:95 · bossDamage:97 · volleyOrder:100 · volleyGaps:113 · duelPending:121 · bossFloor:123 · blocked:125 · enter:127 · begin:129 · call:143 · maybeStart:153 · layout:169 · pose:188 · closedAt:191 · release:200 · startVolley:205 · endVolley:215 · runVolley:223 · resolve:241 · moreDuels:254 · abort:256 · cancel:268 · step:276 · tap:336 · clamp01:352 · ringView:353 · figure:358 · view:369
 
 ## src/editions.js
 
@@ -322,7 +322,7 @@ ENEMY_TYPES:5 · isBossWave:16 · baseBudget:19 · waveBudget:21 · composeWave:
 
 ## src/western-enemies.js
 
-WESTERN_TYPES:12 · WESTERN_DEF:14 · unit:20 · WIND:23 · newWind:25 · windAt:26 · TUMBLE:33 · tumbleInit:34 · tumbleStep:36 · tumbleBounce:55 · STRIKE:58 · rattlerInit:59 · rattlerStep:61 · DUST:84 · dustInit:85 · dustStep:87 · addCloud:101 · cloudsStep:103 · hidesEnemy:113 · VULTURE:116 · vultureInit:117 · vultureStep:119 · vultureDrop:147 · PEN:150 · PEN_ORDER:158 · newPen:159 · penStep:166
+WESTERN_TYPES:14 · WESTERN_DEF:16 · set:23 · tick:25 · progress:26 · unit:27 · WIND:30 · newWind:32 · windAt:33 · TUMBLE:40 · tumbleInit:41 · tumbleStep:43 · tumbleBounce:61 · STRIKE:64 · rattlerInit:65 · rattlerStep:67 · DUST:89 · dustInit:90 · dustStep:92 · addCloud:109 · cloudsStep:111 · hidesEnemy:121 · VULTURE:124 · vultureInit:125 · vultureStep:127 · vultureDrop:163 · PEN:166 · PEN_ORDER:174 · WARN:175 · newPen:176 · penStep:184
 
 ## test/act2.test.js
 
@@ -531,21 +531,25 @@ WESTERN_TYPES:12 · WESTERN_DEF:14 · unit:20 · WIND:23 · newWind:25 · windAt
 
 ## test/duel.test.js
 
-- 30: every state in order, with its events; progress runs 0..1
-- 47: clean: huge book, bounty by tier, no noise; no enemy shot
-- 60: early: a miss, noise up one tier, no shot; late: the gunslinger shoots once
-- 78: the window: at least 0.30 s at the slowest, never under 0.18 s at Riot, and a tap is judged by its own time
-- 98: tap during the tolls is SHHH!, never DRAW; a dead time follows the swap; the tier is read after the tolls
-- 113: bluffs: the hand shows it at least 0.35 s before the ring lies, over 200 seeds; never two in a row
-- 150: when it starts: not in the first 5 s, not while stunned, during a boss warning or with no enemy; calm first, but not for ever
-- 160: Wanted: from Rowdy up the player calls it, on any enemy, once a room
-- 175: a death on either side mid-duel unfreezes everything
-- 187: the room is held only while a duel runs
-- 195: the boss duels three times at his health marks: honest, bluff, crowd moving
-- 219: off switch: duels false
-- 227: no soft lock: 200 rooms per chapter with random play, noise, deaths and frame times
-- 256: same seed = same run
-- 296: simulated players: the average player is clean about 80% at Quiet and about 50% at Riot
+- 31: every state in order, with its events; progress runs 0..1
+- 49: clean: one shot per enemy, the gunslinger last; the bounty by tier, counted up shot by shot; no noise, no enemy shot
+- 67: volley: at most 1.0 s with 1, 10 and 60 enemies, gaps speed up, the crowd frozen and the player safe even when the crowd moves
+- 88: volley order: nearest first, round the room, gunslinger (or boss) last; a gone target costs no time and no bounty
+- 104: volley interrupted: the run ends or the room changes, it ends cleanly
+- 120: a boss takes 12% and never dies of it
+- 126: early: a miss, noise up one tier, no shot; late: the gunslinger shoots once
+- 144: the window: at least 0.30 s at the slowest, never under 0.18 s at Riot, and a tap is judged by its own time
+- 164: tap during the tolls is SHHH!, never DRAW; a dead time follows the swap; the tier is read after the tolls
+- 179: bluffs: the hand shows it at least 0.35 s before the ring lies, over 200 seeds; never two in a row
+- 216: when it starts: not in the first 5 s, not while stunned, during a boss warning or with no enemy; calm first, but not for ever
+- 226: Wanted: from Rowdy up the player calls it, on any enemy, once each time the noise climbs there
+- 246: a death on either side mid-duel unfreezes everything
+- 258: the room is held only while a duel runs
+- 266: the boss duels three times at his health marks: honest, bluff, crowd moving
+- 290: off switch: duels false
+- 298: no soft lock: 200 rooms per chapter with random play, noise, deaths and frame times
+- 329: same seed = same run
+- 369: simulated players: the average player is clean about 80% at Quiet and about 50% at Riot
 
 ## test/editions.test.js
 
@@ -849,12 +853,12 @@ WESTERN_TYPES:12 · WESTERN_DEF:14 · unit:20 · WIND:23 · newWind:25 · windAt
 
 ## test/western-enemies.test.js
 
-- 9: wind is a unit vector, repeats for a seed and turns over time
-- 16: Tumblepage rolls with the wind, grows through 3 sizes and bounces
-- 31: Rattlespine rattles at least 0.6 s, then strikes straight along the locked line
-- 46: Dust Jacket kicks up clouds that rise, hang, fade and go; capped; only enemy bodies are asked about
-- 61: Paper Vulture takes floor coins and gives every one back when beaten
-- 74: The Fastest Pen: three attacks in turn, each warned 0.6 s or more; held during a duel
+- 13: wind is a unit vector, repeats for a seed and turns over time
+- 20: Tumblepage rolls with the wind, grows through 3 sizes and bounces
+- 36: Rattlespine rattles at least 0.6 s, then strikes straight along the locked line
+- 53: Dust Jacket kicks up clouds that rise, hang, fade and go; capped; only enemy bodies are asked about
+- 68: Paper Vulture takes floor coins and gives every one back when beaten
+- 82: The Fastest Pen: three attacks in turn, each warned 0.6 s or more; held during a duel
 
 ## scripts/qa/run.mjs
 
