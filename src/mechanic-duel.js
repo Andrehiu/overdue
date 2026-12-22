@@ -349,9 +349,9 @@ function drawHud(ctx) {
 
 /** Wanted: the button says it can call a duel, and fills while it is held. */
 function drawCall(ctx, b, k) {
-  const y = b.y - b.r - 18;
-  ctx.fillStyle = 'rgba(7,16,18,0.85)'; ctx.beginPath(); ctx.roundRect(b.x - 52, y - 11, 104, 22, 11); ctx.fill();
-  ctx.fillStyle = '#ffd54a'; ctx.font = '800 12px ui-monospace, Menlo, Consolas, monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('HOLD: DUEL', b.x, y);
+  const y = b.y - b.r - 18, x = b.x - 34;   // left of the button: DASH sits above and to the right
+  ctx.fillStyle = 'rgba(7,16,18,0.85)'; ctx.beginPath(); ctx.roundRect(x - 52, y - 11, 104, 22, 11); ctx.fill();
+  ctx.fillStyle = '#ffd54a'; ctx.font = '800 12px ui-monospace, Menlo, Consolas, monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('HOLD: DUEL', x, y);
   ctx.textBaseline = 'alphabetic';
   ctx.strokeStyle = '#ffd54a'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(b.x, b.y, b.r + 4, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0.001, k)); ctx.stroke();
 }
