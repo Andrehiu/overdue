@@ -1661,7 +1661,8 @@ async function editionsFlow() {
     await sp.click('#title [data-act="story"]'); await sp.waitForTimeout(300);
     const wings = [[10, 'The Restricted Section'], [8, 'Rare Books Vault'], [9, 'Map Room'], [14, 'The Dry Dock'], [15, 'The Lantern Harbour'], [16, 'The Reservoir'], [17, 'The Floodgates'], [18, 'The Wreck']];
     for (const [w, nm] of wings) {
-      if (w > 10) { await sp.evaluate(() => document.querySelector('#actNext').click()); await sp.waitForTimeout(150); } else await sp.evaluate(() => document.querySelector('#actPrev').click());
+      // turn the page only while the wing isn't on it (a third act, from the books, would otherwise be paged past)
+      await sp.evaluate((w) => { if (!document.querySelector(`#wingGrid .wing[data-wing="${w}"]`)) document.querySelector(w > 10 ? '#actNext' : '#actPrev').click(); }, w); await sp.waitForTimeout(150);
       await sp.evaluate((w) => document.querySelector(`#wingGrid .wing[data-wing="${w}"]`).click(), w); await sp.waitForTimeout(150);
       const fit = await sp.evaluate(() => { const i = document.querySelector('#wingInfo'), b = document.querySelector('#btnEnterWing'), r = i.getBoundingClientRect(), br = b.getBoundingClientRect(); return { text: i.textContent, overflowX: i.scrollWidth > i.clientWidth + 1, inView: r.right <= innerWidth + 0.5 && r.left >= 0, clearOfEnter: r.bottom <= br.top + 1, name: document.querySelector('#wingName').textContent }; });
       record(area, `SE wing map: wing ${w} (${nm}) shows its Editions line in full, clear of the Enter button`, fit.text.includes('Editions:') && !fit.overflowX && fit.inView && fit.clearOfEnter, JSON.stringify(fit));
