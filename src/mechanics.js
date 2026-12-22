@@ -12,6 +12,8 @@
 //   targets()                           extra things auto-aim may throw at: [{x, y, r}]
 //   canFinish() · throwsOn()            return false to keep the room open / to stop throwing
 //   playerSpeed(x, y) · enemyPace(e)    multiplier on walking speed
+//   aimable(e)            false = auto-aim passes this enemy over
+//   paintFloor(g)         baked into the floor · drawOver(ctx) right after the monsters
 //   drawFloor(ctx)        floor decals · drawTells(ctx) under the enemy pages and the lights · drawAbove(ctx) after the lights · drawHud(ctx)
 export const MECHANICS = {};
 export const addMechanic = (id, hooks) => (MECHANICS[id] = { ...MECHANICS[id], ...hooks });
