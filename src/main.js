@@ -38,7 +38,8 @@ import { sim } from './sim.js';
 import { mech, setMechanic, addMechanic } from './mechanics.js';
 import './mechanic-tide.js';
 import './mechanic-harbour.js';
-import { MONSTERS } from './monsters.js';
+import { MONSTERS, BOSSES } from './monsters.js';
+import { bossKind } from './bosses.js';
 import { walkGrid, wallRects, collideWorld, updateFlow, resetFlow, dropFlow } from './nav.js';
 import { setHazPat, radial } from './hazards.js';
 import { shake, addLight, floatText, burst, hitFx, hideHitFx, updateHitFx, pages } from './effects.js';
@@ -365,7 +366,7 @@ function startWave(n) {
   if (isStory()) {
     const kind = game.diff.kind;
     const door = DOORS[game.door]?.banner;
-    const sub = game.guide ? 'Quick training: you can skip it' : kind === 'boss' ? 'A rogue author approaches…' : kind === 'elite' ? '★ Elite room: they fight back' : n === 1 ? wingDef().intro : door || wingDef().name;
+    const sub = game.guide ? 'Quick training: you can skip it' : kind === 'boss' ? BOSSES[bossKind()].lead || 'A rogue author approaches…' : kind === 'elite' ? '★ Elite room: they fight back' : n === 1 ? wingDef().intro : door || wingDef().name;
     const evSub = game.event ? EVENT_BANNER[game.event.kind] + (door && kind === 'normal' ? ' · ' + door.replace(/:.*/, '') : '') : '';
     banner(`ROOM ${n}/${roomsIn(game.wingN)}`, isSurvive() ? `SURVIVE ${SURVIVE_SECONDS} s: stay alive, no need to clear the room${door && kind === 'normal' && n > 1 ? ' · ' + door.replace(/:.*/, '') : ''}` : evSub || sub);
     if (isSurvive() && !tipSeen('survive-room')) { markTip('survive-room'); setTimeout(() => { if (game.state === 'playing' && isSurvive()) toast('⏱️ Survive rooms: the timer ends the room. Dodge, throw, stay alive.', 3600, true); }, 1800); }
@@ -939,7 +940,7 @@ function die() {
 }
 
 fxBind({ shake });
-Object.assign(sim, { critChance, damageEnemy, onBookHit, nearestEnemy, rollOpts, cardsArmed: () => cardsArmed(), hurtPlayer, banner, tickStatus, metrics: () => sm, discover: (id) => { if (!codex.seen.has(id)) { codex.seen.add(id); saveCodex(); } } });
+Object.assign(sim, { critChance, damageEnemy, killEnemy, onBookHit, nearestEnemy, rollOpts, cardsArmed: () => cardsArmed(), hurtPlayer, banner, tickStatus, metrics: () => sm, discover: (id) => { if (!codex.seen.has(id)) { codex.seen.add(id); saveCodex(); } } });
 
 // ======================================================================
 // Update
@@ -1341,13 +1342,14 @@ function doShhh() {
   const R = stats.shhhRadius * pw.reach;
   rings.push({ x: p.x, y: p.y, r: 8, max: R, speed: 700, friendly: true, life: 1 });
   for (const e of enemies) {
+    if (e.type === 'boss') BOSSES[e.bossKind]?.shushed?.(e);   // heard anywhere in the room
     const dx = e.x - p.x, dy = e.y - p.y, d = Math.hypot(dx, dy) || 1;
-    if (d < R + e.r) {
+    if (d < R + e.r && !e.rooted) {
       const kb = e.type === 'boss' ? 60 : 420;
       e.vx += (dx / d) * kb; e.vy += (dy / d) * kb;
       e.stun = (e.type === 'boss' ? 0.4 : 1.5) * stats.shhhStun * pw.stun;
       damageEnemy(e, pw.dmg, 0, 0, false, 'shhh');
-    }
+    } else if (e.rooted && d < R + e.r) damageEnemy(e, pw.dmg, 0, 0, false, 'shhh');
   }
   for (let i = hazards.length - 1; i >= 0; i--) {
     const h = hazards[i];
@@ -1393,6 +1395,7 @@ function damageEnemy(e, dmg, kx, ky, crit, src = 'other', indirect = false) {
   }
   const quiet = isStatusSource(src);   // ink / zap / pop damage is silent and never chains
   if (e.type === 'boss') dmg *= statusDamageMult(e, false);   // chilled bosses take +50%
+  if (e.dmgMult !== undefined) dmg *= e.dmgMult;   // a sleeping Night Editor takes half
   addDealt(rl, src, dmg < e.hp ? dmg : e.hp);   // effective damage: overkill is not counted
   if (e.type === 'boss') { const b = rl.bossDealt || (rl.bossDealt = {}); b[src] = (b[src] || 0) + Math.min(dmg, e.hp); }   // balance bot: boss damage by source
   e.hp -= dmg;
@@ -1421,7 +1424,7 @@ function damageEnemy(e, dmg, kx, ky, crit, src = 'other', indirect = false) {
     game.lastBossStop = game.time;
     game.freeze = Math.max(game.freeze, 0.012);
   }
-  if (e.hp <= 0) killEnemy(e, src);
+  if (e.hp <= 0 && !(e.type === 'boss' && BOSSES[e.bossKind]?.fall?.(e, src))) killEnemy(e, src);
   return false;
 }
 

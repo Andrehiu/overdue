@@ -579,8 +579,9 @@ function drawEnemy(e) {
 }
 /** The common boss frame (turned toward the player, scaled, transforming); each boss draws itself inside it. */
 function drawBossFrame(ctx, e) {
-  const look = Math.atan2(player.y - e.y, player.x - e.x);
+  const look = Math.atan2(player.y - e.y, player.x - e.x), B = BOSSES[e.bossKind || 'author'];
   ctx.save(); ctx.translate(e.x, e.y);
+  if (B.plain) { B.draw(ctx, e); ctx.restore(); return; }   // draws its own poses: no turning, squash or shake
   if (e.vs !== 1) ctx.scale(e.vs, e.vs);
   if (e.trans > 0) { const k = 1 + 0.18 * Math.sin((e.trans / BOSS_TRANS) * Math.PI); ctx.scale(k, k); }
   if (e.stun > 0) { ctx.rotate(Math.sin(e.t * 20) * 0.15); }

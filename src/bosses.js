@@ -10,6 +10,7 @@ import { setHazPat, shootHazard, fan, radial } from './hazards.js';
 import { shake, particle, floatText, burst } from './effects.js';
 import { makeEnemy } from './enemies.js';
 import { sim } from './sim.js';
+import './boss-editor.js';
 
 const pickAuthor = () => {
   const a = content.authors && content.authors.length ? content.authors[(Math.random() * content.authors.length) | 0] : null;
@@ -61,6 +62,7 @@ function harbourStepAI(e, dt, phase) {
 }
 
 function bossAI(e, dt) {
+  if (BOSSES[e.bossKind]?.ownPhases) { BOSSES[e.bossKind].step(e, dt); return; }   // the Night Editor changes phase by its own rules
   const frac = e.hp / e.maxHp;
   const phase = frac > 0.66 ? 1 : frac > 0.33 ? 2 : 3;
   if (phase !== e.phase) {
