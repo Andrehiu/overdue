@@ -1,6 +1,7 @@
 // Rendering: the background, lighting, every draw* function, the HUD and touch controls. Reads state.js; changes nothing in the game.
 // Split out of main.js in v1.24.1 with no behaviour change.
-import { fps, game, arena, ctx, settings, player, courier, stats, books, hazards, enemies, rings, telegraphs, flashes, wingDef, viewScale, dpr, canvas, pickups, puddles, orbiterPositions, orbitRest, ORBIT_SCALE, cats, zaps, stamps, texts, uiK, touch, mouse, BOSS_TRANS, short, particles, isStory, UW, comboMult, spawnQueue, isSurvive, btnDash, btnShhh, UH, DEBUG, HITFX, PERF, LIGHTRES, stress } from './state.js';
+import { NOISE, tierIndex, shhhNeed } from './noise.js';
+import { fps, game, arena, ctx, settings, player, courier, stats, books, hazards, enemies, rings, telegraphs, flashes, wingDef, viewScale, dpr, canvas, pickups, puddles, orbiterPositions, orbitRest, ORBIT_SCALE, cats, zaps, stamps, texts, uiK, touch, mouse, BOSS_TRANS, short, particles, isStory, UW, comboMult, spawnQueue, isSurvive, btnDash, btnShhh, UH, DEBUG, HITFX, PERF, LIGHTRES, stress, isNoisy, shhhReady } from './state.js';
 import { W, H, SAFE, CELL, COLS, ROWS, areaK, PORTRAIT } from './arena.js';
 import { tidePhase, TIDE } from './tide.js';
 import { planProps, drawProp } from './props.js';
@@ -839,6 +840,7 @@ function drawHUD() {
   const coinY = 52 + (hv.rows - 1) * 26;
   drawCoin(24, coinY);
   txt(String(game.fines), 36, coinY + 6, 16, '#ffd54a');
+  if (isNoisy() && game.noise.pot >= 0.5) txt(`+${Math.round(game.noise.pot)}`, 44 + ctx.measureText(String(game.fines)).width, coinY + 6, 16, '#9be7dc');   // unbanked noise bonus
   if (game.event?.kind === 'drop' && game.state === 'playing') txt(`✨ ${game.event.got}/${DROP.need}`, 14, coinY + 28, 16, game.event.got >= DROP.need ? '#9be7dc' : '#ffd54a');   // Book drop counter
   ctx.restore();
   // Score + combo
@@ -859,19 +861,23 @@ function drawHUD() {
     txt(`WAVE ${game.wave}`, UW / 2, 26, 18, '#e8d9b0', 'center');
     if (game.state === 'playing' && !game.boss) txt(`${left} disturbance${left === 1 ? '' : 's'} left`, UW / 2, 44, 11, 'rgba(232,217,176,0.8)', 'center');
   }
+  if (noiseMeterShown()) drawNoise(isSurvive() ? 108 : 58);
   drawGuidePrompt();
   // Cooldowns
   const dashReady = player.dashStock > 0;
-  const kDash = dashReady ? 1 : clamp(1 - player.dashCd / stats.dashCd, 0, 1), kShhh = clamp(1 - player.shhhT / stats.shhhCd, 0, 1);
+  const noisy = isNoisy(), kDash = dashReady ? 1 : clamp(1 - player.dashCd / stats.dashCd, 0, 1);
+  // Story (v1.32.0): the SHHH ring fills with noise, and shows what a SHHH! would bank. Endless: the recharge timer.
+  const kShhh = noisy ? (shhhReady() ? 1 : clamp(game.noise.n / shhhNeed(stats.shhhCd), 0, 0.99)) : clamp(1 - player.shhhT / stats.shhhCd, 0, 1);
+  const shhhSecs = noisy ? 0 : player.shhhT, shhhLabel = noisy && kShhh >= 1 && game.noise.pot >= 0.5 ? `BANK\n${Math.round(game.noise.pot)}` : 'SHHH';
   const dashLabel = stats.dashCharges > 1 ? `DASH×${player.dashStock}` : 'DASH';
   if (touch.enabled) {
     // On touch the on-screen buttons show their own cooldown rings + countdown.
     setTouchButton(btnDash, kDash, dashReady ? 0 : player.dashCd, dashLabel);
-    setTouchButton(btnShhh, kShhh, player.shhhT, 'SHHH');
+    setTouchButton(btnShhh, kShhh, shhhSecs, shhhLabel);
     if (player.rapidT > 0) cooldown(30, UH - 30, '☕x2', player.rapidT / 6, '#c69c6d');
   } else {
     cooldown(30, UH - 30, dashLabel, kDash, '#9be7dc', dashReady ? 0 : player.dashCd);
-    cooldown(80, UH - 30, 'SHHH', kShhh, '#b48cff', player.shhhT);
+    cooldown(80, UH - 30, shhhLabel, kShhh, '#b48cff', shhhSecs);
     if (player.rapidT > 0) cooldown(130, UH - 30, '☕x2', player.rapidT / 6, '#c69c6d');
   }
   // Boss bar
@@ -905,6 +911,22 @@ function drawHUD() {
     ctx.globalAlpha = 1;
   }
   if (DEBUG) txt(`fps ${fps.toFixed(0)}  e${enemies.length} p${particles.length} seed ${game.seed}`, 10, UH - 60, 11, '#0f0');
+}
+
+/** Story rooms show the meter, except while the boss-intro strip covers its spot. */
+export const noiseMeterShown = () => isNoisy() && game.state === 'playing' && !(game.bannerT > 0 && game.bannerTop);
+
+/** Noise meter under the room label: the bar, the tier marks and the tier name. No red or pink: those mean enemies. */
+function drawNoise(y) {
+  const n = game.noise.n, i = tierIndex(n), t = NOISE.tiers[i], w = 120, x = UW / 2 - 90;
+  ctx.fillStyle = 'rgba(0,0,0,0.65)'; ctx.fillRect(x - 2, y - 2, w + 4, 13);
+  ctx.fillStyle = t.color;
+  if (i === 3 && settings.motion) ctx.globalAlpha = 0.75 + 0.25 * Math.sin(game.time * 9);
+  ctx.fillRect(x, y, w * n, 9);
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = 'rgba(255,255,255,0.6)';
+  for (const m of NOISE.tiers.slice(1)) ctx.fillRect(x + w * m.at, y - 2, 1.5, 13);
+  txt(t.name.toUpperCase(), x + w + 10, y + 10, 14, t.color);
 }
 
 /** Survive rooms: a big countdown at the top centre (digits + a shrinking bar); pulses red in the last 5 s. */
@@ -957,7 +979,7 @@ function cooldown(x, y, label, k, color, secs = 0) {
 const btnCache = new WeakMap();
 function setTouchButton(btn, k, secs, label) {
   const ready = k >= 1;
-  const text = ready ? '' : secs < 1 ? secs.toFixed(1) : String(Math.ceil(secs));
+  const text = ready || !secs ? '' : secs < 1 ? secs.toFixed(1) : String(Math.ceil(secs));
   const key = `${ready}|${text}|${label}|${k.toFixed(2)}`;
   if (btnCache.get(btn) === key) return;
   btnCache.set(btn, key);

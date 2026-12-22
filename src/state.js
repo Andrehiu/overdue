@@ -10,6 +10,7 @@ import { createBackend } from './backend.js';
 import { W, H, generateArena } from './arena.js';
 import { baseStats, normalizeTips, ORBIT_RING } from './upgrades.js';
 import { newCounters } from './runlog.js';
+import { newNoise, shhhNeed } from './noise.js';
 import { TAU } from './util.js';
 import { makeCourier } from './courier-motion.js';
 
@@ -75,7 +76,7 @@ export const btnDash = $('#btnDash'), btnShhh = $('#btnShhh');
 export const game = {
   state: 'title', wave: 0, score: 0, kills: 0, combo: 0, comboT: 0, bestCombo: 0, time: 0, playTime: 0,
   seed: 1, freeze: 0, timeScale: 1, trauma: 0, flash: 0, banner: '', bannerSub: '', bannerT: 0, bannerDur: 2.4, bannerTop: false,
-  owned: {}, noHitWave: true, clearT: 0, boss: null, deathT: 0, waveT: 0, tideT: 0, tidePh: 'dry', surviveT: 0, ammoT: 0, ammo: null,
+  owned: {}, noise: newNoise(), shushReady: false, noHitWave: true, clearT: 0, boss: null, deathT: 0, waveT: 0, tideT: 0, tidePh: 'dry', surviveT: 0, ammoT: 0, ammo: null,
   mode: 'endless', wingN: 1, diff: null, fines: 0, cards: 3, banked: null, wingCleared: false,
   door: null, bonusPicks: 0, bonusFrom: [], event: null, prevEvent: null, eventLog: [], pickIsBonus: false, rarePick: false, rareId: null, cursedOffer: null, picks: [], doorLog: [], banished: new Set(), lastHit: null, lastHitElite: false, lastRun: null,
   flags: { brace: false, tote: false, coat: false, stamp: false }, kit: '',   // Book Bag: flags for the packed kits, and the Hall of Fame kit field
@@ -96,6 +97,10 @@ export function makePlayer() {
 export const comboMult = () => Math.min(4, 1 + Math.floor(game.combo / 5) * 0.5);
 
 export const isSurvive = () => isStory() && game.diff?.goal === 'survive';
+/** Noise rules apply (v1.32.0): story only, and not the guided room. */
+export const isNoisy = () => isStory() && !game.guide;
+/** Can SHHH! go off now? Story: enough noise. Endless and the guided room: the recharge timer. */
+export const shhhReady = () => (isNoisy() ? game.noise.n >= shhhNeed(stats.shhhCd) : player.shhhT <= 0);
 // ---- Tips: each one shows once per player ever (v1.11.0). Own key; additive. ----
 const TIPS_KEY = 'overdue.tips.v1';
 export let tips = normalizeTips(loadJSON(TIPS_KEY));   // reassigned only by the Settings 'Show tips again' button (setTips)

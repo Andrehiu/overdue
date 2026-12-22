@@ -102,9 +102,9 @@ test('Bookend Brace only changes weights: Spine Breaker normal, others 20% rarer
   assert.ok(w.spinebreaker > a.spinebreaker, 'Spine Breaker keeps its weight while the rest shrink');
   assert.ok(w.footnotes < a.footnotes, 'other perks show less');
   assert.deepEqual(Object.keys(w).sort(), Object.keys(a).sort());
-  // combos and Masterworks still come first when unlocked
-  const full = { spinebreaker: 3 };
-  assert.ok(U.rollUpgrades(new Rng(1), full, 3, { weightMult: K.braceWeight }).some((u) => u.kind === 'master'));
+  // combos still come first when unlocked
+  const pair = { spinebreaker: 1, bookmark: 1 };
+  assert.equal(U.rollUpgrades(new Rng(1), pair, 3, { weightMult: K.braceWeight })[0].kind, 'combo');
 });
 
 test('rolls without a weightMult are byte-identical to before', () => {

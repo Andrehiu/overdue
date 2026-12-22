@@ -15,7 +15,7 @@ export const KITS = [
     apply: (s) => { s.lanternScale *= 1.3; s.maxHp = Math.max(1, s.maxHp - 1); } },
   { id: 'brace', icon: '🧱', name: 'Bookend Brace', gain: 'Start with Spine Breaker 1/3; shelf bursts hit 25% harder', price: 'Other perks show up less often', cost: 90,
     apply: (s) => { s.burstMult *= BRACE_BURST; } },
-  { id: 'cart', icon: '🏃', name: 'Returns Cart', gain: 'Dash twice in a row', price: 'SHHH! recharges 30% slower', cost: 150,
+  { id: 'cart', icon: '🏃', name: 'Returns Cart', gain: 'Dash twice in a row', price: 'SHHH! takes 30% longer to ready (story: 30% more noise)', cost: 150,
     apply: (s) => { s.dashCharges += 1; s.shhhCd *= 1.3; } },
   { id: 'badge', icon: '🤐', name: 'Shush Badge', gain: 'SHHH! reaches 40% further and stuns 30% longer', price: '−15% throw speed', cost: 120,
     apply: (s) => { s.shhhRadius *= 1.4; s.shhhStun *= 1.3; s.fireRate *= 0.85; } },

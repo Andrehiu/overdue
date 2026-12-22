@@ -5,14 +5,19 @@ import { chooseDoor, pickPerk, chooseMove } from './balance-lib.mjs';
 const WEIGHT = { boss: 2.5, golem: 1.5, coin: 0.4 };
 const HUMAN_DECIDE_EVERY = 20;          // human-like: re-thinks every ~170 ms (reaction time), holds the last move in between
 let RING_DODGE = 0.8;
+// v1.32.0 story SHHH!: the noise the bot waits for before banking (early = as soon as it can; never = only a cleared wing banks).
+const SHHH_WHEN = { early: 0, rowdy: 0.6, riot: 0.88, never: Infinity };
+let SHHH_AT = 0;
 const PULL = 1.2;                       // orbit builds are drawn toward the nearest melee enemy (cost units, see chooseMove)
 const HUG = 30;                         // px: an orbit build keeps ordinary enemies this much closer than other builds do (books only hit what is in reach)   // chance the bot notices a given shockwave ring (v1.19.1: 1.19.0 never dodged rings, which killed it far more than people die)
 const DECIDE_EVERY = 4;                 // steps (1/120 s each): the bot re-thinks at 30 Hz
 
 /** Play one run. progress = the save to start from. Never throws: failures come back as outcome 'error'. */
-export function playRun(o, { wing, policy, progress, force = [], ban = [], build = [], buildName = '', cursed = 'take', human = false, aim = 'all', dodge = 0.8, roomTimeout = 180, wallMs = 180000 }) {
+export function playRun(o, { wing, policy, progress, force = [], ban = [], build = [], buildName = '', cursed = 'take', human = false, aim = 'all', dodge = 0.8, shhh = 'early', roomTimeout = 180, wallMs = 180000 }) {
   const g = o.game, errors = [];
   RING_DODGE = dodge;
+  SHHH_AT = SHHH_WHEN[shhh] ?? 0;
+  let maxPot = 0;
   try {
     o.drive(true);
     o.setAimVariant(aim);
@@ -47,6 +52,7 @@ export function playRun(o, { wing, policy, progress, force = [], ban = [], build
         prev = think(o, prev, human);
       } else o.setBotInput({ x: 0, y: 0 });
       o.stepN(human ? HUMAN_DECIDE_EVERY : DECIDE_EVERY);
+      maxPot = Math.max(maxPot, g.noise?.pot || 0);
     }
     o.setBotInput(null);
     const room = g.wave, won = g.state === 'gameover' && g.wingCleared;
@@ -56,7 +62,8 @@ export function playRun(o, { wing, policy, progress, force = [], ban = [], build
     const metrics = { dealt: { ...c.dealt }, taken: { ...c.taken }, thrown: c.thrown, ended: c.ended, thrownHit: c.thrownHit, evict: c.evict, shelf: c.shelf || 0, flight: Array.from(c.flight), life: Array.from(c.life), pages: { ...c.pages }, bossKills: c.bossKills.slice(), seconds: g.playTime, bossDealt: { ...(c.bossDealt || {}) }, lcHits: c.lcHits || 0, lcSum: c.lcSum || 0, lcT: c.lcT || 0, lcLow: c.lcLow || 0 };
     const sm = o.statusMetrics;   // v1.15.0 status perks: stun shares, chain and burst numbers (src/status.js)
     if (sm) metrics.status = { kills: sm.kills, inkKills: sm.inkKills, bursts: sm.bursts, burstHist: sm.burstHist.slice(), maxStatusKills1s: sm.maxStatusKills1s, maxPopChain: sm.maxPopChain, bossSec: sm.bossSec, bossFrozenSec: sm.bossFrozenSec, eliteSec: sm.eliteSec, eliteFrozenSec: sm.eliteFrozenSec };
-    return { wing, policy, build: buildName, picks: g.picks.slice(), owned: { ...g.owned }, outcome, timeoutLeft, timeoutDump, room, hearts: o.player.hp, fines: banked ?? Math.round(g.fines), time: Math.round(g.playTime), kills: g.kills, errors, trace, metrics, ghost: [o.ghostStat.g, o.ghostStat.n], record: g.lastRun };
+    const n = g.noise, nz = n && { banked: n.banked, lost: Math.round(n.lost), shushes: n.shushes, peak: Math.round(n.peak * 100) / 100, maxPot: Math.round(maxPot) };
+    return { noise: nz, wing, policy, build: buildName, picks: g.picks.slice(), owned: { ...g.owned }, outcome, timeoutLeft, timeoutDump, room, hearts: o.player.hp, fines: banked ?? Math.round(g.fines), time: Math.round(g.playTime), kills: g.kills, errors, trace, metrics, ghost: [o.ghostStat.g, o.ghostStat.n], record: g.lastRun };
   } catch (e) {
     return { wing, policy, outcome: 'error', room: g.wave, hearts: 0, fines: 0, time: Math.round(g.playTime || 0), errors: [String(e && e.message || e)] };
   } finally {
@@ -91,6 +98,7 @@ function think(o, prev, human) {
   }
   o.setBotInput(mv);
   if (danger && !(human && Math.random() < 0.25) && p.dashStock > 0 && p.dashT <= 0 && p.inv <= 0 && (mv.x || mv.y)) o.actions.dash = true;
-  if (close >= 4 && p.shhhT <= 0) o.actions.shhh = true;
+  if (o.noisy) { if (o.shhhReady() && o.game.noise.n >= SHHH_AT && (close >= 2 || danger)) o.actions.shhh = true; }
+  else if (close >= 4 && p.shhhT <= 0) o.actions.shhh = true;
   return mv;
 }

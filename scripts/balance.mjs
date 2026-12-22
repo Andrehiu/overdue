@@ -14,6 +14,7 @@
 //   npm run balance -- --policies=rare,rest --jobs=4
 //   npm run balance -- --renos=p65 --human=1   (p65 = 65% of every multi-level Renovation; human = reaction delay + sloppy dodging)
 //   npm run balance -- --dodge=0.8   (chance the bot notices each Patron shockwave ring; 0 = old 1.19.0 bot that never dodged them)
+//   npm run balance -- --shhh=early|rowdy|riot|never   (v1.32.0: when the bot SHHHs, which banks the noise bonus; default early)
 //   npm run balance -- --policies=mystery --cursed=take|walk   (always Mystery Shelf; take or walk away from its cursed book)
 import { chromium } from 'playwright';
 import { createServer } from 'node:http';
@@ -39,6 +40,7 @@ const RENOS = arg('renos', 'both') === 'both' ? ['none', 'half'] : arg('renos', 
 // v1.18.0 Book Bag: --kits=none,k1,k3 packs a fixed bag on top of each Renovation preset (labels read "max+k1"). k1 = Returns Cart; k3 = Returns Cart + Shush Badge + Bookend Brace.
 const KIT_BAGS = { none: [], k1: ['cart'], k3: ['cart', 'badge', 'brace'] };
 const KITS_ARG = arg('kits', '').split(',').filter((k) => k in KIT_BAGS);
+const SHHH = arg('shhh', 'early');
 const CURSED = arg('cursed', 'take');   // Mystery Shelf cursed book: take | walk
 const FORCE = parseForce(arg('force-perks', ''));
 const BAN = arg('ban-perks', '').split(',').filter((x) => /^[a-z_]+$/.test(x));   // bot only: never pick these (baseline runs, e.g. no orbit)
@@ -117,13 +119,13 @@ async function worker(id) {
     const job = order[next++];
     let r;
     try {
-      r = await page.evaluate(async ({ wing, policy, progress, force, ban, build, buildName, seed, cursed, human, aim, dodge }) => {
+      r = await page.evaluate(async ({ wing, policy, progress, force, ban, build, buildName, seed, cursed, human, aim, dodge, shhh }) => {
         // Seeded randomness: run k of a cell gets the same seed in every batch, so old-vs-new room size compares like with like.
         let a = (seed * 2654435761) >>> 0;
         Math.random = () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
         const m = await import('/__bot/balance-bot.mjs');
-        return m.playRun(window.__overdue, { wing, policy, progress, force, ban, build, buildName, cursed, human, aim, dodge });
-      }, { wing: job.wing, policy: job.policy, progress: saves[job.renos], force: FORCE, ban: BAN, build: BUILD_SET ? BUILD_SET[job.build] : [], buildName: job.build, seed: job.seed, cursed: CURSED, human: HUMAN, aim: AIM, dodge: DODGE });
+        return m.playRun(window.__overdue, { wing, policy, progress, force, ban, build, buildName, cursed, human, aim, dodge, shhh });
+      }, { wing: job.wing, policy: job.policy, progress: saves[job.renos], force: FORCE, ban: BAN, build: BUILD_SET ? BUILD_SET[job.build] : [], buildName: job.build, seed: job.seed, cursed: CURSED, human: HUMAN, aim: AIM, dodge: DODGE, shhh: SHHH });
       if (page.pageErrors.length) { r.errors = [...(r.errors || []), ...page.pageErrors.splice(0)]; }
     } catch (e) {
       r = { wing: job.wing, policy: job.policy, outcome: 'error', room: 0, hearts: 0, fines: 0, time: 0, errors: [String(e.message || e).slice(0, 200)] };
@@ -143,7 +145,7 @@ await browser.close();
 server.close();
 
 const rows = aggregate(results);
-const meta = { date: new Date().toISOString().slice(0, 10), runsPerCell: RUNS, version: BUILD.version, force: FORCE.map(([i, n]) => `${i}:${n}`).join(',') || 'none', rooms: ROOMS_FLAG ? 'old (pre-1.14.0)' : 'new', viewport: `${VW}x${VH}`, wings: WINGS, policies: PICKED, renos: RENOS, seconds: Math.round((Date.now() - started) / 1000) };
+const meta = { date: new Date().toISOString().slice(0, 10), runsPerCell: RUNS, version: BUILD.version, force: FORCE.map(([i, n]) => `${i}:${n}`).join(',') || 'none', rooms: ROOMS_FLAG ? 'old (pre-1.14.0)' : 'new', viewport: `${VW}x${VH}`, wings: WINGS, policies: PICKED, shhh: SHHH, renos: RENOS, seconds: Math.round((Date.now() - started) / 1000) };
 const errs = results.filter((r) => r.outcome === 'error');
 await writeFile(join(OUT, 'report.md'), renderReport(rows, { ...meta, roomInfo: (room, wing) => ({ goal: roomGoal(wing, room), kind: roomKind(wing, room) }) }) + (errs.length ? `\n## Errors\n\n${errs.length} run(s) failed to play and are excluded above:\n\n${[...new Set(errs.flatMap((r) => r.errors || []))].slice(0, 10).map((e) => `- ${e}`).join('\n')}\n` : ''));
 if (BUILD_SET) {
