@@ -1,18 +1,17 @@
-# Books status (updated 22 Dec 2026, 21:35 SGT)
+# Books status (updated 22 Dec 2026, 21:40 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
-**Shared branch:** `claude/books-200` @ (latest merge: The Unwritten rules) (v1.33.0 + foundations + Cat, Janitor, Horror, Western and Conservatory rules + art: Horror, all 12 build looks, shelf, Sunken Stacks, all 4 librarians, Western, Conservatory, Clockwork)
+**Shared branch:** `claude/books-200` @ c1d0c9e (v1.33.0 + foundations + Cat, Janitor, Horror, Western and Conservatory rules + art: Horror, all 12 build looks, shelf, Sunken Stacks, all 4 librarians, Western, Conservatory, Clockwork)
 **Stages merged:** 2 of 17 (noise and instant Masterworks; refactor). **Preview:** https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq (update this same page after each stage)
 **Owner's dashboard:** https://claude.ai/artifact/JY7B7d4EiqqAbJ6AmgCTPj. In the same turn as every change to this file, edit `docs/plans/progress.json` (statuses: done, building, next, later; set `updated`; newest 6 in `log`) and write it with ArtifactData: `set`, collection `data`, doc_id `progress`, `file_path`, `if_version` from a `get`. Never put names or personal details in it.
 
 **Session limit: 4 (owner, 22 Dec 19:35), until the owner says otherwise.** One is always the integration lane (stages in order); the others take art, rules or small fixes in their own files.
 
-## Running (4: the limit)
+## Running (3 of 4)
 | Session | Task | Branch | Files | Budget ends (SGT) |
 |---|---|---|---|---|
-| session_014kswNhpUT81FUp6rrKuCYg (Sonnet) | Same-look speed work (integration lane) | `claude/books-speed` | render, main, art helpers, scripts | 22:25 |
-| session_014kswNmSAtPCjE3VAYnX2DD (Opus) | The Unwritten art, fix round: boss must match the rules (eel, sweep, RAIN/WALL/SPIN, letter pages, hand off the player) | `claude/art-unwritten` | `src/art/unwritten.js` | 22:15 |
+| title "books stage 3 looks" (Sonnet) | **Integration lane:** stage 3, 12 perk looks and gold hearts | `claude/books-s3` | game files | 00:10 |
 | session_014kswNiwtDpohk1o61NwQ2L (Sonnet) | The Unwritten's rules, fix round: boss words must land, loud must visibly erase, Typos and First Draft balance | `claude/unwritten-rules` | `ink.js`, `unwritten-enemies.js` | 22:35 |
 | title "books art fit" (Opus) | Runs art and rules of books 1-6 together, fixes mismatches, faster vines | `claude/books-fit` | `src/fit/*`, `src/art/*` except unwritten | 01:35 |
 
@@ -20,7 +19,7 @@ Checks: fallback 22:35 SGT. Daily update to the owner about 20:30 SGT. The usage
 
 ## Next three
 1. Review and merge each branch into `claude/books-200` as it reports (regenerate CODEMAP.md on every merge).
-2. After the speed work: stage 3 (handoff ready: `docs/handoffs/books-s3-looks.md`; connects all 12 looks, so stage 11 only needs a check). Then stage 4: bookshelf, The Night Shift, The Night Editor, torn pages, unlocking by books rules.
+2. Stage 3 running (handoff ready: `docs/handoffs/books-s3-looks.md`; connects all 12 looks, so stage 11 only needs a check). Then stage 4: bookshelf, The Night Shift, The Night Editor, torn pages, unlocking by books rules.
 3. All seven books then have art and rules; the lane goes on alone with stages 3 to 17 unless a stage needs a side task.
 
 ## Questions for the owner (work goes on with the default)
@@ -54,8 +53,12 @@ Checks: fallback 22:35 SGT. Daily update to the owner about 20:30 SGT. The usage
 - The Unwritten art (`claude/art-unwritten` a895331). Preview https://claude.ai/artifact/K392ZCtf9sg4ub63WCJGFh. Tests 565/565 after merge. Fix round running, merge again.
 - The Unwritten's rules (`claude/unwritten-rules` 74cb1f6; CI green on d91452e, later change is test-only). Tests 590/590 after merge. Fix round running, merge again.
 - The Night Editor, Old Inkmaw, the noise tide: rules (`claude/first-boss-rules` 1604ea5, CI green). Tests 617/617 after merge.
+- The Unwritten art, final (`claude/art-unwritten` 1d0c00a): boss at 75%, every warning drawn over his body. Tests 623/623.
+- Same-look speed work (`claude/books-speed` 0351a7b, CI green). Tests 626/626; my replay of 76 rooms identical, 11 of 12 scenes pixel-identical. **Result: 15-22% less drawing time without a graphics chip, no measurable gain with one, so the owner's phone probably won't feel faster.** Lighting is 57-64% of what is left and the owner wants it unchanged.
 
 ## Notes for the next planner
+- Speed: nothing worthwhile is left that keeps the exact look. Next step is a `?perf=1` reading from the owner's phone (folded and unfolded), then the engine decision after stage 5.
+- The Unwritten boss: the game must pass the player as `env.look` and draw the boss BEFORE the player.
 - Stages 4 and 5, first bosses: a player who answers warnings takes 0.5 hits/min from the Editor against 5.8 from today's wing 10 boss (Inkmaw 3.4 against 6.5; boss alone, no monsters). **Planner decision:** keep every attack dodgeable (the owner asked for that on 22 Dec for the last boss), never add unwarned pages. If chapter 5 clears above its target (45% Night Shift, 25% Sunken Stacks) once connected, add ordinary monsters, shorter gaps or warned page rings with openings. What the game must supply is in the headers.
 - **Standing request from the owner:** keep `docs/lessons.md` growing as you go. When v2.0 is live, review it with them and offer to add the general rules to dev-sop (a separate repo: ask first).
 - Stages 16 and 17, connecting: what the game must supply and act on is in the headers of `src/ink.js` and `src/unwritten-enemies.js`. Walls = `ink.blocked` (rebuild paths on a `paths` event), books and pages = `ink.solid`. 'drawing' cells can be walked on, although the art's `canStand()` says no: use the rules. No shelf inside `ghostKeepOut()`. Chapter 4 uses `INK.roughRate`.

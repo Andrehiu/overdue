@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-22T13:29:24Z",
- "headline": "All rules are written. Now checking that art and rules fit together; stage 3 starts after the speed work. Nothing new is live for players.",
+ "updated": "2026-12-22T13:36:10Z",
+ "headline": "Stage 3 has started: the 12 perk looks and gold hearts. Nothing new is live for players.",
  "stages": [
   {
    "id": "s01",
@@ -20,7 +20,7 @@
    "id": "s03",
    "n": 3,
    "title": "New looks for Ink, Zap and Crit, plus gold hearts",
-   "status": "next"
+   "status": "building"
   },
   {
    "id": "s04",
@@ -175,24 +175,18 @@
  "sessions": [
   {
    "order": 1,
-   "task": "Speed work, same look",
-   "latest": "Final checks running",
-   "note": "Has until 22:25"
+   "task": "Stage 3: 12 perk looks and gold hearts",
+   "latest": "Just started",
+   "note": "Has until 00:10"
   },
   {
    "order": 2,
-   "task": "The Unwritten’s art",
-   "latest": "Making the last boss smaller and its warnings clearer",
-   "note": "Has until 22:15"
-  },
-  {
-   "order": 3,
    "task": "The Unwritten’s rules",
    "latest": "Making sure every attack can be dodged, and tuning",
    "note": "Has until 22:35"
   },
   {
-   "order": 4,
+   "order": 3,
    "task": "Books 1 to 6: running art and rules together",
    "latest": "Just started",
    "note": "Has until 01:35"
@@ -242,6 +236,18 @@
  ],
  "log": [
   {
+   "id": "ls",
+   "at": "2026-12-22T13:36:10Z",
+   "text": "Speed work: 15 to 22% less drawing time without a graphics chip, same look",
+   "link": ""
+  },
+  {
+   "id": "lx",
+   "at": "2026-12-22T13:36:10Z",
+   "text": "The last boss: smaller, with clearer warnings",
+   "link": ""
+  },
+  {
    "id": "lw",
    "at": "2026-12-22T13:29:24Z",
    "text": "Rules for The Night Editor, Old Inkmaw and the tide",
@@ -263,18 +269,6 @@
    "id": "lb",
    "at": "2026-12-22T12:16:18Z",
    "text": "Smaller Dewey birds, and how the Archivist and the Deputy play",
-   "link": ""
-  },
-  {
-   "id": "s2",
-   "at": "2026-12-22T08:22:21Z",
-   "text": "Stage 2: the groundwork for seven books",
-   "link": ""
-  },
-  {
-   "id": "c2",
-   "at": "2026-12-22T08:22:21Z",
-   "text": "The Clockwork Archive’s rules",
    "link": ""
   }
  ]

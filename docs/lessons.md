@@ -18,6 +18,7 @@ Started 22 Dec 2026, at stage 2 of 17. Review it when v2.0 is live.
 - **Agree names and shapes before art and rules start.** Built separately, they disagreed on states, attack words and shapes in at least two books, which cost fix rounds and mapping notes. Write one short shared contract first (untested).
 - **Each brief names the only files it may touch, a time budget, a limit on fix rounds, and what to report.** No session has edited another's files so far.
 - **Push after every finished item.** Usage limits stop sessions silently, and only pushed work is safe.
+- **Don't let the next stage wait for a last measurement.** The code was finished an hour before the report; once review passed, the next stage could start.
 - **Schedule one fallback check just after the usage limit resets.** A stopped session doesn't report.
 - **Check what a "done" report covers.** Messages sent while a session is busy are read later, so its report can miss the newest requests. Look at the branch itself.
 - **Keep one status file that a new planner can start from,** and one simple dashboard for the owner. Update both in the same turn as the change.
@@ -38,6 +39,7 @@ Started 22 Dec 2026, at stage 2 of 17. Review it when v2.0 is live.
 
 ## Speed
 - **Find out which part is slow before changing anything,** by switching off images, shapes and text one at a time.
-- **Resizing a big picture every frame is expensive.** Preparing it once at screen size cut boss drawing from 53 to 35 ms, with the same look (test machine without a graphics chip).
+- **Repeat a timing in alternating order before reporting it.** One change first measured as a third faster (53 to 35 ms). Five alternating runs of old and new gave 15 to 22%, and nothing measurable with a graphics chip.
+- **Several "obvious" speed-ups gave under 2%.** Try each one alone, measure, and drop it; one of seven survived.
 - **A test machine without a graphics chip can't tell you how a phone feels.** Use it to compare before and after, then check on the phone.
 - **Split the slowest tests into files that run side by side;** keep every check.

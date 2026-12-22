@@ -16,7 +16,7 @@ Branch `claude/books-s3` from `origin/claude/books-200`. Don't push to main or b
 | 4 | Space | One row instead of two frees space in the HUD: check the boss strip, noise meter and room plate next to it, on both phone sizes and iPad |
 
 ## Same look, fast
-100 books cost about 4.6 ms in the looks against 0.7 ms today, without a GPU. Make the code faster, never trim an effect. The late-boss speed check must stay within the budget in CLAUDE.md; report it before and after. Use `scripts/speed/`.
+100 books cost about 4.6 ms in the looks against 0.7 ms today, without a GPU. Make the code faster, never trim an effect. The late-boss speed check must stay within the budget in CLAUDE.md; report it before and after. Use `scripts/speed/` (`time.mjs`, `look.mjs`). Known: the two QA checks "4x-throttled frame <= 16.7 ms" (boss rooms of wings 15 and 17) also fail on the base commit on a slow machine (17 to 24 ms, measured 22 Dec). Compare against the base on the same machine; never loosen them.
 
 ## Tests
 - Replay (`scripts/qa/trace.mjs`) without `--pixels`: identical to the base commit.
