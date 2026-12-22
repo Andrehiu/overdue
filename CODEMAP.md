@@ -64,6 +64,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/harbour.js` | 149 | The Harbourmaster (v1.17.0): the wing-15 boss. A huge folded-paper flagship that sails in two water channels along the top and bottom walls. |
 | `src/hazards.js` | 15 | Enemy pages: the one way anything shoots at the player. Moved out of main.js unchanged. |
 | `src/horror-enemies.js` | 121 | The Horror's three small monsters (book 3): Squeaker, Long Arm and Whisperer. Their noise is what calls The Quiet One. |
+| `src/inkmaw.js` | 212 | Old Inkmaw, rules only: the boss of chapter 5 of The Sunken Stacks, a giant eel. Higher water makes him bolder; when the water drops he is |
 | `src/kits.js` | 88 | The Book Bag (v1.18.0): permanent kits bought with fines, packed before a run. Pure module (no DOM), unit-tested. |
 | `src/librarians.js` | 400 | The playable librarians: courier (today's, unchanged), the Cat, the Janitor, the Archivist and the Deputy. Pure rules (no DOM), unit-tested in |
 | `src/main.js` | 1875 | OVERDUE! — Night Shift at the Meme Library |
@@ -74,6 +75,8 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/monsters.js` | 20 | The monster and boss tables: what a type does each step and how it is drawn. No DOM, no game state. |
 | `src/nav.js` | 62 | Where walkers can go: walls and water, the spawn edge and the flow field to the player. Moved out of main.js unchanged. |
 | `src/newplayer.js` | 95 | New-player help (v1.13.0): which menus a player has earned, and the scripted first room. Pure module (no DOM), unit-tested. |
+| `src/night-editor.js` | 190 | The Night Editor, rules only: the boss of chapter 5 of The Night Shift. An owl asleep at a desk that noise wakes, once per phase. |
+| `src/noise-tide.js` | 116 | The tide of The Sunken Stacks (book 2), driven by noise: one water level, 0..3, for the whole room. Loud play raises it higher and sooner, |
 | `src/noise.js` | 96 | Noise (v1.32.0, story only): kills make the room louder, louder rooms pay a bigger bonus and wake more enemies, SHHH! banks it. |
 | `src/palette.js` | 54 | Projectile colours. Pure module (no DOM), unit-tested. |
 | `src/perf.js` | 78 | Phone performance meter (v1.28.2, URL only: ?perf=1). Imported by main.js but every export is a no-op unless state.js says PERF. |
@@ -145,10 +148,13 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/gears.test.js` | 169 | Gears (book 6): placement in every real room shape, the 45% cap, easing, reversal, curving books and the aim helper. |
 | `test/harbour.test.js` | 120 | The Harbourmaster (v1.17.0): the harbour room and the boss's timers. Pure rules, deterministic with a seeded Rng. |
 | `test/horror-enemies.test.js` | 110 | The Horror's three small monsters: Squeaker, Long Arm, Whisperer. |
+| `test/inkmaw.test.js` | 117 | Old Inkmaw's rules (src/inkmaw.js). |
 | `test/librarians.test.js` | 553 | The playable librarians (src/librarians.js, src/small-duel.js): pure rules, no DOM. `LIB_BALANCE=1 node --test test/librarians.test.js` |
 | `test/new-perks.test.js` | 113 | v1.15.0 part B: Margin Notes, Last Chapter, Library Cat, Crossfire, plus the "What's new" card and NEW badges. Pure rules, no DOM. |
 | `test/newplayer.test.js` | 87 | New-player help (v1.13.0): menu unlock rules from saves, the guided-room flag, the Survive room table. Pure rules, no DOM. |
+| `test/night-editor-rules.test.js` | 135 | The Night Editor's rules (src/night-editor.js). The art has its own test (night-editor.test.js). |
 | `test/night-editor.test.js` | 45 | The Night Editor art (src/art/night-editor.js): every draw function runs for every state on a stub canvas, and stays inside its draw budget. |
+| `test/noise-tide.test.js` | 105 |  |
 | `test/noise.test.js` | 98 | Noise (v1.32.0): pure rules, no DOM. |
 | `test/owned-bias.test.js` | 34 | v1.27.1 Masterwork reach: owned perks below max are offered more often. Pure rules, no DOM. |
 | `test/perfmath.test.js` | 35 | v1.28.2 phone performance meter: the stats maths behind ?perf=1. Pure, no DOM. |
@@ -305,6 +311,10 @@ setHazPat:6 · shootHazard:8 · fan:13 · radial:14
 
 SQUEAKER:9 · LONG_ARM:10 · WHISPERER:11 · to:14 · progress:18 · base:19 · newSqueaker:22 · squeakerStep:25 · newLongArm:44 · longArmHittable:46 · inGrab:49 · longArmStep:56 · longArmSpots:74 · newWhisperer:89 · whispererStep:94
 
+## src/inkmaw.js
+
+INKMAW:16 · inkmawHp:32 · poolSlow:34 · inkDanger:37 · newInkmaw:50 · UNDER:58 · enter:59 · open:65 · bite:67 · fair:68 · surfaceSpot:71 · plan:84 · NAMES:104 · attack:106 · beach:125 · stepInkmaw:140
+
 ## src/kits.js
 
 SHELF_PERKS:8 · KITS:13 · kitById:27 · STRAP_COSTS:30 · slotsFor:32 · cleanBag:37 · activeKits:45 · applyKits:48 · bagFlags:54 · braceWeight:60 · stampCards:63 · applyStamp:66 · coatHeals:72 · healPickDue:79 · kitField:85 · cleanKitField:87
@@ -354,6 +364,14 @@ resetFlow:9 · dropFlow:11 · walkGrid:14 · wallRects:15 · collideWorld:16 · 
 ## src/newplayer.js
 
 UNLOCK_FLAG:7 · MENUS:10 · unlockToast:16 · hasPlayed:19 · unlockedMenus:27 · newUnlocks:38 · shouldGuide:41 · GUIDE_BEATS:45 · guidePrompt:52 · WHATS_NEW:65 · whatsNewFlag:71 · badgeFlag:72 · cmpVersion:75 · whatsNewAction:88 · badgedCards:94
+
+## src/night-editor.js
+
+EDITOR:18 · editorHp:36 · editorHome:38 · loudness:39 · bodyFree:41 · escapeSpot:48 · heading:66 · tellDanger:72 · newEditor:85 · enter:92 · plan:99 · attack:109 · strike:126 · restFor:142 · stepEditor:144
+
+## src/noise-tide.js
+
+TIDE:11 · chapterCfg:24 · N4:25 · tideDepth:32 · newNoiseTide:75 · artRoom:81 · set:83 · drop:84 · settle:85 · stepTide:87 · depthAt:110 · wetAt:111 · tideSlow:113 · worstSlow:115
 
 ## src/noise.js
 
@@ -980,6 +998,17 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 - 93: Whisperer: a hit only makes it flinch; defeat stops the shout
 - 105: Whisperer: same seed, same drift
 
+## test/inkmaw.test.js
+
+- 19: under, rise, up, attacks, dive, under again; every state is one the art draws
+- 29: rise warns for 0.8 s and hurts only at k 0.5; under water he can not be hit
+- 42: when the water drops he is stuck on dry floor: more damage, no attacks, then he dives
+- 57: higher water makes him bolder
+- 62: spit leaves pools that slow and then dry up
+- 72: phases follow his health, and he is defeated
+- 82: every attack has a safe spot the player can reach: every room shape, phone and iPad, 20 seeds, slowed too
+- 107: a silent player and a Riot player can both finish; same seed, same fight
+
 ## test/librarians.test.js
 
 - 18: the courier changes no stat and no rule
@@ -1034,6 +1063,19 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 - 65: guided room beats: slow bunnies, one charger, a small crowd; prompts match the controls
 - 80: Survive rooms: at most one per wing, never room 1 / elite / boss, later room kept for wings 3, 5, 7, 10
 
+## test/night-editor-rules.test.js
+
+- 21: asleep, stirring, awake, then warning, attack and rest; every state is a pose the art draws
+- 31: noise wakes it sooner; a silent player cannot stall it
+- 39: a louder wake-up is angrier and pays more; warnings stay as long
+- 49: asleep it takes half damage and ordinary monsters keep coming
+- 55: SHHH! while it stirs sends it back to sleep, once per phase
+- 69: each phase settles back to sleep first; phase 1 uses two attacks, phase 3 chains two; then it is defeated
+- 82: it can not be hurt while settling, and never touches the player without a warning
+- 91: the storm has gaps a player fits through
+- 99: every attack has a safe spot the player can reach: every room shape, phone and iPad, 20 seeds, slowed too
+- 125: a silent player and a Riot player can both finish; same seed, same fight
+
 ## test/night-editor.test.js
 
 - 9: every pose draws in every phase, with and without motion, at any progress, within MAX_DRAWS
@@ -1041,6 +1083,16 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 - 31: sprites are built once and reused
 - 38: the boss wears enemy hues only (gold trim and paper aside)
 - 42: reduced motion holds the full warning; timed poses run 0 to 1
+
+## test/noise-tide.test.js
+
+- 30: every real room shape, phone and iPad, 20 seeds: enough floor stays dry, connected, and reaches every door
+- 44: each chapter floods more than the one before
+- 63: the cycle: calm, a 1.5 s warning, up to the peak, back down to dry; all by itself
+- 72: loud play raises it higher and sooner; noiseEffect false plays it without noise
+- 79: SHHH! lowers it by one, and cancels a rise that is only being warned
+- 93: water only slows: 0.8 / 0.7 / 0.6 by level, and a warned rise counts when planning an escape
+- 101: same seed, same tide
 
 ## test/noise.test.js
 
