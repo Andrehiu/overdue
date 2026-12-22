@@ -1,4 +1,4 @@
-# Books status (updated 22 Dec 2026, 21:05 SGT)
+# Books status (updated 22 Dec 2026, 21:35 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
@@ -12,15 +12,15 @@
 | Session | Task | Branch | Files | Budget ends (SGT) |
 |---|---|---|---|---|
 | session_014kswNhpUT81FUp6rrKuCYg (Sonnet) | Same-look speed work (integration lane) | `claude/books-speed` | render, main, art helpers, scripts | 22:25 |
-| session_014kswNmSAtPCjE3VAYnX2DD (Opus) | The Unwritten art, fix round: boss must match the rules (eel, sweep, RAIN/WALL/SPIN, letter pages, hand off the player) | `claude/art-unwritten` | `src/art/unwritten.js` | 21:55 |
-| session_014kswNiwtDpohk1o61NwQ2L (Sonnet) | The Unwritten's rules, fix round: boss words must land, loud must visibly erase, Typos and First Draft balance | `claude/unwritten-rules` | `ink.js`, `unwritten-enemies.js` | 22:05 |
-| session_014kswNmfjhZ6kfhwdaRn2BU (Sonnet) | The Night Editor, the noise tide, Old Inkmaw | `claude/first-boss-rules` | `night-editor.js`, `inkmaw.js`, `noise-tide.js` | 23:20 |
+| session_014kswNmSAtPCjE3VAYnX2DD (Opus) | The Unwritten art, fix round: boss must match the rules (eel, sweep, RAIN/WALL/SPIN, letter pages, hand off the player) | `claude/art-unwritten` | `src/art/unwritten.js` | 22:15 |
+| session_014kswNiwtDpohk1o61NwQ2L (Sonnet) | The Unwritten's rules, fix round: boss words must land, loud must visibly erase, Typos and First Draft balance | `claude/unwritten-rules` | `ink.js`, `unwritten-enemies.js` | 22:35 |
+| title "books art fit" (Opus) | Runs art and rules of books 1-6 together, fixes mismatches, faster vines | `claude/books-fit` | `src/fit/*`, `src/art/*` except unwritten | 01:35 |
 
 Checks: fallback 22:35 SGT. Daily update to the owner about 20:30 SGT. The usage limit resets again at about 00:20 SGT.
 
 ## Next three
 1. Review and merge each branch into `claude/books-200` as it reports (regenerate CODEMAP.md on every merge).
-2. After the speed work: stage 3: connect `looks.js`, plus gold hearts. Then stage 4: bookshelf, The Night Shift, The Night Editor, torn pages, unlocking by books rules.
+2. After the speed work: stage 3 (handoff ready: `docs/handoffs/books-s3-looks.md`; connects all 12 looks, so stage 11 only needs a check). Then stage 4: bookshelf, The Night Shift, The Night Editor, torn pages, unlocking by books rules.
 3. All seven books then have art and rules; the lane goes on alone with stages 3 to 17 unless a stage needs a side task.
 
 ## Questions for the owner (work goes on with the default)
@@ -53,8 +53,10 @@ Checks: fallback 22:35 SGT. Daily update to the owner about 20:30 SGT. The usage
 - The Archivist's and the Deputy's rules, smaller Dewey birds (`claude/librarian-rules-2` a4ae8a7; its CI was green on 19b1a30, a4ae8a7 only changes a comment). Tests 553/553 after merge.
 - The Unwritten art (`claude/art-unwritten` a895331). Preview https://claude.ai/artifact/K392ZCtf9sg4ub63WCJGFh. Tests 565/565 after merge. Fix round running, merge again.
 - The Unwritten's rules (`claude/unwritten-rules` 74cb1f6; CI green on d91452e, later change is test-only). Tests 590/590 after merge. Fix round running, merge again.
+- The Night Editor, Old Inkmaw, the noise tide: rules (`claude/first-boss-rules` 1604ea5, CI green). Tests 617/617 after merge.
 
 ## Notes for the next planner
+- Stages 4 and 5, first bosses: a player who answers warnings takes 0.5 hits/min from the Editor against 5.8 from today's wing 10 boss (Inkmaw 3.4 against 6.5; boss alone, no monsters). **Planner decision:** keep every attack dodgeable (the owner asked for that on 22 Dec for the last boss), never add unwarned pages. If chapter 5 clears above its target (45% Night Shift, 25% Sunken Stacks) once connected, add ordinary monsters, shorter gaps or warned page rings with openings. What the game must supply is in the headers.
 - **Standing request from the owner:** keep `docs/lessons.md` growing as you go. When v2.0 is live, review it with them and offer to add the general rules to dev-sop (a separate repo: ask first).
 - Stages 16 and 17, connecting: what the game must supply and act on is in the headers of `src/ink.js` and `src/unwritten-enemies.js`. Walls = `ink.blocked` (rebuild paths on a `paths` event), books and pages = `ink.solid`. 'drawing' cells can be walked on, although the art's `canStand()` says no: use the rules. No shelf inside `ghostKeepOut()`. Chapter 4 uses `INK.roughRate`.
 - Stages 16 and 17: measure the paper floor first (about 16 ms a frame while erasing, at iPhone size without a graphics chip; 21 MB per room); drop the old floor at each new room. Avoid boss targets directly behind its body. The game changes the floor cells itself; the art only shows them.

@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-22T13:14:59Z",
- "headline": "Four sessions at work: speed, the last book’s art and rules, and the bosses of books 1 and 2. Nothing new is live for players.",
+ "updated": "2026-12-22T13:29:24Z",
+ "headline": "All rules are written. Now checking that art and rules fit together; stage 3 starts after the speed work. Nothing new is live for players.",
  "stages": [
   {
    "id": "s01",
@@ -113,7 +113,7 @@
    "n": 1,
    "name": "The Night Shift",
    "art": "done",
-   "rules": "later",
+   "rules": "done",
    "game": "later",
    "link": "https://claude.ai/artifact/PSWRfdq6428JFCgvEB25WE"
   },
@@ -122,7 +122,7 @@
    "n": 2,
    "name": "The Sunken Stacks",
    "art": "done",
-   "rules": "later",
+   "rules": "done",
    "game": "later",
    "link": "https://claude.ai/artifact/JKnYbiD5S7QMQDzYwSRMC2"
   },
@@ -176,7 +176,7 @@
   {
    "order": 1,
    "task": "Speed work, same look",
-   "latest": "First speed-up is in, more to come",
+   "latest": "Final checks running",
    "note": "Has until 22:25"
   },
   {
@@ -193,9 +193,9 @@
   },
   {
    "order": 4,
-   "task": "The Night Editor, the tide and Old Inkmaw, rules",
+   "task": "Books 1 to 6: running art and rules together",
    "latest": "Just started",
-   "note": "Has until 23:20"
+   "note": "Has until 01:35"
   }
  ],
  "next": [
@@ -242,6 +242,12 @@
  ],
  "log": [
   {
+   "id": "lw",
+   "at": "2026-12-22T13:29:24Z",
+   "text": "Rules for The Night Editor, Old Inkmaw and the tide",
+   "link": ""
+  },
+  {
    "id": "lv",
    "at": "2026-12-22T12:55:55Z",
    "text": "Rules for The Unwritten: the floor that draws itself, four monsters and the boss",
@@ -270,12 +276,6 @@
    "at": "2026-12-22T08:22:21Z",
    "text": "The Clockwork Archive’s rules",
    "link": ""
-  },
-  {
-   "id": "c1",
-   "at": "2026-12-22T08:00:28Z",
-   "text": "The Clockwork Archive’s art",
-   "link": "https://claude.ai/artifact/3BAsEZjcNfkvuZnuhdUnre"
   }
  ]
 }
