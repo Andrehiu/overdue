@@ -2308,27 +2308,10 @@ async function newPerksFlow(name, opts) {
     return { ctx, page, errors };
   };
   try {
-    // returning 1.14 save: the card shows once
+    // a returning save: the 1.32 noise card is gone (the 2.0 notice has its own checks)
     { const { ctx, page, errors } = await mk(true);
-      await page.goto(URL0); await page.waitForTimeout(1100);
-      const vis = await page.evaluate(() => { const c = document.getElementById('whatsNew'), r = document.querySelector('#whatsNew .nudge-card').getBoundingClientRect(); return { hidden: c.hidden, text: c.textContent, inView: r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth, items: document.querySelectorAll('#wnLines li').length }; });
-      await shot(page, `${name}-whatsnew-card`);
-      // v1.16.1: the card must not cover the title's version line; 7 taps on it switch tester mode while the card is open
-      const hit = await page.evaluate(() => { const l = document.querySelector('#title .version-label').getBoundingClientRect(); const t = document.elementFromPoint(l.x + l.width / 2, l.y + l.height / 2); return !!t && t.classList.contains('version-label'); });
-      // the backdrop still blocks every other tap: Settings (and Story / Endless) do nothing while the card is open
-      const settingsBtn = await page.evaluate(() => { const b = document.querySelector('#title [data-act="settings"]'); if (!b) return null; const r = b.getBoundingClientRect(); const t = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return { blocked: !b.contains(t), inView: r.bottom <= innerHeight }; });
-      if (settingsBtn && settingsBtn.inView) { await page.mouse.click(await page.evaluate(() => { const r = document.querySelector('#title [data-act="settings"]').getBoundingClientRect(); return r.x + r.width / 2; }), await page.evaluate(() => { const r = document.querySelector('#title [data-act="settings"]').getBoundingClientRect(); return r.y + r.height / 2; })); await page.waitForTimeout(250); }
-      const stillTitle = await page.evaluate(() => !document.getElementById('settings').hidden === false && !document.getElementById('whatsNew').hidden);
-      record(area, "a tap on Settings does nothing while the What's-new card is open", settingsBtn && settingsBtn.blocked && stillTitle, JSON.stringify({ settingsBtn, stillTitle }));
-      for (let i = 0; i < 7; i++) await page.click('#title .version-label');
-      const tester = await page.evaluate(() => localStorage.getItem('overdue.tester.v1'));
-      record(area, "version line stays visible and tappable with the What's-new card open (7 taps = tester mode)", hit && tester === '{"on":true}', JSON.stringify({ hit, tester }));
-      for (let i = 0; i < 7; i++) await page.click('#title .version-label');
-      record(area, "What's new card shows for a returning save, on screen, 2-3 lines", !vis.hidden && /New in 1\.32: noise/.test(vis.text) && /The library hears you\. Kills make noise/.test(vis.text) && vis.inView && vis.items >= 1 && vis.items <= 3, JSON.stringify({ ...vis, text: vis.text.slice(0, 60) }));
-      await page.click('#btnWnOk'); await page.waitForTimeout(200);
-      record(area, "What's new card closes with its one button", await page.evaluate(() => document.getElementById('whatsNew').hidden));
-      await page.reload(); await page.waitForTimeout(1100);
-      record(area, "What's new card never shows twice", await page.evaluate(() => document.getElementById('whatsNew').hidden && __overdue.tipsSeen().includes('whatsnew-1.32.0')));
+      await page.goto(URL0); await page.waitForFunction(() => window.__overdue);
+      record(area, "a returning save gets no What's-new card", await page.evaluate(() => !document.getElementById('whatsNew')));
       // NEW badges on the first offer; this player has not been stamped as fresh, so the badges are still pending
       await page.evaluate(() => { localStorage.setItem('overdue.tips.v1', '{"seen":["a2hs-off","whatsnew-1.32.0","perk-stack"]}'); }); await page.reload(); await page.waitForTimeout(700);
       await page.evaluate(() => { __overdue.startRun('endless'); __overdue.game.banished.add('leakypen'); __overdue.game.banished.add('librarycat'); __overdue.showUpgrades(); __overdue.showCards(['leakypen', 'footnotes', 'librarycat']); }); await page.waitForTimeout(900);
@@ -2344,7 +2327,7 @@ async function newPerksFlow(name, opts) {
     // fresh install: nothing shown, everything stamped
     { const { ctx, page, errors } = await mk(false);
       await page.goto(URL0); await page.waitForTimeout(1100);
-      record(area, "What's new card never shows on a fresh install", await page.evaluate(() => document.getElementById('whatsNew').hidden && __overdue.tipsSeen().includes('whatsnew-1.32.0') && __overdue.tipsSeen().includes('badge-leakypen')));
+      record(area, 'a fresh install is stamped as having seen the new perks', await page.evaluate(() => __overdue.tipsSeen().includes('whatsnew-1.32.0') && __overdue.tipsSeen().includes('badge-leakypen')));
       await page.evaluate(() => { __overdue.startRun('endless'); __overdue.showCards(['leakypen', 'footnotes', 'librarycat']); }); await page.waitForTimeout(500);
       record(area, 'a brand-new player sees no NEW badge on new perks', await page.evaluate(() => document.querySelectorAll('#cards .card').length === 3 && !document.querySelector('#cards .card.new')));
       await ctx.close(); }
