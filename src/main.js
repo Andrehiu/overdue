@@ -45,6 +45,7 @@ import { duelRoom } from './mechanic-duel.js';
 import './boss-pen.js';
 import { vineRoom } from './mechanic-vines.js';
 import { gearRoom } from './mechanic-gears.js';
+import { inkRoom } from './mechanic-ink.js';
 import './boss-grandfather.js';
 import { tideState } from './mechanic-noise-tide.js';
 import { inkEscape } from './boss-inkmaw.js';
@@ -1144,8 +1145,9 @@ function updatePlayer(dt) {
   p.x += p.vx * dt; p.y += p.vy * dt;
   // Against shelves and walls the player is a little slimmer than against enemies (9 vs 11 px),
   // and slides around a shelf corner they only clip by a few px instead of snagging on it.
-  if (p.dashT <= 0) for (const rect of wallRects()) cornerAssist(p, { x: px, y: py }, PLAYER_WALL_R, rect, 8, 3);
-  collideWorld(p, PLAYER_WALL_R);
+  const walls = mech.playerWalls?.(p, px, py) || wallRects();   // The Unwritten: a DASH crosses holes
+  if (p.dashT <= 0) for (const rect of walls) cornerAssist(p, { x: px, y: py }, PLAYER_WALL_R, rect, 8, 3);
+  collideWorld(p, PLAYER_WALL_R, walls);
   stepCourier(courier, dt, { x: p.x, y: p.y, vx: p.vx, vy: p.vy, aim: p.aim, moving: mv.x !== 0 || mv.y !== 0 }, settings.motion);
   for (let i = p.trail.length - 1; i >= 0; i--) if ((p.trail[i].life -= dt) <= 0) p.trail.splice(i, 1);
 
@@ -1896,6 +1898,7 @@ if (DEBUG) {
 
     get vineRoom() { return vineRoom(); },   // book 5: the vines (balance bot, QA)
     get gearRoom() { return gearRoom(); },   // book 6: the gears
+    get inkRoom() { return inkRoom(); },   // book 7: the drawn floor
     get duel() { return duelRoom(); },   // book 4: the duel and the monsters (balance bot, QA)
     get quietRoom() { return quietRoom(); },   // book 3: The Quiet One and the floor monsters (balance bot, QA)
     noiseTide: tideState, inkEscape, useMechanic: (hooks) => { addMechanic('qa', hooks); qaMechanic = 'qa'; }, setTide: (t) => { game.tideT = t; game.tidePh = tidePhase(t).phase; },   // QA: jump to a point of the tide cycle (v1.30.0)
