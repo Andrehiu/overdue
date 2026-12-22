@@ -58,7 +58,7 @@ export function makeScene(cv, o) {
     stepCourier(a.m, dt, { x: a.x, y: a.y, vx: (a.x - px) / dt, vy: (a.y - py) / dt, aim: a.aim, moving: o.roam > 0 }, o.motion);
     if ((a.fire -= dt) <= 0) {
       a.fire = B === 'trilogy' ? 0.5 : B === 'spinebreaker' ? 0.42 : 0.3; a.throws++; courierEvent(a.m, 'throw', {}, o.motion); const set = { n: 0 };
-      for (const off of B === 'trilogy' ? [-0.12, 0, 0.12].slice(0, 3) : [0]) { const an = a.aim + off, b = { x: a.x + Math.cos(an) * 16, y: a.y + Math.sin(an) * 16, a: an, life: B === 'spinebreaker' ? 0.42 : 1, t: 0, hit: new Set(), set }; b.pts = [b.x, b.y]; a.books.push(b); }
+      for (const off of B === 'trilogy' ? [-1, 0, 1] : [0]) { const an = a.aim + off * (a.throws % 3 ? 0 : 0.14), lane = off * (a.throws % 3 ? 9 : 0), b = { x: a.x + Math.cos(an) * 16 - Math.sin(an) * lane, y: a.y + Math.sin(an) * 16 + Math.cos(an) * lane, a: an, life: B === 'spinebreaker' ? 0.42 : 1, t: 0, hit: new Set(), set }; b.pts = [b.x, b.y]; a.books.push(b); }
     }
     for (const e of a.foes) {
       e.t += dt; e.flash -= dt; e.split += dt; if (e.gone > 0 && (e.gone -= dt) <= 0) e.gone = 0; if ((e.atkT -= dt) < 0) e.atkT = 2.2; if (e.elite && (e.shootT -= dt) < 0) e.shootT = 1.8;

@@ -161,11 +161,11 @@ export const LOOKS2 = {};
 {
   const C = { paper: '#f1fbf8', fold: '#8fdcd6', deep: '#3f9d97', pale: '#d6fffa', stain: '#3b625f', stainLit: '#6f9a95' };
   /** A folded paper bird from above, beak to +x. f = 0 wings out, 1 half way, 2 folded back (perched). */
-  const WING = [[[7, 1], [3, 11], [-5, 19.5], [-7, 9], [-9, 1]], [[6, 1], [-2, 10], [-13, 15.5], [-10, 7], [-9, 1]], [[5, 1], [0, 7.4], [-9, 8.6], [-17, 5], [-10, 1]]];
+  const WING = [[[9, 1], [7, 10], [-3, 22], [-4, 12], [-5, 1]], [[8, 1], [3, 10], [-10, 19.5], [-7, 9], [-6, 1]], [[5, 1], [0, 7.4], [-9, 8.6], [-17, 5], [-10, 1]]];
   const bird = (g, f, z = 1) => {
     g.save(); g.scale(z, z);
     tPoly(g, [[-6, -2.4], [-19, -6], [-15.5, 0], [-19, 6], [-6, 2.4]], C.fold, MID, 4 / z);
-    for (const s of [-1, 1]) { const w = WING[f].map(([x, y]) => [x, y * s]); tPoly(g, w, C.paper, MID, 4 / z); poly(g, [w[1], w[2], w[3], w[4]]); g.fillStyle = C.fold; g.fill(); stroke(g, [w[1], w[3]], C.deep, 1); }
+    for (const s of [-1, 1]) { const w = WING[f].map(([x, y]) => [x, y * s]); tPoly(g, w, C.paper, MID, 4 / z); poly(g, [w[2], w[3], w[4]]); g.fillStyle = C.fold; g.fill(); }
     tPoly(g, [[13, -2], [20.5, 0], [13, 2]], BRASS, MID, 3.4 / z); tPoly(g, [[-9, 0], [0, -4], [9, -4.6], [15, 0], [9, 4.6], [0, 4]], C.paper, MID, 3.6 / z);
     stroke(g, [[-7, 0], [5, 0]], C.deep, 1.2); for (const s of [-1, 1]) fillEll(g, 9.6, s * 2.2, 1.2, 1.2, INK); g.restore();
   };
@@ -174,9 +174,9 @@ export const LOOKS2 = {};
   };
   LOOKS2.dewey = {
     col: C, life: 0.5,
-    book: { half: 29, back: 6, band: 22, frames: 3, draw(g, level, f) { bird(g, f, 1); for (let i = 1; i < level; i++) { g.save(); g.translate(-25, i === 1 ? -9 : 9); bird(g, (f + i) % 3, 0.42); g.restore(); } } },
-    hits: { bird: [2, (g, v) => bird(g, v * 2, 1.15), 26] },
-    glints: { bird: [2, (g, v) => { g.strokeStyle = C.pale; g.lineWidth = 1.7; const [wx, wy] = v ? [-15, 17] : [-5, 21.5]; g.beginPath(); g.moveTo(-9, 0); g.lineTo(wx, -wy); g.lineTo(21, 0); g.lineTo(wx, wy); g.closePath(); g.stroke(); }] },
+    book: { half: 29, back: 5, band: 25, frames: 2, draw(g, level, f) { bird(g, f, 1); for (let i = 1; i < level; i++) { g.save(); g.translate(-23, i === 1 ? -11 : 11); bird(g, (f + i) % 2, 0.42); g.restore(); } } },
+    hits: { bird: [2, (g, v) => bird(g, v, 1.05), 27] },
+    glints: { bird: [2, (g, v) => { g.strokeStyle = C.pale; g.lineWidth = 1.7; const [wx, wy] = v ? [-12, 21.5] : [-4, 24.5]; g.beginPath(); g.moveTo(-9, 0); g.lineTo(wx, -wy); g.lineTo(21, 0); g.lineTo(wx, wy); g.closePath(); g.stroke(); }] },
     place(put, q) { const n = q.level > 2 ? 5 : 4; for (let i = 0; i < n; i++) { const [x, y, a] = spot(q, i, n); put('bird', q.motion ? (q.k > 0.55 ? 1 : Math.floor(q.k * 14 + i) & 1) : 0, x, y, a, q.size * 0.72, q.size * 0.72, q.k < 0.88 ? q.fade / Math.max(0.01, q.k < 0.6 ? 1 : (1 - q.k) / 0.4) : q.fade); } },
     mark(g, v) { g.scale(1, 0.72); g.rotate(v ? 0.6 : -0.7); poly(g, [[9, 0], [-3, -9], [-8, 0], [-3, 9]]); g.fillStyle = C.stain; g.fill(); poly(g, [[9, 0], [-3, -9], [-3, 0]]); g.fillStyle = C.stainLit; g.fill(); },
     parts: {
@@ -188,7 +188,7 @@ export const LOOKS2 = {};
       const { pose, t, motion } = o, fly = Math.max(0, pose.armX) / 8;
       o.body(() => {
         o.at('ruff', 0, 0, 0);
-        for (const s of [-1, 1]) { const up = fly * (s > 0 ? 1 : 0.7), v = up > 0.08 ? Math.floor(t * 18 + (s > 0)) % 2 : 2, bob = motion ? Math.sin(t * 6 + s) * 0.06 : 0; o.at('bird', v, -1 + up * 24, s * (14.5 + up * 6), s * (0.2 - up * 0.2) + bob, 0.8 + up * 0.25); }
+        for (const s of [-1, 1]) { const up = fly * (s > 0 ? 1 : 0.7), v = up > 0.08 ? (Math.floor(t * 18) + (s > 0)) & 1 : 2, bob = motion ? Math.sin(t * 6 + s) * 0.06 : 0; o.at('bird', v, -1 + up * 24, s * (14.5 + up * 6), s * (0.2 - up * 0.2) + bob, 0.8 + up * 0.25); }
       });
     },
     unlock: { hit: ['bird', 0, 0.5], bit: 'bird' },
@@ -234,15 +234,12 @@ export const LOOKS2 = {};
     unlock: { hit: ['end', 0, 0], bit: 'bit', upright: true },
   };
   function ghost(g, who, thrown) {
-    const body = (c, w) => {   // one silhouette, first as a line, then filled
-      const E = (x, y, rx, ry, a = 0) => { g.beginPath(); g.ellipse(x, y, rx, ry, a, 0, TAU); if (w) g.stroke(); else g.fill(); }; g.strokeStyle = g.fillStyle = c; g.lineWidth = w || 1;
-      if (who === 'cat') { stroke(g, [[-8, 0], [-14, 3], [-19, -4]], c, 4 + (w || 0)); for (const s of [-1, 1]) { poly(g, [[5, s * 6], [3, s * 15], [-4, s * 5]]); g.fillStyle = c; if (w) { g.lineWidth = w; g.stroke(); } else g.fill(); } g.fillStyle = c; g.lineWidth = w || 1; }
-      if (who === 'courier') E(-13, 0, 7, 7); if (who === 'janitor') E(-14.5, 0, 9, 9);
-      E(0, 0, 9.6, who === 'cat' ? 11.4 : 13.6); E(thrown ? 14 : 7, 10.6, 5, 3.6); E(5, -11, 5, 3.4); E(3, 0, 8, 8.4); if (who === 'courier') E(10.5, 0, 4, 6);
-    };
-    body(C.pale, 3.4); body(C.ghost, 0);
-    g.strokeStyle = C.deep; g.lineWidth = 1.2; g.beginPath(); g.arc(3, 0, 7.4, 0, TAU); g.stroke();
-    for (const s of [-1, 1]) fillEll(g, 6.4, s * 3.2, 1.6, 2, C.deep);
+    const E = (x, y, rx, ry) => { g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, TAU); g.lineWidth = 2.6; g.strokeStyle = C.pale; g.stroke(); g.fillStyle = C.ghost; g.fill(); }, cat = who === 'cat';   // each part with a pale rim, back to front, so the figure reads
+    if (cat) { const tail = [[-8, 0], [-13, 3], [-17, 1], [-19, -5]]; stroke(g, tail, C.pale, 7.6); stroke(g, tail, C.ghost, 5); }
+    if (who === 'courier') { g.beginPath(); g.roundRect(-20, -7.6, 13, 15.2, 3); g.lineWidth = 2.6; g.strokeStyle = C.pale; g.stroke(); g.fillStyle = C.ghost; g.fill(); }
+    E(4, -11.4, 5, 3.4); E(0, 0, 9.6, cat ? 11.4 : 13.6); E(6, 10.6, 5.4, 3.6); E(thrown ? 17 : 11, 10.8, 3, 3); if (who === 'janitor') { E(-14.5, 0, 8.6, 8.6); E(-14.5, 0, 5, 5); }
+    if (cat) for (const s of [-1, 1]) { poly(g, [[6, s * 6], [2.6, s * 15.4], [-3, s * 5]]); g.lineWidth = 2.6; g.strokeStyle = C.pale; g.stroke(); g.fillStyle = C.ghost; g.fill(); }
+    E(2.5, 0, 7.6, 8); if (who === 'courier') { E(1.5, 0, 6, 6); E(10.6, 0, 3.8, 6); } if (who === 'janitor') { E(-1, 0, 5.4, 8); for (const s of [-1, 1]) E(10.4, s * 4, 2, 4); } if (cat) for (const s of [-1, 1]) E(7, s * 4.3, 3.2, 3.2);
     if (!thrown) volume(g, 14, 10.6, 0, 9, 8);
   }
 }
@@ -251,28 +248,27 @@ export const LOOKS2 = {};
 {
   const C = { vinyl: '#39435c', groove: '#7f90b4', label: '#5fd3ff', deep: '#1f86b8', pale: '#dcf7ff', stain: '#2b4a5c', cup: '#46566f' };
   const NOTE = [
-    [[[-7, 14, 7.6, 5.6]], [[0, 13], [0, -17], [11, -10], [11, -2]]],
+    [[[-7, 14, 7.6, 5.6]], [[0, 13], [0, -17], [4, -10], [11, -7], [10, 1]]],
     [[[-13, 14, 6.8, 5], [9, 10, 6.8, 5]], [[-7, 13], [-7, -13], [15, -17], [15, 9]]],
-    [[[-5, 13, 7.6, 5.6]], [[2, 12], [2, -18]]],
   ];
   const note = (g, v, c, w, x = 0, y = 0) => { g.save(); g.translate(x, y); const [heads, stem] = NOTE[v]; stroke(g, stem, c, w); if (v === 1) stroke(g, [[-7, -9], [15, -13]], c, w + 1.4); for (const [a, b, rx, ry] of heads) fillEll(g, a, b, rx + (w - 4) / 2, ry + (w - 4) / 2, c, -0.35); g.restore(); };
   const arcs = (g, r, c, w, n = 4) => { g.strokeStyle = c; g.lineWidth = w; g.lineCap = 'round'; for (let i = 0; i < n; i++) { const a = (i / n) * TAU + 0.4; g.beginPath(); g.arc(0, 0, r, a, a + (TAU / n) * 0.62); g.stroke(); } };   // broken rings: an unbroken circle is how enemies warn
   LOOKS2.audiobook = {
     col: C, life: 0.45,
     book: { half: 17, back: 0, band: 17, frames: 1, spin: 9, draw(g, level) {
-      tEll(g, 0, 0, 12.4, 12.4, C.vinyl, MID); g.strokeStyle = C.groove; g.lineWidth = 0.9; for (const r of [6.6, 9]) { g.beginPath(); g.arc(0, 0, r, 0, TAU); g.stroke(); }
-      for (const a of [0.2, 0.2 + Math.PI]) { g.strokeStyle = C.pale; g.lineWidth = 3.4; g.lineCap = 'butt'; g.beginPath(); g.arc(0, 0, 9, a, a + 0.7); g.stroke(); }   // the shine that shows it turning
-      if (level > 1) { g.strokeStyle = C.label; g.lineWidth = level > 2 ? 2 : 1.3; g.beginPath(); g.arc(0, 0, 11.6, 0, TAU); g.stroke(); }
+      tEll(g, 0, 0, 12.4, 12.4, C.vinyl, MID); g.strokeStyle = C.groove; g.lineWidth = 0.6; for (const r of [7, 9.4]) { g.beginPath(); g.arc(0, 0, r, 0, TAU); g.stroke(); }
+      for (const a of [0.2, 0.2 + Math.PI]) { g.strokeStyle = C.pale; g.lineWidth = 3.2; g.lineCap = 'butt'; g.beginPath(); g.arc(0, 0, 8.6, a, a + 0.5); g.stroke(); }   // the shine that shows it turning
+      if (level > 1) { g.strokeStyle = C.label; g.lineWidth = level > 2 ? 1.5 : 0.9; g.beginPath(); g.arc(0, 0, 11.7, 0, TAU); g.stroke(); }
       fillEll(g, 0, 0, 5, 5, C.label); rect(g, -3.4, -0.7, 2.6, 1.4, C.deep); fillEll(g, 0, 0, 1.4, 1.4, INK);
     } },
     hits: {
       ring: [1, (g) => { arcs(g, 45, INK, 8); arcs(g, 45, C.label, 4); arcs(g, 33, INK, 6, 3); arcs(g, 33, C.deep, 2.8, 3); }],
-      note: [3, (g, v) => { note(g, v, INK, 9); note(g, v, C.pale, 4); }, 28],
+      note: [2, (g, v) => { note(g, v, INK, 9); note(g, v, C.pale, 4); }, 28],
     },
-    glints: { ring: [1, (g) => arcs(g, 45, C.label, 1.8)], note: [3, (g, v) => note(g, v, C.label, 1.6), 28] },
+    glints: { ring: [1, (g) => arcs(g, 45, C.label, 1.8)], note: [2, (g, v) => note(g, v, C.label, 1.6), 28] },
     place(put, q) {
       const u = q.motion ? 1 - (1 - q.k) ** 2 : 0.75, z = q.size * (0.35 + 0.65 * u); put('ring', 0, q.x, q.y, q.angle, z, z, q.fade);
-      const v = q.seed % 3, side = q.seed & 1 ? 1 : -1, rise = q.motion ? u * 12 : 8; put('note', v, q.x + side * 27 * q.size, q.y - (15 + rise) * q.size, side * 0.12, q.size * 0.95, q.size * 0.95, q.fade);
+      const v = q.seed & 1, side = q.seed & 2 ? 1 : -1, rise = q.motion ? u * 12 : 8; put('note', v, q.x + side * 27 * q.size, q.y - (15 + rise) * q.size, side * 0.12, q.size * 0.95, q.size * 0.95, q.fade);
     },
     mark(g, v) { g.scale(0.62, 0.5); note(g, v, C.stain, 6, 0, 2); },
     parts: {
@@ -289,5 +285,70 @@ export const LOOKS2 = {};
     under() {},
     over(o) { o.body(() => { o.head(); o.at('cups', 0, 0, 0); }); },
     unlock: { hit: ['ring', 0, 0.8], bit: 'bit', upright: true },
+  };
+}
+
+// ================================================================ Pop-up Book: opens in flight; a castle, a whale or a dragon springs up
+{
+  const C = { paper: '#fbf7e8', mint: '#7fe0b4', deep: '#2f9e78', sky: '#8fd0ff', leaf: '#cbe36a', navy: '#2d4a63', pale: '#e2fff2', stain: '#3f5a4e' };
+  // paper cut-outs, upright, standing on y = 26
+  const box = (x0, y0, x1, y1) => [[x0, y1], [x0, y0], [x1, y0], [x1, y1]];
+  const FIG = [
+    [   // castle
+      [box(-9, -26, 9, 0), C.paper], [[[-14, -25], [0, -51], [14, -25]], C.sky],
+      [[[-20, 26], [-20, -7], [-13, -7], [-13, -1], [-5, -1], [-5, -7], [5, -7], [5, -1], [13, -1], [13, -7], [20, -7], [20, 26]], C.mint],
+      [box(-36, -8, -18, 26), C.paper], [[[-41, -7], [-27, -32], [-13, -7]], C.sky], [box(18, -8, 36, 26), C.paper], [[[13, -7], [27, -32], [41, -7]], C.sky],
+    ],
+    [   // whale
+      [[[26, 4], [33, -10], [26, -27], [38, -21], [48, -30], [47, -14], [41, -4], [36, 13]], C.deep],
+      [[[-44, 6], [-42, -10], [-31, -22], [-12, -27], [8, -21], [24, -8], [34, 3], [36, 14], [22, 25], [-28, 25], [-40, 18]], C.sky],
+      [[[-43, 9], [-30, 15], [-8, 16], [6, 25], [-28, 25], [-40, 18]], C.paper],
+      [[[-22, -29], [-32, -42], [-28, -50], [-20, -40], [-12, -51], [-8, -43], [-17, -29]], C.paper],
+    ],
+    [   // dragon
+      [[[2, 2], [10, -44], [19, -31], [31, -39], [33, -23], [46, -23], [30, 6]], C.leaf],
+      [[[-45, -24], [-34, -37], [-24, -36], [-17, -48], [-13, -34], [-6, -24], [-5, -8], [6, 0], [24, -3], [37, 8], [49, -4], [46, 14], [32, 26], [-16, 26], [-25, 12], [-22, -6], [-28, -16], [-43, -15]], C.mint],
+      [[[-20, -8], [-12, -12], [-8, 2], [2, 12], [2, 26], [-14, 26], [-22, 12]], C.paper],
+    ],
+  ];
+  const DETAIL = [
+    (g) => { fillEll(g, 0, 16, 7, 10, C.navy); rect(g, -7, 16, 14, 10, C.navy); for (const x of [-27, 27]) rect(g, x - 2.4, 2, 4.8, 9, C.navy); rect(g, -2.2, -19, 4.4, 8, C.navy); },
+    (g) => { fillEll(g, -29, -4, 3, 3.4, INK); fillEll(g, -30, -5, 1, 1, '#ffffff'); stroke(g, [[-43, 7], [-31, 8], [-25, 3]], INK, 2); stroke(g, [[2, 6], [10, 12], [18, 7]], C.deep, 3); },
+    (g) => { fillEll(g, -31, -27, 2.6, 3, INK); stroke(g, [[-44, -20], [-32, -20]], INK, 1.6); for (const p of [[[10, -40], [14, 0]], [[31, -34], [22, 0]]]) stroke(g, p, C.deep, 1.8); for (const y of [2, 10, 18]) stroke(g, [[-18, y], [-4, y + 1]], C.deep, 1.6); },
+  ];
+  const BASE = [[-48, 24], [-20, 28], [0, 33], [20, 28], [48, 24], [48, 32], [20, 37], [0, 42], [-20, 37], [-48, 32]];
+  const page = (g, s, w, h) => { tPoly(g, [[-9, 0], [-9 - h, s * w], [8 - h * 0.3, s * w], [9, 0]], C.paper, MID, 4.2); stroke(g, [[-7 - h * 0.6, s * w * 0.66], [5 - h * 0.2, s * w * 0.66]], C.mint, 1.6); };
+  LOOKS2.popup = {
+    col: C, life: 0.62,
+    /** The book opens during its first 0.16 s in the air. */
+    book: { half: 24, back: 0, band: 21, frames: 3, frame: (s, motion) => (s.age === undefined || !motion ? 2 : s.age < 0.07 ? 0 : s.age < 0.16 ? 1 : 2), draw(g, level, f) {
+      if (f === 0) { tBox(g, -9, -6, 18, 12, 1.6, C.deep, MID); rect(g, 6.6, -4.4, 1.8, 8.8, C.paper); return; }
+      const w = f === 1 ? 10 : 18; for (const s of [-1, 1]) page(g, s, w, f === 1 ? 4 : 1);
+      if (f === 2) {   // what stands up along the fold
+        for (const s of [-1, 1]) { tPoly(g, [[-6, s * 3], [-6, s * 9.5], [4, s * 6.2]], C.sky, MID, 3.6); } tPoly(g, [[-10, -4.4], [13, 0], [-10, 4.4]], C.mint, MID, 3.8);
+        if (level > 1) stroke(g, [[-6, 0], [6, 0]], C.deep, 1.5); if (level > 2) { tPoly(g, [[13, 0], [18, -3.4], [18, 3.4]], C.leaf, MID, 3); }
+      } else stroke(g, [[-9, 0], [9, 0]], C.deep, 2);
+    } },
+    hits: { fig: [3, (g, v) => {
+      g.save(); g.translate(0, 2); g.lineJoin = 'round';
+      for (const [c, w] of [[INK, 9], ['#ffffff', 5]]) { g.strokeStyle = c; g.lineWidth = w; outline(g, BASE); for (const [p] of FIG[v]) outline(g, p); }   // a white cut edge round the paper
+      tPoly(g, BASE, C.paper, undefined, 2.4); stroke(g, [[0, 34], [0, 40]], INK, 1.4); for (const [p, c] of FIG[v]) tPoly(g, p, c, undefined, 2.4); DETAIL[v](g); g.restore();
+    }] },
+    glints: { fig: [3, (g, v) => { g.translate(0, 2); g.strokeStyle = C.mint; g.lineWidth = 6; for (const [p] of FIG[v]) outline(g, p); g.globalCompositeOperation = 'destination-out'; g.lineWidth = 2.6; for (const [p] of FIG[v]) { poly(g, p); g.fill(); g.stroke(); } }] },
+    place(put, q) {   // springs up from the floor, overshoots, folds away
+      const k = q.k, up = !q.motion ? 1 : k < 0.2 ? (k / 0.2) * 1.18 : k < 0.32 ? 1.18 - ((k - 0.2) / 0.12) * 0.18 : k > 0.8 ? 1 - (k - 0.8) * 4 : 1, z = q.size * 0.9, foot = 38 * z; put('fig', q.seed % 3, q.x, q.y + 14 + foot * (1 - up) - 14 * (1 - up), 0, z, z * Math.max(0.05, up), k > 0.8 ? q.fade * 0.8 : Math.max(q.fade, (1 - k) * 2 * q.fade));
+    },
+    mark(g, v) { g.scale(1, 0.72); for (let i = 0; i < 6; i++) { const a = i * 1.05 + v, d = 7 + rnd(i + v * 5) * 9; g.save(); g.translate(Math.cos(a) * d, Math.sin(a) * d); g.rotate(a * 2); rect(g, -2.6, -2, 5.2, 4, i % 2 ? C.stain : C.navy); g.restore(); } },
+    parts: {
+      wings: [50, false, 3, (g, L, v) => {   // folded, half open, open: pleated paper fans, swept back
+        const R = [18, 27, 36][v], a0 = [2.75, 2.2, 1.75][v], a1 = 3.02, n = 5;
+        for (const s of [-1, 1]) for (let i = n - 1; i >= 0; i--) { const a = a0 + ((a1 - a0) * i) / n, b = a0 + ((a1 - a0) * (i + 1)) / n, r = R * (1 - i * 0.09); tPoly(g, [[-2, s * 6], [-2 + Math.cos(a) * r, s * (5 + Math.sin(a) * r)], [-2 + Math.cos(b) * r * 0.9, s * (5 + Math.sin(b) * r * 0.9)]], i % 2 ? C.mint : C.paper, MID, 3.4); }
+      }],
+      crown: [18, true, 1, (g, L) => { const p = []; for (let i = 0; i < 16; i++) { const a = (i / 16) * TAU, r = i % 2 ? 8 : 13.4; p.push([Math.cos(a) * r, Math.sin(a) * r]); } toon(g, (q) => { p.forEach(([x, y], i) => (i ? q.lineTo(x, y) : q.moveTo(x, y))); q.closePath(); q.moveTo(6, 0); q.arc(0, 0, 6, 0, TAU, true); }, C.mint, { cx: 0, cy: 0, rx: 13, ry: 13 }, L, 3.8); for (let i = 1; i < 16; i += 2) { const a = ((i - 1) / 16) * TAU; fillEll(g, Math.cos(a) * 9, Math.sin(a) * 9, 1.4, 1.4, i % 4 === 1 ? C.paper : C.sky); } }],   // a folded paper crown
+      bit: [20, false, 1, (g) => { for (const s of [-1, 1]) page(g, s, 13, 2); }],
+    },
+    under(o) { const k = clamp01(o.s.streak), v = k > 0.75 ? 2 : k > 0.25 ? 1 : 0, beat = o.motion && v ? Math.sin(o.t * 11) * 0.09 : 0; o.body(() => o.at('wings', v, -3, 0, 0, 1, 1 + beat, 0.95)); },
+    over(o) { o.body(() => { o.head(); if (o.pose.capOn) o.at('crown', 0, -1 + o.pose.capX, o.pose.capY); }); },
+    unlock: { hit: ['fig', 0, 0], bit: 'bit' },
   };
 }
