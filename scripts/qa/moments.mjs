@@ -3,6 +3,7 @@ import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 
 const PERKS = ['leakypen', 'static', 'footnotes', 'bookmark', 'spinebreaker', 'plottwist', 'dewey', 'trilogy', 'audiobook', 'popup', 'librarycat', 'lastchapter'];
+const LOOP = 2000;   // ms: one loop of a card picture (src/card-loops.js)
 
 export async function captureMoments(browser, device, url, dir, name) {
   await mkdir(dir, { recursive: true });
@@ -22,9 +23,13 @@ export async function captureMoments(browser, device, url, dir, name) {
       await page.evaluate(() => { const o = window.__overdue; o.startRun('story', 1); o.showUpgrades(); });
       await page.waitForFunction(() => document.querySelectorAll('#cards .card').length >= 3);
       const list = [];
+      const frames = () => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
       for (let i = 0; i < PERKS.length; i += 3) {
         await page.evaluate((ids) => document.querySelectorAll('#cards .card').forEach((c, n) => { if (n < 3) { c.dataset.perk = ids[n]; const q = c.querySelector('canvas'); if (q) delete q.dataset.still; } }), PERKS.slice(i, i + 3));
-        await page.waitForTimeout(700);   // wait-ok: the loops run on the real clock
+        // wait until the cards have landed (mid-deal they are tilted, so their boxes overlap), then for a frame drawn for these perks
+        await page.waitForFunction(() => document.getAnimations().every((a) => a.animationName !== 'deal' || a.playState === 'finished'));
+        await frames();
+        await page.waitForFunction(() => [...document.querySelectorAll('#cards .card')].slice(0, 3).every((c) => { const q = c.querySelector('canvas'); return q && q.getContext('2d').getImageData(0, 0, q.width, q.height).data.some((v, k) => k % 4 === 3 && v > 0); }), null, { timeout: LOOP }).catch(() => {});   // not drawn: read() says so
         const read = () => page.evaluate(() => [...document.querySelectorAll('#cards .card')].slice(0, 3).map((c) => {
           const q = c.querySelector('canvas'), box = q?.getBoundingClientRect(), card = c.getBoundingClientRect(), wide = !!q?.dataset.wide;
           // the wide window covers no text and stays inside the card; the small fallback stays above the card's name
@@ -34,7 +39,9 @@ export async function captureMoments(browser, device, url, dir, name) {
         }));
         const a = await read();
         await page.screenshot({ path: join(dir, `${name}-cards-${motion ? '' : 'still-'}${i / 3 + 1}.png`) });
-        await page.waitForTimeout(450);   // wait-ok: a later frame of the same loop
+        // moving: a different picture within one whole loop. Still: nothing may change over a while.
+        if (motion) await page.waitForFunction((pics) => [...document.querySelectorAll('#cards .card')].slice(0, 3).every((c, n) => c.querySelector('canvas')?.toDataURL() !== pics[n]), a.map((c) => c.pic), { timeout: LOOP }).catch(() => {});   // not moved: read() says so
+        else { await page.waitForTimeout(450); await frames(); }   // wait-ok: a still picture stays still
         const b = await read();
         list.push(...a.map((c, n) => ({ ...c, moved: c.pic !== b[n].pic, pic: undefined })));
       }
