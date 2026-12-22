@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-22T19:00:32Z",
- "headline": "Stages 1 to 6 are done and in the preview. Stages 7 to 13 are being built. Nothing new is live for players.",
+ "updated": "2026-12-22T19:33:40Z",
+ "headline": "Stages 1 to 6 are done and in the preview. Stages 7 to 15 are being built. Nothing new is live for players.",
  "stages": [
   {
    "id": "s01",
@@ -86,13 +86,13 @@
    "id": "s14",
    "n": 14,
    "title": "The Clockwork Archive, first half",
-   "status": "later"
+   "status": "building"
   },
   {
    "id": "s15",
    "n": 15,
    "title": "The Clockwork Archive, second half",
-   "status": "later"
+   "status": "building"
   },
   {
    "id": "s16",
@@ -159,7 +159,7 @@
    "name": "The Clockwork Archive",
    "art": "done",
    "rules": "done",
-   "game": "later",
+   "game": "building",
    "link": "https://claude.ai/artifact/3BAsEZjcNfkvuZnuhdUnre"
   },
   {
@@ -174,47 +174,47 @@
  ],
  "sessions": [
   {
-   "order": 1,
-   "task": "Stage 4 follow-up: Codex pages",
-   "latest": "Codex pages built, last checks",
-   "note": "Has until 03:50",
-   "id": "w1"
-  },
-  {
    "id": "w4",
-   "order": 2,
+   "order": 1,
    "task": "Stage 11: slow moments that show the shooting art",
    "latest": "Just started",
    "note": "Has until 05:10"
   },
   {
    "id": "w5",
-   "order": 3,
+   "order": 2,
    "task": "Stages 7 and 8: The Horror",
-   "latest": "All chapters and the boss play, balancing",
+   "latest": "Balancing",
    "note": "Has until 05:05"
   },
   {
    "id": "w6",
-   "order": 4,
+   "order": 3,
    "task": "Stages 9 and 10: The Western",
-   "latest": "The duel and the boss work",
+   "latest": "All chapters and the boss play, balancing",
    "note": "Has until 07:00"
   },
   {
    "id": "w7",
-   "order": 5,
+   "order": 4,
    "task": "Stages 12 and 13: The Conservatory",
-   "latest": "Just started",
+   "latest": "Vines and four chapters work",
    "note": "Has until 07:30"
+  },
+  {
+   "id": "w8",
+   "order": 5,
+   "task": "Stages 14 and 15: The Clockwork Archive",
+   "latest": "Just started",
+   "note": "Has until 08:10"
   }
  ],
  "next": [
   {
    "id": "n5",
    "order": 1,
-   "title": "Stages 14 to 17",
-   "detail": "The Clockwork Archive and The Unwritten."
+   "title": "Stages 16 and 17: The Unwritten",
+   "detail": "The last book, with The Ghostwriter."
   },
   {
    "id": "n6",
