@@ -17,6 +17,10 @@ import * as KE from '../../src/clockwork-enemies.js';
 import * as G from '../../src/gears.js';
 import * as KA from '../../src/art/clockwork.js';
 import * as KF from '../../src/fit/clockwork.js';
+import * as QO from '../../src/quiet-one.js';
+import * as HE from '../../src/horror-enemies.js';
+import * as HA from '../../src/art/horror.js';
+import * as HF from '../../src/fit/horror.js';
 
 const IN_BROWSER = typeof window !== 'undefined', CELL = 30, DT = 1 / 60, REACT = 0.45;
 
@@ -157,6 +161,34 @@ BOOKS.clockwork = {
   shots: [
     ['tick crouches', 0, foe('tick', 'warn', 0.55)], ['tick on the back', 0, (s) => s.R.foes.some((f) => f.m.state === 'ride' && f.m.count === 3), (s) => { const m = s.R.foes.find((f) => f.kind === 'tick' && f.hp > 0)?.m, p = s.R.player; if (m) Object.assign(m, { state: 'jump', t: 0, dur: 0.35, x: p.x + 8, y: p.y, tx: p.x, ty: p.y }); }], ['shark warns', 0, foe('shark', 'warn', 0.55)], ['crab types', 0, foe('crab', 'type', 0.8)], ['ding', 0, foe('crab', 'ding', 0.4)], ['cuckoo warns', 0, foe('cuckoo', 'warn', 0.5)], ['gears about to turn', 0, (s) => s.gs.state === 'warn' && s.gs.k > 0.2],
     ['pendulum warning', 1, bossIs('point', 0.6)], ['pendulum', 1, bossIs('sweep', 0.4)], ['chime warning', 1, bossIs('warnChime', 0.6)], ['chime', 1, bossIs('chime', 0.4)], ['stopped', 1, bossIs('stopped', 0.3)], ['weights warning', 1, bossIs('warnWeights', 0.6)], ['weights falling', 1, bossIs('warnWeights', 0.93)],
+  ],
+};
+
+const toArm = (s) => { const f = s.R.foes.find((q) => q.kind === 'arm'); s.R.holdFire = true; s.R.books.length = 0; f.hp = 9; Object.assign(f.m, { state: 'hidden', cd: 0, t: 0 }); s.R.player.x = f.m.x + f.m.dx * 70; s.R.player.y = f.m.y + f.m.dy * 70; };
+const toQuiet = (s) => { const P = s.R.player; s.R.holdFire = true; s.R.books.length = 0; P.x = s.R.W / 2; P.y = s.R.H / 2; Object.assign(s.q, { x: P.x + 80, y: P.y - 10, state: 'hunt', t: 0 }); };
+BOOKS.horror = {
+  name: '3 The Horror', rooms: [0],
+  make(n, go) {
+    const seed = 31 + go * 10, R = new Room(seed, 'scatter', HA.HORROR_THEME, { hue: HA.HORROR_WING.floorHue }), P = R.player, path = QO.makePath(R.solid, R.cols, R.rows, CELL), sounds = [], lf = R.lamps.map(() => ({})), one = figure(), env = { W: R.W, H: R.H, player: P, playerSpeed: 200, noise: 0.5, path, free: path.free, lamps: R.lamps.map(([x, y]) => ({ x, y })), doors: R.doors, bookHits: [] };
+    const q = QO.newQuietOne(seed, env), H = { squeaker: [HE.squeakerStep, HF.fitSqueaker, HA.drawSqueaker, HA.drawSqueakerTell], arm: [HE.longArmStep, HF.fitLongArm, HA.drawLongArm, HA.drawArmTell], whisper: [HE.whispererStep, HF.fitWhisperer, HA.drawWhisperer, HA.drawWhisperTell] }; let stepT = 0;
+    const put = (kind, m, hp) => R.add(m, { kind, step: H[kind][0], fit: H[kind][1], draw: H[kind][2], tell: H[kind][3] }, hp);
+    for (let i = 0; i < 4; i++) { const a = R.spot(120, 12); put('squeaker', HE.newSqueaker(a.x, a.y), 99); } for (let i = 0; i < 2; i++) { const a = R.spot(200); put('whisper', HE.newWhisperer(a.x, a.y, i + seed), 9); } const gaps = HE.longArmSpots(R.solid, R.cols, R.rows, CELL); for (let i = 0; i < 4 && gaps.length; i++) { const g = gaps[R.rng.int(0, gaps.length - 1)]; put('arm', HE.newLongArm(g.x, g.y, g.dx, g.dy), 7); }
+    const danger = (p) => (q.state === 'reach' && q.t > REACT && QO.inWedge(q, q.facing, p, 1.1)) || R.foes.some(({ kind, m }) => kind === 'arm' && (m.state === 'warn' ? m.t > REACT : m.state === 'grab') && HE.inGrab(m, p, 1.1));
+    return {
+      R, q, step(dt) {
+        const T = R.foes.filter((f) => f.hp > 0 && f.kind !== 'squeaker' && (f.kind !== 'arm' || HE.longArmHittable(f.m))).map((f) => ({ x: f.m.x + (f.m.dx || 0) * 10, y: f.m.y + (f.m.dy || 0) * 10, r: f.m.r, take: () => { f.hp--; f.wince = 0; f.struck = true; } })); sounds.length = 0; env.bookHits.length = 0; const thrown = R.books.length;
+        R.play(dt, T, danger, (b, x, y) => { if (Math.hypot(x - q.x, y - q.y) < q.r + 6) { env.bookHits.push({ dx: b.vx, dy: b.vy }); b.gone = true; } });
+        if ((stepT -= dt) <= 0 && Math.hypot(P.vx, P.vy) > 20) { stepT = 0.3; sounds.push({ x: P.x, y: P.y, kind: 'step' }); } if (R.books.length > thrown) sounds.push({ x: P.x, y: P.y, kind: 'throw' });
+        for (const f of R.foes) { for (const e of f.step(f.m, dt, { W: R.W, H: R.H, player: P, hit: f.struck, defeated: f.hp <= 0 })) { if (e.type === 'sound') sounds.push(e); if (e.type === 'hit') R.hit(f.kind); } f.struck = false; f.wince += dt; f.m.flash = f.wince < 0.09; f.fit(f.m, f.fig, P); }
+        env.sounds = sounds; for (const e of QO.step(q, dt, env)) if (e.type === 'hit' && e.target === 'player') R.hit('quiet'); HF.fitQuiet(q, one, P); env.lamps.forEach((l, i) => HF.fitFlicker(q, l, lf[i]));
+      },
+      figures(ctx, env2) { R.drawFigures(ctx, env2, 'draw'); HA.drawQuietOne(ctx, one, env2); },
+      tells(ctx, env2) { for (const p of q.prints) HA.drawFootprint(ctx, p, env2); for (const l of lf) HA.drawLampFlicker(ctx, l, env2); R.drawFigures(ctx, env2, 'tell'); HA.drawQuietTell(ctx, one, env2); },
+    };
+  },
+  shots: [
+    ['the quiet one hunts', 0, (s) => s.q.state === 'hunt' && s.q.t > 0.8], ['squeaker squeals', 0, foe('squeaker', 'squeal', 0.2)], ['whisperer shouts', 0, foe('whisper', 'shout', 0.2)], ['driven off', 0, (s) => s.q.state === 'driven' && s.q.k > 0.3],
+    ['it reaches', 0, (s) => s.q.state === 'reach' && s.q.k > 0.5, toQuiet], ['it strikes', 0, (s) => s.q.state === 'strike' && s.q.k > 0.1, toQuiet], ['long arm warns', 0, foe('arm', 'warn', 0.3), toArm], ['long arm grabs', 0, foe('arm', 'grab', 0.2), toArm],
   ],
 };
 

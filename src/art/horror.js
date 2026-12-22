@@ -11,9 +11,9 @@
 //
 // | draw                | default r | size at that r (w x h)  | states the game must supply
 // | drawQuietOne        | 16        | 34 x 100, feet at y+14  | QUIET_STATES: wander listen notice hunt reach strike lost rush driven (k: reach = warning, strike = the blow)
-// | drawQuietTell       |           | wedge 74 px, 0.6 rad  | also drawSqueakerTell, drawArmTell, drawWhisperTell, drawMortTell (Mort: e.range = attack reach in px, default 150)
+// | drawQuietTell       |           | e.len 74, e.half 0.6 rad, e.grow, e.touch | also drawSqueakerTell, drawArmTell, drawWhisperTell, drawMortTell (Mort: e.range = attack reach in px, default 150)
 // | drawSqueaker        | 10        | 30 x 30                 | SQUEAKER_STATES: idle warn squeal wound broken
-// | drawLongArm         | 11        | gap 34, arm = e.reach   | ARM_STATES: hidden warn grab hit defeated. x, y = the gap on the shelf edge · facing = out of the shelf · reach = arm length in px (default 90)
+// | drawLongArm         | 11        | gap 34, arm = e.reach   | ARM_STATES: hidden warn grab hit defeated. x, y = the gap on the shelf edge · facing = out of the shelf · reach = arm length in px (default 90) · e.from, e.past, e.half, e.grow = the strip
 // | drawWhisperer       | 14        | 30..56 wide             | WHISPER_STATES: idle fill1 fill2 fill3 shout hit defeated
 // | drawMort            | 34        | 96 x 108                | MORT_STATES: idle warnQuill warnCape warnPages quill cape pages untouched scared hit defeated
 // | drawFootprint       | -         | 8 x 15                  | f = { x, y, angle, side: 1|-1, k: age 0..1 }. Drop one every ~26 px walked, alternate side, life 5 s, none under the figure itself. AFTER renderLights()
@@ -96,8 +96,19 @@ const arcs = (col, n = 2) => spr(`hr|arc|${col}|${n}`, 26, (g) => {
   for (const [w, c] of [[6, INK], [3, col]]) for (let i = 0; i < n; i++) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(-10, 0, 13 + i * 8, -0.65, 0.65); g.stroke(); }
 });
 
-/** Sound going out: danger arcs on both sides of (x, y), `d` px away. */
-function sides(ctx, x, y, d, scale, k) { for (const a of [0, Math.PI]) { ctx.save(); ctx.translate(x + Math.cos(a) * d * k, y); ctx.rotate(a); put(ctx, arcs(SIGN.danger), 0, 0, scale); ctx.restore(); } }
+/** Danger areas leave a clear round window over env.look (the player), so whoever stands in one is never tinted or lined over. */
+const CLEAR = 27;
+function spare(ctx, env, fn) { const p = env.look; if (!p) { fn(); return; } ctx.save(); ctx.beginPath(); ctx.rect(p.x - 3000, p.y - 3000, 6000, 6000); ctx.moveTo(p.x + CLEAR, p.y); ctx.arc(p.x, p.y, CLEAR, 0, TAU); ctx.clip('evenodd'); fn(); ctx.restore(); }
+/** A danger area: faint, with a stronger part that grows to full as the blow comes. path(k) adds the shape at size k. */
+function area(ctx, path, k) {
+  ctx.fillStyle = 'rgba(255,77,94,0.17)'; ctx.beginPath(); path(1); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.stroke(); ctx.strokeStyle = SIGN.danger; ctx.lineWidth = 2.6; ctx.stroke();
+  if (k > 0.02) { ctx.fillStyle = 'rgba(255,77,94,0.34)'; ctx.beginPath(); path(k); ctx.fill(); }
+}
+/** The last tenth of a warning, 0..1: the arm shoots out in it, so it arrives on the hit. */
+const LEAD = 0.9, shoot = (k) => clamp01((k - LEAD) / (1 - LEAD));
+
+/** Sound going out: pale arcs (a sound calls, it does not hurt) on both sides of (x, y), `d` px away. */
+function sides(ctx, x, y, d, scale, k) { for (const a of [0, Math.PI]) { ctx.save(); ctx.translate(x + Math.cos(a) * d * k, y); ctx.rotate(a); put(ctx, arcs(SIGN.hush), 0, 0, scale); ctx.restore(); } }
 
 // ======================================================================
 // The Quiet One: a former librarian in your old uniform, faded. No mouth. Sleeves too short for the arms.
@@ -199,7 +210,7 @@ function quietPose(e, env) {
   let foot = 0, shift = 0, reach = 1;
   if (env.motion) {
     const from = e.prev && QP[e.prev];
-    if (from && t < 0.16) { const k = ease(t / 0.16); for (let i = 0; i < 13; i++) if (typeof p[i] === 'number') p[i] = mix(from[i], p[i], k); }
+    if (from && t < 0.16 && s !== 'strike') { const k = ease(t / 0.16); for (let i = 0; i < 13; i++) if (typeof p[i] === 'number') p[i] = mix(from[i], p[i], k); }
     const w = Math.sin(time * 2.4);
     switch (s) {
       case 'wander': p[0] += w * 0.025; p[5] += w * 0.1; p[6] += w * 0.16; p[8] -= w * 0.1; p[9] -= w * 0.16; foot = w * 3.5; p[3] += Math.abs(w) * -1;
@@ -208,7 +219,7 @@ function quietPose(e, env) {
       case 'listen': p[4] += Math.sin(t * 1.6) * 0.06; break;
       case 'notice': p[1] += 0.06 * Math.exp(-t * 7); break;
       case 'hunt': { const h = Math.sin(time * 11); foot = h * 6; p[5] += h * 0.12; p[8] -= h * 0.12; p[3] += Math.abs(h) * -1.6; break; }
-      case 'reach': shift = Math.sin(t * 46) * 0.9 * clamp01(e.k ?? t * 2); break;
+      case 'reach': { const k = clamp01(e.k ?? t * 2), q = shoot(k), to = QP.strike; shift = Math.sin(t * 46) * 0.9 * k; if (q) for (let i = 0; i < 13; i++) if (typeof p[i] === 'number') p[i] = mix(p[i], to[i], q); break; }
       case 'strike': { const k = clamp01(e.k ?? t * 5); reach = 1 + 0.25 * Math.sin(k * Math.PI); p[0] += 0.08 * Math.sin(k * Math.PI); break; }
       case 'lost': p[4] = Math.sin(t * 2.6) * 0.24; p[5] += Math.sin(t * 2.6) * 0.08; break;
       case 'rush': { const h = Math.sin(time * 9); foot = h * 5; p[3] += Math.abs(h) * -1; break; }
@@ -255,9 +266,15 @@ export function drawQuietOne(ctx, e, env) {
   quietArm(ctx, 7, -40, P.sF, P.eF, P.hF, d, fl, P.reach);
   ctx.restore();
 }
-/** Over the dark layer: the eyes, and one sign per state. This is how a player with the sound off keeps track. */
+/** The blow: a fan `half` rad to each side, `grow` px past its edges, out to R + grow, and all round within `touch` px. */
+function wedge(ctx, R, half, grow, touch, u) {
+  const r1 = mix(touch, R + grow, u), a = half + Math.asin(Math.min(1, grow / touch)), b = half + Math.asin(Math.min(1, grow / r1));
+  ctx.arc(0, 0, r1, -b, b); ctx.arc(0, 0, touch, a, TAU - a); ctx.closePath();
+}
+/** Over the dark layer: the eyes, and one sign per state. This is how a player with the sound off keeps track. e.len (74), e.half (0.6), e.grow (0), e.touch (18): the blow, see wedge(). */
 export function drawQuietTell(ctx, e, env) {
   const d = dirOf(e), P = quietPose(e, env), s = (e.r || 16) / 16, t = e.t || 0, m = env.motion;
+  spare(ctx, env, () => {
   ctx.save(); quietFrame(ctx, e, P, d);
   ctx.globalAlpha = DIM_LIFT; if (Math.abs(P.sB) > 0.4) handAgain(ctx, -7, P.sB, P.eB, P.hB, d, P.reach);
   ctx.save(); if (P.skew) ctx.transform(1, 0, -P.skew, 1, P.skew * -30, 0); ctx.globalAlpha = 0.7; put(ctx, qRim('coat', d), 0, -13); ctx.restore();
@@ -265,7 +282,7 @@ export function drawQuietTell(ctx, e, env) {
   handAgain(ctx, 7, P.sF, P.eF, P.hF, d, P.reach);
   ctx.translate(P.hx, -44 + P.hy); ctx.rotate(P.tilt);
   ctx.globalAlpha = P.face === 'half' ? 0.9 : 1; put(ctx, qGlow(P.face)); quietPupils(ctx, e, env, P, d);
-  ctx.restore(); ctx.globalAlpha = 1;
+  ctx.restore(); ctx.globalAlpha = 1; });
   const top = e.y - 104 * s, pop = m ? 1 + 0.5 * Math.exp(-t * 9) : 1;
   if (P.s === 'notice') put(ctx, glyph('!', SIGN.danger), e.x, top - 22 * s, 1.25 * pop * s);
   else if (P.s === 'lost') put(ctx, glyph('?', SIGN.eye), e.x + (m ? Math.sin(t * 3) * 2 : 0), top - 2 * s, pop * s);
@@ -273,15 +290,13 @@ export function drawQuietTell(ctx, e, env) {
     const k = m ? (env.time * 1.3) % 1 : 0.4, a = P.s === 'rush' ? e.facing || 0 : (d > 0 ? -0.5 : Math.PI + 0.5), dist = (P.s === 'rush' ? 50 : 50 - k * 12) * s;
     ctx.save(); ctx.translate(e.x + Math.cos(a) * dist, e.y - 66 * s + Math.sin(a) * dist); ctx.rotate(P.s === 'rush' ? a : a + Math.PI); if (P.s === 'listen') ctx.globalAlpha = m ? Math.sin(k * Math.PI) : 0.9; put(ctx, arcs(SIGN.hush), 0, 0, s * 0.9); ctx.restore();
   } else if (P.s === 'reach') {   // strike warning: a wedge on the floor that fills as the blow comes
-    const k = clamp01(e.k ?? t * 2), a = e.facing || 0, R = 74 * s, r0 = 18 * s;
-    ctx.save(); ctx.translate(e.x, e.y); ctx.rotate(a);
-    for (const [r, al] of [[R - r0, 0.16], [(R - r0) * k, 0.3]]) { ctx.fillStyle = `rgba(255,77,94,${al})`; ctx.beginPath(); ctx.arc(0, 0, r0 + r, -0.6, 0.6); ctx.arc(0, 0, r0, 0.6, -0.6, true); ctx.closePath(); ctx.fill(); }
-    ctx.strokeStyle = SIGN.danger; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, R, -0.6, 0.6); ctx.stroke(); ctx.restore();
+    const k = clamp01(e.k ?? t * 2);
+    spare(ctx, env, () => { ctx.save(); ctx.translate(e.x, e.y); ctx.rotate(e.facing || 0); area(ctx, (u) => wedge(ctx, e.len ?? 74 * s, e.half ?? 0.6, e.grow ?? 0, e.touch ?? 18 * s, u), k); ctx.restore(); });
     put(ctx, glyph('!', SIGN.danger), e.x - 9 * s, top - 14 * s, s); put(ctx, glyph('!', SIGN.danger), e.x + 9 * s, top - 14 * s, s);
   } else if (P.s === 'strike') {
     const k = clamp01(e.k ?? t * 5), a = e.facing || 0;
     ctx.save(); ctx.translate(e.x, e.y); ctx.rotate(a); ctx.globalAlpha = 1 - k * 0.6; ctx.lineCap = 'round';
-    for (const [r, w] of [[74, 7], [62, 4], [51, 2.5]]) { ctx.strokeStyle = w > 5 ? SIGN.danger : SIGN.hush; ctx.lineWidth = w * s; ctx.beginPath(); ctx.arc(0, 0, r * s, -0.6, m ? -0.6 + 1.2 * Math.min(1, k * 1.8 + 0.15) : 0.6); ctx.stroke(); }
+    const R = (e.len ?? 74 * s) + (e.grow ?? 0), h = e.half ?? 0.6; for (const [u, w] of [[1, 7], [0.84, 4], [0.69, 2.5]]) { ctx.strokeStyle = w > 5 ? SIGN.danger : SIGN.hush; ctx.lineWidth = w * s; ctx.beginPath(); ctx.arc(0, 0, R * u, -h, h); ctx.stroke(); }   // whole at once: it has landed
     ctx.restore(); ctx.globalAlpha = 1;
   } else if (P.s === 'driven') jolt(ctx, e.x + d * 34 * s, e.y - 66 * s, d * 1.1, s);
 }
@@ -421,7 +436,7 @@ export function drawSqueakerTell(ctx, e, env) {
   if (s === 'warn') put(ctx, glyph('!', SIGN.danger), e.x, e.y - 34 * k, 0.95 * k * (env.motion ? 1 + 0.4 * Math.exp(-t * 9) : 1));
   if (s === 'squeal') {
     sides(ctx, e.x, e.y, 27 + (env.motion ? (t * 60) % 9 : 4), k, k);
-    const q = env.motion ? (t * 1.6) % 1 : 0.6; ctx.globalAlpha = 1 - q; ctx.strokeStyle = SIGN.danger; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(e.x, e.y, (20 + 60 * q) * k, 0, TAU); ctx.stroke(); ctx.globalAlpha = 1;
+    const q = env.motion ? (t * 1.6) % 1 : 0.6; ctx.globalAlpha = 1 - q; ctx.strokeStyle = SIGN.hush; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(e.x, e.y, (20 + 60 * q) * k, 0, TAU); ctx.stroke(); ctx.globalAlpha = 1;
   }
 }
 
@@ -449,8 +464,8 @@ const aLimp = (q) => sprAt(`ha|limp|${q}`, 28, 17, 2, (g) => {   // an empty sle
 /** How far out the hand is right now, 0..reach. The game can use it to place its own hitbox if it likes. */
 export function armLength(e, env) {
   const s = stateOf(e, ARM_STATES), R = e.reach || 90, t = e.t || 0, k = clamp01(e.k ?? t * 4);
-  if (s === 'warn') return 26 + (env.motion ? Math.sin(t * 40) * 1.5 : 0);
-  if (s === 'grab') return env.motion ? mix(26, R, Math.sin(Math.min(1, k * 1.25) * Math.PI / 2)) : R;
+  if (s === 'warn') return mix(26 + (env.motion ? Math.sin(t * 40) * 1.5 : 0), R, env.motion ? shoot(clamp01(e.k ?? t * 2)) : 0);
+  if (s === 'grab') return R + (env.motion ? 4 * Math.sin(k * Math.PI) : 0);
   if (s === 'hit') return R * 0.55;
   return 0;
 }
@@ -466,12 +481,12 @@ export function drawLongArm(ctx, e, env) {
   }
   ctx.restore();
 }
+/** warn and grab: the strip, e.from (4) to e.reach + e.past (18), e.half (15) to each side, and e.grow (0) px round all of it. */
 export function drawArmTell(ctx, e, env) {
-  if (e.state !== 'warn') return;
-  const k = clamp01(e.k ?? (e.t || 0) * 2), R = (e.reach || 90) + 14, w = 15 * (e.r || 11) / 11;
-  ctx.save(); ctx.translate(e.x, e.y); ctx.rotate(e.facing || 0);
-  ctx.fillStyle = 'rgba(255,77,94,0.16)'; ctx.fillRect(4, -w, R, w * 2); ctx.fillStyle = 'rgba(255,77,94,0.32)'; ctx.fillRect(4, -w, R * k, w * 2);
-  ctx.strokeStyle = SIGN.danger; ctx.lineWidth = 2.5; ctx.strokeRect(4, -w, R, w * 2); ctx.restore();
+  if (e.state !== 'warn' && e.state !== 'grab') return;
+  const k = e.state === 'grab' ? 0 : clamp01(e.k ?? (e.t || 0) * 2), R = (e.reach || 90) + 14, w = e.half ?? 15 * (e.r || 11) / 11, g = e.grow ?? 0, from = e.from ?? 4, len = (e.reach || 90) + (e.past ?? 18) - from;
+  spare(ctx, env, () => { ctx.save(); ctx.translate(e.x, e.y); ctx.rotate(e.facing || 0); area(ctx, (u) => ctx.roundRect(from - g, -w - g, len * u + g * 2, (w + g) * 2, g), k); ctx.restore(); });
+  if (e.state === 'grab') return;
   put(ctx, glyph('!', SIGN.danger), e.x + Math.cos(e.facing || 0) * (R + 20), e.y + Math.sin(e.facing || 0) * (R + 20), 1);
 }
 

@@ -106,7 +106,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/western-enemies.js` | 218 | The Western (book 4): four monsters and the boss's three attacks. Pure rules (no DOM), unit-tested in test/western-enemies.test.js. |
 | `src/art/clockwork.js` | 712 | The Clockwork Archive (book 6) art: The Grandfather, Tick, Card Shark, Qwerty Crab, Cuckoo, the turning gears, theme, cover, spine, chapters. |
 | `src/art/conservatory.js` | 844 | The Overgrown Conservatory (book 5) art: The Perennial, Snapdragon, Pollen Puff, Hedge Hog, Mantiscript, the vines, theme, cover, spine, chapters. |
-| `src/art/horror.js` | 720 | The Horror (book 3) art: The Quiet One, Squeaker, Long Arm, Whisperer, Mort Script, footprints, lamp flicker, theme, cover, spine, chapters. |
+| `src/art/horror.js` | 735 | The Horror (book 3) art: The Quiet One, Squeaker, Long Arm, Whisperer, Mort Script, footprints, lamp flicker, theme, cover, spine, chapters. |
 | `src/art/librarians-2.js` | 405 | The next two librarians (art-librarians-2): the Archivist (with traps) and the Deputy (with the small duel), and their rescue poses. |
 | `src/art/librarians.js` | 529 | Two new librarians (art-librarians-1): the Cat and the Janitor, their rescue poses, and the "Who works tonight?" screen. |
 | `src/art/looks-2-builds.js` | 444 | The nine builds of art-looks-2: only what each one looks like. When and where to call them: src/art/looks-2.js. Drawing only, like looks.js. |
@@ -150,6 +150,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/falloff.test.js` | 31 |  |
 | `test/fit-clockwork.test.js` | 88 | Book 6: the drawn attack shapes against the rules, in px, and every state on both sides (src/fit/clockwork.js). |
 | `test/fit-conservatory.test.js` | 81 | Book 5: the drawn attack shapes against the rules, in px, and every state on both sides (src/fit/conservatory.js). |
+| `test/fit-horror.test.js` | 49 | Book 3: the drawn attack shapes against the rules, in px, and every state on both sides (src/fit/horror.js). |
 | `test/game-logic.test.js` | 633 | Unit tests for the game's pure, DOM-free modules (ES modules loaded via dynamic import). |
 | `test/gears.test.js` | 169 | Gears (book 6): placement in every real room shape, the 45% cap, easing, reversal, curving books and the aim helper. |
 | `test/harbour.test.js` | 120 | The Harbourmaster (v1.17.0): the harbour room and the boss's timers. Pure rules, deterministic with a seeded Rng. |
@@ -515,13 +516,13 @@ WESTERN_TYPES:14 · WESTERN_DEF:16 · set:23 · tick:25 · progress:26 · unit:2
 
 ## src/art/horror.js
 
-- **The Quiet One: a former librarian in your old uniform, faded. No mouth. Sleeves too short for the arms.** (102–103): 
-- **Parts face +x and are cached per flip (2) so the light stays put. Units are world px at r = 16; y = 0 is the hitbox centre, feet at +13.** (104–319): FACES:107 · HANDS:108 · EYE:109 · qCoat:111 · qBag:120 · qShoe:123 · qSleeve:124 · HAND:128 · qHand:134 · lids:139 · LID:146 · qEyes:147 · qHead:155 · qGlow:170 · qRim:173 · qFaceOnly:178 · qHandOnly:179 · QP:184 · quietPose:197 · quietFrame:221 · quietArm:225 · handAgain:230 · lookOf:232 · quietPupils:237 · drawQuietOne:246 · drawQuietTell:259 · jolt:289 · print:294 · drawFootprint:298 · gutter:305 · drawLampFlicker:312
-- **Whisperer: the mouth The Quiet One lost, in a speech bubble that swells the longer it lives** (320–377): bubblePath:325 · lips:332 · WB:341 · hexMix:345 · wBody:346 · drawWhisperer:354 · drawWhisperTell:369
-- **Squeaker: a wind-up mouse somebody left on the floor** (378–427): sBody:382 · sKey:404 · drawSqueaker:405 · drawSqueakerTell:419
-- **Long Arm: a striped sleeve out of a gap in the shelves. Frame: +x points out of the shelf, y runs along it** (428–477): quarter:433 · quarterL:434 · aGap:435 · aFinger:436 · aSeg:437 · aHand:438 · aLimp:444 · armLength:450 · drawLongArm:457 · drawArmTell:469
-- **Mort Script: the author. Cape, quill, monocle, no indoor voice** (478–621): mCape:482 · mSuit:495 · mCollar:502 · mFace:503 · mHead:520 · ITEM:528 · mArm:534 · MP:541 · mHeap:553 · drawMort:561 · mPupils:592 · star:597 · page:598 · drawMortTell:600
-- **Cover, spine and the five chapter pictures (each a cached picture; per frame one drawImage)** (622–720): STILL:625 · quietIn:627 · glow:628 · title:629 · drawCover:631 · drawSpine:642 · tinyCourier:654 · caseOf:660 · lampOn:665 · cutout:670 · floorOf:671 · eyesIn:672 · SCENES:673 · drawChapter:719
+- **The Quiet One: a former librarian in your old uniform, faded. No mouth. Sleeves too short for the arms.** (113–114): 
+- **Parts face +x and are cached per flip (2) so the light stays put. Units are world px at r = 16; y = 0 is the hitbox centre, feet at +13.** (115–334): FACES:118 · HANDS:119 · EYE:120 · qCoat:122 · qBag:131 · qShoe:134 · qSleeve:135 · HAND:139 · qHand:145 · lids:150 · LID:157 · qEyes:158 · qHead:166 · qGlow:181 · qRim:184 · qFaceOnly:189 · qHandOnly:190 · QP:195 · quietPose:208 · quietFrame:232 · quietArm:236 · handAgain:241 · lookOf:243 · quietPupils:248 · drawQuietOne:257 · wedge:270 · drawQuietTell:275 · jolt:304 · print:309 · drawFootprint:313 · gutter:320 · drawLampFlicker:327
+- **Whisperer: the mouth The Quiet One lost, in a speech bubble that swells the longer it lives** (335–392): bubblePath:340 · lips:347 · WB:356 · hexMix:360 · wBody:361 · drawWhisperer:369 · drawWhisperTell:384
+- **Squeaker: a wind-up mouse somebody left on the floor** (393–442): sBody:397 · sKey:419 · drawSqueaker:420 · drawSqueakerTell:434
+- **Long Arm: a striped sleeve out of a gap in the shelves. Frame: +x points out of the shelf, y runs along it** (443–492): quarter:448 · quarterL:449 · aGap:450 · aFinger:451 · aSeg:452 · aHand:453 · aLimp:459 · armLength:465 · drawLongArm:472 · drawArmTell:485
+- **Mort Script: the author. Cape, quill, monocle, no indoor voice** (493–636): mCape:497 · mSuit:510 · mCollar:517 · mFace:518 · mHead:535 · ITEM:543 · mArm:549 · MP:556 · mHeap:568 · drawMort:576 · mPupils:607 · star:612 · page:613 · drawMortTell:615
+- **Cover, spine and the five chapter pictures (each a cached picture; per frame one drawImage)** (637–735): STILL:640 · quietIn:642 · glow:643 · title:644 · drawCover:646 · drawSpine:657 · tinyCourier:669 · caseOf:675 · lampOn:680 · cutout:685 · floorOf:686 · eyesIn:687 · SCENES:688 · drawChapter:734
 
 ## src/art/librarians-2.js
 
@@ -987,6 +988,13 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 - 58: the Perennial: lash, seeds and thorns are drawn where they hit, in the warning and while they last
 - 69: the boss\
 - 77: warnings leave the player\
+
+## test/fit-horror.test.js
+
+- 17: every rule state has an art state, and every art state is used
+- 27: The Quiet One: the fan on the floor is where the blow lands, and it lands with the arms out
+- 35: Long Arm: the strip is where the grab lands, before it and while it lasts
+- 44: a squeal and a shout only call: no danger area, and lamps flicker by the rules\
 
 ## test/game-logic.test.js
 
