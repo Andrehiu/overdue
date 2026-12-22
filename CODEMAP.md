@@ -55,7 +55,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/kits.js` | 88 | The Book Bag (v1.18.0): permanent kits bought with fines, packed before a run. Pure module (no DOM), unit-tested. |
 | `src/librarians.js` | 241 | The playable librarians: courier (today's, unchanged), the Cat and the Janitor. Pure rules (no DOM), unit-tested in |
 | `src/main.js` | 2632 | OVERDUE! — Night Shift at the Meme Library |
-| `src/meta.js` | 143 | Late fees: permanent progression between runs. Pure module (no DOM) so it is unit-tested. |
+| `src/meta.js` | 146 | Late fees: permanent progression between runs. Pure module (no DOM) so it is unit-tested. |
 | `src/newplayer.js` | 95 | New-player help (v1.13.0): which menus a player has earned, and the scripted first room. Pure module (no DOM), unit-tested. |
 | `src/noise.js` | 96 | Noise (v1.32.0, story only): kills make the room louder, louder rooms pay a bigger bonus and wake more enemies, SHHH! banks it. |
 | `src/palette.js` | 54 | Projectile colours. Pure module (no DOM), unit-tested. |
@@ -88,7 +88,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/balance.test.js` | 168 | Balance bot (v1.7.1 tooling): pure helpers only, no browser. See scripts/balance-lib.mjs. |
 | `test/banner.test.js` | 18 |  |
 | `test/book-bag.test.js` | 192 | Book Bag (v1.18.0): kit rules, save migration, weights, doors. Pure rules, no DOM. |
-| `test/book-progress.test.js` | 102 | What old and new saves have open under the books (src/book-progress.js). Saves in test/fixtures/saves are made up. |
+| `test/book-progress.test.js` | 133 | What old and new saves have open under the books (src/book-progress.js). Saves in test/fixtures/saves are made up. |
 | `test/books.test.js` | 33 | The seven books' lists and helpers (src/books.js). Pure data, no DOM. |
 | `test/courier-motion.test.js` | 146 | Courier motion (v1.31.0, Punchy): springs, pose timelines, squash, particles and the motion-off path. Pure maths, no canvas. |
 | `test/deeper-perks.test.js` | 71 | v1.27.0 deeper perks: codex migration, heal-or-heart, Head Start and Bookend Brace text. Pure rules, no DOM. |
@@ -241,7 +241,7 @@ TUNE:10 · LIBRARIANS:29 · librarianById:34 · tonight:37 · applyLibrarian:42 
 
 ## src/meta.js
 
-geo:13 · list:14 · RENOVATIONS:17 · renoText:34 · renoById:38 · int:40 · normalizeProgress:43 · level:61 · nextCost:62 · canBuy:63 · buy:66 · bagUnlocked:74 · slots:75 · strapCost:76 · buyKit:79 · buyStrap:85 · toggleBag:92 · applyRenovations:106 · runBonuses:112 · recordRun:127
+geo:14 · list:15 · RENOVATIONS:18 · renoText:35 · renoById:39 · int:41 · normalizeProgress:44 · level:64 · nextCost:65 · canBuy:66 · buy:69 · bagUnlocked:77 · slots:78 · strapCost:79 · buyKit:82 · buyStrap:88 · toggleBag:95 · applyRenovations:109 · runBonuses:115 · recordRun:130
 
 ## src/newplayer.js
 
@@ -483,6 +483,8 @@ ENEMY_TYPES:5 · isBossWave:16 · baseBudget:19 · waveBudget:21 · composeWave:
 - 80: damaged and tampered saves: no crash, sane result, idempotent
 - 92: fields from a newer version survive
 - 96: fixtures load twice to the same books
+- 108: old saves gain `books` and keep every other field
+- 118: everything that rewrites progress keeps `books`, and unlocking is unchanged
 
 ## test/books.test.js
 
