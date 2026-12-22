@@ -77,16 +77,16 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/ink.js` | 385 | The drawn floor (book 7, The Unwritten): the room is blank paper that draws itself around the player, and noise erases it again. |
 | `src/inkmaw.js` | 212 | Old Inkmaw, rules only: the boss of chapter 5 of The Sunken Stacks, a giant eel. Higher water makes him bolder; when the water drops he is |
 | `src/kits.js` | 88 | The Book Bag (v1.18.0): permanent kits bought with fines, packed before a run. Pure module (no DOM), unit-tested. |
-| `src/librarian-live.js` | 325 | The playable librarians in the game: who works tonight, their rules each step, what their events do and how they are drawn. |
+| `src/librarian-live.js` | 328 | The playable librarians in the game: who works tonight, their rules each step, what their events do and how they are drawn. |
 | `src/librarians.js` | 400 | The playable librarians: courier (today's, unchanged), the Cat, the Janitor, the Archivist and the Deputy. Pure rules (no DOM), unit-tested in |
 | `src/looks-live.js` | 159 | The build looks in play: which look leads, and where its hits, stains, paths and tears are. Drawing state only: nothing here |
 | `src/main.js` | 1925 | OVERDUE! — Night Shift at the Meme Library |
-| `src/mechanic-duel.js` | 454 | Book 4, The Western as a mechanic (src/mechanics.js): the four monsters here, the quick-draw duel below them. |
+| `src/mechanic-duel.js` | 456 | Book 4, The Western as a mechanic (src/mechanics.js): the four monsters here, the quick-draw duel below them. |
 | `src/mechanic-harbour.js` | 30 | Wing 15's harbour as a mechanic (src/mechanics.js): the Harbourmaster's tells, under the pages and the lights. The boss itself is in src/bosses.js. |
 | `src/mechanic-noise-tide.js` | 77 | The Sunken Stacks' noise tide as a mechanic (src/mechanics.js). Rules: src/noise-tide.js. Art: src/art/sunken.js. Joined by src/fit/bosses.js. |
 | `src/mechanic-quiet-one.js` | 210 | Book 3, The Horror: The Quiet One and the floor monsters as a mechanic (src/mechanics.js). The rules are in src/quiet-one.js and |
 | `src/mechanic-tide.js` | 56 | Wing 17's rising tide as a mechanic (src/mechanics.js). The rules (when, where, how slow) are in src/tide.js. |
-| `src/mechanics.js` | 28 | A book's mechanic: one small set of hooks, all optional. No DOM, no game state. |
+| `src/mechanics.js` | 29 | A book's mechanic: one small set of hooks, all optional. No DOM, no game state. |
 | `src/meta.js` | 152 | Late fees: permanent progression between runs. Pure module (no DOM) so it is unit-tested. |
 | `src/monsters.js` | 20 | The monster and boss tables: what a type does each step and how it is drawn. No DOM, no game state. |
 | `src/mort.js` | 145 | Mort Script, the boss of chapter 5 of The Horror: rules only. Pure (no DOM), unit-tested in test/mort.test.js and test/mort-dodge.test.js. |
@@ -416,7 +416,7 @@ SHELF_PERKS:8 · KITS:13 · kitById:27 · STRAP_COSTS:30 · slotsFor:32 · clean
 
 ## src/librarian-live.js
 
-f:35 · notes:36 · active:42 · note:43 · startRun:46 · roomStart:54 · free:65 · roomCleared:68 · rescueShown:79 · rf:80 · drawRescue:81 · step:87 · run:99 · duelEnv:102 · stepHold:103 · shhhDown:113 · shhhUp:125 · button:131 · hushed:137 · stepShot:139 · ON:149 · killed:188 · tryThrow:191 · drawPage:193 · TURNS:196 · steer:198 · slow:212 · shown:219 · drawFloor:221 · drawTop:229 · called:241 · drawDuel:242 · covered:263 · drawBody:265 · drawAbove:272 · ghost:273 · nameOf:274 · askWho:277 · closeWho:301 · safeArea:307 · autoDuel:318 · debug:324
+f:36 · notes:37 · active:43 · note:44 · startRun:47 · roomStart:55 · free:66 · roomCleared:69 · rescueShown:80 · rf:81 · drawRescue:82 · step:88 · run:100 · duelEnv:103 · stepHold:104 · duelling:114 · shhhDown:116 · shhhUp:128 · button:134 · hushed:140 · stepShot:142 · ON:152 · killed:191 · tryThrow:194 · drawPage:196 · TURNS:199 · steer:201 · slow:215 · shown:222 · drawFloor:224 · drawTop:232 · called:244 · drawDuel:245 · covered:266 · drawBody:268 · drawAbove:275 · ghost:276 · nameOf:277 · askWho:280 · closeWho:304 · safeArea:310 · autoDuel:321 · debug:327
 
 ## src/librarians.js
 
@@ -442,7 +442,7 @@ lead:15 · s:16 · pool:19 · flights:23 · clearLooks:26 · syncLook:29 · is:3
 
 ## src/mechanic-duel.js
 
-COIN:21 · art:22 · still:23 · roomSeed:26 · artEnv:27 · FIT:30 · rules:34 · STEP:40 · HIT:88 · fighting:93 · gunDown:94 · duelRunning:96 · screen:99 · layoutAt:114 · findSpot:117 · duelEnv:130 · leave:143 · stepOut:150 · clearShots:163 · beat:165 · ON:167 · handle:215 · padHeld:224 · isHeld:225 · pressShhh:227 · stepPress:235 · stepShot:246 · stepDuel:256 · slingerPose:274 · O:281 · drawWorld:284 · spotlight:315 · drawShot:323 · drawHud:331 · drawCall:354 · duelRoom:363 · dropCoin:366 · collect:368 · payCoins:371 · stepRoom:378 · coinDot:387 · drawFloor:394 · drawOver:406 · paintFloor:412 · newRoom:417
+COIN:22 · art:23 · still:24 · roomSeed:27 · artEnv:28 · FIT:31 · rules:35 · STEP:41 · HIT:89 · fighting:94 · gunDown:95 · duelRunning:97 · screen:100 · layoutAt:115 · findSpot:118 · duelEnv:131 · leave:144 · stepOut:151 · clearShots:164 · beat:166 · ON:168 · handle:216 · padHeld:225 · isHeld:226 · pressShhh:228 · stepPress:236 · stepShot:247 · stepDuel:257 · slingerPose:275 · O:282 · drawWorld:285 · spotlight:316 · drawShot:324 · drawHud:332 · drawCall:355 · duelRoom:364 · dropCoin:367 · collect:369 · payCoins:372 · stepRoom:379 · coinDot:388 · drawFloor:395 · drawOver:407 · paintFloor:413 · newRoom:418
 
 ## src/mechanic-harbour.js
 
@@ -462,7 +462,7 @@ buildTideLayers:11 · drawTide:28
 
 ## src/mechanics.js
 
-MECHANICS:21 · addMechanic:22 · setMechanic:27
+MECHANICS:22 · addMechanic:23 · setMechanic:28
 
 ## src/meta.js
 

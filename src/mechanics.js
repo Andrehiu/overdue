@@ -13,6 +13,7 @@
 //   canFinish() · throwsOn()            return false to keep the room open / to stop throwing
 //   playerSpeed(x, y) · enemyPace(e)    multiplier on walking speed
 //   drawGround(ctx) under all floor things · drawWade(ctx, figure) after each figure · drawHud(ctx, left, top)
+//   bigDuel()             true while the room's own duel runs or can be called (the Deputy waits)
 //   targets()                           extra things auto-aim may throw at: [{x, y, r}]
 //   aimable(e)            false = auto-aim passes this enemy over
 //   frozen() · holdSpawns()             true = monsters and their pages stand still · no new ones arrive

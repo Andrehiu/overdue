@@ -14,6 +14,7 @@ import { addMonster } from './monsters.js';
 import { floatText, shake, burst } from './effects.js';
 import { makeEnemy } from './enemies.js';
 import { roomReward } from './story.js';
+import { duelling as smallDuel } from './librarian-live.js';
 import { chapterOf } from './books.js';
 import { toast } from './screens.js';
 import { sim } from './sim.js';
@@ -132,7 +133,7 @@ function duelEnv() {
   let near = Infinity;
   for (const e of alive) if (e.type !== 'slinger') near = Math.min(near, Math.hypot(e.x - player.x, e.y - player.y));
   return {
-    noise: game.noise.n, roomT: game.waveT, enemies: alive.length, stunned: false, bossWarning: !!boss?.busy?.(), playerDown: player.hp <= 0 || game.state === 'dying',
+    noise: game.noise.n, roomT: game.waveT, enemies: alive.length, stunned: smallDuel(), bossWarning: !!boss?.busy?.(), playerDown: player.hp <= 0 || game.state === 'dying',
     gunslingerAlive: !gunDown(), nearest: near, roomFines: Math.round(roomReward(game.wingN, game.wave) * stats.fineMult), bossHp: boss ? boss.hp / boss.maxHp : 1,
     player, targets: alive.map((e) => ({ id: e, x: e.x, y: e.y, elite: !!e.elite, boss: e.type === 'boss', gunslinger: e === R.gun })),
     isAlive: (e) => !e.dead,
@@ -432,6 +433,7 @@ addMechanic('duel', {
   leave() { btnShhh.style.opacity = ''; R = null; },
   roomEnd() { if (!R) return; handle(cancel(R.duel)); if (R.gun) leave(); payCoins(); btnShhh.style.opacity = ''; },
   shhh: pressShhh,
+  bigDuel: () => !!R?.duel && (fighting() || !!R.press || canCall(R.duel, duelEnv())),   // the Deputy's small duel never overlaps the room's
   throwsOn: () => !R?.holding,
   canFinish: () => !R || (!fighting() && !R.gun && !R.shot),
   frozen: () => !!R?.frozen,
