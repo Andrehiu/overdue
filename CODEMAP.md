@@ -40,6 +40,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/book-progress.js` | 88 | What a save has open under the books (pure, no DOM, unit-tested). It adds ONE optional field, `books`, inside |
 | `src/books.js` | 41 | The seven books of story mode: which wings belong to which book, in order. Pure data + helpers (no DOM), unit-tested. |
 | `src/catalogue.js` | 140 | Built-in book catalogue: the titles you throw and the authors bosses are named after. |
+| `src/conservatory-enemies.js` | 409 | The Overgrown Conservatory's monsters and boss (book 5). Pure rules (no DOM), unit-tested in test/conservatory-enemies.test.js. |
 | `src/courier-art.js` | 139 | The Book Courier as a paper puppet (v1.31.0, Cast redesign R1). Replaces the single cached sprite of v1.26.0. |
 | `src/courier-motion.js` | 153 | Courier motion, "Punchy" preset (v1.31.0). Pure maths, no DOM, unit-tested (test/courier-motion.test.js): springs, pose timelines, |
 | `src/courier.js` | 13 | The Book Courier (v1.26.0): the pure rules behind the new player sprite and HUD hearts. No DOM, unit-tested. |
@@ -88,6 +89,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/book-bag.test.js` | 192 | Book Bag (v1.18.0): kit rules, save migration, weights, doors. Pure rules, no DOM. |
 | `test/book-progress.test.js` | 102 | What old and new saves have open under the books (src/book-progress.js). Saves in test/fixtures/saves are made up. |
 | `test/books.test.js` | 33 | The seven books' lists and helpers (src/books.js). Pure data, no DOM. |
+| `test/conservatory-enemies.test.js` | 157 | The Conservatory's monsters and boss (book 5): pure rules, no DOM. |
 | `test/courier-motion.test.js` | 146 | Courier motion (v1.31.0, Punchy): springs, pose timelines, squash, particles and the motion-off path. Pure maths, no canvas. |
 | `test/deeper-perks.test.js` | 71 | v1.27.0 deeper perks: codex migration, heal-or-heart, Head Start and Bookend Brace text. Pure rules, no DOM. |
 | `test/doors.test.js` | 174 | Story doors (v1.7.0): pure rules, no DOM. |
@@ -162,6 +164,10 @@ BOOKS:6 · NEW_TIERS:16 · bookById:18 · wingsOf:19 · isBuilt:21 · bookOf:22 
 ## src/catalogue.js
 
 CATALOGUE:3
+
+## src/conservatory-enemies.js
+
+PLANTS:22 · BOSS_ATTACKS:39 · dist:41 · toward:42 · inLine:45 · fits:51 · clearOfEntrances:54 · enter:56 · tick:60 · done:61 · walk:64 · newSnapdragon:78 · placeSnapdragon:84 · stepSnapdragon:97 · newPuff:120 · popPuff:126 · stepPuff:135 · addCloud:149 · newSneeze:154 · stepClouds:157 · scatterAngle:177 · newHog:181 · rollMove:185 · stepHog:205 · newMantis:236 · placeMantis:242 · stepMantis:251 · newPerennial:282 · HURTABLE:299 · perennialTargets:301 · hurtPerennial:307 · hurtRoot:319 · finish:333 · bloom:340 · aim:349 · strikes:365 · stepPerennial:373
 
 ## src/courier-art.js
 
@@ -476,6 +482,17 @@ ENEMY_TYPES:5 · isBossWave:16 · baseBudget:19 · waveBudget:21 · composeWave:
 - 20: nextChapter follows book order and stops at what is built
 - 25: a book is built only when all its wings exist
 - 30: tiers: wing - 1 for existing wings, not yet stored for new ones
+
+## test/conservatory-enemies.test.js
+
+- 23: snapdragon: warns 0.6 s or more, bites along a line, is stuck and open, and never moves
+- 36: ambushers are placed away from the start and doors; a snapdragon beside what it guards
+- 48: puff: drifts harmlessly, pops once when touched or beaten, and its cloud makes throws scatter for about 2 s
+- 72: hedge hog: curls 0.6 s or more, rolls, bounces up to its limit, knocks friends, breaks vines, ends dizzy
+- 92: mantiscript: lies flat with a tell, unfolds 0.6 s or more, strikes, folds, and never creeps into the start or a door
+- 114: perennial: three lives, one attack each, warnings 0.6 s or more, thicker vines each time
+- 132: perennial: cut roots weaken the next life; cutting them all after the third ends it
+- 147: perennial: beatable without touching a root, after one small last bloom
 
 ## test/courier-motion.test.js
 
