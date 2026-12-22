@@ -9,6 +9,13 @@ Overdue’s story mode becomes seven books of five chapters, shipped as **one bi
 
 **Book order, chosen by the owner:** The Night Shift, The Sunken Stacks, The Horror, The Western, The Overgrown Conservatory, The Clockwork Archive, The Unwritten.
 
+## Added by the owner after the plan was written
+
+- **22 Dec: marked as v2.0, with a bigger notice on the title screen.** The title shows v2.0. Returning players see one large "Overdue 2.0" notice on the title screen the first time they open it: the shelf of seven books, noise and librarians, each in one plain line, and one button to the bookshelf. It shows once and fits a landscape iPhone without scrolling. New players skip it and go straight to their first book.
+  - It replaces the small what's-new cards of stages 1 to 17 (1.32's noise card included): players jump from 1.31 to 2.0, so they get one notice.
+  - Drawn by the bookshelf art session in wave 2 (three looks, one pick). Built in stage 4, final words after stage 17.
+  - The installed app's icon and name stay as they are, because changing them makes everyone add the game again.
+
 ## Planner: start here
 
 1. Read `CLAUDE.md`, `docs/planner.md` and `ROADMAP.md` in `Andrehiu/overdue`. `main` is v1.31.0 (e98fd68), and the current roadmap is on the planner branch.

@@ -18,7 +18,7 @@ Checks: fallback 11:47 SGT (trig_01YXBvPc7YhRZX9624frs9G4). Daily update to the 
 ## Next three
 1. Review and merge each wave 1 branch into `claude/books-200` as it reports (regenerate CODEMAP.md on every merge).
 2. Stage 2 refactor (integration lane), once noise and foundations are merged: record the live trace first.
-3. Wave 2 beside it: The Quiet One's hunting rules (Sonnet); bookshelf, torn pages and The Night Editor (Opus); Old Inkmaw and tide art (Opus).
+3. Wave 2 beside it: The Quiet One's hunting rules (Sonnet); bookshelf, torn pages, The Night Editor and the big "Overdue 2.0" title notice (Opus; owner's addition, see books.md); Old Inkmaw and tide art (Opus).
 
 ## Questions for the owner (work goes on with the default)
 - None open. More art pages with three looks arrive as each art session starts; default = the artist's pick after planner review.
