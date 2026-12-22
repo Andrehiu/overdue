@@ -1,18 +1,20 @@
-# Books status (updated 22 Dec 2026, 15:20 SGT)
+# Books status (updated 22 Dec 2026, 15:25 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
 **Shared branch:** `claude/books-200` @ d6838a4 (v1.32.0 + foundations + Cat, Janitor and Horror rules + art: Horror, all 12 build looks, shelf, Sunken Stacks, librarians, Western, Conservatory)
 **Stages merged:** 1 of 17 (noise and instant Masterworks). **Preview:** https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq (update this same page after each stage)
 
-## Running (6 of 6)
+**Session limit: 2 (owner, 22 Dec 15:12), until the owner says otherwise.** The six below finish first; start nothing new until fewer than 2 are running. Slot 1 = integration lane (stages in order), slot 2 = the next art or rules task.
+
+## Running (6, no new ones)
 | Session | Task | Branch | Files | Budget ends (SGT) |
 |---|---|---|---|---|
 | session_014kswNmVFRpijbcNomqknAy (Sonnet) | Stage 2, refactor for seven books (integration lane) | `claude/books-s2` | main, render, screens, story, meta, books.js, enemies, bosses | 19:55 |
 | session_014kswNi9f7TvsAw8mqkFZjH (Sonnet) | The Western's rules: base done at 72419a7 (CI green), now the fan-the-hammer clean draw | `claude/western-rules` | `duel.js`, `western-enemies.js` | 16:05 |
 | session_014kswNhnjXUKjzDkeDyDbKK (Opus) | The Archivist and the Deputy | `claude/art-librarians-2` | `src/art/librarians-2.js` | 18:20 |
 | session_014kswNjJA7uNhMtDqc675VM (Sonnet) | The Conservatory's rules: vines, 4 monsters, boss | `claude/conservatory-rules` | `vines.js`, `conservatory-enemies.js` | 17:30 |
-| @@ (Sonnet) | The Clockwork Archive's rules: gears, 4 monsters, boss | `claude/clockwork-rules` | `gears.js`, `clockwork-enemies.js` | 18:20 |
+| session_014kswNhWHppMttyG9Ni6ebp (Sonnet) | The Clockwork Archive's rules: gears, 4 monsters, boss | `claude/clockwork-rules` | `gears.js`, `clockwork-enemies.js` | 18:20 |
 | session_014kswNkwetrXS9pDbY7z4hm (Opus) | The Clockwork Archive | `claude/art-clockwork` | `src/art/clockwork.js` | 19:15 |
 
 Checks: fallback 16:15 SGT. Daily update to the owner about 20:30 SGT.
@@ -20,7 +22,7 @@ Checks: fallback 16:15 SGT. Daily update to the owner about 20:30 SGT.
 ## Next three
 1. Review and merge each branch into `claude/books-200` as it reports (regenerate CODEMAP.md on every merge).
 2. Stage 3 (integration lane) once stage 2 is merged: connect `looks.js`, plus gold hearts. Then stage 4: bookshelf, The Night Shift, The Night Editor, torn pages, unlocking by books rules.
-3. As slots free up: The Unwritten art (Opus); its ink rules (Sonnet). Coder limit is 6 (owner, 22 Dec).
+3. Slot 2, one at a time: The Unwritten art (Opus), then its ink rules (Sonnet).
 
 ## Questions for the owner (work goes on with the default)
 - **Open:** the Archivist and the Deputy, https://claude.ai/artifact/LpGABkm42ADpd1DXtJJh28. Default A (The Night Reader) and A (The Good Hat); the artist is fixing A's hat and scarf, which looked like a fish.
@@ -50,7 +52,7 @@ Checks: fallback 16:15 SGT. Daily update to the owner about 20:30 SGT.
 - Unsteady QA check: iPad mini "dragging that finger past the deadzone" failed once, then passed on the same commit (`scripts/qa/run.mjs` about line 661). Fix the cause in stage 2; never skip it.
 - Stage 9-10: in Wanted, tap SHHH! banks and holding it 0.4 s calls the duel (planner default). Average simulated player: 80% clean at Quiet, 50% at Riot; needs a phone check.
 - QA's "enemy body luminance": measured 7 runs each on v1.31.0 and 1.32.0, 1 of 7 fails on both, lowest 0.216 against 0.22. Not caused by noise. Stage 2 makes the check repeatable; the limit stays.
-- **Usage limit** stopped every session about 11:15 to 14:20 on 22 Dec. Sessions cut off that way show as failed and don't report: compare branch and report, then message them to continue. Owner, 22 Dec: keep all 6 slots busy, there is enough usage.
+- **Usage limit** stopped every session about 11:15 to 14:20 on 22 Dec. Sessions cut off that way show as failed and don't report: compare branch and report, then message them to continue.
 - Stage 6 also: scared enemies need a new "walk away" state; use `librarianState()` names, not `artState()`, if the art takes them as is; the choice line and hearts come from `LIBRARIANS`; run the real balance (own sim: Cat -3.5, Janitor +5.5 points).
 - Stage 5: Old Inkmaw plus tide use about 52 MB; build all 4 water levels while the room loads, or the first change of level stutters. His rise hits at k = 0.5, with 0.8 s of warning before it.
 - Stages 7-8: keep The Quiet One out of `enemies` (no contact damage, never blocks a room clear); idle Squeakers out of auto-aim; pass the player's CURRENT speed, slows included.

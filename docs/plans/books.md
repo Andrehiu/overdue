@@ -12,7 +12,7 @@ Overdue’s story mode becomes seven books of five chapters, shipped as **one bi
 ## Added by the owner after the plan was written
 
 - **22 Dec: The Western, a clean draw clears the room.** Every enemy on the screen is beaten, one shot each in quick succession (“fan the hammer”); bosses survive. Explain the duel in simpler words: “When the bell rings, watch his hand. Tap DRAW when it drops to clear the room.”
-- **22 Dec: up to 6 coders at once** (was 4), art sessions included. The one-session rule for the integration lane stays.
+- **22 Dec, latest: at most 2 sessions at once**, art included, once the six running that afternoon are done, until the owner says otherwise. This replaces the earlier limits of 6 and 4 everywhere in this file.
 - **22 Dec: two small fixes go into stage 4:** long names no longer cut off in the room label (limit is 18 characters, "The Restricted Section" has 22), and the Codex pop-up moves off the game-over heading.
 - **22 Dec: marked as v2.0, with a bigger notice on the title screen.** The title shows v2.0. Returning players see one large "Overdue 2.0" notice on the title screen the first time they open it: the shelf of seven books, noise and librarians, each in one plain line, and one button to the bookshelf. It shows once and fits a landscape iPhone without scrolling. New players skip it and go straight to their first book.
   - It replaces the small what's-new cards of stages 1 to 17 (1.32's noise card included): players jump from 1.31 to 2.0, so they get one notice.
@@ -32,7 +32,7 @@ The planner decides everything except the short list below, and never sits idle 
 
 **The owner has decided:**
 
-- More than 2 coders may run at once for now, because usage limits are temporarily doubled. Use up to **4**, art sessions included. Testers don’t count. Go back to 2 when the owner says the doubled limits have ended.
+- At most **2** coders at once, art sessions included, until the owner says otherwise. Testers don’t count.
 - Art is made in **Opus** sessions. Code stays on Sonnet.
 - Nothing goes live without the owner’s “ship”.
 
@@ -64,7 +64,7 @@ The owner wants to leave this alone for a whole day. A foreman session, woken ev
 | --- | --- | --- | --- |
 | Foreman | Already set up as “Overdue · foreman” | Checks the planner, nudges it if it stalls, starts a replacement if it is worn out | Plans, codes, pushes, ships or deletes |
 | Planner (one only) | The foreman, or the owner | Runs this plan, starts and reviews sessions, keeps the status file | Edits game code, ships without “ship” |
-| Coders and artists (up to 4) | The planner | One task each, then report | Start other sessions |
+| Coders and artists (up to 2) | The planner | One task each, then report | Start other sessions |
 | Tester | The planner | Tests the whole rework at the end | Changes game code |
 
 ### The planner’s loop
