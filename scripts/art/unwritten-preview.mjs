@@ -86,7 +86,7 @@ const CAST = [
   { id: 'blot', name: 'Blot', r: 18, draw: U.drawBlot, tell: U.drawBlotTell, states: U.BLOT_STATES, w: 160, h: 150, x: 80 },
   { id: 'draft', name: 'First Draft', r: 14, draw: U.drawDraft, tell: U.drawDraftTell, states: U.DRAFT_STATES, w: 190, h: 150, x: 80 },
 ].filter((c) => c.draw);
-const BOSS = [['idle'], ['write', { word: 'FALL' }], ['alive', { word: 'FALL' }], ['alive', { word: 'SPIN' }], ['alive', { word: 'RUN' }], ['warnStrike'], ['strike'], ['warnErase'], ['erase'], ['rewrite', { phase: 2 }], ['borrow', { borrow: 'inkmaw' }], ['borrow', { borrow: 'clock' }], ['hit'], ['open'], ['defeated'], ['reveal']];
+const BOSS = [['idle'], ['write', { word: 'FALL' }], ['alive', { word: 'FALL' }], ['alive', { word: 'SPIN' }], ['alive', { word: 'RUN' }], ['warnStrike'], ['strike'], ['warnErase'], ['erase'], ['rewrite', { phase: 2 }], ['borrow', { borrow: 'inkmaw' }], ['borrow', { borrow: 'clock' }], ['hit'], ['open'], ['defeated'], ['reveal'], ['reveal', { k: 0.6 }], ['reveal', { k: 0.92 }], ['borrow', { borrow: 'inkmaw', k: 0.72 }], ['borrow', { borrow: 'clock', k: 0.72 }]];
 function act(state, u, base) { const D = DUR[state], t = D ? u % (D + 0.7) : u; return { state, t, k: D ? Math.min(1, t / D) : undefined, flash: state === 'hit' && t < 0.09, ...base }; }
 /** Fill in what the game would supply. (x, y) = the monster, p = the player. */
 function supply(id, e, p) {
@@ -142,6 +142,8 @@ function cost() {
   for (const c of CAST) run1(c.name, c.states, (state, k, flash, facing) => { const e = supply(c.id, { x: 600, y: 300, r: c.r, state, k, t: k * 4, flash, facing, ...c.more }, { x: 700, y: 300 }); c.draw(g, e, env); c.tell(g, e, env); });
   run1('The Ghostwriter', BOSS.map((_, i) => i), (i, k, flash) => { const e = supply('ghost', { x: 600, y: 300, r: 50, state: BOSS[i][0], k, t: k * 2, flash, phase: 1, ...BOSS[i][1] }, { x: 500, y: 500 }); U.drawGhostwriter(g, e, env); U.drawGhostwriterTell(g, e, env); });
   const F = U.makeFloor({ w: W, h: H, cell: 30, cols: COLS, rows: ROWS, shelves: SHELVES.map(([x, y, w, h]) => ({ x, y, w, h })) }), s = makeSim(); run1('the floor, whole room', ['a'], () => { s.tick(1 / 60, 0.9); U.drawFloor(g, F, s, env); U.drawFloorTell(g, F, s, env); });
+  run1('the floor, nothing changing', ['a'], () => { U.drawFloor(g, F, s, env); U.drawFloorTell(g, F, s, env); });
+  run1('one plain full-screen picture (to compare)', ['a'], () => { g.drawImage(F.body, 0, 0, W, H); });
   run1('cover, spine, chapters', ['a'], () => { U.drawCover(g, 0, 0, 9, 9); U.drawSpine(g, 0, 0, 9, 9); for (let i = 0; i < 5; i++) U.drawChapter(g, i, 0, 0, 9, 9); }); return out;
 }
 if (IN_BROWSER) { if (location.hash === '#cost') window.__cost = cost; else page(); }
