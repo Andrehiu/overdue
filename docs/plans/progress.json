@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-22T22:11:19Z",
- "headline": "Stages 1 to 8 and 11 are done and in the preview. Stages 9, 10 and 12 to 15 are being built. Nothing new is live for players.",
+ "updated": "2026-12-22T22:16:20Z",
+ "headline": "Stages 1 to 11 are done and in the preview. Stages 12 to 17, the last three books, are being built. Nothing new is live for players.",
  "stages": [
   {
    "id": "s01",
@@ -56,13 +56,13 @@
    "id": "s09",
    "n": 9,
    "title": "The Western, chapters 1–2",
-   "status": "building"
+   "status": "done"
   },
   {
    "id": "s10",
    "n": 10,
    "title": "The Western, chapters 3–5, the boss and the Deputy",
-   "status": "building"
+   "status": "done"
   },
   {
    "id": "s11",
@@ -98,13 +98,13 @@
    "id": "s16",
    "n": 16,
    "title": "The Unwritten, first half",
-   "status": "next"
+   "status": "building"
   },
   {
    "id": "s17",
    "n": 17,
    "title": "The Unwritten, second half",
-   "status": "later"
+   "status": "building"
   }
  ],
  "books": [
@@ -174,32 +174,32 @@
  ],
  "sessions": [
   {
-   "id": "w6",
+   "id": "w7",
    "order": 1,
-   "task": "Stages 9 and 10: The Western",
-   "latest": "Finished; easing chapter 3",
+   "task": "Stages 12 and 13: The Conservatory",
+   "latest": "Bug fixed, balancing again",
    "note": "Merges next"
   },
   {
-   "id": "w7",
-   "order": 2,
-   "task": "Stages 12 and 13: The Conservatory",
-   "latest": "Bug fixed, balancing again",
-   "note": "Has until 07:30"
-  },
-  {
    "id": "w8",
-   "order": 3,
+   "order": 2,
    "task": "Stages 14 and 15: The Clockwork Archive",
    "latest": "Restarted 05:56, balancing",
    "note": "Has until 08:15"
   },
   {
    "id": "w9",
-   "order": 4,
+   "order": 3,
    "task": "Codex pages for the new books, card fixes",
    "latest": "Just started",
    "note": "Has until 07:20"
+  },
+  {
+   "id": "w10",
+   "order": 4,
+   "task": "Stages 16 and 17: The Unwritten",
+   "latest": "Started 06:14",
+   "note": "Has until 11:20"
   }
  ],
  "next": [
@@ -241,6 +241,12 @@
  ],
  "log": [
   {
+   "id": "l14",
+   "at": "2026-12-22T22:16:20Z",
+   "text": "Book 4, The Western: five chapters, duels and The Fastest Pen",
+   "link": "https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq"
+  },
+  {
    "id": "l13",
    "at": "2026-12-22T22:10:33Z",
    "text": "Book 3, The Horror: five chapters, The Quiet One and Mort Script",
@@ -281,36 +287,6 @@
    "at": "2026-12-22T16:25:36Z",
    "text": "Stage 3: the 12 perk looks and gold hearts",
    "link": "https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq"
-  },
-  {
-   "id": "lf",
-   "at": "2026-12-22T14:27:38Z",
-   "text": "Books 1 to 6: warnings now match where attacks hit",
-   "link": ""
-  },
-  {
-   "id": "lu",
-   "at": "2026-12-22T14:27:38Z",
-   "text": "The last boss: every attack can be dodged",
-   "link": ""
-  },
-  {
-   "id": "ls",
-   "at": "2026-12-22T13:36:10Z",
-   "text": "Speed work: 15 to 22% less drawing time without a graphics chip, same look",
-   "link": ""
-  },
-  {
-   "id": "lx",
-   "at": "2026-12-22T13:36:10Z",
-   "text": "The last boss: smaller, with clearer warnings",
-   "link": ""
-  },
-  {
-   "id": "lw",
-   "at": "2026-12-22T13:29:24Z",
-   "text": "Rules for The Night Editor, Old Inkmaw and the tide",
-   "link": ""
   }
  ]
 }
