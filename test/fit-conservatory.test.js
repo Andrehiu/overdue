@@ -43,10 +43,10 @@ test('snapdragon and mantiscript: the red lane is where the bite lands, and the 
   }
 });
 
-test('hedge hog: the lane is its first straight roll, up to the shelf', () => {
+test('hedge hog: the lane is its whole roll, one straight leg up to the shelf', () => {
   const free = (x, y) => !(x > 640 && x < 700), m = E.newHog(450, 300), p = { x: 600, y: 310, r: P }, e = { ...env(p.x, p.y), free }; m.cooldown = 0; const f = figure();
   E.stepHog(m, 1 / 60, e); assert.equal(m.state, 'curl'); F.fitHog(m, f, p, e); const lane = danger(C.drawHogTell, f);
-  const c = { ...m, knocked: new Set(), t: m.dur }, track = []; while (!(c.state === 'roll' && c.bounces)) { E.stepHog(c, 1 / 240, { ...e, player: { x: -99, y: -99, r: P } }); if (c.state === 'roll' && !c.bounces) track.push([c.x, c.y]); }
+  const c = { ...m, knocked: new Set(), t: m.dur }, track = []; while (c.state !== 'dizzy') { E.stepHog(c, 1 / 240, { ...e, player: { x: -99, y: -99, r: P } }); if (c.state === 'roll' && !c.bounces) track.push([c.x, c.y]); }
   ok('hog', compare(lane, (x, y) => track.some(([a, b]) => Math.hypot(a - x, b - y) <= m.r + P * E.PLANTS.hitShare), box(260)));
 });
 

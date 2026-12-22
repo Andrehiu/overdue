@@ -43,6 +43,7 @@ import { quietRoom } from './mechanic-quiet-one.js';
 import './boss-mort.js';
 import { duelRoom } from './mechanic-duel.js';
 import './boss-pen.js';
+import { vineRoom } from './mechanic-vines.js';
 import { tideState } from './mechanic-noise-tide.js';
 import { inkEscape } from './boss-inkmaw.js';
 import { MONSTERS, BOSSES } from './monsters.js';
@@ -1890,6 +1891,7 @@ if (DEBUG) {
     get progress() { return progress; }, setFines: (n) => { setProgress({ ...progress, fines: n }); saveProgress(); renderFineBadges(); },
     unlockAll: () => { setProgress(unlockEverything(progress)); saveProgress(); },
 
+    get vineRoom() { return vineRoom(); },   // book 5: the vines (balance bot, QA)
     get duel() { return duelRoom(); },   // book 4: the duel and the monsters (balance bot, QA)
     get quietRoom() { return quietRoom(); },   // book 3: The Quiet One and the floor monsters (balance bot, QA)
     noiseTide: tideState, inkEscape, useMechanic: (hooks) => { addMechanic('qa', hooks); qaMechanic = 'qa'; }, setTide: (t) => { game.tideT = t; game.tidePh = tidePhase(t).phase; },   // QA: jump to a point of the tide cycle (v1.30.0)

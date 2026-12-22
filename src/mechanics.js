@@ -10,6 +10,8 @@
 //   shhh()                SHHH! was tapped; return true to use up the tap
 //   roomEnd(cleared)      cleared = false when the player died
 //   leave()               the room is being taken down (next room, or back to the menu): free what roomStart built
+//   paintShelf(g, rect)   baked over each shelf
+//   drawLit(ctx)          after the lights, before the monsters' warnings
 //   canFinish() · throwsOn()            return false to keep the room open / to stop throwing
 //   playerSpeed(x, y) · enemyPace(e)    multiplier on walking speed
 //   drawGround(ctx) under all floor things · drawWade(ctx, figure) after each figure · drawHud(ctx, left, top)

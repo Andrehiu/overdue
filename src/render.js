@@ -130,6 +130,7 @@ export function buildBackground() {
       p += thick + (lean ? 3 : 0);
     }
     g.strokeStyle = theme.shelf.rim; g.lineWidth = 1.5; g.strokeRect(s.x + 0.75, s.y + 0.75, s.w - 1.5, s.h - 1.5);
+    mech.paintShelf?.(g, s);   // the room's mechanic may dress the shelf (the Conservatory's ivy)
   }
   // v1.25.0: brass wall sconces (were flat yellow discs that read as pickups). Pools and lighting are unchanged: only the fixture is drawn.
   for (const [x, y] of LAMPS) drawSconce(g, x, y, theme.lamp);
@@ -437,6 +438,7 @@ export function render() {
 
   if (settings.lights) renderLights();
   drawLooksTop(ctx);
+  mech.drawLit?.(ctx);   // after the lights, under every warning (the Conservatory's vine edges)
   lib.drawTop(ctx, touch.enabled ? 1.3 : 1);
   if (tells) drawTells();   // after the lights, so a tell reads in the dark
   mech.drawAbove?.(ctx);

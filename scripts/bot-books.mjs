@@ -2,6 +2,7 @@
 // A play function gets the game (window.__overdue), the move the general bot chose and a per-run memory, sets o.actions.shhh
 // and returns the move to make. Loaded by balance-bot.mjs.
 import { tellDanger, escapeSpot, EDITOR } from '../src/night-editor.js';
+import { PLANTS, inLine } from '../src/conservatory-enemies.js';
 import { bookOf } from '../src/books.js';
 
 const CELL = 30;
@@ -106,5 +107,54 @@ export function playWestern(o, mv, mem, { careless = '0' } = {}) {
   return mv;
 }
 
-const PLAY = { nightshift: playNightShift, sunken: playSunken, western: playWestern };
+/**
+ * The Overgrown Conservatory. Books cut the vines by themselves, so the job is the warnings: walk out of the Snapdragon's and
+ * Mantiscript's lanes, the Hedge Hog's one leg, a bursting Puff, and The Perennial's lash, roots and thorn ring (through the gap).
+ * `loud` = never SHHH!, so the vines grow fastest; `careless` 'off' takes the vines out (to measure what they are worth).
+ */
+export function playConservatory(o, mv, mem, { loud = false, human = false, careless = '0' } = {}) {
+  const p = o.player, g = o.game, lag = human ? 0.1 : 0;
+  if (careless === 'off') { const v = o.vineRoom?.vines; if (v?.on) { v.on = false; v.state.fill(0); v.list.length = 0; v.blocked.set(v.walk); v.version++; } }
+  const tells = [];   // [danger(x, y, r), seconds left]
+  for (const e of o.enemies) {
+    const w = e.w;
+    if (!w || e.dead) continue;
+    const lane = (len, width) => (x, y, r) => inLine(w.x, w.y, w.angle, len, width, { x, y, r }, 1);
+    if ((w.state === 'warn' && w.type === 'snapdragon') || w.state === 'unfold') { if (w.t >= 0.3 + lag) tells.push([lane(w.reach, w.width + 6), w.dur - w.t]); }
+    else if (w.type === 'hog' && (w.state === 'curl' || w.state === 'roll')) { if (w.state === 'roll' || w.t >= 0.3 + lag) tells.push([lane(PLANTS.hog.trigger + 60, w.r * 2 + 6), 0.7]); }
+    else if (w.type === 'puff' && w.state === 'warn') { if (w.t >= 0.25 + lag) tells.push([(x, y, r) => Math.hypot(x - w.x, y - w.y) <= w.cloudR + r, w.dur - w.t + PLANTS.puff.spread]); }
+  }
+  const b = g.boss?.pn, h = b?.hazard;
+  if (h && (b.state === 'attack' || (b.state === 'warn' && b.t >= PLANTS.boss.react + lag))) {
+    if (b.attack === 'lash') tells.push([(x, y, r) => inLine(h.x, h.y, h.angle, h.len, h.width + 8, { x, y, r }, 1), 0.6]);
+    else if (b.attack === 'seeds') tells.push([(x, y, r) => h.spots.some((q) => Math.hypot(x - q.x, y - q.y) <= q.r + r), 0.8]);
+    else tells.push([(x, y, r) => {
+      const d = Math.hypot(x - h.x, y - h.y), off = Math.atan2(y - h.y, x - h.x) - h.gapAngle;
+      return d > (b.state === 'attack' ? h.r - 30 : 20) && d < h.to + r && Math.abs(Math.atan2(Math.sin(off), Math.cos(off))) > h.gapHalf * 0.6;
+    }, 1.6]);
+  }
+  const danger = (x, y, r) => tells.some(([f]) => f(x, y, r));
+  if (danger(p.x, p.y, p.r + 2)) {
+    if (!mem.flee || danger(mem.flee.x, mem.flee.y, p.r)) {
+      const env = { player: p, playerSpeed: o.stats.speed, W: o.W, H: o.H, free: (x, y) => !o.isSolid(x, y) };
+      const left = Math.min(...tells.map((t) => t[1]));
+      mem.flee = escapeSpot(danger, env, left) || escapeSpot(danger, env, 3);
+    }
+    if (mem.flee) mv = walkTo(o, mem.flee.x, mem.flee.y) || unit(mem.flee.x - p.x, mem.flee.y - p.y);
+  } else {
+    mem.flee = null;
+    if (tells.length && danger(p.x + mv.x * 30, p.y + mv.y * 30, p.r + 4)) mv = { x: 0, y: 0 };
+  }
+  // A Snapdragon never comes to you: once only they are left, go to the nearest, staying out of its reach.
+  if (!tells.length && !b && o.enemies.length && o.enemies.every((e) => e.type === 'snapdragon')) {
+    let best = null, bd = Infinity;
+    for (const e of o.enemies) { const d = Math.hypot(e.x - p.x, e.y - p.y); if (d < bd) { best = e; bd = d; } }
+    if (bd > 100) mv = walkTo(o, best.x, best.y) || unit(best.x - p.x, best.y - p.y);
+  }
+  const near = o.enemies.filter((e) => e.type !== 'root' && Math.hypot(e.x - p.x, e.y - p.y) < o.stats.shhhRadius * 0.85).length;
+  o.actions.shhh = !loud && (o.noisy ? o.shhhReady() && near >= 2 : near >= 4 && p.shhhT <= 0);
+  return mv;
+}
+
+const PLAY = { nightshift: playNightShift, sunken: playSunken, western: playWestern, conservatory: playConservatory };
 export const playFor = (wing) => PLAY[bookOf(wing)?.id] || null;
