@@ -9,17 +9,7 @@ import { isOpen } from './book-progress.js';
 import { LIBRARIANS } from './librarians.js';
 import { hintFor } from './torn-pages.js';
 import { WINGS } from './story.js';
-
-/** Creatures, by book. `enemy:<type>` goes into codex.seen the first time one appears (same saved shape, only new ids). */
-export const CREATURES = [
-  { book: 'nightshift', id: 'enemy:bunny', icon: '🐰', name: 'Dust Bunny', how: 'Hops after you.' },
-  { book: 'nightshift', id: 'enemy:notice', icon: '📄', name: 'Overdue Notice', how: 'Fast, zig-zagging paperwork.' },
-  { book: 'nightshift', id: 'enemy:patron', icon: '📢', name: 'Loud Patron', how: 'Keeps away and shouts sound rings. Dash through them.' },
-  { book: 'nightshift', id: 'enemy:worm', icon: '🐛', name: 'Bookworm', how: 'A chain. Shoot the head and the next segment takes over.' },
-  { book: 'nightshift', id: 'enemy:golem', icon: '🗿', name: 'Late Fee Golem', how: 'Tanky, bursts into coins.' },
-  { book: 'sunken', id: 'enemy:eel', icon: '🐍', name: 'Ink Eel', how: 'Swims under the water, then surfaces and spits a fan of pages. Only hittable while it is up.' },
-  { book: 'sunken', id: 'enemy:boat', icon: '⛵', name: 'Paper Boat', how: 'Drifts on the water and drops an Overdue Notice on the walkway every few seconds. Fragile.' },
-];
+import { CREATURES, isMet } from './codex-creatures.js';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
 const built = () => BOOKS.filter((b) => isBuilt(b, WINGS.length));
@@ -40,7 +30,7 @@ export function renderCodexBooks(codex) {
   for (const b of built()) {
     notes.appendChild(el('li', 'group', b.name));
     for (const c of CREATURES.filter((x) => x.book === b.id)) {
-      const has = codex.seen.has(c.id);
+      const has = isMet(c, BOOKS, codex.seen, progress.best);
       entry(notes, has, el('span', 'icon', has ? c.icon : '?'), has ? c.name : '???', has ? c.how : `Lives in ${b.name}`);
     }
     if (b.lost.length) pages.appendChild(el('li', 'group', b.name));
