@@ -25,12 +25,18 @@
 //
 // COST. Sprites are toon-cached: the count per look is in SPRITES below. Per frame: a book is 1 drawImage, a mark 1, a hit 2 with its glint (crit level 3: 4), a bolt 2,
 // the unlock 9 (crit 10), the courier at most 7. No path is built per frame. Nothing goes into particles[], so the 220 cap is untouched.
+//
+// THE OTHER NINE PERKS live in looks-2.js; every call below passes them on, and its header says what `s` (one more, last argument) may hold. The first three builds ignore `s`.
 import { TAU, INK, GOLD, spr, white, toon, tEll, tBox, tPoly, fillEll, stroke, lightBucket, bucketVec } from '../toon.js';
+import { BUILDS_2, LOOK_PERKS_2, SPRITES_2, isLook2, lookLife2, warm2, book2, hit2, hitTop2, mark2, under2, over2, unlock2 } from './looks-2.js';
+export { PATH_LIFE, PATH_CAP, SPLIT_LIFE, lookFade, lookShake, drawLookPath, drawLookPathTop, drawLookSplit, drawLookFloor } from './looks-2.js';
 
-export const BUILDS = ['ink', 'zap', 'crit'];
+export const BUILDS = ['ink', 'zap', 'crit', ...BUILDS_2];
 export const HIT_LIFE = 0.28, MARK_LIFE = 2.5, UNLOCK_LIFE = 0.9, HIT_CAP = 16, MARK_CAP = 24;
 /** Perk and Masterwork behind each build. */
-export const LOOK_PERKS = { ink: ['leakypen', 'm_indelible'], zap: ['static', 'm_powergrid'], crit: ['footnotes', 'm_biblio'] };
+export const LOOK_PERKS = { ink: ['leakypen', 'm_indelible'], zap: ['static', 'm_powergrid'], crit: ['footnotes', 'm_biblio'], ...LOOK_PERKS_2 };
+/** How long this build's hit stays (s). */
+export const lookLife = (build) => (isLook2(build) ? lookLife2(build) : HIT_LIFE);
 /** Every colour the player's side uses here (test: none is an enemy hue). */
 export const LOOK_COL = {
   ink: '#8f62ff', inkDeep: '#5236c4', inkPale: '#d9c8ff', inkStain: '#3d2aa0',
@@ -41,7 +47,7 @@ const C = LOOK_COL, MID = [0, 0];   // MID light: sprites that turn freely are l
 const BOOK_FRAMES = 3, BOOK_BACK = 6, BOOK_BAND = 15, SLASH_BAND = 22, BOLT_BAND = 15;
 
 /** The most distinct sprites one look can build at level 3 (8 light copies of each turning costume part). A hurt flash adds a white copy of the parts on show. */
-export const SPRITES = { ink: 32, zap: 39, crit: 32 };
+export const SPRITES = { ink: 32, zap: 39, crit: 32, ...SPRITES_2 };
 
 // ---------------------------------------------------------------- which build leads
 /** Highest level wins; on a tie the one taken first (game.owned keeps the order perks were first picked). Owning the Masterwork is level 3. */
@@ -108,8 +114,9 @@ const BOOK = {
   },
 };
 const bookSprite = (b, level, f) => spr(`lk|book|${b}|${level}|${f}`, 31, (g) => { g.translate(BOOK_BACK, 0); BOOK[b](g, level, f); });   // the trail makes it back-heavy, so the art sits forward in a smaller sprite
-export function drawLookBook(ctx, build, level, x, y, angle, t = 0, motion = true, scale = 1) {
+export function drawLookBook(ctx, build, level, x, y, angle, t = 0, motion = true, scale = 1, s) {
   if (!build || level < 1) return;
+  if (isLook2(build)) return book2(ctx, build, level, x, y, angle, t, motion, scale, s);
   const back = BOOK_BACK * scale;
   stamp(ctx, bookSprite(build, level, frameAt(t + x * 0.003, 12, BOOK_FRAMES, motion)), x - Math.cos(angle) * back, y - Math.sin(angle) * back, angle, scale, scale, 1, BOOK_BAND);
 }
@@ -148,12 +155,14 @@ function hitAt(ctx, c, build, level, x, y, angle, k, r, motion) {
     if (level > 2) stamp(ctx, c, x, y, angle + 0.8, s * grow, -s, a, SLASH_BAND);
   } else stamp(ctx, c, x, y, build === 'zap' && motion && k > 0.3 ? angle + 0.35 : angle, size * grow * 0.95, undefined, a);
 }
-export function drawLookHit(ctx, build, level, x, y, angle, k, r = 14, motion = true) {
+export function drawLookHit(ctx, build, level, x, y, angle, k, r = 14, motion = true, s) {
+  if (isLook2(build)) return hit2(ctx, build, level, x, y, angle, k, r, motion, s);
   if (build && level > 1 && k < 1) hitAt(ctx, hitSprite(build), build, level, x, y, angle, k, r, motion);
 }
 /** Run `draw` with additive blending: it adds light and hides nothing. */
 function additive(ctx, draw) { const was = ctx.globalCompositeOperation; ctx.globalCompositeOperation = 'lighter'; draw(); ctx.globalCompositeOperation = was; }
-export function drawLookHitTop(ctx, build, level, x, y, angle, k, r = 14, motion = true) {
+export function drawLookHitTop(ctx, build, level, x, y, angle, k, r = 14, motion = true, s) {
+  if (isLook2(build)) return hitTop2(ctx, build, level, x, y, angle, k, r, motion, s);
   if (build && level > 1 && k < 1) additive(ctx, () => hitAt(ctx, glintSprite(build), build, level, x, y, angle, k, r, motion));
 }
 
@@ -189,7 +198,8 @@ const MARK = {
   crit(g, v) { for (const o of [-4, 4]) { g.fillStyle = C.cut; g.beginPath(); g.moveTo(-16, o + v * 2); g.quadraticCurveTo(0, o - 3, 16, o); g.quadraticCurveTo(0, o + 0.5, -16, o + v * 2); g.fill(); } },
 };
 const markSprite = (b, v) => spr(`lk|mark|${b}|${v}`, 20, (g) => MARK[b](g, v));
-export function drawLookMark(ctx, build, level, x, y, k, seed = 0) {
+export function drawLookMark(ctx, build, level, x, y, k, seed = 0, s) {
+  if (isLook2(build)) return mark2(ctx, build, level, x, y, k, seed, s);
   if (!build || level < 2 || k >= 1) return;
   stamp(ctx, markSprite(build, seed & 1), x, y, build === 'crit' ? (seed % 7) * 0.45 : 0, (level > 2 ? 1.35 : 1) * (seed & 2 ? -1 : 1), level > 2 ? 1.35 : 1, 0.75 * Math.min(1, (1 - k) * 2));
 }
@@ -258,7 +268,8 @@ function quills(ctx, p, gs, t, motion, front) {
     if (s >= 0 === front) stamp(ctx, c, p.x + Math.cos(a) * 28 * gs, p.y + s * 24 * gs, a + Math.PI / 2, gs * 0.8, gs * 0.6, 0.6);
   }
 }
-export function drawLookCourierUnder(ctx, build, level, p, pose, gs = 1, t = 0, motion = true) {
+export function drawLookCourierUnder(ctx, build, level, p, pose, gs = 1, t = 0, motion = true, s) {
+  if (isLook2(build)) return under2(ctx, build, level, p, pose, gs, t, motion, s);
   if (!build || level < 3) return;
   if (build === 'crit') quills(ctx, p, gs, t, motion, false);
   inPose(ctx, p, pose, gs, (part) => {
@@ -273,7 +284,8 @@ export function drawLookCourierUnder(ctx, build, level, p, pose, gs = 1, t = 0, 
     stamp(ctx, d, p.x + Math.cos(a) * 28 * gs, p.y + Math.sin(a) * 28 * gs + k * 13, 0, 1.15 - k * 0.5, undefined, 1 - k * 0.6);
   }
 }
-export function drawLookCourierOver(ctx, build, level, p, pose, gs = 1, t = 0, motion = true) {
+export function drawLookCourierOver(ctx, build, level, p, pose, gs = 1, t = 0, motion = true, s) {
+  if (isLook2(build)) return over2(ctx, build, level, p, pose, gs, t, motion, s);
   if (!build || level < 3) return;
   inPose(ctx, p, pose, gs, (part) => {
     if (build === 'ink') {
@@ -295,6 +307,7 @@ export function drawLookCourierOver(ctx, build, level, p, pose, gs = 1, t = 0, m
 
 // ---------------------------------------------------------------- the unlock moment: the build's own hit, huge, under everyone's feet
 export function drawLookUnlock(ctx, build, x, y, k, motion = true) {
+  if (isLook2(build)) return unlock2(ctx, build, x, y, k, motion);
   if (!build || k >= 1) return;
   const e = motion ? 1 - (1 - k) ** 3 : 0.8, a = k < 0.6 ? 1 : (1 - k) / 0.4, big = 0.9 + 1.5 * e;
   stamp(ctx, hitSprite(build), x, y, build === 'crit' ? -0.6 : 0, big, undefined, a * 0.8);
@@ -304,8 +317,9 @@ export function drawLookUnlock(ctx, build, x, y, k, motion = true) {
 }
 
 /** Build every sprite a look needs. Call it once when the look changes. */
-export function warmLooks(build, level) {
+export function warmLooks(build, level, who) {
   if (!build || level < 1) return;
+  if (isLook2(build)) return warm2(build, level, who);
   for (let f = 0; f < BOOK_FRAMES; f++) bookSprite(build, level, f);
   if (level < 2) return;
   hitSprite(build); glintSprite(build); markSprite(build, 0); markSprite(build, 1);
