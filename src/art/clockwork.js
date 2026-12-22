@@ -355,3 +355,197 @@ export function drawCuckooTell(ctx, e, env) {
   if (s === 'shout') { const p = cuckooBirdAt(e, env), u = m ? (t * 1.6) % 1 : 0.5; for (let i = 0; i < 4; i++) { const r = (i + u) / 4 * R; if (r < 26 * k) continue; ctx.globalAlpha = Math.min(1, 1.3 - r / R); arcs(ctx, e.x, e.y - 4 * k, r, a, A, SIGN.danger, 5); } ctx.globalAlpha = 1; if (!e.flash) birdFig(ctx, e, env, s, k, d, false, true); marks(ctx, p.x, p.y, 21 * k, 18 * k, env, t); put(ctx, shout('CUCKOO!', 46, 18, 17), e.x - d * 12 * k, e.y - 54 * k, k * pop(env, t)); return; }
   if (!e.flash) birdFig(ctx, e, env, s, k, d, false, true);
 }
+
+// ======================================================================
+// The Grandfather: a clock as tall as the room. The pendulum sweeps the floor, the moustache points to where
+// ======================================================================
+export const GRANDFATHER_STATES = ['idle', 'point', 'sweep', 'warnChime', 'chime', 'warnWeights', 'weights', 'windup', 'hit', 'stopped', 'defeated'];
+const G = COL.clock, PIVOT = 62, FOOT = 312, G_EYES = [[-20, -14], [20, -14]], MOU = '#7a4a26';
+const phaseOf = (e) => Math.max(1, Math.min(3, Math.round(e.phase || 1)));
+/** Where each aim swings: [from, to], radians from straight down, + = to the right. */
+export const SWEEPS = { left: [0.1, -1.2], mid: [-0.5, 0.5], right: [-0.1, 1.2] };
+export const sweepOf = (e) => [e.from ?? (SWEEPS[e.aim] || SWEEPS.mid)[0], e.to ?? (SWEEPS[e.aim] || SWEEPS.mid)[1]];
+const hoodSpr = () => part('cg|hood', [-108, -164, 108, 84], (g) => {
+  tPoly(g, [[-104, -66], [0, -140], [104, -66]], G.roof, L0, 5.4); stroke(g, [[-78, -74], [0, -128], [78, -74]], dark(G.roof, 0.4), 3); tEll(g, 0, -146, 9, 10, BRASS.trim, L0);
+  fillEll(g, 0, -92, 19, 19, INK); fillEll(g, 0, -92, 16, 16, '#2a0f0c');
+  toon(g, (q) => q.roundRect(-94, -72, 188, 146, 16), G.hood, { cx: 0, cy: 0, rx: 94, ry: 73 }, L0, 5.4);
+  for (const s of [-1, 1]) { tBox(g, s * 82 - 7, -60, 14, 122, 6, G.roof, L0); for (const y of [-54, 54]) tEll(g, s * 82, y, 8.5, 5, BRASS.trim, L0, 0, 3); }
+  for (const [x, y] of [[-62, -60], [62, -60], [-62, 62], [62, 62]]) { fillEll(g, x, y, 4.2, 4.2, INK); fillEll(g, x, y, 2.8, 2.8, BRASS.trim); }
+  tEll(g, 0, 0, 65, 65, BRASS.trim, L0, 0, 5); fillEll(g, 0, 0, 58, 58, INK); fillEll(g, 0, 0, 55.5, 55.5, dark(G.dial, 0.14)); g.save(); g.beginPath(); g.arc(0, 0, 55.5, 0, TAU); g.clip(); fillEll(g, L0[0] * 7, L0[1] * 7, 54, 54, G.dial); g.restore();
+  for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, b = i % 3 ? 47.5 : 44; stroke(g, [[Math.cos(a) * 51, Math.sin(a) * 51], [Math.cos(a) * b, Math.sin(a) * b]], INK, i % 3 ? 2.6 : 5); }
+});
+const waistSpr = (open) => part(`cg|waist|${open}`, [-82, 60, 82, 274], (g) => {
+  tBox(g, -74, 58, 148, 212, 6, G.case, L0); for (const s of [-1, 1]) tBox(g, s * 64 - 5, 78, 10, 180, 4, dark(G.case, 0.18), L0);
+  g.fillStyle = INK; g.beginPath(); g.roundRect(-54, 78, 108, 182, [30, 30, 4, 4]); g.fill(); g.fillStyle = '#2a0f0c'; g.beginPath(); g.roundRect(-50, 82, 100, 174, [27, 27, 2, 2]); g.fill();
+  g.save(); g.beginPath(); g.roundRect(-50, 82, 100, 174, [27, 27, 2, 2]); g.clip(); for (const [x, y, r, n] of [[-28, 118, 26, 11], [24, 142, 32, 13], [-22, 184, 30, 12], [28, 214, 24, 10], [-30, 244, 22, 10]]) { g.beginPath(); cog(g, n, r, r * 0.8, x, y); g.fillStyle = open ? '#b5622c' : '#4a2016'; g.fill(); if (open) { g.strokeStyle = INK; g.lineWidth = 3; g.stroke(); } fillEll(g, x, y, r * 0.3, r * 0.3, '#2a0f0c'); } g.restore();
+  if (open) tPoly(g, [[50, 82], [78, 92], [78, 268], [50, 256]], '#d9835a', L0, 4);   // the door hangs open
+});
+const baseSpr = () => part('cg|base', [-106, 254, 106, 326], (g) => { tBox(g, -88, 262, 176, 34, 5, G.roof, L0); tBox(g, -70, 270, 140, 18, 4, dark(G.case, 0.12), L0); tBox(g, -98, 292, 196, 20, 6, G.hood, L0); for (const s of [-1, 1]) tEll(g, s * 78, 316, 14, 7, BRASS.trim, L0); });
+/** Eyes, brows, mouth and cracks: drawn again at full strength over the dark. */
+const G_FACE = { calm: 'open', grin: 'open', roar: 'open', strain: 'wince', hurt: 'wince', daze: 'daze', dead: 'dead' };
+const feat = (f, ph) => part(`cg|feat|${f}|${ph}`, [-58, -56, 58, 58], (g) => {
+  if (ph > 1) { stroke(g, [[52, -18], [36, -26], [40, -36], [28, -46]], INK, 2.4); stroke(g, [[36, -26], [30, -20]], INK, 2); } if (ph > 2) { stroke(g, [[-54, 12], [-40, 18], [-42, 30], [-28, 38], [-26, 48]], INK, 2.6); stroke(g, [[-40, 18], [-32, 14]], INK, 2); g.fillStyle = '#2a0f0c'; g.beginPath(); g.moveTo(40, 38); g.lineTo(26, 30); g.lineTo(20, 40); g.lineTo(24, 50); g.fill(); }
+  const m = G_FACE[f]; G_EYES.forEach(([x, y], i) => eye(g, x, y, 12, m, i ? -1 : 1));
+  const b = { calm: 5, grin: 7, roar: 9, strain: 8, hurt: -4, daze: -5, dead: -3 }[f] + (ph - 1); for (const s of [-1, 1]) stroke(g, [[s * 37, -34 - b * 0.6], [s * 6, -32 + b]], INK, 6.4);
+  if (f === 'roar') { fillEll(g, 0, 33, 17, 14, INK); fillEll(g, 0, 34, 14, 11, '#6a1420'); for (const x of [-7, 0, 7]) tPoly(g, [[x - 3.6, 22], [x + 3.6, 22], [x, 29]], '#fff', L0, 1.6); fillEll(g, 0, 41, 8, 4, '#ff6b6b'); } else if (f === 'grin') { g.fillStyle = INK; g.beginPath(); g.moveTo(-20, 24); g.quadraticCurveTo(0, 48, 20, 24); g.quadraticCurveTo(0, 32, -20, 24); g.fill(); } else if (f === 'strain') { g.fillStyle = INK; g.beginPath(); g.roundRect(-16, 25, 32, 13, 5); g.fill(); g.fillStyle = '#fff'; for (let i = 0; i < 4; i++) g.fillRect(-13.4 + i * 7, 27.6, 5.6, 8); } else if (f === 'daze') { fillEll(g, 2, 33, 10, 8, INK); toon(g, (q) => q.roundRect(-2, 34, 12, 18, 6), '#ff7a7a', { cx: 4, cy: 43, rx: 6, ry: 9 }, L0, 3); } else stroke(g, f === 'calm' ? [[-9, 31], [9, 31]] : [[-14, 34], [-5, 28], [4, 34], [13, 29]], INK, 3.4);
+});
+/** Half of the moustache along +x. kind: 'curl' = at rest, 'arrow' = long, with a red head and a pale edge so it reads over the dark floor. */
+const mouHalf = (kind, d) => part(`cg|mou|${kind}|${d}`, kind === 'arrow' ? [-14, -26, 126, 26] : [-12, -24, 70, 26], (g) => {
+  const p = kind === 'arrow' ? (q) => { q.moveTo(-2, -9); q.quadraticCurveTo(26, -17, 82, -6); q.lineTo(82, 6); q.quadraticCurveTo(26, 15, -2, 9); q.closePath(); } : (q) => { q.moveTo(-2, -6); q.bezierCurveTo(14, -18, 34, -14, 44, 0); q.bezierCurveTo(50, 7, 58, 2, 56, -10); q.bezierCurveTo(68, 6, 54, 21, 38, 15); q.bezierCurveTo(24, 10, 10, 13, -2, 9); q.closePath(); };
+  if (kind === 'arrow') { const head = [[76, -17], [112, 0], [76, 17]]; g.strokeStyle = SIGN.eye; g.lineWidth = 11; g.beginPath(); p(g); g.stroke(); g.beginPath(); head.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.stroke(); toon(g, p, MOU, { cx: 40, cy: 0, rx: 44, ry: 13 }, LV[d], 5); tPoly(g, head, SIGN.danger, LV[d], 5); stroke(g, [[8, -3], [68, -1]], light(MOU, 0.3), 2); } else { toon(g, p, MOU, { cx: 28, cy: 0, rx: 32, ry: 15 }, LV[d], 4.6); stroke(g, [[6, -2], [26, -5], [40, 5]], light(MOU, 0.28), 2.2); }
+});
+const bobSpr = (f) => part(`cg|bob|${f}`, [-48, -48, 48, 48], (g) => { tEll(g, 0, 0, 42, 42, G.bob, L0, 0, 5.4); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + 0.39; fillEll(g, Math.cos(a) * 34, Math.sin(a) * 34, 2.6, 2.6, dark(G.bob, 0.45)); } tEll(g, 0, 0, 27, 27, G.core, L0); bobEye(g, f); });
+function bobEye(g, f) { eye(g, 0, 0, 16, f, 1); if (f === 'open') { stroke(g, [[-19, -19], [15, -13]], INK, 5.4); } }
+const bobGlow = (f) => spr(`cg|bobglow|${f}`, 26, (g) => bobEye(g, f));
+const keySprite = () => part('cg|key', [-12, -36, 56, 36], (g) => { tBox(g, -8, -6, 26, 12, 3, BRASS.trim, L0); toon(g, (q) => { q.moveTo(16, 0); q.bezierCurveTo(18, -38, 52, -38, 50, -14); q.quadraticCurveTo(48, -3, 38, 0); q.quadraticCurveTo(48, 3, 50, 14); q.bezierCurveTo(52, 38, 18, 38, 16, 0); q.closePath(); }, G.bob, { cx: 34, cy: 0, rx: 18, ry: 30 }, L0, 5); for (const y of [-16, 16]) fillEll(g, 35, y, 6, 7, INK); });
+const weightSpr = () => part('cg|weight', [-32, -68, 32, 20], (g) => {   // a cast-iron pine cone
+  g.strokeStyle = INK; g.lineWidth = 9; g.beginPath(); g.arc(0, -58, 6, 0, TAU); g.stroke(); g.strokeStyle = BRASS.trim; g.lineWidth = 4; g.stroke(); tBox(g, -14, -52, 28, 9, 3, BRASS.trim, L0);
+  toon(g, (q) => { q.moveTo(-17, -43); q.bezierCurveTo(-34, -30, -26, 2, 0, 15); q.bezierCurveTo(26, 2, 34, -30, 17, -43); q.closePath(); }, G.weight, { cx: 0, cy: -16, rx: 28, ry: 30 }, L0, 5); for (let r = 0; r < 4; r++) for (let i = 0; i < 4 - (r % 2); i++) { const w = [38, 42, 36, 22][r], x = (i - (3 - (r % 2)) / 2) * w / 3.4, y = -35 + r * 11; stroke(g, [[x - 5, y], [x, y + 6], [x + 5, y]], dark(G.weight, 0.45), 2.4); }
+});
+const dent = () => part('cg|dent', [-46, -26, 46, 28], (g) => { fillEll(g, 0, 2, 33, 17, INK); fillEll(g, 0, 3, 29, 14, '#241a12'); for (let i = 0; i < 11; i++) { const a = i / 11 * TAU, x = Math.cos(a) * 34, y = 2 + Math.sin(a) * 17; tPoly(g, [[x - 6, y + 3], [x + 6, y + 3], [x * 1.22, y * 1.22 - 4]], BRASS.steel, L0, 2.6); } });
+const sprungSpr = (n) => part(`cg|sprung|${n}`, [-14, -16, n * 12 + 22, 16], (g) => { spring(g, n * 12, 9, n, BRASS.trim, 3.4); fillEll(g, n * 12 + 3, 0, 7, 7, INK); fillEll(g, n * 12 + 3, 0, 4.6, 4.6, G.core); });
+const spareCog = (i) => spr(`cg|cog|${i}`, 24, (g) => tCog(g, 0, 0, [20, 15, 11][i], [10, 9, 8][i], [G.bob, G.hood, G.core][i], L0, 4.4));
+const puffSpr = () => part('cg|puff', [-32, -32, 32, 32], (g) => { const q = g.createRadialGradient(0, 0, 2, 0, 0, 31); q.addColorStop(0, 'rgba(236,240,238,0.75)'); q.addColorStop(0.55, 'rgba(226,232,230,0.4)'); q.addColorStop(1, 'rgba(220,228,226,0)'); g.fillStyle = q; g.fillRect(-32, -32, 64, 64); }, 1);
+
+/** The pendulum right now, in world px: hit-test this. { px, py: pivot, x, y: the bob, r: its radius, a: angle from straight down (+ = right), len }.
+ *  e.len (330) and e.bob (42) are the reach and size on the floor; e.ang overrides the angle in any state. */
+export function pendulumAt(e, env = { time: 0, motion: false }) {
+  const k = (e.r || 60) / 60, s = stateOf(e, GRANDFATHER_STATES), t = e.t || 0, m = env.motion, px = e.pivot ? e.pivot.x : e.x, py = e.pivot ? e.pivot.y : e.y + PIVOT * k, L = e.len ?? 330 * k, rest = Math.min(L, 208 * k), [from, to] = sweepOf(e);
+  let a = m ? Math.sin(env.time * 1.7) * 0.2 : 0.12, len = rest;
+  if (s === 'idle' && e.prev === 'sweep' && m) { const q = ease(clamp01(t / 0.5)); a = mix(to, a, q); len = mix(L, rest, q); }
+  if (s === 'point') { const q = ease(clamp01(progress(e, 0.9) * 1.6)); a = mix(a, from + (from - to) * 0.06, q); len = mix(rest, L, q); }
+  if (s === 'sweep') { a = mix(from, to, ease(progress(e, 0.6))); len = L; }
+  if (s === 'warnChime' || s === 'chime') a *= 0.3; if (s === 'windup') a = m ? Math.sin(t * 40) * 0.03 : 0;
+  if (s === 'stopped') { a = m ? Math.sin(t * 2.4) * 0.03 : 0; len = rest * 1.12; }
+  if (e.ang !== undefined) a = e.ang; return { px, py, x: px + Math.sin(a) * len, y: py + Math.cos(a) * len, r: e.bob ?? 42 * k, a, len };
+}
+function clockPose(e, env) {
+  const s = stateOf(e, GRANDFATHER_STATES), k = (e.r || 60) / 60, t = e.t || 0, m = env.motion, T = env.time, ph = phaseOf(e), q = progress(e, { point: 0.9, sweep: 0.6, warnChime: 1, chime: 0.8, warnWeights: 1, weights: 0.7, windup: 2, defeated: 2.4 }[s] || 1), P = pendulumAt(e, env);
+  const w = m ? Math.sin(T * 1.7) : 0.3, o = { s, k, ph, q, P, x: 0, y: 0, a: 0, f: 'calm', eye: 'open', mou: [['curl', w * 0.12, 1], ['curl', -w * 0.12, 1]], bell: 0, bz: 1, drop: 0, open: 0, puff: ph > 1 ? ph - 1 : 0 };
+  if (s === 'point') {   // both halves turn like clock hands and end on the middle of the strip it will sweep
+    const [a, b] = sweepOf(e), mid = (a + b) / 2, L = P.len, tx = P.px + Math.sin(mid) * L - e.x, ty = P.py + Math.cos(mid) * L - e.y - 11 * k, dir = Math.atan2(ty, tx), u = m ? ease(clamp01(q * 3)) : 1, nod = m ? Math.sin(t * 14) * 0.03 : 0; o.f = 'grin';
+    if (Math.abs(tx) < 60 * k) o.mou = [['arrow', -(mix(Math.PI, dir + 0.2, u) - Math.PI) + nod, 1], ['arrow', mix(0, dir - 0.2, u) + nod, 1]]; else { const h = tx < 0 ? 0 : 1, g = h ? dir : Math.PI - dir; o.mou[h] = ['arrow', g * u + nod, 1.12]; o.mou[1 - h] = ['curl', -0.5 * u, 0.72]; o.a = (h ? 0.03 : -0.03) * u; }
+  }
+  if (s === 'sweep') { o.f = 'roar'; const [a, b] = sweepOf(e); o.a = Math.sign(b - a) * -0.035 * Math.sin(q * Math.PI); o.mou = [['curl', -0.35, 1.05], ['curl', -0.35, 1.05]]; }
+  if (s === 'warnChime') { o.f = 'strain'; o.bell = m ? -0.9 * ease(q) + Math.sin(t * 40) * 0.06 : -0.8; o.bz = 1.15 + 0.75 * ease(q); o.y = -4 * q; o.mou = [['curl', 0.3, 1], ['curl', 0.3, 1]]; }
+  if (s === 'chime') { o.f = 'roar'; o.bell = m ? Math.sin(t * 20) * 0.9 * Math.exp(-t * 1.6) : 0.7; o.bz = 1.9; o.x = m ? Math.sin(t * 60) * 3 * Math.exp(-t * 4) : 0; o.mou = [['curl', -0.5, 1.08], ['curl', -0.5, 1.08]]; }
+  if (s === 'warnWeights') { o.f = 'grin'; o.y = m ? -10 * ease(q) : -8; o.mou = [['curl', -0.65, 1], ['curl', -0.65, 1]]; }
+  if (s === 'weights') { o.f = 'roar'; o.y = m ? 5 * Math.exp(-t * 6) : 0; o.x = m && q > 0.35 ? Math.sin(t * 60) * 2.4 * (1 - q) : 0; }
+  if (s === 'windup') { o.f = 'strain'; o.eye = 'wince'; o.x = m ? Math.sin(t * 46) * 1.6 : 0; o.puff = 3; const a = m ? t * 4 : 0.6; o.mou = [['curl', Math.sin(a) * 0.3, 1], ['curl', Math.sin(a) * 0.3, 1]]; }
+  if (s === 'hit') { o.f = 'hurt'; o.a = 0.05; o.x = m ? Math.sin(t * 50) * 4 * Math.exp(-t * 6) : 3; o.eye = 'wince'; o.mou = [['curl', 0.45, 0.95], ['curl', 0.45, 0.95]]; }
+  if (s === 'stopped') { o.f = 'daze'; o.eye = 'daze'; o.a = 0.085 + (m ? Math.sin(t * 2.4) * 0.015 : 0); o.x = 5; o.open = 1; o.puff = 0; o.mou = [['curl', 0.95, 0.95], ['curl', 0.95, 0.95]]; }
+  if (s === 'defeated') { const u = clamp01((q - 0.3) / 0.35); o.f = 'dead'; o.eye = 'dead'; o.open = 1; o.puff = q < 1 ? 3 : 1; o.a = mix(0.05, 0.2, ease(u)); o.x = m && q < 0.3 ? Math.sin(t * 50) * 4 : 0; o.drop = m ? u * u : 1; o.mou = [['curl', 1.05, 0.9], ['curl', 1.05, 0.9]]; if (!m) o.a = 0.2; }
+  return o;
+}
+const DROP = 172;
+function rod(ctx, P, k, fl) { const c = [P.x - Math.sin(P.a) * P.r * 0.9, P.y - Math.cos(P.a) * P.r * 0.9]; if (P.len > P.r) tube(ctx, [[P.px, P.py], c], 9 * k, BRASS.trim, fl); }
+function bob(ctx, e, env, o, P, fl, tell) { const z = P.r / 42, a = -P.a; at(ctx, P.x, P.y, a, z, z, () => { if (tell) { ctx.globalAlpha = 0.8; put(ctx, bobSpr(o.eye)); ctx.globalAlpha = 1; put(ctx, bobGlow(o.eye)); } else put(ctx, bobSpr(o.eye), 0, 0, 1, fl); if (!fl && o.eye === 'open') pupils(ctx, [[0, 0]], 16, lookAt(e, env, P.x, P.y) - a, 1, o.s === 'idle' && o.ph < 3 ? INK : HOT); }); }
+/** Everything above the waist, tilted as one: origin at the hitbox centre (the dial). */
+function clockHead(ctx, e, env, o, fl, tell) {
+  const { k } = o; ctx.save(); ctx.translate(e.x + o.x * k, e.y + (PIVOT + 10 + o.y + o.drop * DROP) * k); ctx.rotate(o.a); ctx.scale(k, k); ctx.translate(0, -PIVOT - 10); if (tell) ctx.globalAlpha = o.s === 'defeated' ? 0.25 : DIM_LIFT;
+  if (o.s === 'stopped' || o.s === 'defeated') for (const [x, a, n] of [[-60, -2.1, 4], [44, -0.9, 5]]) at(ctx, x, -92, a + (env.motion ? Math.sin(env.time * 9 + x) * 0.08 : 0), 1, 1, () => put(ctx, sprungSpr(n), 0, 0, 1, fl));
+  put(ctx, hoodSpr(), 0, 0, 1, fl); if (tell) ctx.globalAlpha = o.s === 'defeated' ? 0.4 : 1;
+  at(ctx, 0, -104 - (o.bz - 1) * 20, o.bell, o.bz, o.bz, () => put(ctx, bellSpr(), 0, 8, 1.15, fl));
+  put(ctx, feat(o.f, o.ph), 0, 0, 1, fl); if (!fl && G_FACE[o.f] === 'open') pupils(ctx, G_EYES, 12, (o.s === 'point' ? lookAt(e, env, e.x, e.y) : lookAt(e, env)) - o.a, 1, o.ph === 3 || o.s !== 'idle' ? HOT : INK);
+  o.mou.forEach(([kind, a, z], i) => at(ctx, 0, 11, 0, i ? 1 : -1, 1, () => at(ctx, 0, 0, a, z, z, () => put(ctx, mouHalf(kind, i ? 1 : -1), 0, 0, 1, fl)))); put(ctx, noseSpr(), 0, 6, 1, fl);
+  ctx.restore();
+}
+const noseSpr = () => spr('cg|nose', 12, (g) => tEll(g, 0, 0, 8.4, 7.6, G.nose, L0));
+function bigKey(ctx, e, env, o, fl) { const { k } = o, a = env.motion ? (e.t || 0) * 5 : 0.5; at(ctx, e.x + (96 + o.x) * k, e.y + 26 * k, 0, k * 1.15, k * 1.15 * (0.35 + 0.65 * Math.abs(Math.cos(a))), () => put(ctx, keySprite(), 0, 0, 1, fl)); }
+/** Steam from its ears: decoration, so it stands still without motion. */
+function steamEars(ctx, e, env, o) { const { k } = o; for (let i = 0; i < o.puff * 2; i++) { const d = i % 2 ? 1 : -1, u = env.motion ? (env.time * 0.9 + i * 0.37) % 1 : 0.3 + i * 0.1; ctx.globalAlpha = (1 - u) * 0.55; put(ctx, puffSpr(), e.x + d * (100 + u * 34) * k, e.y + (-50 - u * 54 + o.drop * DROP) * k, (0.35 + u * 0.6) * k); } ctx.globalAlpha = 1; }
+function chain(ctx, x, y0, y1, k, fl) { if (y1 - y0 < 4) return; ctx.save(); ctx.lineCap = 'round'; for (const [c, w] of [[INK, 9], [fl ? '#fff' : BRASS.trim, 4.6]]) { ctx.setLineDash([0.1, 9 * k]); ctx.strokeStyle = c; ctx.lineWidth = w * k; ctx.beginPath(); ctx.moveTo(x, y1); ctx.lineTo(x, y0); ctx.stroke(); } ctx.setLineDash([]); ctx.restore(); }
+/** How high the weights hang above their marks: 1 = out of sight, 0 = down. */
+const weightUp = (o, m) => (o.s === 'warnWeights' ? 1 : m ? 1 - Math.min(1, (o.q / 0.35) ** 2) : 0);
+export function drawGrandfather(ctx, e, env) {
+  const o = clockPose(e, env), { s, k, P } = o, fl = !!e.flash, m = env.motion;
+  shadow(ctx, e.x + 6 * k, e.y + (FOOT + 2) * k, 118 * k, 17 * k);
+  if (s === 'weights' && o.q >= (m ? 0.34 : 0)) for (const p of e.targets || []) put(ctx, dent(), p.x, p.y, (p.r || 36) / 36);
+  const dead = s === 'defeated', sq = 1 - o.drop * 0.84; at(ctx, e.x + o.x * k * 0.4, e.y + (FOOT - 44) * k, 0, k, k * sq, () => put(ctx, waistSpr(o.open), 0, -(FOOT - 44), 1, fl)); put(ctx, baseSpr(), e.x, e.y, k, fl);
+  if (dead) { const u = o.drop, x = e.x - (34 + 96 * u) * k, y = e.y + (PIVOT + 208 + 34 * u) * k; shadow(ctx, x, y + 34 * k, 40 * k, 10 * k); at(ctx, 0, 0, 0, 1, 1, () => bob(ctx, e, env, o, { ...P, x, y, a: 1.4 * u }, fl, false)); [[118, 304, 0], [78, 330, 1], [-46, 332, 2], [146, 326, 2]].forEach(([a, b, i], j) => { ctx.globalAlpha = clamp01(u * 3 - j * 0.4); at(ctx, e.x + a * k * (0.5 + 0.5 * u), e.y + b * k, j + u * 2, k, k, () => put(ctx, spareCog(i), 0, 0, 1, fl)); }); ctx.globalAlpha = 1; } else {
+    if (P.y > e.y + (FOOT - 10) * k || Math.abs(P.a) > 0.4) shadow(ctx, P.x, P.y + P.r * 0.95, P.r * 0.95, P.r * 0.26); rod(ctx, P, k, fl); bob(ctx, e, env, o, P, fl, false);
+  }
+  if (s === 'windup') bigKey(ctx, e, env, o, fl); clockHead(ctx, e, env, o, fl, false); steamEars(ctx, e, env, o);
+  if (s === 'weights') for (const p of e.targets || []) { const u = weightUp(o, m), z = (p.r || 36) / 36, y = p.y - u * (e.fall ?? 420); chain(ctx, p.x, y - 460 * z, y - 62 * z, z, fl); put(ctx, weightSpr(), p.x, y, z, fl); }
+}
+/** The strip the bob sweeps: outer and inner arc round the pivot, from angle a to b. */
+function strip(ctx, P, a, b, r0, r1) { const A = Math.PI / 2 - a, B = Math.PI / 2 - b, cc = B < A; ctx.moveTo(P.px + Math.cos(A) * r1, P.py + Math.sin(A) * r1); ctx.arc(P.px, P.py, r1, A, B, cc); ctx.arc(P.px, P.py, r0, B, A, !cc); ctx.closePath(); }
+/** point / sweep: e.aim = 'left' | 'mid' | 'right' (or e.from and e.to in radians), e.len, e.bob. chime: e.n (3) strikes, e.struck done, e.rings = [{ x, y, r }] the waves on the floor in ANY state, e.origin.
+ *  weights: e.targets = [{ x, y, r }]. */
+export function drawGrandfatherTell(ctx, e, env) {
+  const o = clockPose(e, env), { s, k, P, q } = o, t = e.t || 0, m = env.motion, top = e.y - 166 * k;
+  if (s === 'defeated') { if (!e.flash) clockHead(ctx, e, env, o, false, true); return; }
+  if (s === 'point' || s === 'sweep') {
+    const [a, b] = sweepOf(e), L = e.len ?? 330 * k, r0 = L - P.r, r1 = L + P.r, D = Math.sign(b - a);
+    if (s === 'point') { area(ctx, (u) => strip(ctx, P, a, mix(a, b, u), r0, r1), q); for (let i = 0, n = Math.max(2, Math.round(Math.abs(b - a) * L / 58)); i < n; i++) { const c = mix(a, b, (i + 0.6) / n); at(ctx, P.px + Math.sin(c) * L, P.py + Math.cos(c) * L, -c + (D > 0 ? 0 : Math.PI), 1, 1, () => put(ctx, chev(), 0, 0, 1.15)); } } else { ctx.globalAlpha = 0.85; for (const [r, w] of [[r1, 4], [L, 3], [r0, 4]]) { const c0 = mix(a, P.a, 0.35); for (const [c, x] of [[INK, w + 4], [SIGN.danger, w]]) { ctx.strokeStyle = c; ctx.lineWidth = x; ctx.beginPath(); ctx.arc(P.px, P.py, r, Math.PI / 2 - c0, Math.PI / 2 - P.a, P.a > c0); ctx.stroke(); } } ctx.globalAlpha = 1; }
+  }
+  if (s === 'warnWeights') for (const p of e.targets || []) { const r = p.r || 36; at(ctx, p.x, p.y, 0, 1, 1, () => area(ctx, (u) => ctx.ellipse(0, 0, r * u, r * 0.86 * u, 0, 0, TAU), q)); ctx.globalAlpha = 0.9; put(ctx, weightSpr(), p.x, p.y - (m ? 66 - 8 * Math.sin(t * 9) : 62) * r / 36, r / 36 * 0.55); ctx.globalAlpha = 1; }
+  if (s === 'weights') { const u = weightUp(o, m); for (const p of e.targets || []) { const r = p.r || 36; if (u > 0) at(ctx, p.x, p.y, 0, 1, 1, () => area(ctx, (v) => ctx.ellipse(0, 0, r * v, r * 0.86 * v, 0, 0, TAU), 1)); ctx.globalAlpha = 0.7; put(ctx, weightSpr(), p.x, p.y - u * (e.fall ?? 420), r / 36); ctx.globalAlpha = 1; } }
+  const O = e.origin || { x: e.x, y: e.y + (FOOT - 40) * k };
+  if (s === 'warnChime') { ctx.save(); ctx.setLineDash([14, 12]); for (let i = 0; i < 3; i++) { const u = m ? 1 - ((t * 0.9 + i / 3) % 1) : (i + 1) / 3; ctx.globalAlpha = 0.35 + 0.6 * (1 - u) * (0.4 + 0.6 * q); for (const [c, w] of [[INK, 8], [SIGN.danger, 4]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.arc(O.x, O.y, 60 * k + u * (e.range ?? 260) * 0.75, 0, TAU); ctx.stroke(); } } ctx.setLineDash([]); ctx.restore(); }
+  for (const w of e.rings || (s === 'chime' ? [{ ...O, r: 60 * k + t * 260 }] : [])) { ctx.globalAlpha = 0.95; for (const [c, n] of [[INK, 14], [SIGN.danger, 9], [SIGN.eye, 2.6]]) { ctx.strokeStyle = c; ctx.lineWidth = n; ctx.beginPath(); ctx.arc(w.x, w.y, Math.max(1, w.r), 0, TAU); ctx.stroke(); } ctx.globalAlpha = 1; }
+  if (e.flash) return;
+  ctx.globalAlpha = 0.34; put(ctx, waistSpr(o.open), e.x + o.x * k * 0.4, e.y, k); put(ctx, baseSpr(), e.x, e.y, k); ctx.globalAlpha = 0.75; rod(ctx, P, k, false); ctx.globalAlpha = 1; bob(ctx, e, env, o, P, false, true); if (s === 'windup') { ctx.globalAlpha = 0.8; bigKey(ctx, e, env, o, false); ctx.globalAlpha = 1; } clockHead(ctx, e, env, o, false, true);
+  if (s === 'idle' && Math.abs(P.a) > 0.15 && m) { const d = Math.sign(P.a); ctx.globalAlpha = 0.8; arcs(ctx, P.x, P.y, P.r + 12 * k, d > 0 ? 0 : Math.PI, 0.4, SIGN.dust, 2.8); ctx.globalAlpha = 1; }   // tick, tock: a small arc at each end of the swing
+  if (s === 'point' || s.startsWith('warn')) warnMark(ctx, e.x + (s === 'warnChime' ? 76 * k : 0), top - 4 * k, env, t, 1.6 * k);
+  if (s === 'warnChime' || s === 'chime') { const n = e.n ?? 3, done = e.struck ?? (s === 'chime' ? 1 : 0); for (let i = 0; i < n; i++) { ctx.globalAlpha = i < done ? 0.35 : 1; put(ctx, bellSpr(), e.x + ((i - (n - 1) / 2) * 34 - (s === 'warnChime' ? 0 : 0)) * k, e.y + 92 * k, 1.05 * k); } ctx.globalAlpha = 1; }   // one bell for every strike to come
+  if (s === 'chime') put(ctx, shout('BONG!', 54, 28, 27), e.x + 92 * k, e.y - 118 * k, k * pop(env, t));
+  if (s === 'windup') { ctx.lineCap = 'round'; for (const [c, w] of [[INK, 13], [SIGN.dust, 7]]) { ctx.strokeStyle = c; ctx.lineWidth = w * k; ctx.beginPath(); ctx.arc(e.x + o.x * k, e.y, 74 * k, -Math.PI / 2, -Math.PI / 2 + TAU * Math.max(0.01, q)); ctx.stroke(); } }
+  if (s === 'stopped') { stars(ctx, e.x + 22 * k, e.y - 118 * k, 46 * k, env, t, 1.7 * k); marks(ctx, e.x + 4 * k, e.y, 84 * k, 80 * k, env, t, 1.9 * k); }
+}
+
+// ======================================================================
+// Gears: round floor plates that carry everything
+// ======================================================================
+/** How many arrow heads a gear shows: 0 stands still, 1 slow, 2 medium, 3 fast. w = turning speed, radians a second. */
+export const gearLevel = (w) => { const v = Math.abs(w || 0); return v < 0.02 ? 0 : v < 0.25 ? 1 : v < 0.6 ? 2 : 3; };
+/** Teeth on a gear of radius r. Two gears mesh at a distance of r1 + r2 - GEAR_TOOTH. */
+export const GEAR_TOOTH = 9;
+export const gearTeeth = (r) => Math.max(10, Math.round(r * TAU / 25));
+const RQ = (r) => Math.max(20, Math.round(r / 10) * 10);
+const gearBox = (r) => [-r - 5, -r - 5, r + 5, r + 5];
+/** The plate: flat and lower in contrast than anything alive. No drop shadow (not a wall), no dark openings (not a hole). */
+const gearSpr = (r) => part(`cr|gear|${r}`, gearBox(r), (g) => {
+  const n = gearTeeth(r), q = r - GEAR_TOOTH; g.beginPath(); cog(g, n, r, q); g.strokeStyle = '#120d07'; g.lineWidth = 3.4; g.stroke(); g.fillStyle = BRASS.mid; g.fill();
+  g.strokeStyle = BRASS.lt; g.lineWidth = 1.4; g.beginPath(); g.arc(0, 0, q - 2, 0, TAU); g.stroke();
+  const a0 = q * 0.52, a1 = q * 0.7, w = 6; for (let i = 0; i < w; i++) { const a = i / w * TAU; g.fillStyle = i % 2 ? BRASS.dark : '#443b22'; g.beginPath(); g.arc(0, 0, a0, a + 0.05, a + TAU / w - 0.05); g.arc(0, 0, q * 0.24, a + TAU / w - 0.1, a + 0.1, true); g.closePath(); g.fill(); }   // plates between the spokes, so a turn can be seen
+  g.strokeStyle = 'rgba(18,13,7,0.5)'; g.lineWidth = 1.6; for (const u of [a0 + 3, a1 + 0.16 * q]) { g.beginPath(); g.arc(0, 0, u, 0, TAU); g.stroke(); }
+  for (let i = 0, N = Math.max(6, Math.round(q / 9)); i < N; i++) { const a = (i + 0.5) / N * TAU; fillEll(g, Math.cos(a) * (q - 7), Math.sin(a) * (q - 7), 1.9, 1.9, '#1c150b'); fillEll(g, Math.cos(a) * (q - 7) - 0.4, Math.sin(a) * (q - 7) - 0.4, 1.2, 1.2, BRASS.hi); }
+  fillEll(g, 0, 0, q * 0.2, q * 0.2, BRASS.lt); fillEll(g, 0, 0, q * 0.15, q * 0.15, BRASS.mid); stroke(g, [[-q * 0.09, 0], [q * 0.09, 0]], '#1c150b', 2.4);
+}, 1.5);
+const gearEdge = (r) => part(`cr|edge|${r}`, gearBox(r), (g) => { g.lineJoin = 'round'; for (const [c, w] of [['#0a0703', 5], [GEAR.way, 1.9]]) { g.beginPath(); cog(g, gearTeeth(r), r, r - GEAR_TOOTH); g.strokeStyle = c; g.lineWidth = w; g.stroke(); } }, 1.5);
+/** Three curved arrows round the plate as one path: longer tails and more heads = faster. way = 1 clockwise on screen, -1 the other way. */
+function arrows(ctx, R, way, lvl, h) {
+  const span = [0, 0.42, 0.66, 0.92][lvl], dh = h * 0.95 / R;
+  for (let i = 0; i < 3; i++) { const b = i / 3 * TAU, s = b - way * span, m = b - way * (lvl - 1) * dh; ctx.moveTo(Math.cos(s) * R, Math.sin(s) * R); ctx.arc(0, 0, R, s, m, way < 0); for (let j = 0; j < lvl; j++) { const c = b - way * j * dh, t = c - way * h * 0.8 / R; ctx.moveTo(Math.cos(t) * (R - h), Math.sin(t) * (R - h)); ctx.lineTo(Math.cos(c) * R, Math.sin(c) * R); ctx.lineTo(Math.cos(t) * (R + h), Math.sin(t) * (R + h)); } }
+}
+function paintArrows(ctx, R, way, lvl, h, col, w) { if (!lvl) return; ctx.lineCap = ctx.lineJoin = 'round'; for (const [c, n] of [[INK, w + 3.4], [col, w]]) { ctx.strokeStyle = c; ctx.lineWidth = n; ctx.beginPath(); arrows(ctx, R, way, lvl, h); ctx.stroke(); } }
+const wayOf = (g) => (g.way || Math.sign(g.w || 0) || 1), arrowR = (r) => (r - GEAR_TOOTH) * 0.78, arrowH = (r) => Math.max(6, Math.min(13, r * 0.095));
+/** Hub sign: two arrows chasing each other the other way round. */
+const turnSpr = () => spr('cr|turn', 30, (g) => { for (const [c, w] of [[INK, 10], [GEAR.turn, 5.4]]) for (const a of [0, Math.PI]) { g.save(); g.rotate(a); g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(0, 0, 17, 0.5, 2.7); g.stroke(); g.beginPath(); g.moveTo(-8.6, 14.6); g.lineTo(-15.4, 7.2); g.lineTo(-23.4, 13); g.stroke(); g.restore(); } });
+/** Hub sign: sound waves, 1 to 3 of them. */
+const loudSpr = (n) => spr(`cr|loud|${n}`, 26, (g) => { for (const [c, w] of [[INK, 8.4], [GEAR.loud, 4.2]]) { stroke(g, [[-12, 0], [-12, 0.1]], c, w * 1.7); for (let i = 0; i < n; i++) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(-12, 0, 10 + i * 9, -0.75, 0.75); g.stroke(); } } });
+/** g = { x, y, r, a: angle now, w: radians a second (sign = way), turn: 0..1 while it is about to change direction, noise: 0..1 how much noise is speeding it up }. After the floor, before everything else. */
+export function drawGear(ctx, g, env) {
+  const r = g.r || 90, Q0 = RQ(r), lvl = gearLevel(g.w); ctx.save(); ctx.translate(g.x, g.y); ctx.rotate(g.a || 0); put(ctx, gearSpr(Q0), 0, 0, r / Q0); ctx.globalAlpha = 0.7; paintArrows(ctx, arrowR(r), wayOf(g), lvl, arrowH(r), GEAR.way, 3); ctx.restore();
+  const n = clamp01(g.noise || 0); if (n > 0.3 && lvl) for (let i = 0; i < 6; i++) { const u = env.motion ? (env.time * (0.7 + n) + i * 0.37) % 1 : 0.35, b = i / 6 * TAU + (g.a || 0) - wayOf(g) * u * 0.5; ctx.globalAlpha = (1 - u) * 0.5 * n; put(ctx, puffSpr(), g.x + Math.cos(b) * (r + u * 8), g.y + Math.sin(b) * (r + u * 8) - u * 12, 0.4 + u * 0.5); } ctx.globalAlpha = 1;   // steam off the rim
+}
+/** AFTER renderLights(), before the monsters' tells: the edge, the way it turns, and the two signs in the middle. */
+export function drawGearTell(ctx, g, env) {
+  const r = g.r || 90, Q0 = RQ(r), lvl = gearLevel(g.w), way = wayOf(g), n = clamp01(g.noise || 0), m = env.motion, R = arrowR(r), h = arrowH(r), T = g.turn === undefined ? -1 : clamp01(g.turn), z = Math.max(0.62, Math.min(1.5, r / 85));
+  ctx.save(); ctx.translate(g.x, g.y); ctx.rotate(g.a || 0); ctx.globalAlpha = 0.5 + 0.35 * n; put(ctx, gearEdge(Q0), 0, 0, r / Q0);
+  ctx.globalAlpha = T >= 0 ? 0.3 * (1 - T) : 0.55 + 0.45 * (n > 0.3 ? n : 0); paintArrows(ctx, R, way, lvl, h, n > 0.3 ? GEAR.loud : GEAR.way, 3 + n * 1.6);
+  if (T >= 0) { ctx.globalAlpha = m ? 0.7 + 0.3 * Math.sin(env.time * (9 + T * 10)) : 1; paintArrows(ctx, R, -way, Math.max(1, lvl), h * 1.15, GEAR.turn, 4); } ctx.restore();
+  if (T >= 0) { ctx.lineCap = 'butt'; for (const [c, w, q] of [['rgba(10,7,3,0.8)', 8, 1], [GEAR.turn, 4.4, T]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.arc(g.x, g.y, r - GEAR_TOOTH - 3, -Math.PI / 2, -Math.PI / 2 - way * TAU * Math.max(0.01, q), way > 0); ctx.stroke(); } at(ctx, g.x, g.y, m ? -way * (0.3 + T * 1.4) : 0, z * -way, z, () => put(ctx, turnSpr())); } else if (n > 0.3 && lvl) at(ctx, g.x, g.y, 0, z, z, () => { ctx.globalAlpha = m ? 0.75 + 0.25 * Math.sin(env.time * 12) : 1; put(ctx, loudSpr(n > 0.8 ? 3 : n > 0.55 ? 2 : 1)); ctx.globalAlpha = 1; });
+}
+const dialSpr = () => part('cr|dial', [-24, -24, 24, 34], (g) => { tBox(g, -5, 14, 10, 16, 2, BRASS.hi, L0); tEll(g, 0, 0, 20, 20, BRASS.hi, L0); fillEll(g, 0, 0, 15.4, 15.4, INK); fillEll(g, 0, 0, 14, 14, '#e9ece6'); for (let i = 0; i < 7; i++) { const a = Math.PI * (0.8 + i * 1.4 / 6); stroke(g, [[Math.cos(a) * 12.4, Math.sin(a) * 12.4], [Math.cos(a) * 9.6, Math.sin(a) * 9.6]], i > 4 ? INK : '#6b7478', i > 4 ? 2.6 : 1.6); } }, SS);
+/** HUD sign, 48 x 70, top left at (x, y): a pressure gauge. The needle climbs, steam blows and waves light up the louder you are. noise 0..1. */
+export function drawGearNoise(ctx, x, y, noise, env) {
+  const n = clamp01(noise || 0), m = env.motion; ctx.save(); ctx.translate(x + 22, y + 34);
+  if (n > 0.3) for (let i = 0; i < 3; i++) { const u = m ? (env.time * (0.8 + n) + i / 3) % 1 : 0.4; ctx.globalAlpha = (1 - u) * 0.8 * n; put(ctx, puffSpr(), (i - 1) * 9 * u, -20 - u * 16, 0.3 + u * 0.35); } ctx.globalAlpha = 1;
+  put(ctx, dialSpr()); const a = Math.PI * (0.8 + 1.4 * n) + (m && n > 0.3 ? Math.sin(env.time * 34) * 0.05 * n : 0); stroke(ctx, [[Math.cos(a) * -3, Math.sin(a) * -3], [Math.cos(a) * 10.6, Math.sin(a) * 10.6]], INK, 2.8); fillEll(ctx, 0, 0, 2.6, 2.6, INK);
+  const lit = Math.ceil(n * 3 - 0.05); for (let i = 0; i < lit; i++) arcs(ctx, 10, 0, 15 + i * 6, 0, 0.5, GEAR.loud, 2.4); ctx.restore();
+}
+const ventSpr = () => part('cr|vent', [-20, -14, 20, 14], (g) => { g.fillStyle = '#120d08'; g.beginPath(); g.roundRect(-17, -11, 34, 22, 4); g.fill(); g.fillStyle = BRASS.steelDk; g.beginPath(); g.roundRect(-15, -9, 30, 18, 3); g.fill(); g.fillStyle = '#231d17'; for (let i = 0; i < 4; i++) g.fillRect(-12, -6.6 + i * 3.8, 24, 1.8); for (const x of [-13, 13]) for (const y of [-7, 7]) fillEll(g, x, y, 1, 1, '#9aa3a8'); });
+/** A floor vent with steam. v = { x, y, seed }. Decoration: with motion off one still, faint puff. Draw it with the floor, under everything. */
+export function drawSteam(ctx, v, env) { put(ctx, ventSpr(), v.x, v.y); for (let i = 0; i < 3; i++) { const u = env.motion ? (env.time * 0.35 + (v.seed || 0) * 0.31 + i / 3) % 1 : 0.35 + i * 0.12; ctx.globalAlpha = (1 - u) * 0.3 * Math.min(1, u * 6); put(ctx, puffSpr(), v.x + Math.sin(u * 5 + i) * 7, v.y - 6 - u * 46, 0.35 + u * 0.7); } ctx.globalAlpha = 1; }
