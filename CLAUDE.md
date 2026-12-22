@@ -6,11 +6,12 @@ conflicts with a request, ask the owner, don't silently pick one.
 
 ## What this is
 A static, phone-first arcade roguelite (HTML canvas + ES modules, no server). The live site is
-GitHub Pages: https://andrehiu.github.io/overdue/ (auto-deployed from `main`). See README.md for the code map.
+GitHub Pages: https://andrehiu.github.io/overdue/ (auto-deployed from `main`, except pushes that touch only `paths-ignore` files
+in `.github/workflows/pages.yml`, such as docs and `scripts/qa/`). See README.md for the code map.
 
 ## Session roles: planners plan, coders code
-Every session is either a **planner** or a **coder**. A session is a coder only if its system prompt or first
-message says "You are a coder session"; every other session is a planner.
+Every session is a **planner**, a **coder** or a **tester**. A session is a coder or tester only if its system prompt or first
+message says "You are a coder session" or "You are a tester session"; every other session is a planner.
 
 **Planner (default):** read **`docs/planner.md`** right after this file, then `ROADMAP.md`. Never edits game code (`src/`,
 `index.html`, `test/`, `scripts/`); docs only. Ships to `main` only when the owner says "ship".
@@ -27,7 +28,7 @@ Installed by the `overdue` environment. Use a pstack skill only when the owner o
 ## Find code cheaply (read this first)
 **`CODEMAP.md`** lists every file, every section of `src/main.js` and every function with its line number, plus a
 "where to change what" table. Read it first, then read only the lines you need (`Read` with offset/limit, or
-`grep -n`). Don't read `src/main.js` (~2,450 lines) whole; drawing is in `src/render.js`, menus in `src/screens.js`, shared state in `src/state.js`. After editing code, run `npm run codemap`;
+`grep -n`). Don't read `src/main.js` (the largest file) whole; drawing is in `src/render.js`, menus in `src/screens.js`, shared state in `src/state.js`. After editing code, run `npm run codemap`;
 `npm test` fails while CODEMAP.md is stale.
 
 ## Commands
@@ -35,8 +36,8 @@ Installed by the `overdue` environment. Use a pstack skill only when the owner o
 npm run codemap # regenerate CODEMAP.md after code changes
 npm run dev     # local play at http://localhost:5173 (add ?debug=1 for test hooks)
 npm test        # unit tests for the pure game modules (fast)
-npm run qa      # FULL QA: unit tests + every screen on phone/tablet/desktop + perf budget + privacy scan
-npm run build   # dist/overdue.html (single file) + dist/version.json; this is exactly what deploys
+npm run qa      # FULL QA: unit tests + every screen on iPhone/iPad landscape + perf budget + privacy scan
+npm run build   # dist/overdue.html (single file) + dist/version.json + dist/sw.js; deploys with icons/ and the manifest
 ```
 
 ## Definition of done (every change)
@@ -62,7 +63,7 @@ npm run build   # dist/overdue.html (single file) + dist/version.json; this is e
 - **Saved data must survive updates.** These localStorage keys are player data; never rename or reshape
   without a migration: `overdue.settings.v1`, `overdue.best.v1`, `overdue.name.v1`,
   `overdue.halloffame.v1`, `overdue.codex.v1`, `overdue.progress.v1` (fines, Renovations, story unlocks;
-  `normalizeProgress()` in src/meta.js repairs old or partial saves).
+  `normalizeProgress()` in src/meta.js repairs old or partial saves), `overdue.tips.v1`, `overdue.runs.v1` (run log; not in the backup code).
 - **Difficulty only goes up:** in story mode every room is harder than the one before it, and every wing harder
   than the previous wing at the same room. `test/story-meta.test.js` enforces this; keep it passing when tuning.
 - **Endless mode stays as it was** (same waves for the same seed, Hall of Fame scores stay comparable). Story
