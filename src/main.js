@@ -47,12 +47,14 @@ import { tideState } from './mechanic-noise-tide.js';
 import { inkEscape } from './boss-inkmaw.js';
 import { MONSTERS, BOSSES } from './monsters.js';
 import { bossKind } from './bosses.js';
+import { renderCodexBooks } from './codex-books.js';
 import { pageReset, pageRoom, pageStep, pageSpot } from './torn-pages-live.js';
 import { walkGrid, wallRects, collideWorld, updateFlow, resetFlow, dropFlow } from './nav.js';
 import { setHazPat, radial } from './hazards.js';
 import { shake, addLight, floatText, burst, hitFx, hideHitFx, updateHitFx, pages } from './effects.js';
 import * as lib from './librarian-live.js';
-import { syncLook, clearLooks, lookThrown, lookBookHit, lookZap, lookPop, lookWall, lookPierce, lookBounce, lookWrap, lookEnded, lead as lookLead } from './looks-live.js';
+import { startCardLoops, cardCost } from './card-loops.js';
+import { lookRoomStart, lookKilled, lookCleared, lookRate, lookSkip, syncLook, clearLooks, lookThrown, lookBookHit, lookZap, lookPop, lookWall, lookPierce, lookBounce, lookWrap, lookEnded, lead as lookLead } from './looks-live.js';
 import { makeEnemy, materialise, updateSpawning, updateEnemies, waterHunt, ghostStat, STORY_ENEMY_SCALE } from './enemies.js';
 
 // ======================================================================
@@ -274,6 +276,7 @@ function pollGamepad() {
 }
 function onPadPress(i) {
   sound.init();
+  lookSkip();
   if (game.state === 'playing') {
     if (i === 0 || i === 5) actions.dash = true;
     if ((i === 1 || i === 4) && !lib.shhhDown()) actions.shhh = true;
@@ -345,6 +348,7 @@ function startRun(mode = 'endless', wing = 1, opts = {}) {
 function clearWorld() {
   fxClear();
   clearLooks();
+  lookRoomStart();
   mech.leave?.();
   setMechanic(null);
   pageReset();
@@ -452,6 +456,7 @@ function endSurvive() {
 }
 
 function waveCleared() {
+  lookCleared();
   mech.roomEnd?.(true);
   lib.roomCleared();
   const bonus = Math.round((250 * game.wave + (game.noHitWave ? 500 : 0)) * stats.scoreMult);
@@ -752,6 +757,7 @@ function renderCards(choices) {
   renew.innerHTML = '';
   renew.append(`↻ Reroll (${game.renews || 0})`);
   renderBuild($('#buildStrip'), choices);
+  startCardLoops();
 }
 
 /** Banish one card: only that card leaves (✕ stamp) and the replacement deals into the same slot. */
@@ -795,6 +801,7 @@ function buildCard(u, i, mode = '') {
   wrap.className = 'card-wrap';
   const b = document.createElement('button');
   b.className = `card ${u.kind}`;
+  b.dataset.perk = u.id;
   // Layout C (v1.27.0): icon + title, a keyword tag, a 2-3 word gain, ONE goal line (the closest payoff), then level dots.
   b.innerHTML = '<span class="key"></span><span class="stamp"></span><span class="icon"></span><strong></strong><span class="kw"></span><span class="why"></span><span class="gain"></span><span class="hint"></span><span class="lvl"></span>';
   b.querySelector('.key').textContent = String(i + 1);
@@ -889,23 +896,8 @@ $('#btnRenew').addEventListener('click', () => {
 });
 
 /** Library Codex: every combo and Masterwork, found or still a mystery. */
-/** Creatures met (Act II): ids `enemy:<type>` in codex.seen (same saved shape, just new ids). */
-const CREATURES = [
-  { id: 'enemy:eel', icon: '🐍', name: 'Ink Eel', how: 'Swims under the water, then surfaces and spits a fan of pages. Only hittable while it is up.', hint: 'Lives in Act II water' },
-  { id: 'enemy:boat', icon: '⛵', name: 'Paper Boat', how: 'Drifts on the water and drops an Overdue Notice on the walkway every few seconds. Fragile.', hint: 'Lives in Act II water' },
-];
 function renderCodex() {
-  const cl = $('#codexCreatures');
-  cl.textContent = '';
-  for (const c of CREATURES) {
-    const has = codex.seen.has(c.id);
-    const li = document.createElement('li'); li.className = has ? 'found' : 'locked';
-    const ic = document.createElement('span'); ic.className = 'icon'; ic.textContent = has ? c.icon : '?';
-    const body = document.createElement('div');
-    const name = document.createElement('strong'); name.textContent = has ? c.name : '???';
-    const how = document.createElement('small'); how.textContent = has ? c.how : c.hint;
-    body.append(name, how); li.append(ic, body); cl.appendChild(li);
-  }
+  renderCodexBooks(codex);
   const specials = UPGRADES.filter((u) => u.kind === 'combo' || u.kind === 'master');
   const found = specials.filter((u) => codex.found.has(u.id)).length;
   $('#codexProgress').textContent = `${found} of ${specials.length} discovered`;
@@ -1454,7 +1446,7 @@ function damageEnemy(e, dmg, kx, ky, crit, src = 'other', indirect = false) {
 function killEnemy(e, src = 'other') {
   e.dead = true;
   mech.kill?.(e, src); emit(e.x, e.y, 'kill');
-  if (src !== 'cleanup') lib.killed(e);
+  if (src !== 'cleanup') { lib.killed(e); lookKilled(e); }
   sm.kills++; if (isStatusSource(src)) { sm.statusKillsSec++; if (src === 'ink') sm.inkKills++; }
   if (e.type === 'boss') rl.bossKills.push(Math.round(game.waveT * 10) / 10);   // run log: seconds from room start to boss kill
   if (isNoisy() && src !== 'cleanup' && src !== 'duel') onKill(game.noise, killCost(e), { elite: !!e.elite });
@@ -1800,7 +1792,7 @@ function frame(now) {
   if (PERF) stressUpdate(dt);
   pollGamepad();
   if (game.state === 'playing' || game.state === 'waveclear' || game.state === 'dying') {
-    acc += dt;
+    acc += dt * lookRate(dt);   // the slow look moments: the same steps, later
     while (acc >= STEP) { acc -= STEP; step(STEP); }
   } else {
     acc = 0;
@@ -1903,7 +1895,7 @@ if (DEBUG) {
     noiseTide: tideState, inkEscape, useMechanic: (hooks) => { addMechanic('qa', hooks); qaMechanic = 'qa'; }, setTide: (t) => { game.tideT = t; game.tidePh = tidePhase(t).phase; },   // QA: jump to a point of the tide cycle (v1.30.0)
     bossStripX0, render, god: () => { player.hp = 999; stats.maxHp = 999; },
     grant: (id) => { if (!game.owned[id] || byId(id).kind !== 'master') take(byId(id)); },   // a Masterwork already granted by its 3/3 is not applied twice
-    get statusMetrics() { return sm; }, get look() { return lookLead; }, zaps, statusSprite, get runCounters() { return rl; }, get lastRun() { return game.lastRun; }, ui: () => ({ uiK, viewScale, dpr, W, H, UW, UH }),
+    get statusMetrics() { return sm; }, get look() { return lookLead; }, cardCost, zaps, statusSprite, get runCounters() { return rl; }, get lastRun() { return game.lastRun; }, ui: () => ({ uiK, viewScale, dpr, W, H, UW, UH }),
     showCards: (ids) => renderCards(ids.map(byId)),
     showHealPick, waveCleared, forceEvent, pickupsList: () => pickups, get page() { return pageSpot(); }, get event() { return game.event; },
     showFreePerk: (id, label) => { queueFreePerk(byId(id), label); flushFreePerks(); }, showUpgrades, showDoors, nextRoom, texts, get cursedOffer() { return game.cursedOffer; }, takeCursed: (take) => { cardsArmedAt = 0; resolveCursedOffer(take); }, get rareId() { return game.rareId; }, get door() { return game.door; },

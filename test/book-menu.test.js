@@ -52,3 +52,10 @@ test('labels, Continue and the lost-chapter news', () => {
   assert.equal(M.contInfo(P({})).wing, 1);
   assert.deepEqual(M.lostNews(P({}), 3), { id: 'periodicals', name: 'Periodicals', found: 1, total: 5 });
 });
+
+test('the open book names the selected chapter\'s Editions, only when it has any', () => {
+  const p = P({ cleared: range(1, 3) });
+  assert.equal(M.bookModel(p, 'nightshift', 'c0').note, undefined, 'the tutorial chapter has none');
+  assert.equal(M.bookModel(p, 'nightshift', 'c1').note, "Editions: Annotated");
+  assert.equal(M.bookModel(P({}), 'nightshift', 'l0').note, undefined, 'an unfound lost chapter gives nothing away');
+});

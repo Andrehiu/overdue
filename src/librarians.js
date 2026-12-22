@@ -41,9 +41,9 @@ export const TUNE = {
 /** One block per librarian. `hearts` is the base max hearts (extra hearts add to it), `speed` multiplies move speed,
  *  `line` is what the player reads, `book` is the book that hides them, `rule` picks a rule set in RULES. */
 export const LIBRARIANS = [
-  { id: 'courier', name: 'Book Courier', hearts: 5, speed: 1, line: 'Steady and reliable', book: null, rule: null },
-  { id: 'cat', name: 'The Cat', hearts: 3, speed: 1.12, line: 'Faster. DASH ends in a hiss that scares enemies off', book: 'nightshift', rule: 'hiss' },
-  { id: 'janitor', name: 'The Janitor', hearts: 5, speed: 0.95, line: 'Mops pages out of the air and throws them back', book: 'sunken', rule: 'mop' },
+  { id: 'courier', name: 'Book Courier', hearts: 5, speed: 1, line: 'Steady and reliable.', book: null, rule: null },
+  { id: 'cat', name: 'The Cat', hearts: 3, speed: 1.12, line: 'Faster. DASH ends in a hiss that scares enemies off.', book: 'nightshift', rule: 'hiss' },
+  { id: 'janitor', name: 'The Janitor', hearts: 5, speed: 0.95, line: 'Mops pages out of the air and throws them back.', book: 'sunken', rule: 'mop' },
   { id: 'archivist', name: 'The Archivist', hearts: 4, speed: 1, line: 'Lays traps. SHHH! sets them all off.', book: 'horror', rule: 'traps' },
   { id: 'deputy', name: 'The Deputy', hearts: 5, speed: 1, line: 'Calls one enemy to a duel, in any book.', book: 'western', rule: 'duel' },
 ];

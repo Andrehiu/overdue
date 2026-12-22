@@ -24,6 +24,7 @@ import { captureAtmosphere, motionReading } from './atmosphere.mjs';
 import { captureCast } from './cast.mjs';
 import { captureDressing, captureHud, hudSafeArea } from './dressing.mjs';
 import { captureLooks, goldTip } from './looks.mjs';
+import { captureMoments } from './moments.mjs';
 import { BOSS_CASES, FRAME_MS, measureBossCase } from './bossload.mjs';
 
 const ROOT = resolve(new URL('../..', import.meta.url).pathname);
@@ -1915,6 +1916,19 @@ async function looksFlow() {   // v1.34.0: the 12 build looks at levels 1-3 (pic
   record('looks', 'gold-heart tip: none at 5 max hearts, shown at 6, only once per save', tip.five === 0 && tip.six === 1 && tip.again === 1 && tip.errors.length === 0, JSON.stringify(tip));
   return record.list;
 }
+async function momentsFlow(name, device) {   // slow look moments: card loops, the 3/3 moment, the slow last hit
+  const record = recorder(), area = `moments/${name}`;
+  const r = await captureMoments(browser, device, URL0.replace('?debug=1', ''), join(OUT, 'moments'), name);
+  const bad = (list, ok) => list.filter((c) => !ok(c)).map((c) => c.perk);
+  const c = r.cards?.list || [], st = r.still?.list || [];
+  record(area, 'each of the 12 card loops draws and moves, stays above the card name, and the cards still fit', c.length === 12 && !bad(c, (x) => x.drawn && x.moved && x.clear && x.fits).length, `failed: ${bad(c, (x) => x.drawn && x.moved && x.clear && x.fits).join(' ') || 'none'} · a frame of the loops: mean ${r.cards?.cost.mean.toFixed(2)} ms, worst ${r.cards?.cost.max.toFixed(1)} ms`);
+  record(area, 'reduced motion: every card shows one still picture', st.length === 12 && st.every((x) => x.drawn && !x.moved), bad(st, (x) => x.drawn && !x.moved).join(' '));
+  record(area, '3/3: nothing moves for the moment, then the room starts', r.moment?.held < 0.05 && r.moment.later > 0.4, JSON.stringify(r.moment));
+  record(area, '3/3: a tap skips it', r.skip?.then > 0.2, JSON.stringify(r.skip));
+  record(area, 'the last hit of a room runs slow; with reduced motion it does not', r.slow < 0.55 && r.noSlow > 0.75, JSON.stringify({ slow: r.slow, noSlow: r.noSlow }));
+  record(area, 'no page errors', !r.errors.length, r.errors.slice(0, 3).join('; '));
+  return record.list;
+}
 // v1.32.0: noise HUD per tier, SHHH! ready, a Riot SHHH!, a cleared wing with the bonus banked (shots in qa-report/noise/).
 async function noiseFlow(name, opts) {
   const record = recorder(), area = `noise/${name}`, dir = join(OUT, 'noise');
@@ -2583,6 +2597,7 @@ async function basicsFlow() {
   if (want('atmosphere')) tasks.push(() => atmosphereFlow());
   if (want('dressing')) tasks.push(() => dressingFlow());
   if (want('looks')) tasks.push(() => looksFlow());
+  if (want('looks')) for (const [n, d] of [['iphone-13', devices['iPhone 13 landscape']], ['iphone-se', { ...devices['iPhone 13 landscape'], viewport: { width: 667, height: 331 }, screen: { width: 667, height: 375 } }]]) tasks.push(() => momentsFlow(n, d));
   if (want('cast')) tasks.push(() => castFlow());
   if (want('endscreen')) tasks.push(() => endScreenEdgeFlow());
   if (want('perfmeter')) tasks.push(() => perfMeterFlow());
