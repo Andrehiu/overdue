@@ -1,4 +1,4 @@
-# Books status (updated 22 Dec 2026, 10:18 SGT)
+# Books status (updated 22 Dec 2026, 10:26 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
@@ -24,6 +24,7 @@ Checks: fallback 11:47 SGT (trig_01YXBvPc7YhRZX9624frs9G4). Daily update to the 
 
 ## Questions for the owner (work goes on with the default)
 1. The Night Editor (A night owl, B haunted typewriter, C tired editor) and the 2.0 notice (A newspaper, B opened book, C stamped card): https://claude.ai/artifact/QijFVjGJP69h8wH268ft4x Default being built: **owl A, notice B** (artist's and planner's picks).
+2. Old Inkmaw (A old eel with books on his back, B living ink with one eye, C serpent of hardbacks): https://claude.ai/artifact/V266anqdsa5zAg71dMkwZS Default being built: **A**.
 - More art pages with three looks arrive as each art session starts; default = the artist's pick after planner review.
 - Answered 22 Dec: A for The Quiet One (The Last Shift) and A for Ink, Zap and Crit (Full costume).
 
