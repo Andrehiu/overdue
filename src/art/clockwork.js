@@ -168,3 +168,190 @@ export function drawTickTell(ctx, e, env) {
     put(ctx, countSpr(n, n < 3 ? 1 : 0), x, y, z); ctx.lineCap = 'butt'; ctx.strokeStyle = n < 3 ? SIGN.danger : '#fff3d6'; ctx.lineWidth = 3.4 * z; ctx.beginPath(); ctx.arc(x, y, 19.6 * z, -Math.PI / 2, -Math.PI / 2 + TAU * Math.max(0.02, 1 - clamp01(e.pip ?? (s === 'ride' ? t % 1 : 0)))); ctx.stroke();
   }
 }
+
+// ======================================================================
+// Card Shark: swims under the floor, only a fin of index cards shows
+// ======================================================================
+export const SHARK_STATES = ['fin', 'circle', 'warn', 'leap', 'stuck', 'hit', 'defeated'];
+const H = COL.shark, S_EYE = [[13, -7]];
+/** A fan of index cards standing up, leaning back. Nose of the shark to +x. */
+const cards = (g, L) => { for (let r = 3; r >= 0; r--) { g.save(); g.translate(5 - r * 4.4, 0); g.rotate(-0.12 - r * 0.13); tPoly(g, [[-8, 2], [8, 2], [8, -21 + r * 2.6], [1, -30 + r * 3], [-8, -30 + r * 3]], r % 2 ? H.card : H.card2, L, 3.8); g.fillStyle = H.tab; g.fillRect(-6, -28 + r * 3, 6, 5); if (!r) for (const y of [-18, -13, -8]) stroke(g, [[-4.6, y], [5, y]], '#c98a72', 1.5); g.restore(); } };
+/** The fin through a torn slot in the floor: bent plate edges, so it is clearly IN the floor. */
+const finSpr = (d) => part(`cs|fin|${d}`, [-32, -38, 30, 16], (g) => {
+  fillEll(g, 0, 4, 25, 8, INK); fillEll(g, 0, 4, 21, 5.4, '#1a0d08'); cards(g, LV[d]);
+  for (const [x, h] of [[-20, 3], [-12, 6], [-3, 7], [7, 7], [16, 5]]) tPoly(g, [[x - 4, 10.6 - Math.abs(x) * 0.14], [x + 5, 10.6 - Math.abs(x) * 0.14], [x + 1, 11 - h - Math.abs(x) * 0.1]], BRASS.steel, LV[d], 2.6);
+}, SS);
+const wake = () => part('cs|wake', [-60, -20, 6, 20], (g) => { for (const [c, w] of [[INK, 5.6], ['#ffc49a', 2.6]]) for (const [x, y] of [[-14, 9], [-30, 13], [-45, 16]]) for (const s of [-1, 1]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(x + 9, s * (y - 5)); g.quadraticCurveTo(x, s * (y - 1), x - 9, s * y); g.stroke(); } });
+const peek = () => part('cs|peek', [-15, -8, 15, 8], (g) => { fillEll(g, 0, 0, 13, 5.6, INK); for (const x of [-5.6, 5.6]) { eyeWhite(g, x, 0.6, 3.5); g.fillStyle = INK; g.fillRect(x - 5, -6, 10, 4.6); } }, SS);   // two eyes in the slot, half shut
+const sharkMouth = (o) => (q) => { if (o) { q.moveTo(33, -11); q.quadraticCurveTo(20, -4, 7, 1); q.quadraticCurveTo(16, 12, 26, 17); q.quadraticCurveTo(22, 4, 33, -11); } else { q.moveTo(32, -1); q.quadraticCurveTo(20, 7, 7, 3); q.quadraticCurveTo(20, 9.6, 32, -1); } q.closePath(); };
+/** The whole shark from the side, nose to +x. m = open, shut, daze, hit, dead. The tail is its own sprite. */
+const sharkBody = (m, d) => part(`cs|body|${m}|${d}`, [-34, -42, 42, 26], (g) => {
+  const L = LV[d], o = m === 'open' || m === 'daze'; g.save(); g.translate(-3, -9); g.scale(0.72, 0.72); cards(g, L); g.restore();
+  const nose = o ? [37, -14] : [38, -4];
+  toon(g, (q) => { q.moveTo(-28, 2); q.quadraticCurveTo(-14, -17, 8, -18); q.quadraticCurveTo(26, -18, ...nose); if (o) { q.lineTo(8, 1); q.lineTo(29, 18); q.quadraticCurveTo(12, 21, -2, 15); } else { q.quadraticCurveTo(30, 12, 6, 15); } q.quadraticCurveTo(-16, 13, -28, 2); q.closePath(); }, H.top, { cx: 4, cy: -1, rx: 32, ry: 18 }, L);
+  g.fillStyle = H.belly; g.beginPath(); if (o) { g.moveTo(-18, 6); g.quadraticCurveTo(-4, 5, 6, 3); g.lineTo(26, 17); g.quadraticCurveTo(8, 18, -4, 13); } else { g.moveTo(-18, 6); g.quadraticCurveTo(4, 9, 32, 1); g.quadraticCurveTo(22, 12, 5, 13); } g.quadraticCurveTo(-12, 11, -18, 6); g.fill();
+  g.fillStyle = H.mouth; g.beginPath(); sharkMouth(o)(g); g.fill();
+  if (o) { for (let i = 0; i < 4; i++) { const u = i / 4; for (const [ax, ay, bx, by, s] of [[33, -11, 9, 0, 1], [27, 16, 9, 2.6, -1]]) { const x = mix(ax, bx, u), y = mix(ay, by, u); tPoly(g, [[x, y], [x - 5.4, y + (s > 0 ? 2.6 : -3)], [x - 3.4, y + s * 7]], '#fff', L, 1.6); } } } else for (let i = 0; i < 5; i++) tPoly(g, [[29 - i * 4.6, 1 + i * 0.7], [25.4 - i * 4.6, 2 + i * 0.6], [27 - i * 4.6, 6.6]], '#fff', L, 1.4);
+  for (const x of [-1, 3, -5]) stroke(g, [[x, -3], [x - 1.6, 4]], dark(H.top, 0.4), 1.7);
+  toon(g, (q) => { q.moveTo(0, 9); q.quadraticCurveTo(-6, 20, -14, 21); q.quadraticCurveTo(-12, 13, -9, 8); q.closePath(); }, H.top, { cx: -7, cy: 14, rx: 7, ry: 7 }, L, 3.4); sharkEye(g, m);
+});
+function sharkEye(g, m) { const [x, y] = S_EYE[0]; eye(g, x, y, 4.8, { daze: 'daze', hit: 'wince', dead: 'dead' }[m] || 'open', -1); if (m === 'open' || m === 'shut') stroke(g, [[x - 6, y - 8], [x + 6.4, y - 4.6]], INK, 3); }
+const sharkGlow = (m) => spr(`cs|glow|${m}`, 25, (g) => sharkEye(g, m));
+const sharkTail = (d) => part(`cs|tail|${d}`, [-26, -20, 6, 18], (g) => toon(g, (q) => { q.moveTo(3, -5); q.quadraticCurveTo(-8, -4, -20, -16); q.quadraticCurveTo(-17, -4, -13, 0); q.quadraticCurveTo(-16, 6, -17, 14); q.quadraticCurveTo(-7, 6, 3, 5); q.closePath(); }, H.top, { cx: -8, cy: -1, rx: 12, ry: 14 }, LV[d]));
+/** Loose cards and bent plates flying off where it breaks the floor. */
+const splash = () => spr('cs|splash', 40, (g) => { for (let i = 0; i < 9; i++) { const a = -Math.PI * (0.06 + i * 0.11), r = 24 + (i * 7) % 11; g.save(); g.translate(Math.cos(a) * r, 8 + Math.sin(a) * r * 0.9); g.rotate(a + i); tPoly(g, i % 3 ? [[-5, -4], [5, -4], [5, 4], [-5, 4]] : [[-4, 3], [4, 3], [0, -5]], i % 3 ? H.card : BRASS.steel, L0, 2.8); g.restore(); } });
+const hole = () => part('cs|hole', [-34, -16, 34, 18], (g) => { fillEll(g, 0, 0, 29, 11, INK); fillEll(g, 0, 1, 25, 8, '#1a0d08'); for (let i = 0; i < 10; i++) { const a = i / 10 * TAU, x = Math.cos(a) * 27, y = Math.sin(a) * 10; tPoly(g, [[x - 5, y + 2], [x + 5, y + 2], [x * 0.78, y * 0.55]], BRASS.steel, L0, 2.4); } });
+const jaws = () => spr('cs|jaws', 38, (g) => { for (let i = 0; i < 14; i++) { const a = i / 14 * TAU; g.save(); g.rotate(a); tPoly(g, [[35, -6.4], [35, 6.4], [21, 0]], '#fff', undefined, 3.6); g.restore(); } });   // a ring of teeth, points in
+const sharkHeap = () => spr('cs|heap', 34, (g) => { for (let i = 0; i < 12; i++) { g.save(); g.translate(-24 + (i * 17) % 48, 9 + (i * 11) % 12); g.rotate(i * 1.3); tPoly(g, [[-7, -5], [7, -5], [7, 5], [-7, 5]], i % 2 ? H.card : H.card2, L0, 3.2); g.fillStyle = H.tab; g.fillRect(-6, -4, 5, 3); g.restore(); } g.save(); g.translate(-2, 2); g.rotate(0.3); g.scale(0.78, 0.78); put(g, sharkBody('dead', 1)); g.restore(); });
+const targetOf = (e, d) => e.target || { x: e.x + Math.cos(e.facing || 0) * d, y: e.y + Math.sin(e.facing || 0) * d };
+function sharkPose(e, env) {
+  const s = stateOf(e, SHARK_STATES), k = (e.r || 16) / 16, d = dirOf(e), t = e.t || 0, m = env.motion, T = env.time + (e.seed || 0), q = progress(e, { warn: 0.7, leap: 0.45 }[s] || 1), o = { s, k, d, z: 0, a: 0, m: 'shut', tail: m ? Math.sin(T * 9) * 0.22 : 0, q, sy: 1 };
+  if (s === 'leap') { o.z = Math.sin(q * Math.PI) * (e.hop ?? 34); o.a = mix(-0.62, 0.6, q); o.m = q < 0.66 ? 'open' : 'shut'; }
+  if (s === 'stuck') { o.a = -0.12 + (m ? Math.sin(t * 13) * 0.07 : 0); o.m = 'daze'; o.tail = m ? Math.sin(t * 17) * 0.7 : 0.5; o.sy = m ? 1 + Math.sin(t * 13) * 0.04 : 1; }
+  if (s === 'hit') { o.a = -0.3; o.m = 'hit'; o.z = 4; }
+  return o;
+}
+const sharkFig = (ctx, e, o, fn) => at(ctx, e.x, e.y - o.z * o.k, 0, o.k * o.d, o.k * o.sy, () => { ctx.rotate(o.a); fn(); });
+/** warn: e.target { x, y } (default e.range 90 along facing) and e.bite (34) = the ring it will bite. leap: the game moves x, y; the art adds the height. */
+export function drawShark(ctx, e, env) {
+  const o = sharkPose(e, env), { s, k, d } = o, fl = !!e.flash, t = e.t || 0, m = env.motion;
+  if (s === 'defeated') { put(ctx, sharkHeap(), e.x, e.y, k * (m ? 1 + 0.2 * Math.exp(-t * 9) : 1), fl); return; }
+  if (s === 'fin' || s === 'circle' || s === 'warn') {
+    const T = env.time + (e.seed || 0), a = e.facing || 0, j = s === 'warn' && m ? Math.sin(t * 50) * 1.8 : 0, sink = s === 'warn' ? 0.55 + 0.45 * (1 - o.q) : 1;
+    if (s !== 'warn') at(ctx, e.x, e.y + 6 * k, a, k, k * 0.8, () => put(ctx, wake(), -12 + (m ? Math.sin(T * 5) * 2 : 0), 0));
+    at(ctx, e.x + j, e.y, s === 'circle' ? 0.16 * d : m ? Math.sin(T * 3) * 0.05 : 0, d * k, k * sink, () => put(ctx, finSpr(d), 0, 0, 1, fl)); return;
+  }
+  if (s === 'leap' && o.q < 0.6) { ctx.globalAlpha = 1 - o.q / 0.6; put(ctx, splash(), e.x, e.y, k * (0.8 + (m ? o.q : 0.3))); ctx.globalAlpha = 1; }
+  if (s === 'stuck') put(ctx, hole(), e.x - 16 * d * k, e.y + 12 * k, k); else shadow(ctx, e.x, e.y + 15 * k, (30 - o.z * 0.2) * k, 8 * k);
+  sharkFig(ctx, e, o, () => { at(ctx, -26, 1, o.tail, 1, 1, () => put(ctx, sharkTail(d), 0, 0, 1, fl)); put(ctx, sharkBody(o.m, d), 0, 0, 1, fl); if (!fl && (o.m === 'open' || o.m === 'shut')) pupils(ctx, S_EYE, 4.8, lookAt(e, env), d, HOT); });
+}
+export function drawSharkTell(ctx, e, env) {
+  const o = sharkPose(e, env), { s, k, d } = o, t = e.t || 0, m = env.motion;
+  if (s === 'defeated') return;
+  if (s === 'fin' || s === 'circle' || s === 'warn') {
+    const j = s === 'warn' && m ? Math.sin(t * 50) * 1.8 : 0, sink = s === 'warn' ? 0.55 + 0.45 * (1 - o.q) : 1, T = env.time + (e.seed || 0);
+    if (s === 'warn') { const p = targetOf(e, e.range ?? 90), R = e.bite ?? 34; at(ctx, p.x, p.y, 0, 1, 1, () => { area(ctx, (q) => ctx.arc(0, 0, R * q, 0, TAU), o.q); }); const z = R / 34 * mix(1.3, 0.92, ease(o.q)); at(ctx, p.x, p.y, 0, z, z, () => put(ctx, jaws())); const a = Math.atan2(p.y - e.y, p.x - e.x), D = Math.hypot(p.x - e.x, p.y - e.y); chevs(ctx, e.x, e.y, a, 30 * k, D - R - 6, 26, 0.75); }
+    if (e.flash) return; ctx.globalAlpha = s === 'warn' ? 0.7 : 0.55; at(ctx, e.x + j, e.y, s === 'circle' ? 0.16 * d : m ? Math.sin(T * 3) * 0.05 : 0, d * k, k * sink, () => put(ctx, finSpr(d))); ctx.globalAlpha = 1;
+    if (s === 'circle') { const p = e.orbit; if (p) { ctx.globalAlpha = 0.7; const a = Math.atan2(e.y - p.y, e.x - p.x), w = e.spinDir || 1; arcs(ctx, p.x, p.y, Math.hypot(e.x - p.x, e.y - p.y), a - w * 0.75, 0.45, SIGN.dust, 2.6); ctx.globalAlpha = 1; } }
+    if (s !== 'fin') { at(ctx, e.x + 25 * d * k, e.y + 8 * k, 0, k, k, () => { put(ctx, peek()); pupils(ctx, [[-5.6, 1.6], [5.6, 1.6]], 3.5, lookAt(e, env), 1, HOT); }); }
+    if (s === 'warn') warnMark(ctx, e.x, e.y - 48 * k, env, t, k); return;
+  }
+  if (!e.flash) sharkFig(ctx, e, o, () => { ctx.globalAlpha = s === 'leap' ? 0.75 : DIM_LIFT; put(ctx, sharkBody(o.m, d)); ctx.globalAlpha = 1; put(ctx, sharkGlow(o.m)); if (o.m === 'open' || o.m === 'shut') pupils(ctx, S_EYE, 4.8, lookAt(e, env), d, HOT); });
+  if (s === 'leap') { const R = e.bite ?? 34, p = e.target; if (p) { ctx.globalAlpha = 0.8; ctx.strokeStyle = SIGN.danger; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(p.x, p.y, R, 0, TAU); ctx.stroke(); ctx.globalAlpha = 1; } }
+  if (s === 'stuck') { stars(ctx, e.x + 12 * d * k, e.y - 34 * k, 15 * k, env, t, k); marks(ctx, e.x + 2 * d * k, e.y - 4 * k, 40 * k, 29 * k, env, t); }
+}
+
+// ======================================================================
+// Qwerty Crab: types a row, "Ding!", slides back
+// ======================================================================
+export const CRAB_STATES = ['ready', 'type', 'ding', 'slide', 'hit', 'defeated'];
+const Q = COL.crab, C_EYES = [[-7.4, -3], [7.4, -3]];
+const crabBody = (f) => part(`cq|body|${f}`, [-28, -19, 28, 24], (g) => {
+  tBox(g, -20, -10, 40, 28, 7, Q.body, L0); tBox(g, -23, -13, 46, 6.5, 3, BRASS.trim, L0);   // the case, and the rail the paper rides on
+  for (let l = 0; l < 2; l++) for (let i = 0; i < 6; i++) { fillEll(g, -13.8 + i * 5.5, 7.4 + l * 5.6, 2.9, 2.9, INK); fillEll(g, -13.8 + i * 5.5, 7 + l * 5.6, 2.1, 2.1, Q.paper); }
+  crabFace(g, f);
+}, SS);
+function crabFace(g, f) { const m = { hit: 'wince', dead: 'dead' }[f] || 'open'; C_EYES.forEach(([x, y], i) => eye(g, x, y, 4.6, m, i ? -1 : 1)); if (m === 'open') { stroke(g, [[-13, -10.4], [-3, -7.4]], INK, 2.8); stroke(g, [[13, -10.4], [3, -7.4]], INK, 2.8); } if (f === 'ding') { fillEll(g, 0, 2.6, 3.2, 2.8, INK); } }
+const crabGlow = (f) => part(`cq|glow|${f}`, [-16, -14, 16, 7], (g) => crabFace(g, f), SS);
+const crabLeg = () => part('cq|leg', [-4, -5, 16, 14], (g) => limb(g, [[0, 0], [8, -1], [11, 10]], Q.leg, 3), SS);
+const crabClaw = () => part('cq|claw', [-14, -14, 15, 18], (g) => { limb(g, [[-8, 14], [-2, 5]], Q.arm, 4); tEll(g, 0, 0, 9, 7.8, Q.claw, L0, -0.3); g.fillStyle = INK; g.beginPath(); g.moveTo(1, -1); g.lineTo(12, -8); g.lineTo(12, 3); g.closePath(); g.fill(); }, SS);
+const paperSpr = () => part('cq|paper', [-18, -26, 18, 4], (g) => { tBox(g, -14, -22, 28, 25, 2, Q.paper, L0); }, SS);
+const keyHot = () => spr('cq|key', 5, (g) => { fillEll(g, 0, 0, 3.6, 3.6, INK); fillEll(g, 0, 0, 2.6, 2.6, '#ffb43a'); });
+const bellSpr = () => spr('cq|bell', 16, (g) => { fillEll(g, 0, 8, 3, 3, INK); toon(g, (q) => { q.moveTo(-10, 6); q.quadraticCurveTo(-8, 3, -8, -1); q.bezierCurveTo(-8, -12, 8, -12, 8, -1); q.quadraticCurveTo(8, 3, 10, 6); q.closePath(); }, '#ffb43a', { cx: 0, cy: -2, rx: 9, ry: 8 }, L0, 4); });
+const crabWreck = () => part('cq|wreck', [-34, -24, 34, 26], (g) => { for (const [x, a, s] of [[-14, 0.5, -1], [14, 0.5, 1]]) at(g, x, 12, 0, s, 1, () => put(g, crabLeg(), 6, 0)); at(g, 0, 4, 0.16, 1, 0.9, () => { at(g, 9, -10, 0.7, 0.9, 0.9, () => put(g, paperSpr())); put(g, crabBody('dead')); }); at(g, -17, 0, -0.9, 1, 1, () => spring(g, 14, 3.6, 4, Q.claw, 2)); for (const [x, y] of [[-26, 17], [-18, 21], [22, 19], [28, 13]]) { fillEll(g, x, y, 4, 4, INK); fillEll(g, x, y, 2.8, 2.8, Q.paper); } }, SS);
+const shoveSpr = () => part('cq|shove', [-46, -20, 4, 20], (g) => { for (const [y, l] of [[-13, 26], [0, 42], [13, 30]]) for (const [c, w] of [[INK, 5.6], [SIGN.dust, 2.6]]) stroke(g, [[-l, y], [0, y]], c, w); });
+/** dir = the way it scuttles while typing (default -1, left); it slides back the other way. col 0..1 = how far along the line. */
+function crabPose(e, env) {
+  const s = stateOf(e, CRAB_STATES), k = (e.r || 17) / 17, dir = e.dir || -1, t = e.t || 0, m = env.motion, T = env.time + (e.seed || 0), q = progress(e, { ready: 0.6, type: 1.4, ding: 0.5, slide: 0.35 }[s] || 1);
+  const col = { ready: 0, type: e.col ?? q, ding: 1, slide: 1 - ease(q) }[s] ?? 0.4, o = { s, k, dir, q, col, x: 0, y: 0, a: 0, f: 'calm', claw: m ? Math.sin(T * 4) * 1.6 : 0, leg: m && (s === 'type' || s === 'slide') ? Math.sin(T * (s === 'slide' ? 40 : 18)) : 0 };
+  if (s === 'ready') { o.claw = -7 * ease(clamp01(q * 2)); o.y = 2; o.x = m ? Math.sin(t * 48) : 0; }
+  if (s === 'type') { o.y = m ? Math.abs(Math.sin(t * 22)) * 1.6 : 0; o.claw = m ? Math.sin(t * 24) * 5 : 3; }
+  if (s === 'ding') { o.f = 'ding'; o.y = m ? -9 * Math.exp(-t * 7) : -3; o.claw = -9; }
+  if (s === 'slide') { o.a = 0.13 * -dir; o.claw = 2; }
+  if (s === 'hit') { o.f = 'hit'; o.a = -0.16 * dir; o.claw = -5; }
+  return o;
+}
+const crabFig = (ctx, e, o, fn) => at(ctx, e.x + o.x * o.k, e.y + o.y * o.k, o.a, o.k, o.k, fn);
+export function drawCrab(ctx, e, env) {
+  const o = crabPose(e, env), { s, k } = o, fl = !!e.flash, t = e.t || 0, m = env.motion;
+  shadow(ctx, e.x, e.y + 20 * k, 27 * k, 7 * k); if (s === 'defeated') { put(ctx, crabWreck(), e.x, e.y, k * (m ? 1 + 0.2 * Math.exp(-t * 9) : 1), fl); return; }
+  if (s === 'slide') at(ctx, e.x, e.y, o.dir > 0 ? Math.PI : 0, k, k, () => put(ctx, shoveSpr(), -26, 0));
+  crabFig(ctx, e, o, () => {
+    for (const u of [-1, 1]) for (let i = 0; i < 2; i++) at(ctx, u * 15, 8 + i * 4, 0, u, 1, () => at(ctx, 0, 0, o.leg * (i ? 0.3 : -0.3) * u, 1, 1, () => put(ctx, crabLeg(), 0, 0, 1, fl)));
+    const cx = mix(8, -8, o.col) * -o.dir; at(ctx, cx, -10, 0, 1, 1, () => { put(ctx, paperSpr(), 0, 0, 1, fl); if (!fl) for (let i = 0; i < 3; i++) stroke(ctx, [[-10, -17 + i * 5], [i < 2 ? 9 - i * 4 : -10 + 19 * o.col, -17 + i * 5]], '#a5533f', 1.7); });
+    put(ctx, crabBody(o.f), 0, 0, 1, fl); for (const u of [-1, 1]) at(ctx, u * 26, -5 + o.claw * (s === 'type' ? u : 1), 0, u, 1, () => put(ctx, crabClaw(), 0, 0, 1, fl));
+    if (fl) return; if (s === 'type' || s === 'ready') { const n = m ? Math.floor(env.time * 11) : 4; for (const j of [n, n * 5 + 3]) put(ctx, keyHot(), -13.8 + (j % 6) * 5.5, 7.6 + (Math.floor(j / 6) % 2) * 5.6); }
+    if (o.f !== 'hit') pupils(ctx, C_EYES, 4.6, lookAt(e, env), 1, s === 'ready' || s === 'type' ? HOT : INK); if (s === 'ding') at(ctx, 0, -40, m ? Math.sin(t * 34) * 0.4 * Math.exp(-t * 3) : 0.2, 1, 1, () => put(ctx, bellSpr()));
+  });
+}
+/** ready: e.line (130) = length of the row, bullets fly along facing (default down the screen for the game to choose). ding: e.slide (130) = how far it slides back. */
+export function drawCrabTell(ctx, e, env) {
+  const o = crabPose(e, env), { s, k, dir } = o, t = e.t || 0, m = env.motion, a = e.facing || 0;
+  if (s === 'defeated') return;
+  if (s === 'ready') { const D = e.line ?? 130, n = Math.max(3, Math.round(D / 34)); for (let i = 0; i < n; i++) { const x = e.x + dir * D * (i / (n - 1)), lit = i / n < o.q; ctx.globalAlpha = lit ? 1 : 0.5; at(ctx, x + Math.cos(a) * 34 * k, e.y + Math.sin(a) * 34 * k, a, 1, 1, () => { put(ctx, chev(), 0, 0, 0.85); put(ctx, chev(), 11, 0, 0.85); }); } ctx.globalAlpha = 1; }
+  if (s === 'ding') { const D = e.slide ?? 130, b = dir > 0 ? Math.PI : 0; lane(ctx, e.x, e.y + 4 * k, b, D, 18 * k, o.q, 26 * k); chevs(ctx, e.x, e.y + 4 * k, b, 44 * k, D - 14, 32, 0.8); }
+  if (s === 'slide') arcs(ctx, e.x, e.y, 34 * k, dir > 0 ? Math.PI : 0, 0.7, SIGN.danger, 3.6);
+  if (!e.flash) crabFig(ctx, e, o, () => { ctx.globalAlpha = DIM_LIFT; put(ctx, crabBody(o.f)); for (const u of [-1, 1]) at(ctx, u * 26, -5 + o.claw * (s === 'type' ? u : 1), 0, u, 1, () => put(ctx, crabClaw())); ctx.globalAlpha = 1; put(ctx, crabGlow(o.f)); if (o.f !== 'hit') pupils(ctx, C_EYES, 4.6, lookAt(e, env), 1, s === 'ready' || s === 'type' ? HOT : INK); if (s === 'ding') at(ctx, 0, -40, m ? Math.sin(t * 34) * 0.4 * Math.exp(-t * 3) : 0.2, 1, 1, () => put(ctx, bellSpr())); });
+  if (s === 'ding') { const z = k * pop(env, t); put(ctx, shout('DING!', 34, 18, 17), e.x - dir * 6 * k, e.y - 70 * k, z); for (const d of [-1, 1]) arcs(ctx, e.x, e.y - 42 * k, (18 + (m ? (t * 26) % 10 : 4)) * k, d > 0 ? 0 : Math.PI, 0.6, SIGN.dust, 2.4); }
+  if (s === 'ready') warnMark(ctx, e.x, e.y - 50 * k, env, t, k);
+}
+const ABC = 'QWERTYUIOPASDFGHJKLZXCVBNM';
+const keySpr = (ch) => spr(`cq|let|${ch}`, 13, (g) => { fillEll(g, 0, 0, 11.6, 11.6, INK); fillEll(g, 0, 0, 9.6, 9.6, '#ff3b4e'); fillEll(g, 0, -0.6, 7.4, 7.2, '#fff3d6'); g.font = `900 12px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#a0101f'; g.fillText(ch, 0, 0.2); });
+/** A typed key in flight. p = { x, y, a: heading, n: 0..25 (which letter), t, r (default 9) }. Red rim = the enemy page colour. drawLetterTell after the lights. */
+export function drawLetter(ctx, p, env) { const s = (p.r || 9) / 9; for (let i = 2; i > 0; i--) { ctx.globalAlpha = 0.34 / i; fillEll(ctx, p.x - Math.cos(p.a || 0) * i * 7 * s, p.y - Math.sin(p.a || 0) * i * 7 * s, 7 * s, 7 * s, '#ff3b4e'); } ctx.globalAlpha = 1; at(ctx, p.x, p.y, env.motion ? Math.sin((p.t ?? env.time) * 14 + (p.n || 0)) * 0.3 : 0, s, s, () => put(ctx, keySpr(ABC[(((p.n || 0) | 0) % 26 + 26) % 26]))); }
+export function drawLetterTell(ctx, p, env) { ctx.globalAlpha = 0.85; at(ctx, p.x, p.y, env.motion ? Math.sin((p.t ?? env.time) * 14 + (p.n || 0)) * 0.3 : 0, (p.r || 9) / 9, (p.r || 9) / 9, () => put(ctx, keySpr(ABC[(((p.n || 0) | 0) % 26 + 26) % 26]))); ctx.globalAlpha = 1; }
+
+// ======================================================================
+// Cuckoo: safe inside its clock, open to a hit only while it shouts
+// ======================================================================
+export const CUCKOO_STATES = ['shut', 'warn', 'shout', 'hit', 'defeated'];
+const U = COL.cuckoo, U_EYES = [[2.6, -3]];
+const cuckooHouse = (open) => part(`cu|house|${open}`, [-32, -42, 32, 30], (g) => {
+  tBox(g, -20, -15, 40, 38, 4, U.case, L0); tPoly(g, [[-28, -10], [0, -36], [28, -10], [21, -7], [0, -25], [-21, -7]], U.roof, L0); for (const x of [-15, 15]) at(g, x, 17, 0, 1, 1, () => tEll(g, 0, 0, 3, 3, BRASS.trim, L0, 0, 2.6));
+  fillEll(g, 0, 14, 7.6, 7.6, INK); fillEll(g, 0, 14, 6, 6, '#fff3d6'); stroke(g, [[0, 14], [0, 10]], INK, 1.5); stroke(g, [[0, 14], open ? [0.1, 9.4] : [3, 15.4]], INK, 1.5);
+  g.fillStyle = INK; g.beginPath(); g.roundRect(-13, -14, 26, 20, [12, 12, 2, 2]); g.fill(); g.fillStyle = '#2a120c'; g.beginPath(); g.roundRect(-11, -12, 22, 17, [10, 10, 1, 1]); g.fill();
+  if (open) for (const s of [-1, 1]) tPoly(g, [[s * 11, -12], [s * 21, -15], [s * 21, 7], [s * 11, 5]], BRASS.steel, L0, 3);
+  else shutters(g);
+}, SS);
+/** Steel shutters with a bar across: grey, riveted, nothing to hit. */
+function shutters(g) {
+  g.save(); g.beginPath(); g.roundRect(-12, -13, 24, 19, [11, 11, 1, 1]); g.clip(); g.fillStyle = BRASS.steel; g.fillRect(-12, -13, 24, 20); g.fillStyle = light(BRASS.steel, 0.35); g.fillRect(-12, -13, 5, 20); g.fillStyle = dark(BRASS.steel, 0.25); for (const y of [-9, -5, -1, 3]) g.fillRect(-12, y, 24, 1.3); g.restore(); stroke(g, [[0, -12], [0, 5]], INK, 2.2);
+  tBox(g, -15, -5.4, 30, 5.6, 2, BRASS.steelDk, L0); for (const x of [-11.4, 11.4]) fillEll(g, x, -2.6, 1.3, 1.3, '#d9e2e8'); tBox(g, -4, -6.4, 8, 8.4, 2, light(BRASS.steel, 0.3), L0); fillEll(g, 0, -2.6, 1.4, 1.8, INK);
+}
+const shutGlow = () => part('cu|shutglow', [-18, -17, 18, 10], (g) => { g.strokeStyle = INK; g.lineWidth = 5; g.beginPath(); g.roundRect(-12, -13, 24, 19, [11, 11, 1, 1]); g.stroke(); shutters(g); }, SS);
+const bird = (f, d) => spr(`cu|bird|${f}|${d}`, 26, (g) => {   // looks to +x
+  const L = LV[d]; for (const [x, a] of [[-4, -2.1], [0, -1.6], [4, -1.1]]) at(g, x, -9, a, 1, 1, () => tEll(g, 5, 0, 6, 2.8, U.crest, L, 0, 3.2)); tPoly(g, [[-9, -1], [-19, -6], [-20, 2], [-17, 7], [-8, 6]], U.crest, L, 3.6); tEll(g, 0, 0, 11.6, 10.6, U.bird, L);
+  if (f === 'shout') { fillEll(g, 11, 2, 6, 6.4, '#6a1420'); tPoly(g, [[7, -4], [24, -10], [10, 2]], U.beak, L, 3.6); tPoly(g, [[7, 4], [22, 11], [9, 9]], dark(U.beak, 0.14), L, 3.6); } else tPoly(g, [[9, -3], [22, 1], [9, 5]], U.beak, L, 3.6); birdEye(g, f);
+});
+function birdEye(g, f) { const [x, y] = U_EYES[0]; eye(g, x, y, 4.6, { hit: 'wince', dead: 'dead' }[f] || 'open', -1); if (f === 'shout') stroke(g, [[x - 6, y - 7], [x + 5, y - 4.6]], INK, 2.8); }
+const birdGlow = (f) => spr(`cu|bglow|${f}`, 13, (g) => birdEye(g, f));
+const cone = () => part('cu|cone', [-6, -3, 6, 17], (g) => { tEll(g, 0, 7, 3.8, 6.6, U.cone, L0, 0, 3.4); for (const y of [4, 7, 10]) stroke(g, [[-2.4, y], [2.4, y + 0.6]], dark(U.cone, 0.4), 1); }, SS);
+/** Where the bird is right now, in world px: hit-test this while it shouts. e.reach (30) = how far it springs out along facing. */
+export function cuckooBirdAt(e, env = { motion: false }) {
+  const s = stateOf(e, CUCKOO_STATES), k = (e.r || 16) / 16, a = e.facing ?? Math.PI, t = e.t || 0, m = env.motion, R = (e.reach ?? 30) * k; let q = 0;
+  if (s === 'shout') q = m ? 1 - Math.exp(-t * 14) * Math.cos(t * 26) : 1; if (s === 'hit') q = 0.8; if (s === 'defeated') return { x: e.x + 15 * k * (Math.cos(a) < 0 ? -1 : 1), y: e.y + 25 * k };
+  return { x: e.x + Math.cos(a) * R * q, y: e.y - 5 * k + Math.sin(a) * R * q };
+}
+function birdFig(ctx, e, env, s, k, d, fl, tell) {
+  const p = cuckooBirdAt(e, env), f = { shout: 'shout', hit: 'hit', defeated: 'dead' }[s] || 'calm', y0 = e.y - 4 * k, D = Math.hypot(p.x - e.x, p.y - y0);
+  if (!tell && D > 6) at(ctx, e.x, y0, Math.atan2(p.y - y0, p.x - e.x), 1, 1, () => { const n = 5, q = []; for (let i = 0; i <= n * 4; i++) q.push([D * i / (n * 4), Math.sin(i / 4 * TAU) * 5 * k]); tube(ctx, q, 2.4 * k, BRASS.steel, fl); });
+  at(ctx, p.x, p.y, s === 'defeated' ? 1.3 * d : 0, k * d, k, () => { if (!tell) put(ctx, bird(f, d), 0, 0, 1, fl); else { ctx.globalAlpha = 0.8; put(ctx, bird(f, d)); ctx.globalAlpha = 1; put(ctx, birdGlow(f)); } if (!fl && f === 'shout') pupils(ctx, U_EYES, 4.6, lookAt(e, env), d, HOT); });
+}
+/** e.x, e.y = the middle of the clock on the wall. e.ping = seconds since a book bounced off the shut clock (a steel spark shows for 0.3 s). */
+export function drawCuckoo(ctx, e, env) {
+  const s = stateOf(e, CUCKOO_STATES), k = (e.r || 16) / 16, d = Math.cos(e.facing ?? Math.PI) < 0 ? -1 : 1, fl = !!e.flash, t = e.t || 0, m = env.motion, T = env.time + (e.seed || 0), j = s === 'warn' && m ? Math.sin(t * 52) * 1.5 : 0;
+  ctx.fillStyle = 'rgba(0,0,0,0.34)'; ctx.beginPath(); ctx.roundRect(e.x - 16 * k, e.y - 10 * k, 46 * k, 42 * k, 5); ctx.fill();   // its shadow on the wall
+  for (const u of [-1, 1]) { const y = (m && s !== 'defeated' ? 26 + Math.sin(T * 3) * 4 * u : 26 + u * 3) * k; stroke(ctx, [[e.x + u * 8 * k, e.y + 18 * k], [e.x + u * 8 * k, e.y + y]], INK, 3.6); stroke(ctx, [[e.x + u * 8 * k, e.y + 18 * k], [e.x + u * 8 * k, e.y + y]], BRASS.hi, 1.6); put(ctx, cone(), e.x + u * 8 * k, e.y + y, k, fl); }
+  at(ctx, e.x + j, e.y, s === 'defeated' ? 0.2 : s === 'hit' ? -0.06 : 0, k, k, () => put(ctx, cuckooHouse(s === 'shut' ? 0 : 1), 0, 0, 1, fl && s !== 'shut'));
+  if (s === 'shout' || s === 'hit' || s === 'defeated') birdFig(ctx, e, env, s, k, d, fl, false);
+}
+/** warn / shout: e.range (130) and e.arc (0.5 half angle) along facing = where the shout hurts. */
+export function drawCuckooTell(ctx, e, env) {
+  const s = stateOf(e, CUCKOO_STATES), k = (e.r || 16) / 16, a = e.facing ?? Math.PI, d = Math.cos(a) < 0 ? -1 : 1, t = e.t || 0, m = env.motion, R = e.range ?? 130, A = e.arc ?? 0.5, q = progress(e, 0.7), T = env.time + (e.seed || 0);
+  if (s === 'shut') { ctx.globalAlpha = 0.62; put(ctx, shutGlow(), e.x, e.y, k); ctx.globalAlpha = 1; if (e.ping !== undefined && e.ping < 0.3) { const u = e.ping / 0.3; ctx.globalAlpha = 1 - u * u; for (let i = 0; i < 5; i++) { const b = a + (i - 2) * 0.5, r0 = (20 + u * 8) * k; for (const [c, w] of [[INK, 5.4], ['#d9e2e8', 2.6]]) stroke(ctx, [[e.x + Math.cos(b) * r0, e.y - 4 * k + Math.sin(b) * r0], [e.x + Math.cos(b) * (r0 + 11 * k), e.y - 4 * k + Math.sin(b) * (r0 + 11 * k)]], c, w); } ctx.globalAlpha = 1; } else { const u = m ? T % 2 : 0.3; if (u < 0.4) { ctx.globalAlpha = 1 - u / 0.4; arcs(ctx, e.x, e.y + 14 * k, (13 + u * 8) * k, Math.PI / 2, 0.5, '#d9e2e8', 1.8); ctx.globalAlpha = 1; } } return; }   // tick: a small pale arc under the dial
+  if (s === 'defeated') return;
+  const wedge = (z) => { ctx.moveTo(0, 0); ctx.arc(0, 0, R * z, -A, A); ctx.closePath(); };
+  if (s === 'warn') { at(ctx, e.x, e.y - 4 * k, a, 1, 1, () => area(ctx, wedge, q)); const j = m ? Math.sin(t * 52) * 1.5 : 0; for (const x of [-4.8, 4.8]) at(ctx, e.x + j + x * k, e.y - 4 * k, 0, k, k * (0.5 + 0.5 * q), () => eyeWhite(ctx, 0, 0, 3.6)); pupils(ctx, [[e.x + j - 4.8 * k, e.y - 4 * k], [e.x + j + 4.8 * k, e.y - 4 * k]], 3.6 * k, lookAt(e, env), 1, HOT); warnMark(ctx, e.x, e.y - 54 * k, env, t, k); return; }
+  if (s === 'shout') { const p = cuckooBirdAt(e, env), u = m ? (t * 1.6) % 1 : 0.5; for (let i = 0; i < 4; i++) { const r = (i + u) / 4 * R; if (r < 26 * k) continue; ctx.globalAlpha = Math.min(1, 1.3 - r / R); arcs(ctx, e.x, e.y - 4 * k, r, a, A, SIGN.danger, 5); } ctx.globalAlpha = 1; if (!e.flash) birdFig(ctx, e, env, s, k, d, false, true); marks(ctx, p.x, p.y, 21 * k, 18 * k, env, t); put(ctx, shout('CUCKOO!', 46, 18, 17), e.x - d * 12 * k, e.y - 54 * k, k * pop(env, t)); return; }
+  if (!e.flash) birdFig(ctx, e, env, s, k, d, false, true);
+}
