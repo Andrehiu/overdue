@@ -549,3 +549,97 @@ export function drawGearNoise(ctx, x, y, noise, env) {
 const ventSpr = () => part('cr|vent', [-20, -14, 20, 14], (g) => { g.fillStyle = '#120d08'; g.beginPath(); g.roundRect(-17, -11, 34, 22, 4); g.fill(); g.fillStyle = BRASS.steelDk; g.beginPath(); g.roundRect(-15, -9, 30, 18, 3); g.fill(); g.fillStyle = '#231d17'; for (let i = 0; i < 4; i++) g.fillRect(-12, -6.6 + i * 3.8, 24, 1.8); for (const x of [-13, 13]) for (const y of [-7, 7]) fillEll(g, x, y, 1, 1, '#9aa3a8'); });
 /** A floor vent with steam. v = { x, y, seed }. Decoration: with motion off one still, faint puff. Draw it with the floor, under everything. */
 export function drawSteam(ctx, v, env) { put(ctx, ventSpr(), v.x, v.y); for (let i = 0; i < 3; i++) { const u = env.motion ? (env.time * 0.35 + (v.seed || 0) * 0.31 + i / 3) % 1 : 0.35 + i * 0.12; ctx.globalAlpha = (1 - u) * 0.3 * Math.min(1, u * 6); put(ctx, puffSpr(), v.x + Math.sin(u * 5 + i) * 7, v.y - 6 - u * 46, 0.35 + u * 0.7); } ctx.globalAlpha = 1; }
+
+// ======================================================================
+// The place: theme, floor and shelf dressing, cover, spine, chapter pictures
+// ======================================================================
+/** Same shape as an entry of THEMES in themes.js. Warm brown metal; pale gaslight, a little yellower than white, so brass stays dull under it. */
+export const CLOCKWORK_THEME = {
+  act: 1, name: 'The Clockwork Archive',
+  floor: { kind: 'flagstone', stone: [30, 24, 12, 16], gap: 'rgba(0,0,0,0.12)', hue: 30, rug: '#2f2a1c', rugLine: '#6b5e34' },
+  shelf: { shadow: '#17140e', body: '#454a4b', top: '#7d8586', face: '#15140f', faceLine: 'rgba(230,220,180,0.14)', inside: '#0e0c08', end: '#6f7676', rim: '#7a6d3c' },
+  books: ['#5c6f78', '#8a8456', '#3f5a63', '#a39c78', '#6a7a6a', '#4e5d7a', '#77725a', '#8d9698', '#516458', '#6b6a86', '#b3ac8c', '#3e4d58'],
+  lamp: { base: '#1d1a12', bulb: '#fff6cf', glow: 'rgba(238,220,150,0.5)', brass: '#8a7a40', brassHi: '#c2b06a', halo: 'rgba(240,228,175,0.3)' },
+  wall: '#0c0a06',
+};
+export const CLOCKWORK_WING = { floorHue: 30, rug: '#2f2a1c' };
+/** Paint over the finished floor while the background is built (once per room): riveted plates, a few grates, one pipe. All flat and dark. */
+export function paintFloor(g, w, h, seed = 1) {
+  const PW = 120, PH = 100; g.save(); g.beginPath(); g.rect(0, 0, w, h); g.clip();
+  for (let j = 0; j * PH < h; j++) for (let i = -1; i * PW < w; i++) {
+    const x = i * PW + (j % 2) * 60, y = j * PH, c = rnd(i * 7 + j, seed); g.fillStyle = c < 0.5 ? 'rgba(0,0,0,0.1)' : 'rgba(160,140,100,0.035)'; g.fillRect(x, y, PW, PH);
+    g.fillStyle = 'rgba(6,4,2,0.62)'; g.fillRect(x - 1, y, 2.4, PH); g.fillRect(x, y - 1, PW, 2.4); g.fillStyle = 'rgba(214,196,150,0.09)'; g.fillRect(x + 1.6, y + 2, 1.3, PH - 3); g.fillRect(x + 2, y + 1.6, PW - 3, 1.3);
+    for (const [a, b] of [[9, 9], [PW - 8, 9], [9, PH - 8], [PW - 8, PH - 8], [PW / 2, 9], [PW / 2, PH - 8]]) { fillEll(g, x + a + 0.7, y + b + 0.8, 3, 3, 'rgba(0,0,0,0.5)'); fillEll(g, x + a, y + b, 2.3, 2.3, '#5a5138'); fillEll(g, x + a - 0.6, y + b - 0.7, 0.9, 0.9, '#8d8362'); }
+    if (c > 0.9) { g.fillStyle = 'rgba(4,3,2,0.34)'; for (let r = 0; r < 6; r++) for (let q = 0; q < 5; q++) { g.beginPath(); g.roundRect(x + 26 + q * 14.6, y + 24 + r * 9.4, 10, 4, 2); g.fill(); } } else if (c > 0.72) { g.strokeStyle = 'rgba(214,196,150,0.07)'; g.lineWidth = 2; for (let r = 0; r < 5; r++) for (let q = 0; q < 6; q++) { const a = (r + q) % 2 ? 0.8 : -0.8, u = x + 24 + q * 14.4, v = y + 26 + r * 12; g.beginPath(); g.moveTo(u - Math.cos(a) * 4, v - Math.sin(a) * 4); g.lineTo(u + Math.cos(a) * 4, v + Math.sin(a) * 4); g.stroke(); } }   // tread plate
+  }
+  g.restore();
+}
+/** Turn a finished shelf into a steel cabinet: corner plates, rivets, small card labels. Inside its own rectangle. */
+export function paintShelf(g, x, y, w, h, seed = 1) {
+  g.save(); g.beginPath(); g.rect(x - 1, y - 1, w + 2, h + 2); g.clip(); const hz = w >= h, len = hz ? w : h, n = Math.max(1, Math.round(len / 60));
+  for (let i = 0; i <= n; i++) { const u = i / n * len, a = hz ? x + Math.min(Math.max(u - 4, 0), w - 8) : x, b = hz ? y : y + Math.min(Math.max(u - 4, 0), h - 8); g.fillStyle = '#5b6364'; if (hz) g.fillRect(a, b, 8, h); else g.fillRect(a, b, w, 8); g.fillStyle = 'rgba(255,255,255,0.14)'; if (hz) g.fillRect(a, b, 1.5, h); else g.fillRect(a, b, w, 1.5); for (const q of [0.14, 0.86]) { const rx = hz ? a + 4 : x + w * q, ry = hz ? y + h * q : b + 4; fillEll(g, rx, ry, 2.2, 2.2, '#14120d'); fillEll(g, rx - 0.3, ry - 0.3, 1.5, 1.5, '#a59a6c'); } }
+  if (hz) for (let i = 0; i < n * 2; i++) if (rnd(i + x, seed) < 0.7) { const u = x + 14 + i * 30; g.fillStyle = '#c9c2a4'; g.fillRect(u, y + h - 6, 11, 4); g.fillStyle = '#4a4636'; g.fillRect(u + 2, y + h - 4.6, 7, 1); } g.restore();
+}
+
+export const CHAPTERS = [{ id: 'clockingon', name: 'Clocking On' }, { id: 'cardroom', name: 'The Card Room' }, { id: 'typingpool', name: 'The Typing Pool' }, { id: 'belfry', name: 'The Belfry' }, { id: 'grandfather', name: 'The Grandfather' }];
+const STILL = { time: 0.4, motion: false }, SPINE = '#b08a2c';
+const figure = (g, draw, tell, e) => { const env = { ...STILL, look: e.look }, q = { t: 1, k: 0.5, facing: 0, ...e }; draw(g, q, env); if (tell) tell(g, q, env); };
+function glowAt(g, x, y, r, col, a = 1) { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, col); q.addColorStop(1, 'rgba(0,0,0,0)'); g.globalAlpha = a; g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); g.globalAlpha = 1; }
+function title(g, str, x, y, px, col, max) { g.font = `900 ${px}px Georgia, "Times New Roman", serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = px * 0.18; g.strokeStyle = '#1c1208'; g.strokeText(str, x, y, max); g.fillStyle = col; g.fillText(str, x, y, max); }
+/** Back wall: riveted sheets, big dim gears, a pipe. */
+function wall(g, w, y1, top, low, cogs) { const q = g.createLinearGradient(0, 0, 0, y1); q.addColorStop(0, top); q.addColorStop(1, low); g.fillStyle = q; g.fillRect(0, 0, w, y1); for (const [x, y, r, n] of cogs) { g.beginPath(); cog(g, n, r, r * 0.84, x, y); g.strokeStyle = '#1a1209'; g.lineWidth = 3.4; g.stroke(); g.fillStyle = BRASS.mid; g.fill(); fillEll(g, x, y, r * 0.66, r * 0.66, BRASS.dark); for (let i = 0; i < 5; i++) { g.save(); g.translate(x, y); g.rotate(i / 5 * TAU + x); g.fillStyle = BRASS.mid; g.fillRect(0, -r * 0.09, r * 0.7, r * 0.18); g.restore(); } fillEll(g, x, y, r * 0.2, r * 0.2, BRASS.hi); } g.strokeStyle = 'rgba(14,9,4,0.55)'; g.lineWidth = 1.6; for (let x = 0; x <= w; x += 48) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, y1); g.stroke(); for (let y = 8; y < y1; y += 18) fillEll(g, x + 4, y, 1.2, 1.2, BRASS.hi); } }
+const pipe = (g, p, w = 7) => { stroke(g, p, INK, w + 4); stroke(g, p, BRASS.lt, w); stroke(g, p.map(([x, y]) => [x - w * 0.16, y - w * 0.2]), BRASS.hi, w * 0.28); };
+function plates(g, w, y0, h) { g.fillStyle = '#3a2a1c'; g.fillRect(0, y0, w, h - y0); g.strokeStyle = '#1a1009'; g.lineWidth = 1.8; for (let i = -8; i <= 8; i++) { g.beginPath(); g.moveTo(w / 2 + i * 26, y0); g.lineTo(w / 2 + i * 62, h); g.stroke(); } for (let y = y0, s = 7; y < h; y += s, s += 4) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); } g.fillStyle = 'rgba(0,0,0,0.3)'; g.fillRect(0, y0, w, 4); }
+function floorGear(g, x, y, r, w, a = 0.2) { g.save(); g.translate(x, y); g.scale(1, 0.42); const q = { x: 0, y: 0, r, w, a }; drawGear(g, q, STILL); drawGearTell(g, q, STILL); g.restore(); }
+function cabinet(g, x, y, w, h, rows, cols) { g.fillStyle = INK; g.fillRect(x - 2, y - 2, w + 4, h + 4); g.fillStyle = '#4d5556'; g.fillRect(x, y, w, h); g.fillStyle = '#7d8586'; g.fillRect(x, y, w, 3); const dw = (w - 4) / cols, dh = (h - 7) / rows; for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const a = x + 3 + c * dw, b = y + 5 + r * dh; g.fillStyle = '#262a2a'; g.fillRect(a, b, dw - 2, dh - 2); g.fillStyle = (r * 3 + c) % 4 ? '#646d6e' : '#59605f'; g.fillRect(a + 1, b + 1, dw - 4, dh - 4); g.fillStyle = '#d8d0b0'; g.fillRect(a + dw * 0.22, b + 2.4, dw * 0.44, 2.8); fillEll(g, a + dw / 2 - 1, b + dh * 0.66, 1.3, 1.3, BRASS.hi); } }
+const steam = (g, x, y, s, n = 5) => { for (let i = 0; i < n; i++) { g.globalAlpha = 0.5 - i * 0.07; put(g, puffSpr(), x + Math.sin(i * 1.7) * 6 * s, y - i * 9 * s, (0.3 + i * 0.13) * s); } g.globalAlpha = 1; };
+/** A small courier seen from the front, for the pictures only: the player's own colours. */
+function tinyCourier(g, x, y, s, dir = 1) {
+  g.save(); g.translate(x, y); g.scale(s * dir, s); shadow(g, 0, 13, 10, 3); for (const q of [-4, 4]) tEll(g, q, 11, 3.6, 2.6, '#7a4a22'); tEll(g, -8, 2, 5, 6, '#8a5a2b'); toon(g, (q) => q.roundRect(-7, -6, 14, 17, 5), '#2bb3a3', { cx: 0, cy: 2, rx: 7, ry: 9 });
+  tEll(g, 0, -13, 8.6, 8.4, '#f1c27d'); for (const q of [-2, 4.4]) { eyeWhite(g, q, -12, 2.5); fillEll(g, q + 0.8, -11.6, 1.3, 1.5, INK); } toon(g, (q) => { q.moveTo(-9, -15); q.quadraticCurveTo(-8, -25, 1, -24); q.quadraticCurveTo(9, -23, 9, -15); q.closePath(); }, '#46d1be', { cx: 0, cy: -19, rx: 9, ry: 5 }); tEll(g, 7, -15, 6, 2, '#0d3d37'); g.restore();
+}
+const LAMP = 'rgba(255,236,170,0.75)';
+function gaslamp(g, x, y) { stroke(g, [[x, 0], [x, y - 8]], INK, 4); stroke(g, [[x, 0], [x, y - 8]], BRASS.hi, 1.8); glowAt(g, x, y + 4, 54, LAMP, 0.7); tPoly(g, [[x - 11, y], [x + 11, y], [x + 6, y - 9], [x - 6, y - 9]], '#7d8586', L0, 3); fillEll(g, x, y + 2, 7, 3.4, '#fff6cf'); }
+const SCENES = [
+  (g) => {   // Clocking On: a wall clock with a slot, late slips, and something small on six legs behind you
+    wall(g, 240, 104, '#6a4a2c', '#8a6538', [[36, 30, 34, 13], [212, 84, 30, 12], [92, 6, 22, 10]]); plates(g, 240, 102, 150); gaslamp(g, 60, 30); floorGear(g, 104, 130, 66, 0.4);
+    tBox(g, 138, 20, 52, 74, 5, '#5b6364', L0); tEll(g, 164, 44, 19, 19, '#e9ece6', L0); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; stroke(g, [[164 + Math.cos(a) * 15, 44 + Math.sin(a) * 15], [164 + Math.cos(a) * 12.6, 44 + Math.sin(a) * 12.6]], INK, 1.5); } stroke(g, [[164, 44], [164, 33]], INK, 2.6); stroke(g, [[164, 44], [173, 48]], INK, 2.6); fillEll(g, 164, 76, 17, 3.4, INK); tBox(g, 153, 73, 22, 17, 1.5, '#fff3d6', L0); g.fillStyle = '#c0182b'; g.font = `900 8px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('LATE', 164, 83);
+    pipe(g, [[232, 0], [232, 58], [214, 58], [214, 104]]); steam(g, 222, 52, 0.9); tinyCourier(g, 116, 112, 1.35); figure(g, drawTick, drawTickTell, { x: 70, y: 120, r: 13, state: 'walk', facing: 0, look: { x: 120, y: 110 } }); figure(g, drawTick, drawTickTell, { x: 28, y: 110, r: 9, state: 'walk', facing: 0, look: { x: 120, y: 110 } });
+  },
+  (g) => {   // The Card Room: drawers to the ceiling, and a fin
+    wall(g, 240, 104, '#4e3a28', '#6b4d30', [[120, 20, 34, 13]]); cabinet(g, 2, 14, 74, 92, 6, 4); cabinet(g, 166, 8, 72, 98, 6, 4); plates(g, 240, 102, 150); gaslamp(g, 122, 34); for (const [x, y, a] of [[92, 92, 0.4], [152, 86, -0.5], [86, 62, 0.9], [150, 56, 0.2]]) at(g, x, y, a, 0.8, 0.8, () => tPoly(g, [[-8, -6], [8, -6], [8, 6], [-8, 6]], H.card, L0, 3));
+    figure(g, drawShark, drawSharkTell, { x: 172, y: 112, r: 24, state: 'leap', k: 0.42, facing: Math.PI, look: { x: 90, y: 100 }, hop: 14 }); figure(g, drawShark, drawSharkTell, { x: 34, y: 134, r: 13, state: 'fin', facing: 0 }); tinyCourier(g, 84, 122, 1.3);
+  },
+  (g) => {   // The Typing Pool: rows of desks, a wall of letters
+    wall(g, 240, 104, '#5e4a30', '#836a3e', [[24, 74, 26, 11], [222, 22, 34, 13]]); for (let i = 0; i < 4; i++) { tBox(g, 40 + i * 44, 74 - (i % 2) * 4, 34, 24, 3, '#454a4b', L0); tBox(g, 47 + i * 44, 58 - (i % 2) * 4, 20, 18, 1.5, '#e9e4cc', L0); } plates(g, 240, 102, 150); gaslamp(g, 80, 28); gaslamp(g, 164, 28); floorGear(g, 186, 136, 50, -0.3);
+    figure(g, drawCrab, drawCrabTell, { x: 172, y: 104, r: 26, state: 'type', k: 0.6, look: { x: 60, y: 120 } }); [[136, 96, 14], [112, 82, 2], [104, 112, 7], [82, 98, 0]].forEach(([x, y, n]) => { drawLetter(g, { x, y, a: Math.PI, n, r: 9, t: 0 }, STILL); drawLetterTell(g, { x, y, a: Math.PI, n, r: 9, t: 0 }, STILL); }); tinyCourier(g, 44, 122, 1.35);
+  },
+  (g) => {   // The Belfry: bells, rafters, and a door that opens
+    wall(g, 240, 108, '#2c3440', '#6d5a3e', [[198, 96, 34, 13]]); glowAt(g, 60, 40, 60, 'rgba(230,240,250,0.6)'); g.fillStyle = INK; g.beginPath(); g.roundRect(34, 14, 52, 72, [26, 26, 2, 2]); g.fill(); g.fillStyle = '#9fb4c4'; g.beginPath(); g.roundRect(38, 18, 44, 65, [22, 22, 1, 1]); g.fill(); fillEll(g, 66, 38, 10, 10, '#f4f8ea'); stroke(g, [[60, 18], [60, 83]], INK, 3); stroke(g, [[38, 54], [82, 54]], INK, 3);
+    for (const p of [[[0, 6], [240, 14]], [[104, 0], [148, 40]], [[196, 0], [150, 40]]]) { stroke(g, p, INK, 11); stroke(g, p, '#4a4032', 7); } stroke(g, [[122, 12], [122, 28]], INK, 3); at(g, 122, 46, 0.14, 2.2, 2.2, () => { fillEll(g, 0, 8, 3, 3, INK); toon(g, (q) => { q.moveTo(-10, 6); q.quadraticCurveTo(-8, 3, -8, -1); q.bezierCurveTo(-8, -12, 8, -12, 8, -1); q.quadraticCurveTo(8, 3, 10, 6); q.closePath(); }, BRASS.hi, { cx: 0, cy: -2, rx: 9, ry: 8 }, L0, 3); });
+    plates(g, 240, 106, 150); figure(g, drawCuckoo, null, { x: 196, y: 62, r: 27, state: 'shout', facing: Math.PI, look: { x: 90, y: 110 } }); for (const r of [62, 78, 94]) { g.globalAlpha = 1.3 - r / 100; arcs(g, 190, 56, r, Math.PI - 0.35, 0.3, SIGN.danger, 3.4); } g.globalAlpha = 1; tinyCourier(g, 78, 120, 1.35);
+  },
+  (g) => {   // The Grandfather: he fills the room
+    wall(g, 240, 112, '#5a3a24', '#8d6236', [[30, 40, 40, 15], [214, 46, 42, 15], [182, 6, 24, 10], [60, 100, 22, 10]]); glowAt(g, 120, 50, 110, 'rgba(255,226,160,0.6)'); plates(g, 240, 108, 150); steam(g, 34, 108, 1.1); steam(g, 210, 108, 1.1);
+    figure(g, drawGrandfather, null, { x: 124, y: 52, r: 17.5, state: 'point', aim: 'left', k: 1, len: 74, look: { x: 60, y: 140 } }); tinyCourier(g, 190, 126, 1.15, -1);
+  },
+];
+/** A picture drawn once at SS px per unit, then only one drawImage. */
+function picture(key, w, h, draw) { return part(key, [0, 0, w, h], (g) => { g.beginPath(); g.rect(0, 0, w, h); g.clip(); draw(g); }, SS); }
+export function drawChapter(ctx, i, x, y, w, h) { const n = Math.max(0, Math.min(4, i | 0)); ctx.drawImage(picture(`cx|ch${n}`, 240, 150, SCENES[n]), x, y, w, h); }
+export function drawCover(ctx, x, y, w, h) {
+  ctx.drawImage(picture('cx|cover', 240, 336, (g) => {
+    g.fillStyle = SPINE; g.fillRect(0, 0, 240, 336); g.fillStyle = dark(SPINE, 0.36); g.fillRect(0, 0, 18, 336); g.fillStyle = 'rgba(255,255,255,0.14)'; g.fillRect(18, 0, 2, 336); g.strokeStyle = '#2c2008'; g.lineWidth = 3; g.strokeRect(30, 12, 198, 312); g.strokeStyle = '#f0dc9a'; g.lineWidth = 1.4; g.strokeRect(34, 16, 190, 304);
+    for (const [a, b] of [[34, 16], [224, 16], [34, 320], [224, 320]]) { fillEll(g, a, b, 6.4, 6.4, INK); fillEll(g, a, b, 4.6, 4.6, '#e6cf86'); stroke(g, [[a - 2.6, b - 2], [a + 2.6, b + 2]], INK, 1.4); }
+    g.save(); g.beginPath(); g.arc(129, 204, 92, 0, TAU); g.strokeStyle = INK; g.lineWidth = 10; g.stroke(); g.strokeStyle = '#e6cf86'; g.lineWidth = 4; g.stroke(); g.clip(); wall(g, 240, 336, '#3c2817', '#7a5430', [[66, 150, 40, 15], [196, 256, 46, 16], [194, 138, 26, 11], [58, 262, 30, 12]]); glowAt(g, 129, 190, 100, 'rgba(255,226,160,0.65)'); g.restore();
+    figure(g, drawGrandfather, null, { x: 129, y: 176, r: 27, state: 'idle', look: { x: 110, y: 420 } }); title(g, 'THE CLOCKWORK', 129, 40, 20, '#fff0c4', 178); title(g, 'ARCHIVE', 129, 71, 33, '#fff8e4', 170);
+  }), x, y, w, h);
+}
+export function drawSpine(ctx, x, y, w, h) {
+  ctx.drawImage(picture('cx|spine', 78, 216, (g) => {
+    g.fillStyle = SPINE; g.fillRect(0, 0, 78, 216); g.fillStyle = light(SPINE, 0.2); g.fillRect(5, 0, 12, 216); g.fillStyle = dark(SPINE, 0.34); g.fillRect(60, 0, 18, 216); for (const y0 of [10, 146, 202]) { g.fillStyle = INK; g.fillRect(0, y0 - 1.5, 78, 9); g.fillStyle = '#f0dc9a'; g.fillRect(0, y0, 78, 3); g.fillRect(0, y0 + 4.5, 78, 1.5); }
+    g.save(); g.translate(39, 80); g.rotate(-Math.PI / 2); title(g, 'CLOCKWORK', 4, 1, 22, '#fff8e4', 112); g.restore(); g.save(); g.translate(39, 178); g.scale(0.34, 0.34); tCog(g, 0, 0, 76, 14, BRASS.lt, L0, 10); tEll(g, 0, 0, 58, 58, G.dial, L0, 0, 8); put(g, feat('calm', 1)); pupils(g, G_EYES, 12, 1); for (const i of [0, 1]) at(g, 0, 11, 0, i ? 1 : -1, 1, () => put(g, mouHalf('curl', i ? 1 : -1))); put(g, noseSpr(), 0, 6); g.restore(); g.strokeStyle = INK; g.lineWidth = 4; g.strokeRect(0, 0, 78, 216);
+  }), x, y, w, h);
+}
+/** For registerArt('clockwork', CLOCKWORK_ART) in src/art/shelf.js. */
+export const CLOCKWORK_ART = { cover: (g, w, h) => drawCover(g, 0, 0, w, h), pictures: Object.fromEntries(CHAPTERS.map((c, i) => [c.id, (g) => drawChapter(g, i, 0, 0, 120, 80)])) };
