@@ -105,6 +105,8 @@ function screen() {
       const q = el && contentRect(el);
       if (q?.width) also.push({ x: q.left - c.left + q.width / 2, y: q.top - c.top + q.height / 2, r: q.width / 2 });
     }
+    for (const x of [40, 130]) also.push({ x, y: 30, r: 34 });                  // hearts and fines, top left
+    also.push({ x: c.width / 2, y: 22, r: 44 });                                // room name and noise meter
     R.screen = { W: c.width, H: c.height, z: c.width / W, btn, also };
   }
   return R.screen;
@@ -313,7 +315,7 @@ function drawWorld(ctx) {
 function spotlight(ctx, g, r) {
   ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(g.x, g.y + (r > 60 ? 26 : 14)); ctx.scale(1, 0.45);
   const q = ctx.createRadialGradient(0, 0, 4, 0, 0, r * 1.2);
-  q.addColorStop(0, 'rgba(255,214,120,0.5)'); q.addColorStop(1, 'rgba(255,214,120,0)');
+  q.addColorStop(0, 'rgba(255,214,120,0.35)'); q.addColorStop(1, 'rgba(255,214,120,0)');
   ctx.fillStyle = q; ctx.beginPath(); ctx.arc(0, 0, r * 1.2, 0, Math.PI * 2); ctx.fill(); ctx.restore();
 }
 

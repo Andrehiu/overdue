@@ -80,7 +80,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/librarians.js` | 400 | The playable librarians: courier (today's, unchanged), the Cat, the Janitor, the Archivist and the Deputy. Pure rules (no DOM), unit-tested in |
 | `src/looks-live.js` | 156 | The build looks in play: which look leads, and where its hits, stains, paths and tears are. Drawing state only: nothing here |
 | `src/main.js` | 1911 | OVERDUE! — Night Shift at the Meme Library |
-| `src/mechanic-duel.js` | 452 | Book 4, The Western as a mechanic (src/mechanics.js): the four monsters here, the quick-draw duel below them. |
+| `src/mechanic-duel.js` | 454 | Book 4, The Western as a mechanic (src/mechanics.js): the four monsters here, the quick-draw duel below them. |
 | `src/mechanic-harbour.js` | 30 | Wing 15's harbour as a mechanic (src/mechanics.js): the Harbourmaster's tells, under the pages and the lights. The boss itself is in src/bosses.js. |
 | `src/mechanic-noise-tide.js` | 77 | The Sunken Stacks' noise tide as a mechanic (src/mechanics.js). Rules: src/noise-tide.js. Art: src/art/sunken.js. Joined by src/fit/bosses.js. |
 | `src/mechanic-quiet-one.js` | 210 | Book 3, The Horror: The Quiet One and the floor monsters as a mechanic (src/mechanics.js). The rules are in src/quiet-one.js and |
@@ -437,7 +437,7 @@ lead:14 · s:15 · pool:18 · flights:22 · clearLooks:25 · syncLook:28 · is:3
 
 ## src/mechanic-duel.js
 
-COIN:21 · art:22 · still:23 · roomSeed:26 · artEnv:27 · FIT:30 · rules:34 · STEP:40 · HIT:88 · fighting:93 · gunDown:94 · duelRunning:96 · screen:99 · layoutAt:112 · findSpot:115 · duelEnv:128 · leave:141 · stepOut:148 · clearShots:161 · beat:163 · ON:165 · handle:213 · padHeld:222 · isHeld:223 · pressShhh:225 · stepPress:233 · stepShot:244 · stepDuel:254 · slingerPose:272 · O:279 · drawWorld:282 · spotlight:313 · drawShot:321 · drawHud:329 · drawCall:352 · duelRoom:361 · dropCoin:364 · collect:366 · payCoins:369 · stepRoom:376 · coinDot:385 · drawFloor:392 · drawOver:404 · paintFloor:410 · newRoom:415
+COIN:21 · art:22 · still:23 · roomSeed:26 · artEnv:27 · FIT:30 · rules:34 · STEP:40 · HIT:88 · fighting:93 · gunDown:94 · duelRunning:96 · screen:99 · layoutAt:114 · findSpot:117 · duelEnv:130 · leave:143 · stepOut:150 · clearShots:163 · beat:165 · ON:167 · handle:215 · padHeld:224 · isHeld:225 · pressShhh:227 · stepPress:235 · stepShot:246 · stepDuel:256 · slingerPose:274 · O:281 · drawWorld:284 · spotlight:315 · drawShot:323 · drawHud:331 · drawCall:354 · duelRoom:363 · dropCoin:366 · collect:368 · payCoins:371 · stepRoom:378 · coinDot:387 · drawFloor:394 · drawOver:406 · paintFloor:412 · newRoom:417
 
 ## src/mechanic-harbour.js
 
