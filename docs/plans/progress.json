@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-22T11:29:22Z",
- "headline": "Working again since 19:25: the speed work, and the art for the last book. Nothing new is live for players.",
+ "updated": "2026-12-22T11:31:23Z",
+ "headline": "Four sessions at work: speed, the last book’s art and rules, and two librarians. Nothing new is live for players.",
  "stages": [
   {
    "id": "s01",
@@ -167,7 +167,7 @@
    "n": 7,
    "name": "The Unwritten",
    "art": "building",
-   "rules": "later",
+   "rules": "building",
    "game": "later",
    "link": ""
   }
@@ -184,6 +184,18 @@
    "task": "The Unwritten’s art",
    "latest": "Just started",
    "note": "Has until 23:30"
+  },
+  {
+   "order": 3,
+   "task": "The Unwritten’s rules",
+   "latest": "Just started",
+   "note": "Has until 22:45"
+  },
+  {
+   "order": 4,
+   "task": "Dewey’s birds, then the Archivist and the Deputy",
+   "latest": "Just started",
+   "note": "Has until 22:15"
   }
  ],
  "next": [
@@ -200,42 +212,29 @@
    "detail": "The new menu, torn pages and The Night Editor. Old saves get tested here."
   },
   {
-   "id": "n4",
-   "order": 3,
-   "title": "The Unwritten’s rules",
-   "detail": "Starts once its art is done."
-  },
-  {
    "id": "n5",
-   "order": 4,
+   "order": 3,
    "title": "Stages 5 to 17",
    "detail": "One at a time, in order."
   },
   {
    "id": "n6",
-   "order": 5,
+   "order": 4,
    "title": "Final test, then one question: ship?",
    "detail": "Testers and 35 chapters of bot games. Then you get the preview and a phone list of at most 15 items."
   }
  ],
  "asks": [
   {
-   "id": "a3",
-   "title": "How big should Dewey’s birds be?",
-   "link": "",
-   "detail": "Pictures are in the chat. Default: B, 3 birds in half the ring.",
-   "order": 1
-  },
-  {
    "id": "a1",
-   "order": 2,
+   "order": 1,
    "title": "Looks for the Archivist and the Deputy",
    "link": "https://claude.ai/artifact/LpGABkm42ADpd1DXtJJh28",
    "detail": "Default: A for both, The Night Reader and The Good Hat. Both are drawn; another letter means a redraw."
   },
   {
    "id": "a2",
-   "order": 3,
+   "order": 2,
    "title": "How do the duel’s quick shots feel?",
    "link": "https://claude.ai/artifact/WWcuSiBsP3mTP26t1oh9hp",
    "detail": "Right, too fast or too slow. Default: keep the speed as it is."

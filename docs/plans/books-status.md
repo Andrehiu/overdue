@@ -1,4 +1,4 @@
-# Books status (updated 22 Dec 2026, 19:32 SGT)
+# Books status (updated 22 Dec 2026, 19:42 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
@@ -6,23 +6,25 @@
 **Stages merged:** 2 of 17 (noise and instant Masterworks; refactor). **Preview:** https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq (update this same page after each stage)
 **Owner's dashboard:** https://claude.ai/artifact/JY7B7d4EiqqAbJ6AmgCTPj. In the same turn as every change to this file, edit `docs/plans/progress.json` (statuses: done, building, next, later; set `updated`; newest 6 in `log`) and write it with ArtifactData: `set`, collection `data`, doc_id `progress`, `file_path`, `if_version` from a `get`. Never put names or personal details in it.
 
-**Session limit: 2 (owner, 22 Dec 15:12), until the owner says otherwise.** Those below finish first; start nothing new until fewer than 2 are running. Slot 1 = integration lane (stages in order), slot 2 = the next art or rules task.
+**Session limit: 4 (owner, 22 Dec 19:35), until the owner says otherwise.** One is always the integration lane (stages in order); the others take art, rules or small fixes in their own files.
 
-## Running (2: the limit)
+## Running (4: the limit)
 | Session | Task | Branch | Files | Budget ends (SGT) |
 |---|---|---|---|---|
 | session_014kswNhpUT81FUp6rrKuCYg (Sonnet) | Same-look speed work (integration lane) | `claude/books-speed` | render, main, art helpers, scripts | 22:25 |
 | session_014kswNmSAtPCjE3VAYnX2DD (Opus) | The Unwritten art | `claude/art-unwritten` | `src/art/unwritten.js` | 23:30 |
+| unwritten-rules (Sonnet) | The Unwritten's rules | `claude/unwritten-rules` | `ink.js`, `unwritten-enemies.js` | 22:45 |
+| librarian-rules-2 (Sonnet) | Dewey's birds (B), Archivist and Deputy rules | `claude/librarian-rules-2` | `librarians.js`, `small-duel.js`, `looks-2-builds.js` | 22:15 |
 
 Checks: fallback 22:35 SGT. Daily update to the owner about 20:30 SGT. The usage limit resets again at about 00:20 SGT.
 
 ## Next three
 1. Review and merge each branch into `claude/books-200` as it reports (regenerate CODEMAP.md on every merge).
 2. After the speed work: stage 3: connect `looks.js`, plus gold hearts. Then stage 4: bookshelf, The Night Shift, The Night Editor, torn pages, unlocking by books rules.
-3. Slot 2, one at a time: The Unwritten's ink rules (Sonnet) after its art; then the Dewey fix (small).
+3. All seven books then have art and rules; the lane goes on alone with stages 3 to 17 unless a stage needs a side task.
 
 ## Questions for the owner (work goes on with the default)
-- **Open, asked 22 Dec 19:32:** Dewey's level 3 hit, smaller. `place()` and `spot()` in `src/art/looks-2-builds.js`, now ring 37, birds 0.72, 5 birds. A ring 21, birds 0.46, 5 birds; B ring 19, 0.52, 3 birds (planner's pick and default); C ring 16, 0.4, 3 birds. Build it before stage 11.
+- **Answered 22 Dec:** Dewey's level 3 hit = B, 3 birds in half the ring (being built on `claude/librarian-rules-2`).
 - **Answered 22 Dec:** five chapters per book, 9 rooms in books 3 to 7; no new drawing engine now, only same-look tuning. Still welcome: a `?perf=1` reading, open and folded.
 - **Open:** the Archivist and the Deputy, https://claude.ai/artifact/LpGABkm42ADpd1DXtJJh28. Default A (The Night Reader) and A (The Good Hat), drawn and merged; the hat is fixed. Another letter means a redraw.
 - **Duel preview shown to the owner 22 Dec** (fan the hammer): https://claude.ai/artifact/WWcuSiBsP3mTP26t1oh9hp. Any notes from them go to a new round on `claude/art-western`.
