@@ -109,6 +109,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/art/night-editor.js` | 336 | The Night Editor (art for v2.0.0): the boss of The Night Shift, a huge owl editor who sleeps at the desk. Drawing only, no game rules. |
 | `src/art/shelf.js` | 640 | The bookshelf (art for v2.0.0): the story menu, the open book, torn pages and the "Overdue 2.0" notice. Drawing and layout only, no game rules. |
 | `src/art/sunken.js` | 683 | The Sunken Stacks (book 2) art: Old Inkmaw, the tide and its gauge, and the coin, eel and boat in the toon look. |
+| `src/art/unwritten.js` | 438 | ---------------------------------------------------------------- small helpers (as in clockwork.js) |
 | `src/art/western.js` | 879 | The Western (book 4) art: The Fastest Pen, the Gunslinger, Tumblepage, Rattlespine, Dust Jacket, Paper Vulture, the bell, the duel, theme, cover, spine, chapters. |
 | `test/act2.test.js` | 130 | Act II foundation (v1.16.0): water layouts, themes, wings 11-12, tester-safe progress. Pure rules, no DOM. |
 | `test/art-clockwork.test.js` | 98 | The Clockwork Archive art (src/art/clockwork.js): every draw function runs for every state on a stub canvas, colours keep to their side, and the per-frame cost stays small. |
@@ -516,6 +517,15 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 - **Old Inkmaw: a giant old eel of ink and drowned books** (98–429): plate:103 · body:113 · bez:126 · NECK:129 · atWater:131 · neck:132 · coil:133 · fan:135 · tailUp:141 · tailFlat:147 · EYES:150 · FACE:152 · nib:153 · rag:156 · eyeBall:159 · eyes:166 · brows:167 · HEADBOX:168 · head:169 · glow:198 · collar:201 · splash:207 · steam:211 · star:215 · blot:217 · blotRim:223 · IP:227 · pose:238 · coilsOf:252 · tailOf:256 · headFrame:257 · pupils:258 · cut:264 · trail:266 · taper:273 · lurkBook:277 · drawUnder:278 · underTell:286 · reach:297 · stuckBody:308 · stuckLift:310 · wreck:311 · drawDown:316 · drawInkmaw:324 · fillShape:371 · chev:375 · bang:376 · roarArcs:377 · drawInkmawTell:378 · drop:416 · drawInkPool:417 · drawInkPoolTell:423 · drawInkGlob:424
 - **The tide: three depths of water with a clear edge, foam at the shelves, rising and falling signs, and a gauge** (430–583): outlines:435 · trace:461 · makeTide:463 · loopsOf:464 · sheet:465 · wetAt:466 · rnd:468 · dryShelves:470 · drawEdge:471 · layersOf:473 · marksOf:514 · levelOf:525 · drawTide:526 · arrow:536 · drawTideTell:543 · wade:556 · drawWade:562 · tube:568 · tubeGlass:572 · waveUp:573 · drawTideGauge:574
 - **Coin, eel, boat: today's three, in the toon look, at today's size** (584–683): crown:587 · dressed:589 · stand:593 · bigK:594 · dotEye:596 · coinSpr:598 · coinTurn:605 · drawCoin:606 · drawCoinTell:611 · eelSpr:618 · eelFin:631 · eelLurk:632 · EEL_PH:633 · eelPart:634 · ringsE:635 · turnTo:637 · drawEel:638 · drawEelTell:650 · boatSpr:661 · boatFull:672 · boatPose:673 · drawBoat:674 · drawBoatTell:678
+
+## src/art/unwritten.js
+
+- **The drawn floor: inked library inside the line, blank paper outside it** (124–230): CELL:128 · canStand:129 · makeFloor:132 · pencilLine:134 · drawPencilShelf:139 · paintPaper:147 · wob:159 · outline:161 · poly:176 · xy:177 · grown:178 · linePath:179 · ticks:181 · smudge:182 · bake:188 · stillPaper:204 · each:210 · drawFloor:212 · crumb:218 · drawFloorTell:220
+- **Typos: loose letters, harmless until they line up into a word** (231–275): TYPO_STATES:234 · typoLettersAt:237 · T_EYES:248 · typoFace:249 · squig:250 · typoLegs:252 · typoAll:253 · drawTypos:266 · drawTyposTell:267
+- **Blot: hit it and it becomes three, and those hide in the dark ink** (276–312): BLOT_STATES:279 · blotSpr:282 · blotFace:286 · blotSplat:287 · blotSplitAt:289 · blotOne:290 · blotAll:294 · drawBlot:304 · hidEyes:305 · drawBlotTell:306
+- **Red Pen: strikes a line right through the room. What it crosses out is gone** (313–359): PEN_STATES:316 · penBody:318 · penFace:322 · penGlow:323 · penWreck:324 · crossedOut:327 · strikeWarn:332 · lineOf:335 · penAt:337 · penPose:338 · penFig:345 · drawPen:347 · drawPenTell:352
+- **First Draft: an early sketch of you, one second late** (360–412): DRAFT_STATES:363 · sketch:366 · oval:367 · tagSpr:368 · draftBody:370 · draftFace:375 · draftCrump:376 · doodleBook:377 · drawScrawl:379 · drawScrawlTell:380 · COPY:381 · bubble:383 · draftPose:384 · draftFig:393 · drawDraft:401 · drawDraftTell:405
+- **The place: theme, floor and shelf dressing, cover, spine, chapter pictures** (413–438): UNWRITTEN_THEME:417 · UNWRITTEN_WING:425 · paintFloor:427 · paintShelf:434
 
 ## src/art/western.js
 
