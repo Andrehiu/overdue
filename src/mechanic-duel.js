@@ -92,6 +92,8 @@ let run = null;                          // one duel object per run: its random 
 
 const fighting = () => !!R?.duel && holdsRoom(R.duel);
 const gunDown = () => !R.gun || R.gun.dead;
+/** A duel is on: src/boss-pen.js stands still and only the draw touches him. */
+export const duelRunning = () => fighting();
 
 /** Where the canvas and the SHHH! button are, in the canvas's own CSS px (cached: read once per duel, again on resize). */
 function screen() {
@@ -255,7 +257,7 @@ function stepDuel(dt) {
   stepShot(dt);
   if (invulnerable(R.duel)) player.inv = Math.max(player.inv, 0.25);
   R.respite = Math.max(0, R.respite - dt);
-  if (R.gun && R.gun.type === 'slinger' && !fighting() && !R.shot) leave();   // a lost duel: the gunslinger walks off
+  if (R.gun && !fighting() && !R.shot) { if (R.gun.type === 'slinger') leave(); else R.gun = R.spot = null; }   // a lost duel: the gunslinger walks off, the boss fights on
   if (R.gun?.type === 'slinger') R.gun.vx = R.gun.vy = 0;
 }
 
@@ -391,8 +393,9 @@ function drawFloor(ctx) {
   for (const c of R.coins) coinDot(ctx, c);
   for (let i = R.corpses.length - 1; i >= 0; i--) {
     const c = R.corpses[i], age = game.time - c.at;
-    if (age > COIN.keep) R.corpses.splice(i, 1);
-    else c.draw(ctx, override(c.fig, 'defeated', age, COIN.keep), artEnv());
+    const keep = c.keep || COIN.keep;
+    if (age > keep) R.corpses.splice(i, 1);
+    else c.draw(ctx, override(c.fig, 'defeated', age, keep), artEnv(), age);
   }
 }
 
@@ -435,6 +438,7 @@ addMechanic('duel', {
     if (e.type === 'vulture') { R.vultures.delete(e); const n = e.w ? vultureDrop(e.w) : 0; if (n) dropCoin(e.x, e.y, n); }
     else if (e.type !== 'boss' && e.type !== 'slinger' && e.type !== 'coin' && !(e.type === 'worm' && e.leader) && R.rng.chance(COIN.chance)) dropCoin(e.x, e.y, 1);
     if (FIT[e.type] && e.w) { const [fit, draw] = FIT[e.type], fig = fit(e.w, figure(e.fig.seed), player); fig.x = e.x; fig.y = e.y; fig.flash = false; R.corpses.push({ at: game.time, fig, draw }); }
+    else if (e.type === 'boss') { if (e.remains) R.corpses.push(e.remains(e)); }
     else if (e.type === 'slinger') R.corpses.push({ at: game.time, fig: { ...slingerPose(e), flash: false }, draw: ART.drawGunslinger });
   },
   drawFloor,

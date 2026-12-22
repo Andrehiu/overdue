@@ -41,6 +41,7 @@ import './mechanic-harbour.js';
 import { quietRoom } from './mechanic-quiet-one.js';
 import './boss-mort.js';
 import { duelRoom } from './mechanic-duel.js';
+import './boss-pen.js';
 import { MONSTERS } from './monsters.js';
 import { walkGrid, wallRects, collideWorld, updateFlow, resetFlow, dropFlow } from './nav.js';
 import { setHazPat, radial } from './hazards.js';
