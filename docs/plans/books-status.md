@@ -1,4 +1,4 @@
-# Books status (updated 22 Dec 2026, 14:41 SGT)
+# Books status (updated 22 Dec 2026, 14:45 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
@@ -9,7 +9,7 @@
 | Session | Task | Branch | Files | Budget ends (SGT) |
 |---|---|---|---|---|
 | session_014kswNj4zMg1XSj9EHajthn (Sonnet) | Stage 1, noise + instant Masterworks (integration lane) | `claude/noise-1320` | main, render, screens, state, upgrades, noise.js | 16:00 |
-| session_014kswNi9f7TvsAw8mqkFZjH (Sonnet) | The Western's rules: duel (clean draw clears the room), bell, 4 monsters | `claude/western-rules` | `duel.js`, `western-enemies.js` | 16:25 |
+| session_014kswNi9f7TvsAw8mqkFZjH (Sonnet) | The Western's rules: base done at 72419a7 (CI green), now the fan-the-hammer clean draw | `claude/western-rules` | `duel.js`, `western-enemies.js` | 16:05 |
 | session_014kswNkU6wU258HpKFqka7v (Sonnet) | The Quiet One's rules: done at 6f05a7c, one more round (more threat, noise tiers) | `claude/horror-rules` | `quiet-one.js`, `horror-enemies.js` | 15:00 |
 | session_014kswNjJA7uNhMtDqc675VM (Sonnet) | The Conservatory's rules: vines, 4 monsters, boss | `claude/conservatory-rules` | `vines.js`, `conservatory-enemies.js` | 17:30 |
 | session_014kswNmYaMNAeepNm7YZNt4 (Opus) | The other 9 build looks | `claude/art-looks-2` | `src/art/looks-2.js`, small edits in `looks.js`, `librarians.js` | 18:25 |
@@ -39,6 +39,7 @@ Checks: fallback 16:15 SGT. Daily update to the owner about 20:30 SGT.
 - The Western art (`claude/art-western` f7407e1). Playable duel https://claude.ai/artifact/WWcuSiBsP3mTP26t1oh9hp. Tests 380/380 after merge.
 
 ## Notes for the next planner
+- Stage 9-10: in Wanted, tap SHHH! banks and holding it 0.4 s calls the duel (planner default). Average simulated player: 80% clean at Quiet, 50% at Riot; needs a phone check.
 - QA's "enemy body luminance" check is random near its limit (0.218 against 0.22 once, 0.238 to 0.344 in nine other runs). Give that check a fixed seed in stage 2; don't lower the limit.
 - **Usage limit** stopped every session about 11:15 to 14:20 on 22 Dec. Sessions cut off that way show as failed and don't report: compare branch and report, then message them to continue. Owner, 22 Dec: keep all 6 slots busy, there is enough usage.
 - Stage 6 also: scared enemies need a new "walk away" state; use `librarianState()` names, not `artState()`, if the art takes them as is; the choice line and hearts come from `LIBRARIANS`; run the real balance (own sim: Cat -3.5, Janitor +5.5 points).
