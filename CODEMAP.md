@@ -40,6 +40,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/banner.js` | 10 | Banner timing (v1.21.2). Pure, so the durations are unit-tested. |
 | `src/book-progress.js` | 88 | What a save has open under the books (pure, no DOM, unit-tested). It adds ONE optional field, `books`, inside |
 | `src/books.js` | 50 | The seven books of story mode: which wings belong to which book, in order. Pure data + helpers (no DOM), unit-tested. |
+| `src/boss-inkmaw.js` | 87 | Old Inkmaw in the game (boss of wing 18). Rules: src/inkmaw.js. Art: src/art/sunken.js. Joined by src/fit/bosses.js. |
 | `src/bosses.js` | 131 | Bosses: creation and AI. Moved out of main.js unchanged. A new boss is one addBoss() call (src/monsters.js) from its own file |
 | `src/build-strip.js` | 109 | The "Your build" chips, their details popover and the pause screen's combos in reach. |
 | `src/catalogue.js` | 140 | Built-in book catalogue: the titles you throw and the authors bosses are named after. |
@@ -70,7 +71,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/kits.js` | 88 | The Book Bag (v1.18.0): permanent kits bought with fines, packed before a run. Pure module (no DOM), unit-tested. |
 | `src/librarians.js` | 400 | The playable librarians: courier (today's, unchanged), the Cat, the Janitor, the Archivist and the Deputy. Pure rules (no DOM), unit-tested in |
 | `src/looks-live.js` | 156 | The build looks in play: which look leads, and where its hits, stains, paths and tears are. Drawing state only: nothing here |
-| `src/main.js` | 1896 | OVERDUE! — Night Shift at the Meme Library |
+| `src/main.js` | 1897 | OVERDUE! — Night Shift at the Meme Library |
 | `src/mechanic-harbour.js` | 30 | Wing 15's harbour as a mechanic (src/mechanics.js): the Harbourmaster's tells, under the pages and the lights. The boss itself is in src/bosses.js. |
 | `src/mechanic-noise-tide.js` | 76 | The Sunken Stacks' noise tide as a mechanic (src/mechanics.js). Rules: src/noise-tide.js. Art: src/art/sunken.js. Joined by src/fit/bosses.js. |
 | `src/mechanic-tide.js` | 56 | Wing 17's rising tide as a mechanic (src/mechanics.js). The rules (when, where, how slow) are in src/tide.js. |
@@ -95,7 +96,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/small-duel.js` | 81 | The Deputy's small duel: one enemy, no bell, no bluff. Pure module (no DOM), unit-tested in test/librarians.test.js. |
 | `src/state.js` | 148 | Shared game state: the world (game, player, arena, entity lists), the canvas handles and the saved-data stores. |
 | `src/status.js` | 146 | Status effects (v1.15.0 part A): ink, chill, static + Pop-up Book maths. Pure module (no DOM), unit-tested. |
-| `src/story.js` | 260 | Story mode: handmade library wings (7 rooms each in Act I, 9 in Act II), unlocked in order. Pure module (no DOM) so it is unit-tested. |
+| `src/story.js` | 261 | Story mode: handmade library wings (7 rooms each in Act I, 9 in Act II), unlocked in order. Pure module (no DOM) so it is unit-tested. |
 | `src/themes.js` | 67 | Act themes (v1.16.0): one object per act, read by buildBackground() and the lamp glow in main.js. |
 | `src/tide.js` | 55 | Rising tide (v1.30.0, wing 17 "The Floodgates"): every TIDE.period seconds the water creeps over the stone next to it. |
 | `src/toon.js` | 125 | Toon renderer (v1.31.0, Cast redesign R1). The shared look of the cast: every part is a path + a base colour, cached ONCE into an |
@@ -241,6 +242,10 @@ obj:14 · wingList:15 · idList:16 · whole:17 · clearedOf:18 · oldOpened:21 �
 
 setBuiltWings:7 · spine:8 · BOOKS:9 · NEW_TIERS:19 · bookById:27 · wingsOf:28 · isBuilt:30 · bookOf:31 · isLost:32 · chapterOf:34 · nextChapter:40 · tierOf:49
 
+## src/boss-inkmaw.js
+
+env:17 · look:24 · follow:34 · init:39 · step:52 · dying:64 · artEnv:69 · lit:70 · draw:71 · tell:76
+
 ## src/bosses.js
 
 pickAuthor:14 · bossKind:19 · spawnBoss:20 · harbourInit:35 · HM_RNG:39 · harbourStepAI:41 · bossAI:63 · authorStepAI:81
@@ -363,17 +368,17 @@ lead:14 · s:15 · pool:18 · flights:22 · clearLooks:25 · syncLook:28 · is:3
 
 ## src/main.js
 
-- **Setup, settings, content** (49–59): updateSourceBadge:54 · pickBook:58
-- **Canvas sizing (logical 960x540 or 540x960 on portrait phones, letterboxed, HiDPI aware)** (60–144): isPortraitScreen:64 · mqOriginal:66 · syncMediaRules:67 · applyRotation:81 · applyLayout:92 · resize:105 · updateRotateOverlay:117 · relayout:124 · relayoutSoon:131
-- **Input: keyboard + mouse, touch (virtual stick), gamepad** (145–281): actions:148 · pad:149 · toLogical:151 · onKeyPress:167 · endPointer:212 · releaseTouches:221 · syncTouches:226 · enableTouch:235 · pollGamepad:248 · onPadPress:264
-- **World state that only the simulation touches (the shared world is in state.js)** (282–289): rng:285 · emit:288
-- **Run / wave flow** (290–945): keepAwake:294 · startRun:300 · clearWorld:331 · startWave:342 · killCost:385 · startNoiseRoom:386 · updateNoise:394 · bankNoise:409 · bannerQueue:416 · banner:417 · endSurvive:425 · waveCleared:436 · resolveMystery:463 · showUpgrades:472 · showHealPick:505 · showHeadStart:545 · showCursedOffer:558 · resolveCursedOffer:579 · afterPick:593 · nextRoom:599 · currentDoors:610 · showDoors:611 · chooseDoor:639 · enterDoor:646 · KIND_LABEL:658 · codexTip:660 · take:663 · codex:678 · saveCodex:679 · cardsArmed:684 · currentChoices:686 · rollOpts:687 · cardCount:689 · showPerkTip:692 · NEW_BADGES:704 · newIds:705 · badgeIds:706 · applyNew:707 · badgeShown:712 · renderCards:717 · banishCard:738 · cap:771 · buildCard:773 · queueFreePerk:832 · flushFreePerks:837 · hideFreePerk:838 · showNextFree:839 · hasFinishedRun:858 · updateFirstHint:861 · CREATURES:873 · renderCodex:877 · pause:912 · resume:924 · die:931
-- **Update** (946–1220): step:949 · playerSaves:993 · startGuideBeat:997 · updateGuide:1004 · endGuide:1022 · moveInput:1032 · nearestEnemy:1047 · updatePlayer:1058 · spawnBook:1146 · MARGIN_SIDE:1163 · marginBook:1164 · fire:1166 · abilityReady:1193 · inkBurst:1204
-- **Status effects (v1.15.0 part A: ink, chill, static, pops). The maths lives in src/status.js.** (1221–1323): hitsPerSec:1229 · zapArc:1231 · onBookHit:1243 · doZap:1254 · popAt:1269 · inkSplash:1297 · tickStatus:1311 · updateStatusFx:1319
-- **Enemies and bosses: SHHH, flow field, updateEnemies, the boss and Harbourmaster AI, hazards** (1324–1379): nextToShelf:1328 · doShhh:1336 · bossImmune:1372
-- **Damage and death: damageEnemy, killEnemy, Edition death effects, hurting the player** (1380–1557): damageEnemy:1383 · killEnemy:1431 · editionDeath:1479 · updateTethers:1495 · updatePuddles:1504 · updateStamps:1505 · buzz:1518 · hurtPlayer:1523
-- **Books in flight, orbiters, cats, hazards, rings, pickups, particles** (1558–1759): critChance:1562 · lastChapterMult:1563 · shelfBurstAt:1573 · updateBooks:1587 · updateHazards:1680 · updateRings:1706 · updatePickups:1720 · updateParticles:1738
-- **Main loop (fixed 120 Hz simulation, render every animation frame)** (1760–1896): frame:1765 · drawVersionLabels:1795 · checkForUpdate:1816 · applyUpdate:1836
+- **Setup, settings, content** (50–60): updateSourceBadge:55 · pickBook:59
+- **Canvas sizing (logical 960x540 or 540x960 on portrait phones, letterboxed, HiDPI aware)** (61–145): isPortraitScreen:65 · mqOriginal:67 · syncMediaRules:68 · applyRotation:82 · applyLayout:93 · resize:106 · updateRotateOverlay:118 · relayout:125 · relayoutSoon:132
+- **Input: keyboard + mouse, touch (virtual stick), gamepad** (146–282): actions:149 · pad:150 · toLogical:152 · onKeyPress:168 · endPointer:213 · releaseTouches:222 · syncTouches:227 · enableTouch:236 · pollGamepad:249 · onPadPress:265
+- **World state that only the simulation touches (the shared world is in state.js)** (283–290): rng:286 · emit:289
+- **Run / wave flow** (291–946): keepAwake:295 · startRun:301 · clearWorld:332 · startWave:343 · killCost:386 · startNoiseRoom:387 · updateNoise:395 · bankNoise:410 · bannerQueue:417 · banner:418 · endSurvive:426 · waveCleared:437 · resolveMystery:464 · showUpgrades:473 · showHealPick:506 · showHeadStart:546 · showCursedOffer:559 · resolveCursedOffer:580 · afterPick:594 · nextRoom:600 · currentDoors:611 · showDoors:612 · chooseDoor:640 · enterDoor:647 · KIND_LABEL:659 · codexTip:661 · take:664 · codex:679 · saveCodex:680 · cardsArmed:685 · currentChoices:687 · rollOpts:688 · cardCount:690 · showPerkTip:693 · NEW_BADGES:705 · newIds:706 · badgeIds:707 · applyNew:708 · badgeShown:713 · renderCards:718 · banishCard:739 · cap:772 · buildCard:774 · queueFreePerk:833 · flushFreePerks:838 · hideFreePerk:839 · showNextFree:840 · hasFinishedRun:859 · updateFirstHint:862 · CREATURES:874 · renderCodex:878 · pause:913 · resume:925 · die:932
+- **Update** (947–1221): step:950 · playerSaves:994 · startGuideBeat:998 · updateGuide:1005 · endGuide:1023 · moveInput:1033 · nearestEnemy:1048 · updatePlayer:1059 · spawnBook:1147 · MARGIN_SIDE:1164 · marginBook:1165 · fire:1167 · abilityReady:1194 · inkBurst:1205
+- **Status effects (v1.15.0 part A: ink, chill, static, pops). The maths lives in src/status.js.** (1222–1324): hitsPerSec:1230 · zapArc:1232 · onBookHit:1244 · doZap:1255 · popAt:1270 · inkSplash:1298 · tickStatus:1312 · updateStatusFx:1320
+- **Enemies and bosses: SHHH, flow field, updateEnemies, the boss and Harbourmaster AI, hazards** (1325–1380): nextToShelf:1329 · doShhh:1337 · bossImmune:1373
+- **Damage and death: damageEnemy, killEnemy, Edition death effects, hurting the player** (1381–1558): damageEnemy:1384 · killEnemy:1432 · editionDeath:1480 · updateTethers:1496 · updatePuddles:1505 · updateStamps:1506 · buzz:1519 · hurtPlayer:1524
+- **Books in flight, orbiters, cats, hazards, rings, pickups, particles** (1559–1760): critChance:1563 · lastChapterMult:1564 · shelfBurstAt:1574 · updateBooks:1588 · updateHazards:1681 · updateRings:1707 · updatePickups:1721 · updateParticles:1739
+- **Main loop (fixed 120 Hz simulation, render every animation frame)** (1761–1897): frame:1766 · drawVersionLabels:1796 · checkForUpdate:1817 · applyUpdate:1837
 
 ## src/mechanic-harbour.js
 
@@ -477,7 +482,7 @@ STATUS_SOURCES:25 · isStatusSource:26 · PROC_SOURCES:28 · canProc:29 · clamp
 
 ## src/story.js
 
-chapterCache:24 · chapterFor:26 · roomsIn:36 · eliteRoom:37 · bossRoom:38 · curveRoom:39 · SURVIVE_CHUNKS:47 · SURVIVE_ROOMS:48 · roomGoal:50 · WINGS:56 · NEW_BOOKS:122 · addBook:123 · actOf:133 · roomKind:136 · capTier:150 · wingBudget:151 · wingHp:152 · paceTier:157 · rawGap:163 · easeGap:167 · difficulty:168 · threat:199 · composeRoom:204 · composeExtra:228 · layoutSeed:234 · forcedRoom:236 · roomShape:242 · roomReward:254 · firstClearBonus:259
+chapterCache:24 · chapterFor:26 · roomsIn:36 · eliteRoom:37 · bossRoom:38 · curveRoom:39 · SURVIVE_CHUNKS:47 · SURVIVE_ROOMS:48 · roomGoal:50 · WINGS:56 · NEW_BOOKS:123 · addBook:124 · actOf:134 · roomKind:137 · capTier:151 · wingBudget:152 · wingHp:153 · paceTier:158 · rawGap:164 · easeGap:168 · difficulty:169 · threat:200 · composeRoom:205 · composeExtra:229 · layoutSeed:235 · forcedRoom:237 · roomShape:243 · roomReward:255 · firstClearBonus:260
 
 ## src/themes.js
 

@@ -112,7 +112,8 @@ export const WINGS = [
     intro: "The gates are open. So is your account.", taunt: "Every tide brings something back. Usually you.", cleared: "The Floodgates close. The tide forgets you, for now.",
     weights: { patron: 1.3, golem: 1.2, worm: 1 }, enemyTypes: { eel: 1.2, boat: 1.3 }, unlockShift: 7, eliteBonus: 0.14, eliteCap: 0.42, budgetBoost: 1.12, gapMult: 0.63, floorHue: 172, rug: '#123f3a' },
   // Wing 18's twist is the hull room (arena.js): a sunken ship's deck with masts for cover and water all round. Elite and boss rooms are on deck too.
-  { act: 2, id: 'wreck', mechanic: 'noise-tide', editions: ['bound', 'overdue'], forced: 'hull', shapes: ['hull', 'causeway', 'islands'], icon: '⛵', name: 'The Wreck', blurb: 'A sunken ship, wide open to the sea. Boats and eels have moved in.',
+  // Its boss is Old Inkmaw (src/boss-inkmaw.js).
+  { act: 2, id: 'wreck', mechanic: 'noise-tide', boss: 'inkmaw', editions: ['bound', 'overdue'], forced: 'hull', shapes: ['hull', 'causeway', 'islands'], icon: '⛵', name: 'The Wreck', blurb: 'A sunken ship, wide open to the sea. Boats and eels have moved in.',
     intro: "The ship went down with every overdue book aboard.", taunt: "Abandon ship. Or your fines. Your pick.", cleared: "The Wreck groans and settles. Nothing left to salvage.",
     weights: { golem: 1.3, patron: 1.2, worm: 1.1 }, enemyTypes: { eel: 1.4, boat: 1.5 }, unlockShift: 7, eliteBonus: 0.14, eliteCap: 0.42, budgetBoost: 1.34, gapMult: 0.62, floorHue: 340, rug: '#3a1424' },
 ];

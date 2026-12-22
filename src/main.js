@@ -39,6 +39,7 @@ import { mech, setMechanic, addMechanic } from './mechanics.js';
 import './mechanic-tide.js';
 import './mechanic-harbour.js';
 import { tideState } from './mechanic-noise-tide.js';
+import './boss-inkmaw.js';
 import { MONSTERS, BOSSES } from './monsters.js';
 import { walkGrid, wallRects, collideWorld, updateFlow, resetFlow, dropFlow } from './nav.js';
 import { setHazPat, radial } from './hazards.js';

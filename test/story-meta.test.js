@@ -67,7 +67,7 @@ test('v1.30.0 wings 17 (The Floodgates) and 18 (The Wreck): every room beats the
   const { WINGS, roomsIn, difficulty, threat } = await load('story');
   assert.equal(WINGS[16].id, 'floodgates'); assert.equal(WINGS[17].id, 'wreck');
   for (const w of [17, 18]) {
-    assert.equal(WINGS[w - 1].boss, undefined, 'room 9 is the usual tome boss'); assert.equal(roomsIn(w), 9);
+    assert.equal(WINGS[w - 1].boss, w === 18 ? 'inkmaw' : undefined, 'room 9: the usual tome boss, except Old Inkmaw in wing 18'); assert.equal(roomsIn(w), 9);
     for (let r = 2; r <= roomsIn(w); r++) assert.ok(threat(difficulty(w, r)) > threat(difficulty(w, r - 1)), `wing ${w} room ${r} beats room ${r - 1}`);
     for (let r = 1; r <= roomsIn(w); r++) assert.ok(threat(difficulty(w, r)) > threat(difficulty(w - 1, r)), `wing ${w} room ${r} beats wing ${w - 1} room ${r}`);
     assert.equal(WINGS[w - 1].eliteCap, 0.42);
