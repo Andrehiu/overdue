@@ -33,12 +33,13 @@ test('every state in order, with its events; progress runs 0..1', () => {
     all.push(...D.step(d, DT, env()));
     const v = D.view(d);
     assert.ok(v.k >= 0 && v.k <= 1, `${v.state} k=${v.k}`);
-    if (v.ring !== null) assert.ok(v.ring >= 0 && v.ring <= 1);
+    assert.ok(['rest', 'low', 'raised'].includes(v.hand.pose) && v.hand.k >= 0 && v.hand.k <= 1);
+    if (v.ring !== null) assert.ok(v.ring.r >= 0 && v.ring.r <= 1 && !v.ring.broken, 'an honest ring is never broken');
     const tag = v.state + (v.toll || '');
     if (seen.at(-1) !== tag) seen.push(tag);
   }
   assert.deepEqual(seen, ['toll1', 'toll2', 'toll3', 'stepOut', 'stare', 'ring', 'now', 'result', 'over']);
-  assert.deepEqual(types(all), ['duelStart', 'freeze', 'toll', 'toll', 'toll', 'stepOut', 'swap', 'stare', 'ring', 'hand', 'now', 'hand',
+  assert.deepEqual(types(all), ['duelStart', 'freeze', 'toll', 'toll', 'toll', 'stepOut', 'swap', 'stare', 'ring', 'hand', 'now',
     'unfreeze', 'swap', 'throwsOn', 'result', 'enemyShot', 'noiseUp']);
   assert.equal(D.view(d).button, 'shhh');
 });
@@ -118,23 +119,28 @@ test('bluffs: the hand shows it at least 0.35 s before the ring lies, over 200 s
     for (let room = 0; room < 4; room++) {
       D.startRoom(d);
       const e = env({ noise: DUEL.tierAt[(seed + room) % 4] });
-      const rings = [], ev = [];
+      const rings = [], ev = [], poses = [];
       while (d.state !== 'over') {
         ev.push(...D.step(d, DT, e).map((x) => ({ ...x, at: d.clock })));
         const v = D.view(d);
-        if (v.ring !== null) rings.push({ at: d.clock, r: v.ring });
+        if (v.ring !== null) {
+          rings.push({ at: d.clock, r: v.ring.r, broken: v.ring.broken });
+          if (poses.at(-1) !== v.hand.pose) poses.push(v.hand.pose);
+        }
       }
-      const lie = ev.find((x) => x.type === 'bluff'), feint = ev.find((x) => x.type === 'hand' && x.pose === 'feint');
+      const lie = ev.find((x) => x.type === 'bluff'), feint = ev.find((x) => x.type === 'hand' && x.pose === 'raised');
       assert.equal(!!lie, !!feint);
+      assert.deepEqual(poses, lie ? ['low', 'raised', 'low'] : ['low']);
+      assert.equal(rings.some((s) => s.broken), !!lie);
       if (lie) {
         assert.ok(!last, `seed ${seed}: two bluffs in a row`);
         bluffs++; kinds.add(lie.kind);
         assert.ok(d.t.lie.at - d.t.lie.tellAt >= 0.35 && d.t.lie.tellAt >= d.t.ringAt, `seed ${seed}`);
         assert.ok(lie.at - feint.at >= 0.35, `seed ${seed}: ${lie.at - feint.at}`);
         // the ring really lies: it stops or goes backwards, and the window is later than an honest ring would give
-        assert.ok(rings.some((s, i) => i && s.at > d.t.lie.at && s.r <= rings[i - 1].r));
+        assert.ok(rings.some((s, i) => i && s.at > d.t.lie.at && s.r >= rings[i - 1].r));
         assert.ok(d.t.openAt > d.t.ringAt + d.t.T);
-      } else assert.ok(rings.every((s, i) => !i || s.r >= rings[i - 1].r), 'an honest ring only closes');
+      } else assert.ok(rings.every((s, i) => !i || s.r <= rings[i - 1].r), 'an honest ring only closes');
       last = !!lie;
     }
   }
@@ -258,8 +264,8 @@ test('same seed = same run', () => {
 });
 
 // ---- Simulated players. A player is what they do with each duel: the time they tap (or null). ----
-// perfect: taps as the ring closes. average: sees it close (the hand draws) and taps 250 +- 60 ms later; in a bluff they miss the
-// hand's tell FOOLED of the time and tap when an honest ring would have closed. never: no tap.
+// perfect: taps as the ring closes. average: sees it close and taps 250 +- 60 ms later; in a bluff they miss the
+// raised hand FOOLED of the time and tap when an honest ring would have closed. never: no tap.
 const FOOLED = 0.3;
 const gauss = (rng) => Math.sqrt(-2 * Math.log(1 - rng.next())) * Math.cos(2 * Math.PI * rng.next());
 const react = (rng) => 0.25 + 0.06 * gauss(rng);

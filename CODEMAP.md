@@ -44,7 +44,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/courier-motion.js` | 153 | Courier motion, "Punchy" preset (v1.31.0). Pure maths, no DOM, unit-tested (test/courier-motion.test.js): springs, pose timelines, |
 | `src/courier.js` | 13 | The Book Courier (v1.26.0): the pure rules behind the new player sprite and HUD hearts. No DOM, unit-tested. |
 | `src/doors.js` | 96 | Story doors: after most rooms you pick the next room from 2 doors. Pure module (no DOM) so it is unit-tested. |
-| `src/duel.js` | 261 | The Western (book 4): the quick-draw duel. Pure module (no DOM), own seeded random stream, unit-tested in test/duel.test.js. |
+| `src/duel.js` | 272 | The Western (book 4): the quick-draw duel. Pure module (no DOM), own seeded random stream, unit-tested in test/duel.test.js. |
 | `src/editions.js` | 166 | Editions (v1.21.0; Hardback, Bound Together and Damp v1.22.0): a twist on an existing enemy, shown by a badge. Story mode only. Pure module (no DOM), unit-tested in test/editions.test.js. |
 | `src/enemy-art.js` | 618 | Enemy art: every enemy except the boss is drawn here. Look "Blend" (v1.12.0): library characters (own face per type) on their own |
 | `src/events.js` | 68 | Room events (v1.29.0): some story rooms get a twist. Pure module (no DOM), unit-tested in test/events.test.js. |
@@ -90,7 +90,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/deeper-perks.test.js` | 71 | v1.27.0 deeper perks: codex migration, heal-or-heart, Head Start and Bookend Brace text. Pure rules, no DOM. |
 | `test/doors.test.js` | 174 | Story doors (v1.7.0): pure rules, no DOM. |
 | `test/dressing.test.js` | 60 | v1.26.0 dressing: Book Courier studs, HUD hearts rule, Act II wing tints, floor props. Pure rules, no DOM. |
-| `test/duel.test.js` | 303 | ---- Simulated players. A player is what they do with each duel: the time they tap (or null). ---- |
+| `test/duel.test.js` | 309 | ---- Simulated players. A player is what they do with each duel: the time they tap (or null). ---- |
 | `test/editions.test.js` | 245 | Editions (v1.21.0): pure rules, no DOM. Story only; endless must compose exactly as before. |
 | `test/enemy-art.test.js` | 36 | Enemy art colours and the patron ripple (pure data from src/enemy-art.js; no canvas needed). |
 | `test/events.test.js` | 141 | Room events (v1.29.0): picker rules, thief flee, book drop. Pure rules, no DOM. |
@@ -179,7 +179,7 @@ DOORS:11 · POOL:21 · doorOffer:24 · soleDoor:38 · applyDoor:41 · doorReward
 
 ## src/duel.js
 
-DUEL:35 · CHAPTERS:56 · RUNNING:65 · tierFor:66 · createDuel:69 · startRoom:75 · holdsRoom:81 · duelPending:83 · bossFloor:85 · blocked:87 · enter:89 · begin:91 · call:102 · maybeStart:109 · layout:125 · ringAtTime:142 · release:152 · resolve:158 · abort:175 · step:185 · tap:241 · view:256
+DUEL:36 · CHAPTERS:58 · RUNNING:67 · tierFor:68 · createDuel:71 · startRoom:77 · holdsRoom:83 · duelPending:85 · bossFloor:87 · blocked:89 · enter:91 · begin:93 · call:104 · maybeStart:111 · layout:127 · pose:144 · closedAt:147 · release:157 · resolve:163 · abort:180 · step:190 · tap:245 · clamp01:259 · ringView:260 · view:267
 
 ## src/editions.js
 
@@ -496,20 +496,20 @@ WESTERN_TYPES:12 · WESTERN_DEF:14 · unit:20 · WIND:23 · newWind:25 · windAt
 ## test/duel.test.js
 
 - 30: every state in order, with its events; progress runs 0..1
-- 46: clean: huge book, bounty by tier, no noise; no enemy shot
-- 59: early: a miss, noise up one tier, no shot; late: the gunslinger shoots once
-- 77: the window: at least 0.30 s at the slowest, never under 0.18 s at Riot, and a tap is judged by its own time
-- 97: tap during the tolls is SHHH!, never DRAW; a dead time follows the swap; the tier is read after the tolls
-- 112: bluffs: the hand shows it at least 0.35 s before the ring lies, over 200 seeds; never two in a row
-- 144: when it starts: not in the first 5 s, not while stunned, during a boss warning or with no enemy; calm first, but not for ever
-- 154: Wanted: from Rowdy up the player calls it, on any enemy, once a room
-- 169: a death on either side mid-duel unfreezes everything
-- 181: the room is held only while a duel runs
-- 189: the boss duels three times at his health marks: honest, bluff, crowd moving
-- 213: off switch: duels false
-- 221: no soft lock: 200 rooms per chapter with random play, noise, deaths and frame times
-- 250: same seed = same run
-- 290: simulated players: the average player is clean about 80% at Quiet and about 50% at Riot
+- 47: clean: huge book, bounty by tier, no noise; no enemy shot
+- 60: early: a miss, noise up one tier, no shot; late: the gunslinger shoots once
+- 78: the window: at least 0.30 s at the slowest, never under 0.18 s at Riot, and a tap is judged by its own time
+- 98: tap during the tolls is SHHH!, never DRAW; a dead time follows the swap; the tier is read after the tolls
+- 113: bluffs: the hand shows it at least 0.35 s before the ring lies, over 200 seeds; never two in a row
+- 150: when it starts: not in the first 5 s, not while stunned, during a boss warning or with no enemy; calm first, but not for ever
+- 160: Wanted: from Rowdy up the player calls it, on any enemy, once a room
+- 175: a death on either side mid-duel unfreezes everything
+- 187: the room is held only while a duel runs
+- 195: the boss duels three times at his health marks: honest, bluff, crowd moving
+- 219: off switch: duels false
+- 227: no soft lock: 200 rooms per chapter with random play, noise, deaths and frame times
+- 256: same seed = same run
+- 296: simulated players: the average player is clean about 80% at Quiet and about 50% at Riot
 
 ## test/editions.test.js
 

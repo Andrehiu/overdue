@@ -5,11 +5,12 @@
 //   'toll'     the bell, view(d).toll = 1, 2, 3 (k restarts on each toll). A tap here is SHHH!, never DRAW
 //   'stepOut'  one gunslinger steps out; the button becomes DRAW (taps are ignored for DUEL.dead s)
 //   'stare'    nothing moves; the length is random
-//   'ring'     the ring shrinks. view(d).ring 0 = wide open, 1 = closed (in a bluff it stops or jumps back)
-//   'now'      the clean window (opens DUEL.lead s before the ring closes); view(d).ring keeps going to 1
+//   'ring'     the ring shrinks
+//   'now'      the clean window (opens DUEL.lead s before the ring closes); the ring keeps closing
 //   'result'   view(d).result = 'clean' | 'early' | 'late'
 //   'over'     no more duels in this room
-// HAND (view(d).hand): 'rest' · 'hover' (ring running, honest) · 'feint' (the bluff's tell, hand off the gun) · 'draw' (for real).
+// HAND (view(d).hand = { pose, k }): 'rest' · 'low' (low at the hip: honest) · 'raised' (raised and open: a bluff). k = 0..1 as it moves into the pose.
+// RING (view(d).ring = { r, broken }, null outside 'ring' / 'now'): r = radius share, 1 wide open to 0 closed; broken = it is lying right now.
 // RING LIE (view(d).bluff, null until it happens): 'stop' (ring freezes) · 'stutter' (ring jumps back).
 //
 // EVENTS from step() / tap() / call(), for the game to act on, in order:
@@ -40,7 +41,8 @@ export const DUEL = {
   lead: 0.08,                              // the clean window opens this long before the ring closes
   lag: [0.3, 0.283, 0.267, 0.25],          // ... and stays open this long after it, by tier
   settle: 0.05,                            // step() calls 'late' this long after the window, so a queued tap is still judged by its own time
-  stallAt: 0.82, stallMin: 0.45, handLead: 0.4,   // bluff: ring lies at stallAt closed (not before stallMin s); the hand shows it handLead s earlier
+  stallAt: 0.82, stallMin: 0.45, handLead: 0.4,   // bluff: ring lies at stallAt closed (not before stallMin s); the hand is raised handLead s earlier
+  handMove: 0.2,                           // s the hand takes to move into a pose
   hold: [0.45, 0.75],                      // 'stop' bluff: the ring stands still this long
   back: 0.12, jump: 0.28,                  // 'stutter' bluff: over `back` s the ring jumps open by `jump`, then closes again
   book: { hits: 12, radius: 28, speed: 900 },
@@ -74,7 +76,7 @@ export function createDuel(seed, chapter = 1, opts = {}) {
 /** Call at every new room. `boss: true` in the boss room. The random stream and the no-double-bluff memory carry over. */
 export function startRoom(d, { boss = false } = {}) {
   return Object.assign(d, { state: 'idle', clock: 0, stateAt: 0, stateLen: 0, boss: boss && !!d.cfg.boss, done: 0, waited: 0, plan: null,
-    autoAt: DUEL.firstAt + d.rng.next() * DUEL.spread, target: null, toll: 0, tier: 0, hand: 'rest', lie: null, result: null, t: null });
+    autoAt: DUEL.firstAt + d.rng.next() * DUEL.spread, target: null, toll: 0, tier: 0, hand: 'rest', handAt: 0, lie: null, result: null, t: null });
 }
 
 /** True while a duel runs: the room must not be finished. */
@@ -91,7 +93,7 @@ function enter(d, state, at, len) { d.state = state; d.stateAt = at; d.stateLen 
 function begin(d, env, target, ev) {
   const set = d.boss ? { ...d.cfg, ...d.cfg.boss[d.done] } : d.cfg;
   d.plan = { bluff: set.bluff, frozen: set.crowdFrozen, froze: false };
-  Object.assign(d, { target, toll: 1, hand: 'rest', lie: null, result: null, t: null, waited: 0 });
+  Object.assign(d, { target, toll: 1, hand: 'rest', handAt: d.clock, lie: null, result: null, t: null, waited: 0 });
   enter(d, 'toll', d.clock, DUEL.toll);
   ev.push({ type: 'duelStart' });
   if (d.plan.frozen) { d.plan.froze = true; ev.push({ type: 'freeze' }); }
@@ -139,7 +141,10 @@ function layout(d, at, env) {
   d.t = { swapAt: at, stareAt, ringAt, T, lie, openAt: closeAt - DUEL.lead, closeAt, lateAt: closeAt + DUEL.lag[tier] };
 }
 
-function ringAtTime(d, now) {
+function pose(d, name, at, ev) { d.hand = name; d.handAt = at; ev.push({ type: 'hand', pose: name }); }
+
+// How closed the ring is, 0..1.
+function closedAt(d, now) {
   const { ringAt, T, lie, closeAt } = d.t;
   if (now >= closeAt) return 1;
   if (!lie || now < lie.at) return Math.max(0, (now - ringAt) / T);
@@ -157,7 +162,7 @@ function release(d, ev) {
 
 function resolve(d, result, at, env, ev) {
   release(d, ev);
-  d.result = result; d.hand = result === 'late' ? 'draw' : 'rest';
+  d.result = result; d.hand = 'rest'; d.handAt = at;
   d.done++;
   enter(d, 'result', at, DUEL.result);
   ev.push({ type: 'result', result, tier: d.tier });
@@ -177,7 +182,7 @@ function abort(d, reason, ev) {
   release(d, ev);
   ev.push({ type: 'abort', reason });
   if (consumed) d.done++;
-  d.hand = 'rest';
+  d.hand = 'rest'; d.handAt = d.clock;
   enter(d, consumed && !d.boss ? 'over' : 'idle', d.clock, 0);
 }
 
@@ -209,24 +214,23 @@ export function step(d, dt, env) {
     } else if (d.state === 'stare') {
       if (now < d.t.ringAt) break;
       enter(d, 'ring', d.t.ringAt, d.t.openAt - d.t.ringAt);
-      d.hand = 'hover';
-      ev.push({ type: 'ring', dur: d.t.T }, { type: 'hand', pose: 'hover' });
+      ev.push({ type: 'ring', dur: d.t.T });
+      pose(d, 'low', d.t.ringAt, ev);
     } else if (d.state === 'ring' || d.state === 'now') {
       const lie = d.t.lie;
-      if (lie && d.hand === 'hover' && now >= lie.tellAt) { d.hand = 'feint'; ev.push({ type: 'hand', pose: 'feint' }); continue; }
+      if (lie && !d.lie && d.hand === 'low' && now >= lie.tellAt) { pose(d, 'raised', lie.tellAt, ev); continue; }
       if (lie && !d.lie && now >= lie.at) { d.lie = lie.kind; ev.push({ type: 'bluff', kind: lie.kind }); continue; }
+      if (lie && d.lie && d.hand === 'raised' && now >= lie.at + lie.hold) { pose(d, 'low', lie.at + lie.hold, ev); continue; }
       if (d.state === 'ring') {
         if (now < d.t.openAt) break;
         enter(d, 'now', d.t.openAt, d.t.lateAt - d.t.openAt);
         ev.push({ type: 'now', window: d.t.lateAt - d.t.openAt });
         continue;
       }
-      if (d.hand !== 'draw' && now >= d.t.closeAt) { d.hand = 'draw'; ev.push({ type: 'hand', pose: 'draw' }); continue; }
       if (now < d.t.lateAt + DUEL.settle) break;
       resolve(d, 'late', d.t.lateAt, env, ev);
     } else if (d.state === 'result') {
       if (now < d.stateAt + d.stateLen) break;
-      d.hand = 'rest';
       const more = d.boss && d.done < DUEL.bossMarks.length;
       enter(d, more ? 'idle' : 'over', now, 0);
     } else break;
@@ -252,9 +256,16 @@ export function tap(d, since, env) {
   return { used: true, events };
 }
 
-/** What to draw. k = progress of the current timed state (0 in 'idle', 1 in 'over'); ring is null outside 'ring' / 'now'. */
+const clamp01 = (v) => Math.min(1, Math.max(0, v));
+function ringView(d) {
+  if (d.state !== 'ring' && d.state !== 'now') return null;
+  const lie = d.t.lie;
+  return { r: 1 - closedAt(d, d.clock), broken: !!lie && d.clock >= lie.at && d.clock < lie.at + lie.hold };
+}
+
+/** What to draw. k = progress of the current timed state (0 in 'idle', 1 in 'over'). */
 export function view(d) {
-  const k = d.state === 'over' ? 1 : d.stateLen > 0 ? Math.min(1, Math.max(0, (d.clock - d.stateAt) / d.stateLen)) : 0;
-  return { state: d.state, k, toll: d.state === 'toll' ? d.toll : 0, tier: d.tier, ring: d.state === 'ring' || d.state === 'now' ? ringAtTime(d, d.clock) : null,
-    hand: d.hand, bluff: d.lie, result: d.result, button: RUNNING.includes(d.state) && d.t ? 'draw' : 'shhh', frozen: !!(d.plan?.froze && RUNNING.includes(d.state)) };
+  const k = d.state === 'over' ? 1 : d.stateLen > 0 ? clamp01((d.clock - d.stateAt) / d.stateLen) : 0;
+  return { state: d.state, k, toll: d.state === 'toll' ? d.toll : 0, tier: d.tier, ring: ringView(d),
+    hand: { pose: d.hand, k: clamp01((d.clock - d.handAt) / DUEL.handMove) }, bluff: d.lie, result: d.result, button: RUNNING.includes(d.state) && d.t ? 'draw' : 'shhh', frozen: !!(d.plan?.froze && RUNNING.includes(d.state)) };
 }
