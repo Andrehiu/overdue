@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-22T12:55:55Z",
+ "updated": "2026-12-22T13:04:50Z",
  "headline": "Four sessions at work: speed, the last book’s art and rules, and the bosses of books 1 and 2. Nothing new is live for players.",
  "stages": [
   {
@@ -226,15 +226,22 @@
  ],
  "asks": [
   {
-   "id": "a1",
+   "id": "a4",
    "order": 1,
+   "title": "How big should The Ghostwriter be?",
+   "detail": "A as now, B three quarters (my pick), C smaller. I go with B unless you say otherwise.",
+   "link": ""
+  },
+  {
+   "id": "a1",
+   "order": 2,
    "title": "Looks for the Archivist and the Deputy",
    "link": "https://claude.ai/artifact/LpGABkm42ADpd1DXtJJh28",
    "detail": "Default: A for both, The Night Reader and The Good Hat. Both are drawn; another letter means a redraw."
   },
   {
    "id": "a2",
-   "order": 2,
+   "order": 3,
    "title": "How do the duel’s quick shots feel?",
    "link": "https://claude.ai/artifact/WWcuSiBsP3mTP26t1oh9hp",
    "detail": "Right, too fast or too slow. Default: keep the speed as it is."

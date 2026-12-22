@@ -26,6 +26,7 @@ Checks: fallback 22:35 SGT. Daily update to the owner about 20:30 SGT. The usage
 ## Questions for the owner (work goes on with the default)
 - **Answered 22 Dec:** Dewey's level 3 hit = B, 3 birds in half the ring (being built on `claude/librarian-rules-2`).
 - **Answered 22 Dec:** five chapters per book, 9 rooms in books 3 to 7; no new drawing engine now, only same-look tuning. Still welcome: a `?perf=1` reading, open and folded.
+- **Open, asked 22 Dec 21:10:** The Ghostwriter's size: A now (220 x 270), B 75% (planner's pick, being built as the default), C 60%. Drawing only; hitbox unchanged. The owner asked to be shown the preview (https://claude.ai/artifact/K392ZCtf9sg4ub63WCJGFh) when the art fix round is in: send the link as soon as it reports.
 - **Open:** the Archivist and the Deputy, https://claude.ai/artifact/LpGABkm42ADpd1DXtJJh28. Default A (The Night Reader) and A (The Good Hat), drawn and merged; the hat is fixed. Another letter means a redraw.
 - **Duel preview shown to the owner 22 Dec** (fan the hammer): https://claude.ai/artifact/WWcuSiBsP3mTP26t1oh9hp. Any notes from them go to a new round on `claude/art-western`.
 - **Answered 22 Dec, final:** The Quiet One = The Last Shift (A); Ink, Zap, Crit = Full costume (A); The Night Editor = owl (A); 2.0 notice = opened book (B); Old Inkmaw = old eel (A); the Cat = Reading Cat (A); the Janitor = mop and bucket (A); The Fastest Pen = lean legend (A). None open.
