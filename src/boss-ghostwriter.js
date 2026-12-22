@@ -12,7 +12,7 @@ import { game, player, enemies, hazards, texts, sound, wingDef } from './state.j
 import { shake, burst, floatText } from './effects.js';
 import { makeEnemy } from './enemies.js';
 
-export const GHOSTWRITER = { hp: 1.5, reveal: 3, note: ['I WROTE', 'THEM ALL'] };   // hp: share of the story boss HP (his dmgMult and open time come on top)
+export const GHOSTWRITER = { hp: 1.65, reveal: 3, note: ['I WROTE', 'THEM ALL'] };   // hp: share of the story boss HP (his dmgMult and open time come on top)
 
 const isTest = () => typeof addEventListener !== 'function';
 /** A tap (or a key) skips the arrival. */
