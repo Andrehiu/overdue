@@ -9,7 +9,7 @@ const { isEnemyHue } = await import('../src/palette.js');
 const { THEMES, plankL } = await import('../src/themes.js');
 
 const CAST = [   // name, draw, tell, states, r, most drawImage per frame (body + tell), extra inputs
-  ['The Perennial', C.drawPerennial, C.drawPerennialTell, C.PERENNIAL_STATES, 46, 46, [{}, { life: 2, lanes: [0, 1], targets: [{ x: 9, y: 9, r: 30 }, { x: 90, y: 9 }] }, { life: 3, roots: [{ x: 1, y: 2, cut: true }, { x: 50, y: 60, flash: true }] }]],
+  ['The Perennial', C.drawPerennial, C.drawPerennialTell, C.PERENNIAL_STATES, 46, 50, [{}, { life: 2, lanes: [0, 1], targets: [{ x: 9, y: 9, r: 30 }, { x: 90, y: 9 }] }, { life: 3, roots: [{ x: 1, y: 2, cut: true }, { x: 50, y: 60, flash: true }] }]],
   ['Snapdragon', C.drawSnap, C.drawSnapTell, C.SNAP_STATES, 15, 20, [{}, { reach: 60 }]], ['Pollen Puff', C.drawPuff, C.drawPuffTell, C.PUFF_STATES, 13, 14, [{}, { cloudR: 40 }]],
   ['Hedge Hog', C.drawHog, C.drawHogTell, C.HOG_STATES, 15, 16, [{}, { spin: 2, range: 60 }]], ['Mantiscript', C.drawMantis, C.drawMantisTell, C.MANTIS_STATES, 14, 16, [{}, { range: 50, arc: 0.5 }]],
 ];
@@ -51,13 +51,14 @@ test('vines draw at every step, only changed rooms are painted again, and the pe
     const { v, s } = room(step); s.k.fill(k); s.noise = k; s.cuts = [{ x: 5, y: 5, a: 1, t: 0 }, { x: 5, y: 5, a: 1, t: 0.3 }, { x: 5, y: 5, a: 1, t: 9 }];
     const ctx = alphaCtx(); C.drawVines(ctx, v, s, env); C.drawVinesTell(ctx, v, s, env); C.drawVineNoise(ctx, 0, 0, s, env); assert.equal(ctx.depth, 0); assert.equal(ctx.globalAlpha, 1);
   }
-  const { v, s } = room(4), body = () => { let n = 0; const g = v.body.getContext(), c = g.clearRect; g.clearRect = () => { n++; }; C.drawVines(stub.ctx(), v, s, { time: 50, motion: false }); g.clearRect = c; return n; };
+  const { v, s } = room(4), body = () => { let n = 0; const gs = v.tiles.map((t) => t.body.getContext()), was = gs.map((g) => g.clearRect); for (const g of gs) g.clearRect = (x, y, w, h) => { n += w * h; }; C.drawVines(stub.ctx(), v, s, { time: 50, motion: false }); gs.forEach((g, i) => { g.clearRect = was[i]; }); return Math.round(n / 900 * 10) / 10; };
   C.drawVines(stub.ctx(), v, s, ENVS[1]); assert.equal(body(), 0, 'nothing changed: nothing painted'); s.step[30] = 0; assert.equal(body(), 9, 'one cut cell: it and its 8 neighbours');
   const c = stub.ctx(); C.drawVines(c, v, s, ENVS[0]); C.drawVinesTell(c, v, s, ENVS[0]); assert.ok(c.count.drawImage <= 2 + 36, `a full room at rest: ${c.count.drawImage}`); assert.equal(stub.calls.nan, 0);
 });
 
-test('a vine that closes or is cut shows in the same frame; plain growth waits at most 0.1 s', () => {
-  const { v, s } = room(0), draw = (time) => C.drawVines(stub.ctx(), v, s, { time, motion: true }); draw(1); s.step[5] = 1; draw(1.5); assert.equal(v.last[5], 1); s.step[5] = 2; draw(1.55); assert.equal(v.last[5], 1); draw(1.61); assert.equal(v.last[5], 2);
+test('a vine that closes or is cut shows in the same frame; plain growth takes turns, 4 cells a frame', () => {
+  const { v, s } = room(0), draw = (time) => C.drawVines(stub.ctx(), v, s, { time, motion: true }); draw(1); s.step[5] = 1; draw(1.02); assert.equal(v.last[5], 1);
+  s.step.fill(2, 0, 11); let frames = 0; while (v.last.some((n, i) => n !== s.step[i])) { draw(1.1 + ++frames / 60); assert.ok(frames < 9); } assert.equal(frames, 3, '11 cells, 4 a frame');
   s.step[5] = 4; draw(1.62); assert.equal(v.last[5], 4); s.step[5] = 0; draw(1.63); assert.equal(v.last[5], 0);
 });
 

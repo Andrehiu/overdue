@@ -314,18 +314,19 @@ const crown = (thin) => flat(`crown${+thin}`, U + 5, (g) => {
     g.restore();
   }
 });
-const crownSize = (k, motion) => (motion ? Math.min(1, 0.35 + k * 2.2) : 1);
+/** It hurts on its first frame, so it is full size from there; it snaps round and settles. */
+function crownAt(ctx, c, tr, k, motion) { ctx.save(); ctx.translate(tr.x, tr.y); if (motion) ctx.rotate(-0.38 * Math.max(0, 1 - k * 3) ** 2); at(ctx, c, 0, 0, (tr.r || TRAP_REACH) / U); ctx.restore(); }
 export function drawTrap(ctx, tr, t = 0, motion = true) {
   const k = clamp01(tr.k), was = ctx.globalAlpha, { x, y, state } = tr;
   if (state === 'lay') { const q = motion ? ease(k) : k < LAY_RELEASE ? 0.5 : 1; if (q < 0.5) turn(ctx, jaw(true), x, y, 0, 1 + q * 0.6, 1); else turn(ctx, jaw(false), x, y, 0, 0.3 + 0.7 * (q * 2 - 1) ** 0.6, 1); }
   else if (state === 'burst') {
-    if (k >= 1) return; ctx.globalAlpha = was * (k < 0.5 ? 1 : (1 - k) * 2); at(ctx, crown(false), x, y, ((tr.r || TRAP_REACH) / U) * crownSize(k, motion)); ctx.globalAlpha = was; at(ctx, jaw(true), x, y, motion ? 1 + 0.5 * (1 - k) : 1.2);
+    if (k >= 1) return; ctx.globalAlpha = was * (k < 0.5 ? 1 : (1 - k) * 2); crownAt(ctx, crown(false), tr, k, motion); ctx.globalAlpha = was; at(ctx, jaw(true), x, y, motion ? 1 + 0.5 * (1 - k) : 1.2);
   } else if (state === 'gone') { ctx.globalAlpha = was * 0.8 * (1 - k); at(ctx, jaw(true), x, y); ctx.globalAlpha = was; }
   else at(ctx, jaw(false), x, y);
 }
 export function drawTrapTop(ctx, tr, t = 0, motion = true) {
   const k = clamp01(tr.k), was = ctx.globalAlpha, { x, y, state } = tr;
-  if (state === 'burst') { if (k >= 1) return; ctx.globalAlpha = was * 0.75 * (k < 0.5 ? 1 : (1 - k) * 2); at(ctx, crown(true), x, y, ((tr.r || TRAP_REACH) / U) * crownSize(k, motion)); ctx.globalAlpha = was; }
+  if (state === 'burst') { if (k >= 1) return; ctx.globalAlpha = was * 0.75 * (k < 0.5 ? 1 : (1 - k) * 2); crownAt(ctx, crown(true), tr, k, motion); ctx.globalAlpha = was; }
   else if (state !== 'lay' && state !== 'gone') { ctx.globalAlpha = was * 0.85; at(ctx, jawTop(), x, y); ctx.globalAlpha = was; at(ctx, plateDot(), x, y, motion ? 1 + Math.sin(t * 3 + x) * 0.14 : 1); }
 }
 const spot = { x: 0, y: 0 };

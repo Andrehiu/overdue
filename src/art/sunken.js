@@ -19,12 +19,14 @@
 //   | hit                recoil (or just set flash)
 //   | stuck              the water dropped: flat on the dry floor, 400 x 130, head at x, y. His weak moment
 //   | defeated (k)       melts into a pool of ink and books (k default t / 2)
+//   From src/fit/bosses.js, for warnings true to the px: e.grow, e.reach = the player's body, e.ends = how far past both ends, e.landing 0..1 over warnSpit and spit together. The player (env.look) is kept clear
 //   phase: 1 = at ripple level, one coil · 2 = knee-high, two coils, ink steam · 3 = flood, three coils, red eyes, more steam. e.coils = [{x,y,s}...] overrides the places.
 //   drawInkPool(ctx, p, env)  p = { x, y, r, t, k }  k = 0..1 age (fades from 0.8). Floor decal, before the enemies. drawInkPoolTell(ctx, p, env) after the lights
 //   drawInkGlob(ctx, g, env)  g = { x0, y0, x, y, k }  ink in the air from his mouth to its target. After the lights
 //
 // THE TIDE   tide = makeTide({ w, h, cell, cols, rows, depth, solid })   once per room
 //       depth[i] = the level at which that cell goes under (1, 2, 3; 0 = never) · solid[i] = 1 for a shelf cell. Row-major, like arena.solid
+//       deep[i] = 1 (optional) for the room's own deep water: the tide's edge runs under it and nothing is drawn on it
 //   s = { level, dir, k, noise }   level 0 dry, 1 ripple, 2 knee-high, 3 flood · dir 1 rising to level + 1, -1 falling to level - 1, 0 still · k = 0..1 progress · noise 0..1
 //   | drawTide(ctx, tide, s, env)        floor decal: after the background, before pickups, enemies and pages, so the water never covers them
 //   | drawWade(ctx, { x, y, r }, level, env)   straight after any figure standing on a wet cell: the water line round its feet (y = hitbox centre)
@@ -260,6 +262,8 @@ function pupils(ctx, e, env, f, d, hx, hy, rot = 0) {
   const a = lookAt(env, hx, hy, e.facing || 0), hot = f !== 'calm' || e.phase === 3, x = Math.cos(a) * d, y = Math.sin(a), c = Math.cos(rot), s = Math.sin(rot), lx = x * c + y * s, ly = -x * s + y * c;
   for (const [ex, ey, r] of EYES) put(ctx, pupilSprite(r * 0.9, hot ? '#d8102e' : INK), ex + lx * r * 0.36, ey + r * 0.12 + ly * r * 0.34);
 }
+/** In a lunge the tip of his snout, not his neck, is what bites: the head falls back to where the rules have it as soon as there is room behind it. */
+function lungeLag(e, s) { return Math.min(78, (e.base ? Math.hypot(e.x - e.base.x, e.y - e.base.y) : (e.range ?? 420) * progress(e, 0.35)) / s); }
 /** Draw `fn` cut off at the water line y = 0: used only while he comes up or goes down. */
 function cut(ctx, on, fn) { if (!on) return fn(); ctx.save(); ctx.beginPath(); ctx.rect(-260, -320, 520, 326); ctx.clip(); fn(); ctx.restore(); }
 
@@ -348,9 +352,9 @@ export function drawInkmaw(ctx, e, env) {
   }
   if (P.s === 'lunge') {
     const a = e.facing || 0, k = progress(e, 0.35), R = e.range ?? 420, b = e.base || { x: e.x - Math.cos(a) * R * k, y: e.y - Math.sin(a) * R * k };
-    foam(b.x, b.y, s, false); reach(ctx, b.x, b.y, e.x - Math.cos(a) * 20 * s, e.y - Math.sin(a) * 20 * s, s, fl); foam(b.x, b.y + 6 * s, s, true); if (wet && k < 0.6) at(ctx, splash(), b.x, b.y, s * (1 + k * 0.6));
+    foam(b.x, b.y, s, false); { const q = (20 + lungeLag(e, s)) * s; reach(ctx, b.x, b.y, e.x - Math.cos(a) * q, e.y - Math.sin(a) * q, s, fl); } foam(b.x, b.y + 6 * s, s, true); if (wet && k < 0.6) at(ctx, splash(), b.x, b.y, s * (1 + k * 0.6));
     const f = k > 0.85 ? 'angry' : 'roar', rot = Math.atan2(Math.sin(a), Math.cos(a) * d);
-    ctx.save(); ctx.translate(e.x, e.y); ctx.scale(s * d, s); ctx.rotate(rot); ctx.translate(-34, 18); lay(ctx, head(f, d), fl); if (!fl) pupils(ctx, e, env, f, d, e.x, e.y, rot); ctx.restore(); return;
+    ctx.save(); ctx.translate(e.x, e.y); ctx.scale(s * d, s); ctx.rotate(rot); ctx.translate(-34 - lungeLag(e, s), 18); lay(ctx, head(f, d), fl); if (!fl) pupils(ctx, e, env, f, d, e.x, e.y, rot); ctx.restore(); return;
   }
   if (P.s === 'rise' && !surfaced(e)) return;   // only the warning shows until he breaks the surface
   foam(e.x, e.y + (BASE - 2) * s, s, false);
@@ -368,6 +372,13 @@ export function drawInkmaw(ctx, e, env) {
 
 /** How strongly his head is drawn again over the dark. On a lit head this repeats the same pixels. */
 export const DIM_LIFT = 0.45, UNDER_LIFT = 0.38;
+/** Danger areas and his head over the dark leave a clear round window over the player. */
+const CLEAR = 27;
+function spare(ctx, env, fn) { const p = eyesOn(env); if (!p) { fn(); return; } ctx.save(); ctx.beginPath(); ctx.rect(p.x - 3000, p.y - 3000, 6000, 6000); ctx.moveTo(p.x + CLEAR, p.y); ctx.arc(p.x, p.y, CLEAR, 0, TAU); ctx.clip('evenodd'); fn(); ctx.restore(); }
+/** The tail's fan: edges g px outside the half angle A, as far as R; near the root everything within g. */
+function fanPath(ctx, R, A, g, a1 = A) {
+  const b = A + Math.asin(Math.min(1, g / R)), c = a1 + Math.asin(Math.min(1, g / R)), Q = Math.PI / 2; ctx.moveTo(Math.cos(-A - Q) * g, Math.sin(-A - Q) * g); ctx.arc(0, 0, R, -b, c); ctx.lineTo(Math.cos(a1 + Q) * g, Math.sin(a1 + Q) * g); if (g) ctx.arc(0, 0, g, a1 + Q, TAU - A - Q); ctx.closePath();
+}
 function fillShape(ctx, path, k, inner) {   // a danger area: faint, with a stronger part that grows to full as the blow comes
   ctx.fillStyle = 'rgba(255,77,94,0.16)'; ctx.beginPath(); path(1); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.stroke(); ctx.strokeStyle = SIGN.danger; ctx.lineWidth = 3; ctx.stroke();
   if (inner !== false) { ctx.fillStyle = 'rgba(255,77,94,0.32)'; ctx.beginPath(); path(k); ctx.fill(); }
@@ -376,25 +387,28 @@ const chev = () => spr('im|chev', 24, (g) => { for (const [c, w] of [[INK, 12], 
 const bang = () => spr('im|bang', 26, (g) => { for (const [c, w] of [[INK, 15], [SIGN.danger, 8.6]]) { stroke(g, [[0, -15], [0, 2]], c, w); stroke(g, [[0, 14], [0, 14.2]], c, w); } });
 const roarArcs = () => spr('im|roar', 44, (g) => { for (const [c, w] of [[INK, 9], [SIGN.danger, 4.6]]) for (const r of [12, 24, 36]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(-10, 0, r, -0.6, 0.6); g.stroke(); } });
 export function drawInkmawTell(ctx, e, env) {
-  const s = (e.r || 46) / 46, d = dirOf(e), P = pose(e, env), t = e.t || 0, m = env.motion, a = e.facing || 0;
+  const s = (e.r || 46) / 46, d = dirOf(e), P = pose(e, env), m = env.motion;
   if (P.s === 'defeated') { const u = clamp01((progress(e, 2) - 0.35) / 0.5); if (u > 0) { ctx.save(); ctx.translate(e.x, e.y); ctx.scale(s, s); ctx.globalAlpha = DIM_LIFT * u; at(ctx, wreck(), 0, 14 + (1 - u) * 30 + (m ? Math.sin(env.time * 2) * 2 : 0)); ctx.restore(); ctx.globalAlpha = 1; } return; }
   if (P.s === 'under') return underTell(ctx, e, env, s);
-  ctx.save();
+  spare(ctx, env, () => overDark(ctx, e, env, s, d, P));
+}
+function overDark(ctx, e, env, s, d, P) {
+  const t = e.t || 0, m = env.motion, a = e.facing || 0, g = e.grow || 0; ctx.save();
   const k = progress(e, 0.9);
-  if (P.s === 'warnLunge') {   // the lane he will cross
-    const R = e.range ?? 420, w = 46 * s;
-    ctx.save(); ctx.translate(e.x, e.y); ctx.rotate(a); fillShape(ctx, (q) => ctx.roundRect(0, -w, R * q, w * 2, Math.min(w, R * q / 2)), k); const n = Math.max(2, Math.floor(R / 90)); for (let i = 0; i < n; i++) { ctx.globalAlpha = m ? 0.45 + 0.55 * clamp01(Math.sin(t * 9 - i)) : 0.95; put(ctx, chev(), 100 * s + i * (R - 130 * s) / n, 0, 1.2 * s); } ctx.globalAlpha = 1; ctx.restore();
+  if (P.s === 'warnLunge' || P.s === 'lunge') {   // the lane he will cross, until he has
+    const R = e.range ?? 420, w = 46 * s + g, x0 = -(e.ends || 0), B = P.s === 'lunge' && e.base ? e.base : e;
+    ctx.save(); ctx.translate(B.x, B.y); ctx.rotate(a); fillShape(ctx, (q) => ctx.rect(x0, -w, (R - x0 * 2) * q, w * 2), P.s === 'lunge' ? 1 : k); if (P.s === 'warnLunge') { const n = Math.max(2, Math.floor(R / 90)); for (let i = 0; i < n; i++) { ctx.globalAlpha = m ? 0.45 + 0.55 * clamp01(Math.sin(t * 9 - i)) : 0.95; put(ctx, chev(), 100 * s + i * (R - 130 * s) / n, 0, 1.2 * s); } } ctx.globalAlpha = 1; ctx.restore();
   } else if (P.s === 'warnSweep' || P.s === 'sweep') {   // the fan the tail will cross
     const T = tailOf(e, d, s), R = e.sweepR ?? 210 * s, A = e.arc ?? 1.1, sw = P.s === 'sweep', q0 = sw ? progress(e, 0.5) : k;
-    ctx.save(); ctx.translate(T.x, T.y); ctx.rotate(a); if (sw) ctx.globalAlpha = 1 - q0 * 0.7;
-    fillShape(ctx, (q) => { ctx.moveTo(0, 0); ctx.arc(0, 0, R, -A, -A + 2 * A * q); ctx.closePath(); }, sw ? ease(q0) : k);
+    ctx.save(); ctx.translate(T.x, T.y); ctx.rotate(a);
+    fillShape(ctx, (q) => fanPath(ctx, R + (e.ends || 0), A, g, -A + 2 * A * q), sw ? ease(q0) : k);
     if (!sw) for (const u of [-0.55, 0, 0.55]) { ctx.save(); ctx.rotate(u * A); ctx.translate(R * 0.72, 0); ctx.rotate(Math.PI / 2); put(ctx, chev(), 0, 0, 1.15 * s); ctx.restore(); }
     ctx.restore(); ctx.save(); ctx.translate(T.x, T.y);
     if (!sw) { ctx.scale(d * s * (1 + k * 0.3), s * (1 + k * 0.3)); ctx.rotate(-0.5 * k); ctx.globalAlpha = DIM_LIFT; lay(ctx, tailUp(d)); } ctx.restore();
   } else if (P.s === 'warnSpit' || P.s === 'spit') {   // where the ink will land
-    if (P.s === 'warnSpit') for (const p of e.targets || []) { const r = p.r || 34; ctx.save(); ctx.translate(p.x, p.y); fillShape(ctx, (q) => ctx.ellipse(0, 0, r * q, r * 0.8 * q, 0, 0, TAU), k); put(ctx, drop(), 0, m ? -4 - 4 * Math.abs(Math.sin(t * 6)) : -4, r / 34); ctx.restore(); }
+    for (const p of e.targets || []) { const r = p.r || 34; ctx.save(); ctx.translate(p.x, p.y); fillShape(ctx, (q) => ctx.arc(0, 0, (r + (e.reach || 0)) * q, 0, TAU), e.landing ?? k); if (P.s === 'warnSpit') put(ctx, drop(), 0, m ? -4 - 4 * Math.abs(Math.sin(t * 6)) : -4, r / 34); ctx.restore(); }
   } else if (P.s === 'rise' && !surfaced(e)) {   // ends as he surfaces: red on the floor always means 'about to hit here'
-    const q = progress(e, 0.8) / SURFACE, R = 72 * s; ctx.save(); ctx.translate(e.x, e.y + BASE * s); fillShape(ctx, (u) => ctx.ellipse(0, 0, R * u, R * 0.6 * u, 0, 0, TAU), q);
+    const q = progress(e, 0.8) / SURFACE, R = 72 * s; ctx.save(); ctx.translate(e.x, e.y + BASE * s); fillShape(ctx, (u) => ctx.ellipse(0, 0, (R + (e.reach || 0)) * u, (R * 0.6 + (e.reach || 0)) * u, 0, 0, TAU), q);
     for (let i = 0; i < 5; i++) { const b = m ? (t * 1.7 + i * 0.37) % 1 : 0.35 + i * 0.12, x = Math.sin(i * 2.4) * R * 0.6; ctx.strokeStyle = WATER.line; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, 10 - b * 34, 4 + b * 7, 0, TAU); ctx.stroke(); } ctx.restore(); ctx.globalAlpha = 1;
   }
   if (e.flash || (P.s === 'rise' && !surfaced(e))) { ctx.restore(); return; }   // the hit flash stays white; nothing of him is out yet
@@ -406,7 +420,7 @@ export function drawInkmawTell(ctx, e, env) {
     for (const [c, w] of [[INK, 9], [SIGN.open, 4.6]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); for (const [x, y, i, j] of [[-70 - u * 5, -82 - u * 5, 1, 1], [148 + u * 5, -82 - u * 5, -1, 1], [-70 - u * 5, 88 + u * 5, 1, -1], [148 + u * 5, 88 + u * 5, -1, -1]]) { ctx.moveTo(x, y + j * 24); ctx.lineTo(x, y); ctx.lineTo(x + i * 24, y); } ctx.stroke(); }
     ctx.restore(); ctx.globalAlpha = 1; return;
   }
-  if (P.s === 'lunge') { const rot = Math.atan2(Math.sin(a), Math.cos(a) * d), f = progress(e, 0.35) > 0.85 ? 'angry' : 'roar'; ctx.translate(e.x, e.y); ctx.scale(s * d, s); ctx.rotate(rot); ctx.translate(-34, 18); ctx.globalAlpha = DIM_LIFT; lay(ctx, head(f, d)); ctx.globalAlpha = 1; lay(ctx, glow(f, d)); pupils(ctx, e, env, f, d, e.x, e.y, rot); ctx.restore(); return; }
+  if (P.s === 'lunge') { const rot = Math.atan2(Math.sin(a), Math.cos(a) * d), f = progress(e, 0.35) > 0.85 ? 'angry' : 'roar'; ctx.translate(e.x, e.y); ctx.scale(s * d, s); ctx.rotate(rot); ctx.translate(-34 - lungeLag(e, s), 18); ctx.globalAlpha = DIM_LIFT; lay(ctx, head(f, d)); ctx.globalAlpha = 1; lay(ctx, glow(f, d)); pupils(ctx, e, env, f, d, e.x, e.y, rot); ctx.restore(); return; }
   ctx.translate(e.x, e.y + BASE * s); ctx.scale(s * d, s);
   cut(ctx, P.sink > 0, () => { ctx.save(); ctx.translate(0, P.sink); headFrame(ctx, P); ctx.globalAlpha = DIM_LIFT; lay(ctx, head(P.face, d)); ctx.globalAlpha = 1; lay(ctx, glow(P.face, d)); pupils(ctx, e, env, P.face, d, e.x + 50 * d * s, e.y - 100 * s, P.tilt); ctx.restore(); });
   if (P.s.startsWith('warn')) put(ctx, bang(), 30, -204, m ? 1.2 + 0.5 * Math.exp(-t * 9) : 1.2);
@@ -416,11 +430,11 @@ export function drawInkmawTell(ctx, e, env) {
 const drop = () => spr('im|drop', 17, (g) => toon(g, (q) => { q.moveTo(0, -13); q.bezierCurveTo(5, -4, 9, 0, 9, 5); q.arc(0, 5, 9, 0, Math.PI); q.bezierCurveTo(-9, 0, -5, -4, 0, -13); q.closePath(); }, SIGN.ink, { cx: 0, cy: 2, rx: 9, ry: 12 }, LV[1]));
 export function drawInkPool(ctx, p, env) {
   const k = clamp01(p.k || 0), r = (p.r || 34) / 40, t = p.t ?? 9, s = r * (env.motion ? 1 + 0.35 * Math.exp(-t * 8) * Math.sin(t * 24) : 1);
-  if (k >= 1) return; ctx.globalAlpha = k > 0.8 ? (1 - k) * 5 : 1; at(ctx, blot(M.ink, SIGN.ink), p.x, p.y, s);
+  if (k >= 1) return; ctx.globalAlpha = k > 0.8 ? (1 - k) * 5 : 1; at(ctx, blot(M.ink, SIGN.ink), p.x, p.y, s * 0.92, s * 1.14);   // round, like the floor it slows
   if (env.motion) { const b = (env.time * 0.8 + p.x * 0.13) % 1; ctx.strokeStyle = SIGN.ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p.x + Math.sin(p.x) * 14 * r, p.y + 8 * r, 1 + b * 6 * r, 0, TAU); ctx.stroke(); }
   ctx.globalAlpha = 1;
 }
-export function drawInkPoolTell(ctx, p) { const k = clamp01(p.k || 0); if (k >= 1) return; ctx.globalAlpha = 0.75 * (k > 0.8 ? (1 - k) * 5 : 1); at(ctx, blotRim(), p.x, p.y, (p.r || 34) / 40); ctx.globalAlpha = 1; }
+export function drawInkPoolTell(ctx, p) { const k = clamp01(p.k || 0); if (k >= 1) return; ctx.globalAlpha = 0.75 * (k > 0.8 ? (1 - k) * 5 : 1); at(ctx, blotRim(), p.x, p.y, (p.r || 34) / 40 * 0.92, (p.r || 34) / 40 * 1.14); ctx.globalAlpha = 1; }
 export function drawInkGlob(ctx, g, env) {
   const k = clamp01(g.k), x = mix(g.x0, g.x, k), y = mix(g.y0, g.y, k) - Math.sin(k * Math.PI) * 80, a = Math.atan2(g.y - g.y0 - Math.cos(k * Math.PI) * 250, g.x - g.x0);
   ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(mix(g.x0, g.x, k), mix(g.y0 + 60, g.y, k), 10, 4, 0, 0, TAU); ctx.fill();
@@ -433,7 +447,7 @@ export function drawInkGlob(ctx, g, env) {
 const STEP = 6, PAD = 18;   // the edge is traced on a 6 px grid that reaches 18 px outside the room
 /** Closed outlines of the area under water at `level`, rounded so the 30 px cells don't show. Shelves count as wet when a neighbour is, so the edge runs under them. */
 function outlines(o, level) {
-  const { w, h, cell, cols, rows, depth, solid } = o, gw = Math.ceil((w + PAD * 2) / STEP) + 1, gh = Math.ceil((h + PAD * 2) / STEP) + 1, wet = new Uint8Array(cols * rows);
+  const { w, h, cell, cols, rows, depth } = o, solid = o.deep ? o.solid.map((v, i) => v || o.deep[i]) : o.solid, gw = Math.ceil((w + PAD * 2) / STEP) + 1, gh = Math.ceil((h + PAD * 2) / STEP) + 1, wet = new Uint8Array(cols * rows);
   for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
     const i = y * cols + x; if (!solid[i]) { wet[i] = depth[i] && depth[i] <= level ? 1 : 0; continue; }
     for (let v = -1; v <= 1; v++) for (let u = -1; u <= 1; u++) { const a = x + u, b = y + v, j = b * cols + a; if (a >= 0 && b >= 0 && a < cols && b < rows && !solid[j] && depth[j] && depth[j] <= level) wet[i] = 1; }
@@ -442,6 +456,11 @@ function outlines(o, level) {
   for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) { const cx = Math.max(0, Math.min(cols - 1, Math.floor((x * STEP - PAD) / cell))), cy = Math.max(0, Math.min(rows - 1, Math.floor((y * STEP - PAD) / cell))); f[y * gw + x] = wet[cy * cols + cx]; }
   for (let n = 0; n < 7; n++) { const q = new Float32Array(f.length); for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) { let s = 0, c = 0; for (let v = -1; v <= 1; v++) for (let u = -1; u <= 1; u++) { const a = x + u, b = y + v; if (a >= 0 && b >= 0 && a < gw && b < gh) { s += f[b * gw + a]; c++; } } q[y * gw + x] = s / c; } f = q; }
   for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) { const i = y * gw + x; f[i] = !x || !y || x === gw - 1 || y === gh - 1 ? 0 : f[i] + 0.1 * Math.sin(x * 0.55) * Math.sin(y * 0.5 + x * 0.2); }
+  // the rounding may move the line, but never swallow a wet cell or flood a dry one: the middle of each floor cell tells the truth
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+    if (solid[y * cols + x]) continue; const on = wet[y * cols + x], a = Math.round(((x + 0.5) * cell + PAD) / STEP), b = Math.round(((y + 0.5) * cell + PAD) / STEP); if (f[b * gw + a] > 0.5 === !!on) continue;
+    for (let v = -2; v <= 2; v++) for (let u = -2; u <= 2; u++) { const i = (b + v) * gw + a + u, q = 0.72 - Math.hypot(u, v) * 0.09; f[i] = on ? Math.max(f[i], q) : Math.min(f[i], 1 - q); }
+  }
   // marching squares: one or two directed segments per square, water always on the left, then joined end to start
   const next = new Map(), key = (x, y) => Math.round(x * 64) * 131071 + Math.round(y * 64), H = 0.5;
   const seg = (a, b) => { const k = key(...a); (next.get(k) || next.set(k, []).get(k)).push([a, b]); };
@@ -462,12 +481,14 @@ const trace = (g, loops) => { g.beginPath(); for (const p of loops) { p.forEach(
 
 export function makeTide(room) { return { ...room, loops: {}, layers: {}, marks: {} }; }
 const loopsOf = (tide, l) => (tide.loops[l] ||= outlines(tide, l));
+/** The drawn edge of the water at a level, as closed loops (even-odd). */
+export const waterEdge = loopsOf;
 function sheet(tide, d, draw) { const c = document.createElement('canvas'); c.width = Math.ceil(tide.w * d); c.height = Math.ceil(tide.h * d); const g = c.getContext('2d'); g.scale(d, d); g.lineJoin = g.lineCap = 'round'; draw(g); return c; }
 const wetAt = (t, x, y, l) => { if (x < 0 || y < 0 || x >= t.cols || y >= t.rows) return false; const i = y * t.cols + x; return !t.solid[i] && t.depth[i] > 0 && t.depth[i] <= l; };
 /** A steady random number for (i, n): the same room always gets the same ripples. */
 const rnd = (i, n = 0) => { const v = Math.sin(i * 127.1 + n * 311.7) * 43758.5453; return v - Math.floor(v); };
 /** Knock the shelves out of a water sheet. */
-const dryShelves = (g, t) => { for (let y = 0; y < t.rows; y++) for (let x = 0; x < t.cols; x++) if (t.solid[y * t.cols + x]) g.clearRect(x * t.cell, y * t.cell, t.cell, t.cell); };
+const dryShelves = (g, t) => { for (let y = 0; y < t.rows; y++) for (let x = 0; x < t.cols; x++) if (t.solid[y * t.cols + x] || t.deep?.[y * t.cols + x]) g.clearRect(x * t.cell, y * t.cell, t.cell, t.cell); };
 const drawEdge = (g, loops) => { g.globalAlpha = 1; for (const [c, n] of [[WATER.under, 7], [WATER.line, 3.2]]) { trace(g, loops); g.strokeStyle = c; g.lineWidth = n; g.stroke(); } };
 /** All the water at one level, once: tints by depth, its own ripple pattern, the edge, and foam where it meets a shelf. */
 function layersOf(tide, l) {
@@ -516,7 +537,7 @@ function marksOf(tide, l) {
   const out = [];
   for (const p of loopsOf(tide, l)) for (let i = 9; i < p.length; i += 20) {
     const [x, y] = p[i], q = p[(i + 4) % p.length], r = p[(i - 4 + p.length) % p.length], n = Math.hypot(q[0] - r[0], q[1] - r[1]) || 1, nx = (q[1] - r[1]) / n, ny = -(q[0] - r[0]) / n;
-    const cx = Math.floor(x / tide.cell), cy = Math.floor(y / tide.cell); if (x < 24 || y < 24 || x > tide.w - 24 || y > tide.h - 24 || tide.solid[cy * tide.cols + cx]) continue;
+    const cx = Math.floor(x / tide.cell), cy = Math.floor(y / tide.cell); if (x < 24 || y < 24 || x > tide.w - 24 || y > tide.h - 24 || tide.solid[cy * tide.cols + cx] || tide.deep?.[cy * tide.cols + cx]) continue;
     if (out.some((o) => Math.hypot(o.x - x, o.y - y) < 95)) continue; out.push({ x, y, a: Math.atan2(ny, nx) });
   }
   const skip = Math.max(1, out.length / 18);

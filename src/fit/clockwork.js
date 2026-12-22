@@ -1,0 +1,68 @@
+// Book 6, The Clockwork Archive: rules (gears.js, clockwork-enemies.js) to art (art/clockwork.js). See fit/common.js.
+//   draw, every frame:  drawTick(ctx, fitTick(m, m.fig, player), env)   (and the Tell with the same figure)
+import { CLOCK } from '../clockwork-enemies.js';
+import { PAGE_REACH, PLAYER_R, body, pose } from './common.js';
+
+/** Rule state -> art state. */
+export const MAP = {
+  tick: { walk: 'walk', warn: 'warn', jump: 'jump', ride: 'ride', thrown: 'thrown', burst: 'burst' },
+  shark: { circle: 'circle', warn: 'warn', leap: 'leap', stuck: 'stuck', fin: 'fin' },
+  crab: { walk: 'walk', ready: 'ready', type: 'type', ding: 'ding', slide: 'slide' },
+  cuckoo: { shut: 'shut', warn: 'warn', shout: 'shout' },
+  grandfather: { idle: 'idle', point: 'point', sweep: 'sweep', warnChime: 'warnChime', chime: 'chime', warnWeights: 'warnWeights', weights: 'weights', stopped: 'stopped', windup: 'windup' },
+};
+/** Art states the rules never reach: the game's own, fit/common.js override(). */
+export const ART_ONLY = { tick: ['hit', 'defeated'], shark: ['hit', 'defeated'], crab: ['hit', 'defeated'], cuckoo: ['hit', 'defeated'], grandfather: ['hit', 'defeated'] };
+/** Gear state -> shows the "about to change" sign. */
+export const GEAR_TURNS = { still: false, turning: false, warn: true, reversing: false };
+
+const T = CLOCK.tick, LEAP = T.jumpSpeed * T.jump;
+/** p = the player. A leap lands on you wherever you stand within LEAP + the catch, so the warning is a disc, not a lane. */
+export function fitTick(m, f, p) {
+  const pr = p?.r ?? PLAYER_R, land = pr + T.catch + m.r, from = f.state;
+  pose(f, m, MAP.tick[m.state]); f.range = LEAP + land; f.burst = m.burst; f.count = m.count; f.pip = m.pip;
+  if (m.state === 'jump') {
+    const l = f.land ||= {};
+    if (from !== 'jump') { const dx = m.tx - m.x, dy = m.ty - m.y, d = Math.hypot(dx, dy), left = Math.max(0, T.jumpSpeed * (m.dur - m.t)), u = d > left ? left / d : 1; l.x = m.x + dx * u; l.y = m.y + dy * u; l.r = land; l.half = pr + T.catch; }
+  }
+  return f;
+}
+export function fitShark(m, f, p) { f.target = m.target; f.orbit = m.orbit; f.spinDir = m.spinDir; f.bite = m.r + (p?.r ?? PLAYER_R); f.hop = 14; return pose(f, m, MAP.shark[m.state]); }
+
+const C = CLOCK.crab, HALF_PI = Math.PI / 2;
+/** Until it types, the row goes by where the player is now, as planRow() will; from then on by the row itself. */
+export function fitCrab(m, f, p) {
+  pose(f, m, MAP.crab[m.state]); const row = m.row;
+  f.line = m.line; f.ahead = C.ahead; f.dir = row ? row.dir : m.state === 'ready' ? (p.x >= m.x ? 1 : -1) : m.dir; f.rowX = row ? row.x0 : m.x;
+  f.facing = row ? row.angle : m.state === 'ready' ? (p.y >= m.y ? HALF_PI : -HALF_PI) : m.facing; f.gap = row ? row.gap : undefined; f.gapHalf = C.gap / 2;
+  return f;
+}
+/** A typed letter, waiting or in flight, for drawLetter: l = the 'letter' event or the page made from it. t = seconds since it was typed. */
+export function fitLetter(l, f, t) { f.x = l.x; f.y = l.y; f.a = l.a; f.n = l.n; f.r = l.r; f.t = t; return f; }
+
+export function fitCuckoo(m, f) { const K = CLOCK.cuckoo; f.range = m.range; f.arc = m.arc; f.pages = K.pages; f.spread = K.spread; f.half = PAGE_REACH; f.reach = 14; return pose(f, m, MAP.cuckoo[m.state]); }
+
+const G = CLOCK.grandfather, FROM = -0.1, STEP = (Math.PI + 0.2) / (G.chimePages - 1);
+/** The next strike's fan of pages: rays from..lo and hi..to are flown, the player's middle is hit within `half` px of them. */
+function chimeFan(m, p, g) {
+  const d = Math.max(G.chimeGap, Math.hypot(p.x - m.x, p.y - m.y)), half = Math.asin(Math.min(0.95, G.chimeGap / 2 / d));
+  g.x = m.x; g.y = m.y; g.from = FROM; g.to = Math.PI - FROM; g.half = PAGE_REACH; g.r0 = m.r; g.r1 = 176;
+  g.lo = FROM + STEP * Math.floor((m.gapA - half - FROM) / STEP); g.hi = FROM + STEP * Math.ceil((m.gapA + half - FROM) / STEP);
+  g.k = m.state === 'chime' ? Math.min(1, m.t / G.strikeEvery - (m.struck - 1)) : m.k;
+  return g;
+}
+export function fitGrandfather(m, f, p) {
+  pose(f, m, MAP.grandfather[m.state]); f.prev = m.prev || ''; f.phase = m.phase; f.facing = Math.atan2(p.y - m.y, p.x - m.x);
+  f.pivot = m.pivot; f.aim = m.aim; f.from = m.from; f.to = m.to; f.len = m.len; f.bob = m.bob; f.half = m.bob + (p.r ?? PLAYER_R); f.n = m.n; f.struck = m.struck;
+  if (m.state === 'chime') f.t = Math.max(0, m.t - Math.max(0, m.struck - 1) * G.strikeEvery);   // the bell, the shake and the word start again at every strike
+  f.gap = m.state === 'warnChime' || (m.state === 'chime' && m.struck < m.n) ? chimeFan(m, p, f.fan ||= {}) : null; f.rings = NONE;
+  const l = f.targets ||= []; l.length = m.targets.length; for (let i = 0; i < l.length; i++) { const a = m.targets[i], b = l[i] ||= {}; b.x = a.x; b.y = a.y; b.r = a.r; b.hit = a.r + body(p, 0.5); }
+  return f;
+}
+const NONE = [];
+
+/** One object per gear. calm = true for the whole boss fight: his warnings come first, the floor keeps only quiet arrows and the "changing" sign. */
+export function fitGear(g, f, calm = false) {
+  f.x = g.x; f.y = g.y; f.r = g.r; f.a = g.angle; f.w = g.speed; f.noise = g.noise; f.calm = calm; f.push = Math.abs(g.speed) * g.peak; f.turn = GEAR_TURNS[g.state] ? g.k : undefined;
+  return f;
+}

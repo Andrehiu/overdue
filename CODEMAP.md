@@ -104,22 +104,22 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/water-enemies.js` | 166 | Act II water enemies (v1.16.0 part B): Ink Eel and Paper Boat. Pure rules (no DOM), unit-tested in test/water-enemies.test.js. |
 | `src/waves.js` | 79 | Budget-based wave composer. Pure + seeded => every run with the same seed plays the same waves. |
 | `src/western-enemies.js` | 218 | The Western (book 4): four monsters and the boss's three attacks. Pure rules (no DOM), unit-tested in test/western-enemies.test.js. |
-| `src/art/clockwork.js` | 692 | The Clockwork Archive (book 6) art: The Grandfather, Tick, Card Shark, Qwerty Crab, Cuckoo, the turning gears, theme, cover, spine, chapters. |
-| `src/art/conservatory.js` | 790 | The Overgrown Conservatory (book 5) art: The Perennial, Snapdragon, Pollen Puff, Hedge Hog, Mantiscript, the vines, theme, cover, spine, chapters. |
-| `src/art/horror.js` | 720 | The Horror (book 3) art: The Quiet One, Squeaker, Long Arm, Whisperer, Mort Script, footprints, lamp flicker, theme, cover, spine, chapters. |
-| `src/art/librarians-2.js` | 405 | The next two librarians (art-librarians-2): the Archivist (with traps) and the Deputy (with the small duel), and their rescue poses. |
+| `src/art/clockwork.js` | 712 | The Clockwork Archive (book 6) art: The Grandfather, Tick, Card Shark, Qwerty Crab, Cuckoo, the turning gears, theme, cover, spine, chapters. |
+| `src/art/conservatory.js` | 844 | The Overgrown Conservatory (book 5) art: The Perennial, Snapdragon, Pollen Puff, Hedge Hog, Mantiscript, the vines, theme, cover, spine, chapters. |
+| `src/art/horror.js` | 735 | The Horror (book 3) art: The Quiet One, Squeaker, Long Arm, Whisperer, Mort Script, footprints, lamp flicker, theme, cover, spine, chapters. |
+| `src/art/librarians-2.js` | 406 | The next two librarians (art-librarians-2): the Archivist (with traps) and the Deputy (with the small duel), and their rescue poses. |
 | `src/art/librarians.js` | 529 | Two new librarians (art-librarians-1): the Cat and the Janitor, their rescue poses, and the "Who works tonight?" screen. |
 | `src/art/looks-2-builds.js` | 444 | The nine builds of art-looks-2: only what each one looks like. When and where to call them: src/art/looks-2.js. Drawing only, like looks.js. |
 | `src/art/looks-2.js` | 170 | Build looks 2 (art-looks-2): the other nine perks. Same rules and same calls as src/art/looks.js, which passes these builds on, so the game only imports looks.js. |
 | `src/art/looks.js` | 331 | Build looks (art-looks-1): what an Ink, Zap or Crit build looks like. Drawing only: no state, no timers, no particles, no Math.random. |
-| `src/art/night-editor.js` | 336 | The Night Editor (art for v2.0.0): the boss of The Night Shift, a huge owl editor who sleeps at the desk. Drawing only, no game rules. |
+| `src/art/night-editor.js` | 338 | The Night Editor (art for v2.0.0): the boss of The Night Shift, a huge owl editor who sleeps at the desk. Drawing only, no game rules. |
 | `src/art/shelf.js` | 640 | The bookshelf (art for v2.0.0): the story menu, the open book, torn pages and the "Overdue 2.0" notice. Drawing and layout only, no game rules. |
-| `src/art/sunken.js` | 683 | The Sunken Stacks (book 2) art: Old Inkmaw, the tide and its gauge, and the coin, eel and boat in the toon look. |
+| `src/art/sunken.js` | 704 | The Sunken Stacks (book 2) art: Old Inkmaw, the tide and its gauge, and the coin, eel and boat in the toon look. |
 | `src/art/unwritten.js` | 838 | The Unwritten (book 7, the last) art: The Ghostwriter, Typos, Red Pen, Blot, First Draft, the floor that draws itself, theme, cover, spine, chapters. |
-| `src/art/western.js` | 879 | The Western (book 4) art: The Fastest Pen, the Gunslinger, Tumblepage, Rattlespine, Dust Jacket, Paper Vulture, the bell, the duel, theme, cover, spine, chapters. |
+| `src/art/western.js` | 894 | The Western (book 4) art: The Fastest Pen, the Gunslinger, Tumblepage, Rattlespine, Dust Jacket, Paper Vulture, the bell, the duel, theme, cover, spine, chapters. |
 | `test/act2.test.js` | 130 | Act II foundation (v1.16.0): water layouts, themes, wings 11-12, tester-safe progress. Pure rules, no DOM. |
 | `test/art-clockwork.test.js` | 98 | The Clockwork Archive art (src/art/clockwork.js): every draw function runs for every state on a stub canvas, colours keep to their side, and the per-frame cost stays small. |
-| `test/art-conservatory.test.js` | 98 | The Overgrown Conservatory art (src/art/conservatory.js): every draw function runs for every state on a stub canvas, colours keep to their side, and the per-frame cost stays small. |
+| `test/art-conservatory.test.js` | 99 | The Overgrown Conservatory art (src/art/conservatory.js): every draw function runs for every state on a stub canvas, colours keep to their side, and the per-frame cost stays small. |
 | `test/art-horror.test.js` | 90 | The Horror art (src/art/horror.js): every draw function runs for every state on a stub canvas, colours keep to the enemy hues, and the per-frame cost stays small. |
 | `test/art-librarians-2.test.js` | 104 | The Archivist and the Deputy (src/art/librarians-2.js): every draw function in every state on a stub canvas, the player's colours only, floor contrast, reach, cost. |
 | `test/art-librarians.test.js` | 112 | The Cat and the Janitor (src/art/librarians.js): every draw function in every state on a stub canvas, the player's colours only, floor contrast, cost, and the choice screen. |
@@ -150,6 +150,12 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/enemy-art.test.js` | 36 | Enemy art colours and the patron ripple (pure data from src/enemy-art.js; no canvas needed). |
 | `test/events.test.js` | 141 | Room events (v1.29.0): picker rules, thief flee, book drop. Pure rules, no DOM. |
 | `test/falloff.test.js` | 31 |  |
+| `test/fit-bosses.test.js` | 77 | Books 1 and 2, the bosses and the tide: the drawn attack shapes against the rules, in px, and every state on both sides (src/fit/bosses.js). |
+| `test/fit-clockwork.test.js` | 88 | Book 6: the drawn attack shapes against the rules, in px, and every state on both sides (src/fit/clockwork.js). |
+| `test/fit-conservatory.test.js` | 81 | Book 5: the drawn attack shapes against the rules, in px, and every state on both sides (src/fit/conservatory.js). |
+| `test/fit-horror.test.js` | 49 | Book 3: the drawn attack shapes against the rules, in px, and every state on both sides (src/fit/horror.js). |
+| `test/fit-librarians.test.js` | 58 | The librarians: the drawn reaches and moments against the rules, and every state on both sides (src/fit/librarians.js). |
+| `test/fit-western.test.js` | 87 | Book 4: the drawn attack shapes against the rules, in px, the duel's ring against a real tap, and every state on both sides (src/fit/western.js). |
 | `test/game-logic.test.js` | 633 | Unit tests for the game's pure, DOM-free modules (ES modules loaded via dynamic import). |
 | `test/gears.test.js` | 169 | Gears (book 6): placement in every real room shape, the 45% cap, easing, reversal, curving books and the aim helper. |
 | `test/harbour.test.js` | 120 | The Harbourmaster (v1.17.0): the harbour room and the boss's timers. Pure rules, deterministic with a seeded Rng. |
@@ -502,37 +508,37 @@ WESTERN_TYPES:14 · WESTERN_DEF:16 · set:23 · tick:25 · progress:26 · unit:2
 
 ## src/art/clockwork.js
 
-- **Tick: a stopwatch with legs. Jumps on your back and counts down** (153–216): TICK_STATES:156 · tickLeg:158 · tickBody:159 · tickFace:165 · tickGlow:170 · countSpr:172 · boom:173 · tickBits:174 · tickWreck:175 · countOf:178 · tickPose:179 · tickFig:190 · tickLegs:191 · drawTick:192 · drawTickTell:202
-- **Card Shark: swims under the floor, only a fin of index cards shows** (217–288): SHARK_STATES:220 · cards:223 · finSpr:225 · wake:229 · peek:230 · sharkMouth:231 · sharkBody:233 · sharkEye:243 · sharkGlow:244 · sharkTail:245 · splash:247 · hole:248 · jaws:249 · sharkHeap:250 · targetOf:251 · sharkPose:252 · sharkFig:259 · drawShark:261 · drawSharkTell:273
-- **Qwerty Crab: types a row, "Ding!", slides back** (289–349): CRAB_STATES:292 · crabBody:294 · crabFace:299 · crabGlow:300 · crabLeg:301 · crabClaw:302 · paperSpr:303 · keyHot:304 · bellSpr:305 · crabWreck:306 · shoveSpr:307 · crabPose:309 · crabFig:319 · crabLegs:320 · drawCrab:321 · drawCrabTell:334 · keySpr:345 · drawLetter:347 · drawLetterTell:348
-- **Cuckoo: safe inside its clock, open to a hit only while it shouts** (350–404): CUCKOO_STATES:353 · cuckooHouse:355 · shutters:363 · shutGlow:367 · bird:368 · birdEye:372 · birdGlow:373 · cone:374 · cuckooBirdAt:376 · birdFig:381 · drawCuckoo:387 · drawCuckooTell:395
-- **The Grandfather: a clock as tall as the room. The pendulum sweeps the floor, the moustache points to where** (405–542): GRANDFATHER_STATES:408 · phaseOf:410 · SWEEPS:412 · sweepOf:413 · hoodSpr:414 · waistSpr:423 · baseSpr:429 · G_FACE:431 · feat:432 · mouHalf:439 · bobSpr:443 · bobEye:444 · bobGlow:445 · keySprite:446 · weightSpr:447 · dent:451 · sprungSpr:452 · spareCog:453 · puffSpr:454 · pendulumAt:458 · clockPose:468 · rod:487 · bob:488 · clockHead:490 · noseSpr:499 · bigKey:500 · steamEars:502 · chain:503 · weightUp:505 · drawGrandfather:506 · strip:518 · drawGrandfatherTell:521
-- **Gears: round floor plates that carry everything** (543–598): gearLevel:547 · gearTeeth:550 · RQ:551 · gearBox:552 · gearSpr:554 · gearEdge:562 · arrows:564 · paintArrows:568 · wayOf:569 · turnSpr:571 · loudSpr:573 · drawGear:575 · drawGearTell:580 · dialSpr:587 · drawGearNoise:589 · ventSpr:595 · drawSteam:597
-- **The place: theme, floor and shelf dressing, cover, spine, chapter pictures** (599–692): CLOCKWORK_THEME:603 · CLOCKWORK_WING:611 · paintFloor:613 · paintShelf:624 · CHAPTERS:630 · STILL:631 · figure:632 · glowAt:633 · title:634 · wall:636 · pipe:637 · plates:638 · floorGear:639 · cabinet:640 · steam:641 · tinyCourier:643 · gaslamp:648 · SCENES:649 · picture:674 · drawChapter:675 · drawCover:676 · drawSpine:684 · CLOCKWORK_ART:691
+- **Tick: a stopwatch with legs. Jumps on your back and counts down** (161–225): TICK_STATES:164 · tickLeg:166 · tickBody:167 · tickFace:173 · tickGlow:178 · countSpr:180 · boom:181 · tickBits:182 · tickWreck:183 · countOf:186 · tickPose:187 · tickFig:198 · tickLegs:199 · drawTick:200 · drawTickTell:210
+- **Card Shark: swims under the floor, only a fin of index cards shows** (226–297): SHARK_STATES:229 · cards:232 · finSpr:234 · wake:238 · peek:239 · sharkMouth:240 · sharkBody:242 · sharkEye:252 · sharkGlow:253 · sharkTail:254 · splash:256 · hole:257 · jaws:258 · sharkHeap:259 · targetOf:260 · sharkPose:261 · sharkFig:268 · drawShark:270 · drawSharkTell:282
+- **Qwerty Crab: types a row, "Ding!", slides back** (298–361): CRAB_STATES:301 · crabBody:303 · crabFace:308 · crabGlow:309 · crabLeg:310 · crabClaw:311 · paperSpr:312 · keyHot:313 · bellSpr:314 · crabWreck:315 · shoveSpr:316 · crabPose:318 · crabFig:329 · crabLegs:330 · drawCrab:331 · crabRow:344 · drawCrabTell:346 · keySpr:357 · drawLetter:359 · drawLetterTell:360
+- **Cuckoo: safe inside its clock, open to a hit only while it shouts** (362–415): CUCKOO_STATES:365 · cuckooHouse:367 · shutters:375 · shutGlow:379 · bird:380 · birdEye:384 · birdGlow:385 · cone:386 · cuckooBirdAt:388 · birdFig:393 · drawCuckoo:399 · drawCuckooTell:407
+- **The Grandfather: a clock as tall as the room. The pendulum sweeps the floor, the moustache points to where** (416–560): GRANDFATHER_STATES:419 · phaseOf:421 · SWEEPS:423 · sweepOf:424 · hoodSpr:425 · waistSpr:434 · baseSpr:440 · G_FACE:442 · feat:443 · mouHalf:450 · bobSpr:454 · bobEye:455 · bobGlow:456 · keySprite:457 · weightSpr:458 · dent:462 · sprungSpr:463 · spareCog:464 · puffSpr:465 · pendulumAt:469 · clockPose:479 · rod:498 · bob:499 · clockHead:501 · noseSpr:510 · bigKey:511 · steamEars:513 · chain:514 · weightUp:516 · drawGrandfather:517 · strip:529 · fanSide:531 · drawGrandfatherTell:534
+- **Gears: round floor plates that carry everything** (561–618): gearLevel:565 · levelOf:567 · gearTeeth:570 · RQ:571 · gearBox:572 · gearSpr:574 · gearEdge:582 · arrows:584 · paintArrows:588 · wayOf:589 · turnSpr:591 · loudSpr:593 · drawGear:595 · drawGearTell:600 · dialSpr:607 · drawGearNoise:609 · ventSpr:615 · drawSteam:617
+- **The place: theme, floor and shelf dressing, cover, spine, chapter pictures** (619–712): CLOCKWORK_THEME:623 · CLOCKWORK_WING:631 · paintFloor:633 · paintShelf:644 · CHAPTERS:650 · STILL:651 · figure:652 · glowAt:653 · title:654 · wall:656 · pipe:657 · plates:658 · floorGear:659 · cabinet:660 · steam:661 · tinyCourier:663 · gaslamp:668 · SCENES:669 · picture:694 · drawChapter:695 · drawCover:696 · drawSpine:704 · CLOCKWORK_ART:711
 
 ## src/art/conservatory.js
 
-- **Snapdragon: rooted to the spot, but the neck stretches** (132–202): SNAP_STATES:135 · JAW:137 · snapHead:139 · snapEye:152 · snapGlow:159 · snapBase:160 · neckLeaf:163 · snapHeadAt:165 · snapFace:177 · snapFaceOf:178 · snapPupil:179 · snapTurn:183 · drawSnap:184 · drawSnapTell:194
-- **Pollen Puff: harmless until it pops** (203–269): PUFF_STATES:206 · puffRing:208 · puffFace:210 · mote:214 · burst:215 · husk:216 · drawPuff:220 · puffPupils:230 · drawPuffTell:232 · eyeWhiteAt:240 · dustBlob:241 · curlSpr:245 · cloudOf:246 · drawPollen:248 · drawPollenTell:253 · sneezeSpr:257 · dropSpr:260 · aimSpr:261 · drawSneeze:263
-- **Hedge Hog: a topiary that got loose** (270–326): HOG_STATES:273 · quills:276 · hogBody:279 · hogFace:284 · hogGlow:288 · hogFoot:289 · hogBall:290 · hogShade:291 · heap:294 · speed:295 · drawHog:296 · hogPupil:311 · drawHogTell:313
-- **Mantiscript: a loose page, until it isn't** (327–397): MANTIS_STATES:330 · mPage:332 · mBody:338 · mHead:343 · M_EYES:347 · mantisEyes:348 · mGlow:349 · mArm:351 · mWreck:355 · mantisPose:357 · mantisArm:365 · drawMantis:366 · mantisPupils:377 · drawMantisTell:379
-- **The Perennial: a rose with pages for petals. Dies and comes back, twice, until its roots are cut** (398–575): PERENNIAL_STATES:401 · lifeOf:403 · roseCol:404 · petal:406 · RINGS:418 · ringSpr:419 · R_EYES:424 · roseEyes:425 · roseFace:435 · roseGlow:441 · roseStem:442 · runners:448 · mound:455 · budSpr:460 · loosePetal:465 · thornSpr:466 · spikes:468 · crack:472 · rootBulb:474 · compost:479 · rosehip:485 · RP:488 · rosePose:498 · perennialRoots:513 · rootArm:514 · cane:516 · lanesOf:520 · coil:522 · flower:523 · rosePupils:529 · drawPerennial:530 · flowerSheet:553 · drawPerennialTell:554 · drawPetalShot:573 · drawPetalShotTell:574
-- **Vines: they grow along floor cells in four steps, and close them** (576–704): VINE_STEPS:579 · VINE:581 · rnd:586 · makeVines:587 · stepAt:588 · solidAt:589 · knot:591 · cutLink:593 · strandsOf:598 · massPath:612 · vLeaf:621 · line:622 · paintVines:623 · sideThorns:637 · thornAt:638 · paintEdges:640 · bake:649 · popLeaf:660 · drawVines:662 · closeSpr:671 · closeSide:676 · isClosing:677 · cutHalf:678 · slash:679 · pushSpr:680 · drawVinesTell:682 · potSpr:695 · waveSpr:696 · drawVineNoise:698
-- **The place: theme, floor and shelf dressing, cover, spine, chapter pictures** (705–790): CONSERVATORY_THEME:709 · CONSERVATORY_WING:717 · paintFloor:719 · paintShelf:725 · CHAPTERS:730 · STILL:731 · figure:732 · moonGlow:733 · title:734 · bough:736 · wavy:737 · glass:739 · bars:740 · tiles:741 · bookcase:742 · tinyCourier:744 · hedge:748 · SCENES:749 · picture:771 · drawChapter:772 · drawCover:773 · drawSpine:782 · CONSERVATORY_ART:789
+- **Snapdragon: rooted to the spot, but the neck stretches** (140–210): SNAP_STATES:143 · JAW:145 · snapHead:147 · snapEye:160 · snapGlow:167 · snapBase:168 · neckLeaf:171 · snapHeadAt:173 · snapFace:185 · snapFaceOf:186 · snapPupil:187 · snapTurn:191 · drawSnap:192 · drawSnapTell:202
+- **Pollen Puff: harmless until it pops** (211–277): PUFF_STATES:214 · puffRing:216 · puffFace:218 · mote:222 · burst:223 · husk:224 · drawPuff:228 · puffPupils:238 · drawPuffTell:240 · eyeWhiteAt:248 · dustBlob:249 · curlSpr:253 · cloudOf:254 · drawPollen:256 · drawPollenTell:261 · sneezeSpr:265 · dropSpr:268 · aimSpr:269 · drawSneeze:271
+- **Hedge Hog: a topiary that got loose** (278–334): HOG_STATES:281 · quills:284 · hogBody:287 · hogFace:292 · hogGlow:296 · hogFoot:297 · hogBall:298 · hogShade:299 · heap:302 · speed:303 · drawHog:304 · hogPupil:319 · drawHogTell:321
+- **Mantiscript: a loose page, until it isn't** (335–405): MANTIS_STATES:338 · mPage:340 · mBody:346 · mHead:351 · M_EYES:355 · mantisEyes:356 · mGlow:357 · mArm:359 · mWreck:363 · mantisPose:365 · mantisArm:373 · drawMantis:374 · mantisPupils:385 · drawMantisTell:387
+- **The Perennial: a rose with pages for petals. Dies and comes back, twice, until its roots are cut** (406–598): PERENNIAL_STATES:409 · lifeOf:411 · roseCol:412 · petal:414 · RINGS:426 · ringSpr:427 · R_EYES:432 · roseEyes:433 · roseFace:443 · roseGlow:449 · roseStem:450 · runners:456 · mound:463 · budSpr:468 · loosePetal:473 · thornSpr:474 · spikes:476 · crack:480 · rootBulb:482 · compost:487 · rosehip:493 · RP:496 · rosePose:506 · perennialRoots:521 · rootArm:522 · cane:524 · lanesOf:528 · coil:530 · flower:531 · rosePupils:537 · spikeUp:539 · drawPerennial:540 · flowerSheet:563 · WARNS:564 · RING:565 · ringPath:567 · petalRing:569 · drawPerennialTell:576 · drawPetalShot:596 · drawPetalShotTell:597
+- **Vines: they grow along floor cells in four steps, and close them** (599–758): VINE_STEPS:602 · VINE:604 · rnd:609 · makeVines:610 · stepAt:611 · solidAt:612 · knot:614 · cutLink:616 · strandsOf:621 · massPath:635 · vLeaf:644 · line:645 · paintVines:646 · sideThorns:660 · thornAt:661 · paintEdges:663 · scaleOf:672 · makeTiles:674 · patches:683 · bake:692 · copy:709 · popLeaf:714 · drawVines:716 · closeSpr:725 · closeSide:730 · isClosing:731 · cutHalf:732 · slash:733 · pushSpr:734 · drawVinesTell:736 · potSpr:749 · waveSpr:750 · drawVineNoise:752
+- **The place: theme, floor and shelf dressing, cover, spine, chapter pictures** (759–844): CONSERVATORY_THEME:763 · CONSERVATORY_WING:771 · paintFloor:773 · paintShelf:779 · CHAPTERS:784 · STILL:785 · figure:786 · moonGlow:787 · title:788 · bough:790 · wavy:791 · glass:793 · bars:794 · tiles:795 · bookcase:796 · tinyCourier:798 · hedge:802 · SCENES:803 · picture:825 · drawChapter:826 · drawCover:827 · drawSpine:836 · CONSERVATORY_ART:843
 
 ## src/art/horror.js
 
-- **The Quiet One: a former librarian in your old uniform, faded. No mouth. Sleeves too short for the arms.** (102–103): 
-- **Parts face +x and are cached per flip (2) so the light stays put. Units are world px at r = 16; y = 0 is the hitbox centre, feet at +13.** (104–319): FACES:107 · HANDS:108 · EYE:109 · qCoat:111 · qBag:120 · qShoe:123 · qSleeve:124 · HAND:128 · qHand:134 · lids:139 · LID:146 · qEyes:147 · qHead:155 · qGlow:170 · qRim:173 · qFaceOnly:178 · qHandOnly:179 · QP:184 · quietPose:197 · quietFrame:221 · quietArm:225 · handAgain:230 · lookOf:232 · quietPupils:237 · drawQuietOne:246 · drawQuietTell:259 · jolt:289 · print:294 · drawFootprint:298 · gutter:305 · drawLampFlicker:312
-- **Whisperer: the mouth The Quiet One lost, in a speech bubble that swells the longer it lives** (320–377): bubblePath:325 · lips:332 · WB:341 · hexMix:345 · wBody:346 · drawWhisperer:354 · drawWhisperTell:369
-- **Squeaker: a wind-up mouse somebody left on the floor** (378–427): sBody:382 · sKey:404 · drawSqueaker:405 · drawSqueakerTell:419
-- **Long Arm: a striped sleeve out of a gap in the shelves. Frame: +x points out of the shelf, y runs along it** (428–477): quarter:433 · quarterL:434 · aGap:435 · aFinger:436 · aSeg:437 · aHand:438 · aLimp:444 · armLength:450 · drawLongArm:457 · drawArmTell:469
-- **Mort Script: the author. Cape, quill, monocle, no indoor voice** (478–621): mCape:482 · mSuit:495 · mCollar:502 · mFace:503 · mHead:520 · ITEM:528 · mArm:534 · MP:541 · mHeap:553 · drawMort:561 · mPupils:592 · star:597 · page:598 · drawMortTell:600
-- **Cover, spine and the five chapter pictures (each a cached picture; per frame one drawImage)** (622–720): STILL:625 · quietIn:627 · glow:628 · title:629 · drawCover:631 · drawSpine:642 · tinyCourier:654 · caseOf:660 · lampOn:665 · cutout:670 · floorOf:671 · eyesIn:672 · SCENES:673 · drawChapter:719
+- **The Quiet One: a former librarian in your old uniform, faded. No mouth. Sleeves too short for the arms.** (113–114): 
+- **Parts face +x and are cached per flip (2) so the light stays put. Units are world px at r = 16; y = 0 is the hitbox centre, feet at +13.** (115–334): FACES:118 · HANDS:119 · EYE:120 · qCoat:122 · qBag:131 · qShoe:134 · qSleeve:135 · HAND:139 · qHand:145 · lids:150 · LID:157 · qEyes:158 · qHead:166 · qGlow:181 · qRim:184 · qFaceOnly:189 · qHandOnly:190 · QP:195 · quietPose:208 · quietFrame:232 · quietArm:236 · handAgain:241 · lookOf:243 · quietPupils:248 · drawQuietOne:257 · wedge:270 · drawQuietTell:275 · jolt:304 · print:309 · drawFootprint:313 · gutter:320 · drawLampFlicker:327
+- **Whisperer: the mouth The Quiet One lost, in a speech bubble that swells the longer it lives** (335–392): bubblePath:340 · lips:347 · WB:356 · hexMix:360 · wBody:361 · drawWhisperer:369 · drawWhisperTell:384
+- **Squeaker: a wind-up mouse somebody left on the floor** (393–442): sBody:397 · sKey:419 · drawSqueaker:420 · drawSqueakerTell:434
+- **Long Arm: a striped sleeve out of a gap in the shelves. Frame: +x points out of the shelf, y runs along it** (443–492): quarter:448 · quarterL:449 · aGap:450 · aFinger:451 · aSeg:452 · aHand:453 · aLimp:459 · armLength:465 · drawLongArm:472 · drawArmTell:485
+- **Mort Script: the author. Cape, quill, monocle, no indoor voice** (493–636): mCape:497 · mSuit:510 · mCollar:517 · mFace:518 · mHead:535 · ITEM:543 · mArm:549 · MP:556 · mHeap:568 · drawMort:576 · mPupils:607 · star:612 · page:613 · drawMortTell:615
+- **Cover, spine and the five chapter pictures (each a cached picture; per frame one drawImage)** (637–735): STILL:640 · quietIn:642 · glow:643 · title:644 · drawCover:646 · drawSpine:657 · tinyCourier:669 · caseOf:675 · lampOn:680 · cutout:685 · floorOf:686 · eyesIn:687 · SCENES:688 · drawChapter:734
 
 ## src/art/librarians-2.js
 
-NEW_WHO:37 · BASE:38 · ACTS:39 · TRAP_STATES:40 · COL:43 · clamp01:51 · ease:52 · at:53 · turn:54 · part:55 · flat:56 · isNew:57 · actOf:58 · FACE:59 · upright:60 · liftOf:61 · puppet:64 · throwReach:76 · holds:77 · eyes:80 · inked:90 · speedLines:91 · hushLines:92 · blueBook:93 · handOf:97 · ARC:100 · archivistHead:130 · drawArchivist:135 · DEP:158 · deputyHead:185 · drawDeputy:189 · drawFlash:215 · drawerFront:218 · drawerBack:223 · ropes:224 · shade:231 · freeBurst:232 · tremble:233 · DRAW:234 · drawLibrarian:236 · drawLibrarianOver:247 · above:258 · drawLibrarianAbove:260 · librarianGhost:268 · FIT:274 · fitOut:278 · costumeFit:280 · ANCHORS:287 · spikes:294 · jaw:295 · jawTop:302 · plateDot:307 · crown:310 · crownSize:317 · drawTrap:318 · drawTrapTop:326 · spot:331 · trapSpot:333 · lettering:336 · target:338 · readyPlate:339 · drawDuelReady:341 · youSign:344 · corner:348 · headTop:349 · drawCalledOut:350 · blackHat:355 · dustLine:360 · ticks:361 · huh:362 · drawDuelist:363 · warmLibrarian:372 · portraitBook:382 · portraitArchivist:383 · portraitDeputy:393
+NEW_WHO:37 · BASE:38 · ACTS:39 · TRAP_STATES:40 · COL:43 · clamp01:51 · ease:52 · at:53 · turn:54 · part:55 · flat:56 · isNew:57 · actOf:58 · FACE:59 · upright:60 · liftOf:61 · puppet:64 · throwReach:76 · holds:77 · eyes:80 · inked:90 · speedLines:91 · hushLines:92 · blueBook:93 · handOf:97 · ARC:100 · archivistHead:130 · drawArchivist:135 · DEP:158 · deputyHead:185 · drawDeputy:189 · drawFlash:215 · drawerFront:218 · drawerBack:223 · ropes:224 · shade:231 · freeBurst:232 · tremble:233 · DRAW:234 · drawLibrarian:236 · drawLibrarianOver:247 · above:258 · drawLibrarianAbove:260 · librarianGhost:268 · FIT:274 · fitOut:278 · costumeFit:280 · ANCHORS:287 · spikes:294 · jaw:295 · jawTop:302 · plateDot:307 · crown:310 · crownAt:318 · drawTrap:319 · drawTrapTop:327 · spot:332 · trapSpot:334 · lettering:337 · target:339 · readyPlate:340 · drawDuelReady:342 · youSign:345 · corner:349 · headTop:350 · drawCalledOut:351 · blackHat:356 · dustLine:361 · ticks:362 · huh:363 · drawDuelist:364 · warmLibrarian:373 · portraitBook:383 · portraitArchivist:384 · portraitDeputy:394
 
 ## src/art/librarians.js
 
@@ -552,7 +558,7 @@ BUILDS:34 · LOOK_PERKS:37 · lookLife:39 · LOOK_COL:41 · SPRITES:50 · leadLo
 
 ## src/art/night-editor.js
 
-POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDITOR_BURST:39 · clamp01:41 · lerp:42 · easeOut:43 · back:44 · ledger:47 · S:48 · ruff:51 · body:58 · head:75 · lid:89 · irisCol:107 · PUP:108 · iris:109 · wingFold:111 · wingOpen:117 · feet:122 · visor:123 · cap:127 · pen:132 · stamp:137 · pageS:142 · zed:143 · bang:144 · star:145 · zig:146 · desk:148 · LIDS:161 · warmNightEditor:163 · editorStats:168 · at:174 · drawHead:177 · poseK:194 · drawNightEditor:201 · atDesk:271 · drawEditorDesk:295 · TELLS:298 · drawEditorTell:299 · mark:320 · drawEditorHit:324
+POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDITOR_BURST:39 · clamp01:41 · lerp:42 · easeOut:43 · back:44 · ledger:47 · S:48 · ruff:51 · body:58 · head:75 · lid:89 · irisCol:107 · PUP:108 · iris:109 · wingFold:111 · wingOpen:117 · feet:122 · visor:123 · cap:127 · pen:132 · stamp:137 · pageS:142 · zed:143 · bang:144 · star:145 · zig:146 · desk:148 · LIDS:161 · warmNightEditor:163 · editorStats:168 · at:174 · drawHead:177 · poseK:194 · drawNightEditor:203 · atDesk:272 · drawEditorDesk:296 · TELLS:299 · spare:302 · area:304 · fanPath:309 · drawEditorTell:313 · mark:322 · drawEditorHit:326
 
 ## src/art/shelf.js
 
@@ -560,9 +566,9 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 
 ## src/art/sunken.js
 
-- **Old Inkmaw: a giant old eel of ink and drowned books** (98–429): plate:103 · body:113 · bez:126 · NECK:129 · atWater:131 · neck:132 · coil:133 · fan:135 · tailUp:141 · tailFlat:147 · EYES:150 · FACE:152 · nib:153 · rag:156 · eyeBall:159 · eyes:166 · brows:167 · HEADBOX:168 · head:169 · glow:198 · collar:201 · splash:207 · steam:211 · star:215 · blot:217 · blotRim:223 · IP:227 · pose:238 · coilsOf:252 · tailOf:256 · headFrame:257 · pupils:258 · cut:264 · trail:266 · taper:273 · lurkBook:277 · drawUnder:278 · underTell:286 · reach:297 · stuckBody:308 · stuckLift:310 · wreck:311 · drawDown:316 · drawInkmaw:324 · fillShape:371 · chev:375 · bang:376 · roarArcs:377 · drawInkmawTell:378 · drop:416 · drawInkPool:417 · drawInkPoolTell:423 · drawInkGlob:424
-- **The tide: three depths of water with a clear edge, foam at the shelves, rising and falling signs, and a gauge** (430–583): outlines:435 · trace:461 · makeTide:463 · loopsOf:464 · sheet:465 · wetAt:466 · rnd:468 · dryShelves:470 · drawEdge:471 · layersOf:473 · marksOf:514 · levelOf:525 · drawTide:526 · arrow:536 · drawTideTell:543 · wade:556 · drawWade:562 · tube:568 · tubeGlass:572 · waveUp:573 · drawTideGauge:574
-- **Coin, eel, boat: today's three, in the toon look, at today's size** (584–683): crown:587 · dressed:589 · stand:593 · bigK:594 · dotEye:596 · coinSpr:598 · coinTurn:605 · drawCoin:606 · drawCoinTell:611 · eelSpr:618 · eelFin:631 · eelLurk:632 · EEL_PH:633 · eelPart:634 · ringsE:635 · turnTo:637 · drawEel:638 · drawEelTell:650 · boatSpr:661 · boatFull:672 · boatPose:673 · drawBoat:674 · drawBoatTell:678
+- **Old Inkmaw: a giant old eel of ink and drowned books** (100–443): plate:105 · body:115 · bez:128 · NECK:131 · atWater:133 · neck:134 · coil:135 · fan:137 · tailUp:143 · tailFlat:149 · EYES:152 · FACE:154 · nib:155 · rag:158 · eyeBall:161 · eyes:168 · brows:169 · HEADBOX:170 · head:171 · glow:200 · collar:203 · splash:209 · steam:213 · star:217 · blot:219 · blotRim:225 · IP:229 · pose:240 · coilsOf:254 · tailOf:258 · headFrame:259 · pupils:260 · lungeLag:266 · cut:268 · trail:270 · taper:277 · lurkBook:281 · drawUnder:282 · underTell:290 · reach:301 · stuckBody:312 · stuckLift:314 · wreck:315 · drawDown:320 · drawInkmaw:328 · spare:377 · fanPath:379 · fillShape:382 · chev:386 · bang:387 · roarArcs:388 · drawInkmawTell:389 · overDark:395 · drop:430 · drawInkPool:431 · drawInkPoolTell:437 · drawInkGlob:438
+- **The tide: three depths of water with a clear edge, foam at the shelves, rising and falling signs, and a gauge** (444–604): outlines:449 · trace:480 · makeTide:482 · loopsOf:483 · sheet:486 · wetAt:487 · rnd:489 · dryShelves:491 · drawEdge:492 · layersOf:494 · marksOf:535 · levelOf:546 · drawTide:547 · arrow:557 · drawTideTell:564 · wade:577 · drawWade:583 · tube:589 · tubeGlass:593 · waveUp:594 · drawTideGauge:595
+- **Coin, eel, boat: today's three, in the toon look, at today's size** (605–704): crown:608 · dressed:610 · stand:614 · bigK:615 · dotEye:617 · coinSpr:619 · coinTurn:626 · drawCoin:627 · drawCoinTell:632 · eelSpr:639 · eelFin:652 · eelLurk:653 · EEL_PH:654 · eelPart:655 · ringsE:656 · turnTo:658 · drawEel:659 · drawEelTell:671 · boatSpr:682 · boatFull:693 · boatPose:694 · drawBoat:695 · drawBoatTell:699
 
 ## src/art/unwritten.js
 
@@ -576,14 +582,14 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 
 ## src/art/western.js
 
-- **The two gunslingers share one rig. Units: y = 0 is the hitbox centre, feet at +33, the front hand is on the +x side** (146–375): penShape:150 · gLeg:154 · gBody:160 · gHolster:174 · gUpper:180 · FINGERS:181 · HANDS:187 · gloveShape:188 · gFore:196 · gHand:201 · GEYE:202 · GFACE:204 · gEyes:205 · gHead:211 · gGlow:220 · hatShape:221 · gHat:228 · gHatRim:229 · gHeap:230 · GP:239 · aimAngle:258 · gunPose:259 · gunFrame:279 · gunArm:282 · drawGun:288 · gunPupils:309 · DUELING:314 · gunTell:315 · splat:336 · muzzle:337 · drawGunslinger:339 · drawGunslingerTell:340 · drawFastestPen:341 · drawFastestPenTell:343 · flyPen:362 · bottle:363 · drop:364 · lanes:365 · lane:371
-- **Tumblepage: a ball of loose pages that rolls and grows. Units: ball radius 16. The face stays upright while the paper turns** (376–420): tumbleSize:380 · tFringe:381 · tBall:388 · tCrease:389 · tFace:390 · tPage:395 · drawTumblepage:396 · tumbleFace:414 · drawTumblepageTell:415
-- **Rattlespine: a snake of book spines. Units at r = 13; head faces +x** (421–485): rSeg:425 · b8:426 · rRattle:427 · rCoil:428 · rHead:431 · REYE:438 · rEye:439 · rattlePose:441 · rattleHead:451 · seg:456 · drawRattlespine:457 · drawRattlespineTell:478
-- **Dust Jacket: a coat with nobody inside. Its eyes are its buttons. Units at r = 15, hem at +18** (486–530): jBody:490 · jSleeve:498 · jEyes:499 · jHeap:500 · JP:502 · jacketPose:503 · jFrame:508 · jFace:509 · drawDustJacket:510 · drawDustJacketTell:517 · puff:522 · drawDustCloud:524
-- **Paper Vulture: folded from the obituary page. Units at r = 13. x, y is the shadow on the floor, the bird flies above it** (531–575): vWing:535 · vBody:536 · vHead:542 · loot:547 · coinFace:548 · vHeap:549 · vultureHeight:551 · vPose:552 · vFace:559 · drawVulture:560 · drawVultureTell:569
-- **The bell (screen space) and its rings on the floor (world)** (576–622): bellBody:580 · bellYoke:586 · pip:587 · drawBell:588 · drawTollRing:598 · bankLabel:602 · drawBankNow:603 · drawEdges:607 · btnFace:612 · drawDrawButton:617
-- **The duel: the ring, the hand, the huge book, the result, the bounty, the clean draw** (623–794): wedge:626 · drawDuelRing:628 · duelLayout:649 · bigFinger:656 · bigHand:657 · closeBack:671 · closeHand:681 · closePen:682 · drawHandClose:684 · closeBang:696 · bigBook:698 · drawHugeBook:704 · RES:709 · plate:710 · drawDuelResult:711 · coin:716 · bountyPaper:717 · drawBounty:718 · keepOff:726 · FAN_COL:727 · fanBook:728 · fanGlove:729 · paperBit:730 · burst:731 · holePage:733 · cracks:740 · fanBack:743 · drawFanHand:744 · drawFanShot:752 · drawFanHit:760 · drawSlam:767 · countPlate:782 · drawFanCount:783 · DRAW_DECAL:788 · drawFloorDecal:793
-- **Cover (150 x 200), spine (78 x 216) and the five chapter pictures (120 x 80), for registerArt() or any box** (795–879): STILL:798 · wash:799 · moon:800 · stars:801 · flatP:802 · house:804 · courier:811 · cast:816 · PICS:818 · wash2:859 · coverArt:860 · WESTERN_ART:869 · drawCover:870 · drawSpine:872 · drawChapter:878
+- **The two gunslingers share one rig. Units: y = 0 is the hitbox centre, feet at +33, the front hand is on the +x side** (163–387): penShape:167 · gLeg:171 · gBody:177 · gHolster:191 · gUpper:197 · FINGERS:198 · HANDS:204 · gloveShape:205 · gFore:213 · gHand:218 · GEYE:219 · GFACE:221 · gEyes:222 · gHead:228 · gGlow:237 · hatShape:238 · gHat:245 · gHatRim:246 · gHeap:247 · GP:256 · aimAngle:275 · gunPose:278 · gunFrame:298 · gunArm:301 · drawGun:307 · gunPupils:328 · DUELING:333 · gunTell:334 · splat:355 · muzzle:356 · drawGunslinger:358 · drawGunslingerTell:359 · drawFastestPen:360 · drawFastestPenTell:362 · FANS:384 · bottle:385 · drop:386
+- **Tumblepage: a ball of loose pages that rolls and grows. Units: ball radius 16. The face stays upright while the paper turns** (388–432): tumbleSize:392 · tFringe:393 · tBall:400 · tCrease:401 · tFace:402 · tPage:407 · drawTumblepage:408 · tumbleFace:426 · drawTumblepageTell:427
+- **Rattlespine: a snake of book spines. Units at r = 13; head faces +x** (433–498): rSeg:437 · b8:438 · rRattle:439 · rCoil:440 · rHead:443 · REYE:450 · rEye:451 · rattlePose:453 · rattleHead:463 · seg:468 · drawRattlespine:469 · drawRattlespineTell:491
+- **Dust Jacket: a coat with nobody inside. Its eyes are its buttons. Units at r = 15, hem at +18** (499–544): jBody:503 · jSleeve:511 · jEyes:512 · jHeap:513 · JP:515 · jacketPose:516 · jFrame:521 · jFace:522 · drawDustJacket:523 · drawDustJacketTell:530 · puff:536 · drawDustCloud:538
+- **Paper Vulture: folded from the obituary page. Units at r = 13. x, y is the shadow on the floor, the bird flies above it** (545–590): vWing:549 · vBody:550 · vHead:556 · loot:561 · coinFace:562 · vHeap:563 · vultureHeight:565 · vPose:566 · vFace:573 · drawVulture:574 · drawVultureTell:583
+- **The bell (screen space) and its rings on the floor (world)** (591–637): bellBody:595 · bellYoke:601 · pip:602 · drawBell:603 · drawTollRing:613 · bankLabel:617 · drawBankNow:618 · drawEdges:622 · btnFace:627 · drawDrawButton:632
+- **The duel: the ring, the hand, the huge book, the result, the bounty, the clean draw** (638–809): wedge:641 · drawDuelRing:643 · duelLayout:664 · bigFinger:671 · bigHand:672 · closeBack:686 · closeHand:696 · closePen:697 · drawHandClose:699 · closeBang:711 · bigBook:713 · drawHugeBook:719 · RES:724 · plate:725 · drawDuelResult:726 · coin:731 · bountyPaper:732 · drawBounty:733 · keepOff:741 · FAN_COL:742 · fanBook:743 · fanGlove:744 · paperBit:745 · burst:746 · holePage:748 · cracks:755 · fanBack:758 · drawFanHand:759 · drawFanShot:767 · drawFanHit:775 · drawSlam:782 · countPlate:797 · drawFanCount:798 · DRAW_DECAL:803 · drawFloorDecal:808
+- **Cover (150 x 200), spine (78 x 216) and the five chapter pictures (120 x 80), for registerArt() or any box** (810–894): STILL:813 · wash:814 · moon:815 · stars:816 · flatP:817 · house:819 · courier:826 · cast:831 · PICS:833 · wash2:874 · coverArt:875 · WESTERN_ART:884 · drawCover:885 · drawSpine:887 · drawChapter:893
 
 ## test/act2.test.js
 
@@ -616,12 +622,12 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 - 40: missing or unknown fields fall back instead of throwing
 - 45: the snapdragon head reaches exactly as far as the game says, along facing
 - 49: vines draw at every step, only changed rooms are painted again, and the per-frame cost stays small
-- 59: a vine that closes or is cut shows in the same frame; plain growth waits at most 0.1 s
-- 64: cloud, sneeze, petals, floor, shelf, cover, spine and all five chapters draw
-- 71: every attack has a warning over the dark that differs from the calm pose
-- 81: monster colours are enemy hues, brighter than the floor by the game\
-- 88: vines read on the floor and in the dark, and are neither teal nor an enemy colour
-- 94: the theme has the shape of an act theme, and never uses an enemy hue
+- 59: a vine that closes or is cut shows in the same frame; plain growth takes turns, 4 cells a frame
+- 65: cloud, sneeze, petals, floor, shelf, cover, spine and all five chapters draw
+- 72: every attack has a warning over the dark that differs from the calm pose
+- 82: monster colours are enemy hues, brighter than the floor by the game\
+- 89: vines read on the floor and in the dark, and are neither teal nor an enemy colour
+- 95: the theme has the shape of an act theme, and never uses an enemy hue
 
 ## test/art-horror.test.js
 
@@ -978,6 +984,62 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 - 14: falloff: 3/3 bounce + 3/3 pierce chain is a fraction of the old 16 full hits
 - 18: endless waves unchanged: waves 1-25 for a fixed seed match the v1.18.1 snapshot
 - 24: Tome keeps full damage on every pierce; other books soften each step
+
+## test/fit-bosses.test.js
+
+- 20: every rule state has an art state, and every art state is used or listed
+- 30: The Night Editor: pen and stamp are drawn where they hit, up to the moment they hit and not after
+- 36: The Night Editor: the storm\
+- 49: Old Inkmaw: every warning is drawn where the blow lands, and stays while it can
+- 57: Old Inkmaw: the tip of his snout is where the lunge bites; ink lands when the rules say; pools are as wide as they slow
+- 64: the tide: the drawn water is where the rules slow you, on every room shape and level
+
+## test/fit-clockwork.test.js
+
+- 22: every rule state has an art state, and every art state is used or listed as the game\
+- 32: Tick: the disc is every place a leap can catch you from, and in the air the lane is where it goes
+- 39: Card Shark: the whole leap is marked, not only its landing
+- 44: Qwerty Crab: arrows mark the row that will be typed, then every letter but the gap
+- 54: Cuckoo: the three lanes are where its pages fly
+- 60: The Grandfather\
+- 67: The Grandfather\
+- 72: The Grandfather\
+- 82: gears: the sign for a change shows only while the rules warn, and arrow heads go by how hard the floor pushes
+
+## test/fit-conservatory.test.js
+
+- 19: every rule state has an art state, and every art state is used or listed as the game\
+- 37: snapdragon and mantiscript: the red lane is where the bite lands, and the jaws arrive with it
+- 46: hedge hog: the lane is its first straight roll, up to the shelf
+- 53: the pollen cloud: the rim is where sneezing starts, from its first moment to its last
+- 58: the Perennial: lash, seeds and thorns are drawn where they hit, in the warning and while they last
+- 69: the boss\
+- 77: warnings leave the player\
+
+## test/fit-horror.test.js
+
+- 17: every rule state has an art state, and every art state is used
+- 27: The Quiet One: the fan on the floor is where the blow lands, and it lands with the arms out
+- 35: Long Arm: the strip is where the grab lands, before it and while it lasts
+- 44: a squeal and a shout only call: no danger area, and lamps flicker by the rules\
+
+## test/fit-librarians.test.js
+
+- 18: every rule state has an art state, and every art state is used or listed
+- 27: the hiss: full reach on the very frame it scares
+- 32: the mop: suds along the real reach and both ends of the real arc
+- 38: traps: laid where the hands are, and full size on the frame they burst
+- 44: the small duel: the ring lights exactly while a tap is clean, the button says DRAW while a tap counts, the hat, the call and the book come on time
+
+## test/fit-western.test.js
+
+- 18: every rule state has an art state, and every art state is used or listed
+- 29: Rattlespine: the strip is where the strike runs you over, and the drawn head is on the hitbox
+- 40: The Fastest Pen: lasso and ink are drawn where they catch you, from the last moment of the warning to the end
+- 48: The Fastest Pen: the fan is where the pages still to come will fly
+- 56: dust: the cloud is as wide as the rules hide, all its life; its warning is not red; the vulture marks the coin
+- 65: the duel: the ring lights in exactly the moments when a tap is clean, on every tier, honest or bluff
+- 78: the duel, start to end: bell, button, hand, figure and result all come from the view; a clean draw\
 
 ## test/game-logic.test.js
 

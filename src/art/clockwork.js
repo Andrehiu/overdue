@@ -11,20 +11,20 @@
 // | draw                  | default r | size at that r      | states, and what the game must supply
 // | drawGrandfather       | 60        | 210 x 480, from y - 158 to y + 322 | GRANDFATHER_STATES: idle point(k) sweep(k) warnChime(k) chime warnWeights(k) weights(k) windup(k) hit stopped defeated(k). x, y = the middle of the dial
 // |                       |           |                     |   e.phase 1..3 (cracks, red eyes, steam) · point + sweep: e.aim 'left' | 'mid' | 'right', or e.from and e.to (radians from straight down, + = right);
-// |                       |           |                     |   e.len (330) pivot to bob, e.bob (42) its radius, e.pivot { x, y } (default x, y + 62), e.ang overrides the angle. pendulumAt(e, env) = where the bob is: hit-test it.
+// |                       |           |                     |   e.len (330) pivot to bob, e.bob (42) its radius, e.half (bob) half the marked strip = bob + the player's body, e.pivot { x, y } (default x, y + 62), e.ang overrides the angle. pendulumAt(e, env) = where the bob is: hit-test it.
 // |                       |           |                     |   Only the strip the bob covers is marked as danger, not the rod. Beside the clock's foot is safe
 // |                       |           |                     |   chime: e.n strikes (3), e.struck done, e.rings [{ x, y, r }] = sound waves on the floor, drawn in any state (left out: one that grows by itself), e.origin (their middle)
-// |                       |           |                     |   weights: e.targets [{ x, y, r (36) }], they land at k = 0.35 · stopped = "hit it now" · in windup the ring round the dial fills with k
-// | drawTick              | 13        | 46 x 46             | TICK_STATES: walk warn(k) jump(k) ride thrown burst(k) hit defeated. warn: e.range (110) along facing · jump: e.hop (30) height
-// |                       |           |                     |   ride: x, y = the player's, draw it after the player; e.count 5..1 and e.pip 0..1 of this second (default: from t) · ride, thrown, burst: e.burst (70)
-// | drawShark             | 16        | fin 50 x 50, body 74 x 60 | SHARK_STATES: fin circle warn(k) leap(k) stuck hit defeated. warn: e.target { x, y } or e.range (90) along facing, e.bite (34) · circle: e.orbit { x, y }, e.spinDir (optional)
+// |                       |           |                     |   weights: e.targets [{ x, y, r (36) }], p.hit (r) the marked circle, they land at the end of warnWeights · chime: e.gap { x, y, from, lo, hi, to, half, r0, r1, k } = the fan of pages and its gap · stopped = "hit it now" · in windup the ring round the dial fills with k
+// | drawTick              | 13        | 46 x 46             | TICK_STATES: walk warn(k) jump(k) ride thrown burst(k) hit defeated. warn: e.range (110) = how far a leap can catch you, all round · jump: e.hop (30) height, e.land { x, y, r, half }
+// |                       |           |                     |   ride: x, y = the player's, draw it after the player (it sits above their head, never over them); e.count 5..1 and e.pip 0..1 of this second (default: from t) · ride, thrown, burst: e.burst (70)
+// | drawShark             | 16        | fin 50 x 50, body 74 x 60 | SHARK_STATES: fin circle warn(k) leap(k) stuck hit defeated. warn: e.target { x, y } or e.range (90) along facing, e.bite (34) = half the lane it leaps along · circle: e.orbit { x, y }, e.spinDir (optional)
 // |                       |           |                     |   leap: the game moves x, y, the art adds the height e.hop (34)
-// | drawCrab              | 17        | 72 x 60             | CRAB_STATES: ready(k) type(k) ding(k) slide(k) hit defeated. facing = the way the letters fly · e.dir (-1) = the way it scuttles, it slides back the other way
-// |                       |           |                     |   ready: e.line (130) length of the row · ding: e.slide (130) · e.col 0..1 along the line (default k). Letters: drawLetter(ctx, { x, y, a, n: 0..25, t, r (9) }, env) and drawLetterTell
-// | drawCuckoo            | 16        | 56 x 78             | CUCKOO_STATES: shut warn(k) shout hit defeated. Hangs on a wall or a shelf. facing = the way it pops out · e.range (130), e.arc (0.5 half angle) · e.reach (30)
+// | drawCrab              | 17        | 72 x 60             | CRAB_STATES: walk ready(k) type(k) ding(k) slide(k) hit defeated. facing = the way the letters fly · e.dir (-1) = the way it scuttles, it slides back the other way (harmless). walk: no sign
+// |                       |           |                     |   ready + ding: e.line (130) length of the row, e.ahead (34), e.rowX (x) · ding: e.gap, e.gapHalf (50) · e.col 0..1 along the line (default k). Letters: drawLetter(ctx, { x, y, a, n: 0..25, t, r (9) }, env) and drawLetterTell
+// | drawCuckoo            | 16        | 56 x 78             | CUCKOO_STATES: shut warn(k) shout hit defeated. Hangs on a wall or a shelf. facing = the way it pops out · warn: e.pages (3), e.spread (0.34), e.half (14), e.range (130) · shout: e.arc (0.5) · e.reach (30)
 // |                       |           |                     |   cuckooBirdAt(e, env) = where the bird is: hit-test it in 'shout' only · shut: e.ping = seconds since a book bounced off
 //
-// GEARS   g = { x, y, r, a: angle now, w: radians a second (sign = way, + = clockwise), turn: 0..1 while it is about to change direction (else undefined), noise: 0..1 how much noise is speeding it up }
+// GEARS   g = { x, y, r, a: angle now, w: radians a second (sign = way, + = clockwise), turn: 0..1 while it is about to change direction (else undefined), noise: 0..1 how much noise is speeding it up, push: px a second it carries (arrow heads go by it; left out: by w), calm: true = quiet signs, for a boss fight }
 //   drawGear(ctx, g, env)      after the floor, before pages, pickups and figures. r = the tips of the teeth = where the ride ends. The angle is the game's: it also turns with motion off
 //   drawGearTell(ctx, g, env)  AFTER renderLights(), before the monsters' tells: edge, arrows (1 to 3 heads = speed: gearLevel(w)), the "changing" and "loud" signs
 //   two gears mesh at a distance of r1 + r2 - GEAR_TOOTH; gearTeeth(r) = number of teeth · at w = 0 give g.way only if it should show a "changing" sign for that way
@@ -126,6 +126,7 @@ function spring(g, len, h, n, col, w = 3) { const p = []; for (let i = 0; i <= n
 const bang = () => spr('ck|bang', 17, (g) => { for (const [c, w] of [[INK, 10], [SIGN.danger, 5.6]]) { stroke(g, [[0, -11], [0, 1]], c, w); stroke(g, [[0, 9], [0, 9.2]], c, w); } });
 const star = () => spr('ck|star', 9, (g) => { const p = []; for (let i = 0; i < 10; i++) { const r = i % 2 ? 2.7 : 6.2, a = (i / 10) * TAU - Math.PI / 2; p.push([Math.cos(a) * r, Math.sin(a) * r]); } tPoly(g, p, SIGN.dust, undefined, 3); });
 const chev = () => spr('ck|chev', 15, (g) => { for (const [c, w] of [[INK, 8.4], [SIGN.danger, 4.6]]) stroke(g, [[-5, -9], [5, 0], [-5, 9]], c, w); });
+const goChev = () => spr('ck|go', 15, (g) => { for (const [c, w] of [[INK, 8.4], [SIGN.eye, 4.6]]) stroke(g, [[-5, -9], [5, 0], [-5, 9]], c, w); });   // pale: this way is safe
 const markSpr = () => spr('ck|mark', 15, (g) => { for (const [c, w] of [[INK, 7.4], [SIGN.open, 3.8]]) stroke(g, [[-7, 6], [-7, -7], [6, -7]], c, w); });
 /** Three stars going round a dizzy head. */
 function stars(ctx, x, y, r, env, t, s = 1) { for (let i = 0; i < 3; i++) { const a = (env.motion ? t * 3 : 0.5) + i * TAU / 3; put(ctx, star(), x + Math.cos(a) * r, y + Math.sin(a) * r * 0.3, s); } }
@@ -137,8 +138,15 @@ function area(ctx, path, k) {
   ctx.fillStyle = 'rgba(255,77,94,0.17)'; ctx.beginPath(); path(1); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.stroke(); ctx.strokeStyle = SIGN.danger; ctx.lineWidth = 2.6; ctx.stroke();
   if (k > 0.02) { ctx.fillStyle = 'rgba(255,77,94,0.34)'; ctx.beginPath(); path(k); ctx.fill(); }
 }
-/** A lane from (x, y) along a, R long and w to each side, filling as k goes to 1. */
-function lane(ctx, x, y, a, R, w, k, from = 0) { at(ctx, x, y, a, 1, 1, () => area(ctx, (q) => ctx.roundRect(from, -w, Math.max(1, (R - from) * q), w * 2, Math.min(w, (R - from) * q / 2)), k)); }
+/** Danger areas leave a clear round window over env.look (the player), so whoever stands in one is never tinted or lined over. */
+const CLEAR = 27;
+function spare(ctx, env, fn) { const p = env.look; if (!p) { fn(); return; } ctx.save(); ctx.beginPath(); ctx.rect(p.x - 3000, p.y - 3000, 6000, 6000); ctx.moveTo(p.x + CLEAR, p.y); ctx.arc(p.x, p.y, CLEAR, 0, TAU); ctx.clip('evenodd'); fn(); ctx.restore(); }
+/** Everything within w of the line from (x, y) along a, R long, filling as k goes to 1. */
+function lane(ctx, x, y, a, R, w, k) { at(ctx, x, y, a, 1, 1, () => area(ctx, (q) => ctx.roundRect(-w, -w, R * q + w * 2, w * 2, w), k)); }
+/** Where a blast hurts the MONSTERS: pale, because red means you. */
+function blast(ctx, x, y, R, q) { ctx.fillStyle = 'rgba(255,217,160,0.1)'; ctx.beginPath(); ctx.arc(x, y, R, 0, TAU); ctx.fill(); for (const [c, w] of [[INK, 5.4], [SIGN.dust, 2.6]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.stroke(); } if (q > 0.02) { ctx.beginPath(); ctx.arc(x, y, R * q, 0, TAU); ctx.fill(); } }
+/** The last part of a warning, 0..1: whatever falls comes down in it, so it arrives on the hit. */
+const LEAD = 0.8, shoot = (k) => clamp01((k - LEAD) / (1 - LEAD));
 function chevs(ctx, x, y, a, d0, d1, step, s = 0.8) { for (let d = d0; d <= d1; d += step) at(ctx, x + Math.cos(a) * d, y + Math.sin(a) * d, a, 1, 1, () => put(ctx, chev(), 0, 0, s)); }
 /** Arcs of sound: danger-red when they hurt, pale when they only tell you something made a noise. */
 function arcs(ctx, x, y, r, a, half, col, w) { ctx.lineCap = 'round'; for (const [c, n] of [[INK, w + 3.6], [col, w]]) { ctx.strokeStyle = c; ctx.lineWidth = n; ctx.beginPath(); ctx.arc(x, y, Math.max(0.1, r), a - half, a + half); ctx.stroke(); } }
@@ -182,7 +190,7 @@ function tickPose(e, env) {
   if (s === 'walk') { o.step = m ? Math.sin(T * 14) : 0; o.y = m ? -Math.abs(o.step) * 1.8 : 0; o.a = m ? Math.sin(T * 7) * 0.08 : 0; }
   if (s === 'warn') { o.sy = 0.86 - 0.16 * q; o.sx = 1.08 + 0.1 * q; o.y = 4 + 3 * q; o.x = m ? Math.sin(t * 52) * 1.3 : 0; o.a = -0.14 * d; o.legs = 1.25; o.f = 'grin'; }
   if (s === 'jump') { o.z = Math.sin(q * Math.PI) * (e.hop ?? 30); o.sy = 1.14; o.sx = 0.92; o.a = mix(-0.35, 0.3, q) * d; o.legs = 1.3; o.f = 'grin'; }
-  if (s === 'ride') { const n = countOf(e), beat = m ? Math.exp(-(t % 1) * 7) : 0; o.y = -6; o.sx = o.sy = 0.92 + beat * 0.14; o.a = m ? Math.sin(t * 24) * (n < 3 ? 0.12 : 0.05) : 0.06; o.f = n < 3 && (!m || t % 0.24 < 0.12) ? 'hot' : 'grin'; o.legs = 0.8; }
+  if (s === 'ride') { const n = countOf(e), beat = m ? Math.exp(-(e.pip ?? t % 1) * 7) : 0; o.y = -40; o.sx = o.sy = 0.92 + beat * 0.14; o.a = m ? Math.sin(t * 24) * (n < 3 ? 0.12 : 0.05) : 0.06; o.f = n < 3 && (!m || t % 0.24 < 0.12) ? 'hot' : 'grin'; o.legs = 0.8; }
   if (s === 'thrown') { o.a = m ? t * 15 * d : 0.9 * d; o.z = 10; o.f = 'hit'; o.legs = 1.2; }
   if (s === 'hit') { o.a = -0.25 * d; o.sx = 0.94; o.f = 'hit'; }
   return o;
@@ -201,15 +209,16 @@ export function drawTick(ctx, e, env) {
 /** ride: e.count 5..1 (default: from t), e.burst (70) = the ring that shows from 3 on; e.pip = 0..1 how much of this second is gone (default t % 1). warn: e.range (110) along facing. */
 export function drawTickTell(ctx, e, env) {
   const o = tickPose(e, env), { s, k } = o, t = e.t || 0, m = env.motion, R = e.burst ?? 70, a = e.facing || 0;
-  if (s === 'burst') { const q = progress(e, 0.4); if (q >= 1) return; ctx.globalAlpha = 1 - q * 0.6; for (const [c, w] of [[INK, 9], [SIGN.danger, 5]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.arc(e.x, e.y, R * (m ? 0.5 + 0.5 * Math.sqrt(q) : 1), 0, TAU); ctx.stroke(); } ctx.globalAlpha = (1 - q) * 0.7; put(ctx, boom(), e.x, e.y, R / 37 * (m ? 0.45 + 0.55 * Math.sqrt(q) : 0.85)); ctx.globalAlpha = 1; return; }
+  if (s === 'burst') { const q = progress(e, 0.4); if (q >= 1) return; ctx.globalAlpha = 1 - q * 0.6; for (const [c, w] of [[INK, 9], [SIGN.dust, 5]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.arc(e.x, e.y, R * (m ? 0.5 + 0.5 * Math.sqrt(q) : 1), 0, TAU); ctx.stroke(); } ctx.globalAlpha = (1 - q) * 0.7; put(ctx, boom(), e.x, e.y, R / 37 * (m ? 0.45 + 0.55 * Math.sqrt(q) : 0.85)); ctx.globalAlpha = 1; return; }
   if (s === 'defeated') return;
-  if (s === 'warn') { const D = e.range ?? 110, q = progress(e, 0.6); lane(ctx, e.x, e.y, a, D, 15 * k, q, 18 * k); chevs(ctx, e.x, e.y, a, 34 * k, D - 14, 30, 0.75); }
-  if (s === 'ride' || s === 'thrown') { const n = countOf(e); if (n <= 3) { ctx.globalAlpha = [0, 1, 0.75, 0.5][n]; at(ctx, e.x, e.y, 0, 1, 1, () => area(ctx, (q) => ctx.arc(0, 0, R * q, 0, TAU), s === 'ride' ? (3 - n + clamp01(e.pip ?? t % 1)) / 3 : 0)); ctx.globalAlpha = 1; } }
+  if (s === 'warn') { const D = e.range ?? 110, q = progress(e, 0.6); spare(ctx, env, () => { at(ctx, e.x, e.y, 0, 1, 1, () => area(ctx, (u) => ctx.arc(0, 0, D * u, 0, TAU), q)); chevs(ctx, e.x, e.y, a, 34 * k, D - 14, 30, 0.75); }); }
+  if (s === 'jump' && e.land) spare(ctx, env, () => { const p = e.land, h = p.half; ctx.fillStyle = 'rgba(255,77,94,0.17)'; at(ctx, e.x, e.y, Math.atan2(p.y - e.y, p.x - e.x), 1, 1, () => { ctx.beginPath(); ctx.roundRect(-h, -h, Math.hypot(p.x - e.x, p.y - e.y) + h * 2, h * 2, h); ctx.fill(); }); at(ctx, p.x, p.y, 0, 1, 1, () => area(ctx, (u) => ctx.arc(0, 0, p.r * u, 0, TAU), 1)); });
+  if (s === 'ride' || s === 'thrown') { const n = countOf(e); if (n <= 3) { ctx.globalAlpha = [0, 1, 0.75, 0.5][n]; blast(ctx, e.x, e.y, R, s === 'ride' ? (3 - n + clamp01(e.pip ?? t % 1)) / 3 : 0); ctx.globalAlpha = 1; } }
   if (!e.flash) tickFig(ctx, e, o, () => { ctx.globalAlpha = s === 'ride' || s === 'jump' || s === 'thrown' ? 0.8 : DIM_LIFT; tickLegs(ctx, env, o); put(ctx, tickBody(o.f)); ctx.globalAlpha = 1; put(ctx, tickGlow(o.f)); if (o.f !== 'hit') pupils(ctx, T_EYES, 4, lookAt(e, env), 1, o.f === 'calm' ? INK : HOT); });
   if (s === 'walk') { const u = m ? (env.time + (e.seed || 0)) % 1 : 0.2; if (u < 0.45) { ctx.globalAlpha = 1 - u / 0.45; for (const d of [-1, 1]) arcs(ctx, e.x, e.y - 4 * k, (24 + u * 12) * k, d > 0 ? -0.5 : Math.PI + 0.5, 0.35, SIGN.dust, 2.2); ctx.globalAlpha = 1; } }   // every tick can be seen
   if (s === 'warn') warnMark(ctx, e.x, e.y - 42 * k, env, t, k);
   if (s === 'ride' || s === 'thrown') {
-    const n = countOf(e), z = k * (n < 3 ? 1.22 : 1.08) * (m && s === 'ride' ? 1 + 0.3 * Math.exp(-(e.pip ?? t % 1) * 9) : 1), x = e.x, y = e.y - (s === 'ride' ? 58 : 50) * k;
+    const n = countOf(e), z = k * (n < 3 ? 1.22 : 1.08) * (m && s === 'ride' ? 1 + 0.3 * Math.exp(-(e.pip ?? t % 1) * 9) : 1), x = e.x, y = e.y - (s === 'ride' ? 90 : 50) * k;
     put(ctx, countSpr(n, n < 3 ? 1 : 0), x, y, z); ctx.lineCap = 'butt'; ctx.strokeStyle = n < 3 ? SIGN.danger : '#fff3d6'; ctx.lineWidth = 3.4 * z; ctx.beginPath(); ctx.arc(x, y, 19.6 * z, -Math.PI / 2, -Math.PI / 2 + TAU * Math.max(0.02, 1 - clamp01(e.pip ?? (s === 'ride' ? t % 1 : 0)))); ctx.stroke();
   }
 }
@@ -275,21 +284,21 @@ export function drawSharkTell(ctx, e, env) {
   if (s === 'defeated') return;
   if (s === 'fin' || s === 'circle' || s === 'warn') {
     const j = s === 'warn' && m ? Math.sin(t * 50) * 1.8 : 0, sink = s === 'warn' ? 0.55 + 0.45 * (1 - o.q) : 1, T = env.time + (e.seed || 0);
-    if (s === 'warn') { const p = targetOf(e, e.range ?? 90), R = e.bite ?? 34; at(ctx, p.x, p.y, 0, 1, 1, () => { area(ctx, (q) => ctx.arc(0, 0, R * q, 0, TAU), o.q); }); const z = R / 34 * mix(1.3, 0.92, ease(o.q)); at(ctx, p.x, p.y, 0, z, z, () => put(ctx, jaws())); const a = Math.atan2(p.y - e.y, p.x - e.x), D = Math.hypot(p.x - e.x, p.y - e.y); chevs(ctx, e.x, e.y, a, 44 * k, D - R - 10, 26, 0.75); }
+    if (s === 'warn') { const p = targetOf(e, e.range ?? 90), R = e.bite ?? 34, a = Math.atan2(p.y - e.y, p.x - e.x), D = Math.hypot(p.x - e.x, p.y - e.y), z = R / 34 * mix(1.3, 0.96, ease(o.q)); spare(ctx, env, () => { lane(ctx, e.x, e.y, a, D, R, o.q); at(ctx, p.x, p.y, 0, z, z, () => put(ctx, jaws())); chevs(ctx, e.x, e.y, a, 44 * k, D - R - 10, Math.max(26, (D - 80) / 6), 0.75); }); }
     if (e.flash) return; ctx.globalAlpha = s === 'warn' ? 0.7 : 0.55; at(ctx, e.x + j, e.y, s === 'circle' ? 0.16 * d : m ? Math.sin(T * 3) * 0.05 : 0, d * k, k * sink, () => put(ctx, finSpr(d))); ctx.globalAlpha = 1;
     if (s === 'circle') { const p = e.orbit; if (p) { ctx.globalAlpha = 0.7; const a = Math.atan2(e.y - p.y, e.x - p.x), w = e.spinDir || 1; arcs(ctx, p.x, p.y, Math.hypot(e.x - p.x, e.y - p.y), a - w * 0.75, 0.45, SIGN.dust, 2.6); ctx.globalAlpha = 1; } }
     if (s !== 'fin') { at(ctx, e.x + 25 * d * k, e.y + 8 * k, 0, k, k, () => { put(ctx, peek()); pupils(ctx, [[-5.6, 1.6], [5.6, 1.6]], 3.5, lookAt(e, env), 1, HOT); }); }
     if (s === 'warn') warnMark(ctx, e.x, e.y - 48 * k, env, t, k); return;
   }
   if (!e.flash) sharkFig(ctx, e, o, () => { ctx.globalAlpha = s === 'leap' ? 0.75 : DIM_LIFT; at(ctx, -26, 1, o.tail, 1, 1, () => put(ctx, sharkTail(d))); put(ctx, sharkBody(o.m, d)); ctx.globalAlpha = 1; put(ctx, sharkGlow(o.m)); if (o.m === 'open' || o.m === 'shut') pupils(ctx, S_EYE, 4.8, lookAt(e, env), d, HOT); });
-  if (s === 'leap') { const R = e.bite ?? 34, p = e.target; if (p) { ctx.globalAlpha = 0.8; ctx.strokeStyle = SIGN.danger; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(p.x, p.y, R, 0, TAU); ctx.stroke(); ctx.globalAlpha = 1; } }
+  if (s === 'leap') { const R = e.bite ?? 34, p = e.target; if (p) spare(ctx, env, () => lane(ctx, e.x, e.y, Math.atan2(p.y - e.y, p.x - e.x), Math.hypot(p.x - e.x, p.y - e.y), R, 0)); }
   if (s === 'stuck') { stars(ctx, e.x + 12 * d * k, e.y - 34 * k, 15 * k, env, t, k); marks(ctx, e.x + 2 * d * k, e.y - 4 * k, 40 * k, 29 * k, env, t); }
 }
 
 // ======================================================================
 // Qwerty Crab: types a row, "Ding!", slides back
 // ======================================================================
-export const CRAB_STATES = ['ready', 'type', 'ding', 'slide', 'hit', 'defeated'];
+export const CRAB_STATES = ['ready', 'type', 'ding', 'slide', 'hit', 'defeated', 'walk'];
 const Q = COL.crab, C_EYES = [[-7.4, -3], [7.4, -3]];
 const crabBody = (f) => part(`cq|body|${f}`, [-28, -19, 28, 24], (g) => {
   tBox(g, -20, -10, 40, 28, 7, Q.body, L0); tBox(g, -23, -13, 46, 6.5, 3, BRASS.trim, L0);   // the case, and the rail the paper rides on
@@ -308,7 +317,8 @@ const shoveSpr = () => part('cq|shove', [-46, -20, 4, 20], (g) => { for (const [
 /** dir = the way it scuttles while typing (default -1, left); it slides back the other way. col 0..1 = how far along the line. */
 function crabPose(e, env) {
   const s = stateOf(e, CRAB_STATES), k = (e.r || 17) / 17, dir = e.dir || -1, t = e.t || 0, m = env.motion, T = env.time + (e.seed || 0), q = progress(e, { ready: 0.6, type: 1.4, ding: 0.5, slide: 0.35 }[s] || 1);
-  const col = { ready: 0, type: e.col ?? q, ding: 1, slide: 1 - ease(q) }[s] ?? 0.4, o = { s, k, dir, q, col, x: 0, y: 0, a: 0, f: 'calm', claw: m ? Math.sin(T * 4) * 1.6 : 0, leg: m && (s === 'type' || s === 'slide') ? Math.sin(T * (s === 'slide' ? 40 : 18)) : 0 };
+  const col = { ready: 0, type: e.col ?? q, ding: 1, slide: 1 - ease(q) }[s] ?? 0.4, o = { s, k, dir, q, col, x: 0, y: 0, a: 0, f: 'calm', claw: m ? Math.sin(T * 4) * 1.6 : 0, leg: m && (s === 'type' || s === 'slide' || s === 'walk') ? Math.sin(T * (s === 'slide' ? 40 : 18)) : 0 };
+  if (s === 'walk') o.y = m ? -Math.abs(Math.sin(T * 9)) * 1.6 : 0;
   if (s === 'ready') { o.claw = -7 * ease(clamp01(q * 2)); o.y = 2; o.x = m ? Math.sin(t * 48) : 0; }
   if (s === 'type') { o.y = m ? Math.abs(Math.sin(t * 22)) * 1.6 : 0; o.claw = m ? Math.sin(t * 24) * 5 : 3; }
   if (s === 'ding') { o.f = 'ding'; o.y = m ? -9 * Math.exp(-t * 7) : -3; o.claw = -9; }
@@ -330,13 +340,15 @@ export function drawCrab(ctx, e, env) {
     if (o.f !== 'hit') pupils(ctx, C_EYES, 4.6, lookAt(e, env), 1, s === 'ready' || s === 'type' ? HOT : INK); if (s === 'ding') at(ctx, 0, -40, m ? Math.sin(t * 34) * 0.4 * Math.exp(-t * 3) : 0.2, 1, 1, () => put(ctx, bellSpr()));
   });
 }
-/** ready: e.line (130) = length of the row, bullets fly along facing (default down the screen for the game to choose). ding: e.slide (130) = how far it slides back. */
+/** Arrows along the row the letters fly from: e.line long from e.rowX (default x) toward dir, `ahead` px along facing, lit up to q. e.gap = where along the row the safe gap is, e.gapHalf wide each side. */
+function crabRow(ctx, e, env, q, ahead, step) { const D = e.line ?? 130, a = e.facing || 0, dir = e.dir || -1, n = Math.max(3, Math.round(D / step)); spare(ctx, env, () => { for (let i = 0; i <= n; i++) { const d = D * i / n; if (e.gap !== undefined && Math.abs(d - e.gap) < (e.gapHalf ?? 50)) continue; ctx.globalAlpha = i / n <= q ? 1 : 0.5; at(ctx, (e.rowX ?? e.x) + dir * d + Math.cos(a) * ahead, e.y + Math.sin(a) * ahead, a, 1, 1, () => put(ctx, chev(), 0, 0, 0.9)); } ctx.globalAlpha = 1; }); }
+/** ready: e.line (130) = length of the row, e.ahead (34) = how far in front of it, bullets fly along facing (default down the screen for the game to choose). ding: the same row without e.gap. */
 export function drawCrabTell(ctx, e, env) {
   const o = crabPose(e, env), { s, k, dir } = o, t = e.t || 0, m = env.motion, a = e.facing || 0;
   if (s === 'defeated') return;
-  if (s === 'ready') { const D = e.line ?? 130, n = Math.max(3, Math.round(D / 34)); for (let i = 0; i < n; i++) { const x = e.x + dir * D * (i / (n - 1)), lit = i / n < o.q; ctx.globalAlpha = lit ? 1 : 0.5; at(ctx, x + Math.cos(a) * 34 * k, e.y + Math.sin(a) * 34 * k, a, 1, 1, () => { put(ctx, chev(), 0, 0, 0.85); put(ctx, chev(), 11, 0, 0.85); }); } ctx.globalAlpha = 1; }
-  if (s === 'ding') { const D = e.slide ?? 130, b = dir > 0 ? Math.PI : 0; lane(ctx, e.x, e.y + 4 * k, b, D, 18 * k, o.q, 26 * k); chevs(ctx, e.x, e.y + 4 * k, b, 44 * k, D - 14, 32, 0.8); }
-  if (s === 'slide') arcs(ctx, e.x, e.y, 34 * k, dir > 0 ? Math.PI : 0, 0.7, SIGN.danger, 3.6);
+  if (s === 'ready') { crabRow(ctx, e, env, o.q, e.ahead ?? 34 * k, 34); }
+  if (s === 'ding') { crabRow(ctx, e, env, 1, (e.ahead ?? 34 * k) + 22, 24); }   // the letters fly now: arrows in front of every one, none in the gap
+  if (s === 'slide') arcs(ctx, e.x, e.y, 34 * k, dir > 0 ? Math.PI : 0, 0.7, SIGN.dust, 3);   // it only scuttles back: nothing here hurts
   if (!e.flash) crabFig(ctx, e, o, () => { ctx.globalAlpha = DIM_LIFT; crabLegs(ctx, o); put(ctx, crabBody(o.f)); for (const u of [-1, 1]) at(ctx, u * 26, -5 + o.claw * (s === 'type' ? u : 1), 0, u, 1, () => put(ctx, crabClaw())); ctx.globalAlpha = 1; put(ctx, crabGlow(o.f)); if (o.f !== 'hit') pupils(ctx, C_EYES, 4.6, lookAt(e, env), 1, s === 'ready' || s === 'type' ? HOT : INK); if (s === 'ding') at(ctx, 0, -40, m ? Math.sin(t * 34) * 0.4 * Math.exp(-t * 3) : 0.2, 1, 1, () => put(ctx, bellSpr())); });
   if (s === 'ding') { const z = k * pop(env, t); put(ctx, shout('DING!', 34, 18, 17), e.x - dir * 6 * k, e.y - 70 * k, z); for (const d of [-1, 1]) arcs(ctx, e.x, e.y - 42 * k, (18 + (m ? (t * 26) % 10 : 4)) * k, d > 0 ? 0 : Math.PI, 0.6, SIGN.dust, 2.4); }
   if (s === 'ready') warnMark(ctx, e.x, e.y - 50 * k, env, t, k);
@@ -391,14 +403,13 @@ export function drawCuckoo(ctx, e, env) {
   at(ctx, e.x + j, e.y, s === 'defeated' ? 0.2 : s === 'hit' ? -0.06 : 0, k, k, () => put(ctx, cuckooHouse(s === 'shut' ? 0 : 1), 0, 0, 1, fl && s !== 'shut'));
   if (s === 'shout' || s === 'hit' || s === 'defeated') birdFig(ctx, e, env, s, k, d, fl, false);
 }
-/** warn / shout: e.range (130) and e.arc (0.5 half angle) along facing = where the shout hurts. */
+/** warn: the lanes its pages will fly in: e.pages (3), e.spread (0.34) apart, e.half (14) to each side, drawn e.range (130) long. The shout itself hurts nobody, so its waves are pale. */
 export function drawCuckooTell(ctx, e, env) {
   const s = stateOf(e, CUCKOO_STATES), k = (e.r || 16) / 16, a = e.facing ?? Math.PI, d = Math.cos(a) < 0 ? -1 : 1, t = e.t || 0, m = env.motion, R = e.range ?? 130, A = e.arc ?? 0.5, q = progress(e, 0.7), T = env.time + (e.seed || 0);
   if (s === 'shut') { ctx.globalAlpha = 0.62; put(ctx, shutGlow(), e.x, e.y, k); ctx.globalAlpha = 1; if (e.ping !== undefined && e.ping < 0.3) { const u = e.ping / 0.3; ctx.globalAlpha = 1 - u * u; for (let i = 0; i < 5; i++) { const b = a + (i - 2) * 0.5, r0 = (20 + u * 8) * k; for (const [c, w] of [[INK, 5.4], ['#d9e2e8', 2.6]]) stroke(ctx, [[e.x + Math.cos(b) * r0, e.y - 4 * k + Math.sin(b) * r0], [e.x + Math.cos(b) * (r0 + 11 * k), e.y - 4 * k + Math.sin(b) * (r0 + 11 * k)]], c, w); } ctx.globalAlpha = 1; } else { const u = m ? T % 2 : 0.3; if (u < 0.4) { ctx.globalAlpha = 1 - u / 0.4; arcs(ctx, e.x, e.y + 14 * k, (13 + u * 8) * k, Math.PI / 2, 0.5, '#d9e2e8', 1.8); ctx.globalAlpha = 1; } } return; }   // tick: a small pale arc under the dial
   if (s === 'defeated') return;
-  const wedge = (z) => { ctx.moveTo(0, 0); ctx.arc(0, 0, R * z, -A, A); ctx.closePath(); };
-  if (s === 'warn') { at(ctx, e.x, e.y - 4 * k, a, 1, 1, () => area(ctx, wedge, q)); const j = m ? Math.sin(t * 52) * 1.5 : 0; for (const x of [-4.8, 4.8]) at(ctx, e.x + j + x * k, e.y - 4 * k, 0, k, k * (0.5 + 0.5 * q), () => eyeWhite(ctx, 0, 0, 3.6)); pupils(ctx, [[e.x + j - 4.8 * k, e.y - 4 * k], [e.x + j + 4.8 * k, e.y - 4 * k]], 3.6 * k, lookAt(e, env), 1, HOT); warnMark(ctx, e.x, e.y - 54 * k, env, t, k); return; }
-  if (s === 'shout') { const p = cuckooBirdAt(e, env), u = m ? (t * 1.6) % 1 : 0.5; for (let i = 0; i < 4; i++) { const r = (i + u) / 4 * R; if (r < 26 * k) continue; ctx.globalAlpha = Math.min(1, 1.3 - r / R); arcs(ctx, e.x, e.y - 4 * k, r, a, A, SIGN.danger, 5); } ctx.globalAlpha = 1; if (!e.flash) birdFig(ctx, e, env, s, k, d, false, true); marks(ctx, p.x, p.y, 21 * k, 18 * k, env, t); put(ctx, shout('CUCKOO!', 46, 18, 17), e.x - d * 12 * k, e.y - 54 * k, k * pop(env, t)); return; }
+  if (s === 'warn') { const n = e.pages ?? 3, w = e.half ?? 14; spare(ctx, env, () => { for (let i = 0; i < n; i++) { const b = a + (i - (n - 1) / 2) * (e.spread ?? 0.34); lane(ctx, e.x, e.y, b, R, w, q); chevs(ctx, e.x, e.y, b, R * 0.6, R, R * 0.36, 0.75); } }); const j = m ? Math.sin(t * 52) * 1.5 : 0; for (const x of [-4.8, 4.8]) at(ctx, e.x + j + x * k, e.y - 4 * k, 0, k, k * (0.5 + 0.5 * q), () => eyeWhite(ctx, 0, 0, 3.6)); pupils(ctx, [[e.x + j - 4.8 * k, e.y - 4 * k], [e.x + j + 4.8 * k, e.y - 4 * k]], 3.6 * k, lookAt(e, env), 1, HOT); warnMark(ctx, e.x, e.y - 54 * k, env, t, k); return; }
+  if (s === 'shout') { const p = cuckooBirdAt(e, env), u = m ? (t * 1.6) % 1 : 0.5; for (let i = 0; i < 4; i++) { const r = (i + u) / 4 * R; if (r < 26 * k) continue; ctx.globalAlpha = Math.min(1, 1.3 - r / R); arcs(ctx, e.x, e.y - 4 * k, r, a, A, SIGN.dust, 2.6); } ctx.globalAlpha = 1; if (!e.flash) birdFig(ctx, e, env, s, k, d, false, true); marks(ctx, p.x, p.y, 21 * k, 18 * k, env, t); put(ctx, shout('CUCKOO!', 46, 18, 17), e.x - d * 12 * k, e.y - 54 * k, k * pop(env, t)); return; }
   if (!e.flash) birdFig(ctx, e, env, s, k, d, false, true);
 }
 
@@ -458,12 +469,12 @@ const puffSpr = () => part('cg|puff', [-32, -32, 32, 32], (g) => { const q = g.c
 export function pendulumAt(e, env = { time: 0, motion: false }) {
   const k = (e.r || 60) / 60, s = stateOf(e, GRANDFATHER_STATES), t = e.t || 0, m = env.motion, px = e.pivot ? e.pivot.x : e.x, py = e.pivot ? e.pivot.y : e.y + PIVOT * k, L = e.len ?? 330 * k, rest = Math.min(L, 208 * k), [from, to] = sweepOf(e);
   let a = m ? Math.sin(env.time * 1.7) * 0.2 : 0.12, len = rest;
-  if (s === 'idle' && e.prev === 'sweep' && m) { const q = ease(clamp01(t / 0.5)); a = mix(to, a, q); len = mix(L, rest, q); }
+  if (s === 'idle' && e.prev === 'sweep' && m) { const q = ease(clamp01(t / 0.3)); a = mix(to, a, q); len = mix(L, rest, q); }
   if (s === 'point') { const q = ease(clamp01(progress(e, 0.9) * 1.6)); a = mix(a, from + (from - to) * 0.06, q); len = mix(rest, L, q); }
   if (s === 'sweep') { a = mix(from, to, ease(progress(e, 0.6))); len = L; }
   if (s === 'warnChime' || s === 'chime') a *= 0.3; if (s === 'windup') a = m ? Math.sin(t * 40) * 0.03 : 0;
   if (s === 'stopped') { a = m ? Math.sin(t * 2.4) * 0.03 : 0; len = rest * 1.12; }
-  if (e.ang !== undefined) a = e.ang; return { px, py, x: px + Math.sin(a) * len, y: py + Math.cos(a) * len, r: e.bob ?? 42 * k, a, len };
+  if (e.ang !== undefined) a = e.ang; const R = e.bob ?? 42 * k, out = L > rest ? clamp01((len - rest) / (L - rest)) : s === 'point' || s === 'sweep' ? 1 : 0; return { px, py, x: px + Math.sin(a) * len, y: py + Math.cos(a) * len, r: s === 'sweep' ? R : mix(Math.min(R, 42 * k), R, out), a, len };
 }
 function clockPose(e, env) {
   const s = stateOf(e, GRANDFATHER_STATES), k = (e.r || 60) / 60, t = e.t || 0, m = env.motion, T = env.time, ph = phaseOf(e), q = progress(e, { point: 0.9, sweep: 0.6, warnChime: 1, chime: 0.8, warnWeights: 1, weights: 0.7, windup: 2, defeated: 2.4 }[s] || 1), P = pendulumAt(e, env);
@@ -502,36 +513,43 @@ function bigKey(ctx, e, env, o, fl) { const { k } = o, a = env.motion ? (e.t || 
 function steamEars(ctx, e, env, o) { const { k } = o; for (let i = 0; i < o.puff * 2; i++) { const d = i % 2 ? 1 : -1, u = env.motion ? (env.time * 0.9 + i * 0.37) % 1 : 0.3 + i * 0.1; ctx.globalAlpha = (1 - u) * 0.55; put(ctx, puffSpr(), e.x + d * (100 + u * 34) * k, e.y + (-50 - u * 54 + o.drop * DROP) * k, (0.35 + u * 0.6) * k); } ctx.globalAlpha = 1; }
 function chain(ctx, x, y0, y1, k, fl) { if (y1 - y0 < 4) return; ctx.save(); ctx.lineCap = 'round'; for (const [c, w] of [[INK, 9], [fl ? '#fff' : BRASS.trim, 4.6]]) { ctx.setLineDash([0.1, 9 * k]); ctx.strokeStyle = c; ctx.lineWidth = w * k; ctx.beginPath(); ctx.moveTo(x, y1); ctx.lineTo(x, y0); ctx.stroke(); } ctx.setLineDash([]); ctx.restore(); }
 /** How high the weights hang above their marks: 1 = out of sight, 0 = down. */
-const weightUp = (o, m) => (o.s === 'warnWeights' ? 1 : m ? 1 - Math.min(1, (o.q / 0.35) ** 2) : 0);
+const weightUp = (o, m) => (o.s === 'warnWeights' ? (m ? 1 - shoot(o.q) ** 2 : 1) : 0);
 export function drawGrandfather(ctx, e, env) {
   const o = clockPose(e, env), { s, k, P } = o, fl = !!e.flash, m = env.motion;
   shadow(ctx, e.x + 6 * k, e.y + (FOOT + 2) * k, 118 * k, 17 * k);
-  if (s === 'weights' && o.q >= (m ? 0.34 : 0)) for (const p of e.targets || []) put(ctx, dent(), p.x, p.y, (p.r || 36) / 36);
+  if (s === 'weights') for (const p of e.targets || []) put(ctx, dent(), p.x, p.y, (p.r || 36) / 36);
   const dead = s === 'defeated', sq = 1 - o.drop * 0.84; at(ctx, e.x + o.x * k * 0.4, e.y + (FOOT - 44) * k, 0, k, k * sq, () => put(ctx, waistSpr(o.open), 0, -(FOOT - 44), 1, fl)); put(ctx, baseSpr(), e.x, e.y, k, fl);
   if (dead) { const u = o.drop, x = e.x - (34 + 96 * u) * k, y = e.y + (PIVOT + 208 + 34 * u) * k; shadow(ctx, x, y + 34 * k, 40 * k, 10 * k); at(ctx, 0, 0, 0, 1, 1, () => bob(ctx, e, env, o, { ...P, x, y, a: 1.4 * u }, fl, false)); [[118, 304, 0], [78, 330, 1], [-46, 332, 2], [146, 326, 2]].forEach(([a, b, i], j) => { ctx.globalAlpha = clamp01(u * 3 - j * 0.4); at(ctx, e.x + a * k * (0.5 + 0.5 * u), e.y + b * k, j + u * 2, k, k, () => put(ctx, spareCog(i), 0, 0, 1, fl)); }); ctx.globalAlpha = 1; } else {
     if (P.y > e.y + (FOOT - 10) * k || Math.abs(P.a) > 0.4) shadow(ctx, P.x, P.y + P.r * 0.95, P.r * 0.95, P.r * 0.26); rod(ctx, P, k, fl); bob(ctx, e, env, o, P, fl, false);
   }
   if (s === 'windup') bigKey(ctx, e, env, o, fl); clockHead(ctx, e, env, o, fl, false); steamEars(ctx, e, env, o);
-  if (s === 'weights') for (const p of e.targets || []) { const u = weightUp(o, m), z = (p.r || 36) / 36, y = p.y - u * (e.fall ?? 420); chain(ctx, p.x, y - 460 * z, y - 62 * z, z, fl); put(ctx, weightSpr(), p.x, y, z, fl); }
+  if (s === 'weights' || (s === 'warnWeights' && weightUp(o, m) < 1)) for (const p of e.targets || []) { const u = weightUp(o, m), z = (p.r || 36) / 36, y = p.y - u * (e.fall ?? 420); chain(ctx, p.x, y - 460 * z, y - 62 * z, z, fl); put(ctx, weightSpr(), p.x, y, z, fl); }
 }
-/** The strip the bob sweeps: outer and inner arc round the pivot, from angle a to b. */
-function strip(ctx, P, a, b, r0, r1) { const A = Math.PI / 2 - a, B = Math.PI / 2 - b, cc = B < A; ctx.moveTo(P.px + Math.cos(A) * r1, P.py + Math.sin(A) * r1); ctx.arc(P.px, P.py, r1, A, B, cc); ctx.arc(P.px, P.py, r0, B, A, !cc); ctx.closePath(); }
+/** The strip the bob sweeps: everything within w of the arc L from the pivot, from angle a to b, with round ends. */
+function strip(ctx, P, a, b, L, w) { const A = Math.PI / 2 - a, B = Math.PI / 2 - b, cc = B < A, { px, py } = P; ctx.moveTo(px + Math.cos(A) * (L + w), py + Math.sin(A) * (L + w)); ctx.arc(px, py, L + w, A, B, cc); ctx.arc(px + Math.cos(B) * L, py + Math.sin(B) * L, w, B, B + Math.PI, cc); ctx.arc(px, py, Math.max(0, L - w), B, A, !cc); ctx.arc(px + Math.cos(A) * L, py + Math.sin(A) * L, w, A + Math.PI, A, cc); ctx.closePath(); }
+/** One side of a chime's fan: from ray `a` to ray `b` round O, r0 to r1, and w px past both rays (as far as a page reaches). */
+function fanSide(ctx, O, a, b, r0, r1, w) { const u = Math.asin(Math.min(1, w / r0)), v = Math.asin(Math.min(1, w / r1)); if (b < a) return; ctx.moveTo(O.x + Math.cos(a - u) * r0, O.y + Math.sin(a - u) * r0); ctx.arc(O.x, O.y, r1, a - v, b + v); ctx.arc(O.x, O.y, r0, b + u, a - u, true); ctx.closePath(); }
 /** point / sweep: e.aim = 'left' | 'mid' | 'right' (or e.from and e.to in radians), e.len, e.bob. chime: e.n (3) strikes, e.struck done, e.rings = [{ x, y, r }] the waves on the floor in ANY state, e.origin.
  *  weights: e.targets = [{ x, y, r }]. */
 export function drawGrandfatherTell(ctx, e, env) {
   const o = clockPose(e, env), { s, k, P, q } = o, t = e.t || 0, m = env.motion;
   if (s === 'defeated') { if (!e.flash) clockHead(ctx, e, env, o, false, true); return; }
   if (s === 'point' || s === 'sweep') {
-    const [a, b] = sweepOf(e), L = e.len ?? 330 * k, r0 = L - P.r, r1 = L + P.r, D = Math.sign(b - a);
-    if (s === 'point') { area(ctx, (u) => strip(ctx, P, a, mix(a, b, u), r0, r1), q); for (let i = 0, n = Math.max(2, Math.round(Math.abs(b - a) * L / 58)); i < n; i++) { const c = mix(a, b, (i + 0.6) / n); at(ctx, P.px + Math.sin(c) * L, P.py + Math.cos(c) * L, -c + (D > 0 ? 0 : Math.PI), 1, 1, () => put(ctx, chev(), 0, 0, 1.15)); } } else { ctx.globalAlpha = 0.85; for (const [r, w] of [[r1, 4], [L, 3], [r0, 4]]) { const c0 = mix(a, P.a, 0.35); for (const [c, x] of [[INK, w + 4], [SIGN.danger, w]]) { ctx.strokeStyle = c; ctx.lineWidth = x; ctx.beginPath(); ctx.arc(P.px, P.py, r, Math.PI / 2 - c0, Math.PI / 2 - P.a, P.a > c0); ctx.stroke(); } } ctx.globalAlpha = 1; }
+    const [a, b] = sweepOf(e), L = e.len ?? 330 * k, w0 = e.half ?? P.r, r0 = L - w0, r1 = L + w0, D = Math.sign(b - a);
+    if (s === 'sweep') spare(ctx, env, () => area(ctx, () => strip(ctx, P, P.a, b, L, w0), 0));   // what is left of its way
+    if (s === 'point') spare(ctx, env, () => { area(ctx, (u) => strip(ctx, P, a, mix(a, b, u), L, w0), q); for (let i = 0, n = Math.max(2, Math.round(Math.abs(b - a) * L / 58)); i < n; i++) { const c = mix(a, b, (i + 0.6) / n); at(ctx, P.px + Math.sin(c) * L, P.py + Math.cos(c) * L, -c + (D > 0 ? 0 : Math.PI), 1, 1, () => put(ctx, chev(), 0, 0, 1.15)); } }); else { ctx.globalAlpha = 0.85; for (const [r, w] of [[r1, 4], [L, 3], [r0, 4]]) { const c0 = mix(a, P.a, 0.35); for (const [c, x] of [[INK, w + 4], [SIGN.danger, w]]) { ctx.strokeStyle = c; ctx.lineWidth = x; ctx.beginPath(); ctx.arc(P.px, P.py, r, Math.PI / 2 - c0, Math.PI / 2 - P.a, P.a > c0); ctx.stroke(); } } ctx.globalAlpha = 1; }
   }
-  if (s === 'warnWeights') for (const p of e.targets || []) { const r = p.r || 36; at(ctx, p.x, p.y, 0, 1, 1, () => area(ctx, (u) => ctx.ellipse(0, 0, r * u, r * 0.86 * u, 0, 0, TAU), q)); ctx.globalAlpha = 0.9; put(ctx, weightSpr(), p.x, p.y - (m ? 66 - 8 * Math.sin(t * 9) : 62) * r / 36, r / 36 * 0.55); ctx.globalAlpha = 1; }
-  if (s === 'weights') { const u = weightUp(o, m); for (const p of e.targets || []) { const r = p.r || 36; if (u > 0) at(ctx, p.x, p.y, 0, 1, 1, () => area(ctx, (v) => ctx.ellipse(0, 0, r * v, r * 0.86 * v, 0, 0, TAU), 1)); ctx.globalAlpha = 0.7; put(ctx, weightSpr(), p.x, p.y - u * (e.fall ?? 420), r / 36); ctx.globalAlpha = 1; } }
-  const O = e.origin || { x: e.x, y: e.y + (FOOT - 40) * k };
-  if (s === 'warnChime') { ctx.save(); ctx.setLineDash([14, 12]); for (let i = 0; i < 3; i++) { const u = m ? 1 - ((t * 0.9 + i / 3) % 1) : (i + 1) / 3; ctx.globalAlpha = 0.35 + 0.6 * (1 - u) * (0.4 + 0.6 * q); for (const [c, w] of [[INK, 8], [SIGN.danger, 4]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.arc(O.x, O.y, 60 * k + u * (e.range ?? 260) * 0.75, 0, TAU); ctx.stroke(); } } ctx.setLineDash([]); ctx.restore(); }
-  for (const w of e.rings || (s === 'chime' ? [{ ...O, r: 60 * k + t * 260 }] : [])) { ctx.globalAlpha = 0.95; for (const [c, n] of [[INK, 14], [SIGN.danger, 9], [SIGN.eye, 2.6]]) { ctx.strokeStyle = c; ctx.lineWidth = n; ctx.beginPath(); ctx.arc(w.x, w.y, Math.max(1, w.r), 0, TAU); ctx.stroke(); } ctx.globalAlpha = 1; }
+  if (s === 'warnWeights') spare(ctx, env, () => { const u = weightUp(o, m); for (const p of e.targets || []) { const r = p.r || 36, h = p.hit ?? r; at(ctx, p.x, p.y, 0, 1, 1, () => area(ctx, (v) => ctx.arc(0, 0, h * v, 0, TAU), q)); ctx.globalAlpha = 0.9; if (u < 1) put(ctx, weightSpr(), p.x, p.y - u * (e.fall ?? 420), r / 36); else put(ctx, weightSpr(), p.x, p.y - (m ? 66 - 8 * Math.sin(t * 9) : 62) * r / 36, r / 36 * 0.55); ctx.globalAlpha = 1; } });
+  if (s === 'weights') { ctx.globalAlpha = 0.7; for (const p of e.targets || []) put(ctx, weightSpr(), p.x, p.y, (p.r || 36) / 36); ctx.globalAlpha = 1; }
+  const O = e.gap ? { x: e.gap.x, y: e.gap.y } : e.origin || { x: e.x, y: e.y + (FOOT - 40) * k };
+  if (e.gap && (s === 'warnChime' || s === 'chime')) spare(ctx, env, () => {   // the fan its pages fill, and the way through
+    const g = e.gap, r0 = g.r0, r1 = g.r1; area(ctx, (u) => { const r = mix(r0 + 1, r1, u); fanSide(ctx, O, g.from, g.lo, r0, r, g.half); fanSide(ctx, O, g.hi, g.to, r0, r, g.half); }, s === 'chime' ? g.k : q);
+    const c = (g.lo + g.hi) / 2; for (let i = 0; i < 4; i++) at(ctx, O.x + Math.cos(c) * mix(r0 + 24, r1 + 20, i / 3), O.y + Math.sin(c) * mix(r0 + 24, r1 + 20, i / 3), c, 1, 1, () => put(ctx, goChev(), 0, 0, 0.95));
+  });
+  if (s === 'warnChime' && !e.gap) { ctx.save(); ctx.setLineDash([14, 12]); for (let i = 0; i < 3; i++) { const u = m ? 1 - ((t * 0.9 + i / 3) % 1) : (i + 1) / 3; ctx.globalAlpha = 0.35 + 0.6 * (1 - u) * (0.4 + 0.6 * q); for (const [c, w] of [[INK, 8], [SIGN.danger, 4]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.arc(O.x, O.y, 60 * k + u * (e.range ?? 260) * 0.75, 0, TAU); ctx.stroke(); } } ctx.setLineDash([]); ctx.restore(); }
+  for (const w of e.rings || (s === 'chime' && !e.gap ? [{ ...O, r: 60 * k + t * 260 }] : [])) { ctx.globalAlpha = 0.95; for (const [c, n] of [[INK, 14], [SIGN.danger, 9], [SIGN.eye, 2.6]]) { ctx.strokeStyle = c; ctx.lineWidth = n; ctx.beginPath(); ctx.arc(w.x, w.y, Math.max(1, w.r), 0, TAU); ctx.stroke(); } ctx.globalAlpha = 1; }
   if (e.flash) return;
-  ctx.globalAlpha = 0.34; put(ctx, waistSpr(o.open), e.x + o.x * k * 0.4, e.y, k); put(ctx, baseSpr(), e.x, e.y, k); ctx.globalAlpha = 0.75; rod(ctx, P, k, false); ctx.globalAlpha = 1; bob(ctx, e, env, o, P, false, true); if (s === 'windup') { ctx.globalAlpha = 0.8; bigKey(ctx, e, env, o, false); ctx.globalAlpha = 1; } clockHead(ctx, e, env, o, false, true);
+  spare(ctx, env, () => { ctx.globalAlpha = 0.34; put(ctx, waistSpr(o.open), e.x + o.x * k * 0.4, e.y, k); put(ctx, baseSpr(), e.x, e.y, k); ctx.globalAlpha = 0.75; rod(ctx, P, k, false); ctx.globalAlpha = 1; }); bob(ctx, e, env, o, P, false, true); if (s === 'windup') { ctx.globalAlpha = 0.8; bigKey(ctx, e, env, o, false); ctx.globalAlpha = 1; } clockHead(ctx, e, env, o, false, true);
   if (s === 'idle' && Math.abs(P.a) > 0.15 && m) { const d = Math.sign(P.a); ctx.globalAlpha = 0.8; arcs(ctx, P.x, P.y, P.r + 12 * k, d > 0 ? 0 : Math.PI, 0.4, SIGN.dust, 2.8); ctx.globalAlpha = 1; }   // tick, tock: a small arc at each end of the swing
   if (s === 'point' || s.startsWith('warn')) warnMark(ctx, e.x + 128 * k, e.y - 40 * k, env, t, 1.6 * k);
   if (s === 'warnChime' || s === 'chime') { const n = e.n ?? 3, done = e.struck ?? (s === 'chime' ? 1 : 0); for (let i = 0; i < n; i++) { ctx.globalAlpha = i < done ? 0.35 : 1; put(ctx, bellSpr(), e.x + ((i - (n - 1) / 2) * 34) * k, e.y + 92 * k, 1.05 * k); } ctx.globalAlpha = 1; }   // one bell for every strike to come
@@ -545,6 +563,8 @@ export function drawGrandfatherTell(ctx, e, env) {
 // ======================================================================
 /** How many arrow heads a gear shows: 0 stands still, 1 slow, 2 medium, 3 fast. w = turning speed, radians a second. */
 export const gearLevel = (w) => { const v = Math.abs(w || 0); return v < 0.02 ? 0 : v < 0.25 ? 1 : v < 0.6 ? 2 : 3; };
+/** The same from how hard it pushes, px a second at its strongest ring (g.push): small gears whirl without pushing any harder. */
+const levelOf = (g) => (g.push === undefined ? gearLevel(g.w) : Math.abs(g.push) < 2 ? 0 : g.push < 45 ? 1 : g.push < 75 ? 2 : 3);
 /** Teeth on a gear of radius r. Two gears mesh at a distance of r1 + r2 - GEAR_TOOTH. */
 export const GEAR_TOOTH = 9;
 export const gearTeeth = (r) => Math.max(10, Math.round(r * TAU / 25));
@@ -573,14 +593,14 @@ const turnSpr = () => spr('cr|turn', 31, (g) => { for (const [c, w] of [[INK, 10
 const loudSpr = (n) => spr(`cr|loud|${n}`, 26, (g) => { for (const [c, w] of [[INK, 8.4], [GEAR.loud, 4.2]]) { stroke(g, [[-12, 0], [-12, 0.1]], c, w * 1.7); for (let i = 0; i < n; i++) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(-12, 0, 10 + i * 9, -0.75, 0.75); g.stroke(); } } });
 /** g = { x, y, r, a: angle now, w: radians a second (sign = way), turn: 0..1 while it is about to change direction, noise: 0..1 how much noise is speeding it up }. After the floor, before everything else. */
 export function drawGear(ctx, g, env) {
-  const r = g.r || 90, Q0 = RQ(r), lvl = gearLevel(g.w); ctx.save(); ctx.translate(g.x, g.y); ctx.rotate(g.a || 0); put(ctx, gearSpr(Q0), 0, 0, r / Q0); ctx.globalAlpha = g.turn === undefined ? 0.7 : 0.22; paintArrows(ctx, arrowR(r), wayOf(g), lvl, arrowH(r), GEAR.way, 3); ctx.restore();
+  const r = g.r || 90, Q0 = RQ(r), lvl = levelOf(g); ctx.save(); ctx.translate(g.x, g.y); ctx.rotate(g.a || 0); put(ctx, gearSpr(Q0), 0, 0, r / Q0); ctx.globalAlpha = g.turn === undefined ? 0.7 : 0.22; paintArrows(ctx, arrowR(r), wayOf(g), lvl, arrowH(r), GEAR.way, 3); ctx.restore();
   const n = clamp01(g.noise || 0); if (n > 0.3 && lvl) for (let i = 0; i < 6; i++) { const u = env.motion ? (env.time * (0.7 + n) + i * 0.37) % 1 : 0.35, b = i / 6 * TAU + (g.a || 0) - wayOf(g) * u * 0.5; ctx.globalAlpha = (1 - u) * 0.5 * n; put(ctx, puffSpr(), g.x + Math.cos(b) * (r + u * 8), g.y + Math.sin(b) * (r + u * 8) - u * 12, 0.4 + u * 0.5); } ctx.globalAlpha = 1;   // steam off the rim
 }
 /** AFTER renderLights(), before the monsters' tells: the edge, the way it turns, and the two signs in the middle. */
 export function drawGearTell(ctx, g, env) {
-  const r = g.r || 90, Q0 = RQ(r), lvl = gearLevel(g.w), way = wayOf(g), n = clamp01(g.noise || 0), m = env.motion, R = arrowR(r), h = arrowH(r), T = g.turn === undefined ? -1 : clamp01(g.turn), z = Math.max(0.62, Math.min(1.5, r / 85));
-  ctx.save(); ctx.translate(g.x, g.y); ctx.rotate(g.a || 0); ctx.globalAlpha = 0.5 + 0.35 * n; put(ctx, gearEdge(Q0), 0, 0, r / Q0);
-  ctx.globalAlpha = T >= 0 ? 0.2 * (1 - T) : 0.64 + 0.36 * (n > 0.3 ? n : 0); paintArrows(ctx, R, way, lvl, h, n > 0.3 ? GEAR.loud : GEAR.way, 3 + n * 1.6);
+  const r = g.r || 90, Q0 = RQ(r), lvl = levelOf(g), way = wayOf(g), calm = !!g.calm, n = calm ? 0 : clamp01(g.noise || 0), m = env.motion, R = arrowR(r), h = arrowH(r), T = g.turn === undefined ? -1 : clamp01(g.turn), z = Math.max(0.62, Math.min(1.5, r / 85));
+  ctx.save(); ctx.translate(g.x, g.y); ctx.rotate(g.a || 0); ctx.globalAlpha = calm ? 0.3 : 0.5 + 0.35 * n; put(ctx, gearEdge(Q0), 0, 0, r / Q0);
+  ctx.globalAlpha = T >= 0 ? 0.2 * (1 - T) : calm ? 0.24 : 0.64 + 0.36 * (n > 0.3 ? n : 0); paintArrows(ctx, R, way, lvl, h, n > 0.3 ? GEAR.loud : GEAR.way, 3 + n * 1.6);
   if (T >= 0) { ctx.globalAlpha = m ? 0.7 + 0.3 * Math.sin(env.time * (9 + T * 10)) : 1; paintArrows(ctx, R, -way, Math.max(1, lvl), h * 1.15, GEAR.turn, 4); } ctx.restore();
   if (T >= 0) { ctx.lineCap = 'butt'; for (const [c, w, q] of [['rgba(10,7,3,0.8)', 8, 1], [GEAR.turn, 4.4, T]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.arc(g.x, g.y, r - GEAR_TOOTH - 3, -Math.PI / 2, -Math.PI / 2 - way * TAU * Math.max(0.01, q), way > 0); ctx.stroke(); } at(ctx, g.x, g.y, m ? -way * (0.3 + T * 1.4) : 0, z * -way, z, () => put(ctx, turnSpr())); } else if (n > 0.3 && lvl) at(ctx, g.x, g.y, 0, z, z, () => { ctx.globalAlpha = m ? 0.75 + 0.25 * Math.sin(env.time * 12) : 1; put(ctx, loudSpr(n > 0.8 ? 3 : n > 0.55 ? 2 : 1)); ctx.globalAlpha = 1; });
 }
