@@ -23,7 +23,8 @@ Checks: fallback 11:47 SGT (trig_01YXBvPc7YhRZX9624frs9G4). Daily update to the 
 3. As slots free up: librarian rules (Sonnet); the Cat and the Janitor (Opus). Coder limit is 6 (owner, 22 Dec).
 
 ## Questions for the owner (work goes on with the default)
-- None open. More art pages with three looks arrive as each art session starts; default = the artist's pick after planner review.
+1. The Night Editor (A night owl, B haunted typewriter, C tired editor) and the 2.0 notice (A newspaper, B opened book, C stamped card): https://claude.ai/artifact/QijFVjGJP69h8wH268ft4x Default being built: **owl A, notice B** (artist's and planner's picks).
+- More art pages with three looks arrive as each art session starts; default = the artist's pick after planner review.
 - Answered 22 Dec: A for The Quiet One (The Last Shift) and A for Ink, Zap and Crit (Full costume).
 
 ## Merged into `claude/books-200`
