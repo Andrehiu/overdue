@@ -25,11 +25,22 @@
 // | drawEdges        | CSS px    | the whole screen       | (ctx, W, H, k 0..1, env) the screen edges darken. Never covers the middle; BEFORE drawHandClose and drawDrawButton
 // | drawDrawButton   | CSS px    | radius r               | (ctx, x, y, r, { k 0..1: SHHH! turns into DRAW, now, pressed }, env)
 // | drawDuelRing     | world px  | radius o.r             | (ctx, { x, y, r: radius now, hit: the perfect radius (>= 2.6 e.r for the boss, 3 e.r for a Gunslinger, so it never covers a hand), band: +- px that count, stutter, t, nowT: seconds since now began (optional) }, env). The art lights up "now" itself: |r - hit| <= band. r below the band = late
-// | drawHandClose    | CSS px    | any 3:2 box, >= 96 wide| (ctx, x, y, w, h, { who: 'boss' | 'slinger', state: stare twitch bluff draw, t }, env) a close-up of the hand. Put it beside the gunslinger, off the line
-// | drawDuelLine     | world px  | o.w wide               | (ctx, { x, y, angle, len, w, k 0..1 }, env) the line the huge book will fly
+// | drawHandClose    | CSS px    | any 3:2 box, >= 96 wide| (ctx, x, y, w, h, { who: 'boss' | 'slinger', state: stare twitch bluff draw, t }, env) a close-up of the hand. Put it beside the gunslinger
 // | drawHugeBook     | world px  | 104 x 78 at s = 1      | (ctx, { x, y, angle, s, t }, env) the clean shot
 // | drawDuelResult   | world px  | about 150 x 40         | (ctx, x, y, { kind: 'clean' | 'early' | 'late', t, s }, env)
 // | drawBounty       | world px  | about 90 x 60          | (ctx, x, y, { amount, t, s }, env) the bounty pop. Gold
+//
+// THE CLEAN DRAW: fan the hammer. "When the bell rings, watch his hand. Tap DRAW when it drops to clear the room."
+// One book per enemy, the huge book on the gunslinger LAST. Order, rhythm, flight time, damage and shake are the game's; the art takes only places and progress, all world px, AFTER renderLights().
+// Every shot is { n: 1..of, of, last }. SOUND HOOK: when you start shot n, hand the same { n, of, last } to the sound (pitch can climb with n / of; last = the big one). The art keeps no clock and no list.
+// | drawFanHand      | courier   | 76 across              | (ctx, { x, y, angle, t: seconds since this throw, n, last, wind }, env) blurred hand and a small flash. Turn the courier to `angle` too. wind 0..1 = the pause before the last shot: the huge book swells behind the courier
+// | drawFanShot      | book 32   | tail <= 230            | (ctx, { from: courier, to: enemy, k 0..1, n, of, last }, env). last = the huge book. Reduced motion: draws nothing
+// | drawFanHit       | page 32   | burst about 70         | (ctx, { x, y, r, angle: the way the book flew, k 0..1 of its life (1.4 s looks right), n, hero }, env) paper burst, then the "gone" page with a hole. Reduced motion: only the page
+// | fanBack          |           | up to 9 px             | (angle, t since the hit, env) -> [dx, dy] for the enemy's DRAW position. Then state hit for 0.12 s, then defeated
+// | drawSlam         | ring      | grows to r * 1.3 + 175 | (ctx, { x, y, r, angle, k 0..1 (1.2 s looks right), boss, hero }, env) the last book lands. boss: true = cracks, the book bounces off, he stays up. Reduced motion: one still ring
+// | drawFanCount     | world px  | 88 x 50 at s = 1       | (ctx, x, y, { n: hits so far, t: seconds since the last hit, s }, env) "x7", beside drawBounty
+// hero = { x, y } keeps the effect off the courier. Draw all of this BEFORE enemy shots still in the air, so it can never hide one. Flyers: aim at y - vultureHeight(e, env).
+//
 // Duel states in order: enter -> stare -> (bluff -> stare)* -> twitch -> draw -> shot | hit -> defeated. twitch (hand LOW, closed on the pen) = honest: the ring runs on.
 //   bluff (hand HIGH, open, empty) = a lie is coming: show the pose at least 0.35 s before the ring lies, then pass stutter: true. Watching the hand always wins.
 // With the states of src/duel.js: toll 1-3 -> drawBell, drawTollRing, drawBankNow · step-out -> enter, drawEdges, drawDrawButton k · stare -> stare · ring -> stare or bluff, drawDuelRing, drawHandClose
@@ -40,8 +51,9 @@
 // WESTERN_THEME has the shape of an entry of THEMES in themes.js; WESTERN_WING holds the floorHue and rug.
 // registerArt('western', WESTERN_ART) gives the bookshelf the cover and the five pictures (ids in CHAPTER_IDS). drawCover / drawSpine / drawChapter draw the same into any box.
 //
-// COST: sprites are built once, on first use, in the toon cache: 209 poses and parts, +131 white flash copies if every one is ever hit, 36 for the bell, duel, dust and decals.
+// COST: sprites are built once, on first use, in the toon cache: 209 poses and parts, +131 white flash copies if every one is ever hit, 36 for the bell, duel, dust and decals, 10 for the clean draw.
 // Most drawImage a frame, figure and tell together: The Fastest Pen 33, Gunslinger 29, Rattlespine 20, Tumblepage 12, Paper Vulture 11, Dust Jacket 10; a dust cloud 9, the bell 5, every other duel piece 8 or less, plus a few strokes.
+// The clean draw: 1 hand (+1 flash), 1 per book in flight, 6 at most per hit (1 once it is only the page), 16 at most for the slam. 60 enemies: at most 208 in one frame, the courier and enemies not counted.
 // Asserted in test/art-western.test.js. No filters, no shadowBlur, no image files.
 
 import { TAU, INK, GOLD, LIGHT, SS, spr, white, cacheGet, cacheSet, toon, tEll, tBox, tPoly, fillEll, stroke, eyeWhite, pupilSprite, outlineOf, dark, light } from '../toon.js';
@@ -609,7 +621,7 @@ export function drawDrawButton(ctx, x, y, r, o, env) {
 }
 
 // ======================================================================
-// The duel: the ring, the hand, the line, the huge book, the result, the bounty
+// The duel: the ring, the hand, the huge book, the result, the bounty, the clean draw
 // ======================================================================
 const wedge = (on) => sprAt(`wd|wedge${on}`, 13, 0, 0, (g) => tPoly(g, [[-9, -8], [8, 0], [-9, 8]], on ? '#ffffff' : SIGN.mint, undefined, 4));
 /** Shape, not only colour: far = a thin ring and a target in four pieces; now = one solid, thick ring with four wedges locked across it (a short extra-thick snap; without movement it is simply thick); late = a thin broken red ring. */
@@ -683,9 +695,6 @@ export function drawHandClose(ctx, x, y, w, h, o, env) {
 }
 const closeBang = () => spr('wd|bang', 17, (g) => { const p = [[[-0.5, -11], [0.5, 1]], [[0, 9], [0, 9.2]]]; for (const q of p) stroke(g, q, INK, 11); for (const q of p) stroke(g, q, '#ffffff', 6); });
 
-export function drawDuelLine(ctx, o) {
-  const w = o.w || 70, L = o.len || 500, k = clamp01(o.k ?? 1); ctx.save(); ctx.translate(o.x, o.y); ctx.rotate(o.angle || 0); ctx.fillStyle = 'rgba(143,240,220,0.1)'; ctx.fillRect(0, -w / 2, L * k, w); ctx.setLineDash([16, 12]); ctx.lineCap = 'butt'; for (const q of [-1, 1]) { ctx.strokeStyle = 'rgba(143,240,220,0.55)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, q * w / 2); ctx.lineTo(L * k, q * w / 2); ctx.stroke(); } ctx.setLineDash([]); ctx.restore();
-}
 const bigBook = () => picture('wd|book', 124, 98, (g) => {
   const B = '#3f7fd6'; tBox(g, 10, 14, 104, 76, 7, dark(B, 0.25)); g.fillStyle = '#f7f1de'; g.fillRect(18, 74, 93, 11); for (const y of [77, 80.6]) stroke(g, [[20, y], [109, y]], '#c9c3ae', 1);
   toon(g, (q) => q.roundRect(10, 8, 104, 68, 7), B, { cx: 62, cy: 42, rx: 52, ry: 34 }, undefined, 5.4); g.fillStyle = dark(B, 0.34); g.fillRect(13, 11, 13, 62); stroke(g, [[27, 11], [27, 73]], INK, 2.2);
@@ -710,6 +719,69 @@ export function drawBounty(ctx, x, y, o, env) {
   const t = o.t ?? 1, m = env.motion, s = (o.s || 1) * (m ? 1 + 0.5 * Math.exp(-t * 9) : 1), up = m ? 16 * (1 - Math.exp(-t * 5)) : 16;
   for (let i = 0; i < 7; i++) { const a = -Math.PI * (0.08 + 0.84 * (i / 6)), D = m ? 72 * (1 - Math.exp(-t * 5)) : 66, fall = m ? 60 * t * t : 0; ctx.globalAlpha = m ? clamp01(1.8 - t) : 1; put(ctx, coin(), x + Math.cos(a) * D * 1.05, y - up + Math.sin(a) * D * 0.75 + fall, (o.s || 1) * (0.7 + (i % 3) * 0.16)); } ctx.globalAlpha = 1;
   ctx.save(); ctx.translate(x, y - up); ctx.scale(s, s); ctx.rotate(-0.04); ctx.drawImage(bountyPaper(), -48, -27, 96, 54); word(ctx, `+${o.amount ?? 0}`, 0, 8, 23, '#ffffff', 6, 76); ctx.restore();
+}
+
+// ---------------------------------------------------------------- the clean draw: the courier fans the hammer, one book per enemy, the huge book last
+/** Keep everything that follows off the courier (inside save / restore). */
+function keepOff(ctx, h, R = 34) { if (!h) return; ctx.beginPath(); ctx.rect(h.x - 4000, h.y - 4000, 8000, 8000); ctx.arc(h.x, h.y, R, 0, TAU); ctx.clip('evenodd'); }
+const FAN_COL = ['#3f7fd6', '#22b8a0', '#e8f6ff'];
+const fanBook = (i) => spr(`wf2|book|${i}`, 24, (g) => { const B = FAN_COL[i]; tBox(g, -16, -8, 32, 21, 3, dark(B, 0.25)); g.fillStyle = '#f7f1de'; g.fillRect(-13, 7, 28, 4); toon(g, (q) => q.roundRect(-16, -12, 32, 19, 3), B, { cx: 0, cy: -3, rx: 16, ry: 9.5 }, undefined, 4); stroke(g, [[-10, -11], [-10, 6]], INK, 1.8); stroke(g, [[-3, -3], [9, -3]], i === 2 ? '#22b8a0' : '#ffffff', 2.4); });
+const fanGlove = () => spr('wf2|hand', 15, (g) => { limbs(g, [[[[-6, 0], [2, 0]], 9], [[[2, -3], [9, -6]], 3.6], [[[3, 0], [10.5, 0]], 3.6], [[[2, 3], [9, 6]], 3.6]], '#dffaf3', 3.4); });
+const paperBit = (i) => spr(`wf2|bit|${i}`, 9, (g) => tPoly(g, i ? [[-6, -4], [5, -5], [6, 3], [-3, 5]] : [[-5, -5], [6, -2], [2, 6], [-6, 3]], i ? '#dff6ff' : '#ffffff', undefined, 2.6));
+const burst = () => spr('wf2|burst', 34, (g) => { const P = starPts(9, 30, 13).map(([x, y], i) => (i % 4 ? [x, y] : [x * 0.76, y * 0.76])); g.fillStyle = INK; g.beginPath(); P.forEach(([x, y]) => g.lineTo(x * 1.1, y * 1.1)); g.fill(); g.fillStyle = SIGN.mint; g.beginPath(); P.forEach(([x, y]) => g.lineTo(x, y)); g.fill(); g.fillStyle = '#ffffff'; g.beginPath(); P.forEach(([x, y]) => g.lineTo(x * 0.7, y * 0.7)); g.fill(); });
+/** "Gone": a torn white page with a round hole through it. */
+const holePage = () => spr('wf2|gone', 24, (g) => {
+  tPoly(g, [[-15, -17], [-4, -15], [3, -18], [15, -16], [13, -4], [16, 6], [14, 17], [2, 15], [-7, 18], [-16, 15], [-14, 2]], '#f4fffb', undefined, 4);
+  for (const y of [-11, 11]) stroke(g, [[-9, y], [9, y]], '#8fb9b2', 1.8);
+  for (let i = 0; i < 7; i++) { const a = i / 7 * TAU + 0.3; stroke(g, [[Math.cos(a) * 6, Math.sin(a) * 6], [Math.cos(a) * (i % 2 ? 11 : 14), Math.sin(a) * (i % 2 ? 11 : 14)]], '#22796c', 2); }
+  fillEll(g, 0, 0, 7.6, 7.6, '#8ff0dc'); fillEll(g, 0, 0, 6, 6, '#071416');
+});
+/** The boss is still standing: cracks round the blow, no hole. */
+const cracks = () => spr('wf2|crack', 64, (g) => { for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + 0.2, q = (r, w) => [Math.cos(a + w) * r, Math.sin(a + w) * r], p = [q(34, 0), q(43, 0.14), q(49, -0.08), q(i % 2 ? 54 : 60, 0.05)]; stroke(g, p, INK, 7); stroke(g, p, '#ffffff', 3); } });
+
+/** How far a beaten enemy is knocked back, in px, for the DRAW position only: [dx, dy]. angle = the way the book flew, t = seconds since the hit. */
+export function fanBack(angle, t, env) { const q = env.motion ? 9 * Math.min(1, t / 0.04) * Math.exp(-Math.max(0, t - 0.04) * 7) : 0; return [Math.cos(angle) * q, Math.sin(angle) * q]; }
+export function drawFanHand(ctx, o, env) {
+  const a = o.angle || 0, t = o.t ?? 0, m = env.motion, w = clamp01(o.wind || 0);
+  if (w > 0) { const s = (m ? 0.3 + 0.55 * ease(w) : 0.75) * (o.s || 1), D = 98; ctx.save(); ctx.translate(o.x - Math.cos(a) * D, o.y - Math.sin(a) * D * 0.7 - 14); ctx.rotate(m ? -0.5 * w : -0.3); ctx.scale(s, s); ctx.drawImage(bigBook(), -62, -49, 124, 98); ctx.restore(); return; }
+  if (t > 0.14) return;
+  ctx.save(); ctx.translate(o.x, o.y); ctx.rotate(a); ctx.lineCap = 'round';
+  if (m) { const q = 1 - t / 0.14; for (const [r, c, wd] of [[37, 'rgba(143,240,220,0.5)', 13], [38, 'rgba(255,255,255,0.75)', 5]]) { ctx.strokeStyle = c; ctx.lineWidth = wd * q; ctx.beginPath(); ctx.arc(0, 0, r, (o.n || 0) % 2 ? -1.25 : 0.05, (o.n || 0) % 2 ? -0.05 : 1.25); ctx.stroke(); } if (t < 0.07) put(ctx, burst(), 60, 0, o.last ? 0.7 : 0.4); }
+  put(ctx, fanGlove(), 39, 0, 1.1); ctx.restore();
+}
+export function drawFanShot(ctx, o, env) {
+  if (!env.motion) return;
+  const { from, to } = o, k = clamp01(o.k ?? 0), a = Math.atan2(to.y - from.y, to.x - from.x), L = Math.max(1, Math.hypot(to.x - from.x, to.y - from.y) - 42), D = 42 + L * k, x = from.x + Math.cos(a) * D, y = from.y + Math.sin(a) * D;
+  if (o.last) { ctx.save(); keepOff(ctx, from); drawHugeBook(ctx, { x, y, angle: a, s: 0.8 + 0.75 * k, t: k * 0.2 }, env); ctx.restore(); return; }
+  const tail = Math.min(230, L * k); ctx.save(); ctx.translate(x, y); ctx.rotate(a);
+  for (const [w, c, q] of [[13, 'rgba(34,184,160,0.65)', 1], [6, '#dffaf3', 0.8]]) { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(-tail * q, 0); ctx.lineTo(0, -w); ctx.lineTo(0, w); ctx.closePath(); ctx.fill(); }
+  put(ctx, fanBook((o.n || 0) % 3), 0, 0, 1.05); ctx.restore();
+}
+export function drawFanHit(ctx, o, env) {
+  const k = clamp01(o.k ?? 0), m = env.motion, n = o.n || 0, a = o.angle || 0, s = Math.max(0.75, Math.min(1.25, (o.r || 18) / 19)), tilt = ((n * 0.7) % 1 - 0.5) * 0.7;
+  ctx.save(); keepOff(ctx, o.hero); ctx.globalAlpha = m ? clamp01((1 - k) * 4) : 1; turned(ctx, holePage(), o.x, o.y, tilt, s * (m ? 1 + 0.6 * Math.max(0, 1 - k * 14) : 1));
+  if (m && k < 0.1) { ctx.globalAlpha = 1 - (k / 0.1) ** 3; turned(ctx, burst(), o.x, o.y, n * 1.3, s * (0.65 + 5 * k)); }
+  if (m && k < 0.36) { const q = k / 0.36, d = 1 - (1 - q) ** 2; ctx.globalAlpha = 1 - q * q; for (let i = 0; i < 4; i++) { const b = a + (i - 1.5) * 0.55 + (n % 3) * 0.12, D = (16 + 46 * d * (0.75 + (i % 2) * 0.35)) * s; turned(ctx, paperBit(i % 2), o.x + Math.cos(b) * D, o.y + Math.sin(b) * D + 14 * q * q, q * 7 + i, 0.95); } }
+  ctx.globalAlpha = 1; ctx.restore();
+}
+export function drawSlam(ctx, o, env) {
+  const k = clamp01(o.k ?? 0), m = env.motion, r = o.r || 20, a = o.angle || 0, side = Math.cos(a) < 0 ? -1 : 1, R0 = r * 1.3, big = o.boss ? 1.5 : 1.25;
+  ctx.save(); keepOff(ctx, o.hero); ctx.lineCap = 'round';
+  if (!m) { ring(ctx, o.x, o.y, R0 + 46, INK, 11); ring(ctx, o.x, o.y, R0 + 46, SIGN.teal, 8); ring(ctx, o.x, o.y, R0 + 46, '#ffffff', 4); }
+  else if (k < 0.55) { const q = k / 0.55, d = 1 - (1 - q) ** 3; ctx.globalAlpha = 1 - q * q; for (const [e, c, w] of [[0, SIGN.teal, 20], [0, '#ffffff', 9], [-34, SIGN.mint, 5]]) ring(ctx, o.x, o.y, R0 + 175 * d + e * d, c, w * (1 - q * 0.8)); }
+  ctx.globalAlpha = m ? clamp01((1 - k) * 5) : 1;
+  if (o.boss) put(ctx, cracks(), o.x, o.y, r / 34 * 1.75 * (m ? 1 + 0.4 * Math.max(0, 1 - k * 9) : 1)); else turned(ctx, holePage(), o.x, o.y, -0.12, 1.7);
+  if (m) {
+    for (let i = 0; i < 12 && k < 0.7; i++) { const q = k / 0.7, d = 1 - (1 - q) ** 2.4, b = i / 12 * TAU + 0.2, D = R0 + (90 + (i * 37 % 50)) * d; ctx.globalAlpha = 1 - q * q; turned(ctx, paperBit(i % 2), o.x + Math.cos(b) * D, o.y + Math.sin(b) * D * 0.8 + 40 * q * q - 20 * Math.sin(q * Math.PI), q * 9 + i, 1.7); }
+    if (k < 0.14) { ctx.globalAlpha = 1 - (k / 0.14) ** 3; turned(ctx, burst(), o.x, o.y, 0.3, r / 30 * 1.9 + k * 6); }
+  }
+  // the book: one beat flat against the target, then it drops beside the feet (or bounces off the boss, who stays up)
+  const h = clamp01((k - 0.1) / 0.3), at = m ? h : 1, hop = Math.sin(at * Math.PI) * (o.boss ? 70 : 34); ctx.globalAlpha = m ? clamp01((1 - k) * 5) : 1;
+  ctx.save(); ctx.translate(o.x - side * at * (r + 62), o.y + at * (r * 0.8) - hop); ctx.rotate(mix(a + (side < 0 ? Math.PI : 0), -side * (o.boss ? 3.3 : 0.16), at)); const z = mix(big, 0.8, at), sq = m && k < 0.1 ? 1 - 0.45 * Math.sin(k / 0.1 * Math.PI) : 1; ctx.scale(z * sq, z / Math.sqrt(sq)); ctx.drawImage(bigBook(), -62, -49, 124, 98); ctx.restore(); ctx.globalAlpha = 1; ctx.restore();
+}
+const countPlate = () => picture('wf2|count', 88, 50, (g) => tPoly(g, [[5, 11], [80, 5], [84, 40], [9, 46]], SIGN.teal, undefined, 5));
+export function drawFanCount(ctx, x, y, o, env) {
+  if (!o.n) return; const s = (o.s || 1) * (env.motion ? 1 + 0.32 * Math.exp(-(o.t ?? 1) * 22) : 1); ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.drawImage(countPlate(), -44, -25, 88, 50); word(ctx, `x${o.n}`, 0, 1, 27, '#ffffff', 6, 70); ctx.restore();
 }
 
 // ---------------------------------------------------------------- flat floor decals (never solid): low contrast on purpose

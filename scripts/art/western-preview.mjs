@@ -6,7 +6,7 @@ import { plankL } from '../../src/themes.js';
 import { registerArt, drawCover as shelfCover, drawSpine as shelfSpine, drawPicture } from '../../src/art/shelf.js';
 import { Rng, hashString } from '../../src/util.js';
 import { TAU, INK, LIGHT, spr, toon, tEll, tBox, tPoly, fillEll, stroke, eyeWhite, pupilSprite } from '../../src/toon.js';
-import { makeCourier, stepCourier, poseOf } from '../../src/courier-motion.js';
+import { makeCourier, stepCourier, poseOf, courierEvent } from '../../src/courier-motion.js';
 import { drawCourier } from '../../src/courier-art.js';
 
 const IN_BROWSER = typeof window !== 'undefined';
@@ -54,13 +54,15 @@ function lightRoom(ctx, R, px, py, time) {
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
 }
 const heroes = new WeakMap();
-function hero(ctx, key, x, y, aim, dt) {
+function hero(ctx, key, x, y, aim, dt, thrown = false) {
   let m = heroes.get(key); if (!m) heroes.set(key, m = makeCourier());
+  if (thrown) courierEvent(m, 'throw', {}, !reduced());
   stepCourier(m, dt, { x, y, vx: 0, vy: 0, aim }, !reduced());
   ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(x, y + 12, 23, 10, 0, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgba(243,230,200,0.65)'; ctx.lineWidth = 2.5; ctx.stroke();
   drawCourier(ctx, { x, y }, poseOf(m, aim, !reduced()), 0, false, 1.3);
 }
-function stage(cv, Wd, Ht, zoom) { const dpr = Math.max(2, Math.min(3, window.devicePixelRatio || 1)); cv.style.width = `${Wd * SCALE * zoom}px`; cv.width = Math.round(Wd * SCALE * zoom * dpr); cv.height = Math.round(Ht * SCALE * zoom * dpr); cv.style.aspectRatio = `${Wd} / ${Ht}`; const ctx = cv.getContext('2d'); return (fn) => { const s = cv.width / Wd; ctx.setTransform(s, 0, 0, s, 0, 0); fn(ctx); }; }
+const seen = IN_BROWSER ? new IntersectionObserver((l) => { for (const q of l) q.target._off = !q.isIntersecting; }) : null;   // canvases off the screen are not drawn
+function stage(cv, Wd, Ht, zoom) { seen.observe(cv); const dpr = Math.max(2, Math.min(3, window.devicePixelRatio || 1)); cv.style.width = `${Wd * SCALE * zoom}px`; cv.width = Math.round(Wd * SCALE * zoom * dpr); cv.height = Math.round(Ht * SCALE * zoom * dpr); cv.style.aspectRatio = `${Wd} / ${Ht}`; const ctx = cv.getContext('2d'); return (fn) => { if (cv._off) return; const s = cv.width / Wd; ctx.setTransform(s, 0, 0, s, 0, 0); fn(ctx); }; }
 const frames = []; let clock = 0, last = 0;
 function run() { const step = (now) => { const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now; if (window.__hold === undefined) clock += dt; else clock = window.__hold; for (const f of frames) f(clock, dt); requestAnimationFrame(step); }; requestAnimationFrame(step); }
 function at(loop, total, time) { let t = time % total; for (let i = 0; i < loop.length; i++) { if (t < loop[i][1]) return { state: loop[i][0], t, k: t / loop[i][1], prev: loop[(i + loop.length - 1) % loop.length][0] }; t -= loop[i][1]; } return { state: loop[0][0], t: 0, k: 0 }; }
@@ -107,14 +109,14 @@ function looksPage() {
 // ---------------------------------------------------------------- the pose page
 const CAST = [
   { id: 'boss', name: 'The Fastest Pen', r: 34, up: 26, cell: 210, h: 260, range: 96, draw: W.drawFastestPen, tell: W.drawFastestPenTell, states: W.PEN_STATES, say: 'Three attacks: a fan of three pens (crouched, both arms crossed), a thrown bottle of ink (one arm high), a typewriter-ribbon lasso (a loop overhead). Then the duel poses.' },
-  { id: 'slinger', name: 'Gunslinger', r: 15, up: 16, cell: 130, h: 150, draw: W.drawGunslinger, tell: W.drawGunslingerTell, states: W.SLINGER_STATES, say: 'Honest: the hand goes LOW and closes on the pen. Bluff: the hand goes HIGH, open and empty.' },
+  { id: 'slinger', name: 'Gunslinger', r: 15, up: 16, cell: 130, h: 150, draw: W.drawGunslinger, tell: W.drawGunslingerTell, states: W.SLINGER_STATES, say: 'Now: the hand drops LOW and closes on the pen. Bluff: the hand goes HIGH, open and empty.' },
   { id: 'tumble', name: 'Tumblepage', r: 16, up: 8, cell: 150, h: 120, draw: W.drawTumblepage, tell: W.drawTumblepageTell, states: W.TUMBLE_STATES, say: 'Loose pages that roll, gather more pages and grow. Three sizes.', sizes: [10, 16, 24] },
   { id: 'rattle', name: 'Rattlespine', r: 13, up: 20, cell: 210, h: 150, dx: -50, draw: W.drawRattlespine, tell: W.drawRattlespineTell, states: W.RATTLE_STATES, say: 'Coils, rattles (drawn as red arcs, so it works with the sound off), then strikes in a straight line.' },
   { id: 'jacket', name: 'Dust Jacket', r: 15, up: 24, cell: 170, h: 180, range: 70, draw: W.drawDustJacket, tell: W.drawDustJacketTell, states: W.JACKET_STATES, say: 'Nobody inside; the eyes are its buttons. Kicks up dust that hides outlines, never shots.' },
   { id: 'vulture', name: 'Paper Vulture', r: 13, up: 42, cell: 160, h: 190, draw: W.drawVulture, tell: W.drawVultureTell, states: W.VULTURE_STATES, say: 'Circles overhead; watch the shadow. The red ring closes, it dives, and leaves with your coins.' },
 ];
 const DUR = { warnFan: 1, warnBlot: 1.1, warnLasso: 1.1, fan: 0.5, blot: 0.9, lasso: 0.6, warn: 0.9, charge: 1, grow: 0.8, strike: 0.45, kick: 0.5, dive: 0.9, hit: 0.5, draw: 0.3, shot: 0.4, defeated: 2.5 };
-const LABEL = { warnFan: 'fan warning', fan: 'fan attack', warnBlot: 'bottle warning', blot: 'bottle attack', warnLasso: 'lasso warning', lasso: 'lasso attack', enter: 'steps out', twitch: 'hand twitch (honest)', warn: 'warning', kick: 'kicks up dust', flee: 'flies off with coins' };
+const LABEL = { warnFan: 'fan warning', fan: 'fan attack', warnBlot: 'bottle warning', blot: 'bottle attack', warnLasso: 'lasso warning', lasso: 'lasso attack', enter: 'steps out', twitch: 'hand drops (now)', warn: 'warning', kick: 'kicks up dust', flee: 'flies off with coins' };
 const label = (s) => LABEL[s] || s;
 const posed = (state, t, prev) => { const d = DUR[state], u = d ? t % (d + 0.6) : t % 6; return { state, t: u, k: d ? Math.min(1, u / d) : undefined, prev }; };
 const dustOf = (e) => ({ x: e.x, y: e.y + 8, R: 70, k: 0.05 + e.t * 0.5, seed: 1 });
@@ -137,10 +139,10 @@ function stepDuel(D, dt) {
   switch (D.phase) {
     case 'bell': D.drop = Math.min(1, D.t / 0.45); D.tolls = Math.min(3, Math.max(0, Math.floor((D.t - 0.5) / T.toll) + 1)); D.tt = D.tolls ? D.t - 0.5 - (D.tolls - 1) * T.toll : 9; if (D.t > 0.5 + T.toll * 3) to('enter'); break;
     case 'enter': D.morph = Math.min(1, D.t / 0.35); if (D.t > 0.9) { to('stare'); D.r = D.r0 = startR(D); D.speedPx = (D.r0 - D.hit) / T.ring; D.bluffAt = D.bluff === 'yes' || (D.bluff === 'maybe' && Math.random() < 0.5) ? D.r0 - (D.r0 - D.hit) * (0.15 + Math.random() * 0.3) : 0; } break;
-    case 'stare': D.r -= D.speedPx * dt; if (D.bluffAt && D.r <= D.bluffAt) { D.bluffAt = 0; to('bluff'); break; } if (!D.bluffAt && D.r <= D.hit + band + D.speedPx * 0.3) to('twitch'); break;
+    case 'stare': D.r -= D.speedPx * dt; if (D.bluffAt && D.r <= D.bluffAt) { D.bluffAt = 0; to('bluff'); break; } if (!D.bluffAt && D.r <= D.hit + band) to('twitch'); break;
     case 'bluff': if (D.t < 0.4) D.r = Math.max(D.hit + band + 6, D.r - D.speedPx * dt); if (D.t > 0.9) { to('stare'); D.r = D.r0; } break;   // the hand lies 0.4 s before the ring does
     case 'twitch': D.r -= D.speedPx * dt; if (Math.abs(D.r - D.hit) <= band) D.nowT = (D.nowT || 0) + dt; if (D.r < D.hit - band - 2) { D.kind = 'late'; to('late'); } break;
-    case 'clean': case 'early': case 'late': if (D.t > 2.4) to('off'); break;
+    case 'clean': if (D.t > fanOf(D).end + 1.6) to('off'); break; case 'early': case 'late': if (D.t > 2.4) to('off'); break;
   }
 }
 function tapDuel(D) {
@@ -154,30 +156,83 @@ function drawDuelScene(ctx, D, S, time, dt, key, Rm, bg, small) {
   const draw = D.who === 'boss' ? W.drawFastestPen : W.drawGunslinger, tell = D.who === 'boss' ? W.drawFastestPenTell : W.drawGunslingerTell;
   const out = P === 'bell' ? 0 : P === 'enter' ? Math.min(1, D.t / 0.8) : 1, st = { off: 'idle', bell: 'idle', enter: D.t < 0.8 ? 'enter' : 'stare', stare: 'stare', bluff: 'bluff', twitch: 'twitch', clean: D.t < 0.22 ? 'draw' : D.t < 0.9 ? 'hit' : 'defeated', early: D.t < 0.5 ? 'stare' : D.t < 0.65 ? 'draw' : D.t < 1.1 ? 'shot' : 'stare', late: D.t < 0.1 ? 'draw' : D.t < 0.6 ? 'shot' : 'stare' }[P];
   const e = { x: on ? DOOR[0] + (SPOT[0] - DOOR[0]) * out : SPOT[0], y: on ? DOOR[1] + (SPOT[1] - DOOR[1]) * out : SPOT[1], r, state: st, facing: Math.PI + a, t: st === 'defeated' ? D.t - 0.9 : st === 'shot' ? D.t - (P === 'late' ? 0.1 : 0.65) : D.t };
-  const others = [[W.drawGunslinger, W.drawGunslingerTell, { x: 1120, y: 560, r: 18, state: 'idle', facing: Math.PI }], [W.drawTumblepage, W.drawTumblepageTell, { x: 760, y: 250, r: 19, state: P === 'clean' && D.t > 0.12 ? 'defeated' : 'idle', facing: Math.PI, t: D.t }], [W.drawVulture, W.drawVultureTell, { x: 620, y: 590, r: 15, state: 'circle', facing: 0 }]], frozen = { ...env, motion: env.motion && !on };
-  ctx.drawImage(bg, 0, 0, DW, DH); for (const [d, , o] of others) d(ctx, o, o.state === 'defeated' ? env : frozen); draw(ctx, e, env); hero(ctx, key, HERO[0], HERO[1], a, dt);
+  const F = P === 'clean' && fanOf(D);
+  const others = [[W.drawGunslinger, W.drawGunslingerTell, { x: 1120, y: 560, r: 18, state: 'idle', facing: Math.PI }], [W.drawTumblepage, W.drawTumblepageTell, { x: 760, y: 250, r: 19, state: 'idle', facing: Math.PI }], [W.drawVulture, W.drawVultureTell, { x: 620, y: 590, r: 15, state: 'circle', facing: 0 }]], frozen = { ...env, motion: env.motion && !on };
+  if (F) { others.forEach(([, , o], i) => beaten(o, F.shots[F.shots.findIndex((q) => q.i === i)], D.t, env)); beaten(e, F.shots.at(-1), D.t, env, D.who === 'boss', 'stare'); }
+  ctx.drawImage(bg, 0, 0, DW, DH); for (const [d, , o] of others) d(ctx, o, F ? env : frozen); draw(ctx, e, env); hero(ctx, key, HERO[0], HERO[1], F ? fanAim(F, D.t) : a, dt, F && D.t - dt < fanLatest(F, D.t));
   if (!$('#lights')?.checked) lightRoom(ctx, Rm, HERO[0], HERO[1], time);
-  for (const [, tl, o] of others) tl(ctx, o, frozen);
+  for (const [, tl, o] of others) tl(ctx, o, F ? env : frozen);
   const css = (fn) => { const m = ctx.getTransform(); ctx.setTransform(S, 0, 0, S, 0, 0); fn(); ctx.setTransform(m); }, LY = hud(D), { w, h, z } = LY, { x: bx, y: by, r: br } = LY.btn;
   const dueling = ['enter', 'stare', 'bluff', 'twitch', 'clean', 'early', 'late'].includes(P);
   if (P === 'bell' && D.tolls) W.drawTollRing(ctx, { x: DOOR[0], y: DOOR[1], k: D.tt / Math.min(0.9, T.toll), R: 900 }, env);
   if (dueling) css(() => W.drawEdges(ctx, w, h, P === 'enter' ? D.t / 0.4 : P === 'clean' ? 1 - D.t : 1, env));
-  if (['stare', 'bluff', 'twitch'].includes(P)) W.drawDuelLine(ctx, { x: HERO[0], y: HERO[1], angle: a, len: 760, w: 84, k: 1 }, env);
   tell(ctx, e, env);
   if (['stare', 'bluff', 'twitch'].includes(P)) W.drawDuelRing(ctx, { x: e.x, y: e.y - up, r: D.r, hit: D.hit, band: D.band, stutter: P === 'bluff' && D.t > 0.4, t: D.t, nowT: D.nowT || 0.08 }, env);
-  if (P === 'clean' && D.t < 0.75) { const q = D.t / 0.5 * 860; W.drawHugeBook(ctx, { x: HERO[0] + 40 + Math.cos(a) * q, y: HERO[1] + Math.sin(a) * q, angle: a, s: 1.35, t: D.t }, env); }
+  if (F) drawFan(ctx, F, D.t, env);
   if (P === 'early' && D.t < 0.8) { const q = D.t / 0.5 * 700, b = a - 0.42; W.drawHugeBook(ctx, { x: HERO[0] + 40 + Math.cos(b) * q, y: HERO[1] + Math.sin(b) * q, angle: b, s: 1.1, t: D.t }, env); }
-  if (['clean', 'early', 'late'].includes(P) && D.t > (P === 'clean' ? 0.22 : 0.1)) W.drawDuelResult(ctx, SPOT[0], SPOT[1] - 150, { kind: D.kind || P, t: D.t - (P === 'clean' ? 0.22 : 0.1), s: 1.7 }, env);
-  if (P === 'clean' && D.t > 0.5) W.drawBounty(ctx, SPOT[0], SPOT[1] - 20, { amount: T.bounty, t: D.t - 0.5, s: 1.7 }, env);
+  if (['clean', 'early', 'late'].includes(P) && D.t > (P === 'clean' ? 0 : 0.1)) W.drawDuelResult(ctx, SPOT[0], SPOT[1] - 150, { kind: D.kind || P, t: D.t - (P === 'clean' ? 0 : 0.1), s: 1.7 }, env);
+  if (F) fanScore(ctx, F, D.t, SPOT[0] + 200, SPOT[1], T.bounty, env);
   css(() => {
     if (P === 'bell' || P === 'enter') W.drawBell(ctx, w / 2, 0, { drop: P === 'enter' ? Math.max(0, 1 - D.t / 0.3) : D.drop, tolls: D.tolls, tt: D.tt, s: z }, env);
     if (P === 'bell') { W.drawDrawButton(ctx, bx, by, br, { k: 0 }, env); if (D.tolls) W.drawBankNow(ctx, bx, by, br, { t: D.t }, env); } else if (dueling) W.drawDrawButton(ctx, bx, by, br, { k: P === 'enter' ? D.morph : ['clean', 'early', 'late'].includes(P) ? Math.max(0, 1 - Math.max(0, D.t - 0.6) * 3) : 1, now: P === 'twitch' && Math.abs(D.r - D.hit) <= D.band, pressed: P === 'clean' && D.t < 0.15 }, env);
     if (['stare', 'bluff', 'twitch'].includes(P)) W.drawHandClose(ctx, LY.hand.x, LY.hand.y, LY.hand.w, LY.hand.h, { who: D.who, state: P, t: D.t }, env);
   });
 }
+// ---------------------------------------------------------------- the clean draw. The rhythm, the order and this list are the preview's; the rules own them in the game
+const FLY = 0.1, HITLIFE = 1.4, SLAMLIFE = 1.2;
+/** Enemies in throwing order (nearest first, sweeping round the room inside each distance band), then the last one. targets = [{ x, y }] -> shots */
+function makeFan(from, targets, last) {
+  const L = targets.map((q, i) => ({ i, x: q.x, y: q.y, angle: Math.atan2(q.y - from.y, q.x - from.x), d: Math.hypot(q.x - from.x, q.y - from.y) })).sort((p, q) => Math.floor(p.d / 230) - Math.floor(q.d / 230) || p.angle - q.angle);
+  const of = L.length + 1, gaps = L.slice(1).map((_, i) => 0.09 - 0.05 * Math.min(1, i / 12)), z = Math.min(1, 1 / Math.max(0.01, gaps.reduce((p, q) => p + q, 0))); let t = 0.15;
+  const shots = L.map((q, i) => ({ ...q, n: i + 1, of, last: false, at: i ? (t += gaps[i - 1] * z) : t }));
+  shots.push({ ...last, i: -1, angle: Math.atan2(last.y - from.y, last.x - from.x), n: of, of, last: true, at: t + 0.2 }); return { from, shots, end: t + 0.2 + FLY };
+}
+const DUEL_ROOM = [{ x: 1120, y: 556 }, { x: 760, y: 250 }, { x: 620, y: 535 }];
+const fanOf = (D) => (D.fan?.who === D.who ? D.fan : (D.fan = Object.assign(makeFan({ x: HERO[0], y: HERO[1] }, DUEL_ROOM, { x: SPOT[0], y: SPOT[1] - 8, r: (D.who === 'boss' ? 34 : 15) * VS, boss: D.who === 'boss' }), { who: D.who })));
+const fanLatest = (F, t) => F.shots.reduce((p, q) => (q.at <= t ? q.at : p), -9);
+const fanAim = (F, t) => (F.shots.find((q) => q.at > t - 0.04) || F.shots.at(-1)).angle;
+/** Move one enemy through its hit: knocked back, then down. The boss takes it and stays up. */
+function beaten(o, q, t, env, boss, calm = o.state) { const u = t - q.at - FLY; if (u < 0) { o.state = calm; o.t = t; return; } const [dx, dy] = W.fanBack(q.angle, u, env), z = q.last ? 2.4 : 1; o.x += dx * z; o.y += dy * z; o.prev = undefined; if (boss) { o.state = u < 0.75 ? 'hit' : 'tired'; o.t = u < 0.75 ? u : u - 0.75; o.prev = u < 0.75 ? undefined : 'hit'; } else { o.state = u < 0.12 ? 'hit' : 'defeated'; o.t = u < 0.12 ? u : u - 0.12; } }
+/** Everything the clean draw paints, in order: old pages first, books in flight on top. */
+function drawFan(ctx, F, t, env) {
+  const hero = F.from; let thrown = null;
+  for (const q of F.shots) { const u = t - q.at; if (u >= 0) thrown = q; const h = u - FLY; if (h < 0) continue; if (q.last) { if (h < SLAMLIFE) W.drawSlam(ctx, { x: q.x, y: q.y, r: q.r, angle: q.angle, k: h / SLAMLIFE, boss: q.boss, hero }, env); } else if (h < HITLIFE) W.drawFanHit(ctx, { x: q.x, y: q.y, r: q.r || 18, angle: q.angle, k: h / HITLIFE, n: q.n, hero }, env); }
+  for (const q of F.shots) { const u = t - q.at; if (u >= 0 && u < FLY) W.drawFanShot(ctx, { from: hero, to: q, k: u / FLY, n: q.n, of: q.of, last: q.last }, env); }
+  const L = F.shots.at(-1), w = (t - (L.at - 0.18)) / 0.18; if (w > 0 && w < 1) W.drawFanHand(ctx, { ...hero, angle: L.angle, n: L.n, last: true, wind: w }, env); else if (thrown) W.drawFanHand(ctx, { ...hero, angle: thrown.angle, t: t - thrown.at, n: thrown.n, last: thrown.last }, env);
+}
+function fanScore(ctx, F, t, x, y, amount, env) { const hits = F.shots.filter((q) => t >= q.at + FLY), l = hits.at(-1); if (l) W.drawFanCount(ctx, x, y - 92, { n: hits.length, t: t - l.at - FLY, s: 1.35 }, env); if (t > F.end + 0.25) W.drawBounty(ctx, x, y + 10, { amount, t: t - F.end - 0.25, s: 1.7 }, env); }
+
+const KINDS = [['Room of 4', 4], ['Room of 20', 20], ['60 enemies', 60], ['The boss', 9]], FROM = { x: 700, y: 335 };
+/** A full room at fixed places: off the shelves, the courier and each other. */
+function crowd(n) {
+  const r = new Rng(hashString(`fan${n}`)), out = [], far = n > 30 ? 62 : 92, kinds = [[W.drawTumblepage, W.drawTumblepageTell, 16, 'idle'], [W.drawGunslinger, W.drawGunslingerTell, 15, 'idle'], [W.drawRattlespine, W.drawRattlespineTell, 13, 'idle'], [W.drawDustJacket, W.drawDustJacketTell, 15, 'idle'], [W.drawVulture, W.drawVultureTell, 13, 'circle'], [W.drawTumblepage, W.drawTumblepageTell, 10, 'idle']];
+  for (let g = 0; out.length < n && g < 9000; g++) { const x = r.int(60, 1410), y = r.int(90, 610); if (Math.hypot(x - FROM.x, y - FROM.y) < 125 || Math.hypot(x - 1130, y - 335) < 130 || (x > 1200 && y > 220 && y < 400) || SHELVES.some(([a, b, w, h]) => x > a - 24 && x < a + w + 24 && y > b - 34 && y < b + h + 24) || out.some((o) => Math.hypot(o.x - x, o.y - y) < far)) continue; const [d, l, R, state] = kinds[out.length % 6]; out.push({ d, l, x, y, r: R * VS, state, seed: out.length }); }
+  return out;
+}
+/** Enemy pages still in the air: drawn last, so the clean draw never hides one. */
+const AIR = [[600, 240, 0.8], [850, 420, 2.4], [560, 390, -0.4], [900, 270, 2.9]];
+const airPage = (ctx, x, y, a) => { put(ctx, spr('pv|air', 16, (g) => { fillEll(g, 0, 0, 13, 13, '#ff4d5e'); tPoly(g, [[-8, -6], [8, -7], [7, 6], [-7, 7]], '#ffe9dc', undefined, 3); }), x + Math.cos(a) * 3, y + Math.sin(a) * 3); };
+function fanSection(Rm, bg) {
+  const cv = $('#fan'), key = {}, show = stage(cv, DW, DH, 1), S = window.__F = { kind: 1, t: 0 }; let F, list, lead;
+  const load = (i) => { const boss = i === 3; S.kind = i; S.t = 0; list = crowd(KINDS[i][1] - 1); lead = { d: boss ? W.drawFastestPen : W.drawGunslinger, l: boss ? W.drawFastestPenTell : W.drawGunslingerTell, x: 1130, y: 335, r: (boss ? 34 : 15) * VS, state: 'twitch' }; const env = { time: 0, motion: true };
+    F = makeFan(FROM, list.map((o) => ({ x: o.x, y: o.y - (o.d === W.drawVulture ? W.vultureHeight(o, env) : 0) })), { x: lead.x, y: lead.y - 8, r: lead.r, boss }); F.byI = []; for (const q of F.shots) if (!q.last) F.byI[q.i] = q; for (const b of $('#kinds').children) b.setAttribute('aria-pressed', String(b === $('#kinds').children[i])); };
+  KINDS.forEach(([n], i) => { const b = document.createElement('button'); b.textContent = n; b.onclick = () => load(i); $('#kinds').append(b); }); $('#replay').onclick = () => { S.t = 0; }; load(1);
+  let heard = 0; const onShot = ({ n, of, last }) => { $('#shot').textContent = `Sound hook: shot ${n} of ${of}${last ? ', last' : ''}`; };
+  frames.push((time, dt) => {
+    if (window.__fan !== undefined) S.t = window.__fan; else { S.t += dt * ($('#slow').checked ? 0.2 : 1); if (S.t > F.end + 3) S.t = 0; }
+    const t = S.t - 0.5, env = { time, motion: !reduced(), look: FROM }, now = F.shots.filter((q) => q.at <= t).at(-1); if (now && now.n !== heard) onShot(now); heard = now ? now.n : 0; if (!now) $('#shot').textContent = 'Sound hook: waiting';
+    show((ctx) => {
+      const all = list.map((o, i) => { const e = { ...o, facing: Math.atan2(FROM.y - o.y, FROM.x - o.x) }; beaten(e, F.byI[i], t, env); return e; }), b = { ...lead, facing: Math.PI }; beaten(b, F.shots.at(-1), t, env, S.kind === 3); all.push(b); all.sort((p, q) => p.y - q.y);
+      const L = F.shots.at(-1), h = t - L.at - FLY; ctx.fillStyle = '#050c0e'; ctx.fillRect(0, 0, DW, DH); ctx.save(); if (env.motion && h > 0 && h < 0.35) ctx.translate(Math.sin(h * 70) * 9 * (1 - h / 0.35), Math.cos(h * 58) * 6 * (1 - h / 0.35));
+      ctx.drawImage(bg, 0, 0, DW, DH); for (const e of all) e.d(ctx, e, env); hero(ctx, key, FROM.x, FROM.y, t < 0 ? 0 : fanAim(F, t), dt, now && t - now.at < 0.02); lightRoom(ctx, Rm, FROM.x, FROM.y, time); for (const e of all) if (h < 0 || e.state !== 'defeated') e.l(ctx, e, env);
+      const t0 = performance.now(); let n = 0; const di = ctx.drawImage; ctx.drawImage = function (...a) { n++; return di.apply(this, a); }; if (t >= 0) drawFan(ctx, F, t, env); delete ctx.drawImage; S.draws = Math.max(S.draws || 0, n); (S.ms ||= []).push(performance.now() - t0);
+      for (const [x, y, a] of AIR) airPage(ctx, x, y, a); ctx.restore(); if (t >= 0) { W.drawDuelResult(ctx, 1130, 185, { kind: 'clean', t, s: 1.7 }, env); fanScore(ctx, F, t, 1320, 335, 60 * KINDS[S.kind][1] / 4, env); }
+    });
+  });
+}
 const MOMENTS = [
   ['toll 1', { phase: 'bell', t: 1, drop: 1, tolls: 1, tt: 0.28 }], ['toll 3, bank now', { phase: 'bell', t: 2.9, drop: 1, tolls: 3, tt: 0.2 }], ['steps out', { phase: 'enter', t: 0.4, morph: 0.7, tolls: 3 }], ['stare', { phase: 'stare', t: 0.5, share: 0.8 }], ['bluff, hand first', { phase: 'bluff', t: 0.2, share: 0.6 }], ['bluff', { phase: 'bluff', t: 0.6, share: 0.4 }], ['now', { phase: 'twitch', t: 0.14, r: 0 }],
-  ['clean', { phase: 'clean', kind: 'clean', t: 0.3 }], ['bounty', { phase: 'clean', kind: 'clean', t: 1.1 }], ['too soon', { phase: 'early', kind: 'early', t: 0.72 }], ['too slow', { phase: 'late', kind: 'late', t: 0.18 }],
+  ['clean', { phase: 'clean', kind: 'clean', t: 0.33 }], ['bounty', { phase: 'clean', kind: 'clean', t: 1.2 }], ['too soon', { phase: 'early', kind: 'early', t: 0.72 }], ['too slow', { phase: 'late', kind: 'late', t: 0.18 }],
 ];
 function posesPage() {
   registerArt('western', W.WESTERN_ART);
@@ -196,13 +251,14 @@ function posesPage() {
   }
   // the duel
   const Rm = { W: DW, H: DH, theme: Th, lamps: LAMPS }, bg = buildRoom(DW, DH, Th, hue, [636, 286, 198, 108, W.WESTERN_WING.rug], SHELVES, LAMPS, 'western', DECO), cv = $('#duel'), key = {}, D = newDuel(); window.__D = D; let hold = null, small = false, show = stage(cv, DW, DH, 1);
-  const say = $('#say'), SAY = { off: 'Tap the picture (or press Space) to start.', bell: 'The bell tolls. Bank your SHHH! now.', enter: 'One steps out. The others freeze.', stare: 'Watch the hand.', bluff: 'Bluff: the hand is empty. Do not tap.', twitch: 'NOW!', clean: 'Clean draw.', early: 'Too soon: the book flew wide.', late: 'Too slow.' };
+  const say = $('#say'), SAY = { off: 'Tap the picture (or press Space) to start.', bell: 'The bell tolls. Bank your SHHH! now.', enter: 'One steps out. The others freeze.', stare: 'Watch his hand.', bluff: 'Bluff: the hand is empty. Do not tap.', twitch: 'NOW!', clean: 'Clean draw.', early: 'Too soon: the book flew wide.', late: 'Too slow.' };
   $('#small').addEventListener('change', () => { small = $('#small').checked; show = stage(cv, DW, DH, small ? 667 / 844 : 1); });
-  frames.push((time, dt) => { if (!hold && !window.__still) stepDuel(D, dt); if (hold && hold.phase === 'twitch') hold.r = hitR(D); const X = hold ? { ...D, ...hold, hit: hitR(D), band: 15, t: hold.t } : D; if (hold && hold.r !== undefined) X.r = hitR(D); if (hold && hold.share) X.r = hitR(D) + (startR(D) - hitR(D)) * hold.share; const s = X.phase === 'twitch' && Math.abs(X.r - X.hit) > X.band ? 'The hand twitches: honest. Wait for the ring.' : SAY[X.phase]; if (say.textContent !== s) say.textContent = s; show((ctx) => drawDuelScene(ctx, X, cv.width / (small ? 667 : 844), time, dt, key, Rm, bg, small)); });
+  frames.push((time, dt) => { if (!hold && !window.__still) stepDuel(D, dt); if (hold && hold.phase === 'twitch') hold.r = hitR(D); const X = hold ? { ...D, ...hold, hit: hitR(D), band: 15, t: hold.t } : D; if (hold && hold.r !== undefined) X.r = hitR(D); if (hold && hold.share) X.r = hitR(D) + (startR(D) - hitR(D)) * hold.share; const s = SAY[X.phase]; if (say.textContent !== s) say.textContent = s; show((ctx) => drawDuelScene(ctx, X, cv.width / (small ? 667 : 844), time, dt, key, Rm, bg, small)); });
   const tap = () => { hold = null; for (const q of $('#moments').children) q.setAttribute('aria-pressed', 'false'); tapDuel(D); };
   cv.addEventListener('pointerdown', (ev) => { ev.preventDefault(); tap(); }); addEventListener('keydown', (ev) => { if (ev.code === 'Space' && !ev.repeat && !/BUTTON|INPUT|SELECT/.test(ev.target.tagName)) { ev.preventDefault(); tap(); } }); cv.addEventListener('keydown', (ev) => { if (ev.code === 'Enter') tap(); });
   for (const id of ['who', 'speed', 'bluff']) $(`#${id}`).addEventListener('change', (ev) => { D[id] = ev.target.value; D.phase = 'off'; D.t = 0; });
   for (const [n, o] of MOMENTS) { const b = document.createElement('button'); b.textContent = n; b.setAttribute('aria-pressed', 'false'); b.onclick = () => { hold = o; for (const q of $('#moments').children) q.setAttribute('aria-pressed', String(q === b)); }; $('#moments').append(b); }
+  fanSection(Rm, bg);
   // a room with everybody in it
   { const c2 = $('#room'), sh = stage(c2, DW, DH, 1), k2 = {}, cyc = (list, time, each = 1.7) => { const i = Math.floor(time / each); return { ...posed(list[i % list.length], time % each), prev: undefined }; };
     frames.push((time, dt) => sh((ctx) => {
@@ -236,25 +292,28 @@ const looksHtml = `${head('Three Western looks', 'Three moving art directions fo
 <div class="band"><h1>Who is The Fastest Pen?</h1><p>Pick: <b>A</b>. The duel is won by watching a hand, and A is the look with the biggest, clearest hands.</p><p>Each look runs the same duel: stare, bluff (hand up, ring breaks), stare, NOW (hand low, ring solid white), your huge book.</p>${sw('zoom', 'Twice phone size')}${sw('still', 'Reduced motion')}</div>
 ${LOOKS.map((L, i) => `<section class="band${i % 2 ? '' : ' alt'}"><h2>${L.id}. ${L.name}</h2><p>${L.say}</p><div class="row"><canvas id="look-${L.id}"></canvas></div></section>`).join('\n')}`;
 const opt = (id, name, list) => `<label class="sw">${name} <select id="${id}">${list.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label>`;
-const posesHtml = `${head('Western cast preview', 'A moving preview of the art for The Western, book 4 of the game Overdue: a playable quick-draw duel, the boss and five other figures with a button for every pose, the lit room, book cover, spine and five chapter pictures.')}
+const posesHtml = `${head('Western cast preview', 'A moving preview of the art for The Western, book 4 of the game Overdue: a playable quick-draw duel, the clean draw that clears a room with one thrown book per enemy, the boss and five other figures with a button for every pose, the lit room, book cover, spine and five chapter pictures.')}
 <style>.wide{overflow-x:auto;margin-top:14px}.wide canvas{max-width:none}#duel{cursor:pointer;touch-action:manipulation}.squint canvas{filter:blur(2.5px)}.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:2;background:var(--bg);padding-block:4px}.cast{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:18px;align-items:start;margin-top:14px}@media(max-width:820px){.cast{grid-template-columns:minmax(0,1fr)}}#say{font-size:20px;min-height:1.5em;margin:10px 0 0}</style>
 <div class="band"><h1>The Western: play the duel, meet the cast</h1><p>Everything is at real phone size, except the single figures beside the pose buttons (2.2 times bigger). There is no sound here on purpose: the duel has to be fair without it.</p></div>
 <div class="band bar">${sw('still', 'Reduced motion')}${sw('dim', 'Poses in the dark')}${sw('left', 'Face left')}${sw('squint', 'Squint')}</div>
-<section class="band alt"><h2>The duel</h2><p>Tap the picture to start, then tap again to draw. Hand low and closed on the pen: honest. Hand high and empty: a bluff, wait.</p>${opt('who', 'Against', [['boss', 'The Fastest Pen'], ['slinger', 'Gunslinger']])}${opt('speed', 'Speed', [['slow', 'Slow (quiet room)'], ['fast', 'Fast (loud room)']])}${opt('bluff', 'Bluff', [['maybe', 'Maybe'], ['no', 'Honest'], ['yes', 'Always']])}${sw('small', 'Small phone (667 x 331)')}${sw('lights', 'Lighting off')}<p id="say" role="status"></p><div class="wide" style="margin-top:8px"><canvas id="duel" tabindex="0" aria-label="The duel. Tap, or press Enter, to start and to draw."></canvas></div><h3>Hold one moment still</h3><div class="btns" id="moments" style="margin-top:0"></div></section>
-<section class="band"><h2>In the room</h2><div class="wide"><canvas id="room"></canvas></div></section>
-${CAST.map(({ id, name, say }, i) => `<section class="band${i % 2 ? '' : ' alt'}"><h2>${name}</h2><p>${say}</p><div class="cast"><canvas id="big-${id}"></canvas><div class="btns" id="btn-${id}"></div></div><h3>Every pose at phone size</h3><div class="wide" style="margin-top:6px"><canvas id="sheet-${id}"></canvas></div></section>`).join('\n')}
+<section class="band alt"><h2>The duel</h2><p>When the bell rings, watch his hand. Tap DRAW when it drops to clear the room.</p><p>Tap the picture to start, then tap it again to draw. Hand high and empty is a bluff: wait.</p>${opt('who', 'Against', [['boss', 'The Fastest Pen'], ['slinger', 'Gunslinger']])}${opt('speed', 'Speed', [['slow', 'Slow (quiet room)'], ['fast', 'Fast (loud room)']])}${opt('bluff', 'Bluff', [['maybe', 'Maybe'], ['no', 'Honest'], ['yes', 'Always']])}${sw('small', 'Small phone (667 x 331)')}${sw('lights', 'Lighting off')}<p id="say" role="status"></p><div class="wide" style="margin-top:8px"><canvas id="duel" tabindex="0" aria-label="The duel. Tap, or press Enter, to start and to draw."></canvas></div><h3>Hold one moment still</h3><div class="btns" id="moments" style="margin-top:0"></div></section>
+<section class="band"><h2>A clean draw</h2><p>One book per enemy, nearest first, then the huge book on the gunslinger. A beaten enemy leaves a white page with a hole. The boss gets cracks and stays up.</p><div class="btns" id="kinds"></div><div class="btns"><button id="replay">Replay</button>${sw('slow', 'Slow motion (5 times slower)')}</div><p id="shot" style="color:var(--dim)"></p><div class="wide" style="margin-top:8px"><canvas id="fan"></canvas></div></section>
+<section class="band alt"><h2>In the room</h2><div class="wide"><canvas id="room"></canvas></div></section>
+${CAST.map(({ id, name, say }, i) => `<section class="band${i % 2 ? ' alt' : ''}"><h2>${name}</h2><p>${say}</p><div class="cast"><canvas id="big-${id}"></canvas><div class="btns" id="btn-${id}"></div></div><h3>Every pose at phone size</h3><div class="wide" style="margin-top:6px"><canvas id="sheet-${id}"></canvas></div></section>`).join('\n')}
 <section class="band alt"><h2>On the shelf</h2><p>Four spines from the game's own bookshelf, the western spine on its own, and the cover.</p><div class="wide"><canvas id="shelf"></canvas></div></section>
 <section class="band"><h2>Chapter pictures</h2><div class="row">${W.CHAPTERS.map((c, i) => `<figure><canvas id="ch${i}"></canvas><figcaption>${i + 1}. ${c}</figcaption></figure>`).join('')}</div></section>`;
 
-async function shots(out, join, only) {   // independent pages side by side; --only=looks,duel844,duel667,rooms,sheets runs some of them
+async function shots(out, join, only) {   // independent pages side by side; --only=looks,fan,fanstill,duel844,duel667,rooms,sheets runs some of them
   const { chromium } = await import('playwright'), b = await chromium.launch();
   const open = async (n = 'preview') => { const p = await b.newPage({ viewport: { width: 1760, height: 1000 }, deviceScaleFactor: 2 }), errs = []; p.on('pageerror', (e) => errs.push(e.message)); await p.route(/^https?:/, (r) => r.abort()); await p.goto(`file://${join(out, `${n}.html`)}`, { waitUntil: 'domcontentloaded' }); return [p, async () => { if (errs.length) throw new Error(`page errors: ${errs.slice(0, 3).join(' / ')}`); await p.close(); }]; };
-  const hold = async (p, t) => { await p.evaluate((v) => { window.__hold = v; }, t); await p.waitForTimeout(250); }, snap = (p, id, n) => p.locator(id).screenshot({ path: join(out, `${n}.png`) });
+  const hold = async (p, t) => { await p.evaluate((v) => { window.__hold = v; }, t); await p.waitForTimeout(250); }, snap = async (p, id, n) => { await p.locator(id).scrollIntoViewIfNeeded(); await p.waitForTimeout(150); return p.locator(id).screenshot({ path: join(out, `${n}.png`) }); };
   const looks = async () => { const [p, done] = await open('looks'); for (const [n, t] of [['stare', 2.4], ['bluff', 3.2], ['now', 4.9], ['clean', 5.9]]) { await hold(p, t); for (const L of 'ABC') await snap(p, `#look-${L}`, `look-${L}-${n}`); } await done(); };
   const duel = async (w) => { const [p, done] = await open(); if (w === 667) await p.check('#small'); await hold(p, 1.2); for (const [n] of MOMENTS) { await p.locator('#moments').getByRole('button', { name: n, exact: true }).click(); await p.waitForTimeout(200); await snap(p, '#duel', `duel-${w}-${n.replace(/\W+/g, '-')}`); } await p.check('#squint'); for (const n of ['bluff', 'now']) { await p.locator('#moments').getByRole('button', { name: n, exact: true }).click(); await p.waitForTimeout(200); await snap(p, '#duel', `duel-${w}-${n}-squint`); } await p.uncheck('#squint'); await p.check('#still'); for (const n of ['toll 1', 'bluff', 'now']) { await p.locator('#moments').getByRole('button', { name: n, exact: true }).click(); await p.waitForTimeout(200); await snap(p, '#duel', `duel-${w}-${n.replace(/\W+/g, '-')}-still`); } await done(); };
   const rooms = async () => { const [p, done] = await open(); for (const t of [2, 6, 9.2]) { await hold(p, t); await snap(p, '#room', `room-${t}`); } await done(); };
   const sheets = async () => { const [p, done] = await open(); await hold(p, 0.7); for (const mode of ['lit', 'dark', 'still', 'left', 'squint']) { const id = { dark: '#dim', still: '#still', left: '#left', squint: '#squint' }[mode]; if (id) await p.check(id); await p.waitForTimeout(200); for (const c of CAST) await snap(p, `#sheet-${c.id}`, `sheet-${c.id}-${mode}`); if (id) await p.uncheck(id); } await snap(p, '#shelf', 'shelf'); for (let i = 0; i < 5; i++) await snap(p, `#ch${i}`, `chapter-${i + 1}`); await done(); };
-  try { const all = { looks, duel844: () => duel(844), duel667: () => duel(667), rooms, sheets }; await Promise.all(Object.keys(all).filter((k) => !only || only.includes(k)).map((k) => all[k]())); } finally { await b.close(); }
+  const FT = [['first', 0.75], ['sweep', 1.15], ['wind', 0], ['slam', 0], ['after', 0], ['bounty', 0]];
+  const fan = (still) => async () => { const [p, done] = await open(); if (still) await p.check('#still'); for (const [i, k] of [[0, '4'], [1, '20'], [2, '60'], [3, 'boss']]) { await p.locator('#kinds button').nth(i).click(); const end = 0.5 + { 0: 0.63, 1: 1.36, 2: 1.45, 3: 0.95 }[i]; for (const [n, t] of FT) { const at = t || end + { wind: -0.13, slam: 0.05, after: 0.35, bounty: 0.6 }[n]; await p.evaluate((v) => { window.__fan = v; }, at); await p.waitForTimeout(160); await snap(p, '#fan', `fan-${k}-${n}${still ? '-still' : ''}`); if (still && n !== 'after') continue; } } await done(); };
+  try { const all = { looks, fan: fan(false), fanstill: fan(true), duel844: () => duel(844), duel667: () => duel(667), rooms, sheets }; await Promise.all(Object.keys(all).filter((k) => !only || only.includes(k)).map((k) => all[k]())); } finally { await b.close(); }
 }
 async function node() {
   const { build } = await import('esbuild'), { mkdir, writeFile } = await import('node:fs/promises'), { fileURLToPath } = await import('node:url'), { join, resolve } = await import('node:path');

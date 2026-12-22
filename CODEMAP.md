@@ -79,7 +79,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/art-librarians.test.js` | 112 | The Cat and the Janitor (src/art/librarians.js): every draw function in every state on a stub canvas, the player's colours only, floor contrast, cost, and the choice screen. |
 | `test/art-looks.test.js` | 108 | Build looks (src/art/looks.js): which build leads, and every draw function at every level on a stub canvas (no DOM). |
 | `test/art-sunken.test.js` | 116 | The Sunken Stacks art (src/art/sunken.js): every draw function runs for every state on a stub canvas, colours keep to their side, and the per-frame cost stays small. |
-| `test/art-western.test.js` | 115 | The Western art (src/art/western.js): every draw function runs for every state on a stub canvas, colours keep to the enemy hues, and the per-frame cost stays small. |
+| `test/art-western.test.js` | 146 | The Western art (src/art/western.js): every draw function runs for every state on a stub canvas, colours keep to the enemy hues, and the per-frame cost stays small. |
 | `test/autoaim.test.js` | 46 |  |
 | `test/backup.test.js` | 63 | Save backup code (v1.13.1): pure encode / decode / validate rules, no DOM. |
 | `test/balance.test.js` | 168 | Balance bot (v1.7.1 tooling): pure helpers only, no browser. See scripts/balance-lib.mjs. |
@@ -376,14 +376,17 @@ ENEMY_TYPES:5 · isBossWave:16 · baseBudget:19 · waveBudget:21 · composeWave:
 - 29: every figure draws in every state, facing, size and motion setting
 - 39: missing or unknown fields fall back instead of throwing
 - 43: the bell and the duel draw in every state
-- 60: with movement off, honest, bluff, now, late and all duel poses still look different
-- 68: with movement off the bell does not swing and sends no rings; "now" is exactly the window the game gives
-- 73: every attack warning paints more than the calm pose
-- 77: cover, spine and all five chapters draw, alone and through the bookshelf
-- 88: monster colours are enemy hues, brighter than the sand by the game\
-- 95: far from any lamp the eyes, the duel hand, the warnings and the ring keep the margin
-- 100: floor, shelves, lamps, dust and the player\
-- 105: the duel fits: ring, button and close-up stay on the screen and apart, at both phone sizes
+- 57: the clean draw draws for every shot, angle and moment, and the art keeps no clock
+- 69: the clean draw at 60 enemies: at most 215 drawImage a frame, and the flashes stay small
+- 84: with movement off, honest, bluff, now, late and all duel poses still look different
+- 92: with movement off the bell does not swing and sends no rings; "now" is exactly the window the game gives
+- 97: with movement off the clean draw has no streaks and nothing moves, but gone and still standing differ
+- 104: every attack warning paints more than the calm pose
+- 108: cover, spine and all five chapters draw, alone and through the bookshelf
+- 119: monster colours are enemy hues, brighter than the sand by the game\
+- 126: far from any lamp the eyes, the duel hand, the warnings and the ring keep the margin
+- 131: floor, shelves, lamps, dust and the player\
+- 136: the duel fits: ring, button and close-up stay on the screen and apart, at both phone sizes
 
 ## test/autoaim.test.js
 
