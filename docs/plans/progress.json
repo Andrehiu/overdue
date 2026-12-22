@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-22T14:27:38Z",
- "headline": "Stage 3 is finishing. Nothing new starts until the usage limit resets at 00:20. Nothing new is live for players.",
+ "updated": "2026-12-22T16:25:36Z",
+ "headline": "Stage 3 is done. Stages 4 and 5 are being built side by side. Nothing new is live for players.",
  "stages": [
   {
    "id": "s01",
@@ -20,19 +20,19 @@
    "id": "s03",
    "n": 3,
    "title": "New looks for Ink, Zap and Crit, plus gold hearts",
-   "status": "building"
+   "status": "done"
   },
   {
    "id": "s04",
    "n": 4,
    "title": "The bookshelf, The Night Shift and torn pages",
-   "status": "later"
+   "status": "building"
   },
   {
    "id": "s05",
    "n": 5,
    "title": "The Sunken Stacks, with the tide in every chapter",
-   "status": "later"
+   "status": "building"
   },
   {
    "id": "s06",
@@ -175,29 +175,44 @@
  "sessions": [
   {
    "order": 1,
-   "task": "Stage 3: 12 perk looks and gold hearts",
-   "latest": "Finishing",
-   "note": "Report due soon"
+   "task": "Stage 4: the bookshelf and your saves",
+   "latest": "Just started",
+   "note": "Has until 03:55",
+   "id": "w1"
+  },
+  {
+   "order": 2,
+   "task": "Stage 4: The Night Editor and torn pages",
+   "latest": "Just started",
+   "note": "Has until 03:55",
+   "id": "w2"
+  },
+  {
+   "order": 3,
+   "task": "Stage 5: rising water and Old Inkmaw",
+   "latest": "Just started",
+   "note": "Has until 03:55",
+   "id": "w3"
   }
  ],
  "next": [
   {
-   "id": "n2",
+   "id": "n1",
    "order": 1,
-   "title": "Stage 3: new looks and gold hearts",
-   "detail": "The first new costumes and hits inside the game itself."
+   "title": "After stage 5: compare on your phone",
+   "detail": "The preview next to the live game. This decides whether a new drawing engine is needed."
   },
   {
-   "id": "n3",
+   "id": "n2",
    "order": 2,
-   "title": "Stage 4: the bookshelf and The Night Shift",
-   "detail": "The new menu, torn pages and The Night Editor. Old saves get tested here."
+   "title": "Stages 6 to 10: librarians, The Horror, The Western",
+   "detail": "Built side by side if stages 4 and 5 fit together well."
   },
   {
    "id": "n5",
    "order": 3,
-   "title": "Stages 5 to 17",
-   "detail": "One at a time, in order."
+   "title": "Stages 11 to 17",
+   "detail": "The Conservatory, The Clockwork Archive and The Unwritten."
   },
   {
    "id": "n6",
@@ -223,6 +238,12 @@
   }
  ],
  "log": [
+  {
+   "id": "l3",
+   "at": "2026-12-22T16:25:36Z",
+   "text": "Stage 3: the 12 perk looks and gold hearts",
+   "link": "https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq"
+  },
   {
    "id": "lf",
    "at": "2026-12-22T14:27:38Z",
@@ -251,12 +272,6 @@
    "id": "lw",
    "at": "2026-12-22T13:29:24Z",
    "text": "Rules for The Night Editor, Old Inkmaw and the tide",
-   "link": ""
-  },
-  {
-   "id": "lv",
-   "at": "2026-12-22T12:55:55Z",
-   "text": "Rules for The Unwritten: the floor that draws itself, four monsters and the boss",
    "link": ""
   }
  ]

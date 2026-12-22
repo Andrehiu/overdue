@@ -1,27 +1,27 @@
-# Books status (updated 22 Dec 2026, 22:35 SGT)
+# Books status (updated 23 Dec 2026, 00:30 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
-**Shared branch:** `claude/books-200` @ ec11f73 (v1.33.0 + foundations + Cat, Janitor, Horror, Western and Conservatory rules + art: Horror, all 12 build looks, shelf, Sunken Stacks, all 4 librarians, Western, Conservatory, Clockwork)
-**Stages merged:** 2 of 17 (noise and instant Masterworks; refactor). **Preview:** https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq (update this same page after each stage)
+**Shared branch:** `claude/books-200` @ ff85f8e (v1.34.0 + foundations + Cat, Janitor, Horror, Western and Conservatory rules + art: Horror, all 12 build looks, shelf, Sunken Stacks, all 4 librarians, Western, Conservatory, Clockwork)
+**Stages merged:** 3 of 17 (noise and instant Masterworks; refactor; perk looks and gold hearts, which also covers most of stage 11). **Preview:** https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq (update this same page after each stage)
 **Owner's dashboard:** https://claude.ai/artifact/JY7B7d4EiqqAbJ6AmgCTPj. In the same turn as every change to this file, edit `docs/plans/progress.json` (statuses: done, building, next, later; set `updated`; newest 6 in `log`) and write it with ArtifactData: `set`, collection `data`, doc_id `progress`, `file_path`, `if_version` from a `get`. Never put names or personal details in it.
 
 **Session limit: 4 (owner, 22 Dec 19:35), until the owner says otherwise.** One is always the integration lane (stages in order); the others take art, rules or small fixes in their own files.
 
-## Winding down until 00:20 SGT (owner: usage limit; "if they are nearly complete just let them finish")
-Stage 3 is finishing and will report; the other two are merged. **Start nothing new before 00:25**, when a scheduled task resumes the plan. If one stopped without reporting, message it then. Stage 3: last speed fix, then full QA.
+## Running (3 of 4)
+Three lanes side by side since 23 Dec 00:25 (planner decision: art and rules are done, so each lane owns its own files; the table in each handoff says which). Merge order: 4B, 4A, 5. If merges are painless, run books 3, 4 and 5 the same way.
+| Session | Task | Branch | Budget ends (SGT) |
+|---|---|---|---|
+| session_014kswNkq2XXCjA5udMMxF81 (Sonnet) | Stage 4A: shelf, open book, saves, 2.0 notice | `claude/books-s4-menus` | 03:55 |
+| session_014kswNmLBTtJGQx9HAUpjf1 (Sonnet) | Stage 4B: Night Editor, torn pages, Night Shift balance | `claude/books-s4-play` | 03:55 |
+| session_014kswNhtza6RVBhDHN2FmVb (Sonnet) | Stage 5: noise tide, Old Inkmaw, Sunken balance | `claude/books-s5-play` | 03:55 |
 
-## Running (1 of 4)
-| Session | Task | Branch | Files | Budget ends (SGT) |
-|---|---|---|---|---|
-| session_014kswNi1YiXKFwDB6ys7ndW (Sonnet) | **Integration lane:** stage 3, 12 perk looks and gold hearts | `claude/books-s3` | game files | 00:10 |
-
-Checks: resume 00:25 (then set a new fallback check).
+Checks: fallback 02:26 (trig_01QfuJGfAadsE7Sn8j3bAbZw), daily update 20:30.
 
 ## Next three
-1. Review and merge each branch into `claude/books-200` as it reports (regenerate CODEMAP.md on every merge).
-2. Stage 3 running (handoff ready: `docs/handoffs/books-s3-looks.md`; connects all 12 looks, so stage 11 only needs a check). Then stage 4: bookshelf, The Night Shift, The Night Editor, torn pages, unlocking by books rules.
-3. All seven books then have art and rules; the lane goes on alone with stages 3 to 17 unless a stage needs a side task.
+1. Review and merge 4B, 4A and 5 as they report (regenerate CODEMAP.md, tests plus replay), update the preview.
+2. After stage 5: ask the owner to compare the preview with the live game on their phone (engine decision), give a measured time estimate, and run the decision review in `docs/planner.md`.
+3. Then stages 7-8 (Horror), 9-10 (Western), 12-13 (Conservatory) in parallel lanes, stage 6 (librarians) beside them.
 
 ## Questions for the owner (work goes on with the default)
 - **Answered 22 Dec:** Dewey's level 3 hit = B, 3 birds in half the ring (being built on `claude/librarian-rules-2`).
@@ -58,8 +58,11 @@ Checks: resume 00:25 (then set a new fallback check).
 - Same-look speed work (`claude/books-speed` 0351a7b, CI green). Tests 626/626; my replay of 76 rooms identical, 11 of 12 scenes pixel-identical. **Result: 15-22% less drawing time without a graphics chip, no measurable gain with one, so the owner's phone probably won't feel faster.** Lighting is 57-64% of what is left and the owner wants it unchanged.
 - The Unwritten rules, final (`claude/unwritten-rules` 66aa4a7): every boss attack can be walked out of (0 hits in 7,200 tries each); back-to-back attacks 53 of 50,392, accepted. Tests 632/632.
 - Books 1 to 6, art and rules together (`claude/books-fit` 9311299): `src/fit/*`, 670/670, my look at 8 warnings good. Attack warnings match the rules within 2.8 px. Vines: still 17 to 5 ms, changing 24 to 17 ms a frame without a GPU.
+- **Stage 3, perk looks and gold hearts** (`claude/books-s3` c4f70b4, CI green, full QA passed). Tests 672/672 after merge, replay of 76 rooms identical.
 
 ## Notes for the next planner
+- Stage 3 facts: the looks hook in through `src/looks-live.js`; for other librarians set `s.who` there and pass `who` to `warmLooks` (stage 6). Trilogy at 3/3 draws about 14-16% slower than before: the added effects, kept as the owner wants. Dewey and Library Cat read weakest at phone size: look again in the final test.
+- Torn pages (planner decision, from the direction doc): one per main chapter, some come out when loud, some when quiet; table in `docs/handoffs/books-s4-play.md`.
 - **Connecting any book: use `src/fit/<book>.js` (header says what the game supplies), never the raw art states.** One `figure()` per monster; fit, draw, Tell; draw the player after the figures; pass the player as `env.look`. See `scripts/art/fit-preview.mjs` for a working example per book.
 - Decided: monsters of the new books are NOT scaled by `STORY_ENEMY_SCALE` (1.2); rules and art already agree at 1.0.
 - Fix at the book's own stage: book 5, the puff pops with no warning and the hog shows only its first leg (every leg needs its warning); book 6, the Grandfather's case is drawn room-high but his hit circle is r 60: his case should block walking, or the hit area should match the picture; book 4, pages fly on past the drawn lane (draw them clearly as pages); librarians, use `fitLibrarian()`, not `artState()`.

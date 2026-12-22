@@ -32,7 +32,7 @@ Loaded only by planner sessions (CLAUDE.md points here), so coders and testers d
 ## Review, test, ship
 - Review the coder's work: diff, `npm test`, `npm run qa`, screenshots. Send it fixes if wrong. Ask the owner before deleting its branch and starting again.
 - Start the **tester** (`docs/handoffs/tester-template.md`; Sonnet; tags `overdue` + `overdue-tester`; title `Overdue · v<version> test`)
-  as soon as the game code is final. A QA-only or docs-only merge never blocks it. Testers don't count toward the owner's 2-coder limit.
+  as soon as the game code is final. A QA-only or docs-only merge never blocks it. Testers don't count toward the owner's 4-session limit.
 - Read the tester report, spot-check key numbers and screenshots, then report to the owner with numbers and ask to ship.
 - QA-only changes (scripts/qa, test/, no game code, no version bump) ship on 2 green CI runs of the branch.
 - Ship to `main` only on the owner's "ship". After the Pages run is green, add one row to `docs/retro.md`.
