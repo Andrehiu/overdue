@@ -39,6 +39,8 @@ import { sim } from './sim.js';
 import { mech, setMechanic, addMechanic } from './mechanics.js';
 import './mechanic-tide.js';
 import './mechanic-harbour.js';
+import { quietRoom } from './mechanic-quiet-one.js';
+import './boss-mort.js';
 import { tideState } from './mechanic-noise-tide.js';
 import { inkEscape } from './boss-inkmaw.js';
 import { MONSTERS, BOSSES } from './monsters.js';
@@ -1082,7 +1084,7 @@ function updatePlayer(dt) {
     const vis = (e) => lineOfSight(arena.solid, COLS, ROWS, CELL, p.x, p.y, e.x, e.y);
     const rng = waterHunt ? Infinity : PORTRAIT ? 600 : 460;   // the last eels / boats can be anywhere: no range cap
     const th = game.event?.th;
-    const t = th && th.hp > 0 && Math.hypot(th.x - p.x, th.y - p.y) < rng && vis(th) && !enemies.some((e) => !e.under && (e.x - p.x) ** 2 + (e.y - p.y) ** 2 < THIEF_YIELD ** 2) ? th : aimVariant === 'today' ? nearestEnemy(p.x, p.y, rng) : chooseTarget(p, enemies, rng, vis, aimVariant === 'open' ? null : autoTarget);
+    const t = th && th.hp > 0 && Math.hypot(th.x - p.x, th.y - p.y) < rng && vis(th) && !enemies.some((e) => !e.under && (e.x - p.x) ** 2 + (e.y - p.y) ** 2 < THIEF_YIELD ** 2) ? th : aimVariant === 'today' ? nearestEnemy(p.x, p.y, rng) : chooseTarget(p, mech.targets ? enemies.concat(mech.targets()) : enemies, rng, vis, aimVariant === 'open' ? null : autoTarget);
     autoTarget = t;
     if (t) {
       const L = aimVariant === 'all' ? leadPoint(t, p, stats.projSpeed) : t;
@@ -1397,6 +1399,7 @@ function damageEnemy(e, dmg, kx, ky, crit, src = 'other', indirect = false) {
   if (e.dead) return false;
   if (e.under) return false;   // a submerged Ink Eel can't be hurt by anything (books, orbit, cat, ink, SHHH)
   if (e.trans > 0) { bossImmune(e); return false; }   // boss is mid-transformation
+  if (e.ward?.(src)) return true;   // Mort Script: nothing of yours hurts him, only The Quiet One
   if (e.edition === 'hardback') {
     const r = hardbackHit(e, indirect, crit && src !== 'dash');   // (a dash always counts as a crit for its damage number, but it only breaks one pip)
     if (r !== 'pass') {
@@ -1658,6 +1661,7 @@ function updateBooks(dt) {
         if (e.trans > 0 && (e.x - b.x) ** 2 + (e.y - b.y) ** 2 < rr * rr) { bossImmune(e); continue; }   // books pass through
         if ((e.x - b.x) ** 2 + (e.y - b.y) ** 2 < rr * rr) {
           b.hit.add(e);
+          if (e.ward) { e.ward('throw', b); break; }   // books bounce off him
           const crit = Math.random() < critChance();
           const base = stats.damage * b.dmgMult * (b.share ?? 1) * b.fall * lastChapterMult();
           const dmg = crit ? base * stats.critMult : base;
@@ -1887,6 +1891,7 @@ if (DEBUG) {
     unlockAll: () => { setProgress(unlockEverything(progress)); saveProgress(); },
 
     noiseTide: tideState, inkEscape, useMechanic: (hooks) => { addMechanic('qa', hooks); qaMechanic = 'qa'; }, setTide: (t) => { game.tideT = t; game.tidePh = tidePhase(t).phase; },   // QA: jump to a point of the tide cycle (v1.30.0)
+    get quietRoom() { return quietRoom(); },   // book 3: The Quiet One and the floor monsters (balance bot, QA)
     bossStripX0, render, god: () => { player.hp = 999; stats.maxHp = 999; },
     grant: (id) => { if (!game.owned[id] || byId(id).kind !== 'master') take(byId(id)); },   // a Masterwork already granted by its 3/3 is not applied twice
     get statusMetrics() { return sm; }, get look() { return lookLead; }, cardCost, zaps, statusSprite, get runCounters() { return rl; }, get lastRun() { return game.lastRun; }, ui: () => ({ uiK, viewScale, dpr, W, H, UW, UH }),

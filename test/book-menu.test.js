@@ -11,12 +11,13 @@ const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 
 test('shelf: a new save, a finished first book, and books that are not built', () => {
   const fresh = M.shelfModel(P({}));
-  assert.deepEqual(fresh.books.map((b) => b.state), ['open', 'locked', 'soon', 'soon', 'soon', 'soon', 'soon']);
+  assert.deepEqual(fresh.books.map((b) => b.state), ['open', 'locked', 'locked', 'soon', 'soon', 'soon', 'soon']);
   assert.deepEqual(fresh.cont, { chapter: 1, name: 'Front Desk' });
   const p = P({ cleared: range(1, 10), unlocked: 11 }), m = M.shelfModel(p);
   assert.deepEqual(m.books.slice(0, 2).map((b) => [b.state, b.done, b.total]), [['done', 5, 5], ['open', 0, 5]]);
   assert.equal(M.lockedWhy(P({}), 'sunken'), 'Finish The Night Shift to open');
-  assert.equal(M.lockedWhy(P({}), 'horror'), 'Coming later');
+  assert.equal(M.lockedWhy(P({}), 'horror'), 'Finish The Sunken Stacks to open');
+  assert.equal(M.lockedWhy(P({}), 'western'), 'Coming later');
   assert.equal(M.shelfModel(P({}), { tester: true }).books[1].state, 'open');
 });
 
@@ -41,7 +42,8 @@ test('next chapter: along the book, into the next book, and nothing after the la
   const after = (cleared) => P({ cleared, books: { opened: 1 } });
   assert.equal(M.nextUp(after([1]), 1), 2);
   assert.equal(M.nextUp(after([1, 2, 4, 7, 10]), 10), 11);
-  assert.equal(M.nextUp(P({ cleared: range(1, 18) }), 18), null);
+  assert.equal(M.nextUp(P({ cleared: range(1, 18) }), 18), 19);
+  assert.equal(M.nextUp(P({ cleared: range(1, 23) }), 23), null);
   assert.equal(M.nextUp(P({ cleared: [1, 2, 3], books: { opened: 4 } }), 3), 4, 'from a lost chapter: the next main one');
 });
 

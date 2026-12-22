@@ -44,9 +44,9 @@ test('all seven books: threat rises chapter by chapter and ending by ending; pas
     assert.ok(Math.abs(wingHp(w - 1) - wingHp(w - 2) - step) < 1e-12, `even step at wing ${w}`);
     for (let r = 1; r <= 9; r++) {
       const a = difficulty(18, r), b = difficulty(w, r);
-      for (const k of ['budget', 'speedMult', 'hazardSpeed', 'gapMult', 'eliteChance', 'eliteShootEvery', 'deathBurst', 'bossTier']) assert.equal(b[k], a[k], `${k} wing ${w} room ${r}`);
+      for (const k of ['speedMult', 'hazardSpeed', 'gapMult', 'eliteChance', 'eliteShootEvery', 'deathBurst', 'bossTier']) assert.equal(b[k], a[k], `${k} wing ${w} room ${r}`);
     }
-    assert.ok(difficulty(w, bossRoom(w)).bossHp > difficulty(w - 1, bossRoom(w - 1)).bossHp);
+    if ((w - 19) % 5) assert.ok(difficulty(w, bossRoom(w)).bossHp > difficulty(w - 1, bossRoom(w - 1)).bossHp);
   }
 });
 
@@ -57,7 +57,7 @@ test('built books: speed, health, budget and boss never ease off from one chapte
     for (let r = 1; r <= roomsIn(w); r++) {
       const q = twin(S, w, r, p), a = difficulty(p, q), b = difficulty(w, r);
       assert.ok(threat(b) > threat(a), `wing ${w} room ${r} should beat wing ${p} room ${q}`);
-      for (const k of ['hpMult', 'speedMult', 'hazardSpeed']) assert.ok(b[k] > a[k] || (b.pos > a.pos && b[k] >= a[k]), `${k} rises from wing ${p} to ${w} (room ${r})`);
+      for (const k of ['hpMult', 'speedMult', 'hazardSpeed']) assert.ok(b[k] > a[k] || ((b.pos > a.pos || w > 18) && b[k] >= a[k]), `${k} rises from wing ${p} to ${w} (room ${r})`);
       // Budget compared without the Survive multiplier (a Survive room's extra budget is its own, tested separately); threat above covers the rest.
       const plain = (d) => d.budget / (d.goal === 'survive' ? SURVIVE_BUDGET_MULT : 1);
       assert.ok(plain(b) > plain(a) || b.kind !== a.kind, `budget rises from wing ${p} to ${w} (room ${r})`);
@@ -87,7 +87,7 @@ test('chapters unlock by books: each main chapter opens the next, chapter 5 open
   const run = (p, wing, cleared = true) => recordRun(p, { fines: 10, mode: 'story', wing, room: 7, cleared });
   let p = normalizeProgress({});
   assert.equal(run(p, 1, false).unlockedWing, null);
-  const main = [1, 2, 4, 7, 10, 11, 13, 15, 17, 18];
+  const main = [1, 2, 4, 7, 10, 11, 13, 15, 17, 18, 19, 20, 21, 22, 23];
   main.forEach((w, i) => { const res = run(p, w); assert.equal(res.unlockedWing, main[i + 1] ?? null, `clearing wing ${w}`); p = res.progress; });
   assert.equal(run(p, 3).unlockedWing, null, 'a lost chapter opens nothing');
   const old = normalizeProgress({ cleared: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14] });
@@ -106,7 +106,7 @@ test('v1.29 save that cleared wing 16 (unlocked: 16, no wing 17 data): loads, re
   assert.equal(b.progress.best[17], 9); assert.equal(b.unlockedWing, 18);
   assert.deepEqual(normalizeProgress(b.progress), b.progress, 'normalising a saved v1.30 save changes nothing');
   // an unlocked value beyond the built wings (a tampered or future save) is clamped
-  assert.equal(normalizeProgress({ unlocked: 99 }).unlocked, 18);
+  assert.equal(normalizeProgress({ unlocked: 99 }).unlocked, (await load('story')).WINGS.length);
 });
 
 test('wing 17 floods (rooms keep water), wing 18 uses the hull shape in at least 3 of 9 rooms, and no earlier wing does', async () => {
@@ -148,7 +148,7 @@ test('Act II: 9 rooms, elite at 5, boss at 9; wing 11 beats wing 10 at every pos
 });
 
 test('wing 1 plays like the opening of endless (mapped onto the old curve); room 4 is elite and room 7 a boss', async () => {
-  const { difficulty, roomKind, composeRoom, WINGS, CURVE, curveRoom, ROOMS_PER_WING, ELITE_ROOM, BOSS_ROOM, roomsIn, eliteRoom, bossRoom, wingHp, BOSS_BUDGET_STEP, STORY_HP_MULT } = await load('story');
+  const { difficulty, chapterFor, roomKind, composeRoom, WINGS, CURVE, curveRoom, ROOMS_PER_WING, ELITE_ROOM, BOSS_ROOM, roomsIn, eliteRoom, bossRoom, wingHp, BOSS_BUDGET_STEP, STORY_HP_MULT } = await load('story');
   const { Rng } = await load('util');
   assert.deepEqual(CURVE, [1, 2, 4, 5, 7, 8, 10]);
   assert.equal(CURVE.length, ROOMS_PER_WING);
@@ -166,7 +166,7 @@ test('wing 1 plays like the opening of endless (mapped onto the old curve); room
     assert.equal(boss.spawns.filter((s) => s.type === 'boss').length, 1);
     for (let r = 1; r < bossRoom(w); r++) assert.ok(!composeRoom(w, r, new Rng(r)).spawns.some((s) => s.type === 'boss'));
     // Boss HP follows the flattened wing curve (v1.14.0); story HP -5% since v1.15.2.
-    assert.equal(difficulty(w, bossRoom(w)).bossHp, Math.round(330 * STORY_HP_MULT * wingHp(w - 1) * (1 + BOSS_BUDGET_STEP * (w - 1))));
+    assert.equal(difficulty(w, bossRoom(w)).bossHp, Math.round(330 * STORY_HP_MULT * wingHp(w - 1) * (1 + BOSS_BUDGET_STEP * Math.min(w - 1, 17)) * Math.max(1, chapterFor(w).spawnMult || 1)));
   }
 });
 

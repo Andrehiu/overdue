@@ -1967,6 +1967,7 @@ async function noiseFlow(name, opts) {
       const O = __overdue; O.freeze(false); O.drive(true); const p = O.player;
       O.game.noise.n = 1; O.game.noise.pot = 90; O.books.length = 0; O.hazards.length = 0;
       for (let i = 0; i < 12; i++) { const a = (i / 12) * 6.283; O.hazards.push({ x: p.x + Math.cos(a) * 90, y: p.y + Math.sin(a) * 90, vx: 0, vy: 0, r: 6, life: 5, t: 0 }); }
+      for (let i = O.enemies.length - 1; i >= 0; i--) if (O.enemies[i].elite) O.enemies.splice(i, 1);   // an elite killed by the SHHH bursts into new pages, which isn't what this checks
       const fines = O.game.fines; O.doShhh(); const out = { books: O.books.length, pages: O.hazards.length, banked: O.game.fines - fines, noise: O.game.noise.n, pot: O.game.noise.pot };
       O.stepN(12); O.freeze(true); O.drive(false); O.render(); return out;
     });

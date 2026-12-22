@@ -12,6 +12,7 @@ import { editionPlan } from './editions.js';
 import { CHAPTERS, CURVE, CURVE_ACT2 } from './chapters.js';
 import { bookOf, tierOf, setBuiltWings, EXISTING_WINGS } from './books.js';
 import { registerTheme } from './themes.js';
+import { HORROR } from './book-horror.js';
 
 export { CURVE, CURVE_ACT2 };
 
@@ -121,7 +122,7 @@ export const WINGS = [
 
 /** New books live in their own files: each is { id (books.js), chapter (chapters.js fields), wings: [...], theme?: {act, name, short, blurb, colours} }.
  *  Import it above and add it here, in wing-number order (the first one's wings are 19 onwards). */
-const NEW_BOOKS = [];
+const NEW_BOOKS = [HORROR];
 export function addBook(b) {
   CHAPTERS[b.id] = b.chapter;
   WINGS.push(...b.wings);
@@ -175,7 +176,7 @@ export function difficulty(wing, room) {
   const kind = roomKind(wing, room);
   const goal = roomGoal(wing, room);
   const base = baseBudget(r);
-  const budgetMult = wingBudget(w) * (dials.budgetBoost || 1) * chapterFor(dialWing).budgetMult;   // per-wing tuning dial (budgetBoost, Act II): never below 1, so wings only get harder
+  const budgetMult = wingBudget(w) * (dials.budgetBoost || 1) * chapterFor(dialWing).budgetMult * (chapterFor(wing).spawnMult || 1);   // per-wing tuning dial (budgetBoost, Act II): never below 1, so wings only get harder
   const budget = base * budgetMult * (def.roomEase?.[room]?.budget || 1) * (kind === 'boss' ? 0.35 : kind === 'elite' ? 0.75 : 1) * (goal === 'survive' ? SURVIVE_BUDGET_MULT : 1);
   return {
     wing, room, kind, goal, pos: r,
@@ -189,7 +190,7 @@ export function difficulty(wing, room) {
     eliteShootEvery: Math.max(1.5, 3.2 - 0.15 * w),
     deathBurst: def.roomEase?.[room]?.deathBurst ?? (w >= 3 ? 2 + w : 0),          // from wing 4, elites burst into pages when they go down
     bossTier: Math.floor(w / 3),             // 0..3: bosses learn a new pattern every 3 wings
-    bossHp: kind === 'boss' ? Math.round(330 * wingHp(tier) * STORY_HP_MULT * (1 + BOSS_BUDGET_STEP * w)) : 0,
+    bossHp: kind === 'boss' ? Math.round(330 * wingHp(tier) * STORY_HP_MULT * (1 + BOSS_BUDGET_STEP * w) * Math.max(1, chapterFor(wing).spawnMult || 1)) : 0,
     shelvesPerHalf: Math.max(1, Math.min(7, 2 + Math.floor((r + 1) / 2) + (def.density || 0))),
   };
 }

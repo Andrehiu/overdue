@@ -16,12 +16,13 @@ test('wings 1-10 are The Night Shift chapters, 11-18 The Sunken Stacks, with the
 test('a book added from its own file brings its wings, chapter data and theme; a wing can override a field', () => {
   const colours = { ...THEMES[2], wall: '#000001' };
   const wing = (id, extra = {}) => ({ ...S.WINGS[17], act: 3, id, ...extra });
-  S.addBook({ id: 'horror', chapter: { ...CHAPTERS.sunken, rooms: 5, elite: 3, boss: 5, curve: [1, 4, 5, 8, 10], theme: 'horror' },
-    theme: { act: 3, name: 'The Horror', short: 'Act III', blurb: 'Quiet.', colours }, wings: [wing('h1'), wing('h2', { chapter: { boss: 6, rooms: 6, curve: [1, 2, 4, 5, 8, 10] } })] });
-  assert.equal(S.WINGS.length, 20);
-  assert.deepEqual([S.roomsIn(19), S.eliteRoom(19), S.bossRoom(19), S.curveRoom(2, 19)], [5, 3, 5, 4]);
-  assert.deepEqual([S.roomsIn(20), S.eliteRoom(20), S.bossRoom(20)], [6, 3, 6]);
-  assert.equal(S.roomKind(20, 6), 'boss');
-  assert.equal(themeFor(S.WINGS[18], S.chapterFor(19).theme).wall, '#000001');
+  const n = S.WINGS.length, next = n + 1;   // the next unbuilt wing belongs to The Western
+  S.addBook({ id: 'western', chapter: { ...CHAPTERS.sunken, rooms: 5, elite: 3, boss: 5, curve: [1, 4, 5, 8, 10], theme: 'western' },
+    theme: { act: 4, name: 'The Western', short: 'Act IV', blurb: 'Dry.', colours }, wings: [wing('w1'), wing('w2', { chapter: { boss: 6, rooms: 6, curve: [1, 2, 4, 5, 8, 10] } })] });
+  assert.equal(S.WINGS.length, n + 2);
+  assert.deepEqual([S.roomsIn(next), S.eliteRoom(next), S.bossRoom(next), S.curveRoom(2, next)], [5, 3, 5, 4]);
+  assert.deepEqual([S.roomsIn(next + 1), S.eliteRoom(next + 1), S.bossRoom(next + 1)], [6, 3, 6]);
+  assert.equal(S.roomKind(next + 1, 6), 'boss');
+  assert.equal(themeFor(S.WINGS[n], S.chapterFor(next).theme).wall, '#000001');
   assert.equal(S.roomsIn(18), 9, 'earlier wings keep theirs');
 });

@@ -9,7 +9,7 @@ import { mech } from './mechanics.js';
 import { curveRoom, paceTier } from './story.js';
 import { thiefBlocked } from './events.js';
 import { speedMult } from './noise.js';
-import { game, player, arena, stats, enemies, telegraphs, rings, puddles, spawnQueue, sound, isStory, isNoisy, tipSeen, markTip } from './state.js';
+import { game, player, arena, stats, enemies, telegraphs, rings, puddles, spawnQueue, sound, isStory, isNoisy, tipSeen, markTip, wingDef } from './state.js';
 import { toast } from './screens.js';
 import { clamp, TAU } from './util.js';
 import { MONSTERS, BOSSES, addMonster } from './monsters.js';
@@ -150,7 +150,7 @@ export function makeEnemy(type, x, y, extra = {}) {
   const e = { type, x, y, vx: 0, vy: 0, r: d.r, hp, maxHp: hp, speed: d.speed * speedScale * stats.enemySpeedMult,
     score: d.score, t: Math.random() * 10, stun: 0, flash: 0, dead: false, leader: null, atkT: 1.5 + Math.random() * 1.5, orbitHit: 0, vs: 1, trans: 0, ...extra };
   // Story rooms are ~20% bigger than 1.13 (everything draws smaller on a phone): enemies are drawn 20% bigger, hitbox with them. Endless unchanged.
-  if (game.diff) { e.vs = STORY_ENEMY_SCALE; e.r = Math.round(e.r * STORY_HIT_SCALE * 10) / 10; }
+  if (game.diff && !d.noScale) { e.vs = STORY_ENEMY_SCALE; e.r = Math.round(e.r * STORY_HIT_SCALE * 10) / 10; }
   // Elites: bigger, ~2.2x HP, worth double, and they fire aimed pages (story mode).
   if (e.elite) {
     e.hp = e.maxHp = Math.max(2, Math.round(e.hp * 2.2 * (game.diff?.eliteHpMult || 1)));
@@ -171,9 +171,15 @@ function pairPoint(from) {
   return { x: from.x, y: from.y };
 }
 
+const WORM_PARTS = 7;   // a head and six segments
 export function updateSpawning(dt) {
   game.waveT += dt;
-  while (spawnQueue.length && spawnQueue[0].t <= game.waveT) {
+  // A room may cap its living ordinary monsters (Mort Script's, so he and The Quiet One stay readable): the rest wait, none are dropped.
+  const cap = (game.diff?.kind === 'boss' && wingDef()?.crowd) || Infinity;
+  // a worm is a chain of WORM_PARTS; a waiting one holds until the whole chain fits
+  const parts = (s) => (s.type === 'worm' ? WORM_PARTS : s.type === 'boss' ? 0 : 1);
+  const crowd = () => enemies.filter((e) => e.type !== 'boss').length + telegraphs.reduce((a, t) => a + parts(t), 0);
+  while (spawnQueue.length && spawnQueue[0].t <= game.waveT && (cap === Infinity || spawnQueue[0].type === 'boss' || crowd() + parts(spawnQueue[0]) <= cap)) {
     const s = spawnQueue.shift();
     // Water enemies spawn on water; in a room without water they swap for a dry enemy of about the same cost.
     const type = isWaterType(s.type) && !hasWater(arena) ? DRY_SWAP[s.type] : s.type;
@@ -202,7 +208,7 @@ export function materialise(type, x, y, elite = false, fromBoat = false, edition
     const headHp = game.diff ? 4 * (1 + curveRoom(game.wave, game.wingN) * 0.08) * (1 + 0.22 * paceTier(game.wingN)) : 4 * (1 + game.wave * 0.08);
     let prev = makeEnemy('worm', x, y, { hp: Math.round(headHp), head: true, ...(edition ? { edition } : {}), ...(bond ? { bond } : {}) });
     prev.maxHp = prev.hp; carrier = prev;
-    for (let i = 0; i < 6; i++) prev = makeEnemy('worm', x, y, { leader: prev });
+    for (let i = 1; i < WORM_PARTS; i++) prev = makeEnemy('worm', x, y, { leader: prev });
   } else if (type === 'boss') {
     spawnBoss(x, y);
   } else if (isWaterType(type)) {
@@ -303,6 +309,7 @@ export function updateEnemies(dt) {
     else if (isWaterType(e.type)) {   // separation may nudge them: if that left the water, go back to the last good spot
       if (discInWater(arena.water, COLS, ROWS, CELL, e.x, e.y, e.r * 0.6)) { e.wx = e.x; e.wy = e.y; } else { e.x = e.wx; e.y = e.wy; }
     }
+    else if (e.float) { e.x = clamp(e.x, e.r, W - e.r); e.y = clamp(e.y, e.r, H - e.r); }   // floats over shelves (book 3's Whisperer)
     else if (!(e.type === 'worm' && e.leader)) collideWorld(e, isStory() ? wallRadius(e.r, CELL) : e.r);   // v1.16.2: story only, Endless stays as it was
     // observed velocity (smoothed) for auto-aim lead; capped so teleports/boss charges stay sane
     if (e.lx !== undefined && dt > 0) { const k = 0.4; e.pvx = clamp((e.pvx || 0) * (1 - k) + ((e.x - e.lx) / dt) * k, -450, 450); e.pvy = clamp((e.pvy || 0) * (1 - k) + ((e.y - e.ly) / dt) * k, -450, 450); }

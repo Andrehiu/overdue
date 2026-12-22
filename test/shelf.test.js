@@ -6,6 +6,7 @@ const { calls, ctx, reset } = stubCanvas();
 const S = await import('../src/art/shelf.js');
 const { WINGS } = await import('../src/story.js');
 const { isEnemyHue } = await import('../src/palette.js');
+const { BOOK_ART } = await import('../src/book-art.js');
 
 const NOTCH = { l: 47, r: 47, t: 0, b: 21 };
 const SCREENS = [[844, 390, NOTCH], [844, 390, {}], [667, 331, {}], [667, 375, {}], [750, 342, NOTCH], [932, 430, { l: 59, r: 59, t: 0, b: 21 }], [1180, 820, {}], [1024, 768, { l: 0, r: 0, t: 24, b: 20 }]];
@@ -61,8 +62,8 @@ test('tap targets: at least 44 px, on screen, clear of the notch, not overlappin
 
 test('chapter ids and names match src/story.js, every one has a picture, and every wing is in one book', () => {
   const bare = (s) => s.replace(/^The /, ''), all = Object.values(S.CHAPTERS).flatMap((b) => [...b.chapters, ...b.lost]);
-  for (const [id, name] of all) { const w = WINGS.find((x) => x.id === id); assert.ok(w, id); assert.equal(bare(name), bare(w.name)); assert.ok(S.PICTURE_IDS.includes(id), id); }
-  assert.deepEqual(all.map(([id]) => id).sort(), WINGS.map((w) => w.id).sort());
+  for (const [id, name] of all) { const w = WINGS.find((x) => x.id === id); assert.ok(w, id); assert.equal(bare(name), bare(w.name)); assert.ok(S.PICTURE_IDS.includes(id) || BOOK_ART.horror.pictures[id], id); }
+  assert.deepEqual(all.map(([id]) => id).sort(), WINGS.filter((w) => w.act !== 3 || S.CHAPTERS.horror).map((w) => w.id).sort());   // a book shows once the shelf lists it
 });
 
 test('full-screen layers do not pile up, and freeShelf drops them', () => {
