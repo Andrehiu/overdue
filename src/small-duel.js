@@ -1,4 +1,4 @@
-// The Deputy's small duel: one enemy, no bell, no bluff. Pure module (no DOM), unit-tested in test/small-duel.test.js.
+// The Deputy's small duel: one enemy, no bell, no bluff. Pure module (no DOM), unit-tested in test/librarians.test.js.
 // The clock, the ring, the clean window, the late settle and tap()'s late-frame correction are src/duel.js's own: this file only
 // lays out a shorter duel on a duel.js state and renames its events. src/librarians.js holds the charge meter and calls this.
 import { DUEL, createDuel, step, tap, view, tierFor } from './duel.js';
