@@ -50,6 +50,7 @@ const hooks = {
     drop();
     tide = newNoiseTide({ cols: COLS, rows: ROWS, cell: CELL, solid: arena.solid, block: arena.walk }, { chapter: chapterOf(game.wingN) || 1, seed: layoutSeed(game.wingN, n) });
     art = makeTide(tideRoom(tide));
+    tide.art = art;   // for QA: which levels are built
     artEnv(); warm();
     firstLine();
   },

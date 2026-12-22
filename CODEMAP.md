@@ -73,7 +73,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/looks-live.js` | 156 | The build looks in play: which look leads, and where its hits, stains, paths and tears are. Drawing state only: nothing here |
 | `src/main.js` | 1897 | OVERDUE! — Night Shift at the Meme Library |
 | `src/mechanic-harbour.js` | 30 | Wing 15's harbour as a mechanic (src/mechanics.js): the Harbourmaster's tells, under the pages and the lights. The boss itself is in src/bosses.js. |
-| `src/mechanic-noise-tide.js` | 76 | The Sunken Stacks' noise tide as a mechanic (src/mechanics.js). Rules: src/noise-tide.js. Art: src/art/sunken.js. Joined by src/fit/bosses.js. |
+| `src/mechanic-noise-tide.js` | 77 | The Sunken Stacks' noise tide as a mechanic (src/mechanics.js). Rules: src/noise-tide.js. Art: src/art/sunken.js. Joined by src/fit/bosses.js. |
 | `src/mechanic-tide.js` | 56 | Wing 17's rising tide as a mechanic (src/mechanics.js). The rules (when, where, how slow) are in src/tide.js. |
 | `src/mechanics.js` | 24 | A book's mechanic: one small set of hooks, all optional. No DOM, no game state. |
 | `src/meta.js` | 146 | Late fees: permanent progression between runs. Pure module (no DOM) so it is unit-tested. |
@@ -202,7 +202,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/water-enemies.test.js` | 153 | Act II water enemies (v1.16.0 part B): eel surface/dive timer, boat drop cadence, spawn and movement only on water, endless/Act I untouched. Pure rules, no DOM. |
 | `test/water-rooms.test.js` | 48 | v1.17.1: water rooms leave room to dodge: >= 55% of cells walkable (shelves included), every walkway >= 3 cells wide. |
 | `test/western-enemies.test.js` | 106 |  |
-| `scripts/qa/run.mjs` | 2749 | OVERDUE! QA suite: `npm run qa` (full) or `npm run qa -- --ci` (relaxed perf thresholds for slow CI runners). |
+| `scripts/qa/run.mjs` | 2772 | OVERDUE! QA suite: `npm run qa` (full) or `npm run qa -- --ci` (relaxed perf thresholds for slow CI runners). |
 | `scripts/build.mjs` | 50 | Bundles the game into ONE self-contained HTML file (dist/overdue.html) plus dist/version.json. |
 | `scripts/serve.mjs` | 20 | Zero-dependency static server for local play: `npm run dev` then open http://localhost:5173 |
 | `scripts/codemap.mjs` | 116 | Generates CODEMAP.md: a token-cheap index of the code, so a session (person or AI) can jump straight |
@@ -1523,7 +1523,7 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 
 ## scripts/qa/run.mjs
 
-results:39 · record:40 · want:44 · recorder:46 · pool:48 · sh:51 · TYPES:67 · TARGETS:77 · FULL_TARGETS:90 · FILL_JS:93 · TITLE_FIT_JS:94 · shot:106 · PINNED_CHECK:114 · FIT_CHECK:149 · RETURNING_SAVE:175 · TITLE_MENUS_JS:181 · screensFlow:185 · menusFlow:739 · PORTRAIT_DEVICES:924 · portraitRotatedFlow:928 · ROTATIONS:1014 · rotationFlow:1019 · shapesFlow:1049 · act2Flow:1078 · harbourFlow:1316 · hooksFlow:1354 · eventsFlow:1390 · editionsFlow:1474 · statusFlow:1680 · readabilityFlow:1713 · castFlow:1725 · atmosphereFlow:1754 · wingsFlow:1766 · dressingFlow:1836 · looksFlow:1850 · noiseFlow:1860 · perfMeterFlow:1919 · endScreenEdgeFlow:1961 · deeperPerksFlow:1998 · lookFeelFlow:2095 · newPlayerFlow:2172 · newPerksFlow:2269 · steadyContext:2343 · basicsFlow:2361 · perfSample:2594 · perfDetail:2602 · perfChecks:2608 · md:2736
+results:39 · record:40 · want:44 · recorder:46 · pool:48 · sh:51 · TYPES:67 · TARGETS:77 · FULL_TARGETS:90 · FILL_JS:93 · TITLE_FIT_JS:94 · shot:106 · PINNED_CHECK:114 · FIT_CHECK:149 · RETURNING_SAVE:175 · TITLE_MENUS_JS:181 · screensFlow:185 · menusFlow:739 · PORTRAIT_DEVICES:924 · portraitRotatedFlow:928 · ROTATIONS:1014 · rotationFlow:1019 · shapesFlow:1049 · act2Flow:1078 · harbourFlow:1316 · hooksFlow:1354 · eventsFlow:1390 · editionsFlow:1474 · statusFlow:1680 · readabilityFlow:1713 · castFlow:1725 · atmosphereFlow:1754 · wingsFlow:1766 · dressingFlow:1859 · looksFlow:1873 · noiseFlow:1883 · perfMeterFlow:1942 · endScreenEdgeFlow:1984 · deeperPerksFlow:2021 · lookFeelFlow:2118 · newPlayerFlow:2195 · newPerksFlow:2292 · steadyContext:2366 · basicsFlow:2384 · perfSample:2617 · perfDetail:2625 · perfChecks:2631 · md:2759
 
 ## scripts/build.mjs
 

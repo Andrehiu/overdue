@@ -1762,7 +1762,7 @@ async function atmosphereFlow() {   // v1.25.0: lamps, dust, bob, dash trail, el
   record('atmosphere', 'reduced motion (Settings → motion off): no dash trail, no dust, no bob', m.off.maxTrail === 0 && m.off.motesPerFrame === 0 && m.off.bobSpeed === 0, JSON.stringify(m.off));
   return record.list;
 }
-// ---------------------------------------------------------------- v1.30.0: wings 17-18 (rising tide, hull room). Shots + squint copies land in qa-report/wings/
+// ---------------------------------------------------------------- wings 17-18: the noise tide and Old Inkmaw (books stage 5), the hull room (v1.30.0). Shots + squint copies land in qa-report/wings/
 async function wingsFlow(name, opts) {
   const record = recorder(); const area = 'wings', dir = join(OUT, 'wings');
   await mkdir(dir, { recursive: true });
@@ -1785,31 +1785,54 @@ async function wingsFlow(name, opts) {
   const bunny = () => page.evaluate(() => { const O = __overdue; O.game.kit = ''; O.player.x = O.W / 2 - 150; O.player.y = O.H / 2; O.player.vx = O.player.vy = 0; const e = O.makeEnemy('bunny', O.player.x + 90, O.player.y - 40); e.hp = e.maxHp = 9; O.freeze(true); });   // one enemy for contrast (and the room stays "live")
   for (const light of [true, false]) {
     const tag = light ? 'dim' : 'lit';
-    // ---- wing 17: the tide. Shots first (stepping the game with nobody left would clear the room)
+    // ---- The Sunken Stacks' noise tide (books stage 5): quiet, loud and SHHH!, the slow, and the water built while the room loads
     await begin(17, 3, light); await bunny();
-    for (const [t, nm] of [[2, 'dry'], [7.4, 'telegraph'], [9.5, 'flood']]) { await page.evaluate((t) => __overdue.setTide(t), t); await frames(); await snap(`w17-${nm}-${tag}`); }
-    const info = await page.evaluate(() => { const O = __overdue, m = O.arena.tide; let n = 0, i0 = -1; const cols = +O.grid().split('x')[0]; for (let i = 0; i < m.length; i++) if (m[i]) { n++; if (i0 < 0 && m[i + 1] && m[i + 2]) i0 = i; } return { n, i0, cols, free: O.arena.walk.reduce((a, v) => a + (v ? 0 : 1), 0), room: O.game.wave }; });
-    record(area, `${name}/${tag}: wing 17 room 3 has a flood mask, >= 55% of the dry floor stays dry`, info.n > 0 && info.i0 >= 0 && 1 - info.n / info.free >= 0.55, JSON.stringify(info));
-    const cx = (info.i0 % info.cols) * 30 + 6, cy = Math.floor(info.i0 / info.cols) * 30 + 15;
-    await page.evaluate(() => { __overdue.enemies.length = 0; __overdue.setTide(2); }); const dry = await walk(cx, cy);
-    await page.evaluate(() => __overdue.setTide(7.2)); const warn = await walk(cx, cy);
-    await page.evaluate(() => __overdue.setTide(9.5)); const wet = await walk(cx, cy);
-    record(area, `${name}/${tag}: flooded stone slows you by 40% (x0.6), the telegraph and dry spells do not`, Math.abs(wet / dry - 0.6) < 0.06 && Math.abs(warn / dry - 1) < 0.06, JSON.stringify({ dry, warn, wet }));
-    // reduced motion: the telegraph is a still tint. Render twice 0.2 s of game time apart: pixels change with motion on (the ripples), not with it off
-    const drift = (motion) => page.evaluate((motion) => { const O = __overdue, c = document.querySelector('canvas'), g = c.getContext('2d'); O.setSetting('motion', motion); O.setTide(7.4); O.game.time = 10; O.render(); const a = g.getImageData(0, 0, c.width, c.height).data.slice(); O.game.time = 10.2; O.render(); const b = g.getImageData(0, 0, c.width, c.height).data; let d = 0; for (let i = 0; i < a.length; i += 7) if (Math.abs(a[i] - b[i]) > 8) d++; return d; }, motion);
+    const built = await page.evaluate(() => Object.keys(__overdue.noiseTide().art.layers).sort().join(''));
+    record(area, `${name}/${tag}: wing 17 builds all three water levels while the room loads`, built === '123', `levels ${built}`);
+    const peak = (noise) => page.evaluate((noise) => { const O = __overdue; O.startWave(3); O.killAll(); O.game.state = 'playing'; const t = O.noiseTide(); O.drive(true); let top = 0; for (let i = 0; i < 40; i++) { O.makeEnemy('bunny', 40, 40); O.game.noise.n = noise; O.player.hp = 99; O.stepN(60); top = Math.max(top, t.level); O.enemies.length = 0; } O.drive(false); return top; }, noise);
+    const [quietTop, loudTop] = [await peak(0), await peak(1)];
+    record(area, `${name}/${tag}: loud play raises the water higher than quiet play`, loudTop > quietTop && quietTop >= 1, JSON.stringify({ quietTop, loudTop }));
+    await begin(17, 3, light); await bunny();
+    const hold = (level, dir = 0, k = 0) => page.evaluate(([level, dir, k]) => { const O = __overdue; O.game.state = 'playing'; O.puddles.length = 0; const t = O.noiseTide(); t.level = level; t.dir = dir; t.k = k; t.t = 0; t.wait = 999; t.phase = dir > 0 ? 'rising' : level ? 'hold' : 'calm'; }, [level, dir, k]);
+    for (const [nm, level, dir] of [['dry', 0, 0], ['rising', 1, 1], ['flood', 3, 0]]) { await hold(level, dir, dir ? 0.4 : 0); await frames(); await snap(`w17-${nm}-${tag}`); }
+    const cell = await page.evaluate(() => { const t = __overdue.noiseTide(); for (let i = t.cols * 3; i < t.depth.length - t.cols * 3; i++) if ([-t.cols, 0, t.cols].every((d) => [0, 1, 2].every((e) => t.depth[i + d + e] === 1 || t.depth[i + d + e] === 2))) return { x: (i % t.cols) * 30 + 15, y: Math.floor(i / t.cols) * 30 + 15 }; return null; });
+    await page.evaluate(() => { __overdue.enemies.length = 0; });
+    await hold(0); const dry = await walk(cell.x, cell.y);
+    await hold(3); const wet = await walk(cell.x, cell.y);
+    await page.evaluate(() => { const O = __overdue; O.game.state = 'playing'; O.makeEnemy('bunny', 40, 40); });   // a live room again
+    record(area, `${name}/${tag}: standing water slows you (x0.6 at flood)`, Math.abs(wet / dry - 0.6) < 0.06, JSON.stringify({ dry, wet }));
+    const shushed = await page.evaluate(() => { const O = __overdue; O.drive(true); O.game.state = 'playing'; O.game.noise.n = 1; const t = O.noiseTide(); t.level = 2; t.phase = 'hold'; t.t = 0; t.wait = 999; O.actions.shhh = true; O.stepN(2); O.drive(false); return t.level; });
+    record(area, `${name}/${tag}: SHHH! lowers the water by one`, shushed === 1, `level ${shushed}`);
+    const drift = (motion) => page.evaluate((motion) => { const O = __overdue, c = document.querySelector('canvas'), g = c.getContext('2d'); O.setSetting('motion', motion); O.game.time = 10; O.render(); const a = g.getImageData(0, 0, c.width, c.height).data.slice(); O.game.time = 10.2; O.render(); const b = g.getImageData(0, 0, c.width, c.height).data; let d = 0; for (let i = 0; i < a.length; i += 7) if (Math.abs(a[i] - b[i]) > 8) d++; return d; }, motion);
+    await hold(1, 1, 0.4); await page.evaluate(() => { __overdue.enemies.length = 0; });
     const [moving, stillPx] = [await drift(true), await drift(false)];
-    record(area, `${name}/${tag}: reduced motion, the telegraph is a still tint (ripples animate only with motion on)`, moving >= 5 && stillPx === 0, `motion on ${moving} px, off ${stillPx} px changed`);
+    record(area, `${name}/${tag}: reduced motion, the rising water holds still (ripples and arrows move only with motion on)`, moving >= 5 && stillPx === 0, `motion on ${moving} px, off ${stillPx} px changed`);
     await page.evaluate(() => __overdue.setSetting('motion', true));
-    // ---- wing 17 boss room keeps water (there is something to flood)
-    await begin(17, 9, light);
-    record(area, `${name}/${tag}: wing 17 room 9 (boss) has water and a flood mask`, await page.evaluate(() => !!__overdue.arena.water && __overdue.arena.tide.some(Boolean)));
+    // ---- Old Inkmaw: out of reach under water, stranded when the water drops, hit harder then, gone only after he melts
+    await begin(18, 9, light);
+    const ink = await page.evaluate(() => {
+      const O = __overdue; O.freeze(true); O.drive(true); O.startWave(9); O.god();
+      for (let i = 0; i < 600 && !O.enemies.some((e) => e.type === 'boss'); i++) O.stepN(1);
+      const b = O.enemies.find((e) => e.type === 'boss'), t = O.noiseTide(), out = { kind: b.bossKind, under: b.under, hp: b.hp };
+      O.damageEnemy(b, 10, 0, 0, false, 'other'); out.hitUnder = out.hp - b.hp;
+      t.level = 2; t.phase = 'hold'; t.t = 0; t.wait = 999; O.stepN(2); t.level = 0; t.phase = 'calm'; t.wait = 999; O.stepN(2);
+      out.state = b.ink.state; const h = b.hp; O.damageEnemy(b, 10, 0, 0, false, 'other'); out.hitStuck = h - b.hp;
+      O.player.x = b.x; O.player.y = b.y; O.player.hp = 3; O.player.inv = 0; O.stepN(2); out.touch = 3 - O.player.hp;
+      O.drive(false); return out;
+    });
+    record(area, `${name}/${tag}: wing 18 room 9 is Old Inkmaw: untouchable under water, stranded when it drops, x1.5 damage then, no contact damage`, ink.kind === 'inkmaw' && ink.under && ink.hitUnder === 0 && ink.state === 'stuck' && Math.abs(ink.hitStuck - 15) < 0.01 && ink.touch === 0, JSON.stringify(ink));
+    await page.evaluate(() => { const O = __overdue; O.player.x = O.W / 2; O.player.y = O.H - 140; O.enemies.find((e) => e.type === 'boss').flash = 0; }); await frames(); await snap(`w18-inkmaw-stuck-${tag}`);
+    const dead = await page.evaluate(() => { const O = __overdue, b = O.enemies.find((e) => e.type === 'boss'); O.drive(true); O.damageEnemy(b, 1e9, 0, 0, false, 'other'); O.stepN(60); const melting = O.enemies.includes(b) && b.ink.state === 'defeated'; O.stepN(360); O.drive(false); return { melting, gone: !O.enemies.includes(b) }; });
+    record(area, `${name}/${tag}: beaten, Inkmaw melts first and is then gone`, dead.melting && dead.gone, JSON.stringify(dead));
+    const lines = await page.evaluate(() => __overdue.tipsSeen());
+    record(area, `${name}/${tag}: the two first-time lines were shown (water, Inkmaw)`, lines.includes('tide-tip') && lines.includes('inkmaw-tip'), lines.join(','));
     // ---- wing 18: the hull room
     await begin(18, 5, light); await bunny();
     await page.evaluate(() => { const O = __overdue; O.makeEnemy('boat', O.W * 0.25, 45); O.makeEnemy('eel', O.W / 2 + 200, O.H - 45); O.freeze(true); }); await frames(); await snap(`w18-hull-${tag}`);
     await begin(18, 2, light); await bunny(); await frames(); await snap(`w18-room2-${tag}`);
     await begin(18, 5, light);
-    const hull = await page.evaluate(() => { const O = __overdue; return { shape: O.arena.shape, tide: O.arena.tide, masts: O.arena.rects.length, rails: O.arena.hullRects.length }; });
-    record(area, `${name}/${tag}: wing 18 elite room is a hull (masts, rails), with no tide`, hull.shape === 'hull' && hull.masts >= 2 && hull.rails >= 2 && !hull.tide, JSON.stringify(hull));
+    const hull = await page.evaluate(() => { const O = __overdue; return { shape: O.arena.shape, tide: !!O.noiseTide(), masts: O.arena.rects.length, rails: O.arena.hullRects.length }; });
+    record(area, `${name}/${tag}: wing 18 elite room is a hull (masts, rails), with the tide`, hull.shape === 'hull' && hull.masts >= 2 && hull.rails >= 2 && hull.tide, JSON.stringify(hull));
     const y0 = await page.evaluate(() => { const O = __overdue, p = O.player; O.drive(true); O.setBotInput({ x: 0, y: -1 }); O.stepN(300); const y = p.y; O.setBotInput({ x: 0, y: 0 }); O.drive(false); return y; });
     const hud = await page.evaluate(() => { const O = __overdue; O.player.x = O.W / 2; O.player.y = O.H / 2; O.drive(true); O.setBotInput({ x: 0, y: 0 }); const bad = []; for (let k = 0; k < 6; k++) { O.makeEnemy('boat', O.W * 0.2, 45); O.makeEnemy('eel', O.W * 0.8, 45); } for (let i = 0; i < 40; i++) { O.stepN(60); for (const e of O.enemies) if ((e.type === 'boat' || e.type === 'eel') && e.x > 0.3 * O.W && e.x < 0.7 * O.W && e.y < 0.13 * O.H) bad.push(Math.round(e.x) + ',' + Math.round(e.y)); } O.drive(false); return bad; });
     record(area, `${name}/${tag}: boats and eels in the hull room never enter the room-label strip (20 s, 12 of them)`, hud.length === 0, hud.slice(0, 3).join(' | '));
