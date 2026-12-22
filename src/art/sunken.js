@@ -10,7 +10,8 @@
 //       k = 0..1 progress of a timed state · facing = angle in radians · phase = 1..3 · level = water level 0..3 (0 = no foam round him)
 //   INKMAW_STATES        what the game does                                    size at r 46
 //   | under              swims; x, y moves. e.path = [{x,y}...] head first     about 330 long (optional, default: a wavy tail behind facing)
-//   | rise (k) dive (k)  comes up / goes down at x, y                          danger ring 72
+//   | rise (k)           first half: red ring and bubbles only. He breaks the surface at k = SURFACE (0.5): hurt there. Then no red. Ring 72 x 43
+//   | dive (k)           goes down at x, y
 //   | up                 head out, looks at you                                head and neck 200 x 170, coils to about 330 behind
 //   | warnLunge (k) lunge (k)   e.range = lane length (420), lane half width = r. In 'lunge' x, y is the head; e.base = {x,y} where the neck leaves the water
 //   | warnSweep (k) sweep (k)   e.tail = {x,y} tail root, e.sweepR = reach (210), e.arc = half angle (1.1), centred on facing. Swings from -arc to +arc
@@ -36,13 +37,15 @@
 //
 // COST (most per frame, body + tell; the drawImage limits are COST below, asserted in test/art-sunken.test.js)
 //   | Inkmaw            33 drawImage + 18 strokes   67 sprites, 23 MB (+34 white flashes, made on the first hit)
-//   | tide and gauge    26 drawImage                22 sprites and room sheets, 29 MB with all four levels; each level's sheets are built the first time it is shown
+//   | tide and gauge    27 drawImage                22 sprites and room sheets, 29 MB with all four levels; each level's sheets are built the first time it is shown
 //   | coin / eel / boat  3 / 5 / 4 drawImage each   11 / 76 / 10 sprites with every elite, outline and flash
 
 import { TAU, INK, LIGHT, SS, GOLD, spr, white, goldOf, redOf, cacheGet, cacheSet, toon, tEll, tBox, tPoly, fillEll, stroke, pupilSprite, lightBucket, bucketVec, dark, light } from '../toon.js';
 import { EEL } from '../water-enemies.js';
 
 export const INKMAW_STATES = ['up', 'under', 'rise', 'dive', 'warnLunge', 'lunge', 'warnSweep', 'sweep', 'warnSpit', 'spit', 'hit', 'stuck', 'defeated'];
+/** The point in 'rise' where he breaks the surface: the warning ends and he is out. */
+export const SURFACE = 0.5;
 export const TIDE_LEVELS = ['dry', 'ripple', 'knee-high', 'flood'];
 
 /** Body colours: all enemy hues, or paper-pale (asserted in the test, with the contrast on dry and flooded floor). */
@@ -55,9 +58,9 @@ export const COL = {
 export const COIN = { face: '#ffd54a', rim: '#c08a1c' };   // gold by the owner's rule (GOLD_TYPES), like today
 export const SIGN = { danger: '#ff4d5e', eye: '#fff0a8', ink: '#ff6f8e', open: '#ffffff' };
 /** The water. Teal and blue only: never an enemy hue. Each level lays the next tint over the last. */
-export const WATER = { tint: ['#3f97a0', '#115d70', '#0b3f72'], alpha: [0.34, 0.42, 0.46], line: '#d8fbff', foam: '#f2ffff', under: '#06303f', rise: '#e6ff9e', fall: '#8fe3ff' };
+export const WATER = { tint: ['#3f97a0', '#115d70', '#0b3f72'], alpha: [0.34, 0.42, 0.46], line: '#d8fbff', foam: '#f2ffff', under: '#06303f', rise: '#e6ff9e', fall: '#8fe3ff', kerb: '#8fa39c' };
 /** Most per frame at 844x390, for the planner's budget (asserted). */
-export const COST = { inkmaw: 34, tide: 26, small: 5 };
+export const COST = { inkmaw: 34, tide: 27, small: 5 };
 
 // ---------------------------------------------------------------- small helpers
 const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
@@ -90,6 +93,7 @@ function dirOf(e) { const c = Math.cos(e.facing || 0); if (!e._dir || Math.abs(c
 const eyesOn = (env) => env.look || env.player || null;
 const lookAt = (env, x, y, a = 0) => { const p = eyesOn(env); return p ? Math.atan2(p.y - y, p.x - x) : a; };
 const progress = (e, len) => clamp01(e.k ?? (e.t || 0) / len);
+const surfaced = (e) => clamp01((progress(e, 0.8) - SURFACE) / (1 - SURFACE));   // 0 = still under, 1 = fully up
 
 // ======================================================================
 // Old Inkmaw: a giant old eel of ink and drowned books
@@ -234,7 +238,7 @@ const IP = {
 function pose(e, env) {
   const s = stateOf(e), p = (IP[s] || IP.up).slice(), t = e.t || 0, ph = e.phase || 1; let sink = 0, shake = 0;
   if (ph === 3 && s === 'up') p[5] = 'angry';
-  if (s === 'rise') sink = (1 - ease(progress(e, 0.8))) * 200; else if (s === 'dive') sink = ease(progress(e, 0.6)) * 200;
+  if (s === 'rise') sink = (1 - ease(surfaced(e))) * 200; else if (s === 'dive') sink = ease(progress(e, 0.6)) * 200;
   if (env.motion) {
     const w = Math.sin(env.time * 1.9);
     if (s === 'up') { p[0] += w * 0.05; p[1] += w * 0.015; p[4] += Math.sin(env.time * 1.9 - 0.8) * 0.05; }
@@ -281,7 +285,7 @@ function drawUnder(ctx, e, env, s) {
 /** The two eyes and the bow wave of the shape under the water. */
 function underTell(ctx, e, env, s) {
   const p = trail(e, env, s), a = p[1] ? Math.atan2(p[0].y - p[1].y, p[0].x - p[1].x) : 0;
-  ctx.save(); ctx.globalAlpha = 0.3; taper(ctx, p, 27 * s, 7 * s, 3.4 * s, '#c9527a'); ctx.lineCap = ctx.lineJoin = 'round';
+  ctx.save(); ctx.globalAlpha = UNDER_LIFT; taper(ctx, p, 27 * s, 7 * s, 3.4 * s, '#c9527a'); ctx.lineCap = ctx.lineJoin = 'round';
   ctx.globalAlpha = 0.7; ctx.strokeStyle = SIGN.ink; ctx.lineWidth = 3 * s; ctx.setLineDash([16 * s, 11 * s]); ctx.beginPath(); p.forEach((q, i) => (i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y))); ctx.stroke(); ctx.setLineDash([]);
   ctx.globalAlpha = 1; ctx.translate(p[0].x, p[0].y); ctx.rotate(a); ctx.scale(s, s);
   const b = env.motion ? Math.sin(env.time * 4) * 2 : 0; ctx.lineCap = 'round';
@@ -329,7 +333,7 @@ export function drawInkmaw(ctx, e, env) {
     ctx.translate(-24, 14); ctx.rotate(0.05 + gasp * 0.03); lay(ctx, head('daze', d), fl); ctx.restore(); return;
   }
   // coils and tail first: they are behind
-  const out = P.s === 'rise' ? ease(clamp01(progress(e, 0.8) * 1.4 - 0.2)) : P.s === 'dive' ? 1 - ease(progress(e, 0.6)) : 1, sweeping = P.s === 'sweep' || P.s === 'warnSweep', foam = (x, y, k, front) => { if (wet) at(ctx, collar(front), x, y, k, k); };
+  const out = P.s === 'rise' ? ease(surfaced(e)) : P.s === 'dive' ? 1 - ease(progress(e, 0.6)) : 1, sweeping = P.s === 'sweep' || P.s === 'warnSweep', foam = (x, y, k, front) => { if (wet) at(ctx, collar(front), x, y, k, k); };
   if (out > 0.02) coilsOf(e, d, s).forEach((c, i) => {
     const k = (c.s || 1) * s, y = m ? 1 + Math.sin(env.time * 1.9 - i * 1.3) * 0.045 : 1;
     foam(c.x, c.y, 1.36 * k, false); ctx.save(); ctx.translate(c.x, c.y); ctx.scale(k, k * y * out); lay(ctx, coil(), fl); ctx.restore(); foam(c.x - 44 * k, c.y + 5 * k, 0.72 * k, true); foam(c.x + 44 * k, c.y + 5 * k, 0.72 * k, true);
@@ -348,6 +352,7 @@ export function drawInkmaw(ctx, e, env) {
     const f = k > 0.85 ? 'angry' : 'roar', rot = Math.atan2(Math.sin(a), Math.cos(a) * d);
     ctx.save(); ctx.translate(e.x, e.y); ctx.scale(s * d, s); ctx.rotate(rot); ctx.translate(-34, 18); lay(ctx, head(f, d), fl); if (!fl) pupils(ctx, e, env, f, d, e.x, e.y, rot); ctx.restore(); return;
   }
+  if (P.s === 'rise' && !surfaced(e)) return;   // only the warning shows until he breaks the surface
   foam(e.x, e.y + (BASE - 2) * s, s, false);
   ctx.save(); ctx.translate(e.x, e.y + BASE * s); ctx.scale(s * d, s);
   cut(ctx, P.sink > 0, () => {
@@ -358,11 +363,11 @@ export function drawInkmaw(ctx, e, env) {
   });
   ctx.restore();
   foam(e.x, e.y + (BASE + 4) * s, s * (m ? 1 + Math.sin(env.time * 3) * 0.03 : 1), true);
-  if (wet && (P.s === 'rise' || P.s === 'dive')) { const k = progress(e, 0.8), u = P.s === 'rise' ? clamp01((k - 0.35) / 0.65) : k; if (u > 0 && u < 1) { ctx.globalAlpha = 1 - u * u; at(ctx, splash(), e.x, e.y + (BASE + 6) * s, s * (0.8 + u * 0.7)); ctx.globalAlpha = 1; } }
+  if (wet && (P.s === 'rise' || P.s === 'dive')) { const u = P.s === 'rise' ? surfaced(e) : progress(e, 0.8); if (u > 0 && u < 1) { ctx.globalAlpha = 1 - u * u; at(ctx, splash(), e.x, e.y + (BASE + 6) * s, s * (0.8 + u * 0.7)); ctx.globalAlpha = 1; } }
 }
 
 /** How strongly his head is drawn again over the dark. On a lit head this repeats the same pixels. */
-export const DIM_LIFT = 0.45;
+export const DIM_LIFT = 0.45, UNDER_LIFT = 0.38;
 function fillShape(ctx, path, k, inner) {   // a danger area: faint, with a stronger part that grows to full as the blow comes
   ctx.fillStyle = 'rgba(255,77,94,0.16)'; ctx.beginPath(); path(1); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.stroke(); ctx.strokeStyle = SIGN.danger; ctx.lineWidth = 3; ctx.stroke();
   if (inner !== false) { ctx.fillStyle = 'rgba(255,77,94,0.32)'; ctx.beginPath(); path(k); ctx.fill(); }
@@ -388,11 +393,11 @@ export function drawInkmawTell(ctx, e, env) {
     if (!sw) { ctx.scale(d * s * (1 + k * 0.3), s * (1 + k * 0.3)); ctx.rotate(-0.5 * k); ctx.globalAlpha = DIM_LIFT; lay(ctx, tailUp(d)); } ctx.restore();
   } else if (P.s === 'warnSpit' || P.s === 'spit') {   // where the ink will land
     if (P.s === 'warnSpit') for (const p of e.targets || []) { const r = p.r || 34; ctx.save(); ctx.translate(p.x, p.y); fillShape(ctx, (q) => ctx.ellipse(0, 0, r * q, r * 0.8 * q, 0, 0, TAU), k); put(ctx, drop(), 0, m ? -4 - 4 * Math.abs(Math.sin(t * 6)) : -4, r / 34); ctx.restore(); }
-  } else if (P.s === 'rise') {
-    const q = progress(e, 0.8), R = 72 * s; ctx.save(); ctx.translate(e.x, e.y + BASE * s); ctx.globalAlpha = q > 0.8 ? (1 - q) * 5 : 1; fillShape(ctx, (u) => ctx.ellipse(0, 0, R * u, R * 0.6 * u, 0, 0, TAU), q);
+  } else if (P.s === 'rise' && !surfaced(e)) {   // ends as he surfaces: red on the floor always means 'about to hit here'
+    const q = progress(e, 0.8) / SURFACE, R = 72 * s; ctx.save(); ctx.translate(e.x, e.y + BASE * s); fillShape(ctx, (u) => ctx.ellipse(0, 0, R * u, R * 0.6 * u, 0, 0, TAU), q);
     for (let i = 0; i < 5; i++) { const b = m ? (t * 1.7 + i * 0.37) % 1 : 0.35 + i * 0.12, x = Math.sin(i * 2.4) * R * 0.6; ctx.strokeStyle = WATER.line; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, 10 - b * 34, 4 + b * 7, 0, TAU); ctx.stroke(); } ctx.restore(); ctx.globalAlpha = 1;
   }
-  if (e.flash) { ctx.restore(); return; }   // the hit flash stays white
+  if (e.flash || (P.s === 'rise' && !surfaced(e))) { ctx.restore(); return; }   // the hit flash stays white; nothing of him is out yet
   // the head again, over the dark: a lift, the eyes, one sign per state
   if (P.s === 'stuck') {
     ctx.translate(e.x, e.y); ctx.scale(s * d, s); ctx.globalAlpha = 0.34; lay(ctx, stuckLift(d)); ctx.save(); ctx.translate(-24, 14); ctx.rotate(0.05); ctx.globalAlpha = DIM_LIFT; lay(ctx, head('daze', d)); ctx.globalAlpha = 1; lay(ctx, glow('daze', d)); ctx.restore(); ctx.globalAlpha = 1;
@@ -487,7 +492,11 @@ function layersOf(tide, l) {
       if (wetAt(tide, x + 1, y, l)) edge(X + C + 1, Y, X + C + 1, Y + C);
     }
   });
-  const edge = sheet(tide, 1, (g) => { drawEdge(g, all); dryShelves(g, tide); });   // again on its own, for over the dark
+  const edge = sheet(tide, 1, (g) => {   // for over the dark: the line again, and a kerb of pale stone on the dry side
+    trace(g, all); g.strokeStyle = WATER.kerb; for (const [n, a] of [[60, 0.16], [30, 0.3]]) { g.lineWidth = n; g.globalAlpha = a; g.stroke(); }
+    g.globalAlpha = 1; g.globalCompositeOperation = 'destination-out'; g.fillStyle = '#000'; g.fill('evenodd'); g.globalCompositeOperation = 'source-over';
+    drawEdge(g, all); dryShelves(g, tide);
+  });
   const wave = (v) => sheet(tide, 0.5, (g) => {   // the moving light on the water, in two halves that take turns
     g.save(); clipTo(g, all); const n = Math.round(w * h / [1, 9000, 6200, 5200][l]);
     for (let i = 0; i < n; i++) {
@@ -529,9 +538,14 @@ const arrow = (up) => spr(`td|arrow|${up}`, 19, (g) => {   // rising: a double a
   for (const p of sh) stroke(g, p, WATER.under, 9); for (const p of sh) stroke(g, p, c, 4.6);
   if (!up) { fillEll(g, 11, 0, 4.6, 4.6, WATER.under); fillEll(g, 11, 0, 2.8, 2.8, c); }
 });
+/** How strongly the edge and the glints on the water are drawn over the dark. */
+export const EDGE_LIFT = 0.65, GLINT = 0.14;
 export function drawTideTell(ctx, tide, s, env) {
   const l = levelOf(s), dir = Math.sign(s.dir || 0), to = Math.max(0, Math.min(3, l + dir)), k = to === l ? 0 : clamp01(s.k || 0), m = env.motion;
-  if (l) { ctx.globalAlpha = 0.5 * (1 - k * 0.8); ctx.drawImage(layersOf(tide, l).edge, 0, 0, tide.w, tide.h); }
+  if (l) {
+    ctx.globalAlpha = EDGE_LIFT * (1 - k * 0.8); ctx.drawImage(layersOf(tide, l).edge, 0, 0, tide.w, tide.h);
+    ctx.globalAlpha = GLINT * (1 - (dir < 0 ? k : 0)); ctx.drawImage(layersOf(tide, l).a, 0, 0, tide.w, tide.h);   // a faint glint: wet floor differs from dry floor away from the lamps
+  }
   if (to !== l) {
     if (to) { ctx.globalAlpha = 0.25 + 0.3 * k + (m && dir > 0 ? 0.15 * Math.sin(env.time * 6) : 0); ctx.drawImage(layersOf(tide, to).edge, 0, 0, tide.w, tide.h); }   // the line it is heading for
     const c = arrow(dir > 0);
