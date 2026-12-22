@@ -1,9 +1,9 @@
 // The playable librarians in the game: who works tonight, their rules each step, what their events do and how they are drawn.
 // Rules: src/librarians.js (+ small-duel.js). Art: src/art/librarians-2.js (covers all five), joined only through src/fit/librarians.js.
 // Every call here does nothing for the Book Courier, so the courier plays and draws exactly as before.
-import { game, player, enemies, hazards, settings, courier, progress, setProgress, saveProgress, tester, sound, touch } from './state.js';
+import { game, player, stats, enemies, hazards, settings, courier, progress, setProgress, saveProgress, tester, sound, touch } from './state.js';
 import { newLibrarian, tonight, applyLibrarian, stepLibrarian, tryHurl, librarianById, LIBRARIANS, planRescue, rescueSpot, rescueCleared } from './librarians.js';
-import { drawLibrarian, drawLibrarianOver, drawLibrarianAbove, librarianGhost, warmLibrarian } from './art/librarians-2.js';
+import { drawLibrarian, drawLibrarianOver, drawLibrarianAbove, librarianGhost, warmLibrarian, drawTrap, drawTrapTop } from './art/librarians-2.js';
 import { drawHiss, drawHissTop, drawSweep, drawSweepTop, drawHurled, drawBucketPips, drawHelpSign, FREED_LIFE } from './art/librarians.js';
 import { W, H, COLS, ROWS, CELL, isSolidPx } from './arena.js';
 import { roomsIn, roomKind } from './story.js';
@@ -79,6 +79,7 @@ export function step(dt) {
   for (const k in notes) delete notes[k];
   if (s.rule === 'hiss') env.enemies = enemies.filter((e) => !(e.type === 'worm' && e.leader && !e.leader.dead));   // a worm's body follows its head
   if (s.rule === 'mop') env.pages = hazards;
+  if (s.rule === 'traps') { env.enemies = enemies; env.aim = p.aim; env.free = free; }
   for (const ev of stepLibrarian(s, dt, env)) ON[ev.type]?.(ev);
 }
 
@@ -102,6 +103,12 @@ const ON = {
   hurl({ x, y, angles, damage }) {
     for (const a of angles) sim.spawnBook(x + Math.cos(a) * 14, y + Math.sin(a) * 14, a, { bonus: true, hurled: true, dmgMult: damage, look: null, color: PLAYER.book });
     sound.play('throw', 1.3);
+  },
+  trapLaid({ x, y }) { burst(x, y, 5, ['#cdd8a6', '#fff'], 50, 0.25); },
+  trapBurst({ traps, hits }) {
+    for (const { x, y } of traps) burst(x, y, 16, ['#d3fff3', '#cdd8a6', '#fff'], 200, 0.45);
+    for (const { e, damage } of hits) sim.damageEnemy(e, damage * stats.damage, 0, 0, false, 'other');
+    sound.play('explode', 1.2);
   },
 };
 
@@ -134,6 +141,7 @@ export function drawFloor(ctx) {
   fitLibrarian(s, f, settings.motion);
   if (f.act === 'hiss' || f.act === 'hiss-windup') drawHiss(ctx, player, f);
   else if (f.act === 'sweep') drawSweep(ctx, player, f);
+  for (const tr of f.traps) drawTrap(ctx, tr, game.time, settings.motion);
 }
 /** After the lighting: what has to read in the dark. */
 export function drawTop(ctx, gs) {
@@ -142,6 +150,7 @@ export function drawTop(ctx, gs) {
   if (f.act === 'hiss' || f.act === 'hiss-windup') drawHissTop(ctx, player, f);
   else if (f.act === 'sweep') drawSweepTop(ctx, player, f);
   if (s.rule === 'mop') drawBucketPips(ctx, player, s.bucket, gs, game.time, settings.motion);
+  for (const tr of f.traps) drawTrapTop(ctx, tr, game.time, settings.motion);
 }
 /** No hurt blink for the Cat's own cover after a DASH. */
 export const covered = () => !!s && s.cover > 0;

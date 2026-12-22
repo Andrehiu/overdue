@@ -68,7 +68,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/ink.js` | 385 | The drawn floor (book 7, The Unwritten): the room is blank paper that draws itself around the player, and noise erases it again. |
 | `src/inkmaw.js` | 212 | Old Inkmaw, rules only: the boss of chapter 5 of The Sunken Stacks, a giant eel. Higher water makes him bolder; when the water drops he is |
 | `src/kits.js` | 88 | The Book Bag (v1.18.0): permanent kits bought with fines, packed before a run. Pure module (no DOM), unit-tested. |
-| `src/librarian-live.js` | 202 | The playable librarians in the game: who works tonight, their rules each step, what their events do and how they are drawn. |
+| `src/librarian-live.js` | 211 | The playable librarians in the game: who works tonight, their rules each step, what their events do and how they are drawn. |
 | `src/librarians.js` | 400 | The playable librarians: courier (today's, unchanged), the Cat, the Janitor, the Archivist and the Deputy. Pure rules (no DOM), unit-tested in |
 | `src/looks-live.js` | 159 | The build looks in play: which look leads, and where its hits, stains, paths and tears are. Drawing state only: nothing here |
 | `src/main.js` | 1904 | OVERDUE! — Night Shift at the Meme Library |
@@ -355,7 +355,7 @@ SHELF_PERKS:8 · KITS:13 · kitById:27 · STRAP_COSTS:30 · slotsFor:32 · clean
 
 ## src/librarian-live.js
 
-f:30 · notes:31 · active:32 · note:33 · startRun:36 · roomStart:44 · free:54 · roomCleared:57 · rescueShown:67 · rf:68 · drawRescue:69 · step:75 · ON:86 · tryThrow:109 · drawPage:111 · TURNS:114 · steer:116 · shown:130 · drawFloor:132 · drawTop:139 · covered:147 · drawBody:149 · drawAbove:156 · ghost:157 · nameOf:158 · askWho:161 · closeWho:185 · safeArea:191 · debug:201
+f:30 · notes:31 · active:32 · note:33 · startRun:36 · roomStart:44 · free:54 · roomCleared:57 · rescueShown:67 · rf:68 · drawRescue:69 · step:75 · ON:87 · tryThrow:116 · drawPage:118 · TURNS:121 · steer:123 · shown:137 · drawFloor:139 · drawTop:147 · covered:156 · drawBody:158 · drawAbove:165 · ghost:166 · nameOf:167 · askWho:170 · closeWho:194 · safeArea:200 · debug:210
 
 ## src/librarians.js
 
