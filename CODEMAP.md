@@ -73,6 +73,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/waves.js` | 79 | Budget-based wave composer. Pure + seeded => every run with the same seed plays the same waves. |
 | `test/act2.test.js` | 130 | Act II foundation (v1.16.0): water layouts, themes, wings 11-12, tester-safe progress. Pure rules, no DOM. |
 | `test/art-horror.test.js` | 90 | The Horror art (src/art/horror.js): every draw function runs for every state on a stub canvas, colours keep to the enemy hues, and the per-frame cost stays small. |
+| `test/art-looks.test.js` | 108 | Build looks (src/art/looks.js): which build leads, and every draw function at every level on a stub canvas (no DOM). |
 | `test/autoaim.test.js` | 46 |  |
 | `test/backup.test.js` | 63 | Save backup code (v1.13.1): pure encode / decode / validate rules, no DOM. |
 | `test/balance.test.js` | 168 | Balance bot (v1.7.1 tooling): pure helpers only, no browser. See scripts/balance-lib.mjs. |
@@ -308,6 +309,16 @@ ENEMY_TYPES:5 · isBossWave:16 · baseBudget:19 · waveBudget:21 · composeWave:
 - 72: monster colours are enemy hues, brighter than the floor by the game\
 - 79: The Quiet One still stands out far from any light: eyes, face and rim keep the margin
 - 85: the theme has the shape of an act theme, and never uses an enemy hue
+
+## test/art-looks.test.js
+
+- 27: leadLook: none, levels, highest wins, ties go to the first taken, Masterwork is level 3
+- 41: the perks behind each look exist, with the matching tag
+- 48: no player colour is an enemy hue
+- 69: every draw function runs for every build, level and pose, and leaves the canvas as it found it
+- 77: nothing is drawn without a build or below its level
+- 89: warmLooks builds every sprite: none is made while drawing, and the count matches SPRITES
+- 105: the moment stays short and the pools stay small
 
 ## test/autoaim.test.js
 
