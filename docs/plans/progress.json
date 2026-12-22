@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-22T22:36:46Z",
+ "updated": "2026-12-22T23:08:59Z",
  "headline": "Stages 1 to 11 are done and in the preview. Stages 12 to 17, the last three books, are being built. Nothing new is live for players.",
  "stages": [
   {
@@ -188,18 +188,18 @@
    "note": "Has until 08:15"
   },
   {
-   "id": "w9",
-   "order": 3,
-   "task": "Codex pages for the new books, card fixes",
-   "latest": "Just started",
-   "note": "Has until 07:20"
-  },
-  {
    "id": "w10",
-   "order": 4,
+   "order": 3,
    "task": "Stages 16 and 17: The Unwritten",
    "latest": "Halfway: floor and monsters work",
    "note": "Has until 11:20"
+  },
+  {
+   "id": "w11",
+   "order": 4,
+   "task": "Final difficulty pass: books 1 to 4",
+   "latest": "Started 07:12",
+   "note": "Has until 11:15"
   }
  ],
  "next": [
@@ -241,6 +241,12 @@
  ],
  "log": [
   {
+   "id": "l15",
+   "at": "2026-12-22T23:08:59Z",
+   "text": "Codex pages for the new books; perk card art fits its window",
+   "link": "https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq"
+  },
+  {
    "id": "l14",
    "at": "2026-12-22T22:16:20Z",
    "text": "Book 4, The Western: five chapters, duels and The Fastest Pen",
@@ -280,12 +286,6 @@
    "id": "l4",
    "at": "2026-12-22T18:44:22Z",
    "text": "Stage 4: the bookshelf, The Night Shift and the Night Editor",
-   "link": "https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq"
-  },
-  {
-   "id": "l3",
-   "at": "2026-12-22T16:25:36Z",
-   "text": "Stage 3: the 12 perk looks and gold hearts",
    "link": "https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq"
   }
  ]
