@@ -9,7 +9,7 @@ const { THEMES, plankL } = await import('../src/themes.js');
 const { registerArt, drawCover, drawPicture, BOOKS } = await import('../src/art/shelf.js');
 
 const CAST = [
-  ['The Fastest Pen', W.drawFastestPen, W.drawFastestPenTell, W.PEN_STATES, [34], 32], ['Gunslinger', W.drawGunslinger, W.drawGunslingerTell, W.SLINGER_STATES, [15], 26],
+  ['The Fastest Pen', W.drawFastestPen, W.drawFastestPenTell, W.PEN_STATES, [34], 34], ['Gunslinger', W.drawGunslinger, W.drawGunslingerTell, W.SLINGER_STATES, [15], 30],
   ['Tumblepage', W.drawTumblepage, W.drawTumblepageTell, W.TUMBLE_STATES, [10, 16, 24], 13], ['Rattlespine', W.drawRattlespine, W.drawRattlespineTell, W.RATTLE_STATES, [13], 22],
   ['Dust Jacket', W.drawDustJacket, W.drawDustJacketTell, W.JACKET_STATES, [15], 10], ['Paper Vulture', W.drawVulture, W.drawVultureTell, W.VULTURE_STATES, [13], 11],
 ];
@@ -100,4 +100,15 @@ test('far from any lamp the eyes, the duel hand, the warnings and the ring keep 
 test('floor, shelves, lamps, dust and the player\'s side never use an enemy hue, and gold stays with coins, bounty and the bell', () => {
   const T = W.WESTERN_THEME; for (const part of ['shelf', 'lamp']) assert.deepEqual(Object.keys(T[part]).sort(), Object.keys(THEMES[1][part]).sort()); assert.equal(T.books.length, 12);
   for (const hex of [...T.books, ...Object.values(T.lamp), ...Object.values(T.shelf), T.wall, T.floor.rugLine, W.WESTERN_WING.rug, W.SIGN.mint, W.SIGN.teal, W.SIGN.now, W.SIGN.early, W.SIGN.dust]) if (hex.startsWith('#')) { assert.ok(!isEnemyHue(hex), `${hex} belongs to the enemies`); const [r, g, b] = px(hex); assert.ok(!(r > 180 && g > 140 && b < 110), `${hex} reads as gold`); }
+});
+
+test('the duel fits: ring, button and close-up stay on the screen and apart, at both phone sizes', () => {
+  let clear = 0;
+  for (const [w, h] of [[844, 390], [667, 331]]) for (let gx = 60; gx < w - 40; gx += 40) for (let gy = 60; gy < h - 40; gy += 30) for (const hit of [w * 0.0367, w * 0.072]) {
+    const btn = { x: w - 105, y: h - 46, r: 34 }, hero = { x: w * 0.3, y: h / 2 }, L = W.duelLayout(w, h, { x: gx, y: gy }, hit, btn, hero), H = L.hand;
+    assert.ok(H.x >= 0 && H.y >= 0 && H.x + H.w <= w && H.y + H.h <= h, 'close-up on the screen'); if (!L.clear) continue; clear++;
+    assert.ok(Math.min(gx, w - gx, gy, h - gy) >= hit && L.r0 > hit, 'closing ring on the screen'); assert.ok(Math.hypot(btn.x - gx, btn.y - gy) >= btn.r + hit, 'button off the closing ring');
+    const d = (p) => Math.hypot(Math.max(H.x - p.x, 0, p.x - H.x - H.w), Math.max(H.y - p.y, 0, p.y - H.y - H.h)); assert.ok(d(btn) >= btn.r, 'button off the close-up'); assert.ok(d({ x: gx, y: gy }) >= hit, `close-up off the closing ring at ${gx},${gy} on ${w}`);
+  }
+  assert.ok(clear > 200, `${clear} clear spots`);
 });

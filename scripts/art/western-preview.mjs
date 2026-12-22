@@ -81,7 +81,7 @@ const posterEyes = () => spr('lc|eyes', 24, (g) => { for (const x of [-9, 9]) ey
 function posterMan(ctx, e, env, tell) { const s = e.r / 34, t = env.motion ? env.time : 0; if (!tell) { ctx.fillStyle = 'rgba(0,0,0,0.38)'; ctx.beginPath(); ctx.ellipse(e.x, e.y + 36 * s, 26 * s, 6 * s, 0, 0, TAU); ctx.fill(); } ctx.save(); ctx.translate(e.x, e.y - 12 * s); ctx.scale(s, s); ctx.transform(1, 0, Math.sin(t * 2.2) * 0.05 + (e.state === 'hit' ? 0.3 : 0), 1, 0, 0); if (!tell) put(ctx, poster()); put(ctx, posterEyes(), 0, -24); look2(ctx, [[-9, -24], [9, -24]], 6, e.state, env, e); put(ctx, wideHat('#c93a58', '#ffd9c8'), 0, -47); arms(ctx, e.state, -14, 23, '#f08a9c', 6, env, e.t); ctx.restore(); }
 const shade = (lamp, shelf, books) => ({ ...W.WESTERN_THEME, lamp: { ...W.WESTERN_THEME.lamp, ...lamp }, shelf: { ...W.WESTERN_THEME.shelf, ...shelf }, ...(books ? { books } : {}) });
 const LOOKS = [
-  { id: 'A', name: 'The Old Hand', say: 'A lean legend: a hat as wide as the street, a moustache of two white quills, a bandolier of nibs, and very big gloves. Moonlit sand, weathered blue-green wood, tin lanterns.', theme: W.WESTERN_THEME, hue: W.WESTERN_WING.floorHue, up: 0, boss: W.drawFastestPen, tell: W.drawFastestPenTell },
+  { id: 'A', name: 'The Fastest Pen', say: 'A lean legend: a hat as wide as the street, a moustache of two white quills, a bandolier of nibs, and very big gloves. Moonlit sand, weathered blue-green wood, tin lanterns.', theme: W.WESTERN_THEME, hue: W.WESTERN_WING.floorHue, up: 0, boss: W.drawFastestPen, tell: W.drawFastestPenTell },
   { id: 'B', name: 'The Ink Jar', say: 'A round, short-tempered ink bottle in a hat. The ink level could be its health bar. Sage-green ground, pine shelves.', theme: shade({ bulb: '#f3ffd8', glow: 'rgba(200,226,150,0.5)' }, { body: '#33503a', top: '#749070', rim: '#5c7a5c', face: '#0f1d12', inside: '#091409' }), hue: 128, up: 0, boss: (c, e, v) => inkJar(c, e, v, false), tell: (c, e, v) => inkJar(c, e, v, true) },
   { id: 'C', name: 'The Wanted Poster', say: 'The outlaw stepped off the poster: flat paper, printed, folded. The simplest silhouette. Steel-blue rail yard.', theme: shade({ bulb: '#e4efff', glow: 'rgba(160,190,240,0.5)' }, { body: '#3a4560', top: '#7f8cab', rim: '#66738f', face: '#12172a', inside: '#0b0f1c' }), hue: 218, up: 0, boss: (c, e, v) => posterMan(c, e, v, false), tell: (c, e, v) => posterMan(c, e, v, true) },
 ];
@@ -90,15 +90,15 @@ const DEC = [['drift', 120, 250, 1.3], ['drift', 470, 120, 1.1], ['ruts', 300, 3
 function looksPage() {
   const Wd = 700, Ht = 400;
   for (const L of LOOKS) {
-    const cv = $(`#look-${L.id}`), R = { W: Wd, H: Ht, theme: L.theme, lamps: [[330, 26], [470, 26], [420, 372]] }, bg = buildRoom(Wd, Ht, L.theme, L.hue, null, [[5, 5, 230, 60], [5, 65, 50, 130], [500, 5, 195, 60], [640, 250, 50, 145]], R.lamps, 'western', DEC), key = {};
+    const cv = $(`#look-${L.id}`), R = { W: Wd, H: Ht, theme: L.theme, lamps: [[320, 26], [470, 26], [400, 374]] }, bg = buildRoom(Wd, Ht, L.theme, L.hue, null, [[5, 5, 230, 60], [5, 65, 50, 130], [500, 5, 195, 60]], R.lamps, 'western', DEC), key = {};
     let draw = stage(cv, Wd, Ht, 1); $('#zoom').addEventListener('change', () => { draw = stage(cv, Wd, Ht, $('#zoom').checked ? 2 : 1); });
     frames.push((time, dt) => draw((ctx) => {
-      const a = at(DLOOP, DL, time), u = time % DL, hx = 130, hy = 270, env = { time, motion: !reduced(), look: { x: hx, y: hy } }, e = { ...a, x: 420, y: 190, r: 34 * VS, facing: Math.PI * 0.94, k: undefined };
+      const a = at(DLOOP, DL, time), u = time % DL, hx = 130, hy = 270, env = { time, motion: !reduced(), look: { x: hx, y: hy } }, e = { ...a, x: 400, y: 200, r: 34 * VS, facing: Math.PI * 0.94, k: undefined };
       ctx.drawImage(bg, 0, 0, Wd, Ht); L.boss(ctx, e, env); hero(ctx, key, hx, hy, Math.atan2(e.y - hy, e.x - hx), dt); lightRoom(ctx, R, hx, hy, time); L.tell(ctx, e, env);
-      if (u > 1.4 && u < 5.3) { const v = u - 1.4, r = v < 1.5 ? 250 - 80 * (v / 1.5) : v < 2.2 ? 170 : v < 3.1 ? 170 - 46 * ((v - 2.2) / 0.9) : Math.max(100, 124 - 24 * ((v - 3.1) / 0.18)); W.drawDuelRing(ctx, { x: e.x, y: e.y - 14, r, hit: 106, band: 13, stutter: a.state === 'bluff', t: a.t }, env); }
+      if (u > 1.4 && u < 5.3) { const v = u - 1.4, r = v < 1.5 ? 178 - 30 * (v / 1.5) : v < 2.2 ? 148 : v < 3.1 ? 148 - 24 * ((v - 2.2) / 0.9) : Math.max(100, 124 - 24 * ((v - 3.1) / 0.18)); W.drawDuelRing(ctx, { x: e.x, y: e.y - 14, r, hit: 106, band: 13, stutter: a.state === 'bluff' && a.t > 0.35, t: a.t, nowT: a.t }, env); }
       if (a.state === 'draw') W.drawHugeBook(ctx, { x: hx + (e.x - hx) * a.k, y: hy + (e.y - hy) * a.k, angle: Math.atan2(e.y - hy, e.x - hx), t: a.t, s: 1.1 }, env);
       if (a.state === 'hit') W.drawDuelResult(ctx, e.x, e.y - 128, { kind: 'clean', t: a.t, s: 1.4 }, env);
-      if (u > 1.4 && u < 5.3) { const q = ctx.getTransform(); W.drawDrawButton(ctx, 610, 310, 56, { k: Math.min(1, (u - 1.4) * 4), now: a.state === 'twitch' }, env); ctx.setTransform(q); }
+      if (u > 1.4 && u < 5.3) { const q = ctx.getTransform(); W.drawDrawButton(ctx, 628, 336, 50, { k: Math.min(1, (u - 1.4) * 4), now: a.state === 'twitch' }, env); ctx.setTransform(q); }
     }));
   }
   run();
@@ -127,20 +127,24 @@ const DECO = [['drift', 640, 180, 1.7], ['drift', 300, 380, 1.4], ['drift', 1120
 const HERO = [430, 345], SPOT = [985, 335], DOOR = [1240, 360];
 const newDuel = (o) => ({ phase: 'off', t: 0, who: 'boss', speed: 'slow', bluff: 'maybe', r: 230, ...o });
 const TIMES = { slow: { toll: 0.95, ring: 1.9, bounty: 60 }, fast: { toll: 0.6, ring: 1.05, bounty: 180 } };
-function hitR(D) { return D.who === 'boss' ? 106 : 60; }
+const ACROSS = () => ($('#small')?.checked ? 667 : 844);
+/** The HUD in CSS px, laid out by the art's own helper. */
+function hud(D) { const w = ACROSS(), h = w * DH / DW, q = w / DW, z = w === 667 ? 0.86 : 1, btn = { x: w - 122 * z, y: h - 54 * z, r: 40 * z }; return { w, h, z, q, btn, ...W.duelLayout(w, h, { x: SPOT[0] * q, y: (SPOT[1] - (D.who === 'boss' ? 14 : 8)) * q }, hitR(D) * q, btn, { x: HERO[0] * q, y: HERO[1] * q }, 156 * z) }; }
+const startR = (D) => { const L = hud(D); return L.r0 / L.q; };
+function hitR(D) { return D.who === 'boss' ? 106 : 54; }
 function stepDuel(D, dt) {
   const T = TIMES[D.speed], band = 15, to = (p) => { D.phase = p; D.t = 0; }; D.t += dt; D.band = band; D.hit = hitR(D);
   switch (D.phase) {
     case 'bell': D.drop = Math.min(1, D.t / 0.45); D.tolls = Math.min(3, Math.max(0, Math.floor((D.t - 0.5) / T.toll) + 1)); D.tt = D.tolls ? D.t - 0.5 - (D.tolls - 1) * T.toll : 9; if (D.t > 0.5 + T.toll * 3) to('enter'); break;
-    case 'enter': D.morph = Math.min(1, D.t / 0.35); if (D.t > 0.9) { to('stare'); D.r = 260; D.speedPx = (260 - D.hit) / T.ring; D.bluffAt = D.bluff === 'yes' || (D.bluff === 'maybe' && Math.random() < 0.5) ? D.hit + 40 + Math.random() * 70 : 0; } break;
-    case 'stare': D.r -= D.speedPx * dt; if (D.bluffAt && D.r <= D.bluffAt) { D.bluffAt = 0; to('bluff'); break; } if (!D.bluffAt && D.r <= D.hit + band + D.speedPx * 0.12) to('twitch'); break;
-    case 'bluff': if (D.t > 0.6) { to('stare'); D.r += 70; } break;
-    case 'twitch': D.r -= D.speedPx * dt; if (D.r < D.hit - band - 2) { D.kind = 'late'; to('late'); } break;
+    case 'enter': D.morph = Math.min(1, D.t / 0.35); if (D.t > 0.9) { to('stare'); D.r = D.r0 = startR(D); D.speedPx = (D.r0 - D.hit) / T.ring; D.bluffAt = D.bluff === 'yes' || (D.bluff === 'maybe' && Math.random() < 0.5) ? D.r0 - (D.r0 - D.hit) * (0.15 + Math.random() * 0.3) : 0; } break;
+    case 'stare': D.r -= D.speedPx * dt; if (D.bluffAt && D.r <= D.bluffAt) { D.bluffAt = 0; to('bluff'); break; } if (!D.bluffAt && D.r <= D.hit + band + D.speedPx * 0.3) to('twitch'); break;
+    case 'bluff': if (D.t < 0.4) D.r = Math.max(D.hit + band + 6, D.r - D.speedPx * dt); if (D.t > 0.9) { to('stare'); D.r = D.r0; } break;   // the hand lies 0.4 s before the ring does
+    case 'twitch': D.r -= D.speedPx * dt; if (Math.abs(D.r - D.hit) <= band) D.nowT = (D.nowT || 0) + dt; if (D.r < D.hit - band - 2) { D.kind = 'late'; to('late'); } break;
     case 'clean': case 'early': case 'late': if (D.t > 2.4) to('off'); break;
   }
 }
 function tapDuel(D) {
-  if (D.phase === 'off') { Object.assign(D, { phase: 'bell', t: 0, r: 260, tolls: 0, morph: 0, drop: 0 }); return; }
+  if (D.phase === 'off') { Object.assign(D, { phase: 'bell', t: 0, r: 260, nowT: 0, tolls: 0, morph: 0, drop: 0 }); return; }
   if (!['stare', 'bluff', 'twitch'].includes(D.phase)) return;
   const ok = D.phase !== 'bluff' && Math.abs(D.r - D.hit) <= D.band; D.phase = D.kind = ok ? 'clean' : 'early'; D.t = 0;
 }
@@ -154,13 +158,13 @@ function drawDuelScene(ctx, D, S, time, dt, key, Rm, bg, small) {
   ctx.drawImage(bg, 0, 0, DW, DH); for (const [d, , o] of others) d(ctx, o, o.state === 'defeated' ? env : frozen); draw(ctx, e, env); hero(ctx, key, HERO[0], HERO[1], a, dt);
   if (!$('#lights')?.checked) lightRoom(ctx, Rm, HERO[0], HERO[1], time);
   for (const [, tl, o] of others) tl(ctx, o, frozen);
-  const css = (fn) => { const m = ctx.getTransform(); ctx.setTransform(S, 0, 0, S, 0, 0); fn(); ctx.setTransform(m); }, w = small ? 667 : 844, h = w * DH / DW, z = small ? 0.86 : 1, bx = w - 122 * z, by = h - 54 * z, br = 40 * z;
+  const css = (fn) => { const m = ctx.getTransform(); ctx.setTransform(S, 0, 0, S, 0, 0); fn(); ctx.setTransform(m); }, LY = hud(D), { w, h, z } = LY, { x: bx, y: by, r: br } = LY.btn;
   const dueling = ['enter', 'stare', 'bluff', 'twitch', 'clean', 'early', 'late'].includes(P);
   if (P === 'bell' && D.tolls) W.drawTollRing(ctx, { x: DOOR[0], y: DOOR[1], k: D.tt / Math.min(0.9, T.toll), R: 900 }, env);
   if (dueling) css(() => W.drawEdges(ctx, w, h, P === 'enter' ? D.t / 0.4 : P === 'clean' ? 1 - D.t : 1, env));
   if (['stare', 'bluff', 'twitch'].includes(P)) W.drawDuelLine(ctx, { x: HERO[0], y: HERO[1], angle: a, len: 760, w: 84, k: 1 }, env);
   tell(ctx, e, env);
-  if (['stare', 'bluff', 'twitch'].includes(P)) W.drawDuelRing(ctx, { x: e.x, y: e.y - up, r: D.r, hit: D.hit, band: D.band, stutter: P === 'bluff', t: D.t }, env);
+  if (['stare', 'bluff', 'twitch'].includes(P)) W.drawDuelRing(ctx, { x: e.x, y: e.y - up, r: D.r, hit: D.hit, band: D.band, stutter: P === 'bluff' && D.t > 0.4, t: D.t, nowT: D.nowT || 0.08 }, env);
   if (P === 'clean' && D.t < 0.75) { const q = D.t / 0.5 * 860; W.drawHugeBook(ctx, { x: HERO[0] + 40 + Math.cos(a) * q, y: HERO[1] + Math.sin(a) * q, angle: a, s: 1.35, t: D.t }, env); }
   if (P === 'early' && D.t < 0.8) { const q = D.t / 0.5 * 700, b = a - 0.42; W.drawHugeBook(ctx, { x: HERO[0] + 40 + Math.cos(b) * q, y: HERO[1] + Math.sin(b) * q, angle: b, s: 1.1, t: D.t }, env); }
   if (['clean', 'early', 'late'].includes(P) && D.t > (P === 'clean' ? 0.22 : 0.1)) W.drawDuelResult(ctx, SPOT[0], SPOT[1] - 150, { kind: D.kind || P, t: D.t - (P === 'clean' ? 0.22 : 0.1), s: 1.7 }, env);
@@ -168,11 +172,11 @@ function drawDuelScene(ctx, D, S, time, dt, key, Rm, bg, small) {
   css(() => {
     if (P === 'bell' || P === 'enter') W.drawBell(ctx, w / 2, 0, { drop: P === 'enter' ? Math.max(0, 1 - D.t / 0.3) : D.drop, tolls: D.tolls, tt: D.tt, s: z }, env);
     if (P === 'bell') { W.drawDrawButton(ctx, bx, by, br, { k: 0 }, env); if (D.tolls) W.drawBankNow(ctx, bx, by, br, { t: D.t }, env); } else if (dueling) W.drawDrawButton(ctx, bx, by, br, { k: P === 'enter' ? D.morph : ['clean', 'early', 'late'].includes(P) ? Math.max(0, 1 - Math.max(0, D.t - 0.6) * 3) : 1, now: P === 'twitch' && Math.abs(D.r - D.hit) <= D.band, pressed: P === 'clean' && D.t < 0.15 }, env);
-    if (['stare', 'bluff', 'twitch'].includes(P)) W.drawHandClose(ctx, SPOT[0] / DW * w + 70 * z, SPOT[1] / DH * h - 158 * z, 168 * z, 112 * z, { who: D.who, state: P, t: D.t }, env);
+    if (['stare', 'bluff', 'twitch'].includes(P)) W.drawHandClose(ctx, LY.hand.x, LY.hand.y, LY.hand.w, LY.hand.h, { who: D.who, state: P, t: D.t }, env);
   });
 }
 const MOMENTS = [
-  ['toll 1', { phase: 'bell', t: 1, drop: 1, tolls: 1, tt: 0.28 }], ['toll 3, bank now', { phase: 'bell', t: 2.9, drop: 1, tolls: 3, tt: 0.2 }], ['steps out', { phase: 'enter', t: 0.4, morph: 0.7, tolls: 3 }], ['stare', { phase: 'stare', t: 0.5, r: 180 }], ['bluff', { phase: 'bluff', t: 0.2, r: 130 }], ['now', { phase: 'twitch', t: 0.14, r: 0 }],
+  ['toll 1', { phase: 'bell', t: 1, drop: 1, tolls: 1, tt: 0.28 }], ['toll 3, bank now', { phase: 'bell', t: 2.9, drop: 1, tolls: 3, tt: 0.2 }], ['steps out', { phase: 'enter', t: 0.4, morph: 0.7, tolls: 3 }], ['stare', { phase: 'stare', t: 0.5, share: 0.8 }], ['bluff, hand first', { phase: 'bluff', t: 0.2, share: 0.6 }], ['bluff', { phase: 'bluff', t: 0.6, share: 0.4 }], ['now', { phase: 'twitch', t: 0.14, r: 0 }],
   ['clean', { phase: 'clean', kind: 'clean', t: 0.3 }], ['bounty', { phase: 'clean', kind: 'clean', t: 1.1 }], ['too soon', { phase: 'early', kind: 'early', t: 0.72 }], ['too slow', { phase: 'late', kind: 'late', t: 0.18 }],
 ];
 function posesPage() {
@@ -194,7 +198,7 @@ function posesPage() {
   const Rm = { W: DW, H: DH, theme: Th, lamps: LAMPS }, bg = buildRoom(DW, DH, Th, hue, [636, 286, 198, 108, W.WESTERN_WING.rug], SHELVES, LAMPS, 'western', DECO), cv = $('#duel'), key = {}, D = newDuel(); window.__D = D; let hold = null, small = false, show = stage(cv, DW, DH, 1);
   const say = $('#say'), SAY = { off: 'Tap the picture (or press Space) to start.', bell: 'The bell tolls. Bank your SHHH! now.', enter: 'One steps out. The others freeze.', stare: 'Watch the hand.', bluff: 'Bluff: the hand is empty. Do not tap.', twitch: 'NOW!', clean: 'Clean draw.', early: 'Too soon: the book flew wide.', late: 'Too slow.' };
   $('#small').addEventListener('change', () => { small = $('#small').checked; show = stage(cv, DW, DH, small ? 667 / 844 : 1); });
-  frames.push((time, dt) => { if (!hold && !window.__still) stepDuel(D, dt); if (hold && hold.phase === 'twitch') hold.r = hitR(D); const X = hold ? { ...D, ...hold, hit: hitR(D), band: 15, t: hold.t } : D; if (hold && hold.r !== undefined) X.r = hold.phase === 'twitch' ? hitR(D) : hold.r; const s = SAY[X.phase]; if (say.textContent !== s) say.textContent = s; show((ctx) => drawDuelScene(ctx, X, cv.width / (small ? 667 : 844), time, dt, key, Rm, bg, small)); });
+  frames.push((time, dt) => { if (!hold && !window.__still) stepDuel(D, dt); if (hold && hold.phase === 'twitch') hold.r = hitR(D); const X = hold ? { ...D, ...hold, hit: hitR(D), band: 15, t: hold.t } : D; if (hold && hold.r !== undefined) X.r = hitR(D); if (hold && hold.share) X.r = hitR(D) + (startR(D) - hitR(D)) * hold.share; const s = SAY[X.phase]; if (say.textContent !== s) say.textContent = s; show((ctx) => drawDuelScene(ctx, X, cv.width / (small ? 667 : 844), time, dt, key, Rm, bg, small)); });
   const tap = () => { hold = null; for (const q of $('#moments').children) q.setAttribute('aria-pressed', 'false'); tapDuel(D); };
   cv.addEventListener('pointerdown', (ev) => { ev.preventDefault(); tap(); }); addEventListener('keydown', (ev) => { if (ev.code === 'Space' && !ev.repeat && !/BUTTON|INPUT|SELECT/.test(ev.target.tagName)) { ev.preventDefault(); tap(); } }); cv.addEventListener('keydown', (ev) => { if (ev.code === 'Enter') tap(); });
   for (const id of ['who', 'speed', 'bluff']) $(`#${id}`).addEventListener('change', (ev) => { D[id] = ev.target.value; D.phase = 'off'; D.t = 0; });
@@ -229,7 +233,7 @@ const FONTS = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?fa
 const head = (title, about) => `<title>${title}</title>\n<meta name="claude:search" content="${about}">\n<meta name="claude:viewport-fit-sides" content="cover">\n${FONTS}\n<style>${CSS}</style>`;
 const sw = (id, t) => `<label class="sw"><input type="checkbox" id="${id}">${t}</label>`;
 const looksHtml = `${head('Three Western looks', 'Three moving art directions for The Western, book 4 of the game Overdue: the boss, the town at night and the quick-draw duel at real phone size, with a recommended pick. A picture comparison page.')}
-<div class="band"><h1>Who is The Fastest Pen?</h1><p>Pick: <b>A, The Old Hand</b>. The duel is won by watching a hand, and A is the look with the biggest, clearest hands.</p><p>Each look runs the same duel: stare, bluff (hand up, ring breaks), stare, NOW (hand low, ring solid white), your huge book.</p>${sw('zoom', 'Twice phone size')}${sw('still', 'Reduced motion')}</div>
+<div class="band"><h1>Who is The Fastest Pen?</h1><p>Pick: <b>A</b>. The duel is won by watching a hand, and A is the look with the biggest, clearest hands.</p><p>Each look runs the same duel: stare, bluff (hand up, ring breaks), stare, NOW (hand low, ring solid white), your huge book.</p>${sw('zoom', 'Twice phone size')}${sw('still', 'Reduced motion')}</div>
 ${LOOKS.map((L, i) => `<section class="band${i % 2 ? '' : ' alt'}"><h2>${L.id}. ${L.name}</h2><p>${L.say}</p><div class="row"><canvas id="look-${L.id}"></canvas></div></section>`).join('\n')}`;
 const opt = (id, name, list) => `<label class="sw">${name} <select id="${id}">${list.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label>`;
 const posesHtml = `${head('Western cast preview', 'A moving preview of the art for The Western, book 4 of the game Overdue: a playable quick-draw duel, the boss and five other figures with a button for every pose, the lit room, book cover, spine and five chapter pictures.')}

@@ -11,7 +11,7 @@
 //
 // | draw             | default r | size at that r (w x h) | states and extra fields the game must supply
 // | drawFastestPen   | 34        | 78 x 118, feet at y+33 | PEN_STATES. e.range = attack reach in px (default 170) · warnBlot / blot also need e.tx, e.ty (where the ink lands) and e.blot (radius, default 46)
-// | drawGunslinger   | 15        | 46 x 70, feet at y+21  | SLINGER_STATES. The others who freeze in a duel: keep their state, pass env.motion = false
+// | drawGunslinger   | 15        | 34 x 58, feet at y+17  | SLINGER_STATES. The others who freeze in a duel: keep their state, pass env.motion = false
 // | drawTumblepage   | 10 16 24  | 2.4 r x 2.4 r          | TUMBLE_STATES: idle roll warn charge grow hit defeated. e.size = 1 | 2 | 3 (default: from r)
 // | drawRattlespine  | 13        | coil 44; strike e.reach| RATTLE_STATES: idle slither warn strike hit defeated. e.reach = strike length in px (default 130), it strikes along facing
 // | drawDustJacket   | 15        | 50 x 62, hem at y+18   | JACKET_STATES: idle walk warn kick hit defeated
@@ -24,14 +24,17 @@
 // | drawBankNow      | CSS px    | round the SHHH! button | (ctx, x, y, r of the button, { t }, env) while the bell tolls
 // | drawEdges        | CSS px    | the whole screen       | (ctx, W, H, k 0..1, env) the screen edges darken. Never covers the middle; BEFORE drawHandClose and drawDrawButton
 // | drawDrawButton   | CSS px    | radius r               | (ctx, x, y, r, { k 0..1: SHHH! turns into DRAW, now, pressed }, env)
-// | drawDuelRing     | world px  | radius o.r             | (ctx, { x, y, r: radius now, hit: the perfect radius (>= 2.6 e.r for the boss, 3.3 e.r for a Gunslinger, so it never covers a hand), band: +- px that count, stutter, t }, env). The art lights up "now" itself: |r - hit| <= band. r below the band = late
+// | drawDuelRing     | world px  | radius o.r             | (ctx, { x, y, r: radius now, hit: the perfect radius (>= 2.6 e.r for the boss, 3 e.r for a Gunslinger, so it never covers a hand), band: +- px that count, stutter, t, nowT: seconds since now began (optional) }, env). The art lights up "now" itself: |r - hit| <= band. r below the band = late
 // | drawHandClose    | CSS px    | any 3:2 box, >= 96 wide| (ctx, x, y, w, h, { who: 'boss' | 'slinger', state: stare twitch bluff draw, t }, env) a close-up of the hand. Put it beside the gunslinger, off the line
 // | drawDuelLine     | world px  | o.w wide               | (ctx, { x, y, angle, len, w, k 0..1 }, env) the line the huge book will fly
 // | drawHugeBook     | world px  | 104 x 78 at s = 1      | (ctx, { x, y, angle, s, t }, env) the clean shot
 // | drawDuelResult   | world px  | about 150 x 40         | (ctx, x, y, { kind: 'clean' | 'early' | 'late', t, s }, env)
 // | drawBounty       | world px  | about 90 x 60          | (ctx, x, y, { amount, t, s }, env) the bounty pop. Gold
 // Duel states in order: enter -> stare -> (bluff -> stare)* -> twitch -> draw -> shot | hit -> defeated. twitch (hand LOW, closed on the pen) = honest: the ring runs on.
-//   bluff (hand HIGH, open, empty) = the ring stutters: pass stutter: true. The hand must change no later than the ring, so watching the hand always wins.
+//   bluff (hand HIGH, open, empty) = a lie is coming: show the pose at least 0.35 s before the ring lies, then pass stutter: true. Watching the hand always wins.
+// With the states of src/duel.js: toll 1-3 -> drawBell, drawTollRing, drawBankNow · step-out -> enter, drawEdges, drawDrawButton k · stare -> stare · ring -> stare or bluff, drawDuelRing, drawHandClose
+//   · now -> twitch · result -> draw, then hit, defeated (clean) or shot (early, late), drawDuelResult, drawBounty · over -> idle. Every radius and progress is an input.
+// duelLayout(W, H, g, hit, btn, hero) gives the start radius and the close-up's place, so nothing leaves the screen or hides under the button.
 // The game supplies: when a duel starts, every speed and window, the bounty, sounds, and which enemies are frozen.
 // drawFloorDecal(ctx, kind, x, y, s) kinds DECALS: flat sand drifts, wheel ruts and hoof prints for buildBackground(). Never solid.
 // WESTERN_THEME has the shape of an entry of THEMES in themes.js; WESTERN_WING holds the floorHue and rug.
@@ -41,7 +44,7 @@
 // Most drawImage a frame, figure and tell together: The Fastest Pen 25, Gunslinger 21, Rattlespine 20, Tumblepage 12, Paper Vulture 11, Dust Jacket 10; a dust cloud 9, the bell 5, every other duel piece 8 or less, plus a few strokes.
 // Asserted in test/art-western.test.js. No filters, no shadowBlur, no image files.
 
-import { TAU, INK, GOLD, LIGHT, SS, spr, white, cacheGet, cacheSet, toon, tEll, tBox, tPoly, fillEll, stroke, eyeWhite, pupilSprite, dark, light } from '../toon.js';
+import { TAU, INK, GOLD, LIGHT, SS, spr, white, cacheGet, cacheSet, toon, tEll, tBox, tPoly, fillEll, stroke, eyeWhite, pupilSprite, outlineOf, dark, light } from '../toon.js';
 
 export const PEN_STATES = ['idle', 'walk', 'warnFan', 'fan', 'warnBlot', 'blot', 'warnLasso', 'lasso', 'hit', 'tired', 'defeated', 'enter', 'stare', 'twitch', 'bluff', 'draw', 'shot'];
 export const SLINGER_STATES = ['idle', 'walk', 'enter', 'stare', 'twitch', 'bluff', 'draw', 'shot', 'hit', 'defeated'];
@@ -65,7 +68,7 @@ export const COL = {
   vulture: { wing: '#e8577a', wingLight: '#ff9aa8', body: '#d64566', head: '#ffc4a8', ruff: '#fff0e6', beak: '#ff8a4a' },
 };
 /** Colours of the signs drawn over the dark layer. Danger is the enemies'; mint and white are the player's; gold is coins, bounty and the bell. */
-export const SIGN = { danger: '#ff4d5e', rim: '#ffd0bc', mint: '#8ff0dc', teal: '#22b8a0', now: '#ffffff', violet: '#b48cff', early: '#c3d3e6', dust: '#8f9486' };
+export const SIGN = { danger: '#ff4d5e', rim: '#ffd0bc', edge: '#ffa98c', mint: '#8ff0dc', teal: '#22b8a0', now: '#ffffff', violet: '#b48cff', early: '#c3d3e6', dust: '#8f9486' };
 
 // ---------------------------------------------------------------- theme: moonlit boardwalk, weathered blue-green barn wood, tin lanterns with a cool flame
 export const WESTERN_THEME = {
@@ -91,6 +94,12 @@ function pick(c, flash) { if (!flash) return c; const w = white(c); w.ox = c.ox;
 /** Which way a figure is flipped (1 = right). Remembered on e, so walking straight up or down never flickers. */
 function dirOf(e) { const c = Math.cos(e.facing || 0); if (!e._dir || Math.abs(c) > 0.2) e._dir = c < 0 ? -1 : 1; return e._dir; }
 const stateOf = (e, list) => (list.includes(e.state) ? e.state : list[0]);
+/** A light edge just outside a part (its silhouette grown, minus itself), for drawing over the dark. from = only below this y. */
+function edgeOf(c, from) {
+  if (c._edge) return c._edge;
+  const o = outlineOf(c, SIGN.edge, 2.6), g = o.getContext('2d'), pad = (o.half - c.half) * SS; g.globalCompositeOperation = 'destination-out'; g.drawImage(c, pad, pad); if (from !== undefined) g.fillRect(0, 0, o.width, (from - (c.oy || 0) + o.half) * SS); g.globalCompositeOperation = 'source-over';
+  o.ox = c.ox; o.oy = c.oy; return (c._edge = o);
+}
 /** Several strokes as one inked shape: all ink first, then all colour. parts = [[pts, width]] */
 function limbs(g, parts, col, ink = 3.8) {
   for (const [p, w] of parts) stroke(g, p, INK, w + ink);
@@ -134,7 +143,7 @@ const gLeg = (w, d, s) => sprAt(`wg|leg|${w}|${d}|${s}`, 21, s * 5, 14, (g) => {
   const C = COL[w], L = LV[d];
   for (const [c, q] of [[INK, 13], [C.vest, 8.6]]) { g.strokeStyle = c; g.lineWidth = q; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(s * 11, 9, s * 6, 20); g.stroke(); }
   toon(g, (p) => { p.moveTo(s * 6 - 6, 13); p.lineTo(s * 6 + 6, 13); p.lineTo(s * 6 + 5, 21); p.quadraticCurveTo(s * 6 + 14, 21, s * 6 + 13, 27); p.lineTo(s * 6 - 6, 27); p.closePath(); }, C.boot, { cx: s * 6 + 3, cy: 20, rx: 9, ry: 7 }, L, 3.8);
-  tPoly(g, [[s * 6 - 6, 20], [s * 6 - 13, 22.5], [s * 6 - 6, 25]], '#fff1e6', L, 2.6);   // the spur is a nib
+  if (w === 'boss') tPoly(g, [[s * 6 - 6, 20], [s * 6 - 13, 22.5], [s * 6 - 6, 25]], '#fff1e6', L, 2.6);   // the spur is a nib
 });
 const gBody = (w, d) => sprAt(`wg|body|${w}|${d}`, 37, 0, -2, (g) => {
   const C = COL[w], L = LV[d];
@@ -147,7 +156,6 @@ const gBody = (w, d) => sprAt(`wg|body|${w}|${d}`, 37, 0, -2, (g) => {
   } else {
     toon(g, (q) => q.roundRect(-10, -18, 21, 28, 5), C.vest, { cx: 0, cy: -4, rx: 11, ry: 14 }, L);
     toon(g, (q) => { q.moveTo(-13, -30); q.quadraticCurveTo(0, -35, 13, -30); q.quadraticCurveTo(24, -14, 25, -1); q.lineTo(17, -4); q.lineTo(10, 3); q.lineTo(0, 7); q.lineTo(-9, 3); q.lineTo(-17, -4); q.lineTo(-25, -1); q.quadraticCurveTo(-24, -14, -13, -30); q.closePath(); }, C.coat, { cx: 0, cy: -14, rx: 24, ry: 20 }, L);
-    for (const [c, q] of [['#fff1e6', 3.2]]) { g.strokeStyle = c; g.lineWidth = q; g.beginPath(); g.moveTo(-20, -9); g.quadraticCurveTo(0, 6, 20, -9); g.stroke(); }
   }
   stroke(g, [[-15, 7], [16, 7]], INK, 9.4); stroke(g, [[-15, 7], [16, 7]], C.band, 5.4); tBox(g, -4.5, 3.4, 9, 7.4, 1.6, '#ffe2d2', L);
 });
@@ -195,19 +203,18 @@ const gHead = (w, face, d) => sprAt(`wg|head|${w}|${face}|${d}`, 27, 1, -11, (g)
   if (w === 'boss') {   // a moustache of two white quills does the talking
     tEll(g, 3.4, -9.4, 4.6, 3.6, dark(C.skin, 0.12), L, 0, 3);
     for (const s of [-1, 1]) { toon(g, (q) => { q.moveTo(2.4, -8); q.bezierCurveTo(2.4 + s * 10, -11, 2.4 + s * 19, -4, 2.4 + s * 20, 9); q.bezierCurveTo(2.4 + s * 14, 3, 2.4 + s * 7, 2, 2.4, -2); q.closePath(); }, C.tache, { cx: 2.4 + s * 10, cy: -1, rx: 10, ry: 9 }, L, 3.6); stroke(g, [[2.4 + s * 3, -5], [2.4 + s * 16, 2]], '#e0a090', 1.3); }
-  } else { tPoly(g, [[-13.4, -10], [2, -13], [17, -10], [13, 1], [3, 12], [-9, 1]], C.scarf, L); for (const [x, y] of [[-5, -5], [3, -7], [11, -5], [-1, 1], [7, 1]]) fillEll(g, x, y, 1.5, 1.5, '#fff1e6'); }
+  } else { tPoly(g, [[-13.4, -10], [2, -13], [17, -10], [13, 1], [3, 12], [-9, 1]], C.scarf, L); }
 });
 const gGlow = (w, face) => sprAt(`wg|glow|${w}|${face}`, 17, 2, -17, (g) => gEyes(g, face, COL[w].skin));
 function hatShape(g, w, L) {   // origin = the middle of the brim
-  const C = COL[w], X = w === 'boss' ? 1 : 0.8;
+  const C = COL[w], X = w === 'boss' ? 1 : 0.7;
   toon(g, (q) => { q.moveTo(-17, -1); q.bezierCurveTo(-19, -16, -16, -30 * X, -9, -30 * X); q.quadraticCurveTo(-1, -21 * X, 8, -30 * X); q.bezierCurveTo(17, -31 * X, 19, -14, 18, -1); q.closePath(); }, C.hat, { cx: 0, cy: -14 * X, rx: 18, ry: 16 * X }, L);
   g.save(); g.beginPath(); g.rect(-18, -10, 36, 9); g.clip(); g.fillStyle = C.band; g.fillRect(-18, -10, 36, 7.4); g.restore(); stroke(g, [[-17.6, -10.4], [18, -10.4]], INK, 1.8);
   if (w === 'boss') for (let i = 0; i < 4; i++) { const x = -10.4 + i * 7; tPoly(g, [[x - 2, -13], [x + 2, -13], [x + 2, -5.6], [x, -2.4], [x - 2, -5.6]], i % 2 ? '#fff1e6' : C.pen, L, 2.2); }   // spare pens in the band
-  else { stroke(g, [[12, -9], [22, -27]], INK, 4.4); stroke(g, [[12, -9], [22, -27]], '#fff1e6', 2); }   // one pencil behind the band
   const R = 40 * X; toon(g, (q) => { q.moveTo(-R, -7); q.quadraticCurveTo(-R * 0.7, 2, -R * 0.42, -2); q.quadraticCurveTo(0, -5, R * 0.42, -2); q.quadraticCurveTo(R * 0.7, 2, R, -7); q.quadraticCurveTo(R * 0.86, 7, R * 0.4, 6); q.quadraticCurveTo(0, 3.6, -R * 0.4, 6); q.quadraticCurveTo(-R * 0.86, 7, -R, -7); q.closePath(); }, C.hat, { cx: 0, cy: 0, rx: R, ry: 7 }, L);
 }
 const gHat = (w, d) => sprAt(`wg|hat|${w}|${d}`, 45, 0, -13, (g) => hatShape(g, w, LV[d]));
-const gHatRim = (w, d) => sprAt(`wg|rim|${w}|${d}`, 45, 0, -13, (g) => { const R = w === 'boss' ? 40 : 32, X = R / 40; g.strokeStyle = SIGN.rim; g.lineWidth = 2.4; g.beginPath(); g.moveTo(-R, -7); g.quadraticCurveTo(-R * 0.72, 1, -17, -2); g.bezierCurveTo(-19, -16, -16, -30 * X, -9, -30 * X); g.quadraticCurveTo(-1, -21 * X, 8, -30 * X); g.bezierCurveTo(17, -31 * X, 19, -14, 18, -2); g.quadraticCurveTo(R * 0.72, 1, R, -7); g.stroke(); });
+const gHatRim = (w, d) => sprAt(`wg|rim|${w}|${d}`, 45, 0, -13, (g) => { const R = w === 'boss' ? 40 : 28, X = R / 40; g.strokeStyle = SIGN.rim; g.lineWidth = 2.4; g.beginPath(); g.moveTo(-R, -7); g.quadraticCurveTo(-R * 0.72, 1, -17, -2); g.bezierCurveTo(-19, -16, -16, -30 * X, -9, -30 * X); g.quadraticCurveTo(-1, -21 * X, 8, -30 * X); g.bezierCurveTo(17, -31 * X, 19, -14, 18, -2); g.quadraticCurveTo(R * 0.72, 1, R, -7); g.stroke(); });
 const gHeap = (w) => sprAt(`wg|heap|${w}`, 46, 0, 16, (g) => {   // defeated: flat on their back in their own ink, boots up
   const C = COL[w], L = LV[1];
   toon(g, (q) => { q.moveTo(-42, 30); q.bezierCurveTo(-46, 18, -18, 17, 0, 19); q.bezierCurveTo(20, 15, 46, 20, 43, 30); q.bezierCurveTo(44, 41, 20, 38, 6, 40); q.bezierCurveTo(-18, 43, -40, 42, -42, 30); q.closePath(); }, '#8e2440', { cx: 0, cy: 30, rx: 43, ry: 12 }, L, 3.4);
@@ -238,7 +245,7 @@ const GP = {
 };
 const aimAngle = (e, d) => Math.PI / 2 - Math.atan2(Math.sin(e.facing || 0), Math.cos(e.facing || 0) * d);   // arm angle that points along facing, in the flipped frame
 function gunPose(e, env, who, list) {
-  const s = stateOf(e, list), t = e.t || 0, d = dirOf(e), k0 = (who === 'boss' ? (e.r || 34) / 34 : (e.r || 15) / 24), time = env.time + (e.seed || 0), P = (GP[s] || GP.idle).slice(), aim = aimAngle(e, d);
+  const s = stateOf(e, list), t = e.t || 0, d = dirOf(e), k0 = (who === 'boss' ? (e.r || 34) / 34 : (e.r || 15) / 29), time = env.time + (e.seed || 0), P = (GP[s] || GP.idle).slice(), aim = aimAngle(e, d);
   let step = 0, shake = 0, foot = 0;
   for (let i = 0; i < P.length; i++) if (P[i] === 'aim') P[i] = aim + P[0];
   if (s === 'fan') { P[5] = P[6] = aim + P[0]; }
@@ -297,7 +304,13 @@ function gunTell(ctx, e, env, who, list) {
   const G = gunPose(e, env, who, list), { s, d, k, P, t } = G, m = env.motion;
   if (s === 'defeated') return;
   if (!e.flash) {
-    ctx.save(); gunFrame(ctx, e, G); ctx.save(); ctx.translate(P[2], -27 + P[3]); ctx.rotate(P[4]);
+    ctx.save(); gunFrame(ctx, e, G);
+    if (!e.dusty) {   // the whole figure stands out of the dark: coat tails, legs and sleeves get a light edge
+      ctx.globalAlpha = 0.85; for (const q of [-1, 1]) turned(ctx, edgeOf(gLeg(who, d, q)), q * 6 + q * G.foot, 6, G.step * q * 0.34); put(ctx, edgeOf(gBody(who, d), 9));
+      for (const [q, a] of [[-1, P[8]], [1, P[5]]]) { ctx.save(); ctx.translate(q * SHX, SHY); if (q < 0) ctx.scale(-1, 1); ctx.rotate(-a); put(ctx, edgeOf(gUpper(who, d * q))); ctx.restore(); }
+      ctx.globalAlpha = 0.34; put(ctx, gBody(who, d)); for (const q of [-1, 1]) put(ctx, gHolster(who, P[12] ? 1 : 0, d), q * 16, 9); ctx.globalAlpha = 1;
+    }
+    ctx.save(); ctx.translate(P[2], -27 + P[3]); ctx.rotate(P[4]);
     if (!e.dusty) { ctx.globalAlpha = 0.42; put(ctx, gHead(who, P[11], d)); ctx.globalAlpha = 1; } if (P[11] !== 'hurt') { put(ctx, gGlow(who, P[11])); gunPupils(ctx, e, env, G); }
     if (!e.dusty) { turned(ctx, gHat(who, d), 1 + P[13], -29 + P[14], P[15]); ctx.globalAlpha = 0.75; turned(ctx, gHatRim(who, d), 1 + P[13], -29 + P[14], P[15]); } ctx.restore();
     ctx.globalAlpha = DUELING.has(s) || s.startsWith('warn') ? 1 : 0.5; gunArm(ctx, who, d, 1, P[5], P[6], P[7], false, true); if (s.includes('Fan') || s === 'fan') gunArm(ctx, who, d, -1, P[8], P[9], P[10], false, true); ctx.globalAlpha = 1;
@@ -599,13 +612,14 @@ export function drawDrawButton(ctx, x, y, r, o, env) {
 // The duel: the ring, the hand, the line, the huge book, the result, the bounty
 // ======================================================================
 const wedge = (on) => sprAt(`wd|wedge${on}`, 13, 0, 0, (g) => tPoly(g, [[-9, -8], [8, 0], [-9, 8]], on ? '#ffffff' : SIGN.mint, undefined, 4));
-/** Shape, not only colour: far = a plain ring and a target band, now = the band turns solid white and four wedges snap onto it, late = a thin broken red ring. */
+/** Shape, not only colour: far = a thin ring and a target in four pieces; now = one solid, thick ring with four wedges locked across it (a short extra-thick snap; without movement it is simply thick); late = a thin broken red ring. */
 export function drawDuelRing(ctx, o, env) {
-  const { x, y } = o, hit = o.hit || 46, band = o.band || 9, r = Math.max(2, o.r ?? hit), now = !o.stutter && Math.abs(r - hit) <= band, late = r < hit - band, t = o.t || 0, m = env.motion;
-  ring(ctx, x, y, hit, now ? INK : 'rgba(8,18,18,0.42)', band * 2 + 6); ring(ctx, x, y, hit, now ? '#ffffff' : late ? 'rgba(255,77,94,0.4)' : 'rgba(143,240,220,0.3)', band * 2);
-  if (now) { ring(ctx, x, y, hit + band + 5, SIGN.teal, 4); ring(ctx, x, y, hit - band - 5, SIGN.teal, 4); }
-  const wr = now ? hit + band + 17 : Math.max(r, hit) + band + 17;
-  if (!late) for (let i = 0; i < 4; i++) { const a = i * TAU / 4 + TAU / 8, w = o.stutter && m ? Math.sin(t * 40 + i * 2) * 5 : 0; turned(ctx, wedge(now ? 1 : 0), x + Math.cos(a) * (wr + w), y + Math.sin(a) * (wr + w), a + Math.PI, now ? 1.7 : 1); }
+  const { x, y } = o, m0 = env.motion, hit = o.hit || 46, band = o.band || 9, r = Math.max(2, o.r ?? hit), now = !o.stutter && Math.abs(r - hit) <= band, late = r < hit - band, t = o.t || 0, m = env.motion;
+  const snap = now ? (m0 ? 16 * Math.exp(-(o.nowT ?? 0.1) * 12) + 3 : 9) : 0;
+  if (now) { ring(ctx, x, y, hit, INK, band * 2 + 8 + snap); ring(ctx, x, y, hit, SIGN.teal, band * 2 + 3 + snap); ring(ctx, x, y, hit, '#ffffff', band * 2 - 3 + snap); }
+  else for (const [c, w] of [['rgba(8,18,18,0.5)', band * 2 + 5], [late ? 'rgba(255,77,94,0.4)' : 'rgba(143,240,220,0.34)', band * 2]]) for (let i = 0; i < 4; i++) { ctx.lineCap = 'butt'; ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.arc(x, y, hit, (i - 0.5) * TAU / 4 + TAU / 8 - 0.5, (i - 0.5) * TAU / 4 + TAU / 8 + 0.5); ctx.stroke(); }   // four pieces with gaps where the wedges will lock in
+  const wr = now ? hit : Math.max(r, hit) + band + 17;
+  if (!late) for (let i = 0; i < 4; i++) { const a = i * TAU / 4 + TAU / 8, w = o.stutter && m ? Math.sin(t * 40 + i * 2) * 5 : 0; turned(ctx, wedge(now ? 1 : 0), x + Math.cos(a) * (wr + w), y + Math.sin(a) * (wr + w), a + Math.PI, now ? (band * 2 + 26) / 17 : 1); }
   if (now) return;
   if (late) { ctx.setLineDash([9, 8]); ring(ctx, x, y, r, INK, 7); ring(ctx, x, y, r, SIGN.danger, 3.6); ctx.setLineDash([]); return; }
   if (o.stutter) {   // a bluff: the ring breaks into pieces and shakes
@@ -615,6 +629,18 @@ export function drawDuelRing(ctx, o, env) {
 }
 
 // The close-up, in a 150 x 100 box: a hip, a holstered pen and one very large glove
+/**
+ * Where the duel fits, in CSS px. g = the middle of the gunslinger, hit = the closing radius, btn = the DRAW button { x, y, r }, hero = the player { x, y } (optional), hw = close-up width.
+ * Returns { r0, hand: { x, y, w, h }, clear }: the biggest start radius that stays on the screen and off the button and the close-up, and a spot for the close-up.
+ * clear = false: the button would cover the closing ring, or it leaves the screen, so the game should let the gunslinger step out somewhere else.
+ */
+export function duelLayout(W, H, g, hit, btn, hero, hw = 150) {
+  const pad = 6, tip = 18, w = hw, h = hw * 2 / 3, near = (x, y) => Math.hypot(Math.max(x - g.x, 0, g.x - x - w), Math.max(y - g.y, 0, g.y - y - h)), off = (p, r, x, y) => !p || Math.hypot(Math.max(x - p.x, 0, p.x - x - w), Math.max(y - p.y, 0, p.y - y - h)) >= r;
+  const xs = [W - w - pad, g.x + hit + tip, g.x - hit - tip - w, pad], ys = [pad, H - h - pad, g.y - h / 2]; let hand = { x: W - w - pad, y: pad, w, h }, best = -1;
+  for (const x0 of xs) for (const y0 of ys) { const x = Math.max(pad, Math.min(W - w - pad, x0)), y = Math.max(pad, Math.min(H - h - pad, y0)), n = near(x, y); if (n < hit + tip * 0.5 || !off(btn, btn.r + pad, x, y) || !off(hero, 34, x, y)) continue; const v = Math.min(n, hit * 2.4) - (Math.sign(x + w / 2 - g.x) === Math.sign((hero ? hero.x : 0) - g.x) ? hit : 0); if (v > best) { best = v; hand = { x, y, w, h }; } }   // far enough for a wide ring, and on the side away from the player
+  const edge = Math.min(g.x, W - g.x, g.y, H - g.y) - pad, b = Math.hypot(btn.x - g.x, btn.y - g.y) - btn.r - pad, r0 = Math.max(hit * 1.25, Math.min(hit * 2.6, edge, b, near(hand.x, hand.y) - pad));
+  return { r0, hand, clear: edge >= hit + tip * 0.5 && b >= hit + tip * 0.5 };
+}
 const bigFinger = (g, pts, w, col) => { stroke(g, pts, INK, w + 5.4); };
 function bigHand(g, pose, col) {
   const P = {   // [palm, fingers..., thumb]; the arm comes in from the upper right
