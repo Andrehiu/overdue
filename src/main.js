@@ -42,6 +42,7 @@ import { MONSTERS } from './monsters.js';
 import { walkGrid, wallRects, collideWorld, updateFlow, resetFlow, dropFlow } from './nav.js';
 import { setHazPat, radial } from './hazards.js';
 import { shake, addLight, floatText, burst, hitFx, hideHitFx, updateHitFx, pages } from './effects.js';
+import * as lib from './librarian-live.js';
 import { syncLook, clearLooks, lookThrown, lookBookHit, lookZap, lookPop, lookWall, lookPierce, lookBounce, lookWrap, lookEnded, lead as lookLead } from './looks-live.js';
 import { makeEnemy, materialise, updateSpawning, updateEnemies, waterHunt, ghostStat, STORY_ENEMY_SCALE } from './enemies.js';
 
@@ -308,7 +309,7 @@ function startRun(mode = 'endless', wing = 1, opts = {}) {
   Object.assign(game, { wave: 0, score: 0, kills: 0, combo: 0, comboT: 0, bestCombo: 0, playTime: 0, owned: {}, renews: bonus.renews, banishes: bonus.banishes, banished: new Set(),
     freeze: 0, timeScale: 1, trauma: 0, flash: 0, boss: null, mode, wingN: mode === 'story' ? clamp(wing, 1, WINGS.length) : 1, diff: null,
     guide: null, fines: 0, cards: bonus.cards, banked: null, wingCleared: false, door: null, bonusPicks: 0, bonusFrom: [], event: null, prevEvent: null, eventLog: [], pickIsBonus: false, afterBonus: false, rarePick: false, rareId: null, cursedOffer: null, healPick: false, headLeft: 0, headTotal: 0, noise: newNoise(), shushReady: false });
-  setStats(applyKits(applyRenovations(baseStats(), progress), progress.bag, mode));
+  setStats(applyKits(applyRenovations(lib.startRun(mode, baseStats()), progress), progress.bag, mode));
   game.flags = bagFlags(progress.bag, mode); game.kit = kitField(progress.bag, mode);
   syncLook();
   setRl(newCounters()); sm = makeMetrics(); zaps.length = 0; popGen = 0;
@@ -348,6 +349,7 @@ function startWave(n) {
   arena.tide = null; game.tideT = 0; game.tidePh = 'dry';
   setMechanic(isStory() ? qaMechanic || (wingDef().mechanic ?? chapterFor(game.wingN).mechanic) : null);   // src/mechanics.js
   mech.roomStart?.(n);
+  lib.roomStart(n);
   buildBackground();
   resetFlow();
   player.x = W / 2; player.y = H / 2; player.vx = player.vy = 0;
@@ -449,6 +451,7 @@ function waveCleared() {
   game.wingCleared = wingDone;
   sound.play('wave');
   courierEvent(courier, 'cheer', { x: player.x, y: player.y }, settings.motion);
+  lib.note('cheer');
   for (const h of hazards) burst(h.x, h.y, 3, ['#ff6b6b', '#fff'], 60, 0.3);
   hazards.length = 0; rings.length = 0; stamps.length = 0; puddles.length = 0;
   game.state = 'waveclear';
@@ -959,6 +962,7 @@ function step(dt) {
 
   if (game.state === 'playing') { updateSpawning(sdt); updateEvent(sdt); }
   if (game.state !== 'dying') updatePlayer(sdt);
+  lib.step(sdt);
   updateFlow(dt);
   updateEnemies(sdt);
   updateStatusFx(sdt);
@@ -1166,6 +1170,7 @@ function fire() {
   currentLook = bookLook(game.owned); // perks change how books look (cheap: a few flags per throw)
   p.throws++;
   courierEvent(courier, 'throw', {}, settings.motion);
+  lib.note('threw');
   if (DEBUG) p.lastThrow = { aim: p.aim }; // QA only
   // Trilogy (v1.16.3): the books of one throw fly side by side, parallel to the aim, in a centred row
   // (perpendicular offset), not fanned out. A book whose offset spot is inside a shelf starts on the centre line.
@@ -1357,6 +1362,7 @@ function doShhh() {
     }
   }
   floatText(p.x, p.y - 26, 'SHHH!', '#9be7dc', pw.riot ? 34 : 22, 1);
+  lib.note('shushed');
   sound.play('shhh'); emit(p.x, p.y, 'shhh');
   shake(0.35);
   addLight(p.x, p.y, R * 1.4, 0.5, '#9be7dc');
@@ -1536,6 +1542,7 @@ function hurtPlayer(sx, sy, src = 'other', elite = false) {
   p.vx += (dx / d) * 380; p.vy += (dy / d) * 380;
   shake(0.6); game.flash = 0.5; game.freeze = 0.06;   // v1.31.0: 60 ms freeze (was 70) + the courier's flinch
   courierEvent(courier, 'hurt', { aim: p.aim }, settings.motion);
+  lib.note('hurt');
   sound.play('hurt');
   burst(p.x, p.y, 18, ['#ff6b6b', '#fff'], 200, 0.5);
   if (p.hp <= 0 && p.revives > 0) {

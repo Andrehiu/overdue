@@ -2,6 +2,7 @@
 // Split out of main.js in v1.24.1 with no behaviour change.
 import { NOISE, tierIndex, shhhNeed } from './noise.js';
 import { fps, game, arena, ctx, settings, player, courier, stats, books, hazards, enemies, rings, telegraphs, flashes, wingDef, viewScale, dpr, canvas, pickups, puddles, orbiterPositions, orbitRest, ORBIT_SCALE, cats, zaps, stamps, texts, uiK, touch, mouse, BOSS_TRANS, short, particles, isStory, UW, comboMult, spawnQueue, isSurvive, btnDash, btnShhh, UH, DEBUG, HITFX, PERF, LIGHTRES, stress, isNoisy, shhhReady } from './state.js';
+import * as lib from './librarian-live.js';
 import { drawLooksFloor, drawLooksTop, drawLookThrown, drawLookOrbiter, drawSplitEnemy, drawLooksUnderfoot, drawLooksUnder, drawLooksOver, looksShake, ownBolts, setLookScale } from './looks-live.js';
 import { W, H, SAFE, CELL, COLS, ROWS, areaK, PORTRAIT } from './arena.js';
 import { mech } from './mechanics.js';
@@ -515,7 +516,7 @@ function drawBook(x, y, rot, color, scale) {
 
 /** v1.25.0 dash trail: up to 3 fading thin teal outlines of the cardigan (alpha <= 0.35), drawn after the dark overlay so they show at phone size. Outline only, so an enemy under one stays visible. Off with reduced motion (nothing is pushed). */
 function drawDashTrail() {   // v1.31.0: up to 4 fading teal copies of the courier's silhouette
-  const gs = touch.enabled ? 1.3 : 1, g = courierGhost();
+  const gs = touch.enabled ? 1.3 : 1, g = lib.active() ? lib.ghost() : courierGhost();
   for (const t of player.trail) {
     ctx.globalAlpha = 0.3 * clamp(t.life / 0.2, 0, 1);
     ctx.save(); ctx.translate(t.x, t.y); ctx.rotate(t.a); ctx.scale(gs, gs);
@@ -554,11 +555,14 @@ function drawPlayer() {
   ctx.beginPath(); ctx.ellipse(p.x, p.y + 9 * gs, 18 * gs, 8 * gs, 0, 0, TAU);
   ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fill();
   ctx.strokeStyle = 'rgba(243,230,200,0.65)'; ctx.lineWidth = 2.5; ctx.stroke();   // v1.24.0: pale ring (was gold, which read like a pickup)
-  drawLooksUnder(ctx, pose, gs);
-  drawCourier(ctx, p, pose, studCount(game.kit), p.rapidT > 0, gs);
-  drawLooksOver(ctx, pose, gs);
+  if (lib.active()) lib.drawBody(ctx, pose, studCount(game.kit), p.rapidT > 0, gs, () => drawLooksUnder(ctx, pose, gs), () => drawLooksOver(ctx, pose, gs));
+  else {
+    drawLooksUnder(ctx, pose, gs);
+    drawCourier(ctx, p, pose, studCount(game.kit), p.rapidT > 0, gs);
+    drawLooksOver(ctx, pose, gs);
+  }
   ctx.save(); ctx.translate(p.x, p.y); if (touch.enabled) ctx.scale(1.3, 1.3); rim(13, 0.6); ctx.restore();
-  drawCourierAbove(ctx, courier, p, pose);
+  if (lib.active()) lib.drawAbove(ctx, pose); else drawCourierAbove(ctx, courier, p, pose);
   ctx.globalAlpha = 1;
 }
 
