@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-22T23:08:59Z",
- "headline": "Stages 1 to 11 are done and in the preview. Stages 12 to 17, the last three books, are being built. Nothing new is live for players.",
+ "updated": "2026-12-22T23:36:11Z",
+ "headline": "Stages 1 to 13 are done and in the preview. The last two books are being finished. Nothing new is live for players.",
  "stages": [
   {
    "id": "s01",
@@ -74,13 +74,13 @@
    "id": "s12",
    "n": 12,
    "title": "The Overgrown Conservatory, first half",
-   "status": "building"
+   "status": "done"
   },
   {
    "id": "s13",
    "n": 13,
    "title": "The Overgrown Conservatory, second half",
-   "status": "building"
+   "status": "done"
   },
   {
    "id": "s14",
@@ -176,16 +176,16 @@
   {
    "id": "w7",
    "order": 1,
-   "task": "Stages 12 and 13: The Conservatory",
-   "latest": "Bug fixed, balancing again",
-   "note": "Merges next"
+   "task": "The Conservatory: make the vines matter more",
+   "latest": "Started 07:40",
+   "note": "Has until 09:15"
   },
   {
    "id": "w8",
    "order": 2,
    "task": "Stages 14 and 15: The Clockwork Archive",
    "latest": "Restarted 05:56, balancing",
-   "note": "Has until 08:15"
+   "note": "Merges next"
   },
   {
    "id": "w10",
@@ -241,6 +241,12 @@
  ],
  "log": [
   {
+   "id": "l16",
+   "at": "2026-12-22T23:36:11Z",
+   "text": "Book 5, The Overgrown Conservatory: vines, five chapters, The Perennial",
+   "link": "https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq"
+  },
+  {
    "id": "l15",
    "at": "2026-12-22T23:08:59Z",
    "text": "Codex pages for the new books; perk card art fits its window",
@@ -280,12 +286,6 @@
    "id": "l5",
    "at": "2026-12-22T18:52:46Z",
    "text": "Stage 5: rising water in The Sunken Stacks and Old Inkmaw",
-   "link": "https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq"
-  },
-  {
-   "id": "l4",
-   "at": "2026-12-22T18:44:22Z",
-   "text": "Stage 4: the bookshelf, The Night Shift and the Night Editor",
    "link": "https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq"
   }
  ]
