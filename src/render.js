@@ -71,6 +71,7 @@ export function buildBackground() {
   g.save(); g.translate(rx + rw / 2, ry + rh / 2);
   for (let i = 0; i < 8; i++) { g.rotate(TAU / 8); g.fillStyle = 'rgba(201,162,39,0.35)'; g.beginPath(); g.ellipse(26, 0, 18, 6, 0, 0, TAU); g.fill(); }
   g.restore();
+  mech.paintFloor?.(g);   // the room's mechanic: flat floor marks, never solid
   // v1.26.0: a few dark props against the shelves (decoration only; shelves and their shadows draw over them)
   for (const p of planProps(arena, game.seed, game.wave, { cols: COLS, rows: ROWS, cell: CELL, safe: SAFE })) drawProp(g, p);
   if (arena.hullRects) for (const h of arena.hullRects) drawHullRail(g, h);   // v1.30.0: the ship's rails, under the masts (shelves)
@@ -412,6 +413,7 @@ export function render() {
   const tE = PERF ? performance.now() : 0;
   drawWorms(ctx, enemies, settings.motion);
   for (let i = enemies.length - 1; i >= 0; i--) { drawSplitEnemy(ctx, enemies[i], drawEnemy); mech.drawWade?.(ctx, enemies[i]); }
+  mech.drawOver?.(ctx);   // over the monsters, under the books, pages and player (The Western's dust)
   if (PERF) perfMark('enemies', performance.now() - tE);
   if (stats.ink || stats.chill || stats.staticChance) for (const e of enemies) if (e.inkT > 0 || e.chillT > 0 || e.frozenT > 0 || e.staticT > 0) { drawStatus(e); if (FX && e.inkT > 0) fxInked(ctx, e); }   // only runs with a status perk
   for (const b of books) { if (FX) fxStreak(ctx, b); drawThrownBook(b); }

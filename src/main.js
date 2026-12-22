@@ -41,6 +41,8 @@ import './mechanic-tide.js';
 import './mechanic-harbour.js';
 import { quietRoom } from './mechanic-quiet-one.js';
 import './boss-mort.js';
+import { duelRoom } from './mechanic-duel.js';
+import './boss-pen.js';
 import { tideState } from './mechanic-noise-tide.js';
 import { inkEscape } from './boss-inkmaw.js';
 import { MONSTERS, BOSSES } from './monsters.js';
@@ -951,7 +953,7 @@ function die() {
 }
 
 fxBind({ shake });
-Object.assign(sim, { spawnBook, critChance, damageEnemy, killEnemy, onBookHit, nearestEnemy, rollOpts, cardsArmed: () => cardsArmed(), hurtPlayer, banner, tickStatus, metrics: () => sm, discover: (id) => { if (!codex.seen.has(id)) { codex.seen.add(id); saveCodex(); } } });
+Object.assign(sim, { doShhh, spawnBook, critChance, damageEnemy, killEnemy, onBookHit, nearestEnemy, rollOpts, cardsArmed: () => cardsArmed(), hurtPlayer, banner, tickStatus, metrics: () => sm, discover: (id) => { if (!codex.seen.has(id)) { codex.seen.add(id); saveCodex(); } } });
 
 // ======================================================================
 // Update
@@ -969,20 +971,16 @@ function step(dt) {
   if (game.phaseTag) game.phaseTag.t -= dt;
   if (game.bannerT <= 0 && bannerQueue.length) { const [t, sb, sc, tp] = bannerQueue.shift(); banner(t, sb, sc, tp); }
 
-  if (game.state === 'playing') { if (!lib.hushed()) updateSpawning(sdt); updateEvent(sdt); }
+  // A book's mechanic may stop the room (The Western's duel): no new monsters while `holdSpawns`, and nothing of theirs moves while `frozen`.
+  const frozen = !!mech.frozen?.(), edt = frozen ? 0 : sdt;
+  if (game.state === 'playing' && !mech.holdSpawns?.()) { if (!lib.hushed()) updateSpawning(sdt); updateEvent(sdt); }
   if (game.state !== 'dying') updatePlayer(sdt);
   lib.step(sdt);
   updateFlow(dt);
-  updateEnemies(sdt);
-  updateStatusFx(sdt);
+  if (!frozen) updateEnemies(sdt);
+  updateStatusFx(edt);
   updateBooks(sdt);
-  updateOrbiters(sdt);
-  updateCats(sdt);
-  updateHazards(sdt);
-  updateRings(sdt);
-  updateStamps(sdt);
-  updateTethers(sdt);
-  updatePuddles(sdt);
+  if (!frozen) { updateOrbiters(sdt); updateCats(sdt); updateHazards(sdt); updateRings(sdt); updateStamps(sdt); updateTethers(sdt); updatePuddles(sdt); }
   if (mech.step && game.state === 'playing') mech.step(sdt);
   updatePickups(sdt);
   updateParticles(sdt);
@@ -1084,7 +1082,7 @@ function updatePlayer(dt) {
     const vis = (e) => lineOfSight(arena.solid, COLS, ROWS, CELL, p.x, p.y, e.x, e.y);
     const rng = waterHunt ? Infinity : PORTRAIT ? 600 : 460;   // the last eels / boats can be anywhere: no range cap
     const th = game.event?.th;
-    const t = th && th.hp > 0 && Math.hypot(th.x - p.x, th.y - p.y) < rng && vis(th) && !enemies.some((e) => !e.under && (e.x - p.x) ** 2 + (e.y - p.y) ** 2 < THIEF_YIELD ** 2) ? th : aimVariant === 'today' ? nearestEnemy(p.x, p.y, rng) : chooseTarget(p, mech.targets ? enemies.concat(mech.targets()) : enemies, rng, vis, aimVariant === 'open' ? null : autoTarget);
+    const t = th && th.hp > 0 && Math.hypot(th.x - p.x, th.y - p.y) < rng && vis(th) && !enemies.some((e) => !e.under && (e.x - p.x) ** 2 + (e.y - p.y) ** 2 < THIEF_YIELD ** 2) ? th : aimVariant === 'today' ? nearestEnemy(p.x, p.y, rng) : chooseTarget(p, mech.targets ? enemies.concat(mech.targets()) : mech.aimable ? enemies.filter(mech.aimable) : enemies, rng, vis, aimVariant === 'open' ? null : autoTarget);
     autoTarget = t;
     if (t) {
       const L = aimVariant === 'all' ? leadPoint(t, p, stats.projSpeed) : t;
@@ -1399,6 +1397,7 @@ function damageEnemy(e, dmg, kx, ky, crit, src = 'other', indirect = false) {
   if (e.dead) return false;
   if (e.under) return false;   // a submerged Ink Eel can't be hurt by anything (books, orbit, cat, ink, SHHH)
   if (e.trans > 0) { bossImmune(e); return false; }   // boss is mid-transformation
+  if (e.clamp) { dmg = e.clamp(dmg, src); if (!(dmg > 0)) return true; }   // The Fastest Pen: no hit skips one of his duels
   if (e.ward?.(src)) return true;   // Mort Script: nothing of yours hurts him, only The Quiet One
   if (e.edition === 'hardback') {
     const r = hardbackHit(e, indirect, crit && src !== 'dash');   // (a dash always counts as a crit for its damage number, but it only breaks one pip)
@@ -1450,7 +1449,7 @@ function killEnemy(e, src = 'other') {
   if (src !== 'cleanup') { lib.killed(e); lookKilled(e); }
   sm.kills++; if (isStatusSource(src)) { sm.statusKillsSec++; if (src === 'ink') sm.inkKills++; }
   if (e.type === 'boss') rl.bossKills.push(Math.round(game.waveT * 10) / 10);   // run log: seconds from room start to boss kill
-  if (isNoisy() && src !== 'cleanup') onKill(game.noise, killCost(e), { elite: !!e.elite });
+  if (isNoisy() && src !== 'cleanup' && src !== 'duel') onKill(game.noise, killCost(e), { elite: !!e.elite });
   game.kills++;
   game.combo++;
   game.comboT = 2.5;
@@ -1468,9 +1467,10 @@ function killEnemy(e, src = 'other') {
   if (stats.indelible && e.inkT > 0 && e.inkGen === 0 && !isStatusSource(src)) inkSplash(e);
   if (e.type === 'coin') { game.fines += 1; floatText(e.x, e.y - 12, '+1 🪙', '#ffd54a', 12, 0.7); }
   // From wing 4, elites burst into a ring of pages as they go down: don't stand on them.
-  if (e.elite && game.diff && game.diff.deathBurst && game.state === 'playing') { setHazPat('page:elite-burst'); radial(e.x, e.y, game.diff.deathBurst, 120, Math.random() * TAU); }
-  if (e.edition && game.state === 'playing' && src !== 'cleanup') editionDeath(e);   // (debug killAll must not spawn copies / stamps)
-  if (e.type === 'golem') {
+  if (e.elite && game.diff && game.diff.deathBurst && game.state === 'playing' && src !== 'duel') { setHazPat('page:elite-burst'); radial(e.x, e.y, game.diff.deathBurst, 120, Math.random() * TAU); }
+  if (e.edition && game.state === 'playing' && src !== 'cleanup' && src !== 'duel') editionDeath(e);   // (debug killAll must not spawn copies / stamps)
+  if (e.type === 'golem' && src === 'duel') { game.fines += 4; floatText(e.x, e.y - 12, '+4 🪙', '#ffd54a', 12, 0.7); }   // its coins, paid at once
+  else if (e.type === 'golem') {
     for (let i = 0; i < 4; i++) { const a = (i / 4) * TAU; const c = makeEnemy('coin', e.x + Math.cos(a) * 14, e.y + Math.sin(a) * 14); c.vx = Math.cos(a) * 200; c.vy = Math.sin(a) * 200; }
     shake(0.3);
   }
@@ -1890,8 +1890,9 @@ if (DEBUG) {
     get progress() { return progress; }, setFines: (n) => { setProgress({ ...progress, fines: n }); saveProgress(); renderFineBadges(); },
     unlockAll: () => { setProgress(unlockEverything(progress)); saveProgress(); },
 
-    noiseTide: tideState, inkEscape, useMechanic: (hooks) => { addMechanic('qa', hooks); qaMechanic = 'qa'; }, setTide: (t) => { game.tideT = t; game.tidePh = tidePhase(t).phase; },   // QA: jump to a point of the tide cycle (v1.30.0)
+    get duel() { return duelRoom(); },   // book 4: the duel and the monsters (balance bot, QA)
     get quietRoom() { return quietRoom(); },   // book 3: The Quiet One and the floor monsters (balance bot, QA)
+    noiseTide: tideState, inkEscape, useMechanic: (hooks) => { addMechanic('qa', hooks); qaMechanic = 'qa'; }, setTide: (t) => { game.tideT = t; game.tidePh = tidePhase(t).phase; },   // QA: jump to a point of the tide cycle (v1.30.0)
     bossStripX0, render, god: () => { player.hp = 999; stats.maxHp = 999; },
     grant: (id) => { if (!game.owned[id] || byId(id).kind !== 'master') take(byId(id)); },   // a Masterwork already granted by its 3/3 is not applied twice
     get statusMetrics() { return sm; }, get look() { return lookLead; }, cardCost, zaps, statusSprite, get runCounters() { return rl; }, get lastRun() { return game.lastRun; }, ui: () => ({ uiK, viewScale, dpr, W, H, UW, UH }),

@@ -9,6 +9,7 @@ import { fitRing, fitHand, fitResult } from './fit/western.js';
 import { SMALL } from './small-duel.js';
 import { DUEL } from './duel.js';
 import { floatText } from './effects.js';
+import { mech } from './mechanics.js';
 import { drawHiss, drawHissTop, drawSweep, drawSweepTop, drawHurled, drawBucketPips, drawHelpSign, FREED_LIFE } from './art/librarians.js';
 import { W, H, COLS, ROWS, CELL, isSolidPx } from './arena.js';
 import { roomsIn, roomKind } from './story.js';
@@ -99,7 +100,7 @@ export function step(dt) {
 const run = (ev) => ON[ev.type]?.(ev);
 
 // ---------------------------------------------------------------- the Deputy
-const duelEnv = () => ({ x: player.x, y: player.y, enemies, bigDuel: !!game.boss, down: game.state === 'dying', noise: game.noise.n });
+const duelEnv = () => ({ x: player.x, y: player.y, enemies, bigDuel: !!game.boss || !!mech.bigDuel?.(), down: game.state === 'dying', noise: game.noise.n });
 function stepHold(dt) {
   if (auto !== null) autoDuel();
   if (!hold || hold.called) return;
@@ -109,6 +110,8 @@ function stepHold(dt) {
   r.events.forEach(run);
   if (!hold.called && !canDuel(s, duelEnv())) hold = null;   // nobody left in reach: the release is a plain SHHH! again
 }
+/** The Deputy's own duel is on: The Western's room duel waits for it. */
+export const duelling = () => !!(s?.rule === 'duel' && s.duel);
 /** SHHH! (button, key or pad) went down. True = the duel used it, so no SHHH! now. */
 export function shhhDown() {
   if (s?.rule !== 'duel' || game.state !== 'playing') return false;
