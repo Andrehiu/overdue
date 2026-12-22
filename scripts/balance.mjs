@@ -26,7 +26,7 @@ import { extname, join, resolve } from 'node:path';
 import { BUILDS, buildTable, EXTRA_POLICIES, aggregate, findings, renderReport, parseForce, POLICIES, WINGS_TESTED, RENO_PRESETS } from './balance-lib.mjs';
 import { RENOVATIONS, normalizeProgress } from '../src/meta.js';
 import { UPGRADES } from '../src/upgrades.js';
-import { roomGoal, roomKind, roomsIn, roomReward, WINGS as ALL_WINGS } from '../src/story.js';
+import { roomGoal, roomKind, WINGS as ALL_WINGS } from '../src/story.js';
 const WINGS_ALL = ALL_WINGS.length;
 
 const ROOT = resolve(new URL('..', import.meta.url).pathname);
@@ -54,19 +54,6 @@ const BUILD_SET = arg('builds', '') ? BUILDS : null;
 const JOBS = Math.max(1, Number(arg('jobs', Math.min(4, cpus().length))));
 
 // A mid-game save: about half of every multi-level Renovation (one-off expensive ones, like Second Wind, not yet bought).
-/** --renos=earned: each wing before this one cleared once, and the fines spent on whatever is cheapest next. */
-function earned(wing) {
-  let fines = 0;
-  for (let w = 1; w < wing; w++) { fines += 30 + 10 * w; for (let r = 1; r <= roomsIn(w); r++) fines += roomReward(w, r); }
-  const reno = {};
-  for (;;) {
-    const next = RENOVATIONS.filter((r) => (reno[r.id] || 0) < r.max).map((r) => [r.cost(reno[r.id] || 0), r.id]).sort((a, b) => a[0] - b[0])[0];
-    if (!next || next[0] > fines) break;
-    fines -= next[0]; reno[next[1]] = (reno[next[1]] || 0) + 1;
-  }
-  return normalizeProgress({ unlocked: WINGS_ALL, reno });
-}
-const saveFor = (renos, wing) => (renos === 'earned' ? earned(wing) : saves[renos]);
 const saves = {
   none: normalizeProgress({ unlocked: WINGS_ALL }),
   half: normalizeProgress({ unlocked: WINGS_ALL, reno: Object.fromEntries(RENOVATIONS.map((r) => [r.id, r.max <= 1 ? 0 : Math.round(r.max / 2)])) }),
@@ -97,8 +84,9 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/ja
 const server = createServer(async (req, res) => {
   const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   const bot = path.startsWith('/__bot/');                       // the bot's own modules live in scripts/, not in the game
-  const base = bot ? join(ROOT, 'scripts') : SITE;
-  const file = join(base, bot ? path.slice(7) : path.endsWith('/') ? 'index.html' : path);
+  const src = path.startsWith('/src/');                          // the bot reads the game's pure rules (bot-books.mjs)
+  const base = bot ? join(ROOT, 'scripts') : src ? join(ROOT, 'src') : SITE;
+  const file = join(base, bot ? path.slice(7) : src ? path.slice(5) : path.endsWith('/') ? 'index.html' : path);
   if (!file.startsWith(base)) { res.writeHead(403).end(); return; }
   try { const body = await readFile(file); res.writeHead(200, { 'Content-Type': TYPES[extname(file)] || 'application/octet-stream' }).end(body); }
   catch { res.writeHead(404).end(); }
@@ -138,7 +126,7 @@ async function worker(id) {
         Math.random = () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
         const m = await import('/__bot/balance-bot.mjs');
         return m.playRun(window.__overdue, { wing, policy, progress, force, ban, build, buildName, cursed, human, aim, dodge, shhh });
-      }, { wing: job.wing, policy: job.policy, progress: saveFor(job.renos, job.wing), force: FORCE, ban: BAN, build: BUILD_SET ? BUILD_SET[job.build] : [], buildName: job.build, seed: job.seed, cursed: CURSED, human: HUMAN, aim: AIM, dodge: DODGE, shhh: SHHH });
+      }, { wing: job.wing, policy: job.policy, progress: saves[job.renos], force: FORCE, ban: BAN, build: BUILD_SET ? BUILD_SET[job.build] : [], buildName: job.build, seed: job.seed, cursed: CURSED, human: HUMAN, aim: AIM, dodge: DODGE, shhh: SHHH });
       if (page.pageErrors.length) { r.errors = [...(r.errors || []), ...page.pageErrors.splice(0)]; }
     } catch (e) {
       r = { wing: job.wing, policy: job.policy, outcome: 'error', room: 0, hearts: 0, fines: 0, time: 0, errors: [String(e.message || e).slice(0, 200)] };

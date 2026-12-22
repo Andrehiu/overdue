@@ -71,7 +71,7 @@ function step(e, dt) {
   if (!e.dead) follow(e);
 }
 /** At 0 HP he does not vanish: he melts first, and the rules say when he is gone. */
-function dying(e, src) {
+function fall(e, src) {
   e.hp = 0; e.lastHit = src; e.stun = 0; e.trans = 0; e.phase = 3; e.under = true;
   return true;
 }
@@ -92,5 +92,5 @@ function tell(ctx, e) {
 
 addBoss('inkmaw', {
   spawnAt: () => ({ x: W / 2, y: H * 0.3 }), intro: () => ['OLD INKMAW', 'The giant eel of the Sunken Stacks'],
-  init, step, dying, draw, tell, world: true,   // world: drawn in room coordinates, not in the turned boss frame
+  init, step, fall, draw, tell, world: true,   // world: drawn in room coordinates, not in the turned boss frame
 });
