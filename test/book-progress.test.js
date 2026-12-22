@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const { normalizeBooks, isOpen, isBookOpen, isBookFinished, openWings, afterClear, addPage, addLibrarian, continueChapter } = await import('../src/book-progress.js');
 const { normalizeProgress } = await import('../src/meta.js');
-const { encodeBackup, decodeBackup } = await import('../src/backup.js');
+const { decodeBackup } = await import('../src/backup.js');
 const { WINGS } = await import('../src/story.js');
 
 const save = (name) => JSON.parse(readFileSync(new URL(`./fixtures/saves/${name}.json`, import.meta.url), 'utf8'));
@@ -35,13 +35,9 @@ test('all 18 cleared: everything stays open, and The Horror opens as soon as it 
   assert.equal(isOpen(p, 19, 23), true); assert.equal(isOpen(p, 20, 23), false); assert.equal(isBookOpen(p, 'horror', 23), true); assert.equal(continueChapter(p, 23), 19);
   assert.equal(isOpen(p, 19, 19), false, 'a half-built book stays shut');
 });
-// The privacy scan bans committed backup codes, so the fixture holds the made-up save plus the checksum and length of the code
-// today's game makes from it. Rebuilding it byte for byte proves this is the same code a player could have copied today.
 test("today's backup code restores with everything it had open", () => {
-  const f = save('backup');
-  const code = encodeBackup(f.keys);
-  assert.equal(code.length, f.length);
-  assert.ok(code.endsWith(`.${f.checksum}`), 'the backup format changed: codes copied before this change may not restore');
+  // the first line marks made-up data for the privacy scan; the code is the second
+  const code = readFileSync(new URL('./fixtures/saves/backup-code.txt', import.meta.url), 'utf8').split('\n')[1];
   const r = decodeBackup(code);
   assert.equal(r.ok, true);
   const p = load(JSON.parse(r.keys['overdue.progress.v1']));

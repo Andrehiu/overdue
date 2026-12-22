@@ -79,7 +79,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/balance.test.js` | 168 | Balance bot (v1.7.1 tooling): pure helpers only, no browser. See scripts/balance-lib.mjs. |
 | `test/banner.test.js` | 18 |  |
 | `test/book-bag.test.js` | 192 | Book Bag (v1.18.0): kit rules, save migration, weights, doors. Pure rules, no DOM. |
-| `test/book-progress.test.js` | 106 | What old and new saves have open under the books (src/book-progress.js). Saves in test/fixtures/saves are made up. |
+| `test/book-progress.test.js` | 102 | What old and new saves have open under the books (src/book-progress.js). Saves in test/fixtures/saves are made up. |
 | `test/books.test.js` | 33 | The seven books' lists and helpers (src/books.js). Pure data, no DOM. |
 | `test/courier-motion.test.js` | 146 | Courier motion (v1.31.0, Punchy): springs, pose timelines, squash, particles and the motion-off path. Pure maths, no canvas. |
 | `test/deeper-perks.test.js` | 71 | v1.27.0 deeper perks: codex migration, heal-or-heart, Head Start and Bookend Brace text. Pure rules, no DOM. |
@@ -380,14 +380,14 @@ ENEMY_TYPES:5 · isBossWave:16 · baseBudget:19 · waveBudget:21 · composeWave:
 - 21: mid Act I: nothing is lost, and the next main chapter is offered
 - 26: wing 10 cleared opens The Sunken Stacks
 - 31: all 18 cleared: everything stays open, and The Horror opens as soon as it is built
-- 51: every old save keeps every wing it could play
-- 58: the snapshot is taken once: clearing chapter 3 does not open lost chapter 5
-- 67: afterClear on a save without books snapshots before adding the clear
-- 71: a lost chapter opens by its torn page; librarians are kept once
-- 79: Continue: main first, then lost, then replay
-- 84: damaged and tampered saves: no crash, sane result, idempotent
-- 96: fields from a newer version survive
-- 100: fixtures load twice to the same books
+- 47: every old save keeps every wing it could play
+- 54: the snapshot is taken once: clearing chapter 3 does not open lost chapter 5
+- 63: afterClear on a save without books snapshots before adding the clear
+- 67: a lost chapter opens by its torn page; librarians are kept once
+- 75: Continue: main first, then lost, then replay
+- 80: damaged and tampered saves: no crash, sane result, idempotent
+- 92: fields from a newer version survive
+- 96: fixtures load twice to the same books
 
 ## test/books.test.js
 
