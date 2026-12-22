@@ -53,6 +53,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/fx.js` | 134 | Effects pass prototype (v1.28.0, behind ?fx=new): signature looks for Bouncy Bookmark, Spine Breaker and Leaky Pen that grow with |
 | `src/harbour.js` | 149 | The Harbourmaster (v1.17.0): the wing-15 boss. A huge folded-paper flagship that sails in two water channels along the top and bottom walls. |
 | `src/kits.js` | 88 | The Book Bag (v1.18.0): permanent kits bought with fines, packed before a run. Pure module (no DOM), unit-tested. |
+| `src/librarians.js` | 241 | The playable librarians: courier (today's, unchanged), the Cat and the Janitor. Pure rules (no DOM), unit-tested in |
 | `src/main.js` | 2576 | OVERDUE! — Night Shift at the Meme Library |
 | `src/meta.js` | 143 | Late fees: permanent progression between runs. Pure module (no DOM) so it is unit-tested. |
 | `src/newplayer.js` | 95 | New-player help (v1.13.0): which menus a player has earned, and the scripted first room. Pure module (no DOM), unit-tested. |
@@ -77,8 +78,10 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/western-enemies.js` | 199 | The Western (book 4): four monsters and the boss's three attacks. Pure rules (no DOM), unit-tested in test/western-enemies.test.js. |
 | `test/act2.test.js` | 130 | Act II foundation (v1.16.0): water layouts, themes, wings 11-12, tester-safe progress. Pure rules, no DOM. |
 | `test/art-horror.test.js` | 90 | The Horror art (src/art/horror.js): every draw function runs for every state on a stub canvas, colours keep to the enemy hues, and the per-frame cost stays small. |
+| `test/art-librarians.test.js` | 112 | The Cat and the Janitor (src/art/librarians.js): every draw function in every state on a stub canvas, the player's colours only, floor contrast, cost, and the choice screen. |
 | `test/art-looks.test.js` | 108 | Build looks (src/art/looks.js): which build leads, and every draw function at every level on a stub canvas (no DOM). |
 | `test/art-sunken.test.js` | 116 | The Sunken Stacks art (src/art/sunken.js): every draw function runs for every state on a stub canvas, colours keep to their side, and the per-frame cost stays small. |
+| `test/art-western.test.js` | 115 | The Western art (src/art/western.js): every draw function runs for every state on a stub canvas, colours keep to the enemy hues, and the per-frame cost stays small. |
 | `test/autoaim.test.js` | 46 |  |
 | `test/backup.test.js` | 63 | Save backup code (v1.13.1): pure encode / decode / validate rules, no DOM. |
 | `test/balance.test.js` | 168 | Balance bot (v1.7.1 tooling): pure helpers only, no browser. See scripts/balance-lib.mjs. |
@@ -97,6 +100,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/falloff.test.js` | 31 |  |
 | `test/game-logic.test.js` | 648 | Unit tests for the game's pure, DOM-free modules (ES modules loaded via dynamic import). |
 | `test/harbour.test.js` | 120 | The Harbourmaster (v1.17.0): the harbour room and the boss's timers. Pure rules, deterministic with a seeded Rng. |
+| `test/librarians.test.js` | 315 | The playable librarians (src/librarians.js): pure rules, no DOM. `LIB_BALANCE=1 node --test test/librarians.test.js` |
 | `test/new-perks.test.js` | 113 | v1.15.0 part B: Margin Notes, Last Chapter, Library Cat, Crossfire, plus the "What's new" card and NEW badges. Pure rules, no DOM. |
 | `test/newplayer.test.js` | 87 | New-player help (v1.13.0): menu unlock rules from saves, the guided-room flag, the Survive room table. Pure rules, no DOM. |
 | `test/night-editor.test.js` | 45 | The Night Editor art (src/art/night-editor.js): every draw function runs for every state on a stub canvas, and stays inside its draw budget. |
@@ -212,6 +216,10 @@ HM:5 · laneYs:27 · channelYs:28 · newHarbour:30 · harbourPhase:37 · planWal
 ## src/kits.js
 
 SHELF_PERKS:8 · KITS:13 · kitById:27 · STRAP_COSTS:30 · slotsFor:32 · cleanBag:37 · activeKits:45 · applyKits:48 · bagFlags:54 · braceWeight:60 · stampCards:63 · applyStamp:66 · coatHeals:72 · healPickDue:79 · kitField:85 · cleanKitField:87
+
+## src/librarians.js
+
+TUNE:10 · LIBRARIANS:29 · librarianById:34 · tonight:37 · applyLibrarian:42 · ACT_TIME:51 · newLibrarian:53 · RULES:63 · stepLibrarian:140 · tryHurl:159 · librarianState:170 · artState:187 · RESCUE:195 · planRescue:207 · rescueSpot:221 · rescueCleared:236
 
 ## src/main.js
 
@@ -338,6 +346,20 @@ WESTERN_TYPES:12 · WESTERN_DEF:14 · unit:20 · WIND:23 · newWind:25 · windAt
 - 79: The Quiet One still stands out far from any light: eyes, face and rim keep the margin
 - 85: the theme has the shape of an act theme, and never uses an enemy hue
 
+## test/art-librarians.test.js
+
+- 33: both librarians draw in every act, pose, facing and motion setting, and nothing is rebuilt afterwards
+- 45: missing state, studs, coffee and warm-up are fine
+- 53: effects, signs and pips draw at every moment, and hiss and sweep reach exactly as far as told
+- 62: the bucket runs 0 to 4: only 0 looks empty, only 4 looks full
+- 64: the state names agreed with the librarian rules are all known
+- 68: costumes: a fit for each of the six pairs, and the courier is left alone
+- 78: no enemy hue in the colours, and none typed straight into the drawing code (menu wood, menu hearts and the courier\
+- 85: the bodies stand out from the brightest floor plank of every theme
+- 92: choice screen: 1 to 7 librarians fit iPhone landscape beside the notch and iPad, every target 44 px or more and none overlapping
+- 100: choice screen: Start only for someone found, hidden ones keep their name secret, only listed librarians are shown
+- 107: choice screen: extra hearts are drawn like the HUD, with a + past 15
+
 ## test/art-looks.test.js
 
 - 27: leadLook: none, levels, highest wins, ties go to the first taken, Masterwork is level 3
@@ -360,6 +382,20 @@ WESTERN_TYPES:12 · WESTERN_DEF:14 · unit:20 · WIND:23 · newWind:25 · windAt
 - 98: enemies keep to the enemy hues, and the water and gauge never use them
 - 103: bodies, pages and coins stand out from the dry floor by the game\
 - 112: far from any light the eyes, his head, the warnings and the water edge still read
+
+## test/art-western.test.js
+
+- 29: every figure draws in every state, facing, size and motion setting
+- 39: missing or unknown fields fall back instead of throwing
+- 43: the bell and the duel draw in every state
+- 60: with movement off, honest, bluff, now, late and all duel poses still look different
+- 68: with movement off the bell does not swing and sends no rings; "now" is exactly the window the game gives
+- 73: every attack warning paints more than the calm pose
+- 77: cover, spine and all five chapters draw, alone and through the bookshelf
+- 88: monster colours are enemy hues, brighter than the sand by the game\
+- 95: far from any lamp the eyes, the duel hand, the warnings and the ring keep the margin
+- 100: floor, shelves, lamps, dust and the player\
+- 105: the duel fits: ring, button and close-up stay on the screen and apart, at both phone sizes
 
 ## test/autoaim.test.js
 
@@ -614,6 +650,22 @@ WESTERN_TYPES:12 · WESTERN_DEF:14 · unit:20 · WIND:23 · newWind:25 · windAt
 - 89: sailing: laps along a channel, changes channel after a lap; contact is none in a channel, full while ramming, none while changing channel
 - 100: Harbourmaster HP is the boss formula x 0.85; wings 14-15 cap the random-elite chance but stay harder by threat
 - 109: the first broadside waits for the boss banner (>= 2.5 s, and never while the banner is up)
+
+## test/librarians.test.js
+
+- 17: the courier changes no stat and no rule
+- 25: stat changes: the Cat has 3 hearts and is faster, extra hearts add to the 3; the Janitor is a bit slower
+- 36: endless and unrescued picks fall back to the courier
+- 43: the Cat hisses once at the end of a DASH, scaring only what is near
+- 56: bosses only flinch, and not again until the cooldown is over
+- 67: the bucket fills from swept pages, hurls a fan on the next throw, and empties
+- 98: the mop is not a shield: pages outside the arc or between sweeps get through
+- 118: state for the art: names, progress 0-1, and the real reach
+- 132: the art hears one hiss act with the burst at half way
+- 143: rescue: seeded, only in their book, never the boss room or chapter 1, none once rescued
+- 160: rescue spot is seeded, on free floor and away from doors and the player
+- 172: clearing the room frees them once, and the save keeps them after a loss
+- 303: balance comparison
 
 ## test/new-perks.test.js
 
