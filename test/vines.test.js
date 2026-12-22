@@ -83,6 +83,17 @@ test('cutting sweeps the whole step, an orbiting book counts again each lap, and
   assert.equal(ev.filter((e) => e.type === 'regrow').length, 3);
 });
 
+test('a cut cell with something standing on it waits, then regrows, and is never listed twice', () => {
+  const v = V.newVines(1, open()), i = 105, p = mid(v, i);
+  put(v, 'thin', i);
+  V.crush(v, p.x, p.y, 5);
+  run(v, 20, { player: { x: p.x, y: p.y, r: 11 } });
+  assert.equal(V.VINE_STATES[v.state[i]], 'resting');
+  const ev = run(v, 5);
+  assert.ok(ev.some((e) => e.type === 'regrow' && e.i === i));
+  assert.equal(new Set(v.list).size, v.list.length);
+});
+
 test('forget() lets the same source hit again, and crush() flattens what a disc touches', () => {
   const v = V.newVines(1, open()), i = 105, p = mid(v, i);
   put(v, 'blocking', i);

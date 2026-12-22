@@ -13,6 +13,8 @@
 //
 // env = { player: {x, y, r}, free(x, y) -> bool (shelves, walls and water only: NOT vines), path(x0, y0, x1, y1) -> unit {x, y} | null,
 //         friends: [{id, x, y, r}], W, H, doors: [{x, y}], start: {x, y} }     (path, friends, doors, start optional)
+// The game must: stop walking monsters at blocking vines (vines.blockedRects; a puff drifts over them, a rolling hog breaks them),
+//   and never move a Snapdragon (leave it out of knock-back).
 //
 // EVENTS: state {from, to} · warn {time, ...geometry} · hit {target: 'player', by} · pop {x, y, r, dur} · knock {id, dx, dy, force} ·
 //   crush {x, y, r} (call vines.crush) · sneeze {time} · boss: death {life} · regrow {life, time} · rootCut {i} · bloom {life, maxHp} · dead

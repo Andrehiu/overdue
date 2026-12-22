@@ -3,7 +3,7 @@
 //
 // CELL STATES (VINE_STATES), each with progress k 0..1:
 //   sprout -> thin -> thick -> budding ("about to block", >= 1 s warning) -> blocking (only this one stops walking)
-//   resting = cut; comes back as a sprout when k reaches 1
+//   resting = cut; comes back as a sprout when k reaches 1 (later if something is standing there)
 //
 // room = { cols, rows, cell, solid (shelves only: vines root on these and on the outer walls), walk? (all cells walkers can't enter; default solid) }
 // env  = { player: {x, y, r}, enemies: [{x, y, r}], pickups: [{x, y}], doors: [{x, y}], keepClear: [{x, y, r}], noise: 0..1,
@@ -212,13 +212,13 @@ export function step(v, dt, env = {}) {
   let checks = 2;   // connectivity checks per step, so a full room stays cheap
   for (let n = 0; n < count; n++) {
     const i = v.list[n], s = v.state[i];
-    if (s === NONE || s === BLOCKING) continue;
+    if (s === BLOCKING) continue;
     if (s === RESTING) {
       v.t[i] += dt;
       v.k[i] = Math.min(1, v.t[i] / c.rest);
       if (v.k[i] >= 1) {
         if (mayGrow(v, i, env)) { sprout(v, i, v.dir[i], v.len[i]); ev.push(at('regrow', v, i)); }
-        else v.state[i] = NONE;
+        else v.t[i] = c.rest - c.retry;   // something is there: try again shortly
       }
       continue;
     }
@@ -252,7 +252,6 @@ export function step(v, dt, env = {}) {
       ev.push(at('blocked', v, i));
     }
   }
-  if (v.list.some((i) => v.state[i] === NONE)) v.list = v.list.filter((i) => v.state[i] !== NONE);
   return ev;
 }
 
@@ -311,7 +310,7 @@ export function crush(v, x, y, r) {
 
 /** Everything the art needs, one entry per vine cell. `dir` = [dx, dy] it grew in; `left` = hits still needed. */
 export function vineCells(v) {
-  return v.list.filter((i) => v.state[i] !== NONE).map((i) => ({
+  return v.list.map((i) => ({
     i, cx: i % v.cols, cy: (i / v.cols) | 0, ...centre(v, i), state: VINE_STATES[v.state[i]], k: v.k[i], dir: DIRS[v.dir[i]],
     left: v.state[i] === RESTING ? 0 : hitsNeeded(v, i) - v.hits[i],
   }));
