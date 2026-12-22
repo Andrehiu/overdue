@@ -93,7 +93,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/themes.js` | 67 | Act themes (v1.16.0): one object per act, read by buildBackground() and the lamp glow in main.js. |
 | `src/tide.js` | 55 | Rising tide (v1.30.0, wing 17 "The Floodgates"): every TIDE.period seconds the water creeps over the stone next to it. |
 | `src/toon.js` | 125 | Toon renderer (v1.31.0, Cast redesign R1). The shared look of the cast: every part is a path + a base colour, cached ONCE into an |
-| `src/unwritten-enemies.js` | 777 | The Unwritten's monsters (book 7): Typos, Red Pen, Blot, First Draft and the boss, The Ghostwriter. |
+| `src/unwritten-enemies.js` | 782 | The Unwritten's monsters (book 7): Typos, Red Pen, Blot, First Draft and the boss, The Ghostwriter. |
 | `src/upgrades.js` | 403 | Perks offered between waves. Pure data + a seeded roller (no DOM), so it is unit-tested. |
 | `src/util.js` | 132 | Small, dependency-free helpers shared by the game and its unit tests. |
 | `src/version.js` | 22 | Which build of the game is running. The build script injects the real values |
@@ -444,7 +444,7 @@ rgbOf:18 · toHex:19 · dark:21 · light:23 · cache:26 · cacheGet:27 · cacheS
 
 ## src/unwritten-enemies.js
 
-UNWRITTEN:48 · dist:78 · free:79 · speedOf:80 · hit:81 · inRoom:82 · base:84 · enter:87 · walk:92 · glide:102 · lineDist:107 · roomLine:112 · findSafe:123 · underBoss:137 · wayOut:149 · spell:195 · newTypos:203 · setGroup:215 · formLine:221 · breakWord:238 · stepGroup:246 · stepTypo:302 · newPen:324 · penLine:329 · stepPen:331 · newBlot:367 · split:372 · stepBlot:388 · newDraft:412 · stepDraft:417 · ghostSpot:472 · ghostKeepOut:474 · newGhostwriter:476 · clearLetters:484 · writeLetter:490 · open:495 · struck:502 · wallPages:522 · spinPages:532 · holeAt:542 · patchRound:545 · startAttack:555 · nextAttack:637 · done:662 · stepGhost:670 · STEP:757 · step:760 · stepAll:770
+UNWRITTEN:48 · dist:78 · free:79 · speedOf:80 · hit:81 · inRoom:82 · base:84 · enter:87 · walk:92 · glide:102 · lineDist:107 · roomLine:112 · findSafe:123 · underBoss:137 · pagesMiss:143 · wayOut:158 · spell:200 · newTypos:208 · setGroup:220 · formLine:226 · breakWord:243 · stepGroup:251 · stepTypo:307 · newPen:329 · penLine:334 · stepPen:336 · newBlot:372 · split:377 · stepBlot:393 · newDraft:417 · stepDraft:422 · ghostSpot:477 · ghostKeepOut:479 · newGhostwriter:481 · clearLetters:489 · writeLetter:495 · open:500 · struck:507 · wallPages:527 · spinPages:537 · holeAt:547 · patchRound:550 · startAttack:560 · nextAttack:642 · done:667 · stepGhost:675 · STEP:762 · step:765 · stepAll:775
 
 ## src/upgrades.js
 

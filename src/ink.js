@@ -40,9 +40,9 @@ export const INK = {
   tiers: [0.3, 0.6, 0.88],
   // by noise: quiet, murmur, rowdy, riot (eased in between)
   share: [0.03, 0.08, 0.13, 0.18],   // cap on the share of floor gone or going
-  every: [1.9, 0.9, 0.5, 0.2],     // s between patches
+  every: [1.9, 0.9, 0.6, 0.45],     // s between patches
   size: [4, 6, 8, 9],                // cells per patch
-  stay: [3.5, 4.5, 6.5, 9.5],            // s a patch stays erased
+  stay: [3.5, 4.5, 6, 8],            // s a patch stays erased
   hardShare: 0.28,              // cap including what monsters erase
   chunk: 4,                     // cells per patch in a monster's line or circle
   rise: 0.6, fall: 0.3,         // how fast the floor reacts to the noise (per s)

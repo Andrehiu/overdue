@@ -139,6 +139,15 @@ export function underBoss(m, x, y) {
   return x - m.x >= l && x - m.x <= r && y - m.y >= t && y - m.y <= b;
 }
 
+/** Will someone standing at (x, y) from time t on be missed by every page in `shots`, for good? */
+function pagesMiss(shots, x, y, t, R) {
+  return shots.every((q) => {
+    const from = Math.max(t, q.t0), ax = q.x + q.vx * (from - q.t0) - x, ay = q.y + q.vy * (from - q.t0) - y, vv = q.vx * q.vx + q.vy * q.vy || 1;
+    const u = Math.max(0, -(ax * q.vx + ay * q.vy) / vv);
+    return Math.hypot(ax + q.vx * u, ay + q.vy * u) >= R;
+  });
+}
+
 /**
  * The way out of a boss attack on foot, or null if there is none. Times are seconds from now.
  *   zones [{hit(x, y), at}]: you must not be in the area at time `at` (nor end in it).
@@ -149,11 +158,7 @@ export function underBoss(m, x, y) {
 export function wayOut(m, env, zones, shots) {
   const G = UNWRITTEN.ghost, p = env.player, C = G.grid, speed = speedOf(env) * G.slow, R = p.r + 13;
   const hitBy = (x, y, t) => shots.some((q) => t >= q.t0 && Math.hypot(x - q.x - q.vx * (t - q.t0), y - q.y - q.vy * (t - q.t0)) < R);
-  const staysSafe = (x, y, t) => shots.every((q) => {
-    const from = Math.max(t, q.t0), ax = q.x + q.vx * (from - q.t0) - x, ay = q.y + q.vy * (from - q.t0) - y, vv = q.vx * q.vx + q.vy * q.vy || 1;
-    const u = Math.max(0, -(ax * q.vx + ay * q.vy) / vv);
-    return Math.hypot(ax + q.vx * u, ay + q.vy * u) >= R;
-  });
+  const staysSafe = (x, y, t) => pagesMiss(shots, x, y, t, R);
   for (let t = 0; t <= G.react; t += 0.05) if (hitBy(p.x, p.y, t)) return null;
   const open = (x, y) => inRoom(env, x, y, 9) && free(env, x - 8, y - 8) && free(env, x + 8, y - 8) && free(env, x - 8, y + 8) && free(env, x + 8, y + 8);
   const start = { x: p.x, y: p.y, d: 0, prev: null }, heap = [start], best = new Map();
@@ -181,8 +186,8 @@ export function wayOut(m, env, zones, shots) {
       const x = (gx + dx) * C, y = (gy + dy) * C, d = n.d + Math.hypot(x - n.x, y - n.y), key = (gy + dy) * 4096 + gx + dx;
       if (d - n.d < 0.5 || (best.get(key) ?? Infinity) <= d || !open(x, y)) continue;
       if (dx && dy && !(open(x, n.y) && open(n.x, y))) continue;
-      const at = G.react + d / speed, mx = (x + n.x) / 2, my = (y + n.y) / 2;
-      if (hitBy(x, y, at) || hitBy(mx, my, (t + at) / 2) || zones.some((z) => at >= z.at - 0.03 && z.hit(x, y))) continue;
+      const at = G.react + d / speed, mx = (x + n.x) / 2, my = (y + n.y) / 2;   // pages are checked on time and 0.1 s late
+      if (hitBy(x, y, at) || hitBy(mx, my, (t + at) / 2) || hitBy(x, y, at + 0.1) || hitBy(mx, my, (t + at) / 2 + 0.1) || zones.some((z) => at >= z.at - 0.03 && z.hit(x, y))) continue;
       best.set(key, d); push({ x, y, d, prev: n });
     }
   }
