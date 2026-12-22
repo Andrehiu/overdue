@@ -1,24 +1,26 @@
-# Books status (updated 22 Dec 2026, 14:27 SGT)
+# Books status (updated 22 Dec 2026, 14:31 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
 **Shared branch:** `claude/books-200` @ 75a4fe7 (v1.31.0 + foundations + Cat and Janitor rules + art: Horror, build looks, shelf, Sunken Stacks, librarians)
 **Stages merged:** 0 of 17
 
-## Running (4 of 6; two slots held back on purpose, see notes)
+## Running (6 of 6)
 | Session | Task | Branch | Files | Budget ends (SGT) |
 |---|---|---|---|---|
 | session_014kswNj4zMg1XSj9EHajthn (Sonnet) | Stage 1, noise + instant Masterworks (integration lane) | `claude/noise-1320` | main, render, screens, state, upgrades, noise.js | 16:00 |
 | session_014kswNi9f7TvsAw8mqkFZjH (Sonnet) | The Western's rules: duel, bell, 4 monsters | `claude/western-rules` | `duel.js`, `western-enemies.js` | 16:25 |
 | session_014kswNkU6wU258HpKFqka7v (Sonnet) | The Quiet One's rules: done at 6f05a7c, one more round (more threat, noise tiers) | `claude/horror-rules` | `quiet-one.js`, `horror-enemies.js` | 15:00 |
 | session_014kswNkB3GamyeDwbjszCKx (Opus) | The Western and the duel | `claude/art-western` | `src/art/western.js` | 17:45 |
+| session_014kswNmYaMNAeepNm7YZNt4 (Opus) | The other 9 build looks | `claude/art-looks-2` | `src/art/looks-2.js`, small edits in `looks.js`, `librarians.js` | 18:25 |
+| session_014kswNmTfAoAA99bmRW1r5S (Opus) | The Overgrown Conservatory | `claude/art-conservatory` | `src/art/conservatory.js` | 18:25 |
 
 Checks: fallback 16:15 SGT. Daily update to the owner about 20:30 SGT.
 
 ## Next three
 1. Noise review still needs: bot tables, the guided room on a fresh install, the two HUD fixes (boss banner, two-line BANK label). Review and merge each branch into `claude/books-200` as it reports (regenerate CODEMAP.md on every merge).
 2. Stage 2 refactor (integration lane), once noise and foundations are merged: record the live trace first. The handoff uses books.md "Balancing 35 chapters": books 1-2 keep today's numbers, and `difficulty()` takes a stored tier with speed capped at wing 18 and health rising from 2.6x to about 3x for chapters after 18.
-3. As slots free up: the other 9 perk looks (Opus); Conservatory art (Opus). Coder limit is 6 (owner, 22 Dec).
+3. As slots free up: vine rules (Sonnet); the Archivist and the Deputy (Opus); Clockwork Archive art (Opus). Coder limit is 6 (owner, 22 Dec).
 
 ## Questions for the owner (work goes on with the default)
 - **Answered 22 Dec, final:** The Night Editor = owl (A); 2.0 notice = opened book (B); Old Inkmaw = old eel (A); the Cat = Reading Cat (A); the Janitor = mop and bucket (A); The Fastest Pen = lean legend (A). None open.
@@ -34,7 +36,7 @@ Checks: fallback 16:15 SGT. Daily update to the owner about 20:30 SGT.
 - The Cat and the Janitor: art plus choice screen (`claude/art-librarians-1` 8682f40), rules (`claude/librarian-rules` 3fce348). Preview https://claude.ai/artifact/JWK7pNwg52wYFW16y9GjBs. Tests 369/369 after merge (1 opt-in skipped).
 
 ## Notes for the next planner
-- **Usage limit** stopped every session about 11:15 to 14:20 on 22 Dec. Sessions cut off that way show as failed and don't report: compare branch and report, then message them to continue. Until stage 2 is under way, don't fill the last two slots with art that isn't needed soon.
+- **Usage limit** stopped every session about 11:15 to 14:20 on 22 Dec. Sessions cut off that way show as failed and don't report: compare branch and report, then message them to continue. Owner, 22 Dec: keep all 6 slots busy, there is enough usage.
 - Stage 6 also: scared enemies need a new "walk away" state; use `librarianState()` names, not `artState()`, if the art takes them as is; the choice line and hearts come from `LIBRARIANS`; run the real balance (own sim: Cat -3.5, Janitor +5.5 points).
 - Stage 5: Old Inkmaw plus tide use about 52 MB; build all 4 water levels while the room loads, or the first change of level stutters. His rise hits at k = 0.5, with 0.8 s of warning before it.
 - Stages 7-8: keep The Quiet One out of `enemies` (no contact damage, never blocks a room clear); idle Squeakers out of auto-aim; pass the player's CURRENT speed, slows included.
