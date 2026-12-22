@@ -40,6 +40,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/book-progress.js` | 88 | What a save has open under the books (pure, no DOM, unit-tested). It adds ONE optional field, `books`, inside |
 | `src/books.js` | 41 | The seven books of story mode: which wings belong to which book, in order. Pure data + helpers (no DOM), unit-tested. |
 | `src/catalogue.js` | 140 | Built-in book catalogue: the titles you throw and the authors bosses are named after. |
+| `src/conservatory-enemies.js` | 411 | The Overgrown Conservatory's monsters and boss (book 5). Pure rules (no DOM), unit-tested in test/conservatory-enemies.test.js. |
 | `src/courier-art.js` | 139 | The Book Courier as a paper puppet (v1.31.0, Cast redesign R1). Replaces the single cached sprite of v1.26.0. |
 | `src/courier-motion.js` | 153 | Courier motion, "Punchy" preset (v1.31.0). Pure maths, no DOM, unit-tested (test/courier-motion.test.js): springs, pose timelines, |
 | `src/courier.js` | 13 | The Book Courier (v1.26.0): the pure rules behind the new player sprite and HUD hearts. No DOM, unit-tested. |
@@ -75,6 +76,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/upgrades.js` | 403 | Perks offered between waves. Pure data + a seeded roller (no DOM), so it is unit-tested. |
 | `src/util.js` | 132 | Small, dependency-free helpers shared by the game and its unit tests. |
 | `src/version.js` | 22 | Which build of the game is running. The build script injects the real values |
+| `src/vines.js` | 326 | Vines (book 5, The Overgrown Conservatory): they grow from walls and shelves and close paths; anything you throw cuts them. |
 | `src/water-enemies.js` | 166 | Act II water enemies (v1.16.0 part B): Ink Eel and Paper Boat. Pure rules (no DOM), unit-tested in test/water-enemies.test.js. |
 | `src/waves.js` | 79 | Budget-based wave composer. Pure + seeded => every run with the same seed plays the same waves. |
 | `test/act2.test.js` | 130 | Act II foundation (v1.16.0): water layouts, themes, wings 11-12, tester-safe progress. Pure rules, no DOM. |
@@ -92,6 +94,8 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/book-bag.test.js` | 192 | Book Bag (v1.18.0): kit rules, save migration, weights, doors. Pure rules, no DOM. |
 | `test/book-progress.test.js` | 102 | What old and new saves have open under the books (src/book-progress.js). Saves in test/fixtures/saves are made up. |
 | `test/books.test.js` | 33 | The seven books' lists and helpers (src/books.js). Pure data, no DOM. |
+| `test/conservatory-enemies.test.js` | 157 | The Conservatory's monsters and boss (book 5): pure rules, no DOM. |
+| `test/conservatory-sim.test.js` | 235 | A simulated player with auto-throw (it never aims at vines) in Conservatory rooms: are vines ever in the way of finishing? |
 | `test/courier-motion.test.js` | 146 | Courier motion (v1.31.0, Punchy): springs, pose timelines, squash, particles and the motion-off path. Pure maths, no canvas. |
 | `test/deeper-perks.test.js` | 71 | v1.27.0 deeper perks: codex migration, heal-or-heart, Head Start and Bookend Brace text. Pure rules, no DOM. |
 | `test/doors.test.js` | 174 | Story doors (v1.7.0): pure rules, no DOM. |
@@ -122,6 +126,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/status.test.js` | 200 | Status effects (v1.15.0 part A): freeze rule, boss immunity, chain rule, proc scaling, ink/chill/zap maths. Pure, no DOM. |
 | `test/story-meta.test.js` | 427 | Story wings (C) + late-fee Renovations (A): pure rules, no DOM. |
 | `test/tide.test.js` | 87 | v1.30.0: wing 17's rising tide (pure schedule + flood mask) and wing 18's hull room shape. |
+| `test/vines.test.js` | 232 | Vines (book 5): pure rules, no DOM. |
 | `test/water-enemies.test.js` | 153 | Act II water enemies (v1.16.0 part B): eel surface/dive timer, boat drop cadence, spawn and movement only on water, endless/Act I untouched. Pure rules, no DOM. |
 | `test/water-rooms.test.js` | 48 | v1.17.1: water rooms leave room to dodge: >= 55% of cells walkable (shelves included), every walkway >= 3 cells wide. |
 | `scripts/qa/run.mjs` | 2698 | OVERDUE! QA suite: `npm run qa` (full) or `npm run qa -- --ci` (relaxed perf thresholds for slow CI runners). |
@@ -168,6 +173,10 @@ BOOKS:6 · NEW_TIERS:16 · bookById:18 · wingsOf:19 · isBuilt:21 · bookOf:22 
 ## src/catalogue.js
 
 CATALOGUE:3
+
+## src/conservatory-enemies.js
+
+PLANTS:24 · BOSS_ATTACKS:41 · dist:43 · toward:44 · inLine:47 · fits:53 · clearOfEntrances:56 · enter:58 · tick:62 · done:63 · walk:66 · newSnapdragon:80 · placeSnapdragon:86 · stepSnapdragon:99 · newPuff:122 · popPuff:128 · stepPuff:137 · addCloud:151 · newSneeze:156 · stepClouds:159 · scatterAngle:179 · newHog:183 · rollMove:187 · stepHog:207 · newMantis:238 · placeMantis:244 · stepMantis:253 · newPerennial:284 · HURTABLE:301 · perennialTargets:303 · hurtPerennial:309 · hurtRoot:321 · finish:335 · bloom:342 · aim:351 · strikes:367 · stepPerennial:375
 
 ## src/courier-art.js
 
@@ -323,6 +332,10 @@ clamp:3 · lerp:4 · angleDiff:7 · hashString:15 · mulberry32:25 · pushCircle
 ## src/version.js
 
 versionLabel:7 · fetchLatestBuild:14
+
+## src/vines.js
+
+VINES:18 · VINE_STATES:39 · DIRS:41 · noiseTier:43 · growthRate:44 · newVines:50 · mainArea:73 · flood:85 · canBlock:106 · gap:116 · mayGrow:122 · centre:133 · at:134 · hitsNeeded:137 · sprout:143 · setBlocked:148 · pickCell:156 · newStrand:167 · spread:183 · step:199 · remove:258 · under:266 · cut:281 · forget:301 · crush:304 · vineCells:312 · blockedRects:320 · blockedShare:325
 
 ## src/water-enemies.js
 
@@ -518,6 +531,21 @@ ENEMY_TYPES:5 · isBossWave:16 · baseBudget:19 · waveBudget:21 · composeWave:
 - 20: nextChapter follows book order and stops at what is built
 - 25: a book is built only when all its wings exist
 - 30: tiers: wing - 1 for existing wings, not yet stored for new ones
+
+## test/conservatory-enemies.test.js
+
+- 23: snapdragon: warns 0.6 s or more, bites along a line, is stuck and open, and never moves
+- 36: ambushers are placed away from the start and doors; a snapdragon beside what it guards
+- 48: puff: drifts harmlessly, pops once when touched or beaten, and its cloud makes throws scatter for about 2 s
+- 72: hedge hog: curls 0.6 s or more, rolls, bounces up to its limit, knocks friends, breaks vines, ends dizzy
+- 92: mantiscript: lies flat with a tell, unfolds 0.6 s or more, strikes, folds, and never creeps into the start or a door
+- 114: perennial: three lives, one attack each, warnings 0.6 s or more, thicker vines each time
+- 132: perennial: cut roots weaken the next life; cutting them all after the third ends it
+- 147: perennial: beatable without touching a root, after one small last bloom
+
+## test/conservatory-sim.test.js
+
+- 217: a step of a room full of vines takes under 0.3 ms on average
 
 ## test/courier-motion.test.js
 
@@ -896,6 +924,21 @@ ENEMY_TYPES:5 · isBossWave:16 · baseBudget:19 · waveBudget:21 · composeWave:
 - 27: tide mask: only dry stone touching water floods, never water or shelves; >= 55% of the dry floor stays dry; same room, same mask
 - 49: tide slows only while flooded, only on flooded tiles: 40% (x0.6), nothing else
 - 59: hull room: planks, rails with 2-3 gaps each, masts as cover, water outside; >= 55% walkable and 3-wide walkways on real story grids, 50 seeds
+
+## test/vines.test.js
+
+- 22: a vine goes sprout, thin, thick, about-to-block (1 s or more), blocking, and k stays 0..1
+- 42: growth is faster with noise, inside the cap; noiseEffect off keeps it steady; vines off grows nothing
+- 51: same seed and same input give the same run
+- 57: cutting: one hit for sprout and thin, two for thick and budding, three for blocking; one hit per pass
+- 74: cutting sweeps the whole step, an orbiting book counts again each lap, and a cut cell rests then regrows
+- 86: a cut cell with something standing on it waits, then regrows, and is never listed twice
+- 97: forget() lets the same source hit again, and crush() flattens what a disc touches
+- 109: later boss lives need one more cut for blocking vines only
+- 117: nothing grows on or near the player, enemies, pickups, doors or kept-clear spots
+- 134: a block is called off if something walks in during the warning, and warns again for a full second
+- 147: hedge walls run straighter; noise steers the night garden
+- 174: never sealed: every cell walkers could reach is still reachable, on every room shape
 
 ## test/water-enemies.test.js
 
