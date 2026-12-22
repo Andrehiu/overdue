@@ -1,0 +1,162 @@
+// The finished rules with the finished art, one real room per book (dev only). One file, two halves: Node builds the page and takes screenshots, the browser half plays.
+//   node scripts/art/fit-preview.mjs                       # writes art-shots/fit/preview.html (single file, gitignored): a page to watch, one room per book
+//   node scripts/art/fit-preview.mjs --shots               # ...and a few key moments per book at 844x390, all books side by side in under a minute. --only=conservatory,horror narrows it
+// The player walks and throws by itself: it keeps its distance, steps out of a warning after REACT seconds, and throws at the nearest thing in sight. Nothing here is part of the game.
+import * as A from '../../src/arena.js';
+import { computeFlowField, lineOfSight } from '../../src/flowfield.js';
+import { Rng, TAU, clamp } from '../../src/util.js';
+import { INK, fillEll } from '../../src/toon.js';
+import { makeCourier, stepCourier, poseOf, courierEvent } from '../../src/courier-motion.js';
+import { drawCourier } from '../../src/courier-art.js';
+import { figure, override } from '../../src/fit/common.js';
+import * as CE from '../../src/conservatory-enemies.js';
+import * as V from '../../src/vines.js';
+import * as CA from '../../src/art/conservatory.js';
+import * as CF from '../../src/fit/conservatory.js';
+
+const IN_BROWSER = typeof window !== 'undefined', CELL = 30, DT = 1 / 60, REACT = 0.45;
+
+// ======================================================================
+// A room: shelves, a player that walks, dodges and throws, the lights
+// ======================================================================
+class Room {
+  constructor(seed, shape, theme, dress = {}) {
+    A.setGrid(...A.gridForAspect(844 / 390, true)); const a = A.generateArena(seed, 4, 4, shape);
+    Object.assign(this, { seed, theme, dress, cols: A.COLS, rows: A.ROWS, W: A.W, H: A.H, solid: a.solid, rects: a.rects, blocked: a.solid, rng: new Rng(seed), t: 0, foes: [], books: [], fields: new Map(), hurt: 9, hits: [], throwT: 0, goalT: 0, move: { x: 0, y: 0 }, hero: makeCourier(), aim: 0, noise: 0.4 });
+    this.player = { x: this.W / 2, y: this.H / 2, r: 11, vx: 0, vy: 0 }; this.start = { x: this.W / 2, y: this.H / 2 }; this.doors = [{ x: 0, y: this.H / 2 }, { x: this.W, y: this.H / 2 }];
+    this.free = (x, y) => x >= 0 && y >= 0 && x < this.W && y < this.H && !this.solid[this.cell(x, y)]; this.open = (x, y) => x >= 0 && y >= 0 && x < this.W && y < this.H && !this.blocked[this.cell(x, y)];
+    this.path = (x0, y0, x1, y1) => { const cx = clamp(x1 / CELL | 0, 0, this.cols - 1), cy = clamp(y1 / CELL | 0, 0, this.rows - 1), key = cy * this.cols + cx; let f = this.fields.get(key); if (!f) { if (this.fields.size > 40) this.fields.clear(); this.fields.set(key, f = computeFlowField(this.blocked, this.cols, this.rows, cx, cy, true)); } const i = this.cell(x0, y0); return f.dirX[i] || f.dirY[i] ? { x: f.dirX[i], y: f.dirY[i] } : null; };
+    this.lamps = [[26, 210], [this.W - 26, 210], [this.W / 2, 26], [this.W / 2, this.H - 26]];
+  }
+  cell(x, y) { return (y / CELL | 0) * this.cols + (x / CELL | 0); }
+  sees(a, b) { return lineOfSight(this.solid, this.cols, this.rows, CELL, a.x, a.y, b.x, b.y); }
+  /** A free spot at least `far` from the player, and at most `near`. */
+  spot(far = 220, r = 16, near = 1e9) { for (let i = 0; i < 600; i++) { const x = this.rng.float(30, this.W - 30), y = this.rng.float(30, this.H - 30), d = Math.hypot(x - this.player.x, y - this.player.y); if (d > far && d < near && [[0, 0], [-r, 0], [r, 0], [0, -r], [0, r]].every(([a, b]) => this.free(x + a, y + b))) return { x, y }; } return { x: 60, y: 60 }; }
+  /** kind of figure, its rule object and what the scene does with it. */
+  add(m, how, hp) { const f = { m, hp, fig: figure(this.foes.length), dead: 9, wince: 9, ...how }; this.foes.push(f); return f; }
+  hit(by) { this.hits.push(by); if (this.hurt < 0.8) return; this.hurt = 0; courierEvent(this.hero, 'hurt', {}, true); }
+  /** targets = [{ x, y, r, take(dmg) }], danger(q) = would a player there be caught, onBook(b, x, y) before a book moves. */
+  play(dt, targets, danger, onBook) {
+    const p = this.player; this.t += dt; this.hurt += dt; this.goalT -= dt; const near = targets.filter((t) => this.sees(p, t)).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0], any = near || targets[0];
+    if (this.goalT <= 0) {
+      this.goalT = 0.2; const d = any ? Math.hypot(any.x - p.x, any.y - p.y) : 0; this.move = { x: 0, y: 0 };
+      if (any && (!near || d > 240)) this.move = this.path(p.x, p.y, any.x, any.y) || this.move;
+      else if (any) { let best = -1e9; for (let k = 0; k < 16; k++) { const x = Math.cos(k / 16 * TAU), y = Math.sin(k / 16 * TAU), q = { x: p.x + x * 60, y: p.y + y * 60 }; if (!this.open(q.x, q.y) || !this.open(p.x + x * 28, p.y + y * 28)) continue; const s = -Math.abs(Math.hypot(any.x - q.x, any.y - q.y) - 170) - Math.hypot(q.x - this.W / 2, q.y - this.H / 2) * 0.1 + (x * p.vx + y * p.vy) * 0.08; if (s > best) { best = s; this.move = { x, y }; } } }
+    }
+    if (danger({ x: p.x, y: p.y, r: p.r })) for (let k = 0; k < 16; k++) { const x = Math.cos(k / 16 * TAU), y = Math.sin(k / 16 * TAU), q = { x: p.x + x * 60, y: p.y + y * 60, r: p.r }; if (this.open(q.x, q.y) && !danger(q)) { this.move = { x, y }; this.goalT = 0.15; break; } }
+    const x0 = p.x, y0 = p.y, nx = clamp(p.x + this.move.x * 200 * dt, 14, this.W - 14), ny = clamp(p.y + this.move.y * 200 * dt, 14, this.H - 14); if (this.open(nx + Math.sign(this.move.x) * 9, p.y)) p.x = nx; if (this.open(p.x, ny + Math.sign(this.move.y) * 9)) p.y = ny; p.vx = (p.x - x0) / dt; p.vy = (p.y - y0) / dt;
+    if (any) this.aim = Math.atan2(any.y - p.y, any.x - p.x);
+    if ((this.throwT -= dt) <= 0 && near && !this.holdFire) { this.throwT = 0.3; const a = this.aim + (this.scatter?.() || 0); this.books.push({ x: p.x, y: p.y, vx: Math.cos(a) * 520, vy: Math.sin(a) * 520, a, t: 0 }); courierEvent(this.hero, 'throw', { aim: a }, true); }
+    for (let i = this.books.length - 1; i >= 0; i--) { const b = this.books[i], x = b.x + b.vx * dt, y = b.y + b.vy * dt; onBook?.(b, x, y); b.x = x; b.y = y; b.t += dt; let gone = b.t > 1.3 || !this.free(x, y) || b.gone; if (!gone) for (const t of targets) if (Math.hypot(t.x - x, t.y - y) <= t.r + 6) { t.take(1, b); gone = true; break; } if (gone) this.books.splice(i, 1); }
+    stepCourier(this.hero, dt, { x: p.x, y: p.y, vx: p.vx, vy: p.vy, aim: this.aim }, true);
+  }
+  env() { return { time: this.t, motion: true, look: this.player }; }
+  drawFigures(ctx, env, which) { for (const f of this.foes) if (f.gone !== true) f[which]?.(ctx, f.fig, env, f); }
+  /** Age the game's own moments and lay them over the fitted figure. */
+  over(f, dt) { f.wince += dt; f.m.flash = f.wince < 0.09; if (f.hp <= 0) { f.dead = f.dead > 8 ? 0 : f.dead + dt; f.m.flash = f.dead < 0.09; override(f.fig, 'defeated', f.dead); f.fig.flash = f.m.flash; if (f.dead > 1.6) f.gone = true; } }
+}
+function radial(col, mid) { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), q = g.createRadialGradient(64, 64, 0, 64, 64, 64); q.addColorStop(0, col); if (mid) q.addColorStop(0.5, mid); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(0, 0, 128, 128); return c; }
+/** Floor, shelves and lamps in the book's colours. */
+function background(R) {
+  const { W, H, theme: T, dress } = R, c = document.createElement('canvas'); c.width = W * 1.5; c.height = H * 1.5; const g = c.getContext('2d'); g.scale(1.5, 1.5); const r = new Rng(R.seed), flag = T.floor.kind === 'flagstone', [h, sat, l0, l1] = flag ? T.floor.stone : [dress.hue ?? 260, 18, 14, 21];
+  for (let y = 0; y < H; y += 30) for (let x = -r.int(0, 60); x < W;) { const w = flag ? r.int(54, 96) : r.int(90, 220); g.fillStyle = `hsl(${h + r.int(-4, 4)} ${sat}% ${(l0 + l1) * 0.15 + r.int(l0, l1) * 0.7}%)`; g.fillRect(x, y, w, 30); g.strokeStyle = 'rgba(0,0,0,0.3)'; g.lineWidth = 1.5; g.strokeRect(x + 0.5, y + 0.5, w, 30); x += w; }
+  dress.floor?.(g, W, H, 3); const S = T.shelf;
+  for (const { x, y, w, h: q } of R.rects) {
+    g.save(); g.shadowColor = 'rgba(0,0,0,0.75)'; g.shadowBlur = 32; g.shadowOffsetX = 10; g.shadowOffsetY = 18; g.fillStyle = S.shadow; g.fillRect(x, y, w, q); g.restore(); g.fillStyle = S.body; g.fillRect(x, y, w, q); g.fillStyle = S.top; g.fillRect(x, y, w, 3); g.fillStyle = S.face; g.fillRect(x, y + q - 7, w, 7); g.fillStyle = S.inside; g.fillRect(x + 3, y + 3, w - 6, q - 10);
+    const hz = w >= q, len = hz ? w : q - 7, across = hz ? q - 10 : w - 6; for (let p = 8; p < len - 10;) { const th = r.int(4, 8), de = across - r.int(0, 5); g.fillStyle = r.pick(T.books); if (hz) g.fillRect(x + p, y + 3 + across - de, th - 1, de); else g.fillRect(x + 3 + across - de, y + p, de, th - 1); p += th; }
+    g.strokeStyle = S.rim; g.lineWidth = 1.5; g.strokeRect(x + 0.75, y + 0.75, w - 1.5, q - 1.5); dress.shelf?.(g, x, y, w, q, 2);
+  }
+  for (const [x, y] of R.lamps) { const L = T.lamp; g.fillStyle = L.brass; g.fillRect(x - 8, y - 19, 16, 8); g.fillRect(x - 12, y - 7, 24, 5); fillEll(g, x, y - 0.5, 9, 2.2, L.bulb); }
+  g.strokeStyle = T.wall; g.lineWidth = 10; g.strokeRect(0, 0, W, H); return c;
+}
+let punch = null, glow = null;
+/** The game's dark layer: numbers copied from render.js (0.8 dark, 170 px lamp pools, 230 px lantern). */
+function lights(ctx, R, boss) {
+  punch ||= radial('rgba(255,255,255,1)', 'rgba(255,255,255,0.55)'); const c = R.lc ||= document.createElement('canvas'); if (c.width !== R.W >> 1) { c.width = R.W >> 1; c.height = R.H >> 1; }
+  const g = c.getContext('2d'), L = (x, y, r, a) => { g.globalAlpha = a; g.drawImage(punch, (x - r) / 2, (y - r) / 2, r, r); }; g.globalCompositeOperation = 'copy'; g.globalAlpha = 0.8; g.fillStyle = 'rgb(6,4,18)'; g.fillRect(0, 0, c.width, c.height); g.globalCompositeOperation = 'destination-out';
+  for (const [x, y] of R.lamps) L(x, y, 170 + Math.sin(R.t * 3 + x) * 4, 0.8); L(R.player.x, R.player.y, 230, 1); if (boss) L(boss.x, boss.y, 160, 0.7);
+  g.globalAlpha = 1; ctx.drawImage(c, 0, 0, R.W, R.H); glow ||= radial(R.theme.lamp.glow); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5; for (const [x, y] of R.lamps) ctx.drawImage(glow, x - 90, y - 90, 180, 180); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+}
+function hero(ctx, R) { const p = R.player; fillEll(ctx, p.x, p.y + 12, 23, 10, 'rgba(0,0,0,0.35)'); ctx.strokeStyle = 'rgba(243,230,200,0.65)'; ctx.lineWidth = 2.5; ctx.stroke(); drawCourier(ctx, p, poseOf(R.hero, R.aim, true), 0, false, 1.3); }
+function book(ctx, b) { ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.t * 14); ctx.fillStyle = INK; ctx.fillRect(-8, -6.5, 16, 13); ctx.fillStyle = '#3fc0b0'; ctx.fillRect(-6.5, -5, 13, 10); ctx.fillStyle = '#eafff8'; ctx.fillRect(-6.5, 2.4, 13, 2); ctx.restore(); }
+
+// ======================================================================
+// The rooms. make(n) = a scene: { R, step(dt), under(ctx, env), figures(ctx, env), tells(ctx, env), hud?, boss? }. shots = [[name, scene number, when(scene)]]
+// ======================================================================
+const BOOKS = {};
+const within = (m, p, d) => Math.hypot(m.x - p.x, m.y - p.y) < d;
+
+BOOKS.conservatory = {
+  name: '5 The Overgrown Conservatory',
+  make(n) {
+    const R = new Room(5 + n, n ? 'pillars' : 'scatter', CA.CONSERVATORY_THEME, { floor: CA.paintFloor, shelf: CA.paintShelf }), v = V.newVines(9 + n, { cols: R.cols, rows: R.rows, cell: CELL, solid: R.solid }, {}), view = CF.vineView(v), art = CA.makeVines({ w: R.W, h: R.H, cell: CELL, cols: R.cols, rows: R.rows, solid: R.solid }), env = { ...R, player: R.player, friends: [] }, clouds = [], sneeze = CE.newSneeze(), sz = {}, P = R.player;
+    R.blocked = v.blocked; R.noise = 0.9; const warm = { player: P, noise: 1, enemies: [] }; for (let i = 0; i < 1500; i++) V.step(v, 1 / 30, warm);
+    const cutBy = (list, a) => { for (const e of list) { if (e.type === 'paths') R.fields.clear(); CF.vineCut(view, e, a); } }, H = { snap: [CE.stepSnapdragon, CF.fitSnap, CA.drawSnap, CA.drawSnapTell], puff: [CE.stepPuff, CF.fitPuff, CA.drawPuff, CA.drawPuffTell], hog: [CE.stepHog, CF.fitHog, CA.drawHog, CA.drawHogTell], mantis: [CE.stepMantis, CF.fitMantis, CA.drawMantis, CA.drawMantisTell] };
+    const put = (kind, m, hp) => R.add(m, { kind, step: H[kind][0], fit: H[kind][1], draw: H[kind][2], tell: H[kind][3] }, hp); let boss = null, fig = null;
+    if (n) { boss = CE.newPerennial(3, R.W / 2, R.H * 0.36, 26, env); fig = figure(); } else { for (let i = 0; i < 3; i++) { const q = R.spot(170, 16, 420); put('snap', CE.newSnapdragon(q.x, q.y), 14); } for (const [k, c, hp] of [['puff', 3, 2], ['hog', 2, 16], ['mantis', 2, 10]]) for (let i = 0; i < c; i++) { const q = R.spot(200); put(k, CE[{ puff: 'newPuff', hog: 'newHog', mantis: 'newMantis' }[k]](q.x, q.y, i), hp); } }
+    const pop = (e) => { CE.addCloud(clouds, e); clouds.at(-1).fig = {}; clouds.at(-1).burst = figure(); };
+    const danger = (q) => R.foes.some(({ kind, m, hp }) => hp > 0 && m.t > REACT && ((kind === 'snap' && m.state === 'warn') || (kind === 'mantis' && m.state === 'unfold') || (kind === 'hog' && m.state === 'curl')) && CE.inLine(m.x, m.y, m.angle, m.reach || 300, m.width || 30, q, 1.2)) || !!(boss?.hazard && (boss.state === 'attack' || boss.t > REACT) && (boss.attack === 'lash' ? CE.inLine(boss.x, boss.y, boss.hazard.angle, 240, 32, q, 1.4) : boss.attack === 'seeds' ? boss.hazard.spots.some((s) => within(s, q, s.r + 5)) : within(boss, q, 330) && Math.abs(((Math.atan2(q.y - boss.y, q.x - boss.x) - boss.hazard.gapAngle) % TAU + TAU * 1.5) % TAU - TAU / 2) > 0.45));
+    return {
+      R, boss, v, clouds, sneeze, step(dt) {
+        R.scatter = () => CE.scatterAngle(sneeze, R.rng); env.friends = R.foes.filter((f) => f.hp > 0 && f.kind !== 'hog' && f.kind !== 'snap').map((f) => ({ id: R.foes.indexOf(f), x: f.m.x, y: f.m.y, r: f.m.r }));
+        const alive = R.foes.filter((f) => f.hp > 0), T = alive.map((f) => ({ x: f.m.x, y: f.m.y, r: f.m.r, take: (d) => { f.hp -= d * f.m.damageMult; f.wince = 0; if (f.hp <= 0 && f.kind === 'puff') for (const e of CE.popPuff(f.m)) if (e.type === 'pop') pop(e); } })); if (boss && !boss.dead) for (const t of CE.perennialTargets(boss)) T.push({ ...t, take: (d) => { boss.wince = 0; if (t.kind === 'root') CE.hurtRoot(boss, t.i, d); else CE.hurtPerennial(boss, d); } });
+        R.play(dt, T, danger, (b, x, y) => cutBy(V.cut(v, b, b.x, b.y, x, y, 6), b.a));
+        cutBy(V.step(v, dt, { player: P, enemies: alive.map((f) => f.m).concat(boss ? [boss, ...boss.roots] : []), doors: R.doors, noise: R.noise, thick: boss?.thick || 0 }), 0);
+        for (const f of R.foes) { if (f.hp > 0) for (const e of f.step(f.m, dt, env)) { if (e.type === 'hit') R.hit(e.by); if (e.type === 'pop') { pop(e); f.hp = 0; } if (e.type === 'crush') cutBy(V.crush(v, e.x, e.y, e.r), f.m.angle); if (e.type === 'knock') { const o = R.foes[e.id].m; if (R.free(o.x + e.dx * 26, o.y + e.dy * 26)) { o.x += e.dx * 26; o.y += e.dy * 26; } } } f.fit(f.m, f.fig, P, env); R.over(f, dt); if (f.kind === 'puff' && f.hp <= 0) f.gone = true; }
+        if (boss) { boss.wince = (boss.wince ?? 9) + dt; for (const e of CE.stepPerennial(boss, dt, env)) if (e.type === 'hit') R.hit(e.by); boss.flash = boss.wince < 0.09; CF.fitPerennial(boss, fig, P); }
+        CE.stepClouds(clouds, sneeze, dt, env); for (const c of clouds) { CF.fitCloud(c, c.fig, P); CF.fitBurst(c, c.burst); } CF.fitVines(v, view, dt, R.noise);
+      },
+      under(ctx, env2) { for (const c of clouds) CA.drawPollen(ctx, c.fig, env2); CA.drawVines(ctx, art, view, env2); },
+      figures(ctx, env2) { if (boss) CA.drawPerennial(ctx, fig, env2); R.drawFigures(ctx, env2, 'draw'); for (const c of clouds) CA.drawPuff(ctx, c.burst, env2); },
+      tells(ctx, env2) { for (const c of clouds) CA.drawPollenTell(ctx, c.fig, env2); CA.drawVinesTell(ctx, art, view, env2); if (boss) CA.drawPerennialTell(ctx, fig, env2); R.drawFigures(ctx, env2, 'tell'); if (sneeze.left > 0) CA.drawSneeze(ctx, CF.fitSneeze(sneeze, P, R.aim, sz), env2); CA.drawVineNoise(ctx, 40, 34, view, env2); },
+    };
+  },
+  shots: [
+    ['snapdragon warns', 0, (s) => s.R.foes.some((f) => f.kind === 'snap' && f.hp > 0 && f.m.state === 'warn' && f.m.k > 0.55)], ['hedge hog warns', 0, (s) => s.R.foes.some((f) => f.kind === 'hog' && f.hp > 0 && f.m.state === 'curl' && f.m.k > 0.55)], ['mantiscript warns', 0, (s) => s.R.foes.some((f) => f.kind === 'mantis' && f.hp > 0 && f.m.state === 'unfold' && f.m.k > 0.6), (s) => { const f = s.R.foes.find((q) => q.kind === 'mantis' && q.hp > 0), p = s.R.player; if (f) for (let k = 0; k < 24; k++) { const x = p.x + Math.cos(k) * 55, y = p.y + Math.sin(k) * 55; if (s.R.free(x, y)) { f.m.x = x; f.m.y = y; break; } } }], ['sneezing in a cloud', 0, (s) => s.sneeze.left > 0 && s.sneeze.left < 1.8 && s.clouds.length],
+    ['lash warning', 1, (s) => s.boss.state === 'warn' && s.boss.attack === 'lash' && s.boss.k > 0.6], ['lash', 1, (s) => s.boss.state === 'attack' && s.boss.attack === 'lash' && s.boss.k > 0.3], ['roots bare', 1, (s) => s.boss.state === 'regrow' && s.boss.t > 1], ['seeds warning', 1, (s) => s.boss.state === 'warn' && s.boss.attack === 'seeds' && s.boss.k > 0.6], ['thorns warning', 1, (s) => s.boss.state === 'warn' && s.boss.attack === 'thorns' && s.boss.k > 0.5], ['thorns', 1, (s) => s.boss.state === 'attack' && s.boss.attack === 'thorns' && s.boss.k > 0.4],
+  ],
+};
+
+// ======================================================================
+// Browser half
+// ======================================================================
+const NAMES = () => Object.keys(BOOKS);
+/** One frame in the game's order: floor, decals, figures, player, dark, tells. */
+function frame(cv, s) {
+  const ctx = cv.getContext('2d'), R = s.R, z = cv.width / R.W, env = R.env(); R.bg ||= background(R); ctx.setTransform(z, 0, 0, z, 0, 0); ctx.globalAlpha = 1; ctx.lineJoin = ctx.lineCap = 'round';
+  ctx.drawImage(R.bg, 0, 0, R.W, R.H); s.under?.(ctx, env); s.figures(ctx, env); for (const b of R.books) book(ctx, b); hero(ctx, R); if (!s.bright) lights(ctx, R, s.boss && !s.boss.dead ? s.boss : null); s.tells(ctx, env);
+}
+if (IN_BROWSER) {
+  /** Play until each moment comes (at most 150 s each room), and return { name: png data url }. */
+  window.__shots = (id) => {
+    const B = BOOKS[id], out = [], cv = document.createElement('canvas'); cv.width = 1688; cv.height = 780; const rooms = {};
+    for (const [name, n, when, set] of B.shots) { let s = rooms[n]?.length ? rooms[n][0] : null; const t0 = performance.now(); for (let go = 0; go < 4; go++) { if (!s || s.R.t > 100) { s = B.make(n, go); rooms[n] = [s]; } set?.(s); let ok = false; for (let i = 0; i < 60 * 70; i++) { s.step(DT); if (when(s)) { ok = true; break; } } if (ok) { frame(cv, s); out.push([name, cv.toDataURL('image/png'), s.R.t]); break; } s = null; if (performance.now() - t0 > 20000) break; } if (out.at(-1)?.[0] !== name) out.push([name, null, 0]); }
+    return out;
+  };
+  if (location.hash !== '#shots') {
+    const live = []; for (const id of NAMES()) for (const n of BOOKS[id].rooms || [0, 1]) { const h = document.createElement('h2'), cv = document.createElement('canvas'); h.textContent = `${BOOKS[id].name}${n ? ', the boss' : ''}`; cv.width = 1688; cv.height = 780; document.body.append(h, cv); live.push({ cv, id, n, s: null }); }
+    let last = 0; const tick = (now) => { const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now; for (const l of live) { const b = l.cv.getBoundingClientRect(); if (b.bottom < 0 || b.top > innerHeight) continue; l.s ||= BOOKS[l.id].make(l.n); for (let t = dt; t > 0; t -= DT) l.s.step(Math.min(t, DT)); if (l.s.R.t > 120) l.s = null; else frame(l.cv, l.s); } requestAnimationFrame(tick); }; requestAnimationFrame(tick);
+  }
+}
+
+// ======================================================================
+// Node half
+// ======================================================================
+const html = (js) => `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Books fit preview</title><style>body{margin:0;padding:16px;background:#14121a;color:#eee;font:16px/1.4 system-ui,sans-serif}canvas{display:block;width:844px;max-width:100%;height:auto;border-radius:8px}h2{font-size:18px;margin:20px 0 8px}</style><body><p>The real rules with the real art. The player walks and throws by itself.</p><script>${js}</script>`;
+async function shots(out, join, writeFile) {
+  const { chromium } = await import('playwright'), only = process.argv.find((a) => a.startsWith('--only='))?.slice(7).split(','), b = await chromium.launch(), ids = NAMES().filter((n) => !only || only.includes(n)), missing = [];
+  const one = async (id) => {
+    const p = await b.newPage({ viewport: { width: 1688, height: 900 } }), errs = []; p.on('pageerror', (e) => errs.push(e.message)); await p.goto(`file://${join(out, 'preview.html')}#shots`); const list = await p.evaluate((i) => window.__shots(i), id).catch((e) => { throw new Error(`${id}: ${e.message}`); }); if (errs.length) throw new Error(`${id}: ${errs[0]}`);
+    for (const [name, url] of list) if (url) await writeFile(join(out, `${id}-${name.replace(/\W+/g, '-')}.png`), Buffer.from(url.split(',')[1], 'base64')); else missing.push(`${id}: ${name}`);
+    // one sheet per book, two moments across, to look at in one go
+    await p.setContent(`<style>body{margin:0;background:#000;color:#fff;font:600 15px system-ui;display:grid;grid-template-columns:1fr 1fr;gap:6px;width:1688px}figure{margin:0}img{width:100%;display:block}figcaption{padding:3px 6px}</style>${list.filter((q) => q[1]).map(([n, u]) => `<figure><img src="${u}"><figcaption>${id}: ${n}</figcaption></figure>`).join('')}`); await p.screenshot({ path: join(out, `sheet-${id}.png`), fullPage: true }); await p.close();
+  };
+  await Promise.all([0, 1, 2, 3].map(async () => { while (ids.length) await one(ids.shift()); })); await b.close(); if (missing.length) console.log('never came up:', missing.join(' · '));
+}
+async function node() {
+  const { build } = await import('esbuild'), { mkdir, writeFile } = await import('node:fs/promises'), { fileURLToPath } = await import('node:url'), { join, resolve } = await import('node:path');
+  const self = fileURLToPath(import.meta.url), out = join(resolve(self, '../../..'), 'art-shots/fit'), t = Date.now(); await mkdir(out, { recursive: true });
+  const js = (await build({ entryPoints: [self], bundle: true, format: 'iife', minify: true, write: false, target: 'es2021', logLevel: 'error', external: ['esbuild', 'playwright', 'node:*'], define: { 'import.meta.url': '""' } })).outputFiles[0].text.replace(/<\/script/g, '<\\/script');
+  await writeFile(join(out, 'preview.html'), html(js)); if (process.argv.includes('--shots')) await shots(out, join, writeFile); console.log(`wrote ${out} in ${((Date.now() - t) / 1000).toFixed(0)} s`);
+}
+if (!IN_BROWSER) node().catch((err) => { console.error(err); process.exit(1); });

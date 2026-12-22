@@ -5,21 +5,23 @@
 //   e   = { x, y, r, state, t, k, facing, flash, prev, seed }   x, y = hitbox centre in world px · r = hitbox radius (art scales with it)
 //         state = one of the lists below (unknown -> the first one) · t = seconds since the state began · k = 0..1 progress of a timed state (left out: a default length is used)
 //         facing = angle in radians · flash = true while the white hit flash shows · prev = the state before this one, seed = any number (both optional)
-//   env = { time, motion, look }   time = game seconds · motion = false for reduced motion · look = { x, y } the pupils follow (optional, default: along facing)
+//   env = { time, motion, look }   time = game seconds · motion = false for reduced motion · look = { x, y } the player: the pupils follow it, and every danger area leaves a clear window of 27 px round it (optional)
+// A red shape is where the MIDDLE of the player gets hit, so the inputs include the player's own size (src/fit/conservatory.js works them out from the rules). The blow lands exactly when a warning reaches k = 1:
+// the jaws, blades, cane and spikes shoot out in the last tenth of it.
 // The art never moves a hitbox and never reads or changes game state. It only writes e._dir (which way the figure is flipped). Reaches and radii are inputs, in world px.
 //
 // | draw                  | default r | size at that r      | states, and what the game must supply
 // | drawPerennial         | 46        | 200 x 145, ground at y + 62 | PERENNIAL_STATES: idle bud bloom(k) warnPetals(k) petals warnLash(k) lash(k) warnRoots(k) roots(k) hit wilt(k) regrow(k) exposed defeated(k)
 // |                       |           |                     |   e.life = 1..3 changes the whole flower; in 'regrow' and 'bud' it is the life that is coming. The hips at the foot = lives left (e.pips = false hides them)
-// |                       |           |                     |   petals: e.n directions (8) from angle e.spin, e.range (300). Shots: drawPetalShot(ctx, { x, y, a, life, t, r }, env) and drawPetalShotTell
-// |                       |           |                     |   lash: e.lanes = [angle...] (default facing), e.range (300), e.half = half width (20) · roots: e.targets = [{ x, y, r }]
+// |                       |           |                     |   petals: e.ring = { r, half, from, to, gap, gapHalf } a ring of thorny petals that grows from radius `from` to `to`, half px to each side of r, open for gapHalf to each side of angle `gap`
+// |                       |           |                     |   lash: e.lanes = [angle...] (default facing), e.range (300), e.half = half width (20), both ends round · roots: e.targets = [{ x, y, r }]
 // |                       |           |                     |   exposed: e.roots = [{ x, y, cut, flash }], or perennialRoots(e) for the three default places. A root ball is about 22 px in radius
-// | drawSnap              | 15        | 50 x 50 + the neck  | SNAP_STATES: idle warn(k) bite(k) stuck hit defeated. e.reach (120) along facing, e.half (15). snapHeadAt(e, env) = where the head is now: hit-test it
+// | drawSnap              | 15        | 50 x 50 + the neck  | SNAP_STATES: idle warn(k) bite(k) stuck hit defeated. e.reach (120) along facing, e.half (15): a lane with round ends. snapHeadAt(e, env) = where the head is now: hit-test it
 // | drawPuff              | 13        | 40 x 40             | PUFF_STATES: idle warn(k) cloud hit defeated. e.cloudR (70) = the ring in the warning. 'cloud' is only the 0.3 s burst; the cloud itself is drawPollen
 // | drawPollen            | -         | c.r (70)            | (ctx, c = { x, y, r, t, k: age 0..1 }, env) on the floor, before pages, vines and figures; drawPollenTell after the lights: only the rim
 // | drawSneeze            | -         | 80 x 110            | (ctx, { x, y, aim, spread, t, k }, env) over the player while they sneeze, after the lights
-// | drawHog               | 15        | 50 x 42             | HOG_STATES: walk curl(k) roll dizzy hit defeated. e.range (170) = first straight leg of the roll, e.spin = turn of the ball in radians (optional)
-// | drawMantis            | 14        | 60 x 60             | MANTIS_STATES: hidden unfold(k) idle strike(k) hit defeated. e.range (62) and e.arc (0.75 half angle) along facing
+// | drawHog               | 15        | 50 x 42             | HOG_STATES: walk curl(k) roll dizzy hit defeated. e.range (170) = first straight leg of the roll, e.half (17), e.spin = turn of the ball in radians (optional)
+// | drawMantis            | 14        | 60 x 60             | MANTIS_STATES: hidden unfold(k) idle strike(k) hit defeated. e.range (62) and e.half (20) along facing: a lane with round ends. e.twitch 0..1 opens the eyes of the page (left out: every 2.6 s)
 //
 // VINES   v = makeVines({ w, h, cell, cols, rows, solid })   once per room; solid[i] = 1 for a shelf cell, row-major like arena.solid
 //   s = { step, k, noise, cuts }   step[i] = 0 clear, 1 sprout, 2 thin, 3 thick, 4 blocking · k[i] = 0..1 progress to the next step (a thick vine warns from k = CLOSING, 0.5) · noise = 0..1
@@ -33,9 +35,10 @@
 //   drawCover / drawSpine(ctx, x, y, w, h)   drawChapter(ctx, i 0..4, x, y, w, h)   registerArt('conservatory', CONSERVATORY_ART) hands them to src/art/shelf.js
 //
 // COST (drawImage per frame, body + tell; the limits are asserted in test/art-conservatory.test.js). Every sprite is drawn once, on first use, and kept.
-//   | The Perennial     15 on average, 35 at most   115 sprites with all three lives and white flashes, 11.7 MB (one life: 5.8 MB)
+//   | The Perennial     15 on average, 35 at most (48 with the thorn ring)   115 sprites with all three lives and white flashes, 11.7 MB (one life: 5.8 MB)
 //   | Snapdragon / Puff / Hog / Mantiscript         14 / 12 / 14 / 13 at most, 4 to 5 on average · 35 / 14 / 31 / 49 sprites, 3.7 / 1.1 / 1.8 / 6.5 MB
-//   | vines, whole room 2 room sheets + 36 at most  15 sprites and the two sheets, 20 MB (17 MB of it the sheets, once per room). A changed cell repaints itself and its 8 neighbours;
+//   | vines, whole room 1 per tile and sheet + 36   15 sprites and the two sheets (17 MB at 1.5 px per px, 22 MB at an iPhone's 1.72, once per room), in tiles of 6 x 6 cells made at the canvas's own scale: copied 1:1, and
+//   |                                               only where something grows. A changed cell repaints itself and its 8 neighbours, at most 4 grown cells a frame;
 //   |                                               a closing cell adds 1, plus 1 for each side on the border of its patch
 //   | pollen, sneeze, petal shots 10 sprites, 0.3 MB · cover + spine 3.3 MB · five chapter pictures 6.2 MB (built only when shown)
 
@@ -119,13 +122,18 @@ function stars(ctx, x, y, r, env, t, s = 1) { for (let i = 0; i < 3; i++) { cons
 /** White corner marks round something to hit now. */
 function marks(ctx, x, y, w, h, env, t, s = 1) { const o = env.motion ? 2.5 + 2.5 * Math.sin(t * 7) : 2; for (let i = 0; i < 4; i++) { const u = i % 2 ? 1 : -1, v = i > 1 ? 1 : -1; ctx.save(); ctx.translate(x + u * (w + o), y + v * (h + o)); ctx.scale(-u * s, -v * s); put(ctx, markSpr()); ctx.restore(); } }
 function warnMark(ctx, x, y, env, t, s = 1) { put(ctx, bang(), x, y, s * (env.motion ? 1.05 + 0.5 * Math.exp(-t * 9) : 1.05)); }
+/** Danger areas leave a clear round window over env.look (the player), so whoever stands in one is never tinted or lined over. */
+const CLEAR = 27;
+function spare(ctx, env, fn) { const p = env.look; if (!p) { fn(); return; } ctx.save(); ctx.beginPath(); ctx.rect(p.x - 3000, p.y - 3000, 6000, 6000); ctx.moveTo(p.x + CLEAR, p.y); ctx.arc(p.x, p.y, CLEAR, 0, TAU); ctx.clip('evenodd'); fn(); ctx.restore(); }
 /** A danger area: faint, with a stronger part that grows to full as the blow comes. path(k) adds the shape at size k. */
 function area(ctx, path, k) {
   ctx.fillStyle = 'rgba(255,77,94,0.17)'; ctx.beginPath(); path(1); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.stroke(); ctx.strokeStyle = SIGN.danger; ctx.lineWidth = 2.6; ctx.stroke();
   if (k > 0.02) { ctx.fillStyle = 'rgba(255,77,94,0.34)'; ctx.beginPath(); path(k); ctx.fill(); }
 }
-/** A lane from (x, y) along a, R long and w to each side, filling as k goes to 1. */
-function lane(ctx, x, y, a, R, w, k, from = 0) { at(ctx, x, y, a, 1, 1, () => area(ctx, (q) => ctx.roundRect(from, -w, Math.max(1, (R - from) * q), w * 2, Math.min(w, (R - from) * q / 2)), k)); }
+/** Everything within w of the line from (x, y) along a, R long, filling as k goes to 1. */
+function lane(ctx, x, y, a, R, w, k) { at(ctx, x, y, a, 1, 1, () => area(ctx, (q) => ctx.roundRect(-w, -w, R * q + w * 2, w * 2, w), k)); }
+/** The last tenth of a warning, 0..1: whatever strikes shoots out in it, so it arrives on the hit. */
+const LEAD = 0.9, shoot = (k) => clamp01((k - LEAD) / (1 - LEAD));
 /** How strongly a figure is drawn again over the dark layer. On a lit figure this repeats the same pixels, so nothing changes there. */
 export const DIM_LIFT = 0.42;
 
@@ -167,15 +175,15 @@ export function snapHeadAt(e, env = { time: 0, motion: false }) {
   const rest = [c * 7 * k, (-17 + n * 4) * k], full = [c * (R - 14 * k), n * (R - 14 * k)];
   let [x, y] = rest;
   if (s === 'idle' && m) { x += Math.sin(env.time * 2.1 + (e.seed || 0)) * 2.4 * k; y += Math.sin(env.time * 4.2) * 1.2 * k; if (e.prev === 'stuck' || e.prev === 'bite') { const q = 1 - clamp01(t / 0.2); x = mix(x, full[0], q); y = mix(y, full[1], q); } }
-  if (s === 'warn') { const q = 0.55 + 0.45 * progress(e, 0.6), j = m ? Math.sin(t * 46) * 1.2 * k : 0; x = (-c * 15 * q + j) * k; y = (-20 - n * 9 * q) * k; }
-  if (s === 'bite') { const q = 1 - (1 - progress(e, 0.18)) ** 2; x = mix(rest[0], full[0], q); y = mix(rest[1], full[1], q); }
+  if (s === 'warn') { const q = 0.55 + 0.45 * progress(e, 0.6), j = m ? Math.sin(t * 46) * 1.2 * k : 0; const u = shoot(progress(e, 0.6)); x = mix((-c * 15 * q + j) * k, full[0], u); y = mix((-20 - n * 9 * q) * k, full[1], u); }
+  if (s === 'bite') [x, y] = full;
   if (s === 'stuck') { x = full[0] + (m ? Math.sin(t * 16) * 1.6 * c * k : 0); y = full[1] + (m ? Math.sin(t * 16) * 1.6 * n : 0); }
   if (s === 'hit') { const q = m ? 1 + 0.6 * Math.exp(-t * 8) : 1; x -= c * 11 * q * k; y += 3 * k; }
   if (s === 'defeated') { const q = ease(progress(e, 0.5)), d = c < 0 ? -1 : 1; x = mix(rest[0], d * 24 * k, q); y = mix(rest[1], 12 * k, q); }
   return { x: e.x + x, y: e.y + y };
 }
 const snapFace = { idle: 'shut', warn: 'gape', bite: 'gape', stuck: 'daze', hit: 'wince', defeated: 'dead' };
-function snapFaceOf(e, s) { return s === 'bite' && progress(e, 0.18) > 0.8 ? 'chomp' : snapFace[s]; }
+function snapFaceOf(e, s) { return s === 'bite' && progress(e, 0.18) > 0.3 ? 'chomp' : snapFace[s]; }
 function snapPupil(ctx, e, env, f, a) {
   if (f === 'daze' || f === 'dead' || f === 'wince') return;
   const v = lookAt(e, env) - a, fl = Math.cos(a) < 0 ? -1 : 1, hot = f !== 'shut'; put(ctx, pupilSprite(4.8, hot ? '#e01838' : INK), SNAP_EYE[0] + Math.cos(v) * 1.7, SNAP_EYE[1] + 0.6 + Math.sin(v) * fl * 1.7);
@@ -193,10 +201,10 @@ export function drawSnap(ctx, e, env) {
 }
 export function drawSnapTell(ctx, e, env) {
   const s = stateOf(e, SNAP_STATES), k = (e.r || 15) / 15, t = e.t || 0, h = snapHeadAt(e, env), a = snapTurn(e, s), f = snapFaceOf(e, s), R = e.reach ?? 120;
-  if (s === 'warn') lane(ctx, e.x, e.y, a, R, (e.half ?? 15 * k), progress(e, 0.6), 14 * k);
+  if (s === 'warn') spare(ctx, env, () => { lane(ctx, e.x, e.y, a, R, (e.half ?? 15 * k), progress(e, 0.6)); for (let i = 0, n = Math.max(1, Math.floor(R / 48)); i < n; i++) at(ctx, e.x + Math.cos(a) * (34 * k + i * 40), e.y + Math.sin(a) * (34 * k + i * 40), a, 1, 1, () => put(ctx, chev(), 0, 0, 0.8)); });
   if (e.flash) return;
   ctx.save(); ctx.translate(h.x, h.y); ctx.scale(k, k); const b = turnTo(ctx, a); ctx.globalAlpha = s === 'defeated' ? 0.2 : DIM_LIFT; put(ctx, snapHead(f, b)); ctx.globalAlpha = 1; if (s !== 'defeated') { put(ctx, snapGlow(f)); snapPupil(ctx, e, env, f, a); } ctx.restore();
-  if (s === 'warn') { for (let i = 0, n = Math.max(1, Math.floor(R / 48)); i < n; i++) at(ctx, e.x + Math.cos(a) * (34 * k + i * 40), e.y + Math.sin(a) * (34 * k + i * 40), a, 1, 1, () => put(ctx, chev(), 0, 0, 0.8)); warnMark(ctx, e.x - Math.cos(a) * 12 * k, e.y - 56 * k, env, t, k); }
+  if (s === 'warn') warnMark(ctx, e.x - Math.cos(a) * 12 * k, e.y - 56 * k, env, t, k);
   if (s === 'stuck') { stars(ctx, h.x, h.y - 26 * k, 14 * k, env, t); marks(ctx, h.x + Math.cos(a) * 6 * k, h.y - 2 * k, 27 * k, 24 * k, env, t); }
 }
 
@@ -231,7 +239,7 @@ function puffPupils(ctx, e, env, x, y, z) { const v = lookAt(e, env); for (const
 /** e.cloudR = radius of the cloud it will leave (default 70): the ring in the warning. */
 export function drawPuffTell(ctx, e, env) {
   const s = stateOf(e, PUFF_STATES), k = (e.r || 13) / 13, t = e.t || 0, m = env.motion, T = env.time + (e.seed || 0), q = progress(e, 0.8), R = e.cloudR ?? 70;
-  if (s === 'warn') at(ctx, e.x, e.y, 0, 1, 1, () => area(ctx, (u) => ctx.ellipse(0, 0, R * u, R * u, 0, 0, TAU), q));
+  if (s === 'warn') spare(ctx, env, () => at(ctx, e.x, e.y, 0, 1, 1, () => area(ctx, (u) => ctx.ellipse(0, 0, R * u, R * u, 0, 0, TAU), q)));
   if (e.flash || s === 'cloud' || s === 'defeated') return;
   const w = s === 'warn', z = k * (w ? 1.08 + 0.3 * q : s === 'hit' ? 0.92 : 1), y = e.y + (w ? -2 : m ? Math.sin(T * 1.8) * 3.4 - 3 : -3) * k, x = e.x + (w && m ? Math.sin(t * 50) * 1.6 * q : 0);
   ctx.globalAlpha = w ? 0.8 : DIM_LIFT; put(ctx, puffFace(w ? 'full' : s === 'hit' ? 'hit' : 'calm'), x, y, z); ctx.globalAlpha = 1;
@@ -243,15 +251,15 @@ const dustBlob = (i) => part(`cp|dust|${i}`, [-32, -32, 32, 32], (g) => {   // s
   for (let j = 0; j < 9; j++) { const a = j * 2.4 + i, r = 5 + j * 2.4; fillEll(g, Math.cos(a) * r, Math.sin(a) * r, 1.5, 1.5, 'rgba(255,236,190,0.9)'); }
 }, 1);
 const curlSpr = () => spr('cp|curl', 13, (g) => { for (const [c, w] of [[INK, 5.6], [SIGN.dust, 2.8]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(0, 0, 8, Math.PI * 1.1, Math.PI * 1.95); g.stroke(); } });
-const cloudOf = (c, env) => { const k = clamp01(c.k || 0), pop = env.motion ? clamp01((c.t ?? 9) / 0.25) : 1; return [k, (c.r || 70) * (0.4 + 0.6 * ease(pop)), k > 0.75 ? (1 - k) * 4 : 1]; };
+const cloudOf = (c, env) => { const k = clamp01(c.k || 0), pop = env.motion ? clamp01((c.t ?? 9) / 0.25) : 1; return [k, (c.r || 70) * (0.4 + 0.6 * ease(pop)), k > 0.75 ? 0.3 + (1 - k) * 2.8 : 1]; };   // it works until its last moment, so it never fades out completely
 /** The cloud on the floor. c = { x, y, r, t, k: age 0..1 }. Draw it before pages, pickups, enemies and vines, so it never hides one. */
 export function drawPollen(ctx, c, env) {
   const [k, R, al] = cloudOf(c, env); if (k >= 1) return; const T = env.motion ? env.time : 0, n = 7;
   for (let i = 0; i <= n; i++) { const a = i / n * TAU + T * 0.25, d = i === n ? 0 : R * 0.56; ctx.globalAlpha = 0.62 * al; put(ctx, dustBlob(i % 3), c.x + Math.cos(a) * d, c.y + Math.sin(a) * d, R / 62 * (1 + 0.06 * Math.sin(T * 2 + i))); } ctx.globalAlpha = 1;
 }
-/** Only the rim over the dark: small curls on the edge, open in the middle. */
+/** Only the rim over the dark: small curls on the edge, open in the middle. At full size at once: the whole cloud works from the first moment. */
 export function drawPollenTell(ctx, c, env) {
-  const [k, R, al] = cloudOf(c, env); if (k >= 1) return; const T = env.motion ? env.time : 0, n = 10;
+  const [k, , al] = cloudOf(c, env), R = c.r || 70; if (k >= 1) return; const T = env.motion ? env.time : 0, n = 10;
   for (let i = 0; i < n; i++) { const a = i / n * TAU + T * 0.25; ctx.globalAlpha = 0.8 * al; at(ctx, c.x + Math.cos(a) * R, c.y + Math.sin(a) * R, a + Math.PI / 2, 1, 1, () => put(ctx, curlSpr())); } ctx.globalAlpha = 1;
 }
 const sneezeSpr = () => part('cp|achoo', [-40, -21, 40, 21], (g) => {
@@ -312,7 +320,7 @@ function hogPupil(ctx, e, env, d) { const v = lookAt(e, env); put(ctx, pupilSpri
 /** e.range = how far the straight first leg of the roll goes (default 170); the game draws no bounce, only this leg. */
 export function drawHogTell(ctx, e, env) {
   const s = stateOf(e, HOG_STATES), k = (e.r || 15) / 15, d = dirOf(e), t = e.t || 0, m = env.motion, T = env.time + (e.seed || 0), a = e.facing || 0, q = progress(e, 0.6), R = e.range ?? 170;
-  if (s === 'curl') { lane(ctx, e.x, e.y, a, R, (e.r || 15) + 2, q, 24 * k); for (let i = 0, n = Math.floor(R / 48); i < n; i++) at(ctx, e.x + Math.cos(a) * (44 * k + i * 42), e.y + Math.sin(a) * (44 * k + i * 42), a, 1, 1, () => put(ctx, chev(), 0, 0, 0.8)); warnMark(ctx, e.x, e.y - 42 * k, env, t, k); }
+  if (s === 'curl') { spare(ctx, env, () => { lane(ctx, e.x, e.y, a, R, e.half ?? (e.r || 15) + 2, q); for (let i = 0, n = Math.min(9, Math.floor(R / 48)), u = Math.max(42, (R - 44 * k) / 9); i < n; i++) at(ctx, e.x + Math.cos(a) * (44 * k + i * u), e.y + Math.sin(a) * (44 * k + i * u), a, 1, 1, () => put(ctx, chev(), 0, 0, 0.8)); }); warnMark(ctx, e.x, e.y - 42 * k, env, t, k); }
   if (e.flash || s === 'defeated' || s === 'hit') return;
   if (s === 'roll' || (s === 'curl' && q > 0.45)) {
     const spin = e.spin ?? (m ? (s === 'roll' ? t * 14 : ease((q - 0.45) / 0.55) * 7) * d : 0.4); ctx.globalAlpha = 0.55; at(ctx, e.x, e.y, spin, k, k, () => put(ctx, hogBall())); ctx.globalAlpha = 1;
@@ -357,8 +365,8 @@ const mWreck = () => spr('cm|wreck', 28, (g) => { g.save(); g.translate(-9, 9); 
 function mantisPose(e, env) {
   const s = stateOf(e, MANTIS_STATES), t = e.t || 0, m = env.motion, k = progress(e, s === 'unfold' ? 0.7 : 0.22), w = m ? Math.sin(env.time * 2 + (e.seed || 0)) : 0;
   const o = { s, up: 1, arms: 1, open: 0, reach: 0, face: 'calm', y: w * 1.2, lean: 0, aF: -0.12 + w * 0.05, aB: -0.42 - w * 0.05 };
-  if (s === 'unfold') { o.arms = ease(clamp01(k / 0.4)); o.up = ease(clamp01((k - 0.35) / 0.55)); o.open = k < 0.55 ? 1 : 0; o.aF = mix(-0.5, -0.1, o.up); o.aB = mix(-2.4, -2.7, o.up); o.open = 1; o.face = 'mad'; o.y = m ? Math.sin(t * 46) * 0.8 : 0; }
-  if (s === 'strike') { const q = m ? Math.sin(Math.min(1, k * 1.6) * Math.PI / 2) : 1; o.open = 1; o.reach = q; o.face = 'mad'; o.lean = 0.3 * q; o.aF = 0.16; o.aB = -0.14; }
+  if (s === 'unfold') { o.arms = ease(clamp01(k / 0.4)); o.up = ease(clamp01((k - 0.35) / 0.55)); o.open = k < 0.55 ? 1 : 0; o.aF = mix(-0.5, -0.1, o.up); o.aB = mix(-2.4, -2.7, o.up); o.open = 1; o.face = 'mad'; o.y = m ? Math.sin(t * 46) * 0.8 : 0; const q = shoot(k); if (q) { o.reach = q; o.lean = 0.3 * q; o.aF = mix(o.aF, 0.16, q); o.aB = mix(o.aB, -0.14, q); } }
+  if (s === 'strike') { o.open = 1; o.reach = 1; o.face = 'mad'; o.lean = 0.3; o.aF = 0.16; o.aB = -0.14; }
   if (s === 'hit') { o.face = 'hit'; o.lean = -0.3; o.aF = 0.5; o.aB = -2.8; o.open = 1; }
   return o;
 }
@@ -375,17 +383,17 @@ export function drawMantis(ctx, e, env) {
   });
 }
 function mantisPupils(ctx, e, env, d, o) { if (o.face === 'hit') return; const v = lookAt(e, env); for (const [x, y] of M_EYES) put(ctx, pupilSprite(4.8, o.face === 'mad' ? '#e01838' : INK), 5 + x + Math.cos(v) * d * 1.7, -18 * o.up + 2 + y + 0.5 + Math.sin(v) * 1.7); }
-/** e.range = reach of the strike (default 62), e.arc = half angle (default 0.75). Hidden: two eyes blink open on the page every 2.6 s (always half open with motion off). */
+/** e.range = reach of the strike (default 62), e.half = half its width (default 20). Hidden: two eyes blink open on the page with e.twitch, or every 2.6 s (always half open with motion off). */
 export function drawMantisTell(ctx, e, env) {
-  const k = (e.r || 14) / 14, d = dirOf(e), o = mantisPose(e, env), t = e.t || 0, a = e.facing || 0, R = e.range ?? 62 * k, A = e.arc ?? 0.75, m = env.motion;
+  const k = (e.r || 14) / 14, d = dirOf(e), o = mantisPose(e, env), t = e.t || 0, a = e.facing || 0, R = e.range ?? 62 * k, w = e.half ?? 20 * k, A = Math.asin(Math.min(1, w / (R + w))), m = env.motion;
   if (o.s === 'hidden') {
-    const u = m ? (env.time + (e.seed || 0)) % 2.6 : 0, op = m ? clamp01(1 - Math.abs(u - 0.4) / 0.4 + 0.25) : 0.55;
+    const u = m ? (env.time + (e.seed || 0)) % 2.6 : 0, op = !m ? 0.55 : e.twitch !== undefined ? clamp01(Math.sin(e.twitch * Math.PI) * 1.5) : clamp01(1 - Math.abs(u - 0.4) / 0.4 + 0.25);
     ctx.globalAlpha = 0.3; at(ctx, e.x, e.y + 6 * k, 0, d * k, k, () => put(ctx, mPage(d))); ctx.globalAlpha = 1;
     if (op > 0.05) for (const q of [-4.6, 4.6]) at(ctx, e.x + q * k, e.y + 4 * k, 0, k, k * op, () => { eyeWhite(ctx, 0, 0, 3.4); fillEll(ctx, 0.6 * d, 0.4, 1.6, 2, '#e01838'); }); return;
   }
-  if (o.s === 'unfold' || o.s === 'strike') at(ctx, e.x, e.y, a, 1, 1, () => {
-    if (o.s === 'unfold') return area(ctx, (q) => { ctx.moveTo(0, 0); ctx.arc(0, 0, R * q, -A, A); ctx.closePath(); }, progress(e, 0.7));
-    const q = progress(e, 0.22); ctx.globalAlpha = 1 - q * 0.5; ctx.lineCap = 'round'; for (const [r, w, c] of [[R, 11, INK], [R, 6, SIGN.danger], [R * 0.84, 3, SIGN.dust]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.arc(0, 0, r, -A, m ? mix(-A, A, clamp01(q * 1.7 + 0.15)) : A); ctx.stroke(); }
+  if (o.s === 'unfold') spare(ctx, env, () => { lane(ctx, e.x, e.y, a, R, w, progress(e, 0.7)); at(ctx, e.x, e.y, a, 1, 1, () => { for (let i = 0; i < 2; i++) put(ctx, chev(), R * (0.55 + i * 0.4), 0, 0.8); }); });
+  if (o.s === 'strike') at(ctx, e.x, e.y, a, 1, 1, () => {
+    const q = progress(e, 0.22); ctx.globalAlpha = 1 - q * 0.5; ctx.lineCap = 'round'; for (const [r, l, c] of [[R + w * 0.8, 11, INK], [R + w * 0.8, 6, SIGN.danger], [R * 0.9, 3, SIGN.dust]]) { ctx.strokeStyle = c; ctx.lineWidth = l; ctx.beginPath(); ctx.arc(0, 0, r, -A, m ? mix(-A, A, clamp01(q * 1.7 + 0.15)) : A); ctx.stroke(); }
   });
   if (e.flash || o.s === 'defeated') return;
   at(ctx, e.x, e.y + o.y * k, 0, d * k, k, () => {
@@ -527,6 +535,8 @@ function flower(ctx, e, env, o, fl, tell) {   // origin at the middle of the flo
   const z = Math.min(1, o.R[2]); put(ctx, roseFace(o.face, o.life), 0, 0, z, fl); if (!fl && !tell) rosePupils(ctx, e, env, o, z);
 }
 function rosePupils(ctx, e, env, o, z = 1) { if (!['calm', 'grin', 'roar'].includes(o.face)) return; const v = lookAt(e, env) - o.tilt; for (const [x, y] of R_EYES) put(ctx, pupilSprite(6, o.face === 'calm' && o.life < 3 ? INK : '#d8102e'), (x + Math.cos(v) * 2.2) * z, (y + 0.6 + Math.sin(v) * 2.2) * z, z); }
+/** How far the floor spikes are out: they break through at the very end of the warning. */
+const spikeUp = (o, m) => (o.s === 'warnRoots' ? shoot(o.k) * 0.85 : o.s === 'roots' ? (m ? 0.85 + 0.2 * Math.sin(o.k * Math.PI) : 1) : 0);
 export function drawPerennial(ctx, e, env) {
   const s = (e.r || 46) / 46, o = rosePose(e, env), fl = !!e.flash, t = e.t || 0, m = env.motion, gy = e.y + GROUND * s;
   if (o.s === 'defeated') {
@@ -540,25 +550,38 @@ export function drawPerennial(ctx, e, env) {
   for (const d of [-1, 1]) at(ctx, e.x, gy - 6 * s, sw * d, s, s * low, () => put(ctx, runners(d), 0, 0, 1, fl));
   put(ctx, mound(o.s === 'exposed' ? 1 : 0), e.x, gy + 2 * s, s, fl);
   if (o.s === 'exposed') for (const r of perennialRoots(e)) { rootArm(ctx, e.x, gy, r, s, fl || r.flash); put(ctx, rootBulb(r.cut ? 1 : 0), r.x, r.y, s * (m && !r.cut ? 1 + 0.06 * Math.sin(t * 7) : 1), fl || !!r.flash); }
-  if (o.s === 'warnLash') coil(ctx, e, o, s);
+  const out = o.s === 'lash' ? 1 : o.s === 'warnLash' ? shoot(o.k) : 0; if (o.s === 'warnLash' && !out) coil(ctx, e, o, s);
   // the stem leans to wherever the flower is
   const fx = o.x + o.shake, fy = o.y; if (o.stem > 0.03) { ctx.save(); ctx.translate(e.x, gy); ctx.scale(s, s); ctx.transform(1, 0, -fx / GROUND * 0.9, 1, 0, 0); const h = clamp01((GROUND - fy) / GROUND); ctx.scale(1, Math.max(0.12, h)); put(ctx, roseStem(o.dry > 0.6 ? 1 : 0), 0, -64, 1, fl); ctx.restore(); }
   at(ctx, e.x + fx * s, e.y + fy * s, o.tilt, s, s, () => flower(ctx, e, env, o, fl));
-  if (o.s === 'lash') { const q = m ? clamp01(progress(e, 0.4) * 2.4) : 1, R = (e.range ?? 300) * q; for (const a of lanesOf(e)) if (R > 40 * s) at(ctx, e.x, e.y, a, 1, 1, () => { ctx.translate(30 * s, 0); cane(ctx, R - 30 * s, s, t, fl); }); }
-  if (o.s === 'roots') { const q = progress(e, 0.5), z = m ? Math.sin(clamp01(q * 1.5) * Math.PI * 0.62) * 1.05 : 1; for (const p of e.targets || []) at(ctx, p.x, p.y + 8, 0, (p.r || 34) / 34, (p.r || 34) / 34 * Math.max(0.05, z), () => put(ctx, spikes())); }
+  if (out) { const R = ((e.range ?? 300) + (e.half ?? 20 * s) * 0.8) * out; for (const a of lanesOf(e)) if (R > 40 * s) at(ctx, e.x, e.y, a, 1, 1, () => { ctx.translate(30 * s, 0); cane(ctx, R - 30 * s, s, t, fl); }); }
+  const z = spikeUp(o, m); if (z) { for (const p of e.targets || []) at(ctx, p.x, p.y + 8, 0, (p.r || 34) / 34, (p.r || 34) / 34 * Math.max(0.05, z), () => put(ctx, spikes())); }
   if (m && (o.s === 'wilt' || o.s === 'petals')) for (let i = 0; i < 5; i++) { const q = o.s === 'wilt' ? (t * 0.7 + i / 5) % 1 : 0; if (q) at(ctx, e.x + (Math.sin(i * 2.3 + q * 5) * 50 + o.x) * s, e.y + (-26 + q * 90) * s, q * 6 + i, s, s, () => put(ctx, loosePetal(o.life, true))); }
 }
 /** The whole flower on one scratch canvas, so it can be drawn faintly in one piece. */
 let scratch = null; const SCR = 92;
 function flowerSheet(e, env, o) { if (!scratch) { scratch = document.createElement('canvas'); scratch.width = scratch.height = SCR * 4; } const g = scratch.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.clearRect(0, 0, SCR * 4, SCR * 4); g.setTransform(2, 0, 0, 2, SCR * 2, SCR * 2); flower(g, e, env, o, false, true); return scratch; }
-export function drawPerennialTell(ctx, e, env) {
+const WARNS = new Set(['warnPetals', 'petals', 'warnLash', 'lash', 'warnRoots', 'roots']);
+const RING = { r: 40, half: 17, from: 40, to: 300, gap: 0, gapHalf: 0.55 };
+/** A ring from radius a to b with one opening. */
+function ringPath(ctx, g, a, b) { const p = g.gap + g.gapHalf, q = g.gap - g.gapHalf + TAU; ctx.arc(0, 0, b, p, q); ctx.arc(0, 0, Math.max(0, a), q, p, true); ctx.closePath(); }
+/** Warning: all the floor the ring will cross, filling from the inside. Attack: the ring itself, thorny petals on its red band. Pale arrows of the player's colour lead out through the one opening. */
+function petalRing(ctx, e, env, o, q, on) {
+  const g = e.ring || RING, s = (e.r || 46) / 46, a0 = g.from - g.half; ctx.save(); ctx.translate(e.x, e.y);
+  if (on) area(ctx, () => ringPath(ctx, g, g.r - g.half, g.r + g.half), 1); else area(ctx, (u) => ringPath(ctx, g, a0, mix(a0, g.to + g.half, u)), q);
+  for (let i = 0; i < 5; i++) { const d = mix(g.from + 34, g.to - 6, i / 4); if (!on || d > g.r) at(ctx, Math.cos(g.gap) * d, Math.sin(g.gap) * d, g.gap, 1, 1, () => put(ctx, aimSpr(), 0, 0, env.motion ? 1.7 + 0.3 * Math.sin(env.time * 9 - i) : 1.7)); }
+  if (on) { const w = TAU - g.gapHalf * 2, n = Math.min(20, Math.ceil(w * g.r / 34)); for (let i = 0; i < n; i++) { const a = g.gap + g.gapHalf + (i + 0.5) / n * w; at(ctx, Math.cos(a) * g.r, Math.sin(a) * g.r, a + (env.motion ? Math.sin(env.time * 18 + i * 2) * 0.35 : 0), 1.3, 1.3, () => { put(ctx, thornSpr(), 11, 0, 1.2); put(ctx, loosePetal(o.life, false)); }); } }
+  ctx.restore();
+}
+export function drawPerennialTell(ctx, e, env) {   // every danger area leaves the window round the player
   const s = (e.r || 46) / 46, o = rosePose(e, env), t = e.t || 0, m = env.motion, k = o.k, top = e.y - (o.life === 1 ? 74 : 82) * s;
   if (o.s === 'defeated') { const u = ease(clamp01((progress(e, 2) - 0.4) / 0.5)); if (u > 0) { ctx.globalAlpha = 0.4 * u; put(ctx, compost(o.life), e.x, e.y + (GROUND - 14) * s + (1 - u) * 18 * s, s * 1.12); ctx.globalAlpha = 1; } return; }
-  if (o.s === 'warnPetals') { const n = e.n ?? 8, R0 = 62 * s, R1 = e.range ?? 300; for (let i = 0; i < n; i++) { const a = (e.spin || 0) + i / n * TAU; at(ctx, e.x, e.y, a, 1, 1, () => { ctx.lineCap = 'round'; for (const [c, w, q] of [[INK, 6, 1], ['rgba(255,77,94,0.55)', 3, 1], [SIGN.danger, 4.6, k]]) { if (q < 0.02) continue; ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(R0 + 6, 0); ctx.lineTo(mix(R0 + 6, R1, q), 0); ctx.stroke(); } put(ctx, chev(), R0 + 26 + (m ? k * 14 : 8), 0, 0.95); }); } }
-  if (o.s === 'warnLash') for (const a of lanesOf(e)) { lane(ctx, e.x, e.y, a, e.range ?? 300, (e.half ?? 20 * s), k, 40 * s); for (let i = 0; i < 5; i++) { const d = (70 + i * 48) * s; if (d < (e.range ?? 300) - 16) at(ctx, e.x + Math.cos(a) * d, e.y + Math.sin(a) * d, a, 1, 1, () => put(ctx, chev(), 0, 0, 0.95)); } }
-  if (o.s === 'warnRoots') for (const p of e.targets || []) { const r = p.r || 34; at(ctx, p.x, p.y, 0, 1, 1, () => { area(ctx, (q) => ctx.ellipse(0, 0, r * q, r * 0.86 * q, 0, 0, TAU), k); put(ctx, crack(), m ? Math.sin(t * 40) * k : 0, 0, r / 34); }); }
-  if (o.s === 'lash') { const q = m ? clamp01(progress(e, 0.4) * 2.4) : 1, R = (e.range ?? 300) * q; ctx.lineCap = 'round'; ctx.globalAlpha = 0.9; for (const a of lanesOf(e)) if (R > 40 * s) at(ctx, e.x, e.y, a, 1, 1, () => { for (const [c, w] of [[INK, 6], [SIGN.danger, 3]]) for (const y of [-14, 14]) stroke(ctx, [[60 * s, y * s], [Math.max(61 * s, R), y * s]], c, w); }); ctx.globalAlpha = 1; }
-  if (o.s === 'roots') { ctx.globalAlpha = 0.6; for (const p of e.targets || []) at(ctx, p.x, p.y + 8, 0, (p.r || 34) / 34, (p.r || 34) / 34 * (m ? Math.max(0.05, Math.sin(clamp01(progress(e, 0.5) * 1.5) * Math.PI * 0.62) * 1.05) : 1), () => put(ctx, spikes())); ctx.globalAlpha = 1; }
+  if (WARNS.has(o.s)) spare(ctx, env, () => {
+    const on = o.s[0] !== 'w', q = on ? 1 : k, R = e.range ?? 300, w = e.half ?? 20 * s;
+    if (o.s.endsWith('ash')) for (const a of lanesOf(e)) { lane(ctx, e.x, e.y, a, R, w, q); for (let i = 0; i < 5 && !on; i++) { const d = (70 + i * 48) * s; if (d < R - 16) at(ctx, e.x + Math.cos(a) * d, e.y + Math.sin(a) * d, a, 1, 1, () => put(ctx, chev(), 0, 0, 0.95)); } }
+    if (o.s.endsWith('oots')) { for (const p of e.targets || []) at(ctx, p.x, p.y, 0, 1, 1, () => { const r = p.r || 34; area(ctx, (u) => ctx.arc(0, 0, r * u, 0, TAU), q); if (!on) put(ctx, crack(), m ? Math.sin(t * 40) * k : 0, 0, r / 34); }); const z = spikeUp(o, m); if (z) { ctx.globalAlpha = 0.6; for (const p of e.targets || []) at(ctx, p.x, p.y + 8, 0, (p.r || 34) / 34, (p.r || 34) / 34 * z, () => put(ctx, spikes())); ctx.globalAlpha = 1; } }
+    if (o.s.endsWith('etals')) petalRing(ctx, e, env, o, q, on);
+  });
   if (e.flash) return;
   if (o.s === 'exposed') for (const r of perennialRoots(e)) {   // the one moment to win: bright roots, white marks
     ctx.globalAlpha = r.cut ? 0.3 : 0.85; if (!r.cut) { ctx.globalAlpha = 0.5; rootArm(ctx, e.x, e.y + GROUND * s, r, s, false); ctx.globalAlpha = 0.85; } put(ctx, rootBulb(r.cut ? 1 : 0), r.x, r.y, s * (m && !r.cut ? 1 + 0.06 * Math.sin(t * 7) : 1)); ctx.globalAlpha = 1; if (!r.cut) marks(ctx, r.x, r.y, 25 * s, 24 * s, env, t, 1.2 * s);
@@ -582,9 +605,9 @@ export const VINE = { strand: ['#000000', '#8cc152', '#7fb648', '#6ea83e', '#79b
 /** Share of a step at which a thick vine starts to warn that it will close the cell. */
 export const CLOSING = 0.5;
 export const CUT_S = 0.5;
-const VD = 1.5;   // px per unit of the baked vine sheets: 2.6 device px per css px at room scale
+const VD = 1.5, TILE = 6, GROW = 4;   // sheet px per unit where the canvas scale is unknown · cells along a tile · grown cells painted per frame
 const rnd = (i, n = 0) => { const v = Math.sin(i * 127.1 + n * 311.7) * 43758.5453; return v - Math.floor(v); };
-export function makeVines(room) { return { ...room, last: new Uint8Array(room.cols * room.rows), born: new Float32Array(room.cols * room.rows).fill(-9), solid: room.solid || new Uint8Array(room.cols * room.rows), body: null, edge: null }; }
+export function makeVines(room) { const n = room.cols * room.rows; return { ...room, last: new Uint8Array(n), born: new Float32Array(n).fill(-9), solid: room.solid || new Uint8Array(n), tiles: null, d: 0, from: 0 }; }
 const stepAt = (v, st, x, y) => (x < 0 || y < 0 || x >= v.cols || y >= v.rows || v.solid[y * v.cols + x] ? 0 : Math.min(4, st[y * v.cols + x]));
 const solidAt = (v, x, y) => x < 0 || y < 0 || x >= v.cols || y >= v.rows || !!v.solid[y * v.cols + x];
 /** The knot of a cell: near its middle, a little off, always the same. */
@@ -645,22 +668,53 @@ function paintEdges(g, v, st, cells) {
   g.strokeStyle = VINE.edge; for (const [p, n] of S0) { if (n === 4) continue; g.globalAlpha = [0, 0.55, 0.7, 0.9][n]; g.lineWidth = [0, 1.4, 1.9, 2.8][n]; line(g, p); } g.globalAlpha = 1;
   for (const [x, y] of cells) if (stepAt(v, st, x, y) === 4) sideThorns(g, v, st, x, y);
 }
-/** Bring the two sheets up to date: only the changed cells and the ones they touch are painted again. */
-function bake(v, st, env) {
-  const { cols, rows, cell: C } = v, dirty = []; if (!v.body) for (const n of ['body', 'edge']) { const c = document.createElement('canvas'); c.width = Math.ceil(v.w * VD); c.height = Math.ceil(v.h * VD); const g = c.getContext('2d'); g.scale(VD, VD); g.lineJoin = g.lineCap = 'round'; v[n] = c; }
-  let now = false; for (let i = 0; i < st.length; i++) if (v.last[i] !== st[i]) { dirty.push(i); if (st[i] === 4 || st[i] < v.last[i]) now = true; }
-  if (!dirty.length || (!now && Math.abs(env.time - (v.baked ?? -9)) < 0.1)) return; v.baked = env.time;   // plain growth waits up to 0.1 s and is painted together; a cell that closes or is cut shows at once
-  for (const i of dirty) { if (st[i] > v.last[i]) v.born[i] = env.time; v.last[i] = st[i]; } 
-  const wipe = new Set(), need = new Set();
-  for (const i of dirty) { const x = i % cols, y = (i / cols) | 0; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const X = x + a, Y = y + b; if (X >= 0 && Y >= 0 && X < cols && Y < rows) wipe.add(Y * cols + X); } }
-  for (const i of wipe) { const x = i % cols, y = (i / cols) | 0; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const X = x + a, Y = y + b; if (X >= 0 && Y >= 0 && X < cols && Y < rows) need.add(Y * cols + X); } }
-  const cells = [...need].map((i) => [i % cols, (i / cols) | 0]).filter(([x, y]) => stepAt(v, st, x, y));
-  for (const [c, fn] of [[v.body, paintVines], [v.edge, paintEdges]]) { const g = c.getContext('2d'); g.save(); g.beginPath(); for (const i of wipe) g.rect((i % cols) * C, ((i / cols) | 0) * C, C, C); for (const i of wipe) g.clearRect((i % cols) * C, ((i / cols) | 0) * C, C, C); g.clip(); if (cells.length) fn(g, v, st, cells); g.restore(); }
+/** How the canvas is scaled right now: { d, x, y } in device px, or null when it is turned or squashed. */
+function scaleOf(ctx) { const m = ctx.getTransform?.(); return m && m.a > 0 && Math.abs(m.a - m.d) < 1e-6 && !m.b && !m.c ? { d: Math.min(4, m.a), x: m.e, y: m.f } : null; }
+/** The two sheets, in tiles: the browser copies a whole canvas after any change to it, so a small canvas is cheap to change. Made at the canvas's own scale, so every frame is a straight copy and not a rescale. */
+function makeTiles(v, d) {
+  v.d = d; v.last.fill(0); v.tiles = [];
+  for (let y0 = 0; y0 < v.rows; y0 += TILE) for (let x0 = 0; x0 < v.cols; x0 += TILE) {
+    const px = (n, end) => Math.round(Math.min(end, n * v.cell) * d), x = px(x0, v.w), y = px(y0, v.h), w = Math.max(1, px(x0 + TILE, v.w) - x), h = Math.max(1, px(y0 + TILE, v.h) - y);
+    const sheet = () => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.translate(-x, -y); g.scale(d, d); g.lineJoin = g.lineCap = 'round'; return c; };
+    v.tiles.push({ x0, y0, x, y, w, h, body: sheet(), edge: sheet(), box: null });
+  }
+}
+/** The changed cells as a few boxes [x0, y0, x1, y1], one cell of margin round them; boxes that touch become one if that wastes little. */
+function patches(v, dirty) {
+  const B = [], size = (q) => (q[2] - q[0] + 1) * (q[3] - q[1] + 1);
+  for (const i of dirty) {
+    const x = i % v.cols, y = (i / v.cols) | 0; let b = [Math.max(0, x - 1), Math.max(0, y - 1), Math.min(v.cols - 1, x + 1), Math.min(v.rows - 1, y + 1)];
+    for (let j = 0; j < B.length; j++) { const o = B[j], u = [Math.min(b[0], o[0]), Math.min(b[1], o[1]), Math.max(b[2], o[2]), Math.max(b[3], o[3])]; if (size(u) <= size(b) + size(o)) { b = u; B.splice(j, 1); j = -1; } } B.push(b);
+  }
+  return B;
+}
+/** Bring the two sheets up to date: only the changed cells and the ones they touch are painted again. A cell that closes or is cut shows at once; plain growth takes turns, GROW cells a frame. */
+function bake(ctx, v, st, env) {
+  const s = scaleOf(ctx); if (!v.tiles || (s && Math.abs(s.d - v.d) > 1e-6)) makeTiles(v, s ? s.d : VD);
+  const { cols, rows, cell: C, d } = v, N = st.length, dirty = []; let grown = 0, next = v.from, all = v.fresh !== v.tiles; v.fresh = v.tiles;
+  for (let n = 0; n < N; n++) { const i = (v.from + n) % N, a = v.last[i], b = st[i]; if (a === b) continue; if (!all && b !== 4 && b > a) { if (grown >= GROW) continue; grown++; next = i + 1; } dirty.push(i); }
+  if (!dirty.length) return; v.from = next % N;
+  for (const i of dirty) { if (st[i] > v.last[i]) v.born[i] = env.time; v.last[i] = st[i]; }
+  for (const [x0, y0, x1, y1] of patches(v, dirty)) for (const T of v.tiles) {
+    const X = Math.max(T.x, Math.floor(x0 * C * d)), Y = Math.max(T.y, Math.floor(y0 * C * d)), w = Math.min(T.x + T.w, Math.ceil((x1 + 1) * C * d)) - X, h = Math.min(T.y + T.h, Math.ceil((y1 + 1) * C * d)) - Y; if (w <= 0 || h <= 0) continue;
+    const cells = [], a = Math.max(0, Math.floor(X / d / C) - 1), b = Math.max(0, Math.floor(Y / d / C) - 1), u = Math.min(cols - 1, Math.ceil((X + w) / d / C)), q = Math.min(rows - 1, Math.ceil((Y + h) / d / C)); for (let y = b; y <= q; y++) for (let x = a; x <= u; x++) if (stepAt(v, v.last, x, y)) cells.push([x, y]);
+    for (const [c, fn] of [[T.body, paintVines], [T.edge, paintEdges]]) { const g = c.getContext('2d'); g.save(); g.beginPath(); g.rect(X / d, Y / d, w / d, h / d); g.clearRect(X / d, Y / d, w / d, h / d); g.clip(); if (cells.length) fn(g, v, v.last, cells); g.restore(); }
+  }
+  for (const T of v.tiles) {   // the part of each tile that has anything on it: a cell and the ones round it
+    let a = 1e9, b = 1e9, u = -1, q = -1; for (let y = Math.max(0, T.y0 - 1); y <= Math.min(rows - 1, T.y0 + TILE); y++) for (let x = Math.max(0, T.x0 - 1); x <= Math.min(cols - 1, T.x0 + TILE); x++) if (v.last[y * cols + x]) { a = Math.min(a, x); b = Math.min(b, y); u = Math.max(u, x); q = Math.max(q, y); }
+    const X = Math.max(T.x, Math.floor((a - 1) * C * d)), Y = Math.max(T.y, Math.floor((b - 1) * C * d)), w = Math.min(T.x + T.w, Math.ceil((u + 2) * C * d)) - X, h = Math.min(T.y + T.h, Math.ceil((q + 2) * C * d)) - Y; T.box = u < 0 || w <= 0 || h <= 0 ? null : [X, Y, w, h];
+  }
+}
+/** Copy one sheet to the canvas: whole pixels, and only the tiles that have a vine. */
+function copy(ctx, v, sheet) {
+  const s = scaleOf(ctx), same = s && Math.abs(s.d - v.d) < 1e-6, d = v.d; if (same) { ctx.save(); ctx.setTransform(1, 0, 0, 1, Math.round(s.x), Math.round(s.y)); }
+  for (const T of v.tiles) { const b = T.box; if (!b) continue; const k = same ? 1 : d; ctx.drawImage(T[sheet], b[0] - T.x, b[1] - T.y, b[2], b[3], b[0] / k, b[1] / k, b[2] / k, b[3] / k); }
+  if (same) ctx.restore();
 }
 const popLeaf = () => spr('cv|pop', 12, (g) => { vLeaf(g, -8, 0, 0, 16, VINE.leaf, 3); g.strokeStyle = VINE.leaf2; g.lineWidth = 1.2; g.beginPath(); g.moveTo(-6, 0); g.lineTo(4, 0); g.stroke(); });
 /** Floor decal: after the background and the pollen, before pages, pickups and figures. s = { step, k?, noise?, cuts? }. */
 export function drawVines(ctx, v, s, env) {
-  bake(v, s.step, env); const st = v.last; ctx.drawImage(v.body, 0, 0, v.w, v.h); if (!env.motion) return;
+  bake(ctx, v, s.step, env); const st = v.last; copy(ctx, v, 'body'); if (!env.motion) return;
   let n = 0; for (let i = 0; i < st.length && n < 36; i++) {   // new growth springs open, and a few leaves nod
     if (!st[i] || v.solid[i]) continue; const x = i % v.cols, y = (i / v.cols) | 0, u = (env.time - v.born[i]) / 0.35, fresh = u >= 0 && u < 1; if (!fresh && rnd(i, 80) > 0.12) continue; const [kx, ky] = knot(v, x, y); n++;
     const a = rnd(i, 81) * TAU + Math.sin(env.time * 1.7 + i) * 0.22, z = (0.5 + st[i] * 0.14) * (fresh ? 0.3 + 1.1 * Math.sin(u * 2.2) : 1); at(ctx, kx, ky, a, z, z, () => put(ctx, popLeaf(), 8, 0));
@@ -680,7 +734,7 @@ const slash = () => part('cv|slash', [-32, -9, 32, 9], (g) => { for (const [c, h
 const pushSpr = () => spr('cv|push', 12, (g) => { for (const [c, w] of [[INK, 6.4], [VINE.sign, 3]]) for (const y of [-3, 4]) stroke(g, [[-6, y + 3], [0, y - 3], [6, y + 3]], c, w); });
 /** AFTER renderLights(): the edges, cells about to close, loud growth, and cuts. */
 export function drawVinesTell(ctx, v, s, env) {
-  if (!v.edge) return; const m = env.motion, C = v.cell, z = C / 30, st = s.step; ctx.globalAlpha = 0.72; ctx.drawImage(v.edge, 0, 0, v.w, v.h); ctx.globalAlpha = 1; const noise = clamp01(s.noise || 0); let loud = 0;
+  if (!v.tiles) return; const m = env.motion, C = v.cell, z = C / 30, st = s.step; ctx.globalAlpha = 0.72; copy(ctx, v, 'edge'); ctx.globalAlpha = 1; const noise = clamp01(s.noise || 0); let loud = 0;
   for (let i = 0; i < st.length; i++) {
     const n = st[i]; if (!n || n > 3 || v.solid[i]) continue; const k = s.k ? s.k[i] : 0, x = (i % v.cols + 0.5) * C, y = (((i / v.cols) | 0) + 0.5) * C;
     if (n === 3 && k >= CLOSING) { const q = clamp01((k - CLOSING) / (1 - CLOSING)), p = m ? 0.75 + 0.25 * Math.sin(env.time * (8 + q * 10)) : 1; ctx.globalAlpha = p; put(ctx, closeSpr(Math.round(q * CLOSE_N)), x, y, z); const cx = i % v.cols; for (let d = 0; d < 4; d++) { const ox = [1, 0, -1, 0][d], j = i + ox + [0, 1, 0, -1][d] * v.cols, same = cx + ox >= 0 && cx + ox < v.cols && j >= 0 && j < st.length && isClosing(v, s, j); if (!same) at(ctx, x, y, d * Math.PI / 2, z, z, () => put(ctx, closeSide())); } ctx.globalAlpha = 1; } else if (noise > 0.4 && k > 0.05 && loud < 18 && rnd(i, 90) < 0.45) { loud++; const u = m ? (env.time * (0.8 + noise * 1.6) + rnd(i, 91)) % 1 : 0.4; ctx.globalAlpha = m ? Math.sin(u * Math.PI) : 0.9; put(ctx, pushSpr(), x, y - (4 + u * 12) * z, z * (0.7 + 0.35 * noise)); ctx.globalAlpha = 1; }
