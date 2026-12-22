@@ -24,6 +24,7 @@ Checks: fallback 16:15 SGT. Daily update to the owner about 20:30 SGT.
 3. As slots free up: the Archivist and the Deputy (Opus); Clockwork Archive art (Opus). Coder limit is 6 (owner, 22 Dec).
 
 ## Questions for the owner (work goes on with the default)
+- **Owner asked to be shown the duel preview as soon as it's ready** (`claude/art-western` follow-up): check it, then send the link at once.
 - **Answered 22 Dec, final:** The Night Editor = owl (A); 2.0 notice = opened book (B); Old Inkmaw = old eel (A); the Cat = Reading Cat (A); the Janitor = mop and bucket (A); The Fastest Pen = lean legend (A). None open.
 - More art pages with three looks arrive as each art session starts; default = the artist's pick after planner review.
 - Answered 22 Dec: A for The Quiet One (The Last Shift) and A for Ink, Zap and Crit (Full costume).
