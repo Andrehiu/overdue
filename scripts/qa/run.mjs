@@ -23,6 +23,7 @@ import { captureScenes, contrastReading, ringReading, SCENES } from './readabili
 import { captureAtmosphere, motionReading } from './atmosphere.mjs';
 import { captureCast } from './cast.mjs';
 import { captureDressing, captureHud, hudSafeArea } from './dressing.mjs';
+import { captureLooks, goldTip } from './looks.mjs';
 import { BOSS_CASES, FRAME_MS, measureBossCase } from './bossload.mjs';
 
 const ROOT = resolve(new URL('../..', import.meta.url).pathname);
@@ -1840,10 +1841,19 @@ async function dressingFlow() {   // v1.26.0: Book Courier, HUD hearts, Act II w
   for (const [name, dev, inset] of [['iphone-se', devices['iPhone SE landscape'], 0], ['iphone-13', devices['iPhone 13 landscape'], 0], ['iphone-13', devices['iPhone 13 landscape'], 47], ['ipad', devices['iPad Pro 11 landscape'], 0]]) {
     const hud = await captureHud(browser, dev, url, dir, name, inset);
     const bad = hud.boxes.filter((b) => !b.clearOfPause || !b.clearOfRoomLabel || !b.clearOfBossStrip || (inset && b.leftCss < inset - 0.5));
-    record('dressing', `HUD at 1, 5, 7, 10 and 15 max HP on ${name}${inset ? ` with a ${inset} px left inset` : ''}: icons + fines drawn, clear of pause button, room label and boss-intro strip, no page errors`, hud.shots.length === 5 && hud.errors.length === 0 && bad.length === 0, hud.errors.join('; ') || JSON.stringify(bad.length ? bad : hud.boxes));
+    record('dressing', `HUD at 5, 7, 10, 13 and 21 max HP (gold hearts, one row) on ${name}${inset ? ` with a ${inset} px left inset` : ''}: icons + fines drawn, clear of pause button, room label and boss-intro strip, no page errors`, hud.shots.length === 5 && hud.errors.length === 0 && bad.length === 0, hud.errors.join('; ') || JSON.stringify(bad.length ? bad : hud.boxes));
   }
   const sa = await hudSafeArea(browser, devices['iPhone 13 landscape'], url, dir);
   record('dressing', 'HUD hearts clear a 47 px left safe-area inset and are ≥ 14 css px tall (iPhone 13 landscape)', sa.errors.length === 0 && sa.leftCss >= 46.5 && sa.heartHeightCss >= 14, JSON.stringify(sa));
+  return record.list;
+}
+async function looksFlow() {   // v1.34.0: the 12 build looks at levels 1-3 (pictures in qa-report/looks/) and the gold-heart tip
+  const record = recorder();
+  const url = URL0.replace('?debug=1', ''), phone = devices['iPhone 13 landscape'];
+  const cap = await captureLooks(browser, phone, url, join(OUT, 'looks'));
+  record('looks', 'each of the 12 build looks leads at levels 1, 2 and 3, 36 pictures in qa-report/looks/, no page errors', cap.shots.length === 36 && cap.wrong.length === 0 && cap.errors.length === 0, [...cap.wrong, ...cap.errors].slice(0, 3).join('; ') || `${cap.shots.length} shots`);
+  const tip = await goldTip(browser, phone, url);
+  record('looks', 'gold-heart tip: none at 5 max hearts, shown at 6, only once per save', tip.five === 0 && tip.six === 1 && tip.again === 1 && tip.errors.length === 0, JSON.stringify(tip));
   return record.list;
 }
 // v1.32.0: noise HUD per tier, SHHH! ready, a Riot SHHH!, a cleared wing with the bonus banked (shots in qa-report/noise/).
@@ -2529,6 +2539,7 @@ async function basicsFlow() {
   if (want('readability')) tasks.push(() => readabilityFlow());
   if (want('atmosphere')) tasks.push(() => atmosphereFlow());
   if (want('dressing')) tasks.push(() => dressingFlow());
+  if (want('looks')) tasks.push(() => looksFlow());
   if (want('cast')) tasks.push(() => castFlow());
   if (want('endscreen')) tasks.push(() => endScreenEdgeFlow());
   if (want('perfmeter')) tasks.push(() => perfMeterFlow());

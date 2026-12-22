@@ -42,7 +42,7 @@ import { MONSTERS } from './monsters.js';
 import { walkGrid, wallRects, collideWorld, updateFlow, resetFlow, dropFlow } from './nav.js';
 import { setHazPat, radial } from './hazards.js';
 import { shake, addLight, floatText, burst, hitFx, hideHitFx, updateHitFx, pages } from './effects.js';
-import { syncLook, clearLooks, lookThrown, lookBookHit, lookZap, lookPop, lookWall, lookPierce, lookBounce, lookWrap, lookEnded } from './looks-live.js';
+import { syncLook, clearLooks, lookThrown, lookBookHit, lookZap, lookPop, lookWall, lookPierce, lookBounce, lookWrap, lookEnded, lead as lookLead } from './looks-live.js';
 import { makeEnemy, materialise, updateSpawning, updateEnemies, waterHunt, ghostStat, STORY_ENEMY_SCALE } from './enemies.js';
 
 // ======================================================================
@@ -1871,7 +1871,7 @@ if (DEBUG) {
     useMechanic: (hooks) => { addMechanic('qa', hooks); qaMechanic = 'qa'; }, setTide: (t) => { game.tideT = t; game.tidePh = tidePhase(t).phase; },   // QA: jump to a point of the tide cycle (v1.30.0)
     bossStripX0, render, god: () => { player.hp = 999; stats.maxHp = 999; },
     grant: (id) => { if (!game.owned[id] || byId(id).kind !== 'master') take(byId(id)); },   // a Masterwork already granted by its 3/3 is not applied twice
-    get statusMetrics() { return sm; }, zaps, statusSprite, get runCounters() { return rl; }, get lastRun() { return game.lastRun; }, ui: () => ({ uiK, viewScale, dpr, W, H, UW, UH }),
+    get statusMetrics() { return sm; }, get look() { return lookLead; }, zaps, statusSprite, get runCounters() { return rl; }, get lastRun() { return game.lastRun; }, ui: () => ({ uiK, viewScale, dpr, W, H, UW, UH }),
     showCards: (ids) => renderCards(ids.map(byId)),
     showHealPick, waveCleared, forceEvent, pickupsList: () => pickups, get event() { return game.event; },
     showFreePerk: (id, label) => { queueFreePerk(byId(id), label); flushFreePerks(); }, showUpgrades, showDoors, nextRoom, texts, get cursedOffer() { return game.cursedOffer; }, takeCursed: (take) => { cardsArmedAt = 0; resolveCursedOffer(take); }, get rareId() { return game.rareId; }, get door() { return game.door; },
