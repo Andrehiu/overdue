@@ -59,6 +59,7 @@
 - **Stage 3, perk looks and gold hearts** (`claude/books-s3` c4f70b4, CI green, full QA passed). Tests 672/672 after merge, replay of 76 rooms identical.
 
 ## Notes for the next planner
+- **CI on books-200 e002884 is red** for one check only: `moments` card loops (timing in the test, not the game; different cards each run). The codex2 session fixes it.
 - **The Unwritten halfway 23 Dec 06:36** (86e6566): floor, monsters and chapters 1-4 work, 723 tests. Floor gone at most: quiet 1 to 3%, loud 3% in chapter 1, about 18% after. Next: The Ghostwriter, ending, balance.
 - **Stages 9-10 The Western merged 23 Dec 06:22** (873e303 → e002884, v1.41.0): 708 tests, replay identical, screenshots good (a moonlit night town by design). 120 games each: 40/42/28/33/27% (targets 42/37/32/27/23). For the final balance pass: chapters 2, 4 and 5 a little easy; The Fastest Pen's room has no limit on living monsters (Mort's has 14): consider `crowd`. For testers: gunslinger easy to spot (gold ring), SHHH button's label while the bell tolls.
 - **Stages 7-8 The Horror merged 23 Dec 06:20** (28580bc → d31dc0d, v1.39.0): 703 tests, replay identical, screenshots of chapters 2, 3 and 5 good. 40 games each: 55/43/33/25/25% (targets 42/38/33/28/24). For the final balance pass: chapter 1 too easy; The Quiet One is mild (0.05 hits a minute for a loud bot that dodges), testers must say if it scares; elite death bursts do most damage; its bot is in `scripts/balance-horror-bot.mjs`. `test/unwritten` 60-monster timing fails on slow machines (0.34 vs 0.3 ms): compare, don't loosen.
