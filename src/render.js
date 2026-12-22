@@ -853,7 +853,8 @@ function drawHUD() {
   if (touch.enabled) {
     // On touch the on-screen buttons show their own cooldown rings + countdown.
     setTouchButton(btnDash, kDash, dashReady ? 0 : player.dashCd, dashLabel);
-    setTouchButton(btnShhh, kShhh, shhhSecs, shhhLabel);
+    const duel = lib.button();   // the Deputy: hold to duel, then DRAW
+    setTouchButton(btnShhh, duel ? duel.k : kShhh, duel ? 0 : shhhSecs, duel ? duel.label : shhhLabel);
     if (player.rapidT > 0) cooldown(30, UH - 30, '☕x2', player.rapidT / 6, '#c69c6d');
   } else {
     cooldown(30, UH - 30, dashLabel, kDash, '#9be7dc', dashReady ? 0 : player.dashCd);

@@ -160,7 +160,7 @@ addEventListener('keydown', (e) => {
   if (!keys.has(k)) onKeyPress(k);
   keys.add(k);
 });
-addEventListener('keyup', (e) => keys.delete(e.code));
+addEventListener('keyup', (e) => { keys.delete(e.code); if ((e.code === 'KeyE' || e.code === 'KeyQ') && lib.shhhUp()) actions.shhh = true; });
 addEventListener('blur', () => { keys.clear(); mouse.down = false; if (game.state === 'playing') pause(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && game.state === 'playing') pause(); });
 
@@ -168,7 +168,7 @@ function onKeyPress(k) {
   sound.init();
   if (game.state === 'playing') {
     if (k === 'Space' || k === 'ShiftLeft' || k === 'ShiftRight') actions.dash = true;
-    if (k === 'KeyE' || k === 'KeyQ') actions.shhh = true;
+    if ((k === 'KeyE' || k === 'KeyQ') && !lib.shhhDown()) actions.shhh = true;
     if (k === 'KeyP' || k === 'Escape') pause();
   } else if (game.state === 'paused' && (k === 'KeyP' || k === 'Escape')) resume();
   else if (game.state === 'upgrade' && /^Digit[1-4]$/.test(k)) {
@@ -242,7 +242,8 @@ function enableTouch() {
 addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') enableTouch(); }, { capture: true });
 if (window.matchMedia && matchMedia('(hover: none) and (pointer: coarse)').matches) enableTouch();
 $('#btnDash').addEventListener('pointerdown', (e) => { e.preventDefault(); actions.dash = true; });
-$('#btnShhh').addEventListener('pointerdown', (e) => { e.preventDefault(); actions.shhh = true; });
+$('#btnShhh').addEventListener('pointerdown', (e) => { e.preventDefault(); if (!lib.shhhDown()) actions.shhh = true; });
+for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) $('#btnShhh').addEventListener(t, () => { if (lib.shhhUp()) actions.shhh = true; });   // the Deputy: a short press is SHHH!, held it calls a duel
 $('#btnPause').addEventListener('click', () => (game.state === 'playing' ? pause() : null));
 
 function pollGamepad() {
@@ -258,6 +259,7 @@ function pollGamepad() {
   pad.fire = Math.hypot(pad.ax, pad.ay) > 0.35 || b(7);
   for (const i of [0, 1, 4, 5, 9, 12, 13, 14, 15]) {
     if (b(i) && !pad.prev[i]) onPadPress(i);
+    if (!b(i) && pad.prev[i] && (i === 1 || i === 4) && lib.shhhUp()) actions.shhh = true;
     pad.prev[i] = b(i);
   }
 }
@@ -265,7 +267,7 @@ function onPadPress(i) {
   sound.init();
   if (game.state === 'playing') {
     if (i === 0 || i === 5) actions.dash = true;
-    if (i === 1 || i === 4) actions.shhh = true;
+    if ((i === 1 || i === 4) && !lib.shhhDown()) actions.shhh = true;
     if (i === 9) pause();
     return;
   }
@@ -964,7 +966,7 @@ function step(dt) {
   if (game.phaseTag) game.phaseTag.t -= dt;
   if (game.bannerT <= 0 && bannerQueue.length) { const [t, sb, sc, tp] = bannerQueue.shift(); banner(t, sb, sc, tp); }
 
-  if (game.state === 'playing') { updateSpawning(sdt); updateEvent(sdt); }
+  if (game.state === 'playing') { if (!lib.hushed()) updateSpawning(sdt); updateEvent(sdt); }
   if (game.state !== 'dying') updatePlayer(sdt);
   lib.step(sdt);
   updateFlow(dt);
@@ -1092,7 +1094,7 @@ function updatePlayer(dt) {
   if (pad.fire) firing = true;
   // auto-fire with auto-aim off keeps throwing in the last stick direction, but only once the stick has been deflected this run
   if (settings.autofire && enemies.length && (src !== 'none' || !touch.enabled || touch.aimed)) firing = true;
-  if (game.state !== 'playing' || (mech.throwsOn && !mech.throwsOn())) firing = false;
+  if (game.state !== 'playing' || (mech.throwsOn && !mech.throwsOn()) || lib.hushed()) firing = false;
 
   p.inv = Math.max(0, p.inv - dt);
   // Dash charges recharge one at a time (Caffeine Overdose gives 2).
@@ -1438,6 +1440,7 @@ function damageEnemy(e, dmg, kx, ky, crit, src = 'other', indirect = false) {
 function killEnemy(e, src = 'other') {
   e.dead = true;
   mech.kill?.(e, src); emit(e.x, e.y, 'kill');
+  if (src !== 'cleanup') lib.killed(e);
   sm.kills++; if (isStatusSource(src)) { sm.statusKillsSec++; if (src === 'ink') sm.inkKills++; }
   if (e.type === 'boss') rl.bossKills.push(Math.round(game.waveT * 10) / 10);   // run log: seconds from room start to boss kill
   if (isNoisy() && src !== 'cleanup') onKill(game.noise, killCost(e), { elite: !!e.elite });
