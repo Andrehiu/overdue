@@ -14,7 +14,7 @@
 | session_014kswNkp1mFFzHdDkZZiSKN (Sonnet) | Stages 12-13: The Overgrown Conservatory (built on the Western branch) | `claude/books-s12-conservatory` | 07:30 |
 | session_014kswNijpwNWKw5GCtQo2MK (Sonnet) | Stages 14-15: The Clockwork Archive (built on the Conservatory branch) | `claude/books-s14-clockwork` | 08:15 |
 | session_014kswNmGCrRqePoyuWR38g5 (Sonnet) | Stages 16-17: The Unwritten (built on the Clockwork branch) | `claude/books-s16-unwritten` | 11:20 |
-| SESSBAL (Sonnet) | Final balance part 1: books 1-4, four leftovers (handoff books-balance-1.md) | `claude/books-balance-1` | 11:15 |
+| session_014kswNkkC4kv6xc69GTDkjc (Sonnet) | Final balance part 1: books 1-4, four leftovers (handoff books-balance-1.md) | `claude/books-balance-1` | 11:15 |
 
 ## Next three
 1. Review and merge Conservatory, then Clockwork (codex2 any time), then The Unwritten; update the preview each time.
