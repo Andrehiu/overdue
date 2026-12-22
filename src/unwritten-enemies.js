@@ -16,6 +16,15 @@
 //                warnStrike · strike (from, to, width) · warnErase · erase (target {x,y,r}) ·
 //                borrow (borrow 'inkmaw' | 'clock', at, target; the clock also has sweep) · rewrite (new phase, under) · open
 //
+// GHOSTWRITER FIELDS the art reads (names are stable; angles are screen angles in rad, atan2 style)
+//   cast     'RAIN' | 'WALL' | 'SPIN' (state alive) · 'line' | 'circle' | 'rise' | 'swing' (their states) · null between attacks
+//   spots    [{x, y, r}]  RAIN's marked spots, else [] ; targets = the same array during RAIN, else null
+//   row      {axis: 'x', y, dir: +1 down | -1 up, gap (width), gapAt (x of its middle), speed}  WALL, else null
+//   spin     {safe (middle of the quiet wedge), half (its half width), fired (volleys so far)}  SPIN, else null
+//   sweep    {i, a0, a1, len, bob, x, y (pivot), from, to}  the clock swing (sweepOf in src/clockwork-enemies.js), else null
+//   bobA     where the bob is now, from sweep.from to sweep.to; only meaningful while sweep is set
+//   pages    WALL and SPIN: {x, y, vx, vy, ch: one letter of the word, r: 9}; other pages here have no ch
+//
 // env = { W, H, player: {x, y, r}, playerVel: {x, y}, playerSpeed, rng, free(x, y) -> bool (walking), solid(x, y) -> bool (drawn shelf),
 //         dash: {x, y} unit direction while the player is dashing, else null, threw: angle of a throw this step, else null,
 //         hpFrac (the boss's hp / max), path(x0, y0, x1, y1) -> {x, y} unit }
