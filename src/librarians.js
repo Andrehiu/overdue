@@ -13,13 +13,13 @@ import { DUEL } from './duel.js';
 export const TUNE = {
   cat: {
     windup: 0.08, burst: 0.22,          // after a DASH: a crouch, then the hiss. Enemies are scared at the end of the crouch.
-    reach: 95,
+    reach: 88,
     cover: 0.35,                        // the Cat can't be hurt from the end of the DASH through the start of the burst
-    fleeT: 0.8, push: 300,              // scared enemies walk away this long (and are shoved). Shorter than the DASH recharge: no chain lock
+    fleeT: 0.65, push: 280,             // scared enemies walk away this long (and are shoved). Shorter than the DASH recharge: no chain lock
     bossFlinch: 0.25, bossCd: 4,        // bosses only flinch, and not again for bossCd
   },
   janitor: {
-    reach: 66, half: 1.15,              // the sweep arc (half angle in radians)
+    reach: 62, half: 1.15,              // the sweep arc (half angle in radians)
     every: 0.9, sweepT: 0.18,           // one sweep per `every`, pages are caught only during sweepT: the rest get through
     bucket: 4,                          // pages to fill it (level 0-4)
     hurlT: 0.28, release: 0.5,          // the hurl pose; the pages leave at this share of it
@@ -44,7 +44,7 @@ export const LIBRARIANS = [
   { id: 'courier', name: 'Book Courier', hearts: 5, speed: 1, line: 'Steady and reliable', book: null, rule: null },
   { id: 'cat', name: 'The Cat', hearts: 3, speed: 1.2, line: 'Faster. DASH ends in a hiss that scares enemies off', book: 'nightshift', rule: 'hiss' },
   { id: 'janitor', name: 'The Janitor', hearts: 5, speed: 0.95, line: 'Mops pages out of the air and throws them back', book: 'sunken', rule: 'mop' },
-  { id: 'archivist', name: 'The Archivist', hearts: 4, speed: 1, line: 'Lays traps. SHHH! sets them all off.', book: 'horror', rule: 'traps' },
+  { id: 'archivist', name: 'The Archivist', hearts: 5, speed: 1, line: 'Lays traps. SHHH! sets them all off.', book: 'horror', rule: 'traps' },
   { id: 'deputy', name: 'The Deputy', hearts: 5, speed: 1, line: 'Calls one enemy to a duel, in any book.', book: 'western', rule: 'duel' },
 ];
 export const librarianById = (id) => LIBRARIANS.find((l) => l.id === id) || LIBRARIANS[0];
