@@ -26,7 +26,7 @@ test('open book: every row state, lost pages found or missing, every selection, 
   for (const open of [0, 0.3, 0.54, 0.56, 0.9, 1]) for (const motion of [true, false]) { const g = ctx(); reset(); S.drawOpenBook(g, 844, 390, book('sunken', ['new'], false, 'c0'), { open, motion }); clean(g, `opening ${open}`); }
 });
 
-test('a book from another session works before its art arrives, and after registerArt', () => {
+test('a book works before its art is registered, and after registerArt', () => {
   const b = { id: 'western', fines: 0, sel: 'c0', chapters: [1, 2, 3, 4, 5].map((n) => ({ id: `w${n}`, name: `Chapter ${n}`, state: 'new' })), lost: [] };
   S.drawOpenBook(ctx(), 844, 390, b, {}); S.drawCover(ctx(), 'western', 150);
   let used = 0; S.registerArt('western', { cover: () => used++, pictures: { w1: () => used++ } });

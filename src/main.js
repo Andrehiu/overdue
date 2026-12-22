@@ -22,9 +22,10 @@ import { bg, buildBackground, resetLights, render, statusSprite, aimStickShown, 
 import { splits, splitHp, SPLIT, STAMP, MAX_STAMPS, stampStep, inStamp, hardbackHit, HARDBACK, TETHER, tetherHit, tetherStep, unbind, tethered, puddleExpire, puddleSlow, PUDDLE } from './editions.js';
 import { tidePhase } from './tide.js';
 import { chapterFor, WINGS, roomsIn, bossRoom, eliteRoom, SURVIVE_SECONDS, difficulty, composeRoom, layoutSeed, roomShape, composeExtra } from './story.js';
+import { placeName } from './book-menu.js';
 import { DOORS, soleDoor, doorOffer, applyDoor, doorReward, mysteryPrize, rarePick } from './doors.js';
 import { GUIDE_FLAG, shouldGuide, GUIDE_BEATS, badgeFlag, badgedCards } from './newplayer.js';
-import { normalizeProgress, applyRenovations, runBonuses } from './meta.js';
+import { normalizeProgress, applyRenovations, runBonuses, unlockEverything } from './meta.js';
 import { applyKits, bagFlags, braceWeight, stampCards, applyStamp, healPickDue, kitField } from './kits.js';
 import { perfInit, perfRecord, stressUpdate } from './perf.js';
 import { FX, fxBind, fxClear, fxBounce, fxShelf, fxInkSplash, fxUnlock, fxUpdate } from './fx.js';
@@ -309,7 +310,7 @@ function startRun(mode = 'endless', wing = 1, opts = {}) {
   const bonus = runBonuses(progress);
   Object.assign(game, { wave: 0, score: 0, kills: 0, combo: 0, comboT: 0, bestCombo: 0, playTime: 0, owned: {}, renews: bonus.renews, banishes: bonus.banishes, banished: new Set(),
     freeze: 0, timeScale: 1, trauma: 0, flash: 0, boss: null, mode, wingN: mode === 'story' ? clamp(wing, 1, WINGS.length) : 1, diff: null,
-    guide: null, fines: 0, cards: bonus.cards, banked: null, wingCleared: false, pageFound: null, door: null, bonusPicks: 0, bonusFrom: [], event: null, prevEvent: null, eventLog: [], pickIsBonus: false, afterBonus: false, rarePick: false, rareId: null, cursedOffer: null, healPick: false, headLeft: 0, headTotal: 0, noise: newNoise(), shushReady: false });
+    guide: null, fines: 0, cards: bonus.cards, banked: null, wingCleared: false, door: null, pageFound: null, bonusPicks: 0, bonusFrom: [], event: null, prevEvent: null, eventLog: [], pickIsBonus: false, afterBonus: false, rarePick: false, rareId: null, cursedOffer: null, healPick: false, headLeft: 0, headTotal: 0, noise: newNoise(), shushReady: false });
   setStats(applyKits(applyRenovations(baseStats(), progress), progress.bag, mode));
   game.flags = bagFlags(progress.bag, mode); game.kit = kitField(progress.bag, mode);
   syncLook();
@@ -371,6 +372,7 @@ function startWave(n) {
     const door = DOORS[game.door]?.banner;
     const sub = game.guide ? 'Quick training: you can skip it' : kind === 'boss' ? BOSSES[bossKind()].lead || 'A rogue author approaches…' : kind === 'elite' ? '★ Elite room: they fight back' : n === 1 ? wingDef().intro : door || wingDef().name;
     const evSub = game.event ? EVENT_BANNER[game.event.kind] + (door && kind === 'normal' ? ' · ' + door.replace(/:.*/, '') : '') : '';
+    game.kicker = game.guide ? '' : placeName(game.wingN);   // shown over the ROOM banner (the guided room's prompt sits there)
     banner(`ROOM ${n}/${roomsIn(game.wingN)}`, isSurvive() ? `SURVIVE ${SURVIVE_SECONDS} s: stay alive, no need to clear the room${door && kind === 'normal' && n > 1 ? ' · ' + door.replace(/:.*/, '') : ''}` : evSub || sub);
     if (isSurvive() && !tipSeen('survive-room')) { markTip('survive-room'); setTimeout(() => { if (game.state === 'playing' && isSurvive()) toast('⏱️ Survive rooms: the timer ends the room. Dodge, throw, stay alive.', 3600, true); }, 1800); }
   } else banner(`WAVE ${n}`, n % 5 === 0 ? 'A rogue author approaches…' : '');
@@ -445,7 +447,7 @@ function waveCleared() {
   if (game.event?.kind === 'drop') for (let i = pickups.length - 1; i >= 0; i--) if (pickups[i].type === 'goldbook') pickups.splice(i, 1);   // books still on the floor don't count
   const wingDone = isStory() && game.wave >= bossRoom(game.wingN);
   const noisePay = wingDone ? bankNoise() : 0;   // clearing the wing banks the pot
-  banner(wingDone ? 'WING CLEARED!' : 'SHELF CLEARED!', `${isStory() ? '' : `+${bonus.toLocaleString()} · `}+${fine} 🪙 fines${noisePay ? ` · +${noisePay} noise bonus banked` : ''}${game.noHitWave ? ' · flawless!' : ''}`);
+  banner(wingDone ? 'CHAPTER CLEARED!' : 'SHELF CLEARED!', `${isStory() ? '' : `+${bonus.toLocaleString()} · `}+${fine} 🪙 fines${noisePay ? ` · +${noisePay} noise bonus banked` : ''}${game.noHitWave ? ' · flawless!' : ''}`);
   // Heal-or-heart (v1.27.0): replaces the Reading break and Patched Coat's heart. The story boss room ends the wing, so nothing is offered there.
   game.healPick = healPickDue({ story: isStory(), wave: game.wave, isElite: isStory() && game.wave === eliteRoom(game.wingN), wingEnd: wingDone, coat: game.flags.coat, door: game.door });
   if (isStory() && game.door === 'mystery') resolveMystery();
@@ -1873,7 +1875,7 @@ if (DEBUG) {
     fire, damageEnemy, orbiterPositions, consts: { STORY_ENEMY_SCALE, ORBIT_RADIUS, ORBIT_RING, ORBIT_SCALE, BOSS_TRANS, MARGIN_SIDE },   // QA only (v1.15.1 look & feel checks)
     get waterHunt() { return waterHunt; }, shhhReady, doShhh, get noisy() { return isNoisy(); }, noiseMeterShown, materialise, makeEnemy, freeze: (on) => { debugFreeze = !!on; }, startRun: (m, w) => startRun(m, w, { noGuide: true }), startWave, get guide() { return game.guide; }, tipsSeen: () => tips.seen.slice(), setSurviveT: (t) => { game.surviveT = t; }, killAll: () => { for (const e of [...enemies]) killEnemy(e, 'cleanup'); spawnQueue.length = 0; telegraphs.length = 0; },
     get progress() { return progress; }, setFines: (n) => { setProgress({ ...progress, fines: n }); saveProgress(); renderFineBadges(); },
-    unlockAll: () => { setProgress({ ...progress, unlocked: WINGS.length }); saveProgress(); },
+    unlockAll: () => { setProgress(unlockEverything(progress)); saveProgress(); },
 
     useMechanic: (hooks) => { addMechanic('qa', hooks); qaMechanic = 'qa'; }, setTide: (t) => { game.tideT = t; game.tidePh = tidePhase(t).phase; },   // QA: jump to a point of the tide cycle (v1.30.0)
     bossStripX0, render, god: () => { player.hp = 999; stats.maxHp = 999; },

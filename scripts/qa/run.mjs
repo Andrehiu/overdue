@@ -103,6 +103,16 @@ const TITLE_FIT_JS = () => {
 };
 
 const browser = await chromium.launch();
+// The 2.0 notice is on with ?debug=1 and would cover the title of every returning-save flow; bookshelfFlow checks it on its own.
+const newContext = browser.newContext.bind(browser);
+browser.newContext = async ({ notice2 = false, ...opts } = {}) => {
+  const ctx = await newContext(opts);
+  if (!notice2) await ctx.addInitScript(() => { window.__qaNoNotice = true; });
+  return ctx;
+};
+// The bookshelf and the open book are canvases with a real button over each thing that can be tapped.
+const HIT = (id) => `#story .art-hit[data-id="${id}"]`;
+const HITS = () => [...document.querySelectorAll('#story .art-hit')].map((b) => { const r = b.getBoundingClientRect(); return { id: b.dataset.id, label: b.getAttribute('aria-label'), in: r.left >= -1 && r.top >= -1 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1, w: r.width, h: r.height }; });
 const shot = (page, name) => page.screenshot({ path: join(OUT, `${name}.png`) });
 
 // Relative luminance of a CSS rgb() colour (0 = black, 1 = white).
@@ -215,7 +225,7 @@ async function screensFlow(name, opts, full) {
     // v1.13.0: a brand-new player sees only Story / How to play / Settings (plus the plain caption under Story)
     const freshMenus = await page.evaluate(`(${TITLE_MENUS_JS})()`);
     record(area, 'fresh save: title shows only Story, How to play, Settings', ['story', 'howto', 'settings'].every((a) => freshMenus.includes(a)) && freshMenus.filter((a) => !['story', 'howto', 'settings', 'fullscreen'].includes(a)).length === 0, freshMenus.join(','));
-    record(area, 'Story button has its plain caption', (await page.textContent('[data-act=story] .cap')) === '7-room levels with a boss');
+    record(area, 'Story button has its plain caption', (await page.textContent('[data-act=story] .cap')) === 'books of five chapters');
     // A returning save shows everything at once (every menu, captions, fines count): the title must still fit
     await page.evaluate(RETURNING_SAVE_JS); await page.reload(); await page.waitForTimeout(700);
     await page.evaluate(() => __overdue.setFines(1234));
@@ -225,7 +235,7 @@ async function screensFlow(name, opts, full) {
     const fit2 = await page.evaluate(`(${TITLE_FIT_JS})()`);
     record(area, 'returning title (all menus + captions) fits without scrolling', fit2.length === 0, fit2.join(' | '));
     const caps = await page.$$eval('#title .cap', (cs) => cs.filter((c) => c.offsetParent).map((c) => `${c.parentElement.dataset.act}:${c.textContent}:${getComputedStyle(c).fontSize}`));
-    record(area, 'title captions: Story, Endless, Renovations, Hall of Fame, Codex', caps.length === 5, caps.join(' | '));
+    record(area, 'title captions: Continue, Bookshelf, Endless, Renovations, Hall of Fame, Codex', caps.length === 6, caps.join(' | '));
     await tap('[data-act=play]');
     await page.evaluate(() => __overdue.god()); await page.waitForTimeout(2500);
     await shot(page, `${name}-2-play`);
@@ -418,9 +428,13 @@ async function screensFlow(name, opts, full) {
     await tap('#shop [data-act=shopback]'); await page.waitForTimeout(250);
     await tap('#title [data-act=story]'); await page.waitForTimeout(300);
     await shot(page, `${name}-9-story`);
-    const tiles = await page.$$eval('#wingGrid .wing', (bs) => bs.map((b) => b.disabled));
-    record(area, 'wing select: 10 wings, only wing 1 open', tiles.length === 10 && !tiles[0] && tiles.slice(1).every(Boolean), `${tiles.filter((d) => !d).length} open`);
-    await tap('#btnEnterWing'); await page.waitForTimeout(300);
+    const shelf = await page.evaluate(HITS), spines = shelf.filter((h) => /^b\d$/.test(h.id));
+    record(area, 'bookshelf: 7 books, only Night Shift open, every tap target on screen', spines.length === 7 && /Night Shift, open, 0 of 5/.test(spines[0].label) && spines.slice(1).every((h) => /locked|coming later/.test(h.label)) && shelf.every((h) => h.in), JSON.stringify(spines.map((h) => h.label)));
+    await tap(HIT('b0')); await page.waitForSelector(HIT('start')); await page.waitForFunction(() => !document.getElementById('shelfExtra').hidden);
+    await shot(page, `${name}-9b-open-book`);
+    const book = await page.evaluate(HITS);
+    record(area, 'open book: five chapters and Start, all on screen', ['c0', 'c1', 'c2', 'c3', 'c4', 'start', 'back'].every((id) => book.some((h) => h.id === id && h.in)), book.map((h) => h.id).join(','));
+    await tap(HIT('start')); await page.waitForTimeout(300);
     await page.evaluate(() => __overdue.god()); await page.waitForTimeout(1800);
     await shot(page, `${name}-10-story-room`);
     record(area, 'arena fills screen (story room)', (await page.evaluate(`(${FILL_JS})()`)) >= FILL_MIN, `${Math.round((await page.evaluate(`(${FILL_JS})()`)) * 100)}%`);
@@ -584,7 +598,7 @@ async function screensFlow(name, opts, full) {
     const won = await page.evaluate(() => ({ title: document.querySelector('#goTitle').textContent, unlocked: __overdue.progress.unlocked, next: !document.querySelector('#btnNextWing').hidden }));
     const cl = await page.evaluate(() => { const e = document.querySelector('#goSub'); return { t: e.textContent, vis: !e.hidden }; });
     record(area, 'wing-cleared screen shows the cleared line', cl.vis && cl.t.length > 10, cl.t);
-    record(area, 'clearing wing 1 unlocks wing 2', /cleared/i.test(won.title) && won.unlocked === 2 && won.next, JSON.stringify(won));
+    record(area, 'clearing chapter 1 opens chapter 2 and offers it', /cleared/i.test(won.title) && won.unlocked === 2 && won.next, JSON.stringify(won));
     const btns = await page.$$eval('#gameover .menu.row button:not([hidden])', (bs) => bs.map((b) => { const r = b.getBoundingClientRect(); return { t: b.textContent.trim(), ok: r.top >= 0 && r.bottom <= innerHeight + 1 && r.left >= 0 && r.right <= innerWidth + 1 }; }));
     record(area, 'end-screen buttons on screen with a big build', btns.length >= 3 && btns.every((b) => b.ok), btns.filter((b) => !b.ok).map((b) => b.t).join(', ') || `${btns.length} buttons visible`);
 
@@ -761,7 +775,7 @@ async function menusFlow(name, opts) {
     record(area, 'title buttons on screen', !(await check('title')).length, (await check('title')).join(', '));
     await page.evaluate(() => __overdue.setFines(1000));
     for (const [id, act, back] of [['howto', 'howto', 'back'], ['settings', 'settings', 'back'], ['leaderboard', 'leaderboard', 'back'],
-      ['codex', 'codex', 'back'], ['story', 'story', 'back'], ['shop', 'shop', 'shopback']]) {
+      ['codex', 'codex', 'back'], ['shop', 'shop', 'shopback']]) {
       await page.click(`#title [data-act=${act}]`); await page.waitForTimeout(350);
       if (id === 'codex' || id === 'shop' || id === 'howto') await shot(page, `${name}-menu-${id}`);
       const bad = await check(id);
@@ -772,6 +786,11 @@ async function menusFlow(name, opts) {
       if (['codex', 'shop', 'settings', 'howto'].includes(id)) {
         const ov = await page.evaluate(`(${PINNED_CHECK})('${id}')`);
         record(area, `${id}: pinned row covers nothing and fits the column`, !ov.length, ov.join('; '));
+      }
+      if (id === 'settings') {   // a stray merge marker once dropped the backup boxes' rule (1.26.3 to 1.35.0)
+        const bk = await page.evaluate(() => [...document.querySelectorAll('.backup-text')].map((e) => { const c = getComputedStyle(e); return { border: c.borderTopColor, color: c.color }; }));
+        const lum = await Promise.all(bk.map((b) => page.evaluate(`(${LUM})('${b.color}')`)));
+        record(area, 'backup and share boxes: their styling applies and the text is light on dark', bk.length >= 2 && bk.every((b) => /155, 231, 220/.test(b.border)) && lum.every((l) => l > 0.6), JSON.stringify(bk));
       }
       if (id === 'shop') {
         const rt = await page.$$eval('#shopList .reno > div > small:not(.lvl)', (els) => els.map((e) => e.textContent));
@@ -788,9 +807,20 @@ async function menusFlow(name, opts) {
       }
       await page.click(`#${id} [data-act=${back}]`); await page.waitForTimeout(250);
     }
+    {
+      await page.click('#title [data-act=story]'); await page.waitForSelector(HIT('b0'));
+      const shelf = await page.evaluate(HITS);
+      record(area, 'bookshelf: every tap target on screen and at least 40px', shelf.length >= 9 && shelf.every((h) => h.in && Math.min(h.w, h.h) >= 40), shelf.filter((h) => !h.in || Math.min(h.w, h.h) < 40).map((h) => `${h.id} ${Math.round(h.w)}x${Math.round(h.h)}`).join(', ') || `${shelf.length} targets`);
+      await shot(page, `${name}-menu-shelf`);
+      await page.click(HIT('b0')); await page.waitForFunction(() => !document.getElementById('shelfExtra').hidden);
+      const book = await page.evaluate(HITS);
+      record(area, 'open book: every tap target on screen', book.length >= 7 && book.every((h) => h.in), book.filter((h) => !h.in).map((h) => h.id).join(', ') || `${book.length} targets`);
+      await shot(page, `${name}-menu-book`);
+      await page.click(HIT('back')); await page.waitForSelector(HIT('b0')); await page.click(HIT('back')); await page.waitForTimeout(250); // fixed-wait ok: screen transition settle
+    }
     // v1.18.0 Book Bag: hidden until wing 1 is cleared; then a one-time card; shop and story bag row fit and read well
     {
-      const hidden = await page.evaluate(() => { __overdue.setProgress({ fines: 1000, unlocked: 1, best: { 1: 3 }, cleared: [] }); return { row: !document.getElementById('bagRow') || document.getElementById('bagRow').hidden }; });
+      const hidden = await page.evaluate(() => { __overdue.setProgress({ fines: 1000, unlocked: 1, best: { 1: 3 }, cleared: [] }); return { row: document.getElementById('bagRow').hidden || document.querySelector('#shop .bag-btn').hidden }; });
       record(area, 'v1.18.0: bag hidden before wing 1 is cleared', hidden.row);
       await page.evaluate(() => { __overdue.setProgress({ fines: 1000, lifetime: 1000, unlocked: 2, best: { 1: 7 }, cleared: [1], kits: { cart: true, badge: true, coat: true }, straps: 1, bag: ['cart'] }); localStorage.setItem('overdue.tips.v1', JSON.stringify({ seen: ['a2hs-off', 'whatsnew-1.32.0'] })); });
       await page.reload(); await page.waitForTimeout(2200);
@@ -813,20 +843,13 @@ async function menusFlow(name, opts) {
       await page.click('#bagList button[data-kit=lantern]'); await page.waitForTimeout(200);
       const bought = await page.evaluate(() => ({ owned: __overdue.progress.kits.lantern, fines: __overdue.progress.fines, saved: JSON.parse(localStorage.getItem('overdue.progress.v1')) }));
       record(area, 'v1.18.0: buying a kit spends fines and saves both in one write', bought.owned === true && bought.fines === 940 && bought.saved.kits.lantern === true && bought.saved.fines === 940, JSON.stringify([bought.fines, bought.saved.fines]));
-      await page.click('#bag [data-act=bagback]'); await page.waitForTimeout(200);
-      await page.click('#shop [data-act=shopback]'); await page.waitForTimeout(250);
-      await page.click('#title [data-act=story]'); await page.waitForTimeout(400);
-      await shot(page, `${name}-menu-story-bag`);
       const sRow = await page.evaluate(() => { const r = document.getElementById('bagRow'); return { shown: !r.hidden && r.offsetParent !== null, slots: r.querySelectorAll('.bag-slot').length, info: document.getElementById('bagInfo').textContent }; });
-      record(area, 'v1.18.0: story screen shows the bag row with 2 slots (1 strap)', sRow.shown && sRow.slots === 2, JSON.stringify(sRow).slice(0, 90));
-      const sFit = await page.evaluate(`(${FIT_CHECK})('story')`);
-      record(area, 'v1.18.0: story screen with the bag row fits without scrolling', !sFit.length, sFit.join('; '));
-      const sBad2 = await check('story');
-      record(area, 'v1.18.0: story buttons on screen with the bag row', !sBad2.length, sBad2.join(', '));
+      record(area, 'v1.18.0: Book Bag screen shows the packed row with 2 slots (1 strap)', sRow.shown && sRow.slots === 2, JSON.stringify(sRow).slice(0, 90));
       await page.click('#bagSlots .bag-slot:nth-child(2)'); await page.waitForTimeout(150);
       const packed = await page.evaluate(() => __overdue.progress.bag);
       record(area, 'v1.18.0: tapping an empty slot packs the next kit you own (and saves)', packed.length === 2 && packed[0] === 'cart', packed.join(','));
-      await page.click('#story [data-act=back]'); await page.waitForTimeout(250);
+      await page.click('#bag [data-act=bagback]'); await page.waitForTimeout(200);
+      await page.click('#shop [data-act=shopback]'); await page.waitForTimeout(250);
     }
     // v1.14.0: a finished run is logged to overdue.runs.v1; Settings -> Share stats makes an OVS1: code (box shown when the clipboard is refused) and still fits
     {
@@ -899,7 +922,7 @@ async function menusFlow(name, opts) {
       }, [kind, LONG]);
       await page.waitForFunction(() => __overdue.game.state === 'gameover', null, { timeout: 20000 }).catch(() => {});
       await page.waitForTimeout(400);
-      await page.evaluate(() => { for (const i of ['nudge', 'whatsNew']) document.getElementById(i).hidden = true; });
+      await page.evaluate(() => { for (const i of ['nudge', 'notice2']) document.getElementById(i).hidden = true; });
       if (kind === 'story-cleared' && /ipad-landscape|iphone-se|iphone-landscape/.test(name)) await shot(page, `${name}-end-long-build-cleared`);
       const eb = await page.evaluate(`(${FIT_CHECK})('gameover')`);
       record(area, `${kind} end screen with a 14-perk build${kind === 'story-cleared' ? ' + first clear + unlock' : ''}: fits, nothing under the row (v1.16.3)`, !eb.length, eb.join('; '));
@@ -917,6 +940,38 @@ async function menusFlow(name, opts) {
     record(area, 'pause with a long build: fits without scrolling (v1.16.3)', !pbad.length, pbad.join('; '));
   } catch (e) { record(area, 'menus flow completed', false, e.message.split('\n')[0]); }
   await ctx.close();
+  return record.list;
+}
+
+// ---------------------------------------------------------------- v1.35.0: the 2.0 notice (built, on only with ?debug=1) and the end screen heading
+async function noticeFlow() {
+  const record = recorder();
+  for (const [name, dev] of [['iphone', devices['iPhone 13 landscape']], ['se', devices['iPhone SE landscape']], ['ipad', devices['iPad Pro 11 landscape']]]) {
+    const area = `notice/${name}`;
+    const ctx = await browser.newContext({ ...dev, notice2: true });
+    await ctx.addInitScript(() => { try { if (localStorage.getItem('overdue.tips.v1') === null) localStorage.setItem('overdue.tips.v1', '{"seen":["a2hs-off","bag-unlock"]}'); } catch {} });
+    const page = await ctx.newPage(), errs = [];
+    page.on('pageerror', (e) => errs.push(e.message));
+    try {
+      await page.goto(URL0); await page.waitForFunction(() => window.__overdue);
+      record(area, 'a brand-new player never sees the 2.0 notice', await page.evaluate(() => document.getElementById('notice2').hidden));
+      await page.evaluate(() => localStorage.clear()); await page.evaluate(RETURNING_SAVE_JS); await page.reload();
+      await page.waitForSelector('#notice2 .art-hit');
+      const b = await page.$eval('#notice2 .art-hit', (e) => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && r.height >= 40; });
+      record(area, 'a returning player sees it, button on screen', b);
+      await shot(page, `notice-${name}`);
+      await page.click('#notice2 .art-hit'); await page.waitForSelector(HIT('b0'));
+      record(area, 'its button opens the bookshelf and saves "seen" inside books', await page.evaluate(() => document.getElementById('notice2').hidden && JSON.parse(localStorage.getItem('overdue.progress.v1')).books.notice === true));
+      await page.reload(); await page.waitForFunction(() => window.__overdue);
+      record(area, 'it never shows twice', await page.evaluate(() => document.getElementById('notice2').hidden));
+      // A run that ends with something new for the Codex: no pop-up over the end screen heading
+      await page.evaluate(() => { const O = __overdue; O.startRun('story', 1); O.stats.maxHp = 5; O.player.hp = 1; O.player.inv = 0; O.die(); });
+      await page.waitForFunction(() => __overdue.game.state === 'gameover' && !document.getElementById('gameover').hidden && document.getAnimations().length === 0, null, { timeout: 20000 });
+      record(area, 'no toast or Codex pop-up over the game-over heading', await page.evaluate(() => document.getElementById('toast').hidden));
+      record(area, 'no page errors', errs.length === 0, errs.join('; ').slice(0, 200));
+    } catch (e) { record(area, 'notice flow completed', false, e.message.split('\n')[0]); }
+    await ctx.close();
+  }
   return record.list;
 }
 
@@ -958,12 +1013,19 @@ async function portraitRotatedFlow(label, device, port) {
       await tap('#bagList button[data-kit=lantern]'); await page.waitForTimeout(250);
       record(area, 'v1.18.0 portrait: a touch tap buys a kit (fines 1000 -> 940, saved)', await page.evaluate(() => __overdue.progress.kits.lantern === true && __overdue.progress.fines === 940 && JSON.parse(localStorage.getItem('overdue.progress.v1')).fines === 940));
       await tap('#bag [data-act=bagback]'); await page.waitForTimeout(250); await tap('#shop [data-act=shopback]'); await page.waitForTimeout(250);
-      await tap('#title [data-act=story]'); await page.waitForTimeout(400);
-      await shot(page, `${label}-portrait-story-bag`);
-      record(area, 'v1.18.0 portrait: story bag row and buttons inside the stage', await inStage('#bagRow, #bagRow button, #story .menu button'));
+      await tap('#title [data-act=shop]'); await page.waitForTimeout(350);
+      await tap('#shop [data-act=bag]'); await page.waitForTimeout(350);
+      record(area, 'v1.18.0 portrait: Book Bag packed row inside the stage', await inStage('#bagRow, #bagRow button'));
       await tap('#bagSlots .bag-slot:nth-child(2)'); await page.waitForTimeout(200);
       record(area, 'v1.18.0 portrait: a touch tap on an empty slot packs a kit', await page.evaluate(() => __overdue.progress.bag.length === 2));
-      await tap('#story [data-act=back]'); await page.waitForTimeout(250);
+      await tap('#bag [data-act=bagback]'); await page.waitForTimeout(250); await tap('#shop [data-act=shopback]'); await page.waitForTimeout(250);
+      await tap('#title [data-act=story]'); await page.waitForSelector(HIT('b0'));
+      await shot(page, `${label}-portrait-shelf`);
+      record(area, 'portrait: bookshelf tap targets inside the stage', await inStage('#story .art-hit'));
+      await tap(HIT('b0')); await page.waitForFunction(() => !document.getElementById('shelfExtra').hidden);
+      await shot(page, `${label}-portrait-book`);
+      record(area, 'portrait: a touch tap opens a book, targets inside the stage', await inStage('#story .art-hit, #shelfExtra button'));
+      await tap(HIT('back')); await page.waitForSelector(HIT('b0')); await tap(HIT('back')); await page.waitForTimeout(250); // fixed-wait ok: screen transition settle
     }
     // start a run, freeze enemies, and drive the joystick with real touches
     await page.evaluate(() => { __overdue.startRun('endless'); __overdue.god(); });   // (freeze() would freeze the player too; killAll() would end the room)
@@ -1085,55 +1147,30 @@ async function act2Flow() {
   const errs = [];
   page.on('pageerror', (e) => errs.push(e.message));
   const dbg = URL0 + (URL0.includes('?') ? '&' : '?') + 'debug=1';
+  await ctx.addInitScript(() => { try { if (localStorage.getItem('overdue.tips.v1') === null) localStorage.setItem('overdue.tips.v1', '{"seen":["a2hs-off","bag-unlock"]}'); } catch {} });
   await page.goto(dbg); await page.waitForTimeout(600); await installTiming(page);
   const progressKey = () => page.evaluate(() => localStorage.getItem('overdue.progress.v1'));
-  const swipe = (dx) => page.evaluate((d) => {
-    const el = document.querySelector('#story'), mk = (x) => new Touch({ identifier: 7, target: el, clientX: x, clientY: 200 });
-    const x0 = 400, a = mk(x0), b = mk(x0 + d);
-    el.dispatchEvent(new TouchEvent('touchstart', { touches: [a], changedTouches: [a], bubbles: true }));
-    el.dispatchEvent(new TouchEvent('touchend', { touches: [], changedTouches: [b], bubbles: true }));
-  }, dx);
-  const actTitle = () => page.evaluate(() => document.querySelector('#actTitle').textContent);
-
-  // 1. fresh save: wing map starts on Act I, swipe left shows Act II locked, swipe right comes back, arrows do the same
-  await page.click('#title [data-act="story"]'); await page.waitForTimeout(300);
+  // 1. which books are open follows the save; looking never writes to it
+  const shelfLabels = async () => { await page.click('#title [data-act="story"]'); await page.waitForSelector(HIT('b0')); const l = (await page.evaluate(HITS)).filter((h) => /^b\d$/.test(h.id)).map((h) => h.label); return l; };
+  const toTitle = async () => { await page.click(HIT('back')); await page.waitForSelector('#title:not([hidden])'); };
+  await page.evaluate(RETURNING_SAVE_JS); await page.reload(); await page.waitForFunction(() => window.__overdue); await installTiming(page);
   const before = await progressKey();
-  record('act2', 'wing map opens on Act I', /^Act I · /.test(await actTitle()), await actTitle());
-  await swipe(-140); await page.waitForTimeout(200);
-  const t2 = await actTitle();
-  record('act2', 'swipe left shows "Act II · The Sunken Stacks"', t2 === 'Act II · The Sunken Stacks', t2);
-  const locked = await page.evaluate(() => { const t = [...document.querySelectorAll('#wingGrid .wing')]; return { n: t.length, w11: t[0]?.dataset.wing, off: t.every((b) => b.disabled), lock: document.querySelector('#wingLock').textContent, enter: document.querySelector('#btnEnterWing').disabled }; });
-  const info = await page.evaluate(() => ({ name: document.querySelector('#wingName').textContent, enter: document.querySelector('#btnEnterWing').disabled, info: document.querySelector('#wingInfo').textContent, lock: document.querySelector('#wingLock').textContent, cut: [...document.querySelectorAll('#wingGrid .wing strong')].filter((e) => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1).map((e) => e.textContent) }));
-  record('act2', 'locked Act II page shows Act II info and a disabled Enter (not an Act I wing)', /Act II · The Sunken Stacks/.test(info.name) && info.enter && info.info === '' && /clear .*\(wing 10\)/.test(info.lock), JSON.stringify(info));
-  record('act2', 'wing tile names show in full on the Act II page (wrap, nothing cut off)', info.cut.length === 0, info.cut.join(' | '));
-  record('act2', 'Act II is visible but locked on a fresh save', locked.n === 10 && locked.w11 === '11' && locked.off && /Locked|🔒/.test(locked.lock), JSON.stringify(locked));
-  await shot(page, 'act2-wingmap-locked');
-  await swipe(140); await page.waitForTimeout(200);
-  record('act2', 'swipe right returns to Act I', /^Act I · /.test(await actTitle()));
-  await page.click('#actNext'); await page.waitForTimeout(150);
-  record('act2', 'arrow button moves to Act II', /^Act II · /.test(await actTitle()));
-  await page.click('#actPrev'); await page.waitForTimeout(150);
-  record('act2', 'arrow button moves back to Act I', /^Act I · /.test(await actTitle()));
-  record('act2', 'browsing the wing map never changes saved progress', (await progressKey()) === before);
-
-  // v1.20.0: wing 16 (The Reservoir) sits on the Act II page: locked on a fresh save, unlocked once wing 15 is cleared, still 10 tiles (2 placeholders since 1.30.0)
-  const tile16 = () => page.evaluate(() => { const t = [...document.querySelectorAll('#wingGrid .wing')], b = t.find((x) => x.dataset.wing === '16'); return { n: t.length, soon: t.filter((x) => x.classList.contains('soon')).length, found: !!b, locked: !!b && b.disabled, name: b ? b.querySelector('strong').textContent : '' }; });
-  await page.click('#actNext'); await page.waitForTimeout(150);
-  const fresh16 = await tile16();
-  record('act2', 'wing 16 The Reservoir is on the Act II page, locked on a fresh save (10 tiles, 2 coming soon)', fresh16.found && fresh16.locked && fresh16.name === 'The Reservoir' && fresh16.n === 10 && fresh16.soon === 2, JSON.stringify(fresh16));
-  await page.evaluate(() => __overdue.setProgress({ v: 1, fines: 0, lifetime: 0, unlocked: 15, best: {}, cleared: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], reno: {} }));
-  await page.click('#actPrev'); await page.click('#actNext'); await page.waitForTimeout(150);
-  const w15 = await tile16();
-  record('act2', 'wing 16 stays locked while wing 15 is not cleared', w15.locked, JSON.stringify(w15));
-  await page.evaluate(() => __overdue.setProgress({ v: 1, fines: 0, lifetime: 0, unlocked: 16, best: {}, cleared: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], reno: {} }));
-  await page.click('#actPrev'); await page.click('#actNext'); await page.waitForTimeout(150);
-  const open16 = await tile16();
-  record('act2', 'wing 16 is unlocked once wing 15 is cleared (10 tiles, 2 coming soon)', open16.found && !open16.locked && open16.n === 10 && open16.soon === 2, JSON.stringify(open16));
-  await shot(page, 'act2-wingmap-wing16');
-  await page.evaluate(() => { __overdue.setProgress(null); }); await page.click('#actPrev'); await page.waitForTimeout(150);
+  const fresh = await shelfLabels();
+  record('act2', 'bookshelf: a save with nothing cleared has only Night Shift open', /open/.test(fresh[0]) && /The Sunken Stacks, locked/.test(fresh[1]) && fresh.slice(2).every((l) => /locked|coming later/.test(l)), fresh.join(' / '));
+  await page.click(HIT('b1')); await page.waitForTimeout(200); // fixed-wait ok: one redraw
+  record('act2', 'tapping a locked book stays on the shelf', await page.evaluate((s) => !!document.querySelector(s), HIT('b1')));
+  await shot(page, 'act2-shelf-locked');
+  await toTitle();
+  record('act2', 'looking at the shelf never changes saved progress', (await progressKey()) === before);
+  await page.evaluate(() => __overdue.setProgress({ v: 1, fines: 0, lifetime: 50, unlocked: 11, best: {}, cleared: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], reno: {} }));
+  const after = await shelfLabels();
+  record('act2', 'clearing Night Shift opens The Sunken Stacks', /The Sunken Stacks, open, 0 of 5/.test(after[1]), after[1]);
+  await page.click(HIT('b1')); await page.waitForFunction(() => !document.getElementById('shelfExtra').hidden);
+  await shot(page, 'act2-book-open');
+  await page.click(HIT('back')); await page.waitForSelector(HIT('b0')); await toTitle();
+  await page.evaluate(() => { __overdue.setProgress({ v: 1, fines: 0, lifetime: 50, unlocked: 1, best: { 1: 2 }, cleared: [], reno: {} }); });
 
   // 2. hidden tester switch: 7 taps on the version line
-  await page.evaluate(() => document.querySelector('#story [data-act="back"]').click()); await page.waitForTimeout(250);
   const preTester = await progressKey();
   for (let i = 0; i < 6; i++) await page.click('#title .version-label');
   record('act2', '6 taps do not switch tester mode on', await page.evaluate(() => localStorage.getItem('overdue.tester.v1')) === null);
@@ -1142,15 +1179,14 @@ async function act2Flow() {
   record('act2', '7 taps: toast "Tester mode on", saved in overdue.tester.v1, TESTER tag on the title', tj.key === '{"on":true}' && /Tester mode on/.test(tj.toast || '') && tj.tag, JSON.stringify(tj));
   record('act2', 'tester switch leaves overdue.progress.v1 untouched', (await progressKey()) === preTester);
   await shot(page, 'title-tester');
-  await page.click('#title [data-act="story"]'); await page.waitForTimeout(250);
-  await page.click('#actNext'); await page.waitForTimeout(150);
-  const open = await page.evaluate(() => [...document.querySelectorAll('#wingGrid .wing:not(.soon)')].map((b) => !b.disabled));
-  record('act2', 'tester mode opens wings 11-18', open.length === 8 && open.every(Boolean), JSON.stringify(open));
+  const tl = await shelfLabels();
+  record('act2', 'tester mode opens every built book', /open/.test(tl[0]) && /open/.test(tl[1]), tl.slice(0, 2).join(' / '));
+  await toTitle();
   // a tester run banks fines but never unlocks, clears or sets a best room
   await page.evaluate(() => { const O = __overdue; O.startRun('story', 11); O.startWave(3); O.game.fines = 12; O.die(); });
   await page.waitForTimeout(2500);
   const pr = await page.evaluate(() => ({ ...__overdue.progress }));
-  record('act2', 'a tester run earns fines but sets no best room and unlocks nothing', pr.fines > 0 && Object.keys(pr.best).length === 0 && pr.unlocked === 1 && pr.cleared.length === 0, JSON.stringify({ fines: pr.fines, best: pr.best, unlocked: pr.unlocked }));
+  record('act2', 'a tester run earns fines but sets no best room and unlocks nothing', pr.fines > 0 && JSON.stringify(pr.best) === '{"1":2}' && pr.unlocked === 1 && pr.cleared.length === 0, JSON.stringify({ fines: pr.fines, best: pr.best, unlocked: pr.unlocked }));
   // switch off again (7 more taps from the title)
   await page.evaluate(() => { __overdue.game.state = 'title'; document.querySelectorAll('.screen').forEach((e) => { e.hidden = e.id !== 'title'; }); });
   await page.waitForTimeout(300);
@@ -1652,20 +1688,19 @@ async function editionsFlow() {
     });
     record(area, 'Damp: walking through puddles slows the player by ~30%', slow.ratio > 0.62 && slow.ratio < 0.78, JSON.stringify(slow));
   }
-  // ---- wing map at iPhone SE size: the longest two-Edition line fits (nothing cut off, above the Enter button) ----
+  // ---- open book at iPhone SE size: the long Sunken Stacks chapter names, every row and Start on screen ----
   {
     const se = await browser.newContext(devices['iPhone SE landscape']);
     const sp = await se.newPage();
-    await sp.goto(URL0 + (URL0.includes('?') ? '&' : '?') + 'debug=1'); await sp.waitForTimeout(500);
-    await sp.evaluate(() => __overdue.setProgress({ v: 1, fines: 0, lifetime: 0, unlocked: 16, best: {}, cleared: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], reno: {} }));
-    await sp.click('#title [data-act="story"]'); await sp.waitForTimeout(300);
-    const wings = [[10, 'The Restricted Section'], [8, 'Rare Books Vault'], [9, 'Map Room'], [14, 'The Dry Dock'], [15, 'The Lantern Harbour'], [16, 'The Reservoir'], [17, 'The Floodgates'], [18, 'The Wreck']];
-    for (const [w, nm] of wings) {
-      if (w > 10) { await sp.evaluate(() => document.querySelector('#actNext').click()); await sp.waitForTimeout(150); } else await sp.evaluate(() => document.querySelector('#actPrev').click());
-      await sp.evaluate((w) => document.querySelector(`#wingGrid .wing[data-wing="${w}"]`).click(), w); await sp.waitForTimeout(150);
-      const fit = await sp.evaluate(() => { const i = document.querySelector('#wingInfo'), b = document.querySelector('#btnEnterWing'), r = i.getBoundingClientRect(), br = b.getBoundingClientRect(); return { text: i.textContent, overflowX: i.scrollWidth > i.clientWidth + 1, inView: r.right <= innerWidth + 0.5 && r.left >= 0, clearOfEnter: r.bottom <= br.top + 1, name: document.querySelector('#wingName').textContent }; });
-      record(area, `SE wing map: wing ${w} (${nm}) shows its Editions line in full, clear of the Enter button`, fit.text.includes('Editions:') && !fit.overflowX && fit.inView && fit.clearOfEnter, JSON.stringify(fit));
-      if (w === 10 || w === 16) await shot(sp, `editions-se-wingmap-wing${w}`);
+    await sp.goto(URL0 + (URL0.includes('?') ? '&' : '?') + 'debug=1'); await sp.waitForTimeout(500); // fixed-wait ok: first paint
+    await sp.evaluate(() => __overdue.setProgress({ v: 1, fines: 0, lifetime: 100, unlocked: 18, best: {}, cleared: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17], reno: {} }));
+    await sp.click('#title [data-act="story"]');
+    for (const [b, id] of [[0, 'night-shift'], [1, 'sunken-stacks']]) {
+      await sp.waitForSelector(HIT(`b${b}`)); await sp.click(HIT(`b${b}`)); await sp.waitForFunction(() => !document.getElementById('shelfExtra').hidden);
+      const hits = await sp.evaluate(HITS);
+      record(area, `SE open book ${id}: every tap target on screen`, hits.length >= 7 && hits.every((h) => h.in), hits.filter((h) => !h.in).map((h) => h.id).join(', ') || `${hits.length} targets`);
+      await shot(sp, `editions-se-book-${id}`);
+      await sp.click(HIT('back'));
     }
     await se.close();
   }
@@ -1816,20 +1851,21 @@ async function wingsFlow(name, opts) {
     record(area, `${name}/${tag}: the player cannot walk into the sea outside the hull`, y0 > 3 * 30 + 4, `y ${Math.round(y0)}`);
   }
   record(area, `${name}: no page or console errors`, errs.length === 0, errs.join('; ').slice(0, 200));
-  // ---- the wing map shows all 18 wings (Act II page: 8 wings + 2 coming soon), 17 and 18 unlock in order
+  // ---- The Sunken Stacks shows 17 Floodgates and 18 The Wreck, which open in order
   await page.evaluate(() => { __overdue.game.state = 'title'; document.querySelectorAll('.screen').forEach((e) => { e.hidden = e.id !== 'title'; }); __overdue.freeze(false); });
-  const tiles = () => page.evaluate(() => { const t = [...document.querySelectorAll('#wingGrid .wing')], f = (w) => t.find((x) => x.dataset.wing === String(w)); return { n: t.length, soon: t.filter((x) => x.classList.contains('soon')).length, l17: !!f(17)?.disabled, l18: !!f(18)?.disabled, n17: f(17)?.querySelector('strong').textContent, n18: f(18)?.querySelector('strong').textContent }; });
-  const mapAt = async (cleared) => { await page.evaluate((cleared) => __overdue.setProgress({ v: 1, fines: 0, lifetime: 0, unlocked: cleared.length + 1, best: {}, cleared, reno: {} }), cleared); await page.evaluate(() => document.querySelector('#title [data-act="story"]').click()); await frames(15); await page.evaluate(() => { const n = document.querySelector('#actNext'); if (n && !n.disabled) n.click(); }); await frames(15); const r = await tiles(); await page.evaluate(() => document.querySelector('#story [data-act="back"]').click()); await frames(15); return r; };
   const to = (n) => Array.from({ length: n }, (_, i) => i + 1);
-  const m15 = await mapAt(to(15)), m16 = await mapAt(to(16)), m17 = await mapAt(to(17));
-  record(area, `${name}: wing map: 17 Floodgates locked until 16 is cleared, 18 The Wreck locked until 17 is cleared (10 tiles, 2 coming soon)`, m15.l17 && m15.l18 && !m16.l17 && m16.l18 && !m17.l17 && !m17.l18 && m17.n === 10 && m17.soon === 2 && m17.n17 === 'The Floodgates' && m17.n18 === 'The Wreck', JSON.stringify({ m15, m16, m17 }));
-  await page.evaluate((c) => __overdue.setProgress({ v: 1, fines: 0, lifetime: 0, unlocked: 18, best: {}, cleared: c, reno: {} }), to(17));
-  await page.evaluate(() => document.querySelector('#title [data-act="story"]').click()); await frames(15); await page.evaluate(() => { const n = document.querySelector('#actNext'); if (n && !n.disabled) n.click(); }); await frames(15);
-  await page.screenshot({ path: join(dir, `${name}-wingmap-act2-18wings.png`) });
-  await page.evaluate(() => document.querySelector('#wingGrid .wing[data-wing="18"]').click()); await frames(15);
-  const fit = await page.evaluate(() => { const i = document.querySelector('#wingInfo'), b = document.querySelector('#btnEnterWing'), r = i.getBoundingClientRect(), br = b.getBoundingClientRect(); return { text: i.textContent, overflowX: i.scrollWidth > i.clientWidth + 1, inView: r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1, clear: r.bottom <= br.top + 1 }; });
-  record(area, `${name}: wing 18 info (Editions line) fits, clear of the Enter button`, fit.text.includes('Editions:') && !fit.overflowX && fit.inView && fit.clear, JSON.stringify(fit));
-  await page.screenshot({ path: join(dir, `${name}-wingmap-wing18-info.png`) });
+  const bookAt = async (cleared) => {
+    await page.evaluate((cleared) => __overdue.setProgress({ v: 1, fines: 0, lifetime: 100, unlocked: cleared.length + 1, best: {}, cleared, reno: {} }), cleared);
+    await page.evaluate(() => document.querySelector('#title [data-act="story"]').click()); await frames(15);
+    await page.evaluate(() => document.querySelector('#story .art-hit[data-id="b1"]').click()); await frames(90);
+    const l = (await page.evaluate(HITS)).filter((h) => /^c\d$/.test(h.id)).map((h) => h.label);
+    await page.screenshot({ path: join(dir, `${name}-book-sunken-${cleared.length}.png`) });
+    await page.evaluate(() => document.querySelector('#story .art-hit[data-id="back"]').click()); await frames(15);
+    await page.evaluate(() => document.querySelector('#story .art-hit[data-id="back"]').click()); await frames(15);
+    return l;
+  };
+  const m15 = await bookAt(to(15)), m17 = await bookAt(to(17));
+  record(area, `${name}: The Sunken Stacks lists its five chapters, ending with The Wreck`, m15.length === 5 && /The Wreck/.test(m15[4]) && /The Wreck/.test(m17[4]) && /locked/i.test(m15[4]) && !/locked/i.test(m17[4]), JSON.stringify({ m15, m17 }));
   await ctx.close();
   return record.list;
 }
@@ -2191,7 +2227,7 @@ async function newPlayerFlow(name, opts) {
     await page.goto(URL0); await page.waitForTimeout(600);
     // ---- fresh save: Story -> wing 1 -> the guided room appears
     await tap('#title [data-act=story]'); await page.waitForTimeout(300);
-    await tap('#btnEnterWing'); await page.waitForTimeout(400);
+    await page.waitForSelector(HIT('start')); await tap(HIT('start')); await page.waitForTimeout(400);
     await page.evaluate(() => __overdue.god());
     record(area, 'guided room starts on a fresh save', await page.evaluate(() => !!__overdue.guide && __overdue.game.state === 'playing' && __overdue.game.wave === 1));
     record(area, 'Skip button is on screen and clear of the pause button and the hearts/fines HUD', await (async () => {
@@ -2229,12 +2265,12 @@ async function newPlayerFlow(name, opts) {
     await page.evaluate(() => { document.querySelector('[data-act=quit]') && 0; });
     await page.reload(); await page.waitForTimeout(600);
     await tap('#title [data-act=story]'); await page.waitForTimeout(300);
-    await tap('#btnEnterWing'); await page.waitForTimeout(400);
+    await page.waitForSelector(HIT('start')); await tap(HIT('start')); await page.waitForTimeout(400);
     record(area, 'the guided room never appears again', await page.evaluate(() => !__overdue.guide && __overdue.game.wave === 1 && __overdue.game.state === 'playing'));
     // ---- Skip: a brand-new save, tap Skip -> straight into the regular room 1
     await page.evaluate(() => localStorage.clear()); await page.reload(); await page.waitForTimeout(600);
     await tap('#title [data-act=story]'); await page.waitForTimeout(300);
-    await tap('#btnEnterWing'); await page.waitForTimeout(500);
+    await page.waitForSelector(HIT('start')); await tap(HIT('start')); await page.waitForTimeout(500);
     await page.evaluate(() => __overdue.god());
     await tap('#btnGuideSkip'); await page.waitForTimeout(500);
     const sk = await page.evaluate(() => ({ guide: !!__overdue.guide, wave: __overdue.game.wave, state: __overdue.game.state, seen: __overdue.tipsSeen().includes('guided-room'), skipShown: getComputedStyle(document.querySelector('#btnGuideSkip')).display }));
@@ -2277,27 +2313,10 @@ async function newPerksFlow(name, opts) {
     return { ctx, page, errors };
   };
   try {
-    // returning 1.14 save: the card shows once
+    // a returning save: the 1.32 noise card is gone (the 2.0 notice has its own checks)
     { const { ctx, page, errors } = await mk(true);
-      await page.goto(URL0); await page.waitForTimeout(1100);
-      const vis = await page.evaluate(() => { const c = document.getElementById('whatsNew'), r = document.querySelector('#whatsNew .nudge-card').getBoundingClientRect(); return { hidden: c.hidden, text: c.textContent, inView: r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth, items: document.querySelectorAll('#wnLines li').length }; });
-      await shot(page, `${name}-whatsnew-card`);
-      // v1.16.1: the card must not cover the title's version line; 7 taps on it switch tester mode while the card is open
-      const hit = await page.evaluate(() => { const l = document.querySelector('#title .version-label').getBoundingClientRect(); const t = document.elementFromPoint(l.x + l.width / 2, l.y + l.height / 2); return !!t && t.classList.contains('version-label'); });
-      // the backdrop still blocks every other tap: Settings (and Story / Endless) do nothing while the card is open
-      const settingsBtn = await page.evaluate(() => { const b = document.querySelector('#title [data-act="settings"]'); if (!b) return null; const r = b.getBoundingClientRect(); const t = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return { blocked: !b.contains(t), inView: r.bottom <= innerHeight }; });
-      if (settingsBtn && settingsBtn.inView) { await page.mouse.click(await page.evaluate(() => { const r = document.querySelector('#title [data-act="settings"]').getBoundingClientRect(); return r.x + r.width / 2; }), await page.evaluate(() => { const r = document.querySelector('#title [data-act="settings"]').getBoundingClientRect(); return r.y + r.height / 2; })); await page.waitForTimeout(250); }
-      const stillTitle = await page.evaluate(() => !document.getElementById('settings').hidden === false && !document.getElementById('whatsNew').hidden);
-      record(area, "a tap on Settings does nothing while the What's-new card is open", settingsBtn && settingsBtn.blocked && stillTitle, JSON.stringify({ settingsBtn, stillTitle }));
-      for (let i = 0; i < 7; i++) await page.click('#title .version-label');
-      const tester = await page.evaluate(() => localStorage.getItem('overdue.tester.v1'));
-      record(area, "version line stays visible and tappable with the What's-new card open (7 taps = tester mode)", hit && tester === '{"on":true}', JSON.stringify({ hit, tester }));
-      for (let i = 0; i < 7; i++) await page.click('#title .version-label');
-      record(area, "What's new card shows for a returning save, on screen, 2-3 lines", !vis.hidden && /New in 1\.32: noise/.test(vis.text) && /The library hears you\. Kills make noise/.test(vis.text) && vis.inView && vis.items >= 1 && vis.items <= 3, JSON.stringify({ ...vis, text: vis.text.slice(0, 60) }));
-      await page.click('#btnWnOk'); await page.waitForTimeout(200);
-      record(area, "What's new card closes with its one button", await page.evaluate(() => document.getElementById('whatsNew').hidden));
-      await page.reload(); await page.waitForTimeout(1100);
-      record(area, "What's new card never shows twice", await page.evaluate(() => document.getElementById('whatsNew').hidden && __overdue.tipsSeen().includes('whatsnew-1.32.0')));
+      await page.goto(URL0); await page.waitForFunction(() => window.__overdue);
+      record(area, "a returning save gets no What's-new card", await page.evaluate(() => !document.getElementById('whatsNew')));
       // NEW badges on the first offer; this player has not been stamped as fresh, so the badges are still pending
       await page.evaluate(() => { localStorage.setItem('overdue.tips.v1', '{"seen":["a2hs-off","whatsnew-1.32.0","perk-stack"]}'); }); await page.reload(); await page.waitForTimeout(700);
       await page.evaluate(() => { __overdue.startRun('endless'); __overdue.game.banished.add('leakypen'); __overdue.game.banished.add('librarycat'); __overdue.showUpgrades(); __overdue.showCards(['leakypen', 'footnotes', 'librarycat']); }); await page.waitForTimeout(900);
@@ -2313,7 +2332,7 @@ async function newPerksFlow(name, opts) {
     // fresh install: nothing shown, everything stamped
     { const { ctx, page, errors } = await mk(false);
       await page.goto(URL0); await page.waitForTimeout(1100);
-      record(area, "What's new card never shows on a fresh install", await page.evaluate(() => document.getElementById('whatsNew').hidden && __overdue.tipsSeen().includes('whatsnew-1.32.0') && __overdue.tipsSeen().includes('badge-leakypen')));
+      record(area, 'a fresh install is stamped as having seen the new perks', await page.evaluate(() => __overdue.tipsSeen().includes('whatsnew-1.32.0') && __overdue.tipsSeen().includes('badge-leakypen')));
       await page.evaluate(() => { __overdue.startRun('endless'); __overdue.showCards(['leakypen', 'footnotes', 'librarycat']); }); await page.waitForTimeout(500);
       record(area, 'a brand-new player sees no NEW badge on new perks', await page.evaluate(() => document.querySelectorAll('#cards .card').length === 3 && !document.querySelector('#cards .card.new')));
       await ctx.close(); }
@@ -2535,6 +2554,7 @@ async function basicsFlow() {
   if (want('act2')) tasks.push(() => hooksFlow(...TARGETS[0]));
   if (want('wings')) for (const [n, o] of [TARGETS[0], TARGETS.find(([k]) => /iphone-se/.test(k)) || TARGETS[0], TARGETS.find(([k]) => /^ipad-landscape$/.test(k)) || TARGETS[1]]) tasks.push(() => wingsFlow(n, o));
   if (want('act2')) tasks.push(() => act2Flow());
+  if (want('menus') || want('notice')) tasks.push(() => noticeFlow());
   if (want('lookfeel')) tasks.push(() => lookFeelFlow());
   if (want('readability')) tasks.push(() => readabilityFlow());
   if (want('atmosphere')) tasks.push(() => atmosphereFlow());

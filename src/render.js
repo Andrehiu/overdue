@@ -831,7 +831,7 @@ function drawHUD() {
   if (isStory()) {
     txt(`ROOM ${game.wave}/${roomsIn(game.wingN)}`, UW / 2, 26, 18, game.diff && game.diff.kind !== 'normal' ? '#ffd54a' : '#e8d9b0', 'center');
     if (game.state === 'playing' && isSurvive()) drawSurviveTimer();
-    else if (game.state === 'playing' && !game.boss) txt(`${short(wingDef().name, 18)} · ${left} left`, UW / 2, 44, 11, 'rgba(232,217,176,0.8)', 'center');
+    else if (game.state === 'playing' && !game.boss) txt(`${short(wingDef().name, 28)} · ${left} left`, UW / 2, 44, 11, 'rgba(232,217,176,0.8)', 'center');
   } else {
     txt(`WAVE ${game.wave}`, UW / 2, 26, 18, '#e8d9b0', 'center');
     if (game.state === 'playing' && !game.boss) txt(`${left} disturbance${left === 1 ? '' : 's'} left`, UW / 2, 44, 11, 'rgba(232,217,176,0.8)', 'center');
@@ -878,8 +878,10 @@ function drawHUD() {
       txt(game.banner, UW / 2 + slide, y0 + 32, 30, '#fff3c4', 'center');
       if (game.bannerSub) txt(game.bannerSub, UW / 2 - slide, y0 + 53, 14, '#d6c8ff', 'center');
     } else {
-    ctx.globalAlpha = a * 0.6; ctx.fillStyle = '#000'; ctx.fillRect(0, UH / 2 - 92, UW, game.bannerSub ? 84 : 60);
+    const kicker = isStory() && game.banner.startsWith('ROOM ') ? game.kicker : '';   // book and chapter over the room number
+    ctx.globalAlpha = a * 0.6; ctx.fillStyle = '#000'; ctx.fillRect(0, UH / 2 - (kicker ? 114 : 92), UW, (game.bannerSub ? 84 : 60) + (kicker ? 22 : 0));
     ctx.globalAlpha = a;
+    if (kicker) txt(kicker, UW / 2 + slide, UH / 2 - 93, 16, '#9be7dc', 'center');
     txt(game.banner, UW / 2 + slide, UH / 2 - 50, 44, '#fff3c4', 'center');
     if (game.bannerSub) txt(game.bannerSub, UW / 2 - slide, UH / 2 - 22, 16, '#d6c8ff', 'center');
     }

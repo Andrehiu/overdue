@@ -41,7 +41,6 @@ export const saveProgress = () => saveJSON(PROGRESS_KEY, progress);
 // In tester mode every wing is playable, but runs don't count for first-clear bonuses, best rooms or unlocks (fines still bank).
 export const TESTER_KEY = 'overdue.tester.v1';
 export let tester = { on: !!loadJSON(TESTER_KEY).on };
-export const effUnlocked = () => (tester.on ? WINGS.length : progress.unlocked);
 export const isStory = () => game.mode === 'story';
 export const wingDef = () => WINGS[(game.wingN || 1) - 1];
 export const backend = createBackend();

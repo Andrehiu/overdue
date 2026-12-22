@@ -327,25 +327,6 @@ body.in-game #updateBar { opacity: .85; font-size: .7em; }
 .shop-btn { border-color: rgba(255, 213, 74, .55); }
 .fine-count { color: var(--accent); font-variant-numeric: tabular-nums; }
 
-/* Wing select: tiles in a 5x2 grid (2 columns on portrait phones) */
-.wing-grid { --tile: rgba(255, 255, 255, .05); --tile-done: rgba(155, 231, 220, .12); --tile-pick: rgba(255, 213, 74, .16);
-  display: grid; grid-template-columns: repeat(5, minmax(0, 9.5em)); gap: .45em; width: 100%; justify-content: center; }
-.wing-grid .wing { position: relative; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; align-items: center;
-  column-gap: .45em; text-align: left; padding: .45em .6em; background: var(--tile); min-width: 0; }
-.wing-grid .wing .icon { grid-row: 1 / 3; font-size: 1.5em; line-height: 1; }
-.wing-grid .wing .num { position: absolute; top: .2em; right: .45em; font-size: .65em; color: var(--muted); }
-.wing-grid .wing strong { font-size: .8em; color: var(--ink); line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: .8em; }
-.wing-grid .wing small { font-size: .65em; color: var(--muted); line-height: 1.2; }
-.wing-grid .wing.cleared { background: var(--tile-done); border-color: rgba(155, 231, 220, .5); }
-.wing-grid .wing.cleared small { color: var(--teal); }
-.wing-grid .wing.selected { background: var(--tile-pick); border-color: var(--accent); }
-.wing-grid .wing.locked { opacity: .45; cursor: not-allowed; }
-.wing-grid .wing:disabled { cursor: not-allowed; }
-.wing-detail { max-width: 36em; min-height: 4.5em; }
-.wing-detail h3 { margin: .2em 0 .1em; color: var(--accent); }
-.wing-detail p { margin: .15em auto; }
-body.portrait .wing-grid { grid-template-columns: 1fr 1fr; }
-
 /* Renovations shop */
 .balance { margin: 0; font-size: 1.15em; font-weight: bold; color: var(--accent); }
 .shop-list { --row: rgba(255, 255, 255, .04); --row-owned: rgba(255, 213, 74, .08);
@@ -361,7 +342,7 @@ body.portrait .wing-grid { grid-template-columns: 1fr 1fr; }
 .shop-list .buy.affordable { border-color: var(--accent); color: var(--accent); }
 .shop-list .buy:disabled { cursor: not-allowed; }
 body.portrait .shop-list { grid-template-columns: 1fr; width: 100%; }
-@media (max-height: 640px) { .shop-list, .wing-grid { font-size: .92em; } }
+@media (max-height: 640px) { .shop-list { font-size: .92em; } }
 
 /* 4-card hands (Bigger Card Catalogue): slimmer cards so a row still fits */
 .cards:has(> .card-wrap:nth-child(4)) .card { width: 11.5em; }
@@ -374,8 +355,6 @@ body.portrait .shop-list { grid-template-columns: 1fr; width: 100%; }
   .cards:has(> .card-wrap:nth-child(5)) { font-size: .88em; gap: .4em; }
 }
 body.portrait .cards:has(> .card-wrap:nth-child(4)) .card { width: 100%; padding-top: .7em; padding-bottom: 1.1em; }
-.wing-grid .wing:disabled:hover { transform: none; background: var(--tile); border-color: rgba(243, 234, 210, .25); }
-#wingLock:empty { display: none; }
 /* End-of-run buttons wrap; on phones the main action gets its own full-width row */
 #gameover .menu.row { flex-wrap: wrap; }
 body:not(.portrait) #gameover .menu.row { flex-wrap: nowrap; }   /* v1.8.0: one line (the fit script lets the row grow to fit it) */
@@ -425,11 +404,14 @@ html.rot { --sa-l: env(safe-area-inset-top, 0px); --sa-r: env(safe-area-inset-bo
 .bag-row { --bag-ink: #f3ead2; --bag-muted: #b7a98a; --bag-line: rgba(255, 213, 74, .5); --bag-bg: rgba(255, 213, 74, .08);
   display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .3em .6em; color: var(--bag-ink); font-size: .85em; }
 .bag-row[hidden] { display: none; }
+.bag-top { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .2em 1.2em; }
+.bag-top p { margin: 0; }
+#bag:has(#bagRow:not([hidden])) > p.small { display: none; }
 .bag-label { font-weight: bold; color: var(--bag-ink); }
 .bag-slots { display: inline-flex; gap: .4em; }
 .bag-slot { min-width: 2.6em; padding: .25em .6em; font-size: 1em; color: var(--bag-ink); background: var(--bag-bg); border: 1px dashed var(--bag-line); border-radius: 8px; }
 .bag-slot.packed { border-style: solid; }
-.bag-info { color: var(--bag-muted); font-size: .85em; flex-basis: 100%; text-align: center; }
+.bag-info { color: var(--bag-muted); font-size: .85em; text-align: center; }
 .shop-list .reno .tag-story { color: var(--violet); }
 .shop-list .reno .cost-line { color: #e8a0a0; }
 
@@ -441,8 +423,7 @@ html.rot { --sa-l: env(safe-area-inset-top, 0px); --sa-r: env(safe-area-inset-bo
 @media (max-height: 640px) {
   .screen { gap: .4em; --pad-b: max(.5em, var(--sa-b)); padding-top: max(.7em, var(--sa-t)); padding-bottom: var(--pad-b); }
   .screen h2 { margin: 0; font-size: 1.3em; }
-  #shop > p.small, #story > p.small, #bag > p.small { display: none; }
-  .bag-info { flex-basis: auto; }
+  #shop > p.small, #bag > p.small { display: none; }
   .shop-list .reno { padding: .25em .5em; }
   .shop-list .icon { font-size: 1.25em; }
   .toggles { gap: .15em; }
@@ -587,7 +568,7 @@ body.guiding #touchUI #btnGuideSkip { display: block; }
 .cap.inl { white-space: nowrap; }
 #toast.low { top: auto; bottom: 4.2em; max-width: 60%; text-align: center; }
 #touchUI button.guide-hl { outline: .25em solid #ffd54a; outline-offset: .1em; }
-=======
+
 /* Backup screen (v1.13.1) */
 #backup, #settings { --bk-line: rgba(155, 231, 220, .4); }
 #settings .backup-text { width: min(34em, 92%); box-sizing: border-box; resize: none; font: .7em/1.3 ui-monospace, Menlo, monospace; color: #e8e4f4; background: rgba(0, 0, 0, .35); border: 1px solid var(--bk-line); border-radius: 8px; padding: .3em .5em; user-select: text; -webkit-user-select: text; margin-top: .3em; }
@@ -610,21 +591,7 @@ body.guiding #touchUI #btnGuideSkip { display: block; }
 .nudge-card ol, .nudge-card ul { margin: 0 0 .5em; padding-left: 1.3em; }
 .nudge-card .menu.row { margin: 0; justify-content: center; gap: .5em; }
 
-/* Wing map act pages (v1.16.0): arrows + swipe between Act I and Act II */
-#story .act-nav { display: flex; align-items: center; justify-content: center; gap: .6em; }
-#story .act-nav h2 { margin: 0; }
-#story .act-nav button { min-width: 2.2em; padding: .15em .5em; font-size: 1.1em; line-height: 1.1; }
-#story .act-nav button:disabled { opacity: .3; }
-.wing-grid .wing.soon { opacity: .28; border-style: dashed; cursor: default; }
 .version-label .tester-tag { color: #ffd54a; font-weight: 700; letter-spacing: .08em; margin-left: .4em; }
-/* v1.16.0: tile names wrap (up to 3 lines) instead of being cut off ("The Flooded Stacks", "Coming soon") */
-.wing-grid .wing strong { white-space: normal; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; text-overflow: clip; word-break: break-word; font-size: .72em; padding-right: .5em; }
-/* v1.16.1: the What's-new card never covers the title's version line (7 taps there switch tester mode).
-   The backdrop still blocks every other tap but stops above the version line (main.js sets --wn-clear to that line's height). */
-#whatsNew { bottom: var(--wn-clear, 0px); align-items: flex-start; padding-top: .5em; box-sizing: border-box; }
-#whatsNew .nudge-card { max-height: calc(100% - .5em); }
-
-
 /* v1.16.3: end screens fit without scrolling. Values stay on one line (the column is wider when there is no Hall of Fame beside it),
    and on short screens rows, chips and gaps get tighter so nothing hides behind the pinned buttons. */
 #gameover .stats { grid-template-columns: auto auto; justify-content: center; column-gap: 1.2em; }
@@ -662,3 +629,22 @@ body.guiding #touchUI #btnGuideSkip { display: block; }
 /* v1.16.4: the debug buttons (?debug=1 only) float in the corner so they never push the settings list or its version line around */
 #settings .debug-only { position: absolute; top: .3em; left: .5em; flex-direction: column; gap: .2em; margin: 0; z-index: 1; }
 #settings .debug-only button { font-size: .6em; padding: .25em .5em; }
+
+/* =====================================================================
+   Story menus: the bookshelf, the open book and the 2.0 notice (drawn on canvas by src/art/shelf.js)
+   ===================================================================== */
+#story.shelf-screen { display: block; padding: 0; overflow: hidden; background: #35211a; backdrop-filter: none; animation: none; }
+#story.shelf-screen[hidden] { display: none; }
+.shelf-screen > canvas, .notice2 > canvas { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; }
+.shelf-screen > .art-hits { margin: 0; }
+.shelf-extra { position: absolute; z-index: 2; display: flex; gap: .5em; margin: 0; }
+.shelf-extra[hidden] { display: none; }
+.shelf-extra button { min-width: 44px; padding: 0 .7em; font-size: .85em; white-space: nowrap; background: #4a2f26; border-color: #0b0605; color: #f3ead2; }
+.shelf-tester { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); margin: 0; font-size: .65em; color: #ffd54a; white-space: nowrap; pointer-events: none; }
+.shelf-tester[hidden] { display: none; }
+.notice2 { position: absolute; inset: 0; z-index: 30; }
+.notice2[hidden] { display: none; }
+.story-row { display: flex; gap: .4em; }
+.story-row > button { flex: 1; }
+.go-lost { display: block; width: min(100%, 20em); height: 5em; margin: .3em auto 0; }
+.go-lost[hidden] { display: none; }

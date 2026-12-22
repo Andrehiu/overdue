@@ -14,20 +14,30 @@ test('every room is harder than the one before it, in every wing', async () => {
   }
 });
 
-// Wing w-1's room to compare wing w's room r with: the same room index when both wings have the same length, else the
+// The room of wing `p` to compare wing `w`'s room `r` with: the same room index when both wings have the same length, else the
 // room of the same kind at the same position on the old 10-room curve (the nearest one at or below it; Act II's extra rooms sit between).
-function twin(S, w, r) {
-  if (S.roomsIn(w - 1) === S.roomsIn(w)) return r;
+function twin(S, w, r, p) {
+  if (S.roomsIn(p) === S.roomsIn(w)) return r;
   const pos = S.curveRoom(r, w);
   let best = 1;
-  for (let q = 1; q <= S.roomsIn(w - 1); q++) if (S.curveRoom(q, w - 1) <= pos && S.roomKind(w - 1, q) === S.roomKind(w, r)) best = q;   // same kind: elite vs elite, boss vs boss
+  for (let q = 1; q <= S.roomsIn(p); q++) if (S.curveRoom(q, p) <= pos && S.roomKind(p, q) === S.roomKind(w, r)) best = q;   // same kind: elite vs elite, boss vs boss
   return best;
 }
 
-test('all 43 chapters: threat rises with every one; past wing 18 only health climbs, evenly, from 2.6x to 3x', async () => {
+// The pairs that must get harder (books plan): each main chapter against the one before it in its book, and each book's
+// last chapter against the last chapter of the book before. Lost chapters and a new book's first chapter are free.
+async function ladder() {
+  const { BOOKS } = await load('books');
+  return BOOKS.flatMap((b, i) => [
+    ...b.main.slice(1).map((w, k) => [b.main[k], w]),
+    ...(i ? [[BOOKS[i - 1].main.at(-1), b.main.at(-1)]] : []),
+  ]);
+}
+
+test('all seven books: threat rises chapter by chapter and ending by ending; past wing 18 only health climbs, evenly, from 2.6x to 3x', async () => {
   const S = await load('story');
   const { roomsIn, difficulty, threat, wingHp, bossRoom } = S;
-  for (let w = 2; w <= 43; w++) for (let r = 1; r <= roomsIn(w); r++) assert.ok(threat(difficulty(w, r)) > threat(difficulty(w - 1, twin(S, w, r))), `wing ${w} room ${r}`);
+  for (const [p, w] of await ladder()) for (let r = 1; r <= roomsIn(w); r++) assert.ok(threat(difficulty(w, r)) > threat(difficulty(p, twin(S, w, r, p))), `wing ${w} room ${r} should beat wing ${p}`);
   assert.equal(wingHp(17).toFixed(2), '2.64'); assert.equal(wingHp(42), 3); assert.equal(wingHp(99), 3);
   const step = (3 - wingHp(17)) / 25;
   for (let w = 19; w <= 43; w++) {
@@ -40,57 +50,48 @@ test('all 43 chapters: threat rises with every one; past wing 18 only health cli
   }
 });
 
-test('every wing is harder than the previous wing, room for room (Act II compares at the same position on the old curve)', async () => {
+test('built books: speed, health, budget and boss never ease off from one chapter (or book ending) to the next', async () => {
   const S = await load('story');
   const { WINGS, roomsIn, SURVIVE_BUDGET_MULT, difficulty, threat } = S;
-  for (let w = 2; w <= WINGS.length; w++) {
+  for (const [p, w] of (await ladder()).filter(([, w]) => w <= WINGS.length)) {
     for (let r = 1; r <= roomsIn(w); r++) {
-      const a = difficulty(w - 1, twin(S, w, r)), b = difficulty(w, r);
-      assert.ok(threat(b) > threat(a), `wing ${w} room ${r} should beat wing ${w - 1} room ${twin(S, w, r)}`);
-      for (const k of ['hpMult', 'speedMult', 'hazardSpeed']) assert.ok(b[k] > a[k] || (b.pos > a.pos && b[k] >= a[k]), `${k} rises from wing ${w - 1} to ${w} (room ${r})`);
+      const q = twin(S, w, r, p), a = difficulty(p, q), b = difficulty(w, r);
+      assert.ok(threat(b) > threat(a), `wing ${w} room ${r} should beat wing ${p} room ${q}`);
+      for (const k of ['hpMult', 'speedMult', 'hazardSpeed']) assert.ok(b[k] > a[k] || (b.pos > a.pos && b[k] >= a[k]), `${k} rises from wing ${p} to ${w} (room ${r})`);
       // Budget compared without the Survive multiplier (a Survive room's extra budget is its own, tested separately); threat above covers the rest.
       const plain = (d) => d.budget / (d.goal === 'survive' ? SURVIVE_BUDGET_MULT : 1);
-      assert.ok(plain(b) > plain(a) || b.kind !== a.kind, `budget rises from wing ${w - 1} to ${w} (room ${r})`);
+      assert.ok(plain(b) > plain(a) || b.kind !== a.kind, `budget rises from wing ${p} to ${w} (room ${r})`);
       assert.ok((b.eliteChance >= a.eliteChance || S.WINGS[w - 1].eliteCap) && b.bossTier >= a.bossTier && b.gapMult <= a.gapMult);
     }
   }
 });
 
-test('v1.20.0 wing 16 (The Reservoir): every room beats the one before it, and beats wing 15 at every room', async () => {
+test('v1.20.0 wing 16 (The Reservoir): every room beats the one before it', async () => {
   const { WINGS, roomsIn, difficulty, threat } = await load('story');
   assert.equal(WINGS[15].id, 'reservoir');
   for (let r = 2; r <= roomsIn(16); r++) assert.ok(threat(difficulty(16, r)) > threat(difficulty(16, r - 1)), `wing 16 room ${r} beats room ${r - 1}`);
-  for (let r = 1; r <= roomsIn(16); r++) assert.ok(threat(difficulty(16, r)) > threat(difficulty(15, r)), `wing 16 room ${r} beats wing 15 room ${r}`);
 });
 
-test('v1.30.0 wings 17 (The Floodgates) and 18 (The Wreck): every room beats the one before it, and beats the previous wing at every room', async () => {
+test('v1.30.0 wings 17 (The Floodgates) and 18 (The Wreck): every room beats the one before it', async () => {
   const { WINGS, roomsIn, difficulty, threat } = await load('story');
   assert.equal(WINGS[16].id, 'floodgates'); assert.equal(WINGS[17].id, 'wreck');
   for (const w of [17, 18]) {
     assert.equal(WINGS[w - 1].boss, undefined, 'room 9 is the usual tome boss'); assert.equal(roomsIn(w), 9);
     for (let r = 2; r <= roomsIn(w); r++) assert.ok(threat(difficulty(w, r)) > threat(difficulty(w, r - 1)), `wing ${w} room ${r} beats room ${r - 1}`);
-    for (let r = 1; r <= roomsIn(w); r++) assert.ok(threat(difficulty(w, r)) > threat(difficulty(w - 1, r)), `wing ${w} room ${r} beats wing ${w - 1} room ${r}`);
     assert.equal(WINGS[w - 1].eliteCap, 0.42);
   }
 });
 
-test('wings unlock in order: 16 clear opens 17, 17 opens 18, 18 is the last built wing (a loss or an earlier wing never opens one)', async () => {
+test('chapters unlock by books: each main chapter opens the next, chapter 5 opens the next book; a loss or a lost chapter opens nothing', async () => {
   const { normalizeProgress, recordRun } = await load('meta');
-  const { WINGS } = await load('story');
-  assert.equal(WINGS.length, 18);
-  const upTo14 = normalizeProgress({ cleared: Array.from({ length: 14 }, (_, i) => i + 1) });
-  assert.equal(upTo14.unlocked, 15, 'wing 14 cleared opens wing 15, not 16');
-  const lost = recordRun(upTo14, { fines: 10, mode: 'story', wing: 15, room: 9, cleared: false });
-  assert.equal(lost.progress.unlocked, 15); assert.equal(lost.unlockedWing, null);
-  const won = recordRun(upTo14, { fines: 10, mode: 'story', wing: 15, room: 9, cleared: true });
-  assert.equal(won.unlockedWing, 16); assert.equal(won.progress.unlocked, 16);
-  const w16 = recordRun(won.progress, { fines: 10, mode: 'story', wing: 16, room: 9, cleared: true });
-  assert.equal(w16.unlockedWing, 17, 'clearing wing 16 now opens wing 17'); assert.equal(w16.progress.unlocked, 17);
-  const w17 = recordRun(w16.progress, { fines: 10, mode: 'story', wing: 17, room: 9, cleared: true });
-  assert.equal(w17.unlockedWing, 18); assert.equal(w17.progress.unlocked, 18);
-  const last = recordRun(w17.progress, { fines: 10, mode: 'story', wing: 18, room: 9, cleared: true });
-  assert.equal(last.unlockedWing, null, 'wing 18 is the last built wing: nothing after it yet'); assert.equal(last.progress.unlocked, 18);
-  assert.equal(normalizeProgress({ cleared: Array.from({ length: 17 }, (_, i) => i + 1) }).unlocked, 18, 'saves repair to wing 18 once wing 17 is cleared');
+  const run = (p, wing, cleared = true) => recordRun(p, { fines: 10, mode: 'story', wing, room: 7, cleared });
+  let p = normalizeProgress({});
+  assert.equal(run(p, 1, false).unlockedWing, null);
+  const main = [1, 2, 4, 7, 10, 11, 13, 15, 17, 18];
+  main.forEach((w, i) => { const res = run(p, w); assert.equal(res.unlockedWing, main[i + 1] ?? null, `clearing wing ${w}`); p = res.progress; });
+  assert.equal(run(p, 3).unlockedWing, null, 'a lost chapter opens nothing');
+  const old = normalizeProgress({ cleared: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14] });
+  assert.equal(run(old, 15).unlockedWing, 17, 'an old save keeps wing 15 open, and its clear opens chapter 4');
 });
 
 test('v1.29 save that cleared wing 16 (unlocked: 16, no wing 17 data): loads, repairs to wing 17 open, keeps everything else; the next clear unlocks 18', async () => {
