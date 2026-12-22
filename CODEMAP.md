@@ -72,6 +72,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/upgrades.js` | 396 | Perks offered between waves. Pure data + a seeded roller (no DOM), so it is unit-tested. |
 | `src/util.js` | 132 | Small, dependency-free helpers shared by the game and its unit tests. |
 | `src/version.js` | 22 | Which build of the game is running. The build script injects the real values |
+| `src/vines.js` | 327 | Vines (book 5, The Overgrown Conservatory): they grow from walls and shelves and close paths; anything you throw cuts them. |
 | `src/water-enemies.js` | 166 | Act II water enemies (v1.16.0 part B): Ink Eel and Paper Boat. Pure rules (no DOM), unit-tested in test/water-enemies.test.js. |
 | `src/waves.js` | 79 | Budget-based wave composer. Pure + seeded => every run with the same seed plays the same waves. |
 | `test/act2.test.js` | 130 | Act II foundation (v1.16.0): water layouts, themes, wings 11-12, tester-safe progress. Pure rules, no DOM. |
@@ -114,6 +115,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/status.test.js` | 200 | Status effects (v1.15.0 part A): freeze rule, boss immunity, chain rule, proc scaling, ink/chill/zap maths. Pure, no DOM. |
 | `test/story-meta.test.js` | 427 | Story wings (C) + late-fee Renovations (A): pure rules, no DOM. |
 | `test/tide.test.js` | 87 | v1.30.0: wing 17's rising tide (pure schedule + flood mask) and wing 18's hull room shape. |
+| `test/vines.test.js` | 221 | Vines (book 5): pure rules, no DOM. |
 | `test/water-enemies.test.js` | 153 | Act II water enemies (v1.16.0 part B): eel surface/dive timer, boat drop cadence, spawn and movement only on water, endless/Act I untouched. Pure rules, no DOM. |
 | `test/water-rooms.test.js` | 48 | v1.17.1: water rooms leave room to dodge: >= 55% of cells walkable (shelves included), every walkway >= 3 cells wide. |
 | `scripts/qa/run.mjs` | 2622 | OVERDUE! QA suite: `npm run qa` (full) or `npm run qa -- --ci` (relaxed perf thresholds for slow CI runners). |
@@ -303,6 +305,10 @@ clamp:3 · lerp:4 · angleDiff:7 · hashString:15 · mulberry32:25 · pushCircle
 ## src/version.js
 
 versionLabel:7 · fetchLatestBuild:14
+
+## src/vines.js
+
+VINES:18 · VINE_STATES:39 · DIRS:41 · noiseTier:43 · growthRate:44 · newVines:50 · mainArea:73 · flood:85 · canBlock:106 · gap:116 · mayGrow:122 · centre:133 · at:134 · hitsNeeded:137 · sprout:143 · setBlocked:148 · pickCell:156 · newStrand:167 · spread:183 · step:199 · remove:259 · under:267 · cut:282 · forget:302 · crush:305 · vineCells:313 · blockedRects:321 · blockedShare:326
 
 ## src/water-enemies.js
 
@@ -799,6 +805,20 @@ ENEMY_TYPES:5 · isBossWave:16 · baseBudget:19 · waveBudget:21 · composeWave:
 - 27: tide mask: only dry stone touching water floods, never water or shelves; >= 55% of the dry floor stays dry; same room, same mask
 - 49: tide slows only while flooded, only on flooded tiles: 40% (x0.6), nothing else
 - 59: hull room: planks, rails with 2-3 gaps each, masts as cover, water outside; >= 55% walkable and 3-wide walkways on real story grids, 50 seeds
+
+## test/vines.test.js
+
+- 22: a vine goes sprout, thin, thick, about-to-block (1 s or more), blocking, and k stays 0..1
+- 42: growth is faster with noise, inside the cap; noiseEffect off keeps it steady; vines off grows nothing
+- 51: same seed and same input give the same run
+- 57: cutting: one hit for sprout and thin, two for thick and budding, three for blocking; one hit per pass
+- 74: cutting sweeps the whole step, an orbiting book counts again each lap, and a cut cell rests then regrows
+- 86: forget() lets the same source hit again, and crush() flattens what a disc touches
+- 98: later boss lives need one more cut for blocking vines only
+- 106: nothing grows on or near the player, enemies, pickups, doors or kept-clear spots
+- 123: a block is called off if something walks in during the warning, and warns again for a full second
+- 136: hedge walls run straighter; noise steers the night garden
+- 163: never sealed: every cell walkers could reach is still reachable, on every room shape
 
 ## test/water-enemies.test.js
 
