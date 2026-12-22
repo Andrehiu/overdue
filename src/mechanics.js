@@ -10,8 +10,10 @@
 //   shhh()                SHHH! was tapped; return true to use up the tap
 //   roomEnd(cleared)      cleared = false when the player died
 //   targets()                           extra things auto-aim may throw at: [{x, y, r}]
+//   leave()               the room is being taken down (next room, or back to the menu): free what roomStart built
 //   canFinish() · throwsOn()            return false to keep the room open / to stop throwing
 //   playerSpeed(x, y) · enemyPace(e)    multiplier on walking speed
+//   drawGround(ctx) under all floor things · drawWade(ctx, figure) after each figure · drawHud(ctx, left, top)
 //   drawFloor(ctx)        floor decals · drawTells(ctx) under the enemy pages and the lights · drawAbove(ctx) after the lights · drawHud(ctx)
 export const MECHANICS = {};
 export const addMechanic = (id, hooks) => (MECHANICS[id] = { ...MECHANICS[id], ...hooks });
