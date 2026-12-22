@@ -90,12 +90,14 @@ test('sheets are copied only where there is something on them', () => {
   U.drawFloor(c, f, mask((x, y) => (x === 1 && y === 1 ? 4 : 2)), ENVS[1]); assert.ok(area > 0 && area < f.w * f.h * 2.25 / 3, 'one hole: one corner');
 });
 
-test('the boss is drawn smaller, but his letters and his pen stay where the rules say', () => {
-  assert.equal(U.GHOST_SCALE, 0.75); const e = { x: 300, y: 200, r: 50, state: 'write', word: 'RAIN', k: 0.5 }, at = (scale) => U.ghostLettersAt({ ...e, scale }, ENVS[1]).map((l) => [l.x, l.y, l.r]); assert.deepEqual(at(1), at(0.6)); assert.deepEqual(at(undefined), at(1));
+test('every warning of the boss is painted after his body, so he never hides it', () => {
+  assert.equal(U.GHOST_SCALE, 0.75); const more = { warnStrike: [{ from: P(100, 200), to: P(500, 200), width: 15 }], warnErase: [{ target: { x: 300, y: 220, r: 75 } }], borrow: [{ borrow: 'inkmaw', at: P(300, 200), target: { x: 300, y: 220, r: 60 } }, { borrow: 'clock', at: P(300, 180), sweep: { x: 300, y: 180, len: 190, bob: 56, from: 2.8, to: 1.9 } }], alive: [{ cast: 'RAIN', targets: [{ x: 300, y: 220, r: 32 }] }, { cast: 'WALL' }, { cast: 'SPIN', t: 0.5 }] };
+  const page = (() => { let big = null; const c = stub.ctx(); c.drawImage = (img, x, y, w, h) => { if (!big || w * h > big.a) big = { img, a: w * h }; }; U.drawGhostwriter(c, { x: 0, y: 0, r: 50, state: 'idle' }, ENVS[1]); return big.img; })();
+  for (const [state, list] of Object.entries(more)) for (const o of list) for (const k of [0.1, 0.5]) { const c = alphaCtx(); let n = 0, robe = -1, danger = -1; c.drawImage = (img) => { n++; if (img === page) robe = n; }; for (const [m, s] of [['stroke', 'strokeStyle'], ['fill', 'fillStyle']]) c[m] = () => { n++; if (c[s] === U.SIGN.danger) { danger = danger < 0 || danger < robe ? n : danger; } }; U.drawGhostwriterTell(c, { x: 300, y: 200, r: 50, state, k, t: k, ...o }, { time: 1, motion: false, look: P(320, 230) }); assert.ok(robe > 0 && danger > robe, `${state} ${o.cast || o.borrow || ''}: warning ${danger}, body ${robe}`); }
 });
 
 test('danger areas leave a window round the player', () => {
-  const c = stub.ctx(); let odd = 0; c.clip = (r) => { if (r === 'evenodd') odd++; }; const e = { x: 0, y: 0, r: 50, state: 'warnErase', k: 0.5, target: { x: 200, y: 200, r: 75 } }; U.drawGhostwriterTell(c, e, { time: 0, motion: false, look: P(210, 190) }); assert.ok(odd > 0); odd = 0; U.drawGhostwriterTell(c, e, { time: 0, motion: false, look: P(900, 900) }); assert.equal(odd, 0, 'far away: no extra work');
+  const c = stub.ctx(); let odd = 0; c.clip = (r) => { if (r === 'evenodd') odd++; }; const e = { x: 0, y: 0, r: 50, state: 'warnErase', k: 0.5, target: { x: 200, y: 200, r: 75 } }; U.drawGhostwriterTell(c, e, { time: 0, motion: false, look: P(210, 190) }); assert.ok(odd > 0); const pen = (look) => { odd = 0; U.drawPenTell(c, { x: 0, y: 0, state: 'aim', k: 0.5, from: P(0, 0), to: P(200, 0), width: 12 }, { time: 0, motion: false, look }); return odd; }; assert.ok(pen(P(100, 10)) > 0); assert.equal(pen(P(900, 900)), 0, 'far away: no extra work');
 });
 
 test('about to go and being drawn look different from plain floor over the dark, with motion off too', () => {

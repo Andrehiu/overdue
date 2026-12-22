@@ -18,6 +18,10 @@
 // |                   |           |                | warnStrike + strike: e.from, e.to, e.width (22) to each side · warnErase + erase: e.target { x, y, r (80) }; set those cells to 'fading', then 'erased'
 // |                   |           |                | borrow: e.borrow 'inkmaw' | 'clock', e.at, e.size (72): drawn in to k 0.4, gone at 1. inkmaw: drawn at e.at, dives, comes up out of e.target { x, y, r (60) } and hits at k = 0.7 · clock: e.sweep { x, y, len, bob, from, to } (screen angles), swings k 0.55 to 0.85
 // |                   |           |                | reveal: x, y = where it ends up standing. Notes 0..0.4 (e.note = two short lines), rises 0.42..0.76, off the page at 1
+// |                   |           |                | EXACT BOX at r 50, px from e.x, e.y (left, top, right, bottom; quill, rim and bobbing included, all phases, motion on and off):
+// |                   |           |                |   arms raised: alive -85, -153, 86, 129 · borrow after k 0.45 -85, -145, 86, 128 · idle -99, -94, 86, 132 · write (a 4-letter word) -79, -88, 142, 128 · rewrite -79, -130, 86, 134
+// |                   |           |                |   hit -100, -130, 87, 134 · open -58 to 125 high, -221 to 92 wide (the dropped quill lies on the left; he is about -90 to 92) · strikes and erasing: the arm reaches to its target
+// |                   |           |                | Draw him BEFORE the player. In the Tell every warning is painted over his body, arms and quill, and body and warnings leave the window round env.look
 // | drawTypos         | 13        | 30 a letter    | TYPO_STATES: loose drift(k) warn(k) active(k) hit defeated(k). Pass the whole crew. Harmless until the word is done. e.word 3 to 6 letters · e.kind 'BITE' (e.line), 'BLOT' (e.mark), 'BANG' (e.line), or e.reach = a radius
 // |                   |           |                |   e.letters [{ x, y, a, gone, flash }] = your own places; left out, typoLettersAt(e, env) says where they are
 // | drawPen           | 15        | 34 x 78        | PEN_STATES: idle aim(k) strike(k) lifted hit defeated(k). e.from, e.to, e.width (13) to each side · penAt(e) = the nib: hit-test it in 'strike'. Take the crossed cells out of the floor
@@ -523,9 +527,9 @@ export const GHOST_STATES = ['idle', 'write', 'alive', 'warnStrike', 'strike', '
 export const GHOST_WORDS = { RAIN: 'rain', WALL: 'wall', SPIN: 'spin' };
 export const BORROWED = ['inkmaw', 'clock'];
 const G0 = COL.ghost, GU = 28, FACE_Y = -39, GROUND = 62, NIB = 25, WZ = 1.45, WGAP = 34;
-/** How big he is drawn, about his middle: 1 = 220 x 270 at r 50, 0.75 = 165 x 203. Only the figure: hitbox, words, letters, warnings, targets and borrowed bosses keep their sizes. e.scale overrides it (the preview's size switch). */
+/** How big he is drawn, about his middle: 1 = 220 x 270 at r 50, 0.75 = 165 x 203. Only the figure: hitbox, words, letters, warnings, targets and borrowed bosses keep their sizes. */
 export const GHOST_SCALE = 0.75;
-const figK = (e) => (e.r || 50) / GU * (e.scale ?? GHOST_SCALE);   // figure units: the owner's drawing, hitbox middle at (0, -10)
+const figK = (e) => (e.r || 50) / GU * GHOST_SCALE;   // figure units: the owner's drawing, hitbox middle at (0, -10)
 const GDUR = { write: 1.8, alive: 1.4, warnStrike: 1, strike: 0.45, warnErase: 1.2, erase: 1.2, rewrite: 1.8, borrow: 2.6, defeated: 2.4, reveal: 3.4 };
 const robePath = (q) => { q.moveTo(-34, -30); q.bezierCurveTo(-34, -88, 34, -88, 36, -30); q.bezierCurveTo(46, 4, 56, 30, 61, 54); q.quadraticCurveTo(0, 66, -57, 54); q.bezierCurveTo(-52, 30, -46, 6, -34, -30); q.closePath(); };
 const robe = () => part('ug|robe', [-62, -80, 66, 66], (g) => {
@@ -591,7 +595,7 @@ const blue = (ctx, ...lines) => { for (const [c, w] of [[INK, 7], [FLOOR.edge, 3
 function wordWarn(ctx, e, env, q, front) {   // front = over the figure: the wall crosses him, and the way out must never hide behind him
   const kind = kindOf(e);
   if (kind === 'rain' && !front) for (const p of rainOf(e)) ringArea(ctx, p.x, p.y, p.r || 32, q);
-  if (kind === 'wall' && front) { const R = rowOf(e), d = R.dir < 0 ? -1 : 1, g = R.gap / 2; for (const [a, b] of [[R.x0, R.gapAt - g - 6], [R.gapAt + g + 6, R.x1]]) if (b - a > 20) lane(ctx, a, R.y, 0, b - a, (e.width || 9) + 6, q); for (let i = 0; i < 4; i++) { const x = R.x0 + (R.x1 - R.x0) * (i + 0.5) / 4; if (Math.abs(x - R.gapAt) > g + 14) at(ctx, x, R.y + d * (34 + (env.motion ? ((e.t || 0) * 40) % 14 : 6)), d * Math.PI / 2, 1, 1, () => put(ctx, chev())); }
+  if (kind === 'wall' && front) { const R = rowOf(e), d = R.dir < 0 ? -1 : 1, g = R.gap / 2; for (const [a, b] of [[R.x0, R.gapAt - g - 6], [R.gapAt + g + 6, R.x1]]) if (b - a > 20) lane(ctx, a, R.y, 0, b - a, (e.width || 9) + 6, q); spare(ctx, () => { for (let i = 0; i < 4; i++) { const x = R.x0 + (R.x1 - R.x0) * (i + 0.5) / 4; if (Math.abs(x - R.gapAt) > g + 14) at(ctx, x, R.y + d * (34 + (env.motion ? ((e.t || 0) * 40) % 14 : 6)), d * Math.PI / 2, 1, 1, () => put(ctx, chev())); } });
     blue(ctx, ...[-1, 1].map((u) => [[R.gapAt + u * (g - 14), R.y - d * 16], [R.gapAt + u * (g - 4), R.y - d * 16], [R.gapAt + u * (g - 4), R.y + d * 58], [R.gapAt + u * (g - 14), R.y + d * 58]])); }
   if (kind === 'spin') { const S = spinOf(e), k = spinQ(e), R = 250, wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), p = (a, r) => [e.x + Math.cos(a) * r, e.y + Math.sin(a) * r];
     if (front) { blue(ctx, ...[-1, 1].map((u) => [p(S.safe + u * (S.half - 0.05), 70), p(S.safe + u * (S.half - 0.05), R), p(S.safe + u * (S.half - 0.12), R)])); return; }
@@ -633,7 +637,6 @@ function eelOut(ctx, x, y, z, d, up, e, env) {
 /** 'inkmaw': the quill draws him at e.at (k 0..0.4), he dives into the page, and comes up out of the mark e.target at k = 0.7, when it hits. */
 function rising(ctx, e, env, tell) {
   const q = progress(e, GDUR.borrow), c = e.at || { x: e.x - 190, y: e.y + 60 }, z = (e.size ?? 72) / 72, p = e.target || { x: c.x + 130, y: c.y + 60, r: 60 }, R = p.r || 60, m = env.motion, d = p.x < c.x ? -1 : 1, by = c.y + 60 * z, out = clamp01((q - 0.88) / 0.12), a0 = ctx.globalAlpha;
-  if (tell && q < 0.7) ringArea(ctx, p.x, p.y, R, clamp01(q / 0.7));
   if (q < 0.56) { const k = clamp01(q / 0.4), gone = clamp01((q - 0.42) / 0.12); ctx.globalAlpha = a0 * (1 - clamp01((q - 0.5) / 0.06)); put(ctx, inkPool(), c.x, by, z * Math.max(0.2, k)); ctx.save(); ctx.beginPath(); ctx.rect(c.x - 130 * z, by - 145 * z, 260 * z, 170 * z * k); ctx.clip(); eelOut(ctx, c.x, by, z, d, 1 - gone * gone, e, env); ctx.restore(); }
   if (q > 0.44) { const w = clamp01((q - 0.44) / 0.2), up = clamp01((q - 0.64) / 0.06); ctx.globalAlpha = a0 * (1 - out); if (!tell || up > 0) put(ctx, inkPool(), p.x, p.y + 8, R / 60 * (0.25 + 0.75 * w)); /* until he is out, nothing covers whoever stands on the mark */ if (up > 0) eelOut(ctx, p.x, p.y + 8, z, -d, ease(up) * (1 - out), e, env); else if (tell) for (let i = 0; i < 4; i++) { const b = m ? (env.time * 1.6 + i * 0.27) % 1 : 0.5; fillEll(ctx, p.x + [-38, 32, 42, -34][i], p.y + [4, 20, -4, -12][i] - b * 14, 2 + 3 * b, 2 + 3 * b, RIM); }
     if (tell && up >= 1 && q < 0.88) for (const a of [0.2, Math.PI - 0.2]) arcs(ctx, p.x, p.y + 8, R * (m ? 0.8 + (q - 0.7) * 2 : 1.05), a, 0.5, SIGN.dust, 3.4); }
@@ -645,9 +648,13 @@ function swingLane(ctx, S, q) {
   const a0 = S.from ?? S.a0, a1 = S.to ?? S.a1, lo = Math.min(a0, a1), hi = Math.max(a0, a1), w = S.bob || 56, k = clamp01(q / 0.55), p = () => { ctx.beginPath(); ctx.arc(S.x, S.y, S.len + w, lo, hi); ctx.arc(S.x, S.y, Math.max(1, S.len - w), hi, lo, true); ctx.closePath(); }; ctx.globalAlpha = 0.3; p(); ctx.fillStyle = SIGN.danger; ctx.fill(); ctx.globalAlpha = 0.34; ctx.beginPath(); ctx.arc(S.x, S.y, S.len, lo, hi); ctx.lineCap = 'butt'; ctx.strokeStyle = SIGN.danger; ctx.lineWidth = Math.max(1, 2 * w * k); ctx.stroke(); ctx.globalAlpha = 1; p(); ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.stroke(); ctx.strokeStyle = SIGN.danger; ctx.lineWidth = 2.6; ctx.stroke();
   for (const u of [0.25, 0.5, 0.75]) { const a = mix(a0, a1, u); at(ctx, S.x + Math.cos(a) * S.len, S.y + Math.sin(a) * S.len, a + (a1 > a0 ? 1 : -1) * Math.PI / 2, 1.2, 1.2, () => put(ctx, chev())); }
 }
+/** Where the borrowed blow lands: over everything but the player. */
+function borrowWarn(ctx, e, q) {
+  const c = e.at || { x: e.x - 190, y: e.y + 60 }, p = e.target || { x: c.x + 130, y: c.y + 60 }; if (e.borrow === 'clock' && e.sweep) { if (q < 0.86) spare(ctx, () => swingLane(ctx, e.sweep, q)); } else if (q < 0.7) ringArea(ctx, p.x, p.y, p.r || 60, clamp01(q / 0.7));
+}
 /** e.borrow, e.at (its middle), e.size (72 = half its height), e.target { x, y, r (60) } where its one blow lands, at k = 0.7. Drawn in k 0..0.4, washed out from 0.88. */
 function borrowed(ctx, e, env, tell) {
-  const n = 'clock'; if (e.borrow !== n) { rising(ctx, e, env, tell); return; } const q = progress(e, GDUR.borrow), c = e.at || { x: e.x - 190, y: e.y + 60 }, z = (e.size ?? 72) / 72, p = e.target || { x: c.x + 130, y: c.y + 90 }, m = env.motion, k = clamp01(q / 0.4), u = clamp01((q - 0.45) / 0.25), out = clamp01((q - 0.88) / 0.12), hitT = ease(u) ** 2; const S = n === 'clock' && e.sweep; if (tell) { if (S) { if (q < 0.86) spare(ctx, () => swingLane(ctx, S, q)); } else if (q < 0.72) ringArea(ctx, p.x, p.y, p.r || 60, clamp01(q / 0.7)); }
+  const n = 'clock'; if (e.borrow !== n) { rising(ctx, e, env, tell); return; } const q = progress(e, GDUR.borrow), c = e.at || { x: e.x - 190, y: e.y + 60 }, z = (e.size ?? 72) / 72, p = e.target || { x: c.x + 130, y: c.y + 90 }, m = env.motion, k = clamp01(q / 0.4), u = clamp01((q - 0.45) / 0.25), out = clamp01((q - 0.88) / 0.12), hitT = ease(u) ** 2; const S = e.sweep;
   ctx.globalAlpha = 1 - out; if (!tell) shadow(ctx, c.x, c.y + 62 * z, 50 * z * k, 11 * z);
   ctx.save(); ctx.beginPath(); ctx.rect(c.x - 90 * z, c.y - 90 * z, 180 * z, (14 + 166 * k) * z); ctx.clip(); put(ctx, borrowSpr(n), c.x, c.y, z); if (k > 0.5) for (const [x, y] of B_EYE[n]) at(ctx, c.x + x * z, c.y + y * z, 0, z, z, () => { fillEll(ctx, 0, 0, 7, 8, '#fff'); put(ctx, pupilSprite(6, HOT), Math.cos(lookAt(e, env, c.x, c.y)) * 2, Math.sin(lookAt(e, env, c.x, c.y)) * 2); }); ctx.restore();
   if (q > 0.36) { const g = clamp01((q - 0.36) / 0.09); let pts; if (S) { const a = Number.isFinite(e.bobA) ? e.bobA : sweepA(S, q), l = S.len * (0.25 + 0.75 * g); pts = [[c.x, c.y], [S.x + Math.cos(a) * l, S.y + Math.sin(a) * l]]; } else { const a0 = Math.atan2(p.x - c.x, Math.max(20, p.y - c.y)), l = Math.hypot(p.x - c.x, p.y - c.y) * (0.4 + 0.6 * g), a = mix(a0 - 1.5 * Math.sign(a0 || 1), a0, hitT); pts = [[c.x, c.y], [c.x + Math.sin(a) * l, c.y + Math.cos(a) * l]]; }
@@ -707,9 +714,15 @@ export function drawGhostwriter(ctx, e, env) {
 export function drawGhostwriterTell(ctx, e, env) {
   seeFor(env);
   const s = stateOf(e, GHOST_STATES), t = e.t || 0, m = env.motion; if (s === 'reveal') { reveal(ctx, e, env, true); return; } if (s === 'defeated') { ghostEnd(ctx, e, env, true); return; } const o = ghostPose(e, env), k = o.k, q = o.q;
-  if (s === 'alive') wordWarn(ctx, e, env, q); const over = s === 'borrow' && (e.borrow === 'clock' ? !!e.sweep : o.q > 0.45); if (s === 'warnStrike') { const { A, B } = lineOf(e); strikeWarn(ctx, A, B, e.width ?? 22, q, env); } if (s === 'strike') { const { A, B } = lineOf(e); crossedOut(ctx, A, B, e.width ?? 22, ease(q)); }
-  if (s === 'warnErase') { const c = erT(e); ringArea(ctx, c.x, c.y, c.r || 80, q); } if (s === 'erase') { const c = erT(e); ringArea(ctx, c.x, c.y, c.r || 80, 0); spare(ctx, () => rubbing(ctx, c, q, env, true)); } if (s === 'borrow' && !over) borrowed(ctx, e, env, true);
-  if (!e.flash) { if (s === 'open') { ctx.globalAlpha = 0.7; at(ctx, e.x - 78 * k, e.y + (10 + GROUND + 4) * k, -1.4, k, k, () => put(ctx, quill())); ctx.globalAlpha = 1; } ghostFig(ctx, e, o, () => ghostBody(ctx, e, env, o, false, s === 'open' ? 1 : 0.82)); } if (over) borrowed(ctx, e, env, true); if (s === 'alive') wordWarn(ctx, e, env, q, true); ghostWord(ctx, e, env, true);
+  const over = s === 'borrow' && (e.borrow === 'clock' ? !!e.sweep : o.q > 0.45), body = (a) => spare(ctx, () => ghostFig(ctx, e, o, () => ghostBody(ctx, e, env, o, false, a))), copyOf = () => (e.borrow === 'clock' && e.sweep ? borrowed(ctx, e, env, true) : spare(ctx, () => borrowed(ctx, e, env, true)));
+  if (s === 'strike') { const { A, B } = lineOf(e); crossedOut(ctx, A, B, e.width ?? 22, ease(q)); } if (s === 'borrow' && !over) copyOf();
+  if (!e.flash) { if (s === 'open') { ctx.globalAlpha = 0.7; at(ctx, e.x - 78 * k, e.y + (10 + GROUND + 4) * k, -1.4, k, k, () => put(ctx, quill())); ctx.globalAlpha = 1; } body(s === 'open' ? 1 : 0.82); }
+  // every warning goes over him, whole: body, arms and quill never hide where the blow lands or the way out
+  if (s === 'warnStrike') { const { A, B } = lineOf(e); strikeWarn(ctx, A, B, e.width ?? 22, q, env); }
+  if (s === 'warnErase') { const c = erT(e); ringArea(ctx, c.x, c.y, c.r || 80, q); } if (s === 'erase') { const c = erT(e); ringArea(ctx, c.x, c.y, c.r || 80, 0); spare(ctx, () => rubbing(ctx, c, q, env, true)); }
+  // the bob swings over its lane; the eel stays under his mark
+  if (s === 'borrow') { const clock = e.borrow === 'clock'; if (clock) borrowWarn(ctx, e, q); if (over) copyOf(); if (!clock) borrowWarn(ctx, e, q); }
+  if (s === 'alive') { wordWarn(ctx, e, env, q); wordWarn(ctx, e, env, q, true); } ghostWord(ctx, e, env, true);
   if (s === 'rewrite') { const W = 'REWRITE'; for (let i = 0; i < W.length; i++) { const a = (m ? t * 2.4 : 0.4) + i / W.length * TAU; at(ctx, e.x + Math.cos(a) * 62 * k, e.y + Math.sin(a) * 24 * k, Math.sin(a) * 0.2, 1.1, 1.1, () => put(ctx, letterSpr(W[i], 'ink'))); } }
   if (s === 'write' && q < 1) { const n = [e.x + o.hand[0] * k - Math.sin(o.qa) * NIB * k, e.y + (10 + o.y + o.hand[1]) * k + Math.cos(o.qa) * NIB * k]; for (const r of [9, 16]) arcs(ctx, n[0], n[1], r, Math.PI * 0.6, 0.45, SIGN.dust, 2); }   // the scratch of the pen, seen
   if (s === 'warnStrike' || s === 'warnErase') warnMark(ctx, e.x + 44 * k, e.y - 74 * k, env, t, 1.5);
