@@ -1,5 +1,5 @@
 // The small slow loop on a perk card that changes the look: the new book at level 1, its hit at level 2, the librarian in costume at
-// level 3. A window in the card's free space above the level dots, so text, size and buttons stay put. Runs only while the perk screen is open. A picture only.
+// level 3. A window in the card's free space above the level dots; on a taller screen the row grows a little to make that space. Runs only while the perk screen is open. A picture only.
 import { game, settings } from './state.js';
 import { drawLookBook, drawLookHit, drawLookHitTop, drawLookCourierUnder, drawLookCourierOver, drawLookFloor } from './art/looks.js';
 import { drawLibrarian, drawLibrarianOver, costumeFit } from './art/librarians-2.js';
@@ -11,6 +11,7 @@ import { cardLook } from './look-moments.js';
 
 const LOOP = 2000, H = 46;   // the art is drawn on a box H units tall, whatever size it is shown at
 const TALL = 72, LEAST = 44, SMALL = 32, SMALL_W = 78;   // px: the wide window at most and at least; the fallback over the icon
+const GROW = 34, ROOMY = 370;   // px: the most a row of cards may grow, on a screen at least this tall
 const still = makeCourier();   // never moves
 const at = { x: 0, y: 0 }, f = {};
 const s = { crowd: 0, seed: 1, age: undefined, all: true, side: 0, who: 'courier', streak: 0, lost: 0, heartsK: 0 };
@@ -27,6 +28,7 @@ function tick(now) {
   requestAnimationFrame(tick);
   const t0 = performance.now();
   let n = 0;
+  makeRoom();
   for (const card of document.querySelectorAll('#cards .card[data-perk]')) {
     const look = cardLook(card.dataset.perk, game.owned);
     if (!look) continue;
@@ -45,7 +47,24 @@ function gap(card) {
   const lvl = card.querySelector('.lvl');
   let top = 0;
   for (const el of card.children) if (el !== lvl && !el.matches('.key, .stamp, canvas') && el.offsetHeight) top = Math.max(top, el.offsetTop + el.offsetHeight);
-  return { top: top + 3, room: lvl.offsetTop - top - 6 };
+  return { top: top + 2, room: lvl.offsetTop - top - 4 };
+}
+/** Grows the whole row by what the wide window lacks, so the cards stay level. Never so far that the screen has to scroll. */
+function makeRoom() {
+  const cards = [...document.querySelectorAll('#cards .card')], screen = document.querySelector('#upgrade');
+  const key = `${innerWidth}x${innerHeight} ${cards.map((c) => c.dataset.perk).join()}`;
+  if (!cards.length || cards[0].dataset.room === key) return;
+  cards[0].dataset.room = key;
+  const size = (h) => { for (const c of cards) { c.style.minHeight = h ? `${h}px` : ''; c.style.paddingBottom = h ? '.35em' : ''; } };   // a grown card also gives the loop the blank strip under its dots
+  size(0);
+  if (screen.clientHeight < ROOMY) return;
+  const short = cards.filter((c) => c.dataset.perk && cardLook(c.dataset.perk, game.owned)).map((c) => LEAST - gap(c).room);
+  const tall = Math.max(...cards.map((c) => c.offsetHeight));
+  for (let by = Math.min(GROW, Math.max(0, ...short)); by > 0; by -= 2) {
+    size(tall + by);
+    if (screen.scrollHeight <= screen.clientHeight) return;
+  }
+  size(0);
 }
 /** The card's canvas, in its place for this frame: the wide window where there is room, else small over the icon. */
 function place(card) {

@@ -41,6 +41,26 @@ export async function captureMoments(browser, device, url, dir, name) {
       return { list, cost: await page.evaluate(() => { const c = window.__overdue.cardCost; return { mean: c.ms / c.frames, max: c.max }; }) };
     };
     out.cards = await cards(true);
+    // how many of the 36 perk-and-level cards get the wide window, and whether the screen still holds everything
+    await open(true);
+    await page.evaluate(() => { const o = window.__overdue; o.startRun('story', 1); });
+    const seen = new Map();
+    out.overflow = [];
+    for (const level of [1, 2, 3]) {
+      for (let n = 0; n < 40 && [...seen.keys()].filter((k) => k.endsWith(`@${level}`)).length < PERKS.length; n++) {
+        await page.evaluate(({ level, all }) => { const o = window.__overdue; for (const id of all) o.game.owned[id] = level - 1; o.showUpgrades(); }, { level, all: PERKS });
+        await page.waitForTimeout(80);   // wait-ok: the loops run on the real clock
+        const hand = await page.evaluate(() => {
+          const up = document.querySelector('#upgrade'), fits = [...up.querySelectorAll('.card, .banish, #buildStrip')].every((e) => { const b = e.getBoundingClientRect(); return !b.height || (b.top >= 0 && b.bottom <= innerHeight + 0.5); });
+          return { fits: fits && up.scrollHeight <= up.clientHeight, cards: [...up.querySelectorAll('#cards .card')].map((c) => ({ perk: c.dataset.perk, wide: !!c.querySelector('canvas')?.dataset.wide })) };
+        });
+        if (!hand.fits) out.overflow.push(hand.cards.map((c) => c.perk).join(' '));
+        for (const c of hand.cards) if (PERKS.includes(c.perk) && !seen.has(`${c.perk}@${level}`)) seen.set(`${c.perk}@${level}`, c.wide);
+      }
+      await page.waitForTimeout(700);   // wait-ok
+      await page.screenshot({ path: join(dir, `${name}-level-${level}.png`) });
+    }
+    out.wide = { wide: [...seen.values()].filter(Boolean).length, of: seen.size };
     out.still = await cards(false);
 
     // 3/3: the room holds before anything moves, then goes on; a tap skips it
