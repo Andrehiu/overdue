@@ -2,6 +2,7 @@
 // Split out of main.js in v1.24.1 with no behaviour change.
 import { NOISE, tierIndex, shhhNeed } from './noise.js';
 import { fps, game, arena, ctx, settings, player, courier, stats, books, hazards, enemies, rings, telegraphs, flashes, wingDef, viewScale, dpr, canvas, pickups, puddles, orbiterPositions, orbitRest, ORBIT_SCALE, cats, zaps, stamps, texts, uiK, touch, mouse, BOSS_TRANS, short, particles, isStory, UW, comboMult, spawnQueue, isSurvive, btnDash, btnShhh, UH, DEBUG, HITFX, PERF, LIGHTRES, stress, isNoisy, shhhReady } from './state.js';
+import { drawLooksFloor, drawLooksTop, drawLookThrown, drawLookOrbiter, drawSplitEnemy, drawLooksUnderfoot, drawLooksUnder, drawLooksOver, looksShake, ownBolts } from './looks-live.js';
 import { W, H, SAFE, CELL, COLS, ROWS, areaK, PORTRAIT } from './arena.js';
 import { mech } from './mechanics.js';
 import { planProps, drawProp } from './props.js';
@@ -385,13 +386,14 @@ export function render() {
   const s = viewScale * dpr;
   const tr = game.trauma * game.trauma;
   const ox = settings.motion ? (Math.random() * 2 - 1) * tr * 14 : 0;
-  const oy = settings.motion ? (Math.random() * 2 - 1) * tr * 14 : 0;
+  const oy = (settings.motion ? (Math.random() * 2 - 1) * tr * 14 : 0) + looksShake();
   const floor = bg && fittedBg(s), bx = Math.round(ox * s), by = Math.round(oy * s);   // whole pixels: a straight copy, even while shaking
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   if (!floor || bx || by || canvas.width > floor.width || canvas.height > floor.height) { ctx.fillStyle = CLEAR; ctx.fillRect(0, 0, canvas.width, canvas.height); }
   if (floor) ctx.drawImage(floor, bx, by);
   ctx.setTransform(s, 0, 0, s, ox * s, oy * s);
   if (waterTheme) drawWaterLive();
+  drawLooksFloor(ctx);
 
   for (const t of telegraphs) drawTelegraph(t);
   for (const k of pickups) drawPickup(k);
@@ -401,13 +403,13 @@ export function render() {
   for (const e of enemies) { if (isWaterType(e.type)) continue; const k = shadowK(e, settings.motion); ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(e.x + 2, e.y + e.r * 0.8, e.r * 0.75 * k, e.r * 0.32 * k, 0, 0, TAU); ctx.fill(); }
   const tE = PERF ? performance.now() : 0;
   drawWorms(ctx, enemies, settings.motion);
-  for (let i = enemies.length - 1; i >= 0; i--) drawEnemy(enemies[i]);
+  for (let i = enemies.length - 1; i >= 0; i--) drawSplitEnemy(ctx, enemies[i], drawEnemy);
   if (PERF) perfMark('enemies', performance.now() - tE);
   if (stats.ink || stats.chill || stats.staticChance) for (const e of enemies) if (e.inkT > 0 || e.chillT > 0 || e.frozenT > 0 || e.staticT > 0) { drawStatus(e); if (FX && e.inkT > 0) fxInked(ctx, e); }   // only runs with a status perk
   for (const b of books) { if (FX) fxStreak(ctx, b); drawThrownBook(b); }
   if (PERF) for (const b of stress.books) drawThrownBook(b);   // ?perf=1 stress (v1.28.2)
   if (game.state !== 'title' && game.state !== 'gameover' && !(game.state === 'dying' && game.deathT < 1.5)) {
-    orbiterPositions().forEach((o, k) => { if (orbitRest[k] > 0) ctx.globalAlpha = 0.4; drawBook(o.x, o.y, o.a * 2, PLAYER.orbit, ORBIT_SCALE); ctx.globalAlpha = 1; });
+    orbiterPositions().forEach((o, k) => { if (orbitRest[k] > 0) ctx.globalAlpha = 0.4; if (!drawLookOrbiter(ctx, o, ORBIT_SCALE)) drawBook(o.x, o.y, o.a * 2, PLAYER.orbit, ORBIT_SCALE); ctx.globalAlpha = 1; });
     const tP = PERF ? performance.now() : 0;
     drawPlayer();
     if (PERF) perfMark('player', performance.now() - tP);
@@ -416,12 +418,13 @@ export function render() {
   mech.drawTells?.(ctx);
   drawHazards();
   for (const g of rings) drawRing(g);
-  if (zaps.length) drawZaps();
+  if (zaps.length && !ownBolts()) drawZaps();
   drawParticles();
   if (PERF) drawParticleList(stress.parts);
   if (FX) fxDrawWorld(ctx);
 
   if (settings.lights) renderLights();
+  drawLooksTop(ctx);
   if (tells) drawTells();   // after the lights, so a tell reads in the dark
   mech.drawAbove?.(ctx);
   if (player.trail.length) drawDashTrail();
@@ -457,6 +460,7 @@ export function render() {
 
 /** A thrown book wearing its perk traits (see bookLook in palette.js). Rect-only drawing: 100+ can fly at once. */
 function drawThrownBook(b) {
+  if (drawLookThrown(ctx, b)) return;
   const L = b.look;
   if (!L || L.plain) return drawBook(b.x, b.y, b.rot, b.color, b.scale || 1);
   const s = L.size * (b.scale || 1);
@@ -538,6 +542,7 @@ function drawMotes() {
 
 function drawPlayer() {
   const p = player, pose = poseOf(courier, p.aim, settings.motion), gs = touch.enabled ? 1.3 : 1;
+  drawLooksUnderfoot(ctx, pose, gs);
   drawCourierBelow(ctx, courier);
   ctx.globalAlpha = p.inv > 0 && Math.floor(game.time * 18) % 2 ? 0.35 : 1;
   const sk = pose.shadowK;
@@ -547,7 +552,9 @@ function drawPlayer() {
   ctx.beginPath(); ctx.ellipse(p.x, p.y + 9 * gs, 18 * gs, 8 * gs, 0, 0, TAU);
   ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fill();
   ctx.strokeStyle = 'rgba(243,230,200,0.65)'; ctx.lineWidth = 2.5; ctx.stroke();   // v1.24.0: pale ring (was gold, which read like a pickup)
+  drawLooksUnder(ctx, pose, gs);
   drawCourier(ctx, p, pose, studCount(game.kit), p.rapidT > 0, gs);
+  drawLooksOver(ctx, pose, gs);
   ctx.save(); ctx.translate(p.x, p.y); if (touch.enabled) ctx.scale(1.3, 1.3); rim(13, 0.6); ctx.restore();
   drawCourierAbove(ctx, courier, p, pose);
   ctx.globalAlpha = 1;
@@ -1056,7 +1063,7 @@ function drawZaps() {
 }
 function drawHitFx() {
   for (let i = 0; i < HITFX.length; i++) {
-    const q = HITFX[i]; if (!q.on) continue;
+    const q = HITFX[i]; if (!q.on || q.hide) continue;
     const f = q.life / q.max;
     if (q.ring) {
       ctx.globalAlpha = 0.85 * f; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;

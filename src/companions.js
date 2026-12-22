@@ -3,8 +3,9 @@ import { ORBIT_DAMAGE, ORBIT_RING } from './upgrades.js';
 import { applyInk } from './status.js';
 import { PLAYER } from './palette.js';
 import { game, player, stats, enemies, cats, rings, sound, orbitRest, orbiterPositions, ORBIT_SCALE } from './state.js';
-import { burst } from './effects.js';
+import { burst, hideHitFx } from './effects.js';
 import { sim } from './sim.js';
+import { lookOrbitHit, lookPounce } from './looks-live.js';
 
 export const ORBIT_RADIUS = ORBIT_RING[0], ORBIT_REHIT = 0.18, ORBIT_KNOCK = 90, ORBIT_CRIT_MAX = 2.5;   // (ORBIT_SCALE, ORBIT_SPIN: state.js)
 export function updateOrbiters(dt) {
@@ -20,6 +21,7 @@ export function updateOrbiters(dt) {
         const crit = Math.random() < sim.critChance();
         const dmg = stats.damage * ORBIT_DAMAGE * stats.orbitDmg * (crit ? Math.min(stats.critMult, ORBIT_CRIT_MAX) : 1);
         sim.damageEnemy(e, dmg, (dx / d) * ORBIT_KNOCK, (dy / d) * ORBIT_KNOCK, crit, 'orbit');
+        if (lookOrbitHit(o.x, o.y, e, crit)) hideHitFx();
         sim.onBookHit(e, stats.damage * ORBIT_DAMAGE * stats.orbitDmg, 'orbit');
       }
     }
@@ -67,6 +69,7 @@ function catLand(c, dmg, lvl) {
   for (const e of hits) {
     const dx = e.x - c.fx, dy = e.y - c.fy, d = Math.hypot(dx, dy) || 1;
     sim.damageEnemy(e, dmg, (dx / d) * 140, (dy / d) * 140, false, 'cat');
+    if (lookPounce(c.fx, c.fy, e)) hideHitFx();
     if (stats.inkyPaws && !e.dead) applyInk(e, dmg, stats.ink, stats.inkDur, 0);   // Inky Paws
     if (stats.colony && !e.dead && e.type !== 'boss' && !e.elite && game.time >= (e.catStunUntil || 0)) { e.stun = Math.max(e.stun || 0, CAT_STUN); e.catStunUntil = game.time + CAT_STUN_CD; }
   }
