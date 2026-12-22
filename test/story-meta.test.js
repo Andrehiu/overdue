@@ -74,23 +74,16 @@ test('v1.30.0 wings 17 (The Floodgates) and 18 (The Wreck): every room beats the
   }
 });
 
-test('wings unlock in order: 16 clear opens 17, 17 opens 18, 18 is the last built wing (a loss or an earlier wing never opens one)', async () => {
+test('chapters unlock by books: each main chapter opens the next, chapter 5 opens the next book; a loss or a lost chapter opens nothing', async () => {
   const { normalizeProgress, recordRun } = await load('meta');
-  const { WINGS } = await load('story');
-  assert.equal(WINGS.length, 18);
-  const upTo14 = normalizeProgress({ cleared: Array.from({ length: 14 }, (_, i) => i + 1) });
-  assert.equal(upTo14.unlocked, 15, 'wing 14 cleared opens wing 15, not 16');
-  const lost = recordRun(upTo14, { fines: 10, mode: 'story', wing: 15, room: 9, cleared: false });
-  assert.equal(lost.progress.unlocked, 15); assert.equal(lost.unlockedWing, null);
-  const won = recordRun(upTo14, { fines: 10, mode: 'story', wing: 15, room: 9, cleared: true });
-  assert.equal(won.unlockedWing, 16); assert.equal(won.progress.unlocked, 16);
-  const w16 = recordRun(won.progress, { fines: 10, mode: 'story', wing: 16, room: 9, cleared: true });
-  assert.equal(w16.unlockedWing, 17, 'clearing wing 16 now opens wing 17'); assert.equal(w16.progress.unlocked, 17);
-  const w17 = recordRun(w16.progress, { fines: 10, mode: 'story', wing: 17, room: 9, cleared: true });
-  assert.equal(w17.unlockedWing, 18); assert.equal(w17.progress.unlocked, 18);
-  const last = recordRun(w17.progress, { fines: 10, mode: 'story', wing: 18, room: 9, cleared: true });
-  assert.equal(last.unlockedWing, null, 'wing 18 is the last built wing: nothing after it yet'); assert.equal(last.progress.unlocked, 18);
-  assert.equal(normalizeProgress({ cleared: Array.from({ length: 17 }, (_, i) => i + 1) }).unlocked, 18, 'saves repair to wing 18 once wing 17 is cleared');
+  const run = (p, wing, cleared = true) => recordRun(p, { fines: 10, mode: 'story', wing, room: 7, cleared });
+  let p = normalizeProgress({});
+  assert.equal(run(p, 1, false).unlockedWing, null);
+  const main = [1, 2, 4, 7, 10, 11, 13, 15, 17, 18];
+  main.forEach((w, i) => { const res = run(p, w); assert.equal(res.unlockedWing, main[i + 1] ?? null, `clearing wing ${w}`); p = res.progress; });
+  assert.equal(run(p, 3).unlockedWing, null, 'a lost chapter opens nothing');
+  const old = normalizeProgress({ cleared: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14] });
+  assert.equal(run(old, 15).unlockedWing, 17, 'an old save keeps wing 15 open, and its clear opens chapter 4');
 });
 
 test('v1.29 save that cleared wing 16 (unlocked: 16, no wing 17 data): loads, repairs to wing 17 open, keeps everything else; the next clear unlocks 18', async () => {

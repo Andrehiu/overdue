@@ -6,7 +6,7 @@ import { $, contentRect, short, vh, tips, markTip, game, sound, progress, savePr
 import { unlockedMenus, MENUS, newUnlocks, UNLOCK_FLAG, unlockToast, whatsNewAction, hasPlayed, whatsNewFlag, badgeFlag, WHATS_NEW } from './newplayer.js';
 import { BUILD } from './version.js';
 import { NEW_IN_1_15, NEW_IN_1_27, pips, byId, normalizeTips } from './upgrades.js';
-import { bagUnlocked, RENOVATIONS, level, nextCost, renoText, canBuy, buy, strapCost, slots, buyStrap, buyKit, normalizeProgress, recordRun, PROGRESS_KEY } from './meta.js';
+import { bagUnlocked, RENOVATIONS, level, nextCost, renoText, canBuy, buy, strapCost, slots, buyStrap, buyKit, normalizeProgress, recordRun, unlockEverything, PROGRESS_KEY } from './meta.js';
 import { KITS, kitById } from './kits.js';
 import { roomsIn, actOf, WINGS, WINGS_PER_ACT, difficulty, eliteRoom, bossRoom } from './story.js';
 import { clamp } from './util.js';
@@ -501,7 +501,7 @@ export function initScreens() {
   });
   document.body.classList.toggle('debug', DEBUG);
   $('#btnDebugFines').addEventListener('click', () => { setProgress({ ...progress, fines: progress.fines + 500 }); saveProgress(); renderFineBadges(); toast(`🪙 ${progress.fines} fines`); });
-  $('#btnDebugUnlock').addEventListener('click', () => { setProgress({ ...progress, unlocked: WINGS.length }); saveProgress(); toast('All wings unlocked'); });
+  $('#btnDebugUnlock').addEventListener('click', () => { setProgress(unlockEverything(progress)); saveProgress(); toast('All chapters unlocked'); });
   document.querySelectorAll('#settings input[data-k]').forEach((box) => {
     box.checked = !!settings[box.dataset.k];
     box.addEventListener('change', () => setSetting(box.dataset.k, box.checked));

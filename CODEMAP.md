@@ -76,7 +76,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/mechanic-harbour.js` | 30 | Wing 15's harbour as a mechanic (src/mechanics.js): the Harbourmaster's tells, under the pages and the lights. The boss itself is in src/bosses.js. |
 | `src/mechanic-tide.js` | 56 | Wing 17's rising tide as a mechanic (src/mechanics.js). The rules (when, where, how slow) are in src/tide.js. |
 | `src/mechanics.js` | 22 | A book's mechanic: one small set of hooks, all optional. No DOM, no game state. |
-| `src/meta.js` | 146 | Late fees: permanent progression between runs. Pure module (no DOM) so it is unit-tested. |
+| `src/meta.js` | 152 | Late fees: permanent progression between runs. Pure module (no DOM) so it is unit-tested. |
 | `src/monsters.js` | 20 | The monster and boss tables: what a type does each step and how it is drawn. No DOM, no game state. |
 | `src/nav.js` | 62 | Where walkers can go: walls and water, the spawn edge and the flow field to the player. Moved out of main.js unchanged. |
 | `src/newplayer.js` | 95 | New-player help (v1.13.0): which menus a player has earned, and the scripted first room. Pure module (no DOM), unit-tested. |
@@ -190,7 +190,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/runlog.test.js` | 70 | Run log (v1.14.0): record build, ring buffer, Share stats code. Pure rules, no DOM. |
 | `test/shelf.test.js` | 75 | The bookshelf art (src/art/shelf.js): every draw function runs for every state on a stub canvas; layouts fit and tap targets are big enough. |
 | `test/status.test.js` | 200 | Status effects (v1.15.0 part A): freeze rule, boss immunity, chain rule, proc scaling, ink/chill/zap maths. Pure, no DOM. |
-| `test/story-meta.test.js` | 443 | Story wings (C) + late-fee Renovations (A): pure rules, no DOM. |
+| `test/story-meta.test.js` | 436 | Story wings (C) + late-fee Renovations (A): pure rules, no DOM. |
 | `test/tide.test.js` | 87 | v1.30.0: wing 17's rising tide (pure schedule + flood mask) and wing 18's hull room shape. |
 | `test/unwritten-dodge.test.js` | 185 | The Ghostwriter can always be dodged on foot: every attack, every phase, every room shape, phone and iPad, dry and with holes at Riot's cap, |
 | `test/unwritten-enemies.test.js` | 243 | The Unwritten's monsters and boss: every state change, fairness, and simulated players with auto-throw on real rooms with a drawn floor. |
@@ -399,7 +399,7 @@ MECHANICS:15 · addMechanic:16 · setMechanic:21
 
 ## src/meta.js
 
-geo:14 · list:15 · RENOVATIONS:18 · renoText:35 · renoById:39 · int:41 · normalizeProgress:44 · level:64 · nextCost:65 · canBuy:66 · buy:69 · bagUnlocked:77 · slots:78 · strapCost:79 · buyKit:82 · buyStrap:88 · toggleBag:95 · applyRenovations:109 · runBonuses:115 · recordRun:130
+geo:14 · list:15 · RENOVATIONS:18 · renoText:35 · renoById:39 · int:41 · normalizeProgress:44 · level:64 · nextCost:65 · canBuy:66 · buy:69 · bagUnlocked:77 · slots:78 · strapCost:79 · buyKit:82 · buyStrap:88 · toggleBag:95 · applyRenovations:109 · runBonuses:115 · unlockEverything:127 · recordRun:133
 
 ## src/monsters.js
 
@@ -851,7 +851,7 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 - 92: fields from a newer version survive
 - 96: fixtures load twice to the same books
 - 108: old saves gain `books` and keep every other field
-- 118: everything that rewrites progress keeps `books`, and unlocking is unchanged
+- 118: everything that rewrites progress keeps `books`
 
 ## test/books.test.js
 
@@ -1407,29 +1407,29 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 - 43: every wing is harder than the previous wing, room for room (Act II compares at the same position on the old curve)
 - 59: v1.20.0 wing 16 (The Reservoir): every room beats the one before it, and beats wing 15 at every room
 - 66: v1.30.0 wings 17 (The Floodgates) and 18 (The Wreck): every room beats the one before it, and beats the previous wing at every room
-- 77: wings unlock in order: 16 clear opens 17, 17 opens 18, 18 is the last built wing (a loss or an earlier wing never opens one)
-- 96: v1.29 save that cleared wing 16 (unlocked: 16, no wing 17 data): loads, repairs to wing 17 open, keeps everything else; the next clear unlocks 18
-- 111: wing 17 floods (rooms keep water), wing 18 uses the hull shape in at least 3 of 9 rooms, and no earlier wing does
-- 123: Act II: 9 rooms, elite at 5, boss at 9; wing 11 beats wing 10 at every position, rooms 8-9 beat wing 10\
-- 149: wing 1 plays like the opening of endless (mapped onto the old curve); room 4 is elite and room 7 a boss
-- 172: roomGoal: never room 1, the elite or the boss room; capped per wing; deterministic; most wings have one
-- 189: a Survive room is never easier than the same room played plain, and its spawns fill the whole timer
-- 212: Survive rooms build up: every spawn lands well before the buzzer and the budget arrives in a rising crescendo
-- 235: fines: a full 7-room wing pays within 10% of the old 10-room wing, elite and boss stay the biggest
-- 245: fines: an Act II wing keeps Act II\
-- 256: an old 10-room save loads safely: best clamps to 7, wing 1 stays cleared, wing 2 stays unlocked
-- 263: composeWave without story options is unchanged (endless runs stay reproducible)
-- 273: story layouts are fixed per room and every room is connected
-- 288: Renovation costs rise with level and every stat stays finite at max
-- 303: Renovation cards show now -> next, "Now: none" at level 0 and "Maxed" at the top (v1.16.3)
-- 321: buying spends fines, refuses when broke or maxed
-- 333: runs bank fines, unlock the next wing once, and saves repair themselves
-- 359: a lost wing-1 run that dies in the room after the elite room still affords the cheapest Renovation
-- 368: every wing has room shapes; elite and boss rooms are open; shapes do not repeat back to back
-- 385: even the worst door route (cheapest door every time) still affords the cheapest Renovation by the room after the elite room
-- 410: every wing has an intro, taunt and cleared line, each 1-80 characters
-- 417: saves: an Act II best of 7 (the 1.16.0 boss) stays cleared with wing 12 unlocked; best clamps per wing (7 in Act I, 9 in Act II)
-- 434: v1.28.1 late ramp: wings 1-2 HP unchanged, wing 7+ HP higher than v1.28.0
+- 77: chapters unlock by books: each main chapter opens the next, chapter 5 opens the next book; a loss or a lost chapter opens nothing
+- 89: v1.29 save that cleared wing 16 (unlocked: 16, no wing 17 data): loads, repairs to wing 17 open, keeps everything else; the next clear unlocks 18
+- 104: wing 17 floods (rooms keep water), wing 18 uses the hull shape in at least 3 of 9 rooms, and no earlier wing does
+- 116: Act II: 9 rooms, elite at 5, boss at 9; wing 11 beats wing 10 at every position, rooms 8-9 beat wing 10\
+- 142: wing 1 plays like the opening of endless (mapped onto the old curve); room 4 is elite and room 7 a boss
+- 165: roomGoal: never room 1, the elite or the boss room; capped per wing; deterministic; most wings have one
+- 182: a Survive room is never easier than the same room played plain, and its spawns fill the whole timer
+- 205: Survive rooms build up: every spawn lands well before the buzzer and the budget arrives in a rising crescendo
+- 228: fines: a full 7-room wing pays within 10% of the old 10-room wing, elite and boss stay the biggest
+- 238: fines: an Act II wing keeps Act II\
+- 249: an old 10-room save loads safely: best clamps to 7, wing 1 stays cleared, wing 2 stays unlocked
+- 256: composeWave without story options is unchanged (endless runs stay reproducible)
+- 266: story layouts are fixed per room and every room is connected
+- 281: Renovation costs rise with level and every stat stays finite at max
+- 296: Renovation cards show now -> next, "Now: none" at level 0 and "Maxed" at the top (v1.16.3)
+- 314: buying spends fines, refuses when broke or maxed
+- 326: runs bank fines, unlock the next wing once, and saves repair themselves
+- 352: a lost wing-1 run that dies in the room after the elite room still affords the cheapest Renovation
+- 361: every wing has room shapes; elite and boss rooms are open; shapes do not repeat back to back
+- 378: even the worst door route (cheapest door every time) still affords the cheapest Renovation by the room after the elite room
+- 403: every wing has an intro, taunt and cleared line, each 1-80 characters
+- 410: saves: an Act II best of 7 (the 1.16.0 boss) stays cleared with wing 12 unlocked; best clamps per wing (7 in Act I, 9 in Act II)
+- 427: v1.28.1 late ramp: wings 1-2 HP unchanged, wing 7+ HP higher than v1.28.0
 
 ## test/tide.test.js
 
