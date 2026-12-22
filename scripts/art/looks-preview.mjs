@@ -211,6 +211,7 @@ async function main() {
     // draw cost: 100 books, a full pool of hits and marks, 12 bolts and the courier, on a 2x phone canvas
     const cost = await p.evaluate(() => {
       const K = __looks.looks, c = document.createElement('canvas'); c.width = 1688; c.height = 780; const g = c.getContext('2d'); g.scale(1.136, 1.136);
+      K.setLookScale(1.136);
       let n = 0; const d = g.drawImage.bind(g); g.drawImage = (...a) => { n++; d(...a); };
       const ms = (f) => { f(); g.getImageData(0, 0, 1, 1); const t = performance.now(); for (let i = 0; i < 60; i++) f(); g.getImageData(0, 0, 1, 1); return +((performance.now() - t) / 60).toFixed(2); };   // getImageData waits for the painting, so this is script + raster
       const each = (k, f) => () => { for (let i = 0; i < k; i++) f(i); };

@@ -1,7 +1,8 @@
 // v1.26.0 dressing: Book Courier studs, HUD hearts rule, Act II wing tints, floor props. Pure rules, no DOM.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { studCount, heartsView } from '../src/courier.js';
+import { studCount, heartsView, goldTipDue } from '../src/courier.js';
+import { TIPS, normalizeTips } from '../src/upgrades.js';
 import { themeFor, WING_TINTS, THEMES } from '../src/themes.js';
 import { WINGS } from '../src/story.js';
 import { planProps, MAX_PROPS } from '../src/props.js';
@@ -13,14 +14,38 @@ test('satchel studs: one per kit packed, 0-3, junk ignored', () => {
   assert.equal(studCount('nonsense,cart'), 1); assert.equal(studCount('cart,badge,coat,cart,badge'), 3);
 });
 
-test('HUD hearts: always one icon per max HP, rows of 5, filled = HP, god mode capped at 15', () => {
-  assert.deepEqual(heartsView(5, 3), { icons: 5, rows: 1, full: 3, more: false });
-  assert.deepEqual(heartsView(1, 1), { icons: 1, rows: 1, full: 1, more: false });
-  assert.deepEqual(heartsView(7, 7), { icons: 7, rows: 2, full: 7, more: false });   // 5 + 2
-  assert.equal(heartsView(10, 4).rows, 2); assert.equal(heartsView(11, 4).rows, 3);
-  assert.deepEqual(heartsView(15, 0), { icons: 15, rows: 3, full: 0, more: false });
-  assert.deepEqual(heartsView(999, 999), { icons: 15, rows: 3, full: 15, more: true });
-  assert.equal(heartsView(5, -2).full, 0);
+test('gold hearts: one row of five; every heart at every max health and health', () => {
+  for (let max = 1; max <= 25; max++) for (let hp = -1; hp <= max + 1; hp++) {
+    const { hearts, more } = heartsView(max, hp), have = Math.max(0, Math.min(max, hp)), at = `max ${max} hp ${hp}`;
+    assert.equal(hearts.length, Math.min(5, max), at);
+    assert.equal(more, max > 20, at);
+    const sum = (k) => hearts.reduce((s, h) => s + h[k], 0);
+    assert.equal(sum('cap'), Math.min(20, max), `${at}: every health point has a place`);
+    assert.equal(sum('fill'), Math.min(20, have), `${at}: up to 20, each point of health shows`);
+    for (let i = 0; i < hearts.length; i++) {
+      assert.ok(hearts[i].fill >= 0 && hearts[i].fill <= hearts[i].cap && hearts[i].cap <= 4, at);
+      if (i) assert.ok(hearts[i].fill <= hearts[i - 1].fill && hearts[i].cap <= hearts[i - 1].cap, `${at}: colours fill from the left`);
+    }
+    assert.ok(hearts[0].fill - hearts.at(-1).fill <= 1 || max < 5, `${at}: the top colour is lost first`);
+  }
+});
+
+test('gold hearts: the colours, and a heart that lost one', () => {
+  const v = (max, hp) => heartsView(max, hp).hearts.map((h) => `${h.fill}/${h.cap}`).join(' ');
+  assert.equal(v(5, 3), '1/1 1/1 1/1 0/1 0/1');
+  assert.equal(v(7, 7), '2/2 2/2 1/1 1/1 1/1');
+  assert.equal(v(7, 6), '2/2 1/2 1/1 1/1 1/1');
+  assert.equal(v(13, 9), '2/3 2/3 2/3 2/2 1/2');
+  assert.equal(v(999, 999), '4/4 4/4 4/4 4/4 4/4');
+});
+
+test('gold-heart tip: once, the first time a heart is gold', () => {
+  assert.equal(goldTipDue(5, false), false);
+  assert.equal(goldTipDue(6, false), true);
+  assert.equal(goldTipDue(6, true), false);
+  assert.equal(TIPS['gold-heart'], 'Gold hearts are extra. You lose them first.');
+  const seen = normalizeTips({ seen: ['gold-heart'] }).seen;
+  assert.ok(seen.includes('gold-heart'), 'the save keeps it');
 });
 
 test('Act II: every wing has its own stone hue and lamp tint; Act I keeps the act theme', () => {

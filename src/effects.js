@@ -24,13 +24,17 @@ export function burst(x, y, n, colors, speed = 160, life = 0.6, shape = 'sq') {
 }
 // v1.24.0 hit feedback: one fixed pool of 40 slots (a ring 6 -> 22 px over 120 ms, or a page scrap). No allocation per hit; a full pool just skips the effect.
 export function hitFxSlot() { for (let i = 0; i < HITFX.length; i++) if (!HITFX[i].on) return HITFX[i]; return null; }
+const lastFx = [];
+/** A build look draws the last hit itself: keep its slots (same pool, same random numbers), don't draw them. */
+export function hideHitFx() { for (const q of lastFx) q.hide = true; lastFx.length = 0; }
 export function hitFx(x, y) {
   let q = hitFxSlot();
-  if (q) { q.on = true; q.ring = true; q.x = x; q.y = y; q.vx = q.vy = 0; q.life = q.max = 0.12; q.rot = q.vr = 0; }
+  lastFx.length = 0;
+  if (q) { lastFx.push(q); q.hide = false; q.on = true; q.ring = true; q.x = x; q.y = y; q.vx = q.vy = 0; q.life = q.max = 0.12; q.rot = q.vr = 0; }
   for (let i = 0; i < 3; i++) {
     q = hitFxSlot(); if (!q) return;
     const a = Math.random() * TAU, sp = 70 + Math.random() * 90;
-    q.on = true; q.ring = false; q.x = x; q.y = y; q.vx = Math.cos(a) * sp; q.vy = Math.sin(a) * sp; q.life = q.max = 0.4; q.rot = Math.random() * TAU; q.vr = (Math.random() - 0.5) * 12;
+    lastFx.push(q); q.hide = false; q.on = true; q.ring = false; q.x = x; q.y = y; q.vx = Math.cos(a) * sp; q.vy = Math.sin(a) * sp; q.life = q.max = 0.4; q.rot = Math.random() * TAU; q.vr = (Math.random() - 0.5) * 12;
   }
 }
 export function updateHitFx(dt) {

@@ -42,6 +42,7 @@ import { TAU, INK, GOLD, spr, white, lightBucket, bucketVec, toon, tEll, tBox, t
 import { drawCourierAbove } from '../courier-art.js';
 import { PLAYER } from '../palette.js';
 import { heartsView } from '../courier.js';
+import { drawHeart } from '../heart-art.js';
 import { FONT, BOOKS, bookOf, drawEmblem, mountHits } from './shelf.js';
 
 export const WHO_IDS = ['courier', 'cat', 'janitor'];
@@ -458,11 +459,6 @@ function button(g, r, label, c, ink, size) {
   box(g, r.x, r.y, r.w, r.h, 12); g.strokeStyle = INK; g.lineWidth = 3; g.stroke(); txt(g, label, r.x + r.w / 2, r.y + r.h / 2 + size * 0.32, size, ink, { a: 'center', max: r.w - 22 });
 }
 /** The heart of the HUD (heartPath() and drawHUD() in src/render.js): same shape, colour and outline. */
-function heart(g, x, y, s) {
-  g.beginPath(); g.moveTo(x, y + s * 0.3); g.bezierCurveTo(x, y, x - s * 0.5, y, x - s * 0.5, y + s * 0.3); g.bezierCurveTo(x - s * 0.5, y + s * 0.6, x, y + s * 0.8, x, y + s);
-  g.bezierCurveTo(x, y + s * 0.8, x + s * 0.5, y + s * 0.6, x + s * 0.5, y + s * 0.3); g.bezierCurveTo(x + s * 0.5, y, x, y, x, y + s * 0.3); g.closePath();
-  g.fillStyle = '#ff6b81'; g.fill(); g.strokeStyle = 'rgba(0,0,0,0.75)'; g.lineWidth = s / 11; g.stroke();
-}
 function badge(g, x, y, r, locked) {   // tick = works tonight, padlock = not found yet
   fillEll(g, x, y, r + 1.8, r + 1.8, INK); fillEll(g, x, y, r, r, locked ? '#d9d3c3' : GOLD);
   if (!locked) return stroke(g, [[x - r * 0.45, y + r * 0.02], [x - r * 0.1, y + r * 0.4], [x + r * 0.5, y - r * 0.38]], INK, r * 0.28);
@@ -498,7 +494,7 @@ export function drawWhoScreen(g, W, H, m, env = {}) {
   plate(g, pic, 9, on.found, 3); g.save(); box(g, pic.x, pic.y, pic.w, pic.h, 9); g.clip(); const n = Math.min(pic.w, pic.h) * 0.97; drawWho(g, on.id, on.found, pic.x + (pic.w - n) / 2, pic.y + pic.h - n * 0.98, n, n, D); g.restore();
   const f = Math.min(1.5, info.h / 178), ns = 27 * f, ls = Math.max(14.5, 17 * f), room = start.y - info.y, words = lines(g, on.found ? on.line : `Hidden in ${on.book}. Find them there to play as them.`, ls, info.w), hs = on.found ? 23 * f : 0, block = ns + (hs ? hs + 9 * f : 7 * f) + words.length * ls * 1.22 + 4 * f;
   let y = info.y + Math.max(0, (room - block) / 2) + ns * 0.8; txt(g, on.found ? on.name : 'Not found yet', info.x, y, ns, BROWN, { w: 900, max: info.w });
-  if (on.found) { const hv = heartsView(on.hearts, on.hearts), st = Math.min(hs * 1.22, info.w / (hv.icons + (hv.more ? 1 : 0))), z = st / 1.22; y += 9 * f; for (let i = 0; i < hv.icons; i++) heart(g, info.x + z / 2 + i * st, y + (hs - z) / 2, z); if (hv.more) txt(g, '+', info.x + hv.icons * st, y + hs * 0.8, hs, BROWN); y += hs; }
+  if (on.found) { const hv = heartsView(on.hearts, on.hearts), n = hv.hearts.length, st = Math.min(hs * 1.22, info.w / (n + (hv.more ? 1 : 0))), z = st / 1.22; y += 9 * f; for (let i = 0; i < n; i++) drawHeart(g, info.x + z / 2 + i * st, y + (hs - z) / 2, z, hv.hearts[i]); if (hv.more) txt(g, '+', info.x + n * st, y + hs * 0.8, hs, BROWN); y += hs; }
   if (!on.found) y += 7 * f;
   for (const w of words) txt(g, w, info.x, (y += ls * 1.22), ls, SOFT, { w: 600, max: info.w });
   if (on.found) button(g, start, 'Start the night', '#2bb3a3', '#081f1c', 19 * Math.min(1.3, Math.max(0.95, u))); else { box(g, start.x, start.y, start.w, start.h, 12); g.fillStyle = '#e6d6ac'; g.fill(); g.setLineDash?.([7, 6]); g.strokeStyle = SOFT; g.lineWidth = 2; g.stroke(); g.setLineDash?.([]); badge(g, start.x + 25, start.y + start.h / 2, 11, true); txt(g, 'Locked', start.x + start.w / 2 + 12, start.y + start.h / 2 + 6, 18, SOFT, { a: 'center' }); }

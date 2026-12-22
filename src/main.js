@@ -11,6 +11,7 @@ import { afterStep, trilogyShare } from './falloff.js';
 
 import { EVENT_BANNER, THIEF, THIEF_YIELD, thiefOpen, dropOpen, pickProgress } from './events.js';
 import { NEW_IN_1_15, NEW_IN_1_27, ORBIT_RING, baseStats, rollUpgrades, UPGRADES, byId, takeUpgrade, gainText, specialReason, levelInfo, goalLine, tagOf, quickGain, migrateCodex, perkTip, TIPS } from './upgrades.js';
+import { goldTipDue } from './courier.js';
 import { Rng, clamp, lerp, TAU, hashString, angleDiff, cornerAssist, aimSource, aimStick } from './util.js';
 import { PLAYER, bookLook } from './palette.js';
 import { stepCourier, courierEvent, resetCourier } from './courier-motion.js';
@@ -40,7 +41,8 @@ import './mechanic-harbour.js';
 import { MONSTERS } from './monsters.js';
 import { walkGrid, wallRects, collideWorld, updateFlow, resetFlow, dropFlow } from './nav.js';
 import { setHazPat, radial } from './hazards.js';
-import { shake, addLight, floatText, burst, hitFx, updateHitFx, pages } from './effects.js';
+import { shake, addLight, floatText, burst, hitFx, hideHitFx, updateHitFx, pages } from './effects.js';
+import { syncLook, clearLooks, lookThrown, lookBookHit, lookZap, lookPop, lookWall, lookPierce, lookBounce, lookWrap, lookEnded, lead as lookLead } from './looks-live.js';
 import { makeEnemy, materialise, updateSpawning, updateEnemies, waterHunt, ghostStat, STORY_ENEMY_SCALE } from './enemies.js';
 
 // ======================================================================
@@ -308,6 +310,7 @@ function startRun(mode = 'endless', wing = 1, opts = {}) {
     guide: null, fines: 0, cards: bonus.cards, banked: null, wingCleared: false, door: null, bonusPicks: 0, bonusFrom: [], event: null, prevEvent: null, eventLog: [], pickIsBonus: false, afterBonus: false, rarePick: false, rareId: null, cursedOffer: null, healPick: false, headLeft: 0, headTotal: 0, noise: newNoise(), shushReady: false });
   setStats(applyKits(applyRenovations(baseStats(), progress), progress.bag, mode));
   game.flags = bagFlags(progress.bag, mode); game.kit = kitField(progress.bag, mode);
+  syncLook();
   setRl(newCounters()); sm = makeMetrics(); zaps.length = 0; popGen = 0;
   Object.assign(game, { picks: [], doorLog: [], lastHit: null, lastHitElite: false, lastRun: null });
   setPlayer(makePlayer()); resetCourier(courier);
@@ -326,6 +329,7 @@ function startRun(mode = 'endless', wing = 1, opts = {}) {
 
 function clearWorld() {
   fxClear();
+  clearLooks();
   setMechanic(null);
   for (const arr of [enemies, books, hazards, rings, telegraphs, pickups, particles, texts, flashes, cats, stamps, puddles]) arr.length = 0;
   for (const q of HITFX) q.on = false;
@@ -356,6 +360,7 @@ function startWave(n) {
   game.ammo = pickBook(); game.ammoT = 0;
   player.dashStock = stats.dashCharges; player.dashCd = 0;
   if (isStory()) startNoiseRoom(n);
+  if (goldTipDue(stats.maxHp, tipSeen('gold-heart'))) { markTip('gold-heart'); setTimeout(() => { if (game.state === 'playing') toast(TIPS['gold-heart'], 3600, true); }, 1800); }
   if (isNoisy() && !tipSeen('noise-tip')) { markTip('noise-tip'); setTimeout(() => { if (game.state === 'playing') toast('Louder pays more. SHHH! to bank it.', 3600, true); }, 1800); }
   if (isStory()) {
     const kind = game.diff.kind;
@@ -656,6 +661,7 @@ const codexTip = () => { if (!tipSeen('codex')) setTimeout(() => { if (game.stat
 function take(u) {
   game.picks.push(u.id);
   const m = takeUpgrade(u, game.owned, stats, player);
+  syncLook();
   if (!m) return;
   game.picks.push(m.id);
   codex.seen.add(m.id); codex.found.add(m.id); saveCodex();
@@ -1148,6 +1154,7 @@ function spawnBook(x, y, a, extra = {}) {
     r: 6, life: stats.bookLife, age: 0, hitAny: false, rot: a, dmgMult: 1, share: 1, fall: 1, scale: 1, spin: (Math.random() < 0.5 ? -1 : 1) * 14, bounces: stats.bounces, pierce: stats.pierce,
     wraps: stats.wraps, child: false, hit: new Set(), color: PLAYER.book, title: book.title,
     look: extra.color || extra.child ? null : currentLook, ...extra });
+  return books[books.length - 1];
 }
 
 let currentLook = bookLook({});
@@ -1163,11 +1170,13 @@ function fire() {
   // Trilogy (v1.16.3): the books of one throw fly side by side, parallel to the aim, in a centred row
   // (perpendicular offset), not fanned out. A book whose offset spot is inside a shelf starts on the centre line.
   const px = -Math.sin(p.aim), py = Math.cos(p.aim);
+  const group = { n, hit: 0 };   // the straight books of this throw (Trilogy's "all three hit")
   for (let i = 0; i < n; i++) {
     const a = p.aim + (Math.random() - 0.5) * 0.04, side = (i - (n - 1) / 2) * BOOK_GAP;
     let x = p.x + Math.cos(a) * 14 + px * side, y = p.y + Math.sin(a) * 14 + py * side;
     if (side && isSolidPx(arena.solid, x, y)) { x = p.x + Math.cos(a) * 14; y = p.y + Math.sin(a) * 14; }
-    spawnBook(x, y, a, i > 0 ? { share: trilogyShare(i) } : undefined);   // v1.23.0: Trilogy's extra books hit for TRILOGY_SHARE
+    const bk = spawnBook(x, y, a, i > 0 ? { share: trilogyShare(i) } : undefined);   // v1.23.0: Trilogy's extra books hit for TRILOGY_SHARE
+    if (bk) lookThrown(bk, group);
   }
   // Trilogy level 2 (was Margin Notes): two books off at an angle. They never home and are skipped first at the book cap.
   if (stats.marginLvl) for (const off of MARGIN_SIDE) { marginBook(p, p.aim + off); marginBook(p, p.aim - off); }
@@ -1244,6 +1253,7 @@ function doZap(from, base) {
   const targets = zapChain(from, enemies, 1 + stats.staticJumps, ZAP_REACH, stats.conductive ? (t) => t.inkT > 0 : null);
   if (!targets.length) return;
   zapArc(from, targets);
+  if (lookZap(from)) hideHitFx();
   for (const t of targets) {
     t.staticT = 0.25;
     damageEnemy(t, base * stats.staticDmg, 0, 0, false, 'zap');
@@ -1275,6 +1285,7 @@ function popAt(x, y, gen) {
   popGen = prev;
   if (gen === 0 && popChain > sm.maxPopChain) sm.maxPopChain = popChain;   // metric: most kills from one pop chain
   burst(x, y, 6, [PLAYER.pop, '#ffffff'], 120, 0.35);
+  lookPop(x, y);
   rings.push({ x, y, r: 4, max: r, speed: r * 7, friendly: true, life: 1, faint: true, color: '155,231,220' });
   addLight(x, y, r * 1.1, 0.14, PLAYER.pop);
   if (game.time - (game.lastPopSound || -1) > 0.06) { game.lastPopSound = game.time; sound.play('ping', 0.5); }
@@ -1566,6 +1577,7 @@ function shelfBurstAt(b, x, y, bounce = false) {
     r = Math.min(CROSS_MAX_R, Math.round(r * 1.5));
   }
   inkBurst(x, y, r, stats.damage * stats.burstMult, '#ffb86b');
+  lookWall(b, x, y);
   if (FX) fxShelf(x, y, r);
 }
 
@@ -1593,6 +1605,7 @@ function updateBooks(dt) {
     // Bouncy Bookmark level 2: leave through one wall, come back through the opposite one.
     if (b.wraps > 0 && (b.x < 0 || b.y < 0 || b.x >= W || b.y >= H)) {
       b.x = (b.x + W) % W; b.y = (b.y + H) % H; ox = b.x; oy = b.y;
+      lookWrap(b, ox, oy);
       b.wraps--; b.life += 0.4; b.hit.clear(); b.wrapN = trips + 1;
       b.dmgMult = Math.min(2, b.dmgMult * 1.25);   // +25% per trip, capped at x2
       burst(b.x, b.y, 6, ['#9be7dc', '#fff'], 90, 0.3);
@@ -1607,6 +1620,7 @@ function updateBooks(dt) {
         if (isSolidPx(arena.solid, ox, b.y)) b.vy = -b.vy;
         if (!isSolidPx(arena.solid, b.x, oy) && !isSolidPx(arena.solid, ox, b.y)) { b.vx = -b.vx; b.vy = -b.vy; }
         b.x = ox; b.y = oy;
+        lookBounce(b);
         if (stats.retarget) {
           const t = nearestEnemy(b.x, b.y, 700);
           if (t) { const sp = Math.hypot(b.vx, b.vy), a = Math.atan2(t.y - b.y, t.x - b.x); b.vx = Math.cos(a) * sp; b.vy = Math.sin(a) * sp; b.hit.clear(); }
@@ -1631,12 +1645,16 @@ function updateBooks(dt) {
           const dmg = crit ? base * stats.critMult : base;
           const s = Math.hypot(b.vx, b.vy) || 1;
           const blocked = damageEnemy(e, dmg, (b.vx / s) * 160, (b.vy / s) * 160, crit, crit ? 'crit' : 'throw', !!b.indirect);   // b.indirect: bounced or pierced already (Hardback only yields to a direct hit)
-          if (!blocked) onBookHit(e, base, 'throw');
+          if (!blocked) {
+            if (lookBookHit(b, e, crit)) hideHitFx();   // the look draws this hit in place of the ring and scraps
+            onBookHit(e, base, 'throw');
+          }
           b.hitAny = true;
           if (!b.bonus || particles.length < 110) burst(b.x, b.y, 5, [b.color, '#fff'], 120, 0.3);   // side/rear/fan books skip hit sparks in a busy screen
           if (crit && stats.critBurst) inkBurst(e.x, e.y, stats.critBurst, stats.damage, '#7a5cff', 'splash');
           if (b.pierce > 0) {
             b.pierce--; b.indirect = true; b.fall = afterStep(b.fall, b);   // each pierce hits softer (the giant Tome keeps full damage)
+            if (!blocked && lookPierce(b, e)) hideHitFx();
             // Unreliable Narrator: the story forks.
             if (stats.splitOnPierce && !b.child) {
               const a = Math.atan2(b.vy, b.vx);
@@ -1651,7 +1669,7 @@ function updateBooks(dt) {
       b.hit.add(th); th.hp--; th.hitT = 0.2; b.hitAny = true; sound.play('hit'); burst(b.x, b.y, 6, ['#ffd54a', '#fff'], 120, 0.3);
       if (b.pierce > 0) { b.pierce--; b.indirect = true; b.fall = afterStep(b.fall, b); } else remove = true;
     }
-    if (remove) { bookEnded(rl, b.age, b.hitAny); books.splice(i, 1); }
+    if (remove) { bookEnded(rl, b.age, b.hitAny); lookEnded(b); books.splice(i, 1); }
   }
 }
 
@@ -1853,7 +1871,7 @@ if (DEBUG) {
     useMechanic: (hooks) => { addMechanic('qa', hooks); qaMechanic = 'qa'; }, setTide: (t) => { game.tideT = t; game.tidePh = tidePhase(t).phase; },   // QA: jump to a point of the tide cycle (v1.30.0)
     bossStripX0, render, god: () => { player.hp = 999; stats.maxHp = 999; },
     grant: (id) => { if (!game.owned[id] || byId(id).kind !== 'master') take(byId(id)); },   // a Masterwork already granted by its 3/3 is not applied twice
-    get statusMetrics() { return sm; }, zaps, statusSprite, get runCounters() { return rl; }, get lastRun() { return game.lastRun; }, ui: () => ({ uiK, viewScale, dpr, W, H, UW, UH }),
+    get statusMetrics() { return sm; }, get look() { return lookLead; }, zaps, statusSprite, get runCounters() { return rl; }, get lastRun() { return game.lastRun; }, ui: () => ({ uiK, viewScale, dpr, W, H, UW, UH }),
     showCards: (ids) => renderCards(ids.map(byId)),
     showHealPick, waveCleared, forceEvent, pickupsList: () => pickups, get event() { return game.event; },
     showFreePerk: (id, label) => { queueFreePerk(byId(id), label); flushFreePerks(); }, showUpgrades, showDoors, nextRoom, texts, get cursedOffer() { return game.cursedOffer; }, takeCursed: (take) => { cardsArmedAt = 0; resolveCursedOffer(take); }, get rareId() { return game.rareId; }, get door() { return game.door; },

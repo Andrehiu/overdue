@@ -104,8 +104,8 @@ test('choice screen: Start only for someone found, hidden ones keep their name s
   assert.ok(show(3, listOf(5, 5)).words.includes('Not found yet'), 'an id without art cannot be started'); for (const id of L.WHO_IDS) for (const found of [true, false]) L.drawWho(stubCtx(), id, found, 0, 0, 100, 100);
   L.registerWho('x', { name: 'The Tester', short: 'Tester', hearts: 4, line: 'Tests.', portrait: (g) => g.fillRect(0, 0, 1, 1) }); assert.match(show(5, listOf(6, 6)).words, /The Tester/);
 });
-test('choice screen: extra hearts are drawn like the HUD, with a + past 15', () => {
+test('choice screen: extra hearts are drawn like the HUD: one row of five in colours, with a + past 20', () => {
   const pink = (hearts) => { const c = stubCtx(); let n = 0; c.fill = () => { if (c.fillStyle === '#ff6b81') n++; }; L.drawWhoScreen(c, 844, 390, { list: [{ id: 'cat', found: true, hearts }], sel: 0 }); return [n, c.words.includes('+')]; };
-  assert.deepEqual([pink(undefined), pink(7), pink(15), pink(17)], [[3, false], [7, false], [15, false], [15, true]]);
-  const src = readFileSync(new URL('../src/render.js', import.meta.url), 'utf8'); assert.ok(src.includes("'#ff6b81'"), 'still the HUD heart colour');
+  assert.deepEqual([pink(undefined), pink(7), pink(15), pink(21)], [[3, false], [3, false], [0, false], [0, true]]);
+  const src = readFileSync(new URL('../src/heart-art.js', import.meta.url), 'utf8'); assert.ok(src.includes("'#ff6b81'"), 'still the HUD heart colour');
 });
