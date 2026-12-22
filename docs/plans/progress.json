@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-22T07:58:12Z",
- "headline": "Stage 2 is in its last checks. Art is ready for 5 of the 7 books and rules for 3, and three sessions are at work. Nothing new is live for players.",
+ "updated": "2026-12-22T08:00:28Z",
+ "headline": "Stage 2 is in its last checks. Art is ready for 6 of the 7 books and rules for 3, and two sessions are at work. Nothing new is live for players.",
  "stages": [
   {
    "id": "s01",
@@ -157,10 +157,10 @@
    "id": "b6",
    "n": 6,
    "name": "The Clockwork Archive",
-   "art": "building",
+   "art": "done",
    "rules": "building",
    "game": "later",
-   "link": ""
+   "link": "https://claude.ai/artifact/3BAsEZjcNfkvuZnuhdUnre"
   },
   {
    "id": "b7",
@@ -186,20 +186,13 @@
    "task": "The Clockwork Archive’s rules",
    "latest": "18:20",
    "note": "Turning gears, four monsters and the boss."
-  },
-  {
-   "id": "r5",
-   "order": 5,
-   "task": "The Clockwork Archive’s art",
-   "latest": "19:15",
-   "note": "Drawing the monsters now, starting with the Tick."
   }
  ],
  "next": [
   {
    "id": "n1",
    "order": 1,
-   "title": "Finish the three running sessions",
+   "title": "Finish the two running sessions",
    "detail": "Each one is checked and merged as it reports. After that, at most 2 run at once."
   },
   {
@@ -264,6 +257,12 @@
  ],
  "log": [
   {
+   "id": "c1",
+   "at": "2026-12-22T08:00:28Z",
+   "text": "The Clockwork Archive’s art",
+   "link": "https://claude.ai/artifact/3BAsEZjcNfkvuZnuhdUnre"
+  },
+  {
    "id": "w1",
    "at": "2026-12-22T07:44:02Z",
    "text": "The Western’s rules and the room-clearing draw",
@@ -292,12 +291,6 @@
    "at": "2026-12-22T07:09:51Z",
    "text": "The Conservatory’s art",
    "link": "https://claude.ai/artifact/WiuvDbrpNDBQcWM48TELeu"
-  },
-  {
-   "id": "l4",
-   "at": "2026-12-22T06:52:06Z",
-   "text": "Stage 1: noise and instant Masterworks",
-   "link": "https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq"
   }
  ]
 }

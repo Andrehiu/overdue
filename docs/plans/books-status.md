@@ -1,19 +1,18 @@
-# Books status (updated 22 Dec 2026, 15:44 SGT)
+# Books status (updated 22 Dec 2026, 16:02 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
-**Shared branch:** `claude/books-200` @ 7ea8c6f (v1.32.0 + foundations + Cat, Janitor, Horror, Western and Conservatory rules + art: Horror, all 12 build looks, shelf, Sunken Stacks, all 4 librarians, Western, Conservatory)
+**Shared branch:** `claude/books-200` @ 26e1516 (v1.32.0 + foundations + Cat, Janitor, Horror, Western and Conservatory rules + art: Horror, all 12 build looks, shelf, Sunken Stacks, all 4 librarians, Western, Conservatory, Clockwork)
 **Stages merged:** 1 of 17 (noise and instant Masterworks). **Preview:** https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq (update this same page after each stage)
 **Owner's dashboard:** https://claude.ai/artifact/JY7B7d4EiqqAbJ6AmgCTPj. In the same turn as every change to this file, edit `docs/plans/progress.json` (statuses: done, building, next, later; set `updated`; newest 6 in `log`) and write it with ArtifactData: `set`, collection `data`, doc_id `progress`, `file_path`, `if_version` from a `get`. Never put names or personal details in it.
 
 **Session limit: 2 (owner, 22 Dec 15:12), until the owner says otherwise.** Those below finish first; start nothing new until fewer than 2 are running. Slot 1 = integration lane (stages in order), slot 2 = the next art or rules task.
 
-## Running (3, no new ones)
+## Running (2: the limit)
 | Session | Task | Branch | Files | Budget ends (SGT) |
 |---|---|---|---|---|
 | session_014kswNmVFRpijbcNomqknAy (Sonnet) | Stage 2, refactor for seven books (integration lane) | `claude/books-s2` | main, render, screens, story, meta, books.js, enemies, bosses | 19:55 |
 | session_014kswNhWHppMttyG9Ni6ebp (Sonnet) | The Clockwork Archive's rules: gears, 4 monsters, boss | `claude/clockwork-rules` | `gears.js`, `clockwork-enemies.js` | 18:20 |
-| session_014kswNkwetrXS9pDbY7z4hm (Opus) | The Clockwork Archive | `claude/art-clockwork` | `src/art/clockwork.js` | 19:15 |
 
 Checks: fallback 16:15 SGT. Daily update to the owner about 20:30 SGT.
 
@@ -44,8 +43,10 @@ Checks: fallback 16:15 SGT. Daily update to the owner about 20:30 SGT.
 - The Conservatory's rules (`claude/conservatory-rules` bf02a68, CI green). Tests 464/464 after merge.
 - The Archivist and the Deputy (`claude/art-librarians-2` ac75212). Preview https://claude.ai/artifact/62QsjM4gMJSqGeRPujRz73. Tests 473/473 after merge.
 - The Western's rules (`claude/western-rules` 77b9d4d; CI green on ad51f7a, still running on 77b9d4d at 15:44: check it). Tests 502/502 after merge.
+- The Clockwork Archive art (`claude/art-clockwork` e30cdf6). Preview https://claude.ai/artifact/3BAsEZjcNfkvuZnuhdUnre. Tests 512/512 after merge.
 
 ## Notes for the next planner
+- Stages 14-15: the boss's extra attacks are a chime (sound rings) and falling weights (artist's choice, planner default). Gear bodies are faint far from lamps: the bright edge and arrows carry them. In a full boss fight the gear arrows get busy: check by playing. About 39 MB if all loaded.
 - Stages 9-10 (owner, 22 Dec): **no monsters arrive during a duel**; a clean draw leaves the screen empty, then a short breather (start at 2 s, tune by playing), then they come again. Hold the spawn timers, never skip spawns, so the room keeps its full count. A missed draw gets no breather. A duel stops throws for about 5 s; longer rooms are fine (owner, 22 Dec), so don't shorten the bell or stare just to save time. Call `cancel(d)` before any room change; after `holdCall` fires, swallow the SHHH! release. The full list is at the top of `src/duel.js`.
 - Stages 8 and 10: import all librarians from `src/art/librarians-2.js`. Archivist 4 hearts, Deputy 5 (planner default): put them in `LIBRARIANS`; their rules aren't written yet, so include them in the stage 8 and 10 handoffs. Trap reach 70, leaves the hands at 0.6 of `lay`. Check in play that no trap is left 1.5 s after SHHH! (seen once).
 - Stages 12-13: state names differ between `conservatory-enemies.js` and `src/art/conservatory.js`: map them (Mantis flat = hidden; Puff drift = idle; boss lash / seeds / thorns against art warnLash / warnRoots / warnPetals; vine stage numbers). Pass the rules' reaches and radii to the art. Thorns is a ring with one gap, art draws 8 petals: draw the ring where it hits. "What the game must do" is at the top of both rules files.
