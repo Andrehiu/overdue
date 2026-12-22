@@ -40,8 +40,8 @@
 // WESTERN_THEME has the shape of an entry of THEMES in themes.js; WESTERN_WING holds the floorHue and rug.
 // registerArt('western', WESTERN_ART) gives the bookshelf the cover and the five pictures (ids in CHAPTER_IDS). drawCover / drawSpine / drawChapter draw the same into any box.
 //
-// COST: sprites are built once, on first use, in the toon cache: 193 poses and parts, +131 white flash copies if every one is ever hit, 36 for the bell, duel, dust and decals.
-// Most drawImage a frame, figure and tell together: The Fastest Pen 25, Gunslinger 21, Rattlespine 20, Tumblepage 12, Paper Vulture 11, Dust Jacket 10; a dust cloud 9, the bell 5, every other duel piece 8 or less, plus a few strokes.
+// COST: sprites are built once, on first use, in the toon cache: 209 poses and parts, +131 white flash copies if every one is ever hit, 36 for the bell, duel, dust and decals.
+// Most drawImage a frame, figure and tell together: The Fastest Pen 33, Gunslinger 29, Rattlespine 20, Tumblepage 12, Paper Vulture 11, Dust Jacket 10; a dust cloud 9, the bell 5, every other duel piece 8 or less, plus a few strokes.
 // Asserted in test/art-western.test.js. No filters, no shadowBlur, no image files.
 
 import { TAU, INK, GOLD, LIGHT, SS, spr, white, cacheGet, cacheSet, toon, tEll, tBox, tPoly, fillEll, stroke, eyeWhite, pupilSprite, outlineOf, dark, light } from '../toon.js';
