@@ -192,7 +192,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/night-editor.test.js` | 45 | The Night Editor art (src/art/night-editor.js): every draw function runs for every state on a stub canvas, and stays inside its draw budget. |
 | `test/noise-tide.test.js` | 105 |  |
 | `test/noise.test.js` | 98 | Noise (v1.32.0): pure rules, no DOM. |
-| `test/old-saves-v131.test.js` | 54 | Saves and a backup code made by the real v1.31.0 game (test/fixtures/saves/v131-*: made-up play, no personal data), loaded by |
+| `test/old-saves-v131.test.js` | 55 | Saves and a backup code made by the real v1.31.0 game (test/fixtures/saves/v131-*: made-up play, no personal data), loaded by |
 | `test/owned-bias.test.js` | 34 | v1.27.1 Masterwork reach: owned perks below max are offered more often. Pure rules, no DOM. |
 | `test/perfmath.test.js` | 35 | v1.28.2 phone performance meter: the stats maths behind ?perf=1. Pure, no DOM. |
 | `test/privacy-scan.test.js` | 39 |  |
@@ -1371,8 +1371,8 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 ## test/old-saves-v131.test.js
 
 - 19: v1.31.0 saves keep every wing, fine, renovation and best room, and gain books
-- 31: books.opened is taken once: it survives reload, a run, a purchase, a torn page, backup and restore
-- 48: v1.31.0 scores and settings are not touched by loading
+- 32: books.opened is taken once: it survives reload, a run, a purchase, a torn page, backup and restore
+- 49: v1.31.0 scores and settings are not touched by loading
 
 ## test/owned-bias.test.js
 
