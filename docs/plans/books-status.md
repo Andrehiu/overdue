@@ -16,7 +16,7 @@ Lanes side by side since 23 Dec 00:25 (planner decision: art and rules are done,
 | session_014kswNhJRhG613LQZo1tS3j (Sonnet) | Stage 6: all four librarians playable, rescues | `claude/books-s6-librarians` | 04:35 |
 | session_014kswNjQ17EoPVpcm8kcCLX (Sonnet) | Stages 7-8: The Horror, all five chapters, Mort Script's rules | `claude/books-s7-horror` | 05:05 |
 | session_014kswNm9BRjsg24PANjQ3J6 (Sonnet) | Stages 9-10: The Western, duel, The Fastest Pen (built on the Horror branch) | `claude/books-s9-western` | 07:00 |
-| SESSION12 (Sonnet) | Stages 12-13: The Overgrown Conservatory (built on the Western branch) | `claude/books-s12-conservatory` | 07:30 |
+| session_014kswNkp1mFFzHdDkZZiSKN (Sonnet) | Stages 12-13: The Overgrown Conservatory (built on the Western branch) | `claude/books-s12-conservatory` | 07:30 |
 
 Checks: fallback 03:55, resume after the reset 05:25 (trig_01SZo1Yc7UCpCRNK7LiLuZSz), daily update 20:30.
 

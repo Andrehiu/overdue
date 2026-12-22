@@ -114,7 +114,7 @@
    "name": "The Night Shift",
    "art": "done",
    "rules": "done",
-   "game": "later",
+   "game": "done",
    "link": "https://claude.ai/artifact/PSWRfdq6428JFCgvEB25WE"
   },
   {
@@ -123,7 +123,7 @@
    "name": "The Sunken Stacks",
    "art": "done",
    "rules": "done",
-   "game": "later",
+   "game": "done",
    "link": "https://claude.ai/artifact/JKnYbiD5S7QMQDzYwSRMC2"
   },
   {
@@ -131,8 +131,8 @@
    "n": 3,
    "name": "The Horror",
    "art": "done",
-   "rules": "building",
-   "game": "later",
+   "rules": "done",
+   "game": "building",
    "link": "https://claude.ai/artifact/6hDJcqJguHwQjN2fVm8feo"
   },
   {
@@ -141,7 +141,7 @@
    "name": "The Western",
    "art": "done",
    "rules": "done",
-   "game": "later",
+   "game": "building",
    "link": "https://claude.ai/artifact/WWcuSiBsP3mTP26t1oh9hp"
   },
   {
@@ -150,7 +150,7 @@
    "name": "The Overgrown Conservatory",
    "art": "done",
    "rules": "done",
-   "game": "later",
+   "game": "building",
    "link": "https://claude.ai/artifact/WiuvDbrpNDBQcWM48TELeu"
   },
   {
@@ -211,41 +211,49 @@
  ],
  "next": [
   {
-   "id": "n1",
-   "order": 1,
-   "title": "After stage 5: compare on your phone",
-   "detail": "The preview next to the live game. This decides whether a new drawing engine is needed."
-  },
-  {
    "id": "n9",
-   "order": 2,
+   "order": 1,
    "title": "Stage 11: slow moments that show the shooting art",
    "detail": "On the perk card, at 3/3, and on the last hit of a room. Fights keep their speed."
   },
   {
    "id": "n5",
-   "order": 3,
+   "order": 2,
    "title": "Stages 14 to 17",
    "detail": "The Clockwork Archive and The Unwritten."
   },
   {
    "id": "n6",
-   "order": 4,
+   "order": 3,
    "title": "Final test, then one question: ship?",
    "detail": "Testers and 35 chapters of bot games. Then you get the preview and a phone list of at most 15 items."
   }
  ],
  "asks": [
   {
-   "id": "a1",
+   "id": "a3",
    "order": 1,
+   "title": "Is the preview slower than the live game on your phone?",
+   "link": "https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq",
+   "detail": "Play a boss room late in The Sunken Stacks in both. This decides whether a new drawing engine is needed."
+  },
+  {
+   "id": "a4",
+   "order": 2,
+   "title": "Archivist: 4 or 5 hearts?",
+   "link": "",
+   "detail": "Default: 4, as you chose."
+  },
+  {
+   "id": "a1",
+   "order": 3,
    "title": "Looks for the Archivist and the Deputy",
    "link": "https://claude.ai/artifact/LpGABkm42ADpd1DXtJJh28",
    "detail": "Default: A for both, The Night Reader and The Good Hat. Both are drawn; another letter means a redraw."
   },
   {
    "id": "a2",
-   "order": 2,
+   "order": 4,
    "title": "How do the duel’s quick shots feel?",
    "link": "https://claude.ai/artifact/WWcuSiBsP3mTP26t1oh9hp",
    "detail": "Right, too fast or too slow. Default: keep the speed as it is."
