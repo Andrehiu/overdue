@@ -1,19 +1,18 @@
-# Books status (updated 22 Dec 2026, 15:32 SGT)
+# Books status (updated 22 Dec 2026, 15:35 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
-**Shared branch:** `claude/books-200` @ 9cb7153 (v1.32.0 + foundations + Cat, Janitor, Horror and Conservatory rules + art: Horror, all 12 build looks, shelf, Sunken Stacks, librarians, Western, Conservatory)
+**Shared branch:** `claude/books-200` @ d3a7371 (v1.32.0 + foundations + Cat, Janitor, Horror and Conservatory rules + art: Horror, all 12 build looks, shelf, Sunken Stacks, all 4 librarians, Western, Conservatory)
 **Stages merged:** 1 of 17 (noise and instant Masterworks). **Preview:** https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq (update this same page after each stage)
 **Owner's dashboard:** https://claude.ai/artifact/JY7B7d4EiqqAbJ6AmgCTPj. In the same turn as every change to this file, edit `docs/plans/progress.json` (statuses: done, building, next, later; set `updated`; newest 6 in `log`) and write it with ArtifactData: `set`, collection `data`, doc_id `progress`, `file_path`, `if_version` from a `get`. Never put names or personal details in it.
 
 **Session limit: 2 (owner, 22 Dec 15:12), until the owner says otherwise.** Those below finish first; start nothing new until fewer than 2 are running. Slot 1 = integration lane (stages in order), slot 2 = the next art or rules task.
 
-## Running (5, no new ones)
+## Running (4, no new ones)
 | Session | Task | Branch | Files | Budget ends (SGT) |
 |---|---|---|---|---|
 | session_014kswNmVFRpijbcNomqknAy (Sonnet) | Stage 2, refactor for seven books (integration lane) | `claude/books-s2` | main, render, screens, story, meta, books.js, enemies, bosses | 19:55 |
 | session_014kswNi9f7TvsAw8mqkFZjH (Sonnet) | The Western's rules: base done at 72419a7 (CI green), now the fan-the-hammer clean draw | `claude/western-rules` | `duel.js`, `western-enemies.js` | 16:05 |
-| session_014kswNhnjXUKjzDkeDyDbKK (Opus) | The Archivist and the Deputy | `claude/art-librarians-2` | `src/art/librarians-2.js` | 18:20 |
 | session_014kswNhWHppMttyG9Ni6ebp (Sonnet) | The Clockwork Archive's rules: gears, 4 monsters, boss | `claude/clockwork-rules` | `gears.js`, `clockwork-enemies.js` | 18:20 |
 | session_014kswNkwetrXS9pDbY7z4hm (Opus) | The Clockwork Archive | `claude/art-clockwork` | `src/art/clockwork.js` | 19:15 |
 
@@ -25,7 +24,7 @@ Checks: fallback 16:15 SGT. Daily update to the owner about 20:30 SGT.
 3. Slot 2, one at a time: The Unwritten art (Opus), then its ink rules (Sonnet).
 
 ## Questions for the owner (work goes on with the default)
-- **Open:** the Archivist and the Deputy, https://claude.ai/artifact/LpGABkm42ADpd1DXtJJh28. Default A (The Night Reader) and A (The Good Hat); the artist is fixing A's hat and scarf, which looked like a fish.
+- **Open:** the Archivist and the Deputy, https://claude.ai/artifact/LpGABkm42ADpd1DXtJJh28. Default A (The Night Reader) and A (The Good Hat), drawn and merged; the hat is fixed. Another letter means a redraw.
 - **Duel preview shown to the owner 22 Dec** (fan the hammer): https://claude.ai/artifact/WWcuSiBsP3mTP26t1oh9hp. Any notes from them go to a new round on `claude/art-western`.
 - **Answered 22 Dec, final:** The Quiet One = The Last Shift (A); Ink, Zap, Crit = Full costume (A); The Night Editor = owl (A); 2.0 notice = opened book (B); Old Inkmaw = old eel (A); the Cat = Reading Cat (A); the Janitor = mop and bucket (A); The Fastest Pen = lean legend (A). None open.
 - More art pages with three looks arrive as each art session starts; default = the artist's pick after planner review.
@@ -43,8 +42,10 @@ Checks: fallback 16:15 SGT. Daily update to the owner about 20:30 SGT.
 - The Conservatory art (`claude/art-conservatory` 5465a71). Preview https://claude.ai/artifact/WiuvDbrpNDBQcWM48TELeu. Tests 433/433 after merge.
 - Looks for the other 9 perks (`claude/art-looks-2` ae4fc1a). Preview https://claude.ai/artifact/7XyaP1pAxWUAhrJiaHVTBu. Tests 442/442 after merge.
 - The Conservatory's rules (`claude/conservatory-rules` bf02a68, CI green). Tests 464/464 after merge.
+- The Archivist and the Deputy (`claude/art-librarians-2` ac75212). Preview https://claude.ai/artifact/62QsjM4gMJSqGeRPujRz73. Tests 473/473 after merge.
 
 ## Notes for the next planner
+- Stages 8 and 10: import all librarians from `src/art/librarians-2.js`. Archivist 4 hearts, Deputy 5 (planner default): put them in `LIBRARIANS`; their rules aren't written yet, so include them in the stage 8 and 10 handoffs. Trap reach 70, leaves the hands at 0.6 of `lay`. Check in play that no trap is left 1.5 s after SHHH! (seen once).
 - Stages 12-13: state names differ between `conservatory-enemies.js` and `src/art/conservatory.js`: map them (Mantis flat = hidden; Puff drift = idle; boss lash / seeds / thorns against art warnLash / warnRoots / warnPetals; vine stage numbers). Pass the rules' reaches and radii to the art. Thorns is a ring with one gap, art draws 8 petals: draw the ring where it hits. "What the game must do" is at the top of both rules files.
 - Stages 12-13, tuning: Mantiscript never hit the bot (it keeps over 130 px away, trigger 72): check by playing. Vines block 5-11% of the floor and never seal a path.
 - `npm test` now takes about 51 s: "never sealed" (38 s) and the Quiet One simulation (23 s). Split both across files so they run side by side, same coverage; give it to the next integration coder.

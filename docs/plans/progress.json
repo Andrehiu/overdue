@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-22T07:15:12Z",
- "headline": "Stage 2 is nearly done. Art is ready for 5 of the 7 books, and five sessions are at work. Nothing new is live for players.",
+ "updated": "2026-12-22T07:28:33Z",
+ "headline": "Stage 2 is nearly done. Art is ready for 5 of the 7 books and all four new librarians, and four sessions are at work. Nothing new is live for players.",
  "stages": [
   {
    "id": "s01",
@@ -188,13 +188,6 @@
    "note": "The room-clearing draw, one quick shot per monster."
   },
   {
-   "id": "r3",
-   "order": 3,
-   "task": "The Archivist and the Deputy",
-   "latest": "18:20",
-   "note": "Art. The Deputy’s hat is being redrawn so it reads as a hat."
-  },
-  {
    "id": "r4",
    "order": 4,
    "task": "The Clockwork Archive’s rules",
@@ -213,7 +206,7 @@
   {
    "id": "n1",
    "order": 1,
-   "title": "Finish the five running sessions",
+   "title": "Finish the four running sessions",
    "detail": "Each one is checked and merged as it reports. After that, at most 2 run at once."
   },
   {
@@ -253,7 +246,7 @@
    "order": 1,
    "title": "Looks for the Archivist and the Deputy",
    "link": "https://claude.ai/artifact/LpGABkm42ADpd1DXtJJh28",
-   "detail": "Default: A for both, The Night Reader and The Good Hat."
+   "detail": "Default: A for both, The Night Reader and The Good Hat. Both are drawn; another letter means a redraw."
   },
   {
    "id": "a2",
@@ -264,6 +257,12 @@
   }
  ],
  "log": [
+  {
+   "id": "l0",
+   "at": "2026-12-22T07:28:33Z",
+   "text": "The Archivist and the Deputy, art",
+   "link": "https://claude.ai/artifact/62QsjM4gMJSqGeRPujRz73"
+  },
   {
    "id": "l1",
    "at": "2026-12-22T07:13:20Z",
@@ -293,12 +292,6 @@
    "at": "2026-12-22T06:48:24Z",
    "text": "The duel’s room-clearing draw",
    "link": "https://claude.ai/artifact/WWcuSiBsP3mTP26t1oh9hp"
-  },
-  {
-   "id": "l6",
-   "at": "2026-12-22T06:43:15Z",
-   "text": "The Quiet One’s rules and three Horror monsters",
-   "link": ""
   }
  ]
 }
