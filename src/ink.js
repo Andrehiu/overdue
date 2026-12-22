@@ -39,7 +39,7 @@ export const INK = {
   // by noise: quiet, murmur, rowdy, riot (eased in between)
   share: [0.03, 0.08, 0.13, 0.18],   // cap on the share of floor gone or going
   every: [4.5, 2.6, 1.7, 1.1],       // s between patches
-  size: [3, 5, 7, 9],                // cells per patch
+  size: [4, 6, 8, 9],                // cells per patch
   stay: [3.5, 4.5, 6, 7.5],          // s a patch stays erased
   hardShare: 0.28,              // cap including what monsters erase
   chunk: 4,                     // cells per patch in a monster's line or circle
@@ -77,7 +77,10 @@ export function newInk(seed, room, opts = {}) {
     level: 0, spawnT: 0, checkT: 0, version: 0, dirty: false,
     seen: new Int32Array(n), stack: new Int32Array(n), mask: new Uint8Array(n), mark: 0,
   };
-  for (let i = 0; i < n; i++) if (!walk[i]) ink.floor++;
+  for (let i = 0; i < n; i++) {
+    if (!walk[i]) ink.floor++;
+    else if (!ink.shelf[i]) ink.blocked[i] = 1;   // water and the like: never walkable
+  }
   if (!ink.on) for (let i = 0; i < n; i++) setState(ink, i, INKED);
   else {
     const s = opts.start || { x: (cols * cell) / 2, y: (rows * cell) / 2 };
@@ -120,7 +123,8 @@ function within(ink, x, y, r) {
 }
 
 const bodies = (env) => [env.player, ...(env.enemies || []).filter((e) => !e.under && !e.flies)];
-const onBody = (ink, i, env) => bodies(env).some((b) => gap(ink, i, b) < (b.r || 10) + ink.cfg.shelfClear);
+// a shelf must not land on anything: flyers too (a letter inside one could never be hit) and hidden ones (they come back up)
+const onBody = (ink, i, env) => [env.player, ...(env.enemies || [])].some((b) => gap(ink, i, b) < (b.r || 10) + ink.cfg.shelfClear);
 /** Is something here that floor must never vanish from under? */
 function held(ink, i, env) {
   const c = ink.cfg;
@@ -196,21 +200,17 @@ function restore(ink, p, ev, now = false) {
   if (p.state === ERASED) ev.push({ type: 'redrawn', cells: p.cells });
 }
 
-/** A random blob of drawn floor, grown from a cell away from everyone. */
+/** An eraser swipe: a rectangle of drawn floor near the player but not on them (ragged holes leave nooks, which are refused). */
 function pickPatch(ink, size, env) {
   const c = ink.cfg, p = env.player;
   const usable = (i) => ink.state[i] === INKED && !ink.walk[i] && !held(ink, i, env) && gap(ink, i, p) >= c.safe;
   for (let attempt = 0; attempt < 24; attempt++) {
     const first = ink.rng.int(0, ink.state.length - 1);
     if (!usable(first) || (attempt < 16 && gap(ink, first, p) > c.near)) continue;
-    const cells = [first], have = new Set(cells);
-    for (let tries = 0; cells.length < size && tries < size * 6; tries++) {
-      const i = cells[ink.rng.int(0, cells.length - 1)], [dx, dy] = DIRS[ink.rng.int(0, 3)];
-      const x = (i % ink.cols) + dx, y = ((i / ink.cols) | 0) + dy, j = y * ink.cols + x;
-      if (x < 0 || y < 0 || x >= ink.cols || y >= ink.rows || have.has(j) || !usable(j)) continue;
-      cells.push(j); have.add(j);
-    }
-    return cells;
+    const w = size >= 9 ? 3 : size >= 6 ? (ink.rng.chance(0.5) ? 3 : 2) : 2, h = size >= 9 ? 3 : size >= 8 ? 4 : size >= 6 ? 5 - w : size >= 4 ? 2 : 1;
+    const x0 = first % ink.cols, y0 = (first / ink.cols) | 0, cells = [];
+    for (let y = y0; y < Math.min(ink.rows, y0 + h); y++) for (let x = x0; x < Math.min(ink.cols, x0 + w); x++) if (usable(y * ink.cols + x)) cells.push(y * ink.cols + x);
+    if (cells.length >= Math.min(size, w * h) - 1 && cells.length >= 2 && canErase(ink, cells)) return cells;
   }
   return null;
 }
@@ -343,7 +343,7 @@ export function step(ink, dt, env) {
     const room = Math.floor(ink.floor * byNoise(c.share, ink.level, edges)) - ink.gone;
     const size = Math.min(room, Math.round(byNoise(c.size, ink.level, edges)));
     const cells = size >= 2 ? pickPatch(ink, size, env) : null;
-    if (cells && canErase(ink, cells)) startPatch(ink, cells, byNoise(c.stay, ink.level, edges), ev);
+    if (cells) startPatch(ink, cells, byNoise(c.stay, ink.level, edges), ev);
   }
 
   ink.checkT += dt;

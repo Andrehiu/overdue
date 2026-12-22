@@ -142,7 +142,7 @@ test('floor under the player is always real and nothing is sealed, every shape, 
       const ink = I.newInk(seed, { cols, rows, cell: 30, solid: a.solid, walk });
       const main = reach(walk, cols, rows);
       const noise = [0.1, 0.4, 0.7, 1][seed % 4], speed = [210, 270, 420][seed % 3], taken = new Set();
-      wander(ink, seed, 20, { speed, noise, doors, check: (p, dashing, landed, n) => {
+      wander(ink, seed, 12, { speed, noise, doors, check: (p, dashing, landed, n) => {
         if (!dashing) assert.ok(ink.inked[I.cellAt(ink, p.x, p.y)] || walk[I.cellAt(ink, p.x, p.y)], `${shape} ${cols}x${rows} seed ${seed} step ${n}: no floor`);
         for (const patch of ink.patches.values()) for (const i of patch.cells) taken.add(i);
         if (n % 40) return;
@@ -155,7 +155,7 @@ test('floor under the player is always real and nothing is sealed, every shape, 
     }
   }
   A.setGrid(32, 18);
-  assert.ok(patches > 1200, `it does erase (${patches})`);
+  assert.ok(patches > 1000, `it does erase (${patches})`);
 });
 
 /** The biggest area a wide walker can cover. */

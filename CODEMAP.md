@@ -92,6 +92,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/themes.js` | 67 | Act themes (v1.16.0): one object per act, read by buildBackground() and the lamp glow in main.js. |
 | `src/tide.js` | 55 | Rising tide (v1.30.0, wing 17 "The Floodgates"): every TIDE.period seconds the water creeps over the stone next to it. |
 | `src/toon.js` | 125 | Toon renderer (v1.31.0, Cast redesign R1). The shared look of the cast: every part is a path + a base colour, cached ONCE into an |
+| `src/unwritten-enemies.js` | 622 | The Unwritten's monsters (book 7): Typos, Red Pen, Blot, First Draft and the boss, The Ghostwriter. |
 | `src/upgrades.js` | 403 | Perks offered between waves. Pure data + a seeded roller (no DOM), so it is unit-tested. |
 | `src/util.js` | 132 | Small, dependency-free helpers shared by the game and its unit tests. |
 | `src/version.js` | 22 | Which build of the game is running. The build script injects the real values |
@@ -165,6 +166,8 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/status.test.js` | 200 | Status effects (v1.15.0 part A): freeze rule, boss immunity, chain rule, proc scaling, ink/chill/zap maths. Pure, no DOM. |
 | `test/story-meta.test.js` | 443 | Story wings (C) + late-fee Renovations (A): pure rules, no DOM. |
 | `test/tide.test.js` | 87 | v1.30.0: wing 17's rising tide (pure schedule + flood mask) and wing 18's hull room shape. |
+| `test/unwritten-enemies.test.js` | 221 | The Unwritten's monsters and boss: every state change, fairness, and simulated players with auto-throw on real rooms with a drawn floor. |
+| `test/unwritten-sim.test.js` | 221 | The Unwritten played by a simulated player with auto-throw (it never aims), on real rooms with the drawn floor and its noise. |
 | `test/vines.test.js` | 232 | Vines (book 5): pure rules, no DOM. |
 | `test/water-enemies.test.js` | 153 | Act II water enemies (v1.16.0 part B): eel surface/dive timer, boat drop cadence, spawn and movement only on water, endless/Act I untouched. Pure rules, no DOM. |
 | `test/water-rooms.test.js` | 48 | v1.17.1: water rooms leave room to dodge: >= 55% of cells walkable (shelves included), every walkway >= 3 cells wide. |
@@ -308,7 +311,7 @@ SQUEAKER:9 · LONG_ARM:10 · WHISPERER:11 · to:14 · progress:18 · base:19 · 
 
 ## src/ink.js
 
-INK:28 · INK_STATES:54 · DIRS:56 · byNoise:58 · newInk:70 · setState:90 · cellCentre:101 · cellAt:102 · gap:105 · within:111 · bodies:122 · onBody:123 · held:125 · flood:133 · worstMask:154 · mainArea:160 · canErase:173 · startPatch:183 · restore:192 · pickPatch:200 · erase:222 · shush:248 · relink:262 · flush:285 · step:292 · isSolidAt:356 · isBlockedAt:358 · cellState:361 · wallRects:364 · goneShare:371
+INK:28 · INK_STATES:54 · DIRS:56 · byNoise:58 · newInk:70 · setState:93 · cellCentre:104 · cellAt:105 · gap:108 · within:114 · bodies:125 · onBody:127 · held:129 · flood:137 · worstMask:158 · mainArea:164 · canErase:177 · startPatch:187 · restore:196 · pickPatch:204 · erase:222 · shush:248 · relink:262 · flush:285 · step:292 · isSolidAt:356 · isBlockedAt:358 · cellState:361 · wallRects:364 · goneShare:371
 
 ## src/kits.js
 
@@ -430,6 +433,10 @@ TIDE:5 · tidePhase:8 · tideMask:19 · dryShare:42 · tideSlow:50
 ## src/toon.js
 
 rgbOf:18 · toHex:19 · dark:21 · light:23 · cache:26 · cacheGet:27 · cacheSet:28 · canvas:29 · spr:36 · tint:49 · white:55 · outlineOf:57 · goldOf:67 · redOf:68 · put:69 · lightBucket:73 · bucketVec:75 · WORLD_L:76 · toon:83 · tEll:97 · tBox:98 · tPoly:99 · fillEll:104 · stroke:105 · eyeWhite:109 · pupilSprite:114 · pupilAt:121
+
+## src/unwritten-enemies.js
+
+UNWRITTEN:36 · dist:60 · free:61 · speedOf:62 · hit:63 · inRoom:64 · base:66 · enter:69 · walk:74 · glide:84 · lineDist:89 · roomLine:94 · findSafe:105 · spell:121 · newTypos:129 · setGroup:140 · formLine:146 · breakWord:163 · stepGroup:170 · stepTypo:223 · newPen:245 · penLine:250 · stepPen:252 · newBlot:289 · split:294 · stepBlot:309 · newDraft:336 · stepDraft:341 · ghostSpot:389 · ghostKeepOut:391 · newGhostwriter:393 · clearLetters:399 · writeLetter:405 · open:416 · struck:423 · startAttack:441 · nextAttack:504 · done:518 · stepGhost:523 · STEP:602 · step:605 · stepAll:615
 
 ## src/upgrades.js
 
@@ -1211,6 +1218,26 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 - 27: tide mask: only dry stone touching water floods, never water or shelves; >= 55% of the dry floor stays dry; same room, same mask
 - 49: tide slows only while flooded, only on flooded tiles: 40% (x0.6), nothing else
 - 59: hull room: planks, rails with 2-3 gaps each, masts as cover, water outside; >= 55% walkable and 3-wide walkways on real story grids, 50 seeds
+
+## test/unwritten-enemies.test.js
+
+- 35: typos: 3 to 6 letters drift, line up, warn 0.8 s or more, the word happens, they scatter
+- 55: typos: hitting any letter breaks the word; two letters left never form one
+- 65: red pen: aims across the room (0.9 s or more), strikes along it, erases under it, then sits stuck
+- 82: blot: one big becomes three small; they hide for a limited time and must come out
+- 103: first draft: walks the path one second late, a bit off, throws when you threw, warns before it dashes
+- 125: ghostwriter: writes letter by letter (1.2 s or more); shooting them breaks the word and opens it up
+- 139: ghostwriter: nobody breaks a word and it still opens now and then; three phases; every attack is warned
+- 167: every boss attack has a safe spot the player can reach in time
+- 212: same seed, same run
+
+## test/unwritten-sim.test.js
+
+- 148: share of floor erased while playing, by noise tier
+- 159: hits per minute, per monster: answering warnings after 0.25 s beats ignoring them
+- 175: words: some happen and some are broken by auto-throw alone
+- 185: a room of Blots and a Ghostwriter can always be finished
+- 195: a step with 60 monsters and the floor at Riot costs under 0.3 ms
 
 ## test/vines.test.js
 
