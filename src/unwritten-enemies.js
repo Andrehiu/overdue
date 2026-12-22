@@ -46,7 +46,7 @@ export const UNWRITTEN = {
   },
   pen: { walk: [1.4, 2.6], range: 190, warn: 0.95, strike: 0.3, stuck: 1.7, w: 12 },
   blot: { split: 3, scatter: 60, out: [3, 4], sink: 0.45, hide: [1.6, 2.8], rise: 0.5, pool: 30, seek: 110 },
-  draft: { delay: 1, off: 22, warn: 0.75, throwEvery: 1.1, pageSpeed: 140, jitter: 0.2, dashTime: 0.17 },
+  draft: { delay: 1, off: 22, warn: 0.75, throwEvery: 1.1, throwFrom: 90, pageSpeed: 140, jitter: 0.2, dashTime: 0.17 },
   ghost: {
     wake: 1.2, idle: [1.1, 0.9, 0.7], write: 0.45, hold: 0.35, need: [3, 4, 4], open: 3, tired: 2.2, tiredEvery: 4,
     dmgMult: 0.35, openMult: 1.5, phaseAt: [0.66, 0.33], words: ['RAIN', 'WALL', 'SPIN'],
@@ -377,7 +377,7 @@ function stepDraft(m, dt, env, ev) {
     if (dist(m, { x: tx, y: ty }) > 0.5) m.facing = Math.atan2(ty - m.y, tx - m.x);
     glide(m, tx, ty, speedOf(env) * 1.15, dt);
   }
-  if (threw && m.cool <= 0) {
+  if (threw && m.cool <= 0 && dist(m, p) >= D.throwFrom) {   // never a page from point-blank
     m.cool = D.throwEvery;
     const a = Math.atan2(p.y - m.y, p.x - m.x) + (env.rng.next() * 2 - 1) * D.jitter;
     ev.push({ type: 'pages', by: 'draft', list: [{ x: m.x + Math.cos(a) * m.r, y: m.y + Math.sin(a) * m.r, vx: Math.cos(a) * D.pageSpeed, vy: Math.sin(a) * D.pageSpeed }] });

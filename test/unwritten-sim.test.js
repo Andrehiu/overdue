@@ -161,7 +161,8 @@ test('hits per minute, per monster: answering warnings after 0.25 s beats ignori
   for (const kind of KINDS) {
     const totals = [0, 0];
     for (const tier of TIERS) {
-      const run = (react) => { let h = 0, s = 0; for (let i = 1; i <= ROOMS; i++) { const r = play(kind, i, NOISE.tiers[tier].at, react); h += r.hits; s += r.secs; } return (h / s) * 60; };
+      const rooms = kind === 'pen' || kind === 'draft' ? Math.max(ROOMS, 8) : ROOMS;   // the two that are asserted on
+      const run = (react) => { let h = 0, s = 0; for (let i = 1; i <= rooms; i++) { const r = play(kind, i, NOISE.tiers[tier].at, react); h += r.hits; s += r.secs; } return (h / s) * 60; };
       const a = run(0.25), b = run(null);
       totals[0] += a; totals[1] += b;
       row(t, kind, NOISE.tiers[tier].name, a.toFixed(1), b.toFixed(1));

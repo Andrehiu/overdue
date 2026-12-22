@@ -167,7 +167,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/story-meta.test.js` | 443 | Story wings (C) + late-fee Renovations (A): pure rules, no DOM. |
 | `test/tide.test.js` | 87 | v1.30.0: wing 17's rising tide (pure schedule + flood mask) and wing 18's hull room shape. |
 | `test/unwritten-enemies.test.js` | 221 | The Unwritten's monsters and boss: every state change, fairness, and simulated players with auto-throw on real rooms with a drawn floor. |
-| `test/unwritten-sim.test.js` | 221 | The Unwritten played by a simulated player with auto-throw (it never aims), on real rooms with the drawn floor and its noise. |
+| `test/unwritten-sim.test.js` | 222 | The Unwritten played by a simulated player with auto-throw (it never aims), on real rooms with the drawn floor and its noise. |
 | `test/vines.test.js` | 232 | Vines (book 5): pure rules, no DOM. |
 | `test/water-enemies.test.js` | 153 | Act II water enemies (v1.16.0 part B): eel surface/dive timer, boat drop cadence, spawn and movement only on water, endless/Act I untouched. Pure rules, no DOM. |
 | `test/water-rooms.test.js` | 48 | v1.17.1: water rooms leave room to dodge: >= 55% of cells walkable (shelves included), every walkway >= 3 cells wide. |
@@ -1235,9 +1235,9 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 
 - 148: share of floor erased while playing, by noise tier
 - 159: hits per minute, per monster: answering warnings after 0.25 s beats ignoring them
-- 175: words: some happen and some are broken by auto-throw alone
-- 185: a room of Blots and a Ghostwriter can always be finished
-- 195: a step with 60 monsters and the floor at Riot costs under 0.3 ms
+- 176: words: some happen and some are broken by auto-throw alone
+- 186: a room of Blots and a Ghostwriter can always be finished
+- 196: a step with 60 monsters and the floor at Riot costs under 0.3 ms
 
 ## test/vines.test.js
 
