@@ -66,3 +66,8 @@ export function fitGear(g, f, calm = false) {
   f.x = g.x; f.y = g.y; f.r = g.r; f.a = g.angle; f.w = g.speed; f.noise = g.noise; f.calm = calm; f.push = Math.abs(g.speed) * g.peak; f.turn = GEAR_TURNS[g.state] ? g.k : undefined;
   return f;
 }
+
+/** The Grandfather's clock as drawn (art/clockwork.js hood, waist, base), in world px round the middle of his dial: it blocks walking and books hit it. */
+export function grandfatherCase(pivot, k = 1) {
+  return [[-108, -164, 216, 248], [-82, 60, 164, 214], [-106, 254, 212, 72]].map(([x, y, w, h]) => ({ x: pivot.x + x * k, y: pivot.y + y * k, w: w * k, h: h * k }));
+}

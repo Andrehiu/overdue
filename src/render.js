@@ -736,10 +736,11 @@ function drawHazards() {
   ctx.strokeStyle = `rgba(255,60,80,${0.35 + pulse * 0.4})`; ctx.lineWidth = 2;
   ctx.beginPath();
   const r = 9 + pulse * 1.5;
-  for (const h of hazards) { ctx.moveTo(h.x + r, h.y); ctx.arc(h.x, h.y, r, 0, TAU); }
+  for (const h of hazards) { if (h.own) continue; ctx.moveTo(h.x + r, h.y); ctx.arc(h.x, h.y, r, 0, TAU); }
   ctx.stroke();
   const base = ctx.getTransform();
   for (const h of hazards) {
+    if (h.own) continue;   // drawn by the room's mechanic (the Crab's letters)
     const c = Math.cos(h.rot), s = Math.sin(h.rot);
     ctx.setTransform(base.a * c, base.b + base.a * s, -base.d * s, base.d * c, base.a * h.x + base.e, base.d * h.y + base.f);
     ctx.drawImage(hazardSprite, -8, -8, 16, 16);
