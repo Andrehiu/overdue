@@ -51,7 +51,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/boss-pen.js` | 83 | The Western, chapter 5: The Fastest Pen. Three warned attacks you walk out of (rules: western-enemies.js penStep), and a quick-draw |
 | `src/bosses.js` | 133 | Bosses: creation and AI. Moved out of main.js unchanged. A new boss is one addBoss() call (src/monsters.js) from its own file |
 | `src/build-strip.js` | 109 | The "Your build" chips, their details popover and the pause screen's combos in reach. |
-| `src/card-loops.js` | 80 | The small slow loop on a perk card that changes the look: the new book at level 1, its hit at level 2, the librarian in costume at |
+| `src/card-loops.js` | 125 | The small slow loop on a perk card that changes the look: the new book at level 1, its hit at level 2, the librarian in costume at |
 | `src/catalogue.js` | 140 | Built-in book catalogue: the titles you throw and the authors bosses are named after. |
 | `src/chapters.js` | 18 | What a book's chapters (wings) are made of, by book id. Pure data (no imports), read through chapterFor(wing) in story.js. |
 | `src/clockwork-enemies.js` | 458 | The Clockwork Archive's monsters (book 6): Tick, Card Shark, Qwerty Crab, Cuckoo and the boss, The Grandfather. |
@@ -229,7 +229,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/water-enemies.test.js` | 153 | Act II water enemies (v1.16.0 part B): eel surface/dive timer, boat drop cadence, spawn and movement only on water, endless/Act I untouched. Pure rules, no DOM. |
 | `test/water-rooms.test.js` | 48 | v1.17.1: water rooms leave room to dodge: >= 55% of cells walkable (shelves included), every walkway >= 3 cells wide. |
 | `test/western-enemies.test.js` | 106 |  |
-| `scripts/qa/run.mjs` | 2807 | OVERDUE! QA suite: `npm run qa` (full) or `npm run qa -- --ci` (relaxed perf thresholds for slow CI runners). |
+| `scripts/qa/run.mjs` | 2809 | OVERDUE! QA suite: `npm run qa` (full) or `npm run qa -- --ci` (relaxed perf thresholds for slow CI runners). |
 | `scripts/build.mjs` | 50 | Bundles the game into ONE self-contained HTML file (dist/overdue.html) plus dist/version.json. |
 | `scripts/serve.mjs` | 20 | Zero-dependency static server for local play: `npm run dev` then open http://localhost:5173 |
 | `scripts/codemap.mjs` | 116 | Generates CODEMAP.md: a token-cheap index of the code, so a session (person or AI) can jump straight |
@@ -316,7 +316,7 @@ freeFresh:6 · renderBuild:12 · pop:44 · closeBuildPop:45 · openBuildPop:49 �
 
 ## src/card-loops.js
 
-at:14 · s:15 · cardCost:16 · startCardLoops:19 · tick:24 · canvasFor:42 · draw:56 · librarian:69
+at:16 · s:17 · cardCost:18 · startCardLoops:21 · tick:26 · gap:46 · makeRoom:53 · place:70 · draw:100 · librarian:113
 
 ## src/catalogue.js
 
@@ -1679,7 +1679,7 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 
 ## scripts/qa/run.mjs
 
-results:40 · record:41 · want:45 · recorder:47 · pool:49 · sh:52 · TYPES:68 · TARGETS:78 · FULL_TARGETS:91 · FILL_JS:94 · TITLE_FIT_JS:95 · HIT:115 · HITS:116 · shot:117 · PINNED_CHECK:125 · FIT_CHECK:160 · RETURNING_SAVE:186 · TITLE_MENUS_JS:192 · screensFlow:196 · menusFlow:754 · noticeFlow:948 · PORTRAIT_DEVICES:980 · portraitRotatedFlow:984 · ROTATIONS:1077 · rotationFlow:1082 · shapesFlow:1112 · act2Flow:1141 · harbourFlow:1353 · hooksFlow:1391 · eventsFlow:1427 · editionsFlow:1511 · statusFlow:1716 · readabilityFlow:1749 · castFlow:1761 · atmosphereFlow:1790 · wingsFlow:1802 · dressingFlow:1896 · looksFlow:1910 · momentsFlow:1919 · noiseFlow:1933 · perfMeterFlow:1992 · endScreenEdgeFlow:2034 · deeperPerksFlow:2071 · lookFeelFlow:2168 · newPlayerFlow:2245 · newPerksFlow:2342 · steadyContext:2399 · basicsFlow:2417 · perfSample:2652 · perfDetail:2660 · perfChecks:2666 · md:2794
+results:40 · record:41 · want:45 · recorder:47 · pool:49 · sh:52 · TYPES:68 · TARGETS:78 · FULL_TARGETS:91 · FILL_JS:94 · TITLE_FIT_JS:95 · HIT:115 · HITS:116 · shot:117 · PINNED_CHECK:125 · FIT_CHECK:160 · RETURNING_SAVE:186 · TITLE_MENUS_JS:192 · screensFlow:196 · menusFlow:754 · noticeFlow:948 · PORTRAIT_DEVICES:980 · portraitRotatedFlow:984 · ROTATIONS:1077 · rotationFlow:1082 · shapesFlow:1112 · act2Flow:1141 · harbourFlow:1353 · hooksFlow:1391 · eventsFlow:1427 · editionsFlow:1511 · statusFlow:1716 · readabilityFlow:1749 · castFlow:1761 · atmosphereFlow:1790 · wingsFlow:1802 · dressingFlow:1896 · looksFlow:1910 · momentsFlow:1919 · noiseFlow:1935 · perfMeterFlow:1994 · endScreenEdgeFlow:2036 · deeperPerksFlow:2073 · lookFeelFlow:2170 · newPlayerFlow:2247 · newPerksFlow:2344 · steadyContext:2401 · basicsFlow:2419 · perfSample:2654 · perfDetail:2662 · perfChecks:2668 · md:2796
 
 ## scripts/build.mjs
 
