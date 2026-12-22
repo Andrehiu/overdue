@@ -16,7 +16,7 @@
 //   inked    1 where the cell is real (inked or fading)
 //
 // room = { cols, rows, cell, solid (the arena's shelves), walk? (all cells walkers can't enter; default solid) }
-// env  = { player: {x, y, r}, vel: {x, y}, dashing, enemies: [{x, y, r, under?, flies?}], pickups: [{x, y}], doors: [{x, y}], noise: 0..1,
+// env  = { player: {x, y, r}, vel: {x, y}, dashing, enemies: [{x, y, r, under?, flies?}], pickups: [{x, y}], keep: [{x, y}] (the boss's m.keep: a way out, never taken), doors: [{x, y}], noise: 0..1,
 //          noiseEffect (false = erasing stays at its quietest), tiers: [murmur, rowdy, riot] }          (all but player optional)
 // Call step() AFTER the player has moved. Events: {type:'paths', version} · {type:'warn', what:'erase', cells, time}
 //   {type:'erased', cells} · {type:'redrawn', cells}
@@ -137,6 +137,7 @@ function held(ink, i, env) {
   const c = ink.cfg;
   if (bodies(env).some((b) => gap(ink, i, b) < (b.r || 10))) return true;
   if ((env.pickups || []).some((p) => gap(ink, i, p) < c.clear)) return true;
+  if ((env.keep || []).some((q) => gap(ink, i, q) < 12)) return true;   // the way out of a boss attack stays
   return (env.doors || []).some((d) => gap(ink, i, d) < c.doorClear);
 }
 
@@ -363,6 +364,9 @@ export function step(ink, dt, env) {
 export const isSolidAt = (ink, x, y) => x >= 0 && y >= 0 && x < ink.cols * ink.cell && y < ink.rows * ink.cell && ink.solid[cellAt(ink, x, y)] === 1;
 /** Walking: a drawn shelf or a hole. */
 export const isBlockedAt = (ink, x, y) => x < 0 || y < 0 || x >= ink.cols * ink.cell || y >= ink.rows * ink.cell || ink.blocked[cellAt(ink, x, y)] === 1;
+
+/** Floor a way out may be planned over: no hole, and no shelf or water even if not drawn yet. */
+export const isClearAt = (ink, x, y) => { if (x < 0 || y < 0 || x >= ink.cols * ink.cell || y >= ink.rows * ink.cell) return false; const i = cellAt(ink, x, y); return !ink.walk[i] && ink.state[i] !== ERASED; };
 
 /** Every cell for the art: state name and progress. */
 export const cellState = (ink, i) => INK_STATES[ink.state[i]];

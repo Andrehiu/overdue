@@ -46,7 +46,7 @@ function play(kind, seed, noise, react, { seconds = SECONDS, blots = 1, clear = 
   };
   let list = make(), goal = spot(), warned = -1, inv = 0, hits = 0, fireT = 0, dashT = 0, dashCd = 0, target = null, share = 0, steps = 0, plan = null, bossDown = false, words = 0, broken = 0;
   const books = [], pages = [];
-  const inkEnv = () => ({ player: p, vel: env.playerVel, dashing: !!env.dash, enemies: list, noise });
+  const inkEnv = () => ({ keep: list.find((m) => m.type === 'ghostwriter')?.keep, player: p, vel: env.playerVel, dashing: !!env.dash, enemies: list, noise });
   let t = 0;
   for (; t < seconds; t += DT) {
     if (!list.length && kind !== 'none') { if (clear) break; list = make(); }

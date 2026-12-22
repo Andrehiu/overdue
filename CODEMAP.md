@@ -64,7 +64,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/harbour.js` | 149 | The Harbourmaster (v1.17.0): the wing-15 boss. A huge folded-paper flagship that sails in two water channels along the top and bottom walls. |
 | `src/hazards.js` | 15 | Enemy pages: the one way anything shoots at the player. Moved out of main.js unchanged. |
 | `src/horror-enemies.js` | 121 | The Horror's three small monsters (book 3): Squeaker, Long Arm and Whisperer. Their noise is what calls The Quiet One. |
-| `src/ink.js` | 379 | The drawn floor (book 7, The Unwritten): the room is blank paper that draws itself around the player, and noise erases it again. |
+| `src/ink.js` | 383 | The drawn floor (book 7, The Unwritten): the room is blank paper that draws itself around the player, and noise erases it again. |
 | `src/kits.js` | 88 | The Book Bag (v1.18.0): permanent kits bought with fines, packed before a run. Pure module (no DOM), unit-tested. |
 | `src/librarians.js` | 400 | The playable librarians: courier (today's, unchanged), the Cat, the Janitor, the Archivist and the Deputy. Pure rules (no DOM), unit-tested in |
 | `src/main.js` | 1875 | OVERDUE! — Night Shift at the Meme Library |
@@ -93,7 +93,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/themes.js` | 67 | Act themes (v1.16.0): one object per act, read by buildBackground() and the lamp glow in main.js. |
 | `src/tide.js` | 55 | Rising tide (v1.30.0, wing 17 "The Floodgates"): every TIDE.period seconds the water creeps over the stone next to it. |
 | `src/toon.js` | 125 | Toon renderer (v1.31.0, Cast redesign R1). The shared look of the cast: every part is a path + a base colour, cached ONCE into an |
-| `src/unwritten-enemies.js` | 660 | The Unwritten's monsters (book 7): Typos, Red Pen, Blot, First Draft and the boss, The Ghostwriter. |
+| `src/unwritten-enemies.js` | 761 | The Unwritten's monsters (book 7): Typos, Red Pen, Blot, First Draft and the boss, The Ghostwriter. |
 | `src/upgrades.js` | 403 | Perks offered between waves. Pure data + a seeded roller (no DOM), so it is unit-tested. |
 | `src/util.js` | 132 | Small, dependency-free helpers shared by the game and its unit tests. |
 | `src/version.js` | 22 | Which build of the game is running. The build script injects the real values |
@@ -169,6 +169,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/status.test.js` | 200 | Status effects (v1.15.0 part A): freeze rule, boss immunity, chain rule, proc scaling, ink/chill/zap maths. Pure, no DOM. |
 | `test/story-meta.test.js` | 443 | Story wings (C) + late-fee Renovations (A): pure rules, no DOM. |
 | `test/tide.test.js` | 87 | v1.30.0: wing 17's rising tide (pure schedule + flood mask) and wing 18's hull room shape. |
+| `test/unwritten-dodge.test.js` | 181 | The Ghostwriter can always be dodged on foot: every attack, every phase, every room shape, phone and iPad, dry and with holes at Riot's cap, |
 | `test/unwritten-enemies.test.js` | 243 | The Unwritten's monsters and boss: every state change, fairness, and simulated players with auto-throw on real rooms with a drawn floor. |
 | `test/unwritten-sim.test.js` | 225 | The Unwritten played by a simulated player with auto-throw (it never aims), on real rooms with the drawn floor and its noise. |
 | `test/vines.test.js` | 232 | Vines (book 5): pure rules, no DOM. |
@@ -314,7 +315,7 @@ SQUEAKER:9 · LONG_ARM:10 · WHISPERER:11 · to:14 · progress:18 · base:19 · 
 
 ## src/ink.js
 
-INK:30 · INK_STATES:58 · DIRS:60 · byNoise:62 · newInk:77 · setState:100 · cellCentre:111 · cellAt:112 · gap:115 · within:121 · bodies:132 · onBody:134 · held:136 · flood:144 · worstMask:165 · mainArea:171 · canErase:184 · startPatch:194 · restore:203 · pickPatch:211 · erase:229 · shush:255 · relink:269 · flush:292 · step:299 · isSolidAt:363 · isBlockedAt:365 · cellState:368 · wallRects:371 · goneShare:378
+INK:30 · INK_STATES:58 · DIRS:60 · byNoise:62 · newInk:77 · setState:100 · cellCentre:111 · cellAt:112 · gap:115 · within:121 · bodies:132 · onBody:134 · held:136 · flood:145 · worstMask:166 · mainArea:172 · canErase:185 · startPatch:195 · restore:204 · pickPatch:212 · erase:230 · shush:256 · relink:270 · flush:293 · step:300 · isSolidAt:364 · isBlockedAt:366 · isClearAt:369 · cellState:372 · wallRects:375 · goneShare:382
 
 ## src/kits.js
 
@@ -443,7 +444,7 @@ rgbOf:18 · toHex:19 · dark:21 · light:23 · cache:26 · cacheGet:27 · cacheS
 
 ## src/unwritten-enemies.js
 
-UNWRITTEN:45 · dist:73 · free:74 · speedOf:75 · hit:76 · inRoom:77 · base:79 · enter:82 · walk:87 · glide:97 · lineDist:102 · roomLine:107 · findSafe:118 · spell:134 · newTypos:142 · setGroup:154 · formLine:160 · breakWord:177 · stepGroup:185 · stepTypo:241 · newPen:263 · penLine:268 · stepPen:270 · newBlot:306 · split:311 · stepBlot:327 · newDraft:351 · stepDraft:356 · ghostSpot:411 · ghostKeepOut:413 · newGhostwriter:415 · clearLetters:422 · writeLetter:428 · open:433 · struck:440 · startAttack:460 · nextAttack:529 · done:547 · stepGhost:555 · STEP:640 · step:643 · stepAll:653
+UNWRITTEN:47 · dist:77 · free:78 · speedOf:79 · hit:80 · inRoom:81 · base:83 · enter:86 · walk:91 · glide:101 · lineDist:106 · roomLine:111 · findSafe:122 · hiddenBy:136 · wayOut:148 · spell:194 · newTypos:202 · setGroup:214 · formLine:220 · breakWord:237 · stepGroup:245 · stepTypo:301 · newPen:323 · penLine:328 · stepPen:330 · newBlot:366 · split:371 · stepBlot:387 · newDraft:411 · stepDraft:416 · ghostSpot:471 · ghostKeepOut:473 · newGhostwriter:475 · clearLetters:483 · writeLetter:489 · open:494 · struck:501 · wallPages:521 · spinPages:531 · startAttack:545 · nextAttack:623 · done:650 · stepGhost:658 · STEP:741 · step:744 · stepAll:754
 
 ## src/upgrades.js
 
@@ -1264,6 +1265,13 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 - 27: tide mask: only dry stone touching water floods, never water or shelves; >= 55% of the dry floor stays dry; same room, same mask
 - 49: tide slows only while flooded, only on flooded tiles: 40% (x0.6), nothing else
 - 59: hull room: planks, rails with 2-3 gaps each, masts as cover, water outside; >= 55% walkable and 3-wide walkways on real story grids, 50 seeds
+
+## test/unwritten-dodge.test.js
+
+- 144: every Ghostwriter attack can be walked out of, from anywhere, in every room shape
+- 146: the same with holes in the floor at Riot\
+- 148: the same while the pages of the attack before are still flying
+- 168: no safe spot or mark is behind the boss
 
 ## test/unwritten-enemies.test.js
 
