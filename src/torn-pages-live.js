@@ -8,7 +8,7 @@ import { bookOf } from './books.js';
 import { WINGS } from './story.js';
 import { drawTornPage, drawLostFound, LOST_S } from './art/shelf.js';
 import { walkGrid } from './nav.js';
-import { burst, addLight } from './effects.js';
+import { addLight } from './effects.js';
 import { Rng, hashString } from './util.js';
 
 let hunt = null, spot = null, news = null;
@@ -32,7 +32,7 @@ export function pageStep(dt) {
 
 function take() {
   const lost = hunt.lost, book = bookOf(lost);
-  burst(spot.x, spot.y, 16, ['#fffbe9', '#9be7dc'], 150, 0.5); sound.play('upgrade');
+  addLight(spot.x, spot.y, 150, 0.6, '#9be7dc'); sound.play('upgrade');   // (no particles: burst() draws from the game's random numbers)
   spot = null; hunt = null;
   const next = addPage(progress, lost);
   if (!tester.on) { setProgress(next); saveProgress(); }   // saved at once, so a death doesn't lose it; tester runs don't unlock
