@@ -10,10 +10,11 @@ const { THEMES } = await import('../src/themes.js');
 
 const P = (x, y) => ({ x, y });
 const CAST = [   // name, draw, tell, states, r, most drawImage per frame (body + tell), extra inputs
-  ['The Ghostwriter', U.drawGhostwriter, U.drawGhostwriterTell, U.GHOST_STATES, 50, 44, [{}, { word: 'SPIN', phase: 2, borrow: 'clock', range: 78, gone: [true], from: P(10, 20), to: P(300, 90), target: { x: 9, y: 9, r: 40 } }, { word: 'RUN', phase: 3, from: P(400, 90), to: P(20, 90), at: P(200, 90) }, { word: 'HUSH', at: P(0, 0), targets: [P(5, 5)], width: 9, note: ['A', 'B'] }]],
-  ['Typos', U.drawTypos, U.drawTyposTell, U.TYPO_STATES, 13, 36, [{}, { word: 'BITE', reach: 60 }, { word: 'SHOUTS', letters: [{ x: 1, y: 1 }, { x: 9, y: 1, gone: true }, { x: 20, y: 5, a: 1, flash: true }, { x: 30, y: 1 }, { x: 40, y: 1 }, { x: 50, y: 1 }] }]],
+  ['The Ghostwriter', U.drawGhostwriter, U.drawGhostwriterTell, U.GHOST_STATES, 50, 44, [{}, { word: 'SPIN', phase: 2, borrow: 'clock', range: 78, gone: [true], from: P(10, 20), to: P(300, 90), target: { x: 9, y: 9, r: 40 } }, { cast: 'WALL', phase: 3, from: P(0, 90), to: P(1470, 90), row: { y: 90, dir: -1, gap: 110, gapAt: 700 }, borrow: 'clock', at: P(200, 90), sweep: { x: 200, y: 90, len: 200, bob: 56, from: 2, to: 1 }, bobA: 1.4 },
+    { cast: 'RAIN', targets: Array.from({ length: 9 }, (_, i) => ({ x: i * 50, y: 300, r: 32 })) }, { cast: 'SPIN', spin: { safe: 1, half: 0.6 } }, { word: 'HUSH', at: P(0, 0), targets: [P(5, 5)], width: 9 }]],
+  ['Typos', U.drawTypos, U.drawTyposTell, U.TYPO_STATES, 13, 36, [{}, { word: 'BITE', reach: 60 }, { word: 'BAT', kind: 'BITE', line: { x0: 100, y0: 200, x1: 200, y1: 260, w: 12 } }, { word: 'BLOT', kind: 'BLOT', mark: { x: 5, y: 5, r: 46 } }, { word: 'BANG', kind: 'BANG', line: { x0: 0, y0: 0, x1: 9, y1: 9 } }, { word: 'SHOUTS', letters: [{ x: 1, y: 1 }, { x: 9, y: 1, gone: true }, { x: 20, y: 5, a: 1, flash: true }, { x: 30, y: 1 }, { x: 40, y: 1 }, { x: 50, y: 1 }] }]],
   ['Red Pen', U.drawPen, U.drawPenTell, U.PEN_STATES, 15, 16, [{}, { from: P(20, 20), to: P(200, 90), width: 9 }]],
-  ['Blot', U.drawBlot, U.drawBlotTell, U.BLOT_STATES, 18, 32, [{}, { r: 10, to: [P(1, 1), P(90, 9), P(9, 90)] }]],
+  ['Blot', U.drawBlot, U.drawBlotTell, U.BLOT_STATES, 18, 32, [{}, { pool: { x: 9, y: 9, r: 30 } }, { r: 10, to: [P(1, 1), P(90, 9), P(9, 90)] }]],
   ['First Draft', U.drawDraft, U.drawDraftTell, U.DRAFT_STATES, 14, 12, [{}, { copy: 'dash', range: 80 }, { copy: 'throw', range: 0 }]],
 ];
 const ENVS = [{ time: 3.7, motion: true, look: { x: 50, y: 80 } }, { time: 0, motion: false }];
@@ -49,10 +50,17 @@ test('the red pen writes exactly along the line the game asks for', () => {
 });
 
 test('the words of the Ghostwriter go where the game says', () => {
-  const at = P(100, 100), L = (o) => U.ghostLettersAt({ x: 0, y: 0, r: 50, at, state: 'alive', ...o }, ENVS[1]), T = [0, 1, 2, 3].map((i) => P(40 * i, 300 + i));
-  L({ word: 'FALL', targets: T, k: 1 }).forEach((l, i) => { assert.ok(Math.hypot(l.x - T[i].x, l.y - T[i].y) < 1e-6 && l.z < 1e-6 && l.hit); }); L({ word: 'FALL', targets: T, k: 0.4 }).forEach((l) => assert.ok(l.z > 60 && !l.hit, 'high up before it falls'));
-  for (const l of L({ word: 'SPIN', range: 78, k: 0.6 })) assert.ok(Math.abs(Math.hypot(l.x - 100, l.y - 100) - 78) < 1e-6); for (const [from, to] of [[P(0, 50), P(400, 50)], [P(400, 50), P(0, 50)]]) { const w = L({ word: 'RUN', from, to, k: 1 }); assert.ok(w.some((l) => Math.abs(l.x - to.x) < 1e-6)); for (const l of w) assert.ok(l.x >= -1e-6 && l.x <= 400 + 1e-6 && l.y === 50, `on the line: ${l.x}`); }
-  assert.deepEqual(L({ word: 'RUN', gone: [false, true] }).map((l) => l.gone), [false, true, false]); assert.equal(L({ word: 'RUN', state: 'idle' }).length, 0); const w = L({ word: 'RUN', state: 'write', k: 0.5 }).map((l) => l.written); assert.ok(w[0] === 1 && w[1] > 0 && w[1] < 1 && w[2] === 0, 'letter by letter');
+  const L = (o) => U.ghostLettersAt({ x: 700, y: 200, r: 50, state: 'alive', ...o }, ENVS[1]), T = [0, 1, 2, 3, 4, 5, 6].map((i) => P(40 * i, 300 + i)), near = (a, b) => Math.abs(a - b) < 1e-6;
+  const down = L({ cast: 'RAIN', targets: T, k: 1 }); assert.equal(down.length, 7); down.forEach((l, i) => assert.ok(near(l.x, T[i].x) && near(l.y, T[i].y) && near(l.z, 0), 'lands on its mark')); L({ cast: 'RAIN', targets: T, k: 0.5 }).forEach((l) => assert.ok(l.z > 60, 'high up before it falls'));
+  const row = L({ cast: 'WALL', from: P(0, 295), to: P(1470, 295), row: { axis: 'x', y: 295, dir: 1, gap: 110, gapAt: 400 } }); assert.ok(row.length > 40); for (const l of row) assert.ok(l.y === 295 && l.x > 0 && l.x < 1470 && Math.abs(l.x - 400) >= 55, `not in the gap: ${l.x}`); assert.equal(row.slice(0, 4).map((l) => l.ch).join(''), 'WALL');
+  const c = alphaCtx(), red = []; let tx = 0; c.translate = (x) => { tx = x; }; c.roundRect = (x, y, w) => red.push([tx + x, tx + x + w]); U.drawGhostwriterTell(c, { x: 400, y: 200, r: 50, state: 'alive', cast: 'WALL', k: 0.9, t: 0.8, from: P(0, 295), to: P(1470, 295), row: { axis: 'x', y: 295, dir: 1, gap: 110, gapAt: 400 } }, ENVS[1]);
+  assert.ok(red.some(([, b]) => b < 345) && red.some(([a]) => a > 455)); for (const [a, b] of red) assert.ok(b <= 345 || a >= 455, `red in the gap: ${a} to ${b}`);
+  for (const env of ENVS) for (const t of [0, 0.7, 3]) for (const l of U.ghostLettersAt({ x: 0, y: 0, state: 'alive', cast: 'SPIN', t, k: t / 3.6, spin: { safe: 2, half: 0.6 } }, env)) { const a = Math.atan2(l.y, l.x), d = Math.abs(Math.atan2(Math.sin(a - 2), Math.cos(a - 2))); assert.ok(Math.hypot(l.x, l.y) < 1 || d > 0.6, 'the quiet wedge stays empty'); }
+  const w = L({ state: 'write', word: 'WALL', k: 0.5, gone: [false, true] }); assert.deepEqual(w.map((l) => l.gone), [false, true, false, false]); assert.deepEqual(w.map((l) => l.x), [649, 683, 717, 751]); assert.ok(w.every((l) => l.y === 295)); assert.ok(w[0].written === 1 && w[3].written === 0, 'letter by letter'); assert.equal(L({ word: 'SPIN', state: 'idle' }).length, 0);
+});
+
+test('a flying letter is one picture, before and after the lights', () => {
+  for (const env of ENVS) { const c = alphaCtx(); U.drawLetterPage(c, { x: 5, y: 5, ch: 'W', r: 9, a: 1 }, env); U.drawLetterPageTell(c, { x: 5, y: 5 }, env); assert.equal(c.count.drawImage, 2); assert.equal(c.depth, 0); }
 });
 
 // ---------------------------------------------------------------- the floor
@@ -61,7 +69,7 @@ const mask = (fn) => ({ step: Uint8Array.from({ length: COLS * ROWS }, (_, i) =>
 test('the floor draws any mask, with motion on and off, and k at both ends', () => {
   const r = (i) => { const v = Math.sin(i * 91.7) * 9999; return v - Math.floor(v); }, masks = [() => 0, () => 2, () => 4, () => 3, () => 1, (x, y) => (x + y) % 5, (x, y) => ((x + y) % 2 ? 2 : 0), (x, y) => (x === 3 && y === 3 ? 2 : 0), (x) => (x < 1 ? 2 : 0), (x, y, i) => (r(i) * 5) | 0, (x, y, i) => (r(i + 300) * 5) | 0];
   for (const env of ENVS) { const f = room(); for (const m of masks) for (const k of [0, 0.5, 1, null]) { const s = mask(m), was = s.step.slice(); if (k === null) delete s.k; else s.k.fill(k); const c = alphaCtx(); U.drawFloor(c, f, s, env); U.drawFloorTell(c, f, s, env); assert.equal(c.depth, 0); assert.ok(Math.abs(c.globalAlpha - 1) < 1e-9); assert.deepEqual(s.step, was); assert.ok(c.count.drawImage <= 34, `${c.count.drawImage}`); } }
-  assert.equal(stub.calls.nan, 0); assert.deepEqual([0, 1, 2, 3, 4].map(U.canStand), [false, false, true, true, false]);
+  assert.equal(stub.calls.nan, 0); assert.deepEqual(U.CELL, { blank: 0, drawing: 1, inked: 2, fading: 3, erased: 4 }, 'the numbers of src/ink.js'); assert.deepEqual([0, 1, 2, 3, 4].map(U.canStand), [false, false, true, true, false]);
 });
 
 test('only the cells that change (and their neighbours) are painted again', () => {
@@ -83,7 +91,7 @@ test('sign, floor and shelf dressing, scrawl, cover, spine and all five chapters
 
 test('every attack has a warning over the dark that differs from the calm pose, with motion off too', () => {
   const signs = (fn, state) => { const c = alphaCtx(); let n = 0; for (const [m, s] of [['stroke', 'strokeStyle'], ['fill', 'fillStyle']]) c[m] = () => { if (c[s] === U.SIGN.danger) n++; }; fn(c, { x: 0, y: 0, state, t: 0.3, k: 0.5, facing: 0, reach: 50, copy: 'dash' }, ENVS[1]); return n; };
-  for (const [fn, calm, warns] of [[U.drawGhostwriterTell, ['idle', 'hit', 'open'], ['write', 'warnStrike', 'warnErase', 'borrow']], [U.drawTyposTell, ['loose', 'drift', 'hit'], ['warn', 'active']], [U.drawPenTell, ['idle', 'hit', 'lifted'], ['aim']], [U.drawBlotTell, ['big', 'small', 'hidden'], ['rise']], [U.drawDraftTell, ['walk', 'hit'], ['warn']]]) { for (const s of calm) assert.equal(signs(fn, s), 0, `${s} shows no danger`); for (const s of warns) assert.ok(signs(fn, s) > 0, `${s} shows danger`); }
+  for (const [fn, calm, warns] of [[U.drawGhostwriterTell, ['idle', 'hit', 'open'], ['alive', 'warnStrike', 'warnErase', 'borrow']], [U.drawTyposTell, ['loose', 'drift', 'hit'], ['warn', 'active']], [U.drawPenTell, ['idle', 'hit', 'lifted'], ['aim']], [U.drawBlotTell, ['big', 'small', 'hidden'], ['rise']], [U.drawDraftTell, ['walk', 'hit'], ['warn']]]) { for (const s of calm) assert.equal(signs(fn, s), 0, `${s} shows no danger`); for (const s of warns) assert.ok(signs(fn, s) > 0, `${s} shows danger`); }
 });
 
 // ---------------------------------------------------------------- colours
@@ -91,10 +99,16 @@ const lin = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 
 const rgb = (hex) => { const n = parseInt(hex.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }, lumOf = ([r, g, b]) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b), lum = (hex) => lumOf(rgb(hex));
 /** The same colour under the game's darkness: 80 % of rgb(6, 4, 18), far from any lamp. */
 const far = (hex) => lumOf(rgb(hex).map((v, i) => v * 0.2 + [6, 4, 18][i] * 0.8)), ratio = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-const BOARD = '#5a4326', { paper, edge, fade } = U.FLOOR;   // a bright board of the inked floor
+const BOARD = '#5a4326', { paper, edge, fade, hole, torn } = U.FLOOR;   // a bright board of the inked floor
 test('you can see where the floor is: paper against boards, lit and far from any lamp, and an edge that shines over both', () => {
   const lit = ratio(lum(paper), lum(BOARD)), dark = ratio(far(paper), far(BOARD)); console.log('paper against boards, lit:', lit.toFixed(2), 'far from a lamp:', dark.toFixed(2)); assert.ok(lit >= 4); assert.ok(dark >= 1.2);
   for (const hex of [paper, BOARD]) { assert.ok(ratio(lum(edge), far(hex)) >= 8, 'the edge in the dark'); assert.ok(ratio(lum(fade), far(hex)) >= 3.5, 'the red in the dark'); } assert.ok(!isEnemyHue(edge) && isEnemyHue(fade)); assert.ok(lum(paper) < 0.6, 'tired paper, not glare');
+});
+
+test('a hole is not mistaken for blank paper or for boards, lit or dark', () => {
+  assert.ok(ratio(lum(paper), lum(hole)) >= 6, 'against paper'); assert.ok(ratio(lum(BOARD), lum(hole)) >= 2, 'against boards'); for (const hex of [paper, BOARD, hole]) assert.ok(ratio(lum(torn), far(hex)) >= 8, 'its torn edge in the dark'); assert.ok(!isEnemyHue(torn) && !isEnemyHue(hole));
+  const seen = (v) => { const f = room(), g = new Set(); f.edge; U.drawFloor(stub.ctx(), f, mask(() => 2), ENVS[1]); for (const n of ['body', 'edge']) { const c = f[n].getContext('2d'); for (const m of ['fill', 'stroke']) c[m] = () => g.add(m === 'fill' ? c.fillStyle : c.strokeStyle); } U.drawFloor(stub.ctx(), f, mask((x, y) => (x === 5 && y === 5 ? v : 2)), ENVS[1]); return g; };
+  const h = seen(4), b = seen(0); assert.ok(h.has(hole) && h.has(torn)); assert.ok(!b.has(hole) && !b.has(torn));
 });
 
 test('monster colours: ink-black with a pale rim, or an enemy hue, or pale; and they stand out on paper and on boards', () => {

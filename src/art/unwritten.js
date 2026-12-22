@@ -11,24 +11,25 @@
 // | draw              | default r | size at that r | states, and what the game must supply
 // | drawGhostwriter   | 50        | 220 x 270, arms and quill beyond | GHOST_STATES: idle write(k) alive(k) warnStrike(k) strike(k) warnErase(k) erase(k) rewrite(k) borrow(k) hit open defeated(k) reveal(k)
 // |                   |           |                | e.phase 1..3 (clean page, corrected in red, torn; in 'rewrite' the NEW phase) · open = "hit it now"
-// |                   |           |                | write + alive: e.word, e.at { x, y } its middle, e.gone [bool] = letters shot away. ghostLettersAt(e, env) = where each letter is and its radius: hit-test those at (x, y - z)
-// |                   |           |                |   FALL: e.targets [{ x, y, r (26) }] one per letter, letter i lands at k = 0.52 + 0.12 i · SPIN: e.range (90) radius of the circle, e.spin its angle (default: two turns)
-// |                   |           |                |   RUN: e.from, e.to, e.width (20) to each side; the word runs the line once. The danger shape fills while the word is written, so writing is the warning
+// |                   |           |                | write: e.word, e.at { x, y } its middle (default x, y + 95), letters 34 apart, e.gone [bool] = shot away. ghostLettersAt(e, env) = where each one is: hit-test those
+// |                   |           |                | alive: e.cast (or e.word) = what is coming; it hits when k = 1. The letters are pictures, the game sends the pages: drawLetterPage(ctx, { x, y, ch, a, r (9) }, env) and drawLetterPageTell
+// |                   |           |                |   RAIN: e.targets [{ x, y, r (32) }] · WALL: e.row { y, dir 1 | -1, gap, gapAt }, e.from, e.to { x } = its ends, letters 24 apart; the gap is marked in blue
+// |                   |           |                |   SPIN: e.spin { safe: angle, half } = the quiet wedge, marked in blue; warns for its first second (e.warn), then stays up while the letters fly · e.range (90)
 // |                   |           |                | warnStrike + strike: e.from, e.to, e.width (22) to each side · warnErase + erase: e.target { x, y, r (80) }; set those cells to 'fading', then 'erased'
-// |                   |           |                | borrow: e.borrow 'inkmaw' | 'clock', e.at, e.size (72), e.target { x, y, r (60) }: drawn in to k 0.4, hits at k = 0.7, gone at 1
+// |                   |           |                | borrow: e.borrow 'inkmaw' | 'clock', e.at, e.size (72): drawn in to k 0.4, gone at 1. inkmaw: e.target { x, y, r (60) }, hits at k = 0.7 · clock: e.sweep { x, y, len, bob, from, to } (screen angles), swings k 0.55 to 0.85
 // |                   |           |                | reveal: x, y = where it ends up standing. Notes 0..0.4 (e.note = two short lines), rises 0.42..0.76, off the page at 1
-// | drawTypos         | 13        | 30 a letter    | TYPO_STATES: loose drift(k) warn(k) active(k) hit defeated(k). Harmless until 'active'. e.word 3 to 6 letters · e.reach = radius the word will hit
+// | drawTypos         | 13        | 30 a letter    | TYPO_STATES: loose drift(k) warn(k) active(k) hit defeated(k). Pass the whole crew. Harmless until the word is done. e.word 3 to 6 letters · e.kind 'BITE' (e.line), 'BLOT' (e.mark), 'BANG' (e.line), or e.reach = a radius
 // |                   |           |                |   e.letters [{ x, y, a, gone, flash }] = your own places; left out, typoLettersAt(e, env) says where they are
 // | drawPen           | 15        | 34 x 78        | PEN_STATES: idle aim(k) strike(k) lifted hit defeated(k). e.from, e.to, e.width (13) to each side · penAt(e) = the nib: hit-test it in 'strike'. Take the crossed cells out of the floor
 // | drawBlot          | 18        | 48 x 44        | BLOT_STATES: big split(k) small hidden rise(k) hit defeated(k). small = the same at a smaller r (10) · split: e.to [{ x, y }] x 3, blotSplitAt(e, i) = where each child is
-// |                   |           |                |   hidden = only the eyes show · rise = the warning before it comes out
+// |                   |           |                |   e.pool { x, y, r (30) } = the ink it hides in · hidden = only the eyes show · rise = the warning before it comes out
 // | drawDraft         | 14        | 52 x 60        | DRAFT_STATES: walk warn(k) dash throw(k) hit defeated(k). warn: e.copy 'walk' | 'dash' | 'throw', e.range (110) along facing
 // |                   |           |                |   throw: the book itself is drawScrawl(ctx, { x, y, a, r (8), t }, env) and drawScrawlTell
 //
 // THE FLOOR   const f = makeFloor({ w, h, cell, cols, rows, shelves }) once a room; s = { step: Uint8Array of CELL.x, k: 0..1 of each cell's 'drawing' or 'fading' }, any mask, row by row
 //   drawFloor(ctx, f, s, env)      right after the finished background (the whole library, inked), before pages, pickups and figures: it lays the paper over what is not there
 //   drawFloorTell(ctx, f, s, env)  AFTER renderLights(), before the monsters' tells: the blue pencil edge, boards on their way, red hatching on what is about to go
-//   canStand(step) is true for 'inked' and 'fading' only. 'erased' plays like 'blank' and only keeps the smudges. Only cells whose step changed (and their neighbours) are painted again; k costs no repaint
+//   step and k are ink.state and ink.k of src/ink.js. blank = harmless paper · erased = a hole through the page: dark, with a torn pale edge. Only cells whose step changed (and their neighbours) are painted again; k costs no repaint
 //   drawEraserNoise(ctx, x, y, noise, env)   HUD sign, 48 x 70, top left at x, y
 //
 // THE PLACE   UNWRITTEN_THEME (same shape as an entry of THEMES; floor.kind 'planks') · UNWRITTEN_WING { floorHue, rug } · CHAPTERS [{ id, name }]
@@ -40,10 +41,10 @@
 //
 // COST (drawImage per frame, body + tell; the limits are asserted in test/art-unwritten.test.js). Every sprite is drawn once, on first use, and kept.
 //                        sprites   memory    most   mean        (sprites and memory include the white flash; the boss's only for its first phase)
-//   The Ghostwriter      56         7.5 MB   40     26.2        (88 sprites with all three phases, both borrowed bosses and any word)
-//   Typos, one word      31         0.9 MB   34     21.5
+//   The Ghostwriter      56         7.6 MB   40     26.7        (90 sprites with all three phases, both borrowed bosses and any word; 44 in a frame with 9 falling letters)
+//   Typos, three words   42         1.3 MB   35     24.9
 //   Red Pen              20         1.3 MB   13      6.5
-//   Blot                 14         0.9 MB   30     10.4        (30 only while it splits)
+//   Blot                 16         1.1 MB   30     12.1        (30 only while it splits)
 //   First Draft          13         1.2 MB    8      4.6
 //   the floor, a room     3        21   MB    3      3          (+ 1 a crumb, at most 28 for half a second). Three sheets the size of the room; make a new one for each room and drop the old
 //   cover, spine, 5 chapters 7      9.5 MB    1      1   each   (menus only)
@@ -62,8 +63,8 @@ export const COL = {
 export const RIM = '#d9cdf2';
 /** Signs drawn over the dark. danger = "will hit here", open = "hit this now". */
 export const SIGN = { danger: '#ff4d5e', eye: '#fff0ea', open: '#ffffff', dust: '#ffd9a0' };
-/** The floor. paper = lit page (a tired grey-cream, so a lamp never makes it glare) · edge = blue pencil: the line you can stand behind · fade = "this bit is going". */
-export const FLOOR = { paper: '#cbc4b4', pencil: '#3a3642', rule: '#6f7f9c', margin: '#a8505a', edge: '#cfe0ff', fade: '#ff4d5e', ink: '#140a08' };
+/** The floor. paper = lit page (a tired grey-cream, so a lamp never makes it glare) · edge = blue pencil: the line you can stand behind · fade = "this bit is going" · hole, side, torn = where the eraser went right through the page: the dark below, the thickness of the paper, its torn edge. */
+export const FLOOR = { paper: '#cbc4b4', pencil: '#3a3642', rule: '#6f7f9c', margin: '#a8505a', edge: '#cfe0ff', fade: '#ff4d5e', ink: '#140a08', hole: '#07050d', side: '#8a8069', torn: '#fff1cf' };
 
 // ---------------------------------------------------------------- small helpers (as in clockwork.js)
 const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
@@ -174,8 +175,9 @@ const DIM_LIFT = 0.42;
 // ======================================================================
 // The drawn floor: inked library inside the line, blank paper outside it
 // ======================================================================
-/** Cell states. You can stand on 'inked' and 'fading' only. 'erased' plays exactly like 'blank'; it only keeps the eraser's smudges. */
+/** Cell states, the same numbers as INK_STATES in src/ink.js. 'blank' = paper: harmless, it is drawn as you come near. 'erased' = a hole. */
 export const CELL = { blank: 0, drawing: 1, inked: 2, fading: 3, erased: 4 };
+/** Is there finished floor here? (Walking is the rules' business: src/ink.js lets you onto 'drawing' too.) */
 export const canStand = (step) => step === CELL.inked || step === CELL.fading;
 const FD = 1.5, PD = 1;   // px per world px: the sheet with the edge, and the plain paper under it
 /** Once per room. room = { w, h, cell, cols, rows, shelves: [{ x, y, w, h }] }; shelves outside the ink are drawn as pencil outlines. */
@@ -228,12 +230,7 @@ const xy = (f, i) => [i % f.cols, (i / f.cols) | 0];
 const grown = (f, set) => { const o = new Set(); for (const i of set) { const [x, y] = xy(f, i); for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const X = x + a, Y = y + b; if (X >= 0 && Y >= 0 && X < f.cols && Y < f.rows) o.add(Y * f.cols + X); } } return o; };
 const linePath = (g, f, inside, cells) => { g.beginPath(); outline(f, inside, cells, null, (p) => poly(g, p)); };
 /** Hachures: short pencil ticks on the paper side, like a cliff on a map. They say which side of the line is nothing. */
-function ticks(g, f, inside, cells, len) { g.beginPath(); outline(f, inside, cells, null, (p, s) => { for (const i of p.length > 3 ? [1, 4] : [1]) { const [x, y, nx, ny] = p[i], [a, b] = wob(x, y), l = len * (0.6 + 0.8 * rnd(x * 0.3 + y)); g.moveTo(a + nx * s * 3, b + ny * s * 3); g.lineTo(a + nx * s * (3 + l), b + ny * s * (3 + l)); } }); g.stroke(); }
-function smudge(g, f, i) {   // what an eraser leaves: a pale rub, ghosts of the boards, a few crumbs
-  const C = f.cell, [cx, cy] = xy(f, i), q = rnd(i, 1); g.save(); g.translate((cx + 0.5) * C + (rnd(i, 2) - 0.5) * 12, (cy + 0.5) * C + (rnd(i, 3) - 0.5) * 12); g.rotate(-0.6 + q * 0.5); g.globalAlpha = 0.16 + 0.12 * q; g.fillStyle = '#efeade'; g.beginPath(); g.ellipse(0, 0, C * (0.7 + q * 0.5), C * 0.3, 0, 0, TAU); g.fill(); g.rotate(0.6 - q * 0.5);
-  if (q > 0.35) { g.globalAlpha = 0.28; g.strokeStyle = '#5b5046'; g.lineWidth = 1.5; g.beginPath(); const d = (rnd(i, 4) - 0.5) * 16; g.moveTo(-C * 0.5, d); g.lineTo(C * (0.6 * q), d + 1); g.stroke(); }
-  if (q > 0.72) for (let j = 0; j < 2; j++) { g.save(); g.translate((rnd(i, j + 5) - 0.5) * C, (rnd(i, j + 9) - 0.5) * C); g.rotate(rnd(i, j) * 3); g.globalAlpha = 0.8; g.fillStyle = '#4a4550'; g.beginPath(); g.roundRect(-3, -1.5, 6, 3, 1.5); g.fill(); g.fillStyle = '#dedbe2'; g.beginPath(); g.roundRect(-2.2, -0.9, 4.4, 1.6, 0.8); g.fill(); g.restore(); } g.restore();
-}
+function ticks(g, f, inside, cells, len) { g.beginPath(); outline(f, inside, cells, null, (p, s) => { for (const i of p.length > 3 ? [1, 4] : [1]) { const [x, y, nx, ny] = p[i], [a, b] = wob(x, y), l = len * (0.6 + 0.8 * rnd(x * 0.3 + y)), o = 3 * Math.sign(len); g.moveTo(a + nx * s * o, b + ny * s * o); g.lineTo(a + nx * s * (o + l), b + ny * s * (o + l)); } }); g.stroke(); }
 /** Bring the two sheets up to date: only the cells that changed, and the ones they touch, are painted again. */
 function bake(f, st, env) {
   const W = f.w, H = f.h; if (!f.paper) for (const [n, d] of [['paper', PD], ['body', FD], ['edge', FD]]) { const c = document.createElement('canvas'); c.width = Math.ceil(W * d); c.height = Math.ceil(H * d); const g = c.getContext('2d'); g.scale(d, d); g.lineJoin = g.lineCap = 'round'; f[n] = c; if (n === 'paper') paintPaper(g, W, H, f.shelves, 1); }
@@ -241,14 +238,19 @@ function bake(f, st, env) {
   for (const i of dirty) { f.was[i] = f.last[i] === 255 ? st[i] : f.last[i]; f.at[i] = f.last[i] === 255 ? -9 : env.time; f.last[i] = st[i]; }
   const wipe = grown(f, dirty), cells = [...grown(f, wipe)].map((i) => xy(f, i)), S = f.last, is = (fn) => (x, y) => fn(S[y * f.cols + x]), stand = is(canStand), hole = is((s) => canStand(s) || s === CELL.drawing), fading = is((s) => s === CELL.fading), coming = is((s) => s === CELL.drawing), C = f.cell;
   const open = (c) => { const g = c.getContext('2d'); g.save(); g.beginPath(); for (const i of wipe) g.rect((i % f.cols) * C, ((i / f.cols) | 0) * C, C, C); for (const i of wipe) g.clearRect((i % f.cols) * C, ((i / f.cols) | 0) * C, C, C); g.clip(); return g; };
-  let g = open(f.body); g.drawImage(f.paper, 0, 0, W, H); for (const [x, y] of cells) if (S[y * f.cols + x] === CELL.erased) smudge(g, f, y * f.cols + x);
+  let g = open(f.body); g.drawImage(f.paper, 0, 0, W, H); const gone = is((s) => s === CELL.erased), holes = () => { g.beginPath(); outline(f, gone, cells, (p) => poly(g, p, true), null); };
+  if (dirty.some((i) => S[i] === CELL.erased) || cells.some(([x, y]) => gone(x, y))) { holes(); g.fillStyle = FLOOR.side; g.fill(); g.save(); holes(); g.clip(); g.translate(0, 8); holes(); g.fillStyle = FLOOR.hole; g.fill(); g.lineWidth = 1; g.strokeStyle = FLOOR.hole; g.stroke(); g.restore(); }
   g.strokeStyle = FLOOR.pencil; g.lineWidth = 1.8; g.globalAlpha = 0.75; ticks(g, f, stand, cells, 9); g.globalAlpha = 0.2; g.strokeStyle = '#2a2230'; g.lineWidth = 13; linePath(g, f, stand, cells); g.stroke(); g.globalAlpha = 1;
   g.globalCompositeOperation = 'destination-out'; g.beginPath(); outline(f, hole, cells, (p) => poly(g, p, true), null); g.fill(); g.lineWidth = 0.8; g.stroke(); g.globalCompositeOperation = 'source-over';
   g.strokeStyle = FLOOR.ink; g.lineWidth = 5; linePath(g, f, stand, cells); g.stroke(); g.restore();
   g = open(f.edge); g.strokeStyle = FLOOR.edge; g.globalAlpha = 0.13; g.lineWidth = 30; linePath(g, f, stand, cells); g.stroke(); g.globalAlpha = 1; g.globalCompositeOperation = 'destination-out'; g.beginPath(); outline(f, stand, cells, (p) => poly(g, p, true), null); g.fill(); g.lineWidth = 0.8; g.stroke(); g.globalCompositeOperation = 'source-over';   // a breath of light on the paper side only
   g.strokeStyle = FLOOR.edge; g.globalAlpha = 0.6; g.lineWidth = 1.7; ticks(g, f, stand, cells, 9); g.globalAlpha = 1; for (const [c, w] of [[INK, 6.6], [FLOOR.edge, 2.8]]) { g.strokeStyle = c; g.lineWidth = w; linePath(g, f, stand, cells); g.stroke(); }
   g.setLineDash([5, 6]); g.strokeStyle = FLOOR.edge; g.lineWidth = 2; g.globalAlpha = 0.8; linePath(g, f, coming, cells); g.stroke(); g.globalAlpha = 1; g.setLineDash([]);
-  for (const [c, w] of [[INK, 7.4], [FLOOR.fade, 3.8]]) { g.strokeStyle = c; g.lineWidth = w; linePath(g, f, fading, cells); g.stroke(); } g.restore();
+  for (const [c, w] of [[INK, 7.4], [FLOOR.fade, 3.8]]) { g.strokeStyle = c; g.lineWidth = w; linePath(g, f, fading, cells); g.stroke(); }
+  if (cells.some(([x, y]) => gone(x, y))) {   // a hole: torn paper all round, bits of it hanging in, and pale scratches where the floor was
+    g.save(); holes(); g.clip(); g.strokeStyle = FLOOR.torn; g.lineWidth = 1.6; g.globalAlpha = 0.34; g.beginPath(); for (const [x, y] of cells) if (gone(x, y)) for (const o of [0.25, 0.75]) { g.moveTo((x + o - 0.2) * C, (y + 0.12) * C); g.lineTo((x + o + 0.2) * C, (y + 0.88) * C); } g.stroke(); g.restore(); g.globalAlpha = 1;
+    g.strokeStyle = FLOOR.torn; g.lineWidth = 1.8; g.globalAlpha = 0.6; ticks(g, f, gone, cells, -5); g.globalAlpha = 1; for (const [c, w] of [[INK, 5.4], [FLOOR.torn, 2.4]]) { g.strokeStyle = c; g.lineWidth = w; linePath(g, f, gone, cells); g.stroke(); }
+  } g.restore();
 }
 /** Boards go in one after the other, the pen running left and right. Adds what is still paper in cell i to the path and returns the pen's place. */
 function stillPaper(g, f, i, k) {
@@ -273,7 +275,7 @@ export function drawFloor(ctx, f, s, env) {
 const crumb = () => part('uf|crumb', [-7, -5, 7, 5], (g) => { g.fillStyle = INK; g.beginPath(); g.roundRect(-5.4, -3, 10.8, 6, 3); g.fill(); g.fillStyle = '#e4e0ea'; g.beginPath(); g.roundRect(-4, -1.7, 8, 3.4, 1.7); g.fill(); });
 /** AFTER renderLights(), before the monsters' tells: the edge, boards on their way, and cells that are about to go. */
 export function drawFloorTell(ctx, f, s, env) {
-  if (!f.edge) return; const m = env.motion, C = f.cell, st = s.step, K = (i) => clamp01(s.k ? s.k[i] : 0.5); ctx.globalAlpha = 0.92; blit(ctx, f, f.edge, FD, st, (v) => canStand(v) || v === CELL.drawing, 2); ctx.globalAlpha = 1; ctx.lineCap = 'round';
+  if (!f.edge) return; const m = env.motion, C = f.cell, st = s.step, K = (i) => clamp01(s.k ? s.k[i] : 0.5); ctx.globalAlpha = 0.92; blit(ctx, f, f.edge, FD, st, (v) => v !== CELL.blank, 2); ctx.globalAlpha = 1; ctx.lineCap = 'round';
   // about to go: eraser strokes cross the cell out, more of them the closer it is
   let n = 0; const rub = () => { ctx.beginPath(); each(f, st, CELL.fading, (i) => { n++; const [cx, cy] = xy(f, i), q = Math.min(4, Math.ceil(K(i) * 4 + 0.001)), j = m ? Math.sin(env.time * 30 + i) * 1.1 : 0; for (let a = 0; a < q; a++) { const o = [0, 2, 1, 3][a] * C / 4 + C / 8, x = cx * C + j, y = cy * C; ctx.moveTo(x + o - 5, y + C - 6); ctx.lineTo(x + o + 5, y + 6); } }); };
   rub(); if (n) { ctx.strokeStyle = 'rgba(20,10,8,0.8)'; ctx.lineWidth = 5.6; ctx.stroke(); ctx.strokeStyle = FLOOR.fade; ctx.globalAlpha = m ? 0.78 + 0.22 * Math.sin(env.time * 12) : 0.95; ctx.lineWidth = 2.7; ctx.stroke(); ctx.globalAlpha = 1; }
@@ -305,10 +307,12 @@ const typoFace = (m) => part(`ut|face|${m}`, [-11, -13, 11, 4], (g) => { if (m =
 const squig = () => part('ut|squig', [-18, -6, 18, 6], (g) => { const p = []; for (let i = 0; i <= 24; i++) p.push([-13.5 + i * 27 / 24, Math.sin(i / 24 * TAU * 2) * 2.4]); stroke(g, p, INK, 7); stroke(g, p, SIGN.danger, 3.6); });
 /** Little legs, only on letters that are free. */
 function typoLegs(ctx, z, i, env, run, pass, fl) { for (const u of [-1, 1]) { const f = env.motion && run ? Math.sin(env.time * run + i * 2 + (u > 0 ? Math.PI : 0)) * 3.4 : u * 1.4; limbLive(ctx, [[u * 3.6, 9], [u * 4.2 + f, 16.5], [u * 4.2 + f + 2.4, 16.5]], 2.6, pass, fl); } }
+/** Letters that stand closer than usual are drawn a little smaller, so the word still reads. */
+const crowd = (L, z) => { const a = L.filter((o) => !o.gone); return a.length < 2 ? 1 : Math.max(0.78, Math.min(1, Math.hypot(a[1].x - a[0].x, a[1].y - a[0].y) / (TYPO_GAP * z))); };
 function typoAll(ctx, e, env, tell) {
-  const s = stateOf(e, TYPO_STATES), z = (e.r || TY) / TY, L = typoLettersAt(e, env), t = e.t || 0, m = env.motion, live = s === 'active', q = progress(e, 0.8), run = { loose: 7, drift: 15 }[s] || 0;
+  const s = stateOf(e, TYPO_STATES), z = (e.r || TY) / TY, L = typoLettersAt(e, env), t = e.t || 0, m = env.motion, live = s === 'active', q = progress(e, 0.8), run = { loose: 7, drift: 15 }[s] || 0, tight = live || s === 'warn' ? crowd(L, z) : 1;
   L.forEach((o, i) => {
-    if (o.gone) return; const fl = !tell && o.flash, hop = m && run ? Math.abs(Math.sin(env.time * run * 0.5 + i * 1.3)) * 3 : 0, jx = m && s === 'warn' ? Math.sin(t * 50 + i * 2) * (0.6 + q * 1.4) : 0, up = live ? (m ? Math.max(0, Math.sin(t * 9 - i * 0.7)) * 5 : 2) : 0, big = z * (live ? 1.16 + (m ? 0.3 * Math.exp(-t * 7) : 0) : s === 'warn' ? 1 + 0.12 * q : 1);
+    if (o.gone) return; const fl = !tell && o.flash, hop = m && run ? Math.abs(Math.sin(env.time * run * 0.5 + i * 1.3)) * 3 : 0, jx = m && s === 'warn' ? Math.sin(t * 50 + i * 2) * (0.6 + q * 1.4) : 0, up = live ? (m ? Math.max(0, Math.sin(t * 9 - i * 0.7)) * 5 : 2) : 0, big = z * tight * (live ? 1.16 + (m ? 0.3 * Math.exp(-t * 7) : 0) : s === 'warn' ? 1 + 0.12 * q : 1);
     if (!tell && s !== 'defeated') shadow(ctx, o.x, o.y + 17 * z, 11 * z, 3.6 * z); if (tell && o.flash) return;
     at(ctx, o.x + jx, o.y - (hop + up) * z, o.a, big, big, () => {
       const c = letterSpr(o.ch, live ? 'word' : s === 'defeated' ? 'cold' : 'ink'); if (!live && s !== 'defeated' && s !== 'warn') { typoLegs(ctx, z, i, env, run, 'rim', fl); typoLegs(ctx, z, i, env, run, 'body', fl); }
@@ -317,15 +321,22 @@ function typoAll(ctx, e, env, tell) {
     });
   });
 }
-/** e.word (3 to 6 letters), e.letters? [{ x, y, a, gone, flash }], e.reach? = radius the finished word will hit: it shows in 'warn' and 'active'. */
+/** e.word (3 to 6 letters), e.letters? [{ x, y, a, gone, flash }]. What it will do shows in 'warn': e.kind 'BITE' + e.line { x0, y0, x1, y1, w } = the lane it lunges along ·
+ *  'BLOT' + e.mark { x, y, r } = where the floor goes · 'BANG' + e.line = letters fly out all round, but not along the line · or e.reach = a radius round the word. */
 export function drawTypos(ctx, e, env) { typoAll(ctx, e, env, false); }
 export function drawTyposTell(ctx, e, env) {
-  const s = stateOf(e, TYPO_STATES), z = (e.r || TY) / TY, t = e.t || 0, m = env.motion; if (s === 'defeated') return; const L = typoLettersAt(e, env), n = L.length, q = progress(e, 0.8), x0 = L[0].x, x1 = L[n - 1].x, yb = L.reduce((a, o) => a + o.y, 0) / n + 22 * z;
-  if (s === 'warn' || s === 'active') { if (e.reach) { ctx.globalAlpha = s === 'active' ? Math.max(0.25, 1 - t * 1.6) : 1; ringArea(ctx, e.x, e.y, e.reach, s === 'warn' ? q : 1); ctx.globalAlpha = 1; } }
+  const s = stateOf(e, TYPO_STATES), z = (e.r || TY) / TY, t = e.t || 0, m = env.motion; if (s === 'defeated') return; const all = typoLettersAt(e, env), L = all.filter((o) => !o.gone), n = L.length, q = progress(e, 0.8); if (!n) return;
+  const A = L[0], B = L[n - 1], D = Math.hypot(B.x - A.x, B.y - A.y), ux = D > 1 ? (B.x - A.x) / D : 1, uy = D > 1 ? (B.y - A.y) / D : 0, sg = ux < 0 ? -1 : 1, on = (d, o) => [A.x + ux * d - uy * o * sg, A.y + uy * d + ux * o * sg];   // along the word, and o below it
+  if (s === 'warn' || s === 'active') {
+    ctx.globalAlpha = s === 'active' ? Math.max(0.25, 1 - t * 1.6) : 1; const l = e.line, w = s === 'warn' ? q : 1, a = l ? Math.atan2(l.y1 - l.y0, l.x1 - l.x0) : e.facing || 0;
+    if (e.mark) ringArea(ctx, e.mark.x, e.mark.y, e.mark.r || 46, w); else if (e.kind === 'BITE' && l) { const R = Math.hypot(l.x1 - l.x0, l.y1 - l.y0); lane(ctx, l.x0, l.y0, a, R, l.w || 12, w); chevs(ctx, l.x0, l.y0, a, 30, R - 10, 40, 0.8); }
+    else if (e.kind === 'BANG') { const c = L[n >> 1]; for (const [col, lw] of [[INK, 7], [SIGN.danger, 3.6]]) { ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.lineCap = 'round'; ctx.beginPath(); for (let i = 0; i < 16; i++) { const b = i / 16 * TAU, off = Math.abs(Math.atan2(Math.sin(b - a), Math.cos(b - a))); if (off < 0.5 || off > Math.PI - 0.5) continue; ctx.moveTo(c.x + Math.cos(b) * 40 * z, c.y + Math.sin(b) * 40 * z); ctx.lineTo(c.x + Math.cos(b) * (46 + 26 * w) * z, c.y + Math.sin(b) * (46 + 26 * w) * z); } ctx.stroke(); } }
+    else if (e.reach) ringArea(ctx, e.x, e.y, e.reach, w); ctx.globalAlpha = 1;
+  }
   if (s === 'drift') { ctx.globalAlpha = 0.35 + 0.4 * q; for (const [c, w] of [[INK, 4.6], [SIGN.dust, 2]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.setLineDash([3, 7]); ctx.beginPath(); L.forEach((o, i) => (i ? ctx.lineTo(o.x, o.y + 20 * z) : ctx.moveTo(o.x, o.y + 20 * z))); ctx.stroke(); } ctx.setLineDash([]); ctx.globalAlpha = 1; }
   typoAll(ctx, e, env, true);
-  if (s === 'warn') { for (const [c, w] of [[INK, 8], [SIGN.danger, 4.4]]) stroke(ctx, [[x0 - 12 * z, yb], [mix(x0 - 11.9 * z, x1 + 12 * z, q), yb]], c, w); warnMark(ctx, (x0 + x1) / 2, yb - 62 * z, env, t, z); }   // the line under it is the clock: full = the word happens
-  if (s === 'active') for (let i = 0; i < n; i++) put(ctx, squig(), mix(x0, x1, n > 1 ? i / (n - 1) : 0), yb + 3 * z + (m ? Math.sin(t * 14 + i) * 1.6 : 0), z);
+  if (s === 'warn') { for (const [c, w] of [[INK, 8], [SIGN.danger, 4.4]]) stroke(ctx, [on(-12 * z, 22 * z), on(mix(-11.9 * z, D + 12 * z, q), 22 * z)], c, w); const p = on(D / 2, -40 * z); warnMark(ctx, p[0], p[1], env, t, z); }   // the line under it is the clock: full = the word happens
+  if (s === 'active') for (let i = 0; i < n; i++) { const p = on(n > 1 ? D * i / (n - 1) : 0, 25 * z); at(ctx, p[0], p[1] + (m ? Math.sin(t * 14 + i) * 1.6 : 0), Math.atan2(uy * sg, ux * sg), z, z, () => put(ctx, squig())); }
 }
 
 // ======================================================================
@@ -346,6 +357,10 @@ function blotOne(ctx, x, y, z, e, env, o, tell) {
   const m = env.motion, T = env.time + (e.seed || 0) + (o.i || 0) * 0.7, b = m ? Math.sin(T * 5) * 0.07 : 0, fl = !tell && !!e.flash, c = blotSpr(m ? Math.floor(T * 5) % 3 : 0), sx = z * (o.sx || 1) * (1 + b), sy = z * (o.sy || 1) * (1 - b);
   if (!tell) shadow(ctx, x, y + 14 * z, 17 * z, 5 * z); at(ctx, x, y, o.a || 0, sx, sy, () => { put(ctx, fl ? c : rimOf(c)); put(ctx, c, 0, 0, 1, fl); if (fl) return; put(ctx, blotFace(o.f || 'open')); if ((o.f || 'open') === 'open') pupils(ctx, B_EYES, 5, lookAt(e, env, x, y), 1, HOT); });
 }
+const blotPool = () => part('ub|pool', [-38, -34, 38, 34], (g) => { g.fillStyle = COL.blot.ink; g.beginPath(); for (let i = 0; i <= 60; i++) { const a = i / 60 * TAU, r = 30 * (1 + 0.07 * Math.sin(a * 5 + 1) + 0.05 * Math.sin(a * 9)); g.lineTo(Math.cos(a) * r, Math.sin(a) * r * 0.9); } g.fill(); fillEll(g, -10, -14, 9, 2.6, 'rgba(255,255,255,0.3)', -0.3); }, 2);
+function blotInk(ctx, e, tell) {
+  if (e.pool && ['small', 'hidden', 'rise'].includes(e.state)) { const k = (e.pool.r || 30) / 30; if (tell) ctx.globalAlpha = 0.34; put(ctx, rimOf(blotPool()), e.pool.x, e.pool.y, k); if (!tell) put(ctx, blotPool(), e.pool.x, e.pool.y, k); else { ctx.globalAlpha = 0.8; put(ctx, blotPool(), e.pool.x, e.pool.y, k); } ctx.globalAlpha = 1; }
+}
 function blotAll(ctx, e, env, tell) {
   const s = stateOf(e, BLOT_STATES), z = (e.r || (s === 'small' ? 10 : B)) / B, t = e.t || 0, m = env.motion, d = { x: 0, y: 0 };
   if (s === 'defeated') { if (!tell) { const k = m ? 1 - Math.exp(-t * 9) : 1; at(ctx, e.x, e.y + 4 * z, 0, z * (0.7 + 0.35 * k), z * (0.7 + 0.35 * k), () => { put(ctx, e.flash ? blotSplat() : rimOf(blotSplat())); put(ctx, blotSplat(), 0, 0, 1, !!e.flash); if (!e.flash) at(ctx, 0, 2, 0, 0.9, 0.7, () => put(ctx, blotFace('dead'))); }); } return; }
@@ -355,12 +370,12 @@ function blotAll(ctx, e, env, tell) {
   const y = m && s === 'small' ? -Math.abs(Math.sin((env.time + (e.seed || 0)) * 6)) * 7 : m ? Math.sin((env.time + (e.seed || 0)) * 2.4) * 1.5 : 0; d.y = y * z;
   blotOne(ctx, e.x, e.y + d.y, z, e, env, s === 'hit' ? { f: 'wince', sx: 1.16, sy: 0.84, a: 0.1 } : {}, tell);
 }
-/** 'split': the big one is gone at k = 1, put three 'small' ones at blotSplitAt(e, 0..2). 'hidden': nothing but the eyes, drawn over the dark. 'rise' = about to come out. */
-export function drawBlot(ctx, e, env) { blotAll(ctx, e, env, false); }
+/** 'split': the big one is gone at k = 1, put three 'small' ones at blotSplitAt(e, 0..2). e.pool { x, y, r (30) } = the dark ink it hides in. 'hidden': only the eyes show, over the dark. 'rise' = about to come out. */
+export function drawBlot(ctx, e, env) { blotInk(ctx, e, false); blotAll(ctx, e, env, false); }
 const hidEyes = () => part('ub|hid', [-13, -8, 13, 8], (g) => { for (const x of [-5.6, 5.6]) { fillEll(g, x, 0, 5.4, 5, COL.blot.ink); fillEll(g, x, 0, 4, 3.7, '#fff'); g.fillStyle = COL.blot.ink; g.beginPath(); g.moveTo(x - 6, -6); g.lineTo(x + 6, -6); g.lineTo(x + (x < 0 ? 6 : -6), -1.4); g.lineTo(x + (x < 0 ? -6 : 6), -3.6); g.fill(); } });
 export function drawBlotTell(ctx, e, env) {
   const s = stateOf(e, BLOT_STATES), z = (e.r || B) / B, t = e.t || 0, m = env.motion;
-  if (s === 'hidden') { const T = env.time + (e.seed || 0) * 1.7, wink = m && T % 2.7 < 0.13 ? 0.12 : 1, k = Math.max(1, z * 1.4); at(ctx, e.x, e.y, 0, k, k * wink, () => { put(ctx, hidEyes()); pupils(ctx, [[-5.6, 0.4], [5.6, 0.4]], 3.8, lookAt(e, env), 1, HOT); }); return; }
+  blotInk(ctx, e, true); if (s === 'hidden') { const T = env.time + (e.seed || 0) * 1.7, wink = m && T % 2.7 < 0.13 ? 0.12 : 1, k = Math.max(1, z * 1.4); at(ctx, e.x, e.y, 0, k, k * wink, () => { put(ctx, hidEyes()); pupils(ctx, [[-5.6, 0.4], [5.6, 0.4]], 3.8, lookAt(e, env), 1, HOT); }); return; }
   if (s === 'rise') { const q = progress(e, 0.6); ringArea(ctx, e.x, e.y + 6 * z, 24 * z, q); }
   if (!e.flash) blotAll(ctx, e, env, true); if (s === 'rise') warnMark(ctx, e.x, e.y - 34 * z, env, t, z);
 }
@@ -470,7 +485,7 @@ export function drawDraftTell(ctx, e, env) {
 // ======================================================================
 export const GHOST_STATES = ['idle', 'write', 'alive', 'warnStrike', 'strike', 'warnErase', 'erase', 'rewrite', 'borrow', 'hit', 'open', 'defeated', 'reveal'];
 /** The three words it knows, and what each one does. Any other word just swells and shakes where it was written. */
-export const GHOST_WORDS = { FALL: 'fall', SPIN: 'spin', RUN: 'run' };
+export const GHOST_WORDS = { RAIN: 'rain', WALL: 'wall', SPIN: 'spin' };
 export const BORROWED = ['inkmaw', 'clock'];
 const G0 = COL.ghost, GU = 28, FACE_Y = -39, GROUND = 62, NIB = 25, WZ = 1.45, WGAP = 34;   // figure units: the owner's drawing, hitbox middle at (0, -10)
 const GDUR = { write: 1.8, alive: 1.4, warnStrike: 1, strike: 0.45, warnErase: 1.2, erase: 1.2, rewrite: 1.8, borrow: 2.6, defeated: 2.4, reveal: 3.4 };
@@ -505,45 +520,46 @@ const facePage = (m, ph) => part(`ug|face|${m}|${ph}`, [-27, -30, 27, 30], (g) =
 const glint = (n) => spr(`ug|glint|${n}`, 4, (g) => fillEll(g, 0, 0, n > 2 ? 2.5 : 1.9, n > 2 ? 2.9 : 2.3, n > 2 ? '#ff4d5e' : G0.quill));
 const puddle = () => part('ug|puddle', [-74, -24, 74, 26], (g) => { g.fillStyle = G0.ink; g.beginPath(); for (let i = 0; i <= 70; i++) { const a = i / 70 * TAU, r = 1 + 0.12 * Math.sin(a * 6) + 0.07 * Math.sin(a * 11 + 1); g.lineTo(Math.cos(a) * 58 * r, Math.sin(a) * 16 * r); } g.fill(); fillEll(g, -22, -6, 14, 2.6, 'rgba(255,255,255,0.4)', -0.06); fillEll(g, 64, 6, 5, 2.6, G0.ink); fillEll(g, -66, -5, 4, 2.2, G0.ink); }, 2);
 // ---------------------------------------------------------------- its words
-const wordOf = (e) => String(e.word || 'FALL').toUpperCase().slice(0, 7), atOf = (e) => e.at || { x: e.x - 3.8 * (e.r || 50), y: e.y + 1.2 * (e.r || 50) };
+const wordOf = (e) => String(e.word || (GHOST_WORDS[e.cast] ? e.cast : 'RAIN')).toUpperCase().slice(0, 7), kindOf = (e) => GHOST_WORDS[wordOf(e)], atOf = (e) => e.at || { x: e.x, y: e.y + 95 };
 const NOG = { beginPath() {}, moveTo() {}, lineTo() {}, stroke() {} };
-const runLine = (e) => { const A = e.from || atOf(e); return { A, B: e.to || { x: A.x + 420, y: A.y } }; };
-/** Where every letter of its word is: [{ x, y, z: height, a, ch, r, gone, live }]. Hit-test these (at y - z) in 'write' and 'alive'. e.gone = [true, ...] for letters shot away. */
+const rainOf = (e) => e.targets || [0, 1, 2, 3, 4].map((i) => ({ x: e.x - 140 + i * 70, y: e.y + 210 + (i % 2) * 44 })), rowOf = (e) => ({ y: atOf(e).y, dir: 1, gap: 110, gapAt: e.x + 60, spacing: 24, x0: e.from?.x ?? e.x - 235, x1: e.to?.x ?? e.x + 235, ...e.row }), spinOf = (e) => ({ safe: Math.PI / 2, half: 0.6, ...e.spin });
+const spinQ = (e) => clamp01(e.t === undefined ? (e.k ?? 0) / 0.28 : e.t / (e.warn ?? 1));   // SPIN warns for its first second, then the letters fly
+/** Where every letter of its word is: [{ x, y, z: height, a, ch, r, gone }]. 'write': hit-test these, e.gone = [true, ...] for letters shot away. 'alive': pictures only, they show what is coming. */
 export function ghostLettersAt(e, env = { time: 0, motion: false }) {
-  const s = stateOf(e, GHOST_STATES), w = wordOf(e), n = w.length, kind = GHOST_WORDS[w], c = atOf(e), q = progress(e, GDUR[s] || 1), out = []; if (s !== 'write' && s !== 'alive') return out;
-  for (let i = 0; i < n; i++) {
-    const o = { x: c.x + (i - (n - 1) / 2) * WGAP, y: c.y, z: 0, a: 0, ch: w[i], r: 17, gone: !!e.gone?.[i], live: s === 'alive', written: s === 'write' ? clamp01(q * (n + 0.4) - i) : 1 };
-    if (s === 'alive') {
-      if (kind === 'fall') { const p = e.targets?.[i] || { x: o.x, y: o.y + 90 }, t0 = 0.12 * i, up = ease(clamp01((q - t0 * 0.6) / 0.28)), dn = clamp01((q - 0.36 - t0) / 0.16); o.x = mix(o.x, p.x, up); o.y = mix(o.y, p.y, up); o.z = 130 * up * (1 - dn * dn); o.a = dn >= 1 ? (i % 2 ? 0.14 : -0.14) : 0; o.hit = dn >= 1; o.target = p; }
-      if (kind === 'spin') { const R = (e.range ?? 90) * ease(clamp01(q * 5)), a = (e.spin ?? q * TAU * 2) + i / n * TAU; o.x = c.x + Math.cos(a) * R; o.y = c.y + Math.sin(a) * R; o.a = 0; }
-      if (kind === 'run') { const { A, B } = runLine(e), l = Math.hypot(B.x - A.x, B.y - A.y) || 1, u = ease(q) * l + ((B.x >= A.x ? i - (n - 1) : -i)) * WGAP * (B.x >= A.x ? 1 : 1) * Math.min(1, q * 6), k = u / l; o.x = A.x + (B.x - A.x) * k; o.y = A.y + (B.y - A.y) * k; o.z = env.motion ? Math.abs(Math.sin(env.time * 15 + i * 1.2)) * 7 : 3; o.a = 0.12 * Math.sign(B.x - A.x); if (q < 0.1) { o.x = mix(c.x + (i - (n - 1) / 2) * WGAP, o.x, q / 0.1); o.y = mix(c.y, o.y, q / 0.1); } }
-      if (!kind) { o.z = env.motion ? Math.max(0, Math.sin((e.t || 0) * 9 - i * 0.8)) * 7 : 3; }
-    }
-    out.push(o);
-  }
+  const s = stateOf(e, GHOST_STATES), w = wordOf(e), n = w.length, kind = kindOf(e), c = atOf(e), q = progress(e, GDUR[s] || 1), out = [], add = (x, y, i, o) => out.push({ x, y, z: 0, a: 0, ch: w[i % n], r: 12, gone: false, live: s === 'alive', written: 1, ...o }), home = (i) => c.x + (i - (n - 1) / 2) * WGAP; if (s !== 'write' && s !== 'alive') return out;
+  if (s === 'write' || !kind) { for (let i = 0; i < n; i++) add(home(i), c.y, i, { gone: !!e.gone?.[i], written: s === 'write' ? clamp01(q * (n + 0.4) - i) : 1, z: s === 'alive' ? (env.motion ? Math.max(0, Math.sin((e.t || 0) * 9 - i * 0.8)) * 7 : 3) : 0 }); return out; }
+  if (kind === 'rain') rainOf(e).forEach((p, i) => { const up = ease(clamp01(q / 0.4)), dn = clamp01((q - 0.55) / 0.45); add(mix(home(i % n), p.x, up), mix(c.y, p.y, up), i, { z: 170 * up * (1 - dn * dn), a: (i % 2 ? 0.2 : -0.2) * (1 - dn) }); });
+  if (kind === 'wall') { const R = rowOf(e); for (let x = R.x0 + R.spacing / 2, i = 0; x < R.x1; x += R.spacing, i++) if (Math.abs(x - R.gapAt) >= R.gap / 2) add(x, R.y, i, { r: 9 }); }
+  if (kind === 'spin') { const S = spinOf(e), R = (e.range ?? 90) * ease(clamp01(q * 6)), T = env.motion ? (e.t || 0) * 0.32 : 0; for (let i = 0; i < n; i++) { const a = S.safe + S.half + 0.2 + ((i / n + T) % 1) * (TAU - 2 * S.half - 0.4); add(e.x + Math.cos(a) * R, e.y + Math.sin(a) * R, i); } }
   return out;
 }
+/** The wall in pieces of 8 or 4 letters, 24 px apart: one sprite each. */
+const brick = (n) => part(`ug|brick|${n}`, [-14, -16, n * 24 - 10, 16], (g) => { for (let i = 0; i < n; i++) at(g, i * 24, 0, 0, 0.86, 0.86, () => put(g, letterSpr('WALL'[i % 4], 'word'))); }, 2.5);
 function ghostWord(ctx, e, env, tell) {
-  const L = ghostLettersAt(e, env), s = stateOf(e, GHOST_STATES), kind = GHOST_WORDS[wordOf(e)], m = env.motion, t = e.t || 0;
+  const L = ghostLettersAt(e, env), s = stateOf(e, GHOST_STATES), kind = kindOf(e), m = env.motion, t = e.t || 0, q = progress(e, GDUR.alive);
+  if (s === 'alive' && kind === 'wall') { if (!tell) return; const R = rowOf(e), j = m ? Math.sin(t * 46) * 1.4 * q : 0, up = ease(clamp01(q * 4)); for (let i = 0; i < L.length;) { const fits = (c) => R.spacing === 24 && L[i].ch === 'W' && L[i + c - 1] && L[i + c - 1].x - L[i].x < c * 24 - 23, c = fits(8) ? 8 : fits(4) ? 4 : 1; if (c > 1) at(ctx, L[i].x, R.y + j, 0, 1, up, () => put(ctx, brick(c))); else at(ctx, L[i].x, R.y + j, 0, 0.86, 0.86 * up, () => put(ctx, letterSpr(L[i].ch, 'word'))); i += c; } return; }
   for (const [i, o] of L.entries()) {
     if (o.gone || o.written <= 0) continue; if (!tell) { if (o.live) shadow(ctx, o.x, o.y + 18, 15 - o.z * 0.04, 5); continue; }   // the letters themselves shine: drawn once, over the dark
     const z = WZ * (o.live ? 1.06 : o.written < 1 ? 1 : 1 + (m ? 0.05 * Math.sin(t * 9 + i) : 0));
     at(ctx, o.x, o.y - o.z, o.a, z, z, () => {
       if (o.written < 1) { for (const [c, w] of [[INK, 9.4], ['#fff3ea', 7], [G0.quill, 4.6]]) writeGlyph(ctx, o.ch, c, w, o.written); return; }
-      if (o.live && kind === 'run') for (const u of [-1, 1]) { const f = m ? Math.sin(env.time * 24 + i + (u > 0 ? Math.PI : 0)) * 6 : u * 5; for (const [c, w] of [['#fff3ea', 7], [INK, 5.4], [G0.quill, 2.2]]) stroke(ctx, [[u * 4, 9], [u * 4 + f, 17], [u * 4 + f + 3, 17]], c, w); }
-      put(ctx, letterSpr(o.ch, 'word')); if (o.live) { put(ctx, typoFace('sly'), 0, 0, 0.9); pupils(ctx, T_EYES.map(([x, y]) => [x * 0.9, y * 0.9]), 3.4, lookAt(e, env, o.x, o.y), 1, HOT); }
+      put(ctx, letterSpr(o.ch, 'word')); if (o.live && L.length < 8) { put(ctx, typoFace('sly'), 0, 0, 0.9); if (L.length < 7) pupils(ctx, T_EYES.map(([x, y]) => [x * 0.9, y * 0.9]), 3.4, lookAt(e, env, o.x, o.y), 1, HOT); }
     });
-    if (tell && o.hit && (!m || (progress(e, GDUR.alive) - 0.52 - 0.12 * i) < 0.2)) for (const a of [0.3, Math.PI - 0.3]) arcs(ctx, o.x, o.y + 6, 30, a, 0.45, SIGN.dust, 2.8);
   }
-  if (tell && s === 'alive' && kind === 'spin') { const c = atOf(e), a0 = Math.atan2(L[0].y - c.y, L[0].x - c.x), R = Math.hypot(L[0].x - c.x, L[0].y - c.y); ctx.globalAlpha = 0.75; for (let i = 0; i < L.length; i++) if (!L[i].gone) { ctx.strokeStyle = SIGN.danger; ctx.lineWidth = 4; ctx.beginPath(); const a = a0 + i / L.length * TAU; ctx.arc(c.x, c.y, Math.max(1, R), a - 1, a - 0.34); ctx.stroke(); } ctx.globalAlpha = 1; }
 }
-/** What the word will do, drawn while it is being written: it is complete exactly when the last letter is. */
-function wordWarn(ctx, e, env, q, live) {
-  const kind = GHOST_WORDS[wordOf(e)], c = atOf(e), L = live ? ghostLettersAt(e, env) : null, n = wordOf(e).length; if (live) ctx.globalAlpha = 0.5;
-  if (kind === 'fall') for (let i = 0; i < n; i++) { const p = e.targets?.[i] || { x: c.x + (i - (n - 1) / 2) * WGAP, y: c.y + 90 }; if (e.gone?.[i] || (L && L[i].hit)) continue; ringArea(ctx, p.x, p.y, p.r || 26, live ? 1 : q); }
-  if (kind === 'spin') ringArea(ctx, c.x, c.y, (e.range ?? 90) + 17, live ? 0 : q);
-  if (kind === 'run') { const { A, B } = runLine(e), a = Math.atan2(B.y - A.y, B.x - A.x), D = Math.hypot(B.x - A.x, B.y - A.y); lane(ctx, A.x, A.y, a, D, e.width ?? 20, live ? 0 : q); if (!live) chevs(ctx, A.x, A.y, a, 90, D - 20, 60, 1); } ctx.globalAlpha = 1;
+/** Blue pencil = safe, as on the floor: the gap in the wall, the quiet wedge of the spin. */
+const blue = (ctx, ...lines) => { for (const [c, w] of [[INK, 7], [FLOOR.edge, 3.4]]) for (const l of lines) stroke(ctx, l, c, w); };
+/** 'alive' = the word is coming: what it will hit, filling up until it does. */
+function wordWarn(ctx, e, env, q, front) {   // front = over the figure: the wall crosses him, and the way out must never hide behind him
+  const kind = kindOf(e);
+  if (kind === 'rain' && !front) for (const p of rainOf(e)) ringArea(ctx, p.x, p.y, p.r || 32, q);
+  if (kind === 'wall' && front) { const R = rowOf(e), d = R.dir < 0 ? -1 : 1, g = R.gap / 2; for (const [a, b] of [[R.x0, R.gapAt - g - 6], [R.gapAt + g + 6, R.x1]]) if (b - a > 20) lane(ctx, a, R.y, 0, b - a, (e.width || 9) + 6, q); for (let i = 0; i < 4; i++) { const x = R.x0 + (R.x1 - R.x0) * (i + 0.5) / 4; if (Math.abs(x - R.gapAt) > g + 14) at(ctx, x, R.y + d * (34 + (env.motion ? ((e.t || 0) * 40) % 14 : 6)), d * Math.PI / 2, 1, 1, () => put(ctx, chev())); }
+    blue(ctx, ...[-1, 1].map((u) => [[R.gapAt + u * (g - 14), R.y - d * 16], [R.gapAt + u * (g - 4), R.y - d * 16], [R.gapAt + u * (g - 4), R.y + d * 58], [R.gapAt + u * (g - 14), R.y + d * 58]])); }
+  if (kind === 'spin') { const S = spinOf(e), k = spinQ(e), R = (e.range ?? 90) + 62; if (!front) { ctx.globalAlpha = k < 1 ? 1 : 0.5; at(ctx, e.x, e.y, 0, 1, 1, () => area(ctx, (u) => { ctx.moveTo(0, 0); ctx.arc(0, 0, R * u, S.safe + S.half, S.safe - S.half + TAU); ctx.closePath(); }, k < 1 ? k : 0)); ctx.globalAlpha = 1; return; } const p = (a, r) => [e.x + Math.cos(a) * r, e.y + Math.sin(a) * r]; blue(ctx, ...[-1, 1].map((u) => [p(S.safe + u * (S.half - 0.05), 70), p(S.safe + u * (S.half - 0.05), R + 40), p(S.safe + u * (S.half - 0.17), R + 40)])); }
 }
+/** A page from its words: a flying letter. q = { x, y, ch, a, r (9) }. The Tell goes after the lights. */
+export function drawLetterPage(ctx, q, env) { const z = (q.r || 9) / 9 * 0.86; at(ctx, q.x, q.y, q.a || 0, z, z, () => put(ctx, letterSpr(q.ch || 'A', 'word'))); }
+export function drawLetterPageTell(ctx, q, env) { drawLetterPage(ctx, q, env); }
 // ---------------------------------------------------------------- borrowed bosses: only an outline, in ink
 const lineArt = (g, path, w = 2.6, c = RIM) => { g.beginPath(); path(g); g.strokeStyle = c; g.lineWidth = w; g.stroke(); };
 const BORROW = {
@@ -553,13 +569,19 @@ const BORROW = {
 };
 const borrowSpr = (n) => part(`ug|borrow|${n}`, [-72, -76, 72, 72], BORROW[n]);
 const B_EYE = { inkmaw: [[-14, -10], [14, -10]], clock: [[-8, -33], [8, -33]] };
+/** 'clock' with e.sweep { x, y, len, bob, from, to } (screen angles): the clock hangs at (x, y), the whole lane is marked, and the bob swings along it from k = 0.55 to 0.85. */
+const sweepA = (S, q) => mix(S.from ?? S.a0, S.to ?? S.a1, ease(clamp01((q - 0.55) / 0.3)));
+function swingLane(ctx, S, q) {
+  const a0 = S.from ?? S.a0, a1 = S.to ?? S.a1, lo = Math.min(a0, a1), hi = Math.max(a0, a1), w = S.bob || 56, k = clamp01(q / 0.55), p = () => { ctx.beginPath(); ctx.arc(S.x, S.y, S.len + w, lo, hi); ctx.arc(S.x, S.y, Math.max(1, S.len - w), hi, lo, true); ctx.closePath(); }; ctx.globalAlpha = 0.3; p(); ctx.fillStyle = SIGN.danger; ctx.fill(); ctx.globalAlpha = 0.34; ctx.beginPath(); ctx.arc(S.x, S.y, S.len, lo, hi); ctx.lineCap = 'butt'; ctx.strokeStyle = SIGN.danger; ctx.lineWidth = Math.max(1, 2 * w * k); ctx.stroke(); ctx.globalAlpha = 1; p(); ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.stroke(); ctx.strokeStyle = SIGN.danger; ctx.lineWidth = 2.6; ctx.stroke();
+  for (const u of [0.25, 0.5, 0.75]) { const a = mix(a0, a1, u); at(ctx, S.x + Math.cos(a) * S.len, S.y + Math.sin(a) * S.len, a + (a1 > a0 ? 1 : -1) * Math.PI / 2, 1.2, 1.2, () => put(ctx, chev())); }
+}
 /** e.borrow, e.at (its middle), e.size (72 = half its height), e.target { x, y, r (60) } where its one blow lands, at k = 0.7. Drawn in k 0..0.4, washed out from 0.88. */
 function borrowed(ctx, e, env, tell) {
-  const n = BORROWED.includes(e.borrow) ? e.borrow : BORROWED[0], q = progress(e, GDUR.borrow), c = atOf(e), z = (e.size ?? 72) / 72, p = e.target || { x: c.x + 130, y: c.y + 90 }, m = env.motion, k = clamp01(q / 0.4), u = clamp01((q - 0.45) / 0.25), out = clamp01((q - 0.88) / 0.12), hitT = ease(u) ** 2; if (tell && q < 0.72) { ringArea(ctx, p.x, p.y, p.r || 60, clamp01(q / 0.7)); }
+  const n = BORROWED.includes(e.borrow) ? e.borrow : BORROWED[0], q = progress(e, GDUR.borrow), c = e.at || { x: e.x - 190, y: e.y + 60 }, z = (e.size ?? 72) / 72, p = e.target || { x: c.x + 130, y: c.y + 90 }, m = env.motion, k = clamp01(q / 0.4), u = clamp01((q - 0.45) / 0.25), out = clamp01((q - 0.88) / 0.12), hitT = ease(u) ** 2; const S = n === 'clock' && e.sweep; if (tell) { if (S) { if (q < 0.86) swingLane(ctx, S, q); } else if (q < 0.72) ringArea(ctx, p.x, p.y, p.r || 60, clamp01(q / 0.7)); }
   ctx.globalAlpha = 1 - out; if (!tell) shadow(ctx, c.x, c.y + 62 * z, 50 * z * k, 11 * z);
   ctx.save(); ctx.beginPath(); ctx.rect(c.x - 90 * z, c.y - 90 * z, 180 * z, (14 + 166 * k) * z); ctx.clip(); put(ctx, borrowSpr(n), c.x, c.y, z); if (k > 0.5) for (const [x, y] of B_EYE[n]) at(ctx, c.x + x * z, c.y + y * z, 0, z, z, () => { fillEll(ctx, 0, 0, 7, 8, '#fff'); put(ctx, pupilSprite(6, HOT), Math.cos(lookAt(e, env, c.x, c.y)) * 2, Math.sin(lookAt(e, env, c.x, c.y)) * 2); }); ctx.restore();
-  if (q > 0.36) { const g = clamp01((q - 0.36) / 0.09); let pts; if (n === 'inkmaw') { const hi = { x: c.x + (p.x - c.x) * 0.35, y: Math.min(c.y, p.y) - 110 * z }, tip = { x: mix(hi.x, p.x, hitT), y: mix(hi.y, p.y, hitT) }; pts = quad([c.x + Math.sign(p.x - c.x || 1) * 26 * z, c.y + 8 * z], [mix(c.x, hi.x, 0.7), hi.y - 20 * z], [mix(c.x, tip.x, g), mix(c.y, tip.y, g)], 14); } else { const a0 = Math.atan2(p.x - c.x, Math.max(20, p.y - c.y)), l = Math.hypot(p.x - c.x, p.y - c.y) * (0.4 + 0.6 * g), a = mix(a0 - 1.5 * Math.sign(a0 || 1), a0, hitT); pts = [[c.x, c.y], [c.x + Math.sin(a) * l, c.y + Math.cos(a) * l]]; }
-    const w = n === 'inkmaw' ? 17 * z : 5 * z, E = pts.at(-1); for (const pass of ['rim', 'body']) { limbLive(ctx, pts, w, pass); if (n === 'clock') fillEll(ctx, E[0], E[1], (pass === 'rim' ? 21 : 18.6) * z, (pass === 'rim' ? 21 : 18.6) * z, pass === 'rim' ? RIM : G0.ink); } if (n === 'inkmaw') for (let i = 6; i < 14; i += 2) fillEll(ctx, pts[i][0], pts[i][1], 2.6 * z, 2.6 * z, RIM); else fillEll(ctx, E[0], E[1], 8 * z, 8 * z, HOT); if (tell && u >= 1 && q < 0.86) for (const a of [0.4, Math.PI - 0.4]) arcs(ctx, p.x, p.y, (p.r || 60) * (m ? 0.6 + (q - 0.7) * 2.6 : 0.9), a, 0.5, SIGN.dust, 3.4); }
+  if (q > 0.36) { const g = clamp01((q - 0.36) / 0.09); let pts; if (n === 'inkmaw') { const hi = { x: c.x + (p.x - c.x) * 0.35, y: Math.min(c.y, p.y) - 110 * z }, tip = { x: mix(hi.x, p.x, hitT), y: mix(hi.y, p.y, hitT) }; pts = quad([c.x + Math.sign(p.x - c.x || 1) * 26 * z, c.y + 8 * z], [mix(c.x, hi.x, 0.7), hi.y - 20 * z], [mix(c.x, tip.x, g), mix(c.y, tip.y, g)], 14); } else if (S) { const a = Number.isFinite(e.bobA) ? e.bobA : sweepA(S, q), l = S.len * (0.25 + 0.75 * g); pts = [[c.x, c.y], [S.x + Math.cos(a) * l, S.y + Math.sin(a) * l]]; } else { const a0 = Math.atan2(p.x - c.x, Math.max(20, p.y - c.y)), l = Math.hypot(p.x - c.x, p.y - c.y) * (0.4 + 0.6 * g), a = mix(a0 - 1.5 * Math.sign(a0 || 1), a0, hitT); pts = [[c.x, c.y], [c.x + Math.sin(a) * l, c.y + Math.cos(a) * l]]; }
+    const w = n === 'inkmaw' ? 17 * z : 5 * z, E = pts.at(-1), bob = S ? (S.bob || 56) : 18.6 * z; for (const pass of ['rim', 'body']) { limbLive(ctx, pts, w, pass); if (n === 'clock') fillEll(ctx, E[0], E[1], bob + (pass === 'rim' ? 2.4 : 0), bob + (pass === 'rim' ? 2.4 : 0), pass === 'rim' ? RIM : G0.ink); } if (n === 'inkmaw') for (let i = 6; i < 14; i += 2) fillEll(ctx, pts[i][0], pts[i][1], 2.6 * z, 2.6 * z, RIM); else fillEll(ctx, E[0], E[1], bob * 0.42, bob * 0.42, HOT); if (tell && !S && u >= 1 && q < 0.86) for (const a of [0.4, Math.PI - 0.4]) arcs(ctx, p.x, p.y, (p.r || 60) * (m ? 0.6 + (q - 0.7) * 2.6 : 0.9), a, 0.5, SIGN.dust, 3.4); }
   ctx.globalAlpha = 1;
 }
 // ---------------------------------------------------------------- the figure
@@ -573,7 +595,7 @@ function ghostPose(e, env) {
   if (s === 'strike') { o.f = 'angry'; const { A, B } = lineOf(e), u = ease(q); o.qa = 0.5 * Math.sign(B.x - A.x || 1); o.hand = tip({ x: mix(A.x, B.x, u), y: mix(A.y, B.y, u) }, o.qa); o.lean = 0.05 * Math.sign(B.x - A.x || 1); o.y = 0; }
   if (s === 'warnErase' || s === 'erase') { o.f = 'angry'; o.tool = 'rubber'; o.y = 0; const c = erT(e), l = loc(c), u = s === 'erase' ? q : 0, R = (c.r || 80) / k; o.hand = s === 'erase' ? [l[0] + (m ? Math.sin(t * 17) : 0.4) * R * 0.6 * (0.4 + u * 0.6), l[1] - 6 + (m ? Math.cos(t * 5) : 0) * R * 0.3 * u] : [mix(-58, l[0], ease(q)), mix(12, l[1] - 26, ease(q)) - Math.sin(q * Math.PI) * 26]; }
   if (s === 'rewrite') { o.f = 'none'; const u = clamp01(q * 1.05); o.sx = 1 - 0.1 * Math.sin(u * Math.PI); o.sy = 1 + 0.07 * Math.sin(u * Math.PI); o.fsx = Math.max(0.04, Math.abs(1 - u * 2)); o.ph = u < 0.5 ? Math.max(1, ph - 1) : ph; o.f = u < 0.42 ? 'dead' : u < 0.6 ? 'none' : u < 0.8 ? 'calm' : 'angry'; o.hand = [mix(-44, 14, Math.sin(u * Math.PI)), -20]; o.hand2 = [48, -8]; o.qa = 0.5; }
-  if (s === 'borrow') { o.f = q < 0.4 ? 'write' : 'angry'; const p = atOf(e), u = q < 0.4 ? q / 0.4 : 1; o.qa = 0.3; o.y = 0; if (q < 0.4) o.hand = tip({ x: p.x + (m ? Math.sin(t * 19) : 0) * 40, y: p.y + (-60 + 120 * u) }, o.qa); else { o.hand = [-52, -36]; o.hand2 = [52, -38]; } }
+  if (s === 'borrow') { o.f = q < 0.4 ? 'write' : 'angry'; const p = e.at || { x: e.x - 190, y: e.y + 60 }, u = q < 0.4 ? q / 0.4 : 1; o.qa = 0.3; o.y = 0; if (q < 0.4) o.hand = tip({ x: p.x + (m ? Math.sin(t * 19) : 0) * 40, y: p.y + (-60 + 120 * u) }, o.qa); else { o.hand = [-52, -36]; o.hand2 = [52, -38]; } }
   if (s === 'hit') { o.f = 'wince'; o.lean = 0.07; o.y = 2; o.hand = [-54, -14]; o.qa = -0.3; o.fa = 0.12; }
   if (s === 'open') { o.f = 'daze'; o.tool = null; o.sy = 0.84; o.sx = 1.06; o.y = 0; o.hand = [-52, 44]; o.hand2 = [54, 46]; o.lean = m ? Math.sin(t * 2.2) * 0.04 : -0.03; o.fa = 0.2 + (m ? Math.sin(t * 2.2 + 1) * 0.07 : 0); o.fx = 3; o.fy = 7; }
   return o;
@@ -609,13 +631,13 @@ function ghostEnd(ctx, e, env, tell) {   // the ink runs out of it, the page flo
 export function drawGhostwriter(ctx, e, env) {
   const s = stateOf(e, GHOST_STATES); if (s === 'reveal') { reveal(ctx, e, env, false); return; } if (s === 'defeated') { ghostEnd(ctx, e, env, false); return; }
   const o = ghostPose(e, env), k = o.k; shadow(ctx, e.x, e.y + (GROUND + 14) * k, 60 * k * o.sx, 12 * k); if (s === 'strike') { const { A, B } = lineOf(e); crossedOut(ctx, A, B, e.width ?? 22, ease(o.q)); } if (s === 'erase') rubbing(ctx, erT(e), o.q, env, false);
-  if (s === 'borrow') borrowed(ctx, e, env, false); ghostWord(ctx, e, env, false); if (s === 'open') at(ctx, e.x - 78 * k, e.y + (10 + GROUND + 4) * k, -1.4, k, k, () => put(ctx, quill())); ghostFig(ctx, e, o, () => ghostBody(ctx, e, env, o, !!e.flash, 1));
+  const over = s === 'borrow' && e.borrow === 'clock' && e.sweep; if (s === 'borrow' && !over) borrowed(ctx, e, env, false); ghostWord(ctx, e, env, false); if (s === 'open') at(ctx, e.x - 78 * k, e.y + (10 + GROUND + 4) * k, -1.4, k, k, () => put(ctx, quill())); ghostFig(ctx, e, o, () => ghostBody(ctx, e, env, o, !!e.flash, 1)); if (over) borrowed(ctx, e, env, false);   // the clock hangs where he stands: it goes in front of him
 }
 export function drawGhostwriterTell(ctx, e, env) {
   const s = stateOf(e, GHOST_STATES), t = e.t || 0, m = env.motion; if (s === 'reveal') { reveal(ctx, e, env, true); return; } if (s === 'defeated') { ghostEnd(ctx, e, env, true); return; } const o = ghostPose(e, env), k = o.k, q = o.q;
-  if (s === 'write' || s === 'alive') wordWarn(ctx, e, env, q, s === 'alive'); if (s === 'warnStrike') { const { A, B } = lineOf(e); strikeWarn(ctx, A, B, e.width ?? 22, q, env); } if (s === 'strike') { const { A, B } = lineOf(e); crossedOut(ctx, A, B, e.width ?? 22, ease(q)); }
-  if (s === 'warnErase') { const c = erT(e); ringArea(ctx, c.x, c.y, c.r || 80, q); } if (s === 'erase') { const c = erT(e); ringArea(ctx, c.x, c.y, c.r || 80, 0); rubbing(ctx, c, q, env, true); } if (s === 'borrow') borrowed(ctx, e, env, true);
-  if (!e.flash) { if (s === 'open') { ctx.globalAlpha = 0.7; at(ctx, e.x - 78 * k, e.y + (10 + GROUND + 4) * k, -1.4, k, k, () => put(ctx, quill())); ctx.globalAlpha = 1; } ghostFig(ctx, e, o, () => ghostBody(ctx, e, env, o, false, s === 'open' ? 1 : 0.82)); } ghostWord(ctx, e, env, true);
+  if (s === 'alive') wordWarn(ctx, e, env, q); const over = s === 'borrow' && e.borrow === 'clock' && e.sweep; if (s === 'warnStrike') { const { A, B } = lineOf(e); strikeWarn(ctx, A, B, e.width ?? 22, q, env); } if (s === 'strike') { const { A, B } = lineOf(e); crossedOut(ctx, A, B, e.width ?? 22, ease(q)); }
+  if (s === 'warnErase') { const c = erT(e); ringArea(ctx, c.x, c.y, c.r || 80, q); } if (s === 'erase') { const c = erT(e); ringArea(ctx, c.x, c.y, c.r || 80, 0); rubbing(ctx, c, q, env, true); } if (s === 'borrow' && !over) borrowed(ctx, e, env, true);
+  if (!e.flash) { if (s === 'open') { ctx.globalAlpha = 0.7; at(ctx, e.x - 78 * k, e.y + (10 + GROUND + 4) * k, -1.4, k, k, () => put(ctx, quill())); ctx.globalAlpha = 1; } ghostFig(ctx, e, o, () => ghostBody(ctx, e, env, o, false, s === 'open' ? 1 : 0.82)); } if (over) borrowed(ctx, e, env, true); if (s === 'alive') wordWarn(ctx, e, env, q, true); ghostWord(ctx, e, env, true);
   if (s === 'rewrite') { const W = 'REWRITE'; for (let i = 0; i < W.length; i++) { const a = (m ? t * 2.4 : 0.4) + i / W.length * TAU; at(ctx, e.x + Math.cos(a) * 62 * k, e.y + Math.sin(a) * 24 * k, Math.sin(a) * 0.2, 1.1, 1.1, () => put(ctx, letterSpr(W[i], 'ink'))); } }
   if (s === 'write' && q < 1) { const n = [e.x + o.hand[0] * k - Math.sin(o.qa) * NIB * k, e.y + (10 + o.y + o.hand[1]) * k + Math.cos(o.qa) * NIB * k]; for (const r of [9, 16]) arcs(ctx, n[0], n[1], r, Math.PI * 0.6, 0.45, SIGN.dust, 2); }   // the scratch of the pen, seen
   if (s === 'warnStrike' || s === 'warnErase') warnMark(ctx, e.x + 44 * k, e.y - 74 * k, env, t, 1.5);
