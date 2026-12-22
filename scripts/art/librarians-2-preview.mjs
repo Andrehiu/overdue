@@ -128,8 +128,8 @@ function runScenes(scenes) {
 
 // ---------------------------------------------------------------- page 1: three looks each
 const DIRS = {
-  archivist: [['A', 'archivist', 'The Night Reader', 'Moss coat, a long soft hood with a tassel, very big round glasses. Trap: a book with paper teeth.'], ['B', 'archB', 'The Night Moth', 'A pale dust coat that opens like wings, with feathery brows.'], ['C', 'archC', 'The Walking Catalogue', 'A small figure under a tall chest of index-card drawers.']],
-  deputy: [['A', 'deputy', 'The Good Hat', 'White hat tipped back off the face, indigo waistcoat, scarf tails, and a book holstered on each hip.'], ['B', 'depB', 'The Hobby Horse', 'Teal hat, gallops on a stick horse.'], ['C', 'depC', 'The Poncho', 'A striped diamond under a round straw hat.']],
+  archivist: [['A', 'archivist', 'The Night Reader', 'Dark moss coat with a pale edge, a long pale hood with a tassel, very big round glasses. Trap: a book with paper teeth and spiked corners.'], ['B', 'archB', 'The Night Moth', 'A pale dust coat that opens like wings, with feathery brows.'], ['C', 'archC', 'The Walking Catalogue', 'A small figure under a tall chest of index-card drawers.']],
+  deputy: [['A', 'deputy', 'The Good Hat', 'White hat tipped back off the face, indigo waistcoat, a short scarf end on one side, and a book holstered on each hip.'], ['B', 'depB', 'The Hobby Horse', 'Teal hat, gallops on a stick horse.'], ['C', 'depC', 'The Poncho', 'A striped diamond under a round straw hat.']],
 };
 const DEMO = { archivist: ['idle', 'run', 'lay', 'idle', 'shush', 'throw'], deputy: ['idle', 'run', 'call', 'stare', 'draw', 'throw'] };
 function looksPage(bg) {

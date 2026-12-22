@@ -41,11 +41,11 @@ export const TRAP_STATES = ['lay', 'armed', 'burst', 'gone'], DUELIST_STATES = [
 export const TRAP_REACH = 70, LAY_RELEASE = 0.6, SMALL_SHOT = 0.36;
 /** Every colour the two of them use (test: none is an enemy hue). */
 export const COL = {
-  coat: '#86b04a', hood: '#a6cf62', tassel: '#fbf6dd', lens: '#d3fff3', archSkin: '#8a7663', slipper: '#d8e0c0', card: '#f7efd8', drawer: '#8c8a72', drawerIn: '#3b3c30',
+  coat: '#5f7a45', hood: '#cdd8a6', tassel: '#fbf6dd', lens: '#d3fff3', archSkin: '#8a7663', slipper: '#d8e0c0', card: '#f7efd8', drawer: '#8c8a72', drawerIn: '#3b3c30',
   vest: '#6f69e0', shirt: '#eef0f2', hat: '#fbf8ee', band: '#2bb3a3', scarf: '#4fd6c0', depSkin: '#e6d9c0', boot: '#4a4690', star: GOLD, rope: '#c9b98f', black: '#565266', edge: '#e4dfd2',
   mint: '#8ff0dc', sign: '#eafff9', deep: '#12544c', hollow: '#122a30',
 };
-const C = COL, RIM = 'rgba(243,230,200,0.9)', COFFEE = '#c69c6d', NONE = {};
+const C = COL, RIM = 'rgba(243,230,200,0.9)', EDGE = '#f1ecd2', COFFEE = '#c69c6d', NONE = {};
 
 // ---------------------------------------------------------------- helpers
 const clamp01 = (v) => Math.max(0, Math.min(1, v || 0));
@@ -96,11 +96,11 @@ const blueBook = (g, x, y, w, h, L) => {
 };
 const handOf = (skin) => (b, book) => part(`hand${skin}`, b, +book, 13, (g, L) => { if (book) { g.save(); g.translate(2.2, 0); g.rotate(0.15); blueBook(g, -1, -4.5, 8, 10, L); g.restore(); } tEll(g, 0, 0, 3.1, 3.1, skin, L); });
 
-// ---------------------------------------------------------------- the Archivist: moss coat, long soft hood with a tassel, very big round glasses, index cards on the hip
+// ---------------------------------------------------------------- the Archivist: dark moss coat with a pale edge, long pale hood with a tassel, very big round glasses, index cards on the hip
 const ARC = {
   foot: (b) => part('afoot', b, '', 7, (g, L) => tEll(g, 0, 0, 4, 2.6, C.slipper, L)),
   body: (b, coffee, studs) => part('abody', b, `${+coffee}${studs}`, 20, (g, L) => {
-    const col = coffee ? COFFEE : C.coat; fillEll(g, -1, 0, 13, 16.2, RIM);
+    const col = coffee ? COFFEE : C.coat; fillEll(g, -1, 0, 13.8, 17, EDGE);
     toon(g, (q) => { q.moveTo(6, -11.5); q.quadraticCurveTo(-3, -16, -9, -10.6); q.quadraticCurveTo(-8.4, -7.4, -11.8, -4.4); q.quadraticCurveTo(-10, 0, -11.8, 4.4); q.quadraticCurveTo(-8.4, 7.4, -9, 10.6); q.quadraticCurveTo(-3, 16, 6, 11.5); q.quadraticCurveTo(11.5, 0, 6, -11.5); q.closePath(); }, col, { cx: -1, cy: 0, rx: 10.6, ry: 13.4 }, L);
     for (let i = 0; i < studs; i++) fillEll(g, 1.6, 10.8 - i * 4, 1.4, 1.4, GOLD);
   }),
@@ -154,10 +154,10 @@ function drawArchivist(ctx, p, pose, studs, coffee, gs, s) {
   });
 }
 
-// ---------------------------------------------------------------- the Deputy: white hat tipped back off the face, indigo waistcoat, scarf tails, a book holstered on each hip
+// ---------------------------------------------------------------- the Deputy: white hat tipped back off the face, indigo waistcoat, one short scarf end, a book holstered on each hip
 const DEP = {
   foot: (b) => part('dfoot', b, '', 8, (g, L) => tPoly(g, [[-4, -2.4], [2, -2.8], [5.4, 0], [2, 2.8], [-4, 2.4]], C.boot, L, 3.6)),
-  scarf: (b) => part('dscarf', b, '', 19, (g, L) => { tPoly(g, [[2, -3.4], [-8, -4], [-16, -5.6], [-12, 0], [-16, 5.6], [-8, 4], [2, 3.4]], C.scarf, L, 3.8); stroke(g, [[-4, 0], [-10, 0]], dark(C.scarf, 0.35), 1.2); }),
+  scarf: (b) => part('dscarf', b, '', 14, (g, L) => { tPoly(g, [[3, -3], [-5, -3.4], [-10, -1], [-9, 3.4], [3, 3]], C.scarf, L, 3.8); stroke(g, [[-1, 0], [-6, 0.4]], dark(C.scarf, 0.35), 1.2); }),   // one short end, over the right shoulder
   body: (b, coffee) => part('dbody', b, +coffee, 20, (g, L) => {
     fillEll(g, 0, 0, 12.4, 16, RIM); tEll(g, 0, 0, 9.4, 13, coffee ? COFFEE : C.vest, L); toon(g, (q) => q.ellipse(6, 0, 3.6, 6.4, 0, 0, TAU), C.scarf, { cx: 6, cy: 0, rx: 3.6, ry: 6.4 }, L, 2.6);
   }),
@@ -174,13 +174,14 @@ const DEP = {
     tEll(g, 2, 0, 8.6, 8.4, C.depSkin, L); eyes(g, kind, 6.6, 4.1, 3.3); if (kind === 'out' || kind === 'hurt') return;
     if (kind === 'narrow') stroke(g, [[10.2, -1.6], [10.2, 1.6]], INK, 1.5); else { g.strokeStyle = INK; g.lineWidth = 1.5; g.beginPath(); g.arc(8.6, 0, 2.4, -0.8, 0.8); g.stroke(); }
   }),
-  hat: (b) => part('dhat', b, '', 22, (g, L) => {   // tipped back on the head, so from above you see it from the front: brim across, crown behind. Origin = the middle of the brim
-    toon(g, (q) => { q.moveTo(1, -8); q.bezierCurveTo(-8, -9.4, -13, -9, -13.4, -5); q.quadraticCurveTo(-13.6, -2, -10.6, 0); q.quadraticCurveTo(-13.6, 2, -13.4, 5); q.bezierCurveTo(-13, 9, -8, 9.4, 1, 8); q.closePath(); }, C.hat, { cx: -6, cy: 0, rx: 8, ry: 8.6 }, L);
-    stroke(g, [[-9.6, 0], [-6, 0]], dark(C.hat, 0.4), 1.8); g.fillStyle = C.band; g.fillRect(-4.6, -8.2, 3.4, 16.4); g.fillStyle = INK; g.fillRect(-5.4, -8.2, 1, 16.4);
-    toon(g, (q) => { q.moveTo(-6, -15.4); q.quadraticCurveTo(0.6, -8.4, -0.6, 0); q.quadraticCurveTo(0.6, 8.4, -6, 15.4); q.quadraticCurveTo(4.6, 11.4, 4.8, 0); q.quadraticCurveTo(4.6, -11.4, -6, -15.4); q.closePath(); }, C.hat, { cx: 0, cy: 0, rx: 5, ry: 15 }, L, 4);
+  hat: (b) => part('dhat', b, '', 22, (g, L) => {   // tipped back: one wide oval brim, one plain band across, and a tall crown behind it, pinched at the top. Origin = the middle of the brim
+    toon(g, (q) => { q.moveTo(5.6, 0); q.bezierCurveTo(5.6, -9, 1.6, -17, -3, -17); q.bezierCurveTo(-7.4, -17, -8.6, -9, -8.6, 0); q.bezierCurveTo(-8.6, 9, -7.4, 17, -3, 17); q.bezierCurveTo(1.6, 17, 5.6, 9, 5.6, 0); q.closePath(); }, C.hat, { cx: -1.4, cy: 0, rx: 7, ry: 17 }, L);
+    toon(g, (q) => { q.moveTo(0.6, -8.6); q.quadraticCurveTo(2.4, 0, 0.6, 8.6); q.bezierCurveTo(-6, 9, -12, 8.4, -14.6, 6); q.quadraticCurveTo(-15.8, 3, -11.8, 0); q.quadraticCurveTo(-15.8, -3, -14.6, -6); q.bezierCurveTo(-12, -8.4, -6, -9, 0.6, -8.6); q.closePath(); }, C.hat, { cx: -7, cy: 0, rx: 8, ry: 8.8 }, L, 3);
+    g.fillStyle = C.band; g.beginPath(); g.moveTo(0.4, -8); g.quadraticCurveTo(2, 0, 0.4, 8); g.lineTo(-3.4, 8.2); g.quadraticCurveTo(-1.8, 0, -3.4, -8.2); g.closePath(); g.fill();
+    tPoly(g, [[-11.4, 0], [-6.4, -2.2], [-5.4, 0], [-6.4, 2.2]], dark(C.hat, 0.3), undefined, 0.01);
   }),
 };
-const DEP_HEAD = 3, HAT_X = -3.4;
+const DEP_HEAD = 3, HAT_X = -4;
 function deputyHead(ctx, f, b, pose, act, down, bare) {
   ctx.save(); ctx.translate(DEP_HEAD, 0); const ht = down ? -0.5 : pose.headTurn; if (ht) ctx.rotate(ht);
   at(ctx, f(DEP.head(b, FACE[act] || 'open')), 0, 0); if (!bare) at(ctx, f(DEP.hat(b)), (act === 'stare' ? HAT_X + 1.6 : HAT_X) + pose.capX, pose.capY + (down ? 9 : 0)); ctx.restore();
@@ -193,7 +194,7 @@ function drawDeputy(ctx, p, pose, studs, coffee, gs, s) {
     if (act === 'dash') { at(ctx, speedLines(), -8, 0); if (!motion) ctx.scale(1.12, 0.92); }
     if (stare || draw) { const c = f(DEP.foot(b)); at(ctx, c, 6, -10); at(ctx, c, -7, 11); }   // feet planted wide
     if (down) { const c = f(DEP.foot(b)); at(ctx, c, -14, -6); at(ctx, c, -14, 7); }
-    turn(ctx, f(DEP.scarf(b)), (upright(act) ? 2 : -7) + pose.satX * 0.3, pose.satY * 0.3, motion && !down ? Math.sin(t * (pose.feetOn || act === 'dash' ? 12 : 3)) * 0.12 : 0.1);
+    turn(ctx, f(DEP.scarf(b)), (upright(act) ? 2 : -8) + pose.satX * 0.3, 9 + pose.satY * 0.3, -0.45 + (motion && !down ? Math.sin(t * (pose.feetOn || act === 'dash' ? 12 : 3)) * 0.12 : 0.1));
     at(ctx, f(DEP.hip(b, true, -1)), hipX, -15); at(ctx, f(DEP.hip(b, full, 1)), hipX, 15);
     if (up) { for (const q of [-1, 1]) turn(ctx, arm, 7, q * 12.6, q * 0.5); at(ctx, body, 0, 0); for (const q of [-1, 1]) at(ctx, hand, 12.6, q * 15); }
     else if (down) { turn(ctx, arm, 6, -13, -1); at(ctx, hand, 10, -17); at(ctx, body, 0, 0); turn(ctx, arm, 5, 13, 1); at(ctx, hand, 9, 17); }
@@ -288,15 +289,18 @@ export const ANCHORS = {
   deputy: { head: { x: 3, y: 0, r: 10 }, shoulders: [{ x: 2, y: -11.2 }, { x: 2, y: 11.2 }], hands: [{ x: 8.6, y: -11.6 }, { x: 9.6, y: 10.8 }], back: { x: -10, y: 0 }, keep: ['hat', 'hip books (-5, -18) and (-5, 18)'] },
 };
 
-// ---------------------------------------------------------------- the trap: an open book with paper teeth. Blue binding and mint = the player's; teeth = a trap, not a pickup
+// ---------------------------------------------------------------- the trap: an open book with paper teeth and spiked corners. Blue binding and mint = the player's; teeth = a trap, not a pickup
+/** Paper spikes past all four corners of an open trap: no book lying on the floor has that outline. */
+const spikes = (g) => { for (const x of [-1, 1]) for (const y of [-1, 1]) tPoly(g, [[x * 8, y * 10], [x * 18, y * 15.5], [x * 14, y * 4.5]], C.sign, undefined, 3); };
 const jaw = (shut) => flat(`jaw${+shut}`, 20, (g) => {
   if (shut) { tBox(g, -5, -10, 10, 20, 3, PLAYER.book); g.strokeStyle = C.card; g.lineWidth = 2; g.beginPath(); g.moveTo(0, -8); for (let i = 1; i <= 8; i++) g.lineTo(i % 2 ? 2 : -2, -8 + i * 2); g.stroke(); return; }
-  tBox(g, -14, -10.5, 28, 21, 5, PLAYER.book); g.fillStyle = C.hollow; g.beginPath(); g.roundRect(-11, -7.6, 22, 15.2, 3); g.fill();
+  spikes(g); tBox(g, -14, -10.5, 28, 21, 5, PLAYER.book); g.fillStyle = C.hollow; g.beginPath(); g.roundRect(-11, -7.6, 22, 15.2, 3); g.fill();
   for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const y = -5.1 + i * 5.1; g.fillStyle = C.card; g.beginPath(); g.moveTo(s * 11.6, y - 2.4); g.lineTo(s * (i === 1 ? 4.4 : 2), y); g.lineTo(s * 11.6, y + 2.4); g.fill(); }
   fillEll(g, 0, 0, 2.5, 2.5, C.mint);
 });
 /** Only what must read in the dark: the teeth and the centre, in light, on nothing. */
 const jawTop = () => flat('jawtop', 20, (g) => {
+  spikes(g);
   g.strokeStyle = INK; g.lineWidth = 3.6; g.beginPath(); g.roundRect(-14, -10.5, 28, 21, 5); g.stroke(); g.strokeStyle = C.mint; g.lineWidth = 1.7; g.stroke();
   for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const y = -5.1 + i * 5.1; g.fillStyle = C.sign; g.beginPath(); g.moveTo(s * 11.6, y - 2.4); g.lineTo(s * (i === 1 ? 4.4 : 2), y); g.lineTo(s * 11.6, y + 2.4); g.fill(); }
 });
@@ -384,7 +388,7 @@ function portraitArchivist(g) {
   for (const s of [-1, 1]) { fillEll(g, s * 10, -5, 11.4, 11.4, INK); fillEll(g, s * 10, -5, 8.8, 8.8, C.lens); fillEll(g, s * 9, -4, 4.2, 4.6, INK); fillEll(g, s * 9 - 1.4, -6, 1.6, 1.6, '#ffffff'); }
   g.strokeStyle = INK; g.lineWidth = 2.2; g.beginPath(); g.arc(-1, 7, 5, 0.3, 2.7); g.stroke();
   inked(g, [[7, 27], [5, 12]], C.archSkin, 4.6); tEll(g, 9, 30, 6, 5.6, C.archSkin);   // a finger to the lips
-  g.save(); g.translate(-27, 33); g.scale(1.05, 1.05); tBox(g, -14, -10.5, 28, 21, 5, PLAYER.book); g.fillStyle = C.hollow; g.beginPath(); g.roundRect(-11, -7.6, 22, 15.2, 3); g.fill(); for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const y = -5.1 + i * 5.1; g.fillStyle = C.card; g.beginPath(); g.moveTo(s * 11.6, y - 2.4); g.lineTo(s * (i === 1 ? 4.4 : 2), y); g.lineTo(s * 11.6, y + 2.4); g.fill(); } fillEll(g, 0, 0, 2.6, 2.6, C.mint); g.restore();
+  g.save(); g.translate(-27, 33); g.scale(1.05, 1.05); spikes(g); tBox(g, -14, -10.5, 28, 21, 5, PLAYER.book); g.fillStyle = C.hollow; g.beginPath(); g.roundRect(-11, -7.6, 22, 15.2, 3); g.fill(); for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const y = -5.1 + i * 5.1; g.fillStyle = C.card; g.beginPath(); g.moveTo(s * 11.6, y - 2.4); g.lineTo(s * (i === 1 ? 4.4 : 2), y); g.lineTo(s * 11.6, y + 2.4); g.fill(); } fillEll(g, 0, 0, 2.6, 2.6, C.mint); g.restore();
 }
 function portraitDeputy(g) {
   for (const q of [-1, 1]) portraitBook(g, q * 30, 36, q * 0.2);
