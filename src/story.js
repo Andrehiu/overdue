@@ -194,6 +194,12 @@ export function composeRoom(wing, room, rng, d = difficulty(wing, room), edRng =
   return { wave: pos, boss: false, spawns };
 }
 
+/** Noise reinforcements (v1.32.0): one group of about `cost`, themed like the room. The caller passes its own rng, so nothing else shifts. */
+export function composeExtra(wing, room, rng, d, cost) {
+  const def = WINGS[wing - 1];
+  return composeWave(curveRoom(room, wing), rng, { boss: false, budget: cost, weights: { ...def.weights, ...def.enemyTypes }, unlockShift: def.unlockShift || 0, eliteChance: d.eliteChance }).spawns;
+}
+
 /** Seed for a room's shelf layout: the same every time you play it, like a handmade level. */
 export const layoutSeed = (wing, room) => 7919 * wing + 104729 * room;
 

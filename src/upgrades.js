@@ -4,8 +4,8 @@
 //   perk    — normal, stackable up to `max`
 //   cursed  — a trade-off: a big upside with a real cost (max 1, rarer)
 //   combo   — a "Collected Works" card that unlocks once you own BOTH perks in `requires`
-//   master  — a "Masterwork": one per perk, unlocked by taking that perk to 3/3. Outsized power.
-// Unlocked combos and Masterworks ("specials") always take the first card slot until taken.
+//   master  — a "Masterwork": one per perk, granted the moment that perk reaches 3/3. Outsized power. Never offered as a card.
+// Unlocked combos always take the first card slot until taken.
 
 import { POP_RADIUS, POP_MULT } from './status.js';
 import { TRILOGY_SHARE } from './falloff.js';
@@ -91,7 +91,7 @@ export const UPGRADES = [
 
   // ---- cursed books: big upside, real cost ----
   cursed({ id: 'bannedbook', icon: '💀', short: 'Banned Book', name: 'Banned Book', kw: 'Cursed', desc: '+50% book damage, books pierce 1 enemy. Lose a third of your max hearts.', apply: (s, p) => { s.damage += 0.5; s.pierce += 1; s.maxHp = Math.max(1, s.maxHp - Math.max(1, Math.round(s.maxHp / 3))); if (p) p.hp = Math.min(p.hp, s.maxHp); } }),
-  cursed({ id: 'loudreader', icon: '📢', short: 'Loud Reader', name: 'Loud Reader', kw: 'Cursed', desc: 'SHHH! recharges 3× faster, is 50% bigger and stuns longer. Enemies move 15% faster.', apply: (s) => { s.shhhCd /= 3; s.shhhRadius *= 1.5; s.shhhStun *= 1.5; s.enemySpeedMult *= 1.15; } }),
+  cursed({ id: 'loudreader', icon: '📢', short: 'Loud Reader', name: 'Loud Reader', kw: 'Cursed', desc: 'SHHH! is ready 3× sooner (story: a third of the noise), is 50% bigger and stuns longer. Enemies move 15% faster.', apply: (s) => { s.shhhCd /= 3; s.shhhRadius *= 1.5; s.shhhStun *= 1.5; s.enemySpeedMult *= 1.15; } }),
   cursed({ id: 'lightsout', icon: '🕯️', short: 'Lights Out', name: 'Lights Out', kw: 'Cursed', desc: '+50% fines and score. Your lantern shrinks to half.', needsLights: true, apply: (s) => { s.scoreMult *= 1.5; s.fineMult *= 1.5; s.lanternScale *= 0.5; } }),
 
   // ---- Collected Works: own both perks to unlock (every perk is in at least one) ----
@@ -106,7 +106,7 @@ export const UPGRADES = [
   combo({ id: 'inkypaws', icon: '🖌️', short: 'Inky Paws', name: 'Inky Paws', requires: ['librarycat', 'leakypen'], fx: 'cat pounces ink enemies', desc: "The cat's pounces ink enemies.", apply: (s) => { s.inkyPaws = true; } }),
   combo({ id: 'irony', icon: '🙃', short: 'Irony', name: 'Dramatic Irony', requires: ['lastchapter', 'footnotes'], fx: '+10% crit per missing heart', desc: '+10% crit chance for every heart you are missing.', apply: (s) => { s.irony = true; } }),
 
-  // ---- Masterworks: take a perk to 3/3 to unlock its outsized finale ----
+  // ---- Masterworks: take a perk to 3/3 and its outsized finale comes with it ----
   master('bookmark', { id: 'm_infinite', icon: '♾️', short: 'Infinite', name: 'Infinite Bookmark', fx: '+3 bounces, books speed up', desc: '+3 bounces, and books speed up 15% with every bounce.', apply: (s) => { s.bounces += 3; s.bounceAccel = 0.15; } }),
   master('spinebreaker', { id: 'm_demolition', icon: '🧨', short: 'Demolition', name: 'Demolition Crew', fx: 'huge, hard-hitting bursts', desc: 'Shelf bursts are twice as big and hit 3× harder.', apply: (s) => { s.shelfBurst *= 2; s.burstMult *= 3; } }),
   master('plottwist', { id: 'm_twist', icon: '🎬', short: 'Twist End', name: 'Twist Ending', fx: 'books pierce everything', desc: 'Books pierce through everything.', apply: (s) => { s.pierce = 99; } }),
@@ -187,7 +187,7 @@ const GAIN = [
   ['homing', (a, b) => (a === 0 ? 'Books home in on enemies. Homing stops once a book comes back through a wall' : b > 10 ? 'Perfect homing' : 'Stronger homing, longer reach')],
   ['critChance', (a, b) => `+${pct(b - a)} crit chance`],
   ['critMult', (a, b) => (b - a < 1 ? `+${Math.round((b - a) * 100)}% crit damage` : `Crits hit ×${b}`)],
-  ['shhhCd', (a, b) => (a / b >= 2 ? `SHHH! recharges ${+(a / b).toFixed(1)}× faster` : `−${pct(1 - b / a)} SHHH! cooldown`)],
+  ['shhhCd', (a, b) => (a / b >= 2 ? `SHHH! ready ${+(a / b).toFixed(1)}× sooner` : `SHHH! ready ${pct(1 - b / a)} sooner`)],
   ['shhhRadius', (a, b) => `+${pct(b / a - 1)} SHHH! size`],
   ['orbitDmg', (a, b) => `+${pct(b - a)} orbit damage`],
   ['orbitLvl', (a, b) => (b >= 2 ? 'Wider ring' : '')],
@@ -277,13 +277,22 @@ export function unlockedCombos(owned = {}) {
   return UPGRADES.filter((u) => u.kind === 'combo' && !owned[u.id] && u.requires.every((r) => owned[r]));
 }
 
-/** Masterworks whose perk is at max level and which aren't taken yet. */
-export function unlockedMasterworks(owned = {}) {
-  return UPGRADES.filter((u) => u.kind === 'master' && !owned[u.id] && (owned[u.requires[0]] || 0) >= byId(u.requires[0]).max);
-}
-
 /** The Masterwork a perk leads to (or undefined). */
 export const masterworkFor = (perkId) => UPGRADES.find((u) => u.kind === 'master' && u.requires[0] === perkId);
+
+/**
+ * Take one upgrade (every route goes through here): applies it, and a perk that reaches its max grants its Masterwork at once, only once.
+ * Changes `owned`, `stats` and `player`; returns the Masterwork just granted, or null.
+ */
+export function takeUpgrade(u, owned, stats, player) {
+  owned[u.id] = (owned[u.id] || 0) + 1;
+  u.apply(stats, player);
+  const m = u.kind === 'perk' && owned[u.id] >= u.max ? masterworkFor(u.id) : null;
+  if (!m || owned[m.id]) return null;
+  owned[m.id] = 1;
+  m.apply(stats, player);
+  return m;
+}
 
 /** Slightly favour a perk that completes a combo with one you already own, so pairs land in a 15-20 pick run. */
 export const PARTNER_BIAS = 1.3;
@@ -299,13 +308,13 @@ export const OWNED_BIAS = [1, 2.5, 4];
 export const ownedBias = (u, owned = {}) => (u.kind === 'perk' ? OWNED_BIAS[owned[u.id] || 0] ?? 1 : 1);
 
 /**
- * Draw `n` distinct perks. An unlocked combo always takes the first slot;
+ * Draw `n` distinct cards. An unlocked combo always takes the first slot;
  * the rest are weighted by rarity. `ctx.lights` = whether dynamic lighting is on.
  */
 export function rollUpgrades(rng, owned = {}, n = 3, ctx = {}) {
   const out = [];
   const banned = ctx.banned || new Set(), exclude = ctx.exclude || new Set();
-  const specials = [...unlockedMasterworks(owned), ...unlockedCombos(owned)].filter((u) => !exclude.has(u.id));
+  const specials = unlockedCombos(owned).filter((u) => !exclude.has(u.id));
   if (specials.length && !ctx.noSpecial) out.push(rng.pick(specials));
   const pool = UPGRADES.filter((u) => u.kind !== 'combo' && u.kind !== 'master' && (owned[u.id] || 0) < u.max
     && !(u.needsLights && ctx.lights === false) && !banned.has(u.id) && !exclude.has(u.id)
@@ -320,10 +329,9 @@ export function rollUpgrades(rng, owned = {}, n = 3, ctx = {}) {
 
 // ---- v1.11.0: teach perks as players progress (pure helpers; main.js only renders them) ----
 
-/** Why a Masterwork / Collected Work card is on offer ("because 📕 Hardcover hit 3/3"). '' for normal cards. */
+/** Why a Collected Work card is on offer ("because you own ..."). '' for other cards. */
 export function specialReason(u, owned = {}) {
   const tag = (x) => `${x.icon} ${x.short}`;
-  if (u.kind === 'master') return `because ${tag(byId(u.requires[0]))} hit ${byId(u.requires[0]).max}/${byId(u.requires[0]).max}`;
   if (u.kind === 'combo') return `because you own ${u.requires.map((r) => tag(byId(r))).join(' + ')}`;
   return '';
 }
@@ -334,7 +342,6 @@ export function specialReason(u, owned = {}) {
  */
 export function levelInfo(u, owned = {}) {
   if (u.kind === 'combo') return { pips: 'Collected Work', mw: null };
-  if (u.kind === 'master') return { pips: 'Masterwork', mw: null };
   if (!(u.max > 1)) return { pips: 'One-time', mw: null };
   const cur = owned[u.id] || 0, next = cur + 1;
   const text = cur > 0 ? `${pips(cur, u.max)} → ${pips(next, u.max)}` : pips(next, u.max);
@@ -342,25 +349,25 @@ export function levelInfo(u, owned = {}) {
   return { pips: text, mw: m && next === u.max ? 'finale' : m && next === u.max - 1 ? 'near' : null };
 }
 
-/** The keyword tag on a card ("Ricochet", "Combo", "Masterwork"). */
-export const tagOf = (u) => (u.kind === 'combo' ? 'Combo' : u.kind === 'master' ? 'Masterwork' : u.kw || '');
+/** The keyword tag on a card ("Ricochet", "Combo"). */
+export const tagOf = (u) => (u.kind === 'combo' ? 'Combo' : u.kw || '');
 
-/** The 2-3 word gain on a card: one phrase per level for perks; combos and Masterworks say what they are. */
+/** The 2-3 word gain on a card: one phrase per level for perks; combos say what they are. */
 export function quickGain(u, owned = {}) {
   if (u.kind === 'perk') return u.quick[Math.min(u.max, (owned[u.id] || 0) + 1) - 1];
-  return u.kind === 'combo' ? 'New combo' : u.kind === 'master' ? 'Masterwork' : '';
+  return u.kind === 'combo' ? 'New combo' : '';
 }
 
 /**
  * The ONE goal line on a card: the closest payoff. Masterwork now (this pick makes 3/3) › a combo this pick completes
- * › the Masterwork path. Partners are named by keyword, never by perk name. Combo and Masterwork cards say what they do.
+ * › the Masterwork path. Partners are named by keyword, never by perk name. Combo cards say what they do.
  * -> { kind: 'now' | 'combo' | 'path' | 'effect' | '', text }
  */
 export function goalLine(u, owned = {}) {
-  if (u.kind === 'combo' || u.kind === 'master') return { kind: 'effect', text: u.desc };
+  if (u.kind === 'combo') return { kind: 'effect', text: u.desc };
   if (u.kind !== 'perk') return { kind: '', text: '' };
   const m = masterworkFor(u.id);
-  if (m && (owned[u.id] || 0) + 1 === u.max) return { kind: 'now', text: `Unlocks Masterwork ${m.name}: ${m.fx}` };
+  if (m && (owned[u.id] || 0) + 1 === u.max) return { kind: 'now', text: `Grants Masterwork ${m.name}: ${m.fx}` };
   const ready = comboHints(u, owned)[0];
   if (ready) return { kind: 'combo', text: `+ ${ready.partner.kw} → ${ready.combo.fx}` };
   if (m) return { kind: 'path', text: `${u.max}/${u.max} → ${m.name}: ${m.fx}` };
@@ -368,10 +375,10 @@ export function goalLine(u, owned = {}) {
 }
 
 export const TIPS = {
-  'perk-stack': 'Perks stack to ●●●, and every level adds +10% book damage. Max one to unlock its Masterwork.',
+  'perk-stack': 'Perks stack to ●●●, and every level adds +10% book damage. Max one and its Masterwork comes with it.',
   'special-unlocked': 'Unlocked cards always take the first slot until you pick them.',
   'combo-pair': 'Two perks that pair unlock a Collected Work (a perk combo).',
-  'masterwork-near': "One more level and this perk's Masterwork joins the deck.",
+  'masterwork-near': "One more level and this perk's Masterwork is yours.",
   codex: '📚 Added to your Library Codex (title screen)',
 };
 const TIP_ORDER = ['perk-stack', 'special-unlocked', 'combo-pair', 'masterwork-near'];
@@ -386,7 +393,7 @@ export function normalizeTips(raw) {
 export function perkTip(cards, owned = {}, seen = []) {
   const has = {
     'perk-stack': true,
-    'special-unlocked': cards.some((u) => u.kind === 'master' || u.kind === 'combo'),
+    'special-unlocked': cards.some((u) => u.kind === 'combo'),
     'combo-pair': cards.some((u) => comboPartners(u, owned).some((x) => x.partnerOwned)),
     'masterwork-near': cards.some((u) => levelInfo(u, owned).mw === 'near'),
   };

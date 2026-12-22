@@ -184,8 +184,8 @@ test('rebalance: no single core perk more than doubles output at level 1', async
   const r = baseStats(); byId('loudreader').apply(r); assert.equal(r.shhhRadius, 210); assert.equal(r.shhhStun, 1.5);
 });
 
-test('every stackable perk tops out at 3/3 and leads to exactly one Masterwork', async () => {
-  const { UPGRADES, masterworkFor, unlockedMasterworks, rollUpgrades, baseStats } = await load('upgrades');
+test('every stackable perk tops out at 3/3, which grants its one Masterwork at once, never twice (v1.32.0)', async () => {
+  const { UPGRADES, byId, masterworkFor, takeUpgrade, rollUpgrades, baseStats } = await load('upgrades');
   const { Rng } = await load('util');
   const perks = UPGRADES.filter((u) => u.kind === 'perk');
   for (const p of perks) {
@@ -193,31 +193,20 @@ test('every stackable perk tops out at 3/3 and leads to exactly one Masterwork',
     const mw = masterworkFor(p.id);
     assert.ok(mw, `${p.id} has no Masterwork`);
     assert.equal(UPGRADES.filter((u) => u.kind === 'master' && u.requires[0] === p.id).length, 1);
-    assert.ok(!unlockedMasterworks({ [p.id]: 2 }).includes(mw), 'locked below 3/3');
-    assert.ok(unlockedMasterworks({ [p.id]: 3 }).includes(mw), 'unlocked at 3/3');
-    assert.equal(rollUpgrades(new Rng(7), { [p.id]: 3 }, 3)[0].id, mw.id, 'offered first');
-    assert.ok(!rollUpgrades(new Rng(7), { [p.id]: 3, [mw.id]: 1 }, 3).some((u) => u.id === mw.id), 'gone once taken');
-    // Applying the whole chain never produces NaN stats
-    const s = baseStats(), pl = { hp: 5 };
-    for (let i = 0; i < 3; i++) p.apply(s, pl);
-    mw.apply(s, pl);
+    const owned = {}, s = baseStats(), pl = { hp: 5 };
+    assert.equal(takeUpgrade(p, owned, s, pl), null); assert.equal(takeUpgrade(p, owned, s, pl), null, 'nothing below 3/3');
+    assert.ok(!owned[mw.id]);
+    assert.equal(takeUpgrade(p, owned, s, pl), mw, 'granted with the 3rd level');
+    assert.deepEqual(owned, { [p.id]: 3, [mw.id]: 1 });
+    // same stats as three levels plus the Masterwork applied once
+    const want = baseStats(); for (let i = 0; i < 3; i++) p.apply(want, { hp: 5 }); mw.apply(want, { hp: 5 });
+    assert.deepEqual(s, want);
     for (const [k, v] of Object.entries(s)) if (typeof v === 'number') assert.ok(Number.isFinite(v), `${mw.id} broke ${k}`);
+    for (let seed = 1; seed < 100; seed++) assert.ok(!rollUpgrades(new Rng(seed), owned, 3).some((u) => u.kind === 'master' || u.id === p.id), 'no card for it, maxed perk gone');
+    assert.ok(!rollUpgrades(new Rng(7), { [p.id]: 3 }, 3).some((u) => u.kind === 'master'), 'a Masterwork is never a card');
   }
-});
-
-test('perk cards preview changes in plain player terms', async () => {
-  const { byId, baseStats, previewChange, pips, UPGRADES } = await load('upgrades');
-  const s = baseStats();
-  assert.deepEqual(previewChange(byId('bannedbook'), s, { hp: 4 }).slice(-1), ['Hearts 4/5 → 3/3']);
-  assert.equal(s.maxHp, 5, 'preview must not mutate real stats');
-  assert.deepEqual(previewChange(byId('dewey'), s, { hp: 5 }).filter((l) => /^Homing/.test(l)), ['Homing none → gentle']);
-  byId('dewey').apply(s);
-  assert.deepEqual(previewChange(byId('dewey'), s, { hp: 5 }).filter((l) => /^Homing/.test(l)), ['Homing gentle → strong']);
-  assert.deepEqual(previewChange(byId('plottwist'), s, { hp: 5 }).slice(0, 1), [`Damage ×1.1 → ×1.2`]);
-  assert.equal(pips(2, 3), '●●○');
-  // No internal units anywhere in any preview
-  const st = baseStats();
-  for (const u of UPGRADES) for (const line of previewChange(u, st, { hp: 3 })) assert.ok(!/px|rad\b|rad\/s/.test(line), `${u.id}: ${line}`);
+  const owned = { dewey: 3, m_congress: 1 };
+  assert.equal(takeUpgrade(byId('dewey'), owned, baseStats(), { hp: 5 }), null, 'already owned: not granted again');
 });
 
 test('cards say just the gain, hint at combos, and Banish keeps perks out of the pool', async () => {
@@ -229,7 +218,7 @@ test('cards say just the gain, hint at combos, and Banish keeps perks out of the
   assert.ok(gainText(byId('bannedbook'), { ...s, maxHp: 3 }, { hp: 3 }).includes('−1 max heart'));
   assert.deepEqual(gainText(byId('footnotes'), s, { hp: 5 }), ['+15% crit chance', '+25% crit damage'], 'a perk\'s +10% damage is not a gain line');
   assert.ok(gainText(byId('bannedbook'), s, { hp: 5 }).includes('+50% damage'), 'cursed books keep their damage line');
-  assert.deepEqual(gainText(byId('loudreader'), s, { hp: 5 }), ['SHHH! recharges 3× faster', '+50% SHHH! size', '+50% SHHH! stun time', 'Enemies 15% faster']);
+  assert.deepEqual(gainText(byId('loudreader'), s, { hp: 5 }), ['SHHH! ready 3× sooner', '+50% SHHH! size', '+50% SHHH! stun time', 'Enemies 15% faster']);
   // Hints only when you already hold the partner perk
   assert.deepEqual(comboHints(byId('bookmark'), {}), []);
   assert.deepEqual(comboHints(byId('bookmark'), { dewey: 1 }).map((h) => h.combo.id), ['cyoa']);
@@ -538,12 +527,8 @@ test('aimStick: drag vector from where the finger landed, with a deadzone (v1.10
   assert.equal(aimStick(0, 0, -30, 40, 10).angle, aimStick(900, 300, 870, 340, 10).angle);
 });
 
-test('v1.11.0 special cards say why they are on offer (every Masterwork and combo)', async () => {
+test('v1.11.0 special cards say why they are on offer (every combo)', async () => {
   const { UPGRADES, byId, specialReason } = await load('upgrades');
-  for (const u of UPGRADES.filter((x) => x.kind === 'master')) {
-    const p = byId(u.requires[0]);
-    assert.equal(specialReason(u, {}), `because ${p.icon} ${p.short} hit ${p.max}/${p.max}`);
-  }
   for (const u of UPGRADES.filter((x) => x.kind === 'combo')) {
     const [a, b] = u.requires.map(byId);
     assert.equal(specialReason(u, {}), `because you own ${a.icon} ${a.short} + ${b.icon} ${b.short}`);
@@ -594,7 +579,7 @@ test('v1.11.0 tips: one at a time, in order, and a seen tip never fires again', 
   const m = UPGRADES.find((u) => u.kind === 'perk' && u.max === 3 && masterworkFor(u.id));
   const near = perkTip([m], { [m.id]: 1 }, ['perk-stack']);
   assert.ok(near && ['masterwork-near', 'combo-pair'].includes(near.id));
-  assert.equal(TIPS['masterwork-near'], "One more level and this perk's Masterwork joins the deck.");
+  assert.equal(TIPS['masterwork-near'], "One more level and this perk's Masterwork is yours.");
   // saves: missing / damaged read as nothing seen; duplicates and junk dropped
   for (const bad of [null, undefined, {}, { seen: 5 }, 'x']) assert.deepEqual(normalizeTips(bad), { seen: [] });
   assert.deepEqual(normalizeTips({ seen: ['a', 'a', 3, 'b'] }), { seen: ['a', 'b'] });

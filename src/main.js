@@ -6,11 +6,11 @@ import { W, H, CELL, COLS, ROWS, PORTRAIT, setGrid, gridForAspect, areaK, genera
 import { newCounters, addDealt, addTaken, bookEnded, sampleFlight } from './runlog.js';
 import { BUILD, versionLabel, fetchLatestBuild } from './version.js';
 import { computeFlowField, lineOfSight, wallRadius } from './flowfield.js';
-import { composeWave } from './waves.js';
+import { composeWave, ENEMY_TYPES } from './waves.js';
 import { afterStep, trilogyShare } from './falloff.js';
 import { isWaterType, DRY_SWAP, EEL, BOAT, eelInit, eelStep, boatInit, boatStep, moveInWater, discInWater, waterSpawn, nearestWalkway, hasWater, HUNT, stepHunt, labelPonds, nearestInPond } from './water-enemies.js';
 import { roomEvent, EVENT_BANNER, THIEF, DROP, fleeEdge, thiefHeading, thiefBlocked, THIEF_YIELD, thiefOpen, dropOpen, pickProgress, dropTime, dropWins } from './events.js';
-import { NEW_IN_1_15, NEW_IN_1_27, ORBIT_DAMAGE, ORBIT_RING, baseStats, rollUpgrades, UPGRADES, byId, masterworkFor, gainText, comboPartners, combosInReach, pips, buildChips, specialReason, levelInfo, goalLine, tagOf, quickGain, migrateCodex, perkTip, TIPS } from './upgrades.js';
+import { NEW_IN_1_15, NEW_IN_1_27, ORBIT_DAMAGE, ORBIT_RING, baseStats, rollUpgrades, UPGRADES, byId, masterworkFor, takeUpgrade, gainText, comboPartners, combosInReach, pips, buildChips, specialReason, levelInfo, goalLine, tagOf, quickGain, migrateCodex, perkTip, TIPS } from './upgrades.js';
 import { Rng, clamp, lerp, TAU, hashString, angleDiff, pushCircleOutOfRect, cornerAssist, aimSource, aimStick } from './util.js';
 import { PLAYER, bookLook } from './palette.js';
 import { stepCourier, courierEvent, resetCourier } from './courier-motion.js';
@@ -20,14 +20,15 @@ import { bg, buildBackground, resetLights, render, statusSprite, aimStickShown, 
 import { HM, newHarbour, harbourStep, harbourPhase, wallPages, contactRadius, laneYs } from './harbour.js';
 import { isEligible, EDITIONS, splits, splitHp, SPLIT, STAMP, MAX_STAMPS, stampStep, inStamp, overdueStep, OVERDUE, hardbackInit, hardbackPips, hardbackHit, hardbackStep, HARDBACK, TETHER, tetherHit, tetherStep, bind, unbind, tethered, dampStep, puddleAdd, puddleExpire, puddleSlow, PUDDLE } from './editions.js';
 import { tidePhase, tideMask, tideSlow } from './tide.js';
-import { WINGS, roomsIn, bossRoom, eliteRoom, SURVIVE_SECONDS, curveRoom, difficulty, composeRoom, layoutSeed, roomShape } from './story.js';
+import { WINGS, roomsIn, bossRoom, eliteRoom, SURVIVE_SECONDS, curveRoom, difficulty, composeRoom, layoutSeed, roomShape, composeExtra } from './story.js';
 import { DOORS, soleDoor, doorOffer, applyDoor, doorReward, mysteryPrize, rarePick } from './doors.js';
 import { GUIDE_FLAG, shouldGuide, GUIDE_BEATS, badgeFlag, badgedCards } from './newplayer.js';
 import { normalizeProgress, applyRenovations, runBonuses } from './meta.js';
 import { applyKits, bagFlags, braceWeight, stampCards, applyStamp, healPickDue, kitField } from './kits.js';
 import { perfInit, perfRecord, stressUpdate } from './perf.js';
 import { FX, fxBind, fxClear, fxBounce, fxShelf, fxInkSplash, fxUnlock, fxUpdate } from './fx.js';
-import { DEBUG, PERF, DPR_OVERRIDE, stress, $, content, rotated, touch, vw, vh, arena, game, player, courier, uiK, UW, UH, stage, dpr, canvas, viewScale, sound, contentRect, toContent, keys, mouse, settings, progress, stats, rl, zaps, makePlayer, freeQueue, enemies, books, hazards, rings, telegraphs, pickups, particles, texts, flashes, cats, stamps, puddles, HITFX, spawnQueue, isStory, isSurvive, wingDef, tipSeen, markTip, loadJSON, saveJSON, tips, btnDash, btnShhh, BOSS_TRANS, comboMult, orbitRest, orbiterPositions, ORBIT_SCALE, tester, TESTER_KEY, saveProgress, hooks, setProgress, setStats, setRl, setPlayer, setArena, setSpawnQueue, setFps, setRotated, setView, setTester, fps } from './state.js';
+import { NOISE, newNoise, startRoom, onKill, onHit, fade, bank, reinforce, shhhNeed, shhhPower, speedMult } from './noise.js';
+import { DEBUG, PERF, DPR_OVERRIDE, stress, $, content, rotated, touch, vw, vh, arena, game, player, courier, uiK, UW, UH, stage, dpr, canvas, viewScale, sound, contentRect, toContent, keys, mouse, settings, progress, stats, rl, zaps, makePlayer, freeQueue, enemies, books, hazards, rings, telegraphs, pickups, particles, texts, flashes, cats, stamps, puddles, HITFX, spawnQueue, isStory, isSurvive, isNoisy, shhhReady, wingDef, tipSeen, markTip, loadJSON, saveJSON, tips, btnDash, btnShhh, BOSS_TRANS, comboMult, orbitRest, orbiterPositions, ORBIT_SCALE, tester, TESTER_KEY, saveProgress, hooks, setProgress, setStats, setRl, setPlayer, setArena, setSpawnQueue, setFps, setRotated, setView, setTester, fps } from './state.js';
 import { setSetting, toast, showScreen, BEST_KEY, showGameOver, lockLandscape, renderFineBadges, maybeNudge, isStandalone, initScreens } from './screens.js';
 
 // ======================================================================
@@ -295,7 +296,7 @@ function startRun(mode = 'endless', wing = 1, opts = {}) {
   const bonus = runBonuses(progress);
   Object.assign(game, { wave: 0, score: 0, kills: 0, combo: 0, comboT: 0, bestCombo: 0, playTime: 0, owned: {}, renews: bonus.renews, banishes: bonus.banishes, banished: new Set(),
     freeze: 0, timeScale: 1, trauma: 0, flash: 0, boss: null, mode, wingN: mode === 'story' ? clamp(wing, 1, WINGS.length) : 1, diff: null,
-    guide: null, fines: 0, cards: bonus.cards, banked: null, wingCleared: false, door: null, bonusPicks: 0, bonusFrom: [], event: null, prevEvent: null, eventLog: [], pickIsBonus: false, afterBonus: false, rarePick: false, rareId: null, cursedOffer: null, healPick: false, headLeft: 0, headTotal: 0 });
+    guide: null, fines: 0, cards: bonus.cards, banked: null, wingCleared: false, door: null, bonusPicks: 0, bonusFrom: [], event: null, prevEvent: null, eventLog: [], pickIsBonus: false, afterBonus: false, rarePick: false, rareId: null, cursedOffer: null, healPick: false, headLeft: 0, headTotal: 0, noise: newNoise(), shushReady: false });
   setStats(applyKits(applyRenovations(baseStats(), progress), progress.bag, mode));
   game.flags = bagFlags(progress.bag, mode); game.kit = kitField(progress.bag, mode);
   setRl(newCounters()); sm = makeMetrics(); zaps.length = 0; popGen = 0;
@@ -305,7 +306,7 @@ function startRun(mode = 'endless', wing = 1, opts = {}) {
   player.revives = bonus.revives;
   freeQueue.length = 0; hideFreePerk();
   // Bookend Brace: you start with Spine Breaker 1/3 (its +25% shelf bursts are a kit stat, see kits.js).
-  if (game.flags.brace) { const u = byId('spinebreaker'); queueFreePerk(u, 'Bookend Brace'); game.owned[u.id] = 1; game.picks.push(u.id); u.apply(stats, player); }
+  if (game.flags.brace) { const u = byId('spinebreaker'); queueFreePerk(u, 'Bookend Brace'); take(u); }
   // Head Start: you pick your first perk(s) from 3 cards before room/wave 1 (level n = n picks; never specials or cursed books).
   game.headLeft = game.headTotal = bonus.startPerks;
   // v1.13.0: the very first story run opens with a short guided room (skippable). Debug hooks pass noGuide.
@@ -342,7 +343,8 @@ function startWave(n) {
   game.prevEvent = game.event?.kind ?? null;
   game.ammo = pickBook(); game.ammoT = 0;
   player.dashStock = stats.dashCharges; player.dashCd = 0;
-  if (isStory()) player.shhhT = 0;   // story: SHHH is ready at the start of every room (endless keeps its cooldown)
+  if (isStory()) startNoiseRoom(n);
+  if (isNoisy() && !tipSeen('noise-tip')) { markTip('noise-tip'); setTimeout(() => { if (game.state === 'playing') toast('Louder pays more. SHHH! to bank it.', 3600, true); }, 1800); }
   if (isStory()) {
     const kind = game.diff.kind;
     const door = DOORS[game.door]?.banner;
@@ -356,6 +358,39 @@ function startWave(n) {
   showScreen(null);
   document.body.classList.toggle('guiding', !!game.guide);
   flushFreePerks();
+}
+
+// ---- Noise (v1.32.0, story only). The rules and numbers live in src/noise.js. ----
+let noiseRng = null;   // reinforcements have their own stream: layouts, doors, spawns and perk rolls never shift
+/** A kill's threat cost: its share of the room. Golem coins and Annotated copies are free; a worm's cost is split over its 7 segments. */
+const killCost = (e) => (e.copy || e.type === 'coin' ? 0 : e.type === 'boss' ? game.noise.bossCost : ENEMY_TYPES[e.type].cost / (e.type === 'worm' ? 7 : 1));
+function startNoiseRoom(n) {
+  noiseRng = new Rng(hashString(`noise:${game.seed}:${game.wingN}:${n}`));
+  const cost = spawnQueue.reduce((a, s) => a + (ENEMY_TYPES[s.type]?.cost || 0), 0);
+  const boss = spawnQueue.some((s) => s.type === 'boss');
+  game.noise.bossCost = boss ? Math.max(1, cost) : 0;   // a boss is worth as much as the rest of its room
+  startRoom(game.noise, Math.round(doorReward(game.wingN, n, game.door) * stats.fineMult), cost + game.noise.bossCost);
+}
+
+function updateNoise(dt) {
+  const s = game.noise;
+  fade(s, dt);
+  const ready = shhhReady();
+  if (ready && !game.shushReady) { game.shushReady = true; abilityReady('shhh'); }
+  else if (s.n < shhhNeed(stats.shhhCd) / 2) game.shushReady = false;   // (hysteresis: a fading meter must not ping over and over)
+  if (game.waveT < 2 || !(enemies.length || telegraphs.length || spawnQueue.length)) return;   // never into an empty room
+  const open = !(isSurvive() && game.surviveT < NOISE.quietEnd) && !(game.diff.kind === 'boss' && !game.boss);
+  const cost = reinforce(s, dt, open);
+  if (!cost) return;
+  composeExtra(game.wingN, game.wave, noiseRng, game.diff, cost).forEach((sp, i) => spawnQueue.push({ type: sp.type, elite: sp.elite, t: game.waveT + 0.3 + i * 0.2 }));
+  spawnQueue.sort((a, b) => a.t - b.t);
+}
+
+/** The pot becomes safe fines. */
+function bankNoise() {
+  const coins = bank(game.noise);
+  game.fines += coins;
+  return coins;
 }
 
 // One big banner at a time: later ones wait their turn instead of stacking.
@@ -387,7 +422,8 @@ function waveCleared() {
   game.fines += fine;
   if (game.event?.kind === 'drop') for (let i = pickups.length - 1; i >= 0; i--) if (pickups[i].type === 'goldbook') pickups.splice(i, 1);   // books still on the floor don't count
   const wingDone = isStory() && game.wave >= bossRoom(game.wingN);
-  banner(wingDone ? 'WING CLEARED!' : 'SHELF CLEARED!', `${isStory() ? '' : `+${bonus.toLocaleString()} · `}+${fine} 🪙 fines${game.noHitWave ? ' · flawless!' : ''}`);
+  const noisePay = wingDone ? bankNoise() : 0;   // clearing the wing banks the pot
+  banner(wingDone ? 'WING CLEARED!' : 'SHELF CLEARED!', `${isStory() ? '' : `+${bonus.toLocaleString()} · `}+${fine} 🪙 fines${noisePay ? ` · +${noisePay} noise bonus banked` : ''}${game.noHitWave ? ' · flawless!' : ''}`);
   // Heal-or-heart (v1.27.0): replaces the Reading break and Patched Coat's heart. The story boss room ends the wing, so nothing is offered there.
   game.healPick = healPickDue({ story: isStory(), wave: game.wave, isElite: isStory() && game.wave === eliteRoom(game.wingN), wingEnd: wingDone, coat: game.flags.coat, door: game.door });
   if (isStory() && game.door === 'mystery') resolveMystery();
@@ -621,7 +657,7 @@ function resolveCursedOffer(take) {
   const u = byId(game.cursedOffer);
   game.cursedOffer = null;
   if (take) {
-    game.owned[u.id] = 1; game.picks.push(u.id); u.apply(stats, player);
+    take(u);
     freeFresh.add(u.id);
     sound.play('upgrade');
     toast(`💀 ${u.name} taken`);
@@ -695,7 +731,21 @@ function enterDoor(id, auto) {
   }
 }
 
-const KIND_LABEL = { combo: 'Unlocked', cursed: 'Banned', master: 'Unlocked' };
+const KIND_LABEL = { combo: 'Unlocked', cursed: 'Banned' };
+
+const codexTip = () => { if (!tipSeen('codex')) setTimeout(() => { if (game.state === 'gameover' || tipSeen('codex')) return; markTip('codex'); toast(TIPS.codex); }, 1700); };
+
+/** Take an upgrade by any route: a perk reaching 3/3 brings its Masterwork with it (takeUpgrade), with its toast and Codex entry. */
+function take(u) {
+  game.picks.push(u.id);
+  const m = takeUpgrade(u, game.owned, stats, player);
+  if (!m) return;
+  game.picks.push(m.id);
+  codex.seen.add(m.id); codex.found.add(m.id); saveCodex();
+  toast(`🏆 Masterwork: ${m.name}`);
+  if (FX) fxUnlock(m.icon);
+  codexTip();
+}
 
 
 // ---- Codex: what this player has ever seen / discovered (per device) ----
@@ -801,7 +851,6 @@ function buildCard(u, i, mode = '') {
   wrap.className = 'card-wrap';
   const b = document.createElement('button');
   b.className = `card ${u.kind}`;
-  const lvl = (game.owned[u.id] || 0) + 1;
   // Layout C (v1.27.0): icon + title, a keyword tag, a 2-3 word gain, ONE goal line (the closest payoff), then level dots.
   b.innerHTML = '<span class="key"></span><span class="stamp"></span><span class="icon"></span><strong></strong><span class="kw"></span><span class="why"></span><span class="gain"></span><span class="hint"></span><span class="lvl"></span>';
   b.querySelector('.key').textContent = String(i + 1);
@@ -817,21 +866,14 @@ function buildCard(u, i, mode = '') {
   b.querySelector('.why').textContent = specialReason(u, game.owned);
   const info = levelInfo(u, game.owned);
   b.querySelector('.lvl').textContent = info.pips;
-  if (u.kind === 'master') b.querySelector('.lvl').append(cap('max-level bonus', true));
-  else if (u.kind === 'combo') b.querySelector('.lvl').append(cap('perk combo', true));
+  if (u.kind === 'combo') b.querySelector('.lvl').append(cap('perk combo', true));
   if (info.mw) b.classList.add(info.mw === 'finale' ? 'finale' : 'near');
-  const mw = u.kind === 'perk' && lvl === u.max ? masterworkFor(u.id) : null;
   b.addEventListener('click', () => {
     if (mode === 'offer') return;   // the offer card is read-only: use its two buttons
     if (!cardsArmed() || game.state !== 'upgrade' || wrap.classList.contains('leaving')) return;
-    game.owned[u.id] = lvl; game.picks.push(u.id);
-    u.apply(stats, player);
     sound.play('upgrade');
-    if (u.kind === 'combo' || u.kind === 'master') { codex.found.add(u.id); saveCodex(); }
-    if (u.kind === 'combo') toast(`📚 ${u.name} added to your Collected Works`);
-    else if (u.kind === 'master') { toast(`🏆 Masterwork: ${u.name}`); if (FX) fxUnlock(u.icon); }
-    if ((u.kind === 'combo' || u.kind === 'master') && !tipSeen('codex')) setTimeout(() => { if (game.state === 'gameover' || tipSeen('codex')) return; markTip('codex'); toast(TIPS.codex); }, 1700);
-    if (u.kind === 'perk' && mw) toast(`🏆 ${u.name} mastered! ${mw.name} will be offered next`);
+    take(u);
+    if (u.kind === 'combo') { codex.found.add(u.id); saveCodex(); toast(`📚 ${u.name} added to your Collected Works`); codexTip(); }
     afterPick();
   });
   wrap.appendChild(b);
@@ -946,7 +988,7 @@ function openBuildPop(item, c) {
   if (u.kind === 'perk') {
     add('span', 'bp-lvl', `${pips(c.lvl, u.max)} ${c.lvl}/${u.max}`);
     const mw = c.lvl < u.max ? masterworkFor(u.id) : null;
-    if (mw) add('span', 'bp-note', `Unlocks ${mw.icon} ${mw.name} at ${u.max}/${u.max}`);
+    if (mw) add('span', 'bp-note', `Grants ${mw.icon} ${mw.name} at ${u.max}/${u.max}`);
     for (const cb of UPGRADES.filter((x) => x.kind === 'combo' && x.requires.includes(u.id))) {
       const partner = byId(cb.requires.find((r) => r !== u.id));
       const state = game.owned[cb.id] ? 'owned' : game.owned[partner.id] ? '✓' : 'needed';
@@ -1296,6 +1338,7 @@ function step(dt) {
   if (game.ammoT > 7) { game.ammoT = 0; game.ammo = pickBook(); }
 
   if (game.state === 'playing') updateGuide(sdt);
+  if (game.state === 'playing' && isNoisy()) updateNoise(sdt);
   if (game.state === 'playing' && isSurvive()) { game.surviveT -= sdt; if (game.surviveT <= 0) endSurvive(); }
   else if (game.state === 'playing' && !game.guide && !spawnQueue.length && !telegraphs.length && !enemies.length && !thiefOpen(game.event) && !dropOpen(game.event)) waveCleared();
   if (game.state === 'waveclear') { game.clearT -= dt; if (game.clearT <= 0) (game.wingCleared ? showGameOver() : showUpgrades()); }
@@ -1659,28 +1702,37 @@ function nextToShelf(p) {
 }
 
 function doShhh() {
-  const p = player;
-  if (p.shhhT > 0) return;
-  p.shhhT = stats.shhhCd;
-  const R = stats.shhhRadius;
+  // Endless and the guided room: a recharge timer. Story: no timer, it needs noise, grows with it, and banks the pot.
+  const p = player, noisy = isNoisy();
+  if (!shhhReady()) return;
+  if (!noisy) p.shhhT = stats.shhhCd;
+  const pw = noisy ? shhhPower(game.noise.n, shhhNeed(stats.shhhCd)) : { reach: 1, stun: 1, dmg: 1, riot: false };
+  const R = stats.shhhRadius * pw.reach;
   rings.push({ x: p.x, y: p.y, r: 8, max: R, speed: 700, friendly: true, life: 1 });
   for (const e of enemies) {
     const dx = e.x - p.x, dy = e.y - p.y, d = Math.hypot(dx, dy) || 1;
     if (d < R + e.r) {
       const kb = e.type === 'boss' ? 60 : 420;
       e.vx += (dx / d) * kb; e.vy += (dy / d) * kb;
-      e.stun = (e.type === 'boss' ? 0.4 : 1.5) * stats.shhhStun;
-      damageEnemy(e, 1, 0, 0, false, 'shhh');
+      e.stun = (e.type === 'boss' ? 0.4 : 1.5) * stats.shhhStun * pw.stun;
+      damageEnemy(e, pw.dmg, 0, 0, false, 'shhh');
     }
   }
   for (let i = hazards.length - 1; i >= 0; i--) {
     const h = hazards[i];
-    if (Math.hypot(h.x - p.x, h.y - p.y) < R) { burst(h.x, h.y, 4, ['#ff6b6b', '#fff'], 80, 0.3); hazards.splice(i, 1); }
+    if (Math.hypot(h.x - p.x, h.y - p.y) < R) {
+      burst(h.x, h.y, 4, ['#ff6b6b', '#fff'], 80, 0.3); hazards.splice(i, 1);
+      if (pw.riot) spawnBook(h.x, h.y, Math.atan2(h.y - p.y, h.x - p.x), { bonus: true });   // Riot: their pages become your books (inside MAX_BOOKS)
+    }
   }
-  floatText(p.x, p.y - 26, 'SHHH!', '#9be7dc', 22, 1);
+  floatText(p.x, p.y - 26, 'SHHH!', '#9be7dc', pw.riot ? 34 : 22, 1);
   sound.play('shhh');
   shake(0.35);
   addLight(p.x, p.y, R * 1.4, 0.5, '#9be7dc');
+  if (!noisy) return;
+  const coins = bankNoise();   // after the blast, so its own kills are in the pot
+  if (coins) floatText(p.x, p.y - (pw.riot ? 68 : 52), `Banked +${coins} 🪙`, '#ffd54a', 18, 1.4);
+  game.noise.n = 0; game.noise.shushes++; game.shushReady = false;
 }
 
 function updateFlow(dt) {
@@ -1756,6 +1808,7 @@ function updateEnemies(dt) {
   if (huntSt.sink) {   // safety net: stragglers nobody can reach sink ("the water drains"), so a room can never stall
     for (const e of enemies) if (isWaterType(e.type) && !e.dead) { e.dead = true; burst(e.x, e.y, 14, ['#9ad8e0', '#fff'], 100, 0.6); floatText(e.x, e.y - 14, 'Sunk', '#bfeaf0', 13, 1); }
   }
+  const loud = isNoisy() ? speedMult(game.noise.n) : 1;   // noise only ever speeds enemies up (bosses keep their own pace)
   for (const e of enemies) {
     e.t += dt;
     e.flash = Math.max(0, e.flash - dt);
@@ -1829,6 +1882,7 @@ function updateEnemies(dt) {
       case 'boss': bossAI(e, dt); break;
     }
     e.tryMove = e.stun <= 0 && game.state === 'playing' && e.speed > 0 && Math.hypot(mx, my) > e.speed * 0.3 && Math.hypot(p.x - e.x, p.y - e.y) > p.r + e.r + 40;   // v1.17.0: ghosting only while it is really trying to walk
+    if (e.type !== 'boss') { mx *= loud; my *= loud; }
     if (e.chillT > 0) { const f = chillFactor(e); mx *= f; my *= f; }   // Cold Storage (bosses get half the slow)
     if (arena.tide && game.tidePh === 'flood' && e.type !== 'boss' && !isWaterType(e.type)) { const f = tideSlow(arena.tide, game.tidePh, COLS, ROWS, CELL, e.x, e.y); mx *= f; my *= f; }   // v1.30.0: flooded stone slows walkers too
     // Elites return fire: an aimed page (a 3-page fan from wing 7) when they can see you.
@@ -2054,6 +2108,7 @@ function killEnemy(e, src = 'other') {
   e.dead = true;
   sm.kills++; if (isStatusSource(src)) { sm.statusKillsSec++; if (src === 'ink') sm.inkKills++; }
   if (e.type === 'boss') rl.bossKills.push(Math.round(game.waveT * 10) / 10);   // run log: seconds from room start to boss kill
+  if (isNoisy() && src !== 'cleanup') onKill(game.noise, killCost(e), { elite: !!e.elite });
   game.kills++;
   game.combo++;
   game.comboT = 2.5;
@@ -2152,6 +2207,7 @@ function hurtPlayer(sx, sy, src = 'other', elite = false) {
   buzz(p.hp <= 0 ? [60, 40, 120] : 35);
   p.inv = stats.iframes;
   game.noHitWave = false;
+  if (isNoisy()) { const drop = Math.round(onHit(game.noise)); if (drop) floatText(p.x, p.y - 30, `Dropped ${drop} 🪙`, '#ffd54a', 15, 1); }
   game.combo = 0; game.comboT = 0;
   const dx = p.x - sx, dy = p.y - sy, d = Math.hypot(dx, dy) || 1;
   p.vx += (dx / d) * 380; p.vy += (dy / d) * 380;
@@ -2547,13 +2603,13 @@ if (DEBUG) {
   window.__overdue = {
     game, get bg() { return bg; }, get arena() { return arena; }, get tester() { return tester; }, get cats() { return cats; }, grid: () => `${COLS}x${ROWS}`, get player() { return player; }, get rings() { return rings; }, get stamps() { return stamps; }, stampR: STAMP.r, get puddles() { return puddles; }, puddleR: PUDDLE.r, tethers: () => enemies.filter((e) => e.lead && tethered(e)).map((e) => ({ e, ax: e.x, ay: e.y, bx: e.mate.x, by: e.mate.y })), HARDBACK, TETHER, damageEnemy, counts: () => ({ books: books.length, hazards: hazards.length, rings: rings.length, particles: particles.length, texts: texts.length, flashes: flashes.length, enemies: enemies.length }), get stats() { return stats; }, ghostStat, enemies, get content() { return content; },
     fire, damageEnemy, orbiterPositions, consts: { STORY_ENEMY_SCALE, ORBIT_RADIUS, ORBIT_RING, ORBIT_SCALE, BOSS_TRANS, MARGIN_SIDE },   // QA only (v1.15.1 look & feel checks)
-    get waterHunt() { return waterHunt; }, materialise, makeEnemy, freeze: (on) => { debugFreeze = !!on; }, startRun: (m, w) => startRun(m, w, { noGuide: true }), startWave, get guide() { return game.guide; }, tipsSeen: () => tips.seen.slice(), setSurviveT: (t) => { game.surviveT = t; }, killAll: () => { for (const e of [...enemies]) killEnemy(e, 'cleanup'); spawnQueue.length = 0; telegraphs.length = 0; },
+    get waterHunt() { return waterHunt; }, shhhReady, doShhh, materialise, makeEnemy, freeze: (on) => { debugFreeze = !!on; }, startRun: (m, w) => startRun(m, w, { noGuide: true }), startWave, get guide() { return game.guide; }, tipsSeen: () => tips.seen.slice(), setSurviveT: (t) => { game.surviveT = t; }, killAll: () => { for (const e of [...enemies]) killEnemy(e, 'cleanup'); spawnQueue.length = 0; telegraphs.length = 0; },
     get progress() { return progress; }, setFines: (n) => { setProgress({ ...progress, fines: n }); saveProgress(); renderFineBadges(); },
     unlockAll: () => { setProgress({ ...progress, unlocked: WINGS.length }); saveProgress(); },
 
     setTide: (t) => { game.tideT = t; game.tidePh = tidePhase(t).phase; },   // QA: jump to a point of the tide cycle (v1.30.0)
     bossStripX0, render, god: () => { player.hp = 999; stats.maxHp = 999; },
-    grant: (id) => { const u = UPGRADES.find((x) => x.id === id); game.owned[id] = (game.owned[id] || 0) + 1; game.picks.push(id); u.apply(stats, player); },
+    grant: (id) => { if (!game.owned[id] || byId(id).kind !== 'master') take(byId(id)); },   // a Masterwork already granted by its 3/3 is not applied twice
     get statusMetrics() { return sm; }, zaps, statusSprite, get runCounters() { return rl; }, get lastRun() { return game.lastRun; }, ui: () => ({ uiK, viewScale, dpr, W, H, UW, UH }),
     showCards: (ids) => renderCards(ids.map(byId)),
     showHealPick, waveCleared, forceEvent: (id) => { forcedEvent = id; }, pickupsList: () => pickups, get event() { return game.event; },

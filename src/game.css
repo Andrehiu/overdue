@@ -168,8 +168,6 @@ body.portrait .card .kind { flex-basis: 100%; order: -1; }
 @media (prefers-reduced-motion: reduce) { #touchUI button.pop { animation: none; } }
 
 /* Masterwork cards + "this level unlocks a Masterwork" hint */
-.card.master { border-color: #9be7dc; background: linear-gradient(160deg, rgba(155,231,220,.25), rgba(108,60,255,.25) 60%, rgba(16,10,30,.92)); box-shadow: 0 0 1.4em rgba(155,231,220,.3); }
-.card.master .kind { color: var(--teal); }
 .card.finale .lvl { color: var(--teal); }
 .card .preview { font-size: .75em; color: var(--teal); font-variant-numeric: tabular-nums; }
 .card .preview:empty { display: none; }
@@ -212,7 +210,6 @@ body.portrait .card .preview { flex-basis: 100%; }
 .cards .card .stamp:empty { display: none; }
 .cards .card.combo .stamp { color: var(--gold-ink); }
 .cards .card.cursed .stamp { color: #b3122e; font-size: .8em; transform: rotate(-10deg); }
-.cards .card.master .stamp { color: #3d2a86; }
 .cards .card.combo { background-color: transparent; box-shadow: 0 .5em 1.2em rgba(0,0,0,.55), inset 0 0 0 2px rgba(168,121,11,.6); }
 .cards .card.cursed {
   background:
@@ -221,7 +218,6 @@ body.portrait .card .preview { flex-basis: 100%; }
     linear-gradient(160deg, #f0d9cf, #dcbcae);
 }
 /* Masterwork: leather-bound edge with gold foil */
-.cards .card.master { box-shadow: 0 .5em 1.4em rgba(0,0,0,.6), inset 0 0 0 5px #5a3417, inset 0 0 0 7px #d4a72c; }
 /* v1.14.1: Rare Books pick stamp, and the Mystery Shelf Take it / Walk away buttons */
 .cards .card.rare .stamp { color: #8a5a00; font-size: .7em; transform: rotate(-6deg); background: rgba(212, 167, 44, .25); }
 .cards .card.rare { box-shadow: 0 .5em 1.2em rgba(0,0,0,.55), 0 0 0 3px rgba(212, 167, 44, .85); }
@@ -299,7 +295,6 @@ body.touch .cards .card .key { display: none; }
 .card-wrap .banish, .card-wrap .banish-slot { min-height: 1.9em; }
 .banish-slot { visibility: hidden; display: block; }
 /* Masterwork stamp sits inside the foil edge */
-.cards .card.master .stamp { top: 1.1em; right: 1.1em; }
 /* phones: cards in thumb reach */
 body.portrait #upgrade { justify-content: flex-end; padding-bottom: 3em; }
 

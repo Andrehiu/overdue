@@ -1,6 +1,7 @@
 // DOM screens: menus, settings, Renovations shop, story map, backup codes, leaderboard, game over.
 // Split out of main.js in v1.24.1 with no behaviour change. Game actions it needs (start a run, resume ...) come in through
 // `hooks` (state.js), which main.js fills at boot, so this file never imports main.js.
+import { forfeit } from './noise.js';
 import { $, contentRect, short, vh, tips, markTip, game, sound, progress, saveProgress, tipSeen, tester, effUnlocked, toContent, stats, rl, saveTips, keys, DEBUG, settings, saveJSON, SETTINGS_KEY, freeQueue, makePlayer, backend, isStory, loadJSON, wingDef, touch, hooks, setProgress, setTips, setPlayer } from './state.js';
 import { unlockedMenus, MENUS, newUnlocks, UNLOCK_FLAG, unlockToast, whatsNewAction, hasPlayed, whatsNewFlag, badgeFlag, WHATS_NEW } from './newplayer.js';
 import { BUILD } from './version.js';
@@ -290,7 +291,7 @@ function logRun(result) {
   try {
     const rec = buildRecord({ version: BUILD.version, mode: game.mode, wing: game.wingN, room: game.wave, result, killer: game.lastHit, elite: game.lastHitElite,
       perks: game.picks, banished: [...game.banished], cursed: game.picks.filter((id) => byId(id)?.kind === 'cursed'), doors: game.doorLog,
-      reno: progress.reno, time: game.playTime, maxHp: stats.maxHp, counters: rl, events: game.eventLog });
+      reno: progress.reno, time: game.playTime, maxHp: stats.maxHp, counters: rl, events: game.eventLog, noise: game.mode === 'story' ? game.noise : null });
     game.lastRun = rec;
     let runs = []; try { runs = normalizeRuns(JSON.parse(localStorage.getItem(RUN_KEY))); } catch { /* none yet */ }
     localStorage.setItem(RUN_KEY, JSON.stringify(pushRun(runs, rec)));
@@ -300,6 +301,7 @@ function logRun(result) {
 /** Bank the run's fines once (game over, wing cleared, or quitting mid-run). */
 function bankRun(result = 'q') {
   if (game.banked) return game.banked;
+  forfeit(game.noise);   // death or quitting: the unbanked noise bonus is lost (a cleared wing banked it already)
   logRun(result);
   const res = recordRun(progress, { fines: game.fines, mode: tester.on ? 'tester' : game.mode, wing: game.wingN, room: game.wave, cleared: game.wingCleared });
   setProgress(res.progress); saveProgress();
@@ -399,7 +401,7 @@ export function showGameOver() {
   $('#goTitle').textContent = won ? `${wingDef().name}: cleared!` : 'Shift over';
   $('#goSub').textContent = won ? wingDef().cleared : ''; $('#goSub').hidden = !won;
   $('#goStats').innerHTML = '';
-  const fineLine = `+${res.banked.toLocaleString()} 🪙${res.firstClear ? ' (first clear!)' : ''}`;
+  const fineLine = `+${res.banked.toLocaleString()} 🪙${res.firstClear ? ' (first clear!)' : ''}${story && game.noise.banked ? ` · ${game.noise.banked} from noise` : ''}`;
   const rows = [
     ...(story ? [['Wing', `${game.wingN} · ${wingDef().name}`], ['Room reached', won ? `${roomsIn(game.wingN)}/${roomsIn(game.wingN)} ✓` : `${game.wave}/${roomsIn(game.wingN)}`]] : []),
     ['Fines banked', fineLine], ['Fines to spend', `${progress.fines.toLocaleString()} 🪙`],
