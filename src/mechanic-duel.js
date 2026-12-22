@@ -317,7 +317,8 @@ function spotlight(ctx, g, r) {
   ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(g.x, g.y + (r > 60 ? 26 : 14)); ctx.scale(1, 0.45);
   const q = ctx.createRadialGradient(0, 0, 4, 0, 0, r * 1.2);
   q.addColorStop(0, 'rgba(255,214,120,0.35)'); q.addColorStop(1, 'rgba(255,214,120,0)');
-  ctx.fillStyle = q; ctx.beginPath(); ctx.arc(0, 0, r * 1.2, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+  ctx.fillStyle = q; ctx.beginPath(); ctx.arc(0, 0, r * 1.2, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,214,120,0.8)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0, 0, r * 0.75, 0, Math.PI * 2); ctx.stroke(); ctx.restore();   // a floor ring: easy to spot in a crowd
 }
 
 /** The gunslinger's shot: a red nib with its own trail, homing on the player for the whole flight. */
