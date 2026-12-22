@@ -24,11 +24,14 @@ function sandbox() {
   window.__now = performance.now.bind(performance);   // the real clock, for timing
   performance.now = () => 0;
   Date.now = () => 1700000000000;
+  window.__raf = window.requestAnimationFrame.bind(window);   // real frames, for timing
   window.requestAnimationFrame = () => 0;   // nothing moves unless a script steps it
   try { localStorage.clear(); localStorage.setItem('overdue.settings.v1', JSON.stringify({ sfx: false, music: false })); } catch { /* blocked */ }
 }
 
-export const launch = () => chromium.launch();
+// `raster`: a CPU canvas, so the pixels are filled on the page's thread and can be timed. Default: Chromium's accelerated canvas
+// (SwiftShader here), where the page's own time is the cost of issuing the drawing.
+export const launch = (raster = false) => chromium.launch({ args: raster ? ['--disable-gpu', '--disable-accelerated-2d-canvas'] : [] });
 
 /** A fresh page running `html`. Returns { page, ctx, errors }. */
 export async function openGame(browser, html) {

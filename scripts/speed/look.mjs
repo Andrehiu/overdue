@@ -41,6 +41,19 @@ async function shoot(page, sc) {
     o.render();
   }, sc);
   await page.waitForTimeout(sc.then ? 900 : 100);   // DOM screens finish their entry animation
+  // the frame must be there: a blank canvas would compare equal to a blank canvas
+  // (the pixels are read in the same call: a delayed re-layout resizes the canvas, which clears it)
+  const { colours, png } = await page.evaluate(() => {
+    window.__reseed(7); window.__overdue.render();
+    const c = document.querySelector('canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, seen = new Set();
+    for (let i = 0; i < d.length; i += 4 * 101) seen.add((d[i] << 16) | (d[i + 1] << 8) | d[i + 2]);
+    return { colours: seen.size, png: c.toDataURL() };
+  });
+  if (colours < 50) throw new Error(`${sc.name}: the canvas is blank (${colours} colours)`);
+  // Play scenes are the canvas itself (read straight from it: a page screenshot can catch it before it is presented).
+  // Menu scenes also have DOM on top, so they are page screenshots; the toast is timer-driven and the version label carries the commit.
+  if (sc.name !== 'title' && !sc.then) return Buffer.from(png.split(',')[1], 'base64');
+  await page.addStyleTag({ content: '#toast, .version-label { visibility: hidden !important; }' });
   await page.evaluate(() => { window.__reseed(7); window.__overdue.render(); });
   return page.screenshot({ animations: 'disabled', caret: 'hide' });
 }
@@ -70,7 +83,7 @@ const [oldRoot, newRoot = '.', out = 'qa-report/look'] = process.argv.slice(2);
 const only = process.env.ONLY;
 mkdirSync(out, { recursive: true });
 const html = [buildHtml(oldRoot), buildHtml(newRoot)];
-const browser = await launch();
+const browser = await launch(true);   // CPU canvas: the frame is finished when render() returns, so the screenshot can't catch a half-painted one
 console.log('scene       max  mean     changed%  pixels>16');
 for (const sc of SCENES.filter((s) => !only || only.split(',').includes(s.name))) {
   const shots = [];

@@ -1,6 +1,8 @@
 // Old against new, alternating on one machine: ms per frame for the game update and the drawing, at peak.
 //   node scripts/speed/time.mjs <old checkout> [new checkout = .]     env: SAMPLES (7), FRAMES (180), THROTTLE (4), ONLY=case,case
-// Drawing includes the raster (a 1 px read flushes the canvas). No GPU here, so phone numbers will differ.
+// MODE=js (default): accelerated canvas, one real animation frame per render; `draw` is the page's own time to issue the frame.
+// MODE=raster: CPU canvas with a 1 px read after each frame, so `draw` includes filling the pixels.
+// No GPU here, so phone numbers will differ.
 import { buildHtml, openGame, launch } from './common.mjs';
 
 const BUILD = ['trilogy', 'trilogy', 'trilogy', 'spinebreaker', 'spinebreaker', 'spinebreaker', 'bookmark', 'bookmark', 'bookmark', 'm_saga', 'crossfire', 'm_demolition', 'm_infinite'];
@@ -10,8 +12,9 @@ const CASES = [
   { id: 'wave15stack', mode: 'endless', wing: 1, room: 15, enemies: 20, perks: BUILD },
 ];
 const SAMPLES = +process.env.SAMPLES || 7, FRAMES = +process.env.FRAMES || 180, THROTTLE = +process.env.THROTTLE || 4;
+const RASTER = process.env.MODE === 'raster';
 
-const run = ({ c, frames }) => {
+const run = async ({ c, frames, raster }) => {
   const o = window.__overdue, g = o.game;
   window.__reseed(99);
   o.drive(true); g.time = 0; o.unlockAll(); o.startRun(c.mode, c.wing); o.startWave(c.room); o.god();
@@ -31,7 +34,8 @@ const run = ({ c, frames }) => {
   const upd = [], draw = []; let pages = 0, foes = 0;
   for (let i = -40; i < frames; i++) {
     hold();
-    const t0 = window.__now(); o.stepN(2); const t1 = window.__now(); o.render(); ctx.getImageData(0, 0, 1, 1); const t2 = window.__now();
+    if (!raster) await new Promise((r) => window.__raf(r));
+    const t0 = window.__now(); o.stepN(2); const t1 = window.__now(); o.render(); if (raster) ctx.getImageData(0, 0, 1, 1); const t2 = window.__now();
     if (i >= 0) { upd.push(t1 - t0); draw.push(t2 - t1); pages += o.counts().hazards; foes += o.counts().enemies; }
   }
   const med = (a) => a.sort((x, y) => x - y)[a.length >> 1], mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
@@ -41,9 +45,9 @@ const run = ({ c, frames }) => {
 const [oldRoot, newRoot = '.'] = process.argv.slice(2);
 const only = process.env.ONLY;
 const html = [buildHtml(oldRoot), buildHtml(newRoot)];
-const browser = await launch();
+const browser = await launch(RASTER);
 const median = (a) => [...a].sort((x, y) => x - y)[a.length >> 1];
-console.log(`CPU slowed ${THROTTLE}x, ${SAMPLES} samples of ${FRAMES} frames, median ms/frame (old -> new)`);
+console.log(`${RASTER ? 'raster' : 'js'} mode, CPU slowed ${THROTTLE}x, ${SAMPLES} samples of ${FRAMES} frames, median ms/frame (old -> new)`);
 for (const c of CASES.filter((x) => !only || only.split(',').includes(x.id))) {
   const res = [[], []];
   for (let s = 0; s < SAMPLES; s++) {
@@ -51,7 +55,7 @@ for (const c of CASES.filter((x) => !only || only.split(',').includes(x.id))) {
       const { page, ctx, errors } = await openGame(browser, html[k]);
       const cdp = await ctx.newCDPSession(page);
       await cdp.send('Emulation.setCPUThrottlingRate', { rate: THROTTLE });
-      res[k].push(await page.evaluate(run, { c, frames: FRAMES }));
+      res[k].push(await page.evaluate(run, { c, frames: FRAMES, raster: RASTER }));
       if (errors.length) throw new Error(errors[0]);
       await ctx.close();
     }

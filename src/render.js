@@ -366,15 +366,31 @@ function renderLights() {
 // ======================================================================
 // The frame: render() draws one frame, then the things it draws
 // ======================================================================
+// The floor is baked at 2x (bg). Rescaling it to the screen every frame costs more than copying it, so a copy at the canvas's own
+// pixel size is kept and rebuilt when the room or the canvas scale changes. It is opaque, on the frame's clear colour.
+const CLEAR = '#05030c';
+let fit = null, fitOf = null, fitS = 0;
+function fittedBg(s) {
+  if (fitOf === bg && fitS === s) return fit;
+  if (!fit) fit = document.createElement('canvas');
+  fit.width = Math.ceil(W * s); fit.height = Math.ceil(H * s);
+  const g = fit.getContext('2d', { alpha: false });
+  g.fillStyle = CLEAR; g.fillRect(0, 0, fit.width, fit.height);
+  g.scale(s, s); g.drawImage(bg, 0, 0, W, H);
+  fitOf = bg; fitS = s;
+  return fit;
+}
+
 export function render() {
   const s = viewScale * dpr;
   const tr = game.trauma * game.trauma;
   const ox = settings.motion ? (Math.random() * 2 - 1) * tr * 14 : 0;
   const oy = settings.motion ? (Math.random() * 2 - 1) * tr * 14 : 0;
+  const floor = bg && fittedBg(s), bx = Math.round(ox * s), by = Math.round(oy * s);   // whole pixels: a straight copy, even while shaking
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.fillStyle = '#05030c'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  if (!floor || bx || by || canvas.width > floor.width || canvas.height > floor.height) { ctx.fillStyle = CLEAR; ctx.fillRect(0, 0, canvas.width, canvas.height); }
+  if (floor) ctx.drawImage(floor, bx, by);
   ctx.setTransform(s, 0, 0, s, ox * s, oy * s);
-  if (bg) ctx.drawImage(bg, 0, 0, W, H);
   if (waterTheme) drawWaterLive();
 
   for (const t of telegraphs) drawTelegraph(t);
