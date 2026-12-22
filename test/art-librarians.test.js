@@ -8,9 +8,9 @@ import { THEMES, plankL } from '../src/themes.js';
 
 let made = 0;
 function stubCtx() {
-  const o = { drawn: 0, depth: 0, globalAlpha: 1, stack: [] };
+  const o = { drawn: 0, depth: 0, globalAlpha: 1, stack: [], words: [] };
   return new Proxy(o, { get(_, k) {
-    if (k in o) return o[k];
+    if (k === 'measureText') return (t) => ({ width: String(t).length * 9 }); if (/^create\w+Gradient$/.test(String(k))) return () => ({ addColorStop() {} }); if (k === 'fillText') return (t) => { o.words.push(String(t)); }; if (k in o) return o[k];
     return (...a) => {
       for (const v of a) if (typeof v === 'number') assert.ok(Number.isFinite(v), `${String(k)}(${a})`);
       if (k === 'arc') assert.ok(a[2] >= 0); if (k === 'ellipse') assert.ok(a[2] >= 0 && a[3] >= 0);
@@ -75,9 +75,10 @@ const lin = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 
 const lum = (hex) => { const n = parseInt(hex.slice(1), 16); return 0.2126 * lin((n >> 16) & 255) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255); };
 function hsl(h, s, l) { s /= 100; l /= 100; const a = s * Math.min(l, 1 - l), f = (n) => { const k = (n + h / 30) % 12; return l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); }; return '#' + [f(0), f(8), f(4)].map((v) => Math.round(v * 255).toString(16).padStart(2, '0')).join(''); }
 
-test('no enemy hue in the colours, and none typed straight into the drawing code (the courier portrait keeps today\'s colours)', () => {
+test('no enemy hue in the colours, and none typed straight into the drawing code (menu wood, menu hearts and the courier\'s own colours are listed)', () => {
   for (const [n, hex] of Object.entries(L.COL)) assert.ok(!isEnemyHue(hex), `${n} ${hex}`);
-  const today = ['#c69c6d', '#8a5a2b', '#5a3818', '#f1c27d'], src = readFileSync(new URL('../src/art/librarians.js', import.meta.url), 'utf8');
+  // the courier's own colours, then the choice screen: the bookshelf's wood and paper, and the HUD's heart
+  const today = ['#c69c6d', '#8a5a2b', '#5a3818', '#f1c27d', '#2a1a14', '#5b4335', '#6b4636', '#35211a', '#3e281f', '#38231b', '#a56c43', '#6d4329', '#d39a68', '#ff6b81'], src = readFileSync(new URL('../src/art/librarians.js', import.meta.url), 'utf8');
   for (const hex of src.match(/#[0-9a-f]{6}\b/gi)) assert.ok(!isEnemyHue(hex) || today.includes(hex), hex);
 });
 
@@ -87,10 +88,24 @@ test('the bodies stand out from the brightest floor plank of every theme', () =>
   console.log('worst librarian body minus brightest plank:', worst.toFixed(3));
 });
 
-test('choice screen: three states told apart by words, the hiding book is named and escaped, four empty places', () => {
-  const list = [{ id: 'courier', found: true }, { id: 'cat', found: true, hearts: 3 }, { id: 'janitor', found: false, book: 'A <b>ook' }], html = L.whoHTML(list, 'cat');
-  assert.deepEqual(list.map((e) => L.whoState(e, 'cat')), ['free', 'on', 'locked']);
-  for (const words of ['Works tonight', 'Tap to pick', 'Locked', 'Not found yet', '3 hearts', 'A &#60;b&#62;ook']) assert.ok(html.includes(words), words);
-  assert.ok(!html.includes('The Janitor'), 'the name stays a secret'); assert.equal(html.split('Empty<').length - 1, L.EMPTY_PLACES); assert.match(L.WHO_CSS, /min-height:44px/);
-  for (const id of L.WHO_IDS) for (const found of [true, false]) L.drawWho(stubCtx(), id, found, 0, 0, 100, 100);
+const listOf = (n, found = 2) => ['courier', 'cat', 'janitor', 'archivist', 'deputy', 'x', 'y'].slice(0, n).map((id, i) => ({ id, found: i < found, book: id === 'archivist' ? 'A <b>ook' : undefined }));
+test('choice screen: 1 to 7 librarians fit iPhone landscape beside the notch and iPad, every target 44 px or more and none overlapping', () => {
+  for (const [W, H, safe] of [[844, 390, { l: 47, r: 47, b: 21 }], [667, 331, {}], [667, 331, { l: 47, r: 47, b: 21 }], [932, 430, { l: 59, r: 59, b: 21 }], [1180, 820, {}], [1024, 768, { b: 20 }]]) for (let n = 1; n <= 7; n++) for (let sel = 0; sel < n; sel++) {
+    const at = `${W}x${H} n${n}`, l = L.layoutWho(W, H, safe, n), hits = L.whoHits(l, { list: listOf(n, 3), sel });
+    for (const h of hits) assert.ok(h.w >= 44 && h.h >= 44 && h.x >= (safe.l || 0) && h.x + h.w <= W - (safe.r || 0) && h.y >= 0 && h.y + h.h <= H, `${at} ${h.id}`);
+    for (const a of hits) for (const b of hits) assert.ok(a === b || a.x + a.w <= b.x + 0.01 || b.x + b.w <= a.x + 0.01 || a.y + a.h <= b.y + 0.01 || b.y + b.h <= a.y + 0.01, `${at}: ${a.id} over ${b.id}`);
+    assert.ok(l.card.h > 120 && l.card.y + l.card.h < l.tiles[0].y - l.up, at);
+  }
+});
+test('choice screen: Start only for someone found, hidden ones keep their name secret, only listed librarians are shown', () => {
+  const show = (sel, list = listOf(5)) => { const c = stubCtx(), l = L.drawWhoScreen(c, 844, 390, { list, sel }); whole(c, 'who'); return { words: c.words.join('|'), hits: L.whoHits(l, { list, sel }) }; };
+  const cat = show(1), jan = show(2), arc = show(3); assert.match(cat.words, /The Cat\|/); assert.match(cat.words, /Start the night/); assert.ok(cat.hits.some((h) => h.id === 'start')); assert.equal(cat.words.split('Hidden').length - 1, 3);
+  for (const q of [jan, arc]) { assert.match(q.words, /Not found yet/); assert.match(q.words, /Locked/); assert.ok(!q.hits.some((h) => h.id === 'start')); } assert.ok(!/Janitor/.test(jan.words + jan.hits.map((h) => h.label))); assert.match(jan.words.replaceAll('|', ' '), /The Sunken Stacks/); assert.match(arc.words, /A <b>ook/);
+  assert.ok(show(3, listOf(5, 5)).words.includes('Not found yet'), 'an id without art cannot be started'); for (const id of L.WHO_IDS) for (const found of [true, false]) L.drawWho(stubCtx(), id, found, 0, 0, 100, 100);
+  L.registerWho('x', { name: 'The Tester', short: 'Tester', hearts: 4, line: 'Tests.', portrait: (g) => g.fillRect(0, 0, 1, 1) }); assert.match(show(5, listOf(6, 6)).words, /The Tester/);
+});
+test('choice screen: extra hearts are drawn like the HUD, with a + past 15', () => {
+  const pink = (hearts) => { const c = stubCtx(); let n = 0; c.fill = () => { if (c.fillStyle === '#ff6b81') n++; }; L.drawWhoScreen(c, 844, 390, { list: [{ id: 'cat', found: true, hearts }], sel: 0 }); return [n, c.words.includes('+')]; };
+  assert.deepEqual([pink(undefined), pink(7), pink(15), pink(17)], [[3, false], [7, false], [15, false], [15, true]]);
+  const src = readFileSync(new URL('../src/render.js', import.meta.url), 'utf8'); assert.ok(src.includes("'#ff6b81'"), 'still the HUD heart colour');
 });

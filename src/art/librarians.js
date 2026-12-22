@@ -29,16 +29,20 @@
 //   drawBucketPips(ctx, p, bucket, gs, t, motion)                        four pages under the janitor's feet: small and hollow or filled, then larger and all gold with an arrow when full
 //   drawHelpSign(ctx, p, t, motion)                                      above a trapped librarian
 //  Rescue in a room: drawLibrarian(..., { act: 'trapped' }), then act 'freed' with k 0..1. Both face the viewer whatever the aim. FREED_LIFE is a good length.
-//  Choice screen: put WHO_CSS in the page once, then mountWho(el, { list, tonight, onPick, onStart, onBack }) -> { update(list, tonight) }. el fills the stage.
-//   list = [{ id, found, hearts, book }] for courier, cat, janitor: found = playable, book = the book that hides them. The last 4 places are drawn empty. Works in the rotated stage (sizes are cq units).
-//   drawWho(ctx, id, found, x, y, w, h)           the portrait alone, or its dark outline with "?".
+//  Choice screen (needs shelf.js, and its SHELF_CSS on the page): mountWho(el, { list, tonight, safe, dpr, onPick, onStart, onBack }) -> { update(list, tonight), paint() }. el fills the
+//   stage and has a position; call paint() after a resize. list = 1 to 7 of { id, found, hearts, book, line }: found = playable; hearts = the real total with upgrades (HUD hearts, "+" past 15);
+//   book = a book id of shelf.js or a title. Tapping a portrait shows its card (onPick for a found one); Start gives onStart(id). Or drive it like the shelf: drawWhoScreen() + whoHits().
+//   registerWho(id, { name, short, hearts, line, book, portrait })   adds a later librarian. An id nobody registered shows as a hidden someone.
+//   drawWho(ctx, id, found, x, y, w, h, density)                     the portrait alone, or the hidden figure with "?".
 //  warmLibrarian(who)                             builds the standing sprites when that librarian is picked, so the first turn has no hitch.
 //
 // SIZE. Drawn for the same 13 px body as the courier (courier: 38 x 30 units before gs). Only thin parts reach further: tail, ears, mop.
 // COST. One cached sprite per part and light direction (8), built the first time it is seen. No path is built per frame. Counts and drawImage per frame: printed by test/art-librarians.test.js.
-import { TAU, INK, GOLD, spr, tint, white, outlineOf, lightBucket, bucketVec, toon, tEll, tBox, tPoly, fillEll, stroke, light, dark } from '../toon.js';
+import { TAU, INK, GOLD, spr, white, lightBucket, bucketVec, toon, tEll, tBox, tPoly, fillEll, stroke, light, dark } from '../toon.js';
 import { drawCourierAbove } from '../courier-art.js';
 import { PLAYER } from '../palette.js';
+import { heartsView } from '../courier.js';
+import { FONT, BOOKS, bookOf, drawEmblem, mountHits } from './shelf.js';
 
 export const WHO_IDS = ['courier', 'cat', 'janitor'];
 export const ACTS = { cat: ['idle', 'run', 'throw', 'dash', 'hiss-windup', 'hiss', 'shush', 'hurt', 'down', 'cheer', 'trapped', 'freed'], janitor: ['idle', 'run', 'throw', 'dash', 'sweep', 'hurl', 'shush', 'hurt', 'down', 'cheer', 'trapped', 'freed'] };
@@ -411,82 +415,112 @@ const PORTRAIT = {
     g.save(); g.translate(-32, 34); for (const [x, y, r] of [[-7, -13, -0.4], [6, -13, 0.35], [0, -16, 0]]) { g.save(); g.translate(x, y); g.rotate(r); tBox(g, -5, -7, 10, 13, 1, C.page, undefined); g.restore(); } tPoly(g, [[-13, -9], [13, -9], [9, 13], [-9, 13]], C.steel); fillEll(g, -5, 1, 1.8, 6, '#ffffff', 0.15); g.restore();
   },
 };
-const portrait = (id) => flat(`who|${id}`, 54, PORTRAIT[id]);
-/** Not found yet: the shape only, with a pale edge and a "?". */
-const mystery = (id) => flat(`who?|${id}`, 58, (g) => {
-  const c = portrait(id), o = outlineOf(c, '#a99cd0', 1.8), i = tint(c, '#241a3e'); g.drawImage(o, -o.half, -o.half, o.half * 2, o.half * 2); g.drawImage(i, -54, -54, 108, 108);
-  g.font = '900 46px ui-monospace, Menlo, monospace'; g.textAlign = 'center'; g.lineWidth = 8; g.strokeStyle = INK; g.strokeText('?', 0, 14); g.fillStyle = '#f3ead2'; g.fillText('?', 0, 14);
-});
-/** Portrait or dark outline, fitted into the box. */
-export function drawWho(ctx, id, found, x, y, w, h) { const c = found ? portrait(id) : mystery(id), n = (Math.min(w, h) / 100) * c.half * 2; ctx.drawImage(c, x + (w - n) / 2, y + (h - n) / 2, n, n); }
-const peg = (g) => { tBox(g, -30, -24, 60, 15, 5, '#6d5fa0'); for (const [c, w] of [[INK, 11], [GOLD, 6]]) stroke(g, [[0, -14], [0, 4], [6, 10], [13, 5]], c, w); };   // an empty coat peg
-function drawPeg(ctx, w, h) { const c = flat('peg', 40, peg), n = Math.min(w * 1.1, h * 1.5); ctx.drawImage(c, (w - n) / 2, (h - n) / 2 + n * 0.08, n, n); }
-
-// ---------------------------------------------------------------- "Who works tonight?"
-/** Name, hearts and the one line on what is different. The game may override hearts and book per entry of `list`. */
+/** Name, hearts, the one line on what is different and the book that hides them. Later librarians join with registerWho(); until then an id in the list shows as a hidden someone. */
 export const WHO = {
-  courier: { name: 'The Book Courier', hearts: 5, line: 'Throws books. Steady all-rounder.' },
-  cat: { name: 'The Cat', hearts: 3, line: 'Very fast. Hisses to scare enemies back.', book: 'The Night Shift' },
-  janitor: { name: 'The Janitor', hearts: 5, line: 'Mops up enemy pages, then hurls them back.', book: 'The Sunken Stacks' },
+  courier: { name: 'The Book Courier', short: 'Courier', hearts: 5, line: 'Throws books. Steady all-rounder.' },
+  cat: { name: 'The Cat', short: 'Cat', hearts: 3, line: 'Very fast. Hisses to scare enemies back.', book: 'nightshift' },
+  janitor: { name: 'The Janitor', short: 'Janitor', hearts: 5, line: 'Mops up enemy pages, then hurls them back.', book: 'sunken' },
 };
-export const EMPTY_PLACES = 4;
-export const WHO_CSS = `
-.who{position:absolute;inset:0;container-type:size;color:#f3ead2;background:#171029;font-family:ui-monospace,Menlo,Consolas,"Liberation Mono",monospace;text-align:left}
-.who *{box-sizing:border-box;min-width:0}
-.who-in{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);gap:clamp(8px,2.4cqh,22px);padding:max(10px,var(--sa-t,0px)) max(14px,var(--sa-r,0px)) max(12px,var(--sa-b,0px)) max(14px,var(--sa-l,0px))}
-.who-top{display:flex;align-items:center;gap:12px}
-.who-top h2{flex:1;margin:0;font-size:clamp(18px,3.1cqw,36px);line-height:1.1}
-.who button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
-.who-top button{min-height:44px;padding:0 clamp(12px,2cqw,28px);border-radius:10px;border:2px solid #6d5fa0;background:#251a42;font-weight:700;font-size:clamp(14px,1.8cqw,21px)}
-.who-top .who-go{background:#ffd54a;border-color:#140a08;color:#140a08}
-.who-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,.62fr);gap:clamp(8px,1.3cqw,18px);min-height:0;height:100%;max-height:54cqw;align-self:center}
-.who-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:clamp(2px,.8cqh,10px);height:100%;min-height:0;padding:clamp(6px,1.6cqh,18px) clamp(8px,1cqw,18px);border:2px solid #6d5fa0;border-radius:14px;background:#2a1f4a;text-align:center}
-.who canvas{background:none;height:auto}
-.who-card canvas{flex:1 1 0;min-height:0;width:100%;object-fit:contain;pointer-events:none}
-.who-card strong{font-size:clamp(14px,1.9cqw,25px);line-height:1.1}
-.who-hearts{display:flex;gap:3px;height:clamp(13px,1.7cqw,22px)}.who-hearts svg{height:100%;width:auto;display:block}
-.who-line{font-size:clamp(12px,1.42cqw,18px);line-height:1.25;min-height:2.5em;margin:0;text-wrap:balance}
-.who-tag{display:flex;align-items:center;justify-content:center;gap:.4em;width:100%;min-height:clamp(22px,6.6cqh,40px);border-radius:7px;font-size:clamp(12px,1.4cqw,18px);font-weight:700;border:2px dashed #8f80c4}
-.who-card[data-s=on]{border-color:#ffd54a;box-shadow:0 0 0 2px #ffd54a;background:#3a2c63}
-.who-card[data-s=on] .who-tag{background:#ffd54a;color:#140a08;border:2px solid #ffd54a}
-.who-card[data-s=free] .who-tag{border-style:solid}
-.who .who-card[data-s=locked]{background:#1b1332;border-style:dashed;cursor:default}
-.who-card[data-s=locked] .who-line,.who-card[data-s=locked] .who-tag{color:#cbbfe6}
-.who-later{display:grid;grid-template:repeat(2,minmax(0,1fr))/repeat(2,minmax(0,1fr));gap:clamp(6px,1cqw,14px);min-height:0}
-.who-later div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:0;border:2px dashed #54478a;border-radius:12px;font-size:clamp(12px,1.25cqw,16px);color:#b3a6d6;padding:4px;text-align:center;line-height:1.1}
-.who-later canvas{flex:0 1 52%;min-height:0;width:100%;object-fit:contain}
-.who button:focus-visible{outline:3px solid #7bd88f;outline-offset:2px}
-.who-card.who-no{animation:who-no .3s}@keyframes who-no{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-.who.still .who-card.who-no{animation:none;outline:3px solid #cbbfe6}@media(prefers-reduced-motion:reduce){.who-card.who-no{animation:none;outline:3px solid #cbbfe6}}
-`;
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-const HEART = '<svg viewBox="0 0 22 20" aria-hidden="true"><path d="M11 18.5C3 12.5 1.5 9 1.5 6.3 1.5 1.2 8.6.2 11 5.1 13.4.2 20.5 1.2 20.5 6.3 20.5 9 19 12.5 11 18.5Z" fill="#7bd88f" stroke="#140a08" stroke-width="2.4"/></svg>';
-/** 'on' (works tonight), 'free' (found, tap to pick) or 'locked' (not found yet). */
-export const whoState = (e, tonight) => (!e.found && e.id !== 'courier' ? 'locked' : e.id === tonight ? 'on' : 'free');
-export function whoHTML(list, tonight) {
-  const card = (e) => {
-    const w = WHO[e.id], s = whoState(e, tonight), n = e.hearts || w.hearts, locked = s === 'locked', book = esc(e.book || w.book || '');
-    return `<button type="button" class="who-card" data-who="${e.id}" data-s="${s}" aria-pressed="${s === 'on'}"${locked ? ' aria-disabled="true"' : ''}><canvas width="360" height="360" aria-hidden="true"></canvas><strong>${locked ? 'Not found yet' : w.name}</strong>`
-      + (locked ? `<p class="who-line">Rescue them in ${book}.</p><span class="who-tag">🔒 Locked</span>` : `<span class="who-hearts" role="img" aria-label="${n} hearts">${HEART.repeat(n)}</span><p class="who-line">${w.line}</p><span class="who-tag">${s === 'on' ? '✓ Works tonight' : 'Tap to pick'}</span>`) + '</button>';
+/** w = { name, short, hearts, line, book, portrait(g) }: portrait draws 100 x 100 units around (0,0). */
+export function registerWho(id, w) { WHO[id] = w; if (w.portrait) PORTRAIT[id] = w.portrait; }
+const someone = (g) => { toon(g, (q) => { q.moveTo(-30, 46); q.quadraticCurveTo(-30, 14, 0, 13); q.quadraticCurveTo(30, 14, 30, 46); q.closePath(); }, '#ffffff', { cx: 0, cy: 30, rx: 30, ry: 16 }); tEll(g, 0, -8, 23, 25, '#ffffff'); };   // nobody we have drawn yet
+/** Not found yet: a filled, dim figure with light on one edge, eyes looking out and a "?" on the chest. */
+function hidden(g, id, size, density) {
+  const px = Math.max(8, Math.ceil(size * density)), shape = (col, dx = 0) => {
+    const c = document.createElement('canvas'); c.width = c.height = px; const q = c.getContext('2d'); q.scale(px / 108, px / 108); q.translate(54 + dx, 54 + dx); q.lineJoin = 'round'; q.lineCap = 'round'; (PORTRAIT[id] || someone)(q);
+    q.globalCompositeOperation = 'source-in'; q.fillStyle = col; q.fillRect(-120, -120, 240, 240); return c;
   };
-  return `<div class="who-in"><div class="who-top"><h2>Who works tonight?</h2><button type="button" data-do="back">Back</button><button type="button" class="who-go" data-do="start">Start the night</button></div>`
-    + `<div class="who-row">${list.map(card).join('')}<div class="who-later" role="img" aria-label="${EMPTY_PLACES} empty places for later">${'<div><canvas width="160" height="120" aria-hidden="true"></canvas>Empty</div>'.repeat(EMPTY_PLACES)}</div></div></div>`;
+  g.drawImage(shape('#9d8fd0'), -54, -54, 108, 108);
+  const body = shape('#4b3f78', 2.2), q = body.getContext('2d'); q.globalCompositeOperation = 'destination-in'; q.drawImage(shape('#000000'), -56.2, -56.2, 108, 108); g.drawImage(body, -54, -54, 108, 108);
+  for (const s of [-1, 1]) { fillEll(g, s * 9, -6, 5, 5.6, '#e9e2ff'); fillEll(g, s * 9 + 1, -5.4, 2.4, 3, INK); }
+  g.font = `900 30px ${FONT}`; g.textAlign = 'center'; g.lineWidth = 7; g.strokeStyle = INK; g.strokeText('?', 0, 41); g.fillStyle = PAPER; g.fillText('?', 0, 41);
 }
-/** Build the screen in `el`. Taps call onPick(id), onStart(id), onBack(). onPick only fires for a librarian who has been found. */
+/** The portrait alone, or the hidden figure, centred in the box. */
+export function drawWho(ctx, id, found, x, y, w, h, density = 2) {
+  const n = Math.min(w, h), known = found && PORTRAIT[id]; ctx.save(); ctx.translate(x + w / 2, y + h / 2); ctx.scale(n / 100, n / 100); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  if (known) PORTRAIT[id](ctx); else hidden(ctx, id, n, density); ctx.restore();
+}
+
+// ---------------------------------------------------------------- "Who works tonight?": drawn like the bookshelf it opens from (same wall, plank, button, lettering as shelf.js)
+const PAPER = '#fff4d8', CREAM = '#f3ead2', BROWN = '#2a1a14', SOFT = '#5b4335', WOOD = '#6b4636';
+const box = (g, x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
+function txt(g, s, x, y, size, col, { a = 'left', w = 800, max = 0, ol = 0 } = {}) {
+  g.font = `${w} ${size}px ${FONT}`; if (max) { const m = g.measureText(s).width; if (m > max) { size *= max / m; g.font = `${w} ${size}px ${FONT}`; } }
+  g.textAlign = a; g.textBaseline = 'alphabetic'; if (ol) { g.strokeStyle = INK; g.lineWidth = ol; g.lineJoin = 'round'; g.strokeText(s, x, y); } g.fillStyle = col; g.fillText(s, x, y);
+}
+function lines(g, s, size, max) {
+  g.font = `600 ${size}px ${FONT}`; const out = ['']; for (const w of s.split(' ')) { const l = out[out.length - 1], n = l ? `${l} ${w}` : w; if (l && g.measureText(n).width > max) out.push(w); else out[out.length - 1] = n; } return out;
+}
+function button(g, r, label, c, ink, size) {
+  box(g, r.x, r.y, r.w, r.h, 12); g.fillStyle = dark(c, 0.36); g.fill(); g.save(); g.clip(); box(g, r.x, r.y, r.w, r.h - Math.max(3, r.h * 0.09), 12); g.fillStyle = c; g.fill(); g.fillStyle = light(c, 0.4); box(g, r.x + 8.4, r.y + 3.7, r.w - 16.8, 2.6, 1.3); g.fill(); g.restore();
+  box(g, r.x, r.y, r.w, r.h, 12); g.strokeStyle = INK; g.lineWidth = 3; g.stroke(); txt(g, label, r.x + r.w / 2, r.y + r.h / 2 + size * 0.32, size, ink, { a: 'center', max: r.w - 22 });
+}
+/** The heart of the HUD (heartPath() and drawHUD() in src/render.js): same shape, colour and outline. */
+function heart(g, x, y, s) {
+  g.beginPath(); g.moveTo(x, y + s * 0.3); g.bezierCurveTo(x, y, x - s * 0.5, y, x - s * 0.5, y + s * 0.3); g.bezierCurveTo(x - s * 0.5, y + s * 0.6, x, y + s * 0.8, x, y + s);
+  g.bezierCurveTo(x, y + s * 0.8, x + s * 0.5, y + s * 0.6, x + s * 0.5, y + s * 0.3); g.bezierCurveTo(x + s * 0.5, y, x, y, x, y + s * 0.3); g.closePath();
+  g.fillStyle = '#ff6b81'; g.fill(); g.strokeStyle = 'rgba(0,0,0,0.75)'; g.lineWidth = s / 11; g.stroke();
+}
+function badge(g, x, y, r, locked) {   // tick = works tonight, padlock = not found yet
+  fillEll(g, x, y, r + 1.8, r + 1.8, INK); fillEll(g, x, y, r, r, locked ? '#d9d3c3' : GOLD);
+  if (!locked) return stroke(g, [[x - r * 0.45, y + r * 0.02], [x - r * 0.1, y + r * 0.4], [x + r * 0.5, y - r * 0.38]], INK, r * 0.28);
+  g.strokeStyle = INK; g.lineWidth = r * 0.2; g.beginPath(); g.arc(x, y - r * 0.12, r * 0.28, Math.PI, 0); g.stroke(); g.fillStyle = INK; box(g, x - r * 0.45, y - r * 0.12, r * 0.9, r * 0.62, r * 0.12); g.fill();
+}
+/** Rects for n librarians (1 to 7) in W x H CSS px: { back, card, pic, info, start, tiles[n], plankY, plankH, ... }. Every tap target is at least 44 px. */
+export function layoutWho(W, H, safe = {}, n = 3) {
+  const s = { l: Math.max(safe.l || 0, 12), r: Math.max(safe.r || 0, 12), t: safe.t || 0, b: Math.max((safe.b || 0) * 0.6, 8) }, u = Math.min(W / 844, H / 390), tall = H / W > 0.6, avail = W - s.l - s.r - 12, mid = (s.l + W - s.r) / 2;
+  const back = { x: s.l + 6, y: Math.max(s.t, Math.round(12 * u)), w: Math.max(84, 92 * Math.min(u, 1.3)), h: 44 }, plankH = Math.max(23, 25 * u), plankY = H - s.b - plankH - (tall ? H * 0.03 : 0);
+  const step = Math.min(avail / n, Math.max(100, (tall ? 146 : 104) * u)), tw = Math.max(46, Math.min(step - 9, (tall ? 118 : 68) * u)), up = 7 * u;
+  const tiles = Array.from({ length: n }, (_, i) => ({ x: mid + (i - (n - 1) / 2) * step - tw / 2, y: plankY - tw, w: tw, h: tw }));
+  const y = back.y + 44 + 8 * u, h = plankY - tw - up - 10 * u - y, w = Math.min(avail, h * (tall ? 2.1 : 3.1)), card = { x: mid - w / 2, y, w, h }, pad = Math.max(9, 13 * u);
+  const pic = { x: card.x + pad, y: y + pad, w: Math.min((h - pad * 2) * 1.12, w * 0.42), h: h - pad * 2 }, ix = pic.x + pic.w + pad * 1.4, info = { x: ix, y: pic.y, w: card.x + w - pad * 1.2 - ix, h: pic.h }, bh = Math.max(46, 50 * Math.min(1.35, u));
+  return { W, H, s, u, tall, back, card, pad, pic, info, start: { x: ix, y: info.y + info.h - bh, w: info.w, h: bh }, tiles, step, up, plankY, plankH };
+}
+const entry = (e) => { const w = WHO[e.id] || {}, found = !!w.name && (e.found || e.id === 'courier'), b = e.book || w.book; return { id: e.id, found, name: w.name, short: w.short, line: e.line || w.line, hearts: e.hearts ?? w.hearts ?? 5, book: BOOKS.some((q) => q.id === b) ? bookOf(b).name : b || 'a later book', bookId: BOOKS.some((q) => q.id === b) ? b : null }; };
+/** Buttons for mountHits() of shelf.js. Ids: 'back', 'start' (only for someone found), 'w0'.. in list order. */
+export function whoHits(L, m) {
+  const E = m.list.map(entry), on = E[m.sel];
+  return [{ id: 'back', label: 'Shelf', ...L.back }, ...E.map((e, i) => ({ id: `w${i}`, label: e.found ? `${e.name}, ${e.hearts} hearts${i === m.sel ? ', works tonight' : ''}. ${e.line}` : `Not found yet. Hidden in ${e.book}`, x: L.tiles[i].x + L.tiles[i].w / 2 - Math.max(L.tiles[i].w, L.step) / 2, y: L.tiles[i].y - L.up, w: Math.max(L.tiles[i].w, L.step), h: L.tiles[i].h + L.up + L.plankH })), ...(on.found ? [{ id: 'start', label: `Start the night as ${on.name}`, ...L.start }] : [])];
+}
+function plate(g, r, rad, found, lw) {   // the night-blue board behind a portrait
+  box(g, r.x, r.y, r.w, r.h, rad); const q = g.createLinearGradient(0, r.y, 0, r.y + r.h); q.addColorStop(0, found ? '#24508f' : '#15122b'); q.addColorStop(1, found ? '#5b8fc9' : '#2a2350'); g.fillStyle = q; g.fill(); g.strokeStyle = INK; g.lineWidth = lw; g.stroke();
+}
+/** m = { list: [{ id, found, hearts, book }], sel }. env = { dpr, safe } as in shelf.js. Paint it once per change, not per frame. */
+export function drawWhoScreen(g, W, H, m, env = {}) {
+  const L = layoutWho(W, H, env.safe, m.list.length), { u, card, pic, info, start, tall } = L, D = env.dpr || 2, E = m.list.map(entry), on = E[m.sel];
+  g.fillStyle = '#35211a'; g.fillRect(0, 0, W, H); const pw = 96 * u; for (let i = 0; i * pw < W; i++) { g.fillStyle = i % 2 ? '#3e281f' : '#38231b'; g.fillRect(i * pw, 0, pw - 3 * u, H); }
+  const cx = card.x + card.w / 2, q = g.createRadialGradient(cx, card.y + card.h / 2, 10, cx, card.y + card.h / 2, Math.max(W * 0.5, H * 0.6)); q.addColorStop(0, 'rgba(255,197,107,0.55)'); q.addColorStop(0.55, 'rgba(255,180,90,0.2)'); q.addColorStop(1, 'rgba(255,180,90,0)'); g.fillStyle = q; g.fillRect(0, 0, W, H);
+  button(g, L.back, 'Shelf', WOOD, CREAM, 17); txt(g, 'Who works tonight?', W / 2, L.back.y + 31, Math.max(23, (tall ? 30 : 25) * u), CREAM, { a: 'center', max: W - 2 * (L.back.x + L.back.w) - 20, ol: 5 });
+  // the staff card
+  box(g, card.x + 5, card.y + 7, card.w, card.h, 14); g.fillStyle = 'rgba(0,0,0,0.35)'; g.fill(); box(g, card.x, card.y, card.w, card.h, 14); g.fillStyle = '#d9c592'; g.fill(); box(g, card.x, card.y, card.w, card.h - 5, 14); g.fillStyle = PAPER; g.fill(); box(g, card.x, card.y, card.w, card.h, 14); g.strokeStyle = INK; g.lineWidth = 3.6; g.stroke();
+  plate(g, pic, 9, on.found, 3); g.save(); box(g, pic.x, pic.y, pic.w, pic.h, 9); g.clip(); const n = Math.min(pic.w, pic.h) * 0.97; drawWho(g, on.id, on.found, pic.x + (pic.w - n) / 2, pic.y + pic.h - n * 0.98, n, n, D); g.restore();
+  const f = Math.min(1.5, info.h / 178), ns = 27 * f, ls = Math.max(14.5, 17 * f), room = start.y - info.y, words = lines(g, on.found ? on.line : `Hidden in ${on.book}. Find them there to play as them.`, ls, info.w), hs = on.found ? 23 * f : 0, block = ns + (hs ? hs + 9 * f : 7 * f) + words.length * ls * 1.22 + 4 * f;
+  let y = info.y + Math.max(0, (room - block) / 2) + ns * 0.8; txt(g, on.found ? on.name : 'Not found yet', info.x, y, ns, BROWN, { w: 900, max: info.w });
+  if (on.found) { const hv = heartsView(on.hearts, on.hearts), st = Math.min(hs * 1.22, info.w / (hv.icons + (hv.more ? 1 : 0))), z = st / 1.22; y += 9 * f; for (let i = 0; i < hv.icons; i++) heart(g, info.x + z / 2 + i * st, y + (hs - z) / 2, z); if (hv.more) txt(g, '+', info.x + hv.icons * st, y + hs * 0.8, hs, BROWN); y += hs; }
+  if (!on.found) y += 7 * f;
+  for (const w of words) txt(g, w, info.x, (y += ls * 1.22), ls, SOFT, { w: 600, max: info.w });
+  if (on.found) button(g, start, 'Start the night', '#2bb3a3', '#081f1c', 19 * Math.min(1.3, Math.max(0.95, u))); else { box(g, start.x, start.y, start.w, start.h, 12); g.fillStyle = '#e6d6ac'; g.fill(); g.setLineDash?.([7, 6]); g.strokeStyle = SOFT; g.lineWidth = 2; g.stroke(); g.setLineDash?.([]); badge(g, start.x + 25, start.y + start.h / 2, 11, true); txt(g, 'Locked', start.x + start.w / 2 + 12, start.y + start.h / 2 + 6, 18, SOFT, { a: 'center' }); }
+  // the plank and everyone on it
+  g.fillStyle = INK; g.fillRect(0, L.plankY - 2, W, L.plankH + 5); g.fillStyle = '#a56c43'; g.fillRect(0, L.plankY + 1, W, L.plankH - 5 * u); g.fillStyle = '#6d4329'; g.fillRect(0, L.plankY + 1 + L.plankH - 5 * u, W, 5 * u); g.fillStyle = '#d39a68'; g.fillRect(0, L.plankY + 1, W, 2.4 * u); g.fillStyle = 'rgba(12,6,6,0.42)'; g.fillRect(0, L.plankY + L.plankH + 3, W, H);
+  E.forEach((e, i) => {
+    const t = L.tiles[i], sel = i === m.sel, r = { x: t.x, y: t.y - (sel ? L.up : 3), w: t.w, h: t.h }, k = Math.min(1.35, t.w / 68);
+    if (sel) { box(g, r.x - 4.5, r.y - 4.5, r.w + 9, r.h + 9, 12); g.fillStyle = INK; g.fill(); box(g, r.x - 2.6, r.y - 2.6, r.w + 5.2, r.h + 5.2, 10); g.fillStyle = GOLD; g.fill(); }
+    plate(g, r, 8, e.found, 2.6); g.save(); box(g, r.x + 1, r.y + 1, r.w - 2, r.h - 2, 7); g.clip(); drawWho(g, e.id, e.found, r.x + 2, r.y + 3, r.w - 4, r.h - 3, D); g.restore();
+    if (!e.found && e.bookId) { const b = 9.5 * Math.max(1, k); fillEll(g, r.x + b * 0.9, r.y + b * 0.9, b + 1.8, b + 1.8, INK); fillEll(g, r.x + b * 0.9, r.y + b * 0.9, b, b, bookOf(e.bookId).color); drawEmblem(g, e.bookId, r.x + b * 0.9, r.y + b * 0.9, b * 1.5); }
+    if (sel && e.found || !e.found) badge(g, r.x + r.w - 6 * k, r.y + 6 * k, 8 * Math.max(1, k), !e.found);
+    txt(g, e.found ? e.short : 'Hidden', t.x + t.w / 2, L.plankY + L.plankH * 0.62, Math.max(13, 13.5 * u), sel ? GOLD : CREAM, { a: 'center', max: L.step - 8, ol: 3.4 });
+  });
+  return L;
+}
+/** The whole screen inside `el` (which fills the stage; position it). o = { list, tonight, safe, dpr, onPick(id), onStart(id), onBack() }. Tapping someone hidden shows their card without calling onPick. SHELF_CSS of shelf.js must be on the page. */
 export function mountWho(el, o) {
-  let list = o.list, tonight = o.tonight || 'courier';
+  let list = o.list, id = o.tonight || 'courier'; const cv = document.createElement('canvas'); cv.style.cssText = 'display:block;width:100%;height:100%;background:none'; el.replaceChildren(cv);
   const paint = () => {
-    el.classList.add('who'); el.classList.toggle('still', o.motion === false); el.innerHTML = whoHTML(list, tonight);
-    for (const b of el.querySelectorAll('.who-card')) { const c = b.querySelector('canvas'); drawWho(c.getContext('2d'), b.dataset.who, b.dataset.s !== 'locked', 0, 0, c.width, c.height); }
-    for (const c of el.querySelectorAll('.who-later canvas')) drawPeg(c.getContext('2d'), c.width, c.height);
-  };
-  el.onclick = (ev) => {
-    const b = ev.target.closest('button'); if (!b) return;
-    if (b.dataset.do === 'start') return o.onStart?.(tonight);
-    if (b.dataset.do === 'back') return o.onBack?.();
-    if (b.dataset.s === 'locked') { b.classList.remove('who-no'); void b.offsetWidth; b.classList.add('who-no'); return; }
-    tonight = b.dataset.who; paint(); el.querySelector(`[data-who="${tonight}"]`)?.focus({ preventScroll: true }); o.onPick?.(tonight);
+    const W = el.clientWidth, H = el.clientHeight, dpr = o.dpr || Math.min(3, globalThis.devicePixelRatio || 2), m = { list, sel: Math.max(0, list.findIndex((e) => e.id === id)) }; if (!W || !H) return;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); const g = cv.getContext('2d'); g.scale(dpr, dpr); const L = drawWhoScreen(g, W, H, m, { dpr, safe: o.safe });
+    mountHits(el, whoHits(L, m), (hit) => { if (hit === 'back') return o.onBack?.(); if (hit === 'start') return o.onStart?.(id); const e = list[+hit.slice(1)]; id = e.id; paint(); if (entry(e).found) o.onPick?.(id); });
+    for (const b of el.querySelectorAll('.art-hit')) if (b.dataset.id[0] === 'w') b.setAttribute('aria-pressed', String(b.dataset.id === `w${m.sel}`));
   };
   paint();
-  return { update(l, w) { list = l || list; tonight = w || tonight; paint(); } };
+  return { paint, update(l, w) { list = l || list; id = w || id; paint(); } };   // call paint() after a resize or a turn of the phone
 }

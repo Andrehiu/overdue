@@ -75,7 +75,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/waves.js` | 79 | Budget-based wave composer. Pure + seeded => every run with the same seed plays the same waves. |
 | `test/act2.test.js` | 130 | Act II foundation (v1.16.0): water layouts, themes, wings 11-12, tester-safe progress. Pure rules, no DOM. |
 | `test/art-horror.test.js` | 90 | The Horror art (src/art/horror.js): every draw function runs for every state on a stub canvas, colours keep to the enemy hues, and the per-frame cost stays small. |
-| `test/art-librarians.test.js` | 97 | The Cat and the Janitor (src/art/librarians.js): every draw function in every state on a stub canvas, the player's colours only, floor contrast, cost, and the choice screen. |
+| `test/art-librarians.test.js` | 112 | The Cat and the Janitor (src/art/librarians.js): every draw function in every state on a stub canvas, the player's colours only, floor contrast, cost, and the choice screen. |
 | `test/art-looks.test.js` | 108 | Build looks (src/art/looks.js): which build leads, and every draw function at every level on a stub canvas (no DOM). |
 | `test/art-sunken.test.js` | 116 | The Sunken Stacks art (src/art/sunken.js): every draw function runs for every state on a stub canvas, colours keep to their side, and the per-frame cost stays small. |
 | `test/autoaim.test.js` | 46 |  |
@@ -335,9 +335,11 @@ ENEMY_TYPES:5 · isBossWave:16 · baseBudget:19 · waveBudget:21 · composeWave:
 - 62: the bucket runs 0 to 4: only 0 looks empty, only 4 looks full
 - 64: the state names agreed with the librarian rules are all known
 - 68: costumes: a fit for each of the six pairs, and the courier is left alone
-- 78: no enemy hue in the colours, and none typed straight into the drawing code (the courier portrait keeps today\
-- 84: the bodies stand out from the brightest floor plank of every theme
-- 90: choice screen: three states told apart by words, the hiding book is named and escaped, four empty places
+- 78: no enemy hue in the colours, and none typed straight into the drawing code (menu wood, menu hearts and the courier\
+- 85: the bodies stand out from the brightest floor plank of every theme
+- 92: choice screen: 1 to 7 librarians fit iPhone landscape beside the notch and iPad, every target 44 px or more and none overlapping
+- 100: choice screen: Start only for someone found, hidden ones keep their name secret, only listed librarians are shown
+- 107: choice screen: extra hearts are drawn like the HUD, with a + past 15
 
 ## test/art-looks.test.js
 

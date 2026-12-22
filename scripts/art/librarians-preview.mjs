@@ -3,6 +3,7 @@
 //   node scripts/art/librarians-preview.mjs --shots    -> ...and screenshots at 844x390, 667x331 and iPad, normal and squinted, plus the draw cost
 // One file, two halves: Node builds the pages, `document` decides that the browser half runs. The room picture is taken from the real game.
 import * as L from '../../src/art/librarians.js';
+import { SHELF_CSS } from '../../src/art/shelf.js';
 import * as looks from '../../src/art/looks.js';
 import { TAU, INK, GOLD, spr, lightBucket, bucketVec, toon, tEll, tBox, tPoly, fillEll, stroke } from '../../src/toon.js';
 import { makeCourier, stepCourier, courierEvent, poseOf } from '../../src/courier-motion.js';
@@ -150,6 +151,9 @@ function looksPage(bg) {
 const POSES = { cat: [['idle', 'Idle'], ['run', 'Run'], ['throw', 'Throw'], ['dash', 'DASH'], ['hiss-windup', 'Hiss wind-up'], ['hiss', 'Hiss burst'], ['shush', 'SHHH!'], ['hurt', 'Hurt'], ['down', 'Down'], ['cheer', 'Cheering'], ['trapped', 'Trapped'], ['freed', 'Freed']], janitor: [['idle', 'Idle'], ['run', 'Walk'], ['sweep', 'Mop sweep'], ['hurl', 'Hurl'], ['throw', 'Throw'], ['dash', 'DASH'], ['shush', 'SHHH!'], ['hurt', 'Hurt'], ['down', 'Down'], ['cheer', 'Cheering'], ['trapped', 'Trapped'], ['freed', 'Freed']] };
 const CROWD = [['bunny', 500, 210], ['notice', 550, 300], ['patron', 480, 400], ['bunny', 600, 420], ['golem', 900, 270], ['notice', 840, 180], ['bunny', 930, 380], ['patron', 850, 430, true], ['bunny', 760, 130], ['notice', 660, 480], ['bunny', 780, 490, true], ['notice', 430, 270], ['bunny', 980, 200]];
 const WARN = [[735, 285], [590, 365]], THINGS = [[700, 372], [745, 335], [592, 262, 1]];
+const NOTCH = { l: 47, r: 47, t: 0, b: 21 };   // an iPhone on its side
+/** The choice screen's list as the game will send it: n librarians, the first `found` of the drawn three found. The last four have no art yet. */
+const listFor = (n, found, extra = 0) => [['courier', 5], ['cat', 3, 'nightshift'], ['janitor', 5, 'sunken'], ['archivist', 5, 'horror'], ['deputy', 5, 'western'], ['later-a', 5], ['later-b', 5]].slice(0, n).map(([id, h, book], i) => ({ id, found: i < found, hearts: h + extra, book }));
 function posesPage(bg) {
   const $ = (id) => document.getElementById(id), st = { who: 'cat', act: 'idle', fill: 0, build: '', motion: !matchMedia('(prefers-reduced-motion: reduce)').matches, dim: false };
   const fig = { who: 'cat', x: 660, y: 300, act: 'idle', roam: 60, gap: 0.6 }, big = makeScene($('big'), bg, { warn: WARN, things: THINGS, view: [660, 300], scale: PHONE, motion: st.motion, foes: CROWD, figs: [fig] }), zoom = makeScene($('zoom'), bg, { view: SPOT, scale: 2.4, motion: st.motion, figs: [{ ...fig, x: SPOT[0], y: SPOT[1], roam: 16 }] }), scenes = [big, zoom];
@@ -163,13 +167,13 @@ function posesPage(bg) {
     for (const s of [big, zoom]) s.run(st.act === 'idle' ? 60 : 1); $('zoom').hidden = false;
   };
   document.addEventListener('click', (e) => { const b = e.target.closest('button[data-set]'); if (!b) return; const n = b.dataset.set; st[n] = n === 'fill' ? +b.value : b.value; if (n === 'who') st.act = 'idle'; set(); });
-  $('calm').checked = !st.motion; $('calm').onchange = (e) => { st.motion = !e.target.checked; whoOpt.motion = st.motion; set(); who.update(); }; $('dim').onchange = (e) => { st.dim = e.target.checked; set(); }; $('squint').onchange = (e) => document.body.classList.toggle('sq', e.target.checked);
-  const found = { cat: true, janitor: false }, listOf = () => [{ id: 'courier', found: true }, { id: 'cat', found: found.cat }, { id: 'janitor', found: found.janitor }];
-  const say = (m) => { $('said').textContent = m; }, whoOpt = { list: listOf(), tonight: 'courier', motion: st.motion, onPick: (id) => say(`Picked: ${L.WHO[id].name}`), onStart: (id) => say(`Starts the night as ${L.WHO[id].name}`), onBack: () => say('Back to the bookshelf') }, who = L.mountWho($('who'), whoOpt);
-  for (const id of ['cat', 'janitor']) { $(`f-${id}`).checked = found[id]; $(`f-${id}`).onchange = (e) => { found[id] = e.target.checked; who.update(listOf(), 'courier'); }; }
-  $('size').onchange = (e) => { const [w, h] = e.target.value.split('x'); $('who').parentElement.style.cssText = `width:${w}px;height:${h}px`; };
+  $('calm').checked = !st.motion; $('calm').onchange = (e) => { st.motion = !e.target.checked; set(); }; $('dim').onchange = (e) => { st.dim = e.target.checked; set(); }; $('squint').onchange = (e) => document.body.classList.toggle('sq', e.target.checked);
+  const w0 = { n: 5, found: 2, extra: 0 }, listOf = () => listFor(w0.n, w0.found, w0.extra), who = L.mountWho($('who'), { list: listOf(), tonight: 'courier', safe: NOTCH, onPick: (id) => say(`Picked: ${L.WHO[id].name}`), onStart: (id) => say(`Starts the night as ${L.WHO[id].name}`), onBack: () => say('Back to the bookshelf') });
+  function say(m) { $('said').textContent = m; }
+  for (const k of Object.keys(w0)) { $(`w-${k}`).value = w0[k]; $(`w-${k}`).onchange = (e) => { w0[k] = +e.target.value; who.update(listOf()); }; }
+  $('size').onchange = (e) => { const [w, h] = e.target.value.split('x'); $('who').parentElement.style.cssText = `width:${w}px;height:${h}px`; who.paint(); };
   set(); runScenes(scenes); const ph = $('big').parentElement; ph.scrollLeft = (ph.scrollWidth - ph.clientWidth) / 2;
-  globalThis.__page = { scenes, big, zoom, st, set, who, found, listOf, L, looks, make: (cv, o) => makeScene(cv, bg, o), poseOf, makeCourier };
+  globalThis.__page = { scenes, big, zoom, st, set, who, listFor, NOTCH, L, looks, make: (cv, o) => makeScene(cv, bg, o), poseOf, makeCourier };
 }
 if (globalThis.document && typeof ROOM_BG !== 'undefined') { const bg = new Image(); bg.onload = () => (PAGE === 'looks' ? looksPage : posesPage)(bg); bg.src = ROOM_BG; }
 
@@ -205,7 +209,7 @@ ${Object.entries(DIRS).map(([k, l]) => `<h2>${k === 'cat' ? 'The Cat' : 'The Jan
 `;
 const btn = (set, v, n) => `<button data-set="${set}" value="${v}">${n}</button>`;
 const PREVIEW = (js) => `${HEAD('Cat and Janitor preview', 'Every pose of the cat and janitor librarians for a night library arcade game, on buttons, in a moving room at real phone size, with build costumes, a tappable character choice screen, and reduced motion, dim light and blurred squint switches. Dark illustrated page.')}
-<style>${L.WHO_CSS}</style>
+<style>${SHELF_CSS}#who{position:absolute;inset:0}</style>
 <main>
 <h1>The Cat and the Janitor, every pose</h1>
 <div class="row">${btn('who', 'cat', 'The Cat')}${btn('who', 'janitor', 'The Janitor')}</div>
@@ -217,7 +221,7 @@ const PREVIEW = (js) => `${HEAD('Cat and Janitor preview', 'Every pose of the ca
 <div class="row"><label><input type="checkbox" id="calm">Reduced motion</label><label><input type="checkbox" id="dim">Dim room</label><label><input type="checkbox" id="squint">Squint (blur)</label></div>
 <h2>Who works tonight</h2>
 <p>Tap it as in the game. <span id="said" role="status"></span></p>
-<div class="row" style="margin-bottom:12px"><label><input type="checkbox" id="f-cat">Cat found</label><label><input type="checkbox" id="f-janitor">Janitor found</label><select id="size" aria-label="Screen size"><option value="844x390">iPhone 844 × 390</option><option value="667x331">Small phone 667 × 331</option><option value="1180x820">iPad 1180 × 820</option></select></div>
+<div class="row" style="margin-bottom:12px"><label>Librarians <select id="w-n">${[3, 4, 5, 6, 7].map((n) => `<option>${n}</option>`).join('')}</select></label><label>Found <select id="w-found"><option value="1">Courier only</option><option value="2">and the Cat</option><option value="3">and the Janitor</option></select></label><label>Upgrade hearts <select id="w-extra">${[0, 2, 5, 12].map((n) => `<option value="${n}">+${n}</option>`).join('')}</select></label><select id="size" aria-label="Screen size"><option value="844x390">iPhone 844 × 390</option><option value="667x331">Small phone 667 × 331</option><option value="1180x820">iPad 1180 × 820</option></select></div>
 <div class="phone"><div class="stage" style="width:844px;height:390px"><div id="who"></div></div></div>
 <h2>Costumes on both</h2>
 <div class="g">${['cat', 'janitor'].flatMap((w) => ['ink', 'zap', 'crit'].map((b) => `<figure><canvas data-fit="${w}-${b}" style="height:190px"></canvas><div class="cap">${b[0].toUpperCase() + b.slice(1)}, scale ${L.FIT[w][b].scale}${L.FIT[w][b].x ? `, ${L.FIT[w][b].x} forward` : ''}</div></figure>`)).join('')}</div>
@@ -251,9 +255,13 @@ async function main() {
           await p.evaluate(([w, h, who, act, extra, dim, foes, warn, things]) => { const d = document.getElementById('shot'), cv = document.createElement('canvas'); d.innerHTML = ''; cv.style.cssText = `width:${w}px;height:${h}px;border-radius:0`; d.append(cv); const s = __page.make(cv, { view: [660, 300], scale: Math.min(w / 1320, h / 600), motion: true, lantern: dim ? 95 : 230, foes, warn, things, figs: [{ who, act, x: 660, y: 300, aim: act === 'run' ? undefined : 0.35, roam: 60, hold: true, helper: who === 'cat' ? [-52, 24] : null, ...extra }] }); s.run(48); }, [w, h, who, act, extra, dim, CROWD, WARN, THINGS]);
           await save(name + (dim ? '-dim' : ''));
         }
-        for (const [name, cat, jan, tonight] of [['who-new', false, false, 'courier'], ['who-cat', true, false, 'cat'], ['who-all', true, true, 'janitor']]) {
-          const fit = await p.evaluate(([cat, jan, tonight]) => { const d = document.getElementById('shot'); d.innerHTML = '<div id="who"></div>'; __page.L.mountWho(d.firstChild, { tonight, list: [{ id: 'courier', found: true }, { id: 'cat', found: cat }, { id: 'janitor', found: jan }] }); const over = [...d.querySelectorAll('.who-card, .who-later div, .who-top')].filter((e) => e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1).length, tap = Math.min(...[...d.querySelectorAll('button')].map((b) => Math.min(b.offsetHeight, b.offsetWidth))); return { over, tap }; }, [cat, jan, tonight]);
-          if (fit.over || fit.tap < 44) errors.push(`${name} ${size}: ${JSON.stringify(fit)}`); await save(name);
+        for (const [name, n, found, tonight, extra] of [['who-3', 3, 1, 'courier', 0], ['who-5', 5, 2, 'cat', 0], ['who-5-locked', 5, 2, 'janitor', 0], ['who-7', 7, 3, 'janitor', 4], ['who-7-many', 7, 3, 'cat', 14]]) {
+          const fit = await p.evaluate(([n, found, tonight, extra, pad]) => {
+            const d = document.getElementById('shot'); d.innerHTML = '<div id="who"></div>'; const safe = pad ? {} : __page.NOTCH; __page.L.mountWho(d.firstChild, { tonight, safe, dpr: 2, list: __page.listFor(n, found, extra) });
+            const r = d.getBoundingClientRect(), b = [...d.querySelectorAll('button')].map((e) => e.getBoundingClientRect()), hit = (a, c) => a.left < c.right - 0.5 && c.left < a.right - 0.5 && a.top < c.bottom - 0.5 && c.top < a.bottom - 0.5;
+            return { tap: Math.min(...b.map((q) => Math.min(q.width, q.height))), out: b.filter((q) => q.left < r.left + (safe.l || 0) - 0.5 || q.right > r.right - (safe.r || 0) + 0.5 || q.top < r.top || q.bottom > r.bottom + 0.5).length, clash: b.some((x, i) => b.some((y, j) => i < j && hit(x, y))), scroll: d.scrollHeight > d.clientHeight || d.scrollWidth > d.clientWidth };
+          }, [n, found, tonight, extra, size === 'ipad']);
+          console.log(name, size, JSON.stringify(fit)); if (fit.tap < 44 || fit.out || fit.clash || fit.scroll) errors.push(`${name} ${size}: ${JSON.stringify(fit)}`); await save(name);
         }
         await p.close();
       }));
