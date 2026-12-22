@@ -40,6 +40,7 @@ import './mechanic-tide.js';
 import './mechanic-harbour.js';
 import { MONSTERS, BOSSES } from './monsters.js';
 import { bossKind } from './bosses.js';
+import { pageReset, pageRoom, pageStep, pageSpot } from './torn-pages-live.js';
 import { walkGrid, wallRects, collideWorld, updateFlow, resetFlow, dropFlow } from './nav.js';
 import { setHazPat, radial } from './hazards.js';
 import { shake, addLight, floatText, burst, hitFx, hideHitFx, updateHitFx, pages } from './effects.js';
@@ -308,7 +309,7 @@ function startRun(mode = 'endless', wing = 1, opts = {}) {
   const bonus = runBonuses(progress);
   Object.assign(game, { wave: 0, score: 0, kills: 0, combo: 0, comboT: 0, bestCombo: 0, playTime: 0, owned: {}, renews: bonus.renews, banishes: bonus.banishes, banished: new Set(),
     freeze: 0, timeScale: 1, trauma: 0, flash: 0, boss: null, mode, wingN: mode === 'story' ? clamp(wing, 1, WINGS.length) : 1, diff: null,
-    guide: null, fines: 0, cards: bonus.cards, banked: null, wingCleared: false, door: null, bonusPicks: 0, bonusFrom: [], event: null, prevEvent: null, eventLog: [], pickIsBonus: false, afterBonus: false, rarePick: false, rareId: null, cursedOffer: null, healPick: false, headLeft: 0, headTotal: 0, noise: newNoise(), shushReady: false });
+    guide: null, fines: 0, cards: bonus.cards, banked: null, wingCleared: false, pageFound: null, door: null, bonusPicks: 0, bonusFrom: [], event: null, prevEvent: null, eventLog: [], pickIsBonus: false, afterBonus: false, rarePick: false, rareId: null, cursedOffer: null, healPick: false, headLeft: 0, headTotal: 0, noise: newNoise(), shushReady: false });
   setStats(applyKits(applyRenovations(baseStats(), progress), progress.bag, mode));
   game.flags = bagFlags(progress.bag, mode); game.kit = kitField(progress.bag, mode);
   syncLook();
@@ -332,6 +333,7 @@ function clearWorld() {
   fxClear();
   clearLooks();
   setMechanic(null);
+  pageReset();
   for (const arr of [enemies, books, hazards, rings, telegraphs, pickups, particles, texts, flashes, cats, stamps, puddles]) arr.length = 0;
   for (const q of HITFX) q.on = false;
   setSpawnQueue([]);
@@ -361,6 +363,7 @@ function startWave(n) {
   game.ammo = pickBook(); game.ammoT = 0;
   player.dashStock = stats.dashCharges; player.dashCd = 0;
   if (isStory()) startNoiseRoom(n);
+  pageRoom(n, { story: isStory(), boss: isStory() && game.diff.kind === 'boss' });
   if (goldTipDue(stats.maxHp, tipSeen('gold-heart'))) { markTip('gold-heart'); setTimeout(() => { if (game.state === 'playing') toast(TIPS['gold-heart'], 3600, true); }, 1800); }
   if (isNoisy() && !tipSeen('noise-tip')) { markTip('noise-tip'); setTimeout(() => { if (game.state === 'playing') toast('Louder pays more. SHHH! to bank it.', 3600, true); }, 1800); }
   if (isStory()) {
@@ -981,6 +984,7 @@ function step(dt) {
 
   if (game.state === 'playing') updateGuide(sdt);
   if (game.state === 'playing' && isNoisy()) updateNoise(sdt);
+  pageStep(sdt);
   if (game.state === 'playing' && isSurvive()) { game.surviveT -= sdt; if (game.surviveT <= 0 && mech.canFinish?.() !== false) endSurvive(); }
   else if (game.state === 'playing' && !game.guide && !spawnQueue.length && !telegraphs.length && !enemies.length && !thiefOpen(game.event) && !dropOpen(game.event) && mech.canFinish?.() !== false) waveCleared();
   if (game.state === 'waveclear') { game.clearT -= dt; if (game.clearT <= 0) (game.wingCleared ? showGameOver() : showUpgrades()); }
@@ -1876,7 +1880,7 @@ if (DEBUG) {
     grant: (id) => { if (!game.owned[id] || byId(id).kind !== 'master') take(byId(id)); },   // a Masterwork already granted by its 3/3 is not applied twice
     get statusMetrics() { return sm; }, get look() { return lookLead; }, zaps, statusSprite, get runCounters() { return rl; }, get lastRun() { return game.lastRun; }, ui: () => ({ uiK, viewScale, dpr, W, H, UW, UH }),
     showCards: (ids) => renderCards(ids.map(byId)),
-    showHealPick, waveCleared, forceEvent, pickupsList: () => pickups, get event() { return game.event; },
+    showHealPick, waveCleared, forceEvent, pickupsList: () => pickups, get page() { return pageSpot(); }, get event() { return game.event; },
     showFreePerk: (id, label) => { queueFreePerk(byId(id), label); flushFreePerks(); }, showUpgrades, showDoors, nextRoom, texts, get cursedOffer() { return game.cursedOffer; }, takeCursed: (take) => { cardsArmedAt = 0; resolveCursedOffer(take); }, get rareId() { return game.rareId; }, get door() { return game.door; },
     // isSolid = what WALKERS can't enter (shelves + Act II water): bot steering and QA
     // ---- balance bot (scripts/balance.mjs): drives the sim headless, faster than real time ----
