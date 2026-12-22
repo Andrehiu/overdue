@@ -55,8 +55,8 @@ test('effects, signs and pips draw at every moment, and hiss and sweep reach exa
     const c = stubCtx(), p = { x: 1, y: 2 }, s = { act: 'sweep', k, motion };
     L.drawHiss(c, p, k, 80, motion); L.drawHissTop(c, p, k, undefined, motion); L.drawSweep(c, p, 1, s); L.drawSweepTop(c, p, 1, { ...s, reach: 90, half: 0.8 }); L.drawBucketPips(c, p, k, 1.3, 2, motion); L.drawHurled(c, 1, 2, 3, k, motion); L.drawHelpSign(c, p, k, motion); whole(c, `k ${k}`);
   }
-  const sized = (f) => { const c = stubCtx(); let z = 0; c.scale = (x) => { z = Math.max(z, x); }; f(c); return z; };
-  const one = sized((c) => L.drawSweepTop(c, { x: 0, y: 0 }, 0, { k: 0.4, reach: 60 })); assert.equal(sized((c) => L.drawSweepTop(c, { x: 0, y: 0 }, 0, { k: 0.4, reach: 120 })), one * 2);
+  const far = (reach) => { const c = stubCtx(); let z = 0; c.translate = (x, y) => { z = Math.max(z, Math.hypot(x, y)); }; L.drawSweepTop(c, { x: 0, y: 0 }, 0, { k: 0.4, reach }); return z; };
+  assert.ok(Math.abs(far(60) - 55) < 1e-9 && Math.abs(far(120) - 115) < 1e-9);   // suds are 5 px across the middle, so their outer edge is the reach
 });
 
 test('the bucket has four steps: only 0 is empty, only 1 is full', () => { assert.deepEqual([0, 0.01, 0.4, 0.5, 0.99, 1, 5, -1, undefined].map(L.fillStep), [0, 1, 1, 2, 2, 3, 3, 0, 0]); });

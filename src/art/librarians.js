@@ -7,7 +7,7 @@
 //          hurt and cheer are also read from `pose`. With reduced motion poseOf() is neutral, so pass act for throw, dash, hurt and cheer too: each has a still picture.
 //   k      progress of that act, 0..1. Hiss: wind-up until HISS_BURST, then the burst (scare enemies at that moment). Hurl: the pages leave at HURL_RELEASE.
 //   fill   janitor: how full the bucket is, 0..1. Shown in 4 steps by fillStep(): empty, a third, two thirds, full. Only 0 looks empty and only 1 looks full.
-//   reach, half   janitor sweep: reach in world px and half the arc in radians, both from the player's centre. Defaults SWEEP. The mop's tip and the floor fan end exactly there.
+//   reach, half   janitor sweep: reach in world px and half the arc in radians, both from the player's centre. Defaults SWEEP. The mop's tip and the row of suds end exactly there.
 //
 //  Layer 1, FLOOR (after drawWaterLive(), before drawTelegraph()):
 //   drawHiss(ctx, p, k, reach, motion)            cat, while act = 'hiss'. Ticks at the full reach during the wind-up, then the burst. reach in world px, default HISS_REACH.
@@ -22,8 +22,8 @@
 //   drawLibrarianAbove(ctx, who, m, p, pose)                             instead of drawCourierAbove(): glasses or cap flying off, stars, loose pages
 //   librarianGhost(who)                                                  instead of courierGhost() in drawDashTrail()
 //  Layer 4, AFTER renderLights():
-//   drawHissTop(ctx, p, k, reach, motion) · drawSweepTop(ctx, p, angle, s)   the same shapes as a thin bright edge, so the reach reads in the dark
-//   drawBucketPips(ctx, p, fill, gs, t, motion)                          three pages under the janitor's feet: hollow, filled, or all gold with an arrow when full
+//   drawHissTop(ctx, p, k, reach, motion) · drawSweepTop(ctx, p, angle, s)   the claws as thin lines / the suds again, so the reach reads in the dark
+//   drawBucketPips(ctx, p, fill, gs, t, motion)                          three pages under the janitor's feet: small and hollow or filled, then larger and all gold with an arrow when full
 //   drawHelpSign(ctx, p, t, motion)                                      above a trapped librarian
 //  Rescue in a room: drawLibrarian(..., { act: 'trapped' }), then act 'freed' with k 0..1. Both face the viewer whatever the aim. FREED_LIFE is a good length.
 //  Choice screen: put WHO_CSS in the page once, then mountWho(el, { list, tonight, onPick, onStart, onBack }) -> { update(list, tonight) }. el fills the stage.
@@ -44,7 +44,7 @@ export const SWEEP = { reach: 66, half: 1.15 };
 /** Every colour the two of them use (test: none is an enemy hue). */
 export const COL = {
   fur: '#f5ead0', point: '#565069', earIn: '#9c96ad', iris: '#8fe9ff', cardigan: '#2bb3a3', collar: '#fff6dc', gold: GOLD, burst: '#d9fff2',
-  suit: '#4f86d9', strap: '#2f559c', shirt: '#f0ead8', skin: '#7f6b5a', tache: '#fdf6e8', cap: '#46d1be', brim: '#0d3d37', steel: '#c3d2de', steelIn: '#2c3b4c', handle: '#d8b55a', mop: '#dff6ee', water: '#7fd8e8', page: '#f7efd8', pageLine: '#9a937f',
+  suit: '#4f86d9', strap: '#2f559c', shirt: '#f0ead8', skin: '#7f6b5a', tache: '#fdf6e8', cap: '#46d1be', brim: '#0d3d37', steel: '#a9bccb', steelIn: '#2c3b4c', handle: '#d8b55a', mop: '#dff6ee', mopRest: '#93b3b8', water: '#7fd8e8', page: '#f7efd8', pageLine: '#9a937f',
 };
 const C = COL, RIM = 'rgba(243,230,200,0.9)', COFFEE = '#c69c6d', NONE = {};
 
@@ -127,7 +127,7 @@ const CAT = {
     for (const s of [-1, 1]) { stroke(g, [[7, s * 5], [9.5, s * 11]], C.collar, 0.9); stroke(g, [[5.5, s * 6.5], [6, s * 12]], C.collar, 0.9); }
     if (kind === 'hiss') { fillEll(g, 8.6, 0, 3.4, 4, INK); for (const s of [-1, 1]) tPoly(g, [[6.4, s * 3], [10.6, s * 1.9], [6.6, s * 0.7]], '#ffffff', L, 0.1); } else fillEll(g, 8.7, 0, 1.3, 1.9, INK);
     face(g, kind, 3.6, 4.5, 3.4, C.iris);
-    if (kind === 'open') for (const [c, w] of [[INK, 0], [GOLD, 1.5]]) if (w) { g.strokeStyle = c; g.lineWidth = w; for (const s of [-1, 1]) { g.beginPath(); g.arc(3.6, s * 4.5, 4.3, 0, TAU); g.stroke(); } }
+    if (kind === 'open') for (const [c, w] of [[GOLD, 1.1]]) { g.strokeStyle = c; g.lineWidth = w; for (const s of [-1, 1]) { g.beginPath(); g.arc(3.6, s * 4.5, 4.3, 0, TAU); g.stroke(); } }
   }),
   specs: () => flat('specs', 11, (g) => { for (const [c, w] of [[INK, 4], [GOLD, 1.8]]) { g.strokeStyle = c; g.lineWidth = w; for (const s of [-1, 1]) { g.beginPath(); g.arc(0, s * 4.5, 4, 0, TAU); g.stroke(); } } }),
 };
@@ -161,8 +161,7 @@ function drawCat(ctx, p, pose, studs, coffee, gs, s) {
 const JAN = {
   foot: (b) => part('jfoot', b, '', 7, (g, L) => tEll(g, 0, 0, 3.9, 2.8, C.strap, L)),
   body: (b, coffee) => part('jbody', b, +coffee, 20, (g, L) => {
-    fillEll(g, 0, 0, 12.8, 16.8, RIM); tEll(g, 0, 0, 9.8, 13.8, coffee ? COFFEE : C.shirt, L);
-    toon(g, (q) => q.roundRect(-8.6, -7.6, 17, 15.2, 4), C.suit, { cx: 0, cy: 0, rx: 8.5, ry: 7.6 }, L, 2.6);
+    fillEll(g, 0, 0, 12.8, 16.8, RIM); tEll(g, 0, 0, 9.8, 13.8, coffee ? COFFEE : C.suit, L);
     for (const s of [-1, 1]) { stroke(g, [[-8, s * 6], [7, s * 6]], C.strap, 2.6); fillEll(g, 5.4, s * 6, 1.3, 1.3, GOLD); }
   }),
   arm: (b, coffee) => part('jarm', b, +coffee, 9, (g, L) => tEll(g, 0, 0, 5.2, 3.8, coffee ? COFFEE : C.shirt, L)),
@@ -172,8 +171,8 @@ const JAN = {
     for (const s of [-1, 1]) toon(g, (q) => { q.moveTo(7, 0); q.quadraticCurveTo(13.6, s * 1, 10.6, s * 9.4); q.quadraticCurveTo(6.6, s * 7.6, 7, 0); q.closePath(); }, C.tache, { cx: 9, cy: s * 4, rx: 3, ry: 5 }, L, 2.6);
   }),
   cap: (b, studs) => part('jcap', b, studs, 13, (g, L) => {
-    toon(g, (q) => q.ellipse(-1.6, 0, 2.6, 6.8, 0, 0, TAU), C.brim, { cx: -1.6, cy: 0, rx: 2.6, ry: 6.8 }, L, 3.4);
-    tEll(g, -5.4, 0, 4.8, 7.6, C.cap, L); stroke(g, [[-9.6, 0], [-1.4, 0]], 'rgba(13,61,55,0.55)', 1); fillEll(g, -5.4, 0, 1.4, 1.4, GOLD);
+    toon(g, (q) => q.ellipse(-0.6, 0, 2.6, 7.8, 0, 0, TAU), C.brim, { cx: -0.6, cy: 0, rx: 2.6, ry: 7.8 }, L, 3.4);
+    tEll(g, -4.8, 0, 6, 8.8, C.cap, L); stroke(g, [[-9.8, 0], [0, 0]], 'rgba(13,61,55,0.55)', 1); fillEll(g, -5.4, 0, 1.4, 1.4, GOLD);
     for (let i = 0; i < studs; i++) fillEll(g, -8, (i - (studs - 1) / 2) * 3.4, 1.2, 1.2, GOLD);
   }),
   bucket: (b, step) => part('jbucket', b, step, 17, (g, L) => {
@@ -185,19 +184,19 @@ const JAN = {
     if (step === 3) for (const [x, y, r] of [[-7, -5.6, -0.7], [-7.4, 5, 0.6], [6.4, -6, 0.5], [6.2, 5.8, -0.6], [0, 0, 0.15]]) page(x, y, r, 7.4, 9);   // spilling over the edge
   }),
   shaft: () => flat('shaft', 21, (g) => { stroke(g, [[-18, 0], [18, 0]], INK, 5.6); stroke(g, [[-18, 0], [18, 0]], C.handle, 3); stroke(g, [[-17, -0.7], [17, -0.7]], light(C.handle, 0.6), 0.9); }),
-  mop: () => flat('mophead', 15, (g) => {   // wet strings lying forward from a clamp; the tip is at x = 9
+  mop: (rest) => flat(rest ? 'moprest' : 'mophead', 15, (g) => {   // wet strings lying forward from a clamp; the tip is at x = 9
     const ends = [[-3, -10.5], [4, -9.4], [8.2, -4.4], [9, 1.2], [6.4, 6.6], [0.4, 10.6]];
-    toon(g, (q) => { q.moveTo(-8, -3.4); let [px, py] = [-8, -3.4]; for (const [x, y] of ends) { q.quadraticCurveTo((px + x) / 2 + (y < 0 ? 1 : 2), (py + y) / 2 - 3.6, x, y); [px, py] = [x - 1.6, y + 1]; q.lineTo(px, py); } q.quadraticCurveTo(-5, 9, -8, 3.4); q.closePath(); }, C.mop, { cx: 0, cy: 0, rx: 9, ry: 10.5 }, [-0.3, -0.6]);
-    for (const [x, y] of ends) { g.strokeStyle = '#7fb0ab'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(-5, y * 0.2); g.quadraticCurveTo(x * 0.3, y * 0.75, x - 1.8, y * 0.86); g.stroke(); }
+    toon(g, (q) => { q.moveTo(-8, -3.4); let [px, py] = [-8, -3.4]; for (const [x, y] of ends) { q.quadraticCurveTo((px + x) / 2 + (y < 0 ? 1 : 2), (py + y) / 2 - 3.6, x, y); [px, py] = [x - 1.6, y + 1]; q.lineTo(px, py); } q.quadraticCurveTo(-5, 9, -8, 3.4); q.closePath(); }, rest ? C.mopRest : C.mop, { cx: 0, cy: 0, rx: 9, ry: 10.5 }, [-0.3, -0.6]);
+    if (!rest) for (const [x, y] of ends) { g.strokeStyle = '#7fb0ab'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(-5, y * 0.2); g.quadraticCurveTo(x * 0.3, y * 0.75, x - 1.8, y * 0.86); g.stroke(); }
     tBox(g, -10, -4.4, 5, 8.8, 1.6, C.steel, [-0.3, -0.6]);
   }),
 };
 const MOP_TIP = 9, SHAFT = 36, HEAD_X = 4, BACK_X = -14.5;
 /** Handle and head from (x0, y0) along `a`; the tip of the strings ends `len` away. */
-function mopAt(ctx, f, x0, y0, a, len, size = 1) {
+function mopAt(ctx, f, x0, y0, a, len, size = 0.78) {   // under full size = at rest: smaller, duller, no strings
   ctx.save(); ctx.translate(x0, y0); ctx.rotate(a); const end = len - MOP_TIP * size - 5 * size;
   ctx.save(); ctx.translate(end / 2, 0); ctx.scale(end / SHAFT, 1); at(ctx, f(JAN.shaft()), 0, 0); ctx.restore();
-  at(ctx, f(JAN.mop()), len - MOP_TIP * size, 0, size); ctx.restore();
+  at(ctx, f(JAN.mop(size < 1)), len - MOP_TIP * size, 0, size); ctx.restore();
 }
 const sweepAngle = (k, half) => half - 2 * half * ease(clamp01((k - 0.12) / 0.76));
 /** Where the bucket is during the hurl: back, over the shoulder, out in front, home again. */
@@ -231,7 +230,7 @@ function drawJanitor(ctx, p, pose, studs, coffee, gs, s) {
     else {
       const x = 11 + pose.armX + (act === 'throw' ? (k < 0.25 ? -5 : 8 * (1 - k)) : act === 'dash' ? -4 : 0), hush = act === 'shhh';
       at(ctx, arm, 3 + pose.arm, -12); if (!hush) at(ctx, hand, 8 + pose.arm, -12.4); at(ctx, body, 0, 0); at(ctx, arm, x - 5, 10.6);
-      if (act !== 'trapped') mopAt(ctx, f, x - 26, 13, pose.arm * 0.02 - 0.04, 40);
+      if (act !== 'trapped') mopAt(ctx, f, x - 26, 13, pose.arm * 0.02 - 0.04, 37);
       at(ctx, hand, x, 11.8); if (hush) at(ctx, arm, 9, -7);
     }
     if (!down && !(hurl && hurl[2])) at(ctx, bucket, hurl ? hurl[0] : BACK_X + pose.satX * 0.6, hurl ? 0 : pose.satY * 0.6, hurl ? hurl[1] : 1);
@@ -332,25 +331,22 @@ function hissAt(ctx, p, k, reach, motion, ring, burst, dim) {
 export function drawHiss(ctx, p, k, reach = HISS_REACH, motion = true) { hissAt(ctx, p, k, reach, motion, hissTicks(), hissBurst(), 1); }
 export function drawHissTop(ctx, p, k, reach = HISS_REACH, motion = true) { hissAt(ctx, p, k, reach, motion, hissTicks(), hissGlint(), 0.6); }
 
-// ---------------------------------------------------------------- mop sweep: a wet fan on the floor, exactly as far and as wide as it reaches
-const fan = (half) => flat(`fan|${half.toFixed(2)}`, U + 5, (g) => {
-  g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, U - 1, -half, half); g.closePath(); g.fillStyle = 'rgba(127,216,232,0.2)'; g.fill();
-  for (let i = 0; i < 4; i++) { g.strokeStyle = 'rgba(223,246,238,0.38)'; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, 25 + i * 8.5, -half + 0.1 + (i % 2) * 0.16, half - 0.1 - ((i + 1) % 2) * 0.2); g.stroke(); }
-  for (const [c, w] of [[INK, 6], [C.water, 3.2]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(0, 0, U - 2, -half, half); g.stroke(); }
+// ---------------------------------------------------------------- mop sweep: wet strokes where the mop has been, and suds along its full reach
+// Never a filled or outlined shape: that is how enemies warn. The suds show reach and arc from the first frame; the strokes only appear behind the mop.
+const WET = 6, SUDS = 7;
+const wet = (half, v) => flat(`wet|${half.toFixed(2)}|${v}`, U + 5, (g) => {   // one sixth of the arc: tapered strokes
+  const w = half / WET;
+  for (let i = 0; i < 4; i++) { const r = 27 + i * 9 + v * 2.5, a = w * (0.95 - ((i + v) % 3) * 0.22); g.strokeStyle = i === 3 ? C.water : C.mop; g.globalAlpha = i === 3 ? 0.95 : 0.6; g.lineWidth = i === 3 ? 5 : 3; g.beginPath(); g.arc(0, 0, Math.min(r, U - 4), -a, a); g.stroke(); }
 });
-const fanEdge = (half) => flat(`edge|${half.toFixed(2)}`, U + 5, (g) => { g.strokeStyle = C.burst; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, U - 2, -half, half); g.stroke(); for (const s of [-1, 1]) stroke(g, [[Math.cos(half) * (U - 9), s * Math.sin(half) * (U - 9)], [Math.cos(half) * (U - 2), s * Math.sin(half) * (U - 2)]], C.burst, 2); });
 const suds = () => flat('suds', 9, (g) => { for (const [x, y, r] of [[-3, 0, 3], [2.4, -2, 2.4], [2.6, 3, 1.6]]) { fillEll(g, x, y, r + 1, r + 1, INK); fillEll(g, x, y, r, r, C.mop); fillEll(g, x - r * 0.3, y - r * 0.3, r * 0.35, r * 0.35, '#ffffff'); } });
+const sudsAt = (ctx, p, angle, half, reach) => { for (let i = 0; i < SUDS; i++) { const a = angle - half + (2 * half * i) / (SUDS - 1), r = reach - 5; turn(ctx, suds(), p.x + Math.cos(a) * r, p.y + Math.sin(a) * r, i * 1.9, i % 2 ? 0.62 : 0.85); } };
+const sweepFade = (k) => (k > 0.88 ? (1 - k) / 0.12 : 1);
 export function drawSweep(ctx, p, angle, s = NONE) {
-  const k = clamp01(s.k), half = s.half || SWEEP.half, reach = s.reach || SWEEP.reach, was = ctx.globalAlpha, fade = k > 0.88 ? (1 - k) / 0.12 : 1;
-  ctx.globalAlpha = was * fade; turn(ctx, fan(half), p.x, p.y, angle, reach / U);
-  const a = angle + sweepAngle(k, half);   // suds trail the mop head
-  for (let i = 1; i < 4; i++) { const b = a + i * 0.24; if (b < angle + half) turn(ctx, suds(), p.x + Math.cos(b) * reach * (0.92 - i * 0.05), p.y + Math.sin(b) * reach * (0.92 - i * 0.05), i, 1.4 - i * 0.22); }
-  ctx.globalAlpha = was;
+  const k = clamp01(s.k), half = s.half || SWEEP.half, reach = s.reach || SWEEP.reach, was = ctx.globalAlpha, now = sweepAngle(k, half);
+  for (let i = 0; i < WET; i++) { const a = half - ((i + 0.5) * 2 * half) / WET; if (a < now) break; ctx.globalAlpha = was * sweepFade(k) * Math.max(0.35, 1 - (a - now) / (2.4 * half)); turn(ctx, wet(half, i & 1), p.x, p.y, angle + a, reach / U); }
+  ctx.globalAlpha = was * sweepFade(k); sudsAt(ctx, p, angle, half, reach); ctx.globalAlpha = was;
 }
-export function drawSweepTop(ctx, p, angle, s = NONE) {
-  const k = clamp01(s.k), was = ctx.globalAlpha; ctx.globalAlpha = was * 0.75 * (k > 0.88 ? (1 - k) / 0.12 : 1);
-  turn(ctx, fanEdge(s.half || SWEEP.half), p.x, p.y, angle, (s.reach || SWEEP.reach) / U); ctx.globalAlpha = was;
-}
+export function drawSweepTop(ctx, p, angle, s = NONE) { const was = ctx.globalAlpha; ctx.globalAlpha = was * 0.8 * sweepFade(clamp01(s.k)); sudsAt(ctx, p, angle, s.half || SWEEP.half, s.reach || SWEEP.reach); ctx.globalAlpha = was; }
 
 // ---------------------------------------------------------------- pages hurled back, bucket pips, help sign
 const wad = (f) => flat(`wad|${f}`, 19, (g) => {   // a wet, crumpled page with drops behind it
@@ -364,7 +360,7 @@ const pipStrip = (step) => flat(`pips|${step}`, 24, (g) => {
   for (let i = 0; i < 3; i++) { const x = -10.5 + i * 10.5, on = i < step, c = step === 3 ? GOLD : C.page; g.beginPath(); g.roundRect(x - 3, -4, 6, 8, 1); if (on) { g.fillStyle = c; g.fill(); g.fillStyle = INK; g.fillRect(x - 1.8, -1.8, 3.6, 0.9); g.fillRect(x - 1.8, 0.6, 3.6, 0.9); } else { g.strokeStyle = 'rgba(247,239,216,0.6)'; g.lineWidth = 1.1; g.stroke(); } }
   if (step === 3) { g.strokeStyle = GOLD; g.lineWidth = 1.6; g.beginPath(); g.roundRect(-17, -7, 34, 14, 5); g.stroke(); tPoly(g, [[0, 8], [6.4, 15], [2.4, 15], [2.4, 20], [-2.4, 20], [-2.4, 15], [-6.4, 15]], GOLD, [0, 0], 3); }
 });
-export function drawBucketPips(ctx, p, fill, gs = 1, t = 0, motion = true) { const n = fillStep(fill); at(ctx, pipStrip(n), p.x, p.y + 25 * gs + 6, n === 3 && motion ? 1.12 + Math.sin(t * 7) * 0.08 : 1.12); }
+export function drawBucketPips(ctx, p, fill, gs = 1, t = 0, motion = true) { const n = fillStep(fill); at(ctx, pipStrip(n), p.x, p.y + 25 * gs + 6, n === 3 ? 1.12 + (motion ? Math.sin(t * 7) * 0.08 : 0) : 0.88); }
 const helpSign = () => flat('help', 28, (g) => {
   toon(g, (q) => { q.roundRect(-23, -12, 46, 21, 7); q.moveTo(-5, 7); q.lineTo(0, 17); q.lineTo(6, 7); }, '#fff6dc', { cx: 0, cy: 0, rx: 1, ry: 1 }); g.fillStyle = '#fff6dc'; g.fillRect(-20, -9, 40, 15);
   g.fillStyle = INK; g.font = '900 13.5px ui-monospace, Menlo, monospace'; g.textAlign = 'center'; g.fillText('HELP!', 0, 3.4);
@@ -377,7 +373,7 @@ export function warmLibrarian(who) {
     if (who === 'cat') { CAT.tail(b, false); CAT.paw(b); CAT.body(b, false, 0); CAT.arm(b, false); CAT.hand(b, true); CAT.hand(b, false); CAT.ears(b, false); CAT.head(b, 'open'); }
     else if (who === 'janitor') { JAN.foot(b); JAN.body(b, false); JAN.arm(b, false); JAN.hand(b); JAN.head(b, 'open'); JAN.cap(b, 0); for (let i = 0; i < 4; i++) JAN.bucket(b, i); }
   }
-  if (who === 'cat') { hissTicks(); hissBurst(); hissGlint(); } else if (who === 'janitor') { JAN.shaft(); JAN.mop(); fan(SWEEP.half); fanEdge(SWEEP.half); suds(); wad(0); wad(1); for (let i = 0; i < 4; i++) pipStrip(i); }
+  if (who === 'cat') { hissTicks(); hissBurst(); hissGlint(); } else if (who === 'janitor') { JAN.shaft(); JAN.mop(true); JAN.mop(false); wet(SWEEP.half, 0); wet(SWEEP.half, 1); suds(); wad(0); wad(1); for (let i = 0; i < 4; i++) pipStrip(i); }
 }
 
 // ---------------------------------------------------------------- portraits, front on, 100 x 100 units around (0,0)
