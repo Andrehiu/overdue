@@ -62,7 +62,7 @@ test('tap targets: at least 44 px, on screen, clear of the notch, not overlappin
 test('chapter ids and names match src/story.js, every one has a picture, and every wing is in one book', () => {
   const bare = (s) => s.replace(/^The /, ''), all = Object.values(S.CHAPTERS).flatMap((b) => [...b.chapters, ...b.lost]);
   for (const [id, name] of all) { const w = WINGS.find((x) => x.id === id); assert.ok(w, id); assert.equal(bare(name), bare(w.name)); assert.ok(S.PICTURE_IDS.includes(id), id); }
-  assert.deepEqual(all.map(([id]) => id).sort(), WINGS.map((w) => w.id).sort());
+  assert.deepEqual(all.map(([id]) => id).sort(), WINGS.filter((w) => w.act !== 3 || S.CHAPTERS.horror).map((w) => w.id).sort());   // a book shows once the shelf lists it
 });
 
 test('full-screen layers do not pile up, and freeShelf drops them', () => {

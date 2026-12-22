@@ -38,6 +38,7 @@ import { sim } from './sim.js';
 import { mech, setMechanic, addMechanic } from './mechanics.js';
 import './mechanic-tide.js';
 import './mechanic-harbour.js';
+import './mechanic-quiet-one.js';
 import { MONSTERS } from './monsters.js';
 import { walkGrid, wallRects, collideWorld, updateFlow, resetFlow, dropFlow } from './nav.js';
 import { setHazPat, radial } from './hazards.js';
@@ -1070,7 +1071,7 @@ function updatePlayer(dt) {
     const vis = (e) => lineOfSight(arena.solid, COLS, ROWS, CELL, p.x, p.y, e.x, e.y);
     const rng = waterHunt ? Infinity : PORTRAIT ? 600 : 460;   // the last eels / boats can be anywhere: no range cap
     const th = game.event?.th;
-    const t = th && th.hp > 0 && Math.hypot(th.x - p.x, th.y - p.y) < rng && vis(th) && !enemies.some((e) => !e.under && (e.x - p.x) ** 2 + (e.y - p.y) ** 2 < THIEF_YIELD ** 2) ? th : aimVariant === 'today' ? nearestEnemy(p.x, p.y, rng) : chooseTarget(p, enemies, rng, vis, aimVariant === 'open' ? null : autoTarget);
+    const t = th && th.hp > 0 && Math.hypot(th.x - p.x, th.y - p.y) < rng && vis(th) && !enemies.some((e) => !e.under && (e.x - p.x) ** 2 + (e.y - p.y) ** 2 < THIEF_YIELD ** 2) ? th : aimVariant === 'today' ? nearestEnemy(p.x, p.y, rng) : chooseTarget(p, mech.targets ? enemies.concat(mech.targets()) : enemies, rng, vis, aimVariant === 'open' ? null : autoTarget);
     autoTarget = t;
     if (t) {
       const L = aimVariant === 'all' ? leadPoint(t, p, stats.projSpeed) : t;

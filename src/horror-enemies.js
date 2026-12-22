@@ -31,6 +31,7 @@ export function squeakerStep(e, dt, env) {
     else if (e.armed && e.t >= SQUEAKER.warn) { to(e, 'squeal', ev, SQUEAKER.squeal); e.squealT = 0; }
     else if (!e.armed && d > SQUEAKER.warnR) to(e, 'idle', ev);
   }
+  if (e.state === 'squeal' && env.hit && e.t > dt) to(e, 'broken', ev);   // a book shuts it up early
   if (e.state === 'squeal') {
     if (e.squealT <= 0) { e.squealT += SQUEAKER.every; ev.push({ type: 'sound', x: e.x, y: e.y, loud: SOUND.squeak, kind: 'squeak' }); }
     e.squealT -= dt;

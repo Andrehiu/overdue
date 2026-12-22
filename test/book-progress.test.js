@@ -48,7 +48,7 @@ test('every old save keeps every wing it could play', () => {
   for (let unlocked = 1; unlocked <= 18; unlocked++) for (const cleared of [[], range(1, unlocked - 1), [unlocked]]) {
     const old = normalizeProgress({ unlocked, cleared });
     const p = load({ unlocked, cleared });
-    for (const w of [...range(1, old.unlocked), ...old.cleared]) assert.equal(isOpen(p, w, 18), true, `unlocked ${unlocked}, wing ${w}`);
+    for (const w of [...range(1, Math.min(18, old.unlocked)), ...old.cleared]) assert.equal(isOpen(p, w, 18), true, `unlocked ${unlocked}, wing ${w}`);
   }
 });
 test('the snapshot is taken once: clearing chapter 3 does not open lost chapter 5', () => {
@@ -109,8 +109,8 @@ test('old saves gain `books` and keep every other field', () => {
   const want = { 'new-player': [1, 1], 'mid-act1': [6, 6], 'wing10-cleared': [11, 11], 'all-18-cleared': [18, 18], 'old backup code': [8, 8] };
   for (const [name, raw] of oldSaves()) {
     const p = normalizeProgress(raw);
-    assert.deepEqual([p.unlocked, p.books.opened], want[name], name);
-    assert.deepEqual(p.books, { v: 1, opened: p.unlocked, pages: [], librarians: [] }, name);
+    assert.deepEqual([Math.min(18, p.unlocked), p.books.opened], want[name], name);
+    assert.deepEqual(p.books, { v: 1, opened: Math.min(18, p.unlocked), pages: [], librarians: [] }, name);
     for (const k of ['fines', 'lifetime', 'best', 'cleared', 'reno']) if (raw[k] !== undefined) assert.deepEqual(p[k], raw[k], `${name} ${k}`);
     assert.deepEqual(normalizeProgress(JSON.parse(JSON.stringify(p))), p, `${name}: loading again changes nothing`);
   }

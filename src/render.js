@@ -289,6 +289,8 @@ function lampPositions() {
   return l;
 }
 let LAMPS = lampPositions();
+/** Where the wall lamps are, for a book's mechanic (The Quiet One makes them flicker). */
+export const lampList = () => LAMPS;
 /** Layout changed (new grid): re-place the lamps and resize the light layer. Called by applyLayout() in main.js. */
 export function resetLights() {
   LAMPS = lampPositions();
