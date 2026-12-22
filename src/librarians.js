@@ -382,7 +382,7 @@ export function rescueSpot(runSeed, { W, H, free, doors = [], player }) {
   let best = null, bs = -Infinity;
   for (let i = 0; i < 200; i++) {
     const p = { x: m + rng.next() * (W - 2 * m), y: m + rng.next() * (H - 2 * m) };
-    if (!free(p.x, p.y)) continue;
+    if (!free(p.x, p.y) || p.y < H * 0.22 || (p.x > W * 0.78 && p.y > H * 0.55)) continue;   // not under the top HUD or the DASH and SHHH! buttons
     let slack = player ? Math.hypot(p.x - player.x, p.y - player.y) - RESCUE.player : Infinity;
     for (const d of doors) slack = Math.min(slack, Math.hypot(p.x - d.x, p.y - d.y) - RESCUE.door);
     if (slack >= 0) return p;

@@ -68,7 +68,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/ink.js` | 385 | The drawn floor (book 7, The Unwritten): the room is blank paper that draws itself around the player, and noise erases it again. |
 | `src/inkmaw.js` | 212 | Old Inkmaw, rules only: the boss of chapter 5 of The Sunken Stacks, a giant eel. Higher water makes him bolder; when the water drops he is |
 | `src/kits.js` | 88 | The Book Bag (v1.18.0): permanent kits bought with fines, packed before a run. Pure module (no DOM), unit-tested. |
-| `src/librarian-live.js` | 322 | The playable librarians in the game: who works tonight, their rules each step, what their events do and how they are drawn. |
+| `src/librarian-live.js` | 325 | The playable librarians in the game: who works tonight, their rules each step, what their events do and how they are drawn. |
 | `src/librarians.js` | 400 | The playable librarians: courier (today's, unchanged), the Cat, the Janitor, the Archivist and the Deputy. Pure rules (no DOM), unit-tested in |
 | `src/looks-live.js` | 159 | The build looks in play: which look leads, and where its hits, stains, paths and tears are. Drawing state only: nothing here |
 | `src/main.js` | 1907 | OVERDUE! — Night Shift at the Meme Library |
@@ -355,7 +355,7 @@ SHELF_PERKS:8 · KITS:13 · kitById:27 · STRAP_COSTS:30 · slotsFor:32 · clean
 
 ## src/librarian-live.js
 
-f:35 · notes:36 · active:42 · note:43 · startRun:46 · roomStart:54 · free:65 · roomCleared:68 · rescueShown:79 · rf:80 · drawRescue:81 · step:87 · run:99 · duelEnv:102 · stepHold:103 · shhhDown:113 · shhhUp:125 · button:131 · hushed:137 · stepShot:139 · ON:149 · killed:188 · tryThrow:191 · drawPage:193 · TURNS:196 · steer:198 · slow:212 · shown:219 · drawFloor:221 · drawTop:229 · called:238 · drawDuel:239 · covered:260 · drawBody:262 · drawAbove:269 · ghost:270 · nameOf:271 · askWho:274 · closeWho:298 · safeArea:304 · autoDuel:315 · debug:321
+f:35 · notes:36 · active:42 · note:43 · startRun:46 · roomStart:54 · free:65 · roomCleared:68 · rescueShown:79 · rf:80 · drawRescue:81 · step:87 · run:99 · duelEnv:102 · stepHold:103 · shhhDown:113 · shhhUp:125 · button:131 · hushed:137 · stepShot:139 · ON:149 · killed:188 · tryThrow:191 · drawPage:193 · TURNS:196 · steer:198 · slow:212 · shown:219 · drawFloor:221 · drawTop:229 · called:241 · drawDuel:242 · covered:263 · drawBody:265 · drawAbove:272 · ghost:273 · nameOf:274 · askWho:277 · closeWho:301 · safeArea:307 · autoDuel:318 · debug:324
 
 ## src/librarians.js
 

@@ -227,7 +227,10 @@ export function drawFloor(ctx) {
 }
 /** After the lighting: what has to read in the dark. */
 export function drawTop(ctx, gs) {
-  if (rescueShown() && !plan.freed) drawHelpSign(ctx, plan.spot, game.time, settings.motion);
+  if (rescueShown() && !plan.freed) {   // drawn again after the lights: found at a glance in a dark corner
+    ctx.save(); ctx.globalAlpha = 0.85; drawRescue(ctx); ctx.restore();
+    drawHelpSign(ctx, plan.spot, game.time, settings.motion);
+  }
   if (!shown()) return;
   if (f.act === 'hiss' || f.act === 'hiss-windup') drawHissTop(ctx, player, f);
   else if (f.act === 'sweep') drawSweepTop(ctx, player, f);
