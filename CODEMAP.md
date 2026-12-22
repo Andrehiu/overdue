@@ -72,6 +72,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/water-enemies.js` | 166 | Act II water enemies (v1.16.0 part B): Ink Eel and Paper Boat. Pure rules (no DOM), unit-tested in test/water-enemies.test.js. |
 | `src/waves.js` | 79 | Budget-based wave composer. Pure + seeded => every run with the same seed plays the same waves. |
 | `test/act2.test.js` | 130 | Act II foundation (v1.16.0): water layouts, themes, wings 11-12, tester-safe progress. Pure rules, no DOM. |
+| `test/art-horror.test.js` | 84 | The Horror art (src/art/horror.js): every draw function runs for every state on a stub canvas, colours keep to the enemy hues, and the per-frame cost stays small. |
 | `test/autoaim.test.js` | 46 |  |
 | `test/backup.test.js` | 63 | Save backup code (v1.13.1): pure encode / decode / validate rules, no DOM. |
 | `test/balance.test.js` | 168 | Balance bot (v1.7.1 tooling): pure helpers only, no browser. See scripts/balance-lib.mjs. |
@@ -297,6 +298,15 @@ ENEMY_TYPES:5 · isBossWave:16 · baseBudget:19 · waveBudget:21 · composeWave:
 - 100: per-wing tuning dials never make a wing easier (budgetBoost >= 1)
 - 105: v1.16.2: walkers are at most 0.7 cells wide for walls, so a golem fits the 2-cell gaps the flow field plans through
 - 113: v1.17.0 wings 13-16: Act II, 9 rooms, harder than the previous wing at every room, elites/boss rooms open, wing 15 boss room is the harbour, wing 16 is The Reservoir
+
+## test/art-horror.test.js
+
+- 40: every monster draws in every state, facing and motion setting
+- 51: missing or unknown fields fall back instead of throwing
+- 55: footprints, lamp flicker, cover, spine and all five chapters draw
+- 62: every attack has a warning drawn over the dark, and it differs from the calm pose
+- 72: monster colours are enemy hues, brighter than the floor by the game\
+- 79: the theme has the shape of an act theme, and never uses an enemy hue
 
 ## test/autoaim.test.js
 
