@@ -64,6 +64,7 @@ Coder sessions are tagged `overdue-coder` and titled `Overdue · v<version> <top
 ## Decisions (newest first)
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-22 | The Western: no monsters arrive during a duel; a clean draw clears the screen, then a brief respite before they come again. | Owner |
 | 2026-12-22 | At most 2 sessions at once, after the six running that afternoon finish, until the owner says otherwise. Replaces the limits of 6 and 4. | Owner |
 | 2026-12-22 | The Western: a clean draw beats every enemy on the screen, one quick shot each ("fan the hammer"), bosses survive; simpler explanation. Planner defaults: bosses lose 12% and never die from it; in Wanted, one call per climb to Rowdy. | Owner |
 | 2026-12-22 | Looks chosen: The Night Editor owl (A), 2.0 notice opened book (B), Old Inkmaw old eel (A), Reading Cat (A), Janitor with mop and bucket (A), The Fastest Pen lean legend (A). | Owner ("Keep all six picks") |
