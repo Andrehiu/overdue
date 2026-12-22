@@ -191,11 +191,13 @@
     <section id="bag" class="screen" hidden>
       <h2>🎒 Book Bag</h2>
       <p class="muted small">Buy kits once, then pack them here before a run. Every kit has a gain and a cost. Kits marked “story only” do nothing in endless.</p>
-      <p class="fine-balance balance"></p>
-      <div id="bagRow" class="bag-row" hidden>
-        <span class="bag-label">🎒 Packed</span>
-        <span id="bagSlots" class="bag-slots"></span>
-        <small id="bagInfo" class="bag-info"></small>
+      <div class="bag-top">
+        <p class="fine-balance balance"></p>
+        <div id="bagRow" class="bag-row" hidden>
+          <span class="bag-label">🎒 Packed</span>
+          <span id="bagSlots" class="bag-slots"></span>
+          <small id="bagInfo" class="bag-info"></small>
+        </div>
       </div>
       <ul id="bagList" class="shop-list"></ul>
       <div class="menu row"><button data-act="bagback">Back</button></div>

@@ -404,11 +404,14 @@ html.rot { --sa-l: env(safe-area-inset-top, 0px); --sa-r: env(safe-area-inset-bo
 .bag-row { --bag-ink: #f3ead2; --bag-muted: #b7a98a; --bag-line: rgba(255, 213, 74, .5); --bag-bg: rgba(255, 213, 74, .08);
   display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .3em .6em; color: var(--bag-ink); font-size: .85em; }
 .bag-row[hidden] { display: none; }
+.bag-top { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .2em 1.2em; }
+.bag-top p { margin: 0; }
+#bag:has(#bagRow:not([hidden])) > p.small { display: none; }
 .bag-label { font-weight: bold; color: var(--bag-ink); }
 .bag-slots { display: inline-flex; gap: .4em; }
 .bag-slot { min-width: 2.6em; padding: .25em .6em; font-size: 1em; color: var(--bag-ink); background: var(--bag-bg); border: 1px dashed var(--bag-line); border-radius: 8px; }
 .bag-slot.packed { border-style: solid; }
-.bag-info { color: var(--bag-muted); font-size: .85em; flex-basis: 100%; text-align: center; }
+.bag-info { color: var(--bag-muted); font-size: .85em; text-align: center; }
 .shop-list .reno .tag-story { color: var(--violet); }
 .shop-list .reno .cost-line { color: #e8a0a0; }
 
@@ -421,7 +424,6 @@ html.rot { --sa-l: env(safe-area-inset-top, 0px); --sa-r: env(safe-area-inset-bo
   .screen { gap: .4em; --pad-b: max(.5em, var(--sa-b)); padding-top: max(.7em, var(--sa-t)); padding-bottom: var(--pad-b); }
   .screen h2 { margin: 0; font-size: 1.3em; }
   #shop > p.small, #bag > p.small { display: none; }
-  .bag-info { flex-basis: auto; }
   .shop-list .reno { padding: .25em .5em; }
   .shop-list .icon { font-size: 1.25em; }
   .toggles { gap: .15em; }

@@ -14,20 +14,30 @@ test('every room is harder than the one before it, in every wing', async () => {
   }
 });
 
-// Wing w-1's room to compare wing w's room r with: the same room index when both wings have the same length, else the
+// The room of wing `p` to compare wing `w`'s room `r` with: the same room index when both wings have the same length, else the
 // room of the same kind at the same position on the old 10-room curve (the nearest one at or below it; Act II's extra rooms sit between).
-function twin(S, w, r) {
-  if (S.roomsIn(w - 1) === S.roomsIn(w)) return r;
+function twin(S, w, r, p) {
+  if (S.roomsIn(p) === S.roomsIn(w)) return r;
   const pos = S.curveRoom(r, w);
   let best = 1;
-  for (let q = 1; q <= S.roomsIn(w - 1); q++) if (S.curveRoom(q, w - 1) <= pos && S.roomKind(w - 1, q) === S.roomKind(w, r)) best = q;   // same kind: elite vs elite, boss vs boss
+  for (let q = 1; q <= S.roomsIn(p); q++) if (S.curveRoom(q, p) <= pos && S.roomKind(p, q) === S.roomKind(w, r)) best = q;   // same kind: elite vs elite, boss vs boss
   return best;
 }
 
-test('all 43 chapters: threat rises with every one; past wing 18 only health climbs, evenly, from 2.6x to 3x', async () => {
+// The pairs that must get harder (books plan): each main chapter against the one before it in its book, and each book's
+// last chapter against the last chapter of the book before. Lost chapters and a new book's first chapter are free.
+async function ladder() {
+  const { BOOKS } = await load('books');
+  return BOOKS.flatMap((b, i) => [
+    ...b.main.slice(1).map((w, k) => [b.main[k], w]),
+    ...(i ? [[BOOKS[i - 1].main.at(-1), b.main.at(-1)]] : []),
+  ]);
+}
+
+test('all seven books: threat rises chapter by chapter and ending by ending; past wing 18 only health climbs, evenly, from 2.6x to 3x', async () => {
   const S = await load('story');
   const { roomsIn, difficulty, threat, wingHp, bossRoom } = S;
-  for (let w = 2; w <= 43; w++) for (let r = 1; r <= roomsIn(w); r++) assert.ok(threat(difficulty(w, r)) > threat(difficulty(w - 1, twin(S, w, r))), `wing ${w} room ${r}`);
+  for (const [p, w] of await ladder()) for (let r = 1; r <= roomsIn(w); r++) assert.ok(threat(difficulty(w, r)) > threat(difficulty(p, twin(S, w, r, p))), `wing ${w} room ${r} should beat wing ${p}`);
   assert.equal(wingHp(17).toFixed(2), '2.64'); assert.equal(wingHp(42), 3); assert.equal(wingHp(99), 3);
   const step = (3 - wingHp(17)) / 25;
   for (let w = 19; w <= 43; w++) {
@@ -40,36 +50,34 @@ test('all 43 chapters: threat rises with every one; past wing 18 only health cli
   }
 });
 
-test('every wing is harder than the previous wing, room for room (Act II compares at the same position on the old curve)', async () => {
+test('built books: speed, health, budget and boss never ease off from one chapter (or book ending) to the next', async () => {
   const S = await load('story');
   const { WINGS, roomsIn, SURVIVE_BUDGET_MULT, difficulty, threat } = S;
-  for (let w = 2; w <= WINGS.length; w++) {
+  for (const [p, w] of (await ladder()).filter(([, w]) => w <= WINGS.length)) {
     for (let r = 1; r <= roomsIn(w); r++) {
-      const a = difficulty(w - 1, twin(S, w, r)), b = difficulty(w, r);
-      assert.ok(threat(b) > threat(a), `wing ${w} room ${r} should beat wing ${w - 1} room ${twin(S, w, r)}`);
-      for (const k of ['hpMult', 'speedMult', 'hazardSpeed']) assert.ok(b[k] > a[k] || (b.pos > a.pos && b[k] >= a[k]), `${k} rises from wing ${w - 1} to ${w} (room ${r})`);
+      const q = twin(S, w, r, p), a = difficulty(p, q), b = difficulty(w, r);
+      assert.ok(threat(b) > threat(a), `wing ${w} room ${r} should beat wing ${p} room ${q}`);
+      for (const k of ['hpMult', 'speedMult', 'hazardSpeed']) assert.ok(b[k] > a[k] || (b.pos > a.pos && b[k] >= a[k]), `${k} rises from wing ${p} to ${w} (room ${r})`);
       // Budget compared without the Survive multiplier (a Survive room's extra budget is its own, tested separately); threat above covers the rest.
       const plain = (d) => d.budget / (d.goal === 'survive' ? SURVIVE_BUDGET_MULT : 1);
-      assert.ok(plain(b) > plain(a) || b.kind !== a.kind, `budget rises from wing ${w - 1} to ${w} (room ${r})`);
+      assert.ok(plain(b) > plain(a) || b.kind !== a.kind, `budget rises from wing ${p} to ${w} (room ${r})`);
       assert.ok((b.eliteChance >= a.eliteChance || S.WINGS[w - 1].eliteCap) && b.bossTier >= a.bossTier && b.gapMult <= a.gapMult);
     }
   }
 });
 
-test('v1.20.0 wing 16 (The Reservoir): every room beats the one before it, and beats wing 15 at every room', async () => {
+test('v1.20.0 wing 16 (The Reservoir): every room beats the one before it', async () => {
   const { WINGS, roomsIn, difficulty, threat } = await load('story');
   assert.equal(WINGS[15].id, 'reservoir');
   for (let r = 2; r <= roomsIn(16); r++) assert.ok(threat(difficulty(16, r)) > threat(difficulty(16, r - 1)), `wing 16 room ${r} beats room ${r - 1}`);
-  for (let r = 1; r <= roomsIn(16); r++) assert.ok(threat(difficulty(16, r)) > threat(difficulty(15, r)), `wing 16 room ${r} beats wing 15 room ${r}`);
 });
 
-test('v1.30.0 wings 17 (The Floodgates) and 18 (The Wreck): every room beats the one before it, and beats the previous wing at every room', async () => {
+test('v1.30.0 wings 17 (The Floodgates) and 18 (The Wreck): every room beats the one before it', async () => {
   const { WINGS, roomsIn, difficulty, threat } = await load('story');
   assert.equal(WINGS[16].id, 'floodgates'); assert.equal(WINGS[17].id, 'wreck');
   for (const w of [17, 18]) {
     assert.equal(WINGS[w - 1].boss, undefined, 'room 9 is the usual tome boss'); assert.equal(roomsIn(w), 9);
     for (let r = 2; r <= roomsIn(w); r++) assert.ok(threat(difficulty(w, r)) > threat(difficulty(w, r - 1)), `wing ${w} room ${r} beats room ${r - 1}`);
-    for (let r = 1; r <= roomsIn(w); r++) assert.ok(threat(difficulty(w, r)) > threat(difficulty(w - 1, r)), `wing ${w} room ${r} beats wing ${w - 1} room ${r}`);
     assert.equal(WINGS[w - 1].eliteCap, 0.42);
   }
 });
