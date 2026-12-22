@@ -1,4 +1,4 @@
-# Books status (updated 22 Dec 2026, 10:55 SGT)
+# Books status (updated 22 Dec 2026, 11:03 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
@@ -10,7 +10,7 @@
 |---|---|---|---|---|
 | session_014kswNj4zMg1XSj9EHajthn (Sonnet) | Stage 1, noise + instant Masterworks (integration lane) | `claude/noise-1320` | main, render, screens, state, upgrades, noise.js | 14:16 |
 | session_014kswNiuysSgM4opEi7SBn9 (Sonnet) | Cat and Janitor rules, rescue | `claude/librarian-rules` | `src/librarians.js` | 13:09 |
-| session_014kswNjqPKw9FqsEKfktViB (Opus) | The Cat, the Janitor, librarian choice screen | `claude/art-librarians-1` | `src/art/librarians.js` | 13:50 |
+| session_014kswNjqPKw9FqsEKfktViB (Opus) | The Cat and the Janitor: approved at 6f89c1f; choice screen gets one more round | `claude/art-librarians-1` | `src/art/librarians.js` | 11:50 |
 | session_014kswNi9f7TvsAw8mqkFZjH (Sonnet) | The Western's rules: duel, bell, 4 monsters | `claude/western-rules` | `duel.js`, `western-enemies.js` | 13:23 |
 | session_014kswNkU6wU258HpKFqka7v (Sonnet) | The Quiet One's rules: done at 6f05a7c, one more round (more threat, noise tiers) | `claude/horror-rules` | `quiet-one.js`, `horror-enemies.js` | 11:35 |
 | session_014kswNkB3GamyeDwbjszCKx (Opus) | The Western and the duel | `claude/art-western` | `src/art/western.js` | 14:43 |
@@ -41,7 +41,7 @@ Checks: fallback 11:47 SGT (trig_01YXBvPc7YhRZX9624frs9G4). Daily update to the 
 - Stages 7-8: keep The Quiet One out of `enemies` (no contact damage, never blocks a room clear); idle Squeakers out of auto-aim; pass the player's CURRENT speed, slows included.
 - Stage 4 handoff: keep one book list (`src/books.js`; `src/art/shelf.js` has its own copy of names, rules, colours). Save the notice's "seen" flag inside the `books` field, not under a new key. Aim the owl's stamp close to its body, so picture and floor circle agree.
 - Stage 2 handoff, saves: add `books: normalizeBooks(p)` to `normalizeProgress()` FIRST, or lost chapters open by mistake; then `recordRun()`, the story map and Continue use `openWings`, `isOpen`, `continueChapter`. Record the trace on post-noise code before the refactor. Name book 1 "The Night Shift"; take spine colours from `src/art/shelf.js`. The trace barely covers perks.
-- Stage 6: Cat hides in The Night Shift, Janitor in The Sunken Stacks (planner default).
+- Stage 6: Cat hides in The Night Shift, Janitor in The Sunken Stacks (planner default). Hiss scares at k = 0 of `hiss`; hurled pages leave at k = 0.5 of `hurl`; draw `drawLibrarianOver` after a costume.
 - Stage 3 handoff: 100 books cost about 4.6 ms in the looks against 0.7 ms today, on a machine without a GPU. Run the late-boss speed check right after connecting; same look, faster code. The blue glow behind books is lighting: leave it.
 - Stage 2 handoff: also make `scripts/codemap.mjs` scan `src/art/`. Stage 7-8: `drawXTell`, footprints and lamp flicker draw after `renderLights()`; Mort Script needs the boss light (dim far from lamps).
 - Balance targets (books.md, "Balancing 35 chapters") apply from stage 2 on: 40 bot games per chapter as each book is finished, with the upgrades a player would own by then; 200 per finale in the final test.
