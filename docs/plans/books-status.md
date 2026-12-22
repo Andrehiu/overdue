@@ -1,8 +1,8 @@
-# Books status (updated 22 Dec 2026, 10:31 SGT)
+# Books status (updated 22 Dec 2026, 10:42 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
-**Shared branch:** `claude/books-200` @ ab5bf32 (v1.31.0 + The Horror art + build looks)
+**Shared branch:** `claude/books-200` @ 8f85ebc (v1.31.0 + The Horror art + build looks + foundations)
 **Stages merged:** 0 of 17
 
 ## Running (6 of 6)
@@ -20,7 +20,7 @@ Checks: fallback 11:47 SGT (trig_01YXBvPc7YhRZX9624frs9G4). Daily update to the 
 ## Next three
 1. Review and merge each wave 1 branch into `claude/books-200` as it reports (regenerate CODEMAP.md on every merge).
 2. Stage 2 refactor (integration lane), once noise and foundations are merged: record the live trace first. The handoff uses books.md "Balancing 35 chapters": books 1-2 keep today's numbers, and `difficulty()` takes a stored tier with speed capped at wing 18 and health rising from 2.6x to about 3x for chapters after 18.
-3. As slots free up: librarian rules (Sonnet); The Western art (Opus). Coder limit is 6 (owner, 22 Dec).
+3. As slots free up: The Western art (Opus). Coder limit is 6 (owner, 22 Dec).
 
 ## Questions for the owner (work goes on with the default)
 1. The Night Editor (A night owl, B haunted typewriter, C tired editor) and the 2.0 notice (A newspaper, B opened book, C stamped card): https://claude.ai/artifact/QijFVjGJP69h8wH268ft4x Default being built: **owl A, notice B** (artist's and planner's picks).
@@ -32,8 +32,11 @@ Checks: fallback 11:47 SGT (trig_01YXBvPc7YhRZX9624frs9G4). Daily update to the 
 ## Merged into `claude/books-200`
 - The Horror art (`claude/art-horror` 8193f82): cast, cover, spine, chapters. Preview https://claude.ai/artifact/6hDJcqJguHwQjN2fVm8feo. Tests 295/295, full QA 1,578 passed.
 - Ink, Zap and Crit looks (`claude/art-looks-1` c5e8b7a). Preview https://claude.ai/artifact/Wk4fpaqawQKDNeLcQFzG6z. Tests 302/302 after merge.
+- Foundations (`claude/books-foundations` 82e53dc): fixed recording in `npm test`, `npm run trace`, `books.js`, `book-progress.js`. Tests 323/323 after merge, its CI green.
 
 ## Notes for the next planner
+- Stage 2 handoff, saves: add `books: normalizeBooks(p)` to `normalizeProgress()` FIRST, or lost chapters open by mistake; then `recordRun()`, the story map and Continue use `openWings`, `isOpen`, `continueChapter`. Record the trace on post-noise code before the refactor. Name book 1 "The Night Shift"; take spine colours from `src/art/shelf.js`. The trace barely covers perks.
+- Stage 6: Cat hides in The Night Shift, Janitor in The Sunken Stacks (planner default).
 - Stage 3 handoff: 100 books cost about 4.6 ms in the looks against 0.7 ms today, on a machine without a GPU. Run the late-boss speed check right after connecting; same look, faster code. The blue glow behind books is lighting: leave it.
 - Stage 2 handoff: also make `scripts/codemap.mjs` scan `src/art/`. Stage 7-8: `drawXTell`, footprints and lamp flicker draw after `renderLights()`; Mort Script needs the boss light (dim far from lamps).
 - Balance targets (books.md, "Balancing 35 chapters") apply from stage 2 on: 40 bot games per chapter as each book is finished, with the upgrades a player would own by then; 200 per finale in the final test.
