@@ -1,8 +1,8 @@
-# Books status (updated 22 Dec 2026, 15:05 SGT)
+# Books status (updated 22 Dec 2026, 15:14 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
-**Shared branch:** `claude/books-200` @ a3a52dc (v1.32.0 + foundations + Cat, Janitor and Horror rules + art: Horror, build looks, shelf, Sunken Stacks, librarians, Western)
+**Shared branch:** `claude/books-200` @ efb4bf0 (v1.32.0 + foundations + Cat, Janitor and Horror rules + art: Horror, build looks, shelf, Sunken Stacks, librarians, Western, Conservatory)
 **Stages merged:** 1 of 17 (noise and instant Masterworks). **Preview:** https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq (update this same page after each stage)
 
 ## Running (6 of 6)
@@ -13,14 +13,14 @@
 | session_014kswNhnjXUKjzDkeDyDbKK (Opus) | The Archivist and the Deputy | `claude/art-librarians-2` | `src/art/librarians-2.js` | 18:20 |
 | session_014kswNjJA7uNhMtDqc675VM (Sonnet) | The Conservatory's rules: vines, 4 monsters, boss | `claude/conservatory-rules` | `vines.js`, `conservatory-enemies.js` | 17:30 |
 | session_014kswNmYaMNAeepNm7YZNt4 (Opus) | The other 9 build looks | `claude/art-looks-2` | `src/art/looks-2.js`, small edits in `looks.js`, `librarians.js` | 18:25 |
-| session_014kswNmTfAoAA99bmRW1r5S (Opus) | The Overgrown Conservatory | `claude/art-conservatory` | `src/art/conservatory.js` | 18:25 |
+| @@ (Opus) | The Clockwork Archive | `claude/art-clockwork` | `src/art/clockwork.js` | 19:15 |
 
 Checks: fallback 16:15 SGT. Daily update to the owner about 20:30 SGT.
 
 ## Next three
 1. Review and merge each branch into `claude/books-200` as it reports (regenerate CODEMAP.md on every merge).
 2. Stage 3 (integration lane) once stage 2 is merged: connect `looks.js`, plus gold hearts. Then stage 4: bookshelf, The Night Shift, The Night Editor, torn pages, unlocking by books rules.
-3. As slots free up: gear rules (Sonnet); Clockwork Archive art (Opus). Coder limit is 6 (owner, 22 Dec).
+3. As slots free up: gear rules (Sonnet); The Unwritten art (Opus). Coder limit is 6 (owner, 22 Dec).
 
 ## Questions for the owner (work goes on with the default)
 - **Open:** the Archivist and the Deputy, https://claude.ai/artifact/LpGABkm42ADpd1DXtJJh28. Default A (The Night Reader) and A (The Good Hat); the artist is fixing A's hat and scarf, which looked like a fish.
@@ -38,8 +38,10 @@ Checks: fallback 16:15 SGT. Daily update to the owner about 20:30 SGT.
 - The Western art (`claude/art-western` f7407e1, fan-the-hammer clean draw 681b7e9, 414/414 after merge). Playable duel https://claude.ai/artifact/WWcuSiBsP3mTP26t1oh9hp. Tests 380/380 after merge.
 - The Quiet One's rules and three Horror monsters (`claude/horror-rules` 11f42dc, CI green on its second attempt). Tests 411/411 after merge.
 - **Stage 1, noise and instant Masterworks** (`claude/noise-1320` c4d7da1, CI green). Tests 423/423 after merge.
+- The Conservatory art (`claude/art-conservatory` 5465a71). Preview https://claude.ai/artifact/WiuvDbrpNDBQcWM48TELeu. Tests 433/433 after merge.
 
 ## Notes for the next planner
+- Stage 12: a room full of vines costs 9-11 ms a frame and 22-28 ms while cells change, without a GPU. Redraw only the changed cells and close vines in small patches; same look. Run the speed check right after connecting.
 - Stage 2 halfway (9ea193f): items 1-4 of 8 done, trace identical over 76 rooms. Its `books.opened` snapshot is taken before unlocking switches in stage 4; this only affects preview saves, because players jump from 1.31 to 2.0. Stage 4 must test exactly that jump.
 - Noise results (280 bot runs per wing): early-banking bot clears wing 7 in 46.8% (target was 35-42%, v1.31.0 45.0%). A bot that never uses SHHH! clears 21% and earns 153 a run against 191 before, because it dies more; per room it earns the same or more. Tune at stage 4 with the Night Shift targets (90% / 45%).
 - Duel: his hand drops exactly when the timing band opens, matching "Tap DRAW when it drops"; the rules coder is changing it (72419a7 dropped it a second early).
