@@ -397,15 +397,16 @@ export function render() {
   if (waterTheme) drawWaterLive();
   drawLooksFloor(ctx);
 
+  mech.drawGround?.(ctx);   // the room's mechanic: under everything that lies on the floor (the Sunken Stacks' water)
   for (const t of telegraphs) drawTelegraph(t);
   for (const k of pickups) drawPickup(k);
   mech.drawFloor?.(ctx);   // the room's mechanic: floor decals (wing 17's flooded stone)
   for (const s of puddles) drawPuddle(s);   // floor decals: under every enemy, the player and the lighting (v1.22.0)
   if (FX) fxDrawFloor(ctx);
-  for (const e of enemies) { if (isWaterType(e.type)) continue; const k = shadowK(e, settings.motion); ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(e.x + 2, e.y + e.r * 0.8, e.r * 0.75 * k, e.r * 0.32 * k, 0, 0, TAU); ctx.fill(); }
+  for (const e of enemies) { if (isWaterType(e.type) || e.fixed) continue; const k = shadowK(e, settings.motion); ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(e.x + 2, e.y + e.r * 0.8, e.r * 0.75 * k, e.r * 0.32 * k, 0, 0, TAU); ctx.fill(); }
   const tE = PERF ? performance.now() : 0;
   drawWorms(ctx, enemies, settings.motion);
-  for (let i = enemies.length - 1; i >= 0; i--) drawSplitEnemy(ctx, enemies[i], drawEnemy);
+  for (let i = enemies.length - 1; i >= 0; i--) { drawSplitEnemy(ctx, enemies[i], drawEnemy); mech.drawWade?.(ctx, enemies[i]); }
   if (PERF) perfMark('enemies', performance.now() - tE);
   if (stats.ink || stats.chill || stats.staticChance) for (const e of enemies) if (e.inkT > 0 || e.chillT > 0 || e.frozenT > 0 || e.staticT > 0) { drawStatus(e); if (FX && e.inkT > 0) fxInked(ctx, e); }   // only runs with a status perk
   for (const b of books) { if (FX) fxStreak(ctx, b); drawThrownBook(b); }
@@ -414,6 +415,7 @@ export function render() {
     orbiterPositions().forEach((o, k) => { if (orbitRest[k] > 0) ctx.globalAlpha = 0.4; if (!drawLookOrbiter(ctx, o, ORBIT_SCALE)) drawBook(o.x, o.y, o.a * 2, PLAYER.orbit, ORBIT_SCALE); ctx.globalAlpha = 1; });
     const tP = PERF ? performance.now() : 0;
     drawPlayer();
+    mech.drawWade?.(ctx, player);
     if (PERF) perfMark('player', performance.now() - tP);
   }
   for (const c of cats) drawCat(c);
@@ -453,7 +455,7 @@ export function render() {
     ctx.fillRect(0, 0, W, H);
   }
   ctx.setTransform(s * uiK, 0, 0, s * uiK, 0, 0);   // HUD: drawn on the UW x UH canvas so it keeps its on-screen size
-  if (game.state === 'playing' || game.state === 'waveclear' || game.state === 'dying') { drawHUD(); mech.drawHud?.(ctx); }
+  if (game.state === 'playing' || game.state === 'waveclear' || game.state === 'dying') { drawHUD(); mech.drawHud?.(ctx, safeLeftHud() + 8, 70 * heartScale() + 8); }
   ctx.setTransform(s, 0, 0, s, 0, 0);               // sticks and crosshair follow the finger in world coordinates (sizes scaled by uiK)
   if (touch.enabled && touch.moveId !== null) drawStick();
   if (aimStickShown()) drawAimStick();
@@ -584,6 +586,7 @@ function drawBossFrame(ctx, e) {
   if (e.vs !== 1) ctx.scale(e.vs, e.vs);
   if (e.trans > 0) { const k = 1 + 0.18 * Math.sin((e.trans / BOSS_TRANS) * Math.PI); ctx.scale(k, k); }
   if (e.stun > 0) { ctx.rotate(Math.sin(e.t * 20) * 0.15); }
+  if (BOSSES[e.bossKind]?.world) { ctx.restore(); return BOSSES[e.bossKind].draw(ctx, e); }
   BOSSES[e.bossKind || 'author'].draw(ctx, e, look, e.flash > 0 || (e.trans > 0 && Math.sin(e.trans * 40) > 0));
   ctx.restore();
 }

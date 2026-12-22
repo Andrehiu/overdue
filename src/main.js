@@ -38,7 +38,8 @@ import { sim } from './sim.js';
 import { mech, setMechanic, addMechanic } from './mechanics.js';
 import './mechanic-tide.js';
 import './mechanic-harbour.js';
-import { MONSTERS } from './monsters.js';
+import { tideState } from './mechanic-noise-tide.js';
+import { MONSTERS, BOSSES } from './monsters.js';
 import { walkGrid, wallRects, collideWorld, updateFlow, resetFlow, dropFlow } from './nav.js';
 import { setHazPat, radial } from './hazards.js';
 import { shake, addLight, floatText, burst, hitFx, hideHitFx, updateHitFx, pages } from './effects.js';
@@ -330,6 +331,7 @@ function startRun(mode = 'endless', wing = 1, opts = {}) {
 function clearWorld() {
   fxClear();
   clearLooks();
+  mech.leave?.();
   setMechanic(null);
   for (const arr of [enemies, books, hazards, rings, telegraphs, pickups, particles, texts, flashes, cats, stamps, puddles]) arr.length = 0;
   for (const q of HITFX) q.on = false;
@@ -939,7 +941,7 @@ function die() {
 }
 
 fxBind({ shake });
-Object.assign(sim, { critChance, damageEnemy, onBookHit, nearestEnemy, rollOpts, cardsArmed: () => cardsArmed(), hurtPlayer, banner, tickStatus, metrics: () => sm, discover: (id) => { if (!codex.seen.has(id)) { codex.seen.add(id); saveCodex(); } } });
+Object.assign(sim, { critChance, damageEnemy, killEnemy, onBookHit, nearestEnemy, rollOpts, cardsArmed: () => cardsArmed(), hurtPlayer, banner, tickStatus, metrics: () => sm, discover: (id) => { if (!codex.seen.has(id)) { codex.seen.add(id); saveCodex(); } } });
 
 // ======================================================================
 // Update
@@ -1393,6 +1395,7 @@ function damageEnemy(e, dmg, kx, ky, crit, src = 'other', indirect = false) {
   }
   const quiet = isStatusSource(src);   // ink / zap / pop damage is silent and never chains
   if (e.type === 'boss') dmg *= statusDamageMult(e, false);   // chilled bosses take +50%
+  if (e.dmgMult) dmg *= e.dmgMult;   // a boss's weak (or hard) moment
   addDealt(rl, src, dmg < e.hp ? dmg : e.hp);   // effective damage: overkill is not counted
   if (e.type === 'boss') { const b = rl.bossDealt || (rl.bossDealt = {}); b[src] = (b[src] || 0) + Math.min(dmg, e.hp); }   // balance bot: boss damage by source
   e.hp -= dmg;
@@ -1421,7 +1424,7 @@ function damageEnemy(e, dmg, kx, ky, crit, src = 'other', indirect = false) {
     game.lastBossStop = game.time;
     game.freeze = Math.max(game.freeze, 0.012);
   }
-  if (e.hp <= 0) killEnemy(e, src);
+  if (e.hp <= 0 && !BOSSES[e.bossKind]?.dying?.(e, src)) killEnemy(e, src);
   return false;
 }
 
@@ -1868,7 +1871,7 @@ if (DEBUG) {
     get progress() { return progress; }, setFines: (n) => { setProgress({ ...progress, fines: n }); saveProgress(); renderFineBadges(); },
     unlockAll: () => { setProgress({ ...progress, unlocked: WINGS.length }); saveProgress(); },
 
-    useMechanic: (hooks) => { addMechanic('qa', hooks); qaMechanic = 'qa'; }, setTide: (t) => { game.tideT = t; game.tidePh = tidePhase(t).phase; },   // QA: jump to a point of the tide cycle (v1.30.0)
+    noiseTide: tideState, useMechanic: (hooks) => { addMechanic('qa', hooks); qaMechanic = 'qa'; }, setTide: (t) => { game.tideT = t; game.tidePh = tidePhase(t).phase; },   // QA: jump to a point of the tide cycle (v1.30.0)
     bossStripX0, render, god: () => { player.hp = 999; stats.maxHp = 999; },
     grant: (id) => { if (!game.owned[id] || byId(id).kind !== 'master') take(byId(id)); },   // a Masterwork already granted by its 3/3 is not applied twice
     get statusMetrics() { return sm; }, get look() { return lookLead; }, zaps, statusSprite, get runCounters() { return rl; }, get lastRun() { return game.lastRun; }, ui: () => ({ uiK, viewScale, dpr, W, H, UW, UH }),
