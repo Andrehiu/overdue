@@ -1,19 +1,18 @@
-# Books status (updated 22 Dec 2026, 15:25 SGT)
+# Books status (updated 22 Dec 2026, 15:32 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
-**Shared branch:** `claude/books-200` @ d6838a4 (v1.32.0 + foundations + Cat, Janitor and Horror rules + art: Horror, all 12 build looks, shelf, Sunken Stacks, librarians, Western, Conservatory)
+**Shared branch:** `claude/books-200` @ 9cb7153 (v1.32.0 + foundations + Cat, Janitor, Horror and Conservatory rules + art: Horror, all 12 build looks, shelf, Sunken Stacks, librarians, Western, Conservatory)
 **Stages merged:** 1 of 17 (noise and instant Masterworks). **Preview:** https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq (update this same page after each stage)
 
-**Session limit: 2 (owner, 22 Dec 15:12), until the owner says otherwise.** The six below finish first; start nothing new until fewer than 2 are running. Slot 1 = integration lane (stages in order), slot 2 = the next art or rules task.
+**Session limit: 2 (owner, 22 Dec 15:12), until the owner says otherwise.** Those below finish first; start nothing new until fewer than 2 are running. Slot 1 = integration lane (stages in order), slot 2 = the next art or rules task.
 
-## Running (6, no new ones)
+## Running (5, no new ones)
 | Session | Task | Branch | Files | Budget ends (SGT) |
 |---|---|---|---|---|
 | session_014kswNmVFRpijbcNomqknAy (Sonnet) | Stage 2, refactor for seven books (integration lane) | `claude/books-s2` | main, render, screens, story, meta, books.js, enemies, bosses | 19:55 |
 | session_014kswNi9f7TvsAw8mqkFZjH (Sonnet) | The Western's rules: base done at 72419a7 (CI green), now the fan-the-hammer clean draw | `claude/western-rules` | `duel.js`, `western-enemies.js` | 16:05 |
 | session_014kswNhnjXUKjzDkeDyDbKK (Opus) | The Archivist and the Deputy | `claude/art-librarians-2` | `src/art/librarians-2.js` | 18:20 |
-| session_014kswNjJA7uNhMtDqc675VM (Sonnet) | The Conservatory's rules: vines, 4 monsters, boss | `claude/conservatory-rules` | `vines.js`, `conservatory-enemies.js` | 17:30 |
 | session_014kswNhWHppMttyG9Ni6ebp (Sonnet) | The Clockwork Archive's rules: gears, 4 monsters, boss | `claude/clockwork-rules` | `gears.js`, `clockwork-enemies.js` | 18:20 |
 | session_014kswNkwetrXS9pDbY7z4hm (Opus) | The Clockwork Archive | `claude/art-clockwork` | `src/art/clockwork.js` | 19:15 |
 
@@ -42,8 +41,12 @@ Checks: fallback 16:15 SGT. Daily update to the owner about 20:30 SGT.
 - **Stage 1, noise and instant Masterworks** (`claude/noise-1320` c4d7da1, CI green). Tests 423/423 after merge.
 - The Conservatory art (`claude/art-conservatory` 5465a71). Preview https://claude.ai/artifact/WiuvDbrpNDBQcWM48TELeu. Tests 433/433 after merge.
 - Looks for the other 9 perks (`claude/art-looks-2` ae4fc1a). Preview https://claude.ai/artifact/7XyaP1pAxWUAhrJiaHVTBu. Tests 442/442 after merge.
+- The Conservatory's rules (`claude/conservatory-rules` bf02a68, CI green). Tests 464/464 after merge.
 
 ## Notes for the next planner
+- Stages 12-13: state names differ between `conservatory-enemies.js` and `src/art/conservatory.js`: map them (Mantis flat = hidden; Puff drift = idle; boss lash / seeds / thorns against art warnLash / warnRoots / warnPetals; vine stage numbers). Pass the rules' reaches and radii to the art. Thorns is a ring with one gap, art draws 8 petals: draw the ring where it hits. "What the game must do" is at the top of both rules files.
+- Stages 12-13, tuning: Mantiscript never hit the bot (it keeps over 130 px away, trigger 72): check by playing. Vines block 5-11% of the floor and never seal a path.
+- `npm test` now takes about 51 s: "never sealed" (38 s) and the Quiet One simulation (23 s). Split both across files so they run side by side, same coverage; give it to the next integration coder.
 - Stage 12: a room full of vines costs 9-11 ms a frame and 22-28 ms while cells change, without a GPU. Redraw only the changed cells and close vines in small patches; same look. Run the speed check right after connecting.
 - Stage 2 halfway (9ea193f): items 1-4 of 8 done, trace identical over 76 rooms. Its `books.opened` snapshot is taken before unlocking switches in stage 4; this only affects preview saves, because players jump from 1.31 to 2.0. Stage 4 must test exactly that jump.
 - Noise results (280 bot runs per wing): early-banking bot clears wing 7 in 46.8% (target was 35-42%, v1.31.0 45.0%). A bot that never uses SHHH! clears 21% and earns 153 a run against 191 before, because it dies more; per room it earns the same or more. Tune at stage 4 with the Night Shift targets (90% / 45%).
