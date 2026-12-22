@@ -64,6 +64,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/harbour.js` | 149 | The Harbourmaster (v1.17.0): the wing-15 boss. A huge folded-paper flagship that sails in two water channels along the top and bottom walls. |
 | `src/hazards.js` | 15 | Enemy pages: the one way anything shoots at the player. Moved out of main.js unchanged. |
 | `src/horror-enemies.js` | 121 | The Horror's three small monsters (book 3): Squeaker, Long Arm and Whisperer. Their noise is what calls The Quiet One. |
+| `src/ink.js` | 372 | The drawn floor (book 7, The Unwritten): the room is blank paper that draws itself around the player, and noise erases it again. |
 | `src/kits.js` | 88 | The Book Bag (v1.18.0): permanent kits bought with fines, packed before a run. Pure module (no DOM), unit-tested. |
 | `src/librarians.js` | 241 | The playable librarians: courier (today's, unchanged), the Cat and the Janitor. Pure rules (no DOM), unit-tested in |
 | `src/main.js` | 1875 | OVERDUE! — Night Shift at the Meme Library |
@@ -144,6 +145,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/gears.test.js` | 169 | Gears (book 6): placement in every real room shape, the 45% cap, easing, reversal, curving books and the aim helper. |
 | `test/harbour.test.js` | 120 | The Harbourmaster (v1.17.0): the harbour room and the boss's timers. Pure rules, deterministic with a seeded Rng. |
 | `test/horror-enemies.test.js` | 110 | The Horror's three small monsters: Squeaker, Long Arm, Whisperer. |
+| `test/ink.test.js` | 228 | The drawn floor (book 7): every state change, the floor under the player, never sealing, and the cost of a step. |
 | `test/librarians.test.js` | 315 | The playable librarians (src/librarians.js): pure rules, no DOM. `LIB_BALANCE=1 node --test test/librarians.test.js` |
 | `test/new-perks.test.js` | 113 | v1.15.0 part B: Margin Notes, Last Chapter, Library Cat, Crossfire, plus the "What's new" card and NEW badges. Pure rules, no DOM. |
 | `test/newplayer.test.js` | 87 | New-player help (v1.13.0): menu unlock rules from saves, the guided-room flag, the Survive room table. Pure rules, no DOM. |
@@ -303,6 +305,10 @@ setHazPat:6 · shootHazard:8 · fan:13 · radial:14
 ## src/horror-enemies.js
 
 SQUEAKER:9 · LONG_ARM:10 · WHISPERER:11 · to:14 · progress:18 · base:19 · newSqueaker:22 · squeakerStep:25 · newLongArm:44 · longArmHittable:46 · inGrab:49 · longArmStep:56 · longArmSpots:74 · newWhisperer:89 · whispererStep:94
+
+## src/ink.js
+
+INK:28 · INK_STATES:54 · DIRS:56 · byNoise:58 · newInk:70 · setState:90 · cellCentre:101 · cellAt:102 · gap:105 · within:111 · bodies:122 · onBody:123 · held:125 · flood:133 · worstMask:154 · mainArea:160 · canErase:173 · startPatch:183 · restore:192 · pickPatch:200 · erase:222 · shush:248 · relink:262 · flush:285 · step:292 · isSolidAt:356 · isBlockedAt:358 · cellState:361 · wallRects:364 · goneShare:371
 
 ## src/kits.js
 
@@ -974,6 +980,19 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 - 78: Whisperer: fills in 3 steps, shouts, goes quiet, starts again
 - 93: Whisperer: a hit only makes it flinch; defeat stops the shout
 - 105: Whisperer: same seed, same drift
+
+## test/ink.test.js
+
+- 19: blank, drawing, inked: the pencil runs ahead of the player
+- 32: a shelf blocks only once inked, and never draws itself onto the player or an enemy
+- 43: erasing warns 0.9 s or more, then erased (blocks walking, not books), then draws itself back
+- 64: floor waits for a body standing on it and gives up; a dash crosses a hole and where it lands is drawn back
+- 80: noise: louder erases more and redraws slower, under a cap, easing in; off keeps it quiet
+- 96: SHHH! draws a circle back at once
+- 106: off switch: a normal floor, nothing erases
+- 134: floor under the player is always real and nothing is sealed, every shape, noise level and speed
+- 182: same seed, same run
+- 192: nobody is ever cut off: lines and circles erased across rooms, enemies standing still
 
 ## test/librarians.test.js
 
