@@ -2,34 +2,40 @@
 // Engine: fixed-timestep loop, flow-field AI, dynamic lighting, procedural audio, roguelite perks.
 import { chooseTarget, leadPoint } from './autoaim.js';
 import { bannerDuration } from './banner.js';
-import { W, H, CELL, COLS, ROWS, PORTRAIT, setGrid, gridForAspect, areaK, generateArena, isSolidPx, cellOf, edgeCells, idx } from './arena.js';
+import { W, H, CELL, COLS, ROWS, PORTRAIT, setGrid, gridForAspect, areaK, generateArena, isSolidPx, cellOf } from './arena.js';
 import { newCounters, addDealt, addTaken, bookEnded, sampleFlight } from './runlog.js';
 import { BUILD, versionLabel, fetchLatestBuild } from './version.js';
-import { computeFlowField, lineOfSight, wallRadius } from './flowfield.js';
+import { lineOfSight } from './flowfield.js';
 import { composeWave, ENEMY_TYPES } from './waves.js';
 import { afterStep, trilogyShare } from './falloff.js';
-import { isWaterType, DRY_SWAP, EEL, BOAT, eelInit, eelStep, boatInit, boatStep, moveInWater, discInWater, waterSpawn, nearestWalkway, hasWater, HUNT, stepHunt, labelPonds, nearestInPond } from './water-enemies.js';
+
 import { roomEvent, EVENT_BANNER, THIEF, DROP, fleeEdge, thiefHeading, thiefBlocked, THIEF_YIELD, thiefOpen, dropOpen, pickProgress, dropTime, dropWins } from './events.js';
-import { NEW_IN_1_15, NEW_IN_1_27, ORBIT_DAMAGE, ORBIT_RING, baseStats, rollUpgrades, UPGRADES, byId, masterworkFor, takeUpgrade, gainText, comboPartners, combosInReach, pips, buildChips, specialReason, levelInfo, goalLine, tagOf, quickGain, migrateCodex, perkTip, TIPS } from './upgrades.js';
-import { Rng, clamp, lerp, TAU, hashString, angleDiff, pushCircleOutOfRect, cornerAssist, aimSource, aimStick } from './util.js';
+import { NEW_IN_1_15, NEW_IN_1_27, ORBIT_DAMAGE, ORBIT_RING, baseStats, rollUpgrades, UPGRADES, byId, masterworkFor, takeUpgrade, gainText, combosInReach, pips, buildChips, specialReason, levelInfo, goalLine, tagOf, quickGain, migrateCodex, perkTip, TIPS } from './upgrades.js';
+import { Rng, clamp, lerp, TAU, hashString, angleDiff, cornerAssist, aimSource, aimStick } from './util.js';
 import { PLAYER, bookLook } from './palette.js';
 import { stepCourier, courierEvent, resetCourier } from './courier-motion.js';
-import { isStatusSource, canProc, procChance, chillFactor, applyChill, applyInk, tickInk, statusDamageMult, makeBurstBudget, zapChain, makeMetrics, tickMetrics, ZAP_REACH, ZAP_POOL, ZAP_LIFE, SPLASH_RADIUS, SPLASH_STRENGTH, POP_CHAIN_HITS } from './status.js';
+import { isStatusSource, canProc, procChance, applyChill, applyInk, tickInk, statusDamageMult, makeBurstBudget, zapChain, makeMetrics, tickMetrics, ZAP_REACH, ZAP_POOL, ZAP_LIFE, SPLASH_RADIUS, SPLASH_STRENGTH, POP_CHAIN_HITS } from './status.js';
 import { BURST } from './enemy-art.js';
 import { bg, buildBackground, resetLights, render, statusSprite, aimStickShown, bossStripX0, noiseMeterShown } from './render.js';
-import { HM, newHarbour, harbourStep, harbourPhase, wallPages, contactRadius, laneYs } from './harbour.js';
-import { isEligible, EDITIONS, splits, splitHp, SPLIT, STAMP, MAX_STAMPS, stampStep, inStamp, overdueStep, OVERDUE, hardbackInit, hardbackPips, hardbackHit, hardbackStep, HARDBACK, TETHER, tetherHit, tetherStep, bind, unbind, tethered, dampStep, puddleAdd, puddleExpire, puddleSlow, PUDDLE } from './editions.js';
+
+import { splits, splitHp, SPLIT, STAMP, MAX_STAMPS, stampStep, inStamp, hardbackHit, HARDBACK, TETHER, tetherHit, tetherStep, unbind, tethered, puddleExpire, puddleSlow, PUDDLE } from './editions.js';
 import { tidePhase, tideMask, tideSlow } from './tide.js';
-import { WINGS, roomsIn, bossRoom, eliteRoom, SURVIVE_SECONDS, curveRoom, difficulty, paceTier, composeRoom, layoutSeed, roomShape, composeExtra } from './story.js';
+import { WINGS, roomsIn, bossRoom, eliteRoom, SURVIVE_SECONDS, difficulty, composeRoom, layoutSeed, roomShape, composeExtra } from './story.js';
 import { DOORS, soleDoor, doorOffer, applyDoor, doorReward, mysteryPrize, rarePick } from './doors.js';
 import { GUIDE_FLAG, shouldGuide, GUIDE_BEATS, badgeFlag, badgedCards } from './newplayer.js';
 import { normalizeProgress, applyRenovations, runBonuses } from './meta.js';
 import { applyKits, bagFlags, braceWeight, stampCards, applyStamp, healPickDue, kitField } from './kits.js';
 import { perfInit, perfRecord, stressUpdate } from './perf.js';
 import { FX, fxBind, fxClear, fxBounce, fxShelf, fxInkSplash, fxUnlock, fxUpdate } from './fx.js';
-import { NOISE, newNoise, startRoom, onKill, onHit, fade, bank, reinforce, shhhNeed, shhhPower, speedMult } from './noise.js';
+import { NOISE, newNoise, startRoom, onKill, onHit, fade, bank, reinforce, shhhNeed, shhhPower } from './noise.js';
 import { DEBUG, PERF, DPR_OVERRIDE, stress, $, content, rotated, touch, vw, vh, arena, game, player, courier, uiK, UW, UH, stage, dpr, canvas, viewScale, sound, contentRect, toContent, keys, mouse, settings, progress, stats, rl, zaps, makePlayer, freeQueue, enemies, books, hazards, rings, telegraphs, pickups, particles, texts, flashes, cats, stamps, puddles, HITFX, spawnQueue, isStory, isSurvive, isNoisy, shhhReady, wingDef, tipSeen, markTip, loadJSON, saveJSON, tips, btnDash, btnShhh, BOSS_TRANS, comboMult, orbitRest, orbiterPositions, ORBIT_SCALE, tester, TESTER_KEY, saveProgress, hooks, setProgress, setStats, setRl, setPlayer, setArena, setSpawnQueue, setFps, setRotated, setView, setTester, fps } from './state.js';
 import { setSetting, toast, showScreen, BEST_KEY, showGameOver, lockLandscape, renderFineBadges, maybeNudge, isStandalone, initScreens } from './screens.js';
+import { sim } from './sim.js';
+import { MONSTERS } from './monsters.js';
+import { walkGrid, wallRects, collideWorld, spawnPoint, updateFlow, resetFlow, dropFlow } from './nav.js';
+import { setHazPat, radial } from './hazards.js';
+import { shake, addLight, floatText, burst, hitFx, updateHitFx, pages } from './effects.js';
+import { makeEnemy, materialise, updateSpawning, updateEnemies, waterHunt, ghostStat, STORY_ENEMY_SCALE } from './enemies.js';
 
 // ======================================================================
 // Setup, settings, content
@@ -41,10 +47,6 @@ function updateSourceBadge() {
   if (el) el.textContent = `📚 ${content.books.length} titles on the shelves · ${content.authors.length} rogue authors at large`;
 }
 const pickBook = () => content.books[(Math.random() * content.books.length) | 0];
-const pickAuthor = () => {
-  const a = content.authors && content.authors.length ? content.authors[(Math.random() * content.authors.length) | 0] : null;
-  return (a && a.name) || 'The Anonymous Author';
-};
 
 // ======================================================================
 // Canvas sizing (logical 960x540 or 540x960 on portrait phones, letterboxed, HiDPI aware)
@@ -86,7 +88,7 @@ function applyLayout(force = false) {
     setArena(generateArena(game.seed, Math.max(1, game.wave)));
     player.x = W / 2; player.y = H / 2;
     buildBackground();
-    flow = null;
+    dropFlow();
   }
   document.body.classList.toggle('portrait', PORTRAIT);
   resize();
@@ -271,8 +273,6 @@ function onPadPress(i) {
 // ======================================================================
 // World state that only the simulation touches (the shared world is in state.js)
 // ======================================================================
-let hazPat = 'page';             // which attack the next hazard comes from (for 'what killed you')
-let flow = null, flowCell = -1, flowT = 0;
 let rng = new Rng(1);
 
 // ======================================================================
@@ -333,7 +333,7 @@ function startWave(n) {
   setArena(isStory() ? generateArena(layoutSeed(game.wingN, n), n, Math.round(game.diff.shelvesPerHalf * areaK()), roomShape(game.wingN, n)) : generateArena(game.seed, n));
   arena.tide = isStory() && wingDef().tide ? tideMask(arena, COLS, ROWS) : null; game.tideT = 0; game.tidePh = 'dry';   // v1.30.0: wing 17's rising tide (src/tide.js); the mask is the same every time for a layout
   buildBackground();
-  flowCell = -1;
+  resetFlow();
   player.x = W / 2; player.y = H / 2; player.vx = player.vy = 0;
   if (n !== 1) game.guide = null;
   setSpawnQueue(game.guide ? [] : (isStory() ? composeRoom(game.wingN, n, rng, game.diff, new Rng(hashString(`editions:${game.seed}:${game.wingN}:${n}`))) : composeWave(n, rng)).spawns);   // guided room: beats add their own spawns
@@ -747,7 +747,6 @@ function take(u) {
   codexTip();
 }
 
-
 // ---- Codex: what this player has ever seen / discovered (per device) ----
 const CODEX_KEY = 'overdue.codex.v1';
 const codexRaw = loadJSON(CODEX_KEY), codexMig = migrateCodex(codexRaw);
@@ -1118,187 +1117,8 @@ function die() {
   shake(1);
 }
 
-// ======================================================================
-// Spawning
-// ======================================================================
-/** Story only: every enemy (boss and elites too, so they keep their size above normals) is drawn 20% bigger; the hitbox grows 10% (20% made the bot stall on elites in the elite room: see ROADMAP). */
-const STORY_ENEMY_SCALE = 1.2, STORY_HIT_SCALE = 1.1;
-const DEF = {
-  bunny: { r: 11, hp: 2, speed: 88, score: 50 },
-  notice: { r: 10, hp: 1, speed: 150, score: 70 },
-  patron: { r: 14, hp: 5, speed: 70, score: 150 },
-  worm: { r: 9, hp: 2, speed: 105, score: 40 },
-  golem: { r: 22, hp: 14, speed: 42, score: 300 },
-  coin: { r: 7, hp: 1, speed: 140, score: 20 },
-  eel: { r: 13, hp: 5, speed: 100, score: 160 },   // Act II: swims under water, surfaces to spit (src/water-enemies.js)
-  boat: { r: 12, hp: 1, speed: 36, score: 90 },    // Act II: drifts on water, drops Overdue Notices on the walkways (hp is set in materialise)
-  boss: { r: 40, hp: 1, speed: 60, score: 2000 },
-};
-
-/** Enemy HP multiplier for the current wave/room (story wings multiply on top of the room curve). */
-const hpScaleNow = () => (game.diff ? game.diff.hpMult : 1 + Math.max(0, game.wave - 1) * 0.08);
-function makeEnemy(type, x, y, extra = {}) {
-  const d = DEF[type];
-  const hpScale = hpScaleNow();
-  // Story: even 1-HP enemies toughen up in later wings (only the wing part of the curve).
-  const oneHp = game.diff ? Math.max(1, Math.floor(1 + 0.22 * paceTier(game.wingN))) : 1;
-  const hp = Math.max(1, Math.round(d.hp > 1 ? d.hp * hpScale : oneHp));
-  const speedScale = game.diff ? game.diff.speedMult : 1 + Math.min(0.35, game.wave * 0.015);
-  const e = { type, x, y, vx: 0, vy: 0, r: d.r, hp, maxHp: hp, speed: d.speed * speedScale * stats.enemySpeedMult,
-    score: d.score, t: Math.random() * 10, stun: 0, flash: 0, dead: false, leader: null, atkT: 1.5 + Math.random() * 1.5, orbitHit: 0, vs: 1, trans: 0, ...extra };
-  // Story rooms are ~20% bigger than 1.13 (everything draws smaller on a phone): enemies are drawn 20% bigger, hitbox with them. Endless unchanged.
-  if (game.diff) { e.vs = STORY_ENEMY_SCALE; e.r = Math.round(e.r * STORY_HIT_SCALE * 10) / 10; }
-  // Elites: bigger, ~2.2x HP, worth double, and they fire aimed pages (story mode).
-  if (e.elite) {
-    e.hp = e.maxHp = Math.max(2, Math.round(e.hp * 2.2 * (game.diff?.eliteHpMult || 1)));
-    e.r = Math.round(e.r * 1.25); e.score *= 2;
-    e.shootT = 1.2 + Math.random() * (game.diff ? game.diff.eliteShootEvery : 3);
-  }
-  enemies.push(e);
-  return e;
-}
-
-function spawnPoint() {
-  const cells = edgeCells(walkGrid());
-  for (let i = 0; i < 20; i++) {
-    const [cx, cy] = cells[(Math.random() * cells.length) | 0];
-    const x = cx * CELL + CELL / 2, y = cy * CELL + CELL / 2;
-    if (Math.hypot(x - player.x, y - player.y) > 260) return { x, y };
-  }
-  return { x: 15, y: 15 };
-}
-
-let bondSeq = 0, bondPt = null;   // Bound Together: the pair being spawned (first one's spawn point, and the pair's id)
-/** A free spot 55-90 px from `from` for a Bound Together partner (never inside a shelf; falls back to the same spot). */
-function pairPoint(from) {
-  for (let i = 0; i < 12; i++) {
-    const a = Math.random() * TAU, d = 55 + Math.random() * 35, x = from.x + Math.cos(a) * d, y = from.y + Math.sin(a) * d;
-    if (x > 14 && y > 14 && x < W - 14 && y < H - 14 && !isSolidPx(arena.solid, x, y)) return { x, y };
-  }
-  return { x: from.x, y: from.y };
-}
-
-function updateSpawning(dt) {
-  game.waveT += dt;
-  while (spawnQueue.length && spawnQueue[0].t <= game.waveT) {
-    const s = spawnQueue.shift();
-    // Water enemies spawn on water; in a room without water they swap for a dry enemy of about the same cost.
-    const type = isWaterType(s.type) && !hasWater(arena) ? DRY_SWAP[s.type] : s.type;
-    if (s.pair === 1) { bondSeq++; bondPt = null; }
-    let p = s.pair === 2 && bondPt ? pairPoint(bondPt) : null;
-    if (!p) p = type === 'boss' ? (arena.shape === 'harbour' ? { x: W / 2, y: laneYs(H, CELL)[0] + 40 } : { x: W / 2, y: 130 }) : isWaterType(type) ? (waterSpawn(arena.water, COLS, ROWS, CELL, player.x, player.y, Math.random, 260, 1, arena.shape === 'hull' ? (x, y) => !thiefBlocked(x, y, W, H) : null) || waterSpawn(arena.water, COLS, ROWS, CELL, player.x, player.y) || spawnPoint()) : spawnPoint();
-    if (s.pair === 1) bondPt = p;
-    telegraphs.push({ type, x: p.x, y: p.y, t: 0, dur: type === 'boss' ? 1.6 : 0.85, elite: !!s.elite, edition: isEligible(type) ? s.edition : undefined, bond: s.pair ? bondSeq : 0 });
-    sound.play('spawn');
-  }
-  for (let i = telegraphs.length - 1; i >= 0; i--) {
-    const tg = telegraphs[i];
-    tg.t += dt;
-    if (tg.t >= tg.dur) {
-      telegraphs.splice(i, 1);
-      materialise(tg.type, tg.x, tg.y, tg.elite, tg.boat, tg.edition, tg.bond);
-    }
-  }
-}
-
-function materialise(type, x, y, elite = false, fromBoat = false, edition, bond = 0) {
-  if (type !== 'boss' && !isWaterType(type)) { x += (Math.random() - 0.5) * 8; y += (Math.random() - 0.5) * 8; }
-  burst(x, y, 14, elite ? ['#ffd54a', '#fff'] : ['#b48cff', '#fff'], 120, 0.5);
-  let carrier = null;   // the enemy that carries the Edition (a worm's head)
-  if (type === 'worm') {
-    const headHp = game.diff ? 4 * (1 + curveRoom(game.wave, game.wingN) * 0.08) * (1 + 0.22 * paceTier(game.wingN)) : 4 * (1 + game.wave * 0.08);
-    let prev = makeEnemy('worm', x, y, { hp: Math.round(headHp), head: true, ...(edition ? { edition } : {}), ...(bond ? { bond } : {}) });
-    prev.maxHp = prev.hp; carrier = prev;
-    for (let i = 0; i < 6; i++) prev = makeEnemy('worm', x, y, { leader: prev });
-  } else if (type === 'boss') {
-    const hp = game.diff ? game.diff.bossHp : 110 + game.wave * 22;
-    const name = pickAuthor(), hue = hashString(name) % 360;
-    const e = makeEnemy('boss', x, y, { hp, maxHp: hp, name, atkT: 2, spiral: 0, summonT: 6, mode: 'idle', modeT: 0, tier: game.diff ? game.diff.bossTier : 0,
-      cover: `hsl(${hue} 45% 30%)`, spineCol: `hsl(${hue} 50% 16%)`, iris: `hsl(${(hue + 180) % 360} 75% 60%)`,
-      glow: `hsla(${hue}, 80%, 60%, 1)`, bar: `hsl(${hue} 65% 55%)` });
-    if (arena.shape === 'harbour') {   // v1.17.0: wing 15's boss is the Harbourmaster, not an author
-      e.harbour = true; e.name = 'The Harbourmaster'; e.hp = e.maxHp = Math.max(1, Math.round(e.maxHp * HM.hpMult)); e.r = Math.round(e.r * HM.scale); e.h = newHarbour(W, H, CELL); e.x = e.h.x; e.y = e.h.y; e.cr = 0;
-      e.bar = '#e0344a'; e.glow = 'hsla(350, 80%, 60%, 1)';
-    }
-    game.boss = e;
-    banner(e.harbour ? `THE HARBOURMASTER` : `ROGUE AUTHOR`, e.harbour ? 'Flagship of the Lantern Harbour' : e.name, undefined, true);
-    if (isStory()) floatText(x, y + 60, `${e.name}: ${wingDef().taunt}`, '#ffe9a8', 13, 2.5);
-    sound.play('boss'); sound.setIntensity(2);
-    shake(0.7);
-  } else if (isWaterType(type)) {
-    const e = makeEnemy(type, x, y, { ...(elite ? { elite: true } : {}), ...(type === 'boat' ? { hp: BOAT.hp, maxHp: BOAT.hp } : {}) });
-    e.hd = Math.random() * TAU; e.hdT = 0; e.wx = e.x; e.wy = e.y;
-    if (type === 'eel') eelInit(e); else boatInit(e);
-    if (!codex.seen.has(`enemy:${type}`)) { codex.seen.add(`enemy:${type}`); saveCodex(); }
-  } else carrier = makeEnemy(type, x, y, { ...(elite ? { elite: true } : {}), ...(fromBoat ? { boat: true } : {}), ...(edition ? { edition } : {}), ...(bond ? { bond } : {}) });
-  if (edition && carrier) { editionInit(carrier); editionTip(edition); }
-}
-
-/** v1.22.0: per-Edition state for a freshly spawned Edition enemy: Hardback gets its pips; the 2nd of a Bound Together pair links up with the 1st. */
-function editionInit(e) {
-  if (e.edition === 'hardback') hardbackInit(e, hardbackPips(game.wingN));
-  else if (e.edition === 'bound' && e.bond) {
-    for (const o of enemies) if (o !== e && !o.dead && o.bond === e.bond && !o.mate && o.edition === 'bound') { bind(o, e); break; }   // the first of the pair leads
-  }
-}
-
-/** v1.21.0: the first time a player meets each Edition, a one-line tip (once per player, same store as the other tips). */
-function editionTip(id) {
-  const tip = EDITIONS[id]?.tip, flag = `edition-${id}`;
-  if (!tip || tipSeen(flag) || game.state !== 'playing') return;
-  markTip(flag);
-  const room = game.wave;
-  setTimeout(() => { if (game.state === 'playing' && game.wave === room) toast(`🏷️ ${tip}`, 3400, true); }, 600);
-}
-
-// ======================================================================
-// Effects helpers
-// ======================================================================
-function shake(a) { if (settings.motion) game.trauma = Math.min(1, game.trauma + a); }
 fxBind({ shake });
-// Effect budget: big moments (boss, Masterworks, deaths) always show; routine flashes are capped
-// so a screen full of perks doesn't drown the player in bloom.
-function addLight(x, y, r, life, color = null, big = false) {
-  if (!big && flashes.length >= 10) return;
-  flashes.push({ x, y, r, life, max: life, color });
-}
-function floatText(x, y, text, color = '#fff', size = 14, life = 0.8) {
-  texts.push({ x: clamp(x, 70, W - 70), y: Math.max(y, (game.boss && PORTRAIT ? 120 : 78) * uiK), text, color, size: size * uiK, life, max: life, vy: -40 });
-}
-function particle(p) { if (particles.length < 220) particles.push(p); }   // v1.15.0: 320 -> 220 (canvas raster is the late-game cost)
-function burst(x, y, n, colors, speed = 160, life = 0.6, shape = 'sq') {
-  if (particles.length > 110) n = Math.ceil(n * (particles.length > 170 ? 0.25 : 0.5));
-  for (let i = 0; i < n; i++) {
-    const a = Math.random() * TAU, s = speed * (0.3 + Math.random() * 0.7);
-    particle({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: life * (0.5 + Math.random() * 0.5), max: life,
-      size: 2 + Math.random() * 3, color: colors[(Math.random() * colors.length) | 0], drag: 3, rot: Math.random() * TAU, vr: (Math.random() - 0.5) * 12, shape });
-  }
-}
-// v1.24.0 hit feedback: one fixed pool of 40 slots (a ring 6 -> 22 px over 120 ms, or a page scrap). No allocation per hit; a full pool just skips the effect.
-function hitFxSlot() { for (let i = 0; i < HITFX.length; i++) if (!HITFX[i].on) return HITFX[i]; return null; }
-function hitFx(x, y) {
-  let q = hitFxSlot();
-  if (q) { q.on = true; q.ring = true; q.x = x; q.y = y; q.vx = q.vy = 0; q.life = q.max = 0.12; q.rot = q.vr = 0; }
-  for (let i = 0; i < 3; i++) {
-    q = hitFxSlot(); if (!q) return;
-    const a = Math.random() * TAU, sp = 70 + Math.random() * 90;
-    q.on = true; q.ring = false; q.x = x; q.y = y; q.vx = Math.cos(a) * sp; q.vy = Math.sin(a) * sp; q.life = q.max = 0.4; q.rot = Math.random() * TAU; q.vr = (Math.random() - 0.5) * 12;
-  }
-}
-function updateHitFx(dt) {
-  const d = Math.exp(-3 * dt);
-  for (let i = 0; i < HITFX.length; i++) {
-    const q = HITFX[i]; if (!q.on) continue;
-    if ((q.life -= dt) <= 0) { q.on = false; continue; }
-    if (!q.ring) { q.vx *= d; q.vy *= d; q.x += q.vx * dt; q.y += q.vy * dt; q.rot += q.vr * dt; }
-  }
-}
-function pages(x, y, n) {
-  for (let i = 0; i < n; i++) {
-    const a = Math.random() * TAU, s = 60 + Math.random() * 140;
-    particle({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 0.9, max: 0.9, size: 5, color: '#f3ead2', drag: 2.5, rot: Math.random() * TAU, vr: (Math.random() - 0.5) * 10, shape: 'page' });
-  }
-}
+Object.assign(sim, { hurtPlayer, banner, tickStatus, metrics: () => sm, discover: (id) => { if (!codex.seen.has(id)) { codex.seen.add(id); saveCodex(); } } });
 
 // ======================================================================
 // Update
@@ -1499,21 +1319,6 @@ function updatePlayer(dt) {
   if (firing && p.fireT <= 0) { p.fireT = 1 / rate; fire(); }
 }
 
-// Act II water: walkers treat deep water like a wall (arena.walk / wrects = shelves + water); books, pages and line of sight only see shelves (arena.solid / rects).
-const walkGrid = () => arena.walk || arena.solid;
-const wallRects = () => arena.wrects || arena.rects;
-function collideWorld(o, r) {
-  let hit = null;
-  for (const rect of wallRects()) {
-    const n = pushCircleOutOfRect(o, r, rect);
-    if (n) hit = n;
-  }
-  if (o.x < r) { o.x = r; hit = { nx: 1, ny: 0 }; }
-  if (o.x > W - r) { o.x = W - r; hit = { nx: -1, ny: 0 }; }
-  if (o.y < r) { o.y = r; hit = { nx: 0, ny: 1 }; }
-  if (o.y > H - r) { o.y = H - r; hit = { nx: 0, ny: -1 }; }
-  return hit;
-}
 const MAX_BOOKS = 110;
 function spawnBook(x, y, a, extra = {}) {
   // Cap books in flight: bonus books (saga fans, splits, volleys) are skipped first; your own throws
@@ -1688,7 +1493,6 @@ function updateStatusFx(dt) {
   if (game.state === 'playing') tickMetrics(sm, dt);
 }
 
-
 // ======================================================================
 // Enemies and bosses: SHHH, flow field, updateEnemies, the boss and Harbourmaster AI, hazards
 // ======================================================================
@@ -1734,317 +1538,6 @@ function doShhh() {
   if (coins) floatText(p.x, p.y - (pw.riot ? 68 : 52), `Banked +${coins} 🪙`, '#ffd54a', 18, 1.4);
   game.noise.n = 0; game.noise.shushes++; game.shushReady = false;
 }
-
-function updateFlow(dt) {
-  flowT -= dt;
-  const [cx, cy] = cellOf(player.x, player.y);
-  const c = idx(cx, cy);
-  if (c !== flowCell || flowT <= 0 || !flow) {
-    flow = computeFlowField(walkGrid(), COLS, ROWS, cx, cy, isStory());
-    flowCell = c; flowT = 0.5;
-  }
-}
-
-/** Direction toward the player: straight line if visible, otherwise follow the flow field. */
-function seek(e) {
-  const dx = player.x - e.x, dy = player.y - e.y, d = Math.hypot(dx, dy) || 1;
-  // v1.16.1: walkers only "see" the player across ground they can walk (water blocks them, shelves too); before, an enemy across a pond
-  // headed straight for the player, bumped into the water and stood at the shore forever (Act II islands rooms never cleared).
-  if (lineOfSight(walkGrid(), COLS, ROWS, CELL, e.x, e.y, player.x, player.y)) return { x: dx / d, y: dy / d, d };
-  const [cx, cy] = cellOf(e.x, e.y);
-  const i = idx(cx, cy);
-  const fx = flow.dirX[i], fy = flow.dirY[i];
-  if (!fx && !fy) return { x: dx / d, y: dy / d, d };
-  // Aim at the centre of the next cell to avoid scraping shelf corners.
-  const tx = (cx + fx + 0.5) * CELL - e.x, ty = (cy + fy + 0.5) * CELL - e.y, tl = Math.hypot(tx, ty) || 1;
-  return { x: tx / tl, y: ty / tl, d };
-}
-
-/** Water enemies wander toward the player (+ jitter); when a step is refused (shore) they turn away. `jit` = how wild the wander is (rad). */
-function waterHeading(e, dt, tx, ty, jit) {
-  if (e.blk) { e.blk = false; e.hd += (Math.random() < 0.5 ? -1 : 1) * (1 + Math.random()); e.hdT = 0.45; }
-  else e.hdT -= dt;
-  if (e.hdT <= 0) { e.hd = Math.atan2(ty - e.y, tx - e.x) + (Math.random() - 0.5) * jit; e.hdT = 0.7 + Math.random() * 0.5; }
-}
-/** Paper Boat: drop an Overdue Notice (telegraphed, 0.85 s) on the walkway cell nearest to the boat. */
-function boatDrop(e) {
-  if (game.state !== 'playing' || enemies.length > 40) return;
-  const live = enemies.filter((n) => n.boat && !n.dead).length + telegraphs.filter((t) => t.boat).length;
-  if (live >= BOAT.maxNotices) return;
-  const c = nearestWalkway(walkGrid(), COLS, ROWS, CELL, e.x, e.y);
-  if (!c) return;
-  telegraphs.push({ type: 'notice', x: c.x, y: c.y, t: 0, dur: 0.85, elite: false, boat: true });
-  e.dropFlash = 0.35;
-  sound.play('spawn');
-}
-
-/** Hunt (v1.16.0 fix): when only water enemies are left they come to you. One flow field per pond, aimed at the pond cell nearest the player. */
-let waterHunt = false;
-const huntSt = { only: 0, t: 0, active: false, sink: false };
-const ponds = { arena: null, labels: null, count: 0, fields: [], notWater: null };
-function huntDir(e) {
-  if (ponds.arena !== arena) { const l = labelPonds(arena.water, COLS, ROWS); ponds.arena = arena; ponds.labels = l.labels; ponds.count = l.count; ponds.fields = []; ponds.notWater = Uint8Array.from(arena.water, (v) => (v ? 0 : 1)); }
-  const [ex, ey] = cellOf(e.x, e.y), pond = ponds.labels[ey * COLS + ex];
-  if (pond < 0) return null;
-  const [pcx, pcy] = cellOf(player.x, player.y);
-  let f = ponds.fields[pond];
-  if (!f || game.time - f.t > 0.5) {
-    // the spot to wait at: the nearest cell of this pond with a clear line to the player (so the surfaced eel can be hit); any nearest cell if none
-    const see = (cx, cy) => lineOfSight(arena.solid, COLS, ROWS, CELL, (cx + 0.5) * CELL, (cy + 0.5) * CELL, player.x, player.y);
-    const c = nearestInPond(ponds.labels, pond, COLS, ROWS, CELL, player.x, player.y, see) || nearestInPond(ponds.labels, pond, COLS, ROWS, CELL, player.x, player.y);
-    f = ponds.fields[pond] = { pc: pcy * COLS + pcx, t: game.time, c, flow: c ? computeFlowField(ponds.notWater, COLS, ROWS, c[0], c[1]) : null };
-  }
-  if (!f.flow) return null;
-  const i = ey * COLS + ex, fx = f.flow.dirX[i], fy = f.flow.dirY[i];
-  if (!fx && !fy) return { a: e.hd, stay: true };   // already at the nearest spot: stay put there (surfaces in place), don't wander away
-  return { a: Math.atan2(fy, fx) };
-}
-
-const ghostStat = { n: 0, g: 0 };   // debug only: share of enemy-ticks spent ghosting (v1.17.0 measurement)
-function updateEnemies(dt) {
-  const p = player;
-  if (game.state === 'playing') stepHunt(huntSt, enemies, spawnQueue.length + telegraphs.filter((t) => !t.boat).length, dt); else { huntSt.only = 0; huntSt.t = 0; huntSt.active = false; huntSt.sink = false; }
-  waterHunt = huntSt.active;
-  if (huntSt.sink) {   // safety net: stragglers nobody can reach sink ("the water drains"), so a room can never stall
-    for (const e of enemies) if (isWaterType(e.type) && !e.dead) { e.dead = true; burst(e.x, e.y, 14, ['#9ad8e0', '#fff'], 100, 0.6); floatText(e.x, e.y - 14, 'Sunk', '#bfeaf0', 13, 1); }
-  }
-  const loud = isNoisy() ? speedMult(game.noise.n) : 1;   // noise only ever speeds enemies up (bosses keep their own pace)
-  for (const e of enemies) {
-    e.t += dt;
-    e.flash = Math.max(0, e.flash - dt);
-    e.orbitHit = Math.max(0, e.orbitHit - dt);
-    if (e.edition === 'overdue' && game.state === 'playing' && overdueStep(e, dt)) { e.speed *= OVERDUE.speedMult; e.flash = 0.3; burst(e.x, e.y, 8, ['#ffffff', '#ff8fa0'], 110, 0.35); sound.play('spawn'); }   // Overdue: +50% speed after 6 s, once
-    if (e.edition === 'hardback' && hardbackStep(e, dt)) burst(e.x, e.y - e.r - 10, 4, ['#ff8fa0'], 60, 0.25);   // a pip grows back
-    else if (e.edition === 'damp' && game.state === 'playing' && !e.under && dampStep(e, dt)) puddleAdd(puddles, e.x, e.y + e.r * 0.5);   // Damp: a puddle every 0.4 s
-    if (e.inkT > 0 || e.chillT > 0 || e.staticT > 0 || e.frozenT > 0) { tickStatus(e, dt); if (e.dead) continue; }
-    if (e.elite || e.type === 'boss') { const bossy = e.type === 'boss'; if (bossy) sm.bossSec += dt; else sm.eliteSec += dt; if (e.frozenT > 0) { if (bossy) sm.bossFrozenSec += dt; else sm.eliteFrozenSec += dt; } }
-    // Knockback decays
-    const kd = Math.exp(-dt * 6);
-    e.vx *= kd; e.vy *= kd;
-    let mx = 0, my = 0;
-    if (e.stun > 0) { e.stun -= dt; }
-    else if (game.state === 'dying') { /* freeze AI */ }
-    else switch (e.type) {
-      case 'bunny': {
-        const s = seek(e); const hop = 0.55 + 0.75 * Math.abs(Math.sin(e.t * 7));
-        mx = s.x * e.speed * hop; my = s.y * e.speed * hop; break;
-      }
-      case 'notice': {
-        const s = seek(e); const w = Math.sin(e.t * 6) * 0.9;
-        mx = (s.x - s.y * w) * e.speed; my = (s.y + s.x * w) * e.speed; break;
-      }
-      case 'coin': { const s = seek(e); mx = s.x * e.speed; my = s.y * e.speed; break; }
-      case 'golem': { const s = seek(e); mx = s.x * e.speed; my = s.y * e.speed; break; }
-      case 'patron': {
-        const s = seek(e);
-        const dir = s.d < 190 ? -1 : s.d > 260 ? 1 : 0;
-        const strafe = Math.sin(e.t * 0.8) > 0 ? 1 : -1;
-        mx = (s.x * dir - s.y * strafe * 0.6) * e.speed; my = (s.y * dir + s.x * strafe * 0.6) * e.speed;
-        e.atkT -= dt;
-        if (e.atkT <= 0) {
-          e.atkT = Math.max(1.6, 3 - (game.diff ? curveRoom(game.wave, game.wingN) : game.wave) * 0.06);
-          rings.push({ x: e.x, y: e.y, r: e.r, max: 157, speed: 140, width: 12, life: 1 });
-          sound.play('ring');
-        }
-        break;
-      }
-      case 'worm': {
-        if (e.leader && !e.leader.dead) {
-          const L = e.leader, dx = e.x - L.x, dy = e.y - L.y, d = Math.hypot(dx, dy) || 1;
-          const gap = 15 * (e.vs || 1); if (d > gap) { e.x = L.x + (dx / d) * gap; e.y = L.y + (dy / d) * gap; }
-        } else {
-          if (e.leader) { e.leader = null; e.head = true; }
-          const s = seek(e); const w = Math.sin(e.t * 5) * 0.5;
-          mx = (s.x - s.y * w) * e.speed; my = (s.y + s.x * w) * e.speed;
-        }
-        break;
-      }
-      case 'eel': {
-        const hd = waterHunt && huntDir(e);   // last water enemies: swim to the part of their pond nearest to you, and don't surface from far away
-        if (hd && !hd.stay && e.ph === 'under' && Math.hypot(p.x - e.x, p.y - e.y) > HUNT.surfaceRange) e.phT = Math.max(e.phT, 0.2);
-        // Under water it swims toward you (staying on water); then rises (ripple + fin: the tell), spits a 3-page fan, dives. It can only be hit while it is up.
-        const st = eelStep(e, dt, Math.random, waterHunt);
-        if (st.fire && game.state === 'playing') { const a = Math.atan2(p.y - e.y, p.x - e.x); hazPat = 'page:eel'; fan(e.x, e.y, a, EEL.fanPages, EEL.fanSpread, EEL.pageSpeed); }
-        const sp = e.ph === 'under' ? e.speed : e.ph === 'dive' ? e.speed * 0.25 : e.speed * 0.15;
-        if (hd) { e.hd = hd.a; e.hdT = 0.3; } else waterHeading(e, dt, p.x, p.y, 1.2);
-        const hk = hd ? (hd.stay ? 0 : e.ph === 'under' ? 1.4 : 1) : 1;
-        mx = Math.cos(e.hd) * sp * hk; my = Math.sin(e.hd) * sp * hk; break;
-      }
-      case 'boat': {
-        // Drifts slowly along the water and drops an Overdue Notice on the nearest walkway about every 4 s (never more than BOAT.maxNotices alive).
-        const st = boatStep(e, dt);
-        if (st.drop) boatDrop(e);
-        const hd = waterHunt && huntDir(e);
-        if (hd) { e.hd = hd.a; e.hdT = 0.3; } else waterHeading(e, dt, p.x, p.y, 2.2);
-        const bk = hd ? (hd.stay ? 0 : 1.8) : 1;
-        mx = Math.cos(e.hd) * e.speed * bk; my = Math.sin(e.hd) * e.speed * bk; break;
-      }
-      case 'boss': bossAI(e, dt); break;
-    }
-    e.tryMove = e.stun <= 0 && game.state === 'playing' && e.speed > 0 && Math.hypot(mx, my) > e.speed * 0.3 && Math.hypot(p.x - e.x, p.y - e.y) > p.r + e.r + 40;   // v1.17.0: ghosting only while it is really trying to walk
-    if (e.type !== 'boss') { mx *= loud; my *= loud; }
-    if (e.chillT > 0) { const f = chillFactor(e); mx *= f; my *= f; }   // Cold Storage (bosses get half the slow)
-    if (arena.tide && game.tidePh === 'flood' && e.type !== 'boss' && !isWaterType(e.type)) { const f = tideSlow(arena.tide, game.tidePh, COLS, ROWS, CELL, e.x, e.y); mx *= f; my *= f; }   // v1.30.0: flooded stone slows walkers too
-    // Elites return fire: an aimed page (a 3-page fan from wing 7) when they can see you.
-    if (e.elite && e.stun <= 0 && !e.under && game.state === 'playing') {
-      e.shootT -= dt;
-      if (e.shootT <= 0) {
-        e.shootT = (game.diff ? game.diff.eliteShootEvery : 3) * (0.8 + Math.random() * 0.4);
-        if (lineOfSight(arena.solid, COLS, ROWS, CELL, e.x, e.y, p.x, p.y)) {
-          const a = Math.atan2(p.y - e.y, p.x - e.x);
-          hazPat = 'page:elite';
-          if (game.diff && game.diff.bossTier >= 2) fan(e.x, e.y, a, 3, 0.2, 150); else { shootHazard(e.x, e.y, a, 150); sound.play('shoot'); }
-        }
-      }
-    }
-    if (isWaterType(e.type)) {   // water enemies only ever move into water cells
-      const r = moveInWater(arena.water, COLS, ROWS, CELL, e.x, e.y, (mx + e.vx) * dt, (my + e.vy) * dt, e.r * 0.6);
-      if (arena.shape === 'hull' && thiefBlocked(r.x, r.y, W, H) && !thiefBlocked(e.x, e.y, W, H)) { r.x = e.x; r.y = e.y; r.blocked = true; }   // v1.30.0: in the hull room boats and eels stay out of the HUD zones (room label, hearts, buttons), like the thief
-      e.x = r.x; e.y = r.y; if (r.blocked) e.blk = true;
-    } else if ((e.type !== 'boss' || e.mode !== 'charge') && !e.harbour) { e.x += (mx + e.vx) * dt; e.y += (my + e.vy) * dt; }
-  }
-  // Separation (cheap O(n²); n stays < ~100) + world collision
-  for (let i = 0; i < enemies.length; i++) {
-    const a = enemies[i];
-    for (let j = i + 1; j < enemies.length; j++) {
-      const b = enemies[j];
-      if (a.type === 'worm' && b.type === 'worm') continue;
-      if (a.ghostT > 0 || b.ghostT > 0) continue;   // v1.16.2 stuck recovery: a walker that made no progress passes through others for a moment
-      const dx = b.x - a.x, dy = b.y - a.y, min = a.r + b.r, d2 = dx * dx + dy * dy;
-      if (d2 < min * min && d2 > 0.01) {
-        const d = Math.sqrt(d2), push = (min - d) / 2, nx = dx / d, ny = dy / d;
-        const wa = a.type === 'boss' ? 0 : 1, wb = b.type === 'boss' ? 0 : 1;
-        a.x -= nx * push * wa * (wb ? 1 : 2); a.y -= ny * push * wa * (wb ? 1 : 2);
-        b.x += nx * push * wb * (wa ? 1 : 2); b.y += ny * push * wb * (wa ? 1 : 2);
-      }
-    }
-  }
-  for (const e of enemies) {
-    if (e.harbour) e.x = clamp(e.x, e.r * 0.5, W - e.r * 0.5);
-    else if (e.type === 'boss') { e.x = clamp(e.x, e.r, W - e.r); e.y = clamp(e.y, e.r, H - e.r); }
-    else if (isWaterType(e.type)) {   // separation may nudge them: if that left the water, go back to the last good spot
-      if (discInWater(arena.water, COLS, ROWS, CELL, e.x, e.y, e.r * 0.6)) { e.wx = e.x; e.wy = e.y; } else { e.x = e.wx; e.y = e.wy; }
-    }
-    else if (!(e.type === 'worm' && e.leader)) collideWorld(e, isStory() ? wallRadius(e.r, CELL) : e.r);   // v1.16.2: story only, Endless stays as it was
-    // observed velocity (smoothed) for auto-aim lead; capped so teleports/boss charges stay sane
-    if (e.lx !== undefined && dt > 0) { const k = 0.4; e.pvx = clamp((e.pvx || 0) * (1 - k) + ((e.x - e.lx) / dt) * k, -450, 450); e.pvy = clamp((e.pvy || 0) * (1 - k) + ((e.y - e.ly) / dt) * k, -450, 450); }
-    e.lx = e.x; e.ly = e.y;
-    if (e.type !== 'boss') { ghostStat.n++; if (e.ghostT > 0) ghostStat.g++; }
-    // v1.16.2 stuck recovery (story only; Endless stays as it was): big walkers jam head-on in 2-cell gaps (separation cancels each pair's forward step
-    // and nobody moves). A walker that moved < 10 px in a second while it could walk passes through other enemies for the next second.
-    if (isStory() && e.type !== 'boss' && e.type !== 'coin' && e.type !== 'notice' && !isWaterType(e.type) && !(e.type === 'worm' && e.leader)) {
-      e.ghostT = Math.max(0, (e.ghostT || 0) - dt);
-      if (!e.tryMove) { e.sT = 0; e.sx = undefined; }   // shooting, shouting, standing its ground or stunned: not stuck, restart the clock
-      else {
-        e.sT = (e.sT || 0) + dt;
-        if (e.sT >= 1) {
-          if (e.sx !== undefined && Math.hypot(e.x - e.sx, e.y - e.sy) < 10) e.ghostT = 1;
-          e.sx = e.x; e.sy = e.y; e.sT = 0;
-        }
-      }
-    }
-    // Contact damage
-    if (game.state === 'playing' || game.state === 'waveclear') {
-      const dx = p.x - e.x, dy = p.y - e.y, d = Math.hypot(dx, dy);
-      if (d < p.r + (e.cr ?? e.r) - 3 && !(e.trans > 0) && !e.under) hurtPlayer(e.x, e.y, e.type === 'boss' && (e.mode === 'charge' || (e.harbour && e.mode === 'ram')) ? 'boss:charge' : e.type, !!e.elite);
-    }
-  }
-  for (let i = enemies.length - 1; i >= 0; i--) if (enemies[i].dead) enemies.splice(i, 1);
-}
-
-const HM_RNG = { next: Math.random, chance: (p) => Math.random() < p };
-/** v1.17.0: the Harbourmaster. Timers and geometry live in src/harbour.js; this runs its events: pages, boats, anchors. */
-function harbourAI(e, dt, phase) {
-  const h = e.h;
-  const boats = enemies.reduce((n, x) => n + (x.type === 'boat' && !x.dead ? 1 : 0), 0) + telegraphs.reduce((n, t) => n + (t.type === 'boat' ? 1 : 0), 0);
-  h.x = e.x; h.y = e.y;
-  const ev = harbourStep(h, dt, { phase, W, H, cell: CELL, r: e.r, player, boats, rng: HM_RNG, hold: game.bannerT > 0 });
-  e.x = h.x; e.y = h.y; e.mode = h.mode; e.cr = contactRadius(h, e.r);
-  for (const v of ev) {
-    if (v.type === 'wallTell' || v.type === 'ramWindup') sound.play('spawn');
-    else if (v.type === 'wallFire') { hazPat = 'page:wall'; for (const x of wallPages(v.plan, W)) shootHazard(x, v.y, v.dy > 0 ? Math.PI / 2 : -Math.PI / 2, HM.wall.speed); sound.play('shoot'); }
-    else if (v.type === 'boats') for (const b of v.list) telegraphs.push({ type: 'boat', x: b.x, y: b.y, t: 0, dur: 0.85, elite: false });
-    else if (v.type === 'anchor') sound.play('dash');
-    else if (v.type === 'anchorLand') {
-      shake(0.3); sound.play('explode'); burst(v.x, v.y, 18, ['#ff6b6b', '#fff'], 180, 0.5);
-      if (Math.hypot(player.x - v.x, player.y - v.y) < HM.anchor.r + player.r - 4) hurtPlayer(v.x, v.y, 'boss:anchor');
-      hazPat = 'page:anchor'; radial(v.x, v.y, HM.anchor.pages, HM.anchor.speed, Math.random() * TAU);
-    }
-    else if (v.type === 'ramGo') sound.play('dash');
-    else if (v.type === 'ramSide') { hazPat = 'page:broadside'; shootHazard(v.x + v.nx * e.r * 0.6, v.y + v.ny * e.r * 0.6, Math.atan2(v.ny, v.nx), 200); }
-    else if (v.type === 'ramEnd' && v.wall) { shake(0.5); sound.play('explode'); }
-  }
-}
-
-function bossAI(e, dt) {
-  const p = player;
-  const frac = e.hp / e.maxHp;
-  const phase = frac > 0.66 ? 1 : frac > 0.33 ? 2 : 3;
-  if (phase !== e.phase) {
-    if (e.phase) {
-      // Phase change: the player keeps full control. The boss transforms for BOSS_TRANS seconds (no attacks, no contact damage, can't be hit);
-      // the PHASE label is a small non-blocking tag, not the big screen-centre banner.
-      e.trans = BOSS_TRANS; e.mode = 'idle'; e.modeT = 0; e.atkT = Math.max(e.atkT, 0.6);
-      if (e.harbour) harbourPhase(e.h, phase);
-      game.phaseTag = { text: `PHASE ${phase}`, t: 1.1 };
-      shake(0.2); sound.play('boss');
-    }
-    e.phase = phase;
-  }
-  if (e.trans > 0) { e.trans = Math.max(0, e.trans - dt); return; }
-  if (e.harbour) { harbourAI(e, dt, phase); return; }
-  const dx = p.x - e.x, dy = p.y - e.y, d = Math.hypot(dx, dy) || 1;
-  const aim = Math.atan2(dy, dx);
-  e.modeT -= dt;
-  if (e.mode === 'windup') {
-    e.x += (Math.random() - 0.5) * 3; e.y += (Math.random() - 0.5) * 3;
-    if (e.modeT <= 0) { e.mode = 'charge'; e.modeT = 0.75; e.cdx = Math.cos(e.cAim); e.cdy = Math.sin(e.cAim); sound.play('dash'); }
-    return;
-  }
-  if (e.mode === 'charge') {
-    e.x += e.cdx * 430 * dt; e.y += e.cdy * 430 * dt;
-    particle({ x: e.x, y: e.y, vx: 0, vy: 0, life: 0.4, max: 0.4, size: 14, color: '#6c3cff', drag: 0, rot: 0, vr: 0, shape: 'circ' });
-    const hitWall = e.x < e.r || e.x > W - e.r || e.y < e.r || e.y > H - e.r;
-    if (hitWall || e.modeT <= 0) {
-      e.mode = 'idle'; e.modeT = 0;
-      e.x = clamp(e.x, e.r, W - e.r); e.y = clamp(e.y, e.r, H - e.r);
-      if (hitWall) { shake(0.6); sound.play('explode'); hazPat = 'page:charge'; radial(e.x, e.y, 14, 170, 0); }
-    }
-    return;
-  }
-  // Drift to keep a menacing distance
-  const want = d > 220 ? 1 : d < 150 ? -1 : 0;
-  e.x += ((dx / d) * want * e.speed + Math.cos(e.t * 0.7) * 30) * dt;
-  e.y += ((dy / d) * want * e.speed + Math.sin(e.t * 0.9) * 20) * dt;
-  e.atkT -= dt;
-  // Story bosses learn a pattern every 3 wings (tier 0..3): wider fans, more spiral arms, elite summons.
-  const tier = e.tier || 0;
-  if (phase === 1 && e.atkT <= 0) { e.atkT = 1.25; hazPat = 'page:fan'; fan(e.x, e.y, aim, tier >= 1 ? 7 : 5, 0.22, 210); }
-  if (phase === 2) {
-    e.spiral += dt * 2.3;
-    const arms = tier >= 2 ? [0, TAU / 3, (2 * TAU) / 3] : [0, Math.PI];
-    if (e.atkT <= 0) { e.atkT = tier >= 2 ? 0.17 : 0.14; hazPat = 'page:spiral'; for (const o of arms) shootHazard(e.x, e.y, e.spiral + o, 165); }
-    e.summonT -= dt;
-    if (e.summonT <= 0) {
-      e.summonT = 7;
-      for (let i = 0; i < 3; i++) telegraphs.push({ type: tier >= 3 ? 'notice' : 'bunny', ...spawnPoint(), t: 0, dur: 0.85, elite: tier >= 3 && i === 0 });
-    }
-  }
-  if (phase === 3) {
-    if (e.atkT <= 0) {
-      if (Math.random() < 0.5) { e.mode = 'windup'; e.modeT = 0.6; e.cAim = aim; e.atkT = tier >= 1 ? 1.9 : 2.2; }
-      else { e.atkT = 1.4; hazPat = 'page:radial'; radial(e.x, e.y, tier >= 1 ? 22 : 18, 190, e.t); fan(e.x, e.y, aim, tier >= 2 ? 5 : 3, 0.15, 260); }
-    }
-  }
-}
-const MAX_HAZARDS = 260;
-function shootHazard(x, y, a, s) {
-  if (hazards.length >= MAX_HAZARDS) return;
-  s *= game.diff ? game.diff.hazardSpeed : 1; // story: pages fly faster in later rooms and wings
-  hazards.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, r: 5, life: 6, rot: a, pat: hazPat, orb: false });
-}
-function fan(x, y, a, n, spread, s) { for (let i = 0; i < n; i++) shootHazard(x, y, a + (i - (n - 1) / 2) * spread, s); sound.play('shoot'); }
-function radial(x, y, n, s, off) { for (let i = 0; i < n; i++) shootHazard(x, y, off + (i / n) * TAU, s); sound.play('shoot'); }
 
 /** Small 'immune' cue (rate-limited) while the boss transforms. */
 function bossImmune(e) {
@@ -2115,7 +1608,7 @@ function killEnemy(e, src = 'other') {
   game.bestCombo = Math.max(game.bestCombo, game.combo);
   const gained = Math.round(e.score * comboMult() * stats.scoreMult);
   game.score += gained;
-  const burstColors = e.type === 'boss' ? ['#6c3cff', '#b48cff', '#fff'] : BURST[e.type];
+  const burstColors = e.type === 'boss' ? ['#6c3cff', '#b48cff', '#fff'] : BURST[e.type] || MONSTERS[e.type].burst;
   burst(e.x, e.y, e.type === 'boss' ? 90 : 16, burstColors, e.type === 'boss' ? 360 : 170, e.type === 'boss' ? 1.4 : 0.6);
   pages(e.x, e.y, e.type === 'boss' ? 40 : 3);
   addLight(e.x, e.y, e.r * 5, 0.35, burstColors[0]);
@@ -2126,7 +1619,7 @@ function killEnemy(e, src = 'other') {
   if (stats.indelible && e.inkT > 0 && e.inkGen === 0 && !isStatusSource(src)) inkSplash(e);
   if (e.type === 'coin') { game.fines += 1; floatText(e.x, e.y - 12, '+1 🪙', '#ffd54a', 12, 0.7); }
   // From wing 4, elites burst into a ring of pages as they go down: don't stand on them.
-  if (e.elite && game.diff && game.diff.deathBurst && game.state === 'playing') { hazPat = 'page:elite-burst'; radial(e.x, e.y, game.diff.deathBurst, 120, Math.random() * TAU); }
+  if (e.elite && game.diff && game.diff.deathBurst && game.state === 'playing') { setHazPat('page:elite-burst'); radial(e.x, e.y, game.diff.deathBurst, 120, Math.random() * TAU); }
   if (e.edition && game.state === 'playing' && src !== 'cleanup') editionDeath(e);   // (debug killAll must not spawn copies / stamps)
   if (e.type === 'golem') {
     for (let i = 0; i < 4; i++) { const a = (i / 4) * TAU; const c = makeEnemy('coin', e.x + Math.cos(a) * 14, e.y + Math.sin(a) * 14); c.vx = Math.cos(a) * 200; c.vy = Math.sin(a) * 200; }
@@ -2227,7 +1720,6 @@ function hurtPlayer(sx, sy, src = 'other', elite = false) {
   }
   if (p.hp <= 0) die();
 }
-
 
 /** Last Chapter: +X% damage per missing heart, counting at most 3. Read live, so it follows every hit and heal. */
 // ======================================================================

@@ -18,6 +18,7 @@ import { poseOf } from './courier-motion.js';
 import { drawCourier, drawCourierBelow, drawCourierAbove, courierGhost } from './courier-art.js';
 import { tethered, TETHER, PUDDLE, stampProgress, STAMP, stampWarn } from './editions.js';
 import { HM, wallPages } from './harbour.js';
+import { MONSTERS, BOSSES, addMonster, addBoss, tells } from './monsters.js';
 import { bannerAlpha } from './banner.js';
 import { GUIDE_BEATS, guidePrompt } from './newplayer.js';
 import { THIEF, DROP } from './events.js';
@@ -445,6 +446,7 @@ export function render() {
   if (FX) fxDrawWorld(ctx);
 
   if (settings.lights) renderLights();
+  if (tells) drawTells();   // after the lights, so a tell reads in the dark
   if (player.trail.length) drawDashTrail();
   if (FX) fxDrawTop(ctx);
   if (settings.lights && settings.motion && game.state !== 'gameover') drawMotes();   // above the dark overlay: they sit in the lamp pools
@@ -581,17 +583,30 @@ function rim(r, a = 0.55) {
   ctx.beginPath(); ctx.arc(0, 0, r - 1, Math.PI * 1.05, Math.PI * 1.6); ctx.stroke();
 }
 
+// What draws each type: its own `draw` in the monster table (src/monsters.js), else src/enemy-art.js.
+const artEnv = { player: null, playing: false, motion: true };
 function drawEnemy(e) {
-  // every enemy but the boss is drawn by src/enemy-art.js
-  if (e.type !== 'boss') return drawArtEnemy(ctx, e, { player, playing: game.state === 'playing', motion: settings.motion });
+  const draw = MONSTERS[e.type]?.draw;
+  artEnv.player = player; artEnv.playing = game.state === 'playing'; artEnv.motion = settings.motion;
+  if (draw) return draw(ctx, e, artEnv);
+  drawArtEnemy(ctx, e, artEnv);
+}
+/** The common boss frame (turned toward the player, scaled, transforming); each boss draws itself inside it. */
+function drawBossFrame(ctx, e) {
   const look = Math.atan2(player.y - e.y, player.x - e.x);
   ctx.save(); ctx.translate(e.x, e.y);
   if (e.vs !== 1) ctx.scale(e.vs, e.vs);
   if (e.trans > 0) { const k = 1 + 0.18 * Math.sin((e.trans / BOSS_TRANS) * Math.PI); ctx.scale(k, k); }
   if (e.stun > 0) { ctx.rotate(Math.sin(e.t * 20) * 0.15); }
-  if (e.harbour) drawHarbourmaster(ctx, e, look, e.flash > 0 || (e.trans > 0 && Math.sin(e.trans * 40) > 0));
-  else drawBoss(e, look, e.flash > 0 || (e.trans > 0 && Math.sin(e.trans * 40) > 0));
+  BOSSES[e.bossKind || 'author'].draw(ctx, e, look, e.flash > 0 || (e.trans > 0 && Math.sin(e.trans * 40) > 0));
   ctx.restore();
+}
+addMonster('boss', { draw: drawBossFrame });
+addBoss('author', { draw: (g, e, look, white) => drawBoss(e, look, white) });
+addBoss('harbourmaster', { draw: drawHarbourmaster });
+
+function drawTells() {
+  for (const e of enemies) { MONSTERS[e.type]?.tell?.(ctx, e); if (e.bossKind) BOSSES[e.bossKind].tell?.(ctx, e); }
 }
 
 function drawBoss(e, look, white) {
