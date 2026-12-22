@@ -37,6 +37,8 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/backend.js` | 86 | Score storage. The game is fully static, so there are two places a Hall of Fame can live: |
 | `src/backup.js` | 68 | Save backup code (v1.13.1): all player data as one short text code you can copy and paste on another phone. |
 | `src/banner.js` | 10 | Banner timing (v1.21.2). Pure, so the durations are unit-tested. |
+| `src/book-progress.js` | 88 | What a save has open under the books (pure, no DOM, unit-tested). It adds ONE optional field, `books`, inside |
+| `src/books.js` | 41 | The seven books of story mode: which wings belong to which book, in order. Pure data + helpers (no DOM), unit-tested. |
 | `src/catalogue.js` | 140 | Built-in book catalogue: the titles you throw and the authors bosses are named after. |
 | `src/courier-art.js` | 139 | The Book Courier as a paper puppet (v1.31.0, Cast redesign R1). Replaces the single cached sprite of v1.26.0. |
 | `src/courier-motion.js` | 153 | Courier motion, "Punchy" preset (v1.31.0). Pure maths, no DOM, unit-tested (test/courier-motion.test.js): springs, pose timelines, |
@@ -75,11 +77,14 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/art-horror.test.js` | 90 | The Horror art (src/art/horror.js): every draw function runs for every state on a stub canvas, colours keep to the enemy hues, and the per-frame cost stays small. |
 | `test/art-librarians.test.js` | 97 | The Cat and the Janitor (src/art/librarians.js): every draw function in every state on a stub canvas, the player's colours only, floor contrast, cost, and the choice screen. |
 | `test/art-looks.test.js` | 108 | Build looks (src/art/looks.js): which build leads, and every draw function at every level on a stub canvas (no DOM). |
+| `test/art-sunken.test.js` | 116 | The Sunken Stacks art (src/art/sunken.js): every draw function runs for every state on a stub canvas, colours keep to their side, and the per-frame cost stays small. |
 | `test/autoaim.test.js` | 46 |  |
 | `test/backup.test.js` | 63 | Save backup code (v1.13.1): pure encode / decode / validate rules, no DOM. |
 | `test/balance.test.js` | 168 | Balance bot (v1.7.1 tooling): pure helpers only, no browser. See scripts/balance-lib.mjs. |
 | `test/banner.test.js` | 18 |  |
 | `test/book-bag.test.js` | 192 | Book Bag (v1.18.0): kit rules, save migration, weights, doors. Pure rules, no DOM. |
+| `test/book-progress.test.js` | 102 | What old and new saves have open under the books (src/book-progress.js). Saves in test/fixtures/saves are made up. |
+| `test/books.test.js` | 33 | The seven books' lists and helpers (src/books.js). Pure data, no DOM. |
 | `test/courier-motion.test.js` | 146 | Courier motion (v1.31.0, Punchy): springs, pose timelines, squash, particles and the motion-off path. Pure maths, no canvas. |
 | `test/deeper-perks.test.js` | 71 | v1.27.0 deeper perks: codex migration, heal-or-heart, Head Start and Bookend Brace text. Pure rules, no DOM. |
 | `test/doors.test.js` | 174 | Story doors (v1.7.0): pure rules, no DOM. |
@@ -92,14 +97,17 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/harbour.test.js` | 120 | The Harbourmaster (v1.17.0): the harbour room and the boss's timers. Pure rules, deterministic with a seeded Rng. |
 | `test/new-perks.test.js` | 113 | v1.15.0 part B: Margin Notes, Last Chapter, Library Cat, Crossfire, plus the "What's new" card and NEW badges. Pure rules, no DOM. |
 | `test/newplayer.test.js` | 87 | New-player help (v1.13.0): menu unlock rules from saves, the guided-room flag, the Survive room table. Pure rules, no DOM. |
+| `test/night-editor.test.js` | 45 | The Night Editor art (src/art/night-editor.js): every draw function runs for every state on a stub canvas, and stays inside its draw budget. |
 | `test/owned-bias.test.js` | 34 | v1.27.1 Masterwork reach: owned perks below max are offered more often. Pure rules, no DOM. |
 | `test/perfmath.test.js` | 35 | v1.28.2 phone performance meter: the stats maths behind ?perf=1. Pure, no DOM. |
 | `test/privacy-scan.test.js` | 39 |  |
 | `test/qa-stats.test.js` | 18 |  |
 | `test/qa-timing.test.js` | 29 | Ratchet: scripts/qa/run.mjs may not gain fixed-time waits. Fixed waits made QA flaky in v1.21.0, v1.21.2, v1.23.0 and v1.23.1 |
 | `test/readability.test.js` | 44 | v1.24.0 readability: enemies must be brighter than the floor they stand on (value hierarchy), every wing floor stays distinct, planks are flatter. |
+| `test/record-fixed.test.js` | 28 | The story refactor must change nothing: recompute every recorded number and compare with test/fixtures/fixed.json. |
 | `test/rooms.test.js` | 69 | Rooms +20% (v1.14.0): story grids are bigger, endless keeps the legacy grid, every shape stays valid at the new sizes. |
 | `test/runlog.test.js` | 70 | Run log (v1.14.0): record build, ring buffer, Share stats code. Pure rules, no DOM. |
+| `test/shelf.test.js` | 75 | The bookshelf art (src/art/shelf.js): every draw function runs for every state on a stub canvas; layouts fit and tap targets are big enough. |
 | `test/status.test.js` | 200 | Status effects (v1.15.0 part A): freeze rule, boss immunity, chain rule, proc scaling, ink/chill/zap maths. Pure, no DOM. |
 | `test/story-meta.test.js` | 427 | Story wings (C) + late-fee Renovations (A): pure rules, no DOM. |
 | `test/tide.test.js` | 87 | v1.30.0: wing 17's rising tide (pure schedule + flood mask) and wing 18's hull room shape. |
@@ -137,6 +145,14 @@ BACKUP_KEYS:4 · enc:10 · checksum:13 · toB64:18 · fromB64:22 · encodeBackup
 ## src/banner.js
 
 bannerDuration:6 · bannerAlpha:9
+
+## src/book-progress.js
+
+obj:14 · wingList:15 · idList:16 · whole:17 · clearedOf:18 · oldOpened:21 · normalizeBooks:28 · withBooks:34 · isOpen:38 · isBookOpen:49 · isBookFinished:54 · openWings:59 · afterClear:62 · addPage:69 · addLibrarian:75 · continueChapter:82
+
+## src/books.js
+
+BOOKS:6 · NEW_TIERS:16 · bookById:18 · wingsOf:19 · isBuilt:21 · bookOf:22 · isLost:23 · chapterOf:25 · nextChapter:31 · tierOf:40
 
 ## src/catalogue.js
 
@@ -333,6 +349,19 @@ ENEMY_TYPES:5 · isBossWave:16 · baseBudget:19 · waveBudget:21 · composeWave:
 - 89: warmLooks builds every sprite: none is made while drawing, and the count matches SPRITES
 - 105: the moment stays short and the pools stay small
 
+## test/art-sunken.test.js
+
+- 24: Old Inkmaw draws in every state, facing, phase, level and motion setting
+- 39: Inkmaw takes the places the game gives him, and falls back when they are missing
+- 44: every attack has a warning over the dark that the calm pose does not have
+- 51: ink pools and globs draw through their whole life
+- 60: the tide draws at every level, rising, falling and still
+- 70: the water edge follows the cells: closed lines, wet inside, dry outside, more water at each level
+- 83: coin, eel and boat draw in every state they have today
+- 98: enemies keep to the enemy hues, and the water and gauge never use them
+- 103: bodies, pages and coins stand out from the dry floor by the game\
+- 112: far from any light the eyes, his head, the warnings and the water edge still read
+
 ## test/autoaim.test.js
 
 - 9: autoaim: nearest visible wins over a nearer hidden enemy
@@ -395,6 +424,29 @@ ENEMY_TYPES:5 · isBossWave:16 · baseBudget:19 · waveBudget:21 · composeWave:
 - 149: Gambler’s Tote rerolls a cursed Mystery prize once (fewer curses, never new ones without it)
 - 162: Hall of Fame kit field only keeps known ids
 - 169: slots keep their position: gaps allowed, v1.18.0 bags load unchanged
+
+## test/book-progress.test.js
+
+- 16: new player: only wing 1, Continue starts it
+- 21: mid Act I: nothing is lost, and the next main chapter is offered
+- 26: wing 10 cleared opens The Sunken Stacks
+- 31: all 18 cleared: everything stays open, and The Horror opens as soon as it is built
+- 47: every old save keeps every wing it could play
+- 54: the snapshot is taken once: clearing chapter 3 does not open lost chapter 5
+- 63: afterClear on a save without books snapshots before adding the clear
+- 67: a lost chapter opens by its torn page; librarians are kept once
+- 75: Continue: main first, then lost, then replay
+- 80: damaged and tampered saves: no crash, sane result, idempotent
+- 92: fields from a newer version survive
+- 96: fixtures load twice to the same books
+
+## test/books.test.js
+
+- 7: seven books hold wings 1-43 exactly once, five main chapters each
+- 15: bookOf, chapterOf, isLost
+- 20: nextChapter follows book order and stops at what is built
+- 25: a book is built only when all its wings exist
+- 30: tiers: wing - 1 for existing wings, not yet stored for new ones
 
 ## test/courier-motion.test.js
 
@@ -571,6 +623,14 @@ ENEMY_TYPES:5 · isBossWave:16 · baseBudget:19 · waveBudget:21 · composeWave:
 - 65: guided room beats: slow bunnies, one charger, a small crowd; prompts match the controls
 - 80: Survive rooms: at most one per wing, never room 1 / elite / boss, later room kept for wings 3, 5, 7, 10
 
+## test/night-editor.test.js
+
+- 9: every pose draws in every phase, with and without motion, at any progress, within MAX_DRAWS
+- 22: desk, floor warnings and marks draw for every kind and wear
+- 31: sprites are built once and reused
+- 38: the boss wears enemy hues only (gold trim and paper aside)
+- 42: reduced motion holds the full warning; timed poses run 0 to 1
+
 ## test/owned-bias.test.js
 
 - 14: an owned 1/3 perk is offered more often than an unowned one; a 3/3 perk never
@@ -610,6 +670,12 @@ ENEMY_TYPES:5 · isBossWave:16 · baseBudget:19 · waveBudget:21 · composeWave:
 - 23: every enemy body is brighter than the brightest plank of every Act I wing by the contrast margin
 - 36: Act II rug border is warm brass, unlike the grey water lip; the lip is ~25% dimmer than in 1.24.0
 
+## test/record-fixed.test.js
+
+- 10: story and endless numbers match the recording
+- 14: the recording covers every wing, seed and wave
+- 20: a mismatch names the wing, room and field
+
 ## test/rooms.test.js
 
 - 9: story grids are ~20% longer per side, even columns, follow the screen shape; endless keeps the legacy grid
@@ -623,6 +689,17 @@ ENEMY_TYPES:5 · isBossWave:16 · baseBudget:19 · waveBudget:21 · composeWave:
 - 36: ring buffer keeps the newest 50 and drops junk
 - 46: Share stats code round-trips, is one line, and rejects bad input
 - 62: decode script: turns runs into a per-run table and a summary
+
+## test/shelf.test.js
+
+- 16: shelf: every spine state on every screen
+- 22: open book: every row state, lost pages found or missing, every selection, the opening
+- 29: a book from another session works before its art arrives, and after registerArt
+- 36: spines, covers, pictures, emblems, icons, torn page, both "found" moments and the notice all draw
+- 48: tap targets: at least 44 px, on screen, clear of the notch, not overlapping
+- 62: chapter ids and names match src/story.js, every one has a picture, and every wing is in one book
+- 68: full-screen layers do not pile up, and freeShelf drops them
+- 74: the torn page keeps out of enemy hues
 
 ## test/status.test.js
 

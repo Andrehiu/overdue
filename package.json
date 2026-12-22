@@ -11,7 +11,9 @@
     "build": "node scripts/build.mjs",
     "qa": "node scripts/qa/run.mjs",
     "qa:soak": "node scripts/qa/soak.mjs",
-    "balance": "node scripts/balance.mjs"
+    "balance": "node scripts/balance.mjs",
+    "record:fixed": "node scripts/record-fixed.mjs",
+    "trace": "node scripts/qa/trace.mjs"
   },
   "devDependencies": {
     "esbuild": "0.24.2",
