@@ -166,7 +166,7 @@ function drawSigns(ctx) {
 addMechanic('quiet-one', {
   roomStart() {
     R = { q: null, t: 0, stepT: 0, sounds: [], props: [], corpses: [], bait: null };
-    game.quiet ||= { hits: 0, dealt: 0, all: 0, time: 0 };   // bot and QA numbers, one per run
+    if (game.quiet?.run !== game.seed) game.quiet = { run: game.seed, hits: 0, dealt: 0, all: 0, time: 0 };   // bot and QA numbers, one per run
   },
   step(dt) { step(dt); game.quiet.time += dt; },
   targets: quietTargets,
