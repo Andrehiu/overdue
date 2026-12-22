@@ -1,24 +1,20 @@
-# Books status (updated 23 Dec 2026, 06:10 SGT)
+# Books status (updated 23 Dec 2026, 06:20 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
-**Shared branch:** `claude/books-200` @ 99b39f8 (v1.37.0 + foundations + Cat, Janitor, Horror, Western and Conservatory rules + art: Horror, all 12 build looks, shelf, Sunken Stacks, all 4 librarians, Western, Conservatory, Clockwork)
-**Stages merged:** 6 of 17 (noise and instant Masterworks; refactor; perk looks and gold hearts, which also covers most of stage 11: the slow moments finish it; bookshelf and The Night Shift; the Sunken Stacks' water and Old Inkmaw). **Preview:** https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq (update this same page after each stage)
+**Shared branch:** `claude/books-200` @ d31dc0d (v1.37.0 + foundations + Cat, Janitor, Horror, Western and Conservatory rules + art: Horror, all 12 build looks, shelf, Sunken Stacks, all 4 librarians, Western, Conservatory, Clockwork)
+**Stages merged:** 8 of 17 (noise and instant Masterworks; refactor; perk looks and gold hearts, which also covers most of stage 11: the slow moments finish it; bookshelf and The Night Shift; the Sunken Stacks' water and Old Inkmaw). **Preview:** https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq (update this same page after each stage)
 **Owner's dashboard:** https://claude.ai/artifact/JY7B7d4EiqqAbJ6AmgCTPj. In the same turn as every change to this file, edit `docs/plans/progress.json` (statuses: done, building, next, later; set `updated`; newest 6 in `log`) and write it with ArtifactData: `set`, collection `data`, doc_id `progress`, `file_path`, `if_version` from a `get`. Never put names or personal details in it.
 
 **Session limit: 5 until the 05:20 SGT usage reset on 23 Dec (owner, 23 Dec 00:28: "see how far you can get, use 2 more sessions"), then 4 again.** One is always the integration lane (stages in order); the others take art, rules or small fixes in their own files.
 
-## Running (5 of 5)
-Lanes side by side since 23 Dec 00:25 (planner decision: art and rules are done, so each lane owns its own files; the table in each handoff says which). Merge order: 7, 9, 12, 14 (look moments whenever ready). If merges are painless, run books 3, 4 and 5 the same way.
-| Session | Task | Branch | Budget ends (SGT) |
+## Running (4 of 4)
+| Session | Task | Branch | Until (SGT) |
 |---|---|---|---|
-| session_014kswNijpwNWKw5GCtQo2MK (Sonnet) | Stages 14-15: The Clockwork Archive (built on the Conservatory branch) | `claude/books-s14-clockwork` | 08:10 |
-| session_014kswNhJRhG613LQZo1tS3j (Sonnet) | Bigger card loops; repeatable balance runs | `claude/books-look-moments2` | 05:40 |
-| session_014kswNjQ17EoPVpcm8kcCLX (Sonnet) | Stages 7-8: The Horror, all five chapters, Mort Script's rules | `claude/books-s7-horror` | 05:05 |
-| session_014kswNm9BRjsg24PANjQ3J6 (Sonnet) | Stages 9-10: The Western, duel, The Fastest Pen (built on the Horror branch) | `claude/books-s9-western` | 07:00 |
+| session_014kswNm9BRjsg24PANjQ3J6 (Sonnet) | Stages 9-10: The Western, reported; easing chapter 3 | `claude/books-s9-western` | 06:50 |
 | session_014kswNkp1mFFzHdDkZZiSKN (Sonnet) | Stages 12-13: The Overgrown Conservatory (built on the Western branch) | `claude/books-s12-conservatory` | 07:30 |
-
-Checks: fallback 03:55, resume after the reset 05:25 (trig_01SZo1Yc7UCpCRNK7LiLuZSz), daily update 20:30.
+| session_014kswNijpwNWKw5GCtQo2MK (Sonnet) | Stages 14-15: The Clockwork Archive (built on the Conservatory branch) | `claude/books-s14-clockwork` | 08:15 |
+| session_014kswNkq2XXCjA5udMMxF81 (Sonnet) | Codex creatures of books 3-6; two perk card fixes | `claude/books-s4-codex2` | 07:20 |
 
 ## Next three
 1. Review and merge 4B, 4A and 5 as they report (regenerate CODEMAP.md, tests plus replay), update the preview.
@@ -65,6 +61,7 @@ Checks: fallback 03:55, resume after the reset 05:25 (trig_01SZo1Yc7UCpCRNK7LiLu
 - **Stage 3, perk looks and gold hearts** (`claude/books-s3` c4f70b4, CI green, full QA passed). Tests 672/672 after merge, replay of 76 rooms identical.
 
 ## Notes for the next planner
+- **Stages 7-8 The Horror merged 23 Dec 06:20** (28580bc → d31dc0d, v1.39.0): 703 tests, replay identical, screenshots of chapters 2, 3 and 5 good. 40 games each: 55/43/33/25/25% (targets 42/38/33/28/24). For the final balance pass: chapter 1 too easy; The Quiet One is mild (0.05 hits a minute for a loud bot that dodges), testers must say if it scares; elite death bursts do most damage; its bot is in `scripts/balance-horror-bot.mjs`. `test/unwritten` 60-monster timing fails on slow machines (0.34 vs 0.3 ms): compare, don't loosen.
 - **23 Dec 06:10:** The Western reported (dcb4411, v1.41.0, 708 tests, replay identical to books-200). 120 games each: 40/42/22/33/27% (targets 42/37/32/27/23). Chapter 3 is being eased while it waits for The Horror to merge. Balance browser dies near 350 pages: one chapter per call.
 - The dashboard is now written with `mcp__claude-artifacts__db_write_files` (the ArtifactData tool is gone); previews with `publish_files`.
 - **23 Dec 06:00:** wide art loops on perk cards and repeatable balance runs merged (645668e → 99b39f8; 695 tests, replay identical). The Clockwork restarted. **Next small job (codex2 session, when a slot is free):** creatures of books 3-6 in the Codex, plus two card fixes: the Pop-up Book is cut off at top and bottom in the wide window (level 1), and at 667x331 the small loop sticks out above the card's edge.

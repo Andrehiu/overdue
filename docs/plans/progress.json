@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-22T22:06:45Z",
- "headline": "Stages 1 to 6 are done and in the preview. Stages 7 to 15 are being built. Nothing new is live for players.",
+ "updated": "2026-12-22T22:10:33Z",
+ "headline": "Stages 1 to 8 are done and in the preview. Stages 9 to 15 are being built. Nothing new is live for players.",
  "stages": [
   {
    "id": "s01",
@@ -44,13 +44,13 @@
    "id": "s07",
    "n": 7,
    "title": "The Horror, chapters 1–2",
-   "status": "building"
+   "status": "done"
   },
   {
    "id": "s08",
    "n": 8,
    "title": "The Horror, chapters 3–5, the boss and the Archivist",
-   "status": "building"
+   "status": "done"
   },
   {
    "id": "s09",
@@ -174,32 +174,32 @@
  ],
  "sessions": [
   {
-   "id": "w5",
-   "order": 1,
-   "task": "Stages 7 and 8: The Horror",
-   "latest": "Restarted 05:30, last checks",
-   "note": "Merges first"
-  },
-  {
    "id": "w6",
-   "order": 2,
+   "order": 1,
    "task": "Stages 9 and 10: The Western",
    "latest": "Finished; easing chapter 3",
-   "note": "Merges right after The Horror"
+   "note": "Merges next"
   },
   {
    "id": "w7",
-   "order": 3,
+   "order": 2,
    "task": "Stages 12 and 13: The Conservatory",
    "latest": "Bug fixed, balancing again",
    "note": "Has until 07:30"
   },
   {
    "id": "w8",
-   "order": 4,
+   "order": 3,
    "task": "Stages 14 and 15: The Clockwork Archive",
    "latest": "Restarted 05:56, balancing",
    "note": "Has until 08:15"
+  },
+  {
+   "id": "w9",
+   "order": 4,
+   "task": "Codex pages for the new books, card fixes",
+   "latest": "Just started",
+   "note": "Has until 07:20"
   }
  ],
  "next": [
@@ -240,6 +240,12 @@
   }
  ],
  "log": [
+  {
+   "id": "l13",
+   "at": "2026-12-22T22:10:33Z",
+   "text": "Book 3, The Horror: five chapters, The Quiet One and Mort Script",
+   "link": "https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq"
+  },
   {
    "id": "l12",
    "at": "2026-12-22T21:57:36Z",
