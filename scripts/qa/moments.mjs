@@ -64,10 +64,18 @@ export async function captureMoments(browser, device, url, dir, name) {
         const o = window.__overdue; o.startRun('story', 1); o.startWave(2); o.god(); o.drive(true); o.stepN(5); o.killAll();
         const p = o.player, e = o.makeEnemy('bunny', p.x + 70, p.y); e.hp = 0.01; e.speed = 0; o.drive(false); p.aim = 0; o.fire();
       });
-      await page.waitForFunction(() => window.__overdue.game.state === 'waveclear', null, { polling: 'raf', timeout: 5000 });
-      const t0 = await page.evaluate(() => window.__overdue.game.time);
-      await page.waitForTimeout(300);   // wait-ok: slow motion is measured against the real clock
-      const d = (await page.evaluate(() => window.__overdue.game.time)) - t0;
+      // the share of each frame the simulation gets, measured in the page so a loaded machine reads the same
+      const d = await page.evaluate(() => new Promise((done) => {
+        const g = window.__overdue.game;
+        let last = null, seen = 0, sim = 0, real = 0, waited = 0;
+        const tick = (now) => {
+          const dt = last === null ? 0 : Math.min(0.1, (now - last) / 1000);
+          if (g.state === 'waveclear' || real > 0) { if (seen !== 0 && dt) { sim += g.time - seen; real += dt; } seen = g.time; }
+          last = now;
+          if (real >= 0.25 || ++waited > 600) done(sim / real); else requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }));
       await page.screenshot({ path: join(dir, `${name}-last-hit${motion ? '' : '-still'}.png`) });
       return d;
     };

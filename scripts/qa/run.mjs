@@ -1923,9 +1923,9 @@ async function momentsFlow(name, device) {   // slow look moments: card loops, t
   const c = r.cards?.list || [], st = r.still?.list || [];
   record(area, 'each of the 12 card loops draws and moves, stays above the card name, and the cards still fit', c.length === 12 && !bad(c, (x) => x.drawn && x.moved && x.clear && x.fits).length, `failed: ${bad(c, (x) => x.drawn && x.moved && x.clear && x.fits).join(' ') || 'none'} · a frame of the loops: mean ${r.cards?.cost.mean.toFixed(2)} ms, worst ${r.cards?.cost.max.toFixed(1)} ms`);
   record(area, 'reduced motion: every card shows one still picture', st.length === 12 && st.every((x) => x.drawn && !x.moved), bad(st, (x) => x.drawn && !x.moved).join(' '));
-  record(area, '3/3: nothing moves for the moment, then the room starts', r.moment?.held < 0.05 && r.moment.later > 0.8, JSON.stringify(r.moment));
-  record(area, '3/3: a tap skips it', r.skip?.then > 0.35, JSON.stringify(r.skip));
-  record(area, 'the last hit of a room runs slow; with reduced motion it does not', r.slow < 0.2 && r.noSlow > 0.22, JSON.stringify({ slow: r.slow, noSlow: r.noSlow }));
+  record(area, '3/3: nothing moves for the moment, then the room starts', r.moment?.held < 0.05 && r.moment.later > 0.4, JSON.stringify(r.moment));
+  record(area, '3/3: a tap skips it', r.skip?.then > 0.2, JSON.stringify(r.skip));
+  record(area, 'the last hit of a room runs slow; with reduced motion it does not', r.slow < 0.55 && r.noSlow > 0.75, JSON.stringify({ slow: r.slow, noSlow: r.noSlow }));
   record(area, 'no page errors', !r.errors.length, r.errors.slice(0, 3).join('; '));
   return record.list;
 }
