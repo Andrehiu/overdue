@@ -3,13 +3,13 @@
 // The Quiet One is never in `enemies`: no health, no auto-aim, never blocks a room clear. Squeakers and Long Arms are furniture
 // (also not in `enemies`); the Whisperer is an ordinary monster that comes with the waves (registered in src/book-horror.js).
 import { W, H, CELL, COLS, ROWS } from './arena.js';
-import { newQuietOne, step as quietStep, makePath } from './quiet-one.js';
+import { newQuietOne, step as quietStep, makePath, QUIET } from './quiet-one.js';
 import { newSqueaker, squeakerStep, newLongArm, longArmStep, longArmSpots, longArmHittable, newWhisperer, whispererStep, LONG_ARM } from './horror-enemies.js';
 import { fitQuiet, fitFlicker, fitSqueaker, fitLongArm, fitWhisperer } from './fit/horror.js';
 import { figure, override } from './fit/common.js';
 import * as ART from './art/horror.js';
 import { NOISE } from './noise.js';
-import { game, player, arena, enemies, books, puddles, settings, stats, sound, isStory, isNoisy, wingDef, tipSeen, markTip } from './state.js';
+import { game, player, arena, enemies, books, puddles, rings, settings, stats, sound, isStory, isNoisy, wingDef, tipSeen, markTip } from './state.js';
 import { puddleSlow } from './editions.js';
 import { Rng, hashString } from './util.js';
 import { addMechanic } from './mechanics.js';
@@ -109,7 +109,7 @@ function react(events) {
       const t = e.id, d = Math.hypot(t.x - q.x, t.y - q.y) || 1;
       sim.damageEnemy(t, e.frac * t.maxHp, ((t.x - q.x) / d) * 220, ((t.y - q.y) / d) * 220, false, 'quiet');
     } else if (e.type === 'warn') sound.play('spawn');
-    else if (e.type === 'strike') { shake(0.25); sound.play('explode', 0.6); }
+    else if (e.type === 'strike') { shake(0.25); sound.play('explode', 0.6); rings.push({ x: e.x, y: e.y, r: 16, max: QUIET.sweep, speed: 420, friendly: true, life: 1, color: '255,225,216' }); }
     else if (e.type === 'flicker') Object.assign(R.flicks[e.lamp], { from: R.t + e.in, to: R.t + e.in + e.dur, k: e.k });
   }
 }
@@ -144,8 +144,8 @@ function drawFigures(ctx) {
   ART.drawQuietOne(ctx, fitQuiet(R.q, R.fig, player), art);
   for (let i = R.corpses.length - 1; i >= 0; i--) {
     const c = R.corpses[i], age = game.time - c.at;
-    if (age > 1.4) R.corpses.splice(i, 1);
-    else ART.drawWhisperer(ctx, override(c.fig, 'defeated', age), art);
+    if (age > c.keep) R.corpses.splice(i, 1);
+    else c.draw(ctx, c.fig, art, age);
   }
 }
 
@@ -171,7 +171,11 @@ addMechanic('quiet-one', {
   targets: quietTargets,
   noise(x, y, loud, kind) { say({ x, y, loud, kind }); },
   hit(e, dmg, src) { const d = Math.max(0, Math.min(dmg, e.hp + dmg)); game.quiet.all += d; if (src === 'quiet') game.quiet.dealt += d; },
-  kill(e) { if (e.type === 'whisperer' && e.w && R) R.corpses.push({ at: game.time, fig: fitWhisperer(e.w, figure(3), player) }); },
+  kill(e) {
+    if (!R) return;
+    if (e.type === 'whisperer' && e.w) R.corpses.push({ at: game.time, fig: fitWhisperer(e.w, figure(3), player), keep: 1.4, draw: (g, f, a, age) => ART.drawWhisperer(g, override(f, 'defeated', age), a) });
+    else if (e.remains) R.corpses.push(e.remains(e));
+  },
   drawFloor: drawFigures,
   drawAbove: drawSigns,
 });

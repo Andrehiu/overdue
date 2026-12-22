@@ -150,7 +150,7 @@ test('Act II: 9 rooms, elite at 5, boss at 9; wing 11 beats wing 10 at every pos
 });
 
 test('wing 1 plays like the opening of endless (mapped onto the old curve); room 4 is elite and room 7 a boss', async () => {
-  const { difficulty, roomKind, composeRoom, WINGS, CURVE, curveRoom, ROOMS_PER_WING, ELITE_ROOM, BOSS_ROOM, roomsIn, eliteRoom, bossRoom, wingHp, BOSS_BUDGET_STEP, STORY_HP_MULT } = await load('story');
+  const { difficulty, chapterFor, roomKind, composeRoom, WINGS, CURVE, curveRoom, ROOMS_PER_WING, ELITE_ROOM, BOSS_ROOM, roomsIn, eliteRoom, bossRoom, wingHp, BOSS_BUDGET_STEP, STORY_HP_MULT } = await load('story');
   const { Rng } = await load('util');
   assert.deepEqual(CURVE, [1, 2, 4, 5, 7, 8, 10]);
   assert.equal(CURVE.length, ROOMS_PER_WING);
@@ -168,7 +168,7 @@ test('wing 1 plays like the opening of endless (mapped onto the old curve); room
     assert.equal(boss.spawns.filter((s) => s.type === 'boss').length, 1);
     for (let r = 1; r < bossRoom(w); r++) assert.ok(!composeRoom(w, r, new Rng(r)).spawns.some((s) => s.type === 'boss'));
     // Boss HP follows the flattened wing curve (v1.14.0); story HP -5% since v1.15.2.
-    assert.equal(difficulty(w, bossRoom(w)).bossHp, Math.round(330 * STORY_HP_MULT * wingHp(w - 1) * (1 + BOSS_BUDGET_STEP * Math.min(w - 1, 17))));
+    assert.equal(difficulty(w, bossRoom(w)).bossHp, Math.round(330 * STORY_HP_MULT * wingHp(w - 1) * (1 + BOSS_BUDGET_STEP * Math.min(w - 1, 17)) * Math.max(1, chapterFor(w).spawnMult || 1)));
   }
 });
 

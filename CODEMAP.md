@@ -41,6 +41,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/book-horror.js` | 32 | Book 3, The Horror (wings 19-23): its chapters as data, added through NEW_BOOKS in story.js. Pure (no DOM). |
 | `src/book-progress.js` | 88 | What a save has open under the books (pure, no DOM, unit-tested). It adds ONE optional field, `books`, inside |
 | `src/books.js` | 50 | The seven books of story mode: which wings belong to which book, in order. Pure data + helpers (no DOM), unit-tested. |
+| `src/boss-mort.js` | 103 | Mort Script in the game: his rules (src/mort.js) wired to The Quiet One's room (src/mechanic-quiet-one.js) and the art. |
 | `src/bosses.js` | 131 | Bosses: creation and AI. Moved out of main.js unchanged. A new boss is one addBoss() call (src/monsters.js) from its own file |
 | `src/build-strip.js` | 109 | The "Your build" chips, their details popover and the pause screen's combos in reach. |
 | `src/catalogue.js` | 140 | Built-in book catalogue: the titles you throw and the authors bosses are named after. |
@@ -71,13 +72,14 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/kits.js` | 88 | The Book Bag (v1.18.0): permanent kits bought with fines, packed before a run. Pure module (no DOM), unit-tested. |
 | `src/librarians.js` | 400 | The playable librarians: courier (today's, unchanged), the Cat, the Janitor, the Archivist and the Deputy. Pure rules (no DOM), unit-tested in |
 | `src/looks-live.js` | 156 | The build looks in play: which look leads, and where its hits, stains, paths and tears are. Drawing state only: nothing here |
-| `src/main.js` | 1894 | OVERDUE! — Night Shift at the Meme Library |
+| `src/main.js` | 1898 | OVERDUE! — Night Shift at the Meme Library |
 | `src/mechanic-harbour.js` | 30 | Wing 15's harbour as a mechanic (src/mechanics.js): the Harbourmaster's tells, under the pages and the lights. The boss itself is in src/bosses.js. |
-| `src/mechanic-quiet-one.js` | 205 | Book 3, The Horror: The Quiet One and the floor monsters as a mechanic (src/mechanics.js). The rules are in src/quiet-one.js and |
+| `src/mechanic-quiet-one.js` | 209 | Book 3, The Horror: The Quiet One and the floor monsters as a mechanic (src/mechanics.js). The rules are in src/quiet-one.js and |
 | `src/mechanic-tide.js` | 56 | Wing 17's rising tide as a mechanic (src/mechanics.js). The rules (when, where, how slow) are in src/tide.js. |
 | `src/mechanics.js` | 23 | A book's mechanic: one small set of hooks, all optional. No DOM, no game state. |
 | `src/meta.js` | 146 | Late fees: permanent progression between runs. Pure module (no DOM) so it is unit-tested. |
 | `src/monsters.js` | 20 | The monster and boss tables: what a type does each step and how it is drawn. No DOM, no game state. |
+| `src/mort.js` | 145 | Mort Script, the boss of chapter 5 of The Horror: rules only. Pure (no DOM), unit-tested in test/mort.test.js and test/mort-dodge.test.js. |
 | `src/nav.js` | 62 | Where walkers can go: walls and water, the spawn edge and the flow field to the player. Moved out of main.js unchanged. |
 | `src/newplayer.js` | 95 | New-player help (v1.13.0): which menus a player has earned, and the scripted first room. Pure module (no DOM), unit-tested. |
 | `src/night-editor.js` | 190 | The Night Editor, rules only: the boss of chapter 5 of The Night Shift. An owl asleep at a desk that noise wakes, once per phase. |
@@ -87,7 +89,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/perf.js` | 78 | Phone performance meter (v1.28.2, URL only: ?perf=1). Imported by main.js but every export is a no-op unless state.js says PERF. |
 | `src/perfmath.js` | 22 | Phone performance meter maths (v1.28.2, ?perf=1). Pure (no DOM), unit-tested in test/perfmath.test.js. |
 | `src/props.js` | 61 | Floor props (v1.26.0): a few dark, desaturated book piles, carts and chairs baked into the cached background. |
-| `src/quiet-one.js` | 340 | The Quiet One (book 3, The Horror): a former librarian with no mouth who hunts by sound and can't be killed. |
+| `src/quiet-one.js` | 342 | The Quiet One (book 3, The Horror): a former librarian with no mouth who hunts by sound and can't be killed. |
 | `src/render.js` | 1073 | Rendering: the background, lighting, every draw* function, the HUD and touch controls. Reads state.js; changes nothing in the game. |
 | `src/room-events.js` | 106 | Room events (v1.29.0): Late return (a thief runs off with a book) and Book drop (grab golden books). Rules in src/events.js. |
 | `src/runlog.js` | 108 | Run log (v1.14.0): one compact record per finished run, kept on this phone, plus the "Share stats" code. |
@@ -246,6 +248,10 @@ obj:14 · wingList:15 · idList:16 · whole:17 · clearedOf:18 · oldOpened:21 �
 
 setBuiltWings:7 · spine:8 · BOOKS:9 · NEW_TIERS:19 · bookById:27 · wingsOf:28 · isBuilt:30 · bookOf:31 · isLost:32 · chapterOf:34 · nextChapter:40 · tierOf:49
 
+## src/boss-mort.js
+
+art:17 · near:18 · COMING:19 · ward:22 · init:34 · listen:43 · step:51 · pose:69 · draw:77 · tell:85 · mortRemains:96
+
 ## src/bosses.js
 
 pickAuthor:14 · bossKind:19 · spawnBoss:20 · harbourInit:35 · HM_RNG:39 · harbourStepAI:41 · bossAI:63 · authorStepAI:81
@@ -368,17 +374,17 @@ lead:14 · s:15 · pool:18 · flights:22 · clearLooks:25 · syncLook:28 · is:3
 
 ## src/main.js
 
-- **Setup, settings, content** (49–59): updateSourceBadge:54 · pickBook:58
-- **Canvas sizing (logical 960x540 or 540x960 on portrait phones, letterboxed, HiDPI aware)** (60–144): isPortraitScreen:64 · mqOriginal:66 · syncMediaRules:67 · applyRotation:81 · applyLayout:92 · resize:105 · updateRotateOverlay:117 · relayout:124 · relayoutSoon:131
-- **Input: keyboard + mouse, touch (virtual stick), gamepad** (145–281): actions:148 · pad:149 · toLogical:151 · onKeyPress:167 · endPointer:212 · releaseTouches:221 · syncTouches:226 · enableTouch:235 · pollGamepad:248 · onPadPress:264
-- **World state that only the simulation touches (the shared world is in state.js)** (282–289): rng:285 · emit:288
-- **Run / wave flow** (290–944): keepAwake:294 · startRun:300 · clearWorld:331 · startWave:341 · killCost:384 · startNoiseRoom:385 · updateNoise:393 · bankNoise:408 · bannerQueue:415 · banner:416 · endSurvive:424 · waveCleared:435 · resolveMystery:462 · showUpgrades:471 · showHealPick:504 · showHeadStart:544 · showCursedOffer:557 · resolveCursedOffer:578 · afterPick:592 · nextRoom:598 · currentDoors:609 · showDoors:610 · chooseDoor:638 · enterDoor:645 · KIND_LABEL:657 · codexTip:659 · take:662 · codex:677 · saveCodex:678 · cardsArmed:683 · currentChoices:685 · rollOpts:686 · cardCount:688 · showPerkTip:691 · NEW_BADGES:703 · newIds:704 · badgeIds:705 · applyNew:706 · badgeShown:711 · renderCards:716 · banishCard:737 · cap:770 · buildCard:772 · queueFreePerk:831 · flushFreePerks:836 · hideFreePerk:837 · showNextFree:838 · hasFinishedRun:857 · updateFirstHint:860 · CREATURES:872 · renderCodex:876 · pause:911 · resume:923 · die:930
-- **Update** (945–1219): step:948 · playerSaves:992 · startGuideBeat:996 · updateGuide:1003 · endGuide:1021 · moveInput:1031 · nearestEnemy:1046 · updatePlayer:1057 · spawnBook:1145 · MARGIN_SIDE:1162 · marginBook:1163 · fire:1165 · abilityReady:1192 · inkBurst:1203
-- **Status effects (v1.15.0 part A: ink, chill, static, pops). The maths lives in src/status.js.** (1220–1322): hitsPerSec:1228 · zapArc:1230 · onBookHit:1242 · doZap:1253 · popAt:1268 · inkSplash:1296 · tickStatus:1310 · updateStatusFx:1318
-- **Enemies and bosses: SHHH, flow field, updateEnemies, the boss and Harbourmaster AI, hazards** (1323–1378): nextToShelf:1327 · doShhh:1335 · bossImmune:1371
-- **Damage and death: damageEnemy, killEnemy, Edition death effects, hurting the player** (1379–1555): damageEnemy:1382 · killEnemy:1429 · editionDeath:1477 · updateTethers:1493 · updatePuddles:1502 · updateStamps:1503 · buzz:1516 · hurtPlayer:1521
-- **Books in flight, orbiters, cats, hazards, rings, pickups, particles** (1556–1757): critChance:1560 · lastChapterMult:1561 · shelfBurstAt:1571 · updateBooks:1585 · updateHazards:1678 · updateRings:1704 · updatePickups:1718 · updateParticles:1736
-- **Main loop (fixed 120 Hz simulation, render every animation frame)** (1758–1894): frame:1763 · drawVersionLabels:1793 · checkForUpdate:1814 · applyUpdate:1834
+- **Setup, settings, content** (50–60): updateSourceBadge:55 · pickBook:59
+- **Canvas sizing (logical 960x540 or 540x960 on portrait phones, letterboxed, HiDPI aware)** (61–145): isPortraitScreen:65 · mqOriginal:67 · syncMediaRules:68 · applyRotation:82 · applyLayout:93 · resize:106 · updateRotateOverlay:118 · relayout:125 · relayoutSoon:132
+- **Input: keyboard + mouse, touch (virtual stick), gamepad** (146–282): actions:149 · pad:150 · toLogical:152 · onKeyPress:168 · endPointer:213 · releaseTouches:222 · syncTouches:227 · enableTouch:236 · pollGamepad:249 · onPadPress:265
+- **World state that only the simulation touches (the shared world is in state.js)** (283–290): rng:286 · emit:289
+- **Run / wave flow** (291–945): keepAwake:295 · startRun:301 · clearWorld:332 · startWave:342 · killCost:385 · startNoiseRoom:386 · updateNoise:394 · bankNoise:409 · bannerQueue:416 · banner:417 · endSurvive:425 · waveCleared:436 · resolveMystery:463 · showUpgrades:472 · showHealPick:505 · showHeadStart:545 · showCursedOffer:558 · resolveCursedOffer:579 · afterPick:593 · nextRoom:599 · currentDoors:610 · showDoors:611 · chooseDoor:639 · enterDoor:646 · KIND_LABEL:658 · codexTip:660 · take:663 · codex:678 · saveCodex:679 · cardsArmed:684 · currentChoices:686 · rollOpts:687 · cardCount:689 · showPerkTip:692 · NEW_BADGES:704 · newIds:705 · badgeIds:706 · applyNew:707 · badgeShown:712 · renderCards:717 · banishCard:738 · cap:771 · buildCard:773 · queueFreePerk:832 · flushFreePerks:837 · hideFreePerk:838 · showNextFree:839 · hasFinishedRun:858 · updateFirstHint:861 · CREATURES:873 · renderCodex:877 · pause:912 · resume:924 · die:931
+- **Update** (946–1220): step:949 · playerSaves:993 · startGuideBeat:997 · updateGuide:1004 · endGuide:1022 · moveInput:1032 · nearestEnemy:1047 · updatePlayer:1058 · spawnBook:1146 · MARGIN_SIDE:1163 · marginBook:1164 · fire:1166 · abilityReady:1193 · inkBurst:1204
+- **Status effects (v1.15.0 part A: ink, chill, static, pops). The maths lives in src/status.js.** (1221–1323): hitsPerSec:1229 · zapArc:1231 · onBookHit:1243 · doZap:1254 · popAt:1269 · inkSplash:1297 · tickStatus:1311 · updateStatusFx:1319
+- **Enemies and bosses: SHHH, flow field, updateEnemies, the boss and Harbourmaster AI, hazards** (1324–1379): nextToShelf:1328 · doShhh:1336 · bossImmune:1372
+- **Damage and death: damageEnemy, killEnemy, Edition death effects, hurting the player** (1380–1557): damageEnemy:1383 · killEnemy:1431 · editionDeath:1479 · updateTethers:1495 · updatePuddles:1504 · updateStamps:1505 · buzz:1518 · hurtPlayer:1523
+- **Books in flight, orbiters, cats, hazards, rings, pickups, particles** (1558–1760): critChance:1562 · lastChapterMult:1563 · shelfBurstAt:1573 · updateBooks:1587 · updateHazards:1681 · updateRings:1707 · updatePickups:1721 · updateParticles:1739
+- **Main loop (fixed 120 Hz simulation, render every animation frame)** (1761–1898): frame:1766 · drawVersionLabels:1796 · checkForUpdate:1817 · applyUpdate:1837
 
 ## src/mechanic-harbour.js
 
@@ -386,7 +392,7 @@ drawHarbourTells:9
 
 ## src/mechanic-quiet-one.js
 
-art:24 · quietRoom:28 · say:30 · roomSeed:32 · freeSpot:34 · build:44 · hitProps:70 · stepProps:84 · strikeTargets:98 · react:104 · step:117 · drawFigures:137 · drawSigns:153 · quietTargets:180
+art:24 · quietRoom:28 · say:30 · roomSeed:32 · freeSpot:34 · build:44 · hitProps:70 · stepProps:84 · strikeTargets:98 · react:104 · step:117 · drawFigures:137 · drawSigns:153 · quietTargets:184
 
 ## src/mechanic-tide.js
 
@@ -403,6 +409,10 @@ geo:14 · list:15 · RENOVATIONS:18 · renoText:35 · renoById:39 · int:41 · n
 ## src/monsters.js
 
 MONSTERS:11 · add:14 · addMonster:15 · addBoss:19
+
+## src/mort.js
+
+MORT:6 · newMort:25 · to:29 · besideHim:35 · bait:40 · struck:43 · untouched:51 · laneDist:58 · inQuill:62 · inCape:63 · fanAngles:66 · attack:72 · walk:87 · mortStep:100
 
 ## src/nav.js
 
@@ -442,7 +452,7 @@ PROP_KINDS:5 · planProps:13 · drawProp:45
 
 ## src/quiet-one.js
 
-QUIET:15 · SOUND:46 · QUIET_STATES:49 · MOVING:50 · noiseTier:52 · BODY:55 · speedFor:57 · hearRange:61 · dist:63 · nearDoor:64 · inWedge:67 · lampCloseness:74 · pickSpot:77 · newQuietOne:90 · enter:99 · flicker:104 · flickerPath:111 · startRush:121 · listenFor:128 · hear:139 · follow:159 · leadPoint:174 · walk:181 · unstick:199 · strike:206 · step:218 · makePath:316
+QUIET:15 · SOUND:47 · QUIET_STATES:50 · MOVING:51 · noiseTier:53 · BODY:56 · speedFor:58 · hearRange:62 · dist:64 · nearDoor:65 · inWedge:68 · lampCloseness:75 · pickSpot:78 · newQuietOne:91 · enter:100 · flicker:105 · flickerPath:112 · startRush:122 · listenFor:129 · hear:140 · follow:160 · leadPoint:175 · walk:182 · unstick:200 · strike:207 · step:219 · makePath:318
 
 ## src/render.js
 

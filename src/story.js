@@ -188,7 +188,7 @@ export function difficulty(wing, room) {
     eliteShootEvery: Math.max(1.5, 3.2 - 0.15 * w),
     deathBurst: w >= 3 ? 2 + w : 0,          // from wing 4, elites burst into pages when they go down
     bossTier: Math.floor(w / 3),             // 0..3: bosses learn a new pattern every 3 wings
-    bossHp: kind === 'boss' ? Math.round(330 * wingHp(tier) * STORY_HP_MULT * (1 + BOSS_BUDGET_STEP * w)) : 0,
+    bossHp: kind === 'boss' ? Math.round(330 * wingHp(tier) * STORY_HP_MULT * (1 + BOSS_BUDGET_STEP * w) * Math.max(1, chapterFor(wing).spawnMult || 1)) : 0,
     shelvesPerHalf: Math.max(1, Math.min(7, 2 + Math.floor((r + 1) / 2) + (def.density || 0))),
   };
 }

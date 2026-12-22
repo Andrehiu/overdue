@@ -24,7 +24,7 @@ export const QUIET = {
   clear: 0.65,                          // a sound closer than this share of its range is clear (notice), else faint (listen)
   strikeLoud: 0.2,                      // quieter sounds are looked into but never struck
   decay: 0.1,                           // how fast an old sound loses weight against a new one, per s
-  listen: 0.8, notice: 0.5, reach: 0.7, strike: 0.25, huntMax: 9, lost: 4, search: 1.5, driven: 0.9,
+  listen: 0.8, notice: 0.5, reach: 0.7, strike: 0.25, huntMax: 9, lost: 2.5, search: 1.5, driven: 0.9,
   pushCd: 6,                            // books can push it back once per this many seconds
   keep: 0.6,                            // a new sound takes over if it weighs at least this share of the old one
   arrive: 56,                           // it winds up once the sound is this close
@@ -32,8 +32,9 @@ export const QUIET = {
   lead: { hear: 300, fresh: 0.5, max: 90, from: 74 },   // from = how near the led point must be to wind up
   warnGap: 4,                           // at least this long between the starts of two warnings
   wedge: { len: 74, half: 0.6 },        // the strike: a wedge from its body, as src/art/horror.js draws it
+  sweep: 105,                           // the blow shakes the floor: MONSTERS this close are hit too (never the player, never a boss)
   hitShare: 0.8,                        // share of the player's radius that must be inside the wedge
-  damage: { player: 1, enemy: 0.75, boss: 0.12 },   // player: normal hits; enemy and boss: share of max HP
+  damage: { player: 1, enemy: 0.75, boss: 0.115 },   // player: normal hits; enemy and boss: share of max HP
   safe: 320, doorClear: 130,            // never appears closer than `safe` to the player; never wanders to a door
   stuck: 1.2, stuckMove: 12, slip: 1,   // no progress for `stuck` s: walk straight through for `slip` s
   print: { step: 26, life: 5, max: 40 },
@@ -208,8 +209,8 @@ function strike(q, env, ev) {
   ev.push({ type: 'strike', x: q.x, y: q.y, angle: q.facing, len, half });
   if (inWedge(q, q.facing, env.player, QUIET.hitShare)) ev.push({ type: 'hit', target: 'player', damage: QUIET.damage.player, x: env.player.x, y: env.player.y });
   for (const t of env.targets || []) {
-    if (!inWedge(q, q.facing, t)) continue;
     const kind = t.kind === 'boss' ? 'boss' : 'enemy';
+    if (!inWedge(q, q.facing, t) && !(kind === 'enemy' && dist(q, t) <= QUIET.sweep + t.r)) continue;
     ev.push({ type: 'hit', target: kind, id: t.id, frac: QUIET.damage[kind], x: t.x, y: t.y });
   }
 }
@@ -254,7 +255,8 @@ export function step(q, dt, env) {
     case 'hunt':
     case 'rush': {
       // A hunt follows a heading it can hear; SHHH! (rush) always goes to the old spot.
-      const attack = q.target.loud >= QUIET.strikeLoud, ahead = q.state === 'hunt' && attack ? leadPoint(q) : null, goal = ahead || q.target;
+      const attack = q.target.loud >= QUIET.strikeLoud, ahead = q.state === 'hunt' && attack && q.target.kind !== 'bait' ? leadPoint(q) : null,   // noise by a boss is struck where it is
+        goal = ahead || q.target;
       walk(q, goal, speed, dt, env, ev);
       const d = dist(q, goal);
       if (d <= (ahead ? QUIET.lead.from : QUIET.arrive) && attack && q.warnCd <= 0) {
