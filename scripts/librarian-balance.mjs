@@ -10,6 +10,7 @@ import { join, resolve } from 'node:path';
 import { RENOVATIONS, normalizeProgress } from '../src/meta.js';
 import { LIBRARIANS } from '../src/librarians.js';
 import { WINGS } from '../src/story.js';
+import { sandbox } from './sandbox.mjs';
 
 const ROOT = resolve(new URL('..', import.meta.url).pathname);
 const arg = (name, dflt) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? dflt;
@@ -42,14 +43,13 @@ await Promise.all(Array.from({ length: Math.min(4, cpus().length) }, async () =>
   });
   for (let job = jobs.shift(); job; job = jobs.shift()) {
     const page = await ctx.newPage();
-    // no animation frames and a frozen clock (as in qa/trace.mjs), so the same seed plays the same game
-    await page.addInitScript(() => { try { localStorage.clear(); } catch { /* opaque page */ } window.requestAnimationFrame = () => 0; performance.now = () => 0; Date.now = () => 1700000000000; });
+    await page.addInitScript(sandbox);
     await page.goto('http://overdue.test/?debug=1');
     await page.waitForFunction(() => window.__overdue, null, { polling: 50 });
     const r = await page.evaluate(async ({ wing, progress, seed, duel }) => {
       const m = await import('/__bot/balance-bot.mjs');   // before seeding: a frame drawn during an await would use up random numbers
-      let a = (seed * 2654435761) >>> 0;
-      Math.random = () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+      window.__reseed((seed * 2654435761) >>> 0);
+      window.__overdue.game.time = 0;
       window.__overdue.lib.autoDuel(duel);
       const r = m.playRun(window.__overdue, { wing, policy: 'mixed', progress });
       return { outcome: r.outcome, room: r.room, who: window.__overdue.game.who, errors: r.errors, trapped: window.__overdue.ghostStat.trapped || 0 };
