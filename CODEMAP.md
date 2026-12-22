@@ -37,6 +37,8 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/backend.js` | 86 | Score storage. The game is fully static, so there are two places a Hall of Fame can live: |
 | `src/backup.js` | 68 | Save backup code (v1.13.1): all player data as one short text code you can copy and paste on another phone. |
 | `src/banner.js` | 10 | Banner timing (v1.21.2). Pure, so the durations are unit-tested. |
+| `src/book-progress.js` | 88 | What a save has open under the books (pure, no DOM, unit-tested). It adds ONE optional field, `books`, inside |
+| `src/books.js` | 41 | The seven books of story mode: which wings belong to which book, in order. Pure data + helpers (no DOM), unit-tested. |
 | `src/catalogue.js` | 140 | Built-in book catalogue: the titles you throw and the authors bosses are named after. |
 | `src/courier-art.js` | 139 | The Book Courier as a paper puppet (v1.31.0, Cast redesign R1). Replaces the single cached sprite of v1.26.0. |
 | `src/courier-motion.js` | 153 | Courier motion, "Punchy" preset (v1.31.0). Pure maths, no DOM, unit-tested (test/courier-motion.test.js): springs, pose timelines, |
@@ -77,6 +79,8 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/balance.test.js` | 168 | Balance bot (v1.7.1 tooling): pure helpers only, no browser. See scripts/balance-lib.mjs. |
 | `test/banner.test.js` | 18 |  |
 | `test/book-bag.test.js` | 192 | Book Bag (v1.18.0): kit rules, save migration, weights, doors. Pure rules, no DOM. |
+| `test/book-progress.test.js` | 101 | What old and new saves have open under the books (src/book-progress.js). Saves in test/fixtures/saves are made up. |
+| `test/books.test.js` | 33 | The seven books' lists and helpers (src/books.js). Pure data, no DOM. |
 | `test/courier-motion.test.js` | 146 | Courier motion (v1.31.0, Punchy): springs, pose timelines, squash, particles and the motion-off path. Pure maths, no canvas. |
 | `test/deeper-perks.test.js` | 71 | v1.27.0 deeper perks: codex migration, heal-or-heart, Head Start and Bookend Brace text. Pure rules, no DOM. |
 | `test/doors.test.js` | 174 | Story doors (v1.7.0): pure rules, no DOM. |
@@ -95,6 +99,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/qa-stats.test.js` | 18 |  |
 | `test/qa-timing.test.js` | 29 | Ratchet: scripts/qa/run.mjs may not gain fixed-time waits. Fixed waits made QA flaky in v1.21.0, v1.21.2, v1.23.0 and v1.23.1 |
 | `test/readability.test.js` | 44 | v1.24.0 readability: enemies must be brighter than the floor they stand on (value hierarchy), every wing floor stays distinct, planks are flatter. |
+| `test/record-fixed.test.js` | 28 | The story refactor must change nothing: recompute every recorded number and compare with test/fixtures/fixed.json. |
 | `test/rooms.test.js` | 69 | Rooms +20% (v1.14.0): story grids are bigger, endless keeps the legacy grid, every shape stays valid at the new sizes. |
 | `test/runlog.test.js` | 70 | Run log (v1.14.0): record build, ring buffer, Share stats code. Pure rules, no DOM. |
 | `test/status.test.js` | 200 | Status effects (v1.15.0 part A): freeze rule, boss immunity, chain rule, proc scaling, ink/chill/zap maths. Pure, no DOM. |
@@ -134,6 +139,14 @@ BACKUP_KEYS:4 · enc:10 · checksum:13 · toB64:18 · fromB64:22 · encodeBackup
 ## src/banner.js
 
 bannerDuration:6 · bannerAlpha:9
+
+## src/book-progress.js
+
+obj:14 · wingList:15 · idList:16 · whole:17 · clearedOf:18 · oldOpened:21 · normalizeBooks:28 · withBooks:34 · isOpen:38 · isBookOpen:49 · isBookFinished:54 · openWings:59 · afterClear:62 · addPage:69 · addLibrarian:75 · continueChapter:82
+
+## src/books.js
+
+BOOKS:6 · NEW_TIERS:16 · bookById:18 · wingsOf:19 · isBuilt:21 · bookOf:22 · isLost:23 · chapterOf:25 · nextChapter:31 · tierOf:40
 
 ## src/catalogue.js
 
@@ -361,6 +374,29 @@ ENEMY_TYPES:5 · isBossWave:16 · baseBudget:19 · waveBudget:21 · composeWave:
 - 162: Hall of Fame kit field only keeps known ids
 - 169: slots keep their position: gaps allowed, v1.18.0 bags load unchanged
 
+## test/book-progress.test.js
+
+- 16: new player: only wing 1, Continue starts it
+- 21: mid Act I: nothing is lost, and the next main chapter is offered
+- 26: wing 10 cleared opens The Sunken Stacks
+- 31: all 18 cleared: everything stays open, and The Horror opens as soon as it is built
+- 46: every old save keeps every wing it could play
+- 53: the snapshot is taken once: clearing chapter 3 does not open lost chapter 5
+- 62: afterClear on a save without books snapshots before adding the clear
+- 66: a lost chapter opens by its torn page; librarians are kept once
+- 74: Continue: main first, then lost, then replay
+- 79: damaged and tampered saves: no crash, sane result, idempotent
+- 91: fields from a newer version survive
+- 95: fixtures load twice to the same books
+
+## test/books.test.js
+
+- 7: seven books hold wings 1-43 exactly once, five main chapters each
+- 15: bookOf, chapterOf, isLost
+- 20: nextChapter follows book order and stops at what is built
+- 25: a book is built only when all its wings exist
+- 30: tiers: wing - 1 for existing wings, not yet stored for new ones
+
 ## test/courier-motion.test.js
 
 - 13: satchel and cap springs stay clamped under a huge shove, then settle to rest
@@ -574,6 +610,12 @@ ENEMY_TYPES:5 · isBossWave:16 · baseBudget:19 · waveBudget:21 · composeWave:
 - 17: planks are 30% flatter, same mean
 - 23: every enemy body is brighter than the brightest plank of every Act I wing by the contrast margin
 - 36: Act II rug border is warm brass, unlike the grey water lip; the lip is ~25% dimmer than in 1.24.0
+
+## test/record-fixed.test.js
+
+- 10: story and endless numbers match the recording
+- 14: the recording covers every wing, seed and wave
+- 20: a mismatch names the wing, room and field
 
 ## test/rooms.test.js
 
