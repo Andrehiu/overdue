@@ -65,7 +65,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/hazards.js` | 15 | Enemy pages: the one way anything shoots at the player. Moved out of main.js unchanged. |
 | `src/horror-enemies.js` | 121 | The Horror's three small monsters (book 3): Squeaker, Long Arm and Whisperer. Their noise is what calls The Quiet One. |
 | `src/kits.js` | 88 | The Book Bag (v1.18.0): permanent kits bought with fines, packed before a run. Pure module (no DOM), unit-tested. |
-| `src/librarians.js` | 241 | The playable librarians: courier (today's, unchanged), the Cat and the Janitor. Pure rules (no DOM), unit-tested in |
+| `src/librarians.js` | 400 | The playable librarians: courier (today's, unchanged), the Cat, the Janitor, the Archivist and the Deputy. Pure rules (no DOM), unit-tested in |
 | `src/main.js` | 1875 | OVERDUE! — Night Shift at the Meme Library |
 | `src/mechanic-harbour.js` | 30 | Wing 15's harbour as a mechanic (src/mechanics.js): the Harbourmaster's tells, under the pages and the lights. The boss itself is in src/bosses.js. |
 | `src/mechanic-tide.js` | 56 | Wing 17's rising tide as a mechanic (src/mechanics.js). The rules (when, where, how slow) are in src/tide.js. |
@@ -85,6 +85,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/runlog.js` | 108 | Run log (v1.14.0): one compact record per finished run, kept on this phone, plus the "Share stats" code. |
 | `src/screens.js` | 561 | DOM screens: menus, settings, Renovations shop, story map, backup codes, leaderboard, game over. |
 | `src/sim.js` | 4 | What main.js lends to the simulation code moved out of it (enemies.js, bosses.js and the rest), so those files never import main.js. |
+| `src/small-duel.js` | 81 | The Deputy's small duel: one enemy, no bell, no bluff. Pure module (no DOM), unit-tested in test/librarians.test.js. |
 | `src/state.js` | 148 | Shared game state: the world (game, player, arena, entity lists), the canvas handles and the saved-data stores. |
 | `src/status.js` | 146 | Status effects (v1.15.0 part A): ink, chill, static + Pop-up Book maths. Pure module (no DOM), unit-tested. |
 | `src/story.js` | 260 | Story mode: handmade library wings (7 rooms each in Act I, 9 in Act II), unlocked in order. Pure module (no DOM) so it is unit-tested. |
@@ -144,7 +145,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/gears.test.js` | 169 | Gears (book 6): placement in every real room shape, the 45% cap, easing, reversal, curving books and the aim helper. |
 | `test/harbour.test.js` | 120 | The Harbourmaster (v1.17.0): the harbour room and the boss's timers. Pure rules, deterministic with a seeded Rng. |
 | `test/horror-enemies.test.js` | 110 | The Horror's three small monsters: Squeaker, Long Arm, Whisperer. |
-| `test/librarians.test.js` | 315 | The playable librarians (src/librarians.js): pure rules, no DOM. `LIB_BALANCE=1 node --test test/librarians.test.js` |
+| `test/librarians.test.js` | 553 | The playable librarians (src/librarians.js, src/small-duel.js): pure rules, no DOM. `LIB_BALANCE=1 node --test test/librarians.test.js` |
 | `test/new-perks.test.js` | 113 | v1.15.0 part B: Margin Notes, Last Chapter, Library Cat, Crossfire, plus the "What's new" card and NEW badges. Pure rules, no DOM. |
 | `test/newplayer.test.js` | 87 | New-player help (v1.13.0): menu unlock rules from saves, the guided-room flag, the Survive room table. Pure rules, no DOM. |
 | `test/night-editor.test.js` | 45 | The Night Editor art (src/art/night-editor.js): every draw function runs for every state on a stub canvas, and stays inside its draw budget. |
@@ -310,7 +311,7 @@ SHELF_PERKS:8 · KITS:13 · kitById:27 · STRAP_COSTS:30 · slotsFor:32 · clean
 
 ## src/librarians.js
 
-TUNE:10 · LIBRARIANS:29 · librarianById:34 · tonight:37 · applyLibrarian:42 · ACT_TIME:51 · newLibrarian:53 · RULES:63 · stepLibrarian:140 · tryHurl:159 · librarianState:170 · artState:187 · RESCUE:195 · planRescue:207 · rescueSpot:221 · rescueCleared:236
+TUNE:13 · LIBRARIANS:43 · librarianById:50 · tonight:53 · applyLibrarian:58 · ACT_TIME:67 · newLibrarian:70 · RULES:82 · trapPlace:178 · layStep:186 · burst:203 · settle:215 · stepLibrarian:247 · tryHurl:267 · canDuel:276 · holdDuel:284 · tapDuel:295 · cancelDuel:301 · duelCalm:307 · duelView:313 · librarianState:320 · artState:345 · RESCUE:354 · planRescue:366 · rescueSpot:380 · rescueCleared:395
 
 ## src/main.js
 
@@ -400,6 +401,10 @@ SCREENS:18 · showScreen:20 · pinnedObservers:33 · fitPinnedRow:34 · renderMe
 ## src/sim.js
 
 sim:3
+
+## src/small-duel.js
+
+SMALL:6 · PHASE:14 · strongest:17 · createSmallDuel:24 · translate:35 · env:49 · running:50 · calmNow:52 · decided:54 · stepSmallDuel:56 · tapSmallDuel:61 · cancelSmallDuel:67 · smallView:75
 
 ## src/state.js
 
@@ -977,19 +982,32 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 
 ## test/librarians.test.js
 
-- 17: the courier changes no stat and no rule
-- 25: stat changes: the Cat has 3 hearts and is faster, extra hearts add to the 3; the Janitor is a bit slower
-- 36: endless and unrescued picks fall back to the courier
-- 43: the Cat hisses once at the end of a DASH, scaring only what is near
-- 56: bosses only flinch, and not again until the cooldown is over
-- 67: the bucket fills from swept pages, hurls a fan on the next throw, and empties
-- 98: the mop is not a shield: pages outside the arc or between sweeps get through
-- 118: state for the art: names, progress 0-1, and the real reach
-- 132: the art hears one hiss act with the burst at half way
-- 143: rescue: seeded, only in their book, never the boss room or chapter 1, none once rescued
-- 160: rescue spot is seeded, on free floor and away from doors and the player
-- 172: clearing the room frees them once, and the save keeps them after a loss
-- 303: balance comparison
+- 18: the courier changes no stat and no rule
+- 26: stat changes: the Cat has 3 hearts and is faster, extra hearts add to the 3; the Janitor is a bit slower
+- 37: endless and unrescued picks fall back to the courier
+- 44: the Cat hisses once at the end of a DASH, scaring only what is near
+- 57: bosses only flinch, and not again until the cooldown is over
+- 68: the bucket fills from swept pages, hurls a fan on the next throw, and empties
+- 99: the mop is not a shield: pages outside the arc or between sweeps get through
+- 119: state for the art: names, progress 0-1, and the real reach
+- 133: the art hears one hiss act with the burst at half way
+- 144: rescue: seeded, only in their book, never the boss room or chapter 1, none once rescued
+- 161: rescue spot is seeded, on free floor and away from doors and the player
+- 173: clearing the room frees them once, and the save keeps them after a loss
+- 189: the new librarians: hearts, where they hide, lines the choice screen shows, and the art\
+- 203: traps: laid while walking only, six at most, and the oldest shuts when a seventh is laid
+- 217: SHHH! sets every trap off at once, in the real radius, and none stays armed
+- 234: a trap still in the hands goes off too
+- 246: traps go on real floor only and never on a door
+- 277: the meter fills with beaten enemies; a tap never calls a duel and a hold calls the strongest ordinary enemy
+- 294: never on a boss, never out of reach, never during The Western\
+- 306: a clean draw beats only the called enemy; an elite loses most of its health instead
+- 321: a clean draw already made still lands if The Western\
+- 329: early, late and no draw are each one hit, and nothing is beaten
+- 342: the duel is 3 s or less from call to result, and the room is calm only while it runs
+- 358: the art hears call, stare and draw, and the ring comes from The Western\
+- 375: same seed, same duel; going down gives the charge back
+- 541: balance comparison
 
 ## test/new-perks.test.js
 

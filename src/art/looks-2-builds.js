@@ -170,14 +170,14 @@ export const LOOKS2 = {};
     stroke(g, [[-7, 0], [5, 0]], C.deep, 1.2); for (const s of [-1, 1]) fillEll(g, 9.6, s * 2.2, 1.2, 1.2, INK); g.restore();
   };
   const spot = (q, i, n) => {   // round the target, then down onto it
-    const dive = q.motion ? Math.max(0, (q.k - 0.55) / 0.45) : 0, a = (i / n) * TAU + (q.motion ? q.k * 5.2 : 0.5), r = 37 * q.size * (1 - dive * 0.86); return [q.x + Math.cos(a) * r, q.y + Math.sin(a) * r * 0.92, dive > 0 ? a + Math.PI : a + 1.75];
+    const dive = q.motion ? Math.max(0, (q.k - 0.55) / 0.45) : 0, a = (i / n) * TAU + (q.motion ? q.k * 5.2 : 0.5), r = 19 * q.size * (1 - dive * 0.86); return [q.x + Math.cos(a) * r, q.y + Math.sin(a) * r * 0.92, dive > 0 ? a + Math.PI : a + 1.75];
   };
   LOOKS2.dewey = {
     col: C, life: 0.5,
     book: { half: 29, back: 5, band: 25, frames: 2, draw(g, level, f) { bird(g, f, 1); for (let i = 1; i < level; i++) { g.save(); g.translate(-23, i === 1 ? -11 : 11); bird(g, (f + i) % 2, 0.42); g.restore(); } } },
     hits: { bird: [2, (g, v) => bird(g, v, 1.05), 27] },
     glints: { bird: [2, (g, v) => { g.strokeStyle = C.pale; g.lineWidth = 1.7; for (const s of [-1, 1]) { const w = WING[v]; g.beginPath(); g.moveTo(22, 0); for (const [x, y] of [w[1], w[2], w[3], [-9, 3], [-20, 6]]) g.lineTo(x * 1.1, y * 1.1 * s); g.stroke(); } }] },
-    place(put, q) { const n = q.level > 2 ? 5 : 4; for (let i = 0; i < n; i++) { const [x, y, a] = spot(q, i, n); put('bird', q.motion ? (q.k > 0.55 ? 1 : Math.floor(q.k * 14 + i) & 1) : 0, x, y, a, q.size * 0.72, q.size * 0.72, q.k < 0.88 ? q.fade / Math.max(0.01, q.k < 0.6 ? 1 : (1 - q.k) / 0.4) : q.fade); } },
+    place(put, q) { const n = q.level > 2 ? 3 : 2; for (let i = 0; i < n; i++) { const [x, y, a] = spot(q, i, n); put('bird', q.motion ? (q.k > 0.55 ? 1 : Math.floor(q.k * 14 + i) & 1) : 0, x, y, a, q.size * 0.52, q.size * 0.52, q.k < 0.88 ? q.fade / Math.max(0.01, q.k < 0.6 ? 1 : (1 - q.k) / 0.4) : q.fade); } },
     mark(g, v) { g.scale(1, 0.72); g.rotate(v ? 0.6 : -0.7); poly(g, [[9, 0], [-3, -9], [-8, 0], [-3, 9]]); g.fillStyle = C.stain; g.fill(); poly(g, [[9, 0], [-3, -9], [-3, 0]]); g.fillStyle = C.stainLit; g.fill(); },
     parts: {
       bird: [24, false, 3, (g, L, v) => bird(g, v, 0.86)],

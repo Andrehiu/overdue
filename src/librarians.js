@@ -1,12 +1,15 @@
-// The playable librarians: courier (today's, unchanged), the Cat and the Janitor. Pure rules (no DOM), unit-tested in
+// The playable librarians: courier (today's, unchanged), the Cat, the Janitor, the Archivist and the Deputy. Pure rules (no DOM), unit-tested in
 // test/librarians.test.js. main.js connects it: applyLibrarian() on the run's stats, newLibrarian() per room, stepLibrarian()
 // every frame (act on its events), tryHurl() before a throw, and the rescue functions for the trapped librarian.
-// The art (src/art/librarians.js, art branch) draws from artState(); its reach numbers must stay equal to the ones here.
+// The art (src/art/librarians.js, librarians-2.js) draws from artState(); its reach numbers must stay equal to the ones here.
+// The Deputy's duel is src/small-duel.js; the functions near the end of this file are all main.js needs of it.
 import { Rng, TAU, angleDiff, hashString } from './util.js';
 import { baseStats } from './upgrades.js';
 import { bookById, chapterOf } from './books.js';
+import { SMALL, strongest, createSmallDuel, stepSmallDuel, tapSmallDuel, cancelSmallDuel, running, calmNow, decided, smallView } from './small-duel.js';
+import { DUEL } from './duel.js';
 
-/** Every number of the two new librarians. Distances are world px from the player's centre, times are seconds. */
+/** Every number of the new librarians (the small duel's own are SMALL in small-duel.js). Distances are world px from the player's centre, times are seconds. */
 export const TUNE = {
   cat: {
     windup: 0.08, burst: 0.22,          // after a DASH: a crouch, then the hiss. Enemies are scared at the end of the crouch.
@@ -22,6 +25,17 @@ export const TUNE = {
     hurlT: 0.28, release: 0.5,          // the hurl pose; the pages leave at this share of it
     fan: 4, spread: 0.17, damage: 1.5,  // pages thrown back (the bucket's worth), angle between them, damage in multiples of a normal book
   },
+  archivist: {
+    every: 2.2, max: 6,                 // s of walking between traps (the timer waits while one is laid); the oldest shuts when one more is laid
+    layT: 0.35, release: 0.6,           // the laying act; the trap leaves the hands at this share of it (the art's LAY_RELEASE)
+    reach: 70,                          // burst radius (the art's TRAP_REACH)
+    damage: 4,                          // to each enemy caught, once per SHHH! however many traps touch it, in multiples of a normal book
+    ahead: 24, door: 60,                // px in front of the player; px clear of every doorway
+    burstT: 0.35, goneT: 0.4,           // how long a burst and a shut book stay drawn
+  },
+  deputy: {
+    charge: 12,                         // beaten enemies for a full meter
+  },
 };
 
 /** One block per librarian. `hearts` is the base max hearts (extra hearts add to it), `speed` multiplies move speed,
@@ -30,6 +44,8 @@ export const LIBRARIANS = [
   { id: 'courier', name: 'Book Courier', hearts: 5, speed: 1, line: 'Steady and reliable', book: null, rule: null },
   { id: 'cat', name: 'The Cat', hearts: 3, speed: 1.2, line: 'Faster. DASH ends in a hiss that scares enemies off', book: 'nightshift', rule: 'hiss' },
   { id: 'janitor', name: 'The Janitor', hearts: 5, speed: 0.95, line: 'Mops pages out of the air and throws them back', book: 'sunken', rule: 'mop' },
+  { id: 'archivist', name: 'The Archivist', hearts: 4, speed: 1, line: 'Lays traps. SHHH! sets them all off.', book: 'horror', rule: 'traps' },
+  { id: 'deputy', name: 'The Deputy', hearts: 5, speed: 1, line: 'Calls one enemy to a duel, in any book.', book: 'western', rule: 'duel' },
 ];
 export const librarianById = (id) => LIBRARIANS.find((l) => l.id === id) || LIBRARIANS[0];
 
@@ -50,13 +66,16 @@ export function applyLibrarian(stats, id) {
 /** Seconds each one-off act lasts (for the art's progress). `run` and `idle` loop. */
 export const ACT_TIME = { throw: 0.3, dash: 0.17, shush: 0.35, hurt: 0.3, down: 0.8, cheer: 0.8, run: 0.5, idle: 2 };
 
-export function newLibrarian(id) {
+/** A fresh state per room (traps and a duel end with the room). `seed` only matters to the Deputy's stare. */
+export function newLibrarian(id, seed = 0) {
   const l = librarianById(id);
   return {
     id: l.id, rule: l.rule, t: 0, moving: false, wasDashing: false,
     acts: {},                                      // act name -> seconds since it started
     hissT: -1, hissed: false, cover: 0, bossCd: 0,  // Cat
     bucket: 0, mopCd: 0, sweepT: -1, angle: 0, hurlT: -1, hurled: false, hurlAim: 0,   // Janitor
+    traps: [], walked: 0, laying: null,            // Archivist: traps oldest first; laying = the one still in the hands
+    charge: 0, duel: null, rng: new Rng(hashString(`deputy:${seed}`)),   // Deputy
   };
 }
 
@@ -84,6 +103,39 @@ const RULES = {
         ev.push({ type: 'hiss', x: env.x, y: env.y, reach: c.reach, scared, flinched });
       }
       if (s.hissT >= c.windup + c.burst) s.hissT = -1;
+    },
+  },
+  traps: {
+    step(s, dt, env, dashEnded, ev) {
+      const a = TUNE.archivist;
+      for (const tr of s.traps) if (tr.state === 'burst' || tr.state === 'gone') tr.age += dt;
+      s.traps = s.traps.filter((tr) => !(tr.state === 'burst' && tr.age >= a.burstT) && !(tr.state === 'gone' && tr.age >= a.goneT));
+      if (s.laying) layStep(s, dt, env, ev);
+      else if (s.moving && !env.dashing && !env.down) {
+        s.walked += dt;
+        const spot = s.walked >= a.every && !env.shushed && trapPlace(env);
+        if (spot) {
+          s.walked = 0;
+          s.laying = { x: spot.x, y: spot.y, state: 'lay', t: 0, age: 0, placed: false };
+          s.traps.push(s.laying);
+          s.acts.lay = 0;
+        }
+      }
+      if (env.shushed) burst(s, env, ev);
+    },
+  },
+  duel: {
+    step(s, dt, env, dashEnded, ev) {
+      const full = TUNE.deputy.charge;
+      if (!s.duel) {   // no charge from kills made while a duel runs
+        const was = s.charge;
+        s.charge = Math.min(full, s.charge + (env.beaten || 0));
+        if (was < full && s.charge === full) ev.push({ type: 'duelReady' });
+        return;
+      }
+      if ((env.bigDuel || env.down) && !decided(s.duel)) return void cancelDuel(s, ev);   // a clean draw already made still lands
+      ev.push(...stepSmallDuel(s.duel, dt));
+      settle(s, ev);
     },
   },
   mop: {
@@ -122,12 +174,59 @@ const RULES = {
   },
 };
 
+/** Where the hands put a trap down: just in front, else underfoot. Null = no floor here that is clear of the doors. */
+function trapPlace(env) {
+  const a = TUNE.archivist, free = env.free || (() => true);
+  const ok = (p) => free(p.x, p.y) && !(env.doors || []).some((d) => Math.hypot(p.x - d.x, p.y - d.y) < a.door);
+  const ahead = env.aim === undefined ? null : { x: env.x + Math.cos(env.aim) * a.ahead, y: env.y + Math.sin(env.aim) * a.ahead };
+  return ahead && ok(ahead) ? ahead : ok(env) ? { x: env.x, y: env.y } : null;
+}
+
+/** The trap follows the hands until the release, is put down there, and is armed when the act ends. */
+function layStep(s, dt, env, ev) {
+  const a = TUNE.archivist, tr = s.laying;
+  tr.t += dt;
+  if (!tr.placed) {
+    const spot = trapPlace(env);
+    if (spot) { tr.x = spot.x; tr.y = spot.y; }
+    if (tr.t >= a.layT * a.release) {   // if nothing is free now, it stays at the last good spot
+      tr.placed = true;
+      const armed = s.traps.filter((o) => o.state === 'armed');
+      if (armed.length >= a.max) { armed[0].state = 'gone'; armed[0].age = 0; ev.push({ type: 'trapShut', x: armed[0].x, y: armed[0].y }); }
+      ev.push({ type: 'trapLaid', x: tr.x, y: tr.y });
+    }
+  }
+  if (tr.t >= a.layT) { tr.state = 'armed'; s.laying = null; }
+}
+
+/** SHHH!: every trap goes off, the one still in the hands too. */
+function burst(s, env, ev) {
+  const a = TUNE.archivist, set = s.traps.filter((tr) => tr.state === 'armed' || tr.state === 'lay');
+  s.laying = null;
+  delete s.acts.lay;
+  if (!set.length) return;
+  for (const tr of set) { tr.state = 'burst'; tr.age = 0; }
+  const hits = (env.enemies || []).filter((e) => !e.dead && !e.under && set.some((tr) => Math.hypot(e.x - tr.x, e.y - tr.y) <= a.reach + (e.r || 0)))
+    .map((e) => ({ e, damage: a.damage }));
+  ev.push({ type: 'trapBurst', traps: set.map((tr) => ({ x: tr.x, y: tr.y })), reach: a.reach, hits });
+}
+
+/** After the duel moved: spend or give back the charge, and drop it once it is over. */
+function settle(s, ev) {
+  if (!s.duel || running(s.duel)) return;
+  if (!decided(s.duel)) s.charge = TUNE.deputy.charge;
+  s.duel = null;
+  ev.push({ type: 'duelEnd' });
+}
+
 /**
  * Advance one frame. `env` (all optional except x, y):
  *   x, y       the player
  *   moving, dashing (player.dashT > 0)
  *   threw, shushed, hurt, down, cheer   true on the frame it happened (down may stay true)
- *   enemies    live list ({x, y, r, type, dead, under}); pages = enemy pages in the air ({x, y})
+ *   enemies    live list ({x, y, r, type, dead, under; the duel also reads hp, maxHp, elite, gunslinger}); pages = enemy pages in the air ({x, y})
+ *   Archivist: aim (radians), free(x, y) = real floor, doors [{x, y}]
+ *   Deputy:    beaten = enemies beaten since the last frame; bigDuel = true while The Western's duel runs or can be called
  * Returns events; `e` and `pages` are the caller's own objects:
  *   {type:'hissStart', cover}                  give the player `cover` s of invulnerability
  *   {type:'hiss', x, y, reach, scared:[{e, t, vx, vy}], flinched:[{e, t}]}
@@ -136,6 +235,14 @@ const RULES = {
  *   {type:'sweepStart', angle} {type:'sweep', pages, level}   remove these pages at once (a page left in the list counts again)
  *   {type:'bucketFull'}
  *   {type:'hurl', x, y, angles, damage}        throw one page per angle, each doing `damage` x a normal book
+ *   {type:'trapLaid', x, y} {type:'trapShut', x, y}
+ *   {type:'trapBurst', traps, reach, hits:[{e, damage}]}   hurt each `e` by `damage` x a normal book; never the player
+ *   {type:'duelReady'} {type:'duelStart', e}   duelStart (from holdDuel): stop the auto-throw
+ *   {type:'duelCue', cue:'stare'|'ring'|'now'|'hand'|'abort'}   for sounds
+ *   {type:'duelResult', result:'clean'|'early'|'late', e}
+ *   {type:'duelClean', e, elite, damage}       take `damage` health from `e` (an ordinary enemy: all of it), no one else
+ *   {type:'duelShot', e, damage, flight, dodgeable}   a missed draw: `e` fires; it lands after `flight` s unless DASHed
+ *   {type:'duelEnd'}                           resume the auto-throw
  */
 export function stepLibrarian(s, dt, env) {
   const ev = [];
@@ -148,6 +255,7 @@ export function stepLibrarian(s, dt, env) {
   if (dashEnded) delete s.acts.dash;
   if (env.threw && s.hurlT < 0) s.acts.throw = 0;
   if (env.shushed) s.acts.shush = 0;
+  if ('lay' in s.acts && (env.hurt || env.down)) delete s.acts.lay;   // the pose only: the trap is still laid
   if (env.hurt) s.acts.hurt = 0;
   if (env.cheer) s.acts.cheer = 0;
   if (env.down) s.acts.down ??= 0; else delete s.acts.down;
@@ -163,29 +271,80 @@ export function tryHurl(s, aim) {
   return true;
 }
 
+// ---------------------------------------------------------------- the Deputy's small duel
+/** Can SHHH! be held to call a duel now? `env` as for stepLibrarian. */
+export function canDuel(s, env) {
+  return s.rule === 'duel' && !s.duel && s.charge >= TUNE.deputy.charge && !env.bigDuel && !env.down && !env.stunned && !!strongest(env.enemies, env);
+}
+
 /**
- * What the art draws: { name, k (0..1), level (bucket 0-4), fill (0..1), angle (sweep direction), reach, half }.
- * name: idle run throw dash hiss-windup hiss sweep hurl shush hurt down cheer. reach/half are the real ones.
+ * Call every frame while SHHH! is held, with the seconds held so far: { k: 0..1 for the button, events }. As in The Western, while
+ * canDuel() SHHH! acts on release: a tap is the normal SHHH!; once k reaches 1 the duel is called and that release must do nothing.
+ */
+export function holdDuel(s, held, env) {
+  if (!canDuel(s, env)) return { k: 0, events: [] };
+  const k = Math.min(1, Math.max(0, held / DUEL.callHold));
+  if (k < 1) return { k, events: [] };
+  const e = strongest(env.enemies, env);
+  s.duel = createSmallDuel(s.rng, e, env.noise);
+  s.charge = 0;
+  return { k, events: [{ type: 'duelStart', e }] };
+}
+
+/** The DRAW / SHHH! button was pressed `since` s after the last stepLibrarian(). used = false: an ordinary SHHH!. */
+export function tapDuel(s, since) {
+  if (!s.duel) return { used: false, events: [] };
+  return tapSmallDuel(s.duel, since);
+}
+
+/** Leave the duel (the room or run ends, The Western's duel starts). The charge comes back if nothing was decided. */
+export function cancelDuel(s, ev = []) {
+  if (s.duel) { cancelSmallDuel(s.duel); settle(s, ev); }
+  return ev;
+}
+
+/** What the game holds back right now: { running, pace (multiply enemy speed), noSpawn, noShoot, noThrow }. */
+export function duelCalm(s) {
+  const on = !!s.duel && calmNow(s.duel);
+  return { running: on, pace: on ? SMALL.pace : 1, noSpawn: on, noShoot: on, noThrow: on };
+}
+
+/** The ring, hand and duellist to draw (see smallView in small-duel.js), or null. */
+export const duelView = (s) => smallView(s.duel);
+
+/**
+ * What the art draws: { name, k (0..1), level (bucket 0-4), fill (0..1), angle (sweep direction), reach, half, charge, traps }.
+ * name: idle run throw dash hiss-windup hiss sweep hurl lay call stare draw shush hurt down cheer. reach/half are the real ones.
+ * charge = the duel meter 0..1 (drawDuelReady). traps = [{x, y, state: 'lay'|'armed'|'burst'|'gone', k, r}] (drawTrap, drawTrapTop).
  */
 export function librarianState(s) {
-  const c = TUNE.cat, j = TUNE.janitor, a = s.acts, one = (name) => [name, Math.min(1, a[name] / ACT_TIME[name])];
+  const c = TUNE.cat, j = TUNE.janitor, t = TUNE.archivist, d = duelView(s), a = s.acts, one = (name) => [name, Math.min(1, a[name] / ACT_TIME[name])];
   const [name, k] = 'down' in a ? one('down') : 'cheer' in a ? one('cheer') : 'hurt' in a ? one('hurt')
     : s.hurlT >= 0 ? ['hurl', Math.min(1, s.hurlT / j.hurlT)]
     : 'dash' in a ? one('dash')
     : s.hissT >= 0 ? (s.hissed ? ['hiss', Math.min(1, Math.max(0, s.hissT - c.windup) / c.burst)] : ['hiss-windup', Math.min(1, s.hissT / c.windup)])
     : 'shush' in a ? one('shush')
     : s.sweepT >= 0 ? ['sweep', Math.min(1, s.sweepT / j.sweepT)]
+    : d ? [d.phase, d.k]
+    : s.laying ? ['lay', Math.min(1, s.laying.t / t.layT)]
     : 'throw' in a ? one('throw')
     : s.moving ? ['run', (s.t / ACT_TIME.run) % 1] : ['idle', (s.t / ACT_TIME.idle) % 1];
   return {
     name, k, level: s.bucket, fill: s.bucket / j.bucket, angle: s.angle,
-    reach: s.rule === 'hiss' ? c.reach : s.rule === 'mop' ? j.reach : 0, half: s.rule === 'mop' ? j.half : 0,
+    reach: { hiss: c.reach, mop: j.reach, traps: t.reach, duel: SMALL.reach }[s.rule] || 0, half: s.rule === 'mop' ? j.half : 0,
+    charge: s.rule === 'duel' ? s.charge / TUNE.deputy.charge : 0,
+    traps: s.traps.map((tr) => ({
+      x: tr.x, y: tr.y, state: tr.state, r: t.reach,
+      k: tr.state === 'lay' ? Math.min(1, tr.t / t.layT) : tr.state === 'burst' ? Math.min(1, tr.age / t.burstT) : tr.state === 'gone' ? Math.min(1, tr.age / t.goneT) : 0,
+    })),
   };
 }
 
-/** librarianState() in the words of the art's contract: one `hiss` act (burst at k = 0.5), `shhh` for shush, null for idle / run / throw. */
+/** librarianState() in the words of the art's contract: one `hiss` act (burst at k = 0.5), `shhh` for shush, null for idle / run / throw.
+ *  The Archivist and the Deputy (librarians-2.js) take the state's own names, throw and shush included. */
 export function artState(s) {
   const st = librarianState(s);
+  if (s.rule === 'traps' || s.rule === 'duel') return { act: st.name === 'idle' || st.name === 'run' ? null : st.name, k: st.k, fill: st.fill, reach: st.reach, half: st.half };
   const act = st.name === 'hiss-windup' || st.name === 'hiss' ? 'hiss' : st.name === 'shush' ? 'shhh' : st.name === 'idle' || st.name === 'run' || st.name === 'throw' ? null : st.name;
   const k = st.name === 'hiss-windup' ? st.k / 2 : st.name === 'hiss' ? 0.5 + st.k / 2 : st.k;
   return { act, k, fill: st.fill, reach: st.reach, half: st.half };
