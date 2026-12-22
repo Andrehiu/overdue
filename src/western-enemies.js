@@ -86,7 +86,7 @@ export function rattlerStep(e, dt, { player, speed, rng }) {
 }
 
 // ---- Dust Jacket ----
-export const DUST = { warn: 0.6, kick: 0.3, rest: 0.9, every: [3.5, 5], rise: 0.5, hang: 3, fade: 0.8, r: 70, max: 3 };
+export const DUST = { warn: 0.6, kick: 0.3, rest: 0.9, every: [3.5, 5], rise: 0.5, hang: 3, fade: 0.8, r: 70, max: 3, aimNear: 90 };
 export function dustInit(e, rng) { set(e, 'walk', rng.float(1.5, 3)); e.facing = 0; }
 /** Returns { mx, my, cloud } (cloud = { x, y } to add with addCloud). It keeps about 150 px from the player. */
 export function dustStep(e, dt, { player, speed, rng }) {
@@ -119,6 +119,9 @@ export function cloudsStep(clouds, dt) {
 }
 /** Is an ENEMY at (x, y) hidden by dust? Ask only for enemy bodies: shots, warnings, coins and the player are always drawn on top. */
 export const hidesEnemy = (clouds, x, y) => clouds.some((c) => (x - c.x) ** 2 + (y - c.y) ** 2 < c.R * c.R);
+
+/** May auto-aim take the enemy at e? Not when dust hides it, unless it is within DUST.aimNear px of the player. */
+export const aimable = (clouds, e, player) => !hidesEnemy(clouds, e.x, e.y) || Math.hypot(e.x - player.x, e.y - player.y) <= DUST.aimNear;
 
 // ---- Paper Vulture ----
 export const VULTURE = { orbit: 90, turn: 1.1, every: [2.5, 4], warn: 0.5, dive: 1.0, flee: 0.8, drift: 0.35 };   // always hittable, so it can never stall a room

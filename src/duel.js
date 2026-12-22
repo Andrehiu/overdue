@@ -7,13 +7,15 @@
 //   'stepOut'  one gunslinger steps out; the button becomes DRAW (taps are ignored for DUEL.dead s)
 //   'stare'    nothing moves; the length is random
 //   'ring'     the ring shrinks (in a bluff it stops or jumps back)
-//   'now'      the hand has dropped: a tap is clean from here until the band ends
+//   'now'      the hand drops and the ring's band lights: a tap is clean until the band ends
 //   'volley'   clean only: fan the hammer. One shot per enemy, the gunslinger (or boss) last
 //   'result'   view(d).result = 'clean' | 'early' | 'late'
 //   'over'     no more duels in this room
 // GUNSLINGER (view(d).figure, names of SLINGER_STATES in src/art/western.js): 'idle' 'enter' 'stare' 'bluff' 'twitch' 'draw' 'shot' 'hit' 'defeated'.
-// HAND (view(d).hand = { pose, k }, names of HAND_STATES): 'stare' · 'bluff' (raised and open: a lie is coming) · 'twitch' (low: draw now)
-//   · 'draw' (result). k = 0..1 as it moves into the pose.
+// HAND (view(d).hand = { pose, k }, names of HAND_STATES): 'stare' (hovering, all through the honest ring) · 'bluff' (raised and open: a lie
+//   is coming) · 'twitch' (low: draw now, only in 'now') · 'draw' (result). k = 0..1 as it moves into the pose.
+// VOLLEY (view(d).volley, null outside 'volley'), for drawFanShot / drawFanHand / drawFanCount: { n: shots landed, of, since: s since the
+//   last one, next: { id, x, y, n, of, last, boss, k: the book's flight 0..1 }, wind: 0..1 in the pause before the huge book }
 // RING (view(d).ring = { r, band, broken }, null outside 'ring' / 'now'): r = radius share, 1 wide open, 0 = the perfect radius, below 0 past it;
 //   the band lights while |r| <= band; broken = it is lying right now (the art's `stutter`). radius px = hit + r * (start radius - hit).
 //
@@ -45,8 +47,7 @@ export const DUEL = {
   toll: 0.55, tolls: 3, stepOut: 0.6, dead: 0.35, result: 0.7,
   stare: [[0.8, 1.5], [0.7, 1.3], [0.6, 1.2], [0.5, 1.1]],   // [min, max] s by tier
   ring: [1.5, 1.3, 1.1, 0.9],              // s for the ring to close, by tier (x chapter ringScale)
-  lead: 0.1,                               // the hand drops this long before the ring's band lights (taps already count from the drop)
-  lag: [0.3, 0.283, 0.267, 0.25],          // s from the hand dropping to the end of the band, by tier: the whole clean window
+  lag: [0.3, 0.283, 0.267, 0.25],          // the clean window by tier (s): it opens as the hand drops and the ring's band lights
   settle: 0.05,                            // step() calls 'late' this long after the window, so a queued tap is still judged by its own time
   stallAt: 0.75, stallMin: 0.45, handLead: 0.4,   // bluff: ring lies at stallAt closed (not before stallMin s); the hand is raised handLead s earlier
   handMove: 0.2,                           // s the hand takes to move into a pose
@@ -59,6 +60,7 @@ export const DUEL = {
   firstAt: 5, spread: 6,                   // auto duels: not before firstAt s, plus up to `spread` s at random
   calm: 110, patience: 15,                 // no enemy closer than `calm` px; after `patience` s of waiting, any distance
   callTier: 2,                             // 'player' chapters: from Rowdy the player calls it
+  callHold: 0.4,                           // ... by holding SHHH! this long
   bossMarks: [0.75, 0.5, 0.25], bossWait: 8,   // boss duels at these health shares; a duel that can't start within bossWait s is dropped
 };
 
@@ -136,14 +138,33 @@ function begin(d, env, target, ev) {
   ev.push({ type: 'toll', n: 1 });
 }
 
+/** Is a call available right now? While it is, SHHH! acts on release (a tap banks) and holding it calls the duel. */
+export const canCall = (d, env) => !!(d.cfg.duels && d.cfg.caller === 'player' && !d.boss && d.state === 'idle' && d.armed
+  && tierFor(env.noise) >= DUEL.callTier && env.roomT >= DUEL.firstAt && !blocked(env));
+
+/** Who steps out on a call: the nearest elite, else the nearest enemy. Bosses never. */
+export function pickTarget(targets = [], from = { x: 0, y: 0 }) {
+  const dist = (t) => Math.hypot(t.x - from.x, t.y - from.y);
+  return targets.filter((t) => !t.boss).sort((a, b) => !!b.elite - !!a.elite || dist(a) - dist(b))[0] || null;
+}
+
+/**
+ * Call every frame while SHHH! is held, with the seconds held so far. Returns { k: 0..1 for the button, events }. The duel is called when k
+ * reaches 1; the release of that same press must then not be passed to tap() or SHHH!.
+ */
+export function holdCall(d, held, env) {
+  if (!canCall(d, env)) return { k: 0, events: [] };
+  const k = clamp01(held / DUEL.callHold);
+  return { k, events: k >= 1 ? call(d, env, pickTarget(env.targets, env.player)?.id ?? null) : [] };
+}
+
 /**
  * Chapter 4: the player calls the duel on enemy `target`. One call each time the noise climbs to Rowdy: it comes back only after the noise
  * has been below Rowdy again. Returns events ([] = refused: too quiet, used up, too early, or a bad moment).
  */
 export function call(d, env, target = null) {
   const ev = [];
-  if (d.cfg.duels && d.cfg.caller === 'player' && !d.boss && d.state === 'idle' && d.armed
-    && tierFor(env.noise) >= DUEL.callTier && env.roomT >= DUEL.firstAt && !blocked(env)) {
+  if (canCall(d, env)) {
     begin(d, env, target, ev);
     d.armed = false; d.called = true;
   }
@@ -180,9 +201,9 @@ function layout(d, at, env) {
     perfectAt = lie.at + hold + rest * T;
   }
   d.tier = tier;
-  // openAt: the hand drops and taps count · bandAt..lateAt: the ring's band · perfectAt: the middle of the band
-  const openAt = perfectAt - (DUEL.lead + DUEL.lag[tier]) / 2;
-  d.t = { swapAt: at, stareAt, ringAt, T, lie, openAt, bandAt: openAt + DUEL.lead, perfectAt, lateAt: openAt + DUEL.lag[tier] };
+  // openAt..lateAt: the hand is down, the ring's band is lit and a tap is clean; perfectAt: the middle of it
+  const openAt = perfectAt - DUEL.lag[tier] / 2;
+  d.t = { swapAt: at, stareAt, ringAt, T, lie, openAt, perfectAt, lateAt: openAt + DUEL.lag[tier] };
 }
 
 function pose(d, name, at, ev) { d.hand = name; d.handAt = at; ev.push({ type: 'hand', pose: name }); }
@@ -352,8 +373,8 @@ export function tap(d, since, env) {
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 function ringView(d) {
   if (d.state !== 'ring' && d.state !== 'now') return null;
-  const { lie, T, bandAt, lateAt } = d.t;
-  return { r: 1 - closedAt(d, d.clock), band: (lateAt - bandAt) / 2 / T, broken: !!lie && d.clock >= lie.at && d.clock < lie.at + lie.hold };
+  const { lie, T, openAt, lateAt } = d.t;
+  return { r: 1 - closedAt(d, d.clock), band: (lateAt - openAt) / 2 / T, broken: !!lie && d.clock >= lie.at && d.clock < lie.at + lie.hold };
 }
 function figure(d) {
   if (d.state === 'stepOut') return 'enter';
@@ -365,9 +386,18 @@ function figure(d) {
   return d.clock - d.stateAt < 0.25 ? 'draw' : 'shot';
 }
 
+function volleyView(d) {
+  if (d.state !== 'volley') return null;
+  const v = d.volley, head = v.queue[0], since = Math.max(0, d.clock - v.prevAt);
+  if (!head) return { n: v.fired, of: v.of, since, next: null, wind: 0 };
+  const { t, gap } = head, last = v.queue.length === 1, f = clamp01(since / gap);
+  const wind = last && v.of > 1 ? clamp01(f / 0.6) : 0, k = last && v.of > 1 ? clamp01((f - 0.6) / 0.4) : f;   // the pause: wind up, then fly
+  return { n: v.fired, of: v.of, since, wind, next: { id: t.id, x: t.x, y: t.y, n: v.fired + 1, of: v.of, last, boss: !!t.boss, k } };
+}
+
 /** What to draw. k = progress of the current timed state (0 in 'idle', 1 in 'over'). */
 export function view(d) {
   const k = d.state === 'over' ? 1 : d.stateLen > 0 ? clamp01((d.clock - d.stateAt) / d.stateLen) : 0;
-  return { state: d.state, k, toll: d.state === 'toll' ? d.toll : 0, tier: d.tier, ring: ringView(d), figure: figure(d),
+  return { state: d.state, k, toll: d.state === 'toll' ? d.toll : 0, tier: d.tier, ring: ringView(d), figure: figure(d), volley: volleyView(d),
     hand: { pose: d.hand, k: clamp01((d.clock - d.handAt) / DUEL.handMove) }, bluff: d.lie, result: d.result, button: RUNNING.includes(d.state) && d.t ? 'draw' : 'shhh', frozen: !!(d.plan?.froze && (RUNNING.includes(d.state) || d.state === 'volley')) };
 }

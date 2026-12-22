@@ -65,6 +65,13 @@ test('Dust Jacket kicks up clouds that rise, hang, fade and go; capped; only ene
   assert.equal(clouds.length, E.DUST.max);
 });
 
+test('auto-aim skips an enemy hidden by dust unless it is close', () => {
+  const clouds = [{ x: 0, y: 0, R: 70 }];
+  assert.ok(!E.aimable(clouds, { x: 10, y: 0 }, { x: 300, y: 0 }));
+  assert.ok(E.aimable(clouds, { x: 10, y: 0 }, { x: 80, y: 0 }));
+  assert.ok(E.aimable(clouds, { x: 200, y: 0 }, { x: 900, y: 0 }));
+});
+
 test('Paper Vulture takes floor coins and gives every one back when beaten', () => {
   const rng = new Rng(5), e = { x: 100, y: 100 };
   let coins = [1, 2, 3].map((id) => ({ id, x: 100 + id * 50, y: 150, value: id }));

@@ -147,7 +147,7 @@ test('the window: at least 0.30 s at the slowest, never under 0.18 s at Riot, an
     assert.ok(w >= (tier === 0 ? 0.3 : 0.18), `tier ${tier}: ${w}`);
     if (tier) assert.ok(w <= DUEL.lag[tier - 1] && DUEL.ring[tier] < DUEL.ring[tier - 1], 'louder = faster');
     const noise = DUEL.tierAt[tier], e = env({ noise });
-    for (const [key, rel, want] of [['openAt', -0.001, 'early'], ['openAt', 0.001, 'clean'], ['bandAt', -0.001, 'clean'], ['bandAt', 0.001, 'clean'], ['lateAt', -0.001, 'clean'], ['lateAt', 0.001, 'late']]) {
+    for (const [key, rel, want] of [['openAt', -0.001, 'early'], ['openAt', 0.001, 'clean'], ['lateAt', -0.001, 'clean'], ['lateAt', 0.001, 'late']]) {
       const d = duelAt(1, noise);
       to(d, 'ring', e);
       assert.equal(result(tapAt(d, key, rel, e).events), want, `tier ${tier} ${key} ${rel}`);
@@ -211,6 +211,48 @@ test('bluffs: the hand shows it at least 0.35 s before the ring lies, over 200 s
     }
   }
   assert.ok(bluffs > 200 && kinds.size === 2, `${bluffs} ${[...kinds]}`);
+});
+
+test('the hand drops only when the band lights: never during the ring, and a tap right then is clean', () => {
+  for (let tier = 0; tier < 4; tier++) {
+    const e = env({ noise: DUEL.tierAt[tier] }), d = duelAt(1, DUEL.tierAt[tier]);
+    to(d, 'ring', e); until(d, () => d.state === 'now', e, 0.001);
+    for (let v = D.view(d); v.state === 'now'; D.step(d, 0.001, e), v = D.view(d)) {
+      assert.equal(v.hand.pose, 'twitch');
+      assert.ok(Math.abs(v.ring.r) <= v.ring.band + 0.002 || d.clock > d.t.lateAt, 'band lit');
+    }
+    const r = duelAt(1, DUEL.tierAt[tier]);
+    to(r, 'ring', e);
+    for (; r.state === 'ring'; D.step(r, 0.001, e)) { const v = D.view(r); assert.ok(v.hand.pose === 'stare' && v.ring.r > v.ring.band - 0.002); }
+  }
+});
+
+test('Wanted: hold SHHH! 0.4 s to call, on the nearest elite else the nearest enemy', () => {
+  const targets = [{ id: 1, x: 10, y: 0 }, { id: 2, x: 90, y: 0, elite: true }, { id: 3, x: 50, y: 0, elite: true }, { id: 4, x: 1, y: 0, boss: true }];
+  assert.equal(D.pickTarget(targets).id, 3);
+  assert.equal(D.pickTarget(targets.slice(0, 1)).id, 1);
+  const d = D.createDuel(1, 4), e = env({ noise: 0.7, targets });
+  assert.ok(D.canCall(d, e) && !D.canCall(d, env({ noise: 0.4 })) && !D.canCall(D.createDuel(1, 2), e));
+  assert.deepEqual(D.holdCall(d, 0.2, e), { k: 0.5, events: [] });
+  const r = D.holdCall(d, 0.4, e);
+  assert.ok(r.k === 1 && types(r.events)[0] === 'duelStart' && d.target === 3 && !D.canCall(d, e));
+  assert.deepEqual(D.holdCall(d, 0.5, e), { k: 0, events: [] });
+});
+
+test('the volley view feeds the art: each book flies to its landing, the huge one winds up first', () => {
+  const e = env({ targets: crowd(4) }), d = duelAt(1);
+  to(d, 'ring', e);
+  tapAt(d, 'perfectAt', 0, e);
+  let wound = 0, landed = 0, prev = null;
+  while (d.state === 'volley') {
+    const v = D.view(d).volley;
+    assert.ok(v.next.k >= 0 && v.next.k <= 1 && v.of === 4 && v.n + 1 === v.next.n);
+    if (v.next.last) wound = Math.max(wound, v.wind); else assert.equal(v.wind, 0);
+    if (prev && prev.next.n === v.next.n) assert.ok(v.next.k >= prev.next.k);
+    prev = v;
+    for (const x of D.step(d, 0.002, e)) if (x.type === 'shot') { landed++; assert.equal(x.id, v.next.id); }
+  }
+  assert.ok(landed === 4 && wound === 1 && D.view(d).volley === null);
 });
 
 test('when it starts: not in the first 5 s, not while stunned, during a boss warning or with no enemy; calm first, but not for ever', () => {
@@ -337,7 +379,7 @@ test('same seed = same run', () => {
 });
 
 // ---- Simulated players. A player is what they do with each duel: the time they tap (or null). ----
-// perfect: taps as the ring is at its middle. average: does what the game says, "tap when the hand drops", 250 +- 60 ms after it drops; in a
+// perfect: taps mid-band. average: reacts only to the hand ("tap when it drops"), 250 +- 60 ms after it drops; in a
 // bluff they ignore the raised hand FOOLED of the time and tap when an honest ring would have been perfect. never: no tap.
 const FOOLED = 0.3;
 const gauss = (rng) => Math.sqrt(-2 * Math.log(1 - rng.next())) * Math.cos(2 * Math.PI * rng.next());
