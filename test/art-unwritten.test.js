@@ -59,8 +59,15 @@ test('the words of the Ghostwriter go where the game says', () => {
   const w = L({ state: 'write', word: 'WALL', k: 0.5, gone: [false, true] }); assert.deepEqual(w.map((l) => l.gone), [false, true, false, false]); assert.deepEqual(w.map((l) => l.x), [649, 683, 717, 751]); assert.ok(w.every((l) => l.y === 295)); assert.ok(w[0].written === 1 && w[3].written === 0, 'letter by letter'); assert.equal(L({ word: 'SPIN', state: 'idle' }).length, 0);
 });
 
+test('the eraser hand stays on the rim, so whoever stands in the circle is never covered', () => {
+  for (const [bx, by] of [[500, 200], [100, 420], [620, 420]]) for (const env of ENVS) for (const t of [0.1, 0.3, 0.6, 1.1]) { const spots = [], c = alphaCtx(), m = []; let M = [1, 0, 0, 1, 0, 0]; c.save = () => m.push(M); c.restore = () => { M = m.pop(); };
+    c.translate = (x, y) => { const [a, b, d, e, X, Y] = M; M = [a, b, d, e, X + a * x + d * y, Y + b * x + e * y]; }; c.scale = (x, y) => { const [a, b, d, e, X, Y] = M; M = [a * x, b * x, d * y, e * y, X, Y]; }; c.rotate = (r) => { const [a, b, d, e, X, Y] = M, C = Math.cos(r), S = Math.sin(r); M = [a * C + d * S, b * C + e * S, d * C - a * S, e * C - b * S, X, Y]; };
+    c.drawImage = (img, x, y, w, h) => { if (w < 60 && h < 60) spots.push([M[0] * (x + w / 2) + M[2] * (y + h / 2) + M[4], M[1] * (x + w / 2) + M[3] * (y + h / 2) + M[5]]); };
+    U.drawGhostwriter(c, { x: bx, y: by, r: 50, state: 'erase', t, k: t / 1.2, target: { x: 400, y: 420, r: 75 } }, env); assert.ok(spots.some(([x, y]) => Math.hypot(x - 400, y - 420) < 120), 'the hand is there'); for (const [x, y] of spots) assert.ok(Math.hypot(x - 400, y - 420) > 60, `covers the player at ${x}, ${y}`); }
+});
+
 test('a flying letter is one picture, before and after the lights', () => {
-  for (const env of ENVS) { const c = alphaCtx(); U.drawLetterPage(c, { x: 5, y: 5, ch: 'W', r: 9, a: 1 }, env); U.drawLetterPageTell(c, { x: 5, y: 5 }, env); assert.equal(c.count.drawImage, 2); assert.equal(c.depth, 0); }
+  for (const env of ENVS) { const c = alphaCtx(); U.drawLetterPage(c, { x: 5, y: 5, ch: 'W', r: 9, a: 1 }, env); U.drawLetterPageTell(c, { x: 5, y: 5, vx: 9, vy: 120, t: 1 }, env); assert.equal(c.count.drawImage, 2); assert.equal(c.depth, 0); }
 });
 
 // ---------------------------------------------------------------- the floor
