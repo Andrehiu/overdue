@@ -55,6 +55,7 @@ function build() {
   const squeakers = Math.min(def.squeakers || 0, 1 + n), arms = Math.min(def.arms || 0, 1 + (n >> 1));
   for (let i = 0; i < squeakers; i++) {
     const p = freeSpot(rng, R.props.map((o) => o.m), 150);
+    if (p) sim.discover('enemy:squeaker');   // the Codex's Field Notes
     if (p) R.props.push({ kind: 'squeaker', m: newSqueaker(p.x, p.y), fig: figure(i), aim: { x: p.x, y: p.y, r: 10, pvx: 0, pvy: 0 } });
   }
   const gaps = longArmSpots(arena.solid, COLS, ROWS, CELL).filter((g) => g.x > 40 && g.y > 40 && g.x < W - 40 && g.y < H - 40 && Math.hypot(g.x - W / 2, g.y - H / 2) > 170);
@@ -62,6 +63,7 @@ function build() {
     const open = gaps.filter((g) => R.props.every((o) => Math.hypot(o.m.x - g.x, o.m.y - g.y) > 130));
     if (!open.length) break;
     const g = rng.pick(open), hp = Math.round(ARM_HP * (game.diff?.hpMult || 1));
+    sim.discover('enemy:longarm');
     R.props.push({ kind: 'arm', m: newLongArm(g.x, g.y, g.dx, g.dy), fig: figure(10 + i), hp, aim: { x: g.x + g.dx * 14, y: g.y + g.dy * 14, r: LONG_ARM.r, pvx: 0, pvy: 0 } });
   }
   if (!tipSeen('quiet-one')) { markTip('quiet-one'); setTimeout(() => { if (game.state === 'playing') toast('The Quiet One hunts by sound. Stay quiet, and keep out of its reach.', 4200, true); }, 1800); }
