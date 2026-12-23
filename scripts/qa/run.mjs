@@ -593,12 +593,11 @@ async function screensFlow(name, opts, full) {
     }
     // A real build (8 perks) on the way into the boss: the end screen must still fit (iPad bug: buttons fell off-screen)
     await page.evaluate(() => { const O = __overdue; for (const id of ['trilogy', 'trilogy', 'dewey', 'plottwist', 'bookmark', 'footnotes', 'footnotes', 'footnotes', 'audiobook', 'leakypen']) O.grant(id); O.startWave(7); O.god(); });
-    // v1.12.1: poll every frame until the boss AND its floating taunt exist (the taunt lives 2.5 s, so a late look misses it)
-    const TAUNTS = () => __overdue.texts.filter((t) => /: /.test(t.text) && t.size >= 12).map((t) => t.text);
+    // v1.12.1: poll every frame until the boss exists (his line lives 2.6 s, so a late look misses it)
     await page.waitForFunction(() => __overdue.enemies.some((e) => e.type === 'boss'), null, { timeout: 30000, polling: 'raf' }).catch(() => {});
     record(area, 'room 7 boss spawns', await page.evaluate(() => __overdue.enemies.some((e) => e.type === 'boss')));
-    const taunt = await page.evaluate(TAUNTS);
-    record(area, 'story boss shows its taunt', taunt.length > 0, taunt.join(' | '));
+    const line = await page.evaluate(() => { const e = document.getElementById('bossLine'); return { shown: !e.hidden, text: e.innerText, px: Math.min(...[...e.children].map((c) => parseFloat(getComputedStyle(c).fontSize))) }; });
+    record(area, 'story boss says his line in a panel, 14 px or more', line.shown && line.text.length > 8 && line.px >= 14, JSON.stringify(line));
     await clearRoom(); await page.waitForFunction(() => __overdue.game.state === 'gameover', null, { timeout: 20000 }).catch(() => {}); await page.waitForTimeout(600);
     await shot(page, `${name}-13-wing-cleared`);
     record(area, 'wing-cleared screen shows 7/7', await page.evaluate(() => /7\/7/.test(document.getElementById('gameover').innerText)));
@@ -815,6 +814,17 @@ async function menusFlow(name, opts) {
         const hl = await page.evaluate(`(${LUM})(getComputedStyle(document.querySelector('#howto .controls dd')).color)`);
         record(area, 'howto: text readable', hl < 0.1, `luminance ${hl.toFixed(2)}`);
         const pb = await page.evaluate(() => { const b = document.querySelector('#howto .perks-box'); const r = b.getBoundingClientRect(); const row = document.querySelector('#howto > .menu.row:last-child').getBoundingClientRect(); return { text: b.textContent, w: r.width, vw: innerWidth, right: r.right, lum: getComputedStyle(b).color }; });
+        // second page: one line per later book that is open, in the books' own words
+        const rules = async (cleared) => {
+          await page.evaluate((cleared) => { const O = __overdue; window.__keep ??= JSON.stringify(O.progress); O.setProgress({ ...JSON.parse(window.__keep), unlocked: 1, cleared, books: { v: 1, opened: 1, notice: true } }); document.querySelector('#title [data-act=howto]').click(); }, cleared);   // not by way of the title: the Book Bag card would (rightly) come up there
+          const btn = await page.evaluate(() => { const b = document.getElementById('btnBookRules'); if (!b.hidden) b.click(); return !b.hidden; });
+          return { btn, lines: await page.$$eval('#bookRules li', (l) => l.map((e) => e.textContent)), fit: await page.evaluate(`(${FIT_CHECK})('howto')`), pin: await page.evaluate(`(${PINNED_CHECK})('howto')`) };
+        };
+        const none = await rules([1]), two = await rules([1, 2, 4, 7, 10]), all = await rules([1, 2, 4, 7, 10, 11, 13, 15, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38]);
+        await shot(page, `${name}-menu-howto-books`);
+        record(area, 'howto: book rules only for the later books that are open', !none.btn && !none.lines.length && two.btn && two.lines.length === 1 && /Sunken Stacks The tide rises/.test(two.lines[0]) && all.lines.length === 6, JSON.stringify([none.lines, two.lines, all.lines.length]));
+        record(area, 'howto: the book rules fit without scrolling', !all.fit.length && !all.pin.length, [...all.fit, ...all.pin].join('; '));
+        await page.evaluate(() => { __overdue.setProgress(JSON.parse(window.__keep)); });
         record(area, 'howto: Perks box present and fits the width', /Masterwork/.test(pb.text) && /Collected Work/.test(pb.text) && /once per run/.test(pb.text) && pb.right <= pb.vw + 1, `${Math.round(pb.w)} of ${pb.vw}`);
       }
       await page.click(`#${id} [data-act=${back}]`); await page.waitForTimeout(250);
@@ -2142,16 +2152,30 @@ async function bossClearFlow() {   // the chapter is saved when its boss falls, 
       if (wing === 43) await page.screenshot({ path: join(OUT, 'bossclear-43.png') });
       record('bossclear', `wing ${wing}: cleared and banked as the boss falls, nothing added again on the end screen`, atOnce.cleared.includes(wing) && atOnce.lifetime > 0 && end.lifetime === atOnce.lifetime && end.fines === atOnce.fines, JSON.stringify({ atOnce, end }));
     }
-    // A tip in play (boss room, or an ordinary one) stays in the strip above the room, where no monster or warning is drawn
+    // His opening line: clear of him, of the player (also when they stand at the bottom), the room counter, the hearts and the buttons
+    for (const [w, h] of [[667, 331], [844, 390], [1180, 820]]) for (const [wing, room, low] of [[21, 9], [21, 9, 1], [5, 7], [28, 9]]) {
+      await page.setViewportSize({ width: w, height: h }); await page.goto(URL0); await page.waitForFunction(() => window.__overdue);
+      const r = await page.evaluate(([wing, room, low]) => {
+        const o = window.__overdue; o.drive(true); o.startRun('story', wing); o.startWave(room); o.god(); if (low) o.player.y = o.H - 70;
+        for (let i = 0; i < 1500 && !o.game.boss; i++) o.stepN(1);
+        o.toast('The Quiet One hunts by sound. Stay quiet, and keep out of its reach.', 20000, true); o.render();
+        const c = document.querySelector('#game').getBoundingClientRect(), z = c.width / o.W, el = document.getElementById('bossLine'), tip = document.getElementById('toast'), q = el.getBoundingClientRect();
+        const hit = (x, y, hw, hh = hw) => q.left < x + hw && q.right > x - hw && q.top < y + hh && q.bottom > y - hh, at = (e, k) => hit(c.left + e.x * z, c.top + e.y * z, e.r * z * k);
+        const out = { shown: !el.hidden, tipWaits: tip.hidden, boss: at(o.game.boss, 1), player: at(o.player, 1), counter: hit(c.left + c.width / 2, c.top + 30 * z, 60, 24 * z), buttons: ['btnDash', 'btnShhh', 'btnPause'].filter((i) => { const b = document.getElementById(i).getBoundingClientRect(); return hit(b.x + b.width / 2, b.y + b.height / 2, b.width / 2); }), in: q.top >= 0 && q.bottom <= innerHeight };
+        o.stepN(330); return { ...out, gone: el.hidden, tipAfter: !tip.hidden };
+      }, [wing, room, low]);
+      record('bossclear', `${w}x${h} wing ${wing}${low ? ', player at the bottom' : ''}: the boss's line covers nobody, no counter and no button, then makes way for the tip`, r.shown && r.tipWaits && !r.boss && !r.player && !r.counter && !r.buttons.length && r.in && r.gone && r.tipAfter, JSON.stringify(r));
+    }
+    // A tip in play (boss room, or an ordinary one) is a strip at the bottom middle: the room counter, the hearts and the buttons stay free
     for (const [w, h, wing, room] of [[667, 331, 43, 9], [844, 390, 24, 2]]) {
       await page.setViewportSize({ width: w, height: h }); await page.goto(URL0); await page.waitForFunction(() => window.__overdue);
       const r = await page.evaluate(async ([wing, room]) => {
         const o = window.__overdue; o.startRun('story', wing); o.god(); o.startWave(room);
         o.toast('The Quiet One hunts by sound. Stay quiet, and keep out of its reach.', 20000, true);
-        const t = document.querySelector('#toast').getBoundingClientRect(), p = document.querySelector('#btnPause').getBoundingClientRect();
-        return { top: t.top, bottom: t.bottom, left: t.left, right: t.right, pause: [p.left, p.top], h: innerHeight };
+        const t = document.querySelector('#toast').getBoundingClientRect();
+        return { top: t.top, bottom: t.bottom, left: t.left, right: t.right, free: ['btnDash', 'btnShhh', 'btnPause'].every((i) => { const b = document.getElementById(i).getBoundingClientRect(); return t.right <= b.left || t.bottom <= b.top || t.top >= b.bottom; }), h: innerHeight };
       }, [wing, room]);
-      record('bossclear', `${w}x${h} wing ${wing} room ${room}: a tip sits in the top strip, clear of the floor and the pause button`, r.top >= 0 && r.bottom <= r.h * 0.13 && (r.right <= r.pause[0] || r.bottom <= r.pause[1]), JSON.stringify(r));
+      record('bossclear', `${w}x${h} wing ${wing} room ${room}: a tip sits at the bottom, clear of the counter, the hearts and the buttons`, r.top >= r.h * 0.7 && r.bottom <= r.h && r.free, JSON.stringify(r));
       // DASH fades while a monster is under it (its label does not), and is full again once the floor there is free
       const fade = await page.evaluate(() => {
         const o = window.__overdue, c = document.querySelector('canvas').getBoundingClientRect(), b = document.querySelector('#btnDash'), q = b.getBoundingClientRect(), z = c.width / o.W;
@@ -2580,11 +2604,14 @@ async function newPlayerFlow(name, opts) {
     await page.evaluate(() => { document.querySelector('[data-act=quit]') && 0; });
     await page.reload(); await page.waitForTimeout(600);
     await tap('#title [data-act=story]'); await page.waitForTimeout(300);
+    if (!(await page.$(HIT('start')))) await tap(HIT('b0'));   // fines are banked when the page closes, so this save has played: it gets the shelf first
     await page.waitForSelector(HIT('start')); await tap(HIT('start')); await page.waitForTimeout(400);
     record(area, 'the guided room never appears again', await page.evaluate(() => !__overdue.guide && __overdue.game.wave === 1 && __overdue.game.state === 'playing'));
     // ---- Skip: a brand-new save, tap Skip -> straight into the regular room 1
-    await page.evaluate(() => localStorage.clear()); await page.reload(); await page.waitForTimeout(600);
+    await page.evaluate(() => { __overdue.game.state = 'title'; localStorage.clear(); }); await page.reload();   // not mid-run: closing would bank into the cleared save
+    await page.waitForTimeout(600);
     await tap('#title [data-act=story]'); await page.waitForTimeout(300);
+    if (!(await page.$(HIT('start')))) await tap(HIT('b0'));   // fines are banked when the page closes, so this save has played: it gets the shelf first
     await page.waitForSelector(HIT('start')); await tap(HIT('start')); await page.waitForTimeout(500);
     await page.evaluate(() => __overdue.god());
     await tap('#btnGuideSkip'); await page.waitForTimeout(500);
@@ -2818,7 +2845,9 @@ async function basicsFlow() {
       await p.evaluate(() => { __overdue.player.hp = 1; __overdue.die(); });
       await p.waitForFunction(() => __overdue.game.state === 'gameover', null, { timeout: 20000 }).catch(() => {});
       await p.waitForTimeout(1300);
-      const shown = await p.evaluate(() => !document.getElementById('nudge').hidden);
+      const over = await p.evaluate(() => !document.getElementById('nudge').hidden || !document.getElementById('bagUnlock').hidden);   // no card ever covers an end screen
+      await p.evaluate(() => document.querySelector('#gameover [data-act=menu]').click()); await p.waitForFunction(() => __overdue.game.state === 'title');
+      const shown = !over && await p.evaluate(() => !document.getElementById('nudge').hidden);
       const tips = await p.evaluate(() => JSON.parse(localStorage.getItem('overdue.tips.v1') || '{}').seen || []);
       return { c, p, shown, tips };
     };
@@ -2826,13 +2855,14 @@ async function basicsFlow() {
     await shot(r.p, 'basics-nudge-card');
     const txt = await r.p.textContent('#nudge');
     const fit = await r.p.evaluate(() => { const b = document.querySelector('#nudge .nudge-card').getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight + 1 && b.left >= 0 && b.right <= innerWidth + 1; });
-    record(area, 'nudge: a 3+ minute first run shows the card once, with the Safari steps', r.shown && /Share/.test(txt) && /Add to Home Screen/.test(txt) && /Got it/.test(txt) && /Don.t show again/.test(txt) && r.tips.includes('a2hs'), r.tips.join(','));
+    record(area, 'nudge: after a 3+ minute first run the card shows on the title (not over the end screen), once, with the Safari steps', r.shown && /Share/.test(txt) && /Add to Home Screen/.test(txt) && /Got it/.test(txt) && /Don.t show again/.test(txt) && r.tips.includes('a2hs'), r.tips.join(','));
     record(area, 'nudge: card fits the phone screen', fit);
     await r.p.tap('#btnNudgeOk'); await r.p.waitForTimeout(150);
     record(area, 'nudge: Got it closes the card', await r.p.evaluate(() => document.getElementById('nudge').hidden));
     await r.p.evaluate(() => { __overdue.startRun('endless'); __overdue.game.playTime = 400; __overdue.player.hp = 1; __overdue.player.inv = 0; __overdue.die(); });
     await r.p.waitForFunction(() => __overdue.game.state === 'gameover', null, { timeout: 20000 }).catch(() => {});
     await r.p.waitForTimeout(1300);
+    await r.p.evaluate(() => document.querySelector('#gameover [data-act=menu]').click()); await r.p.waitForFunction(() => __overdue.game.state === 'title');
     record(area, 'nudge: never shown a second time', await r.p.evaluate(() => document.getElementById('nudge').hidden));
     await r.c.close();
     r = await nudgeRun(null, 40, 'short run', false);
@@ -2846,6 +2876,18 @@ async function basicsFlow() {
     record(area, 'nudge: never shown when display-mode is standalone', !r.shown && !r.tips.includes('a2hs')); await r.c.close();
     const cw = await steadyContext(phone); const wp = await cw.newPage(); await wp.goto(`http://localhost:${server.address().port}/?debug=1`); await wp.waitForSelector('body.ready');
     record(area, 'nudge: a cleared story wing triggers it (rule check)', await wp.evaluate(() => __overdue.maybeNudge(true, 5) === true)); await cw.close();
+    // The first win stays uncovered: "Book Bag unlocked" and the Home Screen card wait for the title, one per visit
+    const cf = await steadyContext(phone); const fp = await cf.newPage(); await fp.goto(`http://localhost:${server.address().port}/?debug=1`); await fp.waitForSelector('body.ready');
+    const cards = () => fp.evaluate(() => ['nudge', 'bagUnlock'].filter((i) => !document.getElementById(i).hidden).join());
+    const toTitle = async (won) => {
+      await fp.evaluate((won) => { const O = __overdue; O.startRun('story', 1); O.drive(false); if (!won) return O.die(); O.startWave(7); O.god(); O.game.wingCleared = true; O.killAll(); }, won);
+      await fp.waitForFunction(() => __overdue.game.state === 'gameover', null, { timeout: 20000 }); await fp.waitForTimeout(1800);   // fixed-wait ok: proves that no card arrives (it used to after 1.2 s)
+      const end = await cards(); if (won) await shot(fp, 'basics-first-win');
+      await fp.evaluate(() => document.querySelector('#gameover [data-act=menu]').click()); await fp.waitForTimeout(1900);   // fixed-wait ok: the Book Bag card comes 1.4 s after the title
+      return { end, title: await cards() };
+    };
+    const win = await toTitle(true), later = await toTitle(false);
+    record(area, 'first win: no card over the cleared screen; the title shows one card per visit', win.end === '' && win.title === 'nudge' && later.end === '' && later.title === 'bagUnlock', JSON.stringify({ win, later })); await cf.close();
   } catch (e) { record(area, 'basics flow completed', false, e.message.split('\n')[0]); }
   srv.close();
   return record.list;
