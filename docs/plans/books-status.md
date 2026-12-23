@@ -1,4 +1,4 @@
-# Books status (updated 23 Dec 2026, 12:33 SGT)
+# Books status (updated 23 Dec 2026, 12:30 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
@@ -58,6 +58,7 @@
 - **Stage 3, perk looks and gold hearts** (`claude/books-s3` c4f70b4, CI green, full QA passed). Tests 672/672 after merge, replay of 76 rooms identical.
 
 ## Notes for the next planner
+- **balance-1 final (029fd11), merged locally as 6cd3bd8, push when its CI is green** (736 tests; new replay baseline r-24, only wing 15 changed). Final numbers: Night Shift 96/89/72/68/45, Sunken 56/52/53/37/23, Horror 47/46/37/28/27, Western 41/43/33/30/21. Only Sunken 3 is off (53, target 40): level with chapter 2; accepted, more big monsters made it easier.
 - **Owner, 23 Dec 12:29: when the game is complete, start 2 independent reviewers and 1 designer, all on Opus, to critique it** (`docs/handoffs/books-critique.md`; fill in role and commit). Start them as soon as books-speed-2, balance-2, THE END and the last balance-1 numbers are merged and CI is green, BEFORE the ship question. Sort their findings into "before release" and "after 2.0"; give the owner both reviewers' scores side by side.
 - **Owner, 23 Dec 12:23:** the Trilogy's "THE END" hit effect is too big, halve it. With the speed session, own commit on `claude/books-fixes`; must be in before v2.0.0.
 - **The 17-page burst cap also changed books 5 to 7** (elites there threw 31 to 45 pages, their top damage source), so every older number for those books is out of date. Balance part 2 measures all 15 again (until 14:30; finales 120 games, loud table chapter 1 only). Vines now differ: closed floor quiet to Riot after 30 s 3.8 to 10.1% (chapter 1), 5.7 to 15.0% (chapter 4).
