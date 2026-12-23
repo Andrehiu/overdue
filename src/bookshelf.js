@@ -1,6 +1,7 @@
 // The story menus on screen: the bookshelf, the open book, the one-time 2.0 notice and the lost-chapter card on the end screen.
 // What they show comes from src/book-menu.js (pure); how they look from src/art/shelf.js (drawing only). screens.js decides
 // when each one appears and hands over what a tap may do, through initBookshelf().
+import { libraryOpen } from './library.js';
 import './book-art.js';
 import { SHELF_CSS, OPEN_S, layoutShelf, drawShelf, shelfHits, layoutBook, drawOpenBook, bookHits, layoutNotice, drawNotice, noticeHits, drawLostCard, mountHits, freeShelf } from './art/shelf.js';
 import { $, DEBUG, progress, saveProgress, setProgress, settings, sound, tester, touch } from './state.js';
@@ -64,6 +65,7 @@ function draw() {
     // Renovations and the Book Bag sit in the book's header row, left of the fines.
     const extra = $('#shelfExtra');
     extra.querySelector('.bag-btn').hidden = !bagUnlocked(progress);
+    extra.querySelector('.lib-btn').hidden = !libraryOpen(progress);
     extra.style.top = `${L.back.y}px`; extra.style.right = `${W - L.fines.x + 90}px`; extra.style.height = `${L.back.h}px`;
   }
   // The hit boxes only move when the screen or what it shows changes.

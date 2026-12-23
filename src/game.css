@@ -681,3 +681,23 @@ body.portrait .cards .card .look-loop { width: 100%; margin-left: 0; }
 #touchUI button.under:not(.held):not(.guide-hl)::before, #touchUI button.under:not(.held):not(.guide-hl) .ico { opacity: .5; }
 #touchUI button.under .lbl, #touchUI button.under .cd { text-shadow: 0 0 2px #000, 0 0 2px #000, 0 0 .25em #000, 0 1px 1px #000; }
 #touchUI button.under.cooling .lbl { opacity: 1; }
+
+/* The library (2.2): one wall of bays, the picked room under it. Fits 667x331 without scrolling. */
+#library { gap: .35em; }
+#library h2, #library .fine-balance { margin: 0; }
+.lib-wall { display: flex; justify-content: center; width: min(100%, 34em); }
+.lib-bay { display: grid; justify-items: center; gap: .1em; flex: 1; min-width: 0; padding: 0 0 .2em; border-radius: 0; border: 2px solid transparent; background: #120c10; }
+.lib-bay canvas { width: 100%; height: auto; max-height: 30vh; aspect-ratio: 150 / 124; object-fit: contain; }
+.lib-bay .lib-name { font-size: .8em; }
+.lib-bay small { color: var(--violet); letter-spacing: .08em; font-size: .72em; }
+.lib-bay.picked { border-color: var(--accent); }
+.lib-info { display: flex; align-items: center; gap: .8em; width: min(100%, 34em); text-align: left; }
+.lib-text { display: grid; gap: .05em; flex: 1; min-width: 0; }
+.lib-text strong { color: var(--ink); font-size: .85em; }
+.lib-text small, .lib-snacks small { color: var(--muted); font-size: .72em; }
+.lib-info .buy { white-space: nowrap; font-size: .8em; padding: .35em .7em; }
+.lib-info .buy.affordable { border-color: var(--accent); color: var(--accent); }
+.lib-snacks { display: flex; align-items: center; justify-content: center; gap: .4em; }
+.lib-snacks[hidden] { display: none; }
+.lib-snack { font-size: .75em; padding: .25em .6em; white-space: nowrap; }
+.lib-snack.picked { border-color: var(--accent); color: var(--accent); }

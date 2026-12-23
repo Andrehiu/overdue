@@ -1,5 +1,6 @@
 // OVERDUE! — Night Shift at the Meme Library
 // Engine: fixed-timestep loop, flow-field AI, dynamic lighting, procedural audio, roguelite perks.
+import { mapLine, stepsOf } from './library.js';
 import { chooseTarget, leadPoint } from './autoaim.js';
 import { bannerDuration } from './banner.js';
 import { W, H, CELL, COLS, ROWS, PORTRAIT, setGrid, gridForAspect, areaK, generateArena, isSolidPx, cellOf } from './arena.js';
@@ -23,7 +24,7 @@ import { bg, buildBackground, resetLights, render, statusSprite, aimStickShown, 
 
 import { splits, splitHp, SPLIT, STAMP, MAX_STAMPS, stampStep, inStamp, hardbackHit, HARDBACK, TETHER, tetherHit, tetherStep, unbind, tethered, puddleExpire, puddleSlow, PUDDLE } from './editions.js';
 import { tidePhase } from './tide.js';
-import { chapterFor, WINGS, roomsIn, bossRoom, eliteRoom, SURVIVE_SECONDS, difficulty, composeRoom, layoutSeed, roomShape, composeExtra } from './story.js';
+import { chapterFor, WINGS, roomsIn, bossRoom, eliteRoom, SURVIVE_SECONDS, difficulty, composeRoom, layoutSeed, roomShape, composeExtra, roomKind } from './story.js';
 import { placeName } from './book-menu.js';
 import { DOORS, soleDoor, doorOffer, applyDoor, doorReward, mysteryPrize, rarePick } from './doors.js';
 import { GUIDE_FLAG, shouldGuide, GUIDE_BEATS, badgeFlag, badgedCards } from './newplayer.js';
@@ -335,7 +336,7 @@ function startRun(mode = 'endless', wing = 1, opts = {}) {
   touch.aimed = false;
   game.seed = (Math.random() * 1e9) | 0;
   rng = new Rng(game.seed);
-  const bonus = runBonuses(progress);
+  const bonus = runBonuses(progress, mode);
   Object.assign(game, { wave: 0, score: 0, kills: 0, combo: 0, comboT: 0, bestCombo: 0, playTime: 0, owned: {}, renews: bonus.renews, banishes: bonus.banishes, banished: new Set(),
     freeze: 0, timeScale: 1, trauma: 0, flash: 0, boss: null, mode, wingN: mode === 'story' ? clamp(wing, 1, WINGS.length) : 1, diff: null,
     guide: null, fines: 0, cards: bonus.cards, banked: null, wingCleared: false, pageFound: null, door: null, bonusPicks: 0, bonusFrom: [], event: null, prevEvent: null, eventLog: [], pickIsBonus: false, afterBonus: false, rarePick: false, rareId: null, cursedOffer: null, healPick: false, headLeft: 0, headTotal: 0, noise: newNoise(), shushReady: false });
@@ -665,6 +666,7 @@ function nextRoom() {
 }
 
 // ---- Doors (story): choose the next room ----
+const MAP_KIND = { boss: 'the boss', elite: 'an elite room', normal: 'a normal room' };
 let currentDoors = [];
 function showDoors(offer) {
   game.state = 'doors';
@@ -677,6 +679,11 @@ function showDoors(offer) {
   cardsArmedAt = performance.now() + 550;
   box.classList.remove('dealing'); void box.offsetWidth; box.classList.add('dealing');
   $('#doorsTitle').textContent = `Room ${game.wave}/${roomsIn(game.wingN)} cleared — ${offer.length > 1 ? 'pick your next door' : 'the next door'}`;
+  // The Map Room (library): the doors behind the room being picked. Seeded like the offers, so it is what will be shown; only a
+  // Break Room can still turn into The Stacks (you are at full health by then).
+  const map = mapLine(stepsOf(progress, 'map'), doorOffer(game.seed, game.wingN, game.wave + 1, { fewRest: game.flags.tote }).map((x) => DOORS[x].name),
+    game.wave + 3 <= roomsIn(game.wingN) ? MAP_KIND[roomKind(game.wingN, game.wave + 3)] : '');
+  $('#doorMap').textContent = map; $('#doorMap').hidden = !map;
   offer.forEach((id, i) => {
     const d = DOORS[id];
     const b = document.createElement('button');

@@ -145,6 +145,7 @@
     <section id="doors" class="screen" hidden>
       <h2 id="doorsTitle">Pick your next door</h2>
       <p class="door-sub cap">choose your next room</p>
+      <p id="doorMap" class="door-map muted small" hidden></p>
       <div id="doorCards" class="doors"></div>
       <p class="muted small"><span class="no-touch">Press 1 or 2 — or click a door.</span></p>
     </section>
@@ -179,6 +180,7 @@
       <div id="shelfExtra" class="shelf-extra" hidden>
         <button data-act="bag" type="button" class="bag-btn" hidden>🎒 Bag</button>
         <button data-act="shop" type="button">🪙 Renovations</button>
+        <button data-act="library" type="button" class="lib-btn" hidden>🏛️ Library</button>
       </div>
       <p id="shelfTester" class="shelf-tester" hidden>TESTER: every chapter is open. Runs here don’t unlock or clear anything.</p>
     </section>
@@ -188,7 +190,16 @@
       <p class="muted small">Spend late fines on permanent upgrades. They apply to every run, story and endless. Fines come from coins, cleared rooms and bosses, and you keep them even when you lose.</p>
       <p class="fine-balance balance"></p>
       <ul id="shopList" class="shop-list"></ul>
-      <div class="menu row"><button data-act="bag" class="bag-btn" hidden>🎒 Book Bag</button><button data-act="shopback">Back</button></div>
+      <div class="menu row"><button data-act="bag" class="bag-btn" hidden>🎒 Book Bag</button><button data-act="library" class="lib-btn" hidden>🏛️ Library</button><button data-act="shopback">Back</button></div>
+    </section>
+
+    <section id="library" class="screen" hidden>
+      <h2>🏛️ The Library</h2>
+      <p class="fine-balance balance"></p>
+      <div id="libWall" class="lib-wall"></div>
+      <div id="libInfo" class="lib-info"></div>
+      <div id="libSnacks" class="lib-snacks" hidden></div>
+      <div class="menu row"><button data-act="libback">Back</button></div>
     </section>
 
     <section id="bag" class="screen" hidden>

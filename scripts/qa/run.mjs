@@ -1965,6 +1965,37 @@ async function looksFlow() {   // v1.34.0: the 12 build looks at levels 1-3 (pic
   record('looks', 'gold-heart tip: none at 5 max hearts, shown at 6, only once per save', tip.five === 0 && tip.six === 1 && tip.again === 1 && tip.errors.length === 0, JSON.stringify(tip));
   return record.list;
 }
+async function libraryFlow() {   // 2.2: the library (rules in test/library.test.js): fits a small phone, restores a step, the Map Room's line
+  const record = recorder(); const area = 'library';
+  const ctx = await browser.newContext({ ...devices['iPhone 13 landscape'], viewport: { width: 667, height: 331 } });
+  const page = await ctx.newPage(), errs = [];
+  page.on('pageerror', (e) => errs.push(e.message));
+  try {
+    await page.goto(URL0); await page.waitForFunction(() => window.__overdue);
+    await page.evaluate(() => {
+      localStorage.setItem('overdue.progress.v1', JSON.stringify({ v: 1, fines: 30000, lifetime: 30000, cleared: Array.from({ length: 23 }, (_, i) => i + 1), books: { v: 1, opened: 1, pages: [], librarians: ['cat'], notice: true } }));
+      localStorage.setItem('overdue.tips.v1', JSON.stringify({ seen: ['bag-unlock'] }));
+    });
+    await page.reload(); await page.waitForFunction(() => window.__overdue);
+    await page.tap('#title [data-act=shop]'); await page.tap('#shop .lib-btn');
+    const fits = () => page.evaluate(() => { const s = document.querySelector('#library'); return s.scrollHeight <= s.clientHeight && [...s.querySelectorAll('button')].every((b) => { if (!b.offsetParent) return true; const r = b.getBoundingClientRect(); return r.top >= 0 && r.left >= 0 && r.bottom <= innerHeight && r.right <= innerWidth; }); });
+    const fit = [];
+    for (const id of ['cafe', 'map', 'gallery']) {
+      await page.tap(`#libWall [data-room=${id}]`);
+      for (let i = 0; i < 3; i++) await page.tap('#libRestore');
+      fit.push(await fits());
+      await shot(page, `library-${id}`);
+    }
+    const lib = await page.evaluate(() => __overdue.progress.library);
+    record(area, '667x331: every room fits with no scrolling, and three steps restore each', fit.every(Boolean) && lib.cafe === 3 && lib.map === 3 && lib.gallery === 3, JSON.stringify({ fit, lib }));
+    await page.tap('#libWall [data-room=cafe]'); await page.tap('#libSnacks [data-snack=biscuit]');
+    const got = await page.evaluate(() => { const O = __overdue; O.startRun('endless'); const e = O.game.banishes; O.startRun('story', 1); const s = O.game.banishes; O.startWave(1); O.showDoors(['rare', 'rest']); return { extra: s - e, line: document.querySelector('#doorMap').textContent }; });
+    record(area, 'the chosen snack counts in a story run only, and the door screen shows the Map Room line', got.extra === 1 && /Past the next room: .+ or .+ · then /.test(got.line), JSON.stringify(got));
+    record(area, 'no page errors', !errs.length, errs.join('; '));
+  } catch (e) { record(area, 'library flow completed', false, e.message.split('\n')[0]); }
+  await ctx.close();
+  return record.list;
+}
 async function bossClearFlow() {   // the chapter is saved when its boss falls, and counted once (scripts/qa/boss-clear.mjs)
   const record = recorder();
   const ctx = await browser.newContext(devices['iPhone 13 landscape']), page = await ctx.newPage(), errs = [];
@@ -2690,6 +2721,7 @@ async function basicsFlow() {
   if (want('menus') || want('notice')) tasks.push(() => noticeFlow());
   if (want('lookfeel')) tasks.push(() => lookFeelFlow());
   if (want('readability')) tasks.push(() => readabilityFlow());
+  if (want('library')) tasks.push(() => libraryFlow());
   if (want('atmosphere')) tasks.push(() => atmosphereFlow());
   if (want('dressing')) tasks.push(() => dressingFlow());
   if (want('looks')) tasks.push(() => looksFlow());

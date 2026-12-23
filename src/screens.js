@@ -1,6 +1,8 @@
 // DOM screens: menus, settings, Renovations shop, story menus, backup codes, leaderboard, game over.
 // Split out of main.js in v1.24.1 with no behaviour change. Game actions it needs (start a run, resume ...) come in through
 // `hooks` (state.js), which main.js fills at boot, so this file never imports main.js.
+import { libraryOpen } from './library.js';
+import { renderLibrary } from './library-screen.js';
 import { forfeit } from './noise.js';
 import { $, contentRect, vh, tips, markTip, game, sound, progress, saveProgress, tipSeen, tester, stats, rl, saveTips, keys, DEBUG, settings, saveJSON, SETTINGS_KEY, freeQueue, makePlayer, backend, isStory, loadJSON, wingDef, touch, hooks, setProgress, setTips, setPlayer } from './state.js';
 import { unlockedMenus, MENUS, newUnlocks, UNLOCK_FLAG, unlockToast, whatsNewAction, hasPlayed, whatsNewFlag, badgeFlag } from './newplayer.js';
@@ -16,7 +18,7 @@ import { initBookshelf, prepareStory, syncShelf, maybeNotice, hideNotice, showLo
 import { buildRecord, normalizeRuns, RUN_KEY, pushRun, encodeStats } from './runlog.js';
 import { BACKUP_KEYS, encodeBackup, decodeBackup, describeBackup } from './backup.js';
 
-const SCREENS = ['title', 'howto', 'settings', 'leaderboard', 'upgrade', 'doors', 'pause', 'gameover', 'codex', 'story', 'shop', 'bag', 'backup'];
+const SCREENS = ['title', 'howto', 'settings', 'leaderboard', 'upgrade', 'doors', 'pause', 'gameover', 'codex', 'story', 'shop', 'bag', 'library', 'backup'];
 let settingsReturn = 'title', shopReturn = 'title', currentScreen = 'title';
 export function showScreen(id) {
   if (id) hooks.releaseTouches();   // a menu opened: any finger still on the stick is no longer steering
@@ -114,6 +116,7 @@ export function renderFineBadges() {
 function renderShop() {
   renderFineBadges();
   for (const b of document.querySelectorAll('#shop .bag-btn')) b.hidden = !bagUnlocked(progress);
+  for (const b of document.querySelectorAll('#shop .lib-btn')) b.hidden = !libraryOpen(progress);
   const list = $('#shopList');
   list.textContent = '';
   for (const r of RENOVATIONS) {
@@ -145,7 +148,7 @@ function renderShop() {
 }
 
 // ---- Book Bag (v1.18.0): buy kits and straps, and pack them (screen #bag, row #bagRow) ----
-let bagReturn = 'shop';
+let bagReturn = 'shop', libReturn = 'story';
 function kitRow(opts) {
   const li = document.createElement('li');
   li.className = 'reno' + (opts.owned ? ' owned' : '');
@@ -467,6 +470,8 @@ export function initScreens() {
     else if (act === 'bag') { bagReturn = currentScreen === 'story' ? 'story' : 'shop'; renderBag(); showScreen('bag'); }
     else if (act === 'bagback') { if (bagReturn === 'shop') renderShop(); showScreen(bagReturn); }
     else if (act === 'shopback') showScreen(shopReturn);
+    else if (act === 'library') { libReturn = currentScreen || 'story'; renderLibrary(toast); showScreen('library'); }
+    else if (act === 'libback') { if (libReturn === 'shop') renderShop(); showScreen(libReturn); }
     else if (act === 'fullscreen') toggleFullscreen();
     else if (act === 'howto') showScreen('howto');
     else if (act === 'codex') { hooks.renderCodex(); showScreen('codex'); }

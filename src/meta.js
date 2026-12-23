@@ -7,6 +7,7 @@
 // Saved under its own key (PROGRESS_KEY) so no existing save is touched.
 import { roomsIn, WINGS, firstClearBonus } from './story.js';
 import { normalizeBooks, afterClear, openWings } from './book-progress.js';
+import { normalizeLibrary, snackOf } from './library.js';
 import { KITS, kitById, cleanBag, slotsFor, STRAP_COSTS, MAX_STRAPS } from './kits.js';
 
 export const PROGRESS_KEY = 'overdue.progress.v1';
@@ -58,7 +59,9 @@ export function normalizeProgress(raw) {
   const bag = cleanBag(p.bag, kits, straps);
   // Books (additive, v1.33.0): what the old rules had open is kept for good, and unlocking is by books (src/book-progress.js).
   // It is taken from `raw`, so anything that rewrites progress must spread the whole object.
-  return { v: 1, fines: int(p.fines, 0, 1e9), lifetime: int(p.lifetime, 0, 1e9), unlocked, best, cleared, reno, kits, straps, bag, books: normalizeBooks(raw) };
+  // The library (2.2, additive and optional): there only once something has been restored.
+  const library = normalizeLibrary(p);
+  return { v: 1, fines: int(p.fines, 0, 1e9), lifetime: int(p.lifetime, 0, 1e9), unlocked, best, cleared, reno, kits, straps, bag, books: normalizeBooks(raw), ...(library ? { library } : {}) };
 }
 
 export const level = (progress, id) => progress.reno[id] || 0;
@@ -111,15 +114,16 @@ export function applyRenovations(stats, progress) {
   return stats;
 }
 
-/** Run-setup bonuses that aren't stats. */
-export function runBonuses(progress) {
+/** Run-setup bonuses that aren't stats. The Café's snack is for story runs only: endless stays as it was. */
+export function runBonuses(progress, mode) {
+  const snack = mode === 'story' ? snackOf(progress)?.id : null;
   return {
     cards: 3 + level(progress, 'catalogue'),
     startPerks: level(progress, 'headstart'),
-    banishes: 1 + level(progress, 'librarycard'),
-    renews: level(progress, 'renewals'),
+    banishes: 1 + level(progress, 'librarycard') + (snack === 'biscuit' ? 1 : 0),
+    renews: level(progress, 'renewals') + (snack === 'tea' ? 1 : 0),
     revives: level(progress, 'secondwind'),
-    fineMult: 1 + 0.2 * level(progress, 'collector'),
+    fineMult: (1 + 0.2 * level(progress, 'collector')) * (snack === 'toast' ? 1.1 : 1),
   };
 }
 
@@ -138,7 +142,7 @@ export const unlockEverything = (progress) => ({ ...progress, unlocked: WINGS.le
  */
 export function recordRun(progress, run) {
   let p = { ...progress, best: { ...progress.best }, cleared: [...progress.cleared] };
-  let banked = Math.max(0, Math.round((run.fines || 0) * runBonuses(progress).fineMult));
+  let banked = Math.max(0, Math.round((run.fines || 0) * runBonuses(progress, run.mode).fineMult));
   let firstClear = false, unlockedWing = null;
   if (run.mode === 'story' && run.wing >= 1 && run.wing <= WINGS.length) {
     p.best[run.wing] = Math.max(p.best[run.wing] || 0, Math.min(roomsIn(run.wing), run.room || 0));
