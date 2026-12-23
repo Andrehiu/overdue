@@ -23,9 +23,10 @@ import { captureScenes, contrastReading, ringReading, SCENES } from './readabili
 import { captureAtmosphere, motionReading } from './atmosphere.mjs';
 import { captureCast } from './cast.mjs';
 import { captureDressing, captureHud, hudSafeArea } from './dressing.mjs';
-import { captureLooks, goldTip } from './looks.mjs';
-import { bossClear } from './boss-clear.mjs';
+import { captureLooks, goldTip, PICTURES } from './looks.mjs';
+import { bossClear, lateArrivals } from './boss-clear.mjs';
 import { captureMoments } from './moments.mjs';
+import { duelTip } from './duel-tip.mjs';
 import { BOSS_CASES, FRAME_MS, measureBossCase } from './bossload.mjs';
 
 const ROOT = resolve(new URL('../..', import.meta.url).pathname);
@@ -900,6 +901,17 @@ async function menusFlow(name, opts) {
       if (n === 5) await shot(page, `${name}-perks-5-cards`);
       record(area, `${n}-card hand: one row, no scroll, build strip visible`, r.n === n && r.rows === 1 && r.scroll <= 1 && r.inX && r.strip, JSON.stringify(r));
     }
+    // Every combo card, with its picture, in a 3- and a 4-card hand: nothing scrolls, the picture is whole and at least 44 px high (dealt hands only show a combo by luck)
+    const comboBad = await page.evaluate(async () => {
+      const O = __overdue, scr = document.getElementById('upgrade'), bad = [], frame = () => new Promise((f) => requestAnimationFrame(f));
+      for (const c of ['cyoa', 'unreliable', 'collapsing', 'annotated', 'crossfire', 'conductive', 'inkbombs', 'feedback', 'inkypaws', 'irony']) for (const rest of [['trilogy', 'dewey'], ['trilogy', 'dewey', 'plottwist']]) {
+        O.showCards([c, ...rest]); for (let i = 0; i < 3; i++) await frame();
+        const pic = document.querySelector('#cards .card.combo canvas')?.offsetHeight || 0, over = scr.scrollHeight - scr.clientHeight;
+        if (over > 1 || pic < 44) bad.push(`${c} in ${rest.length + 1}: scroll ${over}, picture ${pic}`);
+      }
+      return bad;
+    });
+    record(area, 'combo cards with their picture: 3- and 4-card hands fit without scrolling, picture ≥ 44 px', !comboBad.length, comboBad.join('; '));
     // v1.12.1: no toast may sit on the game-over headings
     await page.evaluate(() => { __overdue.game.cards = 3; __overdue.drive(false); __overdue.die(); });
     await page.waitForFunction(() => __overdue.game.state === 'gameover', null, { timeout: 20000 }).catch(() => {});
@@ -1852,6 +1864,9 @@ async function wingsFlow(name, opts) {
     const [moving, stillPx] = [await drift(true), await drift(false)];
     record(area, `${name}/${tag}: reduced motion, the rising water holds still (ripples and arrows move only with motion on)`, moving >= 5 && stillPx === 0, `motion on ${moving} px, off ${stillPx} px changed`);
     await page.evaluate(() => __overdue.setSetting('motion', true));
+    // ---- The Western's duel: a tip stays off the bell and the hand
+    const tipAt = await duelTip(page, 24, 3);
+    record(area, `${name}/${tag}: a tip during a duel covers neither the bell nor the hand`, tipAt.bell.state === 'toll' && !tipAt.bell.bell && tipAt.hand.hand === false, JSON.stringify(tipAt));
     // ---- Old Inkmaw: out of reach under water, stranded when the water drops, hit harder then, gone only after he melts
     await begin(18, 9, light);
     const ink = await page.evaluate(() => {
@@ -1919,7 +1934,7 @@ async function looksFlow() {   // v1.34.0: the 12 build looks at levels 1-3 (pic
   const record = recorder();
   const url = URL0.replace('?debug=1', ''), phone = devices['iPhone 13 landscape'];
   const cap = await captureLooks(browser, phone, url, join(OUT, 'looks'));
-  record('looks', 'each of the 12 build looks leads at levels 1, 2 and 3, 36 pictures in qa-report/looks/, no page errors', cap.shots.length === 36 && cap.wrong.length === 0 && cap.errors.length === 0, [...cap.wrong, ...cap.errors].slice(0, 3).join('; ') || `${cap.shots.length} shots`);
+  record('looks', 'each of the 12 build looks leads at levels 1, 2 and 3, each of the 10 combos from the moment it is taken, two pairs carry an accent; pictures in qa-report/looks/, no page errors', cap.shots.length === PICTURES && cap.wrong.length === 0 && cap.errors.length === 0, [...cap.wrong, ...cap.errors].slice(0, 3).join('; ') || `${cap.shots.length} shots`);
   const tip = await goldTip(browser, phone, url);
   record('looks', 'gold-heart tip: none at 5 max hearts, shown at 6, only once per save', tip.five === 0 && tip.six === 1 && tip.again === 1 && tip.errors.length === 0, JSON.stringify(tip));
   return record.list;
@@ -1946,10 +1961,22 @@ async function bossClearFlow() {   // the chapter is saved when its boss falls, 
         return { top: t.top, bottom: t.bottom, left: t.left, right: t.right, pause: [p.left, p.top], h: innerHeight };
       }, [wing, room]);
       record('bossclear', `${w}x${h} wing ${wing} room ${room}: a tip sits in the top strip, clear of the floor and the pause button`, r.top >= 0 && r.bottom <= r.h * 0.13 && (r.right <= r.pause[0] || r.bottom <= r.pause[1]), JSON.stringify(r));
+      // DASH fades while a monster is under it (its label does not), and is full again once the floor there is free
+      const fade = await page.evaluate(() => {
+        const o = window.__overdue, c = document.querySelector('canvas').getBoundingClientRect(), b = document.querySelector('#btnDash'), q = b.getBoundingClientRect(), z = c.width / o.W;
+        const look = () => { o.render(); return [b.classList.contains('under'), getComputedStyle(b.querySelector('.lbl')).opacity]; };
+        o.enemies.splice(0); o.hazards.length = 0;
+        const x = (q.x + q.width / 2 - c.x) / z, y = (q.y + q.height / 2 - c.y) / z, e = o.makeEnemy('golem', x, y); e.x = x; e.y = y;
+        const over = look(); o.enemies.splice(0); return { over, free: look() };
+      });
+      record('bossclear', `${w}x${h}: DASH fades while a monster is under it, the label stays`, fade.over[0] === true && fade.over[1] === '1' && fade.free[0] === false, JSON.stringify(fade));
       await page.screenshot({ path: join(OUT, `boss-tip-${w}.png`) });
     }
     const left = await page.evaluate(() => { const o = window.__overdue; o.startRun('story', 19); o.startWave(2); o.stepN(2); const in19 = !!o.quietRoom; o.startRun('story', 1); o.stepN(2); return { in19, after: !!o.quietRoom }; });
     record('bossclear', 'The Quiet One\'s room is gone once you leave The Horror', left.in19 && !left.after, JSON.stringify(left));
+    await page.goto(URL0); await page.waitForFunction(() => window.__overdue);
+    const late = await lateArrivals(page);
+    record('bossclear', 'The Ghostwriter falls with monsters still on their way: the ending comes by itself within 11 game seconds', late.fell && late.shown && late.wait < 11 && !late.left.length, JSON.stringify(late));
     record('bossclear', 'no page errors', !errs.length, errs.join('; ').slice(0, 200));
   } catch (e) { record('bossclear', 'boss clear flow completed', false, e.message.split('\n')[0]); }
   await ctx.close();
@@ -1960,12 +1987,9 @@ async function momentsFlow(name, device) {   // slow look moments: card loops, t
   const r = await captureMoments(browser, device, URL0.replace('?debug=1', ''), join(OUT, 'moments'), name);
   const bad = (list, ok) => list.filter((c) => !ok(c)).map((c) => c.perk);
   const c = r.cards?.list || [], st = r.still?.list || [];
-  record(area, 'each of the 12 card loops draws and moves, covers no text, and the cards still fit', c.length === 12 && !bad(c, (x) => x.drawn && x.moved && x.clear && x.fits).length, `failed: ${c.flatMap((x) => { const no = ['drawn', 'moved', 'clear', 'fits'].filter((k) => !x[k]); return no.length ? [`${x.perk} (not ${no.join(', ')}; ${x.wide ? 'wide' : 'small'})`] : []; }).join(' ') || 'none'}${r.errors.length ? ` · ${r.errors[0]}` : ''} · wide windows on ${c.filter((x) => x.wide).length}/12 of the cards dealt (the rest have under 44 px free) · a frame of the loops: mean ${r.cards?.cost.mean.toFixed(2)} ms, worst ${r.cards?.cost.max.toFixed(1)} ms`);
-  record(area, 'the screen holds the cards, Banish and the owned perks with the row grown', !r.overflow?.length, (r.overflow || []).slice(0, 2).join(' | '));
-  // the hands are fixed (moments.mjs), so the result repeats: these 13 of the 36 perk@level cards have too much text for the wide window at 844x390; any other card turning narrow fails
-  const mayBeNarrow = ['bookmark@1', 'spinebreaker@1', 'dewey@1', 'lastchapter@1', 'leakypen@2', 'bookmark@2', 'dewey@2', 'librarycat@2', 'lastchapter@2', 'bookmark@3', 'spinebreaker@3', 'dewey@3', 'lastchapter@3'];
-  const newlyNarrow = (r.wide?.narrow || []).filter((card) => !mayBeNarrow.includes(card));
-  record(area, 'a tall enough screen gives every card the wide loop except the 13 listed ones', device.viewport.height < 370 || (r.wide?.of === 36 && !newlyNarrow.length), `${r.wide?.of} cards, ${r.wide?.narrow?.length} narrow${newlyNarrow.length ? `, not on the list: ${newlyNarrow.join(' ')}` : ''}`);
+  record(area, 'each of the 12 card loops draws and moves, covers no text, and the cards still fit', c.length === 12 && !bad(c, (x) => x.drawn && x.moved && x.clear && x.fits).length, `failed: ${c.flatMap((x) => { const no = ['drawn', 'moved', 'clear', 'fits'].filter((k) => !x[k]); return no.length ? [`${x.perk} (not ${no.join(', ')}; ${x.tall} px)`] : []; }).join(' ') || 'none'}${r.errors.length ? ` · ${r.errors[0]}` : ''} · full pictures on ${c.filter((x) => x.wide).length}/12 of the cards dealt · a frame of the loops: mean ${r.cards?.cost.mean.toFixed(2)} ms, worst ${r.cards?.cost.max.toFixed(1)} ms`);
+  record(area, 'the screen holds the cards, Banish and the owned perks with their pictures', !r.overflow?.length, (r.overflow || []).slice(0, 2).join(' | '));
+  record(area, 'all 36 perk-and-level cards show the picture across the card, at least 44 px high', r.wide?.of === 36 && !r.wide.narrow.length, `${r.wide?.of} cards, not: ${(r.wide?.narrow || []).join(' ') || 'none'}`);
   record(area, 'reduced motion: every card shows one still picture', st.length === 12 && st.every((x) => x.drawn && !x.moved), bad(st, (x) => x.drawn && !x.moved).join(' '));
   record(area, '3/3: nothing moves for the moment, then the room starts', r.moment?.held != null && r.moment.held < 0.05 && r.moment.later > 0.4, JSON.stringify(r.moment));
   record(area, '3/3: a tap skips it', r.skip?.then > 0.2, JSON.stringify(r.skip));

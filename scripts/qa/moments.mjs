@@ -53,10 +53,11 @@ export async function captureMoments(browser, device, url, dir, name) {
         await frames();
         await page.waitForFunction(() => [...document.querySelectorAll('#cards .card')].slice(0, 3).every((c) => { const q = c.querySelector('canvas'); return q && q.getContext('2d').getImageData(0, 0, q.width, q.height).data.some((v, k) => k % 4 === 3 && v > 0); }), null, { timeout: LOOP }).catch(() => {});   // not drawn: read() says so
         const read = () => page.evaluate(() => [...document.querySelectorAll('#cards .card')].slice(0, 3).map((c) => {
-          const q = c.querySelector('canvas'), box = q?.getBoundingClientRect(), card = c.getBoundingClientRect(), wide = !!q?.dataset.wide;
-          // the wide window covers no text and stays inside the card; the small fallback stays above the card's name
-          const text = [...c.querySelectorAll('strong, .kw, .why, .gain, .hint, .lvl')].filter((e) => e.offsetHeight && e.textContent).map((e) => e.getBoundingClientRect());
-          const clear = !!box && (wide ? box.height >= 43 && box.bottom <= card.bottom && text.every((t) => box.bottom <= t.top + 1 || box.top >= t.bottom - 1) : box.bottom <= c.querySelector('strong').getBoundingClientRect().top + 1);
+          const q = c.querySelector('canvas'), box = q?.getBoundingClientRect(), card = c.getBoundingClientRect();
+          // the picture: at least 44 px high, across the card, inside it, over no text, and the icon still shown
+          const text = [...c.querySelectorAll('.icon, strong, .kw, .why, .gain, .hint, .lvl')].filter((e) => e.offsetHeight && e.textContent).map((e) => e.getBoundingClientRect());
+          const wide = !!box && box.height >= 43.5 && box.width >= card.width * 0.85 && getComputedStyle(c.querySelector('.icon')).visibility === 'visible';
+          const clear = wide && box.bottom <= card.bottom && text.every((t) => box.bottom <= t.top + 1 || box.top >= t.bottom - 1);
           return { perk: c.dataset.perk, drawn: !!q && q.getContext('2d').getImageData(0, 0, q.width, q.height).data.some((v, k) => k % 4 === 3 && v > 0), clear, wide, tall: Math.round(box?.height || 0), fits: card.right <= innerWidth && card.bottom <= innerHeight, pic: q?.toDataURL() };
         }));
         const a = await read();
@@ -85,7 +86,7 @@ export async function captureMoments(browser, device, url, dir, name) {
         await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
         const hand = await page.evaluate(() => {
           const up = document.querySelector('#upgrade'), fits = [...up.querySelectorAll('.card, .banish, #buildStrip')].every((e) => { const b = e.getBoundingClientRect(); return !b.height || (b.top >= 0 && b.bottom <= innerHeight + 0.5); });
-          return { fits: fits && up.scrollHeight <= up.clientHeight, cards: [...up.querySelectorAll('#cards .card')].map((c) => ({ perk: c.dataset.perk, wide: !!c.querySelector('canvas')?.dataset.wide })) };
+          return { fits: fits && up.scrollHeight <= up.clientHeight, cards: [...up.querySelectorAll('#cards .card')].map((c) => ({ perk: c.dataset.perk, wide: (() => { const b = c.querySelector('canvas')?.getBoundingClientRect(); return !!b && b.height >= 43.5 && b.width >= c.getBoundingClientRect().width * 0.85; })() })) };
         });
         if (!hand.fits) out.overflow.push(hand.cards.map((c) => c.perk).join(' '));
         for (const c of hand.cards) seen.set(`${c.perk}@${level}`, c.wide);

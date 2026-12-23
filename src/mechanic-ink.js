@@ -15,6 +15,7 @@ import { makeEnemy } from './enemies.js';
 import { shootHazard, setHazPat } from './hazards.js';
 import { burst, shake } from './effects.js';
 import { sim } from './sim.js';
+import { stepStoryEnd } from './story-end.js';
 import { resetFlow, seek } from './nav.js';
 import { pageSpot } from './torn-pages-live.js';
 import * as lib from './librarian-live.js';
@@ -139,7 +140,7 @@ export function act(events, e) {
     if (v.type === 'hit') sim.hurtPlayer(v.x, v.y, v.by, !!e?.elite);
     else if (v.type === 'warn') sound.play('spawn');
     else if (v.type === 'pages') { rulePages(v.list, `page:${v.by}`, v.by === 'draft' ? 'scrawl' : v.list[0]?.ch ? 'glyph' : null); sound.play('shoot'); }
-    else if (v.type === 'erase') applyInk(erase(R.ink, v.shape, refreshInkEnv()));
+    else if (v.type === 'erase') { if (R?.live) applyInk(erase(R.ink, v.shape, refreshInkEnv(), v.stay)); }
     else if (v.type === 'word') sound.play('ring');
     else if (v.type === 'broken') sound.play('ping', 0.8);
     else if (v.type === 'thud') { shake(0.15); burst(v.x, v.y, 8, ['#fff3d6', '#1d1626'], 110, 0.4); }
@@ -248,8 +249,8 @@ export function startEnding(fig) {
 function stepEnding(dt) {
   const end = R.ending;
   game.bannerT = 0;   // no banner over his last scene (the chapter's own comes after)
-  end.t += dt; player.inv = Math.max(player.inv, 0.5);
-  if (end.t >= ENDING.dur) end.done = true;
+  player.inv = Math.max(player.inv, 0.5);
+  stepStoryEnd(end, dt, ENDING.dur, { lists: [R.born, enemies, spawnQueue, telegraphs, hazards], event: game.event });
   if (end.done) { end.off?.(); end.off = null; }
 }
 function drawEnding(ctx) {
@@ -271,8 +272,8 @@ function drawEnding(ctx) {
 }
 
 function stepRoom(dt) {
+  if (R.ending) stepEnding(dt);   // before `live`: his scene always runs out
   if (!R.live) return;
-  if (R.ending) stepEnding(dt);
   for (const e of enemies) if (!e.fig && (FIT[e.type] || e.type === 'typo')) { adopt(e); if (e.type === 'typo' || e.type === 'draft') dress(e); }
   hatch();
   R.threw = null;
@@ -360,6 +361,7 @@ addMechanic('ink', {
   drawLit,
   drawAbove(ctx) { if (R?.live) drawEnding(ctx); },
   canFinish: () => !R?.ending || R.ending.done,
+  holdSpawns: () => !!R?.ending,
   drawHud(ctx, left = 8, top = 78) { if (R?.live) ART.drawEraserNoise(ctx, left, top, R.ink.level, artEnv()); },
   paintFloor(g) { ART.paintFloor(g, W, H, (roomSeed('floor') % 97) + 1); },
   paintShelf(g, s) { ART.paintShelf(g, s.x, s.y, s.w, s.h, (((s.x * 7 + s.y * 13) / 30) | 0) % 89 + 1); },

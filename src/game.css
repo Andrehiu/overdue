@@ -165,6 +165,13 @@ body.portrait .card .kind { flex-basis: 100%; order: -1; }
 #touchUI button.cooling { filter: grayscale(.85) brightness(.75); box-shadow: none; }
 #touchUI button.cooling .lbl { font-size: .7em; opacity: .8; }
 #touchUI #btnShhh.cooling.tolling .lbl { font-size: 1em; opacity: 1; }   /* The Western's bell: "BANK NOW" points here */
+/* A combo card's picture takes the icon's place, so the card is no taller than a normal one; the COMBO tag goes too (the last line says it).
+   The stamp hangs over the edge, off the picture. All of it needs the picture to sit straight in the card. */
+.cards .card.combo > .look-loop { order: -1; margin: 0 0 0 -1.8em; }
+@media (max-height: 420px) { .cards .card.combo > .look-loop { height: 44px; } }
+.cards .card.combo > .look-loop + .lvl { margin-top: auto; }
+.cards .card.combo:has(> .look-loop) > :is(.icon, .kw) { display: none; }
+.cards .card.combo:has(> .look-loop) > .stamp { top: -.6em; background: #f0e6c8; }
 #touchUI button.pop { animation: ready-pop .35s ease-out; }
 @keyframes ready-pop { 0% { transform: scale(1); } 40% { transform: scale(1.18); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { #touchUI button.pop { animation: none; } }
@@ -571,7 +578,7 @@ body.guiding #touchUI #btnGuideSkip { display: block; }
 .cap.inl { white-space: nowrap; }
 #toast.low { top: auto; bottom: 4.2em; max-width: 60%; text-align: center; }
 #toast.foot { top: auto; bottom: .5em; }
-#toast.strip { top: calc(var(--sa-t) + .1em); width: max-content; max-width: 50%; font-size: .8em; line-height: 1.15; padding: .2em .9em; border-radius: .9em; text-align: center; }
+#toast.strip { top: calc(var(--sa-t) + .1em); width: max-content; max-width: 62%; font-size: .8em; line-height: 1.15; padding: .2em .9em; border-radius: .9em; text-align: center; }
 #touchUI button.guide-hl { outline: .25em solid #ffd54a; outline-offset: .1em; }
 
 /* Backup screen (v1.13.1) */
@@ -653,3 +660,24 @@ body.guiding #touchUI #btnGuideSkip { display: block; }
 .story-row > button { flex: 1; }
 .go-lost { display: block; width: min(100%, 20em); height: 5em; margin: .3em auto 0; }
 .go-lost[hidden] { display: none; }
+
+/* The look picture: a row of its own, across the card (from before the red margin), never under 44 px. */
+.cards .card .look-loop { display: block; flex: none; width: calc(100% + 1.8em); margin: auto 0 0 -1.8em; height: clamp(44px, 14vh, 52px); border-radius: 8px; background: #241a38; pointer-events: none; }
+.cards .card .look-loop + .lvl { margin-top: 0; }
+body.portrait .cards .card .look-loop { width: 100%; margin-left: 0; }
+/* Phones on their side: the card gives up air, and a long goal line stops at two lines, so the picture has its row. */
+@media (max-height: 420px) {
+  body:not(.portrait) .cards .card { min-height: 0; padding: .6em .8em .4em 2.3em; gap: .25em; }
+  body:not(.portrait) .cards .card .icon { font-size: 1.6em; }
+  body:not(.portrait) .cards .card .hint { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; flex: none; padding-bottom: 0; border-bottom: .3em solid transparent; line-height: 1.3; clip-path: inset(0 0 .3em 0 round 3px); }   /* no bottom padding and a set line height: a third line would peek into it */
+  body:not(.portrait) .cards .card .hint:empty { display: none; }
+}
+/* A tip during a duel, or one too long for one line: bottom middle, above a boss's bar, off the bell, the hand and the chapter name. */
+#toast.strip.duel, #toast.strip.tall, #toast.low.duel { top: auto; bottom: calc(var(--sa-b, 0px) + 44px); max-width: 44%; }
+/* Something is under a button (src/btnfade.js): ring, fill and icon fade to half; the label keeps its strength and gets a dark edge. */
+#btnDash::before, #btnShhh::before, #btnDash .ico, #btnShhh .ico { transition: opacity .15s; }
+#touchUI #btnDash, #touchUI #btnShhh { transition: filter .2s, opacity .2s, box-shadow .15s, border-color .15s, background-color .15s; }
+#touchUI button.under:not(.held):not(.guide-hl) { background-color: rgba(0,0,0,0); border-color: color-mix(in srgb, var(--c) 50%, transparent); box-shadow: none; }
+#touchUI button.under:not(.held):not(.guide-hl)::before, #touchUI button.under:not(.held):not(.guide-hl) .ico { opacity: .5; }
+#touchUI button.under .lbl, #touchUI button.under .cd { text-shadow: 0 0 2px #000, 0 0 2px #000, 0 0 .25em #000, 0 1px 1px #000; }
+#touchUI button.under.cooling .lbl { opacity: 1; }

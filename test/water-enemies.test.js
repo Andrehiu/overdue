@@ -150,3 +150,15 @@ test('stall (wing 11 room 8): 4+ eels left in far ponds and nothing else always 
   assert.equal(s3.active, false); assert.equal(s3.only, 0);
   W.stepHunt(s3, eels, 1, 0.1); assert.equal(s3.active, false, 'spawns still queued: no hunt');
 });
+
+test('a water enemy born off the water keeps its position (and one pushed off goes back)', async () => {
+  const W = await load('water-enemies'), cols = 5, rows = 5, cell = 40, water = new Uint8Array(cols * rows);
+  for (let cy = 1; cy <= 3; cy++) for (let cx = 1; cx <= 3; cx++) water[cy * cols + cx] = 1;
+  const dry = { x: 20, y: 20, r: 12 };   // a split copy on the bank: no wx yet
+  W.holdInWater(dry, water, cols, rows, cell); W.holdInWater(dry, water, cols, rows, cell);
+  assert.deepEqual([dry.x, dry.y, dry.wx, dry.wy], [20, 20, 20, 20]);
+  const wet = { x: 100, y: 100, r: 12 };
+  W.holdInWater(wet, water, cols, rows, cell); wet.x = 10;
+  W.holdInWater(wet, water, cols, rows, cell);
+  assert.deepEqual([wet.x, wet.y], [100, 100]);
+});

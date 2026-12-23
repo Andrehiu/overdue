@@ -1,10 +1,15 @@
 // Rendering: the background, lighting, every draw* function, the HUD and touch controls. Reads state.js; changes nothing in the game.
 // Split out of main.js in v1.24.1 with no behaviour change.
+import { bossLit, faint, BOSS_FLASH } from './flash.js';
+import { drawFallen } from './boss-authors.js';
 import { NOISE, tierIndex, shhhNeed } from './noise.js';
-import { fps, game, arena, ctx, settings, player, courier, stats, books, hazards, enemies, rings, telegraphs, flashes, wingDef, viewScale, dpr, canvas, pickups, puddles, orbiterPositions, orbitRest, ORBIT_SCALE, cats, zaps, stamps, texts, uiK, touch, mouse, BOSS_TRANS, short, particles, isStory, UW, comboMult, spawnQueue, isSurvive, btnDash, btnShhh, UH, DEBUG, HITFX, PERF, LIGHTRES, stress, isNoisy, shhhReady } from './state.js';
+import { $, fps, game, arena, ctx, settings, player, courier, stats, books, hazards, enemies, rings, telegraphs, flashes, wingDef, viewScale, dpr, canvas, pickups, puddles, orbiterPositions, orbitRest, ORBIT_SCALE, cats, zaps, stamps, texts, uiK, touch, mouse, BOSS_TRANS, short, particles, isStory, UW, comboMult, spawnQueue, isSurvive, btnDash, btnShhh, UH, DEBUG, HITFX, PERF, LIGHTRES, stress, isNoisy, shhhReady, contentRect } from './state.js';
 import * as lib from './librarian-live.js';
 import { drawLooksFloor, drawLooksTop, drawLookThrown, drawLookOrbiter, drawSplitEnemy, drawLooksUnderfoot, drawLooksUnder, drawLooksOver, looksShake, ownBolts, setLookScale } from './looks-live.js';
 import { W, H, SAFE, CELL, COLS, ROWS, areaK, PORTRAIT } from './arena.js';
+import { under } from './btnfade.js';
+import { vineRoom } from './mechanic-vines.js';
+import { vineCells } from './vines.js';
 import { mech } from './mechanics.js';
 import { drawPage, drawPageNews } from './torn-pages-live.js';
 import { planProps, drawProp } from './props.js';
@@ -13,8 +18,14 @@ import { drawHeart, heartPath } from './heart-art.js';
 import { Rng, hashString, TAU, clamp } from './util.js';
 import { WINGS, roomsIn, SURVIVE_SECONDS, chapterFor } from './story.js';
 import { themeFor, plankL } from './themes.js';
+import { pieceFor } from './centrepiece.js';
+import { drawCentrepiece } from './art/centrepieces.js';
 import { isWaterType } from './water-enemies.js';
 import { shadowK, drawWorms, drawEnemy as drawArtEnemy, drawHarbourmaster, puddleSprite, PUDDLE_HALF } from './enemy-art.js';
+import { covered } from './pictures.js';
+import { lampDim } from './title-flicker.js';
+import { motion } from './bookshelf.js';
+import { drawDarkEdges } from './art/dark-monsters.js';
 import { FX, fxDrawFloor, fxDrawWorld, fxDrawTop, fxInked, fxStreak } from './fx.js';
 import { PLAYER } from './palette.js';
 import { perfMark } from './perf.js';
@@ -63,15 +74,11 @@ export function buildBackground() {
   waterTheme = arena.waterRects && theme.floor.water ? theme : null;
   if (waterTheme) drawWater(g, theme);
   if (arena.deck && theme.deck) drawDeck(g, r, theme);   // v1.30.0: the Wreck's plank floor, over the stone and under the rug
-  // Central rug
-  const rx = SAFE.x0 * CELL + 6, ry = SAFE.y0 * CELL + 6, rw = (SAFE.x1 - SAFE.x0 + 1) * CELL - 12, rh = (SAFE.y1 - SAFE.y0 + 1) * CELL - 12;
-  g.fillStyle = wing ? wing.rug : '#4a1622'; g.fillRect(rx, ry, rw, rh);
-  g.strokeStyle = theme.floor.rugLine || '#c9a227'; g.lineWidth = 3; g.strokeRect(rx + 6, ry + 6, rw - 12, rh - 12);
-  g.lineWidth = 1; g.strokeRect(rx + 12, ry + 12, rw - 24, rh - 24);
-  g.save(); g.translate(rx + rw / 2, ry + rh / 2);
-  for (let i = 0; i < 8; i++) { g.rotate(TAU / 8); g.fillStyle = 'rgba(201,162,39,0.35)'; g.beginPath(); g.ellipse(26, 0, 18, 6, 0, 0, TAU); g.fill(); }
-  g.restore();
+  // The middle of the room: endless and the Night Shift have the rug, every book its own pieces (src/centrepiece.js says which, or none)
+  const piece = wing ? pieceFor(game.wingN, game.wave, roomsIn(game.wingN)) : 'rug';
+  if (piece === 'rug') drawRug(g, wing ? wing.rug : '#4a1622', theme.floor.rugLine || '#c9a227');
   mech.paintFloor?.(g);   // the room's mechanic: flat floor marks, never solid
+  if (piece && piece !== 'rug' && !arena.hullRects) drawCentrepiece(g, piece, ((SAFE.x0 + SAFE.x1 + 1) / 2) * CELL, ((SAFE.y0 + SAFE.y1 + 1) / 2) * CELL, hashString(`piece:${game.wingN}:${game.wave}`));   // over the book's own floor marks; a ship's deck stays bare
   // v1.26.0: a few dark props against the shelves (decoration only; shelves and their shadows draw over them)
   for (const p of planProps(arena, game.seed, game.wave, { cols: COLS, rows: ROWS, cell: CELL, safe: SAFE })) drawProp(g, p);
   if (arena.hullRects) for (const h of arena.hullRects) drawHullRail(g, h);   // v1.30.0: the ship's rails, under the masts (shelves)
@@ -136,6 +143,17 @@ export function buildBackground() {
   for (const [x, y] of LAMPS) drawSconce(g, x, y, theme.lamp);
   // Walls
   g.strokeStyle = theme.wall; g.lineWidth = 10; g.strokeRect(0, 0, W, H);
+}
+
+/** The central rug, with its flower. */
+function drawRug(g, colour, border) {
+  const rx = SAFE.x0 * CELL + 6, ry = SAFE.y0 * CELL + 6, rw = (SAFE.x1 - SAFE.x0 + 1) * CELL - 12, rh = (SAFE.y1 - SAFE.y0 + 1) * CELL - 12;
+  g.fillStyle = colour; g.fillRect(rx, ry, rw, rh);
+  g.strokeStyle = border; g.lineWidth = 3; g.strokeRect(rx + 6, ry + 6, rw - 12, rh - 12);
+  g.lineWidth = 1; g.strokeRect(rx + 12, ry + 12, rw - 24, rh - 24);
+  g.save(); g.translate(rx + rw / 2, ry + rh / 2);
+  for (let i = 0; i < 8; i++) { g.rotate(TAU / 8); g.fillStyle = 'rgba(201,162,39,0.35)'; g.beginPath(); g.ellipse(26, 0, 18, 6, 0, 0, TAU); g.fill(); }
+  g.restore();
 }
 
 /** A brass sconce on the wall: backplate, arm, flared shade, a warm bulb at the open end and a small halo. Faces into the room. Baked into the background. */
@@ -340,6 +358,8 @@ function renderLights() {
   lctx.globalCompositeOperation = 'copy'; lctx.globalAlpha = darkness;
   lctx.drawImage(poolBase, 0, 0);
   lctx.globalCompositeOperation = 'destination-out';
+  // Nearest-pixel for the moving punches: they are soft gradients, so it is within 3/255 of filtered, at a fraction of the cost (up to ~100 a frame).
+  lctx.imageSmoothingEnabled = false;
   const Ld = (x, y, r, a = 1) => L(lctx, x, y, r, a);
   if (game.state !== 'gameover' && !(game.state === 'dying' && game.deathT < 1.2)) Ld(player.x, player.y, 230 * stats.lanternScale, 1);
   for (let i = 0; i < books.length && i < 24; i++) Ld(books[i].x, books[i].y, 55, 0.7); // light budget
@@ -390,6 +410,7 @@ function fittedBg(s) {
 }
 
 export function render() {
+  if (covered()) return;   // the ending picture fills the screen: nothing under it to draw
   const s = viewScale * dpr;
   setLookScale(s);
   const tr = game.trauma * game.trauma;
@@ -408,6 +429,7 @@ export function render() {
   for (const t of telegraphs) drawTelegraph(t);
   for (const k of pickups) drawPickup(k);
   mech.drawFloor?.(ctx);   // the room's mechanic: floor decals (wing 17's flooded stone)
+  drawFallen(ctx);   // a beaten rogue author lies where it fell
   for (const s of puddles) drawPuddle(s);   // floor decals: under every enemy, the player and the lighting (v1.22.0)
   if (FX) fxDrawFloor(ctx);
   for (const e of enemies) { if (isWaterType(e.type) || e.fixed) continue; const k = shadowK(e, settings.motion); ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(e.x + 2, e.y + e.r * 0.8, e.r * 0.75 * k, e.r * 0.32 * k, 0, 0, TAU); ctx.fill(); }
@@ -436,7 +458,7 @@ export function render() {
   if (PERF) drawParticleList(stress.parts);
   if (FX) fxDrawWorld(ctx);
 
-  if (settings.lights) renderLights();
+  if (settings.lights) { renderLights(); darkEdges(); if (game.state === 'title') titleLamp(); }
   drawLooksTop(ctx);
   mech.drawLit?.(ctx);   // after the lights, under every warning (the Conservatory's vine edges)
   lib.drawTop(ctx, touch.enabled ? 1.3 : 1);
@@ -595,24 +617,52 @@ function drawEnemy(e) {
   if (draw) return draw(ctx, e, artEnv);
   drawArtEnemy(ctx, e, artEnv);
 }
-/** The common boss frame (turned toward the player, scaled, transforming); each boss draws itself inside it. */
-function drawBossFrame(ctx, e) {
-  const look = Math.atan2(player.y - e.y, player.x - e.x), B = BOSSES[e.bossKind || 'author'];
+/** The common boss frame (turned toward the player, scaled, transforming); each boss draws itself inside it. `white` draws the art's white pose:
+ *  bosses get it only as a faint copy on top (src/flash.js), so e.flash is off for the normal drawing. */
+function drawBossFrame(ctx, e, white = false) {
+  const look = Math.atan2(player.y - e.y, player.x - e.x), B = BOSSES[e.bossKind || 'author'], hit = e.flash;
+  e.flash = white ? 1 : 0;
   ctx.save(); ctx.translate(e.x, e.y);
-  if (B.plain) { B.draw(ctx, e); ctx.restore(); return; }   // draws its own poses: no turning, squash or shake
-  if (e.vs !== 1) ctx.scale(e.vs, e.vs);
-  if (e.trans > 0) { const k = 1 + 0.18 * Math.sin((e.trans / BOSS_TRANS) * Math.PI); ctx.scale(k, k); }
-  if (e.stun > 0) { ctx.rotate(Math.sin(e.t * 20) * 0.15); }
-  if (BOSSES[e.bossKind]?.world) { ctx.restore(); return BOSSES[e.bossKind].draw(ctx, e); }
-  BOSSES[e.bossKind || 'author'].draw(ctx, e, look, e.flash > 0 || (e.trans > 0 && Math.sin(e.trans * 40) > 0));
-  ctx.restore();
+  if (B.plain) B.draw(ctx, e);   // draws its own poses: no turning, squash or shake
+  else {
+    if (e.vs !== 1) ctx.scale(e.vs, e.vs);
+    if (e.trans > 0) { const k = 1 + 0.18 * Math.sin((e.trans / BOSS_TRANS) * Math.PI); ctx.scale(k, k); }
+    if (e.stun > 0) { ctx.rotate(Math.sin(e.t * 20) * 0.15); }
+    if (B.world) { ctx.restore(); ctx.save(); B.draw(ctx, e); } else B.draw(ctx, e, look, white);
+  }
+  ctx.restore(); e.flash = hit;
 }
-addMonster('boss', { draw: drawBossFrame });
+addMonster('boss', { draw: (ctx, e) => drawBossFrame(ctx, e) });
 addBoss('author', { draw: (g, e, look, white) => drawBoss(e, look, white) });
 addBoss('harbourmaster', { draw: drawHarbourmaster });
 
+/** The title only: now and then the top right wall lamp dims and comes back (title-flicker.js). Off with reduced motion or without flashes. */
+const flicker = {};
+function titleLamp() {
+  if (!motion() || $('#title').hidden) return;
+  const k = lampDim(flicker, performance.now() / 1000); if (!k) return;
+  const [x, y] = LAMPS.reduce((a, b) => (b[0] - b[1] > a[0] - a[1] ? b : a)), r = 95, g = ctx.createRadialGradient(x, y, 3, x, y, r);
+  g.addColorStop(0, `rgba(9,7,15,${k})`); g.addColorStop(0.35, `rgba(9,7,15,${k * 0.75})`); g.addColorStop(1, 'rgba(9,7,15,0)');
+  ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2);
+}
+/** A thin moonlit edge on every monster outside the light (src/art/dark-monsters.js). The lights are untouched. */
+const darkLight = { lamps: null, player: null, reach: 230, W: 0, H: 0, boss: null, hull: false };
+let darkT = 0;
+const drawOnto = (g, e) => { const draw = MONSTERS[e.type]?.draw || drawArtEnemy; draw(g, e, artEnv); };
+function darkEdges() {
+  const dt = Math.max(0, Math.min(0.1, game.time - darkT)); darkT = game.time;
+  if (!enemies.length || game.state === 'title' || game.state === 'gameover') return;
+  Object.assign(darkLight, { lamps: LAMPS, player, reach: 230 * stats.lanternScale, W, H, boss: game.boss, hull: arena.shape === 'hull' });
+  artEnv.player = player; artEnv.playing = game.state === 'playing'; artEnv.motion = settings.motion;
+  drawDarkEdges(ctx, enemies, drawOnto, darkLight, dt);
+}
 function drawTells() {
-  for (const e of enemies) { MONSTERS[e.type]?.tell?.(ctx, e); if (e.bossKind) BOSSES[e.bossKind].tell?.(ctx, e); }
+  for (const e of enemies) {
+    if (!e.bossKind) { MONSTERS[e.type]?.tell?.(ctx, e); continue; }
+    const hit = e.flash; e.flash = 0; MONSTERS[e.type]?.tell?.(ctx, e); BOSSES[e.bossKind].tell?.(ctx, e); e.flash = hit;
+    // after the lit layer, or that would paint over it
+    if (bossLit(e, game.time, hit > 0, e.trans, BOSS_TRANS)) faint(ctx, BOSS_FLASH.alpha, () => drawBossFrame(ctx, e, true));
+  }
 }
 
 function drawBoss(e, look, white) {
@@ -868,6 +918,7 @@ function drawHUD() {
     setTouchButton(btnDash, kDash, dashReady ? 0 : player.dashCd, dashLabel);
     const duel = lib.button();   // the Deputy: hold to duel, then DRAW
     setTouchButton(btnShhh, duel ? duel.k : kShhh, duel ? 0 : shhhSecs, duel ? duel.label : shhhLabel);
+    fadeButtons(!duel && shhhLabel.startsWith('BANK') && shhhReady());
     if (player.rapidT > 0) cooldown(30, UH - 30, '☕x2', player.rapidT / 6, '#c69c6d');
   } else {
     cooldown(30, UH - 30, dashLabel, kDash, '#9be7dc', dashReady ? 0 : player.dashCd);
@@ -983,6 +1034,26 @@ function setTouchButton(btn, k, secs, label) {
   btn.classList.toggle('cooling', !ready);
   btn.querySelector('.cd').textContent = text;
   btn.querySelector('.lbl').textContent = label;
+}
+
+/** Where DASH and SHHH! sit, in room pixels. Read from the page only when the window changes (a layout read every frame costs). */
+let spots = null, spotsFor = '';
+function buttonSpots() {
+  const key = `${innerWidth}x${innerHeight}`;
+  if (key === spotsFor) return spots;
+  const c = contentRect(canvas), z = c.width / W;
+  const list = [btnDash, btnShhh].map((btn) => { const q = contentRect(btn); return { btn, x: (q.left - c.left + q.width / 2) / z, y: (q.top - c.top + q.height / 2) / z, r: q.width / 2 / z }; });
+  if (!list.every((s) => s.r > 0)) return [];   // not shown yet
+  spotsFor = key; return (spots = list);
+}
+function fadeButtons(bankReady) {
+  if (game.state !== 'playing') return;
+  const v = vineRoom()?.vines, vines = v ? vineCells(v).filter((q) => q.left > 0).map((q) => ({ x: q.x, y: q.y, r: v.cell / 2 })) : [];
+  for (const s of buttonSpots()) {
+    const hit = !(s.btn === btnShhh && (bankReady || s.btn.classList.contains('tolling')))
+      && (under(s.x, s.y, s.r, enemies) || under(s.x, s.y, s.r, hazards) || under(s.x, s.y, s.r, vines));
+    s.btn.classList.toggle('under', hit);
+  }
 }
 
 function drawCrosshair() {

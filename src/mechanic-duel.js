@@ -112,7 +112,9 @@ function screen() {
   }
   return R.screen;
 }
-const layoutAt = (g, hit) => { const s = screen(); return ART.duelLayout(s.W, s.H, { x: g.x * s.z, y: g.y * s.z }, hit * s.z, s.btn, { x: player.x * s.z, y: player.y * s.z }, undefined, s.also); };
+const layoutAt = (g, hit, keep) => { const s = screen(); return ART.duelLayout(s.W, s.H, { x: g.x * s.z, y: g.y * s.z }, hit * s.z, s.btn, { x: player.x * s.z, y: player.y * s.z }, undefined, s.also, keep); };
+/** The close-up as drawn: it also keeps off the tip's place at the bottom. The gunslinger's spot (findSpot) does not look at that. */
+const closeUpAt = (g, hit) => layoutAt(g, hit, [ART.tipStrip(screen().W, screen().H)]);
 
 /** A spot for the gunslinger: open floor, a fair way from the player, where the whole ring fits on the screen and clear of the buttons. */
 function findSpot() {
@@ -291,7 +293,7 @@ function drawWorld(ctx) {
   }
   if (R.gun && v.ring) {
     const hit = R.duel.boss ? HIT.boss : HIT.slinger;
-    R.layout ||= layoutAt(R.gun, hit);
+    R.layout ||= closeUpAt(R.gun, hit);
     const r = fitRing(R.duel, v, R.gun.x, R.gun.y, hit, R.layout.r0 / screen().z, O.ring);
     if (r) ART.drawDuelRing(ctx, r, env);
   }
@@ -333,6 +335,7 @@ function drawShot(ctx, s) {
 function drawHud(ctx) {
   const d = R.duel, v = view(d), env = artEnv(), call = d.cfg.caller === 'player' && !d.boss && (R.press || canCall(d, duelEnv()));
   btnShhh.classList.toggle('tolling', v.state === 'toll');   // the button under "BANK NOW" keeps a readable label (game.css)
+  document.getElementById('toast')?.classList.toggle('duel', v.state !== 'idle');   // a tip then stays off the bell and the hand (game.css)
   if (v.state === 'idle' && !call && !R.res) return;
   const s = screen(), k = canvas.width / s.W;
   ctx.save(); ctx.setTransform(k, 0, 0, k, 0, 0);
@@ -343,7 +346,7 @@ function drawHud(ctx) {
   if (v.state === 'toll') ART.drawBankNow(ctx, s.btn.x, s.btn.y, s.btn.r, { t: d.clock }, env);
   if (R.gun && v.state !== 'volley' && v.state !== 'result') {
     const h = fitHand(d, v, O.hand);
-    if (h) { R.layout ||= layoutAt(R.gun, d.boss ? HIT.boss : HIT.slinger); const at = R.layout.hand; ART.drawHandClose(ctx, at.x, at.y, at.w, at.h, h, env); }
+    if (h) { R.layout ||= closeUpAt(R.gun, d.boss ? HIT.boss : HIT.slinger); const at = R.layout.hand; ART.drawHandClose(ctx, at.x, at.y, at.w, at.h, h, env); }
   }
   const b = fitButton(d, v, O.btn, held);
   if (b) ART.drawDrawButton(ctx, s.btn.x, s.btn.y, s.btn.r, b, env);

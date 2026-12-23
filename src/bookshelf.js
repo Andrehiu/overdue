@@ -14,14 +14,14 @@ export const NOTICE_ON = DEBUG && !window.__qaNoNotice;
 const act = { start: () => {}, leave: () => {}, shelf: () => {} };   // set by screens.js
 const style = document.createElement('style'); style.textContent = SHELF_CSS; document.head.appendChild(style);
 const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)');
-const motion = () => settings.motion && !reduced?.matches;
+export const motion = () => settings.motion && !reduced?.matches;
 
 const view = { name: 'shelf', book: 'nightshift', sel: 'c0', msg: '', press: null, openAt: 0, played: true };
 let raf = 0, shown = '';
 
 /** Notch and home-bar insets of the logical (landscape) screen, from the --sa-* variables in game.css. */
 let probe = null;
-function insets() {
+export function insets() {
   if (!probe) {
     probe = document.createElement('div');
     probe.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none;width:0;height:0;padding:var(--sa-t) var(--sa-r) var(--sa-b) var(--sa-l)';
@@ -43,7 +43,7 @@ function surface(host) {
 
 // ---- the shelf and the open book (screen #story) ----
 const shelfNow = () => { const m = shelfModel(progress, { tester: tester.on, msg: view.msg, sel: view.press }); return view.played ? m : { ...m, cont: null }; };
-const bookNow = () => bookModel(progress, view.book, view.sel, { tester: tester.on });
+const bookNow = () => ({ ...bookModel(progress, view.book, view.sel, { tester: tester.on }), toTitle: !view.played });   // the back button says where it goes
 
 function draw() {
   const host = $('#story'), s = surface(host);

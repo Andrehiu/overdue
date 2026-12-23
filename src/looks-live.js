@@ -7,40 +7,48 @@ import { costumeFit } from './art/librarians-2.js';
 import * as moment from './look-moments.js';
 import { clamp } from './util.js';
 import {
-  leadLook, warmLooks, setLookScale, lookLife, lookFade, lookShake, HIT_CAP, MARK_CAP, MARK_LIFE, UNLOCK_LIFE, PATH_LIFE, PATH_CAP, SPLIT_LIFE,
+  leadLook, secondLook, isCombo, looksLike, costumeOf, effectLevel, warmLooks, setLookScale, lookLife, lookFade, lookShake, HIT_CAP, MARK_CAP, MARK_LIFE, UNLOCK_LIFE, PATH_LIFE, PATH_CAP, SPLIT_LIFE,
   drawLookMark, drawLookUnlock, drawLookHit, drawLookHitTop, drawLookBolt, drawLookBoltTop, drawLookBook, drawLookPath, drawLookPathTop,
   drawLookSplit, drawLookFloor, drawLookCourierUnder, drawLookCourierOver,
 } from './art/looks.js';
 
 export { setLookScale };
-export const lead = { build: null, level: 0 };
-const s = { crowd: 0, seed: 0, age: undefined, all: true, side: 0, who: 'courier', streak: 0, lost: 0, heartsK: 0 };   // one bag, refilled
+export const lead = { build: null, level: 0, second: null };   // second = the other strong perk, whose accent the lead's book carries (never with a combo)
+const s = { crowd: 0, seed: 0, age: undefined, all: true, side: 0, who: 'courier', streak: 0, lost: 0, heartsK: 0, second: null, half: undefined };   // one bag, refilled
 
 /** A fixed pool: the oldest entry is replaced. */
 function pool(n, make) { const list = Array.from({ length: n }, make); let next = 0; return { list, take: () => { const q = list[next]; next = (next + 1) % n; q.on = true; return q; }, clear: () => { for (const q of list) q.on = false; } }; }
 const hits = pool(HIT_CAP, () => ({ on: false, x: 0, y: 0, a: 0, r: 0, t: 0, seed: 0, all: true }));
 const marks = pool(MARK_CAP, () => ({ on: false, x: 0, y: 0, t: 0, seed: 0 }));
 const paths = pool(PATH_CAP, () => ({ on: false, pts: null, t: 0 }));
-let flights = new WeakMap(), splits = new WeakMap(), unlock = null, count = 0;
+const SAME_TIME = 0.1, SAME_SPOT = 16;   // s, px
+let flights = new WeakMap(), splits = new WeakMap(), halves = new WeakMap(), unlock = null, count = 0, side = 0;
 const m = moment.newMoments();
 
 /** A new room: nothing stays lying about. (A level-3 moment picked between rooms still plays.) */
-export function clearLooks() { hits.clear(); marks.clear(); paths.clear(); flights = new WeakMap(); splits = new WeakMap(); }
+export function clearLooks() { hits.clear(); marks.clear(); paths.clear(); flights = new WeakMap(); splits = new WeakMap(); halves = new WeakMap(); }
 
 /** game.owned changed (a perk picked, a new run). */
 export function syncLook() {
-  const { build, level } = leadLook(game.owned);
-  if (build === lead.build && level === lead.level) return;
+  const { build, level } = leadLook(game.owned), second = secondLook(game.owned);
+  if (build === lead.build && level === lead.level && second === lead.second) return;
   if (level === 3 && lead.level < 3) { unlock = { build, t: null, x: 0, y: 0 }; moment.reached(m, build); }
   else if (level < 3) { unlock = null; moment.reached(m, null); }
-  lead.build = build; lead.level = level;
+  else { if (unlock && unlock.t === null) unlock.build = build; if (m.pending) moment.reached(m, build); }   // a combo taken before the 3/3 moment has played: the moment shows the combo
+  lead.build = build; lead.level = level; s.second = lead.second = second;
   clearLooks();
-  warmLooks(build, level, game.who);
+  warmLooks(build, level, game.who, second);
 }
 
-const is = (b) => lead.build === b;
+const is = (b) => looksLike(lead.build, b);   // this look, or a combo with it as one of its two perks
+const combo = () => isCombo(lead.build), strength = () => effectLevel(lead.build, lead.level);
+/** `all` = the look's full hit: for Trilogy all three books, for a combo its own effect (a pop, a zap, a crit...); its ordinary hits are smaller. */
 function addHit(x, y, a, r, all = true) {
-  if (lead.level < 2) return false;
+  if (strength() < 2) return false;
+  if (combo()) {   // a combo's two perks often both hit at once (a book and its zap, three books side by side): one picture, the full one if any is
+    const o = hits.list.find((h) => h.on && game.time - h.t < SAME_TIME && (h.x - x) ** 2 + (h.y - y) ** 2 < SAME_SPOT ** 2);
+    if (o) { o.all = o.all || all; return true; }
+  }
   const q = hits.take(); q.x = x; q.y = y; q.a = a; q.r = r; q.t = game.time; q.seed = ++count; q.all = all;
   const m = marks.take(); m.x = x; m.y = y; m.t = game.time; m.seed = count;
   return true;
@@ -50,10 +58,11 @@ function addHit(x, y, a, r, all = true) {
 /** A book left the hand. `main` = one of the straight books of a throw; `group` = the object those books share. */
 export function lookThrown(b, group) {
   if (!lead.build) return;
-  flights.set(b, { group, missing: player.hp < stats.maxHp, hit: false, pts: is('bookmark') && lead.level > 1 ? [b.x, b.y] : null });
+  flights.set(b, { group, missing: player.hp < stats.maxHp, hit: false, turned: false, pts: is('bookmark') && strength() > 1 ? [b.x, b.y] : null });
 }
 export function lookBookHit(b, e, crit) {
   const f = flights.get(b), a = Math.atan2(b.vy, b.vx);
+  if (combo()) return addHit(e.x, e.y, a, e.r, fullHit(f, crit));
   if (is('ink') || is('bookmark') || is('dewey') || is('audiobook') || (is('crit') && crit) || (is('lastchapter') && f?.missing)) return addHit(e.x, e.y, a, e.r);
   if (is('trilogy')) {
     const g = f?.group;
@@ -62,23 +71,32 @@ export function lookBookHit(b, e, crit) {
   }
   return false;
 }
+/** Did this book hit bring the combo's own effect? The others have theirs elsewhere: a zap, a pop, a pounce, a pierce, a shelf. */
+function fullHit(f, crit) {
+  switch (lead.build) {
+    case 'cyoa': return !!f?.turned;              // it bounced and turned on this enemy
+    case 'annotated': return crit;
+    case 'irony': return crit && player.hp < stats.maxHp;
+    default: return false;
+  }
+}
 /** An orbiting book or a pouncing cat hit: the builds whose hit covers them. */
 export function lookOrbitHit(x, y, e, crit) {
-  if (is('ink') || is('audiobook') || (is('crit') && crit)) return addHit(e.x, e.y, Math.atan2(e.y - y, e.x - x), e.r);
+  if (is('ink') || is('audiobook') || (is('crit') && crit)) return addHit(e.x, e.y, Math.atan2(e.y - y, e.x - x), e.r, !combo() || lead.build === 'feedback');
   return false;
 }
 export function lookPounce(x, y, e) { return is('librarycat') && addHit(e.x, e.y, Math.atan2(e.y - y, e.x - x), e.r); }
 export function lookZap(e) { return is('zap') && addHit(e.x, e.y, Math.atan2(e.y - player.y, e.x - player.x), e.r); }
 export function lookPop(x, y) { return is('popup') && addHit(x, y, 0, 14); }
-export function lookWall(b, x, y) { if (is('spinebreaker')) addHit(x, y, Math.atan2(b.vy, b.vx), 14); }
+export function lookWall(b, x, y) { if (is('spinebreaker')) addHit(x, y, Math.atan2(b.vy, b.vx), 14, lead.build !== 'crossfire' || !!b.margin); }
 export function lookPierce(b, e) {
-  if (!is('plottwist') || lead.level < 2) return false;
+  if (!is('plottwist') || strength() < 2) return false;
   const a = Math.atan2(b.vy, b.vx);
   splits.set(e, { a, t: game.time });
   return addHit(e.x, e.y, a, e.r);
 }
 /** A bounce (or a wrap, which starts a new line). */
-export function lookBounce(b) { const p = flights.get(b)?.pts; if (p) p.push(b.x, b.y); }
+export function lookBounce(b) { const f = flights.get(b); if (!f) return; f.turned = true; if (f.pts) f.pts.push(b.x, b.y); }
 export function lookWrap(b, fromX, fromY) { const f = flights.get(b); if (!f?.pts) return; endPath(f, fromX, fromY); f.pts = [b.x, b.y]; }
 export function lookEnded(b) { const f = flights.get(b); if (f?.pts) endPath(f, b.x, b.y); }
 function endPath(f, x, y) { f.pts.push(x, y); const q = paths.take(); q.pts = f.pts; q.t = game.time; f.pts = null; }
@@ -88,7 +106,7 @@ function refill() {
   s.crowd = clamp((enemies.length - 8) / 32, 0, 1);
   s.side = player.throws; s.streak = clamp(game.combo / 10, 0, 1);
   s.lost = Math.max(0, Math.ceil(stats.maxHp - player.hp)); s.heartsK = clamp(s.lost / Math.max(1, stats.maxHp - 1), 0, 1);
-  s.age = undefined; s.all = true; s.who = game.who;
+  s.age = undefined; s.half = undefined; s.all = true; s.who = game.who;
 }
 const age = (q, life) => (q.on ? (game.time - q.t) / life : 1);
 const first = () => lead.build === 'ink' || lead.build === 'zap' || lead.build === 'crit';   // those three do not fade themselves
@@ -100,7 +118,7 @@ export function drawLooksFloor(ctx) {
   const motion = settings.motion, was = ctx.globalAlpha;
   if (first()) ctx.globalAlpha = was * lookFade(s);
   for (const q of marks.list) { const k = age(q, MARK_LIFE); if (k < 1) drawLookMark(ctx, build, level, q.x, q.y, k, q.seed, s); }
-  for (const q of paths.list) { const k = age(q, PATH_LIFE); if (k < 1) drawLookPath(ctx, build, level, q.pts, k, motion, s); }
+  for (const q of paths.list) { const k = age(q, PATH_LIFE); if (k < 1) drawLookPath(ctx, 'bookmark', strength(), q.pts, k, motion, s); }
   eachHit(ctx, drawLookHit);
   eachBolt(ctx, drawLookBolt);
   ctx.globalAlpha = was;
@@ -119,7 +137,7 @@ export function drawLooksTop(ctx) {
   eachHit(ctx, drawLookHitTop);
   eachBolt(ctx, drawLookBoltTop);
   if (m.costume) showpiece(ctx, true);
-  for (const q of paths.list) { const k = age(q, PATH_LIFE); if (k < 1) drawLookPathTop(ctx, build, level, q.pts, k, settings.motion, s); }
+  for (const q of paths.list) { const k = age(q, PATH_LIFE); if (k < 1) drawLookPathTop(ctx, 'bookmark', strength(), q.pts, k, settings.motion, s); }
   ctx.globalAlpha = was;
 }
 function eachHit(ctx, draw) {
@@ -127,29 +145,35 @@ function eachHit(ctx, draw) {
   for (const q of hits.list) { const k = age(q, life); if (k >= 1) continue; s.seed = q.seed; s.all = q.all; draw(ctx, lead.build, lead.level, q.x, q.y, q.a, k, q.r, settings.motion, s); }
 }
 /** Zap level 2+ draws its own bolts in place of drawZaps(). */
-export const ownBolts = () => lead.build === 'zap' && lead.level > 1;
+export const ownBolts = () => is('zap') && strength() > 1;
 function eachBolt(ctx, draw) {
   if (!ownBolts()) return;
+  const was = ctx.globalAlpha; if (combo()) ctx.globalAlpha = was * lookFade(s);
   for (const z of zaps) { const p = z.pts, k = clamp(1 - z.life / ZAP_LIFE, 0, 0.99); for (let i = 0; i + 5 < p.length; i += 4) draw(ctx, lead.build, lead.level, p[i], p[i + 1], p[i + 4], p[i + 5], k, i / 4 + ((p[0] | 0) & 1)); }
+  ctx.globalAlpha = was;
 }
 
-/** Layer 2: a thrown book in the lead look. False = draw it as before (side, split and saga books keep their own look). */
+/** Layer 2: a thrown book in the lead look. False = draw it as before (side, split and saga books keep their own look, but for the two combos about them). */
 export function drawLookThrown(ctx, b) {
-  if (!lead.build || !b.look || b.margin || b.child) return false;
-  s.age = b.age;
+  if (!lead.build) return false;
+  s.half = undefined; s.age = b.age;
+  if (b.child && lead.build === 'unreliable') {   // the split book's two halves fly on as two different halves
+    if (!halves.has(b)) halves.set(b, side++ & 1);
+    s.half = halves.get(b);
+  } else if (!b.look || (b.margin && lead.build !== 'crossfire') || b.child) return false;   // Crossfire is about the angled books, so they wear the look too
   drawLookBook(ctx, lead.build, lead.level, b.x, b.y, Math.atan2(b.vy, b.vx), game.time, settings.motion, b.scale || 1, s);
   return true;
 }
 /** Audiobook: the records are what circles the librarian. */
 export function drawLookOrbiter(ctx, o, scale) {
   if (!is('audiobook')) return false;
-  drawLookBook(ctx, 'audiobook', lead.level, o.x, o.y, o.a, game.time, settings.motion, scale, s);
+  drawLookBook(ctx, lead.build, lead.level, o.x, o.y, s.second ? o.a + Math.PI / 2 : o.a, game.time, settings.motion, scale, s);
   return true;
 }
 /** Plot Twist: an enemy a book has just gone through is drawn torn in two. */
 export function drawSplitEnemy(ctx, e, draw) {
   const q = is('plottwist') && splits.get(e), k = q ? (game.time - q.t) / SPLIT_LIFE : 1;
-  if (k < 1) drawLookSplit(ctx, lead.build, lead.level, e.x, e.y, e.r, q.a, k, settings.motion, () => draw(e)); else draw(e);
+  if (k < 1) drawLookSplit(ctx, 'plottwist', strength(), e.x, e.y, e.r, q.a, k, settings.motion, () => draw(e)); else draw(e);
 }
 
 // ---------------------------------------------------------------- the slow moments (rules: look-moments.js)
@@ -183,4 +207,4 @@ const fitted = (pose, gs) => (game.who === 'courier' ? { p: player, gs } : costu
 export function drawLooksUnder(ctx, pose, gs) { const c = fitted(pose, gs); drawLookCourierUnder(ctx, lead.build, lead.level, c.p, pose, c.gs, game.time, settings.motion, s); }
 export function drawLooksOver(ctx, pose, gs) { const c = fitted(pose, gs); drawLookCourierOver(ctx, lead.build, lead.level, c.p, pose, c.gs, game.time, settings.motion, s); }
 /** Spine Breaker's footfall: px to add to the camera's y. */
-export const looksShake = () => (lead.build === 'spinebreaker' && lead.level > 2 && (game.state === 'playing' || game.state === 'waveclear') ? lookShake(lead.build, lead.level, poseOf(courier, player.aim, settings.motion), settings.motion) : 0);
+export const looksShake = () => (costumeOf(lead.build) === 'spinebreaker' && lead.level > 2 && (game.state === 'playing' || game.state === 'waveclear') ? lookShake('spinebreaker', lead.level, poseOf(courier, player.aim, settings.motion), settings.motion) : 0);
