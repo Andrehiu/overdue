@@ -26,6 +26,15 @@ for (const mod of SPECIALS) {
       assert.ok(r.t < 75, `tier ${tier} seed ${seed} took ${r.t.toFixed(0)} s`);
     }
   });
+  test(`${mod.id}: a perfect bot needs about 30-40 s, so a person needs 45-60`, () => {
+    for (const tier of [1, 2]) {
+      const t = [];
+      for (let seed = 1; seed <= 20; seed++) t.push(play(mod, { seed, tier, shape: SHAPES[seed % 3], screen: SCREENS[seed % SCREENS.length] }).t);
+      t.sort((a, b) => a - b);
+      assert.ok(t[10] >= 30 && t[10] <= 40, `tier ${tier} median ${t[10].toFixed(1)} s (${t[0].toFixed(1)}-${t[19].toFixed(1)})`);
+      assert.ok(t[0] >= 25 && t[19] <= 46, `tier ${tier} spread ${t[0].toFixed(1)}-${t[19].toFixed(1)} s`);
+    }
+  });
   test(`${mod.id}: standing still fails, and wandering always ends`, () => {
     for (const tier of [1, 2]) {
       const idle = play(mod, { seed: 3, tier }, () => null);
@@ -61,7 +70,8 @@ test('train: the couplings are beside the track the whole way, in every shape', 
   const mod = SPECIALS.find((m) => m.id === 'train');
   for (const shape of SHAPES) for (const screen of SCREENS) for (let seed = 1; seed <= 20; seed++) {
     const { f, s } = room(mod, { seed, shape, screen });
-    for (let x = 30; x < f.W - 70; x += 30) assert.ok(reachable(f, { x, y: s.lane - 26 }, 20), `${shape} ${seed} x ${x}`);
+    assert.ok(s.lane > f.H * 0.28 && s.lane < f.H * 0.45, 'upper middle');
+    for (let x = 30; x < f.W - 30; x += 30) assert.ok(reachable(f, { x, y: s.lane + 34 }, 20), `${shape} ${seed} x ${x}`);
   }
 });
 

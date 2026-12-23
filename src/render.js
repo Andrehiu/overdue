@@ -946,7 +946,7 @@ function drawHUD() {
       txt(game.banner, UW / 2 + slide, y0 + 32, 30, '#fff3c4', 'center');
       if (game.bannerSub) txt(game.bannerSub, UW / 2 - slide, y0 + 53, 14, '#d6c8ff', 'center');
     } else {
-    const kicker = isStory() && game.banner.startsWith('ROOM ') ? game.kicker : '';   // book and chapter over the room number
+    const kicker = isStory() && (game.banner.startsWith('ROOM ') || game.banner === game.titleBanner) ? game.kicker : '';   // book and chapter over the room number
     ctx.globalAlpha = a * 0.6; ctx.fillStyle = '#000'; ctx.fillRect(0, UH / 2 - (kicker ? 114 : 92), UW, (game.bannerSub ? 84 : 60) + (kicker ? 22 : 0));
     ctx.globalAlpha = a;
     if (kicker) txt(kicker, UW / 2 + slide, UH / 2 - 93, 16, '#9be7dc', 'center');

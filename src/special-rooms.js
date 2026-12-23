@@ -12,13 +12,16 @@
 //                                                  shape 'circle' | 'rect'; state 'next' | 'idle' | 'held' | 'done'; k = progress 0..1
 //     bot(s, c) -> { x, y },                       the point a sensible player walks at next (specials/place.js route())
 //   }
-//   Optional: quiet (the room's own monsters wait until it fails) · throws: false · playerSpeed(s, x, y) · targets(s) (auto-aim) · draw(s, ctx, env)
+//   Optional: quiet (the room's own monsters wait until it fails) · throws: false · playerSpeed(s, x, y) · targets(s) (auto-aim) ·
+//     won (the big word when it is won) · band(H) -> [y0, y1] (no shelves there) ·
+//     draw(s, ctx, env): all the room's own shapes, for the artist. Called twice a frame: env.lit false = bodies on the floor,
+//     env.lit true = line work over the lights (stroke style is set). env.spots = spots(s). A spot with ring: false gets no outline.
 //   Events: { type: 'sound', name } · { type: 'burst', x, y, colors? } · { type: 'float', x, y, text } · { type: 'noise', v } ·
 //           { type: 'spawn', cost } (monsters from the wing's mix) · { type: 'push', dx, dy } (carry the player) ·
 //           { type: 'spend', book } (a thrown book is used up) · { type: 'done' } · { type: 'fail' }
 // Failing costs nothing: the room goes on as a normal clear room. Winning ends it with a better pick (or double fines after a Rare door).
 import { SPECIALS } from './specials/index.js';
-import { makeField } from './specials/place.js';
+import { makeField, clearBand } from './specials/place.js';
 import { addMechanic } from './mechanics.js';
 import { composeExtra, layoutSeed, specialRoom, specialTier } from './story.js';
 import { bookOf } from './books.js';
@@ -35,6 +38,9 @@ let run = null;   // { mod, s, heard, stash, over: null | 'done' | 'fail', t, rn
 
 /** The special room's module for this wing and room, or null (also null while its book's room isn't written yet). */
 export const specialAt = (wing, room) => (room === specialRoom(wing) ? SPECIALS.find((m) => m.book === bookOf(wing)?.id) || null : null);
+
+/** Called by startWave as soon as the arena exists, before anything is drawn or routed on it. */
+export function prepareArena(mod, a) { if (mod.band) clearBand(a, ...mod.band(H)); }
 
 /** Called by startWave once the room's spawn list is made. */
 export function startSpecialRoom(mod) {
@@ -53,9 +59,10 @@ function finish(how) {
   if (run.over) return;
   run.over = how;
   if (how !== 'fail') return;
+  game.bannerT = 0;   // the answer shows at once
   // The room carries on as a normal one: what was held back arrives now.
   if (run.stash) { for (const s of run.stash) spawnQueue.push({ ...s, t: game.waveT + 1 + s.t }); spawnQueue.sort((a, b) => a.t - b.t); run.stash = null; }
-  sim.banner(run.mod.title.toUpperCase(), 'Never mind. Clear the room.', 2);
+  sim.banner('NEVER MIND.', 'Clear the room.', 2);
 }
 
 function handle(ev) {
@@ -74,7 +81,7 @@ function handle(ev) {
 
 // ---- drawing: plain shapes, never the red of danger or the gold of elites ----
 const COL = { next: '#9be7dc', idle: '#7d93b8', held: '#cfe8ff', done: '#5f7f78' };
-const FILL = { water: 'rgba(60,120,200,0.34)', car: '#6a5f92', book: '#8fb8ff', gap: '#2b4a63', board: 'rgba(150,120,95,0.55)', valve: '#35566a', candle: '#e8eefc', coupling: '#59708a' };
+const FILL = '#35566a';
 
 function path(ctx, p, grow = 0) {
   ctx.beginPath();
@@ -82,47 +89,29 @@ function path(ctx, p, grow = 0) {
   else ctx.arc(p.x, p.y, p.r + grow, 0, TAU);
 }
 
+const env = (lit, spots) => ({ lit, spots, time: game.time, motion: settings.motion });
+
 function drawFloor(ctx) {
   if (!on() || game.state === 'title') return;
-  for (const p of run.mod.spots(run.s)) {
-    path(ctx, p);
-    ctx.fillStyle = FILL[p.kind] || '#35566a'; ctx.fill();
-    if (p.kind === 'water') continue;
-    ctx.lineWidth = 2; ctx.strokeStyle = COL[p.state] || COL.idle; ctx.stroke();
-  }
-  run.mod.draw?.(run.s, ctx, { time: game.time, motion: settings.motion });
-}
-
-/** The few lines that say what a shape is: a book's spine, a valve's wheel, a board's seam, a candle's flame, a car's wheels. */
-function mark(ctx, p) {
-  const { x, y } = p;
-  ctx.beginPath();
-  if (p.kind === 'book') { ctx.moveTo(x - p.w / 2 + 4, y - p.h / 2); ctx.lineTo(x - p.w / 2 + 4, y + p.h / 2); ctx.moveTo(x - 1, y - 4); ctx.lineTo(x + p.w / 2 - 3, y - 4); }
-  else if (p.kind === 'valve') for (let i = 0; i < 3; i++) { const a = (i / 3) * Math.PI, c = Math.cos(a) * p.r, s = Math.sin(a) * p.r; ctx.moveTo(x - c, y - s); ctx.lineTo(x + c, y + s); }
-  else if (p.kind === 'board') { ctx.moveTo(x - p.w / 2, y); ctx.lineTo(x + p.w / 2, y); }
-  else if (p.kind === 'candle') { ctx.moveTo(x, y - p.r - 2); ctx.quadraticCurveTo(x + 5, y - p.r - 9, x, y - p.r - (p.state === 'done' ? 16 : 7)); }
-  else if (p.kind === 'car') for (const u of [-0.32, -0.16, 0.16, 0.32]) { ctx.moveTo(x + u * p.w + 7, y + p.h / 2); ctx.arc(x + u * p.w, y + p.h / 2, 7, 0, TAU); }
-  else if (p.kind === 'coupling') { ctx.moveTo(x - 17, y); ctx.lineTo(x + 17, y); }
-  ctx.stroke();
+  const spots = run.mod.spots(run.s);
+  ctx.save();
+  if (run.mod.draw) run.mod.draw(run.s, ctx, env(false, spots));
+  else for (const p of spots) { path(ctx, p); ctx.fillStyle = FILL; ctx.fill(); }
+  ctx.restore();
 }
 
 /** After the lights, added on top so nothing underneath is hidden: every live spot shows in the dark and the next one glows. */
 function drawLit(ctx) {
   if (!on() || game.state === 'title') return;
-  const pulse = settings.motion ? 0.5 + 0.5 * Math.sin(game.time * 5) : 0.6;
+  const pulse = settings.motion ? 0.5 + 0.5 * Math.sin(game.time * 5) : 0.6, spots = run.mod.spots(run.s);
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
-  for (const p of run.mod.spots(run.s)) {
-    if (p.kind === 'water') {   // the water's edge
-      ctx.globalAlpha = 0.55; ctx.fillStyle = '#4f8fe0'; ctx.fillRect(p.x - p.w / 2, p.y - p.h / 2, p.w, 3); continue;
-    }
-    if (p.light) { const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.light); g.addColorStop(0, 'rgba(190,215,255,0.5)'); g.addColorStop(1, 'rgba(190,215,255,0)'); ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.fillRect(p.x - p.light, p.y - p.light, p.light * 2, p.light * 2); }
-    ctx.strokeStyle = p.kind === 'car' ? '#8f86b8' : COL[p.state] || COL.idle;
-    ctx.globalAlpha = p.state === 'done' ? 0.25 : p.kind === 'board' ? 0.45 : 0.75; ctx.lineWidth = 2;
-    mark(ctx, p);
-    if (p.state === 'done') continue;
-    if (p.kind === 'car') { path(ctx, p); ctx.stroke(); continue; }
-    ctx.globalAlpha = p.state === 'next' ? 0.6 + 0.4 * pulse : p.kind === 'board' ? 0.4 : 0.7; ctx.lineWidth = p.state === 'next' ? 3.5 : 2;
+  for (const p of spots) if (p.light) { const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.light); g.addColorStop(0, 'rgba(190,215,255,0.5)'); g.addColorStop(1, 'rgba(190,215,255,0)'); ctx.fillStyle = g; ctx.fillRect(p.x - p.light, p.y - p.light, p.light * 2, p.light * 2); }
+  if (run.mod.draw) { ctx.globalAlpha = 0.55; ctx.lineWidth = 2; ctx.strokeStyle = '#8fa6cf'; run.mod.draw(run.s, ctx, env(true, spots)); }
+  for (const p of spots) {
+    if (p.ring === false || p.state === 'done' || p.kind === 'water') continue;
+    ctx.strokeStyle = COL[p.state] || COL.idle;
+    ctx.globalAlpha = p.state === 'next' ? 0.6 + 0.4 * pulse : 0.7; ctx.lineWidth = p.state === 'next' ? 3.5 : 2;
     path(ctx, p, p.state === 'next' ? 3 + 4 * pulse : 1); ctx.stroke();
     if (p.reach && p.state === 'next') { ctx.globalAlpha = 0.25; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(p.x, p.y, p.reach, 0, TAU); ctx.stroke(); }
     if (p.k > 0) { ctx.globalAlpha = 1; ctx.lineWidth = 4; ctx.strokeStyle = '#cfe8ff'; ctx.beginPath(); ctx.arc(p.x, p.y, (p.r || 12) + 8, -Math.PI / 2, -Math.PI / 2 + TAU * p.k); ctx.stroke(); }
@@ -159,6 +148,7 @@ addMechanic('special', {
   targets: () => (on() && run.mod.targets ? run.mod.targets(run.s) : []),
   ownsStrip: () => on(),
   specialDone: () => run?.over === 'done',
+  wonWord: () => (run?.over === 'done' ? run.mod.won || 'DONE!' : null),
   drawFloor, drawLit, drawHud,
 });
 

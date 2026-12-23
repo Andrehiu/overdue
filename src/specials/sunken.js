@@ -1,20 +1,22 @@
 // The Sunken Stacks' special room, "Bail out": hold three valves for 3 s each while the water rises. Pure.
 import { dist, pickSpot, route } from './place.js';
+import { TAU } from '../util.js';
 
 // limit: seconds for the water to reach the top (each closed valve pushes it back). decay: how fast a valve springs open again.
-const TIERS = { 1: { limit: 48, decay: 0.3, back: 0.2 }, 2: { limit: 42, decay: 0.8, back: 0.16 } };
-export const HOLD = 3, REACH = 40, WADE = 0.65;
-const TALL = 0.75;   // share of the room's height the water can cover
+const TIERS = { 1: { limit: 60, decay: 0.3, back: 0.08 }, 2: { limit: 54, decay: 0.8, back: 0.06 } };
+export const HOLD = 3, REACH = 40, SLICK = 0.6, WADE = 0.45;   // walking speed on the wet floor, and in the water
+const TALL = 0.8;   // share of the room's height the water can cover
 
 const waterTop = (s) => s.f.H * (1 - TALL * s.level);
 const open = (s) => s.valves.filter((v) => v.k < 1);
-const target = (s) => { const list = open(s); return list.length ? list.reduce((a, b) => (b.k - dist(b, s.at) / 4000 > a.k - dist(a, s.at) / 4000 ? b : a)) : s.at; };
+const target = (s) => open(s)[0] || s.at;   // one after the other: the pipe runs left, right, left
 
 export default {
-  id: 'bail', book: 'sunken', title: 'Bail out', line: 'Hold each valve 3 seconds. The water is rising.',
+  id: 'bail', book: 'sunken', title: 'Bail out', line: 'Hold each valve 3 seconds. The water is rising.', won: 'BAILED OUT!',
   create(rng, f, tier = 1) {
     const valves = [];
-    for (const box of [[0.04, 0, 0.3, 0.7], [0.36, 0, 0.64, 0.5], [0.7, 0, 0.96, 0.7]]) valves.push({ ...pickSpot(f, rng, box, valves, 160), k: 0 });
+    // Low left, low right, high left: each walk goes through the middle of the room, and the low ones are soon under water.
+    for (const box of [[0.03, 0.7, 0.15, 1], [0.85, 0.6, 0.97, 0.72], [0.03, 0, 0.15, 0.35]]) valves.push({ ...pickSpot(f, rng, box, valves, 160), k: 0 });
     return { f, tier, t: 0, over: false, level: 0, ...TIERS[tier], valves, at: { ...f.spawn } };
   },
   step(s, dt, c) {
@@ -22,7 +24,8 @@ export default {
     if (s.over) return ev;
     s.t += dt; s.at = { x: c.player.x, y: c.player.y };
     s.level = Math.min(1, s.level + dt / s.limit);
-    for (const v of open(s)) {
+    const v = open(s)[0];
+    {
       if (dist(v, s.at) < REACH) v.k = Math.min(1, v.k + dt / HOLD + 1e-9);
       else v.k = Math.max(0, v.k - (dt * s.decay) / HOLD);
       if (v.k >= 1) { s.level = Math.max(0, s.level - s.back); ev.push({ type: 'sound', name: 'pickup' }, { type: 'burst', x: v.x, y: v.y }); }
@@ -31,7 +34,16 @@ export default {
     else if (s.level >= 1) { s.over = true; ev.push({ type: 'fail' }); }
     return ev;
   },
-  playerSpeed: (s, x, y) => (y > waterTop(s) ? WADE : 1),
+  playerSpeed: (s, x, y) => (y > waterTop(s) ? WADE : SLICK),
+  draw(s, ctx, { lit, spots }) {
+    for (const p of spots) {
+      if (p.kind === 'water') {
+        if (!lit) { ctx.fillStyle = 'rgba(60,130,215,0.55)'; ctx.fillRect(p.x - p.w / 2, p.y - p.h / 2, p.w, p.h); }
+        else { ctx.fillStyle = '#4f8fe0'; ctx.fillRect(p.x - p.w / 2, p.y - p.h / 2, p.w, 4); }
+      } else if (!lit) { ctx.fillStyle = '#35566a'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, TAU); ctx.fill(); }
+      else { ctx.beginPath(); for (let i = 0; i < 3; i++) { const a = (i / 3) * Math.PI, c = Math.cos(a) * p.r, v = Math.sin(a) * p.r; ctx.moveTo(p.x - c, p.y - v); ctx.lineTo(p.x + c, p.y + v); } ctx.stroke(); }
+    }
+  },
   goal(s) { const to = target(s); return { n: 3 - open(s).length, of: 3, left: Math.max(0, (1 - s.level) * s.limit), x: to.x, y: to.y }; },
   spots(s) {
     const top = waterTop(s), next = target(s);

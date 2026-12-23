@@ -1,7 +1,7 @@
 // Plays a special room (src/specials/) with no game around it: a real story arena, the player's real speed, and a chosen way of playing.
 import { generateArena, gridForAspect, setGrid, areaK, W, H, COLS, CELL } from '../../src/arena.js';
 import { layoutSeed } from '../../src/story.js';
-import { makeField, route } from '../../src/specials/place.js';
+import { makeField, route, clearBand } from '../../src/specials/place.js';
 import { baseStats } from '../../src/upgrades.js';
 import { Rng } from '../../src/util.js';
 
@@ -12,6 +12,7 @@ export const SHAPES = ['pillars', 'reading', 'scatter'];
 export function room(mod, { seed = 1, tier = 1, shape = 'pillars', screen = SCREENS[0] } = {}) {
   setGrid(...gridForAspect(screen, true));
   const arena = generateArena(layoutSeed(1 + (seed % 9), 2) + seed, 3, Math.round(4 * areaK()), shape);
+  if (mod.band) clearBand(arena, ...mod.band(H));
   const f = makeField(arena);
   return { f, s: mod.create(new Rng(seed), f, tier), arena };
 }

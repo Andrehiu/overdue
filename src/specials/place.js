@@ -10,6 +10,15 @@ export function makeField(arena) {
   return { W, H, cell: CELL, cols: COLS, rows: ROWS, solid, spawn: { x: W / 2, y: H / 2 } };
 }
 
+/** Takes away every shelf that reaches into the band of px y0..y1 (the train's track). Only opens floor, so the room stays connected. */
+export function clearBand(arena, y0, y1) {
+  const hit = (r) => r.y < y1 && r.y + r.h > y0;
+  const gone = arena.rects.filter(hit);
+  for (const r of gone) for (let y = r.y; y < r.y + r.h; y += CELL) for (let x = r.x; x < r.x + r.w; x += CELL) arena.solid[(y / CELL) * COLS + x / CELL] = 0;
+  arena.rects = arena.rects.filter((r) => !hit(r));
+  if (arena.shelves) arena.shelves = arena.shelves.filter((s) => !gone.some((r) => s.x * CELL >= r.x && s.x * CELL < r.x + r.w && s.y * CELL >= r.y && s.y * CELL < r.y + r.h));
+}
+
 /** Every free cell centre inside `box` (fractions of the room), clear of the HUD strip and the buttons in the bottom right. */
 export function freeCells(f, [x0, y0, x1, y1] = [0, 0, 1, 1]) {
   const out = [];

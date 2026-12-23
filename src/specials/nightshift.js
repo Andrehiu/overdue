@@ -1,7 +1,8 @@
 // The Night Shift's special room, "Closing time": pick up four returned books and walk each to its glowing gap on the shelves. Pure.
 import { dist, freeCells, pickSpot, route } from './place.js';
 
-const TIERS = { 1: { limit: 65 }, 2: { limit: 52 } };
+// carry: walking speed with a book in your arms.
+const TIERS = { 1: { limit: 72, carry: 0.82 }, 2: { limit: 68, carry: 0.75 } };
 const REACH = 24;
 
 /** A gap is a free cell beside a shelf; `sx, sy` point at the shelf. */
@@ -16,17 +17,16 @@ const nearest = (list, p) => list.reduce((a, b) => (dist(b, p) < dist(a, p) ? b 
 const target = (s) => (s.carry ? s.carry.gap : nearest(s.books.filter((b) => !b.placed), s.at));
 
 export default {
-  id: 'closing', book: 'nightshift', title: 'Closing time', line: 'Walk each returned book to its glowing gap.',
+  id: 'closing', book: 'nightshift', title: 'Closing time', line: 'Carry each returned book across to its glowing gap.', won: 'SHELVED!',
   create(rng, f, tier = 1) {
-    const sides = [[0.04, 0, 0.34, 1], [0.66, 0, 0.96, 1]], spots = [], books = [];
+    // All the books lie at one end of the room and all the gaps are at the other, so every one is a walk across it.
+    const ends = [[0.1, 0, 0.22, 1], [0.78, 0, 0.9, 1]], side = rng.int(0, 1), spots = [], books = [];
     for (let i = 0; i < 4; i++) {
-      // Chapter 4: every gap is across the room from its book.
-      const from = sides[i % 2], to = tier > 1 ? sides[(i + 1) % 2] : [0.2, 0, 0.8, 1];
-      const at = pickSpot(f, rng, from, spots); spots.push(at);
-      const gap = gapIn(f, rng, to, spots); spots.push(gap);
+      const at = pickSpot(f, rng, ends[side], spots, 90); spots.push(at);
+      const gap = gapIn(f, rng, ends[1 - side], spots); spots.push(gap);
       books.push({ x: at.x, y: at.y, gap, placed: false });
     }
-    return { f, tier, t: 0, limit: TIERS[tier].limit, over: false, books, carry: null, at: { ...f.spawn } };
+    return { f, tier, t: 0, ...TIERS[tier], over: false, books, carry: null, at: { ...f.spawn } };
   },
   step(s, dt, c) {
     const ev = [];
@@ -43,6 +43,14 @@ export default {
     if (s.books.every((b) => b.placed)) { s.over = true; ev.push({ type: 'done' }); }
     else if (s.t >= s.limit) { s.over = true; ev.push({ type: 'fail' }); }
     return ev;
+  },
+  playerSpeed: (s) => (s.carry ? TIERS[s.tier].carry : 1),
+  draw(s, ctx, { lit, spots }) {
+    for (const p of spots) {
+      const x = p.x - p.w / 2, y = p.y - p.h / 2;
+      if (!lit) { ctx.fillStyle = p.kind === 'book' ? '#8fb8ff' : '#2b4a63'; ctx.fillRect(x, y, p.w, p.h); }
+      else if (p.kind === 'book') { ctx.beginPath(); ctx.moveTo(x + 4, y); ctx.lineTo(x + 4, y + p.h); ctx.moveTo(p.x - 1, p.y - 4); ctx.lineTo(x + p.w - 3, p.y - 4); ctx.stroke(); }
+    }
   },
   goal(s) {
     const n = s.books.filter((b) => b.placed).length, to = n < 4 ? target(s) : s.at;
