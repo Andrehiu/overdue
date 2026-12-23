@@ -1,0 +1,33 @@
+// Who comes first in a full room: how strong the rim round the librarian is, how much your own books fade over a boss's face, and
+// when the room title and noise meter make way for a boss under them. Pure; drawn by src/art/rim.js, src/render.js and src/looks-live.js.
+
+export const RIM = { near: 170, few: 4, many: 15, rest: 0.6 };   // things within `near` px; at `many` the rim is at full strength
+const clamp01 = (v) => Math.max(0, Math.min(1, v));
+
+/** How many of the lists' things ({x, y, dead?}) are within RIM.near of p. */
+export function crowdAt(p, ...lists) {
+  let n = 0; const r2 = RIM.near * RIM.near;
+  for (const list of lists) for (const t of list) { const x = t.x - p.x, y = t.y - p.y; if (!t.dead && x * x + y * y < r2) n++; }
+  return n;
+}
+/** Rim strength 0.6..1 for n things near. */
+export const rimAlpha = (n) => RIM.rest + (1 - RIM.rest) * clamp01((n - RIM.few) / (RIM.many - RIM.few));
+
+/** Gone from sight. `under` alone only says books can't hit him: the Ghostwriter writes in plain view. */
+const away = (b) => !b || b.dead || (b.under && b.bossKind === 'inkmaw');
+
+export const OVER_BOSS = 0.4, SOFT = 26;   // your books over a boss; px from full fade to none, so nothing blinks at his edge
+/** How visible a book of yours is at (x, y): 0.4 on the boss, 1 away from him. */
+export function overBoss(x, y, b) {
+  if (away(b)) return 1;
+  const d = Math.hypot(x - b.x, y - b.y) - b.r;
+  return OVER_BOSS + (1 - OVER_BOSS) * clamp01(d / SOFT);
+}
+
+export const UNDER_TITLE = 0.35;
+const TALL = { grandfather: 140, ghostwriter: 100 };   // px he reaches above his middle; the others: their radius
+/** Is the boss under the box {x, y, w, h} (world px)? */
+export function bossUnder(b, box) {
+  if (away(b)) return false;
+  return b.x + b.r > box.x && b.x - b.r < box.x + box.w && b.y + b.r > box.y && b.y - (TALL[b.bossKind] || b.r) < box.y + box.h;
+}
