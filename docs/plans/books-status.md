@@ -14,6 +14,10 @@
 | session_014kswNjWcj4BFSdYefYaY9r (Sonnet, tester) | Final test part A on 14187e5: old saves, menus, books 1 to 4 muted | none | 12:30 |
 | session_014kswNijpwNWKw5GCtQo2MK (Sonnet) | Two flaky checks: wide card loops, newplayer beats 1 and 3 | `claude/books-qa-flakes` | 11:05 |
 | session_014kswNh6hFXibMfMuf9GehB (Sonnet) | Balance part 2: books 5 to 7 and the seven finales | `claude/books-balance-2` | 13:30 |
+| session_014kswNkFyvr6h5sWk5AAwC2 (Sonnet, tester) | Final test part B on de599f9: books 5 to 7, every boss | none | 13:15 |
+| session_014kswNmQatPo4Eabga5pYBK (Sonnet, tester) | Final test part C on de599f9: slow phones, menus, rough handling | none | 13:15 |
+| session_014kswNi6jzrCewZPxLNAiHj (Sonnet, reviewer) | Reads the whole diff against main (`books-review.md`) | none | 12:45 |
+| session_014kswNhE9i4Xd7ecyfX3ZbL (Sonnet) | Fix round: gets findings by message (`books-fixes.md`) | `claude/books-fixes` | stays open |
 | session_014kswNkkC4kv6xc69GTDkjc (Sonnet) | Final balance part 1: books 1-4, four leftovers (handoff books-balance-1.md) | `claude/books-balance-1` | 11:35 |
 
 ## Next three
@@ -59,6 +63,7 @@
 - **Stage 3, perk looks and gold hearts** (`claude/books-s3` c4f70b4, CI green, full QA passed). Tests 672/672 after merge, replay of 76 rooms identical.
 
 ## Notes for the next planner
+- **Owner, 23 Dec 10:38: "launch 4 more sessions if it will help you"** → 8 at once for the final stretch. As sessions finish, go back towards 4; don't start new building work with the extra slots.
 - **Merged 10:24 into de599f9:** conservatory-2, clockwork-2 (big gears; screenshots match the picked design; 43/24/24/22/19%), unwritten-2 (shelf after all seven books; loud chapter 1 9 to 17%). 730 tests, replay identical.
 - **balance-1 (e8cda96) reviewed, sent back for one thing:** all 20 chapters within 8 points (Night Shift 96/86/72/68/45, Sunken 59/52/44/34/26, Horror 41/43/27/31/23, Western 38/33/35/26/23), but the 28-page elite burst in wing 15 is a closed ring up close. Cap by hit sizes, at most 8 pages in wing 2. The old saves' replay differs only in wings 2, 4, 7, 10, 11, 15, 17, 18.
 - **For the fix round after the testers:** the title screen's Continue still offers The Unwritten chapter 5 on an all-done save.
