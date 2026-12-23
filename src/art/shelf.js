@@ -475,7 +475,7 @@ const selOf = (book) => { const i = +String(book.sel || 'c0').slice(1); return S
 const startLabel = (book) => { const c = selOf(book) || book.chapters[0]; return c.state === 'locked' ? (String(book.sel)[0] === 'l' ? 'Not found yet' : locksWhy(book)) : `Start: ${c.name}`; };
 export function bookHits(L, book) {
   const say = { cleared: 'cleared', new: 'new', locked: 'locked' };
-  return [{ id: 'back', label: 'Shelf', ...L.back }, ...book.lost.map((l, i) => ({ id: `l${i}`, label: l.found ? `Lost chapter ${l.name}, found` : 'A lost chapter, not found yet', ...L.lost[i] })),
+  return [{ id: 'back', label: book.toTitle ? 'Title' : 'Shelf', ...L.back }, ...book.lost.map((l, i) => ({ id: `l${i}`, label: l.found ? `Lost chapter ${l.name}, found` : 'A lost chapter, not found yet', ...L.lost[i] })),
     { id: 'start', label: startLabel(book), ...L.start }, ...book.chapters.map((c, i) => ({ id: `c${i}`, label: `Chapter ${i + 1}, ${c.name}, ${say[c.state]}`, x: L.rows[i].x, y: L.rows[i].y - L.gap / 2, w: L.rows[i].w, h: L.rows[i].h + L.gap }))];
 }
 function spread(g, L, color) {   // cover board, page edges, two curved pages
@@ -520,7 +520,7 @@ function bookScene(g, W, H, L, m) {
   }
   const off = c.state === 'locked'; button(g, L.start, startLabel(m), off ? '#b9a684' : TEAL, off ? '#4a3a2a' : TEALINK, 18 * Math.min(1.25, Math.max(0.92, u)));
   m.chapters.forEach((ch, i) => chapterRow(g, L.rows[i], i, ch, m.sel === `c${i}`, b.color));
-  drawHeader(g, L, 'Shelf', m.fines);
+  drawHeader(g, L, m.toTitle ? 'Title' : 'Shelf', m.fines);
 }
 const glow2 = (g, x, y, r) => { const q = g.createRadialGradient(x, y, 10, x, y, r); q.addColorStop(0, 'rgba(255,197,107,0.45)'); q.addColorStop(1, 'rgba(255,197,107,0)'); g.fillStyle = q; g.fillRect(0, 0, 9999, 9999); };
 export function drawOpenBook(ctx, W, H, book, env = {}) {

@@ -43,7 +43,7 @@ function surface(host) {
 
 // ---- the shelf and the open book (screen #story) ----
 const shelfNow = () => { const m = shelfModel(progress, { tester: tester.on, msg: view.msg, sel: view.press }); return view.played ? m : { ...m, cont: null }; };
-const bookNow = () => bookModel(progress, view.book, view.sel, { tester: tester.on });
+const bookNow = () => ({ ...bookModel(progress, view.book, view.sel, { tester: tester.on }), toTitle: !view.played });   // the back button says where it goes
 
 function draw() {
   const host = $('#story'), s = surface(host);

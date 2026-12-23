@@ -1,28 +1,13 @@
-// Title options, monsters in the dark and the ending (src/art/title.js, dark-monsters.js, finale.js): everything draws on a stub canvas, on every screen, cheaply.
+// Monsters in the dark and the ending (src/art/dark-monsters.js, finale.js): everything draws on a stub canvas, on every screen, cheaply.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { stubCanvas } from './art-stub.mjs';
 const { calls, ctx, reset } = stubCanvas();
-const T = await import('../src/art/title.js'), D = await import('../src/art/dark-monsters.js'), F = await import('../src/art/finale.js');
+const D = await import('../src/art/dark-monsters.js'), F = await import('../src/art/finale.js');
 const { drawEnemy, drawWorms } = await import('../src/enemy-art.js'), { WHO } = await import('../src/art/librarians.js');
 const NOTCH = { l: 47, r: 47, t: 0, b: 21 }, SCREENS = [[844, 390, NOTCH], [844, 390, {}], [667, 331, {}], [932, 430, { l: 59, r: 59, t: 0, b: 21 }], [1180, 820, {}], [1024, 768, { t: 24 }]];
 const clean = (g, what) => { assert.equal(g.depth, 0, `${what}: unbalanced save/restore`); assert.equal(calls.nan, 0, `${what}: NaN`); };
 
-test('titles: every option paints on every screen; what moves is at most two small boxes and builds nothing new', () => {
-  for (const [W, H] of SCREENS) for (const o of T.TITLES) {
-    T.freeTitle(); reset(); const g = ctx(); for (const step of T.titleSteps(W, H, 2, o)) step(g); clean(g, `${o} ${W}`);
-    for (const low of [false, true]) {
-      const M = T.titleMovers(W, H, 2, low, o), made = calls.canvases, m = ctx(); assert.ok(M.length <= 2);
-      for (const q of M) { assert.ok(q.w * q.h < W * H * 0.06, `${o} ${W}: ${q.w} x ${q.h}`); for (const t of [0, 1.3, 7]) q.draw(m, t); }
-      clean(m, `${o} movers`); assert.equal(calls.canvases, made); assert.equal(m.count.drawImage, M.length * 3);
-    }
-  }
-  assert.ok(T.TITLES.includes(T.TITLE));
-});
-test('the logo keeps its shape and fits the room it is given', () => {
-  for (const [w, h] of [[355, 58], [280, 45], [500, 200]]) { const f = T.logoFit(w, h); assert.ok(f.w <= w + 1e-6 && f.h <= h + 1e-6); }
-  const g = ctx(); reset(); T.drawLogo(g, 422, 60, 300); clean(g, 'logo'); assert.equal(g.count.drawImage, 1);
-});
 const NIGHT = { lamps: [], player: { x: 9000, y: 9000 }, reach: 230 }, env = { player: { x: 300, y: 20 }, playing: true, motion: true }, one = (g, e) => drawEnemy(g, e, env);
 const mon = (type, more) => ({ type, x: 10, y: 20, r: 12, t: 0.4, vs: 1.2, hp: 2, maxHp: 2, atkT: 9, ...more });
 const drawn = (list, light = NIGHT, dt = 1) => { const g = ctx(); g.globalAlpha = 1; D.drawDarkEdges(g, list, one, light, dt); return g; };
