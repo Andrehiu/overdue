@@ -26,3 +26,9 @@ Most hits in every chapter are elite pages (the late-tier rule, shared by all bo
 ## The finale check's mechanic factor (test/story-meta.test.js): 1.45
 Wing 38 at spawnMult 0.975 clears 23% (120 games); wing 33 at spawnMult 1.38 clears 22% (1.44.0-conservatory.md, `mixed` policy).
 So the same difficulty takes 1.38 / 0.975 = 1.42 times less budget here.
+
+## Speed
+30-enemy room, 4x-throttled, 5 samples, update + draw (headless, no GPU): plain wing 18 room 14.9 ms, wing 35 15.5 ms (+0.6),
+wing 36 12.2 ms (-2.7). A 3-sample run read wing 35 at +2.1 ms, so one run is about ±2 ms.
+The Grandfather's room read 19.4 ms against 15.9 for the plain room in that run (37 enemies, 42 pages).
+Art memory freed on leaving (`cacheDrop`) was not measured.
