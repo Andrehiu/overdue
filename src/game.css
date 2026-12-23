@@ -667,3 +667,10 @@ body.portrait .cards .card .look-loop { width: 100%; margin-left: 0; }
 }
 /* A tip during a duel, or one too long for one line: bottom middle, above a boss's bar, off the bell, the hand and the chapter name. */
 #toast.strip.duel, #toast.strip.tall, #toast.low.duel { top: auto; bottom: calc(var(--sa-b, 0px) + 44px); max-width: 44%; }
+/* Something is under a button (src/btnfade.js): ring, fill and icon fade to half; the label keeps its strength and gets a dark edge. */
+#btnDash::before, #btnShhh::before, #btnDash .ico, #btnShhh .ico { transition: opacity .15s; }
+#touchUI #btnDash, #touchUI #btnShhh { transition: filter .2s, opacity .2s, box-shadow .15s, border-color .15s, background-color .15s; }
+#touchUI button.under:not(.held):not(.guide-hl) { background-color: rgba(0,0,0,0); border-color: color-mix(in srgb, var(--c) 50%, transparent); box-shadow: none; }
+#touchUI button.under:not(.held):not(.guide-hl)::before, #touchUI button.under:not(.held):not(.guide-hl) .ico { opacity: .5; }
+#touchUI button.under .lbl, #touchUI button.under .cd { text-shadow: 0 0 2px #000, 0 0 2px #000, 0 0 .25em #000, 0 1px 1px #000; }
+#touchUI button.under.cooling .lbl { opacity: 1; }

@@ -1950,6 +1950,15 @@ async function bossClearFlow() {   // the chapter is saved when its boss falls, 
         return { top: t.top, bottom: t.bottom, left: t.left, right: t.right, pause: [p.left, p.top], h: innerHeight };
       }, [wing, room]);
       record('bossclear', `${w}x${h} wing ${wing} room ${room}: a tip sits in the top strip, clear of the floor and the pause button`, r.top >= 0 && r.bottom <= r.h * 0.13 && (r.right <= r.pause[0] || r.bottom <= r.pause[1]), JSON.stringify(r));
+      // DASH fades while a monster is under it (its label does not), and is full again once the floor there is free
+      const fade = await page.evaluate(() => {
+        const o = window.__overdue, c = document.querySelector('canvas').getBoundingClientRect(), b = document.querySelector('#btnDash'), q = b.getBoundingClientRect(), z = c.width / o.W;
+        const look = () => { o.render(); return [b.classList.contains('under'), getComputedStyle(b.querySelector('.lbl')).opacity]; };
+        o.enemies.splice(0); o.hazards.length = 0;
+        const x = (q.x + q.width / 2 - c.x) / z, y = (q.y + q.height / 2 - c.y) / z, e = o.makeEnemy('golem', x, y); e.x = x; e.y = y;
+        const over = look(); o.enemies.splice(0); return { over, free: look() };
+      });
+      record('bossclear', `${w}x${h}: DASH fades while a monster is under it, the label stays`, fade.over[0] === true && fade.over[1] === '1' && fade.free[0] === false, JSON.stringify(fade));
       await page.screenshot({ path: join(OUT, `boss-tip-${w}.png`) });
     }
     const left = await page.evaluate(() => { const o = window.__overdue; o.startRun('story', 19); o.startWave(2); o.stepN(2); const in19 = !!o.quietRoom; o.startRun('story', 1); o.stepN(2); return { in19, after: !!o.quietRoom }; });

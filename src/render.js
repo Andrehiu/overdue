@@ -2,10 +2,13 @@
 // Split out of main.js in v1.24.1 with no behaviour change.
 import { bossLit, faint, BOSS_FLASH } from './flash.js';
 import { NOISE, tierIndex, shhhNeed } from './noise.js';
-import { fps, game, arena, ctx, settings, player, courier, stats, books, hazards, enemies, rings, telegraphs, flashes, wingDef, viewScale, dpr, canvas, pickups, puddles, orbiterPositions, orbitRest, ORBIT_SCALE, cats, zaps, stamps, texts, uiK, touch, mouse, BOSS_TRANS, short, particles, isStory, UW, comboMult, spawnQueue, isSurvive, btnDash, btnShhh, UH, DEBUG, HITFX, PERF, LIGHTRES, stress, isNoisy, shhhReady } from './state.js';
+import { fps, game, arena, ctx, settings, player, courier, stats, books, hazards, enemies, rings, telegraphs, flashes, wingDef, viewScale, dpr, canvas, pickups, puddles, orbiterPositions, orbitRest, ORBIT_SCALE, cats, zaps, stamps, texts, uiK, touch, mouse, BOSS_TRANS, short, particles, isStory, UW, comboMult, spawnQueue, isSurvive, btnDash, btnShhh, UH, DEBUG, HITFX, PERF, LIGHTRES, stress, isNoisy, shhhReady, contentRect } from './state.js';
 import * as lib from './librarian-live.js';
 import { drawLooksFloor, drawLooksTop, drawLookThrown, drawLookOrbiter, drawSplitEnemy, drawLooksUnderfoot, drawLooksUnder, drawLooksOver, looksShake, ownBolts, setLookScale } from './looks-live.js';
 import { W, H, SAFE, CELL, COLS, ROWS, areaK, PORTRAIT } from './arena.js';
+import { under } from './btnfade.js';
+import { vineRoom } from './mechanic-vines.js';
+import { vineCells } from './vines.js';
 import { mech } from './mechanics.js';
 import { drawPage, drawPageNews } from './torn-pages-live.js';
 import { planProps, drawProp } from './props.js';
@@ -877,6 +880,7 @@ function drawHUD() {
     setTouchButton(btnDash, kDash, dashReady ? 0 : player.dashCd, dashLabel);
     const duel = lib.button();   // the Deputy: hold to duel, then DRAW
     setTouchButton(btnShhh, duel ? duel.k : kShhh, duel ? 0 : shhhSecs, duel ? duel.label : shhhLabel);
+    fadeButtons(!duel && shhhLabel.startsWith('BANK') && shhhReady());
     if (player.rapidT > 0) cooldown(30, UH - 30, '☕x2', player.rapidT / 6, '#c69c6d');
   } else {
     cooldown(30, UH - 30, dashLabel, kDash, '#9be7dc', dashReady ? 0 : player.dashCd);
@@ -992,6 +996,26 @@ function setTouchButton(btn, k, secs, label) {
   btn.classList.toggle('cooling', !ready);
   btn.querySelector('.cd').textContent = text;
   btn.querySelector('.lbl').textContent = label;
+}
+
+/** Where DASH and SHHH! sit, in room pixels. Read from the page only when the window changes (a layout read every frame costs). */
+let spots = null, spotsFor = '';
+function buttonSpots() {
+  const key = `${innerWidth}x${innerHeight}`;
+  if (key === spotsFor) return spots;
+  const c = contentRect(canvas), z = c.width / W;
+  const list = [btnDash, btnShhh].map((btn) => { const q = contentRect(btn); return { btn, x: (q.left - c.left + q.width / 2) / z, y: (q.top - c.top + q.height / 2) / z, r: q.width / 2 / z }; });
+  if (!list.every((s) => s.r > 0)) return [];   // not shown yet
+  spotsFor = key; return (spots = list);
+}
+function fadeButtons(bankReady) {
+  if (game.state !== 'playing') return;
+  const v = vineRoom()?.vines, vines = v ? vineCells(v).filter((q) => q.left > 0).map((q) => ({ x: q.x, y: q.y, r: v.cell / 2 })) : [];
+  for (const s of buttonSpots()) {
+    const hit = !(s.btn === btnShhh && (bankReady || s.btn.classList.contains('tolling')))
+      && (under(s.x, s.y, s.r, enemies) || under(s.x, s.y, s.r, hazards) || under(s.x, s.y, s.r, vines));
+    s.btn.classList.toggle('under', hit);
+  }
 }
 
 function drawCrosshair() {
