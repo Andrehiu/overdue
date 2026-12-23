@@ -23,7 +23,7 @@ import { bg, buildBackground, resetLights, render, statusSprite, aimStickShown, 
 
 import { splits, splitHp, SPLIT, STAMP, MAX_STAMPS, stampStep, inStamp, hardbackHit, HARDBACK, TETHER, tetherHit, tetherStep, unbind, tethered, puddleExpire, puddleSlow, PUDDLE } from './editions.js';
 import { tidePhase } from './tide.js';
-import { chapterFor, WINGS, roomsIn, bossRoom, eliteRoom, SURVIVE_SECONDS, difficulty, composeRoom, layoutSeed, roomShape, composeExtra } from './story.js';
+import { chapterFor, WINGS, roomsIn, bossRoom, eliteRoom, SURVIVE_SECONDS, difficulty, composeRoom, layoutSeed, roomShape, composeExtra, bossFamilyMult } from './story.js';
 import { placeName } from './book-menu.js';
 import { DOORS, soleDoor, doorOffer, applyDoor, doorReward, mysteryPrize, rarePick } from './doors.js';
 import { GUIDE_FLAG, shouldGuide, GUIDE_BEATS, badgeFlag, badgedCards } from './newplayer.js';
@@ -1450,6 +1450,7 @@ function damageEnemy(e, dmg, kx, ky, crit, src = 'other', indirect = false) {
   if (e.dead) return false;
   if (e.under) return false;   // a submerged Ink Eel can't be hurt by anything (books, orbit, cat, ink, SHHH)
   if (e.trans > 0) { bossImmune(e); return false; }   // boss is mid-transformation
+  if (e.type === 'boss' && game.mode === 'story') dmg *= bossFamilyMult(game.owned);   // weak perk families (src/story.js); before the clamp, so no duel is skipped
   if (e.clamp) { dmg = e.clamp(dmg, src); if (!(dmg > 0)) return true; }   // The Fastest Pen: no hit skips one of his duels
   if (e.ward?.(src)) return true;   // Mort Script: nothing of yours hurts him, only The Quiet One
   if (e.edition === 'hardback') {

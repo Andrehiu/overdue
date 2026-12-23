@@ -100,7 +100,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/librarians.js` | 400 | The playable librarians: courier (today's, unchanged), the Cat, the Janitor, the Archivist and the Deputy. Pure rules (no DOM), unit-tested in |
 | `src/look-moments.js` | 43 | When the slow look moments may play (pure rules, no drawing). Neither moment changes a simulation step: the real-time loop in main.js |
 | `src/looks-live.js` | 211 | The build looks in play: which look leads, and where its hits, stains, paths and tears are. Drawing state only: nothing here |
-| `src/main.js` | 1982 | OVERDUE! — Night Shift at the Meme Library |
+| `src/main.js` | 1983 | OVERDUE! — Night Shift at the Meme Library |
 | `src/mechanic-duel.js` | 461 | Book 4, The Western as a mechanic (src/mechanics.js): the four monsters here, the quick-draw duel below them. |
 | `src/mechanic-gears.js` | 250 | Book 6, The Clockwork Archive as a mechanic (src/mechanics.js): the gears in the floor here, the four monsters below them. |
 | `src/mechanic-harbour.js` | 30 | Wing 15's harbour as a mechanic (src/mechanics.js): the Harbourmaster's tells, under the pages and the lights. The boss itself is in src/bosses.js. |
@@ -134,7 +134,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/status.js` | 146 | Status effects (v1.15.0 part A): ink, chill, static + Pop-up Book maths. Pure module (no DOM), unit-tested. |
 | `src/stopped.js` | 15 | What stopped you, by its shown name, for the end screen. `src` is the id of the last heart's source (game.lastHit). Pure; nothing is saved. |
 | `src/story-end.js` | 12 | The last scene of the story, one step at a time (pure, test/story-end.test.js). The room behind it is over: whatever arrives late (a blot |
-| `src/story.js` | 284 | Story mode: handmade library wings (7 rooms each in Act I, 9 in Act II), unlocked in order. Pure module (no DOM) so it is unit-tested. |
+| `src/story.js` | 297 | Story mode: handmade library wings (7 rooms each in Act I, 9 in Act II), unlocked in order. Pure module (no DOM) so it is unit-tested. |
 | `src/themes.js` | 67 | Act themes (v1.16.0): one object per act, read by buildBackground() and the lamp glow in main.js. |
 | `src/tide.js` | 55 | Rising tide (v1.30.0, wing 17 "The Floodgates"): every TIDE.period seconds the water creeps over the stone next to it. |
 | `src/title-flicker.js` | 16 | The title's lamp: every 20 to 30 s the top right wall lamp dims and comes back, twice, softly (pure, test/title-flicker.test.js). |
@@ -213,6 +213,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/book-progress.test.js` | 133 | What old and new saves have open under the books (src/book-progress.js). Saves in test/fixtures/saves are made up. |
 | `test/book-shapes.test.js` | 142 | The rooms of books 3 to 7: every new shape on every screen size, dense and sparse, and again under its own book's rule. |
 | `test/books.test.js` | 42 | The seven books' lists and helpers (src/books.js). Pure data, no DOM. |
+| `test/boss-family.test.js` | 13 | Weak perk families get more damage against bosses (story only; main.js applies it). |
 | `test/boss-names.test.js` | 38 | The names of the bosses of chapters 1-4 (src/boss-names.js): one each, short, no doubles, and nothing of theirs in a save. |
 | `test/bot-books.test.js` | 15 | The balance bot's per-book play (scripts/bot-books.mjs): the walk around shelves. |
 | `test/btnfade.test.js` | 11 |  |
@@ -593,9 +594,9 @@ lead:16 · s:17 · pool:20 · flights:25 · clearLooks:29 · syncLook:32 · is:4
 - **Update** (1010–1284): step:1013 · playerSaves:1055 · startGuideBeat:1059 · updateGuide:1066 · endGuide:1084 · moveInput:1094 · nearestEnemy:1109 · updatePlayer:1120 · spawnBook:1209 · MARGIN_SIDE:1226 · marginBook:1227 · fire:1229 · abilityReady:1257 · inkBurst:1268
 - **Status effects (v1.15.0 part A: ink, chill, static, pops). The maths lives in src/status.js.** (1285–1387): hitsPerSec:1293 · zapArc:1295 · onBookHit:1307 · doZap:1318 · popAt:1333 · inkSplash:1361 · tickStatus:1375 · updateStatusFx:1383
 - **Enemies and bosses: SHHH, flow field, updateEnemies, the boss and Harbourmaster AI, hazards** (1388–1445): nextToShelf:1392 · doShhh:1400 · bossImmune:1438
-- **Damage and death: damageEnemy, killEnemy, Edition death effects, hurting the player** (1446–1629): damageEnemy:1449 · killEnemy:1499 · editionDeath:1550 · updateTethers:1566 · updatePuddles:1575 · updateStamps:1576 · buzz:1589 · hurtPlayer:1594
-- **Books in flight, orbiters, cats, hazards, rings, pickups, particles** (1630–1832): critChance:1634 · lastChapterMult:1635 · shelfBurstAt:1645 · updateBooks:1659 · updateHazards:1753 · updateRings:1779 · updatePickups:1793 · updateParticles:1811
-- **Main loop (fixed 120 Hz simulation, render every animation frame)** (1833–1982): frame:1838 · drawVersionLabels:1868 · checkForUpdate:1889 · applyUpdate:1909
+- **Damage and death: damageEnemy, killEnemy, Edition death effects, hurting the player** (1446–1630): damageEnemy:1449 · killEnemy:1500 · editionDeath:1551 · updateTethers:1567 · updatePuddles:1576 · updateStamps:1577 · buzz:1590 · hurtPlayer:1595
+- **Books in flight, orbiters, cats, hazards, rings, pickups, particles** (1631–1833): critChance:1635 · lastChapterMult:1636 · shelfBurstAt:1646 · updateBooks:1660 · updateHazards:1754 · updateRings:1780 · updatePickups:1794 · updateParticles:1812
+- **Main loop (fixed 120 Hz simulation, render every animation frame)** (1834–1983): frame:1839 · drawVersionLabels:1869 · checkForUpdate:1890 · applyUpdate:1910
 
 ## src/mechanic-duel.js
 
@@ -735,7 +736,7 @@ stepStoryEnd:5
 
 ## src/story.js
 
-chapterCache:29 · chapterFor:31 · roomsIn:41 · eliteRoom:42 · bossRoom:43 · curveRoom:44 · SURVIVE_CHUNKS:52 · SURVIVE_ROOMS:53 · roomGoal:55 · everyRoom:66 · WINGS:67 · NEW_BOOKS:134 · addBook:135 · actOf:145 · roomKind:148 · capTier:162 · wingBudget:163 · wingHp:164 · paceTier:169 · rawGap:175 · easeGap:179 · difficulty:180 · threat:211 · mix:215 · eliteOf:218 · composeRoom:221 · composeExtra:252 · layoutSeed:258 · forcedRoom:260 · roomShape:266 · roomReward:278 · firstClearBonus:283
+chapterCache:29 · chapterFor:31 · roomsIn:41 · eliteRoom:42 · bossRoom:43 · curveRoom:44 · SURVIVE_CHUNKS:52 · SURVIVE_ROOMS:53 · roomGoal:55 · everyRoom:66 · WINGS:67 · NEW_BOOKS:134 · addBook:135 · actOf:145 · roomKind:148 · capTier:162 · wingBudget:163 · wingHp:164 · paceTier:169 · rawGap:175 · easeGap:179 · difficulty:180 · threat:211 · mix:215 · eliteOf:218 · composeRoom:221 · composeExtra:252 · layoutSeed:258 · forcedRoom:260 · roomShape:266 · roomReward:278 · firstClearBonus:283 · BOSS_FAMILY:288 · bossFamilyMult:292
 
 ## src/themes.js
 
@@ -1301,6 +1302,10 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 - 25: a book is built only when all its wings exist
 - 30: tiers: wing - 1 for existing wings, stored for new ones
 - 34: menu texts that name how many books or chapters there are agree with the data
+
+## test/boss-family.test.js
+
+- 6: Multi-shot builds are untouched; a focused Ricochet or status build does more; strong perks fade the extra away
 
 ## test/boss-names.test.js
 
