@@ -1,4 +1,4 @@
-# Books status (updated 24 Dec 2026, 04:35 SGT)
+# Books status (updated 24 Dec 2026, 05:16 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 15, session_014kswNkh3ZM3C7uX4ZMpAjB (depth 2 of 8), branch `claude/affectionate-lovelace-3a52mz`. Took over from planning 14 (session_014kswNkPim7gw48MMmaDYwY, stopped).
@@ -11,7 +11,7 @@
 | Session | Task | Branch | Until (SGT) |
 |---|---|---|---|
 | session_014kswNhE9i4Xd7ecyfX3ZbL | Night Shift chapters 3 and 4 too hard (42 and 46 against 70 and 60): cause, then ease; lost wing 16 | `claude/books-fixes` | 05:30 |
-| session_014kswNjfncx6q9RftK3kow8 | Wing 31: 19 of 48 bot games timed out with Snapdragons alive: can the player always reach them? Launch blocker if not | `claude/books-fixes-31` or a patch | 05:20 |
+| session_014kswNjfncx6q9RftK3kow8 | Wing 31 only, one dial: 67% -> 44-54%. Hard stop: otherwise 2.0 ships with it as it is | patch file on `claude/books-mix-b` | 05:55 |
 
 **Merged 03:00:** mix A 7bd1fe9: fines banked per room and on hide/close (launch blocker closed), no cursed Mystery Shelf in chapter 1 until cleared, first duel harmless. The session is free.
 **Merged 03:15:** clarity c4873c9 (as 3543b24): light rim round all five librarians, own books 40% over a boss, title and noise meter 35% while a boss is under them. Its full QA: 2,014 passed, 0 failed. Session free. Combo card line cut off on five cards: with the menus session.
@@ -19,6 +19,8 @@
 **04:00:** menus 834bd51 merged (1294133): boss line in a paper panel, tips at the bottom edge and never on a boss bar, combo card line, Book rules page. Full QA on 922d95d: 2,048 passed, 2 failed (4x-throttled frame time, wings 15 and 18). Checked in pairs on one machine: new version 2 full runs 0 failed; 642e334 3 runs, 1 failed (wing 15). So it is machine noise near the limit, not tonight's work.
 
 **Final balance round (3543b24, 48 games each):** claude/books-fixes 538e23d, docs/balance/2.0-final.md. With the current targets (Horror 55/50/46/42/37, Western 53/48/44/40/35) 30 of 35 are within 10; off: wing 4 (-28), 7 (-14), 29 (+14, accepted before), 34 (+16), 35 (+12). Noise is about 14.
+
+**05:15, wing 31 is NOT a blocker:** the bot stood still behind shelves; 0 of 500 seeds per room shape has a Snapdragon that can't be reached and hit (new test). Bot fixed in books-200. Real rates with the fixed bot, 48 games: wing 30 56, 31 67, 33 48 (targets 46, 42, 33).
 
 ## Next
 1. Two answers above, then a quick re-check of the chapters they change.
