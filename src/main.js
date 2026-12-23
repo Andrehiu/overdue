@@ -53,6 +53,7 @@ import { inkEscape } from './boss-inkmaw.js';
 import { MONSTERS, BOSSES } from './monsters.js';
 import { bossKind } from './bosses.js';
 import { forceAuthor, fellAuthor, readyAuthor, leaveAuthor } from './boss-authors.js';
+import { CHAPTER_AUTHORS } from './boss-names.js';
 import { renderCodexBooks } from './codex-books.js';
 import { pageReset, pageRoom, pageStep, pageSpot } from './torn-pages-live.js';
 import { walkGrid, wallRects, collideWorld, updateFlow, resetFlow, dropFlow } from './nav.js';
@@ -70,7 +71,7 @@ const LEGACY_ROOMS = DEBUG && new URLSearchParams(location.search).has('legacyro
 
 function updateSourceBadge() {
   const el = $('#source');
-  if (el) el.textContent = `📚 ${content.books.length} titles on the shelves · ${content.authors.length} rogue authors at large`;
+  if (el) el.textContent = `📚 ${content.books.length} titles on the shelves · ${content.authors.length + CHAPTER_AUTHORS} rogue authors at large`;
 }
 const pickBook = () => content.books[(Math.random() * content.books.length) | 0];
 

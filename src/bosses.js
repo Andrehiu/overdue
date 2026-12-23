@@ -13,6 +13,7 @@ import { sim } from './sim.js';
 import './boss-editor.js';
 import { authorCharge, authorDrift } from './author-moves.js';
 import { authorKind, forcedAuthor } from './boss-authors.js';
+import { chapterBoss } from './boss-names.js';
 
 const pickAuthor = () => {
   const a = content.authors && content.authors.length ? content.authors[(Math.random() * content.authors.length) | 0] : null;
@@ -28,8 +29,8 @@ export const bossKind = () => {
 };
 export function spawnBoss(x, y) {
   const hp = game.diff ? game.diff.bossHp : 110 + game.wave * 22;
-  const kind = bossKind(), name = pickAuthor(), hue = hashString(name) % 360;
-  const e = makeEnemy('boss', x, y, { hp, maxHp: hp, name, atkT: 2, spiral: 0, summonT: 6, mode: 'idle', modeT: 0, tier: game.diff ? game.diff.bossTier : 0,
+  const kind = bossKind(), drawn = pickAuthor(), own = isStory() ? chapterBoss(game.wingN) : null, name = own?.name || drawn, hue = hashString(drawn) % 360;   // always one draw, so replays stay in step
+  const e = makeEnemy('boss', x, y, { hp, maxHp: hp, name, book: own?.book, atkT: 2, spiral: 0, summonT: 6, mode: 'idle', modeT: 0, tier: game.diff ? game.diff.bossTier : 0,
     cover: `hsl(${hue} 45% 30%)`, spineCol: `hsl(${hue} 50% 16%)`, iris: `hsl(${(hue + 180) % 360} 75% 60%)`,
     glow: `hsla(${hue}, 80%, 60%, 1)`, bar: `hsl(${hue} 65% 55%)` });
   e.bossKind = kind; BOSSES[kind].init?.(e);
@@ -119,4 +120,4 @@ function authorStepAI(e, dt, phase) {
 
 addMonster('boss', { def: { r: 40, hp: 1, speed: 60, score: 2000 }, step: bossAI });
 addBoss('author', { spawnAt: () => ({ x: W / 2, y: 130 }), intro: (e) => ['ROGUE AUTHOR', e.name], step: authorStepAI });
-addBoss('harbourmaster', { spawnAt: () => ({ x: W / 2, y: laneYs(H, CELL)[0] + 40 }), intro: () => ['THE HARBOURMASTER', 'Flagship of the Lantern Harbour'], init: harbourInit, step: harbourStepAI, phase: (e, phase) => harbourPhase(e.h, phase) });
+addBoss('harbourmaster', { spawnAt: () => ({ x: W / 2, y: laneYs(H, CELL)[0] + 40 }), intro: (e) => ['THE HARBOURMASTER', e.book ? `“${e.book}”` : 'Flagship of the Lantern Harbour'], init: harbourInit, step: harbourStepAI, phase: (e, phase) => harbourPhase(e.h, phase) });

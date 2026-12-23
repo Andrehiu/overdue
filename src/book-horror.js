@@ -17,7 +17,7 @@ export const HORROR = {
   chapter: { rooms: 9, elite: 5, boss: 9, curve: CURVE_ACT2, budgetMult: 1, unlockShift: 0, theme: 'horror', mechanic: 'quiet-one', spawnMult: 1 },
   theme: { act: 3, name: 'The Horror', short: 'Act III', blurb: 'Something in the dark hunts by sound. Nothing can kill it.', colours: HORROR_THEME },
   wings: [
-    wing(0, 'lightslow', { icon: '🕯️', blurb: 'Stay quiet and it wanders past.', intro: 'Lights low. Something is listening.', taunt: 'Shh. It heard that.', cleared: 'The lamps hold. For now.',
+    wing(0, 'lightslow', { icon: '🕯️', blurb: 'Stay quiet and it wanders past.', intro: 'Lights low. Something is listening.', taunt: 'Shh. I heard that.', cleared: 'The lamps hold. For now.',
       shapes: ['reading', 'pillars', 'scatter'], weights: { bunny: 2.2, patron: 0.5 }, unlockShift: 2, chapter: { spawnMult: 1.36 }, horror: { squeakers: 0, arms: 0 } }),
     wing(1, 'childrenscorner', { icon: '🐭', blurb: 'The toys on the floor give you away.', intro: "Mind the toys. They squeak.", taunt: 'Play time is never over.', cleared: 'Every last toy, silent.',
       shapes: ['pillars', 'scatter', 'reading'], weights: { bunny: 1.8, patron: 0.8 }, unlockShift: 2, chapter: { spawnMult: 1.365 }, horror: { squeakers: 6, arms: 0 } }),
