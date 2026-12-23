@@ -92,7 +92,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/look-moments.js` | 42 | When the slow look moments may play (pure rules, no drawing). Neither moment changes a simulation step: the real-time loop in main.js |
 | `src/looks-live.js` | 187 | The build looks in play: which look leads, and where its hits, stains, paths and tears are. Drawing state only: nothing here |
 | `src/main.js` | 1935 | OVERDUE! — Night Shift at the Meme Library |
-| `src/mechanic-duel.js` | 458 | Book 4, The Western as a mechanic (src/mechanics.js): the four monsters here, the quick-draw duel below them. |
+| `src/mechanic-duel.js` | 461 | Book 4, The Western as a mechanic (src/mechanics.js): the four monsters here, the quick-draw duel below them. |
 | `src/mechanic-gears.js` | 244 | Book 6, The Clockwork Archive as a mechanic (src/mechanics.js): the gears in the floor here, the four monsters below them. |
 | `src/mechanic-harbour.js` | 30 | Wing 15's harbour as a mechanic (src/mechanics.js): the Harbourmaster's tells, under the pages and the lights. The boss itself is in src/bosses.js. |
 | `src/mechanic-ink.js` | 370 | Book 7, The Unwritten as a mechanic (src/mechanics.js): the floor that draws itself here, the four monsters below it. |
@@ -117,7 +117,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/render.js` | 1104 | Rendering: the background, lighting, every draw* function, the HUD and touch controls. Reads state.js; changes nothing in the game. |
 | `src/room-events.js` | 106 | Room events (v1.29.0): Late return (a thief runs off with a book) and Book drop (grab golden books). Rules in src/events.js. |
 | `src/runlog.js` | 108 | Run log (v1.14.0): one compact record per finished run, kept on this phone, plus the "Share stats" code. |
-| `src/screens.js` | 493 | DOM screens: menus, settings, Renovations shop, story menus, backup codes, leaderboard, game over. |
+| `src/screens.js` | 496 | DOM screens: menus, settings, Renovations shop, story menus, backup codes, leaderboard, game over. |
 | `src/sim.js` | 4 | What main.js lends to the simulation code moved out of it (enemies.js, bosses.js and the rest), so those files never import main.js. |
 | `src/small-duel.js` | 81 | The Deputy's small duel: one enemy, no bell, no bluff. Pure module (no DOM), unit-tested in test/librarians.test.js. |
 | `src/state.js` | 147 | Shared game state: the world (game, player, arena, entity lists), the canvas handles and the saved-data stores. |
@@ -248,7 +248,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/water-enemies.test.js` | 153 | Act II water enemies (v1.16.0 part B): eel surface/dive timer, boat drop cadence, spawn and movement only on water, endless/Act I untouched. Pure rules, no DOM. |
 | `test/water-rooms.test.js` | 48 | v1.17.1: water rooms leave room to dodge: >= 55% of cells walkable (shelves included), every walkway >= 3 cells wide. |
 | `test/western-enemies.test.js` | 106 |  |
-| `scripts/qa/run.mjs` | 2851 | OVERDUE! QA suite: `npm run qa` (full) or `npm run qa -- --ci` (relaxed perf thresholds for slow CI runners). |
+| `scripts/qa/run.mjs` | 2855 | OVERDUE! QA suite: `npm run qa` (full) or `npm run qa -- --ci` (relaxed perf thresholds for slow CI runners). |
 | `scripts/build.mjs` | 50 | Bundles the game into ONE self-contained HTML file (dist/overdue.html) plus dist/version.json. |
 | `scripts/serve.mjs` | 20 | Zero-dependency static server for local play: `npm run dev` then open http://localhost:5173 |
 | `scripts/codemap.mjs` | 116 | Generates CODEMAP.md: a token-cheap index of the code, so a session (person or AI) can jump straight |
@@ -509,7 +509,7 @@ lead:16 · s:17 · pool:20 · flights:24 · clearLooks:28 · syncLook:31 · is:4
 
 ## src/mechanic-duel.js
 
-COIN:22 · art:23 · still:24 · roomSeed:27 · artEnv:28 · FIT:31 · rules:35 · STEP:41 · HIT:89 · fighting:94 · gunDown:95 · duelRunning:97 · screen:100 · layoutAt:115 · findSpot:118 · duelEnv:131 · leave:144 · stepOut:151 · clearShots:164 · beat:166 · ON:168 · handle:216 · padHeld:225 · isHeld:226 · pressShhh:228 · stepPress:236 · stepShot:247 · stepDuel:257 · slingerPose:275 · O:282 · drawWorld:285 · spotlight:316 · drawShot:325 · drawHud:333 · drawCall:357 · duelRoom:366 · dropCoin:369 · collect:371 · payCoins:374 · stepRoom:381 · coinDot:390 · drawFloor:397 · drawOver:409 · paintFloor:415 · newRoom:420
+COIN:22 · art:23 · still:24 · roomSeed:27 · artEnv:28 · FIT:31 · rules:35 · STEP:41 · HIT:89 · fighting:94 · gunDown:95 · duelRunning:97 · screen:100 · layoutAt:115 · tipRoom:117 · findSpot:120 · duelEnv:133 · leave:146 · stepOut:153 · clearShots:166 · beat:168 · ON:170 · handle:218 · padHeld:227 · isHeld:228 · pressShhh:230 · stepPress:238 · stepShot:249 · stepDuel:259 · slingerPose:277 · O:284 · drawWorld:287 · spotlight:318 · drawShot:327 · drawHud:335 · drawCall:360 · duelRoom:369 · dropCoin:372 · collect:374 · payCoins:377 · stepRoom:384 · coinDot:393 · drawFloor:400 · drawOver:412 · paintFloor:418 · newRoom:423
 
 ## src/mechanic-gears.js
 
@@ -613,7 +613,7 @@ DEALT_SOURCES:11 · newCounters:16 · addDealt:29 · addTaken:31 · bookEnded:33
 
 ## src/screens.js
 
-SCREENS:18 · showScreen:20 · renderPauseWhere:34 · renderStoryButtons:41 · pinnedObservers:51 · fitPinnedRow:52 · renderMenus:84 · stampNewPlayer:100 · renderFineBadges:107 · renderShop:112 · kitRow:147 · renderBag:165 · renderBagRow:183 · maybeBagUnlock:210 · logRun:219 · bankRun:231 · inRun:240 · backupMsg:244 · readAllKeys:247 · setSetting:252 · toast:262 · lockLandscape:275 · toggleFullscreen:278 · loadLeaderboard:288 · isStandalone:311 · maybeNudge:312 · closeNudge:318 · opensNextBook:322 · unlockedName:323 · openStory:325 · showGameOver:326 · initScreens:378
+SCREENS:18 · showScreen:20 · renderPauseWhere:34 · renderStoryButtons:41 · pinnedObservers:51 · fitPinnedRow:52 · renderMenus:84 · stampNewPlayer:100 · renderFineBadges:107 · renderShop:112 · kitRow:147 · renderBag:165 · renderBagRow:183 · maybeBagUnlock:210 · logRun:219 · bankRun:231 · inRun:240 · backupMsg:244 · readAllKeys:247 · setSetting:252 · toast:262 · lockLandscape:278 · toggleFullscreen:281 · loadLeaderboard:291 · isStandalone:314 · maybeNudge:315 · closeNudge:321 · opensNextBook:325 · unlockedName:326 · openStory:328 · showGameOver:329 · initScreens:381
 
 ## src/sim.js
 
@@ -1793,7 +1793,7 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 
 ## scripts/qa/run.mjs
 
-results:41 · record:42 · want:46 · recorder:48 · pool:50 · sh:53 · TYPES:69 · TARGETS:79 · FULL_TARGETS:92 · FILL_JS:95 · TITLE_FIT_JS:96 · HIT:116 · HITS:117 · shot:118 · PINNED_CHECK:126 · FIT_CHECK:161 · RETURNING_SAVE:187 · TITLE_MENUS_JS:193 · screensFlow:197 · menusFlow:755 · noticeFlow:949 · PORTRAIT_DEVICES:988 · portraitRotatedFlow:992 · ROTATIONS:1085 · rotationFlow:1090 · shapesFlow:1120 · act2Flow:1149 · harbourFlow:1361 · hooksFlow:1399 · eventsFlow:1435 · editionsFlow:1519 · statusFlow:1724 · readabilityFlow:1757 · castFlow:1769 · atmosphereFlow:1798 · wingsFlow:1810 · dressingFlow:1904 · looksFlow:1918 · bossClearFlow:1927 · momentsFlow:1958 · noiseFlow:1974 · perfMeterFlow:2034 · endScreenEdgeFlow:2076 · deeperPerksFlow:2113 · lookFeelFlow:2210 · newPlayerFlow:2287 · newPerksFlow:2385 · steadyContext:2442 · basicsFlow:2460 · perfSample:2696 · perfDetail:2704 · perfChecks:2710 · md:2838
+results:42 · record:43 · want:47 · recorder:49 · pool:51 · sh:54 · TYPES:70 · TARGETS:80 · FULL_TARGETS:93 · FILL_JS:96 · TITLE_FIT_JS:97 · HIT:117 · HITS:118 · shot:119 · PINNED_CHECK:127 · FIT_CHECK:162 · RETURNING_SAVE:188 · TITLE_MENUS_JS:194 · screensFlow:198 · menusFlow:756 · noticeFlow:950 · PORTRAIT_DEVICES:989 · portraitRotatedFlow:993 · ROTATIONS:1086 · rotationFlow:1091 · shapesFlow:1121 · act2Flow:1150 · harbourFlow:1362 · hooksFlow:1400 · eventsFlow:1436 · editionsFlow:1520 · statusFlow:1725 · readabilityFlow:1758 · castFlow:1770 · atmosphereFlow:1799 · wingsFlow:1811 · dressingFlow:1908 · looksFlow:1922 · bossClearFlow:1931 · momentsFlow:1962 · noiseFlow:1978 · perfMeterFlow:2038 · endScreenEdgeFlow:2080 · deeperPerksFlow:2117 · lookFeelFlow:2214 · newPlayerFlow:2291 · newPerksFlow:2389 · steadyContext:2446 · basicsFlow:2464 · perfSample:2700 · perfDetail:2708 · perfChecks:2714 · md:2842
 
 ## scripts/build.mjs
 

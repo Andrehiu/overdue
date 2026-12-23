@@ -26,6 +26,7 @@ import { captureDressing, captureHud, hudSafeArea } from './dressing.mjs';
 import { captureLooks, goldTip } from './looks.mjs';
 import { bossClear } from './boss-clear.mjs';
 import { captureMoments } from './moments.mjs';
+import { duelTip } from './duel-tip.mjs';
 import { BOSS_CASES, FRAME_MS, measureBossCase } from './bossload.mjs';
 
 const ROOT = resolve(new URL('../..', import.meta.url).pathname);
@@ -1852,6 +1853,9 @@ async function wingsFlow(name, opts) {
     const [moving, stillPx] = [await drift(true), await drift(false)];
     record(area, `${name}/${tag}: reduced motion, the rising water holds still (ripples and arrows move only with motion on)`, moving >= 5 && stillPx === 0, `motion on ${moving} px, off ${stillPx} px changed`);
     await page.evaluate(() => __overdue.setSetting('motion', true));
+    // ---- The Western's duel: a tip stays off the bell and the hand
+    const tipAt = await duelTip(page, 24, 3);
+    record(area, `${name}/${tag}: a tip during a duel covers neither the bell nor the hand`, tipAt.bell.state === 'toll' && !tipAt.bell.bell && tipAt.hand.hand === false, JSON.stringify(tipAt));
     // ---- Old Inkmaw: out of reach under water, stranded when the water drops, hit harder then, gone only after he melts
     await begin(18, 9, light);
     const ink = await page.evaluate(() => {
