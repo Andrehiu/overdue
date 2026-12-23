@@ -24,6 +24,7 @@ import { isWaterType } from './water-enemies.js';
 import { shadowK, drawWorms, drawEnemy as drawArtEnemy, drawHarbourmaster, puddleSprite, PUDDLE_HALF } from './enemy-art.js';
 import { covered } from './pictures.js';
 import { lampDim } from './title-flicker.js';
+import { titleTouches } from './title-layer.js';
 import { motion } from './bookshelf.js';
 import { drawDarkEdges } from './art/dark-monsters.js';
 import { FX, fxDrawFloor, fxDrawWorld, fxDrawTop, fxInked, fxStreak } from './fx.js';
@@ -458,7 +459,7 @@ export function render() {
   if (PERF) drawParticleList(stress.parts);
   if (FX) fxDrawWorld(ctx);
 
-  if (settings.lights) { renderLights(); darkEdges(); if (game.state === 'title') titleLamp(); }
+  if (settings.lights) { renderLights(); darkEdges(); if (game.state === 'title') titleLamp(); else titleTouches(null); }
   drawLooksTop(ctx);
   mech.drawLit?.(ctx);   // after the lights, under every warning (the Conservatory's vine edges)
   lib.drawTop(ctx, touch.enabled ? 1.3 : 1);
@@ -639,8 +640,8 @@ addBoss('harbourmaster', { draw: drawHarbourmaster });
 /** The title only: now and then the top right wall lamp dims and comes back (title-flicker.js). Off with reduced motion or without flashes. */
 const flicker = {};
 function titleLamp() {
-  if (!motion() || $('#title').hidden) return;
-  const k = lampDim(flicker, performance.now() / 1000); if (!k) return;
+  const now = performance.now() / 1000, may = motion() && !$('#title').hidden, k = may ? lampDim(flicker, now) : 0;
+  titleTouches(may ? flicker : null, now, { W, H, lamps: LAMPS, rects: arena.rects }); if (!k) return;
   const [x, y] = LAMPS.reduce((a, b) => (b[0] - b[1] > a[0] - a[1] ? b : a)), r = 95, g = ctx.createRadialGradient(x, y, 3, x, y, r);
   g.addColorStop(0, `rgba(9,7,15,${k})`); g.addColorStop(0.35, `rgba(9,7,15,${k * 0.75})`); g.addColorStop(1, 'rgba(9,7,15,0)');
   ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2);
