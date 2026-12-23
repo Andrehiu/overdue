@@ -24,6 +24,7 @@ export function showScreen(id) {
   if (id !== currentScreen) $('#bagUnlock').hidden = true;
   currentScreen = id;
   hooks.closeBuildPop(); $('#nudge').hidden = true;
+  if (id) showDueNudge(id);
   document.body.classList.toggle('in-game', id === null);
   if (id === 'title') { renderFineBadges(); renderMenus(); }
   if (id === 'pause') renderPauseWhere();
@@ -314,9 +315,15 @@ async function loadLeaderboard(list, highlight = null) {
 export const isStandalone = () => navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
 export function maybeNudge(won, playTime) {
   if (isStandalone() || tipSeen('a2hs') || tipSeen('a2hs-off') || !(won || playTime >= 180)) return false;
+  if (won) { nudgeDue = true; return true; }   // never over a chapter-cleared screen: it waits for the shelf or the title
   markTip('a2hs'); // shown at most once, ever
   setTimeout(() => { if (game.state === 'gameover') $('#nudge').hidden = false; }, 700);
   return true;
+}
+let nudgeDue = false;
+function showDueNudge(screen) {
+  if (!nudgeDue || (screen !== 'title' && screen !== 'story')) return;
+  nudgeDue = false; markTip('a2hs'); $('#nudge').hidden = false;
 }
 const closeNudge = () => { $('#nudge').hidden = true; };
 export const BEST_KEY = 'overdue.best.v1';
