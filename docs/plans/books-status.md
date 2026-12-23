@@ -1,8 +1,8 @@
-# Books status (updated 23 Dec 2026, 10:46 SGT)
+# Books status (updated 23 Dec 2026, 10:58 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
-**Shared branch:** `claude/books-200` @ de599f9 (v1.48.0 + foundations + Cat, Janitor, Horror, Western and Conservatory rules + art: Horror, all 12 build looks, shelf, Sunken Stacks, all 4 librarians, Western, Conservatory, Clockwork)
+**Shared branch:** `claude/books-200` @ 7379d19 (v1.48.0 + foundations + Cat, Janitor, Horror, Western and Conservatory rules + art: Horror, all 12 build looks, shelf, Sunken Stacks, all 4 librarians, Western, Conservatory, Clockwork)
 **Stages merged:** 17 of 17 (all) (noise and instant Masterworks; refactor; perk looks and gold hearts, which also covers most of stage 11: the slow moments finish it; bookshelf and The Night Shift; the Sunken Stacks' water and Old Inkmaw). **Preview:** https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq (update this same page after each stage)
 **Owner's dashboard:** https://claude.ai/artifact/JY7B7d4EiqqAbJ6AmgCTPj. In the same turn as every change to this file, edit `docs/plans/progress.json` (statuses: done, building, next, later; set `updated`; newest 6 in `log`) and write it with `mcp__claude-artifacts__db_write_files` (slug 8e03381c-b4de-4789-9d6b-ada80467e536, op `set`, path `data/progress`, `ifVersion` from a `db_get`). Never put names or personal details in it.
 
@@ -63,6 +63,8 @@
 - **Stage 3, perk looks and gold hearts** (`claude/books-s3` c4f70b4, CI green, full QA passed). Tests 672/672 after merge, replay of 76 rooms identical.
 
 ## Notes for the next planner
+- **WEEKLY usage limit is in its warning zone (seen 10:55); it resets 27 Dec 2026, 09:00 SGT.** If it runs out, everything stops until then. So: start no new sessions, finish in this order: balance-1, qa-flakes (Archivist 5 hearts), fixes, balance-2, second look, v2.0.0. Docs pushes on the planner branch use `[skip ci]`.
+- **7379d19:** steadier perk-card and tutorial checks merged. **books-fixes 177e7ef** (title after all 35 chapters, two bugs in the 2.0 notice) reviewed, good; merge when its CI is green. de599f9's CI failed one check (moments/iphone-se, 0.058 s against 0.05): with the fixer.
 - **conservatory-2 2a63b74 is NOT merged on purpose** (a later retune that missed: chapter 2 50%, chapter 5 32%). Its findings went to balance part 2, which owns those numbers. That session is closed.
 - **Owner, 23 Dec 10:38: "launch 4 more sessions if it will help you"** → 8 at once for the final stretch. As sessions finish, go back towards 4; don't start new building work with the extra slots.
 - **Merged 10:24 into de599f9:** conservatory-2, clockwork-2 (big gears; screenshots match the picked design; 43/24/24/22/19%), unwritten-2 (shelf after all seven books; loud chapter 1 9 to 17%). 730 tests, replay identical.
