@@ -2362,11 +2362,17 @@ async function deeperPerksFlow(name, opts) {
     record(area, 'Head Start: second pick, then room 1 starts with exactly 2 perks', /2 of 2/.test(hs2.title) && hs3.state === 'playing' && hs3.picks === 2 && hs3.wave === 1, JSON.stringify({ hs2, hs3 }));
     await page.evaluate(() => { __overdue.setProgress({ unlocked: 3 }); });
     // the 3rd level brings the Masterwork at once; pause right after: the toast must not sit on the Paused heading
-    await page.evaluate(() => { const O = __overdue; O.startRun('story', 1); O.god(); for (let i = 0; i < 2; i++) O.grant('plottwist'); O.showUpgrades(); O.showCards(['plottwist']); O.pickCard(0); });
-    await page.waitForFunction(() => !!document.querySelector('#toast') && !document.getElementById('toast').hidden, null, { timeout: 5000 }).catch(() => {});
-    const mwp = await page.evaluate(() => ({ owned: __overdue.game.owned, pierce: __overdue.stats.pierce, toast: document.getElementById('toast').textContent }));
+    // Toasts run on real time and the Codex tip replaces this one 1.7 s later, so a busy machine can look too late: note every toast as it appears and wait for the Masterwork's own.
+    await page.evaluate(() => {
+      const O = __overdue, el = document.getElementById('toast'); O.startRun('story', 1); O.god(); for (let i = 0; i < 2; i++) O.grant('plottwist'); O.showUpgrades(); O.showCards(['plottwist']);
+      el.hidden = true; window.__toasts = [];
+      new MutationObserver(() => { if (!el.hidden && window.__toasts.at(-1) !== el.textContent) window.__toasts.push(el.textContent); }).observe(el, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
+      O.pickCard(0);
+    });
+    await page.waitForFunction(() => window.__toasts.some((t) => /Masterwork: Twist Ending/.test(t)), null, { timeout: 5000 }).catch(() => {});
+    const mwp = await page.evaluate(() => ({ owned: __overdue.game.owned, pierce: __overdue.stats.pierce, toasts: window.__toasts }));
     await shot(page, `${name}-masterwork-instant`);
-    record(area, 'picking the 3rd level grants the Masterwork (stats, toast)', mwp.owned.plottwist === 3 && mwp.owned.m_twist === 1 && mwp.pierce === 99 && /Masterwork: Twist Ending/.test(mwp.toast), JSON.stringify(mwp));
+    record(area, 'picking the 3rd level grants the Masterwork (stats, toast)', mwp.owned.plottwist === 3 && mwp.owned.m_twist === 1 && mwp.pierce === 99 && /Masterwork: Twist Ending/.test(mwp.toasts[0]), JSON.stringify(mwp));
     const pz = await page.evaluate(() => { const O = __overdue; O.game.state = 'playing'; document.querySelectorAll('.screen').forEach((e) => { e.hidden = true; }); document.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape' })); window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape' })); const t = document.getElementById('toast'), h = document.querySelector('#pause h2'); const a = t.getBoundingClientRect(), b = h.getBoundingClientRect(); return { state: O.game.state, toastHidden: t.hidden, overlap: !t.hidden && a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top }; });
     record(area, 'pausing right after a pick leaves no toast over the Paused heading', pz.state === 'paused' && !pz.overlap, JSON.stringify(pz));
     // 4. Codex after the cull: an old save keeps its ids, the screen lists only today's perks
