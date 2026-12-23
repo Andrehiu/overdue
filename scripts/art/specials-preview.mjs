@@ -28,7 +28,7 @@ function browser() {
   const start = (id) => { const mod = SPECIALS.find((m) => m.id === id) || SPECIALS[0], tier = $('#hard').checked ? 2 : 1, q = lookOf(mod), { f, shelves } = fieldFor(mod); cacheDrop(/^sp\|/); now = { mod, q, tier, bg: floorOf(q, W, H, shelves, LAMPS), s: mod.create(new Rng(hashString(`${id}${tier}`)), f, tier), p: { ...f.spawn }, t: 0, end: 0, aim: 0, body: makeCourier(), loud: false }; for (const b of document.querySelectorAll('[data-id]')) b.setAttribute('aria-pressed', b.dataset.id === mod.id); $('#title').textContent = mod.title; $('#line').textContent = mod.line; $('#loud').hidden = mod.id !== 'candles'; };
   const view = (heard) => ({ player: now.p, W, H, noise: 0, solid: now.s.f.solid, wet: () => false, enemies: [], books: [], heard, motion: !$('#still').checked });
   function step(dt) {
-    const { mod, s, p } = now; now.t += dt; if (s.over) { now.end += dt; if (now.end > 1.2) { const i = SPECIALS.indexOf(mod); start($('#stay').checked ? mod.id : SPECIALS[(i + 1) % SPECIALS.length].id); } return; }
+    const { mod, s, p } = now; now.t += dt; if (s.over) { now.end += dt; if (now.end > 2) { const i = SPECIALS.indexOf(mod); start($('#stay').checked ? mod.id : SPECIALS[(i + 1) % SPECIALS.length].id); } return; }
     const v = view(now.loud ? [{ x: p.x, y: p.y, kind: 'dash' }] : []); now.loud = false; const to = mod.bot(s, v), x = to.x - p.x, y = to.y - p.y, far = Math.hypot(x, y), go = Math.min(far, SPEED * dt * (mod.playerSpeed?.(s, p.x, p.y) ?? 1)), sx = p.x, sy = p.y;
     if (far > 2) { p.x += x / far * go; p.y += y / far * go; now.aim = Math.atan2(y, x); }
     for (const e of mod.step(s, dt, v)) if (e.type === 'push') { p.x += e.dx; p.y += e.dy; }

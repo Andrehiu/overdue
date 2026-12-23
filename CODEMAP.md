@@ -181,7 +181,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/art/specials-horror.js` | 73 | "Don't wake it" (The Horror): fat candles, floorboards that look as if they squeak, and something large asleep against the far wall. |
 | `src/art/specials-night.js` | 46 | "Closing time" (The Night Shift): four returned books on the floor, each with its own colour, and the gap in that colour waiting in the shelf. |
 | `src/art/specials-sunken.js` | 47 | "Bail out" (The Sunken Stacks): three big bronze valve wheels on leaking pipes, and the water climbing up the room. |
-| `src/art/specials-western.js` | 69 | "The train robbery" (The Western): a steam train that takes the whole room a minute to pass. Engine, tender, two freight cars and the mail car. |
+| `src/art/specials-western.js` | 94 | "The train robbery" (The Western): a steam train that takes the whole room a minute to pass. Engine, tender, two freight cars and the mail car. |
 | `src/art/sunken.js` | 769 | The Sunken Stacks (book 2) art: Old Inkmaw, the tide and its gauge, and the coin, eel and boat in the toon look. |
 | `src/art/unwritten.js` | 858 | The Unwritten (book 7, the last) art: The Ghostwriter, Typos, Red Pen, Blot, First Draft, the floor that draws itself, theme, cover, spine, chapters. |
 | `src/art/western.js` | 897 | The Western (book 4) art: The Fastest Pen, the Gunslinger, Tumblepage, Rattlespine, Dust Jacket, Paper Vulture, the bell, the duel, theme, cover, spine, chapters. |
@@ -961,7 +961,7 @@ pipe:6 · wheel:11 · sheet:19 · wave:21 · drawBail:23
 
 ## src/art/specials-western.js
 
-wheel:5 · crate:6 · frame:7 · engine:9 · wagon:22 · track:37 · smoke:38 · beam:39 · hook:41 · pin:42 · bolt:43 · drawTrain:45
+wheel:5 · crate:6 · frame:7 · engine:9 · wagon:22 · track:38 · smoke:39 · beam:40 · hook:42 · pin:43 · bolt:44 · chest:50 · plank:55 · coin:56 · loot:57 · drawTrain:66
 
 ## src/art/sunken.js
 
