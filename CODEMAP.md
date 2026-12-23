@@ -240,7 +240,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/water-enemies.test.js` | 153 | Act II water enemies (v1.16.0 part B): eel surface/dive timer, boat drop cadence, spawn and movement only on water, endless/Act I untouched. Pure rules, no DOM. |
 | `test/water-rooms.test.js` | 48 | v1.17.1: water rooms leave room to dodge: >= 55% of cells walkable (shelves included), every walkway >= 3 cells wide. |
 | `test/western-enemies.test.js` | 106 |  |
-| `scripts/qa/run.mjs` | 2810 | OVERDUE! QA suite: `npm run qa` (full) or `npm run qa -- --ci` (relaxed perf thresholds for slow CI runners). |
+| `scripts/qa/run.mjs` | 2814 | OVERDUE! QA suite: `npm run qa` (full) or `npm run qa -- --ci` (relaxed perf thresholds for slow CI runners). |
 | `scripts/build.mjs` | 50 | Bundles the game into ONE self-contained HTML file (dist/overdue.html) plus dist/version.json. |
 | `scripts/serve.mjs` | 20 | Zero-dependency static server for local play: `npm run dev` then open http://localhost:5173 |
 | `scripts/codemap.mjs` | 116 | Generates CODEMAP.md: a token-cheap index of the code, so a session (person or AI) can jump straight |
@@ -1743,7 +1743,7 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 
 ## scripts/qa/run.mjs
 
-results:40 · record:41 · want:45 · recorder:47 · pool:49 · sh:52 · TYPES:68 · TARGETS:78 · FULL_TARGETS:91 · FILL_JS:94 · TITLE_FIT_JS:95 · HIT:115 · HITS:116 · shot:117 · PINNED_CHECK:125 · FIT_CHECK:160 · RETURNING_SAVE:186 · TITLE_MENUS_JS:192 · screensFlow:196 · menusFlow:754 · noticeFlow:948 · PORTRAIT_DEVICES:980 · portraitRotatedFlow:984 · ROTATIONS:1077 · rotationFlow:1082 · shapesFlow:1112 · act2Flow:1141 · harbourFlow:1353 · hooksFlow:1391 · eventsFlow:1427 · editionsFlow:1511 · statusFlow:1716 · readabilityFlow:1749 · castFlow:1761 · atmosphereFlow:1790 · wingsFlow:1802 · dressingFlow:1896 · looksFlow:1910 · momentsFlow:1919 · noiseFlow:1935 · perfMeterFlow:1995 · endScreenEdgeFlow:2037 · deeperPerksFlow:2074 · lookFeelFlow:2171 · newPlayerFlow:2248 · newPerksFlow:2345 · steadyContext:2402 · basicsFlow:2420 · perfSample:2655 · perfDetail:2663 · perfChecks:2669 · md:2797
+results:40 · record:41 · want:45 · recorder:47 · pool:49 · sh:52 · TYPES:68 · TARGETS:78 · FULL_TARGETS:91 · FILL_JS:94 · TITLE_FIT_JS:95 · HIT:115 · HITS:116 · shot:117 · PINNED_CHECK:125 · FIT_CHECK:160 · RETURNING_SAVE:186 · TITLE_MENUS_JS:192 · screensFlow:196 · menusFlow:754 · noticeFlow:948 · PORTRAIT_DEVICES:980 · portraitRotatedFlow:984 · ROTATIONS:1077 · rotationFlow:1082 · shapesFlow:1112 · act2Flow:1141 · harbourFlow:1353 · hooksFlow:1391 · eventsFlow:1427 · editionsFlow:1511 · statusFlow:1716 · readabilityFlow:1749 · castFlow:1761 · atmosphereFlow:1790 · wingsFlow:1802 · dressingFlow:1896 · looksFlow:1910 · momentsFlow:1919 · noiseFlow:1938 · perfMeterFlow:1998 · endScreenEdgeFlow:2040 · deeperPerksFlow:2077 · lookFeelFlow:2174 · newPlayerFlow:2251 · newPerksFlow:2349 · steadyContext:2406 · basicsFlow:2424 · perfSample:2659 · perfDetail:2667 · perfChecks:2673 · md:2801
 
 ## scripts/build.mjs
 
