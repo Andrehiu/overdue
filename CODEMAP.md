@@ -152,7 +152,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/art/shelf.js` | 639 | The bookshelf (art for v2.0.0): the story menu, the open book, torn pages and the "Overdue 2.0" notice. Drawing and layout only, no game rules. |
 | `src/art/sunken.js` | 769 | The Sunken Stacks (book 2) art: Old Inkmaw, the tide and its gauge, and the coin, eel and boat in the toon look. |
 | `src/art/unwritten.js` | 858 | The Unwritten (book 7, the last) art: The Ghostwriter, Typos, Red Pen, Blot, First Draft, the floor that draws itself, theme, cover, spine, chapters. |
-| `src/art/western.js` | 895 | The Western (book 4) art: The Fastest Pen, the Gunslinger, Tumblepage, Rattlespine, Dust Jacket, Paper Vulture, the bell, the duel, theme, cover, spine, chapters. |
+| `src/art/western.js` | 897 | The Western (book 4) art: The Fastest Pen, the Gunslinger, Tumblepage, Rattlespine, Dust Jacket, Paper Vulture, the bell, the duel, theme, cover, spine, chapters. |
 | `test/act2.test.js` | 130 | Act II foundation (v1.16.0): water layouts, themes, wings 11-12, tester-safe progress. Pure rules, no DOM. |
 | `test/art-clockwork.test.js` | 98 | The Clockwork Archive art (src/art/clockwork.js): every draw function runs for every state on a stub canvas, colours keep to their side, and the per-frame cost stays small. |
 | `test/art-conservatory.test.js` | 99 | The Overgrown Conservatory art (src/art/conservatory.js): every draw function runs for every state on a stub canvas, colours keep to their side, and the per-frame cost stays small. |
@@ -163,7 +163,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/art-looks.test.js` | 109 | Build looks (src/art/looks.js): which build leads, and every draw function at every level on a stub canvas (no DOM). |
 | `test/art-sunken.test.js` | 116 | The Sunken Stacks art (src/art/sunken.js): every draw function runs for every state on a stub canvas, colours keep to their side, and the per-frame cost stays small. |
 | `test/art-unwritten.test.js` | 162 | The Unwritten art (src/art/unwritten.js): every draw function runs for every state on a stub canvas, the floor repaints only what changed, colours keep to their side, and the per-frame cost stays small. |
-| `test/art-western.test.js` | 146 | The Western art (src/art/western.js): every draw function runs for every state on a stub canvas, colours keep to the enemy hues, and the per-frame cost stays small. |
+| `test/art-western.test.js` | 161 | The Western art (src/art/western.js): every draw function runs for every state on a stub canvas, colours keep to the enemy hues, and the per-frame cost stays small. |
 | `test/autoaim.test.js` | 46 |  |
 | `test/backup.test.js` | 63 | Save backup code (v1.13.1): pure encode / decode / validate rules, no DOM. |
 | `test/balance.test.js` | 168 | Balance bot (v1.7.1 tooling): pure helpers only, no browser. See scripts/balance-lib.mjs. |
@@ -517,7 +517,7 @@ lead:16 · s:17 · pool:20 · flights:24 · clearLooks:28 · syncLook:31 · is:4
 
 ## src/mechanic-duel.js
 
-COIN:22 · art:23 · still:24 · roomSeed:27 · artEnv:28 · FIT:31 · rules:35 · STEP:41 · HIT:89 · fighting:94 · gunDown:95 · duelRunning:97 · screen:100 · layoutAt:115 · tipRoom:117 · findSpot:120 · duelEnv:133 · leave:146 · stepOut:153 · clearShots:166 · beat:168 · ON:170 · handle:218 · padHeld:227 · isHeld:228 · pressShhh:230 · stepPress:238 · stepShot:249 · stepDuel:259 · slingerPose:277 · O:284 · drawWorld:287 · spotlight:318 · drawShot:327 · drawHud:335 · drawCall:360 · duelRoom:369 · dropCoin:372 · collect:374 · payCoins:377 · stepRoom:384 · coinDot:393 · drawFloor:400 · drawOver:412 · paintFloor:418 · newRoom:423
+COIN:22 · art:23 · still:24 · roomSeed:27 · artEnv:28 · FIT:31 · rules:35 · STEP:41 · HIT:89 · fighting:94 · gunDown:95 · duelRunning:97 · screen:100 · layoutAt:115 · closeUpAt:117 · findSpot:120 · duelEnv:133 · leave:146 · stepOut:153 · clearShots:166 · beat:168 · ON:170 · handle:218 · padHeld:227 · isHeld:228 · pressShhh:230 · stepPress:238 · stepShot:249 · stepDuel:259 · slingerPose:277 · O:284 · drawWorld:287 · spotlight:318 · drawShot:327 · drawHud:335 · drawCall:360 · duelRoom:369 · dropCoin:372 · collect:374 · payCoins:377 · stepRoom:384 · coinDot:393 · drawFloor:400 · drawOver:412 · paintFloor:418 · newRoom:423
 
 ## src/mechanic-gears.js
 
@@ -789,8 +789,8 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 - **Dust Jacket: a coat with nobody inside. Its eyes are its buttons. Units at r = 15, hem at +18** (499–544): jBody:503 · jSleeve:511 · jEyes:512 · jHeap:513 · JP:515 · jacketPose:516 · jFrame:521 · jFace:522 · drawDustJacket:523 · drawDustJacketTell:530 · puff:536 · drawDustCloud:538
 - **Paper Vulture: folded from the obituary page. Units at r = 13. x, y is the shadow on the floor, the bird flies above it** (545–590): vWing:549 · vBody:550 · vHead:556 · loot:561 · coinFace:562 · vHeap:563 · vultureHeight:565 · vPose:566 · vFace:573 · drawVulture:574 · drawVultureTell:583
 - **The bell (screen space) and its rings on the floor (world)** (591–637): bellBody:595 · bellYoke:601 · pip:602 · drawBell:603 · drawTollRing:613 · bankLabel:617 · drawBankNow:618 · drawEdges:622 · btnFace:627 · drawDrawButton:632
-- **The duel: the ring, the hand, the huge book, the result, the bounty, the clean draw** (638–810): wedge:641 · drawDuelRing:643 · duelLayout:665 · bigFinger:672 · bigHand:673 · closeBack:687 · closeHand:697 · closePen:698 · drawHandClose:700 · closeBang:712 · bigBook:714 · drawHugeBook:720 · RES:725 · plate:726 · drawDuelResult:727 · coin:732 · bountyPaper:733 · drawBounty:734 · keepOff:742 · FAN_COL:743 · fanBook:744 · fanGlove:745 · paperBit:746 · burst:747 · holePage:749 · cracks:756 · fanBack:759 · drawFanHand:760 · drawFanShot:768 · drawFanHit:776 · drawSlam:783 · countPlate:798 · drawFanCount:799 · DRAW_DECAL:804 · drawFloorDecal:809
-- **Cover (150 x 200), spine (78 x 216) and the five chapter pictures (120 x 80), for registerArt() or any box** (811–895): STILL:814 · wash:815 · moon:816 · stars:817 · flatP:818 · house:820 · courier:827 · cast:832 · PICS:834 · wash2:875 · coverArt:876 · WESTERN_ART:885 · drawCover:886 · drawSpine:888 · drawChapter:894
+- **The duel: the ring, the hand, the huge book, the result, the bounty, the clean draw** (638–812): wedge:641 · drawDuelRing:643 · tipStrip:666 · duelLayout:667 · bigFinger:674 · bigHand:675 · closeBack:689 · closeHand:699 · closePen:700 · drawHandClose:702 · closeBang:714 · bigBook:716 · drawHugeBook:722 · RES:727 · plate:728 · drawDuelResult:729 · coin:734 · bountyPaper:735 · drawBounty:736 · keepOff:744 · FAN_COL:745 · fanBook:746 · fanGlove:747 · paperBit:748 · burst:749 · holePage:751 · cracks:758 · fanBack:761 · drawFanHand:762 · drawFanShot:770 · drawFanHit:778 · drawSlam:785 · countPlate:800 · drawFanCount:801 · DRAW_DECAL:806 · drawFloorDecal:811
+- **Cover (150 x 200), spine (78 x 216) and the five chapter pictures (120 x 80), for registerArt() or any box** (813–897): STILL:816 · wash:817 · moon:818 · stars:819 · flatP:820 · house:822 · courier:829 · cast:834 · PICS:836 · wash2:877 · coverArt:878 · WESTERN_ART:887 · drawCover:888 · drawSpine:890 · drawChapter:896
 
 ## test/act2.test.js
 
@@ -939,6 +939,7 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 - 126: far from any lamp the eyes, the duel hand, the warnings and the ring keep the margin
 - 131: floor, shelves, lamps, dust and the player\
 - 136: the duel fits: ring, button and close-up stay on the screen and apart, at both phone sizes
+- 147: the close-up never covers the tip at the bottom, wherever the gunslinger and the player stand
 
 ## test/autoaim.test.js
 

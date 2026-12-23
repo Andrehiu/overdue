@@ -658,14 +658,16 @@ export function drawDuelRing(ctx, o, env) {
 // The close-up, in a 150 x 100 box: a hip, a holstered pen and one very large glove
 /**
  * Where the duel fits, in CSS px. g = the middle of the gunslinger, hit = the closing radius, btn = the DRAW button { x, y, r }, hero = the player { x, y } (optional), hw = close-up width.
- * also = other buttons { x, y, r } the close-up must not sit under.
+ * also = other buttons { x, y, r } the close-up must not sit under; keep = rects { x, y, w, h } it must not overlap at all (tipStrip).
  * Returns { r0, hand: { x, y, w, h }, clear }: the biggest start radius that stays on the screen and off the button and the close-up, and a spot for the close-up.
  * clear = false: the button would cover the closing ring, or it leaves the screen, so the game should let the gunslinger step out somewhere else.
  */
-export function duelLayout(W, H, g, hit, btn, hero, hw = 150, also = []) {
+/** The bottom middle of the screen, where a tip sits during a duel (game.css `#toast.strip.duel`: at most 44% wide, 44 px off the bottom, up to three lines). */
+export const tipStrip = (W, H) => ({ x: W * 0.25, y: H - 130, w: W * 0.5, h: 130 });
+export function duelLayout(W, H, g, hit, btn, hero, hw = 150, also = [], keep = []) {
   const pad = 6, tip = 18, w = hw, h = hw * 2 / 3, near = (x, y) => Math.hypot(Math.max(x - g.x, 0, g.x - x - w), Math.max(y - g.y, 0, g.y - y - h)), off = (p, r, x, y) => !p || Math.hypot(Math.max(x - p.x, 0, p.x - x - w), Math.max(y - p.y, 0, p.y - y - h)) >= r;
   const xs = [W - w - pad, g.x + hit + tip, g.x - hit - tip - w, pad], ys = [pad, H - h - pad, g.y - h / 2]; let hand = { x: W - w - pad, y: pad, w, h }, best = -1;
-  for (const x0 of xs) for (const y0 of ys) { const x = Math.max(pad, Math.min(W - w - pad, x0)), y = Math.max(pad, Math.min(H - h - pad, y0)), n = near(x, y); if (n < hit + tip * 0.5 || !off(btn, btn.r + pad, x, y) || also.some((a) => !off(a, a.r + pad, x, y)) || !off(hero, 34, x, y)) continue; const v = Math.min(n, hit * 2.4) - (Math.sign(x + w / 2 - g.x) === Math.sign((hero ? hero.x : 0) - g.x) ? hit : 0); if (v > best) { best = v; hand = { x, y, w, h }; } }   // far enough for a wide ring, and on the side away from the player
+  for (const x0 of xs) for (const y0 of ys) { const x = Math.max(pad, Math.min(W - w - pad, x0)), y = Math.max(pad, Math.min(H - h - pad, y0)), n = near(x, y); if (n < hit + tip * 0.5 || !off(btn, btn.r + pad, x, y) || also.some((a) => !off(a, a.r + pad, x, y)) || !off(hero, 34, x, y) || keep.some((k) => x < k.x + k.w && x + w > k.x && y < k.y + k.h && y + h > k.y)) continue; const v = Math.min(n, hit * 2.4) - (Math.sign(x + w / 2 - g.x) === Math.sign((hero ? hero.x : 0) - g.x) ? hit : 0); if (v > best) { best = v; hand = { x, y, w, h }; } }   // far enough for a wide ring, and on the side away from the player
   const edge = Math.min(g.x, W - g.x, g.y, H - g.y) - pad, b = Math.hypot(btn.x - g.x, btn.y - g.y) - btn.r - pad, r0 = Math.max(hit * 1.25, Math.min(hit * 2.6, edge, b, near(hand.x, hand.y) - pad));
   return { r0, hand, clear: edge >= hit + tip * 0.5 && b >= hit + tip * 0.5 };
 }
