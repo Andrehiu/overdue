@@ -1,6 +1,8 @@
 // The build looks in play: which look leads, and where its hits, stains, paths and tears are. Drawing state only: nothing here
 // changes the game, and nothing draws from the game's random numbers. The art and its contract: src/art/looks.js, looks-2.js.
-import { game, player, stats, enemies, zaps, settings, touch, courier } from './state.js';
+import { game, player, stats, enemies, zaps, settings, touch, courier, isStory, fullMotion } from './state.js';
+import { W, H } from './arena.js';
+import { drawLastHit } from './art/entrances.js';
 import { ZAP_LIFE } from './status.js';
 import { poseOf } from './courier-motion.js';
 import { costumeFit } from './art/librarians-2.js';
@@ -129,6 +131,8 @@ export function drawLooksFloor(ctx) {
     if (k < 1) drawLookUnlock(ctx, unlock.build, unlock.x, unlock.y, k, motion); else unlock = null;
   }
 }
+/** The last blow of a story room, over the dark. */
+export function drawWarmHit(ctx) { if (m.warm) drawLastHit(ctx, m.warm.x, m.warm.y, m.warm.t / moment.WARM_LIFE, W, H); }
 /** Layer 4: the thin outlines again, above the dark. */
 export function drawLooksTop(ctx) {
   const { build, level } = lead; if (!build) return;
@@ -182,7 +186,7 @@ export function lookRoomStart() { moment.roomStart(m); if (m.costume) unlock = n
 export function lookKilled(e) { moment.killed(m, e, game.time); }
 /** The room is cleared: slow the killing blow and draw the look's hit on it in full. */
 export function lookCleared() {
-  const k = moment.cleared(m, game.time, settings.motion);
+  const k = moment.cleared(m, game.time, isStory() ? fullMotion() : settings.motion, isStory(), game.timeScale < 1);
   if (k && lead.build) addHit(k.x, k.y, Math.atan2(k.y - player.y, k.x - player.x), k.r);
 }
 /** Real seconds -> the share of them the simulation gets. */

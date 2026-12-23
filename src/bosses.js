@@ -2,7 +2,7 @@
 // ({ spawnAt, init?, intro, step, phase?, draw, tell? }); a wing picks it with `boss: '<kind>'`.
 import { W, H, CELL } from './arena.js';
 import { HM, newHarbour, harbourStep, harbourPhase, wallPages, contactRadius, laneYs } from './harbour.js';
-import { game, player, arena, enemies, telegraphs, content, sound, isStory, wingDef, BOSS_TRANS } from './state.js';
+import { game, player, arena, enemies, telegraphs, texts, content, sound, isStory, wingDef, BOSS_TRANS } from './state.js';
 import { hashString, TAU } from './util.js';
 import { BOSSES, addMonster, addBoss } from './monsters.js';
 import { spawnPoint } from './nav.js';
@@ -14,6 +14,8 @@ import './boss-editor.js';
 import { authorCharge, authorDrift } from './author-moves.js';
 import { authorKind, forcedAuthor } from './boss-authors.js';
 import { chapterBoss } from './boss-names.js';
+import { authorArrives } from './entrance-live.js';
+import { CARD_DROP } from './art/entrances.js';
 
 const pickAuthor = () => {
   const a = content.authors && content.authors.length ? content.authors[(Math.random() * content.authors.length) | 0] : null;
@@ -37,9 +39,12 @@ export function spawnBoss(x, y) {
   game.boss = e;
   const [title, sub] = BOSSES[kind].intro(e);
   sim.banner(title, sub, undefined, true);
-  if (isStory()) floatText(x, y + 60, `${e.name}: ${wingDef().taunt}`, '#ffe9a8', 13, 2.5);
+  const grand = isStory() && !!e.au;   // a story rogue author: his name goes on the floor below him, his taunt under that, and both stay off his face
+  if (isStory()) floatText(x, y + (grand ? CARD_DROP + 78 : 60), `${e.name}: ${wingDef().taunt}`, '#ffe9a8', 13, 2.5);
+  if (grand && texts.length) texts[texts.length - 1].vy = 0;
   sound.play('boss'); sound.setIntensity(2);
   shake(0.7);
+  if (grand) authorArrives(e);
 }
 
 function harbourInit(e) {

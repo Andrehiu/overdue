@@ -66,9 +66,9 @@ const ease = (k) => k * k * (3 - 2 * k);
 const out = (k) => 1 - (1 - k) * (1 - k);
 const back = (k) => { const c = 1.7, q = k - 1; return 1 + (c + 1) * q * q * q + c * q * q; };
 const DENS = 2.5;   // px per unit: a story room on a 3x phone shows 2.1
-const LV = [Math.cos(LIGHT), Math.sin(LIGHT)];
+export const LV = [Math.cos(LIGHT), Math.sin(LIGHT)];
 /** A cached sprite cropped to a box: [x0, y0, x1, y1] round its own pivot. Keys start `au|<kind>|`. */
-function part(key, [x0, y0, x1, y1], draw, d = DENS) {
+export function part(key, [x0, y0, x1, y1], draw, d = DENS) {
   let c = cacheGet(key);
   if (!c) {
     c = document.createElement('canvas'); c.width = Math.ceil((x1 - x0) * d); c.height = Math.ceil((y1 - y0) * d);
@@ -84,7 +84,7 @@ function tinted(c) {
   const g = w.getContext('2d'); g.drawImage(c, 0, 0); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = 0.92; g.fillStyle = '#fff0ec'; g.fillRect(0, 0, w.width, w.height);
   w.bx = c.bx; w.by = c.by; w.bw = c.bw; w.bh = c.bh; return (c._t = w);
 }
-const lay = (ctx, c, x = 0, y = 0, rot = 0, sx = 1, sy = sx) => { ctx.save(); ctx.translate(x, y); if (rot) ctx.rotate(rot); if (sx !== 1 || sy !== 1) ctx.scale(sx, sy); ctx.drawImage(c, c.bx, c.by, c.bw, c.bh); ctx.restore(); };
+export const lay = (ctx, c, x = 0, y = 0, rot = 0, sx = 1, sy = sx) => { ctx.save(); ctx.translate(x, y); if (rot) ctx.rotate(rot); if (sx !== 1 || sy !== 1) ctx.scale(sx, sy); ctx.drawImage(c, c.bx, c.by, c.bw, c.bh); ctx.restore(); };
 /** A part of the figure. The second pass over the dark (c.lit) skips it: only eyes and signs are drawn there. */
 const D = (c, s, x, y, rot, sx, sy) => { if (!c.lit) lay(c.g, c.flash ? tinted(s) : s, x, y, rot, sx, sy); };
 const rnd = (i, s = 0) => { const v = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return v - Math.floor(v); };
@@ -623,4 +623,4 @@ export function warmAuthor(kind) {
   drawAuthorFallen(g, { kind, x: 0, y: 0, phase: 3, t: 2 }, env); if (kind === 'author-sunken') drawAuthor(g, { x: 0, y: 0, au: { kind, move: 'act', under: true } }, env);
 }
 export const freeAuthor = (kind) => cacheDrop(new RegExp(`^au\\|${String(kind).replace('author-', '')}\\|`));
-export { LIDS };
+export { LIDS, leafAt, flower, barnacle, badge, cog, sketch, dateStamp };   // for src/art/entrances.js

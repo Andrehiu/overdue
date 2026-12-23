@@ -595,6 +595,17 @@ async function screensFlow(name, opts, full) {
     record(area, 'room 7 boss spawns', await page.evaluate(() => __overdue.enemies.some((e) => e.type === 'boss')));
     const taunt = await page.evaluate(TAUNTS);
     record(area, 'story boss shows its taunt', taunt.length > 0, taunt.join(' | '));
+    if (name === 'iphone-landscape') {   // his entrance holds the game still; a tap ends it; at most 2 s when left alone
+      const ent = await page.evaluate(() => new Promise((res) => {
+        const O = __overdue; O.startWave(7); O.god(); const until = performance.now() + 30000; let t0 = 0, at = 0;
+        const f = () => { const t = performance.now(); if (!t0 && O.entrance) { t0 = t; at = O.game.time; }
+          if ((t0 && !O.entrance) || t > until) return res({ came: !!t0, ms: Math.round(t - t0), moved: +(O.game.time - at).toFixed(3) }); requestAnimationFrame(f); }; f(); }));
+      record(area, 'boss entrance: holds the game, at most 2 s', ent.came && ent.ms > 300 && ent.ms <= 2200 && ent.moved < 0.1, JSON.stringify(ent));
+      const tap = await page.evaluate(() => new Promise((res) => {
+        const O = __overdue; O.startWave(7); O.god(); const until = performance.now() + 30000; let t0 = 0;
+        const f = () => { const t = performance.now(); if (!t0 && O.entrance) t0 = t; if (t0 && O.entrance && t - t0 > 300) { dispatchEvent(new Event('pointerdown')); return res({ on: O.entrance, ms: Math.round(t - t0) }); } if (t > until) return res({ on: true, came: !!t0 }); requestAnimationFrame(f); }; f(); }));
+      record(area, 'boss entrance: a tap skips it', !tap.on, JSON.stringify(tap));
+    }
     await clearRoom(); await page.waitForFunction(() => __overdue.game.state === 'gameover', null, { timeout: 20000 }).catch(() => {}); await page.waitForTimeout(600);
     await shot(page, `${name}-13-wing-cleared`);
     record(area, 'wing-cleared screen shows 7/7', await page.evaluate(() => /7\/7/.test(document.getElementById('gameover').innerText)));

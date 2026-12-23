@@ -13,8 +13,8 @@ import { makeCourier, stepCourier, poseOf } from '../../src/courier-motion.js';
 import { faint, BOSS_FLASH } from '../../src/flash.js';
 import { drawCourier } from '../../src/courier-art.js';
 
-const IN_BROWSER = typeof window !== 'undefined';
-const CAST = [
+export const IN_BROWSER = typeof window !== 'undefined';
+export const CAST = [
   { kind: 'author-night', name: 'The Night Shift', say: 'A library ledger: a card in its pocket, a date stamp on a ribbon. It stamps DUE where you stand, three in a row.', dodge: 'Keep moving.', theme: THEMES[1], hue: 28, rug: '#5c1f2b' },
   { kind: 'author-sunken', name: 'The Sunken Stacks', say: 'Swollen by the water, with barnacles and a dripping bookmark. It dives, and a wake shows where it swims.', dodge: 'Stand on dry floor.', theme: THEMES[2], hue: 196, stone: true, rug: '#173a44' },
   { kind: 'author-horror', name: 'The Horror', say: 'Black, stitched shut, one eye. It closes until only the eye shows, then snaps where it last heard you.', dodge: 'Be quiet and move off.', theme: HORROR_THEME, hue: HORROR_WING.floorHue, rug: HORROR_WING.rug },
@@ -153,4 +153,5 @@ async function node() {
     if (bad.length) throw new Error([...new Set(bad)].join('\n')); console.log('pictures in', out);
   } finally { await b.close(); }
 }
-if (IN_BROWSER) browser(); else node().catch((e) => { console.error(e); process.exit(1); });
+if (typeof AUTHORS_LIB !== 'undefined' || (!IN_BROWSER && !process.argv[1]?.endsWith('authors-preview.mjs'))) { /* imported by entrances-preview.mjs */ } else if (IN_BROWSER) browser(); else node().catch((e) => { console.error(e); process.exit(1); });
+export { floorOf, lights, boss, over, SCALE, VS, CSS };
