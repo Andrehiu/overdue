@@ -1,4 +1,4 @@
-# Books status (updated 23 Dec 2026, 14:41 SGT)
+# Books status (updated 23 Dec 2026, 14:43 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
@@ -58,6 +58,8 @@
 - **Stage 3, perk looks and gold hearts** (`claude/books-s3` c4f70b4, CI green, full QA passed). Tests 672/672 after merge, replay of 76 rooms identical.
 
 ## Notes for the next planner
+- **Reviewer 2 (14:41): 6.5/10**, "books 3 to 7 have great ideas buried under one repeated threat, red elite pages". First ten minutes 7, core loop 7, variety 6, bosses 6, builds 8, difficulty 4, clarity 5, story 8, return 6. Same first problem as reviewer 1. **I measured and confirmed: own monsters are 0 to 13% of arrivals in books 3 to 7, bunnies 30 to 74%.** Fix before release: `docs/handoffs/books-mix.md`, bursts at most 8 pages, own monsters at least 35%, two Sonnet sessions A (books 1 to 4) and B (5 to 7), until about 17:20. The ship question moves to about 19:00.
+- Cheap extras for the fixer after its list: "Stopped by: ..." on the end screen, one line about noise in How to play, bigger perk cards (goal line 9.7 px), the first-time "Shelf" button that goes to the title.
 - **Reviewer 1 (14:41): 6.5/10**, "seven superb book finales sit on a middle that repeats itself". First ten minutes 6, core loop 7, variety 6, bosses 7 (finales 9, other chapters 4), builds 7, fairness 5, clarity 5, story 7, reasons to return 6. Strongest: The Unwritten; weakest: Conservatory. Finds: (1) endless never ends for a full build (alive at waves 92 to 104 after 45 to 59 minutes): owner's call; (2) elite death bursts are 45% of all hits, elite pages 30%: decide after reviewer 2; (3) cursed cards in the first choice: fixer; (4) ordinary chapter bosses are all the same floating book: after 2.0; (6) monsters vanish in the dark: options being drawn; (9) the ending is a table: being drawn. README still says ten wings: planner fixes it at release.
 - **Artist (Opus) `session_014kswNjdhsC5RjdWCMJEByR`** draws options for title, monsters in the dark, the ending (`claude/books-title-art`, until about 15:30); the owner picks letters, then the same session builds them in.
 - Fixer also: no cursed cards in wing 1, no install box over the chapter-cleared screen.
