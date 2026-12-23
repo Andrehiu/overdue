@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overdue book music</title>
+<meta name="claude:search" content="A listening page for the soundtrack of the game Overdue: seven book spines on a shelf, each one plays that book's own music. Switch between calm, loud and boss, try the end-of-room finish, a SHHH! and a warning sound, and watch the notes scroll by as a piano roll. Night-library look in deep red-brown and lamp light. A music player, soundtrack preview, jukebox.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Nunito:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#2a1220;--wood:#5b2b2a;--edge:#7d4034;--ink:#fff1e4;--soft:#e3bfb0;--lamp:#ffc56b;--desk:#1b0a15}
+[hidden]{display:none!important}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+header,main>section,footer{max-width:1080px;margin:auto;padding:0 max(16px,4vw)}
+header{padding-top:28px;padding-bottom:14px}
+h1{font:400 clamp(32px,6vw,48px)/1.05 "Alfa Slab One",Georgia,serif;margin:0 0 8px}
+h2{font:400 22px/1.15 "Alfa Slab One",Georgia,serif;margin:0 0 8px}
+p{margin:0;max-width:66ch}header p{color:var(--soft)}
+#shelf{background:var(--wood);border-bottom:14px solid var(--edge);padding:20px max(16px,4vw) 0}
+#books{max-width:1000px;margin:auto;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;align-items:end;height:270px}
+#books button{height:88%;border:0;border-radius:5px 5px 0 0;color:#fff;font:800 15px/1.1 Nunito,sans-serif;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:inset 7px 0 0 #0003,inset -3px 0 0 #fff3;transition:height .18s}
+#books button:nth-child(3n+1){height:94%}#books button:nth-child(3n){height:82%}
+#books button[aria-pressed=true]{height:100%;outline:4px solid var(--lamp);outline-offset:-4px}
+#books span{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;font-size:clamp(13px,1.7vw,16px);text-shadow:0 1px 3px #0009}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#desk{background:var(--desk);padding:18px 0 24px}
+#desk>div{max-width:1080px;margin:auto;padding:0 max(16px,4vw)}
+canvas{display:block;width:100%;height:200px;margin:10px 0 14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.row button{min-height:46px;padding:0 18px;border:2px solid var(--edge);border-radius:10px;background:transparent;color:var(--ink);font:700 16px Nunito,sans-serif;cursor:pointer}
+.row button[aria-pressed=true],#stop{background:var(--lamp);border-color:var(--lamp);color:#2a1220}
+#stop[disabled]{opacity:.45}
+#now{color:var(--soft);min-height:3em}label{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;min-height:44px}input{accent-color:var(--lamp);width:180px;height:30px}
+main>section{padding-top:28px;padding-bottom:34px}li{margin:4px 0;max-width:66ch}ul,ol{padding-left:22px;margin:6px 0 0}
+@media(max-width:480px){#books{height:230px}.row button{padding:0 13px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><h1>Every book has its music</h1><p>Tap a spine to play it, then try it calm, loud and against the boss. Sound on, and on an iPhone the ring switch must not be on silent. No one has listened to these yet; they were only measured.</p></header>
+<main><div id="shelf"><div id="books"></div></div>
+<div id="desk"><div>
+<canvas id="roll" role="img" aria-label="The notes of the music, scrolling as it plays"></canvas>
+<div class="row" id="levels"></div>
+<div class="row"><button id="finish">Clear the room</button><button id="shhh">SHHH!</button><button id="warn">Warning sound</button><button id="stop" disabled>Stop</button></div>
+<label id="chapter" hidden>The Unwritten, chapter <b id="chap">1</b> of 5 <input id="chapterIn" type="range" min="1" max="5" value="1"></label>
+<p id="now" aria-live="polite"></p>
+</div></div>
+<section><h2>What to listen for</h2><ul>
+<li>Which book would you turn off after ten minutes?</li><li>Does calm feel calm, and does loud feel like trouble?</li><li>Can you still hear the warning sound over the boss music?</li><li>Any note that sounds wrong: say the book, the level and the bar number shown while it plays.</li></ul></section></main>
+<script>
+/*ENGINE*/
+</script>
+<script>
+{
+const { SoundEngine, THEMES, eventsAt, secondsPerStep, stepsOf, BOOKS, writtenAt, noteOf } = Music;
+const $ = (id) => document.getElementById(id), sound = new SoundEngine();
+const about = {
+  nightshift: 'Today\'s music, unchanged: the one to compare with. It has no loud version, no finish and no drop on SHHH!.',
+  sunken: 'Slow and muffled. A sonar ping with two echoes; a far horn joins when it gets loud.',
+  horror: 'A music box, a little out of tune, with long silences while you are quiet. Loud adds a heartbeat and strings.',
+  western: 'A whistled tune, plucked bass and a horse at a gallop.',
+  conservatory: 'A warm marimba, drips that never land where you expect, a flute when it gets loud.',
+  clockwork: 'Strict ticks, with a figure of three running against the four.',
+  unwritten: 'Starts as a pencil and one finger on a piano. Each chapter writes in more instruments: move the slider.',
+};
+const LEVELS = [['Calm', 1, 0], ['Loud', 1, 1], ['Boss', 2, 0]];
+let book = null, lv = 0, chapter = 1, marks = [], idle = 'horror';
+$('books').innerHTML = BOOKS.map((b) => `<button data-b="${b.id}" aria-pressed="false" style="background:${b.id === 'unwritten' ? '#a89a86' : b.spine}"><span>${b.name}</span></button>`).join('');
+$('levels').innerHTML = LEVELS.map(([n], i) => `<button data-l="${i}" aria-pressed="${i === 0}">${n}</button>`).join('');
+const written = () => writtenAt(chapter, 3, 5);
+function apply() {
+  sound.setIntensity(LEVELS[lv][1]); sound.setNoise(LEVELS[lv][2]); sound.setMusic(!!book);
+  for (const b of $('books').children) b.setAttribute('aria-pressed', b.dataset.b === book);
+  for (const b of $('levels').children) b.setAttribute('aria-pressed', +b.dataset.l === lv);
+  $('chapter').hidden = book !== 'unwritten'; $('stop').disabled = !book; $('chap').textContent = chapter;
+}
+// Every note the engine plays is also written on the roll, so the picture is what you hear.
+const tone = sound.tone.bind(sound);
+sound.tone = (o) => { if (o.dest && sound.ctx) marks.push({ t: sound.ctx.currentTime + (o.at || 0), d: o.dur, y: Math.log2(o.f / 55) / 6.6, v: o.vol, drum: !!o.f2 }); tone(o); };
+function play(id) {
+  sound.init(); marks = [];
+  if (id) { const same = id === book; book = id; if (!same) { sound.setTheme(null); sound.setTheme(id === 'nightshift' ? null : id, written()); if (id === 'nightshift') sound.step = 0; } } else { book = null; sound.setTheme(null); }
+  apply();
+}
+$('books').onclick = (e) => { const b = e.target.closest('button'); if (b) play(b.dataset.b); };
+$('levels').onclick = (e) => { const b = e.target.closest('button'); if (b) { lv = +b.dataset.l; sound.init(); apply(); } };
+$('chapterIn').oninput = (e) => { chapter = +e.target.value; sound.written = written(); apply(); };
+$('finish').onclick = () => { sound.init(); if (!sound.finish()) sound.play('wave'); };
+$('shhh').onclick = () => { sound.init(); sound.play('shhh'); };
+$('warn').onclick = () => { sound.init(); sound.play('spawn'); };
+$('stop').onclick = () => play(null);
+const cv = $('roll'), g = cv.getContext('2d');
+/** Before anything plays: the first bars of a book, still. */
+function still() { const th = THEMES[idle], sd = secondsPerStep(th, 2), out = []; for (let s = 128; s < 230; s++) for (const e of eventsAt(th, s, 2, sd, 1)) if (!e.noise) out.push({ t: (s - 128) * sd + e.at, d: e.dur, y: Math.log2(e.f / 55) / 6.6, v: e.vol, drum: e.midi === null }); return out; }
+const resting = still();
+function draw() {
+  const w = cv.clientWidth, h = cv.clientHeight, r = Math.min(2, devicePixelRatio || 1); if (cv.width !== Math.round(w * r)) { cv.width = Math.round(w * r); cv.height = Math.round(h * r); }
+  g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, w, h);
+  const live = !!book && sound.ctx, now = live ? sound.ctx.currentTime : 7, px = w / 8, head = w * 0.86;
+  g.fillStyle = '#ffffff10'; for (let k = 1; k < 7; k++) g.fillRect(0, h - (k / 6.6) * h, w, 1);
+  marks = marks.filter((m) => m.t + m.d > now - 9);
+  for (const m of live ? marks : resting) { const x = head + (m.t - now) * px, on = m.t <= now && m.t + m.d > now; g.globalAlpha = Math.min(1, 0.35 + m.v * 4); g.fillStyle = m.drum ? '#c9576a' : on ? '#ffc56b' : '#e8a98c'; g.beginPath(); g.roundRect(x, h - 8 - m.y * (h - 16), Math.max(4, m.d * px - 2), m.drum ? 5 : 7, 3); g.fill(); }
+  g.globalAlpha = 1; g.fillStyle = '#ffc56b'; g.fillRect(head, 0, 2, h);
+  const th = book && THEMES[book];
+  $('now').textContent = book ? `${about[book]}${th ? ` Bar ${Math.floor(sound.step / 16) + 1} of ${th.bars}.` : ''}` : 'Nothing is playing. The notes above are The Horror when it is loud.';
+}
+let last = ''; const say = $('now'); Object.defineProperty(say, 'textContent', { set(v) { if (v !== last) { last = v; say.replaceChildren(v); } } });
+(function loop() { draw(); requestAnimationFrame(loop); })();
+}
+</script></body></html>

@@ -102,6 +102,7 @@ src/meta.js         late fees: fines, Renovations, saved progress            (un
 src/upgrades.js     perk definitions + weighted roller                       (unit-tested)
 src/util.js         seeded RNG, hashing, collision helpers                   (unit-tested)
 src/audio.js        Web Audio synth: sound effects + look-ahead music sequencer
+src/music.js        Each book's own music as data: keys, tunes, instruments (books 2 to 7)
 src/runlog.js       run log records, damage-by-source counters, Share stats code (shared with the bot) (unit-tested)
 src/backend.js      Hall of Fame storage (this device, or a claude.ai page's shared store)
 src/catalogue.js    the book titles and authors

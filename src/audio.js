@@ -1,7 +1,6 @@
 // 100% procedural audio: every sound effect and the adaptive soundtrack are synthesised
-// with the Web Audio API at runtime — no audio files are shipped.
-
-const midiHz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+// with the Web Audio API at runtime — no audio files are shipped. Books 2 to 7 have their own themes (data: music.js); the rest play playStep().
+import { FINISH, LEVEL, eventsAt, finishOf, levelFor, midiHz, secondsPerStep, stepsOf, themeOf } from './music.js';
 
 // i – VI – III – VII in A minor: Am, F, C, G
 const PROGRESSION = [
@@ -11,6 +10,14 @@ const PROGRESSION = [
   { root: 43, triad: [0, 4, 7] },
 ];
 const PENTA = [0, 3, 5, 7, 10, 12, 15, 17];
+// How far a theme steps back for a sound that matters: [level it drops to, seconds held, how fast it returns]. The Night Shift's music never did, and still doesn't.
+const DUCK = { shhh: [0.08, 0.55, 0.5], boss: [0.35, 0.8, 0.4], hurt: [0.45, 0.2, 0.25], spawn: [0.45, 0.18, 0.15], ring: [0.45, 0.2, 0.15], ready: [0.45, 0.15, 0.15] };
+const wobbles = new Map();   // vibrato curves in cents, shared by length
+function wobble(cents, dur) {
+  const n = Math.max(1, Math.round(dur * 5.5)), key = `${cents}:${n}`;
+  if (!wobbles.has(key)) wobbles.set(key, Float32Array.from({ length: n * 8 + 1 }, (_, i) => Math.sin((i / 8) * Math.PI * 2) * cents * Math.min(1, i / 12)));
+  return wobbles.get(key);
+}
 
 export class SoundEngine {
   constructor() {
@@ -23,6 +30,8 @@ export class SoundEngine {
     this.nextTime = 0;
     this.timer = null;
     this.leadNote = 0;
+    // A book's theme (null = today's music), the level it plays at, the room's noise, how much of the book is written.
+    this.theme = null; this.level = 0; this.roomNoise = 0; this.written = 1; this.bus = null; this.finishing = 0; this.duckedTill = 0; this.dipTo = 1;
   }
 
   /** Must be called from a user gesture (browser autoplay policy). */
@@ -30,7 +39,13 @@ export class SoundEngine {
     if (this.ctx) { this.resume(); return; }
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
-    const ctx = (this.ctx = new AC());
+    this.build(new AC());
+    this.startMusic();
+  }
+
+  /** The fixed part of the sound graph. Also used with an OfflineAudioContext by scripts/audio. */
+  build(ctx) {
+    this.ctx = ctx;
     const comp = ctx.createDynamicsCompressor();
     comp.threshold.value = -14; comp.ratio.value = 4;
     comp.connect(ctx.destination);
@@ -44,7 +59,8 @@ export class SoundEngine {
     this.noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
     const d = this.noiseBuf.getChannelData(0);
     for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-    this.startMusic();
+    this.duck = ctx.createGain(); this.duck.connect(this.music);   // only the themes run through it
+    if (this.theme) this.newBus();
   }
 
   /** iOS can leave the context 'suspended' or 'interrupted' after an app switch / call; nudge it back. Safe to call any time. */
@@ -56,14 +72,20 @@ export class SoundEngine {
 
   setSfx(on) { this.sfxOn = on; if (this.sfx) this.sfx.gain.setTargetAtTime(on ? 0.55 : 0, this.ctx.currentTime, 0.05); }
   setMusic(on) { this.musicOn = on; if (this.music) this.music.gain.setTargetAtTime(on ? 0.32 : 0, this.ctx.currentTime, 0.1); }
-  setMuffled(m) { if (this.muffle) this.muffle.frequency.setTargetAtTime(m ? 700 : 18000, this.ctx.currentTime, 0.15); }
+  setMuffled(m) {
+    if (!this.muffle) return;
+    const now = this.ctx.currentTime, f = this.muffle.frequency;
+    if (this.finishing) f.cancelScheduledValues(now);   // a muffle that was waiting for the finish
+    f.setTargetAtTime(m ? 700 : 18000, m && this.finishing > now ? this.finishing : now, 0.15);
+  }
   setIntensity(level) { this.intensity = level; }
 
   // ---------- primitives ----------
-  tone({ type = 'square', f = 440, f2 = null, dur = 0.1, vol = 0.3, at = 0, attack = 0.005, dest = null, detune = 0 }) {
+  tone({ type = 'square', f = 440, f2 = null, dur = 0.1, vol = 0.3, at = 0, attack = 0.005, dest = null, detune = 0, vib = 0 }) {
     const c = this.ctx, t = c.currentTime + at;
     const o = c.createOscillator(), g = c.createGain();
-    o.type = type; o.detune.value = detune;
+    o.type = type;
+    if (vib) o.detune.setValueCurveAtTime(wobble(vib, dur), t, dur); else o.detune.value = detune;
     o.frequency.setValueAtTime(f, t);
     if (f2) o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t + dur);
     g.gain.setValueAtTime(0.0001, t);
@@ -95,6 +117,7 @@ export class SoundEngine {
     const minGap = { hit: 0.03, throw: 0.035, kill: 0.025, ping: 0.05 }[name] || 0;
     if (minGap && now - (this.lastPlay[name] || 0) < minGap) return;
     this.lastPlay[name] = now;
+    if (this.theme && DUCK[name]) this.dip(...DUCK[name]);
     const r = 1 + (Math.random() - 0.5) * 0.12; // slight pitch variance keeps repeats fresh
     switch (name) {
       case 'throw': this.noise({ dur: 0.07, vol: 0.12, type: 'bandpass', f: 1800 * r, f2: 600, q: 2 }); this.tone({ type: 'triangle', f: 520 * r, f2: 300, dur: 0.06, vol: 0.06 }); break;
@@ -130,6 +153,7 @@ export class SoundEngine {
   schedule() {
     const c = this.ctx;
     if (!c || c.state !== 'running') return;
+    if (this.theme) return this.scheduleTheme(c.currentTime);
     const stepDur = 60 / this.bpm / 4;
     while (this.nextTime < c.currentTime + 0.12) {
       this.playStep(this.step, this.nextTime - c.currentTime, stepDur);
@@ -167,6 +191,74 @@ export class SoundEngine {
       }
     } else if (lvl >= 1 && s % 8 === 0) {
       this.tone({ type: 'sine', f: 130, f2: 45, dur: 0.15, vol: 0.3, at, dest: m });
+    }
+  }
+  // ---------- a book's own theme (data in music.js) ----------
+  /** The theme of a book by id; a book without one (or null) plays today's music. written: how much of The Unwritten is there, 0..1. */
+  setTheme(book, written = 1) {
+    const th = themeOf(book);
+    this.written = written;
+    if (th === this.theme) return;
+    this.theme = th; this.step = 0; this.roomNoise = 0; this.level = levelFor(this.intensity, 0);
+    if (!this.ctx) return;
+    this.dropBus();
+    if (this.finishing) { this.finishing = 0; this.muffle.frequency.cancelScheduledValues(this.ctx.currentTime); }
+    if (th) this.newBus();
+    this.nextTime = this.ctx.currentTime + 0.1;
+  }
+
+  /** The room's noise, 0..1 (story): Murmur and Rowdy bring instruments in. */
+  setNoise(n) { this.roomNoise = n; }
+
+  /** A room is cleared: the theme's own ending, then the loop starts again on a fresh bar. False = no theme is playing, use the usual jingle. */
+  finish() {
+    if (!this.theme || !this.ctx || !this.musicOn || this.ctx.state !== 'running') return false;
+    const now = this.ctx.currentTime;
+    this.dropBus(); this.newBus();
+    this.duck.gain.cancelScheduledValues(now); this.duck.gain.setTargetAtTime(1, now, 0.02); this.duckedTill = 0;   // Survive rooms end on a SHHH!
+    for (const e of finishOf(this.theme)) this.voice(e, 0.03);
+    this.step = (Math.ceil(this.step / 16) * 16) % stepsOf(this.theme);
+    this.nextTime = this.finishing = now + FINISH;
+    return true;
+  }
+
+  /** Each stretch of a theme plays into its own gain, so its long notes can be let go at once. */
+  newBus() {
+    const c = this.ctx, g = (this.bus = c.createGain());
+    let end = g;
+    if (this.theme.tone) { end = c.createBiquadFilter(); end.type = 'lowpass'; end.frequency.value = this.theme.tone; end.Q.value = 0.3; g.connect(end); }
+    end.connect(this.duck); this.busEnd = end;
+  }
+
+  dropBus() {
+    const g = this.bus, end = this.busEnd;
+    if (!g) return;
+    this.bus = null;
+    g.gain.setTargetAtTime(0, this.ctx.currentTime, 0.07);
+    setTimeout(() => end.disconnect(), 900);
+  }
+
+  dip(to, hold, back) {
+    const now = this.ctx.currentTime, g = this.duck?.gain;
+    if (!g || (now < this.duckedTill && to >= this.dipTo)) return;   // only a deeper dip breaks into a running one
+    this.duckedTill = now + hold; this.dipTo = to;
+    g.cancelScheduledValues(now); g.setTargetAtTime(to, now, 0.03); g.setTargetAtTime(1, now + hold, back);
+  }
+
+  voice(e, at) {
+    if (e.noise) this.noise({ type: e.noise, f: e.f, f2: e.f2, q: e.q, dur: e.dur, vol: e.vol, attack: e.attack, at: at + e.at, dest: this.bus });
+    else this.tone({ type: e.type, f: e.f, f2: e.f2, dur: e.dur, vol: e.vol, attack: e.attack, detune: e.detune, vib: e.vib, at: at + e.at, dest: this.bus });
+  }
+
+  scheduleTheme(now) {
+    const total = stepsOf(this.theme);
+    while (this.nextTime < now + 0.12) {
+      if (this.step % 4 === 0) this.level = levelFor(this.intensity, this.roomNoise, this.level);   // instruments come and go on the beat
+      const sd = secondsPerStep(this.theme, this.level), at = this.nextTime - now;
+      // Steps missed while the page slept are skipped, never crammed in.
+      if (at > -0.03 && this.musicOn) for (const e of eventsAt(this.theme, this.step, this.level, sd, this.level === LEVEL.boss ? Math.max(0.5, this.written) : this.written)) this.voice(e, Math.max(0, at));
+      this.step = (this.step + 1) % total;
+      this.nextTime += sd;
     }
   }
 }
