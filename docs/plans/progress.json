@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T08:50:11Z",
+ "updated": "2026-12-23T09:00:32Z",
  "headline": "2.0 is now one bigger release: new chapter bosses, one look for every menu and a room of its own for every book go in before it ships. Nothing new is live for players.",
  "stages": [
   {
@@ -190,9 +190,9 @@
   {
    "id": "w33",
    "order": 4,
-   "task": "Making sure the ending always appears",
-   "latest": "Original title is back",
-   "note": "Has until 18:00"
+   "task": "Quiet touches for the original title",
+   "latest": "Ending bug found and fixed; lamp flicker next",
+   "note": "Page to choose from by 19:00"
   },
   {
    "id": "w40",
@@ -260,6 +260,11 @@
   }
  ],
  "log": [
+  {
+   "id": "l32",
+   "at": "2026-12-23T09:00:32Z",
+   "text": "Found and fixed why the ending sometimes came late"
+  },
   {
    "id": "l31",
    "at": "2026-12-23T08:50:11Z",
