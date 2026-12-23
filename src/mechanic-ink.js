@@ -8,7 +8,8 @@ import { figure, override } from './fit/common.js';
 import * as ART from './art/unwritten.js';
 import { game, player, arena, stats, enemies, rings, pickups, hazards, settings, sound, spawnQueue, telegraphs, wingDef, isNoisy, tipSeen, markTip } from './state.js';
 import { Rng, hashString, pushCircleOutOfRect } from './util.js';
-import { addMechanic } from './mechanics.js';
+import { addMechanic, mech, MECHANICS } from './mechanics.js';
+import { cacheDrop } from './toon.js';
 import { addMonster } from './monsters.js';
 import { makeEnemy } from './enemies.js';
 import { shootHazard, setHazPat } from './hazards.js';
@@ -19,6 +20,8 @@ import { pageSpot } from './torn-pages-live.js';
 import * as lib from './librarian-live.js';
 import { toast } from './screens.js';
 
+/** The book's own sprites, dropped when you leave it (the cover and chapter pictures, 'uwx|', stay with the menus). */
+const OWN_ART = /^(u[bdghpt]|uw)\|/;
 export const INK_TIP = 'Noise rubs out the floor. Stay quiet and it stays.';
 let R = null;   // the running room
 
@@ -343,6 +346,7 @@ addMechanic('ink', {
     for (const t of R?.sheet?.tiles || []) { t.body.width = 0; t.edge.width = 0; }   // free the sheets at once (about 23 MB a room)
     if (R?.sheet?.paper) R.sheet.paper.width = 0;
     R = null;
+    queueMicrotask(() => { if (mech !== MECHANICS.ink) cacheDrop(OWN_ART); });   // the next room may be this book's too
   },
   drawGround,
   drawFloor: drawFloorOver,

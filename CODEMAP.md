@@ -93,7 +93,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/mechanic-duel.js` | 457 | Book 4, The Western as a mechanic (src/mechanics.js): the four monsters here, the quick-draw duel below them. |
 | `src/mechanic-gears.js` | 243 | Book 6, The Clockwork Archive as a mechanic (src/mechanics.js): the gears in the floor here, the four monsters below them. |
 | `src/mechanic-harbour.js` | 30 | Wing 15's harbour as a mechanic (src/mechanics.js): the Harbourmaster's tells, under the pages and the lights. The boss itself is in src/bosses.js. |
-| `src/mechanic-ink.js` | 360 | Book 7, The Unwritten as a mechanic (src/mechanics.js): the floor that draws itself here, the four monsters below it. |
+| `src/mechanic-ink.js` | 364 | Book 7, The Unwritten as a mechanic (src/mechanics.js): the floor that draws itself here, the four monsters below it. |
 | `src/mechanic-noise-tide.js` | 77 | The Sunken Stacks' noise tide as a mechanic (src/mechanics.js). Rules: src/noise-tide.js. Art: src/art/sunken.js. Joined by src/fit/bosses.js. |
 | `src/mechanic-quiet-one.js` | 210 | Book 3, The Horror: The Quiet One and the floor monsters as a mechanic (src/mechanics.js). The rules are in src/quiet-one.js and |
 | `src/mechanic-tide.js` | 56 | Wing 17's rising tide as a mechanic (src/mechanics.js). The rules (when, where, how slow) are in src/tide.js. |
@@ -508,7 +508,7 @@ drawHarbourTells:9
 
 ## src/mechanic-ink.js
 
-roomSeed:25 · art:26 · artEnv:27 · rebuild:31 · probe:40 · playerWalls:42 · things:54 · onTheFloor:55 · keepReachable:67 · bodies:81 · inkEnv:82 · refreshInkEnv:84 · applyInk:94 · solidAt:103 · vel2:104 · monsterEnv:106 · refreshEnv:113 · rulePages:122 · act:134 · adopt:147 · hatch:162 · dress:172 · sync:174 · stepCrew:176 · stepMonsterOf:185 · FIT:198 · DRAW:199 · posed:200 · paint:202 · monster:212 · hit:216 · kill:217 · threw:229 · ENDING:232 · startEnding:234 · stepEnding:244 · drawEnding:251 · stepRoom:269 · newRoom:279 · placed:287 · noise:298 · drawGround:305 · page:306 · eachPage:308 · drawFloorOver:320 · drawLit:330 · inkRoom:359
+roomSeed:28 · art:29 · artEnv:30 · rebuild:34 · probe:43 · playerWalls:45 · things:57 · onTheFloor:58 · keepReachable:70 · bodies:84 · inkEnv:85 · refreshInkEnv:87 · applyInk:97 · solidAt:106 · vel2:107 · monsterEnv:109 · refreshEnv:116 · rulePages:125 · act:137 · adopt:150 · hatch:165 · dress:175 · sync:177 · stepCrew:179 · stepMonsterOf:188 · FIT:201 · DRAW:202 · posed:203 · paint:205 · monster:215 · hit:219 · kill:220 · threw:232 · ENDING:235 · startEnding:237 · stepEnding:247 · drawEnding:254 · stepRoom:272 · newRoom:282 · placed:290 · noise:301 · drawGround:308 · page:309 · eachPage:311 · drawFloorOver:323 · drawLit:333 · inkRoom:363
 
 ## src/mechanic-noise-tide.js
 
