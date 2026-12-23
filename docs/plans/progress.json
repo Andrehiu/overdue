@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T15:21:02Z",
+ "updated": "2026-12-23T16:34:31Z",
  "headline": "2.0 is now one bigger release: new chapter bosses, one look for every menu and a room of its own for every book go in before it ships. Nothing new is live for players.",
  "stages": [
   {
@@ -177,15 +177,15 @@
    "id": "w30",
    "order": 1,
    "task": "Each book's own monsters, smaller bursts: books 1 to 4",
-   "latest": "Horror and Western on target; fixing rabbits that get stuck",
-   "note": "Until 23:55"
+   "latest": "Books 3 and 4 on target; stuck rabbits fixed; merged",
+   "note": "Done"
   },
   {
    "id": "w31",
    "order": 2,
    "task": "Each book's own monsters, smaller bursts: books 5 to 7",
-   "latest": "8 of 15 chapters on target; one last round for the rest",
-   "note": "Until 00:40"
+   "latest": "14 of 15 chapters on target; merged",
+   "note": "Done"
   },
   {
    "id": "w33",
@@ -226,8 +226,8 @@
    "id": "w54",
    "order": 1,
    "task": "New room layouts (2.0)",
-   "latest": "Nine new layouts work; ready for the last check of all 35 chapters",
-   "note": "Waits for balance"
+   "latest": "Told to play all 35 chapters on the launch version",
+   "note": "Until about 02:15"
   }
  ],
  "next": [
@@ -281,6 +281,11 @@
   }
  ],
  "log": [
+  {
+   "id": "l47",
+   "at": "2026-12-23T16:34:31Z",
+   "text": "All balance work and nine new room layouts merged: 24 of 25 chapters in books 3 to 7 on target. Last check of all 35 chapters next"
+  },
   {
    "id": "l46",
    "at": "2026-12-23T15:21:02Z",
@@ -375,11 +380,6 @@
    "id": "l28",
    "at": "2026-12-23T08:22:48Z",
    "text": "Every book has its own floor pieces; books 3 to 7 have ten new room layouts"
-  },
-  {
-   "id": "l27",
-   "at": "2026-12-23T08:22:09Z",
-   "text": "All seven new chapter bosses are drawn"
   }
  ]
 }
