@@ -1,0 +1,13 @@
+diff --git a/src/book-conservatory.js b/src/book-conservatory.js
+index b18b6b1..2506c6f 100644
+--- a/src/book-conservatory.js
++++ b/src/book-conservatory.js
+@@ -29,7 +29,7 @@ export const CONSERVATORY = {
+     wing(1, 'pollen', { icon: '🌼', blurb: 'Pollen Puffs. A sneeze scatters your books.', intro: 'Bring a handkerchief.', taunt: 'Bless you. Pay up.', cleared: 'The air clears.',
+       shapes: ['pillars', 'scatter', 'reading'], hpBoost: 1.35, eliteShare: 0.65, weights: { bunny: 1, notice: 1.2, patron: 1.2, golem: 0, worm: 0 }, roomEase: { 1: { weights: { snapdragon: 0 } }, 2: { weights: { snapdragon: 0 } } }, enemyTypes: { puff: 14.3, snapdragon: 4.8 }, vines: { cfg: { snare: { every: 6, warn: 1 } } }, chapter: { spawnMult: 1.586 } }),
+     wing(2, 'hedgemaze', { icon: '🌿', blurb: 'Hedges close the short ways. Old readers return.', intro: 'The short cut grew over.', taunt: 'Lost? Overdue.', cleared: 'You found the way out.',
+-      shapes: ['aisles', 'pillars', 'reading', 'parterre'], hpBoost: 1.3, eliteShare: 0.2, weights: { bunny: 1, notice: 1.3, patron: 0.64, worm: 1, golem: 1.1 }, enemyTypes: { snapdragon: 9, puff: 9.9 }, vines: { cfg: { snare: { every: 5, warn: 1 } }, walls: true }, chapter: { spawnMult: 1.598 } }),
++      shapes: ['aisles', 'pillars', 'reading', 'parterre'], hpBoost: 1.55, eliteShare: 0.2, weights: { bunny: 1, notice: 1.3, patron: 0.64, worm: 1, golem: 1.1 }, enemyTypes: { snapdragon: 9, puff: 9.9 }, vines: { cfg: { snare: { every: 5, warn: 1 } }, walls: true }, chapter: { spawnMult: 1.598 } }),
+     wing(3, 'nightgarden', { icon: '🌙', blurb: 'Vines follow noise. They hold monsters back too.', intro: 'The garden listens at night.', taunt: 'Quiet, you.', cleared: 'Moonset.',
+       shapes: ['scatter', 'reading', 'pillars'], hpBoost: 1.35, eliteShare: 0.25, weights: { bunny: 1, notice: 1.1, patron: 0.74, golem: 0.63, worm: 0.66 }, enemyTypes: { puff: 9, snapdragon: 7.5, hog: 8, mantis: 7 }, vines: { cfg: { snare: { every: 5, warn: 1 } }, steer: true }, unlockShift: 2, chapter: { spawnMult: 1.766 } }),
+     wing(4, 'perennial', { icon: '🌹', blurb: 'It comes back until its roots are cut.', intro: 'Every spring it is back. So is its fine.', taunt: 'See you next spring.', cleared: 'Pulled up by the roots.',
