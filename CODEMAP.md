@@ -47,7 +47,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/book-progress.js` | 88 | What a save has open under the books (pure, no DOM, unit-tested). It adds ONE optional field, `books`, inside |
 | `src/book-shapes.js` | 124 | Room shapes that belong to one book (books 3 to 7, two each). Pure data and list-building: bookArena() in src/arena.js checks every wall against |
 | `src/book-unwritten.js` | 36 | Book 7, The Unwritten (wings 39-43): its chapters as data, added through NEW_BOOKS in story.js. Pure (no DOM). |
-| `src/book-western.js` | 36 | Book 4, The Western (wings 24-28): its chapters as data, added through NEW_BOOKS in story.js. Pure (no DOM). |
+| `src/book-western.js` | 37 | Book 4, The Western (wings 24-28): its chapters as data, added through NEW_BOOKS in story.js. Pure (no DOM). |
 | `src/books.js` | 49 | The seven books of story mode: which wings belong to which book, in order. Pure data + helpers (no DOM), unit-tested. |
 | `src/bookshelf.js` | 156 | The story menus on screen: the bookshelf, the open book, the one-time 2.0 notice and the lost-chapter card on the end screen. |
 | `src/boss-authors.js` | 126 | 2.1: the seven kinds of rogue author (story only; endless keeps the plain 'author' in bosses.js). Each kind keeps the fan and the |
@@ -106,7 +106,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/mechanic-harbour.js` | 30 | Wing 15's harbour as a mechanic (src/mechanics.js): the Harbourmaster's tells, under the pages and the lights. The boss itself is in src/bosses.js. |
 | `src/mechanic-ink.js` | 372 | Book 7, The Unwritten as a mechanic (src/mechanics.js): the floor that draws itself here, the four monsters below it. |
 | `src/mechanic-noise-tide.js` | 78 | The Sunken Stacks' noise tide as a mechanic (src/mechanics.js). Rules: src/noise-tide.js. Art: src/art/sunken.js. Joined by src/fit/bosses.js. |
-| `src/mechanic-quiet-one.js` | 213 | Book 3, The Horror: The Quiet One and the floor monsters as a mechanic (src/mechanics.js). The rules are in src/quiet-one.js and |
+| `src/mechanic-quiet-one.js` | 226 | Book 3, The Horror: The Quiet One and the floor monsters as a mechanic (src/mechanics.js). The rules are in src/quiet-one.js and |
 | `src/mechanic-tide.js` | 56 | Wing 17's rising tide as a mechanic (src/mechanics.js). The rules (when, where, how slow) are in src/tide.js. |
 | `src/mechanic-vines.js` | 256 | Book 5, The Overgrown Conservatory as a mechanic (src/mechanics.js): the vines here, the four monsters below them. |
 | `src/mechanics.js` | 32 | A book's mechanic: one small set of hooks, all optional. No DOM, no game state. |
@@ -134,7 +134,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/status.js` | 146 | Status effects (v1.15.0 part A): ink, chill, static + Pop-up Book maths. Pure module (no DOM), unit-tested. |
 | `src/stopped.js` | 15 | What stopped you, by its shown name, for the end screen. `src` is the id of the last heart's source (game.lastHit). Pure; nothing is saved. |
 | `src/story-end.js` | 12 | The last scene of the story, one step at a time (pure, test/story-end.test.js). The room behind it is over: whatever arrives late (a blot |
-| `src/story.js` | 274 | Story mode: handmade library wings (7 rooms each in Act I, 9 in Act II), unlocked in order. Pure module (no DOM) so it is unit-tested. |
+| `src/story.js` | 284 | Story mode: handmade library wings (7 rooms each in Act I, 9 in Act II), unlocked in order. Pure module (no DOM) so it is unit-tested. |
 | `src/themes.js` | 67 | Act themes (v1.16.0): one object per act, read by buildBackground() and the lamp glow in main.js. |
 | `src/tide.js` | 55 | Rising tide (v1.30.0, wing 17 "The Floodgates"): every TIDE.period seconds the water creeps over the stone next to it. |
 | `src/title-flicker.js` | 16 | The title's lamp: every 20 to 30 s the top right wall lamp dims and comes back, twice, softly (pure, test/title-flicker.test.js). |
@@ -216,7 +216,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/boss-names.test.js` | 38 | The names of the bosses of chapters 1-4 (src/boss-names.js): one each, short, no doubles, and nothing of theirs in a save. |
 | `test/bot-books.test.js` | 15 | The balance bot's per-book play (scripts/bot-books.mjs): the walk around shelves. |
 | `test/btnfade.test.js` | 11 |  |
-| `test/burst.test.js` | 23 | Every attack can be dodged: an elite's burst always leaves a gap a player fits through close to the elite. |
+| `test/burst.test.js` | 28 | Every attack can be dodged: an elite's burst always leaves a gap a player fits through close to the elite. |
 | `test/centrepiece.test.js` | 57 | The middle of the room: which piece lies where, and that every piece stays flat, dull and inside the spawn zone. |
 | `test/chapters.test.js` | 30 | Chapter data (src/chapters.js): rooms, elite and boss room, curve, budget, unlock shift and theme come from the wing's book. |
 | `test/clockwork-enemies.test.js` | 255 | The Clockwork Archive's monsters and boss: every state change, fairness. Simulated players: clockwork-sim-*.test.js. |
@@ -255,6 +255,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/look-moments.test.js` | 40 |  |
 | `test/menu-style.test.js` | 33 | The 2.2 menu style (docs/style-menus.md): readable colours, nothing under 11 px, no downloads, an icon for every Renovation. |
 | `test/merge-markers.test.js` | 15 | A leftover "=======" line sat in game.css from 1.26.3 to 1.35.0 and silently dropped the rule after it. |
+| `test/mix-a.test.js` | 31 | Books 3 and 4: each book's own monsters fill its rooms. Shares are of arrivals over rooms 1 to 8 (not the boss room), |
 | `test/mort-dodge.test.js` | 61 | Mort Script can always be dodged on foot: every attack, phone and iPad, in his room's shapes. The player reacts 0.4 s after the warning and only |
 | `test/mort.test.js` | 69 | Mort Script's rules: books can't hurt him, noise beside him brings The Quiet One, and he never flees for ever. |
 | `test/new-perks.test.js` | 113 | v1.15.0 part B: Margin Notes, Last Chapter, Library Cat, Crossfire, plus the "What's new" card and NEW badges. Pure rules, no DOM. |
@@ -370,7 +371,7 @@ WAVE:12 · BURST:13 · wing:17 · UNWRITTEN_BOOK:19
 
 ## src/book-western.js
 
-WAVE:10 · BURST:11 · wing:17 · WESTERN:19
+WAVE:11 · BURST:12 · wing:18 · WESTERN:20
 
 ## src/books.js
 
@@ -616,7 +617,7 @@ tideState:18 · env:19 · artEnv:20 · warm:23 · drop:33 · firstLine:39 · wad
 
 ## src/mechanic-quiet-one.js
 
-art:25 · quietRoom:29 · say:31 · roomSeed:33 · freeSpot:35 · build:45 · hitProps:73 · stepProps:87 · strikeTargets:101 · react:107 · step:120 · drawFigures:140 · drawSigns:156 · quietTargets:188
+SHOUT:27 · shoutPages:28 · art:34 · quietRoom:38 · say:40 · roomSeed:42 · freeSpot:44 · build:54 · hitProps:82 · stepProps:96 · strikeTargets:110 · react:116 · step:129 · drawFigures:149 · drawSigns:165 · quietTargets:197
 
 ## src/mechanic-tide.js
 
@@ -732,7 +733,7 @@ stepStoryEnd:5
 
 ## src/story.js
 
-chapterCache:29 · chapterFor:31 · roomsIn:41 · eliteRoom:42 · bossRoom:43 · curveRoom:44 · SURVIVE_CHUNKS:52 · SURVIVE_ROOMS:53 · roomGoal:55 · everyRoom:66 · WINGS:67 · NEW_BOOKS:134 · addBook:135 · actOf:145 · roomKind:148 · capTier:162 · wingBudget:163 · wingHp:164 · paceTier:169 · rawGap:175 · easeGap:179 · difficulty:180 · threat:211 · mix:215 · composeRoom:218 · composeExtra:242 · layoutSeed:248 · forcedRoom:250 · roomShape:256 · roomReward:268 · firstClearBonus:273
+chapterCache:29 · chapterFor:31 · roomsIn:41 · eliteRoom:42 · bossRoom:43 · curveRoom:44 · SURVIVE_CHUNKS:52 · SURVIVE_ROOMS:53 · roomGoal:55 · everyRoom:66 · WINGS:67 · NEW_BOOKS:134 · addBook:135 · actOf:145 · roomKind:148 · capTier:162 · wingBudget:163 · wingHp:164 · paceTier:169 · rawGap:175 · easeGap:179 · difficulty:180 · threat:211 · mix:215 · eliteOf:218 · composeRoom:221 · composeExtra:252 · layoutSeed:258 · forcedRoom:260 · roomShape:266 · roomReward:278 · firstClearBonus:283
 
 ## src/themes.js
 
@@ -1314,7 +1315,8 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 ## test/burst.test.js
 
 - 9: the hit sizes the burst limit is worked out from: page 5 px, player 11 px, 2 px of grace
-- 15: no room of any wing bursts its elites into so many pages that the gap is shut 80 px away
+- 15: the story cap on an elite burst is 8 pages (auto-aim picks when it dies, so the player cannot choose the distance)
+- 19: no room of any wing bursts its elites into so many pages that the gap is shut 80 px away
 
 ## test/centrepiece.test.js
 

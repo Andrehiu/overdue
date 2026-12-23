@@ -272,7 +272,7 @@ export function updateEnemies(dt) {
     if (e.elite && e.stun <= 0 && !(e.flee > 0) && !lib.hushed() && !e.under && game.state === 'playing') {
       e.shootT -= dt;
       if (e.shootT <= 0) {
-        e.shootT = (game.diff ? game.diff.eliteShootEvery : 3) * (0.8 + Math.random() * 0.4);
+        e.shootT = (game.diff ? game.diff.eliteShootEvery / (wingDef()?.eliteRate || 1) : 3) * (0.8 + Math.random() * 0.4);
         if (lineOfSight(arena.solid, COLS, ROWS, CELL, e.x, e.y, p.x, p.y)) {
           const a = Math.atan2(p.y - e.y, p.x - e.x);
           setHazPat('page:elite');
