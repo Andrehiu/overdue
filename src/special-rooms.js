@@ -58,6 +58,8 @@ export function startSpecialRoom(mod) {
 }
 
 const on = () => !!run && !run.over;
+/** Drawn while it runs, and after it is won until the next room: the last book, valve or coupling gets to finish. */
+const shown = () => !!run && run.over !== 'fail' && game.state !== 'title';
 const view = () => ({ player, W, H, noise: game.noise.n, solid: run.s.f.solid, wet: (x, y) => !!arena.water && arena.water[Math.floor(y / CELL) * COLS + Math.floor(x / CELL)] === 1,
   enemies, books, heard: run.heard, motion: settings.motion });
 
@@ -98,7 +100,7 @@ function path(ctx, p, grow = 0) {
 const env = (lit, spots) => ({ lit, spots, time: game.time, motion: settings.motion });
 
 function drawFloor(ctx) {
-  if (!on() || game.state === 'title') return;
+  if (!shown()) return;
   const spots = run.mod.spots(run.s);
   ctx.save();
   if (run.mod.draw) run.mod.draw(run.s, ctx, env(false, spots));
@@ -108,7 +110,7 @@ function drawFloor(ctx) {
 
 /** After the lights, added on top so nothing underneath is hidden: every live spot shows in the dark and the next one glows. */
 function drawLit(ctx) {
-  if (!on() || game.state === 'title') return;
+  if (!shown()) return;
   const pulse = settings.motion ? 0.5 + 0.5 * Math.sin(game.time * 5) : 0.6, spots = run.mod.spots(run.s);
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';

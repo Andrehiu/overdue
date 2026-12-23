@@ -1,7 +1,7 @@
 // The Unwritten's special room, "Finish the sentence": walk over the letters in order. The floor is written from one letter to the next,
 // and ahead of the ink it is blank paper you wade through. Pure (draw() is only ever called by the game).
+import { drawSentence } from '../art/specials-draft.js';
 import { dist, pickSpot, route } from './place.js';
-import { TAU } from '../util.js';
 
 // ink: px of floor written per second. set: seconds on a letter. blank: walking speed off the written floor.
 const TIERS = { 1: { limit: 68, word: 'THEEND', ink: 190, set: 0.8, blank: 0.45 }, 2: { limit: 65, word: 'THEEND', ink: 170, set: 1.1, blank: 0.4 } };
@@ -64,18 +64,7 @@ export default {
     const n = next(s);
     return s.letters.map((l) => ({ shape: 'circle', kind: 'letter', x: l.x, y: l.y, r: 17, ch: l.ch, k: l.k, reach: REACH, state: l.k >= 1 ? 'done' : l === n ? 'next' : 'idle' }));
   },
-  draw(s, ctx, { lit, spots }) {
-    if (!lit) {
-      ctx.strokeStyle = 'rgba(233,224,200,0.3)'; ctx.lineWidth = WIDE * 2; ctx.lineCap = 'round';
-      ctx.beginPath(); for (const [a, b] of lines(s)) { ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); } ctx.stroke();
-      for (const p of spots) { ctx.fillStyle = '#e9e0c8'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, TAU); ctx.fill(); }
-      return;
-    }
-    const tip = lines(s).at(-1)?.[1];
-    if (tip && next(s)) { ctx.beginPath(); ctx.arc(tip.x, tip.y, 6, 0, TAU); ctx.stroke(); }   // the nib
-    ctx.font = '700 24px Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    for (const p of spots) { ctx.fillStyle = p.state === 'next' ? '#ffffff' : '#cfe8ff'; ctx.fillText(p.ch, p.x, p.y + 1); }
-  },
+  draw: drawSentence,
   bot(s, c) {
     const l = next(s);
     return l ? route(s.f, c.player, l) : s.f.spawn;
