@@ -16,12 +16,18 @@ const names = PARTS.flatMap(([, l]) => l.map(([n]) => n)), EXTRA = ['perks', 'cl
 const shoot = async (root, tag, sizes, list) => {
   const S = await open(root), jobs = sizes.flatMap((z) => list.map((n) => [z, n]));
   await Promise.all(Array.from({ length: 5 }, async () => { for (let j; (j = jobs.shift());) {
-    try { const { p, ctx } = await S.page(...j); pics[`${tag}-${j.join('-')}`] = `data:image/jpeg;base64,${(await p.screenshot({ type: 'jpeg', quality: 74 })).toString('base64')}`; await ctx.close(); } catch (e) { lost.push(`${tag} ${j.join(' ')}: ${e.message.split('\n')[0]}`); }
+    try { const { p, ctx } = await S.page(...j); pics[`${tag}-${j.join('-')}`] = `data:image/jpeg;base64,${(await p.screenshot({ type: 'jpeg', quality: 92 })).toString('base64')}`; await ctx.close(); } catch (e) { lost.push(`${tag} ${j.join(' ')}: ${e.message.split('\n')[0]}`); }
   } }));
   await S.close(); lost.push(...S.errors);
 };
 await shoot(OLD, 'old', ['big', 'small'], names); await shoot(undefined, 'new', ['big', 'small'], names); await shoot(undefined, 'new', ['ipad', 'turned'], EXTRA);
-{ const S = await open(), { p } = await S.page('ipad', 'titlenew'); await p.evaluate(async () => (await import('/scripts/art/foes-page.js')).sheet()); pics.foes = `data:image/jpeg;base64,${(await p.screenshot({ type: 'jpeg', quality: 80 })).toString('base64')}`; await S.close(); }
+{ const S = await open(), { p } = await S.page('ipad', 'titlenew'); await p.evaluate(async () => (await import('/scripts/art/foes-page.js')).sheet()); pics.foes = `data:image/jpeg;base64,${(await p.screenshot({ type: 'jpeg', quality: 92 })).toString('base64')}`; await S.close(); }
+
+{ // 1200 px WebP: a third of the weight, and the page never shows a picture wider than that
+  const S = await open(), { p } = await S.page('big', 'titlenew');
+  for (const k of Object.keys(pics)) pics[k] = await p.evaluate(async (src) => { const i = new Image(); i.src = src; await i.decode(); const s = Math.min(1, 1200 / i.width), c = document.createElement('canvas'); c.width = i.width * s; c.height = i.height * s; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(i, 0, 0, c.width, c.height); return c.toDataURL('image/webp', 0.72); }, pics[k]);
+  await S.close();
+}
 
 const fig = (k, cap) => (pics[k] ? `<figure><img loading="lazy" src="${pics[k]}" alt="${cap}"><figcaption>${cap}</figcaption></figure>` : '');
 const two = (z, n, name) => `<div class="two">${fig(`old-${z}-${n}`, `${name}, before`)}${fig(`new-${z}-${n}`, `${name}, now`)}</div>`;

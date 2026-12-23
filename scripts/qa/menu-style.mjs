@@ -53,3 +53,16 @@ export async function auditAll({ sizes = Object.keys(SIZES), names = SCREENS, be
   } finally { await S.close(); }
   return { list: out, errors: S.errors };
 }
+
+/** Every card at every level, with a small, middle and full build, with and without a tip: how many hands were dealt and which make the screen scroll. */
+export const cardSweep = (p) => p.evaluate(async () => {
+  const o = window.__overdue, { UPGRADES } = await import('/src/upgrades.js'), P = UPGRADES.filter((u) => u.kind === 'perk').map((u) => u.id), up = document.querySelector('#upgrade'), T = document.querySelector('#perkTip'), bad = []; let n = 0;
+  for (const tip of [false, true]) for (const own of [0, 5, 12]) for (const lv of [0, 1, 2]) for (const { id } of UPGRADES) {
+    for (const k in o.game.owned) delete o.game.owned[k];
+    P.slice(0, own).forEach((q) => { o.game.owned[q] = lv || 1; }); if (P.includes(id)) o.game.owned[id] = lv;
+    o.showUpgrades(); o.showCards([id, ...['footnotes', 'plottwist', 'trilogy'].filter((x) => x !== id).slice(0, 2)]);
+    T.hidden = !tip; T.textContent = 'Perks stack: take the same one three times for its Masterwork.'; n++;
+    if (up.scrollHeight > up.clientHeight) bad.push(`${id} at ${lv} with ${own} owned${tip ? ' and a tip' : ''}: ${up.scrollHeight - up.clientHeight} px`);
+  }
+  return { n, bad };
+});

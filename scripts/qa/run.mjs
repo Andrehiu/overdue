@@ -26,7 +26,8 @@ import { captureDressing, captureHud, hudSafeArea } from './dressing.mjs';
 import { captureLooks, goldTip } from './looks.mjs';
 import { bossClear } from './boss-clear.mjs';
 import { captureMoments } from './moments.mjs';
-import { auditAll } from './menu-style.mjs';
+import { auditAll, cardSweep } from './menu-style.mjs';
+import { open as openStage } from '../art/menus-stage.mjs';
 import { duelTip } from './duel-tip.mjs';
 import { BOSS_CASES, FRAME_MS, measureBossCase } from './bossload.mjs';
 
@@ -1974,6 +1975,9 @@ async function menuStyleFlow() {
   await mkdir(join(OUT, 'menus'), { recursive: true });
   const record = recorder(), r = await auditAll({ before: async (size, name, p) => { await p.screenshot({ path: join(OUT, 'menus', `${size}-${name}.png`) }); } });
   for (const x of r.list) record(`menustyle/${x.size}`, `${x.name}: one typeface, text 11 px or more, contrast 4.5:1, nothing cut or scrolled`, !x.bad.length, x.bad.join(' | '));
+  const S = await openStage();   // the cards are dealt at random in play, so try them all
+  for (const size of ['big', 'small', 'mid', 'ipad', 'turned']) { const { p, ctx } = await S.page(size, 'perks'), w = await cardSweep(p); record(`menustyle/${size}`, 'every card at every level fits without scrolling, with and without a tip', w.n > 600 && !w.bad.length, `${w.n} hands · ${w.bad.slice(0, 6).join(' | ') || 'none scroll'}`); await ctx.close(); }
+  await S.close(); r.errors.push(...S.errors);
   record('menustyle', 'no page errors', !r.errors.length, r.errors.join(' | '));
   return record.list;
 }
