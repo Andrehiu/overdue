@@ -128,7 +128,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/render.js` | 1185 | Rendering: the background, lighting, every draw* function, the HUD and touch controls. Reads state.js; changes nothing in the game. |
 | `src/room-events.js` | 106 | Room events (v1.29.0): Late return (a thief runs off with a book) and Book drop (grab golden books). Rules in src/events.js. |
 | `src/runlog.js` | 108 | Run log (v1.14.0): one compact record per finished run, kept on this phone, plus the "Share stats" code. |
-| `src/screens.js` | 567 | DOM screens: menus, settings, Renovations shop, story menus, backup codes, leaderboard, game over. |
+| `src/screens.js` | 573 | DOM screens: menus, settings, Renovations shop, story menus, backup codes, leaderboard, game over. |
 | `src/sim.js` | 4 | What main.js lends to the simulation code moved out of it (enemies.js, bosses.js and the rest), so those files never import main.js. |
 | `src/small-duel.js` | 81 | The Deputy's small duel: one enemy, no bell, no bluff. Pure module (no DOM), unit-tested in test/librarians.test.js. |
 | `src/state.js` | 147 | Shared game state: the world (game, player, arena, entity lists), the canvas handles and the saved-data stores. |
@@ -306,7 +306,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/water-rooms.test.js` | 48 | v1.17.1: water rooms leave room to dodge: >= 55% of cells walkable (shelves included), every walkway >= 3 cells wide. |
 | `test/water-spawn.test.js` | 1 |  |
 | `test/western-enemies.test.js` | 106 |  |
-| `scripts/qa/run.mjs` | 3145 | OVERDUE! QA suite: `npm run qa` (full) or `npm run qa -- --ci` (relaxed perf thresholds for slow CI runners). |
+| `scripts/qa/run.mjs` | 3157 | OVERDUE! QA suite: `npm run qa` (full) or `npm run qa -- --ci` (relaxed perf thresholds for slow CI runners). |
 | `scripts/build.mjs` | 51 | Bundles the game into ONE self-contained HTML file (dist/overdue.html) plus dist/version.json. |
 | `scripts/serve.mjs` | 20 | Zero-dependency static server for local play: `npm run dev` then open http://localhost:5173 |
 | `scripts/codemap.mjs` | 117 | Generates CODEMAP.md: a token-cheap index of the code, so a session (person or AI) can jump straight |
@@ -715,7 +715,7 @@ DEALT_SOURCES:11 · newCounters:16 · addDealt:29 · addTaken:31 · bookEnded:33
 
 ## src/screens.js
 
-SCREENS:26 · showScreen:28 · renderPauseWhere:43 · renderStoryButtons:50 · pinnedObservers:60 · fitPinnedRow:61 · renderMenus:93 · stampNewPlayer:109 · renderFineBadges:116 · levelBar:122 · renderShop:123 · kitRow:158 · renderBag:176 · renderBagRow:194 · maybeBagUnlock:221 · renderBookRules:230 · showBookRules:240 · logRun:246 · savedProgress:258 · bankToDate:263 · bankSoFar:269 · bankRun:272 · inRun:280 · backupMsg:284 · readAllKeys:287 · setSetting:292 · toast:302 · liftOffBar:320 · bossLine:326 · stepBossLine:336 · clearBossLine:343 · lockLandscape:347 · toggleFullscreen:350 · loadLeaderboard:360 · isStandalone:383 · maybeNudge:384 · showDueNudge:389 · closeNudge:394 · opensNextBook:398 · unlockedName:399 · openStory:401 · showGameOver:402 · initScreens:449
+SCREENS:27 · showScreen:29 · renderPauseWhere:44 · renderStoryButtons:51 · pinnedObservers:61 · fitPinnedRow:62 · renderMenus:94 · stampNewPlayer:110 · renderFineBadges:117 · levelBar:123 · renderShop:124 · kitRow:159 · renderBag:177 · renderBagRow:195 · maybeBagUnlock:222 · renderBookRules:231 · showBookRules:241 · logRun:247 · savedProgress:259 · bankToDate:264 · bankSoFar:270 · bankRun:273 · inRun:281 · backupMsg:285 · readAllKeys:288 · setSetting:293 · toast:303 · bossDue:321 · liftOffBar:324 · bossLine:331 · stepBossLine:341 · clearBossLine:349 · lockLandscape:353 · toggleFullscreen:356 · loadLeaderboard:366 · isStandalone:389 · maybeNudge:390 · showDueNudge:395 · closeNudge:400 · opensNextBook:404 · unlockedName:405 · openStory:407 · showGameOver:408 · initScreens:455
 
 ## src/sim.js
 
@@ -2145,7 +2145,7 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 
 ## scripts/qa/run.mjs
 
-results:44 · record:45 · want:49 · recorder:51 · pool:53 · sh:56 · TYPES:72 · TARGETS:82 · FULL_TARGETS:95 · FILL_JS:98 · TITLE_FIT_JS:99 · HIT:119 · HITS:120 · shot:121 · PINNED_CHECK:129 · FIT_CHECK:164 · RETURNING_SAVE:190 · TITLE_MENUS_JS:196 · screensFlow:200 · menusFlow:764 · noticeFlow:980 · V131_SAVES:1020 · releaseSaveFlow:1021 · gamepadFlow:1072 · PORTRAIT_DEVICES:1142 · portraitRotatedFlow:1146 · ROTATIONS:1241 · rotationFlow:1246 · shapesFlow:1276 · finesFlow:1306 · act2Flow:1356 · harbourFlow:1568 · hooksFlow:1606 · eventsFlow:1642 · editionsFlow:1726 · statusFlow:1937 · readabilityFlow:1970 · castFlow:1982 · atmosphereFlow:2011 · wingsFlow:2023 · dressingFlow:2120 · looksFlow:2134 · bossClearFlow:2143 · menuStyleFlow:2201 · momentsFlow:2211 · noiseFlow:2227 · perfMeterFlow:2287 · endScreenEdgeFlow:2329 · deeperPerksFlow:2366 · lookFeelFlow:2469 · newPlayerFlow:2546 · newPerksFlow:2647 · steadyContext:2704 · basicsFlow:2722 · perfSample:2977 · perfDetail:2985 · perfChecks:2991 · md:3132
+results:44 · record:45 · want:49 · recorder:51 · pool:53 · sh:56 · TYPES:72 · TARGETS:82 · FULL_TARGETS:95 · FILL_JS:98 · TITLE_FIT_JS:99 · HIT:119 · HITS:120 · shot:121 · PINNED_CHECK:129 · FIT_CHECK:164 · RETURNING_SAVE:190 · TITLE_MENUS_JS:196 · screensFlow:200 · menusFlow:764 · noticeFlow:980 · V131_SAVES:1020 · releaseSaveFlow:1021 · gamepadFlow:1072 · PORTRAIT_DEVICES:1142 · portraitRotatedFlow:1146 · ROTATIONS:1241 · rotationFlow:1246 · shapesFlow:1276 · finesFlow:1306 · act2Flow:1356 · harbourFlow:1568 · hooksFlow:1606 · eventsFlow:1642 · editionsFlow:1726 · statusFlow:1937 · readabilityFlow:1970 · castFlow:1982 · atmosphereFlow:2011 · wingsFlow:2023 · dressingFlow:2120 · looksFlow:2134 · bossClearFlow:2143 · menuStyleFlow:2213 · momentsFlow:2223 · noiseFlow:2239 · perfMeterFlow:2299 · endScreenEdgeFlow:2341 · deeperPerksFlow:2378 · lookFeelFlow:2481 · newPlayerFlow:2558 · newPerksFlow:2659 · steadyContext:2716 · basicsFlow:2734 · perfSample:2989 · perfDetail:2997 · perfChecks:3003 · md:3144
 
 ## scripts/build.mjs
 
