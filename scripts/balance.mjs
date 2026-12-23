@@ -49,7 +49,8 @@ const ROOMS_FLAG = arg('rooms', 'new') === 'old' ? '&legacyrooms=1' : '';
 const [VW, VH] = arg('viewport', '1280x720').split('x').map(Number);
 const HUMAN = arg('human', '0') === '1';   // human-like bot: reaction delay, sloppy dodging (v1.15.2)
 const DODGE = Number(arg('dodge', 0.8));   // chance the bot notices each shockwave ring (v1.19.1)
-const CARELESS = arg('careless', '0');   // The Western: 1 = misses half the duels, never = loses every duel, off = no duels at all
+const CARELESS = arg('careless', '0');   // The Western: 1 = misses half the duels, never = loses every duel, off = no duels at all. Clockwork: ride | still
+const LOUD = arg('loud', '0') === '1';   // never SHHH! (the Sunken Stacks' water, the Conservatory's vines)
 const AIM = arg('aim', 'all');   // auto-aim variant for measuring: today | open | sticky | all (v1.15.3)
 // v1.27.0: --builds=1 plays one run set per build (a perk priority list, see BUILDS in balance-lib.mjs) and writes build-table.md.
 const BUILD_SET = arg('builds', '') ? BUILDS : null;
@@ -122,13 +123,13 @@ async function worker(id) {
     let r, page;
     try {
       page = await newPage();   // a fresh game per run: nothing carries over, so a seed always plays the same game
-      r = await page.evaluate(async ({ wing, policy, progress, force, ban, build, buildName, seed, cursed, human, aim, dodge, shhh, careless }) => {
+      r = await page.evaluate(async ({ wing, policy, progress, force, ban, build, buildName, seed, cursed, human, loud, aim, dodge, shhh, careless }) => {
         // Seeded randomness: run k of a cell gets the same seed in every batch, so old-vs-new room size compares like with like.
         const m = await import('/__bot/balance-bot.mjs');
         window.__reseed((seed * 2654435761) >>> 0);
         window.__overdue.game.time = 0;
-        return m.playRun(window.__overdue, { wing, policy, progress, force, ban, build, buildName, cursed, human, aim, dodge, shhh, careless });
-      }, { wing: job.wing, policy: job.policy, progress: saves[job.renos], force: FORCE, ban: BAN, build: BUILD_SET ? BUILD_SET[job.build] : [], buildName: job.build, seed: job.seed, cursed: CURSED, human: HUMAN, aim: AIM, dodge: DODGE, shhh: SHHH, careless: CARELESS });
+        return m.playRun(window.__overdue, { wing, policy, progress, force, ban, build, buildName, cursed, human, loud, aim, dodge, shhh, careless });
+      }, { wing: job.wing, policy: job.policy, progress: saves[job.renos], force: FORCE, ban: BAN, build: BUILD_SET ? BUILD_SET[job.build] : [], buildName: job.build, seed: job.seed, cursed: CURSED, human: HUMAN, loud: LOUD, aim: AIM, dodge: DODGE, shhh: SHHH, careless: CARELESS });
       if (page.pageErrors.length) { r.errors = [...(r.errors || []), ...page.pageErrors.splice(0)]; }
     } catch (e) {
       r = { wing: job.wing, policy: job.policy, outcome: 'error', room: 0, hearts: 0, fines: 0, time: 0, errors: [String(e.message || e).slice(0, 200)] };

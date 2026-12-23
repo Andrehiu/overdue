@@ -130,6 +130,7 @@ export function buildBackground() {
       p += thick + (lean ? 3 : 0);
     }
     g.strokeStyle = theme.shelf.rim; g.lineWidth = 1.5; g.strokeRect(s.x + 0.75, s.y + 0.75, s.w - 1.5, s.h - 1.5);
+    mech.paintShelf?.(g, s);   // the room's mechanic may dress the shelf (the Conservatory's ivy)
   }
   // v1.25.0: brass wall sconces (were flat yellow discs that read as pickups). Pools and lighting are unchanged: only the fixture is drawn.
   for (const [x, y] of LAMPS) drawSconce(g, x, y, theme.lamp);
@@ -437,6 +438,7 @@ export function render() {
 
   if (settings.lights) renderLights();
   drawLooksTop(ctx);
+  mech.drawLit?.(ctx);   // after the lights, under every warning (the Conservatory's vine edges)
   lib.drawTop(ctx, touch.enabled ? 1.3 : 1);
   if (tells) drawTells();   // after the lights, so a tell reads in the dark
   mech.drawAbove?.(ctx);
@@ -748,10 +750,11 @@ function drawHazards() {
   ctx.strokeStyle = `rgba(255,60,80,${0.35 + pulse * 0.4})`; ctx.lineWidth = 2;
   ctx.beginPath();
   const r = 9 + pulse * 1.5;
-  for (const h of hazards) { ctx.moveTo(h.x + r, h.y); ctx.arc(h.x, h.y, r, 0, TAU); }
+  for (const h of hazards) { if (h.own) continue; ctx.moveTo(h.x + r, h.y); ctx.arc(h.x, h.y, r, 0, TAU); }
   ctx.stroke();
   const base = ctx.getTransform();
   for (const h of hazards) {
+    if (h.own) continue;   // drawn by the room's mechanic (the Crab's letters)
     const c = Math.cos(h.rot), s = Math.sin(h.rot);
     ctx.setTransform(base.a * c, base.b + base.a * s, -base.d * s, base.d * c, base.a * h.x + base.e, base.d * h.y + base.f);
     ctx.drawImage(hazardSprite, -8, -8, 16, 16);

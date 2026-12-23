@@ -2,6 +2,9 @@
 // A play function gets the game (window.__overdue), the move the general bot chose and a per-run memory, sets o.actions.shhh
 // and returns the move to make. Loaded by balance-bot.mjs.
 import { tellDanger, escapeSpot, EDITOR } from '../src/night-editor.js';
+import { PLANTS, inLine } from '../src/conservatory-enemies.js';
+import { carry } from '../src/gears.js';
+import { inSweep, safeSpot } from '../src/clockwork-enemies.js';
 import { bookOf } from '../src/books.js';
 import { chooseMove } from './balance-lib.mjs';
 
@@ -201,5 +204,174 @@ export function playHorror(o, _mv, memo, { style = 'quiet' } = {}) {
   return mv;
 }
 
-const PLAY = { nightshift: playNightShift, sunken: playSunken, horror: playHorror, western: playWestern };
+/**
+ * The Overgrown Conservatory. Books cut the vines by themselves, so the job is the warnings: walk out of the Snapdragon's and
+ * Mantiscript's lanes, the Hedge Hog's one leg, a bursting Puff, and The Perennial's lash, roots and thorn ring (through the gap).
+ * `loud` = never SHHH!, so the vines grow fastest; `careless` 'off' takes the vines out (to measure what they are worth).
+ */
+export function playConservatory(o, mv, mem, { loud = false, human = false, careless = '0' } = {}) {
+  const p = o.player, g = o.game, lag = human ? 0.1 : 0;
+  if (careless === 'off') { const v = o.vineRoom?.vines; if (v?.on) { v.on = false; v.state.fill(0); v.list.length = 0; v.blocked.set(v.walk); v.version++; } }
+  const tells = [];   // [danger(x, y, r), seconds left]
+  for (const e of o.enemies) {
+    const w = e.w;
+    if (!w || e.dead) continue;
+    const lane = (len, width) => (x, y, r) => inLine(w.x, w.y, w.angle, len, width, { x, y, r }, 1);
+    if ((w.state === 'warn' && w.type === 'snapdragon') || w.state === 'unfold') { if (w.t >= 0.3 + lag) tells.push([lane(w.reach, w.width + 6), w.dur - w.t]); }
+    else if (w.type === 'hog' && (w.state === 'curl' || w.state === 'roll')) { if (w.state === 'roll' || w.t >= 0.3 + lag) tells.push([lane(PLANTS.hog.trigger + 60, w.r * 2 + 6), 0.7]); }
+    else if (w.type === 'puff' && w.state === 'warn') { if (w.t >= 0.25 + lag) tells.push([(x, y, r) => Math.hypot(x - w.x, y - w.y) <= w.cloudR + r, w.dur - w.t + PLANTS.puff.spread]); }
+  }
+  const b = g.boss?.pn, h = b?.hazard;
+  if (h && (b.state === 'attack' || (b.state === 'warn' && b.t >= PLANTS.boss.react + lag))) {
+    if (b.attack === 'lash') tells.push([(x, y, r) => inLine(h.x, h.y, h.angle, h.len, h.width + 8, { x, y, r }, 1), 0.6]);
+    else if (b.attack === 'seeds') tells.push([(x, y, r) => h.spots.some((q) => Math.hypot(x - q.x, y - q.y) <= q.r + r), 0.8]);
+    else tells.push([(x, y, r) => {
+      const d = Math.hypot(x - h.x, y - h.y), off = Math.atan2(y - h.y, x - h.x) - h.gapAngle;
+      return d > (b.state === 'attack' ? h.r - 30 : 20) && d < h.to + r && Math.abs(Math.atan2(Math.sin(off), Math.cos(off))) > h.gapHalf * 0.6;
+    }, 1.6]);
+  }
+  const danger = (x, y, r) => tells.some(([f]) => f(x, y, r));
+  if (danger(p.x, p.y, p.r + 2)) {
+    if (!mem.flee || danger(mem.flee.x, mem.flee.y, p.r)) {
+      const env = { player: p, playerSpeed: o.stats.speed, W: o.W, H: o.H, free: (x, y) => !o.isSolid(x, y) };
+      const left = Math.min(...tells.map((t) => t[1]));
+      mem.flee = escapeSpot(danger, env, left) || escapeSpot(danger, env, 3);
+    }
+    if (mem.flee) mv = walkTo(o, mem.flee.x, mem.flee.y) || unit(mem.flee.x - p.x, mem.flee.y - p.y);
+  } else {
+    mem.flee = null;
+    if (tells.length && danger(p.x + mv.x * 30, p.y + mv.y * 30, p.r + 4)) mv = { x: 0, y: 0 };
+  }
+  // A Snapdragon never comes to you: once only they are left, go to the nearest, staying out of its reach.
+  if (!tells.length && !b && o.enemies.length && o.enemies.every((e) => e.type === 'snapdragon')) {
+    let best = null, bd = Infinity;
+    for (const e of o.enemies) { const d = Math.hypot(e.x - p.x, e.y - p.y); if (d < bd) { best = e; bd = d; } }
+    if (bd > 100) mv = walkTo(o, best.x, best.y) || unit(best.x - p.x, best.y - p.y);
+  }
+  const near = o.enemies.filter((e) => e.type !== 'root' && Math.hypot(e.x - p.x, e.y - p.y) < o.stats.shhhRadius * 0.85).length;
+  o.actions.shhh = !loud && (o.noisy ? o.shhhReady() && near >= 2 : near >= 4 && p.shhhT <= 0);
+  return mv;
+}
+
+/** Walk out of what The Clockwork Archive warns; throw a riding Tick off with a dash. Returns a direction, or null when nothing is warned. */
+const sees = (o, a, b) => { for (let i = 1; i < 20; i++) if (o.isSolid(a.x + (b.x - a.x) * i / 20, a.y + (b.y - a.y) * i / 20)) return false; return true; };
+const segD = (px, py, l) => { const dx = l.x1 - l.x0, dy = l.y1 - l.y0, u = Math.max(0, Math.min(1, ((px - l.x0) * dx + (py - l.y0) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(px - l.x0 - dx * u, py - l.y0 - dy * u); };
+
+function clockDodge(o, mem) {
+  const p = o.player, g = o.game, free = (x, y) => !o.isSolid(x, y);
+  for (const e of o.enemies) {
+    const w = e.w;
+    if (!w) continue;
+    if (e.type === 'tick' && w.state === 'ride' && w.t > 0.6) { let t = null, d = 220; for (const n of o.enemies) { const q = Math.hypot(n.x - p.x, n.y - p.y); if (n !== e && !n.under && q < d) { d = q; t = n; } } o.actions.dash = true; return t ? unit(t.x - p.x, t.y - p.y) : null; }
+    if (e.type === 'tick' && w.state === 'warn' && w.t > REACT && Math.hypot(w.x - p.x, w.y - p.y) < 130) return unit(p.x - w.x, p.y - w.y);
+    if (e.type === 'shark' && w.line && (w.state === 'leap' || (w.state === 'warn' && w.t > REACT)) && segD(p.x, p.y, w.line) < e.r + p.r + 16) {
+      const a = w.line.angle, side = (p.y - w.line.y0) * Math.cos(a) - (p.x - w.line.x0) * Math.sin(a) >= 0 ? 1 : -1;
+      const s = free(p.x - Math.sin(a) * side * 45, p.y + Math.cos(a) * side * 45) ? side : -side;
+      return unit(-Math.sin(a) * s, Math.cos(a) * s);
+    }
+    if (e.type === 'cuckoo' && (w.state === 'warn' && w.t > REACT)) {
+      const a = w.facing, dx = p.x - e.x, dy = p.y - e.y, along = dx * Math.cos(a) + dy * Math.sin(a), across = -dx * Math.sin(a) + dy * Math.cos(a);
+      if (along > 0 && along < 200 && Math.abs(across) < 70) { const s = across >= 0 ? 1 : -1; return unit(-Math.sin(a) * s, Math.cos(a) * s); }
+    }
+    if (e.type === 'crab' && w.row && (w.state === 'type' || w.state === 'ding')) {   // stand in the gap of the row
+      const gx = w.row.x0 + w.row.dir * w.row.gap;
+      if (Math.abs(p.x - gx) > 14 && (p.y - w.row.letters[0]?.y) * w.row.vy > 0 && Math.abs(p.y - w.row.letters[0]?.y) < 260) return unit(gx - p.x, 0);
+    }
+  }
+  const b = g.boss, m = b?.gf;
+  if (!m) return null;
+  const env = { player: p, playerSpeed: o.stats.speed, W: o.W, H: o.H, free };
+  if ((m.state === 'point' && m.t > REACT) || m.state === 'sweep') {
+    const s = m.swing;
+    if (inSweep(s, p.x, p.y, p.r + 4)) { mem.spot ||= safeSpot(s, p, env, 220); if (mem.spot) return unit(mem.spot.x - p.x, mem.spot.y - p.y); }
+    else return { x: 0, y: 0 };
+  } else mem.spot = null;
+  if ((m.state === 'warnWeights' && m.t > REACT)) {
+    const c = m.targets.find((t) => Math.hypot(p.x - t.x, p.y - t.y) < t.r + p.r + 8);
+    if (c) return unit(p.x - c.x || 1, p.y - c.y);
+    return { x: 0, y: 0 };
+  }
+  if ((m.state === 'warnChime' && m.t > REACT) || m.state === 'chime') {
+    const d = Math.max(150, Math.hypot(p.x - m.x, p.y - m.y)), tx = m.x + Math.cos(m.gapA) * d, ty = m.y + Math.sin(m.gapA) * d;
+    if (m.struck < m.n && Math.hypot(tx - p.x, ty - p.y) > 14) return unit(tx - p.x, ty - p.y);
+  }
+  return null;
+}
+
+/**
+ * The Clockwork Archive. Walk out of the warnings. Go to whatever is left when it is far or behind a shelf (a Cuckoo stays put).
+ * SHHH! turns the floor back when crowded. careless: '0' = fights the floor (walks against the push to hold its line), 'ride' = keeps the
+ * push when it carries the way the player is going and only fights it otherwise, 'still' = the gears are off (measuring what they cost).
+ */
+export function playClockwork(o, mv, mem, { loud = false, careless = '0' } = {}) {
+  const p = o.player, g = o.game, R = o.gearRoom;
+  if (R && careless === 'still') { R.gears.on = false; for (const q of R.gears.list) q.speed = 0; }
+  const d = clockDodge(o, mem), left = o.enemies;
+  if (d) mv = d;
+  else if (left.length && !g.boss && (left.length <= 3 || left.every((e) => e.type === 'cuckoo')) && !left.some((e) => Math.hypot(e.x - p.x, e.y - p.y) < 300 && sees(o, p, e))) {
+    const e = left.reduce((a, b) => (Math.hypot(b.x - p.x, b.y - p.y) < Math.hypot(a.x - p.x, a.y - p.y) ? b : a));
+    mv = walkTo(o, e.x, e.y) || mv;
+  } else if (R && (mv.x || mv.y)) {
+    const push = carry(R.gears, p.x, p.y, p.r, 1, o.stats.speed);
+    if (Math.hypot(push.dx, push.dy) > 1 && !(careless === 'ride' && push.dx * mv.x + push.dy * mv.y > 0)) mv = unit(mv.x * o.stats.speed - push.dx, mv.y * o.stats.speed - push.dy);
+  }
+  o.actions.shhh = !loud && o.shhhReady() && left.filter((e) => !e.under && Math.hypot(e.x - p.x, e.y - p.y) < o.stats.shhhRadius * 0.85).length >= 2;
+  return mv;
+}
+
+/**
+ * The Unwritten. Never walks at a hole; walks out of the Red Pen's line, a First Draft's dash, a BITE and a rising Blot; follows the Ghostwriter's
+ * way out (after a reaction time) and goes near the word he is writing so books hit its letters. SHHH! draws the floor back when it is going.
+ * `loud` = never SHHH!. careless 'still' = the floor never erases (measuring what it costs).
+ */
+export function playUnwritten(o, mv, mem, { loud = false, careless = '0' } = {}) {
+  const p = o.player, g = o.game, R = o.inkRoom;
+  if (!R) return mv;
+  const ink = R.ink, cols = ink.cols, b = g.boss, w = b && !b.dead ? b.gw : null;
+  if (careless === 'still') ink.cfg.share = [0, 0, 0, 0];
+  const walkable = (x, y) => x >= 9 && y >= 9 && x <= o.W - 9 && y <= o.H - 9 && !ink.blocked[Math.floor(y / CELL) * cols + Math.floor(x / CELL)];
+  const side = (l, reach) => {   // step off a lane, to the side that is floor
+    if (segD(p.x, p.y, l) >= reach) return null;
+    const a = Math.atan2(l.y1 - l.y0, l.x1 - l.x0), s = (p.y - l.y0) * Math.cos(a) - (p.x - l.x0) * Math.sin(a) >= 0 ? 1 : -1;
+    const q = walkable(p.x - Math.sin(a) * s * 40, p.y + Math.cos(a) * s * 40) ? s : -s;
+    return unit(-Math.sin(a) * q, Math.cos(a) * q);
+  };
+  let dodge = null;
+  for (const e of o.enemies) {
+    const m = e.w;
+    if (!m || e.dead || dodge) continue;
+    if (e.type === 'pen' && m.state === 'aim' && m.t > REACT) dodge = side(m.line, m.width + p.r + 8);
+    else if (e.type === 'draft' && m.state === 'warn' && m.t > REACT && m.line) dodge = side(m.line, e.r + p.r + 8);
+    else if (e.type === 'typo' && m.group.kind === 'BITE' && m.group.line && (m.group.state === 'active' || (m.group.state === 'warn' && m.group.t > REACT))) dodge = side(m.group.line, 36);
+    else if (m.state === 'rise' && Math.hypot(e.x - p.x, e.y - p.y) < 60) dodge = unit(p.x - e.x, p.y - e.y);
+  }
+  if (w && w.way && w.cast && ['alive', 'warnStrike', 'warnErase', 'borrow'].includes(w.state)) {   // his way out, followed like a player who reads the warning
+    if (mem.cast !== w.way) { mem.cast = w.way; mem.at = g.time; mem.i = 0; }
+    if (g.time - mem.at >= REACT) {
+      while (mem.i < w.way.length - 1 && Math.hypot(w.way[mem.i].x - p.x, w.way[mem.i].y - p.y) < 10) mem.i++;
+      const q = w.way[mem.i];
+      dodge = Math.hypot(q.x - p.x, q.y - p.y) < 8 ? { x: 0, y: 0 } : unit(q.x - p.x, q.y - p.y);
+    }
+  }
+  const left = o.enemies.filter((e) => !e.under && e.type !== 'letter' && e.type !== 'boss');
+  const letters = o.enemies.filter((e) => e.type === 'letter' && !e.dead);
+  if (dodge) mv = dodge;
+  else if (letters.length && !left.some((e) => Math.hypot(e.x - p.x, e.y - p.y) < 90)) {
+    const e = letters.reduce((a, c) => (Math.hypot(c.x - p.x, c.y - p.y) < Math.hypot(a.x - p.x, a.y - p.y) ? c : a));
+    if (Math.hypot(e.x - p.x, e.y - p.y) > 130) mv = walkTo(o, e.x, e.y + 100) || mv;
+  } else if (left.length && !b && left.length <= 3 && !left.some((e) => Math.hypot(e.x - p.x, e.y - p.y) < 300 && sees(o, p, e))) {
+    const e = left.reduce((a, c) => (Math.hypot(c.x - p.x, c.y - p.y) < Math.hypot(a.x - p.x, a.y - p.y) ? c : a));
+    mv = walkTo(o, e.x, e.y) || mv;
+  }
+  if ((mv.x || mv.y) && !walkable(p.x + mv.x * 28, p.y + mv.y * 28)) {   // never walks at a hole or a shelf: the nearest open heading
+    const a = Math.atan2(mv.y, mv.x);
+    const open = [0.6, -0.6, 1.2, -1.2, 1.8, -1.8, 2.5, -2.5].map((d) => a + d).find((c) => walkable(p.x + Math.cos(c) * 28, p.y + Math.sin(c) * 28));
+    if (open !== undefined) mv = { x: Math.cos(open), y: Math.sin(open) };
+  }
+  const near = left.filter((e) => Math.hypot(e.x - p.x, e.y - p.y) < o.stats.shhhRadius * 0.85).length;
+  o.actions.shhh = !loud && o.shhhReady() && (near >= 2 || ink.gone > ink.floor * 0.08);
+  return mv;
+}
+
+const PLAY = { nightshift: playNightShift, sunken: playSunken, horror: playHorror, western: playWestern, conservatory: playConservatory, clockwork: playClockwork, unwritten: playUnwritten };
 export const playFor = (wing) => PLAY[bookOf(wing)?.id] || null;

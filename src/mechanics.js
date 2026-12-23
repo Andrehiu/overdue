@@ -10,12 +10,15 @@
 //   shhh()                SHHH! was tapped; return true to use up the tap
 //   roomEnd(cleared)      cleared = false when the player died
 //   leave()               the room is being taken down (next room, or back to the menu): free what roomStart built
+//   paintShelf(g, rect)   baked over each shelf
+//   drawLit(ctx)          after the lights, before the monsters' warnings
 //   canFinish() · throwsOn()            return false to keep the room open / to stop throwing
+//   playerWalls(p, fromX, fromY)        the rects that stop the player (null = the room's own)
 //   playerSpeed(x, y) · enemyPace(e)    multiplier on walking speed
 //   drawGround(ctx) under all floor things · drawWade(ctx, figure) after each figure · drawHud(ctx, left, top)
 //   bigDuel()             true while the room's own duel runs or can be called (the Deputy waits)
 //   targets()                           extra things auto-aim may throw at: [{x, y, r}]
-//   aimable(e)            false = auto-aim passes this enemy over
+//   aimable(e)            false = auto-aim passes this enemy over · aim(from, to) = the throw angle auto-aim should use · placed(player) = move the start spot
 //   frozen() · holdSpawns()             true = monsters and their pages stand still · no new ones arrive
 //   paintFloor(g)         baked into the floor · drawOver(ctx) right after the monsters
 //   drawFloor(ctx)        floor decals · drawTells(ctx) under the enemy pages and the lights · drawAbove(ctx) after the lights · drawHud(ctx)

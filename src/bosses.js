@@ -65,7 +65,7 @@ function bossAI(e, dt) {
   if (BOSSES[e.bossKind]?.ownPhases) { BOSSES[e.bossKind].step(e, dt); return; }   // the Night Editor changes phase by its own rules
   const frac = e.hp / e.maxHp;
   const phase = frac > 0.66 ? 1 : frac > 0.33 ? 2 : 3;
-  if (phase !== e.phase) {
+  if (phase !== e.phase && !BOSSES[e.bossKind]?.noPhases) {
     if (e.phase) {
       // Phase change: the player keeps full control. The boss transforms for BOSS_TRANS seconds (no attacks, no contact damage, can't be hit);
       // the PHASE label is a small non-blocking tag, not the big screen-centre banner.

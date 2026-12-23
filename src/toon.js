@@ -26,6 +26,8 @@ export const light = (hex, a = 0.5) => toHex(rgbOf(hex).map((v, i) => v + ([255,
 const cache = new Map();
 export const cacheGet = (k) => cache.get(k);
 export const cacheSet = (k, v) => cache.set(k, v);
+/** Free every sprite whose key matches (a book's own art, on leaving it). */
+export const cacheDrop = (re) => { for (const k of cache.keys()) if (re.test(k)) cache.delete(k); };
 export function canvas(half) {
   const c = document.createElement('canvas');
   c.width = c.height = Math.ceil(half * 2 * SS);
