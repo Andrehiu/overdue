@@ -44,7 +44,7 @@ export const LIBRARIANS = [
   { id: 'courier', name: 'Book Courier', hearts: 5, speed: 1, line: 'Steady and reliable.', book: null, rule: null },
   { id: 'cat', name: 'The Cat', hearts: 3, speed: 1.12, line: 'Faster. DASH ends in a hiss that scares enemies off.', book: 'nightshift', rule: 'hiss' },
   { id: 'janitor', name: 'The Janitor', hearts: 5, speed: 0.95, line: 'Mops pages out of the air and throws them back.', book: 'sunken', rule: 'mop' },
-  { id: 'archivist', name: 'The Archivist', hearts: 4, speed: 1, line: 'Lays traps. SHHH! sets them all off.', book: 'horror', rule: 'traps' },
+  { id: 'archivist', name: 'The Archivist', hearts: 5, speed: 1, line: 'Lays traps. SHHH! sets them all off.', book: 'horror', rule: 'traps' },
   { id: 'deputy', name: 'The Deputy', hearts: 5, speed: 1, line: 'Calls one enemy to a duel, in any book.', book: 'western', rule: 'duel' },
 ];
 export const librarianById = (id) => LIBRARIANS.find((l) => l.id === id) || LIBRARIANS[0];
