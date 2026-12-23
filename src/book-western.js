@@ -23,14 +23,14 @@ export const WESTERN = {
   theme: { act: 4, name: 'The Western', short: 'Act IV', blurb: 'When the bell rings, watch his hand.', colours: WESTERN_THEME },
   wings: [
     wing(0, 'highnoon', { icon: '🔔', blurb: 'A slow, honest duel. Loud pays more.', intro: 'High noon. Wait for the bell.', taunt: 'Read it and weep.', cleared: 'The street is yours.',
-      shapes: ['scatter', 'pillars', 'reading'], eliteShare: 0.45, weights: { bunny: 0.32, notice: 0.34, patron: 0.23, golem: 0, worm: 0.84 }, enemyTypes: { tumble: 6.81 }, unlockShift: 1, chapter: { spawnMult: 1.53 }, western: ['drift', 'ruts'] }),
+      shapes: ['scatter', 'pillars', 'reading'], eliteShare: 0.55, weights: { bunny: 0.32, notice: 0.34, patron: 0.23, golem: 0, worm: 0.84 }, enemyTypes: { tumble: 6.81 }, unlockShift: 1, chapter: { spawnMult: 1.53 }, western: ['drift', 'ruts'] }),
     wing(1, 'saloon', { icon: '🍺', blurb: 'He bluffs. Watch the hand, not the ring.', intro: 'Every table has a cheat.', taunt: 'Made you look.', cleared: 'Last orders.',
       shapes: ['reading', 'pillars', 'scatter'], eliteShare: 0.8, weights: { bunny: 0.24, notice: 0.23, patron: 0.19, golem: 0, worm: 0.54 }, enemyTypes: { tumble: 4.01, dust: 3.65 }, unlockShift: 1, chapter: { spawnMult: 1.558 }, western: ['hooves', 'drift'] }),
     wing(2, 'nighttrain', { icon: '🚂', blurb: 'The crowd no longer freezes.', intro: 'No stops until morning.', taunt: 'End of the line.', cleared: 'The train pulls in.',
-      shapes: ['scatter', 'pillars', 'reading'], eliteShare: 1.0, weights: { bunny: 0.32, notice: 0.3, patron: 0.08, golem: 0, worm: 0.93 }, enemyTypes: { tumble: 3.94, rattler: 3.57, dust: 2.38 }, unlockShift: 1, chapter: { spawnMult: 1.56 }, western: ['ruts'] }),
+      shapes: ['scatter', 'pillars', 'reading'], eliteShare: 1.15, weights: { bunny: 0.32, notice: 0.3, patron: 0.08, golem: 0, worm: 0.93 }, enemyTypes: { tumble: 3.94, rattler: 3.57, dust: 2.38 }, unlockShift: 1, chapter: { spawnMult: 1.56 }, western: ['ruts'] }),
     wing(3, 'wanted', { icon: '📜', blurb: 'From Rowdy up, hold SHHH! to call the duel.', intro: 'Your face is on the wall. Make noise.', taunt: 'Dead or overdue.', cleared: 'The poster comes down.',
       shapes: ['pillars', 'reading', 'scatter'], eliteShare: 1.3, weights: { bunny: 0.4, notice: 0.38, patron: 0.32, golem: 0.21, worm: 0.69 }, enemyTypes: { tumble: 3.51, rattler: 4.06, dust: 2.71, vulture: 3.81 }, unlockShift: 1, chapter: { spawnMult: 1.57 }, western: ['hooves', 'ruts'] }),
     wing(4, 'fastestpen', { icon: '🖊️', blurb: 'He duels three times. One of them is a lie.', intro: 'He signed every warrant himself.', taunt: 'Faster than your excuses.', cleared: 'Out of ink.',
-      boss: 'pen', crowd: 16, shapes: ['pillars', 'reading', 'scatter'], eliteShare: 1.35, weights: { bunny: 0.43, notice: 0.41, patron: 0.31, golem: 0.18, worm: 0.67 }, enemyTypes: { tumble: 3.7, rattler: 4.31, dust: 2.87, vulture: 4.05 }, unlockShift: 2, chapter: { spawnMult: 1.765 }, western: ['drift', 'hooves', 'ruts'] }),
+      boss: 'pen', crowd: 16, shapes: ['pillars', 'reading', 'scatter'], eliteShare: 1.27, weights: { bunny: 0.43, notice: 0.41, patron: 0.31, golem: 0.18, worm: 0.67 }, enemyTypes: { tumble: 3.7, rattler: 4.31, dust: 2.87, vulture: 4.05 }, unlockShift: 2, chapter: { spawnMult: 1.765 }, western: ['drift', 'hooves', 'ruts'] }),
   ],
 };
