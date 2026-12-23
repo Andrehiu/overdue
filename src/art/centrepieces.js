@@ -68,12 +68,21 @@ export const DRAW = {
     ell(g, 17, -3, 2.4, 2.4, '#0a1a20'); for (let i = 0; i < 3; i++) ring(g, 6 - i * 9, 0, 7, 1.3, 'rgba(10,26,32,0.6)', -1, 1);
   },
   // ---- 3 The Horror
-  ring(g, r) {   // a chalk ring somebody rubbed at, seven candles burnt down to stubs of old yellow wax
+  ring(g, r) {   // a chalk ring somebody rubbed at (a book in it, never a star: that reads as an occult sign), seven candles burnt down to stubs of old yellow wax
     const CH = 'rgba(198,190,226,';
     ell(g, 0, 0, 82, 82, 'rgba(8,5,16,0.42)');   // scorched floor, so the chalk stands out
     for (const [rad, w, al] of [[73, 3.6, 0.5], [63, 2, 0.4]]) for (let a = 0; a < TAU; a += 0.2) if (!r.chance(0.13)) ring(g, r.float(-0.7, 0.7), r.float(-0.7, 0.7), rad, w * r.float(0.75, 1.15), `${CH}${al * r.float(0.7, 1)})`, a, a + 0.19);
-    const at = (i) => polar((i / 7) * TAU - TAU / 4, 63);
-    g.lineCap = 'round'; for (let i = 0; i < 7; i++) line(g, [at(i), at(i + 3)], 2.2, `${CH}0.36)`);
+    // an open book in chalk, and an eye looking up out of its pages
+    const arc = (a, w, al) => { g.beginPath(); g.moveTo(a[0], a[1]); g.bezierCurveTo(...a.slice(2)); g.strokeStyle = `${CH}${al})`; g.lineWidth = w; g.stroke(); };
+    g.lineCap = 'round';
+    for (const m of [-1, 1]) {
+      arc([0, -29, m * 12, -39, m * 32, -39, m * 47, -33], 2.8, 0.5); arc([0, 31, m * 12, 21, m * 32, 21, m * 47, 27], 2.8, 0.5); arc([0, 37, m * 12, 27, m * 34, 27, m * 51, 33], 1.8, 0.38);
+      line(g, [[m * 47, -33], [m * 47, 27]], 2.8, `${CH}0.5)`); line(g, [[m * 51, -29], [m * 51, 33]], 1.8, `${CH}0.38)`);
+      for (const y of [-26, 15]) arc([m * 9, y - 2, m * 18, y - 6, m * 28, y - 6, m * 39, y - 3], 1.6, 0.34);   // lines of writing
+    }
+    line(g, [[0, -29], [0, -20]], 2.2, `${CH}0.46)`); line(g, [[0, 17], [0, 31]], 2.2, `${CH}0.46)`);
+    arc([-31, -2, -14, -23, 14, -23, 31, -2], 3, 0.54); arc([-31, -2, -14, 18, 14, 18, 31, -2], 3, 0.54);
+    ring(g, 0, -2, 11, 2.8, `${CH}0.54)`); ell(g, 0, -2, 5.5, 5.5, `${CH}0.5)`);
     ell(g, 26, 22, 26, 13, 'rgba(120,110,160,0.2)', 0.6);   // the smear
     for (let i = 0; i < 7; i++) {
       const [x, y] = polar((i / 7) * TAU - TAU / 4, 73);
