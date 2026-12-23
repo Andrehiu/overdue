@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T14:33:11Z",
+ "updated": "2026-12-23T15:09:54Z",
  "headline": "2.0 is now one bigger release: new chapter bosses, one look for every menu and a room of its own for every book go in before it ships. Nothing new is live for players.",
  "stages": [
   {
@@ -198,8 +198,8 @@
    "id": "w43",
    "order": 8,
    "task": "Launch preparation (2.0)",
-   "latest": "Version, one-time notice, old saves, offline",
-   "note": "Until 23:35"
+   "latest": "Version 2.0.0 is prepared and merged",
+   "note": "Done"
   },
   {
    "id": "w50",
@@ -226,8 +226,8 @@
    "id": "w54",
    "order": 1,
    "task": "New room layouts (2.0)",
-   "latest": "Library is built; now switching on layouts in nine chapters",
-   "note": "Until 23:25"
+   "latest": "Nine new layouts work; ready for the last check of all 35 chapters",
+   "note": "Waits for balance"
   }
  ],
  "next": [
@@ -281,6 +281,11 @@
   }
  ],
  "log": [
+  {
+   "id": "l45",
+   "at": "2026-12-23T15:09:54Z",
+   "text": "Launch preparation merged: version 2.0.0, old saves survive, opens offline, game controllers work in every menu"
+  },
   {
    "id": "l44",
    "at": "2026-12-23T14:33:11Z",
@@ -375,11 +380,6 @@
    "id": "l26",
    "at": "2026-12-23T08:09:13Z",
    "text": "All seven new chapter bosses fight; their art is still being drawn"
-  },
-  {
-   "id": "l25",
-   "at": "2026-12-23T07:45:39Z",
-   "text": "You chose perk card C and the new look for every menu"
   }
  ]
 }
