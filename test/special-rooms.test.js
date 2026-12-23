@@ -1,0 +1,85 @@
+// The special rooms of 2.1 (src/specials/): each can be won, can be failed, always ends and has everything within walking reach.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { SPECIALS } from '../src/specials/index.js';
+import { SPECIAL_ROOMS, roomKind, roomGoal, specialTier, difficulty } from '../src/story.js';
+import { chapterOf, BOOKS } from '../src/books.js';
+import { play, room, reachable, SCREENS, SHAPES } from './helpers/special-harness.js';
+
+test('special rooms: one in chapter 2 and one in chapter 4 of every book, a plain room away from the hard ones', () => {
+  const want = BOOKS.flatMap((b) => [b.main[1], b.main[3]]).sort((a, b) => a - b);
+  assert.deepEqual(Object.keys(SPECIAL_ROOMS).map(Number), want);
+  for (const [wing, n] of Object.entries(SPECIAL_ROOMS).map(([w, r]) => [Number(w), r])) {
+    assert.ok(n > 1, `wing ${wing}: never the first room`);
+    assert.equal(roomKind(wing, n), 'normal', `wing ${wing} room ${n}`);
+    for (const r of [n - 1, n, n + 1]) assert.equal(roomGoal(wing, r), 'clear', `wing ${wing}: room ${n} is next to a survive room`);
+    assert.equal(specialTier(wing), chapterOf(wing) === 4 ? 2 : 1);
+    assert.equal(difficulty(wing, n).kind, 'normal');
+  }
+});
+
+for (const mod of SPECIALS) {
+  test(`${mod.id}: the bot wins on 20 seeds, both chapters, on phones and iPad`, () => {
+    for (const tier of [1, 2]) for (let seed = 1; seed <= 20; seed++) {
+      const r = play(mod, { seed, tier, shape: SHAPES[seed % 3], screen: SCREENS[seed % SCREENS.length] });
+      assert.equal(r.result, 'done', `tier ${tier} seed ${seed}: ${r.result} at ${r.t.toFixed(0)} s`);
+      assert.ok(r.t < 75, `tier ${tier} seed ${seed} took ${r.t.toFixed(0)} s`);
+    }
+  });
+  test(`${mod.id}: a perfect bot needs about 30-40 s, so a person needs 45-60`, () => {
+    for (const tier of [1, 2]) {
+      const t = [];
+      for (let seed = 1; seed <= 20; seed++) t.push(play(mod, { seed, tier, shape: SHAPES[seed % 3], screen: SCREENS[seed % SCREENS.length] }).t);
+      t.sort((a, b) => a - b);
+      assert.ok(t[10] >= 30 && t[10] <= 40, `tier ${tier} median ${t[10].toFixed(1)} s (${t[0].toFixed(1)}-${t[19].toFixed(1)})`);
+      assert.ok(t[0] >= 25 && t[19] <= 46, `tier ${tier} spread ${t[0].toFixed(1)}-${t[19].toFixed(1)} s`);
+    }
+  });
+  test(`${mod.id}: standing still fails, and wandering always ends`, () => {
+    for (const tier of [1, 2]) {
+      const idle = play(mod, { seed: 3, tier }, () => null);
+      assert.equal(idle.result, 'fail');
+      assert.ok(idle.t >= 15 && idle.t <= 75, `idle ends at ${idle.t.toFixed(0)} s`);
+      let a = 0;
+      const wander = play(mod, { seed: 5, tier }, (s, c) => { a += 0.03; return { x: c.W / 2 + Math.cos(a) * c.W * 0.4, y: c.H / 2 + Math.sin(a * 1.7) * c.H * 0.4 }; });
+      assert.ok(wander.result, 'ends');
+    }
+  });
+  test(`${mod.id}: every spot can be walked to in every shape used`, () => {
+    for (const shape of SHAPES) for (const screen of SCREENS) for (let seed = 1; seed <= 20; seed++) for (const tier of [1, 2]) {
+      const { f, s } = room(mod, { seed, tier, shape, screen });
+      const g = mod.goal(s);
+      for (const p of mod.spots(s)) {
+        if (['water', 'car', 'coupling', 'root', 'vine', 'gear', 'ink'].includes(p.kind)) continue;
+        const at = p.kind === 'gap' ? { x: p.x, y: p.y } : p;
+        assert.ok(reachable(f, at, p.reach || 24), `${shape} ${seed}: ${p.kind} at ${Math.round(p.x)},${Math.round(p.y)}`);
+        assert.ok(p.x > 0 && p.x < f.W && p.y > 60 && p.y < f.H, `${p.kind} on screen, under the strip`);
+      }
+      assert.ok(g.of >= 3 && g.n === 0 && g.left >= 15 && g.left <= 75);
+    }
+  });
+  test(`${mod.id}: reduced motion changes nothing in the rules, and a seed always builds the same room`, () => {
+    const a = play(mod, { seed: 7, tier: 2 }), b = play(mod, { seed: 7, tier: 2 }, mod.bot, { motion: false });
+    assert.equal(a.t, b.t);
+    assert.deepEqual(room(mod, { seed: 9 }).s.f.spawn, room(mod, { seed: 9 }).s.f.spawn);
+    assert.deepEqual(mod.spots(room(mod, { seed: 9 }).s), mod.spots(room(mod, { seed: 9 }).s));
+  });
+}
+
+test('train: the couplings are beside the track the whole way, in every shape', () => {
+  const mod = SPECIALS.find((m) => m.id === 'train');
+  for (const shape of SHAPES) for (const screen of SCREENS) for (let seed = 1; seed <= 20; seed++) {
+    const { f, s } = room(mod, { seed, shape, screen });
+    assert.ok(s.lane > f.H * 0.28 && s.lane < f.H * 0.45, 'upper middle');
+    for (let x = 30; x < f.W - 30; x += 30) assert.ok(reachable(f, { x, y: s.lane + 34 }, 20), `${shape} ${seed} x ${x}`);
+  }
+});
+
+test("candles: a dash or a creaking board wakes something, and enough of it ends the room", () => {
+  const mod = SPECIALS.find((m) => m.id === 'candles');
+  const r = play(mod, { seed: 2 }, () => null, { heard: (t) => (Math.floor(t * 60) % 90 === 0 ? [{ kind: 'dash' }] : []) });
+  assert.equal(r.result, 'fail');
+  assert.equal(r.events.filter((e) => e.type === 'spawn').length, 5);
+  assert.ok(r.t < 15);
+  assert.equal(play(mod, { seed: 2 }, () => null, { heard: () => [{ kind: 'throw' }] }).events.filter((e) => e.type === 'spawn').length, 0);
+});
