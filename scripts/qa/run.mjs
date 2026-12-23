@@ -901,6 +901,17 @@ async function menusFlow(name, opts) {
       if (n === 5) await shot(page, `${name}-perks-5-cards`);
       record(area, `${n}-card hand: one row, no scroll, build strip visible`, r.n === n && r.rows === 1 && r.scroll <= 1 && r.inX && r.strip, JSON.stringify(r));
     }
+    // Every combo card, with its picture, in a 3- and a 4-card hand: nothing scrolls, the picture is whole and at least 44 px high (dealt hands only show a combo by luck)
+    const comboBad = await page.evaluate(async () => {
+      const O = __overdue, scr = document.getElementById('upgrade'), bad = [], frame = () => new Promise((f) => requestAnimationFrame(f));
+      for (const c of ['cyoa', 'unreliable', 'collapsing', 'annotated', 'crossfire', 'conductive', 'inkbombs', 'feedback', 'inkypaws', 'irony']) for (const rest of [['trilogy', 'dewey'], ['trilogy', 'dewey', 'plottwist']]) {
+        O.showCards([c, ...rest]); for (let i = 0; i < 3; i++) await frame();
+        const pic = document.querySelector('#cards .card.combo canvas')?.offsetHeight || 0, over = scr.scrollHeight - scr.clientHeight;
+        if (over > 1 || pic < 44) bad.push(`${c} in ${rest.length + 1}: scroll ${over}, picture ${pic}`);
+      }
+      return bad;
+    });
+    record(area, 'combo cards with their picture: 3- and 4-card hands fit without scrolling, picture ≥ 44 px', !comboBad.length, comboBad.join('; '));
     // v1.12.1: no toast may sit on the game-over headings
     await page.evaluate(() => { __overdue.game.cards = 3; __overdue.drive(false); __overdue.die(); });
     await page.waitForFunction(() => __overdue.game.state === 'gameover', null, { timeout: 20000 }).catch(() => {});
