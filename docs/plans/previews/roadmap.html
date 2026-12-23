@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Overdue roadmap</title>
+<meta name="claude:search" content="The product roadmap for the phone game Overdue: five releases from 2.0 to 2.4 shown as books on a dark library shelf, with what each gives players, what is being built now, what is queued, and which decisions are still open. Also a release plan.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Inter:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#120e1c;--wood:#3a2531;--ink:#f1ebdf;--dim:#b9aec9;--y:#ffd447;--p:#b58cff;--line:#3a3050}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.w{max-width:1000px;margin:auto;padding:0 max(18px,4vw)}
+h1,h2,h3{font-family:"Baloo 2",Inter,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,6.5vw,50px);color:var(--y)}h2{font-size:clamp(26px,4.6vw,36px)}h3{font-size:20px}
+header{padding-top:clamp(28px,6vw,60px);background:radial-gradient(60% 80% at 80% 0,#3b2a35 0,transparent 70%)}
+header p{max-width:60ch;color:var(--dim);margin:12px 0 26px}
+.shelf{display:flex;align-items:flex-end;gap:5px;height:clamp(230px,44vw,330px);border-bottom:16px solid var(--wood);box-shadow:0 10px 24px #0008}
+.shelf a{flex:1;color:#1b1424;text-decoration:none;border-radius:5px 5px 0 0;display:flex;flex-direction:column;justify-content:space-between;padding:12px 6px 10px;text-align:center;font:700 clamp(18px,4vw,28px)/1 "Baloo 2",sans-serif;border-inline:3px solid #0003;transition:transform .15s}
+.shelf a span{writing-mode:vertical-rl;margin:auto;font-size:clamp(16px,3vw,22px);line-height:1.15;transform:rotate(180deg)}
+.shelf a:hover,.shelf a:focus-visible{transform:translateY(-8px)}a:focus-visible{outline:3px solid var(--y);outline-offset:3px}
+.shelf a.q{opacity:.75}
+section{padding:clamp(34px,6vw,60px) 0;border-bottom:1px solid var(--line)}
+.top{display:flex;gap:12px 18px;align-items:center;flex-wrap:wrap}.no{font:700 22px/1 "Baloo 2",sans-serif;color:#1b1424;padding:9px 13px;border-radius:6px}
+.say{font-size:18px;color:var(--dim);max-width:60ch;margin:10px 0 20px}
+ul{list-style:none;margin:0;padding:0}li.r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:13px 0;border-top:1px solid var(--line)}
+li.r p{margin:0;color:var(--dim);max-width:62ch}li.r b{font-weight:600}
+.s{font-size:14px;font-weight:600;white-space:nowrap;align-self:start;padding:3px 10px;border-radius:99px;border:1.5px solid var(--dim);color:var(--dim)}
+.s.now{background:var(--y);border-color:var(--y);color:#1b1424}.s.done{border-color:#6fd3b4;color:#6fd3b4}.s.you{background:var(--p);border-color:var(--p);color:#1b1424}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:22px 28px;margin-top:26px}.g p{margin:4px 0 0;color:var(--dim)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style></head><body>
+<header><div class="w"><h1>Seven books first, then a reason to come back</h1>
+<p>2.0 always goes first. The later releases are built beside it, on their own copy, so nothing there can break it. Every release waits for your “ship”.</p>
+<nav class="shelf" id="shelf" aria-label="Releases"></nav></div></header>
+<main class="w" id="m"></main>
+<section class="w" style="border:0"><h2>What I need from you, later</h2><ul>
+<li class="r"><div><b>Ship 2.0</b><p>Asked once, when everything is in, balanced and scored by two new critics.</p></div><span class="s you">about 24 Dec</span></li>
+<li class="r"><div><b>Library prices</b><p>You get a table with the maths: what each step costs and how many runs that takes.</p></div><span class="s you">with 2.2</span></li>
+<li class="r"><div><b>Should endless mode end?</b><p>Today a full build never dies. Making it harder after wave 40 changes your rule that endless stays as it was.</p></div><span class="s you">before 2.4</span></li>
+<li class="r"><div><b>Players</b><p>Everything after 2.0 is being built before anyone has played 2.0. Five friends for 20 minutes each would tell us whether this order is right.</p></div><span class="s you">after 2.0</span></li></ul>
+<h3 style="margin-top:34px">Not planned yet</h3><p style="color:var(--dim);max-width:62ch">Using the room as a weapon, more surprise events, a checkpoint at room 5, and kit levels, which you put on hold.</p>
+<p style="color:var(--dim);font-size:14px">As of 23 December 2026, evening. Dates for 2.1 and later depend on what players say about 2.0.</p></section>
+<script>{
+const R=[
+['2.0','Seven books','#ffd447',100,'Seven stories of five chapters, each with a rule of its own.',[
+ ['Seven books, 35 chapters, seven new chapter bosses','Built and joined together, with a look for all ten perk combos, new floors and the new ending.','done','In the preview'],
+ ['Common monsters dressed for each book','Bunnies in cowboy hats, wind-up bunnies, pencil-sketch bunnies. Night Shift keeps the ones you know.','now','Building'],
+ ['Boss names that fit','A name, a title and a taunt for all 28 chapter bosses.','now','Building'],
+ ['One look for every menu','Perk card C, and nothing that scrolls.','now','Building'],
+ ['Balance for books 3 to 7','Each book’s own monsters have to be a fair threat. This is the biggest risk to the date.','now','Building'],
+ ['Then','Last balance round, two new critics, final checks.','','Next']]],
+['2.1','Every book plays its own way','#ff8f7a',86,'You do something different in every book, not only see something different.',[
+ ['One special room per book','It replaces a normal room in chapters 2 and 4. Failing never ends the run. The seven rooms are below.','now','Building'],
+ ['Boss entrances and a better last hit','The lamps dim, the book opens, its name appears.','now','Building'],
+ ['Music for every book','Today all seven share the same four chords.','','Queued']]],
+['2.2','The library','#7fd6c0',92,'Your fines rebuild a ruined library, one room at a time.',[
+ ['Café, Map room, Bindery, Notice board, Gallery','Snacks before a run, a look behind the next doors, and your trophies. It gives comfort and information, not strength.','','Queued']]],
+['2.3','Second Masterworks','#b58cff',80,'The same perk, with a different ending to choose.',[
+ ['Twelve new level 3s','For example, a paper creature that fights for you, or orbiting books you fling outward when you dash. Different, not stronger.','','Queued']]],
+['2.4','Final Notices','#8db7ff',88,'Finished chapters again, with harsh rules and bigger payouts.',[
+ ['Up to three harsh rules at once','No healing, a smaller lantern, two elites in every room. A gold spine for the brave.','','After 2.3'],
+ ['An ending for endless mode','Only if you say yes.','you','Your call']]]];
+const S=[['Night Shift: Closing time','Walk four returned books to their gaps on the shelves.'],['Sunken Stacks: Bail out','Hold three valves while the water rises.'],['Horror: Don’t wake it','Cross a dark room, candle to candle, without throwing.'],['Western: The train robbery','Break three couplings before the train leaves.'],['Conservatory: Prune the heart','Cut three buds while the vines grow.'],['Clockwork: Stop the clock','Ride the gears to three brakes before the hour strikes.'],['The Unwritten: Finish the sentence','Walk over the letters in order; the floor is written as you go.']];
+const id=n=>'r'+n.replace('.','-');
+shelf.innerHTML=R.map(([n,t,c,h],i)=>`<a href="#${id(n)}" style="background:${c};height:${h}%"${i>1?' class="q"':''}>${n}<span>${t}</span></a>`).join('');
+m.innerHTML=R.map(([n,t,c,h,say,L])=>`<section id="${id(n)}"><div class="top"><span class="no" style="background:${c}">${n}</span><h2>${t}</h2></div><p class="say">${say}</p><ul>${L.map(([a,b,s,l])=>`<li class="r"><div><b>${a}</b><p>${b}</p></div><span class="s ${s}">${l}</span></li>`).join('')}</ul>${n==='2.1'?`<div class="g">${S.map(([a,b])=>`<div><h3>${a}</h3><p>${b}</p></div>`).join('')}</div>`:''}</section>`).join('');
+}</script></body></html>

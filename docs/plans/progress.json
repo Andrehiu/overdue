@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T09:37:01Z",
+ "updated": "2026-12-23T09:42:27Z",
  "headline": "2.0 is now one bigger release: new chapter bosses, one look for every menu and a room of its own for every book go in before it ships. Nothing new is live for players.",
  "stages": [
   {
@@ -200,6 +200,34 @@
    "task": "One look for every menu, with perk card C",
    "latest": "You said yes; now going on every screen",
    "note": "Cards first, then end screens"
+  },
+  {
+   "id": "w50",
+   "order": 1,
+   "task": "Common monsters dressed for each book (2.0)",
+   "latest": "Just started",
+   "note": "Has until about 19:45"
+  },
+  {
+   "id": "w51",
+   "order": 1,
+   "task": "Boss names (2.0), then boss entrances (2.1)",
+   "latest": "Just started",
+   "note": "Has until about 19:45"
+  },
+  {
+   "id": "w52",
+   "order": 1,
+   "task": "Special rooms for books 1 to 4 (2.1)",
+   "latest": "Just started",
+   "note": "Has until about 20:15"
+  },
+  {
+   "id": "w53",
+   "order": 1,
+   "task": "Special rooms for books 5 to 7 (2.1)",
+   "latest": "Just started",
+   "note": "Has until about 20:15"
   }
  ],
  "next": [
@@ -253,6 +281,11 @@
   }
  ],
  "log": [
+  {
+   "id": "l35",
+   "at": "2026-12-23T09:42:27Z",
+   "text": "Roadmap to 2.4 written; work on later releases has started"
+  },
   {
    "id": "l34",
    "at": "2026-12-23T09:37:01Z",
@@ -352,12 +385,6 @@
    "id": "l16",
    "at": "2026-12-22T23:36:11Z",
    "text": "Book 5, The Overgrown Conservatory: vines, five chapters, The Perennial",
-   "link": "https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq"
-  },
-  {
-   "id": "l15",
-   "at": "2026-12-22T23:08:59Z",
-   "text": "Codex pages for the new books; perk card art fits its window",
    "link": "https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq"
   }
  ]
