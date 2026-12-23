@@ -42,12 +42,12 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/book-clockwork.js` | 34 | Book 6, The Clockwork Archive (wings 34-38): its chapters as data, added through NEW_BOOKS in story.js. Pure (no DOM). |
 | `src/book-conservatory.js` | 38 | Book 5, The Overgrown Conservatory (wings 29-33): its chapters as data, added through NEW_BOOKS in story.js. Pure (no DOM). |
 | `src/book-horror.js` | 32 | Book 3, The Horror (wings 19-23): its chapters as data, added through NEW_BOOKS in story.js. Pure (no DOM). |
-| `src/book-menu.js` | 85 | What the story menus show, worked out from a save: the shelf, the open book, "next chapter" and the book / chapter / room labels. |
+| `src/book-menu.js` | 88 | What the story menus show, worked out from a save: the shelf, the open book, "next chapter" and the book / chapter / room labels. |
 | `src/book-progress.js` | 88 | What a save has open under the books (pure, no DOM, unit-tested). It adds ONE optional field, `books`, inside |
 | `src/book-unwritten.js` | 36 | Book 7, The Unwritten (wings 39-43): its chapters as data, added through NEW_BOOKS in story.js. Pure (no DOM). |
 | `src/book-western.js` | 36 | Book 4, The Western (wings 24-28): its chapters as data, added through NEW_BOOKS in story.js. Pure (no DOM). |
 | `src/books.js` | 49 | The seven books of story mode: which wings belong to which book, in order. Pure data + helpers (no DOM), unit-tested. |
-| `src/bookshelf.js` | 155 | The story menus on screen: the bookshelf, the open book, the one-time 2.0 notice and the lost-chapter card on the end screen. |
+| `src/bookshelf.js` | 156 | The story menus on screen: the bookshelf, the open book, the one-time 2.0 notice and the lost-chapter card on the end screen. |
 | `src/boss-editor.js` | 114 | The Night Editor in the game: the boss of chapter 5 of The Night Shift. Rules in night-editor.js, art in art/night-editor.js, |
 | `src/boss-ghostwriter.js` | 111 | The Unwritten, chapter 5: The Ghostwriter, the last boss. He writes the fight: words you can shoot, a red line, rubbed-out floor and two |
 | `src/boss-grandfather.js` | 70 | The Clockwork Archive, chapter 5: The Grandfather. A standing clock that never moves: pendulum, chime and falling weights (rules: |
@@ -94,7 +94,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/mechanic-duel.js` | 457 | Book 4, The Western as a mechanic (src/mechanics.js): the four monsters here, the quick-draw duel below them. |
 | `src/mechanic-gears.js` | 243 | Book 6, The Clockwork Archive as a mechanic (src/mechanics.js): the gears in the floor here, the four monsters below them. |
 | `src/mechanic-harbour.js` | 30 | Wing 15's harbour as a mechanic (src/mechanics.js): the Harbourmaster's tells, under the pages and the lights. The boss itself is in src/bosses.js. |
-| `src/mechanic-ink.js` | 364 | Book 7, The Unwritten as a mechanic (src/mechanics.js): the floor that draws itself here, the four monsters below it. |
+| `src/mechanic-ink.js` | 369 | Book 7, The Unwritten as a mechanic (src/mechanics.js): the floor that draws itself here, the four monsters below it. |
 | `src/mechanic-noise-tide.js` | 77 | The Sunken Stacks' noise tide as a mechanic (src/mechanics.js). Rules: src/noise-tide.js. Art: src/art/sunken.js. Joined by src/fit/bosses.js. |
 | `src/mechanic-quiet-one.js` | 210 | Book 3, The Horror: The Quiet One and the floor monsters as a mechanic (src/mechanics.js). The rules are in src/quiet-one.js and |
 | `src/mechanic-tide.js` | 56 | Wing 17's rising tide as a mechanic (src/mechanics.js). The rules (when, where, how slow) are in src/tide.js. |
@@ -167,7 +167,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/banner.test.js` | 18 |  |
 | `test/book-art.test.js` | 19 | All seven books have a cover and chapter pictures (src/book-art.js), drawn on a stub canvas. |
 | `test/book-bag.test.js` | 192 | Book Bag (v1.18.0): kit rules, save migration, weights, doors. Pure rules, no DOM. |
-| `test/book-menu.test.js` | 66 | What the story menus show (src/book-menu.js): shelf states, the open book, hints, "next chapter" and labels. Pure, no DOM. |
+| `test/book-menu.test.js` | 84 | What the story menus show (src/book-menu.js): shelf states, the open book, hints, "next chapter" and labels. Pure, no DOM. |
 | `test/book-progress.test.js` | 133 | What old and new saves have open under the books (src/book-progress.js). Saves in test/fixtures/saves are made up. |
 | `test/books.test.js` | 34 | The seven books' lists and helpers (src/books.js). Pure data, no DOM. |
 | `test/bot-books.test.js` | 15 | The balance bot's per-book play (scripts/bot-books.mjs): the walk around shelves. |
@@ -296,7 +296,7 @@ wing:13 · HORROR:15
 
 ## src/book-menu.js
 
-cleared:9 · playable:11 · chapterLabel:14 · placeName:16 · contInfo:19 · spineState:24 · shelfModel:29 · lockedWhy:37 · selFor:44 · wingOfSel:50 · bookModel:52 · nextUp:70 · lostNews:79
+cleared:9 · playable:11 · chapterLabel:14 · placeName:16 · contInfo:19 · spineState:24 · shelfModel:29 · lockedWhy:40 · selFor:47 · wingOfSel:53 · bookModel:55 · nextUp:73 · lostNews:82
 
 ## src/book-progress.js
 
@@ -316,7 +316,7 @@ setBuiltWings:6 · BOOKS:8 · NEW_TIERS:18 · bookById:26 · wingsOf:27 · isBui
 
 ## src/bookshelf.js
 
-act:14 · motion:17 · view:19 · insets:24 · surface:34 · shelfNow:45 · bookNow:46 · draw:48 · loop:75 · focusMain:76 · redraw:77 · openBook:79 · tap:82 · prepareStory:100 · syncShelf:107 · drawNoticeNow:114 · noticeLoop:121 · markNotice:123 · hideNotice:124 · maybeNotice:126 · showLostCard:135 · initBookshelf:154
+act:14 · motion:17 · view:19 · insets:24 · surface:34 · shelfNow:45 · bookNow:46 · draw:48 · loop:75 · focusMain:76 · redraw:77 · openBook:79 · tap:82 · prepareStory:101 · syncShelf:108 · drawNoticeNow:115 · noticeLoop:122 · markNotice:124 · hideNotice:125 · maybeNotice:127 · showLostCard:136 · initBookshelf:155
 
 ## src/boss-editor.js
 
@@ -514,7 +514,7 @@ drawHarbourTells:9
 
 ## src/mechanic-ink.js
 
-roomSeed:28 · art:29 · artEnv:30 · rebuild:34 · probe:43 · playerWalls:45 · things:57 · onTheFloor:58 · keepReachable:70 · bodies:84 · inkEnv:85 · refreshInkEnv:87 · applyInk:97 · solidAt:106 · vel2:107 · monsterEnv:109 · refreshEnv:116 · rulePages:125 · act:137 · adopt:150 · hatch:165 · dress:175 · sync:177 · stepCrew:179 · stepMonsterOf:188 · FIT:201 · DRAW:202 · posed:203 · paint:205 · monster:215 · hit:219 · kill:220 · threw:232 · ENDING:235 · startEnding:237 · stepEnding:247 · drawEnding:254 · stepRoom:272 · newRoom:282 · placed:290 · noise:301 · drawGround:308 · page:309 · eachPage:311 · drawFloorOver:323 · drawLit:333 · inkRoom:363
+roomSeed:28 · art:29 · artEnv:30 · rebuild:34 · probe:43 · playerWalls:45 · things:57 · onTheFloor:58 · keepReachable:70 · bodies:84 · inkEnv:85 · refreshInkEnv:87 · applyInk:97 · solidAt:106 · vel2:107 · monsterEnv:109 · refreshEnv:116 · rulePages:125 · act:137 · adopt:150 · hatch:165 · dress:175 · sync:177 · stepCrew:179 · stepMonsterOf:188 · FIT:201 · DRAW:202 · posed:203 · paint:205 · monster:215 · hit:219 · kill:220 · threw:232 · ENDING:235 · startEnding:237 · stepEnding:247 · drawEnding:254 · stepRoom:272 · newRoom:282 · placed:290 · noise:301 · drawGround:308 · page:309 · eachPage:311 · drawFloorOver:323 · drawLit:333 · inkRoom:368
 
 ## src/mechanic-noise-tide.js
 
@@ -995,6 +995,7 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 - 41: next chapter: along the book, into the next book, and nothing after the last chapter
 - 53: labels, Continue and the lost-chapter news
 - 60: the open book names the selected chapter\
+- 67: shelf: all seven books finished says so; lost chapters only, or half way, still continue
 
 ## test/book-progress.test.js
 

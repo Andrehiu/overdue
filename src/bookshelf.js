@@ -83,8 +83,9 @@ function tap(id) {
   sound.init(); sound.play('click');
   if (view.name === 'shelf') {
     if (id === 'back') return act.leave();
-    if (id === 'go') return act.start(view.played ? contInfo(progress).wing : 1);
-    const i = +id.slice(1), book = BOOKS[i], state = spineState(progress, book, tester.on);
+    const again = id === 'go' && shelfModel(progress).cont.again;
+    if (id === 'go' && !again) return act.start(view.played ? contInfo(progress).wing : 1);
+    const i = again ? 0 : +id.slice(1), book = BOOKS[i], state = spineState(progress, book, tester.on);
     if (state === 'soon' || state === 'locked') Object.assign(view, { msg: lockedWhy(progress, book.id), press: i });
     else openBook(book.id);
   } else {
