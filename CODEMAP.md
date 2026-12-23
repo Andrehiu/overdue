@@ -95,7 +95,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/mechanic-gears.js` | 244 | Book 6, The Clockwork Archive as a mechanic (src/mechanics.js): the gears in the floor here, the four monsters below them. |
 | `src/mechanic-harbour.js` | 30 | Wing 15's harbour as a mechanic (src/mechanics.js): the Harbourmaster's tells, under the pages and the lights. The boss itself is in src/bosses.js. |
 | `src/mechanic-ink.js` | 370 | Book 7, The Unwritten as a mechanic (src/mechanics.js): the floor that draws itself here, the four monsters below it. |
-| `src/mechanic-noise-tide.js` | 77 | The Sunken Stacks' noise tide as a mechanic (src/mechanics.js). Rules: src/noise-tide.js. Art: src/art/sunken.js. Joined by src/fit/bosses.js. |
+| `src/mechanic-noise-tide.js` | 78 | The Sunken Stacks' noise tide as a mechanic (src/mechanics.js). Rules: src/noise-tide.js. Art: src/art/sunken.js. Joined by src/fit/bosses.js. |
 | `src/mechanic-quiet-one.js` | 211 | Book 3, The Horror: The Quiet One and the floor monsters as a mechanic (src/mechanics.js). The rules are in src/quiet-one.js and |
 | `src/mechanic-tide.js` | 56 | Wing 17's rising tide as a mechanic (src/mechanics.js). The rules (when, where, how slow) are in src/tide.js. |
 | `src/mechanic-vines.js` | 256 | Book 5, The Overgrown Conservatory as a mechanic (src/mechanics.js): the vines here, the four monsters below them. |
@@ -147,7 +147,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/art/looks.js` | 335 | Build looks (art-looks-1): what an Ink, Zap or Crit build looks like. Drawing only: no state, no timers, no particles, no Math.random. |
 | `src/art/night-editor.js` | 338 | The Night Editor (art for v2.0.0): the boss of The Night Shift, a huge owl editor who sleeps at the desk. Drawing only, no game rules. |
 | `src/art/shelf.js` | 639 | The bookshelf (art for v2.0.0): the story menu, the open book, torn pages and the "Overdue 2.0" notice. Drawing and layout only, no game rules. |
-| `src/art/sunken.js` | 704 | The Sunken Stacks (book 2) art: Old Inkmaw, the tide and its gauge, and the coin, eel and boat in the toon look. |
+| `src/art/sunken.js` | 769 | The Sunken Stacks (book 2) art: Old Inkmaw, the tide and its gauge, and the coin, eel and boat in the toon look. |
 | `src/art/unwritten.js` | 838 | The Unwritten (book 7, the last) art: The Ghostwriter, Typos, Red Pen, Blot, First Draft, the floor that draws itself, theme, cover, spine, chapters. |
 | `src/art/western.js` | 895 | The Western (book 4) art: The Fastest Pen, the Gunslinger, Tumblepage, Rattlespine, Dust Jacket, Paper Vulture, the bell, the duel, theme, cover, spine, chapters. |
 | `test/act2.test.js` | 130 | Act II foundation (v1.16.0): water layouts, themes, wings 11-12, tester-safe progress. Pure rules, no DOM. |
@@ -518,7 +518,7 @@ roomSeed:28 · art:29 · artEnv:30 · rebuild:34 · probe:43 · playerWalls:45 �
 
 ## src/mechanic-noise-tide.js
 
-tideState:18 · env:19 · artEnv:20 · warm:23 · drop:33 · firstLine:38 · wades:46 · hooks:48
+tideState:18 · env:19 · artEnv:20 · warm:23 · drop:33 · firstLine:39 · wades:47 · hooks:49
 
 ## src/mechanic-quiet-one.js
 
@@ -749,8 +749,8 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 ## src/art/sunken.js
 
 - **Old Inkmaw: a giant old eel of ink and drowned books** (100–443): plate:105 · body:115 · bez:128 · NECK:131 · atWater:133 · neck:134 · coil:135 · fan:137 · tailUp:143 · tailFlat:149 · EYES:152 · FACE:154 · nib:155 · rag:158 · eyeBall:161 · eyes:168 · brows:169 · HEADBOX:170 · head:171 · glow:200 · collar:203 · splash:209 · steam:213 · star:217 · blot:219 · blotRim:225 · IP:229 · pose:240 · coilsOf:254 · tailOf:258 · headFrame:259 · pupils:260 · lungeLag:266 · cut:268 · trail:270 · taper:277 · lurkBook:281 · drawUnder:282 · underTell:290 · reach:301 · stuckBody:312 · stuckLift:314 · wreck:315 · drawDown:320 · drawInkmaw:328 · spare:377 · fanPath:379 · fillShape:382 · chev:386 · bang:387 · roarArcs:388 · drawInkmawTell:389 · overDark:395 · drop:430 · drawInkPool:431 · drawInkPoolTell:437 · drawInkGlob:438
-- **The tide: three depths of water with a clear edge, foam at the shelves, rising and falling signs, and a gauge** (444–604): outlines:449 · trace:480 · makeTide:482 · loopsOf:483 · sheet:486 · wetAt:487 · rnd:489 · dryShelves:491 · drawEdge:492 · layersOf:494 · marksOf:535 · levelOf:546 · drawTide:547 · arrow:557 · drawTideTell:564 · wade:577 · drawWade:583 · tube:589 · tubeGlass:593 · waveUp:594 · drawTideGauge:595
-- **Coin, eel, boat: today's three, in the toon look, at today's size** (605–704): crown:608 · dressed:610 · stand:614 · bigK:615 · dotEye:617 · coinSpr:619 · coinTurn:626 · drawCoin:627 · drawCoinTell:632 · eelSpr:639 · eelFin:652 · eelLurk:653 · EEL_PH:654 · eelPart:655 · ringsE:656 · turnTo:658 · drawEel:659 · drawEelTell:671 · boatSpr:682 · boatFull:693 · boatPose:694 · drawBoat:695 · drawBoatTell:699
+- **The tide: three depths of water with a clear edge, foam at the shelves, rising and falling signs, and a gauge** (444–669): outlines:449 · trace:480 · makeTide:482 · loopsOf:483 · sheet:486 · wetAt:487 · rnd:489 · dryShelves:491 · drawEdge:492 · layersOf:494 · marksOf:535 · levelOf:546 · nextLevel:547 · bakeList:554 · boxOf:561 · plain:567 · baked:571 · copy:583 · freeBaked:588 · drawTide:591 · arrow:612 · drawTideTell:619 · wade:642 · drawWade:648 · tube:654 · tubeGlass:658 · waveUp:659 · drawTideGauge:660
+- **Coin, eel, boat: today's three, in the toon look, at today's size** (670–769): crown:673 · dressed:675 · stand:679 · bigK:680 · dotEye:682 · coinSpr:684 · coinTurn:691 · drawCoin:692 · drawCoinTell:697 · eelSpr:704 · eelFin:717 · eelLurk:718 · EEL_PH:719 · eelPart:720 · ringsE:721 · turnTo:723 · drawEel:724 · drawEelTell:736 · boatSpr:747 · boatFull:758 · boatPose:759 · drawBoat:760 · drawBoatTell:764
 
 ## src/art/unwritten.js
 
