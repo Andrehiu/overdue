@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-23T04:21:04Z",
- "headline": "The final test is done: no crash, no lost save. One thing to fix first: the water in The Sunken Stacks draws too slowly. Nothing new is live for players.",
+ "updated": "2026-12-23T06:30:35Z",
+ "headline": "The game is complete: all seven books, balanced and tested. Three outside critics are judging it now. Nothing new is live for players.",
  "stages": [
   {
    "id": "s01",
@@ -174,38 +174,38 @@
  ],
  "sessions": [
   {
-   "id": "w10",
+   "id": "w20",
+   "order": 1,
+   "task": "Outside critic 1: game reviewer",
+   "latest": "Started 14:30",
+   "note": "Has until 15:50"
+  },
+  {
+   "id": "w21",
+   "order": 2,
+   "task": "Outside critic 2: game reviewer",
+   "latest": "Started 14:30",
+   "note": "Has until 15:50"
+  },
+  {
+   "id": "w22",
    "order": 3,
-   "task": "Final difficulty pass: books 5 to 7 and the seven finales",
-   "latest": "Started 10:25",
-   "note": "Has until 13:30"
-  },
-  {
-   "id": "w11",
-   "order": 4,
-   "task": "Final difficulty pass: books 1 to 4",
-   "latest": "Merged; last numbers being measured",
-   "note": "Has until 11:35"
-  },
-  {
-   "id": "w15",
-   "order": 8,
-   "task": "Speed: draw the water, gears and paper faster, same look",
-   "latest": "Started 11:50",
-   "note": "Has until 13:55"
+   "task": "Outside critic 3: designer",
+   "latest": "Started 14:30",
+   "note": "Has until 15:50"
   }
  ],
  "next": [
   {
-   "id": "n9",
+   "id": "n10",
    "order": 1,
-   "title": "Outside critique: 2 game reviewers and 1 designer",
-   "detail": "Starts when the speed and difficulty work is merged."
+   "title": "Fix what the critics say must be fixed before release",
+   "detail": "The rest goes on the list for after 2.0."
   },
   {
-   "id": "n10",
+   "id": "n11",
    "order": 2,
-   "title": "Last fixes, then one question: ship?",
+   "title": "One question: ship?",
    "detail": "You get the scores, the preview and a phone list of at most 15 items."
   }
  ],
@@ -233,6 +233,12 @@
   }
  ],
  "log": [
+  {
+   "id": "l22",
+   "at": "2026-12-23T06:30:35Z",
+   "text": "All 35 chapters balanced, water as fast as live, THE END at half size",
+   "link": "https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq"
+  },
   {
    "id": "l21",
    "at": "2026-12-23T03:50:53Z",

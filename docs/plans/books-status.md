@@ -1,4 +1,4 @@
-# Books status (updated 23 Dec 2026, 13:30 SGT)
+# Books status (updated 23 Dec 2026, 14:32 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
@@ -58,6 +58,8 @@
 - **Stage 3, perk looks and gold hearts** (`claude/books-s3` c4f70b4, CI green, full QA passed). Tests 672/672 after merge, replay of 76 rooms identical.
 
 ## Notes for the next planner
+- **books-200 = 12b697f: balance part 2 merged (737 tests, replay same, vines visibly fed by noise); its CI is running.** Final: Conservatory 44/42/37/33/26, Clockwork 43/30/25/27/17, Unwritten 46/38/33/25/19 (wings 30 and 31 not measured again after the vine change). Finales 47/23/27/22/26/17/19. Never using SHHH!, chapter 1 of each book: 98/18/25/20/18/23/18. All balance sessions are finished.
+- **Three outside critics running since 14:30, report by about 15:50** (Opus, on 12b697f, 75 min each): reviewer 1 `session_014kswNjbfKjwHEEYL41VaMu`, reviewer 2 `session_014kswNiaweWWxSEZcWumJTV`, designer `session_014kswNjufYeg15SBbCMQ6FN`. Then: before-release fixes only, NOTICE_ON, v2.0.0, ship question.
 - Decision review done: `docs/plans/decision-review-2.0.md`. CI on books-200 181b293 is green.
 - **books-200 = 181b293, everything so far pushed, nothing local.** Only balance-2 (round 3 being measured, faa64d4) is out; then the 3 critics.
 - **Speed pushed: books-200 = 619389e.** Still local: a5f1168 (THE END) and 181b293 (chapter names), waiting for CI on b1be191. Preview = 181b293, version 1798001365-7b9c.
