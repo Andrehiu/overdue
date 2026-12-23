@@ -51,6 +51,7 @@ const HUMAN = arg('human', '0') === '1';   // human-like bot: reaction delay, sl
 const DODGE = Number(arg('dodge', 0.8));   // chance the bot notices each shockwave ring (v1.19.1)
 const CARELESS = arg('careless', '0');   // The Western: 1 = misses half the duels, never = loses every duel, off = no duels at all. Clockwork: ride | still
 const LOUD = arg('loud', '0') === '1';   // never SHHH! (the Sunken Stacks' water, the Conservatory's vines)
+const SEED_FROM = Number(arg('seed', 0)) || 0;   // --seed=120: another set of games than the default 1..runs
 const AIM = arg('aim', 'all');   // auto-aim variant for measuring: today | open | sticky | all (v1.15.3)
 // v1.27.0: --builds=1 plays one run set per build (a perk priority list, see BUILDS in balance-lib.mjs) and writes build-table.md.
 const BUILD_SET = arg('builds', '') ? BUILDS : null;
@@ -109,7 +110,7 @@ async function newPage() {
 }
 
 const jobs = [];
-for (const renos of RENOS) for (const wing of WINGS) for (const policy of PICKED) for (const build of BUILD_SET ? Object.keys(BUILD_SET) : ['']) for (let i = 0; i < RUNS; i++) jobs.push({ renos, wing, policy, build, seed: i + 1 });
+for (const renos of RENOS) for (const wing of WINGS) for (const policy of PICKED) for (const build of BUILD_SET ? Object.keys(BUILD_SET) : ['']) for (let i = 0; i < RUNS; i++) jobs.push({ renos, wing, policy, build, seed: i + 1 + SEED_FROM });
 // Interleave so a stopped batch still has every cell partly filled.
 const order = jobs.map((j, i) => ({ j, k: i % RUNS, i })).sort((a, b) => a.k - b.k || a.i - b.i).map((x) => x.j);
 console.log(`balance: ${order.length} runs (${RENOS.join('+')} × wings ${WINGS.join(',')} × ${PICKED.join('/')} × ${RUNS}), ${JOBS} in parallel, v${BUILD.version}`);
