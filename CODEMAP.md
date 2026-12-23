@@ -627,7 +627,7 @@ STATUS_SOURCES:25 · isStatusSource:26 · PROC_SOURCES:28 · canProc:29 · clamp
 
 ## src/story.js
 
-chapterCache:29 · chapterFor:31 · roomsIn:41 · eliteRoom:42 · bossRoom:43 · curveRoom:44 · SURVIVE_CHUNKS:52 · SURVIVE_ROOMS:53 · roomGoal:55 · everyRoom:63 · WINGS:64 · NEW_BOOKS:131 · addBook:132 · actOf:142 · roomKind:145 · capTier:159 · wingBudget:160 · wingHp:161 · paceTier:166 · rawGap:172 · easeGap:176 · difficulty:180 · threat:211 · mix:215 · composeRoom:218 · composeExtra:242 · layoutSeed:248 · forcedRoom:250 · roomShape:256 · roomReward:268 · firstClearBonus:273
+chapterCache:29 · chapterFor:31 · roomsIn:41 · eliteRoom:42 · bossRoom:43 · curveRoom:44 · SURVIVE_CHUNKS:52 · SURVIVE_ROOMS:53 · roomGoal:55 · everyRoom:66 · WINGS:67 · NEW_BOOKS:134 · addBook:135 · actOf:145 · roomKind:148 · capTier:162 · wingBudget:163 · wingHp:164 · paceTier:169 · rawGap:175 · easeGap:179 · difficulty:180 · threat:211 · mix:215 · composeRoom:218 · composeExtra:242 · layoutSeed:248 · forcedRoom:250 · roomShape:256 · roomReward:268 · firstClearBonus:273
 
 ## src/themes.js
 

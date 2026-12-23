@@ -67,3 +67,19 @@ These runs predate the merge of books 5 and 6, which touches no file of books 1 
 
 ## Replay against books-200 c3d68ea
 Recorded numbers differ for wings 2, 4, 7, 10, 11, 15, 17, 18 only (plus 19, 21, 25 to 28, which the fixed recording does not cover); endless and lost chapters are identical.
+
+## Round 2: every elite burst can be dodged
+A page hits within 14 px (page 5 + reader 11 - 2). An N-page ring has a gap at 80 px only if 2 x 80 x sin(180/N) >= 28, so **N <= 17**
+(`MAX_BURST` in src/story.js, checked over every wing and room by `test/burst.test.js`). This also lowers the 19-page bursts in books 5 and 6 to 17.
+
+| Book | Chapter 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| The Night Shift | 96 | 89 | 72 | 68 | 45 |
+| The Sunken Stacks | 56 | 52 | 53 | 37 | 23 |
+| The Horror | 47 | 46 | 37 | 28 | 27 |
+| The Western | 41 | 43 | 33 | 30 | 21 |
+
+- Wing 2: bursts 8 pages (was 14).
+- Wing 15: bursts 17 pages (was 28), bunnies x8, no golems or bookworms. 63 of 120 runs (53%); target 40, so it is level with chapter 2, not below it.
+  Elite-burst pages are still its largest source of damage (662 hearts in 120 runs). Fewer bunnies or more big monsters made it easier (65 to 88%), because big monsters do not burst.
+- Elites are marked by a gold outline and crown only; nothing warns of the burst itself. Nothing built.
