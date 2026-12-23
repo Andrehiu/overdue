@@ -5,6 +5,7 @@ import { forfeit } from './noise.js';
 import { $, contentRect, vh, tips, markTip, game, sound, progress, saveProgress, tipSeen, tester, stats, rl, saveTips, keys, DEBUG, settings, saveJSON, SETTINGS_KEY, freeQueue, makePlayer, backend, isStory, loadJSON, wingDef, touch, hooks, setProgress, setTips, setPlayer } from './state.js';
 import { player, viewScale, uiK } from './state.js';
 import { H } from './arena.js';
+import { isBossWave } from './waves.js';
 import { BOOKS } from './books.js';
 import { isBookOpen } from './book-progress.js';
 import { unlockedMenus, MENUS, newUnlocks, UNLOCK_FLAG, unlockToast, whatsNewAction, hasPlayed, whatsNewFlag, badgeFlag } from './newplayer.js';
@@ -316,10 +317,14 @@ export function toast(msg, ms = 1600, low = false) {
 // ---- The boss's opening line: a paper panel at the bottom middle, over his health bar; if the player stands there it goes above them ----
 const LINE_SECS = 2.6;
 let lineT = 0, heldTip = null, lastTip = null;
+/** A boss is up, or due in this room (story: the last room; endless: every fifth wave): his bar is, or will be, at the bottom. */
+const bossDue = () => !!game.boss || (isStory() ? game.diff?.kind === 'boss' : isBossWave(game.wave));
+let lifted = false;
 /** Bottom offset (css px) of the strip and the line: the edge of the screen, or just over the boss's name and bar. */
 function liftOffBar() {
   const c = $('#game'), stage = $('#stage'), under = stage.offsetHeight - c.offsetTop - c.offsetHeight;
-  const up = game.diff?.kind === 'boss' ? Math.max(0, under) + 58 * viewScale * uiK : 5;
+  lifted = bossDue();
+  const up = lifted ? Math.max(0, under) + 58 * viewScale * uiK : 5;
   stage.style.setProperty('--floor', `${Math.round(up)}px`);
   return up;
 }
@@ -334,6 +339,7 @@ export function bossLine(name, words) {
   el.style.bottom = `${Math.round(up)}px`;
 }
 export function stepBossLine(dt) {
+  if (bossDue() !== lifted) liftOffBar();   // a tip still up when the boss's room starts makes way too
   if (lineT <= 0) return;
   lineT -= dt;
   if (lineT > 0 && game.boss) return;

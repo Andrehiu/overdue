@@ -2162,7 +2162,7 @@ async function bossClearFlow() {   // the chapter is saved when its boss falls, 
         const c = document.querySelector('#game').getBoundingClientRect(), z = c.width / o.W, el = document.getElementById('bossLine'), tip = document.getElementById('toast'), q = el.getBoundingClientRect();
         const hit = (x, y, hw, hh = hw) => q.left < x + hw && q.right > x - hw && q.top < y + hh && q.bottom > y - hh, at = (e, k) => hit(c.left + e.x * z, c.top + e.y * z, e.r * z * k);
         const out = { shown: !el.hidden, tipWaits: tip.hidden, boss: at(o.game.boss, 1), player: at(o.player, 1), counter: hit(c.left + c.width / 2, c.top + 30 * z, 60, 24 * z), buttons: ['btnDash', 'btnShhh', 'btnPause'].filter((i) => { const b = document.getElementById(i).getBoundingClientRect(); return hit(b.x + b.width / 2, b.y + b.height / 2, b.width / 2); }), in: q.top >= 0 && q.bottom <= innerHeight };
-        o.stepN(330); return { ...out, gone: el.hidden, tipAfter: !tip.hidden };
+        o.stepN(420); return { ...out, gone: el.hidden, tipAfter: !tip.hidden };
       }, [wing, room, low]);
       record('bossclear', `${w}x${h} wing ${wing}${low ? ', player at the bottom' : ''}: the boss's line covers nobody, no counter and no button, then makes way for the tip`, r.shown && r.tipWaits && !r.boss && !r.player && !r.counter && !r.buttons.length && r.in && r.gone && r.tipAfter, JSON.stringify(r));
     }
@@ -2176,6 +2176,18 @@ async function bossClearFlow() {   // the chapter is saved when its boss falls, 
         return { top: t.top, bottom: t.bottom, left: t.left, right: t.right, free: ['btnDash', 'btnShhh', 'btnPause'].every((i) => { const b = document.getElementById(i).getBoundingClientRect(); return t.right <= b.left || t.bottom <= b.top || t.top >= b.bottom; }), h: innerHeight };
       }, [wing, room]);
       record('bossclear', `${w}x${h} wing ${wing} room ${room}: a tip sits at the bottom, clear of the counter, the hearts and the buttons`, r.top >= r.h * 0.7 && r.bottom <= r.h && r.free, JSON.stringify(r));
+      // Endless has a boss every fifth wave: a tip stays off his name and bar while he is due, while he is up, and when it was already showing
+      const e = await page.evaluate(() => {
+        const o = window.__overdue, tip = document.querySelector('#toast'), c = document.querySelector('#game').getBoundingClientRect();
+        const gap = () => { const { UH } = o.ui(); return Math.round((c.bottom - (34 + 6 + 11) * c.height / UH - tip.getBoundingClientRect().bottom) * 10) / 10; };   // px between the tip and the top of the boss's name
+        const say = () => o.toast('Gold hearts are extra: they go first, and they do not come back.', 20000, true);
+        o.drive(true); o.startRun('endless'); o.god(); o.startWave(4); say(); o.stepN(1); const plain = gap();
+        o.startWave(5); o.stepN(1); const carried = gap(); say(); const due = gap();
+        for (let i = 0; i < 1500 && !o.game.boss; i++) o.stepN(1);
+        say(); o.render(); return { boss: !!o.game.boss, plain, carried, due, up: gap() };
+      });
+      await page.evaluate(() => { document.querySelector('#toast').hidden = true; __overdue.drive(false); });
+      record('bossclear', `${w}x${h} endless wave 5: a tip stays above the boss's name and bar; at the edge in other waves`, e.boss && e.plain < 0 && e.carried >= 0 && e.due >= 0 && e.up >= 0, JSON.stringify(e));
       // DASH fades while a monster is under it (its label does not), and is full again once the floor there is free
       const fade = await page.evaluate(() => {
         const o = window.__overdue, c = document.querySelector('canvas').getBoundingClientRect(), b = document.querySelector('#btnDash'), q = b.getBoundingClientRect(), z = c.width / o.W;
