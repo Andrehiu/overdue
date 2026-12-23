@@ -262,9 +262,9 @@ let toastTimer = 0;
 export function toast(msg, ms = 1600, low = false) {
   const el = $('#toast');
   if (game.state === 'gameover') return; // v1.12.1: toasts never sit on the end-screen headings
-  // In a boss room a warning can be anywhere on the floor, so every toast goes into the thin HUD strip above the room instead.
-  const boss = game.state === 'playing' && game.diff?.kind === 'boss';
-  el.textContent = msg; el.hidden = false; el.classList.toggle('low', low && !boss); el.classList.toggle('strip', boss);
+  // In play, a tip (`low`) would sit over monsters and warnings, and in a boss room any toast would: both go into the thin HUD strip above the room.
+  const strip = game.state === 'playing' && (low || game.diff?.kind === 'boss');
+  el.textContent = msg; el.hidden = false; el.classList.toggle('low', low && !strip); el.classList.toggle('strip', strip);
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => (el.hidden = true), ms);
 }

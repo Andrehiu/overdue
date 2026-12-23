@@ -1936,16 +1936,16 @@ async function bossClearFlow() {   // the chapter is saved when its boss falls, 
       if (wing === 43) await page.screenshot({ path: join(OUT, 'bossclear-43.png') });
       record('bossclear', `wing ${wing}: cleared and banked as the boss falls, nothing added again on the end screen`, atOnce.cleared.includes(wing) && atOnce.lifetime > 0 && end.lifetime === atOnce.lifetime && end.fines === atOnce.fines, JSON.stringify({ atOnce, end }));
     }
-    // In a boss room the longest tip stays in the strip above the room (no warning is ever drawn there)
-    for (const [w, h] of [[667, 331], [844, 390]]) {
+    // A tip in play (boss room, or an ordinary one) stays in the strip above the room, where no monster or warning is drawn
+    for (const [w, h, wing, room] of [[667, 331, 43, 9], [844, 390, 24, 2]]) {
       await page.setViewportSize({ width: w, height: h }); await page.goto(URL0); await page.waitForFunction(() => window.__overdue);
-      const r = await page.evaluate(async () => {
-        const o = window.__overdue; o.startRun('story', 43); o.god(); o.startWave(9);
+      const r = await page.evaluate(async ([wing, room]) => {
+        const o = window.__overdue; o.startRun('story', wing); o.god(); o.startWave(room);
         o.toast('The Quiet One hunts by sound. Stay quiet, and keep out of its reach.', 20000, true);
         const t = document.querySelector('#toast').getBoundingClientRect(), p = document.querySelector('#btnPause').getBoundingClientRect();
         return { top: t.top, bottom: t.bottom, left: t.left, right: t.right, pause: [p.left, p.top], h: innerHeight };
-      });
-      record('bossclear', `${w}x${h}: a boss-room tip sits in the top strip, clear of the floor and the pause button`, r.top >= 0 && r.bottom <= r.h * 0.13 && (r.right <= r.pause[0] || r.bottom <= r.pause[1]), JSON.stringify(r));
+      }, [wing, room]);
+      record('bossclear', `${w}x${h} wing ${wing} room ${room}: a tip sits in the top strip, clear of the floor and the pause button`, r.top >= 0 && r.bottom <= r.h * 0.13 && (r.right <= r.pause[0] || r.bottom <= r.pause[1]), JSON.stringify(r));
       await page.screenshot({ path: join(OUT, `boss-tip-${w}.png`) });
     }
     const left = await page.evaluate(() => { const o = window.__overdue; o.startRun('story', 19); o.startWave(2); o.stepN(2); const in19 = !!o.quietRoom; o.startRun('story', 1); o.stepN(2); return { in19, after: !!o.quietRoom }; });
