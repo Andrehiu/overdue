@@ -91,12 +91,12 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/look-moments.js` | 42 | When the slow look moments may play (pure rules, no drawing). Neither moment changes a simulation step: the real-time loop in main.js |
 | `src/looks-live.js` | 187 | The build looks in play: which look leads, and where its hits, stains, paths and tears are. Drawing state only: nothing here |
 | `src/main.js` | 1927 | OVERDUE! — Night Shift at the Meme Library |
-| `src/mechanic-duel.js` | 457 | Book 4, The Western as a mechanic (src/mechanics.js): the four monsters here, the quick-draw duel below them. |
+| `src/mechanic-duel.js` | 458 | Book 4, The Western as a mechanic (src/mechanics.js): the four monsters here, the quick-draw duel below them. |
 | `src/mechanic-gears.js` | 244 | Book 6, The Clockwork Archive as a mechanic (src/mechanics.js): the gears in the floor here, the four monsters below them. |
 | `src/mechanic-harbour.js` | 30 | Wing 15's harbour as a mechanic (src/mechanics.js): the Harbourmaster's tells, under the pages and the lights. The boss itself is in src/bosses.js. |
 | `src/mechanic-ink.js` | 369 | Book 7, The Unwritten as a mechanic (src/mechanics.js): the floor that draws itself here, the four monsters below it. |
 | `src/mechanic-noise-tide.js` | 77 | The Sunken Stacks' noise tide as a mechanic (src/mechanics.js). Rules: src/noise-tide.js. Art: src/art/sunken.js. Joined by src/fit/bosses.js. |
-| `src/mechanic-quiet-one.js` | 210 | Book 3, The Horror: The Quiet One and the floor monsters as a mechanic (src/mechanics.js). The rules are in src/quiet-one.js and |
+| `src/mechanic-quiet-one.js` | 212 | Book 3, The Horror: The Quiet One and the floor monsters as a mechanic (src/mechanics.js). The rules are in src/quiet-one.js and |
 | `src/mechanic-tide.js` | 56 | Wing 17's rising tide as a mechanic (src/mechanics.js). The rules (when, where, how slow) are in src/tide.js. |
 | `src/mechanic-vines.js` | 256 | Book 5, The Overgrown Conservatory as a mechanic (src/mechanics.js): the vines here, the four monsters below them. |
 | `src/mechanics.js` | 32 | A book's mechanic: one small set of hooks, all optional. No DOM, no game state. |
@@ -116,12 +116,12 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/render.js` | 1095 | Rendering: the background, lighting, every draw* function, the HUD and touch controls. Reads state.js; changes nothing in the game. |
 | `src/room-events.js` | 106 | Room events (v1.29.0): Late return (a thief runs off with a book) and Book drop (grab golden books). Rules in src/events.js. |
 | `src/runlog.js` | 108 | Run log (v1.14.0): one compact record per finished run, kept on this phone, plus the "Share stats" code. |
-| `src/screens.js` | 490 | DOM screens: menus, settings, Renovations shop, story menus, backup codes, leaderboard, game over. |
+| `src/screens.js` | 491 | DOM screens: menus, settings, Renovations shop, story menus, backup codes, leaderboard, game over. |
 | `src/sim.js` | 4 | What main.js lends to the simulation code moved out of it (enemies.js, bosses.js and the rest), so those files never import main.js. |
 | `src/small-duel.js` | 81 | The Deputy's small duel: one enemy, no bell, no bluff. Pure module (no DOM), unit-tested in test/librarians.test.js. |
 | `src/state.js` | 147 | Shared game state: the world (game, player, arena, entity lists), the canvas handles and the saved-data stores. |
 | `src/status.js` | 146 | Status effects (v1.15.0 part A): ink, chill, static + Pop-up Book maths. Pure module (no DOM), unit-tested. |
-| `src/story.js` | 269 | Story mode: handmade library wings (7 rooms each in Act I, 9 in Act II), unlocked in order. Pure module (no DOM) so it is unit-tested. |
+| `src/story.js` | 274 | Story mode: handmade library wings (7 rooms each in Act I, 9 in Act II), unlocked in order. Pure module (no DOM) so it is unit-tested. |
 | `src/themes.js` | 67 | Act themes (v1.16.0): one object per act, read by buildBackground() and the lamp glow in main.js. |
 | `src/tide.js` | 55 | Rising tide (v1.30.0, wing 17 "The Floodgates"): every TIDE.period seconds the water creeps over the stone next to it. |
 | `src/toon.js` | 127 | Toon renderer (v1.31.0, Cast redesign R1). The shared look of the cast: every part is a path + a base colour, cached ONCE into an |
@@ -171,6 +171,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/book-progress.test.js` | 133 | What old and new saves have open under the books (src/book-progress.js). Saves in test/fixtures/saves are made up. |
 | `test/books.test.js` | 34 | The seven books' lists and helpers (src/books.js). Pure data, no DOM. |
 | `test/bot-books.test.js` | 15 | The balance bot's per-book play (scripts/bot-books.mjs): the walk around shelves. |
+| `test/burst.test.js` | 23 | Every attack can be dodged: an elite's burst always leaves a gap a player fits through close to the elite. |
 | `test/chapters.test.js` | 30 | Chapter data (src/chapters.js): rooms, elite and boss room, curve, budget, unlock shift and theme come from the wing's book. |
 | `test/clockwork-enemies.test.js` | 244 | The Clockwork Archive's monsters and boss: every state change, fairness. Simulated players: clockwork-sim-*.test.js. |
 | `test/clockwork-rooms.test.js` | 143 | Book 6 in its own rooms (landscape phone grid): the chapters as data, the gears in every room, and The Grandfather's room, where |
@@ -502,7 +503,7 @@ lead:16 · s:17 · pool:20 · flights:24 · clearLooks:28 · syncLook:31 · is:4
 
 ## src/mechanic-duel.js
 
-COIN:22 · art:23 · still:24 · roomSeed:27 · artEnv:28 · FIT:31 · rules:35 · STEP:41 · HIT:89 · fighting:94 · gunDown:95 · duelRunning:97 · screen:100 · layoutAt:115 · findSpot:118 · duelEnv:131 · leave:144 · stepOut:151 · clearShots:164 · beat:166 · ON:168 · handle:216 · padHeld:225 · isHeld:226 · pressShhh:228 · stepPress:236 · stepShot:247 · stepDuel:257 · slingerPose:275 · O:282 · drawWorld:285 · spotlight:316 · drawShot:325 · drawHud:333 · drawCall:356 · duelRoom:365 · dropCoin:368 · collect:370 · payCoins:373 · stepRoom:380 · coinDot:389 · drawFloor:396 · drawOver:408 · paintFloor:414 · newRoom:419
+COIN:22 · art:23 · still:24 · roomSeed:27 · artEnv:28 · FIT:31 · rules:35 · STEP:41 · HIT:89 · fighting:94 · gunDown:95 · duelRunning:97 · screen:100 · layoutAt:115 · findSpot:118 · duelEnv:131 · leave:144 · stepOut:151 · clearShots:164 · beat:166 · ON:168 · handle:216 · padHeld:225 · isHeld:226 · pressShhh:228 · stepPress:236 · stepShot:247 · stepDuel:257 · slingerPose:275 · O:282 · drawWorld:285 · spotlight:316 · drawShot:325 · drawHud:333 · drawCall:357 · duelRoom:366 · dropCoin:369 · collect:371 · payCoins:374 · stepRoom:381 · coinDot:390 · drawFloor:397 · drawOver:409 · paintFloor:415 · newRoom:420
 
 ## src/mechanic-gears.js
 
@@ -522,7 +523,7 @@ tideState:18 · env:19 · artEnv:20 · warm:23 · drop:33 · firstLine:38 · wad
 
 ## src/mechanic-quiet-one.js
 
-art:25 · quietRoom:29 · say:31 · roomSeed:33 · freeSpot:35 · build:45 · hitProps:71 · stepProps:85 · strikeTargets:99 · react:105 · step:118 · drawFigures:138 · drawSigns:154 · quietTargets:185
+art:25 · quietRoom:29 · say:31 · roomSeed:33 · freeSpot:35 · build:45 · hitProps:73 · stepProps:87 · strikeTargets:101 · react:107 · step:120 · drawFigures:140 · drawSigns:156 · quietTargets:187
 
 ## src/mechanic-tide.js
 
@@ -606,7 +607,7 @@ DEALT_SOURCES:11 · newCounters:16 · addDealt:29 · addTaken:31 · bookEnded:33
 
 ## src/screens.js
 
-SCREENS:18 · showScreen:20 · renderPauseWhere:34 · renderStoryButtons:41 · pinnedObservers:51 · fitPinnedRow:52 · renderMenus:84 · stampNewPlayer:100 · renderFineBadges:107 · renderShop:112 · kitRow:147 · renderBag:165 · renderBagRow:183 · maybeBagUnlock:210 · logRun:219 · bankRun:231 · inRun:240 · backupMsg:244 · readAllKeys:247 · setSetting:252 · toast:262 · lockLandscape:272 · toggleFullscreen:275 · loadLeaderboard:285 · isStandalone:308 · maybeNudge:309 · closeNudge:315 · opensNextBook:319 · unlockedName:320 · openStory:322 · showGameOver:323 · initScreens:375
+SCREENS:18 · showScreen:20 · renderPauseWhere:34 · renderStoryButtons:41 · pinnedObservers:51 · fitPinnedRow:52 · renderMenus:84 · stampNewPlayer:100 · renderFineBadges:107 · renderShop:112 · kitRow:147 · renderBag:165 · renderBagRow:183 · maybeBagUnlock:210 · logRun:219 · bankRun:231 · inRun:240 · backupMsg:244 · readAllKeys:247 · setSetting:252 · toast:262 · lockLandscape:273 · toggleFullscreen:276 · loadLeaderboard:286 · isStandalone:309 · maybeNudge:310 · closeNudge:316 · opensNextBook:320 · unlockedName:321 · openStory:323 · showGameOver:324 · initScreens:376
 
 ## src/sim.js
 
@@ -626,7 +627,7 @@ STATUS_SOURCES:25 · isStatusSource:26 · PROC_SOURCES:28 · canProc:29 · clamp
 
 ## src/story.js
 
-chapterCache:29 · chapterFor:31 · roomsIn:41 · eliteRoom:42 · bossRoom:43 · curveRoom:44 · SURVIVE_CHUNKS:52 · SURVIVE_ROOMS:53 · roomGoal:55 · WINGS:62 · NEW_BOOKS:129 · addBook:130 · actOf:140 · roomKind:143 · capTier:157 · wingBudget:158 · wingHp:159 · paceTier:164 · rawGap:170 · easeGap:174 · difficulty:175 · threat:206 · mix:210 · composeRoom:213 · composeExtra:237 · layoutSeed:243 · forcedRoom:245 · roomShape:251 · roomReward:263 · firstClearBonus:268
+chapterCache:29 · chapterFor:31 · roomsIn:41 · eliteRoom:42 · bossRoom:43 · curveRoom:44 · SURVIVE_CHUNKS:52 · SURVIVE_ROOMS:53 · roomGoal:55 · everyRoom:63 · WINGS:64 · NEW_BOOKS:131 · addBook:132 · actOf:142 · roomKind:145 · capTier:159 · wingBudget:160 · wingHp:161 · paceTier:166 · rawGap:172 · easeGap:176 · difficulty:180 · threat:211 · mix:215 · composeRoom:218 · composeExtra:242 · layoutSeed:248 · forcedRoom:250 · roomShape:256 · roomReward:268 · firstClearBonus:273
 
 ## src/themes.js
 
@@ -1027,6 +1028,11 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 ## test/bot-books.test.js
 
 - 6: walkTo goes round a wall, and every Night Shift wing has a way to play it
+
+## test/burst.test.js
+
+- 9: the hit sizes the burst limit is worked out from: page 5 px, player 11 px, 2 px of grace
+- 15: no room of any wing bursts its elites into so many pages that the gap is shut 80 px away
 
 ## test/chapters.test.js
 
