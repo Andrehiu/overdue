@@ -21,7 +21,7 @@ const stamp = { version: pkg.version, commit, built: new Date().toISOString(), .
 
 const js = (await build({ entryPoints: [`${root}/src/main.js`], bundle: true, format: 'iife', minify: true, write: false, target: 'es2020' }))
   .outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
-const css = readFileSync(`${root}/src/game.css`, 'utf8');
+const css = ['game', 'menus'].map((n) => readFileSync(`${root}/src/${n}.css`, 'utf8')).join('\n');
 const html = readFileSync(`${root}/index.html`, 'utf8');
 const stampTag = `<script>window.__OVERDUE_BUILD__ = ${JSON.stringify(stamp)};</script>`;
 const inlineScript = `${stampTag}\n<script>\n${js}\n</script>`;
@@ -35,8 +35,9 @@ if (fragment) {
   // Keep index.html as-is (head tags for icon/manifest included), swapping in the inlined CSS and JS.
   page = html
     .replace(/<link rel="stylesheet" href="[^"]*game\.css">/, () => inlineStyle)
+    .replace(/\s*<link rel="stylesheet" href="[^"]*menus\.css">/, '')
     .replace(/<script type="module" src="[^"]*main\.js"><\/script>/, () => inlineScript);
-  if (page.includes('src/main.js') || page.includes('src/game.css')) throw new Error('build: failed to inline main.js / game.css');
+  if (page.includes('src/main.js') || page.includes('rel="stylesheet"')) throw new Error('build: failed to inline main.js or a stylesheet');
 }
 mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, page);

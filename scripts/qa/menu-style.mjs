@@ -1,0 +1,55 @@
+// The menu style rules (docs/style-menus.md) measured on every real screen: one type family, no text under 11 px, contrast 4.5:1 against what is
+// really painted behind it, nothing cut, no button smaller to tap than it was before 2.2 (the title's rows, 33 px). Used by `npm run qa` (--only=menustyle) and by scripts/art/menus-preview.mjs.
+import { open, SCREENS, SIZES } from '../art/menus-stage.mjs';
+
+/** Long lists: these scroll under their pinned bottom row. */
+const SCROLLS = ['codex'];
+// ---- in the page: every piece of text on show, its size, colour and family, and what does not fit
+const read = (id) => {
+  const s = document.getElementById(id), out = [], w = document.createTreeWalker(s, NodeFilter.SHOW_TEXT), seen = (e) => e.checkVisibility({ visibilityProperty: true, opacityProperty: true });
+  const rot = document.body.classList.contains('rot'), box = (r) => ({ x: r.x, y: r.y, w: r.width, h: r.height });
+  const over = [...document.querySelectorAll(`.build-pop, #toast, #${id} > .menu.row:last-child`)].filter(seen).map((o) => ({ s: o, r: o.getBoundingClientRect() }));
+  while (w.nextNode()) {
+    const n = w.currentNode, e = n.parentElement; if (!n.data.trim() || !seen(e) || e.closest('.art-hits')) continue;
+    const c = getComputedStyle(e), r = document.createRange(); r.selectNodeContents(n); const b = r.getBoundingClientRect(); if (b.width < 2 || b.height < 2) continue;
+    if (over.some((o) => o.s !== e.closest('.build-pop, #toast, .menu.row') && b.right > o.r.left && b.left < o.r.right && b.bottom > o.r.top && b.top < o.r.bottom)) continue;   // under a tip or the pinned row
+    out.push({ t: n.data.trim().slice(0, 30), px: parseFloat(c.fontSize), col: c.webkitTextFillColor, fam: c.fontFamily, dis: !!e.closest(':disabled'), ...box(b), off: b.x < -1 || b.y < -1 || b.right > innerWidth + 1 || b.bottom > innerHeight + 1 });
+  }
+  const cut = [...s.querySelectorAll('.card, .door, .reno, #goStats > div, .rewards > *, button')].filter(seen).filter((c) => !c.closest('.art-hits') && [...c.children].some((e) => seen(e) && !e.matches('.stamp, .key, .kw, canvas') && ((q, p) => q.right > p.right + 1.5 || q.bottom > p.bottom + 1.5)(e.getBoundingClientRect(), c.getBoundingClientRect()))).map((c) => c.id || c.className || c.textContent.slice(0, 20));
+  // a thumb's area: the button's box plus its ::after, which some small ones carry
+  const tap = [...s.querySelectorAll('button')].filter(seen).map((b) => { const r = b.getBoundingClientRect(), a = getComputedStyle(b, '::after'), grow = a.content !== 'none' ? -(parseFloat(a.top) + parseFloat(a.bottom)) : 0; return { t: b.id || b.textContent.trim().slice(0, 20), h: (rot ? r.width : r.height) + grow }; });
+  const pics = [...s.querySelectorAll('.card .pic')].map((p) => p.offsetHeight);
+  return { out, cut, tap, pic: pics.length ? Math.min(...pics) : null, scroll: s.scrollHeight - s.clientHeight };
+};
+// ---- in the page: contrast of each text with the average of what is painted behind it
+const contrast = async ([src, list]) => {
+  const im = new Image(); im.src = src; await im.decode(); const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0);
+  const k = im.width / innerWidth, lin = (v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4), lum = (r, q, b) => 0.2126 * lin(r) + 0.7152 * lin(q) + 0.0722 * lin(b);
+  return list.map((t) => { const d = g.getImageData(t.x * k, t.y * k, Math.max(1, t.w * k), Math.max(1, t.h * k)).data; let n = 0, s = 0; for (let i = 0; i < d.length; i += 4) { s += lum(d[i], d[i + 1], d[i + 2]); n++; } const a = lum(...t.col.match(/[\d.]+/g).map(Number)), b = s / n; return { t: t.t, r: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) }; }).sort((x, y) => x.r - y.r);
+};
+/** Measure the screen `id` on page `p`. The page's text is hidden afterwards: take pictures first. */
+export async function audit(p, id) {
+  const T = await p.evaluate(read, id);
+  await p.addStyleTag({ content: `#${id} * { -webkit-text-fill-color: transparent !important; text-shadow: none !important; }` });
+  const low = await p.evaluate(contrast, [`data:image/png;base64,${(await p.screenshot()).toString('base64')}`, T.out.filter((t) => !t.off)]);
+  return { min: Math.min(99, ...T.out.map((t) => t.px)), families: [...new Set(T.out.map((t) => t.fam))], off: T.out.filter((t) => t.off).map((t) => t.t), cut: T.cut, scroll: T.scroll, pic: T.pic, low: low[0], under: low.filter((l) => l.r < 4.5).map((l) => `${l.t} ${l.r.toFixed(1)}`), tap: T.tap.sort((a, b) => a.h - b.h)[0] };
+}
+/** What breaks the rules, in words ([] = fine). */
+export const faults = (name, f) => [
+  f.min < 10.99 && `text of ${f.min.toFixed(1)} px`, f.families.length > 1 && `${f.families.length} type families: ${f.families.join(' / ')}`, f.under.length && `contrast: ${f.under.join(', ')}`,
+  !SCROLLS.includes(name) && f.scroll > 1 && `scrolls by ${f.scroll} px`, !SCROLLS.includes(name) && f.off.length && `off screen: ${f.off.join(', ')}`, f.cut.length && `cut: ${f.cut.join(', ')}`,
+  f.pic !== null && f.pic < 44 && `picture ${f.pic} px high`, f.tap && f.tap.h < 32.5 && `"${f.tap.t}" is ${f.tap.h.toFixed(0)} px to tap`,
+].filter(Boolean);
+/** Every screen at every size. `each(size, name, page, facts?)` sees the page before it is measured. */
+export async function auditAll({ sizes = Object.keys(SIZES), names = SCREENS, before = async () => {}, jobs = 4 } = {}) {
+  const S = await open(), list = sizes.flatMap((z) => names.map((n) => [z, n])), out = [];
+  try {
+    await Promise.all(Array.from({ length: jobs }, async () => {
+      for (let j; (j = list.shift());) {
+        const [size, name] = j, { p, id, ctx } = await S.page(size, name); await before(size, name, p);
+        const f = await audit(p, id); out.push({ size, name, f, bad: faults(name, f) }); await ctx.close();
+      }
+    }));
+  } finally { await S.close(); }
+  return { list: out, errors: S.errors };
+}

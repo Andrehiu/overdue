@@ -24,23 +24,33 @@ export const light = (hex, a = 0.5) => toHex(rgbOf(hex).map((v, i) => v + ([255,
 
 // ---------------------------------------------------------------- sprite cache
 const cache = new Map();
-export const cacheGet = (k) => cache.get(k);
-export const cacheSet = (k, v) => cache.set(k, v);
+export const cacheGet = (k) => cache.get(tag + k);
+export const cacheSet = (k, v) => cache.set(tag + k, v);
 /** Free every sprite whose key matches (a book's own art, on leaving it). */
 export const cacheDrop = (re) => { for (const k of cache.keys()) if (re.test(k)) cache.delete(k); };
+let dens = SS, tag = '';                 // what sprites are drawn at now, and the key prefix that keeps detailed copies apart
+/** Runs fn with sprites drawn at `d` px per unit (never fewer than SS), kept apart from the room's: a picture shown larger than in play stays sharp. */
+export function inDetail(d, fn) {
+  if (d <= SS) return fn();
+  dens = Math.min(16, Math.ceil(d)); tag = `hi${dens}|`;
+  try { return fn(); } finally { dens = SS; tag = ''; }
+}
+/** Frees the detailed copies (the menu that showed them has closed). */
+export const dropDetail = () => cacheDrop(/^hi\d+\|/);
 export function canvas(half) {
   const c = document.createElement('canvas');
-  c.width = c.height = Math.ceil(half * 2 * SS);
+  c.width = c.height = Math.ceil(half * 2 * dens);
   c.half = half;
   return c;
 }
 /** Render `draw(g)` centred at (0,0) into a cached offscreen canvas of side 2*half. */
-export function spr(key, half, draw) {
+export function spr(name, half, draw) {
+  const key = tag + name;
   let c = cache.get(key);
   if (!c) {
     c = canvas(half);
     const g = c.getContext('2d');
-    g.scale(SS, SS); g.translate(half, half);
+    g.scale(dens, dens); g.translate(half, half);
     g.lineJoin = 'round'; g.lineCap = 'round';
     draw(g);
     cache.set(key, c);
@@ -58,10 +68,10 @@ export const white = (c) => c._w || (c._w = tint(c, '#fff'));
 /** Silhouette grown by `grow` px in `color` (drawn 16 times around a ring, once, lazily). */
 export function outlineOf(c, color, grow = 2.5) {
   const half = c.half + grow + 1, o = canvas(half), g = o.getContext('2d');
-  const off = (half - c.half) * SS;
+  const off = (half - c.half) * dens;
   for (let i = 0; i < 16; i++) {
     const a = (i / 16) * TAU;
-    g.drawImage(c, off + Math.cos(a) * grow * SS, off + Math.sin(a) * grow * SS);
+    g.drawImage(c, off + Math.cos(a) * grow * dens, off + Math.sin(a) * grow * dens);
   }
   g.globalCompositeOperation = 'source-in'; g.fillStyle = color; g.fillRect(0, 0, o.width, o.height);
   return o;

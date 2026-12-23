@@ -1,5 +1,5 @@
 // The small slow loop on a perk card that changes the look: the new book at level 1, its hit at level 2, the librarian in costume at
-// level 3. A window across the card above the level dots, at least 44 px high. Runs only while the perk screen is open. A picture only.
+// level 3. It fills the card's picture window (.pic, sized by src/menus.css, at least 44 px high). Runs only while the perk screen is open. A picture only.
 import { game, settings } from './state.js';
 import { drawLookBook, drawLookHit, drawLookHitTop, drawLookCourierUnder, drawLookCourierOver, drawLookFloor } from './art/looks.js';
 import { drawLibrarian, drawLibrarianOver, costumeFit } from './art/librarians-2.js';
@@ -8,6 +8,8 @@ import { makeCourier, poseOf } from './courier-motion.js';
 import { newLibrarian } from './librarians.js';
 import { fitLibrarian } from './fit/librarians.js';
 import { cardLook } from './look-moments.js';
+import { inDetail, dropDetail } from './toon.js';
+import { unturned } from './art/looks-turned.js';
 
 const LOOP = 2000, H = 46;   // the art is drawn on a box H units tall, whatever size it is shown at
 // The pictures that reach above or below the window: build + level: [scale, shift down in art units]. Measured over a whole loop (every librarian at level 3).
@@ -25,12 +27,12 @@ export function startCardLoops() {
   requestAnimationFrame(tick);
 }
 function tick(now) {
-  if (game.state !== 'upgrade') { running = false; return; }
+  if (game.state !== 'upgrade') { running = false; dropDetail(); return; }
   requestAnimationFrame(tick);
   const t0 = performance.now();
   let n = 0;
   for (const card of document.querySelectorAll('#cards .card[data-perk]')) {
-    const look = cardLook(card.dataset.perk, game.owned);
+    const look = card.querySelector('.pic') && cardLook(card.dataset.perk, game.owned);
     if (!look) continue;
     const c = place(card);
     n++;
@@ -42,25 +44,26 @@ function tick(now) {
   cardCost.cards = n; cardCost.frames++; cardCost.ms += ms; cardCost.max = Math.max(cardCost.max, ms);
 }
 
-/** The card's picture: its own row above the level dots, as wide as the card (src/game.css sizes it). The icon stays where it is. */
+/** The canvas in the card's picture window, as sharp as the screen. */
 function place(card) {
   let c = card.querySelector('canvas');
   if (!c) {
     c = document.createElement('canvas');
     c.className = 'look-loop'; c.setAttribute('aria-hidden', 'true');
-    card.insertBefore(c, card.querySelector('.lvl'));
+    card.querySelector('.pic').replaceChildren(c);
   }
   const w = c.offsetWidth, h = c.offsetHeight, key = `${w} ${h}`;
   if (c.dataset.at !== key) {
-    const k = Math.min(2, window.devicePixelRatio || 1);
+    const k = Math.min(3, window.devicePixelRatio || 1);
     c.dataset.at = key; delete c.dataset.still;
     c.width = w * k; c.height = h * k;
   }
   return c;
 }
 
-/** One still of the loop at k (0..1). */
-export function drawLoop(ctx, px, W, { build, level }, k, motion) {
+/** One still of the loop at k (0..1). The parts are drawn at the size shown, never enlarged from the room's small copies. */
+export function drawLoop(ctx, px, W, look, k, motion) { inDetail(px, () => unturned(() => loopArt(ctx, px, W, look, k, motion))); }
+function loopArt(ctx, px, W, { build, level }, k, motion) {
   const t = (k * LOOP) / 1000;
   ctx.setTransform(px, 0, 0, px, 0, 0);
   ctx.clearRect(0, 0, W, H);

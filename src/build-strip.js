@@ -2,12 +2,13 @@
 import { UPGRADES, byId, masterworkFor, combosInReach, pips, buildChips } from './upgrades.js';
 import { $, game, stage, contentRect } from './state.js';
 import { sim } from './sim.js';
+import { iconEl, setText, upgradeIcon } from './icons.js';
 
 export const freeFresh = new Set();   // chips to pulse the next time the build strip is drawn
 
 /**
  * "Your build": one chip per owned upgrade (icon + short name + pips). `offered` = the cards on screen, so chips
- * that pair with one of them glow and show 🔗. Tapping a chip opens a details popover (never picks a card).
+ * that pair with one of them glow and show +. Tapping a chip opens a details popover (never picks a card).
  */
 export function renderBuild(el, offered = []) {
   closeBuildPop();
@@ -24,12 +25,12 @@ export function renderBuild(el, offered = []) {
     item.dataset.id = c.id;
     item.title = c.name;
     item.setAttribute('aria-label', `${c.name}, tap for details`);
-    const ic = document.createElement('span'); ic.className = 'bi-icon'; ic.textContent = c.icon;
+    const ic = iconEl(byId(c.id), 'bi-icon');
     const nm = document.createElement('span'); nm.className = 'bi-name'; nm.textContent = c.short;
     const sub = document.createElement('small');
     sub.textContent = c.kind === 'perk' ? pips(c.lvl, c.max) : c.kind === 'cursed' ? 'cursed' : c.kind === 'combo' ? 'combo' : 'master';
     item.append(ic, nm, sub);
-    if (c.linked) { const l = document.createElement('span'); l.className = 'bi-link'; l.textContent = '🔗'; l.setAttribute('aria-hidden', 'true'); item.appendChild(l); }
+    if (c.linked) { const l = document.createElement('span'); l.className = 'bi-link'; l.textContent = '+'; l.setAttribute('aria-hidden', 'true'); item.appendChild(l); }
     item.addEventListener('click', (e) => {
       e.stopPropagation();
       if (game.state === 'upgrade' && !sim.cardsArmed()) return;
@@ -50,7 +51,7 @@ function openBuildPop(item, c) {
   closeBuildPop();
   const u = byId(c.id), p = pop.el;
   p.textContent = '';
-  const add = (tag, cls, text) => { const n = document.createElement(tag); n.className = cls; n.textContent = text; p.appendChild(n); return n; };
+  const add = (tag, cls, text) => { const n = document.createElement(tag); n.className = cls; setText(n, text); p.appendChild(n); return n; };
   add('strong', 'bp-title', `${u.icon} ${u.name}`);
   add('span', 'bp-desc', u.desc);
   if (u.kind === 'perk') {
@@ -97,10 +98,10 @@ export function renderReach(el) {
   const h = document.createElement('p'); h.className = 'reach-label'; h.textContent = 'Combos in reach'; el.appendChild(h);
   for (const { combo, have, need } of rows.slice(0, REACH_MAX)) {   // closest first; with 12 perks every perk is in a combo, so an unbounded list would push the pause screen off a phone
     const li = document.createElement('div'); li.className = 'reach-row';
-    const name = document.createElement('strong'); name.textContent = `${combo.icon} ${combo.name}`;
+    const name = document.createElement('strong'); name.innerHTML = upgradeIcon(combo, 'm-ico'); name.append(` ${combo.name}`);
     const recipe = document.createElement('span');
     recipe.append(...[...have.map((u) => ['have', `${u.icon} ${u.name} ✓`]), ...need.map((u) => ['need', `${u.icon} ${u.name}`])]
-      .flatMap(([cls, t], i) => { const s = document.createElement('span'); s.className = cls; s.textContent = t; return i ? [' + ', s] : [s]; }));
+      .flatMap(([cls, t], i) => { const s = document.createElement('span'); s.className = cls; setText(s, t); return i ? [' + ', s] : [s]; }));
     li.append(name, recipe);
     el.appendChild(li);
   }

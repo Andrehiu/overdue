@@ -23,7 +23,7 @@ const TASKS = [
   ['Boss behaviour', '`src/bosses.js` `addBoss()`, `bossAI()` (tiers come from `difficulty().bossTier`)'],
   ['A book\'s mechanic', '`src/mechanics.js` (the hooks) · example: `src/mechanic-tide.js`; a wing picks it with `mechanic:`'],
   ['Player feel (move, dash, fire)', '`main.js` `updatePlayer()`, `fire()`, `spawnBook()`'],
-  ['A menu / screen', '`index.html` `<section id=…>` + `src/screens.js` `SCREENS`, the `data-act` click handler, `render*()` for that screen · CSS in `src/game.css` (scope tokens to the component)'],
+  ['A menu / screen', '`index.html` `<section id=…>` + `src/screens.js` `SCREENS`, the `data-act` click handler, `render*()` for that screen · CSS in `src/menus.css` (scope tokens to the component)'],
   ['HUD, drawing, lighting', '`src/render.js` `drawHUD()`, `render()`, `buildBackground()`, `renderLights()`'],
   ['Shared state (world, canvas, saves)', '`src/state.js`: read it from anywhere; to reassign a `let`, use its `setXxx()`; screens call game code through `hooks`'],
   ['Saved data', '`src/state.js` / `src/screens.js` keys `overdue.*.v1` · progression in `src/meta.js` `normalizeProgress()` (never reshape without a migration)'],

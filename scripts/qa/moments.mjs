@@ -54,9 +54,9 @@ export async function captureMoments(browser, device, url, dir, name) {
         await page.waitForFunction(() => [...document.querySelectorAll('#cards .card')].slice(0, 3).every((c) => { const q = c.querySelector('canvas'); return q && q.getContext('2d').getImageData(0, 0, q.width, q.height).data.some((v, k) => k % 4 === 3 && v > 0); }), null, { timeout: LOOP }).catch(() => {});   // not drawn: read() says so
         const read = () => page.evaluate(() => [...document.querySelectorAll('#cards .card')].slice(0, 3).map((c) => {
           const q = c.querySelector('canvas'), box = q?.getBoundingClientRect(), card = c.getBoundingClientRect();
-          // the picture: at least 44 px high, across the card, inside it, over no text, and the icon still shown
-          const text = [...c.querySelectorAll('.icon, strong, .kw, .why, .gain, .hint, .lvl')].filter((e) => e.offsetHeight && e.textContent).map((e) => e.getBoundingClientRect());
-          const wide = !!box && box.height >= 43.5 && box.width >= card.width * 0.85 && getComputedStyle(c.querySelector('.icon')).visibility === 'visible';
+          // the picture: at least 44 px high, across the card, inside it, over no text but the tag that sits on its corner
+          const text = [...c.querySelectorAll('strong, .why, .gain, .hint, .lvl')].filter((e) => e.offsetHeight && e.textContent).map((e) => e.getBoundingClientRect());
+          const wide = !!box && box.height >= 43.5 && box.width >= card.width * 0.85;
           const clear = wide && box.bottom <= card.bottom && text.every((t) => box.bottom <= t.top + 1 || box.top >= t.bottom - 1);
           return { perk: c.dataset.perk, drawn: !!q && q.getContext('2d').getImageData(0, 0, q.width, q.height).data.some((v, k) => k % 4 === 3 && v > 0), clear, wide, tall: Math.round(box?.height || 0), fits: card.right <= innerWidth && card.bottom <= innerHeight, pic: q?.toDataURL() };
         }));
