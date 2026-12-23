@@ -6,16 +6,16 @@
 export const TUNE = {
   back: { mult: 0.9, speed: 1.25, life: 1.6, pierce: 1 },                    // books on their way back: damage, speed, longest way (s), extra enemies hit
   pile: { life: 3.5, r: 20, max: 6, near: 34, burst: 2 },                    // a pile of books that stops pages
-  turn: { secs: 0.9, again: 5, pierce: 1 }  ,                                // a turned monster, and how soon it can be turned again
+  turn: { secs: 0.9, again: 5, pierce: 1 },                                  // a turned monster, and how soon it can be turned again
   bird: { share: 0.8, speed: 380, turn: 7, again: 0.45, scale: 2.7, r: 17 },
   volume: { mult: 1.15, scale: 2.3, r: 15, pierce: 1, saga: 1.2 },           // saga: what the first Masterwork's fan is worth per throw, in books
   fling: { mult: 5, pierce: 3, away: 0.8, scale: 1.4, orbit: 3 },
-  pool: { r: 32, life: 1.3, max: 4, near: 22, tick: 0.3, ink: 0.35 }  ,
+  pool: { r: 32, life: 1.3, max: 4, near: 22, tick: 0.3, ink: 0.35 },  
   bolt: { zaps: 8, mult: 1.9, r: 70, side: 0.5 },
   paper: { life: 3.5, max: 2, speed: 190, hit: 0.35, again: 0.45, r: 11 },
-  guard: { range: 170, reach: 74, again: 0.85, back: 3 },                     // reach: how close a page must be; back: a batted page's damage
+  guard: { range: 170, reach: 62, again: 1.5, back: 2 },                     // reach: how close a page must be; back: a batted page's damage
   sure: { every: 5, mult: 2 },
-  word: { r: 170, mult: 7 },
+  word: { r: 160, mult: 5 },
 };
 
 const second = (perk, id, icon, short, name, fx, desc, apply) => ({ kind: 'master', second: true, max: 1, weight: 0, requires: [perk], id, icon, short, name, fx, desc, apply: (s) => { s.second = true; apply(s); } });
