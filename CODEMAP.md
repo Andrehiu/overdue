@@ -131,7 +131,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/upgrades.js` | 404 | Perks offered between waves. Pure data + a seeded roller (no DOM), so it is unit-tested. |
 | `src/util.js` | 132 | Small, dependency-free helpers shared by the game and its unit tests. |
 | `src/version.js` | 22 | Which build of the game is running. The build script injects the real values |
-| `src/vines.js` | 326 | Vines (book 5, The Overgrown Conservatory): they grow from walls and shelves and close paths; anything you throw cuts them. |
+| `src/vines.js` | 329 | Vines (book 5, The Overgrown Conservatory): they grow from walls and shelves and close paths; anything you throw cuts them. |
 | `src/water-enemies.js` | 166 | Act II water enemies (v1.16.0 part B): Ink Eel and Paper Boat. Pure rules (no DOM), unit-tested in test/water-enemies.test.js. |
 | `src/waves.js` | 79 | Budget-based wave composer. Pure + seeded => every run with the same seed plays the same waves. |
 | `src/western-enemies.js` | 218 | The Western (book 4): four monsters and the boss's three attacks. Pure rules (no DOM), unit-tested in test/western-enemies.test.js. |
@@ -667,7 +667,7 @@ versionLabel:7 · fetchLatestBuild:14
 
 ## src/vines.js
 
-VINES:18 · VINE_STATES:39 · DIRS:41 · noiseTier:43 · growthRate:44 · newVines:50 · mainArea:73 · flood:85 · canBlock:106 · gap:116 · mayGrow:122 · centre:133 · at:134 · hitsNeeded:137 · sprout:143 · setBlocked:148 · pickCell:156 · newStrand:167 · spread:183 · step:199 · remove:258 · under:266 · cut:281 · forget:301 · crush:304 · vineCells:312 · blockedRects:320 · blockedShare:325
+VINES:18 · VINE_STATES:39 · DIRS:41 · noiseTier:43 · growthRate:44 · byTier:47 · newVines:53 · mainArea:76 · flood:88 · canBlock:109 · gap:119 · mayGrow:125 · centre:136 · at:137 · hitsNeeded:140 · sprout:146 · setBlocked:151 · pickCell:159 · newStrand:170 · spread:186 · step:202 · remove:261 · under:269 · cut:284 · forget:304 · crush:307 · vineCells:315 · blockedRects:323 · blockedShare:328
 
 ## src/water-enemies.js
 

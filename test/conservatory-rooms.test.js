@@ -31,7 +31,7 @@ test('never sealed: 225 Conservatory rooms at Riot, with each chapter\'s own vin
       if (n % 100) continue;
       const dist = reach(v.blocked), lost = want.filter((i) => !v.blocked[i] && !Number.isFinite(dist[i]));
       assert.deepEqual(lost, [], `wing ${wing} room ${room} seed ${seed} step ${n}`);
-      assert.ok(V.blockedShare(v) <= v.cfg.maxBlocked + 1e-9);
+      assert.ok(V.blockedShare(v) <= Math.max(...[v.cfg.maxBlocked].flat()) + 1e-9);
     }
     rooms++; most = Math.max(most, V.blockedShare(v)); share += V.blockedShare(v);
   }
