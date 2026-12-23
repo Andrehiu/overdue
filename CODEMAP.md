@@ -83,7 +83,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/hazards.js` | 15 | Enemy pages: the one way anything shoots at the player. Moved out of main.js unchanged. |
 | `src/heart-art.js` | 22 | One HUD heart (gold hearts: one row of five, extra max health adds a colour). Drawing only; which heart is which: heartsView() in courier.js. |
 | `src/horror-enemies.js` | 122 | The Horror's three small monsters (book 3): Squeaker, Long Arm and Whisperer. Their noise is what calls The Quiet One. |
-| `src/ink.js` | 385 | The drawn floor (book 7, The Unwritten): the room is blank paper that draws itself around the player, and noise erases it again. |
+| `src/ink.js` | 386 | The drawn floor (book 7, The Unwritten): the room is blank paper that draws itself around the player, and noise erases it again. |
 | `src/inkmaw.js` | 212 | Old Inkmaw, rules only: the boss of chapter 5 of The Sunken Stacks, a giant eel. Higher water makes him bolder; when the water drops he is |
 | `src/kits.js` | 88 | The Book Bag (v1.18.0): permanent kits bought with fines, packed before a run. Pure module (no DOM), unit-tested. |
 | `src/librarian-live.js` | 328 | The playable librarians in the game: who works tonight, their rules each step, what their events do and how they are drawn. |
@@ -161,6 +161,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/art-sunken.test.js` | 116 | The Sunken Stacks art (src/art/sunken.js): every draw function runs for every state on a stub canvas, colours keep to their side, and the per-frame cost stays small. |
 | `test/art-unwritten.test.js` | 162 | The Unwritten art (src/art/unwritten.js): every draw function runs for every state on a stub canvas, the floor repaints only what changed, colours keep to their side, and the per-frame cost stays small. |
 | `test/art-western.test.js` | 146 | The Western art (src/art/western.js): every draw function runs for every state on a stub canvas, colours keep to the enemy hues, and the per-frame cost stays small. |
+| `test/authors-2.test.js` | 164 | The green, clock and draft rogue authors (2.1): fair warning, a dodge from everywhere in every room shape, clean ends. |
 | `test/autoaim.test.js` | 46 |  |
 | `test/backup.test.js` | 63 | Save backup code (v1.13.1): pure encode / decode / validate rules, no DOM. |
 | `test/balance.test.js` | 168 | Balance bot (v1.7.1 tooling): pure helpers only, no browser. See scripts/balance-lib.mjs. |
@@ -461,7 +462,7 @@ SQUEAKER:9 · LONG_ARM:10 · WHISPERER:11 · to:14 · progress:18 · base:19 · 
 
 ## src/ink.js
 
-INK:30 · INK_STATES:58 · DIRS:60 · byNoise:62 · newInk:77 · setState:100 · cellCentre:111 · cellAt:112 · gap:115 · within:121 · bodies:132 · onBody:134 · held:136 · flood:145 · worstMask:166 · mainArea:172 · canErase:185 · startPatch:195 · restore:204 · pickPatch:212 · erase:230 · shush:256 · relink:270 · flush:293 · step:300 · isSolidAt:364 · isBlockedAt:366 · isClearAt:369 · isHoleAt:371 · cellState:374 · wallRects:377 · goneShare:384
+INK:30 · INK_STATES:58 · DIRS:60 · byNoise:62 · newInk:77 · setState:100 · cellCentre:111 · cellAt:112 · gap:115 · within:121 · bodies:132 · onBody:134 · held:136 · flood:145 · worstMask:166 · mainArea:172 · canErase:185 · startPatch:195 · restore:204 · pickPatch:212 · erase:230 · shush:257 · relink:271 · flush:294 · step:301 · isSolidAt:365 · isBlockedAt:367 · isClearAt:370 · isHoleAt:372 · cellState:375 · wallRects:378 · goneShare:385
 
 ## src/inkmaw.js
 
@@ -921,6 +922,16 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 - 126: far from any lamp the eyes, the duel hand, the warnings and the ring keep the margin
 - 131: floor, shelves, lamps, dust and the player\
 - 136: the duel fits: ring, button and close-up stay on the screen and apart, at both phone sizes
+
+## test/authors-2.test.js
+
+- 47: green: warned at least 0.6 s, then one hit for standing still
+- 57: green: walking off works from every spot of every small room
+- 70: green: a throw across a side vine stuns for 1.5 s; one along a vine or at its root does not
+- 87: clock: the track is drawn 0.9 s before it rides, pages at each quarter, never 18 in a ring
+- 102: clock: from every spot you can get off the track before the book comes
+- 127: draft: warned by the ink, never takes the floor under you, the ring is drawn back
+- 152: all three end cleanly when cancelled (death, phase change, leaving the room)
 
 ## test/autoaim.test.js
 
