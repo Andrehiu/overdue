@@ -173,18 +173,26 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/art/monster-dress.js` | 256 | The common monsters in their book's clothes (books 2 to 7). The monsters themselves are in src/enemy-art.js; this file only adds pieces to them. |
 | `src/art/night-editor.js` | 338 | The Night Editor (art for v2.0.0): the boss of The Night Shift, a huge owl editor who sleeps at the desk. Drawing only, no game rules. |
 | `src/art/shelf.js` | 639 | The bookshelf (art for v2.0.0): the story menu, the open book, torn pages and the "Overdue 2.0" notice. Drawing and layout only, no game rules. |
+| `src/art/specials-clock.js` | 40 | "Stop the clock" (The Clockwork Archive): three great floor gears, each with a brake lever that rides round on it. |
+| `src/art/specials-common.js` | 46 | Shared by the special rooms' pictures (src/art/specials-<book>.js). Each exports one function, called from its room's draw(s, ctx, env): |
+| `src/art/specials-draft.js` | 41 | "Finish the sentence" (The Unwritten): letters pencilled on scraps of paper, and a pen that writes the floor from one to the next. |
+| `src/art/specials-green.js` | 48 | "Prune the heart" (The Overgrown Conservatory): one big beating root, its vines creeping over the floor, and three buds to cut off. |
+| `src/art/specials-horror.js` | 73 | "Don't wake it" (The Horror): fat candles, floorboards that look as if they squeak, and something large asleep against the far wall. |
+| `src/art/specials-night.js` | 46 | "Closing time" (The Night Shift): four returned books on the floor, each with its own colour, and the gap in that colour waiting in the shelf. |
+| `src/art/specials-sunken.js` | 47 | "Bail out" (The Sunken Stacks): three big bronze valve wheels on leaking pipes, and the water climbing up the room. |
+| `src/art/specials-western.js` | 69 | "The train robbery" (The Western): a steam train that takes the whole room a minute to pass. Engine, tender, two freight cars and the mail car. |
 | `src/art/sunken.js` | 769 | The Sunken Stacks (book 2) art: Old Inkmaw, the tide and its gauge, and the coin, eel and boat in the toon look. |
 | `src/art/unwritten.js` | 858 | The Unwritten (book 7, the last) art: The Ghostwriter, Typos, Red Pen, Blot, First Draft, the floor that draws itself, theme, cover, spine, chapters. |
 | `src/art/western.js` | 897 | The Western (book 4) art: The Fastest Pen, the Gunslinger, Tumblepage, Rattlespine, Dust Jacket, Paper Vulture, the bell, the duel, theme, cover, spine, chapters. |
-| `src/specials/clockwork.js` | 80 | The Clockwork Archive's special room, "Stop the clock": three turning gears carry you; ride each to its brake before the hour strikes. Pure. |
-| `src/specials/conservatory.js` | 74 | The Overgrown Conservatory's special room, "Prune the heart": cut three buds of one big root while its vines grow across the floor. Pure. |
-| `src/specials/horror.js` | 74 | The Horror's special room, "Don't wake it": cross the dark room by three candles. No throwing; every loud thing wakes something. Pure. |
+| `src/specials/clockwork.js` | 69 | The Clockwork Archive's special room, "Stop the clock": three turning gears carry you; ride each to its brake before the hour strikes. Pure. |
+| `src/specials/conservatory.js` | 63 | The Overgrown Conservatory's special room, "Prune the heart": cut three buds of one big root while its vines grow across the floor. Pure. |
+| `src/specials/horror.js` | 54 | The Horror's special room, "Don't wake it": cross the dark room by three candles. No throwing; every loud thing wakes something. Pure. |
 | `src/specials/index.js` | 11 | The special rooms, one pure module per book (the contract is at the top of src/special-rooms.js). A new room is one import here. |
-| `src/specials/nightshift.js` | 71 | The Night Shift's special room, "Closing time": pick up four returned books and walk each to its glowing gap on the shelves. Pure. |
+| `src/specials/nightshift.js` | 66 | The Night Shift's special room, "Closing time": pick up four returned books and walk each to its glowing gap on the shelves. Pure. |
 | `src/specials/place.js` | 63 | Shared by the special rooms (src/specials/*.js): what a room sees of its arena, where spots may go and a walk round shelves. Pure. |
-| `src/specials/sunken.js` | 57 | The Sunken Stacks' special room, "Bail out": hold three valves for 3 s each while the water rises. Pure. |
-| `src/specials/unwritten.js` | 84 | The Unwritten's special room, "Finish the sentence": walk over the letters in order. The floor is written from one letter to the next, |
-| `src/specials/western.js` | 65 | The Western's special room, "The train robbery": a train rolls across the upper middle of the room, clear of thumbs and buttons; break three couplings before one gets away. Pure. |
+| `src/specials/sunken.js` | 49 | The Sunken Stacks' special room, "Bail out": hold three valves for 3 s each while the water rises. Pure. |
+| `src/specials/unwritten.js` | 73 | The Unwritten's special room, "Finish the sentence": walk over the letters in order. The floor is written from one letter to the next, |
+| `src/specials/western.js` | 54 | The Western's special room, "The train robbery": a train rolls across the upper middle of the room, clear of thumbs and buttons; break three couplings before one gets away. Pure. |
 | `src/authors/author-clock.js` | 61 | The Clockwork author: the key winds up, then it rides one lap round the room the way the gears turn, leaving pages at each |
 | `src/authors/author-draft.js` | 41 | The Unwritten's author: rubs out the floor in a ring round itself (src/ink.js rules: warned, never from under you, never sealing |
 | `src/authors/author-green.js` | 66 | The Conservatory's author: roots itself and three vine lines grow to where you stand, then snap. Walk off them, or put a book |
@@ -205,6 +213,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/art-looks-combo.test.js` | 92 | Combo looks (src/art/looks-combo.js, called through looks.js): who leads, the second perk's accent, and every draw function on a stub canvas. |
 | `test/art-looks.test.js` | 109 | Build looks (src/art/looks.js): which build leads, and every draw function at every level on a stub canvas (no DOM). |
 | `test/art-monster-dress.test.js` | 48 | The common monsters' clothes (src/art/monster-dress.js, wearDress in enemy-art.js): who wears what, the colours, the cost and the memory. Drawn on a stub canvas. |
+| `test/art-specials.test.js` | 38 | The special rooms' pictures (src/art/specials-*.js): each room is played through by its own bot and drawn all the way. |
 | `test/art-sunken.test.js` | 116 | The Sunken Stacks art (src/art/sunken.js): every draw function runs for every state on a stub canvas, colours keep to their side, and the per-frame cost stays small. |
 | `test/art-unwritten.test.js` | 162 | The Unwritten art (src/art/unwritten.js): every draw function runs for every state on a stub canvas, the floor repaints only what changed, colours keep to their side, and the per-frame cost stays small. |
 | `test/art-western.test.js` | 161 | The Western art (src/art/western.js): every draw function runs for every state on a stub canvas, colours keep to the enemy hues, and the per-frame cost stays small. |
@@ -915,6 +924,38 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 
 - **Teal, cream and gold only: a big pale page standing in a teal halo. Coins are small gold discs and enemy pages small red squares, so size, shape and colour all differ.** (541–639): pageArt:544 · pagePic:550 · pageOnly:551 · drawTornPage:552 · lostPanel:558 · drawLostFound:571 · drawLostCard:578 · layoutNotice:581 · noticeHits:588 · noticeIcon:589 · drawNoticeIcon:595 · noticeScene:596 · drawNotice:611 · mountHits:625 · warmShelf:638
 
+## src/art/specials-clock.js
+
+gear:6 · arc:16 · chevron:17 · plate:19 · lever:20 · spark:21 · drawClock:23
+
+## src/art/specials-common.js
+
+L:10 · clamp01:12 · back:13 · rnd:14 · enter:18 · seen:20 · memo:21 · since:23 · rising:26 · aroundShelves:29 · at:35 · show:37 · halo:39 · slab:41 · rect:45
+
+## src/art/specials-draft.js
+
+scrap:7 · ink:14 · pen:15 · drawSentence:17
+
+## src/art/specials-green.js
+
+heart:5 · roots:6 · bulb:7 · leaf:12 · patch:14 · bud:19 · stump:25 · petal:26 · stem:29 · drawHeart:33
+
+## src/art/specials-horror.js
+
+candle:5 · flame:11 · board:13 · creak:20 · hill:24 · body:25 · lidShut:32 · zed:33 · bed:35 · eye:41 · sleeper:47 · drawCandles:58
+
+## src/art/specials-night.js
+
+book:6 · spine:12 · gap:14 · spark:18 · drawClosing:20
+
+## src/art/specials-sunken.js
+
+pipe:6 · wheel:11 · sheet:19 · wave:21 · drawBail:23
+
+## src/art/specials-western.js
+
+wheel:5 · crate:6 · frame:7 · engine:9 · wagon:22 · track:37 · smoke:38 · beam:39 · hook:41 · pin:42 · bolt:43 · drawTrain:45
+
 ## src/art/sunken.js
 
 - **Old Inkmaw: a giant old eel of ink and drowned books** (100–443): plate:105 · body:115 · bez:128 · NECK:131 · atWater:133 · neck:134 · coil:135 · fan:137 · tailUp:143 · tailFlat:149 · EYES:152 · FACE:154 · nib:155 · rag:158 · eyeBall:161 · eyes:168 · brows:169 · HEADBOX:170 · head:171 · glow:200 · collar:203 · splash:209 · steam:213 · star:217 · blot:219 · blotRim:225 · IP:229 · pose:240 · coilsOf:254 · tailOf:258 · headFrame:259 · pupils:260 · lungeLag:266 · cut:268 · trail:270 · taper:277 · lurkBook:281 · drawUnder:282 · underTell:290 · reach:301 · stuckBody:312 · stuckLift:314 · wreck:315 · drawDown:320 · drawInkmaw:328 · spare:377 · fanPath:379 · fillShape:382 · chev:386 · bang:387 · roarArcs:388 · drawInkmawTell:389 · overDark:395 · drop:430 · drawInkPool:431 · drawInkPoolTell:437 · drawInkGlob:438
@@ -944,11 +985,11 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 
 ## src/specials/clockwork.js
 
-TIERS:8 · next:13 · brakeAt:14 · open:16
+TIERS:9 · next:14 · brakeAt:15 · open:17
 
 ## src/specials/conservatory.js
 
-TIERS:6 · next:11 · budAt:12 · patches:14 · tangled:24
+TIERS:7 · next:12 · budAt:13 · patches:15 · tangled:25
 
 ## src/specials/horror.js
 
@@ -960,7 +1001,7 @@ SPECIALS:10
 
 ## src/specials/nightshift.js
 
-TIERS:5 · gapIn:9 · nearest:16 · target:17
+TIERS:6 · gapIn:10 · nearest:17 · target:18
 
 ## src/specials/place.js
 
@@ -1143,6 +1184,11 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 - 17: no piece is the gold of an elite or the teal of the player
 - 24: a dressed monster costs the same pictures a frame as a plain one, normal, elite and in the dark, and nothing is built after the door
 - 42: one set in memory at a time, given back on leaving; the same chapter keeps it
+
+## test/art-specials.test.js
+
+- 30: only the room you are in keeps its sprites
+- 34: no red and no gold: those mean danger and elite
 
 ## test/art-sunken.test.js
 

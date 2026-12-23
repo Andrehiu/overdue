@@ -1,4 +1,5 @@
 // The Night Shift's special room, "Closing time": pick up four returned books and walk each to its glowing gap on the shelves. Pure.
+import { drawClosing } from '../art/specials-night.js';
 import { dist, freeCells, pickSpot, route } from './place.js';
 
 // carry: walking speed with a book in your arms.
@@ -45,13 +46,7 @@ export default {
     return ev;
   },
   playerSpeed: (s) => (s.carry ? TIERS[s.tier].carry : 1),
-  draw(s, ctx, { lit, spots }) {
-    for (const p of spots) {
-      const x = p.x - p.w / 2, y = p.y - p.h / 2;
-      if (!lit) { ctx.fillStyle = p.kind === 'book' ? '#8fb8ff' : '#2b4a63'; ctx.fillRect(x, y, p.w, p.h); }
-      else if (p.kind === 'book') { ctx.beginPath(); ctx.moveTo(x + 4, y); ctx.lineTo(x + 4, y + p.h); ctx.moveTo(p.x - 1, p.y - 4); ctx.lineTo(x + p.w - 3, p.y - 4); ctx.stroke(); }
-    }
-  },
+  draw: drawClosing,
   goal(s) {
     const n = s.books.filter((b) => b.placed).length, to = n < 4 ? target(s) : s.at;
     return { n, of: 4, left: Math.max(0, s.limit - s.t), x: to.x, y: to.y };

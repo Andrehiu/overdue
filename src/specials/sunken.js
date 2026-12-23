@@ -1,6 +1,6 @@
 // The Sunken Stacks' special room, "Bail out": hold three valves for 3 s each while the water rises. Pure.
+import { drawBail } from '../art/specials-sunken.js';
 import { dist, pickSpot, route } from './place.js';
-import { TAU } from '../util.js';
 
 // limit: seconds for the water to reach the top (each closed valve pushes it back). decay: how fast a valve springs open again.
 const TIERS = { 1: { limit: 60, decay: 0.3, back: 0.08 }, 2: { limit: 54, decay: 0.8, back: 0.06 } };
@@ -35,15 +35,7 @@ export default {
     return ev;
   },
   playerSpeed: (s, x, y) => (y > waterTop(s) ? WADE : SLICK),
-  draw(s, ctx, { lit, spots }) {
-    for (const p of spots) {
-      if (p.kind === 'water') {
-        if (!lit) { ctx.fillStyle = 'rgba(60,130,215,0.55)'; ctx.fillRect(p.x - p.w / 2, p.y - p.h / 2, p.w, p.h); }
-        else { ctx.fillStyle = '#4f8fe0'; ctx.fillRect(p.x - p.w / 2, p.y - p.h / 2, p.w, 4); }
-      } else if (!lit) { ctx.fillStyle = '#35566a'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, TAU); ctx.fill(); }
-      else { ctx.beginPath(); for (let i = 0; i < 3; i++) { const a = (i / 3) * Math.PI, c = Math.cos(a) * p.r, v = Math.sin(a) * p.r; ctx.moveTo(p.x - c, p.y - v); ctx.lineTo(p.x + c, p.y + v); } ctx.stroke(); }
-    }
-  },
+  draw: drawBail,
   goal(s) { const to = target(s); return { n: 3 - open(s).length, of: 3, left: Math.max(0, (1 - s.level) * s.limit), x: to.x, y: to.y }; },
   spots(s) {
     const top = waterTop(s), next = target(s);

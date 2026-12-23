@@ -1,5 +1,6 @@
 // The Clockwork Archive's special room, "Stop the clock": three turning gears carry you; ride each to its brake before the hour strikes. Pure.
 // A brake can only be pulled while it comes over the top of its gear (the marked arc). A stopped gear stays still.
+import { drawClock } from '../art/specials-clock.js';
 import { CELL } from '../arena.js';
 import { TAU } from '../util.js';
 import { route } from './place.js';
@@ -56,19 +57,7 @@ export default {
       ...s.gears.map((g) => ({ shape: 'circle', kind: 'brake', ...brakeAt(g), r: 13, k: g.k, reach: REACH, state: g.k >= 1 ? 'done' : g === n && open(g) ? 'next' : 'idle' })),
     ];
   },
-  draw(s, ctx, { lit, spots }) {
-    const n = next(s);
-    for (const p of spots) {
-      if (p.kind === 'gear') {
-        if (!lit) { ctx.fillStyle = 'rgba(120,130,160,0.38)'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, TAU); ctx.fill(); continue; }
-        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, TAU); ctx.stroke();
-        for (let i = 0; i < 12; i++) { const a = p.a + (i / 12) * TAU; ctx.beginPath(); ctx.moveTo(p.x + Math.cos(a) * (p.r - 9), p.y + Math.sin(a) * (p.r - 9)); ctx.lineTo(p.x + Math.cos(a) * (p.r + 5), p.y + Math.sin(a) * (p.r + 5)); ctx.stroke(); }
-        ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + Math.cos(p.a) * p.r * RIM, p.y + Math.sin(p.a) * p.r * RIM); ctx.stroke();
-        if (n && p.x === n.x) { ctx.save(); ctx.lineWidth = 7; ctx.strokeStyle = '#9be7dc'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * RIM, Math.PI, TAU); ctx.stroke(); ctx.restore(); }   // the arc where the brake works
-      } else if (!lit) { ctx.fillStyle = '#59708a'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, TAU); ctx.fill(); }
-      else { ctx.beginPath(); ctx.moveTo(p.x - 7, p.y - 7); ctx.lineTo(p.x + 7, p.y + 7); ctx.moveTo(p.x + 7, p.y - 7); ctx.lineTo(p.x - 7, p.y + 7); ctx.stroke(); }
-    }
-  },
+  draw: drawClock,
   bot(s, c) {
     const g = next(s);
     if (!g) return s.f.spawn;

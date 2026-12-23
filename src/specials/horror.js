@@ -1,6 +1,6 @@
 // The Horror's special room, "Don't wake it": cross the dark room by three candles. No throwing; every loud thing wakes something. Pure.
+import { drawCandles } from '../art/specials-horror.js';
 import { dist, pickSpot, route } from './place.js';
-import { TAU } from '../util.js';
 
 // wakes: this many and it is over. boards: creaking floorboards.
 const TIERS = { 1: { limit: 72, hold: 2, wakes: 5, boards: 8 }, 2: { limit: 68, hold: 2.5, wakes: 4, boards: 13 } };
@@ -40,27 +40,7 @@ export default {
     return ev;
   },
   playerSpeed: () => TIPTOE,
-  // A candle is a stick with a flame; a squeaky board is a split plank with jagged ends and two nails.
-  draw(s, ctx, { lit, spots }) {
-    for (const p of spots) {
-      const { x, y } = p;
-      if (p.kind === 'board') {
-        const w = p.w / 2, h = p.h / 2;
-        ctx.beginPath(); ctx.moveTo(x - w, y - h); ctx.lineTo(x + w - 4, y - h); ctx.lineTo(x + w + 3, y - h / 3); ctx.lineTo(x + w - 5, y + h / 4); ctx.lineTo(x + w, y + h);
-        ctx.lineTo(x - w + 5, y + h); ctx.lineTo(x - w - 3, y + h / 3); ctx.lineTo(x - w + 5, y - h / 4); ctx.closePath();
-        if (!lit) { ctx.fillStyle = 'rgba(160,122,92,0.75)'; ctx.fill(); continue; }
-        ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(x - w + 9, y + 1); ctx.lineTo(x - 5, y - 3); ctx.lineTo(x + 2, y + 3); ctx.lineTo(x + w - 9, y - 1); ctx.stroke();
-        for (const u of [-w + 8, w - 8]) { ctx.beginPath(); ctx.arc(x + u, y - h + 5, 1.5, 0, TAU); ctx.stroke(); }
-      } else if (!lit) { ctx.fillStyle = '#e8eefc'; ctx.fillRect(x - 5, y - 6, 10, 18); }
-      else {
-        ctx.strokeRect(x - 5, y - 6, 10, 18);
-        ctx.beginPath(); ctx.moveTo(x - 10, y + 12); ctx.lineTo(x + 10, y + 12); ctx.moveTo(x, y - 6);
-        if (p.state === 'done') { ctx.quadraticCurveTo(x + 8, y - 13, x, y - 22); ctx.quadraticCurveTo(x - 8, y - 13, x, y - 6); } else ctx.lineTo(x, y - 11);
-        ctx.stroke();
-      }
-    }
-  },
+  draw: drawCandles,
   goal(s) { const to = target(s); return { n: s.candles.filter((v) => v.k >= 1).length, of: 3, left: Math.max(0, s.limit - s.t), x: to.x, y: to.y }; },
   spots(s) {
     const next = target(s);

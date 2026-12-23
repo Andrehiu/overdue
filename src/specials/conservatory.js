@@ -1,4 +1,5 @@
 // The Overgrown Conservatory's special room, "Prune the heart": cut three buds of one big root while its vines grow across the floor. Pure.
+import { drawHeart } from '../art/specials-green.js';
 import { dist, pickSpot, route } from './place.js';
 import { TAU } from '../util.js';
 
@@ -56,18 +57,6 @@ export default {
       ...s.buds.map((b) => ({ shape: 'circle', kind: 'bud', ...budAt(s, b), r: 15, k: b.k, reach: REACH, state: b.k >= 1 ? 'done' : b === n ? 'next' : 'idle' })),
     ];
   },
-  draw(s, ctx, { lit, spots }) {
-    if (!lit) {   // the stems, root to bud
-      ctx.strokeStyle = '#3f7a46'; ctx.lineWidth = 7;
-      for (const b of s.buds) if (b.k < 1) { const to = budAt(s, b); ctx.beginPath(); ctx.moveTo(s.root.x, s.root.y); ctx.quadraticCurveTo((s.root.x + to.x) / 2 + 30, (s.root.y + to.y) / 2 - 30, to.x, to.y); ctx.stroke(); }
-    }
-    for (const p of spots) {
-      if (!lit) { ctx.fillStyle = p.kind === 'vine' ? 'rgba(70,140,80,0.55)' : p.kind === 'root' ? '#2f5c38' : '#8fd08a'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, TAU); ctx.fill(); continue; }
-      ctx.beginPath();
-      if (p.kind === 'vine') { ctx.moveTo(p.x - 12, p.y + 8); ctx.quadraticCurveTo(p.x, p.y - 16, p.x + 12, p.y + 6); }
-      else for (let i = 0; i < 5; i++) { const a = (i / 5) * TAU; ctx.moveTo(p.x, p.y); ctx.quadraticCurveTo(p.x + Math.cos(a - 0.5) * p.r, p.y + Math.sin(a - 0.5) * p.r, p.x + Math.cos(a) * p.r, p.y + Math.sin(a) * p.r); }
-      ctx.stroke();
-    }
-  },
+  draw: drawHeart,
   bot(s, c) { const b = next(s); return b ? route(s.f, c.player, budAt(s, b)) : s.root; },
 };

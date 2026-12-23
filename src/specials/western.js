@@ -1,7 +1,7 @@
 // The Western's special room, "The train robbery": a train rolls across the upper middle of the room, clear of thumbs and buttons; break three couplings before one gets away. Pure.
+import { drawTrain } from '../art/specials-western.js';
 import { dist, route } from './place.js';
 import { CELL } from '../arena.js';
-import { TAU } from '../util.js';
 
 // limit: when the last coupling reaches the far wall. hold: seconds beside a coupling to break it. decay: how fast it closes up again.
 const TIERS = { 1: { limit: 68, hold: 2.5, decay: 0 }, 2: { limit: 64, hold: 3.2, decay: 0.4 } };
@@ -38,18 +38,7 @@ export default {
     else if (xOf(s, i) <= EDGE) { s.over = true; ev.push({ type: 'fail' }); }
     return ev;
   },
-  draw(s, ctx, { lit, spots }) {
-    if (!lit) { ctx.fillStyle = 'rgba(143,134,184,0.4)'; for (const u of [-14, 12]) ctx.fillRect(0, s.lane + u, s.f.W, 3); }   // the rails
-    for (const p of spots) {
-      const { x, y } = p;
-      if (p.kind === 'car') {
-        if (!lit) { ctx.fillStyle = '#6a5f92'; ctx.fillRect(x - p.w / 2, y - p.h / 2, p.w, p.h); continue; }
-        ctx.strokeRect(x - p.w / 2, y - p.h / 2, p.w, p.h);
-        ctx.beginPath(); for (const u of [-0.32, -0.16, 0.16, 0.32]) { ctx.moveTo(x + u * p.w + 7, y + p.h / 2); ctx.arc(x + u * p.w, y + p.h / 2, 7, 0, TAU); } ctx.stroke();
-      } else if (!lit) { ctx.fillStyle = '#59708a'; ctx.beginPath(); ctx.arc(x, y, p.r, 0, TAU); ctx.fill(); }
-      else { ctx.beginPath(); ctx.moveTo(x - 17, y); ctx.lineTo(x + 17, y); ctx.stroke(); }
-    }
-  },
+  draw: drawTrain,
   goal(s) {
     const i = first(s), to = i < 0 ? s.f.spawn : stand(s, i);
     return { n: s.links.filter((k) => k >= 1).length, of: 3, left: i < 0 ? 0 : Math.max(0, (xOf(s, i) - EDGE) / s.speed), x: to.x, y: to.y };
