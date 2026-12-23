@@ -60,7 +60,10 @@ function handle(e, events) {
     if (v.type === 'warn') sound.play('spawn');
     else if (v.type === 'hit') sim.hurtPlayer(b.x, b.y, `boss:${b.attack}`);
     else if (v.type === 'death') { sound.play('explode'); shake(0.4); burst(b.x, b.y, 30, ['#ff8fa0', '#c8f08a'], 200, 0.8); }
-    else if (v.type === 'regrow') {
+    else if (v.type === 'moved') {
+      e.anchor = { x: v.x, y: v.y }; e.x = v.x; e.y = v.y;
+      burst(v.from.x, v.from.y, 18, ['#c8f08a', '#8ecb52'], 160, 0.6); burst(v.x, v.y, 18, ['#c8f08a', '#8ecb52'], 160, 0.6);
+    } else if (v.type === 'regrow') {
       bareRoots(e); sound.play('ring');
       floatText(b.x, b.y - 46, 'CUT THE ROOTS!', '#ffe9a8', 16, 1.6);
       if (!tipSeen('perennial-roots')) { markTip('perennial-roots'); toast(ROOT_TIP, 4200, true); }
@@ -109,4 +112,4 @@ addMonster('root', { def: { r: 14, hp: 1, speed: 0, score: 100, noScale: true },
 });
 
 /** A root was killed (the mechanic's kill hook): tell the rules. */
-export function rootKilled(e) { const b = e.boss; if (b && !b.dead && b.pn) handle(b, hurtRoot(b.pn, e.rootI, 1e9)); }
+export function rootKilled(e) { const b = e.boss; if (b && !b.dead && b.pn) handle(b, hurtRoot(b.pn, e.rootI, 1e9, env)); }

@@ -31,7 +31,7 @@ export const PLANTS = {
   boss: {
     r: 34, lives: 3, react: 0.4, bloom: 1.2, idle: 1.4, rest: 1, wither: 1.2, regrow: 6, lastRegrow: 9,
     roots: 4, rootDist: 120, rootR: 14, rootHp: 0.04, weaken: 0.08,       // rootHp: share of base HP; weaken: next life's HP lost per cut root
-    lastBloom: 0.25,                                                      // HP share if the last roots are left in the ground
+    lastBloom: 0.25, hop: 180,                                              // px: how far it comes up from where it was                                                      // HP share if the last roots are left in the ground
     lash: { warn: 0.8, attack: 0.25, len: 240, width: 32 },
     seeds: { warn: 1, attack: 0.3, n: 5, r: 40, spread: 90 },
     thorns: { warn: 0.9, attack: 1.6, from: 40, to: 310, thick: 16, gap: 0.55 },
@@ -295,9 +295,9 @@ export function stepMantis(m, dt, env) {
 
 // ---- The Perennial: three blooms, roots between them ----
 
-/** env needs W, H, free. `hp` = one life's HP before any weakening. */
-export function newPerennial(seed, x, y, hp, env) {
-  const c = PLANTS.boss, rng = new Rng(seed), roots = [];
+/** The four roots round (x, y), each somewhere there is room for it. */
+function makeRoots(rng, x, y, hp, env) {
+  const c = PLANTS.boss, roots = [];
   for (let i = 0; i < c.roots; i++) {
     const base = (i / c.roots) * TAU + TAU / 8;
     let spot = null;
@@ -308,6 +308,12 @@ export function newPerennial(seed, x, y, hp, env) {
     }
     roots.push({ ...(spot || { x, y }), r: c.rootR, hp: hp * c.rootHp, maxHp: hp * c.rootHp, cut: false });
   }
+  return roots;
+}
+
+/** env needs W, H, free. `hp` = one life's HP before any weakening. */
+export function newPerennial(seed, x, y, hp, env) {
+  const c = PLANTS.boss, rng = new Rng(seed), roots = makeRoots(rng, x, y, hp, env);
   return { type: 'perennial', rng, x, y, r: c.r, baseHp: hp, hp, maxHp: hp, life: 1, thick: 0, attack: null, hazard: null, roots,
     last: false, hitDone: false, state: 'bloom', t: 0, k: 0, dur: c.bloom, damageMult: 1, dead: false };
 }
@@ -333,7 +339,7 @@ export function hurtPerennial(b, dmg) {
   return ev;
 }
 
-export function hurtRoot(b, i, dmg) {
+export function hurtRoot(b, i, dmg, env) {
   const ev = [], root = b.roots[i];
   if (b.state !== EXPOSED || !root || root.cut) return ev;
   root.hp -= dmg;
@@ -342,7 +348,7 @@ export function hurtRoot(b, i, dmg) {
   ev.push({ type: 'rootCut', i, x: root.x, y: root.y });
   if (b.roots.every((r) => r.cut)) {
     if (b.life >= PLANTS.boss.lives) finish(b, ev);
-    else bloom(b, ev);
+    else bloom(b, ev, env);
   }
   return ev;
 }
@@ -353,12 +359,27 @@ function finish(b, ev) {
   ev.push({ type: 'dead' });
 }
 
-/** Come back: the next life, weaker for every root cut. Roots grow back for the next time. */
-function bloom(b, ev) {
+/** A new place to come up: far enough from the old one and from the player, well inside the room. Stays put if there is none. */
+function newPlace(b, env) {
+  const c = PLANTS.boss;
+  for (let k = 0; k < 80; k++) {
+    const q = { x: env.W * b.rng.float(0.22, 0.78), y: env.H * b.rng.float(0.28, 0.72) };
+    if (dist(q, b) >= c.hop && (!env.player || dist(q, env.player) >= PLANTS.safe) && fits(env, q.x, q.y, c.r)) return q;
+  }
+  return null;
+}
+
+/** Come back: the next life, somewhere else, weaker for every root cut. Roots grow back for the next time. */
+function bloom(b, ev, env) {
   const c = PLANTS.boss, cut = b.roots.filter((r) => r.cut).length;
   b.life++; b.thick = b.life - 1;
   b.hp = b.maxHp = Math.round(b.baseHp * (1 - c.weaken * cut));
-  for (const r of b.roots) { r.cut = false; r.hp = r.maxHp; }
+  const to = env && newPlace(b, env);
+  if (to) {
+    ev.push({ type: 'moved', from: { x: b.x, y: b.y }, x: to.x, y: to.y });
+    b.x = to.x; b.y = to.y;
+    b.roots = makeRoots(b.rng, b.x, b.y, b.baseHp, env);
+  } else for (const r of b.roots) { r.cut = false; r.hp = r.maxHp; }
   enter(b, 'bloom', c.bloom, ev);
   ev.push({ type: 'bloom', life: b.life, maxHp: b.maxHp });
 }
@@ -423,7 +444,7 @@ export function stepPerennial(b, dt, env) {
         break;
       }
       case 'regrow':
-        if (b.life < c.lives) bloom(b, ev);
+        if (b.life < c.lives) bloom(b, ev, env);
         else if (b.last) finish(b, ev);   // it has had its one more go
         else {   // roots left in the ground: one small last bloom (cut roots stay cut)
           b.last = true;
