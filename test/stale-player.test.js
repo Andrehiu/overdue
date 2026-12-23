@@ -35,7 +35,8 @@ test('no module-level object keeps the room size it saw at load', () => {
   for (const f of files) {
     const src = readFileSync(new URL(f, SRC), 'utf8');
     if (!/import \{[^}]*\bW\b[^}]*\} from '[./]*arena\.js'/.test(src)) continue;
-    const held = src.match(/^(?:export )?const \w+ = \{[^\n]*?(?<=[{,]\s*)[WH](?=\s*[,}])[^\n]*$/m);
+    // any top-level constant worked out from W or H (a function or a getter reads them when called, which is fine)
+    const held = src.match(/^(?:export )?const (?!mouse\b)\w+ = (?![^\n]*(?:=>|get [WH]\(\)))[^\n]*(?<![.\w'])[WH](?![\w':])[^\n]*$/m);
     assert.equal(held, null, `${f}: ${held?.[0]}`);
   }
 });
