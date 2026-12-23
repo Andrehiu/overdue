@@ -6,6 +6,9 @@ let S = 0, cache = new Map();   // sprite -> Map(angle step and size -> canvas)
 
 /** Screen px per game unit (the canvas transform). 0 = unknown: books are turned as they are drawn. */
 export function setLookScale(s) { if (s !== S) { S = s; clearTurned(); } }
+let off = false;
+/** Runs fn with books turned as they are drawn: for a picture that is not at the room's size, where a turned copy would blur. */
+export function unturned(fn) { off = true; try { return fn(); } finally { off = false; } }
 /** A new look: drop the last one's turned sprites. */
 export function clearTurned() { cache = new Map(); }
 
@@ -21,7 +24,7 @@ function turn(c, step, scale, band) {
 }
 /** Sprite `c` centred at (x, y), turned to `rot`, at `scale`; `band` = half height worth copying. False = not done, draw it the long way. */
 export function drawTurned(ctx, c, x, y, rot, scale, band = c.half) {
-  if (!S) return false;
+  if (!S || off) return false;
   const step = ((Math.round((rot / TAU) * STEPS) % STEPS) + STEPS) % STEPS, key = step + STEPS * Math.round(scale * 1000);
   let m = cache.get(c);
   if (!m) cache.set(c, (m = new Map()));

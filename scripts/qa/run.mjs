@@ -26,6 +26,8 @@ import { captureDressing, captureHud, hudSafeArea } from './dressing.mjs';
 import { captureLooks, goldTip, PICTURES } from './looks.mjs';
 import { bossClear, lateArrivals } from './boss-clear.mjs';
 import { captureMoments } from './moments.mjs';
+import { auditAll, cardSweep } from './menu-style.mjs';
+import { open as openStage } from '../art/menus-stage.mjs';
 import { duelTip } from './duel-tip.mjs';
 import { BOSS_CASES, FRAME_MS, measureBossCase } from './bossload.mjs';
 
@@ -336,8 +338,8 @@ async function screensFlow(name, opts, full) {
     await shot(page, `${name}-build-strip`);
     await page.locator('#buildStrip .build-item[data-id=dewey]').click();
     await page.waitForTimeout(200);
-    const pp = await page.evaluate(() => { const p = document.querySelector('#buildPop'), r = p.getBoundingClientRect(); return { hidden: p.hidden, text: p.textContent, state: __overdue.game.state, l: r.left, t: r.top, r: r.right, b: r.bottom, vw: innerWidth, vh: innerHeight, n: Object.keys(__overdue.game.owned).length }; });
-    record(area, 'chip tap opens popover, picks no card', !pp.hidden && pp.state === 'upgrade' && /Dewey Decimal Guidance/.test(pp.text) && /1\/3/.test(pp.text) && /Choose Your Own Adventure: 🔖 Bookmark needed/.test(pp.text) && /Grants/.test(pp.text), pp.text.slice(0, 160));
+    const pp = await page.evaluate(() => { const p = document.querySelector('#buildPop'), r = p.getBoundingClientRect(); return { hidden: p.hidden, text: p.textContent, icons: p.querySelectorAll("svg").length, state: __overdue.game.state, l: r.left, t: r.top, r: r.right, b: r.bottom, vw: innerWidth, vh: innerHeight, n: Object.keys(__overdue.game.owned).length }; });
+    record(area, 'chip tap opens popover, picks no card', !pp.hidden && pp.state === 'upgrade' && /Dewey Decimal Guidance/.test(pp.text) && /1\/3/.test(pp.text) && /Choose Your Own Adventure: Bookmark needed/.test(pp.text.replace(/\s+/g, ' ')) && pp.icons >= 4 && /Grants/.test(pp.text), pp.text.slice(0, 160));
     record(area, 'popover stays on screen', pp.l >= 0 && pp.t >= 0 && pp.r <= pp.vw && pp.b <= pp.vh, `${Math.round(pp.l)},${Math.round(pp.t)}-${Math.round(pp.r)},${Math.round(pp.b)} in ${pp.vw}x${pp.vh}`);
     await shot(page, `${name}-build-popover`);
     if (full) {
@@ -401,7 +403,7 @@ async function screensFlow(name, opts, full) {
     await page.evaluate(() => { const O = __overdue; O.stats.maxHp = 5; O.player.hp = 1; O.player.inv = 0; O.die(); }); await page.waitForFunction(() => __overdue.game.state === 'gameover', null, { timeout: 20000 }).catch(() => {}); await page.waitForTimeout(600);
     await shot(page, `${name}-6-gameover`);
     const goLum = await page.evaluate(`(${LUM})(getComputedStyle(document.querySelector('#goStats dd')).color)`);
-    record(area, 'game-over stats readable', goLum > 0.5, `luminance ${goLum.toFixed(2)}`);
+    record(area, 'game-over stats readable', goLum < 0.1, `luminance ${goLum.toFixed(2)}`);
     await page.fill('#nameInput', 'QA');
     await page.click('#scoreForm button[type=submit]'); await page.waitForTimeout(500);
     record(area, 'score saves', /Filed|rank/i.test(await page.textContent('#submitMsg')), await page.textContent('#submitMsg'));
@@ -419,7 +421,7 @@ async function screensFlow(name, opts, full) {
     await tap('#title [data-act=shop]'); await page.waitForTimeout(300);
     await shot(page, `${name}-8-shop`);
     const shopLum = await page.evaluate(`(${LUM})(getComputedStyle(document.querySelector('#shopList strong')).color)`);
-    record(area, 'shop text readable', shopLum > 0.5, `luminance ${shopLum.toFixed(2)}`);
+    record(area, 'shop text readable', shopLum < 0.1, `luminance ${shopLum.toFixed(2)}`);
     // (both tiers buy it: the Catalogue renovation is what makes the story hand 4 cards)
     {
     await tap('#shopList button[data-reno=catalogue]'); await page.waitForTimeout(200);
@@ -514,7 +516,7 @@ async function screensFlow(name, opts, full) {
     }
     // v1.7.1: Mystery Shelf's bonus pick says why you get a second perk
     const bonusTitle = await page.evaluate(() => { const O = __overdue; O.game.bonusPicks = 1; O.showUpgrades(); return document.querySelector('#upgradeTitle').textContent; });
-    record(area, 'Mystery bonus pick is labelled 1 of 2', /^🎲 Mystery prize: bonus pick \(1 of 2\)/.test(bonusTitle), bonusTitle);
+    record(area, 'Mystery bonus pick is labelled 1 of 2', /^Mystery prize: bonus pick \(1 of 2\)/.test(bonusTitle.trim()) && await page.evaluate(() => !!document.querySelector('#upgradeTitle svg')), bonusTitle);
     // v1.14.1: Rare Books pick (+1 card, one stamped card that fits the build) and Mystery Shelf take-or-walk-away
     {
       const snap = await page.evaluate(() => { const O = __overdue; return { stats: JSON.parse(JSON.stringify(O.stats)), owned: { ...O.game.owned }, picks: O.game.picks.slice(), hp: O.player.hp, cards: O.game.cards }; });
@@ -800,7 +802,7 @@ async function menusFlow(name, opts) {
       if (id === 'settings') {   // a stray merge marker once dropped the backup boxes' rule (1.26.3 to 1.35.0)
         const bk = await page.evaluate(() => [...document.querySelectorAll('.backup-text')].map((e) => { const c = getComputedStyle(e); return { border: c.borderTopColor, color: c.color }; }));
         const lum = await Promise.all(bk.map((b) => page.evaluate(`(${LUM})('${b.color}')`)));
-        record(area, 'backup and share boxes: their styling applies and the text is light on dark', bk.length >= 2 && bk.every((b) => /155, 231, 220/.test(b.border)) && lum.every((l) => l > 0.6), JSON.stringify(bk));
+        record(area, 'backup and share boxes: their styling applies and the text is dark on paper', bk.length >= 2 && bk.every((b) => /20, 10, 8/.test(b.border)) && lum.every((l) => l < 0.1), JSON.stringify(bk));
       }
       if (id === 'shop') {
         const rt = await page.$$eval('#shopList .reno > div > small:not(.lvl)', (els) => els.map((e) => e.textContent));
@@ -811,7 +813,7 @@ async function menusFlow(name, opts) {
         record(area, 'howto: no keyboard/mouse terms', !/WASD|Arrows|click|Space|Shift|Esc\b/i.test(txt), (txt.match(/WASD|Arrows|click|Space|Shift|Esc\b/i) || [''])[0]);
         record(area, 'howto: mentions second-finger option and controller line', /second finger/.test(txt) && /Controller: left stick/.test(txt));
         const hl = await page.evaluate(`(${LUM})(getComputedStyle(document.querySelector('#howto .controls dd')).color)`);
-        record(area, 'howto: text readable', hl > 0.5, `luminance ${hl.toFixed(2)}`);
+        record(area, 'howto: text readable', hl < 0.1, `luminance ${hl.toFixed(2)}`);
         const pb = await page.evaluate(() => { const b = document.querySelector('#howto .perks-box'); const r = b.getBoundingClientRect(); const row = document.querySelector('#howto > .menu.row:last-child').getBoundingClientRect(); return { text: b.textContent, w: r.width, vw: innerWidth, right: r.right, lum: getComputedStyle(b).color }; });
         record(area, 'howto: Perks box present and fits the width', /Masterwork/.test(pb.text) && /Collected Work/.test(pb.text) && /once per run/.test(pb.text) && pb.right <= pb.vw + 1, `${Math.round(pb.w)} of ${pb.vw}`);
       }
@@ -849,7 +851,7 @@ async function menusFlow(name, opts) {
       record(area, 'v1.18.0: Book Bag bottom buttons on screen', !bagRow.length, bagRow.join(', '));
       const lum = await page.evaluate(`(${LUM})(getComputedStyle(document.querySelector('#bagList strong')).color)`);
       const lum2 = await page.evaluate(`(${LUM})(getComputedStyle(document.querySelector('#bagList small')).color)`);
-      record(area, 'v1.18.0: Book Bag text readable (name, gain)', lum > 0.5 && lum2 > 0.4, `luminance ${lum.toFixed(2)} / ${lum2.toFixed(2)}`);
+      record(area, 'v1.18.0: Book Bag text readable (name, gain)', lum < 0.1 && lum2 < 0.18, `luminance ${lum.toFixed(2)} / ${lum2.toFixed(2)}`);
       await page.click('#bagList button[data-kit=lantern]'); await page.waitForTimeout(200);
       const bought = await page.evaluate(() => ({ owned: __overdue.progress.kits.lantern, fines: __overdue.progress.fines, saved: JSON.parse(localStorage.getItem('overdue.progress.v1')) }));
       record(area, 'v1.18.0: buying a kit spends fines and saves both in one write', bought.owned === true && bought.fines === 940 && bought.saved.kits.lantern === true && bought.saved.fines === 940, JSON.stringify([bought.fines, bought.saved.fines]));
@@ -1997,6 +1999,17 @@ async function bossClearFlow() {   // the chapter is saved when its boss falls, 
   await ctx.close();
   return record.list;
 }
+/** One look on every menu (docs/style-menus.md): 32 screens at 4 sizes. */
+async function menuStyleFlow() {
+  await mkdir(join(OUT, 'menus'), { recursive: true });
+  const record = recorder(), r = await auditAll({ before: async (size, name, p) => { await p.screenshot({ path: join(OUT, 'menus', `${size}-${name}.png`) }); } });
+  for (const x of r.list) record(`menustyle/${x.size}`, `${x.name}: one typeface, text 11 px or more, contrast 4.5:1, nothing cut or scrolled`, !x.bad.length, x.bad.join(' | '));
+  const S = await openStage();   // the cards are dealt at random in play, so try them all
+  for (const size of ['big', 'small', 'mid', 'ipad', 'turned']) { const { p, ctx } = await S.page(size, 'perks'), w = await cardSweep(p); record(`menustyle/${size}`, 'every card at every level fits without scrolling, with and without a tip', w.n > 600 && !w.bad.length, `${w.n} hands · ${w.bad.slice(0, 6).join(' | ') || 'none scroll'}`); await ctx.close(); }
+  await S.close(); r.errors.push(...S.errors);
+  record('menustyle', 'no page errors', !r.errors.length, r.errors.join(' | '));
+  return record.list;
+}
 async function momentsFlow(name, device) {   // slow look moments: card loops, the 3/3 moment, the slow last hit
   const record = recorder(), area = `moments/${name}`;
   const r = await captureMoments(browser, device, URL0.replace('?debug=1', ''), join(OUT, 'moments'), name);
@@ -2686,6 +2699,7 @@ async function basicsFlow() {
   if (want('looks')) for (const [n, d] of [['phone-844x390', { ...devices['iPhone 13 landscape'], viewport: { width: 844, height: 390 }, screen: { width: 844, height: 390 } }], ['iphone-se', { ...devices['iPhone 13 landscape'], viewport: { width: 667, height: 331 }, screen: { width: 667, height: 375 } }]]) tasks.push(() => momentsFlow(n, d));
   if (want('cast')) tasks.push(() => castFlow());
   if (want('endscreen')) tasks.push(() => endScreenEdgeFlow());
+  if (want('menus') || want('menustyle')) tasks.push(() => menuStyleFlow());
   if (want('perfmeter')) tasks.push(() => perfMeterFlow());
   if (want('newplayer')) for (const [name, opts] of TARGETS) tasks.push(() => newPlayerFlow(name, opts));
   if (want('newperks')) tasks.push(() => newPerksFlow(...TARGETS[0]));
