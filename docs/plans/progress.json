@@ -239,22 +239,22 @@
  ],
  "next": [
   {
-   "id": "n14",
-   "order": 2,
-   "title": "Join bosses, rooms and menus, then balance once more",
-   "detail": "Tonight and tomorrow morning."
-  },
-  {
-   "id": "n15",
-   "order": 3,
-   "title": "Two fresh critics score it",
-   "detail": "Goal 8.5."
-  },
-  {
    "id": "n11",
-   "order": 4,
+   "order": 1,
    "title": "One question: ship 2.0?",
-   "detail": "Probably 24 December, with the preview and a phone list of at most 15 items."
+   "detail": "Ready now. Waiting for your \"ship\"."
+  },
+  {
+   "id": "n16",
+   "order": 2,
+   "title": "After the ship: play on phones",
+   "detail": "The 15-item phone list, then five real people."
+  },
+  {
+   "id": "n17",
+   "order": 3,
+   "title": "2.0.1",
+   "detail": "Pick up a chapter after closing the app, stronger Ricochet and other weak perks, small perk-screen fixes."
   }
  ],
  "asks": [
