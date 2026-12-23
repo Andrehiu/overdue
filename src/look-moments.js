@@ -1,6 +1,7 @@
 // When the slow look moments may play (pure rules, no drawing). Neither moment changes a simulation step: the real-time loop in main.js
 // feeds the simulation less real time (none during the costume moment, a third during the slow last hit), so the same steps run, later.
 import { LOOK_PERKS } from './art/looks.js';
+import { comboCard } from './art/looks-rules.js';
 export const MOMENT_LIFE = 1.6, SLOW_LIFE = 0.5, SLOW_RATE = 0.3;
 // The room is declared cleared a step or two after the killing blow (dead enemies leave on the next step; a boss death also freezes 0.15 s).
 export const KILL_WINDOW = 0.3;
@@ -37,5 +38,5 @@ export function cardLook(id, owned = {}) {
     if (id === master) return { build, level: 3 };
     if (id === perk) return { build, level: Math.min(3, (owned[perk] || 0) + 1) };
   }
-  return null;
+  return comboCard(id);
 }

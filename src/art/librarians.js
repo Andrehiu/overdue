@@ -40,6 +40,7 @@
 // COST. One cached sprite per part and light direction (8), built the first time it is seen. No path is built per frame. Counts and drawImage per frame: printed by test/art-librarians.test.js.
 import { TAU, INK, GOLD, spr, white, lightBucket, bucketVec, toon, tEll, tBox, tPoly, fillEll, stroke, light, dark } from '../toon.js';
 import { drawCourierAbove } from '../courier-art.js';
+import { costumeOf } from './looks-rules.js';
 import { PLAYER } from '../palette.js';
 import { heartsView } from '../courier.js';
 import { drawHeart } from '../heart-art.js';
@@ -274,13 +275,13 @@ const freeBurst = () => flat('free', 40, (g) => { for (let i = 0; i < 12; i++) {
 
 /** Level 3 costumes: the parts that say who this is, drawn again over the costume. Zap also redraws the face, or the sparks between the hands would hide it. */
 export function drawLibrarianOver(ctx, who, build, p, pose, gs = 1, s = NONE) {
-  const act = actOf(pose, s), f = (c) => (pose.flash ? white(c) : c), zap = build === 'zap', down = act === 'down';
+  const act = actOf(pose, s), f = (c) => (pose.flash ? white(c) : c), zap = costumeOf(build) === 'zap', down = act === 'down';
   if (!build || act === 'trapped' || act === 'freed') return;
   puppet(ctx, p, pose, gs, pose.rot, 0, null, (b) => {
     if (who === 'janitor' && act !== 'hurl' && !down) at(ctx, f(JAN.bucket(b, bucketStep(s.bucket))), BACK_X + pose.satX * 0.6, pose.satY * 0.6);
     ctx.translate(who === 'cat' ? 3.5 : HEAD_X, 0); const ht = down ? (who === 'cat' ? 0.6 : -0.5) : pose.headTurn; if (ht) ctx.rotate(ht);
     const kind = FACE[act] || 'open';
-    if (who === 'cat') { at(ctx, f(CAT.ears(b, !!CAT_EARS_BACK[act])), 0, 0); if (zap || build === 'dewey') at(ctx, f(CAT.head(b, kind)), 0, 0); }   // Dewey's pale birds swallow the cream face
+    if (who === 'cat') { at(ctx, f(CAT.ears(b, !!CAT_EARS_BACK[act])), 0, 0); if (zap || costumeOf(build) === 'dewey') at(ctx, f(CAT.head(b, kind)), 0, 0); }   // Dewey's pale birds swallow the cream face
     else if (zap && act !== 'hurl') { at(ctx, f(JAN.head(b, kind)), 0, 0); if (act !== 'hurt' && !down) at(ctx, f(JAN.cap(b, 0)), pose.capX, pose.capY); }
   });
 }
@@ -309,7 +310,7 @@ export const FIT = {
 const fitOut = { p: { x: 0, y: 0 }, gs: 1 };
 /** The same object every call. x is along the aim, in courier units. */
 export function costumeFit(who, build, p, pose, gs = 1) {
-  const q = FIT[who]?.[build], x = q ? q.x * gs : 0;
+  const q = FIT[who]?.[costumeOf(build)], x = q ? q.x * gs : 0;
   fitOut.p.x = p.x + Math.cos(pose.rot) * x; fitOut.p.y = p.y + Math.sin(pose.rot) * x; fitOut.gs = gs * (q ? q.scale : 1);
   return fitOut;
 }
