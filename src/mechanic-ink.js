@@ -140,7 +140,7 @@ export function act(events, e) {
     if (v.type === 'hit') sim.hurtPlayer(v.x, v.y, v.by, !!e?.elite);
     else if (v.type === 'warn') sound.play('spawn');
     else if (v.type === 'pages') { rulePages(v.list, `page:${v.by}`, v.by === 'draft' ? 'scrawl' : v.list[0]?.ch ? 'glyph' : null); sound.play('shoot'); }
-    else if (v.type === 'erase') applyInk(erase(R.ink, v.shape, refreshInkEnv()));
+    else if (v.type === 'erase') { if (R?.live) applyInk(erase(R.ink, v.shape, refreshInkEnv(), v.stay)); }
     else if (v.type === 'word') sound.play('ring');
     else if (v.type === 'broken') sound.play('ping', 0.8);
     else if (v.type === 'thud') { shake(0.15); burst(v.x, v.y, 8, ['#fff3d6', '#1d1626'], 110, 0.4); }
