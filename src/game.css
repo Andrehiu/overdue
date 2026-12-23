@@ -165,6 +165,13 @@ body.portrait .card .kind { flex-basis: 100%; order: -1; }
 #touchUI button.cooling { filter: grayscale(.85) brightness(.75); box-shadow: none; }
 #touchUI button.cooling .lbl { font-size: .7em; opacity: .8; }
 #touchUI #btnShhh.cooling.tolling .lbl { font-size: 1em; opacity: 1; }   /* The Western's bell: "BANK NOW" points here */
+/* A combo card's picture takes the icon's place, so the card is no taller than a normal one; the COMBO tag goes too (the last line says it).
+   The stamp hangs over the edge, off the picture. All of it needs the picture to sit straight in the card. */
+.cards .card.combo > .look-loop { order: -1; margin: 0 0 0 -1.8em; }
+@media (max-height: 420px) { .cards .card.combo > .look-loop { height: 44px; } }
+.cards .card.combo > .look-loop + .lvl { margin-top: auto; }
+.cards .card.combo:has(> .look-loop) > :is(.icon, .kw) { display: none; }
+.cards .card.combo:has(> .look-loop) > .stamp { top: -.6em; background: #f0e6c8; }
 #touchUI button.pop { animation: ready-pop .35s ease-out; }
 @keyframes ready-pop { 0% { transform: scale(1); } 40% { transform: scale(1.18); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { #touchUI button.pop { animation: none; } }
