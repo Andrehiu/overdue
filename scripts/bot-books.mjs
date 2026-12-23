@@ -3,6 +3,8 @@
 // and returns the move to make. Loaded by balance-bot.mjs.
 import { tellDanger, escapeSpot, EDITOR } from '../src/night-editor.js';
 import { PLANTS, inLine } from '../src/conservatory-enemies.js';
+import { carry } from '../src/gears.js';
+import { inSweep, safeSpot } from '../src/clockwork-enemies.js';
 import { bookOf } from '../src/books.js';
 
 const CELL = 30;
@@ -156,5 +158,72 @@ export function playConservatory(o, mv, mem, { loud = false, human = false, care
   return mv;
 }
 
-const PLAY = { nightshift: playNightShift, sunken: playSunken, western: playWestern, conservatory: playConservatory };
+/** Walk out of what The Clockwork Archive warns; throw a riding Tick off with a dash. Returns a direction, or null when nothing is warned. */
+const REACT = 0.4;
+const sees = (o, a, b) => { for (let i = 1; i < 20; i++) if (o.isSolid(a.x + (b.x - a.x) * i / 20, a.y + (b.y - a.y) * i / 20)) return false; return true; };
+const segD = (px, py, l) => { const dx = l.x1 - l.x0, dy = l.y1 - l.y0, u = Math.max(0, Math.min(1, ((px - l.x0) * dx + (py - l.y0) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(px - l.x0 - dx * u, py - l.y0 - dy * u); };
+
+function clockDodge(o, mem) {
+  const p = o.player, g = o.game, free = (x, y) => !o.isSolid(x, y);
+  for (const e of o.enemies) {
+    const w = e.w;
+    if (!w) continue;
+    if (e.type === 'tick' && w.state === 'ride' && w.t > 0.6) { let t = null, d = 220; for (const n of o.enemies) { const q = Math.hypot(n.x - p.x, n.y - p.y); if (n !== e && !n.under && q < d) { d = q; t = n; } } o.actions.dash = true; return t ? unit(t.x - p.x, t.y - p.y) : null; }
+    if (e.type === 'tick' && w.state === 'warn' && w.t > REACT && Math.hypot(w.x - p.x, w.y - p.y) < 130) return unit(p.x - w.x, p.y - w.y);
+    if (e.type === 'shark' && w.line && (w.state === 'leap' || (w.state === 'warn' && w.t > REACT)) && segD(p.x, p.y, w.line) < e.r + p.r + 16) {
+      const a = w.line.angle, side = (p.y - w.line.y0) * Math.cos(a) - (p.x - w.line.x0) * Math.sin(a) >= 0 ? 1 : -1;
+      const s = free(p.x - Math.sin(a) * side * 45, p.y + Math.cos(a) * side * 45) ? side : -side;
+      return unit(-Math.sin(a) * s, Math.cos(a) * s);
+    }
+    if (e.type === 'cuckoo' && (w.state === 'warn' && w.t > REACT)) {
+      const a = w.facing, dx = p.x - e.x, dy = p.y - e.y, along = dx * Math.cos(a) + dy * Math.sin(a), across = -dx * Math.sin(a) + dy * Math.cos(a);
+      if (along > 0 && along < 200 && Math.abs(across) < 70) { const s = across >= 0 ? 1 : -1; return unit(-Math.sin(a) * s, Math.cos(a) * s); }
+    }
+    if (e.type === 'crab' && w.row && (w.state === 'type' || w.state === 'ding')) {   // stand in the gap of the row
+      const gx = w.row.x0 + w.row.dir * w.row.gap;
+      if (Math.abs(p.x - gx) > 14 && (p.y - w.row.letters[0]?.y) * w.row.vy > 0 && Math.abs(p.y - w.row.letters[0]?.y) < 260) return unit(gx - p.x, 0);
+    }
+  }
+  const b = g.boss, m = b?.gf;
+  if (!m) return null;
+  const env = { player: p, playerSpeed: o.stats.speed, W: o.W, H: o.H, free };
+  if ((m.state === 'point' && m.t > REACT) || m.state === 'sweep') {
+    const s = m.swing;
+    if (inSweep(s, p.x, p.y, p.r + 4)) { mem.spot ||= safeSpot(s, p, env, 220); if (mem.spot) return unit(mem.spot.x - p.x, mem.spot.y - p.y); }
+    else return { x: 0, y: 0 };
+  } else mem.spot = null;
+  if ((m.state === 'warnWeights' && m.t > REACT)) {
+    const c = m.targets.find((t) => Math.hypot(p.x - t.x, p.y - t.y) < t.r + p.r + 8);
+    if (c) return unit(p.x - c.x || 1, p.y - c.y);
+    return { x: 0, y: 0 };
+  }
+  if ((m.state === 'warnChime' && m.t > REACT) || m.state === 'chime') {
+    const d = Math.max(150, Math.hypot(p.x - m.x, p.y - m.y)), tx = m.x + Math.cos(m.gapA) * d, ty = m.y + Math.sin(m.gapA) * d;
+    if (m.struck < m.n && Math.hypot(tx - p.x, ty - p.y) > 14) return unit(tx - p.x, ty - p.y);
+  }
+  return null;
+}
+
+/**
+ * The Clockwork Archive. Walk out of the warnings. Go to whatever is left when it is far or behind a shelf (a Cuckoo stays put).
+ * SHHH! turns the floor back when crowded. careless: '0' = fights the floor (walks against the push to hold its line), 'ride' = keeps the
+ * push when it carries the way the player is going and only fights it otherwise, 'still' = the gears are off (measuring what they cost).
+ */
+export function playClockwork(o, mv, mem, { loud = false, careless = '0' } = {}) {
+  const p = o.player, g = o.game, R = o.gearRoom;
+  if (R && careless === 'still') { R.gears.on = false; for (const q of R.gears.list) q.speed = 0; }
+  const d = clockDodge(o, mem), left = o.enemies;
+  if (d) mv = d;
+  else if (left.length && !g.boss && (left.length <= 3 || left.every((e) => e.type === 'cuckoo')) && !left.some((e) => Math.hypot(e.x - p.x, e.y - p.y) < 300 && sees(o, p, e))) {
+    const e = left.reduce((a, b) => (Math.hypot(b.x - p.x, b.y - p.y) < Math.hypot(a.x - p.x, a.y - p.y) ? b : a));
+    mv = walkTo(o, e.x, e.y) || mv;
+  } else if (R && (mv.x || mv.y)) {
+    const push = carry(R.gears, p.x, p.y, p.r, 1, o.stats.speed);
+    if (Math.hypot(push.dx, push.dy) > 1 && !(careless === 'ride' && push.dx * mv.x + push.dy * mv.y > 0)) mv = unit(mv.x * o.stats.speed - push.dx, mv.y * o.stats.speed - push.dy);
+  }
+  o.actions.shhh = !loud && o.shhhReady() && left.filter((e) => !e.under && Math.hypot(e.x - p.x, e.y - p.y) < o.stats.shhhRadius * 0.85).length >= 2;
+  return mv;
+}
+
+const PLAY = { nightshift: playNightShift, sunken: playSunken, western: playWestern, conservatory: playConservatory, clockwork: playClockwork };
 export const playFor = (wing) => PLAY[bookOf(wing)?.id] || null;

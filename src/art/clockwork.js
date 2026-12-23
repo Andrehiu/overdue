@@ -123,11 +123,11 @@ const tCog = (g, x, y, r, n, col, L = L0, lw = 3.6) => { toon(g, (q) => cog(q, n
 function spring(g, len, h, n, col, w = 3) { const p = []; for (let i = 0; i <= n * 8; i++) { const u = i / (n * 8), a = u * n * TAU; p.push([u * len + Math.cos(a) * h * 0.5 - h * 0.5, Math.sin(a) * h]); } limb(g, p, col, w); }
 
 // ---------------------------------------------------------------- signs shared by the whole cast
-const bang = () => spr('ck|bang', 17, (g) => { for (const [c, w] of [[INK, 10], [SIGN.danger, 5.6]]) { stroke(g, [[0, -11], [0, 1]], c, w); stroke(g, [[0, 9], [0, 9.2]], c, w); } });
-const star = () => spr('ck|star', 9, (g) => { const p = []; for (let i = 0; i < 10; i++) { const r = i % 2 ? 2.7 : 6.2, a = (i / 10) * TAU - Math.PI / 2; p.push([Math.cos(a) * r, Math.sin(a) * r]); } tPoly(g, p, SIGN.dust, undefined, 3); });
-const chev = () => spr('ck|chev', 15, (g) => { for (const [c, w] of [[INK, 8.4], [SIGN.danger, 4.6]]) stroke(g, [[-5, -9], [5, 0], [-5, 9]], c, w); });
-const goChev = () => spr('ck|go', 15, (g) => { for (const [c, w] of [[INK, 8.4], [SIGN.eye, 4.6]]) stroke(g, [[-5, -9], [5, 0], [-5, 9]], c, w); });   // pale: this way is safe
-const markSpr = () => spr('ck|mark', 15, (g) => { for (const [c, w] of [[INK, 7.4], [SIGN.open, 3.8]]) stroke(g, [[-7, 6], [-7, -7], [6, -7]], c, w); });
+const bang = () => spr('kwk|bang', 17, (g) => { for (const [c, w] of [[INK, 10], [SIGN.danger, 5.6]]) { stroke(g, [[0, -11], [0, 1]], c, w); stroke(g, [[0, 9], [0, 9.2]], c, w); } });
+const star = () => spr('kwk|star', 9, (g) => { const p = []; for (let i = 0; i < 10; i++) { const r = i % 2 ? 2.7 : 6.2, a = (i / 10) * TAU - Math.PI / 2; p.push([Math.cos(a) * r, Math.sin(a) * r]); } tPoly(g, p, SIGN.dust, undefined, 3); });
+const chev = () => spr('kwk|chev', 15, (g) => { for (const [c, w] of [[INK, 8.4], [SIGN.danger, 4.6]]) stroke(g, [[-5, -9], [5, 0], [-5, 9]], c, w); });
+const goChev = () => spr('kwk|go', 15, (g) => { for (const [c, w] of [[INK, 8.4], [SIGN.eye, 4.6]]) stroke(g, [[-5, -9], [5, 0], [-5, 9]], c, w); });   // pale: this way is safe
+const markSpr = () => spr('kwk|mark', 15, (g) => { for (const [c, w] of [[INK, 7.4], [SIGN.open, 3.8]]) stroke(g, [[-7, 6], [-7, -7], [6, -7]], c, w); });
 /** Three stars going round a dizzy head. */
 function stars(ctx, x, y, r, env, t, s = 1) { for (let i = 0; i < 3; i++) { const a = (env.motion ? t * 3 : 0.5) + i * TAU / 3; put(ctx, star(), x + Math.cos(a) * r, y + Math.sin(a) * r * 0.3, s); } }
 /** White corner marks round something to hit now. */
@@ -151,7 +151,7 @@ function chevs(ctx, x, y, a, d0, d1, step, s = 0.8) { for (let d = d0; d <= d1; 
 /** Arcs of sound: danger-red when they hurt, pale when they only tell you something made a noise. */
 function arcs(ctx, x, y, r, a, half, col, w) { ctx.lineCap = 'round'; for (const [c, n] of [[INK, w + 3.6], [col, w]]) { ctx.strokeStyle = c; ctx.lineWidth = n; ctx.beginPath(); ctx.arc(x, y, Math.max(0.1, r), a - half, a + half); ctx.stroke(); } }
 /** A word on a jagged burst, so a sound also reads muted. */
-const shout = (word, w, h, px, fill = '#fff3d6', ink = '#c0182b') => part(`ck|say|${word}`, [-w - 4, -h - 4, w + 4, h + 4], (g) => {
+const shout = (word, w, h, px, fill = '#fff3d6', ink = '#c0182b') => part(`kwk|say|${word}`, [-w - 4, -h - 4, w + 4, h + 4], (g) => {
   const p = []; for (let i = 0; i < 24; i++) { const a = i / 24 * TAU, q = i % 2 ? 0.8 : 1; p.push([Math.cos(a) * w * q, Math.sin(a) * h * q]); } tPoly(g, p, fill, undefined, 4); g.font = `900 ${px}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = ink; g.fillText(word, 0, 1, w * 1.5);
 }, SS);
 const pop = (env, t) => (env.motion ? 1 + 0.35 * Math.exp(-t * 9) : 1);
@@ -163,8 +163,8 @@ export const DIM_LIFT = 0.42;
 // ======================================================================
 export const TICK_STATES = ['walk', 'warn', 'jump', 'ride', 'thrown', 'burst', 'hit', 'defeated'];
 const K = COL.tick, T_EYES = [[-5.4, -4.4], [5.4, -4.4]];
-const tickLeg = () => part('ct|leg', [-5, -12, 19, 14], (g) => limb(g, [[0, 0], [9, -6], [13, 7]], K.leg, 3), SS);
-const tickBody = (f) => spr(`ct|body|${f}`, 28, (g) => {
+const tickLeg = () => part('kwt|leg', [-5, -12, 19, 14], (g) => limb(g, [[0, 0], [9, -6], [13, 7]], K.leg, 3), SS);
+const tickBody = (f) => spr(`kwt|body|${f}`, 28, (g) => {
   tBox(g, -4.5, -26, 9, 9, 2.5, BRASS.trim, L0); limb(g, [[11, -14], [14, -18]], BRASS.trim, 3.4);   // the crown and the side button
   tEll(g, 0, 0, 16.5, 16.5, f === 'hot' ? K.hot : K.body, L0); fillEll(g, 0, 0, 12.2, 12.2, INK); fillEll(g, 0, 0, 11.4, 11.4, K.dial);
   for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; stroke(g, [[Math.cos(a) * 10.6, Math.sin(a) * 10.6], [Math.cos(a) * 9.4, Math.sin(a) * 9.4]], INK, 1.1); }
@@ -175,12 +175,12 @@ function tickFace(g, f) {
   if (m === 'open') { stroke(g, [[-10, -11], [-2, -7.6]], INK, 2.6); stroke(g, [[10, -11], [2, -7.6]], INK, 2.6); }
   if (f === 'hot' || f === 'grin') { g.fillStyle = INK; g.beginPath(); g.moveTo(-6, 3); g.quadraticCurveTo(0, 14, 6, 3); g.quadraticCurveTo(0, 6, -6, 3); g.fill(); for (const x of [-2.4, 0.4, 3]) stroke(g, [[x, 5], [x - 0.3, 6.4]], '#fff', 1.4); } else stroke(g, m === 'open' ? [[-3.6, 5.4], [3.6, 4.4]] : [[-3.6, 6], [-1, 4.4], [1.4, 6], [3.8, 4.4]], INK, 1.9);
 }
-const tickGlow = (f) => spr(`ct|glow|${f}`, 15, (g) => tickFace(g, f));
+const tickGlow = (f) => spr(`kwt|glow|${f}`, 15, (g) => tickFace(g, f));
 /** The count, big: a red disc, a pale ring that runs out (drawn live), a white digit. */
-const countSpr = (n, hot) => spr(`ct|count|${n}|${hot}`, 25, (g) => { fillEll(g, 0, 0, 23, 23, INK); fillEll(g, 0, 0, 17, 17, hot ? '#fff3d6' : '#c0182b'); g.font = `900 30px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = hot ? '#c0182b' : '#ffffff'; g.fillText(String(n), 0, 1.6); });
-const boom = () => spr('ct|boom', 40, (g) => { const ring = (r, q, c, l) => { const p = []; for (let i = 0; i < 26; i++) { const a = i / 26 * TAU, d = i % 2 ? r * q : r * (0.92 + 0.08 * Math.sin(i * 3)); p.push([Math.cos(a) * d, Math.sin(a) * d]); } tPoly(g, p, c, undefined, l); }; ring(37, 0.72, '#ff6b3d', 4.4); ring(26, 0.7, '#ffb45c', 0.1); ring(15, 0.7, '#fff3d6', 0.1); });
-const tickBits = () => spr('ct|bits', 26, (g) => { tCog(g, -13, 6, 7, 7, K.hot); tCog(g, 14, -5, 5.4, 6, K.body); at(g, 2, 12, -0.4, 1, 1, () => spring(g, 16, 4, 4, K.hot, 2)); tBox(g, -13, -19, 9, 8, 2.5, BRASS.trim, L0); });
-const tickWreck = () => spr('ct|wreck', 30, (g) => {   // on its back, glass cracked, the spring out
+const countSpr = (n, hot) => spr(`kwt|count|${n}|${hot}`, 25, (g) => { fillEll(g, 0, 0, 23, 23, INK); fillEll(g, 0, 0, 17, 17, hot ? '#fff3d6' : '#c0182b'); g.font = `900 30px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = hot ? '#c0182b' : '#ffffff'; g.fillText(String(n), 0, 1.6); });
+const boom = () => spr('kwt|boom', 40, (g) => { const ring = (r, q, c, l) => { const p = []; for (let i = 0; i < 26; i++) { const a = i / 26 * TAU, d = i % 2 ? r * q : r * (0.92 + 0.08 * Math.sin(i * 3)); p.push([Math.cos(a) * d, Math.sin(a) * d]); } tPoly(g, p, c, undefined, l); }; ring(37, 0.72, '#ff6b3d', 4.4); ring(26, 0.7, '#ffb45c', 0.1); ring(15, 0.7, '#fff3d6', 0.1); });
+const tickBits = () => spr('kwt|bits', 26, (g) => { tCog(g, -13, 6, 7, 7, K.hot); tCog(g, 14, -5, 5.4, 6, K.body); at(g, 2, 12, -0.4, 1, 1, () => spring(g, 16, 4, 4, K.hot, 2)); tBox(g, -13, -19, 9, 8, 2.5, BRASS.trim, L0); });
+const tickWreck = () => spr('kwt|wreck', 30, (g) => {   // on its back, glass cracked, the spring out
   for (const [x, a, s] of [[-13, -2.4, 1], [-5, -1.9, 1], [7, -1.2, -1], [14, -0.7, -1]]) at(g, x, 4, a + (s < 0 ? 0 : Math.PI), s, 1, () => put(g, tickLeg(), 0, 0, 0.9)); at(g, 0, 7, 0.3, 1, 0.82, () => { put(g, tickBody('dead')); stroke(g, [[-9, 5], [-3, 1], [0, 6], [6, 2], [9, 6]], INK, 1.4); }); at(g, 9, 3, -0.7, 1, 1, () => { spring(g, 17, 4.4, 4, K.hot, 2.2); fillEll(g, 18, 0, 3.4, 3.4, INK); fillEll(g, 18, 0, 2, 2, K.dial); });
 });
 const countOf = (e) => Math.max(1, Math.min(5, Math.round(e.count ?? 5 - Math.floor(e.t || 0))));
@@ -231,15 +231,15 @@ const H = COL.shark, S_EYE = [[13, -7]];
 /** A fan of index cards standing up, leaning back. Nose of the shark to +x. */
 const cards = (g, L) => { for (let r = 3; r >= 0; r--) { g.save(); g.translate(5 - r * 4.4, 0); g.rotate(-0.12 - r * 0.13); tPoly(g, [[-8, 2], [8, 2], [8, -21 + r * 2.6], [1, -30 + r * 3], [-8, -30 + r * 3]], r % 2 ? H.card : H.card2, L, 3.8); g.fillStyle = H.tab; g.fillRect(-6, -28 + r * 3, 6, 5); if (!r) for (const y of [-18, -13, -8]) stroke(g, [[-4.6, y], [5, y]], '#c98a72', 1.5); g.restore(); } };
 /** The fin through a torn slot in the floor: bent plate edges, so it is clearly IN the floor. */
-const finSpr = (d) => part(`cs|fin|${d}`, [-32, -38, 30, 16], (g) => {
+const finSpr = (d) => part(`kws|fin|${d}`, [-32, -38, 30, 16], (g) => {
   fillEll(g, 0, 4, 25, 8, INK); fillEll(g, 0, 4, 21, 5.4, '#1a0d08'); cards(g, LV[d]);
   for (const [x, h] of [[-20, 3], [-12, 6], [-3, 7], [7, 7], [16, 5]]) tPoly(g, [[x - 4, 10.6 - Math.abs(x) * 0.14], [x + 5, 10.6 - Math.abs(x) * 0.14], [x + 1, 11 - h - Math.abs(x) * 0.1]], BRASS.steel, LV[d], 2.6);
 }, SS);
-const wake = () => part('cs|wake', [-52, -24, 6, 24], (g) => { for (const [c, w] of [[INK, 5.6], ['#ffc49a', 2.6]]) for (let i = 0; i < 3; i++) { g.globalAlpha = 1 - i * 0.25; g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.ellipse(-8 - i * 11, 0, 13 + i * 2, 11 + i * 4, 0, Math.PI * 0.66, Math.PI * 1.34); g.stroke(); } g.globalAlpha = 1; });   // ripples behind it, wider as they age
-const peek = () => part('cs|peek', [-15, -8, 15, 8], (g) => { fillEll(g, 0, 0, 13, 5.6, INK); for (const x of [-5.6, 5.6]) { eyeWhite(g, x, 0.6, 3.5); g.fillStyle = INK; g.fillRect(x - 5, -6, 10, 4.6); } }, SS);   // two eyes in the slot, half shut
+const wake = () => part('kws|wake', [-52, -24, 6, 24], (g) => { for (const [c, w] of [[INK, 5.6], ['#ffc49a', 2.6]]) for (let i = 0; i < 3; i++) { g.globalAlpha = 1 - i * 0.25; g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.ellipse(-8 - i * 11, 0, 13 + i * 2, 11 + i * 4, 0, Math.PI * 0.66, Math.PI * 1.34); g.stroke(); } g.globalAlpha = 1; });   // ripples behind it, wider as they age
+const peek = () => part('kws|peek', [-15, -8, 15, 8], (g) => { fillEll(g, 0, 0, 13, 5.6, INK); for (const x of [-5.6, 5.6]) { eyeWhite(g, x, 0.6, 3.5); g.fillStyle = INK; g.fillRect(x - 5, -6, 10, 4.6); } }, SS);   // two eyes in the slot, half shut
 const sharkMouth = (o) => (q) => { if (o) { q.moveTo(33, -11); q.quadraticCurveTo(20, -4, 7, 1); q.quadraticCurveTo(16, 12, 26, 17); q.quadraticCurveTo(22, 4, 33, -11); } else { q.moveTo(32, -1); q.quadraticCurveTo(20, 7, 7, 3); q.quadraticCurveTo(20, 9.6, 32, -1); } q.closePath(); };
 /** The whole shark from the side, nose to +x. m = open, shut, daze, hit, dead. The tail is its own sprite. */
-const sharkBody = (m, d) => part(`cs|body|${m}|${d}`, [-34, -42, 42, 26], (g) => {
+const sharkBody = (m, d) => part(`kws|body|${m}|${d}`, [-34, -42, 42, 26], (g) => {
   const L = LV[d], o = m === 'open' || m === 'daze'; g.save(); g.translate(-3, -9); g.scale(0.72, 0.72); cards(g, L); g.restore();
   const nose = o ? [37, -14] : [38, -4];
   toon(g, (q) => { q.moveTo(-28, 2); q.quadraticCurveTo(-14, -17, 8, -18); q.quadraticCurveTo(26, -18, ...nose); if (o) { q.lineTo(8, 1); q.lineTo(29, 18); q.quadraticCurveTo(12, 21, -2, 15); } else { q.quadraticCurveTo(30, 12, 6, 15); } q.quadraticCurveTo(-16, 13, -28, 2); q.closePath(); }, H.top, { cx: 4, cy: -1, rx: 32, ry: 18 }, L);
@@ -250,13 +250,13 @@ const sharkBody = (m, d) => part(`cs|body|${m}|${d}`, [-34, -42, 42, 26], (g) =>
   toon(g, (q) => { q.moveTo(0, 9); q.quadraticCurveTo(-6, 20, -14, 21); q.quadraticCurveTo(-12, 13, -9, 8); q.closePath(); }, H.top, { cx: -7, cy: 14, rx: 7, ry: 7 }, L, 3.4); sharkEye(g, m);
 });
 function sharkEye(g, m) { const [x, y] = S_EYE[0]; eye(g, x, y, 4.8, { daze: 'daze', hit: 'wince', dead: 'dead' }[m] || 'open', -1); if (m === 'open' || m === 'shut') stroke(g, [[x - 6, y - 8], [x + 6.4, y - 4.6]], INK, 3); }
-const sharkGlow = (m) => spr(`cs|glow|${m}`, 25, (g) => sharkEye(g, m));
-const sharkTail = (d) => part(`cs|tail|${d}`, [-26, -20, 6, 18], (g) => toon(g, (q) => { q.moveTo(3, -5); q.quadraticCurveTo(-8, -4, -20, -16); q.quadraticCurveTo(-17, -4, -13, 0); q.quadraticCurveTo(-16, 6, -17, 14); q.quadraticCurveTo(-7, 6, 3, 5); q.closePath(); }, H.top, { cx: -8, cy: -1, rx: 12, ry: 14 }, LV[d]));
+const sharkGlow = (m) => spr(`kws|glow|${m}`, 25, (g) => sharkEye(g, m));
+const sharkTail = (d) => part(`kws|tail|${d}`, [-26, -20, 6, 18], (g) => toon(g, (q) => { q.moveTo(3, -5); q.quadraticCurveTo(-8, -4, -20, -16); q.quadraticCurveTo(-17, -4, -13, 0); q.quadraticCurveTo(-16, 6, -17, 14); q.quadraticCurveTo(-7, 6, 3, 5); q.closePath(); }, H.top, { cx: -8, cy: -1, rx: 12, ry: 14 }, LV[d]));
 /** Loose cards and bent plates flying off where it breaks the floor. */
-const splash = () => spr('cs|splash', 40, (g) => { for (let i = 0; i < 9; i++) { const a = -Math.PI * (0.06 + i * 0.11), r = 24 + (i * 7) % 11; g.save(); g.translate(Math.cos(a) * r, 8 + Math.sin(a) * r * 0.9); g.rotate(a + i); tPoly(g, i % 3 ? [[-5, -4], [5, -4], [5, 4], [-5, 4]] : [[-4, 3], [4, 3], [0, -5]], i % 3 ? H.card : BRASS.steel, L0, 2.8); g.restore(); } });
-const hole = () => part('cs|hole', [-34, -16, 34, 18], (g) => { fillEll(g, 0, 0, 29, 11, INK); fillEll(g, 0, 1, 25, 8, '#1a0d08'); for (let i = 0; i < 10; i++) { const a = i / 10 * TAU, x = Math.cos(a) * 27, y = Math.sin(a) * 10; tPoly(g, [[x - 5, y + 2], [x + 5, y + 2], [x * 0.78, y * 0.55]], BRASS.steel, L0, 2.4); } });
-const jaws = () => spr('cs|jaws', 38, (g) => { for (let i = 0; i < 14; i++) { const a = i / 14 * TAU; g.save(); g.rotate(a); tPoly(g, [[35, -6.4], [35, 6.4], [21, 0]], '#ffffff', undefined, 3.6); g.restore(); } });   // a ring of teeth, points in
-const sharkHeap = () => spr('cs|heap', 34, (g) => { for (let i = 0; i < 12; i++) { g.save(); g.translate(-24 + (i * 17) % 48, 9 + (i * 11) % 12); g.rotate(i * 1.3); tPoly(g, [[-7, -5], [7, -5], [7, 5], [-7, 5]], i % 2 ? H.card : H.card2, L0, 3.2); g.fillStyle = H.tab; g.fillRect(-6, -4, 5, 3); g.restore(); } g.save(); g.translate(-2, 2); g.rotate(0.3); g.scale(0.78, 0.78); put(g, sharkBody('dead', 1)); g.restore(); });
+const splash = () => spr('kws|splash', 40, (g) => { for (let i = 0; i < 9; i++) { const a = -Math.PI * (0.06 + i * 0.11), r = 24 + (i * 7) % 11; g.save(); g.translate(Math.cos(a) * r, 8 + Math.sin(a) * r * 0.9); g.rotate(a + i); tPoly(g, i % 3 ? [[-5, -4], [5, -4], [5, 4], [-5, 4]] : [[-4, 3], [4, 3], [0, -5]], i % 3 ? H.card : BRASS.steel, L0, 2.8); g.restore(); } });
+const hole = () => part('kws|hole', [-34, -16, 34, 18], (g) => { fillEll(g, 0, 0, 29, 11, INK); fillEll(g, 0, 1, 25, 8, '#1a0d08'); for (let i = 0; i < 10; i++) { const a = i / 10 * TAU, x = Math.cos(a) * 27, y = Math.sin(a) * 10; tPoly(g, [[x - 5, y + 2], [x + 5, y + 2], [x * 0.78, y * 0.55]], BRASS.steel, L0, 2.4); } });
+const jaws = () => spr('kws|jaws', 38, (g) => { for (let i = 0; i < 14; i++) { const a = i / 14 * TAU; g.save(); g.rotate(a); tPoly(g, [[35, -6.4], [35, 6.4], [21, 0]], '#ffffff', undefined, 3.6); g.restore(); } });   // a ring of teeth, points in
+const sharkHeap = () => spr('kws|heap', 34, (g) => { for (let i = 0; i < 12; i++) { g.save(); g.translate(-24 + (i * 17) % 48, 9 + (i * 11) % 12); g.rotate(i * 1.3); tPoly(g, [[-7, -5], [7, -5], [7, 5], [-7, 5]], i % 2 ? H.card : H.card2, L0, 3.2); g.fillStyle = H.tab; g.fillRect(-6, -4, 5, 3); g.restore(); } g.save(); g.translate(-2, 2); g.rotate(0.3); g.scale(0.78, 0.78); put(g, sharkBody('dead', 1)); g.restore(); });
 const targetOf = (e, d) => e.target || { x: e.x + Math.cos(e.facing || 0) * d, y: e.y + Math.sin(e.facing || 0) * d };
 function sharkPose(e, env) {
   const s = stateOf(e, SHARK_STATES), k = (e.r || 16) / 16, d = dirOf(e), t = e.t || 0, m = env.motion, T = env.time + (e.seed || 0), q = progress(e, { warn: 0.7, leap: 0.45 }[s] || 1), o = { s, k, d, z: 0, a: 0, m: 'shut', tail: m ? Math.sin(T * 9) * 0.22 : 0, q, sy: 1 };
@@ -300,20 +300,20 @@ export function drawSharkTell(ctx, e, env) {
 // ======================================================================
 export const CRAB_STATES = ['ready', 'type', 'ding', 'slide', 'hit', 'defeated', 'walk'];
 const Q = COL.crab, C_EYES = [[-7.4, -3], [7.4, -3]];
-const crabBody = (f) => part(`cq|body|${f}`, [-28, -19, 28, 24], (g) => {
+const crabBody = (f) => part(`kwq|body|${f}`, [-28, -19, 28, 24], (g) => {
   tBox(g, -20, -10, 40, 28, 7, Q.body, L0); tBox(g, -23, -13, 46, 6.5, 3, BRASS.trim, L0);   // the case, and the rail the paper rides on
   for (let l = 0; l < 2; l++) for (let i = 0; i < 6; i++) { fillEll(g, -13.8 + i * 5.5, 7.4 + l * 5.6, 2.9, 2.9, INK); fillEll(g, -13.8 + i * 5.5, 7 + l * 5.6, 2.1, 2.1, Q.paper); }
   crabFace(g, f);
 }, SS);
 function crabFace(g, f) { const m = { hit: 'wince', dead: 'dead' }[f] || 'open'; C_EYES.forEach(([x, y], i) => eye(g, x, y, 4.6, m, i ? -1 : 1)); if (m === 'open') { stroke(g, [[-13, -10.4], [-3, -7.4]], INK, 2.8); stroke(g, [[13, -10.4], [3, -7.4]], INK, 2.8); } if (f === 'ding') { fillEll(g, 0, 2.6, 3.2, 2.8, INK); } }
-const crabGlow = (f) => part(`cq|glow|${f}`, [-16, -14, 16, 7], (g) => crabFace(g, f), SS);
-const crabLeg = () => part('cq|leg', [-4, -5, 16, 14], (g) => limb(g, [[0, 0], [8, -1], [11, 10]], Q.leg, 3), SS);
-const crabClaw = () => part('cq|claw', [-14, -14, 15, 18], (g) => { limb(g, [[-8, 14], [-2, 5]], Q.arm, 4); tEll(g, 0, 0, 9, 7.8, Q.claw, L0, -0.3); g.fillStyle = INK; g.beginPath(); g.moveTo(1, -1); g.lineTo(12, -8); g.lineTo(12, 3); g.closePath(); g.fill(); }, SS);
-const paperSpr = () => part('cq|paper', [-18, -26, 18, 4], (g) => { tBox(g, -14, -22, 28, 25, 2, Q.paper, L0); }, SS);
-const keyHot = () => spr('cq|key', 5, (g) => { fillEll(g, 0, 0, 3.6, 3.6, INK); fillEll(g, 0, 0, 2.6, 2.6, '#ffb43a'); });
-const bellSpr = () => spr('cq|bell', 16, (g) => { fillEll(g, 0, 8, 3, 3, INK); toon(g, (q) => { q.moveTo(-10, 6); q.quadraticCurveTo(-8, 3, -8, -1); q.bezierCurveTo(-8, -12, 8, -12, 8, -1); q.quadraticCurveTo(8, 3, 10, 6); q.closePath(); }, '#ffb43a', { cx: 0, cy: -2, rx: 9, ry: 8 }, L0, 4); });
-const crabWreck = () => part('cq|wreck', [-34, -24, 34, 26], (g) => { for (const [x, a, s] of [[-14, 0.5, -1], [14, 0.5, 1]]) at(g, x, 12, 0, s, 1, () => put(g, crabLeg(), 6, 0)); at(g, 0, 4, 0.16, 1, 0.9, () => { at(g, 9, -10, 0.7, 0.9, 0.9, () => put(g, paperSpr())); put(g, crabBody('dead')); }); at(g, -17, 0, -0.9, 1, 1, () => spring(g, 14, 3.6, 4, Q.claw, 2)); for (const [x, y] of [[-26, 17], [-18, 21], [22, 19], [28, 13]]) { fillEll(g, x, y, 4, 4, INK); fillEll(g, x, y, 2.8, 2.8, Q.paper); } }, SS);
-const shoveSpr = () => part('cq|shove', [-46, -20, 4, 20], (g) => { for (const [y, l] of [[-13, 26], [0, 42], [13, 30]]) for (const [c, w] of [[INK, 5.6], [SIGN.dust, 2.6]]) stroke(g, [[-l, y], [0, y]], c, w); });
+const crabGlow = (f) => part(`kwq|glow|${f}`, [-16, -14, 16, 7], (g) => crabFace(g, f), SS);
+const crabLeg = () => part('kwq|leg', [-4, -5, 16, 14], (g) => limb(g, [[0, 0], [8, -1], [11, 10]], Q.leg, 3), SS);
+const crabClaw = () => part('kwq|claw', [-14, -14, 15, 18], (g) => { limb(g, [[-8, 14], [-2, 5]], Q.arm, 4); tEll(g, 0, 0, 9, 7.8, Q.claw, L0, -0.3); g.fillStyle = INK; g.beginPath(); g.moveTo(1, -1); g.lineTo(12, -8); g.lineTo(12, 3); g.closePath(); g.fill(); }, SS);
+const paperSpr = () => part('kwq|paper', [-18, -26, 18, 4], (g) => { tBox(g, -14, -22, 28, 25, 2, Q.paper, L0); }, SS);
+const keyHot = () => spr('kwq|key', 5, (g) => { fillEll(g, 0, 0, 3.6, 3.6, INK); fillEll(g, 0, 0, 2.6, 2.6, '#ffb43a'); });
+const bellSpr = () => spr('kwq|bell', 16, (g) => { fillEll(g, 0, 8, 3, 3, INK); toon(g, (q) => { q.moveTo(-10, 6); q.quadraticCurveTo(-8, 3, -8, -1); q.bezierCurveTo(-8, -12, 8, -12, 8, -1); q.quadraticCurveTo(8, 3, 10, 6); q.closePath(); }, '#ffb43a', { cx: 0, cy: -2, rx: 9, ry: 8 }, L0, 4); });
+const crabWreck = () => part('kwq|wreck', [-34, -24, 34, 26], (g) => { for (const [x, a, s] of [[-14, 0.5, -1], [14, 0.5, 1]]) at(g, x, 12, 0, s, 1, () => put(g, crabLeg(), 6, 0)); at(g, 0, 4, 0.16, 1, 0.9, () => { at(g, 9, -10, 0.7, 0.9, 0.9, () => put(g, paperSpr())); put(g, crabBody('dead')); }); at(g, -17, 0, -0.9, 1, 1, () => spring(g, 14, 3.6, 4, Q.claw, 2)); for (const [x, y] of [[-26, 17], [-18, 21], [22, 19], [28, 13]]) { fillEll(g, x, y, 4, 4, INK); fillEll(g, x, y, 2.8, 2.8, Q.paper); } }, SS);
+const shoveSpr = () => part('kwq|shove', [-46, -20, 4, 20], (g) => { for (const [y, l] of [[-13, 26], [0, 42], [13, 30]]) for (const [c, w] of [[INK, 5.6], [SIGN.dust, 2.6]]) stroke(g, [[-l, y], [0, y]], c, w); });
 /** dir = the way it scuttles while typing (default -1, left); it slides back the other way. col 0..1 = how far along the line. */
 function crabPose(e, env) {
   const s = stateOf(e, CRAB_STATES), k = (e.r || 17) / 17, dir = e.dir || -1, t = e.t || 0, m = env.motion, T = env.time + (e.seed || 0), q = progress(e, { ready: 0.6, type: 1.4, ding: 0.5, slide: 0.35 }[s] || 1);
@@ -354,7 +354,7 @@ export function drawCrabTell(ctx, e, env) {
   if (s === 'ready') warnMark(ctx, e.x, e.y - 50 * k, env, t, k);
 }
 const ABC = 'QWERTYUIOPASDFGHJKLZXCVBNM';
-const keySpr = (ch) => spr(`cq|let|${ch}`, 13, (g) => { fillEll(g, 0, 0, 11.6, 11.6, INK); fillEll(g, 0, 0, 9.6, 9.6, '#ff3b4e'); fillEll(g, 0, -0.6, 7.4, 7.2, '#fff3d6'); g.font = `900 12px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#a0101f'; g.fillText(ch, 0, 0.2); });
+const keySpr = (ch) => spr(`kwq|let|${ch}`, 13, (g) => { fillEll(g, 0, 0, 11.6, 11.6, INK); fillEll(g, 0, 0, 9.6, 9.6, '#ff3b4e'); fillEll(g, 0, -0.6, 7.4, 7.2, '#fff3d6'); g.font = `900 12px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#a0101f'; g.fillText(ch, 0, 0.2); });
 /** A typed key in flight. p = { x, y, a: heading, n: 0..25 (which letter), t, r (default 9) }. Red rim = the enemy page colour. drawLetterTell after the lights. */
 export function drawLetter(ctx, p, env) { const s = (p.r || 9) / 9; for (let i = 2; i > 0; i--) { ctx.globalAlpha = 0.34 / i; fillEll(ctx, p.x - Math.cos(p.a || 0) * i * 7 * s, p.y - Math.sin(p.a || 0) * i * 7 * s, 7 * s, 7 * s, '#ff3b4e'); } ctx.globalAlpha = 1; at(ctx, p.x, p.y, env.motion ? Math.sin((p.t ?? env.time) * 14 + (p.n || 0)) * 0.3 : 0, s, s, () => put(ctx, keySpr(ABC[(((p.n || 0) | 0) % 26 + 26) % 26]))); }
 export function drawLetterTell(ctx, p, env) { ctx.globalAlpha = 0.85; at(ctx, p.x, p.y, env.motion ? Math.sin((p.t ?? env.time) * 14 + (p.n || 0)) * 0.3 : 0, (p.r || 9) / 9, (p.r || 9) / 9, () => put(ctx, keySpr(ABC[(((p.n || 0) | 0) % 26 + 26) % 26]))); ctx.globalAlpha = 1; }
@@ -364,7 +364,7 @@ export function drawLetterTell(ctx, p, env) { ctx.globalAlpha = 0.85; at(ctx, p.
 // ======================================================================
 export const CUCKOO_STATES = ['shut', 'warn', 'shout', 'hit', 'defeated'];
 const U = COL.cuckoo, U_EYES = [[2.6, -3]];
-const cuckooHouse = (open) => part(`cu|house|${open}`, [-32, -42, 32, 30], (g) => {
+const cuckooHouse = (open) => part(`kwu|house|${open}`, [-32, -42, 32, 30], (g) => {
   tBox(g, -20, -15, 40, 38, 4, U.case, L0); tPoly(g, [[-28, -10], [0, -36], [28, -10], [21, -7], [0, -25], [-21, -7]], U.roof, L0); for (const x of [-15, 15]) at(g, x, 17, 0, 1, 1, () => tEll(g, 0, 0, 3, 3, BRASS.trim, L0, 0, 2.6));
   fillEll(g, 0, 14, 7.6, 7.6, INK); fillEll(g, 0, 14, 6, 6, '#fff3d6'); stroke(g, [[0, 14], [0, 10]], INK, 1.5); stroke(g, [[0, 14], open ? [0.1, 9.4] : [3, 15.4]], INK, 1.5);
   g.fillStyle = INK; g.beginPath(); g.roundRect(-13, -14, 26, 20, [12, 12, 2, 2]); g.fill(); g.fillStyle = '#2a120c'; g.beginPath(); g.roundRect(-11, -12, 22, 17, [10, 10, 1, 1]); g.fill();
@@ -376,14 +376,14 @@ function shutters(g) {
   g.save(); g.beginPath(); g.roundRect(-12, -13, 24, 19, [11, 11, 1, 1]); g.clip(); g.fillStyle = BRASS.steel; g.fillRect(-12, -13, 24, 20); g.fillStyle = light(BRASS.steel, 0.35); g.fillRect(-12, -13, 5, 20); g.fillStyle = dark(BRASS.steel, 0.25); for (const y of [-9, -5, -1, 3]) g.fillRect(-12, y, 24, 1.3); g.restore(); stroke(g, [[0, -12], [0, 5]], INK, 2.2);
   tBox(g, -15, -5.4, 30, 5.6, 2, BRASS.steelDk, L0); tBox(g, -4, -6.4, 8, 8.4, 2, light(BRASS.steel, 0.3), L0); fillEll(g, 0, -2.6, 1.4, 1.8, INK);
 }
-const shutGlow = () => part('cu|shutglow', [-18, -17, 18, 10], (g) => { g.strokeStyle = INK; g.lineWidth = 5; g.beginPath(); g.roundRect(-12, -13, 24, 19, [11, 11, 1, 1]); g.stroke(); shutters(g); }, SS);
-const bird = (f, d) => spr(`cu|bird|${f}|${d}`, 26, (g) => {   // looks to +x
+const shutGlow = () => part('kwu|shutglow', [-18, -17, 18, 10], (g) => { g.strokeStyle = INK; g.lineWidth = 5; g.beginPath(); g.roundRect(-12, -13, 24, 19, [11, 11, 1, 1]); g.stroke(); shutters(g); }, SS);
+const bird = (f, d) => spr(`kwu|bird|${f}|${d}`, 26, (g) => {   // looks to +x
   const L = LV[d]; for (const [x, a] of [[-4, -2.1], [0, -1.6], [4, -1.1]]) at(g, x, -9, a, 1, 1, () => tEll(g, 5, 0, 6, 2.8, U.crest, L, 0, 3.2)); tPoly(g, [[-9, -1], [-19, -6], [-20, 2], [-17, 7], [-8, 6]], U.crest, L, 3.6); tEll(g, 0, 0, 11.6, 10.6, U.bird, L);
   if (f === 'shout') { fillEll(g, 11, 2, 6, 6.4, '#6a1420'); tPoly(g, [[7, -4], [24, -10], [10, 2]], U.beak, L, 3.6); tPoly(g, [[7, 4], [22, 11], [9, 9]], dark(U.beak, 0.14), L, 3.6); } else tPoly(g, [[9, -3], [22, 1], [9, 5]], U.beak, L, 3.6); birdEye(g, f);
 });
 function birdEye(g, f) { const [x, y] = U_EYES[0]; eye(g, x, y, 4.6, { hit: 'wince', dead: 'dead' }[f] || 'open', -1); if (f === 'shout') stroke(g, [[x - 6, y - 7], [x + 5, y - 4.6]], INK, 2.8); }
-const birdGlow = (f) => spr(`cu|bglow|${f}`, 13, (g) => birdEye(g, f));
-const cone = () => part('cu|cone', [-6, -3, 6, 17], (g) => { tEll(g, 0, 7, 3.8, 6.6, U.cone, L0, 0, 3.4); for (const y of [4, 7, 10]) stroke(g, [[-2.4, y], [2.4, y + 0.6]], dark(U.cone, 0.4), 1); }, SS);
+const birdGlow = (f) => spr(`kwu|bglow|${f}`, 13, (g) => birdEye(g, f));
+const cone = () => part('kwu|cone', [-6, -3, 6, 17], (g) => { tEll(g, 0, 7, 3.8, 6.6, U.cone, L0, 0, 3.4); for (const y of [4, 7, 10]) stroke(g, [[-2.4, y], [2.4, y + 0.6]], dark(U.cone, 0.4), 1); }, SS);
 /** Where the bird is right now, in world px: hit-test this while it shouts. e.reach (30) = how far it springs out along facing. */
 export function cuckooBirdAt(e, env = { motion: false }) {
   const s = stateOf(e, CUCKOO_STATES), k = (e.r || 16) / 16, a = e.facing ?? Math.PI, t = e.t || 0, m = env.motion, R = (e.reach ?? 30) * k; let q = 0;
@@ -422,7 +422,7 @@ const phaseOf = (e) => Math.max(1, Math.min(3, Math.round(e.phase || 1)));
 /** Where each aim swings: [from, to], radians from straight down, + = to the right. */
 export const SWEEPS = { left: [0.1, -1.2], mid: [-0.5, 0.5], right: [-0.1, 1.2] };
 export const sweepOf = (e) => [e.from ?? (SWEEPS[e.aim] || SWEEPS.mid)[0], e.to ?? (SWEEPS[e.aim] || SWEEPS.mid)[1]];
-const hoodSpr = () => part('cg|hood', [-108, -164, 108, 84], (g) => {
+const hoodSpr = () => part('kwg|hood', [-108, -164, 108, 84], (g) => {
   tPoly(g, [[-104, -66], [0, -140], [104, -66]], G.roof, L0, 5.4); stroke(g, [[-78, -74], [0, -128], [78, -74]], dark(G.roof, 0.4), 3); tEll(g, 0, -146, 9, 10, BRASS.trim, L0);
   fillEll(g, 0, -92, 19, 19, INK); fillEll(g, 0, -92, 16, 16, '#2a0f0c');
   toon(g, (q) => q.roundRect(-94, -72, 188, 146, 16), G.hood, { cx: 0, cy: 0, rx: 94, ry: 73 }, L0, 5.4);
@@ -431,38 +431,38 @@ const hoodSpr = () => part('cg|hood', [-108, -164, 108, 84], (g) => {
   tEll(g, 0, 0, 65, 65, BRASS.trim, L0, 0, 5); fillEll(g, 0, 0, 58, 58, INK); fillEll(g, 0, 0, 55.5, 55.5, dark(G.dial, 0.14)); g.save(); g.beginPath(); g.arc(0, 0, 55.5, 0, TAU); g.clip(); fillEll(g, L0[0] * 7, L0[1] * 7, 54, 54, G.dial); g.restore();
   for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, b = i % 3 ? 47.5 : 44; stroke(g, [[Math.cos(a) * 51, Math.sin(a) * 51], [Math.cos(a) * b, Math.sin(a) * b]], INK, i % 3 ? 2.6 : 5); }
 });
-const waistSpr = (open) => part(`cg|waist|${open}`, [-82, 60, 82, 274], (g) => {
+const waistSpr = (open) => part(`kwg|waist|${open}`, [-82, 60, 82, 274], (g) => {
   tBox(g, -74, 58, 148, 212, 6, G.case, L0); for (const s of [-1, 1]) tBox(g, s * 64 - 5, 78, 10, 180, 4, dark(G.case, 0.18), L0);
   g.fillStyle = INK; g.beginPath(); g.roundRect(-54, 78, 108, 182, [30, 30, 4, 4]); g.fill(); g.fillStyle = '#2a0f0c'; g.beginPath(); g.roundRect(-50, 82, 100, 174, [27, 27, 2, 2]); g.fill();
   g.save(); g.beginPath(); g.roundRect(-50, 82, 100, 174, [27, 27, 2, 2]); g.clip(); for (const [x, y, r, n] of [[-28, 118, 26, 11], [24, 142, 32, 13], [-22, 184, 30, 12], [28, 214, 24, 10], [-30, 244, 22, 10]]) { g.beginPath(); cog(g, n, r, r * 0.8, x, y); g.fillStyle = open ? '#b5622c' : '#4a2016'; g.fill(); if (open) { g.strokeStyle = INK; g.lineWidth = 3; g.stroke(); } fillEll(g, x, y, r * 0.3, r * 0.3, '#2a0f0c'); } g.restore();
   if (open) tPoly(g, [[50, 82], [78, 92], [78, 268], [50, 256]], '#d9835a', L0, 4);   // the door hangs open
 });
-const baseSpr = () => part('cg|base', [-106, 254, 106, 326], (g) => { tBox(g, -88, 262, 176, 34, 5, G.roof, L0); tBox(g, -70, 270, 140, 18, 4, dark(G.case, 0.12), L0); tBox(g, -98, 292, 196, 20, 6, G.hood, L0); for (const s of [-1, 1]) tEll(g, s * 78, 316, 14, 7, BRASS.trim, L0); });
+const baseSpr = () => part('kwg|base', [-106, 254, 106, 326], (g) => { tBox(g, -88, 262, 176, 34, 5, G.roof, L0); tBox(g, -70, 270, 140, 18, 4, dark(G.case, 0.12), L0); tBox(g, -98, 292, 196, 20, 6, G.hood, L0); for (const s of [-1, 1]) tEll(g, s * 78, 316, 14, 7, BRASS.trim, L0); });
 /** Eyes, brows, mouth and cracks: drawn again at full strength over the dark. */
 const G_FACE = { calm: 'open', grin: 'open', roar: 'open', strain: 'wince', hurt: 'wince', daze: 'daze', dead: 'dead' };
-const feat = (f, ph) => part(`cg|feat|${f}|${ph}`, [-58, -56, 58, 58], (g) => {
+const feat = (f, ph) => part(`kwg|feat|${f}|${ph}`, [-58, -56, 58, 58], (g) => {
   if (ph > 1) { stroke(g, [[52, -18], [36, -26], [40, -36], [28, -46]], INK, 2.4); stroke(g, [[36, -26], [30, -20]], INK, 2); } if (ph > 2) { stroke(g, [[-54, 12], [-40, 18], [-42, 30], [-28, 38], [-26, 48]], INK, 2.6); stroke(g, [[-40, 18], [-32, 14]], INK, 2); g.fillStyle = '#2a0f0c'; g.beginPath(); g.moveTo(40, 38); g.lineTo(26, 30); g.lineTo(20, 40); g.lineTo(24, 50); g.fill(); }
   const m = G_FACE[f]; G_EYES.forEach(([x, y], i) => eye(g, x, y, 12, m, i ? -1 : 1));
   const b = { calm: 5, grin: 7, roar: 9, strain: 8, hurt: -4, daze: -5, dead: -3 }[f] + (ph - 1); for (const s of [-1, 1]) stroke(g, [[s * 37, -34 - b * 0.6], [s * 6, -32 + b]], INK, 6.4);
   if (f === 'roar') { fillEll(g, 0, 33, 17, 14, INK); fillEll(g, 0, 34, 14, 11, '#6a1420'); for (const x of [-7, 0, 7]) tPoly(g, [[x - 3.6, 22], [x + 3.6, 22], [x, 29]], '#ffffff', L0, 1.6); fillEll(g, 0, 41, 8, 4, '#ff6b6b'); } else if (f === 'grin') { g.fillStyle = INK; g.beginPath(); g.moveTo(-20, 24); g.quadraticCurveTo(0, 48, 20, 24); g.quadraticCurveTo(0, 32, -20, 24); g.fill(); } else if (f === 'strain') { g.fillStyle = INK; g.beginPath(); g.roundRect(-16, 25, 32, 13, 5); g.fill(); g.fillStyle = '#fff'; for (let i = 0; i < 4; i++) g.fillRect(-13.4 + i * 7, 27.6, 5.6, 8); } else if (f === 'daze') { fillEll(g, 2, 33, 10, 8, INK); toon(g, (q) => q.roundRect(-2, 34, 12, 18, 6), '#ff7a7a', { cx: 4, cy: 43, rx: 6, ry: 9 }, L0, 3); } else stroke(g, f === 'calm' ? [[-9, 31], [9, 31]] : [[-14, 34], [-5, 28], [4, 34], [13, 29]], INK, 3.4);
 });
 /** Half of the moustache along +x. kind: 'curl' = at rest, 'arrow' = long, with a red head and a pale edge so it reads over the dark floor. */
-const mouHalf = (kind, d) => part(`cg|mou|${kind}|${d}`, kind === 'arrow' ? [-14, -26, 126, 26] : [-12, -24, 70, 26], (g) => {
+const mouHalf = (kind, d) => part(`kwg|mou|${kind}|${d}`, kind === 'arrow' ? [-14, -26, 126, 26] : [-12, -24, 70, 26], (g) => {
   const p = kind === 'arrow' ? (q) => { q.moveTo(-2, -9); q.quadraticCurveTo(26, -17, 82, -6); q.lineTo(82, 6); q.quadraticCurveTo(26, 15, -2, 9); q.closePath(); } : (q) => { q.moveTo(-2, -6); q.bezierCurveTo(14, -18, 34, -14, 44, 0); q.bezierCurveTo(50, 7, 58, 2, 56, -10); q.bezierCurveTo(68, 6, 54, 21, 38, 15); q.bezierCurveTo(24, 10, 10, 13, -2, 9); q.closePath(); };
   if (kind === 'arrow') { const head = [[76, -17], [112, 0], [76, 17]]; g.strokeStyle = SIGN.eye; g.lineWidth = 11; g.beginPath(); p(g); g.stroke(); g.beginPath(); head.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.stroke(); toon(g, p, MOU, { cx: 40, cy: 0, rx: 44, ry: 13 }, LV[d], 5); tPoly(g, head, SIGN.danger, LV[d], 5); stroke(g, [[8, -3], [68, -1]], light(MOU, 0.3), 2); } else { toon(g, p, MOU, { cx: 28, cy: 0, rx: 32, ry: 15 }, LV[d], 4.6); stroke(g, [[6, -2], [26, -5], [40, 5]], light(MOU, 0.28), 2.2); }
 });
-const bobSpr = (f) => part(`cg|bob|${f}`, [-48, -48, 48, 48], (g) => { tEll(g, 0, 0, 42, 42, G.bob, L0, 0, 5.4); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + 0.39; fillEll(g, Math.cos(a) * 34, Math.sin(a) * 34, 2.6, 2.6, dark(G.bob, 0.45)); } tEll(g, 0, 0, 27, 27, G.core, L0); bobEye(g, f); });
+const bobSpr = (f) => part(`kwg|bob|${f}`, [-48, -48, 48, 48], (g) => { tEll(g, 0, 0, 42, 42, G.bob, L0, 0, 5.4); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + 0.39; fillEll(g, Math.cos(a) * 34, Math.sin(a) * 34, 2.6, 2.6, dark(G.bob, 0.45)); } tEll(g, 0, 0, 27, 27, G.core, L0); bobEye(g, f); });
 function bobEye(g, f) { eye(g, 0, 0, 16, f, 1); if (f === 'open') { stroke(g, [[-19, -19], [15, -13]], INK, 5.4); } }
-const bobGlow = (f) => spr(`cg|bobglow|${f}`, 26, (g) => bobEye(g, f));
-const keySprite = () => part('cg|key', [-12, -36, 56, 36], (g) => { tBox(g, -8, -6, 26, 12, 3, BRASS.trim, L0); toon(g, (q) => { q.moveTo(16, 0); q.bezierCurveTo(18, -38, 52, -38, 50, -14); q.quadraticCurveTo(48, -3, 38, 0); q.quadraticCurveTo(48, 3, 50, 14); q.bezierCurveTo(52, 38, 18, 38, 16, 0); q.closePath(); }, G.bob, { cx: 34, cy: 0, rx: 18, ry: 30 }, L0, 5); for (const y of [-16, 16]) fillEll(g, 35, y, 6, 7, INK); });
-const weightSpr = () => part('cg|weight', [-32, -68, 32, 20], (g) => {   // a cast-iron pine cone
+const bobGlow = (f) => spr(`kwg|bobglow|${f}`, 26, (g) => bobEye(g, f));
+const keySprite = () => part('kwg|key', [-12, -36, 56, 36], (g) => { tBox(g, -8, -6, 26, 12, 3, BRASS.trim, L0); toon(g, (q) => { q.moveTo(16, 0); q.bezierCurveTo(18, -38, 52, -38, 50, -14); q.quadraticCurveTo(48, -3, 38, 0); q.quadraticCurveTo(48, 3, 50, 14); q.bezierCurveTo(52, 38, 18, 38, 16, 0); q.closePath(); }, G.bob, { cx: 34, cy: 0, rx: 18, ry: 30 }, L0, 5); for (const y of [-16, 16]) fillEll(g, 35, y, 6, 7, INK); });
+const weightSpr = () => part('kwg|weight', [-32, -68, 32, 20], (g) => {   // a cast-iron pine cone
   g.strokeStyle = INK; g.lineWidth = 9; g.beginPath(); g.arc(0, -58, 6, 0, TAU); g.stroke(); g.strokeStyle = BRASS.trim; g.lineWidth = 4; g.stroke(); tBox(g, -14, -52, 28, 9, 3, BRASS.trim, L0);
   toon(g, (q) => { q.moveTo(-17, -43); q.bezierCurveTo(-34, -30, -26, 2, 0, 15); q.bezierCurveTo(26, 2, 34, -30, 17, -43); q.closePath(); }, G.weight, { cx: 0, cy: -16, rx: 28, ry: 30 }, L0, 5); for (let r = 0; r < 4; r++) for (let i = 0; i < 4 - (r % 2); i++) { const w = [38, 42, 36, 22][r], x = (i - (3 - (r % 2)) / 2) * w / 3.4, y = -35 + r * 11; stroke(g, [[x - 5, y], [x, y + 6], [x + 5, y]], dark(G.weight, 0.45), 2.4); }
 });
-const dent = () => part('cg|dent', [-46, -26, 46, 28], (g) => { fillEll(g, 0, 2, 33, 17, INK); fillEll(g, 0, 3, 29, 14, '#241a12'); for (let i = 0; i < 11; i++) { const a = i / 11 * TAU, x = Math.cos(a) * 34, y = 2 + Math.sin(a) * 17; tPoly(g, [[x - 6, y + 3], [x + 6, y + 3], [x * 1.22, y * 1.22 - 4]], BRASS.steel, L0, 2.6); } });
-const sprungSpr = (n) => part(`cg|sprung|${n}`, [-14, -16, n * 12 + 22, 16], (g) => { spring(g, n * 12, 9, n, BRASS.trim, 3.4); fillEll(g, n * 12 + 3, 0, 7, 7, INK); fillEll(g, n * 12 + 3, 0, 4.6, 4.6, G.core); });
-const spareCog = (i) => spr(`cg|cog|${i}`, 24, (g) => tCog(g, 0, 0, [20, 15, 11][i], [10, 9, 8][i], [G.bob, G.hood, G.core][i], L0, 4.4));
-const puffSpr = () => part('cg|puff', [-32, -32, 32, 32], (g) => { const q = g.createRadialGradient(0, 0, 2, 0, 0, 31); q.addColorStop(0, 'rgba(236,240,238,0.75)'); q.addColorStop(0.55, 'rgba(226,232,230,0.4)'); q.addColorStop(1, 'rgba(220,228,226,0)'); g.fillStyle = q; g.fillRect(-32, -32, 64, 64); }, 1);
+const dent = () => part('kwg|dent', [-46, -26, 46, 28], (g) => { fillEll(g, 0, 2, 33, 17, INK); fillEll(g, 0, 3, 29, 14, '#241a12'); for (let i = 0; i < 11; i++) { const a = i / 11 * TAU, x = Math.cos(a) * 34, y = 2 + Math.sin(a) * 17; tPoly(g, [[x - 6, y + 3], [x + 6, y + 3], [x * 1.22, y * 1.22 - 4]], BRASS.steel, L0, 2.6); } });
+const sprungSpr = (n) => part(`kwg|sprung|${n}`, [-14, -16, n * 12 + 22, 16], (g) => { spring(g, n * 12, 9, n, BRASS.trim, 3.4); fillEll(g, n * 12 + 3, 0, 7, 7, INK); fillEll(g, n * 12 + 3, 0, 4.6, 4.6, G.core); });
+const spareCog = (i) => spr(`kwg|cog|${i}`, 24, (g) => tCog(g, 0, 0, [20, 15, 11][i], [10, 9, 8][i], [G.bob, G.hood, G.core][i], L0, 4.4));
+const puffSpr = () => part('kwg|puff', [-32, -32, 32, 32], (g) => { const q = g.createRadialGradient(0, 0, 2, 0, 0, 31); q.addColorStop(0, 'rgba(236,240,238,0.75)'); q.addColorStop(0.55, 'rgba(226,232,230,0.4)'); q.addColorStop(1, 'rgba(220,228,226,0)'); g.fillStyle = q; g.fillRect(-32, -32, 64, 64); }, 1);
 
 /** The pendulum right now, in world px: hit-test this. { px, py: pivot, x, y: the bob, r: its radius, a: angle from straight down (+ = right), len }.
  *  e.len (330) and e.bob (42) are the reach and size on the floor; e.ang overrides the angle in any state. */
@@ -507,7 +507,7 @@ function clockHead(ctx, e, env, o, fl, tell) {
   o.mou.forEach(([kind, a, z], i) => at(ctx, 0, 11, 0, i ? 1 : -1, 1, () => at(ctx, 0, 0, a, z, z, () => put(ctx, mouHalf(kind, i ? 1 : -1), 0, 0, 1, fl)))); put(ctx, noseSpr(), 0, 6, 1, fl);
   ctx.restore();
 }
-const noseSpr = () => spr('cg|nose', 12, (g) => tEll(g, 0, 0, 8.4, 7.6, G.nose, L0));
+const noseSpr = () => spr('kwg|nose', 12, (g) => tEll(g, 0, 0, 8.4, 7.6, G.nose, L0));
 function bigKey(ctx, e, env, o, fl) { const { k } = o, a = env.motion ? (e.t || 0) * 5 : 0.5; at(ctx, e.x + (96 + o.x) * k, e.y + 26 * k, 0, k * 1.15, k * 1.15 * (0.35 + 0.65 * Math.abs(Math.cos(a))), () => put(ctx, keySprite(), 0, 0, 1, fl)); }
 /** Steam from its ears: decoration, so it stands still without motion. */
 function steamEars(ctx, e, env, o) { const { k } = o; for (let i = 0; i < o.puff * 2; i++) { const d = i % 2 ? 1 : -1, u = env.motion ? (env.time * 0.9 + i * 0.37) % 1 : 0.3 + i * 0.1; ctx.globalAlpha = (1 - u) * 0.55; put(ctx, puffSpr(), e.x + d * (100 + u * 34) * k, e.y + (-50 - u * 54 + o.drop * DROP) * k, (0.35 + u * 0.6) * k); } ctx.globalAlpha = 1; }
@@ -571,7 +571,7 @@ export const gearTeeth = (r) => Math.max(10, Math.round(r * TAU / 25));
 const RQ = (r) => Math.max(20, Math.round(r / 10) * 10);
 const gearBox = (r) => [-r - 5, -r - 5, r + 5, r + 5];
 /** The plate: flat and lower in contrast than anything alive. No drop shadow (not a wall), no dark openings (not a hole). */
-const gearSpr = (r) => part(`cr|gear|${r}`, gearBox(r), (g) => {
+const gearSpr = (r) => part(`kwr|gear|${r}`, gearBox(r), (g) => {
   const n = gearTeeth(r), q = r - GEAR_TOOTH; g.beginPath(); cog(g, n, r, q); g.strokeStyle = '#120d07'; g.lineWidth = 3.4; g.stroke(); g.fillStyle = BRASS.mid; g.fill();
   g.strokeStyle = BRASS.lt; g.lineWidth = 1.4; g.beginPath(); g.arc(0, 0, q - 2, 0, TAU); g.stroke();
   const a0 = q * 0.52, a1 = q * 0.7, w = 6; for (let i = 0; i < w; i++) { const a = i / w * TAU; g.fillStyle = i % 2 ? BRASS.dark : '#4a3d22'; g.beginPath(); g.arc(0, 0, a0, a + 0.05, a + TAU / w - 0.05); g.arc(0, 0, q * 0.24, a + TAU / w - 0.1, a + 0.1, true); g.closePath(); g.fill(); }   // plates between the spokes, so a turn can be seen
@@ -579,7 +579,7 @@ const gearSpr = (r) => part(`cr|gear|${r}`, gearBox(r), (g) => {
   for (let i = 0, N = Math.max(6, Math.round(q / 9)); i < N; i++) { const a = (i + 0.5) / N * TAU; fillEll(g, Math.cos(a) * (q - 7), Math.sin(a) * (q - 7), 1.9, 1.9, '#1c150b'); fillEll(g, Math.cos(a) * (q - 7) - 0.4, Math.sin(a) * (q - 7) - 0.4, 1.2, 1.2, BRASS.hi); }
   fillEll(g, 0, 0, q * 0.2, q * 0.2, BRASS.lt); fillEll(g, 0, 0, q * 0.15, q * 0.15, BRASS.mid); stroke(g, [[-q * 0.09, 0], [q * 0.09, 0]], '#1c150b', 2.4);
 }, 1.5);
-const gearEdge = (r) => part(`cr|edge|${r}`, gearBox(r), (g) => { g.lineJoin = 'round'; for (const [c, w] of [['#0a0703', 5], [GEAR.way, 1.9]]) { g.beginPath(); cog(g, gearTeeth(r), r, r - GEAR_TOOTH); g.strokeStyle = c; g.lineWidth = w; g.stroke(); } }, 1.5);
+const gearEdge = (r) => part(`kwr|edge|${r}`, gearBox(r), (g) => { g.lineJoin = 'round'; for (const [c, w] of [['#0a0703', 5], [GEAR.way, 1.9]]) { g.beginPath(); cog(g, gearTeeth(r), r, r - GEAR_TOOTH); g.strokeStyle = c; g.lineWidth = w; g.stroke(); } }, 1.5);
 /** Three curved arrows round the plate as one path: longer tails and more heads = faster. way = 1 clockwise on screen, -1 the other way. */
 function arrows(ctx, R, way, lvl, h) {
   const span = [0, 0.42, 0.66, 0.92][lvl], dh = h * 0.95 / R;
@@ -588,9 +588,9 @@ function arrows(ctx, R, way, lvl, h) {
 function paintArrows(ctx, R, way, lvl, h, col, w) { if (!lvl) return; ctx.lineCap = ctx.lineJoin = 'round'; for (const [c, n] of [[INK, w + 3.4], [col, w]]) { ctx.strokeStyle = c; ctx.lineWidth = n; ctx.beginPath(); arrows(ctx, R, way, lvl, h); ctx.stroke(); } }
 const wayOf = (g) => (g.way || Math.sign(g.w || 0) || 1), arrowR = (r) => (r - GEAR_TOOTH) * 0.78, arrowH = (r) => Math.max(6, Math.min(13, r * 0.095));
 /** Hub sign: two arrows chasing each other the other way round. */
-const turnSpr = () => spr('cr|turn', 31, (g) => { for (const [c, w] of [[INK, 10.4], [GEAR.turn, 5.4]]) for (const a of [0, Math.PI]) { g.save(); g.rotate(a); g.strokeStyle = g.fillStyle = c; g.lineWidth = w; g.beginPath(); g.arc(0, 0, 17, 0.35, 2.3); g.stroke(); g.lineWidth = w - 5; g.beginPath(); g.moveTo(-22, 1.5); g.lineTo(-5.5, 9); g.lineTo(-17, 20); g.closePath(); g.stroke(); g.fill(); g.restore(); } });
+const turnSpr = () => spr('kwr|turn', 31, (g) => { for (const [c, w] of [[INK, 10.4], [GEAR.turn, 5.4]]) for (const a of [0, Math.PI]) { g.save(); g.rotate(a); g.strokeStyle = g.fillStyle = c; g.lineWidth = w; g.beginPath(); g.arc(0, 0, 17, 0.35, 2.3); g.stroke(); g.lineWidth = w - 5; g.beginPath(); g.moveTo(-22, 1.5); g.lineTo(-5.5, 9); g.lineTo(-17, 20); g.closePath(); g.stroke(); g.fill(); g.restore(); } });
 /** Hub sign: sound waves, 1 to 3 of them. */
-const loudSpr = (n) => spr(`cr|loud|${n}`, 26, (g) => { for (const [c, w] of [[INK, 8.4], [GEAR.loud, 4.2]]) { stroke(g, [[-12, 0], [-12, 0.1]], c, w * 1.7); for (let i = 0; i < n; i++) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(-12, 0, 10 + i * 9, -0.75, 0.75); g.stroke(); } } });
+const loudSpr = (n) => spr(`kwr|loud|${n}`, 26, (g) => { for (const [c, w] of [[INK, 8.4], [GEAR.loud, 4.2]]) { stroke(g, [[-12, 0], [-12, 0.1]], c, w * 1.7); for (let i = 0; i < n; i++) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(-12, 0, 10 + i * 9, -0.75, 0.75); g.stroke(); } } });
 /** g = { x, y, r, a: angle now, w: radians a second (sign = way), turn: 0..1 while it is about to change direction, noise: 0..1 how much noise is speeding it up }. After the floor, before everything else. */
 export function drawGear(ctx, g, env) {
   const r = g.r || 90, Q0 = RQ(r), lvl = levelOf(g); ctx.save(); ctx.translate(g.x, g.y); ctx.rotate(g.a || 0); put(ctx, gearSpr(Q0), 0, 0, r / Q0); ctx.globalAlpha = g.turn === undefined ? 0.7 : 0.22; paintArrows(ctx, arrowR(r), wayOf(g), lvl, arrowH(r), GEAR.way, 3); ctx.restore();
@@ -604,7 +604,7 @@ export function drawGearTell(ctx, g, env) {
   if (T >= 0) { ctx.globalAlpha = m ? 0.7 + 0.3 * Math.sin(env.time * (9 + T * 10)) : 1; paintArrows(ctx, R, -way, Math.max(1, lvl), h * 1.15, GEAR.turn, 4); } ctx.restore();
   if (T >= 0) { ctx.lineCap = 'butt'; for (const [c, w, q] of [['rgba(10,7,3,0.8)', 8, 1], [GEAR.turn, 4.4, T]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.arc(g.x, g.y, r - GEAR_TOOTH - 3, -Math.PI / 2, -Math.PI / 2 - way * TAU * Math.max(0.01, q), way > 0); ctx.stroke(); } at(ctx, g.x, g.y, m ? -way * (0.3 + T * 1.4) : 0, z * -way, z, () => put(ctx, turnSpr())); } else if (n > 0.3 && lvl) at(ctx, g.x, g.y, 0, z, z, () => { ctx.globalAlpha = m ? 0.75 + 0.25 * Math.sin(env.time * 12) : 1; put(ctx, loudSpr(n > 0.8 ? 3 : n > 0.55 ? 2 : 1)); ctx.globalAlpha = 1; });
 }
-const dialSpr = () => part('cr|dial', [-24, -24, 24, 34], (g) => { tBox(g, -5, 14, 10, 16, 2, BRASS.hi, L0); tEll(g, 0, 0, 20, 20, BRASS.hi, L0); fillEll(g, 0, 0, 15.4, 15.4, INK); fillEll(g, 0, 0, 14, 14, '#e9ece6'); for (let i = 0; i < 7; i++) { const a = Math.PI * (0.8 + i * 1.4 / 6); stroke(g, [[Math.cos(a) * 12.4, Math.sin(a) * 12.4], [Math.cos(a) * 9.6, Math.sin(a) * 9.6]], i > 4 ? INK : '#6b7478', i > 4 ? 2.6 : 1.6); } }, SS);
+const dialSpr = () => part('kwr|dial', [-24, -24, 24, 34], (g) => { tBox(g, -5, 14, 10, 16, 2, BRASS.hi, L0); tEll(g, 0, 0, 20, 20, BRASS.hi, L0); fillEll(g, 0, 0, 15.4, 15.4, INK); fillEll(g, 0, 0, 14, 14, '#e9ece6'); for (let i = 0; i < 7; i++) { const a = Math.PI * (0.8 + i * 1.4 / 6); stroke(g, [[Math.cos(a) * 12.4, Math.sin(a) * 12.4], [Math.cos(a) * 9.6, Math.sin(a) * 9.6]], i > 4 ? INK : '#6b7478', i > 4 ? 2.6 : 1.6); } }, SS);
 /** HUD sign, 48 x 70, top left at (x, y): a pressure gauge. The needle climbs, steam blows and waves light up the louder you are. noise 0..1. */
 export function drawGearNoise(ctx, x, y, noise, env) {
   const n = clamp01(noise || 0), m = env.motion; ctx.save(); ctx.translate(x + 22, y + 34);
@@ -612,7 +612,7 @@ export function drawGearNoise(ctx, x, y, noise, env) {
   put(ctx, dialSpr()); const a = Math.PI * (0.8 + 1.4 * n) + (m && n > 0.3 ? Math.sin(env.time * 34) * 0.05 * n : 0); stroke(ctx, [[Math.cos(a) * -3, Math.sin(a) * -3], [Math.cos(a) * 10.6, Math.sin(a) * 10.6]], INK, 2.8); fillEll(ctx, 0, 0, 2.6, 2.6, INK);
   const lit = Math.ceil(n * 3 - 0.05); for (let i = 0; i < lit; i++) arcs(ctx, 10, 0, 15 + i * 6, 0, 0.5, GEAR.loud, 2.4); ctx.restore();
 }
-const ventSpr = () => part('cr|vent', [-20, -14, 20, 14], (g) => { g.fillStyle = '#120d08'; g.beginPath(); g.roundRect(-17, -11, 34, 22, 4); g.fill(); g.fillStyle = BRASS.steelDk; g.beginPath(); g.roundRect(-15, -9, 30, 18, 3); g.fill(); g.fillStyle = '#231d17'; for (let i = 0; i < 4; i++) g.fillRect(-12, -6.6 + i * 3.8, 24, 1.8); for (const x of [-13, 13]) for (const y of [-7, 7]) fillEll(g, x, y, 1, 1, '#9aa3a8'); });
+const ventSpr = () => part('kwr|vent', [-20, -14, 20, 14], (g) => { g.fillStyle = '#120d08'; g.beginPath(); g.roundRect(-17, -11, 34, 22, 4); g.fill(); g.fillStyle = BRASS.steelDk; g.beginPath(); g.roundRect(-15, -9, 30, 18, 3); g.fill(); g.fillStyle = '#231d17'; for (let i = 0; i < 4; i++) g.fillRect(-12, -6.6 + i * 3.8, 24, 1.8); for (const x of [-13, 13]) for (const y of [-7, 7]) fillEll(g, x, y, 1, 1, '#9aa3a8'); });
 /** A floor vent with steam. v = { x, y, seed }. Decoration: with motion off one still, faint puff. Draw it with the floor, under everything. */
 export function drawSteam(ctx, v, env) { put(ctx, ventSpr(), v.x, v.y); for (let i = 0; i < 3; i++) { const u = env.motion ? (env.time * 0.35 + (v.seed || 0) * 0.31 + i / 3) % 1 : 0.35 + i * 0.12; ctx.globalAlpha = (1 - u) * 0.3 * Math.min(1, u * 6); put(ctx, puffSpr(), v.x + Math.sin(u * 5 + i) * 7, v.y - 6 - u * 46, 0.35 + u * 0.7); } ctx.globalAlpha = 1; }
 
@@ -692,9 +692,9 @@ const SCENES = [
 ];
 /** A picture drawn once at SS px per unit, then only one drawImage. */
 function picture(key, w, h, draw) { return part(key, [0, 0, w, h], (g) => { g.beginPath(); g.rect(0, 0, w, h); g.clip(); draw(g); }, SS); }
-export function drawChapter(ctx, i, x, y, w, h) { const n = Math.max(0, Math.min(4, i | 0)); ctx.drawImage(picture(`cx|ch${n}`, 240, 150, SCENES[n]), x, y, w, h); }
+export function drawChapter(ctx, i, x, y, w, h) { const n = Math.max(0, Math.min(4, i | 0)); ctx.drawImage(picture(`kwx|ch${n}`, 240, 150, SCENES[n]), x, y, w, h); }
 export function drawCover(ctx, x, y, w, h) {
-  ctx.drawImage(picture('cx|cover', 240, 336, (g) => {
+  ctx.drawImage(picture('kwx|cover', 240, 336, (g) => {
     g.fillStyle = SPINE; g.fillRect(0, 0, 240, 336); g.fillStyle = dark(SPINE, 0.36); g.fillRect(0, 0, 18, 336); g.fillStyle = 'rgba(255,255,255,0.14)'; g.fillRect(18, 0, 2, 336); g.strokeStyle = '#2c2008'; g.lineWidth = 3; g.strokeRect(30, 12, 198, 312); g.strokeStyle = '#f0dc9a'; g.lineWidth = 1.4; g.strokeRect(34, 16, 190, 304);
     for (const [a, b] of [[34, 16], [224, 16], [34, 320], [224, 320]]) { fillEll(g, a, b, 6.4, 6.4, INK); fillEll(g, a, b, 4.6, 4.6, '#e6cf86'); stroke(g, [[a - 2.6, b - 2], [a + 2.6, b + 2]], INK, 1.4); }
     g.save(); g.beginPath(); g.arc(129, 204, 92, 0, TAU); g.strokeStyle = INK; g.lineWidth = 10; g.stroke(); g.strokeStyle = '#e6cf86'; g.lineWidth = 4; g.stroke(); g.clip(); wall(g, 240, 336, '#3c2817', '#7a5430', [[66, 150, 40, 15], [196, 256, 46, 16], [194, 138, 26, 11], [58, 262, 30, 12]]); glowAt(g, 129, 190, 100, 'rgba(255,226,160,0.65)'); g.restore();
@@ -702,7 +702,7 @@ export function drawCover(ctx, x, y, w, h) {
   }), x, y, w, h);
 }
 export function drawSpine(ctx, x, y, w, h) {
-  ctx.drawImage(picture('cx|spine', 78, 216, (g) => {
+  ctx.drawImage(picture('kwx|spine', 78, 216, (g) => {
     g.fillStyle = SPINE; g.fillRect(0, 0, 78, 216); g.fillStyle = light(SPINE, 0.2); g.fillRect(5, 0, 12, 216); g.fillStyle = dark(SPINE, 0.34); g.fillRect(60, 0, 18, 216); for (const y0 of [10, 146, 202]) { g.fillStyle = INK; g.fillRect(0, y0 - 1.5, 78, 9); g.fillStyle = '#f0dc9a'; g.fillRect(0, y0, 78, 3); g.fillRect(0, y0 + 4.5, 78, 1.5); }
     g.save(); g.translate(39, 80); g.rotate(-Math.PI / 2); title(g, 'CLOCKWORK', 4, 1, 22, '#fff8e4', 112); g.restore(); g.save(); g.translate(39, 178); g.scale(0.34, 0.34); tCog(g, 0, 0, 76, 14, BRASS.lt, L0, 10); tEll(g, 0, 0, 58, 58, G.dial, L0, 0, 8); put(g, feat('calm', 1)); pupils(g, G_EYES, 12, 1); for (const i of [0, 1]) at(g, 0, 11, 0, i ? 1 : -1, 1, () => put(g, mouHalf('curl', i ? 1 : -1))); put(g, noseSpr(), 0, 6); g.restore(); g.strokeStyle = INK; g.lineWidth = 4; g.strokeRect(0, 0, 78, 216);
   }), x, y, w, h);

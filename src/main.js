@@ -44,6 +44,8 @@ import './boss-mort.js';
 import { duelRoom } from './mechanic-duel.js';
 import './boss-pen.js';
 import { vineRoom } from './mechanic-vines.js';
+import { gearRoom } from './mechanic-gears.js';
+import './boss-grandfather.js';
 import { tideState } from './mechanic-noise-tide.js';
 import { inkEscape } from './boss-inkmaw.js';
 import { MONSTERS, BOSSES } from './monsters.js';
@@ -374,6 +376,7 @@ function startWave(n) {
   buildBackground();
   resetFlow();
   player.x = W / 2; player.y = H / 2; player.vx = player.vy = 0;
+  mech.placed?.(player);   // the room's mechanic may move the start spot (the Grandfather's clock stands in the middle)
   if (n !== 1) game.guide = null;
   setSpawnQueue(game.guide ? [] : (isStory() ? composeRoom(game.wingN, n, rng, game.diff, new Rng(hashString(`editions:${game.seed}:${game.wingN}:${n}`))) : composeWave(n, rng)).spawns);   // guided room: beats add their own spawns
   game.waveT = 0; game.noHitWave = true; game.boss = null;
@@ -1087,7 +1090,7 @@ function updatePlayer(dt) {
     autoTarget = t;
     if (t) {
       const L = aimVariant === 'all' ? leadPoint(t, p, stats.projSpeed) : t;
-      p.aim = Math.atan2(L.y - p.y, L.x - p.x); firing = true;
+      p.aim = mech.aim ? mech.aim(p, L) : Math.atan2(L.y - p.y, L.x - p.x); firing = true;
       if (DEBUG) { p.autoAim = { n: (p.autoAim?.n || 0) + 1, ok: (p.autoAim?.ok ?? true) && (vis(t) || !enemies.some(vis)) }; } // QA only
     } else autoTarget = null;
   } else if (src === 'mouse') {
@@ -1660,7 +1663,7 @@ function updateBooks(dt) {
         if (e.dead || e.under || b.hit.has(e)) continue;   // books fly over a submerged eel
         const rr = e.r + b.r;
         if (e.trans > 0 && (e.x - b.x) ** 2 + (e.y - b.y) ** 2 < rr * rr) { bossImmune(e); continue; }   // books pass through
-        if ((e.x - b.x) ** 2 + (e.y - b.y) ** 2 < rr * rr) {
+        if (e.hits ? e.hits(b) : (e.x - b.x) ** 2 + (e.y - b.y) ** 2 < rr * rr) {   // e.hits: a boss drawn bigger than a circle
           b.hit.add(e);
           if (e.ward) { e.ward('throw', b); break; }   // books bounce off him
           const crit = Math.random() < critChance();
@@ -1892,6 +1895,7 @@ if (DEBUG) {
     unlockAll: () => { setProgress(unlockEverything(progress)); saveProgress(); },
 
     get vineRoom() { return vineRoom(); },   // book 5: the vines (balance bot, QA)
+    get gearRoom() { return gearRoom(); },   // book 6: the gears
     get duel() { return duelRoom(); },   // book 4: the duel and the monsters (balance bot, QA)
     get quietRoom() { return quietRoom(); },   // book 3: The Quiet One and the floor monsters (balance bot, QA)
     noiseTide: tideState, inkEscape, useMechanic: (hooks) => { addMechanic('qa', hooks); qaMechanic = 'qa'; }, setTide: (t) => { game.tideT = t; game.tidePh = tidePhase(t).phase; },   // QA: jump to a point of the tide cycle (v1.30.0)

@@ -49,7 +49,7 @@ const ROOMS_FLAG = arg('rooms', 'new') === 'old' ? '&legacyrooms=1' : '';
 const [VW, VH] = arg('viewport', '1280x720').split('x').map(Number);
 const HUMAN = arg('human', '0') === '1';   // human-like bot: reaction delay, sloppy dodging (v1.15.2)
 const DODGE = Number(arg('dodge', 0.8));   // chance the bot notices each shockwave ring (v1.19.1)
-const CARELESS = arg('careless', '0');   // The Western: 1 = misses half the duels, never = loses every duel, off = no duels at all
+const CARELESS = arg('careless', '0');   // The Western: 1 = misses half the duels, never = loses every duel, off = no duels at all. Clockwork: ride | still
 const LOUD = arg('loud', '0') === '1';   // never SHHH! (the Sunken Stacks' water, the Conservatory's vines)
 const AIM = arg('aim', 'all');   // auto-aim variant for measuring: today | open | sticky | all (v1.15.3)
 // v1.27.0: --builds=1 plays one run set per build (a perk priority list, see BUILDS in balance-lib.mjs) and writes build-table.md.
