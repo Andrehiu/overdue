@@ -1,4 +1,4 @@
-# Books status (updated 23 Dec 2026, 17:03 SGT)
+# Books status (updated 23 Dec 2026, 17:06 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
@@ -58,6 +58,8 @@
 - **Stage 3, perk looks and gold hearts** (`claude/books-s3` c4f70b4, CI green, full QA passed). Tests 672/672 after merge, replay of 76 rooms identical.
 
 ## Notes for the next planner
+- **Seven chapter bosses merged locally (17:06) as 84482e8:** 231f061, 804 tests, films looked at. Replay differs from r-28 only in story author boss rooms and the two author builds; endless identical. **New replay baseline: r-auth2.json.** Wing 17 frame time mostly fails there (author adds 0.04 ms); watch it. Rules 1 session is done.
+- **Owner asked why CI keeps failing (17:06).** Last 200 runs: 54 red, 143 green. Causes: unfinished work pushed (menus, combos), the duel tip bug on every branch (fixed f47217f), checks that fail by chance, slow runners in boss rooms. Rule now: **work in progress is pushed with [skip ci]; without it only after the touched QA sections pass locally.** Fix session makes the chance failures reliable without loosening any check (19:00). Put this rule in every new handoff.
 - **Local stack e76a586 (17:03):** + eel fix ee958e5 (real in play: split Annotated eels/boats lost their place), 774 tests, replay same. Rooms CI 90816fe failed only on the old duel tip check, which f47217f fixes. Title 4a20371 is green. Only the combo card height (17:45) holds back the push; fix session is done.
 - **OWNER, 17:00, title: "See if you can add more to it but keep the same theme to the title".** Title session: lamp flicker into the game first, then a preview page with 9-10 quiet touches, each with a switch, and its best 3-4 (19:00). Show the owner; nothing beyond the flicker goes in before they choose.
 - **Late ending explained and fixed** (51b9092): blots splitting after the last scene started had to be found and killed first; older bug. Merged locally as d615f53, 772 tests, replay same.

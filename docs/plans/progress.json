@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T09:00:32Z",
+ "updated": "2026-12-23T09:06:57Z",
  "headline": "2.0 is now one bigger release: new chapter bosses, one look for every menu and a room of its own for every book go in before it ships. Nothing new is live for players.",
  "stages": [
   {
@@ -260,6 +260,11 @@
   }
  ],
  "log": [
+  {
+   "id": "l33",
+   "at": "2026-12-23T09:06:57Z",
+   "text": "The seven chapter bosses, rules and art, are joined in"
+  },
   {
    "id": "l32",
    "at": "2026-12-23T09:00:32Z",
