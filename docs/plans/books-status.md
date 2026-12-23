@@ -1,4 +1,4 @@
-# Books status (updated 23 Dec 2026, 16:36 SGT)
+# Books status (updated 23 Dec 2026, 16:40 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
@@ -58,6 +58,7 @@
 - **Stage 3, perk looks and gold hearts** (`claude/books-s3` c4f70b4, CI green, full QA passed). Tests 672/672 after merge, replay of 76 rooms identical.
 
 ## Notes for the next planner
+- **Merged locally (16:40) as 0bbdc1f:** duel panel fix (f47217f) and rooms (a89de6b), 755 tests, replay same as r-28. Push to books-200 when both CIs are green (known slow-machine boss-room frame checks don't count). The Horror's chalk star becomes a bookish drawing (rooms session). Fix session is done.
 - **OWNER DECISION 16:36, title screen: "I did like the original title it was kind of mysterious and not so in your face. I like the subtle part of it."** The original (books-200 1d4acce) goes back; new title art A/B/C is out. The artist also makes one picture of the original with at most two almost hidden touches, for the owner to compare. Don't merge f77f4c5's title; monsters' edge and ending stay.
 - **Weekly usage limit hit at 16:31** (stopped the menus session; resets 27 Dec 09:00 SGT unless the owner resets). It worked again by 16:33, so all sessions got a message to go on and push first. If sessions stop with "weekly limit": tell the owner, don't restart in a loop.
 - Trial merge of books-200 + title art (f77f4c5) + rooms (a89de6b): no real conflicts (only CODEMAP.md), 763 tests, replay same, looks very good. Waiting for the title artist's report and CI. The small lines under the title's buttons sit tight: menus session evens them out.
