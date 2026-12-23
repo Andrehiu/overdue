@@ -21,7 +21,7 @@ import { sim } from './sim.js';
 
 const STEP_EVERY = 0.4;   // s between footstep sounds while moving: its aim needs them to lead (quiet-one.js)
 const KILL_LOUD = 0.8;    // in the game a monster going down carries further than the rules' default: it is what calls it to the crowd
-const ARM_HP = 3;         // x the room's health multiplier
+const ARM_HP = 3.75;         // x the room's health multiplier
 const art = { time: 0, motion: true, look: player };
 let R = null;             // the running room
 

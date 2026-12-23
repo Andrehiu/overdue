@@ -60,7 +60,7 @@ export const roomGoal = (wing, room) => ((SURVIVE_ROOMS[wing] || []).includes(ro
 // weights: enemy mix · unlockShift: enemy types arrive earlier · density: extra shelves per half
 // shapes: the room layouts this wing uses (see arena.js) · gapMult: < 1 means less breathing room between spawn groups · eliteBonus: extra elite chance
 /** The most pages an elite may burst into (house rule: every attack can be dodged). A page hits within 14 px of the player's middle
- *  (page 5 + player 11 - 2), so with 17 pages a gap is still open 80 px from the elite; the cap is 8, so it can be dodged beside it too (test/burst.test.js). */
+ *  (page 5 + player 11 - 2): 17 pages would still leave a gap 80 px away; capped at 8 (books 3 to 7 lost most hearts to them). test/burst.test.js. */
 export const MAX_BURST = 8;
 /** The same easing (or sharpening) on every room of a wing. Balance part 1 uses it for elite death bursts, which the threat tests don't count. */
 const everyRoom = (e, more = {}) => Object.fromEntries(Array.from({ length: 9 }, (_, i) => [i + 1, { ...e, ...more[i + 1] }]));
@@ -106,27 +106,27 @@ export const WINGS = [
   // ---- v1.17.0: wings 13-15 (wing 16 follows below, v1.20.0). Gentle steps up from the Cistern (see budgetBoost / eliteBonus / gapMult); wing 15 ends on the Harbourmaster.
   { act: 2, id: 'tidepools', mechanic: 'noise-tide', editions: ['damp', 'annotated'], shapes: ['islands', 'causeway', 'pillars'], icon: '🐚', name: 'The Tide Pools', blurb: 'Many small islands and a lot of bridges. The eels like it.',
     intro: "Low tide. Everything that lives here is awake.", taunt: "Shallow, shallow, shallow... deep.", cleared: "The Tide Pools settle. A shell clicks shut.",
-    weights: { worm: 1 }, enemyTypes: { eel: 1.3, boat: 0.8 }, unlockShift: 6, eliteBonus: 0.14, budgetBoost: 1.19, gapMult: 0.7, chapter: { spawnMult: 1.4 }, floorHue: 188, rug: '#12343c' },
+    weights: { worm: 1 }, enemyTypes: { eel: 1.3, boat: 0.8 }, unlockShift: 6, eliteBonus: 0.14, budgetBoost: 1.19, gapMult: 0.7, chapter: { spawnMult: 1.3 }, floorHue: 188, rug: '#12343c' },
   { act: 2, id: 'drydock', editions: ['bound', 'duedate'], shapes: ['causeway', 'islands', 'reading'], icon: '⚓', name: 'The Dry Dock', blurb: 'Long causeways, boats everywhere, golems on the quay.',
     intro: "The boats are in. The captain is not.", taunt: "Anchors aweigh. Fines too.", cleared: "The Dry Dock empties. Somewhere, a bell.",
-    weights: { golem: 1.2, patron: 1 }, enemyTypes: { boat: 1.4, eel: 0.9 }, unlockShift: 6, eliteBonus: 0.14, eliteCap: 0.42, budgetBoost: 1.16, gapMult: 0.68, chapter: { spawnMult: 1.4 }, floorHue: 192, rug: '#103038' },
+    weights: { golem: 1.2, patron: 1 }, enemyTypes: { boat: 1.4, eel: 0.9 }, unlockShift: 6, eliteBonus: 0.14, eliteCap: 0.42, budgetBoost: 1.16, gapMult: 0.68, chapter: { spawnMult: 1.3 }, floorHue: 192, rug: '#103038' },
   { act: 2, id: 'harbour', editions: ['damp', 'overdue'], boss: 'harbourmaster', mechanic: 'noise-tide-harbour', roomEase: everyRoom({ deathBurst: 17 }), shapes: ['islands', 'causeway', 'reading'], icon: '🏮', name: 'The Lantern Harbour', blurb: 'The last light on the water. The Harbourmaster is on duty.',
     intro: "Lanterns lit. The harbour is open for business.", taunt: "No ship leaves this harbour with an overdue book. Including yours.", cleared: "The Lantern Harbour goes dark. Quiet tide.",
-    weights: { patron: 1.3, golem: 0, worm: 0, bunny: 6 }, enemyTypes: { eel: 1.1, boat: 1.2 }, unlockShift: 6, eliteBonus: 0.14, eliteCap: 0.42, budgetBoost: 1.14, gapMult: 0.66, chapter: { spawnMult: 1.8 }, floorHue: 198, rug: '#0e2c36' },
+    weights: { patron: 1.3, golem: 0, worm: 0, bunny: 6 }, enemyTypes: { eel: 1.1, boat: 1.2 }, unlockShift: 6, eliteBonus: 0.14, eliteCap: 0.42, budgetBoost: 1.14, gapMult: 0.66, chapter: { spawnMult: 1.3 }, eliteShare: 1.6, floorHue: 198, rug: '#0e2c36' },
   // ---- v1.20.0: wing 16. No `boss` field: its room 9 is the usual tome boss, with this wing's bossTier.
   { act: 2, id: 'reservoir', editions: ['hardback', 'bound'], shapes: ['causeway', 'pillars', 'islands'], icon: '💧', name: 'The Reservoir', blurb: 'Still water, deep shelves, and boats that never stop circling.',
     intro: "The reservoir is full. So is your reading list.", taunt: "Every overdue book ends up here. Eventually. At the bottom.", cleared: "The Reservoir settles. The water keeps your secrets.",
-    weights: { golem: 1.3, patron: 1.3, worm: 1.1 }, enemyTypes: { eel: 1.2, boat: 1.2 }, unlockShift: 6, eliteBonus: 0.14, eliteCap: 0.42, budgetBoost: 1.12, gapMult: 0.64, chapter: { spawnMult: 1.8 }, floorHue: 202, rug: '#0c2830' },
+    weights: { golem: 1.3, patron: 1.3, worm: 1.1 }, enemyTypes: { eel: 1.2, boat: 1.2 }, unlockShift: 6, eliteBonus: 0.14, eliteCap: 0.42, budgetBoost: 1.12, gapMult: 0.64, chapter: { spawnMult: 1.3 }, floorHue: 202, rug: '#0c2830' },
   // ---- v1.30.0: wings 17-18 (Act II continues), one new thing each. No `boss` field: room 9 is the usual tome boss. `forced` = the shape of the elite and boss rooms (default: the wing's most open dry shape).
   // The Sunken Stacks' tide (src/noise-tide.js, main chapters) rises with noise and slows you. Its elite and boss rooms keep water (islands), or there would be nothing to flood.
   { act: 2, id: 'floodgates', editions: ['annotated', 'duedate'], tide: true, mechanic: 'noise-tide', forced: 'islands', shapes: ['causeway', 'islands'], icon: '🚪', name: 'The Floodgates', blurb: 'The gates are open and the tide comes in. Watch the shore.',
     intro: "The gates are open. So is your account.", taunt: "Every tide brings something back. Usually you.", cleared: "The Floodgates close. The tide forgets you, for now.",
-    weights: { patron: 1.3, golem: 1.2, worm: 1, bunny: 3 }, enemyTypes: { eel: 1.2, boat: 1.3 }, unlockShift: 7, eliteBonus: 0.14, eliteCap: 0.42, budgetBoost: 1.12, gapMult: 0.63, chapter: { spawnMult: 1.84 }, floorHue: 172, rug: '#123f3a' },
+    weights: { patron: 1.3, golem: 1.2, worm: 1, bunny: 3 }, enemyTypes: { eel: 1.2, boat: 1.3 }, unlockShift: 7, eliteBonus: 0.14, eliteCap: 0.42, budgetBoost: 1.12, gapMult: 0.63, chapter: { spawnMult: 1.69 }, floorHue: 172, rug: '#123f3a' },
   // Wing 18's twist is the hull room (arena.js): a sunken ship's deck with masts for cover and water all round. Elite and boss rooms are on deck too.
   // Its boss is Old Inkmaw (src/boss-inkmaw.js).
   { act: 2, id: 'wreck', mechanic: 'noise-tide', boss: 'inkmaw', editions: ['bound', 'overdue'], forced: 'hull', shapes: ['hull', 'causeway', 'islands'], icon: '⛵', name: 'The Wreck', blurb: 'A sunken ship, wide open to the sea. Boats and eels have moved in.',
     intro: "The ship went down with every overdue book aboard.", taunt: "Abandon ship. Or your fines. Your pick.", cleared: "The Wreck groans and settles. Nothing left to salvage.",
-    weights: { golem: 1.3, patron: 1.2, worm: 1.1, bunny: 3 }, enemyTypes: { eel: 1.4, boat: 1.5 }, unlockShift: 7, eliteBonus: 0.14, eliteCap: 0.42, budgetBoost: 1.34, gapMult: 0.62, chapter: { spawnMult: 2.1 }, floorHue: 340, rug: '#3a1424' },
+    weights: { golem: 1.3, patron: 1.2, worm: 1.1, bunny: 3 }, enemyTypes: { eel: 1.4, boat: 1.5 }, unlockShift: 7, eliteBonus: 0.14, eliteCap: 0.42, budgetBoost: 1.34, gapMult: 0.62, chapter: { spawnMult: 1.88 }, eliteShare: 1.2, floorHue: 340, rug: '#3a1424' },
 ];
 
 /** New books live in their own files: each is { id (books.js), chapter (chapters.js fields), wings: [...], theme?: {act, name, short, blurb, colours} }.
@@ -214,14 +214,24 @@ export function threat(d) {
 
 const mix = (def, room) => ({ ...def.weights, ...def.enemyTypes, ...def.roomEase?.[room]?.weights });
 
+/** A wing's `eliteShare` thins the random elites of its ordinary rooms (their pages and bursts were most of the hearts lost); the elite room stays all elite. */
+const eliteOf = (def, d) => (d.eliteChance >= 1 ? 1 : d.eliteChance * (def.eliteShare ?? 1));
+
 /** The spawn list for a story room. Layout seeds are fixed per wing+room; spawns vary with the run seed. `d` = difficulty with a door applied. */
 export function composeRoom(wing, room, rng, d = difficulty(wing, room), edRng = new Rng(hashString(`editions:${wing}:${room}`))) {
   const def = WINGS[wing - 1];
-  const opts = { boss: d.kind === 'boss', weights: mix(def, room), unlockShift: def.unlockShift ?? chapterFor(wing).unlockShift, gapMult: d.gapMult, eliteChance: d.eliteChance };
+  const opts = { boss: d.kind === 'boss', weights: mix(def, room), unlockShift: def.unlockShift ?? chapterFor(wing).unlockShift, gapMult: d.gapMult, eliteChance: eliteOf(def, d) };
   const plan = editionPlan(def, room, roomsIn(wing), edRng);   // v1.21.0 Editions: own seeded stream, so the main rng is untouched
   if (plan) opts.edition = plan;
   const pos = curveRoom(room, wing);
-  if (d.goal !== 'survive') return composeWave(pos, rng, { ...opts, budget: d.budget });
+  if (d.goal !== 'survive') {
+    const wave = composeWave(pos, rng, { ...opts, budget: d.budget });
+    if (def.early) {   // the wing's own monsters come sooner (`early` scales their spawn times)
+      for (const s of wave.spawns) if (def.enemyTypes?.[s.type]) s.t = +(s.t * def.early).toFixed(3);
+      wave.spawns.sort((a, b) => a.t - b.t);
+    }
+    return wave;
+  }
   // Survive: a rising siege. The total budget is split into three chunks weighted toward the end (20% / 30% / 50%),
   // and each chunk's spawn times are fitted into its own slice of the timer, so the same enemies arrive in a
   // thin trickle first and a crush last. Every spawn lands before SURVIVE_END, never at the buzzer.
@@ -241,7 +251,7 @@ export function composeRoom(wing, room, rng, d = difficulty(wing, room), edRng =
 /** Noise reinforcements (v1.32.0): one group of about `cost`, themed like the room. The caller passes its own rng, so nothing else shifts. */
 export function composeExtra(wing, room, rng, d, cost) {
   const def = WINGS[wing - 1];
-  return composeWave(curveRoom(room, wing), rng, { boss: false, budget: cost, weights: mix(def, room), unlockShift: def.unlockShift ?? chapterFor(wing).unlockShift, eliteChance: d.eliteChance }).spawns;
+  return composeWave(curveRoom(room, wing), rng, { boss: false, budget: cost, weights: mix(def, room), unlockShift: def.unlockShift ?? chapterFor(wing).unlockShift, eliteChance: eliteOf(def, d) }).spawns;
 }
 
 /** Seed for a room's shelf layout: the same every time you play it, like a handmade level. */
