@@ -343,20 +343,20 @@ function glowSprite(color) {
 }
 
 // The lamp glows and the pages' red glows are most of the additive glows and never change size, so each is drawn once at the screen's own
-// scale (at quarter-pixel offsets) and then copied pixel for pixel: the same picture within a few levels, without scaling a sprite every frame.
+// scale (at quarter-pixel offsets, eighths for the pages' glows, which pile up) and then copied pixel for pixel: the same picture within a few levels, without scaling a sprite every frame.
 const PAGE_GLOW = [[18, 'rgba(255,80,80,1)', 0.6]];
 const stamped = new Map();
 let stampedAt = 0;
 /** `rings`: [[radius, color, alpha], ...] around (x, y), biggest first, added up. Call with 'lighter' and no transform; `m` is the frame's. */
 function stampGlow(m, x, y, key, rings) {
-  const s = m.a, R = rings[0][0], px = Math.round((m.e + (x - R) * s) * 4), py = Math.round((m.f + (y - R) * s) * 4), ix = Math.floor(px / 4), iy = Math.floor(py / 4), fx = px - ix * 4, fy = py - iy * 4;
+  const s = m.a, R = rings[0][0], q = key === 'page' ? 8 : 4, px = Math.round((m.e + (x - R) * s) * q), py = Math.round((m.f + (y - R) * s) * q), ix = Math.floor(px / q), iy = Math.floor(py / q), fx = px - ix * q, fy = py - iy * q;
   if (stampedAt !== s) { stamped.clear(); stampedAt = s; }
   const k = `${key}|${fx}|${fy}`;
   let c = stamped.get(k);
   if (!c) {
     c = document.createElement('canvas'); c.width = c.height = Math.ceil(R * 2 * s) + 1;
     const g = c.getContext('2d'); g.globalCompositeOperation = 'lighter';
-    for (const [r, color, a] of rings) { g.globalAlpha = a; g.drawImage(glowSprite(color), fx / 4 + (R - r) * s, fy / 4 + (R - r) * s, r * 2 * s, r * 2 * s); }
+    for (const [r, color, a] of rings) { g.globalAlpha = a; g.drawImage(glowSprite(color), fx / q + (R - r) * s, fy / q + (R - r) * s, r * 2 * s, r * 2 * s); }
     stamped.set(k, c);
   }
   ctx.drawImage(c, ix, iy);
