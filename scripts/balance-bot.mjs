@@ -118,13 +118,15 @@ function think(o, prev, human, book = null) {
     const a = (Math.random() - 0.5) * 0.9, c = Math.cos(a), sn = Math.sin(a);
     mv = { x: mv.x * c - mv.y * sn, y: mv.x * sn + mv.y * c };
   }
-  if (book) mv = book(mv);
+  const special = o.special && !o.special.over ? o.special : null;   // 2.1: walk the room's goal unless something is on us
+  if (special) { if (!(nd < 40)) { const to = special.bot(), d = Math.hypot(to.x - p.x, to.y - p.y) || 1; mv = { x: (to.x - p.x) / d, y: (to.y - p.y) / d }; } }
+  else if (book) mv = book(mv);
   const trap = o.game.who === 'archivist' ? trapper(o, p, nd, mv) : null;
   if (trap) mv = trap.mv;
   o.setBotInput(mv);
-  if (danger && !(human && Math.random() < 0.25) && p.dashStock > 0 && p.dashT <= 0 && p.inv <= 0 && (mv.x || mv.y)) o.actions.dash = true;
+  if (danger && !(special && o.special.id === 'candles') && !(human && Math.random() < 0.25) && p.dashStock > 0 && p.dashT <= 0 && p.inv <= 0 && (mv.x || mv.y)) o.actions.dash = true;
   if (trap?.on >= 3 && o.shhhReady()) { o.actions.shhh = true; o.ghostStat.trapped = (o.ghostStat.trapped || 0) + trap.on; }
-  else if (book) { /* the book's own SHHH! rule, set above */ }
+  else if (book && !special) { /* the book's own SHHH! rule, set above */ }
   else if (o.noisy) { if (o.shhhReady() && o.game.noise.n >= SHHH_AT && (close >= 2 || danger)) o.actions.shhh = true; }
   else if (close >= 4 && p.shhhT <= 0) o.actions.shhh = true;
   return mv;
