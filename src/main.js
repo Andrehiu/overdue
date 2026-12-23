@@ -10,7 +10,7 @@ import { composeWave, ENEMY_TYPES } from './waves.js';
 import { afterStep, trilogyShare } from './falloff.js';
 
 import { EVENT_BANNER, THIEF, THIEF_YIELD, thiefOpen, dropOpen, pickProgress } from './events.js';
-import { NEW_IN_1_15, NEW_IN_1_27, ORBIT_RING, baseStats, rollUpgrades, UPGRADES, byId, takeUpgrade, gainText, specialReason, levelInfo, goalLine, tagOf, quickGain, migrateCodex, perkTip, TIPS } from './upgrades.js';
+import { noCursedDeal, NEW_IN_1_15, NEW_IN_1_27, ORBIT_RING, baseStats, rollUpgrades, UPGRADES, byId, takeUpgrade, gainText, specialReason, levelInfo, goalLine, tagOf, quickGain, migrateCodex, perkTip, TIPS } from './upgrades.js';
 import { goldTipDue } from './courier.js';
 import { Rng, clamp, lerp, TAU, hashString, angleDiff, cornerAssist, aimSource, aimStick } from './util.js';
 import { PLAYER, bookLook } from './palette.js';
@@ -723,7 +723,7 @@ let cardsArmedAt = 0;
 const cardsArmed = () => performance.now() >= cardsArmedAt;
 
 let currentChoices = [];
-function rollOpts(extra = {}) { return { lights: settings.lights, banned: game.banished, ...(game.flags.brace ? { weightMult: braceWeight } : {}), ...extra }; }
+function rollOpts(extra = {}) { return { lights: settings.lights, banned: game.banished, ...(noCursedDeal(game.mode, game.wingN) ? { noCursed: true } : {}), ...(game.flags.brace ? { weightMult: braceWeight } : {}), ...extra }; }
 /** Perk cards per pick: Catalogue bonus, plus the Due-Date Stamp's extra card every 3rd room. */
 const cardCount = () => (game.cards || 3) + (game.flags.stamp && isStory() ? stampCards(game.wave) : 0);
 
