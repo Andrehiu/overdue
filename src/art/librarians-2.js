@@ -31,6 +31,7 @@
 // COST. One cached sprite per part and light direction (8). No path is built per frame. Counts and drawImage per frame: printed by test/art-librarians-2.test.js.
 import { TAU, INK, GOLD, spr, white, lightBucket, bucketVec, toon, tEll, tBox, tPoly, fillEll, stroke, dark } from '../toon.js';
 import { drawCourierAbove } from '../courier-art.js';
+import { costumeOf } from './looks-rules.js';
 import { PLAYER } from '../palette.js';
 import * as First from './librarians.js';
 
@@ -279,7 +280,7 @@ const fitOut = { p: { x: 0, y: 0 }, gs: 1 };
 /** Same shape as costumeFit() of librarians.js; the same object every call. */
 export function costumeFit(who, build, p, pose, gs = 1) {
   if (!isNew(who)) return First.costumeFit(who, build, p, pose, gs);
-  const q = FIT[who][build], x = q ? q.x * gs : 0;
+  const q = FIT[who][costumeOf(build)], x = q ? q.x * gs : 0;
   fitOut.p.x = p.x + Math.cos(pose.rot) * x; fitOut.p.y = p.y + Math.sin(pose.rot) * x; fitOut.gs = gs * (q ? q.scale : 1);
   return fitOut;
 }

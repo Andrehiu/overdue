@@ -1,6 +1,7 @@
 // Rendering: the background, lighting, every draw* function, the HUD and touch controls. Reads state.js; changes nothing in the game.
 // Split out of main.js in v1.24.1 with no behaviour change.
 import { bossLit, faint, BOSS_FLASH } from './flash.js';
+import { drawFallen } from './boss-authors.js';
 import { NOISE, tierIndex, shhhNeed } from './noise.js';
 import { $, fps, game, arena, ctx, settings, player, courier, stats, books, hazards, enemies, rings, telegraphs, flashes, wingDef, viewScale, dpr, canvas, pickups, puddles, orbiterPositions, orbitRest, ORBIT_SCALE, cats, zaps, stamps, texts, uiK, touch, mouse, BOSS_TRANS, short, particles, isStory, UW, comboMult, spawnQueue, isSurvive, btnDash, btnShhh, UH, DEBUG, HITFX, PERF, LIGHTRES, stress, isNoisy, shhhReady, contentRect } from './state.js';
 import * as lib from './librarian-live.js';
@@ -17,6 +18,8 @@ import { drawHeart, heartPath } from './heart-art.js';
 import { Rng, hashString, TAU, clamp } from './util.js';
 import { WINGS, roomsIn, SURVIVE_SECONDS, chapterFor } from './story.js';
 import { themeFor, plankL } from './themes.js';
+import { pieceFor } from './centrepiece.js';
+import { drawCentrepiece } from './art/centrepieces.js';
 import { isWaterType } from './water-enemies.js';
 import { shadowK, drawWorms, drawEnemy as drawArtEnemy, drawHarbourmaster, puddleSprite, PUDDLE_HALF } from './enemy-art.js';
 import { covered } from './pictures.js';
@@ -71,15 +74,11 @@ export function buildBackground() {
   waterTheme = arena.waterRects && theme.floor.water ? theme : null;
   if (waterTheme) drawWater(g, theme);
   if (arena.deck && theme.deck) drawDeck(g, r, theme);   // v1.30.0: the Wreck's plank floor, over the stone and under the rug
-  // Central rug
-  const rx = SAFE.x0 * CELL + 6, ry = SAFE.y0 * CELL + 6, rw = (SAFE.x1 - SAFE.x0 + 1) * CELL - 12, rh = (SAFE.y1 - SAFE.y0 + 1) * CELL - 12;
-  g.fillStyle = wing ? wing.rug : '#4a1622'; g.fillRect(rx, ry, rw, rh);
-  g.strokeStyle = theme.floor.rugLine || '#c9a227'; g.lineWidth = 3; g.strokeRect(rx + 6, ry + 6, rw - 12, rh - 12);
-  g.lineWidth = 1; g.strokeRect(rx + 12, ry + 12, rw - 24, rh - 24);
-  g.save(); g.translate(rx + rw / 2, ry + rh / 2);
-  for (let i = 0; i < 8; i++) { g.rotate(TAU / 8); g.fillStyle = 'rgba(201,162,39,0.35)'; g.beginPath(); g.ellipse(26, 0, 18, 6, 0, 0, TAU); g.fill(); }
-  g.restore();
+  // The middle of the room: endless and the Night Shift have the rug, every book its own pieces (src/centrepiece.js says which, or none)
+  const piece = wing ? pieceFor(game.wingN, game.wave, roomsIn(game.wingN)) : 'rug';
+  if (piece === 'rug') drawRug(g, wing ? wing.rug : '#4a1622', theme.floor.rugLine || '#c9a227');
   mech.paintFloor?.(g);   // the room's mechanic: flat floor marks, never solid
+  if (piece && piece !== 'rug' && !arena.hullRects) drawCentrepiece(g, piece, ((SAFE.x0 + SAFE.x1 + 1) / 2) * CELL, ((SAFE.y0 + SAFE.y1 + 1) / 2) * CELL, hashString(`piece:${game.wingN}:${game.wave}`));   // over the book's own floor marks; a ship's deck stays bare
   // v1.26.0: a few dark props against the shelves (decoration only; shelves and their shadows draw over them)
   for (const p of planProps(arena, game.seed, game.wave, { cols: COLS, rows: ROWS, cell: CELL, safe: SAFE })) drawProp(g, p);
   if (arena.hullRects) for (const h of arena.hullRects) drawHullRail(g, h);   // v1.30.0: the ship's rails, under the masts (shelves)
@@ -144,6 +143,17 @@ export function buildBackground() {
   for (const [x, y] of LAMPS) drawSconce(g, x, y, theme.lamp);
   // Walls
   g.strokeStyle = theme.wall; g.lineWidth = 10; g.strokeRect(0, 0, W, H);
+}
+
+/** The central rug, with its flower. */
+function drawRug(g, colour, border) {
+  const rx = SAFE.x0 * CELL + 6, ry = SAFE.y0 * CELL + 6, rw = (SAFE.x1 - SAFE.x0 + 1) * CELL - 12, rh = (SAFE.y1 - SAFE.y0 + 1) * CELL - 12;
+  g.fillStyle = colour; g.fillRect(rx, ry, rw, rh);
+  g.strokeStyle = border; g.lineWidth = 3; g.strokeRect(rx + 6, ry + 6, rw - 12, rh - 12);
+  g.lineWidth = 1; g.strokeRect(rx + 12, ry + 12, rw - 24, rh - 24);
+  g.save(); g.translate(rx + rw / 2, ry + rh / 2);
+  for (let i = 0; i < 8; i++) { g.rotate(TAU / 8); g.fillStyle = 'rgba(201,162,39,0.35)'; g.beginPath(); g.ellipse(26, 0, 18, 6, 0, 0, TAU); g.fill(); }
+  g.restore();
 }
 
 /** A brass sconce on the wall: backplate, arm, flared shade, a warm bulb at the open end and a small halo. Faces into the room. Baked into the background. */
@@ -348,6 +358,8 @@ function renderLights() {
   lctx.globalCompositeOperation = 'copy'; lctx.globalAlpha = darkness;
   lctx.drawImage(poolBase, 0, 0);
   lctx.globalCompositeOperation = 'destination-out';
+  // Nearest-pixel for the moving punches: they are soft gradients, so it is within 3/255 of filtered, at a fraction of the cost (up to ~100 a frame).
+  lctx.imageSmoothingEnabled = false;
   const Ld = (x, y, r, a = 1) => L(lctx, x, y, r, a);
   if (game.state !== 'gameover' && !(game.state === 'dying' && game.deathT < 1.2)) Ld(player.x, player.y, 230 * stats.lanternScale, 1);
   for (let i = 0; i < books.length && i < 24; i++) Ld(books[i].x, books[i].y, 55, 0.7); // light budget
@@ -417,6 +429,7 @@ export function render() {
   for (const t of telegraphs) drawTelegraph(t);
   for (const k of pickups) drawPickup(k);
   mech.drawFloor?.(ctx);   // the room's mechanic: floor decals (wing 17's flooded stone)
+  drawFallen(ctx);   // a beaten rogue author lies where it fell
   for (const s of puddles) drawPuddle(s);   // floor decals: under every enemy, the player and the lighting (v1.22.0)
   if (FX) fxDrawFloor(ctx);
   for (const e of enemies) { if (isWaterType(e.type) || e.fixed) continue; const k = shadowK(e, settings.motion); ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(e.x + 2, e.y + e.r * 0.8, e.r * 0.75 * k, e.r * 0.32 * k, 0, 0, TAU); ctx.fill(); }

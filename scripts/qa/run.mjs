@@ -23,7 +23,7 @@ import { captureScenes, contrastReading, ringReading, SCENES } from './readabili
 import { captureAtmosphere, motionReading } from './atmosphere.mjs';
 import { captureCast } from './cast.mjs';
 import { captureDressing, captureHud, hudSafeArea } from './dressing.mjs';
-import { captureLooks, goldTip } from './looks.mjs';
+import { captureLooks, goldTip, PICTURES } from './looks.mjs';
 import { bossClear, lateArrivals } from './boss-clear.mjs';
 import { captureMoments } from './moments.mjs';
 import { duelTip } from './duel-tip.mjs';
@@ -901,6 +901,17 @@ async function menusFlow(name, opts) {
       if (n === 5) await shot(page, `${name}-perks-5-cards`);
       record(area, `${n}-card hand: one row, no scroll, build strip visible`, r.n === n && r.rows === 1 && r.scroll <= 1 && r.inX && r.strip, JSON.stringify(r));
     }
+    // Every combo card, with its picture, in a 3- and a 4-card hand: nothing scrolls, the picture is whole and at least 44 px high (dealt hands only show a combo by luck)
+    const comboBad = await page.evaluate(async () => {
+      const O = __overdue, scr = document.getElementById('upgrade'), bad = [], frame = () => new Promise((f) => requestAnimationFrame(f));
+      for (const c of ['cyoa', 'unreliable', 'collapsing', 'annotated', 'crossfire', 'conductive', 'inkbombs', 'feedback', 'inkypaws', 'irony']) for (const rest of [['trilogy', 'dewey'], ['trilogy', 'dewey', 'plottwist']]) {
+        O.showCards([c, ...rest]); for (let i = 0; i < 3; i++) await frame();
+        const pic = document.querySelector('#cards .card.combo canvas')?.offsetHeight || 0, over = scr.scrollHeight - scr.clientHeight;
+        if (over > 1 || pic < 44) bad.push(`${c} in ${rest.length + 1}: scroll ${over}, picture ${pic}`);
+      }
+      return bad;
+    });
+    record(area, 'combo cards with their picture: 3- and 4-card hands fit without scrolling, picture ≥ 44 px', !comboBad.length, comboBad.join('; '));
     // v1.12.1: no toast may sit on the game-over headings
     await page.evaluate(() => { __overdue.game.cards = 3; __overdue.drive(false); __overdue.die(); });
     await page.waitForFunction(() => __overdue.game.state === 'gameover', null, { timeout: 20000 }).catch(() => {});
@@ -1923,7 +1934,7 @@ async function looksFlow() {   // v1.34.0: the 12 build looks at levels 1-3 (pic
   const record = recorder();
   const url = URL0.replace('?debug=1', ''), phone = devices['iPhone 13 landscape'];
   const cap = await captureLooks(browser, phone, url, join(OUT, 'looks'));
-  record('looks', 'each of the 12 build looks leads at levels 1, 2 and 3, 36 pictures in qa-report/looks/, no page errors', cap.shots.length === 36 && cap.wrong.length === 0 && cap.errors.length === 0, [...cap.wrong, ...cap.errors].slice(0, 3).join('; ') || `${cap.shots.length} shots`);
+  record('looks', 'each of the 12 build looks leads at levels 1, 2 and 3, each of the 10 combos from the moment it is taken, two pairs carry an accent; pictures in qa-report/looks/, no page errors', cap.shots.length === PICTURES && cap.wrong.length === 0 && cap.errors.length === 0, [...cap.wrong, ...cap.errors].slice(0, 3).join('; ') || `${cap.shots.length} shots`);
   const tip = await goldTip(browser, phone, url);
   record('looks', 'gold-heart tip: none at 5 max hearts, shown at 6, only once per save', tip.five === 0 && tip.six === 1 && tip.again === 1 && tip.errors.length === 0, JSON.stringify(tip));
   return record.list;

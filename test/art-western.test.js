@@ -143,3 +143,18 @@ test('the duel fits: ring, button and close-up stay on the screen and apart, at 
   }
   assert.ok(clear > 200, `${clear} clear spots`);
 });
+
+test('the close-up never covers the tip at the bottom, wherever the gunslinger and the player stand', () => {
+  for (const [w, h] of [[667, 331], [844, 390], [1194, 834]]) {
+    const tip = W.tipStrip(w, h), btn = { x: w - 105, y: h - 46, r: 34 };
+    const also = [{ x: w - 40, y: 60, r: 22 }, { x: w - 50, y: h - 115, r: 34 }, { x: 40, y: 30, r: 34 }, { x: 130, y: 30, r: 34 }, { x: w / 2, y: 22, r: 44 }];   // as mechanic-duel.js screen()
+    let low = 0;
+    for (let gx = 40; gx <= w - 40; gx += 12) for (let gy = 40; gy <= h - 40; gy += 10) for (const hero of [{ x: w * 0.2, y: h * 0.3 }, { x: w * 0.8, y: h * 0.7 }, { x: w / 2, y: h / 2 }]) for (const hit of [w * 0.0367, w * 0.072]) {
+      const H = W.duelLayout(w, h, { x: gx, y: gy }, hit, btn, hero, undefined, also, [tip]).hand;
+      assert.ok(H.x + H.w <= tip.x || H.x >= tip.x + tip.w || H.y + H.h <= tip.y || H.y >= tip.y + tip.h, `on the tip at ${gx},${gy} on ${w}x${h}: ${JSON.stringify(H)}`);
+      const free = W.duelLayout(w, h, { x: gx, y: gy }, hit, btn, hero, undefined, also).hand;
+      if (free.x < tip.x + tip.w && free.x + free.w > tip.x && free.y + free.h > tip.y) low++;
+    }
+    assert.ok(low > 0, `${w}x${h}: the grid holds spots that would have covered it`);
+  }
+});

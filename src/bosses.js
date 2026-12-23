@@ -3,25 +3,34 @@
 import { W, H, CELL } from './arena.js';
 import { HM, newHarbour, harbourStep, harbourPhase, wallPages, contactRadius, laneYs } from './harbour.js';
 import { game, player, arena, enemies, telegraphs, content, sound, isStory, wingDef, BOSS_TRANS } from './state.js';
-import { clamp, hashString, TAU } from './util.js';
+import { hashString, TAU } from './util.js';
 import { BOSSES, addMonster, addBoss } from './monsters.js';
 import { spawnPoint } from './nav.js';
 import { setHazPat, shootHazard, fan, radial } from './hazards.js';
-import { shake, particle, floatText, burst } from './effects.js';
+import { shake, floatText, burst } from './effects.js';
 import { makeEnemy } from './enemies.js';
 import { sim } from './sim.js';
 import './boss-editor.js';
+import { authorCharge, authorDrift } from './author-moves.js';
+import { authorKind, forcedAuthor } from './boss-authors.js';
+import { chapterBoss } from './boss-names.js';
 
 const pickAuthor = () => {
   const a = content.authors && content.authors.length ? content.authors[(Math.random() * content.authors.length) | 0] : null;
   return (a && a.name) || 'The Anonymous Author';
 };
-/** Which boss this room gets: the harbour room has the Harbourmaster, else the wing's `boss`, else a rogue author. */
-export const bossKind = () => (arena.shape === 'harbour' ? 'harbourmaster' : (isStory() && BOSSES[wingDef().boss] && wingDef().boss !== 'harbourmaster' && wingDef().boss) || 'author');
+/** Which boss this room gets: the harbour room has the Harbourmaster, else the wing's `boss`, else its book's rogue author (endless: the plain one). */
+export const bossKind = () => {
+  if (forcedAuthor) return forcedAuthor;
+  if (arena.shape === 'harbour') return 'harbourmaster';
+  if (!isStory()) return 'author';
+  const own = wingDef().boss;
+  return (own !== 'harbourmaster' && BOSSES[own] && own) || authorKind(game.wingN);
+};
 export function spawnBoss(x, y) {
   const hp = game.diff ? game.diff.bossHp : 110 + game.wave * 22;
-  const kind = bossKind(), name = pickAuthor(), hue = hashString(name) % 360;
-  const e = makeEnemy('boss', x, y, { hp, maxHp: hp, name, atkT: 2, spiral: 0, summonT: 6, mode: 'idle', modeT: 0, tier: game.diff ? game.diff.bossTier : 0,
+  const kind = bossKind(), drawn = pickAuthor(), own = isStory() ? chapterBoss(game.wingN) : null, name = own?.name || drawn, hue = hashString(drawn) % 360;   // always one draw, so replays stay in step
+  const e = makeEnemy('boss', x, y, { hp, maxHp: hp, name, book: own?.book, atkT: 2, spiral: 0, summonT: 6, mode: 'idle', modeT: 0, tier: game.diff ? game.diff.bossTier : 0,
     cover: `hsl(${hue} 45% 30%)`, spineCol: `hsl(${hue} 50% 16%)`, iris: `hsl(${(hue + 180) % 360} 75% 60%)`,
     glow: `hsla(${hue}, 80%, 60%, 1)`, bar: `hsl(${hue} 65% 55%)` });
   e.bossKind = kind; BOSSES[kind].init?.(e);
@@ -85,26 +94,8 @@ function authorStepAI(e, dt, phase) {
   const dx = p.x - e.x, dy = p.y - e.y, d = Math.hypot(dx, dy) || 1;
   const aim = Math.atan2(dy, dx);
   e.modeT -= dt;
-  if (e.mode === 'windup') {
-    e.x += (Math.random() - 0.5) * 3; e.y += (Math.random() - 0.5) * 3;
-    if (e.modeT <= 0) { e.mode = 'charge'; e.modeT = 0.75; e.cdx = Math.cos(e.cAim); e.cdy = Math.sin(e.cAim); sound.play('dash'); }
-    return;
-  }
-  if (e.mode === 'charge') {
-    e.x += e.cdx * 430 * dt; e.y += e.cdy * 430 * dt;
-    particle({ x: e.x, y: e.y, vx: 0, vy: 0, life: 0.4, max: 0.4, size: 14, color: '#6c3cff', drag: 0, rot: 0, vr: 0, shape: 'circ' });
-    const hitWall = e.x < e.r || e.x > W - e.r || e.y < e.r || e.y > H - e.r;
-    if (hitWall || e.modeT <= 0) {
-      e.mode = 'idle'; e.modeT = 0;
-      e.x = clamp(e.x, e.r, W - e.r); e.y = clamp(e.y, e.r, H - e.r);
-      if (hitWall) { shake(0.6); sound.play('explode'); setHazPat('page:charge'); radial(e.x, e.y, 14, 170, 0); }
-    }
-    return;
-  }
-  // Drift to keep a menacing distance
-  const want = d > 220 ? 1 : d < 150 ? -1 : 0;
-  e.x += ((dx / d) * want * e.speed + Math.cos(e.t * 0.7) * 30) * dt;
-  e.y += ((dy / d) * want * e.speed + Math.sin(e.t * 0.9) * 20) * dt;
+  if (authorCharge(e, dt)) return;
+  authorDrift(e, dt, dx, dy, d);
   e.atkT -= dt;
   // Story bosses learn a pattern every 3 wings (tier 0..3): wider fans, more spiral arms, elite summons.
   const tier = e.tier || 0;
@@ -129,4 +120,4 @@ function authorStepAI(e, dt, phase) {
 
 addMonster('boss', { def: { r: 40, hp: 1, speed: 60, score: 2000 }, step: bossAI });
 addBoss('author', { spawnAt: () => ({ x: W / 2, y: 130 }), intro: (e) => ['ROGUE AUTHOR', e.name], step: authorStepAI });
-addBoss('harbourmaster', { spawnAt: () => ({ x: W / 2, y: laneYs(H, CELL)[0] + 40 }), intro: () => ['THE HARBOURMASTER', 'Flagship of the Lantern Harbour'], init: harbourInit, step: harbourStepAI, phase: (e, phase) => harbourPhase(e.h, phase) });
+addBoss('harbourmaster', { spawnAt: () => ({ x: W / 2, y: laneYs(H, CELL)[0] + 40 }), intro: (e) => ['THE HARBOURMASTER', e.book ? `“${e.book}”` : 'Flagship of the Lantern Harbour'], init: harbourInit, step: harbourStepAI, phase: (e, phase) => harbourPhase(e.h, phase) });
