@@ -283,14 +283,26 @@ export function roomReward(wing, room) {
 export const firstClearBonus = (wing) => 30 + 10 * wing;
 
 // Perk families are unequal against one big target, so bosses and rogue authors take more from a focused weak build. STORY ONLY
-// (endless scores stay comparable). per: extra damage per perk level held. strong: each level of these takes 1/fade of the extra away,
-// so a mixed build gains little and Multi-shot builds are as they were. Measured with scripts/build-families.mjs.
-export const BOSS_FAMILY = {
-  per: { bookmark: 0.45, dewey: 0.45, spinebreaker: 0.45, leakypen: 0.2, static: 0.2, popup: 0.2 },
-  strong: ['trilogy', 'plottwist', 'footnotes', 'audiobook', 'librarycat', 'lastchapter'], fade: 6,
+// (endless scores stay comparable). One row per boss: extra damage per perk level held, for each family. Each Multi-shot family level
+// takes a sixth of the other families' extra away, so a mixed build gains little. Measured with scripts/build-families.mjs.
+export const FAMILY_PERKS = {
+  multi: ['trilogy', 'plottwist', 'footnotes'], bounce: ['bookmark', 'dewey', 'spinebreaker'],
+  status: ['leakypen', 'static', 'popup'], pet: ['audiobook', 'librarycat', 'lastchapter'],
 };
-export function bossFamilyMult(owned) {
-  const extra = Object.entries(BOSS_FAMILY.per).reduce((a, [id, k]) => a + k * (owned[id] || 0), 0);
-  const strong = BOSS_FAMILY.strong.reduce((a, id) => a + (owned[id] || 0), 0);
-  return 1 + extra * Math.max(0, 1 - strong / BOSS_FAMILY.fade);
+export const BOSS_FAMILY = {
+  author:        { bounce: 0.35, status: 0.15 },   // every rogue author
+  editor:        { bounce: 0.45, status: 0.2 },
+  harbourmaster: { bounce: 0.65, status: 0.2 },
+  inkmaw:        { bounce: 1.5, status: 0.2 },
+  mort:          {},                               // The Quiet One already evens the families out
+  pen:           { bounce: 0.4, status: 0.15 },
+  perennial:     { bounce: 0.6, status: 0.2, multi: 0.15 },   // the one boss Multi-shot is slowest against
+  grandfather:   { bounce: 0.85, status: 0.2 },
+  ghostwriter:   { bounce: 1.4, status: 0.2, pet: 0.1 },
+};
+export function bossFamilyMult(boss, owned) {
+  const row = BOSS_FAMILY[String(boss).split('-')[0]] || {};
+  const levels = (f) => FAMILY_PERKS[f].reduce((a, id) => a + (owned[id] || 0), 0);
+  const extra = (row.bounce || 0) * levels('bounce') + (row.status || 0) * levels('status') + (row.pet || 0) * levels('pet');
+  return 1 + extra * Math.max(0, 1 - levels('multi') / 6) + (row.multi || 0) * levels('multi');
 }

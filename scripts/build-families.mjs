@@ -45,7 +45,7 @@ async function play(wing, fam, seed) {
     const play = books.playFor(wing), mem = {}, book = play && ((mv) => play(o, mv, mem, { careless: '0', style: 'quiet' }));
     let prev = null, seen = false, t = 0;
     const dealt = () => Object.values(o.runCounters.dealt).reduce((a, b) => a + b, 0), before = dealt();
-    while (t < (mode === 'crowd' ? 40 : 240) && o.game.state === 'playing') {
+    while (t < (mode === 'crowd' ? 40 : 420) && o.game.state === 'playing') {
       o.player.hp = Math.max(1, o.stats.maxHp - 2);
       prev = bot.think(o, prev, false, book); o.stepN(4); t += 1 / 30;
       const b = o.enemies.find((e) => e.type === 'boss');
