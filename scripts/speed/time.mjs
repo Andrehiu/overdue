@@ -1,5 +1,5 @@
 // Old against new, alternating on one machine: ms per frame for the game update and the drawing, at peak.
-//   node scripts/speed/time.mjs <old checkout> [new checkout = .]     env: SAMPLES (7), FRAMES (180), THROTTLE (4), ONLY=case,case
+//   node scripts/speed/time.mjs <old checkout> [new checkout = .]     env: SAMPLES (7), FRAMES (180), THROTTLE (4), ONLY=case,case, ENEMIES (each case has its own)
 // MODE=js (default): accelerated canvas, one real animation frame per render; `draw` is the page's own time to issue the frame.
 // MODE=raster: CPU canvas with a 1 px read after each frame, so `draw` includes filling the pixels.
 // No GPU here, so phone numbers will differ.
@@ -13,6 +13,7 @@ const CASES = [
   { id: 'wave15stack', mode: 'endless', wing: 1, room: 15, enemies: 20, perks: BUILD },
 ];
 const SAMPLES = +process.env.SAMPLES || 7, FRAMES = +process.env.FRAMES || 180, THROTTLE = +process.env.THROTTLE || 4;
+for (const c of CASES) c.enemies = +process.env.ENEMIES || c.enemies;
 const RASTER = process.env.MODE === 'raster';
 
 const run = async ({ c, frames, raster }) => {

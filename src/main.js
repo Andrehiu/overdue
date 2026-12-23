@@ -31,6 +31,7 @@ import { perfInit, perfRecord, stressUpdate } from './perf.js';
 import { FX, fxBind, fxClear, fxBounce, fxShelf, fxInkSplash, fxUnlock, fxUpdate } from './fx.js';
 import { NOISE, newNoise, startRoom, onKill, onHit, fade, bank, reinforce, shhhNeed, shhhPower } from './noise.js';
 import { DEBUG, PERF, DPR_OVERRIDE, stress, $, content, rotated, touch, vw, vh, arena, game, player, courier, uiK, UW, UH, stage, dpr, canvas, viewScale, sound, contentRect, toContent, keys, mouse, settings, progress, stats, rl, zaps, makePlayer, freeQueue, enemies, books, hazards, rings, telegraphs, pickups, particles, texts, flashes, cats, stamps, puddles, HITFX, spawnQueue, isStory, isSurvive, isNoisy, shhhReady, wingDef, tipSeen, markTip, loadJSON, saveJSON, tips, btnDash, btnShhh, BOSS_TRANS, comboMult, orbitRest, orbiterPositions, ORBIT_SCALE, tester, TESTER_KEY, saveProgress, hooks, setProgress, setStats, setRl, setPlayer, setArena, setSpawnQueue, setFps, setRotated, setView, setTester, fps } from './state.js';
+import { showEnding, endsStory } from './pictures.js';
 import { setSetting, toast, showScreen, BEST_KEY, showGameOver, bankRun, lockLandscape, renderFineBadges, maybeNudge, isStandalone, initScreens } from './screens.js';
 import { newEvent, updateEvent, forceEvent } from './room-events.js';
 import { freeFresh, renderBuild, closeBuildPop, renderReach } from './build-strip.js';
@@ -291,7 +292,7 @@ function onPadPress(i) {
   }
   if (game.state === 'paused' && i === 9) return resume();
   // Menu navigation: move focus between visible buttons, A to activate.
-  const who = document.getElementById('whoScreen') || document.querySelector('#notice2:not([hidden])');   // the librarian choice and the 2.0 notice lie over the screens
+  const who = document.getElementById('whoScreen') || document.getElementById('ending') || document.querySelector('#notice2:not([hidden])');   // the librarian choice, the 2.0 notice and the ending lie over the screens
   const btns = [...(who ? who.querySelectorAll('button') : document.querySelectorAll('.screen:not([hidden]) button:not([disabled])'))];
   if (!btns.length) return;
   const cur = btns.indexOf(document.activeElement);
@@ -1010,7 +1011,7 @@ function step(dt) {
   pageStep(sdt);
   if (game.state === 'playing' && isSurvive()) { game.surviveT -= sdt; if (game.surviveT <= 0 && mech.canFinish?.() !== false) endSurvive(); }
   else if (game.state === 'playing' && !game.guide && !spawnQueue.length && !telegraphs.length && !enemies.length && !thiefOpen(game.event) && !dropOpen(game.event) && mech.canFinish?.() !== false) waveCleared();
-  if (game.state === 'waveclear') { game.clearT -= dt; if (game.clearT <= 0) (game.wingCleared ? showGameOver() : showUpgrades()); }
+  if (game.state === 'waveclear') { game.clearT -= dt; if (game.clearT <= 0) (game.wingCleared ? (botDrive || !endsStory(wingDef()) ? showGameOver() : showEnding(showGameOver)) : showUpgrades()); }
   if (game.state === 'dying') { game.deathT -= dt; if (game.deathT <= 0) showGameOver(); }
   actions.dash = actions.shhh = false;
 }

@@ -21,6 +21,8 @@ import { pieceFor } from './centrepiece.js';
 import { drawCentrepiece } from './art/centrepieces.js';
 import { isWaterType } from './water-enemies.js';
 import { shadowK, drawWorms, drawEnemy as drawArtEnemy, drawHarbourmaster, puddleSprite, PUDDLE_HALF } from './enemy-art.js';
+import { covered } from './pictures.js';
+import { drawDarkEdges } from './art/dark-monsters.js';
 import { FX, fxDrawFloor, fxDrawWorld, fxDrawTop, fxInked, fxStreak } from './fx.js';
 import { PLAYER } from './palette.js';
 import { perfMark } from './perf.js';
@@ -403,6 +405,7 @@ function fittedBg(s) {
 }
 
 export function render() {
+  if (covered()) return;   // the ending picture fills the screen: nothing under it to draw
   const s = viewScale * dpr;
   setLookScale(s);
   const tr = game.trauma * game.trauma;
@@ -449,7 +452,7 @@ export function render() {
   if (PERF) drawParticleList(stress.parts);
   if (FX) fxDrawWorld(ctx);
 
-  if (settings.lights) renderLights();
+  if (settings.lights) { renderLights(); darkEdges(); }
   drawLooksTop(ctx);
   mech.drawLit?.(ctx);   // after the lights, under every warning (the Conservatory's vine edges)
   lib.drawTop(ctx, touch.enabled ? 1.3 : 1);
@@ -627,6 +630,17 @@ addMonster('boss', { draw: (ctx, e) => drawBossFrame(ctx, e) });
 addBoss('author', { draw: (g, e, look, white) => drawBoss(e, look, white) });
 addBoss('harbourmaster', { draw: drawHarbourmaster });
 
+/** A thin moonlit edge on every monster outside the light (src/art/dark-monsters.js). The lights are untouched. */
+const darkLight = { lamps: null, player: null, reach: 230, W: 0, H: 0, boss: null, hull: false };
+let darkT = 0;
+const drawOnto = (g, e) => { const draw = MONSTERS[e.type]?.draw || drawArtEnemy; draw(g, e, artEnv); };
+function darkEdges() {
+  const dt = Math.max(0, Math.min(0.1, game.time - darkT)); darkT = game.time;
+  if (!enemies.length || game.state === 'title' || game.state === 'gameover') return;
+  Object.assign(darkLight, { lamps: LAMPS, player, reach: 230 * stats.lanternScale, W, H, boss: game.boss, hull: arena.shape === 'hull' });
+  artEnv.player = player; artEnv.playing = game.state === 'playing'; artEnv.motion = settings.motion;
+  drawDarkEdges(ctx, enemies, drawOnto, darkLight, dt);
+}
 function drawTells() {
   for (const e of enemies) {
     if (!e.bossKind) { MONSTERS[e.type]?.tell?.(ctx, e); continue; }
