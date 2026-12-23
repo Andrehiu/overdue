@@ -10,7 +10,7 @@ A free arcade roguelite for iPhone and iPad, played in landscape. Desktop may wo
 npm run dev      # http://localhost:5173  (zero-dependency static server)
 ```
 
-**Landscape only:** the game plays in landscape on phones and tablets. Held in portrait, touch devices show a "rotate your device" screen (a run in progress is paused). Desktop browsers letterbox the arena.
+**Landscape only:** the game plays in landscape on phones and tablets. Held upright, a phone or tablet shows the game turned sideways, so it is always landscape. Desktop browsers letterbox the arena.
 
 Or play online at **https://andrehiu.github.io/overdue/**. On a phone, use **Share → Add to Home Screen** (iPhone, Safari) or **⋮ → Add to Home screen** (Android, Chrome). It installs with its own icon and opens full-screen like an app.
 
@@ -27,20 +27,30 @@ Or play online at **https://andrehiu.github.io/overdue/**. On a phone, use **Sha
 ## What's inside
 
 - **Two modes:**
-  - **Story: the library wings.** Ten handmade wings (Front Desk, Children's Wing, Periodicals … The Restricted Section), unlocked in order. A run is one wing of **7 rooms**: pick a perk after every room. Room 4 is an **elite room**, and room 7 is a **Rogue Author**. Some rooms are **⏱️ Survive rooms** (never rooms 1, 4 or 7; at most one per wing in wings 1–2, two after that): instead of killing everything you survive 30 seconds while enemies keep coming, then whatever is left vanishes. They are never easier than a plain room and pay the same fines. Each room is harder than the last, and each wing is harder than the one before it. Wings also have their own **room shapes** (long aisles, pillared halls, mazes, reading-room rings, bridges), fixed per room:
-    - tougher, faster enemies, and more of them;
-    - a growing share of **★ elites**, which wear a gold crown and fire pages at you (from wing 7, three at a time);
-    - faster enemy pages;
-    - elites burst into pages when they die (from wing 4);
-    - bosses learn a new pattern every 3 wings.
+  - **Story: a shelf of seven books.** Each book has **five chapters**, played in order; clearing chapter 5 opens the next book. One run is one chapter: pick a perk after every room, beat an **elite room** halfway and a boss in the last room. Every book has a rule of its own:
 
-    **Pick your next door:** after most rooms you choose the next room from two doors: 💰 Rare Books (more enemies and elites, double fines; from wing 4 the elites are tougher and fire faster), ☕ Break Room (heal a heart, fewer fines), 🎲 Mystery Shelf (a cursed book or a bonus perk when you clear it), or 🚪 The Stacks (a plain room, offered instead of Break Room when you're at full health). Doors never make enemies weaker. There is a door after the elite room too (room 4 to 5). Each wing opens with a one-line intro, its Rogue Author taunts you when they appear in room 7, and clearing the wing shows a closing line. Endless mode has no doors or story lines.
+    | Book | Rooms per chapter | Its rule | Boss of chapter 5 |
+    |---|---|---|---|
+    | The Night Shift | 7 | Louder pays more, and wakes more | The Night Editor |
+    | The Sunken Stacks | 9 | The tide rises, and loud raises it faster | Old Inkmaw |
+    | The Horror | 9 | The Quiet One hunts by sound and can't be killed | Mort Script |
+    | The Western | 9 | When the bell rings, draw in time to clear the room | The Fastest Pen |
+    | The Overgrown Conservatory | 9 | Vines close your paths, books cut them | The Perennial |
+    | The Clockwork Archive | 9 | The floor turns and carries everything | The Grandfather |
+    | The Unwritten | 9 | The room draws itself around you, and loud erases it | The Ghostwriter |
 
-    Each wing has its own enemy mix, shelf density, floor and rug. Shelf layouts are the same every time you play a room.
+    - **Bosses:** chapters 1 to 4 end with a **Rogue Author**, each with a name and a bestseller of their own, and an attack that only that book's authors have (chapter 3 of The Sunken Stacks has The Harbourmaster instead). The elite room is room 4 of 7, or room 5 of 9.
+    - **Lost chapters:** eight extra chapters, five in The Night Shift and three in The Sunken Stacks. A torn page hidden in a main chapter opens each one; the open book says where to look and whether to be loud or quiet.
+    - **Noise:** kills make the room louder (Quiet, Murmur, Rowdy, Riot). Louder rooms pay a bigger bonus and wake more enemies; SHHH! banks the bonus.
+    - **Librarians:** each of the first four books has someone to rescue from chapter 2 on (the Cat, the Janitor, the Archivist, the Deputy). After that you choose who works tonight, each with a rule of their own.
+    - **Difficulty only goes up:** every room is harder than the one before it, every main chapter harder than the one before it in its book, and each book ends harder than the last.
+    - Some rooms of the first two books are **⏱️ Survive rooms**: stay alive for 30 seconds while enemies keep coming.
+
+    **Pick your next door:** after most rooms you choose the next room from two doors: 💰 Rare Books (more enemies and elites, double fines), ☕ Break Room (heal a heart, fewer fines), 🎲 Mystery Shelf (a cursed book or a bonus perk when you clear it), or 🚪 The Stacks (a plain room, offered instead of Break Room when you're at full health). Doors never make enemies weaker. Endless mode has no doors or story lines.
   - **Endless shift:** the original wave mode with the Hall of Fame. It plays exactly as before.
 - **Late fees (permanent progression):** every run earns **fines 🪙**:
   - from Late Fee Golem coins, cleared rooms or waves, elite rooms and bosses;
-  - plus a one-time bonus the first time you clear a wing.
+  - plus a one-time bonus the first time you clear a chapter.
 
   Fines are banked when a run ends, **even if you lose or quit**. Spend them on **Renovations**, permanent upgrades for both modes:
   - +10% damage (×10), +1 heart (×3), +8% throw speed (×5), +5% move speed (×5);
@@ -50,16 +60,16 @@ Or play online at **https://andrehiu.github.io/overdue/**. On a phone, use **Sha
   - +20% fines (×5);
   - **Second Wind**, a once-per-run revive.
 
-- **Enemies:** Dust Bunny, Overdue Notice, Loud Patron, Bookworm and Late Fee Golem, plus a three-phase **Rogue Author** boss every 5th wave.
+- **Enemies:** Dust Bunny, Overdue Notice, Loud Patron, Bookworm and Late Fee Golem, plus a three-phase **Rogue Author** boss every 5th wave of endless. Books 2 to 7 add monsters of their own.
 - **Perks between waves:**
   - **12 build paths** (v1.27.0), each a direction with a keyword on its card: Ricochet, Wall burst, Pierce, Homing, Multi-shot, Orbit, Ink, Zap, Pop, Companion, Crit and Low health. Every perk level also gives +10% book damage. Bouncy Bookmark level 2 sends books back through the opposite wall; Spine Breaker also speeds up throwing next to a shelf; Trilogy level 2 adds angled extra books; Leaky Pen's ink also slows; Footnotes also adds crit damage.
   - **Heal or heart** (v1.27.0): after the elite room (and after each endless boss wave) you choose a full heal or +1 max heart.
   - **3 cursed books**: big upsides with a real cost.
   - **10 Collected Works combos** that unlock when you own both of their perks, for example Bouncy Bookmark + Dewey = *Choose Your Own Adventure*, where ricochets turn toward the nearest enemy.
   - **Reroll**: beating a boss earns a free reroll of the perk choices.
-  - **The perk screen**: cards are styled as library catalogue index cards: an icon and title, a keyword tag, a 2-3 word gain, one goal line (the closest payoff: the Masterwork you reach now, a combo you can complete, or the Masterwork path) and level dots. Goal lines name partners by keyword ("+ Homing → bounces seek enemies"). A card is marked NEW the first time you ever see it. You can **Banish** one perk per run, the **"Your build" strip** shows everything you own as chips (icon, short name, level pips), and chips glow with a 🔗 when a card on offer pairs with them into a combo (card hints name the partner with its icon, too). Tap a chip for a popover with its full name, what it does, its level, the Masterwork it unlocks and its combos (✓ owned / needed); tap outside, tap again or press Esc to close. Cards ignore taps for half a second so a thumb that's still steering can't pick one by accident. **Learn as you go (v1.11.0):** one short tip strip above the cards teaches each rule once ever (perks stack to ●●●, pairs unlock Collected Works, unlocked cards take the first slot; stored in `overdue.tips.v1`, "Show tips again" in Settings). Cards at 2/3 tease a locked Masterwork without revealing it, level-ups show ●●○ → ●●●, and Masterwork / Collected Work cards carry an UNLOCKED stamp and a "because …" line.
+  - **The perk screen**: cards are styled as library catalogue index cards: an icon and title, a keyword tag, a 2-3 word gain, one goal line (the closest payoff: the Masterwork you reach now, a combo you can complete, or the way to its Masterwork) and level dots. Goal lines name partners by keyword ("+ Homing → bounces seek enemies"). A card is marked NEW the first time you ever see it. You can **Banish** one perk per run, the **"Your build" strip** shows everything you own as chips (icon, short name, level pips), and chips glow with a 🔗 when a card on offer pairs with them into a combo (card hints name the partner with its icon, too). Tap a chip for a popover with its full name, what it does, its level, the Masterwork it unlocks and its combos (✓ owned / needed); tap outside, tap again or press Esc to close. Cards ignore taps for half a second so a thumb that's still steering can't pick one by accident. **Learn as you go (v1.11.0):** one short tip strip above the cards teaches each rule once ever (perks stack to ●●●, pairs unlock Collected Works, unlocked cards take the first slot; stored in `overdue.tips.v1`, "Show tips again" in Settings). Level-ups show ●●○ → ●●●, and Collected Work cards carry an UNLOCKED stamp and a "because …" line.
   - **Library Codex**: a title-screen collection of every combo and Masterwork you've discovered.
-  - **Masterworks**: every perk tops out at 3/3. Taking it to 3/3 unlocks its Masterwork, a one-time card with outsized power. Its effect is shown from the first pick. For example Bouncy Bookmark leads to Infinite Bookmark (+3 bounces, books speed up) and Footnotes leads to Bibliography (crits hit 5×).
+  - **Masterworks**: every perk tops out at 3/3. Taking it to 3/3 gives you its Masterwork at once, with outsized power. Its effect is shown from the first pick. For example Bouncy Bookmark leads to Infinite Bookmark (+3 bounces, books speed up) and Footnotes leads to Bibliography (crits hit 5×).
 - **Readable at a glance:**
   - your books are always library blue, and enemy pages are always red;
   - perks change how your books look: Bouncy Bookmark adds a gold ribbon, Dewey a teal homing trail, Plot Twist an arrowhead and Spine Breaker a glowing cracked spine, and these stack;
@@ -74,7 +84,7 @@ Or play online at **https://andrehiu.github.io/overdue/**. On a phone, use **Sha
 
 ## Make it yours
 
-The thrown books and the boss names come from `src/catalogue.js`. Edit that file to fill the shelves with your own titles.
+The thrown books and the names of the endless bosses come from `src/catalogue.js` (story bosses: `src/boss-names.js`). Edit that file to fill the shelves with your own titles.
 
 ## Develop
 
@@ -92,11 +102,22 @@ index.html          page shell + menus
 src/main.js         game loop (fixed 120 Hz), entities, AI, input, run flow, perk cards
 src/state.js        shared world state (game, player, arena, entity lists, saves) + setters + hooks
 src/render.js       drawing: background, lighting, every draw*, HUD, touch controls
-src/screens.js      DOM screens: menus, settings, shop, story map, backup, leaderboard, game over
+src/screens.js      DOM screens: menus, settings, shop, backup, leaderboard, game over
+src/bookshelf.js    the bookshelf, the open book and the one-time 2.0 notice
 src/arena.js        procedural shelf layouts + connectivity check            (unit-tested)
 src/flowfield.js    Dijkstra flow field + grid line of sight                 (unit-tested)
 src/waves.js        budget-based, seeded wave composer                       (unit-tested)
-src/story.js        story wings: rooms, difficulty curve, rewards            (unit-tested)
+src/books.js        the seven books: their chapters, lost chapters and tiers (unit-tested)
+src/book-*.js       books 3 to 7 as data, one file each; book-menu.js, book-progress.js: what a save has open
+src/chapters.js     rooms per chapter, elite and boss room, by book
+src/story.js        every chapter ("wing" in the code): rooms, difficulty    (unit-tested)
+src/mechanics.js    the hooks for a book's own rule; one mechanic-*.js file per rule
+src/bosses.js       boss creation and AI; one boss-*.js file per boss
+src/monsters.js     the table of what each monster does and how it is drawn
+src/noise.js        noise: tiers, bonus, reinforcements                      (unit-tested)
+src/librarians.js   the playable librarians and their rescue                 (unit-tested)
+src/torn-pages.js   which chapter hides which lost chapter's page            (unit-tested)
+src/art/            drawing only: books, bosses, monsters, build looks, menu portraits
 src/doors.js        story doors: offers, difficulty and fines modifiers      (unit-tested)
 src/meta.js         late fees: fines, Renovations, saved progress            (unit-tested)
 src/upgrades.js     perk definitions + weighted roller                       (unit-tested)
@@ -118,16 +139,18 @@ Add `?debug=1` to the URL for an FPS counter and test hooks (`window.__overdue`)
 
 ## Versions and updates
 
-- **Version label:** the title screen and Settings show which build is running, e.g. `v1.1.0 · afd3fcb · 21 Nov 2026`. That's the version from `package.json`, the exact git commit and the build date, stamped in automatically when the game is built.
+- **Version label:** the title screen and Settings show which build is running, e.g. `v2.0.0 · afd3fcb · 21 Nov 2026`. That's the version from `package.json`, the exact git commit and the build date, stamped in automatically when the game is built.
 - **Updates:** every push to `main` deploys a new build. If a newer build is live, players see a **"🔄 New version available, tap to update"** button. It never interrupts a run in progress.
-- **Releases:** to mark a notable release, bump `"version"` in `package.json` (e.g. 1.1.0 → 1.2.0). Small fixes don't need a bump, because the commit code changes on every deploy anyway.
+- **Releases:** to mark a notable release, bump `"version"` in `package.json` (e.g. 2.0.0 → 2.1.0). Small fixes don't need a bump, because the commit code changes on every deploy anyway.
 - **What gets deployed:** the live site is a single bundled page (`npm run build`), so a phone can never end up with a mix of old and new code from caching.
+
+- **The 2.0 notice:** a returning player sees it once, over the title, until its button is pressed. The "seen" mark is `books.notice` inside `overdue.progress.v1`. New players never see it.
 
 ## Offline play, Home Screen nudge and backup code (v1.13.1)
 
 - **Offline play:** the game registers a service worker (`sw.js`, stamped with the build's version + commit by `npm run build`). After one online visit the game opens with no network. The page, icons and manifest are cached cache-first; `version.json` is never cached. A new build downloads in the background and **waits**; tapping the "New version" bar lets it take over and reloads, so a new version always replaces the old one (old caches are deleted). Only real builds register it: `npm run dev` and the claude.ai `--fragment` build never do. It works under the GitHub Pages `/overdue/` path because everything is relative to the worker's scope.
 - **Kill switch:** if the worker ever misbehaves, ship a release built with `OVERDUE_KILL_SW=1 npm run build` (set it on the Build step of `pages.yml`). That `sw.js` deletes every `overdue-*` cache, unregisters itself and reloads open pages; the page it ships stamps `"sw": false`, so nothing registers again. Remove the variable in a later release to bring offline play back.
-- **Home Screen nudge:** once, after the first cleared story wing or the first run of 3+ minutes, a card explains Share → Add to Home Screen (Safari can erase a website's saved data after ~7 days unused; installed apps are exempt). Never shown when already installed (`navigator.standalone` or `display-mode: standalone`). Flags `a2hs` / `a2hs-off` live in the existing `overdue.tips.v1` store.
+- **Home Screen nudge:** once, after the first cleared chapter or the first run of 3+ minutes, a card on the title (never over an end screen) explains Share → Add to Home Screen (Safari can erase a website's saved data after ~7 days unused; installed apps are exempt). Never shown when already installed (`navigator.standalone` or `display-mode: standalone`). Flags `a2hs` / `a2hs-off` live in the existing `overdue.tips.v1` store.
 - **Backup code** (Settings → Backup progress, `src/backup.js`): `OVD1:` + base64url of `{"v":1,"keys":{<localStorage key>: <raw string>}}` + `.` + an 8-hex FNV-1a checksum. It carries `overdue.settings.v1`, `best`, `name`, `halloffame`, `codex`, `progress`, `tips`. Restore validates everything (prefix, checksum, version, every value is JSON) before writing anything, runs `normalizeProgress()` on the progress key, then reloads. Bad codes change nothing.
 
 ## Bigger rooms and run analytics (v1.14.0)

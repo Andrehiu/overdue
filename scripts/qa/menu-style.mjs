@@ -64,5 +64,15 @@ export const cardSweep = (p) => p.evaluate(async () => {
     T.hidden = !tip; T.textContent = 'Perks stack: take the same one three times for its Masterwork.'; n++;
     if (up.scrollHeight > up.clientHeight) bad.push(`${id} at ${lv} with ${own} owned${tip ? ' and a tip' : ''}: ${up.scrollHeight - up.clientHeight} px`);
   }
+  // 3 to 5 cards on the table: every line of every card ends inside its card
+  T.hidden = true;
+  for (const { id } of UPGRADES) for (const c of [3, 4, 5]) {
+    o.showCards([id, ...['footnotes', 'plottwist', 'trilogy', 'dewey', 'bookmark'].filter((x) => x !== id).slice(0, c - 1)]); n++;
+    const card = document.querySelector(`#cards .card[data-perk="${id}"]`), q = card.getBoundingClientRect(), r = document.createRange();
+    for (const e of card.querySelectorAll('strong, .why, .gain, .hint, .lvl')) {
+      r.selectNodeContents(e); const t = r.getBoundingClientRect();
+      if (e.textContent && (t.left < q.left + 2 || t.right > q.right - 2 || t.top < q.top + 2 || t.bottom > q.bottom - 2)) bad.push(`${id}, ${c} cards: "${e.textContent}" leaves the card`);
+    }
+  }
   return { n, bad };
 });
