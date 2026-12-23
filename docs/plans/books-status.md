@@ -1,4 +1,4 @@
-# Books status (updated 23 Dec 2026, 13:03 SGT)
+# Books status (updated 23 Dec 2026, 13:30 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
@@ -58,6 +58,7 @@
 - **Stage 3, perk looks and gold hearts** (`claude/books-s3` c4f70b4, CI green, full QA passed). Tests 672/672 after merge, replay of 76 rooms identical.
 
 ## Notes for the next planner
+- Decision review done: `docs/plans/decision-review-2.0.md`. CI on books-200 181b293 is green.
 - **books-200 = 181b293, everything so far pushed, nothing local.** Only balance-2 (round 3 being measured, faa64d4) is out; then the 3 critics.
 - **Speed pushed: books-200 = 619389e.** Still local: a5f1168 (THE END) and 181b293 (chapter names), waiting for CI on b1be191. Preview = 181b293, version 1798001365-7b9c.
 - **Canvas memory, same tour of 6 rooms:** live ends at 172 MB, new version 244 MB (210 before the speed work); about 295 MB after all seven books. It grows as books are visited (live does too). Phone list: play four or more books in one sitting, does the page reload? If it does: free the last book's art on leaving it (small job, not built).
