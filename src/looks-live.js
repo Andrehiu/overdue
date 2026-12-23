@@ -164,7 +164,7 @@ export function drawLookThrown(ctx, b) {
   if (b.child && lead.build === 'unreliable') {   // the split book's two halves fly on as two different halves
     if (!halves.has(b)) halves.set(b, side++ & 1);
     s.half = halves.get(b);
-  } else if (!b.look || (b.margin && lead.build !== 'crossfire') || b.child) return false;   // Crossfire is about the angled books, so they wear the look too
+  } else if ((b.volume && lead.build === 'trilogy') || !b.look || (b.margin && !b.volume && lead.build !== 'crossfire') || b.child) return false;   // Crossfire is about the angled books, so they wear the look too
   drawLookBook(ctx, lead.build, lead.level, b.x, b.y, Math.atan2(b.vy, b.vx), game.time, settings.motion, b.scale || 1, s);
   return true;
 }

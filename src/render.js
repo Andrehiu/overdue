@@ -26,7 +26,7 @@ import { shadowK, drawWorms, drawEnemy as drawArtEnemy, drawHarbourmaster, puddl
 import { covered } from './pictures.js';
 import { lampDim } from './title-flicker.js';
 import { titleTouches } from './title-layer.js';
-import { drawSecondFloor, drawSecondTop } from './second-live.js';
+import { drawGreatBird, drawSecondFloor, drawSecondTop, drawVolume } from './second-live.js';
 import { motion } from './bookshelf.js';
 import { drawDarkEdges } from './art/dark-monsters.js';
 import { FX, fxDrawFloor, fxDrawWorld, fxDrawTop, fxInked, fxStreak } from './fx.js';
@@ -507,7 +507,9 @@ export function render() {
 /** A thrown book wearing its perk traits (see bookLook in palette.js). Rect-only drawing: 100+ can fly at once. */
 function drawThrownBook(b) {
   if (b.hurled) return lib.drawPage(ctx, b);
+  if (b.giant) return drawGreatBird(ctx, b);
   if (drawLookThrown(ctx, b)) return;
+  if (b.volume) return drawVolume(ctx, b);
   const L = b.look;
   if (!L || L.plain) return drawBook(b.x, b.y, b.rot, b.color, b.scale || 1);
   const s = L.size * (b.scale || 1);

@@ -124,11 +124,11 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/pictures.js` | 40 | The ending after the last boss, over the whole screen. What it looks like is src/art/finale.js (drawing only); this file mounts it, |
 | `src/props.js` | 61 | Floor props (v1.26.0): a few dark, desaturated book piles, carts and chairs baked into the cached background. |
 | `src/quiet-one.js` | 342 | The Quiet One (book 3, The Horror): a former librarian with no mouth who hunts by sound and can't be killed. |
-| `src/render.js` | 1175 | Rendering: the background, lighting, every draw* function, the HUD and touch controls. Reads state.js; changes nothing in the game. |
+| `src/render.js` | 1177 | Rendering: the background, lighting, every draw* function, the HUD and touch controls. Reads state.js; changes nothing in the game. |
 | `src/room-events.js` | 106 | Room events (v1.29.0): Late return (a thief runs off with a book) and Book drop (grab golden books). Rules in src/events.js. |
 | `src/runlog.js` | 108 | Run log (v1.14.0): one compact record per finished run, kept on this phone, plus the "Share stats" code. |
 | `src/screens.js` | 505 | DOM screens: menus, settings, Renovations shop, story menus, backup codes, leaderboard, game over. |
-| `src/second-live.js` | 104 | The second Masterworks in a room (rules and numbers: src/second-masterworks.js). main.js, companions.js, enemies.js and render.js call in here only when `stats.second` is on. |
+| `src/second-live.js` | 117 | The second Masterworks in a room (rules and numbers: src/second-masterworks.js). main.js, companions.js, enemies.js and render.js call in here only when `stats.second` is on. |
 | `src/second-masterworks.js` | 63 | The twelve second Masterworks (2.3): one per perk, chosen before a story run instead of the first. Different, not stronger. |
 | `src/sim.js` | 4 | What main.js lends to the simulation code moved out of it (enemies.js, bosses.js and the rest), so those files never import main.js. |
 | `src/small-duel.js` | 81 | The Deputy's small duel: one enemy, no bell, no bluff. Pure module (no DOM), unit-tested in test/librarians.test.js. |
@@ -277,6 +277,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/record-fixed.test.js` | 28 | The story refactor must change nothing: recompute every recorded number and compare with test/fixtures/fixed.json. |
 | `test/rooms.test.js` | 69 | Rooms +20% (v1.14.0): story grids are bigger, endless keeps the legacy grid, every shape stays valid at the new sizes. |
 | `test/runlog.test.js` | 70 | Run log (v1.14.0): record build, ring buffer, Share stats code. Pure rules, no DOM. |
+| `test/second-masterworks.test.js` | 46 | The twelve second Masterworks (2.3): the cards, the choice and the rules' maths (src/second-masterworks.js). |
 | `test/shelf.test.js` | 101 | The bookshelf art (src/art/shelf.js): every draw function runs for every state on a stub canvas; layouts fit and tap targets are big enough. |
 | `test/stale-player.test.js` | 43 | startRun() replaces the player object (state.js setPlayer), so a module-level object that captured it goes stale |
 | `test/status.test.js` | 200 | Status effects (v1.15.0 part A): freeze rule, boss immunity, chain rule, proc scaling, ink/chill/zap maths. Pure, no DOM. |
@@ -690,9 +691,9 @@ QUIET:15 · SOUND:47 · QUIET_STATES:50 · MOVING:51 · noiseTier:53 · BODY:56 
 
 - **Background and lighting** (45–396): buildBackground:50 · drawRug:152 · drawSconce:163 · drawBracket:182 · drawFlagstones:198 · drawMast:216 · drawDeck:228 · drawHullRail:245 · drawWater:259 · waterTile:271 · drawWaterLive:272 · lampPositions:311 · lampList:318 · resetLights:320 · lightSprite:331 · glowCache:337 · glowSprite:338 · renderLights:348
 - **The frame: render() draws one frame, then the things it draws** (397–398): 
-- **The floor is baked at 2x (bg). Rescaling it to the screen every frame costs more than copying it, so a copy at the canvas's own** (399–855): fittedBg:404 · render:415 · drawThrownBook:508 · drawCat:538 · drawBook:553 · drawDashTrail:562 · drawMotes:575 · drawPlayer:590 · rim:615 · artEnv:621 · drawEnemy:622 · drawBossFrame:630 · flicker:648 · titleLamp:649 · darkLight:657 · drawOnto:659 · darkEdges:660 · drawTells:667 · drawBoss:677 · TETHER_DASH:711 · drawTether:713 · drawPuddle:725 · drawStamp:732 · drawTelegraph:741 · drawEvent:750 · drawPickup:784 · hazardSprite:798 · drawHazards:806 · drawRing:824 · drawParticles:831 · drawParticleList:835 · drawCoin:849
-- **HUD, touch controls and text** (856–1102): FONT:859 · txt:860 · safeLeftHud:869 · heartScale:880 · bossStripX0:883 · drawHUD:885 · noiseMeterShown:973 · drawNoise:976 · drawSurviveTimer:989 · drawGuidePrompt:1006 · cooldown:1019 · btnCache:1035 · setTouchButton:1036 · buttonSpots:1050 · fadeButtons:1058 · drawCrosshair:1068 · drawStick:1077 · aimStickShown:1085 · drawAimStick:1090
-- **Status marks and hit feedback (their state lives in state.js; main.js updates it)** (1103–1175): statusSprites:1106 · statusSprite:1108 · drawStatus:1127 · drawZaps:1148 · drawHitFx:1160
+- **The floor is baked at 2x (bg). Rescaling it to the screen every frame costs more than copying it, so a copy at the canvas's own** (399–857): fittedBg:404 · render:415 · drawThrownBook:508 · drawCat:540 · drawBook:555 · drawDashTrail:564 · drawMotes:577 · drawPlayer:592 · rim:617 · artEnv:623 · drawEnemy:624 · drawBossFrame:632 · flicker:650 · titleLamp:651 · darkLight:659 · drawOnto:661 · darkEdges:662 · drawTells:669 · drawBoss:679 · TETHER_DASH:713 · drawTether:715 · drawPuddle:727 · drawStamp:734 · drawTelegraph:743 · drawEvent:752 · drawPickup:786 · hazardSprite:800 · drawHazards:808 · drawRing:826 · drawParticles:833 · drawParticleList:837 · drawCoin:851
+- **HUD, touch controls and text** (858–1104): FONT:861 · txt:862 · safeLeftHud:871 · heartScale:882 · bossStripX0:885 · drawHUD:887 · noiseMeterShown:975 · drawNoise:978 · drawSurviveTimer:991 · drawGuidePrompt:1008 · cooldown:1021 · btnCache:1037 · setTouchButton:1038 · buttonSpots:1052 · fadeButtons:1060 · drawCrosshair:1070 · drawStick:1079 · aimStickShown:1087 · drawAimStick:1092
+- **Status marks and hit feedback (their state lives in state.js; main.js updates it)** (1105–1177): statusSprites:1108 · statusSprite:1110 · drawStatus:1129 · drawZaps:1150 · drawHitFx:1162
 
 ## src/room-events.js
 
@@ -708,7 +709,7 @@ SCREENS:19 · showScreen:21 · renderPauseWhere:36 · renderStoryButtons:43 · p
 
 ## src/second-live.js
 
-piles:10 · secondState:12 · clearSecond:13 · near:14 · flyBack:18 · flyStep:23 · launchBird:33 · throwVolume:38 · flingOrbit:42 · turnAround:47 · leavePile:50 · pileStops:51 · leavePool:52 · leavePaper:53 · chargeZap:55 · sayLastWord:62 · stepSecond:64 · fadeOut:82 · drawSecondFloor:83 · PILE:91 · drawSecondTop:92
+piles:10 · secondState:12 · clearSecond:13 · near:14 · flyBack:18 · flyStep:23 · launchBird:33 · throwVolume:38 · flingOrbit:42 · turnAround:47 · leavePile:50 · pileStops:51 · leavePool:52 · leavePaper:53 · chargeZap:55 · sayLastWord:62 · stepSecond:64 · fadeOut:82 · drawSecondFloor:83 · PILE:91 · drawGreatBird:93 · drawVolume:100 · VOLUME:104 · drawSecondTop:105
 
 ## src/second-masterworks.js
 
@@ -1909,6 +1910,19 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 - 36: ring buffer keeps the newest 50 and drops junk
 - 46: Share stats code round-trips, is one line, and rejects bad input
 - 62: decode script: turns runs into a per-run table and a summary
+
+## test/second-masterworks.test.js
+
+- 10: every perk has exactly one, with its own id, and it is never dealt as a card
+- 15: plain words: a short gain, no units
+- 18: off by default: the first Masterwork, and no new field in the stats
+- 21: chosen: 3/3 brings the second one instead, only for that perk; the card says so
+- 27: steering turns at most as far as allowed and keeps the speed
+- 31: the volume carries every book of the throw
+- 34: spots: a near one is renewed in place, a full list loses its oldest, old ones go
+- 38: the bolt lands on the last zap with all the charge, then starts again
+- 42: every fifth throw is sure; without the Masterwork none is
+- 43: turned around: never a boss, never again at once
 
 ## test/shelf.test.js
 

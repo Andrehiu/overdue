@@ -36,7 +36,7 @@ export function launchBird() {
 }
 /** The Omnibus: one volume for the whole throw. It counts as an angled book for Crossfire. */
 export function throwVolume(a, shareOf, extra) {
-  const V = TUNE.volume; return sim.spawnBook(player.x + Math.cos(a) * 16, player.y + Math.sin(a) * 16, a, { ...extra, share: volumeShare(stats.projectiles, shareOf, stats.marginLvl ? 2 : 0), scale: V.scale, r: V.r, pierce: stats.pierce + V.pierce, margin: true });
+  const V = TUNE.volume; return sim.spawnBook(player.x + Math.cos(a) * 16, player.y + Math.sin(a) * 16, a, { ...extra, share: volumeShare(stats.projectiles, shareOf, stats.marginLvl ? 2 : 0), scale: V.scale, r: V.r, pierce: stats.pierce + V.pierce, margin: true, volume: true });
 }
 /** Full Volume: a dash throws the orbit outward; it is back after a moment. */
 export function flingOrbit() {
@@ -89,6 +89,19 @@ export function drawSecondFloor(ctx) {
   ctx.globalAlpha = 1;
 }
 const PILE = [[-9, 7, 0.4, '#b5533c'], [9, 6, -0.5, '#3f7f8c'], [0, -9, 1.3, '#c99a3d'], [1, 1, 0.1, '#7a5cc0']];
+/** The Great Bird: a book spread open into wings, beating slowly. */
+export function drawGreatBird(ctx, b) {
+  const f = settings.motion ? Math.sin(game.time * 9) : 0.3, w = 30 - f * 5, back = 10 + f * 6; ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(Math.atan2(b.vy, b.vx)); ctx.lineWidth = 2.5; ctx.lineJoin = 'round'; ctx.strokeStyle = '#1a0d10';
+  for (const s of [-1, 1]) for (const [k, c] of [[1, '#2f9c94'], [0.8, '#f3ead2'], [0.5, '#ffffff']]) { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(12, 0); ctx.lineTo(4 - back * 0.3, s * w * k); ctx.lineTo(-back - 6 * k, s * w * 0.72 * k); ctx.lineTo(-12, 0); ctx.closePath(); ctx.fill(); if (k === 1) ctx.stroke(); }
+  ctx.fillStyle = '#2f9c94'; ctx.beginPath(); ctx.moveTo(27, 0); ctx.lineTo(12, 6); ctx.lineTo(-14, 4); ctx.lineTo(-27, 9); ctx.lineTo(-22, 0); ctx.lineTo(-27, -9); ctx.lineTo(-14, -4); ctx.lineTo(12, -6); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#ffd54a'; ctx.fillRect(12, -4, 4, 3); ctx.fillRect(12, 1, 4, 3); ctx.restore();
+}
+/** The Omnibus: one thick book, spine first, its three volumes' bands across the cover. (With another look on top it wears that look, enormous.) */
+export function drawVolume(ctx, b) {
+  ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(Math.atan2(b.vy, b.vx) + (settings.motion ? Math.sin(game.time * 12) * 0.08 : 0));
+  for (const [x, y, w, h, c] of VOLUME) { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); } ctx.restore();
+}
+const VOLUME = [[-23, -18, 46, 36, '#1a0d10'], [-20, -15, 40, 30, '#2f55c8'], [-20, 8, 37, 6, '#f3ead2'], [-20, 10.5, 37, 1, '#b9a67c'], [13, -15, 7, 30, '#6f93ff'], [-13, -15, 4, 22, '#ffd54a'], [-4, -15, 4, 22, '#ffd54a'], [5, -15, 4, 22, '#ffd54a']];
 export function drawSecondTop(ctx) {
   for (const c of papers) {   // a folded paper bird, flapping
     const f = settings.motion ? Math.sin(c.t * 14) * 6 : 2; ctx.globalAlpha = fadeOut(c.life); ctx.save(); ctx.translate(c.x, c.y - 4); ctx.scale(c.face, 1); ctx.lineWidth = 1.5; ctx.strokeStyle = '#1a0d10';
