@@ -34,7 +34,7 @@ import { FX, fxBind, fxClear, fxBounce, fxShelf, fxInkSplash, fxUnlock, fxUpdate
 import { NOISE, newNoise, startRoom, onKill, onHit, fade, bank, reinforce, shhhNeed, shhhPower } from './noise.js';
 import { DEBUG, PERF, DPR_OVERRIDE, stress, $, content, rotated, touch, vw, vh, arena, game, player, courier, uiK, UW, UH, stage, dpr, canvas, viewScale, sound, contentRect, toContent, keys, mouse, settings, progress, stats, rl, zaps, makePlayer, freeQueue, enemies, books, hazards, rings, telegraphs, pickups, particles, texts, flashes, cats, stamps, puddles, HITFX, spawnQueue, isStory, isSurvive, isNoisy, shhhReady, wingDef, tipSeen, markTip, loadJSON, saveJSON, tips, btnDash, btnShhh, BOSS_TRANS, comboMult, orbitRest, orbiterPositions, ORBIT_SCALE, tester, TESTER_KEY, saveProgress, hooks, setProgress, setStats, setRl, setPlayer, setArena, setSpawnQueue, setFps, setRotated, setView, setTester, fps } from './state.js';
 import { showEnding, endsStory } from './pictures.js';
-import { setSetting, toast, showScreen, BEST_KEY, showGameOver, bankRun, lockLandscape, renderFineBadges, maybeNudge, isStandalone, initScreens } from './screens.js';
+import { setSetting, toast, showScreen, BEST_KEY, showGameOver, bankRun, lockLandscape, renderFineBadges, maybeNudge, isStandalone, initScreens, stepBossLine, clearBossLine } from './screens.js';
 import { newEvent, updateEvent, forceEvent } from './room-events.js';
 import { freeFresh, renderBuild, closeBuildPop, renderReach } from './build-strip.js';
 import { updateOrbiters, updateCats, ORBIT_RADIUS } from './companions.js';
@@ -394,7 +394,7 @@ function clearWorld() {
   for (const arr of [enemies, books, hazards, rings, telegraphs, pickups, particles, texts, flashes, cats, stamps, puddles]) arr.length = 0;
   for (const q of HITFX) q.on = false;
   setSpawnQueue([]);
-  game.boss = null; game.bannerT = 0; bannerQueue.length = 0;
+  game.boss = null; game.bannerT = 0; bannerQueue.length = 0; clearBossLine();
 }
 
 function startWave(n) {
@@ -1019,6 +1019,7 @@ function step(dt) {
   if (game.state === 'playing' || game.state === 'waveclear') game.playTime += dt;
   game.trauma = Math.max(0, game.trauma - dt * 1.5);
   game.flash = Math.max(0, game.flash - dt * 2.5);
+  stepBossLine(dt);
   game.bannerT = Math.max(0, game.bannerT - dt);
   if (game.phaseTag) game.phaseTag.t -= dt;
   if (game.bannerT <= 0 && bannerQueue.length) { const [t, sb, sc, tp] = bannerQueue.shift(); banner(t, sb, sc, tp); }

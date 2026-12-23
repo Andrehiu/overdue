@@ -7,9 +7,10 @@ import { hashString, TAU } from './util.js';
 import { BOSSES, addMonster, addBoss } from './monsters.js';
 import { spawnPoint } from './nav.js';
 import { setHazPat, shootHazard, fan, radial } from './hazards.js';
-import { shake, floatText, burst } from './effects.js';
+import { shake, burst } from './effects.js';
 import { makeEnemy } from './enemies.js';
 import { sim } from './sim.js';
+import { bossLine } from './screens.js';
 import './boss-editor.js';
 import { authorCharge, authorDrift } from './author-moves.js';
 import { authorKind, forcedAuthor } from './boss-authors.js';
@@ -37,7 +38,7 @@ export function spawnBoss(x, y) {
   game.boss = e;
   const [title, sub] = BOSSES[kind].intro(e);
   sim.banner(title, sub, undefined, true);
-  if (isStory()) floatText(x, y + 60, `${e.name}: ${wingDef().taunt}`, '#ffe9a8', 13, 2.5);
+  if (isStory()) bossLine(e.name, wingDef().taunt);
   sound.play('boss'); sound.setIntensity(2);
   shake(0.7);
 }
