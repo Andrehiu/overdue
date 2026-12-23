@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T14:02:50Z",
+ "updated": "2026-12-23T14:33:11Z",
  "headline": "2.0 is now one bigger release: new chapter bosses, one look for every menu and a room of its own for every book go in before it ships. Nothing new is live for players.",
  "stages": [
   {
@@ -197,9 +197,9 @@
   {
    "id": "w43",
    "order": 8,
-   "task": "One look for every menu, with perk card C",
-   "latest": "In the preview; all 1,884 checks passed",
-   "note": "Done"
+   "task": "Launch preparation (2.0)",
+   "latest": "Version, one-time notice, old saves, offline",
+   "note": "Until 23:35"
   },
   {
    "id": "w50",
@@ -212,8 +212,8 @@
    "id": "w51",
    "order": 1,
    "task": "Art for the special rooms (2.1)",
-   "latest": "Three small jobs left, including the train payoff",
-   "note": "Until 23:15"
+   "latest": "All seven rooms and the train payoff are merged",
+   "note": "Done"
   },
   {
    "id": "w52",
@@ -225,9 +225,9 @@
   {
    "id": "w54",
    "order": 1,
-   "task": "The library (2.2)",
-   "latest": "Café, Map room and Gallery work",
-   "note": "Until about 00:10"
+   "task": "New room layouts (2.0)",
+   "latest": "Library is built; now switching on layouts in nine chapters",
+   "note": "Until 23:25"
   }
  ],
  "next": [
@@ -281,6 +281,11 @@
   }
  ],
  "log": [
+  {
+   "id": "l44",
+   "at": "2026-12-23T14:33:11Z",
+   "text": "Launch preparation for 2.0 has started; final balance rounds are running"
+  },
   {
    "id": "l43",
    "at": "2026-12-23T14:02:50Z",
@@ -375,11 +380,6 @@
    "id": "l25",
    "at": "2026-12-23T07:45:39Z",
    "text": "You chose perk card C and the new look for every menu"
-  },
-  {
-   "id": "l24",
-   "at": "2026-12-23T07:31:40Z",
-   "text": "You decided: 2.0 waits for the new bosses and the new look"
   }
  ]
 }
