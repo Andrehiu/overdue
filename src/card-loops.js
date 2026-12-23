@@ -1,5 +1,5 @@
 // The small slow loop on a perk card that changes the look: the new book at level 1, its hit at level 2, the librarian in costume at
-// level 3. A window in the card's free space above the level dots; on a taller screen the row grows a little to make that space. Runs only while the perk screen is open. A picture only.
+// level 3. A window across the card above the level dots, at least 44 px high. Runs only while the perk screen is open. A picture only.
 import { game, settings } from './state.js';
 import { drawLookBook, drawLookHit, drawLookHitTop, drawLookCourierUnder, drawLookCourierOver, drawLookFloor } from './art/looks.js';
 import { drawLibrarian, drawLibrarianOver, costumeFit } from './art/librarians-2.js';
@@ -10,8 +10,6 @@ import { fitLibrarian } from './fit/librarians.js';
 import { cardLook } from './look-moments.js';
 
 const LOOP = 2000, H = 46;   // the art is drawn on a box H units tall, whatever size it is shown at
-const TALL = 72, LEAST = 44, SMALL = 32, SMALL_W = 78;   // px: the wide window at most and at least; the fallback over the icon
-const GROW = 34, ROOMY = 370;   // px: the most a row of cards may grow, on a screen at least this tall
 // The pictures that reach above or below the window: build + level: [scale, shift down in art units]. Measured over a whole loop (every librarian at level 3).
 const FIT = { ink2: [0.71, -2], ink3: [0.95, -5], zap2: [0.72, 0], crit2: [0.56, -10], crit3: [0.9, 0], bookmark2: [0.95, -5], spinebreaker2: [0.58, -1], plottwist2: [0.72, 0],
   dewey1: [0.7, 0], dewey2: [0.83, 0], trilogy2: [0.57, 1], trilogy3: [0.59, 0], audiobook2: [0.61, 1], audiobook3: [0.7, -4], popup1: [0.84, 0], popup2: [0.73, -7], librarycat2: [0.56, 3], lastchapter2: [0.55, 1] };
@@ -31,7 +29,6 @@ function tick(now) {
   requestAnimationFrame(tick);
   const t0 = performance.now();
   let n = 0;
-  makeRoom();
   for (const card of document.querySelectorAll('#cards .card[data-perk]')) {
     const look = cardLook(card.dataset.perk, game.owned);
     if (!look) continue;
@@ -45,57 +42,19 @@ function tick(now) {
   cardCost.cards = n; cardCost.frames++; cardCost.ms += ms; cardCost.max = Math.max(cardCost.max, ms);
 }
 
-/** The free strip between the card's last line of text and its level dots. Nothing in the card moves: the window is laid over it. */
-function gap(card) {
-  const lvl = card.querySelector('.lvl');
-  let top = 0;
-  for (const el of card.children) if (el !== lvl && !el.matches('.key, .stamp, canvas') && el.offsetHeight) top = Math.max(top, el.offsetTop + el.offsetHeight);
-  return { top: top + 2, room: lvl.offsetTop - top - 4 };
-}
-/** Grows the whole row by what the wide window lacks, so the cards stay level. Never so far that the screen has to scroll. */
-function makeRoom() {
-  const cards = [...document.querySelectorAll('#cards .card')], screen = document.querySelector('#upgrade');
-  const key = `${innerWidth}x${innerHeight} ${cards.map((c) => c.dataset.perk).join()}`;
-  if (!cards.length || cards[0].dataset.room === key) return;
-  cards[0].dataset.room = key;
-  const size = (h) => { for (const c of cards) { c.style.minHeight = h ? `${h}px` : ''; c.style.paddingBottom = h ? '.35em' : ''; } };   // a grown card also gives the loop the blank strip under its dots
-  size(0);
-  if (screen.clientHeight < ROOMY) return;
-  const short = cards.filter((c) => c.dataset.perk && cardLook(c.dataset.perk, game.owned)).map((c) => LEAST - gap(c).room);
-  const tall = Math.max(...cards.map((c) => c.offsetHeight));
-  for (let by = Math.min(GROW, Math.max(0, ...short)); by > 0; by -= 2) {
-    size(tall + by);
-    if (screen.scrollHeight <= screen.clientHeight) return;
-  }
-  size(0);
-}
-/** The card's canvas, in its place for this frame: the wide window where there is room, else small over the icon. */
+/** The card's picture: its own row above the level dots, as wide as the card (src/game.css sizes it). The icon stays where it is. */
 function place(card) {
-  const icon = card.querySelector('.icon');
   let c = card.querySelector('canvas');
   if (!c) {
     c = document.createElement('canvas');
     c.className = 'look-loop'; c.setAttribute('aria-hidden', 'true');
-    card.appendChild(c);
+    card.insertBefore(c, card.querySelector('.lvl'));
   }
-  const g = gap(card), wide = g.room >= LEAST;
-  let x, y, w, h;
-  if (wide) {
-    const css = getComputedStyle(card), left = parseFloat(css.paddingLeft), right = parseFloat(css.paddingRight);
-    h = Math.floor(Math.min(TALL, g.room)); w = Math.floor(card.clientWidth - left - right);
-    x = left; y = Math.floor(g.top + (g.room - h) / 2);
-  } else {
-    const name = card.querySelector('strong');
-    h = Math.min(SMALL, name.offsetTop - 3); w = SMALL_W;   // over the icon, inside the card and clear of the name
-    x = Math.max(2, Math.round(icon.offsetLeft + (icon.offsetWidth - w) / 2)); y = Math.max(2, icon.offsetTop + icon.offsetHeight + 2 - h);
-  }
-  const key = `${x} ${y} ${w} ${h}`;
+  const w = c.offsetWidth, h = c.offsetHeight, key = `${w} ${h}`;
   if (c.dataset.at !== key) {
     const k = Math.min(2, window.devicePixelRatio || 1);
-    c.dataset.at = key; c.dataset.wide = wide ? '1' : ''; delete c.dataset.still;
+    c.dataset.at = key; delete c.dataset.still;
     c.width = w * k; c.height = h * k;
-    c.style.cssText = `position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;pointer-events:none;border-radius:8px;background:#241a38`;
-    icon.style.visibility = wide ? '' : 'hidden';   // the emoji keeps its box either way
   }
   return c;
 }
