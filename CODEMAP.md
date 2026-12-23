@@ -112,7 +112,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/palette.js` | 54 | Projectile colours. Pure module (no DOM), unit-tested. |
 | `src/perf.js` | 78 | Phone performance meter (v1.28.2, URL only: ?perf=1). Imported by main.js but every export is a no-op unless state.js says PERF. |
 | `src/perfmath.js` | 22 | Phone performance meter maths (v1.28.2, ?perf=1). Pure (no DOM), unit-tested in test/perfmath.test.js. |
-| `src/pictures.js` | 103 | The two full-screen pictures: the art behind the title's buttons, and the ending after the last boss. What they look like is |
+| `src/pictures.js` | 104 | The two full-screen pictures: the art behind the title's buttons, and the ending after the last boss. What they look like is |
 | `src/props.js` | 61 | Floor props (v1.26.0): a few dark, desaturated book piles, carts and chairs baked into the cached background. |
 | `src/quiet-one.js` | 342 | The Quiet One (book 3, The Horror): a former librarian with no mouth who hunts by sound and can't be killed. |
 | `src/render.js` | 1118 | Rendering: the background, lighting, every draw* function, the HUD and touch controls. Reads state.js; changes nothing in the game. |
@@ -594,7 +594,7 @@ percentile:6 · summarize:14
 
 ## src/pictures.js
 
-density:14 · covered:19 · dress:22 · layoutTitle:32 · lift:42 · paintMovers:47 · titleKey:52 · titleLoop:55 · leaveTitle:66 · syncTitle:73 · endsStory:83 · showEnding:85
+density:14 · covered:19 · dress:22 · layoutTitle:32 · lift:43 · paintMovers:48 · titleKey:53 · titleLoop:56 · leaveTitle:67 · syncTitle:74 · endsStory:84 · showEnding:86
 
 ## src/props.js
 

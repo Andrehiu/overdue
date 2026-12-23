@@ -36,7 +36,8 @@ function layoutTitle() {
   const ctx = art.ctx = canvas.getContext('2d', { alpha: false }) || canvas.getContext('2d'); ctx.setTransform(d, 0, 0, d, 0, 0); ctx.lineJoin = ctx.lineCap = 'round';
   const sky = ctx.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#182a5c'); sky.addColorStop(1, '#2f5794'); ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
   freeTitle(); art.d = d; art.movers = null;
-  art.steps = [...titleSteps(W, H, d), () => drawLogo(ctx, x + stage.offsetWidth / 2, bottom, logo, { dpr: d }), () => { art.movers = titleMovers(W, H, d, low).map(lift); }];
+  const [back, ...rest] = titleSteps(W, H, d), name = () => drawLogo(ctx, x + stage.offsetWidth / 2, bottom, logo, { dpr: d });   // the name comes second, so it is there at once, and again last, over anything that touches it
+  art.steps = [back, name, ...rest, name, () => { art.movers = titleMovers(W, H, d, low).map(lift); }];
 }
 /** Keep a copy of the picture under something that moves: a frame puts the copy back and draws the thing at its new place. Whole pixels, so it never smears. */
 function lift(m) {
