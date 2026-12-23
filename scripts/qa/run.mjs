@@ -26,6 +26,8 @@ import { captureDressing, captureHud, hudSafeArea } from './dressing.mjs';
 import { captureLooks, goldTip, PICTURES } from './looks.mjs';
 import { bossClear, lateArrivals } from './boss-clear.mjs';
 import { captureMoments } from './moments.mjs';
+import { auditAll, cardSweep } from './menu-style.mjs';
+import { open as openStage } from '../art/menus-stage.mjs';
 import { duelTip } from './duel-tip.mjs';
 import { BOSS_CASES, FRAME_MS, measureBossCase } from './bossload.mjs';
 
@@ -106,7 +108,7 @@ const TITLE_FIT_JS = () => {
 };
 
 const browser = await chromium.launch();
-// The 2.0 notice is on with ?debug=1 and would cover the title of every returning-save flow; bookshelfFlow checks it on its own.
+// The 2.0 notice would cover the title of every returning-save flow; noticeFlow and releaseSaveFlow check it on their own.
 const newContext = browser.newContext.bind(browser);
 browser.newContext = async ({ notice2 = false, ...opts } = {}) => {
   const ctx = await newContext(opts);
@@ -336,8 +338,8 @@ async function screensFlow(name, opts, full) {
     await shot(page, `${name}-build-strip`);
     await page.locator('#buildStrip .build-item[data-id=dewey]').click();
     await page.waitForTimeout(200);
-    const pp = await page.evaluate(() => { const p = document.querySelector('#buildPop'), r = p.getBoundingClientRect(); return { hidden: p.hidden, text: p.textContent, state: __overdue.game.state, l: r.left, t: r.top, r: r.right, b: r.bottom, vw: innerWidth, vh: innerHeight, n: Object.keys(__overdue.game.owned).length }; });
-    record(area, 'chip tap opens popover, picks no card', !pp.hidden && pp.state === 'upgrade' && /Dewey Decimal Guidance/.test(pp.text) && /1\/3/.test(pp.text) && /Choose Your Own Adventure: 🔖 Bookmark needed/.test(pp.text) && /Grants/.test(pp.text), pp.text.slice(0, 160));
+    const pp = await page.evaluate(() => { const p = document.querySelector('#buildPop'), r = p.getBoundingClientRect(); return { hidden: p.hidden, text: p.textContent, icons: p.querySelectorAll("svg").length, state: __overdue.game.state, l: r.left, t: r.top, r: r.right, b: r.bottom, vw: innerWidth, vh: innerHeight, n: Object.keys(__overdue.game.owned).length }; });
+    record(area, 'chip tap opens popover, picks no card', !pp.hidden && pp.state === 'upgrade' && /Dewey Decimal Guidance/.test(pp.text) && /1\/3/.test(pp.text) && /Choose Your Own Adventure: Bookmark needed/.test(pp.text.replace(/\s+/g, ' ')) && pp.icons >= 4 && /Grants/.test(pp.text), pp.text.slice(0, 160));
     record(area, 'popover stays on screen', pp.l >= 0 && pp.t >= 0 && pp.r <= pp.vw && pp.b <= pp.vh, `${Math.round(pp.l)},${Math.round(pp.t)}-${Math.round(pp.r)},${Math.round(pp.b)} in ${pp.vw}x${pp.vh}`);
     await shot(page, `${name}-build-popover`);
     if (full) {
@@ -401,7 +403,7 @@ async function screensFlow(name, opts, full) {
     await page.evaluate(() => { const O = __overdue; O.stats.maxHp = 5; O.player.hp = 1; O.player.inv = 0; O.die(); }); await page.waitForFunction(() => __overdue.game.state === 'gameover', null, { timeout: 20000 }).catch(() => {}); await page.waitForTimeout(600);
     await shot(page, `${name}-6-gameover`);
     const goLum = await page.evaluate(`(${LUM})(getComputedStyle(document.querySelector('#goStats dd')).color)`);
-    record(area, 'game-over stats readable', goLum > 0.5, `luminance ${goLum.toFixed(2)}`);
+    record(area, 'game-over stats readable', goLum < 0.1, `luminance ${goLum.toFixed(2)}`);
     await page.fill('#nameInput', 'QA');
     await page.click('#scoreForm button[type=submit]'); await page.waitForTimeout(500);
     record(area, 'score saves', /Filed|rank/i.test(await page.textContent('#submitMsg')), await page.textContent('#submitMsg'));
@@ -419,7 +421,7 @@ async function screensFlow(name, opts, full) {
     await tap('#title [data-act=shop]'); await page.waitForTimeout(300);
     await shot(page, `${name}-8-shop`);
     const shopLum = await page.evaluate(`(${LUM})(getComputedStyle(document.querySelector('#shopList strong')).color)`);
-    record(area, 'shop text readable', shopLum > 0.5, `luminance ${shopLum.toFixed(2)}`);
+    record(area, 'shop text readable', shopLum < 0.1, `luminance ${shopLum.toFixed(2)}`);
     // (both tiers buy it: the Catalogue renovation is what makes the story hand 4 cards)
     {
     await tap('#shopList button[data-reno=catalogue]'); await page.waitForTimeout(200);
@@ -514,7 +516,7 @@ async function screensFlow(name, opts, full) {
     }
     // v1.7.1: Mystery Shelf's bonus pick says why you get a second perk
     const bonusTitle = await page.evaluate(() => { const O = __overdue; O.game.bonusPicks = 1; O.showUpgrades(); return document.querySelector('#upgradeTitle').textContent; });
-    record(area, 'Mystery bonus pick is labelled 1 of 2', /^🎲 Mystery prize: bonus pick \(1 of 2\)/.test(bonusTitle), bonusTitle);
+    record(area, 'Mystery bonus pick is labelled 1 of 2', /^Mystery prize: bonus pick \(1 of 2\)/.test(bonusTitle.trim()) && await page.evaluate(() => !!document.querySelector('#upgradeTitle svg')), bonusTitle);
     // v1.14.1: Rare Books pick (+1 card, one stamped card that fits the build) and Mystery Shelf take-or-walk-away
     {
       const snap = await page.evaluate(() => { const O = __overdue; return { stats: JSON.parse(JSON.stringify(O.stats)), owned: { ...O.game.owned }, picks: O.game.picks.slice(), hp: O.player.hp, cards: O.game.cards }; });
@@ -811,7 +813,7 @@ async function menusFlow(name, opts) {
       if (id === 'settings') {   // a stray merge marker once dropped the backup boxes' rule (1.26.3 to 1.35.0)
         const bk = await page.evaluate(() => [...document.querySelectorAll('.backup-text')].map((e) => { const c = getComputedStyle(e); return { border: c.borderTopColor, color: c.color }; }));
         const lum = await Promise.all(bk.map((b) => page.evaluate(`(${LUM})('${b.color}')`)));
-        record(area, 'backup and share boxes: their styling applies and the text is light on dark', bk.length >= 2 && bk.every((b) => /155, 231, 220/.test(b.border)) && lum.every((l) => l > 0.6), JSON.stringify(bk));
+        record(area, 'backup and share boxes: their styling applies and the text is dark on paper', bk.length >= 2 && bk.every((b) => /20, 10, 8/.test(b.border)) && lum.every((l) => l < 0.1), JSON.stringify(bk));
       }
       if (id === 'shop') {
         const rt = await page.$$eval('#shopList .reno > div > small:not(.lvl)', (els) => els.map((e) => e.textContent));
@@ -822,7 +824,7 @@ async function menusFlow(name, opts) {
         record(area, 'howto: no keyboard/mouse terms', !/WASD|Arrows|click|Space|Shift|Esc\b/i.test(txt), (txt.match(/WASD|Arrows|click|Space|Shift|Esc\b/i) || [''])[0]);
         record(area, 'howto: mentions second-finger option and controller line', /second finger/.test(txt) && /Controller: left stick/.test(txt));
         const hl = await page.evaluate(`(${LUM})(getComputedStyle(document.querySelector('#howto .controls dd')).color)`);
-        record(area, 'howto: text readable', hl > 0.5, `luminance ${hl.toFixed(2)}`);
+        record(area, 'howto: text readable', hl < 0.1, `luminance ${hl.toFixed(2)}`);
         const pb = await page.evaluate(() => { const b = document.querySelector('#howto .perks-box'); const r = b.getBoundingClientRect(); const row = document.querySelector('#howto > .menu.row:last-child').getBoundingClientRect(); return { text: b.textContent, w: r.width, vw: innerWidth, right: r.right, lum: getComputedStyle(b).color }; });
         record(area, 'howto: Perks box present and fits the width', /Masterwork/.test(pb.text) && /Collected Work/.test(pb.text) && /once per run/.test(pb.text) && pb.right <= pb.vw + 1, `${Math.round(pb.w)} of ${pb.vw}`);
       }
@@ -860,7 +862,7 @@ async function menusFlow(name, opts) {
       record(area, 'v1.18.0: Book Bag bottom buttons on screen', !bagRow.length, bagRow.join(', '));
       const lum = await page.evaluate(`(${LUM})(getComputedStyle(document.querySelector('#bagList strong')).color)`);
       const lum2 = await page.evaluate(`(${LUM})(getComputedStyle(document.querySelector('#bagList small')).color)`);
-      record(area, 'v1.18.0: Book Bag text readable (name, gain)', lum > 0.5 && lum2 > 0.4, `luminance ${lum.toFixed(2)} / ${lum2.toFixed(2)}`);
+      record(area, 'v1.18.0: Book Bag text readable (name, gain)', lum < 0.1 && lum2 < 0.18, `luminance ${lum.toFixed(2)} / ${lum2.toFixed(2)}`);
       await page.click('#bagList button[data-kit=lantern]'); await page.waitForTimeout(200);
       const bought = await page.evaluate(() => ({ owned: __overdue.progress.kits.lantern, fines: __overdue.progress.fines, saved: JSON.parse(localStorage.getItem('overdue.progress.v1')) }));
       record(area, 'v1.18.0: buying a kit spends fines and saves both in one write', bought.owned === true && bought.fines === 940 && bought.saved.kits.lantern === true && bought.saved.fines === 940, JSON.stringify([bought.fines, bought.saved.fines]));
@@ -1009,6 +1011,129 @@ async function noticeFlow() {
       record(area, 'no toast or Codex pop-up over the game-over heading', await page.evaluate(() => document.getElementById('toast').hidden));
       record(area, 'no page errors', errs.length === 0, errs.join('; ').slice(0, 200));
     } catch (e) { record(area, 'notice flow completed', false, e.message.split('\n')[0]); }
+    await ctx.close();
+  }
+  return record.list;
+}
+
+/** v2.0.0: what a real player gets, so the shipped page without ?debug. Saves made by the v1.31.0 game (made-up play) see the notice until its
+ *  button is pressed and never after, lose nothing, and Continue names the right chapter; a first visit has no notice. */
+const V131_SAVES = [['v131-full', 'The Night Shift · chapter 4'], ['v131-wing10-cleared', 'The Sunken Stacks · chapter 1'], ['v131-all-18-cleared', 'The Horror · chapter 1']];
+async function releaseSaveFlow() {
+  const record = recorder(), url = URL0.replace('?debug=1', '');
+  const phone = devices['iPhone 13 landscape'], size = (width, height) => ({ ...phone, viewport: { width, height }, screen: { width, height } });
+  const UP = () => !document.getElementById('notice2').hidden, DATA = () => Object.fromEntries(Object.entries(localStorage));
+  for (const [name, dev] of [['844x390', size(844, 390)], ['667x331', size(667, 331)], ['ipad', devices['iPad Pro 11 landscape']], ['upright', devices['iPhone 13']]]) {
+    const area = `release/${name}`;
+    const open = async (save) => {
+      const ctx = await browser.newContext({ ...dev, notice2: true }), errs = [];
+      ctx.on('page', (p) => p.on('pageerror', (e) => errs.push(e.message)));
+      if (save) await ctx.addInitScript((s) => { if (location.protocol === 'http:' && localStorage.length === 0) for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); }, save);
+      const visit = async () => { const p = await ctx.newPage(); await p.goto(url); await p.waitForSelector('body.ready'); return p; };
+      return { ctx, errs, visit };
+    };
+    try {
+      for (const [file, chapter] of name === '844x390' ? V131_SAVES : V131_SAVES.slice(0, 1)) {
+        const { _note, ...save } = JSON.parse(readFileSync(join(ROOT, `test/fixtures/saves/${file}.json`), 'utf8'));
+        const { ctx, errs, visit } = await open(save);
+        const kept = (d) => { const { books, ...now } = JSON.parse(d['overdue.progress.v1']), was = JSON.parse(save['overdue.progress.v1']); return now.unlocked >= was.unlocked && JSON.stringify({ ...now, unlocked: 0 }) === JSON.stringify({ ...was, unlocked: 0 })   // all 18 cleared: 19 exists now, so it opens
+          && Object.keys(save).every((k) => k === 'overdue.progress.v1' || k === 'overdue.tips.v1' || d[k] === save[k]) && JSON.parse(save['overdue.tips.v1']).seen.every((id) => JSON.parse(d['overdue.tips.v1']).seen.includes(id)); };
+        let page = await visit();
+        const hit = await page.$eval('#notice2 .art-hit', (e) => { const r = e.getBoundingClientRect(); return { in: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight, short: Math.round(Math.min(r.width, r.height)) }; }).catch(() => ({}));
+        record(area, `${file}: the notice shows, its button on screen and big enough`, await page.evaluate(UP) && hit.in && hit.short >= 40, JSON.stringify(hit));
+        if (file === 'v131-full') await shot(page, `release-notice-${name}`);
+        await page.close(); page = await visit();
+        record(area, `${file}: closing the app on the notice loses nothing, and it is there next time`, await page.evaluate(UP) && kept(await page.evaluate(DATA)));
+        await page.tap('#notice2 .art-hit'); await page.waitForSelector(HIT('b0'));
+        await page.close(); page = await visit();
+        const cap = await page.textContent('#btnContinue .cap');
+        record(area, `${file}: never again after its button; fines, Renovations, unlocks, scores, Codex, name and settings all kept`, !(await page.evaluate(UP)) && kept(await page.evaluate(DATA)));
+        record(area, `${file}: Continue leads to ${chapter}`, cap === chapter, cap);
+        record(area, `${file}: no page errors`, errs.length === 0, errs.join('; ').slice(0, 200));
+        await ctx.close();
+      }
+      const { ctx, errs, visit } = await open(null);
+      let page = await visit();
+      const first = await page.evaluate(() => ({ notice: !document.getElementById('notice2').hidden, cont: !document.getElementById('btnContinue').hidden, cap: document.querySelector('#btnStory .cap').textContent }));
+      record(area, 'first visit: no notice, one Story button with its caption', !first.notice && !first.cont && first.cap === 'books of five chapters', JSON.stringify(first));
+      await page.tap('#btnStory'); await page.waitForSelector('#story .art-hit');
+      const ids = await page.$$eval('#story .art-hit', (l) => l.map((b) => b.dataset.id));
+      record(area, 'first visit: Story opens the first book with a chapter to start', ids.includes('start') && ids.includes('c0') && !ids.includes('b0'), ids.join(' '));
+      if (name === '844x390') await shot(page, 'release-first-visit-story');
+      await page.close(); page = await visit();
+      record(area, 'second visit of a new player: still no notice', !(await page.evaluate(UP)));
+      record(area, 'first visit: no page errors', errs.length === 0, errs.join('; ').slice(0, 200));
+      await ctx.close();
+    } catch (e) { record(area, 'release save flow completed', false, e.message.split('\n')[0]); }
+  }
+  return record.list;
+}
+
+/** Menus with a gamepad alone (faked): d-pad, A and B in and out of every menu, on a phone, held upright and without touch. */
+async function gamepadFlow() {
+  const record = recorder();
+  for (const [name, dev] of [['phone', devices['iPhone 13 landscape']], ['upright', devices['iPhone 13']], ['no-touch', { viewport: { width: 1180, height: 820 } }]]) {
+    const area = `gamepad/${name}`;
+    const ctx = await browser.newContext(dev), errs = [];
+    await ctx.addInitScript(() => { window.__pad = Array(16).fill(false); navigator.getGamepads = () => [{ axes: [0, 0, 0, 0], buttons: window.__pad.map((pressed) => ({ pressed })) }]; });
+    const page = await ctx.newPage(); page.on('pageerror', (e) => errs.push(e.message));
+    const frames = (n = 2) => page.evaluate((k) => new Promise((res) => { const f = () => (k-- > 0 ? requestAnimationFrame(f) : res()); f(); }), n);
+    const press = async (i) => { await page.evaluate((b) => { window.__pad[b] = true; }, i); await frames(); await page.evaluate((b) => { window.__pad[b] = false; }, i); await frames(); };
+    const A = 0, B = 1, DOWN = 13, START = 9;
+    const at = () => page.evaluate(() => (document.querySelector('.screen:not([hidden])') || {}).id || __overdue.game.state);
+    const on = () => page.evaluate(() => { const b = document.activeElement; return b && b.tagName === 'BUTTON' ? { seen: b.offsetWidth > 0 && !b.disabled, id: b.dataset.act || b.dataset.id || b.dataset.reno || b.id || b.className } : { seen: false, id: '' }; });
+    /** Press down until the button `want` has focus; every stop on the way must be a button the player can see. */
+    const go = async (want) => { for (let n = 0; n < 60; n++) { const o = await on(); if (o.id === want) return true; await press(DOWN); if (!(await on()).seen) return false; } return false; };
+    const ok = (what, pass, d = '') => record(area, what, !!pass, String(d));
+    try {
+      await page.goto(URL0); await page.evaluate(() => { localStorage.clear(); localStorage.setItem('overdue.tips.v1', '{"seen":["a2hs-off","bag-unlock"]}'); }); await page.reload(); await page.waitForFunction(() => window.__overdue);
+      await press(A);
+      ok('new player: A on the title opens the story', await at() === 'story', await at());
+      await press(B); ok('new player: B goes back to the title', await at() === 'title', await at());
+      await page.evaluate(() => localStorage.setItem('overdue.progress.v1', JSON.stringify({ v: 1, fines: 5000, lifetime: 9000, unlocked: 6, best: { 1: 7, 5: 7 }, cleared: [1, 2, 3, 4, 5], reno: {}, books: { v: 1, opened: 6, notice: true } })));
+      await page.reload(); await page.waitForFunction(() => window.__overdue);
+      ok('title: the d-pad reaches the bookshelf over visible buttons only', await go('story')); await press(A);
+      ok('bookshelf: A opens it', await at() === 'story', await at());
+      ok('bookshelf: the d-pad reaches the first book', await go('b0')); await press(A); await page.waitForSelector(HIT('c0'));
+      ok('open book: the d-pad reaches chapter 1', await go('c0')); await press(A);
+      await press(B); ok('open book: B goes back to the shelf', await page.$(HIT('b0')) && await at() === 'story');
+      await go('b0'); await press(A); await page.waitForSelector(HIT('c0')); await page.waitForSelector('#shelfExtra:not([hidden])');
+      ok('open book: the d-pad reaches Renovations', await go('shop')); await press(A); ok('Renovations opens', await at() === 'shop', await at());
+      const fines = () => page.evaluate(() => __overdue.progress.fines), f0 = await fines();
+      await page.evaluate(() => document.activeElement.blur()); await press(A); ok('Renovations: A with nothing chosen buys nothing', await fines() === f0);
+      ok('Renovations: the d-pad reaches an upgrade', await go('armchair')); await press(A); await press(A);
+      ok('Renovations: two presses buy the same upgrade twice', await page.evaluate(() => __overdue.progress.reno.armchair === 2 && Object.keys(__overdue.progress.reno).length === 1), await page.evaluate(() => JSON.stringify(__overdue.progress.reno)));
+      ok('Renovations: the d-pad reaches the Book Bag', await go('bag')); await press(A); ok('Book Bag opens', await at() === 'bag', await at());
+      await page.evaluate(() => document.activeElement.blur()); let kit = false;
+      for (let n = 0; n < 20 && !kit; n++) { await press(DOWN); kit = await page.evaluate(() => /buy/.test(document.activeElement.className) && !/strap/i.test(document.activeElement.closest('li').textContent)); }
+      await press(A); await press(A);
+      ok('Book Bag: A buys one kit, a second press buys nothing else', kit && await page.evaluate(() => Object.keys(__overdue.progress.kits).length === 1 && !__overdue.progress.straps), await page.evaluate(() => JSON.stringify([__overdue.progress.kits, __overdue.progress.straps])));
+      if (await at() === 'bag') await press(B);
+      if (await at() === 'shop') await press(B);
+      ok('B leads back out of both shops', ['story', 'title'].includes(await at()), await at());
+      // A run: pause, cards, doors, end screen
+      await page.evaluate(() => { __overdue.startRun('story', 1); __overdue.god(); __overdue.showUpgrades(); }); await page.waitForSelector('#cards .card');
+      await page.waitForTimeout(700); // fixed-wait ok: cards ignore presses for 550 ms of real time
+      await page.evaluate(() => document.activeElement.blur()); const owned = () => page.evaluate(() => Object.keys(__overdue.game.owned).length), o0 = await owned();
+      await press(A); const picked1 = await owned(); await press(A); await page.waitForFunction((n) => Object.keys(__overdue.game.owned).length > n, o0, { timeout: 4000 }).catch(() => {});
+      ok('perk cards: the first A only shows where you are, the second takes the card', picked1 === o0 && await owned() === o0 + 1, `${o0} ${picked1} ${await owned()}`);
+      await page.evaluate(() => { __overdue.startRun('story', 1); __overdue.game.wave = 1; __overdue.showDoors(['rare', 'mystery']); }); await page.waitForSelector('#doors:not([hidden]) button');
+      await page.waitForTimeout(700); // fixed-wait ok: doors ignore presses for 550 ms of real time
+      await press(DOWN); const door = await on(); await press(A); await page.waitForFunction(() => __overdue.game.state !== 'doors', null, { timeout: 4000 }).catch(() => {});
+      ok('doors: d-pad and A take one', door.seen && await page.evaluate(() => __overdue.game.state !== 'doors'), door.id);
+      await page.evaluate(() => { __overdue.startRun('story', 1); __overdue.god(); }); await page.waitForFunction(() => __overdue.game.state === 'playing');
+      await press(START); ok('pause: Start opens it', await at() === 'pause', await at());
+      await press(B); ok('pause: B goes on playing', await page.evaluate(() => __overdue.game.state === 'playing'));
+      await press(START); ok('pause: the d-pad reaches Quit', await go('quit')); await press(A); ok('pause: Quit leads to the title', await at() === 'title', await at());
+      await page.evaluate(() => { localStorage.removeItem('overdue.halloffame.v1'); localStorage.setItem('overdue.name.v1', '{"name":"TESTER"}'); const O = __overdue; O.startRun('story', 1); O.stats.maxHp = 5; O.player.hp = 1; O.player.inv = 0; O.die(); });
+      await page.waitForSelector('#gameover:not([hidden])', { timeout: 20000 });
+      ok('end screen: the d-pad reaches Title over visible buttons only', await go('menu'));
+      await page.evaluate(() => document.getElementById('scoreForm').requestSubmit()); await frames();
+      ok('end screen: a story run is never filed in the Hall of Fame', await page.evaluate(() => localStorage.getItem('overdue.halloffame.v1') === null));
+      await page.evaluate(() => document.activeElement.blur()); await press(A); await frames(4);
+      ok('end screen: A with nothing chosen starts another shift', await page.evaluate(() => __overdue.game.state !== 'gameover' && localStorage.getItem('overdue.halloffame.v1') === null), await at());
+      ok('no page errors', !errs.length, errs.join('; ').slice(0, 200));
+    } catch (e) { ok('gamepad flow completed', false, e.message.split('\n')[0]); }
     await ctx.close();
   }
   return record.list;
@@ -2008,6 +2133,17 @@ async function bossClearFlow() {   // the chapter is saved when its boss falls, 
   await ctx.close();
   return record.list;
 }
+/** One look on every menu (docs/style-menus.md): 32 screens at 4 sizes. */
+async function menuStyleFlow() {
+  await mkdir(join(OUT, 'menus'), { recursive: true });
+  const record = recorder(), r = await auditAll({ before: async (size, name, p) => { await p.screenshot({ path: join(OUT, 'menus', `${size}-${name}.png`) }); } });
+  for (const x of r.list) record(`menustyle/${x.size}`, `${x.name}: one typeface, text 11 px or more, contrast 4.5:1, nothing cut or scrolled`, !x.bad.length, x.bad.join(' | '));
+  const S = await openStage();   // the cards are dealt at random in play, so try them all
+  for (const size of ['big', 'small', 'mid', 'ipad', 'turned']) { const { p, ctx } = await S.page(size, 'perks'), w = await cardSweep(p); record(`menustyle/${size}`, 'every card at every level fits without scrolling, with and without a tip', w.n > 600 && !w.bad.length, `${w.n} hands · ${w.bad.slice(0, 6).join(' | ') || 'none scroll'}`); await ctx.close(); }
+  await S.close(); r.errors.push(...S.errors);
+  record('menustyle', 'no page errors', !r.errors.length, r.errors.join(' | '));
+  return record.list;
+}
 async function momentsFlow(name, device) {   // slow look moments: card loops, the 3/3 moment, the slow last hit
   const record = recorder(), area = `moments/${name}`;
   const r = await captureMoments(browser, device, URL0.replace('?debug=1', ''), join(OUT, 'moments'), name);
@@ -2237,11 +2373,17 @@ async function deeperPerksFlow(name, opts) {
     record(area, 'Head Start: second pick, then room 1 starts with exactly 2 perks', /2 of 2/.test(hs2.title) && hs3.state === 'playing' && hs3.picks === 2 && hs3.wave === 1, JSON.stringify({ hs2, hs3 }));
     await page.evaluate(() => { __overdue.setProgress({ unlocked: 3 }); });
     // the 3rd level brings the Masterwork at once; pause right after: the toast must not sit on the Paused heading
-    await page.evaluate(() => { const O = __overdue; O.startRun('story', 1); O.god(); for (let i = 0; i < 2; i++) O.grant('plottwist'); O.showUpgrades(); O.showCards(['plottwist']); O.pickCard(0); });
-    await page.waitForFunction(() => !!document.querySelector('#toast') && !document.getElementById('toast').hidden, null, { timeout: 5000 }).catch(() => {});
-    const mwp = await page.evaluate(() => ({ owned: __overdue.game.owned, pierce: __overdue.stats.pierce, toast: document.getElementById('toast').textContent }));
+    // Toasts run on real time and the Codex tip replaces this one 1.7 s later, so a busy machine can look too late: note every toast as it appears and wait for the Masterwork's own.
+    await page.evaluate(() => {
+      const O = __overdue, el = document.getElementById('toast'); O.startRun('story', 1); O.god(); for (let i = 0; i < 2; i++) O.grant('plottwist'); O.showUpgrades(); O.showCards(['plottwist']);
+      el.hidden = true; window.__toasts = [];
+      new MutationObserver(() => { if (!el.hidden && window.__toasts.at(-1) !== el.textContent) window.__toasts.push(el.textContent); }).observe(el, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
+      O.pickCard(0);
+    });
+    await page.waitForFunction(() => window.__toasts.some((t) => /Masterwork: Twist Ending/.test(t)), null, { timeout: 5000 }).catch(() => {});
+    const mwp = await page.evaluate(() => ({ owned: __overdue.game.owned, pierce: __overdue.stats.pierce, toasts: window.__toasts }));
     await shot(page, `${name}-masterwork-instant`);
-    record(area, 'picking the 3rd level grants the Masterwork (stats, toast)', mwp.owned.plottwist === 3 && mwp.owned.m_twist === 1 && mwp.pierce === 99 && /Masterwork: Twist Ending/.test(mwp.toast), JSON.stringify(mwp));
+    record(area, 'picking the 3rd level grants the Masterwork (stats, toast)', mwp.owned.plottwist === 3 && mwp.owned.m_twist === 1 && mwp.pierce === 99 && /Masterwork: Twist Ending/.test(mwp.toasts[0]), JSON.stringify(mwp));
     const pz = await page.evaluate(() => { const O = __overdue; O.game.state = 'playing'; document.querySelectorAll('.screen').forEach((e) => { e.hidden = true; }); document.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape' })); window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape' })); const t = document.getElementById('toast'), h = document.querySelector('#pause h2'); const a = t.getBoundingClientRect(), b = h.getBoundingClientRect(); return { state: O.game.state, toastHidden: t.hidden, overlap: !t.hidden && a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top }; });
     record(area, 'pausing right after a pick leaves no toast over the Paused heading', pz.state === 'paused' && !pz.overlap, JSON.stringify(pz));
     // 4. Codex after the cull: an old save keeps its ids, the screen lists only today's perks
@@ -2536,7 +2678,7 @@ async function basicsFlow() {
     await page.reload(); await page.waitForSelector('body.ready', { timeout: 10000 }).catch(() => {});
     const offTitle = await page.evaluate(() => ({ screen: !document.getElementById('title').hidden, label: document.querySelector('.version-label').textContent }));
     await shot(page, 'basics-title-offline');
-    record(area, 'offline: reload shows the title screen', offTitle.screen && /v1\./.test(offTitle.label), offTitle.label);
+    record(area, 'offline: reload shows the title screen', offTitle.screen && offTitle.label.includes(`v${BUILD.version}`), offTitle.label);
     await page.evaluate(() => __overdue.startRun('endless')); await page.waitForTimeout(700);
     record(area, 'offline: a run starts and plays', await page.evaluate(() => __overdue.game.state === 'playing' && Number.isFinite(__overdue.player.x)));
     const noQuery = await ctx.newPage(); await noQuery.goto(base); await noQuery.waitForSelector('body.ready', { timeout: 10000 }).catch(() => {});
@@ -2688,6 +2830,8 @@ async function basicsFlow() {
   if (want('wings')) for (const [n, o] of [TARGETS[0], TARGETS.find(([k]) => /iphone-se/.test(k)) || TARGETS[0], TARGETS.find(([k]) => /^ipad-landscape$/.test(k)) || TARGETS[1]]) tasks.push(() => wingsFlow(n, o));
   if (want('act2')) tasks.push(() => act2Flow());
   if (want('menus') || want('notice')) tasks.push(() => noticeFlow());
+  if (want('menus') || want('notice')) tasks.push(() => releaseSaveFlow());
+  if (want('menus') || want('gamepad')) tasks.push(() => gamepadFlow());
   if (want('lookfeel')) tasks.push(() => lookFeelFlow());
   if (want('readability')) tasks.push(() => readabilityFlow());
   if (want('atmosphere')) tasks.push(() => atmosphereFlow());
@@ -2697,6 +2841,7 @@ async function basicsFlow() {
   if (want('looks')) for (const [n, d] of [['phone-844x390', { ...devices['iPhone 13 landscape'], viewport: { width: 844, height: 390 }, screen: { width: 844, height: 390 } }], ['iphone-se', { ...devices['iPhone 13 landscape'], viewport: { width: 667, height: 331 }, screen: { width: 667, height: 375 } }]]) tasks.push(() => momentsFlow(n, d));
   if (want('cast')) tasks.push(() => castFlow());
   if (want('endscreen')) tasks.push(() => endScreenEdgeFlow());
+  if (want('menus') || want('menustyle')) tasks.push(() => menuStyleFlow());
   if (want('perfmeter')) tasks.push(() => perfMeterFlow());
   if (want('newplayer')) for (const [name, opts] of TARGETS) tasks.push(() => newPlayerFlow(name, opts));
   if (want('newperks')) tasks.push(() => newPerksFlow(...TARGETS[0]));

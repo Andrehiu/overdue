@@ -69,6 +69,9 @@ import { setHazPat, radial } from './hazards.js';
 import { shake, addLight, floatText, burst, hitFx, hideHitFx, updateHitFx, pages } from './effects.js';
 import * as lib from './librarian-live.js';
 import { startCardLoops, cardCost } from './card-loops.js';
+import { iconEl, setText, upgradeIcon } from './icons.js';
+import { icon } from './art/menu-icons.js';
+import { PERK_COLOR } from './art/menu-colors.js';
 import { lookRoomStart, lookKilled, lookCleared, lookRate, lookSkip, lookHolding, syncLook, clearLooks, lookThrown, lookBookHit, lookZap, lookPop, lookWall, lookPierce, lookBounce, lookWrap, lookEnded, lead as lookLead } from './looks-live.js';
 import { makeEnemy, materialise, updateSpawning, updateEnemies, waterHunt, ghostStat, STORY_ENEMY_SCALE } from './enemies.js';
 
@@ -79,7 +82,7 @@ const LEGACY_ROOMS = DEBUG && new URLSearchParams(location.search).has('legacyro
 
 function updateSourceBadge() {
   const el = $('#source');
-  if (el) el.textContent = `📚 ${content.books.length} titles on the shelves · ${content.authors.length + CHAPTER_AUTHORS} rogue authors at large`;
+  if (el) setText(el, `📚 ${content.books.length} titles on the shelves · ${content.authors.length + CHAPTER_AUTHORS} rogue authors at large`);
 }
 const pickBook = () => content.books[(Math.random() * content.books.length) | 0];
 
@@ -291,6 +294,8 @@ function pollGamepad() {
     pad.prev[i] = b(i);
   }
 }
+const PAD_BACK = '[data-act=back], [data-act=shopback], [data-act=bagback], [data-act=backupback], [data-act=resume], .art-hit[data-id=back]';
+const PAD_MAIN = '.menu .primary, .art-hit[data-id=go], .art-hit[data-id=start]';
 function onPadPress(i) {
   sound.init();
   lookSkip();
@@ -301,14 +306,29 @@ function onPadPress(i) {
     return;
   }
   if (game.state === 'paused' && i === 9) return resume();
-  // Menu navigation: move focus between visible buttons, A to activate.
-  const who = document.getElementById('whoScreen') || document.getElementById('ending') || document.querySelector('#notice2:not([hidden])');   // the librarian choice, the 2.0 notice and the ending lie over the screens
-  const btns = [...(who ? who.querySelectorAll('button') : document.querySelectorAll('.screen:not([hidden]) button:not([disabled])'))];
+  // Menus: the d-pad moves between the buttons you can see, A presses, B goes back.
+  // The librarian choice, the ending, the 2.0 notice and the small cards lie over the screens, so they come first.
+  const host = document.getElementById('whoScreen') || document.getElementById('ending') || document.querySelector('#notice2:not([hidden]), .nudge:not([hidden])') || document.querySelector('.screen:not([hidden])');
+  if (!host) return;
+  // offsetWidth is 0 for anything hidden, itself or by its parent; it also holds for position: fixed and on the turned page.
+  const usable = () => [...host.querySelectorAll('button')].filter((b) => b.offsetWidth && !b.disabled);
+  const btns = usable();
   if (!btns.length) return;
   const cur = btns.indexOf(document.activeElement);
-  if (i === 12 || i === 14) btns[(cur - 1 + btns.length) % btns.length].focus();
+  if (i === 12 || i === 14) btns[cur < 0 ? btns.length - 1 : (cur - 1 + btns.length) % btns.length].focus();
   else if (i === 13 || i === 15) btns[(cur + 1) % btns.length].focus();
-  else if (i === 0) (cur >= 0 ? btns[cur] : btns[0]).click();
+  else if (i === 1) { closeBuildPop(); btns.find((b) => b.matches(PAD_BACK))?.click(); }
+  else if (i === 0) {
+    // Nothing chosen yet: A presses the screen's one bright button. Without one (cards, shop) it only moves onto the first, so nothing is bought or picked unseen.
+    const main = btns.length === 1 ? btns[0] : btns.find((b) => b.matches(PAD_MAIN));
+    if (cur < 0 && !main) return btns[0].focus();
+    (btns[cur] || main).click();
+    // The Book Bag draws its buttons again: stay on the same slot, else go to Back, or a second A could buy something else. (The shop does this itself.)
+    if (cur >= 0 && !btns[cur].isConnected && document.activeElement === document.body && host.matches('#shop, #bag') && !host.hidden) {
+      const slot = btns[cur].matches('.bag-slot') ? btns.filter((b) => b.matches('.bag-slot')).indexOf(btns[cur]) : -1;
+      (host.querySelectorAll('.bag-slot')[slot] || usable().find((b) => b.matches(PAD_BACK)))?.focus();
+    }
+  }
 }
 
 // ======================================================================
@@ -568,7 +588,7 @@ function showUpgrades() {
   } else choices = rollUpgrades(rng, game.owned, cardCount(), rollOpts());
   if (!choices.length) return bonus ? showUpgrades() : nextRoom();
   const title = $('#upgradeTitle');
-  title.textContent = rare ? `Room ${game.wave}/${roomsIn(game.wingN)} cleared — 💰 Rare pick: one extra card` : bonus ? (bonusSrc === 'drop' ? '✨ Book drop' : '🎲 Mystery prize') + `: bonus pick (${prog.n} of ${prog.total})` : second ? `Room ${game.wave} cleared — your normal pick (${prog.n} of ${prog.total})` : isStory() ? `Room ${game.wave}/${roomsIn(game.wingN)} cleared — choose a perk` : `Wave ${game.wave} cleared — choose a perk`;
+  setText(title, rare ? `Room ${game.wave}/${roomsIn(game.wingN)} cleared — 💰 Rare pick: one extra card` : bonus ? (bonusSrc === 'drop' ? '✨ Book drop' : '🎲 Mystery prize') + `: bonus pick (${prog.n} of ${prog.total})` : second ? `Room ${game.wave} cleared — your normal pick (${prog.n} of ${prog.total})` : isStory() ? `Room ${game.wave}/${roomsIn(game.wingN)} cleared — choose a perk` : `Wave ${game.wave} cleared — choose a perk`);
   if (bonus || second) { const p = document.createElement('span'); p.className = 'pick-pips'; p.textContent = '●'.repeat(prog.n) + '○'.repeat(prog.total - prog.n); p.setAttribute('aria-hidden', 'true'); title.appendChild(p); }
   renderCards(choices);
   showScreen('upgrade');
@@ -588,15 +608,15 @@ function showHealPick() {
   box.classList.remove('dealing'); void box.offsetWidth; box.classList.add('dealing');
   currentChoices = [];
   const opts = [
-    { icon: '💖', name: 'Full heal', kw: 'Survival', gain: `Hearts ${player.hp}/${stats.maxHp} → ${stats.maxHp}/${stats.maxHp}`, take: () => { player.hp = stats.maxHp; } },
-    { icon: '❤️', name: '+1 max heart', kw: 'Survival', gain: `Max hearts ${stats.maxHp} → ${stats.maxHp + 1}`, take: () => { stats.maxHp += 1; player.hp += 1; } },
+    { icon: 'heart', name: 'Full heal', kw: 'Survival', gain: `Hearts ${player.hp}/${stats.maxHp} → ${stats.maxHp}/${stats.maxHp}`, take: () => { player.hp = stats.maxHp; } },
+    { icon: 'heartplus', name: '+1 max heart', kw: 'Survival', gain: `Max hearts ${stats.maxHp} → ${stats.maxHp + 1}`, take: () => { stats.maxHp += 1; player.hp += 1; } },
   ];
   opts.forEach((o, i) => {
     const wrap = document.createElement('div'); wrap.className = 'card-wrap';
     const b = document.createElement('button'); b.className = 'card heal';
-    b.innerHTML = '<span class="key"></span><span class="icon"></span><strong></strong><span class="kw"></span><span class="gain"></span>';
+    b.innerHTML = '<span class="key"></span><span class="pic"><span class="icon"></span></span><span class="kw"></span><strong></strong><span class="gain"></span>';
     b.querySelector('.key').textContent = String(i + 1);
-    b.querySelector('.icon').textContent = o.icon;
+    b.querySelector('.icon').innerHTML = icon(o.icon);
     b.querySelector('strong').textContent = o.name;
     b.querySelector('.kw').textContent = o.kw;
     b.querySelector('.gain').textContent = o.gain;
@@ -622,7 +642,7 @@ function showHeadStart() {
   sound.setMuffled(true);
   const n = game.headTotal;
   const title = $('#upgradeTitle');
-  title.textContent = `🎒 Head Start: pick your first perk${n > 1 ? ` (${n - game.headLeft + 1} of ${n})` : ''}`;
+  setText(title, `🎒 Head Start: pick your first perk${n > 1 ? ` (${n - game.headLeft + 1} of ${n})` : ''}`);
   renderCards(rollUpgrades(rng, game.owned, cardCount(), rollOpts({ noSpecial: true, noCursed: true })));
   showScreen('upgrade');
   if (!touch.enabled) $('#cards button').focus();
@@ -635,7 +655,7 @@ function showCursedOffer() {
   game.bannerT = 0; texts.length = 0;
   sound.setMuffled(true);
   const title = $('#upgradeTitle');
-  title.textContent = '🎲 Mystery prize: a cursed book';
+  setText(title, '🎲 Mystery prize: a cursed book');
   const box = $('#cards');
   box.textContent = '';
   cardsArmedAt = performance.now() + 550;
@@ -700,7 +720,7 @@ function showDoors(offer) {
     b.dataset.door = id;
     b.innerHTML = '<span class="key"></span><span class="icon"></span><strong></strong><span class="line"></span>';
     b.querySelector('.key').textContent = String(i + 1);
-    b.querySelector('.icon').textContent = d.icon;
+    b.querySelector('.icon').innerHTML = icon(d.id);
     b.querySelector('strong').textContent = d.name;
     b.querySelector('.line').textContent = d.line;
     b.addEventListener('click', () => chooseDoor(id));
@@ -851,11 +871,12 @@ function buildCard(u, i, mode = '') {
   const b = document.createElement('button');
   b.className = `card ${u.kind}`;
   b.dataset.perk = u.id;
-  // Layout C (v1.27.0): icon + title, a keyword tag, a 2-3 word gain, ONE goal line (the closest payoff), then level dots.
-  b.innerHTML = '<span class="key"></span><span class="stamp"></span><span class="icon"></span><strong></strong><span class="kw"></span><span class="why"></span><span class="gain"></span><span class="hint"></span><span class="lvl"></span>';
+  // Picture first (docs/style-menus.md): the picture or, for a card that changes no look, its icon; a keyword tag, the name, the gain, ONE goal line, level dots.
+  b.innerHTML = '<span class="key"></span><span class="stamp"></span><span class="pic"></span><span class="kw"></span><strong></strong><span class="why"></span><span class="gain"></span><span class="hint"></span><span class="lvl"></span>';
   b.querySelector('.key').textContent = String(i + 1);
-  b.querySelector('.icon').textContent = u.icon;
-  b.querySelector('.stamp').textContent = u.id === game.rareId && mode === '' ? '💰 Rare pick' : (KIND_LABEL[u.kind] || '');
+  b.querySelector('.pic').appendChild(iconEl(u));   // card-loops.js puts the moving picture here when the card has one
+  b.style.setProperty('--pc', PERK_COLOR[u.id] || PERK_COLOR[u.requires?.[0]] || '');
+  setText(b.querySelector('.stamp'), u.id === game.rareId && mode === '' ? '💰 Rare pick' : (KIND_LABEL[u.kind] || ''));
   if (u.id === game.rareId && mode === '') { b.classList.add('rare'); b.dataset.rare = '1'; }
   b.querySelector('strong').textContent = u.name;
   b.querySelector('.kw').textContent = tagOf(u);
@@ -863,7 +884,7 @@ function buildCard(u, i, mode = '') {
   const goal = goalLine(u, game.owned), hint = b.querySelector('.hint');
   hint.textContent = goal.text; hint.classList.add(goal.kind || 'none');
   if (goal.kind === 'combo' || goal.kind === 'effect') hint.classList.add('ready');
-  b.querySelector('.why').textContent = specialReason(u, game.owned);
+  setText(b.querySelector('.why'), specialReason(u, game.owned));
   const info = levelInfo(u, game.owned);
   b.querySelector('.lvl').textContent = info.pips;
   if (u.kind === 'combo') b.querySelector('.lvl').append(cap('perk combo', true));
@@ -920,7 +941,7 @@ function showNextFree() {
   el.type = 'button'; el.className = 'free-perk';
   el.innerHTML = '<span class="fp-label"></span><span class="fp-icon"></span><strong></strong><span class="fp-gain"></span>';
   el.querySelector('.fp-label').textContent = f.label;
-  el.querySelector('.fp-icon').textContent = f.icon;
+  el.querySelector('.fp-icon').innerHTML = upgradeIcon(byId(f.id));
   el.querySelector('strong').textContent = f.name;
   el.querySelector('.fp-gain').textContent = f.gain;
   el.addEventListener('click', (e) => { e.stopPropagation(); showNextFree(); });
@@ -957,12 +978,12 @@ function renderCodex() {
       const has = codex.found.has(u.id);
       const li = document.createElement('li');
       li.className = has ? 'found' : 'locked';
-      const ic = document.createElement('span'); ic.className = 'icon'; ic.textContent = has ? u.icon : '?';
+      const ic = document.createElement('span'); ic.className = 'icon'; if (has) ic.innerHTML = upgradeIcon(u); else ic.textContent = '?';
       const body = document.createElement('div');
       const name = document.createElement('strong'); name.textContent = has ? u.name : '???';
       const how = document.createElement('small');
-      how.textContent = has ? u.desc
-        : kind === 'combo' ? `Recipe: ${u.requires.map((r) => `${byId(r).icon} ${byId(r).name}`).join(' + ')}` : `Take ${byId(u.requires[0]).name} to 3/3`;
+      setText(how, has ? u.desc
+        : kind === 'combo' ? `Recipe: ${u.requires.map((r) => `${byId(r).icon} ${byId(r).name}`).join(' + ')}` : `Take ${byId(u.requires[0]).name} to 3/3`);
       body.append(name, how);
       li.append(ic, body);
       list.appendChild(li);
@@ -1892,7 +1913,7 @@ async function checkForUpdate() {
   updateOffered = true;
   swReg?.update().catch(() => {}); // fetch the new build in the background so the tap is instant
   const bar = $('#updateBar');
-  bar.textContent = `🔄 New version v${live.version} (${live.commit}) — tap to update`;
+  setText(bar, `🔄 New version v${live.version} (${live.commit}) — tap to update`);
   bar.hidden = false;
 }
 // ---- Offline play (v1.13.1): a service worker caches the game. Only real builds register one (BUILD.sw), never dev or the claude.ai fragment. ----
@@ -1953,6 +1974,7 @@ if (DEBUG) {
       return k;
     },
     lib: lib.debug, game, get bg() { return bg; }, get arena() { return arena; }, get tester() { return tester; }, get cats() { return cats; }, grid: () => `${COLS}x${ROWS}`, get player() { return player; }, get rings() { return rings; }, get stamps() { return stamps; }, stampR: STAMP.r, get puddles() { return puddles; }, puddleR: PUDDLE.r, tethers: () => enemies.filter((e) => e.lead && tethered(e)).map((e) => ({ e, ax: e.x, ay: e.y, bx: e.mate.x, by: e.mate.y })), HARDBACK, TETHER, damageEnemy, counts: () => ({ books: books.length, hazards: hazards.length, rings: rings.length, particles: particles.length, texts: texts.length, flashes: flashes.length, enemies: enemies.length }), get stats() { return stats; }, ghostStat, enemies, get content() { return content; },
+    clearSpawns: () => { spawnQueue.length = 0; telegraphs.length = 0; },   // scripts/danger.mjs: a room with one kind only
     fire, orbiterPositions, consts: { STORY_ENEMY_SCALE, ORBIT_RADIUS, ORBIT_RING, ORBIT_SCALE, BOSS_TRANS, MARGIN_SIDE },   // QA only (v1.15.1 look & feel checks)
     get waterHunt() { return waterHunt; }, get holding() { return lookHolding(); }, get entrance() { return entranceOn(); }, toast, shhhReady, doShhh, get noisy() { return isNoisy(); }, noiseMeterShown, materialise, makeEnemy, freeze: (on) => { debugFreeze = !!on; }, startRun: (m, w) => startRun(m, w, { noGuide: true }), startWave, get guide() { return game.guide; }, tipsSeen: () => tips.seen.slice(), setSurviveT: (t) => { game.surviveT = t; }, killAll: () => { for (const e of [...enemies]) killEnemy(e, 'cleanup'); spawnQueue.length = 0; telegraphs.length = 0; },
     get progress() { return progress; }, setFines: (n) => { setProgress({ ...progress, fines: n }); saveProgress(); renderFineBadges(); },

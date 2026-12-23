@@ -28,7 +28,7 @@ import { BOOKS as LIST, isBuilt } from '../books.js';
 import { WINGS } from '../story.js';
 import { TAU, INK, GOLD, light, dark, tEll, tBox, tPoly, toon, fillEll, stroke, eyeWhite } from '../toon.js';
 
-export const FONT = 'ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", Nunito, system-ui, sans-serif';
+export const FONT = 'ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", Nunito, Inter, Arial, system-ui, sans-serif';
 const CREAM = '#f3ead2', PAPER = '#fff4d8', PAPER2 = '#f0dfb6', BROWN = '#2a1a14', SOFT = '#5b4335', TEAL = '#2bb3a3', TEALINK = '#081f1c';
 export const OPEN_S = 0.5, LOST_S = 2.6;
 
@@ -558,10 +558,10 @@ export function drawTornPage(ctx, x, y, env = {}) {
 function lostPanel(ctx, x, y, w, h, o, k) {
   const c = pic(`lost|${o.id}|${o.name}|${o.found}|${o.total}`, w, h, 12, (g) => {
     slab(g, 0, 0, w, h, 14, '#12463f', 3.4); rrect(g, 5, 5, w - 10, h - 10, 10); g.strokeStyle = `rgba(${HALO},0.8)`; g.lineWidth = 2; g.stroke();
-    const px = h * 1.02, fs = Math.min(h * 0.25, 26), mw = w - px - 14; txt(g, 'Lost chapter found', px, h * 0.35, fs * 0.88, '#9be7dc', { w: 800, max: mw });
+    const px = h * 0.99, fs = Math.min(h * 0.25, 26), mw = w - px - 9; txt(g, 'Lost chapter found', px, h * 0.33, Math.max(11, fs * 0.88), '#9be7dc', { w: 800, max: mw });
     txt(g, o.name, px, h * 0.64, fs * 1.25, '#fff', { w: 800, max: mw, ol: 4 });
-    const n = o.total, d = Math.min(h * 0.16, mw / (n * 1.4 + 6)); for (let i = 0; i < n; i++) { const cx = px + d * 0.5 + i * d * 1.4; g.beginPath(); g.rect(cx - d * 0.45, h * 0.74, d * 0.9, d * 1.02); g.fillStyle = i < o.found ? GOLD : 'rgba(255,255,255,0.12)'; g.fill(); g.strokeStyle = i < o.found ? INK : '#9be7dc'; g.lineWidth = 1.8; g.stroke(); }
-    txt(g, `${o.found} of ${n} torn pages`, px + n * d * 1.4 + 6, h * 0.74 + d * 0.86, fs * 0.78, CREAM, { w: 600, max: mw - n * d * 1.4 - 8 });
+    const n = o.total, d = Math.min(h * 0.14, mw / (n * 1.4 + 13)); for (let i = 0; i < n; i++) { const cx = px + d * 0.5 + i * d * 1.4; g.beginPath(); g.rect(cx - d * 0.45, h * 0.74, d * 0.9, d * 1.02); g.fillStyle = i < o.found ? GOLD : 'rgba(255,255,255,0.12)'; g.fill(); g.strokeStyle = i < o.found ? INK : '#9be7dc'; g.lineWidth = 1.8; g.stroke(); }
+    txt(g, `${o.found} of ${n} torn pages`, px + n * d * 1.4 + 3, h * 0.74 + d * 0.95, Math.max(11, fs * 0.78), CREAM, { w: 600, max: mw - n * d * 1.4 - 3 });
   });
   blit(ctx, c, x, y);
   const pg = pic(`lostpg|${o.id}`, h * 0.78, h * 0.86, 6, (g) => { const W = h * 0.78, H = h * 0.86; g.beginPath(); tornPath(g, 0, 0, W, H); g.fillStyle = '#fffbe9'; g.fill(); g.save(); g.clip(); g.translate(W * 0.07, W * 0.07); drawPicture(g, o.id, W * 0.86, H * 0.74); g.restore(); g.beginPath(); tornPath(g, 0, 0, W, H); g.strokeStyle = INK; g.lineWidth = 3; g.stroke(); });

@@ -9,6 +9,8 @@ import * as lib from './librarian-live.js';
 import { drawLooksFloor, drawLooksTop, drawWarmHit, drawLookThrown, drawLookOrbiter, drawSplitEnemy, drawLooksUnderfoot, drawLooksUnder, drawLooksOver, looksShake, ownBolts, setLookScale } from './looks-live.js';
 import { W, H, SAFE, CELL, COLS, ROWS, areaK, PORTRAIT } from './arena.js';
 import { under } from './btnfade.js';
+import { crowdAt, rimAlpha, overBoss, bossUnder, UNDER_TITLE } from './clarity.js';
+import { drawRim } from './art/rim.js';
 import { vineRoom } from './mechanic-vines.js';
 import { vineCells } from './vines.js';
 import { mech } from './mechanics.js';
@@ -25,6 +27,7 @@ import { isWaterType } from './water-enemies.js';
 import { shadowK, drawWorms, drawEnemy as drawArtEnemy, drawHarbourmaster, puddleSprite, PUDDLE_HALF } from './enemy-art.js';
 import { covered } from './pictures.js';
 import { lampDim } from './title-flicker.js';
+import { titleTouches } from './title-layer.js';
 import { motion } from './bookshelf.js';
 import { drawDarkEdges } from './art/dark-monsters.js';
 import { FX, fxDrawFloor, fxDrawWorld, fxDrawTop, fxInked, fxStreak } from './fx.js';
@@ -441,10 +444,10 @@ export function render() {
   mech.drawOver?.(ctx);   // over the monsters, under the books, pages and player (The Western's dust)
   if (PERF) perfMark('enemies', performance.now() - tE);
   if (stats.ink || stats.chill || stats.staticChance) for (const e of enemies) if (e.inkT > 0 || e.chillT > 0 || e.frozenT > 0 || e.staticT > 0) { drawStatus(e); if (FX && e.inkT > 0) fxInked(ctx, e); }   // only runs with a status perk
-  for (const b of books) { if (FX) fxStreak(ctx, b); drawThrownBook(b); }
+  for (const b of books) { if (FX) fxStreak(ctx, b); const k = overBoss(b.x, b.y, game.boss); if (k < 1) ctx.globalAlpha = k; drawThrownBook(b); ctx.globalAlpha = 1; }
   if (PERF) for (const b of stress.books) drawThrownBook(b);   // ?perf=1 stress (v1.28.2)
   if (game.state !== 'title' && game.state !== 'gameover' && !(game.state === 'dying' && game.deathT < 1.5)) {
-    orbiterPositions().forEach((o, k) => { if (orbitRest[k] > 0) ctx.globalAlpha = 0.4; if (!drawLookOrbiter(ctx, o, ORBIT_SCALE)) drawBook(o.x, o.y, o.a * 2, PLAYER.orbit, ORBIT_SCALE); ctx.globalAlpha = 1; });
+    orbiterPositions().forEach((o, k) => { ctx.globalAlpha = Math.min(orbitRest[k] > 0 ? 0.4 : 1, overBoss(o.x, o.y, game.boss)); if (!drawLookOrbiter(ctx, o, ORBIT_SCALE)) drawBook(o.x, o.y, o.a * 2, PLAYER.orbit, ORBIT_SCALE); ctx.globalAlpha = 1; });
     const tP = PERF ? performance.now() : 0;
     drawPlayer();
     mech.drawWade?.(ctx, player);
@@ -460,7 +463,7 @@ export function render() {
   if (PERF) drawParticleList(stress.parts);
   if (FX) fxDrawWorld(ctx);
 
-  if (settings.lights) { renderLights(); darkEdges(); if (game.state === 'title') titleLamp(); }
+  if (settings.lights) { renderLights(); darkEdges(); if (game.state === 'title') titleLamp(); else titleTouches(null); }
   drawLooksTop(ctx);
   drawWarmHit(ctx);
   mech.drawLit?.(ctx);   // after the lights, under every warning (the Conservatory's vine edges)
@@ -469,6 +472,7 @@ export function render() {
   mech.drawAbove?.(ctx);
   if (player.trail.length) drawDashTrail();
   if (FX) fxDrawTop(ctx);
+  if (game.state !== 'title' && game.state !== 'gameover' && game.state !== 'dying') drawPlayerRim();
   if (settings.lights && settings.motion && game.state !== 'gameover') drawMotes();   // above the dark overlay: they sit in the lamp pools
   // Damp puddles are on the floor layer (drawn before the enemies); Bound Together tethers are hazards, so above the dark overlay like the stamps
   for (const e of enemies) if (e.lead && tethered(e)) drawTether(e, e.mate);
@@ -511,9 +515,9 @@ function drawThrownBook(b) {
   ctx.rotate(L.pointed ? Math.atan2(b.vy, b.vx) : b.rot);
   const back = -7 * s;
   if (L.trail) { // Dewey: teal dots, longer per level
-    ctx.fillStyle = PLAYER.trail;
-    for (let i = 1, n = 2 + L.trail * 2; i <= n; i++) { ctx.globalAlpha = 1 - 0.8 * i / (n + 1); ctx.fillRect(back - i * 6, -2 + Math.sin(i * 1.7 + game.time * 9) * 1.5, 4, 4); }
-    ctx.globalAlpha = 1;
+    const was = ctx.globalAlpha; ctx.fillStyle = PLAYER.trail;
+    for (let i = 1, n = 2 + L.trail * 2; i <= n; i++) { ctx.globalAlpha = was * (1 - 0.8 * i / (n + 1)); ctx.fillRect(back - i * 6, -2 + Math.sin(i * 1.7 + game.time * 9) * 1.5, 4, 4); }
+    ctx.globalAlpha = was;
   }
   if (L.ribbon) { // Bouncy Bookmark: gold ribbon flapping behind
     const w = Math.sin(game.time * 22 + b.spin) * 1.5;
@@ -606,6 +610,11 @@ function drawPlayer() {
   ctx.globalAlpha = 1;
 }
 
+/** The rim round the body, above costume, effects and darkness, but under the due-date stamps: you find yourself first. Steady while the body blinks. */
+function drawPlayerRim() {
+  drawRim(ctx, game.who, player, poseOf(courier, player.aim, settings.motion), touch.enabled ? 1.3 : 1, rimAlpha(crowdAt(player, enemies, hazards, books)));
+}
+
 const OUTLINE = '#120a06';
 /** Warm rim light on the upper-left edge (the lamps' side), in world orientation. */
 function rim(r, a = 0.55) {
@@ -643,8 +652,8 @@ addBoss('harbourmaster', { draw: drawHarbourmaster });
 /** The title only: now and then the top right wall lamp dims and comes back (title-flicker.js). Off with reduced motion or without flashes. */
 const flicker = {};
 function titleLamp() {
-  if (!motion() || $('#title').hidden) return;
-  const k = lampDim(flicker, performance.now() / 1000); if (!k) return;
+  const now = performance.now() / 1000, may = motion() && !$('#title').hidden, k = may ? lampDim(flicker, now) : 0;
+  titleTouches(may ? flicker : null, now, { W, H, lamps: LAMPS, rects: arena.rects }); if (!k) return;
   const [x, y] = LAMPS.reduce((a, b) => (b[0] - b[1] > a[0] - a[1] ? b : a)), r = 95, g = ctx.createRadialGradient(x, y, 3, x, y, r);
   g.addColorStop(0, `rgba(9,7,15,${k})`); g.addColorStop(0.35, `rgba(9,7,15,${k * 0.75})`); g.addColorStop(1, 'rgba(9,7,15,0)');
   ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2);
@@ -901,6 +910,7 @@ function drawHUD() {
   }
   // Wave info
   const left = enemies.length + telegraphs.length + spawnQueue.length;
+  if (titleCovers()) ctx.globalAlpha = UNDER_TITLE;
   if (isStory()) {
     txt(`ROOM ${game.wave}/${roomsIn(game.wingN)}`, UW / 2, 26, 18, game.diff && game.diff.kind !== 'normal' ? '#ffd54a' : '#e8d9b0', 'center');
     if (game.state === 'playing' && isSurvive()) drawSurviveTimer();
@@ -910,6 +920,7 @@ function drawHUD() {
     if (game.state === 'playing' && !game.boss) txt(`${left} disturbance${left === 1 ? '' : 's'} left`, UW / 2, 44, 11, 'rgba(232,217,176,0.8)', 'center');
   }
   if (noiseMeterShown()) drawNoise(isSurvive() ? 108 : 58);
+  ctx.globalAlpha = 1;
   drawGuidePrompt();
   // Cooldowns
   const dashReady = player.dashStock > 0;
@@ -965,17 +976,25 @@ function drawHUD() {
   if (DEBUG) txt(`fps ${fps.toFixed(0)}  e${enemies.length} p${particles.length} seed ${game.seed}`, 10, UH - 60, 11, '#0f0');
 }
 
+/** A boss under the room title and noise meter: they fade, as DASH and SHHH! do. */
+const TITLE_BOX = { x: 0, y: 0, w: 0, h: 0 };
+function titleCovers() {
+  if (!game.boss) return false;
+  Object.assign(TITLE_BOX, { x: W / 2 - 95 * uiK, w: 190 * uiK, h: 72 * uiK });
+  return bossUnder(game.boss, TITLE_BOX);
+}
+
 /** Story rooms show the meter, except while the boss-intro strip covers its spot. */
 export const noiseMeterShown = () => isNoisy() && game.state === 'playing' && !(game.bannerT > 0 && game.bannerTop);
 
 /** Noise meter under the room label: the bar, the tier marks and the tier name. No red or pink: those mean enemies. */
 function drawNoise(y) {
-  const n = game.noise.n, i = tierIndex(n), t = NOISE.tiers[i], w = 120, x = UW / 2 - 90;
+  const n = game.noise.n, i = tierIndex(n), t = NOISE.tiers[i], w = 120, x = UW / 2 - 90, was = ctx.globalAlpha;
   ctx.fillStyle = 'rgba(0,0,0,0.65)'; ctx.fillRect(x - 2, y - 2, w + 4, 13);
   ctx.fillStyle = t.color;
-  if (i === 3 && settings.motion) ctx.globalAlpha = 0.75 + 0.25 * Math.sin(game.time * 9);
+  if (i === 3 && settings.motion) ctx.globalAlpha = was * (0.75 + 0.25 * Math.sin(game.time * 9));
   ctx.fillRect(x, y, w * n, 9);
-  ctx.globalAlpha = 1;
+  ctx.globalAlpha = was;
   ctx.fillStyle = 'rgba(255,255,255,0.6)';
   for (const m of NOISE.tiers.slice(1)) ctx.fillRect(x + w * m.at, y - 2, 1.5, 13);
   txt(t.name.toUpperCase(), x + w + 10, y + 10, 14, t.color);
@@ -1044,7 +1063,7 @@ function setTouchButton(btn, k, secs, label) {
 /** Where DASH and SHHH! sit, in room pixels. Read from the page only when the window changes (a layout read every frame costs). */
 let spots = null, spotsFor = '';
 function buttonSpots() {
-  const key = `${innerWidth}x${innerHeight}`;
+  const key = `${innerWidth}x${innerHeight} ${W}x${H}`;   // the room grid is refitted at the start of a run
   if (key === spotsFor) return spots;
   const c = contentRect(canvas), z = c.width / W;
   const list = [btnDash, btnShhh].map((btn) => { const q = contentRect(btn); return { btn, x: (q.left - c.left + q.width / 2) / z, y: (q.top - c.top + q.height / 2) / z, r: q.width / 2 / z }; });

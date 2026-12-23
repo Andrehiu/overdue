@@ -142,7 +142,7 @@ for (const [type, def] of Object.entries(DEF)) addMonster(type, { def, step: STE
 const hpScaleNow = () => (game.diff ? game.diff.hpMult : 1 + Math.max(0, game.wave - 1) * 0.08);
 export function makeEnemy(type, x, y, extra = {}) {
   const d = MONSTERS[type].def;
-  const hpScale = hpScaleNow();
+  const hpScale = hpScaleNow() * ((game.diff && type !== 'boss' && wingDef()?.hpBoost) || 1);   // a chapter's own health dial
   // Story: even 1-HP enemies toughen up in later wings (only the wing part of the curve).
   const oneHp = game.diff ? Math.max(1, Math.floor(1 + 0.22 * paceTier(game.wingN))) : 1;
   const hp = Math.max(1, Math.round(d.hp > 1 ? d.hp * hpScale : oneHp));
@@ -175,7 +175,8 @@ const WORM_PARTS = 7;   // a head and six segments
 export function updateSpawning(dt) {
   game.waveT += dt;
   // A room may cap its living ordinary monsters (Mort Script's, so he and The Quiet One stay readable): the rest wait, none are dropped.
-  const cap = (game.diff?.kind === 'boss' && wingDef()?.crowd) || Infinity;
+  // `roomCrowd` does the same for every room of a wing: packed rooms jam into a standstill.
+  const cap = wingDef()?.roomCrowd || (game.diff?.kind === 'boss' && wingDef()?.crowd) || Infinity;
   // a worm is a chain of WORM_PARTS; a waiting one holds until the whole chain fits
   const parts = (s) => (s.type === 'worm' ? WORM_PARTS : s.type === 'boss' ? 0 : 1);
   const crowd = () => enemies.filter((e) => e.type !== 'boss').length + telegraphs.reduce((a, t) => a + parts(t), 0);
@@ -272,7 +273,7 @@ export function updateEnemies(dt) {
     if (e.elite && e.stun <= 0 && !(e.flee > 0) && !lib.hushed() && !e.under && game.state === 'playing') {
       e.shootT -= dt;
       if (e.shootT <= 0) {
-        e.shootT = (game.diff ? game.diff.eliteShootEvery : 3) * (0.8 + Math.random() * 0.4);
+        e.shootT = (game.diff ? game.diff.eliteShootEvery / (wingDef()?.eliteRate || 1) : 3) * (0.8 + Math.random() * 0.4);
         if (lineOfSight(arena.solid, COLS, ROWS, CELL, e.x, e.y, p.x, p.y)) {
           const a = Math.atan2(p.y - e.y, p.x - e.x);
           setHazPat('page:elite');

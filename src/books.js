@@ -23,6 +23,12 @@ export const NEW_TIERS = {
   39: 38, 40: 39, 41: 40, 42: 41, 43: 42,   // The Unwritten
 };
 
+const COUNT_WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+/** A small count as a word, for menu text ("seven"). */
+export const countWord = (n) => COUNT_WORDS[n] ?? String(n);
+/** "books of five chapters", the Story button's caption: every book has the same number of main chapters (test/books.test.js). */
+export const STORY_CAP = `books of ${countWord(BOOKS[0].main.length)} chapters`;
+
 export const bookById = (id) => BOOKS.find((b) => b.id === id) || null;
 export const wingsOf = (book) => [...book.main, ...book.lost].sort((a, b) => a - b);
 /** True once every wing of the book exists in story.js. `count` = how many wings exist (tests pass their own). */

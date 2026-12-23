@@ -22,6 +22,17 @@ test('two shapes for each of books 3 to 7; the shared shapes and the first two b
   for (let w = 1; w <= 18; w++) for (const s of S.WINGS[w - 1].shapes) assert.ok(!BOOK_SHAPES[s], `wing ${w}`);
 });
 
+test('the nine chapters that use them keep a pillars or reading room, and their elite and boss rooms stay open', () => {
+  const plan = { 21: 'stacks booths', 24: 'mainstreet', 25: 'saloon', 29: 'beds', 31: 'parterre', 35: 'gearworks escapement', 36: 'gearworks escapement', 37: 'gearworks escapement', 42: 'brokenrows askew' };
+  S.WINGS.forEach((def, i) => {
+    const wing = i + 1, used = (def.shapes || []).filter((s) => BOOK_SHAPES[s]);
+    assert.deepEqual(used, plan[wing]?.split(' ') || [], `wing ${wing}`);
+    if (!used.length) return;
+    assert.ok(def.shapes.includes('pillars') || def.shapes.includes('reading'), `wing ${wing}`);
+    for (let room = 1; room <= S.roomsIn(wing); room++) if (S.roomKind(wing, room) !== 'normal') assert.ok(!BOOK_SHAPES[S.roomShape(wing, room)], `wing ${wing} room ${room}`);
+  });
+});
+
 test('every shape, screen and density: all floor reachable, lanes 90 px or wider, spawn, doors and walls clear, never a fallback', () => {
   for (const asp of ASPECTS) {
     grid(asp);
