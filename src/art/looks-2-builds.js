@@ -199,8 +199,8 @@ export const LOOKS2 = {};
 {
   const C = { vol: '#4f7dff', deep: '#2b4cb8', pale: '#dfe9ff', page: PAGE, trim: BRASS, stain: '#2c3c78', ghost: '#86a8ff' };
   const T = { T: [[[0, 0], [10, 0]], [[5, 0], [5, 14]]], H: [[[0, 0], [0, 14]], [[10, 0], [10, 14]], [[0, 7], [10, 7]]], E: [[[9, 0], [0, 0], [0, 14], [9, 14]], [[0, 7], [7.5, 7]]], N: [[[0, 14], [0, 0], [10, 14], [10, 0]]], D: [[[0, 0], [0, 14], [5, 14], [10, 10.5], [10, 3.5], [5, 0], [0, 0]]] };   // drawn letters: no font to wait for
-  const word = (g, w, y, z, c, lw, ink) => { for (let i = 0; i < 3; i++) for (const p of T[w[i]]) stroke(g, p.map(([x, v]) => [((i - 1) * 16.5 + x - 5) * z, y + v * z]), ink ? INK : c, lw + (ink ? 5 : 0)); };
-  const end = (g, c, lw, ink) => { word(g, 'THE', -47, 1.5, c, lw, ink); word(g, 'END', 24, 1.5, c, lw, ink); };
+  const word = (g, w, y, z, c, lw, ink) => { for (let i = 0; i < 3; i++) for (const p of T[w[i]]) stroke(g, p.map(([x, v]) => [((i - 1) * 16.5 + x - 5) * z, y + v * z]), ink ? INK : c, lw * (ink ? 2 : 1)); };
+  const end = (g, c, lw, ink) => { word(g, 'THE', -37, 0.75, c, lw, ink); word(g, 'END', 19, 0.75, c, lw, ink); };
   const volume = (g, x, y, n, w = 19, h = 7.4) => { tBox(g, x - w / 2, y - h / 2, w, h, 1.2, C.vol, MID); rect(g, x + w / 2 - 2, y - h / 2 + 1, 1.8, h - 2, C.page); rect(g, x - w / 2, y - h / 2, 2, h, C.trim); for (let i = 0; i < n; i++) rect(g, x - 2.6 + i * 3 - (n - 1) * 1.5 + 1.4, y - 2.2, 1.7, 4.4, C.pale); };
   const BARS = [[-13, 0], [0, 6], [13, 0]];
   LOOKS2.trilogy = {
@@ -210,10 +210,10 @@ export const LOOKS2 = {};
       volume(g, -2, -10, 1); volume(g, -2, 10, 3); volume(g, 4, 0, 2);
     } },
     hits: {
-      end: [1, (g) => { end(g, '', 5, true); end(g, C.pale, 5, false); }],
+      end: [1, (g) => { end(g, '', 2.8, true); end(g, C.pale, 2.8, false); }],
       bars: [1, (g) => { for (const [y, x] of BARS) { tBox(g, x - 17, y - 4, 34, 8, 1.4, C.vol); rect(g, x + 13, y - 2.8, 3, 5.6, C.page); rect(g, x - 15, y - 3.4, 2.4, 6.8, C.trim); } }, 26],
     },
-    glints: { end: [1, (g) => end(g, C.vol, 2.2, false)], bars: [1, (g) => { g.strokeStyle = C.vol; g.lineWidth = 1.6; for (const [y, x] of BARS) g.strokeRect(x - 18, y - 5, 36, 10); }, 26] },
+    glints: { end: [1, (g) => end(g, C.vol, 1.2, false)], bars: [1, (g) => { g.strokeStyle = C.vol; g.lineWidth = 1.6; for (const [y, x] of BARS) g.strokeRect(x - 18, y - 5, 36, 10); }, 26] },
     place(put, q) {
       if (q.s.all === false) { const z = q.size * q.grow; put('bars', 0, q.x + Math.cos(q.angle) * 6, q.y + Math.sin(q.angle) * 6, q.angle, z, z, q.fade * Math.max(0, 1 - q.k * 2.6)); return; }
       const z = q.size * (q.motion ? Math.min(1, 0.5 + q.k * 5) + 0.14 * Math.max(0, 1 - Math.abs(q.k - 0.14) * 9) : 1) * 0.9; put('end', 0, q.x, q.y, 0, z, z, q.fade);   // always upright, the enemy between the two words
