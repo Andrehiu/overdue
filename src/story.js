@@ -64,13 +64,13 @@ export const WINGS = [
     weights: { golem: 0.6 }, floorHue: 25, rug: '#4a1622' },
   { act: 1, id: 'children', editions: ['annotated'], roomEase: everyRoom({ deathBurst: 8 }), shapes: ['pillars', 'scatter'], icon: '🧸', name: "Children's Wing", blurb: 'Small readers, big messes. Bunnies everywhere.',
     intro: "Story time is over. The bunnies didn't hear.", taunt: "I'm drawing outside the lines. And on YOU.", cleared: "Nap time, finally. Every last bunny.",
-    weights: { bunny: 2.4, patron: 0.6 }, chapter: { spawnMult: 1.25 }, floorHue: 38, rug: '#1f3d5a' },
+    weights: { bunny: 2.4, patron: 2.5 }, chapter: { spawnMult: 1.25 }, floorHue: 38, rug: '#1f3d5a' },
   { act: 1, id: 'periodicals', editions: ['duedate'], shapes: ['aisles', 'scatter'], icon: '📰', name: 'Periodicals', blurb: 'Paper storms: swarms of overdue notices.',
     intro: "Yesterday's news wants a word. Several thousand words.", taunt: "Breaking news: you're done.", cleared: "Periodicals filed. Even the crossword is solved.",
     weights: { notice: 2.6 }, gapMult: 0.9, floorHue: 18, rug: '#2c3a1d' },
   { act: 1, id: 'reference', editions: ['hardback'], roomEase: everyRoom({ deathBurst: 12 }), shapes: ['reading', 'pillars'], icon: '📖', name: 'Reference Section', blurb: 'Loud patrons shout from behind the encyclopedias.',
     intro: "Loud patrons, louder opinions. Bring a SHHH.", taunt: "Ahem. As I said in footnote 4,182...", cleared: "Reference closed. Citations: needed no longer.",
-    weights: { patron: 1.7 }, unlockShift: 1, chapter: { spawnMult: 1.15 }, floorHue: 30, rug: '#3b1f4a' },
+    weights: { patron: 1.7, bunny: 1.8 }, unlockShift: 1, chapter: { spawnMult: 1.15 }, floorHue: 30, rug: '#3b1f4a' },
   { act: 1, id: 'stacks', editions: ['bound'], shapes: ['aisles', 'maze'], icon: '📚', name: 'The Stacks', blurb: 'Tight aisles. Bookworms burrow between the shelves.',
     intro: "Aisles so long the bookworms brought snacks.", taunt: "I've read every book in here. Twice. Through the spine.", cleared: "The Stacks stand still. Mind the worm holes.",
     weights: { worm: 2.2 }, unlockShift: 1, density: 2, floorHue: 22, rug: '#4a3216' },
@@ -115,12 +115,12 @@ export const WINGS = [
   // The Sunken Stacks' tide (src/noise-tide.js, main chapters) rises with noise and slows you. Its elite and boss rooms keep water (islands), or there would be nothing to flood.
   { act: 2, id: 'floodgates', editions: ['annotated', 'duedate'], tide: true, mechanic: 'noise-tide', forced: 'islands', shapes: ['causeway', 'islands'], icon: '🚪', name: 'The Floodgates', blurb: 'The gates are open and the tide comes in. Watch the shore.',
     intro: "The gates are open. So is your account.", taunt: "Every tide brings something back. Usually you.", cleared: "The Floodgates close. The tide forgets you, for now.",
-    weights: { patron: 1.3, golem: 1.2, worm: 1, bunny: 3 }, enemyTypes: { eel: 1.2, boat: 1.3 }, unlockShift: 7, eliteBonus: 0.14, eliteCap: 0.42, budgetBoost: 1.12, gapMult: 0.63, chapter: { spawnMult: 1.35 }, floorHue: 172, rug: '#123f3a' },
+    weights: { patron: 1.3, golem: 1.2, worm: 1, bunny: 3 }, enemyTypes: { eel: 1.2, boat: 1.3 }, unlockShift: 7, eliteBonus: 0.14, eliteCap: 0.42, budgetBoost: 1.12, gapMult: 0.63, chapter: { spawnMult: 1.3 }, floorHue: 172, rug: '#123f3a' },
   // Wing 18's twist is the hull room (arena.js): a sunken ship's deck with masts for cover and water all round. Elite and boss rooms are on deck too.
   // Its boss is Old Inkmaw (src/boss-inkmaw.js).
   { act: 2, id: 'wreck', mechanic: 'noise-tide', boss: 'inkmaw', editions: ['bound', 'overdue'], forced: 'hull', shapes: ['hull', 'causeway', 'islands'], icon: '⛵', name: 'The Wreck', blurb: 'A sunken ship, wide open to the sea. Boats and eels have moved in.',
     intro: "The ship went down with every overdue book aboard.", taunt: "Abandon ship. Or your fines. Your pick.", cleared: "The Wreck groans and settles. Nothing left to salvage.",
-    weights: { golem: 1.3, patron: 1.2, worm: 1.1, bunny: 3 }, enemyTypes: { eel: 1.4, boat: 1.5 }, unlockShift: 7, eliteBonus: 0.14, eliteCap: 0.42, budgetBoost: 1.34, gapMult: 0.62, chapter: { spawnMult: 1.35 }, floorHue: 340, rug: '#3a1424' },
+    weights: { golem: 1.3, patron: 1.2, worm: 1.1, bunny: 3 }, enemyTypes: { eel: 1.4, boat: 1.5 }, unlockShift: 7, eliteBonus: 0.14, eliteCap: 0.42, budgetBoost: 1.34, gapMult: 0.62, chapter: { spawnMult: 1.45 }, floorHue: 340, rug: '#3a1424' },
 ];
 
 /** New books live in their own files: each is { id (books.js), chapter (chapters.js fields), wings: [...], theme?: {act, name, short, blurb, colours} }.
