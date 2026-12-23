@@ -123,6 +123,12 @@ export function runBonuses(progress) {
   };
 }
 
+/** Settings → Reset progress: a clean save, except that a 2.0 notice already closed stays closed. */
+export const resetProgress = (progress) => {
+  const clean = normalizeProgress(null);
+  return progress?.books?.notice ? { ...clean, books: { ...clean.books, notice: true } } : clean;
+};
+
 /** Open everything (debug and QA): the old `unlocked` and the books' snapshot, which is what decides. */
 export const unlockEverything = (progress) => ({ ...progress, unlocked: WINGS.length, books: { ...normalizeBooks(progress), opened: WINGS.length } });
 

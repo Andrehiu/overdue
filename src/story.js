@@ -59,6 +59,9 @@ export const roomGoal = (wing, room) => ((SURVIVE_ROOMS[wing] || []).includes(ro
 // eliteCap: a ceiling on the random-elite chance (default 0.5); wings 14-16 sit under it so late rooms aren't wall-to-wall elites (v1.17.0)
 // weights: enemy mix · unlockShift: enemy types arrive earlier · density: extra shelves per half
 // shapes: the room layouts this wing uses (see arena.js) · gapMult: < 1 means less breathing room between spawn groups · eliteBonus: extra elite chance
+/** The most pages an elite may burst into (house rule: every attack can be dodged). A page hits within 14 px of the player's middle
+ *  (page 5 + player 11 - 2), so with 17 pages a gap is still open 80 px from the elite; test/burst.test.js keeps every room under it. */
+export const MAX_BURST = 17;
 /** The same easing (or sharpening) on every room of a wing. Balance part 1 uses it for elite death bursts, which the threat tests don't count. */
 const everyRoom = (e, more = {}) => Object.fromEntries(Array.from({ length: 9 }, (_, i) => [i + 1, { ...e, ...more[i + 1] }]));
 export const WINGS = [
@@ -107,9 +110,9 @@ export const WINGS = [
   { act: 2, id: 'drydock', editions: ['bound', 'duedate'], shapes: ['causeway', 'islands', 'reading'], icon: '⚓', name: 'The Dry Dock', blurb: 'Long causeways, boats everywhere, golems on the quay.',
     intro: "The boats are in. The captain is not.", taunt: "Anchors aweigh. Fines too.", cleared: "The Dry Dock empties. Somewhere, a bell.",
     weights: { golem: 1.2, patron: 1 }, enemyTypes: { boat: 1.4, eel: 0.9 }, unlockShift: 6, eliteBonus: 0.14, eliteCap: 0.42, budgetBoost: 1.16, gapMult: 0.68, floorHue: 192, rug: '#103038' },
-  { act: 2, id: 'harbour', editions: ['damp', 'overdue'], boss: 'harbourmaster', mechanic: 'noise-tide-harbour', shapes: ['islands', 'causeway', 'reading'], icon: '🏮', name: 'The Lantern Harbour', blurb: 'The last light on the water. The Harbourmaster is on duty.',
+  { act: 2, id: 'harbour', editions: ['damp', 'overdue'], boss: 'harbourmaster', mechanic: 'noise-tide-harbour', roomEase: everyRoom({ deathBurst: 17 }), shapes: ['islands', 'causeway', 'reading'], icon: '🏮', name: 'The Lantern Harbour', blurb: 'The last light on the water. The Harbourmaster is on duty.',
     intro: "Lanterns lit. The harbour is open for business.", taunt: "No ship leaves this harbour with an overdue book. Including yours.", cleared: "The Lantern Harbour goes dark. Quiet tide.",
-    weights: { patron: 1.3, golem: 1.3, bunny: 8 }, enemyTypes: { eel: 1.1, boat: 1.2 }, unlockShift: 6, eliteBonus: 0.14, eliteCap: 0.42, budgetBoost: 1.14, gapMult: 0.66, floorHue: 198, rug: '#0e2c36' },
+    weights: { patron: 1.3, golem: 0, worm: 0, bunny: 6 }, enemyTypes: { eel: 1.1, boat: 1.2 }, unlockShift: 6, eliteBonus: 0.14, eliteCap: 0.42, budgetBoost: 1.14, gapMult: 0.66, floorHue: 198, rug: '#0e2c36' },
   // ---- v1.20.0: wing 16. No `boss` field: its room 9 is the usual tome boss, with this wing's bossTier.
   { act: 2, id: 'reservoir', editions: ['hardback', 'bound'], shapes: ['causeway', 'pillars', 'islands'], icon: '💧', name: 'The Reservoir', blurb: 'Still water, deep shelves, and boats that never stop circling.',
     intro: "The reservoir is full. So is your reading list.", taunt: "Every overdue book ends up here. Eventually. At the bottom.", cleared: "The Reservoir settles. The water keeps your secrets.",
@@ -174,9 +177,6 @@ const rawGap = (w) => Math.max(0.65, Math.min(...WINGS.slice(0, w + 1).map((x) =
  *  builds keep up. Monotone and equal to wing 3 at its own edge, so wing order stays harder; wings 1-3 untouched. Story only (endless uses composeWave directly). */
 export const GAP_EASE = 0.55;
 export const easeGap = (g, g3, w) => (w >= 3 ? g3 - (g3 - g) * GAP_EASE : g);
-/** The most pages an elite may burst into (house rule: every attack can be dodged). A page hits within 14 px of the player's middle
- *  (page 5 + player 11 - 2), so with 17 pages a gap is still open 80 px from the elite; test/burst.test.js keeps every room under it. */
-export const MAX_BURST = 17;
 export function difficulty(wing, room) {
   const tier = tierOf(wing) ?? Math.max(0, wing - 1), w = capTier(tier), r = curveRoom(room, wing);   // r: position on the old 10-room curve
   const def = WINGS[wing - 1] || WINGS[WINGS.length - 1];

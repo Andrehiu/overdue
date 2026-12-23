@@ -164,6 +164,8 @@ export function lookCleared() {
 /** Real seconds -> the share of them the simulation gets. */
 export const lookRate = (dt) => moment.rate(m, dt);
 export const lookSkip = () => moment.skip(m);
+/** The room is being held still for the 3/3 moment (QA reads this instead of timing it). */
+export const lookHolding = () => !!m.costume;
 if (typeof addEventListener === 'function') for (const type of ['pointerdown', 'keydown']) addEventListener(type, lookSkip, { capture: true });
 
 /** The costume moment: the unlock burst, then one big slow book that is only a picture, so it can harm nothing. */
