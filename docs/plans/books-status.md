@@ -1,8 +1,8 @@
-# Books status (updated 23 Dec 2026, 10:01 SGT)
+# Books status (updated 23 Dec 2026, 10:32 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
-**Shared branch:** `claude/books-200` @ 14187e5 (v1.48.0 + foundations + Cat, Janitor, Horror, Western and Conservatory rules + art: Horror, all 12 build looks, shelf, Sunken Stacks, all 4 librarians, Western, Conservatory, Clockwork)
+**Shared branch:** `claude/books-200` @ de599f9 (v1.48.0 + foundations + Cat, Janitor, Horror, Western and Conservatory rules + art: Horror, all 12 build looks, shelf, Sunken Stacks, all 4 librarians, Western, Conservatory, Clockwork)
 **Stages merged:** 17 of 17 (all) (noise and instant Masterworks; refactor; perk looks and gold hearts, which also covers most of stage 11: the slow moments finish it; bookshelf and The Night Shift; the Sunken Stacks' water and Old Inkmaw). **Preview:** https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq (update this same page after each stage)
 **Owner's dashboard:** https://claude.ai/artifact/JY7B7d4EiqqAbJ6AmgCTPj. In the same turn as every change to this file, edit `docs/plans/progress.json` (statuses: done, building, next, later; set `updated`; newest 6 in `log`) and write it with `mcp__claude-artifacts__db_write_files` (slug 8e03381c-b4de-4789-9d6b-ada80467e536, op `set`, path `data/progress`, `ifVersion` from a `db_get`). Never put names or personal details in it.
 
@@ -12,12 +12,12 @@
 | Session | Task | Branch | Until (SGT) |
 |---|---|---|---|
 | session_014kswNjWcj4BFSdYefYaY9r (Sonnet, tester) | Final test part A on 14187e5: old saves, menus, books 1 to 4 muted | none | 12:30 |
-| session_014kswNijpwNWKw5GCtQo2MK (Sonnet) | Follow-up: bigger gears over 35 to 40% of the floor, balance again, one flaky check | `claude/books-clockwork-2` | 10:15 |
-| session_014kswNmGCrRqePoyuWR38g5 (Sonnet) | Follow-up: shelf button when all seven books are finished, loud chapter 1 | `claude/books-unwritten-2` | 10:35 |
-| session_014kswNkkC4kv6xc69GTDkjc (Sonnet) | Final balance part 1: books 1-4, four leftovers (handoff books-balance-1.md) | `claude/books-balance-1` | 11:15 |
+| session_014kswNijpwNWKw5GCtQo2MK (Sonnet) | Two flaky checks: wide card loops, newplayer beats 1 and 3 | `claude/books-qa-flakes` | 11:05 |
+| session_014kswNh6hFXibMfMuf9GehB (Sonnet) | Balance part 2: books 5 to 7 and the seven finales | `claude/books-balance-2` | 13:30 |
+| session_014kswNkkC4kv6xc69GTDkjc (Sonnet) | Final balance part 1: books 1-4, four leftovers (handoff books-balance-1.md) | `claude/books-balance-1` | 11:35 |
 
 ## Next three
-1. Review and merge balance-1, conservatory-2, clockwork-2 and unwritten-2; update the preview each time.
+1. Review and merge balance-1, qa-flakes, balance-2; update the preview each time.
 2. Merge balance part 1 (books 1-4), then write part 2 (books 5-7 and the seven finales side by side, 200 games each).
 3. Final test: testers, decision review, 2.0 notice on, then one "ship" question.
 
@@ -59,6 +59,10 @@
 - **Stage 3, perk looks and gold hearts** (`claude/books-s3` c4f70b4, CI green, full QA passed). Tests 672/672 after merge, replay of 76 rooms identical.
 
 ## Notes for the next planner
+- **Merged 10:24 into de599f9:** conservatory-2, clockwork-2 (big gears; screenshots match the picked design; 43/24/24/22/19%), unwritten-2 (shelf after all seven books; loud chapter 1 9 to 17%). 730 tests, replay identical.
+- **balance-1 (e8cda96) reviewed, sent back for one thing:** all 20 chapters within 8 points (Night Shift 96/86/72/68/45, Sunken 59/52/44/34/26, Horror 41/43/27/31/23, Western 38/33/35/26/23), but the 28-page elite burst in wing 15 is a closed ring up close. Cap by hit sizes, at most 8 pages in wing 2. The old saves' replay differs only in wings 2, 4, 7, 10, 11, 15, 17, 18.
+- **For the fix round after the testers:** the title screen's Continue still offers The Unwritten chapter 5 on an all-done save.
+- The planner branch's CI failed once (162b8bb, docs only) on an old touch check, iPad mini, "dragging that finger past the deadzone": random, watch for it.
 - **Old saves pass (tester A, 14187e5):** 6 saves and a backup code from the live v1.31.0 lose nothing in the new version. **After release never roll back to 1.31:** its first save drops the new books' progress (torn pages, librarians, chapters past wing 18). Fix forward instead.
 - **conservatory-2 done (144ae82), merged locally as cc924f6, NOT pushed until its CI is green** (if the scratch copy is gone, merge again: clean). 43/52/37/33/29% quiet. Stronger vines tried and undone: chapter 4 quiet/loud 42/11 shipped, 41/12 stronger, 41/16 none. The bot cuts them without trying, so only a person can say whether vines matter: ask the testers and the owner. Chapters 2, 4 and 5 go to balance part 2.
 - **Final test part A started 09:56**, before the difficulty is final, because old saves don't depend on it.

@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T01:56:41Z",
+ "updated": "2026-12-23T02:27:48Z",
  "headline": "All 17 stages are built and in the preview: seven books, 35 chapters. Now the final difficulty pass, then the final test. Nothing new is live for players.",
  "stages": [
   {
@@ -177,43 +177,43 @@
    "id": "w7",
    "order": 1,
    "task": "Final test, part 1: old saves, menus, books 1 to 4",
-   "latest": "Started 09:56",
+   "latest": "Old saves pass; menus and books 1 to 4 next",
    "note": "Has about 150 minutes"
   },
   {
    "id": "w8",
    "order": 2,
-   "task": "The Clockwork Archive: bigger gears",
-   "latest": "Bigger gears saved; measuring",
-   "note": "Has until 10:15"
+   "task": "Two automatic checks that fail at random",
+   "latest": "Started 10:14",
+   "note": "Has until 11:05"
   },
   {
    "id": "w10",
    "order": 3,
-   "task": "The Unwritten: small finishing touches",
-   "latest": "Started 09:45",
-   "note": "Has until 10:35"
+   "task": "Final difficulty pass: books 5 to 7 and the seven finales",
+   "latest": "Started 10:25",
+   "note": "Has until 13:30"
   },
   {
    "id": "w11",
    "order": 4,
    "task": "Final difficulty pass: books 1 to 4",
-   "latest": "Second round of changes being measured",
-   "note": "Has until 11:15"
+   "latest": "All 20 chapters near target; one attack made fairer",
+   "note": "Has until 11:35"
   }
  ],
  "next": [
   {
-   "id": "n6",
+   "id": "n7",
    "order": 1,
-   "title": "Final difficulty pass: books 5 to 7 and the seven finales",
-   "detail": "Starts when the four sessions above are merged."
+   "title": "Final test, part 2: books 5 to 7 and slow phones",
+   "detail": "Starts when the difficulty pass is merged."
   },
   {
-   "id": "n7",
+   "id": "n8",
    "order": 2,
-   "title": "Final test, then one question: ship?",
-   "detail": "Two testers, then you get the preview and a phone list of at most 15 items."
+   "title": "Fixes, then one question: ship?",
+   "detail": "You get the preview and a phone list of at most 15 items."
   }
  ],
  "asks": [
@@ -240,6 +240,12 @@
   }
  ],
  "log": [
+  {
+   "id": "l19",
+   "at": "2026-12-23T02:27:48Z",
+   "text": "Bigger gears in The Clockwork Archive, and small finishing touches",
+   "link": "https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq"
+  },
   {
    "id": "l18",
    "at": "2026-12-23T01:44:04Z",
@@ -280,12 +286,6 @@
    "id": "l12",
    "at": "2026-12-22T21:57:36Z",
    "text": "Big, slow art on the perk cards",
-   "link": "https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq"
-  },
-  {
-   "id": "l11",
-   "at": "2026-12-22T20:10:38Z",
-   "text": "Slow moments that show the shooting art",
    "link": "https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq"
   }
  ]

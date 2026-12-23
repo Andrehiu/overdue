@@ -25,6 +25,7 @@ Started 22 Dec 2026, at stage 2 of 17. Review it when v2.0 is live.
 - **Measure whether the main idea matters, not only whether it works.** Vines, gears and The Quiet One all passed every test, yet winning was the same with or without them. Put "with and without it" in the brief, with a number to beat.
 - **Measure twice on different games before tuning.** One chapter read 23, 36 and 31% on three sets of 120 games; repeatable is not the same as right.
 - **Test the way back too.** Old saves open fine in the new version, but putting the old version back would erase the new progress at its first save. Know that before release day.
+- **A right number can hide an unfair game.** A chapter hit its win-rate target through a ring of pages nobody could slip through. Give every balance job the fairness rule as a test, and look at the screen.
 - **Check "done" against a list of every figure, not every file.** Twice a boss had art but no rules while its book was marked complete.
 - **Schedule one fallback check just after the usage limit resets.** A stopped session doesn't report.
 - **Check what a "done" report covers.** Messages sent while a session is busy are read later, so its report can miss the newest requests. Look at the branch itself.
