@@ -18,7 +18,7 @@ export function drawAuthor(ctx, e, env) {
   env.book(ctx, e, env.look, env.white);
 }
 
-export function drawAuthorMarks(ctx, e) {
+export function drawAuthorMarks(ctx, e, env) {
   const au = e.au;
   if (!au?.marks.length) return;
   ctx.save(); ctx.lineCap = 'round';
@@ -29,6 +29,12 @@ export function drawAuthorMarks(ctx, e) {
     } else if (m.type === 'wake') {
       ctx.strokeStyle = '#bff0e6'; ctx.globalAlpha = 0.75; ctx.lineWidth = 3;
       for (let i = 0; i < 3; i++) { const t = i / 2; ctx.beginPath(); ctx.ellipse(m.x + (m.x2 - m.x) * t, m.y + (m.y2 - m.y) * t, 8 + 8 * t, 4 + 4 * t, 0, 0, TAU); ctx.stroke(); }
+    } else if (m.type === 'track' || m.type === 'ring') {   // a band: the clock's lap, the draft's rubbing out
+      const rx = m.rx ?? m.r, ry = m.ry ?? m.r;
+      ctx.strokeStyle = RED; ctx.globalAlpha = 0.1 + 0.14 * m.k; ctx.lineWidth = m.w; ctx.beginPath(); ctx.ellipse(m.x, m.y, rx, ry, 0, 0, TAU); ctx.stroke();
+      ctx.globalAlpha = 0.9; ctx.lineWidth = 2; ctx.setLineDash([10, 8]);
+      if (m.dir) ctx.lineDashOffset = -m.dir * ((env.time * 80) % 18);   // the dashes run the way it will ride
+      ctx.stroke(); ctx.setLineDash([]); ctx.lineDashOffset = 0;
     } else {   // a circle: it fills as the warning runs out
       const water = m.type === 'splash' || m.type === 'sink';
       if (water) { ctx.fillStyle = 'rgba(96,196,160,0.35)'; ctx.globalAlpha = 1; ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, TAU); ctx.fill(); }

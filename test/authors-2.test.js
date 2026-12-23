@@ -3,16 +3,24 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as A from '../src/arena.js';
 import { pushCircleOutOfRect } from '../src/util.js';
-import * as G from '../src/authors/green.js';
-import * as C from '../src/authors/clock.js';
-import * as D from '../src/authors/draft.js';
+import green, { GREEN, onLine } from '../src/authors/author-green.js';
+import clock, { CLOCKA } from '../src/authors/author-clock.js';
+import draft, { DRAFT } from '../src/authors/author-draft.js';
+import { calm } from '../src/authors/common.js';
 import { newInk, erase, step as inkStep, isHoleAt } from '../src/ink.js';
 
 const DT = 1 / 60, R = 11, SPEED = 210;
 const SHAPES = [...A.SHAPES, ...A.WATER_SHAPES];
 /** The smallest room a phone gets. */
 const small = () => A.setGrid(...A.gridForAspect(667 / 331, true));
-const run = (M, au, secs, env) => { const ev = []; for (let t = 0; t < secs - 1e-9; t += DT) ev.push(...M.step(au, DT, typeof env === 'function' ? env() : env)); return ev; };
+/** The context the glue builds; the boss follows 'move' events. */
+const ctx = (boss, player, more) => ({ x: boss.x, y: boss.y, r: 40, W: A.W, H: A.H, player, tier: 3, books: [], dir: 1, ...more });
+function run(rules, au, secs, c) {
+  const ev = [];
+  for (let t = 0; t < secs - 1e-9 && au.move !== 'idle'; t += DT) for (const e of rules.step(au, DT, c)) { if (e.type === 'move') { c.x = e.x; c.y = e.y; } ev.push(e); }
+  return ev;
+}
+const hits = (ev) => ev.filter((e) => e.type === 'hit').length;
 
 /** Open places to stand, on a grid. */
 function spots(rects, W, H) {
@@ -45,12 +53,13 @@ function rooms(fn) {
 }
 
 test('green: warned at least 0.6 s, then one hit for standing still', () => {
-  assert.ok(G.GREEN.tell >= 0.6);
-  const au = G.newGreen(), env = { boss: { x: 100, y: 100 }, player: { x: 400, y: 250, r: R }, cutters: [] };
-  G.start(au, env);
-  assert.equal(run(G, au, G.GREEN.tell - 2 * DT, env).filter((e) => e.type === 'hit').length, 0);
+  small();
+  assert.ok(GREEN.tell >= 0.6);
+  const au = green.create(), c = ctx({ x: 100, y: 100 }, { x: 400, y: 250, r: R });
+  green.start(au, c);
   assert.equal(au.marks.length, 3);
-  assert.equal(run(G, au, 2, env).filter((e) => e.type === 'hit').length, 1);
+  assert.equal(hits(run(green, au, GREEN.tell - 2 * DT, c)), 0);
+  assert.equal(hits(run(green, au, 3, c)), 1);
   assert.equal(au.move, 'idle'); assert.equal(au.marks.length, 0);
 });
 
@@ -59,43 +68,45 @@ test('green: walking off works from every spot of every small room', () => {
     const all = spots(rects, W, H);
     const bosses = [{ x: W / 2, y: 130 }, all[0], all[all.length - 1], all[all.length >> 1]];
     for (const p of all) for (const boss of bosses) {
-      const au = G.newGreen();
-      G.start(au, { boss, player: p });
+      const au = green.create();
+      green.start(au, ctx(boss, p));
       // react 0.2 s after the lines appear, and be clear when they snap
-      assert.ok(WAYS.some((w) => !G.onLine(au, walk(p, w, G.GREEN.tell - 0.2, rects, W, H))), `${name}: stuck at ${p.x},${p.y} boss ${boss.x},${boss.y}`);
+      assert.ok(WAYS.some((w) => !onLine(au, walk(p, w, GREEN.tell - 0.2, rects, W, H))), `${name}: stuck at ${p.x},${p.y} boss ${boss.x},${boss.y}`);
     }
   });
 });
 
-test('green: a throw across a side vine stuns for 1.5 s; one along a vine or at its root does not', () => {
-  const env = { boss: { x: 100, y: 200 }, player: { x: 500, y: 200, r: R } };
-  const cast = () => { const au = G.newGreen(); G.start(au, env); run(G, au, 0.7, env); return au; };
-  for (const c of [{ x0: 500, y0: 200, x1: 100, y1: 200 }, { x0: 140, y0: 100, x1: 140, y1: 300 }]) {
-    const au = cast();
-    G.step(au, DT, { ...env, cutters: [c] });
+test('green: a book across a side vine stuns for 1.5 s; one along a vine or at its root does not', () => {
+  small();
+  const player = { x: 500, y: 200, r: R };
+  const cast = () => { const au = green.create(), c = ctx({ x: 100, y: 200 }, player); green.start(au, c); run(green, au, 0.7, c); return { au, c }; };
+  const book = (x, y, vx, vy) => ({ x: x + vx * DT / 2, y: y + vy * DT / 2, vx, vy });
+  for (const b of [book(300, 200, -600, 0), book(140, 215, 0, 6000)]) {
+    const { au, c } = cast();
+    green.step(au, DT, { ...c, books: [b] });
     assert.equal(au.stun, 0);
   }
-  const au = cast();
-  const ev = G.step(au, DT, { ...env, cutters: [{ x0: 300, y0: 220, x1: 300, y1: 290 }] });
-  assert.equal(ev[0].type, 'cut'); assert.equal(au.stun, 1); assert.equal(au.marks.length, 0);
-  assert.equal(run(G, au, 1.4, env).length, 0);
+  const { au, c } = cast();
+  green.step(au, DT, { ...c, books: [book(300, 250, 0, 6000)] });
+  assert.equal(au.stun, 1); assert.equal(au.marks.length, 0);
+  assert.equal(hits(run(green, au, 1.4, c)), 0);
   assert.notEqual(au.move, 'idle');
-  run(G, au, 0.2, env);
+  run(green, au, 0.2, c);
   assert.equal(au.move, 'idle'); assert.equal(au.stun, 0);
 });
 
 test('clock: the track is drawn 0.9 s before it rides, pages at each quarter, never 18 in a ring', () => {
   small();
-  const au = C.newClock(), env = { boss: { x: A.W / 2, y: 130 }, player: { x: A.W / 2, y: A.H / 2, r: R }, W: A.W, H: A.H, dir: -1 };
-  C.start(au, env);
-  assert.ok(C.CLOCKA.tell >= 0.6);
-  assert.equal(au.marks[0].type, 'track'); assert.equal(au.marks[0].dir, -1);
+  const au = clock.create(), c = ctx({ x: A.W / 2, y: 130 }, { x: A.W / 2, y: A.H / 2, r: R }, { dir: -1 });
+  clock.start(au, c);
+  assert.ok(CLOCKA.tell >= 0.6);
+  assert.equal(au.marks.find((m) => m.type === 'track').dir, -1);
   assert.equal(au.marks.filter((m) => m.type === 'spot').length, 4);
-  const ev = run(C, au, C.CLOCKA.tell + C.CLOCKA.lap + C.CLOCKA.rest + 0.1, env);
+  const ev = run(clock, au, 9, c);
   const pages = ev.filter((e) => e.type === 'pages');
   assert.equal(pages.length, 4);
-  assert.ok(pages.every((e) => e.list.length <= 17));
-  assert.equal(ev.filter((e) => e.type === 'hit').length, 0, 'the middle of the room is safe');
+  assert.ok(pages.every((e) => e.angles.length <= 17));
+  assert.equal(hits(ev), 0, 'the middle of the room is safe');
   assert.equal(au.move, 'idle'); assert.equal(au.marks.length, 0);
 });
 
@@ -103,22 +114,22 @@ test('clock: from every spot you can get off the track before the book comes', (
   rooms((rects, W, H, name) => {
     const all = spots(rects, W, H);
     for (const p of all) for (const boss of [{ x: W / 2, y: 130 }, all[0], all[all.length - 1]]) for (const dir of [1, -1]) {
-      const safe = WAYS.some((way) => {
-        // some way of walking for some time, after 0.2 s to react, that is never touched
-        for (let go = 0.1; go <= C.CLOCKA.tell - 0.2; go += 0.1) {
-          const au = C.newClock(), q = { x: p.x, y: p.y, r: R };
-          C.start(au, { boss, W, H, dir });
-          let t = 0, hit = false;
-          while (au.move !== 'idle' && !hit) {
-            if (way !== null && t > 0.2 && t < 0.2 + go) Object.assign(q, walk(q, way, DT, rects, W, H));
-            hit = C.step(au, DT, { player: q }).some((e) => e.type === 'hit');
-            t += DT;
-          }
-          if (!hit) return true;
-          if (way === null) break;
+      // after 0.2 s to react, walk one way, or (round a shelf) one way and then another: never touched
+      const tryWalk = (legs) => {
+        const au = clock.create(), q = { x: p.x, y: p.y, r: R }, c = ctx(boss, q, { W, H, dir });
+        clock.start(au, c);
+        let t = 0;
+        while (au.move !== 'idle') {
+          let from = 0.2;
+          for (const [way, go] of legs) { if (t > from && t < from + go) Object.assign(q, walk(q, way, DT, rects, W, H)); from += go; }
+          if (clock.step(au, DT, c).some((e) => e.type === 'hit')) return false;
+          t += DT;
         }
-        return false;
-      });
+        return true;
+      };
+      const turns = WAYS.slice(1), times = [0.1, 0.25, 0.4, 0.55, 0.7, 0.9];
+      const safe = tryWalk([]) || turns.some((w) => times.some((g) => tryWalk([[w, g]])))
+        || turns.some((w) => times.some((g) => turns.some((w2) => times.some((g2) => tryWalk([[w, g], [w2, g2]])))));
       assert.ok(safe, `${name}: stuck at ${p.x},${p.y} boss ${boss.x},${boss.y} dir ${dir}`);
     }
   });
@@ -126,24 +137,25 @@ test('clock: from every spot you can get off the track before the book comes', (
 
 test('draft: warned by the ink, never takes the floor under you, the ring is drawn back', () => {
   small();
-  assert.ok(D.DRAFT.tell >= 0.6);
+  assert.ok(DRAFT.tell >= 0.6);
   const cols = A.COLS, rows = A.ROWS, solid = new Uint8Array(cols * rows);
   const ink = newInk(1, { cols, rows, cell: A.CELL, solid }, { ink: true, start: { x: A.W / 2, y: A.H / 2 }, cfg: { startReveal: 2000, every: [999, 999, 999, 999] } });
-  const boss = { x: A.W / 2, y: A.H / 2 }, player = { x: boss.x + D.DRAFT.r, y: boss.y, r: R };
-  const au = D.newDraft(), env = { player };
-  const ev = D.start(au, { boss });
-  const e = ev.find((v) => v.type === 'erase');
-  assert.ok(erase(ink, e.shape, env, e.stay).length > 0, 'something is rubbed out');
-  let holed = 0, under = false, fans = 0;
-  const probe = () => { let n = 0; for (let a = 0; a < 64; a++) n += isHoleAt(ink, boss.x + Math.cos(a / 10) * D.DRAFT.r, boss.y + Math.sin(a / 10) * D.DRAFT.r) ? 1 : 0; return n; };
+  const boss = { x: A.W / 2, y: A.H / 2 }, player = { x: boss.x + DRAFT.r, y: boss.y, r: R };
+  const au = draft.create(), c = ctx(boss, player), env = { player };
+  draft.start(au, c);
+  let holed = 0, under = false, fans = 0, rubbed = 0;
+  const probe = () => { let n = 0; for (let a = 0; a < 64; a++) n += isHoleAt(ink, boss.x + Math.cos(a / 10) * DRAFT.r, boss.y + Math.sin(a / 10) * DRAFT.r) ? 1 : 0; return n; };
   for (let t = 0; t < 7; t += DT) {
     inkStep(ink, DT, env);
-    fans += D.step(au, DT).filter((v) => v.type === 'fan').length;
+    for (const v of au.move === 'idle' ? [] : draft.step(au, DT, c)) {
+      if (v.type === 'erase') rubbed += erase(ink, v.shape, env, v.stay).length;
+      if (v.type === 'pages') fans++;
+    }
     holed = Math.max(holed, probe());
     under ||= isHoleAt(ink, player.x, player.y);
-    if (t < D.DRAFT.tell - DT) assert.equal(probe(), 0, 'no hole before the warning ends');
+    if (t < DRAFT.tell - DT) assert.equal(probe(), 0, 'no hole before the warning ends');
   }
-  assert.ok(holed > 0); assert.equal(under, false);
+  assert.ok(rubbed > 0 && holed > 0); assert.equal(under, false);
   assert.equal(probe(), 0, 'redrawn');
   assert.ok(fans >= 2 && fans <= 3);
   assert.equal(au.move, 'idle');
@@ -151,13 +163,13 @@ test('draft: warned by the ink, never takes the floor under you, the ring is dra
 
 test('all three end cleanly when cancelled (death, phase change, leaving the room)', () => {
   small();
-  const env = { boss: { x: 200, y: 150 }, player: { x: 400, y: 200, r: R }, W: A.W, H: A.H, dir: 1 };
-  for (const [M, make] of [[G, G.newGreen], [C, C.newClock], [D, D.newDraft]]) {
-    const au = make();
-    M.start(au, env);
-    run(M, au, 1.2, env);
-    M.cancel(au);
-    assert.equal(au.move, 'idle'); assert.equal(au.marks.length, 0);
-    assert.equal(run(M, au, 1, env).length, 0);
+  for (const rules of [green, clock, draft]) {
+    const au = rules.create(), c = ctx({ x: 200, y: 150 }, { x: 400, y: 200, r: R });
+    rules.start(au, c);
+    run(rules, au, 1.2, c);
+    calm(au);
+    assert.equal(au.move, 'idle'); assert.equal(au.marks.length, 0); assert.equal(au.stun, 0);
+    rules.start(au, c);
+    assert.equal(au.move, 'tell'); assert.equal(au.stun, 0);
   }
 });
