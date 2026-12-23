@@ -60,7 +60,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/card-loops.js` | 131 | The small slow loop on a perk card that changes the look: the new book at level 1, its hit at level 2, the librarian in costume at |
 | `src/catalogue.js` | 140 | Built-in book catalogue: the titles you throw and the authors bosses are named after. |
 | `src/chapters.js` | 18 | What a book's chapters (wings) are made of, by book id. Pure data (no imports), read through chapterFor(wing) in story.js. |
-| `src/clockwork-enemies.js` | 458 | The Clockwork Archive's monsters (book 6): Tick, Card Shark, Qwerty Crab, Cuckoo and the boss, The Grandfather. |
+| `src/clockwork-enemies.js` | 464 | The Clockwork Archive's monsters (book 6): Tick, Card Shark, Qwerty Crab, Cuckoo and the boss, The Grandfather. |
 | `src/codex-books.js` | 47 | The Codex by book: Field Notes grouped by the book each creature lives in, the torn pages and the librarians. |
 | `src/codex-creatures.js` | 45 | The creatures of the Codex's Field Notes, and when one counts as met. Pure (no DOM), unit-tested in test/codex-creatures.test.js. |
 | `src/companions.js` | 80 | What fights beside you: the orbiting books and the Library Cat. Moved out of main.js unchanged. |
@@ -96,7 +96,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/mechanic-harbour.js` | 30 | Wing 15's harbour as a mechanic (src/mechanics.js): the Harbourmaster's tells, under the pages and the lights. The boss itself is in src/bosses.js. |
 | `src/mechanic-ink.js` | 370 | Book 7, The Unwritten as a mechanic (src/mechanics.js): the floor that draws itself here, the four monsters below it. |
 | `src/mechanic-noise-tide.js` | 77 | The Sunken Stacks' noise tide as a mechanic (src/mechanics.js). Rules: src/noise-tide.js. Art: src/art/sunken.js. Joined by src/fit/bosses.js. |
-| `src/mechanic-quiet-one.js` | 210 | Book 3, The Horror: The Quiet One and the floor monsters as a mechanic (src/mechanics.js). The rules are in src/quiet-one.js and |
+| `src/mechanic-quiet-one.js` | 211 | Book 3, The Horror: The Quiet One and the floor monsters as a mechanic (src/mechanics.js). The rules are in src/quiet-one.js and |
 | `src/mechanic-tide.js` | 56 | Wing 17's rising tide as a mechanic (src/mechanics.js). The rules (when, where, how slow) are in src/tide.js. |
 | `src/mechanic-vines.js` | 256 | Book 5, The Overgrown Conservatory as a mechanic (src/mechanics.js): the vines here, the four monsters below them. |
 | `src/mechanics.js` | 32 | A book's mechanic: one small set of hooks, all optional. No DOM, no game state. |
@@ -172,7 +172,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/books.test.js` | 34 | The seven books' lists and helpers (src/books.js). Pure data, no DOM. |
 | `test/bot-books.test.js` | 15 | The balance bot's per-book play (scripts/bot-books.mjs): the walk around shelves. |
 | `test/chapters.test.js` | 30 | Chapter data (src/chapters.js): rooms, elite and boss room, curve, budget, unlock shift and theme come from the wing's book. |
-| `test/clockwork-enemies.test.js` | 244 | The Clockwork Archive's monsters and boss: every state change, fairness. Simulated players: clockwork-sim-*.test.js. |
+| `test/clockwork-enemies.test.js` | 255 | The Clockwork Archive's monsters and boss: every state change, fairness. Simulated players: clockwork-sim-*.test.js. |
 | `test/clockwork-rooms.test.js` | 143 | Book 6 in its own rooms (landscape phone grid): the chapters as data, the gears in every room, and The Grandfather's room, where |
 | `test/clockwork-sim-fights.test.js` | 23 | Simulated players against each Clockwork monster. npm test runs a short sample; CLOCK_SIM=100 runs the full table. |
 | `test/clockwork-sim-throws.test.js` | 21 | Simulated auto-throws on turning gears. npm test runs a short sample; CLOCK_SIM=100 runs the full table. |
@@ -245,7 +245,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/water-enemies.test.js` | 153 | Act II water enemies (v1.16.0 part B): eel surface/dive timer, boat drop cadence, spawn and movement only on water, endless/Act I untouched. Pure rules, no DOM. |
 | `test/water-rooms.test.js` | 48 | v1.17.1: water rooms leave room to dodge: >= 55% of cells walkable (shelves included), every walkway >= 3 cells wide. |
 | `test/western-enemies.test.js` | 106 |  |
-| `scripts/qa/run.mjs` | 2852 | OVERDUE! QA suite: `npm run qa` (full) or `npm run qa -- --ci` (relaxed perf thresholds for slow CI runners). |
+| `scripts/qa/run.mjs` | 2854 | OVERDUE! QA suite: `npm run qa` (full) or `npm run qa -- --ci` (relaxed perf thresholds for slow CI runners). |
 | `scripts/build.mjs` | 50 | Bundles the game into ONE self-contained HTML file (dist/overdue.html) plus dist/version.json. |
 | `scripts/serve.mjs` | 20 | Zero-dependency static server for local play: `npm run dev` then open http://localhost:5173 |
 | `scripts/codemap.mjs` | 116 | Generates CODEMAP.md: a token-cheap index of the code, so a session (person or AI) can jump straight |
@@ -368,7 +368,7 @@ CURVE:9 · CURVE_ACT2:11 · CHAPTERS:13
 
 ## src/clockwork-enemies.js
 
-CLOCK:30 · dist:51 · free:52 · speedOf:53 · base:55 · enter:58 · ride:62 · walk:68 · hit:76 · newTick:80 · burst:85 · stepTick:90 · newShark:131 · leapLine:136 · stepShark:149 · newCrab:178 · planRow:187 · stepCrab:200 · newCuckoo:235 · cuckooSpot:240 · stepCuckoo:254 · grandfatherSpot:279 · grandfatherKeepOut:280 · newGrandfather:283 · fromDown:290 · sweepOf:293 · inSweep:299 · safeSpot:307 · safeReach:321 · swingLen:324 · startSwing:329 · nextAttack:344 · gapHalf:371 · chimeRing:376 · stepGrandfather:390 · STEP:435 · busyTick:436 · step:439 · stepAll:449
+CLOCK:30 · dist:51 · free:52 · speedOf:53 · base:55 · enter:58 · ride:62 · walk:68 · hit:76 · newTick:80 · burst:85 · stepTick:90 · newShark:131 · leapLine:136 · stepShark:149 · newCrab:178 · planRow:187 · floorAt:201 · rightAt:202 · stepCrab:204 · newCuckoo:241 · cuckooSpot:246 · stepCuckoo:260 · grandfatherSpot:285 · grandfatherKeepOut:286 · newGrandfather:289 · fromDown:296 · sweepOf:299 · inSweep:305 · safeSpot:313 · safeReach:327 · swingLen:330 · startSwing:335 · nextAttack:350 · gapHalf:377 · chimeRing:382 · stepGrandfather:396 · STEP:441 · busyTick:442 · step:445 · stepAll:455
 
 ## src/codex-books.js
 
@@ -522,7 +522,7 @@ tideState:18 · env:19 · artEnv:20 · warm:23 · drop:33 · firstLine:38 · wad
 
 ## src/mechanic-quiet-one.js
 
-art:25 · quietRoom:29 · say:31 · roomSeed:33 · freeSpot:35 · build:45 · hitProps:71 · stepProps:85 · strikeTargets:99 · react:105 · step:118 · drawFigures:138 · drawSigns:154 · quietTargets:185
+art:25 · quietRoom:29 · say:31 · roomSeed:33 · freeSpot:35 · build:45 · hitProps:71 · stepProps:85 · strikeTargets:99 · react:105 · step:118 · drawFigures:138 · drawSigns:154 · quietTargets:186
 
 ## src/mechanic-tide.js
 
@@ -1048,6 +1048,7 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 - 198: a walking player ends up under 40 px off after 1 s at Quiet and under 90 px at Riot
 - 219: time per step: 4 gears, 60 enemies, 100 books stays under 0.3 ms
 - 238: SHHH! turns the floor the other way
+- 245: crab: never stands under the SHHH! and DASH buttons, walking or typing, even with the player in that corner
 
 ## test/clockwork-rooms.test.js
 
@@ -1773,7 +1774,7 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 
 ## scripts/qa/run.mjs
 
-results:41 · record:42 · want:46 · recorder:48 · pool:50 · sh:53 · TYPES:69 · TARGETS:79 · FULL_TARGETS:92 · FILL_JS:95 · TITLE_FIT_JS:96 · HIT:116 · HITS:117 · shot:118 · PINNED_CHECK:126 · FIT_CHECK:161 · RETURNING_SAVE:187 · TITLE_MENUS_JS:193 · screensFlow:197 · menusFlow:755 · noticeFlow:949 · PORTRAIT_DEVICES:988 · portraitRotatedFlow:992 · ROTATIONS:1085 · rotationFlow:1090 · shapesFlow:1120 · act2Flow:1149 · harbourFlow:1361 · hooksFlow:1399 · eventsFlow:1435 · editionsFlow:1519 · statusFlow:1724 · readabilityFlow:1757 · castFlow:1769 · atmosphereFlow:1798 · wingsFlow:1810 · dressingFlow:1904 · looksFlow:1918 · bossClearFlow:1927 · momentsFlow:1956 · noiseFlow:1975 · perfMeterFlow:2035 · endScreenEdgeFlow:2077 · deeperPerksFlow:2114 · lookFeelFlow:2211 · newPlayerFlow:2288 · newPerksFlow:2386 · steadyContext:2443 · basicsFlow:2461 · perfSample:2697 · perfDetail:2705 · perfChecks:2711 · md:2839
+results:41 · record:42 · want:46 · recorder:48 · pool:50 · sh:53 · TYPES:69 · TARGETS:79 · FULL_TARGETS:92 · FILL_JS:95 · TITLE_FIT_JS:96 · HIT:116 · HITS:117 · shot:118 · PINNED_CHECK:126 · FIT_CHECK:161 · RETURNING_SAVE:187 · TITLE_MENUS_JS:193 · screensFlow:197 · menusFlow:755 · noticeFlow:949 · PORTRAIT_DEVICES:988 · portraitRotatedFlow:992 · ROTATIONS:1085 · rotationFlow:1090 · shapesFlow:1120 · act2Flow:1149 · harbourFlow:1361 · hooksFlow:1399 · eventsFlow:1435 · editionsFlow:1519 · statusFlow:1724 · readabilityFlow:1757 · castFlow:1769 · atmosphereFlow:1798 · wingsFlow:1810 · dressingFlow:1904 · looksFlow:1918 · bossClearFlow:1927 · momentsFlow:1958 · noiseFlow:1977 · perfMeterFlow:2037 · endScreenEdgeFlow:2079 · deeperPerksFlow:2116 · lookFeelFlow:2213 · newPlayerFlow:2290 · newPerksFlow:2388 · steadyContext:2445 · basicsFlow:2463 · perfSample:2699 · perfDetail:2707 · perfChecks:2713 · md:2841
 
 ## scripts/build.mjs
 
