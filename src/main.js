@@ -31,7 +31,7 @@ import { perfInit, perfRecord, stressUpdate } from './perf.js';
 import { FX, fxBind, fxClear, fxBounce, fxShelf, fxInkSplash, fxUnlock, fxUpdate } from './fx.js';
 import { NOISE, newNoise, startRoom, onKill, onHit, fade, bank, reinforce, shhhNeed, shhhPower } from './noise.js';
 import { DEBUG, PERF, DPR_OVERRIDE, stress, $, content, rotated, touch, vw, vh, arena, game, player, courier, uiK, UW, UH, stage, dpr, canvas, viewScale, sound, contentRect, toContent, keys, mouse, settings, progress, stats, rl, zaps, makePlayer, freeQueue, enemies, books, hazards, rings, telegraphs, pickups, particles, texts, flashes, cats, stamps, puddles, HITFX, spawnQueue, isStory, isSurvive, isNoisy, shhhReady, wingDef, tipSeen, markTip, loadJSON, saveJSON, tips, btnDash, btnShhh, BOSS_TRANS, comboMult, orbitRest, orbiterPositions, ORBIT_SCALE, tester, TESTER_KEY, saveProgress, hooks, setProgress, setStats, setRl, setPlayer, setArena, setSpawnQueue, setFps, setRotated, setView, setTester, fps } from './state.js';
-import { setSetting, toast, showScreen, BEST_KEY, showGameOver, lockLandscape, renderFineBadges, maybeNudge, isStandalone, initScreens } from './screens.js';
+import { setSetting, toast, showScreen, BEST_KEY, showGameOver, bankRun, lockLandscape, renderFineBadges, maybeNudge, isStandalone, initScreens } from './screens.js';
 import { newEvent, updateEvent, forceEvent } from './room-events.js';
 import { freeFresh, renderBuild, closeBuildPop, renderReach } from './build-strip.js';
 import { updateOrbiters, updateCats, ORBIT_RADIUS } from './companions.js';
@@ -365,7 +365,7 @@ function clearWorld() {
 
 function startWave(n) {
   releaseTouches();
-  game.wave = n;
+  game.wave = n; game.settled = null;
   clearWorld();
   game.diff = isStory() ? applyDoor(difficulty(game.wingN, n), game.door) : null;
   if (game.diff && game.flags.stamp) game.diff = applyStamp(game.diff);   // Due-Date Stamp: a player-chosen cost on top of the curve
@@ -461,10 +461,10 @@ function endSurvive() {
   waveCleared();
 }
 
-function waveCleared() {
-  lookCleared();
-  mech.roomEnd?.(true);
-  lib.roomCleared();
+/** The room's takings, once: clear bonus, fines and, in a boss room, the chapter itself, saved at once. Quitting during the banner or
+ *  The Ghostwriter's last scene (which calls this as it starts) must not lose it. */
+function settleRoom() {
+  if (game.settled) return game.settled;
   const bonus = Math.round((250 * game.wave + (game.noHitWave ? 500 : 0)) * stats.scoreMult);
   game.score += bonus;
   // Fines for the clear: story rooms pay by room type; endless pays more every 5 waves and for bosses.
@@ -473,12 +473,21 @@ function waveCleared() {
   if (game.event?.kind === 'drop') for (let i = pickups.length - 1; i >= 0; i--) if (pickups[i].type === 'goldbook') pickups.splice(i, 1);   // books still on the floor don't count
   const wingDone = isStory() && game.wave >= bossRoom(game.wingN);
   const noisePay = wingDone ? bankNoise() : 0;   // clearing the wing banks the pot
+  game.wingCleared = wingDone;
+  if (wingDone) bankRun('c');
+  return (game.settled = { bonus, fine, wingDone, noisePay });
+}
+
+function waveCleared() {
+  lookCleared();
+  mech.roomEnd?.(true);
+  lib.roomCleared();
+  const { bonus, fine, wingDone, noisePay } = settleRoom();
   banner(wingDone ? 'CHAPTER CLEARED!' : 'SHELF CLEARED!', `${isStory() ? '' : `+${bonus.toLocaleString()} · `}+${fine} 🪙 fines${noisePay ? ` · +${noisePay} noise bonus banked` : ''}${game.noHitWave ? ' · flawless!' : ''}`);
   // Heal-or-heart (v1.27.0): replaces the Reading break and Patched Coat's heart. The story boss room ends the wing, so nothing is offered there.
   game.healPick = healPickDue({ story: isStory(), wave: game.wave, isElite: isStory() && game.wave === eliteRoom(game.wingN), wingEnd: wingDone, coat: game.flags.coat, door: game.door });
   if (isStory() && game.door === 'mystery') resolveMystery();
   if (isStory() && game.door === 'rare') game.rarePick = true;   // v1.14.1: the next perk pick is the Rare pick
-  game.wingCleared = wingDone;
   sound.play('wave');
   courierEvent(courier, 'cheer', { x: player.x, y: player.y }, settings.motion);
   lib.note('cheer');
@@ -1780,7 +1789,7 @@ function updateParticles(dt) {
 }
 
 // The game actions screens.js calls (it cannot import this file), then its buttons and listeners (the DOM screens used to be defined here).
-Object.assign(hooks, { releaseTouches, closeBuildPop, playerSaves, updateFirstHint, startRun, endGuide, renderCodex, resume, clearWorld, hideFreePerk, renderBuild });
+Object.assign(hooks, { releaseTouches, closeBuildPop, playerSaves, updateFirstHint, startRun, endGuide, renderCodex, resume, clearWorld, hideFreePerk, renderBuild, bossFell: settleRoom });
 initScreens();
 
 // ======================================================================

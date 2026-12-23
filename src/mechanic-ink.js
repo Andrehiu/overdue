@@ -6,7 +6,7 @@ import { ghostKeepOut, newTypos, newPen, newBlot, newDraft, split, struck, stepA
 import { fitFloor, rectsOf, openStage, fitTypos, fitPen, fitBlot, fitDraft } from './fit/unwritten.js';
 import { figure, override } from './fit/common.js';
 import * as ART from './art/unwritten.js';
-import { game, player, arena, stats, enemies, rings, pickups, hazards, settings, sound, spawnQueue, telegraphs, wingDef, isNoisy, tipSeen, markTip } from './state.js';
+import { game, player, arena, stats, enemies, rings, pickups, hazards, settings, sound, spawnQueue, telegraphs, wingDef, isNoisy, tipSeen, markTip, hooks } from './state.js';
 import { Rng, hashString, pushCircleOutOfRect } from './util.js';
 import { addMechanic, mech, MECHANICS } from './mechanics.js';
 import { cacheDrop } from './toon.js';
@@ -238,6 +238,7 @@ export function startEnding(fig) {
   if (!R || R.ending) return;
   spawnQueue.length = 0; telegraphs.length = 0;
   R.ending = { t: 0, fig, done: false };
+  hooks.bossFell?.();   // the chapter is won here: saved now, not after the closing lines
   if (typeof addEventListener !== 'function') return;
   const end = R.ending, skip = () => { if (end.t > 0.4) end.done = true; };   // not the tap that was already aiming
   addEventListener('pointerdown', skip, { capture: true });

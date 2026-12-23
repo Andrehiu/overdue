@@ -228,7 +228,7 @@ function logRun(result) {
 }
 
 /** Bank the run's fines once (game over, wing cleared, or quitting mid-run). */
-function bankRun(result = 'q') {
+export function bankRun(result = 'q') {
   if (game.banked) return game.banked;
   forfeit(game.noise);   // death or quitting: the unbanked noise bonus is lost (a cleared wing banked it already)
   logRun(result);
