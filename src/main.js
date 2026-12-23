@@ -257,6 +257,8 @@ function enableTouch() {
 addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') enableTouch(); }, { capture: true });
 if (window.matchMedia && matchMedia('(hover: none) and (pointer: coarse)').matches) enableTouch();
 $('#btnDash').addEventListener('pointerdown', (e) => { e.preventDefault(); actions.dash = true; });
+// A pressed button is never faded (:active is unreliable once pointerdown is prevented).
+for (const b of [btnDash, btnShhh]) { b.addEventListener('pointerdown', () => b.classList.add('held')); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture', 'pointerleave']) b.addEventListener(t, () => b.classList.remove('held')); }
 $('#btnShhh').addEventListener('pointerdown', (e) => { e.preventDefault(); if (!lib.shhhDown()) actions.shhh = true; });
 for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) $('#btnShhh').addEventListener(t, () => { if (lib.shhhUp()) actions.shhh = true; });   // the Deputy: a short press is SHHH!, held it calls a duel
 $('#btnPause').addEventListener('click', () => (game.state === 'playing' ? pause() : null));
