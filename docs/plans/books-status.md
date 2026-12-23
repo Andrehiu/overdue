@@ -1,4 +1,4 @@
-# Books status (updated 23 Dec 2026, 08:12 SGT)
+# Books status (updated 23 Dec 2026, 08:22 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
@@ -11,7 +11,7 @@
 ## Running (4 of 4)
 | Session | Task | Branch | Until (SGT) |
 |---|---|---|---|
-| session_014kswNkp1mFFzHdDkZZiSKN (Sonnet) | Follow-up: vines that matter when loud, chapter 4, two small fixes | `claude/books-conservatory-2` | 09:15 |
+| session_014kswNkp1mFFzHdDkZZiSKN (Sonnet) | Follow-up: vines that matter when loud, chapter 4, two small fixes | `claude/books-conservatory-2` | 10:00 |
 | session_014kswNijpwNWKw5GCtQo2MK (Sonnet) | Follow-up: bigger gears over 35 to 40% of the floor, balance again, one flaky check | `claude/books-clockwork-2` | 10:15 |
 | session_014kswNmGCrRqePoyuWR38g5 (Sonnet) | Stages 16-17: The Unwritten (built on the Clockwork branch) | `claude/books-s16-unwritten` | 11:20 |
 | session_014kswNkkC4kv6xc69GTDkjc (Sonnet) | Final balance part 1: books 1-4, four leftovers (handoff books-balance-1.md) | `claude/books-balance-1` | 11:15 |
