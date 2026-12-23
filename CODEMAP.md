@@ -70,7 +70,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/codex-books.js` | 47 | The Codex by book: Field Notes grouped by the book each creature lives in, the torn pages and the librarians. |
 | `src/codex-creatures.js` | 45 | The creatures of the Codex's Field Notes, and when one counts as met. Pure (no DOM), unit-tested in test/codex-creatures.test.js. |
 | `src/companions.js` | 80 | What fights beside you: the orbiting books and the Library Cat. Moved out of main.js unchanged. |
-| `src/conservatory-enemies.js` | 460 | The Overgrown Conservatory's monsters and boss (book 5). Pure rules (no DOM), unit-tested in test/conservatory-enemies.test.js. |
+| `src/conservatory-enemies.js` | 475 | The Overgrown Conservatory's monsters and boss (book 5). Pure rules (no DOM), unit-tested in test/conservatory-enemies.test.js. |
 | `src/courier-art.js` | 139 | The Book Courier as a paper puppet (v1.31.0, Cast redesign R1). Replaces the single cached sprite of v1.26.0. |
 | `src/courier-motion.js` | 153 | Courier motion, "Punchy" preset (v1.31.0). Pure maths, no DOM, unit-tested (test/courier-motion.test.js): springs, pose timelines, |
 | `src/courier.js` | 17 | The Book Courier (v1.26.0): the pure rules behind the new player sprite and HUD hearts. No DOM, unit-tested. |
@@ -98,7 +98,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/librarians.js` | 400 | The playable librarians: courier (today's, unchanged), the Cat, the Janitor, the Archivist and the Deputy. Pure rules (no DOM), unit-tested in |
 | `src/look-moments.js` | 43 | When the slow look moments may play (pure rules, no drawing). Neither moment changes a simulation step: the real-time loop in main.js |
 | `src/looks-live.js` | 211 | The build looks in play: which look leads, and where its hits, stains, paths and tears are. Drawing state only: nothing here |
-| `src/main.js` | 1960 | OVERDUE! — Night Shift at the Meme Library |
+| `src/main.js` | 1961 | OVERDUE! — Night Shift at the Meme Library |
 | `src/mechanic-duel.js` | 461 | Book 4, The Western as a mechanic (src/mechanics.js): the four monsters here, the quick-draw duel below them. |
 | `src/mechanic-gears.js` | 244 | Book 6, The Clockwork Archive as a mechanic (src/mechanics.js): the gears in the floor here, the four monsters below them. |
 | `src/mechanic-harbour.js` | 30 | Wing 15's harbour as a mechanic (src/mechanics.js): the Harbourmaster's tells, under the pages and the lights. The boss itself is in src/bosses.js. |
@@ -106,7 +106,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/mechanic-noise-tide.js` | 78 | The Sunken Stacks' noise tide as a mechanic (src/mechanics.js). Rules: src/noise-tide.js. Art: src/art/sunken.js. Joined by src/fit/bosses.js. |
 | `src/mechanic-quiet-one.js` | 213 | Book 3, The Horror: The Quiet One and the floor monsters as a mechanic (src/mechanics.js). The rules are in src/quiet-one.js and |
 | `src/mechanic-tide.js` | 56 | Wing 17's rising tide as a mechanic (src/mechanics.js). The rules (when, where, how slow) are in src/tide.js. |
-| `src/mechanic-vines.js` | 256 | Book 5, The Overgrown Conservatory as a mechanic (src/mechanics.js): the vines here, the four monsters below them. |
+| `src/mechanic-vines.js` | 261 | Book 5, The Overgrown Conservatory as a mechanic (src/mechanics.js): the vines here, the four monsters below them. |
 | `src/mechanics.js` | 32 | A book's mechanic: one small set of hooks, all optional. No DOM, no game state. |
 | `src/meta.js` | 158 | Late fees: permanent progression between runs. Pure module (no DOM) so it is unit-tested. |
 | `src/monsters.js` | 20 | The monster and boss tables: what a type does each step and how it is drawn. No DOM, no game state. |
@@ -454,7 +454,7 @@ updateOrbiters:11 · updateCats:35 · catLand:62
 
 ## src/conservatory-enemies.js
 
-PLANTS:24 · BOSS_ATTACKS:41 · dist:43 · toward:44 · inLine:47 · fits:53 · clearOfEntrances:56 · enter:58 · tick:62 · done:63 · walk:67 · newSnapdragon:83 · placeSnapdragon:89 · stepSnapdragon:102 · newPuff:125 · popPuff:131 · stepPuff:140 · addCloud:165 · newSneeze:170 · stepClouds:173 · scatterAngle:194 · newHog:198 · rollMove:202 · stepHog:222 · newMantis:253 · placeMantis:259 · stepMantis:268 · makeRoots:299 · newPerennial:315 · HURTABLE:322 · perennialTargets:324 · hurtPerennial:330 · hurtRoot:342 · finish:356 · newPlace:363 · bloom:373 · gapFor:389 · aim:400 · strikes:416 · stepPerennial:424
+PLANTS:24 · BOSS_ATTACKS:41 · dist:43 · toward:44 · ahead:46 · fanPages:48 · inLine:54 · fits:60 · clearOfEntrances:63 · enter:65 · tick:69 · done:70 · walk:74 · newSnapdragon:90 · placeSnapdragon:96 · stepSnapdragon:109 · newPuff:133 · popPuff:139 · stepPuff:148 · addCloud:173 · newSneeze:178 · stepClouds:181 · scatterAngle:202 · newHog:206 · rollMove:210 · stepHog:230 · newMantis:267 · placeMantis:273 · stepMantis:282 · makeRoots:314 · newPerennial:330 · HURTABLE:337 · perennialTargets:339 · hurtPerennial:345 · hurtRoot:357 · finish:371 · newPlace:378 · bloom:388 · gapFor:404 · aim:415 · strikes:431 · stepPerennial:439
 
 ## src/courier-art.js
 
@@ -576,7 +576,7 @@ lead:16 · s:17 · pool:20 · flights:25 · clearLooks:29 · syncLook:32 · is:4
 - **Enemies and bosses: SHHH, flow field, updateEnemies, the boss and Harbourmaster AI, hazards** (1367–1424): nextToShelf:1371 · doShhh:1379 · bossImmune:1417
 - **Damage and death: damageEnemy, killEnemy, Edition death effects, hurting the player** (1425–1608): damageEnemy:1428 · killEnemy:1478 · editionDeath:1529 · updateTethers:1545 · updatePuddles:1554 · updateStamps:1555 · buzz:1568 · hurtPlayer:1573
 - **Books in flight, orbiters, cats, hazards, rings, pickups, particles** (1609–1811): critChance:1613 · lastChapterMult:1614 · shelfBurstAt:1624 · updateBooks:1638 · updateHazards:1732 · updateRings:1758 · updatePickups:1772 · updateParticles:1790
-- **Main loop (fixed 120 Hz simulation, render every animation frame)** (1812–1960): frame:1817 · drawVersionLabels:1847 · checkForUpdate:1868 · applyUpdate:1888
+- **Main loop (fixed 120 Hz simulation, render every animation frame)** (1812–1961): frame:1817 · drawVersionLabels:1847 · checkForUpdate:1868 · applyUpdate:1888
 
 ## src/mechanic-duel.js
 
@@ -608,7 +608,7 @@ buildTideLayers:11 · drawTide:28
 
 ## src/mechanic-vines.js
 
-roomSeed:25 · env2:26 · artEnv:27 · solid:30 · plantEnv:32 · lieEnv:36 · KIND:38 · rules:46 · stepPlant:60 · popCloud:93 · placeAmbushers:101 · stepPlants:111 · drawCorpses:121 · rebuild:130 · handle:133 · vineEnv:142 · cutting:150 · swing:165 · stepVines:174 · headStart:188 · newRoom:193 · drawFloor:201 · drawOver:207 · drawLit:208 · drawAbove:213 · paintFloor:215 · vineRoom:255
+roomSeed:26 · env2:27 · artEnv:28 · solid:31 · plantEnv:33 · lieEnv:37 · KIND:39 · rules:47 · stepPlant:61 · popCloud:98 · placeAmbushers:106 · stepPlants:116 · drawCorpses:126 · rebuild:135 · handle:138 · vineEnv:147 · cutting:155 · swing:170 · stepVines:179 · headStart:193 · newRoom:198 · drawFloor:206 · drawOver:212 · drawLit:213 · drawAbove:218 · paintFloor:220 · vineRoom:260
 
 ## src/mechanics.js
 

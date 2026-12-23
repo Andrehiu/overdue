@@ -24,10 +24,10 @@ import { Rng, clamp, angleDiff, TAU } from './util.js';
 export const PLANTS = {
   hitShare: 0.8,               // share of the player's radius that must be inside an attack
   safe: 220, doorClear: 130,   // no ambush placed or creeping closer than this to the room's start / a door
-  snapdragon: { r: 15, reach: 110, width: 26, warn: 0.7, bite: 0.2, stuck: 1.6, recover: 0.45, closed: 0.35, guardNear: 40, guardFar: 95 },
+  snapdragon: { r: 15, reach: 190, width: 30, lead: 0.5, seeds: { n: 5, spread: 0.28, speed: 170 }, warn: 0.7, bite: 0.2, stuck: 1.2, recover: 0.45, closed: 0.35, guardNear: 40, guardFar: 95 },
   puff: { r: 12, speed: 34, wobble: 1.1, warn: 0.4, spread: 0.45, cloudR: 55, cloud: 2.5, maxClouds: 4, sneeze: 2, immune: 2, scatter: 0.6 },
-  hog: { r: 15, walk: 55, roll: 280, trigger: 260, curl: 0.7, maxRoll: 2.4, maxBounces: 0, dizzy: 1.8, cooldown: 1.1, curled: 0.5, rolling: 0.35, knock: 320 },
-  mantis: { r: 14, reach: 80, width: 30, trigger: 72, creep: 28, lie: 0.7, unfold: 0.65, strike: 0.2, fold: 0.7, flat: 0.5, twitchEvery: 2.4, twitch: 0.45 },
+  hog: { r: 15, quills: { n: 8, speed: 150 }, walk: 55, roll: 280, trigger: 260, curl: 0.7, maxRoll: 2.4, maxBounces: 0, dizzy: 1.8, cooldown: 1.1, curled: 0.5, rolling: 0.35, knock: 320 },
+  mantis: { r: 14, reach: 230, width: 32, lead: 0.5, seeds: { n: 5, spread: 0.22, speed: 190 }, trigger: 210, creep: 70, lie: 0.7, unfold: 0.65, strike: 0.2, fold: 0.7, flat: 0.5, twitchEvery: 2.4, twitch: 0.45 },
   boss: {
     r: 34, lives: 3, react: 0.4, bloom: 1.2, idle: 1.4, rest: 1, wither: 1.2, regrow: 6, lastRegrow: 9,
     roots: 4, rootDist: 120, rootR: 14, rootHp: 0.04, weaken: 0.08,       // rootHp: share of base HP; weaken: next life's HP lost per cut root
@@ -42,6 +42,13 @@ export const BOSS_ATTACKS = ['lash', 'seeds', 'thorns'];   // one per life, in t
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const toward = (a, b) => Math.atan2(b.y - a.y, b.x - a.x);
+/** The aim of an attack: where the player is going (`lead` seconds on), not where they stand. */
+const ahead = (a, p, lead) => Math.atan2(p.y + (p.vy || 0) * lead - a.y, p.x + (p.vx || 0) * lead - a.x);
+/** A small fan of pages thrown down the lane an attack has just shown. */
+const fanPages = (m, by, s) => ({ type: 'pages', by, list: Array.from({ length: s.n }, (_, i) => {
+  const a = m.angle + (i - (s.n - 1) / 2) * s.spread;
+  return { x: m.x, y: m.y, vx: Math.cos(a) * s.speed, vy: Math.sin(a) * s.speed };
+}) });
 
 /** Is the player inside a straight attack from (x, y) along `angle`? */
 export function inLine(x, y, angle, len, width, p, share = PLANTS.hitShare) {
@@ -104,7 +111,7 @@ export function stepSnapdragon(m, dt, env) {
   tick(m, dt);
   if (m.state === 'idle') {
     if (dist(m, p) <= m.reach) {
-      m.angle = toward(m, p);   // the aim locks here
+      m.angle = ahead(m, p, c.lead);   // the aim locks here
       enter(m, 'warn', c.warn, ev);
       ev.push({ type: 'warn', x: m.x, y: m.y, angle: m.angle, len: m.reach, width: m.width, time: c.warn });
     }
@@ -112,6 +119,7 @@ export function stepSnapdragon(m, dt, env) {
     if (m.state === 'warn') {
       enter(m, 'bite', c.bite, ev);
       if (inLine(m.x, m.y, m.angle, m.reach, m.width, p)) ev.push({ type: 'hit', target: 'player', by: 'snapdragon' });
+      ev.push(fanPages(m, 'snapdragon', c.seeds));
     } else if (m.state === 'bite') enter(m, 'stuck', c.stuck, ev);
     else if (m.state === 'stuck') enter(m, 'recover', c.recover, ev);
     else enter(m, 'idle', 0, ev);
@@ -238,7 +246,13 @@ export function stepHog(m, dt, env) {
       }
       break;
     case 'roll':
-      if (!rollMove(m, dt, env, ev) || done(m)) enter(m, 'dizzy', c.dizzy, ev);
+      if (!rollMove(m, dt, env, ev) || done(m)) {   // where it stops it shakes its quills loose: a ring with room between
+        enter(m, 'dizzy', c.dizzy, ev);
+        ev.push({ type: 'pages', by: 'hog', list: Array.from({ length: c.quills.n }, (_, i) => {
+          const a = m.angle + ((i + 0.5) * TAU) / c.quills.n;
+          return { x: m.x, y: m.y, vx: Math.cos(a) * c.quills.speed, vy: Math.sin(a) * c.quills.speed };
+        }) });
+      }
       break;
     case 'dizzy':
       if (done(m)) { enter(m, 'walk', 0, ev); m.cooldown = c.cooldown; }
@@ -274,7 +288,7 @@ export function stepMantis(m, dt, env) {
     const x = m.phase % c.twitchEvery;
     if (x < c.twitch) m.twitch = x / c.twitch;
     if (m.t >= c.lie && dist(m, p) <= c.trigger) {
-      m.angle = toward(m, p);
+      m.angle = ahead(m, p, c.lead);
       enter(m, 'unfold', c.unfold, ev);
       ev.push({ type: 'warn', x: m.x, y: m.y, angle: m.angle, len: m.reach, width: m.width, time: c.unfold });
     } else if (dist(m, p) > c.trigger) {   // it slides closer, as a page does in a draught, but never into the start or a doorway
@@ -286,6 +300,7 @@ export function stepMantis(m, dt, env) {
     if (m.state === 'unfold') {
       enter(m, 'strike', c.strike, ev);
       if (inLine(m.x, m.y, m.angle, m.reach, m.width, p)) ev.push({ type: 'hit', target: 'player', by: 'mantis' });
+      ev.push(fanPages(m, 'mantis', c.seeds));
     } else if (m.state === 'strike') enter(m, 'fold', c.fold, ev);
     else enter(m, 'flat', 0, ev);
   }

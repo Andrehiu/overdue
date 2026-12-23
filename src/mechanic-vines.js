@@ -16,6 +16,7 @@ import { resetFlow, seek, collideWorld } from './nav.js';
 import { toast } from './screens.js';
 import { floatText, burst } from './effects.js';
 import { sim } from './sim.js';
+import { shootHazard, setHazPat } from './hazards.js';
 import { hurtable, rootKilled } from './boss-perennial.js';
 
 export const VINE_TIP = 'Your books cut the vines. Loud makes them grow.';
@@ -68,6 +69,10 @@ function stepPlant(e, dt, m) {
   for (const v of events) {
     if (v.type === 'hit') sim.hurtPlayer(w.x, w.y, v.by, !!e.elite);
     else if (v.type === 'warn') sound.play('spawn');
+    else if (v.type === 'pages') {
+      setHazPat(`page:${v.by}`); sound.play('shoot');
+      for (const p of v.list) shootHazard(p.x, p.y, Math.atan2(p.vy, p.vx), Math.hypot(p.vx, p.vy) / (game.diff?.hazardSpeed || 1));
+    }
     else if (v.type === 'pop') { popCloud(v); e.dead = true; }
     else if (v.type === 'crush') handle(crush(R.v, v.x, v.y, v.r), w.angle);
     else if (v.type === 'knock') { const o = enemies[v.id]; if (o) { o.vx += v.dx * v.force; o.vy += v.dy * v.force; } }
