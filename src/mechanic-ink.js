@@ -282,7 +282,7 @@ function stepRoom(dt) {
 function newRoom() {
   const boss = game.diff?.kind === 'boss' && wingDef().boss === 'ghostwriter';
   if (boss) openStage(arena, ghostKeepOut(W, H), COLS, CELL);
-  return { boss, live: false, ink: null, shelf: Uint8Array.from(arena.walk || arena.solid),
+  return { boss, live: false, ink: null, extra: wingDef().ink?.extra ?? 1, shelf: Uint8Array.from(arena.walk || arena.solid),
     rng: new Rng(hashString(`ink:${game.seed}:${game.wingN}:${game.wave}`)), seq: 1, born: [], corpses: [], threw: null, ending: null, sheet: null, floor: {}, holeMask: new Uint8Array(COLS * ROWS), holeRects: [], solidRects: [], walls: [] };
 }
 
@@ -335,7 +335,12 @@ function drawLit(ctx) { if (R?.live) { ART.drawFloorTell(ctx, R.sheet, fitFloor(
 addMechanic('ink', {
   roomStart() { R = newRoom(); },
   placed,
-  step(dt) { if (R) stepRoom(dt); },
+  // `extra` scales the room's noise reinforcements (chapter 1 calls fewer); set here, after the room's noise has started
+  step(dt) {
+    if (!R) return;
+    if (R.extra !== 1) { game.noise.extra *= R.extra; R.extra = 1; }
+    stepRoom(dt);
+  },
   noise,
   playerWalls,
   hit,

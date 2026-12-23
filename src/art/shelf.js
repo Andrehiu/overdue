@@ -393,7 +393,7 @@ export function shelfHits(L, model) {
   const say = { done: 'finished', open: 'open', locked: 'locked', soon: 'coming later' };
   return [{ id: 'back', label: 'Title', ...L.back }, ...model.books.map((b, i) => ({ id: `b${i}`, label: `${b.state === 'soon' ? 'A later book' : bookOf(b.id).name}, ${say[b.state]}${b.state === 'open' ? `, ${b.done} of ${b.total} chapters` : ''}`, ...L.spines[i] })), { id: 'go', label: contLabel(model.cont), ...L.go }];
 }
-const contLabel = (c) => (c ? `Continue: ${c.chapter ? `chapter ${c.chapter}, ` : ''}${c.name}` : 'Start a new shift');
+const contLabel = (c) => (c?.again ? `Play again: ${c.again}` : c ? `Continue: ${c.chapter ? `chapter ${c.chapter}, ` : ''}${c.name}` : 'Start a new shift');
 const drawHeader = (g, L, back, fines) => {
   button(g, L.back, back, '#6b4636', CREAM, 17);
   txt(g, String(fines ?? 0), L.fines.x, L.fines.y + 7, 20, GOLD, { a: 'right', w: 800, ol: 4 });
