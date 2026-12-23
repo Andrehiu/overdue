@@ -4,5 +4,6 @@ import bail from './sunken.js';
 import candles from './horror.js';
 import train from './western.js';
 import heart from './conservatory.js';
+import clock from './clockwork.js';
 
-export const SPECIALS = [closing, bail, candles, train, heart];
+export const SPECIALS = [closing, bail, candles, train, heart, clock];
