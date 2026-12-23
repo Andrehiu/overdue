@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T15:09:54Z",
+ "updated": "2026-12-23T15:21:02Z",
  "headline": "2.0 is now one bigger release: new chapter bosses, one look for every menu and a room of its own for every book go in before it ships. Nothing new is live for players.",
  "stages": [
   {
@@ -177,15 +177,15 @@
    "id": "w30",
    "order": 1,
    "task": "Each book's own monsters, smaller bursts: books 1 to 4",
-   "latest": "Finding out why own monsters hardly hurt",
-   "note": "Until 23:30"
+   "latest": "Horror and Western on target; fixing rabbits that get stuck",
+   "note": "Until 23:55"
   },
   {
    "id": "w31",
    "order": 2,
    "task": "Each book's own monsters, smaller bursts: books 5 to 7",
-   "latest": "Own monsters now dangerous in Clockwork and Unwritten; still too easy overall",
-   "note": "Until 23:30"
+   "latest": "8 of 15 chapters on target; one last round for the rest",
+   "note": "Until 00:40"
   },
   {
    "id": "w33",
@@ -282,6 +282,11 @@
  ],
  "log": [
   {
+   "id": "l46",
+   "at": "2026-12-23T15:21:02Z",
+   "text": "Balance: 18 of 25 chapters in books 3 to 7 are on target; one last round for the other seven"
+  },
+  {
    "id": "l45",
    "at": "2026-12-23T15:09:54Z",
    "text": "Launch preparation merged: version 2.0.0, old saves survive, opens offline, game controllers work in every menu"
@@ -375,11 +380,6 @@
    "id": "l27",
    "at": "2026-12-23T08:22:09Z",
    "text": "All seven new chapter bosses are drawn"
-  },
-  {
-   "id": "l26",
-   "at": "2026-12-23T08:09:13Z",
-   "text": "All seven new chapter bosses fight; their art is still being drawn"
   }
  ]
 }
