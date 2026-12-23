@@ -285,7 +285,7 @@ export const firstClearBonus = (wing) => 30 + 10 * wing;
 // Perk families are unequal against one big target, so bosses and rogue authors take more from a weak family's OWN damage.
 // STORY ONLY (endless scores stay comparable). One row per boss: extra damage per perk level held. bounce: books that bounced or
 // homed, and shelf bursts; status: ink, zap, pop; pet: orbiting books and the cat; multi: every book. SHHH!, duels and the rest never
-// get it. `cap` is the most one source can be multiplied; each Multi-shot level takes a sixth of the others' extra away.
+// get it. FAMILY_CAP is the most one source can be multiplied; two Multi-shot levels take the others' extra away entirely.
 // Measured with scripts/build-families.mjs.
 export const FAMILY_PERKS = {
   multi: ['trilogy', 'plottwist', 'footnotes'], bounce: ['bookmark', 'dewey', 'spinebreaker'],
@@ -298,10 +298,10 @@ export const BOSS_FAMILY = {
   harbourmaster: { bounce: 0.65, status: 0.4 },
   inkmaw:        { bounce: 0.6, status: 0.4 },
   mort:          {},                              // The Quiet One already evens the families out
-  pen:           { bounce: 0.4, status: 0.2 },
+  pen:           { bounce: 0.55, status: 0.2 },
   perennial:     { bounce: 0.75, status: 0.4, multi: 0.15 },   // the one boss Multi-shot is slowest against
-  grandfather:   { bounce: 0.6, status: 0.4 },
-  ghostwriter:   { bounce: 0.6, status: 0.4, pet: 0.1 },
+  grandfather:   { bounce: 0.65, status: 0.4 },
+  ghostwriter:   { bounce: 0.65, status: 0.4, pet: 0.1 },
 };
 const SOURCE_FAMILY = { burst: 'bounce', ink: 'status', zap: 'status', pop: 'status', orbit: 'pet', cat: 'pet' };
 /** `trick`: a thrown book that bounced, or one that homes. */
@@ -309,6 +309,6 @@ export function bossFamilyMult(boss, owned, src, trick = false) {
   const row = BOSS_FAMILY[String(boss).split('-')[0]] || {};
   const levels = (f) => FAMILY_PERKS[f].reduce((a, id) => a + (owned[id] || 0), 0);
   const book = src === 'throw' || src === 'crit', fam = book ? (trick ? 'bounce' : null) : SOURCE_FAMILY[src];
-  const extra = fam ? (row[fam] || 0) * levels(fam) * Math.max(0, 1 - levels('multi') / 6) : 0;
+  const extra = fam ? (row[fam] || 0) * levels(fam) * Math.max(0, 1 - levels('multi') / 2) : 0;
   return Math.min(FAMILY_CAP, 1 + extra + (book ? (row.multi || 0) * levels('multi') : 0));
 }

@@ -25,6 +25,6 @@ test('a family gains only on its own sources: Bookmarks do nothing for the cat, 
 test('Multi-shot is untouched except against the Perennial, and its picks fade the others out', () => {
   const multi = { trilogy: 3, plottwist: 3, footnotes: 2 };
   for (const boss of Object.keys(BOSS_FAMILY)) if (boss !== 'perennial') assert.equal(bossFamilyMult(boss, multi, 'throw', true), 1);
-  assert.equal(bossFamilyMult('editor', { bookmark: 3, trilogy: 3, footnotes: 3 }, 'throw', true), 1);
+  assert.equal(bossFamilyMult('editor', { bookmark: 3, trilogy: 2 }, 'throw', true), 1);
   assert.equal(bossFamilyMult('author-horror', { bookmark: 3 }, 'throw', true), bossFamilyMult('author', { bookmark: 3 }, 'throw', true));
 });
