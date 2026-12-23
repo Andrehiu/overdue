@@ -1,0 +1,40 @@
+# Launch of v2.0.0
+
+Nothing goes to `main` before the owner writes "ship" in the planner session. "Get ready for launch" (23 Dec 2026) means: prepare everything, then ask once.
+
+## Before the question
+| # | Step | Done when |
+|---|---|---|
+| 1 | Balance books 3-4 (mix A) and 5-7 (mix B) merged | 120-game round per chapter; own monsters + floor at least 20% of hearts, elites under 50%, no chapter easier than the one before |
+| 2 | Glow drawing change merged (authors-rules-1) | replay same, QA green. No more speed work: the rest is light upscaling, which a phone's graphics chip does |
+| 3 | Release prep merged (menus-style) | notice on for everyone, version 2.0.0, README, update from v1.31.0 keeps every save, opens offline |
+| 4 | New room layouts switched on | list in books-status.md; balance of those chapters checked again |
+| 5 | Last balance round on everything together | 35 chapters, one table in docs/balance/ |
+| 6 | Two fresh critics | goal 8.5; must-fix findings fixed |
+| 7 | Full QA locally and in CI on the exact release commit | 0 failed |
+| 8 | Preview updated, phone list sent | at most 15 checks |
+
+## After "ship"
+1. Check that `origin/main` is an ancestor of the release commit (it wasn't on 23 Dec: one docs commit, merged since).
+2. `git push origin <commit>:main` (fast-forward only).
+3. Wait for "Deploy to GitHub Pages" to be green for that commit; if it fails on artifact metadata, start a fresh run, never "re-run failed jobs".
+4. Open the live page: version 2.0.0 and the commit, a run starts, an old save survives, no page errors. Only then say "live".
+5. Going back means a fixed 2.0.1, never v1.31: older versions don't know the new saves.
+6. Merge into next-210, set its version, archive finished sessions after the owner's OK.
+
+## Phone list (owner, 25 minutes, live or preview)
+1. Two heaviest rooms: Sunken Stacks chapters 3 and 5, both bosses. Does it stutter?
+2. Western chapter 1: the duel. Is DRAW readable and quick enough, and does the room clear feel good?
+3. Horror chapter 2: can you find The Quiet One in about a second?
+4. Conservatory chapter 3: do vines and plants feel fair when they hit you?
+5. Clockwork chapter 4: can you still ride the gears when the room is loud?
+6. Unwritten chapter 3: can you tell a hole from dark floor?
+7. The final boss, and "I WROTE THEM ALL": enough time to read it?
+8. A packed boss room: do you ever lose yourself?
+9. A crab or button behind your right thumb?
+10. Switch apps in a boss fight, and turn the phone in a fight: does it pause and come back?
+11. Update the installed app: are fines, Renovations and unlocks still there, and does the 2.0 notice show once?
+12. Airplane mode: does the installed app open?
+13. Archivist with 5 hearts: too easy?
+14. Title: any quiet touch that annoys you?
+15. Four or more books in one sitting: does it slow down or get hot?
