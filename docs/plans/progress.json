@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T06:43:20Z",
+ "updated": "2026-12-23T06:56:11Z",
  "headline": "Three outside critics gave 6, 6.5 and 6.5 out of 10. We are fixing what they agree on before release. Nothing new is live for players.",
  "stages": [
   {
@@ -198,8 +198,8 @@
    "id": "w33",
    "order": 4,
    "task": "Options: title screen, monsters in the dark, the ending",
-   "latest": "Started 14:42",
-   "note": "Page due about 15:30"
+   "latest": "Options ready, waiting for your pick",
+   "note": ""
   }
  ],
  "next": [
@@ -217,6 +217,13 @@
   }
  ],
  "asks": [
+  {
+   "id": "a9",
+   "order": 0,
+   "title": "Pick the title screen, the monsters in the dark, and the ending",
+   "link": "https://claude.ai/artifact/UvtkM7zndXrSL9hUx45BJN",
+   "detail": "Two letters and yes or no. Our picks: A, B, yes."
+  },
   {
    "id": "a3",
    "order": 1,
