@@ -22,14 +22,14 @@ export function hintFor(lostWing) {
   if (!w || !isLost(lostWing)) return '';
   const name = WINGS[w - 1].name.replace(/^The /, 'the ');
   const where = `chapter ${chapterOf(+w)} (${name}) of ${bookOf(+w).name}`;
-  return PAGES[w].when === 'loud' ? `Get loud to Riot in ${where}.` : `Stay quiet for ${QUIET_S} s in ${where}.`;
+  return PAGES[w].when === 'loud' ? `Skip SHHH! and get loud to Riot in ${where}.` : `Stay quiet for ${QUIET_S} s in ${where}.`;
 }
 
 /** The same hint as two short sentences, for the narrow page of the open book; null for a wing that hides none. */
 export function hintLines(lostWing) {
   const w = Object.keys(PAGES).find((k) => PAGES[k].lost === lostWing);
   if (!w) return null;
-  return [`Hidden in chapter ${chapterOf(+w)}.`, PAGES[w].when === 'loud' ? 'Get loud to Riot there.' : `Stay quiet for ${QUIET_S} s there.`];
+  return [`Hidden in chapter ${chapterOf(+w)}.`, PAGES[w].when === 'loud' ? 'Skip SHHH!, get to Riot there.' : `Stay quiet for ${QUIET_S} s there.`];
 }
 
 /** The hunt for this room, or null: story rooms of a hiding chapter from room 2, never the boss room, never once it is owned. */

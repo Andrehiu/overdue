@@ -15,10 +15,12 @@ export const chapterLabel = (wing) => { const n = chapterOf(wing); return n ? `C
 /** "The Night Shift · Chapter 2" */
 export const placeName = (wing) => { const b = bookOf(wing); return b ? `${b.name} · ${chapterLabel(wing)}` : chapterLabel(wing); };
 
-/** The wing the one-tap Continue starts, as the shelf's button and the title say it. */
+/** The wing the one-tap Continue starts, as the shelf's button and the title say it. `again` (the first book's name) is set when
+ *  there is nothing left to continue: all 35 chapters done and no lost chapter waiting. Both buttons then open that book. */
 export function contInfo(progress) {
   const wing = continueChapter(progress);
-  return { wing, chapter: chapterOf(wing), name: WINGS[wing - 1].name, book: bookOf(wing).name };
+  const again = BOOKS.every((b) => isBookFinished(progress, b.id)) && cleared(progress).includes(wing);
+  return { wing, chapter: chapterOf(wing), name: WINGS[wing - 1].name, book: bookOf(wing).name, ...(again ? { again: BOOKS[0].name } : {}) };
 }
 
 export function spineState(progress, book, tester = false) {
@@ -32,7 +34,7 @@ export function shelfModel(progress, { tester = false, msg = '', sel = null } = 
   const all = BOOKS.every((b) => isBookFinished(progress, b.id));
   return {
     fines: progress.fines, msg: msg || (all ? 'All seven books finished' : ''), sel,
-    cont: { chapter: c.chapter, name: c.name, ...(all && cleared(progress).includes(c.wing) ? { again: BOOKS[0].name } : {}) },
+    cont: { chapter: c.chapter, name: c.name, ...(c.again ? { again: c.again } : {}) },
     books: BOOKS.map((b) => ({ id: b.id, state: spineState(progress, b, tester), done: b.main.filter((w) => cleared(progress).includes(w)).length, total: b.main.length })),
   };
 }

@@ -5,6 +5,28 @@ import { join } from 'node:path';
 const PERKS = ['leakypen', 'static', 'footnotes', 'bookmark', 'spinebreaker', 'plottwist', 'dewey', 'trilogy', 'audiobook', 'popup', 'librarycat', 'lastchapter'];
 const LOOP = 2000;   // ms: one loop of a card picture (src/card-loops.js)
 
+/** The 3/3 moment on a freshly opened ?debug=1 page. `held` = game time that ran while the room was held, watched in the page frame by
+ *  frame (a clock read from outside drifts: a slow screenshot outlasts the whole moment). null = the room was never held. */
+export async function threeThree(page, tap, shot) {
+  await page.evaluate(() => {
+    const o = window.__overdue; o.startRun('story', 1); for (let i = 0; i < 3; i++) o.grant('leakypen'); o.startWave(2); o.god();
+    const t0 = o.game.time, was = o.holding;
+    window.__hold = new Promise((done) => { const look = () => { if (o.holding) requestAnimationFrame(look); else done({ end: o.game.time, held: was ? o.game.time - t0 : null }); }; look(); });
+  });
+  const t = () => page.evaluate(() => window.__overdue.game.time);
+  await page.waitForTimeout(500);   // wait-ok: the moment runs on the real clock
+  if (!tap) {
+    await page.screenshot({ path: shot });
+    const { end, held } = await page.evaluate(() => window.__hold);
+    await page.waitForFunction((end) => window.__overdue.game.time > end + 0.45, end, { timeout: 20000 }).catch(() => {});   // not moving: `later` says so
+    return { held, later: (await t()) - end };
+  }
+  await page.touchscreen.tap(200, 150);
+  const t1 = await t();
+  await page.waitForTimeout(600);   // wait-ok
+  return { then: (await t()) - t1 };
+}
+
 export async function captureMoments(browser, device, url, dir, name) {
   await mkdir(dir, { recursive: true });
   const ctx = await browser.newContext(device), page = await ctx.newPage(), errors = [];
@@ -53,37 +75,29 @@ export async function captureMoments(browser, device, url, dir, name) {
     await page.evaluate(() => { const o = window.__overdue; o.startRun('story', 1); });
     const seen = new Map();
     out.overflow = [];
+    // fixed hands, not dealt ones: the 36 perk-and-level cards, three at a time in PERKS order, so a result repeats
     for (const level of [1, 2, 3]) {
-      for (let n = 0; n < 40 && [...seen.keys()].filter((k) => k.endsWith(`@${level}`)).length < PERKS.length; n++) {
-        await page.evaluate(({ level, all }) => { const o = window.__overdue; for (const id of all) o.game.owned[id] = level - 1; o.showUpgrades(); }, { level, all: PERKS });
-        await page.waitForTimeout(80);   // wait-ok: the loops run on the real clock
+      for (let i = 0; i < PERKS.length; i += 3) {
+        await page.evaluate(({ level, all, ids }) => { const o = window.__overdue; for (const id of all) o.game.owned[id] = level - 1; o.showUpgrades(); o.showCards(ids); }, { level, all: PERKS, ids: PERKS.slice(i, i + 3) });
+        // wait for the drawn state, however slow the machine: fonts in, the deal over, every card's window placed, and one more frame
+        await page.evaluate(() => document.fonts.ready);
+        await page.waitForFunction(() => document.getAnimations().every((a) => a.animationName !== 'deal' || a.playState === 'finished') && [...document.querySelectorAll('#cards .card')].every((c) => c.querySelector('canvas')?.dataset.at));
+        await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
         const hand = await page.evaluate(() => {
           const up = document.querySelector('#upgrade'), fits = [...up.querySelectorAll('.card, .banish, #buildStrip')].every((e) => { const b = e.getBoundingClientRect(); return !b.height || (b.top >= 0 && b.bottom <= innerHeight + 0.5); });
           return { fits: fits && up.scrollHeight <= up.clientHeight, cards: [...up.querySelectorAll('#cards .card')].map((c) => ({ perk: c.dataset.perk, wide: !!c.querySelector('canvas')?.dataset.wide })) };
         });
         if (!hand.fits) out.overflow.push(hand.cards.map((c) => c.perk).join(' '));
-        for (const c of hand.cards) if (PERKS.includes(c.perk) && !seen.has(`${c.perk}@${level}`)) seen.set(`${c.perk}@${level}`, c.wide);
+        for (const c of hand.cards) seen.set(`${c.perk}@${level}`, c.wide);
       }
       await page.waitForTimeout(700);   // wait-ok
       await page.screenshot({ path: join(dir, `${name}-level-${level}.png`) });
     }
-    out.wide = { wide: [...seen.values()].filter(Boolean).length, of: seen.size };
+    out.wide = { of: seen.size, narrow: [...seen].filter(([, wide]) => !wide).map(([card]) => card) };
     out.still = await cards(false);
 
     // 3/3: the room holds before anything moves, then goes on; a tap skips it
-    const moment = async (tap) => {
-      await open(true);
-      await page.evaluate(() => { const o = window.__overdue; o.startRun('story', 1); for (let i = 0; i < 3; i++) o.grant('leakypen'); o.startWave(2); o.god(); });
-      const t = () => page.evaluate(() => window.__overdue.game.time);
-      const t0 = await t();
-      await page.waitForTimeout(500);   // wait-ok: the moment runs on the real clock
-      if (!tap) await page.screenshot({ path: join(dir, `${name}-moment.png`) }); else await page.touchscreen.tap(200, 150);
-      const t1 = await t();
-      await page.waitForTimeout(600);   // wait-ok
-      const t2 = await t();
-      await page.waitForTimeout(1200);   // wait-ok
-      return { held: t1 - t0, then: t2 - t1, later: (await t()) - t2 };
-    };
+    const moment = async (tap) => { await open(true); return threeThree(page, tap, join(dir, `${name}-moment.png`)); };
     out.moment = await moment(false);
     out.skip = await moment(true);
 

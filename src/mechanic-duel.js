@@ -332,6 +332,7 @@ function drawShot(ctx, s) {
 /** Screen space, over the HUD: the dark edges, the bell, the hand, DRAW and the result. */
 function drawHud(ctx) {
   const d = R.duel, v = view(d), env = artEnv(), call = d.cfg.caller === 'player' && !d.boss && (R.press || canCall(d, duelEnv()));
+  btnShhh.classList.toggle('tolling', v.state === 'toll');   // the button under "BANK NOW" keeps a readable label (game.css)
   if (v.state === 'idle' && !call && !R.res) return;
   const s = screen(), k = canvas.width / s.W;
   ctx.save(); ctx.setTransform(k, 0, 0, k, 0, 0);
@@ -424,15 +425,15 @@ function newRoom() {
 addMechanic('duel', {
   roomStart(n) {
     R = newRoom();
-    btnShhh.style.opacity = '';
+    btnShhh.style.opacity = ''; btnShhh.classList.remove('tolling');
     const chapter = chapterOf(game.wingN) || 1, key = `${game.seed}:${game.wingN}`;
     if (run?.key !== key || n === 1) run = { key, duel: createDuel(game.seed, chapter) };
     R.duel = startRoom(run.duel, { boss: game.diff?.kind === 'boss' });
     if (run.duel.cfg.caller === 'player' && !tipSeen('duel-call')) { markTip('duel-call'); const room = R; setTimeout(() => { if (R === room && game.state === 'playing') toast('Make it Rowdy, then hold SHHH! to call a duel.', 4200, true); }, 2600); }
   },
   step(dt) { if (R) { stepRoom(dt); stepDuel(dt); } },
-  leave() { btnShhh.style.opacity = ''; R = null; },
-  roomEnd() { if (!R) return; handle(cancel(R.duel)); if (R.gun) leave(); payCoins(); btnShhh.style.opacity = ''; },
+  leave() { btnShhh.style.opacity = ''; btnShhh.classList.remove('tolling'); R = null; },
+  roomEnd() { if (!R) return; handle(cancel(R.duel)); if (R.gun) leave(); payCoins(); btnShhh.style.opacity = ''; btnShhh.classList.remove('tolling'); },
   shhh: pressShhh,
   bigDuel: () => !!R?.duel && (fighting() || !!R.press || canCall(R.duel, duelEnv())),   // the Deputy's small duel never overlaps the room's
   throwsOn: () => !R?.holding,

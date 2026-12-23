@@ -6,7 +6,7 @@ import { $, contentRect, vh, tips, markTip, game, sound, progress, saveProgress,
 import { unlockedMenus, MENUS, newUnlocks, UNLOCK_FLAG, unlockToast, whatsNewAction, hasPlayed, whatsNewFlag, badgeFlag } from './newplayer.js';
 import { BUILD } from './version.js';
 import { NEW_IN_1_15, NEW_IN_1_27, pips, byId, normalizeTips } from './upgrades.js';
-import { bagUnlocked, RENOVATIONS, level, nextCost, renoText, canBuy, buy, strapCost, slots, buyStrap, buyKit, normalizeProgress, recordRun, unlockEverything, PROGRESS_KEY } from './meta.js';
+import { bagUnlocked, RENOVATIONS, level, nextCost, renoText, canBuy, buy, strapCost, slots, buyStrap, buyKit, normalizeProgress, resetProgress, recordRun, unlockEverything, PROGRESS_KEY } from './meta.js';
 import { KITS, kitById } from './kits.js';
 import { roomsIn, WINGS } from './story.js';
 import { bookOf, chapterOf } from './books.js';
@@ -41,7 +41,8 @@ function renderPauseWhere() {
 function renderStoryButtons() {
   const played = hasPlayed(hooks.playerSaves()), c = contInfo(progress);
   $('#btnContinue').hidden = !played;
-  $('#btnContinue .cap').textContent = c.chapter ? `${c.book} · chapter ${c.chapter}` : `Lost chapter: ${c.name}`;
+  $('#btnContinue').firstChild.textContent = c.again ? '▶ Play again' : '▶ Continue';
+  $('#btnContinue .cap').textContent = c.again || (c.chapter ? `${c.book} · chapter ${c.chapter}` : `Lost chapter: ${c.name}`);
   $('#btnStory').classList.toggle('primary', !played);
   $('#btnStory').firstChild.textContent = played ? '📚 Bookshelf' : '▶ Story';
 }
@@ -262,6 +263,7 @@ export function toast(msg, ms = 1600, low = false) {
   const el = $('#toast');
   if (game.state === 'gameover') return; // v1.12.1: toasts never sit on the end-screen headings
   el.textContent = msg; el.hidden = false; el.classList.toggle('low', low);
+  el.classList.toggle('foot', game.state === 'upgrade' || game.state === 'doors');   // card screens: under the cards, never on the title
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => (el.hidden = true), ms);
 }
@@ -421,7 +423,7 @@ export function initScreens() {
       return;
     }
     resetArmedUntil = 0;
-    setProgress(normalizeProgress(null)); saveProgress();
+    setProgress(resetProgress(progress)); saveProgress();
     btnReset.textContent = 'Reset progress'; btnReset.classList.remove('armed');
     renderFineBadges(); sound.play('click'); toast('Progress reset: 0 fines, wing 1, no Renovations');
   });
@@ -441,7 +443,7 @@ export function initScreens() {
     else if (act === 'again') hooks.startRun(game.mode, game.wingN);
     else if (act === 'guideskip') { if (game.guide && game.state === 'playing') hooks.endGuide(true); }
     else if (act === 'story') openStory();
-    else if (act === 'continue') hooks.startRun('story', contInfo(progress).wing);
+    else if (act === 'continue') { const c = contInfo(progress); if (c.again) openStory({ book: 'nightshift', animate: true }); else hooks.startRun('story', c.wing); }
     else if (act === 'nextwing') {
       if (!nextWing) return;
       if (opensNextBook(nextWing)) { game.state = 'title'; hooks.clearWorld(); setPlayer(makePlayer()); openStory({ book: bookOf(nextWing).id, wing: nextWing, animate: true }); }

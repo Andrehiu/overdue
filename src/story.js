@@ -59,40 +59,42 @@ export const roomGoal = (wing, room) => ((SURVIVE_ROOMS[wing] || []).includes(ro
 // eliteCap: a ceiling on the random-elite chance (default 0.5); wings 14-16 sit under it so late rooms aren't wall-to-wall elites (v1.17.0)
 // weights: enemy mix · unlockShift: enemy types arrive earlier · density: extra shelves per half
 // shapes: the room layouts this wing uses (see arena.js) · gapMult: < 1 means less breathing room between spawn groups · eliteBonus: extra elite chance
+/** The same easing (or sharpening) on every room of a wing. Balance part 1 uses it for elite death bursts, which the threat tests don't count. */
+const everyRoom = (e, more = {}) => Object.fromEntries(Array.from({ length: 9 }, (_, i) => [i + 1, { ...e, ...more[i + 1] }]));
 export const WINGS = [
   { act: 1, id: 'frontdesk', shapes: ['scatter', 'reading'], icon: '🛎️', name: 'Front Desk', blurb: 'Where every shift begins. Dust bunnies and overdue notices.',
     intro: "Clock in. The returns bin is growling.", taunt: "Your fines have fines now, dear.", cleared: "Front Desk quiet. The bell rings for no one.",
     weights: { golem: 0.6 }, floorHue: 25, rug: '#4a1622' },
-  { act: 1, id: 'children', editions: ['annotated'], shapes: ['pillars', 'scatter'], icon: '🧸', name: "Children's Wing", blurb: 'Small readers, big messes. Bunnies everywhere.',
+  { act: 1, id: 'children', editions: ['annotated'], roomEase: everyRoom({ deathBurst: 8 }), shapes: ['pillars', 'scatter'], icon: '🧸', name: "Children's Wing", blurb: 'Small readers, big messes. Bunnies everywhere.',
     intro: "Story time is over. The bunnies didn't hear.", taunt: "I'm drawing outside the lines. And on YOU.", cleared: "Nap time, finally. Every last bunny.",
-    weights: { bunny: 2.4, patron: 0.6 }, floorHue: 38, rug: '#1f3d5a' },
+    weights: { bunny: 2.4, patron: 5 }, chapter: { spawnMult: 1.25 }, floorHue: 38, rug: '#1f3d5a' },
   { act: 1, id: 'periodicals', editions: ['duedate'], shapes: ['aisles', 'scatter'], icon: '📰', name: 'Periodicals', blurb: 'Paper storms: swarms of overdue notices.',
     intro: "Yesterday's news wants a word. Several thousand words.", taunt: "Breaking news: you're done.", cleared: "Periodicals filed. Even the crossword is solved.",
     weights: { notice: 2.6 }, gapMult: 0.9, floorHue: 18, rug: '#2c3a1d' },
-  { act: 1, id: 'reference', editions: ['hardback'], shapes: ['reading', 'pillars'], icon: '📖', name: 'Reference Section', blurb: 'Loud patrons shout from behind the encyclopedias.',
+  { act: 1, id: 'reference', editions: ['hardback'], roomEase: everyRoom({ deathBurst: 16 }), shapes: ['reading', 'pillars'], icon: '📖', name: 'Reference Section', blurb: 'Loud patrons shout from behind the encyclopedias.',
     intro: "Loud patrons, louder opinions. Bring a SHHH.", taunt: "Ahem. As I said in footnote 4,182...", cleared: "Reference closed. Citations: needed no longer.",
-    weights: { patron: 1.7 }, unlockShift: 1, floorHue: 30, rug: '#3b1f4a' },
+    weights: { patron: 1.7, bunny: 2.4 }, unlockShift: 1, chapter: { spawnMult: 1.15 }, floorHue: 30, rug: '#3b1f4a' },
   { act: 1, id: 'stacks', editions: ['bound'], shapes: ['aisles', 'maze'], icon: '📚', name: 'The Stacks', blurb: 'Tight aisles. Bookworms burrow between the shelves.',
     intro: "Aisles so long the bookworms brought snacks.", taunt: "I've read every book in here. Twice. Through the spine.", cleared: "The Stacks stand still. Mind the worm holes.",
     weights: { worm: 2.2 }, unlockShift: 1, density: 2, floorHue: 22, rug: '#4a3216' },
   { act: 1, id: 'archive', editions: ['overdue'], shapes: ['maze', 'bridge'], icon: '🗄️', name: 'Archive', blurb: 'Late Fee Golems guard the old ledgers. Rich in fines.',
     intro: "The ledgers remember every unpaid fine. Every one.", taunt: "Your balance is overdue. Settle up.", cleared: "Archive audited. The books are balanced.",
     weights: { golem: 2.4 }, unlockShift: 3, floorHue: 210, rug: '#24324a' },
-  { act: 1, id: 'studyhall', editions: ['annotated', 'overdue'], shapes: ['pillars', 'aisles'], icon: '✏️', name: 'Study Hall', blurb: "Everyone's here, and nobody is quiet.",
+  { act: 1, id: 'studyhall', editions: ['annotated', 'overdue'], roomEase: everyRoom({ deathBurst: 14 }), shapes: ['pillars', 'aisles'], icon: '✏️', name: 'Study Hall', blurb: "Everyone's here, and nobody is quiet.",
     intro: "Finals week. Nobody is quiet. Nobody.", taunt: "Sleep is for people who returned their books.", cleared: "Study Hall silent. Pencils down.",
-    unlockShift: 3, gapMult: 0.85, floorHue: 28, rug: '#4a1f1f' },
+    unlockShift: 3, gapMult: 0.85, chapter: { spawnMult: 1.05 }, floorHue: 28, rug: '#4a1f1f' },
   { act: 1, id: 'vault', editions: ['hardback', 'duedate'], shapes: ['reading', 'maze'], icon: '💎', name: 'Rare Books Vault', blurb: 'Elite collectors who fight back. Fines galore.',
     intro: "Behind glass, first editions with teeth.", taunt: "Mint condition. Unlike you, shortly.", cleared: "The Vault is sealed. Priceless, and quiet.",
     weights: { golem: 1.1 }, unlockShift: 4, eliteBonus: 0.04, floorHue: 270, rug: '#3a2050' },
   { act: 1, id: 'maproom', editions: ['bound', 'annotated'], shapes: ['pillars'], icon: '🗺️', name: 'Map Room', blurb: 'Wide open floor and nowhere to hide from the crowd.',
     intro: "Wide open floor. Nowhere to hide. Nowhere.", taunt: "You are here. Not for long.", cleared: "Map Room charted. You are, in fact, here.",
     unlockShift: 5, density: -1, gapMult: 0.8, floorHue: 160, rug: '#173d38' },
-  { act: 1, id: 'restricted', editions: ['duedate', 'overdue'], boss: 'editor', roomEase: { 3: { budget: 0.97, deathBurst: 10, weights: { patron: 0.5 } } }, shapes: ['maze', 'bridge', 'aisles'], icon: '🔒', name: 'The Restricted Section', blurb: 'The last door. Everything that was banned is awake.',
+  { act: 1, id: 'restricted', editions: ['duedate', 'overdue'], boss: 'editor', roomEase: everyRoom({ deathBurst: 5 }, { 3: { budget: 0.97, weights: { patron: 0.5 } }, 5: { weights: { patron: 0.5 } } }), shapes: ['maze', 'bridge', 'aisles'], icon: '🔒', name: 'The Restricted Section', blurb: 'The last door. Everything that was banned is awake.',
     intro: "The last door. Everything banned is awake.", taunt: "Every story ends. Yours ends overdue.", cleared: "The library sleeps. Shift complete. SHHH.",
     unlockShift: 5, eliteBonus: 0.07, gapMult: 0.85, floorHue: 0, rug: '#3d0d14' },
   // ---- Act II: The Sunken Stacks (v1.16.0). Wings 11-20 arrive in batches; this is the first.
   // `enemyTypes` is the hook for Act II's own enemies (Ink Eel, Paper Boat: part B, see waves.js optIn): extra weights merged into `weights`.
-  { act: 2, id: 'flooded', mechanic: 'noise-tide', editions: ['damp'], shapes: ['causeway', 'islands', 'pillars'], icon: '🌊', name: 'The Flooded Stacks', blurb: 'The basement took on water. Stay on the stone.',
+  { act: 2, id: 'flooded', mechanic: 'noise-tide', editions: ['damp'], roomEase: everyRoom({ deathBurst: 17 }), shapes: ['causeway', 'islands', 'pillars'], icon: '🌊', name: 'The Flooded Stacks', blurb: 'The basement took on water. Stay on the stone.',
     intro: "Mind the water. The shelves were here first.", taunt: "Sink or swim. Mostly sink.", cleared: "The Flooded Stacks drain slowly. Squelch.",
     weights: { patron: 1.2, golem: 0.9 }, enemyTypes: { eel: 0.8, boat: 0.8 }, unlockShift: 5, eliteBonus: 0.07, budgetBoost: 1.25, gapMult: 0.85, floorHue: 196, rug: '#173a44' },
   { act: 2, id: 'cistern', editions: ['damp', 'hardback'], shapes: ['islands', 'causeway', 'reading'], icon: '🕳️', name: 'The Cistern', blurb: 'Deep water, narrow stone, and something under the surface.',
@@ -107,7 +109,7 @@ export const WINGS = [
     weights: { golem: 1.2, patron: 1 }, enemyTypes: { boat: 1.4, eel: 0.9 }, unlockShift: 6, eliteBonus: 0.14, eliteCap: 0.42, budgetBoost: 1.16, gapMult: 0.68, floorHue: 192, rug: '#103038' },
   { act: 2, id: 'harbour', editions: ['damp', 'overdue'], boss: 'harbourmaster', mechanic: 'noise-tide-harbour', shapes: ['islands', 'causeway', 'reading'], icon: '🏮', name: 'The Lantern Harbour', blurb: 'The last light on the water. The Harbourmaster is on duty.',
     intro: "Lanterns lit. The harbour is open for business.", taunt: "No ship leaves this harbour with an overdue book. Including yours.", cleared: "The Lantern Harbour goes dark. Quiet tide.",
-    weights: { patron: 1.3, golem: 1.3 }, enemyTypes: { eel: 1.1, boat: 1.2 }, unlockShift: 6, eliteBonus: 0.14, eliteCap: 0.42, budgetBoost: 1.14, gapMult: 0.66, floorHue: 198, rug: '#0e2c36' },
+    weights: { patron: 1.3, golem: 1.3, bunny: 8 }, enemyTypes: { eel: 1.1, boat: 1.2 }, unlockShift: 6, eliteBonus: 0.14, eliteCap: 0.42, budgetBoost: 1.14, gapMult: 0.66, floorHue: 198, rug: '#0e2c36' },
   // ---- v1.20.0: wing 16. No `boss` field: its room 9 is the usual tome boss, with this wing's bossTier.
   { act: 2, id: 'reservoir', editions: ['hardback', 'bound'], shapes: ['causeway', 'pillars', 'islands'], icon: '💧', name: 'The Reservoir', blurb: 'Still water, deep shelves, and boats that never stop circling.',
     intro: "The reservoir is full. So is your reading list.", taunt: "Every overdue book ends up here. Eventually. At the bottom.", cleared: "The Reservoir settles. The water keeps your secrets.",
@@ -116,12 +118,12 @@ export const WINGS = [
   // The Sunken Stacks' tide (src/noise-tide.js, main chapters) rises with noise and slows you. Its elite and boss rooms keep water (islands), or there would be nothing to flood.
   { act: 2, id: 'floodgates', editions: ['annotated', 'duedate'], tide: true, mechanic: 'noise-tide', forced: 'islands', shapes: ['causeway', 'islands'], icon: '🚪', name: 'The Floodgates', blurb: 'The gates are open and the tide comes in. Watch the shore.',
     intro: "The gates are open. So is your account.", taunt: "Every tide brings something back. Usually you.", cleared: "The Floodgates close. The tide forgets you, for now.",
-    weights: { patron: 1.3, golem: 1.2, worm: 1 }, enemyTypes: { eel: 1.2, boat: 1.3 }, unlockShift: 7, eliteBonus: 0.14, eliteCap: 0.42, budgetBoost: 1.12, gapMult: 0.63, floorHue: 172, rug: '#123f3a' },
+    weights: { patron: 1.3, golem: 1.2, worm: 1, bunny: 3 }, enemyTypes: { eel: 1.2, boat: 1.3 }, unlockShift: 7, eliteBonus: 0.14, eliteCap: 0.42, budgetBoost: 1.12, gapMult: 0.63, chapter: { spawnMult: 1.3 }, floorHue: 172, rug: '#123f3a' },
   // Wing 18's twist is the hull room (arena.js): a sunken ship's deck with masts for cover and water all round. Elite and boss rooms are on deck too.
   // Its boss is Old Inkmaw (src/boss-inkmaw.js).
   { act: 2, id: 'wreck', mechanic: 'noise-tide', boss: 'inkmaw', editions: ['bound', 'overdue'], forced: 'hull', shapes: ['hull', 'causeway', 'islands'], icon: '⛵', name: 'The Wreck', blurb: 'A sunken ship, wide open to the sea. Boats and eels have moved in.',
     intro: "The ship went down with every overdue book aboard.", taunt: "Abandon ship. Or your fines. Your pick.", cleared: "The Wreck groans and settles. Nothing left to salvage.",
-    weights: { golem: 1.3, patron: 1.2, worm: 1.1 }, enemyTypes: { eel: 1.4, boat: 1.5 }, unlockShift: 7, eliteBonus: 0.14, eliteCap: 0.42, budgetBoost: 1.34, gapMult: 0.62, floorHue: 340, rug: '#3a1424' },
+    weights: { golem: 1.3, patron: 1.2, worm: 1.1, bunny: 3 }, enemyTypes: { eel: 1.4, boat: 1.5 }, unlockShift: 7, eliteBonus: 0.14, eliteCap: 0.42, budgetBoost: 1.34, gapMult: 0.62, chapter: { spawnMult: 1.45 }, floorHue: 340, rug: '#3a1424' },
 ];
 
 /** New books live in their own files: each is { id (books.js), chapter (chapters.js fields), wings: [...], theme?: {act, name, short, blurb, colours} }.
@@ -172,6 +174,9 @@ const rawGap = (w) => Math.max(0.65, Math.min(...WINGS.slice(0, w + 1).map((x) =
  *  builds keep up. Monotone and equal to wing 3 at its own edge, so wing order stays harder; wings 1-3 untouched. Story only (endless uses composeWave directly). */
 export const GAP_EASE = 0.55;
 export const easeGap = (g, g3, w) => (w >= 3 ? g3 - (g3 - g) * GAP_EASE : g);
+/** The most pages an elite may burst into (house rule: every attack can be dodged). A page hits within 14 px of the player's middle
+ *  (page 5 + player 11 - 2), so with 17 pages a gap is still open 80 px from the elite; test/burst.test.js keeps every room under it. */
+export const MAX_BURST = 17;
 export function difficulty(wing, room) {
   const tier = tierOf(wing) ?? Math.max(0, wing - 1), w = capTier(tier), r = curveRoom(room, wing);   // r: position on the old 10-room curve
   const def = WINGS[wing - 1] || WINGS[WINGS.length - 1];
@@ -192,7 +197,7 @@ export function difficulty(wing, room) {
     // Spawn pressure never relaxes: a wing keeps the tightest pacing of any wing before it.
     gapMult: easeGap(rawGap(w), rawGap(2), w),
     eliteShootEvery: Math.max(1.5, 3.2 - 0.15 * w),
-    deathBurst: def.roomEase?.[room]?.deathBurst ?? (w >= 3 ? 2 + w : 0),          // from wing 4, elites burst into pages when they go down
+    deathBurst: Math.min(MAX_BURST, def.roomEase?.[room]?.deathBurst ?? (w >= 3 ? 2 + w : 0)),          // from wing 4, elites burst into pages when they go down
     bossTier: Math.floor(w / 3),             // 0..3: bosses learn a new pattern every 3 wings
     bossHp: kind === 'boss' ? Math.round(330 * wingHp(tier) * STORY_HP_MULT * (1 + BOSS_BUDGET_STEP * w) * Math.max(1, chapterFor(wing).spawnMult || 1)) : 0,
     shelvesPerHalf: Math.max(1, Math.min(7, 2 + Math.floor((r + 1) / 2) + (def.density || 0))),

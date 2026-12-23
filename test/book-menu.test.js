@@ -81,3 +81,19 @@ test('shelf: all seven books finished says so; lost chapters only, or half way, 
     assert.equal(m.cont.again, undefined);
   }
 });
+
+test('title and shelf: with every chapter done, Continue becomes "play again" the first book, never a chapter', () => {
+  const main = BOOKS.flatMap((b) => b.main), lost = BOOKS.flatMap((b) => b.lost);
+  const done = P({ cleared: [...main, ...lost], unlocked: 43 });
+  assert.equal(M.contInfo(done).again, 'The Night Shift');
+  assert.equal(M.shelfModel(done).cont.again, 'The Night Shift');
+  for (const [what, p] of [['new player', P({})], ['mid-way', P({ cleared: [1, 2], unlocked: 3 })], ['every main chapter, lost ones left', P({ cleared: main, unlocked: 43 })],
+    ['only the lost chapters', P({ cleared: lost, books: { opened: 1, pages: lost } })]]) assert.equal(M.contInfo(p).again, undefined, what);
+});
+
+test('reset progress: everything goes except that the 2.0 notice was seen', async () => {
+  const { resetProgress } = await import('../src/meta.js');
+  const used = P({ fines: 500, cleared: [1, 2], unlocked: 3, books: { opened: 3, notice: true } });
+  assert.deepEqual(resetProgress(used), { ...P(null), books: { ...P(null).books, notice: true } });
+  assert.deepEqual(resetProgress(P({ fines: 5 })), P(null), 'a player who has not seen it still will');
+});
