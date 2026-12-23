@@ -3,7 +3,7 @@
 Critics on 12b697f: reviewers 6.5 and 6.5, designer 6. Each step ends with two fresh reviewers on the same questions (docs/handoffs/books-critique.md). If a step doesn't raise the score, stop and rethink; don't add more.
 
 **What moves back:** the library, second Masterworks and Final Notices (docs/plans/books.md, "After v2.0.0") wait until 8.5 is reached. No new books, perks, librarians or kit levels until then. Crashes, lost saves and unfair deaths (2.0.1) always go first.
-**Limits:** nothing live without the owner's "ship"; weekly usage resets Sun 27 Dec 09:00 SGT, so big coding starts then unless the owner reports room before.
+**Limits:** nothing live without the owner's "ship". Usage is no limit (owner, 23 Dec: "I can do a reset").
 
 ## 2.0 (today): target 7.5
 Smaller elite bursts, own monsters at 35%, title, monsters visible in the dark, ending, boss flash, perk cards, tips, "Stopped by", noise in How to play.
