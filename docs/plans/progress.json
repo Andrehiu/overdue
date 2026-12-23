@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-22T23:36:11Z",
- "headline": "Stages 1 to 13 are done and in the preview. The last two books are being finished. Nothing new is live for players.",
+ "updated": "2026-12-23T00:04:15Z",
+ "headline": "Stages 1 to 15 are done and in the preview. The last book, The Unwritten, is being built. Nothing new is live for players.",
  "stages": [
   {
    "id": "s01",
@@ -86,13 +86,13 @@
    "id": "s14",
    "n": 14,
    "title": "The Clockwork Archive, first half",
-   "status": "building"
+   "status": "done"
   },
   {
    "id": "s15",
    "n": 15,
    "title": "The Clockwork Archive, second half",
-   "status": "building"
+   "status": "done"
   },
   {
    "id": "s16",
@@ -183,9 +183,9 @@
   {
    "id": "w8",
    "order": 2,
-   "task": "Stages 14 and 15: The Clockwork Archive",
-   "latest": "Restarted 05:56, balancing",
-   "note": "Merges next"
+   "task": "The Clockwork Archive: bigger gears",
+   "latest": "Started 08:05",
+   "note": "Has until 10:15"
   },
   {
    "id": "w10",
@@ -241,6 +241,12 @@
  ],
  "log": [
   {
+   "id": "l17",
+   "at": "2026-12-23T00:04:15Z",
+   "text": "Book 6, The Clockwork Archive: turning gears, five chapters, The Grandfather",
+   "link": "https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq"
+  },
+  {
    "id": "l16",
    "at": "2026-12-22T23:36:11Z",
    "text": "Book 5, The Overgrown Conservatory: vines, five chapters, The Perennial",
@@ -280,12 +286,6 @@
    "id": "l6",
    "at": "2026-12-22T19:00:32Z",
    "text": "Stage 6: four playable librarians and who works tonight",
-   "link": "https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq"
-  },
-  {
-   "id": "l5",
-   "at": "2026-12-22T18:52:46Z",
-   "text": "Stage 5: rising water in The Sunken Stacks and Old Inkmaw",
    "link": "https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq"
   }
  ]

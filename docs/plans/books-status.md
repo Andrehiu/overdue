@@ -1,9 +1,9 @@
-# Books status (updated 23 Dec 2026, 07:42 SGT)
+# Books status (updated 23 Dec 2026, 08:08 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
-**Shared branch:** `claude/books-200` @ d0cd849 (v1.44.0 + foundations + Cat, Janitor, Horror, Western and Conservatory rules + art: Horror, all 12 build looks, shelf, Sunken Stacks, all 4 librarians, Western, Conservatory, Clockwork)
-**Stages merged:** 13 of 17 (1 to 13) (noise and instant Masterworks; refactor; perk looks and gold hearts, which also covers most of stage 11: the slow moments finish it; bookshelf and The Night Shift; the Sunken Stacks' water and Old Inkmaw). **Preview:** https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq (update this same page after each stage)
+**Shared branch:** `claude/books-200` @ c3d68ea (v1.46.0 + foundations + Cat, Janitor, Horror, Western and Conservatory rules + art: Horror, all 12 build looks, shelf, Sunken Stacks, all 4 librarians, Western, Conservatory, Clockwork)
+**Stages merged:** 15 of 17 (1 to 15) (noise and instant Masterworks; refactor; perk looks and gold hearts, which also covers most of stage 11: the slow moments finish it; bookshelf and The Night Shift; the Sunken Stacks' water and Old Inkmaw). **Preview:** https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq (update this same page after each stage)
 **Owner's dashboard:** https://claude.ai/artifact/JY7B7d4EiqqAbJ6AmgCTPj. In the same turn as every change to this file, edit `docs/plans/progress.json` (statuses: done, building, next, later; set `updated`; newest 6 in `log`) and write it with `mcp__claude-artifacts__db_write_files` (slug 8e03381c-b4de-4789-9d6b-ada80467e536, op `set`, path `data/progress`, `ifVersion` from a `db_get`). Never put names or personal details in it.
 
 **Session limit: 5 until the 05:20 SGT usage reset on 23 Dec (owner, 23 Dec 00:28: "see how far you can get, use 2 more sessions"), then 4 again.** One is always the integration lane (stages in order); the others take art, rules or small fixes in their own files.
@@ -12,12 +12,12 @@
 | Session | Task | Branch | Until (SGT) |
 |---|---|---|---|
 | session_014kswNkp1mFFzHdDkZZiSKN (Sonnet) | Follow-up: vines that matter when loud, chapter 4, two small fixes | `claude/books-conservatory-2` | 09:15 |
-| session_014kswNijpwNWKw5GCtQo2MK (Sonnet) | Stages 14-15: The Clockwork Archive (built on the Conservatory branch) | `claude/books-s14-clockwork` | 08:15 |
+| session_014kswNijpwNWKw5GCtQo2MK (Sonnet) | Follow-up: bigger gears over 35 to 40% of the floor, balance again, one flaky check | `claude/books-clockwork-2` | 10:15 |
 | session_014kswNmGCrRqePoyuWR38g5 (Sonnet) | Stages 16-17: The Unwritten (built on the Clockwork branch) | `claude/books-s16-unwritten` | 11:20 |
 | session_014kswNkkC4kv6xc69GTDkjc (Sonnet) | Final balance part 1: books 1-4, four leftovers (handoff books-balance-1.md) | `claude/books-balance-1` | 11:15 |
 
 ## Next three
-1. Review and merge Clockwork, then The Unwritten (balance-1 and conservatory-2 any time); update the preview each time.
+1. Review and merge The Unwritten (balance-1, conservatory-2 and clockwork-2 any time); update the preview each time.
 2. Merge balance part 1 (books 1-4), then write part 2 (books 5-7 and the seven finales side by side, 200 games each).
 3. Final test: testers, decision review, 2.0 notice on, then one "ship" question.
 
@@ -59,6 +59,7 @@
 - **Stage 3, perk looks and gold hearts** (`claude/books-s3` c4f70b4, CI green, full QA passed). Tests 672/672 after merge, replay of 76 rooms identical.
 
 ## Notes for the next planner
+- **Stages 14-15 The Clockwork merged 23 Dec 08:08** (0c5eb67 → c3d68ea, v1.46.0): 720 tests, replay identical, the boss looks superb. 120 games: 53/38/29/23/23% (targets 40/35/30/25/21); always loud 18/0/13/3/8% (40 games); boss fight 70 s. **The gears are too few and too small to matter** (planner's screenshots; push hits 0): follow-up running.
 - **Stages 12-13 The Conservatory merged 23 Dec 07:42** (1039ed9 → d0cd849, v1.44.0): 717 tests, replay identical, screenshots very good. 120 games: 45/38/28/34/22% (targets 41/36/31/26/22); always loud 20/12/8/15/5% (40 games). The vines make no difference to the bot (34% with, 37% without in chapter 4): follow-up running; testers must say if they feel them.
 - **Codex creatures, card art that fits, steadier card check merged 23 Dec 07:12** (41452af → 07296bf): 711 tests, replay identical, its CI green. Bosses and the gunslinger are not in Field Notes (left out, maybe later).
 - **CI on books-200 e002884 is red** for one check only: `moments` card loops (timing in the test, not the game; different cards each run). The codex2 session fixes it.
