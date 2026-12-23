@@ -630,3 +630,11 @@ test('v1.16.4: Head Start never hands out a cursed book (cursed books are only e
   for (let seed = 1; seed <= 600; seed++) if (rollUpgrades(new Rng(seed), {}, 3).some((p) => p.kind === 'cursed')) offered++;
   assert.ok(offered > 0);
 });
+
+test('the first chapter deals no cursed books; other chapters and endless deal as before', async () => {
+  const { noCursedDeal, rollUpgrades } = await load('upgrades');
+  const { Rng } = await load('util');
+  assert.ok(noCursedDeal('story', 1));
+  for (const [mode, wing] of [['story', 2], ['story', 43], ['endless', 1]]) assert.ok(!noCursedDeal(mode, wing), `${mode} ${wing}`);
+  for (let seed = 1; seed <= 600; seed++) assert.ok(!rollUpgrades(new Rng(seed), {}, 4, { noCursed: noCursedDeal('story', 1) }).some((u) => u.kind === 'cursed'));
+});
