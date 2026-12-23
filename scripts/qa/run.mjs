@@ -1058,6 +1058,76 @@ async function releaseSaveFlow() {
   return record.list;
 }
 
+/** Menus with a gamepad alone (faked): d-pad, A and B in and out of every menu, on a phone, held upright and without touch. */
+async function gamepadFlow() {
+  const record = recorder();
+  for (const [name, dev] of [['phone', devices['iPhone 13 landscape']], ['upright', devices['iPhone 13']], ['no-touch', { viewport: { width: 1180, height: 820 } }]]) {
+    const area = `gamepad/${name}`;
+    const ctx = await browser.newContext(dev), errs = [];
+    await ctx.addInitScript(() => { window.__pad = Array(16).fill(false); navigator.getGamepads = () => [{ axes: [0, 0, 0, 0], buttons: window.__pad.map((pressed) => ({ pressed })) }]; });
+    const page = await ctx.newPage(); page.on('pageerror', (e) => errs.push(e.message));
+    const frames = (n = 2) => page.evaluate((k) => new Promise((res) => { const f = () => (k-- > 0 ? requestAnimationFrame(f) : res()); f(); }), n);
+    const press = async (i) => { await page.evaluate((b) => { window.__pad[b] = true; }, i); await frames(); await page.evaluate((b) => { window.__pad[b] = false; }, i); await frames(); };
+    const A = 0, B = 1, DOWN = 13, START = 9;
+    const at = () => page.evaluate(() => (document.querySelector('.screen:not([hidden])') || {}).id || __overdue.game.state);
+    const on = () => page.evaluate(() => { const b = document.activeElement; return b && b.tagName === 'BUTTON' ? { seen: b.offsetWidth > 0 && !b.disabled, id: b.dataset.act || b.dataset.id || b.dataset.reno || b.id || b.className } : { seen: false, id: '' }; });
+    /** Press down until the button `want` has focus; every stop on the way must be a button the player can see. */
+    const go = async (want) => { for (let n = 0; n < 60; n++) { const o = await on(); if (o.id === want) return true; await press(DOWN); if (!(await on()).seen) return false; } return false; };
+    const ok = (what, pass, d = '') => record(area, what, !!pass, String(d));
+    try {
+      await page.goto(URL0); await page.evaluate(() => { localStorage.clear(); localStorage.setItem('overdue.tips.v1', '{"seen":["a2hs-off","bag-unlock"]}'); }); await page.reload(); await page.waitForFunction(() => window.__overdue);
+      await press(A);
+      ok('new player: A on the title opens the story', await at() === 'story', await at());
+      await press(B); ok('new player: B goes back to the title', await at() === 'title', await at());
+      await page.evaluate(() => localStorage.setItem('overdue.progress.v1', JSON.stringify({ v: 1, fines: 5000, lifetime: 9000, unlocked: 6, best: { 1: 7, 5: 7 }, cleared: [1, 2, 3, 4, 5], reno: {}, books: { v: 1, opened: 6, notice: true } })));
+      await page.reload(); await page.waitForFunction(() => window.__overdue);
+      ok('title: the d-pad reaches the bookshelf over visible buttons only', await go('story')); await press(A);
+      ok('bookshelf: A opens it', await at() === 'story', await at());
+      ok('bookshelf: the d-pad reaches the first book', await go('b0')); await press(A); await page.waitForSelector(HIT('c0'));
+      ok('open book: the d-pad reaches chapter 1', await go('c0')); await press(A);
+      await press(B); ok('open book: B goes back to the shelf', await page.$(HIT('b0')) && await at() === 'story');
+      await go('b0'); await press(A); await page.waitForSelector(HIT('c0')); await page.waitForSelector('#shelfExtra:not([hidden])');
+      ok('open book: the d-pad reaches Renovations', await go('shop')); await press(A); ok('Renovations opens', await at() === 'shop', await at());
+      const fines = () => page.evaluate(() => __overdue.progress.fines), f0 = await fines();
+      await page.evaluate(() => document.activeElement.blur()); await press(A); ok('Renovations: A with nothing chosen buys nothing', await fines() === f0);
+      ok('Renovations: the d-pad reaches an upgrade', await go('armchair')); await press(A); await press(A);
+      ok('Renovations: two presses buy the same upgrade twice', await page.evaluate(() => __overdue.progress.reno.armchair === 2 && Object.keys(__overdue.progress.reno).length === 1), await page.evaluate(() => JSON.stringify(__overdue.progress.reno)));
+      ok('Renovations: the d-pad reaches the Book Bag', await go('bag')); await press(A); ok('Book Bag opens', await at() === 'bag', await at());
+      await page.evaluate(() => document.activeElement.blur()); let kit = false;
+      for (let n = 0; n < 20 && !kit; n++) { await press(DOWN); kit = await page.evaluate(() => /buy/.test(document.activeElement.className) && !/strap/i.test(document.activeElement.closest('li').textContent)); }
+      await press(A); await press(A);
+      ok('Book Bag: A buys one kit, a second press buys nothing else', kit && await page.evaluate(() => Object.keys(__overdue.progress.kits).length === 1 && !__overdue.progress.straps), await page.evaluate(() => JSON.stringify([__overdue.progress.kits, __overdue.progress.straps])));
+      if (await at() === 'bag') await press(B);
+      if (await at() === 'shop') await press(B);
+      ok('B leads back out of both shops', ['story', 'title'].includes(await at()), await at());
+      // A run: pause, cards, doors, end screen
+      await page.evaluate(() => { __overdue.startRun('story', 1); __overdue.god(); __overdue.showUpgrades(); }); await page.waitForSelector('#cards .card');
+      await page.waitForTimeout(700); // fixed-wait ok: cards ignore presses for 550 ms of real time
+      await page.evaluate(() => document.activeElement.blur()); const owned = () => page.evaluate(() => Object.keys(__overdue.game.owned).length), o0 = await owned();
+      await press(A); const picked1 = await owned(); await press(A); await page.waitForFunction((n) => Object.keys(__overdue.game.owned).length > n, o0, { timeout: 4000 }).catch(() => {});
+      ok('perk cards: the first A only shows where you are, the second takes the card', picked1 === o0 && await owned() === o0 + 1, `${o0} ${picked1} ${await owned()}`);
+      await page.evaluate(() => { __overdue.startRun('story', 1); __overdue.game.wave = 1; __overdue.showDoors(['rare', 'mystery']); }); await page.waitForSelector('#doors:not([hidden]) button');
+      await page.waitForTimeout(700); // fixed-wait ok: doors ignore presses for 550 ms of real time
+      await press(DOWN); const door = await on(); await press(A); await page.waitForFunction(() => __overdue.game.state !== 'doors', null, { timeout: 4000 }).catch(() => {});
+      ok('doors: d-pad and A take one', door.seen && await page.evaluate(() => __overdue.game.state !== 'doors'), door.id);
+      await page.evaluate(() => { __overdue.startRun('story', 1); __overdue.god(); }); await page.waitForFunction(() => __overdue.game.state === 'playing');
+      await press(START); ok('pause: Start opens it', await at() === 'pause', await at());
+      await press(B); ok('pause: B goes on playing', await page.evaluate(() => __overdue.game.state === 'playing'));
+      await press(START); ok('pause: the d-pad reaches Quit', await go('quit')); await press(A); ok('pause: Quit leads to the title', await at() === 'title', await at());
+      await page.evaluate(() => { localStorage.removeItem('overdue.halloffame.v1'); localStorage.setItem('overdue.name.v1', '{"name":"TESTER"}'); const O = __overdue; O.startRun('story', 1); O.stats.maxHp = 5; O.player.hp = 1; O.player.inv = 0; O.die(); });
+      await page.waitForSelector('#gameover:not([hidden])', { timeout: 20000 });
+      ok('end screen: the d-pad reaches Title over visible buttons only', await go('menu'));
+      await page.evaluate(() => document.getElementById('scoreForm').requestSubmit()); await frames();
+      ok('end screen: a story run is never filed in the Hall of Fame', await page.evaluate(() => localStorage.getItem('overdue.halloffame.v1') === null));
+      await page.evaluate(() => document.activeElement.blur()); await press(A); await frames(4);
+      ok('end screen: A with nothing chosen starts another shift', await page.evaluate(() => __overdue.game.state !== 'gameover' && localStorage.getItem('overdue.halloffame.v1') === null), await at());
+      ok('no page errors', !errs.length, errs.join('; ').slice(0, 200));
+    } catch (e) { ok('gamepad flow completed', false, e.message.split('\n')[0]); }
+    await ctx.close();
+  }
+  return record.list;
+}
+
 // ---------------------------------------------------------------- 3b. portrait touch devices: the game is shown rotated, always landscape (v1.17.1, replaces the old "turn your phone" overlay)
 const PORTRAIT_DEVICES = [
   ['iphone-13', devices['iPhone 13'], [390, 844]],
@@ -2744,6 +2814,7 @@ async function basicsFlow() {
   if (want('act2')) tasks.push(() => act2Flow());
   if (want('menus') || want('notice')) tasks.push(() => noticeFlow());
   if (want('menus') || want('notice')) tasks.push(() => releaseSaveFlow());
+  if (want('menus') || want('gamepad')) tasks.push(() => gamepadFlow());
   if (want('lookfeel')) tasks.push(() => lookFeelFlow());
   if (want('readability')) tasks.push(() => readabilityFlow());
   if (want('atmosphere')) tasks.push(() => atmosphereFlow());

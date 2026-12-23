@@ -288,6 +288,8 @@ function pollGamepad() {
     pad.prev[i] = b(i);
   }
 }
+const PAD_BACK = '[data-act=back], [data-act=shopback], [data-act=bagback], [data-act=backupback], [data-act=resume], .art-hit[data-id=back]';
+const PAD_MAIN = '.menu .primary, .art-hit[data-id=go], .art-hit[data-id=start]';
 function onPadPress(i) {
   sound.init();
   lookSkip();
@@ -298,14 +300,29 @@ function onPadPress(i) {
     return;
   }
   if (game.state === 'paused' && i === 9) return resume();
-  // Menu navigation: move focus between visible buttons, A to activate.
-  const who = document.getElementById('whoScreen') || document.getElementById('ending') || document.querySelector('#notice2:not([hidden])');   // the librarian choice, the 2.0 notice and the ending lie over the screens
-  const btns = [...(who ? who.querySelectorAll('button') : document.querySelectorAll('.screen:not([hidden]) button:not([disabled])'))];
+  // Menus: the d-pad moves between the buttons you can see, A presses, B goes back.
+  // The librarian choice, the ending, the 2.0 notice and the small cards lie over the screens, so they come first.
+  const host = document.getElementById('whoScreen') || document.getElementById('ending') || document.querySelector('#notice2:not([hidden]), .nudge:not([hidden])') || document.querySelector('.screen:not([hidden])');
+  if (!host) return;
+  // offsetWidth is 0 for anything hidden, itself or by its parent; it also holds for position: fixed and on the turned page.
+  const usable = () => [...host.querySelectorAll('button')].filter((b) => b.offsetWidth && !b.disabled);
+  const btns = usable();
   if (!btns.length) return;
   const cur = btns.indexOf(document.activeElement);
-  if (i === 12 || i === 14) btns[(cur - 1 + btns.length) % btns.length].focus();
+  if (i === 12 || i === 14) btns[cur < 0 ? btns.length - 1 : (cur - 1 + btns.length) % btns.length].focus();
   else if (i === 13 || i === 15) btns[(cur + 1) % btns.length].focus();
-  else if (i === 0) (cur >= 0 ? btns[cur] : btns[0]).click();
+  else if (i === 1) { closeBuildPop(); btns.find((b) => b.matches(PAD_BACK))?.click(); }
+  else if (i === 0) {
+    // Nothing chosen yet: A presses the screen's one bright button. Without one (cards, shop) it only moves onto the first, so nothing is bought or picked unseen.
+    const main = btns.length === 1 ? btns[0] : btns.find((b) => b.matches(PAD_MAIN));
+    if (cur < 0 && !main) return btns[0].focus();
+    (btns[cur] || main).click();
+    // The Book Bag draws its buttons again: stay on the same slot, else go to Back, or a second A could buy something else. (The shop does this itself.)
+    if (cur >= 0 && !btns[cur].isConnected && document.activeElement === document.body && host.matches('#shop, #bag') && !host.hidden) {
+      const slot = btns[cur].matches('.bag-slot') ? btns.filter((b) => b.matches('.bag-slot')).indexOf(btns[cur]) : -1;
+      (host.querySelectorAll('.bag-slot')[slot] || usable().find((b) => b.matches(PAD_BACK)))?.focus();
+    }
+  }
 }
 
 // ======================================================================
