@@ -4,7 +4,7 @@ import { CELL, COLS, ROWS } from './arena.js';
 import { newNoiseTide, stepTide, tideSlow } from './noise-tide.js';
 import { poolSlow } from './inkmaw.js';
 import { tideRoom, wadeLevel } from './fit/bosses.js';
-import { makeTide, drawTide, drawTideTell, drawTideGauge, drawWade, drawInkPool } from './art/sunken.js';
+import { makeTide, freeBaked, drawTide, drawTideTell, drawTideGauge, drawWade, drawInkPool } from './art/sunken.js';
 import { chapterOf } from './books.js';
 import { layoutSeed } from './story.js';
 import { isWaterType } from './water-enemies.js';
@@ -32,6 +32,7 @@ function warm() {
 /** Give the water's canvases back at once (iPhones count canvas memory until they are collected). */
 function drop() {
   for (const layers of Object.values(art?.layers || {})) for (const c of Object.values(layers)) c.width = c.height = 0;
+  if (art) freeBaked(art);
   tide = art = null; shushed = false;
 }
 

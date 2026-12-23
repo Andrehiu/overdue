@@ -479,7 +479,7 @@ function outlines(o, level) {
 }
 const trace = (g, loops) => { g.beginPath(); for (const p of loops) { p.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); } };
 
-export function makeTide(room) { return { ...room, loops: {}, layers: {}, marks: {} }; }
+export function makeTide(room) { return { ...room, loops: {}, layers: {}, marks: {}, baked: {}, scale: 0 }; }
 const loopsOf = (tide, l) => (tide.loops[l] ||= outlines(tide, l));
 /** The drawn edge of the water at a level, as closed loops (even-odd). */
 export const waterEdge = loopsOf;
@@ -544,10 +544,65 @@ function marksOf(tide, l) {
   return (tide.marks[l] = out.filter((_, i) => Math.floor(i / skip) !== Math.floor((i - 1) / skip)).slice(0, 18));
 }
 const levelOf = (s) => Math.max(0, Math.min(3, Math.round(s.level || 0)));
+const nextLevel = (s) => Math.max(0, Math.min(3, levelOf(s) + Math.sign(s.dir || 0)));
+
+// ---- Speed: a see-through sheet scaled up every frame costs about five times one already at screen size, so what stands still is baked
+// at the screen's own scale, cropped to what is wet, one sheet a frame. Until a sheet is ready (and on a canvas without a plain
+// scale) the sheets are drawn the old way: the same picture.
+const WET_MARGIN = 34;   // the kerb and the foam reach this far past the water's edge
+/** What each baked sheet holds, as [layer, alpha] in drawing order. */
+const bakeList = (kind) => ({
+  floor: [['base', 1], ['a', 0.3], ['b', 0.3]],   // the water with both moving halves at their faintest
+  still: [['base', 1], ['a', 0.7]],               // reduced motion: the whole floor
+  a: [['a', 1]], b: [['b', 1]],
+  dark: [['edge', EDGE_LIFT], ['a', GLINT]],       // over the lights, while the level holds
+  edge: [['edge', 1]],
+})[kind];   // a function: EDGE_LIFT and GLINT are declared further down
+function boxOf(tide, l) {
+  let x0 = tide.w, y0 = tide.h, x1 = 0, y1 = 0;
+  for (const p of loopsOf(tide, l)) for (const [x, y] of p) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+  return [Math.max(0, x0 - WET_MARGIN), Math.max(0, y0 - WET_MARGIN), Math.min(tide.w, x1 + WET_MARGIN), Math.min(tide.h, y1 + WET_MARGIN)];
+}
+/** The canvas's scale and whole-pixel shift, or null where baking makes no sense (a test's stub, the 1 px canvas that warms the art). */
+function plain(ctx) {
+  const m = ctx.getTransform?.();
+  return m && m.a > 0 && !m.b && !m.c && ctx.canvas?.width > 4 ? { s: m.a, x: Math.round(m.e), y: Math.round(m.f) } : null;
+}
+function baked(tide, l, kind, s, may) {
+  if (tide.scale !== s) { freeBaked(tide); tide.scale = s; }
+  const key = `${l}|${kind}`;
+  if (tide.baked[key] || !may.left) return tide.baked[key];
+  may.left--;
+  const L = layersOf(tide, l), [a, b, c, d] = boxOf(tide, l), x = Math.floor(a * s), y = Math.floor(b * s);
+  const canvas = document.createElement('canvas'); canvas.width = Math.max(1, Math.ceil(c * s) - x); canvas.height = Math.max(1, Math.ceil(d * s) - y);
+  const g = canvas.getContext('2d'); g.setTransform(s, 0, 0, s, -x, -y);
+  for (const [name, al] of bakeList(kind)) { g.globalAlpha = al; g.drawImage(L[name], 0, 0, tide.w, tide.h); }
+  return (tide.baked[key] = { canvas, x, y, l });
+}
+/** A baked sheet, copied pixel for pixel. */
+function copy(ctx, at, q, alpha) {
+  if (alpha <= 0.004) return;
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = Math.min(1, alpha); ctx.drawImage(q.canvas, at.x + q.x, at.y + q.y); ctx.restore();
+}
+/** Give back the baked sheets (all, or those of levels not in `keep`). */
+export function freeBaked(tide, keep = []) {
+  for (const [key, q] of Object.entries(tide.baked || {})) if (!keep.includes(q.l)) { q.canvas.width = q.canvas.height = 0; delete tide.baked[key]; }
+}
 export function drawTide(ctx, tide, s, env) {
-  const l = levelOf(s), to = Math.max(0, Math.min(3, l + Math.sign(s.dir || 0))), k = to === l ? 0 : clamp01(s.k || 0), t = env.motion ? env.time : 0;
+  const l = levelOf(s), to = nextLevel(s), k = to === l ? 0 : clamp01(s.k || 0), t = env.motion ? env.time : 0, at = plain(ctx), may = { left: env.motion ? 1 : Infinity };   // motion off: every sheet at once, or a later frame would differ from the first
+  if (at) freeBaked(tide, [l, to]);
   const one = (n, al) => {
-    if (!n || al <= 0.01) return; const L = layersOf(tide, n), w = Math.sin(t * [0, 2.6, 1.8, 1.2][n]);
+    if (!n) return; const w = Math.sin(t * [0, 2.6, 1.8, 1.2][n]), still = !env.motion;
+    // both are asked for at once, so a level on its way is baked before it shows
+    const floor = at && baked(tide, n, still ? 'still' : 'floor', at.s, may), waves = at && !still && ['a', 'b'].map((h) => baked(tide, n, h, at.s, may));
+    if (al <= 0.01) return;
+    if (floor && (still || (waves[0] && waves[1]))) {
+      copy(ctx, at, floor, al);
+      // one half is rising from its faintest: add just the difference (0.68 = the strokes' own alpha)
+      if (!still) copy(ctx, at, waves[w > 0 ? 0 : 1], al * (0.55 * Math.abs(w)) / (1 - 0.3 * 0.68));
+      return;
+    }
+    const L = layersOf(tide, n);
     ctx.globalAlpha = al; ctx.drawImage(L.base, 0, 0, tide.w, tide.h);
     ctx.globalAlpha = al * (env.motion ? 0.3 + 0.55 * Math.max(0, w) : 0.7); ctx.drawImage(L.a, 0, 0, tide.w, tide.h);
     if (env.motion) { ctx.globalAlpha = al * (0.3 + 0.55 * Math.max(0, -w)); ctx.drawImage(L.b, 0, 0, tide.w, tide.h); }
@@ -562,13 +617,23 @@ const arrow = (up) => spr(`td|arrow|${up}`, 19, (g) => {   // rising: a double a
 /** How strongly the edge and the glints on the water are drawn over the dark. */
 export const EDGE_LIFT = 0.65, GLINT = 0.14;
 export function drawTideTell(ctx, tide, s, env) {
-  const l = levelOf(s), dir = Math.sign(s.dir || 0), to = Math.max(0, Math.min(3, l + dir)), k = to === l ? 0 : clamp01(s.k || 0), m = env.motion;
+  const l = levelOf(s), dir = Math.sign(s.dir || 0), to = nextLevel(s), k = to === l ? 0 : clamp01(s.k || 0), m = env.motion, at = plain(ctx), may = { left: env.motion ? 1 : Infinity };   // motion off: every sheet at once, or a later frame would differ from the first
+  /** One sheet: the baked one if it is there, else its layer scaled as before. */
+  const sheetAt = (n, kind, layer, alpha) => {
+    const q = at && baked(tide, n, kind, at.s, may);
+    if (q) return copy(ctx, at, q, alpha);
+    ctx.globalAlpha = alpha; ctx.drawImage(layersOf(tide, n)[layer], 0, 0, tide.w, tide.h);
+  };
   if (l) {
-    ctx.globalAlpha = EDGE_LIFT * (1 - k * 0.8); ctx.drawImage(layersOf(tide, l).edge, 0, 0, tide.w, tide.h);
-    ctx.globalAlpha = GLINT * (1 - (dir < 0 ? k : 0)); ctx.drawImage(layersOf(tide, l).a, 0, 0, tide.w, tide.h);   // a faint glint: wet floor differs from dry floor away from the lamps
+    const dark = to === l && at && baked(tide, l, 'dark', at.s, may);
+    if (dark) copy(ctx, at, dark, 1);
+    else {
+      sheetAt(l, 'edge', 'edge', EDGE_LIFT * (1 - k * 0.8));
+      sheetAt(l, 'a', 'a', GLINT * (1 - (dir < 0 ? k : 0)));   // a faint glint: wet floor differs from dry floor away from the lamps
+    }
   }
   if (to !== l) {
-    if (to) { ctx.globalAlpha = 0.25 + 0.3 * k + (m && dir > 0 ? 0.15 * Math.sin(env.time * 6) : 0); ctx.drawImage(layersOf(tide, to).edge, 0, 0, tide.w, tide.h); }   // the line it is heading for
+    if (to) sheetAt(to, 'edge', 'edge', 0.25 + 0.3 * k + (m && dir > 0 ? 0.15 * Math.sin(env.time * 6) : 0));   // the line it is heading for
     const c = arrow(dir > 0);
     for (const p of marksOf(tide, dir > 0 ? to : l)) { const q = m ? (env.time * 1.1 + p.x * 0.004) % 1 : 0.5, o = (dir > 0 ? mix(-34, -4, q) : mix(-6, -34, q)); ctx.save(); ctx.globalAlpha = m ? 0.35 + 0.65 * Math.sin(q * Math.PI) : 1; ctx.translate(p.x + Math.cos(p.a) * o, p.y + Math.sin(p.a) * o); ctx.rotate(p.a); put(ctx, c); ctx.restore(); }
   }
