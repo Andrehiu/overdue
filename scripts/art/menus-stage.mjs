@@ -46,13 +46,14 @@ const PLAY = (name) => {
 };
 const ID = { cleared: 'gameover', book: 'gameover', over: 'gameover', over14: 'gameover', endless: 'gameover', endless14: 'gameover', perks: 'upgrade', perkslong: 'upgrade', perks4: 'upgrade', perks5: 'upgrade', perks14: 'upgrade', cursed: 'upgrade', combo: 'upgrade', heal: 'upgrade', offer: 'upgrade', toast: 'upgrade', chip: 'upgrade', pause14: 'pause', fame: 'leaderboard', titlenew: 'title', shelf: 'story', openbook: 'story', bagcard: 'bagUnlock' };
 /** `root`: the checkout to serve (another one gives the "before" pictures). */
-export async function open(root = ROOT) {
+export async function open(root = ROOT, init = null) {
   const server = createServer(async (q, r) => { const p = decodeURIComponent(new URL(q.url, 'http://x').pathname); try { const f = join(root, p === '/' ? 'index.html' : p), body = await readFile(f); r.writeHead(200, { 'Content-Type': `${types[extname(f)] || 'application/octet-stream'}; charset=utf-8` }).end(body); } catch { r.writeHead(404).end(); } }).listen(0);
   await new Promise((r) => server.once('listening', r));
   const browser = await chromium.launch(), errors = [];
   const page = async (size, name) => {
     const [width, height] = SIZES[size], ctx = await browser.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
     await ctx.addInitScript(() => { window.__qaNoNotice = true; }); if (name !== 'titlenew') await ctx.addInitScript(seed);
+    if (init) await ctx.addInitScript(init);
     const p = await ctx.newPage(); p.on('pageerror', (e) => errors.push(`${size} ${name}: ${e.message}`));
     await p.goto(`http://localhost:${server.address().port}/?debug=1`); await p.waitForFunction(() => document.body.classList.contains('ready') && window.__overdue);
     await p.addStyleTag({ content: '#settings .debug-only{display:none!important}.screen,.card-wrap,.door{animation:none!important}' });

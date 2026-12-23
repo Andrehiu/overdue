@@ -344,6 +344,8 @@ body.touch .touch-hint { display: block; }
   #buildStrip .bi-name { display: none; } .build { gap: 4px; } .screen #buildStrip .build-item { padding-block: 1px; }
   #howto { gap: 3px; --pad-t: max(2px, var(--sa-t)); letter-spacing: -.025em; } .screen#howto > h2 { min-height: 22px; font-size: 18px; } #howto .cols > * { padding: 3px 8px 6px; } #howto .cols { line-height: 1.1; } #howto > p.small { line-height: 1.05; } #howto .cols > :last-child { flex: 1.5; } .perks-box { padding: 0 12px 3px; } #howto .controls { gap: 0 6px; }
   #upgrade { gap: 3px; --pad-t: max(2px, var(--sa-t)); padding-bottom: max(2px, var(--sa-b)); } #upgradeTitle { min-height: 30px; } #btnRenew { min-height: 36px; } .card .pic { height: 48px; border-width: 2px; } .cards:has(> :nth-child(4)) .card { padding: 4px 4px 7px; } .cards:has(> :nth-child(4)) .card .hint { padding: 2px 5px; line-height: 1.12; }
+  #toast.strip { letter-spacing: -.02em; padding-inline: .5em; }
+  #upgrade:has(.perk-tip:not([hidden])) #upgradeTitle { min-height: 22px; font-size: 18px; } #upgrade:has(.perk-tip:not([hidden])) .card { padding: 4px 5px 7px; } .perk-tip { padding: 0 .7em; border-width: 1.6px; line-height: 1.2; }
   .cards:has(> :nth-child(5)) { gap: 5px; } .cards:has(> :nth-child(5)) .card { padding: 4px 4px 7px; } .cards:has(> :nth-child(5)) .card .hint { letter-spacing: -.02em; line-height: 1.08; }
   #settings, #shop, #bag, #backup { gap: 3px; --pad-t: max(2px, var(--sa-t)); } .screen#backup > h2 { min-height: 24px; font-size: 18px; } .backup-box { padding: 5px 8px 8px; gap: 4px 10px; } #backup .restore-confirm { padding: 2px; } #backup .restore-confirm p { margin-bottom: 1px; }
   .screen#bag > h2 { font-size: 18px; } .bag-info { line-height: 1.05; }
