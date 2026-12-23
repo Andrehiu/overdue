@@ -2,7 +2,7 @@
 // fills the water it comes up in (its own puddle; wider on flooded floor): get onto dry floor. Pure rules (see common.js).
 import { newAu, enter, tick, calm, caught, inRoom } from './common.js';
 
-export const SUNKEN = { sink: 0.6, swim: 1.1, speed: 260, warn: 0.8, r: 78, wetR: 96, beside: 46, rest: 0.6 };
+export const SUNKEN = { sink: 0.6, swim: 1.1, speed: 260, warn: 0.8, r: 78, wetR: 96, beside: 46, spray: 0.35, rest: 0.6 };
 
 /** A spot beside the player, on the side the boss swims in from, never inside a shelf. */
 function surfaceSpot(c, fromX, fromY) {
@@ -20,7 +20,7 @@ export default {
   create: () => newAu('author-sunken'),
   start(au, c) {
     enter(au, 'tell'); au.stage = 'sink'; au.x = c.x; au.y = c.y;
-    au.marks.length = 0; au.marks.push({ type: 'sink', x: c.x, y: c.y, r: 44, k: 0 });
+    au.marks.length = 0; au.marks.push({ type: 'puddle', x: c.x, y: c.y, r: 44, k: 0 });
   },
   step(au, dt, c) {
     const out = [];
@@ -35,17 +35,22 @@ export default {
       if (done || d < SUNKEN.beside + 8) {
         const p = surfaceSpot(c, au.x, au.y);
         au.x = p.x; au.y = p.y; au.stage = 'rise'; enter(au, 'tell');
-        au.marks.length = 0; au.marks.push({ type: 'splash', x: p.x, y: p.y, r: c.wet(p.x, p.y) ? SUNKEN.wetR : SUNKEN.r, k: 0 });
+        const r = c.wet(p.x, p.y) ? SUNKEN.wetR : SUNKEN.r;
+        au.marks.length = 0; au.marks.push({ type: 'puddle', x: p.x, y: p.y, r, k: 0 }, { type: 'splash', x: p.x, y: p.y, r, k: 0 });
         out.push({ type: 'move', x: p.x, y: p.y }, { type: 'sound', id: 'spawn' });
       }
     } else if (au.stage === 'rise') {
-      const done = tick(au, dt, SUNKEN.warn), m = au.marks[0]; m.k = au.k;
+      const done = tick(au, dt, SUNKEN.warn), m = au.marks[1]; au.marks[0].k = m.k = au.k;
       if (done) {
-        au.stage = 'rest'; au.under = false; enter(au, 'rest'); au.marks.length = 0;
+        au.stage = 'rest'; au.under = false; enter(au, 'rest'); au.marks.length = 0; au.marks.push({ type: 'splashed', x: m.x, y: m.y, r: m.r, k: 0 });
         if (caught(c.player, m.x, m.y, m.r)) out.push({ type: 'hit', x: m.x, y: m.y });
         out.push({ type: 'burst', x: m.x, y: m.y }, { type: 'sound', id: 'explode' });
       }
-    } else if (tick(au, dt, SUNKEN.rest)) calm(au);
+    } else {
+      const done = tick(au, dt, SUNKEN.rest);
+      if (au.marks.length && (au.marks[0].k = au.t / SUNKEN.spray) >= 1) au.marks.length = 0;
+      if (done) calm(au);
+    }
     return out;
   },
 };

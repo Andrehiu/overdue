@@ -14,7 +14,7 @@ export default {
   start(au, c) {
     enter(au, 'tell'); au.under = true; au.fooled = false;
     au.last = au.last || { x: c.player.x, y: c.player.y };
-    au.marks.length = 0; au.marks.push({ type: 'snap', x: au.last.x, y: au.last.y, r: HORROR.r, k: 0 });
+    au.marks.length = 0; au.marks.push({ type: 'snap', x: au.last.x, y: au.last.y, r: HORROR.r, k: 0 }, { type: 'heard', x: au.last.x, y: au.last.y, k: 0 });
   },
   step(au, dt, c) {
     const out = [];
@@ -22,8 +22,9 @@ export default {
       if (au.fooled) { au.marks.length = 0; au.under = false; enter(au, 'rest'); out.push({ type: 'sound', id: 'ping' }); return out; }
       const done = tick(au, dt, HORROR.close), m = au.marks[0]; m.k = au.k;
       if (au.t <= HORROR.close - HORROR.locked + 1e-9) { m.x = inRoom(au.last.x, c.r, c.W); m.y = inRoom(au.last.y, c.r, c.H); }   // still listening
+      if (au.marks[1]) { au.marks[1].x = m.x; au.marks[1].y = m.y; au.marks[1].k = au.k; }
       if (done) {
-        au.under = false; enter(au, 'act'); m.k = 1;
+        au.under = false; enter(au, 'act'); m.k = 1; au.marks.length = 1;
         out.push({ type: 'move', x: m.x, y: m.y });
         if (caught(c.player, m.x, m.y, m.r)) out.push({ type: 'hit', x: m.x, y: m.y });
         out.push({ type: 'burst', x: m.x, y: m.y }, { type: 'sound', id: 'explode' });

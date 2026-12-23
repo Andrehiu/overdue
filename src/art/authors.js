@@ -465,6 +465,7 @@ export function drawAuthorFallen(ctx, f, env = {}) {
 // ======================================================================
 /** Is the player's window anywhere near this mark? A round clip is the dearest thing here, so it is only made when it shows. */
 function near(p, m) {
+  if (m.rx) return true;
   const pad = CLEAR + 12; if (m.x2 === undefined) return Math.hypot(p.x - m.x, p.y - m.y) < (m.r || 40) * 1.3 + pad + 40;
   const x = m.x2 - m.x, y = m.y2 - m.y, u = clamp01(((p.x - m.x) * x + (p.y - m.y) * y) / (x * x + y * y || 1)); return Math.hypot(m.x + x * u - p.x, m.y + y * u - p.y) < (m.w || 24) * 0.7 + pad;
 }
@@ -484,11 +485,12 @@ const jaw = () => part('au|horror|jaw', [-58, -58, 58, 6], (g) => {   // half a 
 });
 const ear = () => part('au|horror|ear', [-24, -24, 24, 24], (g) => { for (const [c, w] of [[INK, 6.4], ['#ffb9c2', 2.8]]) for (const r of [8, 15]) for (const s of [0, Math.PI]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(0, 0, r, s - 0.7, s + 0.7); g.stroke(); } fillEll(g, 0, 0, 4, 4, INK); fillEll(g, 0, 0, 2.4, 2.4, '#ffb9c2'); });
 const sight = () => part('au|western|sight', [-20, -20, 20, 20], (g) => { for (const [c, w] of [[INK, 6.4], [SIGN.danger, 3]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(0, 0, 10, 0, TAU); g.stroke(); for (let i = 0; i < 4; i++) { const a = i * TAU / 4; stroke(g, [[Math.cos(a) * 7, Math.sin(a) * 7], [Math.cos(a) * 16, Math.sin(a) * 16]], c, w); } } });
-const vinePart = (dead) => part(`au|green|vine${dead}`, [-4, -22, 124, 22], (g) => {   // 120 long (two waves), repeats: a thorny cane along +x
+const VINE = 1800;
+const vinePart = (dead) => part(`au|green|vine${dead}`, [-4, -22, VINE + 4, 22], (g) => {   // one long thorny cane along +x, drawn cut to length
   const y = (x) => Math.sin(x / 60 * TAU) * 6, c = dead ? '#8a5a48' : '#c23a50';
-  for (let x = 6; x < 118; x += 13) { const s = (x / 13 | 0) % 2 ? 1 : -1; tPoly(g, [[x - 4, y(x) + s * 3], [x + 2, y(x) + s * 14], [x + 5, y(x) + s * 3]], dead ? '#cf8f6a' : '#ffe2d0', LV, 2.8); }
-  for (const [col, w] of [[INK, 14], [c, 9], [light(c, 0.35), 2.4]]) { g.strokeStyle = col; g.lineWidth = w; g.lineCap = 'butt'; g.beginPath(); for (let x = -2; x <= 122; x += 2) g.lineTo(x, y(x) - (w < 5 ? 2.4 : 0)); g.stroke(); } if (!dead) { leafAt(g, 20, y(20) - 4, -1.1, 0.5); leafAt(g, 48, y(48) + 4, 1.1, 0.5, TRIM.leafLt); leafAt(g, 84, y(84) - 4, -1.1, 0.5); }
-});
+  for (let x = 6; x < VINE - 2; x += 13) { const s = (x / 13 | 0) % 2 ? 1 : -1; tPoly(g, [[x - 4, y(x) + s * 3], [x + 2, y(x) + s * 14], [x + 5, y(x) + s * 3]], dead ? '#cf8f6a' : '#ffe2d0', LV, 2.8); }
+  for (const [col, w] of [[INK, 14], [c, 9], [light(c, 0.35), 2.4]]) { g.strokeStyle = col; g.lineWidth = w; g.lineCap = 'butt'; g.beginPath(); for (let x = -2; x <= VINE + 2; x += 2) g.lineTo(x, y(x) - (w < 5 ? 2.4 : 0)); g.stroke(); } if (!dead) for (let x = 0; x < VINE; x += 120) { leafAt(g, x + 20, y(x + 20) - 4, -1.1, 0.5); leafAt(g, x + 48, y(x + 48) + 4, 1.1, 0.5, TRIM.leafLt); leafAt(g, x + 84, y(x + 84) - 4, -1.1, 0.5); }
+}, 1.5);
 const vineTip = () => part('au|green|tip', [-14, -18, 28, 18], (g) => { blob(g, [[-8, -7], [8, -15, 22, 0], [8, 15, -8, 7]], G.petalA, [6, 0, 14, 10], 4); stroke(g, [[2, 0], [18, 0]], INK, 2.4); for (const s of [-1, 1]) stroke(g, [[-6, s * 4], [-11, s * 12]], TRIM.stem, 4); });
 const knot = () => part('au|green|knot', [-24, -24, 24, 24], (g) => { for (const [c, w] of [[INK, 8], [SIGN.open, 4]]) for (let i = 0; i < 4; i++) { const a = i * TAU / 4 + 0.4; g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(0, 0, 17, a, a + 0.8); g.stroke(); } });   // white corner arcs: hit this now
 const burstPages = () => part('au|clock|pages', [-24, -24, 24, 24], (g) => { for (let i = 0; i < 6; i++) { g.save(); g.rotate(i * TAU / 6); g.translate(0, -13); tPoly(g, [[-4, -6], [4, -6], [4, 5], [-4, 5]], '#ff3b4e', LV, 2.8); g.restore(); } g.save(); toon(g, (q) => cogPath(q, 9, 7, 2.4), C.cover, { cx: 0, cy: 0, rx: 9, ry: 9 }, LV, 3); fillEll(g, 0, 0, 3, 3, INK); g.restore(); });
@@ -501,15 +503,27 @@ const disc = (ctx, m, k) => { ctx.save(); ctx.translate(m.x, m.y); area(ctx, (u)
 /** A band from r - w to r, filling from its inner edge. */
 const ring = (ctx, m, k) => { const r = m.r || 90, i = Math.max(1, r - (m.w || r * 0.5)); ctx.save(); ctx.translate(m.x, m.y); area(ctx, (u) => { ctx.arc(0, 0, mix(i, r, u), 0, TAU); ctx.moveTo(i, 0); ctx.arc(0, 0, i, 0, TAU, true); }, k, 'evenodd'); ctx.restore(); };
 
+const OVAL_N = 64;
+function oval(ctx, m, k, c) {
+  const h = (m.w || 40) / 2, t0 = m.t0 ?? 0, t1 = m.t1 ?? TAU, span = t1 - t0, n = Math.max(2, Math.ceil(OVAL_N * Math.abs(span) / TAU));
+  const at = (i, off) => { const a = t0 + span * i / n, x = Math.cos(a) * m.rx, y = Math.sin(a) * m.ry, nx = Math.cos(a) * m.ry, ny = Math.sin(a) * m.rx, l = Math.hypot(nx, ny) || 1; return [m.x + x + nx / l * off, m.y + y + ny / l * off]; };
+  area(ctx, (u) => { const end = Math.max(1, Math.round(n * u)); for (let i = 0; i <= end; i++) ctx.lineTo(...at(i, h)); for (let i = end; i >= 0; i--) ctx.lineTo(...at(i, -h)); ctx.closePath(); }, 0);
+  const count = Math.round(8 * Math.abs(span) / TAU), turn = Math.sign(span) || 1;
+  for (let j = 0; j < count; j++) {
+    const i = (j + 0.5) / count * n, [x, y] = at(i, 0), [x2, y2] = at(i + 0.5 * turn * Math.sign(span), 0);
+    ctx.globalAlpha = c.motion ? 0.35 + 0.65 * clamp01(Math.sin(c.time * 9 - j * 1.1)) : 0.95; lay(ctx, chev(), x, y, Math.atan2(y2 - y, x2 - x), Math.min(1, h / 22)); ctx.globalAlpha = 1;
+  }
+}
+
 const poolK = (m, k) => (m.r || 50) / 48 * (0.3 + 0.7 * out(k));
 const holePath = (ctx, m) => { const r = m.r || 90, i = m.w ? Math.max(1, r - m.w) : 0; ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); if (i) { ctx.moveTo(i, 0); ctx.arc(0, 0, i, 0, TAU, true); } };
-/** What lies on the floor UNDER him (his pool, the hole he rubbed out). Called from drawAuthor, whose origin is his centre and whose scale is e.vs. */
+/** What lies on the floor UNDER him (his pool). A rubbed-out floor is the ink's own to draw: it skips cells, so a full black ring would lie. Called from drawAuthor, whose origin is his centre and whose scale is e.vs. */
 function drawGround(ctx, e, motion) {
   const list = e.au?.marks; if (!list) return;
   for (let i = 0; i < list.length; i++) {
-    const m = list[i], type = typeOf(m); if (type !== 'puddle' && type !== 'erased') continue; const k = motion ? clamp01(m.k ?? 1) : 0.5, s = 1 / (e.vs || 1);
+    const m = list[i], type = typeOf(m); if (type !== 'puddle') continue; const k = motion ? clamp01(m.k ?? 1) : 0.5, s = 1 / (e.vs || 1);
     ctx.save(); ctx.scale(s, s); ctx.translate(m.x - (e.x || 0), m.y - (e.y || 0));
-    if (type === 'puddle') { ctx.globalAlpha = 0.95; lay(ctx, pool(), 0, 0, 0, poolK(m, k)); } else { ctx.globalAlpha = 0.95 * (1 - ease(clamp01((k - 0.7) / 0.3))); holePath(ctx, m); ctx.fillStyle = '#07050d'; ctx.fill('evenodd'); }
+    ctx.globalAlpha = 0.95; lay(ctx, pool(), 0, 0, 0, poolK(m, k));
     ctx.restore();
   }
 }
@@ -540,7 +554,7 @@ const MARK = {
   fired(ctx, m, k) { along(ctx, m, (L) => { ctx.globalAlpha = 1 - k; const w = (m.w || 20) * 0.5 * (1 - k * 0.6); ctx.fillStyle = '#ffe08a'; ctx.beginPath(); ctx.moveTo(L * k * 0.6, 0); ctx.lineTo(L, -w / 2); ctx.lineTo(L, w / 2); ctx.fill(); ctx.globalAlpha = 1; }); if (k < 0.5) lay(ctx, star(), m.x2 ?? m.x, m.y2 ?? m.y, k * 3, 1.6 - k); },
   vine(ctx, m, k, c) { lane(ctx, m, 0); cane(ctx, m, k, 0, c); },
   cut(ctx, m, k, c) { ctx.globalAlpha = 1 - k; cane(ctx, m, 1, 1, c); ctx.globalAlpha = 1; },
-  ride(ctx, m, k, c) { if (m.x2 !== undefined) { lane(ctx, m, k); chevrons(ctx, m, c); } else { ring(ctx, m, k); const mid = (m.r || 90) - (m.w || 40) / 2; for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + (c.motion ? c.time * 1.4 : 0); lay(ctx, chev(), m.x + Math.cos(a) * mid, m.y + Math.sin(a) * mid, a + Math.PI / 2, 0.9); } } },
+  ride(ctx, m, k, c) { if (m.rx) oval(ctx, m, k, c); else if (m.x2 !== undefined) { lane(ctx, m, k); chevrons(ctx, m, c); } else { ring(ctx, m, k); const mid = (m.r || 90) - (m.w || 40) / 2; for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + (c.motion ? c.time * 1.4 : 0); lay(ctx, chev(), m.x + Math.cos(a) * mid, m.y + Math.sin(a) * mid, a + Math.PI / 2, 0.9); } } },
   quarter(ctx, m, k, c) { disc(ctx, m, k); lay(ctx, burstPages(), m.x, m.y, c.motion ? c.time * (1 + 3 * k) : 0.3, (0.75 + 0.25 * k) * Math.min(1.5, (m.r || 34) / 32)); },
   erase(ctx, m, k, c) {
     if (m.w) ring(ctx, m, k); else disc(ctx, m, k);
@@ -557,8 +571,8 @@ const MARK = {
 };
 function cane(ctx, m, k, dead, c) {
   along(ctx, m, (L) => {
-    const s = Math.min(1.25, Math.max(0.6, (m.w || 26) / 30)), step = 120 * s, len = L * clamp01(k), q = vinePart(dead), a = ctx.globalAlpha;
-    for (let x = 0, i = 0; x < len; x += step, i++) { const f = Math.min(1, (len - x) / step); if (f < 0.04) break; const sw = (4 + 120 * f) / q.bw; ctx.drawImage(q, 0, 0, q.width * sw, q.height, x - 4 * s, q.by * s + (dead ? Math.sin(i * 2) * 5 : 0), q.bw * sw * s, q.bh * s); }
+    const s = Math.min(1.25, Math.max(0.6, (m.w || 26) / 30)), step = 120 * s, len = Math.min(L * clamp01(k), (VINE - 4) * s), q = vinePart(dead), a = ctx.globalAlpha;
+    if (len > 4) { const sw = len / s + 4; ctx.drawImage(q, 0, 0, q.width * sw / q.bw, q.height, -4 * s, q.by * s, sw * s, q.bh * s); }
     if (dead) return;
     lay(ctx, vineTip(), len, Math.sin(len / step * 2 * TAU) * 6 * s, 0, s * (1 + (c.motion ? Math.sin(c.time * 14) * 0.08 : 0))); if (len > 90) { ctx.globalAlpha = a * (c.motion ? 0.7 + 0.3 * Math.sin(c.time * 8) : 1); lay(ctx, knot(), len * 0.5, 0, c.motion ? c.time : 0, 1); ctx.globalAlpha = a; }
   });

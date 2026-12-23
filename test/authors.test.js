@@ -17,8 +17,8 @@ const context = (arena, player, boss) => ({ x: boss.x, y: boss.y, r: 40, W, H, p
 
 /** How far the player is from being hit by a mark (negative = it would catch them). */
 function clearance(m, x, y) {
-  if (m.type === 'wake' || m.type === 'sink') return 999;
-  if (m.type === 'line') {
+  if (['wake', 'puddle', 'splashed', 'stamped', 'heard', 'fired'].includes(m.type)) return 999;
+  if (m.type === 'shot') {
     const dx = m.x2 - m.x, dy = m.y2 - m.y, t = Math.max(0, Math.min(1, ((x - m.x) * dx + (y - m.y) * dy) / (dx * dx + dy * dy || 1)));
     return Math.hypot(x - m.x - dx * t, y - m.y - dy * t) - (m.w / 2 + PR);
   }
@@ -64,7 +64,7 @@ function fight(rules, arena, start, boss) {
     for (const v of rules.step(au, DT, context(arena, player, b))) {
       if (v.type === 'move') { b.x = v.x; b.y = v.y; }
       if (v.type === 'hit') hits.push(v);
-      if (v.type === 'pages' && au.marks[0]?.type === 'line' && clearance(au.marks[0], player.x, player.y) < 0) hits.push(v);
+      if (v.type === 'pages' && au.marks[0]?.type === 'shot' && clearance(au.marks[0], player.x, player.y) < 0) hits.push(v);
     }
     for (const m of au.marks) if (!seen.has(m)) seen.set(m, t);
     t += DT;

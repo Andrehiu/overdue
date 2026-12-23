@@ -18,21 +18,22 @@ export default {
     const out = [];
     if (!au.said) {
       au.said = true;
-      au.marks.push({ type: 'ring', x: c.x, y: c.y, r: DRAFT.r, w: DRAFT.w * 2, k: 0 });
+      au.marks.push({ type: 'erase', x: c.x, y: c.y, r: DRAFT.r + DRAFT.w, w: DRAFT.w * 2, k: 0 });
       out.push({ type: 'erase', shape: { kind: 'ring', x: c.x, y: c.y, r: DRAFT.r, w: DRAFT.w }, stay: DRAFT.act }, { type: 'sound', id: 'spawn' });
     }
     if (au.move === 'tell') {
       const done = tick(au, dt, DRAFT.tell);
       au.marks[0].k = au.k;
-      if (done) { au.marks.length = 0; enter(au, 'act'); au.fanT = DRAFT.fanFirst; }   // the floor itself shows the hole
+      if (done) { au.marks[0].type = 'erased'; au.marks[0].k = 0; enter(au, 'act'); au.fanT = DRAFT.fanFirst; }   // the floor itself shows the hole
     } else if (au.move === 'act') {
       const done = tick(au, dt, DRAFT.act);
+      au.marks[0].k = au.k;
       if ((au.fanT -= dt) <= 0) {
         au.fanT = DRAFT.fanEvery;
         const aim = Math.atan2(c.player.y - c.y, c.player.x - c.x), n = c.tier >= 1 ? 7 : 5;
         out.push({ type: 'pages', x: c.x, y: c.y, angles: Array.from({ length: n }, (_, i) => aim + (i - (n - 1) / 2) * DRAFT.spread), speed: DRAFT.speed }, { type: 'sound', id: 'shoot' });
       }
-      if (done) enter(au, 'rest');
+      if (done) { au.marks.length = 0; enter(au, 'rest'); }
     } else if (tick(au, dt, DRAFT.rest)) calm(au);
     return out;
   },

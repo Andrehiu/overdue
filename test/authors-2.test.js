@@ -88,7 +88,7 @@ test('green: a book across a side vine stuns for 1.5 s; one along a vine or at i
   }
   const { au, c } = cast();
   green.step(au, DT, { ...c, books: [book(300, 250, 0, 6000)] });
-  assert.equal(au.stun, 1); assert.equal(au.marks.length, 0);
+  assert.equal(au.stun, 1); assert.deepEqual(au.marks.map((m) => m.type), ['cut']);
   assert.equal(hits(run(green, au, 1.4, c)), 0);
   assert.notEqual(au.move, 'idle');
   run(green, au, 0.2, c);
@@ -100,8 +100,8 @@ test('clock: the track is drawn 0.9 s before it rides, pages at each quarter, ne
   const au = clock.create(), c = ctx({ x: A.W / 2, y: 130 }, { x: A.W / 2, y: A.H / 2, r: R }, { dir: -1 });
   clock.start(au, c);
   assert.ok(CLOCKA.tell >= 0.6);
-  assert.equal(au.marks.find((m) => m.type === 'track').dir, -1);
-  assert.equal(au.marks.filter((m) => m.type === 'spot').length, 4);
+  assert.equal(au.marks.find((m) => m.rx).dir, -1);
+  assert.equal(au.marks.filter((m) => m.type === 'quarter').length, 4);
   const ev = run(clock, au, 9, c);
   const pages = ev.filter((e) => e.type === 'pages');
   assert.equal(pages.length, 4);

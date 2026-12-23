@@ -1,7 +1,7 @@
 // The Night Shift's author: stamps DUE where you stand, three in a row. Keep moving. Pure rules (see common.js).
 import { newAu, enter, tick, calm, caught } from './common.js';
 
-export const NIGHT = { stamps: 3, gap: 0.45, warn: 0.75, r: 46, rowdyR: 56, riotR: 62, flash: 0.2, rest: 0.6 };
+export const NIGHT = { stamps: 3, gap: 0.45, warn: 0.75, r: 46, rowdyR: 56, riotR: 62, flash: 0.35, rest: 0.6 };
 export const stampRadius = (noise) => (noise >= 3 ? NIGHT.riotR : noise === 2 ? NIGHT.rowdyR : NIGHT.r);
 
 export default {
@@ -14,9 +14,9 @@ export default {
     au.clock += dt;
     for (let i = au.marks.length - 1; i >= 0; i--) {
       const m = au.marks[i];
-      m.age += dt; m.k = Math.min(1, m.age / NIGHT.warn);
+      m.age += dt; m.k = m.done ? Math.min(1, (m.age - NIGHT.warn) / NIGHT.flash) : Math.min(1, m.age / NIGHT.warn);
       if (!m.done && m.age >= NIGHT.warn - 1e-9) {
-        m.done = true;
+        m.done = true; m.type = 'stamped'; m.k = 0;
         if (caught(c.player, m.x, m.y, m.r)) out.push({ type: 'hit', x: m.x, y: m.y });
         out.push({ type: 'burst', x: m.x, y: m.y }, { type: 'sound', id: 'explode' });
       }

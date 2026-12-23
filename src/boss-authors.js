@@ -13,7 +13,7 @@ import { shake, burst } from './effects.js';
 import { sim } from './sim.js';
 import { authorCharge, authorDrift } from './author-moves.js';
 import { calm } from './authors/common.js';
-import { drawAuthor, drawAuthorMarks } from './art/authors.js';
+import { drawAuthor, drawAuthorMarks, drawAuthorFallen, warmAuthor, freeAuthor, AUTHOR_KINDS, AUTHOR_LOOK } from './art/authors.js';
 import night from './authors/author-night.js';
 import sunken from './authors/author-sunken.js';
 import horror from './authors/author-horror.js';
@@ -57,7 +57,7 @@ function act(e, ev, extra) {
 }
 
 /** Under = can't be hit (damageEnemy) and can't be bumped into. */
-function sync(e) { e.under = e.au.under; e.cr = e.au.under ? -1000 : e.cr0; }
+function sync(e) { e.under = e.au.under; e.cr = e.au.under ? -1000 : e.au.cr ?? e.cr0; }   // au.cr: an attack that narrows his body to its lane
 
 /** At most MAX_ADDS of his Overdue little ones at a time. */
 function summon(e, dt, tier) {
@@ -92,19 +92,27 @@ function step(rules, extra, e, dt, phase) {
   else { rules.start(au, context(e, phase, extra)); sync(e); }
 }
 
-const art = { look: 0, white: false, book: null, time: 0, motion: true };
-const artEnv = () => { art.time = game.time; art.motion = settings.motion; return art; };
+const art = { look: 0, white: false, time: 0, motion: true, player: null };
+const artEnv = (white = false) => { art.time = game.time; art.motion = settings.motion; art.player = player; art.white = white; return art; };
+
+// The beaten book stays where it fell, and the sprites of the room's author are built at its door and given back on leaving.
+let fallen = null, warmed = null;
+export function fellAuthor(e) { if (e.au) fallen = { kind: e.au.kind, x: e.x, y: e.y, phase: e.phase, vs: e.vs, at: game.time, t: 0 }; }
+export function drawFallen(ctx) { if (fallen) { fallen.t = game.time - fallen.at; drawAuthorFallen(ctx, fallen, artEnv()); } }
+export function readyAuthor(kind) { if (AUTHOR_KINDS.includes(kind)) warmAuthor((warmed = kind)); }
+export function leaveAuthor() { if (warmed) freeAuthor(warmed); fallen = warmed = null; }
 
 export function addAuthor(rules, extra = {}) {
   return addBoss(rules.kind, {
     spawnAt: extra.spawnAt || (() => ({ x: W / 2, y: 130 })),
     intro: extra.intro || ((e) => ['ROGUE AUTHOR', e.name]),
     lead: extra.lead,
-    init(e) { e.au = rules.create(); e.cr0 = e.cr; e.rng = new Rng(hashString(`${rules.kind}:${game.seed}:${isStory() ? game.wingN : 0}`)); },
+    init(e) { const look = AUTHOR_LOOK[rules.kind]; if (look) { e.bar = look.bar; e.glow = look.glow; }
+      e.au = rules.create(); e.cr0 = e.cr; e.rng = new Rng(hashString(`${rules.kind}:${game.seed}:${isStory() ? game.wingN : 0}`)); },
     step: (e, dt, phase) => step(rules, extra, e, dt, phase),
     phase(e) { rules.stop?.(e.au); calm(e.au); sync(e); },   // the phase change: he does nothing
     heard: (e, kind, x, y) => rules.heard?.(e.au, kind, x, y),
-    draw(g, e, look, white) { const a = artEnv(); a.look = look; a.white = white; a.book = BOSSES.author.draw; drawAuthor(g, e, a); },
+    draw(g, e, look, white) { const a = artEnv(white); a.look = look; drawAuthor(g, e, a); },
     tell(g, e) { drawAuthorMarks(g, e, artEnv()); },
   });
 }

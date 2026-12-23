@@ -51,7 +51,7 @@ import { tideState } from './mechanic-noise-tide.js';
 import { inkEscape } from './boss-inkmaw.js';
 import { MONSTERS, BOSSES } from './monsters.js';
 import { bossKind } from './bosses.js';
-import { forceAuthor } from './boss-authors.js';
+import { forceAuthor, fellAuthor, readyAuthor, leaveAuthor } from './boss-authors.js';
 import { renderCodexBooks } from './codex-books.js';
 import { pageReset, pageRoom, pageStep, pageSpot } from './torn-pages-live.js';
 import { walkGrid, wallRects, collideWorld, updateFlow, resetFlow, dropFlow } from './nav.js';
@@ -359,6 +359,7 @@ function clearWorld() {
   lookRoomStart();
   mech.leave?.();
   setMechanic(null);
+  leaveAuthor();
   pageReset();
   for (const arr of [enemies, books, hazards, rings, telegraphs, pickups, particles, texts, flashes, cats, stamps, puddles]) arr.length = 0;
   for (const q of HITFX) q.on = false;
@@ -385,6 +386,7 @@ function startWave(n) {
   if (n !== 1) game.guide = null;
   setSpawnQueue(game.guide ? [] : (isStory() ? composeRoom(game.wingN, n, rng, game.diff, new Rng(hashString(`editions:${game.seed}:${game.wingN}:${n}`))) : composeWave(n, rng)).spawns);   // guided room: beats add their own spawns
   game.waveT = 0; game.noHitWave = true; game.boss = null;
+  if (isStory() && game.diff.kind === 'boss') readyAuthor(bossKind());
   game.surviveT = isSurvive() ? SURVIVE_SECONDS : 0;
   game.event = isStory() && !game.guide ? newEvent(n) : null;   // v1.29.0: some story rooms get a twist (events.js)
   game.prevEvent = game.event?.kind ?? null;
@@ -1494,6 +1496,7 @@ function killEnemy(e, src = 'other') {
     shake(0.3);
   }
   if (e.type === 'boss') {
+    fellAuthor(e);
     game.boss = null;
     game.timeScale = 0.2; game.freeze = 0.15;
     shake(1); game.flash = 0.6;
