@@ -34,7 +34,7 @@ import { FX, fxBind, fxClear, fxBounce, fxShelf, fxInkSplash, fxUnlock, fxUpdate
 import { NOISE, newNoise, startRoom, onKill, onHit, fade, bank, reinforce, shhhNeed, shhhPower } from './noise.js';
 import { DEBUG, PERF, DPR_OVERRIDE, stress, $, content, rotated, touch, vw, vh, arena, game, player, courier, uiK, UW, UH, stage, dpr, canvas, viewScale, sound, contentRect, toContent, keys, mouse, settings, progress, stats, rl, zaps, makePlayer, freeQueue, enemies, books, hazards, rings, telegraphs, pickups, particles, texts, flashes, cats, stamps, puddles, HITFX, spawnQueue, isStory, isSurvive, isNoisy, shhhReady, wingDef, tipSeen, markTip, loadJSON, saveJSON, tips, btnDash, btnShhh, BOSS_TRANS, comboMult, orbitRest, orbiterPositions, ORBIT_SCALE, tester, TESTER_KEY, saveProgress, hooks, setProgress, setStats, setRl, setPlayer, setArena, setSpawnQueue, setFps, setRotated, setView, setTester, fps } from './state.js';
 import { showEnding, endsStory } from './pictures.js';
-import { setSetting, toast, showScreen, BEST_KEY, showGameOver, bankRun, lockLandscape, renderFineBadges, maybeNudge, isStandalone, initScreens } from './screens.js';
+import { setSetting, toast, showScreen, BEST_KEY, showGameOver, bankRun, bankSoFar, lockLandscape, renderFineBadges, maybeNudge, isStandalone, initScreens } from './screens.js';
 import { newEvent, updateEvent, forceEvent } from './room-events.js';
 import { freeFresh, renderBuild, closeBuildPop, renderReach } from './build-strip.js';
 import { updateOrbiters, updateCats, ORBIT_RADIUS } from './companions.js';
@@ -186,6 +186,9 @@ addEventListener('keydown', (e) => {
 addEventListener('keyup', (e) => { keys.delete(e.code); if ((e.code === 'KeyE' || e.code === 'KeyQ') && lib.shhhUp()) actions.shhh = true; });
 addEventListener('blur', () => { keys.clear(); mouse.down = false; if (game.state === 'playing') pause(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && game.state === 'playing') pause(); });
+// Closing or reloading mid-chapter keeps the fines: iOS may kill a hidden page without another event.
+document.addEventListener('visibilitychange', () => { if (document.hidden) bankSoFar(); });
+addEventListener('pagehide', () => bankSoFar());
 
 function onKeyPress(k) {
   sound.init();
@@ -357,7 +360,7 @@ function startRun(mode = 'endless', wing = 1, opts = {}) {
   const bonus = runBonuses(progress);
   Object.assign(game, { wave: 0, score: 0, kills: 0, combo: 0, comboT: 0, bestCombo: 0, playTime: 0, owned: {}, renews: bonus.renews, banishes: bonus.banishes, banished: new Set(),
     freeze: 0, timeScale: 1, trauma: 0, flash: 0, boss: null, mode, wingN: mode === 'story' ? clamp(wing, 1, WINGS.length) : 1, diff: null,
-    guide: null, fines: 0, cards: bonus.cards, banked: null, wingCleared: false, pageFound: null, door: null, bonusPicks: 0, bonusFrom: [], event: null, prevEvent: null, eventLog: [], pickIsBonus: false, afterBonus: false, rarePick: false, rareId: null, cursedOffer: null, healPick: false, headLeft: 0, headTotal: 0, noise: newNoise(), shushReady: false });
+    guide: null, fines: 0, paid: 0, fineRate: bonus.fineMult, cards: bonus.cards, banked: null, wingCleared: false, pageFound: null, door: null, bonusPicks: 0, bonusFrom: [], event: null, prevEvent: null, eventLog: [], pickIsBonus: false, afterBonus: false, rarePick: false, rareId: null, cursedOffer: null, healPick: false, headLeft: 0, headTotal: 0, noise: newNoise(), shushReady: false });
   setStats(applyKits(applyRenovations(lib.startRun(mode, baseStats()), progress), progress.bag, mode));
   game.flags = bagFlags(progress.bag, mode); game.kit = kitField(progress.bag, mode);
   syncLook();
@@ -510,7 +513,7 @@ function settleRoom() {
   const wingDone = isStory() && game.wave >= bossRoom(game.wingN);
   const noisePay = wingDone ? bankNoise() : 0;   // clearing the wing banks the pot
   game.wingCleared = wingDone;
-  if (wingDone) bankRun('c');
+  if (wingDone) bankRun('c'); else bankSoFar();
   return (game.settled = { bonus, fine, wingDone, noisePay });
 }
 
