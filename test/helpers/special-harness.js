@@ -34,7 +34,7 @@ export function play(mod, opts = {}, how = mod.bot, { max = 90, motion = true, h
         if (!blocked(player.x, ny)) player.y = ny;
       }
     }
-    for (const e of mod.step(s, dt, c)) { events.push(e); if (e.type === 'done' || e.type === 'fail') result = e.type; }
+    for (const e of mod.step(s, dt, c)) { events.push(e); if (e.type === 'push' && !blocked(player.x + e.dx, player.y + e.dy)) { player.x += e.dx; player.y += e.dy; } if (e.type === 'done' || e.type === 'fail') result = e.type; }
     t += dt;
   }
   return { result, t, events, s, f, player };

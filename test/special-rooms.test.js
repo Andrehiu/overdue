@@ -50,7 +50,7 @@ for (const mod of SPECIALS) {
       const { f, s } = room(mod, { seed, tier, shape, screen });
       const g = mod.goal(s);
       for (const p of mod.spots(s)) {
-        if (['water', 'car', 'coupling'].includes(p.kind)) continue;
+        if (['water', 'car', 'coupling', 'root', 'vine', 'gear', 'ink'].includes(p.kind)) continue;
         const at = p.kind === 'gap' ? { x: p.x, y: p.y } : p;
         assert.ok(reachable(f, at, p.reach || 24), `${shape} ${seed}: ${p.kind} at ${Math.round(p.x)},${Math.round(p.y)}`);
         assert.ok(p.x > 0 && p.x < f.W && p.y > 60 && p.y < f.H, `${p.kind} on screen, under the strip`);

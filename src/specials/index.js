@@ -3,5 +3,6 @@ import closing from './nightshift.js';
 import bail from './sunken.js';
 import candles from './horror.js';
 import train from './western.js';
+import heart from './conservatory.js';
 
-export const SPECIALS = [closing, bail, candles, train];
+export const SPECIALS = [closing, bail, candles, train, heart];
