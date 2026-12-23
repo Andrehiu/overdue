@@ -1,5 +1,6 @@
 // Rendering: the background, lighting, every draw* function, the HUD and touch controls. Reads state.js; changes nothing in the game.
 // Split out of main.js in v1.24.1 with no behaviour change.
+import { bossLit, faint, BOSS_FLASH } from './flash.js';
 import { NOISE, tierIndex, shhhNeed } from './noise.js';
 import { fps, game, arena, ctx, settings, player, courier, stats, books, hazards, enemies, rings, telegraphs, flashes, wingDef, viewScale, dpr, canvas, pickups, puddles, orbiterPositions, orbitRest, ORBIT_SCALE, cats, zaps, stamps, texts, uiK, touch, mouse, BOSS_TRANS, short, particles, isStory, UW, comboMult, spawnQueue, isSurvive, btnDash, btnShhh, UH, DEBUG, HITFX, PERF, LIGHTRES, stress, isNoisy, shhhReady } from './state.js';
 import * as lib from './librarian-live.js';
@@ -595,24 +596,32 @@ function drawEnemy(e) {
   if (draw) return draw(ctx, e, artEnv);
   drawArtEnemy(ctx, e, artEnv);
 }
-/** The common boss frame (turned toward the player, scaled, transforming); each boss draws itself inside it. */
-function drawBossFrame(ctx, e) {
-  const look = Math.atan2(player.y - e.y, player.x - e.x), B = BOSSES[e.bossKind || 'author'];
+/** The common boss frame (turned toward the player, scaled, transforming); each boss draws itself inside it. `white` draws the art's white pose:
+ *  bosses get it only as a faint copy on top (src/flash.js), so e.flash is off for the normal drawing. */
+function drawBossFrame(ctx, e, white = false) {
+  const look = Math.atan2(player.y - e.y, player.x - e.x), B = BOSSES[e.bossKind || 'author'], hit = e.flash;
+  e.flash = white ? 1 : 0;
   ctx.save(); ctx.translate(e.x, e.y);
-  if (B.plain) { B.draw(ctx, e); ctx.restore(); return; }   // draws its own poses: no turning, squash or shake
-  if (e.vs !== 1) ctx.scale(e.vs, e.vs);
-  if (e.trans > 0) { const k = 1 + 0.18 * Math.sin((e.trans / BOSS_TRANS) * Math.PI); ctx.scale(k, k); }
-  if (e.stun > 0) { ctx.rotate(Math.sin(e.t * 20) * 0.15); }
-  if (BOSSES[e.bossKind]?.world) { ctx.restore(); return BOSSES[e.bossKind].draw(ctx, e); }
-  BOSSES[e.bossKind || 'author'].draw(ctx, e, look, e.flash > 0 || (e.trans > 0 && Math.sin(e.trans * 40) > 0));
-  ctx.restore();
+  if (B.plain) B.draw(ctx, e);   // draws its own poses: no turning, squash or shake
+  else {
+    if (e.vs !== 1) ctx.scale(e.vs, e.vs);
+    if (e.trans > 0) { const k = 1 + 0.18 * Math.sin((e.trans / BOSS_TRANS) * Math.PI); ctx.scale(k, k); }
+    if (e.stun > 0) { ctx.rotate(Math.sin(e.t * 20) * 0.15); }
+    if (B.world) { ctx.restore(); ctx.save(); B.draw(ctx, e); } else B.draw(ctx, e, look, white);
+  }
+  ctx.restore(); e.flash = hit;
 }
-addMonster('boss', { draw: drawBossFrame });
+addMonster('boss', { draw: (ctx, e) => drawBossFrame(ctx, e) });
 addBoss('author', { draw: (g, e, look, white) => drawBoss(e, look, white) });
 addBoss('harbourmaster', { draw: drawHarbourmaster });
 
 function drawTells() {
-  for (const e of enemies) { MONSTERS[e.type]?.tell?.(ctx, e); if (e.bossKind) BOSSES[e.bossKind].tell?.(ctx, e); }
+  for (const e of enemies) {
+    if (!e.bossKind) { MONSTERS[e.type]?.tell?.(ctx, e); continue; }
+    const hit = e.flash; e.flash = 0; MONSTERS[e.type]?.tell?.(ctx, e); BOSSES[e.bossKind].tell?.(ctx, e); e.flash = hit;
+    // after the lit layer, or that would paint over it
+    if (bossLit(e, game.time, hit > 0, e.trans, BOSS_TRANS)) faint(ctx, BOSS_FLASH.alpha, () => drawBossFrame(ctx, e, true));
+  }
 }
 
 function drawBoss(e, look, white) {
