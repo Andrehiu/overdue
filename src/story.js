@@ -16,6 +16,7 @@ import { HORROR } from './book-horror.js';
 import { WESTERN } from './book-western.js';
 import { CONSERVATORY } from './book-conservatory.js';
 import { CLOCKWORK } from './book-clockwork.js';
+import { UNWRITTEN_BOOK } from './book-unwritten.js';
 
 export { CURVE, CURVE_ACT2 };
 
@@ -125,7 +126,7 @@ export const WINGS = [
 
 /** New books live in their own files: each is { id (books.js), chapter (chapters.js fields), wings: [...], theme?: {act, name, short, blurb, colours} }.
  *  Import it above and add it here, in wing-number order (the first one's wings are 19 onwards). */
-const NEW_BOOKS = [HORROR, WESTERN, CONSERVATORY, CLOCKWORK];
+const NEW_BOOKS = [HORROR, WESTERN, CONSERVATORY, CLOCKWORK, UNWRITTEN_BOOK];
 export function addBook(b) {
   CHAPTERS[b.id] = b.chapter;
   WINGS.push(...b.wings);

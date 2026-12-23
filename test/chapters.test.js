@@ -16,7 +16,8 @@ test('wings 1-10 are The Night Shift chapters, 11-18 The Sunken Stacks, with the
 test('a book added from its own file brings its wings, chapter data and theme; a wing can override a field', () => {
   const colours = { ...THEMES[2], wall: '#000001' };
   const wing = (id, extra = {}) => ({ ...S.WINGS[17], act: 3, id, ...extra });
-  const n = S.WINGS.length, next = n + 1;   // the next unbuilt wing belongs to The Unwritten
+  S.WINGS.length = 38;   // every book is built now: take The Unwritten out again to add a stand-in for it
+  const n = S.WINGS.length, next = n + 1;
   S.addBook({ id: 'unwritten', chapter: { ...CHAPTERS.sunken, rooms: 5, elite: 3, boss: 5, curve: [1, 4, 5, 8, 10], theme: 'test-book' },
     theme: { act: 4, name: 'The Unwritten', short: 'Act VII', blurb: 'Dry.', colours }, wings: [wing('w1'), wing('w2', { chapter: { boss: 6, rooms: 6, curve: [1, 2, 4, 5, 8, 10] } })] });
   assert.equal(S.WINGS.length, n + 2);

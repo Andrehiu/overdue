@@ -28,8 +28,11 @@ export function spineState(progress, book, tester = false) {
 }
 export function shelfModel(progress, { tester = false, msg = '', sel = null } = {}) {
   const c = contInfo(progress);
+  // All 35 chapters done: the shelf says so. With no lost chapter left to continue either, its button goes back to the first book.
+  const all = BOOKS.every((b) => isBookFinished(progress, b.id));
   return {
-    fines: progress.fines, msg, sel, cont: { chapter: c.chapter, name: c.name },
+    fines: progress.fines, msg: msg || (all ? 'All seven books finished' : ''), sel,
+    cont: { chapter: c.chapter, name: c.name, ...(all && cleared(progress).includes(c.wing) ? { again: BOOKS[0].name } : {}) },
     books: BOOKS.map((b) => ({ id: b.id, state: spineState(progress, b, tester), done: b.main.filter((w) => cleared(progress).includes(w)).length, total: b.main.length })),
   };
 }

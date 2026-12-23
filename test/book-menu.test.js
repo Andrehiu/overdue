@@ -9,15 +9,15 @@ const { hintFor, hintLines } = await import('../src/torn-pages.js');
 const P = (o) => normalizeProgress(o);
 const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 
-test('shelf: a new save, a finished first book, and books that are not built', () => {
+test('shelf: a new save, a finished first book, and locked books', () => {
   const fresh = M.shelfModel(P({}));
-  assert.deepEqual(fresh.books.map((b) => b.state), ['open', 'locked', 'locked', 'locked', 'locked', 'locked', 'soon']);
+  assert.deepEqual(fresh.books.map((b) => b.state), ['open', 'locked', 'locked', 'locked', 'locked', 'locked', 'locked']);
   assert.deepEqual(fresh.cont, { chapter: 1, name: 'Front Desk' });
   const p = P({ cleared: range(1, 10), unlocked: 11 }), m = M.shelfModel(p);
   assert.deepEqual(m.books.slice(0, 2).map((b) => [b.state, b.done, b.total]), [['done', 5, 5], ['open', 0, 5]]);
   assert.equal(M.lockedWhy(P({}), 'sunken'), 'Finish The Night Shift to open');
   assert.equal(M.lockedWhy(P({}), 'conservatory'), 'Finish The Western to open');
-  assert.equal(M.lockedWhy(P({}), 'unwritten'), 'Coming later');
+  assert.equal(M.lockedWhy(P({}), 'unwritten'), 'Finish The Clockwork Archive to open');
   assert.equal(M.shelfModel(P({}), { tester: true }).books[1].state, 'open');
 });
 
@@ -38,14 +38,15 @@ test('every lost chapter has a hint', () => {
   assert.equal(hintFor(1), ''); assert.equal(hintLines(1), null);
 });
 
-test('next chapter: along the book, into the next book, and nothing after the last one built', () => {
+test('next chapter: along the book, into the next book, and nothing after the last chapter', () => {
   const after = (cleared) => P({ cleared, books: { opened: 1 } });
   assert.equal(M.nextUp(after([1]), 1), 2);
   assert.equal(M.nextUp(after([1, 2, 4, 7, 10]), 10), 11);
   assert.equal(M.nextUp(P({ cleared: range(1, 18) }), 18), 19);
   assert.equal(M.nextUp(P({ cleared: range(1, 28) }), 28), 29);
   assert.equal(M.nextUp(P({ cleared: range(1, 33) }), 33), 34);
-  assert.equal(M.nextUp(P({ cleared: range(1, 38) }), 38), null);
+  assert.equal(M.nextUp(P({ cleared: range(1, 38) }), 38), 39);
+  assert.equal(M.nextUp(P({ cleared: range(1, 43) }), 43), null);
   assert.equal(M.nextUp(P({ cleared: [1, 2, 3], books: { opened: 4 } }), 3), 4, 'from a lost chapter: the next main one');
 });
 
@@ -61,4 +62,22 @@ test('the open book names the selected chapter\'s Editions, only when it has any
   assert.equal(M.bookModel(p, 'nightshift', 'c0').note, undefined, 'the tutorial chapter has none');
   assert.equal(M.bookModel(p, 'nightshift', 'c1').note, "Editions: Annotated");
   assert.equal(M.bookModel(P({}), 'nightshift', 'l0').note, undefined, 'an unfound lost chapter gives nothing away');
+});
+
+test('shelf: all seven books finished says so; lost chapters only, or half way, still continue', async () => {
+  const { BOOKS } = await import('../src/books.js');
+  const main = BOOKS.flatMap((b) => b.main), lost = BOOKS.flatMap((b) => b.lost);
+  const at = (done) => M.shelfModel(P({ cleared: done, unlocked: 44 }));
+  const everything = at([...main, ...lost]);
+  assert.equal(everything.msg, 'All seven books finished');
+  assert.equal(everything.cont.again, BOOKS[0].name);
+  const lostLeft = at(main);
+  assert.equal(lostLeft.msg, 'All seven books finished');
+  assert.equal(lostLeft.cont.again, undefined);
+  assert.equal(lostLeft.cont.chapter, null);   // the button offers the lost chapter still to play
+  for (const some of [lost, main.slice(0, 12)]) {
+    const m = at(some);
+    assert.equal(m.msg, '');
+    assert.equal(m.cont.again, undefined);
+  }
 });
