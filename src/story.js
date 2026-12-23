@@ -224,7 +224,14 @@ export function composeRoom(wing, room, rng, d = difficulty(wing, room), edRng =
   const plan = editionPlan(def, room, roomsIn(wing), edRng);   // v1.21.0 Editions: own seeded stream, so the main rng is untouched
   if (plan) opts.edition = plan;
   const pos = curveRoom(room, wing);
-  if (d.goal !== 'survive') return composeWave(pos, rng, { ...opts, budget: d.budget });
+  if (d.goal !== 'survive') {
+    const wave = composeWave(pos, rng, { ...opts, budget: d.budget });
+    if (def.early) {   // the wing's own monsters come sooner (`early` scales their spawn times)
+      for (const s of wave.spawns) if (def.enemyTypes?.[s.type]) s.t = +(s.t * def.early).toFixed(3);
+      wave.spawns.sort((a, b) => a.t - b.t);
+    }
+    return wave;
+  }
   // Survive: a rising siege. The total budget is split into three chunks weighted toward the end (20% / 30% / 50%),
   // and each chunk's spawn times are fitted into its own slice of the timer, so the same enemies arrive in a
   // thin trickle first and a crush last. Every spawn lands before SURVIVE_END, never at the buzzer.

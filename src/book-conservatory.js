@@ -5,6 +5,7 @@ import { CURVE_ACT2 } from './chapters.js';
 import { CONSERVATORY_THEME, CONSERVATORY_WING, CHAPTERS as NAMES } from './art/conservatory.js';
 import { addMonster } from './monsters.js';
 
+const OWN_HP = 1.25;   // the book's own monsters take longer to beat than their base numbers
 // Opt-in: only wings that list them in `enemyTypes`. Their step, draw and tell are added by the mechanic. `noScale`: the art's own size.
 const PLANT_DEF = {
   snapdragon: { r: 15, hp: 6, speed: 1, score: 160 },   // rooted: speed is only there so it can shoot as an elite
@@ -14,9 +15,9 @@ const PLANT_DEF = {
 };
 const WAVE = { snapdragon: { cost: 3, unlock: 1, maxGroup: 2 }, puff: { cost: 1.5, unlock: 1, maxGroup: 2 }, hog: { cost: 4, unlock: 2, maxGroup: 1 }, mantis: { cost: 2.5, unlock: 2, maxGroup: 2 } };
 const BURST = { snapdragon: ['#ff7f8f', '#c8f08a'], puff: ['#fff0b0', '#e8a0c0'], hog: ['#8ecb52', '#f2ffd2'], mantis: ['#f6ecd0', '#c8f08a'] };
-for (const type of Object.keys(PLANT_DEF)) addMonster(type, { def: { ...PLANT_DEF[type], noScale: true }, wave: { weight: 1, ...WAVE[type] }, burst: BURST[type] });
+for (const type of Object.keys(PLANT_DEF)) addMonster(type, { def: { ...PLANT_DEF[type], hp: Math.round(PLANT_DEF[type].hp * OWN_HP), noScale: true }, wave: { weight: 1, ...WAVE[type] }, burst: BURST[type] });
 
-const wing = (i, id, extra) => ({ act: 5, id, name: NAMES[i].name, floorHue: CONSERVATORY_WING.floorHue, rug: CONSERVATORY_WING.rug, gapMult: 0.62, unlockShift: 1, ...extra });
+const wing = (i, id, extra) => ({ act: 5, id, name: NAMES[i].name, floorHue: CONSERVATORY_WING.floorHue, rug: CONSERVATORY_WING.rug, gapMult: 0.62, unlockShift: 1, eliteRate: 0.7, early: 0.7, ...extra });
 
 export const CONSERVATORY = {
   id: 'conservatory',
@@ -24,14 +25,14 @@ export const CONSERVATORY = {
   theme: { act: 5, name: 'The Overgrown Conservatory', short: 'Act V', blurb: 'Your books cut the vines. Loud makes them grow.', colours: CONSERVATORY_THEME },
   wings: [
     wing(0, 'glasshouse', { icon: '🌱', blurb: 'Vines creep in from the walls. Throw and they fall.', intro: 'Somebody watered the reference shelves.', taunt: 'Grow up.', cleared: 'Pruned.',
-      shapes: ['scatter', 'pillars', 'reading'], eliteShare: 0.7, weights: { bunny: 1, notice: 1.3, patron: 2.5, golem: 0, worm: 0 }, enemyTypes: { puff: 8.2 }, vines: { cfg: { spawnEvery: 2.4, maxBlocked: [0.05, 0.07, 0.12, 0.16] } }, chapter: { spawnMult: 2.3 } }),
+      shapes: ['scatter', 'pillars', 'reading'], eliteShare: 0.3, weights: { bunny: 1, notice: 1.3, patron: 2.5, golem: 0, worm: 0 }, enemyTypes: { puff: 8.2 }, vines: { cfg: { spawnEvery: 2.4, maxBlocked: [0.05, 0.07, 0.12, 0.16] } }, chapter: { spawnMult: 1.579 } }),
     wing(1, 'pollen', { icon: '🌼', blurb: 'Pollen Puffs. A sneeze scatters your books.', intro: 'Bring a handkerchief.', taunt: 'Bless you. Pay up.', cleared: 'The air clears.',
-      shapes: ['pillars', 'scatter', 'reading'], eliteShare: 0.9, weights: { bunny: 1, notice: 1.2, patron: 1.2, golem: 0, worm: 0 }, enemyTypes: { puff: 11 }, vines: {}, chapter: { spawnMult: 2.4 } }),
+      shapes: ['pillars', 'scatter', 'reading'], eliteShare: 0.3, weights: { bunny: 1, notice: 1.2, patron: 1.2, golem: 0, worm: 0 }, enemyTypes: { puff: 11 }, vines: {}, chapter: { spawnMult: 1.586 } }),
     wing(2, 'hedgemaze', { icon: '🌿', blurb: 'Hedges close the short ways. Old readers return.', intro: 'The short cut grew over.', taunt: 'Lost? Overdue.', cleared: 'You found the way out.',
-      shapes: ['aisles', 'pillars', 'reading'], eliteShare: 0.45, weights: { bunny: 1, notice: 1.3, patron: 0.64, worm: 1, golem: 1.1 }, enemyTypes: { snapdragon: 5.5, puff: 6.1 }, vines: { walls: true }, chapter: { spawnMult: 2.401 } }),
+      shapes: ['aisles', 'pillars', 'reading'], eliteShare: 0.25, weights: { bunny: 1, notice: 1.3, patron: 0.64, worm: 1, golem: 1.1 }, enemyTypes: { snapdragon: 5.5, puff: 6.1 }, vines: { walls: true }, chapter: { spawnMult: 1.598 } }),
     wing(3, 'nightgarden', { icon: '🌙', blurb: 'Vines follow noise. They hold monsters back too.', intro: 'The garden listens at night.', taunt: 'Quiet, you.', cleared: 'Moonset.',
-      shapes: ['scatter', 'reading', 'pillars'], eliteShare: 0.75, weights: { bunny: 1, notice: 1.1, patron: 0.74, golem: 0.63, worm: 0.66 }, enemyTypes: { puff: 4.8, snapdragon: 2.9, hog: 3.4, mantis: 3 }, vines: { steer: true }, unlockShift: 2, chapter: { spawnMult: 2.402 } }),
+      shapes: ['scatter', 'reading', 'pillars'], eliteShare: 0.25, weights: { bunny: 1, notice: 1.1, patron: 0.74, golem: 0.63, worm: 0.66 }, enemyTypes: { puff: 4.8, snapdragon: 2.9, hog: 3.4, mantis: 3 }, vines: { steer: true }, unlockShift: 2, chapter: { spawnMult: 1.766 } }),
     wing(4, 'perennial', { icon: '🌹', blurb: 'It comes back until its roots are cut.', intro: 'Every spring it is back. So is its fine.', taunt: 'See you next spring.', cleared: 'Pulled up by the roots.',
-      boss: 'perennial', shapes: ['pillars', 'reading', 'scatter'], eliteShare: 0.75, weights: { bunny: 1, patron: 1.6, notice: 1.1, golem: 1.1, worm: 0.3 }, enemyTypes: { puff: 3.7, snapdragon: 2.4, hog: 3, mantis: 2.5 }, vines: {}, unlockShift: 1, chapter: { spawnMult: 2.403 } }),
+      boss: 'perennial', shapes: ['pillars', 'reading', 'scatter'], eliteShare: 0.25, weights: { bunny: 1, patron: 1.6, notice: 1.1, golem: 1.1, worm: 0.3 }, enemyTypes: { puff: 3.7, snapdragon: 2.4, hog: 3, mantis: 2.5 }, vines: {}, unlockShift: 1, chapter: { spawnMult: 2 } }),
   ],
 };

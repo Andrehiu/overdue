@@ -24,10 +24,10 @@ import { Rng, clamp, angleDiff, TAU } from './util.js';
 export const PLANTS = {
   hitShare: 0.8,               // share of the player's radius that must be inside an attack
   safe: 220, doorClear: 130,   // no ambush placed or creeping closer than this to the room's start / a door
-  snapdragon: { r: 15, reach: 110, width: 26, warn: 0.7, bite: 0.2, stuck: 1.6, recover: 0.6, closed: 0.35, guardNear: 40, guardFar: 95 },
+  snapdragon: { r: 15, reach: 110, width: 26, warn: 0.7, bite: 0.2, stuck: 1.6, recover: 0.45, closed: 0.35, guardNear: 40, guardFar: 95 },
   puff: { r: 12, speed: 34, wobble: 1.1, warn: 0.4, spread: 0.45, cloudR: 55, cloud: 2.5, maxClouds: 4, sneeze: 2, immune: 2, scatter: 0.6 },
-  hog: { r: 15, walk: 55, roll: 280, trigger: 260, curl: 0.7, maxRoll: 2.4, maxBounces: 0, dizzy: 1.8, cooldown: 1.5, curled: 0.5, rolling: 0.35, knock: 320 },
-  mantis: { r: 14, reach: 80, width: 30, trigger: 72, creep: 28, lie: 1, unfold: 0.65, strike: 0.2, fold: 0.7, flat: 0.5, twitchEvery: 2.4, twitch: 0.45 },
+  hog: { r: 15, walk: 55, roll: 280, trigger: 260, curl: 0.7, maxRoll: 2.4, maxBounces: 0, dizzy: 1.8, cooldown: 1.1, curled: 0.5, rolling: 0.35, knock: 320 },
+  mantis: { r: 14, reach: 80, width: 30, trigger: 72, creep: 28, lie: 0.7, unfold: 0.65, strike: 0.2, fold: 0.7, flat: 0.5, twitchEvery: 2.4, twitch: 0.45 },
   boss: {
     r: 34, lives: 3, react: 0.4, bloom: 1.2, idle: 1.4, rest: 1, wither: 1.2, regrow: 6, lastRegrow: 9,
     roots: 4, rootDist: 120, rootR: 14, rootHp: 0.04, weaken: 0.08,       // rootHp: share of base HP; weaken: next life's HP lost per cut root
