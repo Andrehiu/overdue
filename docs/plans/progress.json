@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T07:31:40Z",
+ "updated": "2026-12-23T07:45:39Z",
  "headline": "2.0 is now one bigger release: new chapter bosses, one look for every menu and a room of its own for every book go in before it ships. Nothing new is live for players.",
  "stages": [
   {
@@ -225,9 +225,9 @@
   {
    "id": "w43",
    "order": 8,
-   "task": "One look for every menu: sample page",
-   "latest": "Started 15:27",
-   "note": "Page due about 16:30"
+   "task": "One look for every menu, with perk card C",
+   "latest": "You said yes; now going on every screen",
+   "note": "Cards first, then end screens"
   },
   {
    "id": "w44",
@@ -235,15 +235,16 @@
    "task": "A room of its own for every book",
    "latest": "Started 15:31",
    "note": "Has until 17:15"
+  },
+  {
+   "id": "w45",
+   "order": 10,
+   "task": "A look of its own for each of the ten combos",
+   "latest": "Waiting for a free slot",
+   "note": "Page with all ten to follow"
   }
  ],
  "next": [
-  {
-   "id": "n13",
-   "order": 1,
-   "title": "Your yes to the new menu look",
-   "detail": "One sample page, due about 16:30. Then it goes on every screen."
-  },
   {
    "id": "n14",
    "order": 2,
@@ -294,6 +295,11 @@
   }
  ],
  "log": [
+  {
+   "id": "l25",
+   "at": "2026-12-23T07:45:39Z",
+   "text": "You chose perk card C and the new look for every menu"
+  },
   {
    "id": "l24",
    "at": "2026-12-23T07:31:40Z",
