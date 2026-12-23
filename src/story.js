@@ -116,7 +116,7 @@ export const WINGS = [
   // ---- v1.20.0: wing 16. No `boss` field: its room 9 is the usual tome boss, with this wing's bossTier.
   { act: 2, id: 'reservoir', editions: ['hardback', 'bound'], shapes: ['causeway', 'pillars', 'islands'], icon: '💧', name: 'The Reservoir', blurb: 'Still water, deep shelves, and boats that never stop circling.',
     intro: "The reservoir is full. So is your reading list.", taunt: "Every overdue book ends up here. Eventually. At the bottom.", cleared: "The Reservoir settles. The water keeps your secrets.",
-    weights: { golem: 1.3, patron: 1.3, worm: 1.1 }, enemyTypes: { eel: 1.2, boat: 1.2 }, unlockShift: 6, eliteBonus: 0.14, eliteCap: 0.42, budgetBoost: 1.12, gapMult: 0.64, chapter: { spawnMult: 1.8 }, floorHue: 202, rug: '#0c2830' },
+    weights: { golem: 1.3, patron: 1.3, worm: 1.1 }, enemyTypes: { eel: 1.2, boat: 1.2 }, unlockShift: 6, eliteBonus: 0.14, eliteShare: 0.65, eliteCap: 0.42, budgetBoost: 1.12, gapMult: 0.64, chapter: { spawnMult: 1.7 }, floorHue: 202, rug: '#0c2830' },
   // ---- v1.30.0: wings 17-18 (Act II continues), one new thing each. No `boss` field: room 9 is the usual tome boss. `forced` = the shape of the elite and boss rooms (default: the wing's most open dry shape).
   // The Sunken Stacks' tide (src/noise-tide.js, main chapters) rises with noise and slows you. Its elite and boss rooms keep water (islands), or there would be nothing to flood.
   { act: 2, id: 'floodgates', editions: ['annotated', 'duedate'], tide: true, mechanic: 'noise-tide', forced: 'islands', shapes: ['causeway', 'islands'], icon: '🚪', name: 'The Floodgates', blurb: 'The gates are open and the tide comes in. Watch the shore.',
