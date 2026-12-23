@@ -33,11 +33,11 @@ async function play(wing, fam, seed) {
   page.on('pageerror', (e) => console.log('page error:', e.message));
   await page.goto(`http://localhost:${server.address().port}/?debug=1&events=1`);
   await page.waitForFunction(() => window.__overdue, null, { timeout: 15000, polling: 50 });
-  const out = await page.evaluate(async ({ wing, progress, seed, mode, perks }) => {
+  const out = await page.evaluate(async ({ wing, progress, seed, mode, perks, ban }) => {
     const bot = await import('/__bot/balance-bot.mjs'), books = await import('/__bot/bot-books.mjs'), { roomsIn } = await import('/src/story.js'), o = window.__overdue;
     window.__reseed((seed * 2654435761) >>> 0); o.game.time = 0;
     if (mode === 'full') {
-      const r = bot.playRun(o, { wing, policy: 'mixed', progress, build: perks });
+      const r = bot.playRun(o, { wing, policy: 'mixed', progress, build: perks, ban });
       return { clear: r.outcome === 'clear', room: r.room, time: r.time, boss: r.bossSecs || 0, errors: r.errors };
     }
     o.drive(true); o.setProgress(progress);
@@ -55,7 +55,7 @@ async function play(wing, fam, seed) {
     }
     const b = o.enemies.find((e) => e.type === 'boss');
     return { t, seen, left: b ? b.hp / b.maxHp : 0, dps: (dealt() - before) / t, by: { ...(o.runCounters.bossDealt || {}) }, thrown: o.runCounters.thrown, hit: o.runCounters.thrownHit, errors: [] };
-  }, { wing, progress, seed, mode: MODE, perks: FAMILIES[fam] });
+  }, { wing, progress, seed, mode: MODE, perks: FAMILIES[fam] || [], ban: fam === 'nomulti' ? FAMILIES.multi : [] });   // nomulti: the normal bot, never taking a Multi-shot card if it can help it
   await ctx.close();
   return out;
 }
