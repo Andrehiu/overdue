@@ -239,6 +239,18 @@ function formLine(g, env) {
   return null;
 }
 
+/**
+ * BANG's two gaps, fixed when the warning starts so the line drawn is where the gap opens: one a step to the side of where the player stands
+ * (standing still is hit), one behind. From close up it stays on them.
+ */
+function aimGap(g, live, env) {
+  const T = UNWRITTEN.typo, p = env.player, m = live[live.length >> 1], c = m.slot || m;
+  const half = Math.asin(Math.min(0.95, T.ringGap / 2 / Math.max(70, dist(c, p))));
+  const mid = Math.atan2(p.y - c.y, p.x - c.x) + (dist(c, p) < T.ringNear ? 0 : (env.rng.chance(0.5) ? 1 : -1) * half * T.side);
+  g.gap = { mid, half };
+  g.line = { x0: c.x, y0: c.y, x1: c.x + Math.cos(mid) * 220, y1: c.y + Math.sin(mid) * 220, w: 14 };
+}
+
 /** Hitting any letter while the word is forming, warned or happening breaks it. */
 function breakWord(g, ev) {
   if (g.state !== 'warn' && g.state !== 'active') return;   // while they are still lining up it isn't a word yet
@@ -268,6 +280,7 @@ function stepGroup(g, dt, env, ev) {
       g.line = formLine(g, env) || g.line;   // aimed where the player is now, not where they were when it started forming
       setGroup(g, 'warn', ev, T.warn);
       if (g.kind === 'BLOT') { g.mark = { x: p.x, y: p.y, r: T.mark }; g.reach = T.mark; }
+      else if (g.kind === 'BANG') aimGap(g, live, env);
       ev.push({ type: 'warn', what: g.kind, time: T.warn, x: live[0].x, y: live[0].y });
     }
   } else if (g.state === 'warn') {
@@ -278,9 +291,7 @@ function stepGroup(g, dt, env, ev) {
       else {
         if (g.kind === 'BLOT') ev.push({ type: 'erase', shape: { kind: 'circle', ...g.mark } });
         else {
-          const half = Math.asin(Math.min(0.95, T.ringGap / 2 / Math.max(70, dist(c, p)))), gap = Math.atan2(p.y - c.y, p.x - c.x), list = [];
-          // two gaps: one a step to the side of where the player stands (standing still is hit), one behind. From close up it stays on them.
-          const near = dist(c, p) < T.ringNear, mid = gap + (near ? 0 : (env.rng.chance(0.5) ? 1 : -1) * half * T.side);
+          const { mid, half } = g.gap, list = [];
           for (let i = 0; i < T.ring; i++) {
             const a = (i / T.ring) * Math.PI * 2, off = Math.abs(Math.atan2(Math.sin(a - mid), Math.cos(a - mid)));
             if (off < half || off > Math.PI - half) continue;
