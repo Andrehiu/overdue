@@ -212,6 +212,7 @@ body.touch .touch-hint { display: block; }
 /* a combo is as tall as its neighbours: "New combo" sits on the picture, the last line on one row */
 .card.combo .gain { position: absolute; z-index: 2; left: 7px; top: calc(max(48px, 82px * var(--ui-scale)) - .35em); padding: 0 .5em; line-height: 1.45; font-size: var(--t3); color: var(--brown); background: var(--gold); border: 2px solid var(--ink-line); border-radius: 99px; }
 .screen .card.combo .lvl { letter-spacing: -.02em; font-size: var(--t3); white-space: nowrap; } .card.combo .why { letter-spacing: -.02em; font-weight: 500; }
+.card.combo .kw { visibility: hidden; } .cards:has(> :nth-child(4)) .card.combo .lvl .cap { display: none; }   /* "New combo" says it already; narrow cards have no room to say it twice */
 .offer-actions { display: flex; gap: 8px; width: 100%; } .screen .offer-btn { flex: 1 1 0; padding: 0 .4em; } .screen .offer-btn.take { --b: var(--brick); --hi: var(--brick-hi); --lo: var(--brick-lo); }
 .card-wrap:has(.offer-actions) { flex-basis: calc(400px * var(--ui-scale)); } .card-wrap:has(.offer-actions) .card { cursor: default; }
 #buildStrip .build-label { display: none; }
