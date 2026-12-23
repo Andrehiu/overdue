@@ -16,7 +16,9 @@ import { Rng, clamp, lerp, TAU, hashString, angleDiff, cornerAssist, aimSource, 
 import { PLAYER, bookLook } from './palette.js';
 import { stepCourier, courierEvent, resetCourier } from './courier-motion.js';
 import { isStatusSource, canProc, procChance, applyChill, applyInk, tickInk, statusDamageMult, makeBurstBudget, zapChain, makeMetrics, tickMetrics, ZAP_REACH, ZAP_POOL, ZAP_LIFE, SPLASH_RADIUS, SPLASH_STRENGTH, POP_CHAIN_HITS } from './status.js';
-import { BURST } from './enemy-art.js';
+import { BURST, wearDress } from './enemy-art.js';
+import { dressOf } from './art/monster-dress.js';
+import { freeDark } from './art/dark-monsters.js';
 import { bg, buildBackground, resetLights, render, statusSprite, aimStickShown, bossStripX0, noiseMeterShown } from './render.js';
 
 import { splits, splitHp, SPLIT, STAMP, MAX_STAMPS, stampStep, inStamp, hardbackHit, HARDBACK, TETHER, tetherHit, tetherStep, unbind, tethered, puddleExpire, puddleSlow, PUDDLE } from './editions.js';
@@ -56,6 +58,7 @@ import { inkEscape } from './boss-inkmaw.js';
 import { MONSTERS, BOSSES } from './monsters.js';
 import { bossKind } from './bosses.js';
 import { forceAuthor, fellAuthor, readyAuthor, leaveAuthor } from './boss-authors.js';
+import { CHAPTER_AUTHORS } from './boss-names.js';
 import { renderCodexBooks } from './codex-books.js';
 import { pageReset, pageRoom, pageStep, pageSpot } from './torn-pages-live.js';
 import { walkGrid, wallRects, collideWorld, updateFlow, resetFlow, dropFlow } from './nav.js';
@@ -73,7 +76,7 @@ const LEGACY_ROOMS = DEBUG && new URLSearchParams(location.search).has('legacyro
 
 function updateSourceBadge() {
   const el = $('#source');
-  if (el) el.textContent = `📚 ${content.books.length} titles on the shelves · ${content.authors.length} rogue authors at large`;
+  if (el) el.textContent = `📚 ${content.books.length} titles on the shelves · ${content.authors.length + CHAPTER_AUTHORS} rogue authors at large`;
 }
 const pickBook = () => content.books[(Math.random() * content.books.length) | 0];
 
@@ -357,6 +360,10 @@ function startRun(mode = 'endless', wing = 1, opts = {}) {
   if (touch.enabled && settings.autoaim === false && !game.guide) setTimeout(() => toast('Auto-aim off: drag a second finger to aim and throw'), 0);
 }
 
+/** The common monsters' clothes: put on at a chapter's door, given back when the run is left (src/art/monster-dress.js). */
+let dressed = 0;
+function dress(book) { dressed++; if (wearDress(book)) freeDark(); }
+
 function clearWorld() {
   fxClear();
   clearLooks();
@@ -364,6 +371,8 @@ function clearWorld() {
   mech.leave?.();
   setMechanic(null);
   leaveAuthor();
+  const left = ++dressed;
+  queueMicrotask(() => { if (left === dressed) dress(null); });   // the next room may be this chapter's too: startWave() keeps the clothes on
   pageReset();
   for (const arr of [enemies, books, hazards, rings, telegraphs, pickups, particles, texts, flashes, cats, stamps, puddles]) arr.length = 0;
   for (const q of HITFX) q.on = false;
@@ -379,6 +388,7 @@ function startWave(n) {
   if (game.diff && game.flags.stamp) game.diff = applyStamp(game.diff);   // Due-Date Stamp: a player-chosen cost on top of the curve
   // Story rooms keep the same shelf layout every time you play them, like handmade levels.
   const special = isStory() && !game.guide ? specialAt(game.wingN, n) : null;   // 2.1 (src/special-rooms.js)
+  dress(dressOf(isStory(), game.wingN));
   setArena(isStory() ? generateArena(layoutSeed(game.wingN, n), n, Math.round(game.diff.shelvesPerHalf * areaK()), special ? openShape(game.wingN) : roomShape(game.wingN, n)) : generateArena(game.seed, n));
   if (special) prepareArena(special, arena);
   arena.tide = null; game.tideT = 0; game.tidePh = 'dry';

@@ -19,12 +19,12 @@ export function clearBand(arena, y0, y1) {
   if (arena.shelves) arena.shelves = arena.shelves.filter((s) => !gone.some((r) => s.x * CELL >= r.x && s.x * CELL < r.x + r.w && s.y * CELL >= r.y && s.y * CELL < r.y + r.h));
 }
 
-/** Every free cell centre inside `box` (fractions of the room), clear of the HUD strip and the buttons in the bottom right. */
+/** Every free cell centre inside `box` (fractions of the room), clear of the HUD strip and of both thumbs (the bottom corners). */
 export function freeCells(f, [x0, y0, x1, y1] = [0, 0, 1, 1]) {
   const out = [];
   for (let cy = 0; cy < f.rows; cy++) for (let cx = 0; cx < f.cols; cx++) {
     const x = (cx + 0.5) * f.cell, y = (cy + 0.5) * f.cell;
-    if (x < x0 * f.W || x > x1 * f.W || y < Math.max(TOP, y0 * f.H) || y > y1 * f.H || (x > f.W * 0.82 && y > f.H * 0.72) || f.solid(x, y)) continue;
+    if (x < x0 * f.W || x > x1 * f.W || y < Math.max(TOP, y0 * f.H) || y > y1 * f.H || (y > f.H * 0.72 && (x > f.W * 0.82 || x < f.W * 0.18)) || f.solid(x, y)) continue;
     out.push({ x, y, cx, cy });
   }
   return out;

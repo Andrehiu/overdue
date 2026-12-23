@@ -358,6 +358,8 @@ function renderLights() {
   lctx.globalCompositeOperation = 'copy'; lctx.globalAlpha = darkness;
   lctx.drawImage(poolBase, 0, 0);
   lctx.globalCompositeOperation = 'destination-out';
+  // Nearest-pixel for the moving punches: they are soft gradients, so it is within 3/255 of filtered, at a fraction of the cost (up to ~100 a frame).
+  lctx.imageSmoothingEnabled = false;
   const Ld = (x, y, r, a = 1) => L(lctx, x, y, r, a);
   if (game.state !== 'gameover' && !(game.state === 'dying' && game.deathT < 1.2)) Ld(player.x, player.y, 230 * stats.lanternScale, 1);
   for (let i = 0; i < books.length && i < 24; i++) Ld(books[i].x, books[i].y, 55, 0.7); // light budget

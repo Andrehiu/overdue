@@ -23,6 +23,7 @@
 import { SPECIALS } from './specials/index.js';
 import { makeField, clearBand } from './specials/place.js';
 import { addMechanic } from './mechanics.js';
+import { ENEMY_TYPES } from './waves.js';
 import { composeExtra, layoutSeed, specialRoom, specialTier } from './story.js';
 import { bookOf } from './books.js';
 import { W, H, CELL, COLS } from './arena.js';
@@ -42,10 +43,15 @@ export const specialAt = (wing, room) => (room === specialRoom(wing) ? SPECIALS.
 /** Called by startWave as soon as the arena exists, before anything is drawn or routed on it. */
 export function prepareArena(mod, a) { if (mod.band) clearBand(a, ...mod.band(H)); }
 
+// A book's own monsters are moved and drawn by the book's mechanic, which is not running here (they would stand still, unseen),
+// and water monsters have no water. So a special room sends only the common ones.
+const common = (s) => (ENEMY_TYPES[s.type]?.optIn ? { type: 'bunny', elite: s.elite, t: s.t } : s);
+
 /** Called by startWave once the room's spawn list is made. */
 export function startSpecialRoom(mod) {
   const rng = new Rng(hashString(`special:${layoutSeed(game.wingN, game.wave)}`));
   run = { mod, s: mod.create(rng, makeField(arena), specialTier(game.wingN)), heard: [], stash: null, over: null, t: 0, rng: new Rng(hashString(`special-wake:${game.seed}:${game.wingN}:${game.wave}`)) };
+  setSpawnQueue(spawnQueue.map(common));
   if (mod.quiet) { run.stash = spawnQueue; setSpawnQueue([]); return; }
   const last = spawnQueue.reduce((a, s) => Math.max(a, s.t), 0);
   if (last > 0 && last < STRETCH) for (const s of spawnQueue) s.t *= STRETCH / last;
@@ -71,7 +77,7 @@ function handle(ev) {
   else if (ev.type === 'float') floatText(ev.x, ev.y, ev.text, '#cfe8ff', 16, 1);
   else if (ev.type === 'noise') game.noise.n = clamp(game.noise.n + ev.v, 0, 1);
   else if (ev.type === 'spawn') {
-    composeExtra(game.wingN, game.wave, run.rng, game.diff, ev.cost).forEach((s, i) => spawnQueue.push({ type: s.type, elite: s.elite, t: game.waveT + 0.2 + i * 0.2 }));
+    composeExtra(game.wingN, game.wave, run.rng, game.diff, ev.cost).map(common).forEach((s, i) => spawnQueue.push({ type: s.type, elite: s.elite, t: game.waveT + 0.2 + i * 0.2 }));
     spawnQueue.sort((a, b) => a.t - b.t);
   } else if (ev.type === 'push') { player.x = clamp(player.x + ev.dx, 9, W - 9); player.y = clamp(player.y + ev.dy, 9, H - 9); }
   else if (ev.type === 'spend') { const i = books.indexOf(ev.book); if (i >= 0) books.splice(i, 1); }
