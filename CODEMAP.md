@@ -176,10 +176,11 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/specials/clockwork.js` | 80 | The Clockwork Archive's special room, "Stop the clock": three turning gears carry you; ride each to its brake before the hour strikes. Pure. |
 | `src/specials/conservatory.js` | 74 | The Overgrown Conservatory's special room, "Prune the heart": cut three buds of one big root while its vines grow across the floor. Pure. |
 | `src/specials/horror.js` | 74 | The Horror's special room, "Don't wake it": cross the dark room by three candles. No throwing; every loud thing wakes something. Pure. |
-| `src/specials/index.js` | 10 | The special rooms, one pure module per book (the contract is at the top of src/special-rooms.js). A new room is one import here. |
+| `src/specials/index.js` | 11 | The special rooms, one pure module per book (the contract is at the top of src/special-rooms.js). A new room is one import here. |
 | `src/specials/nightshift.js` | 71 | The Night Shift's special room, "Closing time": pick up four returned books and walk each to its glowing gap on the shelves. Pure. |
 | `src/specials/place.js` | 63 | Shared by the special rooms (src/specials/*.js): what a room sees of its arena, where spots may go and a walk round shelves. Pure. |
 | `src/specials/sunken.js` | 57 | The Sunken Stacks' special room, "Bail out": hold three valves for 3 s each while the water rises. Pure. |
+| `src/specials/unwritten.js` | 84 | The Unwritten's special room, "Finish the sentence": walk over the letters in order. The floor is written from one letter to the next, |
 | `src/specials/western.js` | 65 | The Western's special room, "The train robbery": a train rolls across the upper middle of the room, clear of thumbs and buttons; break three couplings before one gets away. Pure. |
 | `src/authors/author-clock.js` | 61 | The Clockwork author: the key winds up, then it rides one lap round the room the way the gears turn, leaving pages at each |
 | `src/authors/author-draft.js` | 41 | The Unwritten's author: rubs out the floor in a ring round itself (src/ink.js rules: warned, never from under you, never sealing |
@@ -939,7 +940,7 @@ TIERS:6 · LOUD:9 · onBoard:11 · target:12
 
 ## src/specials/index.js
 
-SPECIALS:9
+SPECIALS:10
 
 ## src/specials/nightshift.js
 
@@ -952,6 +953,10 @@ makeField:7 · clearBand:14 · freeCells:23 · dist:33 · pickSpot:36 · route:4
 ## src/specials/sunken.js
 
 TIERS:6 · waterTop:10 · open:11 · target:12
+
+## src/specials/unwritten.js
+
+TIERS:7 · off:13 · next:17 · lines:19 · written:33
 
 ## src/specials/western.js
 

@@ -5,5 +5,6 @@ import candles from './horror.js';
 import train from './western.js';
 import heart from './conservatory.js';
 import clock from './clockwork.js';
+import sentence from './unwritten.js';
 
-export const SPECIALS = [closing, bail, candles, train, heart, clock];
+export const SPECIALS = [closing, bail, candles, train, heart, clock, sentence];
