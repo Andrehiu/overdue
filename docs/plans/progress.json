@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T11:05:44Z",
+ "updated": "2026-12-23T11:15:33Z",
  "headline": "2.0 is now one bigger release: new chapter bosses, one look for every menu and a room of its own for every book go in before it ships. Nothing new is live for players.",
  "stages": [
   {
@@ -178,56 +178,56 @@
    "order": 1,
    "task": "Each book's own monsters, smaller bursts: books 1 to 4",
    "latest": "Finding out why own monsters hardly hurt",
-   "note": "Has until 20:30"
+   "note": "Paused until 21:30"
   },
   {
    "id": "w31",
    "order": 2,
    "task": "Each book's own monsters, smaller bursts: books 5 to 7",
    "latest": "Own monsters now dangerous in Clockwork and Unwritten; still too easy overall",
-   "note": "Has until 20:30"
+   "note": "Paused until 21:30"
   },
   {
    "id": "w33",
    "order": 4,
-   "task": "Quiet touches for the original title",
-   "latest": "Title page ready for you; making the monsters' edge cheaper",
-   "note": "Page to choose from by 19:00"
+   "task": "Second Masterworks (2.3)",
+   "latest": "Title touches are in; just started on this",
+   "note": "Paused until 21:30"
   },
   {
    "id": "w43",
    "order": 8,
    "task": "One look for every menu, with perk card C",
    "latest": "Every menu fits; last checks running",
-   "note": "Cards first, then end screens"
+   "note": "Paused until 21:30"
   },
   {
    "id": "w50",
    "order": 1,
    "task": "Music for every book (2.1)",
    "latest": "First version ready to listen to",
-   "note": "Has until about 20:55"
+   "note": "Paused until 21:30"
   },
   {
    "id": "w51",
    "order": 1,
    "task": "Art for the special rooms (2.1)",
    "latest": "Boss entrances are done; just started on this",
-   "note": "Has until about 21:20"
+   "note": "Paused until 21:30"
   },
   {
    "id": "w52",
    "order": 1,
    "task": "Special rooms for all seven books (2.1)",
    "latest": "Books 1 to 4 done, books 5 to 7 next",
-   "note": "Has until about 20:55"
+   "note": "Paused until 21:30"
   },
   {
    "id": "w54",
    "order": 1,
    "task": "The library (2.2)",
    "latest": "Just started",
-   "note": "Has until about 21:45"
+   "note": "Paused until 21:30"
   }
  ],
  "next": [
@@ -281,6 +281,11 @@
   }
  ],
  "log": [
+  {
+   "id": "l40",
+   "at": "2026-12-23T11:15:33Z",
+   "text": "Ten quiet title touches are in. Everything is paused until 21:30"
+  },
   {
    "id": "l39",
    "at": "2026-12-23T11:05:44Z",
@@ -377,11 +382,6 @@
    "at": "2026-12-23T03:50:53Z",
    "text": "Books 1 to 4 tuned, and dying elites always leave a gap",
    "link": "https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq"
-  },
-  {
-   "id": "l20",
-   "at": "2026-12-23T03:14:31Z",
-   "text": "Final test passed for old saves, all seven books and every boss"
   }
  ]
 }
