@@ -122,7 +122,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/pictures.js` | 40 | The ending after the last boss, over the whole screen. What it looks like is src/art/finale.js (drawing only); this file mounts it, |
 | `src/props.js` | 61 | Floor props (v1.26.0): a few dark, desaturated book piles, carts and chairs baked into the cached background. |
 | `src/quiet-one.js` | 342 | The Quiet One (book 3, The Horror): a former librarian with no mouth who hunts by sound and can't be killed. |
-| `src/render.js` | 1166 | Rendering: the background, lighting, every draw* function, the HUD and touch controls. Reads state.js; changes nothing in the game. |
+| `src/render.js` | 1167 | Rendering: the background, lighting, every draw* function, the HUD and touch controls. Reads state.js; changes nothing in the game. |
 | `src/room-events.js` | 106 | Room events (v1.29.0): Late return (a thief runs off with a book) and Book drop (grab golden books). Rules in src/events.js. |
 | `src/runlog.js` | 108 | Run log (v1.14.0): one compact record per finished run, kept on this phone, plus the "Share stats" code. |
 | `src/screens.js` | 505 | DOM screens: menus, settings, Renovations shop, story menus, backup codes, leaderboard, game over. |
@@ -135,7 +135,9 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/story.js` | 274 | Story mode: handmade library wings (7 rooms each in Act I, 9 in Act II), unlocked in order. Pure module (no DOM) so it is unit-tested. |
 | `src/themes.js` | 67 | Act themes (v1.16.0): one object per act, read by buildBackground() and the lamp glow in main.js. |
 | `src/tide.js` | 55 | Rising tide (v1.30.0, wing 17 "The Floodgates"): every TIDE.period seconds the water creeps over the stone next to it. |
-| `src/title-flicker.js` | 16 | The title's one quiet touch: every 20 to 30 s the top right wall lamp dims and comes back, twice, softly (pure, test/title-flicker.test.js). |
+| `src/title-flicker.js` | 16 | The title's lamp: every 20 to 30 s the top right wall lamp dims and comes back, twice, softly (pure, test/title-flicker.test.js). |
+| `src/title-layer.js` | 23 | Puts the title's quiet touches (src/title-touches.js) on the screen: a small canvas between the dark veil and the text, half size, so it is as soft as the room behind it. |
+| `src/title-touches.js` | 62 | Quiet touches on the title: someone else is in the library. One at a time, in the middle of the lamp's long wait (src/title-flicker.js), never within 12 px of the text and buttons. |
 | `src/toon.js` | 127 | Toon renderer (v1.31.0, Cast redesign R1). The shared look of the cast: every part is a path + a base colour, cached ONCE into an |
 | `src/torn-pages-live.js` | 56 | Torn pages in the game: the drop, the pickup, the save and the drawing. Rules in torn-pages.js, art in art/shelf.js. |
 | `src/torn-pages.js` | 78 | Torn pages, rules only (pure, unit-tested in test/torn-pages.test.js): which main chapter hides which lost chapter's page, |
@@ -278,6 +280,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/sunken-play.test.js` | 60 | The Sunken Stacks in play (books stage 5): the tide in every room of its five main chapters, on phone, tall and iPad screens. |
 | `test/tide.test.js` | 87 | v1.30.0: wing 17's rising tide (pure schedule + flood mask) and wing 18's hull room shape. |
 | `test/title-flicker.test.js` | 17 | The lamp on the title (src/title-flicker.js): rare, irregular, soft. |
+| `test/title-touches.test.js` | 29 | The title's quiet touches (src/title-touches.js): one at a time, in the lamp's wait, clear of the text, soft. |
 | `test/torn-pages.test.js` | 52 | Torn pages (src/torn-pages.js): the table, when a page comes out, where it lands. |
 | `test/unwritten-dodge.test.js` | 185 | The Ghostwriter can always be dodged on foot: every attack, every phase, every room shape, phone and iPad, dry and with holes at Riot's cap, |
 | `test/unwritten-enemies.test.js` | 243 | The Unwritten's monsters and boss: every state change, fairness, and simulated players with auto-throw on real rooms with a drawn floor. |
@@ -671,11 +674,11 @@ QUIET:15 · SOUND:47 · QUIET_STATES:50 · MOVING:51 · noiseTier:53 · BODY:56 
 
 ## src/render.js
 
-- **Background and lighting** (42–393): buildBackground:47 · drawRug:149 · drawSconce:160 · drawBracket:179 · drawFlagstones:195 · drawMast:213 · drawDeck:225 · drawHullRail:242 · drawWater:256 · waterTile:268 · drawWaterLive:269 · lampPositions:308 · lampList:315 · resetLights:317 · lightSprite:328 · glowCache:334 · glowSprite:335 · renderLights:345
-- **The frame: render() draws one frame, then the things it draws** (394–395): 
-- **The floor is baked at 2x (bg). Rescaling it to the screen every frame costs more than copying it, so a copy at the canvas's own** (396–846): fittedBg:401 · render:412 · drawThrownBook:500 · drawCat:530 · drawBook:545 · drawDashTrail:554 · drawMotes:567 · drawPlayer:582 · rim:607 · artEnv:613 · drawEnemy:614 · drawBossFrame:622 · flicker:640 · titleLamp:641 · darkLight:649 · drawOnto:651 · darkEdges:652 · drawTells:659 · drawBoss:668 · TETHER_DASH:702 · drawTether:704 · drawPuddle:716 · drawStamp:723 · drawTelegraph:732 · drawEvent:741 · drawPickup:775 · hazardSprite:789 · drawHazards:797 · drawRing:815 · drawParticles:822 · drawParticleList:826 · drawCoin:840
-- **HUD, touch controls and text** (847–1093): FONT:850 · txt:851 · safeLeftHud:860 · heartScale:871 · bossStripX0:874 · drawHUD:876 · noiseMeterShown:964 · drawNoise:967 · drawSurviveTimer:980 · drawGuidePrompt:997 · cooldown:1010 · btnCache:1026 · setTouchButton:1027 · buttonSpots:1041 · fadeButtons:1049 · drawCrosshair:1059 · drawStick:1068 · aimStickShown:1076 · drawAimStick:1081
-- **Status marks and hit feedback (their state lives in state.js; main.js updates it)** (1094–1166): statusSprites:1097 · statusSprite:1099 · drawStatus:1118 · drawZaps:1139 · drawHitFx:1151
+- **Background and lighting** (43–394): buildBackground:48 · drawRug:150 · drawSconce:161 · drawBracket:180 · drawFlagstones:196 · drawMast:214 · drawDeck:226 · drawHullRail:243 · drawWater:257 · waterTile:269 · drawWaterLive:270 · lampPositions:309 · lampList:316 · resetLights:318 · lightSprite:329 · glowCache:335 · glowSprite:336 · renderLights:346
+- **The frame: render() draws one frame, then the things it draws** (395–396): 
+- **The floor is baked at 2x (bg). Rescaling it to the screen every frame costs more than copying it, so a copy at the canvas's own** (397–847): fittedBg:402 · render:413 · drawThrownBook:501 · drawCat:531 · drawBook:546 · drawDashTrail:555 · drawMotes:568 · drawPlayer:583 · rim:608 · artEnv:614 · drawEnemy:615 · drawBossFrame:623 · flicker:641 · titleLamp:642 · darkLight:650 · drawOnto:652 · darkEdges:653 · drawTells:660 · drawBoss:669 · TETHER_DASH:703 · drawTether:705 · drawPuddle:717 · drawStamp:724 · drawTelegraph:733 · drawEvent:742 · drawPickup:776 · hazardSprite:790 · drawHazards:798 · drawRing:816 · drawParticles:823 · drawParticleList:827 · drawCoin:841
+- **HUD, touch controls and text** (848–1094): FONT:851 · txt:852 · safeLeftHud:861 · heartScale:872 · bossStripX0:875 · drawHUD:877 · noiseMeterShown:965 · drawNoise:968 · drawSurviveTimer:981 · drawGuidePrompt:998 · cooldown:1011 · btnCache:1027 · setTouchButton:1028 · buttonSpots:1042 · fadeButtons:1050 · drawCrosshair:1060 · drawStick:1069 · aimStickShown:1077 · drawAimStick:1082
+- **Status marks and hit feedback (their state lives in state.js; main.js updates it)** (1095–1167): statusSprites:1098 · statusSprite:1100 · drawStatus:1119 · drawZaps:1140 · drawHitFx:1152
 
 ## src/room-events.js
 
@@ -728,6 +731,14 @@ TIDE:5 · tidePhase:8 · tideMask:19 · dryShare:42 · tideSlow:50
 ## src/title-flicker.js
 
 FLICKER:3 · dimAt:5 · lampDim:11
+
+## src/title-layer.js
+
+boxes:7 · clear:8 · titleTouches:10
+
+## src/title-touches.js
+
+clamp:5 · inout:7 · glow:8 · oval:9 · isFree:12 · upright:13 · byLeft:14 · lane:15 · TOUCHES:18 · touchNow:53
 
 ## src/toon.js
 
@@ -1960,6 +1971,13 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 
 - 5: soft: at most 3 changes a second, never a jump, never fully out
 - 10: about once in 20 to 30 s, not on a beat; coming back to the title starts the wait again
+
+## test/title-touches.test.js
+
+- 8: every touch finds its place at 844 x 390, clear of the text, and draws real numbers
+- 13: no room (text everywhere, no shelves): the touch stays away instead of covering the text
+- 17: one a wait, never while the lamp moves, at least 3.9 s of stillness on both sides, all ten before a repeat
+- 28: the "!" only dims: softly, never out
 
 ## test/torn-pages.test.js
 
