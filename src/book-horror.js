@@ -18,7 +18,7 @@ export const HORROR = {
   theme: { act: 3, name: 'The Horror', short: 'Act III', blurb: 'Something in the dark hunts by sound. Nothing can kill it.', colours: HORROR_THEME },
   wings: [
     wing(0, 'lightslow', { icon: '🕯️', blurb: 'Stay quiet and it wanders past.', intro: 'Lights low. Something is listening.', taunt: 'Shh. It heard that.', cleared: 'The lamps hold. For now.',
-      shapes: ['reading', 'pillars', 'scatter'], weights: { bunny: 1.5, patron: 0.5 }, unlockShift: 2, chapter: { spawnMult: 1.36 }, horror: { squeakers: 0, arms: 0 } }),
+      shapes: ['reading', 'pillars', 'scatter'], weights: { bunny: 2.2, patron: 0.5 }, unlockShift: 2, chapter: { spawnMult: 1.36 }, horror: { squeakers: 0, arms: 0 } }),
     wing(1, 'childrenscorner', { icon: '🐭', blurb: 'The toys on the floor give you away.', intro: "Mind the toys. They squeak.", taunt: 'Play time is never over.', cleared: 'Every last toy, silent.',
       shapes: ['pillars', 'scatter', 'reading'], weights: { bunny: 1.8, patron: 0.8 }, unlockShift: 2, chapter: { spawnMult: 1.365 }, horror: { squeakers: 6, arms: 0 } }),
     wing(2, 'longcorridor', { icon: '🚪', blurb: 'Long aisles, long arms, and every kill is heard.', intro: 'A long way to the far door.', taunt: 'You are nearly there. Nearly.', cleared: 'The corridor ends after all.',

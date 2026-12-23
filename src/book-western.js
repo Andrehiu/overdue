@@ -30,6 +30,6 @@ export const WESTERN = {
     wing(3, 'wanted', { icon: '📜', blurb: 'From Rowdy up, hold SHHH! to call the duel.', intro: 'Your face is on the wall. Make noise.', taunt: 'Dead or overdue.', cleared: 'The poster comes down.',
       shapes: ['pillars', 'reading', 'scatter'], weights: { bunny: 1.1, patron: 0.5, golem: 0.2 }, enemyTypes: { tumble: 0.8, rattler: 0.8, dust: 0.5, vulture: 0.8 }, unlockShift: 1, chapter: { spawnMult: 1.21 }, western: ['hooves', 'ruts'] }),
     wing(4, 'fastestpen', { icon: '🖊️', blurb: 'He duels three times. One of them is a lie.', intro: 'He signed every warrant himself.', taunt: 'Faster than your excuses.', cleared: 'Out of ink.',
-      boss: 'pen', crowd: 16, shapes: ['pillars', 'reading', 'scatter'], weights: { bunny: 0.8, patron: 0.5, golem: 0.3 }, enemyTypes: { tumble: 0.8, rattler: 0.8, dust: 0.5, vulture: 0.6 }, unlockShift: 2, chapter: { spawnMult: 1.36 }, western: ['drift', 'hooves', 'ruts'] }),
+      boss: 'pen', crowd: 16, shapes: ['pillars', 'reading', 'scatter'], weights: { bunny: 1.2, patron: 0.5, golem: 0.3 }, enemyTypes: { tumble: 0.8, rattler: 0.8, dust: 0.5, vulture: 0.6 }, unlockShift: 2, chapter: { spawnMult: 1.36 }, western: ['drift', 'hooves', 'ruts'] }),
   ],
 };
