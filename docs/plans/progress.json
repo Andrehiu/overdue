@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-23T03:14:31Z",
- "headline": "The final test is going well: books 1 to 7, every boss and old saves passed. Slow phones, small fixes and the last difficulty pass are still running. Nothing new is live for players.",
+ "updated": "2026-12-23T03:50:53Z",
+ "headline": "The final test is done: no crash, no lost save. One thing to fix first: the water in The Sunken Stacks draws too slowly. Nothing new is live for players.",
  "stages": [
   {
    "id": "s01",
@@ -184,22 +184,15 @@
    "id": "w11",
    "order": 4,
    "task": "Final difficulty pass: books 1 to 4",
-   "latest": "Attack made fair; measuring again",
+   "latest": "Merged; last numbers being measured",
    "note": "Has until 11:35"
-  },
-  {
-   "id": "w13",
-   "order": 6,
-   "task": "Final test, part 3: slow phones, menus, rough handling",
-   "latest": "Started 10:42",
-   "note": "Has until 13:15"
   },
   {
    "id": "w15",
    "order": 8,
-   "task": "Fixing what the testers find",
-   "latest": "Three fixes merged, five more under way",
-   "note": "Open until the end"
+   "task": "Speed: draw the water, gears and paper faster, same look",
+   "latest": "Started 11:50",
+   "note": "Has until 13:55"
   }
  ],
  "next": [
@@ -241,6 +234,12 @@
  ],
  "log": [
   {
+   "id": "l21",
+   "at": "2026-12-23T03:50:53Z",
+   "text": "Books 1 to 4 tuned, and dying elites always leave a gap",
+   "link": "https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq"
+  },
+  {
    "id": "l20",
    "at": "2026-12-23T03:14:31Z",
    "text": "Final test passed for old saves, all seven books and every boss"
@@ -279,12 +278,6 @@
    "id": "l14",
    "at": "2026-12-22T22:16:20Z",
    "text": "Book 4, The Western: five chapters, duels and The Fastest Pen",
-   "link": "https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq"
-  },
-  {
-   "id": "l13",
-   "at": "2026-12-22T22:10:33Z",
-   "text": "Book 3, The Horror: five chapters, The Quiet One and Mort Script",
    "link": "https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq"
   }
  ]

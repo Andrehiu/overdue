@@ -1,8 +1,8 @@
-# Books status (updated 23 Dec 2026, 11:17 SGT)
+# Books status (updated 23 Dec 2026, 11:54 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
-**Shared branch:** `claude/books-200` @ efbbab3 (v1.48.0 + foundations + Cat, Janitor, Horror, Western and Conservatory rules + art: Horror, all 12 build looks, shelf, Sunken Stacks, all 4 librarians, Western, Conservatory, Clockwork)
+**Shared branch:** `claude/books-200` @ 8320288 (v1.48.0 + foundations + Cat, Janitor, Horror, Western and Conservatory rules + art: Horror, all 12 build looks, shelf, Sunken Stacks, all 4 librarians, Western, Conservatory, Clockwork)
 **Stages merged:** 17 of 17 (all) (noise and instant Masterworks; refactor; perk looks and gold hearts, which also covers most of stage 11: the slow moments finish it; bookshelf and The Night Shift; the Sunken Stacks' water and Old Inkmaw). **Preview:** https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq (update this same page after each stage)
 **Owner's dashboard:** https://claude.ai/artifact/JY7B7d4EiqqAbJ6AmgCTPj. In the same turn as every change to this file, edit `docs/plans/progress.json` (statuses: done, building, next, later; set `updated`; newest 6 in `log`) and write it with `mcp__claude-artifacts__db_write_files` (slug 8e03381c-b4de-4789-9d6b-ada80467e536, op `set`, path `data/progress`, `ifVersion` from a `db_get`). Never put names or personal details in it.
 
@@ -12,8 +12,7 @@
 | Session | Task | Branch | Until (SGT) |
 |---|---|---|---|
 | session_014kswNh6hFXibMfMuf9GehB (Sonnet) | Balance part 2: books 5 to 7 and the seven finales | `claude/books-balance-2` | 13:30 |
-| session_014kswNmQatPo4Eabga5pYBK (Sonnet, tester) | Final test part C on de599f9: slow phones, menus, rough handling | none | 13:15 |
-| session_014kswNhE9i4Xd7ecyfX3ZbL (Sonnet) | Fix round: gets findings by message (`books-fixes.md`) | `claude/books-fixes` | stays open |
+| session_014kswNhE9i4Xd7ecyfX3ZbL (Sonnet) | SPEED: cheaper water, gears and paper layers, same look (`claude/books-speed-2`); findings 4 to 8 done on `claude/books-fixes` 0f24cb7 | `claude/books-speed-2` | 13:55 |
 | session_014kswNkkC4kv6xc69GTDkjc (Sonnet) | Final balance part 1: books 1-4, four leftovers (handoff books-balance-1.md) | `claude/books-balance-1` | 11:35 |
 
 ## Next three
@@ -59,6 +58,8 @@
 - **Stage 3, perk looks and gold hearts** (`claude/books-s3` c4f70b4, CI green, full QA passed). Tests 672/672 after merge, replay of 76 rooms identical.
 
 ## Notes for the next planner
+- **Tester C (de599f9): no crash, no new save loss; all menus, rough handling and memory fine. SPEED is the open issue:** drawing per frame against the live wing 18 (software drawing, 4x throttle): book 2 1.80x (the water's full-room layers), book 6 1.32/1.24, book 7 1.32/1.41, others 0.73 to 1.05. A real phone has a GPU, so the true gap is smaller but unknown. **Don't ask to ship before this is fixed or the owner has compared on the phone.** Goal 1.10x. Small leftovers: long chapter names touch the tick; two tabs overwrite each other (the live game too).
+- **balance-1 merged 11:54 (8320288):** 734 tests; new replay baseline is r-22 (wings 2, 4, 7, 10, 11, 15, 17, 18 differ on purpose). Its last numbers after the burst cap are still being measured.
 - **Tester A: ship** (old saves, endless 200 of 200 waves the same, books 1 to 4 muted, 5 librarians). Full QA 1,684 passed, 6 "4x-throttled boss room" failures that main has too. Phone list from A: find The Quiet One within 1 s (Horror 3); DRAW on the hand drop (Western 1); monsters readable during a duel (Western 3+); lose yourself in a packed boss room (Horror 5); frame rate against Old Inkmaw; Add to Home Screen over an old save.
 - **Merged 11:13 into efbbab3:** Archivist 5 hearts, books-fixes up to 7046bce. balance-1 f611300 (burst capped at 17 pages, tested) waits for its new numbers.
 - **Tester B: ship** (books 5 to 7, every boss, de599f9): every danger visible muted, no attack without a way out, nothing carried from book to book (96 room entries). Small fixes with the fixer (findings 5 to 8). Phone list from B: read "I WROTE THEM ALL"; vines faster when loud (Conservatory 1 and 4); gears at Riot (Clockwork 4); holes against dark floor in daylight (Unwritten 3); crab behind the right thumb (Typing Pool).
