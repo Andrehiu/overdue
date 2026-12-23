@@ -62,7 +62,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/chapters.js` | 18 | What a book's chapters (wings) are made of, by book id. Pure data (no imports), read through chapterFor(wing) in story.js. |
 | `src/clockwork-enemies.js` | 458 | The Clockwork Archive's monsters (book 6): Tick, Card Shark, Qwerty Crab, Cuckoo and the boss, The Grandfather. |
 | `src/codex-books.js` | 47 | The Codex by book: Field Notes grouped by the book each creature lives in, the torn pages and the librarians. |
-| `src/codex-creatures.js` | 41 | The creatures of the Codex's Field Notes, and when one counts as met. Pure (no DOM), unit-tested in test/codex-creatures.test.js. |
+| `src/codex-creatures.js` | 45 | The creatures of the Codex's Field Notes, and when one counts as met. Pure (no DOM), unit-tested in test/codex-creatures.test.js. |
 | `src/companions.js` | 80 | What fights beside you: the orbiting books and the Library Cat. Moved out of main.js unchanged. |
 | `src/conservatory-enemies.js` | 439 | The Overgrown Conservatory's monsters and boss (book 5). Pure rules (no DOM), unit-tested in test/conservatory-enemies.test.js. |
 | `src/courier-art.js` | 139 | The Book Courier as a paper puppet (v1.31.0, Cast redesign R1). Replaces the single cached sprite of v1.26.0. |
@@ -376,7 +376,7 @@ el:14 · built:15 · entry:16 · canvas:20 · renderCodexBooks:27
 
 ## src/codex-creatures.js
 
-c:6 · CREATURES:7 · COMMON:33 · FLOOR:34 · inWing:35 · appearsIn:38 · isMet:40
+c:6 · CREATURES:7 · COMMON:37 · FLOOR:38 · inWing:39 · appearsIn:42 · isMet:44
 
 ## src/companions.js
 

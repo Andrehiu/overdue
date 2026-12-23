@@ -27,6 +27,10 @@ export const CREATURES = [
   c('clockwork', 'shark', '🦈', 'Card Shark', 'Step off its leaping line, then hit it while it is stuck.'),
   c('clockwork', 'crab', '🦀', 'Qwerty Crab', 'Slip through the gap in the row of letters it types.'),
   c('clockwork', 'cuckoo', '🐦', 'Cuckoo', 'It can only be hit while it is open and shouting.'),
+  c('unwritten', 'typo', '🔤', 'Typo', 'Loose letters are harmless. Hit one before their word is done.'),
+  c('unwritten', 'pen', '🖊️', 'Red Pen', 'Step off its line: what it crosses out is gone.'),
+  c('unwritten', 'blot', '⚫', 'Blot', 'Splits into three small ones that hide in their ink.'),
+  c('unwritten', 'draft', '📝', 'First Draft', 'It copies what you just did. Get out of the line it shows.'),
 ];
 
 // Every wing has these unless its weights leave one out; the rest appear only where a wing asks for them.
