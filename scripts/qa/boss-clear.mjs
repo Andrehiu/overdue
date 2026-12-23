@@ -12,7 +12,8 @@ export async function bossClear(page, wing) {
   // (stragglers and late reinforcements are swept away meanwhile: a room with one left is not won yet)
   await page.waitForFunction((wing) => (window.__overdue.game.state === 'playing' && window.__overdue.killAll(), window.__overdue.game.state !== 'playing') || (JSON.parse(localStorage.getItem('overdue.progress.v1'))?.cleared || []).includes(wing), wing, { timeout: 60000, polling: 250 }).catch(() => {});
   const atOnce = await read();
-  await page.waitForFunction(() => (window.__overdue.game.state === 'playing' && window.__overdue.killAll(), window.__overdue.game.state === 'gameover'), null, { timeout: 90000, polling: 250 });
+  // After The Ghostwriter one picture comes before the stats: tap it (it takes no tap in its first second)
+  await page.waitForFunction(() => (window.__overdue.game.state === 'playing' && window.__overdue.killAll(), document.querySelector('#ending button')?.click(), window.__overdue.game.state === 'gameover'), null, { timeout: 90000, polling: 250 });
   // The Ghostwriter's closing lines must be gone once the stats are up: collect the text drawn over two more frames
   const behind = await page.evaluate(() => new Promise((done) => {
     const proto = CanvasRenderingContext2D.prototype, real = proto.fillText, seen = new Set();

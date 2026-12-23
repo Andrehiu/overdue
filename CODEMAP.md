@@ -138,7 +138,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/western-enemies.js` | 218 | The Western (book 4): four monsters and the boss's three attacks. Pure rules (no DOM), unit-tested in test/western-enemies.test.js. |
 | `src/art/clockwork.js` | 718 | The Clockwork Archive (book 6) art: The Grandfather, Tick, Card Shark, Qwerty Crab, Cuckoo, the turning gears, theme, cover, spine, chapters. |
 | `src/art/conservatory.js` | 844 | The Overgrown Conservatory (book 5) art: The Perennial, Snapdragon, Pollen Puff, Hedge Hog, Mantiscript, the vines, theme, cover, spine, chapters. |
-| `src/art/dark-monsters.js` | 150 | Monsters in the dark: a thin moonlit edge outside the light. Drawing only: the lights themselves, hitboxes and game state are not touched. |
+| `src/art/dark-monsters.js` | 152 | Monsters in the dark: a thin moonlit edge outside the light. Drawing only: the lights themselves, hitboxes and game state are not touched. |
 | `src/art/finale.js` | 91 | The end of the whole game: one full-screen picture after The Ghostwriter falls, before the stats (not wired in yet). Drawing and layout only. |
 | `src/art/horror.js` | 735 | The Horror (book 3) art: The Quiet One, Squeaker, Long Arm, Whisperer, Mort Script, footprints, lamp flicker, theme, cover, spine, chapters. |
 | `src/art/librarians-2.js` | 406 | The next two librarians (art-librarians-2): the Archivist (with traps) and the Deputy (with the small duel), and their rescue poses. |
@@ -163,7 +163,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/art-looks-2.test.js` | 105 | Build looks 2 (src/art/looks-2.js, called through looks.js): the other nine perks on a stub canvas, for every level and librarian (no DOM). |
 | `test/art-looks.test.js` | 109 | Build looks (src/art/looks.js): which build leads, and every draw function at every level on a stub canvas (no DOM). |
 | `test/art-sunken.test.js` | 116 | The Sunken Stacks art (src/art/sunken.js): every draw function runs for every state on a stub canvas, colours keep to their side, and the per-frame cost stays small. |
-| `test/art-title.test.js` | 59 | Title options, monsters in the dark and the ending (src/art/title.js, dark-monsters.js, finale.js): everything draws on a stub canvas, on every screen, cheaply. |
+| `test/art-title.test.js` | 63 | Title options, monsters in the dark and the ending (src/art/title.js, dark-monsters.js, finale.js): everything draws on a stub canvas, on every screen, cheaply. |
 | `test/art-unwritten.test.js` | 162 | The Unwritten art (src/art/unwritten.js): every draw function runs for every state on a stub canvas, the floor repaints only what changed, colours keep to their side, and the per-frame cost stays small. |
 | `test/art-western.test.js` | 146 | The Western art (src/art/western.js): every draw function runs for every state on a stub canvas, colours keep to the enemy hues, and the per-frame cost stays small. |
 | `test/autoaim.test.js` | 46 |  |
@@ -712,7 +712,7 @@ WESTERN_TYPES:14 · WESTERN_DEF:16 · set:23 · tick:25 · progress:26 · unit:2
 
 ## src/art/dark-monsters.js
 
-yes:19 · WHO:20 · clamp01:25 · edgeOf:28 · glint:39 · fall:46 · darkAt:47 · ownLight:55 · ready:64 · freeDark:76 · stack:78 · pass:79 · NONE:104 · fade:108 · drawEdge:113 · drawDarkEdges:119 · dir:135 · wormEdges:136
+yes:19 · WHO:20 · clamp01:25 · edgeOf:28 · glint:39 · fall:46 · darkAt:47 · ownLight:55 · ready:64 · freeDark:77 · stack:79 · pass:80 · NONE:106 · fade:110 · drawEdge:115 · drawDarkEdges:121 · dir:137 · wormEdges:138
 
 ## src/art/finale.js
 
@@ -911,9 +911,10 @@ cache:25 · pic:27 · blit:38 · titleStats:39 · freeTitle:40 · limb:43 · at:
 - 29: dark: 0 in the light, 1 far from every lamp, never outside that
 - 33: the edge: one small picture a monster, only in the dark, never on an elite; the other look still draws
 - 41: the edge comes and goes over 0.15 s, never in one frame
-- 45: nobody is given away: hidden monsters, ink, bosses and The Quiet One have no edge
-- 51: a worm: its head has an edge and its body a line, at most four strokes for all worms
-- 55: the ending: every librarian on every screen, one picture a frame, taps count after a second
+- 45: a monster without a real position is left out, it does not stop the game
+- 49: nobody is given away: hidden monsters, ink, bosses and The Quiet One have no edge
+- 55: a worm: its head has an edge and its body a line, at most four strokes for all worms
+- 59: the ending: every librarian on every screen, one picture a frame, taps count after a second
 
 ## test/art-unwritten.test.js
 

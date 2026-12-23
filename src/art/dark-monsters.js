@@ -62,7 +62,8 @@ const TURNS = 60, SIZE = 0.1, BUILDS = 2, KEEP = 12e6;   // a pose = 1 of 60 tur
 let kept = 0, round = 1, builds = 0;
 /** Edge `s` under the matrix (a, b, c, d), w x h units big: a canvas whose middle is the middle of the edge. */
 function ready(s, a, b, c, d, w, h) {
-  const len = Math.hypot(a, b), u = pass.unit * SIZE, X = Math.max(1, Math.round(len / u)), Y = Math.max(1, Math.round(Math.abs(a * d - b * c) / (len || 1) / u)), flip = a * d < b * c ? 1 : 0;
+  const len = Math.hypot(a, b); if (!(len > 0)) return undefined;
+  const u = pass.unit * SIZE, X = Math.max(1, Math.round(len / u)), Y = Math.max(1, Math.round(Math.abs(a * d - b * c) / (len || 1) / u)), flip = a * d < b * c ? 1 : 0;
   const T = (Math.round(Math.atan2(b, a) / TAU * TURNS) + TURNS) % TURNS, key = ((T * 64 + X) * 64 + Y) * 2 + flip;
   if (s.round !== round) { s.round = round; s.poses = new Map(); }
   let o = s.poses.get(key); if (o || builds >= BUILDS || X > 63 || Y > 63) return o;
@@ -96,6 +97,7 @@ const pass = {   // the stand-in context: it only keeps count of the moves; the 
       s = edgeOf(c.edge || c); const W = w * s.kx, H = h * s.ky; x -= (W - w) / 2; y -= (H - h) / 2; w = W; h = H;
     }
     const X = x + w / 2, Y = y + h / 2, px = this.a * X + this.c * Y + this.e, py = this.b * X + this.d * Y + this.f, o = ready(s, this.a, this.b, this.c, this.d, w, h);
+    if (!Number.isFinite(px + py + this.a + this.b)) return;
     if (o) { this.ctx.drawImage(o, Math.round(px - o.width / 2), Math.round(py - o.height / 2)); return; }
     this.ctx.setTransform(this.a, this.b, this.c, this.d, px, py); this.ctx.drawImage(s, -w / 2, -h / 2, w, h); this.ctx.setTransform(1, 0, 0, 1, 0, 0);
   },
@@ -124,7 +126,7 @@ export function drawDarkEdges(ctx, enemies, drawOne, light, dt) {
     if (e.under || !may(e)) { e._dark = 0; continue; }
     const k = fade(e, light, dt);
     if (e.type === 'worm' && !isHead(e)) { if (k > 0.05 && e._p && DARK_LOOK === 'edge') { lanes[Math.min(LEVELS - 1, k * LEVELS | 0)].push(e); worms++; } if (e.leader) e.leader._next = e; continue; }
-    if (k <= 0.02 || e.flash > 0) continue;
+    if (!(k > 0.02) || e.flash > 0) continue;   // also skips a monster without a real position (NaN)
     if (!m) { const q = ctx.getTransform() || PLAIN; m = { a: q.a, b: q.b, c: q.c, d: q.d, e: q.e, f: q.f }; if (pass.unit !== q.a) { pass.unit = q.a; freeDark(); } ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); }
     drawEdge(ctx, e, drawOne, Math.ceil(k * 8) / 8, m);
   }

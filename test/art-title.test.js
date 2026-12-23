@@ -42,6 +42,10 @@ test('the edge comes and goes over 0.15 s, never in one frame', () => {
   const e = mon('bunny'), seen = []; drawn([e], NIGHT, 1 / 60); for (let i = 0; i < 12; i++) { drawn([e], NIGHT, 1 / 60); seen.push(e._dark); }
   assert.ok(seen[0] > 0 && seen[0] < 0.2); assert.ok(seen[7] < 1 && seen[9] === 1); const lit = { ...NIGHT, player: e }; drawn([e], lit, 1 / 60); assert.ok(e._dark > 0.8);
 });
+test('a monster without a real position is left out, it does not stop the game', () => {
+  for (const type of ['eel', 'bunny', 'notice']) for (const bad of [{ x: undefined, y: undefined }, { x: NaN }]) { const e = mon(type, { ph: 'up', ...bad }); drawn([e]); const g = drawn([e]); clean(g, type); assert.equal(g.count.drawImage, 0); }
+  const g = ctx(); D.drawEdge(g, mon('eel', { ph: 'up', x: NaN }), one, 1); clean(g, 'NaN eel'); assert.equal(g.count.drawImage, 0);
+});
 test('nobody is given away: hidden monsters, ink, bosses and The Quiet One have no edge', () => {
   for (const type of ['blot', 'blotling', 'typo', 'letter', 'boss', 'quiet', 'slinger', 'root', 'cat']) assert.equal(D.WHO[type], undefined, type);
   for (const [type, state] of [['mantis', 'flat'], ['cuckoo', 'shut'], ['tick', 'ride'], ['tick', 'burst'], ['puff', 'cloud']]) assert.equal(D.WHO[type]({ w: { state } }), false, `${type} ${state}`);
