@@ -1,6 +1,6 @@
 // Book 7, The Unwritten (wings 39-43): its chapters as data, added through NEW_BOOKS in story.js. Pure (no DOM).
 // The mechanic (the drawn floor and the four monsters) is src/mechanic-ink.js; the chapter-5 boss is src/boss-ghostwriter.js.
-// Per wing: `ink` = the floor in that chapter (mechanic-ink.js newRoom), `chapter.spawnMult` scales the room budget.
+// Per wing: `ink` = the floor in that chapter (mechanic-ink.js newRoom; `extra` scales noise reinforcements), `chapter.spawnMult` scales the room budget.
 import { CURVE_ACT2 } from './chapters.js';
 import { UNWRITTEN_THEME, UNWRITTEN_WING, CHAPTERS as NAMES } from './art/unwritten.js';
 import { UNWRITTEN } from './unwritten-enemies.js';
@@ -22,7 +22,7 @@ export const UNWRITTEN_BOOK = {
   theme: { act: 7, name: 'The Unwritten', short: 'Act VII', blurb: 'The room draws itself around you. Stay quiet and it stays.', colours: UNWRITTEN_THEME },
   wings: [
     wing(0, 'firstpage', { icon: '📄', blurb: 'Blank paper. It draws itself where you walk.', intro: 'Nothing here yet. Walk, and there will be.', taunt: 'Start anywhere.', cleared: 'One page down.',
-      shapes: ['scatter', 'pillars', 'reading'], weights: { bunny: 1.3, patron: 0.4, golem: 0, worm: 0 }, ink: { cfg: { share: [0.01, 0.015, 0.02, 0.03], every: [4, 3, 2.4, 2] } }, chapter: { spawnMult: 0.92 } }),
+      shapes: ['scatter', 'pillars', 'reading'], weights: { bunny: 1.3, patron: 0.4, golem: 0, worm: 0 }, ink: { cfg: { share: [0.01, 0.015, 0.02, 0.03], every: [4, 3, 2.4, 2] }, extra: 0.6 }, chapter: { spawnMult: 0.92 } }),
     wing(1, 'margins', { icon: '🔤', blurb: 'Typos spell trouble. Noise rubs out the floor.', intro: 'Someone is scribbling in the margin.', taunt: 'You mispelled yourself.', cleared: 'Every letter in its place.',
       shapes: ['pillars', 'scatter', 'reading'], weights: { bunny: 1.1, patron: 0.3, golem: 0, worm: 0 }, enemyTypes: { typo: 0.7 }, ink: {}, chapter: { spawnMult: 1.14 } }),
     wing(2, 'crossedout', { icon: '🖊️', blurb: 'Red Pens strike out the floor. Blots hide in it.', intro: 'Line by line, they cross you out.', taunt: 'See me.', cleared: 'Nothing left to correct.',

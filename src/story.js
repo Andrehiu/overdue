@@ -65,7 +65,7 @@ export const WINGS = [
   { act: 1, id: 'frontdesk', shapes: ['scatter', 'reading'], icon: '🛎️', name: 'Front Desk', blurb: 'Where every shift begins. Dust bunnies and overdue notices.',
     intro: "Clock in. The returns bin is growling.", taunt: "Your fines have fines now, dear.", cleared: "Front Desk quiet. The bell rings for no one.",
     weights: { golem: 0.6 }, floorHue: 25, rug: '#4a1622' },
-  { act: 1, id: 'children', editions: ['annotated'], roomEase: everyRoom({ deathBurst: 14 }), shapes: ['pillars', 'scatter'], icon: '🧸', name: "Children's Wing", blurb: 'Small readers, big messes. Bunnies everywhere.',
+  { act: 1, id: 'children', editions: ['annotated'], roomEase: everyRoom({ deathBurst: 8 }), shapes: ['pillars', 'scatter'], icon: '🧸', name: "Children's Wing", blurb: 'Small readers, big messes. Bunnies everywhere.',
     intro: "Story time is over. The bunnies didn't hear.", taunt: "I'm drawing outside the lines. And on YOU.", cleared: "Nap time, finally. Every last bunny.",
     weights: { bunny: 2.4, patron: 5 }, chapter: { spawnMult: 1.25 }, floorHue: 38, rug: '#1f3d5a' },
   { act: 1, id: 'periodicals', editions: ['duedate'], shapes: ['aisles', 'scatter'], icon: '📰', name: 'Periodicals', blurb: 'Paper storms: swarms of overdue notices.',
@@ -94,7 +94,7 @@ export const WINGS = [
     unlockShift: 5, eliteBonus: 0.07, gapMult: 0.85, floorHue: 0, rug: '#3d0d14' },
   // ---- Act II: The Sunken Stacks (v1.16.0). Wings 11-20 arrive in batches; this is the first.
   // `enemyTypes` is the hook for Act II's own enemies (Ink Eel, Paper Boat: part B, see waves.js optIn): extra weights merged into `weights`.
-  { act: 2, id: 'flooded', mechanic: 'noise-tide', editions: ['damp'], roomEase: everyRoom({ deathBurst: 18 }), shapes: ['causeway', 'islands', 'pillars'], icon: '🌊', name: 'The Flooded Stacks', blurb: 'The basement took on water. Stay on the stone.',
+  { act: 2, id: 'flooded', mechanic: 'noise-tide', editions: ['damp'], roomEase: everyRoom({ deathBurst: 17 }), shapes: ['causeway', 'islands', 'pillars'], icon: '🌊', name: 'The Flooded Stacks', blurb: 'The basement took on water. Stay on the stone.',
     intro: "Mind the water. The shelves were here first.", taunt: "Sink or swim. Mostly sink.", cleared: "The Flooded Stacks drain slowly. Squelch.",
     weights: { patron: 1.2, golem: 0.9 }, enemyTypes: { eel: 0.8, boat: 0.8 }, unlockShift: 5, eliteBonus: 0.07, budgetBoost: 1.25, gapMult: 0.85, floorHue: 196, rug: '#173a44' },
   { act: 2, id: 'cistern', editions: ['damp', 'hardback'], shapes: ['islands', 'causeway', 'reading'], icon: '🕳️', name: 'The Cistern', blurb: 'Deep water, narrow stone, and something under the surface.',
@@ -107,9 +107,9 @@ export const WINGS = [
   { act: 2, id: 'drydock', editions: ['bound', 'duedate'], shapes: ['causeway', 'islands', 'reading'], icon: '⚓', name: 'The Dry Dock', blurb: 'Long causeways, boats everywhere, golems on the quay.',
     intro: "The boats are in. The captain is not.", taunt: "Anchors aweigh. Fines too.", cleared: "The Dry Dock empties. Somewhere, a bell.",
     weights: { golem: 1.2, patron: 1 }, enemyTypes: { boat: 1.4, eel: 0.9 }, unlockShift: 6, eliteBonus: 0.14, eliteCap: 0.42, budgetBoost: 1.16, gapMult: 0.68, floorHue: 192, rug: '#103038' },
-  { act: 2, id: 'harbour', editions: ['damp', 'overdue'], boss: 'harbourmaster', mechanic: 'noise-tide-harbour', roomEase: everyRoom({ deathBurst: 28 }), shapes: ['islands', 'causeway', 'reading'], icon: '🏮', name: 'The Lantern Harbour', blurb: 'The last light on the water. The Harbourmaster is on duty.',
+  { act: 2, id: 'harbour', editions: ['damp', 'overdue'], boss: 'harbourmaster', mechanic: 'noise-tide-harbour', shapes: ['islands', 'causeway', 'reading'], icon: '🏮', name: 'The Lantern Harbour', blurb: 'The last light on the water. The Harbourmaster is on duty.',
     intro: "Lanterns lit. The harbour is open for business.", taunt: "No ship leaves this harbour with an overdue book. Including yours.", cleared: "The Lantern Harbour goes dark. Quiet tide.",
-    weights: { patron: 1.3, golem: 1.3, bunny: 3 }, enemyTypes: { eel: 1.1, boat: 1.2 }, unlockShift: 6, eliteBonus: 0.14, eliteCap: 0.42, budgetBoost: 1.14, gapMult: 0.66, floorHue: 198, rug: '#0e2c36' },
+    weights: { patron: 1.3, golem: 1.3, bunny: 5 }, enemyTypes: { eel: 1.1, boat: 1.2 }, unlockShift: 6, eliteBonus: 0.14, eliteCap: 0.42, budgetBoost: 1.14, gapMult: 0.66, floorHue: 198, rug: '#0e2c36' },
   // ---- v1.20.0: wing 16. No `boss` field: its room 9 is the usual tome boss, with this wing's bossTier.
   { act: 2, id: 'reservoir', editions: ['hardback', 'bound'], shapes: ['causeway', 'pillars', 'islands'], icon: '💧', name: 'The Reservoir', blurb: 'Still water, deep shelves, and boats that never stop circling.',
     intro: "The reservoir is full. So is your reading list.", taunt: "Every overdue book ends up here. Eventually. At the bottom.", cleared: "The Reservoir settles. The water keeps your secrets.",
@@ -174,6 +174,9 @@ const rawGap = (w) => Math.max(0.65, Math.min(...WINGS.slice(0, w + 1).map((x) =
  *  builds keep up. Monotone and equal to wing 3 at its own edge, so wing order stays harder; wings 1-3 untouched. Story only (endless uses composeWave directly). */
 export const GAP_EASE = 0.55;
 export const easeGap = (g, g3, w) => (w >= 3 ? g3 - (g3 - g) * GAP_EASE : g);
+/** The most pages an elite may burst into (house rule: every attack can be dodged). A page hits within 14 px of the player's middle
+ *  (page 5 + player 11 - 2), so with 17 pages a gap is still open 80 px from the elite; test/burst.test.js keeps every room under it. */
+export const MAX_BURST = 17;
 export function difficulty(wing, room) {
   const tier = tierOf(wing) ?? Math.max(0, wing - 1), w = capTier(tier), r = curveRoom(room, wing);   // r: position on the old 10-room curve
   const def = WINGS[wing - 1] || WINGS[WINGS.length - 1];
@@ -194,7 +197,7 @@ export function difficulty(wing, room) {
     // Spawn pressure never relaxes: a wing keeps the tightest pacing of any wing before it.
     gapMult: easeGap(rawGap(w), rawGap(2), w),
     eliteShootEvery: Math.max(1.5, 3.2 - 0.15 * w),
-    deathBurst: def.roomEase?.[room]?.deathBurst ?? (w >= 3 ? 2 + w : 0),          // from wing 4, elites burst into pages when they go down
+    deathBurst: Math.min(MAX_BURST, def.roomEase?.[room]?.deathBurst ?? (w >= 3 ? 2 + w : 0)),          // from wing 4, elites burst into pages when they go down
     bossTier: Math.floor(w / 3),             // 0..3: bosses learn a new pattern every 3 wings
     bossHp: kind === 'boss' ? Math.round(330 * wingHp(tier) * STORY_HP_MULT * (1 + BOSS_BUDGET_STEP * w) * Math.max(1, chapterFor(wing).spawnMult || 1)) : 0,
     shelvesPerHalf: Math.max(1, Math.min(7, 2 + Math.floor((r + 1) / 2) + (def.density || 0))),

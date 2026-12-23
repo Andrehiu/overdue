@@ -63,3 +63,21 @@ test('the open book names the selected chapter\'s Editions, only when it has any
   assert.equal(M.bookModel(p, 'nightshift', 'c1').note, "Editions: Annotated");
   assert.equal(M.bookModel(P({}), 'nightshift', 'l0').note, undefined, 'an unfound lost chapter gives nothing away');
 });
+
+test('shelf: all seven books finished says so; lost chapters only, or half way, still continue', async () => {
+  const { BOOKS } = await import('../src/books.js');
+  const main = BOOKS.flatMap((b) => b.main), lost = BOOKS.flatMap((b) => b.lost);
+  const at = (done) => M.shelfModel(P({ cleared: done, unlocked: 44 }));
+  const everything = at([...main, ...lost]);
+  assert.equal(everything.msg, 'All seven books finished');
+  assert.equal(everything.cont.again, BOOKS[0].name);
+  const lostLeft = at(main);
+  assert.equal(lostLeft.msg, 'All seven books finished');
+  assert.equal(lostLeft.cont.again, undefined);
+  assert.equal(lostLeft.cont.chapter, null);   // the button offers the lost chapter still to play
+  for (const some of [lost, main.slice(0, 12)]) {
+    const m = at(some);
+    assert.equal(m.msg, '');
+    assert.equal(m.cont.again, undefined);
+  }
+});

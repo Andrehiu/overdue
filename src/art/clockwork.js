@@ -593,14 +593,14 @@ const turnSpr = () => spr('kwr|turn', 31, (g) => { for (const [c, w] of [[INK, 1
 const loudSpr = (n) => spr(`kwr|loud|${n}`, 26, (g) => { for (const [c, w] of [[INK, 8.4], [GEAR.loud, 4.2]]) { stroke(g, [[-12, 0], [-12, 0.1]], c, w * 1.7); for (let i = 0; i < n; i++) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(-12, 0, 10 + i * 9, -0.75, 0.75); g.stroke(); } } });
 /** g = { x, y, r, a: angle now, w: radians a second (sign = way), turn: 0..1 while it is about to change direction, noise: 0..1 how much noise is speeding it up }. After the floor, before everything else. */
 export function drawGear(ctx, g, env) {
-  const r = g.r || 90, Q0 = RQ(r), lvl = levelOf(g); ctx.save(); ctx.translate(g.x, g.y); ctx.rotate(g.a || 0); put(ctx, gearSpr(Q0), 0, 0, r / Q0); ctx.globalAlpha = g.turn === undefined ? 0.7 : 0.22; paintArrows(ctx, arrowR(r), wayOf(g), lvl, arrowH(r), GEAR.way, 3); ctx.restore();
+  const r = g.r || 90, Q0 = RQ(r), lvl = levelOf(g); ctx.save(); ctx.translate(g.x, g.y); ctx.rotate(g.a || 0); put(ctx, gearSpr(Q0), 0, 0, r / Q0); ctx.globalAlpha = g.turn === undefined ? 0.28 : 0.12; paintArrows(ctx, arrowR(r), wayOf(g), lvl, arrowH(r), GEAR.way, 3); ctx.restore();
   const n = clamp01(g.noise || 0); if (n > 0.3 && lvl) for (let i = 0; i < 6; i++) { const u = env.motion ? (env.time * (0.7 + n) + i * 0.37) % 1 : 0.35, b = i / 6 * TAU + (g.a || 0) - wayOf(g) * u * 0.5; ctx.globalAlpha = (1 - u) * 0.5 * n; put(ctx, puffSpr(), g.x + Math.cos(b) * (r + u * 8), g.y + Math.sin(b) * (r + u * 8) - u * 12, 0.4 + u * 0.5); } ctx.globalAlpha = 1;   // steam off the rim
 }
 /** AFTER renderLights(), before the monsters' tells: the edge, the way it turns, and the two signs in the middle. */
 export function drawGearTell(ctx, g, env) {
   const r = g.r || 90, Q0 = RQ(r), lvl = levelOf(g), way = wayOf(g), calm = !!g.calm, n = calm ? 0 : clamp01(g.noise || 0), m = env.motion, R = arrowR(r), h = arrowH(r), T = g.turn === undefined ? -1 : clamp01(g.turn), z = Math.max(0.62, Math.min(1.5, r / 85));
   ctx.save(); ctx.translate(g.x, g.y); ctx.rotate(g.a || 0); ctx.globalAlpha = calm ? 0.3 : 0.5 + 0.35 * n; put(ctx, gearEdge(Q0), 0, 0, r / Q0);
-  ctx.globalAlpha = T >= 0 ? 0.2 * (1 - T) : calm ? 0.24 : 0.64 + 0.36 * (n > 0.3 ? n : 0); paintArrows(ctx, R, way, lvl, h, n > 0.3 ? GEAR.loud : GEAR.way, 3 + n * 1.6);
+  ctx.globalAlpha = T >= 0 ? 0.1 * (1 - T) : calm ? 0.14 : 0.24 + 0.3 * (n > 0.3 ? n : 0); paintArrows(ctx, R, way, lvl, h, n > 0.3 ? GEAR.loud : GEAR.way, 3 + n * 1.6);
   if (T >= 0) { ctx.globalAlpha = m ? 0.7 + 0.3 * Math.sin(env.time * (9 + T * 10)) : 1; paintArrows(ctx, R, -way, Math.max(1, lvl), h * 1.15, GEAR.turn, 4); } ctx.restore();
   if (T >= 0) { ctx.lineCap = 'butt'; for (const [c, w, q] of [['rgba(10,7,3,0.8)', 8, 1], [GEAR.turn, 4.4, T]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.arc(g.x, g.y, r - GEAR_TOOTH - 3, -Math.PI / 2, -Math.PI / 2 - way * TAU * Math.max(0.01, q), way > 0); ctx.stroke(); } at(ctx, g.x, g.y, m ? -way * (0.3 + T * 1.4) : 0, z * -way, z, () => put(ctx, turnSpr())); } else if (n > 0.3 && lvl) at(ctx, g.x, g.y, 0, z, z, () => { ctx.globalAlpha = m ? 0.75 + 0.25 * Math.sin(env.time * 12) : 1; put(ctx, loudSpr(n > 0.8 ? 3 : n > 0.55 ? 2 : 1)); ctx.globalAlpha = 1; });
 }

@@ -18,7 +18,7 @@ export const PEN_BOSS = { r: 34, contact: 22, walk: 55, hp: 3.1, hurry: [1, 1.25
 const art = { time: 0, motion: true, look: player };
 const env = () => { art.time = game.time; art.motion = settings.motion; art.look = player; return art; };   // a new run replaces the player object
 /** He keeps to the middle of the room, so a duel with him always fits on the screen. */
-const BOX = { x0: W * 0.3, x1: W * 0.7, y0: H * 0.3, y1: H * 0.62 };
+const box = () => ({ x0: W * 0.3, x1: W * 0.7, y0: H * 0.3, y1: H * 0.62 });   // read when used: the room's size changes
 
 function init(e) {
   e.name = 'The Fastest Pen'; e.r = PEN_BOSS.r; e.vs = 1; e.cr = PEN_BOSS.contact;
@@ -37,7 +37,7 @@ function init(e) {
 
 /** A slow walk between spots in the middle of the room, never into a shelf. */
 function walk(e, dt) {
-  if (!e.to || Math.hypot(e.to.x - e.x, e.to.y - e.y) < 6) e.to = { x: e.rng.float(BOX.x0, BOX.x1), y: e.rng.float(BOX.y0, BOX.y1) };
+  if (!e.to || Math.hypot(e.to.x - e.x, e.to.y - e.y) < 6) { const b = box(); e.to = { x: e.rng.float(b.x0, b.x1), y: e.rng.float(b.y0, b.y1) }; }
   const d = Math.hypot(e.to.x - e.x, e.to.y - e.y) || 1, x = e.x + ((e.to.x - e.x) / d) * PEN_BOSS.walk * dt, y = e.y + ((e.to.y - e.y) / d) * PEN_BOSS.walk * dt;
   if (isSolidPx(arena.solid, x, y + 20)) e.to = null; else { e.x = x; e.y = y; }
 }
