@@ -243,7 +243,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/vines-sealed-1.test.js` | 6 | Vines never seal the room: part 1 of 3 of the room shapes (the check is in vines-sealed.mjs). |
 | `test/vines-sealed-2.test.js` | 6 | Vines never seal the room: part 2 of 3 of the room shapes (the check is in vines-sealed.mjs). |
 | `test/vines-sealed-3.test.js` | 6 | Vines never seal the room: part 3 of 3 of the room shapes (the check is in vines-sealed.mjs). |
-| `test/vines.test.js` | 187 | Vines (book 5): pure rules, no DOM. |
+| `test/vines.test.js` | 188 | Vines (book 5): pure rules, no DOM. |
 | `test/water-enemies.test.js` | 153 | Act II water enemies (v1.16.0 part B): eel surface/dive timer, boat drop cadence, spawn and movement only on water, endless/Act I untouched. Pure rules, no DOM. |
 | `test/water-rooms.test.js` | 48 | v1.17.1: water rooms leave room to dodge: >= 55% of cells walkable (shelves included), every walkway >= 3 cells wide. |
 | `test/western-enemies.test.js` | 106 |  |
@@ -1743,17 +1743,17 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 ## test/vines.test.js
 
 - 21: a vine goes sprout, thin, thick, about-to-block (1 s or more), blocking, and k stays 0..1
-- 41: growth is faster with noise, inside the cap; noiseEffect off keeps it steady; vines off grows nothing
-- 50: same seed and same input give the same run
-- 56: cutting: one hit for sprout and thin, two for thick and budding, three for blocking; one hit per pass
-- 73: cutting sweeps the whole step, an orbiting book counts again each lap, and a cut cell rests then regrows
-- 85: a cut cell with something standing on it waits, then regrows, and is never listed twice
-- 96: forget() lets the same source hit again, and crush() flattens what a disc touches
-- 108: later boss lives need one more cut for blocking vines only
-- 116: nothing grows on or near the player, enemies, pickups, doors or kept-clear spots
-- 133: a block is called off if something walks in during the warning, and warns again for a full second
-- 146: hedge walls run straighter; noise steers the night garden
-- 172: up to a third of the strands come up in the open middle of the floor, the rest beside a wall or shelf
+- 42: growth is faster with noise, inside the cap; noiseEffect off keeps it steady; vines off grows nothing
+- 51: same seed and same input give the same run
+- 57: cutting: one hit for sprout and thin, two for thick and budding, three for blocking; one hit per pass
+- 74: cutting sweeps the whole step, an orbiting book counts again each lap, and a cut cell rests then regrows
+- 86: a cut cell with something standing on it waits, then regrows, and is never listed twice
+- 97: forget() lets the same source hit again, and crush() flattens what a disc touches
+- 109: later boss lives need one more cut for blocking vines only
+- 117: nothing grows on or near the player, enemies, pickups, doors or kept-clear spots
+- 134: a block is called off if something walks in during the warning, and warns again for a full second
+- 147: hedge walls run straighter; noise steers the night garden
+- 173: up to a third of the strands come up in the open middle of the floor, the rest beside a wall or shelf
 
 ## test/water-enemies.test.js
 

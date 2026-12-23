@@ -5,7 +5,7 @@ import { CURVE_ACT2 } from './chapters.js';
 import { CONSERVATORY_THEME, CONSERVATORY_WING, CHAPTERS as NAMES } from './art/conservatory.js';
 import { addMonster } from './monsters.js';
 
-const OWN_HP = 1.25;   // the book's own monsters take longer to beat than their base numbers
+const OWN_HP = 1.3;   // the book's own monsters take longer to beat than their base numbers
 // Opt-in: only wings that list them in `enemyTypes`. Their step, draw and tell are added by the mechanic. `noScale`: the art's own size.
 const PLANT_DEF = {
   snapdragon: { r: 15, hp: 6, speed: 1, score: 160 },   // rooted: speed is only there so it can shoot as an elite
