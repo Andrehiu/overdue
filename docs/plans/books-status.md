@@ -1,8 +1,8 @@
-# Books status (updated 24 Dec 2026, 04:02 SGT)
+# Books status (updated 24 Dec 2026, 04:25 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 15, session_014kswNkh3ZM3C7uX4ZMpAjB (depth 2 of 8), branch `claude/affectionate-lovelace-3a52mz`. Took over from planning 14 (session_014kswNkPim7gw48MMmaDYwY, stopped).
-**Shared branch:** `claude/books-200` @ 3543b24, version 2.0.0 (858 unit tests pass). Last full QA on 642e334: 2,008 passed, 0 failed. **Stages merged:** 17 of 17.
+**Shared branch:** `claude/books-200` @ 1294133, version 2.0.0 (862 unit tests pass). All four launch fixes are in. Last full QA on 922d95d: 2,048 passed, 2 failed (speed, see below). **Stages merged:** 17 of 17.
 **Now:** the launch, `docs/plans/launch-2.0.md`. `main` is untouched; the owner has NOT said "ship".
 **Preview:** https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq (still daa14df). **Dashboard:** https://claude.ai/artifact/JY7B7d4EiqqAbJ6AmgCTPj, updated from `docs/plans/progress.json` (how: top of the archive).
 **History, merge log, older notes:** `docs/plans/books-status-archive.md`. Search it before asking or redoing something.
@@ -15,7 +15,7 @@
 **Merged 03:00:** mix A 7bd1fe9: fines banked per room and on hide/close (launch blocker closed), no cursed Mystery Shelf in chapter 1 until cleared, first duel harmless. The session is free.
 **Merged 03:15:** clarity c4873c9 (as 3543b24): light rim round all five librarians, own books 40% over a boss, title and noise meter 35% while a boss is under them. Its full QA: 2,014 passed, 0 failed. Session free. Combo card line cut off on five cards: with the menus session.
 
-**04:00:** menus 834bd51 merged locally (1294133, not pushed yet): boss line in a paper panel, tips at the bottom edge and never on a boss bar, combo card line, Book rules page. Full QA on 922d95d: 2,048 passed, 2 failed (frame time wings 15 and 18, noisy); old/new speed pairs running here (ovbase = 642e334, ov200).
+**04:00:** menus 834bd51 merged (1294133): boss line in a paper panel, tips at the bottom edge and never on a boss bar, combo card line, Book rules page. Full QA on 922d95d: 2,048 passed, 2 failed (4x-throttled frame time, wings 15 and 18). Checked in pairs on one machine: new version 2 full runs 0 failed; 642e334 3 runs, 1 failed (wing 15). So it is machine noise near the limit, not tonight's work.
 
 ## Next
 1. Judge the balance table (menus work does not change it; the perk-family fix proves its own effect).
