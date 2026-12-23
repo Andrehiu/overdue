@@ -1,5 +1,6 @@
 // The Unwritten played by a simulated player with auto-throw (it never aims), on real rooms with the drawn floor and its noise.
 // npm test runs a short sample. The full table (100 rooms per noise tier, about 3 min): UNWRITTEN_SIM=100 node --test test/unwritten-sim.test.js
+import { timed } from '../scripts/qa/stats.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as A from '../src/arena.js';
@@ -216,9 +217,7 @@ test('a step with 60 monsters and the floor at Riot costs under 0.3 ms', (t) => 
     }
   };
   run(600);
-  const t0 = performance.now();
-  run(3000);
-  const ms = (performance.now() - t0) / 3000;
-  t.diagnostic(`${ms.toFixed(3)} ms per step (${list.length} monsters)`);
-  assert.ok(ms < 0.3, `${ms} ms`);
+  const { ms, runs } = timed(() => { const t0 = performance.now(); run(3000); return (performance.now() - t0) / 3000; }, 0.3);
+  t.diagnostic(`${ms.toFixed(3)} ms per step (${list.length} monsters, runs: ${runs})`);
+  assert.ok(ms < 0.3, `${ms} ms (runs: ${runs})`);
 });

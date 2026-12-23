@@ -3,6 +3,7 @@
 // enemy body luminance minus the brightest floor pixel next to it, both read from the same rendered frame (so the same light).
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
+import { seedRandom } from './timing.mjs';
 
 export const SCENES = [
   { id: 'wing1', label: 'wing 1 room', setup: "O.startRun('story', 1); O.startWave(2)", foes: [['bunny', 90, -40], ['notice', 70, 50], ['patron', -90, -50]] },
@@ -71,10 +72,12 @@ export async function contrastReading(browser, device, url) {
   const ctx = await browser.newContext({ ...device, deviceScaleFactor: 2 });
   const page = await ctx.newPage();
   await page.goto(url + (url.includes('?') ? '&' : '?') + 'debug=1'); await page.waitForTimeout(500);
+  await seedRandom(page);
   const out = [];
   for (const [wing, type] of [[1, 'bunny'], [1, 'notice'], [1, 'patron'], [1, 'worm'], [6, 'bunny'], [11, 'bunny'], [12, 'bunny'], [13, 'bunny'], [14, 'bunny'], [15, 'bunny'], [16, 'bunny'], [17, 'bunny'], [18, 'bunny']]) {
     const r = await page.evaluate(async ({ wing, type }) => {
       const O = __overdue;
+      window.__reseed(wing);   // the same room every run: its floor and props are part of what is read
       O.unlockAll(); O.startRun('story', wing); O.startWave(2); O.god(); O.killAll();
       O.player.x = O.W / 2 - 120; O.player.y = O.H / 2;
       const e = O.makeEnemy(type, O.player.x + 80, O.player.y); e.hp = e.maxHp = 99;
@@ -83,6 +86,7 @@ export async function contrastReading(browser, device, url) {
       // and about 1 run in 7 dipped under the limit). e.t = half-way up the hop (the rest ears, no squash).
       e.t = Math.asin(0.5) / 7; O.game.time = 10;
       await new Promise((res) => setTimeout(res, 400));
+      O.render();   // drawn here and now: on a loaded machine no frame may have come yet (one run read 0.000 off an undrawn canvas)
       const c = document.querySelector('canvas'), g = c.getContext('2d'), k = c.width / O.W;
       const lum = (x, y) => { const d = g.getImageData(Math.round(x * k) - 2, Math.round(y * k) - 2, 5, 5).data; let s = 0; for (let i = 0; i < d.length; i += 4) { const f = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; s += 0.2126 * f(d[i]) + 0.7152 * f(d[i + 1]) + 0.0722 * f(d[i + 2]); } return s / 25; };
       const body = Math.max(lum(e.x, e.y), lum(e.x - 4, e.y), lum(e.x + 4, e.y));
@@ -103,6 +107,7 @@ export async function ringReading(browser, device, url) {
   const r = await page.evaluate(async () => {
     const O = __overdue; O.startRun('story', 1); O.startWave(2); O.god(); O.killAll(); O.player.x = O.W / 2 - 120; O.player.y = O.H / 2; O.freeze(true);
     await new Promise((res) => setTimeout(res, 400));
+    O.render();
     const c = document.querySelector('canvas'), g = c.getContext('2d'), k = c.width / O.W, p = O.player;
     const at = (dx) => { const d = g.getImageData(Math.round((p.x + dx) * k), Math.round((p.y + 12) * k), 1, 1).data; return d[0] + d[1] + d[2]; };
     let ring = 0; for (let dx = -28; dx <= -22; dx++) ring = Math.max(ring, at(dx));
