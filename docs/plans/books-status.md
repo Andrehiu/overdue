@@ -1,4 +1,4 @@
-# Books status (updated 23 Dec 2026, 08:49 SGT)
+# Books status (updated 23 Dec 2026, 08:59 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
@@ -11,7 +11,7 @@
 ## Running (4 of 4)
 | Session | Task | Branch | Until (SGT) |
 |---|---|---|---|
-| session_014kswNkp1mFFzHdDkZZiSKN (Sonnet) | Follow-up: vines that matter when loud, chapter 4, two small fixes | `claude/books-conservatory-2` | 10:00 |
+| session_014kswNkp1mFFzHdDkZZiSKN (Sonnet) | Follow-up: vines that matter when loud, chapter 4, two small fixes | `claude/books-conservatory-2` | 10:45 |
 | session_014kswNijpwNWKw5GCtQo2MK (Sonnet) | Follow-up: bigger gears over 35 to 40% of the floor, balance again, one flaky check | `claude/books-clockwork-2` | 10:15 |
 | session_014kswNmGCrRqePoyuWR38g5 (Sonnet) | Stages 16-17: The Unwritten (built on the Clockwork branch) | `claude/books-s16-unwritten` | 11:20 |
 | session_014kswNkkC4kv6xc69GTDkjc (Sonnet) | Final balance part 1: books 1-4, four leftovers (handoff books-balance-1.md) | `claude/books-balance-1` | 11:15 |
@@ -59,6 +59,7 @@
 - **Stage 3, perk looks and gold hearts** (`claude/books-s3` c4f70b4, CI green, full QA passed). Tests 672/672 after merge, replay of 76 rooms identical.
 
 ## Notes for the next planner
+- **The Conservatory measured again with the repeatable script:** 43/52/32/42/29% (targets 41/36/31/26/22), so chapters 2, 4 and 5 are too easy; the table at merge (45/38/28/34/22) is replaced. Retuned after the vines change, in the same follow-up.
 - **Night Shift chapter 5 explained:** same game, three seed sets gave 23/36/31%, so about 30% over 360 games (target 45). The older 40 to 41% came from the old measuring script (reused page, real clock), about 11 points too kind. Older numbers from that script are probably too high as well. Near-limit chapters are re-checked on a second seed set.
 - **Balance part 1, first repeatable table (56e6d9c, 120 games, before tuning):** Night Shift 96/99/87/73/23, Sunken Stacks 69/52/83/78/75, Horror 57/43/16/31/23, Western 38/29/22/36/23. Night Shift chapter 5 was 40% in stage 4B with the same rooms: the session finds out why before tuning. Four leftovers done (934d165).
 - **Clockwork-2 (194bcce):** gears now cover 36 to 42% of the floor (chapter 1: 9 to 15%), 2 to 6 shelf blocks a room instead of 12+. Balance being measured again; look at the rooms before merging.
