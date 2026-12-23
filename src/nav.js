@@ -13,9 +13,9 @@ export const dropFlow = () => { flow = null; };
 // Act II water: walkers treat deep water like a wall (arena.walk / wrects = shelves + water); books, pages and line of sight only see shelves (arena.solid / rects).
 export const walkGrid = () => arena.walk || arena.solid;
 export const wallRects = () => arena.wrects || arena.rects;
-export function collideWorld(o, r) {
+export function collideWorld(o, r, rects = wallRects()) {
   let hit = null;
-  for (const rect of wallRects()) {
+  for (const rect of rects) {
     const n = pushCircleOutOfRect(o, r, rect);
     if (n) hit = n;
   }

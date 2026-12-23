@@ -225,5 +225,59 @@ export function playClockwork(o, mv, mem, { loud = false, careless = '0' } = {})
   return mv;
 }
 
-const PLAY = { nightshift: playNightShift, sunken: playSunken, western: playWestern, conservatory: playConservatory, clockwork: playClockwork };
+/**
+ * The Unwritten. Never walks at a hole; walks out of the Red Pen's line, a First Draft's dash, a BITE and a rising Blot; follows the Ghostwriter's
+ * way out (after a reaction time) and goes near the word he is writing so books hit its letters. SHHH! draws the floor back when it is going.
+ * `loud` = never SHHH!. careless 'still' = the floor never erases (measuring what it costs).
+ */
+export function playUnwritten(o, mv, mem, { loud = false, careless = '0' } = {}) {
+  const p = o.player, g = o.game, R = o.inkRoom;
+  if (!R) return mv;
+  const ink = R.ink, cols = ink.cols, b = g.boss, w = b && !b.dead ? b.gw : null;
+  if (careless === 'still') ink.cfg.share = [0, 0, 0, 0];
+  const walkable = (x, y) => x >= 9 && y >= 9 && x <= o.W - 9 && y <= o.H - 9 && !ink.blocked[Math.floor(y / CELL) * cols + Math.floor(x / CELL)];
+  const side = (l, reach) => {   // step off a lane, to the side that is floor
+    if (segD(p.x, p.y, l) >= reach) return null;
+    const a = Math.atan2(l.y1 - l.y0, l.x1 - l.x0), s = (p.y - l.y0) * Math.cos(a) - (p.x - l.x0) * Math.sin(a) >= 0 ? 1 : -1;
+    const q = walkable(p.x - Math.sin(a) * s * 40, p.y + Math.cos(a) * s * 40) ? s : -s;
+    return unit(-Math.sin(a) * q, Math.cos(a) * q);
+  };
+  let dodge = null;
+  for (const e of o.enemies) {
+    const m = e.w;
+    if (!m || e.dead || dodge) continue;
+    if (e.type === 'pen' && m.state === 'aim' && m.t > REACT) dodge = side(m.line, m.width + p.r + 8);
+    else if (e.type === 'draft' && m.state === 'warn' && m.t > REACT && m.line) dodge = side(m.line, e.r + p.r + 8);
+    else if (e.type === 'typo' && m.group.kind === 'BITE' && m.group.line && (m.group.state === 'active' || (m.group.state === 'warn' && m.group.t > REACT))) dodge = side(m.group.line, 36);
+    else if (m.state === 'rise' && Math.hypot(e.x - p.x, e.y - p.y) < 60) dodge = unit(p.x - e.x, p.y - e.y);
+  }
+  if (w && w.way && w.cast && ['alive', 'warnStrike', 'warnErase', 'borrow'].includes(w.state)) {   // his way out, followed like a player who reads the warning
+    if (mem.cast !== w.way) { mem.cast = w.way; mem.at = g.time; mem.i = 0; }
+    if (g.time - mem.at >= REACT) {
+      while (mem.i < w.way.length - 1 && Math.hypot(w.way[mem.i].x - p.x, w.way[mem.i].y - p.y) < 10) mem.i++;
+      const q = w.way[mem.i];
+      dodge = Math.hypot(q.x - p.x, q.y - p.y) < 8 ? { x: 0, y: 0 } : unit(q.x - p.x, q.y - p.y);
+    }
+  }
+  const left = o.enemies.filter((e) => !e.under && e.type !== 'letter' && e.type !== 'boss');
+  const letters = o.enemies.filter((e) => e.type === 'letter' && !e.dead);
+  if (dodge) mv = dodge;
+  else if (letters.length && !left.some((e) => Math.hypot(e.x - p.x, e.y - p.y) < 90)) {
+    const e = letters.reduce((a, c) => (Math.hypot(c.x - p.x, c.y - p.y) < Math.hypot(a.x - p.x, a.y - p.y) ? c : a));
+    if (Math.hypot(e.x - p.x, e.y - p.y) > 130) mv = walkTo(o, e.x, e.y + 100) || mv;
+  } else if (left.length && !b && left.length <= 3 && !left.some((e) => Math.hypot(e.x - p.x, e.y - p.y) < 300 && sees(o, p, e))) {
+    const e = left.reduce((a, c) => (Math.hypot(c.x - p.x, c.y - p.y) < Math.hypot(a.x - p.x, a.y - p.y) ? c : a));
+    mv = walkTo(o, e.x, e.y) || mv;
+  }
+  if ((mv.x || mv.y) && !walkable(p.x + mv.x * 28, p.y + mv.y * 28)) {   // never walks at a hole or a shelf: the nearest open heading
+    const a = Math.atan2(mv.y, mv.x);
+    const open = [0.6, -0.6, 1.2, -1.2, 1.8, -1.8, 2.5, -2.5].map((d) => a + d).find((c) => walkable(p.x + Math.cos(c) * 28, p.y + Math.sin(c) * 28));
+    if (open !== undefined) mv = { x: Math.cos(open), y: Math.sin(open) };
+  }
+  const near = left.filter((e) => Math.hypot(e.x - p.x, e.y - p.y) < o.stats.shhhRadius * 0.85).length;
+  o.actions.shhh = !loud && o.shhhReady() && (near >= 2 || ink.gone > ink.floor * 0.08);
+  return mv;
+}
+
+const PLAY = { nightshift: playNightShift, sunken: playSunken, western: playWestern, conservatory: playConservatory, clockwork: playClockwork, unwritten: playUnwritten };
 export const playFor = (wing) => PLAY[bookOf(wing)?.id] || null;
