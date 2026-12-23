@@ -282,27 +282,33 @@ export function roomReward(wing, room) {
 }
 export const firstClearBonus = (wing) => 30 + 10 * wing;
 
-// Perk families are unequal against one big target, so bosses and rogue authors take more from a focused weak build. STORY ONLY
-// (endless scores stay comparable). One row per boss: extra damage per perk level held, for each family. Each Multi-shot family level
-// takes a sixth of the other families' extra away, so a mixed build gains little. Measured with scripts/build-families.mjs.
+// Perk families are unequal against one big target, so bosses and rogue authors take more from a weak family's OWN damage.
+// STORY ONLY (endless scores stay comparable). One row per boss: extra damage per perk level held. bounce: books that bounced or
+// homed, and shelf bursts; status: ink, zap, pop; pet: orbiting books and the cat; multi: every book. SHHH!, duels and the rest never
+// get it. `cap` is the most one source can be multiplied; each Multi-shot level takes a sixth of the others' extra away.
+// Measured with scripts/build-families.mjs.
 export const FAMILY_PERKS = {
   multi: ['trilogy', 'plottwist', 'footnotes'], bounce: ['bookmark', 'dewey', 'spinebreaker'],
   status: ['leakypen', 'static', 'popup'], pet: ['audiobook', 'librarycat', 'lastchapter'],
 };
+export const FAMILY_CAP = 6;
 export const BOSS_FAMILY = {
-  author:        { bounce: 0.35, status: 0.15 },   // every rogue author
-  editor:        { bounce: 0.45, status: 0.2 },
-  harbourmaster: { bounce: 0.65, status: 0.2 },
-  inkmaw:        { bounce: 4, status: 0.2 },
-  mort:          {},                               // The Quiet One already evens the families out
-  pen:           { bounce: 0.4, status: 0.1 },
-  perennial:     { bounce: 0.75, status: 0.2, multi: 0.15 },   // the one boss Multi-shot is slowest against
-  grandfather:   { bounce: 0.85, status: 0.2 },
-  ghostwriter:   { bounce: 1.8, status: 0.2, pet: 0.1 },
+  author:        { bounce: 0.35, status: 0.3 },   // every rogue author
+  editor:        { bounce: 0.45, status: 0.4 },
+  harbourmaster: { bounce: 0.65, status: 0.4 },
+  inkmaw:        { bounce: 0.6, status: 0.4 },
+  mort:          {},                              // The Quiet One already evens the families out
+  pen:           { bounce: 0.4, status: 0.2 },
+  perennial:     { bounce: 0.75, status: 0.4, multi: 0.15 },   // the one boss Multi-shot is slowest against
+  grandfather:   { bounce: 0.6, status: 0.4 },
+  ghostwriter:   { bounce: 0.6, status: 0.4, pet: 0.1 },
 };
-export function bossFamilyMult(boss, owned) {
+const SOURCE_FAMILY = { burst: 'bounce', ink: 'status', zap: 'status', pop: 'status', orbit: 'pet', cat: 'pet' };
+/** `trick`: a thrown book that bounced, or one that homes. */
+export function bossFamilyMult(boss, owned, src, trick = false) {
   const row = BOSS_FAMILY[String(boss).split('-')[0]] || {};
   const levels = (f) => FAMILY_PERKS[f].reduce((a, id) => a + (owned[id] || 0), 0);
-  const extra = (row.bounce || 0) * levels('bounce') + (row.status || 0) * levels('status') + (row.pet || 0) * levels('pet');
-  return 1 + extra * Math.max(0, 1 - levels('multi') / 6) + (row.multi || 0) * levels('multi');
+  const book = src === 'throw' || src === 'crit', fam = book ? (trick ? 'bounce' : null) : SOURCE_FAMILY[src];
+  const extra = fam ? (row[fam] || 0) * levels(fam) * Math.max(0, 1 - levels('multi') / 6) : 0;
+  return Math.min(FAMILY_CAP, 1 + extra + (book ? (row.multi || 0) * levels('multi') : 0));
 }

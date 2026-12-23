@@ -12,7 +12,9 @@ import { sandbox } from './sandbox.mjs';
 
 const ROOT = resolve(new URL('..', import.meta.url).pathname);
 const arg = (n, d) => process.argv.find((a) => a.startsWith(`--${n}=`))?.slice(n.length + 3) ?? d;
-export const FAMILIES = { multi: ['trilogy', 'plottwist', 'footnotes'], bounce: ['bookmark', 'dewey', 'spinebreaker'], status: ['leakypen', 'static', 'popup'], pet: ['audiobook', 'librarycat', 'lastchapter'], normal: [] };
+export const FAMILIES = { multi: ['trilogy', 'plottwist', 'footnotes'], bounce: ['bookmark', 'dewey', 'spinebreaker'], status: ['leakypen', 'static', 'popup'], pet: ['audiobook', 'librarycat', 'lastchapter'], normal: [],
+  petbounce: ['librarycat', 'bookmark', 'audiobook'], inkbounce: ['leakypen', 'bookmark', 'static'], multibounce: ['trilogy', 'bookmark', 'dewey'],
+  allround: ['trilogy', 'bookmark', 'leakypen', 'audiobook', 'footnotes', 'dewey', 'static', 'librarycat'] };   // three perks: 3 + 3 + 2 levels
 const MODE = arg('mode', 'boss'), WINGS = arg('wings', '10,18,23,28,33,38,43').split(',').map(Number), FAMS = arg('fam', 'multi,bounce,status,pet').split(',');
 const SEEDS = +arg('seeds', 4), JOBS = +arg('jobs', Math.min(4, cpus().length)), DIST = resolve(ROOT, arg('dist', 'dist'));
 const server = createServer(async (req, res) => {
@@ -36,12 +38,12 @@ async function play(wing, fam, seed) {
     window.__reseed((seed * 2654435761) >>> 0); o.game.time = 0;
     if (mode === 'full') {
       const r = bot.playRun(o, { wing, policy: 'mixed', progress, build: perks });
-      return { clear: r.outcome === 'clear', room: r.room, errors: r.errors };
+      return { clear: r.outcome === 'clear', room: r.room, time: r.time, boss: r.bossSecs || 0, errors: r.errors };
     }
     o.drive(true); o.setProgress(progress);
     if (mode === 'author') o.startAuthor('author-horror', wing);
     else { o.startRun('story', wing); o.startWave(mode === 'crowd' ? 6 : roomsIn(wing)); }
-    for (let i = 0; i < 8 && perks.length; i++) o.grant(perks[i % 3]);   // 3 + 3 + 2 levels
+    for (let i = 0; i < 8 && perks.length; i++) o.grant(perks[i % perks.length]);
     const play = books.playFor(wing), mem = {}, book = play && ((mv) => play(o, mv, mem, { careless: '0', style: 'quiet' }));
     let prev = null, seen = false, t = 0;
     const dealt = () => Object.values(o.runCounters.dealt).reduce((a, b) => a + b, 0), before = dealt();
@@ -52,7 +54,7 @@ async function play(wing, fam, seed) {
       if (b) seen = true; else if (seen) break;
     }
     const b = o.enemies.find((e) => e.type === 'boss');
-    return { t, seen, left: b ? b.hp / b.maxHp : 0, dps: (dealt() - before) / t, errors: [] };
+    return { t, seen, left: b ? b.hp / b.maxHp : 0, dps: (dealt() - before) / t, by: { ...(o.runCounters.bossDealt || {}) }, thrown: o.runCounters.thrown, hit: o.runCounters.thrownHit, errors: [] };
   }, { wing, progress, seed, mode: MODE, perks: FAMILIES[fam] });
   await ctx.close();
   return out;
@@ -65,8 +67,9 @@ await Promise.all(Array.from({ length: JOBS }, async () => {
     const [w, f] = jobs[next++], out = [];
     for (let s = 0; s < SEEDS; s++) out.push(await play(w, f, 100 + s));
     const med = (k) => out.map((r) => r[k]).sort((a, b) => a - b)[out.length >> 1];
-    results.set(`${w} ${f}`, MODE === 'full' ? `clear ${out.filter((r) => r.clear).length}/${SEEDS} · died in rooms ${out.filter((r) => !r.clear).map((r) => r.room).sort((a, b) => a - b).join(',')}`
+    results.set(`${w} ${f}`, MODE === 'full' ? `clear ${out.filter((r) => r.clear).length}/${SEEDS} · died in rooms ${out.filter((r) => !r.clear).map((r) => r.room).sort((a, b) => a - b).join(',')} · boss fights ${out.filter((r) => r.boss > 0).length}, lost there ${out.filter((r) => r.boss > 0 && !r.clear).length}, boss s ${Math.round(out.reduce((a, r) => a + r.boss, 0))} · run s ${out.reduce((a, r) => a + r.time, 0)}`
       : MODE === 'crowd' ? `dps ${Math.round(med('dps'))}` : `time ${Math.round(med('t'))} s · left ${Math.round(100 * med('left'))}%`);
+    if (arg('by', '')) console.log(`  ${w} ${f} boss damage ${JSON.stringify(out[0].by)} · thrown ${out[0].thrown}, hit ${out[0].hit}`);
     console.log(`wing ${w} ${f} · ${results.get(`${w} ${f}`)}${out.some((r) => r.errors?.length) ? ' · errors ' + out.flatMap((r) => r.errors)[0] : ''}`);
   }
 }));

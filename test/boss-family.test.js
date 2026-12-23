@@ -1,21 +1,30 @@
-// Weak perk families get more damage against bosses (story only; main.js applies it).
+// Weak perk families' own damage counts for more against bosses (story only; main.js applies it).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { BOSS_FAMILY, bossFamilyMult } from '../src/story.js';
+import { BOSS_FAMILY, FAMILY_CAP, FAMILY_PERKS, bossFamilyMult } from '../src/story.js';
 
-const MULTI = { trilogy: 3, plottwist: 3, footnotes: 2 }, BOUNCE = { bookmark: 3, dewey: 3, spinebreaker: 2 };
+const SOURCES = ['throw', 'crit', 'burst', 'ink', 'zap', 'pop', 'orbit', 'cat', 'shhh', 'duel', 'other', 'quiet', 'dash'];
+const all = (lvl) => Object.fromEntries(Object.values(FAMILY_PERKS).flat().map((id) => [id, lvl]));
 
-test('no build is ever weakened, and Multi-shot gains only against the Perennial', () => {
-  for (const boss of Object.keys(BOSS_FAMILY)) {
-    assert.equal(bossFamilyMult(boss, {}), 1);
-    assert.ok(bossFamilyMult(boss, BOUNCE) >= 1);
-    if (boss !== 'perennial') assert.equal(bossFamilyMult(boss, MULTI), 1);
+test('every multiplier is between 1 and the cap, and SHHH!, duels and the rest never get one', () => {
+  for (const boss of Object.keys(BOSS_FAMILY)) for (const src of SOURCES) for (const trick of [false, true]) {
+    const m = bossFamilyMult(boss, all(3), src, trick);
+    assert.ok(m >= 1 && m <= FAMILY_CAP, `${boss} ${src} ${m}`);
+    if (['shhh', 'duel', 'other', 'quiet', 'dash'].includes(src)) assert.equal(m, 1);
   }
 });
 
-test('a focused Ricochet build does more; Multi-shot picks fade the extra away; rogue authors share one row', () => {
-  assert.ok(bossFamilyMult('ghostwriter', BOUNCE) > 5);
-  assert.equal(bossFamilyMult('author-horror', BOUNCE), bossFamilyMult('author', BOUNCE));
-  assert.ok(bossFamilyMult('author-horror', BOUNCE) > 3);
-  assert.equal(bossFamilyMult('editor', { bookmark: 3, trilogy: 3, footnotes: 3 }), 1);
+test('a family gains only on its own sources: Bookmarks do nothing for the cat, ink or a straight book', () => {
+  const bounce = { bookmark: 3, dewey: 3, spinebreaker: 2 };
+  assert.ok(bossFamilyMult('inkmaw', bounce, 'throw', true) > 3);
+  for (const src of ['cat', 'orbit', 'ink', 'zap', 'pop']) assert.equal(bossFamilyMult('inkmaw', bounce, src), 1);
+  assert.equal(bossFamilyMult('inkmaw', bounce, 'throw', false), 1);
+  assert.ok(bossFamilyMult('inkmaw', { leakypen: 3 }, 'ink') > 2);
+});
+
+test('Multi-shot is untouched except against the Perennial, and its picks fade the others out', () => {
+  const multi = { trilogy: 3, plottwist: 3, footnotes: 2 };
+  for (const boss of Object.keys(BOSS_FAMILY)) if (boss !== 'perennial') assert.equal(bossFamilyMult(boss, multi, 'throw', true), 1);
+  assert.equal(bossFamilyMult('editor', { bookmark: 3, trilogy: 3, footnotes: 3 }, 'throw', true), 1);
+  assert.equal(bossFamilyMult('author-horror', { bookmark: 3 }, 'throw', true), bossFamilyMult('author', { bookmark: 3 }, 'throw', true));
 });

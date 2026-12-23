@@ -1450,7 +1450,7 @@ function damageEnemy(e, dmg, kx, ky, crit, src = 'other', indirect = false) {
   if (e.dead) return false;
   if (e.under) return false;   // a submerged Ink Eel can't be hurt by anything (books, orbit, cat, ink, SHHH)
   if (e.trans > 0) { bossImmune(e); return false; }   // boss is mid-transformation
-  if (e.type === 'boss' && game.mode === 'story') dmg *= bossFamilyMult(e.bossKind, game.owned);   // weak perk families (src/story.js); before the clamp, so no duel is skipped
+  if (e.type === 'boss' && game.mode === 'story') dmg *= bossFamilyMult(e.bossKind, game.owned, src, indirect || stats.homing > 0);   // a weak perk family's own damage (src/story.js); before the clamp, so no duel is skipped
   if (e.clamp) { dmg = e.clamp(dmg, src); if (!(dmg > 0)) return true; }   // The Fastest Pen: no hit skips one of his duels
   if (e.ward?.(src)) return true;   // Mort Script: nothing of yours hurts him, only The Quiet One
   if (e.edition === 'hardback') {
