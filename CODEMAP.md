@@ -78,7 +78,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/editions.js` | 166 | Editions (v1.21.0; Hardback, Bound Together and Damp v1.22.0): a twist on an existing enemy, shown by a badge. Story mode only. Pure module (no DOM), unit-tested in test/editions.test.js. |
 | `src/effects.js` | 54 | Effects helpers: shake, lights, floating text, particles, hit feedback. Moved out of main.js unchanged. |
 | `src/enemies.js` | 339 | Enemies: creation, spawning and how each one behaves every step. Moved out of main.js unchanged. |
-| `src/enemy-art.js` | 667 | Enemy art: every enemy except the boss is drawn here. Look "Blend" (v1.12.0): library characters (own face per type) on their own |
+| `src/enemy-art.js` | 680 | Enemy art: every enemy except the boss is drawn here. Look "Blend" (v1.12.0): library characters (own face per type) on their own |
 | `src/events.js` | 68 | Room events (v1.29.0): some story rooms get a twist. Pure module (no DOM), unit-tested in test/events.test.js. |
 | `src/falloff.js` | 15 | v1.19.0 hit falloff: every bounce and every pierce makes that book hit softer, so |
 | `src/flash.js` | 20 | A boss is big and hit often, so it never turns solid white: the hit lays a faint white copy over the normal drawing. Pure but for faint()'s canvas. |
@@ -150,7 +150,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/art/centrepieces.js` | 219 | The middle of the room, one set per book: painted once into the cached background (render.js buildBackground), so it costs nothing per frame. |
 | `src/art/clockwork.js` | 718 | The Clockwork Archive (book 6) art: The Grandfather, Tick, Card Shark, Qwerty Crab, Cuckoo, the turning gears, theme, cover, spine, chapters. |
 | `src/art/conservatory.js` | 844 | The Overgrown Conservatory (book 5) art: The Perennial, Snapdragon, Pollen Puff, Hedge Hog, Mantiscript, the vines, theme, cover, spine, chapters. |
-| `src/art/dark-monsters.js` | 152 | Monsters in the dark: a thin moonlit edge outside the light. Drawing only: the lights themselves, hitboxes and game state are not touched. |
+| `src/art/dark-monsters.js` | 153 | Monsters in the dark: a thin moonlit edge outside the light. Drawing only: the lights themselves, hitboxes and game state are not touched. |
 | `src/art/finale.js` | 91 | The end of the whole game: one full-screen picture after The Ghostwriter falls, before the stats (not wired in yet). Drawing and layout only. |
 | `src/art/horror.js` | 735 | The Horror (book 3) art: The Quiet One, Squeaker, Long Arm, Whisperer, Mort Script, footprints, lamp flicker, theme, cover, spine, chapters. |
 | `src/art/librarians-2.js` | 407 | The next two librarians (art-librarians-2): the Archivist (with traps) and the Deputy (with the small duel), and their rescue poses. |
@@ -483,7 +483,7 @@ waterHeading:24 · boatDrop:30 · huntSt:43 · ponds:44 · huntDir:45 · STEPS:6
 
 ## src/enemy-art.js
 
-lift:21 · COL:30 · GOLEM_TRIM:42 · GOLD_TYPES:43 · BURST:46 · shape:54 · circ:59 · ell:60 · dot:61 · bead:64 · eelBody:70 · eelFin:85 · boatBody:91 · kit:101 · irisOf:110 · BUNNY_EYE:114 · bunnyBody:115 · bunnyPupil:132 · noticeBody:136 · noticePupil:154 · patronShoulders:158 · patronHead:169 · patronParts:188 · wormHeadFor:203 · wormHead:210 · WORM_ER:228 · wormPupil:229 · wormRad:230 · dressedTail:231 · bookmarkTail:232 · golemStack:237 · coinBody:258 · coinFace:266 · crownSprite:272 · wearDress:285 · dressWorn:299 · setFor:303 · bodyWithOutline:358 · bobOf:372 · hopPhase:380 · shadowK:382 · rippleOf:391 · depthOf:394 · isHead:395 · drawEnemy:398 · BADGE:522 · GLYPH:523 · PIP_X:531 · pieStep:533 · badgeSprite:534 · drawBadge:553 · puddleSprite:564 · drawWorms:576 · drawHarbourmaster:631
+lift:21 · COL:30 · GOLEM_TRIM:42 · GOLD_TYPES:43 · BURST:46 · shape:54 · circ:59 · ell:60 · dot:61 · bead:64 · eelBody:70 · eelFin:85 · boatBody:91 · kit:101 · irisOf:110 · BUNNY_EYE:114 · bunnyBody:115 · bunnyPupil:132 · noticeBody:136 · noticePupil:154 · patronShoulders:158 · patronHead:169 · patronParts:188 · wormHeadFor:204 · wormHead:211 · WORM_ER:229 · wormPupil:230 · wormRad:231 · dressedTail:232 · bookmarkTail:233 · golemStack:238 · coinBody:259 · coinFace:267 · crownSprite:273 · halfOf:283 · put:286 · boxed:292 · like:294 · wearDress:298 · dressWorn:312 · setFor:316 · bodyWithOutline:371 · bobOf:385 · hopPhase:393 · shadowK:395 · rippleOf:404 · depthOf:407 · isHead:408 · drawEnemy:411 · BADGE:535 · GLYPH:536 · PIP_X:544 · pieStep:546 · badgeSprite:547 · drawBadge:566 · puddleSprite:577 · drawWorms:589 · drawHarbourmaster:644
 
 ## src/events.js
 
@@ -805,7 +805,7 @@ line:8 · ell:9 · ring:10 · poly:11 · rect:12 · box:13 · write:14 · polar:
 
 ## src/art/dark-monsters.js
 
-yes:19 · WHO:20 · clamp01:25 · edgeOf:28 · glint:39 · fall:46 · darkAt:47 · ownLight:55 · ready:64 · freeDark:77 · stack:79 · pass:80 · NONE:106 · fade:110 · drawEdge:115 · drawDarkEdges:121 · dir:137 · wormEdges:138
+yes:19 · WHO:20 · clamp01:25 · edgeOf:28 · glint:39 · fall:46 · darkAt:47 · ownLight:55 · ready:64 · freeDark:77 · stack:79 · pass:80 · NONE:107 · fade:111 · drawEdge:116 · drawDarkEdges:122 · dir:138 · wormEdges:139
 
 ## src/art/finale.js
 

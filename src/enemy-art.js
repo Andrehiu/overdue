@@ -10,7 +10,7 @@
 
 import { EEL } from './water-enemies.js';
 import { DRESS } from './art/monster-dress.js';
-import { spr, cacheGet, cacheSet, cacheDrop, white, goldOf, redOf, put, tEll, tBox, tPoly, fillEll, stroke, eyeWhite, pupilSprite, pupilAt, lightBucket, bucketVec, INK, light, dark, LIGHT } from './toon.js';
+import { spr, cacheGet, cacheSet, cacheDrop, white, goldOf, redOf, put as putAll, tEll, tBox, tPoly, fillEll, stroke, eyeWhite, pupilSprite, pupilAt, lightBucket, bucketVec, INK, light, dark, LIGHT } from './toon.js';
 
 const TAU = Math.PI * 2;
 const EEL_RISE = EEL.rise, EEL_DIVE = EEL.dive;
@@ -188,13 +188,14 @@ function patronHead(g, k, elite, shout, L, D) {
 function patronParts(set, bk) {
   let p = set.pb[bk];
   if (p) return p;
-  const { k, elite, key, D } = set, L = bucketVec(bk), half = (D?.half ?? 22) * k;
+  const { k, elite, key, D } = set, L = bucketVec(bk), half = halfOf(D, 22) * k;
   p = set.pb[bk] = {
     sh: spr(`${key}|sh${bk}`, half, (g) => patronShoulders(g, k, L, D)),
     head: spr(`${key}|hd${bk}`, half, (g) => patronHead(g, k, elite, false, L, D)),
     shout: spr(`${key}|hs${bk}`, half, (g) => patronHead(g, k, elite, true, L, D)),
   };
   p.body = spr(`${key}|bd${bk}`, half, (g) => { patronShoulders(g, k, L, D); patronHead(g, k, elite, false, L, D); });   // only the outlines (elite, dark) are cut from it
+  for (const c of [p.sh, p.head, p.shout, p.body]) boxed(c, D, k);
   p.sh.edge = set.pe ||= p.body; p.head.edge = p.shout.edge = false;
   return p;
 }
@@ -202,7 +203,7 @@ function patronParts(set, bk) {
 /** The worm head sprite for light bucket `bk` (mouth closed or open), built the first time it is needed. */
 function wormHeadFor(set, bk, open) {
   const i = bk * 2 + (open ? 1 : 0);
-  if (!set.hb[i]) { set.hb[i] = spr(`${set.key}|wh${i}`, (set.D?.half ?? 18) * set.k, (g) => wormHead(g, set.k, set.elite, open, bucketVec(bk), set.D)); set.hb[i].edge = set.he ||= set.hb[i]; }
+  if (!set.hb[i]) { set.hb[i] = spr(`${set.key}|wh${i}`, halfOf(set.D, 18) * set.k, (g) => wormHead(g, set.k, set.elite, open, bucketVec(bk), set.D)); boxed(set.hb[i], set.D, set.k).edge = set.he ||= set.hb[i]; }
   return set.hb[i];
 }
 
@@ -279,6 +280,18 @@ function crownSprite() {
 
 // ---------------------------------------------------------------- the book's clothes (src/art/monster-dress.js)
 let worn = null, pre = '';
+const halfOf = (D, plain) => (D ? Math.max(...D.box.map(Math.abs)) : plain);
+/** Sprites are squares round the middle, but a hat or a key fills only a part of one. A dressed sprite knows its `box` (x0, y0, x1, y1 in px), so the empty
+ *  rest is never painted. The moonlit edge (`ctx.whole`) needs the full square. */
+function put(ctx, c, s = 1) {
+  const b = c.box;
+  if (!b || ctx.whole) return putAll(ctx, c, s);
+  const d = c.width / (c.half * 2), w = b[2] - b[0], h = b[3] - b[1];
+  ctx.drawImage(c, (b[0] + c.half) * d, (b[1] + c.half) * d, w * d, h * d, b[0] * s, b[1] * s, w * s, h * s);
+}
+const boxed = (c, D, k) => { if (D) c.box = D.box.map((v) => v * k); return c; };
+/** A copy of a sprite (white flash, gold or red outline) with the same box, `by` px bigger. */
+const like = (o, c, by = 0) => { if (c.box && !o.box) { const [a, b, x, y] = c.box; o.box = [a - by, b - by, x + by, y + by]; } return o; };
 const PLAIN = /^(bunny|notice|patron|worm|golem|coin)\|/;
 /** Dress the common monsters for a book ('sunken'...), or null for the plain ones. Builds every body sprite of that book now (the chapter's door) and gives the
  *  other set back, so there is never more than one set in memory. Returns true if the clothes changed. */
@@ -306,7 +319,7 @@ function setFor(type, elite) {
   if (s) return s;
   const k = elite ? 1.25 : 1, id = (n) => `${key}|${n}`;
   s = { top: 12 * k, k, elite, key, D };
-  const half = (plain) => (D?.half ?? plain) * k;
+  const half = (plain) => halfOf(D, plain) * k;
   switch (type) {
     case 'bunny':   // three ear poses (rest, perked in the air, flopped on landing), each its own cached body
       s.frames = BUNNY_EARS.map((ear, i) => spr(id(`b${i}`), half(19), (g) => bunnyBody(g, k, elite, ear, D)));
@@ -350,19 +363,19 @@ function setFor(type, elite) {
       break;
     default: return null;
   }
-  if (D) s.top = D.top * k;
+  if (D) { s.top = D.top * k; for (const c of s.frames || (s.body ? [s.body] : [])) boxed(c, D, k); }
   cacheSet(key, s);
   return s;
 }
 
 function bodyWithOutline(ctx, c, e, flash, warn) {
   if (e.elite) {
-    const o = warn ? redOf(c) : goldOf(c);
+    const o = like(warn ? redOf(c) : goldOf(c), c, 3);
     ctx.globalAlpha = warn ? 0.95 : 0.9;
     put(ctx, o, warn ? 1 + Math.sin(e.t * 40) * (1.5 / o.half) : 1);
     ctx.globalAlpha = 1;
   }
-  put(ctx, flash ? white(c) : c);
+  put(ctx, flash ? like(white(c), c) : c);
 }
 
 /**
@@ -430,15 +443,15 @@ export function drawEnemy(ctx, e, env) {
       const ch = e.atkT < 0.5 ? (0.5 - e.atkT) / 0.5 : 0; // 0..1 charge-up before the shout
       const pp = patronParts(set, lightBucket(look));
       ctx.rotate(look);
-      if (e.elite) { ctx.globalAlpha = warn ? 0.95 : 0.9; put(ctx, warn ? redOf(pp.body) : goldOf(pp.body)); ctx.globalAlpha = 1; }
+      if (e.elite) { ctx.globalAlpha = warn ? 0.95 : 0.9; put(ctx, like(warn ? redOf(pp.body) : goldOf(pp.body), pp.body, 3)); ctx.globalAlpha = 1; }
       ctx.save();
       if (env.motion) ctx.rotate(Math.sin(e.t * 8) * 0.1);
-      put(ctx, flash ? white(pp.sh) : pp.sh);
+      put(ctx, flash ? like(white(pp.sh), pp.sh) : pp.sh);
       ctx.restore();
       ctx.save();
       if (ch > 0) { ctx.translate(0.2 * 17 * set.k, 0); const hs = 1 + 0.3 * ch; ctx.scale(hs, hs); ctx.translate(-0.2 * 17 * set.k, 0); }
       const head = ch > 0 ? pp.shout : pp.head;
-      put(ctx, flash ? white(head) : head);
+      put(ctx, flash ? like(white(head), head) : head);
       ctx.restore();
       ctx.rotate(-look);
       const rip = rippleOf(ch);

@@ -1,6 +1,7 @@
 // The common monsters in their book's clothes (dev only): builds docs/plans/previews/monster-dress.html, one file with nothing loaded from outside.
 // The monsters are drawn by the game's own art in the page; the rooms are pictures of the real game, packed with monsters.
 //   node scripts/art/monster-dress-preview.mjs            # the page
+//   node scripts/art/monster-dress-preview.mjs --boxes    # only print the `box` every dress needs (src/art/monster-dress.js)
 //   node scripts/art/monster-dress-preview.mjs --shots    # ...and three rooms per book at 844 x 390 in art-shots/monster-dress (gitignored)
 const IN_BROWSER = typeof window !== 'undefined';
 const BOOKS = [
@@ -44,13 +45,33 @@ const packed = ({ wing, room }) => {
   O.stepN(12); O.freeze(true); O.game.bannerT = 0; O.game.flash = 0; O.render();
 };
 
+/** Every painted pixel must lie inside its `box`, or the game cuts it off. Returns [book, type, what the box should be] for each that is wrong (all of them with `all`). */
+async function boxes(all) {
+  const { DRESS } = await import('/src/art/monster-dress.js'), { wearDress } = await import('/src/enemy-art.js'), { cacheGet } = await import('/src/toon.js'), out = [];
+  const was = structuredClone(Object.fromEntries(Object.entries(DRESS).map(([b, d]) => [b, Object.fromEntries(Object.entries(d).map(([t, q]) => [t, q.box]))])));
+  for (const d of Object.values(DRESS)) for (const q of Object.values(d)) q.box = [-60, -60, 60, 60];
+  for (const book in DRESS) {
+    wearDress(book);
+    for (const type in DRESS[book]) {
+      const set = cacheGet(`dress|${book}|${type}|n`), list = set.pb ? set.pb.flatMap((p) => [p.sh, p.head, p.shout]) : set.hb || set.frames || [set.body], b = [0, 0, 0, 0];
+      for (const c of list) { const w = c.width, d = c.getContext('2d').getImageData(0, 0, w, w).data; for (let y = 0; y < w; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 6) { const u = x / 3 - 60, v = y / 3 - 60; b[0] = Math.min(b[0], u); b[1] = Math.min(b[1], v); b[2] = Math.max(b[2], u + 1 / 3); b[3] = Math.max(b[3], v + 1 / 3); } }
+      const need = b.map((v) => Math.sign(v) * Math.ceil((Math.abs(v) + 0.2) * 2) / 2), have = was[book][type];
+      if (all || need.some((v, i) => Math.abs(v) > Math.abs(have[i]))) out.push([book, type, need]);
+    }
+  }
+  return out;
+}
+
 async function build() {
   const { chromium } = await import('playwright'), { build: bundle } = await import('esbuild'), { spawn } = await import('node:child_process'), { writeFileSync, mkdirSync } = await import('node:fs'), { fileURLToPath } = await import('node:url');
   const self = fileURLToPath(import.meta.url), root = new URL('../../', import.meta.url).pathname, shots = process.argv.includes('--shots'), PORT = process.env.PORT || '5196';
-  const js = (await bundle({ entryPoints: [self], bundle: true, write: false, format: 'iife', minify: true, platform: 'browser', external: ['playwright', 'esbuild', 'node:*'], logLevel: 'error', define: { 'import.meta.url': '""' } })).outputFiles[0].text.replace(/<\/script/g, '<\\/script');
+  const js = (await bundle({ entryPoints: [self], bundle: true, write: false, format: 'iife', minify: true, platform: 'browser', external: ['playwright', 'esbuild', 'node:*', '/src/*'], logLevel: 'error', define: { 'import.meta.url': '""' } })).outputFiles[0].text.replace(/<\/script/g, '<\\/script');
   const server = spawn('node', ['scripts/serve.mjs'], { cwd: root, env: { ...process.env, PORT } }); await new Promise((r) => setTimeout(r, 900));
   const browser = await chromium.launch(), pics = {};
   try {
+    const q = await browser.newPage(); await q.route('**/blank', (r) => r.fulfill({ contentType: 'text/html', body: 'x' })); await q.goto(`http://localhost:${PORT}/blank`);
+    const wrong = await q.evaluate(boxes, process.argv.includes('--boxes')); await q.close();
+    if (wrong.length) { console.log(wrong.map(([b, t, n]) => `${b} ${t} box: [${n.join(', ')}]`).join('\n')); if (process.argv.includes('--boxes')) return; throw new Error('a piece sticks out of its box'); }
     const ctx = await browser.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
     const jobs = BOOKS.flatMap((b) => b.rooms.slice(0, shots ? 3 : 1).map(([wing, room], i) => ({ b, wing, room, i }))); if (shots) mkdirSync(`${root}art-shots/monster-dress`, { recursive: true });
     const one = async ({ b, wing, room, i }) => {
