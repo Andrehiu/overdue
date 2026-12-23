@@ -1,4 +1,4 @@
-# Books status (updated 23 Dec 2026, 09:48 SGT)
+# Books status (updated 23 Dec 2026, 09:59 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
@@ -11,7 +11,7 @@
 ## Running (4 of 4)
 | Session | Task | Branch | Until (SGT) |
 |---|---|---|---|
-| session_014kswNkp1mFFzHdDkZZiSKN (Sonnet) | Follow-up: vines that matter when loud, chapter 4, two small fixes | `claude/books-conservatory-2` | 10:45 |
+| session_014kswNjWcj4BFSdYefYaY9r (Sonnet, tester) | Final test part A on 14187e5: old saves, menus, books 1 to 4 muted | none | 12:30 |
 | session_014kswNijpwNWKw5GCtQo2MK (Sonnet) | Follow-up: bigger gears over 35 to 40% of the floor, balance again, one flaky check | `claude/books-clockwork-2` | 10:15 |
 | session_014kswNmGCrRqePoyuWR38g5 (Sonnet) | Follow-up: shelf button when all seven books are finished, loud chapter 1 | `claude/books-unwritten-2` | 10:35 |
 | session_014kswNkkC4kv6xc69GTDkjc (Sonnet) | Final balance part 1: books 1-4, four leftovers (handoff books-balance-1.md) | `claude/books-balance-1` | 11:15 |
@@ -59,6 +59,8 @@
 - **Stage 3, perk looks and gold hearts** (`claude/books-s3` c4f70b4, CI green, full QA passed). Tests 672/672 after merge, replay of 76 rooms identical.
 
 ## Notes for the next planner
+- **conservatory-2 done (144ae82), merged locally as cc924f6, NOT pushed until its CI is green** (if the scratch copy is gone, merge again: clean). 43/52/37/33/29% quiet. Stronger vines tried and undone: chapter 4 quiet/loud 42/11 shipped, 41/12 stronger, 41/16 none. The bot cuts them without trying, so only a person can say whether vines matter: ask the testers and the owner. Chapters 2, 4 and 5 go to balance part 2.
+- **Final test part A started 09:56**, before the difficulty is final, because old saves don't depend on it.
 - **Stages 16-17 The Unwritten merged 23 Dec 09:48** (a5db829 → 14187e5, v1.48.0): 728 tests, replay identical, screenshots superb. 120 games: 42/35/29/22/17% (targets 39/34/29/24/20); never SHHH 9/5/3/1/3%; The Ghostwriter median about 72 s, 0 hits in 1,064 attacks in the dodge test. All 17 stages are in; the merged build's CI still has to be checked.
 - **Ready to start (briefs written 09:27):** `books-balance-2.md` once The Unwritten, conservatory-2, clockwork-2 and balance-1 are merged; then `books-final-test.md`, two testers (A and B; fill in the commit). Order: balance 2 first, because it changes the game the testers judge.
 - **The Conservatory measured again with the repeatable script:** 43/52/32/42/29% (targets 41/36/31/26/22), so chapters 2, 4 and 5 are too easy; the table at merge (45/38/28/34/22) is replaced. Retuned after the vines change, in the same follow-up.

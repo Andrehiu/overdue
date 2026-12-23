@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T01:44:04Z",
+ "updated": "2026-12-23T01:56:41Z",
  "headline": "All 17 stages are built and in the preview: seven books, 35 chapters. Now the final difficulty pass, then the final test. Nothing new is live for players.",
  "stages": [
   {
@@ -176,9 +176,9 @@
   {
    "id": "w7",
    "order": 1,
-   "task": "The Conservatory: make the vines matter more",
-   "latest": "One fix saved; vines and retuning under way",
-   "note": "Has until 10:45"
+   "task": "Final test, part 1: old saves, menus, books 1 to 4",
+   "latest": "Started 09:56",
+   "note": "Has about 150 minutes"
   },
   {
    "id": "w8",
