@@ -1,4 +1,4 @@
-# Books status (updated 23 Dec 2026, 11:54 SGT)
+# Books status (updated 23 Dec 2026, 12:08 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
@@ -58,6 +58,7 @@
 - **Stage 3, perk looks and gold hearts** (`claude/books-s3` c4f70b4, CI green, full QA passed). Tests 672/672 after merge, replay of 76 rooms identical.
 
 ## Notes for the next planner
+- **books-fixes 67c1b13 merged locally as ca4cf7f, not pushed until its CI is green** (736 tests, replay same as r-22). If the scratch copy is gone, merge again: conflicts in game.css and screens.js, keep both the foot rule (card screens) and the strip rule (play); drop the second showCards in main.js's debug object.
 - **Tester C (de599f9): no crash, no new save loss; all menus, rough handling and memory fine. SPEED is the open issue:** drawing per frame against the live wing 18 (software drawing, 4x throttle): book 2 1.80x (the water's full-room layers), book 6 1.32/1.24, book 7 1.32/1.41, others 0.73 to 1.05. A real phone has a GPU, so the true gap is smaller but unknown. **Don't ask to ship before this is fixed or the owner has compared on the phone.** Goal 1.10x. Small leftovers: long chapter names touch the tick; two tabs overwrite each other (the live game too).
 - **balance-1 merged 11:54 (8320288):** 734 tests; new replay baseline is r-22 (wings 2, 4, 7, 10, 11, 15, 17, 18 differ on purpose). Its last numbers after the burst cap are still being measured.
 - **Tester A: ship** (old saves, endless 200 of 200 waves the same, books 1 to 4 muted, 5 librarians). Full QA 1,684 passed, 6 "4x-throttled boss room" failures that main has too. Phone list from A: find The Quiet One within 1 s (Horror 3); DRAW on the hand drop (Western 1); monsters readable during a duel (Western 3+); lose yourself in a packed boss room (Horror 5); frame rate against Old Inkmaw; Add to Home Screen over an old save.
