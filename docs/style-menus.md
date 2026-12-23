@@ -1,6 +1,7 @@
 # Menu style (2.2)
 One look for every screen, taken from the bookshelf and the new title: **wood wall, cream paper, ink outlines, one rounded typeface.**
-CSS: `src/menus.css` (loads after `game.css`; not linked until the owner says yes). Preview: `node scripts/art/menus-preview.mjs`.
+All menu styling is in `src/menus.css`; `src/game.css` holds only the page, the stage and the touch buttons. Checked on 32 screens at 4 sizes by `npm run qa -- --only=menustyle`.
+Before and after pages: `node scripts/art/menus-preview.mjs <folder of an older checkout>`.
 
 | Part | Rule |
 |---|---|
@@ -20,11 +21,16 @@ CSS: `src/menus.css` (loads after `game.css`; not linked until the owner says ye
 
 **Bottom row** stands on a shelf plank, always at the bottom, one line.
 
-**Cards.** Paper stays the metaphor. Just the gain, never internal units. Each perk has one colour (`src/art/menu-colors.js`), used for its keyword tag.
-**The goal line always shows in full, never cut with "…"**; the picture is at least 44 px high. Checked with the longest goal lines and a four-card hand at 667x331.
+**Cards.** Picture first: the moving picture of what the perk does, or its icon when it has none (combos, cursed books, a heal); then the name, the gain, one goal line, the level.
+Paper stays the metaphor. Just the gain, never internal units. Each perk has one colour (`src/art/menu-colors.js`), used for its keyword tag.
+**The goal line always shows in full, never cut with "…"**; the picture is about 66 px high on a normal iPhone and at least 44 px everywhere. Checked with the longest goal lines and a four-card hand at 667x331.
 
-**Icons.** Ours where the icon is the point: the coin and the ten Renovations (`src/art/menu-icons.js`), portraits, chapter pictures, perk pictures. System emoji stay only in small chips.
+**Icons.** Always ours, never system emoji (`src/art/menu-icons.js`): a perk its own, a combo its two perks, a Masterwork its perk on a gold rosette. The rule files keep their emoji as plain data;
+`setText()` in `src/icons.js` turns them into our icons, so use it, not `textContent`, for any text that may hold one.
 
-**Portraits.** Won: tonight's librarian on night blue with gold rays. Lost: whatever stopped you, on dusk red (`src/art/menu-foes.js`).
+**Portraits.** Won: tonight's librarian on night blue with gold rays. Lost: whatever stopped you, on dusk red (`src/art/menu-foes.js`; the Codex uses the same ones). A new monster or boss needs a line
+in `POSE` there, or it shows the neutral late slip. Contact sheet: `node scripts/art/foes-sheet.mjs out.png`.
 
-**Build chips.** On a won screen, and on the perk choice on small phones, chips show icon and dots only. A tap still opens the name and details.
+**Build chips.** Where space is short (a won or endless end screen, 8 perks or more, a small phone's perk choice) chips show icon and dots only. A tap still opens the name and details.
+
+**Play.** The canvas HUD keeps its monospace type: it is part of the room, not a menu.
