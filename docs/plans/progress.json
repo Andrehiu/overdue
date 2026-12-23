@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T09:06:57Z",
+ "updated": "2026-12-23T09:24:21Z",
  "headline": "2.0 is now one bigger release: new chapter bosses, one look for every menu and a room of its own for every book go in before it ships. Nothing new is live for players.",
  "stages": [
   {
@@ -177,15 +177,15 @@
    "id": "w30",
    "order": 1,
    "task": "Each book's own monsters, smaller bursts: books 1 to 4",
-   "latest": "Started 14:43",
-   "note": "Has until 18:30"
+   "latest": "First version pushed, still tuning",
+   "note": "Has until 20:00"
   },
   {
    "id": "w31",
    "order": 2,
    "task": "Each book's own monsters, smaller bursts: books 5 to 7",
-   "latest": "Own monsters in all 15 chapters; now fewer elites",
-   "note": "Has until 18:30"
+   "latest": "Own monsters matter much more now; win rates still off target",
+   "note": "Has until 20:00"
   },
   {
    "id": "w33",
@@ -193,13 +193,6 @@
    "task": "Quiet touches for the original title",
    "latest": "Ending bug found and fixed; lamp flicker next",
    "note": "Page to choose from by 19:00"
-  },
-  {
-   "id": "w40",
-   "order": 5,
-   "task": "Chapter bosses: joining attacks and art",
-   "latest": "All seven drawn, all seven attacks work",
-   "note": "Has until 17:40"
   },
   {
    "id": "w43",

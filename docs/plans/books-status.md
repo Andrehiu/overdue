@@ -1,4 +1,4 @@
-# Books status (updated 23 Dec 2026, 17:15 SGT)
+# Books status (updated 23 Dec 2026, 17:24 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
@@ -58,6 +58,7 @@
 - **Stage 3, perk looks and gold hearts** (`claude/books-s3` c4f70b4, CI green, full QA passed). Tests 672/672 after merge, replay of 76 rooms identical.
 
 ## Notes for the next planner
+- **Mix B 145c41c (17:24): not merged.** Own monsters 24-46% of hearts lost (good), but win rates off (Conservatory 80/58/32/30/10, Unwritten 52/72/50/45/58), spawnMult +60-90% (limit 1.3x), elites still 52-73%, tuned to the old targets. Both mix sessions got one full list of rules and targets, with the new chapter bosses merged in first; until 20:00.
 - **Local stack 0df8aec (17:15)** = everything so far + combo card height (fb4ecb1): 804 tests, replay same as r-auth2. Full QA runs locally in the background (scratchpad qa-stack.txt); push to books-200 when it is clean. Wing 17 rechecked, 6 runs each: 17.70 -> 17.45 ms, no measurable slowdown. Mix A pushed 00ec8a5, its report is still to come.
 - **Seven chapter bosses merged locally (17:06) as 84482e8:** 231f061, 804 tests, films looked at. Replay differs from r-28 only in story author boss rooms and the two author builds; endless identical. **New replay baseline: r-auth2.json.** Wing 17 frame time mostly fails there (author adds 0.04 ms); watch it. Rules 1 session is done.
 - **Owner asked why CI keeps failing (17:06).** Last 200 runs: 54 red, 143 green. Causes: unfinished work pushed (menus, combos), the duel tip bug on every branch (fixed f47217f), checks that fail by chance, slow runners in boss rooms. Rule now: **work in progress is pushed with [skip ci]; without it only after the touched QA sections pass locally.** Fix session makes the chance failures reliable without loosening any check (19:00). Put this rule in every new handoff.
