@@ -21,7 +21,7 @@ export const CLOCKWORK = {
   theme: { act: 6, name: 'The Clockwork Archive', short: 'Act VI', blurb: 'The floor turns. Loud speeds it up, SHHH! turns it back.', colours: CLOCKWORK_THEME },
   wings: [
     wing(0, 'clockingon', { icon: '⚙️', blurb: 'A slow gear under your feet. Stopwatches jump.', intro: 'Punch in. The floor already has.', taunt: 'You are late.', cleared: 'Clocked out.',
-      shapes: ['scatter', 'pillars', 'reading'], hpBoost: 1.15, eliteShare: 0.8, weights: { bunny: 1, notice: 1.4, patron: 2.6, golem: 0, worm: 0 }, enemyTypes: { tick: 12 }, gears: { layout: 'first', count: [1, 2], pace: 0.8 }, chapter: { spawnMult: 1.27 } }),
+      shapes: ['scatter', 'pillars', 'reading'], hpBoost: 1.15, eliteShare: 0.85, weights: { bunny: 1, notice: 1.4, patron: 2.6, golem: 0, worm: 0 }, enemyTypes: { tick: 12 }, gears: { layout: 'first', count: [1, 2], pace: 0.8 }, chapter: { spawnMult: 1.27 } }),
     wing(1, 'cardroom', { icon: '🦈', blurb: 'Card Sharks swim across the gears.', intro: 'The index has teeth.', taunt: 'Filed under you.', cleared: 'Cards back in the drawer.',
       shapes: ['pillars', 'scatter', 'reading'], hpBoost: 1.3, eliteShare: 0.65, weights: { bunny: 0.93, notice: 1.1, patron: 0.47, golem: 1.9, worm: 0 }, enemyTypes: { tick: 8.8, shark: 5.3 }, gears: { layout: 'floor' }, chapter: { spawnMult: 1.28 } }),
     wing(2, 'typingpool', { icon: '⌨️', blurb: 'A Qwerty Crab types at you. Find the gap.', intro: 'Sixty words a minute, all about you.', taunt: 'Please see attached fine.', cleared: 'The carriage stops.',
