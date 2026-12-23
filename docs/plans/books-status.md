@@ -1,4 +1,4 @@
-# Books status (updated 23 Dec 2026, 09:59 SGT)
+# Books status (updated 23 Dec 2026, 10:01 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
@@ -59,6 +59,7 @@
 - **Stage 3, perk looks and gold hearts** (`claude/books-s3` c4f70b4, CI green, full QA passed). Tests 672/672 after merge, replay of 76 rooms identical.
 
 ## Notes for the next planner
+- **Old saves pass (tester A, 14187e5):** 6 saves and a backup code from the live v1.31.0 lose nothing in the new version. **After release never roll back to 1.31:** its first save drops the new books' progress (torn pages, librarians, chapters past wing 18). Fix forward instead.
 - **conservatory-2 done (144ae82), merged locally as cc924f6, NOT pushed until its CI is green** (if the scratch copy is gone, merge again: clean). 43/52/37/33/29% quiet. Stronger vines tried and undone: chapter 4 quiet/loud 42/11 shipped, 41/12 stronger, 41/16 none. The bot cuts them without trying, so only a person can say whether vines matter: ask the testers and the owner. Chapters 2, 4 and 5 go to balance part 2.
 - **Final test part A started 09:56**, before the difficulty is final, because old saves don't depend on it.
 - **Stages 16-17 The Unwritten merged 23 Dec 09:48** (a5db829 → 14187e5, v1.48.0): 728 tests, replay identical, screenshots superb. 120 games: 42/35/29/22/17% (targets 39/34/29/24/20); never SHHH 9/5/3/1/3%; The Ghostwriter median about 72 s, 0 hits in 1,064 attacks in the dodge test. All 17 stages are in; the merged build's CI still has to be checked.
