@@ -174,6 +174,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/art-unwritten.test.js` | 162 | The Unwritten art (src/art/unwritten.js): every draw function runs for every state on a stub canvas, the floor repaints only what changed, colours keep to their side, and the per-frame cost stays small. |
 | `test/art-western.test.js` | 146 | The Western art (src/art/western.js): every draw function runs for every state on a stub canvas, colours keep to the enemy hues, and the per-frame cost stays small. |
 | `test/authors-2.test.js` | 176 | The green, clock and draft rogue authors (2.1): fair warning, a dodge from everywhere in every room shape, clean ends. |
+| `test/authors.test.js` | 195 | 2.1: the rogue authors' attacks (src/authors/). Fair warning, a dodge from anywhere in the room, a clean end. |
 | `test/autoaim.test.js` | 46 |  |
 | `test/backup.test.js` | 63 | Save backup code (v1.13.1): pure encode / decode / validate rules, no DOM. |
 | `test/balance.test.js` | 168 | Balance bot (v1.7.1 tooling): pure helpers only, no browser. See scripts/balance-lib.mjs. |
@@ -993,6 +994,13 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · inRoom:23
 - 113: clock: from every spot you can get off the track before the book comes
 - 138: draft: warned by the ink, never takes the floor under you, the ring is drawn back
 - 164: all three end cleanly when cancelled (death, phase change, leaving the room)
+
+## test/authors.test.js
+
+- 156: night: three stamps 0.45 s apart, wider when the room is Rowdy or a Riot
+- 162: sunken: under water it can\
+- 175: horror: SHHH! fools it, so it snaps at nothing
+- 187: western: the line stops at the first shelf
 
 ## test/autoaim.test.js
 
