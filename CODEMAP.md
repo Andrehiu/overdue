@@ -140,7 +140,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/util.js` | 132 | Small, dependency-free helpers shared by the game and its unit tests. |
 | `src/version.js` | 22 | Which build of the game is running. The build script injects the real values |
 | `src/vines.js` | 329 | Vines (book 5, The Overgrown Conservatory): they grow from walls and shelves and close paths; anything you throw cuts them. |
-| `src/water-enemies.js` | 166 | Act II water enemies (v1.16.0 part B): Ink Eel and Paper Boat. Pure rules (no DOM), unit-tested in test/water-enemies.test.js. |
+| `src/water-enemies.js` | 171 | Act II water enemies (v1.16.0 part B): Ink Eel and Paper Boat. Pure rules (no DOM), unit-tested in test/water-enemies.test.js. |
 | `src/waves.js` | 79 | Budget-based wave composer. Pure + seeded => every run with the same seed plays the same waves. |
 | `src/western-enemies.js` | 218 | The Western (book 4): four monsters and the boss's three attacks. Pure rules (no DOM), unit-tested in test/western-enemies.test.js. |
 | `src/art/centrepieces.js` | 219 | The middle of the room, one set per book: painted once into the cached background (render.js buildBackground), so it costs nothing per frame. |
@@ -266,8 +266,9 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/vines-sealed-2.test.js` | 6 | Vines never seal the room: part 2 of 3 of the room shapes (the check is in vines-sealed.mjs). |
 | `test/vines-sealed-3.test.js` | 6 | Vines never seal the room: part 3 of 3 of the room shapes (the check is in vines-sealed.mjs). |
 | `test/vines.test.js` | 171 | Vines (book 5): pure rules, no DOM. |
-| `test/water-enemies.test.js` | 153 | Act II water enemies (v1.16.0 part B): eel surface/dive timer, boat drop cadence, spawn and movement only on water, endless/Act I untouched. Pure rules, no DOM. |
+| `test/water-enemies.test.js` | 165 | Act II water enemies (v1.16.0 part B): eel surface/dive timer, boat drop cadence, spawn and movement only on water, endless/Act I untouched. Pure rules, no DOM. |
 | `test/water-rooms.test.js` | 48 | v1.17.1: water rooms leave room to dodge: >= 55% of cells walkable (shelves included), every walkway >= 3 cells wide. |
+| `test/water-spawn.test.js` | 1 |  |
 | `test/western-enemies.test.js` | 106 |  |
 | `scripts/qa/run.mjs` | 2867 | OVERDUE! QA suite: `npm run qa` (full) or `npm run qa -- --ci` (relaxed perf thresholds for slow CI runners). |
 | `scripts/build.mjs` | 50 | Bundles the game into ONE self-contained HTML file (dist/overdue.html) plus dist/version.json. |
@@ -726,7 +727,7 @@ VINES:18 · VINE_STATES:39 · DIRS:41 · noiseTier:43 · growthRate:44 · byTier
 
 ## src/water-enemies.js
 
-WATER_TYPES:4 · isWaterType:5 · DRY_SWAP:7 · EEL:10 · EEL_PHASES:11 · eelInit:14 · eelHittable:18 · eelStep:23 · BOAT:41 · boatInit:42 · boatStep:44 · inWater:53 · discInWater:58 · moveInWater:66 · waterSpawn:74 · nearestWalkway:89 · hasWater:99 · HUNT:104 · waterOnlyCount:106 · huntActive:116 · stepHunt:125 · labelPonds:136 · nearestInPond:155
+WATER_TYPES:4 · isWaterType:5 · DRY_SWAP:7 · EEL:10 · EEL_PHASES:11 · eelInit:14 · eelHittable:18 · eelStep:23 · BOAT:41 · boatInit:42 · boatStep:44 · inWater:53 · discInWater:58 · moveInWater:66 · waterSpawn:74 · nearestWalkway:89 · holdInWater:100 · hasWater:104 · HUNT:109 · waterOnlyCount:111 · huntActive:121 · stepHunt:130 · labelPonds:141 · nearestInPond:160
 
 ## src/waves.js
 
@@ -1904,6 +1905,7 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 - 104: a room without water swaps water enemies for dry ones of similar cost
 - 109: hunt: only when just water enemies (and their boats\
 - 131: stall (wing 11 room 8): 4+ eels left in far ponds and nothing else always ends, via the grace timer then the giveUp sink
+- 154: a water enemy born off the water keeps its position (and one pushed off goes back)
 
 ## test/water-rooms.test.js
 
