@@ -1,4 +1,4 @@
-# Books status (updated 23 Dec 2026, 14:46 SGT)
+# Books status (updated 23 Dec 2026, 14:41 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
@@ -58,6 +58,9 @@
 - **Stage 3, perk looks and gold hearts** (`claude/books-s3` c4f70b4, CI green, full QA passed). Tests 672/672 after merge, replay of 76 rooms identical.
 
 ## Notes for the next planner
+- **Reviewer 1 (14:41): 6.5/10**, "seven superb book finales sit on a middle that repeats itself". First ten minutes 6, core loop 7, variety 6, bosses 7 (finales 9, other chapters 4), builds 7, fairness 5, clarity 5, story 7, reasons to return 6. Strongest: The Unwritten; weakest: Conservatory. Finds: (1) endless never ends for a full build (alive at waves 92 to 104 after 45 to 59 minutes): owner's call; (2) elite death bursts are 45% of all hits, elite pages 30%: decide after reviewer 2; (3) cursed cards in the first choice: fixer; (4) ordinary chapter bosses are all the same floating book: after 2.0; (6) monsters vanish in the dark: options being drawn; (9) the ending is a table: being drawn. README still says ten wings: planner fixes it at release.
+- **Artist (Opus) `session_014kswNjdhsC5RjdWCMJEByR`** draws options for title, monsters in the dark, the ending (`claude/books-title-art`, until about 15:30); the owner picks letters, then the same session builds them in.
+- Fixer also: no cursed cards in wing 1, no install box over the chapter-cleared screen.
 - **Designer's verdict (14:36): 6/10**, "good cartoon art inside an old terminal-style shell". Scores: art 5, silhouettes 7, full room 4, effects 5, colour 6, menus 4, motion 6, title 3. Strongest: bookshelf, "Who works tonight?", Old Inkmaw. I checked and accepted: boss hit flash is solid white (Night Editor 32% of the time) and the phase change blinks at 6 Hz; perk previews squeezed into the card's corner; tips cover the duel. **Given to the fixer 14:46 (books-fixes, until 15:46).** Waiting for the owner or the reviewers: enemies too dark (asks a light rim, 3:1), title screen without any character art. After 2.0: end screens, one font and button style for all menus, hint place, level-3 costumes capped at 1.8x, a different rug per book, idle DASH/SHHH at 55%.
 - **books-200 = 12b697f: balance part 2 merged (737 tests, replay same, vines visibly fed by noise); its CI is running.** Final: Conservatory 44/42/37/33/26, Clockwork 43/30/25/27/17, Unwritten 46/38/33/25/19 (wings 30 and 31 not measured again after the vine change). Finales 47/23/27/22/26/17/19. Never using SHHH!, chapter 1 of each book: 98/18/25/20/18/23/18. All balance sessions are finished.
 - **Three outside critics running since 14:30, report by about 15:50** (Opus, on 12b697f, 75 min each): reviewer 1 `session_014kswNjbfKjwHEEYL41VaMu`, reviewer 2 `session_014kswNiaweWWxSEZcWumJTV`, designer `session_014kswNjufYeg15SBbCMQ6FN`. Then: before-release fixes only, NOTICE_ON, v2.0.0, ship question.
