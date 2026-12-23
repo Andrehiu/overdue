@@ -12,6 +12,9 @@ import { roomsIn, WINGS } from './story.js';
 import { bookOf, chapterOf } from './books.js';
 import { chapterLabel, contInfo, nextUp, placeName } from './book-menu.js';
 import { stoppedBy } from './stopped.js';
+import { iconize, setText, setLabel } from './icons.js';
+import { icon } from './art/menu-icons.js';
+import { layEnd } from './end-screen.js';
 import { initBookshelf, prepareStory, syncShelf, maybeNotice, hideNotice, showLostCard } from './bookshelf.js';
 import { buildRecord, normalizeRuns, RUN_KEY, pushRun, encodeStats } from './runlog.js';
 import { BACKUP_KEYS, encodeBackup, decodeBackup, describeBackup } from './backup.js';
@@ -43,10 +46,10 @@ function renderPauseWhere() {
 function renderStoryButtons() {
   const played = hasPlayed(hooks.playerSaves()), c = contInfo(progress);
   $('#btnContinue').hidden = !played;
-  $('#btnContinue').firstChild.textContent = c.again ? '▶ Play again' : '▶ Continue';
+  setLabel($('#btnContinue'), c.again ? '▶ Play again' : '▶ Continue');
   $('#btnContinue .cap').textContent = c.again || (c.chapter ? `${c.book} · chapter ${c.chapter}` : `Lost chapter: ${c.name}`);
   $('#btnStory').classList.toggle('primary', !played);
-  $('#btnStory').firstChild.textContent = played ? '📚 Bookshelf' : '▶ Story';
+  setLabel($('#btnStory'), played ? '📚 Bookshelf' : '▶ Story');
 }
 
 /** The pinned bottom button row is never wider than the content column above it (the widest block on that screen); buttons wrap. */
@@ -107,10 +110,12 @@ function stampNewPlayer() {
 
 // ---- Late fees UI: fines balance, Renovations shop, story wing select ----
 export function renderFineBadges() {
-  for (const el of document.querySelectorAll('.fine-balance')) el.textContent = `🪙 ${progress.fines.toLocaleString()} fines`;
+  for (const el of document.querySelectorAll('.fine-balance')) setText(el, `🪙 ${progress.fines.toLocaleString()} fines`);
   for (const el of document.querySelectorAll('.fine-count')) el.textContent = progress.fines ? `· ${progress.fines.toLocaleString()} fines` : '';
 }
 
+/** A level as a row of small blocks: 3 of 10 filled. */
+function levelBar(at, max) { const b = document.createElement('span'); b.className = 'bar'; for (let i = 0; i < max; i++) b.appendChild(document.createElement('i')).className = i < at ? 'on' : ''; return b; }
 function renderShop() {
   renderFineBadges();
   for (const b of document.querySelectorAll('#shop .bag-btn')) b.hidden = !bagUnlocked(progress);
@@ -120,15 +125,15 @@ function renderShop() {
     const lvl = level(progress, r.id), cost = nextCost(progress, r.id);
     const li = document.createElement('li');
     li.className = 'reno' + (lvl ? ' owned' : '');
-    const ic = document.createElement('span'); ic.className = 'icon'; ic.textContent = r.icon;
+    const ic = document.createElement('span'); ic.className = 'icon'; ic.innerHTML = icon(r.id);
     const body = document.createElement('div');
     const name = document.createElement('strong'); name.textContent = r.name;
     const gain = document.createElement('small'); gain.textContent = renoText(r, lvl);
-    const lv = document.createElement('small'); lv.className = 'lvl'; lv.textContent = r.max > 1 ? `${pips(lvl, r.max)}  ${lvl}/${r.max}` : lvl ? 'Owned' : 'One-time';
+    const lv = document.createElement('small'); lv.className = 'lvl'; if (r.max > 1) lv.append(levelBar(lvl, r.max), `${lvl}/${r.max}`); else lv.textContent = lvl ? 'Owned' : 'One-time';
     body.append(name, gain, lv);
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'buy'; b.dataset.reno = r.id;
-    b.textContent = cost === null ? '✓ Max' : `🪙 ${cost.toLocaleString()}`;
+    setText(b, cost === null ? '✓ Max' : `🪙 ${cost.toLocaleString()}`);
     b.disabled = cost === null || !canBuy(progress, r.id);
     if (cost !== null && !b.disabled) b.classList.add('affordable');
     b.addEventListener('click', () => {
@@ -149,7 +154,7 @@ let bagReturn = 'shop';
 function kitRow(opts) {
   const li = document.createElement('li');
   li.className = 'reno' + (opts.owned ? ' owned' : '');
-  const ic = document.createElement('span'); ic.className = 'icon'; ic.textContent = opts.icon;
+  const ic = document.createElement('span'); ic.className = 'icon'; ic.innerHTML = icon(opts.id === 'strap' ? 'headstart' : opts.id);
   const body = document.createElement('div');
   const name = document.createElement('strong'); name.textContent = opts.name;
   const gain = document.createElement('small'); gain.textContent = opts.gain;
@@ -158,7 +163,7 @@ function kitRow(opts) {
   if (opts.story) { const t = document.createElement('small'); t.className = 'tag-story'; t.textContent = 'Story only'; body.append(t); }
   const b = document.createElement('button');
   b.type = 'button'; b.className = 'buy'; b.dataset.kit = opts.id;
-  b.textContent = opts.label; b.disabled = opts.disabled;
+  setText(b, opts.label); b.disabled = opts.disabled;
   if (!b.disabled && opts.affordable) b.classList.add('affordable');
   b.addEventListener('click', opts.onBuy);
   li.append(ic, body, b);
@@ -192,7 +197,7 @@ function renderBagRow() {
   for (let i = 0; i < slots(progress); i++) {
     const k = kitById(progress.bag[i]);
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 'bag-slot' + (k ? ' packed' : ''); b.textContent = k ? k.icon : '＋';
+    b.type = 'button'; b.className = 'bag-slot' + (k ? ' packed' : ''); if (k) b.innerHTML = icon(k.id); else b.textContent = '＋';
     b.setAttribute('aria-label', k ? `Slot ${i + 1}: ${k.name}. Tap to change` : `Slot ${i + 1}: empty. Tap to pack a kit`);
     b.disabled = !owned.length;
     b.addEventListener('click', () => {
@@ -205,8 +210,8 @@ function renderBagRow() {
     box.appendChild(b);
   }
   const packed = progress.bag.map(kitById).filter(Boolean);
-  $('#bagInfo').textContent = !owned.length ? 'No kits yet: buy one in Renovations → Book Bag'
-    : packed.length ? packed.map((k) => `${k.icon} ${k.gain}${k.price ? ` · ${k.price}` : ''}`).join('  |  ') : 'Empty: tap ＋ to pack a kit';
+  setText($('#bagInfo'), !owned.length ? 'No kits yet: buy one in Renovations → Book Bag'
+    : packed.length ? packed.map((k) => `${k.icon} ${k.gain}${k.price ? ` · ${k.price}` : ''}`).join('  |  ') : 'Empty: tap ＋ to pack a kit');
 }
 // The one-time card (marked seen in the tips key, so it never shows twice).
 function maybeBagUnlock(delay = 700) {
@@ -243,7 +248,7 @@ const inRun = () => ['playing', 'paused', 'upgrade', 'doors', 'waveclear', 'dyin
 
 // ---- Progress tools (Settings): reset for a fresh start; debug helpers with ?debug=1 ----
 // ---- Backup code (v1.13.1): copy all player keys as one code; restore validates fully before writing anything ----
-const backupMsg = (t, bad = false) => { const m = $('#backupMsg'); m.textContent = t; m.style.color = bad ? '#ff8a9b' : ''; };
+const backupMsg = (t, bad = false) => { const m = $('#backupMsg'); m.textContent = t; m.classList.toggle('bad', bad); };
 // ---- Share stats (v1.14.0): the on-device run log (`overdue.runs.v1`) as one OVS1: code. Not part of the backup code. ----
 let pendingRestore = null;
 function readAllKeys() { const o = {}; for (const k of BACKUP_KEYS) { try { o[k] = localStorage.getItem(k); } catch { /* blocked */ } } return o; }
@@ -266,7 +271,7 @@ export function toast(msg, ms = 1600, low = false) {
   if (game.state === 'gameover') return; // v1.12.1: toasts never sit on the end-screen headings
   // In play, a tip (`low`) would sit over monsters and warnings, and in a boss room any toast would: both go into the thin HUD strip above the room.
   const strip = game.state === 'playing' && (low || game.diff?.kind === 'boss');
-  el.textContent = msg; el.hidden = false; el.classList.toggle('low', low && !strip); el.classList.toggle('strip', strip);
+  setText(el, msg); el.hidden = false; el.classList.toggle('low', low && !strip); el.classList.toggle('strip', strip);
   el.classList.remove('duel', 'tall');   // the duel's drawing puts 'duel' back while it runs
   // two lines of the strip would reach the chapter name under "ROOM n/9": those go to the floor of the screen instead
   if (strip) el.classList.toggle('tall', el.offsetHeight > 2.2 * parseFloat(getComputedStyle(el).fontSize));
@@ -302,7 +307,7 @@ async function loadLeaderboard(list, highlight = null) {
       const el = document.createElement('li');
       if (highlight && row.name === highlight.name && row.score === highlight.score) el.className = 'me';
       const rank = document.createElement('span'); rank.textContent = `#${i + 1}`;
-      const name = document.createElement('span'); name.textContent = row.kit ? `${row.name} 🎒` : row.name;   // Book Bag run (v1.18.0); old entries have no kit
+      const name = document.createElement('span'); name.textContent = row.name; if (row.kit) name.insertAdjacentHTML('beforeend', ` ${icon('headstart')}`);   // Book Bag run (v1.18.0); old entries have no kit
       const sc = document.createElement('span'); sc.textContent = `${row.score.toLocaleString()} · W${row.wave}`;
       el.append(rank, name, sc);
       list.appendChild(el);
@@ -349,7 +354,6 @@ export function showGameOver() {
   if (isBest) saveJSON(BEST_KEY, { score, wave: game.wave });
   $('#goTitle').textContent = won ? `${wingDef().name}: cleared!` : 'Shift over';
   $('#goSub').textContent = won ? wingDef().cleared : ''; $('#goSub').hidden = !won;
-  $('#goStats').innerHTML = '';
   const fineLine = `+${res.banked.toLocaleString()} 🪙${res.firstClear ? ' (first clear!)' : ''}${story && game.noise.banked ? ` · ${game.noise.banked} from noise` : ''}`;
   const rows = [
     ...(story ? [[bookOf(game.wingN).name, `${chapterLabel(game.wingN)} · ${wingDef().name}`], ['Room reached', won ? `${roomsIn(game.wingN)}/${roomsIn(game.wingN)} ✓` : `${game.wave}/${roomsIn(game.wingN)}`]] : []),
@@ -361,14 +365,10 @@ export function showGameOver() {
     ['Time on shift', `${Math.floor(game.playTime / 60)}m ${Math.floor(game.playTime % 60)}s`],
     ...(Object.keys(game.owned).length ? [] : [['Perks', 'none']]),
   ];
-  for (const [k, v] of rows) {
-    const dt = document.createElement('dt'); dt.textContent = k;
-    const dd = document.createElement('dd'); dd.textContent = String(v);
-    $('#goStats').append(dt, dd);
-  }
+  layEnd(rows, { won, story, unlocked: res.unlockedWing });
   const form = $('#scoreForm');
   form.hidden = story;
-  $('#submitMsg').textContent = story ? 'Story runs aren’t ranked. Endless shift scores go to the Hall of Fame.' : '';
+  $('#submitMsg').textContent = story && !won ? 'Story runs aren’t ranked. Endless shift scores go to the Hall of Fame.' : '';
   const nextBtn = $('#btnNextWing'), next = won ? nextUp(progress, game.wingN, tester.on) : null;
   nextBtn.hidden = !next;
   nextWing = next;
@@ -388,6 +388,7 @@ export function showGameOver() {
 
 /** Wire up the screens' buttons and listeners. main.js calls this once at boot, at the point where these listeners used to be registered (the order of listeners on `document` matters). */
 export function initScreens() {
+  iconize(document.getElementById('stage'));
   $('#btnBagOk').addEventListener('click', () => { $('#bagUnlock').hidden = true; sound.play('click'); });
   initBookshelf({ start: (wing) => hooks.startRun('story', wing), leave: () => showScreen('title'), shelf: () => openStory() });
   $('#btnShowTips').addEventListener('click', () => { setTips(normalizeTips(null)); saveTips(); toast('Tips will show again'); });

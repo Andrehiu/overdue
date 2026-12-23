@@ -3,6 +3,7 @@
 import './book-art.js';
 import { drawPicture } from './art/shelf.js';
 import { drawWho } from './art/librarians.js';
+import { drawFoe } from './art/menu-foes.js';
 import { $, progress } from './state.js';
 import { BOOKS, isBuilt } from './books.js';
 import { isOpen } from './book-progress.js';
@@ -19,7 +20,7 @@ function entry(list, has, icon, name, note) {
 }
 function canvas(w, h, draw) {
   const c = el('canvas', 'codex-art'), d = Math.min(2, window.devicePixelRatio || 1);
-  c.width = w * d; c.height = h * d; c.style.width = `${w / 16}em`; c.style.height = `${h / 16}em`; c.setAttribute('aria-hidden', 'true');
+  c.width = w * d; c.height = h * d; c.style.width = `${w}px`; c.style.height = `${h}px`; c.setAttribute('aria-hidden', 'true');
   const g = c.getContext('2d'); g.scale(d, d); draw(g, d);
   return c;
 }
@@ -31,7 +32,7 @@ export function renderCodexBooks(codex) {
     notes.appendChild(el('li', 'group', b.name));
     for (const c of CREATURES.filter((x) => x.book === b.id)) {
       const has = isMet(c, BOOKS, codex.seen, progress.best);
-      entry(notes, has, el('span', 'icon', has ? c.icon : '?'), has ? c.name : '???', has ? c.how : `Lives in ${b.name}`);
+      entry(notes, has, has ? canvas(40, 40, (g, d) => drawFoe(g, c.type, 40, 40, d)) : el('span', 'icon', '?'), has ? c.name : '???', has ? c.how : `Lives in ${b.name}`);
     }
     if (b.lost.length) pages.appendChild(el('li', 'group', b.name));
     for (const w of b.lost) {

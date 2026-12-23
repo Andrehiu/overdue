@@ -106,7 +106,8 @@ src/music.js        Each book's own music as data: keys, tunes, instruments (boo
 src/runlog.js       run log records, damage-by-source counters, Share stats code (shared with the bot) (unit-tested)
 src/backend.js      Hall of Fame storage (this device, or a claude.ai page's shared store)
 src/catalogue.js    the book titles and authors
-src/game.css        menus and overlay styles
+src/game.css        the page, the stage and the touch buttons
+src/menus.css       the one look of every menu, dialog and toast (rules: docs/style-menus.md)
 ```
 
 Add `?debug=1` to the URL for an FPS counter and test hooks (`window.__overdue`).
