@@ -571,7 +571,7 @@ body.guiding #touchUI #btnGuideSkip { display: block; }
 .cap.inl { white-space: nowrap; }
 #toast.low { top: auto; bottom: 4.2em; max-width: 60%; text-align: center; }
 #toast.foot { top: auto; bottom: .5em; }
-#toast.strip { top: calc(var(--sa-t) + .1em); width: max-content; max-width: 50%; font-size: .8em; line-height: 1.15; padding: .2em .9em; border-radius: .9em; text-align: center; }
+#toast.strip { top: calc(var(--sa-t) + .1em); width: max-content; max-width: 62%; font-size: .8em; line-height: 1.15; padding: .2em .9em; border-radius: .9em; text-align: center; }
 #touchUI button.guide-hl { outline: .25em solid #ffd54a; outline-offset: .1em; }
 
 /* Backup screen (v1.13.1) */
@@ -655,7 +655,7 @@ body.guiding #touchUI #btnGuideSkip { display: block; }
 .go-lost[hidden] { display: none; }
 
 /* The look picture: a row of its own, across the card (from before the red margin), never under 44 px. */
-.cards .card .look-loop { display: block; flex: none; width: calc(100% + 1.8em); margin: auto 0 0 -1.8em; height: clamp(44px, 14vh, 72px); border-radius: 8px; background: #241a38; pointer-events: none; }
+.cards .card .look-loop { display: block; flex: none; width: calc(100% + 1.8em); margin: auto 0 0 -1.8em; height: clamp(44px, 14vh, 52px); border-radius: 8px; background: #241a38; pointer-events: none; }
 .cards .card .look-loop + .lvl { margin-top: 0; }
 body.portrait .cards .card .look-loop { width: 100%; margin-left: 0; }
 /* Phones on their side: the card gives up air, and a long goal line stops at two lines, so the picture has its row. */
