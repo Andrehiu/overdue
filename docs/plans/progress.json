@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T18:35:22Z",
+ "updated": "2026-12-23T18:58:48Z",
  "headline": "2.0 is built and passes every check. Last fixes from two critics are being made before the ship question. Nothing new is live for players.",
  "stages": [
   {
@@ -177,8 +177,8 @@
    "id": "w30",
    "order": 1,
    "task": "Each book's own monsters, smaller bursts: books 1 to 4",
-   "latest": "Coins are saved after every room, so closing the app loses none",
-   "note": "Until 03:45"
+   "latest": "Coins are saved after every room; joined into 2.0",
+   "note": "Done"
   },
   {
    "id": "w31",
@@ -288,6 +288,11 @@
   }
  ],
  "log": [
+  {
+   "id": "l50",
+   "at": "2026-12-23T18:58:48Z",
+   "text": "Closing the app no longer loses coins; the first chapter has no cursed books and the first duel costs no hearts"
+  },
   {
    "id": "l49",
    "at": "2026-12-23T18:35:22Z",

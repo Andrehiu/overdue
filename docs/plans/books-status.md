@@ -1,8 +1,8 @@
-# Books status (updated 24 Dec 2026, 02:40 SGT)
+# Books status (updated 24 Dec 2026, 03:02 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 15, session_014kswNkh3ZM3C7uX4ZMpAjB (depth 2 of 8), branch `claude/affectionate-lovelace-3a52mz`. Took over from planning 14 (session_014kswNkPim7gw48MMmaDYwY, stopped).
-**Shared branch:** `claude/books-200` @ 642e334 = release candidate, version 2.0.0. Full QA there: 2,008 passed, 0 failed. **Stages merged:** 17 of 17.
+**Shared branch:** `claude/books-200` @ 7bd1fe9, version 2.0.0 (858 unit tests pass). Last full QA on 642e334: 2,008 passed, 0 failed. **Stages merged:** 17 of 17.
 **Now:** the launch, `docs/plans/launch-2.0.md`. `main` is untouched; the owner has NOT said "ship".
 **Preview:** https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq (still daa14df). **Dashboard:** https://claude.ai/artifact/JY7B7d4EiqqAbJ6AmgCTPj, updated from `docs/plans/progress.json` (how: top of the archive).
 **History, merge log, older notes:** `docs/plans/books-status-archive.md`. Search it before asking or redoing something.
@@ -10,14 +10,15 @@
 ## Running (limit 4; all stopped at 01:00 on the usage limit, restarted 02:40)
 | Session | Task | Branch | Until (SGT) |
 |---|---|---|---|
-| session_014kswNkv3f4iJFCJyxM8o1v | LAUNCH BLOCKER: fines banked per room; no curse in chapter 1; first duel harmless | `claude/books-mix-a` | 03:45 |
 | session_014kswNjfncx6q9RftK3kow8 | Weak perk families against bosses, story only | `claude/books-mix-b` | 04:00 |
 | session_014kswNkNRNfAQ1ikeCisWQo | Boss line and tips in one panel, first-win screen, How to play | `claude/menus-style` | 03:30 |
 | session_014kswNmpM8geuTrHGCjumMD | Player's rim, books fade on bosses, HUD fades over big bosses | `claude/authors-art`: merge ONLY the SHA it reports, the branch holds 2.1 work | 03:50 |
 
+**Merged 03:00:** mix A 7bd1fe9: fines banked per room and on hide/close (launch blocker closed), no cursed Mystery Shelf in chapter 1 until cleared, first duel harmless. The session is free.
+
 ## Next
-1. Waiting for a slot: fixer session_014kswNhE9i4Xd7ecyfX3ZbL, 35 chapters x 48 games. Its round on 642e334 stopped at 14 of 35; run it once, on the candidate with all four jobs merged.
-2. Merge the four jobs; full QA here; one push to books-200 without [skip ci] for CI; preview; books-200 into next-210.
+1. Waiting for a slot: fixer session_014kswNhE9i4Xd7ecyfX3ZbL, 35 chapters x 48 games. Its round on 642e334 stopped at 14 of 35; run it once, on the candidate with the three open jobs merged.
+2. Merge the three jobs; full QA here; one push to books-200 without [skip ci] for CI; preview; books-200 into next-210.
 3. Phone list and one "ship" question (24 Dec).
 
 ## Questions for the owner (work goes on with the default; don't ask again)
