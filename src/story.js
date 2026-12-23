@@ -60,8 +60,8 @@ export const roomGoal = (wing, room) => ((SURVIVE_ROOMS[wing] || []).includes(ro
 // weights: enemy mix · unlockShift: enemy types arrive earlier · density: extra shelves per half
 // shapes: the room layouts this wing uses (see arena.js) · gapMult: < 1 means less breathing room between spawn groups · eliteBonus: extra elite chance
 /** The most pages an elite may burst into (house rule: every attack can be dodged). A page hits within 14 px of the player's middle
- *  (page 5 + player 11 - 2), so with 17 pages a gap is still open 80 px from the elite; test/burst.test.js keeps every room under it. */
-export const MAX_BURST = 17;
+ *  (page 5 + player 11 - 2): 17 pages would still leave a gap 80 px away; capped at 8 (books 3 to 7 lost most hearts to them). test/burst.test.js. */
+export const MAX_BURST = 8;
 /** The same easing (or sharpening) on every room of a wing. Balance part 1 uses it for elite death bursts, which the threat tests don't count. */
 const everyRoom = (e, more = {}) => Object.fromEntries(Array.from({ length: 9 }, (_, i) => [i + 1, { ...e, ...more[i + 1] }]));
 export const WINGS = [
