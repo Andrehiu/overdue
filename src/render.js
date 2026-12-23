@@ -1,10 +1,15 @@
 // Rendering: the background, lighting, every draw* function, the HUD and touch controls. Reads state.js; changes nothing in the game.
 // Split out of main.js in v1.24.1 with no behaviour change.
+import { bossLit, faint, BOSS_FLASH } from './flash.js';
+import { drawFallen } from './boss-authors.js';
 import { NOISE, tierIndex, shhhNeed } from './noise.js';
-import { fps, game, arena, ctx, settings, player, courier, stats, books, hazards, enemies, rings, telegraphs, flashes, wingDef, viewScale, dpr, canvas, pickups, puddles, orbiterPositions, orbitRest, ORBIT_SCALE, cats, zaps, stamps, texts, uiK, touch, mouse, BOSS_TRANS, short, particles, isStory, UW, comboMult, spawnQueue, isSurvive, btnDash, btnShhh, UH, DEBUG, HITFX, PERF, LIGHTRES, stress, isNoisy, shhhReady } from './state.js';
+import { fps, game, arena, ctx, settings, player, courier, stats, books, hazards, enemies, rings, telegraphs, flashes, wingDef, viewScale, dpr, canvas, pickups, puddles, orbiterPositions, orbitRest, ORBIT_SCALE, cats, zaps, stamps, texts, uiK, touch, mouse, BOSS_TRANS, short, particles, isStory, UW, comboMult, spawnQueue, isSurvive, btnDash, btnShhh, UH, DEBUG, HITFX, PERF, LIGHTRES, stress, isNoisy, shhhReady, contentRect } from './state.js';
 import * as lib from './librarian-live.js';
 import { drawLooksFloor, drawLooksTop, drawLookThrown, drawLookOrbiter, drawSplitEnemy, drawLooksUnderfoot, drawLooksUnder, drawLooksOver, looksShake, ownBolts, setLookScale } from './looks-live.js';
 import { W, H, SAFE, CELL, COLS, ROWS, areaK, PORTRAIT } from './arena.js';
+import { under } from './btnfade.js';
+import { vineRoom } from './mechanic-vines.js';
+import { vineCells } from './vines.js';
 import { mech } from './mechanics.js';
 import { drawPage, drawPageNews } from './torn-pages-live.js';
 import { planProps, drawProp } from './props.js';
@@ -408,6 +413,7 @@ export function render() {
   for (const t of telegraphs) drawTelegraph(t);
   for (const k of pickups) drawPickup(k);
   mech.drawFloor?.(ctx);   // the room's mechanic: floor decals (wing 17's flooded stone)
+  drawFallen(ctx);   // a beaten rogue author lies where it fell
   for (const s of puddles) drawPuddle(s);   // floor decals: under every enemy, the player and the lighting (v1.22.0)
   if (FX) fxDrawFloor(ctx);
   for (const e of enemies) { if (isWaterType(e.type) || e.fixed) continue; const k = shadowK(e, settings.motion); ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(e.x + 2, e.y + e.r * 0.8, e.r * 0.75 * k, e.r * 0.32 * k, 0, 0, TAU); ctx.fill(); }
@@ -595,24 +601,32 @@ function drawEnemy(e) {
   if (draw) return draw(ctx, e, artEnv);
   drawArtEnemy(ctx, e, artEnv);
 }
-/** The common boss frame (turned toward the player, scaled, transforming); each boss draws itself inside it. */
-function drawBossFrame(ctx, e) {
-  const look = Math.atan2(player.y - e.y, player.x - e.x), B = BOSSES[e.bossKind || 'author'];
+/** The common boss frame (turned toward the player, scaled, transforming); each boss draws itself inside it. `white` draws the art's white pose:
+ *  bosses get it only as a faint copy on top (src/flash.js), so e.flash is off for the normal drawing. */
+function drawBossFrame(ctx, e, white = false) {
+  const look = Math.atan2(player.y - e.y, player.x - e.x), B = BOSSES[e.bossKind || 'author'], hit = e.flash;
+  e.flash = white ? 1 : 0;
   ctx.save(); ctx.translate(e.x, e.y);
-  if (B.plain) { B.draw(ctx, e); ctx.restore(); return; }   // draws its own poses: no turning, squash or shake
-  if (e.vs !== 1) ctx.scale(e.vs, e.vs);
-  if (e.trans > 0) { const k = 1 + 0.18 * Math.sin((e.trans / BOSS_TRANS) * Math.PI); ctx.scale(k, k); }
-  if (e.stun > 0) { ctx.rotate(Math.sin(e.t * 20) * 0.15); }
-  if (BOSSES[e.bossKind]?.world) { ctx.restore(); return BOSSES[e.bossKind].draw(ctx, e); }
-  BOSSES[e.bossKind || 'author'].draw(ctx, e, look, e.flash > 0 || (e.trans > 0 && Math.sin(e.trans * 40) > 0));
-  ctx.restore();
+  if (B.plain) B.draw(ctx, e);   // draws its own poses: no turning, squash or shake
+  else {
+    if (e.vs !== 1) ctx.scale(e.vs, e.vs);
+    if (e.trans > 0) { const k = 1 + 0.18 * Math.sin((e.trans / BOSS_TRANS) * Math.PI); ctx.scale(k, k); }
+    if (e.stun > 0) { ctx.rotate(Math.sin(e.t * 20) * 0.15); }
+    if (B.world) { ctx.restore(); ctx.save(); B.draw(ctx, e); } else B.draw(ctx, e, look, white);
+  }
+  ctx.restore(); e.flash = hit;
 }
-addMonster('boss', { draw: drawBossFrame });
+addMonster('boss', { draw: (ctx, e) => drawBossFrame(ctx, e) });
 addBoss('author', { draw: (g, e, look, white) => drawBoss(e, look, white) });
 addBoss('harbourmaster', { draw: drawHarbourmaster });
 
 function drawTells() {
-  for (const e of enemies) { MONSTERS[e.type]?.tell?.(ctx, e); if (e.bossKind) BOSSES[e.bossKind].tell?.(ctx, e); }
+  for (const e of enemies) {
+    if (!e.bossKind) { MONSTERS[e.type]?.tell?.(ctx, e); continue; }
+    const hit = e.flash; e.flash = 0; MONSTERS[e.type]?.tell?.(ctx, e); BOSSES[e.bossKind].tell?.(ctx, e); e.flash = hit;
+    // after the lit layer, or that would paint over it
+    if (bossLit(e, game.time, hit > 0, e.trans, BOSS_TRANS)) faint(ctx, BOSS_FLASH.alpha, () => drawBossFrame(ctx, e, true));
+  }
 }
 
 function drawBoss(e, look, white) {
@@ -868,6 +882,7 @@ function drawHUD() {
     setTouchButton(btnDash, kDash, dashReady ? 0 : player.dashCd, dashLabel);
     const duel = lib.button();   // the Deputy: hold to duel, then DRAW
     setTouchButton(btnShhh, duel ? duel.k : kShhh, duel ? 0 : shhhSecs, duel ? duel.label : shhhLabel);
+    fadeButtons(!duel && shhhLabel.startsWith('BANK') && shhhReady());
     if (player.rapidT > 0) cooldown(30, UH - 30, '☕x2', player.rapidT / 6, '#c69c6d');
   } else {
     cooldown(30, UH - 30, dashLabel, kDash, '#9be7dc', dashReady ? 0 : player.dashCd);
@@ -983,6 +998,26 @@ function setTouchButton(btn, k, secs, label) {
   btn.classList.toggle('cooling', !ready);
   btn.querySelector('.cd').textContent = text;
   btn.querySelector('.lbl').textContent = label;
+}
+
+/** Where DASH and SHHH! sit, in room pixels. Read from the page only when the window changes (a layout read every frame costs). */
+let spots = null, spotsFor = '';
+function buttonSpots() {
+  const key = `${innerWidth}x${innerHeight}`;
+  if (key === spotsFor) return spots;
+  const c = contentRect(canvas), z = c.width / W;
+  const list = [btnDash, btnShhh].map((btn) => { const q = contentRect(btn); return { btn, x: (q.left - c.left + q.width / 2) / z, y: (q.top - c.top + q.height / 2) / z, r: q.width / 2 / z }; });
+  if (!list.every((s) => s.r > 0)) return [];   // not shown yet
+  spotsFor = key; return (spots = list);
+}
+function fadeButtons(bankReady) {
+  if (game.state !== 'playing') return;
+  const v = vineRoom()?.vines, vines = v ? vineCells(v).filter((q) => q.left > 0).map((q) => ({ x: q.x, y: q.y, r: v.cell / 2 })) : [];
+  for (const s of buttonSpots()) {
+    const hit = !(s.btn === btnShhh && (bankReady || s.btn.classList.contains('tolling')))
+      && (under(s.x, s.y, s.r, enemies) || under(s.x, s.y, s.r, hazards) || under(s.x, s.y, s.r, vines));
+    s.btn.classList.toggle('under', hit);
+  }
 }
 
 function drawCrosshair() {
