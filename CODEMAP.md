@@ -40,14 +40,14 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/backup.js` | 68 | Save backup code (v1.13.1): all player data as one short text code you can copy and paste on another phone. |
 | `src/banner.js` | 10 | Banner timing (v1.21.2). Pure, so the durations are unit-tested. |
 | `src/book-art.js` | 15 | The covers and chapter pictures of books 3 to 7, handed to the bookshelf (src/art/shelf.js) from their art files. |
-| `src/book-clockwork.js` | 34 | Book 6, The Clockwork Archive (wings 34-38): its chapters as data, added through NEW_BOOKS in story.js. Pure (no DOM). |
-| `src/book-conservatory.js` | 38 | Book 5, The Overgrown Conservatory (wings 29-33): its chapters as data, added through NEW_BOOKS in story.js. Pure (no DOM). |
+| `src/book-clockwork.js` | 35 | Book 6, The Clockwork Archive (wings 34-38): its chapters as data, added through NEW_BOOKS in story.js. Pure (no DOM). |
+| `src/book-conservatory.js` | 39 | Book 5, The Overgrown Conservatory (wings 29-33): its chapters as data, added through NEW_BOOKS in story.js. Pure (no DOM). |
 | `src/book-horror.js` | 32 | Book 3, The Horror (wings 19-23): its chapters as data, added through NEW_BOOKS in story.js. Pure (no DOM). |
 | `src/book-menu.js` | 90 | What the story menus show, worked out from a save: the shelf, the open book, "next chapter" and the book / chapter / room labels. |
 | `src/book-progress.js` | 88 | What a save has open under the books (pure, no DOM, unit-tested). It adds ONE optional field, `books`, inside |
 | `src/book-shapes.js` | 124 | Room shapes that belong to one book (books 3 to 7, two each). Pure data and list-building: bookArena() in src/arena.js checks every wall against |
-| `src/book-unwritten.js` | 36 | Book 7, The Unwritten (wings 39-43): its chapters as data, added through NEW_BOOKS in story.js. Pure (no DOM). |
-| `src/book-western.js` | 36 | Book 4, The Western (wings 24-28): its chapters as data, added through NEW_BOOKS in story.js. Pure (no DOM). |
+| `src/book-unwritten.js` | 37 | Book 7, The Unwritten (wings 39-43): its chapters as data, added through NEW_BOOKS in story.js. Pure (no DOM). |
+| `src/book-western.js` | 37 | Book 4, The Western (wings 24-28): its chapters as data, added through NEW_BOOKS in story.js. Pure (no DOM). |
 | `src/books.js` | 55 | The seven books of story mode: which wings belong to which book, in order. Pure data + helpers (no DOM), unit-tested. |
 | `src/bookshelf.js` | 156 | The story menus on screen: the bookshelf, the open book, the one-time 2.0 notice and the lost-chapter card on the end screen. |
 | `src/boss-authors.js` | 126 | 2.1: the seven kinds of rogue author (story only; endless keeps the plain 'author' in bosses.js). Each kind keeps the fan and the |
@@ -58,7 +58,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/boss-mort.js` | 103 | Mort Script in the game: his rules (src/mort.js) wired to The Quiet One's room (src/mechanic-quiet-one.js) and the art. |
 | `src/boss-names.js` | 39 | Who waits at the end of chapters 1-4 of every book: an author name and the book they wrote, to fit the look and the attack. |
 | `src/boss-pen.js` | 83 | The Western, chapter 5: The Fastest Pen. Three warned attacks you walk out of (rules: western-enemies.js penStep), and a quick-draw |
-| `src/boss-perennial.js` | 114 | The Overgrown Conservatory, chapter 5: The Perennial. Rooted; three lives, each with its own warned attack (rules: |
+| `src/boss-perennial.js` | 117 | The Overgrown Conservatory, chapter 5: The Perennial. Rooted; three lives, each with its own warned attack (rules: |
 | `src/bosses.js` | 124 | Bosses: creation and AI. Moved out of main.js unchanged. A new boss is one addBoss() call (src/monsters.js) from its own file |
 | `src/btnfade.js` | 8 | DASH and SHHH! fade while something dangerous is under them (game.css `.under`), so it can be seen. Pure. |
 | `src/build-strip.js` | 110 | The "Your build" chips, their details popover and the pause screen's combos in reach. |
@@ -66,11 +66,11 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/catalogue.js` | 140 | Built-in book catalogue: the titles you throw and the authors bosses are named after. |
 | `src/centrepiece.js` | 25 | Which centrepiece lies in the middle of a story room (src/art/centrepieces.js draws it). Pure (no DOM), unit-tested. |
 | `src/chapters.js` | 18 | What a book's chapters (wings) are made of, by book id. Pure data (no imports), read through chapterFor(wing) in story.js. |
-| `src/clockwork-enemies.js` | 464 | The Clockwork Archive's monsters (book 6): Tick, Card Shark, Qwerty Crab, Cuckoo and the boss, The Grandfather. |
+| `src/clockwork-enemies.js` | 480 | The Clockwork Archive's monsters (book 6): Tick, Card Shark, Qwerty Crab, Cuckoo and the boss, The Grandfather. |
 | `src/codex-books.js` | 48 | The Codex by book: Field Notes grouped by the book each creature lives in, the torn pages and the librarians. |
 | `src/codex-creatures.js` | 45 | The creatures of the Codex's Field Notes, and when one counts as met. Pure (no DOM), unit-tested in test/codex-creatures.test.js. |
 | `src/companions.js` | 80 | What fights beside you: the orbiting books and the Library Cat. Moved out of main.js unchanged. |
-| `src/conservatory-enemies.js` | 439 | The Overgrown Conservatory's monsters and boss (book 5). Pure rules (no DOM), unit-tested in test/conservatory-enemies.test.js. |
+| `src/conservatory-enemies.js` | 495 | The Overgrown Conservatory's monsters and boss (book 5). Pure rules (no DOM), unit-tested in test/conservatory-enemies.test.js. |
 | `src/courier-art.js` | 139 | The Book Courier as a paper puppet (v1.31.0, Cast redesign R1). Replaces the single cached sprite of v1.26.0. |
 | `src/courier-motion.js` | 153 | Courier motion, "Punchy" preset (v1.31.0). Pure maths, no DOM, unit-tested (test/courier-motion.test.js): springs, pose timelines, |
 | `src/courier.js` | 17 | The Book Courier (v1.26.0): the pure rules behind the new player sprite and HUD hearts. No DOM, unit-tested. |
@@ -100,15 +100,15 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/librarians.js` | 400 | The playable librarians: courier (today's, unchanged), the Cat, the Janitor, the Archivist and the Deputy. Pure rules (no DOM), unit-tested in |
 | `src/look-moments.js` | 43 | When the slow look moments may play (pure rules, no drawing). Neither moment changes a simulation step: the real-time loop in main.js |
 | `src/looks-live.js` | 211 | The build looks in play: which look leads, and where its hits, stains, paths and tears are. Drawing state only: nothing here |
-| `src/main.js` | 1981 | OVERDUE! — Night Shift at the Meme Library |
+| `src/main.js` | 1982 | OVERDUE! — Night Shift at the Meme Library |
 | `src/mechanic-duel.js` | 461 | Book 4, The Western as a mechanic (src/mechanics.js): the four monsters here, the quick-draw duel below them. |
-| `src/mechanic-gears.js` | 244 | Book 6, The Clockwork Archive as a mechanic (src/mechanics.js): the gears in the floor here, the four monsters below them. |
+| `src/mechanic-gears.js` | 250 | Book 6, The Clockwork Archive as a mechanic (src/mechanics.js): the gears in the floor here, the four monsters below them. |
 | `src/mechanic-harbour.js` | 30 | Wing 15's harbour as a mechanic (src/mechanics.js): the Harbourmaster's tells, under the pages and the lights. The boss itself is in src/bosses.js. |
 | `src/mechanic-ink.js` | 372 | Book 7, The Unwritten as a mechanic (src/mechanics.js): the floor that draws itself here, the four monsters below it. |
 | `src/mechanic-noise-tide.js` | 78 | The Sunken Stacks' noise tide as a mechanic (src/mechanics.js). Rules: src/noise-tide.js. Art: src/art/sunken.js. Joined by src/fit/bosses.js. |
-| `src/mechanic-quiet-one.js` | 213 | Book 3, The Horror: The Quiet One and the floor monsters as a mechanic (src/mechanics.js). The rules are in src/quiet-one.js and |
+| `src/mechanic-quiet-one.js` | 226 | Book 3, The Horror: The Quiet One and the floor monsters as a mechanic (src/mechanics.js). The rules are in src/quiet-one.js and |
 | `src/mechanic-tide.js` | 56 | Wing 17's rising tide as a mechanic (src/mechanics.js). The rules (when, where, how slow) are in src/tide.js. |
-| `src/mechanic-vines.js` | 256 | Book 5, The Overgrown Conservatory as a mechanic (src/mechanics.js): the vines here, the four monsters below them. |
+| `src/mechanic-vines.js` | 295 | Book 5, The Overgrown Conservatory as a mechanic (src/mechanics.js): the vines here, the four monsters below them. |
 | `src/mechanics.js` | 32 | A book's mechanic: one small set of hooks, all optional. No DOM, no game state. |
 | `src/meta.js` | 158 | Late fees: permanent progression between runs. Pure module (no DOM) so it is unit-tested. |
 | `src/monsters.js` | 20 | The monster and boss tables: what a type does each step and how it is drawn. No DOM, no game state. |
@@ -134,7 +134,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/status.js` | 146 | Status effects (v1.15.0 part A): ink, chill, static + Pop-up Book maths. Pure module (no DOM), unit-tested. |
 | `src/stopped.js` | 15 | What stopped you, by its shown name, for the end screen. `src` is the id of the last heart's source (game.lastHit). Pure; nothing is saved. |
 | `src/story-end.js` | 12 | The last scene of the story, one step at a time (pure, test/story-end.test.js). The room behind it is over: whatever arrives late (a blot |
-| `src/story.js` | 274 | Story mode: handmade library wings (7 rooms each in Act I, 9 in Act II), unlocked in order. Pure module (no DOM) so it is unit-tested. |
+| `src/story.js` | 284 | Story mode: handmade library wings (7 rooms each in Act I, 9 in Act II), unlocked in order. Pure module (no DOM) so it is unit-tested. |
 | `src/themes.js` | 67 | Act themes (v1.16.0): one object per act, read by buildBackground() and the lamp glow in main.js. |
 | `src/tide.js` | 55 | Rising tide (v1.30.0, wing 17 "The Floodgates"): every TIDE.period seconds the water creeps over the stone next to it. |
 | `src/title-flicker.js` | 16 | The title's lamp: every 20 to 30 s the top right wall lamp dims and comes back, twice, softly (pure, test/title-flicker.test.js). |
@@ -147,7 +147,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/upgrades.js` | 407 | Perks offered between waves. Pure data + a seeded roller (no DOM), so it is unit-tested. |
 | `src/util.js` | 132 | Small, dependency-free helpers shared by the game and its unit tests. |
 | `src/version.js` | 22 | Which build of the game is running. The build script injects the real values |
-| `src/vines.js` | 329 | Vines (book 5, The Overgrown Conservatory): they grow from walls and shelves and close paths; anything you throw cuts them. |
+| `src/vines.js` | 364 | Vines (book 5, The Overgrown Conservatory): they grow from walls and shelves and close paths; anything you throw cuts them. |
 | `src/water-enemies.js` | 171 | Act II water enemies (v1.16.0 part B): Ink Eel and Paper Boat. Pure rules (no DOM), unit-tested in test/water-enemies.test.js. |
 | `src/waves.js` | 79 | Budget-based wave composer. Pure + seeded => every run with the same seed plays the same waves. |
 | `src/western-enemies.js` | 218 | The Western (book 4): four monsters and the boss's three attacks. Pure rules (no DOM), unit-tested in test/western-enemies.test.js. |
@@ -211,20 +211,21 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/book-bag.test.js` | 192 | Book Bag (v1.18.0): kit rules, save migration, weights, doors. Pure rules, no DOM. |
 | `test/book-menu.test.js` | 100 | What the story menus show (src/book-menu.js): shelf states, the open book, hints, "next chapter" and labels. Pure, no DOM. |
 | `test/book-progress.test.js` | 133 | What old and new saves have open under the books (src/book-progress.js). Saves in test/fixtures/saves are made up. |
-| `test/book-shapes.test.js` | 131 | The rooms of books 3 to 7: every new shape on every screen size, dense and sparse, and again under its own book's rule. |
+| `test/book-shapes.test.js` | 142 | The rooms of books 3 to 7: every new shape on every screen size, dense and sparse, and again under its own book's rule. |
 | `test/books.test.js` | 42 | The seven books' lists and helpers (src/books.js). Pure data, no DOM. |
 | `test/boss-names.test.js` | 38 | The names of the bosses of chapters 1-4 (src/boss-names.js): one each, short, no doubles, and nothing of theirs in a save. |
 | `test/bot-books.test.js` | 15 | The balance bot's per-book play (scripts/bot-books.mjs): the walk around shelves. |
 | `test/btnfade.test.js` | 11 |  |
-| `test/burst.test.js` | 23 | Every attack can be dodged: an elite's burst always leaves a gap a player fits through close to the elite. |
+| `test/burst.test.js` | 28 | Every attack can be dodged: an elite's burst always leaves a gap a player fits through close to the elite. |
 | `test/centrepiece.test.js` | 57 | The middle of the room: which piece lies where, and that every piece stays flat, dull and inside the spawn zone. |
 | `test/chapters.test.js` | 30 | Chapter data (src/chapters.js): rooms, elite and boss room, curve, budget, unlock shift and theme come from the wing's book. |
-| `test/clockwork-enemies.test.js` | 255 | The Clockwork Archive's monsters and boss: every state change, fairness. Simulated players: clockwork-sim-*.test.js. |
+| `test/clockwork-enemies.test.js` | 264 | The Clockwork Archive's monsters and boss: every state change, fairness. Simulated players: clockwork-sim-*.test.js. |
 | `test/clockwork-rooms.test.js` | 143 | Book 6 in its own rooms (landscape phone grid): the chapters as data, the gears in every room, and The Grandfather's room, where |
 | `test/clockwork-sim-fights.test.js` | 23 | Simulated players against each Clockwork monster. npm test runs a short sample; CLOCK_SIM=100 runs the full table. |
 | `test/clockwork-sim-throws.test.js` | 21 | Simulated auto-throws on turning gears. npm test runs a short sample; CLOCK_SIM=100 runs the full table. |
 | `test/codex-creatures.test.js` | 25 |  |
-| `test/conservatory-enemies.test.js` | 182 | The Conservatory's monsters and boss (book 5): pure rules, no DOM. |
+| `test/conservatory-attacks.test.js` | 52 | The Conservatory's monsters and vines can reach you, and every attack is warned first. |
+| `test/conservatory-enemies.test.js` | 200 | The Conservatory's monsters and boss (book 5): pure rules, no DOM. |
 | `test/conservatory-rooms.test.js` | 57 | Book 5 in its own rooms: every chapter and room of the Conservatory, 5 seeds each (225 rooms), at top noise, on a landscape phone |
 | `test/conservatory-sim.test.js` | 240 | A simulated player with auto-throw (it never aims at vines) in Conservatory rooms: are vines ever in the way of finishing? |
 | `test/courier-motion.test.js` | 146 | Courier motion (v1.31.0, Punchy): springs, pose timelines, squash, particles and the motion-off path. Pure maths, no canvas. |
@@ -255,6 +256,8 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/look-moments.test.js` | 40 |  |
 | `test/menu-style.test.js` | 33 | The 2.2 menu style (docs/style-menus.md): readable colours, nothing under 11 px, no downloads, an icon for every Renovation. |
 | `test/merge-markers.test.js` | 15 | A leftover "=======" line sat in game.css from 1.26.3 to 1.35.0 and silently dropped the rule after it. |
+| `test/mix-a.test.js` | 31 | Books 3 and 4: each book's own monsters fill its rooms. Shares are of arrivals over rooms 1 to 8 (not the boss room), |
+| `test/mix-b.test.js` | 35 | Books 5 to 7 are filled by their own monsters: share of arrivals over rooms 1 to 8 (not the boss room), from the pure room composer. |
 | `test/mort-dodge.test.js` | 61 | Mort Script can always be dodged on foot: every attack, phone and iPad, in his room's shapes. The player reacts 0.4 s after the warning and only |
 | `test/mort.test.js` | 69 | Mort Script's rules: books can't hurt him, noise beside him brings The Quiet One, and he never flees for ever. |
 | `test/new-perks.test.js` | 113 | v1.15.0 part B: Margin Notes, Last Chapter, Library Cat, Crossfire, plus the "What's new" card and NEW badges. Pure rules, no DOM. |
@@ -282,7 +285,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/status.test.js` | 200 | Status effects (v1.15.0 part A): freeze rule, boss immunity, chain rule, proc scaling, ink/chill/zap maths. Pure, no DOM. |
 | `test/stopped.test.js` | 17 |  |
 | `test/story-end.test.js` | 22 | The last scene must end whatever is still on its way when The Ghostwriter falls (src/story-end.js). |
-| `test/story-meta.test.js` | 451 | Story wings (C) + late-fee Renovations (A): pure rules, no DOM. |
+| `test/story-meta.test.js` | 453 | Story wings (C) + late-fee Renovations (A): pure rules, no DOM. |
 | `test/sunken-play.test.js` | 60 | The Sunken Stacks in play (books stage 5): the tide in every room of its five main chapters, on phone, tall and iPad screens. |
 | `test/tide.test.js` | 87 | v1.30.0: wing 17's rising tide (pure schedule + flood mask) and wing 18's hull room shape. |
 | `test/title-flicker.test.js` | 17 | The lamp on the title (src/title-flicker.js): rare, irregular, soft. |
@@ -294,7 +297,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/vines-sealed-1.test.js` | 6 | Vines never seal the room: part 1 of 3 of the room shapes (the check is in vines-sealed.mjs). |
 | `test/vines-sealed-2.test.js` | 6 | Vines never seal the room: part 2 of 3 of the room shapes (the check is in vines-sealed.mjs). |
 | `test/vines-sealed-3.test.js` | 6 | Vines never seal the room: part 3 of 3 of the room shapes (the check is in vines-sealed.mjs). |
-| `test/vines.test.js` | 171 | Vines (book 5): pure rules, no DOM. |
+| `test/vines.test.js` | 188 | Vines (book 5): pure rules, no DOM. |
 | `test/water-enemies.test.js` | 165 | Act II water enemies (v1.16.0 part B): eel surface/dive timer, boat drop cadence, spawn and movement only on water, endless/Act I untouched. Pure rules, no DOM. |
 | `test/water-rooms.test.js` | 48 | v1.17.1: water rooms leave room to dodge: >= 55% of cells walkable (shelves included), every walkway >= 3 cells wide. |
 | `test/water-spawn.test.js` | 1 |  |
@@ -342,11 +345,11 @@ HORROR_IDS:10 · HORROR_ART:11 · BOOK_ART:13
 
 ## src/book-clockwork.js
 
-WAVE:10 · BURST:11 · wing:15 · CLOCKWORK:17
+WAVE:11 · BURST:12 · wing:16 · CLOCKWORK:18
 
 ## src/book-conservatory.js
 
-PLANT_DEF:9 · WAVE:15 · BURST:16 · wing:19 · CONSERVATORY:21
+PLANT_DEF:10 · WAVE:16 · BURST:17 · wing:20 · CONSERVATORY:22
 
 ## src/book-horror.js
 
@@ -366,11 +369,11 @@ R:10 · shuffled:11 · loose:13 · flip:17 · BOOK_SHAPES:19 · betweenGears:108
 
 ## src/book-unwritten.js
 
-WAVE:12 · BURST:13 · wing:17 · UNWRITTEN_BOOK:19
+WAVE:13 · BURST:14 · wing:18 · UNWRITTEN_BOOK:20
 
 ## src/book-western.js
 
-WAVE:10 · BURST:11 · wing:17 · WESTERN:19
+WAVE:11 · BURST:12 · wing:18 · WESTERN:20
 
 ## src/books.js
 
@@ -414,7 +417,7 @@ PEN_BOSS:17 · art:18 · env:19 · box:21 · init:23 · walk:39 · step:45 · po
 
 ## src/boss-perennial.js
 
-PERENNIAL:19 · HURTABLE:21 · hurtable:22 · solid:24 · closed:25 · env:26 · art:27 · artEnv:28 · init:30 · bareRoots:46 · coverRoots:53 · handle:58 · step:77 · pose:89 · draw:95 · tell:96 · remains:97 · rootKilled:113
+PERENNIAL:19 · HURTABLE:21 · hurtable:22 · solid:24 · closed:25 · env:26 · art:27 · artEnv:28 · init:30 · bareRoots:46 · coverRoots:53 · handle:58 · step:80 · pose:92 · draw:98 · tell:99 · remains:100 · rootKilled:116
 
 ## src/bosses.js
 
@@ -446,7 +449,7 @@ CURVE:9 · CURVE_ACT2:11 · CHAPTERS:13
 
 ## src/clockwork-enemies.js
 
-CLOCK:30 · dist:51 · free:52 · speedOf:53 · base:55 · enter:58 · ride:62 · walk:68 · hit:76 · newTick:80 · burst:85 · stepTick:90 · newShark:131 · leapLine:136 · stepShark:149 · newCrab:178 · planRow:187 · floorAt:201 · rightAt:202 · stepCrab:204 · newCuckoo:241 · cuckooSpot:246 · stepCuckoo:260 · grandfatherSpot:285 · grandfatherKeepOut:286 · newGrandfather:289 · fromDown:296 · sweepOf:299 · inSweep:305 · safeSpot:313 · safeReach:327 · swingLen:330 · startSwing:335 · nextAttack:350 · gapHalf:377 · chimeRing:382 · stepGrandfather:396 · STEP:441 · busyTick:442 · step:445 · stepAll:455
+CLOCK:30 · dist:51 · free:52 · speedOf:53 · base:55 · enter:58 · ride:62 · walk:68 · hit:76 · newTick:80 · burst:85 · newTickRing:91 · stepTickRings:92 · stepTick:106 · newShark:147 · leapLine:152 · stepShark:165 · newCrab:194 · planRow:203 · floorAt:217 · rightAt:218 · stepCrab:220 · newCuckoo:257 · cuckooSpot:262 · stepCuckoo:276 · grandfatherSpot:301 · grandfatherKeepOut:302 · newGrandfather:305 · fromDown:312 · sweepOf:315 · inSweep:321 · safeSpot:329 · safeReach:343 · swingLen:346 · startSwing:351 · nextAttack:366 · gapHalf:393 · chimeRing:398 · stepGrandfather:412 · STEP:457 · busyTick:458 · step:461 · stepAll:471
 
 ## src/codex-books.js
 
@@ -462,7 +465,7 @@ updateOrbiters:11 · updateCats:35 · catLand:62
 
 ## src/conservatory-enemies.js
 
-PLANTS:24 · BOSS_ATTACKS:41 · dist:43 · toward:44 · inLine:47 · fits:53 · clearOfEntrances:56 · enter:58 · tick:62 · done:63 · walk:67 · newSnapdragon:83 · placeSnapdragon:89 · stepSnapdragon:102 · newPuff:125 · popPuff:131 · stepPuff:140 · addCloud:165 · newSneeze:170 · stepClouds:173 · scatterAngle:194 · newHog:198 · rollMove:202 · stepHog:222 · newMantis:253 · placeMantis:259 · stepMantis:268 · newPerennial:299 · HURTABLE:316 · perennialTargets:318 · hurtPerennial:324 · hurtRoot:336 · finish:350 · bloom:357 · gapFor:368 · aim:379 · strikes:395 · stepPerennial:403
+PLANTS:24 · BOSS_ATTACKS:41 · dist:43 · toward:44 · ahead:46 · fanPages:48 · inLine:54 · fits:60 · clearOfEntrances:63 · enter:65 · tick:69 · done:70 · walk:74 · newSnapdragon:90 · placeSnapdragon:96 · stepSnapdragon:109 · newPuff:133 · popPuff:139 · stepPuff:148 · seedPages:173 · stepSeedRings:181 · newSeedRing:190 · addCloud:193 · newSneeze:198 · stepClouds:201 · scatterAngle:222 · newHog:226 · rollMove:230 · stepHog:250 · newMantis:287 · placeMantis:293 · stepMantis:302 · makeRoots:334 · newPerennial:350 · HURTABLE:357 · perennialTargets:359 · hurtPerennial:365 · hurtRoot:377 · finish:391 · newPlace:398 · bloom:408 · gapFor:424 · aim:435 · strikes:451 · stepPerennial:459
 
 ## src/courier-art.js
 
@@ -592,7 +595,7 @@ lead:16 · s:17 · pool:20 · flights:25 · clearLooks:29 · syncLook:32 · is:4
 - **Enemies and bosses: SHHH, flow field, updateEnemies, the boss and Harbourmaster AI, hazards** (1388–1445): nextToShelf:1392 · doShhh:1400 · bossImmune:1438
 - **Damage and death: damageEnemy, killEnemy, Edition death effects, hurting the player** (1446–1629): damageEnemy:1449 · killEnemy:1499 · editionDeath:1550 · updateTethers:1566 · updatePuddles:1575 · updateStamps:1576 · buzz:1589 · hurtPlayer:1594
 - **Books in flight, orbiters, cats, hazards, rings, pickups, particles** (1630–1832): critChance:1634 · lastChapterMult:1635 · shelfBurstAt:1645 · updateBooks:1659 · updateHazards:1753 · updateRings:1779 · updatePickups:1793 · updateParticles:1811
-- **Main loop (fixed 120 Hz simulation, render every animation frame)** (1833–1981): frame:1838 · drawVersionLabels:1868 · checkForUpdate:1889 · applyUpdate:1909
+- **Main loop (fixed 120 Hz simulation, render every animation frame)** (1833–1982): frame:1838 · drawVersionLabels:1868 · checkForUpdate:1889 · applyUpdate:1909
 
 ## src/mechanic-duel.js
 
@@ -600,7 +603,7 @@ COIN:22 · art:23 · still:24 · roomSeed:27 · artEnv:28 · FIT:31 · rules:35 
 
 ## src/mechanic-gears.js
 
-roomSeed:25 · art:26 · artEnv:27 · solid:30 · vel:31 · clockEnv:32 · refreshEnv:38 · KIND:48 · EXACT:55 · FLOATS:57 · rules:60 · rulePages:72 · busyTick:84 · tickBurst:87 · stepClockMonster:98 · pose:122 · riding:123 · placeCuckoos:134 · ride:146 · stepRoom:157 · dropClock:167 · newRoom:169 · drawFloor:179 · letter:190 · eachLetter:191 · drawOver:199 · drawLit:200 · drawAbove:206 · gearRoom:243
+roomSeed:25 · art:26 · artEnv:27 · solid:30 · vel:31 · clockEnv:32 · refreshEnv:38 · KIND:48 · EXACT:55 · FLOATS:57 · rules:60 · rulePages:72 · busyTick:84 · tickBurst:87 · stepClockMonster:98 · pose:122 · riding:123 · placeCuckoos:134 · ride:146 · stepRoom:157 · dropClock:168 · newRoom:170 · drawFloor:180 · letter:191 · eachLetter:192 · drawOver:200 · drawLit:201 · drawAbove:211 · gearRoom:249
 
 ## src/mechanic-harbour.js
 
@@ -616,7 +619,7 @@ tideState:18 · env:19 · artEnv:20 · warm:23 · drop:33 · firstLine:39 · wad
 
 ## src/mechanic-quiet-one.js
 
-art:25 · quietRoom:29 · say:31 · roomSeed:33 · freeSpot:35 · build:45 · hitProps:73 · stepProps:87 · strikeTargets:101 · react:107 · step:120 · drawFigures:140 · drawSigns:156 · quietTargets:188
+SHOUT:27 · shoutPages:28 · art:34 · quietRoom:38 · say:40 · roomSeed:42 · freeSpot:44 · build:54 · hitProps:82 · stepProps:96 · strikeTargets:110 · react:116 · step:129 · drawFigures:149 · drawSigns:165 · quietTargets:197
 
 ## src/mechanic-tide.js
 
@@ -624,7 +627,7 @@ buildTideLayers:11 · drawTide:28
 
 ## src/mechanic-vines.js
 
-roomSeed:25 · env2:26 · artEnv:27 · solid:30 · plantEnv:32 · lieEnv:36 · KIND:38 · rules:46 · stepPlant:60 · popCloud:93 · placeAmbushers:101 · stepPlants:111 · drawCorpses:121 · rebuild:130 · handle:133 · vineEnv:142 · cutting:150 · swing:165 · stepVines:174 · headStart:188 · newRoom:193 · drawFloor:201 · drawOver:207 · drawLit:208 · drawAbove:213 · paintFloor:215 · vineRoom:255
+roomSeed:26 · env2:27 · artEnv:28 · solid:31 · plantEnv:33 · lieEnv:37 · KIND:39 · rules:47 · stepPlant:61 · throwPages:96 · popCloud:101 · placeAmbushers:109 · stepPlants:119 · drawCorpses:129 · rebuild:138 · handle:141 · snared:153 · pushOut:158 · vineEnv:166 · cutting:174 · swing:189 · stepVines:198 · headStart:213 · newRoom:218 · drawFloor:226 · drawOver:232 · drawLit:233 · drawWarnings:240 · drawAbove:252 · paintFloor:254 · vineRoom:294
 
 ## src/mechanics.js
 
@@ -732,7 +735,7 @@ stepStoryEnd:5
 
 ## src/story.js
 
-chapterCache:29 · chapterFor:31 · roomsIn:41 · eliteRoom:42 · bossRoom:43 · curveRoom:44 · SURVIVE_CHUNKS:52 · SURVIVE_ROOMS:53 · roomGoal:55 · everyRoom:66 · WINGS:67 · NEW_BOOKS:134 · addBook:135 · actOf:145 · roomKind:148 · capTier:162 · wingBudget:163 · wingHp:164 · paceTier:169 · rawGap:175 · easeGap:179 · difficulty:180 · threat:211 · mix:215 · composeRoom:218 · composeExtra:242 · layoutSeed:248 · forcedRoom:250 · roomShape:256 · roomReward:268 · firstClearBonus:273
+chapterCache:29 · chapterFor:31 · roomsIn:41 · eliteRoom:42 · bossRoom:43 · curveRoom:44 · SURVIVE_CHUNKS:52 · SURVIVE_ROOMS:53 · roomGoal:55 · everyRoom:66 · WINGS:67 · NEW_BOOKS:134 · addBook:135 · actOf:145 · roomKind:148 · capTier:162 · wingBudget:163 · wingHp:164 · paceTier:169 · rawGap:175 · easeGap:179 · difficulty:180 · threat:211 · mix:215 · eliteOf:218 · composeRoom:221 · composeExtra:252 · layoutSeed:258 · forcedRoom:260 · roomShape:266 · roomReward:278 · firstClearBonus:283
 
 ## src/themes.js
 
@@ -784,7 +787,7 @@ versionLabel:7 · fetchLatestBuild:14
 
 ## src/vines.js
 
-VINES:18 · VINE_STATES:39 · DIRS:41 · noiseTier:43 · growthRate:44 · byTier:47 · newVines:53 · mainArea:76 · flood:88 · canBlock:109 · gap:119 · mayGrow:125 · centre:136 · at:137 · hitsNeeded:140 · sprout:146 · setBlocked:151 · pickCell:159 · newStrand:170 · spread:186 · step:202 · remove:261 · under:269 · cut:284 · forget:304 · crush:307 · vineCells:315 · blockedRects:323 · blockedShare:328
+VINES:18 · VINE_STATES:41 · DIRS:43 · noiseTier:45 · growthRate:46 · byTier:49 · newVines:55 · mainArea:79 · flood:91 · canBlock:112 · gap:122 · mayGrow:128 · centre:139 · at:140 · hitsNeeded:143 · sprout:149 · setBlocked:154 · pickCell:162 · newStrand:173 · spread:190 · step:206 · stepSnare:267 · shut:285 · remove:296 · under:304 · cut:319 · forget:339 · crush:342 · vineCells:350 · blockedRects:358 · blockedShare:363
 
 ## src/water-enemies.js
 
@@ -1282,12 +1285,13 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 ## test/book-shapes.test.js
 
 - 19: two shapes for each of books 3 to 7; the shared shapes and the first two books are left alone
-- 25: every shape, screen and density: all floor reachable, lanes 90 px or wider, spawn, doors and walls clear, never a fallback
-- 45: a denser room keeps every shelf of a sparser one
-- 53: The Horror: hiding places in both, and shelves a Long Arm can reach out of
-- 70: The Western: from anywhere across the middle of the room there is a duel line 140 to 330 px long with nothing in it
-- 87: The Conservatory: vines at Riot never seal anything off, hedges and night garden included
-- 105: The Clockwork Archive: the rooms bring their own gear floor, no shelf is taken out for it, and no gear pushes into a shelf
+- 25: the nine chapters that use them keep a pillars or reading room, and their elite and boss rooms stay open
+- 36: every shape, screen and density: all floor reachable, lanes 90 px or wider, spawn, doors and walls clear, never a fallback
+- 56: a denser room keeps every shelf of a sparser one
+- 64: The Horror: hiding places in both, and shelves a Long Arm can reach out of
+- 81: The Western: from anywhere across the middle of the room there is a duel line 140 to 330 px long with nothing in it
+- 98: The Conservatory: vines at Riot never seal anything off, hedges and night garden included
+- 116: The Clockwork Archive: the rooms bring their own gear floor, no shelf is taken out for it, and no gear pushes into a shelf
 
 ## test/books.test.js
 
@@ -1315,7 +1319,8 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 ## test/burst.test.js
 
 - 9: the hit sizes the burst limit is worked out from: page 5 px, player 11 px, 2 px of grace
-- 15: no room of any wing bursts its elites into so many pages that the gap is shut 80 px away
+- 15: the story cap on an elite burst is 8 pages (auto-aim picks when it dies, so the player cannot choose the distance)
+- 19: no room of any wing bursts its elites into so many pages that the gap is shut 80 px away
 
 ## test/centrepiece.test.js
 
@@ -1344,6 +1349,7 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 - 220: time per step: 4 gears, 60 enemies, 100 books stays under 0.3 ms
 - 238: SHHH! turns the floor the other way
 - 245: crab: never stands under the SHHH! and DASH buttons, walking or typing, even with the player in that corner
+- 256: tick: a popped tick swells for 0.6 s, then throws five slow pages
 
 ## test/clockwork-rooms.test.js
 
@@ -1358,6 +1364,12 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 - 13: a best room in a wing where it appears counts as met; other books and an empty save do not
 - 22: unbuilt books add nothing and break nothing
 
+## test/conservatory-attacks.test.js
+
+- 10: a popping puff throws five slow seed pages with room between them, after a 0.6 s swelling
+- 20: a snare warns for at least 0.9 s, catches only who stays, and the cell closes only when nobody is on it
+- 42: Snapdragon and Hedge Hog aim at where you are going
+
 ## test/conservatory-enemies.test.js
 
 - 23: snapdragon: warns 0.6 s or more, bites along a line, is stuck and open, and never moves
@@ -1370,11 +1382,12 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 - 147: perennial: beatable without touching a root, after one small last bloom
 - 158: puff: it swells for 0.4 s before it bursts, and whoever reacts 0.4 s late still walks out of the cloud
 - 171: The Perennial: the thorn ring opens where you can walk to, else straight at you
+- 183: The Perennial comes up somewhere else at both phase changes, away from the player and never in a shelf
 
 ## test/conservatory-rooms.test.js
 
 - 12: never sealed: 225 Conservatory rooms at Riot, with each chapter\
-- 42: chapters 1 to 4: vines alone, then Puffs, then hedges and Snapdragons, then the Hog and Mantiscript in a garden that hears you
+- 42: chapters 1 to 4: vines and a few Puffs, more Puffs, then hedges and Snapdragons, then the Hog and Mantiscript in a garden that hears you
 
 ## test/conservatory-sim.test.js
 
@@ -1984,10 +1997,10 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 - 341: runs bank fines, unlock the next wing once, and saves repair themselves
 - 367: a lost wing-1 run that dies in the room after the elite room still affords the cheapest Renovation
 - 376: every wing has room shapes; elite and boss rooms are open; shapes do not repeat back to back
-- 393: even the worst door route (cheapest door every time) still affords the cheapest Renovation by the room after the elite room
-- 418: every wing has an intro, taunt and cleared line, each 1-80 characters
-- 425: saves: an Act II best of 7 (the 1.16.0 boss) stays cleared with wing 12 unlocked; best clamps per wing (7 in Act I, 9 in Act II)
-- 442: v1.28.1 late ramp: wings 1-2 HP unchanged, wing 7+ HP higher than v1.28.0
+- 395: even the worst door route (cheapest door every time) still affords the cheapest Renovation by the room after the elite room
+- 420: every wing has an intro, taunt and cleared line, each 1-80 characters
+- 427: saves: an Act II best of 7 (the 1.16.0 boss) stays cleared with wing 12 unlocked; best clamps per wing (7 in Act I, 9 in Act II)
+- 444: v1.28.1 late ramp: wings 1-2 HP unchanged, wing 7+ HP higher than v1.28.0
 
 ## test/sunken-play.test.js
 
@@ -2065,16 +2078,17 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 ## test/vines.test.js
 
 - 21: a vine goes sprout, thin, thick, about-to-block (1 s or more), blocking, and k stays 0..1
-- 41: growth is faster with noise, inside the cap; noiseEffect off keeps it steady; vines off grows nothing
-- 50: same seed and same input give the same run
-- 56: cutting: one hit for sprout and thin, two for thick and budding, three for blocking; one hit per pass
-- 73: cutting sweeps the whole step, an orbiting book counts again each lap, and a cut cell rests then regrows
-- 85: a cut cell with something standing on it waits, then regrows, and is never listed twice
-- 96: forget() lets the same source hit again, and crush() flattens what a disc touches
-- 108: later boss lives need one more cut for blocking vines only
-- 116: nothing grows on or near the player, enemies, pickups, doors or kept-clear spots
-- 133: a block is called off if something walks in during the warning, and warns again for a full second
-- 146: hedge walls run straighter; noise steers the night garden
+- 42: growth is faster with noise, inside the cap; noiseEffect off keeps it steady; vines off grows nothing
+- 51: same seed and same input give the same run
+- 57: cutting: one hit for sprout and thin, two for thick and budding, three for blocking; one hit per pass
+- 74: cutting sweeps the whole step, an orbiting book counts again each lap, and a cut cell rests then regrows
+- 86: a cut cell with something standing on it waits, then regrows, and is never listed twice
+- 97: forget() lets the same source hit again, and crush() flattens what a disc touches
+- 109: later boss lives need one more cut for blocking vines only
+- 117: nothing grows on or near the player, enemies, pickups, doors or kept-clear spots
+- 134: a block is called off if something walks in during the warning, and warns again for a full second
+- 147: hedge walls run straighter; noise steers the night garden
+- 173: up to a third of the strands come up in the open middle of the floor, the rest beside a wall or shelf
 
 ## test/water-enemies.test.js
 

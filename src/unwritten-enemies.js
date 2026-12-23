@@ -54,12 +54,12 @@ export const UNWRITTEN = {
   playerSpeed: 210,
   fireRate: 4,   // books a second of a plain build (src/upgrades.js)
   typo: {
-    count: [3, 6], first: 1.2, again: [2.5, 4], gather: 0.8, gatherSpeed: 190, snapSpeed: 500, spacing: 22, warn: 0.8, scatter: 0.9,
+    count: [3, 6], first: 1.2, again: [1.3, 2.2], gather: 0.8, gatherSpeed: 190, snapSpeed: 500, spacing: 22, warn: 0.8, scatter: 0.9,
     lunge: 360, lungeTime: 0.45, mark: 46, ring: 16, ringGap: 110, ringNear: 100, side: 1.5, ringSpeed: 120, words: ['BITE', 'BLOT', 'BANG'],
   },
-  pen: { walk: [1.4, 2.6], range: 190, warn: 0.95, strike: 0.3, stuck: 1.7, w: 12 },
-  blot: { split: 3, scatter: 52, out: [3, 4], hide: [1.6, 2.8], rise: 0.5, pool: 30, seek: 110 },
-  draft: { windup: 0.45, delay: 1, off: 22, warn: 0.75, throwEvery: 2.2, throwFrom: 80, pageSpeed: 100, jitter: 0.2, dashTime: 0.17 },
+  pen: { walk: [1, 1.9], range: 190, warn: 0.95, strike: 0.3, stuck: 1.7, w: 12 },
+  blot: { split: 3, scatter: 52, out: [3, 4], hide: [1.2, 2.1], rise: 0.5, pool: 30, seek: 110 },
+  draft: { windup: 0.45, delay: 1, off: 22, warn: 0.75, throwEvery: 1.65, throwFrom: 80, pageSpeed: 100, jitter: 0.2, dashTime: 0.17 },
   ghost: {
     wake: 1.2, idle: [1.1, 0.9, 0.7], write: 0.45, hold: 0.35, open: 3, tired: 2.5, tiredEvery: 4,
     // hits needed to break a word, as a share of the books thrown while it is written (env.fireRate), drawn per word from [lo, hi] by phase

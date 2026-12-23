@@ -24,14 +24,14 @@ import { Rng, clamp, angleDiff, TAU } from './util.js';
 export const PLANTS = {
   hitShare: 0.8,               // share of the player's radius that must be inside an attack
   safe: 220, doorClear: 130,   // no ambush placed or creeping closer than this to the room's start / a door
-  snapdragon: { r: 15, reach: 110, width: 26, warn: 0.7, bite: 0.2, stuck: 1.6, recover: 0.6, closed: 0.35, guardNear: 40, guardFar: 95 },
-  puff: { r: 12, speed: 34, wobble: 1.1, warn: 0.4, spread: 0.45, cloudR: 55, cloud: 2.5, maxClouds: 4, sneeze: 2, immune: 2, scatter: 0.6 },
-  hog: { r: 15, walk: 55, roll: 280, trigger: 260, curl: 0.7, maxRoll: 2.4, maxBounces: 0, dizzy: 1.8, cooldown: 1.5, curled: 0.5, rolling: 0.35, knock: 320 },
-  mantis: { r: 14, reach: 80, width: 30, trigger: 72, creep: 28, lie: 1, unfold: 0.65, strike: 0.2, fold: 0.7, flat: 0.5, twitchEvery: 2.4, twitch: 0.45 },
+  snapdragon: { r: 15, reach: 190, width: 30, lead: 0.7, seeds: { n: 5, spread: 0.28, speed: 170 }, warn: 0.7, bite: 0.2, stuck: 1.2, recover: 0.45, closed: 0.35, guardNear: 40, guardFar: 95 },
+  puff: { r: 12, speed: 34, wobble: 1.1, warn: 0.6, ring: { n: 5, speed: 90 }, spread: 0.45, cloudR: 55, cloud: 2.5, maxClouds: 4, sneeze: 2, immune: 2, scatter: 0.6 },
+  hog: { r: 15, quills: { n: 8, speed: 150 }, walk: 55, roll: 280, trigger: 260, curl: 0.7, maxRoll: 2.4, maxBounces: 0, dizzy: 1.8, cooldown: 0.8, curled: 0.5, rolling: 0.35, knock: 320 },
+  mantis: { r: 14, reach: 230, width: 32, lead: 0.65, seeds: { n: 5, spread: 0.22, speed: 190 }, trigger: 210, creep: 70, lie: 0.7, unfold: 0.65, strike: 0.2, fold: 0.7, flat: 0.5, twitchEvery: 2.4, twitch: 0.45 },
   boss: {
     r: 34, lives: 3, react: 0.4, bloom: 1.2, idle: 1.4, rest: 1, wither: 1.2, regrow: 6, lastRegrow: 9,
     roots: 4, rootDist: 120, rootR: 14, rootHp: 0.04, weaken: 0.08,       // rootHp: share of base HP; weaken: next life's HP lost per cut root
-    lastBloom: 0.25,                                                      // HP share if the last roots are left in the ground
+    lastBloom: 0.25, hop: 180,                                              // px: how far it comes up from where it was                                                      // HP share if the last roots are left in the ground
     lash: { warn: 0.8, attack: 0.25, len: 240, width: 32 },
     seeds: { warn: 1, attack: 0.3, n: 5, r: 40, spread: 90 },
     thorns: { warn: 0.9, attack: 1.6, from: 40, to: 310, thick: 16, gap: 0.55 },
@@ -42,6 +42,13 @@ export const BOSS_ATTACKS = ['lash', 'seeds', 'thorns'];   // one per life, in t
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const toward = (a, b) => Math.atan2(b.y - a.y, b.x - a.x);
+/** The aim of an attack: where the player is going (`lead` seconds on), not where they stand. */
+const ahead = (a, p, lead) => Math.atan2(p.y + (p.vy || 0) * lead - a.y, p.x + (p.vx || 0) * lead - a.x);
+/** A small fan of pages thrown down the lane an attack has just shown. */
+const fanPages = (m, by, s) => ({ type: 'pages', by, list: Array.from({ length: s.n }, (_, i) => {
+  const a = m.angle + (i - (s.n - 1) / 2) * s.spread;
+  return { x: m.x, y: m.y, vx: Math.cos(a) * s.speed, vy: Math.sin(a) * s.speed };
+}) });
 
 /** Is the player inside a straight attack from (x, y) along `angle`? */
 export function inLine(x, y, angle, len, width, p, share = PLANTS.hitShare) {
@@ -104,7 +111,7 @@ export function stepSnapdragon(m, dt, env) {
   tick(m, dt);
   if (m.state === 'idle') {
     if (dist(m, p) <= m.reach) {
-      m.angle = toward(m, p);   // the aim locks here
+      m.angle = ahead(m, p, c.lead);   // the aim locks here
       enter(m, 'warn', c.warn, ev);
       ev.push({ type: 'warn', x: m.x, y: m.y, angle: m.angle, len: m.reach, width: m.width, time: c.warn });
     }
@@ -112,6 +119,7 @@ export function stepSnapdragon(m, dt, env) {
     if (m.state === 'warn') {
       enter(m, 'bite', c.bite, ev);
       if (inLine(m.x, m.y, m.angle, m.reach, m.width, p)) ev.push({ type: 'hit', target: 'player', by: 'snapdragon' });
+      ev.push(fanPages(m, 'snapdragon', c.seeds));
     } else if (m.state === 'bite') enter(m, 'stuck', c.stuck, ev);
     else if (m.state === 'stuck') enter(m, 'recover', c.recover, ev);
     else enter(m, 'idle', 0, ev);
@@ -160,6 +168,26 @@ export function stepPuff(m, dt, env) {
   }
   return ev;
 }
+
+/** The ring of seed pages a popping puff throws: five, slow, with room to stand between them. */
+export function seedPages(x, y, turn = 0) {
+  const c = PLANTS.puff.ring;
+  return { type: 'pages', by: 'puff', list: Array.from({ length: c.n }, (_, i) => {
+    const a = turn + (i * TAU) / c.n;
+    return { x, y, vx: Math.cos(a) * c.speed, vy: Math.sin(a) * c.speed };
+  }) };
+}
+/** A puff beaten by a book swells once more before it throws its seeds: {x, y, turn, t, dur}. Returns the pages events that are due. */
+export function stepSeedRings(rings, dt) {
+  const ev = [];
+  for (let i = rings.length - 1; i >= 0; i--) {
+    const r = rings[i];
+    if ((r.t += dt) < r.dur) continue;
+    rings.splice(i, 1); ev.push(seedPages(r.x, r.y, r.turn));
+  }
+  return ev;
+}
+export const newSeedRing = (x, y, turn = 0) => ({ x, y, turn, t: 0, dur: PLANTS.puff.warn });
 
 /** Add the cloud of a 'pop' event; the oldest goes once there are too many. */
 export function addCloud(clouds, pop) {
@@ -226,7 +254,7 @@ export function stepHog(m, dt, env) {
     case 'walk':
       m.cooldown = Math.max(0, m.cooldown - dt);
       if (!m.cooldown && dist(m, p) <= c.trigger) {
-        m.angle = toward(m, p);
+        m.angle = ahead(m, p, c.curl);   // where you are going to be when it rolls
         enter(m, 'curl', c.curl, ev);
         ev.push({ type: 'warn', x: m.x, y: m.y, angle: m.angle, len: c.trigger, width: m.r * 2, time: c.curl });
       } else walk(m, p, c.walk, dt, env);
@@ -238,7 +266,13 @@ export function stepHog(m, dt, env) {
       }
       break;
     case 'roll':
-      if (!rollMove(m, dt, env, ev) || done(m)) enter(m, 'dizzy', c.dizzy, ev);
+      if (!rollMove(m, dt, env, ev) || done(m)) {   // where it stops it shakes its quills loose: a ring with room between
+        enter(m, 'dizzy', c.dizzy, ev);
+        ev.push({ type: 'pages', by: 'hog', list: Array.from({ length: c.quills.n }, (_, i) => {
+          const a = m.angle + ((i + 0.5) * TAU) / c.quills.n;
+          return { x: m.x, y: m.y, vx: Math.cos(a) * c.quills.speed, vy: Math.sin(a) * c.quills.speed };
+        }) });
+      }
       break;
     case 'dizzy':
       if (done(m)) { enter(m, 'walk', 0, ev); m.cooldown = c.cooldown; }
@@ -274,7 +308,7 @@ export function stepMantis(m, dt, env) {
     const x = m.phase % c.twitchEvery;
     if (x < c.twitch) m.twitch = x / c.twitch;
     if (m.t >= c.lie && dist(m, p) <= c.trigger) {
-      m.angle = toward(m, p);
+      m.angle = ahead(m, p, c.lead);
       enter(m, 'unfold', c.unfold, ev);
       ev.push({ type: 'warn', x: m.x, y: m.y, angle: m.angle, len: m.reach, width: m.width, time: c.unfold });
     } else if (dist(m, p) > c.trigger) {   // it slides closer, as a page does in a draught, but never into the start or a doorway
@@ -286,6 +320,7 @@ export function stepMantis(m, dt, env) {
     if (m.state === 'unfold') {
       enter(m, 'strike', c.strike, ev);
       if (inLine(m.x, m.y, m.angle, m.reach, m.width, p)) ev.push({ type: 'hit', target: 'player', by: 'mantis' });
+      ev.push(fanPages(m, 'mantis', c.seeds));
     } else if (m.state === 'strike') enter(m, 'fold', c.fold, ev);
     else enter(m, 'flat', 0, ev);
   }
@@ -295,9 +330,9 @@ export function stepMantis(m, dt, env) {
 
 // ---- The Perennial: three blooms, roots between them ----
 
-/** env needs W, H, free. `hp` = one life's HP before any weakening. */
-export function newPerennial(seed, x, y, hp, env) {
-  const c = PLANTS.boss, rng = new Rng(seed), roots = [];
+/** The four roots round (x, y), each somewhere there is room for it. */
+function makeRoots(rng, x, y, hp, env) {
+  const c = PLANTS.boss, roots = [];
   for (let i = 0; i < c.roots; i++) {
     const base = (i / c.roots) * TAU + TAU / 8;
     let spot = null;
@@ -308,6 +343,12 @@ export function newPerennial(seed, x, y, hp, env) {
     }
     roots.push({ ...(spot || { x, y }), r: c.rootR, hp: hp * c.rootHp, maxHp: hp * c.rootHp, cut: false });
   }
+  return roots;
+}
+
+/** env needs W, H, free. `hp` = one life's HP before any weakening. */
+export function newPerennial(seed, x, y, hp, env) {
+  const c = PLANTS.boss, rng = new Rng(seed), roots = makeRoots(rng, x, y, hp, env);
   return { type: 'perennial', rng, x, y, r: c.r, baseHp: hp, hp, maxHp: hp, life: 1, thick: 0, attack: null, hazard: null, roots,
     last: false, hitDone: false, state: 'bloom', t: 0, k: 0, dur: c.bloom, damageMult: 1, dead: false };
 }
@@ -333,7 +374,7 @@ export function hurtPerennial(b, dmg) {
   return ev;
 }
 
-export function hurtRoot(b, i, dmg) {
+export function hurtRoot(b, i, dmg, env) {
   const ev = [], root = b.roots[i];
   if (b.state !== EXPOSED || !root || root.cut) return ev;
   root.hp -= dmg;
@@ -342,7 +383,7 @@ export function hurtRoot(b, i, dmg) {
   ev.push({ type: 'rootCut', i, x: root.x, y: root.y });
   if (b.roots.every((r) => r.cut)) {
     if (b.life >= PLANTS.boss.lives) finish(b, ev);
-    else bloom(b, ev);
+    else bloom(b, ev, env);
   }
   return ev;
 }
@@ -353,12 +394,27 @@ function finish(b, ev) {
   ev.push({ type: 'dead' });
 }
 
-/** Come back: the next life, weaker for every root cut. Roots grow back for the next time. */
-function bloom(b, ev) {
+/** A new place to come up: far enough from the old one and from the player, well inside the room. Stays put if there is none. */
+function newPlace(b, env) {
+  const c = PLANTS.boss;
+  for (let k = 0; k < 80; k++) {
+    const q = { x: env.W * b.rng.float(0.22, 0.78), y: env.H * b.rng.float(0.28, 0.72) };
+    if (dist(q, b) >= c.hop && (!env.player || dist(q, env.player) >= PLANTS.safe) && fits(env, q.x, q.y, c.r)) return q;
+  }
+  return null;
+}
+
+/** Come back: the next life, somewhere else, weaker for every root cut. Roots grow back for the next time. */
+function bloom(b, ev, env) {
   const c = PLANTS.boss, cut = b.roots.filter((r) => r.cut).length;
   b.life++; b.thick = b.life - 1;
   b.hp = b.maxHp = Math.round(b.baseHp * (1 - c.weaken * cut));
-  for (const r of b.roots) { r.cut = false; r.hp = r.maxHp; }
+  const to = env && newPlace(b, env);
+  if (to) {
+    ev.push({ type: 'moved', from: { x: b.x, y: b.y }, x: to.x, y: to.y });
+    b.x = to.x; b.y = to.y;
+    b.roots = makeRoots(b.rng, b.x, b.y, b.baseHp, env);
+  } else for (const r of b.roots) { r.cut = false; r.hp = r.maxHp; }
   enter(b, 'bloom', c.bloom, ev);
   ev.push({ type: 'bloom', life: b.life, maxHp: b.maxHp });
 }
@@ -423,7 +479,7 @@ export function stepPerennial(b, dt, env) {
         break;
       }
       case 'regrow':
-        if (b.life < c.lives) bloom(b, ev);
+        if (b.life < c.lives) bloom(b, ev, env);
         else if (b.last) finish(b, ev);   // it has had its one more go
         else {   // roots left in the ground: one small last bloom (cut roots stay cut)
           b.last = true;

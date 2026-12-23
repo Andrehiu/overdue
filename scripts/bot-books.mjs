@@ -221,6 +221,8 @@ export function playConservatory(o, mv, mem, { loud = false, human = false, care
     else if (w.type === 'hog' && (w.state === 'curl' || w.state === 'roll')) { if (w.state === 'roll' || w.t >= 0.3 + lag) tells.push([lane(PLANTS.hog.trigger + 60, w.r * 2 + 6), 0.7]); }
     else if (w.type === 'puff' && w.state === 'warn') { if (w.t >= 0.25 + lag) tells.push([(x, y, r) => Math.hypot(x - w.x, y - w.y) <= w.cloudR + r, w.dur - w.t + PLANTS.puff.spread]); }
   }
+  const sn = o.vineRoom?.vines.snare;   // the cell a vine is about to close
+  if (sn && sn.t >= 0.3 + lag) tells.push([(x, y, r) => Math.hypot(x - Math.max(sn.x - 15, Math.min(sn.x + 15, x)), y - Math.max(sn.y - 15, Math.min(sn.y + 15, y))) < r, sn.dur - sn.t]);
   const b = g.boss?.pn, h = b?.hazard;
   if (h && (b.state === 'attack' || (b.state === 'warn' && b.t >= PLANTS.boss.react + lag))) {
     if (b.attack === 'lash') tells.push([(x, y, r) => inLine(h.x, h.y, h.angle, h.len, h.width + 8, { x, y, r }, 1), 0.6]);
