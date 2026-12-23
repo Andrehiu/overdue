@@ -137,6 +137,8 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/western-enemies.js` | 218 | The Western (book 4): four monsters and the boss's three attacks. Pure rules (no DOM), unit-tested in test/western-enemies.test.js. |
 | `src/art/clockwork.js` | 718 | The Clockwork Archive (book 6) art: The Grandfather, Tick, Card Shark, Qwerty Crab, Cuckoo, the turning gears, theme, cover, spine, chapters. |
 | `src/art/conservatory.js` | 844 | The Overgrown Conservatory (book 5) art: The Perennial, Snapdragon, Pollen Puff, Hedge Hog, Mantiscript, the vines, theme, cover, spine, chapters. |
+| `src/art/dark-monsters.js` | 57 | Monsters in the dark, options B and C (not wired in: the owner picks). Drawing only. The lights themselves are not touched. |
+| `src/art/finale.js` | 91 | The end of the whole game: one full-screen picture after The Ghostwriter falls, before the stats (not wired in yet). Drawing and layout only. |
 | `src/art/horror.js` | 735 | The Horror (book 3) art: The Quiet One, Squeaker, Long Arm, Whisperer, Mort Script, footprints, lamp flicker, theme, cover, spine, chapters. |
 | `src/art/librarians-2.js` | 406 | The next two librarians (art-librarians-2): the Archivist (with traps) and the Deputy (with the small duel), and their rescue poses. |
 | `src/art/librarians.js` | 525 | Two new librarians (art-librarians-1): the Cat and the Janitor, their rescue poses, and the "Who works tonight?" screen. |
@@ -148,6 +150,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/art/night-editor.js` | 338 | The Night Editor (art for v2.0.0): the boss of The Night Shift, a huge owl editor who sleeps at the desk. Drawing only, no game rules. |
 | `src/art/shelf.js` | 639 | The bookshelf (art for v2.0.0): the story menu, the open book, torn pages and the "Overdue 2.0" notice. Drawing and layout only, no game rules. |
 | `src/art/sunken.js` | 769 | The Sunken Stacks (book 2) art: Old Inkmaw, the tide and its gauge, and the coin, eel and boat in the toon look. |
+| `src/art/title.js` | 288 | Title screen art, options A, B and C (not wired in: the owner picks one). Drawing and layout only, no game rules. |
 | `src/art/unwritten.js` | 858 | The Unwritten (book 7, the last) art: The Ghostwriter, Typos, Red Pen, Blot, First Draft, the floor that draws itself, theme, cover, spine, chapters. |
 | `src/art/western.js` | 895 | The Western (book 4) art: The Fastest Pen, the Gunslinger, Tumblepage, Rattlespine, Dust Jacket, Paper Vulture, the bell, the duel, theme, cover, spine, chapters. |
 | `test/act2.test.js` | 130 | Act II foundation (v1.16.0): water layouts, themes, wings 11-12, tester-safe progress. Pure rules, no DOM. |
@@ -159,6 +162,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/art-looks-2.test.js` | 105 | Build looks 2 (src/art/looks-2.js, called through looks.js): the other nine perks on a stub canvas, for every level and librarian (no DOM). |
 | `test/art-looks.test.js` | 109 | Build looks (src/art/looks.js): which build leads, and every draw function at every level on a stub canvas (no DOM). |
 | `test/art-sunken.test.js` | 116 | The Sunken Stacks art (src/art/sunken.js): every draw function runs for every state on a stub canvas, colours keep to their side, and the per-frame cost stays small. |
+| `test/art-title.test.js` | 38 | Title options, monsters in the dark and the ending (src/art/title.js, dark-monsters.js, finale.js): everything draws on a stub canvas, on every screen, cheaply. |
 | `test/art-unwritten.test.js` | 162 | The Unwritten art (src/art/unwritten.js): every draw function runs for every state on a stub canvas, the floor repaints only what changed, colours keep to their side, and the per-frame cost stays small. |
 | `test/art-western.test.js` | 146 | The Western art (src/art/western.js): every draw function runs for every state on a stub canvas, colours keep to the enemy hues, and the per-frame cost stays small. |
 | `test/autoaim.test.js` | 46 |  |
@@ -701,6 +705,14 @@ WESTERN_TYPES:14 · WESTERN_DEF:16 · set:23 · tick:25 · progress:26 · unit:2
 - **Vines: they grow along floor cells in four steps, and close them** (599–758): VINE_STEPS:602 · VINE:604 · rnd:609 · makeVines:610 · stepAt:611 · solidAt:612 · knot:614 · cutLink:616 · strandsOf:621 · massPath:635 · vLeaf:644 · line:645 · paintVines:646 · sideThorns:660 · thornAt:661 · paintEdges:663 · scaleOf:672 · makeTiles:674 · patches:683 · bake:692 · copy:709 · popLeaf:714 · drawVines:716 · closeSpr:725 · closeSide:730 · isClosing:731 · cutHalf:732 · slash:733 · pushSpr:734 · drawVinesTell:736 · potSpr:749 · waveSpr:750 · drawVineNoise:752
 - **The place: theme, floor and shelf dressing, cover, spine, chapter pictures** (759–844): CONSERVATORY_THEME:763 · CONSERVATORY_WING:771 · paintFloor:773 · paintShelf:779 · CHAPTERS:784 · STILL:785 · figure:786 · moonGlow:787 · title:788 · bough:790 · wavy:791 · glass:793 · bars:794 · tiles:795 · bookcase:796 · tinyCourier:798 · hedge:802 · SCENES:803 · picture:825 · drawChapter:826 · drawCover:827 · drawSpine:836 · CONSERVATORY_ART:843
 
+## src/art/dark-monsters.js
+
+clamp01:14 · rimOf:16 · glint:24 · fall:31 · darkAt:32 · pass:40 · drawInDark:50
+
+## src/art/finale.js
+
+tapCounts:18 · freeFinale:21 · at:22 · glow:23 · txt:24 · layoutFinale:26 · napBunny:33 · zed:38 · lastPage:40 · mug:46 · paint:50 · drawFinale:82
+
 ## src/art/horror.js
 
 - **The Quiet One: a former librarian in your old uniform, faded. No mouth. Sleeves too short for the arms.** (113–114): 
@@ -752,6 +764,10 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 - **Old Inkmaw: a giant old eel of ink and drowned books** (100–443): plate:105 · body:115 · bez:128 · NECK:131 · atWater:133 · neck:134 · coil:135 · fan:137 · tailUp:143 · tailFlat:149 · EYES:152 · FACE:154 · nib:155 · rag:158 · eyeBall:161 · eyes:168 · brows:169 · HEADBOX:170 · head:171 · glow:200 · collar:203 · splash:209 · steam:213 · star:217 · blot:219 · blotRim:225 · IP:229 · pose:240 · coilsOf:254 · tailOf:258 · headFrame:259 · pupils:260 · lungeLag:266 · cut:268 · trail:270 · taper:277 · lurkBook:281 · drawUnder:282 · underTell:290 · reach:301 · stuckBody:312 · stuckLift:314 · wreck:315 · drawDown:320 · drawInkmaw:328 · spare:377 · fanPath:379 · fillShape:382 · chev:386 · bang:387 · roarArcs:388 · drawInkmawTell:389 · overDark:395 · drop:430 · drawInkPool:431 · drawInkPoolTell:437 · drawInkGlob:438
 - **The tide: three depths of water with a clear edge, foam at the shelves, rising and falling signs, and a gauge** (444–669): outlines:449 · trace:480 · makeTide:482 · loopsOf:483 · sheet:486 · wetAt:487 · rnd:489 · dryShelves:491 · drawEdge:492 · layersOf:494 · marksOf:535 · levelOf:546 · nextLevel:547 · bakeList:554 · boxOf:561 · plain:567 · baked:571 · copy:583 · freeBaked:588 · drawTide:591 · arrow:612 · drawTideTell:619 · wade:642 · drawWade:648 · tube:654 · tubeGlass:658 · waveUp:659 · drawTideGauge:660
 - **Coin, eel, boat: today's three, in the toon look, at today's size** (670–769): crown:673 · dressed:675 · stand:679 · bigK:680 · dotEye:682 · coinSpr:684 · coinTurn:691 · drawCoin:692 · drawCoinTell:697 · eelSpr:704 · eelFin:717 · eelLurk:718 · EEL_PH:719 · eelPart:720 · ringsE:721 · turnTo:723 · drawEel:724 · drawEelTell:736 · boatSpr:747 · boatFull:758 · boatPose:759 · drawBoat:760 · drawBoatTell:764
+
+## src/art/title.js
+
+TITLES:21 · cache:24 · pic:26 · blit:37 · titleStats:38 · freeTitle:39 · limb:42 · at:43 · pool:44 · sky:45 · eyes:46 · book:48 · flyer:53 · page:57 · rack:58 · LET:69 · WORD:78 · logoFit:81 · paintLogo:82 · drawLogo:93 · heroCourier:97 · heroBunny:114 · heroNotice:122 · heroGolem:129 · heroWorm:136 · zones:143 · hush:145 · backA:148 · drawA:170 · HOME:187 · boxB:189 · backB:190 · homeB:197 · extrasB:204 · frontB:208 · still:217 · PEEK:219 · drawB:227 · backC:239 · beastC:249 · boatman:257 · drawC:263 · drawTitle:272
 
 ## src/art/unwritten.js
 
@@ -882,6 +898,14 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 - 98: enemies keep to the enemy hues, and the water and gauge never use them
 - 103: bodies, pages and coins stand out from the dry floor by the game\
 - 112: far from any light the eyes, his head, the warnings and the water edge still read
+
+## test/art-title.test.js
+
+- 11: titles: every option on every screen, and a warm frame builds nothing
+- 17: the logo keeps its shape and fits the room it is given
+- 21: dark: 0 in the light, 1 far from every lamp, never outside that
+- 25: the rim and the glint: only outside the light, never on an elite, one or two small pictures each
+- 34: the ending: every librarian on every screen, one picture a frame, taps count after a second
 
 ## test/art-unwritten.test.js
 
