@@ -122,7 +122,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/pictures.js` | 40 | The ending after the last boss, over the whole screen. What it looks like is src/art/finale.js (drawing only); this file mounts it, |
 | `src/props.js` | 61 | Floor props (v1.26.0): a few dark, desaturated book piles, carts and chairs baked into the cached background. |
 | `src/quiet-one.js` | 342 | The Quiet One (book 3, The Horror): a former librarian with no mouth who hunts by sound and can't be killed. |
-| `src/render.js` | 1167 | Rendering: the background, lighting, every draw* function, the HUD and touch controls. Reads state.js; changes nothing in the game. |
+| `src/render.js` | 1189 | Rendering: the background, lighting, every draw* function, the HUD and touch controls. Reads state.js; changes nothing in the game. |
 | `src/room-events.js` | 106 | Room events (v1.29.0): Late return (a thief runs off with a book) and Book drop (grab golden books). Rules in src/events.js. |
 | `src/runlog.js` | 108 | Run log (v1.14.0): one compact record per finished run, kept on this phone, plus the "Share stats" code. |
 | `src/screens.js` | 505 | DOM screens: menus, settings, Renovations shop, story menus, backup codes, leaderboard, game over. |
@@ -674,11 +674,11 @@ QUIET:15 · SOUND:47 · QUIET_STATES:50 · MOVING:51 · noiseTier:53 · BODY:56 
 
 ## src/render.js
 
-- **Background and lighting** (43–394): buildBackground:48 · drawRug:150 · drawSconce:161 · drawBracket:180 · drawFlagstones:196 · drawMast:214 · drawDeck:226 · drawHullRail:243 · drawWater:257 · waterTile:269 · drawWaterLive:270 · lampPositions:309 · lampList:316 · resetLights:318 · lightSprite:329 · glowCache:335 · glowSprite:336 · renderLights:346
-- **The frame: render() draws one frame, then the things it draws** (395–396): 
-- **The floor is baked at 2x (bg). Rescaling it to the screen every frame costs more than copying it, so a copy at the canvas's own** (397–847): fittedBg:402 · render:413 · drawThrownBook:501 · drawCat:531 · drawBook:546 · drawDashTrail:555 · drawMotes:568 · drawPlayer:583 · rim:608 · artEnv:614 · drawEnemy:615 · drawBossFrame:623 · flicker:641 · titleLamp:642 · darkLight:650 · drawOnto:652 · darkEdges:653 · drawTells:660 · drawBoss:669 · TETHER_DASH:703 · drawTether:705 · drawPuddle:717 · drawStamp:724 · drawTelegraph:733 · drawEvent:742 · drawPickup:776 · hazardSprite:790 · drawHazards:798 · drawRing:816 · drawParticles:823 · drawParticleList:827 · drawCoin:841
-- **HUD, touch controls and text** (848–1094): FONT:851 · txt:852 · safeLeftHud:861 · heartScale:872 · bossStripX0:875 · drawHUD:877 · noiseMeterShown:965 · drawNoise:968 · drawSurviveTimer:981 · drawGuidePrompt:998 · cooldown:1011 · btnCache:1027 · setTouchButton:1028 · buttonSpots:1042 · fadeButtons:1050 · drawCrosshair:1060 · drawStick:1069 · aimStickShown:1077 · drawAimStick:1082
-- **Status marks and hit feedback (their state lives in state.js; main.js updates it)** (1095–1167): statusSprites:1098 · statusSprite:1100 · drawStatus:1119 · drawZaps:1140 · drawHitFx:1152
+- **Background and lighting** (43–416): buildBackground:48 · drawRug:150 · drawSconce:161 · drawBracket:180 · drawFlagstones:196 · drawMast:214 · drawDeck:226 · drawHullRail:243 · drawWater:257 · waterTile:269 · drawWaterLive:270 · lampPositions:309 · lampList:316 · resetLights:318 · lightSprite:329 · glowCache:335 · glowSprite:336 · PAGE_GLOW:347 · stamped:348 · stampGlow:351 · renderLights:366
+- **The frame: render() draws one frame, then the things it draws** (417–418): 
+- **The floor is baked at 2x (bg). Rescaling it to the screen every frame costs more than copying it, so a copy at the canvas's own** (419–869): fittedBg:424 · render:435 · drawThrownBook:523 · drawCat:553 · drawBook:568 · drawDashTrail:577 · drawMotes:590 · drawPlayer:605 · rim:630 · artEnv:636 · drawEnemy:637 · drawBossFrame:645 · flicker:663 · titleLamp:664 · darkLight:672 · drawOnto:674 · darkEdges:675 · drawTells:682 · drawBoss:691 · TETHER_DASH:725 · drawTether:727 · drawPuddle:739 · drawStamp:746 · drawTelegraph:755 · drawEvent:764 · drawPickup:798 · hazardSprite:812 · drawHazards:820 · drawRing:838 · drawParticles:845 · drawParticleList:849 · drawCoin:863
+- **HUD, touch controls and text** (870–1116): FONT:873 · txt:874 · safeLeftHud:883 · heartScale:894 · bossStripX0:897 · drawHUD:899 · noiseMeterShown:987 · drawNoise:990 · drawSurviveTimer:1003 · drawGuidePrompt:1020 · cooldown:1033 · btnCache:1049 · setTouchButton:1050 · buttonSpots:1064 · fadeButtons:1072 · drawCrosshair:1082 · drawStick:1091 · aimStickShown:1099 · drawAimStick:1104
+- **Status marks and hit feedback (their state lives in state.js; main.js updates it)** (1117–1189): statusSprites:1120 · statusSprite:1122 · drawStatus:1141 · drawZaps:1162 · drawHitFx:1174
 
 ## src/room-events.js
 

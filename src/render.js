@@ -342,6 +342,26 @@ function glowSprite(color) {
   glowCache.set(color, c); return c;
 }
 
+// The lamp glows and the pages' red glows are most of the additive glows and never change size, so each is drawn once at the screen's own
+// scale (at quarter-pixel offsets) and then copied pixel for pixel: the same picture within a few levels, without scaling a sprite every frame.
+const PAGE_GLOW = [[18, 'rgba(255,80,80,1)', 0.6]];
+const stamped = new Map();
+let stampedAt = 0;
+/** `rings`: [[radius, color, alpha], ...] around (x, y), biggest first, added up. Call with 'lighter' and no transform; `m` is the frame's. */
+function stampGlow(m, x, y, key, rings) {
+  const s = m.a, R = rings[0][0], px = Math.round((m.e + (x - R) * s) * 4), py = Math.round((m.f + (y - R) * s) * 4), ix = Math.floor(px / 4), iy = Math.floor(py / 4), fx = px - ix * 4, fy = py - iy * 4;
+  if (stampedAt !== s) { stamped.clear(); stampedAt = s; }
+  const k = `${key}|${fx}|${fy}`;
+  let c = stamped.get(k);
+  if (!c) {
+    c = document.createElement('canvas'); c.width = c.height = Math.ceil(R * 2 * s) + 1;
+    const g = c.getContext('2d'); g.globalCompositeOperation = 'lighter';
+    for (const [r, color, a] of rings) { g.globalAlpha = a; g.drawImage(glowSprite(color), fx / 4 + (R - r) * s, fy / 4 + (R - r) * s, r * 2 * s, r * 2 * s); }
+    stamped.set(k, c);
+  }
+  ctx.drawImage(c, ix, iy);
+}
+
 let poolBase = null, poolCtx = null, poolAt = -1;
 function renderLights() {
   const darkness = game.state === 'title' ? 0.55 : game.boss && game.boss.phase === 3 ? 0.86 + Math.sin(game.time * 23) * 0.04 : 0.8;
@@ -382,10 +402,12 @@ function renderLights() {
   ctx.globalCompositeOperation = 'lighter';
   const G = (x, y, r, c, a) => { ctx.globalAlpha = a; ctx.drawImage(glowSprite(c), x - r, y - r, r * 2, r * 2); };
   const lampGlow = themeFor(game.mode === 'story' ? wingDef() : null, game.mode === 'story' ? chapterFor(game.wingN).theme : undefined).lamp.glow;
-  for (const [x, y] of LAMPS) { G(x, y, 90, lampGlow, 0.5); G(x, y, 42, lampGlow, 0.22); }   // v1.25.0: the pool is a little warmer at its centre
+  const at = ctx.getTransform(), lampRings = [[90, lampGlow, 0.5], [42, lampGlow, 0.22]];   // v1.25.0: the pool is a little warmer at its centre
+  const stamps1 = (list) => { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; list(); ctx.setTransform(at); };
+  stamps1(() => { for (const [x, y] of LAMPS) stampGlow(at, x, y, lampGlow, lampRings); });
   const bookGlow = books.length > 24 ? 0.25 : 0.45;
   for (let i = 0; i < books.length && i < 24; i++) G(books[i].x, books[i].y, 22, books[i].color, bookGlow);
-  for (const h of hazards) G(h.x, h.y, 18, 'rgba(255,80,80,1)', 0.6);
+  if (hazards.length) stamps1(() => { for (const h of hazards) stampGlow(at, h.x, h.y, 'page', PAGE_GLOW); });
   for (const f of flashes) if (f.color) G(f.x, f.y, f.r * 0.6, f.color, 0.4 * (f.life / f.max));
   if (game.boss) G(game.boss.x, game.boss.y, 120, game.boss.glow || 'rgba(120,70,255,1)', 0.35);
   ctx.globalAlpha = 1;
