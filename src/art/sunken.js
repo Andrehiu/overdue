@@ -589,7 +589,7 @@ export function freeBaked(tide, keep = []) {
   for (const [key, q] of Object.entries(tide.baked || {})) if (!keep.includes(q.l)) { q.canvas.width = q.canvas.height = 0; delete tide.baked[key]; }
 }
 export function drawTide(ctx, tide, s, env) {
-  const l = levelOf(s), to = nextLevel(s), k = to === l ? 0 : clamp01(s.k || 0), t = env.motion ? env.time : 0, at = plain(ctx), may = { left: 1 };
+  const l = levelOf(s), to = nextLevel(s), k = to === l ? 0 : clamp01(s.k || 0), t = env.motion ? env.time : 0, at = plain(ctx), may = { left: env.motion ? 1 : Infinity };   // motion off: every sheet at once, or a later frame would differ from the first
   if (at) freeBaked(tide, [l, to]);
   const one = (n, al) => {
     if (!n) return; const w = Math.sin(t * [0, 2.6, 1.8, 1.2][n]), still = !env.motion;
@@ -617,7 +617,7 @@ const arrow = (up) => spr(`td|arrow|${up}`, 19, (g) => {   // rising: a double a
 /** How strongly the edge and the glints on the water are drawn over the dark. */
 export const EDGE_LIFT = 0.65, GLINT = 0.14;
 export function drawTideTell(ctx, tide, s, env) {
-  const l = levelOf(s), dir = Math.sign(s.dir || 0), to = nextLevel(s), k = to === l ? 0 : clamp01(s.k || 0), m = env.motion, at = plain(ctx), may = { left: 1 };
+  const l = levelOf(s), dir = Math.sign(s.dir || 0), to = nextLevel(s), k = to === l ? 0 : clamp01(s.k || 0), m = env.motion, at = plain(ctx), may = { left: env.motion ? 1 : Infinity };   // motion off: every sheet at once, or a later frame would differ from the first
   /** One sheet: the baked one if it is there, else its layer scaled as before. */
   const sheetAt = (n, kind, layer, alpha) => {
     const q = at && baked(tide, n, kind, at.s, may);
