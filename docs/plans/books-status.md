@@ -1,4 +1,4 @@
-# Books status (updated 24 Dec 2026, 03:22 SGT)
+# Books status (updated 24 Dec 2026, 03:30 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 15, session_014kswNkh3ZM3C7uX4ZMpAjB (depth 2 of 8), branch `claude/affectionate-lovelace-3a52mz`. Took over from planning 14 (session_014kswNkPim7gw48MMmaDYwY, stopped).
@@ -12,10 +12,11 @@
 |---|---|---|---|
 | session_014kswNjfncx6q9RftK3kow8 | Weak perk families against bosses, rework: 9e7bb4c NOT merged (mixed builds killed Inkmaw in 21 s, Multi-shot needs 46); bonus per own source, capped | `claude/books-mix-b` | 04:15 |
 | session_014kswNhE9i4Xd7ecyfX3ZbL | Final balance round on 3543b24: 35 chapters x 48 | `claude/books-fixes` (docs only) | 04:45 |
-| session_014kswNkNRNfAQ1ikeCisWQo | Boss line and tips in one panel, first-win screen, How to play | `claude/menus-style` | 03:30 |
 
 **Merged 03:00:** mix A 7bd1fe9: fines banked per room and on hide/close (launch blocker closed), no cursed Mystery Shelf in chapter 1 until cleared, first duel harmless. The session is free.
 **Merged 03:15:** clarity c4873c9 (as 3543b24): light rim round all five librarians, own books 40% over a boss, title and noise meter 35% while a boss is under them. Its full QA: 2,014 passed, 0 failed. Session free. Combo card line cut off on five cards: with the menus session.
+
+**03:30:** menus 3b4d0c1 merged locally on 3543b24 (922d95d), full QA running here; push when green. Boss line in a paper panel, tips at the bottom edge, no cards over end screens, Book rules page. Session free.
 
 ## Next
 1. Judge the balance table (menus work does not change it; the perk-family fix proves its own effect).
