@@ -401,5 +401,5 @@ function portraitDeputy(g) {
   toon(g, (q) => { q.moveTo(-15, -17); q.quadraticCurveTo(-18, -44, -8, -44); q.quadraticCurveTo(0, -37, 8, -44); q.quadraticCurveTo(18, -44, 15, -17); q.closePath(); }, C.hat, { cx: 0, cy: -30, rx: 16, ry: 14 }); g.fillStyle = C.band; g.fillRect(-14.8, -25.5, 29.6, 5.6);
   toon(g, (q) => { q.moveTo(-35, -33); q.quadraticCurveTo(-24, -20, 0, -21); q.quadraticCurveTo(24, -20, 35, -33); q.quadraticCurveTo(31, -11, 0, -13.4); q.quadraticCurveTo(-31, -11, -35, -33); q.closePath(); }, C.hat, { cx: 0, cy: -19, rx: 35, ry: 10 });
 }
-First.registerWho('archivist', { name: 'The Archivist', short: 'Archivist', hearts: 4, line: 'Lays traps. SHHH! sets them all off.', book: 'horror', portrait: portraitArchivist });
+First.registerWho('archivist', { name: 'The Archivist', short: 'Archivist', hearts: 5, line: 'Lays traps. SHHH! sets them all off.', book: 'horror', portrait: portraitArchivist });
 First.registerWho('deputy', { name: 'The Deputy', short: 'Deputy', hearts: 5, line: 'Calls one enemy to a duel, in any book.', book: 'western', portrait: portraitDeputy });
