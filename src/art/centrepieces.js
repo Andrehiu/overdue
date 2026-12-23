@@ -68,35 +68,37 @@ export const DRAW = {
     ell(g, 17, -3, 2.4, 2.4, '#0a1a20'); for (let i = 0; i < 3; i++) ring(g, 6 - i * 9, 0, 7, 1.3, 'rgba(10,26,32,0.6)', -1, 1);
   },
   // ---- 3 The Horror
-  ring(g, r) {   // a chalk ring somebody rubbed at, seven candles burnt down to the wax
-    const CH = 'rgba(214,208,236,';
-    for (const [rad, w, al] of [[72, 2.4, 0.42], [64, 1.4, 0.3]]) for (let a = 0; a < TAU; a += 0.2) if (!r.chance(0.16)) ring(g, r.float(-0.7, 0.7), r.float(-0.7, 0.7), rad, w * r.float(0.7, 1.2), `${CH}${al * r.float(0.6, 1)})`, a, a + 0.19);
-    const at = (i) => polar((i / 7) * TAU - TAU / 4, 64);
-    g.lineCap = 'round'; for (let i = 0; i < 7; i++) line(g, [at(i), at(i + 3)], 1.5, `${CH}0.23)`);
-    ell(g, 26, 22, 26, 13, 'rgba(120,110,160,0.12)', 0.6);   // the smear
+  ring(g, r) {   // a chalk ring somebody rubbed at, seven candles burnt down to stubs of old yellow wax
+    const CH = 'rgba(198,190,226,';
+    ell(g, 0, 0, 82, 82, 'rgba(8,5,16,0.42)');   // scorched floor, so the chalk stands out
+    for (const [rad, w, al] of [[73, 3.6, 0.5], [63, 2, 0.4]]) for (let a = 0; a < TAU; a += 0.2) if (!r.chance(0.13)) ring(g, r.float(-0.7, 0.7), r.float(-0.7, 0.7), rad, w * r.float(0.75, 1.15), `${CH}${al * r.float(0.7, 1)})`, a, a + 0.19);
+    const at = (i) => polar((i / 7) * TAU - TAU / 4, 63);
+    g.lineCap = 'round'; for (let i = 0; i < 7; i++) line(g, [at(i), at(i + 3)], 2.2, `${CH}0.36)`);
+    ell(g, 26, 22, 26, 13, 'rgba(120,110,160,0.2)', 0.6);   // the smear
     for (let i = 0; i < 7; i++) {
-      const [x, y] = polar((i / 7) * TAU - TAU / 4, 72);
-      ell(g, x, y, 11, 11, 'rgba(0,0,0,0.24)'); blob(g, 7, (_, a) => [x + Math.cos(a) * r.float(5, 9), y + Math.sin(a) * r.float(4, 7)]); g.fillStyle = '#6d6782'; g.fill();
-      ell(g, x, y, 3.4, 2.8, '#4c475f'); line(g, [[x, y], [x + 1.5, y - 3]], 1.4, '#14101d');
+      const [x, y] = polar((i / 7) * TAU - TAU / 4, 73);
+      ell(g, x, y, 13, 12, 'rgba(8,5,16,0.6)'); blob(g, 7, (_, a) => [x + Math.cos(a) * r.float(8, 12), y + Math.sin(a) * r.float(6, 10)]); g.fillStyle = '#76693c'; g.fill();
+      ell(g, x, y, 5, 4.4, '#93844c'); ell(g, x, y, 2.6, 2.2, '#4a4128'); line(g, [[x, y], [x + 1.5, y - 3.4]], 1.8, '#0e0a18');
     }
   },
   boards(g, r) {   // boards nailed over something, and scratches from below
-    ell(g, 0, 0, 92, 60, 'rgba(0,0,0,0.3)');
+    ell(g, 0, 0, 104, 72, 'rgba(6,4,12,0.55)');
     for (let i = 0; i < 6; i++) {
-      const y = -58 + i * 20, tilt = r.float(-0.05, 0.05), w = r.float(78, 98);
-      g.save(); g.translate(0, y + 8); g.rotate(tilt); rect(g, -w, -8, w * 2, 16, i % 2 ? '#28243a' : '#2f2a42', 1); box(g, -w, -8, w * 2, 16, 1.2, 'rgba(0,0,0,0.5)', 1);
-      line(g, [[-w + 8, -2], [w - 14, -1]], 1, 'rgba(0,0,0,0.3)'); for (const x of [-w + 7, w - 7]) ell(g, x, r.float(-3, 3), 2, 2, '#0e0a18');
+      const y = -60 + i * 21, tilt = r.float(-0.05, 0.05), w = r.float(80, 100);
+      g.save(); g.translate(0, y + 8); g.rotate(tilt); rect(g, -w, -8, w * 2, 16, i % 2 ? '#50486a' : '#5a5276', 1); box(g, -w, -8, w * 2, 16, 1.6, 'rgba(6,4,12,0.75)', 1);
+      line(g, [[-w + 8, -2], [w - 14, -1]], 1.2, 'rgba(6,4,12,0.4)'); line(g, [[-w + 20, 3], [w - 40, 4]], 1, 'rgba(6,4,12,0.3)'); for (const x of [-w + 7, w - 7]) ell(g, x, r.float(-3, 3), 2.6, 2.6, '#0e0a18');
       g.restore();
     }
     g.lineCap = 'round';
-    for (const [x, y, a] of [[-46, -20, 0.5], [30, 14, -0.4], [2, -42, 0.2]]) for (let k = 0; k < 4; k++) { const u = x + k * 7, l = 30 - Math.abs(k - 1.5) * 6; line(g, [[u, y], [u + Math.sin(a) * l * 0.5 + 1, y + l * 0.5], [u + Math.sin(a) * l, y + l]], 2.2, 'rgba(8,5,14,0.8)'); line(g, [[u + 1.8, y], [u + 1.8 + Math.sin(a) * l, y + l]], 0.8, 'rgba(190,180,225,0.2)'); }
+    for (const [x, y, a] of [[-52, -24, 0.5], [30, 12, -0.4], [0, -48, 0.2]]) for (let k = 0; k < 4; k++) { const u = x + k * 9, l = 40 - Math.abs(k - 1.5) * 7; line(g, [[u, y], [u + Math.sin(a) * l * 0.5 + 1, y + l * 0.5], [u + Math.sin(a) * l, y + l]], 3.6, '#0a0712'); line(g, [[u + 2.4, y + 2], [u + 2.4 + Math.sin(a) * l, y + l]], 1.2, 'rgba(198,190,226,0.4)'); }
   },
-  chair(g, r) {   // one chair stood here a long time, and was dragged away
-    ell(g, -44, -8, 40, 34, 'rgba(0,0,0,0.26)'); rect(g, -66, -30, 44, 44, 'rgba(176,166,214,0.11)', 3);
-    for (const [x, y] of [[-62, -26], [-26, -26], [-62, 10], [-26, 10]]) ell(g, x, y, 5, 5, 'rgba(6,4,12,0.72)');
+  chair(g, r) {   // one chair stood here a long time, and was dragged away; somebody counted the nights in chalk
+    ell(g, -44, -14, 50, 42, 'rgba(8,5,16,0.5)'); rect(g, -70, -40, 52, 52, '#514a6c', 3); box(g, -70, -40, 52, 52, 1.6, 'rgba(6,4,12,0.6)', 3);
+    for (const [x, y] of [[-64, -34], [-24, -34], [-64, 6], [-24, 6]]) { ell(g, x, y, 7, 7, '#0a0712'); ring(g, x, y, 7, 1.2, 'rgba(198,190,226,0.3)'); }
     g.lineCap = 'round';
-    for (const o of [0, 36]) { g.strokeStyle = 'rgba(6,4,12,0.55)'; g.lineWidth = 3; g.beginPath(); g.moveTo(-26, -26 + o); g.bezierCurveTo(20, -34 + o, 40, 2 + o, 104, -4 + o); g.stroke(); g.strokeStyle = 'rgba(190,180,225,0.13)'; g.lineWidth = 1; g.stroke(); }
-    for (let k = 0; k < 4; k++) for (let i = 0; i < 5; i++) { const x = -98 + k * 32 + i * 5, y = 50; if (k === 3 && i > 2) break; if (i === 4) line(g, [[x - 23, y + 14], [x - 2, y + 2]], 1.6, 'rgba(206,200,230,0.32)'); else line(g, [[x, y], [x + r.float(-1, 1), y + 16]], 1.6, 'rgba(206,200,230,0.32)'); }   // somebody counted
+    for (const o of [0, 40]) { g.beginPath(); g.moveTo(-24, -34 + o); g.bezierCurveTo(20, -42 + o, 44, -4 + o, 110, -12 + o); g.strokeStyle = '#0a0712'; g.lineWidth = 6; g.stroke(); g.strokeStyle = 'rgba(150,140,186,0.5)'; g.lineWidth = 1.8; g.stroke(); }
+    const CH = 'rgba(198,190,226,0.46)';
+    for (let k = 0; k < 4; k++) for (let i = 0; i < 5; i++) { const x = -92 + k * 46 + i * 7, y = 48; if (k === 3 && i > 2) break; if (i === 4) line(g, [[x - 32, y + 22], [x - 2, y + 3]], 2.6, CH); else line(g, [[x, y], [x + r.float(-1.4, 1.4), y + 25]], 2.6, CH); }
   },
   // ---- 4 The Western
   cowhide(g, r) {
@@ -107,20 +109,21 @@ export const DRAW = {
     line(g, [[-104, 0], [96, -3]], 2, 'rgba(20,18,12,0.3)');
     g.restore();
   },
-  wheels(g, r) {   // a wagon wheel lay here; its ruts leave on both sides
+  wheels(g, r) {   // an old wagon wheel let into the floor; ruts on both sides
     g.lineCap = 'round';
-    for (const y of [-58, 58]) for (let x = -112; x < 108; x += 15) line(g, [[x, y + r.float(-1.5, 1.5)], [x + 11, y + r.float(-1.5, 1.5)]], 6, 'rgba(6,14,12,0.4)');
-    ring(g, 0, 0, 45, 9, 'rgba(6,14,12,0.52)'); ring(g, 0, 0, 40, 1.4, 'rgba(214,206,166,0.24)'); ring(g, 0, 0, 50.5, 1.2, 'rgba(214,206,166,0.18)');
-    for (let i = 0; i < 10; i++) { if (i === 3) continue; const a = (i / 10) * TAU + 0.15; line(g, [polar(a, 13), polar(a, 40)], 4.4, 'rgba(6,14,12,0.48)'); line(g, [polar(a + 0.05, 15), polar(a + 0.03, 39)], 1, 'rgba(214,206,166,0.17)'); }
-    ring(g, 0, 0, 9, 6, 'rgba(6,14,12,0.55)');
+    for (const y of [-72, 72]) for (let x = -110; x < 100; x += 15) { const u = y + r.float(-1.5, 1.5); line(g, [[x, u], [x + 11, u]], 8, 'rgba(6,12,10,0.6)'); line(g, [[x, u + 4.5], [x + 11, u + 4.5]], 1.4, 'rgba(150,132,98,0.4)'); }
+    ell(g, 0, 0, 65, 65, 'rgba(8,12,8,0.62)');
+    for (let i = 0; i < 10; i++) { if (i === 3) continue; const a = (i / 10) * TAU + 0.15; line(g, [polar(a, 12), polar(a, 52)], 7.5, '#1b1812'); line(g, [polar(a, 12), polar(a, 52)], 4.8, '#5e4f40'); }
+    ring(g, 0, 0, 55, 13, '#1b1812'); ring(g, 0, 0, 55, 9.5, '#5e4f40'); ring(g, 0, 0, 61, 2.6, '#6b5646');   // wood, and a rusted tyre
+    for (let i = 0; i < 5; i++) line(g, [polar((i / 5) * TAU, 50), polar((i / 5) * TAU, 60)], 1.4, '#1b1812');
+    ell(g, 0, 0, 15, 15, '#1b1812'); ell(g, 0, 0, 12.5, 12.5, '#6b5646'); ell(g, 0, 0, 5, 5, '#1b1812');
   },
-  table(g, r) {   // a poker table stood here: a pale round of clean floor, stool marks, one lost card face down
-    for (let i = 0; i < 5; i++) { const [x, y] = polar((i / 5) * TAU + 0.5, 74); ell(g, x, y * 0.94, 13, 12, 'rgba(6,14,12,0.38)'); ring(g, x, y * 0.94, 8, 1.6, 'rgba(6,14,12,0.45)'); }
-    ell(g, 0, 0, 56, 52, 'rgba(6,14,12,0.42)'); ell(g, 0, 0, 49, 45, 'rgba(196,196,150,0.15)');
-    for (let i = -2; i <= 2; i++) { const h = Math.sqrt(1 - ((i * 18) / 49) ** 2 || 0) * 47; line(g, [[-h, i * 18], [h, i * 18]], 1, 'rgba(6,14,12,0.35)'); }
-    ell(g, 0, 0, 13, 12, 'rgba(6,14,12,0.4)');
-    ring(g, 24, -18, 6, 1.7, 'rgba(6,14,12,0.42)'); ring(g, -26, 16, 6, 1.7, 'rgba(6,14,12,0.42)', 0.5, 5.6);   // glasses
-    g.save(); g.translate(36, 36); g.rotate(0.5 + r.float(-0.2, 0.2)); rect(g, -8, -11, 16, 22, '#5f6656', 2); box(g, -5.5, -8.5, 11, 17, 1.2, '#38433c', 1); line(g, [[-5, -8], [5, 8]], 1, '#38433c'); line(g, [[5, -8], [-5, 8]], 1, '#38433c'); g.restore();
+  table(g, r) {   // a poker table stood here: its worn hide mat, stool marks, a card nobody picked up
+    for (let i = 0; i < 5; i++) { const [x, y] = polar((i / 5) * TAU + 0.5, 78); ell(g, x, y * 0.9, 15, 14, 'rgba(8,12,8,0.6)'); ell(g, x, y * 0.9, 11, 10, '#574a3b'); ring(g, x, y * 0.9, 7, 1.8, '#1b1812'); }
+    ell(g, 0, 0, 62, 56, 'rgba(8,12,8,0.62)'); ell(g, 0, 0, 58, 52, '#6b5646'); ell(g, 0, 0, 52, 46, '#1b1812'); ell(g, 0, 0, 50, 44, '#4d4a34');
+    ell(g, 0, 0, 34, 29, 'rgba(150,132,98,0.14)'); g.strokeStyle = 'rgba(160,142,104,0.5)'; g.lineWidth = 1.6; g.beginPath(); g.ellipse(0, 0, 34, 29, 0, 0, TAU); g.stroke();
+    ring(g, 26, -20, 7, 2.4, 'rgba(18,16,10,0.6)'); ring(g, -28, 15, 7, 2.4, 'rgba(18,16,10,0.6)', 0.5, 5.6);   // glasses
+    for (const [x, y, a, q] of [[-9, -5, -0.35, 1], [8, 4, 0.3, 1], [44, 42, 0.6, 0]]) { g.save(); g.translate(x, y); g.rotate(a + r.float(-0.15, 0.15)); rect(g, -9, -12, 18, 24, '#1b1812', 2); rect(g, -8, -11, 16, 22, '#6a604c', 2); if (q) { line(g, [[-5, -8], [5, 8]], 1.5, '#3c3428'); line(g, [[5, -8], [-5, 8]], 1.5, '#3c3428'); } else poly(g, [[0, -6], [4.5, 0], [0, 6], [-4.5, 0]], '#3c3428'); g.restore(); }
   },
   // ---- 5 The Overgrown Conservatory
   pond(g, r) {   // a tiled pond, dry for years: cracked mud, a rim, leaves
@@ -133,17 +136,18 @@ export const DRAW = {
     for (const [x, y] of [[-46, -18], [38, 24], [56, -14]]) { g.fillStyle = '#5c5a38'; g.beginPath(); g.moveTo(x, y); g.arc(x, y, 9, 0.5, TAU - 0.1); g.closePath(); g.fill(); line(g, [[x, y], [x - 7, y - 3]], 1, '#3b3a24'); }   // dead lily pads
   },
   roots(g, r) {   // moss, and the roots of something under the floor; dull brown so they never pass for a live vine
-    for (let i = 0; i < 26; i++) { const a = r.float(0, TAU), d = r.float(0, 1) ** 0.6; ell(g, Math.cos(a) * 88 * d, Math.sin(a) * 60 * d, r.float(10, 21), r.float(8, 14), `rgba(${58 + r.int(0, 18)},${82 + r.int(0, 16)},56,0.3)`, a); }
+    for (let i = 0; i < 26; i++) { const a = r.float(0, TAU), d = r.float(0, 1) ** 0.6; ell(g, Math.cos(a) * 88 * d, Math.sin(a) * 60 * d, r.float(10, 21), r.float(8, 14), `rgba(${58 + r.int(0, 18)},${82 + r.int(0, 16)},56,0.36)`, a); }
     g.lineCap = 'round';
     const root = (x, y, a, w, n) => {   // one root, forking as it runs; never a star round a middle (that reads as a spider)
       const p = [[x, y]], forks = [];
-      for (let k = 0; k < n; k++) { a += r.float(-0.3, 0.3) - Math.sin(a) * 0.12; x += Math.cos(a) * 19; y += Math.sin(a) * 15; if (Math.abs(x) > 112 || Math.abs(y) > 72) break; p.push([x, y]); if (k % 2 && w > 4) forks.push([x, y, a + (forks.length % 2 ? 0.8 : -0.8), w * 0.55, n - k]); }
-      const w1 = (k) => Math.max(1.6, w * (1 - k / (n + 2)));
-      for (let k = 0; k + 1 < p.length; k++) line(g, [p[k], p[k + 1]], w1(k) + 3.4, 'rgba(10,12,6,0.55)');
+      for (let k = 0; k < n; k++) { a += r.float(-0.3, 0.3) - Math.sin(a) * 0.12; x += Math.cos(a) * 19; y += Math.sin(a) * 15; if (Math.abs(x) > 112 || Math.abs(y) > 72) break; p.push([x, y]); if (k % 3 === 1 && w > 8) forks.push([x, y, a + (forks.length % 2 ? 0.85 : -0.85), w * 0.5, Math.min(4, n - k)]); }
+      const w1 = (k) => Math.max(2.6, w * (1 - k / (n + 2)));
+      for (let k = 0; k + 1 < p.length; k++) line(g, [p[k], p[k + 1]], w1(k) + 5, 'rgba(10,12,6,0.8)');
       for (const f of forks) root(...f);
-      for (let k = 0; k + 1 < p.length; k++) { line(g, [p[k], p[k + 1]], w1(k), '#463c2a'); line(g, [[p[k][0], p[k][1] - w1(k) * 0.25], [p[k + 1][0], p[k + 1][1] - w1(k + 1) * 0.25]], 1.1, 'rgba(190,170,120,0.17)'); }
+      for (let k = 0; k + 1 < p.length; k++) { line(g, [p[k], p[k + 1]], w1(k), '#625940'); line(g, [[p[k][0], p[k][1] - w1(k) * 0.25], [p[k + 1][0], p[k + 1][1] - w1(k + 1) * 0.25]], 1.6, 'rgba(176,156,108,0.42)'); }
     };
-    root(-108, -30, 0.25, 11, 11); root(-106, 34, -0.1, 7, 7);
+    root(-106, -30, 0.25, 15, 11); root(-104, 44, 0.05, 11, 8);
+    for (const [x, y, q] of [[-104, -30, 17], [-103, 44, 13]]) { blob(g, 9, (_, a) => [x + Math.cos(a) * q * 0.75 * r.float(0.8, 1.1), y + Math.sin(a) * q * r.float(0.8, 1.2)]); g.fillStyle = '#0f140d'; g.fill(); }   // the crack each comes up through
   },
   stones(g, r) {   // stepping stones across a carpet of moss
     blob(g, 14, (_, a) => [Math.cos(a) * r.float(94, 110), Math.sin(a) * r.float(62, 78)]); g.fillStyle = 'rgba(56,84,54,0.5)'; g.fill();
@@ -165,10 +169,10 @@ export const DRAW = {
     for (const y of [-11, 11]) rect(g, -26, y - 2, 52, 4, '#514a35'); ell(g, 0, 0, 4, 4, '#15120b');
   },
   plate(g) {   // the maker's plate
-    rect(g, -92, -50, 184, 100, '#1a160e', 10); rect(g, -88, -46, 176, 92, '#393220', 8); box(g, -81, -39, 162, 78, 1.4, 'rgba(178,152,88,0.5)', 5);
-    for (const [x, y] of [[-75, -33], [75, -33], [-75, 33], [75, 33]]) { ell(g, x, y, 3.4, 3.4, '#1a160e'); line(g, [[x - 2, y - 2], [x + 2, y + 2]], 1, '#77663a'); }
-    write(g, 'ARCHIVE No. 6', 0, -17, `700 15px ${SERIF}`, 'rgba(188,162,96,0.68)'); line(g, [[-52, -4], [52, -4]], 1, 'rgba(178,152,88,0.4)');
-    write(g, 'WIND DAILY', 0, 10, `700 11px ${SERIF}`, 'rgba(188,162,96,0.55)'); write(g, 'DO NOT OVERWIND', 0, 25, `700 8px ${SERIF}`, 'rgba(188,162,96,0.5)');
+    rect(g, -92, -50, 184, 100, '#1a160e', 10); rect(g, -88, -46, 176, 92, '#5a4e2e', 8); box(g, -81, -39, 162, 78, 2.4, '#1a160e', 5);
+    for (const [x, y] of [[-75, -33], [75, -33], [-75, 33], [75, 33]]) { ell(g, x, y, 3.4, 3.4, '#1a160e'); line(g, [[x - 2, y - 2], [x + 2, y + 2]], 1, '#8a784a'); }
+    write(g, 'ARCHIVE No. 6', 0, -16, `900 19px ${SERIF}`, '#17130b'); line(g, [[-60, -2], [60, -2]], 1.8, '#17130b');
+    write(g, 'WIND DAILY', 0, 11, `900 14px ${SERIF}`, '#17130b'); write(g, 'DO NOT OVERWIND', 0, 27, `900 10px ${SERIF}`, '#17130b');
   },
   // ---- 7 The Unwritten
   sketch(g, r) {   // the rug, as far as anybody drew it
@@ -179,13 +183,15 @@ export const DRAW = {
     for (let i = 0; i < 13; i++) line(g, [[-90 + i * 7, -44 + (i % 3)], [-98 + i * 7, -24]], 1, `${C}0.15)`);   // shading, given up on
     for (let i = 0; i < 9; i++) line(g, [[-100 + i * 12, 75], [-102 + i * 12, 82]], 1.4, `${C}0.28)`);          // the fringe
   },
-  coffee(g, r) {   // a coffee ring, and notes in the margin
-    for (const [x, y, q, al] of [[-38, -6, 45, 0.5], [44, 34, 26, 0.28]]) { ell(g, x, y, q, q, `rgba(134,92,48,${al * 0.2})`); for (let a = 0; a < TAU; a += 0.35) ring(g, x, y, q + r.float(-0.8, 0.8), r.float(2.4, 5.4), `rgba(142,98,52,${al})`, a, a + 0.37); ring(g, x, y, q - 6, 1, `rgba(142,98,52,${al * 0.5})`, 0.4, 4); }
-    for (const [x, y] of [[14, -36], [22, -28], [-92, 36]]) ell(g, x, y, 3, 2.6, 'rgba(142,98,52,0.42)');
-    const C = 'rgba(226,218,240,0.46)';
-    g.save(); g.translate(58, -46); g.rotate(-0.09); write(g, 'more rug?', 0, 0, `italic 16px ${SERIF}`, C); line(g, [[-34, 11], [34, 9]], 1.3, C); g.restore();
-    g.save(); g.translate(-18, 64); g.rotate(0.05); write(g, 'ask the author', 0, 0, `italic 14px ${SERIF}`, C); g.restore();
-    line(g, [[26, -40], [10, -30], [16, -29]], 1.3, C); line(g, [[10, -30], [12, -36]], 1.3, C);
+  coffee(g, r) {   // coffee rings on a sheet of the author's paper, and notes in the margin
+    const C = '#1a1320'; g.lineCap = 'round';
+    g.save(); g.rotate(-0.05); rect(g, -96, -66, 192, 132, 'rgba(10,6,14,0.5)', 2); rect(g, -93, -63, 186, 126, '#5c564b', 1);
+    for (let i = 0; i < 7; i++) line(g, [[-88, -44 + i * 16], [88, -44 + i * 16]], 1, 'rgba(26,19,32,0.24)'); line(g, [[-62, -63], [-62, 63]], 1.4, 'rgba(26,19,32,0.34)');
+    for (const [x, y, q, al] of [[-20, 0, 40, 0.85], [52, 30, 23, 0.6]]) { ell(g, x, y, q, q, `rgba(52,36,20,${al * 0.28})`); for (let a = 0; a < TAU; a += 0.35) ring(g, x, y, q + r.float(-0.8, 0.8), r.float(3.4, 6.6), `rgba(50,34,18,${al})`, a, a + 0.37); ring(g, x, y, q - 7, 1.3, `rgba(50,34,18,${al * 0.6})`, 0.4, 4); }
+    for (const [x, y] of [[28, -30], [36, -22], [-74, 40]]) ell(g, x, y, 3.4, 3, 'rgba(50,34,18,0.75)');
+    write(g, 'more rug?', 52, -44, `italic 700 19px ${SERIF}`, C); line(g, [[14, -32], [88, -33]], 2, C);
+    line(g, [[20, -40], [4, -34]], 1.8, C); line(g, [[4, -34], [11, -40]], 1.8, C); line(g, [[4, -34], [13, -32]], 1.8, C);
+    write(g, 'ask the author', -26, 53, `italic 700 16px ${SERIF}`, C); g.restore();
   },
   plan(g, r) {   // a floor plan of this room, crossed out
     const C = 'rgba(150,190,214,'; g.lineCap = 'round';
