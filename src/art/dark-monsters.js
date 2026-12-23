@@ -78,6 +78,7 @@ export function freeDark() { round++; kept = 0; }
 
 const stack = [];
 const pass = {   // the stand-in context: it only keeps count of the moves; the body sprite becomes its edge, everything else is dropped
+  whole: true,   // sprites come uncropped (enemy-art.js put)
   rec: null, ox: 0, oy: 0, look: DARK_LOOK, unit: 1, big: 0, was: 0, a: 1, b: 0, c: 0, d: 1, e: 0, f: 0, n: 0,
   globalAlpha: 1, fillStyle: '', strokeStyle: '', lineWidth: 1, lineCap: '', lineJoin: '', font: '', textAlign: '', textBaseline: '', globalCompositeOperation: '',
   begin(m) { this.a = m.a; this.b = m.b; this.c = m.c; this.d = m.d; this.e = m.e; this.f = m.f; this.n = 0; },
