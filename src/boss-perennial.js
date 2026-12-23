@@ -1,6 +1,7 @@
 // The Overgrown Conservatory, chapter 5: The Perennial. Rooted; three lives, each with its own warned attack (rules:
 // conservatory-enemies.js stepPerennial). Between lives its roots are bare: they are monsters for a while, so auto-aim throws at
 // them by itself, and every root left in the ground brings it back stronger.
+import { bossLit } from './flash.js';
 import { W, H, isSolidPx, cellOf, COLS } from './arena.js';
 import { newPerennial, stepPerennial, hurtPerennial, hurtRoot } from './conservatory-enemies.js';
 import { fitPerennial } from './fit/conservatory.js';
@@ -104,7 +105,7 @@ addBoss('perennial', { noPhases: true, spawnAt: () => ({ x: W / 2, y: H * 0.3 })
 
 // A bare root: it only lies there. The boss's art draws it (with a crack for every hit), so it draws nothing itself.
 addMonster('root', { def: { r: 14, hp: 1, speed: 0, score: 100, noScale: true }, wave: { cost: 0.25, unlock: 99, weight: 0, maxGroup: 1 }, burst: ['#ff8fa0', '#fff0e6'],
-  step(e) { e.vx = e.vy = 0; const r = e.boss.pn.roots[e.rootI]; r.hp = Math.min(r.hp, e.hp); r.flash = e.flash > 0; },
+  step(e) { e.vx = e.vy = 0; const r = e.boss.pn.roots[e.rootI]; r.hp = Math.min(r.hp, e.hp); r.flash = bossLit(e, game.time, e.flash > 0); },
   draw() {},
 });
 
