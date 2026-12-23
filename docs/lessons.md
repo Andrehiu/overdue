@@ -23,6 +23,7 @@ Started 22 Dec 2026, at stage 2 of 17. Review it when v2.0 is live.
 - **Never keep a shared object from load time.** The game replaces the player every run; code that stored it once made monsters chase a player who no longer existed. Every test passed because tests start one run. Test a second run in the same page.
 - **Prove that "same seed" gives the same game.** Run one seed twice and compare before trusting small differences. Ours drifted, because drawing used up random numbers.
 - **Measure whether the main idea matters, not only whether it works.** Vines, gears and The Quiet One all passed every test, yet winning was the same with or without them. Put "with and without it" in the brief, with a number to beat.
+- **Measure twice on different games before tuning.** One chapter read 23, 36 and 31% on three sets of 120 games; repeatable is not the same as right.
 - **Check "done" against a list of every figure, not every file.** Twice a boss had art but no rules while its book was marked complete.
 - **Schedule one fallback check just after the usage limit resets.** A stopped session doesn't report.
 - **Check what a "done" report covers.** Messages sent while a session is busy are read later, so its report can miss the newest requests. Look at the branch itself.
