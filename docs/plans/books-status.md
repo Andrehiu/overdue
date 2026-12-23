@@ -1,4 +1,4 @@
-# Books status (updated 23 Dec 2026, 16:47 SGT)
+# Books status (updated 23 Dec 2026, 16:50 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
@@ -58,6 +58,9 @@
 - **Stage 3, perk looks and gold hearts** (`claude/books-s3` c4f70b4, CI green, full QA passed). Tests 672/672 after merge, replay of 76 rooms identical.
 
 ## Notes for the next planner
+- **Local stack 6f9411d (16:50):** + title branch 4a20371 (original title, monsters' edge, ending), 770 tests, replay same as r-28. Push when CI of f47217f, 90816fe, 5be889a, 4a20371 is green. authors-rules-1 bcb96e3 CI is green; 231f061 is newer, wait for its report.
+- Open: ending once didn't appear within 25 s (Deputy, portrait; title session finds the cause, 18:00); Ink Eel on a dry spot becomes invisible (fix session, 17:45). Mix A and B were told to push and report numbers.
+- Asked the owner: original title as it is, or with a flickering lamp and a pair of eyes (https://claude.ai/artifact/8N8CNxf9vKBwkwMqKzVRsM)? No answer = original.
 - **Local stack now 50d384d (16:47):** duel panel, rooms incl. the new Horror ring (90816fe), and **combo looks (5be889a, all ten, A and A)**, replay same as r-28. Push to books-200 when CI of f47217f, 90816fe and 5be889a is green. Combo and rooms sessions are done.
 - **Merged locally (16:40) as 0bbdc1f:** duel panel fix (f47217f) and rooms (a89de6b), 755 tests, replay same as r-28. Push to books-200 when both CIs are green (known slow-machine boss-room frame checks don't count). The Horror's chalk star becomes a bookish drawing (rooms session). Fix session is done.
 - **OWNER DECISION 16:36, title screen: "I did like the original title it was kind of mysterious and not so in your face. I like the subtle part of it."** The original (books-200 1d4acce) goes back; new title art A/B/C is out. The artist also makes one picture of the original with at most two almost hidden touches, for the owner to compare. Don't merge f77f4c5's title; monsters' edge and ending stay.
