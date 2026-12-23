@@ -1936,6 +1936,18 @@ async function bossClearFlow() {   // the chapter is saved when its boss falls, 
       if (wing === 43) await page.screenshot({ path: join(OUT, 'bossclear-43.png') });
       record('bossclear', `wing ${wing}: cleared and banked 2 s after the boss falls, nothing added again on the end screen`, atOnce.cleared.includes(wing) && atOnce.lifetime > 0 && end.lifetime === atOnce.lifetime && end.fines === atOnce.fines, JSON.stringify({ atOnce, end }));
     }
+    // In a boss room the longest tip stays in the strip above the room (no warning is ever drawn there)
+    for (const [w, h] of [[667, 331], [844, 390]]) {
+      await page.setViewportSize({ width: w, height: h }); await page.goto(URL0); await page.waitForFunction(() => window.__overdue);
+      const r = await page.evaluate(async () => {
+        const o = window.__overdue; o.startRun('story', 43); o.god(); o.startWave(9);
+        o.toast('The Quiet One hunts by sound. Stay quiet, and keep out of its reach.', 20000, true);
+        const t = document.querySelector('#toast').getBoundingClientRect(), p = document.querySelector('#btnPause').getBoundingClientRect();
+        return { top: t.top, bottom: t.bottom, left: t.left, right: t.right, pause: [p.left, p.top], h: innerHeight };
+      });
+      record('bossclear', `${w}x${h}: a boss-room tip sits in the top strip, clear of the floor and the pause button`, r.top >= 0 && r.bottom <= r.h * 0.13 && (r.right <= r.pause[0] || r.bottom <= r.pause[1]), JSON.stringify(r));
+      await page.screenshot({ path: join(OUT, `boss-tip-${w}.png`) });
+    }
     record('bossclear', 'no page errors', !errs.length, errs.join('; ').slice(0, 200));
   } catch (e) { record('bossclear', 'boss clear flow completed', false, e.message.split('\n')[0]); }
   await ctx.close();
