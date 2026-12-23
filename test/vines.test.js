@@ -33,8 +33,9 @@ test('a vine goes sprout, thin, thick, about-to-block (1 s or more), blocking, a
   const done = [...seen.values()].filter((l) => l.some((s) => s.state === 'blocked'));
   assert.ok(done.length > 3);
   for (const log of done) {
-    assert.deepEqual(log.map((s) => s.state), ['sprout', 'thin', 'thick', 'warn', 'blocked']);
-    assert.ok(log[4].at - log[3].at >= 1, 'the warning is at least 1 s even at Riot');
+    // a bloom that would seal a path is refused at the last moment and warns again later (common for strands in the open floor)
+    assert.deepEqual(log.map((s) => s.state).filter((s, i, all) => s !== 'warn' || all[i - 1] !== 'warn'), ['sprout', 'thin', 'thick', 'warn', 'blocked']);
+    assert.ok(log.at(-1).at - log.at(-2).at >= 1, 'the warning just before it closes is at least 1 s even at Riot');
   }
 });
 
@@ -167,4 +168,20 @@ test('hedge walls run straighter; noise steers the night garden', () => {
     return x / n;
   };
   assert.ok(meanX(true) > meanX(false) + 60);
+});
+
+test('up to a third of the strands come up in the open middle of the floor, the rest beside a wall or shelf', () => {
+  let open2 = 0, all = 0;
+  for (let seed = 1; seed <= 40; seed++) {
+    const v = V.newVines(seed, open()), started = new Set();
+    for (let t = 0; t < 40; t += 0.05) {
+      const before = new Set(v.list);
+      for (const e of V.step(v, 0.05, far)) {
+        const x = e.i % 20, y = (e.i / 20) | 0, beside = x === 0 || y === 0 || x === 19 || y === 11;
+        const fresh = e.type === 'grew' && e.state === 'sprout' && !before.has(e.i) && ![-1, 1, -20, 20].some((d) => before.has(e.i + d));
+        if (fresh && !started.has(e.i)) { started.add(e.i); all++; if (!beside) open2++; }
+      }
+    }
+  }
+  assert.ok(open2 / all > 0.15 && open2 / all < 0.45, `${open2} of ${all}`);
 });
