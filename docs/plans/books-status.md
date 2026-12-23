@@ -1,4 +1,4 @@
-# Books status (updated 23 Dec 2026, 12:26 SGT)
+# Books status (updated 23 Dec 2026, 12:33 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
@@ -58,6 +58,7 @@
 - **Stage 3, perk looks and gold hearts** (`claude/books-s3` c4f70b4, CI green, full QA passed). Tests 672/672 after merge, replay of 76 rooms identical.
 
 ## Notes for the next planner
+- **Owner, 23 Dec 12:29: when the game is complete, start 2 independent reviewers and 1 designer, all on Opus, to critique it** (`docs/handoffs/books-critique.md`; fill in role and commit). Start them as soon as books-speed-2, balance-2, THE END and the last balance-1 numbers are merged and CI is green, BEFORE the ship question. Sort their findings into "before release" and "after 2.0"; give the owner both reviewers' scores side by side.
 - **Owner, 23 Dec 12:23:** the Trilogy's "THE END" hit effect is too big, halve it. With the speed session, own commit on `claude/books-fixes`; must be in before v2.0.0.
 - **The 17-page burst cap also changed books 5 to 7** (elites there threw 31 to 45 pages, their top damage source), so every older number for those books is out of date. Balance part 2 measures all 15 again (until 14:30; finales 120 games, loud table chapter 1 only). Vines now differ: closed floor quiet to Riot after 30 s 3.8 to 10.1% (chapter 1), 5.7 to 15.0% (chapter 4).
 - **books-fixes 67c1b13 merged and pushed as ca4cf7f** (its CI green) (736 tests, replay same as r-22). If the scratch copy is gone, merge again: conflicts in game.css and screens.js, keep both the foot rule (card screens) and the strip rule (play); drop the second showCards in main.js's debug object.

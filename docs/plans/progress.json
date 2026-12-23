@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T03:50:53Z",
+ "updated": "2026-12-23T04:21:04Z",
  "headline": "The final test is done: no crash, no lost save. One thing to fix first: the water in The Sunken Stacks draws too slowly. Nothing new is live for players.",
  "stages": [
   {
@@ -197,16 +197,16 @@
  ],
  "next": [
   {
-   "id": "n8",
+   "id": "n9",
    "order": 1,
-   "title": "Fixes and a second look at them",
-   "detail": "Testers check only what was fixed."
+   "title": "Outside critique: 2 game reviewers and 1 designer",
+   "detail": "Starts when the speed and difficulty work is merged."
   },
   {
-   "id": "n9",
+   "id": "n10",
    "order": 2,
-   "title": "One question: ship?",
-   "detail": "You get the preview and a phone list of at most 15 items."
+   "title": "Last fixes, then one question: ship?",
+   "detail": "You get the scores, the preview and a phone list of at most 15 items."
   }
  ],
  "asks": [
