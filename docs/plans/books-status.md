@@ -1,8 +1,8 @@
-# Books status (updated 23 Dec 2026, 11:08 SGT)
+# Books status (updated 23 Dec 2026, 11:17 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
-**Shared branch:** `claude/books-200` @ 7379d19 (v1.48.0 + foundations + Cat, Janitor, Horror, Western and Conservatory rules + art: Horror, all 12 build looks, shelf, Sunken Stacks, all 4 librarians, Western, Conservatory, Clockwork)
+**Shared branch:** `claude/books-200` @ efbbab3 (v1.48.0 + foundations + Cat, Janitor, Horror, Western and Conservatory rules + art: Horror, all 12 build looks, shelf, Sunken Stacks, all 4 librarians, Western, Conservatory, Clockwork)
 **Stages merged:** 17 of 17 (all) (noise and instant Masterworks; refactor; perk looks and gold hearts, which also covers most of stage 11: the slow moments finish it; bookshelf and The Night Shift; the Sunken Stacks' water and Old Inkmaw). **Preview:** https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq (update this same page after each stage)
 **Owner's dashboard:** https://claude.ai/artifact/JY7B7d4EiqqAbJ6AmgCTPj. In the same turn as every change to this file, edit `docs/plans/progress.json` (statuses: done, building, next, later; set `updated`; newest 6 in `log`) and write it with `mcp__claude-artifacts__db_write_files` (slug 8e03381c-b4de-4789-9d6b-ada80467e536, op `set`, path `data/progress`, `ifVersion` from a `db_get`). Never put names or personal details in it.
 
@@ -11,8 +11,6 @@
 ## Running (4 of 4)
 | Session | Task | Branch | Until (SGT) |
 |---|---|---|---|
-| session_014kswNjWcj4BFSdYefYaY9r (Sonnet, tester) | Final test part A on 14187e5: old saves, menus, books 1 to 4 muted | none | 12:30 |
-| session_014kswNijpwNWKw5GCtQo2MK (Sonnet) | Two flaky checks: wide card loops, newplayer beats 1 and 3 | `claude/books-qa-flakes` | 11:05 |
 | session_014kswNh6hFXibMfMuf9GehB (Sonnet) | Balance part 2: books 5 to 7 and the seven finales | `claude/books-balance-2` | 13:30 |
 | session_014kswNmQatPo4Eabga5pYBK (Sonnet, tester) | Final test part C on de599f9: slow phones, menus, rough handling | none | 13:15 |
 | session_014kswNhE9i4Xd7ecyfX3ZbL (Sonnet) | Fix round: gets findings by message (`books-fixes.md`) | `claude/books-fixes` | stays open |
@@ -61,6 +59,8 @@
 - **Stage 3, perk looks and gold hearts** (`claude/books-s3` c4f70b4, CI green, full QA passed). Tests 672/672 after merge, replay of 76 rooms identical.
 
 ## Notes for the next planner
+- **Tester A: ship** (old saves, endless 200 of 200 waves the same, books 1 to 4 muted, 5 librarians). Full QA 1,684 passed, 6 "4x-throttled boss room" failures that main has too. Phone list from A: find The Quiet One within 1 s (Horror 3); DRAW on the hand drop (Western 1); monsters readable during a duel (Western 3+); lose yourself in a packed boss room (Horror 5); frame rate against Old Inkmaw; Add to Home Screen over an old save.
+- **Merged 11:13 into efbbab3:** Archivist 5 hearts, books-fixes up to 7046bce. balance-1 f611300 (burst capped at 17 pages, tested) waits for its new numbers.
 - **Tester B: ship** (books 5 to 7, every boss, de599f9): every danger visible muted, no attack without a way out, nothing carried from book to book (96 room entries). Small fixes with the fixer (findings 5 to 8). Phone list from B: read "I WROTE THEM ALL"; vines faster when loud (Conservatory 1 and 4); gears at Riot (Clockwork 4); holes against dark floor in daylight (Unwritten 3); crab behind the right thumb (Typing Pool).
 - **Code review: no blocker.** One narrow save gap (quit during the last ending loses wing 43's clear: finding 4). Endless identical for seeds 1 to 299; 780 rooms chained without an error. Not read: art, fit, most pure rules, render.js, most of main.js's diff. `NOTICE_ON` is DEBUG-only now: switch it on at release.
 - **Vines:** closed floor is the same quiet or loud, so noise can't be seen; balance part 2 puts tiered limits back (no effect on win rates).
