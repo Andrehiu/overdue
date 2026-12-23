@@ -214,10 +214,13 @@ export function threat(d) {
 
 const mix = (def, room) => ({ ...def.weights, ...def.enemyTypes, ...def.roomEase?.[room]?.weights });
 
+/** A wing's `eliteShare` thins the random elites of its ordinary rooms (their pages and bursts were most of the hearts lost); the elite room stays all elite. */
+const eliteOf = (def, d) => (d.eliteChance >= 1 ? 1 : d.eliteChance * (def.eliteShare ?? 1));
+
 /** The spawn list for a story room. Layout seeds are fixed per wing+room; spawns vary with the run seed. `d` = difficulty with a door applied. */
 export function composeRoom(wing, room, rng, d = difficulty(wing, room), edRng = new Rng(hashString(`editions:${wing}:${room}`))) {
   const def = WINGS[wing - 1];
-  const opts = { boss: d.kind === 'boss', weights: mix(def, room), unlockShift: def.unlockShift ?? chapterFor(wing).unlockShift, gapMult: d.gapMult, eliteChance: d.eliteChance };
+  const opts = { boss: d.kind === 'boss', weights: mix(def, room), unlockShift: def.unlockShift ?? chapterFor(wing).unlockShift, gapMult: d.gapMult, eliteChance: eliteOf(def, d) };
   const plan = editionPlan(def, room, roomsIn(wing), edRng);   // v1.21.0 Editions: own seeded stream, so the main rng is untouched
   if (plan) opts.edition = plan;
   const pos = curveRoom(room, wing);
@@ -241,7 +244,7 @@ export function composeRoom(wing, room, rng, d = difficulty(wing, room), edRng =
 /** Noise reinforcements (v1.32.0): one group of about `cost`, themed like the room. The caller passes its own rng, so nothing else shifts. */
 export function composeExtra(wing, room, rng, d, cost) {
   const def = WINGS[wing - 1];
-  return composeWave(curveRoom(room, wing), rng, { boss: false, budget: cost, weights: mix(def, room), unlockShift: def.unlockShift ?? chapterFor(wing).unlockShift, eliteChance: d.eliteChance }).spawns;
+  return composeWave(curveRoom(room, wing), rng, { boss: false, budget: cost, weights: mix(def, room), unlockShift: def.unlockShift ?? chapterFor(wing).unlockShift, eliteChance: eliteOf(def, d) }).spawns;
 }
 
 /** Seed for a room's shelf layout: the same every time you play it, like a handmade level. */
