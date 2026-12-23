@@ -1,8 +1,8 @@
-# Books status (updated 23 Dec 2026, 12:11 SGT)
+# Books status (updated 23 Dec 2026, 12:20 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
-**Shared branch:** `claude/books-200` @ 8320288 (v1.48.0 + foundations + Cat, Janitor, Horror, Western and Conservatory rules + art: Horror, all 12 build looks, shelf, Sunken Stacks, all 4 librarians, Western, Conservatory, Clockwork)
+**Shared branch:** `claude/books-200` @ ca4cf7f (v1.48.0 + foundations + Cat, Janitor, Horror, Western and Conservatory rules + art: Horror, all 12 build looks, shelf, Sunken Stacks, all 4 librarians, Western, Conservatory, Clockwork)
 **Stages merged:** 17 of 17 (all) (noise and instant Masterworks; refactor; perk looks and gold hearts, which also covers most of stage 11: the slow moments finish it; bookshelf and The Night Shift; the Sunken Stacks' water and Old Inkmaw). **Preview:** https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq (update this same page after each stage)
 **Owner's dashboard:** https://claude.ai/artifact/JY7B7d4EiqqAbJ6AmgCTPj. In the same turn as every change to this file, edit `docs/plans/progress.json` (statuses: done, building, next, later; set `updated`; newest 6 in `log`) and write it with `mcp__claude-artifacts__db_write_files` (slug 8e03381c-b4de-4789-9d6b-ada80467e536, op `set`, path `data/progress`, `ifVersion` from a `db_get`). Never put names or personal details in it.
 
@@ -59,7 +59,7 @@
 
 ## Notes for the next planner
 - **The 17-page burst cap also changed books 5 to 7** (elites there threw 31 to 45 pages, their top damage source), so every older number for those books is out of date. Balance part 2 measures all 15 again (until 14:30; finales 120 games, loud table chapter 1 only). Vines now differ: closed floor quiet to Riot after 30 s 3.8 to 10.1% (chapter 1), 5.7 to 15.0% (chapter 4).
-- **books-fixes 67c1b13 merged locally as ca4cf7f, not pushed until its CI is green** (736 tests, replay same as r-22). If the scratch copy is gone, merge again: conflicts in game.css and screens.js, keep both the foot rule (card screens) and the strip rule (play); drop the second showCards in main.js's debug object.
+- **books-fixes 67c1b13 merged and pushed as ca4cf7f** (its CI green) (736 tests, replay same as r-22). If the scratch copy is gone, merge again: conflicts in game.css and screens.js, keep both the foot rule (card screens) and the strip rule (play); drop the second showCards in main.js's debug object.
 - **Tester C (de599f9): no crash, no new save loss; all menus, rough handling and memory fine. SPEED is the open issue:** drawing per frame against the live wing 18 (software drawing, 4x throttle): book 2 1.80x (the water's full-room layers), book 6 1.32/1.24, book 7 1.32/1.41, others 0.73 to 1.05. A real phone has a GPU, so the true gap is smaller but unknown. **Don't ask to ship before this is fixed or the owner has compared on the phone.** Goal 1.10x. Small leftovers: long chapter names touch the tick; two tabs overwrite each other (the live game too).
 - **balance-1 merged 11:54 (8320288):** 734 tests; new replay baseline is r-22 (wings 2, 4, 7, 10, 11, 15, 17, 18 differ on purpose). Its last numbers after the burst cap are still being measured.
 - **Tester A: ship** (old saves, endless 200 of 200 waves the same, books 1 to 4 muted, 5 librarians). Full QA 1,684 passed, 6 "4x-throttled boss room" failures that main has too. Phone list from A: find The Quiet One within 1 s (Horror 3); DRAW on the hand drop (Western 1); monsters readable during a duel (Western 3+); lose yourself in a packed boss room (Horror 5); frame rate against Old Inkmaw; Add to Home Screen over an old save.
