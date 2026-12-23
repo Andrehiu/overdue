@@ -31,7 +31,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 
 | File | Lines | What it is |
 |---|---|---|
-| `index.html` | 269 | Page shell: menus and screens as `<section id>` |
+| `index.html` | 270 | Page shell: menus and screens as `<section id>` |
 | `src/arena.js` | 632 | Procedural, mirrored library layouts on a grid. Pure module (no DOM) so it is unit-testable. |
 | `src/audio.js` | 173 | 100% procedural audio: every sound effect and the adaptive soundtrack are synthesised |
 | `src/autoaim.js` | 44 | Auto-aim target choice (v1.15.3). Pure: main.js passes in what it knows (enemies, a line-of-sight test), so this is unit-tested. |
@@ -117,11 +117,12 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/render.js` | 1104 | Rendering: the background, lighting, every draw* function, the HUD and touch controls. Reads state.js; changes nothing in the game. |
 | `src/room-events.js` | 106 | Room events (v1.29.0): Late return (a thief runs off with a book) and Book drop (grab golden books). Rules in src/events.js. |
 | `src/runlog.js` | 108 | Run log (v1.14.0): one compact record per finished run, kept on this phone, plus the "Share stats" code. |
-| `src/screens.js` | 496 | DOM screens: menus, settings, Renovations shop, story menus, backup codes, leaderboard, game over. |
+| `src/screens.js` | 505 | DOM screens: menus, settings, Renovations shop, story menus, backup codes, leaderboard, game over. |
 | `src/sim.js` | 4 | What main.js lends to the simulation code moved out of it (enemies.js, bosses.js and the rest), so those files never import main.js. |
 | `src/small-duel.js` | 81 | The Deputy's small duel: one enemy, no bell, no bluff. Pure module (no DOM), unit-tested in test/librarians.test.js. |
 | `src/state.js` | 147 | Shared game state: the world (game, player, arena, entity lists), the canvas handles and the saved-data stores. |
 | `src/status.js` | 146 | Status effects (v1.15.0 part A): ink, chill, static + Pop-up Book maths. Pure module (no DOM), unit-tested. |
+| `src/stopped.js` | 15 | What stopped you, by its shown name, for the end screen. `src` is the id of the last heart's source (game.lastHit). Pure; nothing is saved. |
 | `src/story.js` | 274 | Story mode: handmade library wings (7 rooms each in Act I, 9 in Act II), unlocked in order. Pure module (no DOM) so it is unit-tested. |
 | `src/themes.js` | 67 | Act themes (v1.16.0): one object per act, read by buildBackground() and the lamp glow in main.js. |
 | `src/tide.js` | 55 | Rising tide (v1.30.0, wing 17 "The Floodgates"): every TIDE.period seconds the water creeps over the stone next to it. |
@@ -199,7 +200,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/fit-unwritten.test.js` | 95 | The Unwritten: rules to art. Every rules state gives a state the art can draw, and the floor's walls cover exactly the rules' cells. |
 | `test/fit-western.test.js` | 87 | Book 4: the drawn attack shapes against the rules, in px, the duel's ring against a real tap, and every state on both sides (src/fit/western.js). |
 | `test/flash.test.js` | 13 |  |
-| `test/game-logic.test.js` | 640 | Unit tests for the game's pure, DOM-free modules (ES modules loaded via dynamic import). |
+| `test/game-logic.test.js` | 641 | Unit tests for the game's pure, DOM-free modules (ES modules loaded via dynamic import). |
 | `test/gears.test.js` | 169 | Gears (book 6): placement in every real room shape, the 45% cap, easing, reversal, curving books and the aim helper. |
 | `test/ghostwriter-room.test.js` | 103 | The Ghostwriter in his own room (wing 43, the last room, phone and iPad): every attack dodged on foot from any spot, holes included. |
 | `test/harbour.test.js` | 120 | The Harbourmaster (v1.17.0): the harbour room and the boss's timers. Pure rules, deterministic with a seeded Rng. |
@@ -234,6 +235,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/shelf.test.js` | 101 | The bookshelf art (src/art/shelf.js): every draw function runs for every state on a stub canvas; layouts fit and tap targets are big enough. |
 | `test/stale-player.test.js` | 43 | startRun() replaces the player object (state.js setPlayer), so a module-level object that captured it goes stale |
 | `test/status.test.js` | 200 | Status effects (v1.15.0 part A): freeze rule, boss immunity, chain rule, proc scaling, ink/chill/zap maths. Pure, no DOM. |
+| `test/stopped.test.js` | 17 |  |
 | `test/story-meta.test.js` | 451 | Story wings (C) + late-fee Renovations (A): pure rules, no DOM. |
 | `test/sunken-play.test.js` | 60 | The Sunken Stacks in play (books stage 5): the tide in every room of its five main chapters, on phone, tall and iPad screens. |
 | `test/tide.test.js` | 87 | v1.30.0: wing 17's rising tide (pure schedule + flood mask) and wing 18's hull room shape. |
@@ -255,7 +257,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 
 ## index.html
 
-Screens: title:23 · howto:47 · settings:82 · backup:112 · leaderboard:129 · upgrade:135 · doors:144 · pause:151 · codex:163 · story:176 · shop:185 · bag:193 · gameover:208
+Screens: title:23 · howto:47 · settings:83 · backup:113 · leaderboard:130 · upgrade:136 · doors:145 · pause:152 · codex:164 · story:177 · shop:186 · bag:194 · gameover:209
 
 ## src/arena.js
 
@@ -613,7 +615,7 @@ DEALT_SOURCES:11 · newCounters:16 · addDealt:29 · addTaken:31 · bookEnded:33
 
 ## src/screens.js
 
-SCREENS:18 · showScreen:20 · renderPauseWhere:34 · renderStoryButtons:41 · pinnedObservers:51 · fitPinnedRow:52 · renderMenus:84 · stampNewPlayer:100 · renderFineBadges:107 · renderShop:112 · kitRow:147 · renderBag:165 · renderBagRow:183 · maybeBagUnlock:210 · logRun:219 · bankRun:231 · inRun:240 · backupMsg:244 · readAllKeys:247 · setSetting:252 · toast:262 · lockLandscape:278 · toggleFullscreen:281 · loadLeaderboard:291 · isStandalone:314 · maybeNudge:315 · closeNudge:321 · opensNextBook:325 · unlockedName:326 · openStory:328 · showGameOver:329 · initScreens:381
+SCREENS:19 · showScreen:21 · renderPauseWhere:36 · renderStoryButtons:43 · pinnedObservers:53 · fitPinnedRow:54 · renderMenus:86 · stampNewPlayer:102 · renderFineBadges:109 · renderShop:114 · kitRow:149 · renderBag:167 · renderBagRow:185 · maybeBagUnlock:212 · logRun:221 · bankRun:233 · inRun:242 · backupMsg:246 · readAllKeys:249 · setSetting:254 · toast:264 · lockLandscape:280 · toggleFullscreen:283 · loadLeaderboard:293 · isStandalone:316 · maybeNudge:317 · showDueNudge:325 · closeNudge:329 · opensNextBook:333 · unlockedName:334 · openStory:336 · showGameOver:337 · initScreens:390
 
 ## src/sim.js
 
@@ -630,6 +632,10 @@ SMALL:6 · PHASE:14 · strongest:17 · createSmallDuel:24 · translate:35 · env
 ## src/status.js
 
 STATUS_SOURCES:25 · isStatusSource:26 · PROC_SOURCES:28 · canProc:29 · clamp:31 · procChance:34 · canFreeze:39 · freeze:41 · chillFactor:50 · applyChill:53 · applyInk:65 · tickInk:77 · shouldShatter:86 · statusDamageMult:89 · makeBurstBudget:95 · deepFreezeHit:101 · zapChain:111 · POP_RADIUS:130 · makeMetrics:133 · tickMetrics:137 · percentile:145
+
+## src/stopped.js
+
+OTHER:5 · stoppedBy:8
 
 ## src/story.js
 
@@ -1658,6 +1664,10 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 - 175: Trilogy share: books 2..n only, and only the Trilogy loop applies it
 - 183: v1.23.0 dials: orbit damage, ring by level, zap damage, card text
 - 194: Unreliable Narrator split children inherit the parent book share; tolerant of a missing share
+
+## test/stopped.test.js
+
+- 5: the end screen names the last source of damage
 
 ## test/story-meta.test.js
 

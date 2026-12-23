@@ -11,6 +11,7 @@ import { KITS, kitById } from './kits.js';
 import { roomsIn, WINGS } from './story.js';
 import { bookOf, chapterOf } from './books.js';
 import { chapterLabel, contInfo, nextUp, placeName } from './book-menu.js';
+import { stoppedBy } from './stopped.js';
 import { initBookshelf, prepareStory, syncShelf, maybeNotice, hideNotice, showLostCard } from './bookshelf.js';
 import { buildRecord, normalizeRuns, RUN_KEY, pushRun, encodeStats } from './runlog.js';
 import { BACKUP_KEYS, encodeBackup, decodeBackup, describeBackup } from './backup.js';
@@ -352,6 +353,7 @@ export function showGameOver() {
   const fineLine = `+${res.banked.toLocaleString()} 🪙${res.firstClear ? ' (first clear!)' : ''}${story && game.noise.banked ? ` · ${game.noise.banked} from noise` : ''}`;
   const rows = [
     ...(story ? [[bookOf(game.wingN).name, `${chapterLabel(game.wingN)} · ${wingDef().name}`], ['Room reached', won ? `${roomsIn(game.wingN)}/${roomsIn(game.wingN)} ✓` : `${game.wave}/${roomsIn(game.wingN)}`]] : []),
+    ...(!won && stoppedBy(game.lastHit, game.lastHitBoss, game.lastHitElite) ? [['Stopped by', stoppedBy(game.lastHit, game.lastHitBoss, game.lastHitElite)]] : []),
     ['Fines banked', fineLine], ['Fines to spend', `${progress.fines.toLocaleString()} 🪙`],
     ...(res.unlockedWing ? [['Unlocked', `🔓 ${unlockedName(res.unlockedWing)}`]] : []),
     ...(story ? [] : [['Score', score.toLocaleString() + (isBest ? ' ★ new personal best' : '')]]),

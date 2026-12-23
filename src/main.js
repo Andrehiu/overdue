@@ -334,7 +334,7 @@ function startRun(mode = 'endless', wing = 1, opts = {}) {
   game.flags = bagFlags(progress.bag, mode); game.kit = kitField(progress.bag, mode);
   syncLook();
   setRl(newCounters()); sm = makeMetrics(); zaps.length = 0; popGen = 0;
-  Object.assign(game, { picks: [], doorLog: [], lastHit: null, lastHitElite: false, lastRun: null });
+  Object.assign(game, { picks: [], doorLog: [], lastHit: null, lastHitElite: false, lastHitBoss: '', lastRun: null });
   setPlayer(makePlayer()); resetCourier(courier);
   player.hp = stats.maxHp;
   player.revives = bonus.revives;
@@ -1560,7 +1560,7 @@ function hurtPlayer(sx, sy, src = 'other', elite = false) {
     const dx = p.x - sx, dy = p.y - sy, d = Math.hypot(dx, dy) || 1; p.vx += (dx / d) * 380; p.vy += (dy / d) * 380;
     return;
   }
-  p.hp -= 1; addTaken(rl, src); game.lastHit = src; game.lastHitElite = elite;
+  p.hp -= 1; addTaken(rl, src); game.lastHit = src; game.lastHitElite = elite; game.lastHitBoss = game.boss?.name || '';
   mech.hurt?.(src);
   buzz(p.hp <= 0 ? [60, 40, 120] : 35);
   p.inv = stats.iframes;
