@@ -245,10 +245,20 @@ export function playConservatory(o, mv, mem, { loud = false, human = false, care
     if (tells.length && danger(p.x + mv.x * 30, p.y + mv.y * 30, p.r + 4)) mv = { x: 0, y: 0 };
   }
   // A Snapdragon never comes to you: once only they are left, go to the nearest, staying out of its reach.
-  if (!tells.length && !b && o.enemies.length && o.enemies.every((e) => e.type === 'snapdragon')) {
+  // And if nothing has been hurt for 5 s (something behind a shelf), do the same until a book lands. Otherwise play is as before.
+  const hp = o.enemies.reduce((a, e) => a + e.hp, 0);
+  mem.dry = hp < mem.hp || g.wave !== mem.room ? 0 : (mem.dry || 0) + 1;
+  mem.hp = hp; mem.room = g.wave;
+  const dry = mem.dry > 150;
+  if (!tells.length && !b && o.enemies.length && (dry || o.enemies.every((e) => e.type === 'snapdragon'))) {
     let best = null, bd = Infinity;
     for (const e of o.enemies) { const d = Math.hypot(e.x - p.x, e.y - p.y); if (d < bd) { best = e; bd = d; } }
-    if (bd > 100) mv = walkTo(o, best.x, best.y) || unit(best.x - p.x, best.y - p.y);
+    // Walk until it is close AND in sight (books stop at shelves), keeping to the middle of the lane so no shelf corner catches.
+    if (bd > 100 || (dry && !sees(o, p, best))) {
+      mv = walkTo(o, best.x, best.y) || unit(best.x - p.x, best.y - p.y);
+      const off = (v) => (Math.floor(v / 30) + 0.5) * 30 - v, along = Math.abs(mv.x) > Math.abs(mv.y), c = along ? off(p.y) : off(p.x);
+      if (Math.abs(c) > 4) mv = along ? unit(Math.sign(mv.x) * 0.3, Math.sign(c)) : unit(Math.sign(c), Math.sign(mv.y) * 0.3);
+    }
   }
   const near = o.enemies.filter((e) => e.type !== 'root' && Math.hypot(e.x - p.x, e.y - p.y) < o.stats.shhhRadius * 0.85).length;
   o.actions.shhh = !loud && (o.noisy ? o.shhhReady() && near >= 2 : near >= 4 && p.shhhT <= 0);

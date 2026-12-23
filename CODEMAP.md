@@ -230,6 +230,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/codex-creatures.test.js` | 25 |  |
 | `test/conservatory-attacks.test.js` | 52 | The Conservatory's monsters and vines can reach you, and every attack is warned first. |
 | `test/conservatory-enemies.test.js` | 200 | The Conservatory's monsters and boss (book 5): pure rules, no DOM. |
+| `test/conservatory-reach.test.js` | 57 | No Conservatory room can be left unfinishable: wherever a Snapdragon takes root (it never moves), the player can walk to a |
 | `test/conservatory-rooms.test.js` | 57 | Book 5 in its own rooms: every chapter and room of the Conservatory, 5 seeds each (225 rooms), at top noise, on a landscape phone |
 | `test/conservatory-sim.test.js` | 240 | A simulated player with auto-throw (it never aims at vines) in Conservatory rooms: are vines ever in the way of finishing? |
 | `test/courier-motion.test.js` | 146 | Courier motion (v1.31.0, Punchy): springs, pose timelines, squash, particles and the motion-off path. Pure maths, no canvas. |
