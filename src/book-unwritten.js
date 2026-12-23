@@ -30,6 +30,6 @@ export const UNWRITTEN_BOOK = {
     wing(3, 'roughdraft', { icon: '✏️', blurb: 'The floor goes fast. Holes stop them, not your books.', intro: 'An early draft of you has other plans.', taunt: 'I was here first.', cleared: 'Draft discarded.',
       shapes: ['scatter', 'pillars', 'reading'], weights: { bunny: 1.2, patron: 0.9, golem: 0.5, worm: 0.3 }, enemyTypes: { draft: 0.4, typo: 0.3, pen: 0.2, blot: 0.2 }, ink: { rate: INK.roughRate }, gapMult: 0.7, chapter: { spawnMult: 1.29 } }),
     wing(4, 'ghostwriter', { icon: '👻', blurb: 'He wrote every author you beat.', intro: 'Somebody has been writing all of this.', taunt: 'The last line is mine.', cleared: 'The page is yours.',
-      boss: 'ghostwriter', crowd: 14, shapes: ['pillars', 'reading', 'scatter'], weights: { bunny: 1, patron: 0.3, golem: 0.3, worm: 0.2 }, enemyTypes: { typo: 0.25, pen: 0.2, blot: 0.25, draft: 0.2 }, ink: {}, unlockShift: 2, chapter: { spawnMult: 1.4 } }),
+      boss: 'ghostwriter', crowd: 14, shapes: ['pillars', 'reading', 'scatter'], weights: { bunny: 1, patron: 0.3, golem: 0.3, worm: 0.2 }, enemyTypes: { typo: 0.25, pen: 0.2, blot: 0.25, draft: 0.2 }, ink: {}, unlockShift: 2, chapter: { spawnMult: 1.48 } }),
   ],
 };
