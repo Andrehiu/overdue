@@ -1,4 +1,4 @@
-# Books status (updated 23 Dec 2026, 15:26 SGT)
+# Books status (updated 23 Dec 2026, 15:31 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
@@ -58,6 +58,9 @@
 - **Stage 3, perk looks and gold hearts** (`claude/books-s3` c4f70b4, CI green, full QA passed). Tests 672/672 after merge, replay of 76 rooms identical.
 
 ## Notes for the next planner
+- **OWNER DECISION 15:31: "I think just make 2.2 the new 2.0 I will wait for that rather than ship a mid product."** So 2.0 = everything in docs/plans/to-8.5.md up to and including 2.2. No ship question before that and before two fresh critics have scored it (goal 8.5). **One branch again: `claude/books-200`;** next-210 is no longer used. The sessions for authors and menus merge books-200 into their branches.
+- Fixes 42e0496 (boss tint, card pictures, duel tips) merged locally as e863679, 740 tests, replay same; push when its CI is green.
+- Mix B interim: own-monster share passes in all 15 chapters; elite bursts and pages still 56 to 74% of hearts lost, being lowered with a per-wing elite share. Rooms session: `docs/handoffs/books-rooms.md`.
 - **2.1/2.2 sessions, started 15:27, 120 min:** authors rules 1 `session_014kswNiLrKCLrdSAVGHEncp` (`claude/authors-rules-1`, seam first), rules 2 `session_014kswNm78epTUkH8B6PjAbD` (`claude/authors-rules-2`), authors art (Opus) `session_014kswNmpM8geuTrHGCjumMD` (`claude/authors-art`), menus (Opus) `session_014kswNkNRNfAQ1ikeCisWQo` (`claude/menus-style`; sample page, then waits for the owner's yes). Still to hand out for 2.2: rug or centrepiece and two room shapes per book; The Conservatory (vines in the middle, The Perennial moves); DASH/SHHH! fade; authors' balance.
 - **Owner 15:26: "I can do a reset so no problem on limits. Just start work on the next 2 releases."** Usage is no longer a reason to wait; 2.1 and 2.2 run now on **`claude/next-210`** (from 12b697f; merge books-200 into it after each 2.0 merge). Handoffs: `books-authors.md` (3 sessions), `books-menus.md` (1). Never merge next-210 into books-200 before 2.0.0 is live.
 - **Owner 15:24: "push for 8.5 then".** Plan: `docs/plans/to-8.5.md` (2.1 seven rogue authors, 2.2 one finish; library and second Masterworks move back). 2.0 still ships first, on the owner's "ship". Artist is building title A, monsters B and the ending as defaults (until about 16:45); the owner hasn't answered with letters, another letter is a one-word switch.
