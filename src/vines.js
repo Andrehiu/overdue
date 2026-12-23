@@ -23,6 +23,7 @@ export const VINES = {
   cover: [0.14, 0.2, 0.3, 0.38],        // by noise tier: at most this share of the floor has a vine of any state (resting ones count)
   maxBlocked: [0.06, 0.1, 0.17, 0.22],  // and at most this share is blocking: loud play has to LOOK different
   spawnEvery: 1.4,               // s between new strands (at the quiet rate)
+  snare: null,                   // {every, warn}: now and then a strand closes on the very cell you stand in (see `shut`)
   openShare: 1 / 3,              // this share of strands comes up in the open middle of the floor, not beside a wall or shelf
   strand: 5, wallStrand: 9,      // cells per strand (the longer one for hedge walls)
   straight: 2.5, wallStraight: 14, turn: 1,
@@ -60,7 +61,7 @@ export function newVines(seed, room, opts = {}) {
     dir: new Int8Array(n), len: new Uint8Array(n), child: new Uint8Array(n), wait: new Float32Array(n),
     list: [],                     // indices with a vine (any state)
     blocked: Uint8Array.from(walk),   // walk | blocking vines: hand this to the flow field
-    version: 0, spawnT: 0, lure: null, extra: 0,
+    version: 0, spawnT: 0, snare: null, snareT: 0, lure: null, extra: 0,
     middle: [], touched: new WeakMap(), touchedKey: new Map(),
     seen: new Int32Array(n), stack: new Int32Array(n), mark: 0, roots: [], free: 0, blocking: 0,
   };
@@ -215,6 +216,7 @@ export function step(v, dt, env = {}) {
   if (v.spawnT >= c.spawnEvery) { v.spawnT = 0; if (v.list.length < cap) newStrand(v, env, ev); }
 
   const maxBlock = Math.floor(v.free * byTier(c.maxBlocked, tier)), count = v.list.length;
+  if (c.snare && env.player) stepSnare(v, dt, rate, maxBlock, env.player, ev);
   let checks = 2;   // connectivity checks per step, so a full room stays cheap
   for (let n = 0; n < count; n++) {
     const i = v.list[n], s = v.state[i];
@@ -258,6 +260,36 @@ export function step(v, dt, env = {}) {
       ev.push(at('blocked', v, i));
     }
   }
+  return ev;
+}
+
+/** The snare: aimed at the cell you stand in, warned for `warn` s (never sped up), then 'snare' with `caught` if you stayed. */
+function stepSnare(v, dt, rate, maxBlock, p, ev) {
+  const c = v.cfg.snare, s = v.snare;
+  if (!s) {
+    if ((v.snareT += dt * rate) < c.every || v.blocking >= maxBlock) return;
+    const x = Math.floor(p.x / v.cell), y = Math.floor(p.y / v.cell), i = y * v.cols + x;
+    if (x < 0 || y < 0 || x >= v.cols || y >= v.rows || v.blocked[i] || !canBlock(v, i)) return;   // try again next step
+    v.snareT = 0;
+    v.snare = { i, t: 0, k: 0, dur: c.warn, max: maxBlock, ...centre(v, i) };
+    ev.push(at('snareWarn', v, i, { time: c.warn }));
+    return;
+  }
+  s.t += dt; s.k = Math.min(1, s.t / s.dur);
+  if (s.t < s.dur) return;
+  v.snare = null;
+  ev.push(at('snare', v, s.i, { caught: gap(v, s.i, p) < (p.r || 0) * 0.5, max: s.max }));
+}
+
+/** Close cell `i` at once (after a snare): only if it seals nothing off, is under the cap and nothing is standing on it. */
+export function shut(v, i, env, max) {
+  const ev = [];
+  if (v.blocked[i] || v.blocking >= max || !canBlock(v, i)) return ev;
+  for (const b of [env.player, ...(env.enemies || []), ...(env.pickups || [])]) if (b && gap(v, i, b) < (b.r || 0)) return ev;
+  if (v.state[i] === NONE) v.list.push(i);
+  v.state[i] = BLOCKING; v.t[i] = 0; v.k[i] = 1; v.hits[i] = 0;
+  setBlocked(v, i, true, ev);
+  ev.push(at('blocked', v, i));
   return ev;
 }
 

@@ -24,10 +24,10 @@ import { Rng, clamp, angleDiff, TAU } from './util.js';
 export const PLANTS = {
   hitShare: 0.8,               // share of the player's radius that must be inside an attack
   safe: 220, doorClear: 130,   // no ambush placed or creeping closer than this to the room's start / a door
-  snapdragon: { r: 15, reach: 190, width: 30, lead: 0.5, seeds: { n: 5, spread: 0.28, speed: 170 }, warn: 0.7, bite: 0.2, stuck: 1.2, recover: 0.45, closed: 0.35, guardNear: 40, guardFar: 95 },
-  puff: { r: 12, speed: 34, wobble: 1.1, warn: 0.4, spread: 0.45, cloudR: 55, cloud: 2.5, maxClouds: 4, sneeze: 2, immune: 2, scatter: 0.6 },
+  snapdragon: { r: 15, reach: 190, width: 30, lead: 0.7, seeds: { n: 5, spread: 0.28, speed: 170 }, warn: 0.7, bite: 0.2, stuck: 1.2, recover: 0.45, closed: 0.35, guardNear: 40, guardFar: 95 },
+  puff: { r: 12, speed: 34, wobble: 1.1, warn: 0.6, ring: { n: 5, speed: 90 }, spread: 0.45, cloudR: 55, cloud: 2.5, maxClouds: 4, sneeze: 2, immune: 2, scatter: 0.6 },
   hog: { r: 15, quills: { n: 8, speed: 150 }, walk: 55, roll: 280, trigger: 260, curl: 0.7, maxRoll: 2.4, maxBounces: 0, dizzy: 1.8, cooldown: 1.1, curled: 0.5, rolling: 0.35, knock: 320 },
-  mantis: { r: 14, reach: 230, width: 32, lead: 0.5, seeds: { n: 5, spread: 0.22, speed: 190 }, trigger: 210, creep: 70, lie: 0.7, unfold: 0.65, strike: 0.2, fold: 0.7, flat: 0.5, twitchEvery: 2.4, twitch: 0.45 },
+  mantis: { r: 14, reach: 230, width: 32, lead: 0.65, seeds: { n: 5, spread: 0.22, speed: 190 }, trigger: 210, creep: 70, lie: 0.7, unfold: 0.65, strike: 0.2, fold: 0.7, flat: 0.5, twitchEvery: 2.4, twitch: 0.45 },
   boss: {
     r: 34, lives: 3, react: 0.4, bloom: 1.2, idle: 1.4, rest: 1, wither: 1.2, regrow: 6, lastRegrow: 9,
     roots: 4, rootDist: 120, rootR: 14, rootHp: 0.04, weaken: 0.08,       // rootHp: share of base HP; weaken: next life's HP lost per cut root
@@ -169,6 +169,26 @@ export function stepPuff(m, dt, env) {
   return ev;
 }
 
+/** The ring of seed pages a popping puff throws: five, slow, with room to stand between them. */
+export function seedPages(x, y, turn = 0) {
+  const c = PLANTS.puff.ring;
+  return { type: 'pages', by: 'puff', list: Array.from({ length: c.n }, (_, i) => {
+    const a = turn + (i * TAU) / c.n;
+    return { x, y, vx: Math.cos(a) * c.speed, vy: Math.sin(a) * c.speed };
+  }) };
+}
+/** A puff beaten by a book swells once more before it throws its seeds: {x, y, turn, t, dur}. Returns the pages events that are due. */
+export function stepSeedRings(rings, dt) {
+  const ev = [];
+  for (let i = rings.length - 1; i >= 0; i--) {
+    const r = rings[i];
+    if ((r.t += dt) < r.dur) continue;
+    rings.splice(i, 1); ev.push(seedPages(r.x, r.y, r.turn));
+  }
+  return ev;
+}
+export const newSeedRing = (x, y, turn = 0) => ({ x, y, turn, t: 0, dur: PLANTS.puff.warn });
+
 /** Add the cloud of a 'pop' event; the oldest goes once there are too many. */
 export function addCloud(clouds, pop) {
   clouds.push({ x: pop.x, y: pop.y, r: 1, full: pop.r, t: 0, dur: pop.dur, k: 0 });
@@ -234,7 +254,7 @@ export function stepHog(m, dt, env) {
     case 'walk':
       m.cooldown = Math.max(0, m.cooldown - dt);
       if (!m.cooldown && dist(m, p) <= c.trigger) {
-        m.angle = toward(m, p);
+        m.angle = ahead(m, p, c.curl);   // where you are going to be when it rolls
         enter(m, 'curl', c.curl, ev);
         ev.push({ type: 'warn', x: m.x, y: m.y, angle: m.angle, len: c.trigger, width: m.r * 2, time: c.curl });
       } else walk(m, p, c.walk, dt, env);
