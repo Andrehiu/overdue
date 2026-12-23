@@ -2324,7 +2324,7 @@ async function newPlayerFlow(name, opts) {
   const rect = (sel) => page.evaluate((sel) => { const r = document.querySelector(sel).getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; }, sel);
   const hit = (a, b) => a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b;
   // Step the sim (holding the player's fire, so a slow machine can't shoot the beat away) until THIS beat's enemies are out: a limit in game time, not on the clock.
-  const beatReady = (n, beat) => page.evaluate(([n, beat]) => { window.__stepUntil((O) => O.guide?.beat === beat && O.enemies.length >= n, 120 * 30, true); __overdue.player.fireT = 0; }, [n, beat]);
+  const beatReady = (n, beat) => page.evaluate(([n, beat]) => { window.__stepUntil((O) => O.guide?.beat === beat && O.enemies.length >= n, 120 * 30, true); __overdue.player.fireT = 0; __overdue.render(); }, [n, beat]);   // drawn at once: the button glow is set while drawing
   const clearBeat = async () => {
     const from = await page.evaluate(() => __overdue.guide?.beat ?? -2);
     await page.evaluate(() => __overdue.killAll());
