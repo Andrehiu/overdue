@@ -24,6 +24,7 @@ import { captureAtmosphere, motionReading } from './atmosphere.mjs';
 import { captureCast } from './cast.mjs';
 import { captureDressing, captureHud, hudSafeArea } from './dressing.mjs';
 import { captureLooks, goldTip } from './looks.mjs';
+import { bossClear } from './boss-clear.mjs';
 import { captureMoments } from './moments.mjs';
 import { BOSS_CASES, FRAME_MS, measureBossCase } from './bossload.mjs';
 
@@ -1923,6 +1924,37 @@ async function looksFlow() {   // v1.34.0: the 12 build looks at levels 1-3 (pic
   record('looks', 'gold-heart tip: none at 5 max hearts, shown at 6, only once per save', tip.five === 0 && tip.six === 1 && tip.again === 1 && tip.errors.length === 0, JSON.stringify(tip));
   return record.list;
 }
+async function bossClearFlow() {   // the chapter is saved when its boss falls, and counted once (scripts/qa/boss-clear.mjs)
+  const record = recorder();
+  const ctx = await browser.newContext(devices['iPhone 13 landscape']), page = await ctx.newPage(), errs = [];
+  page.on('pageerror', (e) => errs.push(e.message));
+  try {
+    for (const wing of [5, 43]) {   // an ordinary boss (the clear banner) and The Ghostwriter (his 5.8 s last scene)
+      await page.goto(URL0); await page.waitForFunction(() => window.__overdue);
+      const { atOnce, end, behind } = await bossClear(page, wing);
+      record('bossclear', `wing ${wing}: no closing line is left behind the stats`, !behind.length, behind.join(' | '));
+      if (wing === 43) await page.screenshot({ path: join(OUT, 'bossclear-43.png') });
+      record('bossclear', `wing ${wing}: cleared and banked as the boss falls, nothing added again on the end screen`, atOnce.cleared.includes(wing) && atOnce.lifetime > 0 && end.lifetime === atOnce.lifetime && end.fines === atOnce.fines, JSON.stringify({ atOnce, end }));
+    }
+    // A tip in play (boss room, or an ordinary one) stays in the strip above the room, where no monster or warning is drawn
+    for (const [w, h, wing, room] of [[667, 331, 43, 9], [844, 390, 24, 2]]) {
+      await page.setViewportSize({ width: w, height: h }); await page.goto(URL0); await page.waitForFunction(() => window.__overdue);
+      const r = await page.evaluate(async ([wing, room]) => {
+        const o = window.__overdue; o.startRun('story', wing); o.god(); o.startWave(room);
+        o.toast('The Quiet One hunts by sound. Stay quiet, and keep out of its reach.', 20000, true);
+        const t = document.querySelector('#toast').getBoundingClientRect(), p = document.querySelector('#btnPause').getBoundingClientRect();
+        return { top: t.top, bottom: t.bottom, left: t.left, right: t.right, pause: [p.left, p.top], h: innerHeight };
+      }, [wing, room]);
+      record('bossclear', `${w}x${h} wing ${wing} room ${room}: a tip sits in the top strip, clear of the floor and the pause button`, r.top >= 0 && r.bottom <= r.h * 0.13 && (r.right <= r.pause[0] || r.bottom <= r.pause[1]), JSON.stringify(r));
+      await page.screenshot({ path: join(OUT, `boss-tip-${w}.png`) });
+    }
+    const left = await page.evaluate(() => { const o = window.__overdue; o.startRun('story', 19); o.startWave(2); o.stepN(2); const in19 = !!o.quietRoom; o.startRun('story', 1); o.stepN(2); return { in19, after: !!o.quietRoom }; });
+    record('bossclear', 'The Quiet One\'s room is gone once you leave The Horror', left.in19 && !left.after, JSON.stringify(left));
+    record('bossclear', 'no page errors', !errs.length, errs.join('; ').slice(0, 200));
+  } catch (e) { record('bossclear', 'boss clear flow completed', false, e.message.split('\n')[0]); }
+  await ctx.close();
+  return record.list;
+}
 async function momentsFlow(name, device) {   // slow look moments: card loops, the 3/3 moment, the slow last hit
   const record = recorder(), area = `moments/${name}`;
   const r = await captureMoments(browser, device, URL0.replace('?debug=1', ''), join(OUT, 'moments'), name);
@@ -2611,6 +2643,7 @@ async function basicsFlow() {
   if (want('atmosphere')) tasks.push(() => atmosphereFlow());
   if (want('dressing')) tasks.push(() => dressingFlow());
   if (want('looks')) tasks.push(() => looksFlow());
+  if (want('looks') || want('bossclear')) tasks.push(() => bossClearFlow());
   if (want('looks')) for (const [n, d] of [['phone-844x390', { ...devices['iPhone 13 landscape'], viewport: { width: 844, height: 390 }, screen: { width: 844, height: 390 } }], ['iphone-se', { ...devices['iPhone 13 landscape'], viewport: { width: 667, height: 331 }, screen: { width: 667, height: 375 } }]]) tasks.push(() => momentsFlow(n, d));
   if (want('cast')) tasks.push(() => castFlow());
   if (want('endscreen')) tasks.push(() => endScreenEdgeFlow());

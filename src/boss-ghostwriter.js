@@ -78,7 +78,7 @@ function pose(e) {
   f.x = e.x; f.y = e.y; f.r = e.r; f.flash = e.flash > 0;
   if (e.rev) {
     f.state = 'reveal'; f.t = e.rev.t; f.k = e.rev.t / GHOSTWRITER.reveal; f.note = GHOSTWRITER.note;
-    f.y += 70 * Math.min(1, (1 - f.k) * 2.5);   // the notes start clear of the meter at the top, then he rises to his place
+    f.y += 70 * Math.min(1, (1 - f.k) * 2.7);   // the notes start clear of the meter at the top, then he rises to his place
   }
   return f;
 }

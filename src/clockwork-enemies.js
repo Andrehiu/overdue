@@ -197,15 +197,21 @@ export function planRow(m, player, rng) {
   return { letters, vx: 0, vy: down * C.pageSpeed, gap, dir, x0: m.x, angle: a };
 }
 
+// SHHH! and DASH lie over the room's bottom-right corner (room px, much the same on phones and iPad): a typing monster stays out from under them.
+const floorAt = (x, r, env) => env.H - r - (x + r > env.W - 130 ? 215 : x + r > env.W - 230 ? 130 : 0);
+const rightAt = (y, r, env) => env.W - r - (y + r > env.H - 130 ? 230 : y + r > env.H - 215 ? 130 : 0);
+
 function stepCrab(m, dt, env, ev) {
   const C = CLOCK.crab, p = env.player;
   if (m.state === 'walk' || m.state === 'ready') ride(m, dt, env);
   if (m.state === 'walk') {
     // it sets up above or below the player, far enough to the side that the player is near the middle of its row
     const side = m.x <= p.x ? -1 : 1, above = p.y > C.range + m.r ? -1 : p.y < env.H - C.range - m.r ? 1 : m.y <= p.y ? -1 : 1;
-    walk(m, clamp(p.x + (side * m.line) / 2, m.r, env.W - m.r), clamp(p.y + above * C.range, m.r, env.H - m.r), CLOCK.def.crab.speed, dt, env);
+    const tx = clamp(p.x + (side * m.line) / 2, m.r, env.W - m.r), under = m.y > floorAt(m.x, m.r, env) + 1;
+    walk(m, under ? m.x : tx, under ? floorAt(m.x, m.r, env) : clamp(p.y + above * C.range, m.r, floorAt(tx, m.r, env)), CLOCK.def.crab.speed, dt, env);
+    if (!under) m.y = Math.min(m.y, floorAt(m.x, m.r, env));
     m.dir = p.x >= m.x ? 1 : -1;
-    if (m.t >= m.dur) {
+    if (m.t >= m.dur && !under) {
       enter(m, 'ready', ev, C.ready); m.facing = p.y >= m.y ? Math.PI / 2 : -Math.PI / 2;
       ev.push({ type: 'warn', what: 'crab', time: C.ready, x: m.x, y: m.y });
     }
@@ -215,7 +221,7 @@ function stepCrab(m, dt, env, ev) {
       enter(m, 'type', ev, C.count * C.letter);
     }
   } else if (m.state === 'type') {   // the carriage: the crab shifts along as the letters appear
-    m.x = m.x0 + m.dir * C.slide * Math.min(1, m.t / m.dur);
+    m.x = Math.min(m.x0 + m.dir * C.slide * Math.min(1, m.t / m.dur), rightAt(m.y, m.r, env));
     while (m.typed < m.row.letters.length && m.t >= m.row.letters[m.typed].s / C.spacing * C.letter) ev.push({ type: 'letter', ...m.row.letters[m.typed++] });
     if (m.t >= m.dur) { enter(m, 'ding', ev, C.ding); ev.push({ type: 'ding', x: m.x, y: m.y }); }
   } else if (m.state === 'ding') {
@@ -225,7 +231,7 @@ function stepCrab(m, dt, env, ev) {
       enter(m, 'slide', ev, C.back);
     }
   } else if (m.state === 'slide') {
-    m.x = m.x0 + m.dir * C.slide * (1 - Math.min(1, m.t / m.dur));
+    m.x = Math.min(m.x0 + m.dir * C.slide * (1 - Math.min(1, m.t / m.dur)), rightAt(m.y, m.r, env));
     if (m.t >= m.dur) enter(m, 'walk', ev, env.rng.float(...C.walk));
   }
 }

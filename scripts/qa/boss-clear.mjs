@@ -1,0 +1,23 @@
+// A chapter is saved the moment its boss is beaten, not when the end screen opens: quitting (or swiping the app away) in between keeps it.
+import { bossRoom } from '../../src/story.js';
+
+/** `page` has window.__overdue (?debug=1). Beats the boss of `wing`, then reads the save at once and again on the end screen. */
+export async function bossClear(page, wing) {
+  await page.evaluate(([wing, room]) => { const o = window.__overdue; localStorage.removeItem('overdue.progress.v1'); o.startRun('story', wing); o.god(); o.startWave(room); }, [wing, bossRoom(wing)]);
+  await page.waitForFunction(() => window.__overdue.enemies.some((e) => e.type === 'boss'), null, { timeout: 20000 });
+  const read = () => page.evaluate(() => { const o = window.__overdue, p = JSON.parse(localStorage.getItem('overdue.progress.v1')) || {}; return { state: o.game.state, cleared: p.cleared || [], fines: p.fines || 0, lifetime: p.lifetime || 0, best: p.best || {}, earned: o.game.fines, banked: o.game.banked?.banked }; });
+  await page.evaluate(() => { const o = window.__overdue; for (let i = 0; i < 300 && o.enemies.some((e) => e.type === 'boss' && !e.dead); i++) { const b = o.enemies.find((e) => e.type === 'boss'); if (b.rev) b.rev.skip = true; o.stepN(2); o.damageEnemy(b, 1e7); o.stepN(2); } o.killAll(); o.stepN(6); });
+  // real time from here, however slow the machine: until the chapter is saved, or the clear banner is up without it. The Ghostwriter's
+  // last scene stays 'playing', so there only the save ends the wait early.
+  // (stragglers and late reinforcements are swept away meanwhile: a room with one left is not won yet)
+  await page.waitForFunction((wing) => (window.__overdue.game.state === 'playing' && window.__overdue.killAll(), window.__overdue.game.state !== 'playing') || (JSON.parse(localStorage.getItem('overdue.progress.v1'))?.cleared || []).includes(wing), wing, { timeout: 60000, polling: 250 }).catch(() => {});
+  const atOnce = await read();
+  await page.waitForFunction(() => (window.__overdue.game.state === 'playing' && window.__overdue.killAll(), window.__overdue.game.state === 'gameover'), null, { timeout: 90000, polling: 250 });
+  // The Ghostwriter's closing lines must be gone once the stats are up: collect the text drawn over two more frames
+  const behind = await page.evaluate(() => new Promise((done) => {
+    const proto = CanvasRenderingContext2D.prototype, real = proto.fillText, seen = new Set();
+    proto.fillText = function (text, ...a) { if (/Every author|nobody left|page is yours/.test(text)) seen.add(text); return real.call(this, text, ...a); };
+    requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => { proto.fillText = real; done([...seen]); })));
+  }));
+  return { atOnce, end: await read(), behind };
+}
