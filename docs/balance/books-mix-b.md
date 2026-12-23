@@ -81,3 +81,17 @@ Open: Conservatory 2 is easier than Conservatory 1, and Unwritten 2 easier than 
 Health dial (`hpBoost`, at most 1.35): median time of cleared runs with it against without it, 8 runs each, is -5% to +12%.
 Time against books-200 was not compared fairly (its runs mostly die early).
 Not done: `npm run qa`, a look at the new warnings on screen, finale fight lengths, the same-crowd speed pair for Clockwork.
+
+## Last round (new room layouts on; replaces the table above)
+
+Snapdragons now join Conservatory 2 from room 3; a popped tick swells 0.6 s, then throws five slow pages.
+120 runs per chapter except 31 and 42 (24 runs). Chapters 31, 33, 39, 41, 42 were not re-run after the last dial changes elsewhere.
+
+| Chapter (target / win) | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| Conservatory | 51 / 68 | 46 / 44 | 42 / 42 | 38 / 45 | 33 / 38 |
+| Clockwork | 49 / 57 | 44 / 46 | 40 / 34 | 36 / 26 | 31 / 28 |
+| Unwritten | 47 / 46 | 42 / 42 | 38 / 44 | 34 / 42 | 28 / 23 |
+
+Only Conservatory 1 is more than 10 points off (68 against 51): elites are already 57% of its hearts and its health dial is at 1.35.
+Warnings looked at at 844x390: snapdragon, hog, mantis and vine snare give 1.3 s or more before a heart; the two rings swell 0.6 s before their pages fly.
