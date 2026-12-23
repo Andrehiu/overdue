@@ -4,6 +4,7 @@ The plan and the owner's decisions, kept current by the planner session. **Plann
 Coder sessions are tagged `overdue-coder` and titled `Overdue · v<version> <topic>`; their prompts are saved in `docs/handoffs/`.
 
 ## Current state (planning 14, 2026-12-22)
+- **Releases after 2.0 (owner, 23 Dec: "Make a product roadmap and do as much work as we can first"): `docs/plans/roadmap-2x.md`.** Built on `claude/next-210`; 2.0 goes first.
 - **FOLLOW `docs/plans/books.md` (owner, 22 Dec).** Story becomes seven books of five chapters, built in 17 stages on `claude/books-200`, tested once at the end, shipped once as v2.0.0 on the owner's "ship". Live progress: `docs/plans/books-status.md`. Chapter and monster detail: `docs/plans/books-direction.md`. `main` stays v1.31.0.
 - The older plans below (R2/R3 cast, perk-looks 1.31, wings 19-20, Acts III-V drafts) are replaced by the books plan where they overlap.
 - **Building now: v1.32.0 noise + instant Masterworks** (owner approved 22 Dec; "nothing goes live until I say ship"). Brief https://claude.ai/artifact/UQnCSB8YH5F3ikrbBGsJJm, coder prompt `docs/handoffs/1.32.0-noise.md`, run by planning 14 (`docs/handoffs/planning-14.md`). It is stage 1 of the books plan: no own playtest, tester or ship. Queued perk-looks / impacts / wings handoffs renumber when started.
@@ -64,6 +65,8 @@ Coder sessions are tagged `overdue-coder` and titled `Overdue · v<version> <top
 ## Decisions (newest first)
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-23 | 2.0 also gets common monsters dressed per book and fitting boss names. Work on later releases starts now, before 2.0 is live; order 2.1 special rooms, 2.2 library, 2.3 second Masterworks, 2.4 Final Notices (order: planner). | Owner |
+| 2026-12-23 | The original title screen stays, with a soft lamp flicker; more quiet touches to choose from. | Owner |
 | 2026-12-22 | The Ghostwriter is drawn at 75% size, and all its attacks must be dodgeable. | Owner |
 | 2026-12-22 | Up to 4 sessions at once again. Dewey's level 3 hit gets smaller: 3 birds in half the ring. | Owner |
 | 2026-12-22 | Five chapters per book, 9 rooms per chapter in books 3 to 7. No new drawing engine now: books first, plus same-look speed-ups that keep every effect. | Owner |

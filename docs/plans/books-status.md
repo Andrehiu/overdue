@@ -1,4 +1,4 @@
-# Books status (updated 23 Dec 2026, 17:37 SGT)
+# Books status (updated 23 Dec 2026, 17:41 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
@@ -58,6 +58,7 @@
 - **Stage 3, perk looks and gold hearts** (`claude/books-s3` c4f70b4, CI green, full QA passed). Tests 672/672 after merge, replay of 76 rooms identical.
 
 ## Notes for the next planner
+- **OWNER DECISION 17:41: "I have a lot of usage left so we can really push it. 1 and 2 is good. Let's work on things for future releases. Make a product roadmap and do as much work as we can first."** 1 = common monsters dressed per book, 2 = fitting boss names; both go into 2.0. Roadmap: `docs/plans/roadmap-2x.md`. `claude/next-210` moved up to ea4bb15; handoffs `docs/handoffs/next-*.md`. At most about 10 sessions at once: start the queue (music, library, second Masterworks) as slots free up.
 - **PUSHED 17:37: claude/books-200 = ea4bb15** (duel panel, rooms, combo looks and card height, original title + lamp flicker, monsters' edge, ending + fix, eel fix, seven chapter bosses). 806 tests, replay baseline r-auth2.json, full local QA 1711 of 1712: only wing 18 frame time (18.15 ms, limit 16.7). Rules 1 session makes that room cheaper with the same picture (19:30).
 - **CORRECTION, mix B:** the 24-46% was the share of monsters in the room that are the book's own, NOT of hearts lost. Hearts lost to own monsters: Conservatory 1%, Clockwork 24%, Unwritten 26%, Horror 1-3%, Western 6-14%. Two attempts shared the assumption "more own monsters = more danger"; it is wrong. Both mix sessions now first measure danger per monster kind, send a table, make the harmless ones dangerous fairly, then tune (20:30). Good enough for 2.0: elites under 50%, own + floor rule at least 20%, wins within 10.
 - Books 1 and 2 are balanced on mix A fc8c5db (92/80/78/62/40 and 57/47/42/38/32): frozen.

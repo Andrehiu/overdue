@@ -1,0 +1,9 @@
+You are a coder session for OVERDUE!. Follow CLAUDE.md. Never touch main, no PR, no version bump, start no sessions. Commits: no personal data. Every red CI run emails the owner: push work in progress with [skip ci] in the subject; without it only when npm test and the QA sections you touched pass on your own machine. Report to "@parent" (max 200 words): SHA, what is done, what is not checked. Base `claude/next-210`, branch `claude/next-library`. For 2.2. Read "After v2.0.0", "1. The library" in docs/plans/books.md and docs/plans/roadmap-2x.md on branch claude/affectionate-lovelace-3a52mz.
+
+# The library: fines rebuild a place
+1. `src/library.js` (pure): five rooms (Café, Map room, Bindery, Notice board, Gallery), each with 3 restoration steps, a price per step, what it gives, when it opens. All rooms together at most +5 points clear rate (it is information and convenience). Bindery and Notice board open with a "coming soon" that is not shown to players yet: hide them behind a flag.
+2. **Saved data:** new optional fields inside `overdue.progress.v1` only, repaired by normalizeProgress(); old saves load unchanged, a save from this version still loads in 2.0 without loss of old fields. No new key. Tests for both.
+3. **Prices are proposals:** one table in one place, worked out from fines per run (measure with the bot, books 1, 3, 5, 7), so that each step costs 2-4 good runs. The owner decides; report the table and the maths.
+4. Screens in the new menu style (claude/menus-style; merge it when the planner says it is in): the library as one picture with five spots, ruined to restored. Simple shapes now; an artist follows. Fits 667x331 without scrolling.
+5. Café: one of three small snacks before a run; Map room: what is behind the doors one room further ahead (src/doors.js); Gallery: finished spines, trophies, librarians.
+Endless unchanged. Budget 150 minutes.

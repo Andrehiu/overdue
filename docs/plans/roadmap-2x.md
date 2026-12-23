@@ -1,0 +1,30 @@
+# Roadmap after the books (owner, 23 Dec 2026: "Make a product roadmap and do as much work as we can first")
+
+**Rules.** 2.0 always goes first. Later releases are built on `claude/next-210` and its own feature branches, never merged into `claude/books-200`. Each release still needs the owner's own "ship". This replaces "don't start anything after v2.0.0 until it is live" (books.md, to-8.5.md); the rest of those files stands.
+**Risk we accept:** 2.1 and later are built before real players have tried 2.0. So: every feature is its own branch and can be dropped alone; no final balance and no polish round on them until 2.0's player notes are in; player fixes (2.0.x) always overtake.
+
+| Release | Promise to the player | What is in it | Can start now |
+|---|---|---|---|
+| **2.0** Seven books | Seven stories, each with its own rule | All of books.md and to-8.5.md, plus common monsters dressed per book and boss names that fit (owner, 23 Dec) | running |
+| **2.0.x** Fixes | It just works | Crashes, lost saves, unfair deaths; then chapters real players find too hard or easy; then readability | after 2.0 |
+| **2.1** Every book plays its own way | You do something different in every book | One special room per book (chapters 2 and 4, replaces a normal room), music per book, entrances for chapter bosses, a better last hit of a room | yes |
+| **2.2** The library | Your fines rebuild a place | Five rooms to restore: Café, Map room, Bindery, Notice board, Gallery (books.md); something to buy after book 3 | yes; prices need the owner's OK |
+| **2.3** Second Masterworks | The same perk, a different ending | 12 second Masterworks (books.md), chosen in the Bindery; different, not stronger (within 7 points) | rules yes |
+| **2.4** Final Notices | A reason to replay | Harsh rules for bigger payouts and a gold spine (books.md); endless that ends (needs the owner's yes: changes "endless stays as it was") | after 2.3 |
+| Later, not planned | | Using the room as a weapon, more room events, checkpoint at room 5, kit levels (on hold) | no |
+
+**Dropped:** "a choice between two doors": the game has it (src/doors.js: Rare Books, Break Room, Mystery Shelf).
+**Order changed:** books.md had the library as 2.1. Special rooms go first because sameness is the biggest gap (critics 6-6.5, planner); the library is information and convenience.
+
+## The seven special rooms (2.1)
+Movement only, one thumb. Failing never ends the run and never costs a heart by itself: the room just goes on as a normal room with normal fines. Success: a better pick or bonus fines. 45-75 seconds. Chapter 4's is the harder version.
+
+| Book | Room | What you do |
+|---|---|---|
+| Night Shift | Closing time | Pick up four returned books and walk each to its glowing gap on the shelves |
+| Sunken Stacks | Bail out | Hold three valves for 3 s each while the water rises |
+| Horror | Don't wake it | Cross the dark room by three candles; you hold your throws; every loud thing wakes something |
+| Western | The train robbery | A train rolls through; break three couplings before it leaves |
+| Conservatory | Prune the heart | Cut three buds of one big root while its vines grow |
+| Clockwork | Stop the clock | Ride the gears to three brakes before the hour strikes |
+| The Unwritten | Finish the sentence | Walk over the letters in order; the floor is written as you go |
