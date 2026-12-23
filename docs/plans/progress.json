@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T19:11:38Z",
+ "updated": "2026-12-23T19:15:29Z",
  "headline": "2.0 is built and passes every check. Last fixes from two critics are being made before the ship question. Nothing new is live for players.",
  "stages": [
   {
@@ -184,8 +184,8 @@
    "id": "w31",
    "order": 2,
    "task": "Each book's own monsters, smaller bursts: books 5 to 7",
-   "latest": "Checking that every kind of build can beat the late bosses",
-   "note": "Until 04:00"
+   "latest": "Weak perks against bosses: the first try helped mixed builds too much, being redone",
+   "note": "Until 04:15"
   },
   {
    "id": "w33",
@@ -226,8 +226,8 @@
    "id": "w54",
    "order": 1,
    "task": "New room layouts (2.0)",
-   "latest": "All 35 chapters are played again once tonight's fixes are in",
-   "note": "Waiting"
+   "latest": "Playing all 35 chapters, 48 games each",
+   "note": "Until about 04:45"
   },
   {
    "id": "w55",
