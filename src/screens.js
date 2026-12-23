@@ -6,7 +6,7 @@ import { $, contentRect, vh, tips, markTip, game, sound, progress, saveProgress,
 import { unlockedMenus, MENUS, newUnlocks, UNLOCK_FLAG, unlockToast, whatsNewAction, hasPlayed, whatsNewFlag, badgeFlag } from './newplayer.js';
 import { BUILD } from './version.js';
 import { NEW_IN_1_15, NEW_IN_1_27, pips, byId, normalizeTips } from './upgrades.js';
-import { bagUnlocked, RENOVATIONS, level, nextCost, renoText, canBuy, buy, strapCost, slots, buyStrap, buyKit, normalizeProgress, recordRun, unlockEverything, PROGRESS_KEY } from './meta.js';
+import { bagUnlocked, RENOVATIONS, level, nextCost, renoText, canBuy, buy, strapCost, slots, buyStrap, buyKit, normalizeProgress, resetProgress, recordRun, unlockEverything, PROGRESS_KEY } from './meta.js';
 import { KITS, kitById } from './kits.js';
 import { roomsIn, WINGS } from './story.js';
 import { bookOf, chapterOf } from './books.js';
@@ -422,7 +422,7 @@ export function initScreens() {
       return;
     }
     resetArmedUntil = 0;
-    setProgress(normalizeProgress(null)); saveProgress();
+    setProgress(resetProgress(progress)); saveProgress();
     btnReset.textContent = 'Reset progress'; btnReset.classList.remove('armed');
     renderFineBadges(); sound.play('click'); toast('Progress reset: 0 fines, wing 1, no Renovations');
   });

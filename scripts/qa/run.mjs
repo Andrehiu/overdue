@@ -961,6 +961,13 @@ async function noticeFlow() {
       const b = await page.$eval('#notice2 .art-hit', (e) => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && r.height >= 40; });
       record(area, 'a returning player sees it, button on screen', b);
       await shot(page, `notice-${name}`);
+      // A gamepad's A must press the notice's button, not a title button under it
+      await page.evaluate(() => { window.__padA = false; navigator.getGamepads = () => [{ axes: [0, 0, 0, 0], buttons: [{ pressed: window.__padA }] }]; });
+      await page.evaluate(() => { window.__padA = true; });
+      await page.waitForFunction(() => document.getElementById('notice2').hidden);
+      record(area, 'gamepad A closes it onto the bookshelf, no run starts underneath', await page.evaluate(() => { window.__padA = false; return __overdue.game.state === 'title' && !document.getElementById('story').hidden; }));
+      await page.evaluate(() => { localStorage.setItem('overdue.progress.v1', JSON.stringify({ ...JSON.parse(localStorage.getItem('overdue.progress.v1')), books: undefined })); }); await page.reload();
+      await page.waitForSelector('#notice2 .art-hit');
       await page.click('#notice2 .art-hit'); await page.waitForSelector(HIT('b0'));
       record(area, 'its button opens the bookshelf and saves "seen" inside books', await page.evaluate(() => document.getElementById('notice2').hidden && JSON.parse(localStorage.getItem('overdue.progress.v1')).books.notice === true));
       await page.reload(); await page.waitForFunction(() => window.__overdue);

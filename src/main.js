@@ -290,7 +290,7 @@ function onPadPress(i) {
   }
   if (game.state === 'paused' && i === 9) return resume();
   // Menu navigation: move focus between visible buttons, A to activate.
-  const who = document.getElementById('whoScreen');   // the librarian choice lies over the screens
+  const who = document.getElementById('whoScreen') || document.querySelector('#notice2:not([hidden])');   // the librarian choice and the 2.0 notice lie over the screens
   const btns = [...(who ? who.querySelectorAll('button') : document.querySelectorAll('.screen:not([hidden]) button:not([disabled])'))];
   if (!btns.length) return;
   const cur = btns.indexOf(document.activeElement);
