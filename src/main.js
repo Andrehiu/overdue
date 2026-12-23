@@ -21,7 +21,7 @@ import { bg, buildBackground, resetLights, render, statusSprite, aimStickShown, 
 
 import { splits, splitHp, SPLIT, STAMP, MAX_STAMPS, stampStep, inStamp, hardbackHit, HARDBACK, TETHER, tetherHit, tetherStep, unbind, tethered, puddleExpire, puddleSlow, PUDDLE } from './editions.js';
 import { tidePhase } from './tide.js';
-import { chapterFor, WINGS, roomsIn, bossRoom, eliteRoom, SURVIVE_SECONDS, difficulty, composeRoom, layoutSeed, roomShape, composeExtra } from './story.js';
+import { chapterFor, WINGS, roomsIn, bossRoom, eliteRoom, SURVIVE_SECONDS, difficulty, composeRoom, layoutSeed, roomShape, openShape, specialRoom, composeExtra } from './story.js';
 import { placeName } from './book-menu.js';
 import { DOORS, soleDoor, doorOffer, applyDoor, doorReward, mysteryPrize, rarePick } from './doors.js';
 import { GUIDE_FLAG, shouldGuide, GUIDE_BEATS, badgeFlag, badgedCards } from './newplayer.js';
@@ -39,6 +39,9 @@ import { updateOrbiters, updateCats, ORBIT_RADIUS } from './companions.js';
 import { sim } from './sim.js';
 import { mech, setMechanic, addMechanic } from './mechanics.js';
 import './mechanic-harbour.js';
+import { bookById } from './books.js';
+import { specialAt, startSpecialRoom, specialState } from './special-rooms.js';
+import { SPECIALS } from './specials/index.js';
 import { quietRoom } from './mechanic-quiet-one.js';
 import './boss-mort.js';
 import { duelRoom } from './mechanic-duel.js';
@@ -375,9 +378,10 @@ function startWave(n) {
   game.diff = isStory() ? applyDoor(difficulty(game.wingN, n), game.door) : null;
   if (game.diff && game.flags.stamp) game.diff = applyStamp(game.diff);   // Due-Date Stamp: a player-chosen cost on top of the curve
   // Story rooms keep the same shelf layout every time you play them, like handmade levels.
-  setArena(isStory() ? generateArena(layoutSeed(game.wingN, n), n, Math.round(game.diff.shelvesPerHalf * areaK()), roomShape(game.wingN, n)) : generateArena(game.seed, n));
+  const special = isStory() && !game.guide ? specialAt(game.wingN, n) : null;   // 2.1 (src/special-rooms.js)
+  setArena(isStory() ? generateArena(layoutSeed(game.wingN, n), n, Math.round(game.diff.shelvesPerHalf * areaK()), special ? openShape(game.wingN) : roomShape(game.wingN, n)) : generateArena(game.seed, n));
   arena.tide = null; game.tideT = 0; game.tidePh = 'dry';
-  setMechanic(isStory() ? qaMechanic || (wingDef().mechanic ?? chapterFor(game.wingN).mechanic) : null);   // src/mechanics.js
+  setMechanic(isStory() ? qaMechanic || (special ? 'special' : wingDef().mechanic ?? chapterFor(game.wingN).mechanic) : null);   // src/mechanics.js
   mech.roomStart?.(n);
   lib.roomStart(n);
   buildBackground();
@@ -391,16 +395,18 @@ function startWave(n) {
   game.surviveT = isSurvive() ? SURVIVE_SECONDS : 0;
   game.event = isStory() && !game.guide ? newEvent(n) : null;   // v1.29.0: some story rooms get a twist (events.js)
   game.prevEvent = game.event?.kind ?? null;
+  if (special) game.event = null;   // no twist on top; prevEvent keeps the next room's roll as it was
   game.ammo = pickBook(); game.ammoT = 0;
   player.dashStock = stats.dashCharges; player.dashCd = 0;
   if (isStory()) startNoiseRoom(n);
+  if (special) startSpecialRoom(special);
   pageRoom(n, { story: isStory(), boss: isStory() && game.diff.kind === 'boss' });
   if (goldTipDue(stats.maxHp, tipSeen('gold-heart'))) { markTip('gold-heart'); setTimeout(() => { if (game.state === 'playing') toast(TIPS['gold-heart'], 3600, true); }, 1800); }
   if (isNoisy() && !tipSeen('noise-tip')) { markTip('noise-tip'); setTimeout(() => { if (game.state === 'playing') toast('Louder pays more. SHHH! to bank it.', 3600, true); }, 1800); }
   if (isStory()) {
     const kind = game.diff.kind;
     const door = DOORS[game.door]?.banner;
-    const sub = game.guide ? 'Quick training: you can skip it' : kind === 'boss' ? BOSSES[bossKind()].lead || 'A rogue author approaches…' : kind === 'elite' ? '★ Elite room: they fight back' : n === 1 ? wingDef().intro : door || wingDef().name;
+    const sub = game.guide ? 'Quick training: you can skip it' : special ? special.line : kind === 'boss' ? BOSSES[bossKind()].lead || 'A rogue author approaches…' : kind === 'elite' ? '★ Elite room: they fight back' : n === 1 ? wingDef().intro : door || wingDef().name;
     const evSub = game.event ? EVENT_BANNER[game.event.kind] + (door && kind === 'normal' ? ' · ' + door.replace(/:.*/, '') : '') : '';
     game.kicker = game.guide ? '' : placeName(game.wingN);   // shown over the ROOM banner (the guided room's prompt sits there)
     banner(`ROOM ${n}/${roomsIn(game.wingN)}`, isSurvive() ? `SURVIVE ${SURVIVE_SECONDS} s: stay alive, no need to clear the room${door && kind === 'normal' && n > 1 ? ' · ' + door.replace(/:.*/, '') : ''}` : evSub || sub);
@@ -455,7 +461,7 @@ function banner(text, sub = '', secs, top = false) {
 
 /** Is this story room a Survive room (timer instead of "kill everything")? */
 
-/** The timer ran out: whatever is left vanishes in a SHHH-style wave (no score), then the room clears. */
+/** The timer ran out (or a special room was won): whatever is left vanishes in a SHHH-style wave (no score), then the room clears. */
 function endSurvive() {
   game.surviveT = 0;
   for (const e of enemies) burst(e.x, e.y, e.type === 'boss' ? 30 : 8, ['#9be7dc', '#fff'], 90, 0.4);
@@ -474,7 +480,8 @@ function settleRoom() {
   const bonus = Math.round((250 * game.wave + (game.noHitWave ? 500 : 0)) * stats.scoreMult);
   game.score += bonus;
   // Fines for the clear: story rooms pay by room type; endless pays more every 5 waves and for bosses.
-  const fine = isStory() ? Math.round(doorReward(game.wingN, game.wave, game.door) * stats.fineMult * (game.event?.caught ? THIEF.fineMult : 1)) : 1 + Math.floor(game.wave / 5) + (game.wave % 5 === 0 ? 15 : 0);
+  const won = mech.specialDone?.();   // a special room won after a Rare door (which already gives the better pick) pays double instead
+  const fine = isStory() ? Math.round(doorReward(game.wingN, game.wave, game.door) * stats.fineMult * (game.event?.caught ? THIEF.fineMult : 1) * (won && game.door === 'rare' ? 2 : 1)) : 1 + Math.floor(game.wave / 5) + (game.wave % 5 === 0 ? 15 : 0);
   game.fines += fine;
   if (game.event?.kind === 'drop') for (let i = pickups.length - 1; i >= 0; i--) if (pickups[i].type === 'goldbook') pickups.splice(i, 1);   // books still on the floor don't count
   const wingDone = isStory() && game.wave >= bossRoom(game.wingN);
@@ -489,7 +496,9 @@ function waveCleared() {
   mech.roomEnd?.(true);
   lib.roomCleared();
   const { bonus, fine, wingDone, noisePay } = settleRoom();
-  banner(wingDone ? 'CHAPTER CLEARED!' : 'SHELF CLEARED!', `${isStory() ? '' : `+${bonus.toLocaleString()} · `}+${fine} 🪙 fines${noisePay ? ` · +${noisePay} noise bonus banked` : ''}${game.noHitWave ? ' · flawless!' : ''}`);
+  const won = mech.specialDone?.();
+  if (won && game.door !== 'rare') game.rarePick = true;
+  banner(wingDone ? 'CHAPTER CLEARED!' : 'SHELF CLEARED!', `${won ? (game.door === 'rare' ? 'Double fines · ' : 'A better pick · ') : ''}${isStory() ? '' : `+${bonus.toLocaleString()} · `}+${fine} 🪙 fines${noisePay ? ` · +${noisePay} noise bonus banked` : ''}${game.noHitWave ? ' · flawless!' : ''}`);
   // Heal-or-heart (v1.27.0): replaces the Reading break and Patched Coat's heart. The story boss room ends the wing, so nothing is offered there.
   game.healPick = healPickDue({ story: isStory(), wave: game.wave, isElite: isStory() && game.wave === eliteRoom(game.wingN), wingEnd: wingDone, coat: game.flags.coat, door: game.door });
   if (isStory() && game.door === 'mystery') resolveMystery();
@@ -1013,7 +1022,8 @@ function step(dt) {
   if (game.state === 'playing') updateGuide(sdt);
   if (game.state === 'playing' && isNoisy()) updateNoise(sdt);
   pageStep(sdt);
-  if (game.state === 'playing' && isSurvive()) { game.surviveT -= sdt; if (game.surviveT <= 0 && mech.canFinish?.() !== false) endSurvive(); }
+  if (game.state === 'playing' && mech.specialDone?.()) endSurvive();
+  else if (game.state === 'playing' && isSurvive()) { game.surviveT -= sdt; if (game.surviveT <= 0 && mech.canFinish?.() !== false) endSurvive(); }
   else if (game.state === 'playing' && !game.guide && !spawnQueue.length && !telegraphs.length && !enemies.length && !thiefOpen(game.event) && !dropOpen(game.event) && mech.canFinish?.() !== false) waveCleared();
   if (game.state === 'waveclear') { game.clearT -= dt; if (game.clearT <= 0) (game.wingCleared ? (botDrive || !endsStory(wingDef()) ? showGameOver() : showEnding(showGameOver)) : showUpgrades()); }
   if (game.state === 'dying') { game.deathT -= dt; if (game.deathT <= 0) showGameOver(); }
@@ -1907,6 +1917,14 @@ requestAnimationFrame(frame);
 // Test hooks (only with ?debug) — used by the automated Playwright smoke test.
 if (DEBUG) {
   window.__overdue = {
+    startSpecial: (id, tier = 1) => {   // 2.1: a special room in its chapter (tier 1 = chapter 2, 2 = chapter 4)
+      const mod = SPECIALS.find((m) => m.id === id), wing = mod && bookById(mod.book).main[tier === 2 ? 3 : 1];
+      if (!wing) return false;
+      startRun('story', wing, { noGuide: true });
+      startWave(specialRoom(wing));
+      return true;
+    },
+    get special() { return specialState(); },
     startAuthor: (kind, wing = 1, room) => {   // 2.1: any rogue author in any room
       startRun('story', wing, { noGuide: true });
       const k = forceAuthor(kind);

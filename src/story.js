@@ -10,7 +10,7 @@ import { baseBudget, composeWave } from './waves.js';
 import { hashString, Rng } from './util.js';
 import { editionPlan } from './editions.js';
 import { CHAPTERS, CURVE, CURVE_ACT2 } from './chapters.js';
-import { bookOf, tierOf, setBuiltWings, EXISTING_WINGS } from './books.js';
+import { bookOf, chapterOf, tierOf, setBuiltWings, EXISTING_WINGS } from './books.js';
 import { registerTheme } from './themes.js';
 import { HORROR } from './book-horror.js';
 import { WESTERN } from './book-western.js';
@@ -53,6 +53,13 @@ export const SURVIVE_CHUNKS = [{ share: 0.2, from: 0.8, to: 6 }, { share: 0.3, f
 const SURVIVE_ROOMS = { 1: [3], 2: [], 3: [5], 4: [6], 5: [6], 6: [], 7: [5], 8: [3], 9: [], 10: [6], 11: [7], 12: [3], 13: [], 14: [6], 15: [] };   // wing 16 (v1.20.0) is absent: every room is "clear"
 /** 'clear' (kill everything) or 'survive' (stay alive SURVIVE_SECONDS). Deterministic per wing + room. */
 export const roomGoal = (wing, room) => ((SURVIVE_ROOMS[wing] || []).includes(room) ? 'survive' : 'clear');
+
+// Special rooms (2.1): wing -> room, for chapters 2 and 4 of each book (src/special-rooms.js). In place of a normal room, never the
+// first, elite or boss room and never next to a Survive room. A wing whose book has no room written yet plays it as a normal room.
+export const SPECIAL_ROOMS = { 2: 5, 7: 2, 13: 3, 17: 6, 20: 3, 22: 7, 25: 3, 27: 7, 30: 3, 32: 7, 35: 3, 37: 7, 40: 3, 42: 7 };
+export const specialRoom = (wing) => SPECIAL_ROOMS[wing] ?? null;
+/** 1 in chapter 2, 2 (harder) in chapter 4. */
+export const specialTier = (wing) => (chapterOf(wing) === 4 ? 2 : 1);
 
 // editions (v1.21.0): the Editions this wing's enemies may carry (src/editions.js). Wings without the field have none: wing 1 (tutorial) and none other since 1.22.0.
 // roomEase: { room: { budget: share, deathBurst: pages, weights } } eases one room where the bot found a spike; the room must stay harder than the one before and than the same room a wing earlier
@@ -248,6 +255,9 @@ export function composeExtra(wing, room, rng, d, cost) {
 export const layoutSeed = (wing, room) => 7919 * wing + 104729 * room;
 
 const forcedRoom = (wing, room) => room === eliteRoom(wing) || room === bossRoom(wing);
+
+/** An open, dry shape for a special room. */
+export const openShape = (wing) => ['pillars', 'reading'].find((x) => (WINGS[wing - 1] || WINGS[0]).shapes.includes(x)) || 'scatter';
 
 /**
  * Which layout shape a story room uses. Fixed per wing + room. Elite and boss rooms take the wing's

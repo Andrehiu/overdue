@@ -897,7 +897,7 @@ function drawHUD() {
   if (isStory()) {
     txt(`ROOM ${game.wave}/${roomsIn(game.wingN)}`, UW / 2, 26, 18, game.diff && game.diff.kind !== 'normal' ? '#ffd54a' : '#e8d9b0', 'center');
     if (game.state === 'playing' && isSurvive()) drawSurviveTimer();
-    else if (game.state === 'playing' && !game.boss) txt(`${short(wingDef().name, 28)} · ${left} left`, UW / 2, 44, 11, 'rgba(232,217,176,0.8)', 'center');
+    else if (game.state === 'playing' && !game.boss && !mech.ownsStrip?.()) txt(`${short(wingDef().name, 28)} · ${left} left`, UW / 2, 44, 11, 'rgba(232,217,176,0.8)', 'center');
   } else {
     txt(`WAVE ${game.wave}`, UW / 2, 26, 18, '#e8d9b0', 'center');
     if (game.state === 'playing' && !game.boss) txt(`${left} disturbance${left === 1 ? '' : 's'} left`, UW / 2, 44, 11, 'rgba(232,217,176,0.8)', 'center');
