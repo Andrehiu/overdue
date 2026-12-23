@@ -1,48 +1,55 @@
 # Books mix, session B: books 5 to 7 (wings 29 to 43)
 
-`scripts/books-balance.mjs --renos=max --runs=40 --seed=100 --all=1`, quiet, door policy `mixed`. 40 games: about ±15 points per chapter. No 120-game round was run.
+Stopped after the two rounds the planner allowed. `scripts/books-balance.mjs --renos=max --runs=40 --seed=100 --all=1`, quiet, door policy `mixed`.
+40 games: about ±15 points per chapter. No 120-game round was run.
 
 ## Own monsters (share of arrivals, rooms 1 to 8)
-Before 0 to 12%. After: at least 20 / 35 / 35 / 35 / 30% per chapter (`test/mix-b.test.js`).
+Before 0 to 12%. Now at least 20 / 35 / 35 / 35 / 30% per chapter (`test/mix-b.test.js`).
 Conservatory 1 and Unwritten 1 had none by design; they now have Puffs and Blots.
 
 ## Clear %
 | Book | 1 | 2 | 3 | 4 | 5 |
 |---|---|---|---|---|---|
-| Conservatory target | 41 | 36 | 31 | 26 | 22 |
-| before | 42 | 50 | 40 | 32 | 30 |
-| after | 80 | 58 | 32 | 30 | 10 |
-| Clockwork target | 40 | 35 | 30 | 25 | 21 |
-| before | 40 | 35 | 28 | 18 | 25 |
-| after | 45 | 50 | 40 | 25 | 20 |
-| Unwritten target | 39 | 34 | 29 | 24 | 20 |
-| before | 52 | 40 | 40 | 25 | 30 |
-| after | 52 | 72 | 50 | 45 | 58 |
+| Conservatory target | 51 | 46 | 42 | 38 | 33 |
+| now | 98 | 95 | 65 | 80 | 60 |
+| Clockwork target | 49 | 44 | 40 | 36 | 31 |
+| now | 90 | 85 | 55 | 58 | 40 |
+| Unwritten target | 47 | 42 | 38 | 34 | 28 |
+| now | 72 | 98 | 75 | 72 | 78 |
 
-Within 8 points: wings 31, 32, 34, 37, 38. The others need another pass.
+Within 10 points: wing 38 only. Every chapter is too easy.
 
 ## Hearts lost per source (all five chapters of a book, %)
 | Book | | elite pages + bursts | own monsters | other old monsters | bosses |
 |---|---|---|---|---|---|
-| Conservatory | before | 82 | 0 | 17 | 2 |
-| | after | 73 | 1 | 24 | 3 |
-| Clockwork | before | 79 | 5 | 15 | 2 |
-| | after | 59 | 24 | 14 | 4 |
-| Unwritten | before | 80 | 3 | 16 | 2 |
-| | after | 52 | 26 | 17 | 5 |
+| Conservatory | books-200 | 82 | 0 | 17 | 2 |
+| | now | 56 | 1 | 37 | 6 |
+| Clockwork | books-200 | 79 | 5 | 15 | 2 |
+| | now | 47 | 32 | 15 | 6 |
+| Unwritten | books-200 | 80 | 3 | 16 | 2 |
+| | now | 34 | 41 | 19 | 6 |
 
-The goal (elite under 40%, own at least 25%) is met only for the own share of The Unwritten. The vines deal no damage, and the bot is rarely hit by Puffs, Hogs, Mantiscripts or Snapdragons.
+Elite under 40%: The Unwritten only. Own at least 25%: Clockwork and The Unwritten. The vines deal no damage and Puffs none, and the bot is
+rarely hit by Hogs, Mantiscripts or Snapdragons, so The Conservatory cannot reach it without a change to how its monsters hurt.
+Patrons' shockwave ('ring') is the largest old-monster source.
 
-## What moves what
-- `eliteShare` (new, per wing: thins random elites in ordinary rooms; `difficulty()` and `threat()` do not see it) is the strongest dial: at 0.25, elite hearts fell to 0 to 60% but chapters were 70 to 95% clear.
-- Room budget (`spawnMult` +60 to 90%) won back only part of that. It also raises boss health, so finale fights are longer (not timed).
-- Patrons' shockwave ('ring') is the largest old-monster source.
+## Changed
+- Mix per chapter; `eliteShare` (thins random elites in ordinary rooms; `difficulty()` does not see it); `eliteRate` 0.7 (elites fire 30% less often).
+- `spawnMult` at most 1.3x books-200. Own monsters: 30% more health (rounded), about 25% shorter rests (warnings unchanged), `early` 0.7
+  (they arrive sooner). Tick's one-at-a-time limit kept; no new cap on the others.
+- Conservatory vines: a third of strands start in the open middle of the floor, one new strand every 1.4 s (was 1.6).
+- The Perennial comes up somewhere else at each of its two phase changes.
+- `MAX_BURST` 8. `test/fixtures/fixed.json` re-recorded (only `deathBurst` differs; endless identical).
+- Two tests adjusted: Conservatory 1 now has Puffs; a middle strand may be refused and warn twice before it closes.
 
 ## Speed (`scripts/speed/books.mjs`, 3 samples of 30 frames, against live wing 18; limit 1.10, Clockwork 1.33)
 | Book | boss | busy |
 |---|---|---|
-| Conservatory | 0.93 | 0.56 |
-| Unwritten | 1.06 | 0.90 |
-| Clockwork | 1.44 (books-200: 1.20) | 1.50 (books-200: 1.24) |
+| Conservatory | 0.89 | 0.80 |
+| Unwritten | 0.92 | 0.90 |
+| Clockwork | 1.21 | 1.38 |
 
-Clockwork is over its limit. The cause was not investigated. The script holds 20 monsters, so the effect of the larger room budget on real screens is not measured.
+Clockwork's busy room is over its limit; repeated samples ranged 1.24 to 1.50. The script holds 20 monsters, so fuller rooms are not measured.
+
+## Not measured
+120-game rounds, finale fight lengths (boss health rises with `spawnMult`), warned kinds on screen at once, the vines and The Perennial by eye.
