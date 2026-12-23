@@ -1,5 +1,5 @@
 # Menu style (2.2)
-One look for every screen, taken from the bookshelf and the new title: **wood wall, cream paper, ink outlines, one rounded typeface.**
+One look for every screen, taken from the bookshelf and "Who works tonight?": **wood wall, cream paper, ink outlines, one rounded typeface.**
 All menu styling is in `src/menus.css`; `src/game.css` holds only the page, the stage and the touch buttons. Checked on 32 screens at 4 sizes by `npm run qa -- --only=menustyle`.
 Before and after pages: `node scripts/art/menus-preview.mjs <folder of an older checkout>`.
 
@@ -9,6 +9,9 @@ Before and after pages: `node scripts/art/menus-preview.mjs <folder of an older 
 | Paper | All reading text sits on paper `#fff4d8`: 3 px ink `#140a08` border, 14 px corners, darker bottom edge `#d9c592`, hard shadow (no blur). Inner tiles `#f0dfb6`. |
 | Ink | Text `#2a1a14`, quiet text `#5b4335`, gains and levels `#0b574e`. On wood: `#f3ead2`. Contrast at least 4.5:1. |
 | Typeface | The bookshelf's stack only (`ui-rounded`, SF Pro Rounded ... `system-ui`). No downloads. Replaces the monospace and Courier fonts. |
+| The title screen | Not part of this style: it keeps its original quiet look (dark blurred room, glass buttons, typewriter letters), the owner's choice. Only its small text follows the 11 px rule. |
+| Fallback fonts | Inter and Arial come before `system-ui`, so QA measures letters about as wide as an iPhone's. Without them CI falls to DejaVu Sans, about 17% wider. |
+| Small text | Weight 500 for sentences, 700 and up only for names and numbers: bold small print is wide and shouts. |
 | Text sizes | Title 21 to 37 px, body 13 to 22 px, small 11 to 18 px, all from `--t1 --t2 --t3`. **Never under 11 px.** One exception, bigger: the fines you earned. |
 | Spacing | One gap, `--g` (6 px on a small phone, 14 on an iPad). Use it or a fraction of it. |
 

@@ -38,7 +38,7 @@ section{margin-top:34px;padding-top:20px;border-top:3px solid #a56c43}article{ma
 img{display:block;width:100%;height:auto;border-radius:10px}figure{margin:0}figcaption{font-size:15px;color:#d9c3a4;margin:4px 0 10px}.two{display:grid;gap:4px 14px}@media(min-width:760px){.two{grid-template-columns:1fr 1fr}}
 summary{cursor:pointer;padding:11px 14px;background:#432a20;border-radius:10px;margin:4px 0 12px;font-weight:700}summary:focus-visible{outline:4px solid #ffd54a}ul{margin:0;padding-left:1.2em}li{margin:0 0 6px;max-width:66ch}
 </style></head><body><main>
-<h1>One look for every menu</h1><p>Card C and the new style are built on every screen, with your picture 30% smaller. Before is on the left, now is on the right. It is on a branch, not live.</p>
+<h1>One look for every menu</h1><p>Card C and the new style are built on every screen, with your picture 30% smaller. The title keeps its original look. Before is on the left, now is on the right. It is on a branch, not live.</p>
 ${PARTS.map(([t, l]) => `<section><h2>${t}</h2>${l.map(([n, name]) => `${two('big', n, name)}<details><summary>${name} on a small iPhone</summary>${two('small', n, name)}</details>`).join('')}</section>`).join('')}
 <section><h2>What stopped you</h2><p>Every monster and boss has a portrait. The end screen and the Codex use them.</p>${fig('foes', 'All portraits')}</section>
 <section><h2>On an iPad and with the phone held upright</h2>${EXTRA.map((n) => `<div class="two">${fig(`new-ipad-${n}`, 'iPad')}${fig(`new-turned-${n}`, 'iPhone held upright')}</div>`).join('')}</section>

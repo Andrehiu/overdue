@@ -1,7 +1,7 @@
 /* The page, the stage and what sits over play (touch buttons, the guided room). Every menu, dialog, tip and toast is in src/menus.css, which loads after this. */
 :root {
   --bg: #05030c; --teal: #9be7dc; --violet: #b48cff; --ui-scale: 1;
-  --round: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", Nunito, system-ui, sans-serif;
+  --round: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", Nunito, Inter, Arial, system-ui, sans-serif;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
