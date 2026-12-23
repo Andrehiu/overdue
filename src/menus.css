@@ -212,6 +212,7 @@ body.touch .touch-hint { display: block; }
 /* a combo is as tall as its neighbours: "New combo" sits on the picture, the last line on one row */
 .card.combo .gain { position: absolute; z-index: 2; left: 7px; top: calc(max(48px, 82px * var(--ui-scale)) - .35em); padding: 0 .5em; line-height: 1.45; font-size: var(--t3); color: var(--brown); background: var(--gold); border: 2px solid var(--ink-line); border-radius: 99px; }
 .screen .card.combo .lvl { letter-spacing: -.02em; font-size: var(--t3); white-space: nowrap; } .card.combo .why { letter-spacing: -.02em; font-weight: 500; }
+.card.combo .kw { visibility: hidden; } .cards:has(> :nth-child(4)) .card.combo .lvl .cap { display: none; }   /* "New combo" says it already; narrow cards have no room to say it twice */
 .offer-actions { display: flex; gap: 8px; width: 100%; } .screen .offer-btn { flex: 1 1 0; padding: 0 .4em; } .screen .offer-btn.take { --b: var(--brick); --hi: var(--brick-hi); --lo: var(--brick-lo); }
 .card-wrap:has(.offer-actions) { flex-basis: calc(400px * var(--ui-scale)); } .card-wrap:has(.offer-actions) .card { cursor: default; }
 #buildStrip .build-label { display: none; }
@@ -312,6 +313,9 @@ body.touch .touch-hint { display: block; }
 .controls { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; } .controls dt { font-weight: 900; color: var(--teal-ink); } .howto-controls p { margin-top: 5px; color: var(--soft); }
 .bestiary { list-style: none; display: grid; gap: 3px; align-content: start; } .bestiary b { font-weight: 900; }
 .perks-box { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 1em; padding: 3px 12px 7px; font-size: var(--t3); font-weight: 700; } .perks-box b { font-weight: 900; color: var(--teal-ink); }
+#howto.rules > :is(.cols, .perks-box, p) { display: none; }
+#bookRules { list-style: none; display: grid; gap: var(--g); margin: auto 0; padding: calc(var(--g) * 1.4) calc(var(--g) * 1.6); max-width: calc(820px * var(--ui-scale)); font-size: var(--t2); line-height: 1.2; font-weight: 600; color: var(--brown); background: var(--sheet); border: 3px solid var(--ink-line); border-radius: 14px; } #bookRules[hidden] { display: none; }
+#bookRules li { position: relative; padding-left: 1.1em; text-align: left; text-wrap: balance; } #bookRules li::before { content: ''; position: absolute; inset: 1px auto 1px 0; width: .6em; background: var(--spine); border: 1.5px solid var(--ink-line); border-radius: 2px; } #bookRules b { font-weight: 900; color: var(--teal-ink); }
 #howto > p.small { max-width: calc(1000px * var(--ui-scale)); line-height: 1.15; }
 
 /* =============================================================== the bookshelf, the open book and the 2.0 notice are drawn on canvas by src/art/shelf.js */
@@ -328,9 +332,11 @@ body.touch .touch-hint { display: block; }
 .nudge-card h3 { margin: 0 0 .3em; font-size: calc(var(--t1) * .86); font-weight: 900; line-height: 1.1; } .nudge-card p { margin: 0 0 .4em; } .nudge-card ol { margin: 0 0 .7em; padding-left: 1.4em; } .nudge-card .menu.row { gap: 8px; }
 #toast { position: absolute; z-index: 25; top: 4.5em; left: 50%; transform: translateX(-50%); width: max-content; max-width: 80%; padding: .35em 1em; font-size: var(--t2); font-weight: 800; line-height: 1.15; text-align: center; color: var(--paper); background: #4a2f26; border: 2.6px solid var(--ink-line); border-radius: 99px; box-shadow: 0 3px 0 rgba(0, 0, 0, .35); pointer-events: none; }
 #toast.low { top: auto; bottom: 4.2em; max-width: 60%; } #toast.foot { top: auto; bottom: .5em; }
-#toast.strip { top: calc(var(--sa-t) + .1em); max-width: 62%; font-size: var(--t3); padding: .15em .9em; border-width: 2px; }
-/* A tip during a duel, or one too long for one line: bottom middle, above a boss's bar, off the bell, the hand and the chapter name. */
-#toast.strip.duel, #toast.strip.tall, #toast.low.duel { top: auto; bottom: calc(var(--sa-b, 0px) + 44px); max-width: 44%; border-radius: 12px; }
+#toast.strip { top: auto; bottom: max(var(--floor, 5px), calc(var(--sa-b, 0px) * .5)); max-width: 60%; border-radius: 12px; font-size: var(--t3); padding: .15em .9em; border-width: 2px; }
+/* A tip during a duel: above a boss's bar, off the bell and the hand. */
+#toast.strip.duel, #toast.low.duel { top: auto; bottom: calc(var(--sa-b, 0px) + 44px); max-width: 44%; border-radius: 12px; }
+#bossLine { position: absolute; z-index: 5; left: 50%; bottom: 58px; transform: translateX(-50%); width: max-content; max-width: 60%; padding: .3em 1em .45em; line-height: 1.15; text-align: center; text-wrap: balance; color: var(--brown); background: var(--sheet); border: 3px solid var(--ink-line); border-radius: 14px; box-shadow: 0 3px 0 rgba(0, 0, 0, .35); pointer-events: none; }
+#bossLine b { display: block; font-size: max(14px, var(--t3)); font-weight: 900; color: var(--teal-ink); } #bossLine span { font-size: max(16px, var(--t2)); font-weight: 800; }
 #freePerks { position: absolute; left: 1em; top: 5em; z-index: 5; pointer-events: none; }   /* top left under the hearts: never blocks play */
 .free-perk { pointer-events: auto; display: grid; grid-template-columns: auto 1fr; column-gap: 8px; align-items: center; text-align: left; max-width: calc(300px * var(--ui-scale)); padding: 6px 12px 9px; font-size: var(--t2); line-height: 1.15; color: var(--brown); background: var(--sheet); border: 3px solid var(--ink-line); border-radius: 14px; animation: deal .35s ease-out both; }
 .free-perk .fp-label { grid-column: 1 / 3; font-size: var(--t3); font-weight: 800; color: var(--soft); } .fp-icon { grid-row: 2 / 4; line-height: 0; } .fp-icon .m-ico { width: 34px; height: 34px; } .free-perk strong { font-weight: 900; } .free-perk .fp-gain { font-size: var(--t3); font-weight: 800; color: var(--teal-ink); }

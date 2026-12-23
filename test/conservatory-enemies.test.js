@@ -179,3 +179,21 @@ test('The Perennial: the thorn ring opens where you can walk to, else straight a
     for (let k = 1; k <= 8; k++) { const a = at + ((h.gapAngle - at) * k) / 8; assert.ok(open(b.x + Math.cos(a) * d, b.y + Math.sin(a) * d), `seed ${seed}: the walk to the gap is clear`); }
   }
 });
+
+test('The Perennial comes up somewhere else at both phase changes, away from the player and never in a shelf', () => {
+  for (let seed = 1; seed <= 30; seed++) {
+    const env = world({ player: { x: 480, y: 420, r: 11 } }), b = E.newPerennial(seed, 480, 160, 100, env);
+    for (let life = 1; life <= 2; life++) {
+      until(b, env, 'idle');
+      const old = { x: b.x, y: b.y };
+      E.hurtPerennial(b, 1e9);
+      until(b, env, 'regrow');
+      assert.deepEqual({ x: b.x, y: b.y }, old, 'it moves only when it blooms again');
+      const ev = until(b, env, 'bloom');
+      assert.equal(ev.filter((e) => e.type === 'moved').length, 1, `seed ${seed} life ${life + 1}`);
+      assert.ok(Math.hypot(b.x - old.x, b.y - old.y) >= E.PLANTS.boss.hop);
+      assert.ok(Math.hypot(b.x - env.player.x, b.y - env.player.y) >= E.PLANTS.safe);
+      assert.ok(E.fits(env, b.x, b.y, b.r));
+    }
+  }
+});

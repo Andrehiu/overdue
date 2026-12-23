@@ -7,8 +7,8 @@ import { Rng, clamp } from './util.js';
 import { SOUND } from './quiet-one.js';
 
 export const SQUEAKER = { r: 10, warnR: 55, warn: 0.3, squeal: 1.2, every: 0.5, wound: 1.5 };
-export const LONG_ARM = { r: 11, reach: 90, from: 4, past: 18, half: 15, sense: 30, warn: 0.9, grab: 0.25, hit: 0.4, rest: 2.5, damage: 1, share: 0.8 };
-export const WHISPERER = { r: 14, speed: 28, step: 1.4, shout: 0.5, idle: 3, first: 1, hit: 0.3 };
+export const LONG_ARM = { r: 11, reach: 90, from: 4, past: 18, half: 15, sense: 30, warn: 0.9, grab: 0.25, hit: 0.4, rest: 1.7, damage: 1, share: 0.8 };
+export const WHISPERER = { r: 14, speed: 28, step: 1.4, shout: 0.5, idle: 2, first: 1, hit: 0.3 };
 
 /** Change state. `dur` = length of a timed state (drives k). */
 function to(e, state, ev, dur = 0) {

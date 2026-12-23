@@ -167,11 +167,16 @@ function clearShots() { hazards.length = 0; rings.length = 0; stamps.length = 0;
 /** The volley kills outright: no armour, no flood of new pages (main.js pays coins and adds no noise for src 'duel'). */
 function beat(e) { e.edition = undefined; e.under = false; sim.damageEnemy(e, e.hp, 0, 0, false, 'duel'); if (!e.dead) sim.damageEnemy(e, e.hp + 999, 0, 0, false, 'duel'); }
 
+const LESSON = {
+  early: 'Too early. No heart lost this first time: wait for his hand to drop.',
+  late: 'Too late. No heart lost this first time: tap as soon as his hand drops.',
+};
 const ON = {
   duelStart() {
     R.holding = true; R.screen = null; books.length = 0; R.res = null; R.total = 0; R.toll = null;
     R.spot = R.duel.boss && game.boss ? { x: game.boss.x, y: game.boss.y } : R.duel.target ? { x: R.duel.target.x, y: R.duel.target.y } : findSpot();
-    if (!tipSeen('duel-help')) { markTip('duel-help'); toast(DUEL_HELP, 4200, true); }
+    R.lesson = !tipSeen('duel-help');   // the first duel ever is a harmless lesson
+    if (R.lesson) { markTip('duel-help'); toast(DUEL_HELP, 4200, true); }
     R.count++;
   },
   throwsOn() { R.holding = false; },
@@ -187,6 +192,7 @@ const ON = {
   result(v) {
     R.stats[v.result]++; R.res = { at: game.time };
     sound.play(v.result === 'clean' ? 'upgrade' : 'hurt');
+    if (R.lesson && v.result !== 'clean') toast(LESSON[v.result], 4200, true);
   },
   volleyStart() { clearShots(); R.clouds.length = 0; books.length = 0; },
   shot(v) {
@@ -209,6 +215,7 @@ const ON = {
     clearShots(); R.was = null; R.gun = null; R.spot = null;
   },
   enemyShot(v) {
+    if (R.lesson) return;   // no shot, no heart lost
     const g = R.gun || R.spot || player;
     R.shot = { x: g.x, y: g.y, t: 0, flight: v.flight, dodged: false }; sound.play('shoot');
   },

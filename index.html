@@ -28,7 +28,7 @@
       <div class="menu">
         <div class="story-row">
           <button id="btnContinue" data-act="continue" class="primary" hidden>▶ Continue<small class="cap"></small></button>
-          <button id="btnStory" data-act="story" class="primary">▶ Story<small class="cap">books of five chapters</small></button>
+          <button id="btnStory" data-act="story" class="primary">▶ Story<small class="cap"></small></button>
         </div>
         <button data-act="play" data-menu="endless" hidden>∞ Endless shift<small class="cap">survive as long as you can</small></button>
         <button data-act="shop" data-menu="shop" class="shop-btn" hidden>🪙 Renovations <span class="fine-count"></span><small class="cap">permanent upgrades</small></button>
@@ -78,7 +78,8 @@
         <span>Each special: once per run</span>
       </div>
       <p class="muted small">Chain kills for a combo multiplier (up to ×4). Clear a wave without getting hit for a flawless bonus. Shelves block enemy pages — use them as cover.</p>
-      <div class="menu row"><button data-act="back">Back</button></div>
+      <ul id="bookRules" hidden></ul>
+      <div class="menu row"><button data-act="back">Back</button><button id="btnBookRules" data-act="bookrules" hidden>Book rules</button></div>
     </section>
 
     <section id="settings" class="screen" hidden>
@@ -261,6 +262,7 @@
       </div>
     </div>
     <div id="toast" role="status" hidden></div>
+    <div id="bossLine" role="status" hidden><b></b><span></span></div>
     <div id="freePerks" aria-live="polite"></div>
     <noscript><p class="screen">This game needs JavaScript.</p></noscript>
     <div id="buildPop" class="build-pop" role="dialog" aria-label="Build item details" hidden></div>

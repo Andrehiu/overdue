@@ -10,7 +10,7 @@ import { makePath } from '../src/quiet-one.js';
 import { NOISE } from '../src/noise.js';
 import { DT, ROOMS, NOISES, DRY, PHONE, dist, room, freeSpot } from './clockwork-sim.mjs';
 import { createGears, updateGears, carry, bend, reverseGears } from '../src/gears.js';
-import { CLOCK, step, stepAll, newTick, newShark, newCrab, newCuckoo, cuckooSpot, newGrandfather, grandfatherSpot, sweepOf, inSweep, safeSpot, safeReach, swingLen, planRow } from '../src/clockwork-enemies.js';
+import { CLOCK, step, stepAll, newTick, newShark, newCrab, newCuckoo, cuckooSpot, newGrandfather, grandfatherSpot, sweepOf, inSweep, safeSpot, safeReach, swingLen, planRow, newTickRing, stepTickRings } from '../src/clockwork-enemies.js';
 
 const open = (over = {}) => ({ W: 960, H: 540, player: { x: 480, y: 300, r: 11 }, rng: new Rng(1), dash: null, ...over });
 /** Step until done; returns the events and the states passed through. */
@@ -251,4 +251,13 @@ test('crab: never stands under the SHHH! and DASH buttons, walking or typing, ev
     assert.equal(inside, 0, `player ${px},${py}: under a button for ${(inside * DT).toFixed(1)} s`);
     assert.ok(typed, 'it still types');
   }
+});
+
+test('tick: a popped tick swells for 0.6 s, then throws five slow pages', () => {
+  const rings = [newTickRing(100, 100)];
+  assert.deepEqual(stepTickRings(rings, 0.5), []);
+  const [ev] = stepTickRings(rings, 0.11);
+  assert.equal(ev.list.length, 5);
+  assert.ok(ev.list.every((p) => Math.hypot(p.vx, p.vy) <= 100));
+  assert.equal(rings.length, 0);
 });

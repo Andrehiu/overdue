@@ -1,7 +1,7 @@
 // Book 6, The Clockwork Archive as a mechanic (src/mechanics.js): the gears in the floor here, the four monsters below them.
 // Rules: src/gears.js and src/clockwork-enemies.js. Art: src/art/clockwork.js, joined only through src/fit/clockwork.js.
 import { W, H, CELL, COLS, isSolidPx } from './arena.js';
-import { CLOCK, step as stepMonster, newTick, newShark, newCrab, newCuckoo, cuckooSpot, grandfatherKeepOut, grandfatherSpot } from './clockwork-enemies.js';
+import { CLOCK, step as stepMonster, newTick, newShark, newCrab, newCuckoo, newTickRing, stepTickRings, cuckooSpot, grandfatherKeepOut, grandfatherSpot } from './clockwork-enemies.js';
 import { createGears, updateGears, reverseGears, carry, bend, aimThrough } from './gears.js';
 import { fitTick, fitShark, fitCrab, fitCuckoo, fitLetter, fitGear, standClock, clearForGears } from './fit/clockwork.js';
 import { figure, override } from './fit/common.js';
@@ -159,6 +159,7 @@ function stepRoom(dt) {
   for (const e of enemies) if (e.stun > 0 && (e.gf || riding(e))) e.stun = 0;   // a clock never stops for a SHHH!, and a tick on your back stays on
   updateGears(R.gears, dt, { noise: isNoisy() ? game.noise.n : 0, noiseEffect: isNoisy(), walkSpeed: stats.speed });
   ride(dt);
+  for (const v of stepTickRings(R.rings, dt)) { rulePages(v.list, `page:${v.by}`, null); sound.play('shoot'); }
   R.tipT -= dt;
   if (R.tipT <= 0 && !tipSeen('gears-tip')) { markTip('gears-tip'); toast(GEAR_TIP, 4200, true); }
 }
@@ -172,7 +173,7 @@ function newRoom() {
   const start = boss ? standClock(arena, grandfatherSpot(W, H), H, COLS, CELL) : null;   // after the shelves are cleared: it copies them
   const opts = { ...wingDef().gears, ...floor, ...(boss ? { start, keepOut: [grandfatherKeepOut(W, H)] } : {}) };
   return { gears: createGears(arena, W, H, roomSeed('gears'), opts), figs: [], start, boss, rng: new Rng(hashString(`clock:${game.seed}:${game.wingN}:${game.wave}`)),
-    seq: 1, corpses: [], tipT: 1.2 };
+    seq: 1, corpses: [], rings: [], tipT: 1.2 };
 }
 
 // ---------------------------------------------------------------- drawing
@@ -202,6 +203,10 @@ function drawLit(ctx) {
   const a = artEnv(), gs = R.gears;
   for (let i = 0; i < gs.list.length; i++) ART.drawGearTell(ctx, fitGear(gs.list[i], (R.figs[i] ||= {}), R.boss), a);
   eachLetter((l) => ART.drawLetterTell(ctx, l, a));
+  ctx.save();   // a popped tick swelling before its pages
+  ctx.strokeStyle = '#ff4d5e'; ctx.fillStyle = 'rgba(255, 77, 94, 0.35)'; ctx.lineWidth = 3;
+  for (const r of R.rings) { ctx.beginPath(); ctx.arc(r.x, r.y, 10 + 14 * (r.t / r.dur), 0, 6.283); ctx.fill(); ctx.stroke(); }
+  ctx.restore();
 }
 function drawAbove(ctx) {
   if (!R) return;
@@ -219,7 +224,8 @@ addMechanic('gears', {
   kill(e, src) {
     if (!R) return;
     if (e.type === 'boss') { if (e.remains) R.corpses.push(e.remains(e)); if (e.gf) dropClock(); }
-    else if (KIND[e.type] && e.w && !e.burst) {
+    else if (e.type === 'tick' && e.w) R.rings.push(newTickRing(e.x, e.y, R.rng.float(0, 6.283)));   // however it dies, it pops
+    if (e.type !== 'boss' && KIND[e.type] && e.w && !e.burst) {
       const fig = KIND[e.type].fit(e.w, figure(e.fig.seed), player);
       fig.x = e.x; fig.y = e.y; fig.r = e.r; fig.flash = false;
       R.corpses.push({ at: game.time, fig, draw: KIND[e.type].draw, keep: 0.5 });

@@ -376,9 +376,11 @@ test('a lost wing-1 run that dies in the room after the elite room still affords
 test('every wing has room shapes; elite and boss rooms are open; shapes do not repeat back to back', async () => {
   const { WINGS, roomsIn, eliteRoom, bossRoom, roomShape } = await load('story');
   const { SHAPES, WATER_SHAPES, HULL_SHAPE } = await load('arena');
+  const { BOOK_SHAPES } = await load('book-shapes');
   for (let w = 1; w <= WINGS.length; w++) {
     const list = WINGS[w - 1].shapes;
-    assert.ok(list.length >= 1 && list.length <= 3 && list.every((s) => SHAPES.includes(s) || WATER_SHAPES.includes(s) || s === HULL_SHAPE), `wing ${w} shapes`);
+    const shared = list.filter((s) => !BOOK_SHAPES[s]);   // a later book's own layouts come on top of its three shared ones
+    assert.ok(shared.length >= 1 && shared.length <= 3 && shared.every((s) => SHAPES.includes(s) || WATER_SHAPES.includes(s) || s === HULL_SHAPE), `wing ${w} shapes`);
     const open = WINGS[w - 1].forced || ['pillars', 'reading'].find((s) => list.includes(s)) || 'scatter';
     for (let r = 1; r <= roomsIn(w); r++) {
       const s = roomShape(w, r);

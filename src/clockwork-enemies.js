@@ -33,10 +33,10 @@ export const CLOCK = {
     cuckoo: { r: 17, hp: 7, speed: 0, score: 180 }, grandfather: { r: 60, hp: 1, speed: 0, score: 2500 },
   },
   playerSpeed: 210,
-  tick: { jumpRange: 95, crouch: 0.7, jump: 0.35, jumpSpeed: 290, catch: 5, land: 0.6, count: 5, beat: 0.8, fly: 420, flyTime: 0.45, burst: 62, share: 0.6, pop: 0.4 },
-  shark: { orbit: 150, orbitSpeed: 1.5, circle: [2.2, 3.4], warn: 0.85, lead: 0.9, leap: 0.45, over: 90, minLen: 120, maxLen: 320, stuck: 1.8, fin: 0.4 },
-  crab: { range: 210, walk: [1.2, 2.4], ready: 0.6, letter: 0.1, count: 13, spacing: 24, gap: 100, reach: 80, ding: 0.35, back: 0.7, pageSpeed: 125, ahead: 30, slide: 130, first: 1.2 },
-  cuckoo: { shut: 2.5, warn: 0.65, shout: 1.9, range: 130, arc: 0.42, volleys: 3, every: 0.5, pages: 3, spread: 0.34, pageSpeed: 150 },
+  tick: { jumpRange: 95, crouch: 0.7, jump: 0.35, jumpSpeed: 290, catch: 5, land: 0.45, ring: { n: 5, speed: 90, warn: 0.6 }, count: 5, beat: 0.8, fly: 420, flyTime: 0.45, burst: 62, share: 0.6, pop: 0.4 },
+  shark: { orbit: 150, orbitSpeed: 1.5, circle: [1.6, 2.5], warn: 0.85, lead: 0.9, leap: 0.45, over: 90, minLen: 120, maxLen: 320, stuck: 1.8, fin: 0.4 },
+  crab: { range: 210, walk: [0.9, 1.8], ready: 0.6, letter: 0.1, count: 13, spacing: 24, gap: 100, reach: 80, ding: 0.35, back: 0.7, pageSpeed: 125, ahead: 30, slide: 130, first: 1.2 },
+  cuckoo: { shut: 1.85, warn: 0.65, shout: 1.9, range: 130, arc: 0.42, volleys: 3, every: 0.5, pages: 3, spread: 0.34, pageSpeed: 150 },
   grandfather: {
     wake: 1.4, top: 0.3, minTop: 170,                        // the clock's centre = the pendulum's pivot: top middle of the room
     centres: [2.35, Math.PI / 2, 0.79], sector: 0.45, bob: 56, minLen: 150, maxLen: 340,   // three sweeps; the bob's lane is len +/- bob
@@ -85,6 +85,22 @@ export function newTick(x, y) {
 function burst(m, ev) {
   ev.push({ type: 'burst', x: m.x, y: m.y, r: CLOCK.tick.burst, share: CLOCK.tick.share });
   enter(m, 'burst', ev, CLOCK.tick.pop); m.under = true;
+}
+
+/** A popped tick swells, then throws a ring of slow pages: {x, y, turn, t, dur}. stepTickRings returns the pages that are due. */
+export const newTickRing = (x, y, turn = 0) => ({ x, y, turn, t: 0, dur: CLOCK.tick.ring.warn });
+export function stepTickRings(rings, dt) {
+  const c = CLOCK.tick.ring, ev = [];
+  for (let i = rings.length - 1; i >= 0; i--) {
+    const r = rings[i];
+    if ((r.t += dt) < r.dur) continue;
+    rings.splice(i, 1);
+    ev.push({ type: 'pages', by: 'tick', list: Array.from({ length: c.n }, (_, k) => {
+      const a = r.turn + (k * Math.PI * 2) / c.n;
+      return { x: r.x, y: r.y, vx: Math.cos(a) * c.speed, vy: Math.sin(a) * c.speed };
+    }) });
+  }
+  return ev;
 }
 
 function stepTick(m, dt, env, ev) {

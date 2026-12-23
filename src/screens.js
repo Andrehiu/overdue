@@ -3,13 +3,18 @@
 // `hooks` (state.js), which main.js fills at boot, so this file never imports main.js.
 import { forfeit } from './noise.js';
 import { $, contentRect, vh, tips, markTip, game, sound, progress, saveProgress, tipSeen, tester, stats, rl, saveTips, keys, DEBUG, settings, saveJSON, SETTINGS_KEY, freeQueue, makePlayer, backend, isStory, loadJSON, wingDef, touch, hooks, setProgress, setTips, setPlayer } from './state.js';
+import { player, viewScale, uiK } from './state.js';
+import { H } from './arena.js';
+import { isBossWave } from './waves.js';
+import { BOOKS } from './books.js';
+import { isBookOpen } from './book-progress.js';
 import { unlockedMenus, MENUS, newUnlocks, UNLOCK_FLAG, unlockToast, whatsNewAction, hasPlayed, whatsNewFlag, badgeFlag } from './newplayer.js';
 import { BUILD } from './version.js';
 import { NEW_IN_1_15, NEW_IN_1_27, pips, byId, normalizeTips } from './upgrades.js';
-import { bagUnlocked, RENOVATIONS, level, nextCost, renoText, canBuy, buy, strapCost, slots, buyStrap, buyKit, normalizeProgress, resetProgress, recordRun, unlockEverything, PROGRESS_KEY } from './meta.js';
+import { bagUnlocked, RENOVATIONS, level, nextCost, renoText, canBuy, buy, strapCost, slots, buyStrap, buyKit, normalizeProgress, resetProgress, bankStep, runBonuses, unlockEverything, PROGRESS_KEY } from './meta.js';
 import { KITS, kitById } from './kits.js';
 import { roomsIn, WINGS } from './story.js';
-import { bookOf, chapterOf } from './books.js';
+import { STORY_CAP, bookOf, chapterOf } from './books.js';
 import { chapterLabel, contInfo, nextUp, placeName } from './book-menu.js';
 import { stoppedBy } from './stopped.js';
 import { iconize, setText, setLabel } from './icons.js';
@@ -18,6 +23,7 @@ import { layEnd } from './end-screen.js';
 import { initBookshelf, prepareStory, syncShelf, maybeNotice, hideNotice, showLostCard } from './bookshelf.js';
 import { buildRecord, normalizeRuns, RUN_KEY, pushRun, encodeStats } from './runlog.js';
 import { BACKUP_KEYS, encodeBackup, decodeBackup, describeBackup } from './backup.js';
+import { buttonSpots } from './render.js';
 
 const SCREENS = ['title', 'howto', 'settings', 'leaderboard', 'upgrade', 'doors', 'pause', 'gameover', 'codex', 'story', 'shop', 'bag', 'backup'];
 let settingsReturn = 'title', shopReturn = 'title', currentScreen = 'title';
@@ -27,7 +33,7 @@ export function showScreen(id) {
   if (id !== 'title') hideNotice();
   if (id !== currentScreen) $('#bagUnlock').hidden = true;
   currentScreen = id;
-  hooks.closeBuildPop(); $('#nudge').hidden = true;
+  hooks.closeBuildPop(); $('#nudge').hidden = true; if (id && id !== 'pause') clearBossLine();
   if (id) showDueNudge(id);
   document.body.classList.toggle('in-game', id === null);
   if (id === 'title') { renderFineBadges(); renderMenus(); }
@@ -49,7 +55,7 @@ function renderStoryButtons() {
   setLabel($('#btnContinue'), c.again ? '▶ Play again' : '▶ Continue');
   $('#btnContinue .cap').textContent = c.again || (c.chapter ? `${c.book} · chapter ${c.chapter}` : `Lost chapter: ${c.name}`);
   $('#btnStory').classList.toggle('primary', !played);
-  setLabel($('#btnStory'), played ? '📚 Bookshelf' : '▶ Story');
+  setLabel($('#btnStory'), played ? '📚 Bookshelf' : '▶ Story'); $('#btnStory .cap').textContent = STORY_CAP;
 }
 
 /** The pinned bottom button row is never wider than the content column above it (the widest block on that screen); buttons wrap. */
@@ -214,12 +220,28 @@ function renderBagRow() {
     : packed.length ? packed.map((k) => `${k.icon} ${k.gain}${k.price ? ` · ${k.price}` : ''}`).join('  |  ') : 'Empty: tap ＋ to pack a kit');
 }
 // The one-time card (marked seen in the tips key, so it never shows twice).
-function maybeBagUnlock(delay = 700) {
+function maybeBagUnlock(delay) {
   if (!bagUnlocked(progress) || tipSeen('bag-unlock') || tester.on) return;
   setTimeout(() => {
-    if (tipSeen('bag-unlock') || !$('#notice2').hidden || (game.state !== 'title' && game.state !== 'gameover') || currentScreen === 'story') return;
+    if (tipSeen('bag-unlock') || !$('#notice2').hidden || !$('#nudge').hidden || game.state !== 'title' || currentScreen !== 'title') return;   // only on the title, one card at a time
     markTip('bag-unlock'); $('#bagUnlock').hidden = false;
   }, delay);
+}
+
+// ---- How to play, second page: the rule of every later book that is open ----
+function renderBookRules() {
+  const open = BOOKS.slice(1).filter((b) => isBookOpen(progress, b.id)), list = $('#bookRules');
+  list.textContent = '';
+  for (const b of open) {
+    const li = document.createElement('li'), name = document.createElement('b');
+    li.style.setProperty('--spine', b.spine); name.textContent = b.name; li.append(name, ` ${b.rule}`); list.append(li);
+  }
+  $('#btnBookRules').hidden = !open.length;
+  showBookRules(false);
+}
+function showBookRules(on) {
+  $('#howto').classList.toggle('rules', on); $('#bookRules').hidden = !on;
+  setText($('#btnBookRules'), on ? 'Basics' : 'Book rules');
 }
 
 /** Run log (v1.14.0): append this run to `overdue.runs.v1` (newest 50). Never throws: a full or blocked store just skips it. */
@@ -234,13 +256,26 @@ function logRun(result) {
   } catch { /* storage blocked or full */ }
 }
 
-/** Bank the run's fines once (game over, wing cleared, or quitting mid-run). */
+/** What is saved now, read again before adding so another tab's purchases and fines are never undone. Memory if storage is blocked or empty. */
+function savedProgress() {
+  const raw = loadJSON(PROGRESS_KEY);
+  return typeof raw.fines === 'number' ? normalizeProgress(raw) : progress;
+}
+/** Add what this run has earned and not yet banked. The Renovation multiplier is the one the run started with. */
+function bankToDate() {
+  const res = bankStep(savedProgress(), { fines: game.fines, fineMult: game.fineRate, mode: tester.on ? 'tester' : game.mode, wing: game.wingN, room: game.wave, cleared: game.wingCleared }, game.paid);
+  game.paid = res.paid; setProgress(res.progress); saveProgress();
+  return res;
+}
+/** Mid-run: a cleared room or wave, or the page hidden or closed. The run goes on. */
+export function bankSoFar() { if (inRun() && !game.banked) bankToDate(); }
+
+/** End the run's banking once (game over, wing cleared, or quitting mid-run). */
 export function bankRun(result = 'q') {
   if (game.banked) return game.banked;
   forfeit(game.noise);   // death or quitting: the unbanked noise bonus is lost (a cleared wing banked it already)
   logRun(result);
-  const res = recordRun(progress, { fines: game.fines, mode: tester.on ? 'tester' : game.mode, wing: game.wingN, room: game.wave, cleared: game.wingCleared });
-  setProgress(res.progress); saveProgress();
+  const res = bankToDate();
   game.banked = res;
   return res;
 }
@@ -269,16 +304,60 @@ let toastTimer = 0;
 export function toast(msg, ms = 1600, low = false) {
   const el = $('#toast');
   if (game.state === 'gameover') return; // v1.12.1: toasts never sit on the end-screen headings
-  // In play, a tip (`low`) would sit over monsters and warnings, and in a boss room any toast would: both go into the thin HUD strip above the room.
+  // In play, a tip (`low`), and any toast in a boss room, is a thin strip at the bottom middle: clear of the hearts, the room counter and the buttons.
   const strip = game.state === 'playing' && (low || game.diff?.kind === 'boss');
+  if (strip && lineT > 0) { heldTip = [msg, ms, low]; return; }   // one thing to read at a time: the tip follows the boss's line
+  if (strip) { liftOffBar(); lastTip = [msg, ms, low]; }
   setText(el, msg); el.hidden = false; el.classList.toggle('low', low && !strip); el.classList.toggle('strip', strip);
-  el.classList.remove('duel', 'tall');   // the duel's drawing puts 'duel' back while it runs
-  // two lines of the strip would reach the chapter name under "ROOM n/9": those go to the floor of the screen instead
-  if (strip) el.classList.toggle('tall', el.offsetHeight > 2.2 * parseFloat(getComputedStyle(el).fontSize));
+  el.classList.remove('duel');   // the duel's drawing puts 'duel' back while it runs
   el.classList.toggle('foot', game.state === 'upgrade' || game.state === 'doors');   // card screens: under the cards, never on the title
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => (el.hidden = true), ms);
 }
+
+// ---- The boss's opening line: a paper panel at the bottom middle, over his health bar; if the player stands there it goes above them ----
+const LINE_SECS = 2.6;
+let lineT = 0, heldTip = null, lastTip = null;
+/** A boss is up, or due in this room (story: the last room; endless: every fifth wave): his bar is, or will be, at the bottom. */
+const bossDue = () => !!game.boss || (isStory() ? game.diff?.kind === 'boss' : isBossWave(game.wave));
+let lifted = false;
+/** Bottom offset (css px) of the strip and the line: the edge of the screen, or just over the boss's name and bar. */
+function liftOffBar() {
+  const c = $('#game'), stage = $('#stage'), under = stage.offsetHeight - c.offsetTop - c.offsetHeight;
+  lifted = bossDue();
+  const up = lifted ? Math.max(0, under) + 58 * viewScale * uiK : 5;
+  stage.style.setProperty('--floor', `${Math.round(up)}px`);
+  return up;
+}
+/** `card` = his name card on the floor (world px), or null: the panel never lies on it. */
+export function bossLine(name, words, card = null) {
+  const el = $('#bossLine'), tip = $('#toast');
+  setText(el.children[0], name); setText(el.children[1], words);
+  let up = liftOffBar();
+  if (!tip.hidden && tip.classList.contains('strip')) { heldTip = lastTip; tip.hidden = true; }
+  el.hidden = false; el.style.maxWidth = ''; el.style.left = '50%'; lineT = LINE_SECS;
+  const c = $('#game'), z = c.offsetHeight / H, py = c.offsetTop + player.y * z, px = player.x * z + c.offsetLeft, h = $('#stage').offsetHeight;
+  const wide = $('#stage').offsetWidth, tall = el.offsetHeight; let mid = wide / 2, w = el.offsetWidth;
+  if (Math.abs(px - mid) < w / 2 + 30 && py + 30 > h - up - tall) {   // above the player, or beside them where his name card lies there
+    const over = h - py + 44, foot = card ? c.offsetTop + (card.y + card.h) * z : 0;
+    if (h - over - tall >= foot) up = over;
+    else {   // on the roomier side, wrapped to fit between the player and the edge or the buttons
+      const end = Math.min(wide, ...buttonSpots().map((q) => c.offsetLeft + (q.x - q.r) * z)) - 8, left = px - 38, right = end - px - 30, room = Math.max(left, right);
+      if (w > room) { el.style.maxWidth = `${Math.floor(room)}px`; w = el.offsetWidth; }
+      mid = left >= right ? px - 30 - w / 2 : px + 30 + w / 2;
+    }
+  }
+  el.style.bottom = `${Math.round(up)}px`; el.style.left = `${Math.round(mid)}px`;
+}
+export function stepBossLine(dt) {
+  if (bossDue() !== lifted) liftOffBar();   // a tip still up when the boss's room starts makes way too
+  if (lineT <= 0) return;
+  lineT -= dt;
+  if (lineT > 0 && game.boss) return;
+  const tip = heldTip; clearBossLine();
+  if (tip) toast(...tip);
+}
+export function clearBossLine() { lineT = 0; heldTip = null; $('#bossLine').hidden = true; }
 
 
 /** Ask the OS for landscape where it can (Android installs). Never throws or blocks; iPhone ignores it, hence the rotated page. */
@@ -321,15 +400,13 @@ async function loadLeaderboard(list, highlight = null) {
 export const isStandalone = () => navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
 export function maybeNudge(won, playTime) {
   if (isStandalone() || tipSeen('a2hs') || tipSeen('a2hs-off') || !(won || playTime >= 180)) return false;
-  if (won) { nudgeDue = true; return true; }   // never over a chapter-cleared screen: it waits for the shelf or the title
-  markTip('a2hs'); // shown at most once, ever
-  setTimeout(() => { if (game.state === 'gameover') $('#nudge').hidden = false; }, 700);
-  return true;
+  return (nudgeDue = true);   // never over an end screen: it waits for the title
 }
 let nudgeDue = false;
 function showDueNudge(screen) {
-  if (!nudgeDue || (screen !== 'title' && screen !== 'story')) return;
-  nudgeDue = false; markTip('a2hs'); $('#nudge').hidden = false;
+  if (!nudgeDue || screen !== 'title') return;
+  nudgeDue = false; markTip('a2hs');   // shown at most once, ever
+  $('#nudge').hidden = false;
 }
 const closeNudge = () => { $('#nudge').hidden = true; };
 export const BEST_KEY = 'overdue.best.v1';
@@ -348,7 +425,6 @@ export function showGameOver() {
   markTip('firstrun'); if (!story) markTip('endless-run'); hooks.updateFirstHint(); freeQueue.length = 0; hooks.hideFreePerk();
   const score = Math.floor(game.score);
   // Personal best + Hall of Fame stay endless-only, so the numbers keep meaning the same thing.
-  maybeBagUnlock(1200);
   const best = loadJSON(BEST_KEY);
   const isBest = !story && score > (best.score || 0);
   if (isBest) saveJSON(BEST_KEY, { score, wave: game.wave });
@@ -469,7 +545,8 @@ export function initScreens() {
     else if (act === 'bagback') { if (bagReturn === 'shop') renderShop(); showScreen(bagReturn); }
     else if (act === 'shopback') showScreen(shopReturn);
     else if (act === 'fullscreen') toggleFullscreen();
-    else if (act === 'howto') showScreen('howto');
+    else if (act === 'howto') { renderBookRules(); showScreen('howto'); }
+    else if (act === 'bookrules') showBookRules($('#bookRules').hidden);
     else if (act === 'codex') { hooks.renderCodex(); showScreen('codex'); }
     else if (act === 'settings') { settingsReturn = game.state === 'paused' ? 'pause' : 'title'; showScreen('settings'); }
     else if (act === 'leaderboard') { showScreen('leaderboard'); loadLeaderboard($('#lbList')); }
@@ -486,6 +563,7 @@ export function initScreens() {
   $('#btnNudgeOff').addEventListener('click', () => { markTip('a2hs-off'); closeNudge(); });
   $('#scoreForm').addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (isStory()) return;   // story runs aren't ranked; the form is hidden, but a gamepad or a key could still send it
     const name = $('#nameInput').value.trim();
     const msg = $('#submitMsg');
     if (!/^[A-Za-z0-9 _-]{1,12}$/.test(name)) { msg.textContent = 'Name: 1–12 letters, numbers, spaces, _ or -'; return; }

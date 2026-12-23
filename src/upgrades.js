@@ -309,6 +309,8 @@ export const ownedBias = (u, owned = {}) => (u.kind === 'perk' ? OWNED_BIAS[owne
 
 /** The first chapter of the first book deals no cursed books: a new player's first choice is three gains. */
 export const noCursedDeal = (mode, wing) => mode === 'story' && wing === 1;
+/** Nor does a Mystery Shelf there, until that chapter has been cleared once. */
+export const noCursedPrize = (mode, wing, cleared = []) => noCursedDeal(mode, wing) && !cleared.includes(1);
 
 /**
  * Draw `n` distinct cards. An unlocked combo always takes the first slot;

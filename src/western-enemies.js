@@ -14,8 +14,8 @@
 export const WESTERN_TYPES = ['tumble', 'rattler', 'dust', 'vulture'];
 /** Suggested numbers, same shape as main.js DEF plus `cost` (waves.js). */
 export const WESTERN_DEF = {
-  tumble: { r: 10, hp: 2, speed: 62, score: 80, cost: 2 },
-  rattler: { r: 12, hp: 4, speed: 55, score: 140, cost: 3.5 },
+  tumble: { r: 10, hp: 2, speed: 70, score: 80, cost: 2 },
+  rattler: { r: 12, hp: 4, speed: 60, score: 140, cost: 3.5 },
   dust: { r: 14, hp: 5, speed: 48, score: 160, cost: 4 },
   vulture: { r: 13, hp: 4, speed: 90, score: 180, cost: 3 },
 };
@@ -37,7 +37,7 @@ export function windAt(w, t) {
 }
 
 // ---- Tumblepage ----
-export const TUMBLE = { growEvery: 5, puff: 0.4, r: [10, 16, 24], hp: [1, 2, 3.5], speed: [1, 0.85, 0.7], ease: 1.5 };   // hp and speed: x the size-1 numbers
+export const TUMBLE = { growEvery: 4, puff: 0.4, r: [10, 16, 24], hp: [1, 2, 3.5], speed: [1, 0.85, 0.7], ease: 1.5 };   // hp and speed: x the size-1 numbers
 export function tumbleInit(e) { set(e, 'roll', TUMBLE.growEvery); Object.assign(e, { size: 1, spin: 0, dx: 0, dy: 0, facing: 0, r: TUMBLE.r[0] }); }
 /** Roll with the wind. Returns { mx, my, grew }: grew = the new size (scale e.hp by TUMBLE.hp[size-1] / TUMBLE.hp[size-2]), else 0. */
 export function tumbleStep(e, dt, { wind, speed }) {
@@ -61,7 +61,7 @@ export function tumbleStep(e, dt, { wind, speed }) {
 export function tumbleBounce(e, nx, ny) { const dot = e.dx * nx + e.dy * ny; if (dot < 0) { e.dx -= 2 * dot * nx; e.dy -= 2 * dot * ny; } }
 
 // ---- Rattlespine ----
-export const STRIKE = { range: 110, len: 130, warn: 0.7, strike: 0.2, recover: 1.0, creep: [1.2, 2.2] };   // len = the art's default reach
+export const STRIKE = { range: 110, len: 130, warn: 0.7, strike: 0.2, recover: 0.7, creep: [0.85, 1.55] };   // len = the art's default reach
 export function rattlerInit(e, rng) { set(e, 'slither', rng.float(STRIKE.creep[0], STRIKE.creep[1])); Object.assign(e, { facing: 0, lx: e.x, ly: e.y, reach: STRIKE.len }); }
 /** Returns { mx, my, warn, struck, done }. warn = { x, y, dx, dy, len, time } when the rattle starts; while 'strike' the move follows the locked line. */
 export function rattlerStep(e, dt, { player, speed, rng }) {
@@ -86,7 +86,7 @@ export function rattlerStep(e, dt, { player, speed, rng }) {
 }
 
 // ---- Dust Jacket ----
-export const DUST = { warn: 0.6, kick: 0.3, rest: 0.9, every: [3.5, 5], rise: 0.5, hang: 3, fade: 0.8, r: 70, max: 3, aimNear: 90 };
+export const DUST = { warn: 0.6, kick: 0.3, rest: 0.65, every: [2.5, 3.5], rise: 0.5, hang: 3, fade: 0.8, r: 70, max: 3, aimNear: 90 };
 export function dustInit(e, rng) { set(e, 'walk', rng.float(1.5, 3)); e.facing = 0; }
 /** Returns { mx, my, cloud } (cloud = { x, y } to add with addCloud). It keeps about 150 px from the player. */
 export function dustStep(e, dt, { player, speed, rng }) {
@@ -124,7 +124,7 @@ export const hidesEnemy = (clouds, x, y) => clouds.some((c) => (x - c.x) ** 2 + 
 export const aimable = (clouds, e, player) => !hidesEnemy(clouds, e.x, e.y) || Math.hypot(e.x - player.x, e.y - player.y) <= DUST.aimNear;
 
 // ---- Paper Vulture ----
-export const VULTURE = { orbit: 90, turn: 1.1, every: [2.5, 4], warn: 0.5, dive: 1.0, flee: 0.8, drift: 0.35 };   // always hittable, so it can never stall a room
+export const VULTURE = { orbit: 90, turn: 1.1, every: [1.8, 2.9], warn: 0.5, dive: 1.0, flee: 0.8, drift: 0.35 };   // always hittable, so it can never stall a room
 export function vultureInit(e, rng) { set(e, 'circle', rng.float(VULTURE.every[0], VULTURE.every[1])); Object.assign(e, { a: rng.next() * Math.PI * 2, cx: e.x, cy: e.y, purse: 0, coin: null, grabbed: false, facing: 0 }); }
 /** env: { player, coins: [{id, x, y, value}] on the floor, rng }. Returns { x, y, take } : the new position and the coin id it grabbed (remove it), else null. */
 export function vultureStep(e, dt, { player, coins = [], rng }) {

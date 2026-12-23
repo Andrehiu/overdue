@@ -14,6 +14,7 @@ import {
   drawLookSplit, drawLookFloor, drawLookCourierUnder, drawLookCourierOver,
 } from './art/looks.js';
 
+import { overBoss } from './clarity.js';
 export { setLookScale };
 export const lead = { build: null, level: 0, second: null };   // second = the other strong perk, whose accent the lead's book carries (never with a combo)
 const s = { crowd: 0, seed: 0, age: undefined, all: true, side: 0, who: 'courier', streak: 0, lost: 0, heartsK: 0, second: null, half: undefined };   // one bag, refilled
@@ -138,15 +139,16 @@ export function drawLooksTop(ctx) {
   const { build, level } = lead; if (!build) return;
   const was = ctx.globalAlpha;
   if (first()) ctx.globalAlpha = was * lookFade(s);
-  eachHit(ctx, drawLookHitTop);
+  eachHit(ctx, drawLookHitTop, true);
   eachBolt(ctx, drawLookBoltTop);
   if (m.costume) showpiece(ctx, true);
   for (const q of paths.list) { const k = age(q, PATH_LIFE); if (k < 1) drawLookPathTop(ctx, 'bookmark', strength(), q.pts, k, settings.motion, s); }
   ctx.globalAlpha = was;
 }
-function eachHit(ctx, draw) {
-  const life = lookLife(lead.build);
-  for (const q of hits.list) { const k = age(q, life); if (k >= 1) continue; s.seed = q.seed; s.all = q.all; draw(ctx, lead.build, lead.level, q.x, q.y, q.a, k, q.r, settings.motion, s); }
+function eachHit(ctx, draw, top = false) {   // the top outlines fade over a boss, or they pile up on his face
+  const life = lookLife(lead.build), was = ctx.globalAlpha;
+  for (const q of hits.list) { const k = age(q, life); if (k >= 1) continue; s.seed = q.seed; s.all = q.all; if (top) ctx.globalAlpha = was * overBoss(q.x, q.y, game.boss); draw(ctx, lead.build, lead.level, q.x, q.y, q.a, k, q.r, settings.motion, s); }
+  ctx.globalAlpha = was;
 }
 /** Zap level 2+ draws its own bolts in place of drawZaps(). */
 export const ownBolts = () => is('zap') && strength() > 1;
