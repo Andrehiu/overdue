@@ -140,7 +140,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/water-enemies.js` | 166 | Act II water enemies (v1.16.0 part B): Ink Eel and Paper Boat. Pure rules (no DOM), unit-tested in test/water-enemies.test.js. |
 | `src/waves.js` | 79 | Budget-based wave composer. Pure + seeded => every run with the same seed plays the same waves. |
 | `src/western-enemies.js` | 218 | The Western (book 4): four monsters and the boss's three attacks. Pure rules (no DOM), unit-tested in test/western-enemies.test.js. |
-| `src/art/authors.js` | 49 | The rogue authors' looks (2.1). PLACEHOLDER until the art session's bindings land: today's book, and plain floor marks. |
+| `src/art/authors.js` | 605 | The seven rogue authors (art for v2.1.0): one binding per book, each with its own attack. Drawing only, no game rules. |
 | `src/art/clockwork.js` | 718 | The Clockwork Archive (book 6) art: The Grandfather, Tick, Card Shark, Qwerty Crab, Cuckoo, the turning gears, theme, cover, spine, chapters. |
 | `src/art/conservatory.js` | 844 | The Overgrown Conservatory (book 5) art: The Perennial, Snapdragon, Pollen Puff, Hedge Hog, Mantiscript, the vines, theme, cover, spine, chapters. |
 | `src/art/horror.js` | 735 | The Horror (book 3) art: The Quiet One, Squeaker, Long Arm, Whisperer, Mort Script, footprints, lamp flicker, theme, cover, spine, chapters. |
@@ -165,6 +165,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/authors/author-western.js` | 44 | The Western's author: three quick shots down a line drawn on the floor. Shelves stop them: take cover or step aside. |
 | `src/authors/common.js` | 24 | Shared by the rogue authors' attacks (2.1). Pure: no DOM, no Math.random. |
 | `test/act2.test.js` | 130 | Act II foundation (v1.16.0): water layouts, themes, wings 11-12, tester-safe progress. Pure rules, no DOM. |
+| `test/art-authors.test.js` | 57 | The seven rogue authors (src/art/authors.js): every pose and mark on a stub canvas, the per-frame cost, and who owns which colour. |
 | `test/art-clockwork.test.js` | 98 | The Clockwork Archive art (src/art/clockwork.js): every draw function runs for every state on a stub canvas, colours keep to their side, and the per-frame cost stays small. |
 | `test/art-conservatory.test.js` | 99 | The Overgrown Conservatory art (src/art/conservatory.js): every draw function runs for every state on a stub canvas, colours keep to their side, and the per-frame cost stays small. |
 | `test/art-horror.test.js` | 90 | The Horror art (src/art/horror.js): every draw function runs for every state on a stub canvas, colours keep to the enemy hues, and the per-frame cost stays small. |
@@ -722,7 +723,15 @@ WESTERN_TYPES:14 · WESTERN_DEF:16 · set:23 · tick:25 · progress:26 · unit:2
 
 ## src/art/authors.js
 
-drawAuthor:8 · drawAuthorMarks:21
+- **The Night Shift: a library ledger. A card in its pocket, a date stamp on a ribbon** (138–178): openHalf:143 · nightL:149 · nightR:154 · spineOf:160 · nightBook:162 · dateStamp:163 · rigNight:167
+- **The Sunken Stacks: a book the water got into. Swollen fan of pages, barnacles, a dripping bookmark** (179–219): barnacle:183 · swollen:184 · hull:193 · crown:200 · tongue:201 · drip:202 · foam:203 · shade:204 · rigSunken:205
+- **The Horror: black, stitched shut, one eye. A trap that listens** (220–258): teethOf:224 · rimmed:225 · jawTop:226 · jawLow:234 · throat:240 · stitches:241 · rigHorror:244 · halo:257
+- **The Western: tooled leather, a star, a holster. Its cover curls like a hat brim, and it stands in boots** (259–307): legs:263 · leather:270 · belt:282 · badge:287 · butt:288 · gun:289 · hand:293 · muzzle:294 · rigWestern:295
+- **The Overgrown Conservatory: a book gone to seed. Flowers between the pages, roots out of the spine** (308–343): leafAt:312 · greenHalf:313 · foliage:319 · flower:323 · greenBook:327 · HEADS:328 · bouquet:329 · roots:330 · soil:331 · rigGreen:332
+- **The Clockwork Archive: brass covers, two bells, a wind-up key. The eye is the dial, and the hand never stops** (344–381): cogPath:348 · cog:349 · casing:350 · bells:358 · hammer:362 · key:363 · tick:366 · rigClock:367
+- **The Unwritten: a first draft. Pencil lines, no cover, one corner rubbed out** (382–421): sketch:387 · sheets:389 · scribble:407 · pencil:408 · rigDraft:412
+- **Putting him together** (422–462): RIG:425 · kindOf:426 · sides:427 · sideOf:428 · looks:429 · pose:430 · poseOf:431 · swing:442 · figure:443 · drawAuthor:450 · drawAuthorFallen:453
+- **Floor marks (room coordinates, after the lights)** (463–605): near:467 · spare:472 · area:474 · chev:478 · due:479 · fin:480 · pool:481 · jaw:482 · ear:485 · sight:486 · vinePart:487 · vineTip:492 · knot:493 · burstPages:494 · along:497 · lane:498 · chevrons:499 · disc:500 · ring:502 · poolK:504 · holePath:505 · drawGround:507 · MARK:516 · cane:558 · plain:567 · OWN:569 · BOX:570 · cutLane:571 · fromHim:573 · windup:580 · drawAuthorMarks:581 · warmAuthor:594 · freeAuthor:603
 
 ## src/art/clockwork.js
 
@@ -860,6 +869,16 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · inRoom:23
 - 100: per-wing tuning dials never make a wing easier (budgetBoost >= 1)
 - 105: v1.16.2: walkers are at most 0.7 cells wide for walls, so a golem fits the 2-cell gaps the flow field plans through
 - 113: v1.17.0 wings 13-16: Act II, 9 rooms, harder than the previous wing at every room, elites/boss rooms open, wing 15 boss room is the harbour, wing 16 is The Reservoir
+
+## test/art-authors.test.js
+
+- 13: every author draws in every move, phase and motion setting, changes nothing and stays in budget
+- 21: every mark draws from any shape of numbers, and an unknown one still warns
+- 27: today\
+- 32: a beaten author draws from the blow to the last page
+- 36: warmed sprites are not built again, and can be given back
+- 43: covers keep to the enemy hues; pale paper, black and brass belong to nobody
+- 48: the seam\
 
 ## test/art-clockwork.test.js
 
