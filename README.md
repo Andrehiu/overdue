@@ -39,7 +39,7 @@ Or play online at **https://andrehiu.github.io/overdue/**. On a phone, use **Sha
     | The Clockwork Archive | 9 | The floor turns and carries everything | The Grandfather |
     | The Unwritten | 9 | The room draws itself around you, and loud erases it | The Ghostwriter |
 
-    - **Bosses:** chapters 1 to 4 end with a **Rogue Author**, each with their own name and book, and one extra attack per shelf book (chapter 3 of The Sunken Stacks has The Harbourmaster). The elite room is room 4 of 7, or room 5 of 9.
+    - **Bosses:** chapters 1 to 4 end with a **Rogue Author**, each with a name and a bestseller of their own, and an attack that only that book's authors have (chapter 3 of The Sunken Stacks has The Harbourmaster instead). The elite room is room 4 of 7, or room 5 of 9.
     - **Lost chapters:** eight extra chapters, five in The Night Shift and three in The Sunken Stacks. A torn page hidden in a main chapter opens each one; the open book says where to look and whether to be loud or quiet.
     - **Noise:** kills make the room louder (Quiet, Murmur, Rowdy, Riot). Louder rooms pay a bigger bonus and wake more enemies; SHHH! banks the bonus.
     - **Librarians:** each of the first four books has someone to rescue from chapter 2 on (the Cat, the Janitor, the Archivist, the Deputy). After that you choose who works tonight, each with a rule of their own.
