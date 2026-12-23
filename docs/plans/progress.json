@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-23T06:30:35Z",
- "headline": "The game is complete: all seven books, balanced and tested. Three outside critics are judging it now. Nothing new is live for players.",
+ "updated": "2026-12-23T06:43:20Z",
+ "headline": "Three outside critics gave 6, 6.5 and 6.5 out of 10. We are fixing what they agree on before release. Nothing new is live for players.",
  "stages": [
   {
    "id": "s01",
@@ -174,39 +174,46 @@
  ],
  "sessions": [
   {
-   "id": "w20",
+   "id": "w30",
    "order": 1,
-   "task": "Outside critic 1: game reviewer",
-   "latest": "Started 14:30",
-   "note": "Has until 15:50"
+   "task": "Each book's own monsters, smaller bursts: books 1 to 4",
+   "latest": "Started 14:43",
+   "note": "Has until 17:20"
   },
   {
-   "id": "w21",
+   "id": "w31",
    "order": 2,
-   "task": "Outside critic 2: game reviewer",
-   "latest": "Started 14:30",
-   "note": "Has until 15:50"
+   "task": "Each book's own monsters, smaller bursts: books 5 to 7",
+   "latest": "Started 14:43",
+   "note": "Has until 17:20"
   },
   {
-   "id": "w22",
+   "id": "w32",
    "order": 3,
-   "task": "Outside critic 3: designer",
-   "latest": "Started 14:30",
-   "note": "Has until 15:50"
+   "task": "Boss flashes, perk cards, tips and small fixes",
+   "latest": "Started 14:40",
+   "note": "Has until 16:20"
+  },
+  {
+   "id": "w33",
+   "order": 4,
+   "task": "Options: title screen, monsters in the dark, the ending",
+   "latest": "Started 14:42",
+   "note": "Page due about 15:30"
   }
  ],
  "next": [
   {
-   "id": "n10",
+   "id": "n12",
    "order": 1,
-   "title": "Fix what the critics say must be fixed before release",
-   "detail": "The rest goes on the list for after 2.0."
+   "title": "You pick: title screen and monsters in the dark",
+   "detail": "Three options each, answered by letter."
   },
   {
    "id": "n11",
    "order": 2,
    "title": "One question: ship?",
-   "detail": "You get the scores, the preview and a phone list of at most 15 items."
+   "detail": "About 19:00, with the preview and a phone list of at most 15 items."
   }
  ],
  "asks": [
@@ -233,6 +240,11 @@
   }
  ],
  "log": [
+  {
+   "id": "l23",
+   "at": "2026-12-23T06:43:20Z",
+   "text": "Critics' verdict: superb last chapters, too much of the same in between"
+  },
   {
    "id": "l22",
    "at": "2026-12-23T06:30:35Z",

@@ -54,3 +54,5 @@ Started 22 Dec 2026, at stage 2 of 17. Review it when v2.0 is live.
 - **A test machine without a graphics chip can't tell you how a phone feels.** Use it to compare before and after, then check on the phone.
 - **Split the slowest tests into files that run side by side;** keep every check.
 - A see-through full-room layer that is scaled every frame costs about five times one copied 1:1: bake what stands still at screen size (water went from 2.1x to 1.07x, same picture).
+- **A win rate can be right while the game is wrong.** We tuned 35 chapters to target with dust bunnies, and each book's own new monsters ended up under 14% of arrivals. Test what the player sees (share per monster, what takes the hearts), not only how often they win.
+- **Bring in outsiders before the last mile, not after it:** three critics found in 15 minutes what 17 stages of our own checks had missed.
