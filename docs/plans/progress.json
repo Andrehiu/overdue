@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T16:34:31Z",
+ "updated": "2026-12-23T16:54:32Z",
  "headline": "2.0 is now one bigger release: new chapter bosses, one look for every menu and a room of its own for every book go in before it ships. Nothing new is live for players.",
  "stages": [
   {
@@ -177,15 +177,15 @@
    "id": "w30",
    "order": 1,
    "task": "Each book's own monsters, smaller bursts: books 1 to 4",
-   "latest": "Books 3 and 4 on target; stuck rabbits fixed; merged",
-   "note": "Done"
+   "latest": "Coins are saved after every room, so closing the app loses none",
+   "note": "Until 02:00"
   },
   {
    "id": "w31",
    "order": 2,
    "task": "Each book's own monsters, smaller bursts: books 5 to 7",
-   "latest": "14 of 15 chapters on target; merged",
-   "note": "Done"
+   "latest": "Checking that every kind of build can beat the late bosses",
+   "note": "Until 02:05"
   },
   {
    "id": "w33",
@@ -198,8 +198,8 @@
    "id": "w43",
    "order": 8,
    "task": "Launch preparation (2.0)",
-   "latest": "Version 2.0.0 is prepared and merged",
-   "note": "Done"
+   "latest": "Four small fixes the critics asked for",
+   "note": "Until 01:40"
   },
   {
    "id": "w50",
@@ -226,8 +226,8 @@
    "id": "w54",
    "order": 1,
    "task": "New room layouts (2.0)",
-   "latest": "Told to play all 35 chapters on the launch version",
-   "note": "Until about 02:15"
+   "latest": "Playing all 35 chapters on the launch version",
+   "note": "Until 01:55"
   }
  ],
  "next": [
@@ -281,6 +281,11 @@
   }
  ],
  "log": [
+  {
+   "id": "l48",
+   "at": "2026-12-23T16:54:32Z",
+   "text": "Two fresh critics: 7.0 and 7.4 out of 10 (was 6.5). Their most important points are being fixed tonight"
+  },
   {
    "id": "l47",
    "at": "2026-12-23T16:34:31Z",
@@ -375,11 +380,6 @@
    "id": "l29",
    "at": "2026-12-23T08:36:27Z",
    "text": "You chose to keep the original, quiet title screen"
-  },
-  {
-   "id": "l28",
-   "at": "2026-12-23T08:22:48Z",
-   "text": "Every book has its own floor pieces; books 3 to 7 have ten new room layouts"
   }
  ]
 }
