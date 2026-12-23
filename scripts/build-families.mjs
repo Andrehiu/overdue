@@ -65,7 +65,7 @@ await Promise.all(Array.from({ length: JOBS }, async () => {
     const [w, f] = jobs[next++], out = [];
     for (let s = 0; s < SEEDS; s++) out.push(await play(w, f, 100 + s));
     const med = (k) => out.map((r) => r[k]).sort((a, b) => a - b)[out.length >> 1];
-    results.set(`${w} ${f}`, MODE === 'full' ? `clear ${out.filter((r) => r.clear).length}/${SEEDS}`
+    results.set(`${w} ${f}`, MODE === 'full' ? `clear ${out.filter((r) => r.clear).length}/${SEEDS} · died in rooms ${out.filter((r) => !r.clear).map((r) => r.room).sort((a, b) => a - b).join(',')}`
       : MODE === 'crowd' ? `dps ${Math.round(med('dps'))}` : `time ${Math.round(med('t'))} s · left ${Math.round(100 * med('left'))}%`);
     console.log(`wing ${w} ${f} · ${results.get(`${w} ${f}`)}${out.some((r) => r.errors?.length) ? ' · errors ' + out.flatMap((r) => r.errors)[0] : ''}`);
   }
