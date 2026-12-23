@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-23T16:54:32Z",
- "headline": "2.0 is now one bigger release: new chapter bosses, one look for every menu and a room of its own for every book go in before it ships. Nothing new is live for players.",
+ "updated": "2026-12-23T18:35:22Z",
+ "headline": "2.0 is built and passes every check. Last fixes from two critics are being made before the ship question. Nothing new is live for players.",
  "stages": [
   {
    "id": "s01",
@@ -178,28 +178,28 @@
    "order": 1,
    "task": "Each book's own monsters, smaller bursts: books 1 to 4",
    "latest": "Coins are saved after every room, so closing the app loses none",
-   "note": "Until 02:00"
+   "note": "Until 03:45"
   },
   {
    "id": "w31",
    "order": 2,
    "task": "Each book's own monsters, smaller bursts: books 5 to 7",
    "latest": "Checking that every kind of build can beat the late bosses",
-   "note": "Until 02:05"
+   "note": "Until 04:00"
   },
   {
    "id": "w33",
    "order": 4,
    "task": "Second Masterworks (2.3)",
-   "latest": "Title touches are in; just started on this",
-   "note": "Until about 00:10"
+   "latest": "Finished; waits for 2.3",
+   "note": "Done"
   },
   {
    "id": "w43",
    "order": 8,
    "task": "Launch preparation (2.0)",
    "latest": "Four small fixes the critics asked for",
-   "note": "Until 01:40"
+   "note": "Until 03:30"
   },
   {
    "id": "w50",
@@ -226,8 +226,15 @@
    "id": "w54",
    "order": 1,
    "task": "New room layouts (2.0)",
-   "latest": "Playing all 35 chapters on the launch version",
-   "note": "Until 01:55"
+   "latest": "All 35 chapters are played again once tonight's fixes are in",
+   "note": "Waiting"
+  },
+  {
+   "id": "w55",
+   "order": 3,
+   "task": "Always find yourself in a crowd (2.0)",
+   "latest": "A light outline round you; books fade when they cover a boss",
+   "note": "Until 03:50"
   }
  ],
  "next": [
@@ -281,6 +288,11 @@
   }
  ],
  "log": [
+  {
+   "id": "l49",
+   "at": "2026-12-23T18:35:22Z",
+   "text": "The usage limit stopped all work from 01:00 to 02:30; tonight's fixes are running again"
+  },
   {
    "id": "l48",
    "at": "2026-12-23T16:54:32Z",
