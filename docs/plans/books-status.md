@@ -1,4 +1,4 @@
-# Books status (updated 23 Dec 2026, 14:56 SGT)
+# Books status (updated 23 Dec 2026, 15:24 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
@@ -58,6 +58,7 @@
 - **Stage 3, perk looks and gold hearts** (`claude/books-s3` c4f70b4, CI green, full QA passed). Tests 672/672 after merge, replay of 76 rooms identical.
 
 ## Notes for the next planner
+- **Owner 15:24: "push for 8.5 then".** Plan: `docs/plans/to-8.5.md` (2.1 seven rogue authors, 2.2 one finish; library and second Masterworks move back). 2.0 still ships first, on the owner's "ship". Artist is building title A, monsters B and the ending as defaults (until about 16:45); the owner hasn't answered with letters, another letter is a one-word switch.
 - **Asked the owner 14:56: title A/B/C, monsters in the dark A/B/C, ending yes/no** (page https://claude.ai/artifact/UvtkM7zndXrSL9hUx45BJN, art on `claude/books-title-art` a6467af; our picks A, B, yes). On the answer: tell `session_014kswNjdhsC5RjdWCMJEByR` to build them in (part 2). Before the ship question it must be in or skipped. CI on books-200 12b697f is green.
 - **Reviewer 2 (14:41): 6.5/10**, "books 3 to 7 have great ideas buried under one repeated threat, red elite pages". First ten minutes 7, core loop 7, variety 6, bosses 6, builds 8, difficulty 4, clarity 5, story 8, return 6. Same first problem as reviewer 1. **I measured and confirmed: own monsters are 0 to 13% of arrivals in books 3 to 7, bunnies 30 to 74%.** Fix before release: `docs/handoffs/books-mix.md`, bursts at most 8 pages, own monsters at least 35%, two Sonnet sessions A (books 1 to 4, `session_014kswNkv3f4iJFCJyxM8o1v`, `claude/books-mix-a`) and B (5 to 7, `session_014kswNjfncx6q9RftK3kow8`, `claude/books-mix-b`), until about 17:20. The ship question moves to about 19:00.
 - Cheap extras for the fixer after its list: "Stopped by: ..." on the end screen, one line about noise in How to play, bigger perk cards (goal line 9.7 px), the first-time "Shelf" button that goes to the title.

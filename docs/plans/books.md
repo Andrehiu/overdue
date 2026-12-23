@@ -365,6 +365,8 @@ Estimate each stage from `docs/retro.md`. Recent visual releases took about 45 t
 
 ## After v2.0.0: more reasons to earn fines
 
+**Moved back on 23 Dec 2026:** `docs/plans/to-8.5.md` comes first (owner: "push for 8.5 then").
+
 The owner chose these three. **Don’t start them until v2.0.0 is live.** The details below are proposals, and prices need the owner’s OK once real fines per run are known. Kit levels are on hold, because these replace them.
 
 ### Fixes first
