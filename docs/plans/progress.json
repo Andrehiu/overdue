@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-23T07:27:24Z",
- "headline": "2.0 is getting its last fixes, and work on 2.1 and 2.2 has started: seven new chapter bosses and one look for every menu. Nothing new is live for players.",
+ "updated": "2026-12-23T07:31:40Z",
+ "headline": "2.0 is now one bigger release: new chapter bosses, one look for every menu and a room of its own for every book go in before it ships. Nothing new is live for players.",
  "stages": [
   {
    "id": "s01",
@@ -176,78 +176,91 @@
   {
    "id": "w30",
    "order": 1,
-   "task": "2.0 · Each book's own monsters, smaller bursts: books 1 to 4",
+   "task": "Each book's own monsters, smaller bursts: books 1 to 4",
    "latest": "Started 14:43",
-   "note": "Has until 17:20"
+   "note": "Has until 18:30"
   },
   {
    "id": "w31",
    "order": 2,
-   "task": "2.0 · Each book's own monsters, smaller bursts: books 5 to 7",
-   "latest": "Started 14:43",
-   "note": "Has until 17:20"
+   "task": "Each book's own monsters, smaller bursts: books 5 to 7",
+   "latest": "Own monsters in all 15 chapters; now fewer elites",
+   "note": "Has until 18:30"
   },
   {
    "id": "w32",
    "order": 3,
-   "task": "2.0 · Boss flashes, perk cards, tips and small fixes",
-   "latest": "Started 14:40",
+   "task": "Boss flashes, perk cards, tips and small fixes",
+   "latest": "Boss hits, perk cards and duel tips done; small ones next",
    "note": "Has until 16:20"
   },
   {
    "id": "w33",
    "order": 4,
-   "task": "2.0 · Title A, monster edge B and the ending, built in",
+   "task": "Title A, monster edge B and the ending, built in",
    "latest": "Building our picks; easy to swap",
    "note": "Has until 16:45"
   },
   {
    "id": "w40",
    "order": 5,
-   "task": "2.1 · Chapter bosses: rules for Night Shift, Sunken, Horror, Western",
+   "task": "Chapter bosses: rules for Night Shift, Sunken, Horror, Western",
    "latest": "Started 15:27",
    "note": "Has until 17:30"
   },
   {
    "id": "w41",
    "order": 6,
-   "task": "2.1 · Chapter bosses: rules for Conservatory, Clockwork, Unwritten",
+   "task": "Chapter bosses: rules for Conservatory, Clockwork, Unwritten",
    "latest": "Started 15:27",
    "note": "Has until 17:30"
   },
   {
    "id": "w42",
    "order": 7,
-   "task": "2.1 · Chapter bosses: art for all seven",
+   "task": "Chapter bosses: art for all seven",
    "latest": "Started 15:27",
    "note": "Has until 17:30"
   },
   {
    "id": "w43",
    "order": 8,
-   "task": "2.2 · One look for every menu: sample page",
+   "task": "One look for every menu: sample page",
    "latest": "Started 15:27",
    "note": "Page due about 16:30"
+  },
+  {
+   "id": "w44",
+   "order": 9,
+   "task": "A room of its own for every book",
+   "latest": "Started 15:31",
+   "note": "Has until 17:15"
   }
  ],
  "next": [
   {
-   "id": "n11",
-   "order": 1,
-   "title": "One question: ship 2.0?",
-   "detail": "About 19:00, with the preview and a phone list of at most 15 items."
-  },
-  {
    "id": "n13",
-   "order": 2,
+   "order": 1,
    "title": "Your yes to the new menu look",
-   "detail": "One sample page, then it goes on every screen."
+   "detail": "One sample page, due about 16:30. Then it goes on every screen."
   },
   {
    "id": "n14",
+   "order": 2,
+   "title": "Join bosses, rooms and menus, then balance once more",
+   "detail": "Tonight and tomorrow morning."
+  },
+  {
+   "id": "n15",
    "order": 3,
-   "title": "2.1: seven new chapter bosses",
-   "detail": "Joined, balanced and scored by two fresh critics."
+   "title": "Two fresh critics score it",
+   "detail": "Goal 8.5."
+  },
+  {
+   "id": "n11",
+   "order": 4,
+   "title": "One question: ship 2.0?",
+   "detail": "Probably 24 December, with the preview and a phone list of at most 15 items."
   }
  ],
  "asks": [
@@ -281,6 +294,11 @@
   }
  ],
  "log": [
+  {
+   "id": "l24",
+   "at": "2026-12-23T07:31:40Z",
+   "text": "You decided: 2.0 waits for the new bosses and the new look"
+  },
   {
    "id": "l23",
    "at": "2026-12-23T06:43:20Z",
