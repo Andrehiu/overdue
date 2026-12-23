@@ -269,7 +269,7 @@ function bake(f, st, env) {
     if (holes) { cut(g, () => { shape(g, gone); g.fill(); g.lineWidth = 7; g.stroke(); }); shape(g, gone); g.fillStyle = 'rgba(7,5,13,0.55)'; g.fill(); g.save(); g.clip(); g.globalAlpha = 0.5; g.translate(0, 5); line(g, gone, [[FLOOR.side, 4]]); g.restore(); line(g, gone, [['rgba(20,10,8,0.7)', 4.2], [FLOOR.torn, 1.7]]); }
     g.restore();
   }
-  mark(f, S);
+  mark(f, S); f.ver = (f.ver || 0) + 1;
 }
 /** The changed cells as a few boxes [x0, y0, x1, y1], one cell of margin round them; boxes that touch become one if that wastes little. */
 function patches(f, dirty) {
@@ -284,13 +284,33 @@ function mark(f, S) {
   const busy = (bx, by, sheet) => { const x0 = bx * BLOCK - 1, y0 = by * BLOCK - 1; let a = -1; for (let y = Math.max(0, y0); y <= Math.min(f.rows - 1, y0 + BLOCK + 1); y++) for (let x = Math.max(0, x0); x <= Math.min(f.cols - 1, x0 + BLOCK + 1); x++) { const v = S[y * f.cols + x]; if (a < 0) a = v; else if (v !== a) return true; } return sheet === 'body' ? a === CELL.blank || a === CELL.erased : a === CELL.erased; };
   for (const sheet of ['body', 'edge']) { let above = []; for (let y = 0; y < M; y++) { const row = []; for (let x = 0; x < N; x++) if (busy(x, y, sheet)) { const l = row.at(-1); if (l && l[2] === x - 1) l[2] = x; else row.push([x, y, x, y]); } const next = []; for (const q of row) { const o = above.find((v) => v[0] === q[0] && v[2] === q[2]); if (o) { o[3] = y; next.push(o); } else { f.runs[sheet].push(q); next.push(q); } } above = next; } }
 }
-/** `lap`: a pixel of overlap where blocks meet, so no seam shows. */
-function copy(ctx, f, sheet, lap) {
+/** The canvas's scale and whole-pixel offset, or null (turned view, test stubs): then the tiles are scaled straight on as before. */
+function upright(ctx) { const m = ctx.getTransform?.(); return m && m.a > 0 && !m.b && !m.c && ctx.canvas?.width > 4 ? { s: m.a, x: Math.round(m.e), y: Math.round(m.f) } : null; }
+/** The runs of one sheet, tile by tile. `lap`: a pixel of overlap where blocks meet, so no seam shows. */
+function pieces(f, sheet, lap, fn) {
   const C = f.cell; for (const [a, b, u, v] of f.runs[sheet]) for (const T of f.tiles) {
     const x0 = Math.max(a * BLOCK, T.x0), y0 = Math.max(b * BLOCK, T.y0), x1 = Math.min((u + 1) * BLOCK, T.x0 + TILE), y1 = Math.min((v + 1) * BLOCK, T.y0 + TILE); if (x0 >= x1 || y0 >= y1) continue;
-    const x = x0 * C, y = y0 * C, w = Math.min(f.w, x1 * C + lap) - x, h = Math.min(f.h, y1 * C + lap) - y; if (w > 0 && h > 0) ctx.drawImage(T[sheet], (x - T.x) * FD, (y - T.y) * FD, w * FD, h * FD, x, y, w, h);
+    const x = x0 * C, y = y0 * C, w = Math.min(f.w, x1 * C + lap) - x, h = Math.min(f.h, y1 * C + lap) - y; if (w > 0 && h > 0) fn(T, x, y, w, h);
   }
 }
+const blit = (g, T, sheet, x, y, w, h) => g.drawImage(T[sheet], (x - T.x) * FD, (y - T.y) * FD, w * FD, h * FD, x, y, w, h);
+/** Scaling the tiles every frame was the dearest thing in the room, so they are put together once per change at screen size and copied pixel for pixel. */
+function copy(ctx, f, sheet, lap) {
+  if (!f.runs[sheet].length) return;
+  const at = upright(ctx); if (!at) return pieces(f, sheet, lap, (T, x, y, w, h) => blit(ctx, T, sheet, x, y, w, h));
+  const s = at.s, q = (f.screen ||= {})[sheet] ||= { canvas: document.createElement('canvas') };
+  if (q.ver !== f.ver || q.s !== s) {
+    if (q.s !== s) { q.canvas.width = Math.ceil(f.w * s); q.canvas.height = Math.ceil(f.h * s); }
+    const g = q.canvas.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, q.canvas.width, q.canvas.height); g.setTransform(s, 0, 0, s, 0, 0);
+    pieces(f, sheet, lap, (T, x, y, w, h) => blit(g, T, sheet, x, y, w, h)); q.ver = f.ver; q.s = s;
+  }
+  const C = f.cell * BLOCK * s, W = q.canvas.width, H = q.canvas.height;
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.beginPath();
+  for (const [a, b, u, v] of f.runs[sheet]) { const x = Math.floor(a * C), y = Math.floor(b * C); ctx.rect(at.x + x, at.y + y, Math.ceil((u + 1) * C + lap * s) - x, Math.ceil((v + 1) * C + lap * s) - y); }
+  ctx.clip(); ctx.drawImage(q.canvas, at.x, at.y); ctx.restore();   // one copy through the runs: nothing is laid twice, the empty middle is skipped
+}
+/** Give the sheets' memory back when the room is left. */
+export function freeFloor(f) { for (const c of [f.paper, ...Object.values(f.screen || {}).map((q) => q.canvas)]) if (c) c.width = c.height = 0; f.screen = null; }
 /** Boards go in one after the other, the pen running left and right. Adds what is still paper in cell i to the path and returns the pen's place. */
 function stillPaper(g, f, i, k) {
   const C = f.cell, [cx, cy] = xy(f, i), x = cx * C, y = cy * C, N = 4, q = clamp01(k) * N, row = Math.min(N - 1, q | 0), u = Math.min(1, q - row), h = C / N, back = (row + cx + cy) % 2, a = C * u, s = 5;

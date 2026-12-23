@@ -350,7 +350,7 @@ addMechanic('ink', {
   leave() {
     R?.ending?.off?.();
     for (const t of R?.sheet?.tiles || []) { t.body.width = 0; t.edge.width = 0; }   // free the sheets at once (about 23 MB a room)
-    if (R?.sheet?.paper) R.sheet.paper.width = 0;
+    if (R?.sheet) ART.freeFloor(R.sheet);
     R = null;
     queueMicrotask(() => { if (mech !== MECHANICS.ink) cacheDrop(OWN_ART); });   // the next room may be this book's too
   },
