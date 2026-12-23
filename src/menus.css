@@ -96,7 +96,7 @@ body.touch .touch-hint { display: block; }
 #title :is(.touch-hint, #source, .version-label) { font-size: max(11px, calc(12px * var(--ui-scale))); font-weight: 400; line-height: 1.15; } #title .muted { color: #b6a98a; }
 .version-label .tester-tag { color: var(--gold); font-weight: 800; margin-left: .4em; }
 @media (max-height: 800px) { .blurb { display: none; } }
-@media (min-height: 641px) { #title { gap: .6em; } .logo { font-size: calc(68px * var(--ui-scale)); } #title .menu { min-width: calc(330px * var(--ui-scale)); } }
+@media (min-height: 641px) { #title { gap: .6em; } .logo { font-size: calc(68px * var(--ui-scale)); } #title .menu { min-width: calc(330px * var(--ui-scale)); } #title .cap { font-size: max(11px, calc(10.4px * var(--ui-scale))); } }
 
 /* =============================================================== your build: chips with our icon, a short name and the level */
 .build { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 5px; max-width: 100%; }
