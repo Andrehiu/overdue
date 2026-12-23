@@ -73,3 +73,28 @@ test('full-screen layers do not pile up, and freeShelf drops them', () => {
 });
 
 test('the torn page keeps out of enemy hues', () => { for (const hex of ['#fffbe9', '#14806f', '#d6ead9', '#6ef0de', '#12463f']) assert.ok(!isEnemyHue(hex), hex); });
+
+test('a cleared chapter keeps 6 px between its name and the tick or New badge, all 35 names', () => {
+  let names = 0;
+  for (const [W, H, safe] of [[667, 331, {}], [844, 390, {}], [844, 390, NOTCH]]) for (const id of S.BOOKS.map((q) => q.id).filter((q) => S.CHAPTERS[q]?.chapters.length)) for (const sel of ['c0', 'l0']) {
+    const g = ctx(), b = book(id, ['cleared'], false, sel), rows = S.layoutBook(W, H, safe, b.lost.length).rows, text = [], circles = [];
+    const size = () => parseFloat(/([\d.]+)px/.exec(g.font)[1]);
+    g.measureText = (s) => ({ width: s.length * size() * 0.6 });
+    g.fillText = (s, x, y) => text.push({ s, x, right: x + g.measureText(s).width, size: size() });
+    g.ellipse = (x, y, r) => circles.push({ x, y, r });
+    b.chapters.forEach((c, i) => {
+      S.chapterRow(g, rows[i], i, c, sel === `c${i}`, '#336699');
+      const name = text.find((t) => t.s === `${i + 1}. ${c.name}`), r = rows[i];
+      const tick = circles.filter((q) => q.x > r.x + r.w / 2 && q.x < r.x + r.w && Math.abs(q.y - (r.y + r.h / 2 - 1)) < 0.5);
+      assert.ok(name && tick.length, `${c.name}: name and tick drawn`);
+      const gap = Math.min(...tick.map((q) => q.x - q.r)) - name.right - (i === 0 && sel === 'c0' ? 1.8 : 0);   // 1.8 = half the selected row's text outline
+      assert.ok(gap >= 6, `${W}x${H} ${c.name}: ${gap.toFixed(1)} px`);
+      assert.ok(name.size >= 11, `${W}x${H} ${c.name}: ${name.size.toFixed(1)} px type`);
+      const n = text.length; S.chapterRow(g, r, i, { ...c, state: 'new' }, sel === `c${i}`, '#336699');   // not done: the same room before the New badge
+      const z = Math.min(1.45, Math.max(1, r.h / 54)), free = r.x + r.w - 54 * z - text[n].right - (i === 0 && sel === 'c0' ? 1.8 : 0);
+      assert.ok(free >= 6, `${W}x${H} ${c.name}: ${free.toFixed(1)} px to New`);
+      if (W === 844 && !safe.l && sel === 'c0') names++;
+    });
+  }
+  assert.equal(names, 35);
+});

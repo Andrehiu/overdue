@@ -37,7 +37,6 @@ import { freeFresh, renderBuild, closeBuildPop, renderReach } from './build-stri
 import { updateOrbiters, updateCats, ORBIT_RADIUS } from './companions.js';
 import { sim } from './sim.js';
 import { mech, setMechanic, addMechanic } from './mechanics.js';
-import './mechanic-tide.js';
 import './mechanic-harbour.js';
 import { quietRoom } from './mechanic-quiet-one.js';
 import './boss-mort.js';
