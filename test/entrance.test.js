@@ -1,0 +1,36 @@
+// The rogue authors' entrance (src/entrance.js) and its picture (src/art/entrances.js); the warm last hit is in look-moments.test.js.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { stubCanvas } from './art-stub.mjs';
+const { calls, ctx } = stubCanvas();
+const E = await import('../src/entrance.js');
+const A = await import('../src/art/entrances.js');
+const { AUTHOR_KINDS, freeAuthor } = await import('../src/art/authors.js');
+const { roomsIn } = await import('../src/story.js');
+const run = (s, dt = 1 / 60) => { const seen = []; let t = 0; while (s.on && t < 9) { const w = E.tick(s, dt); t += dt; if (w) seen.push(w); } return { t, seen }; };
+
+test('at most 2 s, shorter the second time, and each beat once', () => {
+  const s = E.newEntrance(); E.arrive(s, {}, 1, {}); const a = run(s); assert.ok(a.t <= 2.02 && a.t > 1.9, `${a.t}`); assert.deepEqual(a.seen, ['land', 'stamp', 'done']);
+  E.arrive(s, {}, 1, {}); const b = run(s); assert.ok(b.t < a.t / 2, `${b.t}`); assert.deepEqual(b.seen, ['land', 'stamp', 'done']);
+  E.arrive(s, {}, 2, {}); assert.equal(s.on.short, false, 'another chapter, another author');
+});
+test('an old save that has reached the last room has met him', () => {
+  for (const [best, short] of [[{}, false], [{ 24: roomsIn(24) - 1 }, false], [{ 24: roomsIn(24) }, true]]) { const s = E.newEntrance(); E.arrive(s, {}, 24, { best }); assert.equal(s.on.short, short); }
+});
+test('a tap skips it, but not one already on its way; time only runs when told', () => {
+  const s = E.newEntrance(); assert.equal(E.skip(s), false); E.arrive(s, {}, 1, {}); assert.equal(E.skip(s), false); assert.ok(E.holding(s));
+  E.tick(s, 0.3); assert.equal(E.skip(s), true); assert.ok(!E.holding(s)); assert.equal(E.tick(s, 0.1), null);
+});
+test('reduced motion: one still picture, the same from first frame to last', () => {
+  const s = E.newEntrance(); E.arrive(s, {}, 1, { motion: false }); const p = E.pose(s.on); assert.deepEqual([p.open, p.card, p.fade], [1, 1, 0]); E.tick(s, 0.7); assert.deepEqual(E.pose(s.on), p); assert.deepEqual(run(s).seen, ['done']);
+});
+test('every kind draws at every moment, on warmed sprites only, and leaves the canvas as it was', () => {
+  for (const kind of [...AUTHOR_KINDS, 'author']) {
+    const q = { kind, x: 700, y: 130, vs: 1.2, name: 'Bounty Bill Overleaf', book: 'Alive, Preferably on Time', W: 1470, H: 680 };
+    const all = (motion) => { for (const wing of [1, 1]) { const s = E.newEntrance(); E.arrive(s, q, wing, { motion }); for (let i = 0; i < 40 && s.on; i++) { const c = ctx(); c.globalAlpha = 1; A.drawEntrance(c, s.on, E.pose(s.on), { time: i / 20, motion, player: { x: 700, y: 400 } }); assert.equal(c.depth, 0); assert.equal(c.globalAlpha, 1); E.tick(s, 0.05); } } };
+    A.warmEntrance(kind, q.name, q.book); all(true); all(false); const n = calls.canvases; all(true); all(false); assert.equal(calls.canvases, n);
+    freeAuthor(kind);
+  }
+  for (const k of [0, 0.01, 0.5, 0.99, 1, NaN]) { const c = ctx(); c.globalAlpha = 1; A.drawLastHit(c, 50, 50, k, 1470, 680); assert.equal(c.depth, 0); assert.equal(c.globalAlpha, 1); }
+  assert.equal(calls.nan, 0);
+});
