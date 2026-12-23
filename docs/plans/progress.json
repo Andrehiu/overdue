@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T08:22:48Z",
+ "updated": "2026-12-23T08:36:27Z",
  "headline": "2.0 is now one bigger release: new chapter bosses, one look for every menu and a room of its own for every book go in before it ships. Nothing new is live for players.",
  "stages": [
   {
@@ -197,9 +197,9 @@
   {
    "id": "w33",
    "order": 4,
-   "task": "Title A, monster edge B and the ending, built in",
-   "latest": "Building our picks; easy to swap",
-   "note": "Has until 16:45"
+   "task": "Original title back, monster edges, the ending",
+   "latest": "You chose the original title",
+   "note": "Has until 17:45"
   },
   {
    "id": "w40",
@@ -281,6 +281,11 @@
   }
  ],
  "log": [
+  {
+   "id": "l29",
+   "at": "2026-12-23T08:36:27Z",
+   "text": "You chose to keep the original, quiet title screen"
+  },
   {
    "id": "l28",
    "at": "2026-12-23T08:22:48Z",
