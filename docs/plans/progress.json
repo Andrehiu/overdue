@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T10:42:18Z",
+ "updated": "2026-12-23T11:05:44Z",
  "headline": "2.0 is now one bigger release: new chapter bosses, one look for every menu and a room of its own for every book go in before it ships. Nothing new is live for players.",
  "stages": [
   {
@@ -205,15 +205,15 @@
    "id": "w50",
    "order": 1,
    "task": "Music for every book (2.1)",
-   "latest": "Just started; the monster outfits are done",
+   "latest": "First version ready to listen to",
    "note": "Has until about 20:55"
   },
   {
    "id": "w51",
    "order": 1,
-   "task": "Boss names (2.0), then boss entrances (2.1)",
-   "latest": "28 names in; first version of the entrances pushed",
-   "note": "Has until about 19:45"
+   "task": "Art for the special rooms (2.1)",
+   "latest": "Boss entrances are done; just started on this",
+   "note": "Has until about 21:20"
   },
   {
    "id": "w52",
@@ -221,6 +221,13 @@
    "task": "Special rooms for all seven books (2.1)",
    "latest": "Books 1 to 4 done, books 5 to 7 next",
    "note": "Has until about 20:55"
+  },
+  {
+   "id": "w54",
+   "order": 1,
+   "task": "The library (2.2)",
+   "latest": "Just started",
+   "note": "Has until about 21:45"
   }
  ],
  "next": [
@@ -274,6 +281,11 @@
   }
  ],
  "log": [
+  {
+   "id": "l39",
+   "at": "2026-12-23T11:05:44Z",
+   "text": "Boss entrances for 2.1: the book lands, opens and gets its name stamped"
+  },
   {
    "id": "l38",
    "at": "2026-12-23T10:42:18Z",
@@ -370,12 +382,6 @@
    "id": "l20",
    "at": "2026-12-23T03:14:31Z",
    "text": "Final test passed for old saves, all seven books and every boss"
-  },
-  {
-   "id": "l19",
-   "at": "2026-12-23T02:27:48Z",
-   "text": "Bigger gears in The Clockwork Archive, and small finishing touches",
-   "link": "https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq"
   }
  ]
 }
