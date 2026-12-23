@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T19:58:31Z",
+ "updated": "2026-12-23T20:27:04Z",
  "headline": "2.0 is built and passes every check. Last fixes from two critics are being made before the ship question. Nothing new is live for players.",
  "stages": [
   {
@@ -184,8 +184,8 @@
    "id": "w31",
    "order": 2,
    "task": "Each book's own monsters, smaller bursts: books 5 to 7",
-   "latest": "Fairer boss damage for weak perks is ready, saved for 2.0.1",
-   "note": "Done"
+   "latest": "Checking that every room in the Hedge Maze can be finished",
+   "note": "Until 05:20"
   },
   {
    "id": "w33",
@@ -226,8 +226,8 @@
    "id": "w54",
    "order": 1,
    "task": "New room layouts (2.0)",
-   "latest": "Playing all 35 chapters, 48 games each",
-   "note": "Until about 04:45"
+   "latest": "All 35 played: two early chapters are too hard, being eased",
+   "note": "Until 05:30"
   },
   {
    "id": "w55",
@@ -288,6 +288,11 @@
   }
  ],
  "log": [
+  {
+   "id": "l53",
+   "at": "2026-12-23T20:27:04Z",
+   "text": "All 35 chapters played 48 times each: 30 on target, two early ones too hard, one room being checked"
+  },
   {
    "id": "l52",
    "at": "2026-12-23T19:58:31Z",
