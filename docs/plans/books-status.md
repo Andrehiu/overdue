@@ -1,4 +1,4 @@
-# Books status (updated 23 Dec 2026, 16:50 SGT)
+# Books status (updated 23 Dec 2026, 16:55 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
@@ -58,6 +58,7 @@
 - **Stage 3, perk looks and gold hearts** (`claude/books-s3` c4f70b4, CI green, full QA passed). Tests 672/672 after merge, replay of 76 rooms identical.
 
 ## Notes for the next planner
+- **OWNER DECISION 16:55, title: "Flicker is cool".** Original title plus the lamp flicker only; the eyes stay out (they weren't mentioned). Title session builds it on claude/books-title-art after the ending bug, by 18:30. Don't ask about the title again.
 - **Local stack 6f9411d (16:50):** + title branch 4a20371 (original title, monsters' edge, ending), 770 tests, replay same as r-28. Push when CI of f47217f, 90816fe, 5be889a, 4a20371 is green. authors-rules-1 bcb96e3 CI is green; 231f061 is newer, wait for its report.
 - Open: ending once didn't appear within 25 s (Deputy, portrait; title session finds the cause, 18:00); Ink Eel on a dry spot becomes invisible (fix session, 17:45). Mix A and B were told to push and report numbers.
 - Asked the owner: original title as it is, or with a flickering lamp and a pair of eyes (https://claude.ai/artifact/8N8CNxf9vKBwkwMqKzVRsM)? No answer = original.
