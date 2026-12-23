@@ -32,6 +32,6 @@ export const CONSERVATORY = {
     wing(3, 'nightgarden', { icon: '🌙', blurb: 'Vines follow noise. They hold monsters back too.', intro: 'The garden listens at night.', taunt: 'Quiet, you.', cleared: 'Moonset.',
       shapes: ['scatter', 'reading', 'pillars'], weights: { bunny: 2, patron: 1.3, golem: 0.2, worm: 0.4 }, enemyTypes: { hog: 0.9, mantis: 0.9, puff: 0.4, snapdragon: 0.4 }, vines: { steer: true }, unlockShift: 2, chapter: { spawnMult: 1.36 } }),
     wing(4, 'perennial', { icon: '🌹', blurb: 'It comes back until its roots are cut.', intro: 'Every spring it is back. So is its fine.', taunt: 'See you next spring.', cleared: 'Pulled up by the roots.',
-      boss: 'perennial', shapes: ['pillars', 'reading', 'scatter'], weights: { bunny: 2.6, patron: 1.2, golem: 0.9, worm: 0.4 }, enemyTypes: { hog: 0.6, mantis: 0.6, puff: 0.5, snapdragon: 0.5 }, vines: {}, unlockShift: 1, chapter: { spawnMult: 1.38 } }),
+      boss: 'perennial', shapes: ['pillars', 'reading', 'scatter'], weights: { bunny: 2.6, patron: 1.8, golem: 0.9, worm: 0.4 }, enemyTypes: { hog: 0.6, mantis: 0.6, puff: 0.5, snapdragon: 0.5 }, vines: {}, unlockShift: 1, chapter: { spawnMult: 1.55 } }),
   ],
 };

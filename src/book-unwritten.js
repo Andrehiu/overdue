@@ -22,7 +22,7 @@ export const UNWRITTEN_BOOK = {
   theme: { act: 7, name: 'The Unwritten', short: 'Act VII', blurb: 'The room draws itself around you. Stay quiet and it stays.', colours: UNWRITTEN_THEME },
   wings: [
     wing(0, 'firstpage', { icon: '📄', blurb: 'Blank paper. It draws itself where you walk.', intro: 'Nothing here yet. Walk, and there will be.', taunt: 'Start anywhere.', cleared: 'One page down.',
-      shapes: ['scatter', 'pillars', 'reading'], weights: { bunny: 2, patron: 1, golem: 0, worm: 0 }, ink: { cfg: { share: [0.01, 0.015, 0.02, 0.03], every: [4, 3, 2.4, 2] }, extra: 0.6 }, chapter: { spawnMult: 0.92 } }),
+      shapes: ['scatter', 'pillars', 'reading'], weights: { bunny: 1.3, patron: 1.2, golem: 0.8, worm: 0 }, ink: { cfg: { share: [0.01, 0.015, 0.02, 0.03], every: [4, 3, 2.4, 2] }, extra: 0.6 }, chapter: { spawnMult: 1.1 } }),
     wing(1, 'margins', { icon: '🔤', blurb: 'Typos spell trouble. Noise rubs out the floor.', intro: 'Someone is scribbling in the margin.', taunt: 'You mispelled yourself.', cleared: 'Every letter in its place.',
       shapes: ['pillars', 'scatter', 'reading'], weights: { bunny: 1.1, patron: 0.3, golem: 0, worm: 0 }, enemyTypes: { typo: 0.7 }, ink: {}, chapter: { spawnMult: 1.14 } }),
     wing(2, 'crossedout', { icon: '🖊️', blurb: 'Red Pens strike out the floor. Blots hide in it.', intro: 'Line by line, they cross you out.', taunt: 'See me.', cleared: 'Nothing left to correct.',

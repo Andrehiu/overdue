@@ -28,6 +28,6 @@ export const CLOCKWORK = {
     wing(3, 'belfry', { icon: '🔔', blurb: 'Ride the gears. SHHH! turns the crowd away.', intro: 'The bells count you in.', taunt: 'Ding. Overdue.', cleared: 'The belfry is quiet.',
       shapes: ['scatter', 'pillars', 'reading'], weights: { bunny: 0.6, patron: 0.3, golem: 0.8, worm: 0 }, enemyTypes: { cuckoo: 0.1, tick: 1.3, shark: 0.3, crab: 0.25 }, gears: { layout: 'floor' }, chapter: { spawnMult: 1.002 } }),
     wing(4, 'grandfather', { icon: '🕰️', blurb: 'He strikes, he swings. Then he winds down.', intro: 'He has been counting your days.', taunt: 'Time is up.', cleared: 'He stopped. So did the fine.',
-      boss: 'grandfather', shapes: ['pillars', 'reading', 'scatter'], weights: { bunny: 0.6, patron: 0.3, golem: 0.9, worm: 0 }, enemyTypes: { cuckoo: 0.1, tick: 1.3, shark: 0.3, crab: 0.25 }, gears: { layout: 'floor' }, unlockShift: 2, chapter: { spawnMult: 1.02 } }),
+      boss: 'grandfather', shapes: ['pillars', 'reading', 'scatter'], weights: { bunny: 0.6, patron: 0.3, golem: 0.9, worm: 0 }, enemyTypes: { cuckoo: 0.1, tick: 1.3, shark: 0.3, crab: 0.25 }, gears: { layout: 'floor' }, unlockShift: 2, chapter: { spawnMult: 1.005 } }),
   ],
 };
