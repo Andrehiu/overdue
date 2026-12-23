@@ -219,7 +219,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/codex-creatures.test.js` | 25 |  |
 | `test/conservatory-enemies.test.js` | 182 | The Conservatory's monsters and boss (book 5): pure rules, no DOM. |
 | `test/conservatory-rooms.test.js` | 57 | Book 5 in its own rooms: every chapter and room of the Conservatory, 5 seeds each (225 rooms), at top noise, on a landscape phone |
-| `test/conservatory-sim.test.js` | 235 | A simulated player with auto-throw (it never aims at vines) in Conservatory rooms: are vines ever in the way of finishing? |
+| `test/conservatory-sim.test.js` | 240 | A simulated player with auto-throw (it never aims at vines) in Conservatory rooms: are vines ever in the way of finishing? |
 | `test/courier-motion.test.js` | 146 | Courier motion (v1.31.0, Punchy): springs, pose timelines, squash, particles and the motion-off path. Pure maths, no canvas. |
 | `test/deeper-perks.test.js` | 71 | v1.27.0 deeper perks: codex migration, heal-or-heart, Head Start and Bookend Brace text. Pure rules, no DOM. |
 | `test/doors.test.js` | 174 | Story doors (v1.7.0): pure rules, no DOM. |
@@ -281,7 +281,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/torn-pages.test.js` | 52 | Torn pages (src/torn-pages.js): the table, when a page comes out, where it lands. |
 | `test/unwritten-dodge.test.js` | 185 | The Ghostwriter can always be dodged on foot: every attack, every phase, every room shape, phone and iPad, dry and with holes at Riot's cap, |
 | `test/unwritten-enemies.test.js` | 243 | The Unwritten's monsters and boss: every state change, fairness, and simulated players with auto-throw on real rooms with a drawn floor. |
-| `test/unwritten-sim.test.js` | 225 | The Unwritten played by a simulated player with auto-throw (it never aims), on real rooms with the drawn floor and its noise. |
+| `test/unwritten-sim.test.js` | 224 | The Unwritten played by a simulated player with auto-throw (it never aims), on real rooms with the drawn floor and its noise. |
 | `test/vines-sealed-1.test.js` | 6 | Vines never seal the room: part 1 of 3 of the room shapes (the check is in vines-sealed.mjs). |
 | `test/vines-sealed-2.test.js` | 6 | Vines never seal the room: part 2 of 3 of the room shapes (the check is in vines-sealed.mjs). |
 | `test/vines-sealed-3.test.js` | 6 | Vines never seal the room: part 3 of 3 of the room shapes (the check is in vines-sealed.mjs). |
@@ -290,7 +290,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/water-rooms.test.js` | 48 | v1.17.1: water rooms leave room to dodge: >= 55% of cells walkable (shelves included), every walkway >= 3 cells wide. |
 | `test/water-spawn.test.js` | 1 |  |
 | `test/western-enemies.test.js` | 106 |  |
-| `scripts/qa/run.mjs` | 2878 | OVERDUE! QA suite: `npm run qa` (full) or `npm run qa -- --ci` (relaxed perf thresholds for slow CI runners). |
+| `scripts/qa/run.mjs` | 2906 | OVERDUE! QA suite: `npm run qa` (full) or `npm run qa -- --ci` (relaxed perf thresholds for slow CI runners). |
 | `scripts/build.mjs` | 50 | Bundles the game into ONE self-contained HTML file (dist/overdue.html) plus dist/version.json. |
 | `scripts/serve.mjs` | 20 | Zero-dependency static server for local play: `npm run dev` then open http://localhost:5173 |
 | `scripts/codemap.mjs` | 117 | Generates CODEMAP.md: a token-cheap index of the code, so a session (person or AI) can jump straight |
@@ -1293,17 +1293,17 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 
 ## test/clockwork-enemies.test.js
 
-- 28: tick: walk, crouch, jump, ride, counts from five, one hit
-- 38: tick: DASH throws it off along the dash and it bursts among enemies; the count waits out invulnerability
-- 56: tick: a missed jump goes back to walking; never more than one on the player
-- 79: card shark: circles under, warns, leaps along the line, lies stuck and open, dives
-- 93: card shark: always lands on free floor, and bites whoever stays on the line
-- 105: qwerty crab: warns, types a level row with a gap the player fits through, Ding!, slides back
-- 124: cuckoo: safe while shut, warns, shouts pages while open, and keeps opening with nobody else left
-- 145: grandfather: the warning is 0.8 s or more, he runs down after a run of swings, 3 phases speed up gears
-- 172: grandfather: every pendulum swing has a safe spot the player can reach in time, anywhere in real rooms
-- 198: a walking player ends up under 40 px off after 1 s at Quiet and under 90 px at Riot
-- 219: time per step: 4 gears, 60 enemies, 100 books stays under 0.3 ms
+- 29: tick: walk, crouch, jump, ride, counts from five, one hit
+- 39: tick: DASH throws it off along the dash and it bursts among enemies; the count waits out invulnerability
+- 57: tick: a missed jump goes back to walking; never more than one on the player
+- 80: card shark: circles under, warns, leaps along the line, lies stuck and open, dives
+- 94: card shark: always lands on free floor, and bites whoever stays on the line
+- 106: qwerty crab: warns, types a level row with a gap the player fits through, Ding!, slides back
+- 125: cuckoo: safe while shut, warns, shouts pages while open, and keeps opening with nobody else left
+- 146: grandfather: the warning is 0.8 s or more, he runs down after a run of swings, 3 phases speed up gears
+- 173: grandfather: every pendulum swing has a safe spot the player can reach in time, anywhere in real rooms
+- 199: a walking player ends up under 40 px off after 1 s at Quiet and under 90 px at Riot
+- 220: time per step: 4 gears, 60 enemies, 100 books stays under 0.3 ms
 - 238: SHHH! turns the floor the other way
 - 245: crab: never stands under the SHHH! and DASH buttons, walking or typing, even with the player in that corner
 
@@ -1340,7 +1340,7 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 
 ## test/conservatory-sim.test.js
 
-- 217: a step of a room full of vines takes under 0.3 ms on average
+- 218: a step of a room full of vines takes under 0.3 ms on average
 
 ## test/courier-motion.test.js
 
@@ -1992,11 +1992,11 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 
 ## test/unwritten-sim.test.js
 
-- 149: share of floor erased while playing, by noise tier
-- 160: hits per minute, per monster: answering warnings after 0.25 s beats ignoring them
-- 177: words: the Ghostwriter\
-- 189: a room of Blots and a Ghostwriter can always be finished
-- 199: a step with 60 monsters and the floor at Riot costs under 0.3 ms
+- 150: share of floor erased while playing, by noise tier
+- 161: hits per minute, per monster: answering warnings after 0.25 s beats ignoring them
+- 178: words: the Ghostwriter\
+- 190: a room of Blots and a Ghostwriter can always be finished
+- 200: a step with 60 monsters and the floor at Riot costs under 0.3 ms
 
 ## test/vines-sealed-1.test.js
 
@@ -2054,7 +2054,7 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 
 ## scripts/qa/run.mjs
 
-results:42 · record:43 · want:47 · recorder:49 · pool:51 · sh:54 · TYPES:70 · TARGETS:80 · FULL_TARGETS:93 · FILL_JS:96 · TITLE_FIT_JS:97 · HIT:117 · HITS:118 · shot:119 · PINNED_CHECK:127 · FIT_CHECK:162 · RETURNING_SAVE:188 · TITLE_MENUS_JS:194 · screensFlow:198 · menusFlow:756 · noticeFlow:961 · PORTRAIT_DEVICES:1000 · portraitRotatedFlow:1004 · ROTATIONS:1097 · rotationFlow:1102 · shapesFlow:1132 · act2Flow:1161 · harbourFlow:1373 · hooksFlow:1411 · eventsFlow:1447 · editionsFlow:1531 · statusFlow:1736 · readabilityFlow:1769 · castFlow:1781 · atmosphereFlow:1810 · wingsFlow:1822 · dressingFlow:1919 · looksFlow:1933 · bossClearFlow:1942 · momentsFlow:1985 · noiseFlow:2001 · perfMeterFlow:2061 · endScreenEdgeFlow:2103 · deeperPerksFlow:2140 · lookFeelFlow:2237 · newPlayerFlow:2314 · newPerksFlow:2412 · steadyContext:2469 · basicsFlow:2487 · perfSample:2723 · perfDetail:2731 · perfChecks:2737 · md:2865
+results:42 · record:43 · want:47 · recorder:49 · pool:51 · sh:54 · TYPES:70 · TARGETS:80 · FULL_TARGETS:93 · FILL_JS:96 · TITLE_FIT_JS:97 · HIT:117 · HITS:118 · shot:119 · PINNED_CHECK:127 · FIT_CHECK:162 · RETURNING_SAVE:188 · TITLE_MENUS_JS:194 · screensFlow:198 · menusFlow:763 · noticeFlow:968 · PORTRAIT_DEVICES:1007 · portraitRotatedFlow:1011 · ROTATIONS:1106 · rotationFlow:1111 · shapesFlow:1141 · act2Flow:1170 · harbourFlow:1382 · hooksFlow:1420 · eventsFlow:1456 · editionsFlow:1540 · statusFlow:1751 · readabilityFlow:1784 · castFlow:1796 · atmosphereFlow:1825 · wingsFlow:1837 · dressingFlow:1934 · looksFlow:1948 · bossClearFlow:1957 · momentsFlow:2000 · noiseFlow:2016 · perfMeterFlow:2076 · endScreenEdgeFlow:2118 · deeperPerksFlow:2155 · lookFeelFlow:2252 · newPlayerFlow:2329 · newPerksFlow:2427 · steadyContext:2484 · basicsFlow:2502 · perfSample:2738 · perfDetail:2746 · perfChecks:2752 · md:2893
 
 ## scripts/build.mjs
 

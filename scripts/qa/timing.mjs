@@ -16,3 +16,11 @@ export const TIMING_JS = () => {
 export const installTiming = (page) => page.evaluate(TIMING_JS);
 /** Step the sim until `pred` (a function of the debug object) is true, capped. Returns steps used or -1. `pred` must be self-contained (it is serialised). */
 export const stepUntil = (page, pred, maxSteps = 1200, noFire = false) => page.evaluate(([src, n, nf]) => window.__stepUntil(new Function('O', `return (${src})(O)`), n, nf), [pred.toString(), maxSteps, noFire]);
+
+/** Give the page a seeded Math.random: `window.__reseed(n)` before a room is started makes that room, its spawns and their wander the same
+ *  on every run. Call reseed inside the same page.evaluate as the start, so no live frame draws from it in between. */
+export const seedRandom = (page) => page.evaluate(() => {
+  let a = 1;
+  window.__reseed = (s) => { a = s >>> 0; };
+  Math.random = () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+});
