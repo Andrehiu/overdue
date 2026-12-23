@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T18:58:48Z",
+ "updated": "2026-12-23T19:11:38Z",
  "headline": "2.0 is built and passes every check. Last fixes from two critics are being made before the ship question. Nothing new is live for players.",
  "stages": [
   {
@@ -234,7 +234,7 @@
    "order": 3,
    "task": "Always find yourself in a crowd (2.0)",
    "latest": "A light outline round you; books fade when they cover a boss",
-   "note": "Until 03:50"
+   "note": "Done"
   }
  ],
  "next": [
@@ -288,6 +288,11 @@
   }
  ],
  "log": [
+  {
+   "id": "l51",
+   "at": "2026-12-23T19:11:38Z",
+   "text": "You now have a light outline, so you can find yourself in a crowd"
+  },
   {
    "id": "l50",
    "at": "2026-12-23T18:58:48Z",
