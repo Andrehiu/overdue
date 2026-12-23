@@ -596,10 +596,16 @@ export function drawGear(ctx, g, env) {
   const r = g.r || 90, Q0 = RQ(r), lvl = levelOf(g); ctx.save(); ctx.translate(g.x, g.y); ctx.rotate(g.a || 0); put(ctx, gearSpr(Q0), 0, 0, r / Q0); ctx.globalAlpha = g.turn === undefined ? 0.28 : 0.12; paintArrows(ctx, arrowR(r), wayOf(g), lvl, arrowH(r), GEAR.way, 3); ctx.restore();
   const n = clamp01(g.noise || 0); if (n > 0.3 && lvl) for (let i = 0; i < 6; i++) { const u = env.motion ? (env.time * (0.7 + n) + i * 0.37) % 1 : 0.35, b = i / 6 * TAU + (g.a || 0) - wayOf(g) * u * 0.5; ctx.globalAlpha = (1 - u) * 0.5 * n; put(ctx, puffSpr(), g.x + Math.cos(b) * (r + u * 8), g.y + Math.sin(b) * (r + u * 8) - u * 12, 0.4 + u * 0.5); } ctx.globalAlpha = 1;   // steam off the rim
 }
+/** Draw a gear's edge sprite without its see-through middle: a rotated sprite costs its whole box to copy. The clip runs well clear of the line (teeth are GEAR_TOOTH deep), so no pixel changes. */
+function ringed(ctx, r, Q0, draw) {
+  const k = r / Q0, inner = (Q0 - GEAR_TOOTH - 12) * k;
+  if (inner < 20) return draw();
+  ctx.save(); ctx.beginPath(); ctx.arc(0, 0, (Q0 + 5) * k, 0, TAU); ctx.moveTo(inner, 0); ctx.arc(0, 0, inner, 0, TAU, true); ctx.clip(); draw(); ctx.restore();
+}
 /** AFTER renderLights(), before the monsters' tells: the edge, the way it turns, and the two signs in the middle. */
 export function drawGearTell(ctx, g, env) {
   const r = g.r || 90, Q0 = RQ(r), lvl = levelOf(g), way = wayOf(g), calm = !!g.calm, n = calm ? 0 : clamp01(g.noise || 0), m = env.motion, R = arrowR(r), h = arrowH(r), T = g.turn === undefined ? -1 : clamp01(g.turn), z = Math.max(0.62, Math.min(1.5, r / 85));
-  ctx.save(); ctx.translate(g.x, g.y); ctx.rotate(g.a || 0); ctx.globalAlpha = calm ? 0.3 : 0.5 + 0.35 * n; put(ctx, gearEdge(Q0), 0, 0, r / Q0);
+  ctx.save(); ctx.translate(g.x, g.y); ctx.rotate(g.a || 0); ctx.globalAlpha = calm ? 0.3 : 0.5 + 0.35 * n; ringed(ctx, r, Q0, () => put(ctx, gearEdge(Q0), 0, 0, r / Q0));
   ctx.globalAlpha = T >= 0 ? 0.1 * (1 - T) : calm ? 0.14 : 0.24 + 0.3 * (n > 0.3 ? n : 0); paintArrows(ctx, R, way, lvl, h, n > 0.3 ? GEAR.loud : GEAR.way, 3 + n * 1.6);
   if (T >= 0) { ctx.globalAlpha = m ? 0.7 + 0.3 * Math.sin(env.time * (9 + T * 10)) : 1; paintArrows(ctx, R, -way, Math.max(1, lvl), h * 1.15, GEAR.turn, 4); } ctx.restore();
   if (T >= 0) { ctx.lineCap = 'butt'; for (const [c, w, q] of [['rgba(10,7,3,0.8)', 8, 1], [GEAR.turn, 4.4, T]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.arc(g.x, g.y, r - GEAR_TOOTH - 3, -Math.PI / 2, -Math.PI / 2 - way * TAU * Math.max(0.01, q), way > 0); ctx.stroke(); } at(ctx, g.x, g.y, m ? -way * (0.3 + T * 1.4) : 0, z * -way, z, () => put(ctx, turnSpr())); } else if (n > 0.3 && lvl) at(ctx, g.x, g.y, 0, z, z, () => { ctx.globalAlpha = m ? 0.75 + 0.25 * Math.sin(env.time * 12) : 1; put(ctx, loudSpr(n > 0.8 ? 3 : n > 0.55 ? 2 : 1)); ctx.globalAlpha = 1; });
