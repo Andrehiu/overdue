@@ -1,4 +1,4 @@
-# Books status (updated 23 Dec 2026, 17:00 SGT)
+# Books status (updated 23 Dec 2026, 17:03 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
@@ -58,6 +58,7 @@
 - **Stage 3, perk looks and gold hearts** (`claude/books-s3` c4f70b4, CI green, full QA passed). Tests 672/672 after merge, replay of 76 rooms identical.
 
 ## Notes for the next planner
+- **Local stack e76a586 (17:03):** + eel fix ee958e5 (real in play: split Annotated eels/boats lost their place), 774 tests, replay same. Rooms CI 90816fe failed only on the old duel tip check, which f47217f fixes. Title 4a20371 is green. Only the combo card height (17:45) holds back the push; fix session is done.
 - **OWNER, 17:00, title: "See if you can add more to it but keep the same theme to the title".** Title session: lamp flicker into the game first, then a preview page with 9-10 quiet touches, each with a switch, and its best 3-4 (19:00). Show the owner; nothing beyond the flicker goes in before they choose.
 - **Late ending explained and fixed** (51b9092): blots splitting after the last scene started had to be found and killed first; older bug. Merged locally as d615f53, 772 tests, replay same.
 - **Combo looks CI (5be889a) has 4 real failures:** perk pick taller than the screen on iPads and Pro Max; combo session fixes (17:45). **So don't push the local stack before that fix is in.** f47217f and a89de6b are green. Menus a764f05 failed on scrolling screens; menus session told.
