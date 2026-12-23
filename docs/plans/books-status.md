@@ -1,4 +1,4 @@
-# Books status (updated 23 Dec 2026, 10:58 SGT)
+# Books status (updated 23 Dec 2026, 11:08 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
@@ -14,9 +14,7 @@
 | session_014kswNjWcj4BFSdYefYaY9r (Sonnet, tester) | Final test part A on 14187e5: old saves, menus, books 1 to 4 muted | none | 12:30 |
 | session_014kswNijpwNWKw5GCtQo2MK (Sonnet) | Two flaky checks: wide card loops, newplayer beats 1 and 3 | `claude/books-qa-flakes` | 11:05 |
 | session_014kswNh6hFXibMfMuf9GehB (Sonnet) | Balance part 2: books 5 to 7 and the seven finales | `claude/books-balance-2` | 13:30 |
-| session_014kswNkFyvr6h5sWk5AAwC2 (Sonnet, tester) | Final test part B on de599f9: books 5 to 7, every boss | none | 13:15 |
 | session_014kswNmQatPo4Eabga5pYBK (Sonnet, tester) | Final test part C on de599f9: slow phones, menus, rough handling | none | 13:15 |
-| session_014kswNi6jzrCewZPxLNAiHj (Sonnet, reviewer) | Reads the whole diff against main (`books-review.md`) | none | 12:45 |
 | session_014kswNhE9i4Xd7ecyfX3ZbL (Sonnet) | Fix round: gets findings by message (`books-fixes.md`) | `claude/books-fixes` | stays open |
 | session_014kswNkkC4kv6xc69GTDkjc (Sonnet) | Final balance part 1: books 1-4, four leftovers (handoff books-balance-1.md) | `claude/books-balance-1` | 11:35 |
 
@@ -63,6 +61,10 @@
 - **Stage 3, perk looks and gold hearts** (`claude/books-s3` c4f70b4, CI green, full QA passed). Tests 672/672 after merge, replay of 76 rooms identical.
 
 ## Notes for the next planner
+- **Tester B: ship** (books 5 to 7, every boss, de599f9): every danger visible muted, no attack without a way out, nothing carried from book to book (96 room entries). Small fixes with the fixer (findings 5 to 8). Phone list from B: read "I WROTE THEM ALL"; vines faster when loud (Conservatory 1 and 4); gears at Riot (Clockwork 4); holes against dark floor in daylight (Unwritten 3); crab behind the right thumb (Typing Pool).
+- **Code review: no blocker.** One narrow save gap (quit during the last ending loses wing 43's clear: finding 4). Endless identical for seeds 1 to 299; 780 rooms chained without an error. Not read: art, fit, most pure rules, render.js, most of main.js's diff. `NOTICE_ON` is DEBUG-only now: switch it on at release.
+- **Vines:** closed floor is the same quiet or loud, so noise can't be seen; balance part 2 puts tiered limits back (no effect on win rates).
+- Owner's weekly usage 81% at 10:58; at 90% pause testers first.
 - **WEEKLY usage limit is in its warning zone (seen 10:55); it resets 27 Dec 2026, 09:00 SGT.** If it runs out, everything stops until then. So: start no new sessions, finish in this order: balance-1, qa-flakes (Archivist 5 hearts), fixes, balance-2, second look, v2.0.0. Docs pushes on the planner branch use `[skip ci]`.
 - **7379d19:** steadier perk-card and tutorial checks merged. **books-fixes 177e7ef** (title after all 35 chapters, two bugs in the 2.0 notice) reviewed, good; merge when its CI is green. de599f9's CI failed one check (moments/iphone-se, 0.058 s against 0.05): with the fixer.
 - **conservatory-2 2a63b74 is NOT merged on purpose** (a later retune that missed: chapter 2 50%, chapter 5 32%). Its findings went to balance part 2, which owns those numbers. That session is closed.
