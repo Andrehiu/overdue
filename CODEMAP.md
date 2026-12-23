@@ -54,7 +54,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/boss-inkmaw.js` | 97 | Old Inkmaw in the game (boss of wing 18). Rules: src/inkmaw.js. Art: src/art/sunken.js. Joined by src/fit/bosses.js. |
 | `src/boss-mort.js` | 103 | Mort Script in the game: his rules (src/mort.js) wired to The Quiet One's room (src/mechanic-quiet-one.js) and the art. |
 | `src/boss-pen.js` | 83 | The Western, chapter 5: The Fastest Pen. Three warned attacks you walk out of (rules: western-enemies.js penStep), and a quick-draw |
-| `src/boss-perennial.js` | 113 | The Overgrown Conservatory, chapter 5: The Perennial. Rooted; three lives, each with its own warned attack (rules: |
+| `src/boss-perennial.js` | 114 | The Overgrown Conservatory, chapter 5: The Perennial. Rooted; three lives, each with its own warned attack (rules: |
 | `src/bosses.js` | 133 | Bosses: creation and AI. Moved out of main.js unchanged. A new boss is one addBoss() call (src/monsters.js) from its own file |
 | `src/build-strip.js` | 109 | The "Your build" chips, their details popover and the pause screen's combos in reach. |
 | `src/card-loops.js` | 131 | The small slow loop on a perk card that changes the look: the new book at level 1, its hit at level 2, the librarian in costume at |
@@ -76,6 +76,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/enemy-art.js` | 618 | Enemy art: every enemy except the boss is drawn here. Look "Blend" (v1.12.0): library characters (own face per type) on their own |
 | `src/events.js` | 68 | Room events (v1.29.0): some story rooms get a twist. Pure module (no DOM), unit-tested in test/events.test.js. |
 | `src/falloff.js` | 15 | v1.19.0 hit falloff: every bounce and every pierce makes that book hit softer, so |
+| `src/flash.js` | 20 | A boss is big and hit often, so it never turns solid white: the hit lays a faint white copy over the normal drawing. Pure but for faint()'s canvas. |
 | `src/flowfield.js` | 114 | Dijkstra flow field: one search from the player gives every enemy a path around the shelves. |
 | `src/fx.js` | 134 | Effects pass prototype (v1.28.0, behind ?fx=new): signature looks for Bouncy Bookmark, Spine Breaker and Leaky Pen that grow with |
 | `src/gears.js` | 268 | Gears (book 6, The Clockwork Archive): round plates in the floor that turn, and carry whatever is on them. |
@@ -113,7 +114,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/perfmath.js` | 22 | Phone performance meter maths (v1.28.2, ?perf=1). Pure (no DOM), unit-tested in test/perfmath.test.js. |
 | `src/props.js` | 61 | Floor props (v1.26.0): a few dark, desaturated book piles, carts and chairs baked into the cached background. |
 | `src/quiet-one.js` | 342 | The Quiet One (book 3, The Horror): a former librarian with no mouth who hunts by sound and can't be killed. |
-| `src/render.js` | 1095 | Rendering: the background, lighting, every draw* function, the HUD and touch controls. Reads state.js; changes nothing in the game. |
+| `src/render.js` | 1104 | Rendering: the background, lighting, every draw* function, the HUD and touch controls. Reads state.js; changes nothing in the game. |
 | `src/room-events.js` | 106 | Room events (v1.29.0): Late return (a thief runs off with a book) and Book drop (grab golden books). Rules in src/events.js. |
 | `src/runlog.js` | 108 | Run log (v1.14.0): one compact record per finished run, kept on this phone, plus the "Share stats" code. |
 | `src/screens.js` | 493 | DOM screens: menus, settings, Renovations shop, story menus, backup codes, leaderboard, game over. |
@@ -197,6 +198,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/fit-librarians.test.js` | 58 | The librarians: the drawn reaches and moments against the rules, and every state on both sides (src/fit/librarians.js). |
 | `test/fit-unwritten.test.js` | 95 | The Unwritten: rules to art. Every rules state gives a state the art can draw, and the floor's walls cover exactly the rules' cells. |
 | `test/fit-western.test.js` | 87 | Book 4: the drawn attack shapes against the rules, in px, the duel's ring against a real tap, and every state on both sides (src/fit/western.js). |
+| `test/flash.test.js` | 13 |  |
 | `test/game-logic.test.js` | 633 | Unit tests for the game's pure, DOM-free modules (ES modules loaded via dynamic import). |
 | `test/gears.test.js` | 169 | Gears (book 6): placement in every real room shape, the 45% cap, easing, reversal, curving books and the aim helper. |
 | `test/ghostwriter-room.test.js` | 103 | The Ghostwriter in his own room (wing 43, the last room, phone and iPad): every attack dodged on foot from any spot, holes included. |
@@ -345,7 +347,7 @@ PEN_BOSS:17 · art:18 · env:19 · box:21 · init:23 · walk:39 · step:45 · po
 
 ## src/boss-perennial.js
 
-PERENNIAL:18 · HURTABLE:20 · hurtable:21 · solid:23 · closed:24 · env:25 · art:26 · artEnv:27 · init:29 · bareRoots:45 · coverRoots:52 · handle:57 · step:76 · pose:88 · draw:94 · tell:95 · remains:96 · rootKilled:112
+PERENNIAL:19 · HURTABLE:21 · hurtable:22 · solid:24 · closed:25 · env:26 · art:27 · artEnv:28 · init:30 · bareRoots:46 · coverRoots:53 · handle:58 · step:77 · pose:89 · draw:95 · tell:96 · remains:97 · rootKilled:113
 
 ## src/bosses.js
 
@@ -430,6 +432,10 @@ EVENT_BANNER:6 · roomEvent:12 · THIEF:19 · thiefBlocked:24 · fleeEdge:27 · 
 ## src/falloff.js
 
 falloffMult:6 · afterStep:9 · trilogyShare:14
+
+## src/flash.js
+
+BOSS_FLASH:2 · last:3 · bossLit:6 · faint:14
 
 ## src/flowfield.js
 
@@ -591,11 +597,11 @@ QUIET:15 · SOUND:47 · QUIET_STATES:50 · MOVING:51 · noiseTier:53 · BODY:56 
 
 ## src/render.js
 
-- **Background and lighting** (31–373): buildBackground:36 · drawSconce:142 · drawBracket:161 · drawFlagstones:177 · drawMast:195 · drawDeck:207 · drawHullRail:224 · drawWater:238 · waterTile:250 · drawWaterLive:251 · lampPositions:290 · lampList:297 · resetLights:299 · lightSprite:310 · glowCache:316 · glowSprite:317 · renderLights:327
-- **The frame: render() draws one frame, then the things it draws** (374–375): 
-- **The floor is baked at 2x (bg). Rescaling it to the screen every frame costs more than copying it, so a copy at the canvas's own** (376–796): fittedBg:381 · render:392 · drawThrownBook:478 · drawCat:508 · drawBook:523 · drawDashTrail:532 · drawMotes:545 · drawPlayer:560 · rim:585 · artEnv:591 · drawEnemy:592 · drawBossFrame:599 · drawTells:614 · drawBoss:618 · TETHER_DASH:652 · drawTether:654 · drawPuddle:666 · drawStamp:673 · drawTelegraph:682 · drawEvent:691 · drawPickup:725 · hazardSprite:739 · drawHazards:747 · drawRing:765 · drawParticles:772 · drawParticleList:776 · drawCoin:790
-- **HUD, touch controls and text** (797–1022): FONT:800 · txt:801 · safeLeftHud:810 · heartScale:821 · bossStripX0:824 · drawHUD:826 · noiseMeterShown:913 · drawNoise:916 · drawSurviveTimer:929 · drawGuidePrompt:946 · cooldown:959 · btnCache:975 · setTouchButton:976 · drawCrosshair:988 · drawStick:997 · aimStickShown:1005 · drawAimStick:1010
-- **Status marks and hit feedback (their state lives in state.js; main.js updates it)** (1023–1095): statusSprites:1026 · statusSprite:1028 · drawStatus:1047 · drawZaps:1068 · drawHitFx:1080
+- **Background and lighting** (32–374): buildBackground:37 · drawSconce:143 · drawBracket:162 · drawFlagstones:178 · drawMast:196 · drawDeck:208 · drawHullRail:225 · drawWater:239 · waterTile:251 · drawWaterLive:252 · lampPositions:291 · lampList:298 · resetLights:300 · lightSprite:311 · glowCache:317 · glowSprite:318 · renderLights:328
+- **The frame: render() draws one frame, then the things it draws** (375–376): 
+- **The floor is baked at 2x (bg). Rescaling it to the screen every frame costs more than copying it, so a copy at the canvas's own** (377–805): fittedBg:382 · render:393 · drawThrownBook:479 · drawCat:509 · drawBook:524 · drawDashTrail:533 · drawMotes:546 · drawPlayer:561 · rim:586 · artEnv:592 · drawEnemy:593 · drawBossFrame:601 · drawTells:618 · drawBoss:627 · TETHER_DASH:661 · drawTether:663 · drawPuddle:675 · drawStamp:682 · drawTelegraph:691 · drawEvent:700 · drawPickup:734 · hazardSprite:748 · drawHazards:756 · drawRing:774 · drawParticles:781 · drawParticleList:785 · drawCoin:799
+- **HUD, touch controls and text** (806–1031): FONT:809 · txt:810 · safeLeftHud:819 · heartScale:830 · bossStripX0:833 · drawHUD:835 · noiseMeterShown:922 · drawNoise:925 · drawSurviveTimer:938 · drawGuidePrompt:955 · cooldown:968 · btnCache:984 · setTouchButton:985 · drawCrosshair:997 · drawStick:1006 · aimStickShown:1014 · drawAimStick:1019
+- **Status marks and hit feedback (their state lives in state.js; main.js updates it)** (1032–1104): statusSprites:1035 · statusSprite:1037 · drawStatus:1056 · drawZaps:1077 · drawHitFx:1089
 
 ## src/room-events.js
 
@@ -1281,6 +1287,12 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 - 56: dust: the cloud is as wide as the rules hide, all its life; its warning is not red; the vulture marks the coin
 - 65: the duel: the ring lights in exactly the moments when a tap is clean, on every tier, honest or bluff
 - 78: the duel, start to end: bell, button, hand, figure and result all come from the view; a clean draw\
+
+## test/flash.test.js
+
+- 7: a boss hit at every frame flashes at most 3 times a second and is white under a fifth of the time
+- 11: one hit reads at once, for 60 ms
+- 12: a phase change pulses 3 times in its second, hits or not
 
 ## test/game-logic.test.js
 

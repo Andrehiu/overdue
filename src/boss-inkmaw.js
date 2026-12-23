@@ -80,7 +80,7 @@ const artEnv = { time: 0, motion: true, player: null };
 const lit = () => { artEnv.time = game.time; artEnv.motion = settings.motion; artEnv.player = player; return artEnv; };
 function draw(ctx, e) {
   const f = fitInkmaw(e.ink, e.fig, player);
-  f.flash = e.flash > 0 || (e.trans > 0 && Math.sin(e.trans * 40) > 0);
+  f.flash = e.flash > 0;
   drawInkmaw(ctx, f, lit());
 }
 function tell(ctx, e) {
