@@ -1930,7 +1930,10 @@ async function momentsFlow(name, device) {   // slow look moments: card loops, t
   const c = r.cards?.list || [], st = r.still?.list || [];
   record(area, 'each of the 12 card loops draws and moves, covers no text, and the cards still fit', c.length === 12 && !bad(c, (x) => x.drawn && x.moved && x.clear && x.fits).length, `failed: ${c.flatMap((x) => { const no = ['drawn', 'moved', 'clear', 'fits'].filter((k) => !x[k]); return no.length ? [`${x.perk} (not ${no.join(', ')}; ${x.wide ? 'wide' : 'small'})`] : []; }).join(' ') || 'none'}${r.errors.length ? ` · ${r.errors[0]}` : ''} · wide windows on ${c.filter((x) => x.wide).length}/12 of the cards dealt (the rest have under 44 px free) · a frame of the loops: mean ${r.cards?.cost.mean.toFixed(2)} ms, worst ${r.cards?.cost.max.toFixed(1)} ms`);
   record(area, 'the screen holds the cards, Banish and the owned perks with the row grown', !r.overflow?.length, (r.overflow || []).slice(0, 2).join(' | '));
-  record(area, 'a tall enough screen gives most dealt cards the wide loop (hands are random: 20 of 36 is the floor)', device.viewport.height < 370 || (r.wide?.of === 36 && r.wide.wide >= 20), `wide on ${r.wide?.wide} of ${r.wide?.of} cards`);
+  // the hands are fixed (moments.mjs), so the result repeats: these 13 of the 36 perk@level cards have too much text for the wide window at 844x390; any other card turning narrow fails
+  const mayBeNarrow = ['bookmark@1', 'spinebreaker@1', 'dewey@1', 'lastchapter@1', 'leakypen@2', 'bookmark@2', 'dewey@2', 'librarycat@2', 'lastchapter@2', 'bookmark@3', 'spinebreaker@3', 'dewey@3', 'lastchapter@3'];
+  const newlyNarrow = (r.wide?.narrow || []).filter((card) => !mayBeNarrow.includes(card));
+  record(area, 'a tall enough screen gives every card the wide loop except the 13 listed ones', device.viewport.height < 370 || (r.wide?.of === 36 && !newlyNarrow.length), `${r.wide?.of} cards, ${r.wide?.narrow?.length} narrow${newlyNarrow.length ? `, not on the list: ${newlyNarrow.join(' ')}` : ''}`);
   record(area, 'reduced motion: every card shows one still picture', st.length === 12 && st.every((x) => x.drawn && !x.moved), bad(st, (x) => x.drawn && !x.moved).join(' '));
   record(area, '3/3: nothing moves for the moment, then the room starts', r.moment?.held < 0.05 && r.moment.later > 0.4, JSON.stringify(r.moment));
   record(area, '3/3: a tap skips it', r.skip?.then > 0.2, JSON.stringify(r.skip));
@@ -2263,15 +2266,16 @@ async function newPlayerFlow(name, opts) {
   const area = `newplayer/${name}`;
   const rect = (sel) => page.evaluate((sel) => { const r = document.querySelector(sel).getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; }, sel);
   const hit = (a, b) => a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b;
-  // Wait until the beat's enemies are out (up to 6 s), then clear the beat and wait for the next one to start (or the guide to end).
-  const beatReady = (n, beat) => page.waitForFunction(([n, beat]) => __overdue.guide?.beat === beat && __overdue.enemies.length >= n, [n, beat], { timeout: 8000 }).catch(() => {});   // wait for THIS beat (not an earlier one's leftovers)
+  // Step the sim (holding the player's fire, so a slow machine can't shoot the beat away) until THIS beat's enemies are out: a limit in game time, not on the clock.
+  const beatReady = (n, beat) => page.evaluate(([n, beat]) => { window.__stepUntil((O) => O.guide?.beat === beat && O.enemies.length >= n, 120 * 30, true); __overdue.player.fireT = 0; }, [n, beat]);
   const clearBeat = async () => {
     const from = await page.evaluate(() => __overdue.guide?.beat ?? -2);
     await page.evaluate(() => __overdue.killAll());
-    await page.waitForFunction((from) => !__overdue.guide || __overdue.guide.beat > from, from, { timeout: 6000 }).catch(() => {});
+    await page.evaluate((from) => { window.__stepUntil((O) => !O.guide || O.guide.beat > from, 120 * 30); }, from);
   };
   try {
     await page.goto(URL0); await page.waitForTimeout(600);
+    await installTiming(page);
     // ---- fresh save: Story -> wing 1 -> the guided room appears
     await tap('#title [data-act=story]'); await page.waitForTimeout(300);
     await page.waitForSelector(HIT('start')); await tap(HIT('start')); await page.waitForTimeout(400);
