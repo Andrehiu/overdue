@@ -53,3 +53,4 @@ Started 22 Dec 2026, at stage 2 of 17. Review it when v2.0 is live.
 - **Several "obvious" speed-ups gave under 2%.** Try each one alone, measure, and drop it; one of seven survived.
 - **A test machine without a graphics chip can't tell you how a phone feels.** Use it to compare before and after, then check on the phone.
 - **Split the slowest tests into files that run side by side;** keep every check.
+- A see-through full-room layer that is scaled every frame costs about five times one copied 1:1: bake what stands still at screen size (water went from 2.1x to 1.07x, same picture).
