@@ -244,6 +244,7 @@ function drawWarnings(ctx) {
   if (s) {
     const h = CELL / 2, in_ = h * s.k;
     ctx.strokeRect(s.x - h, s.y - h, CELL, CELL); ctx.fillRect(s.x - in_, s.y - in_, in_ * 2, in_ * 2);
+    ctx.beginPath(); ctx.arc(s.x, s.y, 34 - 14 * s.k, 0, 6.283); ctx.stroke();   // closing in, so it shows around you
   }
   for (const r of R.seeds) { ctx.beginPath(); ctx.arc(r.x, r.y, 10 + 14 * (r.t / r.dur), 0, 6.283); ctx.fill(); ctx.stroke(); }
   ctx.restore();
