@@ -5,7 +5,9 @@
 //   drawAuthorMarks(ctx, e, env)   floor warnings in ROOM coordinates, called from the boss's `tell` (after the lights). Also lifts his eye over the dark.
 //   drawAuthorFallen(ctx, f, env)  the beaten book, in ROOM coordinates: f = { kind, x, y, phase, t, vs }, t = seconds since he fell (FALL_S, then it lies still).
 //   warmAuthor(kind)               builds that author's sprites now (door screen); else each is built on first use. freeAuthor(kind) gives them back.
-//   env = { time, motion, player, flash }: motion false = every pose holds its clearest frame. flash overrides e.flash > 0.
+//   env = { time, motion, player, look, white }: motion false = every pose holds its clearest frame. player keeps a clear window round the hero in the
+//     warnings (without it: no window) and turns his eye; else look (an angle), else his last look. white (or e.flash > 0) = the pale copy that
+//     render.js lays over him through faint() (src/flash.js): never draw it at full strength.
 //   e reads: x, y, vs, trans, phase (1..3, angrier), flash, mode + cAim (today's charge), and e.au =
 //     { kind, move: 'idle' | 'tell' | 'act' | 'rest', k: 0..1, t, under, stun: 0..1, marks: [{ type, x, y, r | x2, y2, w, k }] }
 //   Nothing here changes e. An unknown kind draws as author-night, an unknown mark type as a plain circle, ring (r and w) or lane (x2, y2).
@@ -20,6 +22,7 @@
 //   vine     | x y x2 y2 w               | a vine grows here (red); shoot it  cut       | x y x2 y2 w      | the cut vine, k withers it
 //   ride     | x y x2 y2 w, or x y r w   | he rolls through here (red)        quarter   | x y r            | pages burst here (red)
 //   erase    | x y r w (r = outer edge)  | this ring goes (red)               erased    | x y r w          | gone; k = how much is redrawn
+//   line = shot, sink = puddle (the seam's names). A stamp with done: true has landed: it draws as stamped.
 //   charge   | x y x2 y2 w               | today's charge (red). Without this mark, e.mode 'windup' draws it from e.cAim.
 //
 // COST: cached toon sprites. A frame is at most COST.body drawImage for the figure and a few live strokes; no filters, no shadowBlur, no canvases.
@@ -27,9 +30,9 @@
 import { TAU, INK, GOLD, LIGHT, cacheGet, cacheSet, cacheDrop, tEll, tBox, tPoly, toon, fillEll, stroke, light, dark } from '../toon.js';
 
 export const AUTHOR_KINDS = ['author-night', 'author-sunken', 'author-horror', 'author-western', 'author-green', 'author-clock', 'author-draft'];
-export const MARK_TYPES = ['stamp', 'stamped', 'splash', 'splashed', 'wake', 'puddle', 'snap', 'heard', 'shot', 'fired', 'vine', 'cut', 'ride', 'quarter', 'erase', 'erased', 'charge'];
+export const MARK_TYPES = ['stamp', 'stamped', 'splash', 'splashed', 'wake', 'puddle', 'snap', 'heard', 'shot', 'fired', 'vine', 'cut', 'ride', 'quarter', 'erase', 'erased', 'charge', 'line', 'sink'];
 /** The marks that can hurt. Everything else is news. */
-export const RED_MARKS = ['stamp', 'splash', 'snap', 'shot', 'vine', 'ride', 'quarter', 'erase', 'charge'];
+export const RED_MARKS = ['stamp', 'splash', 'snap', 'shot', 'vine', 'ride', 'quarter', 'erase', 'charge', 'line'];
 export const COST = { body: 13, strokes: 8 };
 export const FALL_S = 1.5;
 
@@ -74,11 +77,11 @@ function part(key, [x0, y0, x1, y1], draw, d = DENS) {
   }
   return c;
 }
-/** The hit flash: the same sprite washed pink-white, its drawing still visible. */
+/** The hit flash: the same sprite in one pale tone. The game lays it on at 34% (src/flash.js). */
 function tinted(c) {
   if (c._t) return c._t;
   const w = document.createElement('canvas'); w.width = c.width; w.height = c.height;
-  const g = w.getContext('2d'); g.drawImage(c, 0, 0); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = 0.4; g.fillStyle = '#ffd2cc'; g.fillRect(0, 0, w.width, w.height);
+  const g = w.getContext('2d'); g.drawImage(c, 0, 0); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = 0.92; g.fillStyle = '#fff0ec'; g.fillRect(0, 0, w.width, w.height);
   w.bx = c.bx; w.by = c.by; w.bw = c.bw; w.bh = c.bh; return (c._t = w);
 }
 const lay = (ctx, c, x = 0, y = 0, rot = 0, sx = 1, sy = sx) => { ctx.save(); ctx.translate(x, y); if (rot) ctx.rotate(rot); if (sx !== 1 || sy !== 1) ctx.scale(sx, sy); ctx.drawImage(c, c.bx, c.by, c.bw, c.bh); ctx.restore(); };
@@ -98,12 +101,12 @@ const ball = (tone) => part(`au|all|ball|${tone}`, [-22, -22, 22, 22], (g) => {
 const iris = (col) => part(`au|all|iris|${col}`, [-11, -11, 11, 11], (g) => {
   fillEll(g, 0, 0, 9, 9, INK); fillEll(g, 0, 0, 7.6, 7.6, col); fillEll(g, 1.2, 1.8, 5.6, 5.2, light(col, 0.35)); fillEll(g, 0, 0, 4, 4.6, INK); fillEll(g, -2.8, -3.2, 2.3, 2.3, '#fff'); fillEll(g, 2.6, 3, 1, 1, '#fff');
 });
-const LIDS = ['calm', 'angry1', 'angry2', 'angry3', 'shut', 'wince', 'dizzy', 'cross'];
+const LIDS = ['calm', 'angry1', 'angry2', 'angry3', 'shut', 'dizzy', 'cross'];
 /** What lies over the eye: a lid in the cover's colour, or a whole other eye. */
 const lid = (kind, col) => part(`au|all|lid|${kind}|${col}`, [-24, -24, 24, 24], (g) => {
   if (kind === 'dizzy') { g.strokeStyle = INK; g.lineWidth = 2.8; g.beginPath(); for (let i = 0; i <= 60; i++) { const a = i / 60 * TAU * 2.4, r = 1 + i / 60 * 12; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.stroke(); return; }
   if (kind === 'cross') { for (const s of [-1, 1]) stroke(g, [[-7.5 * s, -7.5], [7.5 * s, 7.5]], INK, 5); return; }
-  const full = kind === 'shut' || kind === 'wince', c = light(col, 0.12);
+  const full = kind === 'shut', c = light(col, 0.12);
   g.save(); g.beginPath(); g.arc(0, 0, ER + 2.6, 0, TAU); g.clip();
   if (full) { g.fillStyle = INK; g.fillRect(-24, -24, 48, 48); fillEll(g, 0, 0, ER, ER, c); fillEll(g, -5, -7, 5, 2.6, light(col, 0.4)); }
   else {
@@ -114,16 +117,15 @@ const lid = (kind, col) => part(`au|all|lid|${kind}|${col}`, [-24, -24, 24, 24],
   }
   g.restore();
   if (kind === 'shut') { g.strokeStyle = INK; g.lineWidth = 4; g.beginPath(); g.arc(0, -4, 11, 0.4, Math.PI - 0.4); g.stroke(); }
-  if (kind === 'wince') stroke(g, [[-9, -8], [6, 0], [-9, 8]], INK, 5);
 });
 /** The eye, looking at the player. Drawn again over the dark, so it is always the brightest thing on him. o = { s, lid, col, iris, tone, rot } */
 function eye(c, x, y, o) {
-  const g = c.g, tone = o.tone || '#fff8ee', kind = o.lid || (c.flash ? 'wince' : c.dead ? 'cross' : c.stun ? 'dizzy' : c.move === 'rest' ? 'calm' : `angry${c.p}`), s = o.s || 1;
+  const g = c.g, tone = o.tone || '#fff8ee', kind = o.lid || (c.dead ? 'cross' : c.stun ? 'dizzy' : c.move === 'rest' ? 'calm' : `angry${c.p}`), s = o.s || 1;
   if (c.lit && (c.flash || c.dead)) return;
   g.save(); g.translate(x, y); if (s !== 1) g.scale(s, s);
   const b = ball(tone), f = c.flash ? tinted : (q) => q; if (c.lit) g.globalAlpha = o.lift ?? 0.75;
   g.drawImage(f(b), b.bx, b.by, b.bw, b.bh);
-  if (!['dizzy', 'cross', 'shut', 'wince'].includes(kind)) { const q = iris(c.p === 3 ? '#ff1f3d' : o.iris), a = c.look - (o.rot || 0); lay(g, q, Math.cos(a) * 6.4, Math.sin(a) * 5.4 + (kind === 'calm' ? 1.5 : 1)); }
+  if (!c.flash && !['dizzy', 'cross', 'shut'].includes(kind)) { const q = iris(c.p === 3 ? '#ff1f3d' : o.iris), a = c.look - (o.rot || 0); lay(g, q, Math.cos(a) * 6.4, Math.sin(a) * 5.4 + (kind === 'calm' ? 1.5 : 1)); }
   const l = lid(kind, o.col); lay(g, f(l), 0, 0, kind === 'dizzy' && c.motion ? c.time * 5 : 0);
   g.restore();
 }
@@ -424,32 +426,32 @@ const RIG = { 'author-night': rigNight, 'author-sunken': rigSunken, 'author-horr
 const kindOf = (e) => { const k = e.au?.kind || e.kind || e.bossKind; return RIG[k] ? k : 'author-night'; };
 const sides = new WeakMap();   // which side he faces: kept while the player is nearly above or below, so nothing flips back and forth
 function sideOf(e, a) { const x = Math.cos(a), was = sides.get(e) || (x < 0 ? -1 : 1), s = Math.abs(x) > 0.2 ? (x < 0 ? -1 : 1) : was; sides.set(e, s); return s; }
+const looks = new WeakMap(), typeOf = (m) => (m.type === 'line' ? 'shot' : m.type === 'sink' ? 'puddle' : m.type === 'stamp' && m.done ? 'stamped' : m.type);
 const pose = {};   // one pose object, refilled each call: nothing is allocated per frame
 function poseOf(ctx, e, env, lit) {
   const c = pose, u = e.au || {}, p = env.player, motion = env.motion !== false;
   c.g = ctx; c.lit = lit; c.motion = motion; c.time = motion ? env.time ?? e.t ?? 0 : 0; c.move = ['tell', 'act', 'rest'].includes(u.move) ? u.move : 'idle';
   c.k = motion ? clamp01(u.k) : c.move === 'tell' ? Math.max(0.75, clamp01(u.k)) : c.move === 'act' ? 0.4 : clamp01(u.k); c.t = u.t ?? 9; c.p = Math.max(1, Math.min(3, Math.round(e.phase || 1)));
-  c.under = !!u.under; c.stun = u.stun > 0 ? u.stun : 0; c.dead = false; c.flash = env.flash ?? e.flash > 0;
+  c.under = !!u.under; c.stun = u.stun > 0 ? u.stun : 0; c.dead = false; c.flash = !!env.white || e.flash > 0;
   if (c.stun) { c.move = 'idle'; c.under = false; }
-  c.look = p ? Math.atan2(p.y - (e.y || 0), p.x - (e.x || 0)) : Math.PI / 2; c.side = sideOf(e, c.look);
-  const m = u.marks; let line = null; if (m) for (let i = 0; i < m.length; i++) if (m[i].x2 !== undefined && ['shot', 'fired', 'ride'].includes(m[i].type)) { line = m[i]; break; }
+  c.look = p ? Math.atan2(p.y - (e.y || 0), p.x - (e.x || 0)) : env.look ?? looks.get(e) ?? Math.PI / 2; looks.set(e, c.look); c.side = sideOf(e, c.look);
+  const m = u.marks; let line = null; if (m) for (let i = 0; i < m.length; i++) if (m[i].x2 !== undefined && ['line', 'shot', 'fired', 'ride'].includes(m[i].type)) { line = m[i]; break; }
   c.aim = line ? Math.atan2(line.y2 - line.y, line.x2 - line.x) : c.look; c.rideSide = line ? (line.x2 < line.x ? -1 : 1) : c.side; if (line && line.type !== 'ride') c.side = Math.cos(c.aim) < 0 ? -1 : 1;
   c.sw = motion && !c.stun ? swing : still; c.bob = c.sw(2.6, 2.4); return c;
 }
 const swing = (hz, a) => Math.sin(pose.time * hz) * a, still = () => 0;
 function figure(c, kind) {
   const g = c.g; g.save();
-  if (c.flash && !c.dead) g.scale(1.05, 0.95);
   if (c.stun) { g.translate(0, 5); g.rotate(-0.13 * c.side + (c.motion ? Math.sin(c.time * 7) * 0.04 : 0)); }
   if (kind !== 'author-western' && !c.under && !(kind === 'author-sunken' && (c.move === 'tell' || c.move === 'act'))) g.translate(0, c.bob);
   RIG[kind](c); g.restore();
   if (c.stun && c.lit) for (let i = 0; i < 3; i++) { const a = (c.motion ? c.time * 3.4 : 0.6) + i * TAU / 3; lay(g, star(), Math.cos(a) * 42, -58 + Math.sin(a) * 9, a, 1.1); }
 }
-export function drawAuthor(ctx, e, env = {}) { drawGround(ctx, e, env.motion !== false); figure(poseOf(ctx, e, env, false), kindOf(e)); }
+export function drawAuthor(ctx, e, env = {}) { const c = poseOf(ctx, e, env, false); if (!c.flash) drawGround(ctx, e, c.motion); figure(c, kindOf(e)); }
 
 /** The beaten book. It jumps, lands flat with its eye crossed out, and its pages come down round it. */
 export function drawAuthorFallen(ctx, f, env = {}) {
-  const motion = env.motion !== false, t = motion ? Math.max(0, f.t || 0) : 9, kind = kindOf(f), c = poseOf(ctx, f, { ...env, player: null, flash: motion && t < 0.12 }, false);
+  const motion = env.motion !== false, t = motion ? Math.max(0, f.t || 0) : 9, kind = kindOf(f), c = poseOf(ctx, f, { ...env, player: null, look: undefined, white: false }, false);
   c.dead = true; c.move = 'idle'; c.sw = still; c.bob = 0; c.side = 1;
   const u = clamp01(t / 0.45), land = t < 0.45 ? 0 : Math.max(0, 1 - (t - 0.45) / 0.25), h = Math.sin(u * Math.PI) * 46, flat = ease(clamp01((t - 0.3) / 0.2)), s = f.vs || 1;
   ctx.save(); ctx.translate(f.x, f.y); ctx.scale(s, s);
@@ -505,9 +507,9 @@ const holePath = (ctx, m) => { const r = m.r || 90, i = m.w ? Math.max(1, r - m.
 function drawGround(ctx, e, motion) {
   const list = e.au?.marks; if (!list) return;
   for (let i = 0; i < list.length; i++) {
-    const m = list[i]; if (m.type !== 'puddle' && m.type !== 'erased') continue; const k = motion ? clamp01(m.k ?? 1) : 0.5, s = 1 / (e.vs || 1);
+    const m = list[i], type = typeOf(m); if (type !== 'puddle' && type !== 'erased') continue; const k = motion ? clamp01(m.k ?? 1) : 0.5, s = 1 / (e.vs || 1);
     ctx.save(); ctx.scale(s, s); ctx.translate(m.x - (e.x || 0), m.y - (e.y || 0));
-    if (m.type === 'puddle') { ctx.globalAlpha = 0.95; lay(ctx, pool(), 0, 0, 0, poolK(m, k)); } else { ctx.globalAlpha = 0.95 * (1 - ease(clamp01((k - 0.7) / 0.3))); holePath(ctx, m); ctx.fillStyle = '#07050d'; ctx.fill('evenodd'); }
+    if (type === 'puddle') { ctx.globalAlpha = 0.95; lay(ctx, pool(), 0, 0, 0, poolK(m, k)); } else { ctx.globalAlpha = 0.95 * (1 - ease(clamp01((k - 0.7) / 0.3))); holePath(ctx, m); ctx.fillStyle = '#07050d'; ctx.fill('evenodd'); }
     ctx.restore();
   }
 }
@@ -578,12 +580,12 @@ function fromHim(e, m, k, kind) {
 const windup = { type: 'charge', x: 0, y: 0, x2: 0, y2: 0, w: 60, k: 0 };
 export function drawAuthorMarks(ctx, e, env = {}) {
   const c = poseOf(ctx, e, env, true), kind = kindOf(e), list = e.au?.marks || [], hero = env.player;
-  const one = (m) => { const raw = clamp01(m.k ?? 1), red = RED_MARKS.includes(m.type) || !MARK[m.type], k = c.motion ? raw : red ? Math.max(0.6, raw) : Math.min(0.5, raw); const q = m.x2 !== undefined && OWN.includes(m.type) && !c.under ? fromHim(e, m, k, kind) : m; if (m.type === 'puddle' && !c.under) return; spare(ctx, hero, q, () => (MARK[m.type] || plain)(ctx, q, q === m ? k : q.k, c)); };
+  const one = (m) => { const type = typeOf(m), raw = m.done ? 0.25 : clamp01(m.k ?? 1), red = RED_MARKS.includes(type) || !MARK[type], k = c.motion ? raw : red ? Math.max(0.6, raw) : Math.min(0.5, raw); const q = m.x2 !== undefined && OWN.includes(type) && !c.under ? fromHim(e, m, k, kind) : m; if (type === 'puddle' && !c.under) return; spare(ctx, hero, q, () => (MARK[type] || plain)(ctx, q, q === m ? k : q.k, c)); };
   for (let i = 0; i < list.length; i++) one(list[i]);
   if (e.mode === 'windup' && Number.isFinite(e.cAim) && !list.some((m) => m.type === 'charge')) {   // today's charge: 0.6 s of warning, 430 px/s for 0.75 s
     windup.x = e.x; windup.y = e.y; windup.x2 = e.x + Math.cos(e.cAim) * 323; windup.y2 = e.y + Math.sin(e.cAim) * 323; windup.w = (e.r || 40) * 2; windup.k = clamp01(1 - (e.modeT ?? 0.3) / 0.6); one(windup);
   }
-  if (c.under) return;
+  if (c.under && kind === 'author-sunken') return;   // the horror's eye is all that shows of him
   // his eye again, over the dark: the same frame render.js gives the figure
   ctx.save(); ctx.translate(e.x || 0, e.y || 0); const s = e.vs || 1; if (s !== 1) ctx.scale(s, s); figure(c, kind); ctx.restore();
 }

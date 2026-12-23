@@ -6,7 +6,7 @@ import { stubCanvas } from './art-stub.mjs';
 const { calls, ctx } = stubCanvas();
 const A = await import('../src/art/authors.js');
 const { isEnemyHue } = await import('../src/palette.js');
-const ENVS = [{ time: 3.7, motion: true, player: { x: 50, y: 80 } }, { time: 0.2, motion: true, player: { x: 900, y: 80 }, flash: true }, { time: 9, motion: false, player: { x: 50, y: 80 } }, {}];
+const ENVS = [{ time: 3.7, motion: true, player: { x: 50, y: 80 } }, { time: 0.2, motion: true, player: { x: 900, y: 80 }, white: true }, { time: 9, motion: false, player: { x: 50, y: 80 } }, {}];
 const SHAPES = [{ x: 300, y: 200, r: 60 }, { x: 300, y: 200, r: 90, w: 40 }, { x: 300, y: 200, x2: 640, y2: 40, w: 26 }, { x: 5, y: 5 }];
 const boss = (kind, au = {}, more = {}) => ({ x: 400, y: 300, r: 40, vs: 1.2, phase: 1, flash: 0, t: 1, ...more, au: { kind, move: 'idle', k: 0, t: 0.1, under: false, stun: 0, marks: [], ...au } });
 
@@ -36,7 +36,7 @@ test('a beaten author draws from the blow to the last page', () => {
 test('warmed sprites are not built again, and can be given back', () => {
   for (const kind of A.AUTHOR_KINDS) {
     A.freeAuthor(kind); A.warmAuthor(kind); const n = calls.canvases;
-    for (const phase of [1, 2, 3]) for (const move of ['idle', 'tell', 'act', 'rest']) for (const time of [0, 0.3, 1.1]) for (const flash of [false, true]) { const e = boss(kind, { move, k: 0.5 }, { phase }), env = { time, motion: true, player: { x: 0, y: 0 }, flash }; A.drawAuthor(ctx(), e, env); A.drawAuthorMarks(ctx(), e, env); }
+    for (const phase of [1, 2, 3]) for (const move of ['idle', 'tell', 'act', 'rest']) for (const time of [0, 0.3, 1.1]) for (const flash of [false, true]) { const e = boss(kind, { move, k: 0.5 }, { phase }), env = { time, motion: true, player: { x: 0, y: 0 }, white: flash }; A.drawAuthor(ctx(), e, env); A.drawAuthorMarks(ctx(), e, env); }
     assert.equal(calls.canvases, n, `${kind} built ${calls.canvases - n} more`);
   }
 });
@@ -44,4 +44,13 @@ test('covers keep to the enemy hues; pale paper, black and brass belong to nobod
   const dark = (h) => [1, 3, 5].every((i) => parseInt(h.slice(i, i + 2), 16) < 64), pale = (h) => [1, 3, 5].every((i) => parseInt(h.slice(i, i + 2), 16) > 150);
   for (const [who, cols] of Object.entries(A.COL)) for (const [n, hex] of Object.entries(cols)) assert.ok(isEnemyHue(hex) || pale(hex) || dark(hex), `${who}.${n} ${hex}`);
   for (const k of A.AUTHOR_KINDS) assert.ok(A.AUTHOR_LOOK[k].glow && A.AUTHOR_LOOK[k].bar && A.AUTHOR_LOOK[k].burst.length);
+});
+test('the seam\'s own names and fields: line, sink, a landed stamp, no player in env', () => {
+  const red = (e) => { const cols = new Set(), c = new Proxy(ctx(), { set: (o, k, v) => { if (k === 'fillStyle' || k === 'strokeStyle') cols.add(v); o[k] = v; return true; } }); A.drawAuthorMarks(c, e, { look: 1 }); return cols.has('#ff4d5e'); };
+  const at = { x: 60, y: 60, r: 46 }, line = { x: 100, y: 60, x2: 300, y2: 60, w: 16 };
+  assert.ok(red(boss('author-night', { move: 'act', marks: [{ type: 'stamp', ...at, k: 0.5, done: false }] }))); assert.ok(red(boss('author-western', { move: 'tell', marks: [{ type: 'line', ...line, k: 0.5 }] })));
+  assert.ok(!red(boss('author-night', { move: 'act', marks: [{ type: 'stamp', ...at, k: 1, done: true }] })), 'a landed stamp is ink, not a warning');
+  assert.ok(!red(boss('author-sunken', { move: 'tell', marks: [{ type: 'sink', ...at, k: 0.5 }] })), 'where he dives never hurts');
+  const lit = (kind) => { const c = ctx(); A.drawAuthorMarks(c, boss(kind, { move: 'tell', k: 0.9, under: true }), { look: 1 }); return c.count.drawImage || 0; };
+  assert.ok(lit('author-horror') > 0, 'closed, his eye still shows over the dark'); assert.equal(lit('author-sunken'), 0);
 });

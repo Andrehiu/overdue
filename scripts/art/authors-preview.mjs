@@ -10,6 +10,7 @@ import { CLOCKWORK_THEME, CLOCKWORK_WING } from '../../src/art/clockwork.js';
 import { UNWRITTEN_THEME, UNWRITTEN_WING } from '../../src/art/unwritten.js';
 import { Rng, hashString, TAU } from '../../src/util.js';
 import { makeCourier, stepCourier, poseOf } from '../../src/courier-motion.js';
+import { faint, BOSS_FLASH } from '../../src/flash.js';
 import { drawCourier } from '../../src/courier-art.js';
 
 const IN_BROWSER = typeof window !== 'undefined';
@@ -76,7 +77,9 @@ function lights(ctx, w, h, list, glow) {   // list = [x, y, r, a]
 }
 const shadow = (ctx, e) => { ctx.fillStyle = 'rgba(0,0,0,0.38)'; ctx.beginPath(); ctx.ellipse(e.x + 2, e.y + 48, 44, 13, 0, 0, TAU); ctx.fill(); };
 /** The game's own frame round a boss: moved and scaled. */
-const boss = (ctx, e, env) => { if (e.fall !== undefined) return A.drawAuthorFallen(ctx, { kind: e.au.kind, x: e.x, y: e.y, phase: e.phase, vs: e.vs, t: e.fall }, env); if (!e.au.under) shadow(ctx, e); ctx.save(); ctx.translate(e.x, e.y); ctx.scale(e.vs, e.vs); A.drawAuthor(ctx, e, env); ctx.restore(); };
+const boss = (ctx, e0, env) => { const e = { ...e0, flash: 0 }; if (e.fall !== undefined) return A.drawAuthorFallen(ctx, { kind: e.au.kind, x: e.x, y: e.y, phase: e.phase, vs: e.vs, t: e.fall }, env); if (!e.au.under) shadow(ctx, e); ctx.save(); ctx.translate(e.x, e.y); ctx.scale(e.vs, e.vs); A.drawAuthor(ctx, e, env); ctx.restore(); };
+/** After the lights, like render.js: the marks and his eye, then a hit as a 34% pale copy. */
+const over = (ctx, e, env) => { if (e.fall !== undefined) return; A.drawAuthorMarks(ctx, { ...e, flash: 0 }, env); if (e.flash) faint(ctx, BOSS_FLASH.alpha, () => { ctx.save(); ctx.translate(e.x, e.y); ctx.scale(e.vs, e.vs); A.drawAuthor(ctx, e, { ...env, white: true }); ctx.restore(); }); };
 
 // ---------------------------------------------------------------- the page
 const $ = (s) => document.querySelector(s), frames = []; let clock = 0, last = 0, held, heldN = 0;
@@ -93,7 +96,7 @@ function poseIn(ctx, q, pose, x, y, t, i) {
 function sheet(id, q, zoom, cell, h) {
   const bg = floorOf(q, cell, h, [], []);
   POSES.forEach(([name], i) => { const f = document.createElement('figure'), cv = document.createElement('canvas'), cap = document.createElement('figcaption'); cap.textContent = name; f.append(cv, cap); $(id).append(f);
-    stage(cv, cell, h, zoom, (ctx, t) => { const env = { time: t, motion: !still(), player: { x: -40, y: h + 40 } }, e = poseIn(ctx, q, i, cell / 2, h / 2 + 12, t, i); ctx.drawImage(bg, 0, 0, cell, h); boss(ctx, e, env); lights(ctx, cell, h, [[e.x, e.y, 160, 0.7]], [[e.x, e.y, 120, A.AUTHOR_LOOK[q.kind].glow, 0.35]]); if (e.fall === undefined) A.drawAuthorMarks(ctx, e, env); }); });
+    stage(cv, cell, h, zoom, (ctx, t) => { const env = { time: t, motion: !still(), player: { x: -40, y: h + 40 } }, e = poseIn(ctx, q, i, cell / 2, h / 2 + 12, t, i); ctx.drawImage(bg, 0, 0, cell, h); boss(ctx, e, env); lights(ctx, cell, h, [[e.x, e.y, 160, 0.7]], [[e.x, e.y, 120, A.AUTHOR_LOOK[q.kind].glow, 0.35]]); over(ctx, e, env); }); });
 }
 function browser() {
   for (const q of CAST) {
@@ -103,7 +106,7 @@ function browser() {
       ctx.drawImage(bg, 0, 0, RW, RH); boss(ctx, e, env);
       stepCourier(m, dt, { x: p.x, y: p.y, vx: 0, vy: 0, aim }, !still()); ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(p.x, p.y + 12, 23, 10, 0, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgba(243,230,200,0.65)'; ctx.lineWidth = 2.5; ctx.stroke(); drawCourier(ctx, p, poseOf(m, aim, !still()), 0, false, 1.3);
       lights(ctx, RW, RH, [...lamps.map(([x, y]) => [x, y, 170, 0.8]), [p.x, p.y, 230, 1], ...(e.fall === undefined ? [[e.x, e.y, 160, 0.7]] : [])], [...lamps.map(([x, y]) => [x, y, 90, q.theme.lamp.glow, 0.5]), ...(e.fall === undefined ? [[e.x, e.y, 120, look.glow, 0.35]] : [])]);
-      if (e.fall === undefined) A.drawAuthorMarks(ctx, e, env);
+      over(ctx, e, env);
     });
     sheet(`#true-${id}`, q, 1, 205, 210); sheet(`#big-${id}`, q, 3, 205, 210);
   }
