@@ -18,6 +18,8 @@ import { stepCourier, courierEvent, resetCourier } from './courier-motion.js';
 import { isStatusSource, canProc, procChance, applyChill, applyInk, tickInk, statusDamageMult, makeBurstBudget, zapChain, makeMetrics, tickMetrics, ZAP_REACH, ZAP_POOL, ZAP_LIFE, SPLASH_RADIUS, SPLASH_STRENGTH, POP_CHAIN_HITS } from './status.js';
 import { BURST, wearDress } from './enemy-art.js';
 import { dressOf } from './art/monster-dress.js';
+import { bookOf, chapterOf } from './books.js';
+import { writtenAt } from './music.js';
 import { freeDark } from './art/dark-monsters.js';
 import { bg, buildBackground, resetLights, render, statusSprite, aimStickShown, bossStripX0, noiseMeterShown } from './render.js';
 
@@ -373,7 +375,7 @@ function clearWorld() {
   setMechanic(null);
   leaveAuthor();
   const left = ++dressed;
-  queueMicrotask(() => { if (left === dressed) dress(null); });   // the next room may be this chapter's too: startWave() keeps the clothes on
+  queueMicrotask(() => { if (left === dressed) { dress(null); sound.setTheme(null); } });   // the next room may be this chapter's too: startWave() keeps the clothes on
   clearEntrance();
   pageReset();
   for (const arr of [enemies, books, hazards, rings, telegraphs, pickups, particles, texts, flashes, cats, stamps, puddles]) arr.length = 0;
@@ -391,6 +393,7 @@ function startWave(n) {
   // Story rooms keep the same shelf layout every time you play them, like handmade levels.
   const special = isStory() && !game.guide ? specialAt(game.wingN, n) : null;   // 2.1 (src/special-rooms.js)
   dress(dressOf(isStory(), game.wingN));
+  sound.setTheme(isStory() ? bookOf(game.wingN)?.id : null, writtenAt(chapterOf(game.wingN), n, roomsIn(game.wingN)));   // each book its own music (music.js); lost chapters too
   setArena(isStory() ? generateArena(layoutSeed(game.wingN, n), n, Math.round(game.diff.shelvesPerHalf * areaK()), special ? openShape(game.wingN) : roomShape(game.wingN, n)) : generateArena(game.seed, n));
   if (special) prepareArena(special, arena);
   arena.tide = null; game.tideT = 0; game.tidePh = 'dry';
@@ -447,7 +450,7 @@ function startNoiseRoom(n) {
 
 function updateNoise(dt) {
   const s = game.noise;
-  fade(s, dt);
+  fade(s, dt); sound.setNoise(s.n);
   const ready = shhhReady();
   if (ready && !game.shushReady) { game.shushReady = true; abilityReady('shhh'); }
   else if (s.n < shhhNeed(stats.shhhCd) / 2) game.shushReady = false;   // (hysteresis: a fading meter must not ping over and over)
@@ -519,7 +522,7 @@ function waveCleared() {
   game.healPick = healPickDue({ story: isStory(), wave: game.wave, isElite: isStory() && game.wave === eliteRoom(game.wingN), wingEnd: wingDone, coat: game.flags.coat, door: game.door });
   if (isStory() && game.door === 'mystery') resolveMystery();
   if (isStory() && game.door === 'rare') game.rarePick = true;   // v1.14.1: the next perk pick is the Rare pick
-  sound.play('wave');
+  if (!sound.finish()) sound.play('wave');
   courierEvent(courier, 'cheer', { x: player.x, y: player.y }, settings.motion);
   lib.note('cheer');
   for (const h of hazards) burst(h.x, h.y, 3, ['#ff6b6b', '#fff'], 60, 0.3);
@@ -1933,7 +1936,7 @@ requestAnimationFrame(frame);
 
 // Test hooks (only with ?debug) — used by the automated Playwright smoke test.
 if (DEBUG) {
-  window.__overdue = {
+  window.__overdue = { sound,
     startSpecial: (id, tier = 1) => {   // 2.1: a special room in its chapter (tier 1 = chapter 2, 2 = chapter 4)
       const mod = SPECIALS.find((m) => m.id === id), wing = mod && bookById(mod.book).main[tier === 2 ? 3 : 1];
       if (!wing) return false;

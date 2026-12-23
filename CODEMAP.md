@@ -34,7 +34,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 |---|---|---|
 | `index.html` | 270 | Page shell: menus and screens as `<section id>` |
 | `src/arena.js` | 663 | Procedural, mirrored library layouts on a grid. Pure module (no DOM) so it is unit-testable. |
-| `src/audio.js` | 173 | 100% procedural audio: every sound effect and the adaptive soundtrack are synthesised |
+| `src/audio.js` | 265 | 100% procedural audio: every sound effect and the adaptive soundtrack are synthesised |
 | `src/author-moves.js` | 35 | What every rogue author does with its body: the drift and the charge. Moved out of bosses.js unchanged (endless uses them too). |
 | `src/autoaim.js` | 44 | Auto-aim target choice (v1.15.3). Pure: main.js passes in what it knows (enemies, a line-of-sight test), so this is unit-tested. |
 | `src/backend.js` | 86 | Score storage. The game is fully static, so there are two places a Hall of Fame can live: |
@@ -101,7 +101,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/librarians.js` | 400 | The playable librarians: courier (today's, unchanged), the Cat, the Janitor, the Archivist and the Deputy. Pure rules (no DOM), unit-tested in |
 | `src/look-moments.js` | 46 | When the slow look moments may play (pure rules, no drawing). Neither moment changes a simulation step: the real-time loop in main.js |
 | `src/looks-live.js` | 215 | The build looks in play: which look leads, and where its hits, stains, paths and tears are. Drawing state only: nothing here |
-| `src/main.js` | 1985 | OVERDUE! — Night Shift at the Meme Library |
+| `src/main.js` | 1988 | OVERDUE! — Night Shift at the Meme Library |
 | `src/mechanic-duel.js` | 461 | Book 4, The Western as a mechanic (src/mechanics.js): the four monsters here, the quick-draw duel below them. |
 | `src/mechanic-gears.js` | 244 | Book 6, The Clockwork Archive as a mechanic (src/mechanics.js): the gears in the floor here, the four monsters below them. |
 | `src/mechanic-harbour.js` | 30 | Wing 15's harbour as a mechanic (src/mechanics.js): the Harbourmaster's tells, under the pages and the lights. The boss itself is in src/bosses.js. |
@@ -114,6 +114,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/meta.js` | 158 | Late fees: permanent progression between runs. Pure module (no DOM) so it is unit-tested. |
 | `src/monsters.js` | 20 | The monster and boss tables: what a type does each step and how it is drawn. No DOM, no game state. |
 | `src/mort.js` | 145 | Mort Script, the boss of chapter 5 of The Horror: rules only. Pure (no DOM), unit-tested in test/mort.test.js and test/mort-dodge.test.js. |
+| `src/music.js` | 233 | Each book's own music (books 2 to 7) as pure data: keys, chords, tunes, instruments, and which of them play when. No Web Audio here; src/audio.js plays it. |
 | `src/nav.js` | 62 | Where walkers can go: walls and water, the spawn edge and the flow field to the player. Moved out of main.js unchanged. |
 | `src/newplayer.js` | 95 | New-player help (v1.13.0): which menus a player has earned, and the scripted first room. Pure module (no DOM), unit-tested. |
 | `src/night-editor.js` | 190 | The Night Editor, rules only: the boss of chapter 5 of The Night Shift. An owl asleep at a desk that noise wakes, once per phase. |
@@ -273,6 +274,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/merge-markers.test.js` | 15 | A leftover "=======" line sat in game.css from 1.26.3 to 1.35.0 and silently dropped the rule after it. |
 | `test/mort-dodge.test.js` | 61 | Mort Script can always be dodged on foot: every attack, phone and iPad, in his room's shapes. The player reacts 0.4 s after the warning and only |
 | `test/mort.test.js` | 69 | Mort Script's rules: books can't hurt him, noise beside him brings The Quiet One, and he never flees for ever. |
+| `test/music.test.js` | 144 | Each book's own music (src/music.js) and the scheduler that plays it (src/audio.js), on a stand-in audio clock. |
 | `test/new-perks.test.js` | 113 | v1.15.0 part B: Margin Notes, Last Chapter, Library Cat, Crossfire, plus the "What's new" card and NEW badges. Pure rules, no DOM. |
 | `test/newplayer.test.js` | 87 | New-player help (v1.13.0): menu unlock rules from saves, the guided-room flag, the Survive room table. Pure rules, no DOM. |
 | `test/night-editor-rules.test.js` | 135 | The Night Editor's rules (src/night-editor.js). The art has its own test (night-editor.test.js). |
@@ -330,7 +332,7 @@ SAFE:13 · setGrid:19 · setOrientation:27 · gridForAspect:34 · storyGrid:45 �
 
 ## src/audio.js
 
-midiHz:4 · PROGRESSION:7 · PENTA:13
+PROGRESSION:6 · PENTA:12 · DUCK:14 · wobbles:15 · wobble:16
 
 ## src/author-moves.js
 
@@ -598,17 +600,17 @@ lead:18 · s:19 · pool:22 · flights:27 · clearLooks:31 · syncLook:34 · is:4
 
 ## src/main.js
 
-- **Setup, settings, content** (73–83): updateSourceBadge:78 · pickBook:82
-- **Canvas sizing (logical 960x540 or 540x960 on portrait phones, letterboxed, HiDPI aware)** (84–168): isPortraitScreen:88 · mqOriginal:90 · syncMediaRules:91 · applyRotation:105 · applyLayout:116 · resize:129 · updateRotateOverlay:141 · relayout:148 · relayoutSoon:155
-- **Input: keyboard + mouse, touch (virtual stick), gamepad** (169–311): actions:172 · pad:173 · toLogical:175 · onKeyPress:191 · endPointer:236 · releaseTouches:245 · syncTouches:250 · enableTouch:259 · pollGamepad:275 · onPadPress:292
-- **World state that only the simulation touches (the shared world is in state.js)** (312–319): rng:315 · emit:318
-- **Run / wave flow** (320–1003): keepAwake:324 · startRun:330 · dress:366 · clearWorld:368 · startWave:385 · killCost:439 · startNoiseRoom:440 · updateNoise:448 · bankNoise:463 · bannerQueue:470 · banner:471 · endSurvive:479 · settleRoom:492 · waveCleared:508 · resolveMystery:534 · showUpgrades:543 · showHealPick:576 · showHeadStart:616 · showCursedOffer:629 · resolveCursedOffer:650 · afterPick:664 · nextRoom:670 · currentDoors:681 · showDoors:682 · chooseDoor:710 · enterDoor:717 · KIND_LABEL:729 · codexTip:731 · take:734 · codex:749 · saveCodex:750 · cardsArmed:755 · currentChoices:757 · rollOpts:758 · cardCount:760 · showPerkTip:763 · NEW_BADGES:775 · newIds:776 · badgeIds:777 · applyNew:778 · badgeShown:783 · renderCards:788 · banishCard:810 · cap:843 · buildCard:845 · queueFreePerk:905 · flushFreePerks:910 · hideFreePerk:911 · showNextFree:912 · hasFinishedRun:931 · updateFirstHint:934 · renderCodex:945 · pause:970 · resume:982 · die:989
-- **Update** (1004–1279): step:1007 · playerSaves:1050 · startGuideBeat:1054 · updateGuide:1061 · endGuide:1079 · moveInput:1089 · nearestEnemy:1104 · updatePlayer:1115 · spawnBook:1204 · MARGIN_SIDE:1221 · marginBook:1222 · fire:1224 · abilityReady:1252 · inkBurst:1263
-- **Status effects (v1.15.0 part A: ink, chill, static, pops). The maths lives in src/status.js.** (1280–1382): hitsPerSec:1288 · zapArc:1290 · onBookHit:1302 · doZap:1313 · popAt:1328 · inkSplash:1356 · tickStatus:1370 · updateStatusFx:1378
-- **Enemies and bosses: SHHH, flow field, updateEnemies, the boss and Harbourmaster AI, hazards** (1383–1440): nextToShelf:1387 · doShhh:1395 · bossImmune:1433
-- **Damage and death: damageEnemy, killEnemy, Edition death effects, hurting the player** (1441–1624): damageEnemy:1444 · killEnemy:1494 · editionDeath:1545 · updateTethers:1561 · updatePuddles:1570 · updateStamps:1571 · buzz:1584 · hurtPlayer:1589
-- **Books in flight, orbiters, cats, hazards, rings, pickups, particles** (1625–1827): critChance:1629 · lastChapterMult:1630 · shelfBurstAt:1640 · updateBooks:1654 · updateHazards:1748 · updateRings:1774 · updatePickups:1788 · updateParticles:1806
-- **Main loop (fixed 120 Hz simulation, render every animation frame)** (1828–1985): frame:1833 · drawVersionLabels:1864 · checkForUpdate:1885 · applyUpdate:1905
+- **Setup, settings, content** (75–85): updateSourceBadge:80 · pickBook:84
+- **Canvas sizing (logical 960x540 or 540x960 on portrait phones, letterboxed, HiDPI aware)** (86–170): isPortraitScreen:90 · mqOriginal:92 · syncMediaRules:93 · applyRotation:107 · applyLayout:118 · resize:131 · updateRotateOverlay:143 · relayout:150 · relayoutSoon:157
+- **Input: keyboard + mouse, touch (virtual stick), gamepad** (171–313): actions:174 · pad:175 · toLogical:177 · onKeyPress:193 · endPointer:238 · releaseTouches:247 · syncTouches:252 · enableTouch:261 · pollGamepad:277 · onPadPress:294
+- **World state that only the simulation touches (the shared world is in state.js)** (314–321): rng:317 · emit:320
+- **Run / wave flow** (322–1006): keepAwake:326 · startRun:332 · dress:368 · clearWorld:370 · startWave:387 · killCost:442 · startNoiseRoom:443 · updateNoise:451 · bankNoise:466 · bannerQueue:473 · banner:474 · endSurvive:482 · settleRoom:495 · waveCleared:511 · resolveMystery:537 · showUpgrades:546 · showHealPick:579 · showHeadStart:619 · showCursedOffer:632 · resolveCursedOffer:653 · afterPick:667 · nextRoom:673 · currentDoors:684 · showDoors:685 · chooseDoor:713 · enterDoor:720 · KIND_LABEL:732 · codexTip:734 · take:737 · codex:752 · saveCodex:753 · cardsArmed:758 · currentChoices:760 · rollOpts:761 · cardCount:763 · showPerkTip:766 · NEW_BADGES:778 · newIds:779 · badgeIds:780 · applyNew:781 · badgeShown:786 · renderCards:791 · banishCard:813 · cap:846 · buildCard:848 · queueFreePerk:908 · flushFreePerks:913 · hideFreePerk:914 · showNextFree:915 · hasFinishedRun:934 · updateFirstHint:937 · renderCodex:948 · pause:973 · resume:985 · die:992
+- **Update** (1007–1282): step:1010 · playerSaves:1053 · startGuideBeat:1057 · updateGuide:1064 · endGuide:1082 · moveInput:1092 · nearestEnemy:1107 · updatePlayer:1118 · spawnBook:1207 · MARGIN_SIDE:1224 · marginBook:1225 · fire:1227 · abilityReady:1255 · inkBurst:1266
+- **Status effects (v1.15.0 part A: ink, chill, static, pops). The maths lives in src/status.js.** (1283–1385): hitsPerSec:1291 · zapArc:1293 · onBookHit:1305 · doZap:1316 · popAt:1331 · inkSplash:1359 · tickStatus:1373 · updateStatusFx:1381
+- **Enemies and bosses: SHHH, flow field, updateEnemies, the boss and Harbourmaster AI, hazards** (1386–1443): nextToShelf:1390 · doShhh:1398 · bossImmune:1436
+- **Damage and death: damageEnemy, killEnemy, Edition death effects, hurting the player** (1444–1627): damageEnemy:1447 · killEnemy:1497 · editionDeath:1548 · updateTethers:1564 · updatePuddles:1573 · updateStamps:1574 · buzz:1587 · hurtPlayer:1592
+- **Books in flight, orbiters, cats, hazards, rings, pickups, particles** (1628–1830): critChance:1632 · lastChapterMult:1633 · shelfBurstAt:1643 · updateBooks:1657 · updateHazards:1751 · updateRings:1777 · updatePickups:1791 · updateParticles:1809
+- **Main loop (fixed 120 Hz simulation, render every animation frame)** (1831–1988): frame:1836 · drawVersionLabels:1867 · checkForUpdate:1888 · applyUpdate:1908
 
 ## src/mechanic-duel.js
 
@@ -657,6 +659,10 @@ MONSTERS:11 · add:14 · addMonster:15 · addBoss:19
 ## src/mort.js
 
 MORT:6 · newMort:25 · to:29 · besideHim:35 · bait:40 · struck:43 · untouched:51 · laneDist:58 · inQuill:62 · inCape:63 · fanAngles:66 · attack:72 · walk:87 · mortStep:100
+
+## src/music.js
+
+LEVEL:14 · MINOR:16 · INSTRUMENTS:19 · TRIAD:50 · even:52 · THEMES:54 · themeOf:176 · stepsOf:177 · secondsPerStep:178 · midiHz:179 · noteOf:181 · chordOf:182 · levelFor:185 · writtenAt:192 · gainAt:194 · lines:195 · readBar:197 · sound:204 · eventsAt:212 · finishOf:226
 
 ## src/nav.js
 
@@ -1815,6 +1821,22 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 - 41: every attack is warned for at least 0.8 s, and all three come
 - 54: the pages leave an opening each side of the player
 - 62: one line of help after 15 s without a blow, once; none if he has been struck
+
+## test/music.test.js
+
+- 25: music: every book but the Night Shift has a theme of its own; nothing else has one
+- 31: music: every note is in its key
+- 40: music: a held note of the tune never sits a semitone from the chord under it
+- 51: music: tunes fill their bars, masks and chords fit the length, and nothing repeats inside 16 bars
+- 66: music: louder rooms add instruments, the boss is faster
+- 75: music: levels follow the noise, without flicker
+- 82: music: The Unwritten gains instruments chapter by chapter, and never starts empty
+- 89: music: at most 3 more voices at once than today, room for room and boss for boss
+- 99: music: the scheduler plays every step once, on the beat, with an uneven timer
+- 109: music: after a long sleep the missed steps are skipped, not crammed in
+- 115: music: a cleared room ends within 2 seconds, then the loop starts on a fresh bar
+- 128: music: the Night Shift, endless and the title still play today\
+- 138: music: SHHH! drops a theme, and a small dip can\
 
 ## test/new-perks.test.js
 
