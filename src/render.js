@@ -1062,7 +1062,7 @@ function setTouchButton(btn, k, secs, label) {
 
 /** Where DASH and SHHH! sit, in room pixels. Read from the page only when the window changes (a layout read every frame costs). */
 let spots = null, spotsFor = '';
-function buttonSpots() {
+export function buttonSpots() {
   const key = `${innerWidth}x${innerHeight} ${W}x${H}`;   // the room grid is refitted at the start of a run
   if (key === spotsFor) return spots;
   const c = contentRect(canvas), z = c.width / W;

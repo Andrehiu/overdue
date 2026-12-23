@@ -138,7 +138,7 @@ export const unlockEverything = (progress) => ({ ...progress, unlocked: WINGS.le
  */
 export function recordRun(progress, run) {
   let p = { ...progress, best: { ...progress.best }, cleared: [...progress.cleared] };
-  let banked = Math.max(0, Math.round((run.fines || 0) * runBonuses(progress).fineMult));
+  let banked = Math.max(0, Math.round((run.fines || 0) * (run.fineMult ?? runBonuses(progress).fineMult)));
   let firstClear = false, unlockedWing = null;
   if (run.mode === 'story' && run.wing >= 1 && run.wing <= WINGS.length) {
     p.best[run.wing] = Math.max(p.best[run.wing] || 0, Math.min(roomsIn(run.wing), run.room || 0));
@@ -154,4 +154,15 @@ export function recordRun(progress, run) {
   }
   p.fines += banked; p.lifetime += banked;
   return { progress: p, banked, firstClear, unlockedWing };
+}
+
+/**
+ * Bank a run in steps (each cleared room or wave, the page hidden or closed, then the end), so closing the game keeps what was earned.
+ * `run` is the whole run so far, as for recordRun; `paid` is what earlier steps added. Only the difference is added, so the total
+ * is exactly one recordRun's (never rounded per room). `banked` stays the whole run's figure; `paid` goes to the next step.
+ */
+export function bankStep(progress, run, paid = 0) {
+  const res = recordRun(progress, run), add = Math.max(0, res.banked - paid), back = res.banked - add;
+  res.progress.fines -= back; res.progress.lifetime -= back;
+  return { ...res, paid: paid + add };
 }

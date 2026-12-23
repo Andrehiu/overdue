@@ -58,6 +58,8 @@ const card = (kind, name, book) => part(`au|${kind.slice(7)}|card|${name}`, [-HW
 }, 2);
 const known = (kind) => (PAPER[kind] ? kind : 'author-night');
 export const CARD_DROP = 122;   // px below him
+/** Where his name card lies for a boss at (x, y), with its trimmings (world px): the panel with his line keeps off it. */
+export function cardBox(x, y, W, H) { const cx = Math.max(HW + 20, Math.min(W - HW - 20, x)), cy = Math.min(H - HH - 14, y + CARD_DROP); return { x: cx - HW - 14, y: cy - HH - 12, w: HW * 2 + 28, h: HH * 2 + 24 }; }
 /** grow 0..1 = the stamp coming down. */
 export function drawNameCard(ctx, q, alpha = 1, grow = 1) {
   if (alpha <= 0 || grow <= 0) return; const kind = known(q.kind), was = ctx.globalAlpha, x = Math.max(HW + 20, Math.min(q.W - HW - 20, q.x)), y = Math.min(q.H - HH - 14, q.y + CARD_DROP);

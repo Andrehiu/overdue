@@ -5,7 +5,7 @@ import { game, player, sound, progress, fullMotion } from './state.js';
 import { W, H } from './arena.js';
 import { BOSS_BANNER_SECS } from './banner.js';
 import * as rules from './entrance.js';
-import { drawEntrance, drawNameCard, warmEntrance } from './art/entrances.js';
+import { drawEntrance, drawNameCard, warmEntrance, cardBox } from './art/entrances.js';
 import { chapterBoss } from './boss-names.js';
 
 const s = rules.newEntrance(), env = { time: 0, motion: true, player: null };
@@ -32,6 +32,8 @@ export function clearEntrance() { rules.stop(s); named = null; }
 export const entranceHides = (e) => !!s.on && s.on.boss === e && rules.pose(s.on).fade <= 0;
 /** Is his name shown on the floor (so the banner strip is not)? */
 export const entranceNamed = () => !!named && game.boss === named.boss && game.banner === named.banner;   // a later banner is shown as usual
+/** ?debug=1: where his name lies (world px), or null. */
+export const nameCard = () => (entranceNamed() ? cardBox(named.x, named.y, W, H) : null);
 /** Px to add to the camera's y: the thump. */
 export function entranceShake() { const q = s.on; if (!q || q.still) return 0; const k = rules.pose(q).since / 0.25; return k > 0 && k < 1 ? Math.sin(k * 18) * 6 * (1 - k) : 0; }
 export function drawEntranceFloor(ctx) {

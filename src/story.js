@@ -77,13 +77,13 @@ export const WINGS = [
     weights: { golem: 0.6 }, floorHue: 25, rug: '#4a1622' },
   { act: 1, id: 'children', editions: ['annotated'], roomEase: everyRoom({ deathBurst: 8 }), shapes: ['pillars', 'scatter'], icon: '🧸', name: "Children's Wing", blurb: 'Small readers, big messes. Bunnies everywhere.',
     intro: "Story time is over. The bunnies didn't hear.", taunt: "Story time is over. Pay up.", cleared: "Nap time, finally. Every last bunny.",
-    weights: { bunny: 2.4, patron: 5 }, chapter: { spawnMult: 1.5 }, floorHue: 38, rug: '#1f3d5a' },
+    weights: { bunny: 2.4, patron: 5 }, chapter: { spawnMult: 1.3 }, floorHue: 38, rug: '#1f3d5a' },
   { act: 1, id: 'periodicals', editions: ['duedate'], shapes: ['aisles', 'scatter'], icon: '📰', name: 'Periodicals', blurb: 'Paper storms: swarms of overdue notices.',
     intro: "Yesterday's news wants a word. Several thousand words.", taunt: "Breaking news: you're done.", cleared: "Periodicals filed. Even the crossword is solved.",
     weights: { notice: 2.6 }, gapMult: 0.9, floorHue: 18, rug: '#2c3a1d' },
   { act: 1, id: 'reference', editions: ['hardback'], roomEase: everyRoom({ deathBurst: 16 }), shapes: ['reading', 'pillars'], icon: '📖', name: 'Reference Section', blurb: 'Loud patrons shout from behind the encyclopedias.',
     intro: "Loud patrons, louder opinions. Bring a SHHH.", taunt: "Ahem. As I said in footnote 4,182...", cleared: "Reference closed. Citations: needed no longer.",
-    weights: { patron: 1.7, bunny: 2.4 }, unlockShift: 1, chapter: { spawnMult: 1.45 }, floorHue: 30, rug: '#3b1f4a' },
+    weights: { patron: 1.7, bunny: 2.4 }, unlockShift: 1, chapter: { spawnMult: 1.17 }, floorHue: 30, rug: '#3b1f4a' },
   { act: 1, id: 'stacks', editions: ['bound'], shapes: ['aisles', 'maze'], icon: '📚', name: 'The Stacks', blurb: 'Tight aisles. Bookworms burrow between the shelves.',
     intro: "Aisles so long the bookworms brought snacks.", taunt: "I've read every book in here. Twice. Through the spine.", cleared: "The Stacks stand still. Mind the worm holes.",
     weights: { worm: 2.2 }, unlockShift: 1, density: 2, floorHue: 22, rug: '#4a3216' },
@@ -92,7 +92,7 @@ export const WINGS = [
     weights: { golem: 2.4 }, unlockShift: 3, floorHue: 210, rug: '#24324a' },
   { act: 1, id: 'studyhall', editions: ['annotated', 'overdue'], roomEase: everyRoom({ deathBurst: 14 }), shapes: ['pillars', 'aisles'], icon: '✏️', name: 'Study Hall', blurb: "Everyone's here, and nobody is quiet.",
     intro: "Finals week. Nobody is quiet. Nobody.", taunt: "Sleep is for people who are on time.", cleared: "Study Hall silent. Pencils down.",
-    unlockShift: 3, gapMult: 0.85, chapter: { spawnMult: 1.3 }, floorHue: 28, rug: '#4a1f1f' },
+    unlockShift: 3, gapMult: 0.85, chapter: { spawnMult: 1.1 }, floorHue: 28, rug: '#4a1f1f' },
   { act: 1, id: 'vault', editions: ['hardback', 'duedate'], shapes: ['reading', 'maze'], icon: '💎', name: 'Rare Books Vault', blurb: 'Elite collectors who fight back. Fines galore.',
     intro: "Behind glass, first editions with teeth.", taunt: "Mint condition. Unlike you, shortly.", cleared: "The Vault is sealed. Priceless, and quiet.",
     weights: { golem: 1.1 }, unlockShift: 4, eliteBonus: 0.04, floorHue: 270, rug: '#3a2050' },
@@ -123,7 +123,7 @@ export const WINGS = [
   // ---- v1.20.0: wing 16. No `boss` field: its room 9 is the usual tome boss, with this wing's bossTier.
   { act: 2, id: 'reservoir', editions: ['hardback', 'bound'], shapes: ['causeway', 'pillars', 'islands'], icon: '💧', name: 'The Reservoir', blurb: 'Still water, deep shelves, and boats that never stop circling.',
     intro: "The reservoir is full. So is your reading list.", taunt: "Every overdue book ends up here. Eventually. At the bottom.", cleared: "The Reservoir settles. The water keeps your secrets.",
-    weights: { golem: 1.3, patron: 1.3, worm: 1.1 }, enemyTypes: { eel: 1.2, boat: 1.2 }, unlockShift: 6, eliteBonus: 0.14, eliteCap: 0.42, budgetBoost: 1.12, gapMult: 0.64, chapter: { spawnMult: 1.8 }, floorHue: 202, rug: '#0c2830' },
+    weights: { golem: 1.3, patron: 1.3, worm: 1.1 }, enemyTypes: { eel: 1.2, boat: 1.2 }, unlockShift: 6, eliteBonus: 0.14, eliteShare: 0.65, eliteCap: 0.42, budgetBoost: 1.12, gapMult: 0.64, chapter: { spawnMult: 1.7 }, floorHue: 202, rug: '#0c2830' },
   // ---- v1.30.0: wings 17-18 (Act II continues), one new thing each. No `boss` field: room 9 is the usual tome boss. `forced` = the shape of the elite and boss rooms (default: the wing's most open dry shape).
   // The Sunken Stacks' tide (src/noise-tide.js, main chapters) rises with noise and slows you. Its elite and boss rooms keep water (islands), or there would be nothing to flood.
   { act: 2, id: 'floodgates', editions: ['annotated', 'duedate'], tide: true, mechanic: 'noise-tide', forced: 'islands', shapes: ['causeway', 'islands'], icon: '🚪', name: 'The Floodgates', blurb: 'The gates are open and the tide comes in. Watch the shore.',

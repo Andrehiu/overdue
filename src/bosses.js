@@ -2,20 +2,21 @@
 // ({ spawnAt, init?, intro, step, phase?, draw, tell? }); a wing picks it with `boss: '<kind>'`.
 import { W, H, CELL } from './arena.js';
 import { HM, newHarbour, harbourStep, harbourPhase, wallPages, contactRadius, laneYs } from './harbour.js';
-import { game, player, arena, enemies, telegraphs, texts, content, sound, isStory, wingDef, BOSS_TRANS } from './state.js';
+import { game, player, arena, enemies, telegraphs, content, sound, isStory, wingDef, BOSS_TRANS } from './state.js';
 import { hashString, TAU } from './util.js';
 import { BOSSES, addMonster, addBoss } from './monsters.js';
 import { spawnPoint } from './nav.js';
 import { setHazPat, shootHazard, fan, radial } from './hazards.js';
-import { shake, floatText, burst } from './effects.js';
+import { shake, burst } from './effects.js';
 import { makeEnemy } from './enemies.js';
 import { sim } from './sim.js';
+import { bossLine } from './screens.js';
 import './boss-editor.js';
 import { authorCharge, authorDrift } from './author-moves.js';
 import { authorKind, forcedAuthor } from './boss-authors.js';
 import { chapterBoss } from './boss-names.js';
 import { authorArrives } from './entrance-live.js';
-import { CARD_DROP } from './art/entrances.js';
+import { cardBox } from './art/entrances.js';
 
 const pickAuthor = () => {
   const a = content.authors && content.authors.length ? content.authors[(Math.random() * content.authors.length) | 0] : null;
@@ -39,9 +40,8 @@ export function spawnBoss(x, y) {
   game.boss = e;
   const [title, sub] = BOSSES[kind].intro(e);
   sim.banner(title, sub, undefined, true);
-  const grand = isStory() && !!e.au;   // a story rogue author: his name goes on the floor below him, his taunt under that, and both stay off his face
-  if (isStory()) floatText(x, y + (grand ? CARD_DROP + 78 : 60), `${e.name}: ${wingDef().taunt}`, '#ffe9a8', 13, 2.5);
-  if (grand && texts.length) texts[texts.length - 1].vy = 0;
+  const grand = isStory() && !!e.au;   // a story rogue author: he gets an entrance, and his name lies on the floor below him
+  if (isStory()) bossLine(e.name, wingDef().taunt, grand ? cardBox(e.x, e.y, W, H) : null);   // its clock is the game's, so it runs its full time after the entrance
   sound.play('boss'); sound.setIntensity(2);
   shake(0.7);
   if (grand) authorArrives(e);

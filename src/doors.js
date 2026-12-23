@@ -61,10 +61,10 @@ export function doorReward(wing, room, doorId) {
  * What a Mystery Shelf gives when its room is cleared: 50% a cursed book you don't own and haven't banished,
  * otherwise (or when none are left) a bonus perk pick. Own seeded RNG, like the offers.
  */
-export function mysteryPrize(seed, wing, room, owned = {}, { banned = new Set(), lights = true, reroll = false } = {}) {
+export function mysteryPrize(seed, wing, room, owned = {}, { banned = new Set(), lights = true, reroll = false, noCursed = false } = {}) {
   const rng = new Rng(hashString(`mystery:${seed}:${wing}:${room}`));
   const pool = UPGRADES.filter((u) => u.kind === 'cursed' && !(owned[u.id] > 0) && !banned.has(u.id) && !(u.needsLights && lights === false));
-  if (pool.length && rng.chance(0.5)) {
+  if (!noCursed && pool.length && rng.chance(0.5)) {
     const first = { kind: 'cursed', id: rng.pick(pool).id };
     // Gambler's Tote (v1.18.0): a cursed prize is rerolled once, from its own seeded RNG.
     if (!reroll) return first;

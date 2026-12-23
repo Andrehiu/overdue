@@ -9,8 +9,9 @@ import * as ART from './art/unwritten.js';
 import { addBoss, addMonster } from './monsters.js';
 import { refreshEnv, act, artEnv, inkRoom, startEnding } from './mechanic-ink.js';
 import { game, player, enemies, hazards, texts, sound, wingDef } from './state.js';
-import { shake, burst, floatText } from './effects.js';
+import { shake, burst } from './effects.js';
 import { makeEnemy } from './enemies.js';
+import { bossLine } from './screens.js';
 
 export const GHOSTWRITER = { hp: 1.65, reveal: 3, note: ['I WROTE', 'THEM ALL'] };   // hp: share of the story boss HP (his dmgMult and open time come on top)
 
@@ -25,7 +26,7 @@ function listenForSkip(e) {
 }
 function endReveal(e) {
   e.rev.off?.(); e.rev = null; e.under = false;
-  floatText(e.x, e.y + 110, `${e.name}: ${wingDef().taunt}`, '#ffe9a8', 13, 2.5);
+  bossLine(e.name, wingDef().taunt);
 }
 
 function init(e) {
