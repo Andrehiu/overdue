@@ -1,4 +1,4 @@
-# Books status (updated 23 Dec 2026, 12:41 SGT)
+# Books status (updated 23 Dec 2026, 12:50 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
@@ -59,7 +59,7 @@
 
 ## Notes for the next planner
 - **Canvas memory, same tour of 6 rooms:** live ends at 172 MB, new version 244 MB (210 before the speed work); about 295 MB after all seven books. It grows as books are visited (live does too). Phone list: play four or more books in one sitting, does the page reload? If it does: free the last book's art on leaving it (small job, not built).
-- Fixer's last job: chapter names touching the tick (books-fixes).
+- Chapter names fixed (b1be191), merged locally as 181b293 (737 tests, replay same); the fixer has no more work. Push 181b293 when CI on b258a5d and b1be191 is green.
 - **THE END halved** (d9947f7, looked at in a boss room), merged locally as a5f1168 on top of speed 619389e. books-200 itself is at 6cd3bd8 (balance part 1 in, its session finished). Push a5f1168 when CI on b258a5d and d9947f7 is green, then update the preview.
 - **Speed merged locally as 619389e** (on top of 6cd3bd8; push both when CI on b258a5d and 029fd11 is green). Drawing time against live wing 18 (boss/busy): Sunken 1.07/0.95 (was 2.10/1.95), Unwritten 0.92/0.87, Horror 0.67/0.74, Western 0.96/0.66, Conservatory 0.88/0.84; **Clockwork stays at 1.33/1.18, accepted**: rotated gear sprites, the slowest thing in software drawing and cheap on a graphics chip; put wing 38 on the phone list. Canvas memory about 283 MB in an ink room, up to 174 MB in a water room; live's number asked for.
 - **balance-1 final (029fd11), merged locally as 6cd3bd8, push when its CI is green** (736 tests; new replay baseline r-24, only wing 15 changed). Final numbers: Night Shift 96/89/72/68/45, Sunken 56/52/53/37/23, Horror 47/46/37/28/27, Western 41/43/33/30/21. Only Sunken 3 is off (53, target 40): level with chapter 2; accepted, more big monsters made it easier.
