@@ -6,6 +6,7 @@
 //   --measure=11,13 (measure only these; campaigns still play --wings in order) --loud=1 (Sunken Stacks: never SHHH!)
 //   --hunt=1 (hold SHHH! until a loud page drops)  --runs=40 --campaigns=8 --wings=1,2,4,7,10 --policy=rare --human=0 --jobs=4
 //   --renos=max (books 3 on: every Renovation, no campaigns)  --style=quiet|loud|lure (The Horror)
+//   --seed=100 (the first measured game's seed)
 // The door policy is 'rare' for books 1 and 2 and 'mixed' from book 3 unless --policy is given (as those books were first measured).
 // One chapter per process (--measure=N with a shared --saves file): the browser dies near 350 fresh pages.
 import { chromium } from 'playwright';
@@ -105,7 +106,7 @@ for (const wing of MEASURE) {
   await pool(Array.from({ length: RUNS }, (_, i) => i), async (i) => {
     // no torn pages in the save, so every run can find its chapter's
     const s = saves[wing][i % CAMPAIGNS], save = { ...s, books: { ...s.books, pages: [] } };
-    out.push(await play(wing, save, 100 + i));
+    out.push(await play(wing, save, Number(arg('seed', 100)) + i));
   });
   const n = (f) => out.filter(f).length, errors = out.flatMap((r) => r.errors || []);
   const hits = out.reduce((a, r) => a + Object.entries(r.taken).filter(([k]) => k.startsWith('boss:editor') || k.startsWith('page:editor')).reduce((x, [, v]) => x + v, 0), 0);
