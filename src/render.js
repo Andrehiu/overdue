@@ -17,6 +17,8 @@ import { drawHeart, heartPath } from './heart-art.js';
 import { Rng, hashString, TAU, clamp } from './util.js';
 import { WINGS, roomsIn, SURVIVE_SECONDS, chapterFor } from './story.js';
 import { themeFor, plankL } from './themes.js';
+import { pieceFor } from './centrepiece.js';
+import { drawCentrepiece } from './art/centrepieces.js';
 import { isWaterType } from './water-enemies.js';
 import { shadowK, drawWorms, drawEnemy as drawArtEnemy, drawHarbourmaster, puddleSprite, PUDDLE_HALF } from './enemy-art.js';
 import { FX, fxDrawFloor, fxDrawWorld, fxDrawTop, fxInked, fxStreak } from './fx.js';
@@ -67,15 +69,11 @@ export function buildBackground() {
   waterTheme = arena.waterRects && theme.floor.water ? theme : null;
   if (waterTheme) drawWater(g, theme);
   if (arena.deck && theme.deck) drawDeck(g, r, theme);   // v1.30.0: the Wreck's plank floor, over the stone and under the rug
-  // Central rug
-  const rx = SAFE.x0 * CELL + 6, ry = SAFE.y0 * CELL + 6, rw = (SAFE.x1 - SAFE.x0 + 1) * CELL - 12, rh = (SAFE.y1 - SAFE.y0 + 1) * CELL - 12;
-  g.fillStyle = wing ? wing.rug : '#4a1622'; g.fillRect(rx, ry, rw, rh);
-  g.strokeStyle = theme.floor.rugLine || '#c9a227'; g.lineWidth = 3; g.strokeRect(rx + 6, ry + 6, rw - 12, rh - 12);
-  g.lineWidth = 1; g.strokeRect(rx + 12, ry + 12, rw - 24, rh - 24);
-  g.save(); g.translate(rx + rw / 2, ry + rh / 2);
-  for (let i = 0; i < 8; i++) { g.rotate(TAU / 8); g.fillStyle = 'rgba(201,162,39,0.35)'; g.beginPath(); g.ellipse(26, 0, 18, 6, 0, 0, TAU); g.fill(); }
-  g.restore();
+  // The middle of the room: endless and the Night Shift have the rug, every book its own pieces (src/centrepiece.js says which, or none)
+  const piece = wing ? pieceFor(game.wingN, game.wave, roomsIn(game.wingN)) : 'rug';
+  if (piece === 'rug') drawRug(g, wing ? wing.rug : '#4a1622', theme.floor.rugLine || '#c9a227');
   mech.paintFloor?.(g);   // the room's mechanic: flat floor marks, never solid
+  if (piece && piece !== 'rug' && !arena.hullRects) drawCentrepiece(g, piece, ((SAFE.x0 + SAFE.x1 + 1) / 2) * CELL, ((SAFE.y0 + SAFE.y1 + 1) / 2) * CELL, hashString(`piece:${game.wingN}:${game.wave}`));   // over the book's own floor marks; a ship's deck stays bare
   // v1.26.0: a few dark props against the shelves (decoration only; shelves and their shadows draw over them)
   for (const p of planProps(arena, game.seed, game.wave, { cols: COLS, rows: ROWS, cell: CELL, safe: SAFE })) drawProp(g, p);
   if (arena.hullRects) for (const h of arena.hullRects) drawHullRail(g, h);   // v1.30.0: the ship's rails, under the masts (shelves)
@@ -140,6 +138,17 @@ export function buildBackground() {
   for (const [x, y] of LAMPS) drawSconce(g, x, y, theme.lamp);
   // Walls
   g.strokeStyle = theme.wall; g.lineWidth = 10; g.strokeRect(0, 0, W, H);
+}
+
+/** The central rug, with its flower. */
+function drawRug(g, colour, border) {
+  const rx = SAFE.x0 * CELL + 6, ry = SAFE.y0 * CELL + 6, rw = (SAFE.x1 - SAFE.x0 + 1) * CELL - 12, rh = (SAFE.y1 - SAFE.y0 + 1) * CELL - 12;
+  g.fillStyle = colour; g.fillRect(rx, ry, rw, rh);
+  g.strokeStyle = border; g.lineWidth = 3; g.strokeRect(rx + 6, ry + 6, rw - 12, rh - 12);
+  g.lineWidth = 1; g.strokeRect(rx + 12, ry + 12, rw - 24, rh - 24);
+  g.save(); g.translate(rx + rw / 2, ry + rh / 2);
+  for (let i = 0; i < 8; i++) { g.rotate(TAU / 8); g.fillStyle = 'rgba(201,162,39,0.35)'; g.beginPath(); g.ellipse(26, 0, 18, 6, 0, 0, TAU); g.fill(); }
+  g.restore();
 }
 
 /** A brass sconce on the wall: backplate, arm, flared shade, a warm bulb at the open end and a small halo. Faces into the room. Baked into the background. */
