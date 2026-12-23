@@ -17,11 +17,11 @@ import { Rng, clamp } from './util.js';
 /** Every number in one block. Distances in px, times in s. */
 export const VINES = {
   time: { sprout: 2, thin: 2.5, thick: 3, budding: 1.2 },   // s in each state at the quiet rate; budding is never sped up
-  tierRate: [1, 1.3, 1.65, 2],   // growth speed per noise tier (quiet, murmur, rowdy, riot)
-  maxRate: 2,
+  tierRate: [1, 1.5, 2.2, 3],     // growth speed per noise tier (quiet, murmur, rowdy, riot)
+  maxRate: 3,
   tiers: [0.3, 0.6, 0.88],
-  cover: 0.24,                   // at most this share of the floor has a vine of any state (resting ones count)
-  maxBlocked: 0.12,              // and at most this share is blocking
+  cover: [0.14, 0.2, 0.3, 0.38],        // by noise tier: at most this share of the floor has a vine of any state (resting ones count)
+  maxBlocked: [0.06, 0.1, 0.17, 0.22],  // and at most this share is blocking: loud play has to LOOK different
   spawnEvery: 1.6,               // s between new strands (at the quiet rate)
   strand: 5, wallStrand: 9,      // cells per strand (the longer one for hedge walls)
   straight: 2.5, wallStraight: 14, turn: 1,
@@ -42,6 +42,9 @@ const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
 export const noiseTier = (noise, on = true, edges = VINES.tiers) => (on ? edges.filter((t) => (noise || 0) >= t).length : 0);
 export const growthRate = (tier, cfg = VINES) => Math.min(cfg.maxRate, cfg.tierRate[tier] ?? cfg.tierRate[cfg.tierRate.length - 1]);
+
+/** A setting that is one number, or one per noise tier. */
+export const byTier = (x, tier) => (Array.isArray(x) ? x[Math.min(tier, x.length - 1)] : x);
 
 /**
  * A new, bare room. opts: { walls (hedge maze: long straight strands), steer (night garden: grows towards noise),
@@ -199,16 +202,16 @@ function spread(v, i, env, ev) {
 export function step(v, dt, env = {}) {
   const ev = [];
   if (!v.on) return ev;
-  const c = v.cfg, rate = growthRate(noiseTier(env.noise, env.noiseEffect !== false, env.tiers || c.tiers), c);
+  const c = v.cfg, tier = noiseTier(env.noise, env.noiseEffect !== false, env.tiers || c.tiers), rate = growthRate(tier, c);
   v.extra = clamp(env.thick | 0, 0, 2);
   if (v.lure && (v.lure.left -= dt) <= 0) v.lure = null;
   for (const s of env.noises || []) if (!v.lure || (s.loud ?? 1) >= v.lure.loud * (v.lure.left / c.lureLife)) v.lure = { x: s.x, y: s.y, loud: s.loud ?? 1, left: c.lureLife };
 
-  const cap = Math.floor(v.free * c.cover);
+  const cap = Math.floor(v.free * byTier(c.cover, tier));
   v.spawnT += dt * rate;
   if (v.spawnT >= c.spawnEvery) { v.spawnT = 0; if (v.list.length < cap) newStrand(v, env, ev); }
 
-  const maxBlock = Math.floor(v.free * c.maxBlocked), count = v.list.length;
+  const maxBlock = Math.floor(v.free * byTier(c.maxBlocked, tier)), count = v.list.length;
   let checks = 2;   // connectivity checks per step, so a full room stays cheap
   for (let n = 0; n < count; n++) {
     const i = v.list[n], s = v.state[i];

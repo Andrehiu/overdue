@@ -24,7 +24,7 @@ export const CONSERVATORY = {
   theme: { act: 5, name: 'The Overgrown Conservatory', short: 'Act V', blurb: 'Your books cut the vines. Loud makes them grow.', colours: CONSERVATORY_THEME },
   wings: [
     wing(0, 'glasshouse', { icon: '🌱', blurb: 'Vines creep in from the walls. Throw and they fall.', intro: 'Somebody watered the reference shelves.', taunt: 'Grow up.', cleared: 'Pruned.',
-      shapes: ['scatter', 'pillars', 'reading'], weights: { bunny: 2.4, patron: 0.3, golem: 0, worm: 0 }, vines: { cfg: { spawnEvery: 2.4, maxBlocked: 0.08 } }, chapter: { spawnMult: 1.165 } }),
+      shapes: ['scatter', 'pillars', 'reading'], weights: { bunny: 2.4, patron: 0.3, golem: 0, worm: 0 }, vines: { cfg: { spawnEvery: 2.4, maxBlocked: [0.05, 0.07, 0.12, 0.16] } }, chapter: { spawnMult: 1.165 } }),
     wing(1, 'pollen', { icon: '🌼', blurb: 'Pollen Puffs. A sneeze scatters your books.', intro: 'Bring a handkerchief.', taunt: 'Bless you. Pay up.', cleared: 'The air clears.',
       shapes: ['pillars', 'scatter', 'reading'], weights: { bunny: 2.4, patron: 0.3, golem: 0, worm: 0 }, enemyTypes: { puff: 1.2 }, vines: {}, chapter: { spawnMult: 1.22 } }),
     wing(2, 'hedgemaze', { icon: '🌿', blurb: 'Hedges close the short ways. Old readers return.', intro: 'The short cut grew over.', taunt: 'Lost? Overdue.', cleared: 'You found the way out.',
