@@ -7,7 +7,7 @@ import { extname, join, resolve } from 'node:path';
 export const ROOT = resolve(new URL('../..', import.meta.url).pathname);
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 export const SIZES = { big: [844, 390], small: [667, 331] };
-export const SCREENS = ['cleared', 'book', 'over', 'perks', 'pause', 'settings', 'shop'];
+export const SCREENS = ['cleared', 'book', 'over', 'perks', 'perkslong', 'perks4', 'pause', 'settings', 'shop'];
 
 const seed = () => {
   if (sessionStorage.seeded) return; sessionStorage.seeded = 1;
@@ -23,9 +23,9 @@ const PLAY = (name) => {
   if (name === 'settings') return document.querySelector('#title [data-act=settings]').click();
   if (name === 'shop') return document.querySelector('#title [data-act=shop]').click();
   O.startRun('story', name === 'book' ? 10 : name === 'cleared' ? 7 : 2); O.freeze(true);
-  for (const id of ids) O.grant(id);
+  for (const id of name.startsWith('perks') && name !== 'perks' ? ['dewey', 'dewey', 'audiobook', 'audiobook', 'librarycat', 'librarycat'] : ids) O.grant(id);
   Object.assign(O.game, { fines: name === 'over' ? 46 : 137, kills: name === 'over' ? 88 : 212, bestCombo: name === 'over' ? 17 : 41, playTime: name === 'over' ? 201 : 512 });
-  if (name === 'perks') { O.game.renews = 1; O.game.banishes = 1; O.game.wave = 3; O.showUpgrades(); O.showCards(['trilogy', 'footnotes', 'plottwist']); return; }
+  if (name.startsWith('perks')) { O.game.renews = 1; O.game.banishes = 1; O.game.wave = 3; O.showUpgrades(); O.showCards(name === 'perks' ? ['trilogy', 'footnotes', 'plottwist'] : ['dewey', 'audiobook', 'librarycat', 'bookmark'].slice(0, name === 'perks4' ? 4 : 3)); return; }
   if (name === 'pause') { O.game.wave = 4; O.freeze(false); return; }
   O.freeze(false);
   if (name === 'over') { O.startWave(5); O.stats.maxHp = 5; O.player.hp = 1; O.player.inv = 0; O.die(); O.game.lastHit = 'touch:patron'; }
@@ -42,7 +42,7 @@ export async function open() {
     await p.addStyleTag({ content: '#settings .debug-only{display:none!important}.screen{animation:none!important}' });
     await p.evaluate(PLAY, name);
     if (name === 'pause') { await p.waitForTimeout(600); await p.keyboard.press('Escape'); }
-    const id = { cleared: 'gameover', book: 'gameover', over: 'gameover', perks: 'upgrade' }[name] || name;
+    const id = { cleared: 'gameover', book: 'gameover', over: 'gameover', perks: 'upgrade', perkslong: 'upgrade', perks4: 'upgrade' }[name] || name;
     await p.waitForFunction((i) => !document.getElementById(i).hidden, id, { timeout: 15000 });
     await p.evaluate(() => { for (const i of ['nudge', 'notice2', 'toast', 'bagUnlock']) document.getElementById(i).hidden = true; });
     await p.waitForTimeout(700);

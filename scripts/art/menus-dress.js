@@ -68,5 +68,5 @@ function shop() {
 }
 export async function dress(name, opt = 'c') {
   const link = el('link'); link.rel = 'stylesheet'; link.href = '/src/menus.css'; await new Promise((r) => { link.onload = r; document.head.append(link); });
-  if (['cleared', 'book', 'over'].includes(name)) end(name); else if (name === 'perks') await perks(opt); else if (name === 'shop') shop();
+  if (['cleared', 'book', 'over'].includes(name)) end(name); else if (name.startsWith('perks')) await perks(opt); else if (name === 'shop') shop();
 }

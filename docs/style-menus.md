@@ -21,6 +21,7 @@ CSS: `src/menus.css` (loads after `game.css`; not linked until the owner says ye
 **Bottom row** stands on a shelf plank, always at the bottom, one line.
 
 **Cards.** Paper stays the metaphor. Just the gain, never internal units. Each perk has one colour (`src/art/menu-colors.js`), used for its keyword tag.
+**The goal line always shows in full, never cut with "…"**; the picture is at least 44 px high. Checked with the longest goal lines and a four-card hand at 667x331.
 
 **Icons.** Ours where the icon is the point: the coin and the ten Renovations (`src/art/menu-icons.js`), portraits, chapter pictures, perk pictures. System emoji stay only in small chips.
 

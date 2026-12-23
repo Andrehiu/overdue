@@ -200,3 +200,14 @@ html, body { background: #1d100c; }
 @media (max-width: 740px) { .s-where dt, .s-where dd, .s-where .rooms { font-size: 12px !important; letter-spacing: -.01em; } .s-where .rooms { gap: 1.5px; } .s-where .rooms span { margin-left: 3px; } }
 #gameover .won .s-num { padding: 1px 3px; } #gameover .won .s-unlock { padding: 2px 8px 2px 3px; } #gameover .won .s-unlock canvas { height: calc(44px * var(--ui-scale)); } #gameover .won .s-unlock dd { line-height: 1.04; }
 #gameover .won .go-lost { min-height: 40px; height: 0; }
+#upgrade .cards .card.new::before { font: 900 var(--t3)/1.3 var(--round); letter-spacing: 0; border: 2px solid var(--ink-line); }
+/* a four or five card hand: same sizes of text at the least, tighter paper. The goal line is never cut. */
+@media (max-width: 740px) {
+  #upgrade .cards:has(> .card-wrap:nth-child(4)) { font-size: inherit; gap: 6px; }
+  #upgrade .cards:has(> .card-wrap:nth-child(4)) .card { padding: 5px !important; gap: 2px; }
+  #upgrade .cards:has(> .card-wrap:nth-child(4)) .card .gain { font-size: 13px; line-height: 1.05; letter-spacing: -.01em; }
+  #upgrade .cards:has(> .card-wrap:nth-child(4)) .card strong { font-size: 13px; line-height: 1; }
+  #upgrade .cards:has(> .card-wrap:nth-child(4)) .card .hint { padding: 2px 4px; line-height: 1.12; letter-spacing: -.01em; }
+  #upgrade .cards.opt-c:has(> .card-wrap:nth-child(4)) .card .pic { min-height: 46px; }
+  #upgrade .cards:has(> .card-wrap:nth-child(4)) .banish { padding: 0 .3em !important; gap: .3em; letter-spacing: -.02em; width: 100%; justify-content: center; }
+}

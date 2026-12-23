@@ -18,7 +18,8 @@ const texts = (id) => {
     out.push({ t: n.data.trim().slice(0, 30), px: parseFloat(c.fontSize), col: c.color, x: b.x, y: b.y, w: b.width, h: b.height, off: b.x < 0 || b.y < 0 || b.right > innerWidth + 1 || b.bottom > innerHeight + 1 });
   }
   const bs = [...s.querySelectorAll('button')].filter((e) => e.offsetParent).map((e) => e.getBoundingClientRect().height);
-  return { out, scroll: s.scrollHeight - s.clientHeight, btn: Math.min(...bs) };
+  const pics = [...s.querySelectorAll('.pic')].map((c) => c.clientHeight), cut = [...s.querySelectorAll('.card')].filter((c) => { const b = c.getBoundingClientRect(); return [...c.children].some((e) => e.offsetHeight && !e.matches('.stamp, .key') && e.getBoundingClientRect().bottom > b.bottom - 3) || [...c.querySelectorAll('.hint, strong, .gain')].some((e) => e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1); }).map((c) => c.dataset.perk);
+  return { out, pic: pics.length ? Math.min(...pics) : undefined, cut, scroll: s.scrollHeight - s.clientHeight, btn: Math.min(...bs) };
 };
 // ---- in the page: contrast of each text with the average of what is really painted behind it
 const contrast = async ([src, list]) => {
@@ -27,21 +28,21 @@ const contrast = async ([src, list]) => {
   return list.map((t) => { const d = g.getImageData(t.x * k, t.y * k, Math.max(1, t.w * k), Math.max(1, t.h * k)).data; let n = 0, s = 0; for (let i = 0; i < d.length; i += 4) { s += lum(d[i], d[i + 1], d[i + 2]); n++; } const a = lum(...t.col.match(/[\d.]+/g).map(Number)), b = s / n; return { t: t.t, r: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) }; }).sort((a, b) => a.r - b.r);
 };
 async function one([size, name]) {
-  const opts = name === 'perks' ? ['a', 'b', 'c'] : [''];
+  const opts = name.startsWith('perks') ? ['a', 'b', 'c'] : [''];
   for (const o of opts) {
     const { p, id, ctx } = await S.page(size, name), key = `${size}-${name}${o}`;
     if (o === opts[0]) { await shot(p, `before-${size}-${name}`); facts[`before-${key}`] = { min: Math.min(...(await p.evaluate(texts, id)).out.map((t) => t.px)) }; }
     await p.evaluate(async ([n, q]) => (await import('/scripts/art/menus-dress.js')).dress(n, q || 'c'), [name, o]); await p.waitForTimeout(200); await shot(p, `after-${key}`);
     const T = await p.evaluate(texts, id); await p.evaluate((i) => { for (const e of document.querySelectorAll(`#${i} *`)) for (const [k, v] of [['-webkit-text-fill-color', 'transparent'], ['text-shadow', 'none']]) e.style.setProperty(k, v, 'important'); }, id); await p.waitForTimeout(300);   // colour changes on buttons take 0.15 s
     const low = await p.evaluate(contrast, [`data:image/png;base64,${(await p.screenshot()).toString('base64')}`, T.out]);
-    facts[key] = { min: Math.min(...T.out.map((t) => t.px)), scroll: T.scroll, btn: T.btn, off: T.out.filter((t) => t.off).map((t) => t.t), low: low[0], under: low.filter((l) => l.r < 4.5).map((l) => `${l.t} ${l.r.toFixed(1)}`) };
+    facts[key] = { min: Math.min(...T.out.map((t) => t.px)), scroll: T.scroll, pic: T.pic, cut: T.cut, btn: T.btn, off: T.out.filter((t) => t.off).map((t) => t.t), low: low[0], under: low.filter((l) => l.r < 4.5).map((l) => `${l.t} ${l.r.toFixed(1)}`) };
     await ctx.close();
   }
 }
 const jobs = Object.keys(SIZES).flatMap((z) => SCREENS.map((n) => [z, n]));
 await Promise.all(Array.from({ length: 6 }, async () => { for (let j; (j = jobs.shift());) await one(j); }));
 await S.close();
-const bad = Object.entries(facts).filter(([k, f]) => !k.startsWith('before') && (f.min < 11 || f.scroll > 0 || f.off.length || f.under.length));
+const bad = Object.entries(facts).filter(([k, f]) => !k.startsWith('before') && !/perks(long|4)[ab]$/.test(k) && (f.min < 11 || f.scroll > 0 || f.off.length || f.cut.length || (/perks.*c$/.test(k) && f.pic < 44) || f.under.length));
 for (const [k, f] of Object.entries(facts)) console.log(k, JSON.stringify(f, (q, v) => (typeof v === 'number' ? +v.toFixed(1) : v)));
 
 // ---- the page
@@ -57,7 +58,7 @@ const PARTS = [
 const pair = (n, a, name) => `<div class="two"><figure>${img(`before-${n}`, `${name} today`)}<figcaption>Today</figcaption></figure><figure>${img(`after-${n}${a}`, `${name}, new`)}<figcaption>New</figcaption></figure></div>`;
 const part = ([k, name, line]) => `<section><h2>${name}</h2><p>${line}</p>${pair(`big-${k}`, '', name)}<details><summary>On a small iPhone</summary>${pair(`small-${k}`, '', name)}</details></section>`;
 const CARDS = [
-  ['c', 'Picture first', 'The picture of what the perk does fills the top, then the name, then the gain in large type. The picture is our own art, so the emoji goes. It keeps its picture on a small iPhone.', true],
+  ['c', 'Picture first', 'The picture of what the perk does fills the top, then the name, then the gain in large type. The picture is our own art, so the emoji goes. It is the only one that shows the whole goal line and a good picture in every case.', true],
   ['b', 'A book off the shelf', 'Each card is a book in the perk’s colour with a paper label. Boldest and closest to the bookshelf, but three bright covers compete with the words.'],
   ['a', 'Index card, tidied', 'Today’s lined card with the new outlines and type. Closest to now, but it keeps the emoji and has no room for the picture on a small iPhone.'],
 ].sort(([x], [y]) => (x < y ? -1 : 1));
@@ -71,7 +72,7 @@ summary{cursor:pointer;padding:11px 14px;background:#432a20;border-radius:10px;m
 <h1>One look for every menu</h1><p>Every menu now matches the bookshelf and the new title: wood wall, cream paper, ink outlines, one typeface. Is this the look, yes or no? And which perk card: A, B or C? Nothing here is in the game yet.</p>
 <p>The smallest text today is ${least('before-', 'big')} px on a normal iPhone and ${least('before-', 'small')} px on a small one. In the new style nothing is under 11 px.</p>
 ${pair('big-cleared', '', 'Chapter cleared')}
-<section><h2>Pick the perk card</h2><p>The words are the same in all three.</p>${CARDS.map(([o, name, line, mine]) => `<article><h3><b class="letter">${o.toUpperCase()}</b>${name}${mine ? '<span class="pick">My pick</span>' : ''}</h3><p>${line}</p><div class="two"><figure>${img(`after-big-perks${o}`, `Perk card ${o.toUpperCase()}`)}<figcaption>Normal iPhone</figcaption></figure><figure>${img(`after-small-perks${o}`, `Perk card ${o.toUpperCase()}, small iPhone`)}<figcaption>Small iPhone</figcaption></figure></div></article>`).join('')}<details><summary>The perk choice today</summary><div class="two"><figure>${img('before-big-perks', 'Perk choice today')}<figcaption>Normal iPhone</figcaption></figure><figure>${img('before-small-perks', 'Perk choice today, small iPhone')}<figcaption>Small iPhone</figcaption></figure></div></details></section>
+<section><h2>Pick the perk card</h2><p>The words are the same in all three. The goal line, such as “Library of Congress: near-perfect homing, double range”, must always show in full.</p>${CARDS.map(([o, name, line, mine]) => `<article><h3><b class="letter">${o.toUpperCase()}</b>${name}${mine ? '<span class="pick">My pick</span>' : ''}</h3><p>${line}</p><div class="two"><figure>${img(`after-big-perks${o}`, `Perk card ${o.toUpperCase()}`)}<figcaption>Normal iPhone</figcaption></figure><figure>${img(`after-small-perks${o}`, `Perk card ${o.toUpperCase()}, small iPhone`)}<figcaption>Small iPhone</figcaption></figure><figure>${img(`after-small-perkslong${o}`, `Perk card ${o.toUpperCase()}, longest goal lines`)}<figcaption>Small iPhone, the three longest goal lines. ${facts[`small-perkslong${o}`].pic ? `Smallest picture: ${facts[`small-perkslong${o}`].pic} px high` : 'No picture fits'}</figcaption></figure><figure>${img(`after-small-perks4${o}`, `Perk card ${o.toUpperCase()}, four cards`)}<figcaption>Small iPhone, four cards${facts[`small-perks4${o}`].cut.length ? ': the text does not fit' : ''}</figcaption></figure></div></article>`).join('')}<details><summary>The perk choice today</summary><div class="two"><figure>${img('before-big-perks', 'Perk choice today')}<figcaption>Normal iPhone</figcaption></figure><figure>${img('before-small-perks', 'Perk choice today, small iPhone')}<figcaption>Small iPhone</figcaption></figure></div></details></section>
 ${PARTS.map((q) => (q[0] === 'cleared' ? `<section><h2>${q[1]}</h2><p>${q[2]}</p><details><summary>On a small iPhone</summary>${pair('small-cleared', '', q[1])}</details></section>` : part(q))).join('\n')}
 <section><h2>What changes besides the look</h2><ul><li>To fit at a readable size, a won screen shows your build as icons and dots, without the names. The perk choice does the same on a small iPhone. A tap still shows the name.</li><li>A won story screen drops the line “Story runs aren’t ranked”. It stays on Shift over.</li><li>“Stopped by” needs a front-facing portrait for each monster drawn from above. The Loud Patron is done as the example.</li><li>Run numbers in these pictures are made up.</li></ul></section>
 </main></body></html>`;
