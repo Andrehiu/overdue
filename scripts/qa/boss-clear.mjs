@@ -9,9 +9,10 @@ export async function bossClear(page, wing) {
   await page.evaluate(() => { const o = window.__overdue; for (let i = 0; i < 300 && o.enemies.some((e) => e.type === 'boss' && !e.dead); i++) { const b = o.enemies.find((e) => e.type === 'boss'); if (b.rev) b.rev.skip = true; o.stepN(2); o.damageEnemy(b, 1e7); o.stepN(2); } o.killAll(); o.stepN(6); });
   // real time from here, however slow the machine: until the chapter is saved, or the clear banner is up without it. The Ghostwriter's
   // last scene stays 'playing', so there only the save ends the wait early.
-  await page.waitForFunction((wing) => window.__overdue.game.state !== 'playing' || (JSON.parse(localStorage.getItem('overdue.progress.v1'))?.cleared || []).includes(wing), wing, { timeout: 30000 }).catch(() => {});
+  // (stragglers and late reinforcements are swept away meanwhile: a room with one left is not won yet)
+  await page.waitForFunction((wing) => (window.__overdue.game.state === 'playing' && window.__overdue.killAll(), window.__overdue.game.state !== 'playing') || (JSON.parse(localStorage.getItem('overdue.progress.v1'))?.cleared || []).includes(wing), wing, { timeout: 60000, polling: 250 }).catch(() => {});
   const atOnce = await read();
-  await page.waitForFunction(() => window.__overdue.game.state === 'gameover', null, { timeout: 30000 });
+  await page.waitForFunction(() => (window.__overdue.game.state === 'playing' && window.__overdue.killAll(), window.__overdue.game.state === 'gameover'), null, { timeout: 90000, polling: 250 });
   // The Ghostwriter's closing lines must be gone once the stats are up: collect the text drawn over two more frames
   const behind = await page.evaluate(() => new Promise((done) => {
     const proto = CanvasRenderingContext2D.prototype, real = proto.fillText, seen = new Set();
