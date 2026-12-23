@@ -1931,7 +1931,9 @@ async function bossClearFlow() {   // the chapter is saved when its boss falls, 
   try {
     for (const wing of [5, 43]) {   // an ordinary boss (the clear banner) and The Ghostwriter (his 5.8 s last scene)
       await page.goto(URL0); await page.waitForFunction(() => window.__overdue);
-      const { atOnce, end } = await bossClear(page, wing);
+      const { atOnce, end, behind } = await bossClear(page, wing);
+      record('bossclear', `wing ${wing}: no closing line is left behind the stats`, !behind.length, behind.join(' | '));
+      if (wing === 43) await page.screenshot({ path: join(OUT, 'bossclear-43.png') });
       record('bossclear', `wing ${wing}: cleared and banked 2 s after the boss falls, nothing added again on the end screen`, atOnce.cleared.includes(wing) && atOnce.lifetime > 0 && end.lifetime === atOnce.lifetime && end.fines === atOnce.fines, JSON.stringify({ atOnce, end }));
     }
     record('bossclear', 'no page errors', !errs.length, errs.join('; ').slice(0, 200));

@@ -6,8 +6,16 @@ export async function bossClear(page, wing) {
   await page.evaluate(([wing, room]) => { const o = window.__overdue; localStorage.removeItem('overdue.progress.v1'); o.startRun('story', wing); o.god(); o.startWave(room); }, [wing, bossRoom(wing)]);
   await page.waitForFunction(() => window.__overdue.enemies.some((e) => e.type === 'boss'), null, { timeout: 20000 });
   const read = () => page.evaluate(() => { const o = window.__overdue, p = JSON.parse(localStorage.getItem('overdue.progress.v1')) || {}; return { state: o.game.state, cleared: p.cleared || [], fines: p.fines || 0, lifetime: p.lifetime || 0, best: p.best || {}, earned: o.game.fines, banked: o.game.banked?.banked }; });
-  await page.evaluate(() => { const o = window.__overdue; for (let i = 0; i < 300 && o.enemies.some((e) => e.type === 'boss' && !e.dead); i++) { const b = o.enemies.find((e) => e.type === 'boss'); if (b.rev) b.rev.skip = true; o.stepN(2); o.damageEnemy(b, 1e7); o.stepN(2); } o.killAll(); o.stepN(240); });   // 2 s on: inside the banner, or The Ghostwriter's last scene
+  await page.evaluate(() => { const o = window.__overdue; for (let i = 0; i < 300 && o.enemies.some((e) => e.type === 'boss' && !e.dead); i++) { const b = o.enemies.find((e) => e.type === 'boss'); if (b.rev) b.rev.skip = true; o.stepN(2); o.damageEnemy(b, 1e7); o.stepN(2); } o.killAll(); o.stepN(6); });
+  // real time from here: up to the clear banner, or 2.5 s into The Ghostwriter's last scene (which stays 'playing')
+  await page.waitForFunction(() => window.__overdue.game.state !== 'playing', null, { timeout: 2500 }).catch(() => {});   // 2 s on: inside the banner, or The Ghostwriter's last scene
   const atOnce = await read();
   await page.waitForFunction(() => window.__overdue.game.state === 'gameover', null, { timeout: 30000 });
-  return { atOnce, end: await read() };
+  // The Ghostwriter's closing lines must be gone once the stats are up: collect the text drawn over two more frames
+  const behind = await page.evaluate(() => new Promise((done) => {
+    const proto = CanvasRenderingContext2D.prototype, real = proto.fillText, seen = new Set();
+    proto.fillText = function (text, ...a) { if (/Every author|nobody left|page is yours/.test(text)) seen.add(text); return real.call(this, text, ...a); };
+    requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => { proto.fillText = real; done([...seen]); })));
+  }));
+  return { atOnce, end: await read(), behind };
 }
