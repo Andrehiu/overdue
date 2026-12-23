@@ -142,3 +142,20 @@ test('the theme has the shape of an act theme, and the place never uses an enemy
   const T = U.UNWRITTEN_THEME; for (const part of ['shelf', 'lamp']) assert.deepEqual(Object.keys(T[part]).sort(), Object.keys(THEMES[2][part]).sort());
   assert.equal(T.books.length, 12); for (const hex of [...T.books, ...Object.values(T.lamp), ...Object.values(T.shelf), T.wall, T.floor.rugLine, U.UNWRITTEN_WING.rug, paper, U.FLOOR.pencil, U.FLOOR.rule, edge]) if (hex.startsWith('#')) assert.ok(!isEnemyHue(hex), `${hex} belongs to the enemies`);
 });
+
+test('the reveal holds its whole line, untouched, for at least 1.2 s of its 3', async () => {
+  const { drawGhostwriter } = await import('../src/art/unwritten.js');
+  // boss-ghostwriter.js needs a page, so its two values are read from the source
+  const src = (await import('node:fs')).readFileSync(new URL('../src/boss-ghostwriter.js', import.meta.url), 'utf8');
+  const GHOSTWRITER = { reveal: +/reveal: ([\d.]+)/.exec(src)[1], note: /note: \['([^']+)', '([^']+)'\]/.exec(src).slice(1) };
+  const frame = (t) => {
+    const log = [], g = stub.ctx();
+    const spy = new Proxy(g, { get: (o, k) => (typeof o[k] === 'function' ? (...a) => { log.push(`${k} ${a.map((v) => (typeof v === 'number' ? v.toFixed(3) : typeof v)).join(' ')}`); return o[k](...a); } : o[k]), set: (o, k, v) => { log.push(`${k}=${typeof v === 'number' ? v.toFixed(3) : v}`); o[k] = v; return true; } });
+    drawGhostwriter(spy, { x: 400, y: 200, r: 50, state: 'reveal', t, k: t / GHOSTWRITER.reveal, note: GHOSTWRITER.note }, { time: 0, motion: true, dpr: 2 });
+    return log.join('\n');
+  };
+  frame(0.6);   // builds the page sprite
+  const held = frame(0.6);
+  assert.ok(held.split('\nstroke ').length - 1 >= GHOSTWRITER.note.join('').replaceAll(' ', '').length, 'every letter is drawn');
+  for (let t = 0.7; t <= 1.81; t += 0.1) assert.equal(frame(t), held, `something moves over the words at ${t.toFixed(1)} s`);
+});
