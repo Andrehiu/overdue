@@ -22,3 +22,20 @@ export async function bossClear(page, wing) {
   }));
   return { atOnce, end: await read(), behind };
 }
+
+/** The Ghostwriter falls while things are still on their way (a blot that splits a moment later, a queued helper, one being drawn in): nobody sweeps
+ *  the room, the player stands still, and the last picture must come by itself. Returns { shown, wait: game seconds, left }. */
+export async function lateArrivals(page) {
+  await page.evaluate((room) => { const o = window.__overdue; o.unlockAll(); o.startRun('story', 43); o.god(); o.startWave(room); }, bossRoom(43));
+  await page.waitForFunction(() => window.__overdue.enemies.some((e) => e.type === 'boss'), null, { timeout: 20000 });
+  const from = await page.evaluate(() => {
+    const o = window.__overdue, b = o.enemies.find((e) => e.type === 'boss'); if (b.rev) b.rev.skip = true; o.stepN(2);
+    for (const [x, y] of [[200, 160], [700, 420]]) o.makeEnemy('blot', x, y);
+    o.stepN(2); for (const e of [...o.enemies]) if (e.type === 'blot') o.damageEnemy(e, 1e7);   // they split a moment from now
+    for (let i = 0; i < 300 && !b.dead; i++) { o.damageEnemy(b, 1e7); if (!b.dead) o.stepN(1); }
+    o.spawnQueue?.push({ type: 'bunny', t: 0 }); o.telegraphs?.push({ type: 'notice', x: 300, y: 300, t: 0, dur: 0.85 });
+    return { t: o.game.time, dead: !!b.dead };
+  });
+  const shown = await page.waitForSelector('#ending', { timeout: 60000 }).then(() => true, () => false);
+  return { fell: from.dead, shown, ...(await page.evaluate((t) => ({ wait: +(window.__overdue.game.time - t).toFixed(1), left: window.__overdue.enemies.map((e) => e.type) }), from.t)) };
+}

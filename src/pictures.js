@@ -19,6 +19,9 @@ export const endsStory = (wing) => wing?.boss === 'ghostwriter';
 /** The last picture, over everything, then `next` (the stats). The chapter is already saved when this opens. One tap, key or gamepad A goes on, after a second. */
 export function showEnding(next) {
   if (ending) return;
+  try { openEnding(next); } catch (e) { console.error(e); document.getElementById('ending')?.remove(); if (ending) cancelAnimationFrame(ending.raf); ending = null; next(); }   // no picture: the stats at once
+}
+function openEnding(next) {
   const el = document.createElement('div'), canvas = document.createElement('canvas'), btn = document.createElement('button');
   el.id = 'ending'; canvas.setAttribute('aria-hidden', 'true'); btn.setAttribute('aria-label', `${WORDS.title}. ${WORDS.sub} ${WORDS.tap}`); el.append(canvas, btn); document.body.append(el);
   const from = performance.now(), age = () => (performance.now() - from) / 1000;
@@ -30,8 +33,7 @@ export function showEnding(next) {
     ending.raf = requestAnimationFrame(draw);
     const W = vw(), H = vh(), d = density(), w = Math.round(W * d), h = Math.round(H * d); if (!W || !H) return;
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
-    const ctx = canvas.getContext('2d'); ctx.setTransform(d, 0, 0, d, 0, 0);
-    try { drawFinale(ctx, W, H, game.who, { t: age(), motion: motion(), dpr: d, safe: insets() }); } catch (e) { console.error(e); close(); }   // never between a player and their result
+    try { const ctx = canvas.getContext('2d'); ctx.setTransform(d, 0, 0, d, 0, 0); drawFinale(ctx, W, H, game.who, { t: age(), motion: motion(), dpr: d, safe: insets() }); } catch (e) { console.error(e); close(); }   // never between a player and their result
   };
-  draw(); btn.focus();
+  draw(); if (ending?.el === el) btn.focus();
 }
