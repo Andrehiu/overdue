@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-23T06:56:11Z",
- "headline": "Three outside critics gave 6, 6.5 and 6.5 out of 10. We are fixing what they agree on before release. Nothing new is live for players.",
+ "updated": "2026-12-23T07:27:24Z",
+ "headline": "2.0 is getting its last fixes, and work on 2.1 and 2.2 has started: seven new chapter bosses and one look for every menu. Nothing new is live for players.",
  "stages": [
   {
    "id": "s01",
@@ -176,44 +176,78 @@
   {
    "id": "w30",
    "order": 1,
-   "task": "Each book's own monsters, smaller bursts: books 1 to 4",
+   "task": "2.0 · Each book's own monsters, smaller bursts: books 1 to 4",
    "latest": "Started 14:43",
    "note": "Has until 17:20"
   },
   {
    "id": "w31",
    "order": 2,
-   "task": "Each book's own monsters, smaller bursts: books 5 to 7",
+   "task": "2.0 · Each book's own monsters, smaller bursts: books 5 to 7",
    "latest": "Started 14:43",
    "note": "Has until 17:20"
   },
   {
    "id": "w32",
    "order": 3,
-   "task": "Boss flashes, perk cards, tips and small fixes",
+   "task": "2.0 · Boss flashes, perk cards, tips and small fixes",
    "latest": "Started 14:40",
    "note": "Has until 16:20"
   },
   {
    "id": "w33",
    "order": 4,
-   "task": "Options: title screen, monsters in the dark, the ending",
-   "latest": "Options ready, waiting for your pick",
-   "note": ""
+   "task": "2.0 · Title A, monster edge B and the ending, built in",
+   "latest": "Building our picks; easy to swap",
+   "note": "Has until 16:45"
+  },
+  {
+   "id": "w40",
+   "order": 5,
+   "task": "2.1 · Chapter bosses: rules for Night Shift, Sunken, Horror, Western",
+   "latest": "Started 15:27",
+   "note": "Has until 17:30"
+  },
+  {
+   "id": "w41",
+   "order": 6,
+   "task": "2.1 · Chapter bosses: rules for Conservatory, Clockwork, Unwritten",
+   "latest": "Started 15:27",
+   "note": "Has until 17:30"
+  },
+  {
+   "id": "w42",
+   "order": 7,
+   "task": "2.1 · Chapter bosses: art for all seven",
+   "latest": "Started 15:27",
+   "note": "Has until 17:30"
+  },
+  {
+   "id": "w43",
+   "order": 8,
+   "task": "2.2 · One look for every menu: sample page",
+   "latest": "Started 15:27",
+   "note": "Page due about 16:30"
   }
  ],
  "next": [
   {
-   "id": "n12",
+   "id": "n11",
    "order": 1,
-   "title": "You pick: title screen and monsters in the dark",
-   "detail": "Three options each, answered by letter."
+   "title": "One question: ship 2.0?",
+   "detail": "About 19:00, with the preview and a phone list of at most 15 items."
   },
   {
-   "id": "n11",
+   "id": "n13",
    "order": 2,
-   "title": "One question: ship?",
-   "detail": "About 19:00, with the preview and a phone list of at most 15 items."
+   "title": "Your yes to the new menu look",
+   "detail": "One sample page, then it goes on every screen."
+  },
+  {
+   "id": "n14",
+   "order": 3,
+   "title": "2.1: seven new chapter bosses",
+   "detail": "Joined, balanced and scored by two fresh critics."
   }
  ],
  "asks": [
