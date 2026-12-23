@@ -5,6 +5,28 @@ import { join } from 'node:path';
 const PERKS = ['leakypen', 'static', 'footnotes', 'bookmark', 'spinebreaker', 'plottwist', 'dewey', 'trilogy', 'audiobook', 'popup', 'librarycat', 'lastchapter'];
 const LOOP = 2000;   // ms: one loop of a card picture (src/card-loops.js)
 
+/** The 3/3 moment on a freshly opened ?debug=1 page. `held` = game time that ran while the room was held, watched in the page frame by
+ *  frame (a clock read from outside drifts: a slow screenshot outlasts the whole moment). null = the room was never held. */
+export async function threeThree(page, tap, shot) {
+  await page.evaluate(() => {
+    const o = window.__overdue; o.startRun('story', 1); for (let i = 0; i < 3; i++) o.grant('leakypen'); o.startWave(2); o.god();
+    const t0 = o.game.time, was = o.holding;
+    window.__hold = new Promise((done) => { const look = () => { if (o.holding) requestAnimationFrame(look); else done({ end: o.game.time, held: was ? o.game.time - t0 : null }); }; look(); });
+  });
+  const t = () => page.evaluate(() => window.__overdue.game.time);
+  await page.waitForTimeout(500);   // wait-ok: the moment runs on the real clock
+  if (!tap) {
+    await page.screenshot({ path: shot });
+    const { end, held } = await page.evaluate(() => window.__hold);
+    await page.waitForFunction((end) => window.__overdue.game.time > end + 0.45, end, { timeout: 20000 }).catch(() => {});   // not moving: `later` says so
+    return { held, later: (await t()) - end };
+  }
+  await page.touchscreen.tap(200, 150);
+  const t1 = await t();
+  await page.waitForTimeout(600);   // wait-ok
+  return { then: (await t()) - t1 };
+}
+
 export async function captureMoments(browser, device, url, dir, name) {
   await mkdir(dir, { recursive: true });
   const ctx = await browser.newContext(device), page = await ctx.newPage(), errors = [];
@@ -75,19 +97,7 @@ export async function captureMoments(browser, device, url, dir, name) {
     out.still = await cards(false);
 
     // 3/3: the room holds before anything moves, then goes on; a tap skips it
-    const moment = async (tap) => {
-      await open(true);
-      await page.evaluate(() => { const o = window.__overdue; o.startRun('story', 1); for (let i = 0; i < 3; i++) o.grant('leakypen'); o.startWave(2); o.god(); });
-      const t = () => page.evaluate(() => window.__overdue.game.time);
-      const t0 = await t();
-      await page.waitForTimeout(500);   // wait-ok: the moment runs on the real clock
-      if (!tap) await page.screenshot({ path: join(dir, `${name}-moment.png`) }); else await page.touchscreen.tap(200, 150);
-      const t1 = await t();
-      await page.waitForTimeout(600);   // wait-ok
-      const t2 = await t();
-      await page.waitForTimeout(1200);   // wait-ok
-      return { held: t1 - t0, then: t2 - t1, later: (await t()) - t2 };
-    };
+    const moment = async (tap) => { await open(true); return threeThree(page, tap, join(dir, `${name}-moment.png`)); };
     out.moment = await moment(false);
     out.skip = await moment(true);
 

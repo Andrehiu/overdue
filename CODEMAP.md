@@ -89,7 +89,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/librarian-live.js` | 328 | The playable librarians in the game: who works tonight, their rules each step, what their events do and how they are drawn. |
 | `src/librarians.js` | 400 | The playable librarians: courier (today's, unchanged), the Cat, the Janitor, the Archivist and the Deputy. Pure rules (no DOM), unit-tested in |
 | `src/look-moments.js` | 42 | When the slow look moments may play (pure rules, no drawing). Neither moment changes a simulation step: the real-time loop in main.js |
-| `src/looks-live.js` | 185 | The build looks in play: which look leads, and where its hits, stains, paths and tears are. Drawing state only: nothing here |
+| `src/looks-live.js` | 187 | The build looks in play: which look leads, and where its hits, stains, paths and tears are. Drawing state only: nothing here |
 | `src/main.js` | 1927 | OVERDUE! — Night Shift at the Meme Library |
 | `src/mechanic-duel.js` | 457 | Book 4, The Western as a mechanic (src/mechanics.js): the four monsters here, the quick-draw duel below them. |
 | `src/mechanic-gears.js` | 244 | Book 6, The Clockwork Archive as a mechanic (src/mechanics.js): the gears in the floor here, the four monsters below them. |
@@ -484,7 +484,7 @@ newMoments:8 · reached:10 · roomStart:12 · skip:17 · killed:19 · cleared:21
 
 ## src/looks-live.js
 
-lead:16 · s:17 · pool:20 · flights:24 · clearLooks:28 · syncLook:31 · is:41 · addHit:42 · lookThrown:51 · lookBookHit:55 · lookOrbitHit:66 · lookPounce:70 · lookZap:71 · lookPop:72 · lookWall:73 · lookPierce:74 · lookBounce:81 · lookWrap:82 · lookEnded:83 · endPath:84 · refill:87 · age:93 · first:94 · drawLooksFloor:97 · drawLooksTop:115 · eachHit:125 · ownBolts:130 · eachBolt:131 · drawLookThrown:137 · drawLookOrbiter:144 · drawSplitEnemy:150 · lookRoomStart:157 · lookKilled:158 · lookCleared:160 · lookRate:165 · lookSkip:166 · showpiece:170 · drawLooksUnderfoot:178 · fitted:180 · drawLooksUnder:181 · drawLooksOver:182 · looksShake:184
+lead:16 · s:17 · pool:20 · flights:24 · clearLooks:28 · syncLook:31 · is:41 · addHit:42 · lookThrown:51 · lookBookHit:55 · lookOrbitHit:66 · lookPounce:70 · lookZap:71 · lookPop:72 · lookWall:73 · lookPierce:74 · lookBounce:81 · lookWrap:82 · lookEnded:83 · endPath:84 · refill:87 · age:93 · first:94 · drawLooksFloor:97 · drawLooksTop:115 · eachHit:125 · ownBolts:130 · eachBolt:131 · drawLookThrown:137 · drawLookOrbiter:144 · drawSplitEnemy:150 · lookRoomStart:157 · lookKilled:158 · lookCleared:160 · lookRate:165 · lookSkip:166 · lookHolding:168 · showpiece:172 · drawLooksUnderfoot:180 · fitted:182 · drawLooksUnder:183 · drawLooksOver:184 · looksShake:186
 
 ## src/main.js
 

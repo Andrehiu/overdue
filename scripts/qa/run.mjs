@@ -1935,7 +1935,7 @@ async function momentsFlow(name, device) {   // slow look moments: card loops, t
   const newlyNarrow = (r.wide?.narrow || []).filter((card) => !mayBeNarrow.includes(card));
   record(area, 'a tall enough screen gives every card the wide loop except the 13 listed ones', device.viewport.height < 370 || (r.wide?.of === 36 && !newlyNarrow.length), `${r.wide?.of} cards, ${r.wide?.narrow?.length} narrow${newlyNarrow.length ? `, not on the list: ${newlyNarrow.join(' ')}` : ''}`);
   record(area, 'reduced motion: every card shows one still picture', st.length === 12 && st.every((x) => x.drawn && !x.moved), bad(st, (x) => x.drawn && !x.moved).join(' '));
-  record(area, '3/3: nothing moves for the moment, then the room starts', r.moment?.held < 0.05 && r.moment.later > 0.4, JSON.stringify(r.moment));
+  record(area, '3/3: nothing moves for the moment, then the room starts', r.moment?.held != null && r.moment.held < 0.05 && r.moment.later > 0.4, JSON.stringify(r.moment));
   record(area, '3/3: a tap skips it', r.skip?.then > 0.2, JSON.stringify(r.skip));
   record(area, 'the last hit of a room runs slow; with reduced motion it does not', r.slow < 0.55 && r.noSlow > 0.75, JSON.stringify({ slow: r.slow, noSlow: r.noSlow }));
   record(area, 'no page errors', !r.errors.length, r.errors.slice(0, 3).join('; '));
