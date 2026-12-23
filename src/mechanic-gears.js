@@ -3,7 +3,7 @@
 import { W, H, CELL, COLS, isSolidPx } from './arena.js';
 import { CLOCK, step as stepMonster, newTick, newShark, newCrab, newCuckoo, cuckooSpot, grandfatherKeepOut, grandfatherSpot } from './clockwork-enemies.js';
 import { createGears, updateGears, reverseGears, carry, bend, aimThrough } from './gears.js';
-import { fitTick, fitShark, fitCrab, fitCuckoo, fitLetter, fitGear, standClock } from './fit/clockwork.js';
+import { fitTick, fitShark, fitCrab, fitCuckoo, fitLetter, fitGear, standClock, clearForGears } from './fit/clockwork.js';
 import { figure, override } from './fit/common.js';
 import * as ART from './art/clockwork.js';
 import { game, player, arena, stats, enemies, books, hazards, pickups, telegraphs, settings, sound, wingDef, isNoisy, tipSeen, markTip } from './state.js';
@@ -168,8 +168,9 @@ function dropClock() { arena.walk = undefined; arena.wrects = undefined; resetFl
 
 function newRoom() {
   const boss = game.diff?.kind === 'boss' && wingDef().boss === 'grandfather';
-  const start = boss ? standClock(arena, grandfatherSpot(W, H), H, COLS, CELL) : null;
-  const opts = { ...wingDef().gears, ...(boss ? { start, keepOut: [grandfatherKeepOut(W, H)] } : {}) };
+  const floor = clearForGears(arena, W, H, roomSeed('gears'), boss ? 'clock' : wingDef().gears.layout, COLS, CELL);
+  const start = boss ? standClock(arena, grandfatherSpot(W, H), H, COLS, CELL) : null;   // after the shelves are cleared: it copies them
+  const opts = { ...wingDef().gears, ...floor, ...(boss ? { start, keepOut: [grandfatherKeepOut(W, H)] } : {}) };
   return { gears: createGears(arena, W, H, roomSeed('gears'), opts), figs: [], start, boss, rng: new Rng(hashString(`clock:${game.seed}:${game.wingN}:${game.wave}`)),
     seq: 1, corpses: [], tipT: 1.2 };
 }

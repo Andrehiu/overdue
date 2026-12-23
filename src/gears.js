@@ -97,12 +97,13 @@ function tryPlace(env, want, rng) {
 
 /**
  * Fit 2 to 4 gears into a room. `arena` = what generateArena() returns (rects, wrects), W x H its size in px.
- * opts: count [min, max] (default GEARS.count) · pace = speed multiplier (createGears) · start {x, y} (default the centre) · doors [{x, y}] (default the middle of each wall)
+ * opts: layout [{x, y, r}] = a designed floor instead of random places (see layoutList) · count [min, max] (default GEARS.count) · pace = speed multiplier (createGears) · start {x, y} (default the centre) · doors [{x, y}] (default the middle of each wall)
  * · keepOut [{x, y, r}] other floor to leave alone (the boss's feet). Deterministic for (seed, room).
  */
 export function placeGears(arena, W, H, seed, opts = {}) {
   const rng = new Rng(hashString(`gears:${seed}`));
   const env = { W, H, rects: arena.wrects || arena.rects || [], start: opts.start || { x: W / 2, y: H / 2 }, doors: opts.doors || defaultDoors(W, H), keepOut: opts.keepOut || [], list: [] };
+  if (opts.layout) return layoutList(env, opts.layout, rng);
   const count = opts.count || GEARS.count, want = rng.int(...count);
   for (let attempt = 0; attempt < 6; attempt++) {
     const list = tryPlace(env, want, rng);
@@ -111,6 +112,25 @@ export function placeGears(arena, W, H, seed, opts = {}) {
   // Fallback: one each side of the start spot (the spawn zone is always clear of shelves).
   const r = GEARS.minR, off = r + GEARS.startClear;
   return [makeGear(env.start.x - off, env.start.y, r, 1), makeGear(env.start.x + off, env.start.y, r, -1)];
+}
+
+/**
+ * A designed floor: each spot keeps its centre and shrinks until it clears the walls, the rects, keepOut and the gears before it.
+ * Gears that mesh turn opposite ways; one that would need both directions is shrunk until it only touches one.
+ */
+function layoutList(env, spots, rng) {
+  for (const s of spots) {
+    const x = Math.round(s.x), y = Math.round(s.y);
+    let r = Math.min(s.r, x - GEARS.shelfGap, env.W - x - GEARS.shelfGap, y - GEARS.shelfGap, env.H - y - GEARS.shelfGap);
+    for (const q of env.rects) r = Math.min(r, rectDist(x, y, q) - GEARS.shelfGap);
+    for (const k of env.keepOut) r = Math.min(r, Math.hypot(x - k.x, y - k.y) - k.r);
+    for (const g of env.list) r = Math.min(r, Math.hypot(x - g.x, y - g.y) - g.r - GEARS.gap);
+    r = Math.floor(r);
+    let dir = 0;
+    while (r >= GEARS.minR && !(dir = dirFor({ x, y, r }, env.list, rng))) r -= 4;
+    if (r >= GEARS.minR && dir) env.list.push(makeGear(x, y, r, dir));
+  }
+  return env.list;
 }
 
 /** The floor of one room. opts.gears false = still floor. Other opts as placeGears(). */
