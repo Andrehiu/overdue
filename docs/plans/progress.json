@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T08:22:09Z",
+ "updated": "2026-12-23T08:22:48Z",
  "headline": "2.0 is now one bigger release: new chapter bosses, one look for every menu and a room of its own for every book go in before it ships. Nothing new is live for players.",
  "stages": [
   {
@@ -219,8 +219,8 @@
    "id": "w44",
    "order": 9,
    "task": "A room of its own for every book",
-   "latest": "Started 15:31",
-   "note": "Has until 17:15"
+   "latest": "Ten new layouts and 21 floor pieces drawn",
+   "note": "Making the faint ones clearer"
   },
   {
    "id": "w45",
@@ -281,6 +281,11 @@
   }
  ],
  "log": [
+  {
+   "id": "l28",
+   "at": "2026-12-23T08:22:48Z",
+   "text": "Every book has its own floor pieces; books 3 to 7 have ten new room layouts"
+  },
   {
    "id": "l27",
    "at": "2026-12-23T08:22:09Z",
