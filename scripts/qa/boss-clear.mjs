@@ -7,8 +7,9 @@ export async function bossClear(page, wing) {
   await page.waitForFunction(() => window.__overdue.enemies.some((e) => e.type === 'boss'), null, { timeout: 20000 });
   const read = () => page.evaluate(() => { const o = window.__overdue, p = JSON.parse(localStorage.getItem('overdue.progress.v1')) || {}; return { state: o.game.state, cleared: p.cleared || [], fines: p.fines || 0, lifetime: p.lifetime || 0, best: p.best || {}, earned: o.game.fines, banked: o.game.banked?.banked }; });
   await page.evaluate(() => { const o = window.__overdue; for (let i = 0; i < 300 && o.enemies.some((e) => e.type === 'boss' && !e.dead); i++) { const b = o.enemies.find((e) => e.type === 'boss'); if (b.rev) b.rev.skip = true; o.stepN(2); o.damageEnemy(b, 1e7); o.stepN(2); } o.killAll(); o.stepN(6); });
-  // real time from here: up to the clear banner, or 2.5 s into The Ghostwriter's last scene (which stays 'playing')
-  await page.waitForFunction(() => window.__overdue.game.state !== 'playing', null, { timeout: 2500 }).catch(() => {});   // 2 s on: inside the banner, or The Ghostwriter's last scene
+  // real time from here, however slow the machine: until the chapter is saved, or the clear banner is up without it. The Ghostwriter's
+  // last scene stays 'playing', so there only the save ends the wait early.
+  await page.waitForFunction((wing) => window.__overdue.game.state !== 'playing' || (JSON.parse(localStorage.getItem('overdue.progress.v1'))?.cleared || []).includes(wing), wing, { timeout: 30000 }).catch(() => {});
   const atOnce = await read();
   await page.waitForFunction(() => window.__overdue.game.state === 'gameover', null, { timeout: 30000 });
   // The Ghostwriter's closing lines must be gone once the stats are up: collect the text drawn over two more frames

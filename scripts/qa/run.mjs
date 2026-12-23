@@ -1934,7 +1934,7 @@ async function bossClearFlow() {   // the chapter is saved when its boss falls, 
       const { atOnce, end, behind } = await bossClear(page, wing);
       record('bossclear', `wing ${wing}: no closing line is left behind the stats`, !behind.length, behind.join(' | '));
       if (wing === 43) await page.screenshot({ path: join(OUT, 'bossclear-43.png') });
-      record('bossclear', `wing ${wing}: cleared and banked 2 s after the boss falls, nothing added again on the end screen`, atOnce.cleared.includes(wing) && atOnce.lifetime > 0 && end.lifetime === atOnce.lifetime && end.fines === atOnce.fines, JSON.stringify({ atOnce, end }));
+      record('bossclear', `wing ${wing}: cleared and banked as the boss falls, nothing added again on the end screen`, atOnce.cleared.includes(wing) && atOnce.lifetime > 0 && end.lifetime === atOnce.lifetime && end.fines === atOnce.fines, JSON.stringify({ atOnce, end }));
     }
     // In a boss room the longest tip stays in the strip above the room (no warning is ever drawn there)
     for (const [w, h] of [[667, 331], [844, 390]]) {
