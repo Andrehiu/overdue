@@ -31,6 +31,7 @@ import { perfInit, perfRecord, stressUpdate } from './perf.js';
 import { FX, fxBind, fxClear, fxBounce, fxShelf, fxInkSplash, fxUnlock, fxUpdate } from './fx.js';
 import { NOISE, newNoise, startRoom, onKill, onHit, fade, bank, reinforce, shhhNeed, shhhPower } from './noise.js';
 import { DEBUG, PERF, DPR_OVERRIDE, stress, $, content, rotated, touch, vw, vh, arena, game, player, courier, uiK, UW, UH, stage, dpr, canvas, viewScale, sound, contentRect, toContent, keys, mouse, settings, progress, stats, rl, zaps, makePlayer, freeQueue, enemies, books, hazards, rings, telegraphs, pickups, particles, texts, flashes, cats, stamps, puddles, HITFX, spawnQueue, isStory, isSurvive, isNoisy, shhhReady, wingDef, tipSeen, markTip, loadJSON, saveJSON, tips, btnDash, btnShhh, BOSS_TRANS, comboMult, orbitRest, orbiterPositions, ORBIT_SCALE, tester, TESTER_KEY, saveProgress, hooks, setProgress, setStats, setRl, setPlayer, setArena, setSpawnQueue, setFps, setRotated, setView, setTester, fps } from './state.js';
+import { showEnding, endsStory } from './pictures.js';
 import { setSetting, toast, showScreen, BEST_KEY, showGameOver, bankRun, lockLandscape, renderFineBadges, maybeNudge, isStandalone, initScreens } from './screens.js';
 import { newEvent, updateEvent, forceEvent } from './room-events.js';
 import { freeFresh, renderBuild, closeBuildPop, renderReach } from './build-strip.js';
@@ -51,6 +52,8 @@ import { tideState } from './mechanic-noise-tide.js';
 import { inkEscape } from './boss-inkmaw.js';
 import { MONSTERS, BOSSES } from './monsters.js';
 import { bossKind } from './bosses.js';
+import { forceAuthor, fellAuthor, readyAuthor, leaveAuthor } from './boss-authors.js';
+import { CHAPTER_AUTHORS } from './boss-names.js';
 import { renderCodexBooks } from './codex-books.js';
 import { pageReset, pageRoom, pageStep, pageSpot } from './torn-pages-live.js';
 import { walkGrid, wallRects, collideWorld, updateFlow, resetFlow, dropFlow } from './nav.js';
@@ -71,7 +74,7 @@ const LEGACY_ROOMS = DEBUG && new URLSearchParams(location.search).has('legacyro
 
 function updateSourceBadge() {
   const el = $('#source');
-  if (el) setText(el, `📚 ${content.books.length} titles on the shelves · ${content.authors.length} rogue authors at large`);
+  if (el) setText(el, `📚 ${content.books.length} titles on the shelves · ${content.authors.length + CHAPTER_AUTHORS} rogue authors at large`);
 }
 const pickBook = () => content.books[(Math.random() * content.books.length) | 0];
 
@@ -294,7 +297,7 @@ function onPadPress(i) {
   }
   if (game.state === 'paused' && i === 9) return resume();
   // Menu navigation: move focus between visible buttons, A to activate.
-  const who = document.getElementById('whoScreen') || document.querySelector('#notice2:not([hidden])');   // the librarian choice and the 2.0 notice lie over the screens
+  const who = document.getElementById('whoScreen') || document.getElementById('ending') || document.querySelector('#notice2:not([hidden])');   // the librarian choice, the 2.0 notice and the ending lie over the screens
   const btns = [...(who ? who.querySelectorAll('button') : document.querySelectorAll('.screen:not([hidden]) button:not([disabled])'))];
   if (!btns.length) return;
   const cur = btns.indexOf(document.activeElement);
@@ -309,7 +312,7 @@ function onPadPress(i) {
 let rng = new Rng(1);
 let qaMechanic = null;   // debug hook: every story room uses this mechanic
 /** Tell the room's mechanic about a sound the player made (or caused). */
-const emit = (x, y, kind) => mech.noise?.(x, y, undefined, kind);
+const emit = (x, y, kind) => { mech.noise?.(x, y, undefined, kind); if (game.boss) BOSSES[game.boss.bossKind]?.heard?.(game.boss, kind, x, y); };
 
 // ======================================================================
 // Run / wave flow
@@ -326,6 +329,7 @@ function startRun(mode = 'endless', wing = 1, opts = {}) {
   if (mode === 'story' && !opts.picked && !opts.noGuide && lib.askWho(() => startRun(mode, wing, { ...opts, picked: true }))) return;   // who works tonight?
   lib.closeWho();
   keepAwake();
+  forceAuthor(null);
   layoutStory = mode === 'story' && !LEGACY_ROOMS;   // endless keeps the legacy grid (same waves for the same seed)
   applyLayout();
   touch.aimed = false;
@@ -360,6 +364,7 @@ function clearWorld() {
   lookRoomStart();
   mech.leave?.();
   setMechanic(null);
+  leaveAuthor();
   pageReset();
   for (const arr of [enemies, books, hazards, rings, telegraphs, pickups, particles, texts, flashes, cats, stamps, puddles]) arr.length = 0;
   for (const q of HITFX) q.on = false;
@@ -386,6 +391,7 @@ function startWave(n) {
   if (n !== 1) game.guide = null;
   setSpawnQueue(game.guide ? [] : (isStory() ? composeRoom(game.wingN, n, rng, game.diff, new Rng(hashString(`editions:${game.seed}:${game.wingN}:${n}`))) : composeWave(n, rng)).spawns);   // guided room: beats add their own spawns
   game.waveT = 0; game.noHitWave = true; game.boss = null;
+  if (isStory() && game.diff.kind === 'boss') readyAuthor(bossKind());
   game.surviveT = isSurvive() ? SURVIVE_SECONDS : 0;
   game.event = isStory() && !game.guide ? newEvent(n) : null;   // v1.29.0: some story rooms get a twist (events.js)
   game.prevEvent = game.event?.kind ?? null;
@@ -1014,7 +1020,7 @@ function step(dt) {
   pageStep(sdt);
   if (game.state === 'playing' && isSurvive()) { game.surviveT -= sdt; if (game.surviveT <= 0 && mech.canFinish?.() !== false) endSurvive(); }
   else if (game.state === 'playing' && !game.guide && !spawnQueue.length && !telegraphs.length && !enemies.length && !thiefOpen(game.event) && !dropOpen(game.event) && mech.canFinish?.() !== false) waveCleared();
-  if (game.state === 'waveclear') { game.clearT -= dt; if (game.clearT <= 0) (game.wingCleared ? showGameOver() : showUpgrades()); }
+  if (game.state === 'waveclear') { game.clearT -= dt; if (game.clearT <= 0) (game.wingCleared ? (botDrive || !endsStory(wingDef()) ? showGameOver() : showEnding(showGameOver)) : showUpgrades()); }
   if (game.state === 'dying') { game.deathT -= dt; if (game.deathT <= 0) showGameOver(); }
   actions.dash = actions.shhh = false;
 }
@@ -1496,6 +1502,7 @@ function killEnemy(e, src = 'other') {
     shake(0.3);
   }
   if (e.type === 'boss') {
+    fellAuthor(e);
     game.boss = null;
     game.timeScale = 0.2; game.freeze = 0.15;
     shake(1); game.flash = 0.6;
@@ -1905,6 +1912,13 @@ requestAnimationFrame(frame);
 // Test hooks (only with ?debug) — used by the automated Playwright smoke test.
 if (DEBUG) {
   window.__overdue = {
+    startAuthor: (kind, wing = 1, room) => {   // 2.1: any rogue author in any room
+      startRun('story', wing, { noGuide: true });
+      const k = forceAuthor(kind);
+      startWave(room ?? roomsIn(game.wingN));
+      spawnQueue.length = 0; telegraphs.length = 0; spawnQueue.push({ type: 'boss', t: 0.2 });
+      return k;
+    },
     lib: lib.debug, game, get bg() { return bg; }, get arena() { return arena; }, get tester() { return tester; }, get cats() { return cats; }, grid: () => `${COLS}x${ROWS}`, get player() { return player; }, get rings() { return rings; }, get stamps() { return stamps; }, stampR: STAMP.r, get puddles() { return puddles; }, puddleR: PUDDLE.r, tethers: () => enemies.filter((e) => e.lead && tethered(e)).map((e) => ({ e, ax: e.x, ay: e.y, bx: e.mate.x, by: e.mate.y })), HARDBACK, TETHER, damageEnemy, counts: () => ({ books: books.length, hazards: hazards.length, rings: rings.length, particles: particles.length, texts: texts.length, flashes: flashes.length, enemies: enemies.length }), get stats() { return stats; }, ghostStat, enemies, get content() { return content; },
     fire, orbiterPositions, consts: { STORY_ENEMY_SCALE, ORBIT_RADIUS, ORBIT_RING, ORBIT_SCALE, BOSS_TRANS, MARGIN_SIDE },   // QA only (v1.15.1 look & feel checks)
     get waterHunt() { return waterHunt; }, get holding() { return lookHolding(); }, toast, shhhReady, doShhh, get noisy() { return isNoisy(); }, noiseMeterShown, materialise, makeEnemy, freeze: (on) => { debugFreeze = !!on; }, startRun: (m, w) => startRun(m, w, { noGuide: true }), startWave, get guide() { return game.guide; }, tipsSeen: () => tips.seen.slice(), setSurviveT: (t) => { game.surviveT = t; }, killAll: () => { for (const e of [...enemies]) killEnemy(e, 'cleanup'); spawnQueue.length = 0; telegraphs.length = 0; },

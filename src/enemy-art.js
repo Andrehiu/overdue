@@ -182,14 +182,16 @@ function patronParts(set, bk) {
     head: spr(`${key}|hd${bk}`, half, (g) => patronHead(g, k, elite, false, L)),
     shout: spr(`${key}|hs${bk}`, half, (g) => patronHead(g, k, elite, true, L)),
   };
-  p.body = spr(`${key}|bd${bk}`, half, (g) => { patronShoulders(g, k, L); patronHead(g, k, elite, false, L); });   // only the elite outline is cut from it
+  p.body = spr(`${key}|bd${bk}`, half, (g) => { patronShoulders(g, k, L); patronHead(g, k, elite, false, L); });   // only the outlines (elite, dark) are cut from it
+  p.sh.edge = set.pe ||= p.body; p.head.edge = p.shout.edge = false;
   return p;
 }
 
 /** The worm head sprite for light bucket `bk` (mouth closed or open), built the first time it is needed. */
 function wormHeadFor(set, bk, open) {
   const i = bk * 2 + (open ? 1 : 0);
-  return set.hb[i] || (set.hb[i] = spr(`${set.key}|wh${i}`, 18 * set.k, (g) => wormHead(g, set.k, set.elite, open, bucketVec(bk))));
+  if (!set.hb[i]) { set.hb[i] = spr(`${set.key}|wh${i}`, 18 * set.k, (g) => wormHead(g, set.k, set.elite, open, bucketVec(bk))); set.hb[i].edge = set.he ||= set.hb[i]; }
+  return set.hb[i];
 }
 
 // ---------------------------------------------------------------- worm: pink head with reading glasses and buck teeth; the body is one tube (drawWorms) ending in a bookmark
@@ -210,7 +212,7 @@ function wormHead(g, k, elite, open, L) {
 }
 const WORM_ER = (k) => 2.9 * k;
 const wormPupil = (k, elite) => pupilSprite(WORM_ER(k), irisOf(INK, elite));
-const wormRad = (depth) => 9 - depth * 0.33;   // tube radius: 9 at the head tapering to 7
+export const wormRad = (depth) => 9 - depth * 0.33;   // tube radius: 9 at the head tapering to 7
 const bookmarkTail = () => spr('worm|bookmark', 9, (g) => {
   tPoly(g, [[0, -3.6], [11, -4.6], [7, 0], [11, 4.6], [0, 3.6]], COL.worm.tail, undefined, 2.4);
 });
@@ -297,7 +299,7 @@ function setFor(type, elite) {
       break;
     case 'coin':
       s.body = spr(id('b'), 10 * k, (g) => coinBody(g, k));
-      s.face = spr(id('f'), 10 * k, (g) => coinFace(g, k, elite));
+      s.face = spr(id('f'), 10 * k, (g) => coinFace(g, k, elite)); s.face.edge = false;
       s.top = 8 * k;
       break;
     default: return null;
@@ -342,8 +344,8 @@ export function shadowK(e, motion = true) {
 export const rippleOf = (ch) => (ch > 0 ? { phase: ch * 2 % 1, alpha: 0.3 } : null);
 
 // ---------------------------------------------------------------- the enemy dispatcher
-const depthOf = (e) => { if (e._d === undefined) { let d = 0, l = e.leader; while (l && d < 8) { d++; l = l.leader; } e._d = d; } return e._d; };
-const isHead = (e) => !e.leader || e.leader.dead;
+export const depthOf = (e) => { if (e._d === undefined) { let d = 0, l = e.leader; while (l && d < 8) { d++; l = l.leader; } e._d = d; } return e._d; };
+export const isHead = (e) => !e.leader || e.leader.dead;
 
 /** Draw one enemy (not the boss). env = { player, playing }. Worm bodies are drawn by drawWorms(); here only their heads. */
 export function drawEnemy(ctx, e, env) {

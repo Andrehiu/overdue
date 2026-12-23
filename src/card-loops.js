@@ -15,6 +15,8 @@ const LOOP = 2000, H = 46;   // the art is drawn on a box H units tall, whatever
 // The pictures that reach above or below the window: build + level: [scale, shift down in art units]. Measured over a whole loop (every librarian at level 3).
 const FIT = { ink2: [0.71, -2], ink3: [0.95, -5], zap2: [0.72, 0], crit2: [0.56, -10], crit3: [0.9, 0], bookmark2: [0.95, -5], spinebreaker2: [0.58, -1], plottwist2: [0.72, 0],
   dewey1: [0.7, 0], dewey2: [0.83, 0], trilogy2: [0.57, 1], trilogy3: [0.59, 0], audiobook2: [0.61, 1], audiobook3: [0.7, -4], popup1: [0.84, 0], popup2: [0.73, -7], librarycat2: [0.56, 3], lastchapter2: [0.55, 1] };
+// Combos always show their book and hit (cardLook), measured the same way.
+Object.assign(FIT, { cyoa2: [0.59, 4], unreliable2: [0.59, 0], collapsing2: [0.66, 0], annotated2: [0.55, 0], crossfire2: [0.69, 0], conductive2: [0.6, 0], inkbombs2: [0.6, 2], feedback2: [0.52, 0], inkypaws2: [0.5, 1], irony2: [0.56, 0] });
 const still = makeCourier();   // never moves
 const at = { x: 0, y: 0 }, f = {};
 const s = { crowd: 0, seed: 1, age: undefined, all: true, side: 0, who: 'courier', streak: 0, lost: 0, heartsK: 0 };

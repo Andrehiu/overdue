@@ -9,6 +9,7 @@ import { drawSnap, drawPuff, drawHog, drawMantis, drawPerennial } from './conser
 import { drawSqueaker, drawLongArm, drawWhisperer, drawQuietOne, drawMort } from './horror.js';
 import { drawTypos, drawBlot, drawPen, drawDraft, drawGhostwriter } from './unwritten.js';
 import { drawNightEditor } from './night-editor.js';
+import { AUTHOR_KINDS, drawAuthor } from './authors.js';
 
 const SKIN = '#f1b98a', HAIR = COL.patron.hair || '#d9742e', COAT = '#5a2f52';
 const face = (g, y, w, r) => { for (const s of [-1, 1]) { eyeWhite(g, s * w, y, r); fillEll(g, s * w + 1, y + 1, r * 0.42, r * 0.5, INK); stroke(g, [[s * (w + r), y - r * 1.5], [s * (w - r), y - r * 0.75]], INK, 4.5); } };
@@ -47,6 +48,7 @@ const POSE = {
   typo: art(drawTypos, { state: 'loose' }), pen: art(drawPen), blot: art(drawBlot, { state: 'big' }), draft: art(drawDraft, { state: 'walk' }), quiet: art(drawQuietOne, { state: 'hunt', r: 30 }),
   harbourmaster: art((g, e) => drawHarbourmaster(g, e, 0, false), { r: 50, h: null }), inkmaw: art(drawInkmaw, { r: 50, state: 'up', phase: 1 }), grandfather: art(drawGrandfather, { r: 60, phase: 1, aim: 'left', targets: [] }), fastestpen: art(drawFastestPen, { r: 34 }),
   perennial: art(drawPerennial, { r: 50, life: 1, phase: 1 }), mort: art(drawMort, { r: 44 }), ghostwriter: art(drawGhostwriter, { r: 50, phase: 1 }), editor: art(drawNightEditor, { pose: 'awake', phase: 1, look: 0.6, k: 1 }),
+  ...Object.fromEntries(AUTHOR_KINDS.map((kind) => [kind, art((g, e) => drawAuthor(g, { ...e, au: { kind, move: 'idle', k: 0, t: 1, stun: 0, under: false, marks: [] } }, ENV), { r: 40, phase: 1 })])),
 };
 /** Bosses whose kind is not their portrait's name: The Fastest Pen shares 'pen' with the Red Pen. */
 const BOSS = { pen: 'fastestpen' };
@@ -68,7 +70,7 @@ function shot(id, px) {
 /** Which portrait: `src` is the last heart's source (game.lastHit), `boss` the kind of the boss in the room ('' = none). */
 export function foeFor(src, boss = '') {
   const id = String(src || '').split(':').find((s) => OWN[s] || POSE[s]), b = BOSS[boss] || boss;
-  if (id === 'pen' && b === 'fastestpen') return b;
+  if ((id === 'pen' && b === 'fastestpen') || (id === 'author' && POSE[b])) return b;   // the boss in the room is the closer likeness
   return id || (OWN[b] || POSE[b] ? b : src === 'duel' ? 'slinger' : 'slip');
 }
 /** A monster, as large as fits in w x h with a little air. `d` = device pixels per unit. */

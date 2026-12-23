@@ -2,7 +2,7 @@
 // A new monster is one addMonster() call (src/monsters.js) from its own file; import that file here.
 import { W, H, CELL, COLS, ROWS, cellOf, isSolidPx } from './arena.js';
 import { computeFlowField, lineOfSight, wallRadius } from './flowfield.js';
-import { isWaterType, DRY_SWAP, EEL, BOAT, eelInit, eelStep, boatInit, boatStep, moveInWater, discInWater, waterSpawn, nearestWalkway, hasWater, HUNT, stepHunt, labelPonds, nearestInPond } from './water-enemies.js';
+import { isWaterType, DRY_SWAP, EEL, BOAT, eelInit, eelStep, boatInit, boatStep, moveInWater, waterSpawn, nearestWalkway, holdInWater, hasWater, HUNT, stepHunt, labelPonds, nearestInPond } from './water-enemies.js';
 import { isEligible, EDITIONS, hardbackInit, hardbackPips, hardbackStep, overdueStep, OVERDUE, bind, dampStep, puddleAdd } from './editions.js';
 import { chillFactor } from './status.js';
 import { mech } from './mechanics.js';
@@ -307,7 +307,7 @@ export function updateEnemies(dt) {
     else if (e.harbour) e.x = clamp(e.x, e.r * 0.5, W - e.r * 0.5);
     else if (e.type === 'boss') { e.x = clamp(e.x, e.r, W - e.r); e.y = clamp(e.y, e.r, H - e.r); }
     else if (isWaterType(e.type)) {   // separation may nudge them: if that left the water, go back to the last good spot
-      if (discInWater(arena.water, COLS, ROWS, CELL, e.x, e.y, e.r * 0.6)) { e.wx = e.x; e.wy = e.y; } else { e.x = e.wx; e.y = e.wy; }
+      holdInWater(e, arena.water, COLS, ROWS, CELL);
     }
     else if (e.float) { e.x = clamp(e.x, e.r, W - e.r); e.y = clamp(e.y, e.r, H - e.r); }   // floats over shelves (book 3's Whisperer)
     else if (!(e.type === 'worm' && e.leader)) collideWorld(e, isStory() ? wallRadius(e.r, CELL) : e.r);   // v1.16.2: story only, Endless stays as it was
