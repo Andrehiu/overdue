@@ -1,4 +1,4 @@
-# Books status (updated 23 Dec 2026, 12:20 SGT)
+# Books status (updated 23 Dec 2026, 12:26 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
@@ -58,6 +58,7 @@
 - **Stage 3, perk looks and gold hearts** (`claude/books-s3` c4f70b4, CI green, full QA passed). Tests 672/672 after merge, replay of 76 rooms identical.
 
 ## Notes for the next planner
+- **Owner, 23 Dec 12:23:** the Trilogy's "THE END" hit effect is too big, halve it. With the speed session, own commit on `claude/books-fixes`; must be in before v2.0.0.
 - **The 17-page burst cap also changed books 5 to 7** (elites there threw 31 to 45 pages, their top damage source), so every older number for those books is out of date. Balance part 2 measures all 15 again (until 14:30; finales 120 games, loud table chapter 1 only). Vines now differ: closed floor quiet to Riot after 30 s 3.8 to 10.1% (chapter 1), 5.7 to 15.0% (chapter 4).
 - **books-fixes 67c1b13 merged and pushed as ca4cf7f** (its CI green) (736 tests, replay same as r-22). If the scratch copy is gone, merge again: conflicts in game.css and screens.js, keep both the foot rule (card screens) and the strip rule (play); drop the second showCards in main.js's debug object.
 - **Tester C (de599f9): no crash, no new save loss; all menus, rough handling and memory fine. SPEED is the open issue:** drawing per frame against the live wing 18 (software drawing, 4x throttle): book 2 1.80x (the water's full-room layers), book 6 1.32/1.24, book 7 1.32/1.41, others 0.73 to 1.05. A real phone has a GPU, so the true gap is smaller but unknown. **Don't ask to ship before this is fixed or the owner has compared on the phone.** Goal 1.10x. Small leftovers: long chapter names touch the tick; two tabs overwrite each other (the live game too).
