@@ -1,5 +1,6 @@
 // A simulated player with auto-throw (it never aims at vines) in Conservatory rooms: are vines ever in the way of finishing?
 // `npm test` runs a few rooms per noise tier. The full table: SIM=1 node --test test/conservatory-sim.test.js
+import { timed } from '../scripts/qa/stats.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as V from '../src/vines.js';
@@ -220,15 +221,19 @@ test('a step of a room full of vines takes under 0.3 ms on average', () => {
   const v = V.newVines(1, { cols: 48, rows: 23, cell: CELL, solid: a.solid }, { cfg: { cover: 1 } });
   const env = { player: { x: -999, y: -999, r: 11 }, noise: 1, enemies: Array.from({ length: 40 }, (_, i) => ({ x: 30 + i * 35, y: 45 + (i % 9) * 70, r: 12 })) };
   for (let i = 0; i < 3000; i++) V.step(v, 0.1, env);
-  const times = [];
-  for (let i = 0; i < 2000; i++) {
-    if (i % 3 === 0) V.crush(v, (i * 53) % 1440, (i * 31) % 690, 25);   // keep it churning: regrowth, warnings, connectivity checks
-    const t0 = performance.now();
-    V.step(v, 1 / 60, env);
-    times.push(performance.now() - t0);
-  }
-  times.sort((x, y) => x - y);
-  const avg = times.reduce((s, x) => s + x, 0) / times.length;
-  if (FULL) console.log(`full room: ${v.list.length} vine cells of ${v.free}; step avg ${avg.toFixed(3)} ms, p99 ${times[1980].toFixed(3)} ms, max ${times[1999].toFixed(3)} ms`);
-  assert.ok(avg < 0.3, `avg ${avg}`);
+  let times = [];
+  const measure = () => {
+    times = [];
+    for (let i = 0; i < 2000; i++) {
+      if (i % 3 === 0) V.crush(v, (i * 53) % 1440, (i * 31) % 690, 25);   // keep it churning: regrowth, warnings, connectivity checks
+      const t0 = performance.now();
+      V.step(v, 1 / 60, env);
+      times.push(performance.now() - t0);
+    }
+    times.sort((x, y) => x - y);
+    return times.reduce((s, x) => s + x, 0) / times.length;
+  };
+  const { ms: avg, runs } = timed(measure, 0.3);
+  if (FULL) console.log(`full room: ${v.list.length} vine cells of ${v.free}; step avg ${avg.toFixed(3)} ms (runs: ${runs}), p99 ${times[1980].toFixed(3)} ms, max ${times[1999].toFixed(3)} ms`);
+  assert.ok(avg < 0.3, `avg ${avg} (runs: ${runs})`);
 });

@@ -3,6 +3,7 @@
 // enemy body luminance minus the brightest floor pixel next to it, both read from the same rendered frame (so the same light).
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
+import { seedRandom } from './timing.mjs';
 
 export const SCENES = [
   { id: 'wing1', label: 'wing 1 room', setup: "O.startRun('story', 1); O.startWave(2)", foes: [['bunny', 90, -40], ['notice', 70, 50], ['patron', -90, -50]] },
@@ -71,10 +72,12 @@ export async function contrastReading(browser, device, url) {
   const ctx = await browser.newContext({ ...device, deviceScaleFactor: 2 });
   const page = await ctx.newPage();
   await page.goto(url + (url.includes('?') ? '&' : '?') + 'debug=1'); await page.waitForTimeout(500);
+  await seedRandom(page);
   const out = [];
   for (const [wing, type] of [[1, 'bunny'], [1, 'notice'], [1, 'patron'], [1, 'worm'], [6, 'bunny'], [11, 'bunny'], [12, 'bunny'], [13, 'bunny'], [14, 'bunny'], [15, 'bunny'], [16, 'bunny'], [17, 'bunny'], [18, 'bunny']]) {
     const r = await page.evaluate(async ({ wing, type }) => {
       const O = __overdue;
+      window.__reseed(wing);   // the same room every run: its floor and props are part of what is read
       O.unlockAll(); O.startRun('story', wing); O.startWave(2); O.god(); O.killAll();
       O.player.x = O.W / 2 - 120; O.player.y = O.H / 2;
       const e = O.makeEnemy(type, O.player.x + 80, O.player.y); e.hp = e.maxHp = 99;
