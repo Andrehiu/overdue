@@ -112,7 +112,9 @@ function screen() {
   }
   return R.screen;
 }
-const layoutAt = (g, hit) => { const s = screen(); return ART.duelLayout(s.W, s.H, { x: g.x * s.z, y: g.y * s.z }, hit * s.z, s.btn, { x: player.x * s.z, y: player.y * s.z }, undefined, s.also); };
+const layoutAt = (g, hit) => { const s = screen(); return ART.duelLayout(s.W, s.H, { x: g.x * s.z, y: g.y * s.z }, hit * s.z, s.btn, { x: player.x * s.z, y: player.y * s.z }, undefined, s.also.concat(tipRoom(s))); };
+/** Keeps the hand off the bottom middle, where a tip sits during a duel. Only for the drawing: the gunslinger's spot does not look here. */
+const tipRoom = (s) => [-0.14, 0, 0.14].map((k) => ({ x: s.W * (0.5 + k), y: s.H - 56, r: 24 }));
 
 /** A spot for the gunslinger: open floor, a fair way from the player, where the whole ring fits on the screen and clear of the buttons. */
 function findSpot() {
@@ -333,6 +335,7 @@ function drawShot(ctx, s) {
 function drawHud(ctx) {
   const d = R.duel, v = view(d), env = artEnv(), call = d.cfg.caller === 'player' && !d.boss && (R.press || canCall(d, duelEnv()));
   btnShhh.classList.toggle('tolling', v.state === 'toll');   // the button under "BANK NOW" keeps a readable label (game.css)
+  document.getElementById('toast')?.classList.toggle('duel', v.state !== 'idle');   // a tip then stays off the bell and the hand (game.css)
   if (v.state === 'idle' && !call && !R.res) return;
   const s = screen(), k = canvas.width / s.W;
   ctx.save(); ctx.setTransform(k, 0, 0, k, 0, 0);
