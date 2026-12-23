@@ -173,8 +173,9 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/art/sunken.js` | 769 | The Sunken Stacks (book 2) art: Old Inkmaw, the tide and its gauge, and the coin, eel and boat in the toon look. |
 | `src/art/unwritten.js` | 858 | The Unwritten (book 7, the last) art: The Ghostwriter, Typos, Red Pen, Blot, First Draft, the floor that draws itself, theme, cover, spine, chapters. |
 | `src/art/western.js` | 897 | The Western (book 4) art: The Fastest Pen, the Gunslinger, Tumblepage, Rattlespine, Dust Jacket, Paper Vulture, the bell, the duel, theme, cover, spine, chapters. |
+| `src/specials/conservatory.js` | 74 | The Overgrown Conservatory's special room, "Prune the heart": cut three buds of one big root while its vines grow across the floor. Pure. |
 | `src/specials/horror.js` | 74 | The Horror's special room, "Don't wake it": cross the dark room by three candles. No throwing; every loud thing wakes something. Pure. |
-| `src/specials/index.js` | 8 | The special rooms, one pure module per book (the contract is at the top of src/special-rooms.js). A new room is one import here. |
+| `src/specials/index.js` | 9 | The special rooms, one pure module per book (the contract is at the top of src/special-rooms.js). A new room is one import here. |
 | `src/specials/nightshift.js` | 71 | The Night Shift's special room, "Closing time": pick up four returned books and walk each to its glowing gap on the shelves. Pure. |
 | `src/specials/place.js` | 63 | Shared by the special rooms (src/specials/*.js): what a room sees of its arena, where spots may go and a walk round shelves. Pure. |
 | `src/specials/sunken.js` | 57 | The Sunken Stacks' special room, "Bail out": hold three valves for 3 s each while the water rises. Pure. |
@@ -923,13 +924,17 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 - **The duel: the ring, the hand, the huge book, the result, the bounty, the clean draw** (638–812): wedge:641 · drawDuelRing:643 · tipStrip:666 · duelLayout:667 · bigFinger:674 · bigHand:675 · closeBack:689 · closeHand:699 · closePen:700 · drawHandClose:702 · closeBang:714 · bigBook:716 · drawHugeBook:722 · RES:727 · plate:728 · drawDuelResult:729 · coin:734 · bountyPaper:735 · drawBounty:736 · keepOff:744 · FAN_COL:745 · fanBook:746 · fanGlove:747 · paperBit:748 · burst:749 · holePage:751 · cracks:758 · fanBack:761 · drawFanHand:762 · drawFanShot:770 · drawFanHit:778 · drawSlam:785 · countPlate:800 · drawFanCount:801 · DRAW_DECAL:806 · drawFloorDecal:811
 - **Cover (150 x 200), spine (78 x 216) and the five chapter pictures (120 x 80), for registerArt() or any box** (813–897): STILL:816 · wash:817 · moon:818 · stars:819 · flatP:820 · house:822 · courier:829 · cast:834 · PICS:836 · wash2:877 · coverArt:878 · WESTERN_ART:887 · drawCover:888 · drawSpine:890 · drawChapter:896
 
+## src/specials/conservatory.js
+
+TIERS:6 · next:11 · budAt:12 · patches:14 · tangled:24
+
 ## src/specials/horror.js
 
 TIERS:6 · LOUD:9 · onBoard:11 · target:12
 
 ## src/specials/index.js
 
-SPECIALS:7
+SPECIALS:8
 
 ## src/specials/nightshift.js
 

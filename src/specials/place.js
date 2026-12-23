@@ -24,7 +24,7 @@ export function freeCells(f, [x0, y0, x1, y1] = [0, 0, 1, 1]) {
   const out = [];
   for (let cy = 0; cy < f.rows; cy++) for (let cx = 0; cx < f.cols; cx++) {
     const x = (cx + 0.5) * f.cell, y = (cy + 0.5) * f.cell;
-    if (x < x0 * f.W || x > x1 * f.W || y < Math.max(TOP, y0 * f.H) || y > y1 * f.H || (y > f.H * 0.72 && (x > f.W * 0.82 || x < f.W * 0.18)) || f.solid(x, y)) continue;
+    if (x < x0 * f.W || x > x1 * f.W || y < Math.max(TOP, y0 * f.H) || y > y1 * f.H || (x > f.W * 0.86 && y > f.H * 0.55) || (x > f.W * 0.8 && y > f.H * 0.72) || (x < f.W * 0.18 && y > f.H * 0.72) || f.solid(x, y)) continue;
     out.push({ x, y, cx, cy });
   }
   return out;

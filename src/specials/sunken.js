@@ -4,7 +4,7 @@ import { TAU } from '../util.js';
 
 // limit: seconds for the water to reach the top (each closed valve pushes it back). decay: how fast a valve springs open again.
 const TIERS = { 1: { limit: 60, decay: 0.3, back: 0.08 }, 2: { limit: 54, decay: 0.8, back: 0.06 } };
-export const HOLD = 3, REACH = 40, SLICK = 0.56, WADE = 0.43;   // walking speed on the wet floor, and in the water
+export const HOLD = 3, REACH = 40, SLICK = 0.5, WADE = 0.4;   // walking speed on the wet floor, and in the water
 const TALL = 0.8;   // share of the room's height the water can cover
 
 const waterTop = (s) => s.f.H * (1 - TALL * s.level);
@@ -16,7 +16,7 @@ export default {
   create(rng, f, tier = 1) {
     const valves = [];
     // Low left, low right, high left: each walk goes through the middle of the room, and the low ones are soon under water.
-    for (const box of [[0.03, 0.56, 0.15, 0.72], [0.85, 0.56, 0.97, 0.72], [0.03, 0, 0.15, 0.35]]) valves.push({ ...pickSpot(f, rng, box, valves, 160), k: 0 });
+    for (const box of [[0.03, 0.56, 0.15, 0.72], [0.76, 0.56, 0.86, 0.72], [0.03, 0, 0.15, 0.35]]) valves.push({ ...pickSpot(f, rng, box, valves, 160), k: 0 });
     return { f, tier, t: 0, over: false, level: 0, ...TIERS[tier], valves, at: { ...f.spawn } };
   },
   step(s, dt, c) {
