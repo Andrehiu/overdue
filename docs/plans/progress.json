@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T13:45:53Z",
+ "updated": "2026-12-23T14:02:50Z",
  "headline": "2.0 is now one bigger release: new chapter bosses, one look for every menu and a room of its own for every book go in before it ships. Nothing new is live for players.",
  "stages": [
   {
@@ -198,8 +198,8 @@
    "id": "w43",
    "order": 8,
    "task": "One look for every menu, with perk card C",
-   "latest": "Merged; full checks running",
-   "note": "Until 22:15"
+   "latest": "In the preview; all 1,884 checks passed",
+   "note": "Done"
   },
   {
    "id": "w50",
@@ -212,8 +212,8 @@
    "id": "w51",
    "order": 1,
    "task": "Art for the special rooms (2.1)",
-   "latest": "All seven rooms have art; two small fixes left",
-   "note": "Until 22:35"
+   "latest": "Three small jobs left, including the train payoff",
+   "note": "Until 23:15"
   },
   {
    "id": "w52",
@@ -281,6 +281,11 @@
   }
  ],
  "log": [
+  {
+   "id": "l43",
+   "at": "2026-12-23T14:02:50Z",
+   "text": "Preview updated: one look for every menu, ten quiet title touches, monsters dressed per book"
+  },
   {
    "id": "l42",
    "at": "2026-12-23T13:45:53Z",
@@ -375,11 +380,6 @@
    "id": "l24",
    "at": "2026-12-23T07:31:40Z",
    "text": "You decided: 2.0 waits for the new bosses and the new look"
-  },
-  {
-   "id": "l23",
-   "at": "2026-12-23T06:43:20Z",
-   "text": "Critics' verdict: superb last chapters, too much of the same in between"
   }
  ]
 }
