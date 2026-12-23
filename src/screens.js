@@ -267,6 +267,9 @@ export function toast(msg, ms = 1600, low = false) {
   // In play, a tip (`low`) would sit over monsters and warnings, and in a boss room any toast would: both go into the thin HUD strip above the room.
   const strip = game.state === 'playing' && (low || game.diff?.kind === 'boss');
   el.textContent = msg; el.hidden = false; el.classList.toggle('low', low && !strip); el.classList.toggle('strip', strip);
+  el.classList.remove('duel', 'tall');   // the duel's drawing puts 'duel' back while it runs
+  // two lines of the strip would reach the chapter name under "ROOM n/9": those go to the floor of the screen instead
+  if (strip) el.classList.toggle('tall', el.offsetHeight > 2.2 * parseFloat(getComputedStyle(el).fontSize));
   el.classList.toggle('foot', game.state === 'upgrade' || game.state === 'doors');   // card screens: under the cards, never on the title
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => (el.hidden = true), ms);
