@@ -126,7 +126,7 @@ export const WINGS = [
   // Its boss is Old Inkmaw (src/boss-inkmaw.js).
   { act: 2, id: 'wreck', mechanic: 'noise-tide', boss: 'inkmaw', editions: ['bound', 'overdue'], forced: 'hull', shapes: ['hull', 'causeway', 'islands'], icon: '⛵', name: 'The Wreck', blurb: 'A sunken ship, wide open to the sea. Boats and eels have moved in.',
     intro: "The ship went down with every overdue book aboard.", taunt: "Abandon ship. Or your fines. Your pick.", cleared: "The Wreck groans and settles. Nothing left to salvage.",
-    weights: { golem: 1.3, patron: 1.2, worm: 1.1, bunny: 3 }, enemyTypes: { eel: 1.4, boat: 1.5 }, unlockShift: 7, eliteBonus: 0.14, eliteCap: 0.42, budgetBoost: 1.34, gapMult: 0.62, chapter: { spawnMult: 1.88 }, eliteShare: 1.2, floorHue: 340, rug: '#3a1424' },
+    weights: { golem: 1.3, patron: 1.2, worm: 1.1, bunny: 3 }, enemyTypes: { eel: 1.4, boat: 1.5 }, unlockShift: 7, eliteBonus: 0.14, eliteCap: 0.42, budgetBoost: 1.34, gapMult: 0.62, chapter: { spawnMult: 1.8 }, eliteShare: 1.3, floorHue: 340, rug: '#3a1424' },
 ];
 
 /** New books live in their own files: each is { id (books.js), chapter (chapters.js fields), wings: [...], theme?: {act, name, short, blurb, colours} }.

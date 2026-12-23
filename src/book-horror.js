@@ -24,7 +24,7 @@ export const HORROR = {
     wing(2, 'longcorridor', { icon: '🚪', blurb: 'Long aisles, long arms, and every kill is heard.', intro: 'A long way to the far door.', taunt: 'You are nearly there. Nearly.', cleared: 'The corridor ends after all.',
       shapes: ['reading', 'pillars', 'aisles'], eliteShare: 0.85, weights: { bunny: 0.1, notice: 0.13, patron: 0.27, golem: 0, worm: 0.9 }, enemyTypes: { whisperer: 3 }, unlockShift: 0, chapter: { spawnMult: 1.775 }, horror: { squeakers: 2, arms: 3 } }),
     wing(3, 'bait', { icon: '🪤', blurb: 'Lead it into the crowd. Its blows do not choose.', intro: 'So hungry for noise. Feed it them.', taunt: 'Come closer. All of you.', cleared: 'Nothing left to feed it.',
-      shapes: ['reading', 'pillars', 'scatter'], eliteShare: 1, weights: { bunny: 0.1, notice: 0.13, patron: 0.5, golem: 0.2, worm: 1.7 }, enemyTypes: { whisperer: 4 }, unlockShift: 0, chapter: { spawnMult: 1.78 }, horror: { squeakers: 3, arms: 2 } }),
+      shapes: ['reading', 'pillars', 'scatter'], eliteShare: 1.25, weights: { bunny: 0.1, notice: 0.13, patron: 0.5, golem: 0.2, worm: 1.7 }, enemyTypes: { whisperer: 4 }, unlockShift: 0, chapter: { spawnMult: 1.78 }, horror: { squeakers: 3, arms: 2 } }),
     wing(4, 'author', { icon: '🖋️', blurb: 'Books cannot touch Mort Script. Noise can.', intro: 'The author will see you now.', taunt: 'Every story needs a scream.', cleared: 'The End. He said it himself.',
       boss: 'mort', crowd: 14, shapes: ['reading', 'pillars', 'scatter'], eliteShare: 1.2, weights: { bunny: 0.19, notice: 0.18, patron: 0.62, golem: 0.17, worm: 0.5 }, enemyTypes: { whisperer: 3.7 }, unlockShift: 1, chapter: { spawnMult: 2.27 }, horror: { squeakers: 3, arms: 3 } }),
   ],
