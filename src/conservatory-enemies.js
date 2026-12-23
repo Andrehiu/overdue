@@ -26,7 +26,7 @@ export const PLANTS = {
   safe: 220, doorClear: 130,   // no ambush placed or creeping closer than this to the room's start / a door
   snapdragon: { r: 15, reach: 190, width: 30, lead: 0.7, seeds: { n: 5, spread: 0.28, speed: 170 }, warn: 0.7, bite: 0.2, stuck: 1.2, recover: 0.45, closed: 0.35, guardNear: 40, guardFar: 95 },
   puff: { r: 12, speed: 34, wobble: 1.1, warn: 0.6, ring: { n: 5, speed: 90 }, spread: 0.45, cloudR: 55, cloud: 2.5, maxClouds: 4, sneeze: 2, immune: 2, scatter: 0.6 },
-  hog: { r: 15, quills: { n: 8, speed: 150 }, walk: 55, roll: 280, trigger: 260, curl: 0.7, maxRoll: 2.4, maxBounces: 0, dizzy: 1.8, cooldown: 1.1, curled: 0.5, rolling: 0.35, knock: 320 },
+  hog: { r: 15, quills: { n: 8, speed: 150 }, walk: 55, roll: 280, trigger: 260, curl: 0.7, maxRoll: 2.4, maxBounces: 0, dizzy: 1.8, cooldown: 0.8, curled: 0.5, rolling: 0.35, knock: 320 },
   mantis: { r: 14, reach: 230, width: 32, lead: 0.65, seeds: { n: 5, spread: 0.22, speed: 190 }, trigger: 210, creep: 70, lie: 0.7, unfold: 0.65, strike: 0.2, fold: 0.7, flat: 0.5, twitchEvery: 2.4, twitch: 0.45 },
   boss: {
     r: 34, lives: 3, react: 0.4, bloom: 1.2, idle: 1.4, rest: 1, wither: 1.2, regrow: 6, lastRegrow: 9,

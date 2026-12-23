@@ -54,7 +54,7 @@ export const UNWRITTEN = {
   playerSpeed: 210,
   fireRate: 4,   // books a second of a plain build (src/upgrades.js)
   typo: {
-    count: [3, 6], first: 1.2, again: [1.8, 3], gather: 0.8, gatherSpeed: 190, snapSpeed: 500, spacing: 22, warn: 0.8, scatter: 0.9,
+    count: [3, 6], first: 1.2, again: [1.3, 2.2], gather: 0.8, gatherSpeed: 190, snapSpeed: 500, spacing: 22, warn: 0.8, scatter: 0.9,
     lunge: 360, lungeTime: 0.45, mark: 46, ring: 16, ringGap: 110, ringNear: 100, side: 1.5, ringSpeed: 120, words: ['BITE', 'BLOT', 'BANG'],
   },
   pen: { walk: [1, 1.9], range: 190, warn: 0.95, strike: 0.3, stuck: 1.7, w: 12 },
