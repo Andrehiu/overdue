@@ -1,4 +1,4 @@
-# Books status (updated 23 Dec 2026, 15:37 SGT)
+# Books status (updated 23 Dec 2026, 15:43 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
@@ -58,6 +58,7 @@
 - **Stage 3, perk looks and gold hearts** (`claude/books-s3` c4f70b4, CI green, full QA passed). Tests 672/672 after merge, replay of 76 rooms identical.
 
 ## Notes for the next planner
+- **Menu sample page ready (15:43), waiting for the owner:** https://claude.ai/artifact/LB7uNYii1rQ865qwU5diww (`claude/menus-style` 2faf56c, `docs/style-menus.md`). Two answers: the look yes or no; perk card A, B or C (pick C). Until the yes the session only draws monster portraits, sharper perk pictures and perk icons; pass the answer on to `session_014kswNkNRNfAQ1ikeCisWQo`.
 - **New win-rate targets for books 3 to 7 (15:37, planner's decision, told to the owner):** Horror 55/50/46/42/37, Western 53/48/44/40/35, Conservatory 51/46/42/38/33, Clockwork 49/44/40/36/31, Unwritten 47/42/38/34/28; books 1 and 2 unchanged. Why: the old ones were met through elite pages (75 to 80% of hearts). Mix sessions: spawnMult at most 1.3x, harder own monsters (faster, healthier, up to 3 attacking), per-wing eliteShare; both until 19:00.
 - Authors' seam d7d91a1 on `claude/authors-rules-1`.
 - **OWNER DECISION 15:31: "I think just make 2.2 the new 2.0 I will wait for that rather than ship a mid product."** So 2.0 = everything in docs/plans/to-8.5.md up to and including 2.2. No ship question before that and before two fresh critics have scored it (goal 8.5). **One branch again: `claude/books-200`;** next-210 is no longer used. The sessions for authors and menus merge books-200 into their branches.
