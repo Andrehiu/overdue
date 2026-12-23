@@ -59,7 +59,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/bosses.js` | 133 | Bosses: creation and AI. Moved out of main.js unchanged. A new boss is one addBoss() call (src/monsters.js) from its own file |
 | `src/btnfade.js` | 8 | DASH and SHHH! fade while something dangerous is under them (game.css `.under`), so it can be seen. Pure. |
 | `src/build-strip.js` | 109 | The "Your build" chips, their details popover and the pause screen's combos in reach. |
-| `src/card-loops.js` | 90 | The small slow loop on a perk card that changes the look: the new book at level 1, its hit at level 2, the librarian in costume at |
+| `src/card-loops.js` | 92 | The small slow loop on a perk card that changes the look: the new book at level 1, its hit at level 2, the librarian in costume at |
 | `src/catalogue.js` | 140 | Built-in book catalogue: the titles you throw and the authors bosses are named after. |
 | `src/centrepiece.js` | 25 | Which centrepiece lies in the middle of a story room (src/art/centrepieces.js draws it). Pure (no DOM), unit-tested. |
 | `src/chapters.js` | 18 | What a book's chapters (wings) are made of, by book id. Pure data (no imports), read through chapterFor(wing) in story.js. |
@@ -93,8 +93,8 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/kits.js` | 88 | The Book Bag (v1.18.0): permanent kits bought with fines, packed before a run. Pure module (no DOM), unit-tested. |
 | `src/librarian-live.js` | 328 | The playable librarians in the game: who works tonight, their rules each step, what their events do and how they are drawn. |
 | `src/librarians.js` | 400 | The playable librarians: courier (today's, unchanged), the Cat, the Janitor, the Archivist and the Deputy. Pure rules (no DOM), unit-tested in |
-| `src/look-moments.js` | 42 | When the slow look moments may play (pure rules, no drawing). Neither moment changes a simulation step: the real-time loop in main.js |
-| `src/looks-live.js` | 187 | The build looks in play: which look leads, and where its hits, stains, paths and tears are. Drawing state only: nothing here |
+| `src/look-moments.js` | 43 | When the slow look moments may play (pure rules, no drawing). Neither moment changes a simulation step: the real-time loop in main.js |
+| `src/looks-live.js` | 211 | The build looks in play: which look leads, and where its hits, stains, paths and tears are. Drawing state only: nothing here |
 | `src/main.js` | 1937 | OVERDUE! — Night Shift at the Meme Library |
 | `src/mechanic-duel.js` | 461 | Book 4, The Western as a mechanic (src/mechanics.js): the four monsters here, the quick-draw duel below them. |
 | `src/mechanic-gears.js` | 244 | Book 6, The Clockwork Archive as a mechanic (src/mechanics.js): the gears in the floor here, the four monsters below them. |
@@ -145,13 +145,17 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/art/clockwork.js` | 718 | The Clockwork Archive (book 6) art: The Grandfather, Tick, Card Shark, Qwerty Crab, Cuckoo, the turning gears, theme, cover, spine, chapters. |
 | `src/art/conservatory.js` | 844 | The Overgrown Conservatory (book 5) art: The Perennial, Snapdragon, Pollen Puff, Hedge Hog, Mantiscript, the vines, theme, cover, spine, chapters. |
 | `src/art/horror.js` | 735 | The Horror (book 3) art: The Quiet One, Squeaker, Long Arm, Whisperer, Mort Script, footprints, lamp flicker, theme, cover, spine, chapters. |
-| `src/art/librarians-2.js` | 406 | The next two librarians (art-librarians-2): the Archivist (with traps) and the Deputy (with the small duel), and their rescue poses. |
-| `src/art/librarians.js` | 525 | Two new librarians (art-librarians-1): the Cat and the Janitor, their rescue poses, and the "Who works tonight?" screen. |
-| `src/art/looks-2-builds.js` | 445 | The nine builds of art-looks-2: only what each one looks like. When and where to call them: src/art/looks-2.js. Drawing only, like looks.js. |
+| `src/art/librarians-2.js` | 407 | The next two librarians (art-librarians-2): the Archivist (with traps) and the Deputy (with the small duel), and their rescue poses. |
+| `src/art/librarians.js` | 526 | Two new librarians (art-librarians-1): the Cat and the Janitor, their rescue poses, and the "Who works tonight?" screen. |
+| `src/art/looks-2-builds.js` | 446 | The nine builds of art-looks-2: only what each one looks like. When and where to call them: src/art/looks-2.js. Drawing only, like looks.js. |
 | `src/art/looks-2.js` | 172 | Build looks 2 (art-looks-2): the other nine perks. Same rules and same calls as src/art/looks.js, which passes these builds on, so the game only imports looks.js. |
+| `src/art/looks-base.js` | 41 | What the first three build looks (looks.js) and the combo looks (looks-combo.js) share: their colours, small shapes and floor marks. |
 | `src/art/looks-boxes.js` | 38 | Effect sprites are mostly empty, and without a GPU every empty pixel copied still costs. So each sprite is scanned once for the |
+| `src/art/looks-combo-art.js` | 268 | The ten Collected Works: what each combo's thrown book and hit look like, drawn from BOTH its perks. When and where to call them: looks-combo.js. |
+| `src/art/looks-combo.js` | 124 | Two perks on one book. Combos ("Collected Works") are looks of their own; two strong perks without a combo card give the lead's book one accent of the second. |
+| `src/art/looks-rules.js` | 42 | Which look a build wears (pure rules, no drawing). A combo ("Collected Work") has a look of its own, made of its two perks' looks. |
 | `src/art/looks-turned.js` | 33 | Thrown books fly straight, and 100 can be in the air. Turning and shrinking a sprite for each one every frame costs several |
-| `src/art/looks.js` | 335 | Build looks (art-looks-1): what an Ink, Zap or Crit build looks like. Drawing only: no state, no timers, no particles, no Math.random. |
+| `src/art/looks.js` | 340 | Build looks (art-looks-1): what an Ink, Zap or Crit build looks like. Drawing only: no state, no timers, no particles, no Math.random. |
 | `src/art/night-editor.js` | 338 | The Night Editor (art for v2.0.0): the boss of The Night Shift, a huge owl editor who sleeps at the desk. Drawing only, no game rules. |
 | `src/art/shelf.js` | 639 | The bookshelf (art for v2.0.0): the story menu, the open book, torn pages and the "Overdue 2.0" notice. Drawing and layout only, no game rules. |
 | `src/art/sunken.js` | 769 | The Sunken Stacks (book 2) art: Old Inkmaw, the tide and its gauge, and the coin, eel and boat in the toon look. |
@@ -164,6 +168,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/art-librarians-2.test.js` | 104 | The Archivist and the Deputy (src/art/librarians-2.js): every draw function in every state on a stub canvas, the player's colours only, floor contrast, reach, cost. |
 | `test/art-librarians.test.js` | 112 | The Cat and the Janitor (src/art/librarians.js): every draw function in every state on a stub canvas, the player's colours only, floor contrast, cost, and the choice screen. |
 | `test/art-looks-2.test.js` | 105 | Build looks 2 (src/art/looks-2.js, called through looks.js): the other nine perks on a stub canvas, for every level and librarian (no DOM). |
+| `test/art-looks-combo.test.js` | 92 | Combo looks (src/art/looks-combo.js, called through looks.js): who leads, the second perk's accent, and every draw function on a stub canvas. |
 | `test/art-looks.test.js` | 109 | Build looks (src/art/looks.js): which build leads, and every draw function at every level on a stub canvas (no DOM). |
 | `test/art-sunken.test.js` | 116 | The Sunken Stacks art (src/art/sunken.js): every draw function runs for every state on a stub canvas, colours keep to their side, and the per-frame cost stays small. |
 | `test/art-unwritten.test.js` | 162 | The Unwritten art (src/art/unwritten.js): every draw function runs for every state on a stub canvas, the floor repaints only what changed, colours keep to their side, and the per-frame cost stays small. |
@@ -216,7 +221,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/ink.test.js` | 240 | The drawn floor (book 7): every state change, the floor under the player, never sealing, and the cost of a step. |
 | `test/inkmaw.test.js` | 117 | Old Inkmaw's rules (src/inkmaw.js). |
 | `test/librarians.test.js` | 553 | The playable librarians (src/librarians.js, src/small-duel.js): pure rules, no DOM. `LIB_BALANCE=1 node --test test/librarians.test.js` |
-| `test/look-moments.test.js` | 39 |  |
+| `test/look-moments.test.js` | 40 |  |
 | `test/merge-markers.test.js` | 15 | A leftover "=======" line sat in game.css from 1.26.3 to 1.35.0 and silently dropped the rule after it. |
 | `test/mort-dodge.test.js` | 61 | Mort Script can always be dodged on foot: every attack, phone and iPad, in his room's shapes. The player reacts 0.4 s after the warning and only |
 | `test/mort.test.js` | 69 | Mort Script's rules: books can't hurt him, noise beside him brings The Quiet One, and he never flees for ever. |
@@ -377,7 +382,7 @@ freeFresh:6 · renderBuild:12 · pop:44 · closeBuildPop:45 · openBuildPop:49 �
 
 ## src/card-loops.js
 
-FIT:14 · at:17 · s:18 · cardCost:19 · startCardLoops:22 · tick:27 · place:46 · drawLoop:63 · librarian:78
+FIT:14 · at:19 · s:20 · cardCost:21 · startCardLoops:24 · tick:29 · place:48 · drawLoop:65 · librarian:80
 
 ## src/catalogue.js
 
@@ -513,11 +518,11 @@ TUNE:13 · LIBRARIANS:43 · librarianById:50 · tonight:53 · applyLibrarian:58 
 
 ## src/look-moments.js
 
-newMoments:8 · reached:10 · roomStart:12 · skip:17 · killed:19 · cleared:21 · rate:28 · cardLook:35
+newMoments:9 · reached:11 · roomStart:13 · skip:18 · killed:20 · cleared:22 · rate:29 · cardLook:36
 
 ## src/looks-live.js
 
-lead:16 · s:17 · pool:20 · flights:24 · clearLooks:28 · syncLook:31 · is:41 · addHit:42 · lookThrown:51 · lookBookHit:55 · lookOrbitHit:66 · lookPounce:70 · lookZap:71 · lookPop:72 · lookWall:73 · lookPierce:74 · lookBounce:81 · lookWrap:82 · lookEnded:83 · endPath:84 · refill:87 · age:93 · first:94 · drawLooksFloor:97 · drawLooksTop:115 · eachHit:125 · ownBolts:130 · eachBolt:131 · drawLookThrown:137 · drawLookOrbiter:144 · drawSplitEnemy:150 · lookRoomStart:157 · lookKilled:158 · lookCleared:160 · lookRate:165 · lookSkip:166 · lookHolding:168 · showpiece:172 · drawLooksUnderfoot:180 · fitted:182 · drawLooksUnder:183 · drawLooksOver:184 · looksShake:186
+lead:16 · s:17 · pool:20 · flights:25 · clearLooks:29 · syncLook:32 · is:43 · combo:44 · addHit:46 · lookThrown:59 · lookBookHit:63 · fullHit:75 · lookOrbitHit:84 · lookPounce:88 · lookZap:89 · lookPop:90 · lookWall:91 · lookPierce:92 · lookBounce:99 · lookWrap:100 · lookEnded:101 · endPath:102 · refill:105 · age:111 · first:112 · drawLooksFloor:115 · drawLooksTop:133 · eachHit:143 · ownBolts:148 · eachBolt:149 · drawLookThrown:157 · drawLookOrbiter:168 · drawSplitEnemy:174 · lookRoomStart:181 · lookKilled:182 · lookCleared:184 · lookRate:189 · lookSkip:190 · lookHolding:192 · showpiece:196 · drawLooksUnderfoot:204 · fitted:206 · drawLooksUnder:207 · drawLooksOver:208 · looksShake:210
 
 ## src/main.js
 
@@ -753,23 +758,39 @@ line:8 · ell:9 · ring:10 · poly:11 · rect:12 · box:13 · write:14 · polar:
 
 ## src/art/librarians-2.js
 
-NEW_WHO:37 · BASE:38 · ACTS:39 · TRAP_STATES:40 · COL:43 · clamp01:51 · ease:52 · at:53 · turn:54 · part:55 · flat:56 · isNew:57 · actOf:58 · FACE:59 · upright:60 · liftOf:61 · puppet:64 · throwReach:76 · holds:77 · eyes:80 · inked:90 · speedLines:91 · hushLines:92 · blueBook:93 · handOf:97 · ARC:100 · archivistHead:130 · drawArchivist:135 · DEP:158 · deputyHead:185 · drawDeputy:189 · drawFlash:215 · drawerFront:218 · drawerBack:223 · ropes:224 · shade:231 · freeBurst:232 · tremble:233 · DRAW:234 · drawLibrarian:236 · drawLibrarianOver:247 · above:258 · drawLibrarianAbove:260 · librarianGhost:268 · FIT:274 · fitOut:278 · costumeFit:280 · ANCHORS:287 · spikes:294 · jaw:295 · jawTop:302 · plateDot:307 · crown:310 · crownAt:318 · drawTrap:319 · drawTrapTop:327 · spot:332 · trapSpot:334 · lettering:337 · target:339 · readyPlate:340 · drawDuelReady:342 · youSign:345 · corner:349 · headTop:350 · drawCalledOut:351 · blackHat:356 · dustLine:361 · ticks:362 · huh:363 · drawDuelist:364 · warmLibrarian:373 · portraitBook:383 · portraitArchivist:384 · portraitDeputy:394
+NEW_WHO:38 · BASE:39 · ACTS:40 · TRAP_STATES:41 · COL:44 · clamp01:52 · ease:53 · at:54 · turn:55 · part:56 · flat:57 · isNew:58 · actOf:59 · FACE:60 · upright:61 · liftOf:62 · puppet:65 · throwReach:77 · holds:78 · eyes:81 · inked:91 · speedLines:92 · hushLines:93 · blueBook:94 · handOf:98 · ARC:101 · archivistHead:131 · drawArchivist:136 · DEP:159 · deputyHead:186 · drawDeputy:190 · drawFlash:216 · drawerFront:219 · drawerBack:224 · ropes:225 · shade:232 · freeBurst:233 · tremble:234 · DRAW:235 · drawLibrarian:237 · drawLibrarianOver:248 · above:259 · drawLibrarianAbove:261 · librarianGhost:269 · FIT:275 · fitOut:279 · costumeFit:281 · ANCHORS:288 · spikes:295 · jaw:296 · jawTop:303 · plateDot:308 · crown:311 · crownAt:319 · drawTrap:320 · drawTrapTop:328 · spot:333 · trapSpot:335 · lettering:338 · target:340 · readyPlate:341 · drawDuelReady:343 · youSign:346 · corner:350 · headTop:351 · drawCalledOut:352 · blackHat:357 · dustLine:362 · ticks:363 · huh:364 · drawDuelist:365 · warmLibrarian:374 · portraitBook:384 · portraitArchivist:385 · portraitDeputy:395
 
 ## src/art/librarians.js
 
-WHO_IDS:48 · ACTS:49 · SWEEP:51 · COL:53 · clamp01:60 · ease:61 · at:62 · turn:63 · part:64 · flat:65 · bucketStep:67 · actOf:69 · FACE:70 · puppet:73 · rotOf:84 · liftOf:85 · face:88 · speedLines:100 · hushLines:101 · blueBook:102 · CAT:108 · CAT_EARS_BACK:142 · drawCat:143 · JAN:169 · mopAt:205 · sweepAngle:210 · hurlPath:212 · drawJanitor:218 · cage:254 · bookPile:259 · DRAW:263 · drawLibrarian:265 · tremble:271 · shade:272 · freeBurst:273 · drawLibrarianOver:276 · above:287 · drawLibrarianAbove:289 · librarianGhost:297 · FIT:303 · fitOut:309 · costumeFit:311 · hissTicks:319 · claws:321 · hissBurst:329 · hissAt:330 · drawHiss:342 · drawHissTop:343 · wet:348 · suds:352 · sudsAt:353 · sweepFade:354 · drawSweep:355 · drawSweepTop:360 · wad:363 · drawHurled:368 · pipStrip:369 · drawBucketPips:374 · helpSign:375 · drawHelpSign:379 · warmLibrarian:382 · eyesFront:391 · PORTRAIT:392 · WHO:422 · registerWho:428 · someone:429 · hidden:431 · drawWho:442 · box:449 · txt:450 · lines:454 · button:457 · badge:462 · layoutWho:468 · entry:477 · whoHits:479 · plate:483 · drawWhoScreen:487 · mountWho:514
+WHO_IDS:49 · ACTS:50 · SWEEP:52 · COL:54 · clamp01:61 · ease:62 · at:63 · turn:64 · part:65 · flat:66 · bucketStep:68 · actOf:70 · FACE:71 · puppet:74 · rotOf:85 · liftOf:86 · face:89 · speedLines:101 · hushLines:102 · blueBook:103 · CAT:109 · CAT_EARS_BACK:143 · drawCat:144 · JAN:170 · mopAt:206 · sweepAngle:211 · hurlPath:213 · drawJanitor:219 · cage:255 · bookPile:260 · DRAW:264 · drawLibrarian:266 · tremble:272 · shade:273 · freeBurst:274 · drawLibrarianOver:277 · above:288 · drawLibrarianAbove:290 · librarianGhost:298 · FIT:304 · fitOut:310 · costumeFit:312 · hissTicks:320 · claws:322 · hissBurst:330 · hissAt:331 · drawHiss:343 · drawHissTop:344 · wet:349 · suds:353 · sudsAt:354 · sweepFade:355 · drawSweep:356 · drawSweepTop:361 · wad:364 · drawHurled:369 · pipStrip:370 · drawBucketPips:375 · helpSign:376 · drawHelpSign:380 · warmLibrarian:383 · eyesFront:392 · PORTRAIT:393 · WHO:423 · registerWho:429 · someone:430 · hidden:432 · drawWho:443 · box:450 · txt:451 · lines:455 · button:458 · badge:463 · layoutWho:469 · entry:478 · whoHits:480 · plate:484 · drawWhoScreen:488 · mountWho:515
 
 ## src/art/looks-2-builds.js
 
-MID:17 · rnd:18 · blit:19 · clamp01:20 · line:21 · rect:22 · sheet:24 · poly:27 · outline:28 · wave:29 · LOOKS2:31
+MID:18 · rnd:19 · blit:20 · clamp01:21 · line:22 · rect:23 · sheet:25 · poly:28 · outline:29 · wave:30 · LOOKS2:32
 
 ## src/art/looks-2.js
 
 NONE:42 · countOf:45 · isLook2:49 · lookLife2:50 · lookFade:52 · bookSprite:55 · hitSprite:56 · glintSprite:57 · markSprite:58 · pathSprite:59 · partSprite:60 · stamp:63 · additive:68 · book2:71 · q:79 · hitAt:80 · hit2:89 · hitTop2:90 · mark2:91 · pathAt:97 · drawLookPath:107 · drawLookPathTop:108 · TEAR:111 · drawLookSplit:112 · o:124 · wear:140 · under2:144 · over2:145 · drawLookFloor:146 · footfall:148 · lookShake:150 · unlock2:153 · warm2:162
 
+## src/art/looks-base.js
+
+LOOK_COL:5 · rnd:12 · blobs:14 · spikes:16 · quill:22 · MARK:30
+
 ## src/art/looks-boxes.js
 
 boxesOf:3 · scan:7 · copySprite:29
+
+## src/art/looks-combo-art.js
+
+MID:14 · rect:17 · line:18 · on:20 · polar:21 · drop:22 · drips:24 · ribbon:25 · nib:29 · brass:30 · zig:32 · bolt:37 · mask:39 · nonsmall:48 · COMBOS:50 · ENDS:233 · ACCENTS:238 · PROPS:254
+
+## src/art/looks-combo.js
+
+NONE:19 · stepOf:20 · stamp:21 · blitBook:26 · comboBook:32 · bookC:33 · fits:40 · fitOf:41 · plusBook:49 · plusFrames:60 · bookPlus:61 · hitSprite:66 · glintSprite:68 · q:71 · hitAt:72 · lookLifeC:80 · hitC:81 · hitTopC:82 · markDraw:87 · markSprite:88 · markC:89 · propSprite:95 · drawProp:96 · unlockC:106 · warmC:116 · warmPlus:123
+
+## src/art/looks-rules.js
+
+COMBO_PARTS:4 · isCombo:8 · looksLike:10 · costumeOf:12 · effectLevel:14 · levelOf:17 · strongest:19 · leadOf:30 · secondOf:36 · comboCard:41
 
 ## src/art/looks-turned.js
 
@@ -777,7 +798,7 @@ setLookScale:8 · clearTurned:10 · turn:12 · drawTurned:23
 
 ## src/art/looks.js
 
-BUILDS:37 · LOOK_PERKS:40 · lookLife:42 · LOOK_COL:44 · SPRITES:53 · leadLook:57 · rnd:69 · frameAt:70 · blit:71 · stamp:73 · blobs:79 · spikes:81 · quill:87 · BOOK:95 · bookSprite:118 · drawLookBook:119 · HIT:128 · hitSprite:144 · GLINT:146 · GLINT_COL:151 · glintSprite:152 · hitAt:153 · drawLookHit:161 · additive:166 · drawLookHitTop:167 · BOLT_LEN:173 · boltSprite:174 · boltAt:182 · drawLookBolt:188 · drawLookBoltTop:189 · MARK:192 · markSprite:203 · drawLookMark:204 · dropSprite:211 · quillSprite:212 · sparkSprite:213 · arcSprite:219 · PART:224 · costume:254 · inPose:256 · quills:267 · drawLookCourierUnder:274 · drawLookCourierOver:290 · drawLookUnlock:312 · warmLooks:323
+BUILDS:47 · LOOK_PERKS:50 · lookLife:52 · SPRITES:57 · leadLook:61 · secondLook:63 · frameAt:66 · blit:67 · stamp:69 · BOOK:75 · bookSprite:98 · bookOf:100 · bookArea:102 · drawLookBook:107 · HIT:118 · hitSprite:134 · GLINT:136 · GLINT_COL:141 · glintSprite:142 · hitAt:143 · drawLookHit:151 · additive:157 · drawLookHitTop:158 · BOLT_LEN:165 · boltSprite:167 · boltAt:176 · drawLookBolt:182 · drawLookBoltTop:183 · markSprite:186 · drawLookMark:187 · dropSprite:195 · quillSprite:196 · sparkSprite:197 · arcSprite:203 · PART:208 · costume:238 · inPose:240 · quills:251 · drawLookCourierUnder:259 · drawLookCourierOver:265 · drawLookFloor:266 · costumeUnder:267 · costumeOver:283 · drawLookUnlock:305 · warmLooks:317 · warmOne:330
 
 ## src/art/night-editor.js
 
@@ -899,6 +920,17 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 - 85: reduced motion: no footstep shake, no floor dust, and the beat stands still
 - 93: a torn enemy is always drawn: twice while split, once otherwise, and the halves stay within 4 px
 - 99: hits stay short, paths stay small, costumes fit all three librarians
+
+## test/art-looks-combo.test.js
+
+- 24: every combo card has a look made of its own two perks
+- 30: leadLook: the combo taken last leads, over any single perk, at the level of its stronger parent
+- 42: secondLook: the next highest at level 2 or more, never with a combo
+- 49: every draw function runs for every combo and level, and leaves the canvas as it found it; nothing is built while drawing
+- 60: a combo is there in full from level 1: one image a book, its own hit, two different halves; the costume and prop wait for 3/3
+- 70: an accent: every pair draws one image a book, warmed ahead, and one prop at 3/3; without a second perk nothing changes
+- 81: cost: 100 combo or accented books copy at most 10% more pixels than the dearest single look
+- 89: no enemy hue typed into the drawing code, and no random numbers
 
 ## test/art-looks.test.js
 
