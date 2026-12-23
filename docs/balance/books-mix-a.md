@@ -24,3 +24,7 @@ All chapters are within 10 points. Elites stay above 50% of hearts in 8 of 10: a
 - story-meta fails on wing 33 (2 tests) until books 5 to 7 are raised.
 - Lost chapters 12, 14, 16 keep spawnMult 1.2, 1.4, 1.8: without it 4 ladder tests fail.
 - Not measured: speed check, room length, finale fight lengths.
+
+## Wings 17 and 18: at most 40 monsters alive (`roomCrowd`)
+Packed rooms jammed into a standstill around the player. The rest of the wave waits, none are dropped.
+Stuck check, all 9 rooms of each wing, seeds 1-10: 0 stuck. Clear rate at 48 games: wing 17 33% (target 35), wing 18 27% (target 28).

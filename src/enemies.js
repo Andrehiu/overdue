@@ -175,7 +175,8 @@ const WORM_PARTS = 7;   // a head and six segments
 export function updateSpawning(dt) {
   game.waveT += dt;
   // A room may cap its living ordinary monsters (Mort Script's, so he and The Quiet One stay readable): the rest wait, none are dropped.
-  const cap = (game.diff?.kind === 'boss' && wingDef()?.crowd) || Infinity;
+  // `roomCrowd` does the same for every room of a wing: packed rooms jam into a standstill.
+  const cap = wingDef()?.roomCrowd || (game.diff?.kind === 'boss' && wingDef()?.crowd) || Infinity;
   // a worm is a chain of WORM_PARTS; a waiting one holds until the whole chain fits
   const parts = (s) => (s.type === 'worm' ? WORM_PARTS : s.type === 'boss' ? 0 : 1);
   const crowd = () => enemies.filter((e) => e.type !== 'boss').length + telegraphs.reduce((a, t) => a + parts(t), 0);
