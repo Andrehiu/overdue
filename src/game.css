@@ -667,3 +667,9 @@ body.portrait .cards .card .look-loop { width: 100%; margin-left: 0; }
 }
 /* A tip during a duel, or one too long for one line: bottom middle, above a boss's bar, off the bell, the hand and the chapter name. */
 #toast.strip.duel, #toast.strip.tall, #toast.low.duel { top: auto; bottom: calc(var(--sa-b, 0px) + 44px); max-width: 44%; }
+/* A wider phone on its side has room: bigger cards, a goal line of 11 px or more, a readable "never offer again". */
+@media (min-width: 740px) and (max-height: 420px) {
+  body:not(.portrait) #upgrade .cards .card-wrap:not(:nth-child(4)):not(:has(~ .card-wrap:nth-child(4))) .card { width: 15.5em; }
+  body:not(.portrait) .cards .card .hint { font-size: max(11px, .88em); }
+  body:not(.portrait) .card-wrap .banish small { font-size: max(9px, .8em); }
+}
