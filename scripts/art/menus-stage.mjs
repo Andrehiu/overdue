@@ -6,9 +6,9 @@ import { extname, join, resolve } from 'node:path';
 
 export const ROOT = resolve(new URL('../..', import.meta.url).pathname);
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
-export const SIZES = { big: [844, 390], small: [667, 331], ipad: [1180, 820], turned: [390, 844] };   // turned = an iPhone held upright: the page turns itself
+export const SIZES = { big: [844, 390], small: [667, 331], mid: [750, 342], ipad: [1180, 820], turned: [390, 844] };   // turned = an iPhone held upright: the page turns itself
 /** Every menu, by the state it is shown in. */
-export const SCREENS = ['cleared', 'book', 'over', 'over14', 'endless', 'perks', 'perkslong', 'perks4', 'perks5', 'perks14', 'cursed', 'combo', 'heal', 'offer', 'doors', 'pause', 'pause14', 'settings', 'backup', 'shop', 'bag', 'codex', 'howto', 'fame', 'title', 'titlenew', 'shelf', 'openbook', 'nudge', 'bagcard', 'toast', 'chip'];
+export const SCREENS = ['cleared', 'book', 'over', 'over14', 'endless', 'endless14', 'perks', 'perkslong', 'perks4', 'perks5', 'perks14', 'cursed', 'combo', 'heal', 'offer', 'doors', 'pause', 'pause14', 'settings', 'backup', 'shop', 'bag', 'codex', 'howto', 'fame', 'title', 'titlenew', 'shelf', 'openbook', 'nudge', 'bagcard', 'toast', 'chip'];
 
 const seed = () => {
   if (sessionStorage.seeded) return; sessionStorage.seeded = 1;
@@ -29,7 +29,7 @@ const PLAY = (name) => {
   if (name === 'backup') { tap('#title [data-act=settings]'); tap('#btnBackup'); tap('#btnCopyBackup'); document.querySelector('#backupIn').value = document.querySelector('#backupOut').value; return tap('#btnRestoreBackup'); }
   if (name === 'bag') { O.setProgress({ ...O.progress, straps: 1, kits: { cart: true, badge: true }, bag: ['cart', 'badge'] }); tap('#title [data-act=shop]'); return tap('#shop [data-act=bag]'); }
   if (name === 'shelf' || name === 'openbook') { tap('#title [data-act=story]'); return name === 'openbook' && setTimeout(() => tap('#story .art-hit[data-id=b0]'), 200); }
-  O.startRun(name === 'endless' ? 'endless' : 'story', name === 'book' ? 10 : name === 'cleared' ? 7 : 2); O.freeze(true);
+  O.startRun(name.startsWith('endless') ? 'endless' : 'story', name === 'book' ? 10 : name === 'cleared' ? 7 : 2); O.freeze(true);
   const own = /14$/.test(name) ? MANY : ['perkslong', 'perks4', 'perks5'].includes(name) ? ['dewey', 'dewey', 'audiobook', 'audiobook', 'librarycat', 'librarycat'] : ['trilogy', 'trilogy', 'dewey', 'bookmark', 'static', 'librarycat'];
   for (const id of own) O.grant(id);
   const lost = /^over/.test(name);
@@ -41,10 +41,10 @@ const PLAY = (name) => {
   if (name === 'doors') { O.game.wave = 3; return O.showDoors(['rare', 'mystery']); }
   if (name.startsWith('pause')) { O.game.wave = 4; O.freeze(false); return; }
   O.freeze(false);
-  if (lost || name === 'endless') { if (name === 'endless') O.game.score = 18240; else O.startWave(5); O.stats.maxHp = 5; O.player.hp = 1; O.player.inv = 0; O.die(); O.game.lastHit = 'patron'; }
+  if (lost || name.startsWith('endless')) { if (name.startsWith('endless')) O.game.score = 18240; else O.startWave(5); O.stats.maxHp = 5; O.player.hp = 1; O.player.inv = 0; O.die(); O.game.lastHit = 'patron'; }
   else { O.startWave(7); O.god(); O.game.wingCleared = true; if (name === 'cleared') O.game.pageFound = 8; O.killAll(); }
 };
-const ID = { cleared: 'gameover', book: 'gameover', over: 'gameover', over14: 'gameover', endless: 'gameover', perks: 'upgrade', perkslong: 'upgrade', perks4: 'upgrade', perks5: 'upgrade', perks14: 'upgrade', cursed: 'upgrade', combo: 'upgrade', heal: 'upgrade', offer: 'upgrade', toast: 'upgrade', chip: 'upgrade', pause14: 'pause', fame: 'leaderboard', titlenew: 'title', shelf: 'story', openbook: 'story', bagcard: 'bagUnlock' };
+const ID = { cleared: 'gameover', book: 'gameover', over: 'gameover', over14: 'gameover', endless: 'gameover', endless14: 'gameover', perks: 'upgrade', perkslong: 'upgrade', perks4: 'upgrade', perks5: 'upgrade', perks14: 'upgrade', cursed: 'upgrade', combo: 'upgrade', heal: 'upgrade', offer: 'upgrade', toast: 'upgrade', chip: 'upgrade', pause14: 'pause', fame: 'leaderboard', titlenew: 'title', shelf: 'story', openbook: 'story', bagcard: 'bagUnlock' };
 /** `root`: the checkout to serve (another one gives the "before" pictures). */
 export async function open(root = ROOT) {
   const server = createServer(async (q, r) => { const p = decodeURIComponent(new URL(q.url, 'http://x').pathname); try { const f = join(root, p === '/' ? 'index.html' : p), body = await readFile(f); r.writeHead(200, { 'Content-Type': `${types[extname(f)] || 'application/octet-stream'}; charset=utf-8` }).end(body); } catch { r.writeHead(404).end(); } }).listen(0);
