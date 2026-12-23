@@ -1,4 +1,4 @@
-# Books status (updated 24 Dec 2026, 05:16 SGT)
+# Books status (updated 24 Dec 2026, 05:32 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 15, session_014kswNkh3ZM3C7uX4ZMpAjB (depth 2 of 8), branch `claude/affectionate-lovelace-3a52mz`. Took over from planning 14 (session_014kswNkPim7gw48MMmaDYwY, stopped).
@@ -10,7 +10,7 @@
 ## Running (limit 4; all stopped at 01:00 on the usage limit, restarted 02:40)
 | Session | Task | Branch | Until (SGT) |
 |---|---|---|---|
-| session_014kswNhE9i4Xd7ecyfX3ZbL | Night Shift chapters 3 and 4 too hard (42 and 46 against 70 and 60): cause, then ease; lost wing 16 | `claude/books-fixes` | 05:30 |
+| session_014kswNhE9i4Xd7ecyfX3ZbL | Lost wing 16 only (33% -> about 60-75%, still harder than 15) | `claude/books-fixes` | 05:45 |
 | session_014kswNjfncx6q9RftK3kow8 | Wing 31 only, one dial: 67% -> 44-54%. Hard stop: otherwise 2.0 ships with it as it is | patch file on `claude/books-mix-b` | 05:55 |
 
 **Merged 03:00:** mix A 7bd1fe9: fines banked per room and on hide/close (launch blocker closed), no cursed Mystery Shelf in chapter 1 until cleared, first duel harmless. The session is free.
@@ -21,6 +21,8 @@
 **Final balance round (3543b24, 48 games each):** claude/books-fixes 538e23d, docs/balance/2.0-final.md. With the current targets (Horror 55/50/46/42/37, Western 53/48/44/40/35) 30 of 35 are within 10; off: wing 4 (-28), 7 (-14), 29 (+14, accepted before), 34 (+16), 35 (+12). Noise is about 14.
 
 **05:15, wing 31 is NOT a blocker:** the bot stood still behind shelves; 0 of 500 seeds per room shape has a Snapdragon that can't be reached and hit (new test). Bot fixed in books-200. Real rates with the fixed bot, 48 games: wing 30 56, 31 67, 33 48 (targets 46, 42, 33).
+
+**05:30, Night Shift 3-4 merged (359bdd1):** cause = bigger crowds since the burst cap (-21/-15 points) and the new chapter bosses (-9). spawnMult wing 2 1.5->1.3, 4 1.45->1.17, 7 1.3->1.1. 120 games: 84 / 68 / 53 (targets 80 / 70 / 60).
 
 ## Next
 1. Two answers above, then a quick re-check of the chapters they change.
