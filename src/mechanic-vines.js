@@ -2,8 +2,8 @@
 // Rules: src/vines.js and src/conservatory-enemies.js. Art: src/art/conservatory.js, joined only through src/fit/conservatory.js.
 import { W, H, CELL, COLS, ROWS, isSolidPx } from './arena.js';
 import { PLANTS, stepSnapdragon, stepPuff, stepHog, stepMantis, popPuff, addCloud, stepClouds, newSneeze, scatterAngle,
-  newSnapdragon, newPuff, newHog, newMantis, placeSnapdragon, placeMantis } from './conservatory-enemies.js';
-import { newVines, step as vineStep, cut, forget, crush, blockedRects, blockedShare } from './vines.js';
+  newSnapdragon, newPuff, newHog, newMantis, placeSnapdragon, placeMantis, seedPages, newSeedRing, stepSeedRings } from './conservatory-enemies.js';
+import { newVines, step as vineStep, cut, forget, crush, blockedRects, blockedShare, shut } from './vines.js';
 import { vineView, fitVines, vineCut, fitSnap, fitPuff, fitCloud, fitBurst, fitSneeze, fitHog, fitMantis } from './fit/conservatory.js';
 import { figure, override } from './fit/common.js';
 import * as ART from './art/conservatory.js';
@@ -16,6 +16,7 @@ import { resetFlow, seek, collideWorld } from './nav.js';
 import { toast } from './screens.js';
 import { floatText, burst } from './effects.js';
 import { sim } from './sim.js';
+import { shootHazard, setHazPat } from './hazards.js';
 import { hurtable, rootKilled } from './boss-perennial.js';
 
 export const VINE_TIP = 'Your books cut the vines. Loud makes them grow.';
@@ -68,7 +69,8 @@ function stepPlant(e, dt, m) {
   for (const v of events) {
     if (v.type === 'hit') sim.hurtPlayer(w.x, w.y, v.by, !!e.elite);
     else if (v.type === 'warn') sound.play('spawn');
-    else if (v.type === 'pop') { popCloud(v); e.dead = true; }
+    else if (v.type === 'pages') throwPages(v);
+    else if (v.type === 'pop') { popCloud(v); throwPages(seedPages(v.x, v.y, R.rng.float(0, 6.283))); e.dead = true; }   // it swelled already
     else if (v.type === 'crush') handle(crush(R.v, v.x, v.y, v.r), w.angle);
     else if (v.type === 'knock') { const o = enemies[v.id]; if (o) { o.vx += v.dx * v.force; o.vy += v.dy * v.force; } }
   }
@@ -88,6 +90,12 @@ for (const type of Object.keys(KIND)) {
     draw(ctx, e) { if (e.w) K.draw(ctx, pose(e), artEnv()); },
     tell(ctx, e) { if (e.w) K.tell(ctx, pose(e), artEnv()); },
   });
+}
+
+/** A monster's pages, at the rules' own speed. */
+function throwPages(v) {
+  setHazPat(`page:${v.by}`); sound.play('shoot');
+  for (const p of v.list) shootHazard(p.x, p.y, Math.atan2(p.vy, p.vx), Math.hypot(p.vx, p.vy) / (game.diff?.hazardSpeed || 1));
 }
 
 function popCloud(pop) {
@@ -134,9 +142,25 @@ function handle(events, a = 0) {
   let paths = false;
   for (const e of events) {
     if (e.type === 'paths') paths = true;
+    else if (e.type === 'snareWarn') sound.play('spawn');
+    else if (e.type === 'snare') snared(e);
     else if (e.type === 'cut') { vineCut(R.view, e, a); if (R.cutT <= 0) { sound.play('hit', 0.5); R.cutT = 0.12; } R.cuts++; }
   }
   if (paths) rebuild();
+}
+
+/** A snare closed. If it caught you: one heart and a shove out of the cell (a dash slips through). Then the cell closes like any vine. */
+function snared(e) {
+  if (e.caught && player.dashT <= 0) { sim.hurtPlayer(e.x, e.y, 'vine'); pushOut(e); }
+  handle(shut(R.v, e.i, vineEnv(), e.max));
+}
+/** Put the player just outside the cell, by the shortest way that isn't a shelf or a closed vine. */
+function pushOut(c) {
+  const d = CELL / 2 + player.r + 1;
+  const ways = [[c.x - d, player.y], [c.x + d, player.y], [player.x, c.y - d], [player.x, c.y + d]]
+    .filter(([x, y]) => x > player.r && y > player.r && x < W - player.r && y < H - player.r && !R.v.blocked[((y / CELL) | 0) * COLS + ((x / CELL) | 0)])
+    .sort((a, b) => Math.hypot(a[0] - player.x, a[1] - player.y) - Math.hypot(b[0] - player.x, b[1] - player.y));
+  if (ways[0]) [player.x, player.y] = ways[0];
 }
 
 function vineEnv() {
@@ -180,6 +204,7 @@ function stepVines(dt) {
   R.noises.length = 0;
   fitVines(R.v, R.view, dt, isNoisy() ? game.noise.n : 0, isNoisy());
   stepPlants(dt);
+  for (const v of stepSeedRings(R.seeds, dt)) throwPages(v);
   R.tipT -= dt;
   if (R.tipT <= 0 && !tipSeen('vines-tip')) { markTip('vines-tip'); toast(VINE_TIP, 4200, true); }
 }
@@ -195,7 +220,7 @@ function newRoom() {
   const v = newVines(roomSeed('vines'), room, opts);
   return { v, view: vineView(v), art: ART.makeVines({ w: W, h: H, cell: CELL, cols: COLS, rows: ROWS, solid: arena.solid }),
     keep: [], noises: [], last: new Map(), dashing: false, cutT: 0, cuts: 0, tipT: 1.2,
-    seq: 1, clouds: [], sneeze: newSneeze(), sneezeFig: {}, corpses: [], rng: new Rng(roomSeed('sneeze')) };
+    seq: 1, seeds: [], clouds: [], sneeze: newSneeze(), sneezeFig: {}, corpses: [], rng: new Rng(roomSeed('sneeze')) };
 }
 
 function drawFloor(ctx) {
@@ -209,6 +234,19 @@ function drawLit(ctx) {
   if (!R) return;
   for (const c of R.clouds) ART.drawPollenTell(ctx, c.fig, artEnv());
   ART.drawVinesTell(ctx, R.art, R.view, artEnv());
+  drawWarnings(ctx);
+}
+/** The two warnings with no art of their own: the cell a snare will close, and a beaten puff swelling before its seeds. */
+function drawWarnings(ctx) {
+  const s = R.v.snare;
+  ctx.save();
+  ctx.strokeStyle = '#ff4d5e'; ctx.fillStyle = 'rgba(255, 77, 94, 0.35)'; ctx.lineWidth = 3;
+  if (s) {
+    const h = CELL / 2, in_ = h * s.k;
+    ctx.strokeRect(s.x - h, s.y - h, CELL, CELL); ctx.fillRect(s.x - in_, s.y - in_, in_ * 2, in_ * 2);
+  }
+  for (const r of R.seeds) { ctx.beginPath(); ctx.arc(r.x, r.y, 10 + 14 * (r.t / r.dur), 0, 6.283); ctx.fill(); ctx.stroke(); }
+  ctx.restore();
 }
 function drawAbove(ctx) { if (R && R.sneeze.left > 0) ART.drawSneeze(ctx, fitSneeze(R.sneeze, player, player.aim, R.sneezeFig), artEnv()); }
 
@@ -232,7 +270,7 @@ addMechanic('vines', {
     if (stats.popRadius && !(isStatusSource(src) && src !== 'pop')) handle(crush(R.v, e.x, e.y, stats.popRadius));
     if (e.type === 'root') rootKilled(e);
     else if (e.type === 'boss') { if (e.remains) R.corpses.push(e.remains(e)); }
-    else if (e.type === 'puff' && e.w) for (const v of popPuff(e.w)) { if (v.type === 'pop') popCloud(v); }   // beaten, it still bursts
+    else if (e.type === 'puff' && e.w) for (const v of popPuff(e.w)) { if (v.type === 'pop') { popCloud(v); R.seeds.push(newSeedRing(v.x, v.y, R.rng.float(0, 6.283))); } }   // beaten, it still bursts
     else if (KIND[e.type] && e.w) {
       const K = KIND[e.type], fig = K.fit(e.w, figure(e.fig.seed), player);
       fig.x = e.x; fig.y = e.y; fig.flash = false;

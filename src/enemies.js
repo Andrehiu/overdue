@@ -142,7 +142,7 @@ for (const [type, def] of Object.entries(DEF)) addMonster(type, { def, step: STE
 const hpScaleNow = () => (game.diff ? game.diff.hpMult : 1 + Math.max(0, game.wave - 1) * 0.08);
 export function makeEnemy(type, x, y, extra = {}) {
   const d = MONSTERS[type].def;
-  const hpScale = hpScaleNow();
+  const hpScale = hpScaleNow() * ((game.diff && type !== 'boss' && wingDef()?.hpBoost) || 1);   // a chapter's own health dial
   // Story: even 1-HP enemies toughen up in later wings (only the wing part of the curve).
   const oneHp = game.diff ? Math.max(1, Math.floor(1 + 0.22 * paceTier(game.wingN))) : 1;
   const hp = Math.max(1, Math.round(d.hp > 1 ? d.hp * hpScale : oneHp));

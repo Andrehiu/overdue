@@ -94,7 +94,7 @@ function trapper(o, p, nearestD, mv) {
 }
 
 /** One decision: steer, and maybe dash / SHHH. Returns the chosen direction (for the anti-jitter bias). */
-function think(o, prev, human, book = null) {
+export function think(o, prev, human, book = null) {
   const p = o.player, threats = [];
   for (const e of o.enemies) if (!e.dead && !(e.cr < 0)) threats.push({ x: e.x, y: e.y, vx: 0, vy: 0, r: e.r, w: WEIGHT[e.type] || 1 });
   for (const h of o.hazards) threats.push({ x: h.x, y: h.y, vx: h.vx, vy: h.vy, r: h.r, w: 1.6 });
