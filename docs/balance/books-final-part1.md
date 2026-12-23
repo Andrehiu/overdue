@@ -14,3 +14,15 @@
 | | bot | 57 | 43 | 16 | 31 | 23 |
 | The Western (24-28) | target | 42 | 37 | 32 | 27 | 23 |
 | | bot | 38 | 29 | 22 | 36 | 23 |
+
+## Why Night Shift chapter 5 reads 23% here and 40% in stage 4B (same game)
+| Wing 10, books-200, 120 games, 19.7 to 19.8 Renovation levels | Clear |
+|---|---|
+| This script, seed 100 (the baseline above) | 23% |
+| This script, seed 1000 | 36% |
+| This script, seed 2000 | 31% |
+| Stage 4B's scripts (925bcbb) on today's game | 41% |
+
+The game did not change (the old scripts still say 41%), and the upgrades are the same. About 7 points is an unlucky seed. The other 11 or so come from the
+old harness (one page reused for many games, real clock, not repeatable). Use this script's **30%** (360 games). One run of 120 is about ±9 points, so a chapter near
+a decision needs a second seed.
