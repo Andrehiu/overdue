@@ -41,7 +41,8 @@ function renderPauseWhere() {
 function renderStoryButtons() {
   const played = hasPlayed(hooks.playerSaves()), c = contInfo(progress);
   $('#btnContinue').hidden = !played;
-  $('#btnContinue .cap').textContent = c.chapter ? `${c.book} · chapter ${c.chapter}` : `Lost chapter: ${c.name}`;
+  $('#btnContinue').firstChild.textContent = c.again ? '▶ Play again' : '▶ Continue';
+  $('#btnContinue .cap').textContent = c.again || (c.chapter ? `${c.book} · chapter ${c.chapter}` : `Lost chapter: ${c.name}`);
   $('#btnStory').classList.toggle('primary', !played);
   $('#btnStory').firstChild.textContent = played ? '📚 Bookshelf' : '▶ Story';
 }
@@ -441,7 +442,7 @@ export function initScreens() {
     else if (act === 'again') hooks.startRun(game.mode, game.wingN);
     else if (act === 'guideskip') { if (game.guide && game.state === 'playing') hooks.endGuide(true); }
     else if (act === 'story') openStory();
-    else if (act === 'continue') hooks.startRun('story', contInfo(progress).wing);
+    else if (act === 'continue') { const c = contInfo(progress); if (c.again) openStory({ book: 'nightshift', animate: true }); else hooks.startRun('story', c.wing); }
     else if (act === 'nextwing') {
       if (!nextWing) return;
       if (opensNextBook(nextWing)) { game.state = 'title'; hooks.clearWorld(); setPlayer(makePlayer()); openStory({ book: bookOf(nextWing).id, wing: nextWing, animate: true }); }

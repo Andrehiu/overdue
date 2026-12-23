@@ -81,3 +81,12 @@ test('shelf: all seven books finished says so; lost chapters only, or half way, 
     assert.equal(m.cont.again, undefined);
   }
 });
+
+test('title and shelf: with every chapter done, Continue becomes "play again" the first book, never a chapter', () => {
+  const main = BOOKS.flatMap((b) => b.main), lost = BOOKS.flatMap((b) => b.lost);
+  const done = P({ cleared: [...main, ...lost], unlocked: 43 });
+  assert.equal(M.contInfo(done).again, 'The Night Shift');
+  assert.equal(M.shelfModel(done).cont.again, 'The Night Shift');
+  for (const [what, p] of [['new player', P({})], ['mid-way', P({ cleared: [1, 2], unlocked: 3 })], ['every main chapter, lost ones left', P({ cleared: main, unlocked: 43 })],
+    ['only the lost chapters', P({ cleared: lost, books: { opened: 1, pages: lost } })]]) assert.equal(M.contInfo(p).again, undefined, what);
+});

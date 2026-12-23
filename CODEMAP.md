@@ -42,7 +42,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/book-clockwork.js` | 34 | Book 6, The Clockwork Archive (wings 34-38): its chapters as data, added through NEW_BOOKS in story.js. Pure (no DOM). |
 | `src/book-conservatory.js` | 38 | Book 5, The Overgrown Conservatory (wings 29-33): its chapters as data, added through NEW_BOOKS in story.js. Pure (no DOM). |
 | `src/book-horror.js` | 32 | Book 3, The Horror (wings 19-23): its chapters as data, added through NEW_BOOKS in story.js. Pure (no DOM). |
-| `src/book-menu.js` | 88 | What the story menus show, worked out from a save: the shelf, the open book, "next chapter" and the book / chapter / room labels. |
+| `src/book-menu.js` | 90 | What the story menus show, worked out from a save: the shelf, the open book, "next chapter" and the book / chapter / room labels. |
 | `src/book-progress.js` | 88 | What a save has open under the books (pure, no DOM, unit-tested). It adds ONE optional field, `books`, inside |
 | `src/book-unwritten.js` | 36 | Book 7, The Unwritten (wings 39-43): its chapters as data, added through NEW_BOOKS in story.js. Pure (no DOM). |
 | `src/book-western.js` | 36 | Book 4, The Western (wings 24-28): its chapters as data, added through NEW_BOOKS in story.js. Pure (no DOM). |
@@ -116,7 +116,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/render.js` | 1095 | Rendering: the background, lighting, every draw* function, the HUD and touch controls. Reads state.js; changes nothing in the game. |
 | `src/room-events.js` | 106 | Room events (v1.29.0): Late return (a thief runs off with a book) and Book drop (grab golden books). Rules in src/events.js. |
 | `src/runlog.js` | 108 | Run log (v1.14.0): one compact record per finished run, kept on this phone, plus the "Share stats" code. |
-| `src/screens.js` | 489 | DOM screens: menus, settings, Renovations shop, story menus, backup codes, leaderboard, game over. |
+| `src/screens.js` | 490 | DOM screens: menus, settings, Renovations shop, story menus, backup codes, leaderboard, game over. |
 | `src/sim.js` | 4 | What main.js lends to the simulation code moved out of it (enemies.js, bosses.js and the rest), so those files never import main.js. |
 | `src/small-duel.js` | 81 | The Deputy's small duel: one enemy, no bell, no bluff. Pure module (no DOM), unit-tested in test/librarians.test.js. |
 | `src/state.js` | 147 | Shared game state: the world (game, player, arena, entity lists), the canvas handles and the saved-data stores. |
@@ -167,7 +167,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/banner.test.js` | 18 |  |
 | `test/book-art.test.js` | 19 | All seven books have a cover and chapter pictures (src/book-art.js), drawn on a stub canvas. |
 | `test/book-bag.test.js` | 192 | Book Bag (v1.18.0): kit rules, save migration, weights, doors. Pure rules, no DOM. |
-| `test/book-menu.test.js` | 84 | What the story menus show (src/book-menu.js): shelf states, the open book, hints, "next chapter" and labels. Pure, no DOM. |
+| `test/book-menu.test.js` | 93 | What the story menus show (src/book-menu.js): shelf states, the open book, hints, "next chapter" and labels. Pure, no DOM. |
 | `test/book-progress.test.js` | 133 | What old and new saves have open under the books (src/book-progress.js). Saves in test/fixtures/saves are made up. |
 | `test/books.test.js` | 34 | The seven books' lists and helpers (src/books.js). Pure data, no DOM. |
 | `test/bot-books.test.js` | 15 | The balance bot's per-book play (scripts/bot-books.mjs): the walk around shelves. |
@@ -296,7 +296,7 @@ wing:13 · HORROR:15
 
 ## src/book-menu.js
 
-cleared:9 · playable:11 · chapterLabel:14 · placeName:16 · contInfo:19 · spineState:24 · shelfModel:29 · lockedWhy:40 · selFor:47 · wingOfSel:53 · bookModel:55 · nextUp:73 · lostNews:82
+cleared:9 · playable:11 · chapterLabel:14 · placeName:16 · contInfo:20 · spineState:26 · shelfModel:31 · lockedWhy:42 · selFor:49 · wingOfSel:55 · bookModel:57 · nextUp:75 · lostNews:84
 
 ## src/book-progress.js
 
@@ -606,7 +606,7 @@ DEALT_SOURCES:11 · newCounters:16 · addDealt:29 · addTaken:31 · bookEnded:33
 
 ## src/screens.js
 
-SCREENS:18 · showScreen:20 · renderPauseWhere:34 · renderStoryButtons:41 · pinnedObservers:50 · fitPinnedRow:51 · renderMenus:83 · stampNewPlayer:99 · renderFineBadges:106 · renderShop:111 · kitRow:146 · renderBag:164 · renderBagRow:182 · maybeBagUnlock:209 · logRun:218 · bankRun:230 · inRun:239 · backupMsg:243 · readAllKeys:246 · setSetting:251 · toast:261 · lockLandscape:271 · toggleFullscreen:274 · loadLeaderboard:284 · isStandalone:307 · maybeNudge:308 · closeNudge:314 · opensNextBook:318 · unlockedName:319 · openStory:321 · showGameOver:322 · initScreens:374
+SCREENS:18 · showScreen:20 · renderPauseWhere:34 · renderStoryButtons:41 · pinnedObservers:51 · fitPinnedRow:52 · renderMenus:84 · stampNewPlayer:100 · renderFineBadges:107 · renderShop:112 · kitRow:147 · renderBag:165 · renderBagRow:183 · maybeBagUnlock:210 · logRun:219 · bankRun:231 · inRun:240 · backupMsg:244 · readAllKeys:247 · setSetting:252 · toast:262 · lockLandscape:272 · toggleFullscreen:275 · loadLeaderboard:285 · isStandalone:308 · maybeNudge:309 · closeNudge:315 · opensNextBook:319 · unlockedName:320 · openStory:322 · showGameOver:323 · initScreens:375
 
 ## src/sim.js
 
@@ -996,6 +996,7 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 - 53: labels, Continue and the lost-chapter news
 - 60: the open book names the selected chapter\
 - 67: shelf: all seven books finished says so; lost chapters only, or half way, still continue
+- 85: title and shelf: with every chapter done, Continue becomes "play again" the first book, never a chapter
 
 ## test/book-progress.test.js
 
