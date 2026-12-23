@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T09:24:21Z",
+ "updated": "2026-12-23T09:37:01Z",
  "headline": "2.0 is now one bigger release: new chapter bosses, one look for every menu and a room of its own for every book go in before it ships. Nothing new is live for players.",
  "stages": [
   {
@@ -177,15 +177,15 @@
    "id": "w30",
    "order": 1,
    "task": "Each book's own monsters, smaller bursts: books 1 to 4",
-   "latest": "First version pushed, still tuning",
-   "note": "Has until 20:00"
+   "latest": "Finding out why own monsters hardly hurt",
+   "note": "Has until 20:30"
   },
   {
    "id": "w31",
    "order": 2,
    "task": "Each book's own monsters, smaller bursts: books 5 to 7",
-   "latest": "Own monsters matter much more now; win rates still off target",
-   "note": "Has until 20:00"
+   "latest": "Finding out why own monsters hardly hurt",
+   "note": "Has until 20:30"
   },
   {
    "id": "w33",
@@ -253,6 +253,11 @@
   }
  ],
  "log": [
+  {
+   "id": "l34",
+   "at": "2026-12-23T09:37:01Z",
+   "text": "Chapter bosses, combo looks, floors, ending and fixes are in the shared 2.0 version; preview updated"
+  },
   {
    "id": "l33",
    "at": "2026-12-23T09:06:57Z",
@@ -353,12 +358,6 @@
    "id": "l15",
    "at": "2026-12-22T23:08:59Z",
    "text": "Codex pages for the new books; perk card art fits its window",
-   "link": "https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq"
-  },
-  {
-   "id": "l14",
-   "at": "2026-12-22T22:16:20Z",
-   "text": "Book 4, The Western: five chapters, duels and The Fastest Pen",
    "link": "https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq"
   }
  ]

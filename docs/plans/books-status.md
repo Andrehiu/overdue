@@ -1,4 +1,4 @@
-# Books status (updated 23 Dec 2026, 17:24 SGT)
+# Books status (updated 23 Dec 2026, 17:37 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
@@ -58,6 +58,9 @@
 - **Stage 3, perk looks and gold hearts** (`claude/books-s3` c4f70b4, CI green, full QA passed). Tests 672/672 after merge, replay of 76 rooms identical.
 
 ## Notes for the next planner
+- **PUSHED 17:37: claude/books-200 = ea4bb15** (duel panel, rooms, combo looks and card height, original title + lamp flicker, monsters' edge, ending + fix, eel fix, seven chapter bosses). 806 tests, replay baseline r-auth2.json, full local QA 1711 of 1712: only wing 18 frame time (18.15 ms, limit 16.7). Rules 1 session makes that room cheaper with the same picture (19:30).
+- **CORRECTION, mix B:** the 24-46% was the share of monsters in the room that are the book's own, NOT of hearts lost. Hearts lost to own monsters: Conservatory 1%, Clockwork 24%, Unwritten 26%, Horror 1-3%, Western 6-14%. Two attempts shared the assumption "more own monsters = more danger"; it is wrong. Both mix sessions now first measure danger per monster kind, send a table, make the harmless ones dangerous fairly, then tune (20:30). Good enough for 2.0: elites under 50%, own + floor rule at least 20%, wins within 10.
+- Books 1 and 2 are balanced on mix A fc8c5db (92/80/78/62/40 and 57/47/42/38/32): frozen.
 - **Mix B 145c41c (17:24): not merged.** Own monsters 24-46% of hearts lost (good), but win rates off (Conservatory 80/58/32/30/10, Unwritten 52/72/50/45/58), spawnMult +60-90% (limit 1.3x), elites still 52-73%, tuned to the old targets. Both mix sessions got one full list of rules and targets, with the new chapter bosses merged in first; until 20:00.
 - **Local stack 0df8aec (17:15)** = everything so far + combo card height (fb4ecb1): 804 tests, replay same as r-auth2. Full QA runs locally in the background (scratchpad qa-stack.txt); push to books-200 when it is clean. Wing 17 rechecked, 6 runs each: 17.70 -> 17.45 ms, no measurable slowdown. Mix A pushed 00ec8a5, its report is still to come.
 - **Seven chapter bosses merged locally (17:06) as 84482e8:** 231f061, 804 tests, films looked at. Replay differs from r-28 only in story author boss rooms and the two author builds; endless identical. **New replay baseline: r-auth2.json.** Wing 17 frame time mostly fails there (author adds 0.04 ms); watch it. Rules 1 session is done.
