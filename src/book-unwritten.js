@@ -29,7 +29,7 @@ export const UNWRITTEN_BOOK = {
     wing(2, 'crossedout', { icon: '🖊️', blurb: 'Red Pens strike out the floor. Blots hide in it.', intro: 'Line by line, they cross you out.', taunt: 'See me.', cleared: 'Nothing left to correct.',
       shapes: ['reading', 'pillars', 'scatter'], eliteShare: 1, weights: { bunny: 1, notice: 1.2, patron: 0.45, golem: 0.76, worm: 0.7 }, enemyTypes: { typo: 6.2, pen: 6.3, blot: 4.8 }, ink: {}, chapter: { spawnMult: 1.66 } }),
     wing(3, 'roughdraft', { icon: '✏️', blurb: 'The floor goes fast. Holes stop them, not your books.', intro: 'An early draft of you has other plans.', taunt: 'I was here first.', cleared: 'Draft discarded.',
-      shapes: ['scatter', 'pillars', 'reading'], hpBoost: 1.2, eliteShare: 0.75, weights: { bunny: 1, notice: 1.2, patron: 0.65, golem: 0.76, worm: 0.38 }, enemyTypes: { draft: 4.6, typo: 4.7, pen: 4.3, blot: 3.8 }, ink: { rate: INK.roughRate }, gapMult: 0.7, chapter: { spawnMult: 1.675 } }),
+      shapes: ['scatter', 'pillars', 'reading', 'brokenrows', 'askew'], hpBoost: 1.2, eliteShare: 0.75, weights: { bunny: 1, notice: 1.2, patron: 0.65, golem: 0.76, worm: 0.38 }, enemyTypes: { draft: 4.6, typo: 4.7, pen: 4.3, blot: 3.8 }, ink: { rate: INK.roughRate }, gapMult: 0.7, chapter: { spawnMult: 1.675 } }),
     wing(4, 'ghostwriter', { icon: '👻', blurb: 'He wrote every author you beat.', intro: 'Somebody has been writing all of this.', taunt: 'The last line is mine.', cleared: 'The page is yours.',
       boss: 'ghostwriter', crowd: 14, shapes: ['pillars', 'reading', 'scatter'], eliteShare: 0.85, weights: { bunny: 1, notice: 1.3, patron: 1, golem: 0.68, worm: 0.35 }, enemyTypes: { typo: 4.5, pen: 4, blot: 3.5, draft: 2.6 }, ink: {}, unlockShift: 2, chapter: { spawnMult: 1.92 } }),
   ],

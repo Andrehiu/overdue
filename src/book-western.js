@@ -23,9 +23,9 @@ export const WESTERN = {
   theme: { act: 4, name: 'The Western', short: 'Act IV', blurb: 'When the bell rings, watch his hand.', colours: WESTERN_THEME },
   wings: [
     wing(0, 'highnoon', { icon: '🔔', blurb: 'A slow, honest duel. Loud pays more.', intro: 'High noon. Wait for the bell.', taunt: 'Read it and weep.', cleared: 'The street is yours.',
-      shapes: ['scatter', 'pillars', 'reading'], eliteShare: 0.45, weights: { bunny: 0.32, notice: 0.34, patron: 0.23, golem: 0, worm: 0.84 }, enemyTypes: { tumble: 6.81 }, unlockShift: 1, chapter: { spawnMult: 1.53 }, western: ['drift', 'ruts'] }),
+      shapes: ['scatter', 'pillars', 'reading', 'mainstreet'], eliteShare: 0.45, weights: { bunny: 0.32, notice: 0.34, patron: 0.23, golem: 0, worm: 0.84 }, enemyTypes: { tumble: 6.81 }, unlockShift: 1, chapter: { spawnMult: 1.53 }, western: ['drift', 'ruts'] }),
     wing(1, 'saloon', { icon: '🍺', blurb: 'He bluffs. Watch the hand, not the ring.', intro: 'Every table has a cheat.', taunt: 'Made you look.', cleared: 'Last orders.',
-      shapes: ['reading', 'pillars', 'scatter'], eliteShare: 0.8, weights: { bunny: 0.24, notice: 0.23, patron: 0.19, golem: 0, worm: 0.54 }, enemyTypes: { tumble: 4.01, dust: 3.65 }, unlockShift: 1, chapter: { spawnMult: 1.558 }, western: ['hooves', 'drift'] }),
+      shapes: ['reading', 'pillars', 'scatter', 'saloon'], eliteShare: 0.8, weights: { bunny: 0.24, notice: 0.23, patron: 0.19, golem: 0, worm: 0.54 }, enemyTypes: { tumble: 4.01, dust: 3.65 }, unlockShift: 1, chapter: { spawnMult: 1.558 }, western: ['hooves', 'drift'] }),
     wing(2, 'nighttrain', { icon: '🚂', blurb: 'The crowd no longer freezes.', intro: 'No stops until morning.', taunt: 'End of the line.', cleared: 'The train pulls in.',
       shapes: ['scatter', 'pillars', 'reading'], eliteShare: 1.0, weights: { bunny: 0.32, notice: 0.3, patron: 0.08, golem: 0, worm: 0.93 }, enemyTypes: { tumble: 3.94, rattler: 3.57, dust: 2.38 }, unlockShift: 1, chapter: { spawnMult: 1.56 }, western: ['ruts'] }),
     wing(3, 'wanted', { icon: '📜', blurb: 'From Rowdy up, hold SHHH! to call the duel.', intro: 'Your face is on the wall. Make noise.', taunt: 'Dead or overdue.', cleared: 'The poster comes down.',

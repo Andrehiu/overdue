@@ -211,7 +211,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/book-bag.test.js` | 192 | Book Bag (v1.18.0): kit rules, save migration, weights, doors. Pure rules, no DOM. |
 | `test/book-menu.test.js` | 100 | What the story menus show (src/book-menu.js): shelf states, the open book, hints, "next chapter" and labels. Pure, no DOM. |
 | `test/book-progress.test.js` | 133 | What old and new saves have open under the books (src/book-progress.js). Saves in test/fixtures/saves are made up. |
-| `test/book-shapes.test.js` | 131 | The rooms of books 3 to 7: every new shape on every screen size, dense and sparse, and again under its own book's rule. |
+| `test/book-shapes.test.js` | 142 | The rooms of books 3 to 7: every new shape on every screen size, dense and sparse, and again under its own book's rule. |
 | `test/books.test.js` | 34 | The seven books' lists and helpers (src/books.js). Pure data, no DOM. |
 | `test/boss-names.test.js` | 38 | The names of the bosses of chapters 1-4 (src/boss-names.js): one each, short, no doubles, and nothing of theirs in a save. |
 | `test/bot-books.test.js` | 15 | The balance bot's per-book play (scripts/bot-books.mjs): the walk around shelves. |
@@ -285,7 +285,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/status.test.js` | 200 | Status effects (v1.15.0 part A): freeze rule, boss immunity, chain rule, proc scaling, ink/chill/zap maths. Pure, no DOM. |
 | `test/stopped.test.js` | 17 |  |
 | `test/story-end.test.js` | 22 | The last scene must end whatever is still on its way when The Ghostwriter falls (src/story-end.js). |
-| `test/story-meta.test.js` | 451 | Story wings (C) + late-fee Renovations (A): pure rules, no DOM. |
+| `test/story-meta.test.js` | 453 | Story wings (C) + late-fee Renovations (A): pure rules, no DOM. |
 | `test/sunken-play.test.js` | 60 | The Sunken Stacks in play (books stage 5): the tide in every room of its five main chapters, on phone, tall and iPad screens. |
 | `test/tide.test.js` | 87 | v1.30.0: wing 17's rising tide (pure schedule + flood mask) and wing 18's hull room shape. |
 | `test/title-flicker.test.js` | 17 | The lamp on the title (src/title-flicker.js): rare, irregular, soft. |
@@ -1285,12 +1285,13 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 ## test/book-shapes.test.js
 
 - 19: two shapes for each of books 3 to 7; the shared shapes and the first two books are left alone
-- 25: every shape, screen and density: all floor reachable, lanes 90 px or wider, spawn, doors and walls clear, never a fallback
-- 45: a denser room keeps every shelf of a sparser one
-- 53: The Horror: hiding places in both, and shelves a Long Arm can reach out of
-- 70: The Western: from anywhere across the middle of the room there is a duel line 140 to 330 px long with nothing in it
-- 87: The Conservatory: vines at Riot never seal anything off, hedges and night garden included
-- 105: The Clockwork Archive: the rooms bring their own gear floor, no shelf is taken out for it, and no gear pushes into a shelf
+- 25: the nine chapters that use them keep a pillars or reading room, and their elite and boss rooms stay open
+- 36: every shape, screen and density: all floor reachable, lanes 90 px or wider, spawn, doors and walls clear, never a fallback
+- 56: a denser room keeps every shelf of a sparser one
+- 64: The Horror: hiding places in both, and shelves a Long Arm can reach out of
+- 81: The Western: from anywhere across the middle of the room there is a duel line 140 to 330 px long with nothing in it
+- 98: The Conservatory: vines at Riot never seal anything off, hedges and night garden included
+- 116: The Clockwork Archive: the rooms bring their own gear floor, no shelf is taken out for it, and no gear pushes into a shelf
 
 ## test/books.test.js
 
@@ -1994,10 +1995,10 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 - 341: runs bank fines, unlock the next wing once, and saves repair themselves
 - 367: a lost wing-1 run that dies in the room after the elite room still affords the cheapest Renovation
 - 376: every wing has room shapes; elite and boss rooms are open; shapes do not repeat back to back
-- 393: even the worst door route (cheapest door every time) still affords the cheapest Renovation by the room after the elite room
-- 418: every wing has an intro, taunt and cleared line, each 1-80 characters
-- 425: saves: an Act II best of 7 (the 1.16.0 boss) stays cleared with wing 12 unlocked; best clamps per wing (7 in Act I, 9 in Act II)
-- 442: v1.28.1 late ramp: wings 1-2 HP unchanged, wing 7+ HP higher than v1.28.0
+- 395: even the worst door route (cheapest door every time) still affords the cheapest Renovation by the room after the elite room
+- 420: every wing has an intro, taunt and cleared line, each 1-80 characters
+- 427: saves: an Act II best of 7 (the 1.16.0 boss) stays cleared with wing 12 unlocked; best clamps per wing (7 in Act I, 9 in Act II)
+- 444: v1.28.1 late ramp: wings 1-2 HP unchanged, wing 7+ HP higher than v1.28.0
 
 ## test/sunken-play.test.js
 
