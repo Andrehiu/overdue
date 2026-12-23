@@ -14,6 +14,8 @@ import { puddleSlow } from './editions.js';
 import { Rng, hashString } from './util.js';
 import { addMechanic } from './mechanics.js';
 import { addMonster } from './monsters.js';
+import { setHazPat, fan } from './hazards.js';
+import * as lib from './librarian-live.js';
 import { lampList } from './render.js';
 import { toast } from './screens.js';
 import { shake, burst } from './effects.js';
@@ -21,6 +23,13 @@ import { sim } from './sim.js';
 
 const STEP_EVERY = 0.4;   // s between footstep sounds while moving: its aim needs them to lead (quiet-one.js)
 const KILL_LOUD = 0.8;    // in the game a monster going down carries further than the rules' default: it is what calls it to the crowd
+// The Whisperer's shout throws pages at where you are going, twice (warning: its whole fill, the last step 1.4 s).
+const SHOUT = { pages: 3, spread: 0.22, speed: 170 };
+function shoutPages(e) {
+  if (game.state !== 'playing' || lib.hushed()) return;
+  const t = Math.min(1.2, Math.hypot(player.x - e.x, player.y - e.y) / SHOUT.speed);
+  setHazPat('whisperer'); fan(e.x, e.y, Math.atan2(player.y + player.vy * t - e.y, player.x + player.vx * t - e.x), SHOUT.pages, SHOUT.spread, SHOUT.speed);
+}
 const ARM_HP = 3.75;         // x the room's health multiplier
 const art = { time: 0, motion: true, look: player };
 let R = null;             // the running room
@@ -198,7 +207,11 @@ addMonster('whisperer', {
     const w = e.w, hit = e.hp < e.lastHp;
     e.lastHp = e.hp;
     w.x = e.x; w.y = e.y; w.r = e.r;
-    for (const ev of whispererStep(w, dt, { W, H, hit })) if (ev.type === 'sound' && isStory()) say(ev);
+    for (const ev of whispererStep(w, dt, { W, H, hit })) {
+      if (ev.type === 'sound' && isStory()) say(ev);
+      if (ev.type === 'sound') { shoutPages(e); e.echo = true; }
+      else if (e.echo && ev.type === 'state' && ev.to === 'idle') { e.echo = false; shoutPages(e); } // the echo: a second volley as the shout ends
+    }
     if (dt > 0) { m.x = ((w.x - e.x) / dt) * (e.speed / 28); m.y = ((w.y - e.y) / dt) * (e.speed / 28); }
   },
   draw(ctx, e) {
