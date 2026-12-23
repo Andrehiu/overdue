@@ -1,4 +1,4 @@
-# Books status (updated 23 Dec 2026, 10:50 SGT)
+# Books status (updated 23 Dec 2026, 10:46 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
@@ -63,6 +63,7 @@
 - **Stage 3, perk looks and gold hearts** (`claude/books-s3` c4f70b4, CI green, full QA passed). Tests 672/672 after merge, replay of 76 rooms identical.
 
 ## Notes for the next planner
+- **conservatory-2 2a63b74 is NOT merged on purpose** (a later retune that missed: chapter 2 50%, chapter 5 32%). Its findings went to balance part 2, which owns those numbers. That session is closed.
 - **Owner, 23 Dec 10:38: "launch 4 more sessions if it will help you"** → 8 at once for the final stretch. As sessions finish, go back towards 4; don't start new building work with the extra slots.
 - **Merged 10:24 into de599f9:** conservatory-2, clockwork-2 (big gears; screenshots match the picked design; 43/24/24/22/19%), unwritten-2 (shelf after all seven books; loud chapter 1 9 to 17%). 730 tests, replay identical.
 - **balance-1 (e8cda96) reviewed, sent back for one thing:** all 20 chapters within 8 points (Night Shift 96/86/72/68/45, Sunken 59/52/44/34/26, Horror 41/43/27/31/23, Western 38/33/35/26/23), but the 28-page elite burst in wing 15 is a closed ring up close. Cap by hit sizes, at most 8 pages in wing 2. The old saves' replay differs only in wings 2, 4, 7, 10, 11, 15, 17, 18.
