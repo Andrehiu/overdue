@@ -293,12 +293,12 @@ export const BOSS_FAMILY = {
   author:        { bounce: 0.35, status: 0.15 },   // every rogue author
   editor:        { bounce: 0.45, status: 0.2 },
   harbourmaster: { bounce: 0.65, status: 0.2 },
-  inkmaw:        { bounce: 1.5, status: 0.2 },
+  inkmaw:        { bounce: 4, status: 0.2 },
   mort:          {},                               // The Quiet One already evens the families out
-  pen:           { bounce: 0.4, status: 0.15 },
-  perennial:     { bounce: 0.6, status: 0.2, multi: 0.15 },   // the one boss Multi-shot is slowest against
+  pen:           { bounce: 0.4, status: 0.1 },
+  perennial:     { bounce: 0.75, status: 0.2, multi: 0.15 },   // the one boss Multi-shot is slowest against
   grandfather:   { bounce: 0.85, status: 0.2 },
-  ghostwriter:   { bounce: 1.4, status: 0.2, pet: 0.1 },
+  ghostwriter:   { bounce: 1.8, status: 0.2, pet: 0.1 },
 };
 export function bossFamilyMult(boss, owned) {
   const row = BOSS_FAMILY[String(boss).split('-')[0]] || {};
