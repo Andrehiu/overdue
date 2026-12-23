@@ -26,6 +26,7 @@ import { shadowK, drawWorms, drawEnemy as drawArtEnemy, drawHarbourmaster, puddl
 import { covered } from './pictures.js';
 import { lampDim } from './title-flicker.js';
 import { titleTouches } from './title-layer.js';
+import { drawSecondFloor, drawSecondTop } from './second-live.js';
 import { motion } from './bookshelf.js';
 import { drawDarkEdges } from './art/dark-monsters.js';
 import { FX, fxDrawFloor, fxDrawWorld, fxDrawTop, fxInked, fxStreak } from './fx.js';
@@ -435,6 +436,7 @@ export function render() {
   drawEntranceFloor(ctx);   // a new one's name, stamped on the floor
   for (const s of puddles) drawPuddle(s);   // floor decals: under every enemy, the player and the lighting (v1.22.0)
   if (FX) fxDrawFloor(ctx);
+  if (stats.second) drawSecondFloor(ctx);
   for (const e of enemies) { if (isWaterType(e.type) || e.fixed || entranceHides(e)) continue; const k = shadowK(e, settings.motion); ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(e.x + 2, e.y + e.r * 0.8, e.r * 0.75 * k, e.r * 0.32 * k, 0, 0, TAU); ctx.fill(); }
   const tE = PERF ? performance.now() : 0;
   drawWorms(ctx, enemies, settings.motion);
@@ -470,6 +472,7 @@ export function render() {
   mech.drawAbove?.(ctx);
   if (player.trail.length) drawDashTrail();
   if (FX) fxDrawTop(ctx);
+  if (stats.second) drawSecondTop(ctx);
   if (settings.lights && settings.motion && game.state !== 'gameover') drawMotes();   // above the dark overlay: they sit in the lamp pools
   // Damp puddles are on the floor layer (drawn before the enemies); Bound Together tethers are hazards, so above the dark overlay like the stamps
   for (const e of enemies) if (e.lead && tethered(e)) drawTether(e, e.mate);

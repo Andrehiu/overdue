@@ -9,6 +9,7 @@
 
 import { POP_RADIUS, POP_MULT } from './status.js';
 import { TRILOGY_SHARE } from './falloff.js';
+import { SECONDS, chosenSecond } from './second-masterworks.js';
 
 // v1.23.0 balance dials (see docs/handoffs/1.23.0-balance-c.md)
 export const ORBIT_DAMAGE = 2.0, STATIC_DMG = 2.0, ORBIT_RING = [70, 80, 90];   // ORBIT_RING: ring radius by Audiobook level
@@ -270,15 +271,15 @@ export function buildChips(owned = {}, offered = []) {
 /** Level pips for a card: ●●○ */
 export const pips = (lvl, max) => '●'.repeat(lvl) + '○'.repeat(Math.max(0, max - lvl));
 
-export const byId = (id) => UPGRADES.find((u) => u.id === id);
+export const byId = (id) => UPGRADES.find((u) => u.id === id) || SECONDS.find((u) => u.id === id);
 
 /** Combo cards whose two required perks are owned and which aren't taken yet. */
 export function unlockedCombos(owned = {}) {
   return UPGRADES.filter((u) => u.kind === 'combo' && !owned[u.id] && u.requires.every((r) => owned[r]));
 }
 
-/** The Masterwork a perk leads to (or undefined). */
-export const masterworkFor = (perkId) => UPGRADES.find((u) => u.kind === 'master' && u.requires[0] === perkId);
+/** The Masterwork a perk leads to this run: the second one if it was chosen before a story run (or undefined). */
+export const masterworkFor = (perkId) => chosenSecond(perkId) || UPGRADES.find((u) => u.kind === 'master' && u.requires[0] === perkId);
 
 /**
  * Take one upgrade (every route goes through here): applies it, and a perk that reaches its max grants its Masterwork at once, only once.

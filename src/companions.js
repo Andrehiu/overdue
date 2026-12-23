@@ -5,6 +5,7 @@ import { PLAYER } from './palette.js';
 import { game, player, stats, enemies, cats, rings, sound, orbitRest, orbiterPositions, ORBIT_SCALE } from './state.js';
 import { burst, hideHitFx } from './effects.js';
 import { sim } from './sim.js';
+import { TUNE } from './second-masterworks.js';
 import { lookOrbitHit, lookPounce } from './looks-live.js';
 
 export const ORBIT_RADIUS = ORBIT_RING[0], ORBIT_REHIT = 0.18, ORBIT_KNOCK = 90, ORBIT_CRIT_MAX = 2.5;   // (ORBIT_SCALE, ORBIT_SPIN: state.js)
@@ -53,7 +54,7 @@ export function updateCats(dt) {
     if (d > 4) { const sp = Math.min(d * 6, 320) * dt; c.x += (dx / d) * sp; c.y += (dy / d) * sp; c.face = dx >= 0 ? 1 : -1; }
     c.cd -= dt;
     if (c.cd <= 0 && game.state === 'playing') {
-      const t = sim.nearestEnemy(player.x, player.y, CAT_RANGE);
+      const t = sim.nearestEnemy(player.x, player.y, stats.guardCat ? TUNE.guard.range : CAT_RANGE);
       if (t) { c.target = t; c.fx = c.x; c.fy = c.y; c.tx = t.x; c.ty = t.y; c.leap = CAT_LEAP; }
       else c.cd = 0.2;
     }

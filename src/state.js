@@ -117,6 +117,7 @@ export const BOSS_TRANS = 1.0;   // seconds the boss is busy (and immune) at a p
 export const ORBIT_SCALE = 1.6, ORBIT_SPIN = 3.6;
 export const orbitRest = [];   // Surround Sound: seconds until each book can block another page
 export function orbiterPositions() {
+  if (stats.fling && game.time < (game.orbitAway || 0)) return [];   // Full Volume: flung by a dash, back in a moment
   const n = stats.orbiters, out = [];
   for (let i = 0; i < n; i++) {
     const a = game.time * ORBIT_SPIN + (i / n) * TAU;

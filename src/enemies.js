@@ -266,6 +266,7 @@ export function updateEnemies(dt) {
     let mx = move.x, my = move.y;
     e.tryMove = e.stun <= 0 && game.state === 'playing' && e.speed > 0 && Math.hypot(mx, my) > e.speed * 0.3 && Math.hypot(p.x - e.x, p.y - e.y) > p.r + e.r + 40;   // v1.17.0: ghosting only while it is really trying to walk
     if (e.type !== 'boss') { mx *= loud; my *= loud; }
+    if (e.turnT > 0) { e.turnT -= dt; mx = -mx; my = -my; }   // Role Reversal
     if (e.chillT > 0) { const f = chillFactor(e); mx *= f; my *= f; }   // Cold Storage (bosses get half the slow)
     if (mech.enemyPace) { const f = mech.enemyPace(e); mx *= f; my *= f; }   // the room's mechanic (wing 17's flooded stone slows walkers)
     // Elites return fire: an aimed page (a 3-page fan from wing 7) when they can see you.

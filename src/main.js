@@ -8,6 +8,8 @@ import { BUILD, versionLabel, fetchLatestBuild } from './version.js';
 import { lineOfSight } from './flowfield.js';
 import { composeWave, ENEMY_TYPES } from './waves.js';
 import { afterStep, trilogyShare } from './falloff.js';
+import { TUNE, chooseSeconds, isSure } from './second-masterworks.js';
+import { chargeZap, clearSecond, flingOrbit, flyBack, flyStep, launchBird, leavePaper, leavePile, leavePool, pileStops, sayLastWord, secondState, stepSecond, throwVolume, turnAround } from './second-live.js';
 
 import { EVENT_BANNER, THIEF, THIEF_YIELD, thiefOpen, dropOpen, pickProgress } from './events.js';
 import { noCursedDeal, NEW_IN_1_15, NEW_IN_1_27, ORBIT_RING, baseStats, rollUpgrades, UPGRADES, byId, takeUpgrade, gainText, specialReason, levelInfo, goalLine, tagOf, quickGain, migrateCodex, perkTip, TIPS } from './upgrades.js';
@@ -324,8 +326,10 @@ async function keepAwake() {
 document.addEventListener('visibilitychange', () => { if (!document.hidden && game.state === 'playing') keepAwake(); });
 
 /** mode 'endless' (classic waves) or 'story' (one wing of ROOMS_PER_WING rooms). */
+const secondPicks = new Set();   // perks whose second Masterwork the next story runs use (debug hook `second` until the Bindery exists)
 function startRun(mode = 'endless', wing = 1, opts = {}) {
   sound.init();
+  chooseSeconds(mode === 'story' ? secondPicks : []);
   if (mode === 'story' && !opts.picked && !opts.noGuide && lib.askWho(() => startRun(mode, wing, { ...opts, picked: true }))) return;   // who works tonight?
   lib.closeWho();
   keepAwake();
@@ -363,6 +367,7 @@ let dressed = 0;
 function dress(book) { dressed++; if (wearDress(book)) freeDark(); }
 
 function clearWorld() {
+  clearSecond();
   fxClear();
   clearLooks();
   lookRoomStart();
@@ -724,10 +729,10 @@ function take(u) {
   syncLook();
   if (!m) return;
   game.picks.push(m.id);
-  codex.seen.add(m.id); codex.found.add(m.id); saveCodex();
+  if (!m.second) { codex.seen.add(m.id); codex.found.add(m.id); saveCodex(); }
   toast(`🏆 Masterwork: ${m.name}`);
   if (FX) fxUnlock(m.icon);
-  codexTip();
+  if (!m.second) codexTip();
 }
 
 // ---- Codex: what this player has ever seen / discovered (per device) ----
@@ -986,7 +991,7 @@ function die() {
 }
 
 fxBind({ shake });
-Object.assign(sim, { doShhh, spawnBook, critChance, damageEnemy, killEnemy, onBookHit, nearestEnemy, rollOpts, cardsArmed: () => cardsArmed(), hurtPlayer, banner, tickStatus, metrics: () => sm, discover: (id) => { if (!codex.seen.has(id)) { codex.seen.add(id); saveCodex(); } } });
+Object.assign(sim, { doShhh, spawnBook, inkBurst, critChance, damageEnemy, killEnemy, onBookHit, nearestEnemy, rollOpts, cardsArmed: () => cardsArmed(), hurtPlayer, banner, tickStatus, metrics: () => sm, discover: (id) => { if (!codex.seen.has(id)) { codex.seen.add(id); saveCodex(); } } });
 
 // ======================================================================
 // Update
@@ -1013,7 +1018,7 @@ function step(dt) {
   if (!frozen) updateEnemies(sdt);
   updateStatusFx(edt);
   updateBooks(sdt);
-  if (!frozen) { updateOrbiters(sdt); updateCats(sdt); updateHazards(sdt); updateRings(sdt); updateStamps(sdt); updateTethers(sdt); updatePuddles(sdt); }
+  if (!frozen) { updateOrbiters(sdt); updateCats(sdt); if (stats.second) stepSecond(sdt); updateHazards(sdt); updateRings(sdt); updateStamps(sdt); updateTethers(sdt); updatePuddles(sdt); }
   if (mech.step && game.state === 'playing') mech.step(sdt);
   updatePickups(sdt);
   updateParticles(sdt);
@@ -1154,6 +1159,7 @@ function updatePlayer(dt) {
     } else { p.dx = Math.cos(p.aim); p.dy = Math.sin(p.aim); } // mouse: dash where you aim
     p.dashT = 0.17; p.dashHits = new Set();
     p.dashStock--; if (p.dashCd <= 0) p.dashCd = stats.dashCd;
+    if (stats.fling) flingOrbit();
     sound.play('dash'); emit(p.x, p.y, 'dash');
     burst(p.x, p.y, 8, ['#9be7dc', '#fff'], 90, 0.3);
     courierEvent(courier, 'dash', { x: p.x, y: p.y }, settings.motion);
@@ -1217,16 +1223,19 @@ function fire() {
   // Trilogy (v1.16.3): the books of one throw fly side by side, parallel to the aim, in a centred row
   // (perpendicular offset), not fanned out. A book whose offset spot is inside a shelf starts on the centre line.
   const px = -Math.sin(p.aim), py = Math.cos(p.aim);
-  const group = { n, hit: 0 };   // the straight books of this throw (Trilogy's "all three hit")
-  for (let i = 0; i < n; i++) {
+  const sure = isSure(stats.sureEvery, p.throws) ? { sure: true, color: '#ffe27a' } : undefined;   // Fifth Edition
+  if (stats.bird) launchBird();
+  const group = { n: stats.volume ? 1 : n, hit: 0 };   // the straight books of this throw (Trilogy's "all three hit")
+  if (stats.volume) { const bk = throwVolume(p.aim + (Math.random() - 0.5) * 0.04, trilogyShare, sure); if (bk) lookThrown(bk, group); }
+  else for (let i = 0; i < n; i++) {
     const a = p.aim + (Math.random() - 0.5) * 0.04, side = (i - (n - 1) / 2) * BOOK_GAP;
     let x = p.x + Math.cos(a) * 14 + px * side, y = p.y + Math.sin(a) * 14 + py * side;
     if (side && isSolidPx(arena.solid, x, y)) { x = p.x + Math.cos(a) * 14; y = p.y + Math.sin(a) * 14; }
-    const bk = spawnBook(x, y, a, i > 0 ? { share: trilogyShare(i) } : undefined);   // v1.23.0: Trilogy's extra books hit for TRILOGY_SHARE
+    const bk = spawnBook(x, y, a, i > 0 ? { share: trilogyShare(i), ...sure } : sure);   // v1.23.0: Trilogy's extra books hit for TRILOGY_SHARE
     if (bk) lookThrown(bk, group);
   }
   // Trilogy level 2 (was Margin Notes): two books off at an angle. They never home and are skipped first at the book cap.
-  if (stats.marginLvl) for (const off of MARGIN_SIDE) { marginBook(p, p.aim + off); marginBook(p, p.aim - off); }
+  if (stats.marginLvl && !stats.volume) for (const off of MARGIN_SIDE) { marginBook(p, p.aim + off); marginBook(p, p.aim - off); }
   // Complete Saga: a fan of 7 every Nth throw
   if (stats.sagaEvery && p.throws % stats.sagaEvery === 0) {
     for (let i = 0; i < 7; i++) spawnBook(p.x, p.y, p.aim + (i - 3) * 0.16, { color: PLAYER.saga, bonus: true });
@@ -1271,7 +1280,7 @@ const burstBudget = makeBurstBudget();   // at most 6 pops / splashes per frame;
 let sm = makeMetrics();                  // per-second counters (balance bot reads them)
 let popGen = 0;                          // while a pop's damage runs: 1 + that pop's generation
 let popBudget = 0, popChain = 0;         // one pop chain (a pop + its Grand Finale round) hurts at most POP_CHAIN_HITS enemies
-const hitsPerSec = () => stats.fireRate * stats.projectiles;
+const hitsPerSec = () => stats.fireRate * (stats.volume ? 1 : stats.projectiles);
 
 function zapArc(from, targets) {
   const pts = [from.x, from.y];
@@ -1289,6 +1298,7 @@ function onBookHit(e, base, src) {
   if (!canProc(src)) return;
   if (!e.dead) {
     if (stats.ink) applyInk(e, base, stats.ink, stats.inkDur, 0);
+    if (stats.inkPools) leavePool(e.x, e.y, base);
     if (stats.chill) {
       applyChill(e, stats.chill);
     }
@@ -1297,6 +1307,7 @@ function onBookHit(e, base, src) {
 }
 
 function doZap(from, base) {
+  if (stats.bolt) return chargeZap(from, base);
   const targets = zapChain(from, enemies, 1 + stats.staticJumps, ZAP_REACH, stats.conductive ? (t) => t.inkT > 0 : null);
   if (!targets.length) return;
   zapArc(from, targets);
@@ -1330,6 +1341,7 @@ function popAt(x, y, gen) {
     if (stats.inkBombs && stats.ink && !e.dead) applyInk(e, dmg, stats.ink, stats.inkDur, 1);   // Ink Bombs: pops spread ink
   }
   popGen = prev;
+  if (stats.paper) leavePaper(x, y);
   if (gen === 0 && popChain > sm.maxPopChain) sm.maxPopChain = popChain;   // metric: most kills from one pop chain
   burst(x, y, 6, [PLAYER.pop, '#ffffff'], 120, 0.35);
   lookPop(x, y);
@@ -1580,7 +1592,7 @@ function hurtPlayer(sx, sy, src = 'other', elite = false) {
     const dx = p.x - sx, dy = p.y - sy, d = Math.hypot(dx, dy) || 1; p.vx += (dx / d) * 380; p.vy += (dy / d) * 380;
     return;
   }
-  p.hp -= 1; addTaken(rl, src); game.lastHit = src; game.lastHitElite = elite; game.lastHitBoss = game.boss?.name || '';
+  p.hp -= 1; if (stats.lastWord && p.hp > 0) sayLastWord(); addTaken(rl, src); game.lastHit = src; game.lastHitElite = elite; game.lastHitBoss = game.boss?.name || '';
   mech.hurt?.(src);
   buzz(p.hp <= 0 ? [60, 40, 120] : 35);
   p.inv = stats.iframes;
@@ -1633,6 +1645,7 @@ function shelfBurstAt(b, x, y, bounce = false) {
     r = Math.min(CROSS_MAX_R, Math.round(r * 1.5));
   }
   inkBurst(x, y, r, stats.damage * stats.burstMult, '#ffb86b');
+  if (stats.barricade) leavePile(x, y);
   lookWall(b, x, y);
   if (FX) fxShelf(x, y, r);
 }
@@ -1655,9 +1668,10 @@ function updateBooks(dt) {
         b.vx = Math.cos(na) * s; b.vy = Math.sin(na) * s;
       }
     }
+    const landed = b.flies && flyStep(b, dt);   // Return Slip, The Great Bird
     let ox = b.x, oy = b.y;
     b.x += b.vx * dt; b.y += b.vy * dt;
-    let remove = b.life <= 0;
+    let remove = b.life <= 0 || landed;
     // Bouncy Bookmark level 2: leave through one wall, come back through the opposite one.
     if (b.wraps > 0 && (b.x < 0 || b.y < 0 || b.x >= W || b.y >= H)) {
       b.x = (b.x + W) % W; b.y = (b.y + H) % H; ox = b.x; oy = b.y;
@@ -1666,7 +1680,7 @@ function updateBooks(dt) {
       b.dmgMult = Math.min(2, b.dmgMult * 1.25);   // +25% per trip, capped at x2
       burst(b.x, b.y, 6, ['#9be7dc', '#fff'], 90, 0.3);
     }
-    if (isSolidPx(arena.solid, b.x, b.y)) {
+    if (!b.flies && isSolidPx(arena.solid, b.x, b.y)) {
       if (!b.shelf) { b.shelf = true; rl.shelf = (rl.shelf || 0) + 1; }   // run log: books that reached a shelf/wall (balance measuring)
       if (b.bounces > 0) {
         b.bounces--; b.indirect = true; b.fall = afterStep(b.fall, b);   // each ricochet hits softer
@@ -1697,9 +1711,9 @@ function updateBooks(dt) {
         if (e.hits ? e.hits(b) : (e.x - b.x) ** 2 + (e.y - b.y) ** 2 < rr * rr) {   // e.hits: a boss drawn bigger than a circle
           b.hit.add(e);
           if (e.ward) { e.ward('throw', b); break; }   // books bounce off him
-          const crit = Math.random() < critChance();
+          const crit = b.sure || Math.random() < critChance();
           const base = stats.damage * b.dmgMult * (b.share ?? 1) * b.fall * lastChapterMult();
-          const dmg = crit ? base * stats.critMult : base;
+          const dmg = crit ? base * stats.critMult * (b.sure ? TUNE.sure.mult : 1) : base;
           const s = Math.hypot(b.vx, b.vy) || 1;
           const blocked = damageEnemy(e, dmg, (b.vx / s) * 160, (b.vy / s) * 160, crit, crit ? 'crit' : 'throw', !!b.indirect);   // b.indirect: bounced or pierced already (Hardback only yields to a direct hit)
           if (!blocked) {
@@ -1712,6 +1726,7 @@ function updateBooks(dt) {
           if (b.pierce > 0) {
             b.pierce--; b.indirect = true; b.fall = afterStep(b.fall, b);   // each pierce hits softer (the giant Tome keeps full damage)
             if (!blocked && lookPierce(b, e)) hideHitFx();
+            if (stats.turnaround) turnAround(e);
             // Unreliable Narrator: the story forks.
             if (stats.splitOnPierce && !b.child) {
               const a = Math.atan2(b.vy, b.vx);
@@ -1726,6 +1741,7 @@ function updateBooks(dt) {
       b.hit.add(th); th.hp--; th.hitT = 0.2; b.hitAny = true; sound.play('hit'); burst(b.x, b.y, 6, ['#ffd54a', '#fff'], 120, 0.3);
       if (b.pierce > 0) { b.pierce--; b.indirect = true; b.fall = afterStep(b.fall, b); } else remove = true;
     }
+    if (remove && stats.flyback && flyBack(b, isSolidPx(arena.solid, b.x, b.y))) { b.x = ox; b.y = oy; remove = false; }
     if (remove) { bookEnded(rl, b.age, b.hitAny); lookEnded(b); books.splice(i, 1); }
   }
 }
@@ -1748,7 +1764,7 @@ function updateHazards(dt) {
         h.orb = true; rl.pages.crossed++; break;
       }
     }
-    let remove = blockedByBook || h.life <= 0 || h.x < -20 || h.x > W + 20 || h.y < -20 || h.y > H + 20;
+    let remove = blockedByBook || (stats.barricade && pileStops(h)) || h.life <= 0 || h.x < -20 || h.x > W + 20 || h.y < -20 || h.y > H + 20;
     if (!remove && isSolidPx(arena.solid, h.x, h.y) && h.x > 0 && h.y > 0 && h.x < W && h.y < H) { remove = true; burst(h.x, h.y, 3, ['#ff6b6b'], 60, 0.25); }
     if (!remove && (h.x - player.x) ** 2 + (h.y - player.y) ** 2 < (h.r + player.r - 2) ** 2 && player.inv <= 0 && player.dashT <= 0) {
       rl.pages.hits++; if (h.orb) rl.pages.crossedHit++; hurtPlayer(h.x, h.y, h.pat, h.pat.startsWith('page:elite')); remove = true;
@@ -1940,6 +1956,7 @@ if (DEBUG) {
     get quietRoom() { return quietRoom(); },   // book 3: The Quiet One and the floor monsters (balance bot, QA)
     noiseTide: tideState, inkEscape, useMechanic: (hooks) => { addMechanic('qa', hooks); qaMechanic = 'qa'; }, setTide: (t) => { game.tideT = t; game.tidePh = tidePhase(t).phase; },   // QA: jump to a point of the tide cycle (v1.30.0)
     bossStripX0, render, god: () => { player.hp = 999; stats.maxHp = 999; },
+    second: (id, on = true) => { if (on) secondPicks.add(id); else secondPicks.delete(id); return [...secondPicks]; }, secondState,   // 2.3: second Masterworks for the next story runs (perk id)
     grant: (id) => { if (!game.owned[id] || byId(id).kind !== 'master') take(byId(id)); },   // a Masterwork already granted by its 3/3 is not applied twice
     get statusMetrics() { return sm; }, get look() { return lookLead; }, cardCost, zaps, statusSprite, get runCounters() { return rl; }, get lastRun() { return game.lastRun; }, ui: () => ({ uiK, viewScale, dpr, W, H, UW, UH }),
     showCards: (ids) => renderCards(ids.map(byId)),
