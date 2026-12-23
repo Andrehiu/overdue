@@ -20,11 +20,11 @@ const texts = (id) => {
   const bs = [...s.querySelectorAll('button')].filter((e) => e.offsetParent).map((e) => e.getBoundingClientRect().height);
   return { out, scroll: s.scrollHeight - s.clientHeight, btn: Math.min(...bs) };
 };
-// ---- in the page: contrast of each text with the average of what is really painted behind it (the middle 60% of its line: the full line box spills past small tags)
+// ---- in the page: contrast of each text with the average of what is really painted behind it
 const contrast = async ([src, list]) => {
   const im = new Image(); im.src = src; await im.decode(); const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0);
   const k = im.width / innerWidth, lin = (v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4), lum = (r, q, b) => 0.2126 * lin(r) + 0.7152 * lin(q) + 0.0722 * lin(b);
-  return list.map((t) => { const d = g.getImageData(t.x * k, (t.y + t.h * 0.2) * k, Math.max(1, t.w * k), Math.max(1, t.h * 0.6 * k)).data; let n = 0, s = 0; for (let i = 0; i < d.length; i += 4) { s += lum(d[i], d[i + 1], d[i + 2]); n++; } const a = lum(...t.col.match(/[\d.]+/g).map(Number)), b = s / n; return { t: t.t, r: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) }; }).sort((a, b) => a.r - b.r);
+  return list.map((t) => { const d = g.getImageData(t.x * k, t.y * k, Math.max(1, t.w * k), Math.max(1, t.h * k)).data; let n = 0, s = 0; for (let i = 0; i < d.length; i += 4) { s += lum(d[i], d[i + 1], d[i + 2]); n++; } const a = lum(...t.col.match(/[\d.]+/g).map(Number)), b = s / n; return { t: t.t, r: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) }; }).sort((a, b) => a.r - b.r);
 };
 async function one([size, name]) {
   const opts = name === 'perks' ? ['a', 'b', 'c'] : [''];
@@ -32,7 +32,7 @@ async function one([size, name]) {
     const { p, id, ctx } = await S.page(size, name), key = `${size}-${name}${o}`;
     if (o === opts[0]) { await shot(p, `before-${size}-${name}`); facts[`before-${key}`] = { min: Math.min(...(await p.evaluate(texts, id)).out.map((t) => t.px)) }; }
     await p.evaluate(async ([n, q]) => (await import('/scripts/art/menus-dress.js')).dress(n, q || 'c'), [name, o]); await p.waitForTimeout(200); await shot(p, `after-${key}`);
-    const T = await p.evaluate(texts, id); await p.addStyleTag({ content: `#${id} *{color:transparent!important;text-shadow:none!important}` }); await p.waitForTimeout(300);   // colour changes on buttons take 0.15 s
+    const T = await p.evaluate(texts, id); await p.evaluate((i) => { for (const e of document.querySelectorAll(`#${i} *`)) for (const [k, v] of [['-webkit-text-fill-color', 'transparent'], ['text-shadow', 'none']]) e.style.setProperty(k, v, 'important'); }, id); await p.waitForTimeout(300);   // colour changes on buttons take 0.15 s
     const low = await p.evaluate(contrast, [`data:image/png;base64,${(await p.screenshot()).toString('base64')}`, T.out]);
     facts[key] = { min: Math.min(...T.out.map((t) => t.px)), scroll: T.scroll, btn: T.btn, off: T.out.filter((t) => t.off).map((t) => t.t), low: low[0], under: low.filter((l) => l.r < 4.5).map((l) => `${l.t} ${l.r.toFixed(1)}`) };
     await ctx.close();
