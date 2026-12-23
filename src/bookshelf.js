@@ -3,13 +3,13 @@
 // when each one appears and hands over what a tap may do, through initBookshelf().
 import './book-art.js';
 import { SHELF_CSS, OPEN_S, layoutShelf, drawShelf, shelfHits, layoutBook, drawOpenBook, bookHits, layoutNotice, drawNotice, noticeHits, drawLostCard, mountHits, freeShelf } from './art/shelf.js';
-import { $, DEBUG, progress, saveProgress, setProgress, settings, sound, tester, touch } from './state.js';
+import { $, progress, saveProgress, setProgress, settings, sound, tester, touch } from './state.js';
 import { BOOKS, bookOf } from './books.js';
 import { bagUnlocked } from './meta.js';
 import { bookModel, contInfo, lostNews, lockedWhy, playable, selFor, shelfModel, spineState, wingOfSel } from './book-menu.js';
 
-/** The "Overdue 2.0" notice is built but not out: on with ?debug=1 only. Turn it on for everyone in v2.0.0. */
-export const NOTICE_ON = DEBUG && !window.__qaNoNotice;
+/** The "Overdue 2.0" notice, for everyone since v2.0.0. QA flows that aren't about it switch it off, or it would cover their title. */
+export const NOTICE_ON = !window.__qaNoNotice;
 
 const act = { start: () => {}, leave: () => {}, shelf: () => {} };   // set by screens.js
 const style = document.createElement('style'); style.textContent = SHELF_CSS; document.head.appendChild(style);
