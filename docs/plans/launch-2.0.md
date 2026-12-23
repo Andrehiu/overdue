@@ -6,7 +6,7 @@ Nothing goes to `main` before the owner writes "ship" in the planner session. "G
 | # | Step | Done when |
 |---|---|---|
 | 1 | Balance books 3-4 (mix A) and 5-7 (mix B) merged | 120-game round per chapter; own monsters + floor at least 20% of hearts, elites under 50%, no chapter easier than the one before |
-| 2 | Glow drawing change merged (authors-rules-1) | replay same, QA green. No more speed work: the rest is light upscaling, which a phone's graphics chip does |
+| 2 | Glow drawing change: dropped, no measurable gain | closed. The rest is light upscaling, which a phone's graphics chip does: phone list 1 |
 | 3 | Release prep merged (menus-style) | notice on for everyone, version 2.0.0, README, update from v1.31.0 keeps every save, opens offline |
 | 4 | New room layouts switched on | list in books-status.md; balance of those chapters checked again |
 | 5 | Last balance round on everything together | 35 chapters, one table in docs/balance/ |
