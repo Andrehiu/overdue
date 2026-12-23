@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T08:09:13Z",
+ "updated": "2026-12-23T08:22:09Z",
  "headline": "2.0 is now one bigger release: new chapter bosses, one look for every menu and a room of its own for every book go in before it ships. Nothing new is live for players.",
  "stages": [
   {
@@ -204,23 +204,9 @@
   {
    "id": "w40",
    "order": 5,
-   "task": "Chapter bosses: rules for Night Shift, Sunken, Horror, Western",
-   "latest": "All four attacks work; reviewed",
-   "note": "Goes in once its checks are green"
-  },
-  {
-   "id": "w41",
-   "order": 6,
-   "task": "Chapter bosses: rules for Conservatory, Clockwork, Unwritten",
-   "latest": "All three attacks work; reviewed",
-   "note": "Goes in once its checks are green"
-  },
-  {
-   "id": "w42",
-   "order": 7,
-   "task": "Chapter bosses: art for all seven",
-   "latest": "Started 15:27",
-   "note": "Has until 17:30"
+   "task": "Chapter bosses: joining attacks and art",
+   "latest": "All seven drawn, all seven attacks work",
+   "note": "Has until 17:40"
   },
   {
    "id": "w43",
@@ -240,8 +226,8 @@
    "id": "w45",
    "order": 10,
    "task": "A look of its own for each of the ten combos",
-   "latest": "Started 16:08",
-   "note": "Page with all ten due about 17:00"
+   "latest": "Page with all ten is ready",
+   "note": "Building the picks now"
   }
  ],
  "next": [
@@ -295,6 +281,11 @@
   }
  ],
  "log": [
+  {
+   "id": "l27",
+   "at": "2026-12-23T08:22:09Z",
+   "text": "All seven new chapter bosses are drawn"
+  },
   {
    "id": "l26",
    "at": "2026-12-23T08:09:13Z",

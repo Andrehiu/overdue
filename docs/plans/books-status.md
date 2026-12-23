@@ -1,4 +1,4 @@
-# Books status (updated 23 Dec 2026, 16:09 SGT)
+# Books status (updated 23 Dec 2026, 16:22 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
@@ -58,6 +58,8 @@
 - **Stage 3, perk looks and gold hearts** (`claude/books-s3` c4f70b4, CI green, full QA passed). Tests 672/672 after merge, replay of 76 rooms identical.
 
 ## Notes for the next planner
+- **Rogue authors' art done (16:22), 216c973 on `claude/authors-art`,** page https://claude.ai/artifact/RpAyHPNH6JCxpr97hdFHWz, reviewed, excellent. Planner defaults: hat, horned Horror book and no name plate stay. Rules 1 session joins rules, art and books-200 on `claude/authors-rules-1` until about 17:40; review and merge that branch, not the three single ones.
+- **books-200 = 1d4acce** (all ten critics' fixes). Combo looks page https://claude.ai/artifact/MXq33WPYAUpdHmns1CpjhC with the owner: A and A are built unless they say otherwise.
 - **Rogue authors' rules reviewed (16:09): `claude/authors-rules-2` 4717482** holds all seven kinds (rules 1 included); 763 tests, my film of all seven fine, replay differs only in the 15 story author boss rooms and 2 build rooms, endless identical (new baseline then `../r-auth.json`). Merge when its CI is green; art from `claude/authors-art` replaces `src/art/authors.js`. Sessions rules 1 and 2 are done.
 - books-200 e863679 CI red: known slow-machine frame check, plus a real, rare one (duel hand panel on the tip), back with the fix session. Combo looks session is running since 16:08.
 - **OWNER DECISION 15:45: "C is good for card designs, standardise the menu everywhere."** Perk card C (picture first, 30% smaller), the new style on every screen. Passed on to the menus session (`claude/menus-style`, step 2, 150 min). The sample page is answered; don't ask again.
