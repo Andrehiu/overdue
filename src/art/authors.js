@@ -470,7 +470,16 @@ function near(p, m) {
   const x = m.x2 - m.x, y = m.y2 - m.y, u = clamp01(((p.x - m.x) * x + (p.y - m.y) * y) / (x * x + y * y || 1)); return Math.hypot(m.x + x * u - p.x, m.y + y * u - p.y) < (m.w || 24) * 0.7 + pad;
 }
 const CLEAR = 27;   // a clear round window over the player, as in every boss's warnings: whoever stands in one is never tinted or lined over
-function spare(ctx, p, m, fn) { if (!p || !near(p, m)) return fn(); ctx.save(); { ctx.beginPath(); ctx.rect(p.x - 4000, p.y - 4000, 8000, 8000); ctx.moveTo(p.x + CLEAR, p.y); ctx.arc(p.x, p.y, CLEAR, 0, TAU); ctx.clip('evenodd'); } fn(); ctx.restore(); }
+/** One clip a frame for all the marks, kept to their common box: a mask per mark, the size of the canvas, was most of three vines' cost. */
+function spare(ctx, p, list, fn) {
+  if (!p || !list.some((m) => near(p, m))) return fn();
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const m of list) {
+    const pad = 60 + (m.r || m.w || 40), rx = m.rx || 0, ry = m.ry || rx, x2 = m.x2 ?? m.x, y2 = m.y2 ?? m.y;
+    x0 = Math.min(x0, m.x - rx - pad, x2 - pad); y0 = Math.min(y0, m.y - ry - pad, y2 - pad - 170); x1 = Math.max(x1, m.x + rx + pad, x2 + pad); y1 = Math.max(y1, m.y + ry + pad, y2 + pad);   // 170: the stamp falls from above
+  }
+  ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, x1 - x0, y1 - y0); ctx.moveTo(p.x + CLEAR, p.y); ctx.arc(p.x, p.y, CLEAR, 0, TAU); ctx.clip('evenodd'); fn(); ctx.restore();
+}
 /** The one red shape: faint and true to the px, with a stronger part that fills it as the hit comes. path(u) adds the shape at size u. */
 function area(ctx, path, k, rule = 'nonzero') {
   ctx.beginPath(); path(1); ctx.fillStyle = 'rgba(255,77,94,0.17)'; ctx.fill(rule); ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.stroke(); ctx.strokeStyle = SIGN.danger; ctx.lineWidth = 2.6; ctx.stroke();
@@ -485,12 +494,6 @@ const jaw = () => part('au|horror|jaw', [-58, -58, 58, 6], (g) => {   // half a 
 });
 const ear = () => part('au|horror|ear', [-24, -24, 24, 24], (g) => { for (const [c, w] of [[INK, 6.4], ['#ffb9c2', 2.8]]) for (const r of [8, 15]) for (const s of [0, Math.PI]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(0, 0, r, s - 0.7, s + 0.7); g.stroke(); } fillEll(g, 0, 0, 4, 4, INK); fillEll(g, 0, 0, 2.4, 2.4, '#ffb9c2'); });
 const sight = () => part('au|western|sight', [-20, -20, 20, 20], (g) => { for (const [c, w] of [[INK, 6.4], [SIGN.danger, 3]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(0, 0, 10, 0, TAU); g.stroke(); for (let i = 0; i < 4; i++) { const a = i * TAU / 4; stroke(g, [[Math.cos(a) * 7, Math.sin(a) * 7], [Math.cos(a) * 16, Math.sin(a) * 16]], c, w); } } });
-const VINE = 1800;
-const vinePart = (dead) => part(`au|green|vine${dead}`, [-4, -22, VINE + 4, 22], (g) => {   // one long thorny cane along +x, drawn cut to length
-  const y = (x) => Math.sin(x / 60 * TAU) * 6, c = dead ? '#8a5a48' : '#c23a50';
-  for (let x = 6; x < VINE - 2; x += 13) { const s = (x / 13 | 0) % 2 ? 1 : -1; tPoly(g, [[x - 4, y(x) + s * 3], [x + 2, y(x) + s * 14], [x + 5, y(x) + s * 3]], dead ? '#cf8f6a' : '#ffe2d0', LV, 2.8); }
-  for (const [col, w] of [[INK, 14], [c, 9], [light(c, 0.35), 2.4]]) { g.strokeStyle = col; g.lineWidth = w; g.lineCap = 'butt'; g.beginPath(); for (let x = -2; x <= VINE + 2; x += 2) g.lineTo(x, y(x) - (w < 5 ? 2.4 : 0)); g.stroke(); } if (!dead) for (let x = 0; x < VINE; x += 120) { leafAt(g, x + 20, y(x + 20) - 4, -1.1, 0.5); leafAt(g, x + 48, y(x + 48) + 4, 1.1, 0.5, TRIM.leafLt); leafAt(g, x + 84, y(x + 84) - 4, -1.1, 0.5); }
-}, 1.5);
 const vineTip = () => part('au|green|tip', [-14, -18, 28, 18], (g) => { blob(g, [[-8, -7], [8, -15, 22, 0], [8, 15, -8, 7]], G.petalA, [6, 0, 14, 10], 4); stroke(g, [[2, 0], [18, 0]], INK, 2.4); for (const s of [-1, 1]) stroke(g, [[-6, s * 4], [-11, s * 12]], TRIM.stem, 4); });
 const knot = () => part('au|green|knot', [-24, -24, 24, 24], (g) => { for (const [c, w] of [[INK, 8], [SIGN.open, 4]]) for (let i = 0; i < 4; i++) { const a = i * TAU / 4 + 0.4; g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(0, 0, 17, a, a + 0.8); g.stroke(); } });   // white corner arcs: hit this now
 const burstPages = () => part('au|clock|pages', [-24, -24, 24, 24], (g) => { for (let i = 0; i < 6; i++) { g.save(); g.rotate(i * TAU / 6); g.translate(0, -13); tPoly(g, [[-4, -6], [4, -6], [4, 5], [-4, 5]], '#ff3b4e', LV, 2.8); g.restore(); } g.save(); toon(g, (q) => cogPath(q, 9, 7, 2.4), C.cover, { cx: 0, cy: 0, rx: 9, ry: 9 }, LV, 3); fillEll(g, 0, 0, 3, 3, INK); g.restore(); });
@@ -503,11 +506,12 @@ const disc = (ctx, m, k) => { ctx.save(); ctx.translate(m.x, m.y); area(ctx, (u)
 /** A band from r - w to r, filling from its inner edge. */
 const ring = (ctx, m, k) => { const r = m.r || 90, i = Math.max(1, r - (m.w || r * 0.5)); ctx.save(); ctx.translate(m.x, m.y); area(ctx, (u) => { ctx.arc(0, 0, mix(i, r, u), 0, TAU); ctx.moveTo(i, 0); ctx.arc(0, 0, i, 0, TAU, true); }, k, 'evenodd'); ctx.restore(); };
 
-const OVAL_N = 64;
+const OVAL_N = 48;
 function oval(ctx, m, k, c) {
   const h = (m.w || 40) / 2, t0 = m.t0 ?? 0, t1 = m.t1 ?? TAU, span = t1 - t0, n = Math.max(2, Math.ceil(OVAL_N * Math.abs(span) / TAU));
   const at = (i, off) => { const a = t0 + span * i / n, x = Math.cos(a) * m.rx, y = Math.sin(a) * m.ry, nx = Math.cos(a) * m.ry, ny = Math.sin(a) * m.rx, l = Math.hypot(nx, ny) || 1; return [m.x + x + nx / l * off, m.y + y + ny / l * off]; };
-  area(ctx, (u) => { const end = Math.max(1, Math.round(n * u)); for (let i = 0; i <= end; i++) ctx.lineTo(...at(i, h)); for (let i = end; i >= 0; i--) ctx.lineTo(...at(i, -h)); ctx.closePath(); }, 0);
+  ctx.beginPath(); for (let i = 0; i <= n; i++) ctx.lineTo(...at(i, h)); for (let i = n; i >= 0; i--) ctx.lineTo(...at(i, -h)); ctx.closePath();
+  ctx.fillStyle = 'rgba(255,77,94,0.17)'; ctx.fill(); ctx.strokeStyle = SIGN.danger; ctx.lineWidth = 2; ctx.stroke();
   const count = Math.round(8 * Math.abs(span) / TAU), turn = Math.sign(span) || 1;
   for (let j = 0; j < count; j++) {
     const i = (j + 0.5) / count * n, [x, y] = at(i, 0), [x2, y2] = at(i + 0.5 * turn * Math.sign(span), 0);
@@ -552,7 +556,7 @@ const MARK = {
   heard(ctx, m, k, c) { ctx.globalAlpha = 0.95 - 0.5 * k; lay(ctx, ear(), m.x, m.y, 0, 1 + (c.motion ? Math.sin(c.time * 7) * 0.12 : 0)); ctx.globalAlpha = 1; },
   shot(ctx, m, k, c) { lane(ctx, m, k); along(ctx, m, (L) => { for (let i = 0; i < 3; i++) { const q = clamp01(k * 3 - i); if (q > 0) { ctx.globalAlpha = q; lay(ctx, chev(), 78 + i * 20 > L ? L * 0.5 : 78 + i * 20, 0, 0, Math.min(1, (m.w || 20) / 22)); } } ctx.globalAlpha = 1; }); lay(ctx, sight(), m.x2 ?? m.x, m.y2 ?? m.y, c.motion ? c.time * 2 : 0, mix(1.6, 1, ease(k))); },   // three ticks load one by one
   fired(ctx, m, k) { along(ctx, m, (L) => { ctx.globalAlpha = 1 - k; const w = (m.w || 20) * 0.5 * (1 - k * 0.6); ctx.fillStyle = '#ffe08a'; ctx.beginPath(); ctx.moveTo(L * k * 0.6, 0); ctx.lineTo(L, -w / 2); ctx.lineTo(L, w / 2); ctx.fill(); ctx.globalAlpha = 1; }); if (k < 0.5) lay(ctx, star(), m.x2 ?? m.x, m.y2 ?? m.y, k * 3, 1.6 - k); },
-  vine(ctx, m, k, c) { lane(ctx, m, 0); cane(ctx, m, k, 0, c); },
+  vine(ctx, m, k, c) { thinLane(ctx, m); cane(ctx, m, k, 0, c); },
   cut(ctx, m, k, c) { ctx.globalAlpha = 1 - k; cane(ctx, m, 1, 1, c); ctx.globalAlpha = 1; },
   ride(ctx, m, k, c) { if (m.rx) oval(ctx, m, k, c); else if (m.x2 !== undefined) { lane(ctx, m, k); chevrons(ctx, m, c); } else { ring(ctx, m, k); const mid = (m.r || 90) - (m.w || 40) / 2; for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + (c.motion ? c.time * 1.4 : 0); lay(ctx, chev(), m.x + Math.cos(a) * mid, m.y + Math.sin(a) * mid, a + Math.PI / 2, 0.9); } } },
   quarter(ctx, m, k, c) { disc(ctx, m, k); lay(ctx, burstPages(), m.x, m.y, c.motion ? c.time * (1 + 3 * k) : 0.3, (0.75 + 0.25 * k) * Math.min(1.5, (m.r || 34) / 32)); },
@@ -569,12 +573,16 @@ const MARK = {
   },
   charge(ctx, m, k, c) { lane(ctx, m, k); chevrons(ctx, m, c, 1.3); },
 };
+/** The red lane as three rects: the same px as lane(), at under half the price. */
+function thinLane(ctx, m) { along(ctx, m, (L) => { const w = (m.w || 24) / 2; ctx.fillStyle = 'rgba(255,77,94,0.17)'; ctx.fillRect(0, -w, L, w * 2); ctx.fillStyle = SIGN.danger; ctx.fillRect(0, -w - 1.3, L, 2.6); ctx.fillRect(0, w - 1.3, L, 2.6); ctx.fillRect(L - 2.6, -w, 2.6, w * 2); }); }
 function cane(ctx, m, k, dead, c) {
   along(ctx, m, (L) => {
-    const s = Math.min(1.25, Math.max(0.6, (m.w || 26) / 30)), step = 120 * s, len = Math.min(L * clamp01(k), (VINE - 4) * s), q = vinePart(dead), a = ctx.globalAlpha;
-    if (len > 4) { const sw = len / s + 4; ctx.drawImage(q, 0, 0, q.width * sw / q.bw, q.height, -4 * s, q.by * s, sw * s, q.bh * s); }
+    const len = L * clamp01(k), a = ctx.globalAlpha; if (len < 4) return;
+    ctx.fillStyle = INK; ctx.fillRect(0, -6, len, 12); ctx.fillStyle = dead ? '#8a5a48' : '#c23a50'; ctx.fillRect(0, -3.8, len, 7.6); ctx.fillStyle = dead ? '#b07a60' : '#ee7286'; ctx.fillRect(0, -2.6, len, 1.8);
+    // thorns, side by side in turn, one path for all of them
+    ctx.beginPath(); for (let x = 12, i = 0; x < len - 8; x += 22, i++) { const s = i % 2 ? 1 : -1, y = dead ? Math.sin(i * 2) * 3 : 0; ctx.moveTo(x - 5, y + s * 4); ctx.lineTo(x + 3, y + s * 12.5); ctx.lineTo(x + 6, y + s * 4); } ctx.fillStyle = dead ? '#cf8f6a' : '#ffe2d0'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 1.2; ctx.stroke();
     if (dead) return;
-    lay(ctx, vineTip(), len, Math.sin(len / step * 2 * TAU) * 6 * s, 0, s * (1 + (c.motion ? Math.sin(c.time * 14) * 0.08 : 0))); if (len > 90) { ctx.globalAlpha = a * (c.motion ? 0.7 + 0.3 * Math.sin(c.time * 8) : 1); lay(ctx, knot(), len * 0.5, 0, c.motion ? c.time : 0, 1); ctx.globalAlpha = a; }
+    lay(ctx, vineTip(), len, 0, 0, 0.75 * (1 + (c.motion ? Math.sin(c.time * 14) * 0.08 : 0))); if (len > 90) { ctx.globalAlpha = a * (c.motion ? 0.7 + 0.3 * Math.sin(c.time * 8) : 1); lay(ctx, knot(), len * 0.5, 0, c.motion ? c.time : 0, 1); ctx.globalAlpha = a; }
   });
 }
 /** What an unknown type gets: the plain red shape its numbers describe. */
@@ -594,10 +602,10 @@ function fromHim(e, m, k, kind) {
 const windup = { type: 'charge', x: 0, y: 0, x2: 0, y2: 0, w: 60, k: 0 };
 export function drawAuthorMarks(ctx, e, env = {}) {
   const c = poseOf(ctx, e, env, true), kind = kindOf(e), list = e.au?.marks || [], hero = env.player;
-  const one = (m) => { const type = typeOf(m), raw = m.done ? 0.25 : clamp01(m.k ?? 1), red = RED_MARKS.includes(type) || !MARK[type], k = c.motion ? raw : red ? Math.max(0.6, raw) : Math.min(0.5, raw); const q = m.x2 !== undefined && OWN.includes(type) && !c.under ? fromHim(e, m, k, kind) : m; if (type === 'puddle' && !c.under) return; spare(ctx, hero, q, () => (MARK[type] || plain)(ctx, q, q === m ? k : q.k, c)); };
-  for (let i = 0; i < list.length; i++) one(list[i]);
+  const one = (m) => { const type = typeOf(m), raw = m.done ? 0.25 : clamp01(m.k ?? 1), red = RED_MARKS.includes(type) || !MARK[type], k = c.motion ? raw : red ? Math.max(0.6, raw) : Math.min(0.5, raw); const q = m.x2 !== undefined && OWN.includes(type) && !c.under ? fromHim(e, m, k, kind) : m; if (type === 'puddle' && !c.under) return; (MARK[type] || plain)(ctx, q, q === m ? k : q.k, c); };
+  if (list.length) spare(ctx, hero, list, () => { for (let i = 0; i < list.length; i++) one(list[i]); });
   if (e.mode === 'windup' && Number.isFinite(e.cAim) && !list.some((m) => m.type === 'charge')) {   // today's charge: 0.6 s of warning, 430 px/s for 0.75 s
-    windup.x = e.x; windup.y = e.y; windup.x2 = e.x + Math.cos(e.cAim) * 323; windup.y2 = e.y + Math.sin(e.cAim) * 323; windup.w = (e.r || 40) * 2; windup.k = clamp01(1 - (e.modeT ?? 0.3) / 0.6); one(windup);
+    windup.x = e.x; windup.y = e.y; windup.x2 = e.x + Math.cos(e.cAim) * 323; windup.y2 = e.y + Math.sin(e.cAim) * 323; windup.w = (e.r || 40) * 2; windup.k = clamp01(1 - (e.modeT ?? 0.3) / 0.6); spare(ctx, hero, [windup], () => one(windup));
   }
   if (c.under && kind === 'author-sunken') return;   // the horror's eye is all that shows of him
   // his eye again, over the dark: the same frame render.js gives the figure

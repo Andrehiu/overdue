@@ -140,7 +140,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/water-enemies.js` | 166 | Act II water enemies (v1.16.0 part B): Ink Eel and Paper Boat. Pure rules (no DOM), unit-tested in test/water-enemies.test.js. |
 | `src/waves.js` | 79 | Budget-based wave composer. Pure + seeded => every run with the same seed plays the same waves. |
 | `src/western-enemies.js` | 218 | The Western (book 4): four monsters and the boss's three attacks. Pure rules (no DOM), unit-tested in test/western-enemies.test.js. |
-| `src/art/authors.js` | 619 | The seven rogue authors (art for v2.1.0): one binding per book, each with its own attack. Drawing only, no game rules. |
+| `src/art/authors.js` | 627 | The seven rogue authors (art for v2.1.0): one binding per book, each with its own attack. Drawing only, no game rules. |
 | `src/art/clockwork.js` | 718 | The Clockwork Archive (book 6) art: The Grandfather, Tick, Card Shark, Qwerty Crab, Cuckoo, the turning gears, theme, cover, spine, chapters. |
 | `src/art/conservatory.js` | 844 | The Overgrown Conservatory (book 5) art: The Perennial, Snapdragon, Pollen Puff, Hedge Hog, Mantiscript, the vines, theme, cover, spine, chapters. |
 | `src/art/horror.js` | 735 | The Horror (book 3) art: The Quiet One, Squeaker, Long Arm, Whisperer, Mort Script, footprints, lamp flicker, theme, cover, spine, chapters. |
@@ -731,7 +731,7 @@ WESTERN_TYPES:14 · WESTERN_DEF:16 · set:23 · tick:25 · progress:26 · unit:2
 - **The Clockwork Archive: brass covers, two bells, a wind-up key. The eye is the dial, and the hand never stops** (344–381): cogPath:348 · cog:349 · casing:350 · bells:358 · hammer:362 · key:363 · tick:366 · rigClock:367
 - **The Unwritten: a first draft. Pencil lines, no cover, one corner rubbed out** (382–421): sketch:387 · sheets:389 · scribble:407 · pencil:408 · rigDraft:412
 - **Putting him together** (422–462): RIG:425 · kindOf:426 · sides:427 · sideOf:428 · looks:429 · pose:430 · poseOf:431 · swing:442 · figure:443 · drawAuthor:450 · drawAuthorFallen:453
-- **Floor marks (room coordinates, after the lights)** (463–619): near:467 · spare:473 · area:475 · chev:479 · due:480 · fin:481 · pool:482 · jaw:483 · ear:486 · sight:487 · vinePart:489 · vineTip:494 · knot:495 · burstPages:496 · along:499 · lane:500 · chevrons:501 · disc:502 · ring:504 · oval:507 · poolK:518 · holePath:519 · drawGround:521 · MARK:530 · cane:572 · plain:581 · OWN:583 · BOX:584 · cutLane:585 · fromHim:587 · windup:594 · drawAuthorMarks:595 · warmAuthor:608 · freeAuthor:617
+- **Floor marks (room coordinates, after the lights)** (463–627): near:467 · spare:474 · area:484 · chev:488 · due:489 · fin:490 · pool:491 · jaw:492 · ear:495 · sight:496 · vineTip:497 · knot:498 · burstPages:499 · along:502 · lane:503 · chevrons:504 · disc:505 · ring:507 · oval:510 · poolK:522 · holePath:523 · drawGround:525 · MARK:534 · thinLane:577 · cane:578 · plain:589 · OWN:591 · BOX:592 · cutLane:593 · fromHim:595 · windup:602 · drawAuthorMarks:603 · warmAuthor:616 · freeAuthor:625
 
 ## src/art/clockwork.js
 
