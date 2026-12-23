@@ -8,17 +8,15 @@
 **History, merge log, older notes:** `docs/plans/books-status-archive.md`. Search it before asking or redoing something.
 
 ## Running
-| Session | Task | Branch | Until (SGT) |
-|---|---|---|---|
-| session_014kswNmpM8geuTrHGCjumMD | 2.1 only: books-200 70e2f26 into next-210; keep the author entrance and the new boss-line panel | `claude/next-210-merge` | 07:15 |
+Nothing. 2.0 waits for the owner.
 
-Free, keep their machines: mix A session_014kswNkv3f4iJFCJyxM8o1v, menus session_014kswNkNRNfAQ1ikeCisWQo, fixer session_014kswNhE9i4Xd7ecyfX3ZbL, session B session_014kswNjfncx6q9RftK3kow8.
+Free, keep their machines: authors artist session_014kswNmpM8geuTrHGCjumMD, mix A session_014kswNkv3f4iJFCJyxM8o1v, menus session_014kswNkNRNfAQ1ikeCisWQo, fixer session_014kswNhE9i4Xd7ecyfX3ZbL, session B session_014kswNjfncx6q9RftK3kow8.
 
 **Last balance changes (bot wins, 96-120 games):** wing 2 84% (target 80), 4 68% (70), 7 53% (60), 16 33 -> 68% (spawnMult 1.7, eliteShare 0.65), 31 59 -> 51% (target 42; hpBoost 1.55). Still easy, accepted: 34 and 35 (+16, +12 over 48 games).
 
 ## Next
 1. Owner writes "ship": follow "After ship" in launch-2.0.md with 70e2f26.
-2. Review and merge `claude/next-210-merge` into next-210.
+2. Done 07:05: 70e2f26 merged into next-210 (e1f00f6; 932 unit tests pass; its full QA 2,059 passed, 2 failed, both explained in Notes).
 3. After the ship: lessons to docs/lessons.md, a row in docs/retro.md, ROADMAP.md state, 2.0.1 list below.
 
 ## Questions for the owner (work goes on with the default; don't ask again)
@@ -26,6 +24,8 @@ Free, keep their machines: mix A session_014kswNkv3f4iJFCJyxM8o1v, menus session
 - Boss entrances: 2.1 (default) or 2.0? Endless harder after wave 40: stays as it is (default).
 
 ## Notes
+- **For 2.0.1 (from the 2.1 merge):** wing 15 boss at 4x slowdown: 16.3-16.4 ms on 2.0 against 14.0 on next-210 before the merge (limit 16.7). So 2.0 itself got about 2 ms slower there; find what costs it (suspect, unproven: the light rim). This corrects "machine noise only".
+- **For 2.0.1:** portrait joystick "drag up" QA falls short in 1-3% of drags, always against a shelf in a random room: give that check a fixed seed.
 - **For 2.0.1 (seen in the candidate screenshots):** on the perk screen the Masterwork message covers a card's picture for a moment, and the hint line is partly under the "Unlocked" and "New" tags.
 - **For 2.0.1 (planner, 04:00):** weak perk families. Boss bonus ready and sound at 549b67b on claude/books-mix-b (own hits only, cap 6x), held back: it barely changes full runs, because pure Ricochet builds die in the rooms before (16-18 damage/s in crowds against 28-31 for Multi-shot; 0 of 48 clears on wings 24, 28, 34, 38). Ship it with a room fix, after real players; recheck wing 33, where the Perennial also gives Multi-shot more.
 - Critics on 642e334: 7.0 and 7.4 (before 6.5, 6.5, 6). Kept for after 2.0: resume a run, ~20% fewer monsters in rooms 6-8 of late books, elites 47-57% of hits, Sunken 3 a wall without Renovations, endless too easy. Title: owner's choice, stays.
