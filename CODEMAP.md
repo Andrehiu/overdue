@@ -121,7 +121,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/small-duel.js` | 81 | The Deputy's small duel: one enemy, no bell, no bluff. Pure module (no DOM), unit-tested in test/librarians.test.js. |
 | `src/state.js` | 147 | Shared game state: the world (game, player, arena, entity lists), the canvas handles and the saved-data stores. |
 | `src/status.js` | 146 | Status effects (v1.15.0 part A): ink, chill, static + Pop-up Book maths. Pure module (no DOM), unit-tested. |
-| `src/story.js` | 274 | Story mode: handmade library wings (7 rooms each in Act I, 9 in Act II), unlocked in order. Pure module (no DOM) so it is unit-tested. |
+| `src/story.js` | 277 | Story mode: handmade library wings (7 rooms each in Act I, 9 in Act II), unlocked in order. Pure module (no DOM) so it is unit-tested. |
 | `src/themes.js` | 67 | Act themes (v1.16.0): one object per act, read by buildBackground() and the lamp glow in main.js. |
 | `src/tide.js` | 55 | Rising tide (v1.30.0, wing 17 "The Floodgates"): every TIDE.period seconds the water creeps over the stone next to it. |
 | `src/toon.js` | 127 | Toon renderer (v1.31.0, Cast redesign R1). The shared look of the cast: every part is a path + a base colour, cached ONCE into an |
@@ -628,7 +628,7 @@ STATUS_SOURCES:25 · isStatusSource:26 · PROC_SOURCES:28 · canProc:29 · clamp
 
 ## src/story.js
 
-chapterCache:29 · chapterFor:31 · roomsIn:41 · eliteRoom:42 · bossRoom:43 · curveRoom:44 · SURVIVE_CHUNKS:52 · SURVIVE_ROOMS:53 · roomGoal:55 · everyRoom:66 · WINGS:67 · NEW_BOOKS:134 · addBook:135 · actOf:145 · roomKind:148 · capTier:162 · wingBudget:163 · wingHp:164 · paceTier:169 · rawGap:175 · easeGap:179 · difficulty:180 · threat:211 · mix:215 · composeRoom:218 · composeExtra:242 · layoutSeed:248 · forcedRoom:250 · roomShape:256 · roomReward:268 · firstClearBonus:273
+chapterCache:29 · chapterFor:31 · roomsIn:41 · eliteRoom:42 · bossRoom:43 · curveRoom:44 · SURVIVE_CHUNKS:52 · SURVIVE_ROOMS:53 · roomGoal:55 · everyRoom:66 · WINGS:67 · NEW_BOOKS:134 · addBook:135 · actOf:145 · roomKind:148 · capTier:162 · wingBudget:163 · wingHp:164 · paceTier:169 · rawGap:175 · easeGap:179 · difficulty:180 · threat:211 · mix:215 · eliteOf:218 · composeRoom:221 · composeExtra:245 · layoutSeed:251 · forcedRoom:253 · roomShape:259 · roomReward:271 · firstClearBonus:276
 
 ## src/themes.js
 
