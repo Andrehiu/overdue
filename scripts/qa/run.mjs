@@ -961,6 +961,13 @@ async function noticeFlow() {
       const b = await page.$eval('#notice2 .art-hit', (e) => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && r.height >= 40; });
       record(area, 'a returning player sees it, button on screen', b);
       await shot(page, `notice-${name}`);
+      // A gamepad's A must press the notice's button, not a title button under it
+      await page.evaluate(() => { window.__padA = false; navigator.getGamepads = () => [{ axes: [0, 0, 0, 0], buttons: [{ pressed: window.__padA }] }]; });
+      await page.evaluate(() => { window.__padA = true; });
+      await page.waitForFunction(() => document.getElementById('notice2').hidden);
+      record(area, 'gamepad A closes it onto the bookshelf, no run starts underneath', await page.evaluate(() => { window.__padA = false; return __overdue.game.state === 'title' && !document.getElementById('story').hidden; }));
+      await page.evaluate(() => { localStorage.setItem('overdue.progress.v1', JSON.stringify({ ...JSON.parse(localStorage.getItem('overdue.progress.v1')), books: undefined })); }); await page.reload();
+      await page.waitForSelector('#notice2 .art-hit');
       await page.click('#notice2 .art-hit'); await page.waitForSelector(HIT('b0'));
       record(area, 'its button opens the bookshelf and saves "seen" inside books', await page.evaluate(() => document.getElementById('notice2').hidden && JSON.parse(localStorage.getItem('overdue.progress.v1')).books.notice === true));
       await page.reload(); await page.waitForFunction(() => window.__overdue);
@@ -1928,7 +1935,7 @@ async function momentsFlow(name, device) {   // slow look moments: card loops, t
   const newlyNarrow = (r.wide?.narrow || []).filter((card) => !mayBeNarrow.includes(card));
   record(area, 'a tall enough screen gives every card the wide loop except the 13 listed ones', device.viewport.height < 370 || (r.wide?.of === 36 && !newlyNarrow.length), `${r.wide?.of} cards, ${r.wide?.narrow?.length} narrow${newlyNarrow.length ? `, not on the list: ${newlyNarrow.join(' ')}` : ''}`);
   record(area, 'reduced motion: every card shows one still picture', st.length === 12 && st.every((x) => x.drawn && !x.moved), bad(st, (x) => x.drawn && !x.moved).join(' '));
-  record(area, '3/3: nothing moves for the moment, then the room starts', r.moment?.held < 0.05 && r.moment.later > 0.4, JSON.stringify(r.moment));
+  record(area, '3/3: nothing moves for the moment, then the room starts', r.moment?.held != null && r.moment.held < 0.05 && r.moment.later > 0.4, JSON.stringify(r.moment));
   record(area, '3/3: a tap skips it', r.skip?.then > 0.2, JSON.stringify(r.skip));
   record(area, 'the last hit of a room runs slow; with reduced motion it does not', r.slow < 0.55 && r.noSlow > 0.75, JSON.stringify({ slow: r.slow, noSlow: r.noSlow }));
   record(area, 'no page errors', !r.errors.length, r.errors.slice(0, 3).join('; '));
