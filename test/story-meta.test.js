@@ -29,8 +29,8 @@ function twin(S, w, r, p) {
 // What a finale's mechanic adds on top of the numbers threat() counts. Used only when a finale is compared with the finale before it
 // (never within a book), only from a measurement, never above 2. The proof stays the bot: docs/balance/1.41.0-western.md.
 //   28 (The Western): duels lost and their shots. 120 games, max Renovations: 0% cleared losing every duel, 31% with no duels.
-//   38 (The Clockwork Archive): the gears, four monsters and The Grandfather. 120 games: 23% cleared, wing 33 22%, at spawnMult 0.975 against 1.38.
-const MECHANIC = { 28: 2, 38: 1.45 };
+//   38 (The Clockwork Archive): the gears, four monsters and The Grandfather. 120 games: 20% cleared, wing 33 22%, at spawnMult 0.89 against 1.38.
+const MECHANIC = { 28: 2, 38: 1.56 };
 
 async function ladder() {
   const { BOOKS } = await load('books');
