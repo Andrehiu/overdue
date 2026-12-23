@@ -337,8 +337,8 @@ async function screensFlow(name, opts, full) {
     await shot(page, `${name}-build-strip`);
     await page.locator('#buildStrip .build-item[data-id=dewey]').click();
     await page.waitForTimeout(200);
-    const pp = await page.evaluate(() => { const p = document.querySelector('#buildPop'), r = p.getBoundingClientRect(); return { hidden: p.hidden, text: p.textContent, state: __overdue.game.state, l: r.left, t: r.top, r: r.right, b: r.bottom, vw: innerWidth, vh: innerHeight, n: Object.keys(__overdue.game.owned).length }; });
-    record(area, 'chip tap opens popover, picks no card', !pp.hidden && pp.state === 'upgrade' && /Dewey Decimal Guidance/.test(pp.text) && /1\/3/.test(pp.text) && /Choose Your Own Adventure: 🔖 Bookmark needed/.test(pp.text) && /Grants/.test(pp.text), pp.text.slice(0, 160));
+    const pp = await page.evaluate(() => { const p = document.querySelector('#buildPop'), r = p.getBoundingClientRect(); return { hidden: p.hidden, text: p.textContent, icons: p.querySelectorAll("svg").length, state: __overdue.game.state, l: r.left, t: r.top, r: r.right, b: r.bottom, vw: innerWidth, vh: innerHeight, n: Object.keys(__overdue.game.owned).length }; });
+    record(area, 'chip tap opens popover, picks no card', !pp.hidden && pp.state === 'upgrade' && /Dewey Decimal Guidance/.test(pp.text) && /1\/3/.test(pp.text) && /Choose Your Own Adventure: Bookmark needed/.test(pp.text.replace(/\s+/g, ' ')) && pp.icons >= 4 && /Grants/.test(pp.text), pp.text.slice(0, 160));
     record(area, 'popover stays on screen', pp.l >= 0 && pp.t >= 0 && pp.r <= pp.vw && pp.b <= pp.vh, `${Math.round(pp.l)},${Math.round(pp.t)}-${Math.round(pp.r)},${Math.round(pp.b)} in ${pp.vw}x${pp.vh}`);
     await shot(page, `${name}-build-popover`);
     if (full) {
@@ -513,7 +513,7 @@ async function screensFlow(name, opts, full) {
     }
     // v1.7.1: Mystery Shelf's bonus pick says why you get a second perk
     const bonusTitle = await page.evaluate(() => { const O = __overdue; O.game.bonusPicks = 1; O.showUpgrades(); return document.querySelector('#upgradeTitle').textContent; });
-    record(area, 'Mystery bonus pick is labelled 1 of 2', /^🎲 Mystery prize: bonus pick \(1 of 2\)/.test(bonusTitle), bonusTitle);
+    record(area, 'Mystery bonus pick is labelled 1 of 2', /^Mystery prize: bonus pick \(1 of 2\)/.test(bonusTitle.trim()) && await page.evaluate(() => !!document.querySelector('#upgradeTitle svg')), bonusTitle);
     // v1.14.1: Rare Books pick (+1 card, one stamped card that fits the build) and Mystery Shelf take-or-walk-away
     {
       const snap = await page.evaluate(() => { const O = __overdue; return { stats: JSON.parse(JSON.stringify(O.stats)), owned: { ...O.game.owned }, picks: O.game.picks.slice(), hp: O.player.hp, cards: O.game.cards }; });
@@ -1951,6 +1951,15 @@ async function bossClearFlow() {   // the chapter is saved when its boss falls, 
         return { top: t.top, bottom: t.bottom, left: t.left, right: t.right, pause: [p.left, p.top], h: innerHeight };
       }, [wing, room]);
       record('bossclear', `${w}x${h} wing ${wing} room ${room}: a tip sits in the top strip, clear of the floor and the pause button`, r.top >= 0 && r.bottom <= r.h * 0.13 && (r.right <= r.pause[0] || r.bottom <= r.pause[1]), JSON.stringify(r));
+      // DASH fades while a monster is under it (its label does not), and is full again once the floor there is free
+      const fade = await page.evaluate(() => {
+        const o = window.__overdue, c = document.querySelector('canvas').getBoundingClientRect(), b = document.querySelector('#btnDash'), q = b.getBoundingClientRect(), z = c.width / o.W;
+        const look = () => { o.render(); return [b.classList.contains('under'), getComputedStyle(b.querySelector('.lbl')).opacity]; };
+        o.enemies.splice(0); o.hazards.length = 0;
+        const x = (q.x + q.width / 2 - c.x) / z, y = (q.y + q.height / 2 - c.y) / z, e = o.makeEnemy('golem', x, y); e.x = x; e.y = y;
+        const over = look(); o.enemies.splice(0); return { over, free: look() };
+      });
+      record('bossclear', `${w}x${h}: DASH fades while a monster is under it, the label stays`, fade.over[0] === true && fade.over[1] === '1' && fade.free[0] === false, JSON.stringify(fade));
       await page.screenshot({ path: join(OUT, `boss-tip-${w}.png`) });
     }
     const left = await page.evaluate(() => { const o = window.__overdue; o.startRun('story', 19); o.startWave(2); o.stepN(2); const in19 = !!o.quietRoom; o.startRun('story', 1); o.stepN(2); return { in19, after: !!o.quietRoom }; });

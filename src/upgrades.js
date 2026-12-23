@@ -307,6 +307,9 @@ export function partnerBias(u, owned = {}) {
 export const OWNED_BIAS = [1, 2.5, 4];
 export const ownedBias = (u, owned = {}) => (u.kind === 'perk' ? OWNED_BIAS[owned[u.id] || 0] ?? 1 : 1);
 
+/** The first chapter of the first book deals no cursed books: a new player's first choice is three gains. */
+export const noCursedDeal = (mode, wing) => mode === 'story' && wing === 1;
+
 /**
  * Draw `n` distinct cards. An unlocked combo always takes the first slot;
  * the rest are weighted by rarity. `ctx.lights` = whether dynamic lighting is on.
@@ -318,7 +321,7 @@ export function rollUpgrades(rng, owned = {}, n = 3, ctx = {}) {
   if (specials.length && !ctx.noSpecial) out.push(rng.pick(specials));
   const pool = UPGRADES.filter((u) => u.kind !== 'combo' && u.kind !== 'master' && (owned[u.id] || 0) < u.max
     && !(u.needsLights && ctx.lights === false) && !banned.has(u.id) && !exclude.has(u.id)
-    && !(ctx.noCursed && u.kind === 'cursed'));   // v1.16.4: free perks are never cursed books
+    && !(ctx.noCursed && u.kind === 'cursed'));   // free perks and the first chapter: never cursed books
   while (out.length < n && pool.length) {
     const pick = rng.weighted(pool.map((u) => ({ u, w: u.weight * partnerBias(u, owned) * ownedBias(u, owned) * (ctx.weightMult ? ctx.weightMult(u) : 1) })), 'w').u;
     out.push(pick);

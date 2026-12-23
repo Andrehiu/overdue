@@ -11,7 +11,8 @@
   --sheet: linear-gradient(var(--paper) calc(100% - 5px), var(--paper-edge) calc(100% - 5px)); --drop: 4px 6px 0 rgba(0, 0, 0, .35);
   --outline: 0 0 2px var(--ink-line), 1.6px 0 0 var(--ink-line), -1.6px 0 0 var(--ink-line), 0 -1.6px 0 var(--ink-line), 0 2.6px 0 var(--ink-line), 1.2px 1.6px 0 var(--ink-line), -1.2px 1.6px 0 var(--ink-line), 1.2px -1.2px 0 var(--ink-line), -1.2px -1.2px 0 var(--ink-line);
 }
-[hidden] { display: none !important; }
+[hidden]:not(#btnGuideSkip) { display: none !important; }   /* that button is shown by body.guiding (game.css) */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* read aloud, not shown */
 
 /* =============================================================== the screen: a wood wall under one warm lamp.
    Centred while it fits; a screen that cannot fit starts at the top and scrolls under its pinned bottom row. */
@@ -125,7 +126,7 @@ body.touch .touch-hint { display: block; }
 #goStats dt { color: var(--soft); font-size: var(--t3); font-weight: 700; line-height: 1.15; } #goStats dd { font-weight: 900; line-height: 1.1; }
 .s-where, .s-fines, .s-score { grid-column: 1 / -1; }
 .s-where { display: flex; align-items: baseline; gap: .35em; white-space: nowrap; }
-#goStats .s-where dt { font-size: var(--t2); color: var(--soft); } .s-where dt::after { content: " ·"; }
+#goStats .s-where dt { font-size: var(--t2); color: var(--soft); } .s-where dt:first-child::after { content: " ·"; }
 .where-room { margin-left: auto !important; }
 .rooms { display: inline-flex; gap: 2.5px; align-items: center; } .rooms span { margin-left: 4px; }
 .rooms i { width: max(6px, calc(11px * var(--ui-scale))); height: max(12px, calc(19px * var(--ui-scale))); border: 1.8px solid var(--ink-line); border-radius: 3px; background: var(--rule); } .rooms i.on { background: var(--teal-b); } .rooms i.stop { background: #d8464f; }
@@ -192,7 +193,7 @@ body.touch .touch-hint { display: block; }
 .card .lvl { font-weight: 800; line-height: 1.1; letter-spacing: .06em; color: var(--soft); } .card.finale .lvl { color: var(--teal-ink); } .card .lvl .cap { letter-spacing: 0; }
 .card .hint:empty + .lvl { margin-top: auto; }
 .card .key { position: absolute; z-index: 1; left: 10px; bottom: 6px; font-size: var(--t3); } body.touch .key { display: none; }
-.card .stamp { position: absolute; z-index: 2; top: -9px; right: -6px; transform: rotate(4deg); padding: .1em .6em; font-size: var(--t3); font-weight: 900; line-height: 1.35; color: var(--brown); background: var(--gold); border: 2px solid var(--ink-line); border-radius: 6px; }
+.card .stamp { position: absolute; z-index: 2; top: -9px; right: 3px; transform: rotate(4deg); padding: .1em .6em; font-size: var(--t3); font-weight: 900; line-height: 1.35; color: var(--brown); background: var(--gold); border: 2px solid var(--ink-line); border-radius: 6px; }
 .screen .card.rare, .screen .card.combo { background: linear-gradient(#ffeeb4 calc(100% - 5px), #dcb752 calc(100% - 5px)); }
 .screen .card.combo .pic { background: linear-gradient(#5a3f8f, #a06fc0); }
 .screen .card.cursed { --pc: #8f1d24; background: linear-gradient(#f4d3c4 calc(100% - 5px), #cf9a88 calc(100% - 5px)); }
@@ -332,15 +333,16 @@ body.touch .touch-hint { display: block; }
   #gameover, #upgrade { gap: 5px; --pad-t: max(5px, var(--sa-t)); } #gameover .cols { padding: 6px 9px 9px; }
   #gameover .cols > div:first-child { row-gap: 5px; } #goStats { gap: 5px; } .s-fines .big { font-size: calc(var(--t1) * 1.3); } .s-fines { padding-block: 2px 5px; } .s-num { padding: 1px 3px; }
   #upgradeTitle { min-height: 34px; } .screen .card { gap: 2px; }
+  #settings:has(#statsOut:not([hidden])) .toggles label { min-height: 27px; } #settings #statsOut { height: 24px; } #settings .progress-tools { padding-block: 5px 8px; }
   #howto { gap: 5px; } #howto .cols > * { padding: 5px 10px 8px; } #howto .cols > .howto-controls, #howto .cols > :first-child { flex: .8; } #howto .cols > :last-child { flex: 1.25; } #howto .cols { line-height: 1.13; gap: 8px; } .bestiary, .controls { gap: 1px 8px; } .perks-box { padding: 1px 12px 4px; }
 }
 @media (max-width: 760px) {
   #gameover h2 { font-size: 18px; } #gameover .cols > div:first-child { column-gap: 9px; row-gap: 4px; } #goStats { gap: 4px; } #gameover .cols { padding: 5px 7px 8px; }
   .s-where, #goStats .s-where dt { font-size: 12px; letter-spacing: -.01em; } .rooms { gap: 1.5px; }
-  #gameover.screen:is(.won, .endless) .build-item { padding: 2px 5px; } #gameover.endless .go-face { display: none; } #gameover.endless #goStats { grid-column: 1 / -1; }
+  #gameover.screen:is(.won, .endless) .build-item { padding: 2px 5px; } #gameover.endless .go-face { grid-area: 1 / 1; justify-self: end; align-self: start; } #gameover.endless .go-face canvas { display: none; } #gameover.endless .go-face b { font-size: 11px; line-height: 1; text-align: right; } #gameover.endless .s-num dt { white-space: nowrap; letter-spacing: -.03em; } #gameover.endless .cols > div:first-child #goStats { grid-template-columns: 1fr 1.6fr 1fr 1fr; } #scoreForm :is(button, input) { min-height: 38px; } #gameover.endless #goStats { grid-column: 1 / -1; }
   #buildStrip .bi-name { display: none; } .build { gap: 4px; } .screen #buildStrip .build-item { padding-block: 1px; }
   #howto { gap: 3px; --pad-t: max(2px, var(--sa-t)); letter-spacing: -.025em; } .screen#howto > h2 { min-height: 22px; font-size: 18px; } #howto .cols > * { padding: 3px 8px 6px; } #howto .cols { line-height: 1.07; } #howto > p.small { line-height: 1.05; } #howto .cols > :last-child { flex: 1.45; } #howto .controls { gap: 0 6px; }
-  #upgrade { gap: 3px; --pad-t: max(2px, var(--sa-t)); padding-bottom: max(2px, var(--sa-b)); } #upgradeTitle { min-height: 30px; } #btnRenew { min-height: 36px; } .card .pic { height: 46px; }
+  #upgrade { gap: 3px; --pad-t: max(2px, var(--sa-t)); padding-bottom: max(2px, var(--sa-b)); } #upgradeTitle { min-height: 30px; } #btnRenew { min-height: 36px; } .card .pic { height: 48px; border-width: 2px; } .cards:has(> :nth-child(4)) .card { padding: 5px 5px 8px; }
   .cards:has(> :nth-child(5)) { gap: 5px; } .cards:has(> :nth-child(5)) .card { padding: 4px 4px 7px; } .cards:has(> :nth-child(5)) .card .hint { letter-spacing: -.02em; line-height: 1.08; }
   #settings, #shop, #bag, #backup { gap: 3px; --pad-t: max(2px, var(--sa-t)); } .screen#backup > h2 { min-height: 24px; font-size: 18px; } .backup-box { padding: 5px 8px 8px; gap: 4px 10px; } #backup .restore-confirm { padding: 2px; } #backup .restore-confirm p { margin-bottom: 1px; }
   .screen#bag > h2 { font-size: 18px; } .bag-info { line-height: 1.05; }

@@ -55,7 +55,7 @@ export function layEnd(rows, { won, story, unlocked }) {
   main.prepend(face);
   if (story) {
     const room = left.get('Room reached'); left.delete('Room reached');
-    const where = pair('s-where', rows[0][0]), r = el('dd', 'where-room'); r.append(pips(room)); r.title = 'Room reached'; where.append(r); dl.append(where);
+    const where = pair('s-where', rows[0][0]), r = el('dd', 'where-room'); r.append(pips(room)); const label = el('dt', 'sr'); label.textContent = 'Room reached'; where.append(label, r); dl.append(where);
   } else {   // "18,240 ★ new personal best": the number large, the rest a note
     const s = pair('s-score', 'Score'), d = s.lastChild, [n, ...rest] = d.textContent.split(' ');
     d.textContent = n; if (rest.length) { const b = el('dd', 's-best'); b.textContent = rest.join(' '); s.append(b); } dl.append(s);
