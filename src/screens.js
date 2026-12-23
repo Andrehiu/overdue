@@ -9,7 +9,7 @@ import { NEW_IN_1_15, NEW_IN_1_27, pips, byId, normalizeTips } from './upgrades.
 import { bagUnlocked, RENOVATIONS, level, nextCost, renoText, canBuy, buy, strapCost, slots, buyStrap, buyKit, normalizeProgress, resetProgress, recordRun, unlockEverything, PROGRESS_KEY } from './meta.js';
 import { KITS, kitById } from './kits.js';
 import { roomsIn, WINGS } from './story.js';
-import { bookOf, chapterOf } from './books.js';
+import { STORY_CAP, bookOf, chapterOf } from './books.js';
 import { chapterLabel, contInfo, nextUp, placeName } from './book-menu.js';
 import { stoppedBy } from './stopped.js';
 import { iconize, setText, setLabel } from './icons.js';
@@ -49,7 +49,7 @@ function renderStoryButtons() {
   setLabel($('#btnContinue'), c.again ? '▶ Play again' : '▶ Continue');
   $('#btnContinue .cap').textContent = c.again || (c.chapter ? `${c.book} · chapter ${c.chapter}` : `Lost chapter: ${c.name}`);
   $('#btnStory').classList.toggle('primary', !played);
-  setLabel($('#btnStory'), played ? '📚 Bookshelf' : '▶ Story');
+  setLabel($('#btnStory'), played ? '📚 Bookshelf' : '▶ Story'); $('#btnStory .cap').textContent = STORY_CAP;
 }
 
 /** The pinned bottom button row is never wider than the content column above it (the widest block on that screen); buttons wrap. */

@@ -108,7 +108,7 @@ const TITLE_FIT_JS = () => {
 };
 
 const browser = await chromium.launch();
-// The 2.0 notice is on with ?debug=1 and would cover the title of every returning-save flow; bookshelfFlow checks it on its own.
+// The 2.0 notice would cover the title of every returning-save flow; noticeFlow and releaseSaveFlow check it on their own.
 const newContext = browser.newContext.bind(browser);
 browser.newContext = async ({ notice2 = false, ...opts } = {}) => {
   const ctx = await newContext(opts);
@@ -1001,6 +1001,59 @@ async function noticeFlow() {
       record(area, 'no page errors', errs.length === 0, errs.join('; ').slice(0, 200));
     } catch (e) { record(area, 'notice flow completed', false, e.message.split('\n')[0]); }
     await ctx.close();
+  }
+  return record.list;
+}
+
+/** v2.0.0: what a real player gets, so the shipped page without ?debug. Saves made by the v1.31.0 game (made-up play) see the notice until its
+ *  button is pressed and never after, lose nothing, and Continue names the right chapter; a first visit has no notice. */
+const V131_SAVES = [['v131-full', 'The Night Shift · chapter 4'], ['v131-wing10-cleared', 'The Sunken Stacks · chapter 1'], ['v131-all-18-cleared', 'The Horror · chapter 1']];
+async function releaseSaveFlow() {
+  const record = recorder(), url = URL0.replace('?debug=1', '');
+  const phone = devices['iPhone 13 landscape'], size = (width, height) => ({ ...phone, viewport: { width, height }, screen: { width, height } });
+  const UP = () => !document.getElementById('notice2').hidden, DATA = () => Object.fromEntries(Object.entries(localStorage));
+  for (const [name, dev] of [['844x390', size(844, 390)], ['667x331', size(667, 331)], ['ipad', devices['iPad Pro 11 landscape']], ['upright', devices['iPhone 13']]]) {
+    const area = `release/${name}`;
+    const open = async (save) => {
+      const ctx = await browser.newContext({ ...dev, notice2: true }), errs = [];
+      ctx.on('page', (p) => p.on('pageerror', (e) => errs.push(e.message)));
+      if (save) await ctx.addInitScript((s) => { if (location.protocol === 'http:' && localStorage.length === 0) for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); }, save);
+      const visit = async () => { const p = await ctx.newPage(); await p.goto(url); await p.waitForSelector('body.ready'); return p; };
+      return { ctx, errs, visit };
+    };
+    try {
+      for (const [file, chapter] of name === '844x390' ? V131_SAVES : V131_SAVES.slice(0, 1)) {
+        const { _note, ...save } = JSON.parse(readFileSync(join(ROOT, `test/fixtures/saves/${file}.json`), 'utf8'));
+        const { ctx, errs, visit } = await open(save);
+        const kept = (d) => { const { books, ...now } = JSON.parse(d['overdue.progress.v1']), was = JSON.parse(save['overdue.progress.v1']); return now.unlocked >= was.unlocked && JSON.stringify({ ...now, unlocked: 0 }) === JSON.stringify({ ...was, unlocked: 0 })   // all 18 cleared: 19 exists now, so it opens
+          && Object.keys(save).every((k) => k === 'overdue.progress.v1' || k === 'overdue.tips.v1' || d[k] === save[k]) && JSON.parse(save['overdue.tips.v1']).seen.every((id) => JSON.parse(d['overdue.tips.v1']).seen.includes(id)); };
+        let page = await visit();
+        const hit = await page.$eval('#notice2 .art-hit', (e) => { const r = e.getBoundingClientRect(); return { in: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight, short: Math.round(Math.min(r.width, r.height)) }; }).catch(() => ({}));
+        record(area, `${file}: the notice shows, its button on screen and big enough`, await page.evaluate(UP) && hit.in && hit.short >= 40, JSON.stringify(hit));
+        if (file === 'v131-full') await shot(page, `release-notice-${name}`);
+        await page.close(); page = await visit();
+        record(area, `${file}: closing the app on the notice loses nothing, and it is there next time`, await page.evaluate(UP) && kept(await page.evaluate(DATA)));
+        await page.tap('#notice2 .art-hit'); await page.waitForSelector(HIT('b0'));
+        await page.close(); page = await visit();
+        const cap = await page.textContent('#btnContinue .cap');
+        record(area, `${file}: never again after its button; fines, Renovations, unlocks, scores, Codex, name and settings all kept`, !(await page.evaluate(UP)) && kept(await page.evaluate(DATA)));
+        record(area, `${file}: Continue leads to ${chapter}`, cap === chapter, cap);
+        record(area, `${file}: no page errors`, errs.length === 0, errs.join('; ').slice(0, 200));
+        await ctx.close();
+      }
+      const { ctx, errs, visit } = await open(null);
+      let page = await visit();
+      const first = await page.evaluate(() => ({ notice: !document.getElementById('notice2').hidden, cont: !document.getElementById('btnContinue').hidden, cap: document.querySelector('#btnStory .cap').textContent }));
+      record(area, 'first visit: no notice, one Story button with its caption', !first.notice && !first.cont && first.cap === 'books of five chapters', JSON.stringify(first));
+      await page.tap('#btnStory'); await page.waitForSelector('#story .art-hit');
+      const ids = await page.$$eval('#story .art-hit', (l) => l.map((b) => b.dataset.id));
+      record(area, 'first visit: Story opens the first book with a chapter to start', ids.includes('start') && ids.includes('c0') && !ids.includes('b0'), ids.join(' '));
+      if (name === '844x390') await shot(page, 'release-first-visit-story');
+      await page.close(); page = await visit();
+      record(area, 'second visit of a new player: still no notice', !(await page.evaluate(UP)));
+      record(area, 'first visit: no page errors', errs.length === 0, errs.join('; ').slice(0, 200));
+      await ctx.close();
+    } catch (e) { record(area, 'release save flow completed', false, e.message.split('\n')[0]); }
   }
   return record.list;
 }
@@ -2538,7 +2591,7 @@ async function basicsFlow() {
     await page.reload(); await page.waitForSelector('body.ready', { timeout: 10000 }).catch(() => {});
     const offTitle = await page.evaluate(() => ({ screen: !document.getElementById('title').hidden, label: document.querySelector('.version-label').textContent }));
     await shot(page, 'basics-title-offline');
-    record(area, 'offline: reload shows the title screen', offTitle.screen && /v1\./.test(offTitle.label), offTitle.label);
+    record(area, 'offline: reload shows the title screen', offTitle.screen && offTitle.label.includes(`v${BUILD.version}`), offTitle.label);
     await page.evaluate(() => __overdue.startRun('endless')); await page.waitForTimeout(700);
     record(area, 'offline: a run starts and plays', await page.evaluate(() => __overdue.game.state === 'playing' && Number.isFinite(__overdue.player.x)));
     const noQuery = await ctx.newPage(); await noQuery.goto(base); await noQuery.waitForSelector('body.ready', { timeout: 10000 }).catch(() => {});
@@ -2690,6 +2743,7 @@ async function basicsFlow() {
   if (want('wings')) for (const [n, o] of [TARGETS[0], TARGETS.find(([k]) => /iphone-se/.test(k)) || TARGETS[0], TARGETS.find(([k]) => /^ipad-landscape$/.test(k)) || TARGETS[1]]) tasks.push(() => wingsFlow(n, o));
   if (want('act2')) tasks.push(() => act2Flow());
   if (want('menus') || want('notice')) tasks.push(() => noticeFlow());
+  if (want('menus') || want('notice')) tasks.push(() => releaseSaveFlow());
   if (want('lookfeel')) tasks.push(() => lookFeelFlow());
   if (want('readability')) tasks.push(() => readabilityFlow());
   if (want('atmosphere')) tasks.push(() => atmosphereFlow());

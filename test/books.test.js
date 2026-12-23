@@ -1,7 +1,7 @@
 // The seven books' lists and helpers (src/books.js). Pure data, no DOM.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-const { BOOKS, wingsOf, isBuilt, bookOf, chapterOf, isLost, nextChapter, tierOf } = await import('../src/books.js');
+const { BOOKS, wingsOf, isBuilt, bookOf, chapterOf, isLost, nextChapter, tierOf, countWord, STORY_CAP } = await import('../src/books.js');
 const { WINGS } = await import('../src/story.js');
 
 test('seven books hold wings 1-43 exactly once, five main chapters each', () => {
@@ -30,4 +30,12 @@ test('a book is built only when all its wings exist', () => {
 test('tiers: wing - 1 for existing wings, stored for new ones', () => {
   assert.equal(tierOf(1), 0); assert.equal(tierOf(18), 17); assert.equal(tierOf(19), 18); assert.equal(tierOf(43), 42); assert.equal(tierOf(99), null);
   for (let w = 1; w <= 43; w++) assert.ok(Number.isInteger(tierOf(w)), `wing ${w} has a tier`);
+});
+test('menu texts that name how many books or chapters there are agree with the data', async () => {
+  const { NOTICE } = await import('../src/art/shelf.js');
+  const { WORDS } = await import('../src/art/finale.js');
+  const books = countWord(BOOKS.length), chapters = countWord(BOOKS[0].main.length);
+  assert.equal(STORY_CAP, `books of ${chapters} chapters`);
+  assert.equal(NOTICE.lines[0][0].toLowerCase(), `${books} books`); assert.match(NOTICE.lines[0][1], new RegExp(`\\b${chapters} chapters`));
+  assert.match(WORDS.sub, new RegExp(`\\b${books} books`));
 });
