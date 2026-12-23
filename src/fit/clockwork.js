@@ -1,5 +1,6 @@
 // Book 6, The Clockwork Archive: rules (gears.js, clockwork-enemies.js) to art (art/clockwork.js). See fit/common.js.
 //   draw, every frame:  drawTick(ctx, fitTick(m, m.fig, player), env)   (and the Tell with the same figure)
+import { LAYOUTS } from '../gear-floors.js';
 import { CLOCK } from '../clockwork-enemies.js';
 import { PAGE_REACH, PLAYER_R, body, pose } from './common.js';
 import { GEARS } from '../gears.js';
@@ -92,30 +93,13 @@ export function standClock(arena, pivot, H, cols, cell) {
   return { x: Math.round(pivot.x - 250), y: Math.round(H * 0.7) };
 }
 
-// Where the gears go, per room kind: [x and y as shares of the room, radius in px]. 'first' teaches (one gear on the way through the
-// middle, sometimes a second), 'floor' turns most of the open floor, 'clock' puts one each side of The Grandfather.
-const LAYOUTS = {
-  first: [
-    [[0.5, 0.52, 140]],
-    [[0.5, 0.52, 135], [0.19, 0.34, 115]],
-    [[0.5, 0.48, 135], [0.81, 0.66, 115]],
-  ],
-  floor: [
-    [[0.2, 0.3, 140], [0.355, 0.68, 140], [0.8, 0.3, 140], [0.645, 0.68, 140], [0.5, 0.22, 95]],
-    [[0.21, 0.28, 140], [0.79, 0.28, 140], [0.5, 0.5, 140], [0.21, 0.75, 140], [0.79, 0.75, 140]],
-    [[0.2, 0.7, 140], [0.355, 0.32, 140], [0.8, 0.7, 140], [0.645, 0.32, 140], [0.5, 0.78, 95]],
-  ],
-  clock: [
-    [[0.23, 0.53, 145], [0.77, 0.53, 145], [0.5, 0.82, 95], [0.07, 0.2, 80], [0.93, 0.2, 80]],
-  ],
-};
-
 /**
  * The gears of one room, and the shelves taken out to make room for them (changes `arena`: shelves only ever disappear, so no
  * path closes). kind = 'first' | 'floor' | 'clock'; the boss room passes its start spot and keepOut. Returns createGears() opts.
  */
 export function clearForGears(arena, W, H, seed, kind, cols, cell) {
-  const rng = new Rng(hashString(`layout:${seed}`)), list = LAYOUTS[kind], pick = list[rng.int(0, list.length - 1)];
+  const rng = new Rng(hashString(`layout:${seed}`)), list = LAYOUTS[kind], drawn = list[rng.int(0, list.length - 1)];
+  const pick = (kind === 'floor' && list[arena.gearFloor]) || drawn;   // a room shape built round one gear floor brings that floor along (src/book-shapes.js)
   const flip = kind !== 'clock' && rng.chance(0.5);
   const layout = pick.map(([fx, fy, r]) => ({ x: (flip ? 1 - fx : fx) * W, y: fy * H, r }));
   const near = (q) => layout.some((g) => Math.hypot(g.x - Math.max(q.x, Math.min(q.x + q.w, g.x)), g.y - Math.max(q.y, Math.min(q.y + q.h, g.y))) < Math.min(g.r, g.x - 14, W - g.x - 14, g.y - 14, H - g.y - 14) + GEARS.shelfGap);

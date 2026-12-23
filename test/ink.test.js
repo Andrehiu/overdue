@@ -6,7 +6,7 @@ import * as I from '../src/ink.js';
 import { Rng } from '../src/util.js';
 
 const DT = 1 / 60;
-const SHAPES = ['scatter', 'aisles', 'pillars', 'maze', 'reading', 'bridge', ...A.WATER_SHAPES, 'harbour', A.HULL_SHAPE];
+const SHAPES = ['scatter', 'aisles', 'pillars', 'maze', 'reading', 'bridge', ...A.WATER_SHAPES, 'harbour', A.HULL_SHAPE, 'brokenrows', 'askew'];
 const open = (cols = 32, rows = 18, shelves = []) => {
   const solid = new Uint8Array(cols * rows);
   for (const [x, y] of shelves) solid[y * cols + x] = 1;

@@ -11,6 +11,7 @@
 //  mark(g, v)   floor stain, 20 px half, two variants, flat and dull
 //  parts        { name: [half, lit, variants, draw(g, L, v)] }    librarian parts; lit = cached per 8 light directions
 //  under(o), over(o), floor(o)   level 3 librarian. o = { ctx, p, pose, gs, t, motion, s, body(draw), part(name, v), free(name, v, x, y, rot, sx, sy, alpha) }
+//  art          drawing helpers the combo looks reuse (looks-combo-art.js)
 //  unlock       { hit: [name, variant, spin], pair, bit: part name }   pair = the hit's variants 0 and 1, this far apart
 import { TAU, INK, GOLD, toon, tEll, tBox, tPoly, fillEll, stroke } from '../toon.js';
 
@@ -36,7 +37,7 @@ export const LOOKS2 = {};
   const swallow = (g, x, y, rot, w = 5) => { g.save(); g.translate(x, y); g.rotate(rot); tPoly(g, [[1, -w], [-11, -w - 1], [-6.5, 0], [-11, w + 1], [1, w]], C.ribbon, MID, 4); g.restore(); };
   const loops = (g, paint) => { for (const s of [-1, 1]) paint((q) => { q.moveTo(0, 0); q.bezierCurveTo(s * 14, -34, s * 52, -30, s * 44, -4); q.bezierCurveTo(s * 40, 14, s * 14, 10, 0, 0); q.closePath(); }, s); };
   LOOKS2.bookmark = {
-    col: C, life: 0.34,
+    art: { swallow, wave }, col: C, life: 0.34,
     book: { half: 45, back: 25, band: 12, frames: 3, draw(g, level, f) {
       const end = -24 - level * 13, w = wave(-7, end, 5.6, f * 2.1), [ex, ey] = w[14], [px, py] = w[12];
       swallow(g, ex, ey, Math.atan2(py - ey, px - ex), 3.4); line(g, w, C.ribbon, 5); stroke(g, w.map(([x, y]) => [x, y - 1]), C.pale, 1.1);
@@ -87,7 +88,7 @@ export const LOOKS2 = {};
   };
   const fall = (g, i) => { const a = (i / 6) * TAU + 0.75, d = 32 + rnd(i + 4) * 8; g.translate(Math.cos(a) * d, Math.sin(a) * d); g.rotate(a + rnd(i) * 1.4); };
   LOOKS2.spinebreaker = {
-    col: C, life: 0.5,
+    art: { CRACK }, col: C, life: 0.5,
     book: { half: 29, back: 4, band: 17, frames: 2, draw(g, level, f) {
       for (let i = 0; i < level + 1; i++) { const y = [-7, 6, 0, -2][i], x = -18 - i * 2.4 - f * 2; rect(g, x - 2.8, y - 2.8, 5.6, 5.6, INK); rect(g, x - 1.6, y - 1.6, 3.2, 3.2, C.dust); }
       tBox(g, -13, -12.4, 27, 24.8, 2, C.cover, MID);
@@ -173,7 +174,7 @@ export const LOOKS2 = {};
     const dive = q.motion ? Math.max(0, (q.k - 0.55) / 0.45) : 0, a = (i / n) * TAU + (q.motion ? q.k * 5.2 : 0.5), r = 19 * q.size * (1 - dive * 0.86); return [q.x + Math.cos(a) * r, q.y + Math.sin(a) * r * 0.92, dive > 0 ? a + Math.PI : a + 1.75];
   };
   LOOKS2.dewey = {
-    col: C, life: 0.5,
+    art: { bird }, col: C, life: 0.5,
     book: { half: 29, back: 5, band: 25, frames: 2, draw(g, level, f) { bird(g, f, 1); for (let i = 1; i < level; i++) { g.save(); g.translate(-23, i === 1 ? -11 : 11); bird(g, (f + i) % 2, 0.42); g.restore(); } } },
     hits: { bird: [2, (g, v) => bird(g, v, 1.05), 27] },
     glints: { bird: [2, (g, v) => { g.strokeStyle = C.pale; g.lineWidth = 1.7; for (const s of [-1, 1]) { const w = WING[v]; g.beginPath(); g.moveTo(22, 0); for (const [x, y] of [w[1], w[2], w[3], [-9, 3], [-20, 6]]) g.lineTo(x * 1.1, y * 1.1 * s); g.stroke(); } }] },
@@ -204,7 +205,7 @@ export const LOOKS2 = {};
   const volume = (g, x, y, n, w = 19, h = 7.4) => { tBox(g, x - w / 2, y - h / 2, w, h, 1.2, C.vol, MID); rect(g, x + w / 2 - 2, y - h / 2 + 1, 1.8, h - 2, C.page); rect(g, x - w / 2, y - h / 2, 2, h, C.trim); for (let i = 0; i < n; i++) rect(g, x - 2.6 + i * 3 - (n - 1) * 1.5 + 1.4, y - 2.2, 1.7, 4.4, C.pale); };
   const BARS = [[-13, 0], [0, 6], [13, 0]];
   LOOKS2.trilogy = {
-    col: C, life: 0.6,
+    art: { volume }, col: C, life: 0.6,
     book: { half: 24, back: 4, band: 17, frames: 2, draw(g, level, f) {
       if (level > 1) for (const y of [-10, 0, 10]) stroke(g, [[-14 - f * 3 + (y ? 0 : 5), y], [-20 - level - f * 2 + (y ? 0 : 5), y]], C.pale, 1.6);
       volume(g, -2, -10, 1); volume(g, -2, 10, 3); volume(g, 4, 0, 2);
@@ -254,7 +255,7 @@ export const LOOKS2 = {};
   const note = (g, v, c, w, x = 0, y = 0) => { g.save(); g.translate(x, y); const [heads, stem] = NOTE[v]; stroke(g, stem, c, w); if (v === 1) stroke(g, [[-7, -9], [15, -13]], c, w + 1.4); for (const [a, b, rx, ry] of heads) fillEll(g, a, b, rx + (w - 4) / 2, ry + (w - 4) / 2, c, -0.35); g.restore(); };
   const arcs = (g, r, c, w, n = 4) => { g.strokeStyle = c; g.lineWidth = w; g.lineCap = 'round'; for (let i = 0; i < n; i++) { const a = (i / n) * TAU + 0.4; g.beginPath(); g.arc(0, 0, r, a, a + (TAU / n) * 0.62); g.stroke(); } };   // broken rings: an unbroken circle is how enemies warn
   LOOKS2.audiobook = {
-    col: C, life: 0.45,
+    art: { note, arcs }, col: C, life: 0.45,
     book: { half: 17, back: 0, band: 17, frames: 1, spin: 9, draw(g, level) {
       tEll(g, 0, 0, 12.4, 12.4, C.vinyl, MID); g.strokeStyle = C.groove; g.lineWidth = 0.6; for (const r of [7, 9.4]) { g.beginPath(); g.arc(0, 0, r, 0, TAU); g.stroke(); }
       for (const a of [0.2, 0.2 + Math.PI]) { g.strokeStyle = C.pale; g.lineWidth = 3.2; g.lineCap = 'butt'; g.beginPath(); g.arc(0, 0, 8.6, a, a + 0.5); g.stroke(); }   // the shine that shows it turning
@@ -319,7 +320,7 @@ export const LOOKS2 = {};
   const BASE = [[-48, 24], [-20, 28], [0, 33], [20, 28], [48, 24], [48, 32], [20, 37], [0, 42], [-20, 37], [-48, 32]];
   const page = (g, s, w, h) => { tPoly(g, [[-9, 0], [-9 - h, s * w], [8 - h * 0.3, s * w], [9, 0]], C.paper, MID, 4.2); stroke(g, [[-7 - h * 0.6, s * w * 0.66], [5 - h * 0.2, s * w * 0.66]], C.mint, 1.6); };
   LOOKS2.popup = {
-    col: C, life: 0.62,
+    art: { page, FIG }, col: C, life: 0.62,
     /** The book opens during its first 0.16 s in the air. */
     book: { half: 24, back: 0, band: 21, frames: 3, frame: (s, motion) => (s.age === undefined || !motion ? 2 : s.age < 0.07 ? 0 : s.age < 0.16 ? 1 : 2), draw(g, level, f) {
       if (f === 0) { tBox(g, -9, -6, 18, 12, 1.6, C.deep, MID); rect(g, 6.6, -4.4, 1.8, 8.8, C.paper); return; }
@@ -362,7 +363,7 @@ export const LOOKS2 = {};
   /** A flat paw print, toes to +x. */
   const print = (g, x, y, z, c, rot = 0) => { g.save(); g.translate(x, y); g.rotate(rot + Math.PI / 2); g.scale(z, z); g.translate(0, -6); g.fillStyle = c; g.beginPath(); pad(g); g.fill(); for (const [a, b, rx, ry, t] of TOES) fillEll(g, a, b, rx, ry, c, t); g.restore(); };
   LOOKS2.librarycat = {
-    col: C, life: 0.42,
+    art: { print, pad, TOES }, col: C, life: 0.42,
     book: { half: 38, back: 18, band: 16, frames: 1, draw(g, level) {
       for (let i = 0; i < level + 1; i++) { const x = -19 - i * 11.5, y = i % 2 ? 6 : -6, z = 0.18 - i * 0.012; print(g, x, y, z * 1.55, INK); print(g, x, y, z, C.pale); }
       for (const s of [-1, 1]) tPoly(g, [[4, s * 4], [14, s * 9.6], [10.5, s * 1.5]], C.fur, MID, 4);   // the book has ears
@@ -408,7 +409,7 @@ export const LOOKS2 = {};
   const curl = (g, a, c, w) => { g.strokeStyle = c; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); for (let j = 0; j <= 8; j++) { const u = j / 8, r = 46 - u * 27, b = a + 0.36 + u * 1.15; if (j) g.lineTo(Math.cos(b) * r, Math.sin(b) * r); else g.moveTo(Math.cos(b) * r, Math.sin(b) * r); } g.stroke(); };
   const HEM = [[-30, -20], [-26, -14], [-31, -8], [-25, -3], [-32, 3], [-26, 9], [-31, 15], [-27, 20]];
   LOOKS2.lastchapter = {
-    col: C, life: 0.55,
+    art: { tongue, scrap }, col: C, life: 0.55,
     book: { half: 31, back: 10, band: 16, frames: 3, draw(g, level, f) {
       const l = 12 + level * 5, j = [0, 3, -2][f];
       tongue(g, -5, -6, 0.2, l + j, 4.6); tongue(g, -5, 6, -0.2, l - j, 4.6); tongue(g, -8, 0, 0, l + 7 - j, 5.2);

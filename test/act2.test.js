@@ -120,7 +120,7 @@ test('v1.17.0 wings 13-16: Act II, 9 rooms, harder than the previous wing at eve
     assert.ok(!A.WATER_SHAPES.includes(S.roomShape(w, 5)), 'elite room is open ground');
   }
   assert.equal(S.roomShape(15, 9), 'harbour'); assert.notEqual(S.roomShape(14, 9), 'harbour');
-  assert.equal(S.WINGS[14].taunt, 'No ship leaves this harbour with an overdue book. Including yours.');
+  assert.equal(S.WINGS[14].taunt, 'No ship leaves with an overdue book.');
   // v1.20.0: wing 16 uses the plain tome boss (no `boss` field), so its room 9 is an ordinary open-ground boss room, not the harbour
   assert.equal(S.WINGS[15].id, 'reservoir'); assert.equal(S.WINGS[15].boss, undefined);
   assert.notEqual(S.roomShape(16, 9), 'harbour'); assert.ok(!A.WATER_SHAPES.includes(S.roomShape(16, 9)), 'boss room is open ground');
