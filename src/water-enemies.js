@@ -95,6 +95,11 @@ export function nearestWalkway(walk, cols, rows, cell, x, y) {
   }
   return best;
 }
+/** After the crowd pushed each other: a water enemy left off the water goes back to its last good spot (e.wx, e.wy).
+ *  One born off the water has none yet (a split copy never got one): where it stands is that spot, or its position would be lost for good. */
+export function holdInWater(e, water, cols, rows, cell) {
+  if (e.wx === undefined || discInWater(water, cols, rows, cell, e.x, e.y, e.r * 0.6)) { e.wx = e.x; e.wy = e.y; } else { e.x = e.wx; e.y = e.wy; }
+}
 /** Does this room have enough water for water enemies? */
 export const hasWater = (arena) => !!(arena && arena.water && arena.water.some(Boolean));
 
