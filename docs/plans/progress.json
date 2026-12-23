@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T13:40:17Z",
+ "updated": "2026-12-23T13:45:53Z",
  "headline": "2.0 is now one bigger release: new chapter bosses, one look for every menu and a room of its own for every book go in before it ships. Nothing new is live for players.",
  "stages": [
   {
@@ -205,28 +205,28 @@
    "id": "w50",
    "order": 1,
    "task": "Music for every book (2.1)",
-   "latest": "First version ready to listen to",
-   "note": "Waiting for my review"
+   "latest": "Merged into the later releases",
+   "note": "Done"
   },
   {
    "id": "w51",
    "order": 1,
    "task": "Art for the special rooms (2.1)",
-   "latest": "Boss entrances are done; just started on this",
-   "note": "Until about 00:10"
+   "latest": "All seven rooms have art; two small fixes left",
+   "note": "Until 22:35"
   },
   {
    "id": "w52",
    "order": 1,
    "task": "Special rooms for all seven books (2.1)",
-   "latest": "All seven rooms are built",
-   "note": "Waiting for my review"
+   "latest": "All seven rooms merged into the later releases",
+   "note": "Done"
   },
   {
    "id": "w54",
    "order": 1,
    "task": "The library (2.2)",
-   "latest": "Just started",
+   "latest": "Café, Map room and Gallery work",
    "note": "Until about 00:10"
   }
  ],
@@ -281,6 +281,11 @@
   }
  ],
  "log": [
+  {
+   "id": "l42",
+   "at": "2026-12-23T13:45:53Z",
+   "text": "Later releases: seven special rooms and music for every book are merged"
+  },
   {
    "id": "l41",
    "at": "2026-12-23T13:40:17Z",
@@ -375,12 +380,6 @@
    "id": "l23",
    "at": "2026-12-23T06:43:20Z",
    "text": "Critics' verdict: superb last chapters, too much of the same in between"
-  },
-  {
-   "id": "l22",
-   "at": "2026-12-23T06:30:35Z",
-   "text": "All 35 chapters balanced, water as fast as live, THE END at half size",
-   "link": "https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq"
   }
  ]
 }
