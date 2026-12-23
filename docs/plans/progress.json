@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-23T00:04:15Z",
- "headline": "Stages 1 to 15 are done and in the preview. The last book, The Unwritten, is being built. Nothing new is live for players.",
+ "updated": "2026-12-23T01:44:04Z",
+ "headline": "All 17 stages are built and in the preview: seven books, 35 chapters. Now the final difficulty pass, then the final test. Nothing new is live for players.",
  "stages": [
   {
    "id": "s01",
@@ -98,13 +98,13 @@
    "id": "s16",
    "n": 16,
    "title": "The Unwritten, first half",
-   "status": "building"
+   "status": "done"
   },
   {
    "id": "s17",
    "n": 17,
    "title": "The Unwritten, second half",
-   "status": "building"
+   "status": "done"
   }
  ],
  "books": [
@@ -177,43 +177,43 @@
    "id": "w7",
    "order": 1,
    "task": "The Conservatory: make the vines matter more",
-   "latest": "Started 07:40",
-   "note": "Has until 09:15"
+   "latest": "One fix saved; vines and retuning under way",
+   "note": "Has until 10:45"
   },
   {
    "id": "w8",
    "order": 2,
    "task": "The Clockwork Archive: bigger gears",
-   "latest": "Started 08:05",
+   "latest": "Bigger gears saved; measuring",
    "note": "Has until 10:15"
   },
   {
    "id": "w10",
    "order": 3,
-   "task": "Stages 16 and 17: The Unwritten",
-   "latest": "Halfway: floor and monsters work",
-   "note": "Has until 11:20"
+   "task": "The Unwritten: small finishing touches",
+   "latest": "Started 09:45",
+   "note": "Has until 10:35"
   },
   {
    "id": "w11",
    "order": 4,
    "task": "Final difficulty pass: books 1 to 4",
-   "latest": "Started 07:12",
+   "latest": "Second round of changes being measured",
    "note": "Has until 11:15"
   }
  ],
  "next": [
   {
-   "id": "n5",
+   "id": "n6",
    "order": 1,
-   "title": "Stages 16 and 17: The Unwritten",
-   "detail": "The last book, with The Ghostwriter."
+   "title": "Final difficulty pass: books 5 to 7 and the seven finales",
+   "detail": "Starts when the four sessions above are merged."
   },
   {
-   "id": "n6",
+   "id": "n7",
    "order": 2,
    "title": "Final test, then one question: ship?",
-   "detail": "Testers and 35 chapters of bot games. Then you get the preview and a phone list of at most 15 items."
+   "detail": "Two testers, then you get the preview and a phone list of at most 15 items."
   }
  ],
  "asks": [
@@ -240,6 +240,12 @@
   }
  ],
  "log": [
+  {
+   "id": "l18",
+   "at": "2026-12-23T01:44:04Z",
+   "text": "Book 7, The Unwritten: the vanishing floor, five chapters, The Ghostwriter",
+   "link": "https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq"
+  },
   {
    "id": "l17",
    "at": "2026-12-23T00:04:15Z",
@@ -280,12 +286,6 @@
    "id": "l11",
    "at": "2026-12-22T20:10:38Z",
    "text": "Slow moments that show the shooting art",
-   "link": "https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq"
-  },
-  {
-   "id": "l6",
-   "at": "2026-12-22T19:00:32Z",
-   "text": "Stage 6: four playable librarians and who works tonight",
    "link": "https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq"
   }
  ]

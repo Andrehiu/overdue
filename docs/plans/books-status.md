@@ -1,9 +1,9 @@
-# Books status (updated 23 Dec 2026, 09:27 SGT)
+# Books status (updated 23 Dec 2026, 09:48 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
-**Shared branch:** `claude/books-200` @ c3d68ea (v1.46.0 + foundations + Cat, Janitor, Horror, Western and Conservatory rules + art: Horror, all 12 build looks, shelf, Sunken Stacks, all 4 librarians, Western, Conservatory, Clockwork)
-**Stages merged:** 15 of 17 (1 to 15) (noise and instant Masterworks; refactor; perk looks and gold hearts, which also covers most of stage 11: the slow moments finish it; bookshelf and The Night Shift; the Sunken Stacks' water and Old Inkmaw). **Preview:** https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq (update this same page after each stage)
+**Shared branch:** `claude/books-200` @ 14187e5 (v1.48.0 + foundations + Cat, Janitor, Horror, Western and Conservatory rules + art: Horror, all 12 build looks, shelf, Sunken Stacks, all 4 librarians, Western, Conservatory, Clockwork)
+**Stages merged:** 17 of 17 (all) (noise and instant Masterworks; refactor; perk looks and gold hearts, which also covers most of stage 11: the slow moments finish it; bookshelf and The Night Shift; the Sunken Stacks' water and Old Inkmaw). **Preview:** https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq (update this same page after each stage)
 **Owner's dashboard:** https://claude.ai/artifact/JY7B7d4EiqqAbJ6AmgCTPj. In the same turn as every change to this file, edit `docs/plans/progress.json` (statuses: done, building, next, later; set `updated`; newest 6 in `log`) and write it with `mcp__claude-artifacts__db_write_files` (slug 8e03381c-b4de-4789-9d6b-ada80467e536, op `set`, path `data/progress`, `ifVersion` from a `db_get`). Never put names or personal details in it.
 
 **Session limit: 5 until the 05:20 SGT usage reset on 23 Dec (owner, 23 Dec 00:28: "see how far you can get, use 2 more sessions"), then 4 again.** One is always the integration lane (stages in order); the others take art, rules or small fixes in their own files.
@@ -13,11 +13,11 @@
 |---|---|---|---|
 | session_014kswNkp1mFFzHdDkZZiSKN (Sonnet) | Follow-up: vines that matter when loud, chapter 4, two small fixes | `claude/books-conservatory-2` | 10:45 |
 | session_014kswNijpwNWKw5GCtQo2MK (Sonnet) | Follow-up: bigger gears over 35 to 40% of the floor, balance again, one flaky check | `claude/books-clockwork-2` | 10:15 |
-| session_014kswNmGCrRqePoyuWR38g5 (Sonnet) | Stages 16-17: The Unwritten (built on the Clockwork branch) | `claude/books-s16-unwritten` | 11:20 |
+| session_014kswNmGCrRqePoyuWR38g5 (Sonnet) | Follow-up: shelf button when all seven books are finished, loud chapter 1 | `claude/books-unwritten-2` | 10:35 |
 | session_014kswNkkC4kv6xc69GTDkjc (Sonnet) | Final balance part 1: books 1-4, four leftovers (handoff books-balance-1.md) | `claude/books-balance-1` | 11:15 |
 
 ## Next three
-1. Review and merge The Unwritten (balance-1, conservatory-2 and clockwork-2 any time); update the preview each time.
+1. Review and merge balance-1, conservatory-2, clockwork-2 and unwritten-2; update the preview each time.
 2. Merge balance part 1 (books 1-4), then write part 2 (books 5-7 and the seven finales side by side, 200 games each).
 3. Final test: testers, decision review, 2.0 notice on, then one "ship" question.
 
@@ -59,6 +59,7 @@
 - **Stage 3, perk looks and gold hearts** (`claude/books-s3` c4f70b4, CI green, full QA passed). Tests 672/672 after merge, replay of 76 rooms identical.
 
 ## Notes for the next planner
+- **Stages 16-17 The Unwritten merged 23 Dec 09:48** (a5db829 → 14187e5, v1.48.0): 728 tests, replay identical, screenshots superb. 120 games: 42/35/29/22/17% (targets 39/34/29/24/20); never SHHH 9/5/3/1/3%; The Ghostwriter median about 72 s, 0 hits in 1,064 attacks in the dodge test. All 17 stages are in; the merged build's CI still has to be checked.
 - **Ready to start (briefs written 09:27):** `books-balance-2.md` once The Unwritten, conservatory-2, clockwork-2 and balance-1 are merged; then `books-final-test.md`, two testers (A and B; fill in the commit). Order: balance 2 first, because it changes the game the testers judge.
 - **The Conservatory measured again with the repeatable script:** 43/52/32/42/29% (targets 41/36/31/26/22), so chapters 2, 4 and 5 are too easy; the table at merge (45/38/28/34/22) is replaced. Retuned after the vines change, in the same follow-up.
 - **Night Shift chapter 5 explained:** same game, three seed sets gave 23/36/31%, so about 30% over 360 games (target 45). The older 40 to 41% came from the old measuring script (reused page, real clock), about 11 points too kind. Older numbers from that script are probably too high as well. Near-limit chapters are re-checked on a second seed set.
