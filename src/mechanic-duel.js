@@ -112,9 +112,9 @@ function screen() {
   }
   return R.screen;
 }
-const layoutAt = (g, hit) => { const s = screen(); return ART.duelLayout(s.W, s.H, { x: g.x * s.z, y: g.y * s.z }, hit * s.z, s.btn, { x: player.x * s.z, y: player.y * s.z }, undefined, s.also.concat(tipRoom(s))); };
-/** Keeps the hand off the bottom middle, where a tip sits during a duel. Only for the drawing: the gunslinger's spot does not look here. */
-const tipRoom = (s) => [-0.14, 0, 0.14].map((k) => ({ x: s.W * (0.5 + k), y: s.H - 56, r: 24 }));
+const layoutAt = (g, hit, keep) => { const s = screen(); return ART.duelLayout(s.W, s.H, { x: g.x * s.z, y: g.y * s.z }, hit * s.z, s.btn, { x: player.x * s.z, y: player.y * s.z }, undefined, s.also, keep); };
+/** The close-up as drawn: it also keeps off the tip's place at the bottom. The gunslinger's spot (findSpot) does not look at that. */
+const closeUpAt = (g, hit) => layoutAt(g, hit, [ART.tipStrip(screen().W, screen().H)]);
 
 /** A spot for the gunslinger: open floor, a fair way from the player, where the whole ring fits on the screen and clear of the buttons. */
 function findSpot() {
@@ -293,7 +293,7 @@ function drawWorld(ctx) {
   }
   if (R.gun && v.ring) {
     const hit = R.duel.boss ? HIT.boss : HIT.slinger;
-    R.layout ||= layoutAt(R.gun, hit);
+    R.layout ||= closeUpAt(R.gun, hit);
     const r = fitRing(R.duel, v, R.gun.x, R.gun.y, hit, R.layout.r0 / screen().z, O.ring);
     if (r) ART.drawDuelRing(ctx, r, env);
   }
@@ -346,7 +346,7 @@ function drawHud(ctx) {
   if (v.state === 'toll') ART.drawBankNow(ctx, s.btn.x, s.btn.y, s.btn.r, { t: d.clock }, env);
   if (R.gun && v.state !== 'volley' && v.state !== 'result') {
     const h = fitHand(d, v, O.hand);
-    if (h) { R.layout ||= layoutAt(R.gun, d.boss ? HIT.boss : HIT.slinger); const at = R.layout.hand; ART.drawHandClose(ctx, at.x, at.y, at.w, at.h, h, env); }
+    if (h) { R.layout ||= closeUpAt(R.gun, d.boss ? HIT.boss : HIT.slinger); const at = R.layout.hand; ART.drawHandClose(ctx, at.x, at.y, at.w, at.h, h, env); }
   }
   const b = fitButton(d, v, O.btn, held);
   if (b) ART.drawDrawButton(ctx, s.btn.x, s.btn.y, s.btn.r, b, env);

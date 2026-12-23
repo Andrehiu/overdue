@@ -17,7 +17,7 @@ export const HORROR = {
   chapter: { rooms: 9, elite: 5, boss: 9, curve: CURVE_ACT2, budgetMult: 1, unlockShift: 0, theme: 'horror', mechanic: 'quiet-one', spawnMult: 1 },
   theme: { act: 3, name: 'The Horror', short: 'Act III', blurb: 'Something in the dark hunts by sound. Nothing can kill it.', colours: HORROR_THEME },
   wings: [
-    wing(0, 'lightslow', { icon: '🕯️', blurb: 'Stay quiet and it wanders past.', intro: 'Lights low. Something is listening.', taunt: 'Shh. It heard that.', cleared: 'The lamps hold. For now.',
+    wing(0, 'lightslow', { icon: '🕯️', blurb: 'Stay quiet and it wanders past.', intro: 'Lights low. Something is listening.', taunt: 'Shh. I heard that.', cleared: 'The lamps hold. For now.',
       shapes: ['reading', 'pillars', 'scatter'], eliteShare: 0.7, weights: { bunny: 0.1, notice: 0.13, patron: 0.5, golem: 0, worm: 1.7 }, enemyTypes: { whisperer: 4 }, unlockShift: 0, chapter: { spawnMult: 1.76 }, horror: { squeakers: 0, arms: 1 } }),
     wing(1, 'childrenscorner', { icon: '🐭', blurb: 'The toys on the floor give you away.', intro: "Mind the toys. They squeak.", taunt: 'Play time is never over.', cleared: 'Every last toy, silent.',
       shapes: ['pillars', 'scatter', 'reading'], eliteShare: 0.85, weights: { bunny: 0.1, notice: 0.13, patron: 0.5, golem: 0, worm: 1.7 }, enemyTypes: { whisperer: 4 }, unlockShift: 0, chapter: { spawnMult: 1.77 }, horror: { squeakers: 6, arms: 2 } }),

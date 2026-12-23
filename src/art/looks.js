@@ -4,8 +4,9 @@
 // CONTRACT. `build` = 'ink' | 'zap' | 'crit', `level` = 1..3 (from leadLook). `t` = game.time (s). `motion` = settings.motion (false = still, still readable).
 // Every function draws nothing when build is null or the level is too low, so call it unconditionally. Each leaves ctx as it found it.
 //
-//  leadLook(owned)          -> { build, level }. Ask when game.owned changes (perk picked, run start), keep the result, then warmLooks(build, level).
-//  warmLooks(build, level)  Builds that look's sprites, so the first throw has no hitch.
+//  leadLook(owned)          -> { build, level }. Ask when game.owned changes (perk picked, run start), keep the result, then warmLooks(build, level, who, second).
+//                              build may also be a combo's id (COMBO_BUILDS): every call below takes it. secondLook(owned) -> the second perk's build for `s.second`, or null.
+//  warmLooks(...)           Builds that look's sprites, so the first throw has no hitch.
 //
 //  Layer 1, FLOOR: in render() right after drawWaterLive(), BEFORE drawTelegraph(). Every warning, pickup and enemy is then drawn on top of it.
 //   drawLookMark(ctx, build, level, x, y, k, seed)            level 2+. Stain left where a hit landed. k = age / MARK_LIFE (0..1). Keep a pool of MARK_CAP.
@@ -26,26 +27,29 @@
 // COST. Sprites are toon-cached: the count per look is in SPRITES below. Per frame: a book is 1 drawImage, a mark 1, a hit 2 with its glint (crit level 3: 4), a bolt 2,
 // the unlock 9 (crit 10), the courier at most 7. No path is built per frame. Nothing goes into particles[], so the 220 cap is untouched.
 //
+// COMBOS and the second perk's accent live in looks-combo.js, passed on the same way; its header says what they read from `s`.
 // THE OTHER NINE PERKS live in looks-2.js; every call below passes them on, and its header says what `s` (one more, last argument) may hold. The first three builds ignore `s`.
 import { TAU, INK, GOLD, spr, white, toon, tEll, tBox, tPoly, fillEll, stroke, lightBucket, bucketVec } from '../toon.js';
+import { LOOK_COL, MARK, blobs, quill, rnd, spikes } from './looks-base.js';
 import { copySprite } from './looks-boxes.js';
 import { drawTurned, clearTurned } from './looks-turned.js';
-import { BUILDS_2, LOOK_PERKS_2, SPRITES_2, isLook2, lookLife2, warm2, book2, hit2, hitTop2, mark2, under2, over2, unlock2 } from './looks-2.js';
+import { BUILDS_2, LOOK_PERKS_2, SPRITES_2, isLook2, lookLife2, warm2, book2, hit2, hitTop2, mark2, under2, over2, unlock2, drawLookFloor as floor2 } from './looks-2.js';
+import { LOOKS2 } from './looks-2-builds.js';
+import { bookC, bookPlus, hitC, hitTopC, markC, unlockC, warmC, warmPlus, drawProp, lookLifeC, fitOf } from './looks-combo.js';
+import { COMBOS } from './looks-combo-art.js';
+import { COMBO_PARTS, isCombo, looksLike, costumeOf, effectLevel, leadOf, secondOf } from './looks-rules.js';
 export { setLookScale } from './looks-turned.js';
-export { PATH_LIFE, PATH_CAP, SPLIT_LIFE, lookFade, lookShake, drawLookPath, drawLookPathTop, drawLookSplit, drawLookFloor } from './looks-2.js';
+export { LOOK_COL } from './looks-base.js';
+export { PATH_LIFE, PATH_CAP, SPLIT_LIFE, lookFade, lookShake, drawLookPath, drawLookPathTop, drawLookSplit } from './looks-2.js';
+export { isCombo, looksLike, costumeOf, effectLevel } from './looks-rules.js';
+export const COMBO_BUILDS = Object.keys(COMBO_PARTS);
 
 export const BUILDS = ['ink', 'zap', 'crit', ...BUILDS_2];
 export const HIT_LIFE = 0.28, MARK_LIFE = 2.5, UNLOCK_LIFE = 0.9, HIT_CAP = 16, MARK_CAP = 24;
 /** Perk and Masterwork behind each build. */
 export const LOOK_PERKS = { ink: ['leakypen', 'm_indelible'], zap: ['static', 'm_powergrid'], crit: ['footnotes', 'm_biblio'], ...LOOK_PERKS_2 };
 /** How long this build's hit stays (s). */
-export const lookLife = (build) => (isLook2(build) ? lookLife2(build) : HIT_LIFE);
-/** Every colour the player's side uses here (test: none is an enemy hue). */
-export const LOOK_COL = {
-  ink: '#8f62ff', inkDeep: '#5236c4', inkPale: '#d9c8ff', inkStain: '#3d2aa0',
-  zap: '#c8ff4d', zapDeep: '#5f9a22', zapPale: '#f4ffd0', scorch: '#3f6a1c',
-  gold: GOLD, quill: '#fdf6e0', steel: '#cfe0ff', cloak: '#6a47d6', spike: '#86b832', coat: '#3a62c8', cut: '#a98a2e', page: '#f3ead2',
-};
+export const lookLife = (build) => (isCombo(build) ? lookLifeC(build) : isLook2(build) ? lookLife2(build) : HIT_LIFE);
 const C = LOOK_COL, MID = [0, 0];   // MID light: sprites that turn freely are lit from the middle, so no 8 light copies
 const BOOK_FRAMES = 3, BOOK_BACK = 6, BOOK_BAND = 15, SLASH_BAND = 22, BOLT_BAND = 15;
 
@@ -53,20 +57,12 @@ const BOOK_FRAMES = 3, BOOK_BACK = 6, BOOK_BAND = 15, SLASH_BAND = 22, BOLT_BAND
 export const SPRITES = { ink: 32, zap: 39, crit: 32, ...SPRITES_2 };
 
 // ---------------------------------------------------------------- which build leads
-/** Highest level wins; on a tie the one taken first (game.owned keeps the order perks were first picked). Owning the Masterwork is level 3. */
-export function leadLook(owned = {}) {
-  let build = null, level = 0;
-  for (const id of Object.keys(owned || {})) {
-    const b = BUILDS.find((k) => LOOK_PERKS[k].includes(id));
-    if (!b) continue;
-    const [perk, master] = LOOK_PERKS[b], l = owned[master] ? 3 : Math.min(3, owned[perk] || 0);
-    if (l > level) { build = b; level = l; }
-  }
-  return { build, level };
-}
+/** { build, level }: the combo taken last, or without one the strongest perk (a tie goes to the one taken first). Owning the Masterwork is level 3. */
+export const leadLook = (owned = {}) => leadOf(owned, LOOK_PERKS);
+/** The second perk whose accent the lead's book carries (`s.second`), or null. */
+export const secondLook = (owned = {}) => secondOf(owned, LOOK_PERKS);
 
 // ---------------------------------------------------------------- helpers
-const rnd = (n) => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };   // fixed "random" per index
 const frameAt = (t, fps, n, motion) => (motion ? Math.floor(Math.max(0, t) * fps) % n : 0);
 const blit = (ctx, c, x, y, s = 1) => ctx.drawImage(c, x - c.half * s, y - c.half * s, c.half * 2 * s, c.half * 2 * s);
 /** Sprite at (x, y), turned and scaled, at `alpha` of the current alpha. `band` = half height of the part worth copying: long thin art skips its empty top and bottom (a third off the paint time of 100 books). */
@@ -75,22 +71,6 @@ function stamp(ctx, c, x, y, rot, sx = 1, sy = sx, alpha = 1, band = c.half) {
   copySprite(ctx, c, band);
   ctx.restore();
 }
-/** Several circles as one outlined blob. */
-const blobs = (list) => (q) => { for (const [x, y, r] of list) { q.moveTo(x + r, y); q.arc(x, y, r, 0, TAU); } };
-/** Points of a spiky star: n spikes between radii r0 and r1, uneven by `seed`. */
-function spikes(n, r0, r1, seed) {
-  const p = [];
-  for (let i = 0; i < n * 2; i++) { const a = (i / (n * 2)) * TAU + (rnd(seed + i) - 0.5) * 0.16, r = i % 2 ? r0 : r1 * (0.72 + 0.28 * rnd(seed + i * 3)); p.push([Math.cos(a) * r, Math.sin(a) * r]); }
-  return p;
-}
-/** A quill facing +x: gold nib in front, pale feather behind. */
-function quill(g, len, w) {
-  const h = len / 2;
-  toon(g, (q) => { q.moveTo(h * 0.35, 0); q.quadraticCurveTo(-h * 0.1, -w * 1.25, -h, -w * 0.7); q.lineTo(-h * 0.72, 0); q.lineTo(-h, w * 0.7); q.quadraticCurveTo(-h * 0.1, w * 1.25, h * 0.35, 0); }, C.quill, { cx: -h * 0.3, cy: 0, rx: h * 0.7, ry: w }, MID, 4);
-  stroke(g, [[-h * 0.75, 0], [h * 0.4, 0]], C.cut, 1.3);
-  tPoly(g, [[h * 0.25, -w * 0.55], [h, 0], [h * 0.25, w * 0.55]], GOLD, MID, 3.4);
-}
-
 // ---------------------------------------------------------------- books
 const BOOK = {
   ink(g, level, f) {   // a book sunk in a fat ink drop, shedding drops
@@ -116,8 +96,18 @@ const BOOK = {
   },
 };
 const bookSprite = (b, level, f) => spr(`lk|book|${b}|${level}|${f}`, 31, (g) => { g.translate(BOOK_BACK, 0); BOOK[b](g, level, f); });   // the trail makes it back-heavy, so the art sits forward in a smaller sprite
+/** A single look's book as looks-2-builds.js describes one. */
+const bookOf = (b) => (isLook2(b) ? LOOKS2[b].book : { half: 31, back: BOOK_BACK, band: BOOK_BAND, frames: BOOK_FRAMES, draw: BOOK[b] });
+/** Pixels copied for one book, averaged over every flight direction (game px squared): what 100 books in the air cost. For the tests: no look may cost over 10% more than the dearest single one. */
+export function bookArea(build, level, second = null) {
+  const k = isCombo(build) ? COMBOS[build].book : second ? fitOf(build, level, second, bookOf(build)) : bookOf(build), h = k.half, b = Math.min(k.band, h); let sum = 0;
+  for (let i = 0; i < 96; i++) { const c = Math.abs(Math.cos((i / 96) * TAU)), s = Math.abs(Math.sin((i / 96) * TAU)); sum += 4 * (h * c + b * s) * (h * s + b * c); }
+  return sum / 96;
+}
 export function drawLookBook(ctx, build, level, x, y, angle, t = 0, motion = true, scale = 1, s) {
   if (!build || level < 1) return;
+  if (isCombo(build)) return bookC(ctx, build, level, x, y, angle, t, motion, scale, s);
+  if (s && s.second) return bookPlus(ctx, build, level, s.second, bookOf(build), x, y, angle, t, motion, scale);
   if (isLook2(build)) return book2(ctx, build, level, x, y, angle, t, motion, scale, s);
   const back = BOOK_BACK * scale;
   const c = bookSprite(build, level, frameAt(t + x * 0.003, 12, BOOK_FRAMES, motion)), bx = x - Math.cos(angle) * back, by = y - Math.sin(angle) * back;
@@ -159,49 +149,43 @@ function hitAt(ctx, c, build, level, x, y, angle, k, r, motion) {
   } else stamp(ctx, c, x, y, build === 'zap' && motion && k > 0.3 ? angle + 0.35 : angle, size * grow * 0.95, undefined, a);
 }
 export function drawLookHit(ctx, build, level, x, y, angle, k, r = 14, motion = true, s) {
+  if (isCombo(build)) return hitC(ctx, build, level, x, y, angle, k, r, motion, s);
   if (isLook2(build)) return hit2(ctx, build, level, x, y, angle, k, r, motion, s);
   if (build && level > 1 && k < 1) hitAt(ctx, hitSprite(build), build, level, x, y, angle, k, r, motion);
 }
 /** Run `draw` with additive blending: it adds light and hides nothing. */
 function additive(ctx, draw) { const was = ctx.globalCompositeOperation; ctx.globalCompositeOperation = 'lighter'; draw(); ctx.globalCompositeOperation = was; }
 export function drawLookHitTop(ctx, build, level, x, y, angle, k, r = 14, motion = true, s) {
+  if (isCombo(build)) return hitTopC(ctx, build, level, x, y, angle, k, r, motion, s);
   if (isLook2(build)) return hitTop2(ctx, build, level, x, y, angle, k, r, motion, s);
   if (build && level > 1 && k < 1) additive(ctx, () => hitAt(ctx, glintSprite(build), build, level, x, y, angle, k, r, motion));
 }
 
 // ---------------------------------------------------------------- the jumping bolt: three lengths, two shapes, stretched to fit
 const BOLT_LEN = [50, 100, 150];
-const boltSprite = (i, v, thin = false) => spr(`lk|${thin ? 'thin' : 'bolt'}|${i}|${v}`, BOLT_LEN[i] / 2 + 6, (g) => {
+/** `inked` = Conductive Ink's bolt: drops of ink hang on it. */
+const boltSprite = (i, v, thin = false, inked = false) => spr(`lk|${thin ? 'thin' : inked ? 'inked' : 'bolt'}|${i}|${v}`, BOLT_LEN[i] / 2 + 6, (g) => {
   const L = BOLT_LEN[i], n = 3 + i * 3, p = [[-L / 2, 0]];
   for (let j = 1; j < n; j++) p.push([-L / 2 + (L * j) / n, (j % 2 ? -1 : 1) * (v ? -1 : 1) * (5 + rnd(j + i * 7 + v) * 4)]);
   p.push([L / 2, 0]);
   g.lineJoin = 'miter';
   if (thin) { stroke(g, p, C.zap, 2.2); return; }
   stroke(g, p, INK, 9); stroke(g, p, C.zap, 5.4); stroke(g, p, C.zapPale, 1.8);
+  if (inked) for (let j = 1; j < n; j += 2) tEll(g, p[j][0], p[j][1], 4.6, 4.2, C.ink, MID, 0, 3);
 });
 function boltAt(ctx, thin, build, level, x0, y0, x1, y1, k, seed) {
-  if (build !== 'zap' || level < 2 || k >= 1) return;
+  if (!looksLike(build, 'zap') || effectLevel(build, level) < 2 || k >= 1) return;
   const d = Math.hypot(x1 - x0, y1 - y0); if (d < 4) return;
   const i = d < 75 ? 0 : d < 125 ? 1 : 2;
-  stamp(ctx, boltSprite(i, seed & 1, thin), (x0 + x1) / 2, (y0 + y1) / 2, Math.atan2(y1 - y0, x1 - x0), d / BOLT_LEN[i], level > 2 ? 1.25 : 1, k < 0.5 ? 1 : (1 - k) * 2, BOLT_BAND);
+  stamp(ctx, boltSprite(i, seed & 1, thin, build === 'conductive'), (x0 + x1) / 2, (y0 + y1) / 2, Math.atan2(y1 - y0, x1 - x0), d / BOLT_LEN[i], level > 2 ? 1.25 : 1, k < 0.5 ? 1 : (1 - k) * 2, BOLT_BAND);
 }
 export function drawLookBolt(ctx, build, level, x0, y0, x1, y1, k, seed = 0) { boltAt(ctx, false, build, level, x0, y0, x1, y1, k, seed); }
 export function drawLookBoltTop(ctx, build, level, x0, y0, x1, y1, k, seed = 0) { additive(ctx, () => boltAt(ctx, true, build, level, x0, y0, x1, y1, k, seed)); }
 
 // ---------------------------------------------------------------- floor marks (flat, dull, no outline: scenery, not a warning)
-const MARK = {
-  ink(g, v) {
-    const l = [[0, 0, 9]]; for (let i = 0; i < 6; i++) { const a = i * 1.05 + v, r = 8 + rnd(i + v * 9) * 5; l.push([Math.cos(a) * r, Math.sin(a) * r, 3 + rnd(i + v) * 3]); }
-    g.scale(1, 0.72); g.fillStyle = C.inkStain; g.beginPath(); blobs(l)(g); g.fill(); fillEll(g, -3, -3.5, 4, 1.8, C.inkDeep, -0.3);
-  },
-  zap(g, v) {
-    g.scale(1, 0.72); g.lineJoin = 'miter';
-    for (let i = 0; i < 5; i++) { const a = i * 1.26 + v; stroke(g, [[0, 0], [Math.cos(a + 0.3) * 7, Math.sin(a + 0.3) * 7], [Math.cos(a) * 11, Math.sin(a) * 11], [Math.cos(a + 0.2) * 17, Math.sin(a + 0.2) * 17]], C.scorch, 2.6); }
-  },
-  crit(g, v) { for (const o of [-4, 4]) { g.fillStyle = C.cut; g.beginPath(); g.moveTo(-16, o + v * 2); g.quadraticCurveTo(0, o - 3, 16, o); g.quadraticCurveTo(0, o + 0.5, -16, o + v * 2); g.fill(); } },
-};
 const markSprite = (b, v) => spr(`lk|mark|${b}|${v}`, 20, (g) => MARK[b](g, v));
 export function drawLookMark(ctx, build, level, x, y, k, seed = 0, s) {
+  if (isCombo(build)) return markC(ctx, build, level, x, y, k, seed, s);
   if (isLook2(build)) return mark2(ctx, build, level, x, y, k, seed, s);
   if (!build || level < 2 || k >= 1) return;
   stamp(ctx, markSprite(build, seed & 1), x, y, build === 'crit' ? (seed % 7) * 0.45 : 0, (level > 2 ? 1.35 : 1) * (seed & 2 ? -1 : 1), level > 2 ? 1.35 : 1, 0.75 * Math.min(1, (1 - k) * 2));
@@ -271,7 +255,16 @@ function quills(ctx, p, gs, t, motion, front) {
     if (s >= 0 === front) stamp(ctx, c, p.x + Math.cos(a) * 28 * gs, p.y + s * 24 * gs, a + Math.PI / 2, gs * 0.8, gs * 0.6, 0.6);
   }
 }
+/** Level 3: the lead's costume (a combo's first perk), plus one prop of the second perk. */
 export function drawLookCourierUnder(ctx, build, level, p, pose, gs = 1, t = 0, motion = true, s) {
+  if (!build || level < 3) return;
+  costumeUnder(ctx, costumeOf(build), level, p, pose, gs, t, motion, s);
+  const prop = isCombo(build) ? COMBO_PARTS[build][1] : s && s.second;
+  if (prop) drawProp(ctx, prop, p, pose, gs, t, motion);
+}
+export function drawLookCourierOver(ctx, build, level, p, pose, gs = 1, t = 0, motion = true, s) { costumeOver(ctx, costumeOf(build), level, p, pose, gs, t, motion, s); }
+export function drawLookFloor(ctx, build, level, p, pose, gs = 1, t = 0, motion = true, s) { floor2(ctx, costumeOf(build), level, p, pose, gs, t, motion, s); }
+function costumeUnder(ctx, build, level, p, pose, gs, t, motion, s) {
   if (isLook2(build)) return under2(ctx, build, level, p, pose, gs, t, motion, s);
   if (!build || level < 3) return;
   if (build === 'crit') quills(ctx, p, gs, t, motion, false);
@@ -287,7 +280,7 @@ export function drawLookCourierUnder(ctx, build, level, p, pose, gs = 1, t = 0, 
     stamp(ctx, d, p.x + Math.cos(a) * 28 * gs, p.y + Math.sin(a) * 28 * gs + k * 13, 0, 1.15 - k * 0.5, undefined, 1 - k * 0.6);
   }
 }
-export function drawLookCourierOver(ctx, build, level, p, pose, gs = 1, t = 0, motion = true, s) {
+function costumeOver(ctx, build, level, p, pose, gs, t, motion, s) {
   if (isLook2(build)) return over2(ctx, build, level, p, pose, gs, t, motion, s);
   if (!build || level < 3) return;
   inPose(ctx, p, pose, gs, (part) => {
@@ -310,6 +303,7 @@ export function drawLookCourierOver(ctx, build, level, p, pose, gs = 1, t = 0, m
 
 // ---------------------------------------------------------------- the unlock moment: the build's own hit, huge, under everyone's feet
 export function drawLookUnlock(ctx, build, x, y, k, motion = true) {
+  if (isCombo(build)) return unlockC(ctx, build, x, y, k, motion);
   if (isLook2(build)) return unlock2(ctx, build, x, y, k, motion);
   if (!build || k >= 1) return;
   const e = motion ? 1 - (1 - k) ** 3 : 0.8, a = k < 0.6 ? 1 : (1 - k) / 0.4, big = 0.9 + 1.5 * e;
@@ -320,9 +314,20 @@ export function drawLookUnlock(ctx, build, x, y, k, motion = true) {
 }
 
 /** Build every sprite a look needs. Call it once when the look changes. */
-export function warmLooks(build, level, who) {
+export function warmLooks(build, level, who, second = null) {
   clearTurned();
   if (!build || level < 1) return;
+  if (isCombo(build)) {
+    warmC(build, level);
+    warmOne(costumeOf(build), effectLevel(build, level), who);
+    if (looksLike(build, 'bookmark')) warmOne('bookmark', 2, who);   // the ribbon a book has flown
+    if (looksLike(build, 'zap')) { warmOne('zap', 2, who); if (build === 'conductive') for (let i = 0; i < 3; i++) for (let v = 0; v < 2; v++) boltSprite(i, v, false, true); }
+    return;
+  }
+  warmOne(build, level, who);
+  if (second) warmPlus(build, level, second, bookOf(build));
+}
+function warmOne(build, level, who) {
   if (isLook2(build)) return warm2(build, level, who);
   for (let f = 0; f < BOOK_FRAMES; f++) bookSprite(build, level, f);
   if (level < 2) return;

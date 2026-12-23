@@ -35,4 +35,5 @@ test('card loops: all 12 looks, at the level the card would bring', () => {
   for (const id of perks) assert.deepEqual([0, 1, 2].map((n) => cardLook(id, { [id]: n }).level), [1, 2, 3], id);
   assert.equal(cardLook('m_indelible', {}).level, 3);
   assert.equal(cardLook('quickhands', {}), null);
+  for (const id of ['cyoa', 'conductive', 'irony']) assert.deepEqual(cardLook(id, { static: 3, leakypen: 1 }), { build: id, level: 2 }, 'a combo card shows the combined book and its hit');
 });
