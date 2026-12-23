@@ -1,4 +1,4 @@
-# Books status (updated 23 Dec 2026, 08:08 SGT)
+# Books status (updated 23 Dec 2026, 08:12 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
@@ -59,6 +59,8 @@
 - **Stage 3, perk looks and gold hearts** (`claude/books-s3` c4f70b4, CI green, full QA passed). Tests 672/672 after merge, replay of 76 rooms identical.
 
 ## Notes for the next planner
+- **Balance part 1, first repeatable table (56e6d9c, 120 games, before tuning):** Night Shift 96/99/87/73/23, Sunken Stacks 69/52/83/78/75, Horror 57/43/16/31/23, Western 38/29/22/36/23. Night Shift chapter 5 was 40% in stage 4B with the same rooms: the session finds out why before tuning. Four leftovers done (934d165).
+- **Clockwork-2 (194bcce):** gears now cover 36 to 42% of the floor (chapter 1: 9 to 15%), 2 to 6 shelf blocks a room instead of 12+. Balance being measured again; look at the rooms before merging.
 - **Stages 14-15 The Clockwork merged 23 Dec 08:08** (0c5eb67 → c3d68ea, v1.46.0): 720 tests, replay identical, the boss looks superb. 120 games: 53/38/29/23/23% (targets 40/35/30/25/21); always loud 18/0/13/3/8% (40 games); boss fight 70 s. **The gears are too few and too small to matter** (planner's screenshots; push hits 0): follow-up running.
 - **Stages 12-13 The Conservatory merged 23 Dec 07:42** (1039ed9 → d0cd849, v1.44.0): 717 tests, replay identical, screenshots very good. 120 games: 45/38/28/34/22% (targets 41/36/31/26/22); always loud 20/12/8/15/5% (40 games). The vines make no difference to the bot (34% with, 37% without in chapter 4): follow-up running; testers must say if they feel them.
 - **Codex creatures, card art that fits, steadier card check merged 23 Dec 07:12** (41452af → 07296bf): 711 tests, replay identical, its CI green. Bosses and the gunslinger are not in Field Notes (left out, maybe later).
