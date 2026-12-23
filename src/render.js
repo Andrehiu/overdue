@@ -3,7 +3,7 @@
 import { bossLit, faint, BOSS_FLASH } from './flash.js';
 import { drawFallen } from './boss-authors.js';
 import { NOISE, tierIndex, shhhNeed } from './noise.js';
-import { fps, game, arena, ctx, settings, player, courier, stats, books, hazards, enemies, rings, telegraphs, flashes, wingDef, viewScale, dpr, canvas, pickups, puddles, orbiterPositions, orbitRest, ORBIT_SCALE, cats, zaps, stamps, texts, uiK, touch, mouse, BOSS_TRANS, short, particles, isStory, UW, comboMult, spawnQueue, isSurvive, btnDash, btnShhh, UH, DEBUG, HITFX, PERF, LIGHTRES, stress, isNoisy, shhhReady, contentRect } from './state.js';
+import { $, fps, game, arena, ctx, settings, player, courier, stats, books, hazards, enemies, rings, telegraphs, flashes, wingDef, viewScale, dpr, canvas, pickups, puddles, orbiterPositions, orbitRest, ORBIT_SCALE, cats, zaps, stamps, texts, uiK, touch, mouse, BOSS_TRANS, short, particles, isStory, UW, comboMult, spawnQueue, isSurvive, btnDash, btnShhh, UH, DEBUG, HITFX, PERF, LIGHTRES, stress, isNoisy, shhhReady, contentRect } from './state.js';
 import * as lib from './librarian-live.js';
 import { drawLooksFloor, drawLooksTop, drawLookThrown, drawLookOrbiter, drawSplitEnemy, drawLooksUnderfoot, drawLooksUnder, drawLooksOver, looksShake, ownBolts, setLookScale } from './looks-live.js';
 import { W, H, SAFE, CELL, COLS, ROWS, areaK, PORTRAIT } from './arena.js';
@@ -23,6 +23,8 @@ import { drawCentrepiece } from './art/centrepieces.js';
 import { isWaterType } from './water-enemies.js';
 import { shadowK, drawWorms, drawEnemy as drawArtEnemy, drawHarbourmaster, puddleSprite, PUDDLE_HALF } from './enemy-art.js';
 import { covered } from './pictures.js';
+import { lampDim } from './title-flicker.js';
+import { motion } from './bookshelf.js';
 import { drawDarkEdges } from './art/dark-monsters.js';
 import { FX, fxDrawFloor, fxDrawWorld, fxDrawTop, fxInked, fxStreak } from './fx.js';
 import { PLAYER } from './palette.js';
@@ -454,7 +456,7 @@ export function render() {
   if (PERF) drawParticleList(stress.parts);
   if (FX) fxDrawWorld(ctx);
 
-  if (settings.lights) { renderLights(); darkEdges(); }
+  if (settings.lights) { renderLights(); darkEdges(); if (game.state === 'title') titleLamp(); }
   drawLooksTop(ctx);
   mech.drawLit?.(ctx);   // after the lights, under every warning (the Conservatory's vine edges)
   lib.drawTop(ctx, touch.enabled ? 1.3 : 1);
@@ -632,6 +634,15 @@ addMonster('boss', { draw: (ctx, e) => drawBossFrame(ctx, e) });
 addBoss('author', { draw: (g, e, look, white) => drawBoss(e, look, white) });
 addBoss('harbourmaster', { draw: drawHarbourmaster });
 
+/** The title only: now and then the top right wall lamp dims and comes back (title-flicker.js). Off with reduced motion or without flashes. */
+const flicker = {};
+function titleLamp() {
+  if (!motion() || $('#title').hidden) return;
+  const k = lampDim(flicker, performance.now() / 1000); if (!k) return;
+  const [x, y] = LAMPS.reduce((a, b) => (b[0] - b[1] > a[0] - a[1] ? b : a)), r = 95, g = ctx.createRadialGradient(x, y, 3, x, y, r);
+  g.addColorStop(0, `rgba(9,7,15,${k})`); g.addColorStop(0.35, `rgba(9,7,15,${k * 0.75})`); g.addColorStop(1, 'rgba(9,7,15,0)');
+  ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2);
+}
 /** A thin moonlit edge on every monster outside the light (src/art/dark-monsters.js). The lights are untouched. */
 const darkLight = { lamps: null, player: null, reach: 230, W: 0, H: 0, boss: null, hull: false };
 let darkT = 0;
