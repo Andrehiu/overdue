@@ -1302,6 +1302,57 @@ async function shapesFlow() {
 
 
 // ---------------------------------------------------------------- v1.16.0: Act II foundation (wing map pages, tester switch, water rooms, Act I look unchanged)
+// 2.0: closing or reloading mid-chapter keeps the run's fines, and nothing is paid twice. On the real build, with a real reload.
+async function finesFlow(name, opts) {
+  const record = recorder();
+  const ctx = await browser.newContext(opts);
+  await ctx.addInitScript(() => { try { if (localStorage.getItem('overdue.tips.v1') === null) localStorage.setItem('overdue.tips.v1', '{"seen":["a2hs-off","bag-unlock"]}'); } catch {} });
+  const page = await ctx.newPage(), errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('overdue.progress.v1') || '{}').fines || 0);
+  const ready = () => page.waitForFunction(() => window.__overdue, null, { timeout: 15000 });
+  try {
+    await page.goto(URL0); await ready(); await installTiming(page);
+    await page.evaluate(() => { const O = __overdue; O.startRun('story', 1); O.startWave(5); O.god(); O.game.fines = 75; });
+    await page.reload(); await ready(); await installTiming(page);
+    const after = await saved();
+    record('act2', 'fines: a reload at room 5 keeps all 75', after === 75, `saved ${after}`);
+    await page.evaluate(() => { document.querySelector('#pause [data-act=quit]').click(); });
+    record('act2', 'fines: quitting after the reload pays nothing twice', await saved() === 75, `saved ${await saved()}`);
+    const hide = (hidden) => page.evaluate((h) => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => h }); document.dispatchEvent(new Event('visibilitychange')); }, hidden);
+    await page.evaluate(() => { const O = __overdue; O.startRun('story', 1); O.startWave(2); O.god(); O.game.fines = 20; });
+    await hide(true); await hide(false); await hide(true); await hide(false);
+    const hidden = await saved();
+    await page.evaluate(() => { __overdue.game.fines = 31; document.querySelector('#pause [data-act=quit]').click(); });
+    record('act2', 'fines: hide, come back and play on, then quit: paid once', hidden === 95 && await saved() === 106, `after hiding ${hidden}, after quitting ${await saved()}`);
+    await page.evaluate(() => { const O = __overdue; O.startRun('story', 1); O.god(); O.drive(true); O.killAll(); window.__stepUntil((o) => o.game.state !== 'playing', 120 * 10); });
+    const room = await page.evaluate(() => ({ run: __overdue.game.fines, state: __overdue.game.state }));
+    record('act2', 'fines: a cleared room is saved at once', room.run > 0 && await saved() === 106 + room.run, `${JSON.stringify(room)} saved ${await saved()}`);
+    // 2.0: a new player meets no cursed book in the first chapter, the Mystery Shelf included
+    const shelf = await page.evaluate(() => { const O = __overdue; O.startRun('story', 1); O.god(); O.showDoors(['rare', 'mystery']); return document.querySelector('#doorCards .door[data-door=mystery] .line').textContent; });
+    record('act2', 'first chapter, not yet cleared: the Mystery Shelf offers no cursed book and does not say it might', !/cursed/i.test(shelf), shelf);
+    // 2.0: the first duel ever costs no heart and says so; the next one costs a heart as before. Both let the draw go late.
+    const lateDraw = () => page.evaluate(() => {
+      const O = __overdue; O.drive(true); O.unlockAll(); O.startRun('story', 24); O.startWave(1); O.startWave(3);
+      const until = (state) => { for (let i = 0; i < 120 * 60 && O.duel?.duel?.state !== state; i++) { O.stepN(1); O.player.hp = 5; } return O.duel?.duel?.state === state; };
+      document.querySelector('#toast').textContent = ''; const rang = until('now') && until('result'), said = document.querySelector('#toast').textContent;
+      const said2 = said; let hit = null; O.player.inv = 0;
+      for (let i = 0; i < 90 && !hit; i++) {   // nothing but the gunslinger's shot can reach: the room's own monsters and pages are kept off
+        O.hazardsList().length = 0; for (const e of O.enemies) if (e.type !== 'slinger') { e.x = O.player.x > 400 ? 40 : 900; e.y = 40; e.shootT = 99; }
+        O.game.lastHit = null; O.stepN(1); if (O.game.lastHit === 'duel') hit = 'duel';
+      }
+      const out = { rang, said: said2, hit, hp: O.player.hp };
+      O.drive(false); return out;
+    });
+    const first = await lateDraw();
+    record('act2', 'the first duel ever, drawn late: no heart lost, and it says so', first.rang && first.hit !== 'duel' && /no heart lost/i.test(first.said), JSON.stringify(first));
+    const second = await lateDraw();
+    record('act2', 'the second duel, drawn late: a heart as before', second.rang && second.hit === 'duel' && !/no heart lost/i.test(second.said), JSON.stringify(second));
+    record('act2', 'fines: no page errors', errors.length === 0, errors.join(' | '));
+  } finally { await ctx.close(); }
+  return record.list;
+}
+
 async function act2Flow() {
   const record = recorder();
   const { WINGS, roomsIn, roomShape } = await import(pathToFileURL(join(ROOT, 'src/story.js')).href);
@@ -2280,7 +2331,7 @@ async function endScreenEdgeFlow() {   // v1.26.3: the end-of-run button row nev
   const { WINGS } = await import(pathToFileURL(join(ROOT, 'src/story.js')).href);
   let wing = 1;   // the wing whose NEXT-wing label ("▶ Wing N: name") is the longest
   for (let w = 1; w < WINGS.length; w++) if (WINGS[w].name.length > WINGS[wing].name.length) wing = w;
-  const url = URL0.includes('?') ? URL0 : URL0 + '?debug=1';
+  const url = URL0.includes('?') ? URL0 : URL0;
   const cases = [['iphone-se', devices['iPhone SE landscape'], 0], ['iphone-13', devices['iPhone 13 landscape'], 47], ['ipad', devices['iPad Pro 11 landscape'], 0], ['ipad-pro-13', { ...devices['iPad Pro 11 landscape'], viewport: { width: 1366, height: 1024 }, screen: { width: 1366, height: 1024 } }, 0]];
   for (const [name, dev, inset] of cases) {
     const ctx = await browser.newContext(dev);
@@ -2553,11 +2604,14 @@ async function newPlayerFlow(name, opts) {
     await page.evaluate(() => { document.querySelector('[data-act=quit]') && 0; });
     await page.reload(); await page.waitForTimeout(600);
     await tap('#title [data-act=story]'); await page.waitForTimeout(300);
+    if (!(await page.$(HIT('start')))) await tap(HIT('b0'));   // fines are banked when the page closes, so this save has played: it gets the shelf first
     await page.waitForSelector(HIT('start')); await tap(HIT('start')); await page.waitForTimeout(400);
     record(area, 'the guided room never appears again', await page.evaluate(() => !__overdue.guide && __overdue.game.wave === 1 && __overdue.game.state === 'playing'));
     // ---- Skip: a brand-new save, tap Skip -> straight into the regular room 1
-    await page.evaluate(() => localStorage.clear()); await page.reload(); await page.waitForTimeout(600);
+    await page.evaluate(() => { __overdue.game.state = 'title'; localStorage.clear(); }); await page.reload();   // not mid-run: closing would bank into the cleared save
+    await page.waitForTimeout(600);
     await tap('#title [data-act=story]'); await page.waitForTimeout(300);
+    if (!(await page.$(HIT('start')))) await tap(HIT('b0'));   // fines are banked when the page closes, so this save has played: it gets the shelf first
     await page.waitForSelector(HIT('start')); await tap(HIT('start')); await page.waitForTimeout(500);
     await page.evaluate(() => __overdue.god());
     await tap('#btnGuideSkip'); await page.waitForTimeout(500);
@@ -2855,6 +2909,7 @@ async function basicsFlow() {
   if (want('events')) for (const [n, o] of [TARGETS[0], TARGETS.find(([k]) => /iphone-se/.test(k)) || TARGETS[0], TARGETS.find(([k]) => /^ipad-landscape$/.test(k)) || TARGETS[1]]) tasks.push(() => eventsFlow(n, o));
   if (want('act2')) for (const [name, opts] of [TARGETS[0], TARGETS.find(([n]) => /ipad/i.test(n) && !/mini/i.test(n)) || TARGETS[1], TARGETS.find(([n]) => /iphone-se/i.test(n)) || TARGETS[0]]) tasks.push(() => harbourFlow(name, opts));
   if (want('act2')) tasks.push(() => hooksFlow(...TARGETS[0]));
+  if (want('act2')) tasks.push(() => finesFlow(...TARGETS[0]));
   if (want('wings')) for (const [n, o] of [TARGETS[0], TARGETS.find(([k]) => /iphone-se/.test(k)) || TARGETS[0], TARGETS.find(([k]) => /^ipad-landscape$/.test(k)) || TARGETS[1]]) tasks.push(() => wingsFlow(n, o));
   if (want('act2')) tasks.push(() => act2Flow());
   if (want('menus') || want('notice')) tasks.push(() => noticeFlow());

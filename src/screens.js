@@ -10,7 +10,7 @@ import { isBookOpen } from './book-progress.js';
 import { unlockedMenus, MENUS, newUnlocks, UNLOCK_FLAG, unlockToast, whatsNewAction, hasPlayed, whatsNewFlag, badgeFlag } from './newplayer.js';
 import { BUILD } from './version.js';
 import { NEW_IN_1_15, NEW_IN_1_27, pips, byId, normalizeTips } from './upgrades.js';
-import { bagUnlocked, RENOVATIONS, level, nextCost, renoText, canBuy, buy, strapCost, slots, buyStrap, buyKit, normalizeProgress, resetProgress, recordRun, unlockEverything, PROGRESS_KEY } from './meta.js';
+import { bagUnlocked, RENOVATIONS, level, nextCost, renoText, canBuy, buy, strapCost, slots, buyStrap, buyKit, normalizeProgress, resetProgress, bankStep, runBonuses, unlockEverything, PROGRESS_KEY } from './meta.js';
 import { KITS, kitById } from './kits.js';
 import { roomsIn, WINGS } from './story.js';
 import { STORY_CAP, bookOf, chapterOf } from './books.js';
@@ -254,13 +254,26 @@ function logRun(result) {
   } catch { /* storage blocked or full */ }
 }
 
-/** Bank the run's fines once (game over, wing cleared, or quitting mid-run). */
+/** What is saved now, read again before adding so another tab's purchases and fines are never undone. Memory if storage is blocked or empty. */
+function savedProgress() {
+  const raw = loadJSON(PROGRESS_KEY);
+  return typeof raw.fines === 'number' ? normalizeProgress(raw) : progress;
+}
+/** Add what this run has earned and not yet banked. The Renovation multiplier is the one the run started with. */
+function bankToDate() {
+  const res = bankStep(savedProgress(), { fines: game.fines, fineMult: game.fineRate, mode: tester.on ? 'tester' : game.mode, wing: game.wingN, room: game.wave, cleared: game.wingCleared }, game.paid);
+  game.paid = res.paid; setProgress(res.progress); saveProgress();
+  return res;
+}
+/** Mid-run: a cleared room or wave, or the page hidden or closed. The run goes on. */
+export function bankSoFar() { if (inRun() && !game.banked) bankToDate(); }
+
+/** End the run's banking once (game over, wing cleared, or quitting mid-run). */
 export function bankRun(result = 'q') {
   if (game.banked) return game.banked;
   forfeit(game.noise);   // death or quitting: the unbanked noise bonus is lost (a cleared wing banked it already)
   logRun(result);
-  const res = recordRun(progress, { fines: game.fines, mode: tester.on ? 'tester' : game.mode, wing: game.wingN, room: game.wave, cleared: game.wingCleared });
-  setProgress(res.progress); saveProgress();
+  const res = bankToDate();
   game.banked = res;
   return res;
 }

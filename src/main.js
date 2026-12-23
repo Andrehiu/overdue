@@ -10,7 +10,7 @@ import { composeWave, ENEMY_TYPES } from './waves.js';
 import { afterStep, trilogyShare } from './falloff.js';
 
 import { EVENT_BANNER, THIEF, THIEF_YIELD, thiefOpen, dropOpen, pickProgress } from './events.js';
-import { noCursedDeal, NEW_IN_1_15, NEW_IN_1_27, ORBIT_RING, baseStats, rollUpgrades, UPGRADES, byId, takeUpgrade, gainText, specialReason, levelInfo, goalLine, tagOf, quickGain, migrateCodex, perkTip, TIPS } from './upgrades.js';
+import { noCursedDeal, noCursedPrize, NEW_IN_1_15, NEW_IN_1_27, ORBIT_RING, baseStats, rollUpgrades, UPGRADES, byId, takeUpgrade, gainText, specialReason, levelInfo, goalLine, tagOf, quickGain, migrateCodex, perkTip, TIPS } from './upgrades.js';
 import { goldTipDue } from './courier.js';
 import { Rng, clamp, lerp, TAU, hashString, angleDiff, cornerAssist, aimSource, aimStick } from './util.js';
 import { PLAYER, bookLook } from './palette.js';
@@ -34,7 +34,7 @@ import { FX, fxBind, fxClear, fxBounce, fxShelf, fxInkSplash, fxUnlock, fxUpdate
 import { NOISE, newNoise, startRoom, onKill, onHit, fade, bank, reinforce, shhhNeed, shhhPower } from './noise.js';
 import { DEBUG, PERF, DPR_OVERRIDE, stress, $, content, rotated, touch, vw, vh, arena, game, player, courier, uiK, UW, UH, stage, dpr, canvas, viewScale, sound, contentRect, toContent, keys, mouse, settings, progress, stats, rl, zaps, makePlayer, freeQueue, enemies, books, hazards, rings, telegraphs, pickups, particles, texts, flashes, cats, stamps, puddles, HITFX, spawnQueue, isStory, isSurvive, isNoisy, shhhReady, wingDef, tipSeen, markTip, loadJSON, saveJSON, tips, btnDash, btnShhh, BOSS_TRANS, comboMult, orbitRest, orbiterPositions, ORBIT_SCALE, tester, TESTER_KEY, saveProgress, hooks, setProgress, setStats, setRl, setPlayer, setArena, setSpawnQueue, setFps, setRotated, setView, setTester, fps } from './state.js';
 import { showEnding, endsStory } from './pictures.js';
-import { setSetting, toast, showScreen, BEST_KEY, showGameOver, bankRun, lockLandscape, renderFineBadges, maybeNudge, isStandalone, initScreens, stepBossLine, clearBossLine } from './screens.js';
+import { setSetting, toast, showScreen, BEST_KEY, showGameOver, bankRun, bankSoFar, lockLandscape, renderFineBadges, maybeNudge, isStandalone, initScreens, stepBossLine, clearBossLine } from './screens.js';
 import { newEvent, updateEvent, forceEvent } from './room-events.js';
 import { freeFresh, renderBuild, closeBuildPop, renderReach } from './build-strip.js';
 import { updateOrbiters, updateCats, ORBIT_RADIUS } from './companions.js';
@@ -186,6 +186,9 @@ addEventListener('keydown', (e) => {
 addEventListener('keyup', (e) => { keys.delete(e.code); if ((e.code === 'KeyE' || e.code === 'KeyQ') && lib.shhhUp()) actions.shhh = true; });
 addEventListener('blur', () => { keys.clear(); mouse.down = false; if (game.state === 'playing') pause(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && game.state === 'playing') pause(); });
+// Closing or reloading mid-chapter keeps the fines: iOS may kill a hidden page without another event.
+document.addEventListener('visibilitychange', () => { if (document.hidden) bankSoFar(); });
+addEventListener('pagehide', () => bankSoFar());
 
 function onKeyPress(k) {
   sound.init();
@@ -357,7 +360,7 @@ function startRun(mode = 'endless', wing = 1, opts = {}) {
   const bonus = runBonuses(progress);
   Object.assign(game, { wave: 0, score: 0, kills: 0, combo: 0, comboT: 0, bestCombo: 0, playTime: 0, owned: {}, renews: bonus.renews, banishes: bonus.banishes, banished: new Set(),
     freeze: 0, timeScale: 1, trauma: 0, flash: 0, boss: null, mode, wingN: mode === 'story' ? clamp(wing, 1, WINGS.length) : 1, diff: null,
-    guide: null, fines: 0, cards: bonus.cards, banked: null, wingCleared: false, pageFound: null, door: null, bonusPicks: 0, bonusFrom: [], event: null, prevEvent: null, eventLog: [], pickIsBonus: false, afterBonus: false, rarePick: false, rareId: null, cursedOffer: null, healPick: false, headLeft: 0, headTotal: 0, noise: newNoise(), shushReady: false });
+    guide: null, fines: 0, paid: 0, fineRate: bonus.fineMult, cards: bonus.cards, banked: null, wingCleared: false, pageFound: null, door: null, bonusPicks: 0, bonusFrom: [], event: null, prevEvent: null, eventLog: [], pickIsBonus: false, afterBonus: false, rarePick: false, rareId: null, cursedOffer: null, healPick: false, headLeft: 0, headTotal: 0, noise: newNoise(), shushReady: false });
   setStats(applyKits(applyRenovations(lib.startRun(mode, baseStats()), progress), progress.bag, mode));
   game.flags = bagFlags(progress.bag, mode); game.kit = kitField(progress.bag, mode);
   syncLook();
@@ -429,7 +432,7 @@ function startWave(n) {
   if (isNoisy() && !tipSeen('noise-tip')) { markTip('noise-tip'); setTimeout(() => { if (game.state === 'playing') toast('Louder pays more. SHHH! to bank it.', 3600, true); }, 1800); }
   if (isStory()) {
     const kind = game.diff.kind;
-    const door = DOORS[game.door]?.banner;
+    const door = doorText(DOORS[game.door])?.banner;
     const sub = game.guide ? 'Quick training: you can skip it' : kind === 'boss' ? BOSSES[bossKind()].lead || 'A rogue author approaches…' : kind === 'elite' ? '★ Elite room: they fight back' : n === 1 ? wingDef().intro : door || wingDef().name;
     const evSub = game.event ? EVENT_BANNER[game.event.kind] + (door && kind === 'normal' ? ' · ' + door.replace(/:.*/, '') : '') : '';
     game.kicker = game.guide ? '' : placeName(game.wingN);   // shown over the ROOM banner (the guided room's prompt sits there)
@@ -510,7 +513,7 @@ function settleRoom() {
   const wingDone = isStory() && game.wave >= bossRoom(game.wingN);
   const noisePay = wingDone ? bankNoise() : 0;   // clearing the wing banks the pot
   game.wingCleared = wingDone;
-  if (wingDone) bankRun('c');
+  if (wingDone) bankRun('c'); else bankSoFar();
   return (game.settled = { bonus, fine, wingDone, noisePay });
 }
 
@@ -535,9 +538,15 @@ function waveCleared() {
   for (const p of pickups) p.magnet = true;
 }
 
+/** A door's words. Where the Mystery Shelf can't give a cursed book yet, it doesn't say it might. */
+function doorText(d) {
+  if (d?.id !== 'mystery' || !noCursedPrize(game.mode, game.wingN, progress.cleared)) return d;
+  return { ...d, line: 'Same room · a bonus perk', banner: '🎲 Mystery Shelf: a bonus perk' };
+}
+
 /** Mystery Shelf prize: 50% a cursed book you don't own (offered: take it or walk away), otherwise a bonus perk pick before the normal one. */
 function resolveMystery() {
-  const prize = mysteryPrize(game.seed, game.wingN, game.wave, game.owned, { banned: game.banished, lights: settings.lights, reroll: game.flags.tote });
+  const prize = mysteryPrize(game.seed, game.wingN, game.wave, game.owned, { banned: game.banished, lights: settings.lights, reroll: game.flags.tote, noCursed: noCursedPrize(game.mode, game.wingN, progress.cleared) });
   if (prize.kind === 'cursed') {
     game.cursedOffer = prize.id;   // v1.14.1: shown before the perk pick as Take it / Walk away
   } else {
@@ -704,7 +713,7 @@ function showDoors(offer) {
     b.querySelector('.key').textContent = String(i + 1);
     b.querySelector('.icon').innerHTML = icon(d.id);
     b.querySelector('strong').textContent = d.name;
-    b.querySelector('.line').textContent = d.line;
+    b.querySelector('.line').textContent = doorText(d).line;
     b.addEventListener('click', () => chooseDoor(id));
     box.appendChild(b);
   });
@@ -723,7 +732,7 @@ function enterDoor(id, auto) {
   const d = DOORS[id];
   game.door = id; game.doorLog.push(id);
   startWave(game.wave + 1);
-  if (auto) toast(d.banner, 2600);
+  if (auto) toast(doorText(d).banner, 2600);
   // Break Room: a heart back on entering (never above max).
   if (d.heal && player.hp < stats.maxHp) {
     player.hp = Math.min(stats.maxHp, player.hp + d.heal);
@@ -1963,7 +1972,7 @@ if (DEBUG) {
     grant: (id) => { if (!game.owned[id] || byId(id).kind !== 'master') take(byId(id)); },   // a Masterwork already granted by its 3/3 is not applied twice
     get statusMetrics() { return sm; }, get look() { return lookLead; }, cardCost, zaps, statusSprite, get runCounters() { return rl; }, get lastRun() { return game.lastRun; }, ui: () => ({ uiK, viewScale, dpr, W, H, UW, UH }),
     showCards: (ids) => renderCards(ids.map(byId)),
-    showHealPick, waveCleared, forceEvent, pickupsList: () => pickups, get page() { return pageSpot(); }, get event() { return game.event; },
+    showHealPick, waveCleared, forceEvent, pickupsList: () => pickups, hazardsList: () => hazards, get page() { return pageSpot(); }, get event() { return game.event; },
     showFreePerk: (id, label) => { queueFreePerk(byId(id), label); flushFreePerks(); }, showUpgrades, showDoors, nextRoom, texts, get cursedOffer() { return game.cursedOffer; }, takeCursed: (take) => { cardsArmedAt = 0; resolveCursedOffer(take); }, get rareId() { return game.rareId; }, get door() { return game.door; },
     // isSolid = what WALKERS can't enter (shelves + Act II water): bot steering and QA
     // ---- balance bot (scripts/balance.mjs): drives the sim headless, faster than real time ----
