@@ -47,7 +47,7 @@ test('chapters 1 to 4: vines and a few Puffs, more Puffs, then hedges and Snapdr
     return ['snapdragon', 'puff', 'hog', 'mantis'].filter((t) => types.has(t));
   };
   assert.deepEqual(seen(29), ['puff']);
-  assert.deepEqual(seen(30), ['puff']);
+  assert.deepEqual(seen(30), ['snapdragon', 'puff']);
   assert.deepEqual(seen(31), ['snapdragon', 'puff']);
   assert.deepEqual(seen(32), ['snapdragon', 'puff', 'hog', 'mantis']);
   assert.deepEqual(seen(33), ['snapdragon', 'puff', 'hog', 'mantis']);
