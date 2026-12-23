@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T10:19:54Z",
+ "updated": "2026-12-23T10:42:18Z",
  "headline": "2.0 is now one bigger release: new chapter bosses, one look for every menu and a room of its own for every book go in before it ships. Nothing new is live for players.",
  "stages": [
   {
@@ -198,36 +198,29 @@
    "id": "w43",
    "order": 8,
    "task": "One look for every menu, with perk card C",
-   "latest": "You said yes; now going on every screen",
+   "latest": "Every menu fits; last checks running",
    "note": "Cards first, then end screens"
   },
   {
    "id": "w50",
    "order": 1,
-   "task": "Common monsters dressed for each book (2.0)",
-   "latest": "In the shared copy; two small touch-ups left",
-   "note": "Has until about 19:45"
+   "task": "Music for every book (2.1)",
+   "latest": "Just started; the monster outfits are done",
+   "note": "Has until about 20:55"
   },
   {
    "id": "w51",
    "order": 1,
    "task": "Boss names (2.0), then boss entrances (2.1)",
-   "latest": "28 names done; entrances next",
+   "latest": "28 names in; first version of the entrances pushed",
    "note": "Has until about 19:45"
   },
   {
    "id": "w52",
    "order": 1,
-   "task": "Special rooms for books 1 to 4 (2.1)",
-   "latest": "First version of four rooms works",
-   "note": "Has until about 20:15"
-  },
-  {
-   "id": "w53",
-   "order": 1,
-   "task": "Special rooms for books 5 to 7 (2.1)",
-   "latest": "Just started",
-   "note": "Has until about 20:15"
+   "task": "Special rooms for all seven books (2.1)",
+   "latest": "Books 1 to 4 done, books 5 to 7 next",
+   "note": "Has until about 20:55"
   }
  ],
  "next": [
@@ -281,6 +274,11 @@
   }
  ],
  "log": [
+  {
+   "id": "l38",
+   "at": "2026-12-23T10:42:18Z",
+   "text": "Every check passes on the shared 2.0 copy; preview updated"
+  },
   {
    "id": "l37",
    "at": "2026-12-23T10:19:54Z",
@@ -377,12 +375,6 @@
    "id": "l19",
    "at": "2026-12-23T02:27:48Z",
    "text": "Bigger gears in The Clockwork Archive, and small finishing touches",
-   "link": "https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq"
-  },
-  {
-   "id": "l18",
-   "at": "2026-12-23T01:44:04Z",
-   "text": "Book 7, The Unwritten: the vanishing floor, five chapters, The Ghostwriter",
    "link": "https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq"
   }
  ]
