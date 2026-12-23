@@ -64,7 +64,7 @@ export function sayLastWord() { word = true; }   // next step: never in the midd
 export function stepSecond(dt) {
   if (game.state === 'dying') return;
   age(piles, dt); age(pools, dt); age(bolts, dt); age(papers, dt);
-  for (const q of pools) if ((q.tick -= dt) <= 0) { q.tick = TUNE.pool.tick; for (const e of near(q.x, q.y, TUNE.pool.r - 8)) { applyInk(e, q.hit, stats.ink, stats.inkDur, 1); if (stats.chill) applyChill(e, stats.chill); } }
+  for (const q of pools) if ((q.tick -= dt) <= 0) { q.tick = TUNE.pool.tick; for (const e of near(q.x, q.y, TUNE.pool.r - 8)) { applyInk(e, q.hit, stats.ink * TUNE.pool.ink, stats.inkDur, 1); if (stats.chill) applyChill(e, stats.chill); } }
   for (const c of papers) {
     c.t += dt; c.again -= dt; const P = TUNE.paper, t = sim.nearestEnemy(c.x, c.y, 900); if (!t) continue;
     const dx = t.x - c.x, dy = t.y - c.y, d = Math.hypot(dx, dy) || 1; c.face = dx < 0 ? -1 : 1;

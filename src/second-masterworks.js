@@ -6,29 +6,29 @@
 export const TUNE = {
   back: { mult: 0.9, speed: 1.25, life: 1.6, pierce: 1 },                    // books on their way back: damage, speed, longest way (s), extra enemies hit
   pile: { life: 3.5, r: 20, max: 6, near: 34, burst: 2 },                    // a pile of books that stops pages
-  turn: { secs: 1.4, again: 3.5, pierce: 2 },                                // a turned monster, and how soon it can be turned again
-  bird: { share: 2.2, speed: 380, turn: 7, again: 0.45, scale: 2.7, r: 17 },
+  turn: { secs: 0.9, again: 5, pierce: 1 }  ,                                // a turned monster, and how soon it can be turned again
+  bird: { share: 0.8, speed: 380, turn: 7, again: 0.45, scale: 2.7, r: 17 },
   volume: { mult: 1.15, scale: 2.3, r: 15, pierce: 1, saga: 1.2 },           // saga: what the first Masterwork's fan is worth per throw, in books
-  fling: { mult: 2.2, pierce: 3, away: 1.5, scale: 1.4 },
-  pool: { r: 44, life: 2.6, max: 8, near: 26, tick: 0.3 },
+  fling: { mult: 5, pierce: 3, away: 0.8, scale: 1.4, orbit: 3 },
+  pool: { r: 32, life: 1.3, max: 4, near: 22, tick: 0.3, ink: 0.35 }  ,
   bolt: { zaps: 8, mult: 1.9, r: 70, side: 0.5 },
-  paper: { life: 5, max: 3, speed: 210, hit: 1.6, again: 0.45, r: 11 },
-  guard: { range: 170, reach: 74, again: 0.7, back: 3 },                     // reach: how close a page must be; back: a batted page's damage
+  paper: { life: 3.5, max: 2, speed: 190, hit: 0.35, again: 0.45, r: 11 },
+  guard: { range: 170, reach: 74, again: 0.85, back: 3 },                     // reach: how close a page must be; back: a batted page's damage
   sure: { every: 5, mult: 2 },
-  word: { r: 190, mult: 14 },
+  word: { r: 170, mult: 7 },
 };
 
 const second = (perk, id, icon, short, name, fx, desc, apply) => ({ kind: 'master', second: true, max: 1, weight: 0, requires: [perk], id, icon, short, name, fx, desc, apply: (s) => { s.second = true; apply(s); } });
 export const SECONDS = [
   second('bookmark', 's_return', '🪃', 'Return Slip', 'Return Slip', 'books fly back to you', 'Books fly back to you, hitting enemies on the way.', (s) => { s.flyback = true; }),
   second('spinebreaker', 's_barricade', '🧱', 'Barricade', 'Barricade', 'bursts leave piles that stop pages', 'Bursts hit twice as hard and leave a pile of books. Piles stop pages for a moment.', (s) => { s.barricade = true; s.burstMult *= TUNE.pile.burst; }),
-  second('plottwist', 's_reversal', '↩️', 'Reversal', 'Role Reversal', 'pierced enemies walk the wrong way', 'Enemies your books pierce turn around and walk the wrong way. Books pierce 2 more.', (s) => { s.turnaround = true; s.pierce += TUNE.turn.pierce; }),
+  second('plottwist', 's_reversal', '↩️', 'Reversal', 'Role Reversal', 'pierced enemies walk the wrong way', 'Enemies your books pierce turn around and walk the wrong way. Books pierce 1 more.', (s) => { s.turnaround = true; s.pierce += TUNE.turn.pierce; }),
   second('dewey', 's_bird', '🦅', 'Great Bird', 'The Great Bird', 'one giant bird hunts for you', 'One giant bird hunts through everything until the room is clear.', (s) => { s.bird = true; }),
   second('trilogy', 's_volume', '📕', 'Omnibus', 'The Omnibus', 'all books merge into one', 'All the books of a throw merge into one enormous volume.', (s) => { s.volume = true; }),
-  second('audiobook', 's_fling', '💿', 'Full Volume', 'Full Volume', 'a dash flings your orbit', 'Dashing flings your orbiting books outward. They come back a moment later.', (s) => { s.fling = true; }),
+  second('audiobook', 's_fling', '💿', 'Full Volume', 'Full Volume', 'a dash flings your orbit', '+3 orbiting books. Dashing flings them all outward; they come back a moment later.', (s) => { s.fling = true; s.orbiters += TUNE.fling.orbit; }),
   second('leakypen', 's_pools', '🫗', 'Spilled Ink', 'Spilled Ink', 'hits leave ink pools', 'Hits leave ink pools. Enemies that walk in are soaked and slowed.', (s) => { s.inkPools = true; }),
   second('static', 's_bolt', '⛈️', 'Thunderbolt', 'Thunderbolt', 'zaps charge one big bolt', 'Zaps charge up, then land as one big bolt.', (s) => { s.bolt = true; }),
-  second('popup', 's_paper', '🦢', 'Paper Friends', 'Paper Friends', 'pops leave a paper creature', 'Pops leave a paper creature that fights for a few seconds. Up to 3 at once.', (s) => { s.paper = true; }),
+  second('popup', 's_paper', '🦢', 'Paper Friends', 'Paper Friends', 'pops leave a paper creature', 'Pops leave a paper creature that fights for a few seconds. Up to 2 at once.', (s) => { s.paper = true; }),
   second('librarycat', 's_guard', '😼', 'Guard Cat', 'Guard Cat', 'the cat bats pages away', 'The cat stays close to you and bats pages back.', (s) => { s.guardCat = true; }),
   second('footnotes', 's_cited', '🖐️', 'Fifth Edition', 'Fifth Edition', 'every 5th throw always crits', 'Every 5th throw always crits, and hits twice as hard.', (s) => { s.sureEvery = TUNE.sure.every; }),
   second('lastchapter', 's_lastword', '📣', 'Last Word', 'The Last Word', 'losing a heart bursts around you', 'Losing a heart releases a huge burst around you, and sweeps nearby pages away.', (s) => { s.lastWord = true; }),
