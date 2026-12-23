@@ -228,7 +228,7 @@ function logRun(result) {
 }
 
 /** Bank the run's fines once (game over, wing cleared, or quitting mid-run). */
-function bankRun(result = 'q') {
+export function bankRun(result = 'q') {
   if (game.banked) return game.banked;
   forfeit(game.noise);   // death or quitting: the unbanked noise bonus is lost (a cleared wing banked it already)
   logRun(result);
@@ -262,7 +262,9 @@ let toastTimer = 0;
 export function toast(msg, ms = 1600, low = false) {
   const el = $('#toast');
   if (game.state === 'gameover') return; // v1.12.1: toasts never sit on the end-screen headings
-  el.textContent = msg; el.hidden = false; el.classList.toggle('low', low);
+  // In play, a tip (`low`) would sit over monsters and warnings, and in a boss room any toast would: both go into the thin HUD strip above the room.
+  const strip = game.state === 'playing' && (low || game.diff?.kind === 'boss');
+  el.textContent = msg; el.hidden = false; el.classList.toggle('low', low && !strip); el.classList.toggle('strip', strip);
   el.classList.toggle('foot', game.state === 'upgrade' || game.state === 'doors');   // card screens: under the cards, never on the title
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => (el.hidden = true), ms);

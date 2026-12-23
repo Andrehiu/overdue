@@ -571,6 +571,7 @@ body.guiding #touchUI #btnGuideSkip { display: block; }
 .cap.inl { white-space: nowrap; }
 #toast.low { top: auto; bottom: 4.2em; max-width: 60%; text-align: center; }
 #toast.foot { top: auto; bottom: .5em; }
+#toast.strip { top: calc(var(--sa-t) + .1em); width: max-content; max-width: 50%; font-size: .8em; line-height: 1.15; padding: .2em .9em; border-radius: .9em; text-align: center; }
 #touchUI button.guide-hl { outline: .25em solid #ffd54a; outline-offset: .1em; }
 
 /* Backup screen (v1.13.1) */

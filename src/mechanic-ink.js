@@ -6,7 +6,7 @@ import { ghostKeepOut, newTypos, newPen, newBlot, newDraft, split, struck, stepA
 import { fitFloor, rectsOf, openStage, fitTypos, fitPen, fitBlot, fitDraft } from './fit/unwritten.js';
 import { figure, override } from './fit/common.js';
 import * as ART from './art/unwritten.js';
-import { game, player, arena, stats, enemies, rings, pickups, hazards, settings, sound, spawnQueue, telegraphs, wingDef, isNoisy, tipSeen, markTip } from './state.js';
+import { game, player, arena, stats, enemies, rings, pickups, hazards, settings, sound, spawnQueue, telegraphs, wingDef, isNoisy, tipSeen, markTip, hooks } from './state.js';
 import { Rng, hashString, pushCircleOutOfRect } from './util.js';
 import { addMechanic, mech, MECHANICS } from './mechanics.js';
 import { cacheDrop } from './toon.js';
@@ -238,6 +238,7 @@ export function startEnding(fig) {
   if (!R || R.ending) return;
   spawnQueue.length = 0; telegraphs.length = 0;
   R.ending = { t: 0, fig, done: false };
+  hooks.bossFell?.();   // the chapter is won here: saved now, not after the closing lines
   if (typeof addEventListener !== 'function') return;
   const end = R.ending, skip = () => { if (end.t > 0.4) end.done = true; };   // not the tap that was already aiming
   addEventListener('pointerdown', skip, { capture: true });
@@ -258,7 +259,7 @@ function drawEnding(ctx) {
   f.t = end.t; f.k = Math.min(1, end.t / ENDING.fallen);
   ART.drawGhostwriter(ctx, f, a); ART.drawGhostwriterTell(ctx, f, a);
   const from = ENDING.fallen;
-  if (end.t < from) return;
+  if (end.done || end.t < from) return;   // over (run out or tapped through): the chapter's banner and stats get a clean room
   ctx.save();
   ctx.fillStyle = `rgba(7,5,13,${Math.min(0.72, (end.t - from) * 1.5)})`; ctx.fillRect(0, 0, W, H);
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = 'bold 22px ui-monospace, Menlo, monospace'; ctx.fillStyle = '#fff3d6';

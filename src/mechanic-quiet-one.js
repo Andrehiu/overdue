@@ -171,6 +171,7 @@ addMechanic('quiet-one', {
     if (game.quiet?.run !== game.seed) game.quiet = { run: game.seed, hits: 0, dealt: 0, all: 0, time: 0 };   // bot and QA numbers, one per run
   },
   step(dt) { step(dt); game.quiet.time += dt; },
+  leave() { R = null; },   // or quietRoom() would go on answering in the next book's rooms
   targets: quietTargets,
   noise(x, y, loud, kind) { say({ x, y, loud: loud ?? (kind === 'kill' ? KILL_LOUD : undefined), kind }); },
   hit(e, dmg, src) { const d = Math.max(0, Math.min(dmg, e.hp + dmg)); game.quiet.all += d; if (src === 'quiet') game.quiet.dealt += d; },

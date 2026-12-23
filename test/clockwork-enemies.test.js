@@ -241,3 +241,14 @@ test('SHHH! turns the floor the other way', () => {
   for (let t = 0; t < 4; t += DT) updateGears(gs, DT);
   assert.deepEqual(gs.list.map((g) => -g.dir), was);
 });
+
+test('crab: never stands under the SHHH! and DASH buttons, walking or typing, even with the player in that corner', () => {
+  const W = 1200, H = 600, under = (m) => (m.x + m.r > W - 210 && m.y + m.r > H - 125) || (m.x + m.r > W - 120 && m.y + m.r > H - 205);
+  for (const [px, py, x, y] of [[1150, 570, 600, 500], [1100, 420, 1180, 80], [1000, 560, 100, 560], [1170, 300, 900, 590]]) {
+    const env = open({ W, H, player: { x: px, y: py, r: 11 } }), m = newCrab(x, y);
+    let typed = 0, inside = 0;
+    for (let t = 0; t < 40; t += DT) { step(m, DT, env); if (t > 4 && under(m)) inside++; if (m.state === 'ding') typed++; }
+    assert.equal(inside, 0, `player ${px},${py}: under a button for ${(inside * DT).toFixed(1)} s`);
+    assert.ok(typed, 'it still types');
+  }
+});
