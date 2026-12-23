@@ -171,7 +171,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/book-progress.test.js` | 133 | What old and new saves have open under the books (src/book-progress.js). Saves in test/fixtures/saves are made up. |
 | `test/books.test.js` | 34 | The seven books' lists and helpers (src/books.js). Pure data, no DOM. |
 | `test/bot-books.test.js` | 15 | The balance bot's per-book play (scripts/bot-books.mjs): the walk around shelves. |
-| `test/burst.test.js` | 23 | Every attack can be dodged: an elite's burst always leaves a gap a player fits through close to the elite. |
+| `test/burst.test.js` | 28 | Every attack can be dodged: an elite's burst always leaves a gap a player fits through close to the elite. |
 | `test/chapters.test.js` | 30 | Chapter data (src/chapters.js): rooms, elite and boss room, curve, budget, unlock shift and theme come from the wing's book. |
 | `test/clockwork-enemies.test.js` | 255 | The Clockwork Archive's monsters and boss: every state change, fairness. Simulated players: clockwork-sim-*.test.js. |
 | `test/clockwork-rooms.test.js` | 143 | Book 6 in its own rooms (landscape phone grid): the chapters as data, the gears in every room, and The Grandfather's room, where |
@@ -207,6 +207,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/librarians.test.js` | 553 | The playable librarians (src/librarians.js, src/small-duel.js): pure rules, no DOM. `LIB_BALANCE=1 node --test test/librarians.test.js` |
 | `test/look-moments.test.js` | 39 |  |
 | `test/merge-markers.test.js` | 15 | A leftover "=======" line sat in game.css from 1.26.3 to 1.35.0 and silently dropped the rule after it. |
+| `test/mix-a.test.js` | 31 | Books 3 and 4: each book's own monsters fill its rooms. Shares are of arrivals over rooms 1 to 8 (not the boss room), |
 | `test/mort-dodge.test.js` | 61 | Mort Script can always be dodged on foot: every attack, phone and iPad, in his room's shapes. The player reacts 0.4 s after the warning and only |
 | `test/mort.test.js` | 69 | Mort Script's rules: books can't hurt him, noise beside him brings The Quiet One, and he never flees for ever. |
 | `test/new-perks.test.js` | 113 | v1.15.0 part B: Margin Notes, Last Chapter, Library Cat, Crossfire, plus the "What's new" card and NEW badges. Pure rules, no DOM. |
@@ -1033,7 +1034,8 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 ## test/burst.test.js
 
 - 9: the hit sizes the burst limit is worked out from: page 5 px, player 11 px, 2 px of grace
-- 15: no room of any wing bursts its elites into so many pages that the gap is shut 80 px away
+- 15: the story cap on an elite burst is 8 pages (auto-aim picks when it dies, so the player cannot choose the distance)
+- 19: no room of any wing bursts its elites into so many pages that the gap is shut 80 px away
 
 ## test/chapters.test.js
 
