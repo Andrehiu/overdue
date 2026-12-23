@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { newMoments, reached, roomStart, skip, killed, cleared, rate, cardLook, MOMENT_LIFE, SLOW_LIFE, SLOW_RATE } from '../src/look-moments.js';
+import { newMoments, reached, roomStart, skip, killed, cleared, rate, cardLook, MOMENT_LIFE, SLOW_LIFE, SLOW_RATE, WARM_LIFE } from '../src/look-moments.js';
 
 test('costume moment: only when a room starts after 3/3, holds the fight for its length, once', () => {
   const m = newMoments();
@@ -36,4 +36,13 @@ test('card loops: all 12 looks, at the level the card would bring', () => {
   assert.equal(cardLook('m_indelible', {}).level, 3);
   assert.equal(cardLook('quickhands', {}), null);
   for (const id of ['cyoa', 'conductive', 'irony']) assert.deepEqual(cardLook(id, { static: 3, leakypen: 1 }), { build: id, level: 2 }, 'a combo card shows the combined book and its hit');
+});
+
+test('story last hit: warm, at most 0.6 s, time comes back smoothly, never on top of a boss\'s own slow fall, none with reduced motion', () => {
+  const e = { x: 1, y: 2, r: 9 }, m = newMoments();
+  killed(m, e, 5); assert.equal(cleared(m, 5, false, true), null); assert.equal(m.warm, null);
+  killed(m, e, 5); assert.ok(cleared(m, 5, true, true)); assert.equal(m.slow, 0, 'one slow moment, not two');
+  let t = 0, was = 0; while (m.warm) { const r = rate(m, 0.02); assert.ok(r >= was && r <= 1); was = r; t += 0.02; } assert.ok(t <= WARM_LIFE + 0.021, `${t}`); assert.equal(rate(m, 0.02), 1);
+  killed(m, e, 6); cleared(m, 6, true, true, true); assert.equal(rate(m, 0.02), 1, 'already slow: only the picture'); assert.ok(m.warm);
+  roomStart(m); assert.equal(m.warm, null);
 });

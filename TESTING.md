@@ -27,6 +27,11 @@ look at the screenshots) notices.
 Output: `qa-report/report.md` plus screenshots per device (`iphone-landscape-1-title.png` … `-13-wing-cleared.png`, `perf-late-boss.png`, `perf-story-late.png`). Fit-only targets produce the layout screenshots only (title, perks, build strip, doors, game over, wing cleared, menus).
 
 ### How long it takes, and what runs where
+## Keeping checks steady
+- Step the game (`__stepUntil`, `stepN`, or `page.clock`) instead of waiting real time, so a slow machine sees the same game time.
+- Seed `Math.random` (`seedRandom` in `scripts/qa/timing.mjs`) when a check reads a room, so every run reads the same one.
+- A wall-clock limit (boss-room frame, ms per step in unit tests) that reads over is measured twice more and judged on the median; the limit itself does not move.
+
 Typical `npm run qa`: **about 3 minutes on a 4-core machine** (median 170 s over 3 runs; was ~11 min / 661 s when all 7 sizes ran the whole flow one after another). On a slower or 2-core machine expect 5+ minutes.
 Why it is faster: (1) most bugs here were layout/fit bugs on one size, which don't need the whole gameplay flow on every size, so only the 3 targets above run the full flow; (2) independent flows (targets, menus, rotation, shapes) run **in parallel browser contexts, 4 at a time** (`--jobs=N`, default min(4, CPUs)); (3) **perf always runs alone**, after the parallel part, so fps numbers stay comparable.
 

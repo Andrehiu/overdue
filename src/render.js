@@ -2,10 +2,11 @@
 // Split out of main.js in v1.24.1 with no behaviour change.
 import { bossLit, faint, BOSS_FLASH } from './flash.js';
 import { drawFallen } from './boss-authors.js';
+import { entranceOn, entranceHides, entranceNamed, entranceShake, drawEntranceFloor, drawEntranceTop } from './entrance-live.js';
 import { NOISE, tierIndex, shhhNeed } from './noise.js';
 import { $, fps, game, arena, ctx, settings, player, courier, stats, books, hazards, enemies, rings, telegraphs, flashes, wingDef, viewScale, dpr, canvas, pickups, puddles, orbiterPositions, orbitRest, ORBIT_SCALE, cats, zaps, stamps, texts, uiK, touch, mouse, BOSS_TRANS, short, particles, isStory, UW, comboMult, spawnQueue, isSurvive, btnDash, btnShhh, UH, DEBUG, HITFX, PERF, LIGHTRES, stress, isNoisy, shhhReady, contentRect } from './state.js';
 import * as lib from './librarian-live.js';
-import { drawLooksFloor, drawLooksTop, drawLookThrown, drawLookOrbiter, drawSplitEnemy, drawLooksUnderfoot, drawLooksUnder, drawLooksOver, looksShake, ownBolts, setLookScale } from './looks-live.js';
+import { drawLooksFloor, drawLooksTop, drawWarmHit, drawLookThrown, drawLookOrbiter, drawSplitEnemy, drawLooksUnderfoot, drawLooksUnder, drawLooksOver, looksShake, ownBolts, setLookScale } from './looks-live.js';
 import { W, H, SAFE, CELL, COLS, ROWS, areaK, PORTRAIT } from './arena.js';
 import { under } from './btnfade.js';
 import { vineRoom } from './mechanic-vines.js';
@@ -416,7 +417,7 @@ export function render() {
   setLookScale(s);
   const tr = game.trauma * game.trauma;
   const ox = settings.motion ? (Math.random() * 2 - 1) * tr * 14 : 0;
-  const oy = (settings.motion ? (Math.random() * 2 - 1) * tr * 14 : 0) + looksShake();
+  const oy = (settings.motion ? (Math.random() * 2 - 1) * tr * 14 : 0) + looksShake() + entranceShake();
   const floor = bg && fittedBg(s), bx = Math.round(ox * s), by = Math.round(oy * s);   // whole pixels: a straight copy, even while shaking
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   if (!floor || bx || by || canvas.width > floor.width || canvas.height > floor.height) { ctx.fillStyle = CLEAR; ctx.fillRect(0, 0, canvas.width, canvas.height); }
@@ -431,12 +432,13 @@ export function render() {
   for (const k of pickups) drawPickup(k);
   mech.drawFloor?.(ctx);   // the room's mechanic: floor decals (wing 17's flooded stone)
   drawFallen(ctx);   // a beaten rogue author lies where it fell
+  drawEntranceFloor(ctx);   // a new one's name, stamped on the floor
   for (const s of puddles) drawPuddle(s);   // floor decals: under every enemy, the player and the lighting (v1.22.0)
   if (FX) fxDrawFloor(ctx);
-  for (const e of enemies) { if (isWaterType(e.type) || e.fixed) continue; const k = shadowK(e, settings.motion); ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(e.x + 2, e.y + e.r * 0.8, e.r * 0.75 * k, e.r * 0.32 * k, 0, 0, TAU); ctx.fill(); }
+  for (const e of enemies) { if (isWaterType(e.type) || e.fixed || entranceHides(e)) continue; const k = shadowK(e, settings.motion); ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(e.x + 2, e.y + e.r * 0.8, e.r * 0.75 * k, e.r * 0.32 * k, 0, 0, TAU); ctx.fill(); }
   const tE = PERF ? performance.now() : 0;
   drawWorms(ctx, enemies, settings.motion);
-  for (let i = enemies.length - 1; i >= 0; i--) { drawSplitEnemy(ctx, enemies[i], drawEnemy); mech.drawWade?.(ctx, enemies[i]); }
+  for (let i = enemies.length - 1; i >= 0; i--) { if (entranceHides(enemies[i])) continue; drawSplitEnemy(ctx, enemies[i], drawEnemy); mech.drawWade?.(ctx, enemies[i]); }
   mech.drawOver?.(ctx);   // over the monsters, under the books, pages and player (The Western's dust)
   if (PERF) perfMark('enemies', performance.now() - tE);
   if (stats.ink || stats.chill || stats.staticChance) for (const e of enemies) if (e.inkT > 0 || e.chillT > 0 || e.frozenT > 0 || e.staticT > 0) { drawStatus(e); if (FX && e.inkT > 0) fxInked(ctx, e); }   // only runs with a status perk
@@ -461,6 +463,7 @@ export function render() {
 
   if (settings.lights) { renderLights(); darkEdges(); if (game.state === 'title') titleLamp(); else titleTouches(null); }
   drawLooksTop(ctx);
+  drawWarmHit(ctx);
   mech.drawLit?.(ctx);   // after the lights, under every warning (the Conservatory's vine edges)
   lib.drawTop(ctx, touch.enabled ? 1.3 : 1);
   if (tells) drawTells();   // after the lights, so a tell reads in the dark
@@ -474,7 +477,8 @@ export function render() {
   drawPage(ctx);
   if (game.event) drawEvent(game.event);   // v1.29.0: thief and golden books also sit above the dark overlay, so they read in a dim room
 
-  for (const t of texts) {
+  drawEntranceTop(ctx, drawPlayer);   // a rogue author arrives: over everything in the room, under the HUD
+  if (!entranceOn()) for (const t of texts) {
     ctx.globalAlpha = clamp(t.life / t.max * 1.5, 0, 1);
     ctx.font = `bold ${t.size}px ui-monospace, Menlo, Consolas, monospace`;
     ctx.textAlign = 'center';
@@ -659,6 +663,7 @@ function darkEdges() {
 }
 function drawTells() {
   for (const e of enemies) {
+    if (entranceHides(e)) continue;
     if (!e.bossKind) { MONSTERS[e.type]?.tell?.(ctx, e); continue; }
     const hit = e.flash; e.flash = 0; MONSTERS[e.type]?.tell?.(ctx, e); BOSSES[e.bossKind].tell?.(ctx, e); e.flash = hit;
     // after the lit layer, or that would paint over it
@@ -939,7 +944,7 @@ function drawHUD() {
     ctx.globalAlpha = clamp(game.phaseTag.t * 4, 0, 1); txt(game.phaseTag.text, UW / 2, 70 * uiK + 22, 22, '#fff3c4', 'center'); ctx.globalAlpha = 1;
   }
   // Banner
-  if (game.bannerT > 0) {
+  if (game.bannerT > 0 && !(game.bannerTop && entranceNamed())) {   // a story author's name is on the floor instead
     const a = bannerAlpha(game.bannerT, game.bannerDur);
     const slide = (1 - a) * 30;
     if (game.bannerTop) {   // boss intro: a short strip under the HUD row (hearts, room plate, score stay clear), arena untouched

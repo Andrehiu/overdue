@@ -15,7 +15,7 @@ import { pathToFileURL } from 'node:url';
 import { cpus } from 'node:os';
 import { createHash } from 'node:crypto';
 import { median } from './stats.mjs';
-import { installTiming } from './timing.mjs';   // window.__calm / window.__stepUntil: use these instead of fixed waits (test/qa-timing.test.js enforces it)
+import { installTiming, seedRandom } from './timing.mjs';   // window.__calm / window.__stepUntil: use these instead of fixed waits (test/qa-timing.test.js enforces it)
 import { composeWave } from '../../src/waves.js';
 import { Rng } from '../../src/util.js';
 import { scanText, parseTerms, summarize } from './privacy.mjs';
@@ -490,8 +490,10 @@ async function screensFlow(name, opts, full) {
     record(area, 'Break Room never heals above max', await page.evaluate(() => __overdue.player.hp === 5));
     const intro = await page.evaluate(() => { const O = __overdue; O.startWave(1); return { sub: O.game.bannerSub, want: O.WINGS ? O.WINGS[O.game.wingN - 1].intro : null }; });
     record(area, 'story room 1 banner shows the wing intro', !!intro.sub && intro.sub !== 'Front Desk' && intro.sub.length > 10, intro.sub);
-    await page.evaluate(() => { const O = __overdue; O.stats.maxHp = 5; O.player.hp = 5; O.game.wave = 3; O.nextRoom(); }); await page.waitForTimeout(600);
-    const d5 = await page.evaluate(() => ({ state: __overdue.game.state, n: document.querySelectorAll('#doors:not([hidden]) #doorCards .door').length, door: __overdue.game.door, toast: /Elite/.test(document.getElementById('toast').textContent) && !document.getElementById('toast').hidden }));
+    // read in the same turn as the door: a later tip or unlock toast may take the banner's place, and a live room can change under a slow machine
+    const d5 = await page.evaluate(() => { const O = __overdue; O.stats.maxHp = 5; O.player.hp = 5; O.game.wave = 3; O.nextRoom();
+      const t = document.getElementById('toast'); return { state: O.game.state, n: document.querySelectorAll('#doors:not([hidden]) #doorCards .door').length, door: O.game.door, toast: /Elite/.test(t.textContent) && !t.hidden }; });
+    await page.waitForTimeout(600); // fixed-wait ok: banner settle before the next step
     record(area, 'before the elite room (after room 3) there is no door screen: straight into the elite room with a banner', d5.state === 'playing' && d5.n === 0 && d5.door === 'elite' && d5.toast, JSON.stringify(d5));
     await page.evaluate(() => { __overdue.startWave(1); });
     // v1.32.0: story SHHH runs on noise, which carries into the next room; endless keeps its cooldown
@@ -573,7 +575,7 @@ async function screensFlow(name, opts, full) {
       return { state: O.game.state, enemies: seenLate, left: O.game.surviveT };
     });
     record(area, 'Survive room is not cleared by killing (spawns continue)', svSpawn.state === 'playing' && svSpawn.left > 15, JSON.stringify(svSpawn));
-    await page.evaluate(() => { __overdue.killAll(); __overdue.setSurviveT(0.4); }); await page.waitForTimeout(900);
+    await page.evaluate(() => { const O = __overdue; O.freeze(true); O.killAll(); O.setSurviveT(0.4); for (let i = 0; i < 1200 && O.game.state === 'playing'; i += 2) O.stepN(2); O.freeze(false); });
     const svEnd = await page.evaluate(() => ({ state: __overdue.game.state, left: __overdue.enemies.length }));
     record(area, 'Survive room clears itself when the timer ends', (svEnd.state === 'waveclear' || svEnd.state === 'upgrade') && svEnd.left === 0, JSON.stringify(svEnd));
     await page.waitForTimeout(2300);
@@ -595,6 +597,17 @@ async function screensFlow(name, opts, full) {
     record(area, 'room 7 boss spawns', await page.evaluate(() => __overdue.enemies.some((e) => e.type === 'boss')));
     const taunt = await page.evaluate(TAUNTS);
     record(area, 'story boss shows its taunt', taunt.length > 0, taunt.join(' | '));
+    if (name === 'iphone-landscape') {   // his entrance holds the game still; a tap ends it; at most 2 s when left alone
+      const ent = await page.evaluate(() => new Promise((res) => {
+        const O = __overdue; O.startWave(7); O.god(); const until = performance.now() + 30000; let t0 = 0, at = 0;
+        const f = () => { const t = performance.now(); if (!t0 && O.entrance) { t0 = t; at = O.game.time; }
+          if ((t0 && !O.entrance) || t > until) return res({ came: !!t0, ms: Math.round(t - t0), moved: +(O.game.time - at).toFixed(3) }); requestAnimationFrame(f); }; f(); }));
+      record(area, 'boss entrance: holds the game, at most 2 s', ent.came && ent.ms > 300 && ent.ms <= 2200 && ent.moved < 0.1, JSON.stringify(ent));
+      const tap = await page.evaluate(() => new Promise((res) => {
+        const O = __overdue; O.startWave(7); O.god(); const until = performance.now() + 30000; let t0 = 0;
+        const f = () => { const t = performance.now(); if (!t0 && O.entrance) t0 = t; if (t0 && O.entrance && t - t0 > 300) { dispatchEvent(new Event('pointerdown')); return res({ on: O.entrance, ms: Math.round(t - t0) }); } if (t > until) return res({ on: true, came: !!t0 }); requestAnimationFrame(f); }; f(); }));
+      record(area, 'boss entrance: a tap skips it', !tap.on, JSON.stringify(tap));
+    }
     await clearRoom(); await page.waitForFunction(() => __overdue.game.state === 'gameover', null, { timeout: 20000 }).catch(() => {}); await page.waitForTimeout(600);
     await shot(page, `${name}-13-wing-cleared`);
     record(area, 'wing-cleared screen shows 7/7', await page.evaluate(() => /7\/7/.test(document.getElementById('gameover').innerText)));
@@ -614,9 +627,12 @@ async function screensFlow(name, opts, full) {
     await tap('#title [data-act=settings]'); await page.waitForTimeout(250);
     await tap('#btnShowTips'); await page.waitForTimeout(150);
     record(area, 'Show tips again resets the tips', await page.evaluate(() => (JSON.parse(localStorage.getItem('overdue.tips.v1') || '{}').seen || []).length === 0));
+    // the second tap has to land within 3 s of the first: the game's clock stands still for the two, or a slow machine "waits" too long
+    await page.evaluate(() => { const real = performance.now.bind(performance), t = real(); performance.now = () => t; window.__unhold = () => { performance.now = real; }; });
     await tap('#btnResetProgress'); await page.waitForTimeout(150);
     const afterOne = await page.evaluate(() => __overdue.progress.unlocked);
     await tap('#btnResetProgress'); await page.waitForTimeout(200);
+    await page.evaluate(() => window.__unhold());
     await shot(page, `${name}-14-settings-reset`);
     const reset = await page.evaluate(() => ({ ...__overdue.progress, saved: JSON.parse(localStorage.getItem('overdue.progress.v1')) }));
     record(area, 'reset progress needs 2 taps and clears progress', afterOne === 2 && reset.fines === 0 && reset.unlocked === 1 && !Object.keys(reset.reno).length && reset.saved.fines === 0,
@@ -678,6 +694,7 @@ async function screensFlow(name, opts, full) {
       await sim(`${LIVE_TARGET} O.god(); O.hazards.length = 0;`);
       await page.evaluate(() => { const O = __overdue; O.setSetting('autoaim', true); O.releaseTouches(); O.touch.enabled = true; });
       const shown = () => page.evaluate(() => ({ aimId: __overdue.touch.aimId, shown: __overdue.aimStickShown() }));
+      await page.evaluate(() => __overdue.freeze(true));   // nothing moves between the pointer events (sim() still steps): a room cleared by a real frame would release both fingers
       await ptr('pointerdown', 11, 200, 300); await ptr('pointerdown', 12, 700, 300);
       const rest = await shown();
       record(area, 'v1.16.4: auto-aim on, a resting second finger (inside the deadzone) draws no aim circle', rest.aimId === 12 && rest.shown === false, JSON.stringify(rest));
@@ -686,6 +703,7 @@ async function screensFlow(name, opts, full) {
       await ptr('pointermove', 12, 760, 300);
       const drag = await shown();
       record(area, 'v1.16.4: dragging that finger past the deadzone shows the circle', drag.shown === true, JSON.stringify(drag));
+      await page.evaluate(() => __overdue.freeze(false));
       await page.evaluate(() => { document.dispatchEvent(new TouchEvent('touchcancel', { touches: [], changedTouches: [], bubbles: true })); });
       const afterCancel = await page.evaluate(() => ({ aimId: __overdue.touch.aimId, moveId: __overdue.touch.moveId, shown: __overdue.aimStickShown() }));
       record(area, 'v1.16.4: touchcancel clears both sticks, no circle', afterCancel.aimId === null && afterCancel.moveId === null && !afterCancel.shown, JSON.stringify(afterCancel));
@@ -1049,8 +1067,9 @@ async function portraitRotatedFlow(label, device, port) {
       await tap(HIT('back')); await page.waitForSelector(HIT('b0')); await tap(HIT('back')); await page.waitForTimeout(250); // fixed-wait ok: screen transition settle
     }
     // start a run, freeze enemies, and drive the joystick with real touches
-    await page.evaluate(() => { __overdue.startRun('endless'); __overdue.god(); });   // (freeze() would freeze the player too; killAll() would end the room)
-    await page.waitForTimeout(1500);
+    // Stepped, not timed, and the room held open by a tough dummy: a real-time wait let auto-aim clear the room and put the perk screen over the joystick.
+    // (freeze() would freeze the player too; killAll() would end the room)
+    await page.evaluate(`(() => { const O = __overdue; O.drive(true); O.startRun('endless'); O.god(); O.stepN(180); ${LIVE_TARGET} })()`);
     const cdp = await ctx.newCDPSession(page);
     const pos = () => page.evaluate(() => { const r = document.getElementById('game').getBoundingClientRect(), p = __overdue.player, { W, H } = __overdue;
       return { x: r.right - (p.y / H) * r.width, y: r.top + (p.x / W) * r.height }; });   // logical -> screen, for a page turned 90deg clockwise
@@ -1058,11 +1077,12 @@ async function portraitRotatedFlow(label, device, port) {
       const sx = port[0] / 2, sy = port[1] / 2;
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: sx, y: sy, id: 1 }] });
       for (let i = 1; i <= 6; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: sx + (dx * i) / 6, y: sy + (dy * i) / 6, id: 1 }] });
-      await page.waitForTimeout(500);
+      await page.evaluate(() => __overdue.stepN(60));   // half a second of game
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-      await page.waitForTimeout(150);
+      await page.evaluate(() => __overdue.stepN(18));
     };
     const p0 = await pos(); await drag(110, 0); const p1 = await pos(); await drag(0, -110); const p2 = await pos();
+    await page.evaluate(() => __overdue.drive(false));
     record(area, 'joystick: dragging right on the screen moves the player right', p1.x - p0.x > 20 && Math.abs(p1.y - p0.y) < (p1.x - p0.x) * 0.5, `dx ${Math.round(p1.x - p0.x)} dy ${Math.round(p1.y - p0.y)}`);
     record(area, 'joystick: dragging up on the screen moves the player up', p1.y - p2.y > 20 && Math.abs(p2.x - p1.x) < (p1.y - p2.y) * 0.5, `dx ${Math.round(p2.x - p1.x)} dy ${Math.round(p2.y - p1.y)}`);
     await shot(page, `${label}-portrait-play`);
@@ -1539,9 +1559,11 @@ async function editionsFlow() {
   page.on('pageerror', (e) => errs.push(e.message));
   await page.goto(URL0 + (URL0.includes('?') ? '&' : '?') + 'debug=1'); await page.waitForTimeout(500);
   await installTiming(page);   // window.__calm() / __stepUntil(): hit-stop + slow-mo cleared before every measured step
+  await seedRandom(page);
   // Play a wing's rooms until an Edition enemy of the wanted kind is alive. Returns its summary, or null.
   const find = (wing, edition) => page.evaluate(([wing, edition]) => {
     const O = __overdue;
+    window.__reseed(wing);   // the same rooms and Edition enemies every run
     O.startRun('story', wing); O.god();
     for (const room of [5, 6, 3, 2, 1, 4]) {
       O.startWave(room);
@@ -1633,6 +1655,8 @@ async function editionsFlow() {
     // the badge shows the state: 2 of 2, 1 of 2 and 1 of 1 pips are three different pictures (same framing, only the badge differs)
     const states = [['editions-badge-2of2', 2, 2], ['editions-badge-1of2', 1, 2], ['editions-badge-1of1', 1, 1]];
     const png = [];
+    // nothing over the badge in any of the three: the room's banner is stepped away and no tip is up
+    await page.evaluate(() => { window.__stepUntil((O) => !(O.game.bannerT > 0), 120 * 20, true); document.getElementById('toast').hidden = true; });
     for (const [name, pips, max] of states) {
       await page.evaluate(([pips, max, pos]) => { const e = __overdue.enemies.find((x) => x.edition === 'hardback' && !x.dead); e.pips = pips; e.pipMax = max; e.x = pos.x; e.y = pos.y; e.vx = e.vy = 0; }, [pips, max, pos]);   // back to where the crop looks: the injected books knocked it aside
       await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));   // two real frames drawn with the new pips (not a fixed 120 ms)
@@ -1655,6 +1679,8 @@ async function editionsFlow() {
     const hit = await page.evaluate(() => {
       const O = __overdue, a = O.tethers()[0].e, b = a.mate; a.stun = b.stun = 1e9;
       O.enemies.splice(0, O.enemies.length, a, b); O.hazards.length = 0;   // only the tether may hurt the player here (a roaming enemy or page cost a second heart in CI)
+      // the pair in the open middle of the room: between them there is never a shelf to push the player off the line
+      a.x = O.W / 2 + 40; b.x = O.W / 2 - 40; a.y = b.y = O.H / 2; O.player.vx = O.player.vy = 0; O.player.dashT = 0;
       window.__calm(true); O.player.hp = 3; O.player.inv = 0; O.player.x = (a.x + b.x) / 2; O.player.y = (a.y + b.y) / 2;
       O.stepN(2); const hp1 = O.player.hp;
       window.__calm(true); O.player.inv = 0; O.player.x = a.x + (b.x - a.x) * 0.3 + 60; O.player.y = a.y + (b.y - a.y) * 0.3 + 60; O.stepN(2);   // well clear of the line
@@ -2033,7 +2059,7 @@ async function noiseFlow(name, opts) {
       const O = __overdue; O.freeze(false); O.drive(true); const p = O.player;
       O.game.noise.n = 1; O.game.noise.pot = 90; O.books.length = 0; O.hazards.length = 0;
       for (let i = 0; i < 12; i++) { const a = (i / 12) * 6.283; O.hazards.push({ x: p.x + Math.cos(a) * 90, y: p.y + Math.sin(a) * 90, vx: 0, vy: 0, r: 6, life: 5, t: 0 }); }
-      for (let i = O.enemies.length - 1; i >= 0; i--) if (O.enemies[i].elite) O.enemies.splice(i, 1);   // an elite killed by the SHHH bursts into new pages, which isn't what this checks
+      O.enemies.splice(0);   // whatever the SHHH hits may answer with new pages (an elite's death, a boss changing phase), which isn't what this checks
       const fines = O.game.fines; O.doShhh(); const out = { books: O.books.length, pages: O.hazards.length, banked: O.game.fines - fines, noise: O.game.noise.n, pot: O.game.noise.pot };
       O.stepN(12); O.freeze(true); O.drive(false); O.render(); return out;
     });
@@ -2323,7 +2349,7 @@ async function newPlayerFlow(name, opts) {
   const rect = (sel) => page.evaluate((sel) => { const r = document.querySelector(sel).getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; }, sel);
   const hit = (a, b) => a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b;
   // Step the sim (holding the player's fire, so a slow machine can't shoot the beat away) until THIS beat's enemies are out: a limit in game time, not on the clock.
-  const beatReady = (n, beat) => page.evaluate(([n, beat]) => { window.__stepUntil((O) => O.guide?.beat === beat && O.enemies.length >= n, 120 * 30, true); __overdue.player.fireT = 0; }, [n, beat]);
+  const beatReady = (n, beat) => page.evaluate(([n, beat]) => { window.__stepUntil((O) => O.guide?.beat === beat && O.enemies.length >= n, 120 * 30, true); __overdue.player.fireT = 0; __overdue.render(); }, [n, beat]);   // drawn at once: the button glow is set while drawing
   const clearBeat = async () => {
     const from = await page.evaluate(() => __overdue.guide?.beat ?? -2);
     await page.evaluate(() => __overdue.killAll());
@@ -2335,7 +2361,8 @@ async function newPlayerFlow(name, opts) {
     // ---- fresh save: Story -> wing 1 -> the guided room appears
     await tap('#title [data-act=story]'); await page.waitForTimeout(300);
     await page.waitForSelector(HIT('start')); await tap(HIT('start')); await page.waitForTimeout(400);
-    await page.evaluate(() => __overdue.god());
+    // the guided room is stepped from here: the live loop stands still, so a slow machine's real frames cannot shoot a beat's crowd away between two checks
+    await page.evaluate(() => { __overdue.god(); __overdue.freeze(true); });
     record(area, 'guided room starts on a fresh save', await page.evaluate(() => !!__overdue.guide && __overdue.game.state === 'playing' && __overdue.game.wave === 1));
     record(area, 'Skip button is on screen and clear of the pause button and the hearts/fines HUD', await (async () => {
       const sk = await rect('#btnGuideSkip'), pa = await rect('#btnPause');
@@ -2359,8 +2386,7 @@ async function newPlayerFlow(name, opts) {
     // cannot die: the player has 1 heart and takes hits
     const safe = await page.evaluate(async () => { const O = __overdue; O.player.hp = 1; O.player.inv = 0; O.die(); await new Promise((r) => setTimeout(r, 400)); return { hp: O.player.hp, state: O.game.state }; });
     record(area, 'cannot die in the guided room', safe.hp === 1 && safe.state === 'playing', JSON.stringify(safe));
-    await page.evaluate(() => __overdue.killAll());
-    await page.waitForFunction(() => !__overdue.guide && __overdue.game.state === 'upgrade', null, { timeout: 8000 }).catch(() => {}); await page.waitForTimeout(300);
+    await page.evaluate(() => { __overdue.killAll(); window.__stepUntil((O) => !O.guide && O.game.state === 'upgrade', 120 * 30, true); __overdue.freeze(false); }); await page.waitForTimeout(300);
     const done = await page.evaluate(() => ({ guide: !!__overdue.guide, state: __overdue.game.state, seen: __overdue.tipsSeen(), fines: __overdue.game.fines }));
     await shot(page, `${name}-guide-4-perks`);
     record(area, 'cleared: normal perk pick follows, flag saved', !done.guide && done.state === 'upgrade' && done.seen.includes('guided-room'), JSON.stringify(done));
@@ -2825,10 +2851,23 @@ if (want('perf')) {
   {
     const cdp = await ctx.newCDPSession(page), rows = [];
     for (const c of BOSS_CASES) {
-      const r = await measureBossCase(page, cdp, c, [{ stress: false, throttle: 4 }, { stress: true, throttle: 4 }, { stress: true, throttle: 1 }]);
-      rows.push(`${c.id} ${r.map((x) => `${x.stress ? '1.5x' : '1x'}/${x.throttle === 1 ? 'native' : '4x'} n${x.target} ${x.upd.toFixed(1)}+${x.draw.toFixed(1)}=${x.frame.toFixed(1)}`).join(' · ')}`);
+      const configs = [{ stress: false, throttle: 4 }, { stress: true, throttle: 4 }, { stress: true, throttle: 1 }];
+      const runs = [await measureBossCase(page, cdp, c, configs)];
+      const over = (r) => r.some((x) => x.throttle === 4 && x.frame > FRAME_MS);
+      // A red reading is measured twice more, each in a fresh page (a busy CI runner reads slow for minutes at a time), and the MEDIAN of
+      // the three runs is judged against the same limit. Every run is printed.
+      if (over(runs[0])) for (let again = 0; again < 2; again++) {
+        const p2 = await ctx.newPage();
+        try {
+          await p2.goto(page.url()); await p2.waitForFunction(() => window.__overdue); await installTiming(p2);
+          runs.push(await measureBossCase(p2, await ctx.newCDPSession(p2), c, configs));
+        } finally { await p2.close(); }
+      }
+      const r = runs[0].map((x, i) => ({ ...x, frame: median(runs.map((run) => run[i].frame)), upd: median(runs.map((run) => run[i].upd)), draw: median(runs.map((run) => run[i].draw)) }));
+      const tag = (x) => `${x.stress ? '1.5x' : '1x'}/${x.throttle === 1 ? 'native' : '4x'}`;
+      rows.push(`${c.id} ${r.map((x, i) => `${tag(x)} n${x.target} ${x.upd.toFixed(1)}+${x.draw.toFixed(1)}=${x.frame.toFixed(1)}${runs.length > 1 ? ` [runs ${runs.map((run) => run[i].frame.toFixed(1)).join(', ')}]` : ''}`).join(' · ')}`);
       const worst = Math.max(...r.filter((x) => x.throttle === 4).map((x) => x.frame));
-      record('perf', `boss room ${c.label}: CPU-throttled 4x frame (update + draw) ≤ ${FRAME_MS.toFixed(1)} ms at ${c.peak} and ${Math.round(c.peak * 1.5)} enemies`, worst <= FRAME_MS, r.map((x) => `${x.stress ? '1.5x' : '1x'} ${x.throttle === 1 ? 'native' : '4x throttle'}: ${x.target} enemies, update ${x.upd.toFixed(2)} + draw ${x.draw.toFixed(2)} = ${x.frame.toFixed(2)} ms (pages ${x.hazards}, particles ${x.particles})`).join(' | '));
+      record('perf', `boss room ${c.label}: CPU-throttled 4x frame (update + draw) ≤ ${FRAME_MS.toFixed(1)} ms at ${c.peak} and ${Math.round(c.peak * 1.5)} enemies`, worst <= FRAME_MS, r.map((x, i) => `${x.stress ? '1.5x' : '1x'} ${x.throttle === 1 ? 'native' : '4x throttle'}: ${x.target} enemies, update ${x.upd.toFixed(2)} + draw ${x.draw.toFixed(2)} = ${x.frame.toFixed(2)} ms${runs.length > 1 ? ` = median of ${runs.map((run) => run[i].frame.toFixed(2)).join(', ')}` : ''} (pages ${x.hazards}, particles ${x.particles})`).join(' | '));
     }
     console.log('boss-room load (ms, JS only):\n  ' + rows.join('\n  '));
   }

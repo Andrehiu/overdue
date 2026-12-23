@@ -16,7 +16,9 @@ import { Rng, clamp, lerp, TAU, hashString, angleDiff, cornerAssist, aimSource, 
 import { PLAYER, bookLook } from './palette.js';
 import { stepCourier, courierEvent, resetCourier } from './courier-motion.js';
 import { isStatusSource, canProc, procChance, applyChill, applyInk, tickInk, statusDamageMult, makeBurstBudget, zapChain, makeMetrics, tickMetrics, ZAP_REACH, ZAP_POOL, ZAP_LIFE, SPLASH_RADIUS, SPLASH_STRENGTH, POP_CHAIN_HITS } from './status.js';
-import { BURST } from './enemy-art.js';
+import { BURST, wearDress } from './enemy-art.js';
+import { dressOf } from './art/monster-dress.js';
+import { freeDark } from './art/dark-monsters.js';
 import { bg, buildBackground, resetLights, render, statusSprite, aimStickShown, bossStripX0, noiseMeterShown } from './render.js';
 
 import { splits, splitHp, SPLIT, STAMP, MAX_STAMPS, stampStep, inStamp, hardbackHit, HARDBACK, TETHER, tetherHit, tetherStep, unbind, tethered, puddleExpire, puddleSlow, PUDDLE } from './editions.js';
@@ -54,6 +56,7 @@ import { MONSTERS, BOSSES } from './monsters.js';
 import { bossKind } from './bosses.js';
 import { forceAuthor, fellAuthor, readyAuthor, leaveAuthor } from './boss-authors.js';
 import { CHAPTER_AUTHORS } from './boss-names.js';
+import { entranceRate, entranceOn, entranceStop, clearEntrance, readyEntrance } from './entrance-live.js';
 import { renderCodexBooks } from './codex-books.js';
 import { pageReset, pageRoom, pageStep, pageSpot } from './torn-pages-live.js';
 import { walkGrid, wallRects, collideWorld, updateFlow, resetFlow, dropFlow } from './nav.js';
@@ -355,6 +358,10 @@ function startRun(mode = 'endless', wing = 1, opts = {}) {
   if (touch.enabled && settings.autoaim === false && !game.guide) setTimeout(() => toast('Auto-aim off: drag a second finger to aim and throw'), 0);
 }
 
+/** The common monsters' clothes: put on at a chapter's door, given back when the run is left (src/art/monster-dress.js). */
+let dressed = 0;
+function dress(book) { dressed++; if (wearDress(book)) freeDark(); }
+
 function clearWorld() {
   fxClear();
   clearLooks();
@@ -362,6 +369,9 @@ function clearWorld() {
   mech.leave?.();
   setMechanic(null);
   leaveAuthor();
+  const left = ++dressed;
+  queueMicrotask(() => { if (left === dressed) dress(null); });   // the next room may be this chapter's too: startWave() keeps the clothes on
+  clearEntrance();
   pageReset();
   for (const arr of [enemies, books, hazards, rings, telegraphs, pickups, particles, texts, flashes, cats, stamps, puddles]) arr.length = 0;
   for (const q of HITFX) q.on = false;
@@ -376,6 +386,7 @@ function startWave(n) {
   game.diff = isStory() ? applyDoor(difficulty(game.wingN, n), game.door) : null;
   if (game.diff && game.flags.stamp) game.diff = applyStamp(game.diff);   // Due-Date Stamp: a player-chosen cost on top of the curve
   // Story rooms keep the same shelf layout every time you play them, like handmade levels.
+  dress(dressOf(isStory(), game.wingN));
   setArena(isStory() ? generateArena(layoutSeed(game.wingN, n), n, Math.round(game.diff.shelvesPerHalf * areaK()), roomShape(game.wingN, n)) : generateArena(game.seed, n));
   arena.tide = null; game.tideT = 0; game.tidePh = 'dry';
   setMechanic(isStory() ? qaMechanic || (wingDef().mechanic ?? chapterFor(game.wingN).mechanic) : null);   // src/mechanics.js
@@ -388,7 +399,7 @@ function startWave(n) {
   if (n !== 1) game.guide = null;
   setSpawnQueue(game.guide ? [] : (isStory() ? composeRoom(game.wingN, n, rng, game.diff, new Rng(hashString(`editions:${game.seed}:${game.wingN}:${n}`))) : composeWave(n, rng)).spawns);   // guided room: beats add their own spawns
   game.waveT = 0; game.noHitWave = true; game.boss = null;
-  if (isStory() && game.diff.kind === 'boss') readyAuthor(bossKind());
+  if (isStory() && game.diff.kind === 'boss') { readyAuthor(bossKind()); readyEntrance(bossKind()); }
   game.surviveT = isSurvive() ? SURVIVE_SECONDS : 0;
   game.event = isStory() && !game.guide ? newEvent(n) : null;   // v1.29.0: some story rooms get a twist (events.js)
   game.prevEvent = game.event?.kind ?? null;
@@ -1807,6 +1818,7 @@ const STEP = 1 / 120;
 let last = performance.now(), acc = 0;
 function frame(now) {
   requestAnimationFrame(frame);
+  if (debugFreeze || botDrive) entranceStop();
   if (debugFreeze) { last = now; render(); return; } // debug: simulation frozen, still drawing (art screenshots)
   if (botDrive) { last = now; return; } // balance bot steps the simulation itself, faster than real time
   const dt = Math.min(0.1, (now - last) / 1000);
@@ -1816,8 +1828,8 @@ function frame(now) {
   if (PERF) stressUpdate(dt);
   pollGamepad();
   if (game.state === 'playing' || game.state === 'waveclear' || game.state === 'dying') {
-    acc += dt * lookRate(dt);   // the slow look moments: the same steps, later
-    while (acc >= STEP) { acc -= STEP; step(STEP); }
+    acc += dt * (entranceOn() ? entranceRate(dt, actions.dash || actions.shhh) : lookRate(dt));   // a boss arriving, the slow look moments: the same steps, later
+    while (acc >= STEP && !entranceOn()) { acc -= STEP; step(STEP); }
   } else {
     acc = 0;
     game.time += dt;
@@ -1917,7 +1929,7 @@ if (DEBUG) {
     },
     lib: lib.debug, game, get bg() { return bg; }, get arena() { return arena; }, get tester() { return tester; }, get cats() { return cats; }, grid: () => `${COLS}x${ROWS}`, get player() { return player; }, get rings() { return rings; }, get stamps() { return stamps; }, stampR: STAMP.r, get puddles() { return puddles; }, puddleR: PUDDLE.r, tethers: () => enemies.filter((e) => e.lead && tethered(e)).map((e) => ({ e, ax: e.x, ay: e.y, bx: e.mate.x, by: e.mate.y })), HARDBACK, TETHER, damageEnemy, counts: () => ({ books: books.length, hazards: hazards.length, rings: rings.length, particles: particles.length, texts: texts.length, flashes: flashes.length, enemies: enemies.length }), get stats() { return stats; }, ghostStat, enemies, get content() { return content; },
     fire, orbiterPositions, consts: { STORY_ENEMY_SCALE, ORBIT_RADIUS, ORBIT_RING, ORBIT_SCALE, BOSS_TRANS, MARGIN_SIDE },   // QA only (v1.15.1 look & feel checks)
-    get waterHunt() { return waterHunt; }, get holding() { return lookHolding(); }, toast, shhhReady, doShhh, get noisy() { return isNoisy(); }, noiseMeterShown, materialise, makeEnemy, freeze: (on) => { debugFreeze = !!on; }, startRun: (m, w) => startRun(m, w, { noGuide: true }), startWave, get guide() { return game.guide; }, tipsSeen: () => tips.seen.slice(), setSurviveT: (t) => { game.surviveT = t; }, killAll: () => { for (const e of [...enemies]) killEnemy(e, 'cleanup'); spawnQueue.length = 0; telegraphs.length = 0; },
+    get waterHunt() { return waterHunt; }, get holding() { return lookHolding(); }, get entrance() { return entranceOn(); }, toast, shhhReady, doShhh, get noisy() { return isNoisy(); }, noiseMeterShown, materialise, makeEnemy, freeze: (on) => { debugFreeze = !!on; }, startRun: (m, w) => startRun(m, w, { noGuide: true }), startWave, get guide() { return game.guide; }, tipsSeen: () => tips.seen.slice(), setSurviveT: (t) => { game.surviveT = t; }, killAll: () => { for (const e of [...enemies]) killEnemy(e, 'cleanup'); spawnQueue.length = 0; telegraphs.length = 0; },
     get progress() { return progress; }, setFines: (n) => { setProgress({ ...progress, fines: n }); saveProgress(); renderFineBadges(); },
     unlockAll: () => { setProgress(unlockEverything(progress)); saveProgress(); },
 

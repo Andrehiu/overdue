@@ -1,5 +1,6 @@
 // The Clockwork Archive's monsters and boss: every state change, fairness. Simulated players: clockwork-sim-*.test.js.
 // The full 100-room tables (all four tiers, about 5 min): CLOCK_SIM=100 node --test test/clockwork-*.test.js
+import { timed } from '../scripts/qa/stats.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as A from '../src/arena.js';
@@ -229,10 +230,9 @@ test('time per step: 4 gears, 60 enemies, 100 books stays under 0.3 ms', (t) => 
     }
   };
   run(500);
-  const t0 = performance.now(); run(3000);
-  const ms = (performance.now() - t0) / 3000;
-  t.diagnostic(`${ms.toFixed(4)} ms per step`);
-  assert.ok(ms < 0.3);
+  const { ms, runs } = timed(() => { const t0 = performance.now(); run(3000); return (performance.now() - t0) / 3000; }, 0.3);
+  t.diagnostic(`${ms.toFixed(4)} ms per step (runs: ${runs})`);
+  assert.ok(ms < 0.3, `${ms} ms (runs: ${runs})`);
 });
 
 test('SHHH! turns the floor the other way', () => {
