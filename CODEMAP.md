@@ -165,7 +165,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/art/looks-rules.js` | 42 | Which look a build wears (pure rules, no drawing). A combo ("Collected Work") has a look of its own, made of its two perks' looks. |
 | `src/art/looks-turned.js` | 33 | Thrown books fly straight, and 100 can be in the air. Turning and shrinking a sprite for each one every frame costs several |
 | `src/art/looks.js` | 340 | Build looks (art-looks-1): what an Ink, Zap or Crit build looks like. Drawing only: no state, no timers, no particles, no Math.random. |
-| `src/art/monster-dress.js` | 252 | The common monsters in their book's clothes (books 2 to 7). The monsters themselves are in src/enemy-art.js; this file only adds pieces to them. |
+| `src/art/monster-dress.js` | 256 | The common monsters in their book's clothes (books 2 to 7). The monsters themselves are in src/enemy-art.js; this file only adds pieces to them. |
 | `src/art/night-editor.js` | 338 | The Night Editor (art for v2.0.0): the boss of The Night Shift, a huge owl editor who sleeps at the desk. Drawing only, no game rules. |
 | `src/art/shelf.js` | 639 | The bookshelf (art for v2.0.0): the story menu, the open book, torn pages and the "Overdue 2.0" notice. Drawing and layout only, no game rules. |
 | `src/art/sunken.js` | 769 | The Sunken Stacks (book 2) art: Old Inkmaw, the tide and its gauge, and the coin, eel and boat in the toon look. |
@@ -873,7 +873,7 @@ BUILDS:47 · LOOK_PERKS:50 · lookLife:52 · SPRITES:57 · leadLook:61 · second
 
 ## src/art/monster-dress.js
 
-TYPES:14 · PIECE:16 · turn:27 · steps:28 · leafPts:30 · starPts:31 · gearPts:32 · leaf:34 · flower:38 · barnacle:44 · hat:46 · hatTop:52 · key:59 · button:63 · stitch:65 · hatch:70 · guide:71 · pencil:72 · rivet:77 · DRESS:80 · dressOf:251
+TYPES:14 · PIECE:16 · turn:27 · steps:28 · leafPts:30 · halfPts:32 · starPts:33 · gearPts:34 · leaf:36 · flower:40 · barnacle:46 · hat:48 · hatTop:54 · key:61 · button:66 · stitch:68 · hatch:73 · guide:74 · pencil:75 · rivet:80 · DRESS:83 · dressOf:255
 
 ## src/art/night-editor.js
 

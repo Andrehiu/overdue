@@ -28,6 +28,8 @@ const turn = (pts, a, x = 0, y = 0) => { const c = Math.cos(a), s = Math.sin(a);
 const steps = (n, f) => Array.from({ length: n + 1 }, (_, i) => f(i / n));
 /** A leaf from (0, 0) along +x. */
 const leafPts = (len, w) => [...steps(8, (t) => [t * len, -w * Math.sin(Math.PI * t ** 0.8)]), ...steps(8, (t) => [(1 - t) * len, w * Math.sin(Math.PI * (1 - t) ** 0.8)])];
+/** The right half of an ellipse round the middle, its cut edge a little slanted. */
+const halfPts = (rx, ry) => steps(12, (t) => { const a = (t - 0.5) * Math.PI; return [Math.max(Math.cos(a) * rx, 0) + (t === 0 ? rx * 0.14 : t === 1 ? -rx * 0.14 : 0), Math.sin(a) * ry]; });
 const starPts = (r, q, n = 5) => Array.from({ length: n * 2 }, (_, i) => { const a = (i / (n * 2)) * TAU - Math.PI / 2, d = i % 2 ? q : r; return [Math.cos(a) * d, Math.sin(a) * d]; });
 const gearPts = (r, d, n) => Array.from({ length: n * 4 }, (_, i) => { const a = ((i - 0.5) / (n * 4)) * TAU, q = i % 4 < 2 ? r + d : r; return [Math.cos(a) * q, Math.sin(a) * q]; });
 
@@ -56,9 +58,10 @@ function hatTop(K, x, rx, ry) {
   K.line([[x - rx * 0.36, 0], [x + rx * 0.36, 0]], dark(P.straw, 0.4), 1.6 / K.m);
 }
 /** A wind-up key: its stem starts at (x, y) and points along `a`. */
-function key(K, x, y, s, a) {
-  K.poly(turn([[0, -0.16 * s], [0.6 * s, -0.16 * s], [0.6 * s, 0.16 * s], [0, 0.16 * s]], a, x, y), P.iron, 3);
-  for (const q of [-1, 1]) { const [[u, v]] = turn([[0.86 * s, q * 0.42 * s]], a, x, y); K.ell(u, v, 0.4 * s, 0.44 * s, P.brass, a, 3.2); K.flat(u, v, 0.16 * s, 0.19 * s, INK, a); }
+function key(K, x, y, s, a) {   // a long stem and two open loops: the floor shows through them, so it never reads as a ring
+  const g = K.g, m = K.m, loops = [-1, 1].map((q) => turn([[1.02 * s, q * 0.44 * s]], a, x, y)[0]);
+  for (const [c, w] of [[INK, 6], [P.brass, 2.9]]) for (const [u, v] of loops) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.ellipse(u * m, v * m, 0.36 * s * m, 0.38 * s * m, a, 0, TAU); g.stroke(); }
+  K.poly(turn([[0, -0.13 * s], [1.16 * s, -0.13 * s], [1.16 * s, 0.13 * s], [0, 0.13 * s]], a, x, y), P.brass, 3);
 }
 function button(K, x, y, r) { K.ell(x, y, r, r, P.button, 0, 3); K.flat(x, y, r * 0.78, r * 0.78, dark(P.button, 0.12)); for (const s of [-1, 1]) K.line([[x - r * 0.42, y - s * r * 0.42], [x + r * 0.42, y + s * r * 0.42]], P.thread, 1.4 / K.m); }
 /** Stitches along a line of points: the seam and a cross bar at every step. */
@@ -68,7 +71,7 @@ function stitch(K, pts, len, w = 1.5) {
 }
 /** Pencil lines on a part nobody coloured in, and the builder's lines that run on past the outline (with a dark line under them, so they read on any floor). */
 function hatch(K, x, y, w, h, n = 4) { for (let i = 0; i < n; i++) { const u = x + (w * (i + 0.5)) / n; K.line([[u - w * 0.12, y + h], [u + w * 0.12, y]], P.pencil, 1.1 / K.m); } }
-function guide(K, ...lines) { for (const [c, w] of [[INK, 4], [P.paper, 1.7]]) for (const l of lines) K.line(l, c, w / K.m); }
+function guide(K, ...lines) { for (const [c, w] of [[INK, 5.4], [P.paper, 2.6]]) for (const l of lines) K.line(l, c, w / K.m); }
 function pencil(K, x, y, len, w, a) {
   const at = (pts) => turn(pts, a, x, y), h = w / 2;
   K.poly(at([[0, -h], [len, -h], [len, h], [0, h]]), P.scarf, 3); K.poly(at([[-w * 0.9, -h], [0, -h], [0, h], [-w * 0.9, h]]), P.rubberPink, 3);
@@ -191,17 +194,17 @@ export const DRESS = {
   },
   clockwork: {   // wound up and riveted
     bunny: {
-      box: [-13, -19.5, 19, 11], top: 18,
+      box: [-13, -19.5, 21.5, 12], top: 18,
       back(K) { key(K, 11, 3, 13, 0); },
       ear(K, s) { K.poly([[-3.4, 1], [-3.8, -12], [0, -18.5], [3.8, -12], [3.4, 1]], P.brass, 3.6); K.poly([[-1.5, -1], [-1.7, -10.6], [0, -13.6], [1.7, -10.6], [1.5, -1]], '#ff5c8a', 0.01); },
     },
     notice: {
-      box: [-14, -25, 14.5, 17], top: 23,
+      box: [-14, -27.5, 14.5, 17], top: 23,
       back(K) { key(K, 0, -14, 11.5, -Math.PI / 2); },
       front(K) { for (const [x, y, a] of [[-12, -16, 0], [13, 16, Math.PI], [-12, 16, -Math.PI / 2]]) { K.poly(turn([[-2.4, -2.4], [8, -2.4], [-2.4, 8]], a, x, y), P.brass, 3); const [[u, v]] = turn([[0.6, 0.6]], a, x, y); rivet(K, u, v, 1.4); } },
     },
     patron: {
-      box: [-28, -22, 23, 24], top: 18,
+      box: [-31, -22, 23, 24], top: 18,
       back(K) { key(K, -0.5, 0, 0.8, Math.PI); },
       front(K) { K.line([[0.3, -0.52], [0.62, -0.42]], INK, 0.05); },
       pads(K) { for (const s of [-1, 1]) { K.ell(-0.1, s * 0.82, 0.42, 0.34, P.brass, 0, 3.4); rivet(K, -0.28, s * 0.86, 0.075); rivet(K, 0.08, s * 0.86, 0.075); } },
@@ -211,39 +214,40 @@ export const DRESS = {
       tail(K) { key(K, 0, 0, 9.5, 0); },
     },
     golem: {
-      box: [-28, -35, 39.5, 26], top: 33,
+      box: [-28, -35, 42, 26], top: 33,
       back(K) { key(K, 22, 1, 12, 0); K.poly([[4, -20], [4, -29], [2.6, -29], [2.6, -32.5], [12.4, -32.5], [12.4, -29], [11, -29], [11, -20]], P.iron, 3.4); },
       front(K) { for (const [x, y, w, h] of [[-15.5, 12.5, 8, 10], [7.5, 12.5, 8, 10], [-11.5, -20.5, 6.6, 9.6]]) { K.box(x, y, w, h, 1.4, P.brass); rivet(K, x + w / 2, y + 2.6, 1.3); rivet(K, x + w / 2, y + h - 2.6, 1.3); } for (const s of [-1, 1]) { K.box(s * 19 - 6, -8.5, 12, 7, 2.6, P.brass); rivet(K, s * 19 - 3, -5, 1.3); rivet(K, s * 19 + 3, -5, 1.3); } },
     },
     coin: { box: [-12, -12, 12, 12], top: 10, back(K) { K.poly(gearPts(7.4, 2.4, 8), P.brass, 2.8); } },
   },
-  unwritten: {   // half drawn: one part has no colour yet, and the builder's lines still show
+  unwritten: {   // half drawn: one half has no colour yet, and two of the builder's lines still show
     bunny: {
-      box: [-13, -19, 13, 12.5], top: 17,
+      box: [-14, -19, 14, 13], top: 17,
       back(K) { guide(K, [[-17, -11], [17, -11]], [[0, -25], [0, 16]]); },
-      ear(K, s) { K.ell(0, -8, 3.4, 9, s > 0 ? P.paper : '#ffbdd5'); if (s > 0) hatch(K, -2.4, -13, 4.8, 9, 3); else K.flat(0, -8, 1.6, 6, '#ff5c8a'); },
-      under(K) { K.ell(8.8, 4.6, 5.6, 5.4, P.paper, 0, 0.01); hatch(K, 5, 1.6, 8.4, 7, 4); },
+      ear(K, s) { K.ell(0, -8, 3.4, 9, s > 0 ? P.paper : '#ffbdd5'); if (s > 0) hatch(K, -2.2, -13, 4.4, 9, 2); else K.flat(0, -8, 1.6, 6, '#ff5c8a'); },
+      under(K) { K.poly(halfPts(11, 10), P.paper, 0.01); hatch(K, 4, 4, 6, 5, 2); },
     },
     notice: {
-      box: [-19, -19.5, 18.5, 19.5], top: 18,
-      back(K) { guide(K, [[-20, -16], [18, -16]], [[-12, -21], [-12, 21]], [[-17, 16], [20, 16]], [[13, -14], [13, 21]]); },
-      under(K) { K.poly([[-12, 5], [-3, 8], [-6, 16], [-12, 16]], P.paper, 0.01); K.poly([[-12, -16], [-1, -16], [-6, -10], [-12, -6]], P.paper, 0.01); hatch(K, -11, -15, 6, 7, 3); },
+      box: [-18.5, -20, 18.5, 20], top: 18,
+      back(K) { guide(K, [[-19, -16], [19, -16]], [[-12, -21], [-12, 21]]); },
+      under(K) { K.poly([[2, -15.6], [7.6, -15.6], [12.6, -10.6], [12.6, 15.6], [-3, 15.6]], P.paper, 0.01); hatch(K, 4.5, -14, 7, 10, 2); },
     },
     patron: {
-      box: [-14, -21, 23, 24], top: 20, pads(K) { K.ell(-0.1, -0.68, 0.42, 0.32, P.paper, 0, 0.01); hatch(K, -0.4, -0.9, 0.62, 0.44, 4); },
-      front(K) { pencil(K, -0.27, -0.9, 1.35, 0.24, Math.PI / 2); },   // it holds the bun together
+      box: [-14, -21, 23, 24], top: 20,
+      pads(K) { K.poly(halfPts(1, 0.52).map(([x, y]) => [-0.12 + y, -x]), P.paper, 0.01); hatch(K, -0.5, -0.86, 0.6, 0.4, 3); },
+      front(K) { K.poly(halfPts(0.45, 0.32).map(([x, y]) => [-0.035 + y, -x]), P.paper, 0.01); pencil(K, -0.27, -0.9, 1.35, 0.24, Math.PI / 2); },   // it holds the bun together
     },
     worm: {
-      box: [-18, -19, 17, 19], top: 13, back(K) { guide(K, [[-1.4, -0.95], [1.3, -0.95]], [[-1.4, 0.95], [1.3, 0.95]], [[-0.3, -1.5], [-0.3, 1.5]]); },
-      under(K) { K.ell(-0.42, 0, 0.5, 0.74, P.paper, 0, 0.01); hatch(K, -0.8, -0.5, 0.7, 1, 4); },
+      box: [-19, -20, 17.5, 20], top: 13, back(K) { guide(K, [[-1.4, -0.95], [1.3, -0.95]], [[-0.3, -1.5], [-0.3, 1.5]]); },
+      under(K) { K.poly(halfPts(0.95, 1).map(([x, y]) => [y, -x]), P.paper, 0.01); hatch(K, -0.75, -0.66, 0.7, 0.5, 2); },
       tail(K) { K.poly([[0, -4.4], [6.5, -4.4], [6.5, 4.4], [0, 4.4]], P.heart, 2.8); K.poly([[6.5, -4.4], [15, 0], [6.5, 4.4]], P.wood, 2.8); K.line([[12.6, 0], [14.6, 0]], INK, 2.4); },
     },
     golem: {
-      box: [-26.5, -32.5, 33.5, 30.5], top: 30, arm: 1,
-      back(K) { guide(K, [[-17, -21.5], [17, -21.5]], [[-19, 23.5], [31, 23.5]], [[-12, -30], [-12, 28]], [[27, -11], [27, 17]]); },
-      front(K) { K.poly([[1, -20], [9, -20], [9, -11], [-3, -11]], P.paper, 0.01); hatch(K, -1, -19, 10, 7.6, 5); },
+      box: [-26.5, -33, 26.5, 31], top: 30, arm: 1,
+      back(K) { guide(K, [[-17, -21.5], [17, -21.5]], [[-12, -30], [-12, 28]]); },
+      front(K) { for (const [x, y, x1, y1] of [[0, -20, 9, -11], [1, 2, 11, 11], [5, 13, 13, 22]]) { K.poly([[x, y], [x1, y], [x1, y1], [x - 2, y1]], P.paper, 0.01); hatch(K, x, y + 1.5, x1 - x, y1 - y - 3, 2); } },
     },
-    coin: { box: [-14, -14, 14, 14], top: 12, back(K) { guide(K, [[-11.5, 0], [11.5, 0]], [[0, -11.5], [0, 11.5]]); }, front(K) { K.poly([[0.6, -6.6], [4.8, -4.8], [6.6, 0], [4.8, 4.8], [0.6, 6.6]], P.paper, 0.01); hatch(K, 1.2, -4, 4.6, 8, 3); } },
+    coin: { box: [-15, -15, 15, 15], top: 12, back(K) { guide(K, [[-11.5, 0], [11.5, 0]], [[0, -11.5], [0, 11.5]]); }, front(K) { K.poly(halfPts(6.6, 6.6), P.paper, 0.01); hatch(K, 1.2, -4, 4.6, 8, 2); } },
   },
 };
 
