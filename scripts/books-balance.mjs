@@ -118,6 +118,7 @@ for (const wing of MEASURE) {
     + ` · reached boss ${n((r) => r.bossSecs > 0)}${wing === 10 ? ` · editor hits/min ${secs ? (hits * 60 / secs).toFixed(2) : '-'} over ${Math.round(secs)} s, ${out.reduce((a, r) => a + (r.warns || 0), 0)} warnings` : ''}`
     + (out.some((r) => r.frames) ? ` · in water ${(100 * out.reduce((a, r) => a + (r.wet || 0), 0) / Math.max(1, out.reduce((a, r) => a + (r.frames || 0), 0))).toFixed(0)}%` : '')
     + ` · median ${Math.round(out.map((r) => r.time).sort((a, b) => a - b)[out.length >> 1])} s`
+    + (n((r) => r.outcome === 'clear') ? ` · cleared median ${Math.round(out.filter((r) => r.outcome === 'clear').map((r) => r.time).sort((a, b) => a - b)[n((r) => r.outcome === 'clear') >> 1])} s` : '')
     + (q.time ? ` · Quiet One hits/min ${(q.hits * 60 / q.time).toFixed(2)}` : '')
     + ` · hearts lost ${Object.entries(lost).sort((a, b) => b[1] - a[1]).slice(0, arg('all', '') ? 99 : 8).map(([k, v]) => `${k} ${v}`).join(', ')}`
     + (arg('rooms', '') ? ` · ${roomReport(out, Number(arg('rooms', '')))}` : '')

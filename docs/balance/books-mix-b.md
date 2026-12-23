@@ -53,3 +53,31 @@ Clockwork's busy room is over its limit; repeated samples ranged 1.24 to 1.50. T
 
 ## Not measured
 120-game rounds, finale fight lengths (boss health rises with `spawnMult`), warned kinds on screen at once, the vines and The Perennial by eye.
+
+## Final round (replaces the earlier numbers above)
+
+120 runs per chapter, all Renovations, bot with book play, seed 100 (five passes of 24). Win % noise is about ±9 points.
+"Own" is the book's monsters and vines. Where a chapter is over target it is marked.
+
+| Chapter | Target | Win | Elite hearts | Own hearts |
+|---|---|---|---|---|
+| Conservatory 1 | 51 | 63 (over) | 47 | 6 |
+| Conservatory 2 | 46 | 86 (over) | 51 | 13 |
+| Conservatory 3 | 42 | 58 (over) | 58 | 24 |
+| Conservatory 4 | 38 | 56 (over) | 53 | 27 |
+| Conservatory 5 | 33 | 38 | 49 | 24 |
+| Clockwork 1 | 49 | 65 (over) | 52 | 0 |
+| Clockwork 2 | 44 | 41 | 49 | 32 |
+| Clockwork 3 | 40 | 48 | 57 | 31 |
+| Clockwork 4 | 36 | 32 | 46 | 45 |
+| Clockwork 5 | 31 | 26 | 44 | 40 |
+| Unwritten 1 | 47 | 46 | 40 | 37 |
+| Unwritten 2 | 42 | 60 (over) | 31 | 52 |
+| Unwritten 3 | 38 | 44 | 48 | 40 |
+| Unwritten 4 | 34 | 43 | 44 | 42 |
+| Unwritten 5 | 28 | 40 (over) | 43 | 35 |
+
+Open: Conservatory 2 is easier than Conservatory 1, and Unwritten 2 easier than Unwritten 1.
+Health dial (`hpBoost`, at most 1.35): median time of cleared runs with it against without it, 8 runs each, is -5% to +12%.
+Time against books-200 was not compared fairly (its runs mostly die early).
+Not done: `npm run qa`, a look at the new warnings on screen, finale fight lengths, the same-crowd speed pair for Clockwork.
