@@ -1318,6 +1318,26 @@ async function finesFlow(name, opts) {
     await page.evaluate(() => { const O = __overdue; O.startRun('story', 1); O.god(); O.drive(true); O.killAll(); window.__stepUntil((o) => o.game.state !== 'playing', 120 * 10); });
     const room = await page.evaluate(() => ({ run: __overdue.game.fines, state: __overdue.game.state }));
     record('act2', 'fines: a cleared room is saved at once', room.run > 0 && await saved() === 106 + room.run, `${JSON.stringify(room)} saved ${await saved()}`);
+    // 2.0: a new player meets no cursed book in the first chapter, the Mystery Shelf included
+    const shelf = await page.evaluate(() => { const O = __overdue; O.startRun('story', 1); O.god(); O.showDoors(['rare', 'mystery']); return document.querySelector('#doorCards .door[data-door=mystery] .line').textContent; });
+    record('act2', 'first chapter, not yet cleared: the Mystery Shelf offers no cursed book and does not say it might', !/cursed/i.test(shelf), shelf);
+    // 2.0: the first duel ever costs no heart and says so; the next one costs a heart as before. Both let the draw go late.
+    const lateDraw = () => page.evaluate(() => {
+      const O = __overdue; O.drive(true); O.unlockAll(); O.startRun('story', 24); O.startWave(1); O.startWave(3);
+      const until = (state) => { for (let i = 0; i < 120 * 60 && O.duel?.duel?.state !== state; i++) { O.stepN(1); O.player.hp = 5; } return O.duel?.duel?.state === state; };
+      document.querySelector('#toast').textContent = ''; const rang = until('now') && until('result'), said = document.querySelector('#toast').textContent;
+      const said2 = said; let hit = null; O.player.inv = 0;
+      for (let i = 0; i < 90 && !hit; i++) {   // nothing but the gunslinger's shot can reach: the room's own monsters and pages are kept off
+        O.hazardsList().length = 0; for (const e of O.enemies) if (e.type !== 'slinger') { e.x = O.player.x > 400 ? 40 : 900; e.y = 40; e.shootT = 99; }
+        O.game.lastHit = null; O.stepN(1); if (O.game.lastHit === 'duel') hit = 'duel';
+      }
+      const out = { rang, said: said2, hit, hp: O.player.hp };
+      O.drive(false); return out;
+    });
+    const first = await lateDraw();
+    record('act2', 'the first duel ever, drawn late: no heart lost, and it says so', first.rang && first.hit !== 'duel' && /no heart lost/i.test(first.said), JSON.stringify(first));
+    const second = await lateDraw();
+    record('act2', 'the second duel, drawn late: a heart as before', second.rang && second.hit === 'duel' && !/no heart lost/i.test(second.said), JSON.stringify(second));
     record('act2', 'fines: no page errors', errors.length === 0, errors.join(' | '));
   } finally { await ctx.close(); }
   return record.list;

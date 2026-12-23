@@ -638,3 +638,19 @@ test('the first chapter deals no cursed books; other chapters and endless deal a
   for (const [mode, wing] of [['story', 2], ['story', 43], ['endless', 1]]) assert.ok(!noCursedDeal(mode, wing), `${mode} ${wing}`);
   for (let seed = 1; seed <= 600; seed++) assert.ok(!rollUpgrades(new Rng(seed), {}, 4, { noCursed: noCursedDeal('story', 1) }).some((u) => u.kind === 'cursed'));
 });
+
+test('no cursed book from the Mystery Shelf in the first chapter until it has been cleared once', async () => {
+  const { noCursedPrize } = await load('upgrades');
+  const { mysteryPrize } = await load('doors');
+  assert.ok(noCursedPrize('story', 1, []));
+  assert.ok(noCursedPrize('story', 1, [2]));
+  assert.ok(!noCursedPrize('story', 1, [1]), 'once cleared, the shelf is as before');
+  assert.ok(!noCursedPrize('story', 2, []));
+  assert.ok(!noCursedPrize('endless', 1, []));
+  let cursed = 0;
+  for (let seed = 1; seed <= 400; seed++) for (let room = 1; room <= 6; room++) {
+    assert.equal(mysteryPrize(seed, 1, room, {}, { noCursed: true, reroll: seed % 2 === 0 }).kind, 'perk');
+    if (mysteryPrize(seed, 1, room).kind === 'cursed') cursed++;
+  }
+  assert.ok(cursed > 800, 'without the gate the shelf does deal cursed books');
+});
