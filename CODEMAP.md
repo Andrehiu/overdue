@@ -49,7 +49,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/book-western.js` | 36 | Book 4, The Western (wings 24-28): its chapters as data, added through NEW_BOOKS in story.js. Pure (no DOM). |
 | `src/books.js` | 49 | The seven books of story mode: which wings belong to which book, in order. Pure data + helpers (no DOM), unit-tested. |
 | `src/bookshelf.js` | 156 | The story menus on screen: the bookshelf, the open book, the one-time 2.0 notice and the lost-chapter card on the end screen. |
-| `src/boss-authors.js` | 110 | 2.1: the seven kinds of rogue author (story only; endless keeps the plain 'author' in bosses.js). Each kind keeps the fan and the |
+| `src/boss-authors.js` | 118 | 2.1: the seven kinds of rogue author (story only; endless keeps the plain 'author' in bosses.js). Each kind keeps the fan and the |
 | `src/boss-editor.js` | 114 | The Night Editor in the game: the boss of chapter 5 of The Night Shift. Rules in night-editor.js, art in art/night-editor.js, |
 | `src/boss-ghostwriter.js` | 111 | The Unwritten, chapter 5: The Ghostwriter, the last boss. He writes the fight: words you can shoot, a red line, rubbed-out floor and two |
 | `src/boss-grandfather.js` | 70 | The Clockwork Archive, chapter 5: The Grandfather. A standing clock that never moves: pendulum, chime and falling weights (rules: |
@@ -87,7 +87,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/hazards.js` | 15 | Enemy pages: the one way anything shoots at the player. Moved out of main.js unchanged. |
 | `src/heart-art.js` | 22 | One HUD heart (gold hearts: one row of five, extra max health adds a colour). Drawing only; which heart is which: heartsView() in courier.js. |
 | `src/horror-enemies.js` | 122 | The Horror's three small monsters (book 3): Squeaker, Long Arm and Whisperer. Their noise is what calls The Quiet One. |
-| `src/ink.js` | 385 | The drawn floor (book 7, The Unwritten): the room is blank paper that draws itself around the player, and noise erases it again. |
+| `src/ink.js` | 386 | The drawn floor (book 7, The Unwritten): the room is blank paper that draws itself around the player, and noise erases it again. |
 | `src/inkmaw.js` | 212 | Old Inkmaw, rules only: the boss of chapter 5 of The Sunken Stacks, a giant eel. Higher water makes him bolder; when the water drops he is |
 | `src/kits.js` | 88 | The Book Bag (v1.18.0): permanent kits bought with fines, packed before a run. Pure module (no DOM), unit-tested. |
 | `src/librarian-live.js` | 328 | The playable librarians in the game: who works tonight, their rules each step, what their events do and how they are drawn. |
@@ -140,7 +140,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/water-enemies.js` | 166 | Act II water enemies (v1.16.0 part B): Ink Eel and Paper Boat. Pure rules (no DOM), unit-tested in test/water-enemies.test.js. |
 | `src/waves.js` | 79 | Budget-based wave composer. Pure + seeded => every run with the same seed plays the same waves. |
 | `src/western-enemies.js` | 218 | The Western (book 4): four monsters and the boss's three attacks. Pure rules (no DOM), unit-tested in test/western-enemies.test.js. |
-| `src/art/authors.js` | 43 | The rogue authors' looks (2.1). PLACEHOLDER until the art session's bindings land: today's book, and plain floor marks. |
+| `src/art/authors.js` | 49 | The rogue authors' looks (2.1). PLACEHOLDER until the art session's bindings land: today's book, and plain floor marks. |
 | `src/art/clockwork.js` | 718 | The Clockwork Archive (book 6) art: The Grandfather, Tick, Card Shark, Qwerty Crab, Cuckoo, the turning gears, theme, cover, spine, chapters. |
 | `src/art/conservatory.js` | 844 | The Overgrown Conservatory (book 5) art: The Perennial, Snapdragon, Pollen Puff, Hedge Hog, Mantiscript, the vines, theme, cover, spine, chapters. |
 | `src/art/horror.js` | 735 | The Horror (book 3) art: The Quiet One, Squeaker, Long Arm, Whisperer, Mort Script, footprints, lamp flicker, theme, cover, spine, chapters. |
@@ -156,6 +156,9 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/art/sunken.js` | 769 | The Sunken Stacks (book 2) art: Old Inkmaw, the tide and its gauge, and the coin, eel and boat in the toon look. |
 | `src/art/unwritten.js` | 858 | The Unwritten (book 7, the last) art: The Ghostwriter, Typos, Red Pen, Blot, First Draft, the floor that draws itself, theme, cover, spine, chapters. |
 | `src/art/western.js` | 895 | The Western (book 4) art: The Fastest Pen, the Gunslinger, Tumblepage, Rattlespine, Dust Jacket, Paper Vulture, the bell, the duel, theme, cover, spine, chapters. |
+| `src/authors/author-clock.js` | 60 | The Clockwork author: the key winds up, then it rides one lap round the room the way the gears turn, leaving pages at each |
+| `src/authors/author-draft.js` | 40 | The Unwritten's author: rubs out the floor in a ring round itself (src/ink.js rules: warned, never from under you, never sealing |
+| `src/authors/author-green.js` | 70 | The Conservatory's author: roots itself and three vine lines grow to where you stand, then snap. Walk off them, or put a book |
 | `src/authors/author-horror.js` | 37 | The Horror's author: closes (only its eye shows), listens, and snaps where you last made noise. Throws and dashes are heard; |
 | `src/authors/author-night.js` | 35 | The Night Shift's author: stamps DUE where you stand, three in a row. Keep moving. Pure rules (see common.js). |
 | `src/authors/author-sunken.js` | 52 | The Sunken Stacks' author: dives (can't be hit, a wake shows where it swims) and comes up beside you in a splash. The splash |
@@ -172,6 +175,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/art-sunken.test.js` | 116 | The Sunken Stacks art (src/art/sunken.js): every draw function runs for every state on a stub canvas, colours keep to their side, and the per-frame cost stays small. |
 | `test/art-unwritten.test.js` | 162 | The Unwritten art (src/art/unwritten.js): every draw function runs for every state on a stub canvas, the floor repaints only what changed, colours keep to their side, and the per-frame cost stays small. |
 | `test/art-western.test.js` | 146 | The Western art (src/art/western.js): every draw function runs for every state on a stub canvas, colours keep to the enemy hues, and the per-frame cost stays small. |
+| `test/authors-2.test.js` | 176 | The green, clock and draft rogue authors (2.1): fair warning, a dodge from everywhere in every room shape, clean ends. |
 | `test/authors.test.js` | 195 | 2.1: the rogue authors' attacks (src/authors/). Fair warning, a dodge from anywhere in the room, a clean end. |
 | `test/autoaim.test.js` | 46 |  |
 | `test/backup.test.js` | 63 | Save backup code (v1.13.1): pure encode / decode / validate rules, no DOM. |
@@ -340,7 +344,7 @@ act:14 · motion:17 · view:19 · insets:24 · surface:34 · shelfNow:45 · book
 
 ## src/boss-authors.js
 
-AUTHOR_OF_BOOK:23 · authorKind:25 · forceAuthor:28 · RECOVER:31 · wet:33 · solid:34 · blocked:35 · context:37 · act:43 · sync:55 · summon:58 · step:67 · art:90 · artEnv:91 · addAuthor:93
+AUTHOR_OF_BOOK:28 · authorKind:30 · forceAuthor:33 · RECOVER:36 · wet:38 · solid:39 · blocked:40 · context:42 · act:48 · sync:60 · summon:63 · step:72 · art:95 · artEnv:96 · addAuthor:98
 
 ## src/boss-editor.js
 
@@ -492,7 +496,7 @@ SQUEAKER:9 · LONG_ARM:10 · WHISPERER:11 · to:14 · progress:18 · base:19 · 
 
 ## src/ink.js
 
-INK:30 · INK_STATES:58 · DIRS:60 · byNoise:62 · newInk:77 · setState:100 · cellCentre:111 · cellAt:112 · gap:115 · within:121 · bodies:132 · onBody:134 · held:136 · flood:145 · worstMask:166 · mainArea:172 · canErase:185 · startPatch:195 · restore:204 · pickPatch:212 · erase:230 · shush:256 · relink:270 · flush:293 · step:300 · isSolidAt:364 · isBlockedAt:366 · isClearAt:369 · isHoleAt:371 · cellState:374 · wallRects:377 · goneShare:384
+INK:30 · INK_STATES:58 · DIRS:60 · byNoise:62 · newInk:77 · setState:100 · cellCentre:111 · cellAt:112 · gap:115 · within:121 · bodies:132 · onBody:134 · held:136 · flood:145 · worstMask:166 · mainArea:172 · canErase:185 · startPatch:195 · restore:204 · pickPatch:212 · erase:230 · shush:257 · relink:271 · flush:294 · step:301 · isSolidAt:365 · isBlockedAt:367 · isClearAt:370 · isHoleAt:372 · cellState:375 · wallRects:378 · goneShare:385
 
 ## src/inkmaw.js
 
@@ -813,6 +817,18 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 - **The duel: the ring, the hand, the huge book, the result, the bounty, the clean draw** (638–810): wedge:641 · drawDuelRing:643 · duelLayout:665 · bigFinger:672 · bigHand:673 · closeBack:687 · closeHand:697 · closePen:698 · drawHandClose:700 · closeBang:712 · bigBook:714 · drawHugeBook:720 · RES:725 · plate:726 · drawDuelResult:727 · coin:732 · bountyPaper:733 · drawBounty:734 · keepOff:742 · FAN_COL:743 · fanBook:744 · fanGlove:745 · paperBit:746 · burst:747 · holePage:749 · cracks:756 · fanBack:759 · drawFanHand:760 · drawFanShot:768 · drawFanHit:776 · drawSlam:783 · countPlate:798 · drawFanCount:799 · DRAW_DECAL:804 · drawFloorDecal:809
 - **Cover (150 x 200), spine (78 x 216) and the five chapter pictures (120 x 80), for registerArt() or any box** (811–895): STILL:814 · wash:815 · moon:816 · stars:817 · flatP:818 · house:820 · courier:827 · cast:832 · PICS:834 · wash2:875 · coverArt:876 · WESTERN_ART:885 · drawCover:886 · drawSpine:888 · drawChapter:894
 
+## src/authors/author-clock.js
+
+CLOCKA:5 · trackAt:12 · marks:15
+
+## src/authors/author-draft.js
+
+DRAFT:7
+
+## src/authors/author-green.js
+
+GREEN:5 · nearest:15 · onLine:20 · crosses:23
+
 ## src/authors/author-horror.js
 
 HORROR:5
@@ -980,6 +996,16 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · inRoom:23
 - 126: far from any lamp the eyes, the duel hand, the warnings and the ring keep the margin
 - 131: floor, shelves, lamps, dust and the player\
 - 136: the duel fits: ring, button and close-up stay on the screen and apart, at both phone sizes
+
+## test/authors-2.test.js
+
+- 55: green: warned at least 0.6 s, then one hit for standing still
+- 66: green: walking off works from every spot of every small room
+- 79: green: a book across a side vine stuns for 1.5 s; one along a vine or at its root does not
+- 98: clock: the track is drawn 0.9 s before it rides, pages at each quarter, never 18 in a ring
+- 113: clock: from every spot you can get off the track before the book comes
+- 138: draft: warned by the ink, never takes the floor under you, the ring is drawn back
+- 164: all three end cleanly when cancelled (death, phase change, leaving the room)
 
 ## test/authors.test.js
 

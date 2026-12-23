@@ -224,7 +224,7 @@ function pickPatch(ink, size, env) {
 }
 
 /**
- * A monster erases a shape: {kind:'circle', x, y, r} or {kind:'line', x0, y0, x1, y1, w} (w = half width). Same warning and same safety as noise:
+ * A monster erases a shape: {kind:'circle', x, y, r}, {kind:'ring', x, y, r, w = half width} or {kind:'line', x0, y0, x1, y1, w} (w = half width). Same warning and same safety as noise:
  * it is cut into small patches, and any patch that would seal the room (or has a door) is skipped, so a line leaves bridges.
  */
 export function erase(ink, shape, env, stay) {
@@ -236,6 +236,7 @@ export function erase(ink, shape, env, stay) {
     const q = cellCentre(ink, i);
     let d;
     if (shape.kind === 'circle') d = Math.hypot(q.x - shape.x, q.y - shape.y) - shape.r;
+    else if (shape.kind === 'ring') d = Math.abs(Math.hypot(q.x - shape.x, q.y - shape.y) - shape.r) - shape.w;
     else {
       const dx = shape.x1 - shape.x0, dy = shape.y1 - shape.y0;
       const u = clamp(((q.x - shape.x0) * dx + (q.y - shape.y0) * dy) / (dx * dx + dy * dy || 1), 0, 1);

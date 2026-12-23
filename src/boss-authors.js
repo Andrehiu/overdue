@@ -18,6 +18,11 @@ import night from './authors/author-night.js';
 import sunken from './authors/author-sunken.js';
 import horror from './authors/author-horror.js';
 import western from './authors/author-western.js';
+import green from './authors/author-green.js';
+import clock from './authors/author-clock.js';
+import draft from './authors/author-draft.js';
+import { gearRoom } from './mechanic-gears.js';
+import { act as inkAct } from './mechanic-ink.js';
 
 /** Which kind each book's rogue author is. A kind nobody has registered falls back to the plain 'author'. */
 export const AUTHOR_OF_BOOK = { nightshift: 'author-night', sunken: 'author-sunken', horror: 'author-horror', western: 'author-western',
@@ -107,3 +112,6 @@ addAuthor(night);
 addAuthor(sunken);
 addAuthor(horror);
 addAuthor(western);
+addAuthor(green);
+addAuthor(clock, { context: (c) => { c.dir = gearRoom()?.gears.list[0]?.dir || 1; } });
+addAuthor(draft, { on: (e, v) => { if (v.type === 'erase') inkAct([v], e); } });
