@@ -314,7 +314,7 @@ body.touch .touch-hint { display: block; }
 .perks-box { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 1em; padding: 3px 12px 7px; font-size: var(--t3); font-weight: 700; } .perks-box b { font-weight: 900; color: var(--teal-ink); }
 #howto.rules > :is(.cols, .perks-box, p) { display: none; }
 #bookRules { list-style: none; display: grid; gap: var(--g); margin: auto 0; padding: calc(var(--g) * 1.4) calc(var(--g) * 1.6); max-width: calc(820px * var(--ui-scale)); font-size: var(--t2); line-height: 1.2; font-weight: 600; color: var(--brown); background: var(--sheet); border: 3px solid var(--ink-line); border-radius: 14px; } #bookRules[hidden] { display: none; }
-#bookRules li { padding-left: .7em; border-left: 6px solid var(--spine); } #bookRules b { font-weight: 900; color: var(--teal-ink); }
+#bookRules li { position: relative; padding-left: 1.1em; text-align: left; text-wrap: balance; } #bookRules li::before { content: ''; position: absolute; inset: 1px auto 1px 0; width: .6em; background: var(--spine); border: 1.5px solid var(--ink-line); border-radius: 2px; } #bookRules b { font-weight: 900; color: var(--teal-ink); }
 #howto > p.small { max-width: calc(1000px * var(--ui-scale)); line-height: 1.15; }
 
 /* =============================================================== the bookshelf, the open book and the 2.0 notice are drawn on canvas by src/art/shelf.js */
