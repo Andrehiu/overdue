@@ -108,7 +108,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/mechanic-noise-tide.js` | 78 | The Sunken Stacks' noise tide as a mechanic (src/mechanics.js). Rules: src/noise-tide.js. Art: src/art/sunken.js. Joined by src/fit/bosses.js. |
 | `src/mechanic-quiet-one.js` | 226 | Book 3, The Horror: The Quiet One and the floor monsters as a mechanic (src/mechanics.js). The rules are in src/quiet-one.js and |
 | `src/mechanic-tide.js` | 56 | Wing 17's rising tide as a mechanic (src/mechanics.js). The rules (when, where, how slow) are in src/tide.js. |
-| `src/mechanic-vines.js` | 294 | Book 5, The Overgrown Conservatory as a mechanic (src/mechanics.js): the vines here, the four monsters below them. |
+| `src/mechanic-vines.js` | 295 | Book 5, The Overgrown Conservatory as a mechanic (src/mechanics.js): the vines here, the four monsters below them. |
 | `src/mechanics.js` | 32 | A book's mechanic: one small set of hooks, all optional. No DOM, no game state. |
 | `src/meta.js` | 158 | Late fees: permanent progression between runs. Pure module (no DOM) so it is unit-tested. |
 | `src/monsters.js` | 20 | The monster and boss tables: what a type does each step and how it is drawn. No DOM, no game state. |
@@ -627,7 +627,7 @@ buildTideLayers:11 · drawTide:28
 
 ## src/mechanic-vines.js
 
-roomSeed:26 · env2:27 · artEnv:28 · solid:31 · plantEnv:33 · lieEnv:37 · KIND:39 · rules:47 · stepPlant:61 · throwPages:96 · popCloud:101 · placeAmbushers:109 · stepPlants:119 · drawCorpses:129 · rebuild:138 · handle:141 · snared:153 · pushOut:158 · vineEnv:166 · cutting:174 · swing:189 · stepVines:198 · headStart:213 · newRoom:218 · drawFloor:226 · drawOver:232 · drawLit:233 · drawWarnings:240 · drawAbove:251 · paintFloor:253 · vineRoom:293
+roomSeed:26 · env2:27 · artEnv:28 · solid:31 · plantEnv:33 · lieEnv:37 · KIND:39 · rules:47 · stepPlant:61 · throwPages:96 · popCloud:101 · placeAmbushers:109 · stepPlants:119 · drawCorpses:129 · rebuild:138 · handle:141 · snared:153 · pushOut:158 · vineEnv:166 · cutting:174 · swing:189 · stepVines:198 · headStart:213 · newRoom:218 · drawFloor:226 · drawOver:232 · drawLit:233 · drawWarnings:240 · drawAbove:252 · paintFloor:254 · vineRoom:294
 
 ## src/mechanics.js
 

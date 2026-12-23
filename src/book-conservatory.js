@@ -25,7 +25,7 @@ export const CONSERVATORY = {
   theme: { act: 5, name: 'The Overgrown Conservatory', short: 'Act V', blurb: 'Your books cut the vines. Loud makes them grow.', colours: CONSERVATORY_THEME },
   wings: [
     wing(0, 'glasshouse', { icon: '🌱', blurb: 'Vines creep in from the walls. Throw and they fall.', intro: 'Somebody watered the reference shelves.', taunt: 'Grow up.', cleared: 'Pruned.',
-      shapes: ['scatter', 'pillars', 'reading', 'beds'], hpBoost: 1.35, eliteShare: 0.9, weights: { bunny: 1, notice: 1.3, patron: 2.5, golem: 0, worm: 0 }, enemyTypes: { puff: 13 }, vines: { cfg: { snare: { every: 7, warn: 1 }, spawnEvery: 2.4, maxBlocked: [0.05, 0.07, 0.12, 0.16] } }, chapter: { spawnMult: 1.579 } }),
+      shapes: ['scatter', 'pillars', 'reading', 'beds'], hpBoost: 1.35, eliteShare: 1, weights: { bunny: 1, notice: 1.3, patron: 2.5, golem: 0, worm: 0 }, enemyTypes: { puff: 16 }, vines: { cfg: { snare: { every: 5, warn: 1 }, spawnEvery: 2.4, maxBlocked: [0.05, 0.07, 0.12, 0.16] } }, chapter: { spawnMult: 1.579 } }),
     wing(1, 'pollen', { icon: '🌼', blurb: 'Pollen Puffs. A sneeze scatters your books.', intro: 'Bring a handkerchief.', taunt: 'Bless you. Pay up.', cleared: 'The air clears.',
       shapes: ['pillars', 'scatter', 'reading'], hpBoost: 1.35, eliteShare: 0.65, weights: { bunny: 1, notice: 1.2, patron: 1.2, golem: 0, worm: 0 }, roomEase: { 1: { weights: { snapdragon: 0 } }, 2: { weights: { snapdragon: 0 } } }, enemyTypes: { puff: 14.3, snapdragon: 4.8 }, vines: { cfg: { snare: { every: 6, warn: 1 } } }, chapter: { spawnMult: 1.586 } }),
     wing(2, 'hedgemaze', { icon: '🌿', blurb: 'Hedges close the short ways. Old readers return.', intro: 'The short cut grew over.', taunt: 'Lost? Overdue.', cleared: 'You found the way out.',
