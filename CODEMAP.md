@@ -151,7 +151,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/art/centrepieces.js` | 219 | The middle of the room, one set per book: painted once into the cached background (render.js buildBackground), so it costs nothing per frame. |
 | `src/art/clockwork.js` | 718 | The Clockwork Archive (book 6) art: The Grandfather, Tick, Card Shark, Qwerty Crab, Cuckoo, the turning gears, theme, cover, spine, chapters. |
 | `src/art/conservatory.js` | 844 | The Overgrown Conservatory (book 5) art: The Perennial, Snapdragon, Pollen Puff, Hedge Hog, Mantiscript, the vines, theme, cover, spine, chapters. |
-| `src/art/dark-monsters.js` | 152 | Monsters in the dark: a thin moonlit edge outside the light. Drawing only: the lights themselves, hitboxes and game state are not touched. |
+| `src/art/dark-monsters.js` | 162 | Monsters in the dark: a thin moonlit edge outside the light. Drawing only: the lights themselves, hitboxes and game state are not touched. |
 | `src/art/finale.js` | 91 | The end of the whole game: one full-screen picture after The Ghostwriter falls, before the stats (not wired in yet). Drawing and layout only. |
 | `src/art/horror.js` | 735 | The Horror (book 3) art: The Quiet One, Squeaker, Long Arm, Whisperer, Mort Script, footprints, lamp flicker, theme, cover, spine, chapters. |
 | `src/art/librarians-2.js` | 407 | The next two librarians (art-librarians-2): the Archivist (with traps) and the Deputy (with the small duel), and their rescue poses. |
@@ -809,7 +809,7 @@ line:8 · ell:9 · ring:10 · poly:11 · rect:12 · box:13 · write:14 · polar:
 
 ## src/art/dark-monsters.js
 
-yes:19 · WHO:20 · clamp01:25 · edgeOf:28 · glint:39 · fall:46 · darkAt:47 · ownLight:55 · ready:64 · freeDark:77 · stack:79 · pass:80 · NONE:106 · fade:110 · drawEdge:115 · drawDarkEdges:121 · dir:137 · wormEdges:138
+yes:19 · WHO:20 · clamp01:25 · edgeOf:28 · glint:39 · fall:46 · darkAt:47 · ownLight:55 · ready:64 · freeDark:77 · stack:79 · pass:80 · NONE:105 · fade:109 · drawEdge:116 · drawDarkEdges:131 · dir:147 · wormEdges:148
 
 ## src/art/finale.js
 

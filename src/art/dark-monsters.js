@@ -78,7 +78,7 @@ export function freeDark() { round++; kept = 0; }
 
 const stack = [];
 const pass = {   // the stand-in context: it only keeps count of the moves; the body sprite becomes its edge, everything else is dropped
-  ctx: null, look: DARK_LOOK, unit: 1, big: 0, was: 0, a: 1, b: 0, c: 0, d: 1, e: 0, f: 0, n: 0,
+  rec: null, ox: 0, oy: 0, look: DARK_LOOK, unit: 1, big: 0, was: 0, a: 1, b: 0, c: 0, d: 1, e: 0, f: 0, n: 0,
   globalAlpha: 1, fillStyle: '', strokeStyle: '', lineWidth: 1, lineCap: '', lineJoin: '', font: '', textAlign: '', textBaseline: '', globalCompositeOperation: '',
   begin(m) { this.a = m.a; this.b = m.b; this.c = m.c; this.d = m.d; this.e = m.e; this.f = m.f; this.n = 0; },
   save() { const k = this.n; stack[k] = this.a; stack[k + 1] = this.b; stack[k + 2] = this.c; stack[k + 3] = this.d; stack[k + 4] = this.e; stack[k + 5] = this.f; this.n = k + 6; },
@@ -98,8 +98,7 @@ const pass = {   // the stand-in context: it only keeps count of the moves; the 
     }
     const X = x + w / 2, Y = y + h / 2, px = this.a * X + this.c * Y + this.e, py = this.b * X + this.d * Y + this.f, o = ready(s, this.a, this.b, this.c, this.d, w, h);
     if (!Number.isFinite(px + py + this.a + this.b)) return;
-    if (o) { this.ctx.drawImage(o, Math.round(px - o.width / 2), Math.round(py - o.height / 2)); return; }
-    this.ctx.setTransform(this.a, this.b, this.c, this.d, px, py); this.ctx.drawImage(s, -w / 2, -h / 2, w, h); this.ctx.setTransform(1, 0, 0, 1, 0, 0);
+    const q = this.rec; if (o) q.push(o, px - o.width / 2 - this.ox, py - o.height / 2 - this.oy, null); else q.push(s, px - this.ox, py - this.oy, [this.a, this.b, this.c, this.d, w, h]);
   },
   createLinearGradient: () => NONE, createRadialGradient: () => NONE, measureText: () => NONE, isPointInPath: () => false,
 };
@@ -111,15 +110,26 @@ function fade(e, light, dt) {
   const t = clamp01((darkAt(e.x, e.y, light) * ownLight(e, light.hull) - SHOWS_AT) / 0.35), k = e._dark;
   return (e._dark = k === undefined ? 0 : t > k ? Math.min(t, k + dt / FADE) : Math.max(t, k - dt / FADE));
 }
-/** One monster's edge at strength k (0..1). The context must be in whole pixels (drawDarkEdges sets that up); m = the world's matrix. */
+let frame = 0, turn = 0;
+/** One monster's edge at strength k (0..1). The context must be in whole pixels (drawDarkEdges sets that up); m = the world's matrix.
+ *  Working out the pose costs as much as drawing the monster's own, so it is done every second frame (half the monsters each); in between the edge moves along. */
 export function drawEdge(ctx, e, drawOne, k, m = PLAIN, look = DARK_LOOK) {
-  ctx.globalAlpha = k * (look === 'glint' ? 0.95 : EDGE_A); pass.ctx = ctx; pass.look = look; pass.globalAlpha = 1;
-  if (!e._big && look === 'edge') { pass.big = 0; pass.was = Infinity; pass.begin(m); drawOne(pass, e); e._big = pass.big; }   // first time: only find out which part is the body
-  pass.was = e._big; pass.big = 0; pass.begin(m); drawOne(pass, e); if (pass.big) e._big = pass.big;
+  const ox = m.a * e.x + m.c * e.y + m.e, oy = m.b * e.x + m.d * e.y + m.f, now = e._edge ||= { rec: [], at: -9, turn: turn++ & 1, round: 0 };
+  if (now.at < frame - 1 || now.round !== round || ((frame + now.turn) & 1) === 0) {
+    pass.look = look; pass.globalAlpha = 1; pass.ox = ox; pass.oy = oy; pass.rec = now.rec; now.rec.length = 0; now.round = round;
+    if (!e._big && look === 'edge') { pass.big = 0; pass.was = Infinity; pass.begin(m); drawOne(pass, e); e._big = pass.big; }   // first time: only find out which part is the body
+    pass.was = e._big; pass.big = 0; pass.begin(m); drawOne(pass, e); if (pass.big) e._big = pass.big;
+  }
+  now.at = frame; ctx.globalAlpha = k * (look === 'glint' ? 0.95 : EDGE_A);
+  for (let i = 0, q = now.rec; i < q.length; i += 4) {
+    const x = ox + q[i + 1], y = oy + q[i + 2], t = q[i + 3];
+    if (!t) { ctx.drawImage(q[i], Math.round(x), Math.round(y)); continue; }
+    ctx.setTransform(t[0], t[1], t[2], t[3], x, y); ctx.drawImage(q[i], -t[4] / 2, -t[5] / 2, t[4], t[5]); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  }
 }
 const LEVELS = 4, lanes = Array.from({ length: LEVELS }, () => []);   // worm segments by strength: one path each
 export function drawDarkEdges(ctx, enemies, drawOne, light, dt) {
-  let worms = 0, m = null; builds = 0;
+  let worms = 0, m = null; builds = 0; frame++;
   for (const e of enemies) {
     const may = WHO[e.type];
     if (!may || e.elite || e.dead) continue;
