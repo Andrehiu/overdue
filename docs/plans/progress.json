@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T09:42:27Z",
+ "updated": "2026-12-23T09:57:07Z",
  "headline": "2.0 is now one bigger release: new chapter bosses, one look for every menu and a room of its own for every book go in before it ships. Nothing new is live for players.",
  "stages": [
   {
@@ -205,21 +205,21 @@
    "id": "w50",
    "order": 1,
    "task": "Common monsters dressed for each book (2.0)",
-   "latest": "Just started",
+   "latest": "All seven books drawn, finishing checks",
    "note": "Has until about 19:45"
   },
   {
    "id": "w51",
    "order": 1,
    "task": "Boss names (2.0), then boss entrances (2.1)",
-   "latest": "Just started",
+   "latest": "28 names done; entrances next",
    "note": "Has until about 19:45"
   },
   {
    "id": "w52",
    "order": 1,
    "task": "Special rooms for books 1 to 4 (2.1)",
-   "latest": "Just started",
+   "latest": "First version of four rooms works",
    "note": "Has until about 20:15"
   },
   {
@@ -281,6 +281,11 @@
   }
  ],
  "log": [
+  {
+   "id": "l36",
+   "at": "2026-12-23T09:57:07Z",
+   "text": "28 chapter bosses have a name, a book and a taunt that fit"
+  },
   {
    "id": "l35",
    "at": "2026-12-23T09:42:27Z",
@@ -379,12 +384,6 @@
    "id": "l17",
    "at": "2026-12-23T00:04:15Z",
    "text": "Book 6, The Clockwork Archive: turning gears, five chapters, The Grandfather",
-   "link": "https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq"
-  },
-  {
-   "id": "l16",
-   "at": "2026-12-22T23:36:11Z",
-   "text": "Book 5, The Overgrown Conservatory: vines, five chapters, The Perennial",
    "link": "https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq"
   }
  ]
