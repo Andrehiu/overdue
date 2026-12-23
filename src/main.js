@@ -16,7 +16,9 @@ import { Rng, clamp, lerp, TAU, hashString, angleDiff, cornerAssist, aimSource, 
 import { PLAYER, bookLook } from './palette.js';
 import { stepCourier, courierEvent, resetCourier } from './courier-motion.js';
 import { isStatusSource, canProc, procChance, applyChill, applyInk, tickInk, statusDamageMult, makeBurstBudget, zapChain, makeMetrics, tickMetrics, ZAP_REACH, ZAP_POOL, ZAP_LIFE, SPLASH_RADIUS, SPLASH_STRENGTH, POP_CHAIN_HITS } from './status.js';
-import { BURST } from './enemy-art.js';
+import { BURST, wearDress } from './enemy-art.js';
+import { dressOf } from './art/monster-dress.js';
+import { freeDark } from './art/dark-monsters.js';
 import { bg, buildBackground, resetLights, render, statusSprite, aimStickShown, bossStripX0, noiseMeterShown } from './render.js';
 
 import { splits, splitHp, SPLIT, STAMP, MAX_STAMPS, stampStep, inStamp, hardbackHit, HARDBACK, TETHER, tetherHit, tetherStep, unbind, tethered, puddleExpire, puddleSlow, PUDDLE } from './editions.js';
@@ -358,6 +360,10 @@ function startRun(mode = 'endless', wing = 1, opts = {}) {
   if (touch.enabled && settings.autoaim === false && !game.guide) setTimeout(() => toast('Auto-aim off: drag a second finger to aim and throw'), 0);
 }
 
+/** The common monsters' clothes: put on at a chapter's door, given back when the run is left (src/art/monster-dress.js). */
+let dressed = 0;
+function dress(book) { dressed++; if (wearDress(book)) freeDark(); }
+
 function clearWorld() {
   fxClear();
   clearLooks();
@@ -365,6 +371,8 @@ function clearWorld() {
   mech.leave?.();
   setMechanic(null);
   leaveAuthor();
+  const left = ++dressed;
+  queueMicrotask(() => { if (left === dressed) dress(null); });   // the next room may be this chapter's too: startWave() keeps the clothes on
   pageReset();
   for (const arr of [enemies, books, hazards, rings, telegraphs, pickups, particles, texts, flashes, cats, stamps, puddles]) arr.length = 0;
   for (const q of HITFX) q.on = false;
@@ -379,6 +387,7 @@ function startWave(n) {
   game.diff = isStory() ? applyDoor(difficulty(game.wingN, n), game.door) : null;
   if (game.diff && game.flags.stamp) game.diff = applyStamp(game.diff);   // Due-Date Stamp: a player-chosen cost on top of the curve
   // Story rooms keep the same shelf layout every time you play them, like handmade levels.
+  dress(dressOf(isStory(), game.wingN));
   setArena(isStory() ? generateArena(layoutSeed(game.wingN, n), n, Math.round(game.diff.shelvesPerHalf * areaK()), roomShape(game.wingN, n)) : generateArena(game.seed, n));
   arena.tide = null; game.tideT = 0; game.tidePh = 'dry';
   setMechanic(isStory() ? qaMechanic || (wingDef().mechanic ?? chapterFor(game.wingN).mechanic) : null);   // src/mechanics.js
