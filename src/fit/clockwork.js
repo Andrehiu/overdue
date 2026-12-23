@@ -2,6 +2,8 @@
 //   draw, every frame:  drawTick(ctx, fitTick(m, m.fig, player), env)   (and the Tell with the same figure)
 import { CLOCK } from '../clockwork-enemies.js';
 import { PAGE_REACH, PLAYER_R, body, pose } from './common.js';
+import { GEARS } from '../gears.js';
+import { Rng, hashString } from '../util.js';
 
 /** Rule state -> art state. */
 export const MAP = {
@@ -88,4 +90,66 @@ export function standClock(arena, pivot, H, cols, cell) {
     if (cx >= 0 && cy >= 0 && cx < cols && cy * cell < H) walk[cy * cols + cx] = 1;
   arena.walk = walk; arena.wrects = arena.rects.concat(box);
   return { x: Math.round(pivot.x - 250), y: Math.round(H * 0.7) };
+}
+
+// Where the gears go, per room kind: [x and y as shares of the room, radius in px]. 'first' teaches (one gear on the way through the
+// middle, sometimes a second), 'floor' turns most of the open floor, 'clock' puts one each side of The Grandfather.
+const LAYOUTS = {
+  first: [
+    [[0.5, 0.52, 140]],
+    [[0.5, 0.52, 135], [0.19, 0.34, 115]],
+    [[0.5, 0.48, 135], [0.81, 0.66, 115]],
+  ],
+  floor: [
+    [[0.2, 0.3, 140], [0.355, 0.68, 140], [0.8, 0.3, 140], [0.645, 0.68, 140], [0.5, 0.22, 95]],
+    [[0.21, 0.28, 140], [0.79, 0.28, 140], [0.5, 0.5, 140], [0.21, 0.75, 140], [0.79, 0.75, 140]],
+    [[0.2, 0.7, 140], [0.355, 0.32, 140], [0.8, 0.7, 140], [0.645, 0.32, 140], [0.5, 0.78, 95]],
+  ],
+  clock: [
+    [[0.23, 0.53, 145], [0.77, 0.53, 145], [0.5, 0.82, 95], [0.07, 0.2, 80], [0.93, 0.2, 80]],
+  ],
+};
+
+/**
+ * The gears of one room, and the shelves taken out to make room for them (changes `arena`: shelves only ever disappear, so no
+ * path closes). kind = 'first' | 'floor' | 'clock'; the boss room passes its start spot and keepOut. Returns createGears() opts.
+ */
+export function clearForGears(arena, W, H, seed, kind, cols, cell) {
+  const rng = new Rng(hashString(`layout:${seed}`)), list = LAYOUTS[kind], pick = list[rng.int(0, list.length - 1)];
+  const flip = kind !== 'clock' && rng.chance(0.5);
+  const layout = pick.map(([fx, fy, r]) => ({ x: (flip ? 1 - fx : fx) * W, y: fy * H, r }));
+  const near = (q) => layout.some((g) => Math.hypot(g.x - Math.max(q.x, Math.min(q.x + q.w, g.x)), g.y - Math.max(q.y, Math.min(q.y + q.h, g.y))) < Math.min(g.r, g.x - 14, W - g.x - 14, g.y - 14, H - g.y - 14) + GEARS.shelfGap);
+  const gone = arena.rects.filter(near), want = arena.solid.reduce((n, v) => n + (v ? 1 : 0), 0);
+  if (gone.length) {
+    arena.rects = arena.rects.filter((q) => !near(q));
+    for (const q of gone) for (let y = q.y + 1; y < q.y + q.h; y += cell) for (let x = q.x + 1; x < q.x + q.w; x += cell) arena.solid[Math.floor(y / cell) * cols + Math.floor(x / cell)] = 0;
+  }
+  if (gone.length) coverBetween(arena, W, H, want, layout, kind === 'clock' ? grandfatherCase({ x: W / 2, y: Math.max(CLOCK.grandfather.minTop, H * CLOCK.grandfather.top) }) : [], rng, cols, cell);
+  return { layout };
+}
+
+/**
+ * Put cover back where the gears left room: small shelves, off every gear, with two-cell aisles to the walls and to each other
+ * (so nothing is ever sealed), until the room has as many solid cells as it started with or no place is left. Elite pages need something to hit.
+ */
+function coverBetween(arena, W, H, want, gears, keep, rng, cols, cell) {
+  const rows = Math.round(H / cell), busy = (x, y) => x >= 0 && y >= 0 && x < cols && y < rows && arena.solid[y * cols + x];
+  const spots = [];
+  for (const [w, h] of [[4, 1], [1, 4], [3, 1], [1, 3], [2, 1], [1, 2], [1, 1]]) for (let y = 2; y <= rows - 2 - h; y++) for (let x = 2; x <= cols - 2 - w; x++) spots.push({ x, y, w, h });
+  for (let i = spots.length - 1; i > 0; i--) { const j = rng.int(0, i); [spots[i], spots[j]] = [spots[j], spots[i]]; }
+  spots.sort((a, b) => b.w * b.h - a.w * a.h);   // big ones first; the sort keeps the shuffled order within a size
+  let cells = arena.solid.reduce((n, v) => n + (v ? 1 : 0), 0);
+  for (const s of spots) {
+    if (cells >= want) break;
+    const q = { x: s.x * cell, y: s.y * cell, w: s.w * cell, h: s.h * cell };
+    const far = (px, py, d) => Math.hypot(px - Math.max(q.x, Math.min(q.x + q.w, px)), py - Math.max(q.y, Math.min(q.y + q.h, py))) >= d;
+    if (!far(W / 2, H / 2, 90) || gears.some((g) => !far(g.x, g.y, g.r + GEARS.shelfGap))) continue;
+    if (keep.some((c) => q.x < c.x + c.w + 2 * cell && q.x + q.w > c.x - 2 * cell && q.y < c.y + c.h + 2 * cell && q.y + q.h > c.y - 2 * cell)) continue;
+    let blocked = false;
+    for (let y = s.y - 2; y < s.y + s.h + 2 && !blocked; y++) for (let x = s.x - 2; x < s.x + s.w + 2 && !blocked; x++) blocked = busy(x, y);
+    if (blocked) continue;
+    for (let y = s.y; y < s.y + s.h; y++) for (let x = s.x; x < s.x + s.w; x++) arena.solid[y * cols + x] = 1;
+    arena.rects = arena.rects.concat(q);
+    cells += s.w * s.h;
+  }
 }

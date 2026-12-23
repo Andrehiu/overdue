@@ -78,7 +78,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/falloff.js` | 15 | v1.19.0 hit falloff: every bounce and every pierce makes that book hit softer, so |
 | `src/flowfield.js` | 114 | Dijkstra flow field: one search from the player gives every enemy a path around the shelves. |
 | `src/fx.js` | 134 | Effects pass prototype (v1.28.0, behind ?fx=new): signature looks for Bouncy Bookmark, Spine Breaker and Leaky Pen that grow with |
-| `src/gears.js` | 248 | Gears (book 6, The Clockwork Archive): round plates in the floor that turn, and carry whatever is on them. |
+| `src/gears.js` | 268 | Gears (book 6, The Clockwork Archive): round plates in the floor that turn, and carry whatever is on them. |
 | `src/harbour.js` | 149 | The Harbourmaster (v1.17.0): the wing-15 boss. A huge folded-paper flagship that sails in two water channels along the top and bottom walls. |
 | `src/hazards.js` | 15 | Enemy pages: the one way anything shoots at the player. Moved out of main.js unchanged. |
 | `src/heart-art.js` | 22 | One HUD heart (gold hearts: one row of five, extra max health adds a colour). Drawing only; which heart is which: heartsView() in courier.js. |
@@ -92,7 +92,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/looks-live.js` | 185 | The build looks in play: which look leads, and where its hits, stains, paths and tears are. Drawing state only: nothing here |
 | `src/main.js` | 1927 | OVERDUE! — Night Shift at the Meme Library |
 | `src/mechanic-duel.js` | 457 | Book 4, The Western as a mechanic (src/mechanics.js): the four monsters here, the quick-draw duel below them. |
-| `src/mechanic-gears.js` | 243 | Book 6, The Clockwork Archive as a mechanic (src/mechanics.js): the gears in the floor here, the four monsters below them. |
+| `src/mechanic-gears.js` | 244 | Book 6, The Clockwork Archive as a mechanic (src/mechanics.js): the gears in the floor here, the four monsters below them. |
 | `src/mechanic-harbour.js` | 30 | Wing 15's harbour as a mechanic (src/mechanics.js): the Harbourmaster's tells, under the pages and the lights. The boss itself is in src/bosses.js. |
 | `src/mechanic-ink.js` | 364 | Book 7, The Unwritten as a mechanic (src/mechanics.js): the floor that draws itself here, the four monsters below it. |
 | `src/mechanic-noise-tide.js` | 77 | The Sunken Stacks' noise tide as a mechanic (src/mechanics.js). Rules: src/noise-tide.js. Art: src/art/sunken.js. Joined by src/fit/bosses.js. |
@@ -173,7 +173,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/bot-books.test.js` | 15 | The balance bot's per-book play (scripts/bot-books.mjs): the walk around shelves. |
 | `test/chapters.test.js` | 30 | Chapter data (src/chapters.js): rooms, elite and boss room, curve, budget, unlock shift and theme come from the wing's book. |
 | `test/clockwork-enemies.test.js` | 244 | The Clockwork Archive's monsters and boss: every state change, fairness. Simulated players: clockwork-sim-*.test.js. |
-| `test/clockwork-rooms.test.js` | 129 | Book 6 in its own rooms (landscape phone grid): the chapters as data, the gears in every room, and The Grandfather's room, where |
+| `test/clockwork-rooms.test.js` | 143 | Book 6 in its own rooms (landscape phone grid): the chapters as data, the gears in every room, and The Grandfather's room, where |
 | `test/clockwork-sim-fights.test.js` | 23 | Simulated players against each Clockwork monster. npm test runs a short sample; CLOCK_SIM=100 runs the full table. |
 | `test/clockwork-sim-throws.test.js` | 21 | Simulated auto-throws on turning gears. npm test runs a short sample; CLOCK_SIM=100 runs the full table. |
 | `test/codex-creatures.test.js` | 25 |  |
@@ -440,7 +440,7 @@ lvl:10 · calm:12 · sparks:14 · puffs:15 · stains:16 · hooks:18 · fxBind:21
 
 ## src/gears.js
 
-GEARS:14 · smooth:29 · fade:31 · peakOf:33 · makeGear:40 · rectDist:45 · roomAt:48 · meshes:58 · dirFor:61 · defaultDoors:72 · tryPlace:74 · placeGears:103 · createGears:117 · apply:125 · updateGears:141 · reverseGears:169 · boostGear:176 · gearAt:184 · carry:195 · bend:209 · aimThrough:226
+GEARS:14 · smooth:29 · fade:31 · peakOf:33 · makeGear:40 · rectDist:45 · roomAt:48 · meshes:58 · dirFor:61 · defaultDoors:72 · tryPlace:74 · placeGears:103 · layoutList:121 · createGears:137 · apply:145 · updateGears:161 · reverseGears:189 · boostGear:196 · gearAt:204 · carry:215 · bend:229 · aimThrough:246
 
 ## src/harbour.js
 
@@ -506,7 +506,7 @@ COIN:22 · art:23 · still:24 · roomSeed:27 · artEnv:28 · FIT:31 · rules:35 
 
 ## src/mechanic-gears.js
 
-roomSeed:25 · art:26 · artEnv:27 · solid:30 · vel:31 · clockEnv:32 · refreshEnv:38 · KIND:48 · EXACT:55 · FLOATS:57 · rules:60 · rulePages:72 · busyTick:84 · tickBurst:87 · stepClockMonster:98 · pose:122 · riding:123 · placeCuckoos:134 · ride:146 · stepRoom:157 · dropClock:167 · newRoom:169 · drawFloor:178 · letter:189 · eachLetter:190 · drawOver:198 · drawLit:199 · drawAbove:205 · gearRoom:242
+roomSeed:25 · art:26 · artEnv:27 · solid:30 · vel:31 · clockEnv:32 · refreshEnv:38 · KIND:48 · EXACT:55 · FLOATS:57 · rules:60 · rulePages:72 · busyTick:84 · tickBurst:87 · stepClockMonster:98 · pose:122 · riding:123 · placeCuckoos:134 · ride:146 · stepRoom:157 · dropClock:167 · newRoom:169 · drawFloor:179 · letter:190 · eachLetter:191 · drawOver:199 · drawLit:200 · drawAbove:206 · gearRoom:243
 
 ## src/mechanic-harbour.js
 
@@ -1047,9 +1047,10 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 
 ## test/clockwork-rooms.test.js
 
-- 27: chapter 1 has one or two slow gears and a Tick now and then; the Crab and Cuckoo come later
-- 41: no gear carries a walker into a wall or shelf, and the push is always slower than walking
-- 105: The Grandfather: every pendulum swing, chime and weight drop can be walked out of with the gears turning (either way, at full noise)
+- 28: chapter 1 has one or two slow gears and a Tick now and then; the Crab and Cuckoo come later
+- 42: no gear carries a walker into a wall or shelf, and the push is always slower than walking
+- 106: The Grandfather: every pendulum swing, chime and weight drop can be walked out of with the gears turning (either way, at full noise)
+- 131: the floor turns: chapters 2 to 4 have gears over at least 35% of the open floor, chapter 1 one or two big ones, his room one each side
 
 ## test/codex-creatures.test.js
 

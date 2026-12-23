@@ -1616,7 +1616,7 @@ async function editionsFlow() {
     for (const [name, pips, max] of states) {
       await page.evaluate(([pips, max, pos]) => { const e = __overdue.enemies.find((x) => x.edition === 'hardback' && !x.dead); e.pips = pips; e.pipMax = max; e.x = pos.x; e.y = pos.y; e.vx = e.vy = 0; }, [pips, max, pos]);   // back to where the crop looks: the injected books knocked it aside
       await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));   // two real frames drawn with the new pips (not a fixed 120 ms)
-      await crop(name, pos.x, pos.y - 14, 40);
+      await crop(name, pos.x, pos.y - 35, 75);   // wide and high: an elite golem carries its badge some 90 px up, above a tight crop (all three pictures were then alike)
       png.push(createHash('sha1').update(readFileSync(join(OUT, `${name}.png`))).digest('hex'));
     }
     record(area, 'Hardback badge: 2-of-2, 1-of-2 and 1-of-1 pip sprites are three different images', new Set(png).size === 3, png.map((h) => h.slice(0, 8)).join(' '));

@@ -6,7 +6,7 @@ import * as A from '../src/arena.js';
 import * as S from '../src/story.js';
 import * as G from '../src/gears.js';
 import * as K from '../src/clockwork-enemies.js';
-import { standClock } from '../src/fit/clockwork.js';
+import { standClock, clearForGears } from '../src/fit/clockwork.js';
 import { Rng, pushCircleOutOfRect } from '../src/util.js';
 
 const WINGS = [34, 35, 36, 37, 38];
@@ -16,8 +16,9 @@ const W = A.W, H = A.H, C = A.CELL;
 function room(wing, n) {
   const arena = A.generateArena(S.layoutSeed(wing, n), n, Math.round(S.difficulty(wing, n).shelvesPerHalf * A.areaK()), S.roomShape(wing, n));
   const boss = wing === 38 && n === S.bossRoom(wing);
+  const floor = clearForGears(arena, W, H, 7919 * wing + n, boss ? 'clock' : S.WINGS[wing - 1].gears.layout, A.COLS, C);
   const start = boss ? standClock(arena, K.grandfatherSpot(W, H), H, A.COLS, C) : null;
-  const gs = G.createGears(arena, W, H, 7919 * wing + n, { ...S.WINGS[wing - 1].gears, ...(boss ? { start, keepOut: [K.grandfatherKeepOut(W, H)] } : {}) });
+  const gs = G.createGears(arena, W, H, 7919 * wing + n, { ...S.WINGS[wing - 1].gears, ...floor, ...(boss ? { start, keepOut: [K.grandfatherKeepOut(W, H)] } : {}) });
   return { arena, gs, boss, start };
 }
 const walls = (arena) => arena.wrects || arena.rects;
@@ -125,4 +126,17 @@ test('The Grandfather: every pendulum swing, chime and weight drop can be walked
   }
   assert.ok(tried.point > 25 && tried.warnChime > 10 && tried.warnWeights > 10, JSON.stringify(tried));
   assert.deepEqual(caught, []);
+});
+
+test('the floor turns: chapters 2 to 4 have gears over at least 35% of the open floor, chapter 1 one or two big ones, his room one each side', () => {
+  for (const wing of WINGS) for (let n = 1; n <= S.roomsIn(wing); n++) {
+    const { arena, gs, boss } = room(wing, n), walk = arena.walk || arena.solid;
+    if (boss) { assert.ok(gs.list.some((g) => g.r >= 120 && g.x < W * 0.35) && gs.list.some((g) => g.r >= 120 && g.x > W * 0.65)); continue; }
+    if (wing === 34) { assert.ok(gs.list.length <= 2 && gs.list.some((g) => g.r >= 100 && Math.hypot(g.x - W / 2, g.y - H / 2) < 40), `wing 34 room ${n}`); continue; }
+    if (wing === 38) continue;
+    let open = 0, on = 0;
+    for (let y = C / 2; y < H; y += C / 3) for (let x = C / 2; x < W; x += C / 3) if (!walk[Math.floor(y / C) * A.COLS + Math.floor(x / C)]) { open++; if (G.gearAt(gs, x, y)) on++; }
+    assert.ok(on / open >= 0.35, `wing ${wing} room ${n}: ${((100 * on) / open).toFixed(0)}% turns`);
+    assert.ok(gs.list.some((a) => gs.list.some((b) => a !== b && Math.hypot(a.x - b.x, a.y - b.y) <= a.r + b.r + G.GEARS.mesh && a.dir === -b.dir)), 'some mesh');
+  }
 });
