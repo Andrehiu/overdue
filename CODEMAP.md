@@ -145,6 +145,9 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/art/looks-boxes.js` | 38 | Effect sprites are mostly empty, and without a GPU every empty pixel copied still costs. So each sprite is scanned once for the |
 | `src/art/looks-turned.js` | 33 | Thrown books fly straight, and 100 can be in the air. Turning and shrinking a sprite for each one every frame costs several |
 | `src/art/looks.js` | 335 | Build looks (art-looks-1): what an Ink, Zap or Crit build looks like. Drawing only: no state, no timers, no particles, no Math.random. |
+| `src/art/menu-colors.js` | 6 | One colour per perk for its card (2.2 menu style, not wired in yet). Cream text (#fff4d8) on each is at least 5.5:1 (test/menu-style.test.js). |
+| `src/art/menu-foes.js` | 19 | Front-facing portraits for "Stopped by" (2.2 menu style, not wired in yet). Only monsters whose room sprite is seen from above need one here; |
+| `src/art/menu-icons.js` | 22 | Menu icons drawn by us (2.2 menu style, not wired in yet): SVG text in a 48 x 48 box, ink outlines like the cast. Pure strings: no DOM, no network. |
 | `src/art/night-editor.js` | 338 | The Night Editor (art for v2.0.0): the boss of The Night Shift, a huge owl editor who sleeps at the desk. Drawing only, no game rules. |
 | `src/art/shelf.js` | 639 | The bookshelf (art for v2.0.0): the story menu, the open book, torn pages and the "Overdue 2.0" notice. Drawing and layout only, no game rules. |
 | `src/art/sunken.js` | 769 | The Sunken Stacks (book 2) art: Old Inkmaw, the tide and its gauge, and the coin, eel and boat in the toon look. |
@@ -206,6 +209,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/inkmaw.test.js` | 117 | Old Inkmaw's rules (src/inkmaw.js). |
 | `test/librarians.test.js` | 553 | The playable librarians (src/librarians.js, src/small-duel.js): pure rules, no DOM. `LIB_BALANCE=1 node --test test/librarians.test.js` |
 | `test/look-moments.test.js` | 39 |  |
+| `test/menu-style.test.js` | 33 | The 2.2 menu style (docs/style-menus.md): readable colours, nothing under 11 px, no downloads, an icon for every Renovation. |
 | `test/merge-markers.test.js` | 15 | A leftover "=======" line sat in game.css from 1.26.3 to 1.35.0 and silently dropped the rule after it. |
 | `test/mort-dodge.test.js` | 61 | Mort Script can always be dodged on foot: every attack, phone and iPad, in his room's shapes. The player reacts 0.4 s after the warning and only |
 | `test/mort.test.js` | 69 | Mort Script's rules: books can't hurt him, noise beside him brings The Quiet One, and he never flees for ever. |
@@ -738,6 +742,18 @@ setLookScale:8 · clearTurned:10 · turn:12 · drawTurned:23
 ## src/art/looks.js
 
 BUILDS:37 · LOOK_PERKS:40 · lookLife:42 · LOOK_COL:44 · SPRITES:53 · leadLook:57 · rnd:69 · frameAt:70 · blit:71 · stamp:73 · blobs:79 · spikes:81 · quill:87 · BOOK:95 · bookSprite:118 · drawLookBook:119 · HIT:128 · hitSprite:144 · GLINT:146 · GLINT_COL:151 · glintSprite:152 · hitAt:153 · drawLookHit:161 · additive:166 · drawLookHitTop:167 · BOLT_LEN:173 · boltSprite:174 · boltAt:182 · drawLookBolt:188 · drawLookBoltTop:189 · MARK:192 · markSprite:203 · drawLookMark:204 · dropSprite:211 · quillSprite:212 · sparkSprite:213 · arcSprite:219 · PART:224 · costume:254 · inPose:256 · quills:267 · drawLookCourierUnder:274 · drawLookCourierOver:290 · drawLookUnlock:312 · warmLooks:323
+
+## src/art/menu-colors.js
+
+PERK_COLOR:2
+
+## src/art/menu-foes.js
+
+FOE_PORTRAIT:7
+
+## src/art/menu-icons.js
+
+shape:4 · ring:5 · coin:6 · ART:7 · icon:21
 
 ## src/art/night-editor.js
 
@@ -1416,6 +1432,13 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 - 15: costume moment: a tap skips it
 - 20: slow last hit: only for a killing blow just before the room clears, about half a second, never with reduced motion
 - 32: card loops: all 12 looks, at the level the card would bring
+
+## test/menu-style.test.js
+
+- 15: menu text colours are at least 4.5:1 on what they sit on
+- 21: every perk has a card colour that its tag text reads on
+- 24: every Renovation has its own icon
+- 28: no text under 11 px, no downloads
 
 ## test/merge-markers.test.js
 
