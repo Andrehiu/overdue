@@ -1,5 +1,6 @@
 // Procedural, mirrored library layouts on a grid. Pure module (no DOM) so it is unit-testable.
 import { Rng, hashString, clamp } from './util.js';
+import { BOOK_SHAPES } from './book-shapes.js';
 
 export const CELL = 30;
 // Grid size is switchable between landscape (32x18 = 960x540) and portrait (18x32 = 540x960)
@@ -130,6 +131,10 @@ export function generateArena(seed, wave, shelvesPerHalf = null, shape = 'scatte
     const a = waterArena(seed, wave, shelvesPerHalf, shape);
     if (a) return a;
     shape = 'pillars';   // never happens in practice: fall back to a dry open room
+  }
+  if (BOOK_SHAPES[shape]) {
+    const a = bookArena(seed, wave, shelvesPerHalf, shape);
+    if (a) return a;
   }
   if (shape && shape !== 'scatter') {
     const a = shapedArena(seed, wave, shelvesPerHalf, shape);
@@ -470,6 +475,32 @@ function shapedArena(seed, wave, shelvesPerHalf, shape) {
   return { seed, wave, shape, shelves: merged, rects, solid };
 }
 
+/**
+ * A book's own room (src/book-shapes.js): walls placed one by one, in order, until the room holds its share of shelf. A wall that would break a rule
+ * is left out, and so is one that would touch another (`joins`: it may meet it at a corner, never thicken it). Stricter than the shared shapes: every free cell is part of a 3x3 free block, so every lane is 90 px or wider, walls included.
+ * The order is fixed per seed, so a denser room holds every shelf of a sparser one.
+ */
+function bookArena(seed, wave, shelvesPerHalf, shape) {
+  const def = BOOK_SHAPES[shape], rng = new Rng(hashString(`arena:${seed}:${wave}:${shape}`));
+  const perHalf = shelvesPerHalf ?? Math.min(2 + Math.floor((wave + 1) / 2), 6), want = 24 + perHalf * 6;
+  const { walls, ...extra } = def.build(rng, { COLS, ROWS, SAFE, CELL });
+  const solid = new Uint8Array(COLS * ROWS), shelves = [];
+  const touches = (x, y, w, h) => { for (let yy = y - 1; yy <= y + h; yy++) for (let xx = x - 1; xx <= x + w; xx++) if (solid[idx(xx, yy)]) return true; return false; };   // two walls never grow into one lump
+  const lumps = () => { let n = 0; for (let y = 0; y < ROWS - 1; y++) for (let x = 0; x < COLS - 1; x++) if (solid[idx(x, y)] && solid[idx(x + 1, y)] && solid[idx(x, y + 1)] && solid[idx(x + 1, y + 1)]) n++; return n; };
+  let cells = 0, blocks = 0;
+  for (const wall of walls) {
+    if (cells >= want) break;
+    const group = def.mirror ? wall.flatMap((r) => [r, { x: COLS - r.x - r.w, y: r.y, w: r.w, h: r.h }]) : wall, put = [];
+    let ok = group.every(({ x, y, w, h }) => w > 0 && h > 0 && x >= 3 && y >= 3 && x + w <= COLS - 3 && y + h <= ROWS - 3 && !overlapsSafe(x - 1, y - 1, w + 2, h + 2) && (def.joins || !touches(x, y, w, h)));
+    for (const { x, y, w, h } of ok ? group : []) for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++) { if (solid[idx(xx, yy)]) ok = false; else { solid[idx(xx, yy)] = 1; put.push(idx(xx, yy)); } }
+    const own = group.reduce((n, r) => n + (r.w - 1) * (r.h - 1), 0);
+    if (!ok || lumps() !== blocks + own || !isWide3(solid) || !isConnected(solid) || !isWideLinked(solid) || hasPinch(solid)) { for (const i of put) solid[i] = 0; continue; }
+    shelves.push(...group); cells += put.length; blocks += own;
+  }
+  if (!shelves.length) return null;
+  const merged = mergeRects(shelves);
+  return { seed, wave, shape, shelves: merged, rects: merged.map((s) => ({ x: s.x * CELL, y: s.y * CELL, w: s.w * CELL, h: s.h * CELL })), solid, ...extra };
+}
 
 // ---- Water rooms (Act II). Deep water is not walkable for the player or walking enemies; books, pages and
 // line of sight fly over it (only shelves and walls block those). Stone walkways always connect every dry cell.
