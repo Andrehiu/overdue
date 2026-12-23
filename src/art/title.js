@@ -1,12 +1,13 @@
-// Title screen art, options A, B and C (not wired in: the owner picks one). Drawing and layout only, no game rules.
+// Title screen art, options A, B and C. Drawing and layout only, no game rules; src/pictures.js puts it behind the real buttons.
 //
-// CONTRACT. Sizes are CSS px; ctx is already scaled to CSS px. The real buttons stay where they are, on top: the art only fills the sides and the back.
-//   drawTitle(ctx, W, H, which, env)   which = 'A' (special delivery) | 'B' (they live in the books) | 'C' (what's under the stacks)
-//     env = { t: seconds, motion: false for reduced motion, dpr, safe: { l, r, t, b } }
+// CONTRACT. Sizes are CSS px; ctx is already scaled to CSS px. The buttons stay where they are, on top: the art only fills the sides and the back.
+//   TITLE = the option in the game: 'A' (special delivery) | 'B' (they live in the books) | 'C' (what's under the stacks)
+//   titleSteps(W, H, dpr) -> [fn(ctx)]   the still picture, as small paint jobs to run in order
+//   titleMovers(W, H, dpr, low) -> [{ x, y, w, h, draw(ctx, t) }]   what moves on it: at most two, each inside its own box. low = the logo stands low
 //   drawLogo(ctx, cx, bottom, w, env)  the wordmark, centred on cx, standing on `bottom`. logoFit(maxW, maxH) -> { w, h }: the biggest that fits.
-//   TITLE_SKIN = CSS for the buttons (same boxes, bookshelf look).   titleStats() -> { sprites, bytes }.   freeTitle() when leaving the title.
+//   TITLE_SKIN = CSS for the buttons (same boxes, bookshelf look), under #title.art.   freeTitle() when leaving the title.
 //
-// COST: the still parts are painted once into one or two screen-sized layers. A frame is 1 to 2 full drawImage plus up to 7 small ones and a glow.
+// COST: the still parts are painted once, straight onto the screen's canvas. A frame touches only the movers' boxes.
 // No image files, no fonts to load, no filters, no shadowBlur, no network, no storage.
 import { TAU, INK, GOLD, light, dark, tEll, tBox, tPoly, toon, fillEll, stroke, eyeWhite } from '../toon.js';
 import { bookOf, drawEmblem, FONT } from './shelf.js';
@@ -18,7 +19,7 @@ import { drawMort } from './horror.js';
 import { drawNightEditor } from './night-editor.js';
 
 const PAPER = '#fff4d8', TEAL = '#2bb3a3', SKIN = '#f1c27d', CAP = '#2bb3a3', BRIM = '#0f4a45', BLUE = '#3f7fd6';
-export const TITLES = ['A', 'B', 'C'];
+export const TITLE = 'A', TITLES = ['A', 'B', 'C'];   // TITLE = the owner's pick: one letter changes it
 
 // ================================================================ cache
 const cache = new Map();
@@ -167,20 +168,31 @@ function backA(g, W, H, Z) {
   tPoly(g, star(116 * z, 3), '#8a5a3a', undefined, 6 * z); g.fillStyle = '#ffd98a'; g.beginPath(); star(101 * z, 3).forEach(([x, y]) => g.lineTo(x, y)); g.fill(); g.fillStyle = '#ffb347'; g.beginPath(); star(82 * z, 5).forEach(([x, y]) => g.lineTo(x, y)); g.fill();
   hush(g, W, H, '16,26,62', 0.5);
 }
-function drawA(ctx, W, H, env) {
-  const Z = zones(W, H), { z, L, R, u } = Z, d = env.dpr, t = env.motion === false ? 0 : env.t || 0, fy = H - 46 * z;
-  blit(ctx, pic('A|back', W, H, 0, d, (g) => backA(g, W, H, Z)), 0, 0);
-  const spr = (key, w, h, x, y, fn, s = 1) => blit(ctx, pic(`A|${key}`, w * z * s, h * z * s, 0, d, (g) => { g.scale(z * s, z * s); g.translate(w / 2, h / 2); fn(g); }), x - w * z * s / 2, y - h * z * s / 2);
-  const b = (a, f, p = 0) => Math.sin(t * f + p) * a * z;
-  spr('golem', 170, 150, R + 8 * z, fy - 152 * z + b(2, 1.6), (g) => heroGolem(g), 1.12);
-  spr('worm', 120, 90, R + 76 * z, fy - 246 * z + b(3, 2.1, 1), (g) => { g.translate(-26, 8); heroWorm(g, [[17, 8], [32, 3], [44, -9], [48, -24]], [-0.8, 0.5]); });
-  spr('bunny1', 70, 90, R - 84 * z, fy - 214 * z + b(5, 3), (g) => { g.translate(0, 16); g.rotate(-0.25); heroBunny(g); }, 1.12);
-  spr('notice', 80, 80, R - 92 * z, fy - 118 * z + b(4, 2.6, 2), (g) => { g.rotate(-0.22); heroNotice(g); }, 1.12);
-  spr('bunny2', 70, 90, R - 36 * z, fy - 30 * z + b(3, 3.4, 4), (g) => { g.translate(0, 16); heroBunny(g, [-0.8, -0.5], 0.5); }, 1.2);
-  spr('bits', 270, 90, R + 4 * z, fy - 18 * z, (g) => { at(g, 34, 10, 0.12, 1, () => book(g, 46, 14, BLUE)); at(g, 40, -4, -0.1, 1, () => book(g, 40, 13, '#e0a93a')); at(g, 88, 6, -0.5, 1, () => book(g, 42, 15, '#8f7bff')); at(g, -84, 14, 0.3, 1, () => page(g, 1.1)); at(g, 116, -18, -0.4, 1, () => page(g, 1)); });
-  fillEll(ctx, L - 38 * z, fy + 27 * z, 82 * z, 8 * z, 'rgba(10,8,24,0.4)');
-  spr('hero', 220, 220, L - 26 * z, fy - 94 * z + b(1, 2), (g) => { g.translate(0, 100); heroCourier(g); }, 1.2);
-  spr('book', 130, 70, L + 92 * z + b(3, 5), fy - 196 * z + b(4, 4), (g) => { for (const [y, l] of [[-12, 34], [2, 48], [15, 30]]) { stroke(g, [[-22, y + 6], [-22 - l, y + 10]], '#bfe9ff', 3.4); } g.translate(20, -4); g.rotate(-0.25); flyer(g, BLUE, 0.7); }, 1.05);
+/** A's pictures from back to front: [key, w, h, x, y, scale, draw, bob?]. The two with a bob = [ax, fx, ay, fy] move (the book in flight, a jumping bunny); the rest is painted once. */
+function partsA(W, H, Z, low = false) {   // low = the logo stands lower (a new player's short menu): the book flies over it
+  const { z, L, R } = Z, fy = H - 46 * z;
+  return [
+    ['golem', 170, 150, R + 8 * z, fy - 152 * z, 1.12, (g) => heroGolem(g)],
+    ['worm', 120, 90, R + 76 * z, fy - 246 * z, 1, (g) => { g.translate(-26, 8); heroWorm(g, [[17, 8], [32, 3], [44, -9], [48, -24]], [-0.8, 0.5]); }],
+    ['notice', 80, 80, R - 92 * z, fy - 118 * z, 1.12, (g) => { g.rotate(-0.22); heroNotice(g); }],
+    ['bunny2', 70, 90, R - 36 * z, fy - 30 * z, 1.2, (g) => { g.translate(0, 16); heroBunny(g, [-0.8, -0.5], 0.5); }],
+    ['bits', 270, 90, R + 4 * z, fy - 18 * z, 1, (g) => { at(g, 34, 10, 0.12, 1, () => book(g, 46, 14, BLUE)); at(g, 40, -4, -0.1, 1, () => book(g, 40, 13, '#e0a93a')); at(g, 88, 6, -0.5, 1, () => book(g, 42, 15, '#8f7bff')); at(g, -84, 14, 0.3, 1, () => page(g, 1.1)); at(g, 116, -18, -0.4, 1, () => page(g, 1)); }],
+    ['hero', 220, 220, L - 26 * z, fy - 94 * z, 1.2, (g) => { g.translate(0, 100); fillEll(g, -10, 0.8, 68, 6.7, 'rgba(10,8,24,0.4)'); heroCourier(g); }],
+    ['bunny1', 70, 90, R - 84 * z, fy - 214 * z, 1.12, (g) => { g.translate(0, 16); g.rotate(-0.25); heroBunny(g); }, [0, 1, 5, 3]],
+    ['book', 130, 70, L + (low ? 84 : 92) * z, fy - (low ? 256 : 196) * z, 1.05, (g) => { for (const [y, l] of [[-12, 34], [2, 48], [15, 30]]) { stroke(g, [[-22, y + 6], [-22 - l, y + 10]], '#bfe9ff', 3.4); } g.translate(20, -4); g.rotate(-0.25); flyer(g, BLUE, 0.7); }, [3, 5, 4, 4]],
+  ];
+}
+const spotA = (z, [, w, h, x, y, s, , bob], t = 0) => ({ x: x - w * z * s / 2 + (bob ? Math.sin(t * bob[1]) * bob[0] * z : 0), y: y - h * z * s / 2 + (bob ? Math.sin(t * bob[3]) * bob[2] * z : 0) });
+function stepsA(W, H, d) {   // painted straight onto the screen's canvas: nothing is kept but what moves
+  const Z = zones(W, H), { z } = Z, still = partsA(W, H, Z).filter((p) => !p[7]);
+  return [(ctx) => backA(ctx, W, H, Z), ...still.map((p) => (ctx) => { const o = spotA(z, p); ctx.save(); ctx.translate(o.x, o.y); ctx.scale(z * p[5], z * p[5]); ctx.translate(p[1] / 2, p[2] / 2); p[6](ctx); ctx.restore(); })];
+}
+function moversA(W, H, d, low) {
+  const Z = zones(W, H), { z } = Z;
+  return partsA(W, H, Z, low).filter((p) => p[7]).map((p) => {
+    const [key, w, h, , , s, draw, bob] = p, k = z * s, o = spotA(z, p), c = pic(`A|${key}`, w * k, h * k, 0, d, (g) => { g.scale(k, k); g.translate(w / 2, h / 2); draw(g); }), px = bob[0] * z + 1, py = bob[2] * z + 1;
+    return { x: o.x - px, y: o.y - py, w: w * k + px * 2, h: h * k + py * 2, draw(ctx, t) { const q = spotA(z, p, t); blit(ctx, c, q.x, q.y); } };
+  });
 }
 
 // ================================================================ B: they live in the books. Three books a side, a boss looking out of each
@@ -269,19 +281,21 @@ function drawC(ctx, W, H, env) {
   blit(ctx, pic('C|foam', 150 * z, 34 * z, 0, d, (g) => { g.scale(z, z); g.beginPath(); g.moveTo(12, 14); for (let i = 0; i <= 12; i++) g.quadraticCurveTo(12 + i * 10 - 5, i % 2 ? 9 : 15, 12 + i * 10, 13); g.lineTo(140, 24); g.quadraticCurveTo(75, 34, 8, 24); g.closePath(); g.fillStyle = '#0e4c62'; g.fill(); g.strokeStyle = '#d7fbf4'; g.lineWidth = 3; g.beginPath(); for (let i = 0; i <= 12; i++) g[i ? 'quadraticCurveTo' : 'moveTo'](...(i ? [12 + i * 10 - 5, i % 2 ? 7 : 16] : []), 12 + i * 10, 12); g.stroke(); }), x - 75 * z, H - 53 * z);
 }
 
-export function drawTitle(ctx, W, H, which, env = {}) {
-  const e = { ...env, dpr: Math.max(1, Math.min(3, env.dpr || 2)) };
-  (which === 'B' ? drawB : which === 'C' ? drawC : drawA)(ctx, W, H, e);
-}
+/** The still picture as a list of small paint jobs, fn(ctx), to run in order (one a frame keeps the buttons quick). */
+export const titleSteps = (W, H, dpr = 2, which = TITLE) => (which === 'A' ? stepsA(W, H, dpr) : [(ctx) => { (which === 'B' ? drawB : drawC)(ctx, W, H, { dpr, motion: false, t: 0 }); freeTitle(); }]);
+/** What moves on it, at most two: { x, y, w, h: the box it stays in, draw(ctx, t) }. Paint them last; t = 0 is their place in the still picture. */
+export const titleMovers = (W, H, dpr = 2, low = false, which = TITLE) => (which === 'A' ? moversA(W, H, dpr, low) : []);
 
 /** The buttons in the bookshelf's look. Only colours, corners and the typeface: the boxes keep their size and place. */
 export const TITLE_SKIN = `
-#title{background:none;backdrop-filter:none}
-#title .logo{color:transparent;text-shadow:none;animation:none}#title .logo span{color:transparent}
-#title,#title button{font-family:${FONT}}
-#title .tag{color:#fff4d8;font-weight:800;letter-spacing:.09em;text-shadow:0 0 3px #140a08,0 2px 0 #140a08,1px 1px 0 #140a08,-1px 1px 0 #140a08,1px -1px 0 #140a08,-1px -1px 0 #140a08}
-#title button{background:linear-gradient(#80543f,#80543f 3px,#6b4636 3px,#6b4636 calc(100% - 4px),#432a20 calc(100% - 4px));border:2px solid #140a08;border-radius:.7em;color:#fff4d8;font-weight:700}
-#title button .cap{color:#e9d3b4;opacity:1}
-#title button.primary{background:linear-gradient(#8fe0d5,#8fe0d5 3px,#2bb3a3 3px,#2bb3a3 calc(100% - 4px),#1a776c calc(100% - 4px));color:#081f1c}#title button.primary .cap{color:#0a2f2a}
-#title .touch-hint,#title .muted,#title .blurb{color:#fff4d8;opacity:.95;text-shadow:0 1px 2px #140a08,0 0 3px #140a08}
+#title.art{background:none;backdrop-filter:none}
+#title.art .logo{color:transparent;text-shadow:none;animation:none}#title.art .logo span{color:transparent}
+#title.art,#title.art button{font-family:${FONT}}
+#title.art .tag{color:#fff4d8;font-weight:800;letter-spacing:.09em;text-shadow:0 0 3px #140a08,0 2px 0 #140a08,1px 1px 0 #140a08,-1px 1px 0 #140a08,1px -1px 0 #140a08,-1px -1px 0 #140a08}
+#title.art button{background:linear-gradient(#80543f,#80543f 3px,#6b4636 3px,#6b4636 calc(100% - 4px),#432a20 calc(100% - 4px));border:2px solid #140a08;border-radius:.7em;color:#fff4d8;font-weight:700}
+#title.art button .cap{color:#e9d3b4;opacity:1}
+#title.art button:hover,#title.art button:focus-visible{border-color:#ffd54a;box-shadow:0 0 0 2px #ffd54a}
+#title.art button.primary{background:linear-gradient(#8fe0d5,#8fe0d5 3px,#2bb3a3 3px,#2bb3a3 calc(100% - 4px),#1a776c calc(100% - 4px));color:#081f1c}#title.art button.primary .cap{color:#0a2f2a}
+#title.art .touch-hint,#title.art .muted,#title.art .blurb{color:#fff4d8;opacity:.95;text-shadow:0 1px 2px #140a08,0 0 3px #140a08}
+#title.art .blurb{max-width:25em}
 `;

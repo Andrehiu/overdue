@@ -12,6 +12,7 @@ import { roomsIn, WINGS } from './story.js';
 import { bookOf, chapterOf } from './books.js';
 import { chapterLabel, contInfo, nextUp, placeName } from './book-menu.js';
 import { initBookshelf, prepareStory, syncShelf, maybeNotice, hideNotice, showLostCard } from './bookshelf.js';
+import { syncTitle } from './pictures.js';
 import { buildRecord, normalizeRuns, RUN_KEY, pushRun, encodeStats } from './runlog.js';
 import { BACKUP_KEYS, encodeBackup, decodeBackup, describeBackup } from './backup.js';
 
@@ -28,6 +29,7 @@ export function showScreen(id) {
   if (id === 'title') { renderFineBadges(); renderMenus(); }
   if (id === 'pause') renderPauseWhere();
   syncShelf(id);
+  syncTitle(id);
   if (id && id !== 'story') fitPinnedRow(document.getElementById(id));
 }
 /** Pause: which book, chapter and room this is (story only). */
