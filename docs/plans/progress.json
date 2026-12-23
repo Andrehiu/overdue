@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T09:57:07Z",
+ "updated": "2026-12-23T10:19:54Z",
  "headline": "2.0 is now one bigger release: new chapter bosses, one look for every menu and a room of its own for every book go in before it ships. Nothing new is live for players.",
  "stages": [
   {
@@ -184,14 +184,14 @@
    "id": "w31",
    "order": 2,
    "task": "Each book's own monsters, smaller bursts: books 5 to 7",
-   "latest": "Finding out why own monsters hardly hurt",
+   "latest": "Own monsters now dangerous in Clockwork and Unwritten; still too easy overall",
    "note": "Has until 20:30"
   },
   {
    "id": "w33",
    "order": 4,
    "task": "Quiet touches for the original title",
-   "latest": "Ending bug found and fixed; lamp flicker next",
+   "latest": "Title page ready for you; making the monsters' edge cheaper",
    "note": "Page to choose from by 19:00"
   },
   {
@@ -205,7 +205,7 @@
    "id": "w50",
    "order": 1,
    "task": "Common monsters dressed for each book (2.0)",
-   "latest": "All seven books drawn, finishing checks",
+   "latest": "In the shared copy; two small touch-ups left",
    "note": "Has until about 19:45"
   },
   {
@@ -281,6 +281,11 @@
   }
  ],
  "log": [
+  {
+   "id": "l37",
+   "at": "2026-12-23T10:19:54Z",
+   "text": "Monsters wear their book's clothes in books 2 to 7"
+  },
   {
    "id": "l36",
    "at": "2026-12-23T09:57:07Z",
@@ -378,12 +383,6 @@
    "id": "l18",
    "at": "2026-12-23T01:44:04Z",
    "text": "Book 7, The Unwritten: the vanishing floor, five chapters, The Ghostwriter",
-   "link": "https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq"
-  },
-  {
-   "id": "l17",
-   "at": "2026-12-23T00:04:15Z",
-   "text": "Book 6, The Clockwork Archive: turning gears, five chapters, The Grandfather",
    "link": "https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq"
   }
  ]
