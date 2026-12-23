@@ -1,4 +1,4 @@
-# Books status (updated 23 Dec 2026, 15:45 SGT)
+# Books status (updated 23 Dec 2026, 16:09 SGT)
 
 **State:** RUNNING
 **Planner:** Overdue · planning 14, session_014kswNkPim7gw48MMmaDYwY (depth 3 of 8), branch `claude/affectionate-lovelace-3a52mz`
@@ -58,6 +58,8 @@
 - **Stage 3, perk looks and gold hearts** (`claude/books-s3` c4f70b4, CI green, full QA passed). Tests 672/672 after merge, replay of 76 rooms identical.
 
 ## Notes for the next planner
+- **Rogue authors' rules reviewed (16:09): `claude/authors-rules-2` 4717482** holds all seven kinds (rules 1 included); 763 tests, my film of all seven fine, replay differs only in the 15 story author boss rooms and 2 build rooms, endless identical (new baseline then `../r-auth.json`). Merge when its CI is green; art from `claude/authors-art` replaces `src/art/authors.js`. Sessions rules 1 and 2 are done.
+- books-200 e863679 CI red: known slow-machine frame check, plus a real, rare one (duel hand panel on the tip), back with the fix session. Combo looks session is running since 16:08.
 - **OWNER DECISION 15:45: "C is good for card designs, standardise the menu everywhere."** Perk card C (picture first, 30% smaller), the new style on every screen. Passed on to the menus session (`claude/menus-style`, step 2, 150 min). The sample page is answered; don't ask again.
 - **Owner, 15:43:** perk card pictures 30% smaller; and "when you merge 2 perks together the resulting seems to just be the first one". Confirmed in code (`leadLook()` shows one build; the 10 combos have no look). Opus session on `claude/books-combo-looks`, handoff `books-combo-looks.md`, part of 2.0. **Session `session_014kswNmiiYnRstzHj9GVpvW` was created but its start was refused by the session limit (9 others running): when the next one finishes, send it one message to start; don't create another.**
 - **Menu sample page ready (15:43), waiting for the owner:** https://claude.ai/artifact/LB7uNYii1rQ865qwU5diww (`claude/menus-style` 2faf56c, `docs/style-menus.md`). Two answers: the look yes or no; perk card A, B or C (pick C). Until the yes the session only draws monster portraits, sharper perk pictures and perk icons; pass the answer on to `session_014kswNkNRNfAQ1ikeCisWQo`.

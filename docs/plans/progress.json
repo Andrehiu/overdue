@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T07:45:39Z",
+ "updated": "2026-12-23T08:09:13Z",
  "headline": "2.0 is now one bigger release: new chapter bosses, one look for every menu and a room of its own for every book go in before it ships. Nothing new is live for players.",
  "stages": [
   {
@@ -191,8 +191,8 @@
    "id": "w32",
    "order": 3,
    "task": "Boss flashes, perk cards, tips and small fixes",
-   "latest": "Boss hits, perk cards and duel tips done; small ones next",
-   "note": "Has until 16:20"
+   "latest": "All ten small fixes done; one rare duel overlap left",
+   "note": ""
   },
   {
    "id": "w33",
@@ -205,15 +205,15 @@
    "id": "w40",
    "order": 5,
    "task": "Chapter bosses: rules for Night Shift, Sunken, Horror, Western",
-   "latest": "Started 15:27",
-   "note": "Has until 17:30"
+   "latest": "All four attacks work; reviewed",
+   "note": "Goes in once its checks are green"
   },
   {
    "id": "w41",
    "order": 6,
    "task": "Chapter bosses: rules for Conservatory, Clockwork, Unwritten",
-   "latest": "Started 15:27",
-   "note": "Has until 17:30"
+   "latest": "All three attacks work; reviewed",
+   "note": "Goes in once its checks are green"
   },
   {
    "id": "w42",
@@ -240,8 +240,8 @@
    "id": "w45",
    "order": 10,
    "task": "A look of its own for each of the ten combos",
-   "latest": "Waiting for a free slot",
-   "note": "Page with all ten to follow"
+   "latest": "Started 16:08",
+   "note": "Page with all ten due about 17:00"
   }
  ],
  "next": [
@@ -295,6 +295,11 @@
   }
  ],
  "log": [
+  {
+   "id": "l26",
+   "at": "2026-12-23T08:09:13Z",
+   "text": "All seven new chapter bosses fight; their art is still being drawn"
+  },
   {
    "id": "l25",
    "at": "2026-12-23T07:45:39Z",
