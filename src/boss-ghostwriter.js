@@ -25,7 +25,7 @@ function listenForSkip(e) {
   e.rev.off = () => { removeEventListener('pointerdown', skip, { capture: true }); removeEventListener('keydown', skip, { capture: true }); };
 }
 function endReveal(e) {
-  e.rev.off?.(); e.rev = null; e.under = false;
+  e.rev.off?.(); e.rev = null; e.under = false; if (e.calm !== undefined) e.calm = game.time;
   bossLine(e.name, wingDef().taunt);
 }
 

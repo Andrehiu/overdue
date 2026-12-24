@@ -2543,8 +2543,8 @@ async function arrivalsFlow() {
         if (!g.boss) { p.inv = spot ? 0 : 1; if (spot) { p.x = spot.x; p.y = spot.y; p.vx = p.vy = 0; } }
         const b = g.boss; if (spot && b) { p.x = b.x; p.y = b.y; p.inv = 0; }
         const hp = p.hp; o.stepN(1); if (g.boss && at === null) { at = g.time; r = { kind: g.boss.bossKind, x: g.boss.x, y: g.boss.y }; if (!spot) return r; }
-        if (p.hp < hp && at !== null && g.time - at < 0.8) lost ||= `${(g.time - at).toFixed(2)} s ${g.lastHit}`; p.hp = 5;
-        if (at !== null && g.time - at > 0.8) break;
+        if (p.hp < hp && at !== null && (g.time - at < 0.8 || /^boss(:charge)?$/.test(g.lastHit))) lost ||= `${(g.time - at).toFixed(2)} s ${g.lastHit}`; p.hp = 5;
+        if (at !== null && g.time - at > 1.6) break;   // past the calm second: his body still must not
       }
       const e = g.boss, reach = (e.cr ?? e.r) + p.r; let again = null;   // he hurts by touch: step away, then back
       if (reach > 20 && !e.under) { 
@@ -2560,6 +2560,21 @@ async function arrivalsFlow() {
   const bad = rows.filter((r) => r.lost), soft = rows.filter((r) => r.again === false);
   rc(area, 'no boss hurts by landing on you', rows.length === WINGS.length + 1 && !bad.length, bad.length ? JSON.stringify(bad.slice(0, 5)) : `${rows.length} landings, ${new Set(rows.map((r) => r.kind)).size} kinds of boss`);
   rc(area, 'his touch hurts again once you have stood clear', !soft.length, soft.map((r) => `${r.at} ${r.kind}`).join(', '));
+  // standing still at the start spot: nothing hurts within a second after any story boss's entrance (it hid a vine's warning), and after that things do again
+  await page.setViewportSize({ width: 951, height: 669 }); await page.goto(URL0); await page.waitForFunction(() => window.__overdue);
+  const calm = await page.evaluate((wings) => {
+    const o = window.__overdue, g = o.game, out = []; o.freeze(true); o.drive(true); o.unlockAll();
+    for (let w = 1; w <= wings; w++) {
+      o.startRun('story', w, { noGuide: true }); for (let n = 3; n <= 14; n++) { o.startWave(n); if (g.diff?.kind === 'boss') break; }
+      const p = o.player, x = p.x, y = p.y, still = () => { p.x = x; p.y = y; p.hp = 5; o.stepN(1); };
+      for (let i = 0; i < 3000 && (!g.boss || g.boss.rev); i++) { p.inv = 0; still(); }
+      p.inv = 0; const t0 = g.time; let hit = null; for (let i = 0; i < 720 && !hit; i++) { still(); if (p.hp < 5) hit = { t: +(g.time - t0).toFixed(2), by: g.lastHit }; }
+      out.push({ w, kind: g.boss?.bossKind, ...hit });
+    }
+    return out;
+  }, WINGS.length);
+  const early = calm.filter((c) => !c.kind || c.t < 1);
+  rc(area, 'nothing hurts within a second after a boss has arrived, and later it does', calm.length === WINGS.length && !early.length && calm.filter((c) => c.t).length > WINGS.length / 2, JSON.stringify(early.length ? early : calm.map((c) => `${c.w} ${c.kind} ${c.t ?? '-'} ${c.by ?? ''}`)));
   // his name can be read: the card lies clear of the player, of him, of his line and of the buttons, wherever the player waits
   const AUTHORS = ['author-night', 'author-sunken', 'author-horror', 'author-western', 'author-green', 'author-clock', 'author-draft'];
   for (const [w, h] of [[844, 390], [667, 331], [951, 669], [1180, 820]]) {   // 951x669: the squarest phone, so the narrowest room
