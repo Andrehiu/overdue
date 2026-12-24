@@ -16,7 +16,7 @@ Nothing goes to `main` before the owner writes "ship" in the planner session. "G
 
 **24 Dec, 06:15 SGT: all 8 done except the critics' goal (7.0 and 7.4, not 8.5; owner told). 70e2f26 passed everything, then the owner asked for the shelf first for everyone: the release commit will be a new one.**
 
-**24 Dec, 10:05 SGT: the release commit is e1ce647** (`claude/books-200`): full QA 2,155 passed, 0 failed. CI run 51485196394 green. **10:15: the owner chose clearer water (look A) before launch, so the release commit will be a new one.**
+**24 Dec, 10:05 SGT: the release commit is e1ce647** (`claude/books-200`): full QA 2,155 passed, 0 failed. CI run 51485196394 green. **10:15: the owner chose clearer water (look A) before launch, so the release commit is now bf79fd1 (candidate 3).** Full QA and CI run 51493485403 on it must be green first.
 
 ## After "ship"
 1. Check that `origin/main` is an ancestor of the release commit (it wasn't on 23 Dec: one docs commit, merged since).

@@ -1,16 +1,16 @@
 # Books status (updated 24 Dec 2026, 09:50 SGT)
 
-**State:** RUNNING (owner, 24 Dec 10:15 SGT: water look A, stone rim, before launch; not yet "ship")
+**State:** RUNNING (owner, 24 Dec 10:57 SGT: "want it to be live but lets make 2.0 ready to go live first then start on 2.1"; this is not yet the "ship")
 **Planner:** Overdue · planning 15, session_014kswNkh3ZM3C7uX4ZMpAjB (depth 2 of 8), branch `claude/affectionate-lovelace-3a52mz`. Took over from planning 14 (session_014kswNkPim7gw48MMmaDYwY, stopped).
-**Shared branch / release candidate:** `claude/books-200` @ **e1ce647**, version 2.0.0, candidate 2: shelf first, option A, Back top left, words, buttons, librarian screen. b819682 (all but 4 CSS lines): full QA 2,151 passed, 3 failed, fixed by those lines. Full QA on e1ce647: 2,155 passed, 0 failed, 0 warnings; CI run 51485196394 green. `origin/main` (adf9374) is an ancestor. Candidate 1 was 70e2f26. Candidate 3 = e1ce647 + claude/water-clear, once reviewed.
+**Shared branch / release candidate:** `claude/books-200` @ **bf79fd1**, version 2.0.0, candidate 3 = candidate 2 (e1ce647: full QA 2,155 passed, 0 failed, CI green) + clearer pools and rising water. npm test 870 passed, 0 failed; new and returning player walked. Full QA runs in session_014kswNjiphHxtZ9fyaDQNBg; CI run 51493485403.
 **Now:** the launch, `docs/plans/launch-2.0.md`. `main` is untouched; the owner has NOT said "ship".
-**Preview:** https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq (e1ce647). **Dashboard:** https://claude.ai/artifact/JY7B7d4EiqqAbJ6AmgCTPj, updated from `docs/plans/progress.json` (how: top of the archive).
+**Preview:** https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq (bf79fd1). **Dashboard:** https://claude.ai/artifact/JY7B7d4EiqqAbJ6AmgCTPj, updated from `docs/plans/progress.json` (how: top of the archive).
 **History, merge log, older notes:** `docs/plans/books-status-archive.md`. Search it before asking or redoing something.
 
 ## Running
 | Session | Task | Branch |
 |---|---|---|
-| session_014kswNmpM8geuTrHGCjumMD (authors artist) | 2.1 only: Harbourmaster A3 and 27 props done and accepted (1fcd460, full QA 2,063/0). Now: bosses in their book's colour (owner chose A, 24 Dec), docs/handoffs/2.1.0-boss-colours.md; show the owner the colour sheet before it is finished | `claude/authors-art` |
+| session_014kswNmpM8geuTrHGCjumMD (authors artist) | 2.1 only: Harbourmaster A3 and 27 props done and accepted (1fcd460, full QA 2,063/0). PAUSED until 2.0 is live (owner: 2.0 first). Then: bosses in their book's colour (owner chose A, 24 Dec), docs/handoffs/2.1.0-boss-colours.md; show the owner the colour sheet before it is finished | `claude/authors-art` |
 | session_014kswNjiphHxtZ9fyaDQNBg (artist, Opus) | 2.0.0: stone rim round pools, pale rising water; docs/handoffs/2.0.0-clear-water.md. Look at its first push yourself | `claude/water-clear` |
 
 The launch split is done and merged. Free, keep their machines: menus session_014kswNkNRNfAQ1ikeCisWQo (`claude/menus-style`), mix A session_014kswNkv3f4iJFCJyxM8o1v (`claude/books-mix-a`), fixer session_014kswNhE9i4Xd7ecyfX3ZbL (`claude/launch-buttons`), session B session_014kswNjfncx6q9RftK3kow8 (`claude/books-mix-b`, sends patches).
