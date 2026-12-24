@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T13:07:18Z",
+ "updated": "2026-12-24T14:51:28Z",
  "headline": "Overdue 2.0 is live. Five helpers are now fixing everything on the 2.0.1 list.",
  "stages": [
   {
@@ -282,7 +282,7 @@
    "id": "r1",
    "order": 20,
    "task": "2.0.1: bigger, rounded words in the rooms",
-   "latest": "Done: signs, brighter edges, labels",
+   "latest": "Removing the green lines; showing what slows you",
    "note": "Running"
   },
   {
@@ -296,21 +296,21 @@
    "id": "r3",
    "order": 22,
    "task": "2.0.1: endless scores save themselves, continue a chapter",
-   "latest": "Title done; now \"Continue\" inside a book",
+   "latest": "Making every screen fit your phone",
    "note": "Running"
   },
   {
    "id": "r4",
    "order": 23,
    "task": "2.0.1: speed, weak perks, balance",
-   "latest": "Weak perks stronger; refreshing one test",
+   "latest": "Fixing the lag in The Tide Pools",
    "note": "Running"
   },
   {
    "id": "r5",
    "order": 24,
    "task": "2.0.1: the grey British Shorthair in every place",
-   "latest": "Done: the grey cat is in",
+   "latest": "Drawing 3 ways to explain each book",
    "note": "Working"
   },
   {
@@ -372,6 +372,11 @@
   }
  ],
  "log": [
+  {
+   "id": "l89",
+   "at": "2026-12-24T14:51:28Z",
+   "text": "Your phone notes are being fixed: green lines, end screen, lag, puddles, and explaining each book"
+  },
   {
    "id": "l88",
    "at": "2026-12-24T13:07:18Z",
