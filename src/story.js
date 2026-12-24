@@ -224,6 +224,8 @@ const mix = (def, room) => ({ ...def.weights, ...def.enemyTypes, ...def.roomEase
 /** A wing's `eliteShare` thins the random elites of its ordinary rooms (their pages and bursts were most of the hearts lost); the elite room stays all elite. */
 const eliteOf = (def, d) => (d.eliteChance >= 1 ? 1 : d.eliteChance * (def.eliteShare ?? 1));
 
+export const SCARE_ROOM = 3;
+
 /** The spawn list for a story room. Layout seeds are fixed per wing+room; spawns vary with the run seed. `d` = difficulty with a door applied. */
 export function composeRoom(wing, room, rng, d = difficulty(wing, room), edRng = new Rng(hashString(`editions:${wing}:${room}`))) {
   const def = WINGS[wing - 1];
@@ -237,6 +239,8 @@ export function composeRoom(wing, room, rng, d = difficulty(wing, room), edRng =
       for (const s of wave.spawns) if (def.enemyTypes?.[s.type]) s.t = +(s.t * def.early).toFixed(3);
       wave.spawns.sort((a, b) => a.t - b.t);
     }
+    // One early scare: a single elite halfway through the third room of the first chapter.
+    if (wing === 1 && room === SCARE_ROOM && wave.spawns.length) wave.spawns[wave.spawns.length >> 1].elite = true;
     return wave;
   }
   // Survive: a rising siege. The total budget is split into three chunks weighted toward the end (20% / 30% / 50%),

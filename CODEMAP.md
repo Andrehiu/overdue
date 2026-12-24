@@ -144,7 +144,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/status.js` | 146 | Status effects (v1.15.0 part A): ink, chill, static + Pop-up Book maths. Pure module (no DOM), unit-tested. |
 | `src/stopped.js` | 15 | What stopped you, by its shown name, for the end screen. `src` is the id of the last heart's source (game.lastHit). Pure; nothing is saved. |
 | `src/story-end.js` | 12 | The last scene of the story, one step at a time (pure, test/story-end.test.js). The room behind it is over: whatever arrives late (a blot |
-| `src/story.js` | 330 | Story mode: handmade library wings (7 rooms each in Act I, 9 in Act II), unlocked in order. Pure module (no DOM) so it is unit-tested. |
+| `src/story.js` | 334 | Story mode: handmade library wings (7 rooms each in Act I, 9 in Act II), unlocked in order. Pure module (no DOM) so it is unit-tested. |
 | `src/themes.js` | 71 | Act themes (v1.16.0): one object per act, read by buildBackground() and the lamp glow in main.js. |
 | `src/tide.js` | 55 | Rising tide (v1.30.0, wing 17 "The Floodgates"): every TIDE.period seconds the water creeps over the stone next to it. |
 | `src/title-flicker.js` | 16 | The title's lamp: every 20 to 30 s the top right wall lamp dims and comes back, twice, softly (pure, test/title-flicker.test.js). |
@@ -336,7 +336,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/status.test.js` | 200 | Status effects (v1.15.0 part A): freeze rule, boss immunity, chain rule, proc scaling, ink/chill/zap maths. Pure, no DOM. |
 | `test/stopped.test.js` | 17 |  |
 | `test/story-end.test.js` | 22 | The last scene must end whatever is still on its way when The Ghostwriter falls (src/story-end.js). |
-| `test/story-meta.test.js` | 453 | Story wings (C) + late-fee Renovations (A): pure rules, no DOM. |
+| `test/story-meta.test.js` | 461 | Story wings (C) + late-fee Renovations (A): pure rules, no DOM. |
 | `test/sunken-play.test.js` | 60 | The Sunken Stacks in play (books stage 5): the tide in every room of its five main chapters, on phone, tall and iPad screens. |
 | `test/tide.test.js` | 87 | v1.30.0: wing 17's rising tide (pure schedule + flood mask) and wing 18's hull room shape. |
 | `test/title-flicker.test.js` | 17 | The lamp on the title (src/title-flicker.js): rare, irregular, soft. |
@@ -823,7 +823,7 @@ stepStoryEnd:5
 
 ## src/story.js
 
-chapterCache:29 · chapterFor:31 · roomsIn:41 · eliteRoom:42 · bossRoom:43 · curveRoom:44 · SURVIVE_CHUNKS:52 · SURVIVE_ROOMS:53 · roomGoal:55 · SPECIAL_ROOMS:59 · specialRoom:60 · specialTier:62 · everyRoom:73 · WINGS:74 · NEW_BOOKS:141 · addBook:142 · actOf:152 · roomKind:155 · capTier:169 · wingBudget:170 · wingHp:171 · paceTier:176 · rawGap:182 · easeGap:186 · difficulty:187 · threat:218 · mix:222 · eliteOf:225 · composeRoom:228 · composeExtra:259 · layoutSeed:265 · forcedRoom:267 · openShape:270 · roomShape:276 · roomReward:288 · firstClearBonus:293 · FAMILY_PERKS:300 · BOSS_FAMILY:305 · ROOM_FAMILY:317 · SOURCE_FAMILY:318 · bossFamilyMult:320 · familyMult:324
+chapterCache:29 · chapterFor:31 · roomsIn:41 · eliteRoom:42 · bossRoom:43 · curveRoom:44 · SURVIVE_CHUNKS:52 · SURVIVE_ROOMS:53 · roomGoal:55 · SPECIAL_ROOMS:59 · specialRoom:60 · specialTier:62 · everyRoom:73 · WINGS:74 · NEW_BOOKS:141 · addBook:142 · actOf:152 · roomKind:155 · capTier:169 · wingBudget:170 · wingHp:171 · paceTier:176 · rawGap:182 · easeGap:186 · difficulty:187 · threat:218 · mix:222 · eliteOf:225 · composeRoom:230 · composeExtra:263 · layoutSeed:269 · forcedRoom:271 · openShape:274 · roomShape:280 · roomReward:292 · firstClearBonus:297 · FAMILY_PERKS:304 · BOSS_FAMILY:309 · ROOM_FAMILY:321 · SOURCE_FAMILY:322 · bossFamilyMult:324 · familyMult:328
 
 ## src/themes.js
 
@@ -2314,6 +2314,7 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 - 420: every wing has an intro, taunt and cleared line, each 1-80 characters
 - 427: saves: an Act II best of 7 (the 1.16.0 boss) stays cleared with wing 12 unlocked; best clamps per wing (7 in Act I, 9 in Act II)
 - 444: v1.28.1 late ramp: wings 1-2 HP unchanged, wing 7+ HP higher than v1.28.0
+- 454: chapter 1 has one early scare: a single elite in room 3, none in rooms 1 and 2
 
 ## test/sunken-play.test.js
 
