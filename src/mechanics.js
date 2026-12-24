@@ -13,6 +13,7 @@
 //   paintShelf(g, rect)   baked over each shelf
 //   drawLit(ctx)          after the lights, before the monsters' warnings
 //   canFinish() · throwsOn()            return false to keep the room open / to stop throwing
+//   calm()                true = nothing of yours attacks by itself (companions, pops, bursts, ink, zaps, a DASH that hurts); SHHH! still does
 //   playerWalls(p, fromX, fromY)        the rects that stop the player (null = the room's own)
 //   playerSpeed(x, y) · enemyPace(e)    multiplier on walking speed
 //   drawGround(ctx) under all floor things · drawWade(ctx, figure) after each figure · drawHud(ctx, left, top)

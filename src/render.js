@@ -4,7 +4,7 @@ import { bossLit, faint, BOSS_FLASH } from './flash.js';
 import { drawFallen } from './boss-authors.js';
 import { entranceOn, entranceHides, entranceNamed, entranceShake, drawEntranceFloor, drawEntranceTop } from './entrance-live.js';
 import { NOISE, tierIndex, shhhNeed } from './noise.js';
-import { $, fps, game, arena, ctx, settings, player, courier, stats, books, hazards, enemies, rings, telegraphs, flashes, wingDef, viewScale, dpr, canvas, pickups, puddles, orbiterPositions, orbitRest, ORBIT_SCALE, cats, zaps, stamps, texts, uiK, touch, mouse, BOSS_TRANS, short, particles, isStory, UW, comboMult, spawnQueue, isSurvive, btnDash, btnShhh, UH, DEBUG, HITFX, PERF, LIGHTRES, stress, isNoisy, shhhReady, contentRect } from './state.js';
+import { $, fps, game, arena, ctx, settings, player, courier, stats, books, hazards, enemies, rings, telegraphs, flashes, wingDef, viewScale, dpr, canvas, pickups, puddles, orbitCalm, orbiterPositions, orbitRest, ORBIT_SCALE, cats, zaps, stamps, texts, uiK, touch, mouse, BOSS_TRANS, short, particles, isStory, UW, comboMult, spawnQueue, isSurvive, btnDash, btnShhh, UH, DEBUG, HITFX, PERF, LIGHTRES, stress, isNoisy, shhhReady, contentRect } from './state.js';
 import * as lib from './librarian-live.js';
 import { drawLooksFloor, drawLooksTop, drawWarmHit, drawLookThrown, drawLookOrbiter, drawSplitEnemy, drawLooksUnderfoot, drawLooksUnder, drawLooksOver, looksShake, ownBolts, setLookScale } from './looks-live.js';
 import { W, H, SAFE, CELL, COLS, ROWS, areaK, PORTRAIT } from './arena.js';
@@ -457,7 +457,7 @@ export function render() {
   for (const b of books) { if (FX) fxStreak(ctx, b); const k = overBoss(b.x, b.y, game.boss); if (k < 1) ctx.globalAlpha = k; drawThrownBook(b); ctx.globalAlpha = 1; }
   if (PERF) for (const b of stress.books) drawThrownBook(b);   // ?perf=1 stress (v1.28.2)
   if (game.state !== 'title' && game.state !== 'gameover' && !(game.state === 'dying' && game.deathT < 1.5)) {
-    orbiterPositions().forEach((o, k) => { ctx.globalAlpha = Math.min(orbitRest[k] > 0 ? 0.4 : 1, overBoss(o.x, o.y, game.boss)); if (!drawLookOrbiter(ctx, o, ORBIT_SCALE)) drawBook(o.x, o.y, o.a * 2, PLAYER.orbit, ORBIT_SCALE); ctx.globalAlpha = 1; });
+    orbiterPositions().forEach((o, k) => { ctx.globalAlpha = Math.min(orbitRest[k] > 0 ? 0.4 : 1 - 0.55 * orbitCalm.k, overBoss(o.x, o.y, game.boss)); if (!drawLookOrbiter(ctx, o, ORBIT_SCALE)) drawBook(o.x, o.y, o.a * 2, PLAYER.orbit, ORBIT_SCALE); ctx.globalAlpha = 1; });
     const tP = PERF ? performance.now() : 0;
     drawPlayer();
     mech.drawWade?.(ctx, player);
@@ -554,9 +554,9 @@ function drawCat(c) {
   ctx.beginPath(); ctx.arc(7, -2, 5, 0, TAU); ctx.fill();                                                    // head
   ctx.beginPath(); ctx.moveTo(4, -5); ctx.lineTo(5.5, -10); ctx.lineTo(8, -6); ctx.moveTo(8, -6); ctx.lineTo(10.5, -10); ctx.lineTo(11, -4); ctx.fill(); // ears
   ctx.strokeStyle = PLAYER.cat; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.moveTo(-7, 1); ctx.quadraticCurveTo(-14, -4 + Math.sin(game.time * 6 + c.i) * 3, -12, -9); ctx.stroke();   // tail
+  ctx.beginPath(); ctx.moveTo(-7, 1); ctx.quadraticCurveTo(-14, -4 + Math.sin(game.time * (c.calm ? 1.5 : 6) + c.i) * 3, -12, c.calm ? 2 : -9); ctx.stroke();   // tail
   ctx.fillStyle = PLAYER.catCollar; ctx.fillRect(3, 0, 2.5, 5);                                              // teal collar
-  ctx.fillStyle = '#10202a'; ctx.fillRect(8, -3, 1.5, 1.5);                                                  // eye
+  ctx.fillStyle = '#10202a'; if (c.calm) ctx.fillRect(7, -2.2, 3.5, 0.9); else ctx.fillRect(8, -3, 1.5, 1.5);   // (calm: eyes shut)                                                 // eye
   ctx.restore();
 }
 

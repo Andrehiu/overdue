@@ -1463,7 +1463,7 @@ function doShhh() {
     const h = hazards[i];
     if (Math.hypot(h.x - p.x, h.y - p.y) < R) {
       burst(h.x, h.y, 4, ['#ff6b6b', '#fff'], 80, 0.3); hazards.splice(i, 1);
-      if (pw.riot) spawnBook(h.x, h.y, Math.atan2(h.y - p.y, h.x - p.x), { bonus: true });   // Riot: their pages become your books (inside MAX_BOOKS)
+      if (pw.riot && !mech.calm?.()) spawnBook(h.x, h.y, Math.atan2(h.y - p.y, h.x - p.x), { bonus: true });   // Riot: their pages become your books (inside MAX_BOOKS)
     }
   }
   floatText(p.x, p.y - 26, 'SHHH!', '#9be7dc', pw.riot ? 34 : 22, 1);
@@ -1489,8 +1489,11 @@ function bossImmune(e) {
 // ======================================================================
 // Damage and death: damageEnemy, killEnemy, Edition death effects, hurting the player
 // ======================================================================
+/** Everything that hurts without a tap of yours. It waits while the room's mechanic says calm(). */
+const BY_ITSELF = new Set(['throw', 'crit', 'orbit', 'cat', 'burst', 'splash', 'ink', 'zap', 'pop', 'dash', 'stamp']);
 function damageEnemy(e, dmg, kx, ky, crit, src = 'other', indirect = false) {
   if (e.dead) return false;
+  if (BY_ITSELF.has(src) && mech.calm?.()) return true;   // "Don't wake it": only what you do on purpose hurts
   if (e.under) return false;   // a submerged Ink Eel can't be hurt by anything (books, orbit, cat, ink, SHHH)
   if (e.trans > 0) { bossImmune(e); return false; }   // boss is mid-transformation
   if (e.clamp) { dmg = e.clamp(dmg, src); if (!(dmg > 0)) return true; }   // The Fastest Pen: no hit skips one of his duels
@@ -1559,8 +1562,9 @@ function killEnemy(e, src = 'other') {
   sound.play('kill', 1 + Math.min(game.combo, 20) * 0.03);
   if (game.combo > 0 && game.combo % 10 === 0) floatText(player.x, player.y - 34, `${game.combo} STREAK!`, '#ffd54a', 18, 1.1);
   // Pop-up Book / Indelible: only kills NOT caused by ink, zaps or pops start them (one Grand Finale round: popGen 1 -> one more pop)
-  if (stats.popRadius && (!isStatusSource(src) || (src === 'pop' && stats.finale && popGen === 1))) popAt(e.x, e.y, src === 'pop' ? 1 : 0);
-  if (stats.indelible && e.inkT > 0 && e.inkGen === 0 && !isStatusSource(src)) inkSplash(e);
+  if (mech.calm?.()) { /* no pops, no ink splashes */ }
+  else if (stats.popRadius && (!isStatusSource(src) || (src === 'pop' && stats.finale && popGen === 1))) popAt(e.x, e.y, src === 'pop' ? 1 : 0);
+  if (!mech.calm?.() && stats.indelible && e.inkT > 0 && e.inkGen === 0 && !isStatusSource(src)) inkSplash(e);
   if (e.type === 'coin') { game.fines += 1; floatText(e.x, e.y - 12, '+1 🪙', '#ffd54a', 12, 0.7); }
   // From wing 4, elites burst into a ring of pages as they go down: don't stand on them.
   if (e.elite && game.diff && game.diff.deathBurst && game.state === 'playing' && src !== 'duel') { setHazPat('page:elite-burst'); radial(e.x, e.y, game.diff.deathBurst, 120, Math.random() * TAU); }
@@ -1622,7 +1626,7 @@ function updateStamps(dt) {
     if (stampStep(s, dt)) {
       burst(s.x, s.y, 14, ['#ff4d5e', '#ffffff'], 160, 0.4); rings.push({ x: s.x, y: s.y, r: STAMP.r, max: STAMP.r + 26, speed: 160, friendly: true, faint: true, life: 1, color: '255,255,255' }); shake(0.15); sound.play('ring');
       if (game.state === 'playing' && inStamp(s, player.x, player.y, -player.r * 0.3)) hurtPlayer(s.x, s.y, 'stamp');
-      for (const en of enemies) if (!en.dead && !en.under && en.type !== 'boss' && inStamp(s, en.x, en.y)) damageEnemy(en, stats.damage, 0, 0, false, 'other');
+      for (const en of enemies) if (!en.dead && !en.under && en.type !== 'boss' && inStamp(s, en.x, en.y)) damageEnemy(en, stats.damage, 0, 0, false, 'stamp');
     }
     if (s.done) stamps.splice(i, 1);
   }

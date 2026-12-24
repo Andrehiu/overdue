@@ -13,7 +13,7 @@
 //     bot(s, c) -> { x, y },                       the point a sensible player walks at next (specials/place.js route())
 //   }
 //   Optional: keep(s) -> shapes (as spots) nothing else may lie on; needed when the picture is bigger than its spots, or moves ·
-//     quiet (the room's own monsters wait until it fails) · throws: false · playerSpeed(s, x, y) · targets(s) (auto-aim) ·
+//     quiet (the room's own monsters wait until it fails) · throws: false (and companions wait) · playerSpeed(s, x, y) · targets(s) (auto-aim) ·
 //     won (the big word when it is won) · band(H) -> [y0, y1] (no shelves there) ·
 //     draw(s, ctx, env): all the room's own shapes, for the artist. Called twice a frame: env.lit false = bodies on the floor,
 //     env.lit true = line work over the lights (stroke style is set). env.spots = spots(s). A spot with ring: false gets no outline.
@@ -157,6 +157,7 @@ addMechanic('special', {
   leave() { run = null; },
   canFinish: () => !run || run.over === 'fail',
   throwsOn: () => !(on() && run.mod.throws === false),
+  calm: () => on() && run.mod.throws === false,   // you hold your throws, so everything that fights beside you waits too
   playerSpeed: (x, y) => (on() && run.mod.playerSpeed ? run.mod.playerSpeed(run.s, x, y) : 1),
   targets: () => (on() && run.mod.targets ? run.mod.targets(run.s) : []),
   ownsStrip: () => on(),

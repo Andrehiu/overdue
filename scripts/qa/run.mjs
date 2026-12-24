@@ -2102,6 +2102,20 @@ async function specialsFlow(name, viewport) {
     });
     record(area, 'the 14 special rooms: nothing to do lies under a button, the fines or at the edge', out.goals >= 40 && !out.under.length, `${out.goals} goals; ${out.under.join('; ')}`);
     record(area, 'a trapped librarian and the HELP! sign lie on nothing of a special room', out.trapped >= 1 && !out.onTop.length, `${out.trapped} trapped; ${out.onTop.join('; ')}`);
+    // "Don't wake it": you hold your throws there, so whatever fights by itself waits too, and starts again the moment the room fails (woke may be 1: a monster can knock you onto a creaking board)
+    const calm = await page.evaluate(() => {
+      const O = __overdue, out = {};
+      for (const [name, perks] of [['cat', { librarycat: 3 }], ['audiobook', { audiobook: 3 }], ['everything', { librarycat: 3, audiobook: 3, popup: 3, leakypen: 3, static: 3 }]]) {
+        O.startSpecial('candles', 1); O.god(); O.setBotInput({ x: 0, y: 0 });
+        for (const [id, n] of Object.entries(perks)) for (let i = 0; i < n; i++) O.grant(id);
+        const put = () => { for (let i = 0; i < 6; i++) O.makeEnemy('bunny', O.player.x + 70 * Math.cos(i), O.player.y + 70 * Math.sin(i)); };
+        put(); const k0 = O.game.kills; O.stepN(600); const during = O.game.kills - k0, woke = O.special.s.woke;
+        O.special.s.t = 999; O.stepN(2); const failed = O.special.over === 'fail'; put(); O.stepN(480);
+        out[name] = { during, woke, failed, after: O.game.kills - k0 };
+      }
+      return out;
+    });
+    record(area, "Don't wake it: companions wait while the room runs, and fight again once it fails", Object.values(calm).every((c) => !c.during && c.failed && c.after > 0), JSON.stringify(calm));
     await page.evaluate(() => { __overdue.drive(false); __overdue.startAuthor('author-night', 2); }); await page.waitForFunction(() => !document.getElementById('bossLine').hidden);
     const seen = () => page.evaluate(() => document.getElementById('bossLine').offsetHeight > 0), before = await seen();
     await page.evaluate(() => document.getElementById('btnPause').click()); const paused = await seen();
