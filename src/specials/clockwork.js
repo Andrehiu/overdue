@@ -17,7 +17,7 @@ const brakeAt = (g, a = g.a) => ({ x: g.x + Math.cos(a) * g.r * RIM, y: g.y + Ma
 const open = (g) => Math.sin(g.a) < 0;
 
 export default {
-  id: 'clock', book: 'clockwork', title: 'Stop the clock', line: 'Stand by each brake while it is at the top.', won: 'CLOCK STOPPED!',
+  id: 'clock', book: 'clockwork', title: 'Stop the clock', line: 'Stand by each brake while it is at the top.', rule: 'Brake at the top', won: 'CLOCK STOPPED!',
   band: (H) => [H * 0.24, H * 0.74],   // no shelves where the gears turn
   create(rng, f, tier = 1) {
     const T = TIERS[tier], r = Math.min(f.H * 0.18, f.W * 0.11);
