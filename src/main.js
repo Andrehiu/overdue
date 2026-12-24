@@ -64,7 +64,7 @@ import { bossKind } from './bosses.js';
 import * as authorProps from './art/author-props.js';
 import { forceAuthor, fellAuthor, readyAuthor, leaveAuthor } from './boss-authors.js';
 import { CHAPTER_AUTHORS } from './boss-names.js';
-import { entranceRate, entranceOn, entranceStop, clearEntrance, readyEntrance, nameCard } from './entrance-live.js';
+import { entranceRate, entranceOn, entranceStop, clearEntrance, readyEntrance, nameCard, poseEntrance } from './entrance-live.js';
 import { renderCodexBooks } from './codex-books.js';
 import { pageReset, pageRoom, pageStep, pageSpot } from './torn-pages-live.js';
 import { RESUME_SCALE, rampTime } from './resume.js';
@@ -2006,7 +2006,7 @@ if (DEBUG) {
     lib: lib.debug, game, get bg() { return bg; }, get arena() { return arena; }, get tester() { return tester; }, get cats() { return cats; }, grid: () => `${COLS}x${ROWS}`, get player() { return player; }, get rings() { return rings; }, get stamps() { return stamps; }, stampR: STAMP.r, get puddles() { return puddles; }, puddleR: PUDDLE.r, tethers: () => enemies.filter((e) => e.lead && tethered(e)).map((e) => ({ e, ax: e.x, ay: e.y, bx: e.mate.x, by: e.mate.y })), HARDBACK, TETHER, damageEnemy, counts: () => ({ books: books.length, hazards: hazards.length, rings: rings.length, particles: particles.length, texts: texts.length, flashes: flashes.length, enemies: enemies.length }), get stats() { return stats; }, ghostStat, enemies, get content() { return content; },
     clearSpawns: () => { spawnQueue.length = 0; telegraphs.length = 0; },   // scripts/danger.mjs: a room with one kind only
     fire, orbiterPositions, consts: { STORY_ENEMY_SCALE, ORBIT_RADIUS, ORBIT_RING, ORBIT_SCALE, BOSS_TRANS, MARGIN_SIDE },   // QA only (v1.15.1 look & feel checks)
-    get waterHunt() { return waterHunt; }, get holding() { return lookHolding(); }, get entrance() { return entranceOn(); }, nameCard, toast, shhhReady, doShhh, get noisy() { return isNoisy(); }, noiseMeterShown, telegraphs, materialise, makeEnemy, freeze: (on) => { debugFreeze = !!on; }, startRun: (m, w, o = {}) => startRun(m, w, { noGuide: true, ...o }), startWave, get guide() { return game.guide; }, tipsSeen: () => tips.seen.slice(), setSurviveT: (t) => { game.surviveT = t; }, killAll: () => { for (const e of [...enemies]) killEnemy(e, 'cleanup'); spawnQueue.length = 0; telegraphs.length = 0; },
+    get waterHunt() { return waterHunt; }, get holding() { return lookHolding(); }, get entrance() { return entranceOn(); }, poseEntrance, nameCard, toast, shhhReady, doShhh, get noisy() { return isNoisy(); }, noiseMeterShown, telegraphs, materialise, makeEnemy, freeze: (on) => { debugFreeze = !!on; }, startRun: (m, w, o = {}) => startRun(m, w, { noGuide: true, ...o }), startWave, get guide() { return game.guide; }, tipsSeen: () => tips.seen.slice(), setSurviveT: (t) => { game.surviveT = t; }, killAll: () => { for (const e of [...enemies]) killEnemy(e, 'cleanup'); spawnQueue.length = 0; telegraphs.length = 0; },
     get progress() { return progress; }, setFines: (n) => { setProgress({ ...progress, fines: n }); saveProgress(); renderFineBadges(); },
     unlockAll: () => { setProgress(unlockEverything(progress)); saveProgress(); },
 

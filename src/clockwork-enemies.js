@@ -38,7 +38,7 @@ export const CLOCK = {
   crab: { range: 210, walk: [0.9, 1.8], ready: 0.6, letter: 0.1, count: 13, spacing: 24, gap: 100, reach: 80, ding: 0.35, back: 0.7, pageSpeed: 125, ahead: 30, slide: 130, first: 1.2 },
   cuckoo: { shut: 1.85, warn: 0.65, shout: 1.9, range: 130, arc: 0.42, volleys: 3, every: 0.5, pages: 3, spread: 0.34, pageSpeed: 150 },
   grandfather: {
-    wake: 1.4, top: 0.3, minTop: 170,                        // the clock's centre = the pendulum's pivot: top middle of the room
+    wake: 2.7, top: 0.3, minTop: 170,                        // wake: his first swing is pointed out once his line (LINE_SECS in screens.js) is off the pendulum's lane. The clock's centre = the pendulum's pivot: top middle of the room
     centres: [2.35, Math.PI / 2, 0.79], sector: 0.45, bob: 56, minLen: 150, maxLen: 340,   // three sweeps; the bob's lane is len +/- bob
     point: 1.1, sweep: [1.0, 0.9, 0.8], idle: 0.3, warnChime: 0.9, strikes: [2, 3, 3], strikeEvery: 0.7, chimePages: 22, chimeGap: 120, chimeSpeed: 135,
     warnWeights: 1.0, weights: 0.6, weightR: 34, count: [2, 3, 4], spread: 120,

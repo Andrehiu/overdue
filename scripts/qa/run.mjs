@@ -2286,6 +2286,16 @@ async function arrivalsFlow() {
   const bad = rows.filter((r) => r.lost), soft = rows.filter((r) => r.again === false);
   rc(area, 'no boss hurts by landing on you', rows.length === WINGS.length + 1 && !bad.length, bad.length ? JSON.stringify(bad.slice(0, 5)) : `${rows.length} landings, ${new Set(rows.map((r) => r.kind)).size} kinds of boss`);
   rc(area, 'his touch hurts again once you have stood clear', !soft.length, soft.map((r) => `${r.at} ${r.kind}`).join(', '));
+  // the book bosses arrive in real time, like the rogue authors: at most 2 s, a tap ends it, shorter the second time, and never the black strip over the face
+  await page.evaluate(() => localStorage.clear()); await page.reload(); await page.waitForFunction(() => window.__overdue);   // nobody has met anybody
+  const seen = [];
+  for (const w of [10, 23, 28, 33, 38]) seen.push(await page.evaluate((wing) => new Promise((res) => {
+    const O = __overdue, runs = []; const end = performance.now() + 60000;
+    const go = (tapAt) => { O.freeze(false); O.drive(false); O.startRun('story', wing); for (let n = 7; n <= 9; n++) { O.startWave(n); if (O.game.diff?.kind === 'boss') break; } O.god(); let t0 = 0, at = 0;
+      const f = () => { const t = performance.now(); if (!t0 && O.entrance) { t0 = t; at = O.game.time; } if (t0 && O.entrance && tapAt && t - t0 > tapAt) dispatchEvent(new Event('pointerdown'));
+        if ((t0 && !O.entrance) || t > end) { runs.push({ came: !!t0, ms: Math.round(t - t0), moved: +(O.game.time - at).toFixed(2), card: !!O.nameCard() }); return runs.length < 3 ? go(runs.length === 2 ? 300 : 0) : res({ kind: O.game.boss?.bossKind, runs }); }
+        requestAnimationFrame(f); }; f(); }; go(0); }), w));
+  rc(area, 'the book bosses have an entrance: at most 2 s, then shorter, a tap ends it, the room stands still', seen.every(({ runs: [a, b, c] }) => a.came && a.ms > 1500 && a.ms <= 2300 && b.ms < 1300 && c.ms < 700 && [a, b, c].every((r) => r.card && r.moved < 0.1)), JSON.stringify(seen));
   await ctx.close(); return rc.list;
 }
 

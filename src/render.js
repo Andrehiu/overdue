@@ -495,7 +495,7 @@ export function render() {
   drawPage(ctx);
   if (game.event) drawEvent(game.event);   // v1.29.0: thief and golden books also sit above the dark overlay, so they read in a dim room
 
-  drawEntranceTop(ctx, drawPlayer);   // a rogue author arrives: over everything in the room, under the HUD
+  drawEntranceTop(ctx, drawPlayer, drawBossFrame);   // a story boss arrives: over everything in the room, under the HUD
   if (!entranceOn()) for (const t of texts) {
     ctx.globalAlpha = clamp(t.life / t.max * 1.5, 0, 1);
     ctx.font = `bold ${t.size}px ui-monospace, Menlo, Consolas, monospace`;
