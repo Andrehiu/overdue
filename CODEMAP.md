@@ -103,9 +103,9 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/ink.js` | 386 | The drawn floor (book 7, The Unwritten): the room is blank paper that draws itself around the player, and noise erases it again. |
 | `src/inkmaw.js` | 212 | Old Inkmaw, rules only: the boss of chapter 5 of The Sunken Stacks, a giant eel. Higher water makes him bolder; when the water drops he is |
 | `src/kits.js` | 88 | The Book Bag (v1.18.0): permanent kits bought with fines, packed before a run. Pure module (no DOM), unit-tested. |
-| `src/librarian-live.js` | 375 | The playable librarians in the game: who works tonight, their rules each step, what their events do and how they are drawn. |
+| `src/librarian-live.js` | 372 | The playable librarians in the game: who works tonight, their rules each step, what their events do and how they are drawn. |
 | `src/librarian-news-screen.js` | 171 | The "New librarian!" screen: one rescued librarian at a time, large, with a small loop of their move, before the chapter's end screen. librarian-live.js |
-| `src/librarian-news.js` | 15 | Who has been rescued but not yet shown on the "New librarian!" screen, and who has not worked a shift yet. Pure: flags live in the |
+| `src/librarian-news.js` | 24 | Who has been rescued but not yet shown on the "New librarian!" screen, and who has not worked a shift yet. Pure: flags live in the |
 | `src/librarians.js` | 409 | The playable librarians: courier (today's, unchanged), the Cat, the Janitor, the Archivist and the Deputy. Pure rules (no DOM), unit-tested in |
 | `src/look-moments.js` | 46 | When the slow look moments may play (pure rules, no drawing). Neither moment changes a simulation step: the real-time loop in main.js |
 | `src/looks-live.js` | 216 | The build looks in play: which look leads, and where its hits, stains and tears are. Drawing state only: nothing here |
@@ -305,7 +305,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/horror-enemies.test.js` | 110 | The Horror's three small monsters: Squeaker, Long Arm, Whisperer. |
 | `test/ink.test.js` | 240 | The drawn floor (book 7): every state change, the floor under the player, never sealing, and the cost of a step. |
 | `test/inkmaw.test.js` | 117 | Old Inkmaw's rules (src/inkmaw.js). |
-| `test/librarian-news.test.js` | 37 |  |
+| `test/librarian-news.test.js` | 47 |  |
 | `test/librarians.test.js` | 579 | The playable librarians (src/librarians.js, src/small-duel.js): pure rules, no DOM. `LIB_BALANCE=1 node --test test/librarians.test.js` |
 | `test/look-moments.test.js` | 49 |  |
 | `test/menu-foes.test.js` | 11 | Which portrait a menu shows (src/art/menu-foes.js): the author in his own chapter wears his prop. |
@@ -654,7 +654,7 @@ SHELF_PERKS:8 · KITS:13 · kitById:27 · STRAP_COSTS:30 · slotsFor:32 · clean
 
 ## src/librarian-live.js
 
-f:40 · notes:41 · active:47 · note:48 · picked:51 · startRun:54 · worked:65 · resumeRun:68 · roomStart:75 · placeRescue:83 · free:89 · roomCleared:92 · rescueShown:103 · rf:104 · drawRescue:105 · step:111 · run:123 · duelEnv:126 · stepHold:127 · duelling:137 · shhhDown:139 · shhhUp:151 · button:157 · hushed:163 · stepShot:165 · ON:175 · killed:214 · tryThrow:217 · drawPage:219 · TURNS:222 · steer:224 · slow:238 · shown:245 · drawFloor:247 · drawTop:255 · called:267 · drawDuel:268 · covered:289 · drawBody:291 · drawAbove:298 · ghost:299 · nameOf:300 · askWho:303 · closeWho:328 · announced:334 · newNames:336 · announce:339 · safeArea:357 · autoDuel:368 · debug:374
+f:40 · notes:41 · active:47 · note:48 · picked:51 · startRun:54 · worked:65 · resumeRun:68 · roomStart:75 · placeRescue:83 · free:89 · roomCleared:92 · rescueShown:103 · rf:104 · drawRescue:105 · step:111 · run:123 · duelEnv:126 · stepHold:127 · duelling:137 · shhhDown:139 · shhhUp:151 · button:157 · hushed:163 · stepShot:165 · ON:175 · killed:214 · tryThrow:217 · drawPage:219 · TURNS:222 · steer:224 · slow:238 · shown:245 · drawFloor:247 · drawTop:255 · called:267 · drawDuel:268 · covered:289 · drawBody:291 · drawAbove:298 · ghost:299 · nameOf:300 · askWho:303 · closeWho:328 · announced:334 · newNames:336 · announce:339 · safeArea:354 · autoDuel:365 · debug:371
 
 ## src/librarian-news-screen.js
 
@@ -662,7 +662,7 @@ clamp01:16 · span:17 · FRAME:20 · LOOP:21 · STILL_AT:22 · figure:24 · foe:
 
 ## src/librarian-news.js
 
-seenFlag:3 · playedFlag:4 · isLibrarianFlag:5 · pendingLibrarians:8 · isFresh:14
+seenFlag:3 · playedFlag:4 · isLibrarianFlag:5 · rescueFlag:7 · newsFor:14 · isFresh:23
 
 ## src/librarians.js
 
@@ -2010,11 +2010,12 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 
 ## test/librarian-news.test.js
 
-- 7: pending: rescued and unseen, in rescue order, once each
-- 13: pending: an old save with no flags queues everyone already rescued
-- 18: pending: never the courier, unknown ids, endless or tester mode
-- 24: NEW until a shift starts with them; showing the screen does not count
-- 30: the flags survive tips repair and the backup code
+- 10: one screen a chapter end: the oldest waiting first, the rest later, in the order rescued
+- 16: freed in this very chapter goes first; freed in another waits its turn
+- 22: the one picked or working is old news: seen, no screen, except when freed in this chapter
+- 28: never the courier, unknown ids, endless or tester mode
+- 34: NEW until a shift starts with them; showing the screen does not count
+- 40: the flags survive tips repair and the backup code
 
 ## test/librarians.test.js
 

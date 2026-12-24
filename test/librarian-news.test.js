@@ -1,24 +1,34 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { pendingLibrarians, seenFlag, playedFlag, isLibrarianFlag, isFresh } from '../src/librarian-news.js';
+import { newsFor, seenFlag, rescueFlag, playedFlag, isLibrarianFlag, isFresh } from '../src/librarian-news.js';
 import { normalizeTips } from '../src/upgrades.js';
 import { encodeBackup, decodeBackup } from '../src/backup.js';
 
-test('pending: rescued and unseen, in rescue order, once each', () => {
-  assert.deepEqual(pendingLibrarians({ rescued: ['janitor', 'cat', 'cat'], seen: [] }), ['janitor', 'cat']);
-  assert.deepEqual(pendingLibrarians({ rescued: ['janitor', 'cat'], seen: [seenFlag('janitor')] }), ['cat']);
-  assert.deepEqual(pendingLibrarians({ rescued: ['cat'], seen: [seenFlag('cat')] }), []);
+const news = (o) => newsFor({ picked: 'courier', worked: 'courier', wing: 1, ...o });
+const all = ['cat', 'janitor', 'archivist', 'deputy'];
+
+test('one screen a chapter end: the oldest waiting first, the rest later, in the order rescued', () => {
+  const seen = [];
+  for (const id of ['janitor', 'cat']) { const n = news({ rescued: ['janitor', 'cat', 'cat'], seen }); assert.deepEqual(n, { show: id, quiet: [] }); seen.push(seenFlag(id)); }
+  assert.equal(news({ rescued: ['janitor', 'cat'], seen }).show, null);
 });
 
-test('pending: an old save with no flags queues everyone already rescued', () => {
-  assert.deepEqual(pendingLibrarians({ rescued: ['cat', 'archivist'], seen: ['firstrun'] }), ['cat', 'archivist']);
-  assert.deepEqual(pendingLibrarians({ rescued: undefined }), []);
+test('freed in this very chapter goes first; freed in another waits its turn', () => {
+  const seen = [rescueFlag('deputy', 4)];
+  assert.equal(news({ rescued: all, seen, wing: 4 }).show, 'deputy');
+  assert.equal(news({ rescued: all, seen, wing: 1 }).show, 'cat');
 });
 
-test('pending: never the courier, unknown ids, endless or tester mode', () => {
-  assert.deepEqual(pendingLibrarians({ rescued: ['courier', 'ghost', 'cat'], known: ['courier', 'cat'] }), ['cat']);
-  assert.deepEqual(pendingLibrarians({ rescued: ['cat'], story: false }), []);
-  assert.deepEqual(pendingLibrarians({ rescued: ['cat'], tester: true }), []);
+test('the one picked or working is old news: seen, no screen, except when freed in this chapter', () => {
+  assert.deepEqual(news({ rescued: all, picked: 'cat', worked: 'janitor' }), { show: 'archivist', quiet: ['cat', 'janitor'] });
+  assert.deepEqual(news({ rescued: ['cat'], picked: 'cat' }), { show: null, quiet: ['cat'] });
+  assert.deepEqual(news({ rescued: ['cat'], seen: [rescueFlag('cat', 1)], picked: 'cat' }), { show: 'cat', quiet: [] });
+});
+
+test('never the courier, unknown ids, endless or tester mode', () => {
+  assert.equal(news({ rescued: ['courier', 'ghost', 'cat'], known: ['courier', 'cat'] }).show, 'cat');
+  assert.deepEqual(news({ rescued: ['cat'], story: false, picked: 'cat' }), { show: null, quiet: [] });
+  assert.deepEqual(news({ rescued: ['cat'], tester: true }), { show: null, quiet: [] });
 });
 
 test('NEW until a shift starts with them; showing the screen does not count', () => {

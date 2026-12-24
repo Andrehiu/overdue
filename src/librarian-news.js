@@ -4,10 +4,19 @@ export const seenFlag = (id) => `lib-${id}`;
 export const playedFlag = (id) => `lib-played-${id}`;
 export const isLibrarianFlag = (id) => typeof id === 'string' && id.startsWith('lib-');
 
-/** Rescued librarians still to announce, in the order they were rescued. None in endless or tester mode. */
-export function pendingLibrarians({ rescued, seen = [], story = true, tester = false, known }) {
-  if (!story || tester) return [];
-  return [...new Set(rescued || [])].filter((id) => id !== 'courier' && (!known || known.includes(id)) && !seen.includes(seenFlag(id)));
+export const rescueFlag = (id, wing) => `lib-at-${id}-${wing}`;   // which chapter freed them: kept, so a resumed shift still knows
+
+/**
+ * What a chapter's end does about rescued librarians who were never announced: `show` = the one screen (or null), `quiet` = marked seen
+ * without one. Freed in this chapter goes first and always gets it; otherwise whoever is picked or worked this shift is old news, and the
+ * rest wait their turn in the order rescued. Nothing in Endless or tester mode.
+ */
+export function newsFor({ rescued, seen = [], story = true, tester = false, known, picked, worked, wing }) {
+  if (!story || tester) return { show: null, quiet: [] };
+  const waiting = [...new Set(rescued || [])].filter((id) => id !== 'courier' && (!known || known.includes(id)) && !seen.includes(seenFlag(id)));
+  const here = waiting.find((id) => seen.includes(rescueFlag(id, wing)));
+  const quiet = waiting.filter((id) => id !== here && (id === picked || id === worked));
+  return { show: here || waiting.find((id) => !quiet.includes(id)) || null, quiet };
 }
 
 /** True = rescued, but no shift started with them: "Who works tonight?" marks them NEW. */
