@@ -1,5 +1,6 @@
 // Book 7, The Unwritten as a mechanic (src/mechanics.js): the floor that draws itself here, the four monsters below it.
 // Rules: src/ink.js and src/unwritten-enemies.js. Art: src/art/unwritten.js, joined only through src/fit/unwritten.js.
+import { ROUND, readable } from './roomtext.js';
 import { W, H, CELL, COLS, ROWS } from './arena.js';
 import { newInk, step as stepInk, shush, erase, isClearAt, isHoleAt, isSolidAt } from './ink.js';
 import { ghostKeepOut, newTypos, newPen, newBlot, newDraft, split, struck, stepAll } from './unwritten-enemies.js';
@@ -263,7 +264,7 @@ function drawEnding(ctx) {
   if (end.done || end.t < from) return;   // over (run out or tapped through): the chapter's banner and stats get a clean room
   ctx.save();
   ctx.fillStyle = `rgba(7,5,13,${Math.min(0.72, (end.t - from) * 1.5)})`; ctx.fillRect(0, 0, W, H);
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = 'bold 22px ui-monospace, Menlo, monospace'; ctx.fillStyle = '#fff3d6';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `800 ${readable(22)}px ${ROUND}`; ctx.fillStyle = '#fff3d6';
   ENDING.lines.forEach((line, i) => {
     const k = Math.max(0, Math.min(1, (end.t - from - i * ENDING.every) * 2.5));
     if (k > 0) { ctx.globalAlpha = k; ctx.fillText(line, W / 2, H / 2 + (i - (ENDING.lines.length - 1) / 2) * 34); }
