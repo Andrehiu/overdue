@@ -1551,19 +1551,6 @@ function damageEnemy(e, dmg, kx, ky, crit, src = 'other', indirect = false) {
   if (!quiet) hitFx(e.x, e.y);
   const kbScale = e.type === 'boss' ? 0.05 : e.type === 'golem' ? 0.3 : 1;
   e.vx += kx * kbScale; e.vy += ky * kbScale;
-  const shown = Number.isInteger(dmg) ? dmg : dmg.toFixed(1);
-  // Damage numbers: crits and boss hits always; routine hits only while the screen is calm.
-  // Rapid hits on one target merge into a single climbing number instead of a smear.
-  const prev = e.dmgText;
-  if (prev && prev.life > prev.max - 0.25 && texts.includes(prev)) {
-    prev.sum += dmg; prev.crit = prev.crit || crit;
-    const tot = Number.isInteger(prev.sum) ? prev.sum : prev.sum.toFixed(1);
-    prev.text = `${tot}`; prev.life = prev.max; prev.x = clamp(e.x, 70, W - 70);
-    if (crit) { prev.color = '#ffd54a'; prev.size = 18 * uiK; }
-  } else if (crit || e.type === 'boss' || texts.length < 8) {
-    floatText(e.x + (Math.random() - 0.5) * 10, e.y - e.r, `${shown}`, crit ? '#ffd54a' : src === 'ink' ? PLAYER.inkRim : src === 'zap' ? PLAYER.static : src === 'pop' ? PLAYER.pop : '#e8e0cc', crit ? 18 : 13, crit ? 0.7 : 0.5);
-    e.dmgText = texts[texts.length - 1]; e.dmgText.sum = dmg; e.dmgText.crit = crit;
-  }
   if (!quiet) sound.play(crit ? 'crit' : 'hit', e.type === 'boss' ? 0.6 : 1);
   // Hit-stop on the boss sells impact, but chained on every hit it slowed late fights to ~0.4x speed.
   // Budget: only crits / big hits, and at most one micro-freeze per 0.3s of game time.
@@ -1598,7 +1585,7 @@ function killEnemy(e, src = 'other') {
   if (mech.calm?.()) { /* no pops, no ink splashes */ }
   else if (stats.popRadius && (!isStatusSource(src) || (src === 'pop' && stats.finale && popGen === 1))) popAt(e.x, e.y, src === 'pop' ? 1 : 0);
   if (!mech.calm?.() && stats.indelible && e.inkT > 0 && e.inkGen === 0 && !isStatusSource(src)) inkSplash(e);
-  if (e.type === 'coin') { game.fines += 1; floatText(e.x, e.y - 12, '+1 🪙', '#ffd54a', 12, 0.7); }
+  if (e.type === 'coin') { game.fines += 1; }
   // From wing 4, elites burst into a ring of pages as they go down: don't stand on them.
   if (e.elite && game.diff && game.diff.deathBurst && game.state === 'playing' && src !== 'duel') { setHazPat('page:elite-burst'); radial(e.x, e.y, game.diff.deathBurst, 120, Math.random() * TAU); }
   if (e.edition && game.state === 'playing' && src !== 'cleanup' && src !== 'duel') editionDeath(e);   // (debug killAll must not spawn copies / stamps)

@@ -26,7 +26,7 @@
 //   hidesTitle()          true = something hangs over ROOM n/n and the noise bar: they are not drawn
 //   litToo()              extra figures ({ type, x, y, paint(ctx, e, env) }) that get the moonlit edge in the dark
 //   drawMarker(ctx)       the very last thing in the room, over damage numbers, under the HUD
-//   drawFloor(ctx)        floor decals · drawTells(ctx) under the enemy pages and the lights · drawAbove(ctx) after the lights · drawHud(ctx)
+//   drawFloor(ctx)        floor decals · drawTells(ctx) after the lights, under the enemy pages · drawAbove(ctx) after the lights · drawHud(ctx)
 export const MECHANICS = {};
 export const addMechanic = (id, hooks) => (MECHANICS[id] = { ...MECHANICS[id], ...hooks });
 
