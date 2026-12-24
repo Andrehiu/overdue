@@ -157,7 +157,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/water-enemies.js` | 171 | Act II water enemies (v1.16.0 part B): Ink Eel and Paper Boat. Pure rules (no DOM), unit-tested in test/water-enemies.test.js. |
 | `src/waves.js` | 79 | Budget-based wave composer. Pure + seeded => every run with the same seed plays the same waves. |
 | `src/western-enemies.js` | 218 | The Western (book 4): four monsters and the boss's three attacks. Pure rules (no DOM), unit-tested in test/western-enemies.test.js. |
-| `src/art/author-props.js` | 80 | One prop for each chapter author (src/boss-names.js), so the four of a book, who share a body, can be told apart by outline. |
+| `src/art/author-props.js` | 97 | One prop for each chapter author (src/boss-names.js), so the four of a book, who share a body, can be told apart by outline. |
 | `src/art/authors.js` | 635 | The seven rogue authors (art for v2.1.0): one binding per book, each with its own attack. Drawing only, no game rules. |
 | `src/art/centrepieces.js` | 219 | The middle of the room, one set per book: painted once into the cached background (render.js buildBackground), so it costs nothing per frame. |
 | `src/art/clockwork.js` | 718 | The Clockwork Archive (book 6) art: The Grandfather, Tick, Card Shark, Qwerty Crab, Cuckoo, the turning gears, theme, cover, spine, chapters. |
@@ -857,7 +857,7 @@ WESTERN_TYPES:14 · WESTERN_DEF:16 · set:23 · tick:25 · progress:26 · unit:2
 
 ## src/art/author-props.js
 
-LV:6 · shape:7 · cord:9 · at:10 · heart:11 · PROPS:13 · BODY:73 · propFor:75 · PROP_BOX:77 · drawProp:79
+LV:6 · shape:7 · cord:9 · at:10 · heart:11 · PROPS:13 · BODY:90 · propFor:92 · PROP_BOX:94 · drawProp:96
 
 ## src/art/authors.js
 

@@ -68,6 +68,23 @@ export const PROPS = {
     at(g, 15, -40, 0.3, (q) => { cord(q, [[0, 4], [0, -22]], RED, 7); shape(q, [[-6, -22], [-7, -48, 4, -62], [9, -40, 7, -22]], '#ffe3d2', [0, -42, 8, 20], 3.8); });
     tEll(g, 0, -43, 19, 6, RED, LV); for (const x of [-9, 0, 9]) stroke(g, [[x - 2, -45], [x + 2, -41]], PAPER, 3);
   }],
+  // ---- The Western: on the hat (the body turns round, so nothing here reads left to right)
+  24: ['a ten-gallon hat with a big star', (g) => {
+    shape(g, [[-28, -36], [-37, -84, -20, -91], [-8, -92, 0, -82], [8, -92, 20, -91], [37, -84, 28, -36], [0, -28, -28, -36]], '#e2894a', [0, -62, 31, 28]); stroke(g, [[-27, -42], [0, -36], [27, -42]], '#7a2f1e', 7);
+    tPoly(g, Array.from({ length: 10 }, (_, i) => { const r = i % 2 ? 7.4 : 17, a = -Math.PI / 2 + i * TAU / 10; return [Math.cos(a) * r, -60 + Math.sin(a) * r]; }), GOLD, LV, 3.8); fillEll(g, 0, -60, 3.6, 3.6, '#b0641e');
+  }],
+  25: ['a hand of cards in the hat band', (g) => {
+    for (const [a, n] of [[-0.62, 0], [0.62, 2], [0, 1]]) at(g, a * 14, -40, a, (q) => { tBox(q, -13, -52, 26, 42, 3, PAPER, LV); if (n === 1) { heart(q, 0, -33, 1.35, '#d81f3c'); } else { tPoly(q, [[0, -42], [7, -31], [0, -20], [-7, -31]], '#d81f3c', LV, 0.1); } });
+    shape(g, [[-23, -42], [0, -36, 23, -42], [23, -32], [0, -26, -23, -32]], '#7a2f1e', [0, -35, 22, 6], 3.4);
+  }],
+  26: ['an engine’s chimney', (g) => {
+    for (const [x, y, r] of [[34, -104, 9], [20, -98, 12], [4, -95, 12]]) tEll(g, x, y, r, r * 0.86, '#f3d3cc', LV);
+    tBox(g, -10, -62, 20, 26, 2, '#7a2f2a', LV); shape(g, [[-11, -58], [-24, -78], [-18, -90], [18, -90], [24, -78], [11, -58]], '#b0413a', [0, -74, 24, 16]); tBox(g, -20, -94, 40, 8, 3, BRASS, LV); stroke(g, [[-20, -77], [20, -77]], GOLD, 3.4); tBox(g, -15, -45, 30, 9, 3, BRASS, LV);
+  }],
+  27: ['a lasso, already turning', (g) => {
+    const rope = (w, c) => { g.strokeStyle = c; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.ellipse(4, -82, 45, 15, -0.12, 0, TAU); g.moveTo(-34, -74); g.quadraticCurveTo(-28, -58, -8, -50); g.stroke(); };
+    rope(10.4, INK); rope(6.2, '#ffcf8a'); g.setLineDash([2.4, 6]); rope(6.2, '#c07a3a'); g.setLineDash([]); tEll(g, -35, -74, 7, 6, '#ffcf8a', LV, 0, 3.6);
+  }],
 };
 /** Whose props hang on which body: the prop number is the chapter's wing. */
 const BODY = { 'author-night': [1, 7], 'author-sunken': [11, 17], 'author-horror': [19, 22], 'author-western': [24, 27], 'author-green': [29, 32], 'author-clock': [34, 37], 'author-draft': [39, 42] };
