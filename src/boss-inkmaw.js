@@ -54,7 +54,7 @@ function init(e) {
   e.ink = newInkmaw(`${game.seed}:${game.wingN}`, { W, H });
   e.last = { x: player.x, y: player.y }; env.playerVel.x = env.playerVel.y = 0;
   e.fig = figure(); e.globs = [];
-  e.glow = 'rgba(130,140,255,1)'; e.bar = '#7278e2';
+  e.glow = 'rgba(175,225,120,1)'; e.bar = '#94c574';
   follow(e);
   if (!tipSeen('inkmaw-tip')) { markTip('inkmaw-tip'); setTimeout(() => { if (game.boss === e && game.state === 'playing') toast('Lower the water to strand him.', 3600, true); }, 2600); }
 }
@@ -64,7 +64,7 @@ function step(e, dt) {
     if (v.type === 'warn') sound.play('spawn');
     else if (v.type === 'hit') sim.hurtPlayer(e.ink.x, e.ink.y, 'boss:inkmaw');
     else if (v.type === 'splash') { sound.play('dash'); shake(0.25); burst(v.x, v.y, 16, ['#9ad8e0', '#fff'], 160, 0.5); }
-    else if (v.type === 'pool') burst(v.x, v.y, 8, ['#ff6f8e', '#2a2a66'], 90, 0.35);
+    else if (v.type === 'pool') burst(v.x, v.y, 8, ['#ff6f8e', '#3a4d2c'], 90, 0.35);
     else if (v.type === 'stuck') { sound.play('explode'); shake(0.4); floatText(v.x, v.y - 60, 'Stranded!', '#e6ff9e', 18, 1.4); }
     else if (v.type === 'dead') sim.killEnemy(e, e.lastHit);
   }

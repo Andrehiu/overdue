@@ -6,6 +6,7 @@
 //   --measure=11,13 (measure only these; campaigns still play --wings in order) --loud=1 (Sunken Stacks: never SHHH!)
 //   --hunt=1 (hold SHHH! until a loud page drops)  --runs=40 --campaigns=8 --wings=1,2,4,7,10 --policy=rare --human=0 --jobs=4
 //   --renos=max (books 3 on: every Renovation, no campaigns)  --style=quiet|loud|lure (The Horror)
+//   --json=<file> (with one --measure: every run's trace)
 //   --seed=100 (the first measured game's seed)
 // The door policy is 'rare' for books 1 and 2 and 'mixed' from book 3 unless --policy is given (as those books were first measured).
 // One chapter per process (--measure=N with a shared --saves file): the browser dies near 350 fresh pages.
@@ -36,9 +37,10 @@ const server = createServer(async (req, res) => {
   try { if (!file.startsWith(ROOT)) throw new Error('out'); res.writeHead(200, { 'Content-Type': TYPES[extname(file)] || 'application/octet-stream' }).end(await readFile(file)); }
   catch { res.writeHead(404).end(); }
 }).listen(0);
-const browser = await chromium.launch();
+let browser = await chromium.launch(), opened = 0;
 /** A fresh game per run: nothing carries over, so a seed always plays the same game. */
 async function fresh() {
+  if (++opened % 250 === 0) { const old = browser; browser = await chromium.launch(); setTimeout(() => old.close(), 200000); }   // one browser dies near 350 pages
   const ctx = await browser.newContext({ viewport: { width: 844, height: 390 } });
   await ctx.addInitScript(sandbox);
   const page = await ctx.newPage();
@@ -55,7 +57,7 @@ const play = async (wing, progress, seed) => {
     window.__reseed((seed * 2654435761) >>> 0);
     window.__overdue.game.time = 0;
     const r = m.playRun(window.__overdue, { wing, policy, progress, human, hunt, loud, style });
-    return { sp: r.sp, quiet: r.quiet, duels: r.duels, outcome: r.outcome, killer: r.record?.killer, room: r.room, errors: r.errors, taken: r.metrics?.taken || {}, bossSecs: r.bossSecs, pageSeen: r.pageSeen, pageFound: r.pageFound, warns: r.warns, wet: r.wet, frames: r.frames, pt: r.time, trace: r.trace, time: window.__overdue.game.time, after: window.__overdue.progress };
+    return { quiet: r.quiet, duels: r.duels, outcome: r.outcome, killer: r.record?.killer, room: r.room, errors: r.errors, taken: r.metrics?.taken || {}, bossSecs: r.bossSecs, pageSeen: r.pageSeen, pageFound: r.pageFound, warns: r.warns, wet: r.wet, frames: r.frames, trace: r.trace, time: window.__overdue.game.time, after: window.__overdue.progress };
   }, { wing, progress, seed, policy: POLICY || (wing > 18 ? 'mixed' : 'rare'), human: HUMAN, hunt: HUNT, loud: LOUD, style: STYLE });
   await page.context().close();
   return out;
@@ -94,7 +96,7 @@ if (!kept && !MAX_RENOS) await pool(Array.from({ length: CAMPAIGNS }, (_, i) => 
     for (let t = 0; t < TRIES; t++) {
       const r = await play(wing, save, 9000 + c * 100 + wing * 7 + t);
       save = shop(normalizeProgress(r.after));
-      if (r.outcome === 'clear') break;
+      if (r.outcome === 'clear') { console.log(`campaign ${c}: wing ${wing} after ${t + 1}`); break; }
     }
   }
 });
@@ -114,6 +116,7 @@ for (const wing of MEASURE) {
   const lost = {}; for (const r of out) for (const [k, v] of Object.entries(r.taken)) lost[k] = (lost[k] || 0) + v;
   const q = out.reduce((a, r) => ({ hits: a.hits + (r.quiet?.hits || 0), time: a.time + (r.quiet?.time || 0) }), { hits: 0, time: 0 });
   const died = {}; for (const r of out) if (r.outcome !== 'clear') died[r.room] = (died[r.room] || 0) + 1;
+  if (arg('json', '')) await writeFile(arg('json', ''), JSON.stringify(out.map((r) => ({ wing, outcome: r.outcome, room: r.room, taken: r.taken, trace: r.trace, time: r.time }))));
   console.log(`wing ${wing}: clear ${n((r) => r.outcome === 'clear')}/${RUNS} · renovation levels ${renos.toFixed(1)} · died in room ${JSON.stringify(died)}`
     + ` · reached boss ${n((r) => r.bossSecs > 0)}${wing === 10 ? ` · editor hits/min ${secs ? (hits * 60 / secs).toFixed(2) : '-'} over ${Math.round(secs)} s, ${out.reduce((a, r) => a + (r.warns || 0), 0)} warnings` : ''}`
     + (out.some((r) => r.frames) ? ` · in water ${(100 * out.reduce((a, r) => a + (r.wet || 0), 0) / Math.max(1, out.reduce((a, r) => a + (r.frames || 0), 0))).toFixed(0)}%` : '')
@@ -122,7 +125,6 @@ for (const wing of MEASURE) {
     + (q.time ? ` · Quiet One hits/min ${(q.hits * 60 / q.time).toFixed(2)}` : '')
     + ` · hearts lost ${Object.entries(lost).sort((a, b) => b[1] - a[1]).slice(0, arg('all', '') ? 99 : 8).map(([k, v]) => `${k} ${v}`).join(', ')}`
     + (arg('rooms', '') ? ` · ${roomReport(out, Number(arg('rooms', '')))}` : '')
-    + (arg('json', '') ? `\nJSON ${JSON.stringify(out.map((r) => ({ o: r.outcome, room: r.room, sp: r.sp, end: r.pt, rooms: r.trace.map((t, i) => { const a = r.trace[i + 1]?.taken || r.taken; return { room: t.room, secs: Math.round((r.trace[i + 1]?.at ?? r.pt) - t.at), lost: Object.entries(a).reduce((s, [k, v]) => s + Math.max(0, v - (t.taken[k] || 0)), 0) }; }) })))}` : '')
     + (PAGES[wing] ? ` · page out ${n((r) => r.pageSeen)}, found ${n((r) => r.pageFound)}` : '') + (errors.length ? ` · errors ${errors.length}: ${errors[0]}` : ''));
 }
 await browser.close(); server.close();

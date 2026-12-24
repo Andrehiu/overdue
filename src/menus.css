@@ -355,6 +355,7 @@ body:has(#upgrade:not([hidden]), #doors:not([hidden])) #toast { top: auto; botto
 /* A tip during a duel: above a boss's bar, off the bell and the hand. */
 #toast.strip.duel, #toast.low.duel { top: auto; bottom: calc(var(--sa-b, 0px) + 44px); max-width: 44%; border-radius: 12px; }
 #bossLine { position: absolute; z-index: 5; left: 50%; bottom: 58px; transform: translateX(-50%); width: max-content; max-width: 60%; padding: .3em 1em .45em; line-height: 1.15; text-align: center; text-wrap: balance; color: var(--brown); background: var(--sheet); border: 3px solid var(--ink-line); border-radius: 14px; box-shadow: 0 3px 0 rgba(0, 0, 0, .35); pointer-events: none; }
+body:not(.in-game) #bossLine { display: none; }   /* never over the Paused buttons; it is back after Resume */
 #bossLine b { display: block; font-size: max(14px, var(--t3)); font-weight: 900; color: var(--teal-ink); } #bossLine span { font-size: max(16px, var(--t2)); font-weight: 800; }
 #freePerks { position: absolute; left: 1em; top: 5em; z-index: 5; pointer-events: none; }   /* top left under the hearts: never blocks play */
 .free-perk { pointer-events: auto; display: grid; grid-template-columns: auto 1fr; column-gap: 8px; align-items: center; text-align: left; max-width: calc(300px * var(--ui-scale)); padding: 6px 12px 9px; font-size: var(--t2); line-height: 1.15; color: var(--brown); background: var(--sheet); border: 3px solid var(--ink-line); border-radius: 14px; animation: deal .35s ease-out both; }

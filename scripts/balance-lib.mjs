@@ -89,20 +89,22 @@ function segDist(px, py, ax, ay, bx, by) {
  * state: { x, y, threats: [{x, y, vx, vy, w}], rings?: [{x, y, r, speed, width, max}], stamps?: [{x, y, r}] (Due Date rings), tethers?: [{ax, ay, bx, by}] (Bound Together lines), puddles?: [{x, y, r}] (Damp), hug?: px, pull?: {list, k}, isSolid(x, y), W, H, prev: {x, y} | null }
  * Returns a unit vector, or {x:0, y:0} to hold position when nothing is close.
  */
+const GOAL_PULL = 0.8;   // how much a special room's goal is worth against danger (an enemy 40 px off costs about 0.5)
 export function chooseMove(s) {
   const near = s.threats.filter((t) => Math.hypot(t.x - s.x, t.y - s.y) < 330);
   const cx = s.W / 2, cy = s.H / 2;
   const tethersNear = (s.tethers || []).some((t) => segDist(s.x, s.y, t.ax, t.ay, t.bx, t.by) < 110);
   const ringsNear = tethersNear || (s.rings || []).some((g) => Math.hypot(g.x - s.x, g.y - s.y) < g.max + 40) || (s.stamps || []).some((m) => Math.hypot(m.x - s.x, m.y - s.y) < m.r + 70);
   if (!near.length && !ringsNear) {
+    if (s.goal) return s.goal;
     // Nobody close: drift back toward the middle so we never sit in a corner.
     const d = Math.hypot(cx - s.x, cy - s.y);
     return d > 90 ? { x: (cx - s.x) / d, y: (cy - s.y) / d } : { x: 0, y: 0 };
   }
   let best = null, bestCost = Infinity;
   if (s.pull && s.pull.list && !s.pull.t) { let bd = 330; for (const t of s.pull.list) { const d = Math.hypot(t.x - s.x, t.y - s.y); if (d < bd) { bd = d; s.pull.t = t; } } }
-  for (let k = 0; k < 16; k++) {
-    const a = (k / 16) * Math.PI * 2, dx = Math.cos(a), dy = Math.sin(a);
+  for (let k = 0; k < (s.goal ? 17 : 16); k++) {   // with a goal, standing still (holding a spot) is a choice too
+    const a = (k / 16) * Math.PI * 2, dx = k === 16 ? 0 : Math.cos(a), dy = k === 16 ? 0 : Math.sin(a);
     let cost = 0, blocked = false;
     for (const L of [14, 28, 48]) if (s.isSolid(s.x + dx * L, s.y + dy * L)) { blocked = true; break; }
     if (blocked) cost += 40;
@@ -129,9 +131,8 @@ export function chooseMove(s) {
     const ex = Math.min(qx, s.W - qx), ey = Math.min(qy, s.H - qy);
     const px = ex < 70 ? (70 - ex) / 70 : 0, py = ey < 70 ? (70 - ey) / 70 : 0;
     cost += 3 * (px + py) + 6 * px * py;
-    // A place we are trying to get to (2.1 special rooms): s.goal = { x, y (unit direction), k (how much it is worth) }.
-    if (s.goal) cost -= s.goal.k * (dx * s.goal.x + dy * s.goal.y);
     if (s.prev) cost -= 0.25 * (dx * s.prev.x + dy * s.prev.y);   // small bias against jitter
+    if (s.goal) cost -= GOAL_PULL * (dx * s.goal.x + dy * s.goal.y);
     if (cost < bestCost) { bestCost = cost; best = { x: dx, y: dy }; }
   }
   return best;

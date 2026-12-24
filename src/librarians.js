@@ -3,6 +3,7 @@
 // every frame (act on its events), tryHurl() before a throw, and the rescue functions for the trapped librarian.
 // The art (src/art/librarians.js, librarians-2.js) draws from artState(); its reach numbers must stay equal to the ones here.
 // The Deputy's duel is src/small-duel.js; the functions near the end of this file are all main.js needs of it.
+import { specialRoom } from './story.js';
 import { Rng, TAU, angleDiff, hashString } from './util.js';
 import { baseStats } from './upgrades.js';
 import { bookById, chapterOf } from './books.js';
@@ -375,7 +376,10 @@ export function planRescue(runSeed, wing, kinds, rescued = []) {
   if (!who) return null;
   const rooms = kinds.map((kind, i) => ({ kind, room: i + 1 })).filter((r) => r.kind !== 'boss' && r.room >= RESCUE.firstRoom);
   if (!rooms.length) return null;
-  return { id: who.id, room: new Rng(hashString(`rescue:${runSeed}:${wing}`)).pick(rooms).room };
+  const rng = new Rng(hashString(`rescue:${runSeed}:${wing}`)), room = rng.pick(rooms).room, special = specialRoom(wing);
+  if (room !== special) return { id: who.id, room };
+  const rest = rooms.filter((r) => r.room !== special);   // never two goals at once: only a pick of the special room is drawn again
+  return rest.length ? { id: who.id, room: rng.pick(rest).room } : null;
 }
 
 /**

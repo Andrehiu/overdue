@@ -5,6 +5,7 @@
 // plus screenshots, prints a summary, and exits non-zero if anything fails.
 //
 // Each check exists because something real slipped through once (see TESTING.md).
+import { WINGS } from '../../src/story.js';
 import { chromium, devices } from 'playwright';
 import { createServer } from 'node:http';
 import { execSync } from 'node:child_process';
@@ -860,7 +861,7 @@ async function menusFlow(name, opts) {
     {
       const hidden = await page.evaluate(() => { __overdue.setProgress({ fines: 1000, unlocked: 1, best: { 1: 3 }, cleared: [] }); return { row: document.getElementById('bagRow').hidden || document.querySelector('#shop .bag-btn').hidden }; });
       record(area, 'v1.18.0: bag hidden before wing 1 is cleared', hidden.row);
-      await page.evaluate(() => { __overdue.setProgress({ fines: 1000, lifetime: 1000, unlocked: 2, best: { 1: 7 }, cleared: [1], kits: { cart: true, badge: true, coat: true }, straps: 1, bag: ['cart'] }); localStorage.setItem('overdue.tips.v1', JSON.stringify({ seen: ['a2hs-off', 'whatsnew-1.32.0'] })); });
+      await page.evaluate(() => { __overdue.setProgress({ fines: 1000, lifetime: 1000, unlocked: 2, best: { 1: 7 }, cleared: [1], kits: { cart: true, badge: true, coat: true }, straps: 1, bag: ['cart'] }); localStorage.setItem('overdue.tips.v1', JSON.stringify({ seen: ['a2hs-off', 'whatsnew-2.0.0'] })); });
       await page.reload(); await page.waitForTimeout(2200);
       const card = await page.evaluate(() => { const c = document.getElementById('bagUnlock'); const r = c.querySelector('.nudge-card').getBoundingClientRect(); return { shown: !c.hidden, text: c.textContent, inside: r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth }; });
       record(area, 'v1.18.0: one-time "Book Bag unlocked" card shows, fits the screen', card.shown && /pack one kit/i.test(card.text) && card.inside, card.text.slice(0, 50));
@@ -995,7 +996,8 @@ async function menusFlow(name, opts) {
 // ---------------------------------------------------------------- v1.35.0: the 2.0 notice (built, on only with ?debug=1) and the end screen heading
 async function noticeFlow() {
   const record = recorder();
-  for (const [name, dev] of [['iphone', devices['iPhone 13 landscape']], ['se', devices['iPhone SE landscape']], ['ipad', devices['iPad Pro 11 landscape']]]) {
+  for (const [name, dev] of [['iphone', devices['iPhone 13 landscape']], ['se', devices['iPhone SE landscape']], ['ipad', devices['iPad Pro 11 landscape']],
+    ...[['667x331', 667, 331], ['844x340', 844, 340], ['portrait', 390, 844]].map(([n, width, height]) => [n, { ...devices['iPhone 13 landscape'], viewport: { width, height }, screen: { width, height } }])]) {
     const area = `notice/${name}`;
     const ctx = await browser.newContext({ ...dev, notice2: true });
     await ctx.addInitScript(() => { try { if (localStorage.getItem('overdue.tips.v1') === null) localStorage.setItem('overdue.tips.v1', '{"seen":["a2hs-off","bag-unlock"]}'); } catch {} });
@@ -1008,6 +1010,17 @@ async function noticeFlow() {
       await page.waitForSelector('#notice2 .art-hit');
       const b = await page.$eval('#notice2 .art-hit', (e) => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && r.height >= 40; });
       record(area, 'a returning player sees it, button on screen', b);
+      const fit = await page.evaluate(() => {   // draw it once more and write down every word: size and place in CSS px
+        const P = CanvasRenderingContext2D.prototype, old = P.fillText, out = [], host = document.getElementById('notice2'), btn = host.querySelector('.art-hit');
+        P.fillText = function (t, x, y, ...a) { const m = this.getTransform(), px = parseFloat(this.font.match(/([\d.]+)px/)[1]); out.push({ t, px, x, y, right: this.textAlign === 'left' ? x + this.measureText(t).width : 0, bold: this.font.includes('800'), k: m.a }); return old.call(this, t, x, y, ...a); };
+        try { __overdue.redrawNotice(); } finally { P.fillText = old; }
+        const top = parseFloat(btn.style.top), right = parseFloat(btn.style.left) + parseFloat(btn.style.width), body = out.slice(out.findIndex((o) => o.t === 'Seven books'), -1), bad = [];
+        body.forEach((o, i) => { if (o.right > right + 1) bad.push(`${o.t}: too wide`); if (i && o.y - body[i - 1].y < o.px * 1.1) bad.push(`${o.t}: on the line above`); });
+        for (const o of out) if (o.px < 11) bad.push(`${o.t}: ${o.px.toFixed(1)} px`);
+        if (body.at(-1).y + 4 > top) bad.push('the last line touches the button');
+        return { heads: body.filter((o) => o.bold).map((o) => o.t), bad, least: Math.min(...out.map((o) => o.px)) };
+      });
+      record(area, 'its four lines fit above the button, nothing under 11 px', fit.heads.length === 4 && !fit.bad.length, JSON.stringify(fit));
       await shot(page, `notice-${name}`);
       // A gamepad's A must press the notice's button, not a title button under it
       await page.evaluate(() => { window.__padA = false; navigator.getGamepads = () => [{ axes: [0, 0, 0, 0], buttons: [{ pressed: window.__padA }] }]; });
@@ -1203,7 +1216,7 @@ async function portraitRotatedFlow(label, device, port) {
     record(area, 'portrait: title logo inside the stage', t.logo);
     // v1.18.0 Book Bag in the rotated-portrait mode: real touch taps buy a kit and pack a slot, everything inside the stage
     {
-      await page.evaluate(() => { __overdue.setProgress({ fines: 1000, lifetime: 1000, unlocked: 2, best: { 1: 7 }, cleared: [1], kits: { cart: true, badge: true }, straps: 1, bag: ['cart'] }); localStorage.setItem('overdue.tips.v1', JSON.stringify({ seen: ['a2hs-off', 'bag-unlock', 'whatsnew-1.32.0'] })); });
+      await page.evaluate(() => { __overdue.setProgress({ fines: 1000, lifetime: 1000, unlocked: 2, best: { 1: 7 }, cleared: [1], kits: { cart: true, badge: true }, straps: 1, bag: ['cart'] }); localStorage.setItem('overdue.tips.v1', JSON.stringify({ seen: ['a2hs-off', 'bag-unlock', 'whatsnew-2.0.0'] })); });
       await page.reload(); await page.waitForTimeout(900);
       const inStage = (sel) => page.evaluate((sel) => { const st = document.getElementById('stage').getBoundingClientRect(); return [...document.querySelectorAll(sel)].filter((e) => e.offsetParent).every((e) => { const r = e.getBoundingClientRect(); return r.left >= st.left - 1 && r.right <= st.right + 1 && r.top >= st.top - 1 && r.bottom <= st.bottom + 1; }); }, sel);
       await tap('#title [data-act=shop]'); await page.waitForTimeout(350);
@@ -2060,6 +2073,75 @@ async function statusFlow() {
 }
 
 // ---------------------------------------------------------------- v1.15.1: look & feel (enemy size, orbit books, Margin angles, boss phase change)
+/** 2.0.0: the 14 special rooms on every kind of screen: nothing to do lies under a button, the fines or the screen's edge, and a trapped librarian stands clear of it all. */
+async function specialsFlow(name, viewport) {
+  const record = recorder(), area = `specials/${name}`, ctx = await browser.newContext({ ...devices['iPhone 13 landscape'], viewport, screen: viewport }), page = await ctx.newPage(), errs = [];
+  page.on('pageerror', (e) => errs.push(e.message));
+  try {
+    await page.goto(URL0); await page.waitForFunction(() => window.__overdue);
+    const out = await page.evaluate(() => {
+      const O = __overdue, under = [], onTop = []; let goals = 0, trapped = 0;
+      O.unlockAll(); O.drive(true);
+      for (const id of ['closing', 'bail', 'candles', 'train', 'heart', 'clock', 'sentence']) for (const tier of [1, 2]) {
+        for (let i = 0; i < 12; i++) {   // a run that has a trapped librarian (not every book does) keeps them in another room
+          O.startSpecial(id, tier);
+          const p = O.lib.plan(); if (!p) break;
+          trapped++; if (p.room === O.game.wave) onTop.push(`${id} ${tier}`);
+        }
+        const cv = document.getElementById('game').getBoundingClientRect(), rot = document.body.classList.contains('rot'), k = (rot ? cv.height : cv.width) / O.W;
+        const boxes = ['#btnDash', '#btnShhh', '#btnPause'].map((q) => { const r = document.querySelector(q).getBoundingClientRect(); return rot ? [q, (r.top - cv.top) / k, (cv.right - r.right) / k, (r.bottom - cv.top) / k, (cv.right - r.left) / k] : [q, (r.left - cv.left) / k, (r.top - cv.top) / k, (r.right - cv.left) / k, (r.bottom - cv.top) / k]; });
+        boxes.push(['the fines', 0, 0, 0.1 * O.W, 0.2 * O.H]);
+        for (const p of O.special.spots) {
+          if (!['book', 'valve', 'candle', 'bud', 'letter', 'brake'].includes(p.kind)) continue;
+          goals++;
+          const w = p.w ? p.w / 2 : p.r, h = p.h ? p.h / 2 : p.r;
+          for (const [q, l, t, r, b] of boxes) if (p.x + w > l && p.x - w < r && p.y + h > t && p.y - h < b) under.push(`${id} ${tier} ${p.kind} under ${q}`);
+          if (p.x - w < 15 || p.x + w > O.W - 15 || p.y + h > O.H - 15) under.push(`${id} ${tier} ${p.kind} at the edge`);
+        }
+      }
+      return { goals, trapped, under, onTop };
+    });
+    record(area, 'the 14 special rooms: nothing to do lies under a button, the fines or at the edge', out.goals >= 40 && !out.under.length, `${out.goals} goals; ${out.under.join('; ')}`);
+    record(area, 'no trapped librarian in a special room: one goal at a time', out.trapped >= 12 && !out.onTop.length, `${out.trapped} runs with one; ${out.onTop.join('; ')}`);
+    // the doors in front of a special room name it and keep their own reward, and the words fit the card; in front of any other room they are as before
+    const doors = await page.evaluate(() => {
+      const O = __overdue, out = [], sets = [['rare', 'mystery'], ['rest', 'stacks']];
+      for (const id of ['closing', 'bail', 'candles', 'train', 'heart', 'clock', 'sentence']) { O.startSpecial(id, 1); const title = O.game.titleBanner, n = O.game.wave; for (const set of sets) for (const at of [n - 1, n]) {
+        O.game.wave = at; O.showDoors(set);
+        for (const b of document.querySelectorAll('#doorCards .door')) { const line = b.querySelector('.line').textContent, named = line.toUpperCase().startsWith(title); if (named !== (at === n - 1) || (at === n - 1 && /normal room|same room/i.test(line)) || b.scrollHeight > b.clientHeight + 1 || b.scrollWidth > b.clientWidth + 1) out.push(`${id} ${at} "${line}"`); }
+        const s = document.querySelector('#doorCards').getBoundingClientRect(); if (s.top < 0 || s.left < 0 || s.right > innerWidth + 1 || s.bottom > innerHeight + 1) out.push(`${id}: off the screen`);
+      } }
+      return out;
+    });
+    record(area, 'a door to a special room names it, keeps its reward and fits', !doors.length, doors.slice(0, 4).join('; '));
+    await page.evaluate(() => { const O = __overdue; O.startSpecial('candles', 1); O.stepN(2); O.render(); });
+    const hushed = await page.evaluate(() => { const O = __overdue, q = () => document.querySelector('#btnDash').classList.contains('hushed'), a = q(); O.startSpecial('clock', 1); O.stepN(2); O.render(); return [a, q()]; });
+    record(area, '"Don\'t wake it" dims DASH, the other rooms do not', hushed[0] && !hushed[1], hushed.join(', '));
+    // "Don't wake it": you hold your throws there, so whatever fights by itself waits too, and starts again the moment the room fails (woke may be 1: a monster can knock you onto a creaking board)
+    const calm = await page.evaluate(() => {
+      const O = __overdue, out = {};
+      for (const [name, perks] of [['cat', { librarycat: 3 }], ['audiobook', { audiobook: 3 }], ['everything', { librarycat: 3, audiobook: 3, popup: 3, leakypen: 3, static: 3 }]]) {
+        O.startSpecial('candles', 1); O.god(); O.setBotInput({ x: 0, y: 0 });
+        for (const [id, n] of Object.entries(perks)) for (let i = 0; i < n; i++) O.grant(id);
+        const put = () => { for (let i = 0; i < 6; i++) O.makeEnemy('bunny', O.player.x + 70 * Math.cos(i), O.player.y + 70 * Math.sin(i)); };
+        put(); const k0 = O.game.kills; O.stepN(600); const during = O.game.kills - k0, woke = O.special.s.woke;
+        O.special.s.t = 999; for (let i = 0; i < 60 && O.special.over !== 'fail'; i++) O.stepN(1);   // a hit's freeze (0.06 s) holds the room still for a few steps
+        const failed = O.special.over === 'fail'; put(); O.stepN(480);
+        out[name] = { during, woke, failed, after: O.game.kills - k0 };
+      }
+      return out;
+    });
+    record(area, "Don't wake it: companions wait while the room runs, and fight again once it fails", Object.values(calm).every((c) => !c.during && c.failed && c.after > 0), JSON.stringify(calm));
+    await page.evaluate(() => { __overdue.drive(false); __overdue.startAuthor('author-night', 2); }); await page.waitForFunction(() => !document.getElementById('bossLine').hidden);
+    const seen = () => page.evaluate(() => document.getElementById('bossLine').offsetHeight > 0), before = await seen();
+    await page.evaluate(() => document.getElementById('btnPause').click()); const paused = await seen();
+    await page.evaluate(() => document.querySelector('#pause [data-act=resume]').click()); const after = await seen();
+    record(area, "a boss's words never lie over the Paused buttons, and are back after Resume", before && !paused && after, JSON.stringify({ before, paused, after }));
+    record(area, 'no page errors', !errs.length, errs.join('; ').slice(0, 200));
+  } catch (e) { record(area, 'specials flow completed', false, e.message.split('\n')[0]); }
+  await ctx.close();
+  return record.list;
+}
 async function buttonsFlow() {   // 2.0.0: buttons and cards during a shift (pause tap area, two-tap quit, banish spacing, hearts on choice screens)
   const record = recorder(), url = URL0.replace('?debug=1', '') + '?debug=1', dir = join(OUT, 'buttons');
   await mkdir(dir, { recursive: true });
@@ -2126,6 +2208,37 @@ async function buttonsFlow() {   // 2.0.0: buttons and cards during a shift (pau
   }
   return record.list;
 }
+// Every boss, with the player standing where he lands: no heart is lost until the player has once stood clear of him, and his body hurts again after that.
+async function arrivalsFlow() {
+  const rc = recorder(), area = 'arrivals', ctx = await browser.newContext({ ...devices['iPhone 13 landscape'], viewport: { width: 667, height: 331 }, deviceScaleFactor: 1 }), page = await ctx.newPage();
+  await page.goto(URL0); await page.waitForFunction(() => window.__overdue);
+  const rows = await page.evaluate((wings) => {
+    const o = window.__overdue, g = o.game, out = []; o.freeze(true); o.drive(true); o.unlockAll();
+    const go = (mode, w, spot) => {
+      o.startRun(mode, w, { noGuide: true });
+      if (mode === 'story') { for (let n = 3; n <= 14; n++) { o.startWave(n); if (g.diff?.kind === 'boss') break; } } else o.startWave(5);
+      const p = o.player; let at = null, r = null, lost = '';
+      for (let i = 0; i < 2000; i++) {
+        for (let j = o.enemies.length - 1; j >= 0; j--) if (o.enemies[j] !== g.boss) o.enemies.splice(j, 1);
+        if (!g.boss) { p.inv = spot ? 0 : 1; if (spot) { p.x = spot.x; p.y = spot.y; p.vx = p.vy = 0; } }
+        const b = g.boss; if (spot && b) { p.x = b.x; p.y = b.y; p.inv = 0; }
+        const hp = p.hp; o.stepN(1); if (g.boss && at === null) { at = g.time; r = { kind: g.boss.bossKind, x: g.boss.x, y: g.boss.y }; if (!spot) return r; }
+        if (p.hp < hp && at !== null && g.time - at < 0.8) lost ||= `${(g.time - at).toFixed(2)} s ${g.lastHit}`; p.hp = 5;
+        if (at !== null && g.time - at > 0.8) break;
+      }
+      const e = g.boss, reach = (e.cr ?? e.r) + p.r; let again = null;   // he hurts by touch: step away, then back
+      if (reach > 20 && !e.under) { p.x = e.x; p.y = e.y + 250; o.stepN(1); again = false; for (let i = 0; i < 120 && !again; i++) { p.x = e.x; p.y = e.y; p.inv = 0; p.hp = 5; o.stepN(1); again = p.hp < 5; } }
+      return { ...r, lost, again };
+    };
+    const one = (mode, w) => { const s = go(mode, w, null); out.push(s ? { at: `${mode} ${w}`, ...go(mode, w, s) } : { at: `${mode} ${w}`, lost: 'no boss' }); };
+    for (let w = 1; w <= wings; w++) one('story', w); one('endless', 0); return out;
+  }, WINGS.length);
+  const bad = rows.filter((r) => r.lost), soft = rows.filter((r) => r.again === false);
+  rc(area, 'no boss hurts by landing on you', rows.length === WINGS.length + 1 && !bad.length, bad.length ? JSON.stringify(bad.slice(0, 5)) : `${rows.length} landings, ${new Set(rows.map((r) => r.kind)).size} kinds of boss`);
+  rc(area, 'his touch hurts again once you have stood clear', !soft.length, soft.map((r) => `${r.at} ${r.kind}`).join(', '));
+  await ctx.close(); return rc.list;
+}
+
 async function readabilityFlow() {   // v1.24.0: value hierarchy (enemies and the player read against the floor); crops + squint copies land in qa-report/readability/
   const record = recorder();
   const dev = devices['iPhone 13 landscape'], url = URL0.replace('?debug=1', '');
@@ -2433,7 +2546,7 @@ async function noiseFlow(name, opts) {
   const snap = (n) => page.screenshot({ path: join(dir, `${name}-${n}.png`) });
   try {
     await page.goto(URL0); await page.evaluate(RETURNING_SAVE_JS);
-    await page.evaluate(() => localStorage.setItem('overdue.tips.v1', JSON.stringify({ seen: ['a2hs-off', 'whatsnew-1.32.0', 'noise-tip', 'survive-room'] })));
+    await page.evaluate(() => localStorage.setItem('overdue.tips.v1', JSON.stringify({ seen: ['a2hs-off', 'whatsnew-2.0.0', 'noise-tip', 'survive-room'] })));
     await page.reload(); await page.waitForFunction(() => window.__overdue);
     const room = (wing, n, noise, pot) => page.evaluate(([wing, n, noise, pot]) => {
       const O = __overdue; O.freeze(false); O.unlockAll(); O.startRun('story', wing); O.startWave(n); O.god(); O.drive(true);
@@ -2521,7 +2634,7 @@ async function perfMeterFlow() {   // v1.28.2: ?perf=1 overlay + stress slider f
   // No params: nothing extra exists and the canvas ratio is the old rule (min(2, devicePixelRatio))
   const ctx = await browser.newContext(devices['iPhone 13 landscape']);
   const page = await ctx.newPage();
-  await page.goto(`${base}?debug=1`); await page.waitForFunction(() => window.__overdue);
+  await page.goto(URL0); await page.waitForFunction(() => window.__overdue);
   const d = await page.evaluate(() => ({ box: !!document.getElementById('perfBox'), dpr: __overdue.ui().dpr, want: Math.min(2, window.devicePixelRatio || 1), n: __overdue.stress.n }));
   record('perfmeter', 'no params: no overlay element, canvas ratio = min(2, devicePixelRatio), stress off', !d.box && d.dpr === d.want && d.n === 0, JSON.stringify(d));
   await ctx.close();
@@ -2571,7 +2684,7 @@ async function deeperPerksFlow(name, opts) {
   const { UPGRADES, byId } = await import(pathToFileURL(join(ROOT, 'src/upgrades.js')).href);
   const { eliteRoom } = await import(pathToFileURL(join(ROOT, 'src/story.js')).href);
   const ctx = await browser.newContext(opts);
-  await ctx.addInitScript(`(${RETURNING_SAVE})(); try { localStorage.setItem('overdue.tips.v1', '{"seen":["a2hs-off","perk-stack","special-unlocked","combo-pair","masterwork-near","whatsnew-1.32.0"]}'); localStorage.setItem('overdue.codex.v1', JSON.stringify({ seen: ['hardcover', 'interlibrary', 'dewey'], found: ['m_tome', 'cyoa'] })); } catch {}`);
+  await ctx.addInitScript(`(${RETURNING_SAVE})(); try { localStorage.setItem('overdue.tips.v1', '{"seen":["a2hs-off","perk-stack","special-unlocked","combo-pair","masterwork-near","whatsnew-2.0.0"]}'); localStorage.setItem('overdue.codex.v1', JSON.stringify({ seen: ['hardcover', 'interlibrary', 'dewey'], found: ['m_tome', 'cyoa'] })); } catch {}`);
   const page = await ctx.newPage(); const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   try {
@@ -2877,7 +2990,7 @@ async function newPerksFlow(name, opts) {
       await page.goto(URL0); await page.waitForFunction(() => window.__overdue);
       record(area, "a returning save gets no What's-new card", await page.evaluate(() => !document.getElementById('whatsNew')));
       // NEW badges on the first offer; this player has not been stamped as fresh, so the badges are still pending
-      await page.evaluate(() => { localStorage.setItem('overdue.tips.v1', '{"seen":["a2hs-off","whatsnew-1.32.0","perk-stack"]}'); }); await page.reload(); await page.waitForTimeout(700);
+      await page.evaluate(() => { localStorage.setItem('overdue.tips.v1', '{"seen":["a2hs-off","whatsnew-2.0.0","perk-stack"]}'); }); await page.reload(); await page.waitForTimeout(700);
       await page.evaluate(() => { __overdue.startRun('endless'); __overdue.game.banished.add('leakypen'); __overdue.game.banished.add('librarycat'); __overdue.showUpgrades(); __overdue.showCards(['leakypen', 'footnotes', 'librarycat']); }); await page.waitForTimeout(900);
       const cls = () => page.evaluate(() => [...document.querySelectorAll('#cards .card')].map((c) => c.classList.contains('new')));
       const first = await cls(); await shot(page, `${name}-perk-new-badge`);
@@ -2891,13 +3004,13 @@ async function newPerksFlow(name, opts) {
     // fresh install: nothing shown, everything stamped
     { const { ctx, page, errors } = await mk(false);
       await page.goto(URL0); await page.waitForTimeout(1100);
-      record(area, 'a fresh install is stamped as having seen the new perks', await page.evaluate(() => __overdue.tipsSeen().includes('whatsnew-1.32.0') && __overdue.tipsSeen().includes('badge-leakypen')));
+      record(area, 'a fresh install is stamped as having seen the new perks', await page.evaluate(() => __overdue.tipsSeen().includes('whatsnew-2.0.0') && __overdue.tipsSeen().includes('badge-leakypen')));
       await page.evaluate(() => { __overdue.startRun('endless'); __overdue.showCards(['leakypen', 'footnotes', 'librarycat']); }); await page.waitForTimeout(500);
       record(area, 'a brand-new player sees no NEW badge on new perks', await page.evaluate(() => document.querySelectorAll('#cards .card').length === 3 && !document.querySelector('#cards .card.new')));
       await ctx.close(); }
     // the cat and Margin Notes books in a room
     { const { ctx, page, errors } = await mk(true);
-      await page.goto(URL0); await page.evaluate(() => localStorage.setItem('overdue.tips.v1', '{"seen":["a2hs-off","whatsnew-1.32.0"]}')); await page.reload(); await page.waitForTimeout(900);
+      await page.goto(URL0); await page.evaluate(() => localStorage.setItem('overdue.tips.v1', '{"seen":["a2hs-off","whatsnew-2.0.0"]}')); await page.reload(); await page.waitForTimeout(900);
       await page.evaluate(() => { const O = __overdue; O.startRun('endless'); O.god(); O.grant('librarycat'); for (let i = 0; i < 2; i++) O.grant('trilogy'); O.grant('dewey');
         { const tb = O.makeEnemy('bunny', O.W / 2 + 260, 60); tb.hp = tb.maxHp = 1e9; tb.stun = 1e9; } });   // one unkillable bunny keeps the room alive (the real ones can die before the cat's first pounce, ending the wave and stopping the sim)
       // Deterministic: hand-step the sim (real loop paused) until 4+ Margin books are airborne AND the cat has hit something, and take the
@@ -2954,7 +3067,7 @@ async function basicsFlow() {
     const ctx = await steadyContext({ ...phone, permissions: ['clipboard-read', 'clipboard-write'] });
     const page = await ctx.newPage(); const errs = [];
     page.on('pageerror', (e) => errs.push(e.message));
-    await page.goto(`${base}?debug=1`); await page.waitForTimeout(400);
+    await page.goto(URL0); await page.waitForTimeout(400);
     await page.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 15000 }).catch(() => {});
     const reg = await page.evaluate(async () => { const r = await navigator.serviceWorker.getRegistration(); return { scope: r?.scope || '', cached: (await caches.keys()).join(',') }; });
     record(area, 'worker registers under /overdue/ and caches the game', reg.scope === base && /^overdue-/.test(reg.cached), JSON.stringify(reg));
@@ -3135,9 +3248,11 @@ async function basicsFlow() {
   if (want('menus') || want('gamepad')) tasks.push(() => gamepadFlow());
   if (want('lookfeel')) tasks.push(() => lookFeelFlow());
   if (want('readability')) tasks.push(() => readabilityFlow());
+  if (want('arrivals')) tasks.push(() => arrivalsFlow());
   if (want('atmosphere')) tasks.push(() => atmosphereFlow());
   if (want('dressing')) tasks.push(() => dressingFlow());
   if (want('buttons')) tasks.push(() => buttonsFlow());
+  if (want('specials')) for (const [n, w, h] of [['844x390', 844, 390], ['667x331', 667, 331], ['ipad', 1180, 820], ['portrait', 390, 844]]) tasks.push(() => specialsFlow(n, { width: w, height: h }));
   if (want('looks')) tasks.push(() => looksFlow());
   if (want('looks') || want('bossclear')) tasks.push(() => bossClearFlow());
   if (want('looks')) for (const [n, d] of [['phone-844x390', { ...devices['iPhone 13 landscape'], viewport: { width: 844, height: 390 }, screen: { width: 844, height: 390 } }], ['iphone-se', { ...devices['iPhone 13 landscape'], viewport: { width: 667, height: 331 }, screen: { width: 667, height: 375 } }]]) tasks.push(() => momentsFlow(n, d));

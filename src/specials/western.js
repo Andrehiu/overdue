@@ -38,6 +38,7 @@ export default {
     else if (xOf(s, i) <= EDGE) { s.over = true; ev.push({ type: 'fail' }); }
     return ev;
   },
+  keep: (s) => [{ shape: 'rect', x: s.f.W / 2, y: s.lane, w: s.f.W, h: 110 }],   // the whole track, and where you stand beside it
   draw: drawTrain,
   goal(s) {
     const i = first(s), to = i < 0 ? s.f.spawn : stand(s, i);

@@ -1,5 +1,5 @@
 // The Horror's special room, "Don't wake it": cross the dark room by three candles. No throwing; every loud thing wakes something. Pure.
-import { drawCandles } from '../art/specials-horror.js';
+import { bed, drawCandles } from '../art/specials-horror.js';
 import { dist, pickSpot, route } from './place.js';
 
 // wakes: this many and it is over. boards: creaking floorboards.
@@ -12,7 +12,7 @@ const onBoard = (s, p, pad = 0) => s.boards.find((b) => Math.abs(b.x - p.x) < BO
 const target = (s) => s.candles.find((v) => v.k < 1) || s.at;
 
 export default {
-  id: 'candles', book: 'horror', title: "Don't wake it", line: 'Creep to three candles. Every loud thing wakes something.', won: 'STILL ASLEEP!',
+  id: 'candles', book: 'horror', title: "Don't wake it", line: 'Creep to three candles. No dashing!', won: 'STILL ASLEEP!',
   quiet: true, throws: false,   // the glue holds the room's monsters back until the room fails, and the player's throws
   create(rng, f, tier = 1) {
     const T = TIERS[tier], candles = [], boards = [];
@@ -40,6 +40,7 @@ export default {
     return ev;
   },
   playerSpeed: () => TIPTOE,
+  keep: (s) => [...s.boards.map((b) => ({ shape: 'rect', x: b.x, y: b.y, w: BOARD * 2, h: BOARD })), ...s.candles.map((v) => ({ shape: 'circle', x: v.x, y: v.y, r: 20 })), { shape: 'rect', x: bed(s), y: s.f.H - 56, w: 440, h: 112 }],   // and the sleeper
   draw: drawCandles,
   goal(s) { const to = target(s); return { n: s.candles.filter((v) => v.k >= 1).length, of: 3, left: Math.max(0, s.limit - s.t), x: to.x, y: to.y }; },
   spots(s) {

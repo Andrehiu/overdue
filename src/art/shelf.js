@@ -47,7 +47,8 @@ export const CHAPTERS = Object.fromEntries(LIST.filter((b) => isBuilt(b)).map((b
 }));
 export const NOTICE = {
   title: 'Overdue 2.0', sub: 'The library has grown.', button: 'See the books',
-  lines: [['Seven books', 'Story mode is now a shelf of books, five chapters each.'], ['Noise', 'Louder rooms pay more, and wake more.'], ['Librarians', 'Find them in the books, then play as them.']],
+  lines: [['Seven books', 'Story mode is now a shelf of books, five chapters each.'], ['Noise', 'Louder pays more, wakes more.'], ['Librarians', 'Find them, then play as them.'],
+    ['Special rooms', 'Each book has its own challenge. Win it for a better perk.']],
 };
 
 // ================================================================ cache and small helpers
@@ -601,15 +602,17 @@ export function layoutNotice(W, H, safe) {
   const L = { W, H, u: Math.min(w / 750, h / 354), board: { x: (s.l + W - s.r) / 2 - w / 2, y: s.t + (H - s.t - s.b - h) / 2 + m * 0.2, w, h } }, b = L.board, e = 9 * L.u;
   L.left = { x: b.x + e, y: b.y + e, w: w / 2 - e, h: h - e * 2 }; L.right = { x: b.x + w / 2, y: b.y + e, w: w / 2 - e, h: h - e * 2 };
   const bh = Math.max(48, 54 * L.u), p = 20 * L.u; L.shelf = { x: L.right.x + p, y: L.right.y + L.right.h - p * 0.7 - bh, w: L.right.w - p * 2, h: bh };
-  const top = L.right.y + p * 0.7, lh = (L.shelf.y - top - 8 * L.u) / 3; L.lines = [0, 1, 2].map((i) => ({ x: L.shelf.x, y: top + i * lh, w: L.shelf.w, h: lh })); return L;
+  const top = L.right.y + p * 0.7, lh = (L.shelf.y - top - 8 * L.u) / NOTICE.lines.length; L.lines = NOTICE.lines.map((_, i) => ({ x: L.shelf.x, y: top + i * lh, w: L.shelf.w, h: lh })); return L;
 }
 export const noticeHits = (L, copy = NOTICE) => [{ id: 'shelf', label: copy.button, ...L.shelf }];
 const noticeIcon = [
   (g) => { [[-15, -0.28, '#2f6fc0', 'nightshift'], [0, 0, '#1f9a8c', 'sunken'], [15, 0.28, '#6a4fb0', 'horror']].forEach(([x, r, c, e]) => { g.save(); g.translate(x, Math.abs(r) * 14); g.rotate(r); bx(g, -9, -23, 18, 44, 3, c); g.fillStyle = GOLD; g.fillRect(-7.5, 10, 15, 3); drawEmblem(g, e, 0, -8, 15); g.restore(); }); },
   (g) => { for (const s of [1, 2, 3]) for (const [c, w] of [[INK, 7], [s === 3 ? '#ff6b4a' : s === 2 ? '#ffb347' : GOLD, 3.6]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(-13, 2, 9 + s * 8.6, -0.72, 0.72); g.stroke(); } g.save(); g.translate(-14, 2); g.rotate(-0.3); book(g, 0, 0, 25, 31, '#3f7fd6'); g.restore(); for (const [x, y] of [[-30, -18], [-14, -26]]) stroke(g, [[x + 3, y + 4], [x, y]], INK, 3); },
   (g) => { for (const [x, y, s, cap, skin, hair] of [[-17, 3, 0.86, '#8f7bff', '#8d5a3b', '#2a1a14'], [17, 3, 0.86, '#7bd88f', '#f3d3ae', '#b5743a'], [0, 0, 1.06, '#46d1be', '#f1c27d', '#3a2418']]) { g.save(); g.translate(x, y); g.scale(s, s); tEll(g, 0, 20, 14, 10, cap, undefined, 0, 3.4); tEll(g, 0, 1, 12.5, 12.5, hair, undefined, 0, 3.4); fillEll(g, 0, 3.6, 10, 9.4, skin); for (const q of [-1, 1]) { eyeWhite(g, q * 4.4, 3, 2.9); circ(g, q * 4.2, 3.5, 1.6, INK); } g.strokeStyle = INK; g.lineWidth = 1.7; g.beginPath(); g.arc(0, 7, 2.6, 0.3, Math.PI - 0.3); g.stroke(); toon(g, (p) => { p.moveTo(-13, -4); p.quadraticCurveTo(-11, -17, 0, -17); p.quadraticCurveTo(11, -17, 13, -4); p.closePath(); }, cap, { cx: 0, cy: -10, rx: 13, ry: 7 }, undefined, 3.2); circ(g, 0, -10, 2.2, GOLD); g.restore(); } },
+  (g) => { bx(g, -19, -25, 38, 50, 5, '#8a5a3a'); g.fillStyle = '#1d1424'; rrect(g, -12, -18, 24, 43, 3); g.fill(); g.fillStyle = 'rgba(255,213,74,0.28)'; g.fill();   // an open door with a star in it
+    g.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 6.2 : 14; g.lineTo(Math.cos(a) * r, 2 + Math.sin(a) * r); } g.closePath(); g.lineJoin = 'round'; g.strokeStyle = INK; g.lineWidth = 5; g.stroke(); g.fillStyle = GOLD; g.fill(); },
 ];
-/** One of the three notice icons (0 books, 1 noise, 2 librarians), 64 px box centred at x, y at size 64. */
+/** One of the four notice icons (0 books, 1 noise, 2 librarians, 3 special rooms), 64 px box centred at x, y at size 64. */
 export function drawNoticeIcon(g, i, x, y, size) { g.save(); g.translate(x, y); g.scale(size / 64, size / 64); noticeIcon[i](g); g.restore(); }
 function noticeScene(g, W, H, L, copy) {
   const { u, left: l, right: r } = L; g.fillStyle = 'rgba(8,4,8,0.82)'; g.fillRect(0, 0, W, H); glow2(g, W / 2, H * 0.4, W * 0.5);
@@ -623,7 +626,14 @@ function noticeScene(g, W, H, L, copy) {
   g.restore(); rrect(g, px, py, pw, ph, 12 * u); g.strokeStyle = INK; g.lineWidth = 3.4 * u; g.stroke();
   const free = sill - sh - py, f = Math.min(1.35, free / (172 * u)) * u, ty = py + (free - 150 * f) / 2;   // the title block sits centred above the books
   txt(g, a, cx, ty + 38 * f, 44 * f, '#fff', { a: 'center', w: 900, max: iw * 0.86, ol: 9 * f }); txt(g, n, cx, ty + 110 * f, 84 * f, GOLD, { a: 'center', w: 900, max: iw * 0.8, ol: 12 * f }); txt(g, copy.sub, cx, ty + 142 * f, 17 * f, CREAM, { a: 'center', w: 700, max: iw * 0.9, ol: 4 * f });
-  copy.lines.forEach(([t, s], i) => { const b = L.lines[i], ic = Math.min(62 * u, b.h * 0.92), x = b.x + ic + 13 * u, mw = b.w - ic - 13 * u; drawNoticeIcon(g, i, b.x + ic * 0.5, b.y + b.h * 0.5, ic); const fs = Math.max(13.5, 15.5 * u), ls = wrap(g, s, fs, 600, mw), total = 22 * u + ls.length * fs * 1.2; let y = b.y + (b.h - total) / 2 + 18 * u; txt(g, t, x, y, 21 * u, BROWN, { w: 800, max: mw }); for (const q3 of ls) txt(g, q3, x, (y += fs * 1.22), fs, SOFT, { w: 600, max: mw }); });
+  // each line is as tall as its words; what is left over is shared out between them
+  const ic = Math.min(40 * u, L.lines[0].h * 0.92), x = L.shelf.x + ic + 8 * u, mw = L.shelf.w - ic - 8 * u, room = L.lines[0].h * L.lines.length;
+  let fs = Math.max(13.5, 15.5 * u), items, tallest;
+  const measure = () => { items = copy.lines.map(([t, s]) => { const ls = wrap(g, s, fs, 600, mw); return { t, ls, h: 21 * u + ls.length * fs * 1.22 }; }); tallest = items.reduce((n, o) => n + o.h, 0); };
+  for (measure(); tallest > room - 8 && fs > 11; measure()) fs = Math.max(11, fs - 0.5);   // only the smallest phones (568x320) need this
+  const gap = (room - tallest) / items.length;
+  let y0 = L.lines[0].y + gap / 2;
+  items.forEach(({ t, ls, h }, i) => { drawNoticeIcon(g, i, L.shelf.x + ic / 2, y0 + h / 2, ic); let y = y0 + 17 * u; txt(g, t, x, y, 21 * u, BROWN, { w: 800, max: mw }); for (const q3 of ls) txt(g, q3, x, (y += fs * 1.22), fs, SOFT, { w: 600, max: mw }); y0 += h + gap; });
   button(g, L.shelf, copy.button, TEAL, TEALINK, 20 * u);
 }
 export function drawNotice(ctx, W, H, env = {}, copy = NOTICE) {

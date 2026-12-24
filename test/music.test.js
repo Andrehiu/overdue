@@ -141,3 +141,46 @@ test('music: SHHH! drops a theme, and a small dip can\'t soften it', () => {
   e.play('spawn'); e.play('shhh'); e.play('spawn');
   assert.deepEqual(dips, [0.45, 1, 0.08, 1]);
 });
+
+test("music: one piece at a time: today's music is shut off while a book's theme plays, long chords and all", () => {
+  const { e, notes } = engine(null, 1), to = [];
+  assert.equal(e.plain.gain.value, 1);
+  e.plain.gain.setTargetAtTime = (v) => to.push(v);
+  e.playStep(0, 0, 0.1);
+  assert.ok(notes.length && notes.every((n) => n.dest === e.plain));
+  e.setTheme('western'); assert.deepEqual(to, [0]);
+  e.setTheme(null); assert.deepEqual(to, [0, 1]);
+  assert.equal(engine('western', 1).e.plain.gain.value, 0, 'sound that starts inside a book');
+});
+
+/** A filter frequency that keeps its plan, as Web Audio does: cancelScheduledValues(t) drops what starts at t or later. */
+function plannedParam(clock) {
+  let base = 1, plan = [];
+  return { get value() { return base; }, set value(v) { base = v; plan = []; },
+    setTargetAtTime(v, at) { plan.push({ v, at }); plan.sort((a, b) => a.at - b.at); },
+    cancelScheduledValues(t) { const gone = plan.filter((p) => p.at >= t); plan = plan.filter((p) => p.at < t); if (gone.some((p) => p.at === clock.currentTime) && !plan.length) return; },
+    settled(t) { return plan.filter((p) => p.at <= t).at(-1)?.v ?? base; } };
+}
+test('music: the muffle ends where the last setMuffled left it, in every order of theme, muffle and room finish', () => {
+  const ops = { quiet: (e) => e.setMuffled(true), loud: (e) => e.setMuffled(false), title: (e) => e.setTheme(null), western: (e) => e.setTheme('western'), horror: (e) => e.setTheme('horror'), finish: (e) => e.finish(), wait: (e) => { e.ctx.currentTime += 1; }, long: (e) => { e.ctx.currentTime += FINISH + 1; } };
+  const names = Object.keys(ops); let runs = 0;
+  const go = (seq) => {
+    const { e } = engine('western', 1); e.muffle.frequency = plannedParam(e.ctx); e.setMuffled(false);
+    let want = 18000;
+    for (const n of seq) { ops[n](e); if (n === 'quiet') want = 700; if (n === 'loud') want = 18000; }
+    assert.equal(e.muffle.frequency.settled(e.ctx.currentTime + 10), want, seq.join(' > ')); runs++;
+  };
+  const deep = (seq) => { if (seq.length) go(seq); if (seq.length < 5) for (const n of names) deep([...seq, n]); };
+  deep([]);
+  assert.ok(runs > 30000);
+  go(['western', 'finish', 'quiet', 'loud', 'title']);   // clear a room, Pause, Quit to title
+});
+
+test('music: a sound longer than the 1 s noise buffer goes round instead of stopping (the wash of the Sunken Stacks is 2.4 s)', () => {
+  const e = new SoundEngine(), ctx = fakeContext(), made = []; e.build(ctx);
+  const make = ctx.createBufferSource; ctx.createBufferSource = () => { const s = make(); made.push(s); return s; };
+  const wash = eventsAt(THEMES.sunken, 16, LEVELS[0], 0.13).concat(...Array.from({ length: stepsOf(THEMES.sunken) }, (_, i) => LEVELS.flatMap((l) => eventsAt(THEMES.sunken, i, l, 0.13)))).find((v) => v.noise && v.dur > 1);
+  assert.ok(wash, 'the wash is there');
+  e.noise({ type: wash.noise, f: wash.f, f2: wash.f2, q: wash.q, dur: wash.dur, vol: wash.vol, attack: wash.attack });
+  assert.equal(made.length, 1); assert.equal(made[0].loop, true);
+});

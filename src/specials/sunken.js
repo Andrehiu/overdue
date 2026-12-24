@@ -44,5 +44,6 @@ export default {
       ...s.valves.map((v) => ({ shape: 'circle', kind: 'valve', x: v.x, y: v.y, r: 19, k: v.k, reach: REACH, state: v.k >= 1 ? 'done' : v === next ? 'next' : 'idle' })),
     ];
   },
+  keep: (s) => s.valves.map((v) => ({ shape: 'rect', x: v.x, y: v.y, w: 130, h: 56 })),   // the pipe and its leaks
   bot(s, c) { return route(s.f, c.player, target(s)); },
 };

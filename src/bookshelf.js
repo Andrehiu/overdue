@@ -133,6 +133,8 @@ function drawNoticeNow() {
   const key = `notice|${s.W}|${s.H}`;
   if (host.dataset.key !== key) { host.dataset.key = key; mountHits(host, noticeHits(layoutNotice(s.W, s.H, s.env.safe)), () => { sound.init(); sound.play('click'); markNotice(); hideNotice(); act.shelf(); }); }
 }
+/** For QA: draw it again from nothing. */
+export function redrawNotice() { freeShelf(); drawNoticeNow(); }
 function noticeLoop() { noticeRaf = 0; if ($('#notice2').hidden) return; drawNoticeNow(); noticeRaf = requestAnimationFrame(noticeLoop); }
 /** The "seen" flag lives inside the saved `books` field: no new key. */
 function markNotice() { setProgress({ ...progress, books: { ...progress.books, notice: true } }); saveProgress(); }

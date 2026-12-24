@@ -27,7 +27,7 @@ import { splits, splitHp, SPLIT, STAMP, MAX_STAMPS, stampStep, inStamp, hardback
 import { tidePhase } from './tide.js';
 import { chapterFor, WINGS, roomsIn, bossRoom, eliteRoom, SURVIVE_SECONDS, difficulty, composeRoom, layoutSeed, roomShape, openShape, specialRoom, composeExtra } from './story.js';
 import { placeName } from './book-menu.js';
-import { DOORS, soleDoor, doorOffer, applyDoor, doorReward, mysteryPrize, rarePick } from './doors.js';
+import { DOORS, doorLine, soleDoor, doorOffer, applyDoor, doorReward, mysteryPrize, rarePick } from './doors.js';
 import { GUIDE_FLAG, shouldGuide, GUIDE_BEATS, badgeFlag, badgedCards } from './newplayer.js';
 import { normalizeProgress, applyRenovations, runBonuses, unlockEverything } from './meta.js';
 import { applyKits, bagFlags, braceWeight, stampCards, applyStamp, healPickDue, kitField } from './kits.js';
@@ -44,8 +44,9 @@ import { sim } from './sim.js';
 import { mech, setMechanic, addMechanic } from './mechanics.js';
 import './mechanic-harbour.js';
 import { bookById } from './books.js';
-import { specialAt, startSpecialRoom, specialState, prepareArena } from './special-rooms.js';
+import { specialAt, startSpecialRoom, specialState, prepareArena, dropSpot, clearSpot } from './special-rooms.js';
 import { SPECIALS } from './specials/index.js';
+import { HELP } from './specials/place.js';
 import { quietRoom } from './mechanic-quiet-one.js';
 import './boss-mort.js';
 import { duelRoom } from './mechanic-duel.js';
@@ -57,7 +58,7 @@ import './boss-grandfather.js';
 import './boss-ghostwriter.js';
 import { tideState } from './mechanic-noise-tide.js';
 import { inkEscape } from './boss-inkmaw.js';
-import { storyMain } from './bookshelf.js';
+import { storyMain, redrawNotice } from './bookshelf.js';
 import { MONSTERS, BOSSES } from './monsters.js';
 import { bossKind } from './bosses.js';
 import * as authorProps from './art/author-props.js';
@@ -445,6 +446,7 @@ function startWave(n) {
   player.dashStock = stats.dashCharges; player.dashCd = 0;
   if (isStory()) startNoiseRoom(n);
   if (special) startSpecialRoom(special);
+  lib.placeRescue(n);
   pageRoom(n, { story: isStory(), boss: isStory() && game.diff.kind === 'boss' });
   if (goldTipDue(stats.maxHp, tipSeen('gold-heart'))) { markTip('gold-heart'); setTimeout(() => { if (game.state === 'playing') toast(TIPS['gold-heart'], 3600, true); }, 1800); }
   if (isNoisy() && !tipSeen('noise-tip')) { markTip('noise-tip'); setTimeout(() => { if (game.state === 'playing') toast('Noise charges SHHH! It banks your fines.', 3600, true); }, 1800); }
@@ -565,7 +567,7 @@ function waveCleared() {
 /** A door's words. Where the Mystery Shelf can't give a cursed book yet, it doesn't say it might. */
 function doorText(d) {
   if (d?.id !== 'mystery' || !noCursedPrize(game.mode, game.wingN, progress.cleared)) return d;
-  return { ...d, line: 'Same room · a bonus perk', banner: '🎲 Mystery Shelf: a bonus perk' };
+  return { ...d, line: 'Same room · a bonus perk', gain: 'A bonus perk', banner: '🎲 Mystery Shelf: a bonus perk' };
 }
 
 /** Mystery Shelf prize: 50% a cursed book you don't own (offered: take it or walk away), otherwise a bonus perk pick before the normal one. */
@@ -737,7 +739,7 @@ function showDoors(offer) {
     b.querySelector('.key').textContent = String(i + 1);
     b.querySelector('.icon').innerHTML = icon(d.id);
     b.querySelector('strong').textContent = d.name;
-    b.querySelector('.line').textContent = doorText(d).line;
+    b.querySelector('.line').textContent = doorLine(doorText(d), d.fixed ? null : specialAt(game.wingN, game.wave + 1));
     b.addEventListener('click', () => chooseDoor(id));
     box.appendChild(b);
   });
@@ -1461,7 +1463,7 @@ function doShhh() {
     const h = hazards[i];
     if (Math.hypot(h.x - p.x, h.y - p.y) < R) {
       burst(h.x, h.y, 4, ['#ff6b6b', '#fff'], 80, 0.3); hazards.splice(i, 1);
-      if (pw.riot) spawnBook(h.x, h.y, Math.atan2(h.y - p.y, h.x - p.x), { bonus: true });   // Riot: their pages become your books (inside MAX_BOOKS)
+      if (pw.riot && !mech.calm?.()) spawnBook(h.x, h.y, Math.atan2(h.y - p.y, h.x - p.x), { bonus: true });   // Riot: their pages become your books (inside MAX_BOOKS)
     }
   }
   floatText(p.x, p.y - 26, 'SHHH!', '#9be7dc', pw.riot ? 34 : 22, 1);
@@ -1487,8 +1489,11 @@ function bossImmune(e) {
 // ======================================================================
 // Damage and death: damageEnemy, killEnemy, Edition death effects, hurting the player
 // ======================================================================
+/** Everything that hurts without a tap of yours. It waits while the room's mechanic says calm(). */
+const BY_ITSELF = new Set(['throw', 'crit', 'orbit', 'cat', 'burst', 'splash', 'ink', 'zap', 'pop', 'dash', 'stamp']);
 function damageEnemy(e, dmg, kx, ky, crit, src = 'other', indirect = false) {
   if (e.dead) return false;
+  if (BY_ITSELF.has(src) && mech.calm?.()) return true;   // "Don't wake it": only what you do on purpose hurts
   if (e.under) return false;   // a submerged Ink Eel can't be hurt by anything (books, orbit, cat, ink, SHHH)
   if (e.trans > 0) { bossImmune(e); return false; }   // boss is mid-transformation
   if (e.clamp) { dmg = e.clamp(dmg, src); if (!(dmg > 0)) return true; }   // The Fastest Pen: no hit skips one of his duels
@@ -1557,8 +1562,9 @@ function killEnemy(e, src = 'other') {
   sound.play('kill', 1 + Math.min(game.combo, 20) * 0.03);
   if (game.combo > 0 && game.combo % 10 === 0) floatText(player.x, player.y - 34, `${game.combo} STREAK!`, '#ffd54a', 18, 1.1);
   // Pop-up Book / Indelible: only kills NOT caused by ink, zaps or pops start them (one Grand Finale round: popGen 1 -> one more pop)
-  if (stats.popRadius && (!isStatusSource(src) || (src === 'pop' && stats.finale && popGen === 1))) popAt(e.x, e.y, src === 'pop' ? 1 : 0);
-  if (stats.indelible && e.inkT > 0 && e.inkGen === 0 && !isStatusSource(src)) inkSplash(e);
+  if (mech.calm?.()) { /* no pops, no ink splashes */ }
+  else if (stats.popRadius && (!isStatusSource(src) || (src === 'pop' && stats.finale && popGen === 1))) popAt(e.x, e.y, src === 'pop' ? 1 : 0);
+  if (!mech.calm?.() && stats.indelible && e.inkT > 0 && e.inkGen === 0 && !isStatusSource(src)) inkSplash(e);
   if (e.type === 'coin') { game.fines += 1; floatText(e.x, e.y - 12, '+1 🪙', '#ffd54a', 12, 0.7); }
   // From wing 4, elites burst into a ring of pages as they go down: don't stand on them.
   if (e.elite && game.diff && game.diff.deathBurst && game.state === 'playing' && src !== 'duel') { setHazPat('page:elite-burst'); radial(e.x, e.y, game.diff.deathBurst, 120, Math.random() * TAU); }
@@ -1582,8 +1588,8 @@ function killEnemy(e, src = 'other') {
   // Drops
   if (e.type !== 'worm' || Math.random() < 0.3) {
     const r = Math.random();
-    if (r < 0.035 && player.hp < stats.maxHp) pickups.push({ type: 'heart', x: e.x, y: e.y, t: 0, life: 10 });
-    else if (r < 0.06) pickups.push({ type: 'coffee', x: e.x, y: e.y, t: 0, life: 10 });
+    if (r < 0.035 && player.hp < stats.maxHp) pickups.push({ type: 'heart', ...dropSpot(e.x, e.y), t: 0, life: 10 });
+    else if (r < 0.06) pickups.push({ type: 'coffee', ...dropSpot(e.x, e.y), t: 0, life: 10 });
   }
 }
 
@@ -1620,7 +1626,7 @@ function updateStamps(dt) {
     if (stampStep(s, dt)) {
       burst(s.x, s.y, 14, ['#ff4d5e', '#ffffff'], 160, 0.4); rings.push({ x: s.x, y: s.y, r: STAMP.r, max: STAMP.r + 26, speed: 160, friendly: true, faint: true, life: 1, color: '255,255,255' }); shake(0.15); sound.play('ring');
       if (game.state === 'playing' && inStamp(s, player.x, player.y, -player.r * 0.3)) hurtPlayer(s.x, s.y, 'stamp');
-      for (const en of enemies) if (!en.dead && !en.under && en.type !== 'boss' && inStamp(s, en.x, en.y)) damageEnemy(en, stats.damage, 0, 0, false, 'other');
+      for (const en of enemies) if (!en.dead && !en.under && en.type !== 'boss' && inStamp(s, en.x, en.y)) damageEnemy(en, stats.damage, 0, 0, false, 'stamp');
     }
     if (s.done) stamps.splice(i, 1);
   }
@@ -1987,7 +1993,7 @@ if (DEBUG) {
       startWave(specialRoom(wing));
       return true;
     },
-    get special() { return specialState(); },
+    redrawNotice, get special() { return specialState(); }, clearSpot: (x, y) => clearSpot(x, y, HELP),
     startAuthor: (kind, wing = 1, room) => {   // 2.1: any rogue author in any room
       startRun('story', wing, { noGuide: true });
       const k = forceAuthor(kind);
@@ -1998,7 +2004,7 @@ if (DEBUG) {
     lib: lib.debug, game, get bg() { return bg; }, get arena() { return arena; }, get tester() { return tester; }, get cats() { return cats; }, grid: () => `${COLS}x${ROWS}`, get player() { return player; }, get rings() { return rings; }, get stamps() { return stamps; }, stampR: STAMP.r, get puddles() { return puddles; }, puddleR: PUDDLE.r, tethers: () => enemies.filter((e) => e.lead && tethered(e)).map((e) => ({ e, ax: e.x, ay: e.y, bx: e.mate.x, by: e.mate.y })), HARDBACK, TETHER, damageEnemy, counts: () => ({ books: books.length, hazards: hazards.length, rings: rings.length, particles: particles.length, texts: texts.length, flashes: flashes.length, enemies: enemies.length }), get stats() { return stats; }, ghostStat, enemies, get content() { return content; },
     clearSpawns: () => { spawnQueue.length = 0; telegraphs.length = 0; },   // scripts/danger.mjs: a room with one kind only
     fire, orbiterPositions, consts: { STORY_ENEMY_SCALE, ORBIT_RADIUS, ORBIT_RING, ORBIT_SCALE, BOSS_TRANS, MARGIN_SIDE },   // QA only (v1.15.1 look & feel checks)
-    get waterHunt() { return waterHunt; }, get holding() { return lookHolding(); }, get entrance() { return entranceOn(); }, nameCard, toast, shhhReady, doShhh, get noisy() { return isNoisy(); }, noiseMeterShown, materialise, makeEnemy, freeze: (on) => { debugFreeze = !!on; }, startRun: (m, w) => startRun(m, w, { noGuide: true }), startWave, get guide() { return game.guide; }, tipsSeen: () => tips.seen.slice(), setSurviveT: (t) => { game.surviveT = t; }, killAll: () => { for (const e of [...enemies]) killEnemy(e, 'cleanup'); spawnQueue.length = 0; telegraphs.length = 0; },
+    get waterHunt() { return waterHunt; }, get holding() { return lookHolding(); }, get entrance() { return entranceOn(); }, nameCard, toast, shhhReady, doShhh, get noisy() { return isNoisy(); }, noiseMeterShown, telegraphs, materialise, makeEnemy, freeze: (on) => { debugFreeze = !!on; }, startRun: (m, w) => startRun(m, w, { noGuide: true }), startWave, get guide() { return game.guide; }, tipsSeen: () => tips.seen.slice(), setSurviveT: (t) => { game.surviveT = t; }, killAll: () => { for (const e of [...enemies]) killEnemy(e, 'cleanup'); spawnQueue.length = 0; telegraphs.length = 0; },
     get progress() { return progress; }, setFines: (n) => { setProgress({ ...progress, fines: n }); saveProgress(); renderFineBadges(); },
     unlockAll: () => { setProgress(unlockEverything(progress)); saveProgress(); },
 

@@ -13,7 +13,7 @@ export const SCREENS = ['cleared', 'book', 'over', 'over14', 'endless', 'endless
 const seed = () => {
   if (sessionStorage.seeded) return; sessionStorage.seeded = 1;
   const set = (k, v) => localStorage.setItem(`overdue.${k}.v1`, JSON.stringify(v));
-  set('tips', { seen: ['a2hs', 'a2hs-off', 'bag-unlock', 'whatsnew-1.32.0', 'guided-room', 'perk-stack', 'combo-pair', 'special-unlocked', 'codex'] });
+  set('tips', { seen: ['a2hs', 'a2hs-off', 'bag-unlock', 'whatsnew-2.0.0', 'guided-room', 'perk-stack', 'combo-pair', 'special-unlocked', 'codex'] });
   set('settings', { sfx: false, music: false, motion: false });
   set('progress', { v: 1, fines: 318, lifetime: 2400, unlocked: 7, best: { 1: 7, 2: 7, 4: 7 }, cleared: [1, 2, 4], reno: { spines: 3, armchair: 1, shoes: 2, librarycard: 1 }, books: { notice: true } });
   set('halloffame', [18240, 15110, 12020, 9900, 8210, 7430, 6100, 5220, 4300, 3100].map((score, i) => ({ name: `Reader ${i + 1}`, score, wave: 20 - i, kills: 90, at: 1, kit: i === 2 ? 'cart' : '' })));

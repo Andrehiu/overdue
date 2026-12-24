@@ -2,15 +2,19 @@
 import { ORBIT_DAMAGE, ORBIT_RING } from './upgrades.js';
 import { applyInk } from './status.js';
 import { PLAYER } from './palette.js';
-import { game, player, stats, enemies, cats, rings, sound, orbitRest, orbiterPositions, ORBIT_SCALE } from './state.js';
+import { game, player, stats, enemies, cats, rings, sound, orbitRest, orbitCalm, orbiterPositions, ORBIT_SCALE } from './state.js';
 import { burst, hideHitFx } from './effects.js';
 import { sim } from './sim.js';
+import { mech } from './mechanics.js';
 import { lookOrbitHit, lookPounce } from './looks-live.js';
 
 export const ORBIT_RADIUS = ORBIT_RING[0], ORBIT_REHIT = 0.18, ORBIT_KNOCK = 90, ORBIT_CRIT_MAX = 2.5;   // (ORBIT_SCALE, ORBIT_SPIN: state.js)
 export function updateOrbiters(dt) {
   if (!stats.orbiters || game.state === 'dying') return;
   for (let i = 0; i < orbitRest.length; i++) orbitRest[i] = Math.max(0, orbitRest[i] - dt);
+  const calm = !!mech.calm?.();
+  orbitCalm.k = Math.max(0, Math.min(1, orbitCalm.k + (calm ? dt : -dt) * 3));
+  if (calm) return;
   for (const o of orbiterPositions()) {
     for (const e of enemies) {
       if (e.dead || e.orbitHit > 0) continue;
@@ -37,7 +41,10 @@ export function updateCats(dt) {
   const want = stats.colony ? 2 : 1, lvl = stats.catLvl;
   while (cats.length < want) { const i = cats.length; cats.push({ x: player.x, y: player.y, i, cd: 0.5 + i * 0.8, leap: 0, from: null, tx: 0, ty: 0, target: null, face: 1, hop: 0 }); }
   const cd = 1.6 / (lvl >= 2 ? 1.3 : 1), dmg = stats.damage * 2 * (lvl >= 2 ? 1.5 : 1);
+  const calm = !!mech.calm?.();
   for (const c of cats) {
+    c.calm = calm;
+    if (c.leap > 0 && calm) { c.leap = c.hop = 0; }
     if (c.leap > 0) {
       c.leap -= dt;
       const t = 1 - Math.max(0, c.leap) / CAT_LEAP;
@@ -51,7 +58,8 @@ export function updateCats(dt) {
     const side = c.i ? -1 : 1, hx = player.x - side * 26, hy = player.y + 14;
     const dx = hx - c.x, dy = hy - c.y, d = Math.hypot(dx, dy);
     if (d > 4) { const sp = Math.min(d * 6, 320) * dt; c.x += (dx / d) * sp; c.y += (dy / d) * sp; c.face = dx >= 0 ? 1 : -1; }
-    c.cd -= dt;
+    c.cd = calm ? 0 : c.cd - dt;   // a calm cat only walks along, and is ready the moment it may pounce again
+    if (calm) continue;
     if (c.cd <= 0 && game.state === 'playing') {
       const t = sim.nearestEnemy(player.x, player.y, CAT_RANGE);
       if (t) { c.target = t; c.fx = c.x; c.fy = c.y; c.tx = t.x; c.ty = t.y; c.leap = CAT_LEAP; }

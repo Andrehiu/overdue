@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { UPGRADES, byId, baseStats, gainText, rollUpgrades, partnerBias, PARTNER_BIAS, normalizeTips, NEW_IN_1_15, NEW_IN_1_27, masterworkFor, unlockedCombos } from '../src/upgrades.js';
+import { NOTICE } from '../src/art/shelf.js';
 import { WHATS_NEW, cmpVersion, whatsNewAction, whatsNewFlag, badgeFlag, badgedCards } from '../src/newplayer.js';
 import { Rng } from '../src/util.js';
 import { PLAYER, isEnemyHue } from '../src/palette.js';
@@ -95,14 +96,15 @@ test('tips store keeps its shape: flags are plain ids in `seen`', () => {
 
 test("What's new: once for a returning player, never for a fresh install, never on small releases", () => {
   const ret = { seen: [], played: true }, fresh = { seen: [], played: false }, done = { seen: [whatsNewFlag()], played: true };
-  assert.equal(whatsNewAction(ret, '1.32.0'), 'show');
-  assert.equal(whatsNewAction(fresh, '1.32.0'), 'stamp', 'fresh install: recorded, not shown');
-  assert.equal(whatsNewAction(done, '1.32.0'), null, 'only once');
-  assert.equal(whatsNewAction(done, '1.32.1'), null, 'a small release after it shows nothing');
-  assert.equal(whatsNewAction(ret, '1.31.9'), null, 'older build: no card yet');
-  assert.equal(whatsNewAction(ret, '1.32.1'), 'show', 'a 1.31 player jumping to 1.32.1 still sees it once');
+  assert.equal(whatsNewAction(ret, '2.0.0'), 'show');
+  assert.equal(whatsNewAction(fresh, '2.0.0'), 'stamp', 'fresh install: recorded, not shown');
+  assert.equal(whatsNewAction(done, '2.0.0'), null, 'only once');
+  assert.equal(whatsNewAction(done, '2.0.1'), null, 'a small release after it shows nothing');
+  assert.equal(whatsNewAction(ret, '1.32.1'), null, 'older build: no card yet');
+  assert.equal(whatsNewAction(ret, '2.0.1'), 'show', 'a 1.32 player jumping to 2.0.1 still sees it once');
   assert.equal(whatsNewAction(ret, 'dev'), 'show');
-  assert.ok(WHATS_NEW.lines.length >= 1 && WHATS_NEW.lines.length <= 3 && WHATS_NEW.title.includes('noise') && WHATS_NEW.release === '1.32.0');
+  assert.equal(WHATS_NEW.release, '2.0.0');
+  assert.ok(NOTICE.lines.length <= 4 && /Seven books/.test(NOTICE.lines[0][0]), 'the notice returning players read tells of the bookshelf');
   assert.equal(cmpVersion('1.9.0', '1.15.0'), -1);
 });
 

@@ -566,3 +566,13 @@ test('a tester shift can pick anyone and changes nothing in the save', async () 
   assert.equal(savePick(save, 'cat').books.who, 'cat', 'outside tester mode the pick is saved as before');
   assert.equal(tonight('cat', 'story', roster(save.books.librarians)), 'courier', 'and an unfound pick falls back');
 });
+
+test('nobody is trapped in a special room; every other room keeps its turn, and nobody is lost', async () => {
+  const { specialRoom, roomsIn } = await import('../src/story.js'), whole = (w) => Array.from({ length: roomsIn(w) }, (_, i) => S.roomKind(w, i + 1));
+  for (const [wing, room] of [[2, 5], [7, 2], [13, 3], [17, 6], [20, 3], [22, 7], [25, 3], [27, 7]]) {
+    assert.equal(specialRoom(wing), room); if (!L.planRescue(1, wing, whole(wing), [])) continue;
+    const seen = new Set(), all = roomsIn(wing) - 1;
+    for (let seed = 0; seed < 400; seed++) { const p = L.planRescue(seed, wing, whole(wing), []); assert.ok(p && p.room !== room, `wing ${wing} seed ${seed}`); seen.add(p.room); }
+    assert.equal(seen.size, all - 2, `wing ${wing}: rooms 2 to ${all} but ${room}`);
+  }
+});
