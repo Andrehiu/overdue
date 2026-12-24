@@ -98,6 +98,7 @@ A check that exists only in the full flow does not run on the fit-only sizes: th
 - [ ] `npm run qa -- --only=notice,basics` green: saves of the last live version load whole, and N → N+1 opens offline
 - [ ] README.md still true: books, rooms per chapter, bosses, code map
 - [ ] A big release (2.0.0 was the last): update from the **real** live build, not only N → N+1. Build `main` in a second worktree, serve it under `/overdue/`, visit it, then swap in the new `dist/`: tap the bar, or close and reopen, then reload with the network off
+  Both ways take one visit: tapping the bar switches at once; without tapping, the first open downloads the new version and the next open (after a real close) shows it. Checked for 2.0.0 → 2.0.1.
 - [ ] `main` fast-forwarded, **"Deploy to GitHub Pages" run green** for that commit, CI green
 - [ ] Open the live site: title shows the new `v<version> · <commit>`
 - [ ] 2.0.0 only: on a phone that played v1.31.0, the notice shows once and Continue names your next chapter
