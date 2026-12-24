@@ -81,7 +81,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/duel.js` | 404 | The Western (book 4): the quick-draw duel. Pure module (no DOM), own seeded random stream, unit-tested in test/duel.test.js. |
 | `src/editions.js` | 167 | Editions (v1.21.0; Hardback, Bound Together and Damp v1.22.0): a twist on an existing enemy, shown by a badge. Story mode only. Pure module (no DOM), unit-tested in test/editions.test.js. |
 | `src/effects.js` | 56 | Effects helpers: shake, lights, floating text, particles, hit feedback. Moved out of main.js unchanged. |
-| `src/end-screen.js` | 77 | Lays out the end of a shift: the portrait, the fines, three numbers and the rewards. screens.js decides what to say (the rows); this only places it. |
+| `src/end-screen.js` | 84 | Lays out the end of a shift: the portrait, the fines, three numbers and the rewards. screens.js decides what to say (the rows); this only places it. |
 | `src/enemies.js` | 341 | Enemies: creation, spawning and how each one behaves every step. Moved out of main.js unchanged. |
 | `src/enemy-art.js` | 631 | Enemy art: every enemy except the boss is drawn here. Look "Blend" (v1.12.0): library characters (own face per type) on their own |
 | `src/entrance-live.js` | 62 | A story boss's entrance in play: rules in src/entrance.js, pictures in src/art/entrances.js (rogue authors) and entrances-books.js (book bosses). |
@@ -101,11 +101,13 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/ink.js` | 386 | The drawn floor (book 7, The Unwritten): the room is blank paper that draws itself around the player, and noise erases it again. |
 | `src/inkmaw.js` | 212 | Old Inkmaw, rules only: the boss of chapter 5 of The Sunken Stacks, a giant eel. Higher water makes him bolder; when the water drops he is |
 | `src/kits.js` | 88 | The Book Bag (v1.18.0): permanent kits bought with fines, packed before a run. Pure module (no DOM), unit-tested. |
-| `src/librarian-live.js` | 343 | The playable librarians in the game: who works tonight, their rules each step, what their events do and how they are drawn. |
+| `src/librarian-live.js` | 375 | The playable librarians in the game: who works tonight, their rules each step, what their events do and how they are drawn. |
+| `src/librarian-news-screen.js` | 151 | The "New librarian!" screen: one rescued librarian at a time, large, doing their move, before the chapter's end screen. librarian-live.js |
+| `src/librarian-news.js` | 15 | Who has been rescued but not yet shown on the "New librarian!" screen, and who has not worked a shift yet. Pure: flags live in the |
 | `src/librarians.js` | 409 | The playable librarians: courier (today's, unchanged), the Cat, the Janitor, the Archivist and the Deputy. Pure rules (no DOM), unit-tested in |
 | `src/look-moments.js` | 46 | When the slow look moments may play (pure rules, no drawing). Neither moment changes a simulation step: the real-time loop in main.js |
 | `src/looks-live.js` | 216 | The build looks in play: which look leads, and where its hits, stains and tears are. Drawing state only: nothing here |
-| `src/main.js` | 2056 | OVERDUE! — Night Shift at the Meme Library |
+| `src/main.js` | 2059 | OVERDUE! — Night Shift at the Meme Library |
 | `src/mechanic-duel.js` | 472 | Book 4, The Western as a mechanic (src/mechanics.js): the four monsters here, the quick-draw duel below them. |
 | `src/mechanic-gears.js` | 250 | Book 6, The Clockwork Archive as a mechanic (src/mechanics.js): the gears in the floor here, the four monsters below them. |
 | `src/mechanic-harbour.js` | 30 | Wing 15's harbour as a mechanic (src/mechanics.js): the Harbourmaster's tells, under the pages and the lights. The boss itself is in src/bosses.js. |
@@ -137,7 +139,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/roomtext.js` | 12 | The words in a room: one typeface (the menus' own) and a smallest size on the screen. No imports, so the art files can ask too. |
 | `src/runlog.js` | 108 | Run log (v1.14.0): one compact record per finished run, kept on this phone, plus the "Share stats" code. |
 | `src/saved-run.js` | 89 | The story run that waits on this device (v2.0.1): "Continue" goes back to the room you were in. |
-| `src/screens.js` | 692 | DOM screens: menus, settings, Renovations shop, story menus, backup codes, leaderboard, game over. |
+| `src/screens.js` | 696 | DOM screens: menus, settings, Renovations shop, story menus, backup codes, leaderboard, game over. |
 | `src/sharpness.js` | 30 | How sharp the game canvas is (device pixels per CSS px). Pure: main.js applies it. |
 | `src/sim.js` | 4 | What main.js lends to the simulation code moved out of it (enemies.js, bosses.js and the rest), so those files never import main.js. |
 | `src/small-duel.js` | 81 | The Deputy's small duel: one enemy, no bell, no bluff. Pure module (no DOM), unit-tested in test/librarians.test.js. |
@@ -174,7 +176,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/art/harbourmaster.js` | 68 | The Harbourmaster (wing 15's boss) in the toon style: the folded-paper flagship in the colours of his own harbour, with a peaked cap. Drawing only: |
 | `src/art/horror.js` | 735 | The Horror (book 3) art: The Quiet One, Squeaker, Long Arm, Whisperer, Mort Script, footprints, lamp flicker, theme, cover, spine, chapters. |
 | `src/art/librarians-2.js` | 408 | The next two librarians (art-librarians-2): the Archivist (with traps) and the Deputy (with the small duel), and their rescue poses. |
-| `src/art/librarians.js` | 512 | Two new librarians (art-librarians-1): the Cat and the Janitor, their rescue poses, and the "Who works tonight?" screen. |
+| `src/art/librarians.js` | 513 | Two new librarians (art-librarians-1): the Cat and the Janitor, their rescue poses, and the "Who works tonight?" screen. |
 | `src/art/looks-2-builds.js` | 442 | The nine builds of art-looks-2: only what each one looks like. When and where to call them: src/art/looks-2.js. Drawing only, like looks.js. |
 | `src/art/looks-2.js` | 154 | Build looks 2 (art-looks-2): the other nine perks. Same rules and same calls as src/art/looks.js, which passes these builds on, so the game only imports looks.js. |
 | `src/art/looks-base.js` | 41 | What the first three build looks (looks.js) and the combo looks (looks-combo.js) share: their colours, small shapes and floor marks. |
@@ -298,6 +300,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/horror-enemies.test.js` | 110 | The Horror's three small monsters: Squeaker, Long Arm, Whisperer. |
 | `test/ink.test.js` | 240 | The drawn floor (book 7): every state change, the floor under the player, never sealing, and the cost of a step. |
 | `test/inkmaw.test.js` | 117 | Old Inkmaw's rules (src/inkmaw.js). |
+| `test/librarian-news.test.js` | 37 |  |
 | `test/librarians.test.js` | 579 | The playable librarians (src/librarians.js, src/small-duel.js): pure rules, no DOM. `LIB_BALANCE=1 node --test test/librarians.test.js` |
 | `test/look-moments.test.js` | 49 |  |
 | `test/menu-foes.test.js` | 11 | Which portrait a menu shows (src/art/menu-foes.js): the author in his own chapter wears his prop. |
@@ -359,7 +362,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/water-spawn.test.js` | 1 |  |
 | `test/western-enemies.test.js` | 106 |  |
 | `test/words.test.js` | 64 | One word per thing in every text a player can read (2.0.0). Book, chapter, room, shift; wave is endless only; enemies, fines, |
-| `scripts/qa/run.mjs` | 3832 | OVERDUE! QA suite: `npm run qa` (full) or `npm run qa -- --ci` (relaxed perf thresholds for slow CI runners). |
+| `scripts/qa/run.mjs` | 3834 | OVERDUE! QA suite: `npm run qa` (full) or `npm run qa -- --ci` (relaxed perf thresholds for slow CI runners). |
 | `scripts/build.mjs` | 51 | Bundles the game into ONE self-contained HTML file (dist/overdue.html) plus dist/version.json. |
 | `scripts/serve.mjs` | 20 | Zero-dependency static server for local play: `npm run dev` then open http://localhost:5173 |
 | `scripts/codemap.mjs` | 119 | Generates CODEMAP.md: a token-cheap index of the code, so a session (person or AI) can jump straight |
@@ -562,7 +565,7 @@ shake:7 · addLight:10 · floatText:14 · particle:18 · burst:19 · hitFxSlot:2
 
 ## src/end-screen.js
 
-el:11 · paint:13 · plate:22 · winner:26 · loser:35 · pips:38 · layEnd:44
+el:12 · paint:14 · plate:23 · winner:27 · loser:36 · pips:39 · layEnd:45
 
 ## src/enemies.js
 
@@ -642,7 +645,15 @@ SHELF_PERKS:8 · KITS:13 · kitById:27 · STRAP_COSTS:30 · slotsFor:32 · clean
 
 ## src/librarian-live.js
 
-f:38 · notes:39 · active:45 · note:46 · picked:49 · startRun:52 · resumeRun:61 · roomStart:66 · placeRescue:74 · free:80 · roomCleared:83 · rescueShown:94 · rf:95 · drawRescue:96 · step:102 · run:114 · duelEnv:117 · stepHold:118 · duelling:128 · shhhDown:130 · shhhUp:142 · button:148 · hushed:154 · stepShot:156 · ON:166 · killed:205 · tryThrow:208 · drawPage:210 · TURNS:213 · steer:215 · slow:229 · shown:236 · drawFloor:238 · drawTop:246 · called:258 · drawDuel:259 · covered:280 · drawBody:282 · drawAbove:289 · ghost:290 · nameOf:291 · askWho:294 · closeWho:319 · safeArea:325 · autoDuel:336 · debug:342
+f:40 · notes:41 · active:47 · note:48 · picked:51 · startRun:54 · worked:65 · resumeRun:68 · roomStart:75 · placeRescue:83 · free:89 · roomCleared:92 · rescueShown:103 · rf:104 · drawRescue:105 · step:111 · run:123 · duelEnv:126 · stepHold:127 · duelling:137 · shhhDown:139 · shhhUp:151 · button:157 · hushed:163 · stepShot:165 · ON:175 · killed:214 · tryThrow:217 · drawPage:219 · TURNS:222 · steer:224 · slow:238 · shown:245 · drawFloor:247 · drawTop:255 · called:267 · drawDuel:268 · covered:289 · drawBody:291 · drawAbove:298 · ghost:299 · nameOf:300 · askWho:303 · closeWho:328 · announced:334 · newNames:336 · announce:339 · safeArea:357 · autoDuel:368 · debug:374
+
+## src/librarian-news-screen.js
+
+clamp01:15 · span:16 · at:21 · page:22 · LOOP:23 · STILL_AT:24 · figure:25 · MOVE:30 · newsOpen:78 · closeNews:79 · el:84 · differences:87 · showNewLibrarian:96 · backdrop:143
+
+## src/librarian-news.js
+
+seenFlag:3 · playedFlag:4 · isLibrarianFlag:5 · pendingLibrarians:8 · isFresh:14
 
 ## src/librarians.js
 
@@ -663,12 +674,12 @@ lead:20 · s:21 · pool:24 · flights:28 · clearLooks:32 · syncLook:35 · is:4
 - **Input: keyboard + mouse, touch (virtual stick), gamepad** (183–350): actions:186 · pad:187 · toLogical:189 · onKeyPress:208 · endPointer:253 · releaseTouches:262 · syncTouches:267 · enableTouch:276 · onTouch:292 · pollGamepad:296 · onPadPress:315
 - **World state that only the simulation touches (the shared world is in state.js)** (351–358): rng:354 · emit:357
 - **Run / wave flow** (359–1070): keepAwake:363 · startRun:369 · comeBack:408 · dress:421 · clearWorld:423 · startWave:440 · killCost:497 · startNoiseRoom:498 · updateNoise:506 · bankNoise:521 · bannerQueue:528 · banner:529 · endSurvive:537 · settleRoom:550 · waveCleared:567 · doorText:593 · resolveMystery:599 · showUpgrades:608 · showHealPick:641 · showHeadStart:681 · showCursedOffer:694 · resolveCursedOffer:715 · afterPick:729 · nextRoom:735 · currentDoors:746 · showDoors:747 · chooseDoor:775 · enterDoor:782 · KIND_LABEL:794 · codexTip:796 · take:799 · codex:814 · saveCodex:815 · cardsArmed:820 · currentChoices:822 · rollOpts:823 · cardCount:825 · showPerkTip:828 · NEW_BADGES:840 · newIds:841 · badgeIds:842 · applyNew:843 · badgeShown:848 · renderCards:853 · banishCard:875 · cap:908 · buildCard:910 · queueFreePerk:971 · flushFreePerks:976 · hideFreePerk:977 · showNextFree:978 · hasFinishedRun:997 · updateFirstHint:1000 · renderCodex:1011 · pause:1036 · resume:1048 · die:1056
-- **Update** (1071–1347): step:1074 · playerSaves:1118 · startGuideBeat:1122 · updateGuide:1129 · endGuide:1147 · moveInput:1157 · nearestEnemy:1172 · updatePlayer:1183 · spawnBook:1272 · MARGIN_SIDE:1289 · marginBook:1290 · fire:1292 · abilityReady:1320 · inkBurst:1331
-- **Status effects (v1.15.0 part A: ink, chill, static, pops). The maths lives in src/status.js.** (1348–1450): hitsPerSec:1356 · zapArc:1358 · onBookHit:1370 · doZap:1381 · popAt:1396 · inkSplash:1424 · tickStatus:1438 · updateStatusFx:1446
-- **Enemies and bosses: SHHH, flow field, updateEnemies, the boss and Harbourmaster AI, hazards** (1451–1513): nextToShelf:1455 · shhhNope:1464 · doShhh:1468 · bossImmune:1506
-- **Damage and death: damageEnemy, killEnemy, Edition death effects, hurting the player** (1514–1694): BY_ITSELF:1518 · damageEnemy:1519 · killEnemy:1561 · editionDeath:1613 · updateTethers:1629 · updatePuddles:1638 · updateStamps:1639 · buzz:1652 · hurtPlayer:1657
-- **Books in flight, orbiters, cats, hazards, rings, pickups, particles** (1695–1896): critChance:1699 · lastChapterMult:1700 · shelfBurstAt:1710 · updateBooks:1724 · updateHazards:1817 · updateRings:1843 · updatePickups:1857 · updateParticles:1875
-- **Main loop (fixed 120 Hz simulation, render every animation frame)** (1897–2056): frame:1902 · drawVersionLabels:1934 · checkForUpdate:1955 · applyUpdate:1975
+- **Update** (1071–1350): step:1074 · endShift:1118 · playerSaves:1121 · startGuideBeat:1125 · updateGuide:1132 · endGuide:1150 · moveInput:1160 · nearestEnemy:1175 · updatePlayer:1186 · spawnBook:1275 · MARGIN_SIDE:1292 · marginBook:1293 · fire:1295 · abilityReady:1323 · inkBurst:1334
+- **Status effects (v1.15.0 part A: ink, chill, static, pops). The maths lives in src/status.js.** (1351–1453): hitsPerSec:1359 · zapArc:1361 · onBookHit:1373 · doZap:1384 · popAt:1399 · inkSplash:1427 · tickStatus:1441 · updateStatusFx:1449
+- **Enemies and bosses: SHHH, flow field, updateEnemies, the boss and Harbourmaster AI, hazards** (1454–1516): nextToShelf:1458 · shhhNope:1467 · doShhh:1471 · bossImmune:1509
+- **Damage and death: damageEnemy, killEnemy, Edition death effects, hurting the player** (1517–1697): BY_ITSELF:1521 · damageEnemy:1522 · killEnemy:1564 · editionDeath:1616 · updateTethers:1632 · updatePuddles:1641 · updateStamps:1642 · buzz:1655 · hurtPlayer:1660
+- **Books in flight, orbiters, cats, hazards, rings, pickups, particles** (1698–1899): critChance:1702 · lastChapterMult:1703 · shelfBurstAt:1713 · updateBooks:1727 · updateHazards:1820 · updateRings:1846 · updatePickups:1860 · updateParticles:1878
+- **Main loop (fixed 120 Hz simulation, render every animation frame)** (1900–2059): frame:1905 · drawVersionLabels:1937 · checkForUpdate:1958 · applyUpdate:1978
 
 ## src/mechanic-duel.js
 
@@ -800,7 +811,7 @@ GAME_FIELDS:13 · store:18 · write:19 · saveRoom:22 · saveHit:33 · savePaid:
 
 ## src/screens.js
 
-SCREENS:36 · showScreen:38 · HEART_SCREENS:56 · renderScreenHearts:57 · shiftWaits:69 · disarmQuit:72 · armQuit:79 · renderPauseWhere:88 · waiting:98 · shortBook:100 · shortPlace:101 · askDrop:104 · closeDrop:119 · renderStoryButtons:122 · pinnedObservers:133 · fitPinnedRow:134 · renderMenus:166 · stampNewPlayer:180 · renderFineBadges:187 · levelBar:195 · renderShop:196 · kitRow:231 · renderBag:249 · renderBagRow:267 · maybeBagUnlock:294 · renderBookRules:303 · showBookRules:313 · logRun:319 · savedProgress:331 · bankToDate:336 · bankSoFar:342 · bankRun:345 · inRun:353 · backupMsg:357 · readAllKeys:360 · setSetting:365 · toast:375 · bossDue:393 · liftOffBar:396 · bossLine:404 · stepBossLine:423 · clearBossLine:431 · lockLandscape:435 · toggleFullscreen:438 · keepScore:449 · autoFile:456 · loadLeaderboard:473 · isStandalone:496 · maybeNudge:497 · showDueNudge:502 · closeNudge:507 · opensNextBook:511 · unlockedName:512 · openStory:514 · showGameOver:515 · initScreens:558
+SCREENS:38 · showScreen:40 · HEART_SCREENS:58 · renderScreenHearts:59 · shiftWaits:71 · disarmQuit:74 · armQuit:81 · renderPauseWhere:90 · waiting:100 · shortBook:102 · shortPlace:103 · askDrop:106 · closeDrop:121 · renderStoryButtons:124 · pinnedObservers:135 · fitPinnedRow:136 · renderMenus:168 · stampNewPlayer:182 · renderFineBadges:189 · levelBar:197 · renderShop:198 · kitRow:233 · renderBag:251 · renderBagRow:269 · maybeBagUnlock:296 · renderBookRules:305 · showBookRules:315 · logRun:321 · savedProgress:333 · bankToDate:338 · bankSoFar:344 · bankRun:347 · inRun:355 · backupMsg:359 · readAllKeys:362 · setSetting:367 · toast:377 · bossDue:395 · liftOffBar:398 · bossLine:406 · stepBossLine:425 · clearBossLine:433 · lockLandscape:437 · toggleFullscreen:440 · keepScore:451 · autoFile:458 · loadLeaderboard:475 · isStandalone:498 · maybeNudge:499 · showDueNudge:504 · closeNudge:509 · opensNextBook:513 · unlockedName:514 · openStory:516 · showGameOver:517 · initScreens:560
 
 ## src/sharpness.js
 
@@ -974,7 +985,7 @@ NEW_WHO:39 · BASE:40 · ACTS:41 · TRAP_STATES:42 · COL:45 · clamp01:53 · ea
 
 ## src/art/librarians.js
 
-WHO_IDS:51 · ACTS:52 · SWEEP:54 · COL:56 · clamp01:63 · ease:64 · at:65 · turn:66 · part:67 · flat:68 · bucketStep:70 · actOf:72 · FACE:73 · puppet:76 · rotOf:87 · liftOf:88 · face:91 · speedLines:103 · hushLines:104 · blueBook:105 · CAT:112 · CAT_HATS:131 · CAT_EARS_BACK:132 · drawCat:133 · JAN:159 · mopAt:195 · sweepAngle:200 · hurlPath:202 · drawJanitor:208 · cage:244 · bookPile:249 · DRAW:253 · drawLibrarian:255 · tremble:261 · shade:262 · freeBurst:263 · drawLibrarianOver:266 · above:277 · drawLibrarianAbove:279 · librarianGhost:287 · FIT:293 · fitOut:299 · costumeFit:301 · hissTicks:309 · claws:311 · hissBurst:319 · hissAt:320 · drawHiss:332 · drawHissTop:333 · wet:338 · suds:342 · sudsAt:343 · sweepFade:344 · drawSweep:345 · drawSweepTop:350 · wad:353 · drawHurled:358 · pipStrip:359 · drawBucketPips:364 · helpSign:365 · drawHelpSign:369 · warmLibrarian:372 · eyesFront:381 · PORTRAIT:382 · WHO:409 · registerWho:415 · someone:416 · hidden:418 · drawWho:429 · box:436 · txt:437 · lines:441 · button:444 · badge:449 · layoutWho:455 · entry:464 · whoHits:466 · plate:470 · drawWhoScreen:474 · mountWho:501
+WHO_IDS:51 · ACTS:52 · SWEEP:54 · COL:56 · clamp01:63 · ease:64 · at:65 · turn:66 · part:67 · flat:68 · bucketStep:70 · actOf:72 · FACE:73 · puppet:76 · rotOf:87 · liftOf:88 · face:91 · speedLines:103 · hushLines:104 · blueBook:105 · CAT:112 · CAT_HATS:131 · CAT_EARS_BACK:132 · drawCat:133 · JAN:159 · mopAt:195 · sweepAngle:200 · hurlPath:202 · drawJanitor:208 · cage:244 · bookPile:249 · DRAW:253 · drawLibrarian:255 · tremble:261 · shade:262 · freeBurst:263 · drawLibrarianOver:266 · above:277 · drawLibrarianAbove:279 · librarianGhost:287 · FIT:293 · fitOut:299 · costumeFit:301 · hissTicks:309 · claws:311 · hissBurst:319 · hissAt:320 · drawHiss:332 · drawHissTop:333 · wet:338 · suds:342 · sudsAt:343 · sweepFade:344 · drawSweep:345 · drawSweepTop:350 · wad:353 · drawHurled:358 · pipStrip:359 · drawBucketPips:364 · helpSign:365 · drawHelpSign:369 · warmLibrarian:372 · eyesFront:381 · PORTRAIT:382 · WHO:409 · registerWho:415 · someone:416 · hidden:418 · drawWho:429 · box:436 · txt:437 · lines:441 · button:444 · badge:449 · layoutWho:455 · entry:464 · whoHits:466 · plate:470 · drawWhoScreen:474 · mountWho:502
 
 ## src/art/looks-2-builds.js
 
@@ -1971,6 +1982,14 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 - 82: every attack has a safe spot the player can reach: every room shape, phone and iPad, 20 seeds, slowed too
 - 107: a silent player and a Riot player can both finish; same seed, same fight
 
+## test/librarian-news.test.js
+
+- 7: pending: rescued and unseen, in rescue order, once each
+- 13: pending: an old save with no flags queues everyone already rescued
+- 18: pending: never the courier, unknown ids, endless or tester mode
+- 24: NEW until a shift starts with them; showing the screen does not count
+- 30: the flags survive tips repair and the backup code
+
 ## test/librarians.test.js
 
 - 18: the courier changes no stat and no rule
@@ -2479,7 +2498,7 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 
 ## scripts/qa/run.mjs
 
-results:48 · record:49 · want:53 · recorder:55 · pool:57 · sh:60 · TYPES:76 · TARGETS:86 · FULL_TARGETS:99 · FILL_JS:102 · TITLE_FIT_JS:103 · HIT:123 · HITS:124 · shot:125 · PINNED_CHECK:133 · FIT_CHECK:168 · RETURNING_SAVE:194 · TITLE_MENUS_JS:200 · screensFlow:204 · menusFlow:784 · noticeFlow:1003 · V131_SAVES:1055 · releaseSaveFlow:1056 · gamepadFlow:1107 · PORTRAIT_DEVICES:1179 · pauseAfterDrag:1184 · tapsAfterDrag:1203 · portraitRotatedFlow:1225 · ROTATIONS:1326 · rotationFlow:1331 · shapesFlow:1361 · finesFlow:1391 · whoFlow:1443 · act2Flow:1496 · harbourFlow:1708 · hooksFlow:1746 · eventsFlow:1782 · editionsFlow:1866 · statusFlow:2087 · resumeFlow:2123 · titleFlow:2231 · PHONE_SIZES:2276 · phoneFlow:2277 · specialsFlow:2284 · roomTextFlow:2355 · shopWidthFlow:2427 · buttonsFlow:2445 · arrivalsFlow:2516 · readabilityFlow:2587 · castFlow:2599 · atmosphereFlow:2628 · wingsFlow:2640 · dressingFlow:2737 · looksFlow:2751 · bossClearFlow:2760 · menuStyleFlow:2842 · momentsFlow:2870 · noiseFlow:2886 · perfMeterFlow:2946 · endScreenEdgeFlow:2988 · deeperPerksFlow:3025 · lookFeelFlow:3128 · newPlayerFlow:3205 · newPerksFlow:3324 · steadyContext:3381 · basicsFlow:3399 · perfSample:3664 · perfDetail:3672 · perfChecks:3678 · md:3819
+results:49 · record:50 · want:54 · recorder:56 · pool:58 · sh:61 · TYPES:77 · TARGETS:87 · FULL_TARGETS:100 · FILL_JS:103 · TITLE_FIT_JS:104 · HIT:124 · HITS:125 · shot:126 · PINNED_CHECK:134 · FIT_CHECK:169 · RETURNING_SAVE:195 · TITLE_MENUS_JS:201 · screensFlow:205 · menusFlow:785 · noticeFlow:1004 · V131_SAVES:1056 · releaseSaveFlow:1057 · gamepadFlow:1108 · PORTRAIT_DEVICES:1180 · pauseAfterDrag:1185 · tapsAfterDrag:1204 · portraitRotatedFlow:1226 · ROTATIONS:1327 · rotationFlow:1332 · shapesFlow:1362 · finesFlow:1392 · whoFlow:1444 · act2Flow:1497 · harbourFlow:1709 · hooksFlow:1747 · eventsFlow:1783 · editionsFlow:1867 · statusFlow:2088 · resumeFlow:2124 · titleFlow:2232 · PHONE_SIZES:2277 · phoneFlow:2278 · specialsFlow:2285 · roomTextFlow:2356 · shopWidthFlow:2428 · buttonsFlow:2446 · arrivalsFlow:2517 · readabilityFlow:2588 · castFlow:2600 · atmosphereFlow:2629 · wingsFlow:2641 · dressingFlow:2738 · looksFlow:2752 · bossClearFlow:2761 · menuStyleFlow:2843 · momentsFlow:2871 · noiseFlow:2887 · perfMeterFlow:2947 · endScreenEdgeFlow:2989 · deeperPerksFlow:3026 · lookFeelFlow:3129 · newPlayerFlow:3206 · newPerksFlow:3325 · steadyContext:3382 · basicsFlow:3400 · perfSample:3666 · perfDetail:3674 · perfChecks:3680 · md:3821
 
 ## scripts/build.mjs
 

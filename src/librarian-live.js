@@ -1,7 +1,7 @@
 // The playable librarians in the game: who works tonight, their rules each step, what their events do and how they are drawn.
 // Rules: src/librarians.js (+ small-duel.js). Art: src/art/librarians-2.js (covers all five), joined only through src/fit/librarians.js.
 // Every call here does nothing for the Book Courier, so the courier plays and draws exactly as before.
-import { game, player, stats, enemies, hazards, settings, courier, progress, setProgress, saveProgress, tester, sound, touch } from './state.js';
+import { game, player, stats, enemies, hazards, settings, courier, progress, setProgress, saveProgress, tester, sound, touch, tips, markTip } from './state.js';
 import { newLibrarian, tonight, applyLibrarian, stepLibrarian, duelCalm, tryHurl, librarianById, LIBRARIANS, planRescue, roster, savePick, rescueSpot, rescueCleared, canDuel, holdDuel, tapDuel, cancelDuel, duelView } from './librarians.js';
 import { drawLibrarian, drawLibrarianOver, drawLibrarianAbove, librarianGhost, warmLibrarian, drawTrap, drawTrapTop, drawDuelReady, drawCalledOut, drawDuelist, SMALL_SHOT } from './art/librarians-2.js';
 import { drawDuelRing, drawHandClose, drawHugeBook, drawDuelResult, duelLayout } from './art/western.js';
@@ -14,6 +14,8 @@ import { drawHiss, drawHissTop, drawSweep, drawSweepTop, drawHurled, drawBucketP
 import { W, H, COLS, ROWS, CELL, isSolidPx } from './arena.js';
 import { roomsIn, roomKind } from './story.js';
 import { addLibrarian } from './book-progress.js';
+import { pendingLibrarians, seenFlag, playedFlag, isFresh } from './librarian-news.js';
+import { showNewLibrarian, closeNews, newsOpen } from './librarian-news-screen.js';
 import { makeCourier, poseOf } from './courier-motion.js';
 import { toast } from './screens.js';
 import { mountWho } from './art/librarians.js';
@@ -54,12 +56,19 @@ export function startRun(mode, stats) {
   const kinds = mode === 'story' ? Array.from({ length: roomsIn(game.wingN) }, (_, i) => roomKind(game.wingN, i + 1)) : null;
   plan = kinds && planRescue(game.seed, game.wingN, kinds, [...(progress.books?.librarians || []), game.who]);   // never the one you are playing (a tester may play one not found)
   roomStart(0);   // drawn as themselves at once, behind the Head Start cards too
+  announced = [];
+  worked(mode);
   return applyLibrarian(stats, game.who);
 }
+
+/** A shift starts with them: the NEW mark in "Who works tonight?" goes. */
+function worked(mode) { if (mode === 'story' && !tester.on && game.who !== 'courier') markTip(playedFlag(game.who)); }
 
 /** A saved run comes back with the librarian it had, whatever is picked now. */
 export function resumeRun(who) {
   game.who = who;
+  announced = [];
+  worked('story');
   plan = planRescue(game.seed, game.wingN, Array.from({ length: roomsIn(game.wingN) }, (_, i) => roomKind(game.wingN, i + 1)), [...(progress.books?.librarians || []), who]);
 }
 
@@ -85,7 +94,7 @@ export function roomCleared() {
   for (const ev of rescueCleared(plan, game.wave)) {
     plan.at = game.time;
     if (!tester.on) { setProgress(addLibrarian(progress, ev.id)); saveProgress(); }   // tester runs unlock nothing
-    toast(`${nameOf(ev.id)} is free. Choose who works tonight.`, 3600, true);
+    toast(`You freed ${nameOf(ev.id)}!`, 3600, true);
     sound.play('upgrade');
   }
 }
@@ -303,7 +312,7 @@ export function askWho(go) {
   const pick = (id) => { if (tester.on) testerPick = id; else { setProgress(savePick(progress, id)); saveProgress(); } sound.play('click'); };
   const back = document.getElementById('story')?.hidden === false ? 'Books' : 'Title';   // what is underneath
   const list = LIBRARIANS.map((l) => ({
-    id: l.id, found: !l.book || rescued.includes(l.id), book: l.book, line: l.line,
+    id: l.id, found: !l.book || rescued.includes(l.id), book: l.book, line: l.line, fresh: rescued.includes(l.id) && isFresh(l.id, tips.seen),
     hearts: applyKits(applyRenovations(applyLibrarian(baseStats(), l.id), progress), progress.bag, 'story').maxHp,   // as the HUD will show them
   }));
   const screen = mountWho(el, {
@@ -321,6 +330,29 @@ export function closeWho() {
   onResize = null;
   document.getElementById('whoScreen')?.remove();
 }
+// ---------------------------------------------------------------- "New librarian!": once each, when their chapter ends, before the end screen
+let announced = [];           // names shown at this chapter end, for the end screen's row
+export const newsUp = newsOpen;
+export const newNames = () => announced;
+
+/** Show whoever is waiting, one after the other, then `next()`. Nobody waiting (endless, tester mode too): `next()` at once. */
+export function announce(next) {
+  if (newsOpen()) return;
+  const queue = pendingLibrarians({ rescued: progress.books?.librarians, seen: tips.seen, story: game.mode === 'story', tester: tester.on, known: LIBRARIANS.map((l) => l.id) });
+  const hearts = (id) => applyKits(applyRenovations(applyLibrarian(baseStats(), id), progress), progress.bag, 'story').maxHp;
+  const step = () => {
+    const id = queue.shift();
+    if (!id) { closeNews(); next(); return; }
+    const l = librarianById(id);
+    const done = () => { markTip(seenFlag(id)); announced.push(l.name); sound.play('click'); closeNews(); step(); };
+    try {
+      showNewLibrarian({ id, name: l.name, line: l.line, speed: l.speed, hearts: hearts(id), courierHearts: hearts('courier'), onLater: done, onPlay: () => { setProgress(savePick(progress, id)); saveProgress(); done(); } });
+      sound.play('upgrade');
+    } catch (e) { console.error(e); closeNews(); next(); }   // no picture: the result at once, and they are announced next time
+  };
+  step();
+}
+
 /** The notch and home-bar insets in px (game.css sets --sa-*, turned with the page). */
 function safeArea() {
   const probe = document.createElement('div');
