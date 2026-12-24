@@ -936,7 +936,7 @@ function drawHUD() {
   }
   // Wave info
   const left = enemies.length + telegraphs.length + spawnQueue.length;
-  const seen = titleSeen(); ctx.globalAlpha = seen;
+  const seen = mech.hidesTitle?.() ? 0 : titleSeen(); ctx.globalAlpha = seen;
   if (isStory()) {
     txt(`ROOM ${game.wave}/${roomsIn(game.wingN)}`, UW / 2, 26, 18, game.diff && game.diff.kind !== 'normal' ? '#ffd54a' : '#e8d9b0', 'center');
     if (game.state === 'playing' && isSurvive()) drawSurviveTimer();
@@ -1021,7 +1021,7 @@ function titleSeen() {
 }
 
 /** Story rooms show the meter, except while the boss-intro strip covers its spot. */
-export const noiseMeterShown = () => isNoisy() && game.state === 'playing' && !(game.bannerT > 0 && game.bannerTop);
+export const noiseMeterShown = () => isNoisy() && game.state === 'playing' && !(game.bannerT > 0 && game.bannerTop) && !mech.hidesTitle?.();
 
 /** Noise meter under the room label: the bar, the tier marks and the tier name. No red or pink: those mean enemies. */
 function drawNoise(y) {
@@ -1091,7 +1091,7 @@ function setTouchButton(btn, k, secs, label) {
   if (btnCache.get(btn) === key) return;
   btnCache.set(btn, key);
   btn.style.setProperty('--k', k.toFixed(3));
-  btn.classList.toggle('cooling', !ready);
+  btn.classList.toggle('cooling', !ready); btn.classList.toggle('two', label.includes('\n'));
   btn.querySelector('.cd').textContent = text;
   btn.querySelector('.lbl').textContent = label;
 }

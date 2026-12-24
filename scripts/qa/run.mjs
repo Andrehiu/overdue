@@ -2267,7 +2267,7 @@ async function roomTextFlow(name, viewport) {
       ...[8, 15, 18, 23, 28, 33, 38, 43].map((w) => [`boss-${w}`, (O, q) => { O.startRun('story', q, { noGuide: true }); O.startWave(9); O.god(); for (let i = 0; i < 2400 && !(O.game.boss && O.game.bannerT > 0 && O.game.bannerTop); i++) O.stepN(1); O.stepN(60); }, w]),
       ...['author-night', 'author-sunken', 'author-horror', 'author-western', 'author-green', 'author-clock', 'author-draft'].map((k) => [k, (O, q) => { O.startAuthor(q, 20); O.god(); O.game.bannerT = 0; for (let i = 0; i < 2400 && !O.nameCard(); i++) O.stepN(1); O.stepN(30); }, k]),
       ['endless-boss', (O) => { O.startRun('endless'); O.startWave(10); O.god(); O.stepN(500); }],
-      ['duel-bell', (O) => { O.startRun('story', 24); O.startWave(3); O.god(); for (let i = 0; i < 7200 && O.duel?.duel?.state !== 'toll'; i++) { O.player.hp = 999; O.stepN(1); } O.stepN(20); }],
+      ['duel-bell', (O) => { O.startRun('story', 24); O.startWave(3); O.god(); for (let i = 0; i < 7200 && O.duel?.duel?.state !== 'toll'; i++) { O.player.hp = 999; O.stepN(1); } O.stepN(20); window.__bellOver = O.noiseMeterShown(); }],
       ['trapped', (O) => { for (let k = 0; k < 30; k++) { O.startRun('story', [7, 12, 17, 22, 27, 32][k % 6]); const q = O.lib.plan(); if (q) { O.startWave(q.room); O.god(); O.stepN(500); break; } } }],
     ];
     const least = viewport.width === 667 ? 10 : 11, bad = { small: [], font: [], cut: [], over: [], rule: [] }; let words = 0;
@@ -2291,6 +2291,7 @@ async function roomTextFlow(name, viewport) {
     record(area, "every word in a room is in the menus' rounded font", !bad.font.length, bad.font.join('; '));
     record(area, 'no word is cut off at the edge of the screen', !bad.cut.length, bad.cut.join('; '));
     record(area, "a special room's rule stays under its timer", !bad.rule.length, bad.rule.join('; '));
+    record(area, "the duel bell hangs alone: no noise bar and no room number under it", await page.evaluate(() => window.__bellOver) === false);
     record(area, 'no line lies on another', !bad.over.length, bad.over.join('; '));
     const deals = [];
     for (const n of [3, 4, 5]) {   // the perk screen: a Masterwork message lies on no card, the hint line on no tag

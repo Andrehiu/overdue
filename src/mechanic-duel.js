@@ -317,7 +317,8 @@ function drawWorld(ctx) {
   if (q) ART.drawFanCount(ctx, player.x + 60, player.y - 50, q.count, env);
   if (R.bounty) {
     const age = game.time - R.bounty.at;
-    if (age > BOUNTY_LIFE) R.bounty = null; else ART.drawBounty(ctx, player.x, Math.max(90, player.y - 66), { amount: R.bounty.amount, t: age }, env);
+    // under the player: the streak and other words come up above them
+    if (age > BOUNTY_LIFE) R.bounty = null; else ART.drawBounty(ctx, player.x, player.y + 84 < H - 60 ? player.y + 84 : Math.max(90, player.y - 110), { amount: R.bounty.amount, t: age }, env);
   }
   if (R.shot) drawShot(ctx, R.shot);
 }
@@ -359,7 +360,7 @@ function drawHud(ctx) {
   const b = fitButton(d, v, O.btn, held);
   if (b) ART.drawDrawButton(ctx, s.btn.x, s.btn.y, s.btn.r, b, env);
   const res = fitResult(d, v, O.res);
-  if (res) ART.drawDuelResult(ctx, s.W / 2, Math.min(118, s.H * 0.32), res, env);
+  if (res) ART.drawDuelResult(ctx, s.W / 2, Math.min(136, s.H * 0.32), res, env);
   if (call) drawCall(ctx, s.btn, R.press?.k || 0);
   ctx.restore();
 }
@@ -444,6 +445,7 @@ addMechanic('duel', {
     if (run.duel.cfg.caller === 'player' && !tipSeen('duel-call')) { markTip('duel-call'); const room = R; setTimeout(() => { if (R === room && game.state === 'playing') toast('Make it Rowdy, then hold SHHH! to call a duel.', 4200, true); }, 2600); }
   },
   step(dt) { if (R) { stepRoom(dt); stepDuel(dt); } },
+  hidesTitle: () => !!R?.duel && !!fitBell(R.duel, view(R.duel), O.bell),   // the bell hangs there
   leave() { btnShhh.style.opacity = ''; btnShhh.classList.remove('tolling'); R = null; },
   roomEnd() { if (!R) return; handle(cancel(R.duel)); if (R.gun) leave(); payCoins(); btnShhh.style.opacity = ''; btnShhh.classList.remove('tolling'); },
   shhh: pressShhh,
