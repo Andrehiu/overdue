@@ -27,7 +27,7 @@ import { splits, splitHp, SPLIT, STAMP, MAX_STAMPS, stampStep, inStamp, hardback
 import { tidePhase } from './tide.js';
 import { chapterFor, WINGS, roomsIn, bossRoom, eliteRoom, SURVIVE_SECONDS, difficulty, composeRoom, layoutSeed, roomShape, openShape, specialRoom, composeExtra } from './story.js';
 import { placeName } from './book-menu.js';
-import { DOORS, soleDoor, doorOffer, applyDoor, doorReward, mysteryPrize, rarePick } from './doors.js';
+import { DOORS, doorLine, soleDoor, doorOffer, applyDoor, doorReward, mysteryPrize, rarePick } from './doors.js';
 import { GUIDE_FLAG, shouldGuide, GUIDE_BEATS, badgeFlag, badgedCards } from './newplayer.js';
 import { normalizeProgress, applyRenovations, runBonuses, unlockEverything } from './meta.js';
 import { applyKits, bagFlags, braceWeight, stampCards, applyStamp, healPickDue, kitField } from './kits.js';
@@ -567,7 +567,7 @@ function waveCleared() {
 /** A door's words. Where the Mystery Shelf can't give a cursed book yet, it doesn't say it might. */
 function doorText(d) {
   if (d?.id !== 'mystery' || !noCursedPrize(game.mode, game.wingN, progress.cleared)) return d;
-  return { ...d, line: 'Same room · a bonus perk', banner: '🎲 Mystery Shelf: a bonus perk' };
+  return { ...d, line: 'Same room · a bonus perk', gain: 'A bonus perk', banner: '🎲 Mystery Shelf: a bonus perk' };
 }
 
 /** Mystery Shelf prize: 50% a cursed book you don't own (offered: take it or walk away), otherwise a bonus perk pick before the normal one. */
@@ -739,7 +739,7 @@ function showDoors(offer) {
     b.querySelector('.key').textContent = String(i + 1);
     b.querySelector('.icon').innerHTML = icon(d.id);
     b.querySelector('strong').textContent = d.name;
-    b.querySelector('.line').textContent = doorText(d).line;
+    b.querySelector('.line').textContent = doorLine(doorText(d), d.fixed ? null : specialAt(game.wingN, game.wave + 1));
     b.addEventListener('click', () => chooseDoor(id));
     box.appendChild(b);
   });
