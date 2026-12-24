@@ -120,6 +120,21 @@ export const PROPS = {
     tPoly(g, [[-44, -84], [0, -112], [44, -84]], '#c0392f', LV); for (const s of [-1, 1]) tBox(g, s > 0 ? 28 : -37, -86, 9, 52, 1, '#a8512f', LV); g.fillStyle = '#4a1f1e'; g.fillRect(-27, -83, 54, 47);
     shape(g, [[-22, -46], [-14, -52, -13, -66], [-12, -80, 0, -80], [12, -80, 13, -66], [14, -52, 22, -46]], '#ffb347', [0, -62, 20, 17]); tEll(g, 0, -42, 5.4, 5.4, '#ffcf8a', LV); tEll(g, 0, -46, 22, 3, '#ffcf8a', LV, 0, 3); fillEll(g, 0, -96, 4, 4, GOLD);
   }],
+  // ---- The Unwritten: over the top edge of the draft, left of the corner that is gone
+  39: ['a hat folded from a blank sheet', (g) => {
+    tPoly(g, [[-52, -42], [-8, -92], [36, -42]], PAPER, LV); tPoly(g, [[-8, -92], [-8, -44], [36, -42]], '#e6cfc6', LV, 2.4); tPoly(g, [[-60, -46], [44, -46], [36, -31], [-52, -31]], '#fffaf0', LV); g.setLineDash([5, 5]); stroke(g, [[-42, -38.5], [28, -38.5]], '#e0243c', 2.6); g.setLineDash([]);
+  }],
+  40: ['sticky notes for hair', (g) => {
+    for (const [x, y, a, c] of [[-50, -44, -0.62, '#ff8fb0'], [32, -46, 0.55, '#ffb04e'], [-32, -58, -0.32, '#ffd54a'], [14, -60, 0.28, '#ff7d7d'], [-9, -65, -0.03, '#ff9dc0']]) at(g, x, y, a, (q) => { tBox(q, -14, -17, 28, 34, 1.5, c, LV); for (const v of [-8, -1]) stroke(q, [[-7, v], [7, v - 0.6]], '#7a2440', 2.8); });
+  }],
+  41: ['a fat black marker', (g) => {
+    at(g, -6, -56, -0.16, (q) => { tBox(q, -50, -13, 66, 26, 5, '#4a2a48', LV); stroke(q, [[-42, -7], [8, -7]], '#b58aa8', 3); tBox(q, -28, -13, 26, 26, 1, PAPER, LV); stroke(q, [[-22, 0], [-8, 0]], INK, 6); tBox(q, 14, -10, 14, 20, 2, RED, LV); tPoly(q, [[28, -8], [44, -5], [46, 3], [28, 8]], '#241420', LV); tBox(q, -60, -11, 12, 22, 3, RED, LV); });
+    for (const [x0, x1, y] of [[-54, -8, -86], [6, 34, -90]]) for (const [c, w] of [[PAPER, 13], [INK, 8.4]]) stroke(g, [[x0, y], [x1, y - 3]], c, w);
+  }],
+  42: ['an eraser, half used up', (g) => {
+    at(g, -8, -58, -0.13, (q) => { shape(q, [[-46, -18], [30, -18], [47, -13, 40, 2], [36, 16, 18, 17], [-46, 17]], '#ff8fa0', [0, 0, 46, 18]); tPoly(q, [[-46, -18], [4, -18], [-2, 17], [-46, 17]], '#fff1e2', LV); for (const x of [-37, -13]) stroke(q, [[x, -15], [x - 1, 14]], '#c4213c', 6); });
+    for (const [x, y, r] of [[43, -76, 4.4], [51, -64, 3.4], [38, -90, 3], [54, -82, 2.6]]) tEll(g, x, y, r, r * 0.8, '#ffb3bd', LV, 0.4, 3);
+  }],
 };
 /** Whose props hang on which body: the prop number is the chapter's wing. */
 const BODY = { 'author-night': [1, 7], 'author-sunken': [11, 17], 'author-horror': [19, 22], 'author-western': [24, 27], 'author-green': [29, 32], 'author-clock': [34, 37], 'author-draft': [39, 42] };
