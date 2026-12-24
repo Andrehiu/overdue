@@ -61,19 +61,26 @@ const card = (kind, name, book, own) => part(own ? `be|card|${name}` : `au|${kin
 const BOOK_PAPER = { editor: 'author-night', inkmaw: 'author-sunken', mort: 'author-horror', pen: 'author-western', perennial: 'author-green', grandfather: 'author-clock' };
 export const NAMED_BOSSES = Object.keys(BOOK_PAPER);
 const known = (kind) => (PAPER[kind] ? kind : BOOK_PAPER[kind] || 'author-night');
-/** Where his name is stamped, as a boss's place: The Grandfather's case fills the middle, so his lies beside it. */
-export const cardFor = (kind, x, y) => (kind === 'grandfather' ? { x: x + 330, y: y + 20 } : { x, y });
 export const CARD_DROP = 122;   // px below him
-/** Where his name card lies for a boss at (x, y), with its trimmings (world px): the panel with his line keeps off it. */
-export function cardBox(x, y, W, H, drop = CARD_DROP) { const cx = Math.max(HW + 20, Math.min(W - HW - 20, x)), cy = Math.min(H - HH - 14, y + drop); return { x: cx - HW - 14, y: cy - HH - 12, w: HW * 2 + 28, h: HH * 2 + 24 }; }
-/** How far below him it lies: clear of the player at `p`, who would stand on the words. */
-export function cardDrop(x, y, W, H, p) {
-  const q = cardBox(x, y, W, H); if (p.x < q.x - 20 || p.x > q.x + q.w + 20 || p.y < q.y - 26 || p.y > q.y + q.h + 34) return CARD_DROP;
-  const under = p.y + 28 + HH + 4 - y; return y + under <= H - HH - 14 ? under : CARD_DROP;
+/** A card's box with its trimmings, from its middle (world px). */
+export const cardBox = (c) => ({ x: c.x - HW - 14, y: c.y - HH - 12, w: HW * 2 + 28, h: HH * 2 + 24 });
+/** What the card keeps off: the player, and the boss's own body (The Grandfather's case is tall and wide). */
+export const heroBox = (p) => ({ x: p.x - 34, y: p.y - 46, w: 68, h: 80 });
+export const bodyBox = (kind, x, y) => (kind === 'grandfather' ? { x: x - 108, y: y - 164, w: 216, h: 490 } : { x: x - 60, y: y - 70, w: 120, h: 130 });
+const shared = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+/** The middle of his name card: below him (The Grandfather's beside him), or moved over when the player stands there. Fixed as he arrives. */
+export function cardSpot(kind, x, y, hero, W, H) {
+  const fit = (cx, cy) => ({ x: Math.max(HW + 20, Math.min(W - HW - 20, cx)), y: Math.max(HH + 60, Math.min(H - HH - 14, cy)) }), big = kind === 'grandfather', y0 = big ? y + 142 : y + CARD_DROP;
+  const spots = big ? [fit(x + 330, y0), fit(x - 370, y0), fit(x + 370, y0 - 120), fit(x - 370, y0 - 120)] : [fit(x, y0)];
+  if (hero) { const over = HW + 14 + 35; if (!big) spots.push(fit(hero.x - over, y0), fit(hero.x + over, y0), fit(x - HW - 80, y), fit(x + HW + 80, y)); }
+  const keep = [bodyBox(kind, x, y)]; if (hero) keep.push(heroBox(hero));
+  let best = spots[0], least = Infinity;
+  for (const c of spots) { const b = cardBox(c), n = keep.reduce((t, k) => t + shared(b, k), 0); if (n < least) { best = c; least = n; } if (!n) break; }
+  return best;
 }
 /** grow 0..1 = the stamp coming down. */
 export function drawNameCard(ctx, q, alpha = 1, grow = 1) {
-  if (alpha <= 0 || grow <= 0) return; const kind = known(q.kind), was = ctx.globalAlpha, at = cardFor(q.kind, q.x, q.y), x = Math.max(HW + 20, Math.min(q.W - HW - 20, at.x)), y = Math.min(q.H - HH - 14, at.y + (q.drop ?? CARD_DROP));
+  if (alpha <= 0 || grow <= 0) return; const kind = known(q.kind), was = ctx.globalAlpha, { x, y } = q.card || cardSpot(q.kind, q.x, q.y, null, q.W, q.H);
   ctx.globalAlpha = was * alpha * clamp01(grow * 2); lay(ctx, card(kind, q.name, q.book, kind !== q.kind && !!BOOK_PAPER[q.kind]), x, y, PAPER[kind].tilt, mix(1.5, 1, grow * grow)); ctx.globalAlpha = was;
 }
 
