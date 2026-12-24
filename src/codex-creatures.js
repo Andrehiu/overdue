@@ -18,7 +18,7 @@ export const CREATURES = [
   c('western', 'tumble', '🌾', 'Tumblepage', 'Hit it while it is small: it grows as it rolls with the wind.'),
   c('western', 'rattler', '🐍', 'Rattlespine', 'When it rattles, step off the line it is about to strike.'),
   c('western', 'dust', '🧥', 'Dust Jacket', 'Stay out of the dust cloud it kicks up, which hides enemies.'),
-  c('western', 'vulture', '🦅', 'Paper Vulture', 'Grab your fines before it dives, or beat it to get them back.'),
+  c('western', 'vulture', '🦅', 'Paper Vulture', 'Pick up your fines before it dives, or beat it to get them back.'),
   c('conservatory', 'snapdragon', '🌺', 'Snapdragon', 'Dodge its bite, then hit it while it is stuck open.'),
   c('conservatory', 'puff', '🌼', 'Pollen Puff', 'Pop it from a distance: its cloud makes you sneeze and scatters your throws.'),
   c('conservatory', 'hog', '🦔', 'Hedge Hog', 'Get out of its rolling line, then hit it while it is dizzy.'),

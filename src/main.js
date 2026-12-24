@@ -831,7 +831,7 @@ function banishCard(wrap, u) {
   const next = currentChoices.slice();
   if (repl) next[i] = repl; else next.splice(i, 1);
   sound.play('click');
-  toast(`✕ ${u.name} not again this shift`);
+  toast(`✕ ${u.name}: not again this shift`);
   cardsArmedAt = performance.now() + 150;
   const done = () => {
     currentChoices = next;
@@ -906,7 +906,7 @@ function buildCard(u, i, mode = '') {
     const x = document.createElement('button');
     x.className = 'banish';
     x.type = 'button';
-    x.append('✕ Not again', cap('this shift'));
+    x.append('✕ Banish', cap('not again this shift'));
     x.title = `${u.name}: not again this shift`;
     x.addEventListener('click', () => banishCard(wrap, u));
     wrap.appendChild(x);
