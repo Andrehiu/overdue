@@ -2176,18 +2176,18 @@ async function titleFlow(name, viewport) {
   page.on('pageerror', (e) => errs.push(e.message));
   const boot = async () => { await page.goto(URL0); await page.waitForFunction(() => window.__overdue && document.querySelector('.title-shelf')?.width > 0); };
   const look = async (tag, more = '') => {
-    await page.screenshot({ path: join(OUT, `title-${tag}-${name}.png`) });
+    await page.screenshot({ path: join(OUT, `title-${tag}-${name}.png`), animations: 'disabled' });
     const out = await page.evaluate(() => {
       const t = document.getElementById('title'), on = (e) => e.offsetParent && e.getClientRects().length, bs = [...t.querySelectorAll('button')].filter(on);
       return { fits: t.scrollHeight <= t.clientHeight + 2, small: bs.filter((b) => b.offsetHeight < 44).map((b) => b.dataset.act), cut: [...t.querySelectorAll('h1, p, button, .cap')].filter((e) => on(e) && e.scrollWidth > e.clientWidth + 2).map((e) => e.textContent.trim().slice(0, 30)),
-        tiny: [...t.querySelectorAll('.cap')].filter(on).filter((c) => parseFloat(getComputedStyle(c).fontSize) < 11).length, buttons: bs.length, cap: t.querySelector('#btnContinue .cap').textContent };
+        tiny: [...t.querySelectorAll('.cap')].filter(on).filter((c) => parseFloat(getComputedStyle(c).fontSize) < 11).length, buttons: bs.length, menus: bs.map((b) => b.dataset.act), cap: t.querySelector('#btnContinue .cap').textContent };
     });
-    record(area, `${tag}: fits, every button 44 px, no words cut or under 11 px`, out.fits && !out.small.length && !out.cut.length && !out.tiny && (!more || out.cap.endsWith(more)), JSON.stringify(out));
+    record(area, `${tag}: fits, every button 44 px, no words cut or under 11 px`, out.fits && !out.small.length && !out.cut.length && !out.tiny && (tag === 'new' || ['play', 'shop', 'howto', 'leaderboard', 'codex', 'settings'].every((a) => out.menus.includes(a))) && (!more || out.cap.endsWith(more)), JSON.stringify(out));
   };
   try {
     await ctx.addInitScript(() => { try { if (!localStorage.getItem('overdue.tips.v1')) localStorage.setItem('overdue.tips.v1', '{"seen":["a2hs-off","bag-unlock"]}'); } catch { /* blocked */ } });
     await boot(); await look('new');
-    await page.evaluate(() => { localStorage.setItem('overdue.tips.v1', '{"seen":["a2hs-off","bag-unlock","firstrun"]}'); __overdue.unlockAll(); __overdue.setFines(1234); });
+    await page.evaluate(() => { localStorage.setItem('overdue.tips.v1', '{"seen":["a2hs-off","bag-unlock","firstrun"]}'); __overdue.unlockAll(); __overdue.setFines(1234); localStorage.setItem('overdue.best.v1', '{"score":900,"wave":6}'); localStorage.setItem('overdue.codex.v1', '{"seen":["damage"],"found":[]}'); });
     await boot(); await look('returning');
     await page.evaluate(() => { __overdue.startRun('story', 13); __overdue.startWave(3); });
     await boot(); await look('waiting', 'room 3');
