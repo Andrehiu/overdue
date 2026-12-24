@@ -1,5 +1,6 @@
 // OVERDUE! — Night Shift at the Meme Library
 // Engine: fixed-timestep loop, flow-field AI, dynamic lighting, procedural audio, roguelite perks.
+import { sharpness, slowWatch } from './sharpness.js';
 import { chooseTarget, leadPoint } from './autoaim.js';
 import { bannerDuration } from './banner.js';
 import { W, H, CELL, COLS, ROWS, PORTRAIT, setGrid, gridForAspect, areaK, generateArena, isSolidPx, cellOf } from './arena.js';
@@ -137,12 +138,13 @@ function applyLayout(force = false) {
   document.body.classList.toggle('portrait', PORTRAIT);
   resize();
 }
+const slow = slowWatch();   // steps the canvas down when play stays slow; this session only
 function resize() {
   const scale = Math.min(vw() / W, vh() / H);
   const [lc, lr] = gridForAspect(vw() / vh());   // the legacy (v1.13.1) grid for this screen
   const k = Math.max(1, Math.min(vw() / (lc * CELL), vh() / (lr * CELL)) / scale);
   const cw = Math.floor(W * scale), ch = Math.floor(H * scale);
-  setView(DPR_OVERRIDE || Math.min(2, window.devicePixelRatio || 1), cw / W, k, W / k, H / k);   // dpr, viewScale, uiK, UW, UH (state.js)
+  setView(DPR_OVERRIDE || sharpness(window.devicePixelRatio, cw, ch, slow.step), cw / W, k, W / k, H / k);   // dpr, viewScale, uiK, UW, UH (state.js)
   stage.style.width = cw + 'px'; stage.style.height = ch + 'px';
   stage.style.setProperty('--ui-scale', String(Math.max(0.55, Math.min(1.25, scale * uiK))));
   document.body.style.setProperty('--room-text', `${smallest(cw)}px`);   // the buttons over play
@@ -1917,6 +1919,7 @@ function frame(now) {
   if (debugFreeze) { last = now; render(); return; } // debug: simulation frozen, still drawing (art screenshots)
   if (botDrive) { last = now; return; } // balance bot steps the simulation itself, faster than real time
   const dt = Math.min(0.1, (now - last) / 1000);
+  if (!DPR_OVERRIDE && !DEBUG && slow.frame((now - last) / 1000, game.state === 'playing' || game.state === 'waveclear')) resize();   // drawn again below, so no flicker
   last = now;
   setFps(lerp(fps, 1 / Math.max(dt, 1e-3), 0.05));
   const p0 = PERF ? performance.now() : 0;   // ?perf=1 only: JS time of the simulation and of render()
@@ -2045,7 +2048,7 @@ if (DEBUG) {
     noiseTide: tideState, inkEscape, useMechanic: (hooks) => { addMechanic('qa', hooks); qaMechanic = 'qa'; }, setTide: (t) => { game.tideT = t; game.tidePh = tidePhase(t).phase; },   // QA: jump to a point of the tide cycle (v1.30.0)
     bossStripX0, render, god: () => { player.hp = 999; stats.maxHp = 999; },
     grant: (id) => { if (!game.owned[id] || byId(id).kind !== 'master') take(byId(id)); },   // a Masterwork already granted by its 3/3 is not applied twice
-    get statusMetrics() { return sm; }, get look() { return lookLead; }, cardCost, zaps, statusSprite, get runCounters() { return rl; }, get lastRun() { return game.lastRun; }, ui: () => ({ uiK, viewScale, dpr, W, H, UW, UH }),
+    get statusMetrics() { return sm; }, get look() { return lookLead; }, cardCost, zaps, statusSprite, get runCounters() { return rl; }, get lastRun() { return game.lastRun; }, ui: () => ({ uiK, viewScale, dpr, W, H, UW, UH }), sharpness: (d) => { setView(d, viewScale, uiK, UW, UH); canvas.width = Math.round(parseFloat(stage.style.width) * d); canvas.height = Math.round(parseFloat(stage.style.height) * d); },
     showCards: (ids) => renderCards(ids.map(byId)),
     showHealPick, waveCleared, forceEvent, pickupsList: () => pickups, hazardsList: () => hazards, get page() { return pageSpot(); }, get event() { return game.event; },
     showFreePerk: (id, label) => { queueFreePerk(byId(id), label); flushFreePerks(); }, showUpgrades, showDoors, nextRoom, texts, get cursedOffer() { return game.cursedOffer; }, takeCursed: (take) => { cardsArmedAt = 0; resolveCursedOffer(take); }, get rareId() { return game.rareId; }, get door() { return game.door; },
