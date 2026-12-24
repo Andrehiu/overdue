@@ -10,7 +10,7 @@
 ## Running
 | Session | Task | Branch | Until (SGT) |
 |---|---|---|---|
-| session_014kswNkNRNfAQ1ikeCisWQo (menus) | Shelf first for everyone, chapter names clear of the "New" tag, tester line off the buttons | `claude/menus-shelf-first` (or `claude/menus-style`) | 09:20 |
+| session_014kswNkNRNfAQ1ikeCisWQo (menus) | Shelf first for everyone, chapter names clear of the "New" tag, tester line off the buttons, Codex Back at the top left (owner, 24 Dec) | `claude/menus-shelf-first` (or `claude/menus-style`) | 09:35 |
 
 Free, keep their machines: authors artist session_014kswNmpM8geuTrHGCjumMD, mix A session_014kswNkv3f4iJFCJyxM8o1v, fixer session_014kswNhE9i4Xd7ecyfX3ZbL, session B session_014kswNjfncx6q9RftK3kow8.
 
@@ -23,6 +23,7 @@ Free, keep their machines: authors artist session_014kswNmpM8geuTrHGCjumMD, mix 
 3. After the ship: lessons to docs/lessons.md, a row in docs/retro.md, ROADMAP.md state, 2.0.1 list below.
 
 ## Questions for the owner (work goes on with the default; don't ask again)
+- Asked 24 Dec 08:20: Back at the top left in every other menu too? Until answered: Codex only.
 - Pick a chapter up after closing the app: 2.0.1 (default) or 2.0? Needs new saved data.
 - Boss entrances: 2.1 (default) or 2.0? Endless harder after wave 40: stays as it is (default).
 
