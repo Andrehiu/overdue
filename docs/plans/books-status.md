@@ -11,12 +11,12 @@
 ## Running
 | Session | Task | Branch |
 |---|---|---|
-| session_014kswNmpM8geuTrHGCjumMD (authors artist, Opus) | Done and merged (acacf62). Free | `claude/authors-art` |
+| session_014kswNmpM8geuTrHGCjumMD (authors artist, Opus) | docs/handoffs/2.0.0-fair-arrivals.md: no hit before a boss has landed, doors name the special room | `claude/authors-art` |
 | session_014kswNjiphHxtZ9fyaDQNBg (artist, Opus) | docs/handoffs/2.0.0-goal-first.md: the next goal of a special room is seen first | `claude/water-clear` |
 | session_014kswNkWjCN2Ac75JJeBMZL (designer critic) | Done: 7.5/10, nothing stops the release | none |
-| session_014kswNiJZQY3K5kr1oP7KxU (reviewer critic, Opus) | On 3053f74 since 14:09, 45 min | none |
+| session_014kswNiJZQY3K5kr1oP7KxU (reviewer critic) | Done: 7.5/10, ship after two fairness fixes | none |
 | session_014kswNhRFxQrG6ihHX6wfz6 (code review, Opus) | Done 13:24 on 8bdee3e: 3 bugs, no crash, stuck room or lost save. Not checked: real Safari, Brace and Tote kits in special rooms, gamepad, backup codes, single file. Free | none |
-| session_014kswNizWV8a4sJ4TXn1geR (Sonnet) | Balance A: wings 2, 7, 13, 17, 20, 22, 25, 27 | `claude/special-balance-a` |
+| session_014kswNizWV8a4sJ4TXn1geR (Sonnet) | Balance A done at 3c8ac4b: no dial changed, the deaths were a bot that never dodged; measuring all 8 again on 3053f74 | `claude/special-balance-a` |
 | session_014kswNmNSQ6BSYPucAzjHhA (Sonnet) | Balance B: wings 30, 32, 35, 37, 40, 42 | `claude/special-balance-b` |
 
 The launch split is done and merged. Free, keep their machines: menus session_014kswNkNRNfAQ1ikeCisWQo (`claude/menus-style`), mix A session_014kswNkv3f4iJFCJyxM8o1v (`claude/books-mix-a`), fixer session_014kswNhE9i4Xd7ecyfX3ZbL (`claude/launch-buttons`), session B session_014kswNjfncx6q9RftK3kow8 (`claude/books-mix-b`, sends patches).
@@ -34,6 +34,7 @@ The launch split is done and merged. Free, keep their machines: menus session_01
 - Boss entrances: 2.1 (default) or 2.0? Endless harder after wave 40: stays as it is (default).
 
 ## Notes
+- **Reviewer critic on 3053f74: 7.5/10** (before 7.0 and 7.4). Now: hits before a boss lands, doors, DASH in "Don't wake it", the clock's line, captives. After launch: book bosses need entrances like the authors' (the finales are out-staged), a short rule under the timer, red overload in books 5-7 (Unwritten ch 3 room 6: three red lanes), Perennial 199 s against 105-134 s, an early scare in chapter 1 rooms 1-3, failure swarm of "Don't wake it" (47 enemies). Conservatory weakest book, Unwritten strongest. Both critics call the title screen the weakest screen.
 - **Designer critic on 3053f74: 7.5/10.** Now: the goal in special rooms, lamp behind ROOM n/n, Renovations at 1024 px. Later: room text at least 10 px (already on the 2.0.1 list), a brighter rim for small monsters (1.3:1 in The Horror and The Unwritten), hit flashes capped near a goal. The title (their 5/10) stays: owner's choice; the critic suggests the rounded font and a librarian beside the logo.
 - **Clean-up left alone (taste, after launch):** Pause muffles the music but doesn't silence it; the player covers a boss's subtitle after the entrance; tall hats cover ROOM n/n; the banner covers book-end bosses at first; the train timer jumps up after each cut; Bail out's captive stands in water. The "Overdue 2.0" notice (NOTICE in src/art/shelf.js) doesn't mention special rooms: planner suggests a line, show the owner.
 - **After 2.0 (planner audit, 24 Dec):** the texts in a room still use the old typewriter font while menus use the rounded one: change them to the rounded font in 2.0.1 (owner, 24 Dec: "Rounded is good"). Reroll sits top right (rarely used: stays). End-screen buttons stay in the middle (once per shift).

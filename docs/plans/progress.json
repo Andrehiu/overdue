@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-24T06:16:52Z",
- "headline": "2.1 is merged into 2.0 and in the preview, with every bug found so far fixed. Only the balance of the special rooms is still open. Nothing new is live.",
+ "updated": "2026-12-24T06:18:21Z",
+ "headline": "Both outside critics give 2.0 with 2.1 a 7.5 of 10: nothing broken. Two unfair moments and the special rooms' goals are being fixed before launch. Nothing new is live.",
  "stages": [
   {
    "id": "s01",
@@ -246,15 +246,15 @@
   {
    "id": "w45",
    "order": 10,
-   "task": "Bosses in their book's colour (2.1)",
-   "latest": "Done and merged",
-   "note": "Merged"
+   "task": "No hit before a boss has landed; honest doors",
+   "latest": "Started",
+   "note": "Running"
   },
   {
    "id": "w46",
    "order": 11,
    "task": "Special rooms: fair in books 1-4?",
-   "latest": "6 of 8 chapters fine; the train robbery is too deadly",
+   "latest": "All 8 chapters fair; measuring once more",
    "note": "Running"
   },
   {
@@ -275,8 +275,8 @@
    "id": "w49",
    "order": 14,
    "task": "Two outside critics play 2.0 with 2.1",
-   "latest": "Design: 7.5 of 10, nothing stops the launch. The other one is still playing",
-   "note": "Running"
+   "latest": "Both done: 7.5 and 7.5 of 10",
+   "note": "Done"
   }
  ],
  "next": [
@@ -323,6 +323,11 @@
   }
  ],
  "log": [
+  {
+   "id": "l72",
+   "at": "2026-12-24T06:18:21Z",
+   "text": "Game critic: 7.5 of 10, ship after two fairness fixes"
+  },
   {
    "id": "l71",
    "at": "2026-12-24T06:16:52Z",
