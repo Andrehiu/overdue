@@ -12,7 +12,9 @@
 |---|---|---|---|
 | session_014kswNkNRNfAQ1ikeCisWQo (menus) | Shelf first for everyone, option A (Continue only on the title), one word per thing in all texts, audit fixes (words, pause and Banish tap areas, two-tap quit), all librarians playable in tester mode, chapter names clear of the "New" tag, tester line off the buttons, Back at the top left in every menu (owner, 24 Dec) | `claude/menus-shelf-first` (or `claude/menus-style`) | 11:15 |
 
-Free, keep their machines: authors artist session_014kswNmpM8geuTrHGCjumMD, mix A session_014kswNkv3f4iJFCJyxM8o1v, fixer session_014kswNhE9i4Xd7ecyfX3ZbL, session B session_014kswNjfncx6q9RftK3kow8.
+Also running, 2.1 only: authors artist session_014kswNmpM8geuTrHGCjumMD, The Harbourmaster in three looks and a prop per chapter boss (`claude/authors-art`, from next-210; first the page with looks, 10:15).
+
+Free, keep their machines: mix A session_014kswNkv3f4iJFCJyxM8o1v, fixer session_014kswNhE9i4Xd7ecyfX3ZbL, session B session_014kswNjfncx6q9RftK3kow8.
 
 **Last balance changes (bot wins, 96-120 games):** wing 2 84% (target 80), 4 68% (70), 7 53% (60), 16 33 -> 68% (spawnMult 1.7, eliteShare 0.65), 31 59 -> 51% (target 42; hpBoost 1.55). Still easy, accepted: 34 and 35 (+16, +12 over 48 games).
 

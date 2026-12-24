@@ -7,7 +7,7 @@
 |---|---|---|---|
 | **2.0** Seven books | Seven stories, each with its own rule | All of books.md and to-8.5.md, plus common monsters dressed per book and boss names that fit (owner, 23 Dec) | running |
 | **2.0.x** Fixes | It just works | Crashes, lost saves, unfair deaths; then chapters real players find too hard or easy; then readability | after 2.0 |
-| **2.1** Every book plays its own way | You do something different in every book | One special room per book (chapters 2 and 4, replaces a normal room), music per book, entrances for chapter bosses, a better last hit of a room | yes |
+| **2.1** Every book plays its own way | You do something different in every book | One special room per book (chapters 2 and 4, replaces a normal room), music per book, entrances for chapter bosses, a better last hit of a room, The Harbourmaster redrawn, a prop of their own for every chapter boss (owner, 24 Dec) | yes |
 | **2.2** The library | Your fines rebuild a place | Five rooms to restore: Café, Map room, Bindery, Notice board, Gallery (books.md); something to buy after book 3 | yes; prices need the owner's OK |
 | **2.3** Second Masterworks | The same perk, a different ending | 12 second Masterworks (books.md), chosen in the Bindery; different, not stronger (within 7 points) | rules yes |
 | **2.4** Final Notices | A reason to replay | Harsh rules for bigger payouts and a gold spine (books.md); endless that ends (needs the owner's yes: changes "endless stays as it was") | after 2.3 |
@@ -15,6 +15,10 @@
 
 **Dropped:** "a choice between two doors": the game has it (src/doors.js: Rare Books, Break Room, Mystery Shelf).
 **Order changed:** books.md had the library as 2.1. Special rooms go first because sameness is the biggest gap (critics 6-6.5, planner); the library is information and convenience.
+
+## Boss looks (2.1, owner 24 Dec: "add both to the 2.1 plan")
+- **The Harbourmaster redrawn** in the style of the other bosses. Same fight, same hitbox, same timings, same name. Three looks, one page, the owner picks.
+- **A prop for each of the 27 chapter authors** (chapters 1 to 4), so the same design isn't met four times: e.g. a night cap for Auntie Bedtime. It fits the name and book title in src/boss-names.js, changes the outline, and hides neither the eye, the warnings nor the hitbox. Drawing only, cached like the bodies, inside the speed budget.
 
 ## The seven special rooms (2.1)
 Movement only, one thumb. Failing never ends the run and never costs a heart by itself: the room just goes on as a normal room with normal fines. Success: a better pick or bonus fines. 45-75 seconds. Chapter 4's is the harder version.
