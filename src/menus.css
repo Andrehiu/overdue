@@ -261,7 +261,7 @@ body:has(#upgrade:not([hidden]), #doors:not([hidden])) #toast { top: auto; botto
 
 /* =============================================================== pause */
 #pause { display: grid; grid-template-columns: calc(300px * var(--ui-scale)) minmax(0, calc(600px * var(--ui-scale))); justify-content: center; align-content: center; column-gap: calc(var(--g) * 2.4); }
-#pause > * { margin: 0; } #pause h2 { grid-area: 1 / 1; align-self: end; } #pauseWhere { grid-area: 2 / 1; line-height: 1.2; } #pauseClue { grid-area: 3 / 1; line-height: 1.2; font-weight: 800; }
+#pause > * { margin: 0; } #pause h2 { grid-area: 1 / 1; align-self: end; } #pauseWhere { grid-area: 2 / 1; line-height: 1.2; } #pauseClue { grid-area: 3 / 1; line-height: 1.2; font-weight: 800; text-wrap: balance; }
 #pause .menu { grid-area: 4 / 1; min-width: 0; align-self: start; } #pause .menu button { min-height: 50px; }
 #pauseBuild { grid-area: 1 / 2 / span 3; align-self: end; } #pauseCombos { grid-area: 4 / 2; align-self: start; }
 #pause:not(:has(#pauseBuild:not([hidden]))) { grid-template-columns: calc(340px * var(--ui-scale)); }
@@ -353,6 +353,7 @@ body:has(#upgrade:not([hidden]), #doors:not([hidden])) #toast { top: auto; botto
 .nudge { position: absolute; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; background: rgba(20, 10, 8, .72); font-size: var(--t2); }
 .nudge-card { width: min(calc(560px * max(.8, var(--ui-scale))), 92%); max-height: 94%; overflow: auto; padding: var(--g) calc(var(--g) * 1.5) calc(var(--g) + 5px); line-height: 1.25; font-weight: 600; }
 .nudge-card h3 { margin: 0 0 .3em; font-size: calc(var(--t1) * .86); font-weight: 900; line-height: 1.1; } .nudge-card p { margin: 0 0 .4em; } .nudge-card ol { margin: 0 0 .7em; padding-left: 1.4em; } .nudge-card .menu.row { gap: 8px; }
+#dropRunText { text-wrap: balance; }
 #toast { position: absolute; z-index: 25; top: 4.5em; left: 50%; transform: translateX(-50%); width: max-content; max-width: 80%; padding: .35em 1em; font-size: var(--t2); font-weight: 800; line-height: 1.15; text-align: center; color: var(--paper); background: #4a2f26; border: 2.6px solid var(--ink-line); border-radius: 99px; box-shadow: 0 3px 0 rgba(0, 0, 0, .35); pointer-events: none; }
 #toast.low { top: auto; bottom: 4.2em; max-width: 60%; } #toast.foot { top: auto; bottom: .5em; }
 #toast.strip { top: auto; bottom: max(var(--floor, 5px), calc(var(--sa-b, 0px) * .5)); max-width: 60%; border-radius: 12px; font-size: var(--t3); padding: .15em .9em; border-width: 2px; }

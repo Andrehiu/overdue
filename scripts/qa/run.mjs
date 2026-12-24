@@ -19,6 +19,7 @@ import { median } from './stats.mjs';
 import { installTiming, seedRandom } from './timing.mjs';   // window.__calm / window.__stepUntil: use these instead of fixed waits (test/qa-timing.test.js enforces it)
 import { composeWave } from '../../src/waves.js';
 import { Rng } from '../../src/util.js';
+import { roomsIn } from '../../src/story.js';
 import { scanText, parseTerms, summarize } from './privacy.mjs';
 import { captureScenes, contrastReading, ringReading, SCENES } from './readability.mjs';
 import { captureAtmosphere, motionReading } from './atmosphere.mjs';
@@ -2104,6 +2105,71 @@ async function statusFlow() {
 
 // ---------------------------------------------------------------- v1.15.1: look & feel (enemy size, orbit books, Margin angles, boss phase change)
 /** 2.0.0: the 14 special rooms on every kind of screen: nothing to do lies under a button, the fines or the screen's edge, and a trapped librarian stands clear of it all. */
+// 2.0.1: the run that waits on this device. The page is really reloaded: a hit, a revive, a death, a cleared room, an endless
+// shift in between, a broken and an unknown save, and "start another chapter".
+async function resumeFlow(name, viewport) {
+  const record = recorder(), area = `resume/${name}`, ctx = await browser.newContext({ ...devices['iPhone 13 landscape'], viewport, screen: viewport }), page = await ctx.newPage(), errs = [];
+  page.on('pageerror', (e) => errs.push(e.message));
+  await ctx.addInitScript(() => { window.__qaNoNotice = true; });
+  const reload = async () => { await page.reload(); await page.waitForFunction(() => window.__overdue); };
+  const ev = (f, a) => page.evaluate(f, a);
+  const snap = () => ev(() => { const O = __overdue, g = O.game; return { state: g.state, wing: g.wingN, room: g.wave, hp: O.player.hp, revives: O.player.revives, seed: g.seed, special: O.special?.id || '', boss: !!g.boss, fines: O.progress.fines }; });
+  const saved = () => ev(() => JSON.parse(localStorage.getItem('overdue.run.v1')));
+  const title = () => ev(() => { const b = document.querySelector('#btnContinue'); return { shown: !b.hidden && !!b.offsetParent, cap: b.querySelector('.cap').textContent }; });
+  const bossBack = async () => { await page.click('#pause [data-act="resume"]'); return ev(() => { const O = __overdue; O.drive(true); for (let i = 0; i < 1200 && !O.game.boss; i++) { O.player.inv = 9; O.stepN(1); } return !!O.game.boss; }); };
+  const resume = async () => { await reload(); await page.click('#btnContinue'); await page.waitForFunction(() => __overdue.game.state === 'paused'); return snap(); };
+  try {
+    await page.goto(URL0); await page.waitForFunction(() => window.__overdue);
+    await ev(() => { const O = __overdue; O.unlockAll(); O.setProgress({ ...O.progress, reno: { ...O.progress.reno, secondwind: 1 } }); });
+    // a hit, in a special room and in a boss room
+    for (const kind of ['special', 'boss']) {
+      const before = await ev(([k, rooms]) => { const O = __overdue; O.drive(true); if (k === 'special') O.startSpecial('closing', 1); else { O.startRun('story', 2); O.startWave(rooms); for (let i = 0; i < 1200 && !O.game.boss; i++) { O.player.inv = 9; O.stepN(1); } } O.stepN(240); O.player.inv = 0; const full = O.player.hp; O.hurt(); O.stepN(2); return { full }; }, [kind, roomsIn(2)]);
+      const was = await snap(), cap = await (async () => { await reload(); return title(); })(), now = await resume();
+      record(area, `closed after a hit (${kind} room): Continue names the room, opens it paused, the hit stays`, was.hp < before.full && cap.shown && cap.cap.endsWith(`room ${was.room}`) && now.room === was.room && now.wing === was.wing && now.hp === was.hp && now.seed === was.seed && now.special === was.special && (kind !== 'boss' || (!!was.boss && await bossBack())) && now.fines === was.fines, `hp ${before.full} → ${was.hp} → ${now.hp}, "${cap.cap}", ${now.special || kind}`);
+      if (kind === 'special') { await reload(); await page.screenshot({ path: join(OUT, `resume-title-${name}.png`) }); await page.click('#btnContinue'); await page.screenshot({ path: join(OUT, `resume-paused-${name}.png`) }); }
+    }
+    // the used revive stays used
+    await ev(() => { const O = __overdue; O.drive(true); O.startRun('story', 2); O.startWave(3); O.stepN(60); O.die(); });
+    const up = await snap(), back = await resume();
+    record(area, 'closed during the revive: the revive stays used', up.revives === 0 && back.revives === 0 && back.hp === up.hp && back.room === 3, `revives ${back.revives}, hp ${back.hp}`);
+    // a death leaves nothing to go back to
+    await page.click('#pause [data-act="resume"]');
+    await ev(() => { const O = __overdue; O.drive(true); O.die(); });
+    const dying = await snap(); await reload();
+    const gone = { s: await saved(), t: await title() };
+    record(area, 'closed while dying: nothing waits', dying.state === 'dying' && gone.s === null && !/room \d/.test(gone.t.cap), `${dying.state}, "${gone.t.cap}"`);
+    // a cleared room replays, and its fines are banked once
+    const clear = () => ev(() => { const O = __overdue; O.drive(true); for (let i = 0; i < 1800 && O.game.state === 'playing'; i++) { O.killAll(); O.stepN(1); } return O.progress.fines; });
+    await ev(() => { const O = __overdue; O.startRun('story', 2); O.startWave(3); });
+    const base = (await snap()).fines, first = await clear();
+    await resume();
+    await page.click('#pause [data-act="resume"]');
+    const second = await clear();
+    record(area, 'closed after a clear: the room replays and its fines are not paid twice', first > base && second >= first && second - first <= 2, `banked ${base} → ${first} → ${second}`);
+    // another shift in between leaves it alone
+    const before = JSON.stringify(await saved());
+    await ev(() => { const O = __overdue; O.drive(true); O.startRun('endless'); O.stepN(120); O.die(); });
+    await reload();
+    record(area, 'an endless shift in between leaves the waiting run alone', JSON.stringify(await saved()) === before && (await title()).shown);
+    // another chapter asks first
+    await ev(() => __overdue.startRun('story', 4, { dropOk: false }));
+    const asked = await ev(() => !document.querySelector('#dropRun').hidden && document.querySelector('#dropRunText').textContent);
+    await page.screenshot({ path: join(OUT, `resume-drop-${name}.png`) });
+    if (asked) await page.click('#btnDropNo');
+    record(area, 'starting another chapter asks first; "Keep it" keeps the run', !!asked && JSON.stringify(await saved()) === before, String(asked));
+    // a save the game can't use is dropped without a word
+    for (const [what, raw] of [['broken', '{"v":1,'], ['from an unknown wing', JSON.stringify({ ...JSON.parse(before), wing: 99 })]]) {
+      await ev((r) => localStorage.setItem('overdue.run.v1', r), raw); await reload();
+      record(area, `a ${what} save is dropped`, (await saved()) === null && !/room \d/.test((await title()).cap));
+    }
+    const ms = await ev((r) => { const t = performance.now(); for (let i = 0; i < 100; i++) localStorage.setItem('qa.write', JSON.stringify(JSON.parse(r))); localStorage.removeItem('qa.write'); return (performance.now() - t) / 100; }, before);
+    record(area, 'one write of the run takes under 2 ms', ms < 2, `${ms.toFixed(2)} ms, ${before.length} characters`);
+    record(area, 'no page errors', !errs.length, errs.slice(0, 3).join('; '));
+  } catch (e) { record(area, 'resume flow', false, e.message.split('\n')[0]); }
+  await ctx.close();
+  return record.list;
+}
+
 async function specialsFlow(name, viewport) {
   const record = recorder(), area = `specials/${name}`, ctx = await browser.newContext({ ...devices['iPhone 13 landscape'], viewport, screen: viewport }), page = await ctx.newPage(), errs = [];
   page.on('pageerror', (e) => errs.push(e.message));
@@ -3372,6 +3438,7 @@ async function basicsFlow() {
   if (want('endscreen')) tasks.push(() => endScreenEdgeFlow());
   if (want('menus') || want('menustyle')) tasks.push(() => menuStyleFlow());
   if (want('perfmeter')) tasks.push(() => perfMeterFlow());
+  if (want('resume')) for (const [n, w, h] of [['844x390', 844, 390], ['667x331', 667, 331]]) tasks.push(() => resumeFlow(n, { width: w, height: h }));
   if (want('newplayer')) for (const [name, opts] of TARGETS) tasks.push(() => newPlayerFlow(name, opts));
   if (want('newperks')) tasks.push(() => newPerksFlow(...TARGETS[0]));
   if (want('deeperperks')) for (const [name, opts] of TARGETS) tasks.push(() => deeperPerksFlow(name, opts));
