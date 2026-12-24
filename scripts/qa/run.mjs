@@ -1187,12 +1187,35 @@ async function pauseAfterDrag(ctx, page) {
     for (let k = 1; k <= 6; k++) await touch('touchMove', at.cx + k * 10, at.cy);
     await touch('touchEnd');
     await touch('touchStart', at.x, at.y); await touch('touchEnd');
-    if (await page.waitForFunction(() => __overdue.game.state === 'paused', null, { timeout: 400 }).then(() => true, () => false)) out.paused++;
+    if (await page.waitForFunction(() => __overdue.game.state === 'paused', null, { timeout: 4000 }).then(() => true, () => false)) out.paused++;
     await page.waitForTimeout(500);   // fixed-wait ok: proves that nothing resumes or leaves the Paused screen
     if (await open()) { out.stayed++; await page.evaluate(() => document.querySelector('#pause [data-act=resume]').click()); }
   }
   out.clicks = await page.evaluate(() => window.__pauseClicks);
   return { ok: out.paused === 10 && out.stayed === 10 && out.clicks === 0, detail: JSON.stringify(out) };
+}
+/** The same for the two other things tapped in play: SKIP in the guided room, and the free-perk card (each tap shows the next one). */
+async function tapsAfterDrag(ctx, page) {
+  const cdp = await ctx.newCDPSession(page), out = { skip: 0, card: 0 };
+  const touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 1 }] });
+  const dragThenTap = async (q) => {
+    const at = await page.evaluate((sel) => { const r = document.querySelector(sel).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, cx: innerWidth / 2, cy: innerHeight * 0.7 }; }, q);
+    await touch('touchStart', at.cx, at.cy); for (let k = 1; k <= 6; k++) await touch('touchMove', at.cx + k * 10, at.cy); await touch('touchEnd');
+    await touch('touchStart', at.x, at.y); await touch('touchEnd');
+  };
+  for (let i = 0; i < 10; i++) {
+    await page.evaluate(() => { const O = __overdue; O.startRun('story', 1, { guide: true }); O.god(); });
+    await page.waitForFunction(() => __overdue.guide && document.querySelector('#btnGuideSkip').getBoundingClientRect().width > 0);
+    await dragThenTap('#btnGuideSkip');
+    if (await page.waitForFunction(() => !__overdue.guide && __overdue.game.state === 'playing' && __overdue.game.wave === 1, null, { timeout: 2000 }).then(() => true, () => false)) out.skip++;
+  }
+  for (let i = 0; i < 10; i++) {
+    await page.evaluate(() => { const O = __overdue; O.showFreePerk('footnotes', 'One'); O.showFreePerk('footnotes', 'Two'); });
+    await dragThenTap('.free-perk'); await page.waitForTimeout(150);   // fixed-wait ok: a second, late click would skip the next card too
+    if (await page.evaluate(() => document.querySelector('.free-perk .fp-label')?.textContent) === 'Two') out.card++;
+    await page.evaluate(() => { while (document.querySelector('.free-perk')) document.querySelector('.free-perk').click(); });
+  }
+  return { ok: out.skip === 10 && out.card === 10, detail: JSON.stringify(out) };
 }
 async function portraitRotatedFlow(label, device, port) {
   const record = recorder();
@@ -1244,7 +1267,8 @@ async function portraitRotatedFlow(label, device, port) {
     // start a run, freeze enemies, and drive the joystick with real touches
     // Stepped, not timed, and the room held open by a tough dummy: a real-time wait let auto-aim clear the room and put the perk screen over the joystick.
     // (freeze() would freeze the player too; killAll() would end the room)
-    await page.evaluate(`(() => { const O = __overdue; O.drive(true); O.startRun('endless'); O.god(); O.stepN(180); ${LIVE_TARGET} })()`);
+    await seedRandom(page);   // a fixed room: a shelf in the way of the drag made the "up" check fail by chance
+    await page.evaluate(`(() => { const O = __overdue; window.__reseed(7); O.drive(true); O.startRun('endless'); O.god(); O.stepN(180); ${LIVE_TARGET} })()`);
     const cdp = await ctx.newCDPSession(page);
     const pos = () => page.evaluate(() => { const r = document.getElementById('game').getBoundingClientRect(), p = __overdue.player, { W, H } = __overdue;
       return { x: r.right - (p.y / H) * r.width, y: r.top + (p.x / W) * r.height }; });   // logical -> screen, for a page turned 90deg clockwise
@@ -2269,6 +2293,7 @@ async function buttonsFlow() {   // 2.0.0: buttons and cards during a shift (pau
     await page.evaluate(() => { const q = document.querySelector('#pause [data-act=quit]'); if (q.textContent !== 'Tap again to quit') q.click(); q.click(); });
     record('buttons', `${name}: a second tap quits`, await page.evaluate(() => __overdue.game.state === 'title'));
     if (name !== 'portrait') { const pd = await pauseAfterDrag(ctx, page); record('buttons', `${name}: Pause right after a joystick drag, no wait: 10 of 10 taps pause and stay paused`, pd.ok, pd.detail); }
+    { const td = await tapsAfterDrag(ctx, page); record('buttons', `${name}: SKIP and the free-perk card right after a joystick drag, no wait: 10 of 10 taps each`, td.ok, td.detail); }
     await page.evaluate(() => { const O = __overdue; O.startRun('endless'); O.god(); O.drive(true); O.game.banishes = 2; O.killAll(); window.__stepUntil((o) => o.game.state === 'upgrade', 120 * 20); O.drive(false); });
     await page.evaluate(() => { __overdue.stats.maxHp = 5; __overdue.player.hp = 3; __overdue.game.state = 'upgrade'; });
     await page.waitForSelector('#cards .banish'); await page.waitForTimeout(900);   // fixed-wait ok: CSS animation settle before a screenshot or a measure

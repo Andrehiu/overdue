@@ -8,24 +8,35 @@ const NAME_RE = /^[A-Za-z0-9 _-]{1,12}$/;
 const LOCAL_KEY = 'overdue.halloffame.v1';
 const LOCAL_MAX = 50;
 
+const readLocal = () => {
+  try { const v = JSON.parse(localStorage.getItem(LOCAL_KEY)); return Array.isArray(v) ? v : []; } catch { return []; }
+};
+
+/** Write one run into this device's Hall of Fame. `at` names the run: filing it again (under a new name) replaces its row, never adds one.
+ *  Returns its rank, or 0 when it isn't among the top 50 kept. Throws when the browser blocks saving. */
+export function fileLocal(payload, at = Date.now()) {
+  const rows = readLocal().filter((r) => !(r.at === at && r.score === payload.score));
+  const entry = { name: payload.name, score: payload.score, wave: payload.wave, kills: payload.kills, kit: cleanKitField(payload.kit), at };
+  rows.push(entry);
+  rows.sort((a, b) => b.score - a.score || a.at - b.at);
+  const rank = rows.indexOf(entry) + 1;
+  try { localStorage.setItem(LOCAL_KEY, JSON.stringify(rows.slice(0, LOCAL_MAX))); }
+  catch { throw new Error('This browser blocked saving (private mode?).'); }
+  return rank > LOCAL_MAX ? 0 : rank;
+}
+
+/** The name an endless score saves itself under: the remembered one, else a neutral label. */
+export const autoName = (remembered) => (NAME_RE.test(String(remembered ?? '').trim()) ? String(remembered).trim() : 'You');
+
 /** Top scores kept in this browser. */
 function localBackend() {
-  const read = () => {
-    try { const v = JSON.parse(localStorage.getItem(LOCAL_KEY)); return Array.isArray(v) ? v : []; } catch { return []; }
-  };
   return {
     kind: 'device',
     label: 'Hall of Fame',
-    async top(limit = 10) { return read().slice(0, limit); },
-    async submit(payload) {
-      const rows = read();
-      const entry = { name: payload.name, score: payload.score, wave: payload.wave, kills: payload.kills, kit: cleanKitField(payload.kit), at: Date.now() };
-      rows.push(entry);
-      rows.sort((a, b) => b.score - a.score || a.at - b.at);
-      const rank = rows.indexOf(entry) + 1;
-      try { localStorage.setItem(LOCAL_KEY, JSON.stringify(rows.slice(0, LOCAL_MAX))); }
-      catch { throw new Error('This browser blocked saving (private mode?).'); }
-      return { rank, message: `Filed! #${rank} on this device.` };
+    async top(limit = 10) { return readLocal().slice(0, limit); },
+    async submit(payload, at) {
+      const rank = fileLocal(payload, at);
+      return { rank, message: rank ? `Filed! #${rank} on this device.` : 'Not in this device’s top 50.' };
     },
   };
 }

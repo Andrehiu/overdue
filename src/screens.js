@@ -15,6 +15,7 @@ import { BUILD } from './version.js';
 import { NEW_IN_1_15, NEW_IN_1_27, pips, byId, normalizeTips } from './upgrades.js';
 import { bagUnlocked, RENOVATIONS, level, nextCost, renoText, canBuy, buy, strapCost, slots, buyStrap, buyKit, normalizeProgress, resetProgress, bankStep, runBonuses, unlockEverything, PROGRESS_KEY } from './meta.js';
 import { KITS, kitById } from './kits.js';
+import { fileLocal, autoName } from './backend.js';
 import { roomsIn, WINGS } from './story.js';
 import { bookOf, chapterOf } from './books.js';
 import { chapterLabel, contInfo, nextUp, openBooks, placeName } from './book-menu.js';
@@ -406,6 +407,20 @@ async function toggleFullscreen() {
   } catch { toast('Fullscreen isn\u2019t available here'); }
 }
 
+/** An endless score files itself on this device the moment the shift ends, so closing the app can't lose it. Submit renames that row. */
+function autoFile(score) {
+  filedAt = 0;
+  if (!score) return '';
+  const at = Date.now();
+  const payload = { name: autoName(loadJSON('overdue.name.v1').name), score, wave: game.wave, kills: game.kills, kit: game.kit };
+  let rank = 0;
+  try { rank = fileLocal(payload, at); } catch (e) { return e.message; }
+  if (!rank) return '';
+  filedAt = at;
+  return backend.kind === 'device' ? `Saved as ${payload.name}: #${rank} on this device.` : 'Saved on this device. Submit for the shared board.';
+}
+let filedAt = 0;   // the `at` of this shift's row on this device
+
 async function loadLeaderboard(list, highlight = null) {
   for (const h of document.querySelectorAll('.lb-title')) h.textContent = backend.label;
   list.textContent = '';
@@ -476,7 +491,8 @@ export function showGameOver() {
   layEnd(rows, { won, story, unlocked: res.unlockedWing });
   const form = $('#scoreForm');
   form.hidden = story;
-  $('#submitMsg').textContent = story && !won ? 'Story shifts aren’t ranked. Endless shift scores go to the Hall of Fame.' : '';
+  const filed = story ? '' : autoFile(score);
+  $('#submitMsg').textContent = story && !won ? 'Story shifts aren’t ranked. Endless shift scores go to the Hall of Fame.' : filed;
   const nextBtn = $('#btnNextWing'), next = won ? nextUp(progress, game.wingN, tester.on) : null;
   nextBtn.hidden = !next;
   nextWing = next;
@@ -489,7 +505,7 @@ export function showGameOver() {
   $('#toast').hidden = true; clearTimeout(toastTimer);
   showScreen('gameover');
   showLostCard(story ? game.pageFound : null);
-  if (!story) loadLeaderboard($('#goList'));
+  if (!story) loadLeaderboard($('#goList'), filedAt && backend.kind === 'device' ? { name: autoName(loadJSON('overdue.name.v1').name), score } : null);
   maybeNudge(won, game.playTime);
   if (!touch.enabled) (story ? (nextBtn.hidden ? $('#btnAgain') : nextBtn) : $('#nameInput')).focus();
 }
@@ -605,7 +621,8 @@ export function initScreens() {
     const btn = e.submitter || $('#scoreForm button');
     btn.disabled = true; msg.textContent = 'Filing your record…';
     try {
-      const res = await backend.submit(payload);
+      const res = await backend.submit(payload, filedAt || undefined);
+      if (backend.kind !== 'device' && filedAt) { try { fileLocal(payload, filedAt); } catch { /* the shared board has it */ } }
       msg.textContent = res.message;
       $('#scoreForm').hidden = true;
       loadLeaderboard($('#goList'), payload);
