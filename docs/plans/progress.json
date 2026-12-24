@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T15:04:26Z",
+ "updated": "2026-12-24T15:22:06Z",
  "headline": "Overdue 2.0 is live. Five helpers are now fixing everything on the 2.0.1 list.",
  "stages": [
   {
@@ -282,7 +282,7 @@
    "id": "r1",
    "order": 20,
    "task": "2.0.1: bigger, rounded words in the rooms",
-   "latest": "Removing the green lines; showing what slows you",
+   "latest": "Done: clear water, green lines gone",
    "note": "Running"
   },
   {
@@ -296,14 +296,14 @@
    "id": "r3",
    "order": 22,
    "task": "2.0.1: endless scores save themselves, continue a chapter",
-   "latest": "Making every screen fit your phone",
+   "latest": "Done: every screen fits your phone",
    "note": "Running"
   },
   {
    "id": "r4",
    "order": 23,
    "task": "2.0.1: speed, weak perks, balance",
-   "latest": "Fixing the lag in The Tide Pools",
+   "latest": "Lag fix is in; keeping iPads sharp",
    "note": "Running"
   },
   {
@@ -317,14 +317,14 @@
    "id": "r6",
    "order": 25,
    "task": "2.2: the library you rebuild",
-   "latest": "Done: the library is in 2.2",
+   "latest": "Building the New librarian screen",
    "note": "Working"
   },
   {
    "id": "r7",
    "order": 26,
    "task": "2.2: outfits and book covers",
-   "latest": "Calmer fights: no damage numbers, bigger hearts",
+   "latest": "Calmer fights ready, waiting for your yes",
    "note": "Working"
   }
  ],
@@ -372,6 +372,11 @@
   }
  ],
  "log": [
+  {
+   "id": "l91",
+   "at": "2026-12-24T15:22:06Z",
+   "text": "Clear water, the lag fix and the phone-size fixes are in 2.0.1"
+  },
   {
    "id": "l90",
    "at": "2026-12-24T15:04:26Z",
