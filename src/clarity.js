@@ -25,11 +25,13 @@ export function overBoss(x, y, b) {
 }
 
 export const UNDER_TITLE = 0.35;
-const TALL = { grandfather: 140, ghostwriter: 100 };   // px he reaches above his middle; 130 with a prop on (src/art/author-props.js); the others: their radius
+const TALL = { grandfather: 140, ghostwriter: 100, inkmaw: 180 };   // px he reaches above his middle; 130 with a prop on (src/art/author-props.js); the others: their radius
 /** How visible the room title is over a boss: hidden while the Harbourmaster's cap is on it, faint over the others. */
 export const titleAlpha = (b, box) => (!bossUnder(b, box) ? 1 : b.bossKind === 'harbourmaster' ? 0 : UNDER_TITLE);
+const WIDE = { inkmaw: 140 };   // px he reaches to either side: his head on one, his coils on the other; the others: their radius
 /** Is the boss under the box {x, y, w, h} (world px)? */
 export function bossUnder(b, box) {
   if (away(b)) return false;
-  return b.x + b.r > box.x && b.x - b.r < box.x + box.w && b.y + b.r > box.y && b.y - (b.prop ? 130 : TALL[b.bossKind] || b.r) < box.y + box.h;
+  const w = WIDE[b.bossKind] || b.r;
+  return b.x + w > box.x && b.x - w < box.x + box.w && b.y + b.r > box.y && b.y - (b.prop ? 130 : TALL[b.bossKind] || b.r) < box.y + box.h;
 }
