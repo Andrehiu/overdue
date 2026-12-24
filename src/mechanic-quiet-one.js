@@ -190,6 +190,7 @@ addMechanic('quiet-one', {
     else if (e.remains) R.corpses.push(e.remains(e));
   },
   drawFloor: drawFigures,
+  litToo: () => (R?.q ? R.toys ||= R.props.filter((p) => p.kind === 'squeaker').map((p) => Object.assign(p.fig, { type: 'squeaker', paint: (g, f) => ART.drawSqueaker(g, f, art) })) : null),
   drawAbove: drawSigns,
 });
 
