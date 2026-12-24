@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T12:05:57Z",
+ "updated": "2026-12-24T13:07:18Z",
  "headline": "Overdue 2.0 is live. Five helpers are now fixing everything on the 2.0.1 list.",
  "stages": [
   {
@@ -282,49 +282,49 @@
    "id": "r1",
    "order": 20,
    "task": "2.0.1: bigger, rounded words in the rooms",
-   "latest": "Signs, brighter edges and softer flashes merged; one label left",
+   "latest": "Done: signs, brighter edges, labels",
    "note": "Running"
   },
   {
    "id": "r2",
    "order": 21,
    "task": "2.0.1: grand entrances for the book bosses, less red",
-   "latest": "All merged; last speed check running",
+   "latest": "Done: entrances, colours, speed check",
    "note": "Running"
   },
   {
    "id": "r3",
    "order": 22,
    "task": "2.0.1: endless scores save themselves, continue a chapter",
-   "latest": "Building title C, the bookshelf after closing time",
+   "latest": "Title done; now \"Continue\" inside a book",
    "note": "Running"
   },
   {
    "id": "r4",
    "order": 23,
    "task": "2.0.1: speed, weak perks, balance",
-   "latest": "Speed checked; now the weak perks",
+   "latest": "Weak perks stronger; refreshing one test",
    "note": "Running"
   },
   {
    "id": "r5",
    "order": 24,
    "task": "2.0.1: the grey British Shorthair in every place",
-   "latest": "Before and after picture is in our chat",
+   "latest": "Done: the grey cat is in",
    "note": "Working"
   },
   {
    "id": "r6",
    "order": 25,
    "task": "2.2: the library you rebuild",
-   "latest": "Library tab is in; rebuilding the rooms",
+   "latest": "Done: the library is in 2.2",
    "note": "Working"
   },
   {
    "id": "r7",
    "order": 26,
    "task": "2.2: outfits and book covers",
-   "latest": "Outfits and covers drawn in real rooms; now the screen",
+   "latest": "Done: the looks are in 2.2",
    "note": "Working"
   }
  ],
@@ -372,6 +372,11 @@
   }
  ],
  "log": [
+  {
+   "id": "l88",
+   "at": "2026-12-24T13:07:18Z",
+   "text": "The new title, the grey cat and stronger weak perks are in 2.0.1; the library and looks are in 2.2"
+  },
   {
    "id": "l87",
    "at": "2026-12-24T12:05:57Z",
