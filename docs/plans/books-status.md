@@ -10,7 +10,7 @@
 ## Running
 | Session | Task | Branch |
 |---|---|---|
-| session_014kswNmpM8geuTrHGCjumMD (authors artist) | 2.1 only: The Harbourmaster A3 (blue), then 27 boss props | `claude/authors-art` |
+| session_014kswNmpM8geuTrHGCjumMD (authors artist) | 2.1 only: Harbourmaster A3 and 27 props done and accepted (1fcd460, full QA 2,063/0). Now: bosses in their book's colour (owner chose A, 24 Dec), docs/handoffs/2.1.0-boss-colours.md; show the owner the colour sheet before it is finished | `claude/authors-art` |
 | session_014kswNjiphHxtZ9fyaDQNBg (artist, Opus) | 2.0.0: stone rim round pools, pale rising water; docs/handoffs/2.0.0-clear-water.md. Look at its first push yourself | `claude/water-clear` |
 
 The launch split is done and merged. Free, keep their machines: menus session_014kswNkNRNfAQ1ikeCisWQo (`claude/menus-style`), mix A session_014kswNkv3f4iJFCJyxM8o1v (`claude/books-mix-a`), fixer session_014kswNhE9i4Xd7ecyfX3ZbL (`claude/launch-buttons`), session B session_014kswNjfncx6q9RftK3kow8 (`claude/books-mix-b`, sends patches).

@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T02:18:30Z",
+ "updated": "2026-12-24T02:45:28Z",
  "headline": "2.0 gets one last change: in The Sunken Stacks, pools get a stone rim and the rising water turns pale. Then the full check and the ship question. Nothing new is live.",
  "stages": [
   {
@@ -242,6 +242,13 @@
    "task": "Clearer pools and rising water (2.0)",
    "latest": "Started: stone rim, darker pools, see-through water",
    "note": "Working"
+  },
+  {
+   "id": "w45",
+   "order": 10,
+   "task": "Bosses in their book's colour (2.1)",
+   "latest": "27 boss props and the blue Harbourmaster are done; colours next",
+   "note": "Working"
   }
  ],
  "next": [
@@ -288,6 +295,11 @@
   }
  ],
  "log": [
+  {
+   "id": "l59",
+   "at": "2026-12-24T02:45:28Z",
+   "text": "You chose: in 2.1 every boss gets its book's colour; small monsters stay red"
+  },
   {
    "id": "l58",
    "at": "2026-12-24T02:18:30Z",
