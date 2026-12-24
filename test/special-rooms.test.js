@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { SPECIALS } from '../src/specials/index.js';
 import { SPECIAL_ROOMS, roomKind, roomGoal, specialTier, difficulty } from '../src/story.js';
 import { chapterOf, BOOKS } from '../src/books.js';
+import { lateSpawns } from '../src/specials/place.js';
 import { play, room, reachable, SCREENS, SHAPES } from './helpers/special-harness.js';
 import { keepOut, clearOf, nudge, HELP, PAGE, DROP, markerAt, ARROW, HOP, thin } from '../src/specials/place.js';
 import { rescueSpot } from '../src/librarians.js';
@@ -130,4 +131,13 @@ test('the arrow sits on the next goal of every room, on screen and off the HUD, 
     assert.equal(markerAt(mod, s, f.W, f.H, k), null, `${mod.id}: gone when the room is over`);
     assert.ok(missing < frames * (mod.id === 'train' ? 0.7 : 0.001));
   }
+});
+
+test("a failed quiet room's monsters come in spread out, never all at once", () => {
+  const out = lateSpawns(Array.from({ length: 47 }, (_, i) => ({ type: 'bunny', t: (i / 47) * 8 })), 20, 35);
+  assert.equal(out.length, 47);
+  assert.ok(out[0].t >= 21 && out[46].t > 50);
+  assert.ok(out.filter((s) => s.t < 26).length <= 8, 'few in the first 5 s');
+  const together = lateSpawns([{ t: 0 }, { t: 0 }, { t: 0 }], 0, 30);
+  assert.deepEqual(together.map((s) => s.t), [1, 11, 21]);
 });
