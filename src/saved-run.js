@@ -24,8 +24,9 @@ export function saveRoom(s) {
   for (const k of GAME_FIELDS) game[k] = s.game[k];
   const counters = {};
   for (const [k, v] of Object.entries(s.counters)) counters[k] = ArrayBuffer.isView(v) ? Array.from(v) : v;
-  current = { v: 1, wing: s.wing, room: s.room, seed: s.seed, rng: s.rng, hp: s.player.hp, revives: s.player.revives, throws: s.player.throws,
-    stats: s.stats, game, banished: [...s.game.banished], noise: s.noise, counters };
+  // A copy, not the live objects: a later write (a hit, fines banked) must not carry the fight's progress, like its noise pot, into the save.
+  current = JSON.parse(JSON.stringify({ v: 1, wing: s.wing, room: s.room, seed: s.seed, rng: s.rng, hp: s.player.hp, revives: s.player.revives, throws: s.player.throws,
+    stats: s.stats, game, banished: [...s.game.banished], noise: s.noise, counters }));
   write();
 }
 /** A hit: at most this one write. Hearts only go down; a used revive stays used (and leaves you the hearts it gave). */
@@ -41,6 +42,8 @@ export function savePaid(paid) {
   current.game.paid = paid;
   write();
 }
+/** Is the run being played the one that would wait? */
+export const owns = () => !!current;
 /** This run stops owning the slot; what is stored stays (an endless or tester shift starts). */
 export function letGo() { current = null; }
 /** The run being played is over (death, chapter cleared, quit). A run that owns nothing leaves the waiting one alone. */

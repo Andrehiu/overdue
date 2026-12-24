@@ -103,6 +103,7 @@ body:not(.touch) .no-touch { display: inline; }
 #title .cap.fine-count { color: var(--gold); opacity: 1; }
 #title .cap { font-size: max(11px, calc(13px * var(--ui-scale))); font-weight: 600; letter-spacing: -.02em; line-height: 1.1; color: var(--paper); opacity: .9; white-space: normal; }
 #title .primary .cap { color: var(--on-teal); font-weight: 800; opacity: 1; }
+#title #btnContinue .cap { white-space: nowrap; }
 #title.newcomer .logo { font-size: max(46px, calc(84px * var(--ui-scale))); }
 #title.newcomer .tag { margin-bottom: calc(24px * var(--ui-scale)) !important; }
 #title.newcomer .menu { width: min(62%, max(300px, calc(396px * var(--ui-scale)))); }

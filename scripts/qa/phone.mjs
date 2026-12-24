@@ -2,7 +2,7 @@
 // Each stop is pictured (when `dir` is given) and checked: no visible words or rows reach outside their card or the screen.
 import { join } from 'node:path';
 import { BOOKS } from '../../src/books.js';
-import { WINGS } from '../../src/story.js';
+import { WINGS, roomsIn } from '../../src/story.js';
 
 /** In the page: what sticks out. Looks at the top-most menu, dialog or screen that is up. */
 export const outside = () => {
@@ -74,6 +74,12 @@ export async function phoneTour(browser, devices, url, size, { top = 28, dir = n
     await ev(SAVE); await boot(); await stop('title');
     await tap('#title [data-act=story]'); await page.waitForSelector('#story .art-hit[data-id=b0]'); await stop('shelf');
     await tap('#story .art-hit[data-id=b1]'); await page.waitForSelector('#story .art-hit[data-id=start]'); await page.waitForFunction(() => !document.getElementById('shelfExtra').hidden); await stop('book');
+    const coin = await ev(() => {   // the fines are drawn on the shelf canvas, at the top right: the buttons must end before the coin
+      const g = document.createElement('canvas').getContext('2d'); g.font = `800 20px ${getComputedStyle(document.body).fontFamily}`;
+      const turned = document.documentElement.classList.contains('rot'), r = document.querySelector('#shelfExtra').getBoundingClientRect(), safe = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sa-r')) || 0;
+      return { buttons: Math.round(turned ? r.bottom : r.right), coin: Math.round((turned ? innerHeight : innerWidth) - safe - 8 - g.measureText(String(__overdue.progress.fines)).width - 29) };
+    });
+    record(area, 'open book: six-digit fines and their coin are clear of Renovations', coin.buttons <= coin.coin, JSON.stringify(coin));
     await tap('#story .art-hit[data-id=start]'); await page.waitForSelector('#whoScreen .art-hit'); await stop('who');
     await ev(() => { const O = __overdue; O.startRun('story', 11); O.startWave(3); }); await boot(); await stop('title-waiting');
     await tap('#title [data-act=story]'); await tap('#story .art-hit[data-id=b1]'); await tap('#story .art-hit[data-id=start]'); await stop('waiting-dialog');
@@ -94,6 +100,15 @@ export async function phoneTour(browser, devices, url, size, { top = 28, dir = n
     // the longest book name with the longest chapter name, in the same end screen
     await ev(([book, chapter]) => { const w = document.querySelector('#goStats .s-where'); w.querySelector('dt').textContent = book; w.querySelector('dd').textContent = `Chapter 5 · ${chapter}`; }, LONGEST); await stop('end-longest');
     await boot(); await ev(() => { const O = __overdue; O.drive(true); O.startRun('endless'); O.startWave(12); for (const id of ['bookmark', 'popup', 'plottwist', 'footnotes', 'trilogy', 'leakypen', 'librarycat', 'spinebreaker']) O.grant(id); O.game.score = 1284250; O.stepN(60); O.die(); }); await end(); await page.waitForTimeout(900); await stop('end-endless');
+    const caps = [];
+    await ev((all) => { const O = __overdue; O.setProgress({ ...O.progress, cleared: all }); localStorage.setItem('overdue.progress.v1', JSON.stringify(O.progress)); }, WINGS.map((_, i) => i + 1));
+    for (const b of BOOKS) {
+      await ev((w) => { const O = __overdue; O.drive(true); O.startRun('story', w[0], { dropOk: true, picked: true, noGuide: true }); O.startWave(w[1]); }, [b.main[3], roomsIn(b.main[3])]); await boot();
+      caps.push(await ev(() => { const c = document.querySelector('#btnContinue .cap'), s = getComputedStyle(c), box = c.parentElement;   // offset sizes: the game is turned when the phone is upright
+        return { text: c.textContent, size: parseFloat(s.fontSize), ok: c.offsetHeight < parseFloat(s.fontSize) * 1.8 && c.scrollWidth <= c.clientWidth + 1 && c.offsetWidth <= box.clientWidth }; }));
+    }
+    const bad = caps.filter((c) => !c.ok || c.size < 11 || !/room \d/.test(c.text));
+    record(area, `Continue's caption is one line, 11 px or more, for all ${caps.length} books`, !bad.length, bad.length ? JSON.stringify(bad) : caps.map((c) => c.text).sort((x, y) => y.length - x.length)[0]);
     for (const id of ['bagUnlock', 'nudge']) { await boot(); await ev((id) => { document.getElementById(id).hidden = false; }, id); await stop(id); }
     await boot(); await ev(() => __overdue.ending()); await page.waitForTimeout(2500); await stop('ending');
     await ev(() => { window.name = 'notice'; const p = JSON.parse(localStorage.getItem('overdue.progress.v1')); p.books.notice = false; localStorage.setItem('overdue.progress.v1', JSON.stringify(p)); localStorage.removeItem('overdue.run.v1'); });
