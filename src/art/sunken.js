@@ -60,7 +60,7 @@ export const COL = {
 export const COIN = { face: '#ffd54a', rim: '#c08a1c' };   // gold by the owner's rule (GOLD_TYPES), like today
 export const SIGN = { danger: '#ff4d5e', eye: '#fff0a8', ink: '#ff6f8e', open: '#ffffff' };
 /** The rising water: pale and see-through, because you can walk in it (about half the floor shows at level 3). Teal and blue only: never an enemy hue. Each level lays the next, bluer tint over the last. */
-export const WATER = { tint: ['#7fdcd8', '#1f758e', '#18599a'], alpha: [0.18, 0.19, 0.24], line: '#d8fbff', foam: '#f2ffff', under: '#06303f', rise: '#e6ff9e', fall: '#8fe3ff' };
+export const WATER = { tint: ['#7fdcd8', '#17647e', '#18599a'], alpha: [0.18, 0.19, 0.24], line: '#d8fbff', foam: '#f2ffff', under: '#06303f', rise: '#e6ff9e', fall: '#8fe3ff' };
 /** Most per frame at 844x390, for the planner's budget (asserted). */
 export const COST = { inkmaw: 34, tide: 27, small: 5 };
 
