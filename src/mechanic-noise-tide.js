@@ -69,7 +69,7 @@ const hooks = {
     for (const q of game.boss?.ink?.pools || []) drawInkPool(ctx, q, env);
   },
   drawWade(ctx, o) { if (tide && (o.type === undefined || wades(o))) drawWade(ctx, o, wadeLevel(tide, o.x, o.y), env); },
-  drawAbove(ctx) { if (art && game.state !== 'title') drawTideTell(ctx, art, tide, artEnv()); },
+  drawAbove(ctx) { if (art && game.state !== 'title') drawTideTell(ctx, art, tide, artEnv(), game.boss?.bossKind === 'inkmaw' && !game.boss.dead ? game.boss.fig : null); },
   drawHud(ctx, left, top) { if (tide) drawTideGauge(ctx, left, top, tide, artEnv()); },
 };
 

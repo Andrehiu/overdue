@@ -41,7 +41,8 @@ export function hueOf(hex) {
 export const BOSS_HUES = {
   editor: [20, 40], 'author-night': [20, 40],                   // brown owl, leather book
   harbourmaster: [205, 228],                                    // harbour blue
-  inkmaw: [230, 245], 'author-sunken': [230, 245],              // deep sea blue towards violet
+  inkmaw: [85, 100],                                            // kelp green
+  'author-sunken': [230, 245],                                  // deep sea blue towards violet
   mort: [262, 285], 'author-horror': [262, 285],                // purple
   pen: [30, 44], 'author-western': [30, 44],                    // sand and tan leather
   perennial: [255, 295], 'author-green': [85, 125],             // violet petals, leaf green
