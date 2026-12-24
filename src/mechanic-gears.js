@@ -236,7 +236,7 @@ addMechanic('gears', {
   drawOver,
   drawLit,
   drawAbove,
-  drawHud(ctx, left = 8, top = 78, ui) { if (!R) return; const n = R.gears.list[0]?.noise || 0; ART.drawGearNoise(ctx, left, top, n, artEnv()); ui?.sign(n, left, top, 'TURNING FAST', 'FLOOR', 66); },
+  drawHud(ctx, left = 8, top = 78, ui) { if (!R) return; const n = R.gears.list[0]?.noise || 0; ctx.save(); ctx.globalAlpha = ui?.seen('sign', left, top, 150, 80) ?? 1; ART.drawGearNoise(ctx, left, top, n, artEnv()); ui?.sign(n, left, top, 'TURNING FAST', 'FLOOR', 66); ctx.restore(); },
   paintFloor(g) { ART.paintFloor(g, W, H, (roomSeed('floor') % 97) + 1); },
   paintShelf(g, s) { ART.paintShelf(g, s.x, s.y, s.w, s.h, (((s.x * 7 + s.y * 13) / 30) | 0) % 89 + 1); },
 });

@@ -614,8 +614,8 @@ export function drawGearTell(ctx, g, env) {
 const dialSpr = () => part('kwr|dial', [-24, -24, 24, 34], (g) => { tBox(g, -5, 14, 10, 16, 2, BRASS.hi, L0); tEll(g, 0, 0, 20, 20, BRASS.hi, L0); fillEll(g, 0, 0, 15.4, 15.4, INK); fillEll(g, 0, 0, 14, 14, '#e9ece6'); for (let i = 0; i < 7; i++) { const a = Math.PI * (0.8 + i * 1.4 / 6); stroke(g, [[Math.cos(a) * 12.4, Math.sin(a) * 12.4], [Math.cos(a) * 9.6, Math.sin(a) * 9.6]], i > 4 ? INK : '#6b7478', i > 4 ? 2.6 : 1.6); } }, SS);
 /** HUD sign, 48 x 70, top left at (x, y): a pressure gauge. The needle climbs, steam blows and waves light up the louder you are. noise 0..1. */
 export function drawGearNoise(ctx, x, y, noise, env) {
-  const n = clamp01(noise || 0), m = env.motion; ctx.save(); ctx.translate(x + 22, y + 34);
-  if (n > 0.3) for (let i = 0; i < 3; i++) { const u = m ? (env.time * (0.8 + n) + i / 3) % 1 : 0.4; ctx.globalAlpha = (1 - u) * 0.8 * n; put(ctx, puffSpr(), (i - 1) * 9 * u, -20 - u * 16, 0.3 + u * 0.35); } ctx.globalAlpha = 1;
+  const n = clamp01(noise || 0), m = env.motion; ctx.save(); ctx.translate(x + 22, y + 34); const base = ctx.globalAlpha;
+  if (n > 0.3) for (let i = 0; i < 3; i++) { const u = m ? (env.time * (0.8 + n) + i / 3) % 1 : 0.4; ctx.globalAlpha = base * (1 - u) * 0.8 * n; put(ctx, puffSpr(), (i - 1) * 9 * u, -20 - u * 16, 0.3 + u * 0.35); } ctx.globalAlpha = base;
   put(ctx, dialSpr()); const a = Math.PI * (0.8 + 1.4 * n) + (m && n > 0.3 ? Math.sin(env.time * 34) * 0.05 * n : 0); stroke(ctx, [[Math.cos(a) * -3, Math.sin(a) * -3], [Math.cos(a) * 10.6, Math.sin(a) * 10.6]], INK, 2.8); fillEll(ctx, 0, 0, 2.6, 2.6, INK);
   const lit = Math.ceil(n * 3 - 0.05); for (let i = 0; i < lit; i++) arcs(ctx, 10, 0, 15 + i * 6, 0, 0.5, GEAR.loud, 2.4); ctx.restore();
 }
