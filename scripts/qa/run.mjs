@@ -2325,6 +2325,8 @@ async function specialsFlow(name, viewport) {
       return { goals, trapped, under, onTop };
     });
     record(area, 'the 14 special rooms: nothing to do lies under a button, the fines or at the edge', out.goals >= 40 && !out.under.length, `${out.goals} goals; ${out.under.join('; ')}`);
+    const low = await page.evaluate(() => { const O = __overdue; O.startSpecial('closing', 1); O.render(); return { rule: O.special.rule, noiseTop: O.hudSeen().noiseTop }; });
+    record(area, 'the noise bar starts below a special room\'s rule line', !low.rule || low.noiseTop >= 74, JSON.stringify(low));
     record(area, 'no trapped librarian in a special room: one goal at a time', out.trapped >= 12 && !out.onTop.length, `${out.trapped} runs with one; ${out.onTop.join('; ')}`);
     // the doors in front of a special room name it and keep their own reward, and the words fit the card; in front of any other room they are as before
     const doors = await page.evaluate(() => {

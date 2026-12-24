@@ -361,7 +361,7 @@ addMechanic('ink', {
   drawAbove(ctx) { if (R?.live) drawEnding(ctx); },
   canFinish: () => !R?.ending || R.ending.done,
   holdSpawns: () => !!R?.ending,
-  drawHud(ctx, left = 8, top = 78, ui) { if (!R?.live) return; ART.drawEraserNoise(ctx, left, top, R.ink.level, artEnv()); ui?.sign(R.ink.level, left, top, 'RUBBING OUT', 'FLOOR'); },
+  drawHud(ctx, left = 8, top = 78, ui) { if (!R?.live) return; ctx.save(); ctx.globalAlpha = ui?.seen('sign', left, top, 150, 80) ?? 1; ART.drawEraserNoise(ctx, left, top, R.ink.level, artEnv()); ui?.sign(R.ink.level, left, top, 'RUBBING OUT', 'FLOOR'); ctx.restore(); },
   paintFloor(g) { ART.paintFloor(g, W, H, (roomSeed('floor') % 97) + 1); },
   paintShelf(g, s) { ART.paintShelf(g, s.x, s.y, s.w, s.h, (((s.x * 7 + s.y * 13) / 30) | 0) % 89 + 1); },
 });

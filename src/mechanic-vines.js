@@ -281,7 +281,7 @@ addMechanic('vines', {
   drawLit,
   drawAbove,
   aimable: (e) => e.type !== 'boss' || hurtable(e),   // while it regrows, the books go for the roots
-  drawHud(ctx, left = 8, top = 78, ui) { if (!R) return; ART.drawVineNoise(ctx, left, top, R.view, artEnv()); ui?.sign(R.view.noise || 0, left, top, 'GROWING FAST', 'VINES'); },
+  drawHud(ctx, left = 8, top = 78, ui) { if (!R) return; ctx.save(); ctx.globalAlpha = ui?.seen('sign', left, top, 150, 80) ?? 1; ART.drawVineNoise(ctx, left, top, R.view, artEnv()); ui?.sign(R.view.noise || 0, left, top, 'GROWING FAST', 'VINES'); ctx.restore(); },
   paintFloor,
   paintShelf(g, s) { ART.paintShelf(g, s.x, s.y, s.w, s.h, (((s.x * 7 + s.y * 13) / 30) | 0) % 89 + 1); },
 });

@@ -914,6 +914,8 @@ function rightDrop(y) {
   const box = canvas.getBoundingClientRect(), k = viewScale * uiK, top = document.documentElement.classList.contains('rot') ? innerWidth - box.right : box.top;
   const dy = Math.max(0, (clearTop - top) / k - y); rightTop = top + (y + dy) * k; return dy;
 }
+/** For QA: the book's HUD pieces, and where the noise bar starts. */
+export const hudSeen = () => ({ ...seenAt, noiseTop: noiseY() - 2 });
 /** For QA: where the score or streak starts, in px from the top of the game. */
 export const hudRightTop = () => rightTop;
 
@@ -1036,11 +1038,17 @@ function titleSeen() {
 export const noiseMeterShown = () => isNoisy() && game.state === 'playing' && !(game.bannerT > 0 && game.bannerTop) && !mech.hidesTitle?.();
 
 /** Noise meter under the room label: the bar, the tier marks and the tier name. No red or pink: those mean enemies. */
-const noiseY = () => (isSurvive() ? 108 : mech.ownsStrip?.() ? 68 : 58);
+const noiseY = () => (isSurvive() ? 108 : mech.ruleLine?.() ? 76 : mech.ownsStrip?.() ? 68 : 58);
+const seenAt = {};   // for QA: how strongly each of a book's HUD pieces was last drawn, and its middle in world px
 let signOn = false;
 /** What a mechanic's own HUD may use. under = where a second bar goes, right under the noise bar (null while that is hidden). */
 const HUD_UI = {
   txt,
+  /** A book's own HUD piece (`key`: its box in HUD units) fades over a boss exactly as the noise bar does. */
+  seen(key, x, y, w, h) {
+    const box = { x: x * uiK, y: y * uiK, w: w * uiK, h: h * uiK }, a = game.boss ? Math.max(titleAlpha(game.boss, box), UNDER_TITLE) : 1;
+    seenAt[key] = { a, x: box.x + box.w / 2, y: box.y + box.h / 2 }; return a;
+  },
   get under() { return noiseMeterShown() ? { x: UW / 2 - 90, y: noiseY() + 17, w: 120 } : null; },
   /** The words beside a book's sign, only while it runs fast (from Rowdy). They hold until the noise is well down, so they never flicker. */
   sign(n, x, y, fast, what, dx = 54) { signOn = n >= (signOn ? 0.5 : 0.6); if (signOn) { txt(fast, x + dx, y + 34, 14, '#e6ff9e'); txt(what, x + dx, y + 54, 13, '#f3ead2'); } },

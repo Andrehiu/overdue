@@ -65,8 +65,10 @@ const hooks = {
   drawHud(ctx, left, top, ui) {   // right under the noise bar, so you see one push the other
     const at = tide && ui?.under;
     if (!at) return;
+    ctx.save(); ctx.globalAlpha = ui.seen('water', at.x - 16, at.y - 4, at.w + 145, 20);
     drawWaterBar(ctx, at.x, at.y, at.w, tide);
     ui.txt(tide.dir > 0 ? 'WATER RISING' : tide.dir < 0 ? 'WATER FALLING' : 'WATER', at.x + at.w + 10, at.y + 10, 14, tide.dir > 0 ? '#e6ff9e' : '#bfeef0');
+    ctx.restore();
   },
   shhhHint: () => (tide && (tide.level > 0 || tide.dir > 0) ? 'SHHH! lowers it' : ''),
 };
