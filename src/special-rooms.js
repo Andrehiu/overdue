@@ -22,13 +22,13 @@
 //           { type: 'spend', book } (a thrown book is used up) · { type: 'done' } · { type: 'fail' }
 // Failing costs nothing: the room goes on as a normal clear room. Winning ends it with a better pick (or double fines after a Rare door).
 import { SPECIALS } from './specials/index.js';
-import { makeField, clearBand, keepOut, clearOf, nudge, DROP } from './specials/place.js';
+import { makeField, clearBand, keepOut, clearOf, nudge, DROP, markerAt, ARROW, HOP, TOP } from './specials/place.js';
 import { addMechanic } from './mechanics.js';
 import { ENEMY_TYPES } from './waves.js';
 import { composeExtra, layoutSeed, specialRoom, specialTier } from './story.js';
 import { bookOf } from './books.js';
 import { W, H, CELL, COLS } from './arena.js';
-import { game, arena, player, enemies, books, spawnQueue, setSpawnQueue, settings, sound, UW } from './state.js';
+import { game, arena, player, enemies, books, spawnQueue, setSpawnQueue, settings, sound, UW, uiK, viewScale } from './state.js';
 import { burst, floatText } from './effects.js';
 import { sim } from './sim.js';
 import { Rng, hashString, TAU, clamp } from './util.js';
@@ -132,6 +132,18 @@ function drawLit(ctx) {
   ctx.restore();
 }
 
+const arrowK = () => Math.max(uiK, 1 / viewScale);   // never under 16 px on the screen
+const arrow = () => markerAt(run.mod, run.s, W, H, arrowK(), Math.max(TOP, 68 * uiK));
+/** The one arrow all seven rooms share, over the monsters, their flashes and the numbers. */
+function drawMarker(ctx) {
+  const m = on() && game.state !== 'title' && arrow(); if (!m) return;
+  const hop = settings.motion ? HOP * Math.abs(Math.sin(game.time * 4.5)) : 0;
+  ctx.save(); ctx.translate(m.x, m.y - m.dir * hop * arrowK()); ctx.scale(arrowK(), arrowK() * m.dir);
+  ctx.beginPath(); for (const [x, y] of [[0, 0], [-10, -9], [-4, -9], [-4, -ARROW], [4, -ARROW], [4, -9], [10, -9]]) ctx.lineTo(x, y); ctx.closePath();
+  ctx.lineJoin = 'round'; ctx.lineWidth = 7; ctx.strokeStyle = '#0c1420'; ctx.stroke(); ctx.lineWidth = 2; ctx.strokeStyle = '#e9fffa'; ctx.stroke(); ctx.fillStyle = '#35dcc6'; ctx.fill();
+  ctx.restore();
+}
+
 /** The one counter in the top strip. */
 function drawHud(ctx) {
   if (!on() || game.state !== 'playing') return;
@@ -163,8 +175,8 @@ addMechanic('special', {
   ownsStrip: () => on(),
   specialDone: () => run?.over === 'done',
   wonWord: () => (run?.over === 'done' ? run.mod.won || 'DONE!' : null),
-  drawFloor, drawLit, drawHud,
+  drawFloor, drawLit, drawMarker, drawHud,
 });
 
 /** For the debug hook and the balance bot. */
-export const specialState = () => run && { id: run.mod.id, over: run.over, t: run.t, s: run.s, goal: run.mod.goal(run.s), spots: run.mod.spots(run.s), bot: () => run.mod.bot(run.s, view()) };
+export const specialState = () => run && { id: run.mod.id, over: run.over, t: run.t, s: run.s, goal: run.mod.goal(run.s), spots: run.mod.spots(run.s), marker: on() ? arrow() : null, bot: () => run.mod.bot(run.s, view()) };

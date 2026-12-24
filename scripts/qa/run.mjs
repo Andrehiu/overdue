@@ -2101,6 +2101,8 @@ async function specialsFlow(name, viewport) {
       return { goals, trapped, under, onTop };
     });
     record(area, 'the 14 special rooms: nothing to do lies under a button, the fines or at the edge', out.goals >= 40 && !out.under.length, `${out.goals} goals; ${out.under.join('; ')}`);
+    const arrow = await page.evaluate(() => ['closing', 'bail', 'candles', 'heart', 'clock', 'sentence'].map((id) => { const O = __overdue; O.startSpecial(id, 1); O.stepN(2); const m = O.special.marker, k = m && (document.getElementById('game').getBoundingClientRect()[document.body.classList.contains('rot') ? 'height' : 'width'] / O.W); return { id, there: !!m, px: m ? Math.round(m.size * k * 10) / 10 : 0 }; }));
+    record(area, 'the arrow over the next goal is there and big enough to see (14 px or more)', arrow.every((a) => a.there && a.px >= 14), JSON.stringify(arrow));
     record(area, 'a trapped librarian and the HELP! sign lie on nothing of a special room', out.trapped >= 1 && !out.onTop.length, `${out.trapped} trapped; ${out.onTop.join('; ')}`);
     // "Don't wake it": you hold your throws there, so whatever fights by itself waits too, and starts again the moment the room fails (woke may be 1: a monster can knock you onto a creaking board)
     const calm = await page.evaluate(() => {
@@ -2125,6 +2127,25 @@ async function specialsFlow(name, viewport) {
     record(area, 'no page errors', !errs.length, errs.join('; ').slice(0, 200));
   } catch (e) { record(area, 'specials flow completed', false, e.message.split('\n')[0]); }
   await ctx.close();
+  return record.list;
+}
+/** 2.0.0: Renovations on the 4:3 iPads: every price button inside the panel, no sideways scroll. */
+async function shopWidthFlow() {
+  const record = recorder();
+  for (const [w, h] of [[1024, 768], [768, 1024], [1080, 810]]) {
+    const area = `shop/${w}x${h}`, ctx = await browser.newContext({ ...devices['iPad Pro 11 landscape'], viewport: { width: w, height: h }, screen: { width: w, height: h } });
+    try {
+      const page = await ctx.newPage(); await page.goto(URL0); await page.evaluate(RETURNING_SAVE_JS); await page.reload(); await page.waitForFunction(() => window.__overdue);
+      await page.evaluate(() => { __overdue.setProgress({ ...__overdue.progress, fines: 5000, lifetime: 9000 }); document.querySelector('#title [data-act=shop]').click(); });
+      await page.waitForFunction(() => !document.getElementById('shop').hidden && document.querySelectorAll('.shop-list .buy').length > 5);
+      const r = await page.evaluate(() => {
+        const shop = document.getElementById('shop'), list = shop.querySelector('.shop-list'), x = (e) => { let n = e, v = 0; while (n && n !== shop) { v += n.offsetLeft; n = n.offsetParent; } return v; };
+        return { scroll: shop.scrollWidth - shop.clientWidth, past: Math.max(...[...list.querySelectorAll('.buy')].map((b) => x(b) + b.offsetWidth)) - (x(list) + list.offsetWidth) };
+      });
+      record(area, 'every price button is inside the panel, no sideways scroll', r.scroll <= 0 && r.past <= -4, JSON.stringify(r)); await shot(page, `shop-${w}x${h}`);
+    } catch (e) { record(area, 'shop width flow completed', false, e.message.split('\n')[0]); }
+    await ctx.close();
+  }
   return record.list;
 }
 async function buttonsFlow() {   // 2.0.0: buttons and cards during a shift (pause tap area, two-tap quit, banish spacing, hearts on choice screens)
@@ -3205,6 +3226,7 @@ async function basicsFlow() {
   if (want('atmosphere')) tasks.push(() => atmosphereFlow());
   if (want('dressing')) tasks.push(() => dressingFlow());
   if (want('buttons')) tasks.push(() => buttonsFlow());
+  if (want('menus') || want('shop')) tasks.push(() => shopWidthFlow());
   if (want('specials')) for (const [n, w, h] of [['844x390', 844, 390], ['667x331', 667, 331], ['ipad', 1180, 820], ['portrait', 390, 844]]) tasks.push(() => specialsFlow(n, { width: w, height: h }));
   if (want('looks')) tasks.push(() => looksFlow());
   if (want('looks') || want('bossclear')) tasks.push(() => bossClearFlow());
