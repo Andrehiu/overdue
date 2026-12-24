@@ -1,0 +1,48 @@
+diff --git a/index.html b/index.html
+index cb6adcd..b4d4497 100644
+--- a/index.html
++++ b/index.html
+@@ -218,7 +218,7 @@
+           <form id="scoreForm" autocomplete="off">
+             <label for="nameInput">Your name:</label>
+             <div class="row">
+-              <input id="nameInput" maxlength="12" placeholder="Your name" required>
++              <input id="nameInput" maxlength="12" placeholder="Max 12" required>
+               <button type="submit" class="primary">Submit</button>
+             </div>
+           </form>
+diff --git a/src/codex-creatures.js b/src/codex-creatures.js
+index d38377f..855466c 100644
+--- a/src/codex-creatures.js
++++ b/src/codex-creatures.js
+@@ -18,7 +18,7 @@ export const CREATURES = [
+   c('western', 'tumble', '🌾', 'Tumblepage', 'Hit it while it is small: it grows as it rolls with the wind.'),
+   c('western', 'rattler', '🐍', 'Rattlespine', 'When it rattles, step off the line it is about to strike.'),
+   c('western', 'dust', '🧥', 'Dust Jacket', 'Stay out of the dust cloud it kicks up, which hides enemies.'),
+-  c('western', 'vulture', '🦅', 'Paper Vulture', 'Grab your fines before it dives, or beat it to get them back.'),
++  c('western', 'vulture', '🦅', 'Paper Vulture', 'Pick up your fines before it dives, or beat it to get them back.'),
+   c('conservatory', 'snapdragon', '🌺', 'Snapdragon', 'Dodge its bite, then hit it while it is stuck open.'),
+   c('conservatory', 'puff', '🌼', 'Pollen Puff', 'Pop it from a distance: its cloud makes you sneeze and scatters your throws.'),
+   c('conservatory', 'hog', '🦔', 'Hedge Hog', 'Get out of its rolling line, then hit it while it is dizzy.'),
+diff --git a/src/main.js b/src/main.js
+index b6144e5..2bb314c 100644
+--- a/src/main.js
++++ b/src/main.js
+@@ -830,7 +830,7 @@ function banishCard(wrap, u) {
+   const next = currentChoices.slice();
+   if (repl) next[i] = repl; else next.splice(i, 1);
+   sound.play('click');
+-  toast(`✕ ${u.name} not again this shift`);
++  toast(`✕ ${u.name}: not again this shift`);
+   cardsArmedAt = performance.now() + 150;
+   const done = () => {
+     currentChoices = next;
+@@ -905,7 +905,7 @@ function buildCard(u, i, mode = '') {
+     const x = document.createElement('button');
+     x.className = 'banish';
+     x.type = 'button';
+-    x.append('✕ Not again', cap('this shift'));
++    x.append('✕ Banish', cap('not again this shift'));
+     x.title = `${u.name}: not again this shift`;
+     x.addEventListener('click', () => banishCard(wrap, u));
+     wrap.appendChild(x);
