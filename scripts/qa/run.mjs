@@ -2110,7 +2110,8 @@ async function specialsFlow(name, viewport) {
         for (const [id, n] of Object.entries(perks)) for (let i = 0; i < n; i++) O.grant(id);
         const put = () => { for (let i = 0; i < 6; i++) O.makeEnemy('bunny', O.player.x + 70 * Math.cos(i), O.player.y + 70 * Math.sin(i)); };
         put(); const k0 = O.game.kills; O.stepN(600); const during = O.game.kills - k0, woke = O.special.s.woke;
-        O.special.s.t = 999; O.stepN(2); const failed = O.special.over === 'fail'; put(); O.stepN(480);
+        O.special.s.t = 999; for (let i = 0; i < 60 && O.special.over !== 'fail'; i++) O.stepN(1);   // a hit's freeze (0.06 s) holds the room still for a few steps
+        const failed = O.special.over === 'fail'; put(); O.stepN(480);
         out[name] = { during, woke, failed, after: O.game.kills - k0 };
       }
       return out;
