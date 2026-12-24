@@ -381,3 +381,7 @@ body:has(#upgrade:not([hidden]), #doors:not([hidden])) #toast { top: auto; botto
 }
 @media (prefers-reduced-motion: reduce) { .screen, .logo, .cards.dealing .card-wrap, .doors.dealing .door, .card-wrap.leaving, .card-wrap.dealt-one, .free-perk, .build-item.fresh, .card .hint.pulse { animation: none; } .card .hint.pulse { outline: 2px solid var(--gold-lo); } }
 @media (max-height: 360px) { body:has(#upgrade:not([hidden]), #doors:not([hidden])) #toast { bottom: 0; font-size: var(--t3); padding: 0 .9em; border-width: 2px; } }
+@media (max-height: 360px) { #upgrade #upgradeTitle { min-height: 26px; } #upgrade #buildStrip { margin-top: -2px; margin-bottom: -1px; } }
+/* with a tip on a short screen there is no room to push the cards down: the tags come inside the card instead */
+@media (max-height: 360px) { #upgrade:has(.perk-tip:not([hidden])) { gap: 2px; } #upgrade:has(.perk-tip:not([hidden])) #cards { margin-top: 0; } #upgrade:has(.perk-tip:not([hidden])) .card .stamp, #upgrade:has(.perk-tip:not([hidden])) .card.new::before { top: -2px; } }
+@media (max-height: 360px) { #upgrade:has(.perk-tip:not([hidden])) .screen .card, #upgrade:has(.perk-tip:not([hidden])) .card { padding-bottom: 3px; } }
