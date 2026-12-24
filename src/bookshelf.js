@@ -43,7 +43,7 @@ function surface(host) {
 
 // ---- the shelf and the open book (screen #story) ----
 const shelfNow = () => shelfModel(progress, { tester: tester.on, msg: view.msg, sel: view.press });
-const bookNow = () => bookModel(progress, view.book, view.sel, { tester: tester.on });
+const bookNow = () => bookModel(progress, view.book, view.sel, { tester: tester.on, waiting: act.waitingWing?.() });
 
 /** The TESTER line, where nothing else is: left of the shelf's line of text, or in the book's header between Back and Renovations. */
 function placeTester(L, safe) {
@@ -168,4 +168,4 @@ export function showLostCard(wing) {
   requestAnimationFrame(paint);
 }
 
-export function initBookshelf({ start, leave, shelf }) { Object.assign(act, { start, leave, shelf }); }
+export function initBookshelf({ start, leave, shelf, waitingWing }) { Object.assign(act, { start, leave, shelf, waitingWing }); }

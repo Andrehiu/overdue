@@ -1469,6 +1469,7 @@ async function whoFlow(name, width, height, device) {
     await page.reload(); await page.waitForFunction(() => window.__overdue);
     await press('#title [data-act=story]'); await page.waitForSelector('#story .art-hit[data-id=b0]'); await press('#story .art-hit[data-id=b0]');
     await page.waitForSelector('#story .art-hit[data-id=start]'); await press('#story .art-hit[data-id=start]');
+    await page.click('#btnDropYes');   // chapter 2 is waiting after the reload: start it over (2.0.1)
     await page.waitForSelector('#whoScreen .art-hit');
     const b = await who();
     record(area, 'from inside a book: the screen comes up and back says "Books"', b.back === 'Books', JSON.stringify(b));
@@ -2157,6 +2158,28 @@ async function resumeFlow(name, viewport) {
     await page.screenshot({ path: join(OUT, `resume-drop-${name}.png`) });
     if (asked) await page.click('#btnDropNo');
     record(area, 'starting another chapter asks first; "Keep it" keeps the run', !!asked && JSON.stringify(await saved()) === before, String(asked));
+    // the book route to the waiting chapter: its button says Continue, and asks: go back, or start over
+    const pick = async () => {
+      await reload(); await page.click('#title [data-act=story]'); await page.click('#story .art-hit[data-id=b0]');
+      await page.click('#story .art-hit[data-id=c1]');   // chapter 2, the waiting one
+      const label = await page.getAttribute('#story .art-hit[data-id=start]:not([aria-label=""])', 'aria-label');
+      await page.click('#story .art-hit[data-id=start]');
+      return ev((label) => ({ label, text: document.querySelector('#dropRunText').textContent, buttons: [...document.querySelectorAll('#dropRun button')].map((b) => b.textContent) }), label);
+    };
+    const room = JSON.parse(before).room;
+    const onward = await pick();
+    await page.screenshot({ path: join(OUT, `resume-same-${name}.png`), animations: 'disabled' });
+    await page.click('#btnDropNo'); await page.waitForFunction(() => __overdue.game.state === 'paused');
+    const at = await snap();
+    record(area, 'the waiting chapter, picked in its book: "Continue" goes back to the room, no librarian screen', /^Continue: /.test(onward.label) && onward.text === `Your shift is waiting at room ${room}` && onward.buttons.join('|') === 'Continue|Start over' && at.room === room && !(await ev(() => !!document.getElementById('whoScreen'))), JSON.stringify({ ...onward, room: at.room }));
+    await pick();
+    await page.click('#btnDropYes'); await page.waitForFunction(() => document.getElementById('whoScreen') || __overdue.game.state === 'playing');
+    const over = await ev(() => ({ who: !!document.getElementById('whoScreen') }));
+    if (over.who) await page.click('#whoScreen .art-hit[data-id=start]');
+    await page.waitForFunction(() => __overdue.game.state === 'playing');
+    const fresh = await snap();
+    const next = await saved();
+    record(area, '"Start over" drops the run and starts the chapter as usual', fresh.room === 1 && next.room === 1 && next.seed !== JSON.parse(before).seed, JSON.stringify({ ...over, room: fresh.room, saved: next.room }));
     // a save the game can't use is dropped without a word
     for (const [what, raw] of [['broken', '{"v":1,'], ['from an unknown wing', JSON.stringify({ ...JSON.parse(before), wing: 99 })]]) {
       await ev((r) => localStorage.setItem('overdue.run.v1', r), raw); await reload();
@@ -3544,7 +3567,8 @@ async function basicsFlow() {
   if (want('basics')) tasks.unshift(() => basicsFlow());
   const t0 = Date.now();
   // Report order stays stable: screens (full, then fit), menus, rotation, shapes, regardless of finish order.
-  for (const list of await pool(tasks, JOBS)) results.push(...list);
+  const guarded = tasks.map((task, i) => () => task().catch((e) => { const detail = e.message.split('\n')[0]; console.log(`❌ flow ${i} crashed · ${detail}`); return [{ area: `flow ${i}`, check: 'ran to the end', ok: false, detail }]; }));
+  for (const list of await pool(guarded, JOBS)) results.push(...list);
   console.log(`(parallel section: ${tasks.length} flows, ${JOBS} at a time, ${Math.round((Date.now() - t0) / 1000)}s)`);
 }
 

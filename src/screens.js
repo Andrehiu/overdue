@@ -94,17 +94,23 @@ function renderPauseWhere() {
 const waiting = () => (tester.on ? null : waitingRun({ open: (w) => isOpen(progress, w), knownWho: (id) => tonight(id, 'story', progress.books?.librarians || []) === id }));
 const shortPlace = (wing) => (chapterOf(wing) ? `${bookOf(wing).name} · ch ${chapterOf(wing)}` : WINGS[wing - 1].name);
 /** Starting a story run while another waits: one line and a choice. True = asked, and `go` runs if the player says so. */
-let dropGo = null;
-export function askDrop(go) {
+let dropGo = null, keepGo = null;
+export function askDrop(go, wing) {
   const run = waiting();
   if (!run) return false;
-  dropGo = go;
-  $('#dropRunText').textContent = `This ends your shift in ${placeName(run.wing)}.`;
+  // The picked chapter is the waiting one: go back to the room, or start it over. Any other: keep the run, or end it.
+  const same = run.wing === wing;
+  dropGo = same ? () => { dropSavedRun(); go(); } : go;
+  keepGo = same ? () => hooks.startRun('story', run.wing, { resume: run, picked: true }) : null;
+  $('#dropRunText').textContent = same ? `Your shift is waiting at room ${run.room}` : `This ends your shift in ${placeName(run.wing)}.`;
+  $('#dropRun p').hidden = same;
+  $('#btnDropNo').textContent = same ? 'Continue' : 'Keep it';
+  $('#btnDropYes').textContent = same ? 'Start over' : 'Start new shift';
   $('#dropRun').hidden = false;
   if (!touch.enabled) $('#btnDropNo').focus();
   return true;
 }
-const closeDrop = () => { dropGo = null; $('#dropRun').hidden = true; };
+const closeDrop = () => { dropGo = keepGo = null; $('#dropRun').hidden = true; };
 
 /** A returning player gets a one-tap Continue beside the books; a brand-new one a single Story button. */
 function renderStoryButtons() {
@@ -550,7 +556,7 @@ export function initScreens() {
     sound.play('click'); scr.scrollTop = card.offsetTop - scr.querySelector('h2').offsetHeight - 6;
   });
   $('#btnBagOk').addEventListener('click', () => { $('#bagUnlock').hidden = true; sound.play('click'); });
-  initBookshelf({ start: (wing) => hooks.startRun('story', wing), leave: () => showScreen('title'), shelf: () => openStory() });
+  initBookshelf({ waitingWing: () => waiting()?.wing, start: (wing) => hooks.startRun('story', wing), leave: () => showScreen('title'), shelf: () => openStory() });
   $('#btnShowTips').addEventListener('click', () => { setTips(normalizeTips(null)); saveTips(); toast('Tips will show again'); });
   $('#btnShareStats').addEventListener('click', async () => {
     const btn = $('#btnShareStats'), say = (t) => { btn.textContent = t; setTimeout(() => { btn.textContent = 'Share stats'; }, 2400); };   // the label is the message: a toast would cover the settings
@@ -645,7 +651,7 @@ export function initScreens() {
       game.state = 'title'; sound.setIntensity(0); sound.setMuffled(false); hooks.clearWorld(); freeQueue.length = 0; hooks.hideFreePerk(); setPlayer(makePlayer()); showScreen('title');
     }
   });
-  $('#btnDropNo').addEventListener('click', () => { sound.play('click'); closeDrop(); });
+  $('#btnDropNo').addEventListener('click', () => { const go = keepGo; sound.play('click'); closeDrop(); go?.(); });
   $('#btnDropYes').addEventListener('click', () => { const go = dropGo; sound.play('click'); closeDrop(); go?.(); });
   $('#btnNudgeOk').addEventListener('click', closeNudge);
   $('#btnNudgeOff').addEventListener('click', () => { markTip('a2hs-off'); closeNudge(); });
