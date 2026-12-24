@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-24T07:24:23Z",
- "headline": "The release version is in the preview and its tests are repaired. One room may still get fewer monsters, then the last full check. Nothing new is live.",
+ "updated": "2026-12-24T07:38:37Z",
+ "headline": "Everything for 2.0 with 2.1 is in, and in the preview. The last full check is running. Nothing new is live.",
  "stages": [
   {
    "id": "s01",
@@ -254,8 +254,8 @@
    "id": "w46",
    "order": 11,
    "task": "Special rooms: fair in books 1-4?",
-   "latest": "\"Bail out\" with fewer monsters: full check running",
-   "note": "Running"
+   "latest": "Done: \"Bail out\" got 25% fewer monsters in chapter 2",
+   "note": "Merged"
   },
   {
    "id": "w47",
@@ -323,6 +323,11 @@
   }
  ],
  "log": [
+  {
+   "id": "l77",
+   "at": "2026-12-24T07:38:37Z",
+   "text": "The last balance change is in; the last full check is running"
+  },
   {
    "id": "l76",
    "at": "2026-12-24T07:24:23Z",
