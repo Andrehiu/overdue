@@ -1163,8 +1163,21 @@ async function gamepadFlow() {
       await page.evaluate(() => { __overdue.startRun('story', 1); __overdue.god(); }); await page.waitForFunction(() => __overdue.game.state === 'playing');
       await press(START); ok('pause: Start opens it', await at() === 'pause', await at());
       await press(B); ok('pause: B goes on playing', await page.evaluate(() => __overdue.game.state === 'playing'));
-      await press(START); ok('pause: the d-pad reaches Quit', await go('quit')); await press(A); ok('pause: one A on Quit only arms it', await at() === 'pause', await at()); await press(A); ok('pause: a second A leads to the title', await at() === 'title', await at());
-      await page.evaluate(() => { localStorage.removeItem('overdue.halloffame.v1'); localStorage.setItem('overdue.name.v1', '{"name":"TESTER"}'); const O = __overdue; O.startRun('story', 1); O.stats.maxHp = 5; O.player.hp = 1; O.player.inv = 0; O.die(); });
+      // A story shift waits (2.0.1), so one A quits it; an endless one ends, so it still takes two
+      await page.evaluate(() => { __overdue.startWave(3); }); await frames();
+      await press(START); ok('pause: the d-pad reaches Quit', await go('quit')); await press(A); ok('pause: one A on Quit leaves a story shift', await at() === 'title', await at());
+      const waiting = () => page.evaluate(() => JSON.parse(localStorage.getItem('overdue.run.v1') || 'null')?.room);
+      ok('pause: the quit shift waits at its room', await waiting() === 3, await waiting());
+      ok('title: the d-pad reaches Continue', await go('continue')); await press(A);
+      ok('title: Continue brings the shift back, paused, at that room', await at() === 'pause' && await page.evaluate(() => __overdue.game.mode === 'story' && __overdue.game.wave === 3), `${await at()} ${await page.evaluate(() => __overdue.game.wave)}`);
+      await press(B); ok('pause: B goes on with the brought-back shift', await page.evaluate(() => __overdue.game.state === 'playing'));
+      await page.evaluate(() => { localStorage.removeItem('overdue.halloffame.v1'); const O = __overdue; O.startRun('endless'); O.god(); O.game.score = 500; }); await page.waitForFunction(() => __overdue.game.state === 'playing');
+      const rows = () => page.evaluate(() => JSON.parse(localStorage.getItem('overdue.halloffame.v1') || '[]').map((r) => r.score));
+      await press(START); await go('quit'); await press(A); ok('endless pause: one A on Quit only arms it', await at() === 'pause' && !(await rows()).length, await at());
+      await press(A); ok('endless pause: a second A leads to the title', await at() === 'title', await at());
+      const filed = await rows();
+      ok('endless pause: quitting files the score, once', filed.length === 1 && filed[0] >= 500, JSON.stringify(filed));
+      await page.evaluate(() => { localStorage.removeItem('overdue.halloffame.v1'); localStorage.setItem('overdue.name.v1', '{"name":"TESTER"}'); const O = __overdue; O.startRun('story', 1, { dropOk: true }); O.stats.maxHp = 5; O.player.hp = 1; O.player.inv = 0; O.die(); });
       await page.waitForSelector('#gameover:not([hidden])', { timeout: 20000 });
       ok('end screen: the d-pad reaches Title over visible buttons only', await go('menu'));
       await page.evaluate(() => document.getElementById('scoreForm').requestSubmit()); await frames();
