@@ -56,6 +56,7 @@
 // The clean draw: 1 hand (+1 flash), 1 per book in flight, 6 at most per hit (1 once it is only the page), 16 at most for the slam. 60 enemies: at most 208 in one frame, the courier and enemies not counted.
 // Asserted in test/art-western.test.js. No filters, no shadowBlur, no image files.
 
+import { ROUND, signScale } from '../roomtext.js';
 import { TAU, INK, GOLD, LIGHT, SS, spr, white, cacheGet, cacheSet, toon, tEll, tBox, tPoly, fillEll, stroke, eyeWhite, pupilSprite, outlineOf, dark, light } from '../toon.js';
 
 export const PEN_STATES = ['idle', 'walk', 'warnFan', 'fan', 'warnBlot', 'blot', 'warnLasso', 'lasso', 'hit', 'tired', 'defeated', 'enter', 'stare', 'twitch', 'bluff', 'draw', 'shot'];
@@ -158,7 +159,8 @@ const starPts = (n, R, r) => Array.from({ length: n * 2 }, (_, i) => { const a =
 const star = () => spr('ws|star', 9, (g) => tPoly(g, starPts(5, 6, 2.6), '#ffd0b0', undefined, 3));
 const glint = () => spr('ws|glint', 17, (g) => { tPoly(g, starPts(4, 14, 3), '#ffffff', undefined, 3.4); });
 const FACE = 'Rockwell, "Roboto Slab", "Bookman Old Style", Georgia, serif';
-function word(g, s, x, y, px, col, ol = px * 0.24, max) { g.font = `900 ${px}px ${FACE}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; if (ol) { g.lineWidth = ol; g.strokeStyle = INK; g.strokeText(s, x, y, max); } g.fillStyle = col; g.fillText(s, x, y, max); }
+const sign = (g, s, x, y, px, col, ol, max) => word(g, s, x, y, px, col, ol, max, ROUND);   // words read during play
+function word(g, s, x, y, px, col, ol = px * 0.24, max, face = FACE) { g.font = `900 ${px}px ${face}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; if (ol) { g.lineWidth = ol; g.strokeStyle = INK; g.strokeText(s, x, y, max); } g.fillStyle = col; g.fillText(s, x, y, max); }
 
 // ======================================================================
 // The two gunslingers share one rig. Units: y = 0 is the hitbox centre, feet at +33, the front hand is on the +x side
@@ -614,10 +616,10 @@ export function drawTollRing(ctx, o, env) {
   const k = clamp01(o.k ?? 0.5); if (!env.motion || k >= 1) return; const r = mix(20, o.R || 700, 1 - (1 - k) ** 2);
   ctx.globalAlpha = (1 - k) * 0.9; ring(ctx, o.x, o.y, r, 'rgba(20,10,8,0.5)', 13); ring(ctx, o.x, o.y, r, GOLD, 6); ctx.globalAlpha = (1 - k) * 0.4; ring(ctx, o.x, o.y, Math.max(0, r - 16), GOLD, 3); ctx.globalAlpha = 1;
 }
-const bankLabel = () => picture('wb|bank', 104, 30, (g) => { toon(g, (q) => { q.roundRect(3, 3, 98, 20, 8); }, '#e9dcff', { cx: 52, cy: 13, rx: 49, ry: 10 }, undefined, 3.6); word(g, 'BANK NOW', 52, 13.6, 14, '#2a1546', 0, 88); });
+const bankLabel = () => picture('wb|bank', 104, 30, (g) => { toon(g, (q) => { q.roundRect(3, 3, 98, 20, 8); }, '#e9dcff', { cx: 52, cy: 13, rx: 49, ry: 10 }, undefined, 3.6); sign(g, 'BANK NOW', 52, 13.6, 14, '#2a1546', 0, 88); });
 export function drawBankNow(ctx, x, y, r, o, env) {
   const p = env.motion ? ((o && o.t) || 0) * 1.5 % 1 : 0.35; ctx.globalAlpha = 1 - p * 0.8; ring(ctx, x, y, r + 5 + p * 13, SIGN.violet, 5); ctx.globalAlpha = 1; ring(ctx, x, y, r + 4, INK, 6); ring(ctx, x, y, r + 4, '#e9dcff', 3.4);
-  const s = Math.max(0.8, r / 34); ctx.drawImage(bankLabel(), x - 80 * s, y - r - 34 * s, 104 * s, 30 * s);
+  const s0 = Math.max(0.8, r / 34), s = signScale(14, s0); ctx.drawImage(bankLabel(), x + 24 * s0 - 104 * s, y - r - 34 * s, 104 * s, 30 * s);
 }
 export function drawEdges(ctx, W, H, k, env) {
   const a = clamp01(env.motion ? k : k > 0 ? 1 : 0); if (!a) return;
@@ -625,9 +627,9 @@ export function drawEdges(ctx, W, H, k, env) {
   ctx.globalAlpha = a; ctx.drawImage(c, 0, 0, W, H); ctx.globalAlpha = 1;
 }
 const btnFace = (v) => spr(`wd|btn|${v}`, 44, (g) => {
-  if (v === 'shhh') { fillEll(g, 0, 0, 40, 40, INK); fillEll(g, 0, 0, 36, 36, '#4b3a74'); g.strokeStyle = SIGN.violet; g.lineWidth = 4; g.beginPath(); g.arc(0, 0, 34, 0, TAU); g.stroke(); word(g, 'SHHH!', 0, 1, 19, '#fff', 5); return; }
+  if (v === 'shhh') { fillEll(g, 0, 0, 40, 40, INK); fillEll(g, 0, 0, 36, 36, '#4b3a74'); g.strokeStyle = SIGN.violet; g.lineWidth = 4; g.beginPath(); g.arc(0, 0, 34, 0, TAU); g.stroke(); sign(g, 'SHHH!', 0, 1, 19, '#fff', 5); return; }
   tEll(g, 0, 0, 38, 38, v === 'now' ? '#f4fffb' : '#3fcdb4'); if (v === 'now') { g.strokeStyle = SIGN.teal; g.lineWidth = 6; g.beginPath(); g.arc(0, 0, 33, 0, TAU); g.stroke(); }
-  word(g, 'DRAW', 0, 1, v === 'now' ? 24 : 22, v === 'now' ? '#06312b' : '#ffffff', v === 'now' ? 0 : 6, v === 'now' ? 54 : 60);
+  sign(g, 'DRAW', 0, 1, v === 'now' ? 24 : 22, v === 'now' ? '#06312b' : '#ffffff', v === 'now' ? 0 : 6, v === 'now' ? 54 : 60);
 });
 export function drawDrawButton(ctx, x, y, r, o, env) {
   const m = env.motion, k = m ? clamp01(o.k ?? 1) : (o.k ?? 1) > 0 ? 1 : 0, now = !!o.now && k >= 1, s = r / 38 * (o.pressed ? 0.9 : now ? 1.16 : 1), flip = Math.abs(Math.cos(k * Math.PI));
@@ -725,18 +727,18 @@ export function drawHugeBook(ctx, o, env) {
   if (Math.cos(o.angle || 0) < 0) ctx.scale(1, -1); ctx.rotate(m ? Math.sin(t * 22) * 0.07 : 0); ctx.drawImage(c, -62, -49, 124, 98); ctx.restore();
 }
 const RES = { clean: ['CLEAN DRAW!', '#ffffff', SIGN.teal], early: ['TOO SOON', '#ffffff', '#5d7690'], late: ['TOO SLOW', '#fff1e6', '#d42c48'] };
-const plate = (kind) => picture(`wd|res|${kind}`, 172, 48, (g) => { const [s, c, b] = RES[kind]; const pts = kind === 'clean' ? [[4, 12], [16, 4], [156, 4], [168, 12], [160, 24], [168, 36], [156, 44], [16, 44], [4, 36], [12, 24]] : kind === 'early' ? [[6, 8], [162, 5], [166, 40], [10, 43]] : [[4, 10], [40, 5], [84, 9], [130, 4], [168, 9], [163, 26], [168, 42], [120, 39], [82, 44], [38, 39], [5, 43], [10, 26]]; tPoly(g, pts, b, undefined, 5); word(g, s, 86, 25, 21, c, 5, 138); });
+const plate = (kind) => picture(`wd|res|${kind}`, 172, 48, (g) => { const [s, c, b] = RES[kind]; const pts = kind === 'clean' ? [[4, 12], [16, 4], [156, 4], [168, 12], [160, 24], [168, 36], [156, 44], [16, 44], [4, 36], [12, 24]] : kind === 'early' ? [[6, 8], [162, 5], [166, 40], [10, 43]] : [[4, 10], [40, 5], [84, 9], [130, 4], [168, 9], [163, 26], [168, 42], [120, 39], [82, 44], [38, 39], [5, 43], [10, 26]]; tPoly(g, pts, b, undefined, 5); sign(g, s, 86, 25, 21, c, 5, 138); });
 export function drawDuelResult(ctx, x, y, o, env) {
-  const kind = RES[o.kind] ? o.kind : 'clean', t = o.t ?? 1, m = env.motion, s = (o.s || 1) * (m ? 1 + 0.7 * Math.exp(-t * 11) : 1), c = plate(kind);
+  const kind = RES[o.kind] ? o.kind : 'clean', t = o.t ?? 1, m = env.motion, s = signScale(21, o.s || 1) * (m ? 1 + 0.7 * Math.exp(-t * 11) : 1), c = plate(kind);
   ctx.save(); ctx.translate(x + (m && kind === 'late' ? Math.sin(t * 50) * 5 * Math.exp(-t * 5) : 0), y); ctx.rotate(kind === 'clean' ? -0.06 : kind === 'early' ? 0.05 : 0); ctx.scale(s, s); ctx.drawImage(c, -86, -24, 172, 48);
   if (kind === 'clean') for (const q of [-1, 1]) put(ctx, wedge(1), q * 98, 0, 1.1); ctx.restore();
 }
 const coin = () => spr('wd|coin', 12, (g) => { fillEll(g, 0, 0, 10, 10, INK); fillEll(g, 0, 0, 7.8, 7.8, GOLD); g.strokeStyle = '#a87410'; g.lineWidth = 1.6; g.beginPath(); g.arc(0, 0, 5, 0, TAU); g.stroke(); fillEll(g, -2.6, -3, 2, 1.6, '#fff6cf'); });
-const bountyPaper = () => picture('wd|bounty', 96, 54, (g) => { toon(g, (q) => { q.moveTo(4, 7); q.lineTo(30, 4); q.lineTo(62, 7); q.lineTo(92, 4); q.lineTo(90, 26); q.lineTo(93, 48); q.lineTo(60, 46); q.lineTo(34, 50); q.lineTo(5, 47); q.lineTo(7, 26); q.closePath(); }, GOLD, { cx: 48, cy: 27, rx: 45, ry: 23 }, undefined, 4.6); word(g, 'BOUNTY', 48, 15, 11.5, '#4a2c08', 0); });
+const bountyPaper = () => picture('wd|bounty', 96, 54, (g) => { toon(g, (q) => { q.moveTo(4, 7); q.lineTo(30, 4); q.lineTo(62, 7); q.lineTo(92, 4); q.lineTo(90, 26); q.lineTo(93, 48); q.lineTo(60, 46); q.lineTo(34, 50); q.lineTo(5, 47); q.lineTo(7, 26); q.closePath(); }, GOLD, { cx: 48, cy: 27, rx: 45, ry: 23 }, undefined, 4.6); sign(g, 'BOUNTY', 48, 15, 11.5, '#4a2c08', 0); });
 export function drawBounty(ctx, x, y, o, env) {
-  const t = o.t ?? 1, m = env.motion, s = (o.s || 1) * (m ? 1 + 0.5 * Math.exp(-t * 9) : 1), up = m ? 16 * (1 - Math.exp(-t * 5)) : 16;
+  const t = o.t ?? 1, m = env.motion, s = signScale(11.5, o.s || 1) * (m ? 1 + 0.5 * Math.exp(-t * 9) : 1), up = m ? 16 * (1 - Math.exp(-t * 5)) : 16;
   for (let i = 0; i < 7; i++) { const a = -Math.PI * (0.08 + 0.84 * (i / 6)), D = m ? 72 * (1 - Math.exp(-t * 5)) : 66, fall = m ? 60 * t * t : 0; ctx.globalAlpha = m ? clamp01(1.8 - t) : 1; put(ctx, coin(), x + Math.cos(a) * D * 1.05, y - up + Math.sin(a) * D * 0.75 + fall, (o.s || 1) * (0.7 + (i % 3) * 0.16)); } ctx.globalAlpha = 1;
-  ctx.save(); ctx.translate(x, y - up); ctx.scale(s, s); ctx.rotate(-0.04); ctx.drawImage(bountyPaper(), -48, -27, 96, 54); word(ctx, `+${o.amount ?? 0}`, 0, 8, 23, '#ffffff', 6, 76); ctx.restore();
+  ctx.save(); ctx.translate(x, y - up); ctx.scale(s, s); ctx.rotate(-0.04); ctx.drawImage(bountyPaper(), -48, -27, 96, 54); sign(ctx, `+${o.amount ?? 0}`, 0, 8, 23, '#ffffff', 6, 76); ctx.restore();
 }
 
 // ---------------------------------------------------------------- the clean draw: the courier fans the hammer, one book per enemy, the huge book last
@@ -799,7 +801,7 @@ export function drawSlam(ctx, o, env) {
 }
 const countPlate = () => picture('wf2|count', 88, 50, (g) => tPoly(g, [[5, 11], [80, 5], [84, 40], [9, 46]], SIGN.teal, undefined, 5));
 export function drawFanCount(ctx, x, y, o, env) {
-  if (!o.n) return; const s = (o.s || 1) * (env.motion ? 1 + 0.32 * Math.exp(-(o.t ?? 1) * 22) : 1); ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.drawImage(countPlate(), -44, -25, 88, 50); word(ctx, `x${o.n}`, 0, 1, 27, '#ffffff', 6, 70); ctx.restore();
+  if (!o.n) return; const s = (o.s || 1) * (env.motion ? 1 + 0.32 * Math.exp(-(o.t ?? 1) * 22) : 1); ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.drawImage(countPlate(), -44, -25, 88, 50); sign(ctx, `x${o.n}`, 0, 1, 27, '#ffffff', 6, 70); ctx.restore();
 }
 
 // ---------------------------------------------------------------- flat floor decals (never solid): low contrast on purpose

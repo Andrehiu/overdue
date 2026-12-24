@@ -64,6 +64,7 @@ import { bossKind } from './bosses.js';
 import * as authorProps from './art/author-props.js';
 import { forceAuthor, fellAuthor, readyAuthor, leaveAuthor } from './boss-authors.js';
 import { CHAPTER_AUTHORS } from './boss-names.js';
+import { smallest } from './roomtext.js';
 import { entranceRate, entranceOn, entranceStop, clearEntrance, readyEntrance, nameCard } from './entrance-live.js';
 import { renderCodexBooks } from './codex-books.js';
 import { pageReset, pageRoom, pageStep, pageSpot } from './torn-pages-live.js';
@@ -143,6 +144,7 @@ function resize() {
   setView(DPR_OVERRIDE || Math.min(2, window.devicePixelRatio || 1), cw / W, k, W / k, H / k);   // dpr, viewScale, uiK, UW, UH (state.js)
   stage.style.width = cw + 'px'; stage.style.height = ch + 'px';
   stage.style.setProperty('--ui-scale', String(Math.max(0.55, Math.min(1.25, scale * uiK))));
+  document.body.style.setProperty('--room-text', `${smallest(cw)}px`);   // the buttons over play
   canvas.width = Math.round(cw * dpr); canvas.height = Math.round(ch * dpr);
 }
 /** Rotate the page for touch devices held in portrait (no overlay since v1.17.1). A real orientation change mid-run pauses it, so the player
@@ -283,8 +285,10 @@ for (const b of [btnDash, btnShhh]) { b.addEventListener('pointerdown', () => b.
 $('#btnShhh').addEventListener('pointerdown', (e) => { e.preventDefault(); if (!lib.shhhDown()) actions.shhh = true; });
 for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) $('#btnShhh').addEventListener(t, () => { if (lib.shhhUp()) actions.shhh = true; });   // the Deputy: a short press is SHHH!, held it calls a duel
 $('#btnPause').addEventListener('click', () => (game.state === 'playing' ? pause() : null));
-// A touch pauses at once: right after a joystick drag the browser may send no click. preventDefault also stops the click, so one tap cannot reach the Paused screen.
-$('#btnPause').addEventListener('touchstart', (e) => { e.preventDefault(); pause(); }, { passive: false });
+// Whatever is tapped in play answers the touch itself: right after a joystick drag the browser may send no click. preventDefault also stops the click, so one tap does one thing.
+const onTouch = (el, act) => el.addEventListener('touchstart', (e) => { e.preventDefault(); act(); }, { passive: false });
+onTouch($('#btnPause'), () => pause());
+onTouch($('#btnGuideSkip'), () => { if (game.guide && game.state === 'playing') { sound.play('click'); endGuide(true); } });
 
 function pollGamepad() {
   const gps = navigator.getGamepads ? navigator.getGamepads() : [];
@@ -388,7 +392,7 @@ function startRun(mode = 'endless', wing = 1, opts = {}) {
   // Head Start: you pick your first perk(s) from 3 cards before room/wave 1 (level n = n picks; never specials or cursed books).
   game.headLeft = game.headTotal = bonus.startPerks;
   // v1.13.0: the very first story run opens with a short guided room (skippable). Debug hooks pass noGuide.
-  if (!opts.noGuide && shouldGuide(playerSaves(), mode, game.wingN)) game.guide = { beat: -1, t: 0, gap: 0.8, used: false, done: false };
+  if (opts.guide || (!opts.noGuide && shouldGuide(playerSaves(), mode, game.wingN))) game.guide = { beat: -1, t: 0, gap: 0.8, used: false, done: false };
   if (game.headLeft > 0) showHeadStart(); else startWave(1);
   if (touch.enabled && settings.autoaim === false && !game.guide) setTimeout(() => toast('Auto-aim off: drag a second finger to aim and throw'), 0);
 }
@@ -961,7 +965,7 @@ function showNextFree() {
   el.querySelector('.fp-icon').innerHTML = upgradeIcon(byId(f.id));
   el.querySelector('strong').textContent = f.name;
   el.querySelector('.fp-gain').textContent = f.gain;
-  el.addEventListener('click', (e) => { e.stopPropagation(); showNextFree(); });
+  el.addEventListener('click', (e) => { e.stopPropagation(); showNextFree(); }); onTouch(el, showNextFree);
   $('#freePerks').appendChild(el);
   freeEl = el;
   sound.play('upgrade');
@@ -2004,7 +2008,7 @@ if (DEBUG) {
     lib: lib.debug, game, get bg() { return bg; }, get arena() { return arena; }, get tester() { return tester; }, get cats() { return cats; }, grid: () => `${COLS}x${ROWS}`, get player() { return player; }, get rings() { return rings; }, get stamps() { return stamps; }, stampR: STAMP.r, get puddles() { return puddles; }, puddleR: PUDDLE.r, tethers: () => enemies.filter((e) => e.lead && tethered(e)).map((e) => ({ e, ax: e.x, ay: e.y, bx: e.mate.x, by: e.mate.y })), HARDBACK, TETHER, damageEnemy, counts: () => ({ books: books.length, hazards: hazards.length, rings: rings.length, particles: particles.length, texts: texts.length, flashes: flashes.length, enemies: enemies.length }), get stats() { return stats; }, ghostStat, enemies, get content() { return content; },
     clearSpawns: () => { spawnQueue.length = 0; telegraphs.length = 0; },   // scripts/danger.mjs: a room with one kind only
     fire, orbiterPositions, consts: { STORY_ENEMY_SCALE, ORBIT_RADIUS, ORBIT_RING, ORBIT_SCALE, BOSS_TRANS, MARGIN_SIDE },   // QA only (v1.15.1 look & feel checks)
-    get waterHunt() { return waterHunt; }, get holding() { return lookHolding(); }, get entrance() { return entranceOn(); }, nameCard, toast, shhhReady, doShhh, get noisy() { return isNoisy(); }, noiseMeterShown, telegraphs, materialise, makeEnemy, freeze: (on) => { debugFreeze = !!on; }, startRun: (m, w) => startRun(m, w, { noGuide: true }), startWave, get guide() { return game.guide; }, tipsSeen: () => tips.seen.slice(), setSurviveT: (t) => { game.surviveT = t; }, killAll: () => { for (const e of [...enemies]) killEnemy(e, 'cleanup'); spawnQueue.length = 0; telegraphs.length = 0; },
+    get waterHunt() { return waterHunt; }, get holding() { return lookHolding(); }, get entrance() { return entranceOn(); }, nameCard, toast, shhhReady, doShhh, get noisy() { return isNoisy(); }, noiseMeterShown, telegraphs, materialise, makeEnemy, freeze: (on) => { debugFreeze = !!on; }, startRun: (m, w, o = {}) => startRun(m, w, { noGuide: true, ...o }), startWave, get guide() { return game.guide; }, tipsSeen: () => tips.seen.slice(), setSurviveT: (t) => { game.surviveT = t; }, killAll: () => { for (const e of [...enemies]) killEnemy(e, 'cleanup'); spawnQueue.length = 0; telegraphs.length = 0; },
     get progress() { return progress; }, setFines: (n) => { setProgress({ ...progress, fines: n }); saveProgress(); renderFineBadges(); },
     unlockAll: () => { setProgress(unlockEverything(progress)); saveProgress(); },
 

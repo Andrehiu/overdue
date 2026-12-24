@@ -47,6 +47,7 @@
 //   letters              26         0.6 MB    2      2   each
 //   cover, spine, 5 chapters 11    10.1 MB    1      1   each   (menus only)
 
+import { signScale } from '../roomtext.js';
 import { TAU, INK, LIGHT, SS, spr, white, cacheGet, cacheSet, toon, tEll, tBox, tPoly, fillEll, stroke, eyeWhite, pupilSprite, dark, light } from '../toon.js';
 
 /** Body colours. Enemy hues (red / orange / pink) or pale. Asserted in the test, with the floor and gear contrast. */
@@ -350,7 +351,7 @@ export function drawCrabTell(ctx, e, env) {
   if (s === 'ding') { crabRow(ctx, e, env, 1, (e.ahead ?? 34 * k) + 22, 24); }   // the letters fly now: arrows in front of every one, none in the gap
   if (s === 'slide') arcs(ctx, e.x, e.y, 34 * k, dir > 0 ? Math.PI : 0, 0.7, SIGN.dust, 3);   // it only scuttles back: nothing here hurts
   if (!e.flash) crabFig(ctx, e, o, () => { ctx.globalAlpha = DIM_LIFT; crabLegs(ctx, o); put(ctx, crabBody(o.f)); for (const u of [-1, 1]) at(ctx, u * 26, -5 + o.claw * (s === 'type' ? u : 1), 0, u, 1, () => put(ctx, crabClaw())); ctx.globalAlpha = 1; put(ctx, crabGlow(o.f)); if (o.f !== 'hit') pupils(ctx, C_EYES, 4.6, lookAt(e, env), 1, s === 'ready' || s === 'type' ? HOT : INK); if (s === 'ding') at(ctx, 0, -40, m ? Math.sin(t * 34) * 0.4 * Math.exp(-t * 3) : 0.2, 1, 1, () => put(ctx, bellSpr())); });
-  if (s === 'ding') { const z = k * pop(env, t); put(ctx, shout('DING!', 34, 18, 17), e.x - dir * 6 * k, e.y - 70 * k, z); for (const d of [-1, 1]) arcs(ctx, e.x, e.y - 42 * k, (18 + (m ? (t * 26) % 10 : 4)) * k, d > 0 ? 0 : Math.PI, 0.6, SIGN.dust, 2.4); }
+  if (s === 'ding') { const z = k * pop(env, t); put(ctx, shout('DING!', 34, 18, 17), e.x - dir * 6 * k, e.y - 70 * k, z * signScale(17)); for (const d of [-1, 1]) arcs(ctx, e.x, e.y - 42 * k, (18 + (m ? (t * 26) % 10 : 4)) * k, d > 0 ? 0 : Math.PI, 0.6, SIGN.dust, 2.4); }
   if (s === 'ready') warnMark(ctx, e.x, e.y - 50 * k, env, t, k);
 }
 const ABC = 'QWERTYUIOPASDFGHJKLZXCVBNM';

@@ -42,6 +42,7 @@
 //   |                                               a closing cell adds 1, plus 1 for each side on the border of its patch
 //   | pollen, sneeze, petal shots 10 sprites, 0.3 MB · cover + spine 3.3 MB · five chapter pictures 6.2 MB (built only when shown)
 
+import { ROUND, signScale } from '../roomtext.js';
 import { TAU, INK, LIGHT, SS, spr, white, cacheGet, cacheSet, toon, tEll, tBox, tPoly, fillEll, stroke, eyeWhite, pupilSprite, lightBucket, bucketVec, dark, light } from '../toon.js';
 
 /** Body colours. Enemy hues (red / orange / pink) or pale; stems and leaves of the plants that bite are in STEM. Asserted in the test, with the floor contrast. */
@@ -263,14 +264,14 @@ export function drawPollenTell(ctx, c, env) {
   for (let i = 0; i < n; i++) { const a = i / n * TAU + T * 0.25; ctx.globalAlpha = 0.8 * al; at(ctx, c.x + Math.cos(a) * R, c.y + Math.sin(a) * R, a + Math.PI / 2, 1, 1, () => put(ctx, curlSpr())); } ctx.globalAlpha = 1;
 }
 const sneezeSpr = () => part('cp|achoo', [-40, -21, 40, 21], (g) => {
-  const p = []; for (let i = 0; i < 24; i++) { const a = i / 24 * TAU, q = i % 2 ? 0.8 : 1; p.push([Math.cos(a) * 37 * q, Math.sin(a) * 18.5 * q]); } tPoly(g, p, '#f4fbf6', undefined, 4); g.font = '900 15px ui-rounded, "Arial Rounded MT Bold", system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#0d3d37'; g.fillText('Achoo!', 0, 1, 56);
+  const p = []; for (let i = 0; i < 24; i++) { const a = i / 24 * TAU, q = i % 2 ? 0.8 : 1; p.push([Math.cos(a) * 37 * q, Math.sin(a) * 18.5 * q]); } tPoly(g, p, '#f4fbf6', undefined, 4); g.font = `900 15px ${ROUND}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#0d3d37'; g.fillText('Achoo!', 0, 1, 56);
 }, SS);
 const dropSpr = () => spr('cp|snz', 7, (g) => toon(g, (q) => { q.moveTo(-5, 0); q.quadraticCurveTo(1, -4.4, 3.4, 0); q.quadraticCurveTo(1, 4.4, -5, 0); q.closePath(); }, '#bfeef0', { cx: 0, cy: 0, rx: 1, ry: 1 }, undefined, 3));
 const aimSpr = () => spr('cp|aim', 10, (g) => { for (const [c, w] of [[INK, 6.4], ['#bff3e6', 3.2]]) stroke(g, [[-4, -5], [3, 0], [-4, 5]], c, w); });
 /** The player is sneezing. o = { x, y, aim, spread, t, k: share of the sneeze left behind 0..1 }. After the lights. Pale and teal: the player's colours. */
 export function drawSneeze(ctx, o, env) {
   const k = clamp01(o.k || 0), t = o.t || 0, m = env.motion, u = m ? (t % 0.7) / 0.7 : 0.25, sp = o.spread ?? 0.6, a = o.aim || 0; if (k >= 1) return;
-  ctx.globalAlpha = k > 0.8 ? (1 - k) * 5 : 1; const z = m ? 1 + 0.28 * Math.exp(-u * 9) : 1; at(ctx, o.x, o.y - 50, m ? Math.sin(t * 30) * 0.08 * (1 - u) : -0.06, z, z, () => put(ctx, sneezeSpr()));
+  ctx.globalAlpha = k > 0.8 ? (1 - k) * 5 : 1; const z = m ? 1 + 0.28 * Math.exp(-u * 9) : 1; at(ctx, o.x, o.y - 50 - (signScale(15) - 1) * 18, m ? Math.sin(t * 30) * 0.08 * (1 - u) : -0.06, z * signScale(15), z * signScale(15), () => put(ctx, sneezeSpr()));
   for (let i = -1; i <= 1; i++) { const b = a + i * sp; at(ctx, o.x + Math.cos(b) * 46, o.y + Math.sin(b) * 46, b, 1, 1, () => put(ctx, aimSpr(), 0, 0, 1.15)); }   // throws may go any of these ways
   for (let i = 0; i < 3; i++) { const b = a + (i - 1) * 0.5; ctx.globalAlpha = (1 - u) * (k > 0.8 ? (1 - k) * 5 : 1); at(ctx, o.x + Math.cos(b) * (17 + u * 16), o.y - 4 + Math.sin(b) * (17 + u * 16), b, 1, 1, () => put(ctx, dropSpr())); } ctx.globalAlpha = 1;
 }
