@@ -17,6 +17,7 @@
 **Order changed:** books.md had the library as 2.1. Special rooms go first because sameness is the biggest gap (critics 6-6.5, planner); the library is information and convenience.
 
 ## Boss looks (2.1, owner 24 Dec: "add both to the 2.1 plan")
+- **Colours (owner, 24 Dec: option A):** the other 14 bosses take their book's colour; small monsters, warnings and shots stay red. Task: `docs/handoffs/2.1.0-boss-colours.md`. The Harbourmaster and the 27 props below are done (1fcd460 on `claude/authors-art`).
 - **The Harbourmaster redrawn** in the style of the other bosses. Same fight, same hitbox, same timings, same name. Owner picked look A (the folded paper boat, 24 Dec), but in blue: "the boss should match the room theme", here Lantern Harbour. Owner picked A3 (24 Dec): blue hull, red stripe, blue and cream sails. He is the only exception to "enemies are red, pink or orange"; his warnings stay red.
 - **A prop for each of the 27 chapter authors** (chapters 1 to 4), so the same design isn't met four times: e.g. a night cap for Auntie Bedtime. It fits the name and book title in src/boss-names.js, changes the outline, and hides neither the eye, the warnings nor the hitbox. Drawing only, cached like the bodies, inside the speed budget.
 
