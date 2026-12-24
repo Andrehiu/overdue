@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T10:23:56Z",
+ "updated": "2026-12-24T10:28:58Z",
  "headline": "Overdue 2.0 is live. Five helpers are now fixing everything on the 2.0.1 list.",
  "stages": [
   {
@@ -226,7 +226,7 @@
    "id": "w54",
    "order": 1,
    "task": "New room layouts (2.0)",
-   "latest": "Night Shift chapters 2 to 4 and The Reservoir eased",
+   "latest": "Done: three designs, waiting for your letter",
    "note": "Done"
   },
   {
@@ -310,8 +310,8 @@
    "id": "w54",
    "order": 24,
    "task": "2.0.1: three quiet title designs",
-   "latest": "Started",
-   "note": "Running"
+   "latest": "Done: three designs, waiting for your letter",
+   "note": "Done"
   }
  ],
  "next": [
@@ -336,6 +336,13 @@
  ],
  "asks": [
   {
+   "id": "a11",
+   "order": 0,
+   "title": "Title screen: A, B or C?",
+   "link": "https://claude.ai/artifact/JY7B7d4EiqqAbJ6AmgCTPj",
+   "detail": "The picture is in our chat. My pick: C, the bookshelf after closing time."
+  },
+  {
    "id": "a3",
    "order": 1,
    "title": "Does 2.0 run smoothly on your iPhone?",
@@ -358,6 +365,11 @@
   }
  ],
  "log": [
+  {
+   "id": "l81",
+   "at": "2026-12-24T10:28:58Z",
+   "text": "Three quiet title designs are ready to choose from"
+  },
   {
    "id": "l80",
    "at": "2026-12-24T10:23:56Z",
