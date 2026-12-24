@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T05:48:17Z",
+ "updated": "2026-12-24T06:08:48Z",
  "headline": "2.1 is merged into 2.0 and in the preview, with every bug found so far fixed. Only the balance of the special rooms is still open. Nothing new is live.",
  "stages": [
   {
@@ -270,6 +270,13 @@
    "task": "Independent bug hunt in the 2.1 parts",
    "latest": "Done: 3 bugs found, no crash or lost save",
    "note": "Done"
+  },
+  {
+   "id": "w49",
+   "order": 14,
+   "task": "Two outside critics play 2.0 with 2.1",
+   "latest": "Started",
+   "note": "Running"
   }
  ],
  "next": [
@@ -316,6 +323,11 @@
   }
  ],
  "log": [
+  {
+   "id": "l70",
+   "at": "2026-12-24T06:08:48Z",
+   "text": "Full check: 2,214 passed, 1 failed because of the test itself. Two critics have started"
+  },
   {
    "id": "l69",
    "at": "2026-12-24T05:48:17Z",
