@@ -69,6 +69,7 @@ import * as authorProps from './art/author-props.js';
 import { forceAuthor, fellAuthor, readyAuthor, leaveAuthor } from './boss-authors.js';
 import { CHAPTER_AUTHORS } from './boss-names.js';
 import { smallest } from './roomtext.js';
+import { spared } from './entrance.js';
 import { entranceRate, entranceOn, entranceStop, clearEntrance, readyEntrance, nameCard, poseEntrance } from './entrance-live.js';
 import { renderCodexBooks } from './codex-books.js';
 import { pageReset, pageRoom, pageStep, pageSpot } from './torn-pages-live.js';
@@ -1665,7 +1666,7 @@ function buzz(pattern) {
 
 function hurtPlayer(sx, sy, src = 'other', elite = false) {
   const p = player;
-  if (p.inv > 0 || p.dashT > 0 || game.state !== 'playing') return;
+  if (p.inv > 0 || p.dashT > 0 || game.state !== 'playing' || spared(game.boss, game.time)) return;
   if (game.guide && p.hp <= 1) {   // guided room: you can't lose here, you just get a breather
     p.inv = 1.6; shake(0.3); sound.play('hurt'); floatText(p.x, p.y - 28, 'Careful!', '#ffd54a', 16, 1);
     const dx = p.x - sx, dy = p.y - sy, d = Math.hypot(dx, dy) || 1; p.vx += (dx / d) * 380; p.vy += (dy / d) * 380;
