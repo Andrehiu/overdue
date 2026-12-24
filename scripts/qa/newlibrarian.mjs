@@ -81,12 +81,33 @@ export async function newLibrarianFlow({ browser, devices, url, recorder, shot, 
     const a = await end(page);
     record(area, 'Endless: no screen and no row', !a.news && !a.row && !(await stored(page)).seen.length, JSON.stringify(a));
     await page.tap('#gameover [data-act=menu]'); await start(page);
-    await page.tap('#btnPause'); await page.tap('#pause [data-act=quit]'); await page.tap('#pause [data-act=quit]');
+    await page.tap('#btnPause'); await page.tap('#pause [data-act=quit]');
+    if (await page.isVisible('#pause')) await page.tap('#pause [data-act=quit]');   // a shift that waits quits in one tap
     const quit = await page.evaluate(() => !document.getElementById('newLib') && __overdue.game.state === 'title');
     record(area, 'a quit shift: nothing is shown and nothing is marked', quit && !(await stored(page)).seen.length);
     await start(page); await lose(page);
     const n = await news(page);
     record(area, '...it comes at the next chapter end', n.who === 'cat', n.who);
+  });
+
+  // Closing the app on the screen: the chapter's result is already saved, once, and the screen itself comes back later.
+  const saves = (page) => page.evaluate(() => { const get = (k) => JSON.parse(localStorage.getItem(k) || 'null'), p = get('overdue.progress.v1');
+    return { fines: p.fines, cleared: p.cleared.join(), waiting: !!get('overdue.run.v1'), log: (get('overdue.runs.v1') || []).map((r) => r.res).join(), seen: get('overdue.tips.v1').seen.filter((x) => x.startsWith('lib-')).join() }; });
+  for (const how of ['won', 'lost']) await flow(`closed-${how}`, '951', ['cat'], async (page, area) => {
+    await start(page);
+    if (how === 'won') await win(page, rooms);
+    else await page.evaluate(() => { const O = __overdue; O.startWave(1); O.game.fines = 40; O.stats.maxHp = 5; O.player.hp = 1;
+      window.__qaHit = setInterval(() => { if (O.game.state !== 'playing') return clearInterval(window.__qaHit); for (const e of O.enemies) { e.x = O.player.x; e.y = O.player.y; } }, 100); });   // a real monster hit ends it
+    await news(page);
+    const on = await saves(page), result = how === 'won' ? on.cleared === '1' && on.log === 'c' : on.cleared === '' && on.log === 'd';
+    record(area, 'on the screen the result is already saved: fines, run log, no waiting shift', result && on.fines > 5 && !on.waiting && !on.seen, JSON.stringify(on));
+    await page.reload(); await page.waitForFunction(() => window.__overdue);
+    const back = await saves(page);
+    record(area, 'closed and reopened: the same, the fines counted once', JSON.stringify(back) === JSON.stringify(on), JSON.stringify(back));
+    await start(page); await lose(page);
+    record(area, 'the screen comes at the next chapter end', (await news(page)).who === 'cat');
+    await page.tap('#newLib .nl-later');
+    await end(page);
   });
 
   for (const [size] of SIZES) await flow(`fit-${size}`, size, ['cat'], async (page, area) => {
