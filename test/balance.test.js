@@ -165,3 +165,11 @@ test('v1.14.0 tooling: force-perks parsing, histogram percentiles, pooled run-lo
   assert.match(text, /Damage and books \(max Renovations\)/); assert.match(text, /\| 7 \| 1 \|/); assert.match(text, /bunny 100%/);
   assert.match(L.renderReport(rows, { rooms: 'new', viewport: '844x390', force: 'dewey:3' }), /forced perks dewey:3/);
 });
+
+test('chooseMove with a goal: walks to it, goes round danger on the way', () => {
+  const at = { x: 400, y: 200, W: 844, H: 390, rings: [], isSolid: () => false, prev: null };
+  assert.deepEqual(chooseMove({ ...at, threats: [], goal: { x: 1, y: 0 } }), { x: 1, y: 0 });
+  const dodge = chooseMove({ ...at, threats: [{ x: 430, y: 200, r: 14, w: 1, vx: 0, vy: 0 }], goal: { x: 1, y: 0 } });
+  assert.ok(Math.abs(dodge.y) > 0.3 || dodge.x < 0, 'does not walk into the enemy');
+  assert.ok(chooseMove({ ...at, threats: [{ x: 400, y: 320, r: 10, w: 1, vx: 0, vy: 0 }], goal: { x: 1, y: 0 } }).x > 0.9, 'a far enemy does not turn it away');
+});

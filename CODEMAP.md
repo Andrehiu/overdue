@@ -237,7 +237,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/authors.test.js` | 195 | 2.1: the rogue authors' attacks (src/authors/). Fair warning, a dodge from anywhere in the room, a clean end. |
 | `test/autoaim.test.js` | 46 |  |
 | `test/backup.test.js` | 63 | Save backup code (v1.13.1): pure encode / decode / validate rules, no DOM. |
-| `test/balance.test.js` | 168 | Balance bot (v1.7.1 tooling): pure helpers only, no browser. See scripts/balance-lib.mjs. |
+| `test/balance.test.js` | 176 | Balance bot (v1.7.1 tooling): pure helpers only, no browser. See scripts/balance-lib.mjs. |
 | `test/bank-steps.test.js` | 48 |  |
 | `test/banner.test.js` | 24 |  |
 | `test/book-art.test.js` | 19 | All seven books have a cover and chapter pictures (src/book-art.js), drawn on a stub canvas. |
@@ -1402,6 +1402,7 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 - 131: survive check: compares with the clear rooms around it, verdict easy / fine / hard
 - 141: report shows goal and kind per room
 - 148: v1.14.0 tooling: force-perks parsing, histogram percentiles, pooled run-log metrics, report section
+- 169: chooseMove with a goal: walks to it, goes round danger on the way
 
 ## test/bank-steps.test.js
 
