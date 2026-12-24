@@ -2083,10 +2083,10 @@ async function specialsFlow(name, viewport) {
       const O = __overdue, under = [], onTop = []; let goals = 0, trapped = 0;
       O.unlockAll(); O.drive(true);
       for (const id of ['closing', 'bail', 'candles', 'train', 'heart', 'clock', 'sentence']) for (const tier of [1, 2]) {
-        for (let i = 0; i < 25; i++) {   // until a run hides its librarian in this very room (chapter 2 or later, not every book has one)
+        for (let i = 0; i < 12; i++) {   // a run that has a trapped librarian (not every book does) keeps them in another room
           O.startSpecial(id, tier);
           const p = O.lib.plan(); if (!p) break;
-          if (p.room === O.game.wave && p.spot) { trapped++; if (!O.clearSpot(p.spot.x, p.spot.y)) onTop.push(`${id} ${tier}`); break; }
+          trapped++; if (p.room === O.game.wave) onTop.push(`${id} ${tier}`);
         }
         const cv = document.getElementById('game').getBoundingClientRect(), rot = document.body.classList.contains('rot'), k = (rot ? cv.height : cv.width) / O.W;
         const boxes = ['#btnDash', '#btnShhh', '#btnPause'].map((q) => { const r = document.querySelector(q).getBoundingClientRect(); return rot ? [q, (r.top - cv.top) / k, (cv.right - r.right) / k, (r.bottom - cv.top) / k, (cv.right - r.left) / k] : [q, (r.left - cv.left) / k, (r.top - cv.top) / k, (r.right - cv.left) / k, (r.bottom - cv.top) / k]; });
@@ -2102,7 +2102,21 @@ async function specialsFlow(name, viewport) {
       return { goals, trapped, under, onTop };
     });
     record(area, 'the 14 special rooms: nothing to do lies under a button, the fines or at the edge', out.goals >= 40 && !out.under.length, `${out.goals} goals; ${out.under.join('; ')}`);
-    record(area, 'a trapped librarian and the HELP! sign lie on nothing of a special room', out.trapped >= 1 && !out.onTop.length, `${out.trapped} trapped; ${out.onTop.join('; ')}`);
+    record(area, 'no trapped librarian in a special room: one goal at a time', out.trapped >= 12 && !out.onTop.length, `${out.trapped} runs with one; ${out.onTop.join('; ')}`);
+    // the doors in front of a special room name it and keep their own reward, and the words fit the card; in front of any other room they are as before
+    const doors = await page.evaluate(() => {
+      const O = __overdue, out = [], sets = [['rare', 'mystery'], ['rest', 'stacks']];
+      for (const id of ['closing', 'bail', 'candles', 'train', 'heart', 'clock', 'sentence']) { O.startSpecial(id, 1); const title = O.game.titleBanner, n = O.game.wave; for (const set of sets) for (const at of [n - 1, n]) {
+        O.game.wave = at; O.showDoors(set);
+        for (const b of document.querySelectorAll('#doorCards .door')) { const line = b.querySelector('.line').textContent, named = line.toUpperCase().startsWith(title); if (named !== (at === n - 1) || (at === n - 1 && /normal room|same room/i.test(line)) || b.scrollHeight > b.clientHeight + 1 || b.scrollWidth > b.clientWidth + 1) out.push(`${id} ${at} "${line}"`); }
+        const s = document.querySelector('#doorCards').getBoundingClientRect(); if (s.top < 0 || s.left < 0 || s.right > innerWidth + 1 || s.bottom > innerHeight + 1) out.push(`${id}: off the screen`);
+      } }
+      return out;
+    });
+    record(area, 'a door to a special room names it, keeps its reward and fits', !doors.length, doors.slice(0, 4).join('; '));
+    await page.evaluate(() => { const O = __overdue; O.startSpecial('candles', 1); O.stepN(2); O.render(); });
+    const hushed = await page.evaluate(() => { const O = __overdue, q = () => document.querySelector('#btnDash').classList.contains('hushed'), a = q(); O.startSpecial('clock', 1); O.stepN(2); O.render(); return [a, q()]; });
+    record(area, '"Don\'t wake it" dims DASH, the other rooms do not', hushed[0] && !hushed[1], hushed.join(', '));
     // "Don't wake it": you hold your throws there, so whatever fights by itself waits too, and starts again the moment the room fails (woke may be 1: a monster can knock you onto a creaking board)
     const calm = await page.evaluate(() => {
       const O = __overdue, out = {};

@@ -59,6 +59,8 @@ export function startSpecialRoom(mod) {
 }
 
 const on = () => !!run && !run.over;
+/** Does a dash wake something here? The DASH button is dimmed (it still works). */
+export const dashIsNoise = () => on() && !!run.mod.quiet;
 /** May a thing of this size (specials/place.js) lie here? Always true outside a special room. */
 export const clearSpot = (x, y, size) => !shown() || clearOf(keepOut(run.mod, run.s), x, y, size);
 /** Where a dropped heart or coffee comes to rest: never on top of what the room is about. */

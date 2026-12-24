@@ -41,6 +41,7 @@ import { drawCourier, drawCourierBelow, drawCourierAbove, courierGhost } from '.
 import { tethered, TETHER, PUDDLE, stampProgress, STAMP, stampWarn } from './editions.js';
 import { MONSTERS, BOSSES, addMonster, addBoss, tells } from './monsters.js';
 import { bossKind } from './bosses.js';
+import { dashIsNoise } from './special-rooms.js';
 import { bannerAlpha, clearOfLanding, LANDING_R } from './banner.js';
 import { GUIDE_BEATS, guidePrompt } from './newplayer.js';
 import { THIEF, DROP } from './events.js';
@@ -943,6 +944,7 @@ function drawHUD() {
   const dashLabel = stats.dashCharges > 1 ? `DASH×${player.dashStock}` : 'DASH';
   if (touch.enabled) {
     // On touch the on-screen buttons show their own cooldown rings + countdown.
+    btnDash.classList.toggle('hushed', dashIsNoise());
     setTouchButton(btnDash, kDash, dashReady ? 0 : player.dashCd, dashLabel);
     const duel = lib.button();   // the Deputy: hold to duel, then DRAW
     setTouchButton(btnShhh, duel ? duel.k : kShhh, duel ? 0 : shhhSecs, duel ? duel.label : shhhLabel);
