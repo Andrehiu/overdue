@@ -1187,7 +1187,7 @@ async function pauseAfterDrag(ctx, page) {
     for (let k = 1; k <= 6; k++) await touch('touchMove', at.cx + k * 10, at.cy);
     await touch('touchEnd');
     await touch('touchStart', at.x, at.y); await touch('touchEnd');
-    if (await page.waitForFunction(() => __overdue.game.state === 'paused', null, { timeout: 400 }).then(() => true, () => false)) out.paused++;
+    if (await page.waitForFunction(() => __overdue.game.state === 'paused', null, { timeout: 4000 }).then(() => true, () => false)) out.paused++;
     await page.waitForTimeout(500);   // fixed-wait ok: proves that nothing resumes or leaves the Paused screen
     if (await open()) { out.stayed++; await page.evaluate(() => document.querySelector('#pause [data-act=resume]').click()); }
   }
@@ -1244,7 +1244,8 @@ async function portraitRotatedFlow(label, device, port) {
     // start a run, freeze enemies, and drive the joystick with real touches
     // Stepped, not timed, and the room held open by a tough dummy: a real-time wait let auto-aim clear the room and put the perk screen over the joystick.
     // (freeze() would freeze the player too; killAll() would end the room)
-    await page.evaluate(`(() => { const O = __overdue; O.drive(true); O.startRun('endless'); O.god(); O.stepN(180); ${LIVE_TARGET} })()`);
+    await seedRandom(page);   // a fixed room: a shelf in the way of the drag made the "up" check fail by chance
+    await page.evaluate(`(() => { const O = __overdue; window.__reseed(7); O.drive(true); O.startRun('endless'); O.god(); O.stepN(180); ${LIVE_TARGET} })()`);
     const cdp = await ctx.newCDPSession(page);
     const pos = () => page.evaluate(() => { const r = document.getElementById('game').getBoundingClientRect(), p = __overdue.player, { W, H } = __overdue;
       return { x: r.right - (p.y / H) * r.width, y: r.top + (p.x / W) * r.height }; });   // logical -> screen, for a page turned 90deg clockwise

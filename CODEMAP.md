@@ -37,7 +37,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/audio.js` | 270 | 100% procedural audio: every sound effect and the adaptive soundtrack are synthesised |
 | `src/author-moves.js` | 35 | What every rogue author does with its body: the drift and the charge. Moved out of bosses.js unchanged (endless uses them too). |
 | `src/autoaim.js` | 44 | Auto-aim target choice (v1.15.3). Pure: main.js passes in what it knows (enemies, a line-of-sight test), so this is unit-tested. |
-| `src/backend.js` | 86 | Score storage. The game is fully static, so there are two places a Hall of Fame can live: |
+| `src/backend.js` | 97 | Score storage. The game is fully static, so there are two places a Hall of Fame can live: |
 | `src/backup.js` | 68 | Save backup code (v1.13.1): all player data as one short text code you can copy and paste on another phone. |
 | `src/banner.js` | 14 | Banner timing (v1.21.2). Pure, so the durations are unit-tested. |
 | `src/book-art.js` | 15 | The covers and chapter pictures of books 3 to 7, handed to the bookshelf (src/art/shelf.js) from their art files. |
@@ -134,7 +134,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/resume.js` | 5 | Time scale after Pause: the fight comes back slowly, so a tap on Resume isn't a hit. main.js ramps game.timeScale at 2 per second. |
 | `src/room-events.js` | 106 | Room events (v1.29.0): Late return (a thief runs off with a book) and Book drop (grab golden books). Rules in src/events.js. |
 | `src/runlog.js` | 108 | Run log (v1.14.0): one compact record per finished run, kept on this phone, plus the "Share stats" code. |
-| `src/screens.js` | 617 | DOM screens: menus, settings, Renovations shop, story menus, backup codes, leaderboard, game over. |
+| `src/screens.js` | 634 | DOM screens: menus, settings, Renovations shop, story menus, backup codes, leaderboard, game over. |
 | `src/sim.js` | 4 | What main.js lends to the simulation code moved out of it (enemies.js, bosses.js and the rest), so those files never import main.js. |
 | `src/small-duel.js` | 81 | The Deputy's small duel: one enemy, no bell, no bluff. Pure module (no DOM), unit-tested in test/librarians.test.js. |
 | `src/special-rooms.js` | 185 | The glue for the special rooms (2.1): one room in chapter 2 and one in chapter 4 of each book, in place of a normal room. |
@@ -274,6 +274,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/entrance.test.js` | 45 | The rogue authors' entrance (src/entrance.js) and its picture (src/art/entrances.js); the warm last hit is in look-moments.test.js. |
 | `test/events.test.js` | 141 | Room events (v1.29.0): picker rules, thief flee, book drop. Pure rules, no DOM. |
 | `test/falloff.test.js` | 31 |  |
+| `test/fame.test.js` | 32 | v2.0.1: an endless score files itself on this device; submitting renames that row, never adds one. |
 | `test/fit-bosses.test.js` | 77 | Books 1 and 2, the bosses and the tide: the drawn attack shapes against the rules, in px, and every state on both sides (src/fit/bosses.js). |
 | `test/fit-clockwork.test.js` | 88 | Book 6: the drawn attack shapes against the rules, in px, and every state on both sides (src/fit/clockwork.js). |
 | `test/fit-conservatory.test.js` | 81 | Book 5: the drawn attack shapes against the rules, in px, and every state on both sides (src/fit/conservatory.js). |
@@ -347,7 +348,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/water-spawn.test.js` | 1 |  |
 | `test/western-enemies.test.js` | 106 |  |
 | `test/words.test.js` | 64 | One word per thing in every text a player can read (2.0.0). Book, chapter, room, shift; wave is endless only; enemies, fines, |
-| `scripts/qa/run.mjs` | 3506 | OVERDUE! QA suite: `npm run qa` (full) or `npm run qa -- --ci` (relaxed perf thresholds for slow CI runners). |
+| `scripts/qa/run.mjs` | 3507 | OVERDUE! QA suite: `npm run qa` (full) or `npm run qa -- --ci` (relaxed perf thresholds for slow CI runners). |
 | `scripts/build.mjs` | 51 | Bundles the game into ONE self-contained HTML file (dist/overdue.html) plus dist/version.json. |
 | `scripts/serve.mjs` | 20 | Zero-dependency static server for local play: `npm run dev` then open http://localhost:5173 |
 | `scripts/codemap.mjs` | 119 | Generates CODEMAP.md: a token-cheap index of the code, so a session (person or AI) can jump straight |
@@ -374,7 +375,7 @@ chooseTarget:15 · leadPoint:39
 
 ## src/backend.js
 
-localBackend:12 · artifactBackend:37 · createBackend:82
+readLocal:11 · fileLocal:17 · autoName:29 · localBackend:32 · artifactBackend:48 · createBackend:93
 
 ## src/backup.js
 
@@ -776,7 +777,7 @@ DEALT_SOURCES:11 · newCounters:16 · addDealt:29 · addTaken:31 · bookEnded:33
 
 ## src/screens.js
 
-SCREENS:30 · showScreen:32 · HEART_SCREENS:49 · renderScreenHearts:50 · disarmQuit:63 · armQuit:68 · renderPauseWhere:77 · renderStoryButtons:84 · pinnedObservers:94 · fitPinnedRow:95 · renderMenus:127 · stampNewPlayer:143 · renderFineBadges:150 · levelBar:156 · renderShop:157 · kitRow:192 · renderBag:210 · renderBagRow:228 · maybeBagUnlock:255 · renderBookRules:264 · showBookRules:274 · logRun:280 · savedProgress:292 · bankToDate:297 · bankSoFar:303 · bankRun:306 · inRun:314 · backupMsg:318 · readAllKeys:321 · setSetting:326 · toast:336 · bossDue:354 · liftOffBar:357 · bossLine:365 · stepBossLine:384 · clearBossLine:392 · lockLandscape:396 · toggleFullscreen:399 · loadLeaderboard:409 · isStandalone:432 · maybeNudge:433 · showDueNudge:438 · closeNudge:443 · opensNextBook:447 · unlockedName:448 · openStory:450 · showGameOver:451 · initScreens:498
+SCREENS:31 · showScreen:33 · HEART_SCREENS:50 · renderScreenHearts:51 · disarmQuit:64 · armQuit:69 · renderPauseWhere:78 · renderStoryButtons:85 · pinnedObservers:95 · fitPinnedRow:96 · renderMenus:128 · stampNewPlayer:144 · renderFineBadges:151 · levelBar:157 · renderShop:158 · kitRow:193 · renderBag:211 · renderBagRow:229 · maybeBagUnlock:256 · renderBookRules:265 · showBookRules:275 · logRun:281 · savedProgress:293 · bankToDate:298 · bankSoFar:304 · bankRun:307 · inRun:315 · backupMsg:319 · readAllKeys:322 · setSetting:327 · toast:337 · bossDue:355 · liftOffBar:358 · bossLine:366 · stepBossLine:385 · clearBossLine:393 · lockLandscape:397 · toggleFullscreen:400 · autoFile:411 · loadLeaderboard:424 · isStandalone:447 · maybeNudge:448 · showDueNudge:453 · closeNudge:458 · opensNextBook:462 · unlockedName:463 · openStory:465 · showGameOver:466 · initScreens:514
 
 ## src/sim.js
 
@@ -1734,6 +1735,12 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 - 18: endless waves unchanged: waves 1-25 for a fixed seed match the v1.18.1 snapshot
 - 24: Tome keeps full damage on every pierce; other books soften each step
 
+## test/fame.test.js
+
+- 12: auto-save then Submit leaves one row, under the typed name, in the old shape
+- 22: a score outside the top 50 has no rank and pushes nobody out
+- 28: the remembered name is used when it is a fit one
+
 ## test/fit-bosses.test.js
 
 - 20: every rule state has an art state, and every art state is used or listed
@@ -2385,7 +2392,7 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 
 ## scripts/qa/run.mjs
 
-results:45 · record:46 · want:50 · recorder:52 · pool:54 · sh:57 · TYPES:73 · TARGETS:83 · FULL_TARGETS:96 · FILL_JS:99 · TITLE_FIT_JS:100 · HIT:120 · HITS:121 · shot:122 · PINNED_CHECK:130 · FIT_CHECK:165 · RETURNING_SAVE:191 · TITLE_MENUS_JS:197 · screensFlow:201 · menusFlow:781 · noticeFlow:998 · V131_SAVES:1050 · releaseSaveFlow:1051 · gamepadFlow:1102 · PORTRAIT_DEVICES:1174 · pauseAfterDrag:1179 · portraitRotatedFlow:1197 · ROTATIONS:1294 · rotationFlow:1299 · shapesFlow:1329 · finesFlow:1359 · whoFlow:1411 · act2Flow:1463 · harbourFlow:1675 · hooksFlow:1713 · eventsFlow:1749 · editionsFlow:1833 · statusFlow:2044 · specialsFlow:2078 · shopWidthFlow:2149 · buttonsFlow:2167 · arrivalsFlow:2234 · readabilityFlow:2268 · castFlow:2280 · atmosphereFlow:2309 · wingsFlow:2321 · dressingFlow:2418 · looksFlow:2432 · bossClearFlow:2441 · menuStyleFlow:2523 · momentsFlow:2551 · noiseFlow:2567 · perfMeterFlow:2627 · endScreenEdgeFlow:2669 · deeperPerksFlow:2706 · lookFeelFlow:2809 · newPlayerFlow:2886 · newPerksFlow:3003 · steadyContext:3060 · basicsFlow:3078 · perfSample:3338 · perfDetail:3346 · perfChecks:3352 · md:3493
+results:45 · record:46 · want:50 · recorder:52 · pool:54 · sh:57 · TYPES:73 · TARGETS:83 · FULL_TARGETS:96 · FILL_JS:99 · TITLE_FIT_JS:100 · HIT:120 · HITS:121 · shot:122 · PINNED_CHECK:130 · FIT_CHECK:165 · RETURNING_SAVE:191 · TITLE_MENUS_JS:197 · screensFlow:201 · menusFlow:781 · noticeFlow:998 · V131_SAVES:1050 · releaseSaveFlow:1051 · gamepadFlow:1102 · PORTRAIT_DEVICES:1174 · pauseAfterDrag:1179 · portraitRotatedFlow:1197 · ROTATIONS:1295 · rotationFlow:1300 · shapesFlow:1330 · finesFlow:1360 · whoFlow:1412 · act2Flow:1464 · harbourFlow:1676 · hooksFlow:1714 · eventsFlow:1750 · editionsFlow:1834 · statusFlow:2045 · specialsFlow:2079 · shopWidthFlow:2150 · buttonsFlow:2168 · arrivalsFlow:2235 · readabilityFlow:2269 · castFlow:2281 · atmosphereFlow:2310 · wingsFlow:2322 · dressingFlow:2419 · looksFlow:2433 · bossClearFlow:2442 · menuStyleFlow:2524 · momentsFlow:2552 · noiseFlow:2568 · perfMeterFlow:2628 · endScreenEdgeFlow:2670 · deeperPerksFlow:2707 · lookFeelFlow:2810 · newPlayerFlow:2887 · newPerksFlow:3004 · steadyContext:3061 · basicsFlow:3079 · perfSample:3339 · perfDetail:3347 · perfChecks:3353 · md:3494
 
 ## scripts/build.mjs
 
