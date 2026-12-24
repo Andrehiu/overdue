@@ -21,8 +21,8 @@
 //   drawLookCourierUnder(ctx, build, level, c.p, pose, c.gs, t, motion)
 //   drawLibrarian(ctx, who, p, pose, studs, coffee, gs, s)               instead of drawCourier(). studs = a gold stud per kit packed. coffee = the jacket turns coffee brown
 //   drawLookCourierOver(ctx, build, level, c.p, pose, c.gs, t, motion)
-//   drawLibrarianOver(ctx, who, build, p, pose, gs, s)                   level 3 only (pass build null below that): ears, bucket and (Zap) face again, on top of the costume
-//   drawLibrarianAbove(ctx, who, m, p, pose)                             instead of drawCourierAbove(): glasses or cap flying off, stars, loose pages
+//   drawLibrarianOver(ctx, who, build, p, pose, gs, s)                   level 3 only (pass build null below that): head, bucket and (Zap) face again, on top of the costume
+//   drawLibrarianAbove(ctx, who, m, p, pose)                             instead of drawCourierAbove(): a tuft of fur or the cap flying off, stars, loose pages
 //   librarianGhost(who)                                                  instead of courierGhost() in drawDashTrail()
 //  Layer 4, AFTER renderLights():
 //   drawHissTop(ctx, p, s) · drawSweepTop(ctx, p, s)   the claws as thin lines / the suds again, so the reach reads in the dark
@@ -45,6 +45,7 @@ import { costumeOf } from './looks-rules.js';
 import { PLAYER } from '../palette.js';
 import { heartsView } from '../courier.js';
 import { drawHeart } from '../heart-art.js';
+import { CAT_COL, catEars, catHead, headAlongX } from './cat.js';
 import { FONT, BOOKS, bookOf, drawEmblem, mountHits } from './shelf.js';
 
 export const WHO_IDS = ['courier', 'cat', 'janitor'];
@@ -53,7 +54,7 @@ export const HISS_REACH = 95, HURL_RELEASE = 0.5, FREED_LIFE = 0.9, BUCKET_FULL 
 export const SWEEP = { reach: 66, half: 1.15 };
 /** Every colour the two of them use (test: none is an enemy hue). */
 export const COL = {
-  fur: '#f5ead0', point: '#565069', earIn: '#9c96ad', iris: '#8fe9ff', cardigan: '#2bb3a3', collar: '#fff6dc', gold: GOLD, burst: '#d9fff2',
+  fur: CAT_COL.fur, iris: CAT_COL.iris, cardigan: '#2bb3a3', collar: '#fff6dc', gold: GOLD, burst: '#d9fff2',
   suit: '#4f86d9', strap: '#2f559c', shirt: '#f0ead8', skin: '#7f6b5a', tache: '#fdf6e8', cap: '#46d1be', brim: '#0d3d37', steel: '#a9bccb', steelIn: '#2c3b4c', handle: '#d8b55a', mop: '#dff6ee', mopRest: '#93b3b8', water: '#7fd8e8', page: '#f7efd8', pageLine: '#9a937f',
 };
 const C = COL, RIM = 'rgba(243,230,200,0.9)', COFFEE = '#c69c6d', NONE = {};
@@ -96,7 +97,7 @@ function face(g, kind, x, dy, r, iris) {
     fillEll(g, x, y, r + 1, r + 1, INK); fillEll(g, x, y, r, r, iris || '#fff');
     if (iris) fillEll(g, x + r * 0.2, y, r * 0.78, kind === 'hiss' ? r * 0.18 : r * 0.42, INK); else fillEll(g, x + r * 0.3, y, r * 0.52, r * 0.52, INK);
     fillEll(g, x + r * 0.35, y - r * 0.4, r * 0.26, r * 0.26, '#fff');
-    if (kind === 'hiss') { g.fillStyle = C.point; g.beginPath(); g.moveTo(x - r - 1, y + s * (r + 1.5)); g.lineTo(x + r * 0.2, y + s * (r + 1.5)); g.lineTo(x - r - 0.6, y - s * r); g.fill(); }
+    if (kind === 'hiss') { g.fillStyle = C.brim; g.beginPath(); g.moveTo(x - r - 1, y + s * (r + 1.5)); g.lineTo(x + r * 0.2, y + s * (r + 1.5)); g.lineTo(x - r - 0.6, y - s * r); g.fill(); }
   }
 }
 const speedLines = () => flat('speed', 26, (g) => { for (const [y, a, b] of [[-11, -24, -9], [0, -25, -14], [11, -23, -8]]) { stroke(g, [[a, y], [b, y]], INK, 4.6); stroke(g, [[a, y], [b, y]], C.burst, 2.2); } });
@@ -106,41 +107,28 @@ const blueBook = (g, L) => {
   g.fillStyle = C.page; g.fillRect(5.2, -3.7, 1.4, 8.4); g.fillStyle = '#d4a72c'; g.fillRect(-1, 0, 7.6, 1.1); g.fillStyle = 'rgba(255,255,255,0.35)'; g.fillRect(0.6, -4.5, 3.6, 1.2); g.restore();
 };
 
-// ---------------------------------------------------------------- the Cat: cream fur, slate ears, paws, mask and tail, teal cardigan, gold reading glasses
+// ---------------------------------------------------------------- the Cat: a grey British Shorthair in a teal cardigan (head, tail and coat: cat.js). Head about half of the figure, seen from above and looking up at you.
+const CAT_HEAD = 0.415, CAT_HEAD_X = 4.6, CAT_BODY_X = -3.4;
 const CAT = {
-  tail: (b, puff) => part('ctail', b, +puff, 27, (g, L) => {   // the root is at (0,0), the tail runs to -x
-    const pts = puff ? [[-2, 0], [-7, 1.5], [-12, 1], [-17, -2.5], [-20, -8]] : [[-1, 0], [-6, 2.4], [-11.5, 2], [-16, -2], [-18, -8]], w = puff ? 9 : 5;
-    const line = (c, lw, n) => { g.strokeStyle = c; g.lineWidth = lw; g.beginPath(); g.moveTo(...pts[5 - n]); for (let i = 6 - n; i < 5; i++) g.lineTo(...pts[i]); g.stroke(); };
-    line(INK, w + 4.4, 5); line(C.fur, w, 5); line(C.point, w, 3);
-    if (puff) for (const [x, y] of pts.slice(1)) for (const s of [-1, 1]) tPoly(g, [[x + 2, y + s * 3], [x - 2.5, y + s * 8], [x - 3, y + s * 3]], x < -10 ? C.point : C.fur, L, 0.1);
-    g.save(); g.translate(L[0] * 1.2, L[1] * 1.2); line('rgba(255,255,255,0.3)', 1.3, 5); g.restore();
+  tail: (b, puff) => part('ctail', b, +puff, 27, (g, L) => {   // the root is at (0,0), the tail runs to -x: thick, with a round tip
+    const pts = puff ? [[-1, 0], [-7, 3], [-11.5, 0.6], [-15.5, 1], [-17, -8]] : [[0, 0], [-8, 4], [-9.4, 1.8], [-15.4, 3.4], [-14.6, -7.6]], w = puff ? 10 : 7.4;
+    const line = (c, lw) => { g.strokeStyle = c; g.lineWidth = lw; g.beginPath(); g.moveTo(...pts[0]); g.bezierCurveTo(...pts[1], ...pts[3], ...pts[4]); g.stroke(); };
+    line(INK, w + 4.2); if (puff) for (const [x, y, r] of [[-3.6, 1.4, 0.2], [-8, 1.4, -0.1], [-12.4, -0.4, -0.6], [-16, -4.6, -1.1]]) for (const s of [-1, 1]) { g.save(); g.translate(x, y); g.rotate(r); tPoly(g, [[3, s * 3], [-2, s * 10.4], [-3.4, s * 3]], C.fur, L, 2.6); g.restore(); }
+    line(C.fur, w); g.save(); g.translate(L[0] * 1.7, L[1] * 1.7); line('rgba(255,255,255,0.3)', 1.8); g.restore();
   }),
-  paw: (b) => part('cpaw', b, '', 7, (g, L) => tEll(g, 0, 0, 3.6, 2.8, C.point, L)),
-  body: (b, coffee, studs) => part('cbody', b, `${+coffee}${studs}`, 18, (g, L) => {
-    fillEll(g, -1, 0, 12.6, 14, RIM); tEll(g, -1, 0, 9.6, 11.2, coffee ? COFFEE : C.cardigan, L);
-    toon(g, (q) => q.ellipse(4.5, 0, 4.2, 7, 0, 0, TAU), C.collar, { cx: 4.5, cy: 0, rx: 4.2, ry: 7 }, L, 2.4);
+  paw: (b) => part('cpaw', b, '', 7, (g, L) => tEll(g, 0, 0, 3.9, 3.1, C.fur, L)),
+  body: (b, coffee, studs) => part('cbody', b, `${+coffee}${studs}`, 20, (g, L) => {
+    g.translate(CAT_BODY_X, 0); fillEll(g, 0, 0, 13.2, 14, RIM); fillEll(g, CAT_HEAD_X - CAT_BODY_X, 0, 13, 15.8, RIM); tEll(g, 0, 0, 10.2, 11, coffee ? COFFEE : C.cardigan, L);
     for (let i = 0; i < studs; i++) fillEll(g, -7.4, (i - (studs - 1) / 2) * 4.4, 1.5, 1.5, GOLD);
-    if (!studs) stroke(g, [[-8, -4], [-8, 4]], dark(coffee ? COFFEE : C.cardigan, 0.4), 1.4);
+    if (!studs) stroke(g, [[-7.6, -4], [-7.6, 4]], dark(coffee ? COFFEE : C.cardigan, 0.4), 1.4);
   }),
-  puff: (b) => part('cpuff', b, '', 26, (g, L) => { const p = []; for (let i = 0; i < 26; i++) { const a = (i / 26) * TAU, r = i % 2 ? 13 : 20 - (i % 3); p.push([Math.cos(a) * r - 2, Math.sin(a) * r]); } tPoly(g, p, C.fur, L); }),
-  arm: (b, coffee) => part('carm', b, +coffee, 11, (g, L) => { tEll(g, -1.5, 0, 4.4, 3.2, coffee ? COFFEE : C.cardigan, L); tEll(g, 3.2, 0, 3.1, 3.1, C.point, L); }),
-  hand: (b, book) => part('chand', b, +book, 13, (g, L) => { if (book) blueBook(g, L); tEll(g, 0, 0, 3.1, 3.1, C.point, L); }),
-  ears: (b, back) => part('cears', b, +back, 21, (g, L) => {   // back = pinned to the head
-    for (const s of [-1, 1]) {
-      const p = back ? [[0, s * 6.5], [-13, s * 11.5], [-7, s * 3]] : [[3.4, s * 6.6], [-0.6, s * 16], [-6, s * 5]];
-      tPoly(g, p, C.point, L); const m = [(p[0][0] + p[2][0]) / 2, (p[0][1] + p[2][1]) / 2];
-      tPoly(g, p.map(([x, y]) => [m[0] + (x - m[0]) * 0.5 + (p[1][0] - m[0]) * 0.1, m[1] + (y - m[1]) * 0.5 + (p[1][1] - m[1]) * 0.1]), C.earIn, L, 0.1);
-    }
-  }),
-  head: (b, kind) => part('chead', b, kind, 17, (g, L) => {
-    tEll(g, 0, 0, 8.8, 9.4, C.fur, L); fillEll(g, 6, 0, 3.4, 4.4, C.point);   // the mask
-    for (const s of [-1, 1]) { stroke(g, [[7, s * 5], [9.5, s * 11]], C.collar, 0.9); stroke(g, [[5.5, s * 6.5], [6, s * 12]], C.collar, 0.9); }
-    if (kind === 'hiss') { fillEll(g, 8.6, 0, 3.4, 4, INK); for (const s of [-1, 1]) tPoly(g, [[6.4, s * 3], [10.6, s * 1.9], [6.6, s * 0.7]], '#ffffff', L, 0.1); } else fillEll(g, 8.7, 0, 1.3, 1.9, INK);
-    face(g, kind, 3.6, 4.5, 3.4, C.iris);
-    if (kind === 'open') for (const [c, w] of [[GOLD, 1.1]]) { g.strokeStyle = c; g.lineWidth = w; for (const s of [-1, 1]) { g.beginPath(); g.arc(3.6, s * 4.5, 4.3, 0, TAU); g.stroke(); } }
-  }),
-  specs: () => flat('specs', 11, (g) => { for (const [c, w] of [[INK, 4], [GOLD, 1.8]]) { g.strokeStyle = c; g.lineWidth = w; for (const s of [-1, 1]) { g.beginPath(); g.arc(0, s * 4.5, 4, 0, TAU); g.stroke(); } } }),
+  puff: (b) => part('cpuff', b, '', 26, (g, L) => { const p = []; for (let i = 0; i < 26; i++) { const a = (i / 26) * TAU, r = i % 2 ? 15 : 21 - (i % 3); p.push([Math.cos(a) * r, Math.sin(a) * r]); } tPoly(g, p, C.fur, L); }),
+  arm: (b, coffee) => part('carm', b, +coffee, 11, (g, L) => { tEll(g, -1.5, 0, 4.4, 3.4, coffee ? COFFEE : C.cardigan, L); tEll(g, 3.2, 0, 3.6, 3.5, C.fur, L); }),
+  hand: (b, book) => part('chand', b, +book, 13, (g, L) => { if (book) blueBook(g, L); tEll(g, 0, 0, 3.5, 3.5, C.fur, L); }),
+  head: (b, kind, back) => part('chead', b, `${kind}${+back}`, 21, (g, L) => headAlongX(g, CAT_HEAD, L, (l) => { catEars(g, back, l, 8.6); catHead(g, kind, l, 9, 3.6); })),   // back = ears pinned to the head
+  tuft: () => flat('tuft', 11, (g) => { for (const [x, y, r] of [[-3, -2, -0.7], [2.4, -3.4, 0.2], [0.4, 3, 0.9]]) { g.save(); g.translate(x, y); g.rotate(r); toon(g, (q) => { q.moveTo(-5, 0); q.quadraticCurveTo(0, -4.4, 6, -1); q.quadraticCurveTo(1, 2.6, -5, 0); q.closePath(); }, C.fur, { cx: 0, cy: 0, rx: 5, ry: 3 }, undefined, 3); g.restore(); } }),   // flies off when hurt
 };
+const CAT_HATS = { bookmark: 1, audiobook: 1, popup: 1, librarycat: 1 };   // worn on the head: FIT sets these back towards the ears, so both eyes show
 const CAT_EARS_BACK = { 'hiss-windup': 1, hiss: 1, hurt: 1, dash: 1, down: 1, trapped: 1 };
 function drawCat(ctx, p, pose, studs, coffee, gs, s) {
   const act = actOf(pose, s), k = clamp01(s.k), motion = s.motion !== false, t = s.t || 0, rot = rotOf(pose, act), f = (c) => (pose.flash ? white(c) : c);
@@ -157,12 +145,12 @@ function drawCat(ctx, p, pose, studs, coffee, gs, s) {
     else if (down) { turn(ctx, arm, 5, -14, -1.1); at(ctx, f(CAT.body(b, coffee, studs)), 0, 0); turn(ctx, arm, 4, 14, 1.2); }
     else {
       const reach = hiss ? (burst ? 7 : 1) : act === 'dash' ? 6 : act === 'throw' ? (k < 0.25 ? -5 : 8 * (1 - k)) : 0;
-      at(ctx, arm, 4.4 + pose.arm + (hiss || act === 'dash' ? reach : 0), -10.6); at(ctx, f(CAT.body(b, coffee, studs)), 0, 0);
-      const hx = act === 'shush' ? 10 : 8.6 + pose.armX + reach, hy = act === 'shush' ? 5.5 : 10.4;
+      at(ctx, arm, 9.6 + pose.arm + (hiss || act === 'dash' ? reach : 0), -9); at(ctx, f(CAT.body(b, coffee, studs)), 0, 0);
+      const hx = act === 'shush' ? 10 : 11.4 + pose.armX + reach, hy = act === 'shush' ? 5.5 : 10.4;
       at(ctx, f(CAT.arm(b, coffee)), hx - 3.6, hy + 0.4); if (act !== 'shush') at(ctx, f(CAT.hand(b, hold)), hx + 0.8, hy);
     }
-    ctx.save(); ctx.translate(3.5, 0); const ht = down ? 0.6 : pose.headTurn; if (ht) ctx.rotate(ht);
-    at(ctx, f(CAT.ears(b, !!CAT_EARS_BACK[act])), 0, 0); at(ctx, f(CAT.head(b, FACE[act] || 'open')), 0, 0); ctx.restore();
+    ctx.save(); ctx.translate(CAT_HEAD_X, 0); const ht = down ? 0.6 : pose.headTurn; if (ht) ctx.rotate(ht);
+    at(ctx, f(CAT.head(b, FACE[act] || 'open', !!CAT_EARS_BACK[act])), 0, 0); ctx.restore();
     if (act === 'shush') { turn(ctx, f(CAT.hand(b, false)), 13, 1.2, 0); at(ctx, hushLines(), 24, 0); }
   });
 }
@@ -280,9 +268,9 @@ export function drawLibrarianOver(ctx, who, build, p, pose, gs = 1, s = NONE) {
   if (!build || act === 'trapped' || act === 'freed') return;
   puppet(ctx, p, pose, gs, pose.rot, 0, null, (b) => {
     if (who === 'janitor' && act !== 'hurl' && !down) at(ctx, f(JAN.bucket(b, bucketStep(s.bucket))), BACK_X + pose.satX * 0.6, pose.satY * 0.6);
-    ctx.translate(who === 'cat' ? 3.5 : HEAD_X, 0); const ht = down ? (who === 'cat' ? 0.6 : -0.5) : pose.headTurn; if (ht) ctx.rotate(ht);
+    ctx.translate(who === 'cat' ? CAT_HEAD_X : HEAD_X, 0); const ht = down ? (who === 'cat' ? 0.6 : -0.5) : pose.headTurn; if (ht) ctx.rotate(ht);
     const kind = FACE[act] || 'open';
-    if (who === 'cat') { at(ctx, f(CAT.ears(b, !!CAT_EARS_BACK[act])), 0, 0); if (zap || costumeOf(build) === 'dewey') at(ctx, f(CAT.head(b, kind)), 0, 0); }   // Dewey's pale birds swallow the cream face
+    if (who === 'cat') { if (!CAT_HATS[costumeOf(build)]) at(ctx, f(CAT.head(b, kind, !!CAT_EARS_BACK[act])), 0, 0); }   // the head is half of the cat: what is worn on the shoulders goes behind it
     else if (zap && act !== 'hurl') { at(ctx, f(JAN.head(b, kind)), 0, 0); if (act !== 'hurt' && !down) at(ctx, f(JAN.cap(b, 0)), pose.capX, pose.capY); }
   });
 }
@@ -292,19 +280,19 @@ export function drawLibrarianAbove(ctx, who, m, p, pose) {
   if (pose.capFly) {
     const x = p.x + pose.capDX * pose.capD, y = p.y + pose.capDY * pose.capD, z = 1 + pose.capZ / 90, r = pose.rot + pose.capRot;
     fillEll(ctx, x + 2, y + 4, 6, 3, 'rgba(0,0,0,0.35)');
-    turn(ctx, who === 'cat' ? CAT.specs() : JAN.cap(lightBucket(r), 0), x, y - pose.capZ, r, z);
+    turn(ctx, who === 'cat' ? CAT.tuft() : JAN.cap(lightBucket(r), 0), x, y - pose.capZ, r, z);
   }
   drawCourierAbove(ctx, m, p, Object.assign(above, pose, { capFly: false }));
 }
 export const librarianGhost = (who) => flat(`ghost|${who}`, 24, (g) => {
   g.fillStyle = PLAYER.trail; fillEll(g, 0, 0, 11, who === 'cat' ? 12 : 15.4, PLAYER.trail);
-  if (who === 'cat') { fillEll(g, 3.5, 0, 9.4, 10, PLAYER.trail); for (const s of [-1, 1]) { g.beginPath(); g.moveTo(5, s * 6); g.lineTo(0, s * 17); g.lineTo(-5, s * 5); g.fill(); } stroke(g, [[-9, 0], [-20, 2]], PLAYER.trail, 6); } else fillEll(g, -13, 0, 9.4, 9.4, PLAYER.trail);
+  if (who === 'cat') { fillEll(g, CAT_HEAD_X, 0, 10, 12.6, PLAYER.trail); for (const s of [-1, 1]) fillEll(g, -5, s * 8.4, 4.6, 3.8, PLAYER.trail); stroke(g, [[-11, 0], [-20, 2]], PLAYER.trail, 8); } else fillEll(g, -13, 0, 9.4, 9.4, PLAYER.trail);
 });
 
 // ---------------------------------------------------------------- costume fit: looks.js draws for the courier's body; this says where that body is on these two
 export const FIT = {
-  cat: { ink: { x: 0.5, scale: 0.86 }, zap: { x: 0, scale: 0.9 }, crit: { x: 0, scale: 0.88 },
-    bookmark: { x: 0, scale: 0.92 }, spinebreaker: { x: -1, scale: 0.88 }, plottwist: { x: 0, scale: 0.9 }, dewey: { x: -2.5, scale: 1 }, trilogy: { x: 0, scale: 0.9 }, audiobook: { x: 0, scale: 0.95 }, popup: { x: -5, scale: 0.84 }, librarycat: { x: -5, scale: 0.86 }, lastchapter: { x: 0, scale: 0.88 } },
+  cat: { ink: { x: -1.6, scale: 1 }, zap: { x: -1, scale: 1 }, crit: { x: -1, scale: 1 },
+    bookmark: { x: -5, scale: 0.8 }, spinebreaker: { x: -1, scale: 1 }, plottwist: { x: -3, scale: 1 }, dewey: { x: -2.5, scale: 1 }, trilogy: { x: -2, scale: 1 }, audiobook: { x: -3, scale: 0.98 }, popup: { x: -5, scale: 0.8 }, librarycat: { x: -5, scale: 0.8 }, lastchapter: { x: -3, scale: 1 } },
   janitor: { ink: { x: 0, scale: 1.04 }, zap: { x: 0, scale: 1 }, crit: { x: 0, scale: 1.03 },
     bookmark: { x: 1, scale: 1 }, spinebreaker: { x: -4, scale: 0.96 }, plottwist: { x: 0, scale: 1.02 }, dewey: { x: -1, scale: 1.02 }, trilogy: { x: 0, scale: 1 }, audiobook: { x: 0.5, scale: 1 }, popup: { x: 0, scale: 0.95 }, librarycat: { x: 3, scale: 0.98 }, lastchapter: { x: 0, scale: 1.02 } },
 };
@@ -383,7 +371,7 @@ export function drawHelpSign(ctx, p, t = 0, motion = true) { at(ctx, helpSign(),
 /** Build the standing sprites of one librarian, for every light direction. */
 export function warmLibrarian(who) {
   for (let b = 0; b < 8; b++) {
-    if (who === 'cat') { CAT.tail(b, false); CAT.paw(b); CAT.body(b, false, 0); CAT.arm(b, false); CAT.hand(b, true); CAT.hand(b, false); CAT.ears(b, false); CAT.head(b, 'open'); }
+    if (who === 'cat') { CAT.tail(b, false); CAT.paw(b); CAT.body(b, false, 0); CAT.arm(b, false); CAT.hand(b, true); CAT.hand(b, false); CAT.head(b, 'open', false); }
     else if (who === 'janitor') { JAN.foot(b); JAN.body(b, false); JAN.arm(b, false); JAN.hand(b); JAN.head(b, 'open'); JAN.cap(b, 0); for (let i = 0; i <= BUCKET_FULL; i++) JAN.bucket(b, i); }
   }
   if (who === 'cat') { hissTicks(); hissBurst(); hissGlint(); } else if (who === 'janitor') { JAN.shaft(); JAN.mop(true); JAN.mop(false); wet(SWEEP.half, 0); wet(SWEEP.half, 1); suds(); wad(0); wad(1); for (let i = 0; i <= BUCKET_FULL; i++) pipStrip(i); }
@@ -400,14 +388,11 @@ const PORTRAIT = {
     g.save(); g.translate(29, 30); g.rotate(-0.15); tBox(g, -9, -13, 18, 24, 2.5, PLAYER.book); g.fillStyle = '#d4a72c'; g.fillRect(-9, -3, 18, 2.4); g.restore(); tEll(g, 22, 36, 5.4, 5.4, '#f1c27d');
   },
   cat(g) {
-    g.lineCap = 'round'; for (const [c, w] of [[INK, 14], [C.point, 9.4]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(20, 42); g.quadraticCurveTo(45, 40, 37, 18); g.quadraticCurveTo(33, 7, 41, 1); g.stroke(); }
-    toon(g, (q) => { q.moveTo(-22, 46); q.quadraticCurveTo(-24, 16, 0, 15); q.quadraticCurveTo(24, 16, 22, 46); q.closePath(); }, C.cardigan, { cx: 0, cy: 31, rx: 22, ry: 16 }); tPoly(g, [[-9, 16], [0, 34], [9, 16]], C.collar, undefined, 3);
-    for (const s of [-1, 1]) { tPoly(g, [[s * 25, -12], [s * 24, -43], [s * 5, -24]], C.point); tPoly(g, [[s * 21, -18], [s * 21, -34], [s * 11, -24]], C.earIn, undefined, 0.1); }
-    toon(g, (q) => q.ellipse(0, -5, 28, 23, 0, 0, TAU), C.fur, { cx: 0, cy: -5, rx: 28, ry: 23 }); fillEll(g, 0, 4, 11.5, 10, C.point);
-    for (const s of [-1, 1]) for (const [y, e] of [[5, 2], [9, 9]]) stroke(g, [[s * 14, y], [s * 33, e]], INK, 1.5);
-    eyesFront(g, -6, 12, 8, C.iris); g.strokeStyle = INK; g.lineWidth = 5; for (const w of [[INK, 4.6], [GOLD, 2.4]]) { g.strokeStyle = w[0]; g.lineWidth = w[1]; for (const s of [-1, 1]) { g.beginPath(); g.arc(s * 12, -6, 10.8, 0, TAU); g.stroke(); } }
-    tPoly(g, [[-3.2, 3], [3.2, 3], [0, 6.4]], INK, undefined, 1.4); g.strokeStyle = '#f5ead0'; g.lineWidth = 1.7; for (const s of [-1, 1]) { g.beginPath(); g.arc(s * 3, 8, 3, 0.2, 2.9); g.stroke(); }
-    g.save(); g.translate(-27, 33); g.rotate(0.2); tBox(g, -8, -11, 16, 21, 2.4, PLAYER.book); g.fillStyle = '#d4a72c'; g.fillRect(-8, -2, 16, 2.2); g.restore(); tEll(g, -19, 37, 5.6, 5.2, C.point);
+    g.lineCap = 'round'; for (const [c, w] of [[INK, 17], [C.fur, 12.4]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(18, 41); g.quadraticCurveTo(40, 42, 39, 27); g.stroke(); }
+    toon(g, (q) => { q.moveTo(-23, 46); q.quadraticCurveTo(-27, 14, 0, 12); q.quadraticCurveTo(27, 14, 23, 46); q.closePath(); }, C.cardigan, { cx: 0, cy: 30, rx: 24, ry: 17 });
+    tPoly(g, [[-12, 14], [0, 33], [12, 14]], C.fur, undefined, 3); for (const y of [36, 42]) fillEll(g, 0, y, 1.8, 1.8, C.collar);
+    g.save(); g.translate(0, -9); g.scale(1.14, 1.14); catEars(g, false, undefined, 4); catHead(g, 'open', undefined, 4, 2); g.restore();
+    g.save(); g.translate(-27, 33); g.rotate(0.2); tBox(g, -8, -11, 16, 21, 2.4, PLAYER.book); g.fillStyle = '#d4a72c'; g.fillRect(-8, -2, 16, 2.2); g.restore(); for (const x of [-18, 17]) tEll(g, x, 38, 6.6, 5.8, C.fur);
   },
   janitor(g) {
     stroke(g, [[33, 46], [30, -18]], INK, 8); stroke(g, [[33, 46], [30, -18]], C.handle, 4.6);

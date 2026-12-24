@@ -10,6 +10,7 @@ const HEART = 'M24 42C8 31 5 24 5 17.500 5 11 9.500 7 15 7c4 0 7 2 9 5.500C26 9 
 const bag = shape('M17 13V9q0-4 7-4t7 4v4', 'none') + shape('M9 43V24q0-13 15-13t15 13v19z', '#8a5a2b') + shape('M14 28h20v11H14z', '#c98a45') + line('M14 32h20', I, 2.4) + ring(24, 32.5, 2.4, G, 2);
 const star = (n, r0, r1, fill, w = 3) => shape(`${Array.from({ length: n * 2 }, (_, i) => { const a = i * Math.PI / n - Math.PI / 2, r = i % 2 ? r0 : r1; return `${i ? 'L' : 'M'}${(24 + Math.cos(a) * r).toFixed(1)} ${(24 + Math.sin(a) * r).toFixed(1)}`; }).join('')}z`, fill, w);
 const book = (c) => shape('M8 8q0-4 4-4h27v32H12q-4 0-4 4z', c) + shape('M8 40q0-4 4-4h27v8H12q-4 0-4-4z', P);
+const CATEYE = (x) => ring(x, 25, 5.9, '#d9a034', 1.8) + dot(x, 25, 3.2) + dot(x - 1.6, 23.2, 1.6, '#ffffff');
 const ART = {
   coin: coin(24, 24, 20),
   // Renovations
@@ -33,7 +34,7 @@ const ART = {
   leakypen: shape('M41 4l4 4-20 26-10 4 3-11z', B) + shape('M18 27l7 7-10 4z', G, 2.4) + shape('M10 34q6 7 0 11-7-3 0-11z', '#8f62ff', 2.6),
   static: shape('M28 3L9 27h12l-4 18 21-26H26z', '#c8ff4d'),
   popup: shape('M4 40l20-6 20 6v4H4z', P) + star(6, 8, 17, '#ff6fae') + dot(24, 24, 4.4, G) + line('M24 40V36', I, 3),
-  librarycat: shape('M8 22L8 6l11 7h10l11-7v16q3 20-16 20T8 22z', '#f0a34a') + dot(17, 24, 3) + dot(31, 24, 3) + shape('M21.5 30h5l-2.500 3z', '#ff8f9b', 1.6) + line('M4 28l8 2M44 28l-8 2', I, 2.4),
+  librarycat: shape('M6.500 20Q5 6 9.500 6q4 0 8.500 6zM41.500 20Q43 6 38.500 6q-4 0-8.500 6z', '#98a4b8') + shape('M24 9.500C34 9.500 40 14 41.500 21c5.500 6 4 15.500-4 18-4 1.500-9 2-13.500 2s-9.500-.5-13.500-2c-8-2.500-9.500-12-4-18C8 14 14 9.500 24 9.500z', '#98a4b8') + `<ellipse cx="24" cy="33.500" rx="7.500" ry="4.600" fill="#d3deec"/>` + CATEYE(15) + CATEYE(33) + `<path d="M21.500 29.500h5L24 32.500z" fill="#46536b"/>` + line('M19.500 33q2.200 3.400 4.500 0 2.300 3.400 4.500 0', I, 1.8),
   footnotes: edge('M24 7v34M9 15.500l30 17M39 15.500l-30 17', G, 6),
   lastchapter: shape(HEART, '#6d3b52') + shape('M24 42C8 31 5.5 26 5 20h38c-.5 6-3 11-19 22z', R, 0) + shape('M26 8l-6 12 8 5-6 15', 'none', 3.4),
   // cursed books
