@@ -4,10 +4,12 @@ import { TAU, INK, L, WARM, PALE, dark, light, part, lay, tEll, tPoly, fillEll, 
 const B = 'green', STEM = '#4f8a4c', LEAF = '#5fa85a', BUD = '#e58ab8';
 const heart = (g, k) => { g.moveTo(0, 34 * k); g.bezierCurveTo(-46 * k, 8 * k, -40 * k, -34 * k, -16 * k, -31 * k); g.quadraticCurveTo(-3 * k, -30 * k, 0, -17 * k); g.quadraticCurveTo(4 * k, -34 * k, 20 * k, -30 * k); g.bezierCurveTo(44 * k, -25 * k, 42 * k, 10 * k, 0, 34 * k); };
 const roots = () => part(`sp|${B}|roots`, [-78, -52, 78, 60], (g) => { g.lineCap = 'round'; const R = [[-30, 6, -56, 4, -70, 24], [-24, 20, -40, 38, -44, 54], [0, 30, -6, 44, 6, 56], [24, 20, 44, 34, 48, 52], [30, 4, 54, 0, 72, 16], [-26, -20, -48, -30, -62, -26], [28, -18, 50, -32, 64, -30]]; for (const [c, w] of [[INK, 13], ['#7a5638', 8]]) for (const r of R) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(r[0], r[1]); g.quadraticCurveTo(r[2], r[3], r[4], r[5]); g.stroke(); } });
-const bulb = () => part(`sp|${B}|heart`, [-52, -46, 52, 44], (g) => {
+/** The heart; `dim` = at 60% brightness while a bud is left, so the buds draw the eye. */
+const bulb = (dim) => part(`sp|${B}|heart${dim ? 0 : 1}`, [-52, -46, 52, 44], (g) => {
   g.lineJoin = 'round'; g.beginPath(); heart(g, 1); g.strokeStyle = INK; g.lineWidth = 5; g.stroke(); g.fillStyle = '#5e3a26'; g.fill(); g.save(); g.clip(); g.translate(-3, -4); g.beginPath(); heart(g, 0.92); g.fillStyle = '#8a5a3a'; g.fill(); g.restore();
   g.lineCap = 'round'; for (const [c, w] of [['#4a2c1e', 5], ['#a7d86a', 2.4]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(1, -14); g.quadraticCurveTo(-6, 6, 0, 26); for (const [a, b, d, e] of [[-3, 0, -26, -10], [-3, 8, -20, 12], [0, -2, 24, -14], [0, 10, 18, 8]]) { g.moveTo(a, b); g.quadraticCurveTo((a + d) / 2, b - 6, d, e); } g.stroke(); }
   fillEll(g, -20, -20, 7, 4, light('#8a5a3a', 0.45), -0.5); for (const [x, a] of [[-4, -2], [8, -1.1]]) { g.save(); g.translate(x, -28); g.rotate(a); tPoly(g, [[0, 0], [9, -5], [19, 0], [9, 5]], LEAF, L, 3.4); g.restore(); }
+  if (dim) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(0,0,0,0.4)'; g.fillRect(-52, -46, 104, 90); }
 });
 const leaf = (g, x, y, a, s, c) => { g.save(); g.translate(x, y); g.rotate(a); g.scale(s, s); g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(9, -10, 22, 0); g.quadraticCurveTo(9, 10, 0, 0); g.strokeStyle = INK; g.lineWidth = 4.4; g.stroke(); g.fillStyle = c; g.fill(); stroke(g, [[3, 0], [17, 0]], dark(c, 0.35), 1.6); g.restore(); };
 /** A tangle on the floor, about 24 px round: where you walk slower. */
@@ -36,12 +38,12 @@ export function drawHeart(s, ctx, env) {
   env.spots.forEach((p, i) => { if (p.kind !== 'vine') return; const key = `v${Math.round(p.x)},${Math.round(p.y)}`, k = clamp01(since(m, key, true, env) / 0.4); show(ctx, lit, 0.3, patch(i % 3), p.x, p.y, Math.sin(t * 1.4 + i) * 0.05 + i, mix(0.3, 1, ease(k))); });
   // the heart: slower with every bud that falls
   const beat = env.motion ? Math.max(0, Math.sin(t * (1.6 + left))) ** 8 : 0;
-  if (!lit) fillEll(ctx, r.x + 3, r.y + 34, 42, 12, 'rgba(0,0,0,0.4)'); else at(ctx, 0.35 + 0.4 * beat, () => lay(ctx, halo(B, '#a7d86a'), r.x, r.y, 0, 1.2));
-  show(ctx, lit, 0.25, roots(), r.x, r.y); show(ctx, lit, 0.4, bulb(), r.x, r.y, 0, 1 + 0.08 * beat, 1 + 0.05 * beat);
+  if (!lit) fillEll(ctx, r.x + 3, r.y + 34, 42, 12, 'rgba(0,0,0,0.4)'); else at(ctx, (left ? 0.5 : 1) * (0.35 + 0.4 * beat), () => lay(ctx, halo(B, '#a7d86a'), r.x, r.y, 0, 1.2));
+  show(ctx, lit, 0.25, roots(), r.x, r.y); show(ctx, lit, left ? 0.2 : 0.4, bulb(left > 0), r.x, r.y, 0, 1 + 0.08 * beat, 1 + 0.05 * beat);
   buds.forEach((p, i) => {
     const b = s.buds[i], done = p.state === 'done', busy = rising(m, `k${i}`, b.k, env) && !done, age = since(m, `d${i}`, done, env);
     if (done) { m[`x${i}`] ??= p.x; m[`y${i}`] ??= p.y; const x = m[`x${i}`], y = m[`y${i}`]; show(ctx, lit, 0.3, stump(), x, y + 8); if (age < 0.8) for (let j = 0; j < 7; j++) { const a = j / 7 * TAU, u = age / 0.8; at(ctx, 1 - u, () => lay(ctx, petal(), x + Math.cos(a) * 36 * ease(u), y + Math.sin(a) * 20 * ease(u) + 26 * u * u, a + u * 4)); } return; }
-    const hot = p.state === 'next'; if (!lit) fillEll(ctx, p.x + 2, p.y + 20, 15, 5, 'rgba(0,0,0,0.35)'); else if (hot && !busy) at(ctx, 0.7, () => lay(ctx, halo(B, '#e58ab8'), p.x, p.y, 0, 0.75));
-    show(ctx, lit, busy ? 0.2 : hot ? 0.6 : 0.35, bud(b.k > 0.66 ? 2 : b.k > 0.33 ? 1 : 0), p.x, p.y, (busy && env.motion ? Math.sin(t * 38) * 0.07 : Math.sin(t * 1.7 + i) * 0.08), 1.05);
+    const hot = p.state === 'next'; if (!lit) fillEll(ctx, p.x + 2, p.y + 20, 15, 5, 'rgba(0,0,0,0.35)'); else if (!busy) at(ctx, hot ? 1 : 0.4, () => lay(ctx, halo(B, '#e58ab8'), p.x, p.y, 0, hot ? 0.9 : 0.7));
+    show(ctx, lit, busy ? 0.3 : hot ? 0.9 : 0.52, bud(b.k > 0.66 ? 2 : b.k > 0.33 ? 1 : 0), p.x, p.y, (busy && env.motion ? Math.sin(t * 38) * 0.07 : Math.sin(t * 1.7 + i) * 0.08), 1.05);
   });
 }

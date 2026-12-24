@@ -188,6 +188,7 @@ function drawSconce(g, x, y, lamp) {
 /** Top / bottom wall sconce (dir = 1 faces down, -1 faces up): a flat bracket seen edge-on, so it never reads as a cup. Same colours as the side ones. */
 function drawBracket(g, x, y, dir, lamp) {
   g.save(); g.translate(x, y); g.scale(1, dir);
+  if (dir > 0) g.globalAlpha = 0.3;   // the top one hangs behind "ROOM 5/7": only a hint of the fixture, and no bright bulb (its light is drawn elsewhere, unchanged)
   const halo = g.createRadialGradient(0, 4, 0, 0, 4, 30);
   halo.addColorStop(0, lamp.halo); halo.addColorStop(1, 'rgba(0,0,0,0)');
   g.fillStyle = halo; g.beginPath(); g.arc(0, 4, 30, 0, TAU); g.fill();
@@ -196,8 +197,10 @@ function drawBracket(g, x, y, dir, lamp) {
   g.fillStyle = lamp.brassHi; g.fillRect(-7, -18, 14, 1.5);
   g.fillStyle = lamp.brass; g.fillRect(-2, -11, 4, 4);                              // short arm
   g.beginPath(); g.rect(-12, -7, 24, 5); g.fill(); g.stroke();                       // flat shade, edge-on
-  g.fillStyle = lamp.brassHi; g.fillRect(-11, -6, 22, 1.5);
-  g.fillStyle = lamp.bulb; g.beginPath(); g.ellipse(0, -0.5, 9, 2.2, 0, 0, TAU); g.fill();   // thin warm light strip
+  if (dir < 0) {
+    g.fillStyle = lamp.brassHi; g.fillRect(-11, -6, 22, 1.5);
+    g.fillStyle = lamp.bulb; g.beginPath(); g.ellipse(0, -0.5, 9, 2.2, 0, 0, TAU); g.fill();   // thin warm light strip
+  }
   g.restore();
 }
 
@@ -501,6 +504,7 @@ export function render() {
     ctx.fillStyle = t.color; ctx.fillText(t.text, t.x, t.y);
   }
   ctx.globalAlpha = 1;
+  mech.drawMarker?.(ctx);   // a special room: the arrow over the next thing to do
 
   // Screen-space UI (no shake)
   ctx.setTransform(s, 0, 0, s, 0, 0);
