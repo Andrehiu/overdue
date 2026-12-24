@@ -69,7 +69,7 @@ export function cardBox(x, y, W, H, drop = CARD_DROP) { const cx = Math.max(HW +
 /** How far below him it lies: clear of the player at `p`, who would stand on the words. */
 export function cardDrop(x, y, W, H, p) {
   const q = cardBox(x, y, W, H); if (p.x < q.x - 20 || p.x > q.x + q.w + 20 || p.y < q.y - 26 || p.y > q.y + q.h + 34) return CARD_DROP;
-  const under = p.y + 34 + HH + 4 - y; return y + under <= H - HH - 14 ? under : CARD_DROP;
+  const under = p.y + 28 + HH + 4 - y; return y + under <= H - HH - 14 ? under : CARD_DROP;
 }
 /** grow 0..1 = the stamp coming down. */
 export function drawNameCard(ctx, q, alpha = 1, grow = 1) {

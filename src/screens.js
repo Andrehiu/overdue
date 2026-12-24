@@ -374,6 +374,7 @@ export function bossLine(name, words, card = null) {
   if (!tip.hidden && tip.classList.contains('strip')) { heldTip = lastTip; tip.hidden = true; }
   el.hidden = false; el.style.maxWidth = ''; el.style.left = '50%'; lineT = LINE_SECS;
   const c = $('#game'), z = c.offsetHeight / H, py = c.offsetTop + player.y * z, px = player.x * z + c.offsetLeft, h = $('#stage').offsetHeight;
+  el.children[0].style.display = ''; if (card && h - up - el.offsetHeight < c.offsetTop + (card.y + card.h) * z) el.children[0].style.display = 'none';   // two lines of words: his name is on the card right above
   const wide = $('#stage').offsetWidth, tall = el.offsetHeight; let mid = wide / 2, w = el.offsetWidth;
   if (Math.abs(px - mid) < w / 2 + 30 && py + 30 > h - up - tall) {   // above the player, or beside them where his name card lies there
     const over = h - py + 44, foot = card ? c.offsetTop + (card.y + card.h) * z : 0;

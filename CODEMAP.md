@@ -135,7 +135,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/room-events.js` | 106 | Room events (v1.29.0): Late return (a thief runs off with a book) and Book drop (grab golden books). Rules in src/events.js. |
 | `src/roomtext.js` | 12 | The words in a room: one typeface (the menus' own) and a smallest size on the screen. No imports, so the art files can ask too. |
 | `src/runlog.js` | 108 | Run log (v1.14.0): one compact record per finished run, kept on this phone, plus the "Share stats" code. |
-| `src/screens.js` | 648 | DOM screens: menus, settings, Renovations shop, story menus, backup codes, leaderboard, game over. |
+| `src/screens.js` | 649 | DOM screens: menus, settings, Renovations shop, story menus, backup codes, leaderboard, game over. |
 | `src/sim.js` | 4 | What main.js lends to the simulation code moved out of it (enemies.js, bosses.js and the rest), so those files never import main.js. |
 | `src/small-duel.js` | 81 | The Deputy's small duel: one enemy, no bell, no bluff. Pure module (no DOM), unit-tested in test/librarians.test.js. |
 | `src/special-rooms.js` | 191 | The glue for the special rooms (2.1): one room in chapter 2 and one in chapter 4 of each book, in place of a normal room. |
@@ -784,7 +784,7 @@ DEALT_SOURCES:11 · newCounters:16 · addDealt:29 · addTaken:31 · bookEnded:33
 
 ## src/screens.js
 
-SCREENS:32 · showScreen:34 · HEART_SCREENS:51 · renderScreenHearts:52 · disarmQuit:65 · armQuit:70 · renderPauseWhere:79 · renderStoryButtons:89 · pinnedObservers:99 · fitPinnedRow:100 · renderMenus:132 · stampNewPlayer:148 · renderFineBadges:155 · levelBar:161 · renderShop:162 · kitRow:197 · renderBag:215 · renderBagRow:233 · maybeBagUnlock:260 · renderBookRules:269 · showBookRules:279 · logRun:285 · savedProgress:297 · bankToDate:302 · bankSoFar:308 · bankRun:311 · inRun:319 · backupMsg:323 · readAllKeys:326 · setSetting:331 · toast:341 · bossDue:359 · liftOffBar:362 · bossLine:370 · stepBossLine:389 · clearBossLine:397 · lockLandscape:401 · toggleFullscreen:404 · autoFile:416 · loadLeaderboard:433 · isStandalone:456 · maybeNudge:457 · showDueNudge:462 · closeNudge:467 · opensNextBook:471 · unlockedName:472 · openStory:474 · showGameOver:475 · initScreens:523
+SCREENS:32 · showScreen:34 · HEART_SCREENS:51 · renderScreenHearts:52 · disarmQuit:65 · armQuit:70 · renderPauseWhere:79 · renderStoryButtons:89 · pinnedObservers:99 · fitPinnedRow:100 · renderMenus:132 · stampNewPlayer:148 · renderFineBadges:155 · levelBar:161 · renderShop:162 · kitRow:197 · renderBag:215 · renderBagRow:233 · maybeBagUnlock:260 · renderBookRules:269 · showBookRules:279 · logRun:285 · savedProgress:297 · bankToDate:302 · bankSoFar:308 · bankRun:311 · inRun:319 · backupMsg:323 · readAllKeys:326 · setSetting:331 · toast:341 · bossDue:359 · liftOffBar:362 · bossLine:370 · stepBossLine:390 · clearBossLine:398 · lockLandscape:402 · toggleFullscreen:405 · autoFile:417 · loadLeaderboard:434 · isStandalone:457 · maybeNudge:458 · showDueNudge:463 · closeNudge:468 · opensNextBook:472 · unlockedName:473 · openStory:475 · showGameOver:476 · initScreens:524
 
 ## src/sim.js
 
