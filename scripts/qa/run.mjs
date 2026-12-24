@@ -5,6 +5,7 @@
 // plus screenshots, prints a summary, and exits non-zero if anything fails.
 //
 // Each check exists because something real slipped through once (see TESTING.md).
+import { WINGS } from '../../src/story.js';
 import { chromium, devices } from 'playwright';
 import { createServer } from 'node:http';
 import { execSync } from 'node:child_process';
@@ -2193,6 +2194,37 @@ async function buttonsFlow() {   // 2.0.0: buttons and cards during a shift (pau
   }
   return record.list;
 }
+// Every boss, with the player standing where he lands: no heart is lost until the player has once stood clear of him, and his body hurts again after that.
+async function arrivalsFlow() {
+  const rc = recorder(), area = 'arrivals', ctx = await browser.newContext({ ...devices['iPhone 13 landscape'], viewport: { width: 667, height: 331 }, deviceScaleFactor: 1 }), page = await ctx.newPage();
+  await page.goto(URL0); await page.waitForFunction(() => window.__overdue);
+  const rows = await page.evaluate((wings) => {
+    const o = window.__overdue, g = o.game, out = []; o.freeze(true); o.drive(true); o.unlockAll();
+    const go = (mode, w, spot) => {
+      o.startRun(mode, w, { noGuide: true });
+      if (mode === 'story') { for (let n = 3; n <= 14; n++) { o.startWave(n); if (g.diff?.kind === 'boss') break; } } else o.startWave(5);
+      const p = o.player; let at = null, r = null, lost = '';
+      for (let i = 0; i < 2000; i++) {
+        for (let j = o.enemies.length - 1; j >= 0; j--) if (o.enemies[j] !== g.boss) o.enemies.splice(j, 1);
+        if (!g.boss) { p.inv = spot ? 0 : 1; if (spot) { p.x = spot.x; p.y = spot.y; p.vx = p.vy = 0; } }
+        const b = g.boss; if (spot && b) { p.x = b.x; p.y = b.y; p.inv = 0; }
+        const hp = p.hp; o.stepN(1); if (g.boss && at === null) { at = g.time; r = { kind: g.boss.bossKind, x: g.boss.x, y: g.boss.y }; if (!spot) return r; }
+        if (p.hp < hp && at !== null && g.time - at < 0.8) lost ||= `${(g.time - at).toFixed(2)} s ${g.lastHit}`; p.hp = 5;
+        if (at !== null && g.time - at > 0.8) break;
+      }
+      const e = g.boss, reach = (e.cr ?? e.r) + p.r; let again = null;   // he hurts by touch: step away, then back
+      if (reach > 20 && !e.under) { p.x = e.x; p.y = e.y + 250; o.stepN(1); again = false; for (let i = 0; i < 120 && !again; i++) { p.x = e.x; p.y = e.y; p.inv = 0; p.hp = 5; o.stepN(1); again = p.hp < 5; } }
+      return { ...r, lost, again };
+    };
+    const one = (mode, w) => { const s = go(mode, w, null); out.push(s ? { at: `${mode} ${w}`, ...go(mode, w, s) } : { at: `${mode} ${w}`, lost: 'no boss' }); };
+    for (let w = 1; w <= wings; w++) one('story', w); one('endless', 0); return out;
+  }, WINGS.length);
+  const bad = rows.filter((r) => r.lost), soft = rows.filter((r) => r.again === false);
+  rc(area, 'no boss hurts by landing on you', rows.length === WINGS.length + 1 && !bad.length, bad.length ? JSON.stringify(bad.slice(0, 5)) : `${rows.length} landings, ${new Set(rows.map((r) => r.kind)).size} kinds of boss`);
+  rc(area, 'his touch hurts again once you have stood clear', !soft.length, soft.map((r) => `${r.at} ${r.kind}`).join(', '));
+  await ctx.close(); return rc.list;
+}
+
 async function readabilityFlow() {   // v1.24.0: value hierarchy (enemies and the player read against the floor); crops + squint copies land in qa-report/readability/
   const record = recorder();
   const dev = devices['iPhone 13 landscape'], url = URL0.replace('?debug=1', '');
@@ -2588,7 +2620,7 @@ async function perfMeterFlow() {   // v1.28.2: ?perf=1 overlay + stress slider f
   // No params: nothing extra exists and the canvas ratio is the old rule (min(2, devicePixelRatio))
   const ctx = await browser.newContext(devices['iPhone 13 landscape']);
   const page = await ctx.newPage();
-  await page.goto(`${base}?debug=1`); await page.waitForFunction(() => window.__overdue);
+  await page.goto(URL0); await page.waitForFunction(() => window.__overdue);
   const d = await page.evaluate(() => ({ box: !!document.getElementById('perfBox'), dpr: __overdue.ui().dpr, want: Math.min(2, window.devicePixelRatio || 1), n: __overdue.stress.n }));
   record('perfmeter', 'no params: no overlay element, canvas ratio = min(2, devicePixelRatio), stress off', !d.box && d.dpr === d.want && d.n === 0, JSON.stringify(d));
   await ctx.close();
@@ -3021,7 +3053,7 @@ async function basicsFlow() {
     const ctx = await steadyContext({ ...phone, permissions: ['clipboard-read', 'clipboard-write'] });
     const page = await ctx.newPage(); const errs = [];
     page.on('pageerror', (e) => errs.push(e.message));
-    await page.goto(`${base}?debug=1`); await page.waitForTimeout(400);
+    await page.goto(URL0); await page.waitForTimeout(400);
     await page.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 15000 }).catch(() => {});
     const reg = await page.evaluate(async () => { const r = await navigator.serviceWorker.getRegistration(); return { scope: r?.scope || '', cached: (await caches.keys()).join(',') }; });
     record(area, 'worker registers under /overdue/ and caches the game', reg.scope === base && /^overdue-/.test(reg.cached), JSON.stringify(reg));
@@ -3202,6 +3234,7 @@ async function basicsFlow() {
   if (want('menus') || want('gamepad')) tasks.push(() => gamepadFlow());
   if (want('lookfeel')) tasks.push(() => lookFeelFlow());
   if (want('readability')) tasks.push(() => readabilityFlow());
+  if (want('arrivals')) tasks.push(() => arrivalsFlow());
   if (want('atmosphere')) tasks.push(() => atmosphereFlow());
   if (want('dressing')) tasks.push(() => dressingFlow());
   if (want('buttons')) tasks.push(() => buttonsFlow());

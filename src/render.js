@@ -40,7 +40,8 @@ import { poseOf } from './courier-motion.js';
 import { drawCourier, drawCourierBelow, drawCourierAbove, courierGhost } from './courier-art.js';
 import { tethered, TETHER, PUDDLE, stampProgress, STAMP, stampWarn } from './editions.js';
 import { MONSTERS, BOSSES, addMonster, addBoss, tells } from './monsters.js';
-import { bannerAlpha } from './banner.js';
+import { bossKind } from './bosses.js';
+import { bannerAlpha, clearOfLanding, LANDING_R } from './banner.js';
 import { GUIDE_BEATS, guidePrompt } from './newplayer.js';
 import { THIEF, DROP } from './events.js';
 import { ZAP_LIFE } from './status.js';
@@ -976,15 +977,22 @@ function drawHUD() {
       if (game.bannerSub) txt(game.bannerSub, UW / 2 - slide, y0 + 53, 14, '#d6c8ff', 'center');
     } else {
     const kicker = isStory() && (game.banner.startsWith('ROOM ') || game.banner === game.titleBanner) ? game.kicker : '';   // book and chapter over the room number
-    ctx.globalAlpha = a * 0.6; ctx.fillStyle = '#000'; ctx.fillRect(0, UH / 2 - (kicker ? 114 : 92), UW, (game.bannerSub ? 84 : 60) + (kicker ? 22 : 0));
+    const h = (game.bannerSub ? 84 : 60) + (kicker ? 22 : 0), top = UH / 2 - (kicker ? 114 : 92), y = clearOfLanding(top, h, bossSpot()) - top + UH / 2;   // y = the strip's middle line
+    ctx.globalAlpha = a * 0.6; ctx.fillStyle = '#000'; ctx.fillRect(0, y - UH / 2 + top, UW, h);
     ctx.globalAlpha = a;
-    if (kicker) txt(kicker, UW / 2 + slide, UH / 2 - 93, 16, '#9be7dc', 'center');
-    txt(game.banner, UW / 2 + slide, UH / 2 - 50, 44, '#fff3c4', 'center');
-    if (game.bannerSub) txt(game.bannerSub, UW / 2 - slide, UH / 2 - 22, 16, '#d6c8ff', 'center');
+    if (kicker) txt(kicker, UW / 2 + slide, y - 93, 16, '#9be7dc', 'center');
+    txt(game.banner, UW / 2 + slide, y - 50, 44, '#fff3c4', 'center');
+    if (game.bannerSub) txt(game.bannerSub, UW / 2 - slide, y - 22, 16, '#d6c8ff', 'center');
     }
     ctx.globalAlpha = 1;
   }
   if (DEBUG) txt(`fps ${fps.toFixed(0)}  e${enemies.length} p${particles.length} seed ${game.seed}`, 10, UH - 60, 11, '#0f0');
+}
+
+/** Where a boss is about to land, in HUD px, or null: the room's banner keeps clear of his ring. */
+function bossSpot() {
+  const due = (t) => t.type === 'boss'; if (!spawnQueue.some(due) && !telegraphs.some(due)) return null;
+  return { y: BOSSES[bossKind()].spawnAt().y / uiK, r: LANDING_R / uiK };
 }
 
 /** A boss under the room title and noise meter: they fade, as DASH and SHHH! do. */

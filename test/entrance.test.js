@@ -34,3 +34,11 @@ test('every kind draws at every moment, on warmed sprites only, and leaves the c
   for (const k of [0, 0.01, 0.5, 0.99, 1, NaN]) { const c = ctx(); c.globalAlpha = 1; A.drawLastHit(c, 50, 50, k, 1470, 680); assert.equal(c.depth, 0); assert.equal(c.globalAlpha, 1); }
   assert.equal(calls.nan, 0);
 });
+test('a boss who lands on you does nothing until you have stood clear of him once', () => {
+  const p = { x: 100, y: 100, r: 12 };
+  for (const cr of [undefined, 22, 60, 0, -100]) {
+    const e = { x: 100, y: 100, r: 46, cr }; assert.equal(E.justLanded(e, p), true); assert.equal(E.justLanded(e, { ...p, x: 100 + 58 }), true, 'touching is not clear');
+    assert.equal(E.justLanded(e, { ...p, x: 260 }), false); assert.equal(E.justLanded(e, p), false, 'and from then on he is as before');
+  }
+  const far = { x: 500, y: 100, r: 46 }; assert.equal(E.justLanded(far, p), false, 'never stood on: his body counts from the first step');
+});
