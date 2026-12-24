@@ -31,7 +31,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 
 | File | Lines | What it is |
 |---|---|---|
-| `index.html` | 273 | Page shell: menus and screens as `<section id>` |
+| `index.html` | 272 | Page shell: menus and screens as `<section id>` |
 | `src/arena.js` | 663 | Procedural, mirrored library layouts on a grid. Pure module (no DOM) so it is unit-testable. |
 | `src/audio.js` | 173 | 100% procedural audio: every sound effect and the adaptive soundtrack are synthesised |
 | `src/author-moves.js` | 35 | What every rogue author does with its body: the drift and the charge. Moved out of bosses.js unchanged (endless uses them too). |
@@ -307,6 +307,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/water-rooms.test.js` | 48 | v1.17.1: water rooms leave room to dodge: >= 55% of cells walkable (shelves included), every walkway >= 3 cells wide. |
 | `test/water-spawn.test.js` | 1 |  |
 | `test/western-enemies.test.js` | 106 |  |
+| `test/words.test.js` | 64 | One word per thing in every text a player can read (2.0.0). Book, chapter, room, shift; wave is endless only; enemies, fines, |
 | `scripts/qa/run.mjs` | 3157 | OVERDUE! QA suite: `npm run qa` (full) or `npm run qa -- --ci` (relaxed perf thresholds for slow CI runners). |
 | `scripts/build.mjs` | 51 | Bundles the game into ONE self-contained HTML file (dist/overdue.html) plus dist/version.json. |
 | `scripts/serve.mjs` | 20 | Zero-dependency static server for local play: `npm run dev` then open http://localhost:5173 |
@@ -314,7 +315,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 
 ## index.html
 
-Screens: title:24 · howto:48 · settings:85 · backup:115 · leaderboard:132 · upgrade:138 · doors:147 · pause:154 · codex:166 · story:179 · shop:188 · bag:196 · gameover:211
+Screens: title:24 · howto:48 · settings:85 · backup:115 · leaderboard:132 · upgrade:138 · doors:147 · pause:153 · codex:165 · story:178 · shop:187 · bag:195 · gameover:210
 
 ## src/arena.js
 
@@ -2143,6 +2144,10 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 - 68: auto-aim skips an enemy hidden by dust unless it is close
 - 75: Paper Vulture takes floor coins and gives every one back when beaten
 - 89: The Fastest Pen: three attacks in turn, each warned 0.6 s or more; held during a duel
+
+## test/words.test.js
+
+- 55: player-facing text uses one word per thing
 
 ## scripts/qa/run.mjs
 

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#05030c">
   <title>Overdue! Night Shift</title>
-  <meta name="description" content="Night shift at the Meme Library: throw books, dash and SHHH the chaos back into silence. A free arcade roguelite for phone and desktop.">
+  <meta name="description" content="Night shift at the Meme Library: throw books, dash and SHHH! the chaos back into silence. A free arcade roguelite for phone and desktop.">
   <!-- Home-screen app: icon, name and full-screen launch -->
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
@@ -53,31 +53,31 @@
             <dt>Move</dt><dd>Drag anywhere</dd>
             <dt>Throw books</dt><dd>Automatic, aims at the nearest enemy (with Auto-aim off in Settings: drag a second finger like a joystick to aim and throw)</dd>
             <dt>Dash (invulnerable)</dt><dd>DASH button</dd>
-            <dt>SHHH! shockwave</dt><dd>SHHH button: pushes them back and banks your noise fines</dd>
-            <dt>Noise</dt><dd>Loud pays more, but brings more monsters</dd>
+            <dt>SHHH! shockwave</dt><dd>SHHH! button: pushes them back and banks your noise fines</dd>
+            <dt>Noise</dt><dd>Loud pays more, but brings more enemies</dd>
             <dt>Pause</dt><dd>❚❚ button</dd>
           </dl>
-          <p class="muted small">Controller: left stick move · right stick aim · A/RB dash · B/LB SHHH · Start pause</p>
+          <p class="muted small">Controller: left stick move · right stick aim · A/RB dash · B/LB SHHH! · Start pause</p>
         </div>
         <ul class="bestiary">
           <li><b>Dust Bunny</b> hops after you.</li>
           <li><b>Overdue Notice</b> fast, zig-zagging paperwork.</li>
           <li><b>Loud Patron</b> keeps away and shouts sound rings — dash through them.</li>
           <li><b>Bookworm</b> a chain; shoot the head and the next segment takes over.</li>
-          <li><b>Late Fee Golem</b> tanky, bursts into coins.</li>
-          <li><b>Rogue Author</b> the boss of every chapter's last room, and every 5th endless wave.</li>
+          <li><b>Late Fee Golem</b> tanky, bursts into fines.</li>
+          <li><b>Boss</b> in every chapter's last room, and every 5th endless wave.</li>
           <li><b>★ Elites</b> (story) wear a gold crown and a gold outline, take more hits and fire pages at you. The outline flashes red just before they shoot.</li>
           <li><b>⏱️ Survive rooms</b> end on a timer instead of when everything is dead.</li>
-          <li><b>Doors</b> between rooms let you pick your next room.</li>
+          <li><b>Doors</b> between rooms let you choose your next room.</li>
         </ul>
       </div>
       <div class="perks-box" aria-label="Perks">
         <b>Perks</b>
         <span>●○○ → ●●● = Masterwork</span>
         <span>Perk A + Perk B = Collected Work</span>
-        <span>Each special: once per run</span>
+        <span>Each special: once per shift</span>
       </div>
-      <p class="muted small">Chain kills for a combo multiplier (up to ×4). Clear a wave without getting hit for a flawless bonus. Shelves block enemy pages — use them as cover.</p>
+      <p class="muted small">Chain kills for a streak multiplier (up to ×4). Clear a wave without getting hit for a flawless bonus. Shelves block enemy pages — use them as cover.</p>
       <ul id="bookRules" hidden></ul>
       <div class="menu row"><button data-act="back">Back</button><button id="btnBookRules" data-act="bookrules" hidden>Book rules</button></div>
     </section>
@@ -100,12 +100,12 @@
           <button id="btnResetProgress" type="button" class="danger">Reset progress</button>
         </div>
         <p class="muted small"><b>Backup progress:</b> copies a code of your progress, so you can restore it on another phone.</p>
-        <p class="muted small"><b>Share stats:</b> copies a code of your last runs, no personal data.</p>
+        <p class="muted small"><b>Share stats:</b> copies a code of your last shifts, no personal data.</p>
         <p class="muted small"><b>Reset progress:</b> clears fines, Renovations and story unlocks. Settings, Codex and Hall of Fame are kept.</p>
         <textarea id="statsOut" class="backup-text" rows="2" readonly hidden aria-label="Your stats code" spellcheck="false"></textarea>
         <div class="debug-only menu row">
           <button id="btnDebugFines" type="button">+500 fines</button>
-          <button id="btnDebugUnlock" type="button">Unlock all wings</button>
+          <button id="btnDebugUnlock" type="button">Unlock all chapters</button>
         </div>
       </div>
       <p class="version-label muted"></p>
@@ -145,8 +145,7 @@
     </section>
 
     <section id="doors" class="screen" hidden>
-      <h2 id="doorsTitle">Pick your next door</h2>
-      <p class="door-sub cap">choose your next room</p>
+      <h2 id="doorsTitle">Choose your next door</h2>
       <div id="doorCards" class="doors"></div>
       <p class="muted small"><span class="no-touch">Press 1 or 2 — or click a door.</span></p>
     </section>
@@ -169,7 +168,7 @@
       <div class="cols codex-cols">
         <div><h3>Collected Works<small class="cap">perk combos</small></h3><ul id="codexCombos" class="codex-list"></ul></div>
         <div><h3>Masterworks<small class="cap">max-level bonuses</small></h3><ul id="codexMasters" class="codex-list"></ul></div>
-        <div><h3>Field Notes<small class="cap">creatures you have met</small></h3><ul id="codexCreatures" class="codex-list"></ul></div>
+        <div><h3>Field Notes<small class="cap">enemies you have met</small></h3><ul id="codexCreatures" class="codex-list"></ul></div>
         <div><h3>Torn Pages<small class="cap">lost chapters</small></h3><ul id="codexPages" class="codex-list"></ul></div>
         <div><h3>Librarians<small class="cap">who else works here</small></h3><ul id="codexWho" class="codex-list"></ul></div>
       </div>
@@ -182,12 +181,12 @@
         <button data-act="bag" type="button" class="bag-btn" hidden>🎒 Bag</button>
         <button data-act="shop" type="button">🪙 Renovations</button>
       </div>
-      <p id="shelfTester" class="shelf-tester" hidden>TESTER: every chapter is open. Runs here don’t unlock or clear anything.</p>
+      <p id="shelfTester" class="shelf-tester" hidden>TESTER: every chapter is open. Shifts here don’t unlock or clear anything.</p>
     </section>
 
     <section id="shop" class="screen" hidden>
       <h2>Renovations</h2>
-      <p class="muted small">Spend late fines on permanent upgrades. They apply to every run, story and endless. Fines come from coins, cleared rooms and bosses, and you keep them even when you lose.</p>
+      <p class="muted small">Spend fines on permanent upgrades. They apply to every shift, story and endless. Fines come from enemy drops, cleared rooms and bosses, and you keep them even when you lose.</p>
       <p class="fine-balance balance"></p>
       <ul id="shopList" class="shop-list"></ul>
       <div class="menu row"><button data-act="bag" class="bag-btn" hidden>🎒 Book Bag</button><button data-act="shopback">Back</button></div>
@@ -195,7 +194,7 @@
 
     <section id="bag" class="screen" hidden>
       <h2>🎒 Book Bag</h2>
-      <p class="muted small">Buy kits once, then pack them here before a run. Every kit has a gain and a cost. Kits marked “story only” do nothing in endless.</p>
+      <p class="muted small">Buy kits once, then pack them here before a shift. Every kit has a gain and a cost. Kits marked “story only” do nothing in endless.</p>
       <div class="bag-top">
         <p class="fine-balance balance"></p>
         <div id="bagRow" class="bag-row" hidden>
@@ -217,7 +216,7 @@
           <canvas id="goLost" class="go-lost" role="img" hidden></canvas>
           <div id="goBuild" class="build" aria-label="Your build" hidden></div>
           <form id="scoreForm" autocomplete="off">
-            <label for="nameInput">Sign the logbook:</label>
+            <label for="nameInput">Your name:</label>
             <div class="row">
               <input id="nameInput" maxlength="12" placeholder="Your name" required>
               <button type="submit" class="primary">Submit</button>
@@ -241,7 +240,7 @@
     <div id="touchUI" aria-hidden="true">
       <button id="btnPause" title="Pause">❚❚</button>
       <button id="btnGuideSkip" data-act="guideskip" hidden>Skip ▸</button>
-      <button id="btnShhh"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="10" y="2.5" width="4.4" height="12" rx="2.2"/><path d="M5 19.5h14" /></svg><span class="lbl">SHHH</span><span class="cd"></span></button>
+      <button id="btnShhh"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="10" y="2.5" width="4.4" height="12" rx="2.2"/><path d="M5 19.5h14" /></svg><span class="lbl">SHHH!</span><span class="cd"></span></button>
       <button id="btnDash"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l7 6-7 6M12 6l7 6-7 6"/></svg><span class="lbl">DASH</span><span class="cd"></span></button>
     </div>
     <button id="updateBar" type="button" hidden>🔄 New version available — tap to update</button>
@@ -257,7 +256,7 @@
     <div id="bagUnlock" class="nudge" role="dialog" aria-label="Book Bag unlocked" hidden>
       <div class="nudge-card">
         <h3>🎒 Book Bag unlocked</h3>
-        <p>Pack one kit before each run. Buy kits with fines in Renovations → Book Bag.</p>
+        <p>Pack one kit before each shift. Buy kits with fines in Renovations → Book Bag.</p>
         <div class="menu row"><button id="btnBagOk" type="button" class="primary">Got it</button></div>
       </div>
     </div>

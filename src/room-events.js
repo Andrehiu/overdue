@@ -93,7 +93,7 @@ function updateDrop(ev, dt) {
       burst(k.x, k.y, 14, ['#ffd54a', '#fff'], 140, 0.5); sound.play('pickup');
       if (dropWins(ev.got) && ev.got === DROP.need) {
         game.bonusPicks++; game.bonusFrom.push('drop');
-        floatText(player.x, player.y - 40, '+1 perk pick', '#ffd54a', 20, 1.5);
+        floatText(player.x, player.y - 40, '+1 perk choice', '#ffd54a', 20, 1.5);
       } else floatText(player.x, player.y - 28, `✨ ${ev.got}/${DROP.need}`, '#ffd54a', 15, 0.8);
       pickups.splice(i, 1); continue;
     }

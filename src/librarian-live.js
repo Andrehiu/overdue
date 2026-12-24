@@ -71,7 +71,7 @@ export function roomCleared() {
   for (const ev of rescueCleared(plan, game.wave)) {
     plan.at = game.time;
     if (!tester.on) { setProgress(addLibrarian(progress, ev.id)); saveProgress(); }   // tester runs unlock nothing
-    toast(`${nameOf(ev.id)} is free. Pick who works tonight.`, 3600, true);
+    toast(`${nameOf(ev.id)} is free. Choose who works tonight.`, 3600, true);
     sound.play('upgrade');
   }
 }

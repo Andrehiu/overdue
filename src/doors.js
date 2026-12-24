@@ -9,13 +9,13 @@ import { UPGRADES, comboHints, masterworkFor } from './upgrades.js';
 // id · icon · name · line (plain words, shown on the card) · banner (room banner subtitle)
 // eliteAdd: extra elite share · budgetMult: spawn budget multiplier · biteWing: from this wing elites also get +50% HP and fire 30% faster · fineMult: fines multiplier · fineMin: floor for the reduced fines
 export const DOORS = {
-  rare:    { id: 'rare', icon: '💰', name: 'Rare Books', line: 'More enemies, more elites · ×2 fines + a better pick', banner: '💰 Rare Books: double fines, better pick', eliteAdd: 0.35, budgetMult: 1.15, biteWing: 4, eliteHpMult: 1.3, eliteFireMult: 1.15, fineMult: 2 },
+  rare:    { id: 'rare', icon: '💰', name: 'Rare Books', line: 'More enemies, more elites · ×2 fines + a better perk choice', banner: '💰 Rare Books: double fines, better perks', eliteAdd: 0.35, budgetMult: 1.15, biteWing: 4, eliteHpMult: 1.3, eliteFireMult: 1.15, fineMult: 2 },
   rest:    { id: 'rest', icon: '☕', name: 'Break Room', line: 'Heal 1 ♥ · fewer fines', banner: '☕ Break Room: +1 ♥, fewer fines', fineMult: 0.5, fineMin: 3, heal: 1 },
   mystery: { id: 'mystery', icon: '🎲', name: 'Mystery Shelf', line: 'Same room · 50/50: bonus perk or a cursed book', banner: '🎲 Mystery Shelf: 50/50 bonus perk or cursed book' },
   stacks:  { id: 'stacks', icon: '🚪', name: 'The Stacks', line: 'A normal room · normal fines', banner: '🚪 The Stacks: a normal room' },
   // Fixed doors in front of the elite room and the Rogue Author: same screen every room, no choice.
   elite:   { id: 'elite', icon: '★', name: 'Elite room', line: 'They fight back', banner: '★ Elite room: they fight back', fixed: true },
-  author:  { id: 'author', icon: '📕', name: 'Rogue Author', line: 'The wing’s last stand', banner: 'A rogue author approaches…', fixed: true },
+  author:  { id: 'author', icon: '📕', name: 'Boss', line: 'The chapter’s last stand', banner: 'A boss approaches…', fixed: true },
 };
 
 export const POOL = ['rare', 'rest', 'mystery'];     // Break Room becomes The Stacks at full health

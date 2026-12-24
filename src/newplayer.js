@@ -54,7 +54,7 @@ export function guidePrompt(beat, { aimOff = false, used = false } = {}) {
   if (!b) return '';
   if (b.id === 'move') return aimOff ? 'Drag to move. Drag a second finger to aim.' : 'Drag anywhere to move. Books throw themselves.';
   if (b.id === 'dash') return used ? 'Nice dodge! Keep throwing.' : 'Tap DASH to dodge';
-  return used ? 'Nice! Finish them off.' : 'Tap SHHH to push them back';
+  return used ? 'Nice! Finish them off.' : 'Tap SHHH! to push them back';
 }
 
 // ---- v1.15.0: "What's new" card for big releases, and NEW badges on new perk cards ----

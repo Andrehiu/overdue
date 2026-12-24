@@ -76,7 +76,7 @@ const LEGACY_ROOMS = DEBUG && new URLSearchParams(location.search).has('legacyro
 
 function updateSourceBadge() {
   const el = $('#source');
-  if (el) setText(el, `📚 ${content.books.length} titles on the shelves · ${content.authors.length + CHAPTER_AUTHORS} rogue authors at large`);
+  if (el) setText(el, `📚 ${content.books.length} titles on the shelves · ${content.authors.length + CHAPTER_AUTHORS} bosses at large`);
 }
 const pickBook = () => content.books[(Math.random() * content.books.length) | 0];
 
@@ -433,12 +433,12 @@ function startWave(n) {
   if (isStory()) {
     const kind = game.diff.kind;
     const door = doorText(DOORS[game.door])?.banner;
-    const sub = game.guide ? 'Quick training: you can skip it' : kind === 'boss' ? BOSSES[bossKind()].lead || 'A rogue author approaches…' : kind === 'elite' ? '★ Elite room: they fight back' : n === 1 ? wingDef().intro : door || wingDef().name;
+    const sub = game.guide ? 'Quick training: you can skip it' : kind === 'boss' ? BOSSES[bossKind()].lead || 'A boss approaches…' : kind === 'elite' ? '★ Elite room: they fight back' : n === 1 ? wingDef().intro : door || wingDef().name;
     const evSub = game.event ? EVENT_BANNER[game.event.kind] + (door && kind === 'normal' ? ' · ' + door.replace(/:.*/, '') : '') : '';
     game.kicker = game.guide ? '' : placeName(game.wingN);   // shown over the ROOM banner (the guided room's prompt sits there)
     banner(`ROOM ${n}/${roomsIn(game.wingN)}`, isSurvive() ? `SURVIVE ${SURVIVE_SECONDS} s: stay alive, no need to clear the room${door && kind === 'normal' && n > 1 ? ' · ' + door.replace(/:.*/, '') : ''}` : evSub || sub);
     if (isSurvive() && !tipSeen('survive-room')) { markTip('survive-room'); setTimeout(() => { if (game.state === 'playing' && isSurvive()) toast('⏱️ Survive rooms: the timer ends the room. Dodge, throw, stay alive.', 3600, true); }, 1800); }
-  } else banner(`WAVE ${n}`, n % 5 === 0 ? 'A rogue author approaches…' : '');
+  } else banner(`WAVE ${n}`, n % 5 === 0 ? 'A boss approaches…' : '');
   sound.setIntensity(1); sound.setMuffled(false);
   game.state = 'playing';
   showScreen(null);
@@ -522,7 +522,7 @@ function waveCleared() {
   mech.roomEnd?.(true);
   lib.roomCleared();
   const { bonus, fine, wingDone, noisePay } = settleRoom();
-  banner(wingDone ? 'CHAPTER CLEARED!' : 'SHELF CLEARED!', `${isStory() ? '' : `+${bonus.toLocaleString()} · `}+${fine} 🪙 fines${noisePay ? ` · +${noisePay} noise bonus banked` : ''}${game.noHitWave ? ' · flawless!' : ''}`);
+  banner(wingDone ? 'CHAPTER CLEARED!' : isStory() ? 'ROOM CLEARED!' : 'WAVE CLEARED!', `${isStory() ? '' : `+${bonus.toLocaleString()} · `}+${fine} 🪙 fines${noisePay ? ` · +${noisePay} noise bonus banked` : ''}${game.noHitWave ? ' · flawless!' : ''}`);
   // Heal-or-heart (v1.27.0): replaces the Reading break and Patched Coat's heart. The story boss room ends the wing, so nothing is offered there.
   game.healPick = healPickDue({ story: isStory(), wave: game.wave, isElite: isStory() && game.wave === eliteRoom(game.wingN), wingEnd: wingDone, coat: game.flags.coat, door: game.door });
   if (isStory() && game.door === 'mystery') resolveMystery();
@@ -579,7 +579,7 @@ function showUpgrades() {
   } else choices = rollUpgrades(rng, game.owned, cardCount(), rollOpts());
   if (!choices.length) return bonus ? showUpgrades() : nextRoom();
   const title = $('#upgradeTitle');
-  setText(title, rare ? `Room ${game.wave}/${roomsIn(game.wingN)} cleared — 💰 Rare pick: one extra card` : bonus ? (bonusSrc === 'drop' ? '✨ Book drop' : '🎲 Mystery prize') + `: bonus pick (${prog.n} of ${prog.total})` : second ? `Room ${game.wave} cleared — your normal pick (${prog.n} of ${prog.total})` : isStory() ? `Room ${game.wave}/${roomsIn(game.wingN)} cleared — choose a perk` : `Wave ${game.wave} cleared — choose a perk`);
+  setText(title, rare ? `Room ${game.wave}/${roomsIn(game.wingN)} cleared — 💰 Rare choice: one extra card` : bonus ? (bonusSrc === 'drop' ? '✨ Book drop' : '🎲 Mystery prize') + `: bonus perk (${prog.n} of ${prog.total})` : second ? `Room ${game.wave} cleared — your normal perk (${prog.n} of ${prog.total})` : isStory() ? `Room ${game.wave}/${roomsIn(game.wingN)} cleared — choose a perk` : `Wave ${game.wave} cleared — choose a perk`);
   if (bonus || second) { const p = document.createElement('span'); p.className = 'pick-pips'; p.textContent = '●'.repeat(prog.n) + '○'.repeat(prog.total - prog.n); p.setAttribute('aria-hidden', 'true'); title.appendChild(p); }
   renderCards(choices);
   showScreen('upgrade');
@@ -633,7 +633,7 @@ function showHeadStart() {
   sound.setMuffled(true);
   const n = game.headTotal;
   const title = $('#upgradeTitle');
-  setText(title, `🎒 Head Start: pick your first perk${n > 1 ? ` (${n - game.headLeft + 1} of ${n})` : ''}`);
+  setText(title, `🎒 Head Start: choose your first perk${n > 1 ? ` (${n - game.headLeft + 1} of ${n})` : ''}`);
   renderCards(rollUpgrades(rng, game.owned, cardCount(), rollOpts({ noSpecial: true, noCursed: true })));
   showScreen('upgrade');
   if (!touch.enabled) $('#cards button').focus();
@@ -703,7 +703,7 @@ function showDoors(offer) {
   box.classList.toggle('single', offer.length === 1);
   cardsArmedAt = performance.now() + 550;
   box.classList.remove('dealing'); void box.offsetWidth; box.classList.add('dealing');
-  $('#doorsTitle').textContent = `Room ${game.wave}/${roomsIn(game.wingN)} cleared — ${offer.length > 1 ? 'pick your next door' : 'the next door'}`;
+  $('#doorsTitle').textContent = `Room ${game.wave}/${roomsIn(game.wingN)} cleared — ${offer.length > 1 ? 'choose your next door' : 'the next door'}`;
   offer.forEach((id, i) => {
     const d = DOORS[id];
     const b = document.createElement('button');
@@ -830,7 +830,7 @@ function banishCard(wrap, u) {
   const next = currentChoices.slice();
   if (repl) next[i] = repl; else next.splice(i, 1);
   sound.play('click');
-  toast(`✕ ${u.name} banished for this run`);
+  toast(`✕ ${u.name} not again this shift`);
   cardsArmedAt = performance.now() + 150;
   const done = () => {
     currentChoices = next;
@@ -867,7 +867,7 @@ function buildCard(u, i, mode = '') {
   b.querySelector('.key').textContent = String(i + 1);
   b.querySelector('.pic').appendChild(iconEl(u));   // card-loops.js puts the moving picture here when the card has one
   b.style.setProperty('--pc', PERK_COLOR[u.id] || PERK_COLOR[u.requires?.[0]] || '');
-  setText(b.querySelector('.stamp'), u.id === game.rareId && mode === '' ? '💰 Rare pick' : (KIND_LABEL[u.kind] || ''));
+  setText(b.querySelector('.stamp'), u.id === game.rareId && mode === '' ? '💰 Rare choice' : (KIND_LABEL[u.kind] || ''));
   if (u.id === game.rareId && mode === '') { b.classList.add('rare'); b.dataset.rare = '1'; }
   b.querySelector('strong').textContent = u.name;
   b.querySelector('.kw').textContent = tagOf(u);
@@ -905,8 +905,8 @@ function buildCard(u, i, mode = '') {
     const x = document.createElement('button');
     x.className = 'banish';
     x.type = 'button';
-    x.append('✕ Banish', cap('never offer again'));
-    x.title = `Never offer ${u.name} again this run`;
+    x.append('✕ Not again', cap('this shift'));
+    x.title = `${u.name}: not again this shift`;
     x.addEventListener('click', () => banishCard(wrap, u));
     wrap.appendChild(x);
   } else {
@@ -1524,7 +1524,7 @@ function killEnemy(e, src = 'other') {
   pages(e.x, e.y, e.type === 'boss' ? 40 : 3);
   addLight(e.x, e.y, e.r * 5, 0.35, burstColors[0]);
   sound.play('kill', 1 + Math.min(game.combo, 20) * 0.03);
-  if (game.combo > 0 && game.combo % 10 === 0) floatText(player.x, player.y - 34, `${game.combo} COMBO!`, '#ffd54a', 18, 1.1);
+  if (game.combo > 0 && game.combo % 10 === 0) floatText(player.x, player.y - 34, `${game.combo} STREAK!`, '#ffd54a', 18, 1.1);
   // Pop-up Book / Indelible: only kills NOT caused by ink, zaps or pops start them (one Grand Finale round: popGen 1 -> one more pop)
   if (stats.popRadius && (!isStatusSource(src) || (src === 'pop' && stats.finale && popGen === 1))) popAt(e.x, e.y, src === 'pop' ? 1 : 0);
   if (stats.indelible && e.inkT > 0 && e.inkGen === 0 && !isStatusSource(src)) inkSplash(e);

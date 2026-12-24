@@ -528,7 +528,7 @@ async function screensFlow(name, opts, full) {
           return { n: cs.length, title: document.querySelector('#upgradeTitle').textContent, stamped: cs.filter((c) => c.classList.contains('rare')).length, stampText: cs.filter((c) => c.classList.contains('rare')).map((c) => c.querySelector('.stamp').textContent), hint: cs.filter((c) => c.classList.contains('rare')).map((c) => c.querySelector('.hint').textContent),
             fit: cs.every((c) => { const r = c.getBoundingClientRect(); return r.left >= -1 && r.right <= innerWidth + 1; }), noUnits: !/\bpx\b|rad\/s/.test(document.getElementById('cards').textContent) }; }, n);
         if (n === 4) await shot(page, `${name}-rare-pick`);
-        record(area, `v1.14.1: Rare pick with ${n} cards normally shows ${n + 1}, exactly one stamped "Rare pick"`, rare.n === n + 1 && rare.stamped === 1 && /Rare pick/.test(rare.stampText[0]) && /Rare pick/.test(rare.title), JSON.stringify(rare));
+        record(area, `v1.14.1: Rare pick with ${n} cards normally shows ${n + 1}, exactly one stamped "Rare choice"`, rare.n === n + 1 && rare.stamped === 1 && /Rare choice/.test(rare.stampText[0]) && /Rare choice/.test(rare.title), JSON.stringify(rare));
         record(area, `v1.14.1: Rare pick card completes a combo when one exists, and ${n + 1} cards fit the screen`, /^\+ Homing → bounces seek enemies$/.test(rare.hint[0]) && rare.fit && rare.noUnits, JSON.stringify({ hint: rare.hint, fit: rare.fit, vw: vw2 }));
         await restore(snap);
       }
@@ -2254,7 +2254,7 @@ async function noiseFlow(name, opts) {
     for (const [tier, noise, pot] of [['quiet', 0.05, 0], ['murmur', 0.42, 9], ['rowdy', 0.72, 37], ['riot', 0.95, 888]]) {
       await room(7, 3, noise, pot); await snap(`tier-${tier}`);
       const hud = await page.evaluate(() => { const O = __overdue, { UW } = O.ui(); return { left: UW / 2 - 92, heartsRight: O.bossStripX0(), label: document.querySelector('#btnShhh .lbl').textContent, ready: O.shhhReady() }; });
-      record(area, `${tier}: meter starts right of the hearts block; SHHH label matches`, hud.left >= hud.heartsRight && (tier === 'quiet' ? !hud.ready && hud.label === 'SHHH' : hud.ready && hud.label === `BANK\n${pot}`), JSON.stringify(hud));
+      record(area, `${tier}: meter starts right of the hearts block; SHHH label matches`, hud.left >= hud.heartsRight && (tier === 'quiet' ? !hud.ready && hud.label === 'SHHH!' : hud.ready && hud.label === `BANK\n${pot}`), JSON.stringify(hud));
     }
     await room(7, 7, 0.95, 124); await snap('riot-boss');
     const intro = await page.evaluate(() => {   // boss intro at Riot with a 4-digit bonus: no meter behind the strip, the amount fits the ring

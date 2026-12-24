@@ -426,14 +426,14 @@ export function showGameOver() {
     ['Fines banked', fineLine], ['Fines to spend', `${progress.fines.toLocaleString()} 🪙`],
     ...(res.unlockedWing ? [['Unlocked', `🔓 ${unlockedName(res.unlockedWing)}`]] : []),
     ...(story ? [] : [['Score', score.toLocaleString() + (isBest ? ' ★ new personal best' : '')]]),
-    ...(story ? [] : [['Wave reached', game.wave]]), ['Disturbances shushed', game.kills], ['Best combo', game.bestCombo],
+    ...(story ? [] : [['Wave reached', game.wave]]), ['Enemies shushed', game.kills], ['Best streak', game.bestCombo],
     ['Time on shift', `${Math.floor(game.playTime / 60)}m ${Math.floor(game.playTime % 60)}s`],
     ...(Object.keys(game.owned).length ? [] : [['Perks', 'none']]),
   ];
   layEnd(rows, { won, story, unlocked: res.unlockedWing });
   const form = $('#scoreForm');
   form.hidden = story;
-  $('#submitMsg').textContent = story && !won ? 'Story runs aren’t ranked. Endless shift scores go to the Hall of Fame.' : '';
+  $('#submitMsg').textContent = story && !won ? 'Story shifts aren’t ranked. Endless shift scores go to the Hall of Fame.' : '';
   const nextBtn = $('#btnNextWing'), next = won ? nextUp(progress, game.wingN, tester.on) : null;
   nextBtn.hidden = !next;
   nextWing = next;
@@ -461,10 +461,10 @@ export function initScreens() {
     const btn = $('#btnShareStats'), say = (t) => { btn.textContent = t; setTimeout(() => { btn.textContent = 'Share stats'; }, 2400); };   // the label is the message: a toast would cover the settings
     let runs = []; try { runs = normalizeRuns(JSON.parse(localStorage.getItem(RUN_KEY))); } catch { /* none */ }
     const out = $('#statsOut');
-    if (!runs.length) { out.hidden = true; say('No runs yet'); return; }
+    if (!runs.length) { out.hidden = true; say('No shifts yet'); return; }
     const code = encodeStats(runs);
     out.value = code;
-    try { await navigator.clipboard.writeText(code); out.hidden = true; say(`Copied ${runs.length} run${runs.length === 1 ? '' : 's'} ✓`); }
+    try { await navigator.clipboard.writeText(code); out.hidden = true; say(`Copied ${runs.length} shift${runs.length === 1 ? '' : 's'} ✓`); }
     catch { out.hidden = false; out.focus(); out.select(); say('Copy the code below'); }
   });
   $('#btnBackup').addEventListener('click', () => { pendingRestore = null; $('#restoreConfirm').hidden = true; $('#backupOut').hidden = true; $('#backupIn').value = ''; backupMsg(''); showScreen('backup'); });
@@ -505,7 +505,7 @@ export function initScreens() {
     resetArmedUntil = 0;
     setProgress(resetProgress(progress)); saveProgress();
     btnReset.textContent = 'Reset progress'; btnReset.classList.remove('armed');
-    renderFineBadges(); sound.play('click'); toast('Progress reset: 0 fines, wing 1, no Renovations');
+    renderFineBadges(); sound.play('click'); toast('Progress reset: 0 fines, chapter 1, no Renovations');
   });
   document.body.classList.toggle('debug', DEBUG);
   $('#btnDebugFines').addEventListener('click', () => { setProgress({ ...progress, fines: progress.fines + 500 }); saveProgress(); renderFineBadges(); toast(`🪙 ${progress.fines} fines`); });

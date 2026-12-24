@@ -899,7 +899,7 @@ function drawHUD() {
   if (!isStory()) txt(Math.floor(game.score).toLocaleString(), UW - 16, 32, 24, '#fff', 'right');   // story runs aren't ranked: no score
   const m = comboMult();
   if (game.combo > 1) {
-    txt(`${game.combo} combo  ×${m}`, UW - 16, 52, 13, m >= 3 ? '#ffd54a' : '#9be7dc', 'right');
+    txt(`${game.combo} streak  ×${m}`, UW - 16, 52, 13, m >= 3 ? '#ffd54a' : '#9be7dc', 'right');
     ctx.fillStyle = 'rgba(255,255,255,0.15)'; ctx.fillRect(UW - 136, 58, 120, 4);
     ctx.fillStyle = '#9be7dc'; ctx.fillRect(UW - 136, 58, 120 * clamp(game.comboT / 2.5, 0, 1), 4);
   }
@@ -912,7 +912,7 @@ function drawHUD() {
     else if (game.state === 'playing' && !game.boss) txt(`${short(wingDef().name, 28)} · ${left} left`, UW / 2, 44, 11, 'rgba(232,217,176,0.8)', 'center');
   } else {
     txt(`WAVE ${game.wave}`, UW / 2, 26, 18, '#e8d9b0', 'center');
-    if (game.state === 'playing' && !game.boss) txt(`${left} disturbance${left === 1 ? '' : 's'} left`, UW / 2, 44, 11, 'rgba(232,217,176,0.8)', 'center');
+    if (game.state === 'playing' && !game.boss) txt(`${left} ${left === 1 ? 'enemy' : 'enemies'} left`, UW / 2, 44, 11, 'rgba(232,217,176,0.8)', 'center');
   }
   if (noiseMeterShown()) drawNoise(isSurvive() ? 108 : 58);
   ctx.globalAlpha = 1;
@@ -922,7 +922,7 @@ function drawHUD() {
   const noisy = isNoisy(), kDash = dashReady ? 1 : clamp(1 - player.dashCd / stats.dashCd, 0, 1);
   // Story (v1.32.0): the SHHH ring fills with noise, and shows what a SHHH! would bank. Endless: the recharge timer.
   const kShhh = noisy ? (shhhReady() ? 1 : clamp(game.noise.n / shhhNeed(stats.shhhCd), 0, 0.99)) : clamp(1 - player.shhhT / stats.shhhCd, 0, 1);
-  const shhhSecs = noisy ? 0 : player.shhhT, shhhLabel = noisy && kShhh >= 1 && game.noise.pot >= 0.5 ? `BANK\n${Math.round(game.noise.pot)}` : 'SHHH';
+  const shhhSecs = noisy ? 0 : player.shhhT, shhhLabel = noisy && kShhh >= 1 && game.noise.pot >= 0.5 ? `BANK\n${Math.round(game.noise.pot)}` : 'SHHH!';
   const dashLabel = stats.dashCharges > 1 ? `DASH×${player.dashStock}` : 'DASH';
   if (touch.enabled) {
     // On touch the on-screen buttons show their own cooldown rings + countdown.

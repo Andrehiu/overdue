@@ -323,7 +323,7 @@ test('Renovation cards show now -> next, "Now: none" at level 0 and "Maxed" at t
   assert.equal(renoText(renoById('spines'), 10), 'Maxed: +100% book damage');
   assert.equal(renoText(renoById('armchair'), 1), 'Now: +1 max heart → Next: +2 max hearts');
   assert.equal(renoText(renoById('chute'), 2), 'Now: +17% throw speed → Next: +26% throw speed');
-  assert.equal(renoText(renoById('secondwind'), 1), 'Maxed: Once per run, get back up with 2 hearts');
+  assert.equal(renoText(renoById('secondwind'), 1), 'Maxed: Once per shift, get back up with 2 hearts');
 });
 
 test('buying spends fines, refuses when broke or maxed', async () => {

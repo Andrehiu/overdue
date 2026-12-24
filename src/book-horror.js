@@ -15,7 +15,7 @@ const wing = (i, id, extra) => ({ act: 3, id, name: NAMES[i], floorHue: HORROR_W
 export const HORROR = {
   id: 'horror',
   chapter: { rooms: 9, elite: 5, boss: 9, curve: CURVE_ACT2, budgetMult: 1, unlockShift: 0, theme: 'horror', mechanic: 'quiet-one', spawnMult: 1 },
-  theme: { act: 3, name: 'The Horror', short: 'Act III', blurb: 'Something in the dark hunts by sound. Nothing can kill it.', colours: HORROR_THEME },
+  theme: { act: 3, name: 'The Horror', short: 'Book III', blurb: 'Something in the dark hunts by sound. Nothing can kill it.', colours: HORROR_THEME },
   wings: [
     wing(0, 'lightslow', { icon: '🕯️', blurb: 'Stay quiet and it wanders past.', intro: 'Lights low. Something is listening.', taunt: 'Shh. I heard that.', cleared: 'The lamps hold. For now.',
       shapes: ['reading', 'pillars', 'scatter'], eliteShare: 1.4, weights: { bunny: 0.1, notice: 0.13, patron: 0.5, golem: 0, worm: 1.7 }, enemyTypes: { whisperer: 4 }, unlockShift: 0, chapter: { spawnMult: 1.76 }, horror: { squeakers: 0, arms: 1 } }),

@@ -139,7 +139,7 @@ test('v1.12.2: fixed Elite / Author doors are walked through without a screen; r
 test('Rare pick (v1.14.1): completes a combo first, else advances a Masterwork perk, else any owned perk, else nothing', async () => {
   const { rarePick, DOORS } = await load('doors');
   const { Rng } = await load('util');
-  assert.match(DOORS.rare.line, /better pick/);
+  assert.match(DOORS.rare.line, /better perk/);
   for (let seed = 1; seed <= 30; seed++) {
     const r = () => new Rng(seed);
     assert.equal(rarePick(r(), {}), null, 'nothing owned: no guarantee');
