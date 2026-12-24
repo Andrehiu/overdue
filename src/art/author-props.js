@@ -33,6 +33,22 @@ export const PROPS = {
     });
     at(g, -42, -58, -0.5, (q) => { tPoly(q, [[-9, -10], [8, -11], [10, 9], [-8, 10]], PAPER, LV, 3.6); stroke(q, [[-4, -3], [4, -4]], RED, 2.6); });
   }],
+  // ---- The Sunken Stacks
+  11: ['a flamingo swim ring', (g) => {
+    tEll(g, 0, 31, 60, 15, ROSE, LV); for (const x of [-40, -16, 16, 40]) { g.strokeStyle = PAPER; g.lineWidth = 6; g.beginPath(); g.moveTo(x, 20 + Math.abs(x) * 0.02); g.lineTo(x * 1.06, 42 - Math.abs(x) * 0.09); g.stroke(); }
+    cord(g, [[-55, 28], [-86, 14, -40, -20, -66, -42]], ROSE, 13, 8.4); tEll(g, -68, -45, 13, 11, ROSE, LV); shape(g, [[-78, -50], [-92, -46, -88, -32], [-80, -36, -74, -38]], PAPER, [-82, -43, 8, 8], 3.6); shape(g, [[-88, -37], [-88, -30], [-81, -35]], INK, [-85, -34, 3, 3], 2); fillEll(g, -68, -47, 2.8, 3.2, INK);
+  }],
+  13: ['one enormous barnacle', (g) => {
+    for (const [x, y] of [[-30, -88], [-17, -98], [0, -102], [17, -98], [30, -88]]) cord(g, [[0, -62], [x * 0.5, -86, x, y]], RED, 3.4);
+    for (const x of [-33, 34]) shape(g, [[x - 14, -28], [x - 7, -47], [x + 7, -47], [x + 14, -28]], '#f3c9bb', [x, -38, 13, 10], 3.8);
+    shape(g, [[-42, -30], [-31, -44, -20, -67], [-14, -72], [-8, -66], [0, -73], [8, -66], [14, -72], [20, -67], [31, -44, 42, -30], [0, -22, -42, -30]], '#ffe9dc', [0, -46, 40, 22]);
+    tEll(g, 0, -64, 14, 5, '#74204e', LV, 0, 3); for (const [a, b] of [[-15, -33], [-7, -13], [7, 13], [15, 33]]) stroke(g, [[a, -58], [(a + b) / 2 + 2, -45], [b, -33]], '#a8586a', 4);
+  }],
+  17: ['an admiral’s hat', (g) => {
+    shape(g, [[-56, -36], [-46, -44, -34, -62], [-14, -92, 0, -90], [14, -92, 34, -62], [46, -44, 56, -36], [28, -50, 0, -48], [-28, -50, -56, -36]], '#8f1d4a', [0, -64, 46, 24]);
+    cord(g, [[-53, -37], [-26, -52, 0, -50], [26, -52, 53, -37]], GOLD, 4, 3); tEll(g, 0, -69, 10, 10, RED, LV); fillEll(g, 0, -69, 4.4, 4.4, PAPER);
+    for (const s of [-1, 1]) for (const d of [-4, 0, 4]) stroke(g, [[s * 55, -36], [s * 58 + d, -24]], GOLD, 2.6);
+  }],
 };
 /** Whose props hang on which body: the prop number is the chapter's wing. */
 const BODY = { 'author-night': [1, 7], 'author-sunken': [11, 17], 'author-horror': [19, 22], 'author-western': [24, 27], 'author-green': [29, 32], 'author-clock': [34, 37], 'author-draft': [39, 42] };
