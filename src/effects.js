@@ -2,6 +2,7 @@
 import { W, PORTRAIT } from './arena.js';
 import { game, settings, flashes, texts, particles, HITFX, uiK } from './state.js';
 import { clamp, TAU } from './util.js';
+import { readable } from './roomtext.js';
 
 export function shake(a) { if (settings.motion) game.trauma = Math.min(1, game.trauma + a); }
 // Effect budget: big moments (boss, Masterworks, deaths) always show; routine flashes are capped
@@ -11,7 +12,8 @@ export function addLight(x, y, r, life, color = null, big = false) {
   flashes.push({ x, y, r, life, max: life, color });
 }
 export function floatText(x, y, text, color = '#fff', size = 14, life = 0.8) {
-  texts.push({ x: clamp(x, 70, W - 70), y: Math.max(y, (game.boss && PORTRAIT ? 120 : 78) * uiK), text, color, size: size * uiK, life, max: life, vy: -40 });
+  const px = readable(size * uiK), side = Math.min(W / 2, Math.max(70, String(text).length * px * 0.31 + 8));   // a long line stays inside the room
+  texts.push({ x: clamp(x, side, W - side), y: Math.max(y, (game.boss && PORTRAIT ? 120 : 78) * uiK), text, color, size: px, life, max: life, vy: -40 });
 }
 export function particle(p) { if (particles.length < 220) particles.push(p); }   // v1.15.0: 320 -> 220 (canvas raster is the late-game cost)
 export function burst(x, y, n, colors, speed = 160, life = 0.6, shape = 'sq') {

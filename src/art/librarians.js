@@ -39,6 +39,7 @@
 // SIZE. Drawn for the same 13 px body as the courier (courier: 38 x 30 units before gs). Only thin parts reach further: tail, ears, mop.
 // COST. One cached sprite per part and light direction (8), built the first time it is seen. No path is built per frame. Counts and drawImage per frame: printed by test/art-librarians.test.js.
 import { TAU, INK, GOLD, spr, white, lightBucket, bucketVec, toon, tEll, tBox, tPoly, fillEll, stroke, light, dark } from '../toon.js';
+import { ROUND, signScale } from '../roomtext.js';
 import { drawCourierAbove } from '../courier-art.js';
 import { costumeOf } from './looks-rules.js';
 import { PLAYER } from '../palette.js';
@@ -375,9 +376,9 @@ const pipStrip = (step) => flat(`pips|${step}`, 28, (g) => {
 export function drawBucketPips(ctx, p, bucket, gs = 1, t = 0, motion = true) { const n = bucketStep(bucket), full = n === BUCKET_FULL; at(ctx, pipStrip(n), p.x, p.y + 25 * gs + 6, full ? 1.08 + (motion ? Math.sin(t * 7) * 0.08 : 0) : 0.88); }
 const helpSign = () => flat('help', 28, (g) => {
   toon(g, (q) => { q.roundRect(-23, -12, 46, 21, 7); q.moveTo(-5, 7); q.lineTo(0, 17); q.lineTo(6, 7); }, '#fff6dc', { cx: 0, cy: 0, rx: 1, ry: 1 }); g.fillStyle = '#fff6dc'; g.fillRect(-20, -9, 40, 15);
-  g.fillStyle = INK; g.font = '900 13.5px ui-monospace, Menlo, monospace'; g.textAlign = 'center'; g.fillText('HELP!', 0, 3.4);
+  g.fillStyle = INK; g.font = `900 13.5px ${ROUND}`; g.textAlign = 'center'; g.fillText('HELP!', 0, 3.4);
 });
-export function drawHelpSign(ctx, p, t = 0, motion = true) { at(ctx, helpSign(), p.x, p.y - 54 + (motion ? Math.sin(t * 4) * 3 : 0), 1.25); }
+export function drawHelpSign(ctx, p, t = 0, motion = true) { at(ctx, helpSign(), p.x, p.y - 54 + (motion ? Math.sin(t * 4) * 3 : 0) - (signScale(13.5, 1.25) - 1.25) * 17, signScale(13.5, 1.25)); }
 
 /** Build the standing sprites of one librarian, for every light direction. */
 export function warmLibrarian(who) {

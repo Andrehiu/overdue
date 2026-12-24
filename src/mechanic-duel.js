@@ -1,5 +1,6 @@
 // Book 4, The Western as a mechanic (src/mechanics.js): the four monsters here, the quick-draw duel below them.
 // Rules: src/western-enemies.js and src/duel.js. Art: src/art/western.js, joined only through src/fit/western.js.
+import { ROUND, signScale } from './roomtext.js';
 import { W, H, isSolidPx } from './arena.js';
 import { createDuel, startRoom, step as duelStep, tap, canCall, holdCall, cancel, view, holdsRoom, invulnerable, bossDamage, DUEL, DUEL_HELP } from './duel.js';
 import { newWind, windAt, tumbleStep, tumbleBounce, rattlerStep, dustStep, addCloud, cloudsStep, aimable,
@@ -366,9 +367,10 @@ function drawHud(ctx) {
 /** Wanted: the button says it can call a duel, and fills while it is held. */
 function drawCall(ctx, b, k) {
   const y = b.y - b.r - 18, x = b.x - 34;   // left of the button: DASH sits above and to the right
+  const z = signScale(12); ctx.save(); ctx.translate(x + 52, y + 11); ctx.scale(z, z); ctx.translate(-x - 52, -y - 11);
   ctx.fillStyle = 'rgba(7,16,18,0.85)'; ctx.beginPath(); ctx.roundRect(x - 52, y - 11, 104, 22, 11); ctx.fill();
-  ctx.fillStyle = '#ffd54a'; ctx.font = '800 12px ui-monospace, Menlo, Consolas, monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('HOLD: DUEL', x, y);
-  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = '#ffd54a'; ctx.font = `800 12px ${ROUND}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('HOLD: DUEL', x, y);
+  ctx.textBaseline = 'alphabetic'; ctx.restore();
   ctx.strokeStyle = '#ffd54a'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(b.x, b.y, b.r + 4, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0.001, k)); ctx.stroke();
 }
 
