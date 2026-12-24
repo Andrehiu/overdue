@@ -16,6 +16,9 @@
 **Dropped:** "a choice between two doors": the game has it (src/doors.js: Rare Books, Break Room, Mystery Shelf).
 **Order changed:** books.md had the library as 2.1. Special rooms go first because sameness is the biggest gap (critics 6-6.5, planner); the library is information and convenience.
 
+## Lighter floors (2.1, planner's proposal, owner saw it as option C on 24 Dec, not decided)
+After 2.0's darkness of 0.5: floors about 1.7x lighter bring nearly black from 9-42% to 5-24%. Needs every monster, boss and marker colour checked against its floor again, so do it with the boss colours.
+
 ## Boss looks (2.1, owner 24 Dec: "add both to the 2.1 plan")
 - **Colours (owner, 24 Dec: option A):** the other 14 bosses take their book's colour (sheet of 121e2d0; Old Inkmaw kelp green); small monsters, warnings and shots stay red. Task: `docs/handoffs/2.1.0-boss-colours.md`. The Harbourmaster and the 27 props below are done (1fcd460 on `claude/authors-art`).
 - **The Harbourmaster redrawn** in the style of the other bosses. Same fight, same hitbox, same timings, same name. Owner picked look A (the folded paper boat, 24 Dec), but in blue: "the boss should match the room theme", here Lantern Harbour. Owner picked A3 (24 Dec): blue hull, red stripe, blue and cream sails. He is the only exception to "enemies are red, pink or orange"; his warnings stay red.

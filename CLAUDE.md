@@ -53,7 +53,7 @@ npm run build   # dist/overdue.html (single file) + dist/version.json; this is e
 
 ## Product rules (owner decisions, don't change without asking)
 - **Mobile only, landscape** (since v1.10.1): iPhone landscape is the main target; iPad must also fill the screen. In portrait, touch devices show the game rotated 90° so it is always landscape (since v1.17.1; no rotate overlay). **Desktop is unsupported:** it may keep working, but it isn't tested, designed for or fixed; keep the keyboard/mouse code (handy for debugging) but don't build desktop features. Gamepads stay supported (they work with phones and iPads).
-- **Keep the dynamic lighting** (dark room, lamp pools, lantern) as it is.
+- **Keep the dynamic lighting** (dark room, lamp pools, lantern). Brightness set by the owner on 24 Dec 2026: room darkness 0.5, The Horror 0.66, The Unwritten 0.8. Don't change it without asking.
 - **Auto-aim prefers enemies in line of sight** (sticky, 50% lead); with none visible it targets the nearest enemy behind shelves (feeds Spine Breaker).
 - **Perk cards speak plainly:** "just the gain" (e.g. "+50% damage"). Never show internal units (px, rad/s).
 - Perks stack to 3/3; 3/3 unlocks that perk's Masterwork. Combos ("Collected Works") unlock from pairs.

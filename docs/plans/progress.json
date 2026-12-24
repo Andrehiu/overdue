@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-24T02:55:42Z",
- "headline": "2.0 gets one last change: in The Sunken Stacks, pools get a stone rim and the rising water turns pale. Then the full check and the ship question. Nothing new is live.",
+ "updated": "2026-12-24T03:25:22Z",
+ "headline": "2.0 has the clearer water. One last change you chose: brighter rooms, with The Horror a bit darker. Then the full check and the ship question. Nothing new is live.",
  "stages": [
   {
    "id": "s01",
@@ -240,15 +240,15 @@
    "id": "w44",
    "order": 9,
    "task": "Clearer pools and rising water (2.0)",
-   "latest": "Started: stone rim, darker pools, see-through water",
+   "latest": "Clearer water is done; now brighter rooms",
    "note": "Working"
   },
   {
    "id": "w45",
    "order": 10,
    "task": "Bosses in their book's colour (2.1)",
-   "latest": "27 boss props and the blue Harbourmaster are done; colours next",
-   "note": "Working"
+   "latest": "Paused until 2.0 is live",
+   "note": "Waiting"
   }
  ],
  "next": [
@@ -295,6 +295,11 @@
   }
  ],
  "log": [
+  {
+   "id": "l61",
+   "at": "2026-12-24T03:25:22Z",
+   "text": "You chose: clearly brighter rooms (B), The Horror a bit darker than the rest"
+  },
   {
    "id": "l60",
    "at": "2026-12-24T02:55:42Z",
