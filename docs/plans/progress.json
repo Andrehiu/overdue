@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T16:37:28Z",
+ "updated": "2026-12-24T17:24:39Z",
  "headline": "Overdue 2.0 is live. Five helpers are now fixing everything on the 2.0.1 list.",
  "stages": [
   {
@@ -303,21 +303,21 @@
    "id": "r4",
    "order": 23,
    "task": "2.0.1: speed, weak perks, balance",
-   "latest": "Lag fix is in; keeping iPads sharp",
+   "latest": "Perk fix is in; measuring speed again",
    "note": "Running"
   },
   {
    "id": "r5",
    "order": 24,
    "task": "2.0.1: the grey British Shorthair in every place",
-   "latest": "Building the pages that explain each book",
+   "latest": "Done: pages that explain each book",
    "note": "Working"
   },
   {
    "id": "r6",
    "order": 25,
    "task": "2.2: the library you rebuild",
-   "latest": "Improving the New librarian pictures",
+   "latest": "Done: New librarian screen",
    "note": "Working"
   },
   {
@@ -372,6 +372,11 @@
   }
  ],
  "log": [
+  {
+   "id": "l93",
+   "at": "2026-12-24T17:24:39Z",
+   "text": "All parts of 2.0.1 are together. The full check is running"
+  },
   {
    "id": "l92",
    "at": "2026-12-24T16:37:28Z",
