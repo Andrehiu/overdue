@@ -44,8 +44,9 @@ import { sim } from './sim.js';
 import { mech, setMechanic, addMechanic } from './mechanics.js';
 import './mechanic-harbour.js';
 import { bookById } from './books.js';
-import { specialAt, startSpecialRoom, specialState, prepareArena } from './special-rooms.js';
+import { specialAt, startSpecialRoom, specialState, prepareArena, dropSpot, clearSpot } from './special-rooms.js';
 import { SPECIALS } from './specials/index.js';
+import { HELP } from './specials/place.js';
 import { quietRoom } from './mechanic-quiet-one.js';
 import './boss-mort.js';
 import { duelRoom } from './mechanic-duel.js';
@@ -445,6 +446,7 @@ function startWave(n) {
   player.dashStock = stats.dashCharges; player.dashCd = 0;
   if (isStory()) startNoiseRoom(n);
   if (special) startSpecialRoom(special);
+  lib.placeRescue(n);
   pageRoom(n, { story: isStory(), boss: isStory() && game.diff.kind === 'boss' });
   if (goldTipDue(stats.maxHp, tipSeen('gold-heart'))) { markTip('gold-heart'); setTimeout(() => { if (game.state === 'playing') toast(TIPS['gold-heart'], 3600, true); }, 1800); }
   if (isNoisy() && !tipSeen('noise-tip')) { markTip('noise-tip'); setTimeout(() => { if (game.state === 'playing') toast('Noise charges SHHH! It banks your fines.', 3600, true); }, 1800); }
@@ -1582,8 +1584,8 @@ function killEnemy(e, src = 'other') {
   // Drops
   if (e.type !== 'worm' || Math.random() < 0.3) {
     const r = Math.random();
-    if (r < 0.035 && player.hp < stats.maxHp) pickups.push({ type: 'heart', x: e.x, y: e.y, t: 0, life: 10 });
-    else if (r < 0.06) pickups.push({ type: 'coffee', x: e.x, y: e.y, t: 0, life: 10 });
+    if (r < 0.035 && player.hp < stats.maxHp) pickups.push({ type: 'heart', ...dropSpot(e.x, e.y), t: 0, life: 10 });
+    else if (r < 0.06) pickups.push({ type: 'coffee', ...dropSpot(e.x, e.y), t: 0, life: 10 });
   }
 }
 
@@ -1987,7 +1989,7 @@ if (DEBUG) {
       startWave(specialRoom(wing));
       return true;
     },
-    get special() { return specialState(); },
+    get special() { return specialState(); }, clearSpot: (x, y) => clearSpot(x, y, HELP),
     startAuthor: (kind, wing = 1, room) => {   // 2.1: any rogue author in any room
       startRun('story', wing, { noGuide: true });
       const k = forceAuthor(kind);

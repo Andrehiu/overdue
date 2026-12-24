@@ -53,9 +53,9 @@ export function stepHunt(h, dt, { noise, alive }) {
 
 /**
  * A spot on open floor the player can walk to, NEAR..FAR px away (flood fill over the walk grid). Falls back to the reachable
- * cell closest to that band in a very cramped room. { x, y } in px.
+ * cell closest to that band in a very cramped room. `clear(x, y)` = nothing important lies there; ignored when no spot is. { x, y } in px.
  */
-export function landingSpot({ walk, cols, rows, cell, x, y, rng }) {
+export function landingSpot({ walk, cols, rows, cell, x, y, rng, clear = null }) {
   const cx = Math.max(0, Math.min(cols - 1, Math.floor(x / cell))), cy = Math.max(0, Math.min(rows - 1, Math.floor(y / cell)));
   const seen = new Uint8Array(cols * rows), stack = [cy * cols + cx], good = [];
   let best = { x, y }, bestOff = Infinity;
@@ -73,5 +73,7 @@ export function landingSpot({ walk, cols, rows, cell, x, y, rng }) {
       if (u >= 0 && v >= 0 && u < cols && v < rows && !seen[j] && !walk[j]) { seen[j] = 1; stack.push(j); }
     }
   }
+  const on = clear && good.length ? good.filter((p) => clear(p.x, p.y)) : [];
+  if (on.length) return on[rng.int(0, on.length - 1)];
   return good.length ? good[rng.int(0, good.length - 1)] : best;
 }

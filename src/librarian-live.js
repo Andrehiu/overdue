@@ -23,6 +23,8 @@ import { applyRenovations } from './meta.js';
 import { applyKits } from './kits.js';
 import { fitLibrarian, fitCalledOut, fitDuelist, fitShot } from './fit/librarians.js';
 import { hashString } from './util.js';
+import { clearSpot } from './special-rooms.js';
+import { HELP, BODY } from './specials/place.js';
 import { walkGrid } from './nav.js';
 import { isWaterType } from './water-enemies.js';
 import { lead } from './looks-live.js';
@@ -61,10 +63,13 @@ export function roomStart(n) {
   if (s) warmLibrarian(s.id);
   for (const e of enemies) e.flee = 0;
   beaten = 0; calm = false; hold = null; shot = null;
-  if (plan && plan.room === n && !plan.freed) {
-    plan.spot = rescueSpot(`${game.seed}:${game.wingN}`, { W, H, free, player: { x: W / 2, y: H / 2 } });
-    warmLibrarian(plan.id);
-  }
+}
+/** Whoever is trapped in this room gets a place: once the room is whole, so never on a special room's own things. */
+export function placeRescue(n) {
+  if (!plan || plan.room !== n || plan.freed) return;
+  plan.spot = null;
+  for (const size of [HELP, BODY, null]) plan.spot ??= rescueSpot(`${game.seed}:${game.wingN}`, { W, H, free: (x, y) => free(x, y) && (!size || clearSpot(x, y, size)), player: { x: W / 2, y: H / 2 } });
+  warmLibrarian(plan.id);
 }
 const free = (x, y) => x > 0 && y > 0 && x < W && y < H && !isSolidPx(walkGrid(), x, y);
 
