@@ -37,3 +37,7 @@ Movement only, one thumb. Failing never ends the run and never costs a heart by 
 | Conservatory | Prune the heart | Cut three buds of one big root while its vines grow |
 | Clockwork | Stop the clock | Ride the gears to three brakes before the hour strikes |
 | The Unwritten | Finish the sentence | Walk over the letters in order; the floor is written as you go |
+
+## What fines can buy (owner, 24 Dec after the launch: "We also need to think about what people can do with fines"; brainstorm, nothing decided)
+Today: Renovations 5,186 + kits 1,370 = 6,556 in all. Clearing the chapters of books 2-4 once pays 1,987 + 2,670 + 3,224 = 7,881 in room fines alone, so the shop is empty around book 4 of 7.
+Ideas shown: library (built, claude/next-library 35e929c), looks, throwing styles, second Masterworks, Final Notices, a tip jar in a shift, a bet before a chapter, pets, a page scout for lost chapters, one-shift snacks. Planner's pick: library with looks in the Gallery, then Final Notices; no more permanent power.
