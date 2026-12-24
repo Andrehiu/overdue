@@ -275,6 +275,8 @@ for (const b of [btnDash, btnShhh]) { b.addEventListener('pointerdown', () => b.
 $('#btnShhh').addEventListener('pointerdown', (e) => { e.preventDefault(); if (!lib.shhhDown()) actions.shhh = true; });
 for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) $('#btnShhh').addEventListener(t, () => { if (lib.shhhUp()) actions.shhh = true; });   // the Deputy: a short press is SHHH!, held it calls a duel
 $('#btnPause').addEventListener('click', () => (game.state === 'playing' ? pause() : null));
+// A touch pauses at once: right after a joystick drag the browser may send no click. preventDefault also stops the click, so one tap cannot reach the Paused screen.
+$('#btnPause').addEventListener('touchstart', (e) => { e.preventDefault(); pause(); }, { passive: false });
 
 function pollGamepad() {
   const gps = navigator.getGamepads ? navigator.getGamepads() : [];
