@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T11:15:04Z",
+ "updated": "2026-12-24T11:34:07Z",
  "headline": "Overdue 2.0 is live. Five helpers are now fixing everything on the 2.0.1 list.",
  "stages": [
   {
@@ -219,7 +219,7 @@
    "id": "w52",
    "order": 1,
    "task": "Special rooms for all seven books (2.1)",
-   "latest": "Self-saving scores, kits, clues and Codex buttons merged; now: continue a chapter",
+   "latest": "All merged. Next: the title screen you pick",
    "note": "Done"
   },
   {
@@ -296,7 +296,7 @@
    "id": "w52",
    "order": 22,
    "task": "2.0.1: endless scores save themselves, continue a chapter",
-   "latest": "Self-saving scores, kits, clues and Codex buttons merged; now: continue a chapter",
+   "latest": "All merged. Next: the title screen you pick",
    "note": "Running"
   },
   {
@@ -365,6 +365,11 @@
   }
  ],
  "log": [
+  {
+   "id": "l83",
+   "at": "2026-12-24T11:34:07Z",
+   "text": "2.0.1: close the app mid-chapter and Continue brings you back to the same room"
+  },
   {
    "id": "l82",
    "at": "2026-12-24T11:15:04Z",
