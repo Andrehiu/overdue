@@ -1,0 +1,79 @@
+diff --git a/src/art/sunken.js b/src/art/sunken.js
+index 9d12b5f..8b193dd 100644
+--- a/src/art/sunken.js
++++ b/src/art/sunken.js
+@@ -60,7 +60,7 @@ export const COL = {
+ export const COIN = { face: '#ffd54a', rim: '#c08a1c' };   // gold by the owner's rule (GOLD_TYPES), like today
+ export const SIGN = { danger: '#ff4d5e', eye: '#fff0a8', ink: '#ff6f8e', open: '#ffffff' };
+ /** The water. Teal and blue only: never an enemy hue. Each level lays the next tint over the last. */
+-export const WATER = { tint: ['#3f97a0', '#115d70', '#0b3f72'], alpha: [0.34, 0.42, 0.46], line: '#d8fbff', foam: '#f2ffff', under: '#06303f', rise: '#e6ff9e', fall: '#8fe3ff', kerb: '#8fa39c' };
++export const WATER = { tint: ['#8ff0ea', '#58cfe0', '#3aa8d8'], alpha: [0.2, 0.17, 0.16], line: 'rgba(190,246,246,0.75)', foam: '#f2ffff', under: '#06303f', rise: '#e6ff9e', fall: '#8fe3ff', kerb: '#8fa39c' };
+ /** Most per frame at 844x390, for the planner's budget (asserted). */
+ export const COST = { inkmaw: 34, tide: 27, small: 5 };
+ 
+@@ -489,7 +489,7 @@ const wetAt = (t, x, y, l) => { if (x < 0 || y < 0 || x >= t.cols || y >= t.rows
+ const rnd = (i, n = 0) => { const v = Math.sin(i * 127.1 + n * 311.7) * 43758.5453; return v - Math.floor(v); };
+ /** Knock the shelves out of a water sheet. */
+ const dryShelves = (g, t) => { for (let y = 0; y < t.rows; y++) for (let x = 0; x < t.cols; x++) if (t.solid[y * t.cols + x] || t.deep?.[y * t.cols + x]) g.clearRect(x * t.cell, y * t.cell, t.cell, t.cell); };
+-const drawEdge = (g, loops) => { g.globalAlpha = 1; for (const [c, n] of [[WATER.under, 7], [WATER.line, 3.2]]) { trace(g, loops); g.strokeStyle = c; g.lineWidth = n; g.stroke(); } };
++const drawEdge = (g, loops) => { g.globalAlpha = 1; for (const [c, n] of [['rgba(6,48,63,0.3)', 5], [WATER.line, 2]]) { trace(g, loops); g.strokeStyle = c; g.lineWidth = n; g.stroke(); } };
+ /** All the water at one level, once: tints by depth, its own ripple pattern, the edge, and foam where it meets a shelf. */
+ function layersOf(tide, l) {
+   if (tide.layers[l]) return tide.layers[l];
+@@ -498,7 +498,7 @@ function layersOf(tide, l) {
+   const base = sheet(tide, 1, (g) => {
+     deepest.forEach((lp, i) => { trace(g, lp); g.globalAlpha = WATER.alpha[i]; g.fillStyle = WATER.tint[i]; g.fill('evenodd'); if (i) { g.strokeStyle = WATER.tint[i]; for (const n of [10, 22]) { g.globalAlpha = 0.09; g.lineWidth = n; g.stroke(); } } });   // a deeper step has a soft rim
+     g.save(); clipTo(g, all); g.globalAlpha = 1;
+-    g.strokeStyle = 'rgba(6,48,63,0.5)'; g.lineWidth = 16; trace(g, all); g.stroke();   // the water darkens just inside its edge, so the pale line stands out
++    g.strokeStyle = 'rgba(150,240,236,0.14)'; g.lineWidth = 16; trace(g, all); g.stroke();   // the water darkens just inside its edge, so the pale line stands out
+     g.strokeStyle = 'rgba(140,226,228,0.5)'; g.lineWidth = 2; for (const p of all) { g.beginPath(); p.forEach(([x, y], i) => { const q = p[(i + 3) % p.length], n = Math.hypot(q[0] - x, q[1] - y) || 1, k = 13 + 3 * Math.sin(i * 0.5); g.lineTo(x - (q[1] - y) / n * -k, y + (q[0] - x) / n * k); }); g.closePath(); g.stroke(); }
+     g.restore();
+     drawEdge(g, all); dryShelves(g, tide);
+@@ -514,7 +514,7 @@ function layersOf(tide, l) {
+     }
+   });
+   const edge = sheet(tide, 1, (g) => {   // for over the dark: the line again, and a kerb of pale stone on the dry side
+-    trace(g, all); g.strokeStyle = WATER.kerb; for (const [n, a] of [[60, 0.16], [30, 0.3]]) { g.lineWidth = n; g.globalAlpha = a; g.stroke(); }
++    trace(g, all); g.strokeStyle = WATER.kerb; for (const [n, a] of [[24, 0.05]]) { g.lineWidth = n; g.globalAlpha = a; g.stroke(); }
+     g.globalAlpha = 1; g.globalCompositeOperation = 'destination-out'; g.fillStyle = '#000'; g.fill('evenodd'); g.globalCompositeOperation = 'source-over';
+     drawEdge(g, all); dryShelves(g, tide);
+   });
+diff --git a/src/mechanic-noise-tide.js b/src/mechanic-noise-tide.js
+index 269ae58..c50016a 100644
+--- a/src/mechanic-noise-tide.js
++++ b/src/mechanic-noise-tide.js
+@@ -46,6 +46,25 @@ function firstLine() {
+ // Water only slows walkers: not the player's dash, not bosses, swimmers or paper that flies.
+ const wades = (e) => !e.under && e.type !== 'boss' && e.type !== 'notice' && !isWaterType(e.type);
+ 
++function mockPools(g) {
++  const w = arena.water, M = window.__pm; if (!w || !M) return; const C = CELL, wet = (x, y) => x >= 0 && y >= 0 && x < COLS && y < ROWS && w[y * COLS + x], out = (x, y) => x < 0 || y < 0 || x >= COLS || y >= ROWS;
++  g.save();
++  for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) if (wet(x, y)) { g.fillStyle = 'rgba(2,7,18,0.72)'; g.fillRect(x * C, y * C, C, C); }
++  const sides = []; for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) if (wet(x, y)) for (const [a, b] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) if (!wet(x + a, y + b) && !out(x + a, y + b)) sides.push([x, y, a, b]);
++  if (M === 'C') { g.strokeStyle = '#8fa3b4'; g.lineWidth = 3; for (const [x, y, a, b] of sides) { g.beginPath(); if (b) { const Y = (y + (b > 0)) * C - b * 1.5; g.moveTo(x * C, Y); g.lineTo(x * C + C, Y); } else { const X = (x + (a > 0)) * C - a * 1.5; g.moveTo(X, y * C); g.lineTo(X, y * C + C); } g.stroke(); } }
++  if (M === 'A') { const T = 11;
++    for (const pass of [0, 1, 2]) for (const [x, y, a, b] of sides) { const r = b ? [x * C, b < 0 ? y * C : y * C + C - T, C, T] : [a < 0 ? x * C : x * C + C - T, y * C, T, C];
++      if (!pass) { g.fillStyle = '#0a0d14'; g.fillRect(r[0] - 2.5, r[1] - 2.5, r[2] + 5, r[3] + 5); }
++      else if (pass === 1) { g.fillStyle = b > 0 ? '#56616d' : '#77838f'; g.fillRect(...r); }
++      else { g.fillStyle = 'rgba(255,255,255,0.22)'; if (b) g.fillRect(r[0], r[1], r[2], 2.5); else g.fillRect(r[0], r[1], 2.5, r[3]); g.fillStyle = '#2b333d'; if (b) { if (x % 2) g.fillRect(r[0], r[1], 2, T); } else if (y % 2) g.fillRect(r[0], r[1], T, 2); } } }
++  if (M === 'B') { const seen = new Set(), posts = [];
++    g.lineCap = 'round';
++    for (const [x, y, a, b] of sides) { const p = b ? [[x, y + (b > 0)], [x + 1, y + (b > 0)]] : [[x + (a > 0), y], [x + (a > 0), y + 1]]; const q = p.map(([u, v]) => [u * C - (a || 0) * 5, v * C - (b || 0) * 5]);
++      for (const [c, n] of [['#1a0f0a', 7], ['#a8753a', 3.4]]) { g.strokeStyle = c; g.lineWidth = n; g.beginPath(); g.moveTo(...q[0]); g.quadraticCurveTo((q[0][0] + q[1][0]) / 2, (q[0][1] + q[1][1]) / 2 + (b ? 5 : 0), ...q[1]); g.stroke(); }
++      p.forEach(([u, v], i) => { const k = u + ',' + v; if ((u + v) % 2 === 0 && !seen.has(k)) { seen.add(k); posts.push(q[i]); } }); }
++    for (const [X, Y] of posts) { g.fillStyle = '#1a0f0a'; g.beginPath(); g.arc(X, Y - 3, 8, 0, 7); g.fill(); g.fillStyle = '#d09a48'; g.beginPath(); g.arc(X, Y - 3, 5.5, 0, 7); g.fill(); g.fillStyle = '#fff0c4'; g.beginPath(); g.arc(X - 1.5, Y - 5, 2, 0, 7); g.fill(); } }
++  g.restore();
++}
+ const hooks = {
+   roomStart(n) {
+     drop();
+@@ -69,7 +88,7 @@ const hooks = {
+     for (const q of game.boss?.ink?.pools || []) drawInkPool(ctx, q, env);
+   },
+   drawWade(ctx, o) { if (tide && (o.type === undefined || wades(o))) drawWade(ctx, o, wadeLevel(tide, o.x, o.y), env); },
+-  drawAbove(ctx) { if (art && game.state !== 'title') drawTideTell(ctx, art, tide, artEnv()); },
++  drawAbove(ctx) { if (art && game.state !== 'title') { drawTideTell(ctx, art, tide, artEnv()); mockPools(ctx); } },
+   drawHud(ctx, left, top) { if (tide) drawTideGauge(ctx, left, top, tide, artEnv()); },
+ };
+ 
