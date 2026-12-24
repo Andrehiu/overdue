@@ -34,6 +34,7 @@ The launch split is done and merged. Free, keep their machines: menus session_01
 - Boss entrances: 2.1 (default) or 2.0? Endless harder after wave 40: stays as it is (default).
 
 ## Notes
+- **2.0.1 part C, items 1 and 6 merged** into claude/next-201 (6d8a6d1): endless scores save themselves, two steadier checks.
 - **2.0.1 part E done:** three title designs, docs/mockups/title-2.0.1/ (from 3003abb), sent to the owner 24 Dec; waiting for a letter. Designer and planner pick C. For the coder: 3 rows of buttons, captions at least 11 px or gone at 667x331, Fullscreen fits as a 4th row (B) or over the plank (C), C needs new places for the quiet touches; check iPad and the notch.
 - **2.0.1 (owner, 24 Dec after launch: "Fix it all"): `docs/handoffs/2.0.1.md`, base `claude/next-201`.** A room text: session_014kswNjiphHxtZ9fyaDQNBg (claude/fix-room-text). B bosses: session_014kswNmpM8geuTrHGCjumMD (claude/fix-bosses). C saving and menus: session_014kswNizWV8a4sJ4TXn1geR (claude/fix-saving). D speed and balance: session_014kswNmNSQ6BSYPucAzjHhA (claude/fix-balance). E title pictures: session_014kswNkWjCN2Ac75JJeBMZL. Not shipped without the owner's "ship".
 - For 2.0.1: merge 2bf51ec (unit test for the thinner Bail out, on claude/special-balance-a); the Pause check's 0.4 s wait is too tight for CI.
