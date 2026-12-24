@@ -582,21 +582,6 @@ function copy(ctx, at, q, alpha) {
   if (alpha <= 0.004) return;
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = Math.min(1, alpha); ctx.drawImage(q.canvas, at.x + q.x, at.y + q.y); ctx.restore();
 }
-/** The same, but not over him: plain copies round his box, and the box itself by way of a small canvas he is rubbed out of. */
-let patch = null;
-function copyRound(ctx, at, q, alpha, box, f, env) {
-  if (alpha <= 0.004) return;
-  const w = q.canvas.width, h = q.canvas.height, lim = (v, m) => Math.max(0, Math.min(m, v)), x0 = lim(Math.floor(box[0] * at.s) - q.x, w), y0 = lim(Math.floor(box[1] * at.s) - q.y, h), x1 = lim(Math.ceil(box[2] * at.s) - q.x, w), y1 = lim(Math.ceil(box[3] * at.s) - q.y, h), bw = x1 - x0, bh = y1 - y0;
-  const bit = (x, y, u, v) => { if (u > x && v > y) ctx.drawImage(q.canvas, x, y, u - x, v - y, at.x + q.x + x, at.y + q.y + y, u - x, v - y); };
-  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = Math.min(1, alpha); bit(0, 0, w, y0); bit(0, y1, w, h); bit(0, y0, x0, y1); bit(x1, y0, w, y1);
-  if (bw > 0 && bh > 0) {
-    patch ||= document.createElement('canvas'); if (patch.width < bw || patch.height < bh) { patch.width = Math.max(patch.width, bw); patch.height = Math.max(patch.height, bh); }
-    const g = patch.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'copy'; g.drawImage(q.canvas, x0, y0, bw, bh, 0, 0, bw, bh);
-    g.globalCompositeOperation = 'destination-out'; g.setTransform(at.s, 0, 0, at.s, -(q.x + x0), -(q.y + y0)); rubOut(g, f, env);
-    ctx.drawImage(patch, 0, 0, bw, bh, at.x + q.x + x0, at.y + q.y + y0, bw, bh);
-  }
-  ctx.restore();
-}
 /** Give back the baked sheets (all, or those of levels not in `keep`). */
 export function freeBaked(tide, keep = []) {
   for (const [key, q] of Object.entries(tide.baked || {})) if (!keep.includes(q.l)) { q.canvas.width = q.canvas.height = 0; delete tide.baked[key]; }
@@ -622,28 +607,6 @@ export function drawTide(ctx, tide, s, env) {
   };
   one(l, 1 - ease(k)); one(to === l ? 0 : to, ease(k)); ctx.globalAlpha = 1;
 }
-// The water's edge line is painted over the dark, so it would run over Old Inkmaw's face: he is rubbed out of it first. f = his figure.
-const hidesEdge = (f, env) => { const P = pose(f, env); return !['under', 'defeated', 'stuck'].includes(P.s) && P.sink <= 60; };
-/** The room box [x0, y0, x1, y1] all of him fits in. */
-function inkmawBox(tide, f, d, s) {
-  const xs = [f.x - 200 * s, f.x + 200 * s], ys = [f.y - 230 * s, f.y + 150 * s]; for (const c of coilsOf(f, d, s)) { xs.push(c.x - 90 * s, c.x + 90 * s); ys.push(c.y - 130 * s, c.y + 30 * s); } if (f.base) { xs.push(f.base.x - 50 * s, f.base.x + 50 * s); ys.push(f.base.y - 50 * s, f.base.y + 50 * s); }
-  return [Math.max(0, Math.min(...xs)), Math.max(0, Math.min(...ys)), Math.min(tide.w, Math.max(...xs)), Math.min(tide.h, Math.max(...ys))];
-}
-function rubOut(ctx, f, env) {
-  const P = pose(f, env);
-  const s = (f.r || 46) / 46, d = dirOf(f);
-  const hole = (path) => { ctx.beginPath(); ctx.save(); path(); ctx.restore(); ctx.fill(); };
-  const skull = () => { ctx.moveTo(-46, -10); ctx.lineTo(-58, -66); ctx.quadraticCurveTo(-34, -112, 0, -112); ctx.lineTo(48, -112); ctx.quadraticCurveTo(66, -90, 104, -72); ctx.bezierCurveTo(142, -50, 146, 0, 140, 48); ctx.lineTo(108, 58); ctx.bezierCurveTo(70, 62, 40, 58, 0, 42); ctx.quadraticCurveTo(-42, 34, -46, -10); ctx.closePath(); };
-  if (P.s === 'lunge') {
-    const a = f.facing || 0, lag = lungeLag(f, s);
-    hole(() => { ctx.translate(f.x, f.y); ctx.scale(s * d, s); ctx.rotate(Math.atan2(Math.sin(a), Math.cos(a) * d)); ctx.translate(-34 - lag, 18); skull(); });
-    if (f.base) { const w = 33 * s, x = f.x - Math.cos(a) * lag * s, y = f.y - Math.sin(a) * lag * s, l = Math.hypot(x - f.base.x, y - f.base.y); hole(() => { ctx.translate(f.base.x, f.base.y); ctx.rotate(a); ctx.rect(0, -w, l, w * 2); }); }
-    return;
-  }
-  hole(() => { ctx.translate(f.x, f.y + BASE * s + P.sink * s); ctx.scale(s * d, s); headFrame(ctx, P); skull(); });
-  hole(() => { ctx.translate(f.x, f.y + BASE * s); ctx.scale(s * d, s); ctx.moveTo(-34, 12); ctx.quadraticCurveTo(-90, -46, -44, -92); ctx.lineTo(34, -72); ctx.quadraticCurveTo(12, -34, 52, 2); ctx.quadraticCurveTo(30, 18, -34, 12); ctx.closePath(); });
-  for (const c of coilsOf(f, d, s)) hole(() => { const k = (c.s || 1) * s; ctx.translate(c.x, c.y); ctx.scale(k, k); ctx.moveTo(-78, 10); ctx.bezierCurveTo(-96, -146, 96, -146, 78, 10); ctx.lineTo(12, 10); ctx.bezierCurveTo(20, -52, -20, -52, -12, 10); ctx.closePath(); });
-}
 const arrow = (up) => spr(`td|arrow|${up}`, 19, (g) => {   // rising: a double arrow outward. Falling: one arrow back in, with a drop left behind
   const c = up ? WATER.rise : WATER.fall, sh = up ? [[[-8, -10], [1, 0], [-8, 10]], [[2, -10], [11, 0], [2, 10]]] : [[[4, -10], [-6, 0], [4, 10]]];
   for (const p of sh) stroke(g, p, WATER.under, 9); for (const p of sh) stroke(g, p, c, 4.6);
@@ -651,19 +614,17 @@ const arrow = (up) => spr(`td|arrow|${up}`, 19, (g) => {   // rising: a double a
 });
 /** How strongly the edge and the glints on the water are drawn over the dark. */
 export const EDGE_LIFT = 0.65, GLINT = 0.14;
-/** `boss` = Old Inkmaw's figure while he is up: the lines leave him out. */
-export function drawTideTell(ctx, tide, s, env, boss = null) {
+export function drawTideTell(ctx, tide, s, env) {
   const l = levelOf(s), dir = Math.sign(s.dir || 0), to = nextLevel(s), k = to === l ? 0 : clamp01(s.k || 0), m = env.motion, at = plain(ctx), may = { left: env.motion ? 1 : Infinity };   // motion off: every sheet at once, or a later frame would differ from the first
-  const box = boss && hidesEdge(boss, env) ? inkmawBox(tide, boss, dirOf(boss), (boss.r || 46) / 46) : null;
   /** One sheet: the baked one if it is there, else its layer scaled as before. */
   const sheetAt = (n, kind, layer, alpha) => {
     const q = at && baked(tide, n, kind, at.s, may);
-    if (q) return box ? copyRound(ctx, at, q, alpha, box, boss, env) : copy(ctx, at, q, alpha);
+    if (q) return copy(ctx, at, q, alpha);
     ctx.globalAlpha = alpha; ctx.drawImage(layersOf(tide, n)[layer], 0, 0, tide.w, tide.h);
   };
   if (l) {
     const dark = to === l && at && baked(tide, l, 'dark', at.s, may);
-    if (dark) { if (box) copyRound(ctx, at, dark, 1, box, boss, env); else copy(ctx, at, dark, 1); }
+    if (dark) copy(ctx, at, dark, 1);
     else {
       sheetAt(l, 'edge', 'edge', EDGE_LIFT * (1 - k * 0.8));
       sheetAt(l, 'a', 'a', GLINT * (1 - (dir < 0 ? k : 0)));   // a faint glint: wet floor differs from dry floor away from the lamps

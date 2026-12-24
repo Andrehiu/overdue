@@ -33,3 +33,9 @@ test('the room title is hidden under the Harbourmaster\'s cap, faint under the o
   const box = { x: 515, y: 0, w: 230, h: 87 }, see = (o) => titleAlpha({ x: 630, y: 60, r: 50, bossKind: 'harbourmaster', ...o }, box);
   assert.equal(see(), 0); assert.equal(see({ bossKind: 'grandfather' }), UNDER_TITLE); assert.equal(see({ x: 200 }), 1); assert.equal(see({ y: 480 }), 1); assert.equal(see({ dead: true }), 1); assert.equal(titleAlpha(null, box), 1);
 });
+
+test('the title and meter fade under Old Inkmaw\'s raised head, and come back when he dives', () => {
+  const box = { x: 515, y: 0, w: 230, h: 87 }, see = (o) => titleAlpha({ x: 630, y: 240, r: 46, bossKind: 'inkmaw', ...o }, box);
+  assert.equal(see(), UNDER_TITLE); assert.equal(see({ under: true }), 1); assert.equal(see({ y: 300 }), 1); assert.equal(see({ x: 200 }), 1);
+  assert.equal(see({ x: 440 }), UNDER_TITLE, 'his head reaches further to the side than his radius');
+});

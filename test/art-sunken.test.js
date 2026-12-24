@@ -8,7 +8,7 @@ const finite = (n, what) => { for (const v of n) assert.ok(Number.isFinite(v), `
 function stubCtx() {
   const alphas = [], c = { drawn: 0, strokes: 0, depth: 0, globalAlpha: 1, save() { c.depth++; alphas.push(c.globalAlpha); }, restore() { c.depth--; assert.ok(c.depth >= 0, 'restore without save'); c.globalAlpha = alphas.pop(); },
     drawImage(img, ...n) { assert.ok(img && img.getContext, 'drawImage needs a canvas'); finite(n, 'drawImage'); assert.ok(c.globalAlpha >= 0 && c.globalAlpha <= 1.0001, `alpha ${c.globalAlpha}`); c.drawn++; }, stroke() { c.strokes++; } };
-  for (const m of ['translate', 'rotate', 'scale', 'transform', 'moveTo', 'lineTo', 'quadraticCurveTo', 'bezierCurveTo', 'arc', 'ellipse', 'rect', 'fillRect', 'strokeRect', 'clearRect', 'setTransform']) c[m] = (...n) => { finite(n.filter((v) => typeof v !== 'boolean'), m); if (m === 'arc') assert.ok(n[2] >= 0, 'arc radius'); if (m === 'ellipse') assert.ok(n[2] >= 0 && n[3] >= 0, 'ellipse radius'); };
+  for (const m of ['translate', 'rotate', 'scale', 'transform', 'moveTo', 'lineTo', 'quadraticCurveTo', 'bezierCurveTo', 'arc', 'ellipse', 'rect', 'fillRect', 'strokeRect', 'clearRect']) c[m] = (...n) => { finite(n.filter((v) => typeof v !== 'boolean'), m); if (m === 'arc') assert.ok(n[2] >= 0, 'arc radius'); if (m === 'ellipse') assert.ok(n[2] >= 0 && n[3] >= 0, 'ellipse radius'); };
   for (const m of ['beginPath', 'closePath', 'fill', 'clip', 'roundRect', 'fillText', 'setLineDash']) c[m] = () => {};
   return c;
 }
@@ -112,11 +112,4 @@ test('bodies, pages and coins stand out from the dry floor by the game\'s margin
 test('far from any light the eyes, his head, the warnings and the water edge still read', () => {
   const dim = (c) => mix(c, [6, 4, 18], roomDark('sunken')), floor = L(dim(under[3]));   // as dark as renderLights() makes it
   for (const [n, c, min] of [['eyes', px(S.SIGN.eye), 0.1], ['head', mix(dim(px(S.COL.inkmaw.body)), px(S.COL.inkmaw.body), S.DIM_LIFT), 0.02], ['danger', px(S.SIGN.danger), 0.1], ['shape under water', mix(dim(px(S.COL.inkmaw.body)), px(S.COL.inkmaw.wake), S.UNDER_LIFT), 0.02], ['edge', mix(dim(px(S.WATER.line)), px(S.WATER.line), S.EDGE_LIFT), 0.1]]) { const d = L(c) - floor; console.log(`dim ${n}: +${d.toFixed(3)}`); assert.ok(d >= min, `${n}: ${d.toFixed(3)}`); }
-});
-test('the water\'s edge line leaves Old Inkmaw out in every pose above water', () => {
-  const o = room(), paint = (fig, level, dir) => { const c = stubCtx(); c.canvas = { width: 900 }; c.getTransform = () => ({ a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }); c.setTransform = () => {}; S.drawTideTell(c, o, { level, dir, k: 0.5 }, { time: 1, motion: false }, fig); clean(c, fig?.state); return c.drawn; };
-  for (const [level, dir] of [[2, 0], [2, 1], [3, -1]]) for (const state of S.INKMAW_STATES) for (const facing of [0, 2.4]) {
-    const fig = { x: 300, y: 300, r: 46, state, facing, phase: 2, t: 0.6, k: 0.95, base: state === 'lunge' ? { x: 200, y: 180 } : undefined }, more = paint(fig, level, dir) - paint(null, level, dir);
-    assert.equal(more > 0, !['under', 'defeated', 'stuck', 'dive'].includes(state), `${state} at ${level}/${dir}: ${more} more copies`);
-  }
 });

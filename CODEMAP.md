@@ -67,7 +67,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/catalogue.js` | 140 | Built-in book catalogue: the titles you throw and the authors bosses are named after. |
 | `src/centrepiece.js` | 25 | Which centrepiece lies in the middle of a story room (src/art/centrepieces.js draws it). Pure (no DOM), unit-tested. |
 | `src/chapters.js` | 18 | What a book's chapters (wings) are made of, by book id. Pure data (no imports), read through chapterFor(wing) in story.js. |
-| `src/clarity.js` | 36 | Who comes first in a full room: how strong the rim round the librarian is, how much your own books fade over a boss's face, and |
+| `src/clarity.js` | 38 | Who comes first in a full room: how strong the rim round the librarian is, how much your own books fade over a boss's face, and |
 | `src/clockwork-enemies.js` | 480 | The Clockwork Archive's monsters (book 6): Tick, Card Shark, Qwerty Crab, Cuckoo and the boss, The Grandfather. |
 | `src/codex-books.js` | 48 | The Codex by book: Field Notes grouped by the book each creature lives in, the torn pages and the librarians. |
 | `src/codex-creatures.js` | 45 | The creatures of the Codex's Field Notes, and when one counts as met. Pure (no DOM), unit-tested in test/codex-creatures.test.js. |
@@ -195,7 +195,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/art/specials-night.js` | 46 | "Closing time" (The Night Shift): four returned books on the floor, each with its own colour, and the gap in that colour waiting in the shelf. |
 | `src/art/specials-sunken.js` | 47 | "Bail out" (The Sunken Stacks): three big bronze valve wheels on leaking pipes, and the water climbing up the room. |
 | `src/art/specials-western.js` | 94 | "The train robbery" (The Western): a steam train that takes the whole room a minute to pass. Engine, tender, two freight cars and the mail car. |
-| `src/art/sunken.js` | 806 | The Sunken Stacks (book 2) art: Old Inkmaw, the tide and its gauge, and the coin, eel and boat in the toon look. |
+| `src/art/sunken.js` | 767 | The Sunken Stacks (book 2) art: Old Inkmaw, the tide and its gauge, and the coin, eel and boat in the toon look. |
 | `src/art/unwritten.js` | 858 | The Unwritten (book 7, the last) art: The Ghostwriter, Typos, Red Pen, Blot, First Draft, the floor that draws itself, theme, cover, spine, chapters. |
 | `src/art/western.js` | 897 | The Western (book 4) art: The Fastest Pen, the Gunslinger, Tumblepage, Rattlespine, Dust Jacket, Paper Vulture, the bell, the duel, theme, cover, spine, chapters. |
 | `src/specials/clockwork.js` | 69 | The Clockwork Archive's special room, "Stop the clock": three turning gears carry you; ride each to its brake before the hour strikes. Pure. |
@@ -229,7 +229,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/art-looks.test.js` | 109 | Build looks (src/art/looks.js): which build leads, and every draw function at every level on a stub canvas (no DOM). |
 | `test/art-monster-dress.test.js` | 48 | The common monsters' clothes (src/art/monster-dress.js, wearDress in enemy-art.js): who wears what, the colours, the cost and the memory. Drawn on a stub canvas. |
 | `test/art-specials.test.js` | 38 | The special rooms' pictures (src/art/specials-*.js): each room is played through by its own bot and drawn all the way. |
-| `test/art-sunken.test.js` | 123 | The Sunken Stacks art (src/art/sunken.js): every draw function runs for every state on a stub canvas, colours keep to their side, and the per-frame cost stays small. |
+| `test/art-sunken.test.js` | 116 | The Sunken Stacks art (src/art/sunken.js): every draw function runs for every state on a stub canvas, colours keep to their side, and the per-frame cost stays small. |
 | `test/art-unwritten.test.js` | 162 | The Unwritten art (src/art/unwritten.js): every draw function runs for every state on a stub canvas, the floor repaints only what changed, colours keep to their side, and the per-frame cost stays small. |
 | `test/art-western.test.js` | 161 | The Western art (src/art/western.js): every draw function runs for every state on a stub canvas, colours keep to the enemy hues, and the per-frame cost stays small. |
 | `test/author-props.test.js` | 43 | The chapter authors' props (src/art/author-props.js): one each, no extra drawing, no colour that belongs to the player. Their pixels are measured in QA (bossclear). |
@@ -253,7 +253,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/burst.test.js` | 28 | Every attack can be dodged: an elite's burst always leaves a gap a player fits through close to the elite. |
 | `test/centrepiece.test.js` | 57 | The middle of the room: which piece lies where, and that every piece stays flat, dull and inside the spawn zone. |
 | `test/chapters.test.js` | 30 | Chapter data (src/chapters.js): rooms, elite and boss room, curve, budget, unlock shift and theme come from the wing's book. |
-| `test/clarity.test.js` | 36 | In a full room you find yourself first, a boss keeps his face, and the title makes way for him (src/clarity.js, src/art/rim.js). |
+| `test/clarity.test.js` | 42 | In a full room you find yourself first, a boss keeps his face, and the title makes way for him (src/clarity.js, src/art/rim.js). |
 | `test/clockwork-enemies.test.js` | 264 | The Clockwork Archive's monsters and boss: every state change, fairness. Simulated players: clockwork-sim-*.test.js. |
 | `test/clockwork-rooms.test.js` | 143 | Book 6 in its own rooms (landscape phone grid): the chapters as data, the gears in every room, and The Grandfather's room, where |
 | `test/clockwork-sim-fights.test.js` | 23 | Simulated players against each Clockwork monster. npm test runs a short sample; CLOCK_SIM=100 runs the full table. |
@@ -494,7 +494,7 @@ CURVE:9 · CURVE_ACT2:11 · CHAPTERS:13
 
 ## src/clarity.js
 
-RIM:4 · clamp01:5 · crowdAt:8 · rimAlpha:14 · away:17 · overBoss:21 · TALL:28 · titleAlpha:30 · bossUnder:32
+RIM:4 · clamp01:5 · crowdAt:8 · rimAlpha:14 · away:17 · overBoss:21 · TALL:28 · titleAlpha:30 · WIDE:31 · bossUnder:33
 
 ## src/clockwork-enemies.js
 
@@ -1047,8 +1047,8 @@ wheel:5 · crate:6 · frame:7 · engine:9 · wagon:22 · track:38 · smoke:39 ·
 ## src/art/sunken.js
 
 - **Old Inkmaw: a giant old eel of ink and drowned books** (102–445): plate:107 · body:117 · bez:130 · NECK:133 · atWater:135 · neck:136 · coil:137 · fan:139 · tailUp:145 · tailFlat:151 · EYES:154 · FACE:156 · nib:157 · rag:160 · eyeBall:163 · eyes:170 · brows:171 · HEADBOX:172 · head:173 · glow:202 · collar:205 · splash:211 · steam:215 · star:219 · blot:221 · blotRim:227 · IP:231 · pose:242 · coilsOf:256 · tailOf:260 · headFrame:261 · pupils:262 · lungeLag:268 · cut:270 · trail:272 · taper:279 · lurkBook:283 · drawUnder:284 · underTell:292 · reach:303 · stuckBody:314 · stuckLift:316 · wreck:317 · drawDown:322 · drawInkmaw:330 · spare:379 · fanPath:381 · fillShape:384 · chev:388 · bang:389 · roarArcs:390 · drawInkmawTell:391 · overDark:397 · drop:432 · drawInkPool:433 · drawInkPoolTell:439 · drawInkGlob:440
-- **The tide: three depths of water with a clear edge, foam at the shelves, rising and falling signs, and a gauge** (446–706): outlines:451 · trace:482 · makeTide:484 · loopsOf:485 · sheet:488 · wetAt:489 · rnd:491 · dryShelves:493 · drawEdge:494 · layersOf:496 · marksOf:533 · levelOf:544 · nextLevel:545 · bakeList:552 · boxOf:559 · plain:565 · baked:569 · copy:581 · copyRound:587 · freeBaked:601 · drawTide:604 · hidesEdge:626 · inkmawBox:628 · rubOut:632 · arrow:647 · drawTideTell:655 · wade:679 · drawWade:685 · tube:691 · tubeGlass:695 · waveUp:696 · drawTideGauge:697
-- **Coin, eel, boat: today's three, in the toon look, at today's size** (707–806): crown:710 · dressed:712 · stand:716 · bigK:717 · dotEye:719 · coinSpr:721 · coinTurn:728 · drawCoin:729 · drawCoinTell:734 · eelSpr:741 · eelFin:754 · eelLurk:755 · EEL_PH:756 · eelPart:757 · ringsE:758 · turnTo:760 · drawEel:761 · drawEelTell:773 · boatSpr:784 · boatFull:795 · boatPose:796 · drawBoat:797 · drawBoatTell:801
+- **The tide: three depths of water with a clear edge, foam at the shelves, rising and falling signs, and a gauge** (446–667): outlines:451 · trace:482 · makeTide:484 · loopsOf:485 · sheet:488 · wetAt:489 · rnd:491 · dryShelves:493 · drawEdge:494 · layersOf:496 · marksOf:533 · levelOf:544 · nextLevel:545 · bakeList:552 · boxOf:559 · plain:565 · baked:569 · copy:581 · freeBaked:586 · drawTide:589 · arrow:610 · drawTideTell:617 · wade:640 · drawWade:646 · tube:652 · tubeGlass:656 · waveUp:657 · drawTideGauge:658
+- **Coin, eel, boat: today's three, in the toon look, at today's size** (668–767): crown:671 · dressed:673 · stand:677 · bigK:678 · dotEye:680 · coinSpr:682 · coinTurn:689 · drawCoin:690 · drawCoinTell:695 · eelSpr:702 · eelFin:715 · eelLurk:716 · EEL_PH:717 · eelPart:718 · ringsE:719 · turnTo:721 · drawEel:722 · drawEelTell:734 · boatSpr:745 · boatFull:756 · boatPose:757 · drawBoat:758 · drawBoatTell:762
 
 ## src/art/unwritten.js
 
@@ -1300,7 +1300,6 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 - 98: enemies keep to the enemy hues, and the water and gauge never use them
 - 103: bodies, pages and coins stand out from the dry floor by the game\
 - 112: far from any light the eyes, his head, the warnings and the water edge still read
-- 116: the water\
 
 ## test/art-unwritten.test.js
 
@@ -1536,6 +1535,7 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 - 19: the title makes way only while a boss is under it
 - 25: the rim: every librarian, one picture a frame, nothing new after the first
 - 32: the room title is hidden under the Harbourmaster\
+- 37: the title and meter fade under Old Inkmaw\
 
 ## test/clockwork-enemies.test.js
 
