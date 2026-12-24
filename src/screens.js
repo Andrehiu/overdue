@@ -13,7 +13,7 @@ import { isBookOpen } from './book-progress.js';
 import { unlockedMenus, MENUS, newUnlocks, UNLOCK_FLAG, unlockToast, whatsNewAction, hasPlayed, whatsNewFlag, badgeFlag } from './newplayer.js';
 import { BUILD } from './version.js';
 import { NEW_IN_1_15, NEW_IN_1_27, pips, byId, normalizeTips } from './upgrades.js';
-import { bagUnlocked, RENOVATIONS, level, nextCost, renoText, canBuy, buy, strapCost, slots, buyStrap, buyKit, normalizeProgress, resetProgress, bankStep, runBonuses, unlockEverything, PROGRESS_KEY } from './meta.js';
+import { bagUnlocked, RENOVATIONS, level, nextCost, renoText, canBuy, buy, strapCost, slots, buyStrap, buyKit, toggleBag, normalizeProgress, resetProgress, bankStep, runBonuses, unlockEverything, PROGRESS_KEY } from './meta.js';
 import { KITS, kitById } from './kits.js';
 import { fileLocal, autoName } from './backend.js';
 import { roomsIn, WINGS } from './story.js';
@@ -25,6 +25,7 @@ import { icon } from './art/menu-icons.js';
 import { layEnd } from './end-screen.js';
 import { initBookshelf, prepareStory, syncShelf, maybeNotice, hideNotice, showLostCard } from './bookshelf.js';
 import { buildRecord, normalizeRuns, RUN_KEY, pushRun, encodeStats } from './runlog.js';
+import { pauseClue } from './torn-pages.js';
 import { BACKUP_KEYS, encodeBackup, decodeBackup, describeBackup } from './backup.js';
 import { buttonSpots } from './render.js';
 
@@ -79,6 +80,9 @@ function renderPauseWhere() {
   const el = $('#pauseWhere');
   el.hidden = !isStory();
   if (isStory()) el.textContent = `${placeName(game.wingN)} · Room ${game.wave}/${roomsIn(game.wingN)}`;
+  const clue = $('#pauseClue');
+  clue.textContent = isStory() && !game.pageFound ? pauseClue({ wing: game.wingN, room: game.wave, boss: game.diff?.kind === 'boss', owned: progress.books.pages }) : '';
+  clue.hidden = !clue.textContent;
 }
 
 /** A returning player gets a one-tap Continue beside the books; a brand-new one a single Story button. */
@@ -222,7 +226,7 @@ function renderBag() {
     const owned = !!progress.kits[k.id];
     list.appendChild(kitRow({ id: k.id, icon: k.icon, name: k.name, gain: k.gain, price: k.price, story: !!k.story, owned,
       label: owned ? '✓ Owned' : `🪙 ${k.cost.toLocaleString()}`, disabled: owned || progress.fines < k.cost, affordable: !owned && progress.fines >= k.cost,
-      onBuy: () => { if (progress.kits[k.id] || progress.fines < k.cost) return; setProgress(buyKit(progress, k.id)); saveProgress(); sound.play('upgrade'); toast(`${k.icon} ${k.name} bought! Pack it in the row above.`); renderBag(); } }));
+      onBuy: () => { if (progress.kits[k.id] || progress.fines < k.cost) return; setProgress(toggleBag(buyKit(progress, k.id), k.id)); saveProgress(); sound.play('upgrade'); toast(`${k.icon} ${k.name} bought! ${progress.bag.includes(k.id) ? 'Packed.' : 'Your bag is full: swap it in above.'}`); renderBag(); } }));
   }
 }
 /** The packed row: one button per slot; tap a slot to cycle through the kits you own. */
@@ -407,17 +411,22 @@ async function toggleFullscreen() {
   } catch { toast('Fullscreen isn\u2019t available here'); }
 }
 
-/** An endless score files itself on this device the moment the shift ends, so closing the app can't lose it. Submit renames that row. */
+/** An endless score files itself on this device the moment the shift ends, so closing the app can't lose it. Submit renames that row.
+ *  The name row says so (a line of its own doesn't fit a phone); returns a line only when saving failed. */
 function autoFile(score) {
   filedAt = 0;
+  const label = $('#scoreForm label'), btn = $('#scoreForm button');
+  label.textContent = 'Your name:'; btn.textContent = 'Submit';
   if (!score) return '';
-  const at = Date.now();
-  const payload = { name: autoName(loadJSON('overdue.name.v1').name), score, wave: game.wave, kills: game.kills, kit: game.kit };
+  const at = Date.now(), remembered = loadJSON('overdue.name.v1').name, name = autoName(remembered);
   let rank = 0;
-  try { rank = fileLocal(payload, at); } catch (e) { return e.message; }
+  try { rank = fileLocal({ name, score, wave: game.wave, kills: game.kills, kit: game.kit }, at); } catch (e) { return e.message; }
   if (!rank) return '';
   filedAt = at;
-  return backend.kind === 'device' ? `Saved as ${payload.name}: #${rank} on this device.` : 'Saved on this device. Submit for the shared board.';
+  if (backend.kind !== 'device') label.textContent = 'Saved here. Name:';
+  else if (name === remembered) { label.textContent = `Saved #${rank} as`; btn.textContent = 'Rename'; }
+  else label.textContent = `Saved #${rank}. Your name:`;
+  return '';
 }
 let filedAt = 0;   // the `at` of this shift's row on this device
 
@@ -513,6 +522,11 @@ export function showGameOver() {
 /** Wire up the screens' buttons and listeners. main.js calls this once at boot, at the point where these listeners used to be registered (the order of listeners on `document` matters). */
 export function initScreens() {
   iconize(document.getElementById('stage'));
+  // the Codex is long: each button brings its card up under the heading
+  for (const b of document.querySelectorAll('.codex-jump button')) b.addEventListener('click', () => {
+    const scr = $('#codex'), card = $('#' + b.dataset.jump).parentElement;
+    sound.play('click'); scr.scrollTop = card.offsetTop - scr.querySelector('h2').offsetHeight - 6;
+  });
   $('#btnBagOk').addEventListener('click', () => { $('#bagUnlock').hidden = true; sound.play('click'); });
   initBookshelf({ start: (wing) => hooks.startRun('story', wing), leave: () => showScreen('title'), shelf: () => openStory() });
   $('#btnShowTips').addEventListener('click', () => { setTips(normalizeTips(null)); saveTips(); toast('Tips will show again'); });

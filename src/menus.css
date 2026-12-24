@@ -261,9 +261,9 @@ body:has(#upgrade:not([hidden]), #doors:not([hidden])) #toast { top: auto; botto
 
 /* =============================================================== pause */
 #pause { display: grid; grid-template-columns: calc(300px * var(--ui-scale)) minmax(0, calc(600px * var(--ui-scale))); justify-content: center; align-content: center; column-gap: calc(var(--g) * 2.4); }
-#pause > * { margin: 0; } #pause h2 { grid-area: 1 / 1; align-self: end; } #pauseWhere { grid-area: 2 / 1; line-height: 1.2; }
-#pause .menu { grid-area: 3 / 1; min-width: 0; align-self: start; } #pause .menu button { min-height: 50px; }
-#pauseBuild { grid-area: 1 / 2 / span 2; align-self: end; } #pauseCombos { grid-area: 3 / 2; align-self: start; }
+#pause > * { margin: 0; } #pause h2 { grid-area: 1 / 1; align-self: end; } #pauseWhere { grid-area: 2 / 1; line-height: 1.2; } #pauseClue { grid-area: 3 / 1; line-height: 1.2; font-weight: 800; }
+#pause .menu { grid-area: 4 / 1; min-width: 0; align-self: start; } #pause .menu button { min-height: 50px; }
+#pauseBuild { grid-area: 1 / 2 / span 3; align-self: end; } #pauseCombos { grid-area: 4 / 2; align-self: start; }
 #pause:not(:has(#pauseBuild:not([hidden]))) { grid-template-columns: calc(340px * var(--ui-scale)); }
 #pauseBuild, #pauseCombos { padding: calc(var(--g) * .8) var(--g) calc(var(--g) * .8 + 3px); } #pauseBuild .build-label { width: 100%; }
 .reach { display: grid; gap: 4px; font-size: var(--t3); text-align: left; } .reach-label { text-align: center; }
@@ -325,6 +325,7 @@ body:has(#upgrade:not([hidden]), #doors:not([hidden])) #toast { top: auto; botto
 
 /* =============================================================== Codex and How to play */
 #codex .codex-cols { flex-wrap: wrap; width: 100%; } #codex .codex-cols > div { flex: 1 1 calc(300px * var(--ui-scale)); padding: var(--g) var(--g) calc(var(--g) + 3px); } #codexProgress { font-weight: 800; }
+.codex-jump { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; flex: none; } .codex-jump button { min-height: 40px; padding: 4px 12px; }
 .codex-list { list-style: none; padding: 0; display: grid; gap: 3px; margin-top: 5px !important; }
 .codex-list li { display: flex; gap: 8px; align-items: center; min-height: 40px; border-top: 1.5px solid var(--rule); padding: 3px 0; line-height: 1.15; } .codex-list li > div { min-width: 0; }
 .codex-list li.group { min-height: 0; padding: 6px 0 2px; font-weight: 900; color: var(--teal-ink); border-top: 0; }
@@ -400,3 +401,11 @@ body:not(.in-game) #bossLine { display: none; }   /* never over the Paused butto
 /* with a tip on a short screen there is no room to push the cards down: the tags come inside the card instead */
 @media (max-height: 360px) { #upgrade:has(.perk-tip:not([hidden])) { gap: 2px; } #upgrade:has(.perk-tip:not([hidden])) #cards { margin-top: 0; } #upgrade:has(.perk-tip:not([hidden])) .card .stamp, #upgrade:has(.perk-tip:not([hidden])) .card.new::before { top: -2px; } }
 @media (max-height: 360px) { #upgrade:has(.perk-tip:not([hidden])) .screen .card, #upgrade:has(.perk-tip:not([hidden])) .card { padding-bottom: 3px; } }
+
+/* v2.0.1: the box with a code to copy takes the help lines' place; a short screen has no room for both */
+.progress-tools:has(#statsOut:not([hidden])) > p { display: none; }
+/* v2.0.1: the endless end screen on a very short phone (844x340) fits without scrolling */
+@media (max-height: 360px) {
+  #gameover.endless .cols { padding-top: 3px; padding-bottom: 6px; } #gameover.endless .cols > div:first-child { row-gap: 3px; } #gameover.endless #goStats { gap: 3px; }
+  #gameover.endless .s-num { padding: 0 2px; } #gameover.endless .s-num dd { line-height: 1.1; } #gameover.endless .s-fines { padding-top: 1px; padding-bottom: 4px; } #gameover.endless #scoreForm :is(button, input) { min-height: 34px; }
+}

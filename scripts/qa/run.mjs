@@ -885,7 +885,9 @@ async function menusFlow(name, opts) {
       record(area, 'v1.18.0: buying a kit spends fines and saves both in one write', bought.owned === true && bought.fines === 940 && bought.saved.kits.lantern === true && bought.saved.fines === 940, JSON.stringify([bought.fines, bought.saved.fines]));
       const sRow = await page.evaluate(() => { const r = document.getElementById('bagRow'); return { shown: !r.hidden && r.offsetParent !== null, slots: r.querySelectorAll('.bag-slot').length, info: document.getElementById('bagInfo').textContent }; });
       record(area, 'v1.18.0: Book Bag screen shows the packed row with 2 slots (1 strap)', sRow.shown && sRow.slots === 2, JSON.stringify(sRow).slice(0, 90));
-      await page.click('#bagSlots .bag-slot:nth-child(2)'); await page.waitForTimeout(150);
+      record(area, 'v2.0.1: a kit you just bought packs itself into the free slot', bought.saved.bag.join() === 'cart,lantern', bought.saved.bag.join());
+      await page.click('#bagSlots .bag-slot:nth-child(2)'); await page.waitForTimeout(150);   // the only other kit is in slot 1, so slot 2 cycles to empty
+      await page.click('#bagSlots .bag-slot:nth-child(2)'); await page.waitForTimeout(150); // fixed-wait ok: the tap re-renders the row
       const packed = await page.evaluate(() => __overdue.progress.bag);
       record(area, 'v1.18.0: tapping an empty slot packs the next kit you own (and saves)', packed.length === 2 && packed[0] === 'cart', packed.join(','));
       await page.click('#bag [data-act=bagback]'); await page.waitForTimeout(200);
@@ -1230,7 +1232,10 @@ async function portraitRotatedFlow(label, device, port) {
       await tap('#title [data-act=shop]'); await page.waitForTimeout(350);
       await tap('#shop [data-act=bag]'); await page.waitForTimeout(350);
       record(area, 'v1.18.0 portrait: Book Bag packed row inside the stage', await inStage('#bagRow, #bagRow button'));
-      await tap('#bagSlots .bag-slot:nth-child(2)'); await page.waitForTimeout(200);
+      // the new kit packed itself into slot 2: two taps cycle it on to the other kit, then to empty, and a third packs again
+      await tap('#bagSlots .bag-slot:nth-child(2)'); await page.waitForTimeout(200); // fixed-wait ok: the tap re-renders the row
+      await tap('#bagSlots .bag-slot:nth-child(2)'); await page.waitForTimeout(200); // fixed-wait ok: the tap re-renders the row
+      await tap('#bagSlots .bag-slot:nth-child(2)'); await page.waitForTimeout(200); // fixed-wait ok: the tap re-renders the row
       record(area, 'v1.18.0 portrait: a touch tap on an empty slot packs a kit', await page.evaluate(() => __overdue.progress.bag.length === 2));
       await tap('#bag [data-act=bagback]'); await page.waitForTimeout(250); await tap('#shop [data-act=shopback]'); await page.waitForTimeout(250);
       await tap('#title [data-act=story]'); await page.waitForSelector(HIT('b0'));
