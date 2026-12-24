@@ -108,7 +108,7 @@ export function addAuthor(rules, extra = {}) {
     intro: extra.intro || ((e) => ['ROGUE AUTHOR', e.book ? `${e.name}, “${e.book}”` : e.name]),
     lead: extra.lead,
     init(e) { const look = AUTHOR_LOOK[rules.kind]; if (look) { e.bar = look.bar; e.glow = look.glow; }
-      e.au = rules.create(); e.cr0 = e.cr; e.rng = new Rng(hashString(`${rules.kind}:${game.seed}:${isStory() ? game.wingN : 0}`)); },
+      e.au = rules.create(); e.au.wing = isStory() ? game.wingN : 0; e.cr0 = e.cr; e.rng = new Rng(hashString(`${rules.kind}:${game.seed}:${isStory() ? game.wingN : 0}`)); },
     step: (e, dt, phase) => step(rules, extra, e, dt, phase),
     phase(e) { rules.stop?.(e.au); calm(e.au); sync(e); },   // the phase change: he does nothing
     heard: (e, kind, x, y) => rules.heard?.(e.au, kind, x, y),
