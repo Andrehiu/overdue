@@ -49,6 +49,25 @@ export const PROPS = {
     cord(g, [[-53, -37], [-26, -52, 0, -50], [26, -52, 53, -37]], GOLD, 4, 3); tEll(g, 0, -69, 10, 10, RED, LV); fillEll(g, 0, -69, 4.4, 4.4, PAPER);
     for (const s of [-1, 1]) for (const d of [-4, 0, 4]) stroke(g, [[s * 55, -36], [s * 58 + d, -24]], GOLD, 2.6);
   }],
+  // ---- The Horror: between the horns, part of the upper jaw
+  19: ['a blown-out candle', (g) => {
+    cord(g, [[0, -86], [-14, -94, 2, -101], [14, -107, 2, -115]], '#e9c9d2', 4.4, 3); stroke(g, [[0, -80], [1, -88]], INK, 4);
+    tBox(g, -11, -80, 22, 40, 3, '#ffe6cf', LV); shape(g, [[-13, -80], [0, -86, 13, -80], [14, -62, 9, -61], [6, -62, 5, -70], [2, -56, -3, -57], [-6, -62, -7, -68], [-14, -64, -13, -80]], PAPER, [0, -74, 13, 10], 3.4); tEll(g, 0, -42, 23, 6.4, BRASS, LV);
+  }],
+  20: ['a frilly nanny’s cap', (g) => {
+    shape(g, [[-25, -58], [-38, -98, 0, -98], [38, -98, 25, -58]], PAPER, [0, -78, 28, 19]); for (const x of [-12, 0, 12]) stroke(g, [[x * 0.7, -90], [x * 1.2, -72]], '#e0b8b8', 2.4);
+    for (let i = 0; i < 9; i++) tEll(g, -36 + i * 9, -55 + Math.abs(i - 4) * 1.6, 8, 8, i % 2 ? '#ffd9d9' : PAPER, LV, 0, 3.6); cord(g, [[-27, -65], [0, -60, 27, -65]], ROSE, 6, 3);
+    for (const s of [-1, 1]) shape(g, [[0, -65], [s * 10, -80, s * 20, -73], [s * 21, -58, s * 16, -53], [s * 6, -60, 0, -65]], RED, [s * 11, -66, 9, 8], 3.4); tEll(g, 0, -65, 5, 5, RED, LV, 0, 3);
+  }],
+  21: ['a door left ajar', (g) => {
+    tBox(g, -21, -103, 42, 62, 2, '#a8512f', LV); g.fillStyle = INK; g.fillRect(-15, -97, 30, 55); g.fillStyle = '#ff5a4e'; g.fillRect(4, -96, 10, 54); g.fillStyle = '#ffc27a'; g.fillRect(9, -96, 5, 54);
+    tPoly(g, [[-15, -97], [6, -91], [6, -37], [-15, -43]], WOOD, LV, 3.6); for (const y of [-84, -62]) { g.strokeStyle = dark(WOOD, 0.45); g.lineWidth = 2.4; g.strokeRect(-10, y, 11, 15); } fillEll(g, 2, -65, 3.4, 3.4, INK); fillEll(g, 2, -65, 2.2, 2.2, GOLD);
+  }],
+  22: ['a knife and fork', (g) => {
+    at(g, -15, -40, -0.3, (q) => { cord(q, [[0, 4], [0, -32]], '#ffe3d2', 5); shape(q, [[-11, -58], [-7, -58], [-6, -42], [-2.4, -42], [-2.4, -60], [2.4, -60], [2.4, -42], [6, -42], [7, -58], [11, -58], [11, -36, 0, -30], [-11, -36, -11, -58]], '#ffe3d2', [0, -45, 11, 14], 3.8); });
+    at(g, 15, -40, 0.3, (q) => { cord(q, [[0, 4], [0, -22]], RED, 7); shape(q, [[-6, -22], [-7, -48, 4, -62], [9, -40, 7, -22]], '#ffe3d2', [0, -42, 8, 20], 3.8); });
+    tEll(g, 0, -43, 19, 6, RED, LV); for (const x of [-9, 0, 9]) stroke(g, [[x - 2, -45], [x + 2, -41]], PAPER, 3);
+  }],
 };
 /** Whose props hang on which body: the prop number is the chapter's wing. */
 const BODY = { 'author-night': [1, 7], 'author-sunken': [11, 17], 'author-horror': [19, 22], 'author-western': [24, 27], 'author-green': [29, 32], 'author-clock': [34, 37], 'author-draft': [39, 42] };
