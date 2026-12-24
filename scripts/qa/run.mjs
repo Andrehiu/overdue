@@ -607,11 +607,12 @@ async function screensFlow(name, opts, full) {
       record(area, 'boss entrance: holds the game, at most 2 s', ent.came && ent.ms > 300 && ent.ms <= 2200 && ent.moved < 0.1, JSON.stringify(ent));
       const tap = await page.evaluate(() => new Promise((res) => {
         const O = __overdue; O.startWave(7); O.god(); const until = performance.now() + 30000; let t0 = 0;
-        const f = () => { const t = performance.now(); if (!t0 && O.entrance) t0 = t; if (t0 && O.entrance && t - t0 > 300) { dispatchEvent(new Event('pointerdown')); return res({ on: O.entrance, ms: Math.round(t - t0) }); } if (t > until) return res({ on: true, came: !!t0 }); requestAnimationFrame(f); }; f(); }));
-      record(area, 'boss entrance: a tap skips it', !tap.on, JSON.stringify(tap));
-      const read = await page.evaluate(() => new Promise((res) => {   // game time stands still while he arrives, so his line has its whole time after the tap
-        const O = __overdue, el = document.getElementById('bossLine'), from = O.game.time, was = !el.hidden, until = performance.now() + 30000;
-        const f = () => { O.player.hp = O.stats.maxHp; if (el.hidden || performance.now() > until) return res({ was, secs: +(O.game.time - from).toFixed(2) }); requestAnimationFrame(f); }; f(); }));
+        const f = () => { const t = performance.now(); if (!t0 && O.entrance) t0 = t; if (t0 && O.entrance && t - t0 > 300) { dispatchEvent(new Event('pointerdown')); return line({ on: O.entrance, ms: Math.round(t - t0) }); } if (t > until) return res({ on: true, came: !!t0, read: {} }); requestAnimationFrame(f); }; f();
+        // his line's clock is read from the very tap, in the page: a second call would miss what a slow machine plays in between
+        const line = (tap) => { const el = document.getElementById('bossLine'), from = O.game.time, was = !el.hidden, end = performance.now() + 30000;
+          const g = () => { O.player.hp = O.stats.maxHp; if (el.hidden || performance.now() > end) return res({ ...tap, read: { was, secs: +(O.game.time - from).toFixed(2) } }); requestAnimationFrame(g); }; g(); }; }));
+      record(area, 'boss entrance: a tap skips it', !tap.on, JSON.stringify({ on: tap.on, ms: tap.ms }));
+      const read = tap.read;   // game time stands still while he arrives, so his line has its whole time after the tap
       record(area, 'boss entrance: tapped away, his line still stays its full 2.6 s', read.was && read.secs > 2.4 && read.secs < 2.9, JSON.stringify(read));
     }
     await clearRoom(); await page.waitForFunction(() => __overdue.game.state === 'gameover', null, { timeout: 20000 }).catch(() => {}); await page.waitForTimeout(600);
@@ -1661,7 +1662,7 @@ async function act2Flow() {
   const grid = await page.evaluate(([w, r]) => { const O = __overdue; O.startRun('story', w); O.game.seed = 12345; O.startWave(r);
     const s = document.createElement('canvas'); s.width = 48; s.height = 27; const g = s.getContext('2d'); g.drawImage(O.bg, 0, 0, 48, 27);
     const d = g.getImageData(0, 0, 48, 27).data, out = []; for (let i = 0; i < 48 * 27; i++) out.push(d[i * 4], d[i * 4 + 1], d[i * 4 + 2]); return { out, size: O.grid() }; }, [3, 2]);
-  if (process.env.QA_WRITE_ACT1_BG) writeFileSync(join(ROOT, 'scripts/qa/act1-bg.json'), JSON.stringify({ ...ref, note: ref.note + ' Regenerated for v1.26.0 (floor props added, on purpose; earlier: v1.25.0 brass sconces, v1.24.0 flatter planks): QA_WRITE_ACT1_BG=1 npm run qa -- --only=act2', grid: grid.out }));
+  if (process.env.QA_WRITE_ACT1_BG) writeFileSync(join(ROOT, 'scripts/qa/act1-bg.json'), JSON.stringify({ ...ref, grid: grid.out }));
   let maxD = 0; ref.grid.forEach((v, i) => { maxD = Math.max(maxD, Math.abs(v - grid.out[i])); });
   record('act2', 'Act I background unchanged (wing 3 room 2, largest colour difference <= 6 of 255)', grid.size === ref.size && maxD <= 6, `size ${grid.size}, max diff ${maxD}`);
   record('act2', 'no script errors', errs.length === 0, errs.join('; ').slice(0, 200));
@@ -2248,7 +2249,11 @@ async function arrivalsFlow() {
         if (at !== null && g.time - at > 0.8) break;
       }
       const e = g.boss, reach = (e.cr ?? e.r) + p.r; let again = null;   // he hurts by touch: step away, then back
-      if (reach > 20 && !e.under) { p.x = e.x; p.y = e.y + 250; o.stepN(1); again = false; for (let i = 0; i < 120 && !again; i++) { p.x = e.x; p.y = e.y; p.inv = 0; p.hp = 5; o.stepN(1); again = p.hp < 5; } }
+      if (reach > 20 && !e.under) { 
+        // a critical book stops the game for a step, and a step that doesn't run doesn't count as standing clear: always the worst case, then a few real steps
+        g.freeze = 0.05; for (let i = 0; i < 12; i++) { p.x = e.x; p.y = e.y > o.H / 2 ? e.y - 250 : e.y + 250; p.inv = 1; o.stepN(1); }
+        again = false; for (let i = 0; i < 400 && !again; i++) { p.x = e.x; p.y = e.y; p.inv = 0; p.hp = 5; o.stepN(1); again = p.hp < 5 && /^boss(:charge)?$/.test(g.lastHit); }   // 400: longer than a dive
+      }
       return { ...r, lost, again };
     };
     const one = (mode, w) => { const s = go(mode, w, null); out.push(s ? { at: `${mode} ${w}`, ...go(mode, w, s) } : { at: `${mode} ${w}`, lost: 'no boss' }); };
@@ -2655,7 +2660,7 @@ async function perfMeterFlow() {   // v1.28.2: ?perf=1 overlay + stress slider f
   // No params: nothing extra exists and the canvas ratio is the old rule (min(2, devicePixelRatio))
   const ctx = await browser.newContext(devices['iPhone 13 landscape']);
   const page = await ctx.newPage();
-  await page.goto(URL0); await page.waitForFunction(() => window.__overdue);
+  await page.goto(`${base}?debug=1`); await page.waitForFunction(() => window.__overdue);
   const d = await page.evaluate(() => ({ box: !!document.getElementById('perfBox'), dpr: __overdue.ui().dpr, want: Math.min(2, window.devicePixelRatio || 1), n: __overdue.stress.n }));
   record('perfmeter', 'no params: no overlay element, canvas ratio = min(2, devicePixelRatio), stress off', !d.box && d.dpr === d.want && d.n === 0, JSON.stringify(d));
   await ctx.close();
@@ -3088,7 +3093,7 @@ async function basicsFlow() {
     const ctx = await steadyContext({ ...phone, permissions: ['clipboard-read', 'clipboard-write'] });
     const page = await ctx.newPage(); const errs = [];
     page.on('pageerror', (e) => errs.push(e.message));
-    await page.goto(URL0); await page.waitForTimeout(400);
+    await page.goto(`${base}?debug=1`); await page.waitForTimeout(400);
     await page.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 15000 }).catch(() => {});
     const reg = await page.evaluate(async () => { const r = await navigator.serviceWorker.getRegistration(); return { scope: r?.scope || '', cached: (await caches.keys()).join(',') }; });
     record(area, 'worker registers under /overdue/ and caches the game', reg.scope === base && /^overdue-/.test(reg.cached), JSON.stringify(reg));
