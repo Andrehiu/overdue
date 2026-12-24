@@ -3,7 +3,7 @@
 // `hooks` (state.js), which main.js fills at boot, so this file never imports main.js.
 import { forfeit } from './noise.js';
 import { $, contentRect, vh, tips, markTip, game, sound, progress, saveProgress, tipSeen, tester, stats, rl, saveTips, keys, DEBUG, settings, saveJSON, SETTINGS_KEY, freeQueue, makePlayer, backend, isStory, loadJSON, wingDef, touch, hooks, setProgress, setTips, setPlayer } from './state.js';
-import { player, viewScale, uiK } from './state.js';
+import { player, viewScale, uiK, isNoisy } from './state.js';
 import { drawHeart } from './heart-art.js';
 import { heartsView } from './courier.js';
 import { H } from './arena.js';
@@ -24,7 +24,7 @@ import { iconize, setText, setLabel } from './icons.js';
 import { icon } from './art/menu-icons.js';
 import { layEnd } from './end-screen.js';
 import { syncTitle } from './title-shelf-live.js';
-import { initBookshelf, prepareStory, syncShelf, maybeNotice, hideNotice, showLostCard } from './bookshelf.js';
+import { initBookshelf, prepareStory, syncShelf, maybeNotice, hideNotice, showLostCard, openBookId } from './bookshelf.js';
 import { buildRecord, normalizeRuns, RUN_KEY, pushRun, encodeStats } from './runlog.js';
 import { waitingRun, savePaid, endSavedRun, dropSavedRun } from './saved-run.js';
 import { tonight } from './librarians.js';
@@ -32,8 +32,9 @@ import { isOpen } from './book-progress.js';
 import { pauseClue } from './torn-pages.js';
 import { BACKUP_KEYS, encodeBackup, decodeBackup, describeBackup } from './backup.js';
 import { buttonSpots } from './render.js';
+import { showPages, closePages } from './page-screen.js';
 
-const SCREENS = ['title', 'howto', 'settings', 'leaderboard', 'upgrade', 'doors', 'pause', 'gameover', 'codex', 'story', 'shop', 'bag', 'backup'];
+const SCREENS = ['title', 'howto', 'settings', 'leaderboard', 'upgrade', 'doors', 'pause', 'gameover', 'codex', 'story', 'shop', 'bag', 'backup', 'bookpage'];
 let settingsReturn = 'title', shopReturn = 'title', currentScreen = 'title';
 export function showScreen(id) {
   if (id) hooks.releaseTouches();   // a menu opened: any finger still on the stick is no longer steering
@@ -85,6 +86,7 @@ function renderPauseWhere() {
   const el = $('#pauseWhere');
   el.hidden = !isStory();
   if (isStory()) el.textContent = `${placeName(game.wingN)} · Room ${game.wave}/${roomsIn(game.wingN)}`;
+  $('#btnPausePages').hidden = !isNoisy();   // a book's rule: story only, and not in the guided room
   const clue = $('#pauseClue');
   clue.textContent = isStory() && !game.pageFound ? pauseClue({ wing: game.wingN, room: game.wave, boss: game.diff?.kind === 'boss', owned: progress.books.pages }) : '';
   clue.hidden = !clue.textContent;
@@ -636,6 +638,8 @@ export function initScreens() {
     else if (act === 'bagback') { if (bagReturn === 'shop') renderShop(); showScreen(bagReturn); }
     else if (act === 'shopback') showScreen(shopReturn);
     else if (act === 'fullscreen') toggleFullscreen();
+    else if (act === 'pages') { if (currentScreen === 'pause') showPages(bookOf(game.wingN).id, 'pause'); else showPages(openBookId(), 'story'); }
+    else if (act === 'pagesgo') closePages();
     else if (act === 'howto') { renderBookRules(); showScreen('howto'); }
     else if (act === 'bookrules') showBookRules($('#bookRules').hidden);
     else if (act === 'codex') { hooks.renderCodex(); showScreen('codex'); }

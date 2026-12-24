@@ -31,7 +31,7 @@
 //   | drawTide(ctx, tide, s, env)        floor decal: after the background, before pickups, enemies and pages, so the water never covers them
 //   | drawWade(ctx, { x, y, r }, level, env)   straight after any figure standing on a wet cell: the water line round its feet (y = hitbox centre)
 //   | drawTideTell(ctx, tide, s, env)    AFTER renderLights(): the edge line, and arrows that point out (rising) or back in (falling)
-//   | drawTideGauge(ctx, x, y, s, env)   HUD, top left corner at x, y, 46 x 104: level, direction, and how hard noise pushes it up
+//   | drawWaterBar(ctx, x, y, w, s)     HUD, right under the noise bar: a drop left of x and three parts, w wide, 11 high
 //
 // COIN, EEL, BOAT   drawCoin / drawEel / drawBoat(ctx, e, env), same e as today's drawEnemy() (t, vs, size, stun, elite, flash, shootT; eel: ph, phT, fired, upLen; boat: dropT, dropFlash).
 //   They place themselves at e.x, e.y and wear the elite outline and crown; env.playing as today. The edition badge stays with the caller.
@@ -648,21 +648,19 @@ export function drawWade(ctx, o, level, env) {
   at(ctx, wade(l), o.x, o.y, (o.r || 16) / 16 * (env.motion ? 1 + 0.05 * Math.sin(env.time * 5 + o.x) : 1));
 }
 
-// ---- the gauge: a glass tube on a book, three marks, an arrow, and sound waves that push from below
-const tube = () => part('td|tube', [-4, -4, 50, 108], (g) => {
-  tBox(g, 2, 88, 42, 14, 3, '#3f7f74'); stroke(g, [[7, 95], [39, 95]], '#cfe6df', 1.6);
-  toon(g, (q) => q.roundRect(4, 3, 20, 86, 9), '#0a2a36', { cx: 14, cy: 46, rx: 1, ry: 1 }, undefined, 5); g.strokeStyle = '#bfeef0'; g.lineWidth = 2; g.beginPath(); g.roundRect(4, 3, 20, 86, 9); g.stroke();
-}, SS);
-const tubeGlass = () => part('td|glass', [-4, -4, 50, 108], (g) => { for (const [i, y] of [[1, 64], [2, 39], [3, 14]]) { stroke(g, [[17, y], [27, y]], INK, 5); stroke(g, [[17, y], [27, y]], '#f2ffff', 2.4); } stroke(g, [[8.5, 12], [8.5, 58]], 'rgba(255,255,255,0.6)', 2.4); }, SS);
-const waveUp = (on) => spr(`td|noise|${on}`, 13, (g) => { for (const [c, w] of [[INK, 6.6], [on ? '#e6ff9e' : '#4b6a72', 3]]) stroke(g, [[-7, 4], [0, -4], [7, 4]], c, w); });
-export function drawTideGauge(ctx, x, y, s, env) {
-  const l = levelOf(s), dir = Math.sign(s.dir || 0), k = clamp01(s.k || 0), v = Math.max(0, Math.min(3, l + dir * k)), n = clamp01(s.noise || 0), m = env.motion, top = 89 - 25 * v, bob = m ? Math.sin(env.time * 3) : 0;
-  ctx.save(); ctx.translate(x, y); lay(ctx, tube());
-  if (v > 0.02) { ctx.fillStyle = '#2f9db4'; ctx.beginPath(); ctx.roundRect(6, top, 16, 87 - top, [0, 0, 7, 7]); ctx.fill(); ctx.fillStyle = WATER.foam; ctx.fillRect(6, top - 1.2 + bob * 0.6, 16, 2.6); }
-  lay(ctx, tubeGlass());
-  if (dir) { ctx.save(); ctx.translate(36, 24 + (m ? bob * 2 * dir : 0)); ctx.rotate(dir > 0 ? -Math.PI / 2 : Math.PI / 2); const c = arrow(true); if (dir > 0) put(ctx, c, 0, 0, 0.8); else { const f = spr('td|down', 19, (g) => { for (const [q, w] of [[WATER.under, 9], [WATER.fall, 4.6]]) stroke(g, [[-5, -9], [5, 0], [-5, 9]], q, w); }); put(ctx, f, 0, 0, 0.8); } ctx.restore(); }
-  const lit = Math.ceil(n * 3 - 0.05); for (let i = 0; i < 3; i++) { const on = i < lit; put(ctx, waveUp(on), 36, 80 - i * 11 - (on && m ? ((env.time * 2.2) % 1) * 3 : 0), 0.8 + (on ? 0.15 * n : 0)); }   // noise: chevrons that push up, more of them the louder you are
-  ctx.restore();
+// ---- the water bar: a drop and three parts, one per mark of the water. The part that is filling (or emptying) moves with s.k.
+/** Drop left of x; three parts from x on, w wide together, 11 high. No motion of its own, so it never pulls the eye. */
+export function drawWaterBar(ctx, x, y, w, s) {
+  const v = Math.max(0, Math.min(3, levelOf(s) + Math.sign(s.dir || 0) * clamp01(s.k || 0))), gap = 3, one = (w - gap * 2) / 3, h = 11;
+  ctx.save(); ctx.translate(x - 11, y + h / 2); ctx.beginPath(); ctx.moveTo(0, -8); ctx.bezierCurveTo(4, -2.5, 5.6, 0, 5.6, 2.6); ctx.arc(0, 2.6, 5.6, 0, Math.PI); ctx.bezierCurveTo(-5.6, 0, -4, -2.5, 0, -8); ctx.closePath();
+  ctx.lineJoin = 'round'; ctx.strokeStyle = INK; ctx.lineWidth = 3.4; ctx.stroke(); ctx.fillStyle = '#4fc3dc'; ctx.fill(); ctx.restore();
+  for (let i = 0; i < 3; i++) {
+    const cx = x + i * (one + gap), k = Math.max(0, Math.min(1, v - i));
+    ctx.fillStyle = 'rgba(0,0,0,0.65)'; ctx.fillRect(cx - 1.5, y - 1.5, one + 3, h + 3);
+    ctx.fillStyle = '#0a2a36'; ctx.fillRect(cx, y, one, h);
+    if (k > 0) { ctx.fillStyle = '#2f9db4'; ctx.fillRect(cx, y, one * k, h); }
+    ctx.strokeStyle = '#bfeef0'; ctx.lineWidth = 1.5; ctx.strokeRect(cx + 0.75, y + 0.75, one - 1.5, h - 1.5);
+  }
 }
 
 // ======================================================================

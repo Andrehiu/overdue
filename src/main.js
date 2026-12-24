@@ -44,6 +44,8 @@ import { sim } from './sim.js';
 import { mech, setMechanic, addMechanic } from './mechanics.js';
 import './mechanic-harbour.js';
 import { bookById } from './books.js';
+import { pagesDue } from './book-pages.js';
+import { PAGES_ON, showPages, closePages, pagesOpen, pagesKey, tipLater } from './page-screen.js';
 import { specialAt, startSpecialRoom, specialState, prepareArena, dropSpot, clearSpot } from './special-rooms.js';
 import { GAME_FIELDS, saveRoom, saveHit, letGo, endSavedRun, dropSavedRun, statsOf, noiseOf, countersOf } from './saved-run.js';
 import { SPECIALS } from './specials/index.js';
@@ -191,6 +193,7 @@ function toLogical(e) {
 
 addEventListener('keydown', (e) => {
   if (e.target && e.target.tagName === 'INPUT' && e.target.type === 'text') return;
+  if (pagesKey(e)) return;
   const k = e.code;
   if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(k) && game.state === 'playing') e.preventDefault();
   if (!keys.has(k)) onKeyPress(k);
@@ -308,7 +311,7 @@ function pollGamepad() {
     pad.prev[i] = b(i);
   }
 }
-const PAD_BACK = '[data-act=back], [data-act=shopback], [data-act=bagback], [data-act=backupback], [data-act=resume], .art-hit[data-id=back]';
+const PAD_BACK = '[data-act=back], [data-act=shopback], [data-act=bagback], [data-act=backupback], [data-act=resume], .art-hit[data-id=back], #btnPageGo';
 const PAD_MAIN = '.menu .primary, .art-hit[data-id=start]';
 function onPadPress(i) {
   sound.init();
@@ -379,7 +382,7 @@ function startRun(mode = 'endless', wing = 1, opts = {}) {
   const bonus = runBonuses(progress);
   Object.assign(game, { wave: 0, score: 0, kills: 0, combo: 0, comboT: 0, bestCombo: 0, playTime: 0, owned: {}, renews: bonus.renews, banishes: bonus.banishes, banished: new Set(),
     freeze: 0, timeScale: 1, trauma: 0, flash: 0, boss: null, mode, wingN: mode === 'story' ? clamp(wing, 1, WINGS.length) : 1, diff: null,
-    guide: null, fines: 0, paid: 0, fineRate: bonus.fineMult, cards: bonus.cards, banked: null, wingCleared: false, pageFound: null, door: null, bonusPicks: 0, bonusFrom: [], event: null, prevEvent: null, eventLog: [], pickIsBonus: false, afterBonus: false, rarePick: false, rareId: null, cursedOffer: null, healPick: false, headLeft: 0, headTotal: 0, noise: newNoise(), shushReady: false });
+    guide: null, noPages: opts.noPages ?? !!opts.noGuide, fines: 0, paid: 0, fineRate: bonus.fineMult, cards: bonus.cards, banked: null, wingCleared: false, pageFound: null, door: null, bonusPicks: 0, bonusFrom: [], event: null, prevEvent: null, eventLog: [], pickIsBonus: false, afterBonus: false, rarePick: false, rareId: null, cursedOffer: null, healPick: false, headLeft: 0, headTotal: 0, noise: newNoise(), shushReady: false });
   setStats(applyKits(applyRenovations(lib.startRun(mode, baseStats()), progress), progress.bag, mode));
   game.flags = bagFlags(progress.bag, mode); game.kit = kitField(progress.bag, mode);
   syncLook();
@@ -399,7 +402,7 @@ function startRun(mode = 'endless', wing = 1, opts = {}) {
   // v1.13.0: the very first story run opens with a short guided room (skippable). Debug hooks pass noGuide.
   if (opts.guide || (!opts.noGuide && shouldGuide(playerSaves(), mode, game.wingN))) game.guide = { beat: -1, t: 0, gap: 0.8, used: false, done: false };
   if (game.headLeft > 0) showHeadStart(); else startWave(1);
-  if (touch.enabled && settings.autoaim === false && !game.guide) setTimeout(() => toast('Auto-aim off: drag a second finger to aim and throw'), 0);
+  if (touch.enabled && settings.autoaim === false && !game.guide) tipLater(0, () => toast('Auto-aim off: drag a second finger to aim and throw'));
 }
 
 /** Back into the saved run: the room it was in, from its start, held on the Paused screen until the player says so. */
@@ -410,7 +413,7 @@ function comeBack(r) {
   setStats(statsOf(r)); setRl(countersOf(r)); syncLook();
   Object.assign(player, { hp: r.hp, revives: r.revives, throws: r.throws });
   lib.resumeRun(game.who);
-  startWave(r.room);
+  startWave(r.room, true);
   pause();
 }
 
@@ -435,7 +438,8 @@ function clearWorld() {
   game.boss = null; game.bannerT = 0; bannerQueue.length = 0; clearBossLine();
 }
 
-function startWave(n) {
+/** back = a waiting shift comes back: the Paused screen opens over the room. */
+function startWave(n, back = false) {
   releaseTouches();
   game.wave = n; game.settled = null;
   if (isStory() && !tester.on && (n !== 1 || !game.guide)) saveRoom({ wing: game.wingN, room: n, seed: game.seed, rng: rng.state, game, stats, player, noise: game.noise, counters: rl });   // before the room draws anything
@@ -470,8 +474,7 @@ function startWave(n) {
   if (special) startSpecialRoom(special);
   lib.placeRescue(n);
   pageRoom(n, { story: isStory(), boss: isStory() && game.diff.kind === 'boss' });
-  if (goldTipDue(stats.maxHp, tipSeen('gold-heart'))) { markTip('gold-heart'); setTimeout(() => { if (game.state === 'playing') toast(TIPS['gold-heart'], 3600, true); }, 1800); }
-  if (isNoisy() && !tipSeen('noise-tip')) { markTip('noise-tip'); setTimeout(() => { if (game.state === 'playing') toast('Noise charges SHHH! It banks your fines.', 3600, true); }, 1800); }
+  if (goldTipDue(stats.maxHp, tipSeen('gold-heart'))) { markTip('gold-heart'); tipLater(1800, () => { if (game.state === 'playing') toast(TIPS['gold-heart'], 3600, true); }); }
   if (isStory()) {
     const kind = game.diff.kind;
     const door = doorText(DOORS[game.door])?.banner;
@@ -480,13 +483,14 @@ function startWave(n) {
     game.kicker = game.guide ? '' : placeName(game.wingN);   // shown over the ROOM banner (the guided room's prompt sits there)
     game.titleBanner = special ? special.title.toUpperCase() : null;   // a special room announces itself by name
     banner(game.titleBanner || `ROOM ${n}/${roomsIn(game.wingN)}`, special ? special.line : isSurvive() ? `SURVIVE ${SURVIVE_SECONDS} s: stay alive, no need to clear the room${door && kind === 'normal' && n > 1 ? ' · ' + door.replace(/:.*/, '') : ''}` : evSub || sub);
-    if (isSurvive() && !tipSeen('survive-room')) { markTip('survive-room'); setTimeout(() => { if (game.state === 'playing' && isSurvive()) toast('⏱️ Survive rooms: the timer ends the room. Dodge, throw, stay alive.', 3600, true); }, 1800); }
+    if (isSurvive() && !tipSeen('survive-room')) { markTip('survive-room'); tipLater(1800, () => { if (game.state === 'playing' && isSurvive()) toast('⏱️ Survive rooms: the timer ends the room. Dodge, throw, stay alive.', 3600, true); }); }
   } else banner(`WAVE ${n}`, n % 5 === 0 ? 'A boss approaches…' : '');
   sound.setIntensity(1); sound.setMuffled(false);
   game.state = 'playing';
   showScreen(null);
   document.body.classList.toggle('guiding', !!game.guide);
-  flushFreePerks();
+  const pages = PAGES_ON && !game.noPages ? pagesDue({ story: isStory(), wing: game.wingN, guide: !!game.guide, boss: game.diff?.kind === 'boss', special: !!special, back, mechanic: isStory() ? wingDef().mechanic ?? chapterFor(game.wingN).mechanic : null, seen: tips.seen }) : null;
+  if (pages) showPages(pages, 'room', flushFreePerks); else flushFreePerks();
 }
 
 // ---- Noise (v1.32.0, story only). The rules and numbers live in src/noise.js. ----
@@ -1044,6 +1048,7 @@ function pause() {
   $('#pause button').focus();
 }
 function resume() {
+  if (pagesOpen()) return closePages();   // Start or Escape on "How this book works"
   if (game.state !== 'paused') return;
   game.state = 'playing';
   game.timeScale = Math.min(game.timeScale, RESUME_SCALE);

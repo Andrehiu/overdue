@@ -2,7 +2,7 @@
 // Rules: src/western-enemies.js and src/duel.js. Art: src/art/western.js, joined only through src/fit/western.js.
 import { ROUND, signScale } from './roomtext.js';
 import { W, H, isSolidPx } from './arena.js';
-import { createDuel, startRoom, step as duelStep, tap, canCall, holdCall, cancel, view, holdsRoom, invulnerable, bossDamage, DUEL, DUEL_HELP } from './duel.js';
+import { createDuel, startRoom, step as duelStep, tap, canCall, holdCall, cancel, view, holdsRoom, invulnerable, bossDamage, DUEL } from './duel.js';
 import { newWind, windAt, tumbleStep, tumbleBounce, rattlerStep, dustStep, addCloud, cloudsStep, aimable,
   vultureStep, vultureDrop, hidesEnemy, TUMBLE, WESTERN_TYPES, WESTERN_DEF } from './western-enemies.js';
 import { fitTumble, fitRattler, fitDust, fitDustCloud, fitVulture, fitDuelist, fitBell, edges, fitButton, fitRing, fitHand, fitResult, fitVolley } from './fit/western.js';
@@ -18,6 +18,7 @@ import { roomReward } from './story.js';
 import { duelling as smallDuel } from './librarian-live.js';
 import { chapterOf } from './books.js';
 import { toast } from './screens.js';
+import { tipLater } from './page-screen.js';
 import { sim } from './sim.js';
 
 const COIN = { chance: 0.2, reach: 14, keep: 0.5 };   // a beaten monster sometimes drops a coin: what the Paper Vulture is after
@@ -177,7 +178,7 @@ const ON = {
     R.holding = true; R.screen = null; books.length = 0; R.res = null; R.total = 0; R.toll = null;
     R.spot = R.duel.boss && game.boss ? { x: game.boss.x, y: game.boss.y } : R.duel.target ? { x: R.duel.target.x, y: R.duel.target.y } : findSpot();
     R.lesson = !tipSeen('duel-help');   // the first duel ever is a harmless lesson
-    if (R.lesson) { markTip('duel-help'); toast(DUEL_HELP, 4200, true); }
+    if (R.lesson) markTip('duel-help');
     R.count++;
   },
   throwsOn() { R.holding = false; },
@@ -442,7 +443,7 @@ addMechanic('duel', {
     const chapter = chapterOf(game.wingN) || 1, key = `${game.seed}:${game.wingN}`;
     if (run?.key !== key || n === 1) run = { key, duel: createDuel(game.seed, chapter) };
     R.duel = startRoom(run.duel, { boss: game.diff?.kind === 'boss' });
-    if (run.duel.cfg.caller === 'player' && !tipSeen('duel-call')) { markTip('duel-call'); const room = R; setTimeout(() => { if (R === room && game.state === 'playing') toast('Make it Rowdy, then hold SHHH! to call a duel.', 4200, true); }, 2600); }
+    if (run.duel.cfg.caller === 'player' && !tipSeen('duel-call')) { markTip('duel-call'); const room = R; tipLater(2600, () => { if (R === room && game.state === 'playing') toast('Make it Rowdy, then hold SHHH! to call a duel.', 4200, true); }); }
   },
   step(dt) { if (R) { stepRoom(dt); stepDuel(dt); } },
   hidesTitle: () => !!R?.duel && !!fitBell(R.duel, view(R.duel), O.bell),   // the bell hangs there

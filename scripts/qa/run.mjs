@@ -26,6 +26,7 @@ import { captureAtmosphere, motionReading } from './atmosphere.mjs';
 import { captureCast } from './cast.mjs';
 import { captureDressing, captureHud, hudSafeArea } from './dressing.mjs';
 import { captureLooks, goldTip, PICTURES } from './looks.mjs';
+import { pagesCheck } from './pages.mjs';
 import { bossClear, lateArrivals } from './boss-clear.mjs';
 import { captureMoments } from './moments.mjs';
 import { BACK_MENUS, auditAll, backSpot, cardSweep, rowSweep, testerLine } from './menu-style.mjs';
@@ -112,9 +113,10 @@ const TITLE_FIT_JS = () => {
 const browser = await chromium.launch();
 // The 2.0 notice would cover the title of every returning-save flow; noticeFlow and releaseSaveFlow check it on their own.
 const newContext = browser.newContext.bind(browser);
-browser.newContext = async ({ notice2 = false, ...opts } = {}) => {
+browser.newContext = async ({ notice2 = false, pages = false, ...opts } = {}) => {
   const ctx = await newContext(opts);
   if (!notice2) await ctx.addInitScript(() => { window.__qaNoNotice = true; });
+  if (!pages) await ctx.addInitScript(() => { window.__qaNoPages = true; });   // "How this book works": pagesFlow() checks it on its own
   return ctx;
 };
 // The bookshelf and the open book are canvases with a real button over each thing that can be tapped.
@@ -2651,7 +2653,7 @@ async function wingsFlow(name, opts) {
     const dead = await page.evaluate(() => { const O = __overdue, b = O.enemies.find((e) => e.type === 'boss'); O.drive(true); O.damageEnemy(b, 1e9, 0, 0, false, 'other'); O.stepN(60); const melting = O.enemies.includes(b) && b.ink.state === 'defeated'; O.stepN(360); O.drive(false); return { melting, gone: !O.enemies.includes(b) }; });
     record(area, `${name}/${tag}: beaten, Inkmaw melts first and is then gone`, dead.melting && dead.gone, JSON.stringify(dead));
     const lines = await page.evaluate(() => __overdue.tipsSeen());
-    record(area, `${name}/${tag}: the two first-time lines were shown (water, Inkmaw)`, lines.includes('tide-tip') && lines.includes('inkmaw-tip'), lines.join(','));
+    record(area, `${name}/${tag}: the Inkmaw's first-time line was shown`, lines.includes('inkmaw-tip'), lines.join(','));
     // ---- wing 18: the hull room
     await begin(18, 5, light); await bunny();
     await page.evaluate(() => { const O = __overdue; O.makeEnemy('boat', O.W * 0.25, 45); O.makeEnemy('eel', O.W / 2 + 200, O.H - 45); O.freeze(true); }); await frames(); await snap(`w18-hull-${tag}`);
@@ -2704,6 +2706,11 @@ async function looksFlow() {   // v1.34.0: the 12 build looks at levels 1-3 (pic
   record('looks', 'each of the 12 build looks leads at levels 1, 2 and 3, each of the 10 combos from the moment it is taken, two pairs carry an accent; pictures in qa-report/looks/, no page errors', cap.shots.length === PICTURES && cap.wrong.length === 0 && cap.errors.length === 0, [...cap.wrong, ...cap.errors].slice(0, 3).join('; ') || `${cap.shots.length} shots`);
   const tip = await goldTip(browser, phone, url);
   record('looks', 'gold-heart tip: none at 5 max hearts, shown at 6, only once per save', tip.five === 0 && tip.six === 1 && tip.again === 1 && tip.errors.length === 0, JSON.stringify(tip));
+  return record.list;
+}
+async function pagesFlow(name, viewport) {   // 2.0.1: "How this book works", the water bar and the sign words (scripts/qa/pages.mjs)
+  const record = recorder(), area = `pages/${name}`;
+  try { await pagesCheck(browser, { ...devices['iPhone 13 landscape'], viewport, screen: viewport }, URL0, OUT, name, (what, pass, d = '') => record(area, what, !!pass, d)); } catch (e) { record(area, 'the whole flow ran', false, e.message.slice(0, 300) + (e.stack.match(/pages.mjs:\d+/g) || []).join(' ')); }
   return record.list;
 }
 async function bossClearFlow() {   // the chapter is saved when its boss falls, and counted once (scripts/qa/boss-clear.mjs)
@@ -2840,7 +2847,7 @@ async function noiseFlow(name, opts) {
   const snap = (n) => page.screenshot({ path: join(dir, `${name}-${n}.png`) });
   try {
     await page.goto(URL0); await page.evaluate(RETURNING_SAVE_JS);
-    await page.evaluate(() => localStorage.setItem('overdue.tips.v1', JSON.stringify({ seen: ['a2hs-off', 'whatsnew-2.0.0', 'noise-tip', 'survive-room'] })));
+    await page.evaluate(() => localStorage.setItem('overdue.tips.v1', JSON.stringify({ seen: ['a2hs-off', 'whatsnew-2.0.0', 'survive-room'] })));
     await page.reload(); await page.waitForFunction(() => window.__overdue);
     const room = (wing, n, noise, pot) => page.evaluate(([wing, n, noise, pot]) => {
       const O = __overdue; O.freeze(false); O.unlockAll(); O.startRun('story', wing); O.startWave(n); O.god(); O.drive(true);
@@ -3551,6 +3558,7 @@ async function basicsFlow() {
   if (want('menus') || want('shop')) tasks.push(() => shopWidthFlow());
   if (want('roomtext')) for (const [n, w, h] of [['844x390', 844, 390], ['667x331', 667, 331], ['ipad', 1180, 820], ['portrait', 390, 844]]) tasks.push(() => roomTextFlow(n, { width: w, height: h }));
   if (want('specials')) for (const [n, w, h] of [['844x390', 844, 390], ['667x331', 667, 331], ['ipad', 1180, 820], ['portrait', 390, 844]]) tasks.push(() => specialsFlow(n, { width: w, height: h }));
+  if (want('pages')) for (const [n, w, h] of [['844x390', 844, 390], ['667x331', 667, 331], ['951x669', 951, 669], ['ipad', 1180, 820], ['portrait', 390, 844]]) tasks.push(() => pagesFlow(n, { width: w, height: h }));
   if (want('looks')) tasks.push(() => looksFlow());
   if (want('looks') || want('bossclear')) tasks.push(() => bossClearFlow());
   if (want('looks')) for (const [n, d] of [['phone-844x390', { ...devices['iPhone 13 landscape'], viewport: { width: 844, height: 390 }, screen: { width: 844, height: 390 } }], ['iphone-se', { ...devices['iPhone 13 landscape'], viewport: { width: 667, height: 331 }, screen: { width: 667, height: 375 } }]]) tasks.push(() => momentsFlow(n, d));

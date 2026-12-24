@@ -1,5 +1,5 @@
 // The Western (book 4): the quick-draw duel. Pure module (no DOM), own seeded random stream, unit-tested in test/duel.test.js.
-// The player is told (DUEL_HELP): "When the bell rings, watch his hand. Tap DRAW when it drops to clear the room."
+// The player is told on the book's two pages (src/book-pages.js): wait while he stares, tap DRAW when his hand drops.
 //
 // STATES (view(d).state), each timed one with a progress view(d).k from 0 to 1:
 //   'idle'     no duel (waiting for a calm moment, or for the player to call one)
@@ -73,8 +73,6 @@ export const CHAPTERS = {
   5: { bluff: 0.35, crowdFrozen: false, caller: 'auto', ringScale: 1,     // The Fastest Pen
     boss: [{ bluff: 0, crowdFrozen: true }, { bluff: 1, crowdFrozen: true }, { bluff: 0, crowdFrozen: false }] },
 };
-
-export const DUEL_HELP = 'When the bell rings, watch his hand. Tap DRAW when it drops to clear the room.';
 
 const RUNNING = ['toll', 'stepOut', 'stare', 'ring', 'now'];
 export const tierFor = (noise) => DUEL.tierAt.reduce((best, at, i) => ((noise || 0) >= at - 1e-9 ? i : best), 0);
