@@ -103,6 +103,23 @@ export const PROPS = {
     for (const s of [-1, 1]) { cord(g, [[0, -34], [s * 4, -108, s * 38, -92]], '#5da04c', 4); at(g, s * 39, -90, s * -0.12, (q) => { shape(q, [[-7, 0], [-15, 10, -15, 26], [-20, 34], [-8, 30], [0, 37], [8, 30], [20, 34], [15, 26], [15, 10, 7, 0]], '#a53a8a', [0, 18, 15, 18]); shape(q, [[-9, 3], [0, -8, 9, 3], [0, 7, -9, 3]], '#86c05e', [0, 0, 9, 5], 3); stroke(q, [[-6, 12], [-7, 26]], '#e08fd0', 3); }); }
     tEll(g, 0, -70, 12, 12, '#3a1a44', LV); fillEll(g, -4, -74, 3.4, 3, '#e9b8ff'); for (const a of [-2.6, -1.57, -0.5]) at(g, 0, -80, a + 1.57, (q) => shape(q, [[-3.4, 2], [0, -13], [3.4, 2]], '#86c05e', [0, -5, 4, 7], 2.8));
   }],
+  // ---- The Clockwork Archive: over the bells (the case hides what is below -36)
+  34: ['a pillow over the bells', (g) => {
+    shape(g, [[-46, -76], [-34, -80, -22, -76], [0, -84, 22, -76], [36, -82, 46, -76], [40, -62, 47, -40], [30, -36, 0, -38], [-30, -36, -47, -40], [-40, -60, -46, -76]], '#ffd6d0', [0, -58, 44, 20]);
+    for (const x of [-24, 0, 24]) stroke(g, [[x - 2, -74], [x + 1, -58], [x - 1, -42]], '#f08a86', 4.4); for (const [x, y, s] of [[40, -92, 1], [57, -106, 0.72]]) for (const [c, w] of [[INK, 8.6], [PAPER, 4]]) stroke(g, [[x - 8 * s, y - 7 * s], [x + 8 * s, y - 7 * s], [x - 8 * s, y + 8 * s], [x + 8 * s, y + 8 * s]], c, w * (0.5 + s / 2));
+  }],
+  35: ['a drawer of index cards', (g) => {
+    for (const [x, y, c] of [[-24, -84, '#ffd9a0'], [-6, -92, PAPER], [13, -87, '#ffb3a0'], [29, -80, PAPER]]) { tBox(g, x - 12, y, 25, 44, 2, c, LV); tBox(g, x - 11, y - 7, 15, 9, 1.5, c, LV); g.fillStyle = c; g.fillRect(x - 9.6, y - 1, 12, 5); stroke(g, [[x - 7, y + 9], [x + 8, y + 9]], '#c0453c', 3); }
+    tBox(g, -43, -66, 86, 32, 3, '#8f3f24', LV); tBox(g, -13, -60, 26, 12, 2, PAPER, LV); stroke(g, [[-6, -54], [6, -54]], '#8f3f24', 3); cord(g, [[-6, -44], [0, -38, 6, -44]], GOLD, 3);
+  }],
+  36: ['a typewriter carriage', (g) => {
+    at(g, 4, -66, 0.05, (q) => { tBox(q, -25, -44, 50, 60, 2, PAPER, LV); for (let i = 0; i < 4; i++) stroke(q, [[-17, -34 + i * 9], [i === 3 ? 0 : 17, -34 + i * 9]], i === 1 ? RED : '#9a7f86', 3.4); });
+    cord(g, [[-46, -55], [-64, -72]], '#ffcf8a', 4.4); tEll(g, -65, -73, 5.6, 5.6, RED, LV); for (const s of [-1, 1]) tBox(g, s > 0 ? 45 : -56, -65, 11, 22, 3, '#ffb347', LV); tBox(g, -47, -62, 94, 17, 8, '#5a2a38', LV); stroke(g, [[-38, -58], [38, -58]], '#c98a9a', 2.6); tBox(g, -36, -45, 72, 10, 2, '#a34a26', LV);
+  }],
+  37: ['a belfry with one huge bell', (g) => {
+    tPoly(g, [[-44, -84], [0, -112], [44, -84]], '#c0392f', LV); for (const s of [-1, 1]) tBox(g, s > 0 ? 28 : -37, -86, 9, 52, 1, '#a8512f', LV); g.fillStyle = '#4a1f1e'; g.fillRect(-27, -83, 54, 47);
+    shape(g, [[-22, -46], [-14, -52, -13, -66], [-12, -80, 0, -80], [12, -80, 13, -66], [14, -52, 22, -46]], '#ffb347', [0, -62, 20, 17]); tEll(g, 0, -42, 5.4, 5.4, '#ffcf8a', LV); tEll(g, 0, -46, 22, 3, '#ffcf8a', LV, 0, 3); fillEll(g, 0, -96, 4, 4, GOLD);
+  }],
 };
 /** Whose props hang on which body: the prop number is the chapter's wing. */
 const BODY = { 'author-night': [1, 7], 'author-sunken': [11, 17], 'author-horror': [19, 22], 'author-western': [24, 27], 'author-green': [29, 32], 'author-clock': [34, 37], 'author-draft': [39, 42] };
