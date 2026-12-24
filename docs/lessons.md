@@ -58,3 +58,4 @@ Started 22 Dec 2026, at stage 2 of 17. Review it when v2.0 is live.
 - **Bring in outsiders before the last mile, not after it:** three critics found in 15 minutes what 17 stages of our own checks had missed.
 - **Ask the owner what they love about a screen before replacing it.** Critics scored the title 3/10 for being plain; the owner liked it because it was quiet. A critic's low score shows where to look, not what to build.
 - **Unfinished work skips the full check; a finished push has passed its own checks first.** 54 of 200 runs were red in one night, each an email to the owner, and real failures got lost among them.
+- **Check the bot before the game.** "This room kills" was a bot that stopped dodging there; one room of seven really needed easing. Measure with a bot that plays the room, then tune.

@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-24T08:29:19Z",
- "headline": "2.0 with 2.1 is ready: every check passed. It goes live when you say ship.",
+ "updated": "2026-12-24T09:50:13Z",
+ "headline": "Overdue 2.0 is live, with 2.1 inside. Checked on the live page. Next: how it runs on your iPhone, then 2.0.1.",
  "stages": [
   {
    "id": "s01",
@@ -301,18 +301,11 @@
  ],
  "asks": [
   {
-   "id": "a10",
-   "order": 0,
-   "title": "Ship 2.0.0, with 2.1 inside?",
-   "link": "https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq",
-   "detail": "Every check passed. Say ship and it goes live for everyone. Best first: The Sunken Stacks, chapter 3 boss, on your iPhone."
-  },
-  {
    "id": "a3",
    "order": 1,
-   "title": "Is the preview slower than the live game on your phone?",
-   "link": "https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq",
-   "detail": "Play a boss room late in The Sunken Stacks in both. This decides whether a new drawing engine is needed."
+   "title": "Does 2.0 run smoothly on your iPhone?",
+   "link": "https://andrehiu.github.io/overdue/",
+   "detail": "Best test: The Sunken Stacks, chapter 3 boss. Seven taps on the version line of the title open every chapter."
   },
   {
    "id": "a1",
@@ -330,6 +323,11 @@
   }
  ],
  "log": [
+  {
+   "id": "l79",
+   "at": "2026-12-24T09:50:13Z",
+   "text": "Overdue 2.0.0 is live"
+  },
   {
    "id": "l78",
    "at": "2026-12-24T08:29:19Z",
