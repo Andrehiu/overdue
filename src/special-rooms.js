@@ -12,7 +12,8 @@
 //                                                  shape 'circle' | 'rect'; state 'next' | 'idle' | 'held' | 'done'; k = progress 0..1
 //     bot(s, c) -> { x, y },                       the point a sensible player walks at next (specials/place.js route())
 //   }
-//   Optional: quiet (the room's own monsters wait until it fails) · throws: false · playerSpeed(s, x, y) · targets(s) (auto-aim) ·
+//   Optional: keep(s) -> shapes (as spots) nothing else may lie on; needed when the picture is bigger than its spots, or moves ·
+//     quiet (the room's own monsters wait until it fails) · throws: false (and companions wait) · playerSpeed(s, x, y) · targets(s) (auto-aim) ·
 //     won (the big word when it is won) · band(H) -> [y0, y1] (no shelves there) ·
 //     draw(s, ctx, env): all the room's own shapes, for the artist. Called twice a frame: env.lit false = bodies on the floor,
 //     env.lit true = line work over the lights (stroke style is set). env.spots = spots(s). A spot with ring: false gets no outline.
@@ -21,7 +22,7 @@
 //           { type: 'spend', book } (a thrown book is used up) · { type: 'done' } · { type: 'fail' }
 // Failing costs nothing: the room goes on as a normal clear room. Winning ends it with a better pick (or double fines after a Rare door).
 import { SPECIALS } from './specials/index.js';
-import { makeField, clearBand } from './specials/place.js';
+import { makeField, clearBand, keepOut, clearOf, nudge, DROP } from './specials/place.js';
 import { addMechanic } from './mechanics.js';
 import { ENEMY_TYPES } from './waves.js';
 import { composeExtra, layoutSeed, specialRoom, specialTier } from './story.js';
@@ -58,6 +59,10 @@ export function startSpecialRoom(mod) {
 }
 
 const on = () => !!run && !run.over;
+/** May a thing of this size (specials/place.js) lie here? Always true outside a special room. */
+export const clearSpot = (x, y, size) => !shown() || clearOf(keepOut(run.mod, run.s), x, y, size);
+/** Where a dropped heart or coffee comes to rest: never on top of what the room is about. */
+export const dropSpot = (x, y) => (shown() ? nudge(run.s.f, keepOut(run.mod, run.s), x, y, DROP) : { x, y });
 /** Drawn while it runs, and after it is won until the next room: the last book, valve or coupling gets to finish. */
 const shown = () => !!run && run.over !== 'fail' && game.state !== 'title';
 const view = () => ({ player, W, H, noise: game.noise.n, solid: run.s.f.solid, wet: (x, y) => !!arena.water && arena.water[Math.floor(y / CELL) * COLS + Math.floor(x / CELL)] === 1,
@@ -152,6 +157,7 @@ addMechanic('special', {
   leave() { run = null; },
   canFinish: () => !run || run.over === 'fail',
   throwsOn: () => !(on() && run.mod.throws === false),
+  calm: () => on() && run.mod.throws === false,   // you hold your throws, so everything that fights beside you waits too
   playerSpeed: (x, y) => (on() && run.mod.playerSpeed ? run.mod.playerSpeed(run.s, x, y) : 1),
   targets: () => (on() && run.mod.targets ? run.mod.targets(run.s) : []),
   ownsStrip: () => on(),
@@ -161,4 +167,4 @@ addMechanic('special', {
 });
 
 /** For the debug hook and the balance bot. */
-export const specialState = () => run && { id: run.mod.id, over: run.over, t: run.t, s: run.s, goal: run.mod.goal(run.s), bot: () => run.mod.bot(run.s, view()) };
+export const specialState = () => run && { id: run.mod.id, over: run.over, t: run.t, s: run.s, goal: run.mod.goal(run.s), spots: run.mod.spots(run.s), bot: () => run.mod.bot(run.s, view()) };

@@ -52,7 +52,7 @@ export const TIDE_LEVELS = ['dry', 'ripple', 'knee-high', 'flood'];
 
 /** Body colours: all enemy hues, or paper-pale (asserted in the test, with the contrast on dry and flooded floor). */
 export const COL = {
-  inkmaw: { body: '#6e75e0', deep: '#34378c', rim: '#e6e9ff', belly: '#f3e6d2', brow: '#fff6ea', mouth: '#1c1440', tongue: '#ff7d8c', ink: '#2a2a66' },
+  inkmaw: { body: '#92c06c', deep: '#52703e', rim: '#f3f9e4', belly: '#f3e6d2', brow: '#fff6ea', mouth: '#24331a', tongue: '#ff7d8c', ink: '#3a4d2c', under: '#2a3b1e', wake: '#9fce7f' },
   books: { a: '#8f94ea', b: '#c9b48a', c: '#3f449c', d: '#a9aef2' },
   eel: { body: '#e0486c', belly: '#ffcdb8', fin: '#a3264a' },
   boat: { paper: '#ffe6dc', fold: '#f5a9a4', sail: '#e0344a' },
@@ -80,7 +80,7 @@ function part(key, [x0, y0, x1, y1], draw, d = DENS) {
   }
   return c;
 }
-/** The same with a pale line and an ink line all round: Old Inkmaw, who is as blue as the water. */
+/** The same with a pale line and an ink line all round: Old Inkmaw, so that he stands clear of the water. */
 const rimmed = (key, box, draw) => part(key, box, (g) => ringed(g, box, DENS, draw, [[4.6, INK], [2.8, COL.inkmaw.rim]]));
 function whiteOf(c) {
   if (c._w) return c._w;
@@ -284,14 +284,14 @@ const lurkBook = () => part('im|lurk', [-10, -20, 12, 8], (g) => { g.fillStyle =
 function drawUnder(ctx, e, env, s) {
   const p = trail(e, env, s), n = p.length - 1;
   ctx.save();
-  taper(ctx, p, 27 * s, 7 * s, 3.4 * s, '#6a70d8'); taper(ctx, p, 27 * s, 7 * s, 0, '#17184a');
+  taper(ctx, p, 27 * s, 7 * s, 3.4 * s, M.body); taper(ctx, p, 27 * s, 7 * s, 0, M.under);
   for (let i = 0; i < 6; i++) { const j = Math.floor(n * (0.14 + i * 0.13)), q = p[j], u = p[j + 1] || q; ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(Math.atan2(q.y - u.y, q.x - u.x)); ctx.scale(s * (1.5 - i * 0.14), s * (1.5 - i * 0.14)); lay(ctx, lurkBook()); ctx.restore(); }
   ctx.restore();
 }
 /** The two eyes and the bow wave of the shape under the water. */
 function underTell(ctx, e, env, s) {
   const p = trail(e, env, s), a = p[1] ? Math.atan2(p[0].y - p[1].y, p[0].x - p[1].x) : 0;
-  ctx.save(); ctx.globalAlpha = UNDER_LIFT; taper(ctx, p, 27 * s, 7 * s, 3.4 * s, '#8086ea'); ctx.lineCap = ctx.lineJoin = 'round';
+  ctx.save(); ctx.globalAlpha = UNDER_LIFT; taper(ctx, p, 27 * s, 7 * s, 3.4 * s, M.wake); ctx.lineCap = ctx.lineJoin = 'round';
   ctx.globalAlpha = 0.7; ctx.strokeStyle = SIGN.ink; ctx.lineWidth = 3 * s; ctx.setLineDash([16 * s, 11 * s]); ctx.beginPath(); p.forEach((q, i) => (i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y))); ctx.stroke(); ctx.setLineDash([]);
   ctx.globalAlpha = 1; ctx.translate(p[0].x, p[0].y); ctx.rotate(a); ctx.scale(s, s);
   const b = env.motion ? Math.sin(env.time * 4) * 2 : 0; ctx.lineCap = 'round';

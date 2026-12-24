@@ -50,7 +50,7 @@ export function spawnBoss(x, y) {
 
 function harbourInit(e) {
   e.harbour = true; e.name = 'The Harbourmaster'; e.hp = e.maxHp = Math.max(1, Math.round(e.maxHp * HM.hpMult)); e.r = Math.round(e.r * HM.scale); e.h = newHarbour(W, H, CELL); e.x = e.h.x; e.y = e.h.y; e.cr = 0;
-  e.bar = '#e0344a'; e.glow = HARBOUR_GLOW;
+  e.bar = '#4b86cf'; e.glow = HARBOUR_GLOW;
 }
 const HM_RNG = { next: Math.random, chance: (p) => Math.random() < p };
 /** v1.17.0: the Harbourmaster. Timers and geometry live in src/harbour.js; this runs its events: pages, boats, anchors. */

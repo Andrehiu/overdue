@@ -32,7 +32,7 @@ const body = () => part(`sp|${B}|sleeper`, [-SW - 10, -SH - 46, SW + 10, 34], (g
 const lidShut = () => part(`sp|${B}|lid`, [-32, -14, 32, 18], (g) => { g.lineCap = 'round'; for (const [c, w] of [[INK, 9], ['#a58cbf', 4.4]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(0, -16, 27, 0.55, Math.PI - 0.55); g.stroke(); } for (const x of [-15, 0, 15]) stroke(g, [[x, 10 - Math.abs(x) * 0.22], [x * 1.25, 16 - Math.abs(x) * 0.2]], '#a58cbf', 2.4); });
 const zed = () => part(`sp|${B}|z`, [-13, -13, 13, 13], (g) => { for (const [c, w] of [[INK, 7.5], ['#b9a5d6', 3.6]]) stroke(g, [[-6, -7], [6, -7], [-6, 7], [6, 7]], c, w); });
 /** The clearest stretch of the bottom wall: fewest shelves and boards. */
-function bed(s) {
+export function bed(s) {
   const f = s.f; let best = f.W / 2, low = 1e9;
   for (let u = 0.34; u <= 0.62; u += 0.02) { let n = Math.abs(u - 0.48); const x = f.W * u; for (let dx = -200; dx <= 200; dx += 25) for (const y of [f.H - 15, f.H - 45, f.H - 75]) if (f.solid(x + dx, y)) n += Math.abs(dx) < 110 ? 3 : 1; for (const b of s.boards) if (b.y > f.H - 120 && Math.abs(b.x - x) < 120) n += 6; if (n < low) { low = n; best = x; } }
   return best;

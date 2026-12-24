@@ -57,6 +57,7 @@ export default {
       ...s.buds.map((b) => ({ shape: 'circle', kind: 'bud', ...budAt(s, b), r: 15, k: b.k, reach: REACH, state: b.k >= 1 ? 'done' : b === n ? 'next' : 'idle' })),
     ];
   },
+  keep: (s) => [{ shape: 'circle', x: s.root.x, y: s.root.y, r: 42 }, ...s.buds.map((b) => ({ shape: 'circle', x: b.x, y: b.y, r: 15 + SWAY })), ...s.buds.flatMap((b) => patches({ ...s, t: s.grow }, b).map((p) => ({ shape: 'circle', ...p, r: 12 })))],   // the vines too, as long as they will get
   draw: drawHeart,
   bot(s, c) { const b = next(s); return b ? route(s.f, c.player, budAt(s, b)) : s.root; },
 };

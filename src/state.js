@@ -116,11 +116,12 @@ export const BOSS_TRANS = 1.0;   // seconds the boss is busy (and immune) at a p
 // Audiobook Orbit (v1.14.0 fair version; the rest of its constants live next to updateOrbiters in main.js): no page blocking, no stun. Only Surround Sound blocks, one page per book, then it rests.
 export const ORBIT_SCALE = 1.6, ORBIT_SPIN = 3.6;
 export const orbitRest = [];   // Surround Sound: seconds until each book can block another page
+export const orbitCalm = { k: 0 };   // 0..1: the books draw in close and dim while they may not attack (companions.js)
 export function orbiterPositions() {
   const n = stats.orbiters, out = [];
   for (let i = 0; i < n; i++) {
     const a = game.time * ORBIT_SPIN + (i / n) * TAU;
-    const rad = ORBIT_RING[Math.min(2, Math.max(0, stats.orbitLvl - 1))] + (stats.orbitPulse ? 30 * (0.5 + 0.5 * Math.sin(game.time * 2.2)) : 0);
+    const rad = (ORBIT_RING[Math.min(2, Math.max(0, stats.orbitLvl - 1))] + (stats.orbitPulse ? 30 * (0.5 + 0.5 * Math.sin(game.time * 2.2)) : 0)) * (1 - 0.45 * orbitCalm.k);
     out.push({ x: player.x + Math.cos(a) * rad, y: player.y + Math.sin(a) * rad, a });
   }
   return out;

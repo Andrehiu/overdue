@@ -5,6 +5,10 @@ import { SPECIALS } from '../src/specials/index.js';
 import { SPECIAL_ROOMS, roomKind, roomGoal, specialTier, difficulty } from '../src/story.js';
 import { chapterOf, BOOKS } from '../src/books.js';
 import { play, room, reachable, SCREENS, SHAPES } from './helpers/special-harness.js';
+import { keepOut, clearOf, nudge, HELP, PAGE, DROP } from '../src/specials/place.js';
+import { rescueSpot } from '../src/librarians.js';
+import { landingSpot } from '../src/torn-pages.js';
+import { Rng } from '../src/util.js';
 
 test('special rooms: one in chapter 2 and one in chapter 4 of every book, a plain room away from the hard ones', () => {
   const want = BOOKS.flatMap((b) => [b.main[1], b.main[3]]).sort((a, b) => a - b);
@@ -82,4 +86,18 @@ test("candles: a dash or a creaking board wakes something, and enough of it ends
   assert.equal(r.events.filter((e) => e.type === 'spawn').length, 5);
   assert.ok(r.t < 15);
   assert.equal(play(mod, { seed: 2 }, () => null, { heard: () => [{ kind: 'throw' }] }).events.filter((e) => e.type === 'spawn').length, 0);
+});
+
+test('a trapped librarian, a torn page and a dropped heart never lie on what a room is about: 50 seeds a room, every shape and screen', () => {
+  for (const mod of SPECIALS) for (let seed = 1; seed <= 50; seed++) for (const screen of SCREENS) for (const shape of SHAPES) {
+    const tier = 1 + (seed % 2), { f, s, arena } = room(mod, { seed, tier, shape, screen }), shapes = keepOut(mod, s), at = `${mod.id} ${shape} ${screen.toFixed(2)} seed ${seed}`;
+    const spot = rescueSpot(seed, { W: f.W, H: f.H, player: f.spawn, free: (x, y) => !f.solid(x, y) && clearOf(shapes, x, y, HELP) });
+    assert.ok(spot && clearOf(shapes, spot.x, spot.y, HELP), `${at}: no clear place for the trapped librarian and the HELP! sign`);
+    const page = landingSpot({ walk: arena.walk || arena.solid, cols: f.cols, rows: f.rows, cell: f.cell, x: f.spawn.x, y: f.spawn.y, rng: new Rng(seed), clear: (x, y) => clearOf(shapes, x, y, PAGE) });
+    assert.ok(clearOf(shapes, page.x, page.y, PAGE), `${at}: the page lies on something`);
+    for (const p of shapes) {
+      const d = nudge(f, shapes, p.x, p.y, DROP);
+      assert.ok(clearOf(shapes, d.x, d.y, DROP) && !f.solid(d.x, d.y), `${at}: a heart dropped on ${Math.round(p.x)},${Math.round(p.y)} stays there`);
+    }
+  }
 });

@@ -19,6 +19,7 @@ function wobble(cents, dur) {
   return wobbles.get(key);
 }
 
+const OPEN = 18000, MUFFLED = 700;   // Hz, the music's low-pass
 export class SoundEngine {
   constructor() {
     this.ctx = null;
@@ -52,13 +53,14 @@ export class SoundEngine {
     this.master = ctx.createGain(); this.master.gain.value = 0.7; this.master.connect(comp);
     this.sfx = ctx.createGain(); this.sfx.gain.value = this.sfxOn ? 0.55 : 0; this.sfx.connect(this.master);
     // Music runs through a low-pass so menus/pauses can "muffle" it.
-    this.muffle = ctx.createBiquadFilter(); this.muffle.type = 'lowpass'; this.muffle.frequency.value = 18000;
+    this.muffle = ctx.createBiquadFilter(); this.muffle.type = 'lowpass'; this.muffle.frequency.value = this.muffled ? MUFFLED : OPEN;
     this.muffle.connect(this.master);
     this.music = ctx.createGain(); this.music.gain.value = this.musicOn ? 0.32 : 0; this.music.connect(this.muffle);
     const len = ctx.sampleRate;
     this.noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
     const d = this.noiseBuf.getChannelData(0);
     for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    this.plain = ctx.createGain(); this.plain.gain.value = this.theme ? 0 : 1; this.plain.connect(this.music);   // today's music (playStep), silent while a book's theme plays
     this.duck = ctx.createGain(); this.duck.connect(this.music);   // only the themes run through it
     if (this.theme) this.newBus();
   }
@@ -72,11 +74,13 @@ export class SoundEngine {
 
   setSfx(on) { this.sfxOn = on; if (this.sfx) this.sfx.gain.setTargetAtTime(on ? 0.55 : 0, this.ctx.currentTime, 0.05); }
   setMusic(on) { this.musicOn = on; if (this.music) this.music.gain.setTargetAtTime(on ? 0.32 : 0, this.ctx.currentTime, 0.1); }
-  setMuffled(m) {
+  setMuffled(m) { this.muffled = m; this.aimMuffle(); }
+  /** The one place that moves the muffle: always from what is wanted now, so no order of setMuffled, setTheme and finish leaves an old plan behind. */
+  aimMuffle() {
     if (!this.muffle) return;
     const now = this.ctx.currentTime, f = this.muffle.frequency;
-    if (this.finishing) f.cancelScheduledValues(now);   // a muffle that was waiting for the finish
-    f.setTargetAtTime(m ? 700 : 18000, m && this.finishing > now ? this.finishing : now, 0.15);
+    f.cancelScheduledValues(now);
+    f.setTargetAtTime(this.muffled ? MUFFLED : OPEN, this.muffled ? Math.max(now, this.finishing || 0) : now, 0.15);   // a room's finish is heard in full first
   }
   setIntensity(level) { this.intensity = level; }
 
@@ -97,7 +101,7 @@ export class SoundEngine {
 
   noise({ dur = 0.2, vol = 0.3, type = 'lowpass', f = 2000, f2 = null, q = 1, at = 0, dest = null, attack = 0.003 }) {
     const c = this.ctx, t = c.currentTime + at;
-    const s = c.createBufferSource(); s.buffer = this.noiseBuf;
+    const s = c.createBufferSource(); s.buffer = this.noiseBuf; s.loop = true;   // the buffer is 1 s; a longer sound goes round
     s.playbackRate.value = 0.8 + Math.random() * 0.4;
     const fl = c.createBiquadFilter(); fl.type = type; fl.Q.value = q;
     fl.frequency.setValueAtTime(f, t);
@@ -167,7 +171,7 @@ export class SoundEngine {
     const lvl = this.intensity;
     const s = step % 16;
     const chord = PROGRESSION[Math.floor(step / 16)];
-    const m = this.music;
+    const m = this.plain;
     if (s === 0) {
       // Soft pad — always on.
       chord.triad.forEach((iv) => this.tone({ type: 'triangle', f: midiHz(chord.root + 12 + iv), dur: sd * 16, vol: lvl ? 0.04 : 0.07, at, attack: 0.3, dest: m }));
@@ -202,7 +206,8 @@ export class SoundEngine {
     this.theme = th; this.step = 0; this.roomNoise = 0; this.level = levelFor(this.intensity, 0);
     if (!this.ctx) return;
     this.dropBus();
-    if (this.finishing) { this.finishing = 0; this.muffle.frequency.cancelScheduledValues(this.ctx.currentTime); }
+    this.plain.gain.setTargetAtTime(th ? 0 : 1, this.ctx.currentTime, 0.07);   // a long chord of the title never sounds under a book's first bar
+    this.finishing = 0; this.aimMuffle();
     if (th) this.newBus();
     this.nextTime = this.ctx.currentTime + 0.1;
   }
@@ -218,7 +223,7 @@ export class SoundEngine {
     this.duck.gain.cancelScheduledValues(now); this.duck.gain.setTargetAtTime(1, now, 0.02); this.duckedTill = 0;   // Survive rooms end on a SHHH!
     for (const e of finishOf(this.theme)) this.voice(e, 0.03);
     this.step = (Math.ceil(this.step / 16) * 16) % stepsOf(this.theme);
-    this.nextTime = this.finishing = now + FINISH;
+    this.nextTime = this.finishing = now + FINISH; this.aimMuffle();
     return true;
   }
 

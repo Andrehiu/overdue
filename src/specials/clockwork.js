@@ -57,6 +57,7 @@ export default {
       ...s.gears.map((g) => ({ shape: 'circle', kind: 'brake', ...brakeAt(g), r: 13, k: g.k, reach: REACH, state: g.k >= 1 ? 'done' : g === n && open(g) ? 'next' : 'idle' })),
     ];
   },
+  keep: (s) => s.gears.map((g) => ({ shape: 'circle', x: g.x, y: g.y, r: g.r })),
   draw: drawClock,
   bot(s, c) {
     const g = next(s);

@@ -2,6 +2,9 @@
 import { W, H, CELL, COLS, ROWS } from '../arena.js';
 
 export const TOP = 100;   // px: nothing to do goes above this, the HUD strip lies there
+export const EDGE = 60;   // px from the left and right walls, and 45 from the bottom one: nothing is cut off by the screen
+/** Under the fines (top left) or the Pause button (top right). */
+const inCorner = (f, x, y) => y < f.H * 0.26 && (x < f.W * 0.12 || x > f.W * 0.9);
 
 /** The arena as a special room sees it. `solid` = what walkers can't enter (shelves, deep water, outside). */
 export function makeField(arena) {
@@ -19,12 +22,12 @@ export function clearBand(arena, y0, y1) {
   if (arena.shelves) arena.shelves = arena.shelves.filter((s) => !gone.some((r) => s.x * CELL >= r.x && s.x * CELL < r.x + r.w && s.y * CELL >= r.y && s.y * CELL < r.y + r.h));
 }
 
-/** Every free cell centre inside `box` (fractions of the room), clear of the HUD strip and of both thumbs (the bottom corners). */
+/** Every free cell centre inside `box` (fractions of the room), clear of the HUD strip, the screen's edges, the HUD's corners and both thumbs (the bottom corners). */
 export function freeCells(f, [x0, y0, x1, y1] = [0, 0, 1, 1]) {
   const out = [];
   for (let cy = 0; cy < f.rows; cy++) for (let cx = 0; cx < f.cols; cx++) {
     const x = (cx + 0.5) * f.cell, y = (cy + 0.5) * f.cell;
-    if (x < x0 * f.W || x > x1 * f.W || y < Math.max(TOP, y0 * f.H) || y > y1 * f.H || (x > f.W * 0.86 && y > f.H * 0.55) || (x > f.W * 0.8 && y > f.H * 0.72) || (x < f.W * 0.18 && y > f.H * 0.72) || f.solid(x, y)) continue;
+    if (x < x0 * f.W || x > x1 * f.W || y < Math.max(TOP, y0 * f.H) || y > y1 * f.H || x < EDGE || x > f.W - EDGE || y > f.H - 45 || inCorner(f, x, y) || (x > f.W * 0.86 && y > f.H * 0.55) || (x > f.W * 0.8 && y > f.H * 0.72) || (x < f.W * 0.18 && y > f.H * 0.72) || f.solid(x, y)) continue;
     out.push({ x, y, cx, cy });
   }
   return out;
@@ -59,4 +62,28 @@ export function route(f, from, to, blocked = null) {
   const n = next[start];
   if (n < 0) return blocked ? route(f, from, to) : { x: to.x, y: to.y };
   return { x: (n % f.cols + 0.5) * f.cell, y: (((n / f.cols) | 0) + 0.5) * f.cell };
+}
+
+// ---- what else may lie in a special room: a trapped librarian, a torn page, a dropped heart ----
+/** How far each thing's picture reaches from its spot, px: left/right, up, down. HELP: the trapped librarian with the sign over the head. */
+export const HELP = { w: 34, up: 80, down: 24 }, BODY = { w: 22, up: 40, down: 24 }, PAGE = { w: 20, up: 20, down: 20 }, DROP = { w: 14, up: 14, down: 14 };
+const PAD = 12;   // the objects' own pictures are a little bigger than their spots
+
+/** The shapes nothing else may cover: the room's own keep(s) if it has one, else all it shows (rising water lies over everything anyway). */
+export const keepOut = (mod, s) => (mod.keep ? mod.keep(s) : mod.spots(s).filter((p) => p.kind !== 'water'));
+
+/** Is a thing of this size at (x, y) clear of all the shapes? */
+export function clearOf(shapes, x, y, size) {
+  return shapes.every((p) => {
+    const hw = (p.shape === 'rect' ? p.w / 2 : p.r) + PAD, hh = (p.shape === 'rect' ? p.h / 2 : p.r) + PAD;
+    return x + size.w <= p.x - hw || x - size.w >= p.x + hw || y + size.down <= p.y - hh || y - size.up >= p.y + hh;
+  });
+}
+
+/** The nearest place to (x, y) where such a thing is clear and not in a wall; the same place if there is none within `far` px. */
+export function nudge(f, shapes, x, y, size, far = 260) {
+  const ok = (u, v) => u > 30 && u < f.W - 30 && v > 60 && v < f.H - 30 && !f.solid(u, v) && clearOf(shapes, u, v, size);
+  if (clearOf(shapes, x, y, size)) return { x, y };
+  for (let r = 15; r <= far; r += 15) for (let i = 0; i < 24; i++) { const a = (i / 24) * Math.PI * 2, u = x + Math.cos(a) * r, v = y + Math.sin(a) * r; if (ok(u, v)) return { x: u, y: v }; }
+  return { x, y };
 }
