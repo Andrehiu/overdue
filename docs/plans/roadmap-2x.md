@@ -17,7 +17,7 @@
 **Order changed:** books.md had the library as 2.1. Special rooms go first because sameness is the biggest gap (critics 6-6.5, planner); the library is information and convenience.
 
 ## Boss looks (2.1, owner 24 Dec: "add both to the 2.1 plan")
-- **The Harbourmaster redrawn** in the style of the other bosses. Same fight, same hitbox, same timings, same name. Three looks, one page, the owner picks.
+- **The Harbourmaster redrawn** in the style of the other bosses. Same fight, same hitbox, same timings, same name. Owner picked look A (the folded paper boat, 24 Dec), but in blue: "the boss should match the room theme", here Lantern Harbour. Three blues shown in his own room, the owner picks.
 - **A prop for each of the 27 chapter authors** (chapters 1 to 4), so the same design isn't met four times: e.g. a night cap for Auntie Bedtime. It fits the name and book title in src/boss-names.js, changes the outline, and hides neither the eye, the warnings nor the hitbox. Drawing only, cached like the bodies, inside the speed budget.
 
 ## The seven special rooms (2.1)
