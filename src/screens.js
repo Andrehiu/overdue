@@ -552,14 +552,14 @@ export function initScreens() {
     sound.init(); sound.play('click');
     const act = b.dataset.act;
     if (act === 'play') hooks.startRun('endless');
-    else if (act === 'again') hooks.startRun(game.mode, game.wingN);
+    else if (act === 'again') hooks.startRun(game.mode, game.wingN, { picked: true });   // no "Who works tonight?": the last librarian
     else if (act === 'guideskip') { if (game.guide && game.state === 'playing') hooks.endGuide(true); }
     else if (act === 'story') openStory();
     else if (act === 'continue') { const c = contInfo(progress); if (c.again) openStory({ book: 'nightshift', animate: true }); else hooks.startRun('story', c.wing); }
     else if (act === 'nextwing') {
       if (!nextWing) return;
       if (opensNextBook(nextWing)) { game.state = 'title'; hooks.clearWorld(); setPlayer(makePlayer()); openStory({ book: bookOf(nextWing).id, wing: nextWing, animate: true }); }
-      else hooks.startRun('story', nextWing);
+      else hooks.startRun('story', nextWing, { picked: true });
     }
     else if (act === 'shop') { shopReturn = currentScreen || 'title'; renderShop(); showScreen('shop'); }
     else if (act === 'bag') { bagReturn = currentScreen === 'story' ? 'story' : 'shop'; renderBag(); showScreen('bag'); }

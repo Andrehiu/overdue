@@ -97,8 +97,8 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/ink.js` | 386 | The drawn floor (book 7, The Unwritten): the room is blank paper that draws itself around the player, and noise erases it again. |
 | `src/inkmaw.js` | 212 | Old Inkmaw, rules only: the boss of chapter 5 of The Sunken Stacks, a giant eel. Higher water makes him bolder; when the water drops he is |
 | `src/kits.js` | 88 | The Book Bag (v1.18.0): permanent kits bought with fines, packed before a run. Pure module (no DOM), unit-tested. |
-| `src/librarian-live.js` | 328 | The playable librarians in the game: who works tonight, their rules each step, what their events do and how they are drawn. |
-| `src/librarians.js` | 400 | The playable librarians: courier (today's, unchanged), the Cat, the Janitor, the Archivist and the Deputy. Pure rules (no DOM), unit-tested in |
+| `src/librarian-live.js` | 332 | The playable librarians in the game: who works tonight, their rules each step, what their events do and how they are drawn. |
+| `src/librarians.js` | 405 | The playable librarians: courier (today's, unchanged), the Cat, the Janitor, the Archivist and the Deputy. Pure rules (no DOM), unit-tested in |
 | `src/look-moments.js` | 43 | When the slow look moments may play (pure rules, no drawing). Neither moment changes a simulation step: the real-time loop in main.js |
 | `src/looks-live.js` | 213 | The build looks in play: which look leads, and where its hits, stains, paths and tears are. Drawing state only: nothing here |
 | `src/main.js` | 1999 | OVERDUE! — Night Shift at the Meme Library |
@@ -258,7 +258,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/horror-enemies.test.js` | 110 | The Horror's three small monsters: Squeaker, Long Arm, Whisperer. |
 | `test/ink.test.js` | 240 | The drawn floor (book 7): every state change, the floor under the player, never sealing, and the cost of a step. |
 | `test/inkmaw.test.js` | 117 | Old Inkmaw's rules (src/inkmaw.js). |
-| `test/librarians.test.js` | 553 | The playable librarians (src/librarians.js, src/small-duel.js): pure rules, no DOM. `LIB_BALANCE=1 node --test test/librarians.test.js` |
+| `test/librarians.test.js` | 569 | The playable librarians (src/librarians.js, src/small-duel.js): pure rules, no DOM. `LIB_BALANCE=1 node --test test/librarians.test.js` |
 | `test/look-moments.test.js` | 40 |  |
 | `test/menu-style.test.js` | 33 | The 2.2 menu style (docs/style-menus.md): readable colours, nothing under 11 px, no downloads, an icon for every Renovation. |
 | `test/merge-markers.test.js` | 15 | A leftover "=======" line sat in game.css from 1.26.3 to 1.35.0 and silently dropped the rule after it. |
@@ -310,7 +310,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/water-spawn.test.js` | 1 |  |
 | `test/western-enemies.test.js` | 106 |  |
 | `test/words.test.js` | 64 | One word per thing in every text a player can read (2.0.0). Book, chapter, room, shift; wave is endless only; enemies, fines, |
-| `scripts/qa/run.mjs` | 3244 | OVERDUE! QA suite: `npm run qa` (full) or `npm run qa -- --ci` (relaxed perf thresholds for slow CI runners). |
+| `scripts/qa/run.mjs` | 3299 | OVERDUE! QA suite: `npm run qa` (full) or `npm run qa -- --ci` (relaxed perf thresholds for slow CI runners). |
 | `scripts/build.mjs` | 51 | Bundles the game into ONE self-contained HTML file (dist/overdue.html) plus dist/version.json. |
 | `scripts/serve.mjs` | 20 | Zero-dependency static server for local play: `npm run dev` then open http://localhost:5173 |
 | `scripts/codemap.mjs` | 117 | Generates CODEMAP.md: a token-cheap index of the code, so a session (person or AI) can jump straight |
@@ -581,11 +581,11 @@ SHELF_PERKS:8 · KITS:13 · kitById:27 · STRAP_COSTS:30 · slotsFor:32 · clean
 
 ## src/librarian-live.js
 
-f:36 · notes:37 · active:43 · note:44 · startRun:47 · roomStart:55 · free:66 · roomCleared:69 · rescueShown:80 · rf:81 · drawRescue:82 · step:88 · run:100 · duelEnv:103 · stepHold:104 · duelling:114 · shhhDown:116 · shhhUp:128 · button:134 · hushed:140 · stepShot:142 · ON:152 · killed:191 · tryThrow:194 · drawPage:196 · TURNS:199 · steer:201 · slow:215 · shown:222 · drawFloor:224 · drawTop:232 · called:244 · drawDuel:245 · covered:266 · drawBody:268 · drawAbove:275 · ghost:276 · nameOf:277 · askWho:280 · closeWho:304 · safeArea:310 · autoDuel:321 · debug:327
+f:36 · notes:37 · active:43 · note:44 · picked:47 · startRun:50 · roomStart:58 · free:69 · roomCleared:72 · rescueShown:83 · rf:84 · drawRescue:85 · step:91 · run:103 · duelEnv:106 · stepHold:107 · duelling:117 · shhhDown:119 · shhhUp:131 · button:137 · hushed:143 · stepShot:145 · ON:155 · killed:194 · tryThrow:197 · drawPage:199 · TURNS:202 · steer:204 · slow:218 · shown:225 · drawFloor:227 · drawTop:235 · called:247 · drawDuel:248 · covered:269 · drawBody:271 · drawAbove:278 · ghost:279 · nameOf:280 · askWho:283 · closeWho:308 · safeArea:314 · autoDuel:325 · debug:331
 
 ## src/librarians.js
 
-TUNE:13 · LIBRARIANS:43 · librarianById:50 · tonight:53 · applyLibrarian:58 · ACT_TIME:67 · newLibrarian:70 · RULES:82 · trapPlace:178 · layStep:186 · burst:203 · settle:215 · stepLibrarian:247 · tryHurl:267 · canDuel:276 · holdDuel:284 · tapDuel:295 · cancelDuel:301 · duelCalm:307 · duelView:313 · librarianState:320 · artState:345 · RESCUE:354 · planRescue:366 · rescueSpot:380 · rescueCleared:395
+TUNE:13 · LIBRARIANS:43 · librarianById:50 · tonight:53 · roster:58 · savePick:60 · applyLibrarian:63 · ACT_TIME:72 · newLibrarian:75 · RULES:87 · trapPlace:183 · layStep:191 · burst:208 · settle:220 · stepLibrarian:252 · tryHurl:272 · canDuel:281 · holdDuel:289 · tapDuel:300 · cancelDuel:306 · duelCalm:312 · duelView:318 · librarianState:325 · artState:350 · RESCUE:359 · planRescue:371 · rescueSpot:385 · rescueCleared:400
 
 ## src/look-moments.js
 
@@ -1752,6 +1752,7 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 - 358: the art hears call, stare and draw, and the ring comes from The Western\
 - 375: same seed, same duel; going down gives the charge back
 - 541: balance comparison
+- 554: a tester shift can pick anyone and changes nothing in the save
 
 ## test/look-moments.test.js
 
@@ -2163,7 +2164,7 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 
 ## scripts/qa/run.mjs
 
-results:44 · record:45 · want:49 · recorder:51 · pool:53 · sh:56 · TYPES:72 · TARGETS:82 · FULL_TARGETS:95 · FILL_JS:98 · TITLE_FIT_JS:99 · HIT:119 · HITS:120 · shot:121 · PINNED_CHECK:129 · FIT_CHECK:164 · RETURNING_SAVE:190 · TITLE_MENUS_JS:196 · screensFlow:200 · menusFlow:764 · noticeFlow:980 · V131_SAVES:1020 · releaseSaveFlow:1021 · gamepadFlow:1072 · PORTRAIT_DEVICES:1142 · portraitRotatedFlow:1146 · ROTATIONS:1241 · rotationFlow:1246 · shapesFlow:1276 · finesFlow:1306 · act2Flow:1356 · harbourFlow:1568 · hooksFlow:1606 · eventsFlow:1642 · editionsFlow:1726 · statusFlow:1937 · buttonsFlow:1970 · readabilityFlow:2035 · castFlow:2047 · atmosphereFlow:2076 · wingsFlow:2088 · dressingFlow:2185 · looksFlow:2199 · bossClearFlow:2208 · menuStyleFlow:2278 · momentsFlow:2293 · noiseFlow:2309 · perfMeterFlow:2369 · endScreenEdgeFlow:2411 · deeperPerksFlow:2448 · lookFeelFlow:2551 · newPlayerFlow:2628 · newPerksFlow:2745 · steadyContext:2802 · basicsFlow:2820 · perfSample:3076 · perfDetail:3084 · perfChecks:3090 · md:3231
+results:44 · record:45 · want:49 · recorder:51 · pool:53 · sh:56 · TYPES:72 · TARGETS:82 · FULL_TARGETS:95 · FILL_JS:98 · TITLE_FIT_JS:99 · HIT:119 · HITS:120 · shot:121 · PINNED_CHECK:129 · FIT_CHECK:164 · RETURNING_SAVE:190 · TITLE_MENUS_JS:196 · screensFlow:200 · menusFlow:764 · noticeFlow:980 · V131_SAVES:1020 · releaseSaveFlow:1021 · gamepadFlow:1072 · PORTRAIT_DEVICES:1142 · portraitRotatedFlow:1146 · ROTATIONS:1241 · rotationFlow:1246 · shapesFlow:1276 · finesFlow:1306 · whoFlow:1358 · act2Flow:1410 · harbourFlow:1622 · hooksFlow:1660 · eventsFlow:1696 · editionsFlow:1780 · statusFlow:1991 · buttonsFlow:2024 · readabilityFlow:2089 · castFlow:2101 · atmosphereFlow:2130 · wingsFlow:2142 · dressingFlow:2239 · looksFlow:2253 · bossClearFlow:2262 · menuStyleFlow:2332 · momentsFlow:2347 · noiseFlow:2363 · perfMeterFlow:2423 · endScreenEdgeFlow:2465 · deeperPerksFlow:2502 · lookFeelFlow:2605 · newPlayerFlow:2682 · newPerksFlow:2799 · steadyContext:2856 · basicsFlow:2874 · perfSample:3131 · perfDetail:3139 · perfChecks:3145 · md:3286
 
 ## scripts/build.mjs
 
