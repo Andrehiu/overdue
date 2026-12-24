@@ -40,7 +40,9 @@ import { poseOf } from './courier-motion.js';
 import { drawCourier, drawCourierBelow, drawCourierAbove, courierGhost } from './courier-art.js';
 import { tethered, TETHER, PUDDLE, stampProgress, STAMP, stampWarn } from './editions.js';
 import { MONSTERS, BOSSES, addMonster, addBoss, tells } from './monsters.js';
-import { bannerAlpha } from './banner.js';
+import { bossKind } from './bosses.js';
+import { dashIsNoise } from './special-rooms.js';
+import { bannerAlpha, clearOfLanding, LANDING_R } from './banner.js';
 import { GUIDE_BEATS, guidePrompt } from './newplayer.js';
 import { THIEF, DROP } from './events.js';
 import { ZAP_LIFE } from './status.js';
@@ -186,6 +188,7 @@ function drawSconce(g, x, y, lamp) {
 /** Top / bottom wall sconce (dir = 1 faces down, -1 faces up): a flat bracket seen edge-on, so it never reads as a cup. Same colours as the side ones. */
 function drawBracket(g, x, y, dir, lamp) {
   g.save(); g.translate(x, y); g.scale(1, dir);
+  if (dir > 0) g.globalAlpha = 0.3;   // the top one hangs behind "ROOM 5/7": only a hint of the fixture, and no bright bulb (its light is drawn elsewhere, unchanged)
   const halo = g.createRadialGradient(0, 4, 0, 0, 4, 30);
   halo.addColorStop(0, lamp.halo); halo.addColorStop(1, 'rgba(0,0,0,0)');
   g.fillStyle = halo; g.beginPath(); g.arc(0, 4, 30, 0, TAU); g.fill();
@@ -194,8 +197,10 @@ function drawBracket(g, x, y, dir, lamp) {
   g.fillStyle = lamp.brassHi; g.fillRect(-7, -18, 14, 1.5);
   g.fillStyle = lamp.brass; g.fillRect(-2, -11, 4, 4);                              // short arm
   g.beginPath(); g.rect(-12, -7, 24, 5); g.fill(); g.stroke();                       // flat shade, edge-on
-  g.fillStyle = lamp.brassHi; g.fillRect(-11, -6, 22, 1.5);
-  g.fillStyle = lamp.bulb; g.beginPath(); g.ellipse(0, -0.5, 9, 2.2, 0, 0, TAU); g.fill();   // thin warm light strip
+  if (dir < 0) {
+    g.fillStyle = lamp.brassHi; g.fillRect(-11, -6, 22, 1.5);
+    g.fillStyle = lamp.bulb; g.beginPath(); g.ellipse(0, -0.5, 9, 2.2, 0, 0, TAU); g.fill();   // thin warm light strip
+  }
   g.restore();
 }
 
@@ -499,6 +504,7 @@ export function render() {
     ctx.fillStyle = t.color; ctx.fillText(t.text, t.x, t.y);
   }
   ctx.globalAlpha = 1;
+  mech.drawMarker?.(ctx);   // a special room: the arrow over the next thing to do
 
   // Screen-space UI (no shake)
   ctx.setTransform(s, 0, 0, s, 0, 0);
@@ -942,6 +948,7 @@ function drawHUD() {
   const dashLabel = stats.dashCharges > 1 ? `DASH×${player.dashStock}` : 'DASH';
   if (touch.enabled) {
     // On touch the on-screen buttons show their own cooldown rings + countdown.
+    btnDash.classList.toggle('hushed', dashIsNoise());
     setTouchButton(btnDash, kDash, dashReady ? 0 : player.dashCd, dashLabel);
     const duel = lib.button();   // the Deputy: hold to duel, then DRAW
     setTouchButton(btnShhh, duel ? duel.k : kShhh, duel ? 0 : shhhSecs, duel ? duel.label : shhhLabel);
@@ -976,15 +983,22 @@ function drawHUD() {
       if (game.bannerSub) txt(game.bannerSub, UW / 2 - slide, y0 + 53, 14, '#d6c8ff', 'center');
     } else {
     const kicker = isStory() && (game.banner.startsWith('ROOM ') || game.banner === game.titleBanner) ? game.kicker : '';   // book and chapter over the room number
-    ctx.globalAlpha = a * 0.6; ctx.fillStyle = '#000'; ctx.fillRect(0, UH / 2 - (kicker ? 114 : 92), UW, (game.bannerSub ? 84 : 60) + (kicker ? 22 : 0));
+    const h = (game.bannerSub ? 84 : 60) + (kicker ? 22 : 0), top = UH / 2 - (kicker ? 114 : 92), y = clearOfLanding(top, h, bossSpot()) - top + UH / 2;   // y = the strip's middle line
+    ctx.globalAlpha = a * 0.6; ctx.fillStyle = '#000'; ctx.fillRect(0, y - UH / 2 + top, UW, h);
     ctx.globalAlpha = a;
-    if (kicker) txt(kicker, UW / 2 + slide, UH / 2 - 93, 16, '#9be7dc', 'center');
-    txt(game.banner, UW / 2 + slide, UH / 2 - 50, 44, '#fff3c4', 'center');
-    if (game.bannerSub) txt(game.bannerSub, UW / 2 - slide, UH / 2 - 22, 16, '#d6c8ff', 'center');
+    if (kicker) txt(kicker, UW / 2 + slide, y - 93, 16, '#9be7dc', 'center');
+    txt(game.banner, UW / 2 + slide, y - 50, 44, '#fff3c4', 'center');
+    if (game.bannerSub) txt(game.bannerSub, UW / 2 - slide, y - 22, 16, '#d6c8ff', 'center');
     }
     ctx.globalAlpha = 1;
   }
   if (DEBUG) txt(`fps ${fps.toFixed(0)}  e${enemies.length} p${particles.length} seed ${game.seed}`, 10, UH - 60, 11, '#0f0');
+}
+
+/** Where a boss is about to land, in HUD px, or null: the room's banner keeps clear of his ring. */
+function bossSpot() {
+  const due = (t) => t.type === 'boss'; if (!spawnQueue.some(due) && !telegraphs.some(due)) return null;
+  return { y: BOSSES[bossKind()].spawnAt().y / uiK, r: LANDING_R / uiK };
 }
 
 /** A boss under the room title and noise meter: they fade, as DASH and SHHH! do. */

@@ -7,14 +7,14 @@ const pipe = () => part(`sp|${B}|pipe`, [-54, -22, 54, 26], (g) => {
   slab(g, rect(-44, -9, 88, 20, 4), PIPE, -9, 11); for (const x of [-48, 38]) slab(g, rect(x, -14, 10, 30, 3), dark(PIPE, 0.12), -14, 16);
   for (const x of [-43, 43]) for (const y of [-8, 1, 10]) fillEll(g, x, y, 1.8, 1.8, light(PIPE, 0.5)); tEll(g, 0, 1, 19, 17, dark(PIPE, 0.1), L);
 });
-/** The wheel, `done` = shut for good (it has gone green). */
-const wheel = (done) => part(`sp|${B}|wheel${done ? 1 : 0}`, [-32, -32, 32, 32], (g) => {
-  const c = done ? '#6fa896' : BRONZE; g.lineCap = 'round';
+/** The wheel: how = 'next' (bright), 'wait' (dull) or 'done' = shut for good (it has gone green). */
+const wheel = (how) => part(`sp|${B}|wheel|${how}`, [-32, -32, 32, 32], (g) => {
+  const c = how === 'done' ? '#6fa896' : how === 'next' ? BRONZE : '#6a5442'; g.lineCap = 'round';
   for (const [col, w] of [[INK, 11], [c, 6.4]]) { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); for (let i = 0; i < 5; i++) { const a = i / 5 * TAU - Math.PI / 2; g.moveTo(0, 0); g.lineTo(Math.cos(a) * R, Math.sin(a) * R); } g.stroke(); g.beginPath(); g.arc(0, 0, R, 0, TAU); g.stroke(); }
   g.strokeStyle = light(c, 0.5); g.lineWidth = 2; g.beginPath(); g.arc(0, 0, R + 1, Math.PI * 1.02, Math.PI * 1.6); g.stroke();
   for (let i = 0; i < 5; i++) { const a = (i + 0.5) / 5 * TAU - Math.PI / 2; tEll(g, Math.cos(a) * R, Math.sin(a) * R, 4.6, 4.6, c, L, 0, 3); }
   tEll(g, 0, 0, 8, 8, light(c, 0.12), L); fillEll(g, 0, 0, 2.6, 2.6, INK);
-  g.fillStyle = PALE; g.beginPath(); g.arc(0, -R, 3.2, 0, TAU); g.fill();   // a pale mark on the rim, so you see it turn
+  g.fillStyle = how === 'wait' ? '#8d8f94' : PALE; g.beginPath(); g.arc(0, -R, 3.2, 0, TAU); g.fill();   // a pale mark on the rim, so you see it turn
 });
 const sheet = (i) => part(`sp|${B}|sheet${i}`, [-14, -11, 14, 11], (g) => { tPoly(g, i ? [[-9, -6], [8, -7], [10, 5], [-8, 7]] : [[-8, -7], [9, -5], [7, 7], [-10, 5]], '#dfe6da', L, 3.2); for (const y of [-2, 2]) stroke(g, [[-5, y], [5, y]], '#8fa9ab', 1.3); });
 /** The edge of the water: a wave along the whole room. */
@@ -27,7 +27,7 @@ export function drawBail(s, ctx, env) {
     const done = v.k >= 1, hot = !!next && next.x === v.x && next.y === v.y, turning = rising(m, `k${i}`, v.k, env);
     const shut = since(m, `d${i}`, done, env), pop = 1 + 0.16 * Math.max(0, 1 - shut / 0.3), shake = turning && env.motion ? Math.sin(t * 40) * 0.6 : 0;
     if (!lit) fillEll(ctx, v.x + 2, v.y + 22, 46, 10, 'rgba(0,0,0,0.35)');
-    show(ctx, lit, hot ? 0.5 : 0.3, pipe(), v.x, v.y); show(ctx, lit, turning ? 0.35 : hot ? 0.85 : 0.45, wheel(done), v.x + shake, v.y, v.k * TAU * 1.25, pop);
+    show(ctx, lit, hot ? 0.5 : 0.15, pipe(), v.x, v.y); show(ctx, lit, turning ? 0.35 : hot ? 1 : done ? 0.3 : 0.12, wheel(done ? 'done' : hot ? 'next' : 'wait'), v.x + shake, v.y, v.k * TAU * 1.25, pop);
     if (done) return;
     // the leak: less and less as the wheel closes
     const n = env.motion ? 7 : 4, left = 1 - 0.75 * v.k; ctx.fillStyle = lit ? '#6fb4e8' : '#a9d8f5';

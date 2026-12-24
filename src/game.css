@@ -84,3 +84,6 @@ body.guiding #touchUI #btnGuideSkip { display: block; }
 #touchUI button.under:not(.held):not(.guide-hl)::before, #touchUI button.under:not(.held):not(.guide-hl) .ico { opacity: .5; }
 #touchUI button.under .lbl, #touchUI button.under .cd { text-shadow: 0 0 2px #000, 0 0 2px #000, 0 0 .25em #000, 0 1px 1px #000; }
 #touchUI button.under.cooling .lbl { opacity: 1; }
+/* A room where a dash wakes something ("Don't wake it"): DASH is dimmed, and still works. */
+#touchUI #btnDash.hushed:not(.held) { opacity: .38; filter: grayscale(1); box-shadow: none; }
+#doorCards .door .line { white-space: pre-line; }   /* a special room's reward stands on its own line */

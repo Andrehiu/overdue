@@ -310,6 +310,9 @@ body:has(#upgrade:not([hidden]), #doors:not([hidden])) #toast { top: auto; botto
 .reno .cost-line { color: #8f1d24; } .reno .tag-story { grid-area: 1 / 2; color: var(--blue); font-weight: 800; }
 .bar { display: inline-flex; gap: 1.5px; border: 1.8px solid var(--ink-line); border-radius: 4px; background: var(--ink-line); overflow: hidden; } .bar i { width: max(4.5px, calc(8px * var(--ui-scale))); height: max(7px, calc(10px * var(--ui-scale))); background: #dccb9f; } .bar i.on { background: var(--teal-b); }
 .screen .buy { position: relative; flex: none; min-height: 34px; width: max(62px, calc(86px * var(--ui-scale))); padding: 0 .1em; border-radius: 10px; } .buy::after { content: ""; position: absolute; inset: -5px -4px; }
+@media (min-width: 700px) and (max-width: 1100px) and (min-height: 600px) {   /* a small 4:3 iPad: both columns and their buttons fit the panel */
+  .shop-list { column-gap: 14px; } .reno small.lvl .bar i { width: 5px; } .screen .buy { width: 88px; }
+}
 .screen .buy.affordable { --b: var(--gold); --hi: var(--gold-hi); --lo: var(--gold-lo); color: var(--brown); }
 .screen .buy:disabled { font-size: var(--t3); background: #e5d5ac; color: #4d3a2c; border: 2px dashed #8b7561; }
 .balance { font-size: calc(var(--t2) * 1.25); font-weight: 900; color: var(--gold); text-shadow: var(--outline); }

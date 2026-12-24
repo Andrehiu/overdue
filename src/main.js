@@ -27,7 +27,7 @@ import { splits, splitHp, SPLIT, STAMP, MAX_STAMPS, stampStep, inStamp, hardback
 import { tidePhase } from './tide.js';
 import { chapterFor, WINGS, roomsIn, bossRoom, eliteRoom, SURVIVE_SECONDS, difficulty, composeRoom, layoutSeed, roomShape, openShape, specialRoom, composeExtra } from './story.js';
 import { placeName } from './book-menu.js';
-import { DOORS, soleDoor, doorOffer, applyDoor, doorReward, mysteryPrize, rarePick } from './doors.js';
+import { DOORS, doorLine, soleDoor, doorOffer, applyDoor, doorReward, mysteryPrize, rarePick } from './doors.js';
 import { GUIDE_FLAG, shouldGuide, GUIDE_BEATS, badgeFlag, badgedCards } from './newplayer.js';
 import { normalizeProgress, applyRenovations, runBonuses, unlockEverything } from './meta.js';
 import { applyKits, bagFlags, braceWeight, stampCards, applyStamp, healPickDue, kitField } from './kits.js';
@@ -567,7 +567,7 @@ function waveCleared() {
 /** A door's words. Where the Mystery Shelf can't give a cursed book yet, it doesn't say it might. */
 function doorText(d) {
   if (d?.id !== 'mystery' || !noCursedPrize(game.mode, game.wingN, progress.cleared)) return d;
-  return { ...d, line: 'Same room · a bonus perk', banner: '🎲 Mystery Shelf: a bonus perk' };
+  return { ...d, line: 'Same room · a bonus perk', gain: 'A bonus perk', banner: '🎲 Mystery Shelf: a bonus perk' };
 }
 
 /** Mystery Shelf prize: 50% a cursed book you don't own (offered: take it or walk away), otherwise a bonus perk pick before the normal one. */
@@ -739,7 +739,7 @@ function showDoors(offer) {
     b.querySelector('.key').textContent = String(i + 1);
     b.querySelector('.icon').innerHTML = icon(d.id);
     b.querySelector('strong').textContent = d.name;
-    b.querySelector('.line').textContent = doorText(d).line;
+    b.querySelector('.line').textContent = doorLine(doorText(d), d.fixed ? null : specialAt(game.wingN, game.wave + 1));
     b.addEventListener('click', () => chooseDoor(id));
     box.appendChild(b);
   });
@@ -2004,7 +2004,7 @@ if (DEBUG) {
     lib: lib.debug, game, get bg() { return bg; }, get arena() { return arena; }, get tester() { return tester; }, get cats() { return cats; }, grid: () => `${COLS}x${ROWS}`, get player() { return player; }, get rings() { return rings; }, get stamps() { return stamps; }, stampR: STAMP.r, get puddles() { return puddles; }, puddleR: PUDDLE.r, tethers: () => enemies.filter((e) => e.lead && tethered(e)).map((e) => ({ e, ax: e.x, ay: e.y, bx: e.mate.x, by: e.mate.y })), HARDBACK, TETHER, damageEnemy, counts: () => ({ books: books.length, hazards: hazards.length, rings: rings.length, particles: particles.length, texts: texts.length, flashes: flashes.length, enemies: enemies.length }), get stats() { return stats; }, ghostStat, enemies, get content() { return content; },
     clearSpawns: () => { spawnQueue.length = 0; telegraphs.length = 0; },   // scripts/danger.mjs: a room with one kind only
     fire, orbiterPositions, consts: { STORY_ENEMY_SCALE, ORBIT_RADIUS, ORBIT_RING, ORBIT_SCALE, BOSS_TRANS, MARGIN_SIDE },   // QA only (v1.15.1 look & feel checks)
-    get waterHunt() { return waterHunt; }, get holding() { return lookHolding(); }, get entrance() { return entranceOn(); }, nameCard, toast, shhhReady, doShhh, get noisy() { return isNoisy(); }, noiseMeterShown, materialise, makeEnemy, freeze: (on) => { debugFreeze = !!on; }, startRun: (m, w) => startRun(m, w, { noGuide: true }), startWave, get guide() { return game.guide; }, tipsSeen: () => tips.seen.slice(), setSurviveT: (t) => { game.surviveT = t; }, killAll: () => { for (const e of [...enemies]) killEnemy(e, 'cleanup'); spawnQueue.length = 0; telegraphs.length = 0; },
+    get waterHunt() { return waterHunt; }, get holding() { return lookHolding(); }, get entrance() { return entranceOn(); }, nameCard, toast, shhhReady, doShhh, get noisy() { return isNoisy(); }, noiseMeterShown, telegraphs, materialise, makeEnemy, freeze: (on) => { debugFreeze = !!on; }, startRun: (m, w) => startRun(m, w, { noGuide: true }), startWave, get guide() { return game.guide; }, tipsSeen: () => tips.seen.slice(), setSurviveT: (t) => { game.surviveT = t; }, killAll: () => { for (const e of [...enemies]) killEnemy(e, 'cleanup'); spawnQueue.length = 0; telegraphs.length = 0; },
     get progress() { return progress; }, setFines: (n) => { setProgress({ ...progress, fines: n }); saveProgress(); renderFineBadges(); },
     unlockAll: () => { setProgress(unlockEverything(progress)); saveProgress(); },
 

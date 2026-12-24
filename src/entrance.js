@@ -30,6 +30,12 @@ export function tick(s, dt) {
   if (!q.stamped && u >= BEATS.card[1]) { q.stamped = true; return 'stamp'; }
   return null;
 }
+/** A boss never hurts by landing on you: his body does nothing until you have once stood clear of him. `e.landed` remembers it. */
+export const LAND_GAP = 10;   // px between the two bodies that counts as clear
+export function justLanded(e, p) {
+  if (!e.landed) e.landed = Math.hypot(p.x - e.x, p.y - e.y) > p.r + Math.max(e.cr ?? e.r, e.r) + LAND_GAP;
+  return !e.landed;
+}
 const part = (u, [a, b]) => Math.max(0, Math.min(1, (u - a) / (b - a)));
 /** Where every part of the picture is: each 0..1. Reduced motion holds the finished picture. */
 export function pose(q) {

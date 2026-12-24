@@ -6,7 +6,7 @@ import { TAU } from '../util.js';
 import { route } from './place.js';
 
 // limit: until the hour strikes. pull: seconds on the brake. spin: rad/s. slip: how fast a half-pulled brake lets go.
-const TIERS = { 1: { limit: 68, pull: 4.5, spin: 0.62, slip: 0 }, 2: { limit: 62, pull: 4.6, spin: 0.62, slip: 0.25 } };
+const TIERS = { 1: { limit: 68, pull: 4.5, spin: 0.62, slip: 0 }, 2: { limit: 74, pull: 4.6, spin: 0.62, slip: 0.25 } };
 export const REACH = 34;
 const RIM = 0.66;   // the brake's distance from the hub, as a share of the gear's radius
 const PACE = 0.64;
@@ -17,7 +17,7 @@ const brakeAt = (g, a = g.a) => ({ x: g.x + Math.cos(a) * g.r * RIM, y: g.y + Ma
 const open = (g) => Math.sin(g.a) < 0;
 
 export default {
-  id: 'clock', book: 'clockwork', title: 'Stop the clock', line: 'Ride each gear. Pull its brake while it is at the top.', won: 'CLOCK STOPPED!',
+  id: 'clock', book: 'clockwork', title: 'Stop the clock', line: 'Stand by each brake while it is at the top.', won: 'CLOCK STOPPED!',
   band: (H) => [H * 0.24, H * 0.74],   // no shelves where the gears turn
   create(rng, f, tier = 1) {
     const T = TIERS[tier], r = Math.min(f.H * 0.18, f.W * 0.11);

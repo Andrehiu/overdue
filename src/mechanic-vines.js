@@ -151,7 +151,7 @@ function handle(events, a = 0) {
 
 /** A snare closed. If it caught you: one heart and a shove out of the cell (a dash slips through). Then the cell closes like any vine. */
 function snared(e) {
-  if (e.caught && player.dashT <= 0) { sim.hurtPlayer(e.x, e.y, 'vine'); pushOut(e); }
+  if (e.caught && player.dashT <= 0) { if (!(game.boss && !game.boss.landed)) sim.hurtPlayer(e.x, e.y, 'vine'); pushOut(e); }   // its warning lay under a boss who just landed on you: only the shove
   handle(shut(R.v, e.i, vineEnv(), e.max));
 }
 /** Put the player just outside the cell, by the shortest way that isn't a shelf or a closed vine. */

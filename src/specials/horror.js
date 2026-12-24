@@ -12,7 +12,7 @@ const onBoard = (s, p, pad = 0) => s.boards.find((b) => Math.abs(b.x - p.x) < BO
 const target = (s) => s.candles.find((v) => v.k < 1) || s.at;
 
 export default {
-  id: 'candles', book: 'horror', title: "Don't wake it", line: 'Creep to three candles. Every loud thing wakes something.', won: 'STILL ASLEEP!',
+  id: 'candles', book: 'horror', title: "Don't wake it", line: 'Creep to three candles. No dashing!', won: 'STILL ASLEEP!',
   quiet: true, throws: false,   // the glue holds the room's monsters back until the room fails, and the player's throws
   create(rng, f, tier = 1) {
     const T = TIERS[tier], candles = [], boards = [];
