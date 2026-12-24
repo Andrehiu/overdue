@@ -29,7 +29,7 @@ test('his warnings stay red', () => {
   assert.ok(marks.length >= 5); for (const c of marks) assert.ok(c[0] === 255 && c[1] <= 130 && c[2] <= 140, `${c}`);
 });
 test('he draws in every mode, both channels and white, with at most three sprites, and changes nothing', () => {
-  for (const mode of ['sail', 'swap', 'back', 'windup', 'charge', 'dive']) for (const lane of [0, 1]) for (const phase of [1, 2, 3, undefined]) for (const white of [false, true]) {
+  for (const mode of ['sail', 'swap', 'back', 'windup', 'ram']) for (const lane of [0, 1]) for (const phase of [1, 2, 3, undefined]) for (const white of [false, true]) {
     const e = at({ mode, lane }, { phase }), was = JSON.stringify(e), c = ctx(); H.drawHarbourmaster(c, e, 0.4, white); assert.equal(c.depth, 0); assert.equal(JSON.stringify(e), was); assert.ok(c.count.drawImage <= 3, `${c.count.drawImage}`);
   }
   const c = ctx(); H.drawHarbourmaster(c, at(undefined), 0, false); assert.equal(c.depth, 0); assert.equal(calls.nan, 0);
@@ -38,6 +38,10 @@ test('his sprites are built at the door and given back when he is left', () => {
   freeAuthor('harbourmaster'); H.warmHarbourmaster(); let n = calls.canvases;
   for (const phase of [1, 2, 3]) for (const lane of [0, 1]) for (const white of [false, true]) H.drawHarbourmaster(ctx(), at({ mode: 'sail', lane }, { phase }), 1, white);
   assert.equal(calls.canvases, n); freeAuthor('harbourmaster'); H.warmHarbourmaster(); assert.ok(calls.canvases > n, 'given back');
+});
+test('in the top channel he hangs sails-down until a charge takes him clear of the edge', () => {
+  for (const mode of ['sail', 'swap', 'back', 'windup']) { assert.ok(H.hangs({ mode, lane: 0, y: 60 }), mode); assert.ok(!H.hangs({ mode, lane: 1, y: 480 }), mode); }
+  assert.ok(H.hangs({ mode: 'ram', lane: 0, y: 60 })); assert.ok(!H.hangs({ mode: 'ram', lane: 0, y: 200 })); assert.ok(!H.hangs(null));
 });
 test('the windup shake takes two numbers from Math.random, as it always has', () => {
   const real = Math.random; let n = 0; Math.random = () => { n++; return 0.5; }; try { H.drawHarbourmaster(ctx(), at({ mode: 'windup', lane: 1 }), 0, false); H.drawHarbourmaster(ctx(), at({ mode: 'sail', lane: 1 }), 0, false); } finally { Math.random = real; } assert.equal(n, 2);

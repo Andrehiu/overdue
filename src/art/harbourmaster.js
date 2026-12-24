@@ -54,9 +54,11 @@ const ship = (up) => rimmed(up ? 'au|harbourmaster|ship-up' : 'au|harbourmaster|
 }, (g) => { lay(g, ball('#fff8ee'), 0, EY(up), 0, EYE); });
 /** Eyelid and cap in one, over the pupil. Pivot = the eye. */
 const brow = (p, up) => part(`au|harbourmaster|brow${p}${up ? '-up' : ''}`, up ? [-40, -56, 40, 14] : [-44, -66, 44, 14], (g) => { lay(g, lid(`angry${p}`, T.lid), 0, 0, 0, EYE); lay(g, rimmed('au|harbourmaster|cap', [-50, -52, 50, 18], cap), 0, up ? -17 : -20, -0.06, up ? 0.74 : 0.85); });
+/** Sails-down in the top channel, also while he winds up; he turns upright once a charge has taken him clear of the screen's edge. */
+export const hangs = (h) => !!h && h.lane === 0 && (h.mode !== 'ram' || h.y < 130);
 /** At the boss's position (render.js has already moved and scaled it). */
 export function drawHarbourmaster(ctx, e, look, white) {
-  const h = e.h, up = !!h && h.lane === 0 && (h.mode === 'sail' || h.mode === 'swap' || h.mode === 'back'), p = Math.max(1, Math.min(3, e.phase || 1)), y = EY(up);
+  const h = e.h, up = hangs(h), p = Math.max(1, Math.min(3, e.phase || 1)), y = EY(up);
   ctx.save();
   if (h && h.mode === 'windup') ctx.translate((Math.random() - 0.5) * 3, (Math.random() - 0.5) * 3);   // two draws from Math.random, as ever: the fight shares it
   ctx.translate(0, (up ? 12 : -12) + Math.sin(e.t * 2) * 1.5);   // the hull sits on the middle of its channel

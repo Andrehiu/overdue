@@ -165,7 +165,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/art/dark-monsters.js` | 163 | Monsters in the dark: a thin moonlit edge outside the light. Drawing only: the lights themselves, hitboxes and game state are not touched. |
 | `src/art/entrances.js` | 104 | The rogue authors' entrances and the last hit of a story room. Drawing only: when and how long is src/entrance.js and src/look-moments.js. |
 | `src/art/finale.js` | 91 | The end of the whole game: one full-screen picture after The Ghostwriter falls, before the stats (not wired in yet). Drawing and layout only. |
-| `src/art/harbourmaster.js` | 72 | The Harbourmaster (wing 15's boss) in the toon style: the folded-paper flagship in the colours of his own harbour, with a peaked cap. Drawing only: |
+| `src/art/harbourmaster.js` | 74 | The Harbourmaster (wing 15's boss) in the toon style: the folded-paper flagship in the colours of his own harbour, with a peaked cap. Drawing only: |
 | `src/art/horror.js` | 735 | The Horror (book 3) art: The Quiet One, Squeaker, Long Arm, Whisperer, Mort Script, footprints, lamp flicker, theme, cover, spine, chapters. |
 | `src/art/librarians-2.js` | 407 | The next two librarians (art-librarians-2): the Archivist (with traps) and the Deputy (with the small duel), and their rescue poses. |
 | `src/art/librarians.js` | 526 | Two new librarians (art-librarians-1): the Cat and the Janitor, their rescue poses, and the "Who works tonight?" screen. |
@@ -218,7 +218,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/art-clockwork.test.js` | 98 | The Clockwork Archive art (src/art/clockwork.js): every draw function runs for every state on a stub canvas, colours keep to their side, and the per-frame cost stays small. |
 | `test/art-conservatory.test.js` | 99 | The Overgrown Conservatory art (src/art/conservatory.js): every draw function runs for every state on a stub canvas, colours keep to their side, and the per-frame cost stays small. |
 | `test/art-dark-ending.test.js` | 48 | Monsters in the dark and the ending (src/art/dark-monsters.js, finale.js): everything draws on a stub canvas, on every screen, cheaply. |
-| `test/art-harbourmaster.test.js` | 45 | The Harbourmaster (src/art/harbourmaster.js): the one enemy allowed to be blue, and what keeps that readable. |
+| `test/art-harbourmaster.test.js` | 49 | The Harbourmaster (src/art/harbourmaster.js): the one enemy allowed to be blue, and what keeps that readable. |
 | `test/art-horror.test.js` | 90 | The Horror art (src/art/horror.js): every draw function runs for every state on a stub canvas, colours keep to the enemy hues, and the per-frame cost stays small. |
 | `test/art-librarians-2.test.js` | 104 | The Archivist and the Deputy (src/art/librarians-2.js): every draw function in every state on a stub canvas, the player's colours only, floor contrast, reach, cost. |
 | `test/art-librarians.test.js` | 112 | The Cat and the Janitor (src/art/librarians.js): every draw function in every state on a stub canvas, the player's colours only, floor contrast, cost, and the choice screen. |
@@ -912,7 +912,7 @@ tapCounts:18 · freeFinale:21 · at:22 · glow:23 · txt:24 · layoutFinale:26 �
 
 ## src/art/harbourmaster.js
 
-HARBOUR_COL:10 · along:14 · shape:15 · curve:16 · rimmed:18 · hull:27 · cap:42 · ship:52 · brow:56 · drawHarbourmaster:58 · warmHarbourmaster:68
+HARBOUR_COL:10 · along:14 · shape:15 · curve:16 · rimmed:18 · hull:27 · cap:42 · ship:52 · brow:56 · hangs:58 · drawHarbourmaster:60 · warmHarbourmaster:70
 
 ## src/art/horror.js
 
@@ -1188,7 +1188,8 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 - 27: his warnings stay red
 - 31: he draws in every mode, both channels and white, with at most three sprites, and changes nothing
 - 37: his sprites are built at the door and given back when he is left
-- 42: the windup shake takes two numbers from Math.random, as it always has
+- 42: in the top channel he hangs sails-down until a charge takes him clear of the edge
+- 46: the windup shake takes two numbers from Math.random, as it always has
 
 ## test/art-horror.test.js
 
