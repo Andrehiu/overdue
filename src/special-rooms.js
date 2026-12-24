@@ -2,7 +2,7 @@
 // It runs as the room's mechanic ('special'), INSTEAD of the book's own, so no room has to know about vines, gears or ink.
 //
 // THE CONTRACT: src/specials/<book>.js default-exports
-//   { id, book, title, line,                       line = the goal in one short sentence (the room banner)
+//   { id, book, title, line, rule,                 line = the goal in one short sentence (the room banner); rule = the same in 2 to 4 words (stays under the timer)
 //     create(rng, f, tier) -> s,                   f = makeField(arena) (specials/place.js): { W, H, cell, cols, rows, solid(x,y), spawn }
 //                                                  tier 1 = chapter 2, 2 = chapter 4 (harder). All state goes in s.
 //     step(s, dt, c) -> events,                    c = { player, W, H, noise, solid, wet, enemies, books, heard: [{x,y,kind}], motion }
@@ -136,7 +136,7 @@ function drawLit(ctx) {
 }
 
 const arrowK = () => Math.max(uiK, 1 / viewScale);   // never under 16 px on the screen
-const arrow = () => markerAt(run.mod, run.s, W, H, arrowK(), Math.max(TOP, 68 * uiK));
+const arrow = () => markerAt(run.mod, run.s, W, H, arrowK(), Math.max(TOP, 82 * uiK));
 /** The one arrow all seven rooms share, over the monsters, their flashes and the numbers. */
 function drawMarker(ctx) {
   const m = on() && game.state !== 'title' && arrow(); if (!m) return;
@@ -147,7 +147,8 @@ function drawMarker(ctx) {
   ctx.restore();
 }
 
-/** The one counter in the top strip. */
+const BONUS = { jump: 3, secs: 2 };   // the timer went up by more than `jump` s (a wagon cut loose): shown beside it for `secs`
+/** The one counter in the top strip, and the rule under it. */
 function drawHud(ctx) {
   if (!on() || game.state !== 'playing') return;
   const g = run.mod.goal(run.s), t = Math.ceil(g.left);
@@ -156,16 +157,19 @@ function drawHud(ctx) {
   ctx.font = `800 ${readable(15 * uiK) / uiK}px ${ROUND}`; ctx.textAlign = 'center';
   ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(0,0,0,0.75)'; ctx.strokeText(text, UW / 2, 45);
   ctx.fillStyle = '#cfe8ff'; ctx.fillText(text, UW / 2, 45);
+  if (run.mod.rule) { ctx.strokeText(run.mod.rule, UW / 2, 61); ctx.fillStyle = COL.next; ctx.fillText(run.mod.rule, UW / 2, 61); }
+  if (run.bonus && game.time - run.bonus.at < BONUS.secs) { const x = UW / 2 + ctx.measureText(text).width / 2 + 12; ctx.textAlign = 'left'; ctx.strokeText(run.bonus.text, x, 45); ctx.fillStyle = COL.next; ctx.fillText(run.bonus.text, x, 45); }
   ctx.restore();
 }
 
 addMechanic('special', {
   step(dt) {
     if (!on()) return;
-    run.t += dt;
+    run.t += dt; const before = run.mod.goal(run.s).left;
     const events = run.mod.step(run.s, dt, view());
     run.heard.length = 0;
     for (const ev of events) handle(ev);
+    const up = run.mod.goal(run.s).left - before; if (up > BONUS.jump) run.bonus = { text: `+${Math.round(up)} s`, at: game.time };
     if (run.t >= HARD_CAP) finish('fail');
   },
   noise(x, y, loud, kind) { if (on()) run.heard.push({ x, y, kind }); },
@@ -176,10 +180,11 @@ addMechanic('special', {
   playerSpeed: (x, y) => (on() && run.mod.playerSpeed ? run.mod.playerSpeed(run.s, x, y) : 1),
   targets: () => (on() && run.mod.targets ? run.mod.targets(run.s) : []),
   ownsStrip: () => on(),
+  goalSpot: () => (on() ? arrow()?.spot || null : null),
   specialDone: () => run?.over === 'done',
   wonWord: () => (run?.over === 'done' ? run.mod.won || 'DONE!' : null),
   drawFloor, drawLit, drawMarker, drawHud,
 });
 
 /** For the debug hook and the balance bot. */
-export const specialState = () => run && { id: run.mod.id, over: run.over, t: run.t, s: run.s, goal: run.mod.goal(run.s), spots: run.mod.spots(run.s), marker: on() ? arrow() : null, bot: () => run.mod.bot(run.s, view()) };
+export const specialState = () => run && { id: run.mod.id, rule: run.mod.rule, over: run.over, t: run.t, s: run.s, goal: run.mod.goal(run.s), spots: run.mod.spots(run.s), marker: on() ? arrow() : null, bot: () => run.mod.bot(run.s, view()) };

@@ -17,7 +17,7 @@ const stand = (s, i) => ({ x: Math.max(EDGE, Math.min(s.f.W - EDGE, xOf(s, i))),
 const laneY = (H) => (Math.floor((H * 0.36) / CELL) + 0.5) * CELL;
 
 export default {
-  id: 'train', book: 'western', title: 'The train robbery', line: 'Cut the wagons loose! Stand by each hook.', won: 'TRAIN ROBBED!',
+  id: 'train', book: 'western', title: 'The train robbery', line: 'Cut the wagons loose! Stand by each hook.', rule: 'Stand by each hook', won: 'TRAIN ROBBED!',
   band: (H) => [laneY(H) - CELL * 1.5, laneY(H) + CELL * 2],   // no shelf stands on the track or just under it
   create(rng, f, tier = 1) {
     const T = TIERS[tier], gap = f.W * 0.45;

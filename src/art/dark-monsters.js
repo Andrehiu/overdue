@@ -17,23 +17,26 @@ import { depthOf, isHead, wormRad } from '../enemy-art.js';
 export const DARK_LOOK = 'edge';
 export const EDGE = '#d5e0ff', EDGE_W = 1.7, EDGE_A = 0.72, SHOWS_AT = 0.35, FADE = 0.15;   // moonlight: thinner and dimmer than the elite's gold (2 px, 0.9), far from the warning red
 const yes = () => true, not = (...s) => (e) => !s.includes(e.w?.state);
+/** In The Horror and The Unwritten (light.bright) the floor is darkest: a wider, brighter edge that comes in sooner. */
+export const BRIGHT = { w: 2.6, a: 1, shows: 0.15 };
+let bright = false; const width = () => (bright ? BRIGHT.w : EDGE_W), strength = () => (bright ? BRIGHT.a : EDGE_A);
 export const WHO = {
   bunny: yes, notice: yes, patron: yes, worm: yes, golem: yes, coin: yes, boat: yes, eel: (e) => e.ph === 'up',
   whisperer: yes, tumble: yes, rattler: yes, dust: yes, vulture: yes, snapdragon: yes, puff: not('warn', 'cloud'), hog: yes, mantis: not('flat'),
-  tick: not('ride', 'burst'), shark: yes, crab: yes, cuckoo: not('shut'), pen: yes, draft: yes,
+  tick: not('ride', 'burst'), shark: yes, crab: yes, cuckoo: not('shut'), pen: yes, draft: yes, squeaker: (e) => e.state !== 'broken',
 };
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
 
 /** The pale edge of one cached sprite: its outline with the sprite itself cut out, stronger on the lamp side (upper left). Works for square sprites (half) and boxed ones (bw, bh). */
 export function edgeOf(c) {
-  if (c._edge) return c._edge;
-  const bw = c.bw || c.half * 2, d = c.width / bw, p = Math.ceil(EDGE_W * d) + 1, o = document.createElement('canvas'); o.width = c.width + p * 2; o.height = c.height + p * 2;
-  const g = o.getContext('2d'), w = o.width, h = o.height; for (let i = 0; i < 16; i++) g.drawImage(c, p + Math.cos(i / 16 * TAU) * EDGE_W * d, p + Math.sin(i / 16 * TAU) * EDGE_W * d);
+  const EW = width(); if (c._edge?.wide === EW) return c._edge;
+  const bw = c.bw || c.half * 2, d = c.width / bw, p = Math.ceil(EW * d) + 1, o = document.createElement('canvas'); o.width = c.width + p * 2; o.height = c.height + p * 2;
+  const g = o.getContext('2d'), w = o.width, h = o.height; for (let i = 0; i < 16; i++) g.drawImage(c, p + Math.cos(i / 16 * TAU) * EW * d, p + Math.sin(i / 16 * TAU) * EW * d);
   g.globalCompositeOperation = 'source-in'; g.fillStyle = EDGE; g.fillRect(0, 0, w, h);
   g.globalCompositeOperation = 'destination-out'; g.drawImage(c, p, p);
   const q = g.createLinearGradient(w * 0.2, h * 0.15, w * 0.8, h * 0.85); q.addColorStop(0, 'rgba(0,0,0,1)'); q.addColorStop(1, 'rgba(0,0,0,0.55)');
   g.globalCompositeOperation = 'destination-in'; g.fillStyle = q; g.fillRect(0, 0, w, h);
-  o.kx = w / c.width; o.ky = h / c.height; return (c._edge = o);
+  o.kx = w / c.width; o.ky = h / c.height; o.wide = EW; return (c._edge = o);
 }
 /** An eye catching the light: a pale disc with a slit of dark and a soft halo, for a pupil of radius r. */
 export const glint = (r) => spr(`dark|glint|${r.toFixed(2)}`, r * 3 + 1, (g) => {
@@ -108,7 +111,7 @@ for (const f of ['beginPath', 'closePath', 'moveTo', 'lineTo', 'arc', 'arcTo', '
 
 /** Move `e`'s edge toward how dark it stands (0..1), over FADE seconds, so it never blinks at the rim of a lamp. New monsters start where they are. */
 function fade(e, light, dt) {
-  const t = clamp01((darkAt(e.x, e.y, light) * ownLight(e, light.hull) - SHOWS_AT) / 0.35), k = e._dark;
+  const t = clamp01((darkAt(e.x, e.y, light) * ownLight(e, light.hull) - (light.bright ? BRIGHT.shows : SHOWS_AT)) / 0.35), k = e._dark;
   return (e._dark = k === undefined ? 0 : t > k ? Math.min(t, k + dt / FADE) : Math.max(t, k - dt / FADE));
 }
 let frame = 0, turn = 0;
@@ -121,7 +124,7 @@ export function drawEdge(ctx, e, drawOne, k, m = PLAIN, look = DARK_LOOK) {
     if (!e._big && look === 'edge') { pass.big = 0; pass.was = Infinity; pass.begin(m); drawOne(pass, e); e._big = pass.big; }   // first time: only find out which part is the body
     pass.was = e._big; pass.big = 0; pass.begin(m); drawOne(pass, e); if (pass.big) e._big = pass.big;
   }
-  now.at = frame; ctx.globalAlpha = k * (look === 'glint' ? 0.95 : EDGE_A);
+  now.at = frame; ctx.globalAlpha = k * (look === 'glint' ? 0.95 : strength());
   for (let i = 0, q = now.rec; i < q.length; i += 4) {
     const x = ox + q[i + 1], y = oy + q[i + 2], t = q[i + 3];
     if (!t) { ctx.drawImage(q[i], Math.round(x), Math.round(y)); continue; }
@@ -129,8 +132,10 @@ export function drawEdge(ctx, e, drawOne, k, m = PLAIN, look = DARK_LOOK) {
   }
 }
 const LEVELS = 4, lanes = Array.from({ length: LEVELS }, () => []);   // worm segments by strength: one path each
-export function drawDarkEdges(ctx, enemies, drawOne, light, dt) {
-  let worms = 0, m = null; builds = 0; frame++;
+/** same = a second list in the same frame. */
+export function drawDarkEdges(ctx, enemies, drawOne, light, dt, same = false) {
+  let worms = 0, m = null; if (!same) { builds = 0; frame++; }
+  if (bright !== !!light.bright) { bright = !!light.bright; freeDark(); }
   for (const e of enemies) {
     const may = WHO[e.type];
     if (!may || e.elite || e.dead) continue;
@@ -150,7 +155,7 @@ function wormEdges(ctx) {
   ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = EDGE;
   for (let i = 0; i < LEVELS; i++) {
     const list = lanes[i]; if (!list.length) continue;
-    ctx.globalAlpha = EDGE_A * 0.9 * (i + 1) / LEVELS; ctx.lineWidth = EDGE_W * (list[0].vs || 1); ctx.beginPath();
+    ctx.globalAlpha = strength() * 0.9 * (i + 1) / LEVELS; ctx.lineWidth = width() * (list[0].vs || 1); ctx.beginPath();
     for (const e of list) {
       const L = e.leader, f = e._next, a = dir(e), back = f && !f.dead && f.leader === e && f._p ? mid(dir(f), a) : a, front = L._p && !isHead(L) ? mid(a, dir(L)) : a, v = e.vs || 1, r0 = (wormRad(depthOf(e)) + 2.4) * v, r1 = (wormRad(Math.max(0, depthOf(e) - 1)) + 2.4) * v;
       const cut = isHead(L) ? Math.min(1, 11 * v / Math.max(1, Math.hypot(e._lp.x - e._p.x, e._lp.y - e._p.y))) : 0, x1 = e._lp.x + (e._p.x - e._lp.x) * cut, y1 = e._lp.y + (e._p.y - e._lp.y) * cut;   // stop at the head's own edge

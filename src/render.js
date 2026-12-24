@@ -11,7 +11,7 @@ import { drawLooksFloor, drawLooksTop, drawWarmHit, drawLookThrown, drawLookOrbi
 import { W, H, SAFE, CELL, COLS, ROWS, areaK, PORTRAIT } from './arena.js';
 import { RIM, poolRim, rimSides } from './pool-rim.js';
 import { under } from './btnfade.js';
-import { crowdAt, rimAlpha, overBoss, titleAlpha, UNDER_TITLE } from './clarity.js';
+import { crowdAt, rimAlpha, overBoss, titleAlpha, UNDER_TITLE, bossBox } from './clarity.js';
 import { drawRim } from './art/rim.js';
 import { vineRoom } from './mechanic-vines.js';
 import { vineCells } from './vines.js';
@@ -43,7 +43,7 @@ import { tethered, TETHER, PUDDLE, stampProgress, STAMP, stampWarn } from './edi
 import { MONSTERS, BOSSES, addMonster, addBoss, tells } from './monsters.js';
 import { bossKind } from './bosses.js';
 import { dashIsNoise } from './special-rooms.js';
-import { bannerAlpha, clearOfLanding, LANDING_R } from './banner.js';
+import { bannerAlpha, clearOfLanding, LANDING_R, stripSpot } from './banner.js';
 import { GUIDE_BEATS, guidePrompt } from './newplayer.js';
 import { THIEF, DROP } from './events.js';
 import { ZAP_LIFE } from './status.js';
@@ -641,11 +641,13 @@ function rim(r, a = 0.55) {
 
 // What draws each type: its own `draw` in the monster table (src/monsters.js), else src/enemy-art.js.
 const artEnv = { player: null, playing: false, motion: true };
+const NEAR_GOAL = 80, GOAL_FLASH = 0.6;
 function drawEnemy(e) {
   const draw = MONSTERS[e.type]?.draw;
   artEnv.player = player; artEnv.playing = game.state === 'playing'; artEnv.motion = settings.motion;
-  if (draw) return draw(ctx, e, artEnv);
-  drawArtEnemy(ctx, e, artEnv);
+  const paint = draw || drawArtEnemy, spot = e.flash > 0 && !e.bossKind ? mech.goalSpot?.() : null;
+  if (!spot || Math.hypot(e.x - spot.x, e.y - spot.y) > NEAR_GOAL) return paint(ctx, e, artEnv);
+  const hit = e.flash; e.flash = 0; paint(ctx, e, artEnv); e.flash = hit; faint(ctx, GOAL_FLASH, () => paint(ctx, e, artEnv));   // beside a special room's goal: a tint, not a white blot
 }
 /** The common boss frame (turned toward the player, scaled, transforming); each boss draws itself inside it. `white` draws the art's white pose:
  *  bosses get it only as a faint copy on top (src/flash.js), so e.flash is off for the normal drawing. */
@@ -678,13 +680,15 @@ function titleLamp() {
 /** A thin moonlit edge on every monster outside the light (src/art/dark-monsters.js). The lights are untouched. */
 const darkLight = { lamps: null, player: null, reach: 230, W: 0, H: 0, boss: null, hull: false };
 let darkT = 0;
-const drawOnto = (g, e) => { const draw = MONSTERS[e.type]?.draw || drawArtEnemy; draw(g, e, artEnv); };
+const drawOnto = (g, e) => { const draw = e.paint || MONSTERS[e.type]?.draw || drawArtEnemy; draw(g, e, artEnv); };
 function darkEdges() {
   const dt = Math.max(0, Math.min(0.1, game.time - darkT)); darkT = game.time;
   if (!enemies.length || game.state === 'title' || game.state === 'gameover') return;
   Object.assign(darkLight, { lamps: LAMPS, player, reach: 230 * stats.lanternScale, W, H, boss: game.boss, hull: arena.shape === 'hull' });
   artEnv.player = player; artEnv.playing = game.state === 'playing'; artEnv.motion = settings.motion;
+  const book = isStory() ? bookOf(game.wingN)?.id : ''; darkLight.bright = book === 'horror' || book === 'unwritten';
   drawDarkEdges(ctx, enemies, drawOnto, darkLight, dt);
+  const more = mech.litToo?.(); if (more?.length) drawDarkEdges(ctx, more, drawOnto, darkLight, dt, true);
 }
 function drawTells() {
   for (const e of enemies) {
@@ -942,7 +946,7 @@ function drawHUD() {
     if (game.state === 'playing' && !game.boss) txt(`${left} ${left === 1 ? 'enemy' : 'enemies'} left`, UW / 2, 44, 11, 'rgba(232,217,176,0.8)', 'center');
   }
   ctx.globalAlpha = Math.max(seen, UNDER_TITLE);
-  if (noiseMeterShown()) drawNoise(isSurvive() ? 108 : 58);
+  if (noiseMeterShown()) drawNoise(isSurvive() ? 108 : mech.ownsStrip?.() ? 68 : 58);
   ctx.globalAlpha = 1;
   drawGuidePrompt();
   // Cooldowns
@@ -982,11 +986,11 @@ function drawHUD() {
     const a = bannerAlpha(game.bannerT, game.bannerDur);
     const slide = (1 - a) * 30;
     if (game.bannerTop) {   // boss intro: a short strip under the HUD row (hearts, room plate, score stay clear), arena untouched
-      const x0 = bossStripX0(), w = Math.max(200, UW - 2 * x0), y0 = 56;   // starts right of the hearts block (it is scaled up on phones)
-      ctx.globalAlpha = a * 0.6; ctx.fillStyle = '#000'; ctx.fillRect(x0, y0, w, game.bannerSub ? 62 : 42);
+      const x0 = bossStripX0(), { x: cx, y: y0, w } = stripSpot(UW, Math.max(200, UW - 2 * x0), game.bannerSub ? 62 : 42, hudBox(bossBox(game.boss)), hudBox({ x: player.x - 28, y: player.y - 34, w: 56, h: 62 }), UH * 0.72);   // starts right of the hearts block (it is scaled up on phones), but never over his face
+      ctx.globalAlpha = a * 0.6; ctx.fillStyle = '#000'; ctx.fillRect(cx - w / 2, y0, w, game.bannerSub ? 62 : 42);
       ctx.globalAlpha = a;
-      txt(game.banner, UW / 2 + slide, y0 + 32, 30, '#fff3c4', 'center', w - 20);
-      if (game.bannerSub) txt(game.bannerSub, UW / 2 - slide, y0 + 53, 14, '#d6c8ff', 'center', w - 20);
+      txt(game.banner, cx + slide, y0 + 32, 30, '#fff3c4', 'center', w - 20);
+      if (game.bannerSub) txt(game.bannerSub, cx - slide, y0 + 53, 14, '#d6c8ff', 'center', w - 20);
     } else {
     const kicker = isStory() && (game.banner.startsWith('ROOM ') || game.banner === game.titleBanner) ? game.kicker : '';   // book and chapter over the room number
     const h = (game.bannerSub ? 84 : 60) + (kicker ? 22 : 0), top = UH / 2 - (kicker ? 114 : 92), y = clearOfLanding(top, h, bossSpot()) - top + UH / 2;   // y = the strip's middle line
@@ -1001,6 +1005,7 @@ function drawHUD() {
   if (DEBUG) txt(`fps ${fps.toFixed(0)}  e${enemies.length} p${particles.length} seed ${game.seed}`, 10, UH - 60, 11, '#0f0');
 }
 
+const hudBox = (b) => b && { x: b.x / uiK, y: b.y / uiK, w: b.w / uiK, h: b.h / uiK };
 /** Where a boss is about to land, in HUD px, or null: the room's banner keeps clear of his ring. */
 function bossSpot() {
   const due = (t) => t.type === 'boss'; if (!spawnQueue.some(due) && !telegraphs.some(due)) return null;

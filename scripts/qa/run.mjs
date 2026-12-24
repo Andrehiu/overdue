@@ -2271,15 +2271,16 @@ async function roomTextFlow(name, viewport) {
       ['duel-bell', (O) => { O.startRun('story', 24); O.startWave(3); O.god(); for (let i = 0; i < 7200 && O.duel?.duel?.state !== 'toll'; i++) { O.player.hp = 999; O.stepN(1); } O.stepN(20); }],
       ['trapped', (O) => { for (let k = 0; k < 30; k++) { O.startRun('story', [7, 12, 17, 22, 27, 32][k % 6]); const q = O.lib.plan(); if (q) { O.startWave(q.room); O.god(); O.stepN(500); break; } } }],
     ];
-    const least = viewport.width === 667 ? 10 : 11, bad = { small: [], font: [], cut: [], over: [] }; let words = 0;
+    const least = viewport.width === 667 ? 10 : 11, bad = { small: [], font: [], cut: [], over: [], rule: [] }; let words = 0;
     for (const [id, set, arg] of scenes) {
       await page.evaluate(`(() => { const O = __overdue; O.freeze(false); O.drive(true); (${set})(O, ${JSON.stringify(arg ?? null)}); O.freeze(true); O.drive(false); })()`);
       await page.waitForTimeout(400);   // fixed-wait ok: CSS fades settle before the measure and the screenshot
       const r = await page.evaluate(() => {
         window.__said = []; __overdue.render(); const said = window.__said; window.__said = null; const c = document.getElementById('game');
         const dom = [...document.querySelectorAll('#touchUI .lbl, #touchUI .cd, #btnGuideSkip, #toast, #bossLine')].filter((e) => e.getClientRects().length && e.textContent.trim()).map((e) => ({ t: e.textContent.slice(0, 30), px: parseFloat(getComputedStyle(e).fontSize), font: getComputedStyle(e).fontFamily }));
-        return { w: c.clientWidth, h: c.clientHeight, said: said.filter((q) => !q.t.startsWith('fps ')), dom };
+        return { rule: __overdue.special?.over ? '' : __overdue.special?.rule || '', w: c.clientWidth, h: c.clientHeight, said: said.filter((q) => !q.t.startsWith('fps ')), dom };
       });
+      if (r.rule && !r.said.some((q) => q.t === r.rule)) bad.rule.push(id);
       words += r.said.length + r.dom.length;
       for (const q of [...r.said, ...r.dom]) { if (q.px < least - 0.06) bad.small.push(`${id}: "${q.t}" ${q.px.toFixed(1)}`); if (!q.font.includes('ui-rounded')) bad.font.push(`${id}: "${q.t}"`); }
       const hud = r.said.filter((q) => !/^[+×]?[\d.]+!?$/.test(q.t) && q.a > 0.3 && !q.tilt);   // damage numbers may cross a line for a moment
@@ -2290,7 +2291,23 @@ async function roomTextFlow(name, viewport) {
     record(area, `every word in a room is ${least} px or more`, words > 100 && !bad.small.length, `${words} words; ${bad.small.join('; ')}`);
     record(area, "every word in a room is in the menus' rounded font", !bad.font.length, bad.font.join('; '));
     record(area, 'no word is cut off at the edge of the screen', !bad.cut.length, bad.cut.join('; '));
+    record(area, "a special room's rule stays under its timer", !bad.rule.length, bad.rule.join('; '));
     record(area, 'no line lies on another', !bad.over.length, bad.over.join('; '));
+    const deals = [];
+    for (const n of [3, 4, 5]) {   // the perk screen: a Masterwork message lies on no card, the hint line on no tag
+      await page.evaluate((k) => {
+        const O = __overdue; O.freeze(false); O.startRun('story', 12); O.startWave(3); O.god(); O.game.cards = k; O.showUpgrades(); O.toast('🏆 Masterwork: Infinite Bookmark', 9000);
+        const tip = document.getElementById('perkTip'); tip.hidden = false; tip.textContent = 'Perks stack to ●●●, and every level adds +10% book damage. Max one and its Masterwork comes with it.';
+        const c = document.querySelectorAll('#cards .card'); c[0].classList.add('new'); const s = c[1].querySelector('.stamp'); s.textContent = 'Unlocked'; s.style.display = 'block';
+      }, n);
+      await page.waitForTimeout(900);   // fixed-wait ok: the cards are dealt before the measure
+      deals.push(await page.evaluate(() => {
+        const rot = document.body.classList.contains('rot'), box = (e) => { const q = e.getBoundingClientRect(); return rot ? { l: q.top, r: q.bottom, t: innerWidth - q.right, b: innerWidth - q.left } : { l: q.left, r: q.right, t: q.top, b: q.bottom }; };
+        const cards = [...document.querySelectorAll('#cards .card')], t = box(document.getElementById('toast')), tip = box(document.getElementById('perkTip'));
+        return { onCard: cards.some((e) => { const q = box(e); return t.l < q.r && q.l < t.r && t.t < q.b - 1 && q.t < t.b; }), gap: Math.min(box(cards[1].querySelector('.stamp')).t, box(cards[0]).t + parseFloat(getComputedStyle(cards[0], '::before').top) - 3) - tip.b };
+      }));
+    }
+    record(area, 'perk screen: a Masterwork message lies on no card, the hint line on no tag', deals.every((q) => !q.onCard && q.gap >= -0.5), JSON.stringify(deals));
   } catch (e) { record(area, 'room text flow completed', false, e.message.split('\n')[0]); }
   await ctx.close();
   return record.list;
