@@ -103,8 +103,8 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/kits.js` | 88 | The Book Bag (v1.18.0): permanent kits bought with fines, packed before a run. Pure module (no DOM), unit-tested. |
 | `src/librarian-live.js` | 343 | The playable librarians in the game: who works tonight, their rules each step, what their events do and how they are drawn. |
 | `src/librarians.js` | 409 | The playable librarians: courier (today's, unchanged), the Cat, the Janitor, the Archivist and the Deputy. Pure rules (no DOM), unit-tested in |
-| `src/library-screen.js` | 96 | The library tab of the Renovations screen (#libraryPanel): the three rooms side by side, and under them the picked one with |
-| `src/library.js` | 81 | The library (2.2): fines rebuild a place. Three rooms, each restored in 3 steps. Pure module (no DOM), unit-tested in |
+| `src/library-screen.js` | 97 | The library tab of the Renovations screen (#libraryPanel): the three rooms side by side, and under them the picked one with |
+| `src/library.js` | 82 | The library (2.2): fines rebuild a place. Three rooms, each restored in 3 steps. Pure module (no DOM), unit-tested in |
 | `src/look-moments.js` | 46 | When the slow look moments may play (pure rules, no drawing). Neither moment changes a simulation step: the real-time loop in main.js |
 | `src/looks-live.js` | 217 | The build looks in play: which look leads, and where its hits, stains, paths and tears are. Drawing state only: nothing here |
 | `src/main.js` | 2071 | OVERDUE! — Night Shift at the Meme Library |
@@ -176,7 +176,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/art/horror.js` | 735 | The Horror (book 3) art: The Quiet One, Squeaker, Long Arm, Whisperer, Mort Script, footprints, lamp flicker, theme, cover, spine, chapters. |
 | `src/art/librarians-2.js` | 408 | The next two librarians (art-librarians-2): the Archivist (with traps) and the Deputy (with the small duel), and their rescue poses. |
 | `src/art/librarians.js` | 527 | Two new librarians (art-librarians-1): the Cat and the Janitor, their rescue poses, and the "Who works tonight?" screen. |
-| `src/art/library.js` | 115 | The library's three rooms (2.2), in four states each: ruin, swept, furnished, lit. Drawing only, ported from the owner's |
+| `src/art/library.js` | 139 | The library's three rooms (2.2), in four states each: ruin, swept, furnished, lit. Drawing only, ported from the owner's |
 | `src/art/looks-2-builds.js` | 446 | The nine builds of art-looks-2: only what each one looks like. When and where to call them: src/art/looks-2.js. Drawing only, like looks.js. |
 | `src/art/looks-2.js` | 172 | Build looks 2 (art-looks-2): the other nine perks. Same rules and same calls as src/art/looks.js, which passes these builds on, so the game only imports looks.js. |
 | `src/art/looks-base.js` | 41 | What the first three build looks (looks.js) and the combo looks (looks-combo.js) share: their colours, small shapes and floor marks. |
@@ -645,11 +645,11 @@ TUNE:14 · LIBRARIANS:44 · librarianById:51 · tonight:54 · roster:59 · saveP
 
 ## src/library-screen.js
 
-cache:12 · el:14 · button:15 · hasNow:18 · picture:25 · card:36 · renderLibrary:51
+cache:12 · el:14 · button:15 · hasNow:18 · picture:25 · card:36 · renderLibrary:52
 
 ## src/library.js
 
-PRICES:11 · SNACKS:17 · ROOMS:24 · roomById:33 · step:35 · normalizeLibrary:38 · stepsOf:49 · roomOpen:50 · lockLine:52 · priceOf:53 · canRestore:54 · restore:57 · snackOf:65 · snackById:66 · chooseSnack:67 · mapLine:75
+PRICES:11 · SNACKS:17 · ROOMS:24 · roomById:34 · step:36 · normalizeLibrary:39 · stepsOf:50 · roomOpen:51 · lockLine:53 · priceOf:54 · canRestore:55 · restore:58 · snackOf:66 · snackById:67 · chooseSnack:68 · mapLine:76
 
 ## src/look-moments.js
 
@@ -977,7 +977,7 @@ WHO_IDS:50 · ACTS:51 · SWEEP:53 · COL:55 · clamp01:62 · ease:63 · at:64 ·
 
 ## src/art/library.js
 
-WALL:10 · box:12 · path:13 · inked:14 · BOOK_C:15 · books:18 · lamp:25 · steam:35 · ruin:40 · ROOM:51 · drawRoom:101
+WALL:10 · box:12 · path:13 · inked:14 · BOOK_C:15 · books:18 · lamp:25 · steam:35 · HINT:40 · ruin:63 · ROOM:75 · drawRoom:125
 
 ## src/art/looks-2-builds.js
 
