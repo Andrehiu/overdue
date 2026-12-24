@@ -14,7 +14,7 @@ import { drawHiss, drawHissTop, drawSweep, drawSweepTop, drawHurled, drawBucketP
 import { W, H, COLS, ROWS, CELL, isSolidPx } from './arena.js';
 import { roomsIn, roomKind } from './story.js';
 import { addLibrarian } from './book-progress.js';
-import { pendingLibrarians, seenFlag, playedFlag, isFresh } from './librarian-news.js';
+import { newsFor, seenFlag, rescueFlag, playedFlag, isFresh } from './librarian-news.js';
 import { showNewLibrarian, closeNews, newsOpen } from './librarian-news-screen.js';
 import { makeCourier, poseOf } from './courier-motion.js';
 import { toast } from './screens.js';
@@ -93,7 +93,7 @@ export function roomCleared() {
   if (s?.rule === 'duel') { cancelDuel(s).forEach(run); calm = false; hold = null; shot = null; }
   for (const ev of rescueCleared(plan, game.wave)) {
     plan.at = game.time;
-    if (!tester.on) { setProgress(addLibrarian(progress, ev.id)); saveProgress(); }   // tester runs unlock nothing
+    if (!tester.on) { setProgress(addLibrarian(progress, ev.id)); saveProgress(); markTip(rescueFlag(ev.id, game.wingN)); }   // tester runs unlock nothing
     toast(`You freed ${nameOf(ev.id)}!`, 3600, true);
     sound.play('upgrade');
   }
@@ -335,22 +335,19 @@ let announced = [];           // names shown at this chapter end, for the end sc
 export const newsUp = newsOpen;
 export const newNames = () => announced;
 
-/** Show whoever is waiting, one after the other, then `next()`. Nobody waiting (endless, tester mode too): `next()` at once. */
+/** At most one screen a chapter end (newsFor says whose), then `next()`. Nobody to show: `next()` at once. */
 export function announce(next) {
   if (newsOpen()) return;
-  const queue = pendingLibrarians({ rescued: progress.books?.librarians, seen: tips.seen, story: game.mode === 'story', tester: tester.on, known: LIBRARIANS.map((l) => l.id) });
-  const hearts = (id) => applyKits(applyRenovations(applyLibrarian(baseStats(), id), progress), progress.bag, 'story').maxHp;
-  const step = () => {
-    const id = queue.shift();
-    if (!id) { closeNews(); next(); return; }
-    const l = librarianById(id);
-    const done = () => { markTip(seenFlag(id)); announced.push(l.name); sound.play('click'); closeNews(); step(); };
-    try {
-      showNewLibrarian({ id, name: l.name, line: l.line, speed: l.speed, hearts: hearts(id), courierHearts: hearts('courier'), onLater: done, onPlay: () => { setProgress(savePick(progress, id)); saveProgress(); done(); } });
-      sound.play('upgrade');
-    } catch (e) { console.error(e); closeNews(); next(); }   // no picture: the result at once, and they are announced next time
-  };
-  step();
+  const { show: id, quiet } = newsFor({ rescued: progress.books?.librarians, seen: tips.seen, story: game.mode === 'story', tester: tester.on, known: LIBRARIANS.map((l) => l.id), picked: progress.books?.who, worked: game.who, wing: game.wingN });
+  for (const q of quiet) markTip(seenFlag(q));
+  if (!id) { next(); return; }
+  const hearts = (who) => applyKits(applyRenovations(applyLibrarian(baseStats(), who), progress), progress.bag, 'story').maxHp;
+  const l = librarianById(id);
+  const done = () => { markTip(seenFlag(id)); announced = [l.name]; sound.play('click'); closeNews(); next(); };
+  try {
+    showNewLibrarian({ id, name: l.name, line: l.line, speed: l.speed, hearts: hearts(id), courierHearts: hearts('courier'), onLater: done, onPlay: () => { setProgress(savePick(progress, id)); saveProgress(); done(); } });
+    sound.play('upgrade');
+  } catch (e) { console.error(e); closeNews(); next(); }   // no picture: the result at once, and they are announced next time
 }
 
 /** The notch and home-bar insets in px (game.css sets --sa-*, turned with the page). */
