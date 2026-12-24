@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-24T05:24:46Z",
- "headline": "2.1 is merged into 2.0 and in the preview; the first full check passed. Balance and clean-up of the special rooms are still running. Nothing new is live.",
+ "updated": "2026-12-24T05:48:17Z",
+ "headline": "2.1 is merged into 2.0 and in the preview, with every bug found so far fixed. Only the balance of the special rooms is still open. Nothing new is live.",
  "stages": [
   {
    "id": "s01",
@@ -240,8 +240,8 @@
    "id": "w44",
    "order": 9,
    "task": "Clean-up of the new rooms, entrances and music",
-   "latest": "Fixing the 3 bugs from the review",
-   "note": "Running"
+   "latest": "Done: 7 bugs fixed",
+   "note": "Merged"
   },
   {
    "id": "w45",
@@ -254,14 +254,14 @@
    "id": "w46",
    "order": 11,
    "task": "Special rooms: fair in books 1-4?",
-   "latest": "Started",
+   "latest": "6 of 8 chapters fine; the train robbery is too deadly",
    "note": "Running"
   },
   {
    "id": "w47",
    "order": 12,
    "task": "Special rooms: fair in books 5-7?",
-   "latest": "Started",
+   "latest": "2 of 6 chapters measured",
    "note": "Running"
   },
   {
@@ -316,6 +316,11 @@
   }
  ],
  "log": [
+  {
+   "id": "l69",
+   "at": "2026-12-24T05:48:17Z",
+   "text": "The 3 bugs from the review are fixed; the preview has them"
+  },
   {
    "id": "l68",
    "at": "2026-12-24T05:24:46Z",
