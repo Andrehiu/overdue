@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-24T04:31:58Z",
- "headline": "2.0 is ready: every check passed. It goes live when you say \"ship\".",
+ "updated": "2026-12-24T04:48:37Z",
+ "headline": "You chose to launch 2.1 inside 2.0. Special rooms, music, boss entrances and boss colours are already merged; balance and clean-up are running. Nothing new is live.",
  "stages": [
   {
    "id": "s01",
@@ -247,8 +247,8 @@
    "id": "w45",
    "order": 10,
    "task": "Bosses in their book's colour (2.1)",
-   "latest": "Paused until 2.0 is live",
-   "note": "Waiting"
+   "latest": "Old Inkmaw in kelp green, then a new picture for you",
+   "note": "Running"
   }
  ],
  "next": [
@@ -273,13 +273,6 @@
  ],
  "asks": [
   {
-   "id": "a10",
-   "order": 0,
-   "title": "Ship 2.0.0?",
-   "link": "https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq",
-   "detail": "Every check passed. Say ship and it goes live for everyone. Best first: The Sunken Stacks, chapter 3, on your iPhone."
-  },
-  {
    "id": "a3",
    "order": 1,
    "title": "Is the preview slower than the live game on your phone?",
@@ -302,6 +295,11 @@
   }
  ],
  "log": [
+  {
+   "id": "l65",
+   "at": "2026-12-24T04:48:37Z",
+   "text": "You decided: 2.1 launches as part of 2.0"
+  },
   {
    "id": "l64",
    "at": "2026-12-24T04:31:58Z",

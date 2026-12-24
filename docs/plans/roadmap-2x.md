@@ -1,6 +1,7 @@
 # Roadmap after the books (owner, 23 Dec 2026: "Make a product roadmap and do as much work as we can first")
 
 **Rules.** 2.0 always goes first. Later releases are built on `claude/next-210` and its own feature branches, never merged into `claude/books-200`. Each release still needs the owner's own "ship". This replaces "don't start anything after v2.0.0 until it is live" (books.md, to-8.5.md); the rest of those files stands.
+**24 Dec, 12:50 SGT, owner: 2.1 launches as part of 2.0.0.** So its balance and polish happen now; the rule in the next line starts at 2.2.
 **Risk we accept:** 2.1 and later are built before real players have tried 2.0. So: every feature is its own branch and can be dropped alone; no final balance and no polish round on them until 2.0's player notes are in; player fixes (2.0.x) always overtake.
 
 | Release | Promise to the player | What is in it | Can start now |

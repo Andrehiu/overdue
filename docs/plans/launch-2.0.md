@@ -1,5 +1,7 @@
 # Launch of v2.0.0
 
+**24 Dec, 12:50 SGT: the owner wants 2.1 inside 2.0.0.** The release commit will be a new one on `claude/next-210`; 4721066 below is the fallback. The steps after "ship" stay the same.
+
 Nothing goes to `main` before the owner writes "ship" in the planner session. "Get ready for launch" (23 Dec 2026) means: prepare everything, then ask once.
 
 ## Before the question
