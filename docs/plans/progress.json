@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T15:22:06Z",
+ "updated": "2026-12-24T16:37:28Z",
  "headline": "Overdue 2.0 is live. Five helpers are now fixing everything on the 2.0.1 list.",
  "stages": [
   {
@@ -289,7 +289,7 @@
    "id": "r2",
    "order": 21,
    "task": "2.0.1: grand entrances for the book bosses, less red",
-   "latest": "Checking name cards at your screen size",
+   "latest": "Done: name cards no longer cover bosses",
    "note": "Running"
   },
   {
@@ -317,14 +317,14 @@
    "id": "r6",
    "order": 25,
    "task": "2.2: the library you rebuild",
-   "latest": "Building the New librarian screen",
+   "latest": "Improving the New librarian pictures",
    "note": "Working"
   },
   {
    "id": "r7",
    "order": 26,
    "task": "2.2: outfits and book covers",
-   "latest": "Calmer fights ready, waiting for your yes",
+   "latest": "Done: calmer fights are in 2.0.1",
    "note": "Working"
   }
  ],
@@ -372,6 +372,11 @@
   }
  ],
  "log": [
+  {
+   "id": "l92",
+   "at": "2026-12-24T16:37:28Z",
+   "text": "Calmer fights are in 2.0.1 and in the preview"
+  },
   {
    "id": "l91",
    "at": "2026-12-24T15:22:06Z",
