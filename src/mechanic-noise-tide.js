@@ -68,7 +68,8 @@ const hooks = {
     drawTide(ctx, art, tide, artEnv());
     for (const q of game.boss?.ink?.pools || []) drawInkPool(ctx, q, env);
   },
-  drawWade(ctx, o) { if (tide && (o.type === undefined || wades(o))) drawWade(ctx, o, wadeLevel(tide, o.x, o.y), env); },
+  wading: (x, y) => (tide ? Math.max(wadeLevel(tide, x, y), game.boss?.ink && poolSlow(game.boss.ink, x, y) < 1 ? 1 : 0) : 0),   // the tide, or his ink on dry floor
+  drawWade(ctx, o) { if (tide && wades(o)) drawWade(ctx, o, wadeLevel(tide, o.x, o.y), env); },
   drawAbove(ctx) { if (art && game.state !== 'title') drawTideTell(ctx, art, tide, artEnv()); },
   drawHud(ctx, left, top) { if (tide) drawTideGauge(ctx, left, top, tide, artEnv()); },
 };

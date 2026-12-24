@@ -103,6 +103,7 @@ body:not(.touch) .no-touch { display: inline; }
 #title .cap.fine-count { color: var(--gold); opacity: 1; }
 #title .cap { font-size: max(11px, calc(13px * var(--ui-scale))); font-weight: 600; letter-spacing: -.02em; line-height: 1.1; color: var(--paper); opacity: .9; white-space: normal; }
 #title .primary .cap { color: var(--on-teal); font-weight: 800; opacity: 1; }
+#title #btnContinue .cap { white-space: nowrap; }
 #title.newcomer .logo { font-size: max(46px, calc(84px * var(--ui-scale))); }
 #title.newcomer .tag { margin-bottom: calc(24px * var(--ui-scale)) !important; }
 #title.newcomer .menu { width: min(62%, max(300px, calc(396px * var(--ui-scale)))); }
@@ -152,7 +153,8 @@ body.touch .touch-hint { display: block; }
 #goStats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--g) * .8); }
 #goStats dt { color: var(--soft); font-size: var(--t3); font-weight: 700; line-height: 1.15; } #goStats dd { font-weight: 900; line-height: 1.1; }
 .s-where, .s-fines, .s-score { grid-column: 1 / -1; }
-.s-where { display: flex; align-items: baseline; gap: .35em; white-space: nowrap; }
+.s-where { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .35em; white-space: nowrap; }   /* long book and chapter names: the room bar takes its own line rather than leave the card */
+.s-where dd { min-width: 0; white-space: normal; }
 #goStats .s-where dt { font-size: var(--t2); color: var(--soft); } .s-where dt:first-child::after { content: " ·"; }
 .where-room { margin-left: auto !important; flex: none; } .s-where { letter-spacing: -.01em; }
 .rooms { display: inline-flex; gap: 2.5px; align-items: center; } .rooms span { margin-left: 4px; }

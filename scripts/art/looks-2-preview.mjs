@@ -26,7 +26,7 @@ export function makeScene(cv, o) {
   let t, a, seed, st; const rand = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
   function reset() {
     t = 0; seed = 1; st = { crowd: 0, seed: 0, age: 0, all: true, side: 0, who: 'courier', streak: 0, lost: 0, heartsK: 0 };
-    a = { x: o.x, y: o.y, aim: 0, m: makeCourier(), fire: 0.1, throws: 0, n: 0, books: [], hits: [], marks: [], bolts: [], paths: [], texts: [], unlock: 9, pounce: 0.4, cat: { x: o.x - 40, y: o.y + 34 },
+    a = { x: o.x, y: o.y, aim: 0, m: makeCourier(), fire: 0.1, throws: 0, n: 0, books: [], hits: [], marks: [], bolts: [], texts: [], unlock: 9, pounce: 0.4, cat: { x: o.x - 40, y: o.y + 34 },
       foes: o.foes.map(([type, x, y, elite], i) => ({ type, x, y, hx: x, hy: y, elite, i, vs: 1.2, t: i * 1.3, r: type === 'golem' ? 24 : 13, flash: 0, hp: 5, maxHp: 5, atkT: 1 + i % 3, shootT: elite ? 1.6 : undefined, stun: 0, gone: 0, split: 9, splitA: 0 })) };
     let prev = null; a.foes = a.foes.flatMap((e) => { if (e.type !== 'worm') return [e]; prev = e; const seg = [e]; for (let i = 1; i < 5; i++) { prev = { ...e, leader: prev, x: e.x + 15 * i, i: e.i + i }; seg.push(prev); } return seg; });
   }
@@ -47,7 +47,7 @@ export function makeScene(cv, o) {
     if (B === 'zap' && a.n % 2 === 0) { let from = e; const seen = new Set([e]); for (let j = 0; j < (o.level === 3 ? 5 : o.level); j++) { const n = nearest(from, seen)[0]; if (!n || Math.hypot(n.x - from.x, n.y - from.y) > 150) break; a.bolts.push({ p: from, q: n, t: 0, s: a.n + j }); n.flash = 0.05; seen.add(n); from = n; } }
     b.hit.add(e);
     if (B === 'plottwist') return;
-    if (B === 'bookmark') { b.pts.push(b.x, b.y); const n = nearest(b, b.hit)[0]; if (n && b.hit.size <= 1 + o.level) { b.a = Math.atan2(n.y - b.y, n.x - b.x); b.life = 1; return; } }
+    if (B === 'bookmark') { const n = nearest(b, b.hit)[0]; if (n && b.hit.size <= 1 + o.level) { b.a = Math.atan2(n.y - b.y, n.x - b.x); b.life = 1; return; } }
     b.life = 0;
   }
   function step(dt) {
@@ -58,7 +58,7 @@ export function makeScene(cv, o) {
     stepCourier(a.m, dt, { x: a.x, y: a.y, vx: (a.x - px) / dt, vy: (a.y - py) / dt, aim: a.aim, moving: o.roam > 0 }, o.motion);
     if ((a.fire -= dt) <= 0) {
       a.fire = B === 'trilogy' ? 0.5 : B === 'spinebreaker' ? 0.42 : 0.3; a.throws++; courierEvent(a.m, 'throw', {}, o.motion); const set = { n: 0 };
-      for (const off of B === 'trilogy' ? [-1, 0, 1] : [0]) { const an = a.aim + off * (a.throws % 3 ? 0 : 0.14), lane = off * (a.throws % 3 ? 9 : 0), b = { x: a.x + Math.cos(an) * 16 - Math.sin(an) * lane, y: a.y + Math.sin(an) * 16 + Math.cos(an) * lane, a: an, life: B === 'spinebreaker' ? 0.42 : 1, t: 0, hit: new Set(), set }; b.pts = [b.x, b.y]; a.books.push(b); }
+      for (const off of B === 'trilogy' ? [-1, 0, 1] : [0]) { const an = a.aim + off * (a.throws % 3 ? 0 : 0.14), lane = off * (a.throws % 3 ? 9 : 0), b = { x: a.x + Math.cos(an) * 16 - Math.sin(an) * lane, y: a.y + Math.sin(an) * 16 + Math.cos(an) * lane, a: an, life: B === 'spinebreaker' ? 0.42 : 1, t: 0, hit: new Set(), set }; a.books.push(b); }
     }
     for (const e of a.foes) {
       e.t += dt; e.flash -= dt; e.split += dt; if (e.gone > 0 && (e.gone -= dt) <= 0) e.gone = 0; if ((e.atkT -= dt) < 0) e.atkT = 2.2; if (e.elite && (e.shootT -= dt) < 0) e.shootT = 1.8;
@@ -68,12 +68,12 @@ export function makeScene(cv, o) {
     for (const b of a.books) {
       b.x += Math.cos(b.a) * 520 * dt; b.y += Math.sin(b.a) * 520 * dt; b.life -= dt; b.t += dt;
       for (const e of a.foes) if (b.life > 0 && !e.gone && !b.hit.has(e) && Math.hypot(e.x - b.x, e.y - b.y) < e.r + 6) hit(e, b);
-      if (b.life <= 0 && b.pts) { if (B === 'spinebreaker' && b.hit.size === 0) { a.n++; look(b.x, b.y, b.a, 14); } if (B === 'bookmark' && b.pts.length > 2) pool(a.paths, { pts: b.pts, t: 0 }, looks.PATH_CAP); b.pts = null; }
+      if (b.life <= 0 && !b.over) { if (B === 'spinebreaker' && b.hit.size === 0) { a.n++; look(b.x, b.y, b.a, 14); } b.over = true; }
     }
     a.books = a.books.filter((b) => b.life > 0);
     if (B === 'librarycat') { const c = a.cat; if ((a.pounce -= dt) <= 0) { a.pounce = 0.9; const e = nearest(c, new Set())[a.n % 3] || near; c.to = e; a.n++; } if (c.to) { c.x += (c.to.x - 14 - c.x) * dt * 12; c.y += (c.to.y - c.y) * dt * 12; if (Math.hypot(c.to.x - 14 - c.x, c.to.y - c.y) < 8) { if (o.level > 1) look(c.to.x, c.to.y, 0, c.to.r); c.to.flash = 0.06; c.to = null; } } else { c.x += (a.x - 44 - c.x) * dt * 3; c.y += (a.y + 34 - c.y) * dt * 3; } }
     const age = (l, max) => { for (const v of l) v.t += dt; return l.filter((v) => v.t < (typeof max === 'function' ? max(v) : max)); };
-    a.hits = age(a.hits, (v) => (v.look ? life(B) : 0.28)); a.marks = age(a.marks, looks.MARK_LIFE); a.bolts = age(a.bolts, 0.2); a.texts = age(a.texts, 0.5); a.paths = age(a.paths, looks.PATH_LIFE);
+    a.hits = age(a.hits, (v) => (v.look ? life(B) : 0.28)); a.marks = age(a.marks, looks.MARK_LIFE); a.bolts = age(a.bolts, 0.2); a.texts = age(a.texts, 0.5);
   }
   function draw() {
     const dsf = o.dsf || Math.min(3, devicePixelRatio || 1), sc = o.scale || ROOM.scale, w = cv.clientWidth || o.w, h = cv.clientHeight || o.h, W = w / sc, H = h / sc, k = looks, B = o.build, L3 = o.level;
@@ -86,7 +86,6 @@ export function makeScene(cv, o) {
     for (const v of a.marks) k.drawLookMark(ctx, B, L3, v.x, v.y, v.t / k.MARK_LIFE, v.s, st);
     ctx.globalAlpha = 1; if (a.unlock < k.UNLOCK_LIFE) k.drawLookUnlock(ctx, B, a.x, a.y, a.unlock / k.UNLOCK_LIFE, o.motion);
     k.drawLookFloor(ctx, B, L3, a, pose, GS, t, o.motion, st);
-    for (const v of a.paths) k.drawLookPath(ctx, B, L3, v.pts, v.t / k.PATH_LIFE, o.motion, st);
     ctx.globalAlpha = old; for (const v of a.hits) if (v.look) k.drawLookHit(ctx, B, L3, v.x, v.y, v.a, v.t / life(B), v.r, o.motion, S(v));
     if (L3 > 1) for (const v of a.bolts) k.drawLookBolt(ctx, B, L3, v.p.x, v.p.y, v.q.x, v.q.y, v.t / 0.2, v.s);
     ctx.globalAlpha = 1;
@@ -120,13 +119,13 @@ export function makeScene(cv, o) {
     ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = old;   // layer 4: glints above the dark
     for (const v of a.hits) if (v.look) k.drawLookHitTop(ctx, B, L3, v.x, v.y, v.a, v.t / life(B), v.r, o.motion, S(v));
     for (const v of a.bolts) k.drawLookBoltTop(ctx, B, L3, v.p.x, v.p.y, v.q.x, v.q.y, v.t / 0.2, v.s);
-    ctx.globalAlpha = 1; for (const v of a.paths) k.drawLookPathTop(ctx, B, L3, v.pts, v.t / k.PATH_LIFE, o.motion, st);
+    ctx.globalAlpha = 1;
     for (const v of a.texts) { ctx.globalAlpha = Math.min(1, 2 - v.t * 4); ctx.font = 'bold 30px ui-monospace, Menlo, monospace'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(26,13,16,0.92)'; ctx.strokeText('2.5', v.x, v.y - v.t * 40); ctx.fillStyle = '#ffd54a'; ctx.fillText('2.5', v.x, v.y - v.t * 40); ctx.globalAlpha = 1; }
   }
   /** Run on to a moment that shows this look's hit, for a still. */
   function toHit() {
     const B = o.build, L = life(B); for (let i = 0; i < 50; i++) step(1 / 60);
-    const good = () => a.books.length && (B === 'bookmark' ? a.paths.some((p) => p.pts.length > 5 && p.t < 0.12) : B === 'plottwist' ? a.foes.some((e) => e.split > 0.05 && e.split < 0.12) : a.hits.some((h) => h.look && h.all !== false && h.t > L * 0.28 && h.t < L * 0.5));
+    const good = () => a.books.length && (B === 'plottwist' ? a.foes.some((e) => e.split > 0.05 && e.split < 0.12) : a.hits.some((h) => h.look && h.all !== false && h.t > L * 0.28 && h.t < L * 0.5));
     for (let i = 0; i < 400 && !good(); i++) step(1 / 60);
   }
   reset();
@@ -239,7 +238,7 @@ async function main() {
     await p.reload(); await p.waitForFunction(() => globalThis.__looks); await p.screenshot({ path: join(out, 'page.png'), fullPage: true });
     await p.setViewportSize({ width: 390, height: 844 }); const wide = await p.evaluate(() => document.documentElement.scrollWidth); if (wide > 390) errors.push(`page scrolls sideways at 390: ${wide}`); await p.screenshot({ path: join(out, 'page-phone.png') });
     }
-    if (costs) { const cost = await p.evaluate(async () => {   // 100 books, a full pool of hits and marks, and paths, on a 2x phone canvas; worn = the level 3 costume's drawImage calls
+    if (costs) { const cost = await p.evaluate(async () => {   // 100 books, a full pool of hits and marks, on a 2x phone canvas; worn = the level 3 costume's drawImage calls
       globalThis.__stop = true; const K = __looks.looks, pose = __looks.pose(), c = document.createElement('canvas'); c.width = 1688; c.height = 780; const g = c.getContext('2d'); g.scale(1.279, 1.279);
       let n = 0; const d = g.drawImage.bind(g); g.drawImage = (...v) => { n++; d(...v); };
       const once = (f) => { g.getImageData(0, 0, 1, 1); const t = performance.now(); for (let i = 0; i < 8; i++) f(); g.getImageData(0, 0, 1, 1); return (performance.now() - t) / 8; };   // getImageData waits for the painting: script + raster
@@ -247,9 +246,8 @@ async function main() {
       for (const b of K.BUILDS) {
         K.warmLooks(b, 3); const s = { seed: 0, streak: 1, lost: 3, heartsK: 1 };
         const books = each(100, (i) => K.drawLookBook(g, b, 3, (i * 137) % 1300, (i * 71) % 600, i, i * 0.1, true, 1, s)), hits = each(K.HIT_CAP, (i) => { s.seed = i; K.drawLookHit(g, b, 3, i * 80, 200, i, 0.3, 14, true, s); K.drawLookHitTop(g, b, 3, i * 80, 200, i, 0.3, 14, true, s); }), marks = each(K.MARK_CAP, (i) => K.drawLookMark(g, b, 3, i * 50, 400, 0.2, i, s));
-        const paths = each(K.PATH_CAP, (i) => { const v = [i * 90, 100, i * 90 + 120, 200, i * 90, 300, i * 90 + 150, 380]; K.drawLookPath(g, b, 3, v, 0.2, true, s); K.drawLookPathTop(g, b, 3, v, 0.2, true, s); });
-        const row = { sprites: K.SPRITES[b] }; n = 0; books(); hits(); marks(); paths(); row.images = n; n = 0; for (const f of [K.drawLookFloor, K.drawLookCourierUnder, K.drawLookCourierOver]) f(g, b, 3, { x: 300, y: 300 }, pose, 1.3, 1, true, s); row.worn = n;
-        for (const [name, f] of Object.entries({ books100: books, hits16: hits, marks24: marks, paths8: paths })) { f(); jobs.push([row, name, f, []]); } out[b] = row;
+        const row = { sprites: K.SPRITES[b] }; n = 0; books(); hits(); marks(); row.images = n; n = 0; for (const f of [K.drawLookFloor, K.drawLookCourierUnder, K.drawLookCourierOver]) f(g, b, 3, { x: 300, y: 300 }, pose, 1.3, 1, true, s); row.worn = n;
+        for (const [name, f] of Object.entries({ books100: books, hits16: hits, marks24: marks })) { f(); jobs.push([row, name, f, []]); } out[b] = row;
       }
       for (let k = 0; k < 9; k++) for (const v of jobs) v[3].push(once(v[2]));   // round robin, so a busy moment hits every look alike; the median counts
       for (const [row, name, , l] of jobs) row[name] = +l.sort((u, v) => u - v)[4].toFixed(2);

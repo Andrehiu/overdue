@@ -156,8 +156,9 @@ export function puddleExpire(list, dt) {
   for (let i = list.length - 1; i >= 0; i--) { list[i].t += dt; if (list[i].t >= PUDDLE.life) list.splice(i, 1); }
 }
 /** Is a circle at (x,y) radius r standing in any puddle? (Forgiving: needs the centre within the puddle plus a third of r.) */
+export const puddleReach = (r = 0) => PUDDLE.r + r * 0.33;   // also the radius it is drawn at
 export function inPuddle(list, x, y, r = 0) {
-  const rr = PUDDLE.r + r * 0.33;
+  const rr = puddleReach(r);
   for (let i = 0; i < list.length; i++) { const p = list[i]; if ((x - p.x) ** 2 + (y - p.y) ** 2 <= rr * rr) return true; }
   return false;
 }

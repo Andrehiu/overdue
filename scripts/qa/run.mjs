@@ -6,6 +6,7 @@
 //
 // Each check exists because something real slipped through once (see TESTING.md).
 import { WINGS } from '../../src/story.js';
+import { grandfatherCase } from '../../src/fit/clockwork.js';
 import { chromium, devices } from 'playwright';
 import { createServer } from 'node:http';
 import { execSync } from 'node:child_process';
@@ -28,6 +29,7 @@ import { captureDressing, captureHud, hudSafeArea } from './dressing.mjs';
 import { captureLooks, goldTip, PICTURES } from './looks.mjs';
 import { bossClear, lateArrivals } from './boss-clear.mjs';
 import { captureMoments } from './moments.mjs';
+import { phoneTour } from './phone.mjs';
 import { BACK_MENUS, auditAll, backSpot, cardSweep, rowSweep, testerLine } from './menu-style.mjs';
 import { open as openStage } from '../art/menus-stage.mjs';
 import { duelTip } from './duel-tip.mjs';
@@ -1051,7 +1053,7 @@ async function noticeFlow() {
 
 /** v2.0.0: what a real player gets, so the shipped page without ?debug. Saves made by the v1.31.0 game (made-up play) see the notice until its
  *  button is pressed and never after, lose nothing, and Continue names the right chapter; a first visit has no notice. */
-const V131_SAVES = [['v131-full', 'The Night Shift · chapter 4'], ['v131-wing10-cleared', 'The Sunken Stacks · chapter 1'], ['v131-all-18-cleared', 'The Horror · chapter 1']];
+const V131_SAVES = [['v131-full', 'Night Shift · ch 4'], ['v131-wing10-cleared', 'Sunken Stacks · ch 1'], ['v131-all-18-cleared', 'Horror · ch 1']];
 async function releaseSaveFlow() {
   const record = recorder(), url = URL0.replace('?debug=1', '');
   const phone = devices['iPhone 13 landscape'], size = (width, height) => ({ ...phone, viewport: { width, height }, screen: { width, height } });
@@ -2048,6 +2050,16 @@ async function editionsFlow() {
       return { free: +free.toFixed(1), wet: +wet.toFixed(1), ratio: +(wet / free).toFixed(3) };
     });
     record(area, 'Damp: walking through puddles slows the player by ~30%', slow.ratio > 0.62 && slow.ratio < 0.78, JSON.stringify(slow));
+    const feet = await page.evaluate(() => {   // slowed = seen: the water line lies round the feet in a puddle, also in a room without a tide
+      const O = window.__overdue, c = document.querySelector('#game'), k = c.width / O.W, at = (x) => {
+        O.puddles.length = 0; O.puddles.push({ x, y: O.player.y, t: 0 }); O.render();
+        return c.getContext('2d').getImageData(Math.round((O.player.x - 24) * k), Math.round((O.player.y - 4) * k), Math.round(48 * k), Math.round(26 * k)).data;
+      };
+      O.freeze(true); const dry = at(O.player.x + 300), wet = at(O.player.x); O.puddles.length = 0; O.freeze(false);
+      let n = 0; for (let i = 0; i < wet.length; i += 4) if (wet[i] + wet[i + 1] + wet[i + 2] > 560 && dry[i] + dry[i + 1] + dry[i + 2] < 400) n++;
+      return { bright: n, share: +(n / (wet.length / 4)).toFixed(3) };
+    });
+    record(area, 'Damp: ripples show round the feet while a puddle slows you', feet.share > 0.02, JSON.stringify(feet));
   }
   // ---- open book at iPhone SE size: the long Sunken Stacks chapter names, every row and Start on screen ----
   {
@@ -2130,6 +2142,29 @@ async function resumeFlow(name, viewport) {
       record(area, `closed after a hit (${kind} room): Continue names the room, opens it paused, the hit stays`, was.hp < before.full && cap.shown && cap.cap.endsWith(`room ${was.room}`) && now.room === was.room && now.wing === was.wing && now.hp === was.hp && now.seed === was.seed && now.special === was.special && (kind !== 'boss' || (!!was.boss && await bossBack())) && now.fines === was.fines, `hp ${before.full} → ${was.hp} → ${now.hp}, "${cap.cap}", ${now.special || kind}`);
       if (kind === 'special') { await reload(); await page.screenshot({ path: join(OUT, `resume-title-${name}.png`) }); await page.click('#btnContinue'); await page.screenshot({ path: join(OUT, `resume-paused-${name}.png`) }); }
     }
+    // 2.0.1: Quit is the same as closing: the shift waits, one tap, and nothing is paid twice
+    for (const kind of ['normal', 'special', 'boss']) {
+      await ev(([k, rooms]) => { const O = __overdue; O.drive(true); if (k === 'special') O.startSpecial('closing', 1); else { O.startRun('story', 2); O.startWave(k === 'boss' ? rooms : 3); } O.stepN(120); O.game.fines = 40; O.player.inv = 0; O.hurt(); O.stepN(2); }, [kind, roomsIn(2)]);
+      const was = await snap(); await ev(() => { __overdue.drive(false); document.querySelector('#btnPause').click(); });
+      const label = await page.textContent('#pause [data-act=quit]');
+      await page.click('#pause [data-act=quit]');
+      const out = await snap(), cap = await title();
+      await page.click('#btnContinue'); await page.waitForFunction(() => __overdue.game.state === 'paused');
+      const now = await snap(); await page.click('#pause [data-act=quit]'); const again = await snap();
+      record(area, `quit from a ${kind} room: one tap, the shift waits, fines banked once`, label === `Quit to titleyour shift waits at room ${was.room}` && out.state === 'title' && cap.cap.endsWith(`room ${was.room}`) && now.room === was.room && now.hp === was.hp && now.special === was.special && out.fines === was.fines + 40 && again.fines === out.fines, `"${label}", banked ${was.fines} → ${out.fines} → ${again.fines}, hp ${was.hp} → ${now.hp}`);
+    }
+    // perk cards and doors have no Quit button: closing there replays the room just cleared
+    for (const where of ['cards', 'doors']) {
+      await ev((w) => { const O = __overdue; O.drive(true); O.startRun('story', 2); O.startWave(3); if (w === 'doors') O.showDoors(['rare', 'mystery']); else O.showUpgrades(); }, where);
+      const now = await resume();
+      record(area, `closed on the ${where}: Continue opens that room again`, now.room === 3 && now.wing === 2, `room ${now.room}`);
+    }
+    // an endless shift quit from Pause files its score, once
+    const rows = () => ev(() => JSON.parse(localStorage.getItem('overdue.halloffame.v1') || '[]').length);
+    const had = await rows();
+    await ev(() => { const O = __overdue; O.drive(true); O.startRun('endless'); O.god(); O.stepN(60); O.game.score = 4321; O.drive(false); document.querySelector('#btnPause').click(); const q = document.querySelector('#pause [data-act=quit]'); q.click(); q.click(); q.click(); });
+    const filed = await rows();
+    record(area, 'quitting an endless shift saves its score, once', filed === had + 1 && (await snap()).state === 'title', `${had} → ${filed} rows`);
     // the used revive stays used
     await ev(() => { const O = __overdue; O.drive(true); O.startRun('story', 2); O.startWave(3); O.stepN(60); O.die(); });
     const up = await snap(), back = await resume();
@@ -2235,6 +2270,15 @@ async function titleFlow(name, viewport) {
     record(area, 'no page errors', !errs.length, errs.slice(0, 3).join('; '));
   } catch (e) { record(area, 'title flow', false, e.message.split('\n')[0]); }
   await ctx.close();
+  return record.list;
+}
+
+// 2.0.1: every screen on the owner's phone (951 x 669, held either way), and the same nothing-sticks-out check at the other sizes.
+const PHONE_SIZES = [[951, 669], [669, 951], [844, 390], [667, 331], [1180, 820]];
+async function phoneFlow([w, h]) {
+  const record = recorder(), dir = join(OUT, 'phone', `${w}x${h}`);
+  await mkdir(dir, { recursive: true });
+  await phoneTour(browser, devices, URL0, [w, h], { record, area: `phone/${w}x${h}`, dir, top: Math.min(w, h) >= 600 ? 28 : 0 });
   return record.list;
 }
 
@@ -2419,6 +2463,9 @@ async function buttonsFlow() {   // 2.0.0: buttons and cards during a shift (pau
     const nope = await page.evaluate(() => { const O = __overdue, n = O.game.noise.n; O.doShhh(); return { shake: document.querySelector('#btnShhh').classList.contains('nope'), cost: n - O.game.noise.n }; });
     record('buttons', `${name}: SHHH! before it is ready shakes and costs no noise`, nope.shake && nope.cost === 0, JSON.stringify(nope));
     await page.evaluate(() => { __overdue.stats.maxHp = 7; __overdue.player.hp = 3; document.querySelector('#btnPause').click(); }); await shot('pause');
+    const waits = await page.evaluate(() => document.querySelector('#pause [data-act=quit]').textContent);
+    record('buttons', `${name}: quitting a story shift says the shift waits`, /^Quit to titleyour shift waits at room \d+$/.test(waits), waits);
+    await page.evaluate(() => { document.querySelector('#pause [data-act=resume]').click(); __overdue.startRun('endless'); __overdue.god(); __overdue.stats.maxHp = 7; __overdue.player.hp = 3; document.querySelector('#btnPause').click(); });
     const quit = await page.evaluate(() => { const q = document.querySelector('#pause [data-act=quit]'); q.click(); return { state: __overdue.game.state, text: q.textContent }; });
     await shot('pause-armed');
     const hearts = (id) => page.evaluate((id) => {
@@ -2500,23 +2547,27 @@ async function arrivalsFlow() {
   rc(area, 'his touch hurts again once you have stood clear', !soft.length, soft.map((r) => `${r.at} ${r.kind}`).join(', '));
   // his name can be read: the card lies clear of the player, of him, of his line and of the buttons, wherever the player waits
   const AUTHORS = ['author-night', 'author-sunken', 'author-horror', 'author-western', 'author-green', 'author-clock', 'author-draft'];
-  for (const [w, h] of [[844, 390], [667, 331], [1180, 820]]) {
+  for (const [w, h] of [[844, 390], [667, 331], [951, 669], [1180, 820]]) {   // 951x669: the squarest phone, so the narrowest room
     await page.setViewportSize({ width: w, height: h }); await page.goto(URL0); await page.waitForFunction(() => window.__overdue);
-    const cards = await page.evaluate(([wings, authors]) => {
+    const cards = await page.evaluate(([wings, authors, clock]) => {
       const o = window.__overdue, g = o.game, out = []; o.freeze(true); o.drive(true); o.unlockAll();
       const box = (e) => { const r = e.getBoundingClientRect(), c = document.querySelector('#game').getBoundingClientRect(), z = o.W / c.width; return { x: (r.x - c.x) * z, y: (r.y - c.y) * z, w: r.width * z, h: r.height * z }; };
       const cut = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h, round = (e, r) => ({ x: e.x - r, y: e.y - r, w: r * 2, h: r * 2 });
       const all = [...Array.from({ length: wings }, (_, i) => [`wing ${i + 1}`, () => { o.startRun('story', i + 1, { noGuide: true }); for (let n = 3; n <= 14; n++) { o.startWave(n); if (g.diff?.kind === 'boss') break; } }]), ...authors.map((k) => [k, () => o.startAuthor(k, 20)])];
-      for (const [at, go] of all) for (const [dx, dy] of [[null], [0, 90], [0, 130], [-90, 130], [90, 130], [240, 110], [-240, 110], [0, 300]]) {
+      const met = new Map();   // each boss once, in the first room that has him
+      for (const [at, go] of all) for (const [dx, dy] of [[null], [0, 90], [0, 130], [-90, 130], [90, 130], [240, 110], [-240, 110], [0, 300], [-230, 0], [230, 0], [0, -120], [150, -110], [-150, -110]]) {
         go(); o.god(); let put = dx === null;
-        for (let i = 0; i < 2400 && !g.boss; i++) { for (let j = o.enemies.length - 1; j >= 0; j--) o.enemies.splice(j, 1); const t = !put && o.telegraphs.find((q) => q.type === 'boss'); if (t) { put = true; o.player.x = t.x + dx; o.player.y = Math.min(o.H - 40, t.y + dy); o.player.vx = o.player.vy = 0; } o.stepN(1); }
+        for (let i = 0; i < 2400 && !g.boss; i++) { for (let j = o.enemies.length - 1; j >= 0; j--) o.enemies.splice(j, 1); const t = !put && o.telegraphs.find((q) => q.type === 'boss'); if (t) { put = true; o.player.x = t.x + dx; o.player.y = Math.max(30, Math.min(o.H - 40, t.y + dy)); o.player.vx = o.player.vy = 0; } o.stepN(1); }
+        if (!met.has(g.boss?.bossKind)) met.set(g.boss?.bossKind, at); if (met.get(g.boss?.bossKind) !== at) break;
         const k = o.nameCard(); if (!k) continue; const line = document.getElementById('bossLine'), e = g.boss, on = [];
-        if (cut(k, round(o.player, 26))) on.push('player'); if (cut(k, round(e, Math.min(40, e.r)))) on.push('boss'); if (!line.hidden && cut(k, box(line))) on.push('line');
+        if (cut(k, round(o.player, 26))) on.push('player'); const back = Math.atan2(e.y - o.player.y, e.x - o.player.x), eel = [0, 80, 160, 240, 320].map((d) => round({ x: e.x + Math.cos(back) * d, y: e.y + Math.sin(back) * d }, 28));
+        const body = e.bossKind === 'grandfather' ? clock.map((q) => ({ x: e.x + q.x, y: e.y + q.y, w: q.w, h: q.h })) : e.bossKind === 'inkmaw' ? eel : [round(e, Math.min(40, e.r))];   // the clock's whole case (his pendulum hangs in it), the eel's length
+        if (body.some((q) => cut(k, q))) on.push('boss'); if (!line.hidden && cut(k, box(line))) on.push('line');
         if (k.x < 0 || k.y < 0 || k.x + k.w > o.W || k.y + k.h > o.H) on.push('edge');
         out.push({ at, spot: dx === null ? 'start' : `${dx},${dy}`, kind: e.bossKind, on });
       }
       return out;
-    }, [WINGS.length, AUTHORS]);
+    }, [WINGS.length, AUTHORS, grandfatherCase({ x: 0, y: 0 })]);
     const bad = cards.filter((c) => c.on.length);
     rc(area, `${w}x${h}: his name card lies clear of the player, of him and of his line`, new Set(cards.map((c) => c.kind)).size >= 13 && !bad.length, bad.length ? `${bad.length} of ${cards.length}: ${bad.slice(0, 8).map((c) => `${c.at} ${c.kind} (${c.spot}): ${c.on}`).join(' · ')}` : `${cards.length} arrivals, ${new Set(cards.map((c) => c.kind)).size} bosses`);
   }
@@ -2930,8 +2981,8 @@ async function perfMeterFlow() {   // v1.28.2: ?perf=1 overlay + stress slider f
   const ctx = await browser.newContext(devices['iPhone 13 landscape']);
   const page = await ctx.newPage();
   await page.goto(`${base}?debug=1`); await page.waitForFunction(() => window.__overdue);
-  const d = await page.evaluate(() => ({ box: !!document.getElementById('perfBox'), dpr: __overdue.ui().dpr, want: Math.min(2, window.devicePixelRatio || 1), n: __overdue.stress.n }));
-  record('perfmeter', 'no params: no overlay element, canvas ratio = min(2, devicePixelRatio), stress off', !d.box && d.dpr === d.want && d.n === 0, JSON.stringify(d));
+  const d = await page.evaluate(() => ({ box: !!document.getElementById('perfBox'), dpr: __overdue.ui().dpr, want: Math.min(2, window.devicePixelRatio || 1, Math.max(1.5, Math.sqrt(1.6e6 / (parseFloat(document.getElementById('stage').style.width) * parseFloat(document.getElementById('stage').style.height))))), n: __overdue.stress.n }));
+  record('perfmeter', 'no params: no overlay element, canvas ratio = min(2, devicePixelRatio, what 1.6 million pixels allow), stress off', !d.box && Math.abs(d.dpr - d.want) < 0.01 && d.n === 0, JSON.stringify(d));
   await ctx.close();
   return record.list;
 }
@@ -3561,6 +3612,7 @@ async function basicsFlow() {
   if (want('menus') || want('menustyle')) tasks.push(() => menuStyleFlow());
   if (want('perfmeter')) tasks.push(() => perfMeterFlow());
   if (want('title')) for (const [n, w, h] of [['844x390', 844, 390], ['667x331', 667, 331], ['ipad', 1180, 820], ['portrait', 390, 844]]) tasks.push(() => titleFlow(n, { width: w, height: h }));
+  if (want('phone')) for (const size of PHONE_SIZES) tasks.push(() => phoneFlow(size));
   if (want('resume')) for (const [n, w, h] of [['844x390', 844, 390], ['667x331', 667, 331]]) tasks.push(() => resumeFlow(n, { width: w, height: h }));
   if (want('newplayer')) for (const [name, opts] of TARGETS) tasks.push(() => newPlayerFlow(name, opts));
   if (want('newperks')) tasks.push(() => newPerksFlow(...TARGETS[0]));

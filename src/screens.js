@@ -26,7 +26,7 @@ import { layEnd } from './end-screen.js';
 import { syncTitle } from './title-shelf-live.js';
 import { initBookshelf, prepareStory, syncShelf, maybeNotice, hideNotice, showLostCard } from './bookshelf.js';
 import { buildRecord, normalizeRuns, RUN_KEY, pushRun, encodeStats } from './runlog.js';
-import { waitingRun, savePaid, endSavedRun, dropSavedRun } from './saved-run.js';
+import { waitingRun, savePaid, endSavedRun, dropSavedRun, owns, letGo } from './saved-run.js';
 import { tonight } from './librarians.js';
 import { isLibrarianFlag } from './librarian-news.js';
 import { newNames } from './librarian-live.js';
@@ -67,12 +67,16 @@ function renderScreenHearts(id) {
   el.lastChild.textContent = `${hp}/${max}`;
   el.setAttribute('aria-label', `Hearts ${hp} of ${max}`);
 }
-/** Quit ends the shift, so it takes two taps within 3 s, like Reset progress. */
+/** A story shift is saved at each room, so quitting it is like closing the app: it waits. */
+const shiftWaits = () => isStory() && owns();
+/** Any other quit ends the shift, so it takes two taps within 3 s, like Reset progress. */
 let quitArmedUntil = 0, quitTimer = 0;
 function disarmQuit() {
   quitArmedUntil = 0; clearTimeout(quitTimer);
   const b = document.querySelector('#pause [data-act=quit]');
-  if (b) { b.textContent = 'Quit to title'; b.classList.remove('armed', 'danger'); }
+  if (!b) return;
+  b.textContent = 'Quit to title'; b.classList.remove('armed', 'danger');
+  if (shiftWaits()) b.insertAdjacentHTML('beforeend', `<span class="cap">your shift waits at room ${game.wave}</span>`);
 }
 function armQuit(b) {
   if (performance.now() < quitArmedUntil) return false;
@@ -94,7 +98,9 @@ function renderPauseWhere() {
 
 /** The saved story run this player can go back to, or null (tester mode plays its own runs and leaves it be). */
 const waiting = () => (tester.on ? null : waitingRun({ open: (w) => isOpen(progress, w), knownWho: (id) => tonight(id, 'story', progress.books?.librarians || []) === id }));
-const shortPlace = (wing) => (chapterOf(wing) ? `${bookOf(wing).name} · ch ${chapterOf(wing)}` : WINGS[wing - 1].name);
+/** One line under Continue, so the book's name is shortened: "Conservatory · ch 4 · room 9". */
+const shortBook = (name) => name.replace(/^The /, '').replace('Overgrown ', '');
+const shortPlace = (wing) => (chapterOf(wing) ? `${shortBook(bookOf(wing).name)} · ch ${chapterOf(wing)}` : WINGS[wing - 1].name);
 /** Starting a story run while another waits: one line and a choice. True = asked, and `go` runs if the player says so. */
 let dropGo = null, keepGo = null;
 export function askDrop(go, wing) {
@@ -120,7 +126,7 @@ function renderStoryButtons() {
   $('#title').classList.toggle('newcomer', !played);
   $('#btnContinue').hidden = !played;
   setLabel($('#btnContinue'), c.again && !run ? '▶ Play again' : '▶ Continue');
-  $('#btnContinue .cap').textContent = run ? `${shortPlace(run.wing)} · room ${run.room}` : c.again || (c.chapter ? `${c.book} · chapter ${c.chapter}` : `Lost chapter: ${c.name}`);
+  $('#btnContinue .cap').textContent = run ? `${shortPlace(run.wing)} · room ${run.room}` : c.again || (c.chapter ? `${shortBook(c.book)} · ch ${c.chapter}` : `Lost: ${c.name}`);
   $('#btnStory').classList.toggle('primary', !played); $('#btnStory').classList.toggle('pick', played);
   setLabel($('#btnStory'), played ? '📚 Choose a book' : '▶ Story'); $('#btnStory .cap').textContent = played ? `${BOOKS.length} books · ${openBooks(progress, tester.on)} open` : 'choose a book';
 }
@@ -441,6 +447,12 @@ async function toggleFullscreen() {
   } catch { toast('Fullscreen isn\u2019t available here'); }
 }
 
+/** An endless shift is over (death or quit): the personal best and the Hall of Fame row. Story shifts aren't ranked, so the numbers keep meaning the same thing. */
+function keepScore() {
+  const score = Math.floor(game.score), isBest = score > (loadJSON(BEST_KEY).score || 0);
+  if (isBest) saveJSON(BEST_KEY, { score, wave: game.wave });
+  return { score, isBest, filed: autoFile(score) };
+}
 /** An endless score files itself on this device the moment the shift ends, so closing the app can't lose it. Submit renames that row.
  *  The name row says so (a line of its own doesn't fit a phone); returns a line only when saving failed. */
 function autoFile(score) {
@@ -509,11 +521,7 @@ export function showGameOver() {
   sound.setMuffled(true);
   if (won) sound.play('wave');
   markTip('firstrun'); if (!story) markTip('endless-run'); hooks.updateFirstHint(); freeQueue.length = 0; hooks.hideFreePerk();
-  const score = Math.floor(game.score);
-  // Personal best + Hall of Fame stay endless-only, so the numbers keep meaning the same thing.
-  const best = loadJSON(BEST_KEY);
-  const isBest = !story && score > (best.score || 0);
-  if (isBest) saveJSON(BEST_KEY, { score, wave: game.wave });
+  const { score, isBest, filed } = story ? { score: 0, isBest: false, filed: '' } : keepScore();
   $('#goTitle').textContent = won ? `${wingDef().name}: cleared!` : 'Shift over';
   $('#goSub').textContent = won ? wingDef().cleared : ''; $('#goSub').hidden = !won;
   const fineLine = `+${res.banked.toLocaleString()} 🪙${res.firstClear ? ' (first clear!)' : ''}${story && game.noise.banked ? ` · ${game.noise.banked} from noise` : ''}`;
@@ -530,7 +538,6 @@ export function showGameOver() {
   layEnd(rows, { won, story, unlocked: res.unlockedWing, librarians: story ? newNames() : [] });
   const form = $('#scoreForm');
   form.hidden = story;
-  const filed = story ? '' : autoFile(score);
   $('#submitMsg').textContent = story && !won ? 'Story shifts aren’t ranked. Endless shift scores go to the Hall of Fame.' : filed;
   const nextBtn = $('#btnNextWing'), next = won ? nextUp(progress, game.wingN, tester.on) : null;
   nextBtn.hidden = !next;
@@ -649,9 +656,15 @@ export function initScreens() {
     else if (act === 'back') showScreen(game.state === 'paused' ? settingsReturn : 'title');
     else if (act === 'resume') hooks.resume();
     else if (act === 'quit' || act === 'menu') {
-      if (act === 'quit' && armQuit(b)) return;
+      const waits = act === 'quit' && shiftWaits();
+      if (act === 'quit' && !waits && armQuit(b)) return;
       // Quitting mid-run still banks what you earned: every run counts.
-      if (act === 'quit' && inRun()) { if (isStory()) endSavedRun(); const res = bankRun('q'); if (res.banked) setTimeout(() => toast(`🪙 +${res.banked} fines banked`), 50); }
+      if (act === 'quit' && inRun()) {
+        let res;
+        if (waits) { res = bankToDate(); letGo(); }   // exactly what closing the app does: fines banked so far, the noise pot stays with the room
+        else { if (isStory()) endSavedRun(); else keepScore(); res = bankRun('q'); }
+        if (res.banked) setTimeout(() => toast(`🪙 +${res.banked} fines banked`), 50);
+      }
       game.state = 'title'; sound.setIntensity(0); sound.setMuffled(false); hooks.clearWorld(); freeQueue.length = 0; hooks.hideFreePerk(); setPlayer(makePlayer()); showScreen('title');
     }
   });

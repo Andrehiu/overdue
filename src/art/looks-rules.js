@@ -10,7 +10,7 @@ export const isCombo = (build) => !!build && Object.hasOwn(COMBO_PARTS, build);
 export const looksLike = (build, part) => build === part || (isCombo(build) && COMBO_PARTS[build].includes(part));
 /** The build whose costume (and its fit) a look wears. */
 export const costumeOf = (build) => (isCombo(build) ? COMBO_PARTS[build][0] : build);
-/** A combo is drawn in full from the moment it is taken, so its parents' level 2 effects (paths, bolts, tears) show at level 1 too. */
+/** A combo is drawn in full from the moment it is taken, so its parents' level 2 effects (bolts, tears) show at level 1 too. */
 export const effectLevel = (build, level) => (isCombo(build) ? Math.max(2, level) : level);
 
 /** Level of one build: 3 with its Masterwork. `perks` = LOOK_PERKS. */
