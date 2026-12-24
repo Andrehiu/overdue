@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-24T04:09:08Z",
- "headline": "2.0 has clearer water, brighter rooms and a fix for lost Pause taps, all in the preview. The last full check is running, then the ship question. Nothing new is live.",
+ "updated": "2026-12-24T04:31:58Z",
+ "headline": "2.0 is ready: every check passed. It goes live when you say \"ship\".",
  "stages": [
   {
    "id": "s01",
@@ -240,7 +240,7 @@
    "id": "w44",
    "order": 9,
    "task": "Clearer pools and rising water (2.0)",
-   "latest": "Pause fix is done; the last full check is running",
+   "latest": "Done: water, brightness and Pause",
    "note": "Working"
   },
   {
@@ -273,6 +273,13 @@
  ],
  "asks": [
   {
+   "id": "a10",
+   "order": 0,
+   "title": "Ship 2.0.0?",
+   "link": "https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq",
+   "detail": "Every check passed. Say ship and it goes live for everyone. Best first: The Sunken Stacks, chapter 3, on your iPhone."
+  },
+  {
    "id": "a3",
    "order": 1,
    "title": "Is the preview slower than the live game on your phone?",
@@ -295,6 +302,11 @@
   }
  ],
  "log": [
+  {
+   "id": "l64",
+   "at": "2026-12-24T04:31:58Z",
+   "text": "2.0.0 passed every check, here and on GitHub"
+  },
   {
    "id": "l63",
    "at": "2026-12-24T04:09:08Z",
