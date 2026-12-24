@@ -12,7 +12,7 @@ export const STAMP_EVERY = 3, STAMP_ENEMIES = 1.1;
 // id · icon · name · gain (plain words, shown on the card) · price (the trade-off, second line) · cost in fines
 export const KITS = [
   { id: 'lantern', icon: '🔦', name: 'Night Owl Lantern', gain: 'Bigger lantern: see enemies coming', price: '−1 max heart', cost: 60,
-    apply: (s) => { s.lanternScale *= 1.3; s.maxHp = Math.max(1, s.maxHp - 1); } },
+    apply: (s) => { s.lanternScale *= 1.6; s.maxHp = Math.max(1, s.maxHp - 1); } },
   { id: 'brace', icon: '🧱', name: 'Bookend Brace', gain: 'Start with Spine Breaker 1/3; shelf bursts hit 25% harder', price: 'Other perks show up less often', cost: 90,
     apply: (s) => { s.burstMult *= BRACE_BURST; } },
   { id: 'cart', icon: '🏃', name: 'Returns Cart', gain: 'Dash twice in a row', price: 'SHHH! takes 30% longer to ready (story: 30% more noise)', cost: 150,

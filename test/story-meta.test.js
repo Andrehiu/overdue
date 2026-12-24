@@ -450,3 +450,12 @@ test('v1.28.1 late ramp: wings 1-2 HP unchanged, wing 7+ HP higher than v1.28.0'
   assert.ok(difficulty(7, 1).hpMult > v1280(6) * 0.95, 'wing 7 room 1 HP above v1.28.0');
   assert.ok(difficulty(7, bossRoom(7)).bossHp > Math.round(330 * 0.95 * v1280(6) * (1 + 0.08 * 6)), 'wing 7 boss HP above v1.28.0');
 });
+
+test('chapter 1 has an early scare: room 3 always holds an elite, room 1 never', async () => {
+  const { Rng } = await load('util'), { composeRoom } = await load('story');
+  for (let seed = 1; seed <= 40; seed++) {
+    const [first, third] = [1, 3].map((room) => composeRoom(1, room, new Rng(seed)).spawns.filter((s) => s.elite).length);
+    assert.equal(first, 0);
+    assert.ok(third >= 1);
+  }
+});
