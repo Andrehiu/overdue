@@ -57,7 +57,7 @@ export function selFor(progress, bookId, wing = null, tester = false) {
 }
 export const wingOfSel = (bookId, sel) => { const b = bookById(bookId); return (String(sel)[0] === 'l' ? b.lost : b.main)[+String(sel).slice(1)]; };
 
-export function bookModel(progress, bookId, sel, { tester = false } = {}) {
+export function bookModel(progress, bookId, sel, { tester = false, waiting = null } = {}) {
   const book = bookById(bookId), done = cleared(progress);
   const row = (w) => {
     const best = progress.best?.[w];
@@ -67,6 +67,7 @@ export function bookModel(progress, bookId, sel, { tester = false } = {}) {
   const editions = (String(sel)[0] !== 'l' || found) && WINGS[w - 1]?.editions;
   return {
     id: bookId, fines: progress.fines, sel, chapters: book.main.map(row),
+    ...(waiting === w ? { resume: true } : {}),   // the picked chapter has a shift waiting: Start says Continue
     lost: book.lost.map((x) => ({ id: WINGS[x - 1].id, name: WINGS[x - 1].name, found: playable(progress, x, tester) })),
     ...(editions && editions.length ? { note: `Editions: ${editions.map(editionName).join(' · ')}` } : {}),
     ...(String(sel)[0] === 'l' && !found ? { hint: hintLines(w) } : {}),

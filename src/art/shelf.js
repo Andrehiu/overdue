@@ -480,7 +480,7 @@ export function layoutBook(W, H, safe, nLost = 5) {
 }
 const locksWhy = (book) => { const i = book.chapters.findIndex((c) => c.state === 'locked'); return i > 0 ? `Clear chapter ${i} first` : 'Locked'; };
 const selOf = (book) => { const i = +String(book.sel || 'c0').slice(1); return String(book.sel)[0] === 'l' ? book.lost[i] && { ...book.lost[i], state: book.lost[i].found ? 'new' : 'locked' } : book.chapters[i]; };
-const startLabel = (book) => { const c = selOf(book) || book.chapters[0]; return c.state === 'locked' ? (String(book.sel)[0] === 'l' ? 'Not found yet' : locksWhy(book)) : `Start: ${c.name}`; };
+const startLabel = (book) => { const c = selOf(book) || book.chapters[0]; return c.state === 'locked' ? (String(book.sel)[0] === 'l' ? 'Not found yet' : locksWhy(book)) : `${book.resume ? 'Continue' : 'Start'}: ${c.name}`; };
 export function bookHits(L, book) {
   const say = { cleared: 'cleared', new: 'new', locked: 'locked' };
   return [{ id: 'back', label: 'Books', ...L.back }, ...book.lost.map((l, i) => ({ id: `l${i}`, label: l.found ? `Lost chapter ${l.name}, found` : 'A lost chapter, not found yet', ...L.lost[i] })),

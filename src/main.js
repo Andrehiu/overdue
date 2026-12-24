@@ -366,7 +366,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && ga
 /** mode 'endless' (classic waves) or 'story' (one wing of ROOMS_PER_WING rooms). */
 function startRun(mode = 'endless', wing = 1, opts = {}) {
   sound.init();
-  if (mode === 'story' && !opts.resume && !opts.dropOk && !tester.on && askDrop(() => startRun(mode, wing, { ...opts, dropOk: true }))) return;   // a run is waiting
+  if (mode === 'story' && !opts.resume && !opts.dropOk && !tester.on && askDrop(() => startRun(mode, wing, { ...opts, dropOk: true }), wing)) return;   // a run is waiting
   if (mode === 'story' && !opts.picked && !opts.noGuide && lib.askWho(() => startRun(mode, wing, { ...opts, picked: true }))) return;   // who works tonight?
   lib.closeWho();
   keepAwake();
