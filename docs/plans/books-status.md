@@ -34,6 +34,7 @@ The launch split is done and merged. Free, keep their machines: menus session_01
 - Boss entrances: 2.1 (default) or 2.0? Endless harder after wave 40: stays as it is (default).
 
 ## Notes
+- **2.0.1 at claude/next-201 = e7df114:** B items 1, 2, 4 and C items 1, 3-6 merged. Open: A items 2-6 + BANK label too wide in the ring (QA noise), B name card clear of the hero + item 3, C item 2 (continue a chapter) + 'Staff' -> 'Librarians', D all.
 - **2.0.1 part B, item 4 merged** (da4d71a): SKIP and the free-perk card answer the touch at once.
 - **2.0.1 part A, item 1 merged** (00f3864 -> claude/next-201 = 42347a6): rounded, readable words in rooms. Next base for all parts: 42347a6.
 - **2.0.1 part C, items 1 and 6 merged** into claude/next-201 (6d8a6d1): endless scores save themselves, two steadier checks.

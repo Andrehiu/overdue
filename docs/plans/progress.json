@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T10:28:58Z",
+ "updated": "2026-12-24T11:15:04Z",
  "headline": "Overdue 2.0 is live. Five helpers are now fixing everything on the 2.0.1 list.",
  "stages": [
   {
@@ -205,21 +205,21 @@
    "id": "w50",
    "order": 1,
    "task": "Music for every book (2.1)",
-   "latest": "Merged into the later releases",
+   "latest": "Readable words merged; signs and rims next",
    "note": "Done"
   },
   {
    "id": "w51",
    "order": 1,
    "task": "Art for the special rooms (2.1)",
-   "latest": "All seven rooms and the train payoff are merged",
+   "latest": "Five boss entrances and quick taps merged; less red next",
    "note": "Done"
   },
   {
    "id": "w52",
    "order": 1,
    "task": "Special rooms for all seven books (2.1)",
-   "latest": "All seven rooms merged into the later releases",
+   "latest": "Self-saving scores, kits, clues and Codex buttons merged; now: continue a chapter",
    "note": "Done"
   },
   {
@@ -282,21 +282,21 @@
    "id": "w50",
    "order": 20,
    "task": "2.0.1: bigger, rounded words in the rooms",
-   "latest": "Started",
+   "latest": "Readable words merged; signs and rims next",
    "note": "Running"
   },
   {
    "id": "w51",
    "order": 21,
    "task": "2.0.1: grand entrances for the book bosses, less red",
-   "latest": "Started",
+   "latest": "Five boss entrances and quick taps merged; less red next",
    "note": "Running"
   },
   {
    "id": "w52",
    "order": 22,
    "task": "2.0.1: endless scores save themselves, continue a chapter",
-   "latest": "Started",
+   "latest": "Self-saving scores, kits, clues and Codex buttons merged; now: continue a chapter",
    "note": "Running"
   },
   {
@@ -365,6 +365,11 @@
   }
  ],
  "log": [
+  {
+   "id": "l82",
+   "at": "2026-12-24T11:15:04Z",
+   "text": "2.0.1: readable words, boss entrances, quick taps and self-saving scores are in"
+  },
   {
    "id": "l81",
    "at": "2026-12-24T10:28:58Z",
