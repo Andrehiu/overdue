@@ -12,6 +12,14 @@
 |---|---|---|---|
 | session_014kswNkNRNfAQ1ikeCisWQo (menus) | Shelf first for everyone, option A (Continue only on the title), one word per thing in all texts, audit fixes (words, pause and Banish tap areas, two-tap quit), all librarians playable in tester mode, chapter names clear of the "New" tag, tester line off the buttons, Back at the top left in every menu (owner, 24 Dec) | `claude/menus-shelf-first` (or `claude/menus-style`) | 11:15 |
 
+**Split 08:57 (owner: "as many agents as you need to get it done asap").** From 70e2f26, no full QA in the sessions; the planner merges and runs it once. Merge order: menus, librarian, buttons, words.
+| Part | Session | Branch | Due |
+|---|---|---|---|
+| Title, shelf, Back top left | session_014kswNkNRNfAQ1ikeCisWQo | claude/menus-shelf-first | 09:40 |
+| Who works tonight, retry | session_014kswNkv3f4iJFCJyxM8o1v | claude/launch-librarian | 09:20 |
+| Buttons, cards, hearts, resume, SHHH! | session_014kswNhE9i4Xd7ecyfX3ZbL | claude/launch-buttons | 09:35 |
+| Words + test | session_014kswNjfncx6q9RftK3kow8 | claude/launch-words | 09:35 |
+
 Also running, 2.1 only: authors artist session_014kswNmpM8geuTrHGCjumMD, The Harbourmaster in three looks and a prop per chapter boss (`claude/authors-art`, from next-210; first the page with looks, 10:15).
 
 Free, keep their machines: mix A session_014kswNkv3f4iJFCJyxM8o1v, fixer session_014kswNhE9i4Xd7ecyfX3ZbL, session B session_014kswNjfncx6q9RftK3kow8.
