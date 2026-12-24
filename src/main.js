@@ -25,11 +25,12 @@ import { bg, buildBackground, resetLights, render, statusSprite, aimStickShown, 
 
 import { splits, splitHp, SPLIT, STAMP, MAX_STAMPS, stampStep, inStamp, hardbackHit, HARDBACK, TETHER, tetherHit, tetherStep, unbind, tethered, puddleExpire, puddleSlow, PUDDLE } from './editions.js';
 import { tidePhase } from './tide.js';
-import { chapterFor, WINGS, roomsIn, bossRoom, eliteRoom, SURVIVE_SECONDS, difficulty, composeRoom, layoutSeed, roomShape, openShape, specialRoom, composeExtra } from './story.js';
+import { chapterFor, WINGS, roomsIn, bossRoom, eliteRoom, SURVIVE_SECONDS, difficulty, composeRoom, layoutSeed, roomShape, openShape, specialRoom, composeExtra, roomKind } from './story.js';
 import { placeName } from './book-menu.js';
 import { DOORS, doorLine, soleDoor, doorOffer, applyDoor, doorReward, mysteryPrize, rarePick } from './doors.js';
 import { GUIDE_FLAG, shouldGuide, GUIDE_BEATS, badgeFlag, badgedCards } from './newplayer.js';
 import { normalizeProgress, applyRenovations, runBonuses, unlockEverything } from './meta.js';
+import { mapLine, stepsOf, snackOf, snackById } from './library.js';
 import { applyKits, bagFlags, braceWeight, stampCards, applyStamp, healPickDue, kitField } from './kits.js';
 import { perfInit, perfRecord, stressUpdate } from './perf.js';
 import { FX, fxBind, fxClear, fxBounce, fxShelf, fxInkSplash, fxUnlock, fxUpdate } from './fx.js';
@@ -376,10 +377,10 @@ function startRun(mode = 'endless', wing = 1, opts = {}) {
   touch.aimed = false;
   game.seed = (Math.random() * 1e9) | 0;
   rng = new Rng(game.seed);
-  const bonus = runBonuses(progress);
+  const bonus = runBonuses(progress, mode);
   Object.assign(game, { wave: 0, score: 0, kills: 0, combo: 0, comboT: 0, bestCombo: 0, playTime: 0, owned: {}, renews: bonus.renews, banishes: bonus.banishes, banished: new Set(),
     freeze: 0, timeScale: 1, trauma: 0, flash: 0, boss: null, mode, wingN: mode === 'story' ? clamp(wing, 1, WINGS.length) : 1, diff: null,
-    guide: null, fines: 0, paid: 0, fineRate: bonus.fineMult, cards: bonus.cards, banked: null, wingCleared: false, pageFound: null, door: null, bonusPicks: 0, bonusFrom: [], event: null, prevEvent: null, eventLog: [], pickIsBonus: false, afterBonus: false, rarePick: false, rareId: null, cursedOffer: null, healPick: false, headLeft: 0, headTotal: 0, noise: newNoise(), shushReady: false });
+    guide: null, fines: 0, paid: 0, snack: (mode === 'story' && snackOf(progress)?.id) || null, fineRate: bonus.fineMult, cards: bonus.cards, banked: null, wingCleared: false, pageFound: null, door: null, bonusPicks: 0, bonusFrom: [], event: null, prevEvent: null, eventLog: [], pickIsBonus: false, afterBonus: false, rarePick: false, rareId: null, cursedOffer: null, healPick: false, headLeft: 0, headTotal: 0, noise: newNoise(), shushReady: false });
   setStats(applyKits(applyRenovations(lib.startRun(mode, baseStats()), progress), progress.bag, mode));
   game.flags = bagFlags(progress.bag, mode); game.kit = kitField(progress.bag, mode);
   syncLook();
@@ -477,7 +478,8 @@ function startWave(n) {
     const door = doorText(DOORS[game.door])?.banner;
     const sub = game.guide ? 'Quick training: you can skip it' : kind === 'boss' ? BOSSES[bossKind()].lead || 'A boss approaches…' : kind === 'elite' ? '★ Elite room: they fight back' : n === 1 ? wingDef().intro : door || wingDef().name;
     const evSub = game.event ? EVENT_BANNER[game.event.kind] + (door && kind === 'normal' ? ' · ' + door.replace(/:.*/, '') : '') : '';
-    game.kicker = game.guide ? '' : placeName(game.wingN);   // shown over the ROOM banner (the guided room's prompt sits there)
+    const snack = n === 1 ? snackById(game.snack) : null;   // the Café's snack is named as the chapter starts
+    game.kicker = game.guide ? '' : placeName(game.wingN) + (snack ? ` · ${snack.icon} ${snack.name}: ${snack.gain}` : '');   // shown over the ROOM banner (the guided room's prompt sits there)
     game.titleBanner = special ? special.title.toUpperCase() : null;   // a special room announces itself by name
     banner(game.titleBanner || `ROOM ${n}/${roomsIn(game.wingN)}`, special ? special.line : isSurvive() ? `SURVIVE ${SURVIVE_SECONDS} s: stay alive, no need to clear the room${door && kind === 'normal' && n > 1 ? ' · ' + door.replace(/:.*/, '') : ''}` : evSub || sub);
     if (isSurvive() && !tipSeen('survive-room')) { markTip('survive-room'); setTimeout(() => { if (game.state === 'playing' && isSurvive()) toast('⏱️ Survive rooms: the timer ends the room. Dodge, throw, stay alive.', 3600, true); }, 1800); }
@@ -741,6 +743,7 @@ function nextRoom() {
 }
 
 // ---- Doors (story): choose the next room ----
+const MAP_KIND = { boss: 'the boss', elite: 'an elite room', normal: 'a normal room' };
 let currentDoors = [];
 function showDoors(offer) {
   game.state = 'doors';
@@ -753,6 +756,11 @@ function showDoors(offer) {
   cardsArmedAt = performance.now() + 550;
   box.classList.remove('dealing'); void box.offsetWidth; box.classList.add('dealing');
   $('#doorsTitle').textContent = `Room ${game.wave}/${roomsIn(game.wingN)} cleared — ${offer.length > 1 ? 'choose your next door' : 'the next door'}`;
+  // The Map Room (library): the doors behind the room being picked. Seeded like the offers, so it is what will be shown; only a
+  // Break Room can still turn into The Stacks (you are at full health by then). It takes the place of the line under the heading.
+  const map = mapLine(stepsOf(progress, 'map'), doorOffer(game.seed, game.wingN, game.wave + 1, { fewRest: game.flags.tote }).map((x) => DOORS[x].name),
+    game.wave + 3 <= roomsIn(game.wingN) ? MAP_KIND[roomKind(game.wingN, game.wave + 3)] : '');
+  $('#doorMap').textContent = map; $('#doorMap').hidden = !map;
   offer.forEach((id, i) => {
     const d = DOORS[id];
     const b = document.createElement('button');

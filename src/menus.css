@@ -76,6 +76,26 @@ body:not(.touch) .no-touch { display: inline; }
 .screen .shop-tabs button { padding: 0 .8em; }
 .screen .shop-tabs button[aria-selected="true"] { --b: var(--gold); --hi: var(--gold-hi); --lo: var(--gold-lo); color: var(--brown); }
 .shop-panel { flex: none; width: 100%; max-width: calc(1030px * var(--ui-scale)); display: flex; flex-direction: column; align-items: center; gap: var(--gap); margin-bottom: auto; }
+/* the library tab: the rooms fill the width the height allows, so it fits a short phone without scrolling */
+#libraryPanel { flex: 1 1 0; min-height: 0; container-type: size; justify-content: center; margin-bottom: 0; }
+.lib-wall, .lib-info { width: min(100%, max(520px, calc((100cqh - 138px) * 4 + 24px))); }
+.lib-wall { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(var(--g) * .8); }
+.screen .lib-card { --b: var(--wood); display: block; min-width: 0; padding: 0; overflow: hidden; border: 3px solid var(--ink-line); border-radius: 12px; background: var(--sheet); color: var(--brown); box-shadow: var(--drop); position: relative; }
+.screen .lib-card.picked { border-color: var(--gold); box-shadow: 0 0 0 2px var(--ink-line), var(--drop); }
+.lib-card canvas { display: block; width: 100%; height: auto; }
+.lib-foot { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 3px 8px; font-weight: 900; font-size: var(--t3); }
+.lib-dots { display: flex; gap: 3px; } .lib-dots i { width: 9px; height: 9px; border-radius: 50%; border: 1.8px solid var(--ink-line); background: #cbb893; } .lib-dots i.on { background: var(--teal-b); }
+.lib-card.fresh::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 50% 40%, rgba(255, 224, 140, .95), rgba(255, 200, 90, 0) 70%); animation: lib-light .9s ease-out forwards; }
+@keyframes lib-light { to { opacity: 0; } }
+.lib-info { display: flex; align-items: center; gap: var(--g); padding: 5px 10px 8px; text-align: left; background: var(--sheet); color: var(--brown); border: 3px solid var(--ink-line); border-radius: 14px; box-shadow: var(--drop); }
+.lib-text { flex: 1; min-width: 0; display: grid; gap: 2px; font-size: var(--t3); font-weight: 600; line-height: 1.2; } .lib-text strong { font-weight: 900; font-size: var(--t2); line-height: 1.15; } .lib-text > span { color: var(--soft); }
+.lib-snacks { display: flex; flex-wrap: wrap; gap: 6px; }
+.screen .lib-snack { min-height: 44px; padding: 0 .6em; font-size: var(--t3); }
+.screen .lib-snack[aria-pressed="true"] { --b: var(--teal-b); --hi: var(--teal-hi); --lo: var(--teal-lo); color: var(--on-teal); }
+.screen .lib-restore { flex: none; padding: 0 .8em; white-space: nowrap; }
+@media (max-height: 360px) { .screen .lib-snack { min-height: 40px; } }
+/* the Map Room's line, under the door screen's heading */
+.door-map { font-size: var(--t3); font-weight: 800; color: #fff0d2; line-height: 1.15; }
 /* a bottom row with nothing to show gives its space to the content */
 .screen.has-back > .menu.row:last-child:not(:has(> :not([hidden]))) { display: none; }
 

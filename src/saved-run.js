@@ -11,7 +11,7 @@ export const RUN_SAVE_KEY = 'overdue.run.v1';
 
 /** Numbers of `game` that travel with the run (all plain values, lists or small objects). */
 export const GAME_FIELDS = ['who', 'score', 'kills', 'bestCombo', 'playTime', 'owned', 'picks', 'renews', 'banishes', 'cards', 'flags', 'kit',
-  'fines', 'paid', 'fineRate', 'door', 'doorLog', 'prevEvent', 'eventLog', 'pageFound'];
+  'fines', 'paid', 'fineRate', 'snack', 'door', 'doorLog', 'prevEvent', 'eventLog', 'pageFound'];
 
 let current = null;   // the save of the run being played, when it owns the slot (a story run outside tester mode)
 

@@ -18,6 +18,7 @@ const TASKS = [
   ['Tune story difficulty or rewards', '`src/story.js` `difficulty()`, `roomReward()` · the "harder every room / wing" tests must pass'],
   ['Add or change a story wing', '`src/story.js` `WINGS` (enemy mix, density, floor, rug)'],
   ['Add or reprice a Renovation', '`src/meta.js` `RENOVATIONS` (+ `runBonuses()` if it is not a stat)'],
+  ['The library and the Renovations tabs', '`src/library.js` (rules, `PRICES`), `src/library-screen.js`, `src/art/library.js` · tabs: `src/shop-tabs.js`'],
   ['Endless wave pacing', '`src/waves.js` `ENEMY_TYPES`, `waveBudget()`, `composeWave()`'],
   ['New enemy type', 'its own file with one `addMonster()` (`src/monsters.js`), imported by `src/enemies.js`; today\'s types: `src/enemies.js` `DEF` + `STEPS`'],
   ['Boss behaviour', 'names: `src/boss-names.js` · entrance: `src/entrance.js`, `src/entrance-live.js`, `src/art/entrances.js` · `src/bosses.js` `addBoss()`, `bossAI()` (tiers come from `difficulty().bossTier`) · the story rogue authors: `src/boss-authors.js`, rules in `src/authors/`'],

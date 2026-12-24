@@ -16,6 +16,7 @@ import { pathToFileURL } from 'node:url';
 import { cpus } from 'node:os';
 import { createHash } from 'node:crypto';
 import { median } from './stats.mjs';
+import { libraryFlow } from './library.mjs';
 import { installTiming, seedRandom } from './timing.mjs';   // window.__calm / window.__stepUntil: use these instead of fixed waits (test/qa-timing.test.js enforces it)
 import { composeWave } from '../../src/waves.js';
 import { Rng } from '../../src/util.js';
@@ -3459,6 +3460,7 @@ async function basicsFlow() {
   if (want('menus') || want('gamepad')) tasks.push(() => gamepadFlow());
   if (want('lookfeel')) tasks.push(() => lookFeelFlow());
   if (want('readability')) tasks.push(() => readabilityFlow());
+  if (want('library')) tasks.push(async () => { const record = recorder(); await libraryFlow({ browser, devices, url: URL0, record, shot }); return record.list; });
   if (want('arrivals')) tasks.push(() => arrivalsFlow());
   if (want('atmosphere')) tasks.push(() => atmosphereFlow());
   if (want('dressing')) tasks.push(() => dressingFlow());

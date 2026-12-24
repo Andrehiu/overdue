@@ -438,7 +438,7 @@ function shelfScene(g, W, H, L, m) {
   else txt(g, 'Choose a book', Math.max(W / 2, lx + (tall ? 144 : 128) * u), L.titleY, L.titleSize, CREAM, { a: 'center', w: 800, ol: 5 });
   txt(g, 'Tap a book to see its chapters', W / 2, L.tip.y + L.tip.h / 2 + 6, 16 * Math.min(1.35, Math.max(1, u)), CREAM, { a: 'center', w: 700, max: L.tip.w, ol: 4 });
 }
-function sleepingCat(g, x, y, s) {   // the Library Cat, asleep on the end of the shelf
+export function sleepingCat(g, x, y, s) {   // the Library Cat, asleep on the end of the shelf
   g.save(); g.translate(x, y); g.scale(s, s); const c = '#8fa6c0';
   tEll(g, 0, -15, 29, 16, c, undefined, 0, 4); tEll(g, 16, -5, 18, 5, dark(c, 0.12), undefined, -0.08, 3.6);
   for (const q of [-1, 1]) tPoly(g, [[-18 + q * 10, -21], [-18 + q * 12, -35], [-18 + q * 2, -27]], c, undefined, 3.6); tEll(g, -18, -17, 14, 12, c, undefined, 0, 4);

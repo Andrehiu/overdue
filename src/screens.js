@@ -31,7 +31,8 @@ import { isOpen } from './book-progress.js';
 import { pauseClue } from './torn-pages.js';
 import { BACKUP_KEYS, encodeBackup, decodeBackup, describeBackup } from './backup.js';
 import { buttonSpots } from './render.js';
-import { showShopTab } from './shop-tabs.js';
+import { showShopTab, onShopTab } from './shop-tabs.js';
+import { renderLibrary } from './library-screen.js';
 
 const SCREENS = ['title', 'howto', 'settings', 'leaderboard', 'upgrade', 'doors', 'pause', 'gameover', 'codex', 'story', 'shop', 'bag', 'backup'];
 let settingsReturn = 'title', shopReturn = 'title', currentScreen = 'title';
@@ -609,6 +610,7 @@ export function initScreens() {
     box.checked = !!settings[box.dataset.k];
     box.addEventListener('change', () => setSetting(box.dataset.k, box.checked));
   });
+  onShopTab('library', (panel) => renderLibrary(panel, { changed: renderFineBadges }));
   for (const tab of document.querySelectorAll('#shop [data-shoptab]')) tab.addEventListener('click', () => { sound.init(); sound.play('click'); showShopTab(tab.dataset.shoptab); });
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-act]');
