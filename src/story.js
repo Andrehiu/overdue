@@ -309,7 +309,7 @@ export const BOSS_FAMILY = {
   inkmaw:        { bounce: 0.6, status: 0.4 },
   mort:          {},                              // The Quiet One already evens the families out
   pen:           { bounce: 0.55, status: 0.2 },
-  perennial:     { bounce: 0.75, status: 0.4, multi: 0.15 },   // the one boss Multi-shot is slowest against
+  perennial:     { bounce: 0.75, status: 0.4, pet: 0.15, multi: 0.15 },   // the one boss Multi-shot is slowest against
   grandfather:   { bounce: 0.65, status: 0.4 },
   ghostwriter:   { bounce: 0.65, status: 0.4, pet: 0.1 },
 };
