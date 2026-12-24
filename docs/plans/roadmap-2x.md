@@ -41,3 +41,5 @@ Movement only, one thumb. Failing never ends the run and never costs a heart by 
 ## What fines can buy (owner, 24 Dec after the launch: "We also need to think about what people can do with fines"; brainstorm, nothing decided)
 Today: Renovations 5,186 + kits 1,370 = 6,556 in all. Clearing the chapters of books 2-4 once pays 1,987 + 2,670 + 3,224 = 7,881 in room fines alone, so the shop is empty around book 4 of 7.
 Ideas shown: library (built, claude/next-library 35e929c), looks, throwing styles, second Masterworks, Final Notices, a tip jar in a shift, a bet before a chapter, pets, a page scout for lost chapters, one-shift snacks. Planner's pick: library with looks in the Gallery, then Final Notices; no more permanent power.
+
+Pictures for the owner (24 Dec, on "show me pictures of the library and looks first"): `docs/mockups/library-looks/` (drawn with src/toon.js; not game code). Price sketch: library at half price 11,600 + looks 9,000 (5 outfits 5,700, 5 covers 3,300) = 20,600 fines. Watch: dark covers (Starry sky) need the pale rim in dark rooms; no red or gold covers (danger, coins).
