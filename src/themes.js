@@ -23,8 +23,8 @@ export const THEMES = {
   2: {
     act: 2,
     floor: { kind: 'flagstone', stone: [196, 9, 14, 22], gap: 'rgba(0,0,0,0.5)', hue: 196, rug: '#173a44', rugLine: '#c9a227',
-      // v1.24.1: the rug border is brass like Act I (it used to match the grey water lip); lip and foam ~25% dimmer
-      water: { deep: '#06222b', mid: '#0b3a46', ripple: 'rgba(150,225,235,0.2)', glint: 'rgba(190,240,245,0.5)', edge: '#0c141a', lip: '#6a6e74', lipIn: '#44484d', foam: 'rgba(190,240,245,0.24)' } },
+      // v1.24.1: the rug border is brass like Act I (it used to match the grey water lip) · 2.0.0: deep pools almost black in a stone rim (lip)
+      water: { deep: '#02070d', ripple: 'rgba(150,225,235,0.1)', glint: 'rgba(150,205,220,0.12)', edge: '#090c12', lip: '#6b7682', lipIn: '#4c5763', lipHi: '#8b97a3' } },
     shelf: { shadow: '#2a3238', body: '#434e55', top: '#7d8c95', face: '#161c20', faceLine: 'rgba(190,225,240,0.12)', inside: '#0c1114', end: '#7d8c95', rim: '#6e7f89' },
     books: BOOKS_COOL,
     lamp: { base: '#1b2a30', bulb: '#d6f6ff', glow: 'rgba(130,215,235,0.55)', brass: '#a58a4c', brassHi: '#d9c183', halo: 'rgba(170,225,235,0.3)' },

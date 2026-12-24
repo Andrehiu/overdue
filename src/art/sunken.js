@@ -59,8 +59,8 @@ export const COL = {
 };
 export const COIN = { face: '#ffd54a', rim: '#c08a1c' };   // gold by the owner's rule (GOLD_TYPES), like today
 export const SIGN = { danger: '#ff4d5e', eye: '#fff0a8', ink: '#ff6f8e', open: '#ffffff' };
-/** The water. Teal and blue only: never an enemy hue. Each level lays the next tint over the last. */
-export const WATER = { tint: ['#3f97a0', '#115d70', '#0b3f72'], alpha: [0.34, 0.42, 0.46], line: '#d8fbff', foam: '#f2ffff', under: '#06303f', rise: '#e6ff9e', fall: '#8fe3ff', kerb: '#8fa39c' };
+/** The rising water: pale and see-through, because you can walk in it (about half the floor shows at level 3). Teal and blue only: never an enemy hue. Each level lays the next, bluer tint over the last. */
+export const WATER = { tint: ['#7fdcd8', '#1f758e', '#18599a'], alpha: [0.18, 0.19, 0.24], line: '#d8fbff', foam: '#f2ffff', under: '#06303f', rise: '#e6ff9e', fall: '#8fe3ff' };
 /** Most per frame at 844x390, for the planner's budget (asserted). */
 export const COST = { inkmaw: 34, tide: 27, small: 5 };
 
@@ -489,7 +489,7 @@ const wetAt = (t, x, y, l) => { if (x < 0 || y < 0 || x >= t.cols || y >= t.rows
 const rnd = (i, n = 0) => { const v = Math.sin(i * 127.1 + n * 311.7) * 43758.5453; return v - Math.floor(v); };
 /** Knock the shelves out of a water sheet. */
 const dryShelves = (g, t) => { for (let y = 0; y < t.rows; y++) for (let x = 0; x < t.cols; x++) if (t.solid[y * t.cols + x] || t.deep?.[y * t.cols + x]) g.clearRect(x * t.cell, y * t.cell, t.cell, t.cell); };
-const drawEdge = (g, loops) => { g.globalAlpha = 1; for (const [c, n] of [[WATER.under, 7], [WATER.line, 3.2]]) { trace(g, loops); g.strokeStyle = c; g.lineWidth = n; g.stroke(); } };
+const drawEdge = (g, loops) => { for (const [c, n, a] of [[WATER.under, 4.6, 0.45], [WATER.line, 2.2, 0.85]]) { trace(g, loops); g.globalAlpha = a; g.strokeStyle = c; g.lineWidth = n; g.stroke(); } g.globalAlpha = 1; };
 /** All the water at one level, once: tints by depth, its own ripple pattern, the edge, and foam where it meets a shelf. */
 function layersOf(tide, l) {
   if (tide.layers[l]) return tide.layers[l];
@@ -498,7 +498,7 @@ function layersOf(tide, l) {
   const base = sheet(tide, 1, (g) => {
     deepest.forEach((lp, i) => { trace(g, lp); g.globalAlpha = WATER.alpha[i]; g.fillStyle = WATER.tint[i]; g.fill('evenodd'); if (i) { g.strokeStyle = WATER.tint[i]; for (const n of [10, 22]) { g.globalAlpha = 0.09; g.lineWidth = n; g.stroke(); } } });   // a deeper step has a soft rim
     g.save(); clipTo(g, all); g.globalAlpha = 1;
-    g.strokeStyle = 'rgba(6,48,63,0.5)'; g.lineWidth = 16; trace(g, all); g.stroke();   // the water darkens just inside its edge, so the pale line stands out
+    g.strokeStyle = 'rgba(150,240,236,0.12)'; g.lineWidth = 16; trace(g, all); g.stroke();   // shallow and pale just inside its edge
     g.strokeStyle = 'rgba(140,226,228,0.5)'; g.lineWidth = 2; for (const p of all) { g.beginPath(); p.forEach(([x, y], i) => { const q = p[(i + 3) % p.length], n = Math.hypot(q[0] - x, q[1] - y) || 1, k = 13 + 3 * Math.sin(i * 0.5); g.lineTo(x - (q[1] - y) / n * -k, y + (q[0] - x) / n * k); }); g.closePath(); g.stroke(); }
     g.restore();
     drawEdge(g, all); dryShelves(g, tide);
@@ -513,11 +513,7 @@ function layersOf(tide, l) {
       if (wetAt(tide, x + 1, y, l)) edge(X + C + 1, Y, X + C + 1, Y + C);
     }
   });
-  const edge = sheet(tide, 1, (g) => {   // for over the dark: the line again, and a kerb of pale stone on the dry side
-    trace(g, all); g.strokeStyle = WATER.kerb; for (const [n, a] of [[60, 0.16], [30, 0.3]]) { g.lineWidth = n; g.globalAlpha = a; g.stroke(); }
-    g.globalAlpha = 1; g.globalCompositeOperation = 'destination-out'; g.fillStyle = '#000'; g.fill('evenodd'); g.globalCompositeOperation = 'source-over';
-    drawEdge(g, all); dryShelves(g, tide);
-  });
+  const edge = sheet(tide, 1, (g) => { drawEdge(g, all); dryShelves(g, tide); });   // for over the dark: the line again
   const wave = (v) => sheet(tide, 0.5, (g) => {   // the moving light on the water, in two halves that take turns
     g.save(); clipTo(g, all); const n = Math.round(w * h / [1, 9000, 6200, 5200][l]);
     for (let i = 0; i < n; i++) {
@@ -549,7 +545,7 @@ const nextLevel = (s) => Math.max(0, Math.min(3, levelOf(s) + Math.sign(s.dir ||
 // ---- Speed: a see-through sheet scaled up every frame costs about five times one already at screen size, so what stands still is baked
 // at the screen's own scale, cropped to what is wet, one sheet a frame. Until a sheet is ready (and on a canvas without a plain
 // scale) the sheets are drawn the old way: the same picture.
-const WET_MARGIN = 34;   // the kerb and the foam reach this far past the water's edge
+const WET_MARGIN = 20;   // the edge line and the foam reach this far past the water's edge
 /** What each baked sheet holds, as [layer, alpha] in drawing order. */
 const bakeList = (kind) => ({
   floor: [['base', 1], ['a', 0.3], ['b', 0.3]],   // the water with both moving halves at their faintest

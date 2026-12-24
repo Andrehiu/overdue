@@ -123,9 +123,10 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/perf.js` | 78 | Phone performance meter (v1.28.2, URL only: ?perf=1). Imported by main.js but every export is a no-op unless state.js says PERF. |
 | `src/perfmath.js` | 22 | Phone performance meter maths (v1.28.2, ?perf=1). Pure (no DOM), unit-tested in test/perfmath.test.js. |
 | `src/pictures.js` | 40 | The ending after the last boss, over the whole screen. What it looks like is src/art/finale.js (drawing only); this file mounts it, |
+| `src/pool-rim.js` | 61 | The stone rim round the deep pools: which strips of a pool's own cells are stone and which are open water. Pure (no DOM); drawn by src/render.js. |
 | `src/props.js` | 61 | Floor props (v1.26.0): a few dark, desaturated book piles, carts and chairs baked into the cached background. |
 | `src/quiet-one.js` | 342 | The Quiet One (book 3, The Horror): a former librarian with no mouth who hunts by sound and can't be killed. |
-| `src/render.js` | 1185 | Rendering: the background, lighting, every draw* function, the HUD and touch controls. Reads state.js; changes nothing in the game. |
+| `src/render.js` | 1199 | Rendering: the background, lighting, every draw* function, the HUD and touch controls. Reads state.js; changes nothing in the game. |
 | `src/resume.js` | 5 | Time scale after Pause: the fight comes back slowly, so a tap on Resume isn't a hit. main.js ramps game.timeScale at 2 per second. |
 | `src/room-events.js` | 106 | Room events (v1.29.0): Late return (a thief runs off with a book) and Book drop (grab golden books). Rules in src/events.js. |
 | `src/runlog.js` | 108 | Run log (v1.14.0): one compact record per finished run, kept on this phone, plus the "Share stats" code. |
@@ -178,7 +179,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/art/night-editor.js` | 338 | The Night Editor (art for v2.0.0): the boss of The Night Shift, a huge owl editor who sleeps at the desk. Drawing only, no game rules. |
 | `src/art/rim.js` | 33 | The light rim round the librarian's body (src/clarity.js says how strong). One ready-made sprite per librarian, so one drawImage a frame: |
 | `src/art/shelf.js` | 657 | The bookshelf (art for v2.0.0): the story menu, the open book, torn pages and the "Overdue 2.0" notice. Drawing and layout only, no game rules. |
-| `src/art/sunken.js` | 769 | The Sunken Stacks (book 2) art: Old Inkmaw, the tide and its gauge, and the coin, eel and boat in the toon look. |
+| `src/art/sunken.js` | 765 | The Sunken Stacks (book 2) art: Old Inkmaw, the tide and its gauge, and the coin, eel and boat in the toon look. |
 | `src/art/unwritten.js` | 858 | The Unwritten (book 7, the last) art: The Ghostwriter, Typos, Red Pen, Blot, First Draft, the floor that draws itself, theme, cover, spine, chapters. |
 | `src/art/western.js` | 897 | The Western (book 4) art: The Fastest Pen, the Gunslinger, Tumblepage, Rattlespine, Dust Jacket, Paper Vulture, the bell, the duel, theme, cover, spine, chapters. |
 | `src/authors/author-clock.js` | 61 | The Clockwork author: the key winds up, then it rides one lap round the room the way the gears turn, leaving pages at each |
@@ -276,13 +277,14 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/owned-bias.test.js` | 34 | v1.27.1 Masterwork reach: owned perks below max are offered more often. Pure rules, no DOM. |
 | `test/pen-dodge.test.js` | 50 | The Fastest Pen can always be dodged on foot: every attack, from anywhere round him. The player reacts 0.4 s after the warning and only |
 | `test/perfmath.test.js` | 35 | v1.28.2 phone performance meter: the stats maths behind ?perf=1. Pure, no DOM. |
+| `test/pool-rim.test.js` | 37 | The deep pools' stone rim (src/pool-rim.js): it goes round every pool, on the pool's own cells only. |
 | `test/privacy-scan.test.js` | 39 |  |
 | `test/qa-stats.test.js` | 18 |  |
 | `test/qa-timing.test.js` | 29 | Ratchet: scripts/qa/run.mjs may not gain fixed-time waits. Fixed waits made QA flaky in v1.21.0, v1.21.2, v1.23.0 and v1.23.1 |
 | `test/quiet-one-players-1.test.js` | 13 | The Quiet One against simulated players on real story rooms, part 1 of 2: the quiet and the careless ones. |
 | `test/quiet-one-players-2.test.js` | 12 | The Quiet One against simulated players on real story rooms, part 2 of 2: the loud ones. |
 | `test/quiet-one.test.js` | 255 | The Quiet One: state machine, fairness, lure, off switch, (Simulated players: quiet-one-players-1/2.test.js.) |
-| `test/readability.test.js` | 44 | v1.24.0 readability: enemies must be brighter than the floor they stand on (value hierarchy), every wing floor stays distinct, planks are flatter. |
+| `test/readability.test.js` | 43 | v1.24.0 readability: enemies must be brighter than the floor they stand on (value hierarchy), every wing floor stays distinct, planks are flatter. |
 | `test/record-fixed.test.js` | 28 | The story refactor must change nothing: recompute every recorded number and compare with test/fixtures/fixed.json. |
 | `test/resume.test.js` | 12 |  |
 | `test/rooms.test.js` | 69 | Rooms +20% (v1.14.0): story grids are bigger, endless keeps the legacy grid, every shape stays valid at the new sizes. |
@@ -693,6 +695,10 @@ percentile:6 · summarize:14
 
 density:12 · covered:17 · endsStory:18 · showEnding:20 · openEnding:24
 
+## src/pool-rim.js
+
+poolRim:5 · stack:20 · rimSides:31 · cutOut:44
+
 ## src/props.js
 
 PROP_KINDS:5 · planProps:13 · drawProp:45
@@ -703,11 +709,11 @@ QUIET:15 · SOUND:47 · QUIET_STATES:50 · MOVING:51 · noiseTier:53 · BODY:56 
 
 ## src/render.js
 
-- **Background and lighting** (45–396): buildBackground:50 · drawRug:152 · drawSconce:163 · drawBracket:182 · drawFlagstones:198 · drawMast:216 · drawDeck:228 · drawHullRail:245 · drawWater:259 · waterTile:271 · drawWaterLive:272 · lampPositions:311 · lampList:318 · resetLights:320 · lightSprite:331 · glowCache:337 · glowSprite:338 · renderLights:348
-- **The frame: render() draws one frame, then the things it draws** (397–398): 
-- **The floor is baked at 2x (bg). Rescaling it to the screen every frame costs more than copying it, so a copy at the canvas's own** (399–855): fittedBg:404 · render:415 · drawThrownBook:504 · drawCat:534 · drawBook:549 · drawDashTrail:558 · drawMotes:571 · drawPlayer:586 · drawPlayerRim:610 · rim:616 · artEnv:622 · drawEnemy:623 · drawBossFrame:631 · flicker:649 · titleLamp:650 · darkLight:658 · drawOnto:660 · darkEdges:661 · drawTells:668 · drawBoss:677 · TETHER_DASH:711 · drawTether:713 · drawPuddle:725 · drawStamp:732 · drawTelegraph:741 · drawEvent:750 · drawPickup:784 · hazardSprite:798 · drawHazards:806 · drawRing:824 · drawParticles:831 · drawParticleList:835 · drawCoin:849
-- **HUD, touch controls and text** (856–1112): FONT:859 · txt:860 · safeLeftHud:869 · heartScale:880 · bossStripX0:883 · drawHUD:885 · TITLE_BOX:975 · titleCovers:976 · noiseMeterShown:983 · drawNoise:986 · drawSurviveTimer:999 · drawGuidePrompt:1016 · cooldown:1029 · btnCache:1045 · setTouchButton:1046 · buttonSpots:1060 · fadeButtons:1068 · drawCrosshair:1078 · drawStick:1087 · aimStickShown:1095 · drawAimStick:1100
-- **Status marks and hit feedback (their state lives in state.js; main.js updates it)** (1113–1185): statusSprites:1116 · statusSprite:1118 · drawStatus:1137 · drawZaps:1158 · drawHitFx:1170
+- **Background and lighting** (46–409): buildBackground:51 · drawRug:153 · drawSconce:164 · drawBracket:183 · drawFlagstones:199 · drawMast:217 · drawDeck:229 · drawHullRail:246 · drawWater:261 · drawRimLit:278 · waterTile:288 · drawWaterLive:289 · lampPositions:324 · lampList:331 · resetLights:333 · lightSprite:344 · glowCache:350 · glowSprite:351 · renderLights:361
+- **The frame: render() draws one frame, then the things it draws** (410–411): 
+- **The floor is baked at 2x (bg). Rescaling it to the screen every frame costs more than copying it, so a copy at the canvas's own** (412–869): fittedBg:417 · render:428 · drawThrownBook:518 · drawCat:548 · drawBook:563 · drawDashTrail:572 · drawMotes:585 · drawPlayer:600 · drawPlayerRim:624 · rim:630 · artEnv:636 · drawEnemy:637 · drawBossFrame:645 · flicker:663 · titleLamp:664 · darkLight:672 · drawOnto:674 · darkEdges:675 · drawTells:682 · drawBoss:691 · TETHER_DASH:725 · drawTether:727 · drawPuddle:739 · drawStamp:746 · drawTelegraph:755 · drawEvent:764 · drawPickup:798 · hazardSprite:812 · drawHazards:820 · drawRing:838 · drawParticles:845 · drawParticleList:849 · drawCoin:863
+- **HUD, touch controls and text** (870–1126): FONT:873 · txt:874 · safeLeftHud:883 · heartScale:894 · bossStripX0:897 · drawHUD:899 · TITLE_BOX:989 · titleCovers:990 · noiseMeterShown:997 · drawNoise:1000 · drawSurviveTimer:1013 · drawGuidePrompt:1030 · cooldown:1043 · btnCache:1059 · setTouchButton:1060 · buttonSpots:1074 · fadeButtons:1082 · drawCrosshair:1092 · drawStick:1101 · aimStickShown:1109 · drawAimStick:1114
+- **Status marks and hit feedback (their state lives in state.js; main.js updates it)** (1127–1199): statusSprites:1130 · statusSprite:1132 · drawStatus:1151 · drawZaps:1172 · drawHitFx:1184
 
 ## src/resume.js
 
@@ -946,8 +952,8 @@ body:10 · grown:15 · rimSprite:19 · drawRim:25
 ## src/art/sunken.js
 
 - **Old Inkmaw: a giant old eel of ink and drowned books** (100–443): plate:105 · body:115 · bez:128 · NECK:131 · atWater:133 · neck:134 · coil:135 · fan:137 · tailUp:143 · tailFlat:149 · EYES:152 · FACE:154 · nib:155 · rag:158 · eyeBall:161 · eyes:168 · brows:169 · HEADBOX:170 · head:171 · glow:200 · collar:203 · splash:209 · steam:213 · star:217 · blot:219 · blotRim:225 · IP:229 · pose:240 · coilsOf:254 · tailOf:258 · headFrame:259 · pupils:260 · lungeLag:266 · cut:268 · trail:270 · taper:277 · lurkBook:281 · drawUnder:282 · underTell:290 · reach:301 · stuckBody:312 · stuckLift:314 · wreck:315 · drawDown:320 · drawInkmaw:328 · spare:377 · fanPath:379 · fillShape:382 · chev:386 · bang:387 · roarArcs:388 · drawInkmawTell:389 · overDark:395 · drop:430 · drawInkPool:431 · drawInkPoolTell:437 · drawInkGlob:438
-- **The tide: three depths of water with a clear edge, foam at the shelves, rising and falling signs, and a gauge** (444–669): outlines:449 · trace:480 · makeTide:482 · loopsOf:483 · sheet:486 · wetAt:487 · rnd:489 · dryShelves:491 · drawEdge:492 · layersOf:494 · marksOf:535 · levelOf:546 · nextLevel:547 · bakeList:554 · boxOf:561 · plain:567 · baked:571 · copy:583 · freeBaked:588 · drawTide:591 · arrow:612 · drawTideTell:619 · wade:642 · drawWade:648 · tube:654 · tubeGlass:658 · waveUp:659 · drawTideGauge:660
-- **Coin, eel, boat: today's three, in the toon look, at today's size** (670–769): crown:673 · dressed:675 · stand:679 · bigK:680 · dotEye:682 · coinSpr:684 · coinTurn:691 · drawCoin:692 · drawCoinTell:697 · eelSpr:704 · eelFin:717 · eelLurk:718 · EEL_PH:719 · eelPart:720 · ringsE:721 · turnTo:723 · drawEel:724 · drawEelTell:736 · boatSpr:747 · boatFull:758 · boatPose:759 · drawBoat:760 · drawBoatTell:764
+- **The tide: three depths of water with a clear edge, foam at the shelves, rising and falling signs, and a gauge** (444–665): outlines:449 · trace:480 · makeTide:482 · loopsOf:483 · sheet:486 · wetAt:487 · rnd:489 · dryShelves:491 · drawEdge:492 · layersOf:494 · marksOf:531 · levelOf:542 · nextLevel:543 · bakeList:550 · boxOf:557 · plain:563 · baked:567 · copy:579 · freeBaked:584 · drawTide:587 · arrow:608 · drawTideTell:615 · wade:638 · drawWade:644 · tube:650 · tubeGlass:654 · waveUp:655 · drawTideGauge:656
+- **Coin, eel, boat: today's three, in the toon look, at today's size** (666–765): crown:669 · dressed:671 · stand:675 · bigK:676 · dotEye:678 · coinSpr:680 · coinTurn:687 · drawCoin:688 · drawCoinTell:693 · eelSpr:700 · eelFin:713 · eelLurk:714 · EEL_PH:715 · eelPart:716 · ringsE:717 · turnTo:719 · drawEel:720 · drawEelTell:732 · boatSpr:743 · boatFull:754 · boatPose:755 · drawBoat:756 · drawBoatTell:760
 
 ## src/art/unwritten.js
 
@@ -1877,6 +1883,11 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 - 14: summarize: avg, p95, fps and rest over the last 2 s only
 - 26: summarize: dropped frames are > 20 ms in the last 10 s (exactly 20 is fine)
 - 31: summarize: no recent frames is all zeros, rest never negative
+
+## test/pool-rim.test.js
+
+- 10: every pool side and corner that meets floor has a rim, and no rim lies on a walkable cell, a shelf, a screen edge or a join
+- 32: the lift leaves out exactly the boxes it is given
 
 ## test/privacy-scan.test.js
 

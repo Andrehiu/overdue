@@ -97,7 +97,7 @@ const stone = hsl(196, 9, plankL(22)), under = [stone]; S.WATER.tint.forEach((t,
 
 test('enemies keep to the enemy hues, and the water and gauge never use them', () => {
   for (const [who, cols] of Object.entries(S.COL)) for (const [n, hex] of Object.entries(cols)) assert.ok(isEnemyHue(hex) || L(px(hex)) > 0.7, `${who}.${n} ${hex}`);
-  for (const hex of [...S.WATER.tint, S.WATER.line, S.WATER.foam, S.WATER.under, S.WATER.rise, S.WATER.fall, S.WATER.kerb]) assert.ok(!isEnemyHue(hex), `${hex} belongs to the enemies`);
+  for (const hex of [...S.WATER.tint, S.WATER.line, S.WATER.foam, S.WATER.under, S.WATER.rise, S.WATER.fall]) assert.ok(!isEnemyHue(hex), `${hex} belongs to the enemies`);
 });
 
 test('bodies, pages and coins stand out from the dry floor by the game\'s margin, and from every depth of water', () => {

@@ -7,6 +7,7 @@ import { $, fps, game, arena, ctx, settings, player, courier, stats, books, haza
 import * as lib from './librarian-live.js';
 import { drawLooksFloor, drawLooksTop, drawLookThrown, drawLookOrbiter, drawSplitEnemy, drawLooksUnderfoot, drawLooksUnder, drawLooksOver, looksShake, ownBolts, setLookScale } from './looks-live.js';
 import { W, H, SAFE, CELL, COLS, ROWS, areaK, PORTRAIT } from './arena.js';
+import { RIM, poolRim, rimSides, cutOut } from './pool-rim.js';
 import { under } from './btnfade.js';
 import { crowdAt, rimAlpha, overBoss, bossUnder, UNDER_TITLE } from './clarity.js';
 import { drawRim } from './art/rim.js';
@@ -254,17 +255,33 @@ function drawHullRail(g, h) {
   g.strokeStyle = '#8a6a44'; g.lineWidth = 1.5; g.strokeRect(h.x + 0.75, h.y + 0.75, h.w - 1.5, h.h - 1.5);
 }
 
-/** Deep water, drawn once into the cached background: dark body, lighter middle, a stone lip (light edge + darker inner edge) and a pale foam line.
- *  The moving parts (ripple texture, reflections) are drawn per frame by drawWaterLive() from two cached tiles: only an offset and an alpha change. */
+/** Deep water, drawn once into the cached background: almost black, with a raised stone rim just inside the edge (it means "no way through";
+ *  the rising water, which you can walk in, is pale). The faint ripple is drawn per frame by drawWaterLive() from two cached tiles. */
+let pools = null;   // for the current room: rim and south (its near sides) as rectangles, open (the water inside) as a path
 function drawWater(g, theme) {
-  const wt = theme.floor.water;
-  for (const w of arena.waterRects) {
-    g.fillStyle = wt.deep; g.fillRect(w.x, w.y, w.w, w.h);
-    g.fillStyle = wt.mid; g.fillRect(w.x + 6, w.y + 6, w.w - 12, w.h - 12);
-    g.strokeStyle = wt.lip; g.lineWidth = 3.5; g.strokeRect(w.x + 1.75, w.y + 1.75, w.w - 3.5, w.h - 3.5);          // stone lip
-    g.strokeStyle = wt.lipIn; g.lineWidth = 1; g.strokeRect(w.x + 4.25, w.y + 4.25, w.w - 8.5, w.h - 8.5);          // 1 px darker inner edge
-    g.strokeStyle = wt.foam; g.lineWidth = 1.5; g.strokeRect(w.x + 6.75, w.y + 6.75, w.w - 13.5, w.h - 13.5);       // foam line
-  }
+  const wt = theme.floor.water, path = (list) => { const p = new Path2D(); for (const r of list) p.rect(r.x, r.y, r.w, r.h); return p; };
+  const { rim, open } = poolRim(arena.water, COLS, ROWS, CELL), sides = rimSides(arena.water, COLS, ROWS, CELL), stone = path(rim);
+  pools = { rim, open: path(open), south: sides.filter((q) => q[4]).map(([x0, y0, x1]) => ({ x: x0, y: y0 - RIM, w: x1 - x0, h: RIM })) };
+  g.fillStyle = wt.deep; for (const w of arena.waterRects) g.fillRect(w.x, w.y, w.w, w.h);
+  g.save(); g.clip(stone);
+  g.fillStyle = wt.lip; g.fill(stone);
+  g.fillStyle = wt.lipIn; g.fill(path(pools.south));   // the near side shows its face, in shadow
+  const lines = (width, color) => { g.lineWidth = width; g.strokeStyle = color; g.beginPath(); for (const [x0, y0, x1, y1] of sides) { g.moveTo(x0, y0); g.lineTo(x1, y1); } g.stroke(); };
+  g.lineCap = 'square';
+  lines(8, wt.lipHi); lines(4, wt.edge);   // centred on the pool's edge and clipped to the rim: half of each shows
+  g.fillStyle = wt.edge;   // joints between the stones
+  for (const [x0, y0, x1, y1] of sides) if ((x0 + y0) / CELL % 2) { if (y0 === y1) g.fillRect(x0 - 1, y0 - RIM, 2, RIM * 2); else g.fillRect(x0 - RIM, y0 - 1, RIM * 2, 2); }
+  g.restore();
+}
+/** Far from the lamps the rim would drown in the dark: some of its own colour over the lights, but never over the player or a monster. */
+const RIM_LIFT = 0.5;
+function drawRimLit() {
+  const wt = waterTheme.floor.water, box = (o, w, up, down) => ({ x0: o.x - w, y0: o.y - up, x1: o.x + w, y1: o.y + down }), holes = [box(player, 26, 34, 24)];
+  for (const e of enemies) if (!e.under) holes.push(e.type === 'boss' ? box(e, e.r * 2.4, e.r * 1.6, e.r * 1.6) : box(e, e.r * 1.2, e.r * 1.7, e.r));
+  const lift = (list, color, alpha) => { ctx.globalAlpha = alpha; ctx.fillStyle = color; ctx.beginPath(); for (const r of cutOut(list, holes)) ctx.rect(r.x, r.y, r.w, r.h); ctx.fill(); };
+  lift(pools.rim, wt.lip, RIM_LIFT);
+  lift(pools.south, wt.edge, 0.25);
+  ctx.globalAlpha = 1;
 }
 // Water motion (v1.24.0): two small tiles built once, tiled across each water rect with a slow drift.
 let waterTheme = null, waterPat = null, glintPat = null;
@@ -297,15 +314,11 @@ function drawWaterLive() {
     waterPat = ctx.createPattern(ripple, 'repeat'); glintPat = ctx.createPattern(glint, 'repeat');
   }
   const t = settings.motion ? game.time : 0;
-  const lay = (pat, dx, dy, w) => { ctx.save(); ctx.translate(dx, dy); ctx.fillStyle = pat; ctx.fillRect(w.x - dx, w.y - dy, w.w, w.h); ctx.restore(); };
-  for (const w of arena.waterRects) {
-    ctx.save();
-    ctx.beginPath(); ctx.rect(w.x + 6, w.y + 6, w.w - 12, w.h - 12); ctx.clip();
-    lay(waterPat, t * 1.5, t * 0.8, w);                                  // ripples drift ~1.7 px/s
-    ctx.globalAlpha = 0.4 + 0.3 * Math.sin(game.time * 1.4 + w.x * 0.01);   // reflections pulse
-    lay(glintPat, -t * 1.2, t * 0.5, w);                                 // and drift the other way
-    ctx.restore();
-  }
+  const lay = (pat, dx, dy) => { pat.setTransform(new DOMMatrix([1, 0, 0, 1, dx, dy])); ctx.fillStyle = pat; ctx.fill(pools.open); };
+  lay(waterPat, t * 1.5, t * 0.8);                       // ripples drift ~1.7 px/s
+  ctx.globalAlpha = 0.4 + 0.3 * Math.sin(game.time * 1.4);   // reflections pulse
+  lay(glintPat, -t * 1.2, t * 0.5);                      // and drift the other way
+  ctx.globalAlpha = 1;
 }
 // Four wall lamps; story rooms (bigger than the legacy grid) add one on the top and bottom wall so the extra floor is not darker.
 function lampPositions() {
@@ -462,6 +475,7 @@ export function render() {
   if (FX) fxDrawWorld(ctx);
 
   if (settings.lights) { renderLights(); darkEdges(); if (game.state === 'title') titleLamp(); else titleTouches(null); }
+  if (waterTheme && settings.lights && game.state !== 'title') drawRimLit();
   drawLooksTop(ctx);
   mech.drawLit?.(ctx);   // after the lights, under every warning (the Conservatory's vine edges)
   lib.drawTop(ctx, touch.enabled ? 1.3 : 1);
