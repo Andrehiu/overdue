@@ -57,7 +57,7 @@ export const UNWRITTEN = {
     count: [3, 6], first: 1.2, again: [1.3, 2.2], gather: 0.8, gatherSpeed: 190, snapSpeed: 500, spacing: 22, warn: 0.8, scatter: 0.9,
     lunge: 360, lungeTime: 0.45, mark: 46, ring: 16, ringGap: 110, ringNear: 100, side: 1.5, ringSpeed: 120, words: ['BITE', 'BLOT', 'BANG'],
   },
-  pen: { walk: [1, 1.9], range: 190, warn: 0.95, strike: 0.3, stuck: 1.7, w: 12 },
+  pen: { walk: [1, 1.9], range: 190, warn: 0.95, strike: 0.3, stuck: 1.7, w: 12, lanes: 2, retry: 0.12 },   // lanes: wall-to-wall warnings in the room at once; the next pen waits its turn
   blot: { split: 3, scatter: 52, out: [3, 4], hide: [1.2, 2.1], rise: 0.5, pool: 30, seek: 110 },
   draft: { windup: 0.45, delay: 1, off: 22, warn: 0.75, throwEvery: 1.65, throwFrom: 80, pageSpeed: 100, jitter: 0.2, dashTime: 0.17 },
   ghost: {
@@ -344,12 +344,17 @@ export function newPen(x, y, rng) {
 /** The strike: through where the player stands, wall to wall, starting at the end nearer the pen. */
 const penLine = (m, env) => roomLine(env, env.player.x, env.player.y, Math.atan2(env.player.y - m.y, env.player.x - m.x), UNWRITTEN.pen.w);
 
+const LANE = { pen: ['aim', 'strike'], ghostwriter: ['warnStrike', 'strike'] };
+/** Wall-to-wall lanes in the room now (env.lanes): a pen's or the Ghostwriter's, warned or struck. */
+export const lanesOut = (list) => list.reduce((n, m) => n + (m && !m.dead && LANE[m.type]?.includes(m.state) ? 1 : 0), 0);
+
 function stepPen(m, dt, env, ev) {
   const C = UNWRITTEN.pen, p = env.player;
   if (m.state === 'idle') {
     const a = Math.atan2(m.y - p.y, m.x - p.x) + m.side * 0.5;
     if (walk(m, clamp(p.x + Math.cos(a) * C.range, m.r, env.W - m.r), clamp(p.y + Math.sin(a) * C.range, m.r, env.H - m.r), UNWRITTEN.def.pen.speed, dt, env)) m.side = -m.side;
     if (m.t >= m.dur) {
+      if (env.lanes >= C.lanes) { m.t = m.dur - C.retry; return; }
       const line = penLine(m, env);
       if (!findSafe((x, y, r) => lineDist(line, x, y) <= line.w + r, p, env, speedOf(env) * C.warn * 0.6)) { m.t = m.dur - 0.5; return; }
       // it ends on the last free spot of the line, so books can always reach the stuck pen
@@ -359,6 +364,7 @@ function stepPen(m, dt, env, ev) {
       }
       m.line = line; m.from = { x: line.x0, y: line.y0 }; m.to = { x: line.x1, y: line.y1 };
       m.facing = Math.atan2(line.y1 - line.y0, line.x1 - line.x0);
+      if (env.lanes != null) env.lanes++;
       enter(m, 'aim', ev, C.warn);
       ev.push({ type: 'warn', what: 'pen', time: C.warn, x: m.x, y: m.y });
     }

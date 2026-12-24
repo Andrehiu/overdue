@@ -12,7 +12,7 @@ const C = await import('../src/art/clockwork.js');
 
 const src = readFileSync(new URL('../src/clockwork-enemies.js', import.meta.url), 'utf8'), DT = 1 / 240;
 const W = 1260, H = 570, env = (x, y, more) => ({ W, H, player: { x, y, r: P }, rng: new Rng(4), ...more }), art = { time: 1, motion: true };
-const danger = (tell, f) => { const c = traceCtx(); tell(c, f, art); return c.shapes.filter((s) => s.fill === 'rgba(255,77,94,0.17)'); };
+const danger = (tell, f) => { const c = traceCtx(); tell(c, f, art); return c.shapes.filter((s) => s.fill === 'rgba(255,77,94,0.09)'); };
 const box = (r, x = 630, y = 280) => [x - r, y - r, x + r, y + r];
 const gaps = {}; const ok = (name, r) => { gaps[name] = Math.max(gaps[name] || 0, +r.gap.toFixed(1)); assert.ok(r.hits > 20 && r.drawn > 20, `${name}: ${r.hits} hits, ${r.drawn} drawn`); assert.ok(r.gap <= 4, `${name}: ${r.gap.toFixed(1)} px at ${r.at}`); };
 const until = (m, state, e, s = 20) => { for (let t = 0; t < s && m.state !== state; t += DT) E.step(m, DT, e); assert.equal(m.state, state); };

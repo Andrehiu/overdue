@@ -165,8 +165,8 @@ function marks(ctx, x, y, w, h, env, t, s = 1) { const o = env.motion ? 2.5 + 2.
 function warnMark(ctx, x, y, env, t, s = 1) { put(ctx, bang(), x, y, s * (env.motion ? 1.05 + 0.5 * Math.exp(-t * 9) : 1.05)); }
 /** A danger area: faint, with a stronger part that grows to full as the blow comes. path(k) adds the shape at size k. */
 function area(ctx, path, k) {
-  ctx.fillStyle = 'rgba(255,77,94,0.2)'; ctx.beginPath(); path(1); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.stroke(); ctx.strokeStyle = SIGN.danger; ctx.lineWidth = 2.6; ctx.stroke();
-  if (k > 0.02) { ctx.fillStyle = 'rgba(255,77,94,0.36)'; ctx.beginPath(); path(k); ctx.fill(); }
+  ctx.fillStyle = 'rgba(255,77,94,0.09)'; ctx.beginPath(); path(1); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.stroke(); ctx.strokeStyle = SIGN.danger; ctx.lineWidth = 2.6; ctx.stroke();
+  if (k > 0.02) { ctx.fillStyle = 'rgba(255,77,94,0.24)'; ctx.beginPath(); path(k); ctx.fill(); }
 }
 /** Danger areas leave a clear round window over env.look (the player), so whoever stands in one is never tinted or lined over. Set by every Tell. */
 let look = null; const CLEAR = 27, seeFor = (env) => { look = env.look || null; };
@@ -441,7 +441,7 @@ export function drawBlotTell(ctx, e, env) {
 // Red Pen: strikes a line right through the room. What it crosses out is gone
 // ======================================================================
 export const PEN_STATES = ['idle', 'aim', 'strike', 'lifted', 'hit', 'defeated'];
-const P0 = COL.pen, P_EYES = [[-4.6, -11], [4.6, -11]], PEN_L = 23;
+const DRY = '#4a2634', DRY2 = '#7a4a58', P0 = COL.pen, P_EYES = [[-4.6, -11], [4.6, -11]], PEN_L = 23;
 const penBody = (m) => part(`up|body|${m}`, [-14, -44, 14, 30], (g) => {
   tPoly(g, [[-7, 8], [7, 8], [1.6, 22], [-1.6, 22]], P0.nib, L0, 4); fillEll(g, 0, 21.4, 2.6, 3.4, INK); fillEll(g, 0, 21, 1.7, 2.5, P0.body);
   tBox(g, -7.5, -30, 15, 39, 4, P0.body, L0); g.fillStyle = light(P0.body, 0.45); g.beginPath(); g.roundRect(-5.4, -24, 2.4, 29, 1.2); g.fill(); tBox(g, -8.5, -38, 17, 11, 3.5, P0.cap, L0); stroke(g, [[9.4, -35], [10.4, -20]], INK, 5.4); stroke(g, [[9.4, -35], [10.4, -20]], P0.cap, 2.4); penFace(g, m);
@@ -451,9 +451,9 @@ const penGlow = (m) => part(`up|glow|${m}`, [-14, -22, 14, 6], (g) => penFace(g,
 const penWreck = () => part('up|wreck', [-58, -30, 48, 28], (g) => { g.fillStyle = INK; const pool = (d) => { g.beginPath(); for (let i = 0; i <= 40; i++) { const a = i / 40 * TAU, r = 1 + 0.18 * Math.sin(a * 5) + 0.1 * Math.sin(a * 8 + 1); g.lineTo(2 + Math.cos(a) * (24 * r + d), 9 + Math.sin(a) * (9 * r + d)); } g.fill(); }; pool(2.2); g.fillStyle = P0.body; pool(0);
   g.save(); g.translate(-11, 4); g.rotate(-1.15); g.beginPath(); g.rect(-20, -46, 40, 45); g.clip(); put(g, penBody('dead'), 0, 14); g.restore(); g.save(); g.translate(14, 5); g.rotate(-1.9); tPoly(g, [[-7, -9], [-3, -4], [0, -10], [4, -5], [7, -10], [7, 6], [-7, 6]], P0.body, L0, 4); tPoly(g, [[-7, 6], [7, 6], [1.6, 19], [-1.6, 19]], P0.nib, L0, 4); g.restore(); });
 /** The line a pen has drawn so far, from A to B, w to each side. k = how much of it is there. Used by Red Pen and by the boss. */
-function crossedOut(ctx, A, B, w, k, a = 1) {
+function crossedOut(ctx, A, B, w, k, a = 1, dry = false) {   // dry = the blow is over: old dark ink, never the red of danger
   if (k <= 0 || a <= 0) return; const dx = B.x - A.x, dy = B.y - A.y, l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l, N = 14; ctx.globalAlpha *= a; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  for (const [c, q] of [[INK, w * 0.95 + 4], [P0.body, w * 0.95], ['#ff8a94', w * 0.18]]) { ctx.strokeStyle = c; ctx.lineWidth = q; for (const o of [-0.4, 0.4]) { ctx.beginPath(); for (let i = 0; i <= N; i++) { const u = i / N * k, j = o * w * (c === '#ff8a94' ? 1.25 : 1) + Math.sin(i * 1.9 + o * 5) * w * 0.09; const x = A.x + dx * u + nx * j, y = A.y + dy * u + ny * j; if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); } ctx.stroke(); } } ctx.globalAlpha = 1;
+  for (const [c, q] of [[INK, w * 0.95 + 4], [dry ? DRY : P0.body, w * 0.95], [dry ? DRY2 : '#ff8a94', w * 0.18]]) { ctx.strokeStyle = c; ctx.lineWidth = q; for (const o of [-0.4, 0.4]) { ctx.beginPath(); for (let i = 0; i <= N; i++) { const u = i / N * k, j = o * w * (q < w * 0.5 ? 1.25 : 1) + Math.sin(i * 1.9 + o * 5) * w * 0.09; const x = A.x + dx * u + nx * j, y = A.y + dy * u + ny * j; if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); } ctx.stroke(); } } ctx.globalAlpha = 1;
 }
 /** The strike warning: the whole lane, dashes along its middle, and the pen's way. */
 function strikeWarn(ctx, A, B, w, k, env) {
@@ -473,13 +473,13 @@ const penFig = (ctx, o, fn) => at(ctx, o.x, o.y - o.up * o.z, o.a, o.z, o.z, fn)
 /** aim, strike, lifted: e.from and e.to = the line { x, y }, e.width (13) = how far it reaches to each side. In 'strike' the pen is drawn at penAt(e), in 'lifted' above the line's end. */
 export function drawPen(ctx, e, env) {
   const o = penPose(e, env), { s, z } = o, fl = !!e.flash, { A, B } = lineOf(e), w = e.width ?? 13; if (s === 'defeated') { put(ctx, penWreck(), e.x, e.y, z * (env.motion ? 1 + 0.2 * Math.exp(-(e.t || 0) * 9) : 1), fl); return; }
-  if (s === 'strike') crossedOut(ctx, A, B, w, ease(o.q)); if (s === 'lifted') crossedOut(ctx, A, B, w, 1, clamp01(1 - (e.t || 0) * 1.4));
+  if (s === 'strike') crossedOut(ctx, A, B, w, ease(o.q)); if (s === 'lifted') crossedOut(ctx, A, B, w, 1, clamp01(1 - (e.t || 0) * 1.4) * 0.8, true);
   shadow(ctx, o.x, o.y + PEN_L * z, (13 - o.up * 0.2) * z, 4.4 * z); penFig(ctx, o, () => { put(ctx, penBody(o.f), 0, 0, 1, fl); if (!fl && (o.f === 'calm' || o.f === 'yell')) pupils(ctx, P_EYES, 4.4, lookAt(e, env) - o.a, 1, o.f === 'yell' ? HOT : INK); });
 }
 export function drawPenTell(ctx, e, env) {
   seeFor(env);
   const o = penPose(e, env), { s, z, q } = o, t = e.t || 0, { A, B } = lineOf(e), w = e.width ?? 13; if (s === 'defeated') return;
-  if (s === 'aim') strikeWarn(ctx, A, B, w, q, env); if (s === 'strike') { ctx.globalAlpha = 0.35; lane(ctx, A.x, A.y, Math.atan2(B.y - A.y, B.x - A.x), Math.hypot(B.x - A.x, B.y - A.y), w, 0); ctx.globalAlpha = 1; crossedOut(ctx, A, B, w, ease(q)); } if (s === 'lifted') crossedOut(ctx, A, B, w, 1, clamp01(1 - t * 1.4) * 0.7);
+  if (s === 'aim') strikeWarn(ctx, A, B, w, q, env); if (s === 'strike') { ctx.globalAlpha = 0.35; lane(ctx, A.x, A.y, Math.atan2(B.y - A.y, B.x - A.x), Math.hypot(B.x - A.x, B.y - A.y), w, 0); ctx.globalAlpha = 1; crossedOut(ctx, A, B, w, ease(q)); }
   if (!e.flash) penFig(ctx, o, () => { ctx.globalAlpha = s === 'idle' || s === 'hit' ? DIM_LIFT + 0.1 : 0.85; put(ctx, penBody(o.f)); ctx.globalAlpha = 1; put(ctx, penGlow(o.f)); if (o.f === 'calm' || o.f === 'yell') pupils(ctx, P_EYES, 4.4, lookAt(e, env) - o.a, 1, o.f === 'yell' ? HOT : INK); });
   if (s === 'aim') warnMark(ctx, o.x + 26 * z * o.d, o.y - 34 * z, env, t, z); if (s === 'strike') { const p = penAt(e); for (const r of [13, 21]) arcs(ctx, p.x, p.y, r * z, Math.PI / 2 - o.d * 0.9, 0.5, SIGN.dust, 2.4); }   // the scratch of the pen, seen
   if (s === 'lifted') { stars(ctx, o.x, o.y - 46 * z - o.up, 14 * z, env, t, z); marks(ctx, o.x + 2 * o.d * z, o.y - 8 * z - o.up, 22 * z, 34 * z, env, t); }
