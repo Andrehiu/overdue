@@ -101,7 +101,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/inkmaw.js` | 212 | Old Inkmaw, rules only: the boss of chapter 5 of The Sunken Stacks, a giant eel. Higher water makes him bolder; when the water drops he is |
 | `src/kits.js` | 88 | The Book Bag (v1.18.0): permanent kits bought with fines, packed before a run. Pure module (no DOM), unit-tested. |
 | `src/librarian-live.js` | 375 | The playable librarians in the game: who works tonight, their rules each step, what their events do and how they are drawn. |
-| `src/librarian-news-screen.js` | 151 | The "New librarian!" screen: one rescued librarian at a time, large, doing their move, before the chapter's end screen. librarian-live.js |
+| `src/librarian-news-screen.js` | 171 | The "New librarian!" screen: one rescued librarian at a time, large, with a small loop of their move, before the chapter's end screen. librarian-live.js |
 | `src/librarian-news.js` | 15 | Who has been rescued but not yet shown on the "New librarian!" screen, and who has not worked a shift yet. Pure: flags live in the |
 | `src/librarians.js` | 409 | The playable librarians: courier (today's, unchanged), the Cat, the Janitor, the Archivist and the Deputy. Pure rules (no DOM), unit-tested in |
 | `src/look-moments.js` | 46 | When the slow look moments may play (pure rules, no drawing). Neither moment changes a simulation step: the real-time loop in main.js |
@@ -643,7 +643,7 @@ f:40 · notes:41 · active:47 · note:48 · picked:51 · startRun:54 · worked:6
 
 ## src/librarian-news-screen.js
 
-clamp01:15 · span:16 · at:21 · page:22 · LOOP:23 · STILL_AT:24 · figure:25 · MOVE:30 · newsOpen:78 · closeNews:79 · el:84 · differences:87 · showNewLibrarian:96 · backdrop:143
+clamp01:16 · span:17 · FRAME:20 · LOOP:21 · STILL_AT:22 · figure:24 · foe:28 · shrunk:32 · MOVE:33 · room:77 · newsOpen:91 · closeNews:92 · el:97 · differences:100 · showNewLibrarian:109 · backdrop:162
 
 ## src/librarian-news.js
 

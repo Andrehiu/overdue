@@ -110,6 +110,18 @@ export async function newLibrarianFlow({ browser, devices, url, recorder, shot, 
     await end(page);
   });
 
+  // All four, at the owner's phone and the smallest one: pictures for the eye.
+  for (const size of ['951', '667']) await flow(`four-${size}`, size, ['cat', 'janitor', 'archivist', 'deputy'], async (page, area) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });   // the still picture of each move
+    await start(page); await lose(page);
+    for (const who of ['cat', 'janitor', 'archivist', 'deputy']) {
+      await page.waitForSelector(`#newLib[data-who=${who}].nl-armed`, { timeout: 30000 });
+      await shot(page, `four-${size}-${who}`);
+      await page.tap('#newLib .nl-later');
+    }
+    record(area, 'all four come one after the other', !(await end(page)).news);
+  });
+
   for (const [size] of SIZES) await flow(`fit-${size}`, size, ['cat'], async (page, area) => {
     await start(page); await lose(page); await news(page);
     const bad = await page.evaluate(() => {
@@ -125,6 +137,9 @@ export async function newLibrarianFlow({ browser, devices, url, recorder, shot, 
       return out;
     });
     record(area, 'everything inside the safe area, letters 11 px or more, buttons 44 px or more', !bad.length, bad.join(', '));
+    const pic = await page.evaluate(() => { const r = document.getElementById('newLib'), s = r.querySelector('.nl-stage'), [x, y, w, h] = r.dataset.frame.split(' ').map(Number);
+      return { hero: Number(r.dataset.hero), inside: x >= 0 && y >= 0 && x + w <= s.offsetWidth && y + h <= s.offsetHeight, w, h }; });
+    record(area, 'the portrait is at least 55% of the height and the move\'s window sits whole under it', pic.hero >= 0.55 && pic.hero <= 0.66 && pic.inside && pic.h >= 80, JSON.stringify(pic));
     await shot(page, `news-fit-${size}`);
     await page.tap('#newLib .nl-later');
     record(area, 'a tap on "Later" gives the end screen', !(await end(page)).news);
