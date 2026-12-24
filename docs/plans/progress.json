@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-24T04:49:15Z",
- "headline": "You chose to launch 2.1 inside 2.0. Special rooms, music, boss entrances and boss colours are already merged; balance and clean-up are running. Nothing new is live.",
+ "updated": "2026-12-24T05:09:21Z",
+ "headline": "2.1 is merged into 2.0 and in the preview; the first full check passed. Balance and clean-up of the special rooms are still running. Nothing new is live.",
  "stages": [
   {
    "id": "s01",
@@ -247,8 +247,8 @@
    "id": "w45",
    "order": 10,
    "task": "Bosses in their book's colour (2.1)",
-   "latest": "Old Inkmaw in kelp green, then a new picture for you",
-   "note": "Running"
+   "latest": "All 15 bosses have their final colours",
+   "note": "Last checks"
   },
   {
    "id": "w46",
@@ -309,6 +309,11 @@
   }
  ],
  "log": [
+  {
+   "id": "l66",
+   "at": "2026-12-24T05:09:21Z",
+   "text": "The preview now has 2.0 with 2.1 in it, with Old Inkmaw in kelp green"
+  },
   {
    "id": "l65",
    "at": "2026-12-24T04:48:37Z",
