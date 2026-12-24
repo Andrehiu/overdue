@@ -10,6 +10,9 @@ export const isCombo = (build) => !!build && Object.hasOwn(COMBO_PARTS, build);
 export const looksLike = (build, part) => build === part || (isCombo(build) && COMBO_PARTS[build].includes(part));
 /** The build whose costume (and its fit) a look wears. */
 export const costumeOf = (build) => (isCombo(build) ? COMBO_PARTS[build][0] : build);
+/** Level 3 costumes with something of their own on the head: an outfit's hat gives way to it (never two hats). */
+const HEADWEAR = ['ink', 'crit', 'audiobook', 'popup', 'librarycat'];
+export const perkHeadwear = (build, level) => level > 2 && HEADWEAR.includes(costumeOf(build));
 /** A combo is drawn in full from the moment it is taken, so its parents' level 2 effects (paths, bolts, tears) show at level 1 too. */
 export const effectLevel = (build, level) => (isCombo(build) ? Math.max(2, level) : level);
 

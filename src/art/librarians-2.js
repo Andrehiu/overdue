@@ -32,6 +32,8 @@
 import { TAU, INK, GOLD, spr, white, lightBucket, bucketVec, toon, tEll, tBox, tPoly, fillEll, stroke, dark } from '../toon.js';
 import { ROUND, signScale } from '../roomtext.js';
 import { drawCourierAbove } from '../courier-art.js';
+import { worn } from '../wardrobe.js';
+import { coverKey, drawTomeAt } from './outfits.js';
 import { costumeOf } from './looks-rules.js';
 import { PLAYER } from '../palette.js';
 import * as First from './librarians.js';
@@ -93,10 +95,11 @@ const inked = (g, pts, col, w) => { stroke(g, pts, INK, w + 2.6); stroke(g, pts,
 const speedLines = () => flat('speed', 28, (g) => { for (const [y, a, b] of [[-12, -26, -11], [0, -27, -20], [12, -25, -10]]) inked(g, [[a, y], [b, y]], C.sign, 2.2); });
 const hushLines = () => flat('hush', 14, (g) => { for (const [r, w] of [[5, 0.75], [9.5, 0.7]]) for (const [c, l] of [[INK, 4], ['#ffffff', 1.9]]) { g.strokeStyle = c; g.lineWidth = l; g.beginPath(); g.arc(-4, 0, r, -w, w); g.stroke(); } });
 const blueBook = (g, x, y, w, h, L) => {
+  if (worn.cover !== 'plain') return drawTomeAt(g, x + w / 2, y + h / 2, h * 0.78, L);
   tBox(g, x, y, w, h, 1.6, PLAYER.book, L); g.fillStyle = C.card; g.fillRect(x + w - 1.8, y + 0.8, 1.4, h - 1.6); g.fillStyle = '#d4a72c'; g.fillRect(x, y + h * 0.45, w - 0.4, 1.1);
   g.fillStyle = 'rgba(255,255,255,0.35)'; g.fillRect(x + 1.6, y, w * 0.45, 1.2);
 };
-const handOf = (skin) => (b, book) => part(`hand${skin}`, b, +book, 13, (g, L) => { if (book) { g.save(); g.translate(2.2, 0); g.rotate(0.15); blueBook(g, -1, -4.5, 8, 10, L); g.restore(); } tEll(g, 0, 0, 3.1, 3.1, skin, L); });
+const handOf = (skin) => (b, book) => part(`hand${skin}`, b, +book + (book ? coverKey() : ''), 13, (g, L) => { if (book) { g.save(); g.translate(2.2, 0); g.rotate(0.15); blueBook(g, -1, -4.5, 8, 10, L); g.restore(); } tEll(g, 0, 0, 3.1, 3.1, skin, L); });
 
 // ---------------------------------------------------------------- the Archivist: dark moss coat with a pale edge, long pale hood with a tassel, very big round glasses, index cards on the hip
 const ARC = {
@@ -166,7 +169,7 @@ const DEP = {
   star: (b, studs) => part('dstar', b, studs, 9, (g) => {   // the badge, and one stud per kit
     tPoly(g, Array.from({ length: 10 }, (_, i) => { const a = (i / 10) * TAU, r = i % 2 ? 1.7 : 3.9; return [Math.cos(a) * r, Math.sin(a) * r]; }), C.star, undefined, 2); for (let i = 0; i < studs; i++) fillEll(g, -5.6, (i - (studs - 1) / 2) * 3, 1.2, 1.2, GOLD);
   }),
-  hip: (b, full, side) => part('dhip', b, `${+full}${side}`, 11, (g, L) => {   // a holster; full = with its book, sticking out to the side
+  hip: (b, full, side) => part('dhip', b, `${+full}${side}${full ? coverKey() : ''}`, 11, (g, L) => {   // a holster; full = with its book, sticking out to the side
     if (full) blueBook(g, -4.4, side < 0 ? -5 : -3.6, 9, 8.6, L); tBox(g, -5.2, side < 0 ? 0.2 : -3.8, 10.4, 3.6, 1.6, C.boot, L);
   }),
   arm: (b) => part('darm', b, '', 10, (g, L) => { tEll(g, 0, 0, 5, 3.5, C.shirt, L); stroke(g, [[2.6, -2.4], [2.6, 2.4]], C.band, 1.6); }),
@@ -382,7 +385,7 @@ export function warmLibrarian(who) {
 }
 
 // ---------------------------------------------------------------- portraits for the choice screen, front on, 100 x 100 units around (0,0)
-const portraitBook = (g, x, y, r) => { g.save(); g.translate(x, y); g.rotate(r); tBox(g, -8.5, -12, 17, 23, 2.4, PLAYER.book); g.fillStyle = '#d4a72c'; g.fillRect(-8.5, -3, 17, 2.3); g.restore(); };
+const portraitBook = (g, x, y, r) => { g.save(); g.translate(x, y); g.rotate(r); if (worn.cover !== 'plain') drawTomeAt(g, 0, 0, 17); else { tBox(g, -8.5, -12, 17, 23, 2.4, PLAYER.book); g.fillStyle = '#d4a72c'; g.fillRect(-8.5, -3, 17, 2.3); } g.restore(); };
 function portraitArchivist(g) {
   toon(g, (q) => { q.moveTo(-6, -30); q.bezierCurveTo(12, -50, 40, -42, 40, -14); q.bezierCurveTo(36, -24, 26, -26, 16, -18); q.closePath(); }, C.hood, { cx: 18, cy: -28, rx: 22, ry: 14 }); tEll(g, 39.5, -10, 5.4, 6, C.tassel);
   toon(g, (q) => { q.moveTo(-27, 46); q.quadraticCurveTo(-28, 15, 0, 14); q.quadraticCurveTo(28, 15, 27, 46); q.closePath(); }, C.coat, { cx: 0, cy: 30, rx: 27, ry: 17 }); stroke(g, [[0, 26], [0, 46]], dark(C.coat, 0.4), 1.8);

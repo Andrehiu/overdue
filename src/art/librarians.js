@@ -44,6 +44,8 @@ import { drawCourierAbove } from '../courier-art.js';
 import { costumeOf } from './looks-rules.js';
 import { PLAYER } from '../palette.js';
 import { heartsView } from '../courier.js';
+import { worn } from '../wardrobe.js';
+import { coverKey, drawPerson, drawTomeAt } from './outfits.js';
 import { drawHeart } from '../heart-art.js';
 import { FONT, BOOKS, bookOf, drawEmblem, mountHits } from './shelf.js';
 
@@ -102,6 +104,7 @@ function face(g, kind, x, dy, r, iris) {
 const speedLines = () => flat('speed', 26, (g) => { for (const [y, a, b] of [[-11, -24, -9], [0, -25, -14], [11, -23, -8]]) { stroke(g, [[a, y], [b, y]], INK, 4.6); stroke(g, [[a, y], [b, y]], C.burst, 2.2); } });
 const hushLines = () => flat('hush', 14, (g) => { for (const [r, w] of [[5, 0.75], [9.5, 0.7]]) for (const [c, l] of [[INK, 4], ['#ffffff', 1.9]]) { g.strokeStyle = c; g.lineWidth = l; g.beginPath(); g.arc(-4, 0, r, -w, w); g.stroke(); } });
 const blueBook = (g, L) => {
+  if (worn.cover !== 'plain') { g.save(); g.translate(2.2, 0); g.rotate(0.15); drawTomeAt(g, 3.2, 0.5, 7.8, L); g.restore(); return; }
   g.save(); g.translate(2.2, 0); g.rotate(0.15); tBox(g, -1, -4.5, 8, 10, 1.6, PLAYER.book, L);
   g.fillStyle = C.page; g.fillRect(5.2, -3.7, 1.4, 8.4); g.fillStyle = '#d4a72c'; g.fillRect(-1, 0, 7.6, 1.1); g.fillStyle = 'rgba(255,255,255,0.35)'; g.fillRect(0.6, -4.5, 3.6, 1.2); g.restore();
 };
@@ -124,7 +127,7 @@ const CAT = {
   }),
   puff: (b) => part('cpuff', b, '', 26, (g, L) => { const p = []; for (let i = 0; i < 26; i++) { const a = (i / 26) * TAU, r = i % 2 ? 13 : 20 - (i % 3); p.push([Math.cos(a) * r - 2, Math.sin(a) * r]); } tPoly(g, p, C.fur, L); }),
   arm: (b, coffee) => part('carm', b, +coffee, 11, (g, L) => { tEll(g, -1.5, 0, 4.4, 3.2, coffee ? COFFEE : C.cardigan, L); tEll(g, 3.2, 0, 3.1, 3.1, C.point, L); }),
-  hand: (b, book) => part('chand', b, +book, 13, (g, L) => { if (book) blueBook(g, L); tEll(g, 0, 0, 3.1, 3.1, C.point, L); }),
+  hand: (b, book) => part('chand', b, +book + (book ? coverKey() : ''), 13, (g, L) => { if (book) blueBook(g, L); tEll(g, 0, 0, 3.1, 3.1, C.point, L); }),
   ears: (b, back) => part('cears', b, +back, 21, (g, L) => {   // back = pinned to the head
     for (const s of [-1, 1]) {
       const p = back ? [[0, s * 6.5], [-13, s * 11.5], [-7, s * 3]] : [[3.4, s * 6.6], [-0.6, s * 16], [-6, s * 5]];
@@ -392,13 +395,7 @@ export function warmLibrarian(who) {
 // ---------------------------------------------------------------- portraits, front on, 100 x 100 units around (0,0)
 const eyesFront = (g, y, dx, r, iris) => { for (const s of [-1, 1]) { fillEll(g, s * dx, y, r + 1.4, r * 1.1 + 1.4, INK); fillEll(g, s * dx, y, r, r * 1.1, iris || '#ffffff'); fillEll(g, s * dx + 0.8, y + 0.5, iris ? r * 0.36 : r * 0.52, iris ? r * 0.85 : r * 0.58, INK); fillEll(g, s * dx - r * 0.25, y - r * 0.4, r * 0.24, r * 0.24, '#ffffff'); } };
 const PORTRAIT = {
-  courier(g) {
-    tBox(g, -37, 12, 20, 26, 5, '#8a5a2b'); toon(g, (q) => { q.moveTo(-26, 46); q.quadraticCurveTo(-27, 14, 0, 13); q.quadraticCurveTo(27, 14, 26, 46); q.closePath(); }, '#2bb3a3', { cx: 0, cy: 30, rx: 26, ry: 17 });
-    stroke(g, [[17, 17], [-24, 38]], INK, 7); stroke(g, [[17, 17], [-24, 38]], '#5a3818', 4.4);
-    tEll(g, 0, -4, 20, 20, '#f1c27d'); eyesFront(g, -3, 8, 5.6); g.strokeStyle = INK; g.lineWidth = 2.2; g.beginPath(); g.arc(0, 6, 5, 0.3, 2.8); g.stroke();
-    toon(g, (q) => { q.moveTo(-21, -11); q.quadraticCurveTo(-20, -36, 0, -36); q.quadraticCurveTo(20, -36, 21, -11); q.closePath(); }, C.cap, { cx: 0, cy: -22, rx: 21, ry: 13 }); tEll(g, 2, -12, 23, 4.6, C.brim); fillEll(g, 0, -25, 3.6, 3.6, GOLD);
-    g.save(); g.translate(29, 30); g.rotate(-0.15); tBox(g, -9, -13, 18, 24, 2.5, PLAYER.book); g.fillStyle = '#d4a72c'; g.fillRect(-9, -3, 18, 2.4); g.restore(); tEll(g, 22, 36, 5.4, 5.4, '#f1c27d');
-  },
+  courier: (g) => drawPerson(g),
   cat(g) {
     g.lineCap = 'round'; for (const [c, w] of [[INK, 14], [C.point, 9.4]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(20, 42); g.quadraticCurveTo(45, 40, 37, 18); g.quadraticCurveTo(33, 7, 41, 1); g.stroke(); }
     toon(g, (q) => { q.moveTo(-22, 46); q.quadraticCurveTo(-24, 16, 0, 15); q.quadraticCurveTo(24, 16, 22, 46); q.closePath(); }, C.cardigan, { cx: 0, cy: 31, rx: 22, ry: 16 }); tPoly(g, [[-9, 16], [0, 34], [9, 16]], C.collar, undefined, 3);
@@ -407,7 +404,7 @@ const PORTRAIT = {
     for (const s of [-1, 1]) for (const [y, e] of [[5, 2], [9, 9]]) stroke(g, [[s * 14, y], [s * 33, e]], INK, 1.5);
     eyesFront(g, -6, 12, 8, C.iris); g.strokeStyle = INK; g.lineWidth = 5; for (const w of [[INK, 4.6], [GOLD, 2.4]]) { g.strokeStyle = w[0]; g.lineWidth = w[1]; for (const s of [-1, 1]) { g.beginPath(); g.arc(s * 12, -6, 10.8, 0, TAU); g.stroke(); } }
     tPoly(g, [[-3.2, 3], [3.2, 3], [0, 6.4]], INK, undefined, 1.4); g.strokeStyle = '#f5ead0'; g.lineWidth = 1.7; for (const s of [-1, 1]) { g.beginPath(); g.arc(s * 3, 8, 3, 0.2, 2.9); g.stroke(); }
-    g.save(); g.translate(-27, 33); g.rotate(0.2); tBox(g, -8, -11, 16, 21, 2.4, PLAYER.book); g.fillStyle = '#d4a72c'; g.fillRect(-8, -2, 16, 2.2); g.restore(); tEll(g, -19, 37, 5.6, 5.2, C.point);
+    g.save(); g.translate(-27, 33); g.rotate(0.2); if (worn.cover !== 'plain') drawTomeAt(g, 0, 0, 16); else { tBox(g, -8, -11, 16, 21, 2.4, PLAYER.book); g.fillStyle = '#d4a72c'; g.fillRect(-8, -2, 16, 2.2); } g.restore(); tEll(g, -19, 37, 5.6, 5.2, C.point);
   },
   janitor(g) {
     stroke(g, [[33, 46], [30, -18]], INK, 8); stroke(g, [[33, 46], [30, -18]], C.handle, 4.6);

@@ -14,6 +14,7 @@ import {
   drawLookSplit, drawLookFloor, drawLookCourierUnder, drawLookCourierOver,
 } from './art/looks.js';
 
+import { perkHeadwear } from './art/looks-rules.js';
 import { overBoss } from './clarity.js';
 export { setLookScale };
 export const lead = { build: null, level: 0, second: null };   // second = the other strong perk, whose accent the lead's book carries (never with a combo)
@@ -212,5 +213,7 @@ export function drawLooksUnderfoot(ctx, pose, gs) { if (lead.level > 2) { refill
 const fitted = (pose, gs) => (game.who === 'courier' ? { p: player, gs } : costumeFit(game.who, lead.build, player, pose, gs));
 export function drawLooksUnder(ctx, pose, gs) { const c = fitted(pose, gs); drawLookCourierUnder(ctx, lead.build, lead.level, c.p, pose, c.gs, game.time, settings.motion, s); }
 export function drawLooksOver(ctx, pose, gs) { const c = fitted(pose, gs); drawLookCourierOver(ctx, lead.build, lead.level, c.p, pose, c.gs, game.time, settings.motion, s); }
+/** A perk's hood, crown or headphones are on. */
+export const looksHeadwear = () => perkHeadwear(lead.build, lead.level);
 /** Spine Breaker's footfall: px to add to the camera's y. */
 export const looksShake = () => (costumeOf(lead.build) === 'spinebreaker' && lead.level > 2 && (game.state === 'playing' || game.state === 'waveclear') ? lookShake('spinebreaker', lead.level, poseOf(courier, player.aim, settings.motion), settings.motion) : 0);
