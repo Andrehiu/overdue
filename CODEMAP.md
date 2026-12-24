@@ -158,6 +158,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/util.js` | 135 | Small, dependency-free helpers shared by the game and its unit tests. |
 | `src/version.js` | 22 | Which build of the game is running. The build script injects the real values |
 | `src/vines.js` | 364 | Vines (book 5, The Overgrown Conservatory): they grow from walls and shelves and close paths; anything you throw cuts them. |
+| `src/wardrobe-screen.js` | 69 | The Looks tab of the Renovations screen (2.2): try on outfits and book covers, buy them, wear them. Rules and prices: src/wardrobe.js; art: src/art/outfits.js. |
 | `src/wardrobe.js` | 67 | The wardrobe (2.2): outfits for the Book Courier and covers for the books every librarian throws. Only looks: nothing here touches stats. |
 | `src/water-enemies.js` | 171 | Act II water enemies (v1.16.0 part B): Ink Eel and Paper Boat. Pure rules (no DOM), unit-tested in test/water-enemies.test.js. |
 | `src/waves.js` | 79 | Budget-based wave composer. Pure + seeded => every run with the same seed plays the same waves. |
@@ -878,6 +879,10 @@ versionLabel:7 · fetchLatestBuild:14
 ## src/vines.js
 
 VINES:18 · VINE_STATES:41 · DIRS:43 · noiseTier:45 · growthRate:46 · byTier:49 · newVines:55 · mainArea:79 · flood:91 · canBlock:112 · gap:122 · mayGrow:128 · centre:139 · at:140 · hitsNeeded:143 · sprout:149 · setBlocked:154 · pickCell:162 · newStrand:173 · spread:190 · step:206 · stepSnare:267 · shut:285 · remove:296 · under:304 · cut:319 · forget:339 · crush:342 · vineCells:350 · blockedRects:358 · blockedShare:363
+
+## src/wardrobe-screen.js
+
+el:8 · view:9 · onSpent:10 · looks:11 · picture:14 · person:25 · book:26 · build:28 · show:51 · renderWardrobe:63
 
 ## src/wardrobe.js
 

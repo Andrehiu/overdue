@@ -323,6 +323,22 @@ body:has(#upgrade:not([hidden]), #doors:not([hidden])) #toast { top: auto; botto
 .screen .bag-slot { min-width: 46px; min-height: 40px; padding: 0 6px; border-style: dashed; border-color: var(--gold); } .screen .bag-slot.packed { border-style: solid; border-color: var(--ink-line); background: var(--paper2); } .bag-slot .m-ico { width: 28px; height: 28px; }
 .bag-info { text-align: left; font-weight: 500; line-height: 1.15; }
 
+/* the Looks tab: the one you try on at the left, the cards at the right */
+.wardrobe { width: 100%; display: grid; grid-template-columns: minmax(0, 27fr) minmax(0, 73fr); gap: calc(var(--g) * 1.4); text-align: center; }
+.wr-try { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 3px; padding: var(--g); color: var(--brown); background: linear-gradient(var(--paper2) calc(100% - 5px), var(--paper-edge) calc(100% - 5px)); border: 3px solid var(--ink-line); border-radius: 14px; box-shadow: var(--drop); }
+.wr-try strong { font-size: calc(var(--t2) * 1.2); font-weight: 900; line-height: 1.1; } .wr-try small { font-weight: 600; line-height: 1.15; letter-spacing: -.035em; white-space: nowrap; color: var(--soft); }
+.wr-big { flex: 1 1 0; min-height: calc(120px * var(--ui-scale)); width: 100%; border: 2.6px solid var(--ink-line); border-radius: 10px; background: radial-gradient(circle at 50% 45%, #ada2a9, #4a5390); }
+.screen .wr-go { width: 100%; padding: 0 .3em; }
+.wr-rows { min-width: 0; display: flex; flex-direction: column; } .screen .wr-rows h3 { text-align: left; color: var(--cream); text-shadow: var(--outline); padding: 0 0 3px 4px; } .wr-rows h3:not(:first-child) { padding-top: calc(var(--g) * .9); }
+.wr-rows h3 small { margin-left: .7em; font-weight: 600; }
+.wr-cards { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: max(5px, calc(9px * var(--ui-scale))); }
+.screen .wr-card { display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 4px 2px 7px; color: var(--brown); white-space: normal; background: var(--sheet); }
+.wr-card canvas { width: calc(100% - 4px); height: calc(82px * var(--ui-scale)); border-radius: 7px; } .wr-cards:nth-of-type(1) canvas { background: #b9c6ea; }
+.wr-card span { font-size: var(--t3); font-weight: 800; line-height: 1.05; letter-spacing: -.02em; padding-top: 3px; } .wr-card small { font-weight: 900; line-height: 1.15; color: #7a4d0a; } .wr-card small.mine { color: var(--teal-ink); }
+#looksPanel { margin-top: auto; }
+@media (min-height: 600px) { .wr-card canvas { height: calc(100px * var(--ui-scale)); } .wr-rows h3:not(:first-child) { padding-top: calc(var(--g) * 1.6); } .screen .wr-card { padding-bottom: 12px; } }
+.screen .wr-card[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--gold), 0 0 0 5px var(--ink-line); }
+
 /* =============================================================== Codex and How to play */
 #codex .codex-cols { flex-wrap: wrap; width: 100%; } #codex .codex-cols > div { flex: 1 1 calc(300px * var(--ui-scale)); padding: var(--g) var(--g) calc(var(--g) + 3px); } #codexProgress { font-weight: 800; }
 .codex-jump { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; flex: none; } .codex-jump button { min-height: 40px; padding: 4px 12px; }
