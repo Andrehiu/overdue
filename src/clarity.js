@@ -26,8 +26,8 @@ export function overBoss(x, y, b) {
 
 export const UNDER_TITLE = 0.35;
 const TALL = { grandfather: 140, ghostwriter: 100, inkmaw: 180, pen: 110, mort: 95, perennial: 95 };   // px he reaches above his middle; 130 with a prop on (src/art/author-props.js); the others: their radius
-const LOW = { harbourmaster: 126, inkmaw: 50, mort: 75, pen: 60, perennial: 75, grandfather: 305, ghostwriter: 230 }, SIDE = { harbourmaster: 130, inkmaw: 140, mort: 80, pen: 60, perennial: 80, grandfather: 95, ghostwriter: 110 };   // below his middle, to either side
-/** The box his picture fills (world px), or null. Inkmaw's shadow counts: it is how he arrives. */
+const LOW = { harbourmaster: 126, ghostwriter: 230 }, SIDE = { harbourmaster: 130, ghostwriter: 110 };   // below his middle, to either side: the two whose name still comes as a strip
+/** The box his picture fills (world px), or null. */
 export const bossBox = (b) => { if (!b || b.dead) return null; const up = TALL[b.bossKind] || b.r, side = SIDE[b.bossKind] || b.r; return { x: b.x - side, y: b.y - up, w: side * 2, h: up + (LOW[b.bossKind] || b.r) }; };
 /** How visible the room title is over a boss: hidden while the Harbourmaster's cap is on it, faint over the others. */
 export const titleAlpha = (b, box) => (!bossUnder(b, box) ? 1 : b.bossKind === 'harbourmaster' ? 0 : UNDER_TITLE);

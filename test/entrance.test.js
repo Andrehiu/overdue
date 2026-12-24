@@ -42,10 +42,26 @@ test('a boss who lands on you does nothing until you have stood clear of him onc
   }
   const far = { x: 500, y: 100, r: 46 }; assert.equal(E.justLanded(far, p), false, 'never stood on: his body counts from the first step');
 });
-
 test('the name card keeps off a player who would stand on it, and stays in the room', () => {
   for (const [W, H] of [[1260, 570], [1200, 600], [1020, 720]]) {
     const x = W / 2, y = 135; assert.equal(A.cardDrop(x, y, W, H, { x: 60, y: 400 }), A.CARD_DROP);
     for (const p of [{ x, y: H / 2 }, { x: x + 120, y: y + 100 }]) { const q = A.cardBox(x, y, W, H, A.cardDrop(x, y, W, H, p)); assert.ok((q.y > p.y + 10 || q.y + q.h < p.y - 10) && q.y + q.h <= H, JSON.stringify([p, q])); }
   }
+});
+test('the book bosses: every moment draws on sprites built at the door, and leaves the canvas as it was', async () => {
+  const B = await import('../src/art/entrances-books.js');
+  assert.deepEqual(A.NAMED_BOSSES.filter((k) => !B.BOOK_ENTRANCES.includes(k)), ['inkmaw'], 'he swims in by himself');
+  for (const kind of B.BOOK_ENTRANCES) {
+    const q = { kind, x: 700, y: 170, vs: 1, name: 'Mort Script', book: 'He wrote this. Every word.', W: 1470, H: 680 }; let live = 0;
+    A.warmEntrance(kind, q.name, q.book); q.shade = B.bakeShade(q, () => {});
+    for (const motion of [true, false]) for (const wing of [1, 1]) { const s = E.newEntrance(); E.arrive(s, q, wing, { motion });
+      for (let i = 0; i < 60 && s.on; i++) { const c = ctx(); c.globalAlpha = 1; A.drawEntrance(c, s.on, E.pose(s.on), { time: i / 20, motion, player: { x: 700, y: 400 }, live: () => live++ }); assert.equal(c.depth, 0, kind); assert.equal(c.globalAlpha, 1, kind); E.tick(s, 0.035); } }
+    assert.ok(live > 20, `${kind}: he himself is drawn`);
+  }
+  B.freeBooks();
+});
+test('the Grandfather points out his first swing only once his opening line is gone', async () => {
+  const { readFileSync } = await import('node:fs'), { CLOCK } = await import('../src/clockwork-enemies.js');
+  const secs = +/LINE_SECS = ([\d.]+)/.exec(readFileSync(new URL('../src/screens.js', import.meta.url), 'utf8'))[1];
+  assert.ok(CLOCK.grandfather.wake >= secs, `${CLOCK.grandfather.wake} s against ${secs} s`);
 });

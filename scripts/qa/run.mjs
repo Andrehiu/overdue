@@ -885,7 +885,9 @@ async function menusFlow(name, opts) {
       record(area, 'v1.18.0: buying a kit spends fines and saves both in one write', bought.owned === true && bought.fines === 940 && bought.saved.kits.lantern === true && bought.saved.fines === 940, JSON.stringify([bought.fines, bought.saved.fines]));
       const sRow = await page.evaluate(() => { const r = document.getElementById('bagRow'); return { shown: !r.hidden && r.offsetParent !== null, slots: r.querySelectorAll('.bag-slot').length, info: document.getElementById('bagInfo').textContent }; });
       record(area, 'v1.18.0: Book Bag screen shows the packed row with 2 slots (1 strap)', sRow.shown && sRow.slots === 2, JSON.stringify(sRow).slice(0, 90));
-      await page.click('#bagSlots .bag-slot:nth-child(2)'); await page.waitForTimeout(150);
+      record(area, 'v2.0.1: a kit you just bought packs itself into the free slot', bought.saved.bag.join() === 'cart,lantern', bought.saved.bag.join());
+      await page.click('#bagSlots .bag-slot:nth-child(2)'); await page.waitForTimeout(150);   // the only other kit is in slot 1, so slot 2 cycles to empty
+      await page.click('#bagSlots .bag-slot:nth-child(2)'); await page.waitForTimeout(150); // fixed-wait ok: the tap re-renders the row
       const packed = await page.evaluate(() => __overdue.progress.bag);
       record(area, 'v1.18.0: tapping an empty slot packs the next kit you own (and saves)', packed.length === 2 && packed[0] === 'cart', packed.join(','));
       await page.click('#bag [data-act=bagback]'); await page.waitForTimeout(200);
@@ -1253,7 +1255,10 @@ async function portraitRotatedFlow(label, device, port) {
       await tap('#title [data-act=shop]'); await page.waitForTimeout(350);
       await tap('#shop [data-act=bag]'); await page.waitForTimeout(350);
       record(area, 'v1.18.0 portrait: Book Bag packed row inside the stage', await inStage('#bagRow, #bagRow button'));
-      await tap('#bagSlots .bag-slot:nth-child(2)'); await page.waitForTimeout(200);
+      // the new kit packed itself into slot 2: two taps cycle it on to the other kit, then to empty, and a third packs again
+      await tap('#bagSlots .bag-slot:nth-child(2)'); await page.waitForTimeout(200); // fixed-wait ok: the tap re-renders the row
+      await tap('#bagSlots .bag-slot:nth-child(2)'); await page.waitForTimeout(200); // fixed-wait ok: the tap re-renders the row
+      await tap('#bagSlots .bag-slot:nth-child(2)'); await page.waitForTimeout(200); // fixed-wait ok: the tap re-renders the row
       record(area, 'v1.18.0 portrait: a touch tap on an empty slot packs a kit', await page.evaluate(() => __overdue.progress.bag.length === 2));
       await tap('#bag [data-act=bagback]'); await page.waitForTimeout(250); await tap('#shop [data-act=shopback]'); await page.waitForTimeout(250);
       await tap('#title [data-act=story]'); await page.waitForSelector(HIT('b0'));
@@ -2358,6 +2363,16 @@ async function arrivalsFlow() {
   const bad = rows.filter((r) => r.lost), soft = rows.filter((r) => r.again === false);
   rc(area, 'no boss hurts by landing on you', rows.length === WINGS.length + 1 && !bad.length, bad.length ? JSON.stringify(bad.slice(0, 5)) : `${rows.length} landings, ${new Set(rows.map((r) => r.kind)).size} kinds of boss`);
   rc(area, 'his touch hurts again once you have stood clear', !soft.length, soft.map((r) => `${r.at} ${r.kind}`).join(', '));
+  // the book bosses arrive in real time, like the rogue authors: at most 2 s, a tap ends it, shorter the second time, and never the black strip over the face
+  await page.evaluate(() => localStorage.clear()); await page.reload(); await page.waitForFunction(() => window.__overdue);   // nobody has met anybody
+  const seen = [];
+  for (const w of [10, 23, 28, 33, 38]) seen.push(await page.evaluate((wing) => new Promise((res) => {
+    const O = __overdue, runs = []; const end = performance.now() + 60000;
+    const go = (tapAt) => { O.freeze(false); O.drive(false); O.startRun('story', wing); for (let n = 7; n <= 9; n++) { O.startWave(n); if (O.game.diff?.kind === 'boss') break; } O.god(); let t0 = 0, at = 0;
+      const f = () => { const t = performance.now(); if (!t0 && O.entrance) { t0 = t; at = O.game.time; } if (t0 && O.entrance && tapAt && t - t0 > tapAt) dispatchEvent(new Event('pointerdown'));
+        if ((t0 && !O.entrance) || t > end) { runs.push({ came: !!t0, ms: Math.round(t - t0), moved: +(O.game.time - at).toFixed(2), card: !!O.nameCard() }); return runs.length < 3 ? go(runs.length === 2 ? 300 : 0) : res({ kind: O.game.boss?.bossKind, runs }); }
+        requestAnimationFrame(f); }; f(); }; go(0); }), w));
+  rc(area, 'the book bosses have an entrance: at most 2 s, then shorter, a tap ends it, the room stands still', seen.every(({ runs: [a, b, c] }) => a.came && a.ms > 1500 && a.ms <= 2300 && b.ms < 1300 && c.ms < 700 && [a, b, c].every((r) => r.card && r.moved < 0.1)), JSON.stringify(seen));
   await ctx.close(); return rc.list;
 }
 

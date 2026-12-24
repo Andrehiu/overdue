@@ -49,3 +49,10 @@ test('it lands on reachable open floor 100 to 220 px from the player', () => {
     assert.equal(walk[Math.floor(p.y / cell) * cols + Math.floor(p.x / cell)], 0);
   }
 });
+
+test('the Pause screen gives the clue only where a page can still drop', async () => {
+  const { pauseClue } = await import('../src/torn-pages.js');
+  assert.match(pauseClue({ wing: 1, room: 2, boss: false, owned: [] }), /Skip SHHH/);
+  assert.match(pauseClue({ wing: 2, room: 3, boss: false, owned: [] }), /Stay quiet for 12 s/);
+  for (const where of [{ wing: 1, room: 1 }, { wing: 1, room: 9, boss: true }, { wing: 1, room: 2, owned: [3] }, { wing: 3, room: 2 }]) assert.equal(pauseClue({ owned: [], ...where }), '', JSON.stringify(where));
+});
