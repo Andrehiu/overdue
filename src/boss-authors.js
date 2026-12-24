@@ -13,6 +13,7 @@ import { shake, burst } from './effects.js';
 import { sim } from './sim.js';
 import { authorCharge, authorDrift } from './author-moves.js';
 import { calm } from './authors/common.js';
+import { propFor } from './art/author-props.js';
 import { drawAuthor, drawAuthorMarks, drawAuthorFallen, warmAuthor, freeAuthor, AUTHOR_KINDS, AUTHOR_LOOK } from './art/authors.js';
 import night from './authors/author-night.js';
 import sunken from './authors/author-sunken.js';
@@ -97,9 +98,10 @@ const artEnv = (white = false) => { art.time = game.time; art.motion = settings.
 
 // The beaten book stays where it fell, and the sprites of the room's author are built at its door and given back on leaving.
 let fallen = null, warmed = null;
-export function fellAuthor(e) { if (e.au) fallen = { kind: e.au.kind, x: e.x, y: e.y, phase: e.phase, vs: e.vs, at: game.time, t: 0 }; }
+export function fellAuthor(e) { if (e.au) fallen = { kind: e.au.kind, prop: e.prop, x: e.x, y: e.y, phase: e.phase, vs: e.vs, at: game.time, t: 0 }; }
 export function drawFallen(ctx) { if (fallen) { fallen.t = game.time - fallen.at; drawAuthorFallen(ctx, fallen, artEnv()); } }
-export function readyAuthor(kind) { if (AUTHOR_KINDS.includes(kind)) warmAuthor((warmed = kind)); }
+const propHere = (kind) => (isStory() ? propFor(kind, game.wingN) : 0);
+export function readyAuthor(kind) { if (AUTHOR_KINDS.includes(kind)) warmAuthor((warmed = kind), propHere(kind)); }
 export function leaveAuthor() { if (warmed) freeAuthor(warmed); fallen = warmed = null; }
 
 export function addAuthor(rules, extra = {}) {
@@ -108,7 +110,7 @@ export function addAuthor(rules, extra = {}) {
     intro: extra.intro || ((e) => ['ROGUE AUTHOR', e.book ? `${e.name}, “${e.book}”` : e.name]),
     lead: extra.lead,
     init(e) { const look = AUTHOR_LOOK[rules.kind]; if (look) { e.bar = look.bar; e.glow = look.glow; }
-      e.au = rules.create(); e.cr0 = e.cr; e.rng = new Rng(hashString(`${rules.kind}:${game.seed}:${isStory() ? game.wingN : 0}`)); },
+      e.prop = propHere(rules.kind); e.au = rules.create(); e.cr0 = e.cr; e.rng = new Rng(hashString(`${rules.kind}:${game.seed}:${isStory() ? game.wingN : 0}`)); },
     step: (e, dt, phase) => step(rules, extra, e, dt, phase),
     phase(e) { rules.stop?.(e.au); calm(e.au); sync(e); },   // the phase change: he does nothing
     heard: (e, kind, x, y) => rules.heard?.(e.au, kind, x, y),

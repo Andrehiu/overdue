@@ -8,6 +8,7 @@
 //   env = { time, motion, player, look, white }: motion false = every pose holds its clearest frame. player keeps a clear window round the hero in the
 //     warnings (without it: no window) and turns his eye; else look (an angle), else his last look. white (or e.flash > 0) = the pale copy that
 //     render.js lays over him through faint() (src/flash.js): never draw it at full strength.
+//   e.prop = which prop he wears (src/art/author-props.js, propFor), 0 or none = the plain body. f.prop the same.
 //   e reads: x, y, vs, trans, phase (1..3, angrier), flash, mode + cAim (today's charge), and e.au =
 //     { kind, move: 'idle' | 'tell' | 'act' | 'rest', k: 0..1, t, under, stun: 0..1, marks: [{ type, x, y, r | x2, y2, w, k }] }
 //   Nothing here changes e. An unknown kind draws as author-night, an unknown mark type as a plain circle, ring (r and w) or lane (x2, y2).
@@ -28,6 +29,7 @@
 // COST: cached toon sprites. A frame is at most COST.body drawImage for the figure and a few live strokes; no filters, no shadowBlur, no canvases.
 
 import { TAU, INK, GOLD, LIGHT, cacheGet, cacheSet, cacheDrop, tEll, tBox, tPoly, toon, fillEll, stroke, light, dark } from '../toon.js';
+import { PROPS, PROP_BOX, drawProp } from './author-props.js';
 
 export const AUTHOR_KINDS = ['author-night', 'author-sunken', 'author-horror', 'author-western', 'author-green', 'author-clock', 'author-draft'];
 export const MARK_TYPES = ['stamp', 'stamped', 'splash', 'splashed', 'wake', 'puddle', 'snap', 'heard', 'shot', 'fired', 'vine', 'cut', 'ride', 'quarter', 'erase', 'erased', 'charge', 'line', 'sink'];
@@ -159,7 +161,8 @@ const nightR = (p) => part(`au|night|R${p}`, [-6, -72, 58, 44], (g) => {   // th
 });
 const spineOf = (key, cover, band, h = 39) => part(`au|${key}|spine`, [-12, -h - 6, 12, h + 6], (g) => { tBox(g, -7, -h, 14, h * 2, 4, cover, LV); for (const y of [-h + 6, h - 6]) stroke(g, [[-5, y], [5, y]], band, 2.6); });
 /** At rest the whole book is one sprite that breathes; the halves only come apart to swing. */
-const nightBook = (p) => part(`au|night|book${p}`, [-58, -72, 58, 48], (g) => { lay(g, nightL(p)); lay(g, nightR(p)); lay(g, spineOf('night', N.deep, GOLD)); });
+const nightSpine = (w) => (w ? part(`au|night|spine${w}`, PROP_BOX.night, (g) => { lay(g, spineOf('night', N.deep, GOLD)); drawProp(g, w); }) : spineOf('night', N.deep, GOLD));
+const nightBook = (p, w) => part(`au|night|book${p}|${w}`, w ? PROP_BOX.night : [-58, -72, 58, 48], (g) => { lay(g, nightL(p)); lay(g, nightR(p)); lay(g, nightSpine(w)); });
 const dateStamp = () => part('au|night|stamp', [-24, -46, 24, 14], (g) => {   // pivot = its rubber face
   tBox(g, -4.5, -30, 9, 16, 3, N.knob, LV); tEll(g, 0, -34, 9, 8, N.cover, LV); tBox(g, -17, -17, 34, 13, 4, N.knob, LV); g.fillStyle = GOLD; g.fillRect(-15, -13, 30, 2.6);
   tBox(g, -15, -5, 30, 9, 2, N.ribbon, LV); for (const x of [-9, -3, 3, 9]) stroke(g, [[x, -2.6], [x, 1.4]], '#7a0f1c', 2);
@@ -171,7 +174,7 @@ function rigNight(c) {
   let x = mix(56, 40, q) + slam * 14, y = mix(-6, -56, q) + slam * 78 + c.sw(2.4, 3), a = mix(0.25, -0.5, q) + slam * 0.6 + c.sw(1.9, 0.12);
   if (c.stun || c.dead) { x = 54; y = 42; a = 1.5; }
   if (!c.lit) for (const [col, w] of [[INK, 8], [N.ribbon, 4.4]]) live(c.g, [0, -36, s * 14, -66, s * (x - 4), y - 74, s * x, y - 34], col, w);
-  if (move === 'tell' || move === 'act' || c.stun || c.dead) { D(c, nightL(c.p), 0, 0, -flap); D(c, nightR(c.p), 0, 0, flap); D(c, spineOf('night', N.deep, GOLD)); } else D(c, nightBook(c.p), 0, 0, 0, 1 + c.sw(4.2, 0.025), 1 - c.sw(4.2, 0.015));
+  if (move === 'tell' || move === 'act' || c.stun || c.dead) { D(c, nightL(c.p), 0, 0, -flap); D(c, nightR(c.p), 0, 0, flap); D(c, nightSpine(c.w)); } else D(c, nightBook(c.p, c.w), 0, 0, 0, 1 + c.sw(4.2, 0.025), 1 - c.sw(4.2, 0.015));
   eye(c, 0, -2, { col: N.cover, iris: '#ff8a3d' });
   D(c, dateStamp(), s * x, y, s * a, 1.1);
 }
@@ -190,13 +193,14 @@ const swollen = (p) => part(`au|sunken|fan${p}`, [-66, -56, 66, 28], (g) => {   
     stroke(g, [[24, -1], [len * 0.7, -2], [len - 8, 1]], '#c97f86', 1.4); g.restore();
   }
 });
-const hull = (p) => part(`au|sunken|hull${p}`, [-66, -14, 66, 50], (g) => {   // the covers, curled up like a shell
+const sunkenTop = (w) => part(`au|sunken|top${w}`, PROP_BOX.sunken, (g) => { lay(g, crown(), 33, -29, 0.7); drawProp(g, w); });
+const hull = (p, w = 0) => (w ? part(`au|sunken|hull${p}|${w}`, PROP_BOX.ring, (g) => { lay(g, hull(p)); drawProp(g, w); }) : part(`au|sunken|hull${p}`, [-66, -14, 66, 50], (g) => {   // the covers, curled up like a shell
   blob(g, [[-60, -6], [-62, 40, 0, 42], [62, 40, 60, -6], [50, 14, 26, 12], [0, 24, -26, 12], [-50, 14, -60, -6]], W.cover, [0, 24, 56, 18]);
   for (const s of [-1, 1]) { stroke(g, [[s * 54, 8], [s * 40, 24], [s * 20, 32]], W.deep, 2.2); stroke(g, [[s * 47, 6], [s * 36, 17]], light(W.cover, 0.35), 2.4); fillEll(g, s * 30, 28, 2.6, 2, W.deep); }
   tBox(g, -9, 8, 18, 33, 5, W.deep, LV); for (const y of [30, 36]) stroke(g, [[-6, y], [6, y]], '#e0a24a', 2);
   barnacle(g, -46, 9, 8, -0.5); barnacle(g, -35, 17, 6, -0.2); barnacle(g, -53, 0, 5, -0.8); barnacle(g, 42, 13, 7, 0.4); barnacle(g, 52, 4, 5, 0.7);
   wear(g, p, [[-26, 24, 0.4, 0.9], [20, 28, -0.6, 0.9], [34, 22, 0.6, 0.7], [-14, 34, -2.6, 0.7]]);
-});
+}));
 const crown = () => part('au|sunken|crust', [-18, -14, 22, 14], (g) => { barnacle(g, -6, 2, 9, -0.2); barnacle(g, 7, 3, 7, 0.25); barnacle(g, 1, 7, 5); });
 const tongue = () => part('au|sunken|tongue', [-10, -4, 12, 42], (g) => { blob(g, [[-6, 0], [6, 0], [10, 14, 4, 24], [2, 30, 7, 37], [0, 32], [-7, 38], [-3, 26, -4, 22], [-9, 12, -6, 0]], W.tongue, [0, 17, 7, 18], 3.6); stroke(g, [[-1, 5], [1, 14], [-1, 24]], '#ffc4c4', 1.8); });
 const drip = () => part('au|sunken|drip', [-6, -8, 6, 6], (g) => { g.beginPath(); g.moveTo(0, -7); g.quadraticCurveTo(5, -1, 3.4, 2); g.arc(0, 1.6, 3.6, 0.2, Math.PI - 0.2); g.quadraticCurveTo(-5, -1, 0, -7); g.fillStyle = TRIM.water; g.strokeStyle = TRIM.deepWater; g.lineWidth = 1.6; g.fill(); g.stroke(); });
@@ -210,9 +214,9 @@ function rigSunken(c) {
   if (wet) D(c, foam(-1), 0, 24, 0, 1 + c.sw(9, 0.03));
   g.save(); if (wet) { g.beginPath(); g.rect(-90, -140, 180, 164); g.ellipse(0, 24, 62, 11, 0, 0, Math.PI); g.clip(); }
   g.translate(0, y); g.scale(1 + puff, (1 + puff) * low);
-  D(c, swollen(c.p), 0, 0, 0, 1 + c.sw(2.2, 0.02), 1); D(c, crown(), 33, -29, 0.7);
+  D(c, swollen(c.p), 0, 0, 0, 1 + c.sw(2.2, 0.02), 1); if (c.w && c.w !== 11) D(c, sunkenTop(c.w)); else D(c, crown(), 33, -29, 0.7);
   if (!wet) D(c, tongue(), 0, 34, c.sw(2.6, 0.16));
-  D(c, hull(c.p)); eye(c, 0, -4, { s: 1.12, col: W.cover, iris: '#ffb52e', tone: '#fff3e0' }); g.restore();
+  D(c, hull(c.p, c.w === 11 ? 11 : 0)); eye(c, 0, -4, { s: 1.12, col: W.cover, iris: '#ffb52e', tone: '#fff3e0' }); g.restore();
   if (wet) D(c, foam(1), 0, 24, 0, 1 + c.sw(9, 0.03));
   else for (const [x, o] of [[-3, 0], [-48, 0.55], [46, 0.3]]) { const q = c.motion ? (t * 0.9 + o) % 1 : 0.3; if (!c.lit) { g.globalAlpha = 1 - q * q; D(c, drip(), x, (x === -3 ? 74 : 30) + q * 26); g.globalAlpha = 1; } }
 }
@@ -223,7 +227,8 @@ function rigSunken(c) {
 const H = COL.horror, MOUTH = 13;
 const teethOf = (g, y, d, n, w, h, seed) => { for (let i = 0; i < n; i++) { const x = mix(-w, w, (i + 0.5) / n), b = w / n * 0.98; tPoly(g, [[x - b, y], [x + b, y], [x + (rnd(i, seed) - 0.5) * 4, y + d * h * (0.75 + 0.4 * rnd(i, seed + 3))]], i % 2 ? TRIM.page : '#ffd9c8', LV, 2.6); } };
 const rimmed = (g, pts, b) => { g.beginPath(); pts.forEach((p, i) => (i ? (p.length === 2 ? g.lineTo(...p) : g.quadraticCurveTo(...p)) : g.moveTo(...p))); g.closePath(); g.strokeStyle = INK; g.lineWidth = 8.6; g.stroke(); g.strokeStyle = H.rim; g.lineWidth = 4.4; g.stroke(); blob(g, pts, H.cover, b, 1.6); };
-const jawTop = (p) => part(`au|horror|top${p}`, [-56, -72, 56, 40], (g) => {
+const jawTop = (p, w) => part(`au|horror|top${p}|${w}`, w ? PROP_BOX.horror : [-56, -72, 56, 40], (g) => {
+  drawProp(g, w);
   teethOf(g, MOUTH - 4, 1, 8, 32, 17, p);
   // the corners have peeled up into horns
   rimmed(g, [[-37, MOUTH], [-36, -36], [-40, -46, -52, -62], [-28, -56, -20, -48], [0, -44, 20, -48], [28, -56, 52, -62], [40, -46, 36, -36], [37, MOUTH], [0, MOUTH - 5, -37, MOUTH]], [0, -20, 36, 34]);
@@ -248,7 +253,7 @@ function rigHorror(c) {
   const o = gap * 21, tr = hide && c.motion ? Math.sin(c.time * 50) * 0.8 * hide : 0;
   g.save(); g.translate(tr, 0); g.scale(1 - hide * 0.12 + snap * 0.14, 1 - hide * 0.06 + snap * 0.1); if (!c.lit) g.globalAlpha = 1 - hide * 0.86;
   if (gap > 0.02) D(c, throat(), 0, MOUTH + 1, 0, 1, Math.min(1.15, gap * 1.3 + 0.1));
-  D(c, jawLow(c.p), 0, o * 0.8, snap * 0.05 * c.side); D(c, jawTop(c.p), 0, -o, -snap * 0.09 * c.side);
+  D(c, jawLow(c.p), 0, o * 0.8, snap * 0.05 * c.side); D(c, jawTop(c.p, c.w), 0, -o, -snap * 0.09 * c.side);
   if (gap < 0.2) D(c, stitches(0), 0, MOUTH); else D(c, stitches(1), 0, MOUTH - o);
   if (!c.lit) g.globalAlpha = 1;
   if (hide && c.lit) { g.globalAlpha = 0.5 * hide; const h = halo(); lay(g, h, 0, -17, 0, 1 + c.sw(8, 0.06)); g.globalAlpha = 1; }
@@ -267,9 +272,9 @@ const legs = () => part('au|western|legs', [-46, -8, 46, 30], (g) => {
     lay(g, star(), s * 11, 19, 0.3, 0.62);   // spur
   }
 });
-const leather = (p, armed) => part(`au|western|body${p}${armed}`, [-65, -59, 65, 47], (g) => {
+const leather = (p, armed, w) => part(`au|western|body${p}${armed}|${w}`, w ? PROP_BOX.western : [-65, -59, 65, 47], (g) => {
   if (armed) lay(g, butt(), 38, 16, 0.2);
-  blob(g, [[-23, -34], [-27, -57, -12, -55], [-2, -48, 0, -48], [2, -48, 12, -55], [27, -57, 23, -34]], Q.brim, [0, -44, 23, 11]);   // the headband of the spine, dented like a crown
+  blob(g, [[-23, -34], [-27, -57, -12, -55], [-2, -48, 0, -48], [2, -48, 12, -55], [27, -57, 23, -34]], Q.brim, [0, -44, 23, 11]); drawProp(g, w);   // the headband of the spine, dented like a crown
   tBox(g, -28, -30, 70, 73, 4, Q.deep, LV); tBox(g, -30, -30, 68, 70, 3, TRIM.page, LV); for (const x of [34.6, 36.6]) stroke(g, [[x, -26], [x, 36]], TRIM.line, 1); for (const y of [37.4]) stroke(g, [[-26, y], [35, y]], TRIM.line, 1);   // back cover and page block
   tBox(g, -33, -34, 65, 69, 5, Q.cover, LV);
   g.setLineDash([4, 4]); g.strokeStyle = '#ffd6b0'; g.lineWidth = 1.8; g.beginPath(); g.roundRect(-27, -24, 54, 54, 4); g.stroke(); g.setLineDash([]);
@@ -296,7 +301,7 @@ function rigWestern(c) {
   const { k, move, g } = c, s = c.side, on = move === 'tell' || move === 'act', q = move === 'tell' ? back(clamp01(k / 0.4)) : move === 'act' ? 1 : 0, beat = (k * 3) % 1, kick = move === 'act' ? Math.max(0, 1 - beat / 0.55) : 0, a = c.aim;
   D(c, legs(), 0, 38 - (c.dead ? 6 : 0), 0, 1 + 0.12 * q, 1);
   g.save(); g.translate(-Math.cos(a) * kick * 5, 4 * q + c.bob * 0.4 - Math.sin(a) * kick * 3); if (c.motion && move === 'idle') g.rotate(Math.sin(c.time * 1.8) * 0.05); if (s < 0) g.scale(-1, 1);
-  D(c, leather(c.p, !on && !c.dead ? 1 : 0)); if (s < 0) g.scale(-1, 1);
+  D(c, leather(c.p, !on && !c.dead ? 1 : 0, c.w)); if (s < 0) g.scale(-1, 1);
   eye(c, 3 * s, -6, { col: Q.cover, iris: '#ffb52e' });
   if (!c.dead) {
     if (on) { const f = Math.cos(a) < 0 ? -1 : 1, d = mix(20, 47, q) - kick * 9, x = Math.cos(a) * d + s * 8 * (1 - Math.abs(Math.cos(a))), y = Math.sin(a) * d * 0.8 + 3; const b = a - f * kick * 0.22; D(c, gun(), x, y, b, 1.12, 1.12 * f); if (kick > 0.3 && c.lit) lay(g, muzzle(), x + Math.cos(b) * 46 + Math.sin(b) * 5 * f, y + Math.sin(b) * 46 - Math.cos(b) * 5 * f, b, 0.7 + kick * 0.5); }
@@ -329,6 +334,7 @@ const HEADS = [[G.petalA, 6, -28, -38, 1.05, -29, 30], [G.petalB, 7, 33, -35, 0.
 const bouquet = (sad) => part(`au|green|bouquet${sad}`, sad ? [-78, -40, 82, 14] : [-52, -60, 54, 12], (g) => { lay(g, foliage(), 0, 0, 0, 1, sad ? 0.65 : 1); for (const [col, n, x, y, z, dx, dy] of HEADS) lay(g, flower(col, n, sad), x + sad * dx, y + sad * dy, 0.3, z); });
 const roots = () => part('au|green|roots', [-38, -6, 38, 34], (g) => { for (const [c, w] of [[INK, 1], [G.petalA, 0.5]]) for (const [x, y, b] of [[-30, 22, -22], [-13, 29, -4], [2, 24, 8], [16, 30, 10], [31, 20, 26]]) { g.strokeStyle = c === INK ? INK : '#a83a4c'; g.lineWidth = 9 * w + (c === INK ? 0 : 0.4); g.beginPath(); g.moveTo(x * 0.18, 0); g.quadraticCurveTo(b, 6, x, y); g.stroke(); } });
 const soil = () => part('au|green|soil', [-54, -14, 54, 18], (g) => { for (let i = 0; i < 11; i++) { const a = i / 11 * TAU; tEll(g, Math.cos(a) * 39, Math.sin(a) * 8 + 2, 8 + 4 * rnd(i), 5 + 2 * rnd(i, 2), i % 3 ? '#8a4a34' : '#a8604a', LV, 0, 3); } });
+const tall = (w) => part(`au|green|tall${w}`, PROP_BOX.green, (g) => { drawProp(g, w); });
 function rigGreen(c) {
   const { k, move, g } = c, q = move === 'tell' ? ease(k) : move === 'act' ? 1 : 0, sad = c.stun || c.dead ? 1 : 0;
   const pull = move === 'act' && c.motion ? Math.sin(c.time * 30) * 1.2 : 0;
@@ -336,7 +342,7 @@ function rigGreen(c) {
   D(c, roots(), 0, 34, c.sw(1.7, 0.06), 1 + q * 0.35, 1 + q * 0.25); if (q > 0.1) D(c, soil(), 0, 48, 0, 0.6 + q * 0.5, 0.5 + q * 0.5);
   D(c, bouquet(sad), 0, -8, c.sw(1.6, 0.05), 1 + q * 0.06);
   // the tall head nods out of step, and turns while he pulls; all three droop when a vine is cut
-  D(c, flower(G.petalC, 6, sad), 4 + sad * 14 + c.sw(2.2, 2), -57 + sad * 14 + c.sw(2.8, 1.6), c.sw(1.7, 0.2) + (q && c.motion ? c.time * 3 * q : 0), 1.2 * (1 + q * 0.12));
+  if (c.w) D(c, tall(c.w), sad * 6, sad * 8 + c.sw(2.8, 1), sad * 0.18 + c.sw(1.7, 0.03)); else D(c, flower(G.petalC, 6, sad), 4 + sad * 14 + c.sw(2.2, 2), -57 + sad * 14 + c.sw(2.8, 1.6), c.sw(1.7, 0.2) + (q && c.motion ? c.time * 3 * q : 0), 1.2 * (1 + q * 0.12));
   D(c, greenBook(c.p, sad), 0, 0, 0, 1 + c.sw(2.4, 0.02) - q * 0.05, 1 - c.sw(2.4, 0.015) + q * 0.05);
   eye(c, 0, 0, { col: G.cover, iris: '#ffa02e', tone: '#fff6dc' }); g.restore();
 }
@@ -364,6 +370,7 @@ const key = () => part('au|clock|key', [-26, -4, 26, 44], (g) => {   // pivot = 
   tBox(g, -4, 0, 8, 20, 2, TRIM.brass, LV); for (const s of [-1, 1]) { tEll(g, s * 12, 28, 11.4, 12, '#ffb347', LV, 0, 4); fillEll(g, s * 12, 28, 5.6, 6, INK); } tBox(g, -5, 18, 10, 18, 3, '#ffb347', LV);
 });
 const tick = () => part('au|clock|hand', [-8, -28, 8, -12], (g) => { tPoly(g, [[-4, -15], [0, -26], [4, -15]], C.hand, LV, 2.6); });
+const topOf = (w) => part(`au|clock|top${w}`, PROP_BOX.clock, (g) => { lay(g, bells(), -1, -39); drawProp(g, w); });
 function rigClock(c) {
   const { k, move, g } = c, t = c.time, wind = move === 'tell' ? k : 0, go = move === 'act', spin = go ? t * 11 : move === 'tell' ? -k * k * 5 : t * 0.9, sad = c.stun || c.dead;
   const shake = c.motion && wind > 0.3 ? Math.sin(t * 60) * wind * 1.6 : 0, lean = go ? 0.2 * c.rideSide : 0;
@@ -373,7 +380,7 @@ function rigClock(c) {
   // the key: turning seen from the side, so its bow opens and closes
   const w = c.motion || wind ? Math.cos(keyA) : 0.9; D(c, key(), 38, 4, -Math.PI / 2, Math.abs(w) < 0.16 ? 0.16 * (w < 0 ? -1 : 1) : w, 1.06);
   D(c, cog(11, 7, '#c9622c'), -18, 41, spin * 1.8); D(c, cog(11, 7, '#c9622c'), 19, 41, spin * 1.8);
-  D(c, bells(), -1, -39, sad ? 0.2 : c.motion && (go || wind > 0.7) ? Math.sin(t * 55) * 0.07 : 0); D(c, hammer(), -1, -42, sad ? 0.8 : c.motion && (go || wind > 0.7) ? Math.sin(t * 55) * 0.6 : 0);
+  const ring = sad ? 0.2 : c.motion && (go || wind > 0.7) ? Math.sin(t * 55) * 0.07 : 0; if (c.w) D(c, topOf(c.w), 0, 0, ring * 0.4); else D(c, bells(), -1, -39, ring); if (!c.w) D(c, hammer(), -1, -42, sad ? 0.8 : c.motion && (go || wind > 0.7) ? Math.sin(t * 55) * 0.6 : 0);
   D(c, casing(c.p));
   const step = c.motion && !sad ? (go ? t * 9 : Math.floor(t * 2) + ease(clamp01((t * 2 % 1) * 5))) * TAU / 12 : 0.7; eye(c, -1, 0, { col: C.cover, iris: '#ff6a2e', tone: C.dial, s: 0.98 }); D(c, tick(), -1, 0, wind ? -wind * 8 : step);
   g.restore();
@@ -409,12 +416,13 @@ const pencil = () => part('au|draft|pencil', [-14, -46, 14, 46], (g) => {   // r
   tPoly(g, [[-6, -26], [0, -42], [6, -26]], '#ffd9b0', LV, 3.4); tPoly(g, [[-2.4, -35.6], [0, -42], [2.4, -35.6]], INK, LV, 1); tBox(g, -6.5, -27, 13, 46, 1.5, F.red, LV); stroke(g, [[-2, -24], [-2, 16]], '#ff8a8f', 2);
   tBox(g, -7.5, 18, 15, 8, 2, '#e9ddc6', LV); stroke(g, [[-6, 22], [6, 22]], P2, 1.2); tBox(g, -7, 26, 14, 15, 5, F.rubber, LV);
 });
+const scribbleTop = (v, w) => part(`au|draft|ring${v}|${w}`, PROP_BOX.draft, (g) => { lay(g, scribble(v)); drawProp(g, w); });
 function rigDraft(c) {
   const { k, move, g } = c, v = c.motion ? Math.floor(c.time * 5) % 2 : 0, q = move === 'tell' ? ease(clamp01(k / 0.35)) : move === 'act' ? 1 : 0, sad = c.stun || c.dead, s = c.side;
   // the pencil turns rubber-end down and circles: the ring it is about to rub out
   const a = c.motion ? c.time * (move === 'act' ? 9 : 5) : 0.8, x = mix(s * 57, Math.cos(a) * 66, q), y = mix(-4 + c.sw(2.2, 4), 22 + Math.sin(a) * 26, q), behind = q > 0.5 && Math.sin(a) < 0, tilt = sad ? 1.35 * s : mix(s * 0.35 + c.sw(1.6, 0.1), Math.cos(a) * -0.35, q);
   if (behind) D(c, pencil(), x, y - 24, tilt, 0.95);
-  g.save(); if (move === 'act' && c.motion) g.translate(Math.sin(c.time * 40) * 1.5, 0); D(c, sheets(c.p, v), 0, 0, c.sw(1.5, 0.03) + (sad ? 0.06 : 0), 1, 1 + c.sw(3, 0.02)); D(c, scribble(v), 0, -1);
+  g.save(); if (move === 'act' && c.motion) g.translate(Math.sin(c.time * 40) * 1.5, 0); D(c, sheets(c.p, v), 0, 0, c.sw(1.5, 0.03) + (sad ? 0.06 : 0), 1, 1 + c.sw(3, 0.02)); D(c, c.w ? scribbleTop(v, c.w) : scribble(v), 0, -1);
   eye(c, 0, -1, { col: '#d9cbbd', iris: F.red, s: 1.02 }); g.restore();
   if (!behind) D(c, pencil(), sad ? s * 50 : x, sad ? 34 : y - 24 * q, tilt, 0.95);
 }
@@ -430,7 +438,7 @@ const looks = new WeakMap(), typeOf = (m) => (m.type === 'line' ? 'shot' : m.typ
 const pose = {};   // one pose object, refilled each call: nothing is allocated per frame
 function poseOf(ctx, e, env, lit) {
   const c = pose, u = e.au || {}, p = env.player, motion = env.motion !== false;
-  c.g = ctx; c.lit = lit; c.motion = motion; c.time = motion ? env.time ?? e.t ?? 0 : 0; c.move = ['tell', 'act', 'rest'].includes(u.move) ? u.move : 'idle';
+  c.g = ctx; c.w = PROPS[e.prop] ? e.prop : 0; c.lit = lit; c.motion = motion; c.time = motion ? env.time ?? e.t ?? 0 : 0; c.move = ['tell', 'act', 'rest'].includes(u.move) ? u.move : 'idle';
   c.k = motion ? clamp01(u.k) : c.move === 'tell' ? Math.max(0.75, clamp01(u.k)) : c.move === 'act' ? 0.4 : clamp01(u.k); c.t = u.t ?? 9; c.p = Math.max(1, Math.min(3, Math.round(e.phase || 1)));
   c.under = !!u.under; c.stun = u.stun > 0 ? u.stun : 0; c.dead = false; c.flash = !!env.white || e.flash > 0;
   if (c.stun) { c.move = 'idle'; c.under = false; }
@@ -613,14 +621,14 @@ export function drawAuthorMarks(ctx, e, env = {}) {
 }
 
 /** Every pose once on a 1 px canvas builds every sprite he needs. */
-export function warmAuthor(kind) {
+export function warmAuthor(kind, prop = 0) {
   const cv = document.createElement('canvas'); cv.width = cv.height = 1; const g = cv.getContext('2d'), env = { time: 0.4, motion: true, player: { x: 30, y: 60 } };
   const types = { 'author-night': ['stamp'], 'author-sunken': ['wake', 'puddle', 'splashed'], 'author-horror': ['snap', 'heard'], 'author-western': ['shot', 'fired'], 'author-green': ['vine', 'cut'], 'author-clock': ['ride', 'quarter'], 'author-draft': ['erase'] }[kind] || [];
-  for (const phase of [1, 2, 3]) for (const time of [0.05, 0.25]) for (const [move, k, stun, flash] of [['idle', 0, 0, 0], ['tell', 0.9, 0, 0], ['act', 0.05, 0, 0], ['act', 0.4, 0, 0], ['rest', 0.5, 0, 0], ['idle', 0, 1, 0], ['idle', 0, 0, 1], ['tell', 0.9, 0, 1], ['act', 0.4, 0, 1]]) {
-    const e = { x: 0, y: 0, phase, flash, au: { kind, move, k, t: 1, stun, under: false, marks: types.map((type) => ({ type, x: 0, y: 0, r: 40, ...(['shot', 'fired', 'vine', 'cut', 'ride'].includes(type) ? { x2: 200, y2: 0, w: 24 } : {}), k: 0.9 })) } };
+  for (const phase of [1, 2, 3]) for (const time of [0.05, 0.25]) for (const [move, k, stun, flash] of [['idle', 0, 0, 0], ['tell', 0.9, 0, 0], ['act', 0.05, 0, 0], ['act', 0.4, 0, 0], ['rest', 0.5, 0, 0], ['rest', 0.5, 0, 1], ['idle', 0, 1, 0], ['idle', 0, 0, 1], ['tell', 0.9, 0, 1], ['act', 0.4, 0, 1]]) {
+    const e = { x: 0, y: 0, phase, flash, prop, au: { kind, move, k, t: 1, stun, under: false, marks: types.map((type) => ({ type, x: 0, y: 0, r: 40, ...(['shot', 'fired', 'vine', 'cut', 'ride'].includes(type) ? { x2: 200, y2: 0, w: 24 } : {}), k: 0.9 })) } };
     env.time = time; drawAuthor(g, e, env); drawAuthorMarks(g, e, env);
   }
-  drawAuthorFallen(g, { kind, x: 0, y: 0, phase: 3, t: 2 }, env); if (kind === 'author-sunken') drawAuthor(g, { x: 0, y: 0, au: { kind, move: 'act', under: true } }, env);
+  drawAuthorFallen(g, { kind, prop, x: 0, y: 0, phase: 3, t: 2 }, env); if (kind === 'author-sunken') drawAuthor(g, { x: 0, y: 0, au: { kind, move: 'act', under: true } }, env);
 }
 export const freeAuthor = (kind) => cacheDrop(new RegExp(`^au\\|${String(kind).replace('author-', '')}\\|`));
 export { LIDS, leafAt, flower, barnacle, badge, cog, sketch, dateStamp };   // for src/art/entrances.js

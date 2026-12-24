@@ -51,7 +51,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/book-western.js` | 37 | Book 4, The Western (wings 24-28): its chapters as data, added through NEW_BOOKS in story.js. Pure (no DOM). |
 | `src/books.js` | 55 | The seven books of story mode: which wings belong to which book, in order. Pure data + helpers (no DOM), unit-tested. |
 | `src/bookshelf.js` | 156 | The story menus on screen: the bookshelf, the open book, the one-time 2.0 notice and the lost-chapter card on the end screen. |
-| `src/boss-authors.js` | 126 | 2.1: the seven kinds of rogue author (story only; endless keeps the plain 'author' in bosses.js). Each kind keeps the fan and the |
+| `src/boss-authors.js` | 128 | 2.1: the seven kinds of rogue author (story only; endless keeps the plain 'author' in bosses.js). Each kind keeps the fan and the |
 | `src/boss-editor.js` | 114 | The Night Editor in the game: the boss of chapter 5 of The Night Shift. Rules in night-editor.js, art in art/night-editor.js, |
 | `src/boss-ghostwriter.js` | 112 | The Unwritten, chapter 5: The Ghostwriter, the last boss. He writes the fight: words you can shoot, a red line, rubbed-out floor and two |
 | `src/boss-grandfather.js` | 70 | The Clockwork Archive, chapter 5: The Grandfather. A standing clock that never moves: pendulum, chime and falling weights (rules: |
@@ -157,7 +157,8 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/water-enemies.js` | 171 | Act II water enemies (v1.16.0 part B): Ink Eel and Paper Boat. Pure rules (no DOM), unit-tested in test/water-enemies.test.js. |
 | `src/waves.js` | 79 | Budget-based wave composer. Pure + seeded => every run with the same seed plays the same waves. |
 | `src/western-enemies.js` | 218 | The Western (book 4): four monsters and the boss's three attacks. Pure rules (no DOM), unit-tested in test/western-enemies.test.js. |
-| `src/art/authors.js` | 627 | The seven rogue authors (art for v2.1.0): one binding per book, each with its own attack. Drawing only, no game rules. |
+| `src/art/author-props.js` | 23 | One prop for each chapter author (src/boss-names.js), so the four of a book, who share a body, can be told apart by outline. |
+| `src/art/authors.js` | 635 | The seven rogue authors (art for v2.1.0): one binding per book, each with its own attack. Drawing only, no game rules. |
 | `src/art/centrepieces.js` | 219 | The middle of the room, one set per book: painted once into the cached background (render.js buildBackground), so it costs nothing per frame. |
 | `src/art/clockwork.js` | 718 | The Clockwork Archive (book 6) art: The Grandfather, Tick, Card Shark, Qwerty Crab, Cuckoo, the turning gears, theme, cover, spine, chapters. |
 | `src/art/conservatory.js` | 844 | The Overgrown Conservatory (book 5) art: The Perennial, Snapdragon, Pollen Puff, Hedge Hog, Mantiscript, the vines, theme, cover, spine, chapters. |
@@ -418,7 +419,7 @@ act:14 · motion:17 · view:19 · insets:24 · surface:34 · shelfNow:45 · book
 
 ## src/boss-authors.js
 
-AUTHOR_OF_BOOK:28 · authorKind:30 · forceAuthor:33 · RECOVER:36 · wet:38 · solid:39 · blocked:40 · context:42 · act:48 · sync:60 · summon:63 · step:72 · art:95 · artEnv:96 · fellAuthor:100 · drawFallen:101 · readyAuthor:102 · leaveAuthor:103 · addAuthor:105
+AUTHOR_OF_BOOK:29 · authorKind:31 · forceAuthor:34 · RECOVER:37 · wet:39 · solid:40 · blocked:41 · context:43 · act:49 · sync:61 · summon:64 · step:73 · art:96 · artEnv:97 · fellAuthor:101 · drawFallen:102 · propHere:103 · readyAuthor:104 · leaveAuthor:105 · addAuthor:107
 
 ## src/boss-editor.js
 
@@ -854,17 +855,21 @@ ENEMY_TYPES:5 · isBossWave:16 · baseBudget:19 · waveBudget:21 · composeWave:
 
 WESTERN_TYPES:14 · WESTERN_DEF:16 · set:23 · tick:25 · progress:26 · unit:27 · WIND:30 · newWind:32 · windAt:33 · TUMBLE:40 · tumbleInit:41 · tumbleStep:43 · tumbleBounce:61 · STRIKE:64 · rattlerInit:65 · rattlerStep:67 · DUST:89 · dustInit:90 · dustStep:92 · addCloud:109 · cloudsStep:111 · hidesEnemy:121 · aimable:124 · VULTURE:127 · vultureInit:128 · vultureStep:130 · vultureDrop:166 · PEN:169 · PEN_ORDER:177 · WARN:178 · newPen:179 · penStep:187
 
+## src/art/author-props.js
+
+LV:6 · shape:7 · cord:9 · at:10 · heart:11 · PROPS:13 · BODY:16 · propFor:18 · PROP_BOX:20 · drawProp:22
+
 ## src/art/authors.js
 
-- **The Night Shift: a library ledger. A card in its pocket, a date stamp on a ribbon** (138–178): openHalf:143 · nightL:149 · nightR:154 · spineOf:160 · nightBook:162 · dateStamp:163 · rigNight:167
-- **The Sunken Stacks: a book the water got into. Swollen fan of pages, barnacles, a dripping bookmark** (179–219): barnacle:183 · swollen:184 · hull:193 · crown:200 · tongue:201 · drip:202 · foam:203 · shade:204 · rigSunken:205
-- **The Horror: black, stitched shut, one eye. A trap that listens** (220–258): teethOf:224 · rimmed:225 · jawTop:226 · jawLow:234 · throat:240 · stitches:241 · rigHorror:244 · halo:257
-- **The Western: tooled leather, a star, a holster. Its cover curls like a hat brim, and it stands in boots** (259–307): legs:263 · leather:270 · belt:282 · badge:287 · butt:288 · gun:289 · hand:293 · muzzle:294 · rigWestern:295
-- **The Overgrown Conservatory: a book gone to seed. Flowers between the pages, roots out of the spine** (308–343): leafAt:312 · greenHalf:313 · foliage:319 · flower:323 · greenBook:327 · HEADS:328 · bouquet:329 · roots:330 · soil:331 · rigGreen:332
-- **The Clockwork Archive: brass covers, two bells, a wind-up key. The eye is the dial, and the hand never stops** (344–381): cogPath:348 · cog:349 · casing:350 · bells:358 · hammer:362 · key:363 · tick:366 · rigClock:367
-- **The Unwritten: a first draft. Pencil lines, no cover, one corner rubbed out** (382–421): sketch:387 · sheets:389 · scribble:407 · pencil:408 · rigDraft:412
-- **Putting him together** (422–462): RIG:425 · kindOf:426 · sides:427 · sideOf:428 · looks:429 · pose:430 · poseOf:431 · swing:442 · figure:443 · drawAuthor:450 · drawAuthorFallen:453
-- **Floor marks (room coordinates, after the lights)** (463–627): near:467 · spare:474 · area:484 · chev:488 · due:489 · fin:490 · pool:491 · jaw:492 · ear:495 · sight:496 · vineTip:497 · knot:498 · burstPages:499 · along:502 · lane:503 · chevrons:504 · disc:505 · ring:507 · oval:510 · poolK:522 · holePath:523 · drawGround:525 · MARK:534 · thinLane:577 · cane:578 · plain:589 · OWN:591 · BOX:592 · cutLane:593 · fromHim:595 · windup:602 · drawAuthorMarks:603 · warmAuthor:616 · freeAuthor:625
+- **The Night Shift: a library ledger. A card in its pocket, a date stamp on a ribbon** (140–181): openHalf:145 · nightL:151 · nightR:156 · spineOf:162 · nightSpine:164 · nightBook:165 · dateStamp:166 · rigNight:170
+- **The Sunken Stacks: a book the water got into. Swollen fan of pages, barnacles, a dripping bookmark** (182–223): barnacle:186 · swollen:187 · sunkenTop:196 · hull:197 · crown:204 · tongue:205 · drip:206 · foam:207 · shade:208 · rigSunken:209
+- **The Horror: black, stitched shut, one eye. A trap that listens** (224–263): teethOf:228 · rimmed:229 · jawTop:230 · jawLow:239 · throat:245 · stitches:246 · rigHorror:249 · halo:262
+- **The Western: tooled leather, a star, a holster. Its cover curls like a hat brim, and it stands in boots** (264–312): legs:268 · leather:275 · belt:287 · badge:292 · butt:293 · gun:294 · hand:298 · muzzle:299 · rigWestern:300
+- **The Overgrown Conservatory: a book gone to seed. Flowers between the pages, roots out of the spine** (313–349): leafAt:317 · greenHalf:318 · foliage:324 · flower:328 · greenBook:332 · HEADS:333 · bouquet:334 · roots:335 · soil:336 · tall:337 · rigGreen:338
+- **The Clockwork Archive: brass covers, two bells, a wind-up key. The eye is the dial, and the hand never stops** (350–388): cogPath:354 · cog:355 · casing:356 · bells:364 · hammer:368 · key:369 · tick:372 · topOf:373 · rigClock:374
+- **The Unwritten: a first draft. Pencil lines, no cover, one corner rubbed out** (389–429): sketch:394 · sheets:396 · scribble:414 · pencil:415 · scribbleTop:419 · rigDraft:420
+- **Putting him together** (430–470): RIG:433 · kindOf:434 · sides:435 · sideOf:436 · looks:437 · pose:438 · poseOf:439 · swing:450 · figure:451 · drawAuthor:458 · drawAuthorFallen:461
+- **Floor marks (room coordinates, after the lights)** (471–635): near:475 · spare:482 · area:492 · chev:496 · due:497 · fin:498 · pool:499 · jaw:500 · ear:503 · sight:504 · vineTip:505 · knot:506 · burstPages:507 · along:510 · lane:511 · chevrons:512 · disc:513 · ring:515 · oval:518 · poolK:530 · holePath:531 · drawGround:533 · MARK:542 · thinLane:585 · cane:586 · plain:597 · OWN:599 · BOX:600 · cutLane:601 · fromHim:603 · windup:610 · drawAuthorMarks:611 · warmAuthor:624 · freeAuthor:633
 
 ## src/art/centrepieces.js
 

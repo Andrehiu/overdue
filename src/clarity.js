@@ -25,9 +25,9 @@ export function overBoss(x, y, b) {
 }
 
 export const UNDER_TITLE = 0.35;
-const TALL = { grandfather: 140, ghostwriter: 100 };   // px he reaches above his middle; the others: their radius
+const TALL = { grandfather: 140, ghostwriter: 100 };   // px he reaches above his middle; 130 with a prop on (src/art/author-props.js); the others: their radius
 /** Is the boss under the box {x, y, w, h} (world px)? */
 export function bossUnder(b, box) {
   if (away(b)) return false;
-  return b.x + b.r > box.x && b.x - b.r < box.x + box.w && b.y + b.r > box.y && b.y - (TALL[b.bossKind] || b.r) < box.y + box.h;
+  return b.x + b.r > box.x && b.x - b.r < box.x + box.w && b.y + b.r > box.y && b.y - (b.prop ? 130 : TALL[b.bossKind] || b.r) < box.y + box.h;
 }
