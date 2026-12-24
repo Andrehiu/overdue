@@ -41,7 +41,7 @@ export const faults = (name, f) => [
   f.pic !== null && f.pic < 44 && `picture ${f.pic} px high`, f.tap && f.tap.h < 32.5 && `"${f.tap.t}" is ${f.tap.h.toFixed(0)} px to tap`,
 ].filter(Boolean);
 /** Every screen at every size. `each(size, name, page, facts?)` sees the page before it is measured. */
-export async function auditAll({ sizes = Object.keys(SIZES), names = SCREENS, before = async () => {}, jobs = 4 } = {}) {
+export async function auditAll({ sizes = ['big', 'small', 'mid', 'ipad', 'turned'], names = SCREENS, before = async () => {}, jobs = 4 } = {}) {
   const S = await open(), list = sizes.flatMap((z) => names.map((n) => [z, n])), out = [];
   try {
     await Promise.all(Array.from({ length: jobs }, async () => {
@@ -75,4 +75,35 @@ export const cardSweep = (p) => p.evaluate(async () => {
     }
   }
   return { n, bad };
+});
+
+/** The open book: every chapter name of every book, with every tag, at the screen's own size. The name must end before its tag, at 11 px or more.
+ *  `wide`: letters get relatively wider as they get smaller, as in the iPhone's rounded font (Chromium has no such font). */
+export const rowSweep = (p, wide = false) => p.evaluate(async (wide) => {
+  const A = await import('/src/art/shelf.js'), { bookModel } = await import('/src/book-menu.js'), { normalizeProgress } = await import('/src/meta.js'), { BOOKS } = await import('/src/books.js');
+  const host = document.querySelector('#stage'), W = host.clientWidth, H = host.clientHeight, c = document.createElement('canvas'), g = c.getContext('2d'), bad = []; let n = 0, gap = 1e9, small = 99, said = [];
+  c.width = W; c.height = H;
+  const px = () => parseFloat(g.font.match(/([\d.]+)px/)[1]), real = g.measureText.bind(g), width = (s) => real(s).width * (wide ? 1 + Math.max(0, 24 - px()) * 0.01 : 1);
+  g.measureText = (s) => ({ width: width(s) });
+  g.fillText = (s, x) => { const w = width(s), a = g.textAlign; said.push({ s, px: px(), l: a === 'right' ? x - w : a === 'center' ? x - w / 2 : x, r: a === 'right' ? x : a === 'center' ? x + w / 2 : x + w }); };
+  const notch = { t: 0, r: 47, b: 21, l: 47 }, none = { t: 0, r: 0, b: 0, l: 0 };   // phones under 800 px wide have no notch
+  for (const safe of W >= 800 ? [none, notch] : [none, none]) for (const b of BOOKS) {
+    const m = bookModel(normalizeProgress({}), b.id, 'c0'), L = A.layoutBook(W, H, safe, m.lost.length);
+    m.chapters.forEach((ch, i) => { for (const tag of [{ state: 'new' }, { state: 'new', best: 'Room 8/9' }, { state: 'locked' }, { state: 'cleared' }]) for (const on of [false, true]) {
+      const r = L.rows[i], z = Math.min(1.45, Math.max(1, r.h / 54)); said = []; A.chapterRow(g, r, i, { id: ch.id, name: ch.name, ...tag }, on, b.spine); n++;
+      const at = said.findIndex((t) => t.s.startsWith(`${i + 1}. `)), one = said[at].s === `${i + 1}. ${ch.name}`, parts = said.slice(at, at + (one ? 1 : 2)), word = said.slice(at + parts.length).find((t) => /^(New|Locked|Room )/.test(t.s));
+      const name = { s: parts.map((t) => t.s).join(' '), r: Math.max(...parts.map((t) => t.r)), px: parts[0].px, tall: parts.length * parts[0].px * 1.04 };
+      const edge = tag.state === 'cleared' ? r.x + r.w - 32 * z : word.s === 'New' ? r.x + r.w - 55.2 * z : word.l, d = edge - name.r;
+      gap = Math.min(gap, d); small = Math.min(small, name.px);
+      if (d < 4 || name.px < 11 || name.tall > r.h - 4 || name.s !== `${i + 1}. ${ch.name}`) bad.push(`${name.s} / ${word?.s || 'tick'}: ${d.toFixed(1)} px, ${name.px.toFixed(1)} px type`);
+    } });
+  }
+  return { n, bad, gap: +gap.toFixed(1), small: +small.toFixed(1) };
+}, wide);
+
+/** Where the TESTER line lies on the shelf or the open book: what it touches, and whether all of it is on the screen. */
+export const testerLine = (p) => p.evaluate(() => {
+  const e = document.querySelector('#shelfTester'), r = document.createRange(); r.selectNodeContents(e); const t = r.getBoundingClientRect();
+  const on = [...document.querySelectorAll('#story .art-hit, #shelfExtra button')].filter((b) => b.checkVisibility() && ((q) => t.left < q.right && t.right > q.left && t.top < q.bottom && t.bottom > q.top)(b.getBoundingClientRect())).map((b) => b.dataset.id || b.textContent);
+  return { shown: !e.hidden && t.width > 50, on, inside: t.left >= 0 && t.top >= 0 && t.right <= innerWidth && t.bottom <= innerHeight, px: parseFloat(getComputedStyle(e).fontSize) };
 });

@@ -21,6 +21,15 @@ test('shelf: a new save, a finished first book, and locked books', () => {
   assert.equal(M.shelfModel(P({}), { tester: true }).books[1].state, 'open');
 });
 
+test('shelf: a brand-new player gets the same shelf, with Start instead of Continue', () => {
+  const m = M.shelfModel(P({}), { played: false });
+  assert.deepEqual(m.books, M.shelfModel(P({})).books);
+  assert.deepEqual(m.cont, { chapter: 1, name: 'Front Desk', start: true });
+  assert.equal(M.contInfo(P({})).wing, 1);   // what that button starts
+  assert.equal(M.shelfModel(P({}), { played: true }).cont.start, undefined);
+  assert.ok(M.shelfModel(P({}), { played: false, tester: true }).books.every((b) => b.state === 'open'));
+});
+
 test('open book: rows, best result, lost chapters and the starting selection', () => {
   const p = P({ unlocked: 1, cleared: [1], best: { 1: 7, 2: 4 }, books: { opened: 1 } });
   assert.equal(M.selFor(p, 'nightshift'), 'c1');

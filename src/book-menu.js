@@ -28,13 +28,14 @@ export function spineState(progress, book, tester = false) {
   if (isBookFinished(progress, book.id)) return 'done';
   return tester || isBookOpen(progress, book.id) ? 'open' : 'locked';
 }
-export function shelfModel(progress, { tester = false, msg = '', sel = null } = {}) {
+/** `played` false = no finished run yet: the same shelf, and its button says Start instead of Continue. */
+export function shelfModel(progress, { tester = false, played = true, msg = '', sel = null } = {}) {
   const c = contInfo(progress);
   // All 35 chapters done: the shelf says so. With no lost chapter left to continue either, its button goes back to the first book.
   const all = BOOKS.every((b) => isBookFinished(progress, b.id));
   return {
     fines: progress.fines, msg: msg || (all ? 'All seven books finished' : ''), sel,
-    cont: { chapter: c.chapter, name: c.name, ...(c.again ? { again: c.again } : {}) },
+    cont: { chapter: c.chapter, name: c.name, ...(played ? {} : { start: true }), ...(c.again ? { again: c.again } : {}) },
     books: BOOKS.map((b) => ({ id: b.id, state: spineState(progress, b, tester), done: b.main.filter((w) => cleared(progress).includes(w)).length, total: b.main.length })),
   };
 }

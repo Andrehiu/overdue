@@ -26,7 +26,7 @@ import { captureDressing, captureHud, hudSafeArea } from './dressing.mjs';
 import { captureLooks, goldTip, PICTURES } from './looks.mjs';
 import { bossClear, lateArrivals } from './boss-clear.mjs';
 import { captureMoments } from './moments.mjs';
-import { auditAll, cardSweep } from './menu-style.mjs';
+import { auditAll, cardSweep, rowSweep, testerLine } from './menu-style.mjs';
 import { open as openStage } from '../art/menus-stage.mjs';
 import { duelTip } from './duel-tip.mjs';
 import { BOSS_CASES, FRAME_MS, measureBossCase } from './bossload.mjs';
@@ -1057,7 +1057,7 @@ async function releaseSaveFlow() {
       record(area, 'first visit: no notice, one Story button with its caption', !first.notice && !first.cont && first.cap === 'books of five chapters', JSON.stringify(first));
       await page.tap('#btnStory'); await page.waitForSelector('#story .art-hit');
       const ids = await page.$$eval('#story .art-hit', (l) => l.map((b) => b.dataset.id));
-      record(area, 'first visit: Story opens the first book with a chapter to start', ids.includes('start') && ids.includes('c0') && !ids.includes('b0'), ids.join(' '));
+      record(area, 'first visit: Story opens the shelf, like for everybody', ids.includes('go') && ids.includes('b0') && ids.includes('b6') && !ids.includes('start'), ids.join(' '));
       if (name === '844x390') await shot(page, 'release-first-visit-story');
       await page.close(); page = await visit();
       record(area, 'second visit of a new player: still no notice', !(await page.evaluate(UP)));
@@ -2216,6 +2216,11 @@ async function menuStyleFlow() {
   for (const x of r.list) record(`menustyle/${x.size}`, `${x.name}: one typeface, text 11 px or more, contrast 4.5:1, nothing cut or scrolled`, !x.bad.length, x.bad.join(' | '));
   const S = await openStage();   // the cards are dealt at random in play, so try them all
   for (const size of ['big', 'small', 'mid', 'ipad', 'turned']) { const { p, ctx } = await S.page(size, 'perks'), w = await cardSweep(p); record(`menustyle/${size}`, 'every card at every level fits without scrolling, with and without a tip', w.n > 600 && !w.bad.length, `${w.n} hands · ${w.bad.slice(0, 6).join(' | ') || 'none scroll'}`); await ctx.close(); }
+  for (const size of ['small', 'big', 'max', 'bar', 'ipad', 'turned']) for (const wide of [false, true]) {
+    const { p, ctx } = await S.page(size, 'titlenew'), w = await rowSweep(p, wide);
+    record(`menustyle/${size}`, `open book: every chapter name ends before its tag, 11 px or more${wide ? ' (letters that widen as they shrink, like the iPhone font)' : ''}`, w.n === 560 && !w.bad.length, `${w.n} rows, closest ${w.gap} px, smallest type ${w.small} px ${w.bad.slice(0, 3).join(' | ')}`);
+    await ctx.close();
+  }
   await S.close(); r.errors.push(...S.errors);
   record('menustyle', 'no page errors', !r.errors.length, r.errors.join(' | '));
   return record.list;
@@ -2575,10 +2580,28 @@ async function newPlayerFlow(name, opts) {
   };
   try {
     await page.goto(URL0); await page.waitForTimeout(600);
+    // ---- tester mode on a fresh save: all seven books open from the shelf, and the TESTER line lies on no button
+    const labels = async () => Object.fromEntries((await page.evaluate(HITS)).map((h) => [h.id, h.label]));
+    const openShelf = async () => { await tap('#title [data-act=story]'); await page.waitForSelector(HIT('b0')); };
+    await page.evaluate(() => localStorage.setItem('overdue.tester.v1', '{"on":true}')); await page.reload(); await page.waitForSelector('body.ready');
+    await openShelf(); await shot(page, `${name}-shelf-tester`);
+    const ts = await labels(), t1 = await testerLine(page);
+    await tap(HIT('b1')); await page.waitForSelector('#shelfExtra:not([hidden])');
+    const tb = await labels(), t2 = await testerLine(page);
+    await page.evaluate(() => { __overdue.setProgress({ ...__overdue.progress, unlocked: 2, cleared: [1] }); });
+    await page.waitForSelector('#shelfExtra .bag-btn:not([hidden])'); await page.waitForFunction(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => ok(true)))));
+    const t3 = await testerLine(page); await shot(page, `${name}-book-tester`);
+    record(area, 'tester, empty save: the shelf opens all seven books, and The Sunken Stacks shows its chapters', [0, 1, 2, 3, 4, 5, 6].every((i) => /, open/.test(ts[`b${i}`])) && /Flooded|new/.test(tb.c0) && tb.back === 'Shelf', JSON.stringify([ts.b1, tb.c0]));
+    record(area, 'the TESTER line lies on no button and runs off no edge (shelf, book, book with the Book Bag button)', [t1, t2, t3].every((t) => t.shown && !t.on.length && t.inside && t.px >= 11), JSON.stringify([t1, t2, t3]));
+    await page.evaluate(() => localStorage.clear()); await page.reload(); await page.waitForSelector('body.ready');
     await installTiming(page);
-    // ---- fresh save: Story -> wing 1 -> the guided room appears
-    await tap('#title [data-act=story]'); await page.waitForTimeout(300);
-    await page.waitForSelector(HIT('start')); await tap(HIT('start')); await page.waitForTimeout(400);
+    // ---- fresh save: Story -> the shelf -> Start -> wing 1, the guided room
+    await openShelf(); await shot(page, `${name}-shelf-new`);
+    const ns = await labels(), notice = await page.evaluate(() => document.getElementById('notice2').hidden);
+    await tap(HIT('b0')); await page.waitForSelector('#shelfExtra:not([hidden])'); await shot(page, `${name}-book-new`);
+    const nb = await labels(); await tap(HIT('back')); await page.waitForSelector(HIT('go'));
+    record(area, 'a new player sees the shelf first: The Night Shift open, six locked, "Start: chapter 1, Front Desk"; the book goes back to the shelf', /Night Shift, open, 0 of 5/.test(ns.b0) && [1, 2, 3, 4, 5, 6].every((i) => /locked/.test(ns[`b${i}`])) && ns.go === 'Start: chapter 1, Front Desk' && ns.back === 'Title' && nb.back === 'Shelf' && notice, JSON.stringify([ns, nb.back]));
+    await tap(HIT('go')); await page.waitForTimeout(400);
     // the guided room is stepped from here: the live loop stands still, so a slow machine's real frames cannot shoot a beat's crowd away between two checks
     await page.evaluate(() => { __overdue.god(); __overdue.freeze(true); });
     record(area, 'guided room starts on a fresh save', await page.evaluate(() => !!__overdue.guide && __overdue.game.state === 'playing' && __overdue.game.wave === 1));
@@ -2616,15 +2639,13 @@ async function newPlayerFlow(name, opts) {
     await page.evaluate(() => { document.querySelector('[data-act=quit]') && 0; });
     await page.reload(); await page.waitForTimeout(600);
     await tap('#title [data-act=story]'); await page.waitForTimeout(300);
-    if (!(await page.$(HIT('start')))) await tap(HIT('b0'));   // fines are banked when the page closes, so this save has played: it gets the shelf first
-    await page.waitForSelector(HIT('start')); await tap(HIT('start')); await page.waitForTimeout(400);
+    await page.waitForSelector(HIT('go')); await tap(HIT('go')); await page.waitForTimeout(400);
     record(area, 'the guided room never appears again', await page.evaluate(() => !__overdue.guide && __overdue.game.wave === 1 && __overdue.game.state === 'playing'));
     // ---- Skip: a brand-new save, tap Skip -> straight into the regular room 1
     await page.evaluate(() => { __overdue.game.state = 'title'; localStorage.clear(); }); await page.reload();   // not mid-run: closing would bank into the cleared save
     await page.waitForTimeout(600);
     await tap('#title [data-act=story]'); await page.waitForTimeout(300);
-    if (!(await page.$(HIT('start')))) await tap(HIT('b0'));   // fines are banked when the page closes, so this save has played: it gets the shelf first
-    await page.waitForSelector(HIT('start')); await tap(HIT('start')); await page.waitForTimeout(500);
+    await page.waitForSelector(HIT('go')); await tap(HIT('go')); await page.waitForTimeout(500);
     await page.evaluate(() => __overdue.god());
     await tap('#btnGuideSkip'); await page.waitForTimeout(500);
     const sk = await page.evaluate(() => ({ guide: !!__overdue.guide, wave: __overdue.game.wave, state: __overdue.game.state, seen: __overdue.tipsSeen().includes('guided-room'), skipShown: getComputedStyle(document.querySelector('#btnGuideSkip')).display }));

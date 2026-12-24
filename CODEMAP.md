@@ -43,13 +43,13 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/book-clockwork.js` | 35 | Book 6, The Clockwork Archive (wings 34-38): its chapters as data, added through NEW_BOOKS in story.js. Pure (no DOM). |
 | `src/book-conservatory.js` | 39 | Book 5, The Overgrown Conservatory (wings 29-33): its chapters as data, added through NEW_BOOKS in story.js. Pure (no DOM). |
 | `src/book-horror.js` | 32 | Book 3, The Horror (wings 19-23): its chapters as data, added through NEW_BOOKS in story.js. Pure (no DOM). |
-| `src/book-menu.js` | 90 | What the story menus show, worked out from a save: the shelf, the open book, "next chapter" and the book / chapter / room labels. |
+| `src/book-menu.js` | 91 | What the story menus show, worked out from a save: the shelf, the open book, "next chapter" and the book / chapter / room labels. |
 | `src/book-progress.js` | 88 | What a save has open under the books (pure, no DOM, unit-tested). It adds ONE optional field, `books`, inside |
 | `src/book-shapes.js` | 124 | Room shapes that belong to one book (books 3 to 7, two each). Pure data and list-building: bookArena() in src/arena.js checks every wall against |
 | `src/book-unwritten.js` | 37 | Book 7, The Unwritten (wings 39-43): its chapters as data, added through NEW_BOOKS in story.js. Pure (no DOM). |
 | `src/book-western.js` | 37 | Book 4, The Western (wings 24-28): its chapters as data, added through NEW_BOOKS in story.js. Pure (no DOM). |
 | `src/books.js` | 55 | The seven books of story mode: which wings belong to which book, in order. Pure data + helpers (no DOM), unit-tested. |
-| `src/bookshelf.js` | 156 | The story menus on screen: the bookshelf, the open book, the one-time 2.0 notice and the lost-chapter card on the end screen. |
+| `src/bookshelf.js` | 162 | The story menus on screen: the bookshelf, the open book, the one-time 2.0 notice and the lost-chapter card on the end screen. |
 | `src/boss-authors.js` | 126 | 2.1: the seven kinds of rogue author (story only; endless keeps the plain 'author' in bosses.js). Each kind keeps the fan and the |
 | `src/boss-editor.js` | 114 | The Night Editor in the game: the boss of chapter 5 of The Night Shift. Rules in night-editor.js, art in art/night-editor.js, |
 | `src/boss-ghostwriter.js` | 112 | The Unwritten, chapter 5: The Ghostwriter, the last boss. He writes the fight: words you can shoot, a red line, rubbed-out floor and two |
@@ -176,7 +176,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/art/monster-dress.js` | 256 | The common monsters in their book's clothes (books 2 to 7). The monsters themselves are in src/enemy-art.js; this file only adds pieces to them. |
 | `src/art/night-editor.js` | 338 | The Night Editor (art for v2.0.0): the boss of The Night Shift, a huge owl editor who sleeps at the desk. Drawing only, no game rules. |
 | `src/art/rim.js` | 33 | The light rim round the librarian's body (src/clarity.js says how strong). One ready-made sprite per librarian, so one drawImage a frame: |
-| `src/art/shelf.js` | 639 | The bookshelf (art for v2.0.0): the story menu, the open book, torn pages and the "Overdue 2.0" notice. Drawing and layout only, no game rules. |
+| `src/art/shelf.js` | 652 | The bookshelf (art for v2.0.0): the story menu, the open book, torn pages and the "Overdue 2.0" notice. Drawing and layout only, no game rules. |
 | `src/art/sunken.js` | 769 | The Sunken Stacks (book 2) art: Old Inkmaw, the tide and its gauge, and the coin, eel and boat in the toon look. |
 | `src/art/unwritten.js` | 858 | The Unwritten (book 7, the last) art: The Ghostwriter, Typos, Red Pen, Blot, First Draft, the floor that draws itself, theme, cover, spine, chapters. |
 | `src/art/western.js` | 897 | The Western (book 4) art: The Fastest Pen, the Gunslinger, Tumblepage, Rattlespine, Dust Jacket, Paper Vulture, the bell, the duel, theme, cover, spine, chapters. |
@@ -212,7 +212,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/banner.test.js` | 18 |  |
 | `test/book-art.test.js` | 19 | All seven books have a cover and chapter pictures (src/book-art.js), drawn on a stub canvas. |
 | `test/book-bag.test.js` | 192 | Book Bag (v1.18.0): kit rules, save migration, weights, doors. Pure rules, no DOM. |
-| `test/book-menu.test.js` | 100 | What the story menus show (src/book-menu.js): shelf states, the open book, hints, "next chapter" and labels. Pure, no DOM. |
+| `test/book-menu.test.js` | 109 | What the story menus show (src/book-menu.js): shelf states, the open book, hints, "next chapter" and labels. Pure, no DOM. |
 | `test/book-progress.test.js` | 133 | What old and new saves have open under the books (src/book-progress.js). Saves in test/fixtures/saves are made up. |
 | `test/book-shapes.test.js` | 142 | The rooms of books 3 to 7: every new shape on every screen size, dense and sparse, and again under its own book's rule. |
 | `test/books.test.js` | 42 | The seven books' lists and helpers (src/books.js). Pure data, no DOM. |
@@ -285,7 +285,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/record-fixed.test.js` | 28 | The story refactor must change nothing: recompute every recorded number and compare with test/fixtures/fixed.json. |
 | `test/rooms.test.js` | 69 | Rooms +20% (v1.14.0): story grids are bigger, endless keeps the legacy grid, every shape stays valid at the new sizes. |
 | `test/runlog.test.js` | 70 | Run log (v1.14.0): record build, ring buffer, Share stats code. Pure rules, no DOM. |
-| `test/shelf.test.js` | 101 | The bookshelf art (src/art/shelf.js): every draw function runs for every state on a stub canvas; layouts fit and tap targets are big enough. |
+| `test/shelf.test.js` | 111 | The bookshelf art (src/art/shelf.js): every draw function runs for every state on a stub canvas; layouts fit and tap targets are big enough. |
 | `test/stale-player.test.js` | 43 | startRun() replaces the player object (state.js setPlayer), so a module-level object that captured it goes stale |
 | `test/status.test.js` | 200 | Status effects (v1.15.0 part A): freeze rule, boss immunity, chain rule, proc scaling, ink/chill/zap maths. Pure, no DOM. |
 | `test/stopped.test.js` | 17 |  |
@@ -308,7 +308,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/water-spawn.test.js` | 1 |  |
 | `test/western-enemies.test.js` | 106 |  |
 | `test/words.test.js` | 64 | One word per thing in every text a player can read (2.0.0). Book, chapter, room, shift; wave is endless only; enemies, fines, |
-| `scripts/qa/run.mjs` | 3157 | OVERDUE! QA suite: `npm run qa` (full) or `npm run qa -- --ci` (relaxed perf thresholds for slow CI runners). |
+| `scripts/qa/run.mjs` | 3178 | OVERDUE! QA suite: `npm run qa` (full) or `npm run qa -- --ci` (relaxed perf thresholds for slow CI runners). |
 | `scripts/build.mjs` | 51 | Bundles the game into ONE self-contained HTML file (dist/overdue.html) plus dist/version.json. |
 | `scripts/serve.mjs` | 20 | Zero-dependency static server for local play: `npm run dev` then open http://localhost:5173 |
 | `scripts/codemap.mjs` | 117 | Generates CODEMAP.md: a token-cheap index of the code, so a session (person or AI) can jump straight |
@@ -363,7 +363,7 @@ wing:13 · HORROR:15
 
 ## src/book-menu.js
 
-cleared:9 · playable:11 · chapterLabel:14 · placeName:16 · contInfo:20 · spineState:26 · shelfModel:31 · lockedWhy:42 · selFor:49 · wingOfSel:55 · bookModel:57 · nextUp:75 · lostNews:84
+cleared:9 · playable:11 · chapterLabel:14 · placeName:16 · contInfo:20 · spineState:26 · shelfModel:32 · lockedWhy:43 · selFor:50 · wingOfSel:56 · bookModel:58 · nextUp:76 · lostNews:85
 
 ## src/book-progress.js
 
@@ -387,7 +387,7 @@ setBuiltWings:6 · BOOKS:8 · NEW_TIERS:18 · COUNT_WORDS:26 · countWord:28 · 
 
 ## src/bookshelf.js
 
-act:14 · motion:17 · view:19 · insets:24 · surface:34 · shelfNow:45 · bookNow:46 · draw:48 · loop:75 · focusMain:76 · redraw:77 · openBook:79 · tap:82 · prepareStory:101 · syncShelf:108 · drawNoticeNow:115 · noticeLoop:122 · markNotice:124 · hideNotice:125 · maybeNotice:127 · showLostCard:136 · initBookshelf:155
+act:14 · motion:17 · view:19 · insets:24 · surface:34 · shelfNow:45 · bookNow:46 · placeTester:49 · draw:54 · loop:82 · focusMain:83 · redraw:84 · openBook:86 · tap:89 · prepareStory:108 · syncShelf:114 · drawNoticeNow:121 · noticeLoop:128 · markNotice:130 · hideNotice:131 · maybeNotice:133 · showLostCard:142 · initBookshelf:161
 
 ## src/boss-authors.js
 
@@ -935,7 +935,7 @@ body:10 · grown:15 · rimSprite:19 · drawRim:25
 
 ## src/art/shelf.js
 
-- **Teal, cream and gold only: a big pale page standing in a teal halo. Coins are small gold discs and enemy pages small red squares, so size, shape and colour all differ.** (541–639): pageArt:544 · pagePic:550 · pageOnly:551 · drawTornPage:552 · lostPanel:558 · drawLostFound:571 · drawLostCard:578 · layoutNotice:581 · noticeHits:588 · noticeIcon:589 · drawNoticeIcon:595 · noticeScene:596 · drawNotice:611 · mountHits:625 · warmShelf:638
+- **Teal, cream and gold only: a big pale page standing in a teal halo. Coins are small gold discs and enemy pages small red squares, so size, shape and colour all differ.** (554–652): pageArt:557 · pagePic:563 · pageOnly:564 · drawTornPage:565 · lostPanel:571 · drawLostFound:584 · drawLostCard:591 · layoutNotice:594 · noticeHits:601 · noticeIcon:602 · drawNoticeIcon:608 · noticeScene:609 · drawNotice:624 · mountHits:638 · warmShelf:651
 
 ## src/art/sunken.js
 
@@ -1275,14 +1275,15 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 ## test/book-menu.test.js
 
 - 12: shelf: a new save, a finished first book, and locked books
-- 24: open book: rows, best result, lost chapters and the starting selection
-- 36: every lost chapter has a hint
-- 41: next chapter: along the book, into the next book, and nothing after the last chapter
-- 53: labels, Continue and the lost-chapter news
-- 60: the open book names the selected chapter\
-- 67: shelf: all seven books finished says so; lost chapters only, or half way, still continue
-- 85: title and shelf: with every chapter done, Continue becomes "play again" the first book, never a chapter
-- 94: reset progress: everything goes except that the 2.0 notice was seen
+- 24: shelf: a brand-new player gets the same shelf, with Start instead of Continue
+- 33: open book: rows, best result, lost chapters and the starting selection
+- 45: every lost chapter has a hint
+- 50: next chapter: along the book, into the next book, and nothing after the last chapter
+- 62: labels, Continue and the lost-chapter news
+- 69: the open book names the selected chapter\
+- 76: shelf: all seven books finished says so; lost chapters only, or half way, still continue
+- 94: title and shelf: with every chapter done, Continue becomes "play again" the first book, never a chapter
+- 103: reset progress: everything goes except that the 2.0 notice was seen
 
 ## test/book-progress.test.js
 
@@ -1953,13 +1954,14 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 
 - 17: shelf: every spine state on every screen
 - 23: open book: every row state, lost pages found or missing, every selection, the opening
-- 30: a book works before its art is registered, and after registerArt
-- 37: spines, covers, pictures, emblems, icons, torn page, both "found" moments and the notice all draw
-- 49: tap targets: at least 44 px, on screen, clear of the notch, not overlapping
-- 63: chapter ids and names match src/story.js, every one has a picture, and every wing is in one book
-- 69: full-screen layers do not pile up, and freeShelf drops them
-- 75: the torn page keeps out of enemy hues
-- 77: a cleared chapter keeps 6 px between its name and the tick or New badge, all 35 names
+- 30: sizes: the type is measured again after each cut, for a font that widens as it shrinks
+- 37: a book works before its art is registered, and after registerArt
+- 44: spines, covers, pictures, emblems, icons, torn page, both "found" moments and the notice all draw
+- 56: tap targets: at least 44 px, on screen, clear of the notch, not overlapping
+- 70: chapter ids and names match src/story.js, every one has a picture, and every wing is in one book
+- 76: full-screen layers do not pile up, and freeShelf drops them
+- 82: the torn page keeps out of enemy hues
+- 84: a cleared chapter keeps 6 px between its name and the tick or New badge, all 35 names
 
 ## test/stale-player.test.js
 
@@ -2151,7 +2153,7 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 
 ## scripts/qa/run.mjs
 
-results:44 · record:45 · want:49 · recorder:51 · pool:53 · sh:56 · TYPES:72 · TARGETS:82 · FULL_TARGETS:95 · FILL_JS:98 · TITLE_FIT_JS:99 · HIT:119 · HITS:120 · shot:121 · PINNED_CHECK:129 · FIT_CHECK:164 · RETURNING_SAVE:190 · TITLE_MENUS_JS:196 · screensFlow:200 · menusFlow:764 · noticeFlow:980 · V131_SAVES:1020 · releaseSaveFlow:1021 · gamepadFlow:1072 · PORTRAIT_DEVICES:1142 · portraitRotatedFlow:1146 · ROTATIONS:1241 · rotationFlow:1246 · shapesFlow:1276 · finesFlow:1306 · act2Flow:1356 · harbourFlow:1568 · hooksFlow:1606 · eventsFlow:1642 · editionsFlow:1726 · statusFlow:1937 · readabilityFlow:1970 · castFlow:1982 · atmosphereFlow:2011 · wingsFlow:2023 · dressingFlow:2120 · looksFlow:2134 · bossClearFlow:2143 · menuStyleFlow:2213 · momentsFlow:2223 · noiseFlow:2239 · perfMeterFlow:2299 · endScreenEdgeFlow:2341 · deeperPerksFlow:2378 · lookFeelFlow:2481 · newPlayerFlow:2558 · newPerksFlow:2659 · steadyContext:2716 · basicsFlow:2734 · perfSample:2989 · perfDetail:2997 · perfChecks:3003 · md:3144
+results:44 · record:45 · want:49 · recorder:51 · pool:53 · sh:56 · TYPES:72 · TARGETS:82 · FULL_TARGETS:95 · FILL_JS:98 · TITLE_FIT_JS:99 · HIT:119 · HITS:120 · shot:121 · PINNED_CHECK:129 · FIT_CHECK:164 · RETURNING_SAVE:190 · TITLE_MENUS_JS:196 · screensFlow:200 · menusFlow:764 · noticeFlow:980 · V131_SAVES:1020 · releaseSaveFlow:1021 · gamepadFlow:1072 · PORTRAIT_DEVICES:1142 · portraitRotatedFlow:1146 · ROTATIONS:1241 · rotationFlow:1246 · shapesFlow:1276 · finesFlow:1306 · act2Flow:1356 · harbourFlow:1568 · hooksFlow:1606 · eventsFlow:1642 · editionsFlow:1726 · statusFlow:1937 · readabilityFlow:1970 · castFlow:1982 · atmosphereFlow:2011 · wingsFlow:2023 · dressingFlow:2120 · looksFlow:2134 · bossClearFlow:2143 · menuStyleFlow:2213 · momentsFlow:2228 · noiseFlow:2244 · perfMeterFlow:2304 · endScreenEdgeFlow:2346 · deeperPerksFlow:2383 · lookFeelFlow:2486 · newPlayerFlow:2563 · newPerksFlow:2680 · steadyContext:2737 · basicsFlow:2755 · perfSample:3010 · perfDetail:3018 · perfChecks:3024 · md:3165
 
 ## scripts/build.mjs
 
