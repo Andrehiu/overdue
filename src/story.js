@@ -12,6 +12,8 @@ import { editionPlan } from './editions.js';
 import { CHAPTERS, CURVE, CURVE_ACT2 } from './chapters.js';
 import { bookOf, chapterOf, tierOf, setBuiltWings, EXISTING_WINGS } from './books.js';
 import { registerTheme } from './themes.js';
+import { baseStats, CRIT_DMG_STEP } from './upgrades.js';
+import { TRILOGY_SHARE } from './falloff.js';
 import { HORROR } from './book-horror.js';
 import { WESTERN } from './book-western.js';
 import { CONSERVATORY } from './book-conservatory.js';
@@ -299,8 +301,8 @@ export const firstClearBonus = (wing) => 30 + 10 * wing;
 // Perk families are unequal, so story monsters take more from a weak family's OWN damage.
 // STORY ONLY (endless scores stay comparable). One row per boss: extra damage per perk level held. bounce: books that bounced or
 // homed, and shelf bursts; status: ink, zap, pop; pet: orbiting books and the cat; multi: every book. SHHH!, duels and the rest never
-// get it. FAMILY_CAP is the most one source can be multiplied; two Multi-shot levels take the others' extra away entirely.
-// Measured with scripts/build-families.mjs.
+// get it. FAMILY_CAP is the most one source can be multiplied. No perk level may ever lower a build's damage, so the extra only fades
+// where more books (Trilogy) or crits (Footnotes) replace it, and only as fast as they do (bookGain). Measured with scripts/build-families.mjs.
 export const FAMILY_PERKS = {
   multi: ['trilogy', 'plottwist', 'footnotes'], bounce: ['bookmark', 'dewey', 'spinebreaker'],
   status: ['leakypen', 'static', 'popup'], pet: ['audiobook', 'librarycat', 'lastchapter'],
@@ -318,16 +320,25 @@ export const BOSS_FAMILY = {
   ghostwriter:   { bounce: 0.65, status: 0.4, pet: 0.1 },
 };
 // The same for the ordinary monsters of a story room, where the weak families mostly die (extra damage per perk level held).
+const BASE = baseStats();
 export const ROOM_FAMILY = { bounce: 1.8, status: 0.4, pet: 0.45 };
 const SOURCE_FAMILY = { burst: 'bounce', ink: 'status', zap: 'status', pop: 'status', orbit: 'pet', cat: 'pet' };
 /** `trick`: a thrown book that bounced, or one that homes. */
 export function bossFamilyMult(boss, owned, src, trick = false) {
   return familyMult(BOSS_FAMILY[String(boss).split('-')[0]] || {}, owned, src, trick);
 }
+/** How much more a book build surely deals thanks to Trilogy and Footnotes: half of the extra books land, and the average crit. */
+export function bookGain(owned, src) {
+  if (src !== 'throw' && src !== 'crit' && src !== 'burst') return 1;   // ink, zaps, pops, orbit and the cat gain nothing sure
+  const books = 1 + (owned.trilogy || 0) * TRILOGY_SHARE / 2;
+  if (src === 'burst') return books;
+  const n = owned.footnotes || 0, avg = (chance, mult) => 1 + chance * (mult - 1);
+  return books * avg(BASE.critChance + 0.15 * n, BASE.critMult + CRIT_DMG_STEP * n) / avg(BASE.critChance, BASE.critMult);
+}
 /** The multiplier for one hit, from a row of BOSS_FAMILY or ROOM_FAMILY. */
 export function familyMult(row, owned, src, trick = false) {
   const levels = (f) => FAMILY_PERKS[f].reduce((a, id) => a + (owned[id] || 0), 0);
   const book = src === 'throw' || src === 'crit', fam = book ? (trick ? 'bounce' : null) : SOURCE_FAMILY[src];
-  const extra = fam ? (row[fam] || 0) * levels(fam) * Math.max(0, 1 - levels('multi') / 2) : 0;
-  return Math.min(FAMILY_CAP, 1 + extra + (book ? (row.multi || 0) * levels('multi') : 0));
+  const full = Math.min(FAMILY_CAP, 1 + (fam ? (row[fam] || 0) * levels(fam) : 0));   // what the family gets on its own
+  return Math.min(FAMILY_CAP, Math.max(1, full / bookGain(owned, src)) + (book ? (row.multi || 0) * levels('multi') : 0));
 }
