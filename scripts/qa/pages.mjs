@@ -105,9 +105,10 @@ export async function pagesCheck(browser, dev, url, out, tag, ok) {
   {
     const { ctx, page, errs } = await open(BOOKS.map(([id]) => `pages-${id}`));
     try {
+      // player.inv: a hit in the last steps would drop the noise to 60% and take the words away, so nothing can hit during a look.
       const look = (wing, set) => page.evaluate(([wing, set]) => {
         const O = __overdue, P = CanvasRenderingContext2D.prototype, fill = P.fillText, words = [], c = document.querySelector('#game'), box = c.getBoundingClientRect(), z = c.width / c.offsetWidth;
-        O.freeze(true); O.startRun('story', wing); O.startWave(3); O.god(); O.stepN(200); O.game.bannerT = 0; O.game.event = null; new Function('O', set)(O); O.stepN(2); O.player.hp = O.stats.maxHp;
+        O.freeze(true); O.startRun('story', wing); O.startWave(3); O.god(); O.player.inv = 1e9; O.stepN(200); O.game.bannerT = 0; O.game.event = null; new Function('O', set)(O); O.stepN(2); O.player.hp = O.stats.maxHp;
         P.fillText = function (t, x, y, ...r) { if (this.canvas === c) { const m = this.getTransform(), q = this.measureText(t), k = Math.hypot(m.a, m.b) / z, left = this.textAlign === 'center' ? x - q.width / 2 : this.textAlign === 'right' ? x - q.width : x; words.push({ t: String(t), x: (m.a * left + m.e) / z, y: (m.d * y + m.f) / z, w: q.width * k, px: parseFloat(/([\d.]+)px/.exec(this.font)[1]) * k }); } return fill.call(this, t, x, y, ...r); };
         try { O.render(); } finally { P.fillText = fill; }
         // the buttons, in the canvas's own (upright) pixels
