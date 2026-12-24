@@ -63,6 +63,17 @@ body:not(.touch) .no-touch { display: inline; }
 .screen > .menu.row:last-child button { flex-shrink: 0; padding: 0 1em; }
 .screen > .menu.row.wrap:last-child { flex-wrap: wrap; }
 
+/* Back: one button, at the same spot and size as on the bookshelf (src/bookshelf.js sets --back-x/y/w). It takes no room itself: the heading beside it is
+   made tall enough to clear it, and both stay put while a long list scrolls under them. A new menu needs class="has-back" and a .back-tl button first. */
+.screen.has-back { --head: calc(var(--back-y, 12px) + 48px); --pad-t: 0px; --gap: calc(var(--g) * .8); gap: var(--gap); }
+.screen > .back-tl { position: sticky; top: var(--back-y, 12px); z-index: 4; flex: none; align-self: flex-start; box-sizing: border-box; width: var(--back-w, 92px); height: 44px; padding: 0;
+  margin: var(--back-y, 12px) 0 calc(-44px - var(--back-y, 12px) - var(--gap)) calc(var(--back-x, 18px) - var(--pad-l)); font-size: 17px; }
+.screen.has-back > h2 { position: sticky; top: 0; z-index: 3; box-sizing: border-box; height: var(--head); padding-top: max(var(--sa-t), calc(var(--back-y, 12px) - 4px)); }
+#codex.has-back > h2 { align-self: stretch; justify-content: center; margin: 0 calc(-1 * var(--pad-r)) 0 calc(-1 * var(--pad-l)); background: linear-gradient(var(--wall) calc(100% - 4px), var(--ink-line) 0); }
+#settings > .progress-tools, #howto:has(#btnBookRules[hidden]) > p.small, #shop:has(.bag-btn[hidden]) > .shop-list { margin-bottom: auto; }
+/* a bottom row with nothing to show gives its space to the content */
+.screen.has-back > .menu.row:last-child:not(:has(> :not([hidden]))) { display: none; }
+
 /* =============================================================== paper: what every screen puts its words on */
 .sheet, #gameover .cols, #pauseBuild, #pauseCombos, #settings .toggles, #settings .progress-tools, .shop-list, .backup-box, #lbList, #codex .codex-cols > div, #howto .cols > *, .perks-box, .nudge-card {
   background: var(--sheet); color: var(--brown); border: 3px solid var(--ink-line); border-radius: 14px; box-shadow: var(--drop); }
@@ -83,6 +94,7 @@ body:not(.touch) .no-touch { display: inline; }
 .story-row > button:only-child, .story-row > [hidden] + button, .menu-grid.three > :last-child:not([hidden]) { grid-column: 1 / -1; }
 #title .menu button { min-height: max(33px, calc(50px * var(--ui-scale))); padding: 0 .5em; font-size: max(13px, calc(16px * var(--ui-scale))); font-weight: 400; color: #f3ead2; background: rgba(255, 255, 255, .06); border: 2px solid rgba(243, 234, 210, .25); border-radius: .5em; }
 #title .menu button.primary { background: #ffd54a; border-color: #ffd54a; color: #241a00; font-weight: 700; }
+#title .menu button.pick { border-color: #ffd54a; color: #ffd54a; } #title .pick .cap { color: #ffe9a0; }
 #title .menu .shop-btn { border-color: rgba(255, 213, 74, .6); } #title .fine-count { color: #ffd54a; }
 #title .story-row button { min-height: max(42px, calc(60px * var(--ui-scale))); } #title .menu .fs-only { min-height: max(33px, calc(40px * var(--ui-scale))); }
 #title .cap { font-size: max(11px, calc(12px * var(--ui-scale))); font-weight: 400; letter-spacing: -.03em; line-height: 1.1; color: #b6a98a; } #title .primary .cap { color: #4d3c0c; }
@@ -260,7 +272,6 @@ body:has(#upgrade:not([hidden]), #doors:not([hidden])) #toast { top: auto; botto
 #pause:has(.build-item:nth-of-type(11)) :is(.bi-name) { display: none; }
 
 /* =============================================================== settings and backup */
-.screen:is(#shop, #settings, #bag, #codex, #howto, #leaderboard, #backup) { gap: calc(var(--g) * .8); }
 .screen:is(#shop, #settings, #bag, #codex, #howto, #leaderboard, #backup) > h2 { flex: none; min-height: max(28px, calc(40px * var(--ui-scale))); display: flex; align-items: center; gap: .3em; margin-top: 0; }
 .screen:is(#shop, #settings, #bag, #howto, #leaderboard, #backup) > h2 + * { margin-top: auto; }
 .screen:is(#shop, #settings, #bag, #howto, #leaderboard, #backup) > .menu.row:last-child { margin-top: auto; }
@@ -273,10 +284,10 @@ body:has(#upgrade:not([hidden]), #doors:not([hidden])) #toast { top: auto; botto
 #settings .progress-tools { display: grid; gap: 1px; padding: calc(var(--g) * .8) var(--g) calc(var(--g) * .8 + 3px); }
 .progress-tools p { font-size: var(--t3); color: var(--soft); text-align: left; line-height: 1.17; } .progress-tools b { color: var(--brown); font-weight: 900; }
 #settings .tool-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-bottom: 4px; } #settings .tool-row button { padding: 0 .3em; min-height: 36px; }
-#settings > .version-label { position: absolute; right: calc(var(--pad-r) + 2px); top: var(--pad-t); margin: 0; }
+#settings > .version-label { position: absolute; right: calc(var(--pad-r) + 2px); top: calc(var(--back-y, 12px) + 4px); margin: 0; }
 .screen .backup-text { width: 100%; resize: none; padding: .3em .6em; font-size: var(--t3); font-weight: 600; user-select: text; -webkit-user-select: text; }
 #backupIn { font-size: 16px; }
-.debug-only { display: none; } body.debug #settings .debug-only { position: absolute; top: 2px; left: 4px; z-index: 1; display: flex; gap: 3px; } #settings .debug-only button { min-height: 24px; padding: 0 .5em; font-size: var(--t3); }
+.debug-only { display: none; } body.debug #settings .debug-only { display: flex; justify-content: flex-start; gap: 6px; margin-top: 3px; } #settings .debug-only button { min-height: 33px; padding: 0 .5em; font-size: var(--t3); }
 #backup > p.small { max-width: calc(760px * var(--ui-scale)); line-height: 1.2; }
 .backup-box { display: grid; gap: calc(var(--g) * .7); width: min(100%, calc(640px * var(--ui-scale))); padding: var(--g) var(--g) calc(var(--g) + 3px); }
 .backup-box p { font-size: var(--t3); color: var(--soft); min-height: 1.2em; } .backup-box p.bad { color: #8f1d24; font-weight: 800; }
@@ -302,7 +313,7 @@ body:has(#upgrade:not([hidden]), #doors:not([hidden])) #toast { top: auto; botto
 .screen .buy.affordable { --b: var(--gold); --hi: var(--gold-hi); --lo: var(--gold-lo); color: var(--brown); }
 .screen .buy:disabled { font-size: var(--t3); background: #e5d5ac; color: #4d3a2c; border: 2px dashed #8b7561; }
 .balance { font-size: calc(var(--t2) * 1.25); font-weight: 900; color: var(--gold); text-shadow: var(--outline); }
-.screen:is(#shop, #bag) .balance { position: absolute; right: calc(var(--pad-r) + 6px); top: calc(var(--pad-t) + 2px); margin: 0; }
+.screen:is(#shop, #bag) .balance { position: absolute; right: calc(var(--pad-r) + 6px); top: calc(var(--back-y, 12px) + 8px); margin: 0; }
 .screen:is(#shop, #bag) > p.small { display: none; }
 .bag-top { width: 100%; }
 .bag-row { display: flex; align-items: center; justify-content: center; gap: 4px 10px; } .bag-label { font-weight: 800; white-space: nowrap; } .bag-slots { display: flex; gap: 6px; }
@@ -358,7 +369,7 @@ body:has(#upgrade:not([hidden]), #doors:not([hidden])) #toast { top: auto; botto
   #upgradeTitle { min-height: 30px; } .screen .card { gap: 2px; } #upgrade { gap: 5px; --pad-t: max(4px, var(--sa-t)); }
   #upgrade:has(.perk-tip:not([hidden])) { gap: 3px; } #upgrade:has(.perk-tip:not([hidden])) .card .pic { height: 54px; } #upgrade:has(.perk-tip:not([hidden])) #upgradeTitle { min-height: 26px; }
   #settings:has(#statsOut:not([hidden])) .toggles label { min-height: 27px; } #settings #statsOut { height: 24px; } #settings .progress-tools { padding-block: 5px 8px; }
-  #howto { gap: 5px; } #howto .cols > * { padding: 5px 10px 8px; } #howto .cols > .howto-controls, #howto .cols > :first-child { flex: 1; } #howto .cols > :last-child { flex: 1.4; } #howto .controls { display: block; } #howto .controls :is(dt, dd) { display: inline; } #howto .controls dd::after { content: "\A"; white-space: pre; } #howto .controls dt { margin-right: .5em; } #howto .cols { line-height: 1.13; gap: 8px; } .bestiary, .controls { gap: 1px 8px; } .perks-box { padding: 1px 12px 4px; }
+  .screen#howto { --gap: 5px; } #howto .cols > * { padding: 5px 10px 8px; } #howto .cols > .howto-controls, #howto .cols > :first-child { flex: 1; } #howto .cols > :last-child { flex: 1.4; } #howto .controls { display: block; } #howto .controls :is(dt, dd) { display: inline; } #howto .controls dd::after { content: "\A"; white-space: pre; } #howto .controls dt { margin-right: .5em; } #howto .cols { line-height: 1.13; gap: 8px; } .bestiary, .controls { gap: 1px 8px; } .perks-box { padding: 1px 12px 4px; }
 }
 @media (max-width: 760px) {
   #gameover h2 { font-size: 18px; } #gameover .cols > div:first-child { column-gap: 9px; row-gap: 4px; } #goStats { gap: 4px; } #gameover .cols { padding: 5px 7px 8px; }
@@ -367,13 +378,13 @@ body:has(#upgrade:not([hidden]), #doors:not([hidden])) #toast { top: auto; botto
   #stage :is(#gameover.endless .build, #buildStrip):has(.build-item:nth-of-type(10)) .build-item { padding: 1px 3px; gap: 1px; } #stage :is(#gameover.endless .build, #buildStrip):has(.build-item:nth-of-type(10)) { gap: 3px 2px; } #stage :is(#gameover.endless .build, #buildStrip):has(.build-item:nth-of-type(10)) .m-ico:not(.two) { width: 1.3em; height: 1.3em; } #gameover.endless .cols > div:first-child #goStats { grid-area: 1 / 1 / 2 / -1; }
   #buildStrip .bi-name { display: none; } .build { gap: 4px; } .screen #buildStrip .build-item { padding-block: 1px; }
   .screen > .menu.row:last-child button, #gameover .menu.row button { padding: 0 .65em; letter-spacing: -.02em; }
-  #howto { gap: 3px; --pad-t: max(2px, var(--sa-t)); letter-spacing: -.025em; } .screen#howto > h2 { min-height: 22px; font-size: 18px; } #howto .cols > * { padding: 3px 8px 6px; } #howto .cols { line-height: 1.1; } #howto > p.small { line-height: 1.05; } #howto .cols > :last-child { flex: 1.5; } .perks-box { padding: 0 12px 3px; } #howto .controls { gap: 0 6px; }
+  .screen#howto { --gap: 3px; letter-spacing: -.025em; } .screen#howto > h2 { min-height: 22px; font-size: 18px; } #howto .cols > * { padding: 3px 8px 6px; } #howto .cols { line-height: 1.1; } #howto > p.small { line-height: 1.05; } #howto .cols > :last-child { flex: 1.5; } .perks-box { padding: 0 12px 3px; } #howto .controls { gap: 0 6px; }
   #upgrade { gap: 3px; --pad-t: max(2px, var(--sa-t)); padding-bottom: max(2px, var(--sa-b)); } #upgradeTitle { min-height: 30px; } #btnRenew { min-height: 36px; } .card .pic { height: 48px; border-width: 2px; } .cards:has(> :nth-child(4)) .card { padding: 4px 4px 7px; } .cards:has(> :nth-child(4)) .card .hint { padding: 2px 5px; line-height: 1.12; }
   #toast.strip { letter-spacing: -.02em; padding-inline: .5em; }
   #upgrade:has(.perk-tip:not([hidden])) #upgradeTitle { min-height: 22px; font-size: 18px; } #upgrade:has(.perk-tip:not([hidden])) .card .pic { height: 48px; } #upgrade:has(.perk-tip:not([hidden])) .card { padding: 3px 5px 6px; } .perk-tip { padding: 0 .7em; border-width: 1px; line-height: 1; }
   .card.combo .gain { top: 41px; } .card.combo :is(.why, .lvl) { line-height: 1.05; }
   .cards:has(> :nth-child(5)) { gap: 5px; } .cards:has(> :nth-child(5)) .card { padding: 4px 4px 7px; } .cards:has(> :nth-child(5)) .card .hint { letter-spacing: -.02em; line-height: 1.08; }
-  #settings, #shop, #bag, #backup { gap: 3px; --pad-t: max(2px, var(--sa-t)); } .screen#backup > h2 { min-height: 24px; font-size: 18px; } .backup-box { padding: 5px 8px 8px; gap: 4px 10px; } #backup .restore-confirm { padding: 2px; } #backup .restore-confirm p { margin-bottom: 1px; }
+  .screen:is(#settings, #shop, #bag, #backup) { --gap: 3px; } .screen#backup > h2 { min-height: 24px; font-size: 18px; } .backup-box { padding: 5px 8px 8px; gap: 4px 10px; } #backup .restore-confirm { padding: 2px; } #backup .restore-confirm p { margin-bottom: 1px; }
   .screen#bag > h2 { font-size: 18px; } .bag-info { line-height: 1.05; }
   h3 .cap { display: block; margin-left: 0; }
   .shop-list { padding: 0 9px 5px; } .reno { gap: 6px; } #bag .reno { min-height: 0; padding: 0; } #bag .reno strong { line-height: 1.02; } #bag .reno small { line-height: 1.02; letter-spacing: -.03em; } #bag .menu.row { margin-top: 0; } #bag .bag-slot { min-height: 36px; } #bag .buy { width: 54px; } #bag .reno .icon { width: 24px; } #bag .shop-list { padding: 0 7px 4px; column-gap: 9px; } .screen#bag > h2 { min-height: 20px; }

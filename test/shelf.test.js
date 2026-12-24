@@ -10,12 +10,12 @@ const { BOOK_ART } = await import('../src/book-art.js');
 
 const NOTCH = { l: 47, r: 47, t: 0, b: 21 };
 const SCREENS = [[844, 390, NOTCH], [844, 390, {}], [667, 331, {}], [667, 375, {}], [750, 342, NOTCH], [932, 430, { l: 59, r: 59, t: 0, b: 21 }], [1180, 820, {}], [1024, 768, { l: 0, r: 0, t: 24, b: 20 }]];
-const model = (states, extra) => ({ fines: 12345, books: S.BOOKS.map((b, i) => ({ id: b.id, state: states[i % states.length], done: 2, total: 5 })), cont: { chapter: 3, name: 'Lantern Harbour' }, msg: '', ...extra });
+const model = (states, extra) => ({ fines: 12345, books: S.BOOKS.map((b, i) => ({ id: b.id, state: states[i % states.length], done: 2, total: 5 })), next: 'nightshift', msg: '', ...extra });
 const book = (id, states, found, sel) => ({ id, fines: 5, sel, chapters: S.CHAPTERS[id].chapters.map(([i, name], k) => ({ id: i, name, state: states[k % states.length] })), lost: S.CHAPTERS[id].lost.map(([i, name]) => ({ id: i, name, found })) });
 const clean = (g, what) => { assert.equal(g.depth, 0, `${what}: unbalanced save/restore`); assert.equal(calls.nan, 0, `${what}: NaN`); };
 
 test('shelf: every spine state on every screen', () => {
-  for (const [W, H, safe] of SCREENS) for (const motion of [true, false]) for (const m of [...S.SPINE_STATES.map((s) => model([s])), model(S.SPINE_STATES, { sel: 1 }), model(['done'], { msg: 'Finish The Sunken Stacks to open', cont: { chapter: 1, name: 'Front Desk', start: true } })]) {
+  for (const [W, H, safe] of SCREENS) for (const motion of [true, false]) for (const m of [...S.SPINE_STATES.map((s) => model([s])), model(S.SPINE_STATES, { sel: 1 }), model(['done'], { msg: 'Finish The Sunken Stacks to open', next: null })]) {
     const g = ctx(); reset(); S.drawShelf(g, W, H, m, { t: 1.3, motion, safe }); clean(g, `shelf ${W}`); assert.ok(g.count.drawImage <= 2);
   }
 });

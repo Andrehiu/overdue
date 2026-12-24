@@ -16,8 +16,8 @@ import { NEW_IN_1_15, NEW_IN_1_27, pips, byId, normalizeTips } from './upgrades.
 import { bagUnlocked, RENOVATIONS, level, nextCost, renoText, canBuy, buy, strapCost, slots, buyStrap, buyKit, normalizeProgress, resetProgress, bankStep, runBonuses, unlockEverything, PROGRESS_KEY } from './meta.js';
 import { KITS, kitById } from './kits.js';
 import { roomsIn, WINGS } from './story.js';
-import { STORY_CAP, bookOf, chapterOf } from './books.js';
-import { chapterLabel, contInfo, nextUp, placeName } from './book-menu.js';
+import { bookOf, chapterOf } from './books.js';
+import { chapterLabel, contInfo, nextUp, openBooks, placeName } from './book-menu.js';
 import { stoppedBy } from './stopped.js';
 import { iconize, setText, setLabel } from './icons.js';
 import { icon } from './art/menu-icons.js';
@@ -79,14 +79,14 @@ function renderPauseWhere() {
   if (isStory()) el.textContent = `${placeName(game.wingN)} · Room ${game.wave}/${roomsIn(game.wingN)}`;
 }
 
-/** A returning player gets a one-tap Continue beside the bookshelf; a brand-new one a single Story button. */
+/** A returning player gets a one-tap Continue beside the books; a brand-new one a single Story button. */
 function renderStoryButtons() {
   const played = hasPlayed(hooks.playerSaves()), c = contInfo(progress);
   $('#btnContinue').hidden = !played;
   setLabel($('#btnContinue'), c.again ? '▶ Play again' : '▶ Continue');
   $('#btnContinue .cap').textContent = c.again || (c.chapter ? `${c.book} · chapter ${c.chapter}` : `Lost chapter: ${c.name}`);
-  $('#btnStory').classList.toggle('primary', !played);
-  setLabel($('#btnStory'), played ? '📚 Bookshelf' : '▶ Story'); $('#btnStory .cap').textContent = STORY_CAP;
+  $('#btnStory').classList.toggle('primary', !played); $('#btnStory').classList.toggle('pick', played);
+  setLabel($('#btnStory'), played ? '📚 Choose a book' : '▶ Story'); $('#btnStory .cap').textContent = played ? `${BOOKS.length} books · ${openBooks(progress, tester.on)} open` : 'choose a book';
 }
 
 /** The pinned bottom button row is never wider than the content column above it (the widest block on that screen); buttons wrap. */
@@ -436,7 +436,7 @@ let nextWing = null;
 const opensNextBook = (next) => bookOf(next) !== bookOf(game.wingN) && chapterOf(game.wingN) === 5 && chapterOf(next) === 1;
 const unlockedName = (wing) => (chapterOf(wing) === 1 ? bookOf(wing).name : `Chapter ${chapterOf(wing)}: ${WINGS[wing - 1].name}`);
 /** Open the story menus. */
-function openStory(opts) { prepareStory({ played: hasPlayed(hooks.playerSaves()), ...opts }); showScreen('story'); }
+function openStory(opts) { prepareStory(opts); showScreen('story'); }
 export function showGameOver() {
   const story = isStory(), won = story && game.wingCleared;
   const res = bankRun(won ? 'c' : 'd');

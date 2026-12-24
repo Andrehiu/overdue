@@ -45,7 +45,8 @@
       <p class="version-label muted"></p>
     </section>
 
-    <section id="howto" class="screen" hidden>
+    <section id="howto" class="screen has-back" hidden>
+      <button data-act="back" class="back-tl">Back</button>
       <h2>How to play</h2>
       <div class="cols">
         <div class="howto-controls">
@@ -79,10 +80,11 @@
       </div>
       <p class="muted small">Chain kills for a streak multiplier (up to ×4). Clear a wave without getting hit for a flawless bonus. Shelves block enemy pages — use them as cover.</p>
       <ul id="bookRules" hidden></ul>
-      <div class="menu row"><button data-act="back">Back</button><button id="btnBookRules" data-act="bookrules" hidden>Book rules</button></div>
+      <div class="menu row"><button id="btnBookRules" data-act="bookrules" hidden>Book rules</button></div>
     </section>
 
-    <section id="settings" class="screen" hidden>
+    <section id="settings" class="screen has-back" hidden>
+      <button data-act="back" class="back-tl">Back</button>
       <h2>Settings</h2>
       <div class="toggles">
         <label><input type="checkbox" data-k="sfx"> Sound effects</label>
@@ -109,10 +111,10 @@
         </div>
       </div>
       <p class="version-label muted"></p>
-      <div class="menu row"><button data-act="back">Back</button></div>
     </section>
 
-    <section id="backup" class="screen" hidden>
+    <section id="backup" class="screen has-back" hidden>
+      <button data-act="backupback" class="back-tl">Back</button>
       <h2>Backup progress</h2>
       <p class="muted small">Safari can erase a website’s saved data after about a week unused. Copy your code somewhere safe (Notes, Messages) to restore on this or another phone.</p>
       <div class="backup-box">
@@ -126,13 +128,12 @@
         </div>
         <p id="backupMsg" class="muted small" role="status" aria-live="polite"></p>
       </div>
-      <div class="menu row"><button data-act="backupback">Back</button></div>
     </section>
 
-    <section id="leaderboard" class="screen" hidden>
+    <section id="leaderboard" class="screen has-back" hidden>
+      <button data-act="back" class="back-tl">Back</button>
       <h2 class="lb-title">Hall of Fame</h2>
       <ol id="lbList" class="lb"></ol>
-      <div class="menu row"><button data-act="back">Back</button></div>
     </section>
 
     <section id="upgrade" class="screen" hidden>
@@ -162,7 +163,8 @@
       <div id="pauseCombos" class="reach" aria-label="Combos in reach" hidden></div>
     </section>
 
-    <section id="codex" class="screen" hidden>
+    <section id="codex" class="screen has-back" hidden>
+      <button data-act="back" class="back-tl">Back</button>
       <h2>Library Codex</h2>
       <p id="codexProgress" class="muted"></p>
       <div class="cols codex-cols">
@@ -172,7 +174,6 @@
         <div><h3>Torn Pages<small class="cap">lost chapters</small></h3><ul id="codexPages" class="codex-list"></ul></div>
         <div><h3>Librarians<small class="cap">who else works here</small></h3><ul id="codexWho" class="codex-list"></ul></div>
       </div>
-      <div class="menu row"><button data-act="back">Back</button></div>
     </section>
 
     <section id="story" class="screen shelf-screen" hidden>
@@ -184,15 +185,17 @@
       <p id="shelfTester" class="shelf-tester" hidden>TESTER: every chapter is open. Shifts here don’t unlock or clear anything.</p>
     </section>
 
-    <section id="shop" class="screen" hidden>
+    <section id="shop" class="screen has-back" hidden>
+      <button data-act="shopback" class="back-tl">Back</button>
       <h2>Renovations</h2>
       <p class="muted small">Spend fines on permanent upgrades. They apply to every shift, story and endless. Fines come from enemy drops, cleared rooms and bosses, and you keep them even when you lose.</p>
       <p class="fine-balance balance"></p>
       <ul id="shopList" class="shop-list"></ul>
-      <div class="menu row"><button data-act="bag" class="bag-btn" hidden>🎒 Book Bag</button><button data-act="shopback">Back</button></div>
+      <div class="menu row"><button data-act="bag" class="bag-btn" hidden>🎒 Book Bag</button></div>
     </section>
 
-    <section id="bag" class="screen" hidden>
+    <section id="bag" class="screen has-back" hidden>
+      <button data-act="bagback" class="back-tl">Back</button>
       <h2>🎒 Book Bag</h2>
       <p class="muted small">Buy kits once, then pack them here before a shift. Every kit has a gain and a cost. Kits marked “story only” do nothing in endless.</p>
       <div class="bag-top">
@@ -204,7 +207,6 @@
         </div>
       </div>
       <ul id="bagList" class="shop-list"></ul>
-      <div class="menu row"><button data-act="bagback">Back</button></div>
     </section>
 
     <section id="gameover" class="screen" hidden>
