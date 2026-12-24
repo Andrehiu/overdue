@@ -107,3 +107,25 @@ export const testerLine = (p) => p.evaluate(() => {
   const on = [...document.querySelectorAll('#story .art-hit, #shelfExtra button')].filter((b) => b.checkVisibility() && ((q) => t.left < q.right && t.right > q.left && t.top < q.bottom && t.bottom > q.top)(b.getBoundingClientRect())).map((b) => b.dataset.id || b.textContent);
   return { shown: !e.hidden && t.width > 50, on, inside: t.left >= 0 && t.top >= 0 && t.right <= innerWidth && t.bottom <= innerHeight, px: parseFloat(getComputedStyle(e).fontSize) };
 });
+
+/** The menus with a Back button, by the stage name that shows them. */
+export const BACK_MENUS = ['openbook', 'settings', 'backup', 'shop', 'bag', 'codex', 'howto', 'fame'];
+/** Back on the open menu, at the top and after scrolling to the end: where it is, how high, and what it lies on (words, cards, buttons). [] = fine. */
+export const backSpot = (p, id) => p.evaluate((id) => {
+  const s = document.getElementById(id), b = s.querySelector('.back-tl') || s.querySelector('.art-hit[data-id=back]'), out = [], at = [];
+  if (!b) return { at: '', bad: ['no Back button'] };
+  for (const end of [0, 1e6]) {
+    s.scrollTop = end;
+    const r = b.getBoundingClientRect(), hits = (q) => q.width > 1 && q.height > 1 && q.left < r.right - 1 && q.right > r.left + 1 && q.top < r.bottom - 1 && q.bottom > r.top + 1, where = end ? ' at the end' : '';
+    at.push([r.left, r.top].map(Math.round).join());
+    if (b.offsetHeight < 44) out.push(`${b.offsetHeight} px high`);
+    if (r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight) out.push(`off the screen${where}`);
+    const top = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2); if (top !== b) out.push(`covered by ${top?.id || top?.className}${where}`);
+    // what scrolls away under a heading band is out of sight: the heading itself must still be clear of the button
+    const head = s.querySelector(':scope > h2'), band = head && getComputedStyle(head).backgroundImage !== 'none', w = document.createTreeWalker(s, NodeFilter.SHOW_TEXT);
+    for (let n; (n = w.nextNode());) { const e = n.parentElement; if (!n.data.trim() || b.contains(e) || !e.checkVisibility() || e.closest('.art-hits') || (band && !head.contains(e))) continue; const g = document.createRange(); g.selectNodeContents(n); if ([...g.getClientRects()].some(hits)) out.push(`lies on "${n.data.trim().slice(0, 24)}"${where}`); }
+    if (!band) for (const e of s.querySelectorAll('button, .shop-list, .cols > *, .backup-box, #lbList, .toggles, #bookRules')) if (e !== b && e.checkVisibility() && hits(e.getBoundingClientRect())) out.push(`lies on ${e.id || e.className || e.dataset.id}${where}`);
+  }
+  if (at[0] !== at[1]) out.push(`moves from ${at[0]} to ${at[1]}`);
+  return { at: at[0], bad: out };
+}, id);

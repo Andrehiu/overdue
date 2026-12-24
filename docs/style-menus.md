@@ -19,6 +19,7 @@ Before and after pages: `node scripts/art/menus-preview.mjs <folder of an older 
 - Teal `#2bb3a3`: the one main action. Only one per screen.
 - Wood `#6b4636`: everything else. Gold `#ffd54a`: spends fines. Brick `#a8323e`: cannot be undone.
 - Disabled: flat, no light edge; on paper a dashed border too, so it doesn't rely on colour alone.
+- Back: always top left, at the spot and size of the shelf's "Title" button, and it stays while a list scrolls. New menu = class `has-back` on the screen and a `.back-tl` button first in it (`src/menus.css`). QA: `--only=menustyle`.
 - Focus ring: 4 px gold with a 2 px gap, the same as the bookshelf.
 - Compact buttons inside a row (Banish, prices, settings tools) may look 32 to 40 px tall, but never smaller than today's.
 

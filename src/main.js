@@ -52,6 +52,7 @@ import './boss-grandfather.js';
 import './boss-ghostwriter.js';
 import { tideState } from './mechanic-noise-tide.js';
 import { inkEscape } from './boss-inkmaw.js';
+import { storyMain } from './bookshelf.js';
 import { MONSTERS, BOSSES } from './monsters.js';
 import { bossKind } from './bosses.js';
 import { forceAuthor, fellAuthor, readyAuthor, leaveAuthor } from './boss-authors.js';
@@ -292,7 +293,7 @@ function pollGamepad() {
   }
 }
 const PAD_BACK = '[data-act=back], [data-act=shopback], [data-act=bagback], [data-act=backupback], [data-act=resume], .art-hit[data-id=back]';
-const PAD_MAIN = '.menu .primary, .art-hit[data-id=go], .art-hit[data-id=start]';
+const PAD_MAIN = '.menu .primary, .art-hit[data-id=start]';
 function onPadPress(i) {
   sound.init();
   lookSkip();
@@ -308,16 +309,17 @@ function onPadPress(i) {
   const host = document.getElementById('whoScreen') || document.getElementById('ending') || document.querySelector('#notice2:not([hidden]), .nudge:not([hidden])') || document.querySelector('.screen:not([hidden])');
   if (!host) return;
   // offsetWidth is 0 for anything hidden, itself or by its parent; it also holds for position: fixed and on the turned page.
-  const usable = () => [...host.querySelectorAll('button')].filter((b) => b.offsetWidth && !b.disabled);
+  const usable = () => [...host.querySelectorAll('button')].filter((b) => b.offsetWidth && !b.disabled).sort((a, b) => a.matches('.back-tl') - b.matches('.back-tl'));   // Back stands first on the screen but is never the first stop
   const btns = usable();
   if (!btns.length) return;
   const cur = btns.indexOf(document.activeElement);
-  if (i === 12 || i === 14) btns[cur < 0 ? btns.length - 1 : (cur - 1 + btns.length) % btns.length].focus();
+  if (cur < 0 && i >= 12 && host.id === 'story') storyMain()?.focus();   // start on the book with the Next tag, or on Start
+  else if (i === 12 || i === 14) btns[cur < 0 ? btns.length - 1 : (cur - 1 + btns.length) % btns.length].focus();
   else if (i === 13 || i === 15) btns[(cur + 1) % btns.length].focus();
   else if (i === 1) { closeBuildPop(); btns.find((b) => b.matches(PAD_BACK))?.click(); }
   else if (i === 0) {
     // Nothing chosen yet: A presses the screen's one bright button. Without one (cards, shop) it only moves onto the first, so nothing is bought or picked unseen.
-    const main = btns.length === 1 ? btns[0] : btns.find((b) => b.matches(PAD_MAIN));
+    const main = btns.length === 1 ? btns[0] : host.id === 'story' ? storyMain() : btns.find((b) => b.matches(PAD_MAIN));
     if (cur < 0 && !main) return btns[0].focus();
     (btns[cur] || main).click();
     // The Book Bag draws its buttons again: stay on the same slot, else go to Back, or a second A could buy something else. (The shop does this itself.)

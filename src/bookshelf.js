@@ -2,11 +2,11 @@
 // What they show comes from src/book-menu.js (pure); how they look from src/art/shelf.js (drawing only). screens.js decides
 // when each one appears and hands over what a tap may do, through initBookshelf().
 import './book-art.js';
-import { SHELF_CSS, OPEN_S, layoutShelf, drawShelf, shelfHits, layoutBook, drawOpenBook, bookHits, layoutNotice, drawNotice, noticeHits, drawLostCard, mountHits, freeShelf } from './art/shelf.js';
+import { SHELF_CSS, OPEN_S, backBox, layoutShelf, drawShelf, mainBook, shelfHits, layoutBook, drawOpenBook, bookHits, layoutNotice, drawNotice, noticeHits, drawLostCard, mountHits, freeShelf } from './art/shelf.js';
 import { $, progress, saveProgress, setProgress, settings, sound, tester, touch } from './state.js';
 import { BOOKS, bookOf } from './books.js';
 import { bagUnlocked } from './meta.js';
-import { bookModel, contInfo, lostNews, lockedWhy, playable, selFor, shelfModel, spineState, wingOfSel } from './book-menu.js';
+import { bookModel, lostNews, lockedWhy, playable, selFor, shelfModel, spineState, wingOfSel } from './book-menu.js';
 
 /** The "Overdue 2.0" notice, for everyone since v2.0.0. QA flows that aren't about it switch it off, or it would cover their title. */
 export const NOTICE_ON = !window.__qaNoNotice;
@@ -16,7 +16,7 @@ const style = document.createElement('style'); style.textContent = SHELF_CSS; do
 const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)');
 export const motion = () => settings.motion && !reduced?.matches;
 
-const view = { name: 'shelf', book: 'nightshift', sel: 'c0', msg: '', press: null, openAt: 0, played: true };
+const view = { name: 'shelf', book: 'nightshift', sel: 'c0', msg: '', press: null, openAt: 0 };
 let raf = 0, shown = '';
 
 /** Notch and home-bar insets of the logical (landscape) screen, from the --sa-* variables in game.css. */
@@ -42,12 +42,12 @@ function surface(host) {
 }
 
 // ---- the shelf and the open book (screen #story) ----
-const shelfNow = () => shelfModel(progress, { tester: tester.on, played: view.played, msg: view.msg, sel: view.press });
+const shelfNow = () => shelfModel(progress, { tester: tester.on, msg: view.msg, sel: view.press });
 const bookNow = () => bookModel(progress, view.book, view.sel, { tester: tester.on });
 
-/** The TESTER line, where nothing else is: left of the shelf's button, or in the book's header between Back and Renovations. */
+/** The TESTER line, where nothing else is: left of the shelf's line of text, or in the book's header between Back and Renovations. */
 function placeTester(L, safe) {
-  const el = $('#shelfTester'), r = view.name === 'shelf' ? { ...L.go, x: safe.l + 8, w: L.go.x - safe.l - 20 } : { ...L.back, x: L.back.x + L.back.w + 12, w: $('#shelfExtra').offsetLeft - L.back.x - L.back.w - 24 };
+  const el = $('#shelfTester'), r = view.name === 'shelf' ? { ...L.tip, x: safe.l + 8, w: L.tip.x - safe.l - 16 } : { ...L.back, x: L.back.x + L.back.w + 12, w: $('#shelfExtra').offsetLeft - L.back.x - L.back.w - 24 };
   Object.assign(el.style, { left: `${r.x}px`, top: `${r.y}px`, width: `${r.w}px`, height: `${r.h}px` });
 }
 
@@ -73,14 +73,17 @@ function draw() {
     extra.style.top = `${L.back.y}px`; extra.style.right = `${W - L.fines.x + 90}px`; extra.style.height = `${L.back.h}px`;
   }
   // The hit boxes only move when the screen or what it shows changes.
-  const key = `${view.name}|${W}|${H}|${JSON.stringify(model)}`;
+  const key = `${view.name}|${W}|${H}|${Object.values(env.safe)}|${JSON.stringify(model)}`;
   if (key !== shown) { shown = key; mountHits(host, hits, tap); }
   $('#shelfExtra').hidden = view.name !== 'book' || !!view.openAt;
   $('#shelfTester').hidden = !tester.on || !!view.openAt;
   if (!$('#shelfTester').hidden) placeTester(L, env.safe);
 }
 function loop() { raf = 0; if ($('#story').hidden) return; draw(); raf = requestAnimationFrame(loop); }
-const focusMain = () => { if (!touch.enabled) $(`#story .art-hit[data-id="${view.name === 'shelf' ? 'go' : 'start'}"]`)?.focus(); };
+const mainId = () => (view.name === 'shelf' ? mainBook(shelfNow()) : 'start');
+/** What the gamepad starts on in the open menu: the book with the Next tag, or Start. */
+export const storyMain = () => $(`#story .art-hit[data-id="${mainId()}"]`);
+const focusMain = () => { if (!touch.enabled) $(`#story .art-hit[data-id="${mainId()}"]`)?.focus(); };
 function redraw() { draw(); focusMain(); }
 
 function openBook(id, { wing = null, animate = true } = {}) {
@@ -90,11 +93,9 @@ function tap(id) {
   sound.init(); sound.play('click');
   if (view.name === 'shelf') {
     if (id === 'back') return act.leave();
-    const again = id === 'go' && shelfModel(progress).cont.again;
-    if (id === 'go' && !again) return act.start(contInfo(progress).wing);
-    const i = again ? 0 : +id.slice(1), book = BOOKS[i], state = spineState(progress, book, tester.on);
-    if (state === 'soon' || state === 'locked') Object.assign(view, { msg: lockedWhy(progress, book.id), press: i });
-    else openBook(book.id);
+    const i = +id.slice(1), book = BOOKS[i], state = spineState(progress, book, tester.on);
+    if (state === 'soon' || state === 'locked') { Object.assign(view, { msg: lockedWhy(progress, book.id), press: i }); return draw(); }   // the pressed book keeps the focus
+    openBook(book.id);
   } else {
     if (id === 'back') Object.assign(view, { name: 'shelf', openAt: 0 });
     else if (id === 'start') { const w = wingOfSel(view.book, view.sel); if (playable(progress, w, tester.on)) return act.start(w); }
@@ -103,15 +104,22 @@ function tap(id) {
   redraw();
 }
 
-/** Before showing #story: `book` opens that book (with the opening if `animate`); otherwise the shelf, for everybody.
- *  `played` false (no finished run yet): its button says Start instead of Continue. */
-export function prepareStory({ played = true, book = null, wing = null, animate = false } = {}) {
-  view.played = played; view.msg = ''; view.press = null; shown = '';
+/** Before showing #story: `book` opens that book (with the opening if `animate`); otherwise the shelf, for everybody. */
+export function prepareStory({ book = null, wing = null, animate = false } = {}) {
+  view.msg = ''; view.press = null; shown = '';
   if (book) openBook(book, { wing, animate });
   else Object.assign(view, { name: 'shelf', openAt: 0 });
 }
+/** Back stands at the same spot on every menu: the HTML ones (.back-tl) take it from the shelf's own layout. */
+function placeBack() {
+  const st = $('#stage'), b = backBox(st.clientWidth, st.clientHeight, insets());
+  for (const k of ['x', 'y', 'w']) st.style.setProperty(`--back-${k}`, `${b[k]}px`);
+}
+if (typeof ResizeObserver !== 'undefined') new ResizeObserver(placeBack).observe($('#stage'));
+window.addEventListener('resize', placeBack);   // turning the phone moves the notch without changing the stage's size
 /** Call after every screen change. */
 export function syncShelf(screenId) {
+  placeBack();
   if (screenId === 'story') { shown = ''; draw(); focusMain(); if (!raf) raf = requestAnimationFrame(loop); }
   else { if (raf) cancelAnimationFrame(raf); raf = 0; freeShelf(); }
 }

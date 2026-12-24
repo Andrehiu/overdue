@@ -26,8 +26,6 @@ export const NEW_TIERS = {
 const COUNT_WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 /** A small count as a word, for menu text ("seven"). */
 export const countWord = (n) => COUNT_WORDS[n] ?? String(n);
-/** "books of five chapters", the Story button's caption: every book has the same number of main chapters (test/books.test.js). */
-export const STORY_CAP = `books of ${countWord(BOOKS[0].main.length)} chapters`;
 
 export const bookById = (id) => BOOKS.find((b) => b.id === id) || null;
 export const wingsOf = (book) => [...book.main, ...book.lost].sort((a, b) => a - b);
