@@ -205,29 +205,29 @@
    "id": "w50",
    "order": 1,
    "task": "Music for every book (2.1)",
-   "latest": "Readable words merged; signs and rims next",
+   "latest": "Merged into the later releases",
    "note": "Done"
   },
   {
    "id": "w51",
    "order": 1,
    "task": "Art for the special rooms (2.1)",
-   "latest": "All merged; last speed check running",
+   "latest": "All seven rooms and the train payoff are merged",
    "note": "Done"
   },
   {
    "id": "w52",
    "order": 1,
    "task": "Special rooms for all seven books (2.1)",
-   "latest": "Building title C, the bookshelf after closing time",
+   "latest": "All seven rooms merged into the later releases",
    "note": "Done"
   },
   {
    "id": "w54",
    "order": 1,
    "task": "New room layouts (2.0)",
-   "latest": "Drawing the grey British Shorthair, everywhere a cat appears",
-   "note": "Working"
+   "latest": "Merged into the later releases",
+   "note": "Done"
   },
   {
    "id": "w55",
@@ -279,51 +279,51 @@
    "note": "Done"
   },
   {
-   "id": "w50",
+   "id": "r1",
    "order": 20,
    "task": "2.0.1: bigger, rounded words in the rooms",
    "latest": "Readable words merged; signs and rims next",
    "note": "Running"
   },
   {
-   "id": "w51",
+   "id": "r2",
    "order": 21,
    "task": "2.0.1: grand entrances for the book bosses, less red",
    "latest": "All merged; last speed check running",
    "note": "Running"
   },
   {
-   "id": "w52",
+   "id": "r3",
    "order": 22,
    "task": "2.0.1: endless scores save themselves, continue a chapter",
    "latest": "Building title C, the bookshelf after closing time",
    "note": "Running"
   },
   {
-   "id": "w53",
+   "id": "r4",
    "order": 23,
    "task": "2.0.1: speed, weak perks, balance",
    "latest": "Started",
    "note": "Running"
   },
   {
-   "id": "w54",
+   "id": "r5",
    "order": 24,
-   "task": "2.0.1: three quiet title designs",
+   "task": "2.0.1: the grey British Shorthair in every place",
    "latest": "Drawing the grey British Shorthair, everywhere a cat appears",
    "note": "Working"
   },
   {
-   "id": "w55",
+   "id": "r6",
    "order": 25,
-   "task": "New room layouts (2.0)",
+   "task": "2.2: the library you rebuild",
    "latest": "Rebuilding the library with the new pictures",
    "note": "Working"
   },
   {
-   "id": "w56",
+   "id": "r7",
    "order": 26,
-   "task": "New room layouts (2.0)",
+   "task": "2.2: outfits and book covers",
    "latest": "Drawing outfits and book covers for a real room",
    "note": "Working"
   }
