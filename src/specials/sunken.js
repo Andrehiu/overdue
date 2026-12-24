@@ -13,7 +13,7 @@ const open = (s) => s.valves.filter((v) => v.k < 1);
 const target = (s) => open(s)[0] || s.at;   // one after the other: the pipe runs left, right, left
 
 export default {
-  id: 'bail', book: 'sunken', title: 'Bail out', line: 'Hold each valve 3 seconds. The water is rising.', won: 'BAILED OUT!',
+  id: 'bail', book: 'sunken', title: 'Bail out', line: 'Hold each valve 3 seconds. The water is rising.', rule: 'Hold each valve', won: 'BAILED OUT!',
   create(rng, f, tier = 1) {
     const valves = [];
     // Low left, low right, high left: each walk goes through the middle of the room, and the low ones are soon under water.

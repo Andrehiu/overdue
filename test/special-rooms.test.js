@@ -131,3 +131,7 @@ test('the arrow sits on the next goal of every room, on screen and off the HUD, 
     assert.ok(missing < frames * (mod.id === 'train' ? 0.7 : 0.001));
   }
 });
+
+test('every special room has a rule of 2 to 4 words for the line under its timer', () => {
+  for (const m of SPECIALS) { const n = m.rule.split(' ').length; assert.ok(n >= 2 && n <= 4 && m.rule.length <= 26, `${m.id}: ${m.rule}`); }
+});

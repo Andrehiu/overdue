@@ -42,3 +42,10 @@ test('a boss who lands on you does nothing until you have stood clear of him onc
   }
   const far = { x: 500, y: 100, r: 46 }; assert.equal(E.justLanded(far, p), false, 'never stood on: his body counts from the first step');
 });
+
+test('the name card keeps off a player who would stand on it, and stays in the room', () => {
+  for (const [W, H] of [[1260, 570], [1200, 600], [1020, 720]]) {
+    const x = W / 2, y = 135; assert.equal(A.cardDrop(x, y, W, H, { x: 60, y: 400 }), A.CARD_DROP);
+    for (const p of [{ x, y: H / 2 }, { x: x + 120, y: y + 100 }]) { const q = A.cardBox(x, y, W, H, A.cardDrop(x, y, W, H, p)); assert.ok((q.y > p.y + 10 || q.y + q.h < p.y - 10) && q.y + q.h <= H, JSON.stringify([p, q])); }
+  }
+});

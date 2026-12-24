@@ -18,7 +18,7 @@ const nearest = (list, p) => list.reduce((a, b) => (dist(b, p) < dist(a, p) ? b 
 const target = (s) => (s.carry ? s.carry.gap : nearest(s.books.filter((b) => !b.placed), s.at));
 
 export default {
-  id: 'closing', book: 'nightshift', title: 'Closing time', line: 'Carry each returned book across to its glowing gap.', won: 'SHELVED!',
+  id: 'closing', book: 'nightshift', title: 'Closing time', line: 'Carry each returned book across to its glowing gap.', rule: 'Fill the glowing gaps', won: 'SHELVED!',
   create(rng, f, tier = 1) {
     // All the books lie at one end of the room and all the gaps are at the other, so every one is a walk across it.
     const ends = [[0.1, 0, 0.22, 1], [0.78, 0, 0.9, 1]], side = rng.int(0, 1), spots = [], books = [];

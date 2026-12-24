@@ -45,3 +45,9 @@ test('the ending: every librarian on every screen, one picture a frame, taps cou
   for (const [W, H, safe] of SCREENS) for (const who of Object.keys(WHO)) for (const motion of [true, false]) { reset(); F.drawFinale(ctx(), W, H, who, { t: 0, safe, motion }); const g = ctx(); F.drawFinale(g, W, H, who, { t: 2, safe, motion }); clean(g, `${who} ${W}`); assert.equal(g.count.drawImage, 1); }
   assert.equal(F.tapCounts(0.99), false); assert.equal(F.tapCounts(1), true);
 });
+
+test('the darkest books get a wider, stronger edge that comes in sooner, and the squeaking toys get one too', () => {
+  const alpha = (light) => { const e = mon('bunny'); drawn([e], light); let a = 0; const g = ctx(); const draw = g.drawImage; g.drawImage = (...q) => { a = g.globalAlpha; return draw?.apply(g, q); }; g.globalAlpha = 1; D.drawDarkEdges(g, [e], one, light, 1); return a; };
+  const usual = alpha(NIGHT), bright = alpha({ ...NIGHT, bright: true }); assert.ok(Math.abs(usual - D.EDGE_A) < 0.01 && bright === D.BRIGHT.a && D.BRIGHT.w > D.EDGE_W, `${usual} ${bright}`);
+  assert.ok(D.WHO.squeaker({ state: 'idle' }) && !D.WHO.squeaker({ state: 'broken' })); drawn([], NIGHT);
+});

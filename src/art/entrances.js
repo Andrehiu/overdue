@@ -59,10 +59,15 @@ const card = (kind, name, book) => part(`au|${kind.slice(7)}|card|${name}`, [-HW
 const known = (kind) => (PAPER[kind] ? kind : 'author-night');
 export const CARD_DROP = 122;   // px below him
 /** Where his name card lies for a boss at (x, y), with its trimmings (world px): the panel with his line keeps off it. */
-export function cardBox(x, y, W, H) { const cx = Math.max(HW + 20, Math.min(W - HW - 20, x)), cy = Math.min(H - HH - 14, y + CARD_DROP); return { x: cx - HW - 14, y: cy - HH - 12, w: HW * 2 + 28, h: HH * 2 + 24 }; }
+export function cardBox(x, y, W, H, drop = CARD_DROP) { const cx = Math.max(HW + 20, Math.min(W - HW - 20, x)), cy = Math.min(H - HH - 14, y + drop); return { x: cx - HW - 14, y: cy - HH - 12, w: HW * 2 + 28, h: HH * 2 + 24 }; }
+/** How far below him it lies: clear of the player at `p`, who would stand on the words. */
+export function cardDrop(x, y, W, H, p) {
+  const q = cardBox(x, y, W, H); if (p.x < q.x - 20 || p.x > q.x + q.w + 20 || p.y < q.y - 26 || p.y > q.y + q.h + 34) return CARD_DROP;
+  const under = p.y + 34 + HH + 4 - y; return y + under <= H - HH - 14 ? under : CARD_DROP;
+}
 /** grow 0..1 = the stamp coming down. */
 export function drawNameCard(ctx, q, alpha = 1, grow = 1) {
-  if (alpha <= 0 || grow <= 0) return; const kind = known(q.kind), was = ctx.globalAlpha, x = Math.max(HW + 20, Math.min(q.W - HW - 20, q.x)), y = Math.min(q.H - HH - 14, q.y + CARD_DROP);
+  if (alpha <= 0 || grow <= 0) return; const kind = known(q.kind), was = ctx.globalAlpha, x = Math.max(HW + 20, Math.min(q.W - HW - 20, q.x)), y = Math.min(q.H - HH - 14, q.y + (q.drop ?? CARD_DROP));
   ctx.globalAlpha = was * alpha * clamp01(grow * 2); lay(ctx, card(kind, q.name, q.book), x, y, PAPER[kind].tilt, mix(1.5, 1, grow * grow)); ctx.globalAlpha = was;
 }
 
