@@ -5,6 +5,7 @@
 //   warmEntrance(kind, name, book)      builds the sprites (door screen). freeAuthor(kind) in authors.js gives them back.
 // Cached toon sprites like authors.js; no shadowBlur, no filters, no canvases while it plays.
 import { drawBookEntrance, warmBook } from './entrances-books.js';
+import { ROUND, readable } from '../roomtext.js';
 import { TAU, INK, GOLD, tEll, tBox, tPoly, fillEll, stroke, dark } from '../toon.js';
 import { COL, TRIM, AUTHOR_LOOK, drawAuthor, part, lay, LV, leafAt, flower, barnacle, badge, cog, sketch, dateStamp } from './authors.js';
 
@@ -40,22 +41,21 @@ function stock(g, col, pts, r = 5) {
   g.lineJoin = 'round'; path(); g.strokeStyle = INK; g.lineWidth = 9; g.stroke(); g.fillStyle = dark(col, 0.2); g.fill(); g.save(); path(); g.clip(); g.translate(0, -5); g.fillStyle = col; path(); g.fill(); g.restore();
 }
 const frame = (g, col, w, inset, r = 4) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.roundRect(-HW + inset, -HH + inset, CARD.w - inset * 2, CARD.h - inset * 2, r); g.stroke(); };
-const SERIF = 'Georgia, "Times New Roman", serif', MONO = 'ui-monospace, Menlo, Consolas, monospace';
 /** ink = the name, soft = the title; tilt = how it was put down. */
 const PAPER = {
-  'author-night': { ink: '#b3213f', soft: '#5a2233', font: SERIF, tilt: -0.035, back(g) { stock(g, TRIM.page, null, 5); frame(g, '#c22f4d', 5, 8); frame(g, '#c22f4d', 1.6, 14, 2); } },
-  'author-sunken': { ink: '#6d1c47', soft: '#7a3a5a', font: SERIF, tilt: 0.02, back(g) { stock(g, COL.sunken.page, wobble(14, 2, 5)); for (const y of [-28, 30]) { g.strokeStyle = 'rgba(184,64,126,0.4)'; g.lineWidth = 3; g.beginPath(); for (let x = -HW + 16; x < HW - 16; x += 4) g.lineTo(x, y + Math.sin(x * 0.09) * 4); g.stroke(); } for (const [x, y, r] of [[-HW + 10, -HH + 10, 11], [-HW + 28, -HH + 5, 7], [HW - 12, HH - 8, 12], [HW - 32, HH - 3, 8]]) barnacle(g, x, y, r); } },
-  'author-horror': { ink: '#ffe3da', soft: '#ffb9b0', font: SERIF, tilt: -0.02, back(g) { stock(g, '#241020', wobble(18, 5, 8)); for (const s of [-1, 1]) for (const y of [-26, -9, 8, 25]) { const x = s * (HW - 14); stroke(g, [[x - 6, y - 5], [x + 6, y + 5]], COL.horror.thread, 2.4); stroke(g, [[x + 6, y - 5], [x - 6, y + 5]], COL.horror.thread, 2.4); } } },
-  'author-western': { ink: '#5a2413', soft: '#7c3b1c', font: `Rockwell, ${SERIF}`, tilt: 0.03, back(g) { stock(g, '#f3d3a0', wobble(10, 7, 4)); frame(g, '#8f4526', 3, 11, 2); for (const [x, y] of [[-HW + 12, -HH + 12], [HW - 12, -HH + 12], [-HW + 12, HH - 12], [HW - 12, HH - 12]]) { fillEll(g, x, y, 4.5, 4.5, INK); fillEll(g, x - 1, y - 1, 2.4, 2.4, '#d9b48a'); } } },
-  'author-green': { ink: '#7c2219', soft: '#6a3a22', font: SERIF, tilt: -0.025, back(g) { stock(g, '#fbe6cb', null, 14); frame(g, '#c94a35', 2.4, 9, 9); for (const s of [-1, 1]) { leafAt(g, s * (HW - 20), HH - 12, s > 0 ? 3.7 : -0.55, 1.1); leafAt(g, s * (HW - 14), HH - 16, s > 0 ? 4.4 : -1.25, 0.9); lay(g, flower(s > 0 ? COL.green.petalB : COL.green.petalA, 5, 0), s * (HW - 12), HH - 10, 0, 0.8); } } },
-  'author-clock': { ink: '#4a2412', soft: '#6a3a1c', font: MONO, tilt: 0, back(g) { lay(g, cog(20, 9, TRIM.brass), HW - 4, -HH + 6); lay(g, cog(15, 8, TRIM.brass), -HW + 2, HH - 6); stock(g, '#f7dca6', null, 4); for (let i = 0; i < 17; i++) { g.fillStyle = i % 5 === 2 ? COL.clock.hand : 'rgba(74,36,18,0.32)'; g.fillRect(-HW + 24 + i * 24, -HH + 8, 7, 9); g.fillStyle = 'rgba(74,36,18,0.32)'; g.fillRect(-HW + 24 + i * 24, HH - 17, 7, 9); } } },
-  'author-draft': { ink: '#2f2b38', soft: '#a3162c', font: `"Segoe Print", "Bradley Hand", ${SERIF}`, tilt: 0.015, back(g) { stock(g, COL.draft.page, wobble(9, 9, 3)); for (const y of [-26, -6, 14, 34]) stroke(g, [[-HW + 14, y], [HW - 14, y]], 'rgba(90,120,170,0.3)', 1.4); stroke(g, [[-HW + 34, -HH + 6], [-HW + 34, HH - 6]], 'rgba(224,36,60,0.5)', 1.6); sketch(g, [[-HW + 8, -HH + 8], [HW - 8, -HH + 8], [HW - 8, HH - 8], [-HW + 8, HH - 8], [-HW + 8, -HH + 8]], 4, 1.8); } },
+  'author-night': { ink: '#b3213f', soft: '#5a2233', tilt: -0.035, back(g) { stock(g, TRIM.page, null, 5); frame(g, '#c22f4d', 5, 8); frame(g, '#c22f4d', 1.6, 14, 2); } },
+  'author-sunken': { ink: '#6d1c47', soft: '#7a3a5a', tilt: 0.02, back(g) { stock(g, COL.sunken.page, wobble(14, 2, 5)); for (const y of [-28, 30]) { g.strokeStyle = 'rgba(184,64,126,0.4)'; g.lineWidth = 3; g.beginPath(); for (let x = -HW + 16; x < HW - 16; x += 4) g.lineTo(x, y + Math.sin(x * 0.09) * 4); g.stroke(); } for (const [x, y, r] of [[-HW + 10, -HH + 10, 11], [-HW + 28, -HH + 5, 7], [HW - 12, HH - 8, 12], [HW - 32, HH - 3, 8]]) barnacle(g, x, y, r); } },
+  'author-horror': { ink: '#ffe3da', soft: '#ffb9b0', tilt: -0.02, back(g) { stock(g, '#241020', wobble(18, 5, 8)); for (const s of [-1, 1]) for (const y of [-26, -9, 8, 25]) { const x = s * (HW - 14); stroke(g, [[x - 6, y - 5], [x + 6, y + 5]], COL.horror.thread, 2.4); stroke(g, [[x + 6, y - 5], [x - 6, y + 5]], COL.horror.thread, 2.4); } } },
+  'author-western': { ink: '#5a2413', soft: '#7c3b1c', tilt: 0.03, back(g) { stock(g, '#f3d3a0', wobble(10, 7, 4)); frame(g, '#8f4526', 3, 11, 2); for (const [x, y] of [[-HW + 12, -HH + 12], [HW - 12, -HH + 12], [-HW + 12, HH - 12], [HW - 12, HH - 12]]) { fillEll(g, x, y, 4.5, 4.5, INK); fillEll(g, x - 1, y - 1, 2.4, 2.4, '#d9b48a'); } } },
+  'author-green': { ink: '#7c2219', soft: '#6a3a22', tilt: -0.025, back(g) { stock(g, '#fbe6cb', null, 14); frame(g, '#c94a35', 2.4, 9, 9); for (const s of [-1, 1]) { leafAt(g, s * (HW - 20), HH - 12, s > 0 ? 3.7 : -0.55, 1.1); leafAt(g, s * (HW - 14), HH - 16, s > 0 ? 4.4 : -1.25, 0.9); lay(g, flower(s > 0 ? COL.green.petalB : COL.green.petalA, 5, 0), s * (HW - 12), HH - 10, 0, 0.8); } } },
+  'author-clock': { ink: '#4a2412', soft: '#6a3a1c', tilt: 0, back(g) { lay(g, cog(20, 9, TRIM.brass), HW - 4, -HH + 6); lay(g, cog(15, 8, TRIM.brass), -HW + 2, HH - 6); stock(g, '#f7dca6', null, 4); for (let i = 0; i < 17; i++) { g.fillStyle = i % 5 === 2 ? COL.clock.hand : 'rgba(74,36,18,0.32)'; g.fillRect(-HW + 24 + i * 24, -HH + 8, 7, 9); g.fillStyle = 'rgba(74,36,18,0.32)'; g.fillRect(-HW + 24 + i * 24, HH - 17, 7, 9); } } },
+  'author-draft': { ink: '#2f2b38', soft: '#a3162c', tilt: 0.015, back(g) { stock(g, COL.draft.page, wobble(9, 9, 3)); for (const y of [-26, -6, 14, 34]) stroke(g, [[-HW + 14, y], [HW - 14, y]], 'rgba(90,120,170,0.3)', 1.4); stroke(g, [[-HW + 34, -HH + 6], [-HW + 34, HH - 6]], 'rgba(224,36,60,0.5)', 1.6); sketch(g, [[-HW + 8, -HH + 8], [HW - 8, -HH + 8], [HW - 8, HH - 8], [-HW + 8, HH - 8], [-HW + 8, -HH + 8]], 4, 1.8); } },
 };
-function fitText(g, text, font, size, max) { g.font = font(size); const w = g.measureText(text)?.width || 0; if (w > max) g.font = font(Math.floor(size * max / w)); }
+function fitText(g, text, font, size, max) { g.font = font(size); const w = g.measureText(text)?.width || 0; if (w > max) g.font = font(readable(Math.floor(size * max / w))); }
 const card = (kind, name, book, own) => part(own ? `be|card|${name}` : `au|${kind.slice(7)}|card|${name}`, [-HW - 26, -HH - 18, HW + 26, HH + 18], (g) => {
   const P = PAPER[kind], title = own ? book : `“${book}”`; P.back(g); g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillStyle = P.ink; fitText(g, name, (s) => `bold ${s}px ${P.font}`, 36, CARD.w - 76); g.fillText(name, 0, book ? -12 : 0);
-  if (book) { g.fillStyle = P.soft; fitText(g, title, (s) => `italic bold ${s}px ${P.font}`, 22, CARD.w - 84); g.fillText(title, 0, 20); }
+  g.fillStyle = P.ink; fitText(g, name, (s) => `800 ${s}px ${ROUND}`, 36, CARD.w - 76); g.fillText(name, 0, book ? -12 : 0, CARD.w - 60);
+  if (book) { g.fillStyle = P.soft; fitText(g, title, (s) => `italic 700 ${s}px ${ROUND}`, 22, CARD.w - 84); g.fillText(title, 0, 20, CARD.w - 60); }
 }, 2);
 /** A book boss (no title of his own: the line under his name) uses his book's paper. */
 const BOOK_PAPER = { editor: 'author-night', inkmaw: 'author-sunken', mort: 'author-horror', pen: 'author-western', perennial: 'author-green', grandfather: 'author-clock' };

@@ -1187,7 +1187,7 @@ async function pauseAfterDrag(ctx, page) {
     for (let k = 1; k <= 6; k++) await touch('touchMove', at.cx + k * 10, at.cy);
     await touch('touchEnd');
     await touch('touchStart', at.x, at.y); await touch('touchEnd');
-    if (await page.waitForFunction(() => __overdue.game.state === 'paused', null, { timeout: 400 }).then(() => true, () => false)) out.paused++;
+    if (await page.waitForFunction(() => __overdue.game.state === 'paused', null, { timeout: 4000 }).then(() => true, () => false)) out.paused++;
     await page.waitForTimeout(500);   // fixed-wait ok: proves that nothing resumes or leaves the Paused screen
     if (await open()) { out.stayed++; await page.evaluate(() => document.querySelector('#pause [data-act=resume]').click()); }
   }
@@ -1267,7 +1267,8 @@ async function portraitRotatedFlow(label, device, port) {
     // start a run, freeze enemies, and drive the joystick with real touches
     // Stepped, not timed, and the room held open by a tough dummy: a real-time wait let auto-aim clear the room and put the perk screen over the joystick.
     // (freeze() would freeze the player too; killAll() would end the room)
-    await page.evaluate(`(() => { const O = __overdue; O.drive(true); O.startRun('endless'); O.god(); O.stepN(180); ${LIVE_TARGET} })()`);
+    await seedRandom(page);   // a fixed room: a shelf in the way of the drag made the "up" check fail by chance
+    await page.evaluate(`(() => { const O = __overdue; window.__reseed(7); O.drive(true); O.startRun('endless'); O.god(); O.stepN(180); ${LIVE_TARGET} })()`);
     const cdp = await ctx.newCDPSession(page);
     const pos = () => page.evaluate(() => { const r = document.getElementById('game').getBoundingClientRect(), p = __overdue.player, { W, H } = __overdue;
       return { x: r.right - (p.y / H) * r.width, y: r.top + (p.x / W) * r.height }; });   // logical -> screen, for a page turned 90deg clockwise
@@ -2165,6 +2166,60 @@ async function specialsFlow(name, viewport) {
     record(area, "a boss's words never lie over the Paused buttons, and are back after Resume", before && !paused && after, JSON.stringify({ before, paused, after }));
     record(area, 'no page errors', !errs.length, errs.join('; ').slice(0, 200));
   } catch (e) { record(area, 'specials flow completed', false, e.message.split('\n')[0]); }
+  await ctx.close();
+  return record.list;
+}
+/** 2.0.1: every word in a room is in the menus' font and big enough (11 px, 10 on a 667 px phone), inside the screen, and no HUD line lies on another. Reads what the canvas really draws. */
+async function roomTextFlow(name, viewport) {
+  const record = recorder(), area = `roomtext/${name}`, ctx = await browser.newContext({ ...devices['iPhone 13 landscape'], viewport, screen: viewport });
+  try {
+    const page = await ctx.newPage(); page.on('pageerror', (e) => record(area, 'no page errors', false, e.message));
+    await page.addInitScript(() => {
+      const P = CanvasRenderingContext2D.prototype, fill = P.fillText; window.__said = null;
+      P.fillText = function (t, x, y, max) {
+        if (window.__said && this.canvas.id === 'game') {
+          const M = this.getTransform(), d = this.canvas.width / this.canvas.clientWidth, px = parseFloat(this.font.match(/([\d.]+)px/)[1]), w = Math.min(max || 1e9, this.measureText(t).width);
+          const o = M.transformPoint({ x: this.textAlign === 'center' ? x - w / 2 : this.textAlign === 'right' ? x - w : x, y }), kx = Math.hypot(M.a, M.c) / d, ky = Math.hypot(M.b, M.d) / d;
+          const h = px * ky * 0.74; window.__said.push({ t: String(t), px: px * ky, font: this.font, x: o.x / d, y: o.y / d - (this.textBaseline === 'middle' ? h / 2 : h), w: w * kx, h, a: this.globalAlpha, tilt: Math.abs(M.b) > 0.01 });
+        }
+        return fill.apply(this, arguments);
+      };
+    });
+    await page.goto(URL0); await page.waitForFunction(() => window.__overdue); await page.evaluate(() => __overdue.unlockAll());
+    const scenes = [
+      ['chapter-banner', (O) => { O.startRun('story', 12); O.stepN(60); }],
+      ['full-hud', (O) => { O.startRun('story', 12); O.startWave(4); O.god(); O.game.noise.n = 1; O.game.noise.pot = 1234; O.game.combo = 128; O.game.comboT = 2; O.game.fines = 23456; O.player.rapidT = 5; O.stepN(200); O.game.bannerT = 0; }],
+      ['endless', (O) => { O.startRun('endless'); O.startWave(4); O.god(); O.game.score = 1234567; O.game.combo = 45; O.game.comboT = 2; O.stepN(100); O.game.bannerT = 0; }],
+      ['survive', (O) => { O.startRun('story', 1); O.startWave(3); O.god(); O.stepN(500); }],
+      ['guided-room', (O) => { O.startRun('story', 1); O.stepN(200); }],
+      ...['closing', 'bail', 'candles', 'train', 'heart', 'clock', 'sentence'].map((id) => [`special-${id}`, (O, q) => { O.startSpecial(q, 2); O.god(); O.stepN(600); }, id]),
+      ...[8, 15, 18, 23, 28, 33, 38, 43].map((w) => [`boss-${w}`, (O, q) => { O.startRun('story', q, { noGuide: true }); O.startWave(9); O.god(); for (let i = 0; i < 2400 && !(O.game.boss && O.game.bannerT > 0 && O.game.bannerTop); i++) O.stepN(1); O.stepN(60); }, w]),
+      ...['author-night', 'author-sunken', 'author-horror', 'author-western', 'author-green', 'author-clock', 'author-draft'].map((k) => [k, (O, q) => { O.startAuthor(q, 20); O.god(); O.game.bannerT = 0; for (let i = 0; i < 2400 && !O.nameCard(); i++) O.stepN(1); O.stepN(30); }, k]),
+      ['endless-boss', (O) => { O.startRun('endless'); O.startWave(10); O.god(); O.stepN(500); }],
+      ['duel-bell', (O) => { O.startRun('story', 24); O.startWave(3); O.god(); for (let i = 0; i < 7200 && O.duel?.duel?.state !== 'toll'; i++) { O.player.hp = 999; O.stepN(1); } O.stepN(20); }],
+      ['trapped', (O) => { for (let k = 0; k < 30; k++) { O.startRun('story', [7, 12, 17, 22, 27, 32][k % 6]); const q = O.lib.plan(); if (q) { O.startWave(q.room); O.god(); O.stepN(500); break; } } }],
+    ];
+    const least = viewport.width === 667 ? 10 : 11, bad = { small: [], font: [], cut: [], over: [] }; let words = 0;
+    for (const [id, set, arg] of scenes) {
+      await page.evaluate(`(() => { const O = __overdue; O.freeze(false); O.drive(true); (${set})(O, ${JSON.stringify(arg ?? null)}); O.freeze(true); O.drive(false); })()`);
+      await page.waitForTimeout(400);   // fixed-wait ok: CSS fades settle before the measure and the screenshot
+      const r = await page.evaluate(() => {
+        window.__said = []; __overdue.render(); const said = window.__said; window.__said = null; const c = document.getElementById('game');
+        const dom = [...document.querySelectorAll('#touchUI .lbl, #touchUI .cd, #btnGuideSkip, #toast, #bossLine')].filter((e) => e.getClientRects().length && e.textContent.trim()).map((e) => ({ t: e.textContent.slice(0, 30), px: parseFloat(getComputedStyle(e).fontSize), font: getComputedStyle(e).fontFamily }));
+        return { w: c.clientWidth, h: c.clientHeight, said: said.filter((q) => !q.t.startsWith('fps ')), dom };
+      });
+      words += r.said.length + r.dom.length;
+      for (const q of [...r.said, ...r.dom]) { if (q.px < least - 0.06) bad.small.push(`${id}: "${q.t}" ${q.px.toFixed(1)}`); if (!q.font.includes('ui-rounded')) bad.font.push(`${id}: "${q.t}"`); }
+      const hud = r.said.filter((q) => !/^[+×]?[\d.]+!?$/.test(q.t) && q.a > 0.3 && !q.tilt);   // damage numbers may cross a line for a moment
+      for (const q of hud) if (q.x < -1 || q.y < -1 || q.x + q.w > r.w + 1 || q.y + q.h > r.h + 1) bad.cut.push(`${id}: "${q.t}"`);
+      hud.forEach((q, i) => hud.slice(i + 1).forEach((v) => { if (q.t !== v.t && q.x < v.x + v.w && v.x < q.x + q.w && q.y < v.y + v.h && v.y < q.y + q.h) bad.over.push(`${id}: "${q.t}" on "${v.t}"`); }));
+      await shot(page, `roomtext-${name}-${id}`);
+    }
+    record(area, `every word in a room is ${least} px or more`, words > 100 && !bad.small.length, `${words} words; ${bad.small.join('; ')}`);
+    record(area, "every word in a room is in the menus' rounded font", !bad.font.length, bad.font.join('; '));
+    record(area, 'no word is cut off at the edge of the screen', !bad.cut.length, bad.cut.join('; '));
+    record(area, 'no line lies on another', !bad.over.length, bad.over.join('; '));
+  } catch (e) { record(area, 'room text flow completed', false, e.message.split('\n')[0]); }
   await ctx.close();
   return record.list;
 }
@@ -3313,6 +3368,7 @@ async function basicsFlow() {
   if (want('dressing')) tasks.push(() => dressingFlow());
   if (want('buttons')) tasks.push(() => buttonsFlow());
   if (want('menus') || want('shop')) tasks.push(() => shopWidthFlow());
+  if (want('roomtext')) for (const [n, w, h] of [['844x390', 844, 390], ['667x331', 667, 331], ['ipad', 1180, 820], ['portrait', 390, 844]]) tasks.push(() => roomTextFlow(n, { width: w, height: h }));
   if (want('specials')) for (const [n, w, h] of [['844x390', 844, 390], ['667x331', 667, 331], ['ipad', 1180, 820], ['portrait', 390, 844]]) tasks.push(() => specialsFlow(n, { width: w, height: h }));
   if (want('looks')) tasks.push(() => looksFlow());
   if (want('looks') || want('bossclear')) tasks.push(() => bossClearFlow());

@@ -21,6 +21,7 @@
 //           { type: 'spawn', cost } (monsters from the wing's mix) · { type: 'push', dx, dy } (carry the player) ·
 //           { type: 'spend', book } (a thrown book is used up) · { type: 'done' } · { type: 'fail' }
 // Failing costs nothing: the room goes on as a normal clear room. Winning ends it with a better pick (or double fines after a Rare door).
+import { ROUND, readable } from './roomtext.js';
 import { SPECIALS } from './specials/index.js';
 import { thin, makeField, clearBand, keepOut, clearOf, nudge, DROP, markerAt, ARROW, HOP, TOP } from './specials/place.js';
 import { addMechanic } from './mechanics.js';
@@ -152,7 +153,7 @@ function drawHud(ctx) {
   const g = run.mod.goal(run.s), t = Math.ceil(g.left);
   const text = `${run.mod.title}  ${g.n}/${g.of}  ·  ${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
   ctx.save();
-  ctx.font = '700 15px system-ui, sans-serif'; ctx.textAlign = 'center';
+  ctx.font = `800 ${readable(15 * uiK) / uiK}px ${ROUND}`; ctx.textAlign = 'center';
   ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(0,0,0,0.75)'; ctx.strokeText(text, UW / 2, 45);
   ctx.fillStyle = '#cfe8ff'; ctx.fillText(text, UW / 2, 45);
   ctx.restore();

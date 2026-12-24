@@ -1,5 +1,6 @@
 // Rendering: the background, lighting, every draw* function, the HUD and touch controls. Reads state.js; changes nothing in the game.
 // Split out of main.js in v1.24.1 with no behaviour change.
+import { ROUND, readable, signScale } from './roomtext.js';
 import { bossLit, faint, BOSS_FLASH } from './flash.js';
 import { drawFallen } from './boss-authors.js';
 import { entranceOn, entranceHides, entranceNamed, entranceShake, drawEntranceFloor, drawEntranceTop } from './entrance-live.js';
@@ -498,7 +499,7 @@ export function render() {
   drawEntranceTop(ctx, drawPlayer, drawBossFrame);   // a story boss arrives: over everything in the room, under the HUD
   if (!entranceOn()) for (const t of texts) {
     ctx.globalAlpha = clamp(t.life / t.max * 1.5, 0, 1);
-    ctx.font = `bold ${t.size}px ui-monospace, Menlo, Consolas, monospace`;
+    ctx.font = `800 ${t.size}px ${ROUND}`;
     ctx.textAlign = 'center';
     ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(26,13,16,0.92)'; ctx.strokeText(t.text, t.x, t.y);
     ctx.fillStyle = t.color; ctx.fillText(t.text, t.x, t.y);
@@ -714,13 +715,14 @@ function drawBoss(e, look, white) {
   ctx.fillStyle = e.spineCol || '#2a0f66'; ctx.fillRect(-6, -37, 12, 74);
   // Foil name plate under the tome
   const label = short(e.name.toUpperCase(), 16);
-  ctx.font = 'bold 9px ui-monospace, Menlo, monospace';
+  const up = signScale(9); ctx.save(); ctx.translate(0, 38.5); ctx.scale(up, up); ctx.translate(0, -38.5);   // the plate hangs under the tome and grows downwards
+  ctx.font = `800 9px ${ROUND}`;
   const pw = Math.max(48, ctx.measureText(label).width + 14);
   ctx.fillStyle = OUTLINE; ctx.beginPath(); ctx.roundRect(-pw / 2 - 1.5, 38.5, pw + 3, 17, 4); ctx.fill();
   ctx.fillStyle = e.spineCol || '#2a0f66'; ctx.beginPath(); ctx.roundRect(-pw / 2, 40, pw, 14, 3); ctx.fill();
   ctx.strokeStyle = '#d4a72c'; ctx.lineWidth = 1; ctx.strokeRect(-pw / 2 + 2.5, 42.5, pw - 5, 9);
   ctx.fillStyle = '#e8c35a'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(label, 0, 47.5);
-  ctx.textBaseline = 'alphabetic';
+  ctx.textBaseline = 'alphabetic'; ctx.restore();
   // The eye, set into the spine
   ctx.fillStyle = '#120a06'; ctx.beginPath(); ctx.ellipse(0, 0, 18.5, 13.5, 0, 0, TAU); ctx.fill();
   ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(0, 0, 17, 12, 0, 0, TAU); ctx.fill();
@@ -877,9 +879,12 @@ function drawCoin(x, y) {
 // ======================================================================
 // HUD, touch controls and text
 // ======================================================================
-const FONT = (px, w = 'bold') => `${w} ${px}px ui-monospace, Menlo, Consolas, monospace`;
-function txt(t, x, y, px, color, align = 'left') {
-  ctx.font = FONT(px); ctx.textAlign = align;
+const FONT = (px, w = 800) => `${w} ${px}px ${ROUND}`;
+/** HUD text, never smaller than can be read. max: the room it has, in HUD px (a long name shrinks to fit, then narrows). */
+function txt(t, x, y, px, color, align = 'left', max = 0) {
+  px = readable(px * uiK) / uiK; ctx.font = FONT(px);
+  if (max) { const w = ctx.measureText(t).width; if (w > max) { px = readable(px * max / w * uiK) / uiK; ctx.font = FONT(px); if (ctx.measureText(t).width > max) { ctx.save(); ctx.translate(x, y); ctx.scale(max / ctx.measureText(t).width, 1); txt(t, 0, 0, px, color, align); ctx.restore(); return; } } }
+  ctx.textAlign = align;
   ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(0,0,0,0.75)'; ctx.strokeText(t, x, y);
   ctx.fillStyle = color; ctx.fillText(t, x, y);
 }
@@ -962,7 +967,7 @@ function drawHUD() {
   // Boss bar
   if (game.boss) {
     const b = game.boss, bw = Math.min(460, UW - 120), bx = (UW - bw) / 2, by = PORTRAIT ? 86 : UH - 34;
-    txt(`${b.name}`, UW / 2, by - 6, 13, '#d6c8ff', 'center');
+    txt(`${b.name}`, UW / 2, by - 6, 13, '#d6c8ff', 'center', UW - 40);
     ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(bx - 2, by - 2, bw + 4, 14);
     ctx.fillStyle = b.phase === 3 ? '#ff2d55' : b.bar || '#6c3cff'; ctx.fillRect(bx, by, bw * clamp(b.hp / b.maxHp, 0, 1), 10);
     ctx.fillStyle = 'rgba(255,255,255,0.4)'; ctx.fillRect(bx + bw * 0.33, by, 2, 10); ctx.fillRect(bx + bw * 0.66, by, 2, 10);
@@ -979,16 +984,16 @@ function drawHUD() {
       const x0 = bossStripX0(), w = Math.max(200, UW - 2 * x0), y0 = 56;   // starts right of the hearts block (it is scaled up on phones)
       ctx.globalAlpha = a * 0.6; ctx.fillStyle = '#000'; ctx.fillRect(x0, y0, w, game.bannerSub ? 62 : 42);
       ctx.globalAlpha = a;
-      txt(game.banner, UW / 2 + slide, y0 + 32, 30, '#fff3c4', 'center');
-      if (game.bannerSub) txt(game.bannerSub, UW / 2 - slide, y0 + 53, 14, '#d6c8ff', 'center');
+      txt(game.banner, UW / 2 + slide, y0 + 32, 30, '#fff3c4', 'center', w - 20);
+      if (game.bannerSub) txt(game.bannerSub, UW / 2 - slide, y0 + 53, 14, '#d6c8ff', 'center', w - 20);
     } else {
     const kicker = isStory() && (game.banner.startsWith('ROOM ') || game.banner === game.titleBanner) ? game.kicker : '';   // book and chapter over the room number
     const h = (game.bannerSub ? 84 : 60) + (kicker ? 22 : 0), top = UH / 2 - (kicker ? 114 : 92), y = clearOfLanding(top, h, bossSpot()) - top + UH / 2;   // y = the strip's middle line
     ctx.globalAlpha = a * 0.6; ctx.fillStyle = '#000'; ctx.fillRect(0, y - UH / 2 + top, UW, h);
     ctx.globalAlpha = a;
-    if (kicker) txt(kicker, UW / 2 + slide, y - 93, 16, '#9be7dc', 'center');
-    txt(game.banner, UW / 2 + slide, y - 50, 44, '#fff3c4', 'center');
-    if (game.bannerSub) txt(game.bannerSub, UW / 2 - slide, y - 22, 16, '#d6c8ff', 'center');
+    if (kicker) txt(kicker, UW / 2 + slide, y - 93, 16, '#9be7dc', 'center', UW - 60);
+    txt(game.banner, UW / 2 + slide, y - 50, 44, '#fff3c4', 'center', UW - 60);
+    if (game.bannerSub) txt(game.bannerSub, UW / 2 - slide, y - 22, 16, '#d6c8ff', 'center', UW - 60);
     }
     ctx.globalAlpha = 1;
   }
@@ -1051,7 +1056,7 @@ function drawGuidePrompt() {
   ctx.font = FONT(18);
   const w = Math.min(UW - 40, ctx.measureText(text).width + 36), y = 118;
   ctx.globalAlpha = 0.65; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.roundRect((UW - w) / 2, y - 22, w, 34, 17); ctx.fill(); ctx.globalAlpha = 1;
-  txt(text, UW / 2, y + 1, 18, '#fff3c4', 'center');
+  txt(text, UW / 2, y + 1, 18, '#fff3c4', 'center', w - 16);
   btnDash.classList.toggle('guide-hl', b.hl === 'dash' && !g.used);
   btnShhh.classList.toggle('guide-hl', b.hl === 'shhh' && !g.used);
 }
@@ -1067,8 +1072,8 @@ function cooldown(x, y, label, k, color, secs = 0) {
   ctx.textAlign = 'center';
   if (!ready && secs > 0) {
     ctx.font = FONT(12); ctx.fillStyle = '#ddd'; ctx.fillText(secs < 1 ? secs.toFixed(1) : String(Math.ceil(secs)), x, y + 4);
-    ctx.font = FONT(7); ctx.fillStyle = '#888'; ctx.fillText(label, x, y + 31);
-  } else { ctx.font = FONT(label.length > 5 ? 7 : 9); ctx.fillStyle = '#fff'; ctx.fillText(label, x, y + 3); }
+    ctx.font = FONT(readable(7 * uiK) / uiK); ctx.fillStyle = '#888'; ctx.fillText(label, x, y - 24);   // above the ring: under it is off the screen
+  } else { ctx.font = FONT(readable((label.length > 5 ? 7 : 9) * uiK) / uiK); ctx.fillStyle = '#fff'; ctx.fillText(label, x, y + 3); }
 }
 
 /** Touch buttons: ring fills as it recharges, a countdown shows, and it lights up when ready. */
@@ -1178,7 +1183,7 @@ function drawStatus(e) {
   for (let i = 0; i < kinds.length; i++) {
     ctx.drawImage(statusSprite(kinds[i]), x0 + i * sz, y0, sz, sz);
     if (kinds[i] === 'ink' && e.inkStacks > 1) {   // v1.23.0: ink stacks show as a count on the drop
-      ctx.font = `bold ${Math.round(sz * 0.55)}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = FONT(readable(sz * 0.55)); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.lineWidth = 3; ctx.strokeStyle = '#1a1030'; ctx.fillStyle = '#fff';
       const tx = x0 + i * sz + sz / 2, ty = y0 + sz * 0.62, t = '×' + e.inkStacks;
       ctx.strokeText(t, tx, ty); ctx.fillText(t, tx, ty);
