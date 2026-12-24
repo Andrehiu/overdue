@@ -647,8 +647,7 @@ function drawBossFrame(ctx, e, white = false) {
 }
 addMonster('boss', { draw: (ctx, e) => drawBossFrame(ctx, e) });
 addBoss('author', { draw: (g, e, look, white) => drawBoss(e, look, white) });
-import { drawHarbourLook } from './art/harbour-looks.js';
-addBoss('harbourmaster', { draw: (g, e, look, white) => { const k = window.__hl; if (!k) return drawHarbourmaster(g, e, look, white); if (!white) drawHarbourLook(g, k, { flip: e.h.lane === 0 && ['sail', 'swap', 'back'].includes(e.h.mode), aim: look, time: e.t, phase: e.phase }); } });
+addBoss('harbourmaster', { draw: drawHarbourmaster });
 
 /** The title only: now and then the top right wall lamp dims and comes back (title-flicker.js). Off with reduced motion or without flashes. */
 const flicker = {};
