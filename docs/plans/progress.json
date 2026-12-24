@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-24T07:38:37Z",
- "headline": "Everything for 2.0 with 2.1 is in, and in the preview. The last full check is running. Nothing new is live.",
+ "updated": "2026-12-24T08:29:19Z",
+ "headline": "2.0 with 2.1 is ready: every check passed. It goes live when you say ship.",
  "stages": [
   {
    "id": "s01",
@@ -301,6 +301,13 @@
  ],
  "asks": [
   {
+   "id": "a10",
+   "order": 0,
+   "title": "Ship 2.0.0, with 2.1 inside?",
+   "link": "https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq",
+   "detail": "Every check passed. Say ship and it goes live for everyone. Best first: The Sunken Stacks, chapter 3 boss, on your iPhone."
+  },
+  {
    "id": "a3",
    "order": 1,
    "title": "Is the preview slower than the live game on your phone?",
@@ -323,6 +330,11 @@
   }
  ],
  "log": [
+  {
+   "id": "l78",
+   "at": "2026-12-24T08:29:19Z",
+   "text": "2.0 with 2.1: every check passed, waiting for ship"
+  },
   {
    "id": "l77",
    "at": "2026-12-24T07:38:37Z",
