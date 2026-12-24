@@ -516,7 +516,7 @@ async function screensFlow(name, opts, full) {
     }
     // v1.7.1: Mystery Shelf's bonus pick says why you get a second perk
     const bonusTitle = await page.evaluate(() => { const O = __overdue; O.game.bonusPicks = 1; O.showUpgrades(); return document.querySelector('#upgradeTitle').textContent; });
-    record(area, 'Mystery bonus pick is labelled 1 of 2', /^Mystery prize: bonus pick \(1 of 2\)/.test(bonusTitle.trim()) && await page.evaluate(() => !!document.querySelector('#upgradeTitle svg')), bonusTitle);
+    record(area, 'Mystery bonus pick is labelled 1 of 2', /^Mystery prize: bonus perk \(1 of 2\)/.test(bonusTitle.trim()) && await page.evaluate(() => !!document.querySelector('#upgradeTitle svg')), bonusTitle);
     // v1.14.1: Rare Books pick (+1 card, one stamped card that fits the build) and Mystery Shelf take-or-walk-away
     {
       const snap = await page.evaluate(() => { const O = __overdue; return { stats: JSON.parse(JSON.stringify(O.stats)), owned: { ...O.game.owned }, picks: O.game.picks.slice(), hp: O.player.hp, cards: O.game.cards }; });
@@ -809,7 +809,8 @@ async function menusFlow(name, opts) {
       }
       if (id === 'howto') {
         const txt = await page.textContent('#howto');
-        record(area, 'howto: no keyboard/mouse terms', !/WASD|Arrows|click|Space|Shift|Esc\b/i.test(txt), (txt.match(/WASD|Arrows|click|Space|Shift|Esc\b/i) || [''])[0]);
+        const key = txt.match(/WASD|Arrows|click|Space|Esc\b/i) || txt.match(/\bShift\b/);   // the Shift key, not a shift
+        record(area, 'howto: no keyboard/mouse terms', !key, key?.[0] || '');
         record(area, 'howto: mentions second-finger option and controller line', /second finger/.test(txt) && /Controller: left stick/.test(txt));
         const hl = await page.evaluate(`(${LUM})(getComputedStyle(document.querySelector('#howto .controls dd')).color)`);
         record(area, 'howto: text readable', hl < 0.1, `luminance ${hl.toFixed(2)}`);
@@ -825,7 +826,7 @@ async function menusFlow(name, opts) {
         record(area, 'howto: book rules only for the later books that are open', !none.btn && !none.lines.length && two.btn && two.lines.length === 1 && /Sunken Stacks The tide rises/.test(two.lines[0]) && all.lines.length === 6, JSON.stringify([none.lines, two.lines, all.lines.length]));
         record(area, 'howto: the book rules fit without scrolling', !all.fit.length && !all.pin.length, [...all.fit, ...all.pin].join('; '));
         await page.evaluate(() => { __overdue.setProgress(JSON.parse(window.__keep)); });
-        record(area, 'howto: Perks box present and fits the width', /Masterwork/.test(pb.text) && /Collected Work/.test(pb.text) && /once per run/.test(pb.text) && pb.right <= pb.vw + 1, `${Math.round(pb.w)} of ${pb.vw}`);
+        record(area, 'howto: Perks box present and fits the width', /Masterwork/.test(pb.text) && /Collected Work/.test(pb.text) && /once per shift/.test(pb.text) && pb.right <= pb.vw + 1, `${Math.round(pb.w)} of ${pb.vw}`);
       }
       await page.click(`#${id} [data-act=${back}]`); await page.waitForTimeout(250);
     }
@@ -1754,7 +1755,7 @@ async function eventsFlow(name, opts) {
     record(area, `${name}/${tag}: 4 books give nothing, the 5th gives exactly +1 perk pick`, win.at4.got === 4 && win.at4.bonus === 0 && win.at5.got === 5 && win.at5.bonus === 1, JSON.stringify(win));
     await page.evaluate(() => window.__stepUntil((O) => O.game.state === 'upgrade', 120 * 14));
     const title = await page.evaluate(() => ({ state: __overdue.game.state, title: document.querySelector('#upgradeTitle')?.textContent || '' }));
-    record(area, `${name}/${tag}: the bonus pick screen says Book drop`, title.state === 'upgrade' && /Book drop: bonus pick \(1 of 2\)/.test(title.title), JSON.stringify(title));
+    record(area, `${name}/${tag}: the bonus pick screen says Book drop`, title.state === 'upgrade' && /Book drop: bonus perk \(1 of 2\)/.test(title.title), JSON.stringify(title));
   }
   // ---- stacked bonus picks are counted together (Mystery + Book drop + the normal pick = 3)
   const picks = await page.evaluate(() => { const O = __overdue; O.freeze(true); O.startRun('story', 3); O.god(); O.game.bonusPicks = 2; O.game.bonusFrom = ['mystery', 'drop']; O.game.afterBonus = false; O.game.pickIsBonus = false;
