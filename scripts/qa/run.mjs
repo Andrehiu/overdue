@@ -3113,6 +3113,8 @@ async function newPlayerFlow(name, opts) {
     await page.reload(); await page.waitForTimeout(600);
     await tap('#title [data-act=story]'); await page.waitForTimeout(300);
     await page.waitForSelector(HIT('b0')); await tap(HIT('b0')); await page.waitForSelector(HIT('start')); await tap(HIT('start')); await page.waitForTimeout(400);
+    // room 2 of the first run waits, so a new start asks first (2.0.1)
+    record(area, 'a waiting run is named before a new start drops it', await page.evaluate(() => !document.querySelector('#dropRun').hidden)); await tap('#btnDropYes'); await page.waitForFunction(() => __overdue.game.state === 'playing');
     record(area, 'the guided room never appears again', await page.evaluate(() => !__overdue.guide && __overdue.game.wave === 1 && __overdue.game.state === 'playing'));
     // ---- Skip: a brand-new save, tap Skip -> straight into the regular room 1
     await page.evaluate(() => { __overdue.game.state = 'title'; localStorage.clear(); }); await page.reload();   // not mid-run: closing would bank into the cleared save
