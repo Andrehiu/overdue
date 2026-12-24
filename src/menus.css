@@ -83,7 +83,7 @@ body:not(.touch) .no-touch { display: inline; }
 /* =============================================================== the title: the original, quiet and dark (owner's choice): blurred room, glowing logo, glass buttons, typewriter letters.
    Only its small text follows the 11 px rule. Nothing here may get louder. */
 /* The title (2.0.1): the bookshelf after closing time. The picture is a canvas behind everything (src/title-shelf-live.js). */
-#title { isolation: isolate; justify-content: flex-start; gap: 0; --pad-t: max(var(--sa-t), calc(46px * var(--ui-scale))); --pad-b: max(4px, var(--sa-b)); background: var(--wall); }
+#title { position: fixed; isolation: isolate; justify-content: flex-start; gap: 0; --pad-t: max(var(--sa-t), calc(46px * var(--ui-scale))); --pad-b: max(4px, var(--sa-b)); background: var(--wall); }
 #title > :first-child, #title > :last-child { margin: 0; }
 #title.tall { --pad-t: 17vh; }
 .title-shelf { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
@@ -100,7 +100,7 @@ body:not(.touch) .no-touch { display: inline; }
 #title .menu button.primary { min-height: max(46px, calc(62px * var(--ui-scale))); font-size: max(16px, calc(21px * var(--ui-scale))); text-shadow: none; }
 #title .story-row button { min-height: max(46px, calc(62px * var(--ui-scale))); }
 .menu-grid button { font-size: max(12px, calc(16px * var(--ui-scale))) !important; white-space: normal !important; }
-#title .fine-count { color: var(--gold); }
+#title .cap.fine-count { color: var(--gold); opacity: 1; }
 #title .cap { font-size: max(11px, calc(13px * var(--ui-scale))); font-weight: 600; letter-spacing: -.02em; line-height: 1.1; color: var(--paper); opacity: .9; white-space: normal; }
 #title .primary .cap { color: var(--on-teal); font-weight: 800; opacity: 1; }
 #title.newcomer .logo { font-size: max(46px, calc(84px * var(--ui-scale))); }

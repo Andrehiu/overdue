@@ -2177,6 +2177,8 @@ async function titleFlow(name, viewport) {
   const boot = async () => { await page.goto(URL0); await page.waitForFunction(() => window.__overdue && document.querySelector('.title-shelf')?.width > 0); };
   const look = async (tag, more = '') => {
     await page.screenshot({ path: join(OUT, `title-${tag}-${name}.png`), animations: 'disabled' });
+    const noFs = await page.addStyleTag({ content: '.fs-only { display: none !important; }' });   // as on an iPhone
+    await page.screenshot({ path: join(OUT, `title-${tag}-${name}-iphone.png`), animations: 'disabled' }); await noFs.evaluate((e) => e.remove());
     const out = await page.evaluate(() => {
       const t = document.getElementById('title'), on = (e) => e.offsetParent && e.getClientRects().length, bs = [...t.querySelectorAll('button')].filter(on);
       return { fits: t.scrollHeight <= t.clientHeight + 2, small: bs.filter((b) => b.offsetHeight < 44).map((b) => b.dataset.act), cut: [...t.querySelectorAll('h1, p, button, .cap')].filter((e) => on(e) && e.scrollWidth > e.clientWidth + 2).map((e) => e.textContent.trim().slice(0, 30)),
@@ -2191,6 +2193,18 @@ async function titleFlow(name, viewport) {
     await boot(); await look('returning');
     await page.evaluate(() => { __overdue.startRun('story', 13); __overdue.startWave(3); });
     await boot(); await look('waiting', 'room 3');
+    for (const fines of [23456, 123456]) {
+      const out = await page.evaluate((n) => {
+        __overdue.setFines(n);
+        const b = document.querySelector('#title .shop-btn'), box = b.getBoundingClientRect(), r = document.createRange(), out = [];
+        for (const part of b.childNodes) { r.selectNodeContents(part); for (const q of r.getClientRects()) out.push(Math.max(box.left - q.left, q.right - box.right, box.top - q.top, q.bottom - box.bottom)); }
+        const cap = b.querySelector('.cap');
+        return { over: Math.round(Math.max(...out)), px: parseFloat(getComputedStyle(cap).fontSize), cap: cap.textContent };
+      }, fines);
+      record(area, `${fines.toLocaleString('en-US')} fines stay inside the Renovations button, caption 11 px or more`, out.over < -1 && out.px >= 11 && /fines to spend$/.test(out.cap), JSON.stringify(out));
+    }
+    const edges = await page.evaluate(() => { const r = document.getElementById('title').getBoundingClientRect(); return [r.left, r.top, innerWidth - r.right, innerHeight - r.bottom].map(Math.round); });
+    record(area, 'the wall fills the whole screen', edges.every((e) => e <= 0), edges.join(', '));
     const still = await page.evaluate(async () => { const c = document.getElementById('game'), a = c.toDataURL(); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); return a === c.toDataURL(); });
     record(area, 'the room behind the title is not drawn', still);
     await page.click('#title [data-act=story]');

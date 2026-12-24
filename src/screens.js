@@ -174,7 +174,9 @@ function stampNewPlayer() {
 // ---- Late fees UI: fines balance, Renovations shop, story wing select ----
 export function renderFineBadges() {
   for (const el of document.querySelectorAll('.fine-balance')) setText(el, `🪙 ${progress.fines.toLocaleString()} fines`);
-  for (const el of document.querySelectorAll('.fine-count')) el.textContent = progress.fines ? `· ${progress.fines.toLocaleString()} fines` : '';
+  const spend = $('#title .shop-btn .cap');   // the amount is the caption: five digits don't fit beside the name
+  spend.textContent = progress.fines ? `${progress.fines.toLocaleString()} fines to spend` : 'permanent upgrades';
+  spend.classList.toggle('fine-count', !!progress.fines);
 }
 
 /** A level as a row of small blocks: 3 of 10 filled. */
