@@ -822,8 +822,9 @@ const hazardSprite = (() => {
   const c = document.createElement('canvas'); c.width = c.height = 32; // 2x for HiDPI
   const g = c.getContext('2d'); g.scale(2, 2); g.translate(8, 8);
   g.fillStyle = '#120a06'; g.fillRect(-6.5, -7.5, 13, 15);
-  g.fillStyle = '#ff3b4e'; g.fillRect(-5, -6, 10, 12);
-  g.fillStyle = '#ffd0d5'; g.fillRect(-3, -3, 6, 1.6); g.fillRect(-3, 0.5, 6, 1.6);
+  g.fillStyle = '#ffe9dc'; g.fillRect(-5.4, -6.4, 10.8, 12.8);   // the pale edge: a shot stands out on a red lane too
+  g.fillStyle = '#ff2f45'; g.fillRect(-3.9, -4.9, 7.8, 9.8);
+  g.fillStyle = '#ffe9dc'; g.fillRect(-2.4, -2.6, 4.8, 1.5); g.fillRect(-2.4, 0.8, 4.8, 1.5);
   return c;
 })();
 function drawHazards() {

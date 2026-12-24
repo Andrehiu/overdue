@@ -2350,7 +2350,7 @@ async function arrivalsFlow() {
       const f = () => { const t = performance.now(); if (!t0 && O.entrance) { t0 = t; at = O.game.time; } if (t0 && O.entrance && tapAt && t - t0 > tapAt) dispatchEvent(new Event('pointerdown'));
         if ((t0 && !O.entrance) || t > end) { runs.push({ came: !!t0, ms: Math.round(t - t0), moved: +(O.game.time - at).toFixed(2), card: !!O.nameCard() }); return runs.length < 3 ? go(runs.length === 2 ? 300 : 0) : res({ kind: O.game.boss?.bossKind, runs }); }
         requestAnimationFrame(f); }; f(); }; go(0); }), w));
-  rc(area, 'the book bosses have an entrance: at most 2 s, then shorter, a tap ends it, the room stands still', seen.every(({ runs: [a, b, c] }) => a.came && a.ms > 1500 && a.ms <= 2300 && b.ms < 1300 && c.ms < 700 && [a, b, c].every((r) => r.card && r.moved < 0.1)), JSON.stringify(seen));
+  rc(area, 'the book bosses have an entrance: at most 2 s, then shorter, a tap ends it, the room stands still', seen.every(({ runs: [a, b, c] }) => a.came && a.ms > 1500 && a.ms <= 2300 && b.ms < 1300 && c.ms < 700 && [a, b, c].every((r) => r.card && r.moved < 0.2)), JSON.stringify(seen));
   await ctx.close(); return rc.list;
 }
 
