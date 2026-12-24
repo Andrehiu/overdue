@@ -11,9 +11,9 @@
 ## Running
 | Session | Task | Branch |
 |---|---|---|
-| session_014kswNmpM8geuTrHGCjumMD (authors artist, Opus) | Inkmaw kelp green, the Harbourmaster's bar blue, all 15 checked in the brighter light and the new water, sheet for the owner; then QA parts | `claude/authors-art` (at e803c5e) |
-| session_014kswNjiphHxtZ9fyaDQNBg (artist, Opus) | Clean-up done and merged (b51ae23). Free | `claude/water-clear` |
-| "Overdue 2.0 · code review of the 2.1 parts" (Opus) | Reads 4721066..8bdee3e for bugs, report about 14:15 | none |
+| session_014kswNmpM8geuTrHGCjumMD (authors artist, Opus) | Done and merged (acacf62). Free | `claude/authors-art` |
+| session_014kswNjiphHxtZ9fyaDQNBg (artist, Opus) | Clean-up merged (b51ae23); now a line about special rooms in the "Overdue 2.0" notice (words shown to the owner 13:15) | `claude/water-clear` |
+| session_014kswNhRFxQrG6ihHX6wfz6 (code review of the 2.1 parts, Opus) | Reads 4721066..8bdee3e for bugs, report about 14:15 | none |
 | session_014kswNizWV8a4sJ4TXn1geR (Sonnet) | Balance A: wings 2, 7, 13, 17, 20, 22, 25, 27 | `claude/special-balance-a` |
 | session_014kswNmNSQ6BSYPucAzjHhA (Sonnet) | Balance B: wings 30, 32, 35, 37, 40, 42 | `claude/special-balance-b` |
 
