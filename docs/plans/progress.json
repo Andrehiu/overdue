@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T11:54:19Z",
+ "updated": "2026-12-24T11:56:01Z",
  "headline": "Overdue 2.0 is live. Five helpers are now fixing everything on the 2.0.1 list.",
  "stages": [
   {
@@ -312,6 +312,20 @@
    "task": "2.0.1: three quiet title designs",
    "latest": "Drawing the grey British Shorthair, everywhere a cat appears",
    "note": "Working"
+  },
+  {
+   "id": "w55",
+   "order": 25,
+   "task": "New room layouts (2.0)",
+   "latest": "Rebuilding the library with the new pictures",
+   "note": "Working"
+  },
+  {
+   "id": "w56",
+   "order": 26,
+   "task": "New room layouts (2.0)",
+   "latest": "Drawing outfits and book covers for a real room",
+   "note": "Working"
   }
  ],
  "next": [
@@ -358,6 +372,11 @@
   }
  ],
  "log": [
+  {
+   "id": "l86",
+   "at": "2026-12-24T11:56:01Z",
+   "text": "You approved the library and the looks; two helpers started on 2.2"
+  },
   {
    "id": "l85",
    "at": "2026-12-24T11:54:19Z",
