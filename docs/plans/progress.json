@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T17:24:39Z",
+ "updated": "2026-12-24T17:56:31Z",
  "headline": "Overdue 2.0 is live. Five helpers are now fixing everything on the 2.0.1 list.",
  "stages": [
   {
@@ -372,6 +372,11 @@
   }
  ],
  "log": [
+  {
+   "id": "l94",
+   "at": "2026-12-24T17:56:31Z",
+   "text": "2.0.1 passed the full check and is in the preview. Two checks left"
+  },
   {
    "id": "l93",
    "at": "2026-12-24T17:24:39Z",
