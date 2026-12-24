@@ -15,11 +15,13 @@ export function puddleEdge(ctx, list, r, off = null, away = 0) {
     }
   }
 }
-function edge(ctx, list, r, alpha, off, away) {
-  ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); puddleEdge(ctx, list, r, off, away);
-  ctx.globalAlpha = 0.5 * alpha; ctx.strokeStyle = WATER.under; ctx.lineWidth = 4.6; ctx.stroke();
-  ctx.globalAlpha = alpha; ctx.strokeStyle = WATER.line; ctx.lineWidth = 2.2; ctx.stroke();
+// The outline only changes when a puddle comes or goes, so it is built once and drawn again every frame.
+let kept = null, keptList = [], keptR = 0;
+function outline(list, r) {
+  if (r !== keptR || list.length !== keptList.length || list.some((p, i) => p !== keptList[i])) { kept = new Path2D(); puddleEdge(kept, list, r); keptList = list.slice(); keptR = r; }
+  return kept;
 }
+function stroke(ctx, path, color, width, alpha) { ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.globalAlpha = alpha; ctx.strokeStyle = color; ctx.lineWidth = width; ctx.stroke(path); }
 /** On the floor. r = the radius that slows, life = s a puddle lasts, t = game time (0 with reduced motion). */
 export function drawPuddles(ctx, list, r, life, t) {
   if (!list.length) return;
@@ -31,10 +33,17 @@ export function drawPuddles(ctx, list, r, life, t) {
     ctx.moveTo(p.x + r, p.y); ctx.arc(p.x, p.y, r, 0, TAU);
   }
   ctx.fill();
-  edge(ctx, list, r - 1.1, 0.9);
+  const path = outline(list, r - 1.1);
+  stroke(ctx, path, WATER.under, 4.6, 0.45); stroke(ctx, path, WATER.line, 2.2, 0.9);
   ctx.strokeStyle = WATER.foam; ctx.lineWidth = 1.5; ctx.globalAlpha = 0.6; ctx.beginPath();   // two small waves on each
   for (const p of list) for (const [x, y, w] of [[-3, -5, 5], [3, 4, 6]]) { const o = Math.sin(t * 2.4 + p.x + y) * 1.5; ctx.moveTo(p.x + x - w + o, p.y + y); ctx.quadraticCurveTo(p.x + x + o, p.y + y - 4, p.x + x + w + o, p.y + y); }
   ctx.stroke(); ctx.restore();
 }
-/** Over the dark: the edge again, as the tide does, so a puddle shows away from the lamps; never across the player at `p`. */
-export function drawPuddlesTop(ctx, list, r, p) { if (!list.length) return; ctx.save(); edge(ctx, list, r - 1.1, 0.6, p, 26); ctx.restore(); }
+/** Over the dark: the light line again, as the tide does, so a puddle shows away from the lamps; never across the player at `p`. */
+export function drawPuddlesTop(ctx, list, r, p) {
+  if (!list.length) return;
+  const e = r - 1.1;
+  let path = outline(list, e);
+  if (list.some((q) => Math.hypot(q.x - p.x, q.y - p.y) < e + 26)) { path = new Path2D(); puddleEdge(path, list, e, p, 26); }   // only beside the player is it built anew
+  ctx.save(); stroke(ctx, path, WATER.line, 2.2, 0.6); ctx.restore();
+}

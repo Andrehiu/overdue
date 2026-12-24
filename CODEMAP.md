@@ -148,7 +148,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/status.js` | 146 | Status effects (v1.15.0 part A): ink, chill, static + Pop-up Book maths. Pure module (no DOM), unit-tested. |
 | `src/stopped.js` | 15 | What stopped you, by its shown name, for the end screen. `src` is the id of the last heart's source (game.lastHit). Pure; nothing is saved. |
 | `src/story-end.js` | 12 | The last scene of the story, one step at a time (pure, test/story-end.test.js). The room behind it is over: whatever arrives late (a blot |
-| `src/story.js` | 334 | Story mode: handmade library wings (7 rooms each in Act I, 9 in Act II), unlocked in order. Pure module (no DOM) so it is unit-tested. |
+| `src/story.js` | 345 | Story mode: handmade library wings (7 rooms each in Act I, 9 in Act II), unlocked in order. Pure module (no DOM) so it is unit-tested. |
 | `src/themes.js` | 71 | Act themes (v1.16.0): one object per act, read by buildBackground() and the lamp glow in main.js. |
 | `src/tide.js` | 55 | Rising tide (v1.30.0, wing 17 "The Floodgates"): every TIDE.period seconds the water creeps over the stone next to it. |
 | `src/title-shelf-live.js` | 62 | Puts the title's bookshelf (src/art/title-shelf.js) on the screen: one canvas behind the title's words, painted once when the title |
@@ -191,7 +191,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/art/menu-icons.js` | 74 | Menu icons drawn by us: SVG text in a 48 x 48 box, ink outlines like the cast. Pure strings: no DOM, no network. |
 | `src/art/monster-dress.js` | 256 | The common monsters in their book's clothes (books 2 to 7). The monsters themselves are in src/enemy-art.js; this file only adds pieces to them. |
 | `src/art/night-editor.js` | 338 | The Night Editor (art for v2.0.0): the boss of The Night Shift, a huge owl editor who sleeps at the desk. Drawing only, no game rules. |
-| `src/art/puddles.js` | 41 | The puddles Damp monsters leave (src/editions.js): the tide's bright water with its light edge. Each is a true circle, as wide as it slows. |
+| `src/art/puddles.js` | 50 | The puddles Damp monsters leave (src/editions.js): the tide's bright water with its light edge. Each is a true circle, as wide as it slows. |
 | `src/art/rim.js` | 33 | The light rim round the librarian's body (src/clarity.js says how strong). One ready-made sprite per librarian, so one drawImage a frame: |
 | `src/art/shelf.js` | 664 | The bookshelf (art for v2.0.0): the story menu, the open book, torn pages and the "Overdue 2.0" notice. Drawing and layout only, no game rules. |
 | `src/art/specials-clock.js` | 40 | "Stop the clock" (The Clockwork Archive): three great floor gears, each with a brake lever that rides round on it. |
@@ -256,7 +256,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/book-shapes.test.js` | 142 | The rooms of books 3 to 7: every new shape on every screen size, dense and sparse, and again under its own book's rule. |
 | `test/books.test.js` | 41 | The seven books' lists and helpers (src/books.js). Pure data, no DOM. |
 | `test/boss-colours.test.js` | 55 | Every boss in his book's colour (BOSS_HUES in src/palette.js): by name, away from the player's colours and the gold of coins, and clear of his own floor. |
-| `test/boss-family.test.js` | 38 | Weak perk families' own damage counts for more against bosses (story only; main.js applies it). |
+| `test/boss-family.test.js` | 50 | Weak perk families' own damage counts for more against bosses (story only; main.js applies it). |
 | `test/boss-names.test.js` | 38 | The names of the bosses of chapters 1-4 (src/boss-names.js): one each, short, no doubles, and nothing of theirs in a save. |
 | `test/bot-books.test.js` | 15 | The balance bot's per-book play (scripts/bot-books.mjs): the walk around shelves. |
 | `test/btnfade.test.js` | 11 |  |
@@ -847,7 +847,7 @@ stepStoryEnd:5
 
 ## src/story.js
 
-chapterCache:29 · chapterFor:31 · roomsIn:41 · eliteRoom:42 · bossRoom:43 · curveRoom:44 · SURVIVE_CHUNKS:52 · SURVIVE_ROOMS:53 · roomGoal:55 · SPECIAL_ROOMS:59 · specialRoom:60 · specialTier:62 · everyRoom:73 · WINGS:74 · NEW_BOOKS:141 · addBook:142 · actOf:152 · roomKind:155 · capTier:169 · wingBudget:170 · wingHp:171 · paceTier:176 · rawGap:182 · easeGap:186 · difficulty:187 · threat:218 · mix:222 · eliteOf:225 · composeRoom:230 · composeExtra:263 · layoutSeed:269 · forcedRoom:271 · openShape:274 · roomShape:280 · roomReward:292 · firstClearBonus:297 · FAMILY_PERKS:304 · BOSS_FAMILY:309 · ROOM_FAMILY:321 · SOURCE_FAMILY:322 · bossFamilyMult:324 · familyMult:328
+chapterCache:31 · chapterFor:33 · roomsIn:43 · eliteRoom:44 · bossRoom:45 · curveRoom:46 · SURVIVE_CHUNKS:54 · SURVIVE_ROOMS:55 · roomGoal:57 · SPECIAL_ROOMS:61 · specialRoom:62 · specialTier:64 · everyRoom:75 · WINGS:76 · NEW_BOOKS:143 · addBook:144 · actOf:154 · roomKind:157 · capTier:171 · wingBudget:172 · wingHp:173 · paceTier:178 · rawGap:184 · easeGap:188 · difficulty:189 · threat:220 · mix:224 · eliteOf:227 · composeRoom:232 · composeExtra:265 · layoutSeed:271 · forcedRoom:273 · openShape:276 · roomShape:282 · roomReward:294 · firstClearBonus:299 · FAMILY_PERKS:306 · BOSS_FAMILY:311 · ROOM_FAMILY:324 · SOURCE_FAMILY:325 · bossFamilyMult:327 · bookGain:331 · familyMult:339
 
 ## src/themes.js
 
@@ -1045,7 +1045,7 @@ POSES:24 · DESK_POSES:25 · PHASES:26 · POSE_S:28 · COL:32 · TRIM:38 · EDIT
 
 ## src/art/puddles.js
 
-puddleAlpha:6 · puddleEdge:8 · edge:18 · drawPuddles:24 · drawPuddlesTop:40
+puddleAlpha:6 · puddleEdge:8 · outline:20 · stroke:24 · drawPuddles:26 · drawPuddlesTop:43
 
 ## src/art/rim.js
 
@@ -1562,8 +1562,9 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 
 - 9: every multiplier is between 1 and the cap, and SHHH!, duels and the rest never get one
 - 17: a family gains only on its own sources: Bookmarks do nothing for the cat, ink or a straight book
-- 25: Multi-shot is untouched except against the Perennial, and its picks fade the others out
-- 32: rooms: a weak family hits harder with its own damage only, and Multi-shot takes the extra away
+- 26: no Trilogy, Footnotes or Plot Twist level ever lowers damage, in any order
+- 37: Multi-shot alone gets nothing except against the Perennial
+- 43: rooms: a weak family hits harder with its own damage only, and Trilogy replaces the extra of books, not of the cat
 
 ## test/boss-names.test.js
 
