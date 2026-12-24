@@ -96,7 +96,7 @@ function hsl(h, s, l) { s /= 100; l /= 100; const a = s * Math.min(l, 1 - l), f 
 const stone = hsl(196, 9, plankL(22)), under = [stone]; S.WATER.tint.forEach((t, i) => under.push(mix(under[i], px(t), S.WATER.alpha[i])));
 
 test('enemies keep to the enemy hues, and the water and gauge never use them', () => {
-  for (const [who, cols] of Object.entries(S.COL)) for (const [n, hex] of Object.entries(cols)) assert.ok(isEnemyHue(hex) || L(px(hex)) > 0.7, `${who}.${n} ${hex}`);
+  for (const [who, cols] of Object.entries(S.COL)) if (!['inkmaw', 'books'].includes(who)) for (const [n, hex] of Object.entries(cols)) assert.ok(isEnemyHue(hex) || L(px(hex)) > 0.7, `${who}.${n} ${hex}`);
   for (const hex of [...S.WATER.tint, S.WATER.line, S.WATER.foam, S.WATER.under, S.WATER.rise, S.WATER.fall, S.WATER.kerb]) assert.ok(!isEnemyHue(hex), `${hex} belongs to the enemies`);
 });
 
@@ -111,5 +111,5 @@ test('bodies, pages and coins stand out from the dry floor by the game\'s margin
 
 test('far from any light the eyes, his head, the warnings and the water edge still read', () => {
   const dim = (c) => mix(c, [6, 4, 18], 0.8), floor = L(dim(under[3]));   // 0.8 dark = renderLights()
-  for (const [n, c, min] of [['eyes', px(S.SIGN.eye), 0.1], ['head', mix(dim(px(S.COL.inkmaw.body)), px(S.COL.inkmaw.body), S.DIM_LIFT), 0.02], ['danger', px(S.SIGN.danger), 0.1], ['shape under water', mix(dim(px('#a63a64')), px('#c9527a'), S.UNDER_LIFT), 0.02], ['edge', mix(dim(px(S.WATER.line)), px(S.WATER.line), S.EDGE_LIFT), 0.1]]) { const d = L(c) - floor; console.log(`dim ${n}: +${d.toFixed(3)}`); assert.ok(d >= min, `${n}: ${d.toFixed(3)}`); }
+  for (const [n, c, min] of [['eyes', px(S.SIGN.eye), 0.1], ['head', mix(dim(px(S.COL.inkmaw.body)), px(S.COL.inkmaw.body), S.DIM_LIFT), 0.02], ['danger', px(S.SIGN.danger), 0.1], ['shape under water', mix(dim(px('#6a70d8')), px('#8086ea'), S.UNDER_LIFT), 0.02], ['edge', mix(dim(px(S.WATER.line)), px(S.WATER.line), S.EDGE_LIFT), 0.1]]) { const d = L(c) - floor; console.log(`dim ${n}: +${d.toFixed(3)}`); assert.ok(d >= min, `${n}: ${d.toFixed(3)}`); }
 });

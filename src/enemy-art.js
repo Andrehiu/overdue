@@ -25,7 +25,7 @@ const lift = (hex, k = 0.15) => {
 
 /**
  * Body colours per type. Enemies own the red / orange / pink hues (see palette.js isEnemyHue, enforced in test/enemy-art.test.js);
- * the only exceptions are the gold golem and coin, allowed by name in GOLD_TYPES (and one boss: BLUE_BOSS in palette.js).
+ * the only exceptions are the gold golem and coin, allowed by name in GOLD_TYPES (and the bosses in BOSS_HUES, palette.js).
  */
 export const COL = {
   bunny: { body: '#ffbdd5', shade: '#7a3f55', ear: '#ff5c8a', eye: '#c0182b' },

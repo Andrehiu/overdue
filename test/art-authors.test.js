@@ -5,7 +5,6 @@ import { stubCanvas } from './art-stub.mjs';
 
 const { calls, ctx } = stubCanvas();
 const A = await import('../src/art/authors.js');
-const { isEnemyHue } = await import('../src/palette.js');
 const ENVS = [{ time: 3.7, motion: true, player: { x: 50, y: 80 } }, { time: 0.2, motion: true, player: { x: 900, y: 80 }, white: true }, { time: 9, motion: false, player: { x: 50, y: 80 } }, {}];
 const SHAPES = [{ x: 300, y: 200, r: 60 }, { x: 300, y: 200, r: 90, w: 40 }, { x: 300, y: 200, x2: 640, y2: 40, w: 26 }, { x: 5, y: 5 }];
 const boss = (kind, au = {}, more = {}) => ({ x: 400, y: 300, r: 40, vs: 1.2, phase: 1, flash: 0, t: 1, ...more, au: { kind, move: 'idle', k: 0, t: 0.1, under: false, stun: 0, marks: [], ...au } });
@@ -40,9 +39,7 @@ test('warmed sprites are not built again, and can be given back', () => {
     assert.equal(calls.canvases, n, `${kind} built ${calls.canvases - n} more`);
   }
 });
-test('covers keep to the enemy hues; pale paper, black and brass belong to nobody', () => {
-  const dark = (h) => [1, 3, 5].every((i) => parseInt(h.slice(i, i + 2), 16) < 64), pale = (h) => [1, 3, 5].every((i) => parseInt(h.slice(i, i + 2), 16) > 150);
-  for (const [who, cols] of Object.entries(A.COL)) for (const [n, hex] of Object.entries(cols)) assert.ok(isEnemyHue(hex) || pale(hex) || dark(hex), `${who}.${n} ${hex}`);
+test('every body has its own glow, bar and burst', () => {
   for (const k of A.AUTHOR_KINDS) assert.ok(A.AUTHOR_LOOK[k].glow && A.AUTHOR_LOOK[k].bar && A.AUTHOR_LOOK[k].burst.length);
 });
 test('the seam\'s own names and fields: line, sink, a landed stamp, no player in env', () => {

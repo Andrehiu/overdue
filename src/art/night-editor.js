@@ -30,7 +30,7 @@ export const MAX_DRAWS = 18;
 
 /** Body colours. All enemy hues (palette.js isEnemyHue) except the gold trim, like the golem. */
 export const COL = {
-  feather: ['#a8713f', '#9a5a2e', '#8a4522'],   // body per phase: tawny, chestnut, burnt umber
+  feather: ['#a8713f', '#9a5a2e', '#aa562a'],   // body per phase: tawny, chestnut, hot rust
   wing: ['#6f4728', '#63381d', '#552814'],
   face: '#ffe3bd', belly: '#f0cf9e', beak: '#f0a040', coat: '#41332c', cap: '#c9a06c', capBand: '#fff1dc',
   visor: '#6f8a3e', pen: '#ff3b4e', penTip: '#7a0f1c', stamp: '#c93a46', pad: '#ff4d5e', blush: '#e0a070',

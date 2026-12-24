@@ -52,7 +52,7 @@ export const COL = {
   mantis: { body: '#ef8f86', wing: '#f3c9b4', head: '#ffb09a', arm: '#d8505f', blade: '#ff6b6b', leg: '#c9536a' },
   rose1: { out: '#6d48b0', mid: '#9068d0', in: '#b592ec', face: '#f0dcff' },
   rose2: { out: '#843f9e', mid: '#b060cc', in: '#d694ea', face: '#fbdcff' },
-  rose3: { out: '#472a80', mid: '#6c42b4', in: '#9c72e2', face: '#e4ccff' },
+  rose3: { out: '#40206f', mid: '#6b36a4', in: '#9d59c6', face: '#ecd0ff' },
   root: { cane: '#c23a50', deep: '#7a1c34', raw: '#ff9aa6', thorn: '#ffe2d0', dry: '#a8654c', dryLt: '#cf8f6a' },
 };
 export const STEM = { stem: '#4c8a3f', leaf: '#5da04c', leafLt: '#7ab35a', deep: '#3f7a3a' };

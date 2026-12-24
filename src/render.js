@@ -9,7 +9,7 @@ import * as lib from './librarian-live.js';
 import { drawLooksFloor, drawLooksTop, drawWarmHit, drawLookThrown, drawLookOrbiter, drawSplitEnemy, drawLooksUnderfoot, drawLooksUnder, drawLooksOver, looksShake, ownBolts, setLookScale } from './looks-live.js';
 import { W, H, SAFE, CELL, COLS, ROWS, areaK, PORTRAIT } from './arena.js';
 import { under } from './btnfade.js';
-import { crowdAt, rimAlpha, overBoss, bossUnder, UNDER_TITLE } from './clarity.js';
+import { crowdAt, rimAlpha, overBoss, titleAlpha, UNDER_TITLE } from './clarity.js';
 import { drawRim } from './art/rim.js';
 import { vineRoom } from './mechanic-vines.js';
 import { vineCells } from './vines.js';
@@ -911,7 +911,7 @@ function drawHUD() {
   }
   // Wave info
   const left = enemies.length + telegraphs.length + spawnQueue.length;
-  if (titleCovers()) ctx.globalAlpha = UNDER_TITLE;
+  const seen = titleSeen(); ctx.globalAlpha = seen;
   if (isStory()) {
     txt(`ROOM ${game.wave}/${roomsIn(game.wingN)}`, UW / 2, 26, 18, game.diff && game.diff.kind !== 'normal' ? '#ffd54a' : '#e8d9b0', 'center');
     if (game.state === 'playing' && isSurvive()) drawSurviveTimer();
@@ -920,6 +920,7 @@ function drawHUD() {
     txt(`WAVE ${game.wave}`, UW / 2, 26, 18, '#e8d9b0', 'center');
     if (game.state === 'playing' && !game.boss) txt(`${left} disturbance${left === 1 ? '' : 's'} left`, UW / 2, 44, 11, 'rgba(232,217,176,0.8)', 'center');
   }
+  ctx.globalAlpha = Math.max(seen, UNDER_TITLE);
   if (noiseMeterShown()) drawNoise(isSurvive() ? 108 : 58);
   ctx.globalAlpha = 1;
   drawGuidePrompt();
@@ -979,10 +980,10 @@ function drawHUD() {
 
 /** A boss under the room title and noise meter: they fade, as DASH and SHHH! do. */
 const TITLE_BOX = { x: 0, y: 0, w: 0, h: 0 };
-function titleCovers() {
-  if (!game.boss) return false;
+function titleSeen() {
+  if (!game.boss) return 1;
   Object.assign(TITLE_BOX, { x: W / 2 - 95 * uiK, w: 190 * uiK, h: 72 * uiK });
-  return bossUnder(game.boss, TITLE_BOX);
+  return titleAlpha(game.boss, TITLE_BOX);
 }
 
 /** Story rooms show the meter, except while the boss-intro strip covers its spot. */

@@ -67,7 +67,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/catalogue.js` | 140 | Built-in book catalogue: the titles you throw and the authors bosses are named after. |
 | `src/centrepiece.js` | 25 | Which centrepiece lies in the middle of a story room (src/art/centrepieces.js draws it). Pure (no DOM), unit-tested. |
 | `src/chapters.js` | 18 | What a book's chapters (wings) are made of, by book id. Pure data (no imports), read through chapterFor(wing) in story.js. |
-| `src/clarity.js` | 34 | Who comes first in a full room: how strong the rim round the librarian is, how much your own books fade over a boss's face, and |
+| `src/clarity.js` | 36 | Who comes first in a full room: how strong the rim round the librarian is, how much your own books fade over a boss's face, and |
 | `src/clockwork-enemies.js` | 480 | The Clockwork Archive's monsters (book 6): Tick, Card Shark, Qwerty Crab, Cuckoo and the boss, The Grandfather. |
 | `src/codex-books.js` | 48 | The Codex by book: Field Notes grouped by the book each creature lives in, the torn pages and the librarians. |
 | `src/codex-creatures.js` | 45 | The creatures of the Codex's Field Notes, and when one counts as met. Pure (no DOM), unit-tested in test/codex-creatures.test.js. |
@@ -123,13 +123,13 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/night-editor.js` | 190 | The Night Editor, rules only: the boss of chapter 5 of The Night Shift. An owl asleep at a desk that noise wakes, once per phase. |
 | `src/noise-tide.js` | 116 | The tide of The Sunken Stacks (book 2), driven by noise: one water level, 0..3, for the whole room. Loud play raises it higher and sooner, |
 | `src/noise.js` | 96 | Noise (v1.32.0, story only): kills make the room louder, louder rooms pay a bigger bonus and wake more enemies, SHHH! banks it. |
-| `src/palette.js` | 56 | Projectile colours. Pure module (no DOM), unit-tested. |
+| `src/palette.js` | 68 | Projectile colours. Pure module (no DOM), unit-tested. |
 | `src/perf.js` | 78 | Phone performance meter (v1.28.2, URL only: ?perf=1). Imported by main.js but every export is a no-op unless state.js says PERF. |
 | `src/perfmath.js` | 22 | Phone performance meter maths (v1.28.2, ?perf=1). Pure (no DOM), unit-tested in test/perfmath.test.js. |
 | `src/pictures.js` | 40 | The ending after the last boss, over the whole screen. What it looks like is src/art/finale.js (drawing only); this file mounts it, |
 | `src/props.js` | 61 | Floor props (v1.26.0): a few dark, desaturated book piles, carts and chairs baked into the cached background. |
 | `src/quiet-one.js` | 342 | The Quiet One (book 3, The Horror): a former librarian with no mouth who hunts by sound and can't be killed. |
-| `src/render.js` | 1191 | Rendering: the background, lighting, every draw* function, the HUD and touch controls. Reads state.js; changes nothing in the game. |
+| `src/render.js` | 1192 | Rendering: the background, lighting, every draw* function, the HUD and touch controls. Reads state.js; changes nothing in the game. |
 | `src/room-events.js` | 106 | Room events (v1.29.0): Late return (a thief runs off with a book) and Book drop (grab golden books). Rules in src/events.js. |
 | `src/runlog.js` | 108 | Run log (v1.14.0): one compact record per finished run, kept on this phone, plus the "Share stats" code. |
 | `src/screens.js` | 584 | DOM screens: menus, settings, Renovations shop, story menus, backup codes, leaderboard, game over. |
@@ -146,7 +146,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/title-flicker.js` | 16 | The title's lamp: every 20 to 30 s the top right wall lamp dims and comes back, twice, softly (pure, test/title-flicker.test.js). |
 | `src/title-layer.js` | 23 | Puts the title's quiet touches (src/title-touches.js) on the screen: a small canvas between the dark veil and the text, half size, so it is as soft as the room behind it. |
 | `src/title-touches.js` | 62 | Quiet touches on the title: someone else is in the library. One at a time, in the middle of the lamp's long wait (src/title-flicker.js), never within 12 px of the text and buttons. |
-| `src/toon.js` | 137 | Toon renderer (v1.31.0, Cast redesign R1). The shared look of the cast: every part is a path + a base colour, cached ONCE into an |
+| `src/toon.js` | 145 | Toon renderer (v1.31.0, Cast redesign R1). The shared look of the cast: every part is a path + a base colour, cached ONCE into an |
 | `src/torn-pages-live.js` | 56 | Torn pages in the game: the drop, the pickup, the save and the drawing. Rules in torn-pages.js, art in art/shelf.js. |
 | `src/torn-pages.js` | 78 | Torn pages, rules only (pure, unit-tested in test/torn-pages.test.js): which main chapter hides which lost chapter's page, |
 | `src/unwritten-enemies.js` | 793 | The Unwritten's monsters (book 7): Typos, Red Pen, Blot, First Draft and the boss, The Ghostwriter. |
@@ -165,7 +165,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/art/dark-monsters.js` | 163 | Monsters in the dark: a thin moonlit edge outside the light. Drawing only: the lights themselves, hitboxes and game state are not touched. |
 | `src/art/entrances.js` | 104 | The rogue authors' entrances and the last hit of a story room. Drawing only: when and how long is src/entrance.js and src/look-moments.js. |
 | `src/art/finale.js` | 91 | The end of the whole game: one full-screen picture after The Ghostwriter falls, before the stats (not wired in yet). Drawing and layout only. |
-| `src/art/harbourmaster.js` | 74 | The Harbourmaster (wing 15's boss) in the toon style: the folded-paper flagship in the colours of his own harbour, with a peaked cap. Drawing only: |
+| `src/art/harbourmaster.js` | 68 | The Harbourmaster (wing 15's boss) in the toon style: the folded-paper flagship in the colours of his own harbour, with a peaked cap. Drawing only: |
 | `src/art/horror.js` | 735 | The Horror (book 3) art: The Quiet One, Squeaker, Long Arm, Whisperer, Mort Script, footprints, lamp flicker, theme, cover, spine, chapters. |
 | `src/art/librarians-2.js` | 407 | The next two librarians (art-librarians-2): the Archivist (with traps) and the Deputy (with the small duel), and their rescue poses. |
 | `src/art/librarians.js` | 526 | Two new librarians (art-librarians-1): the Cat and the Janitor, their rescue poses, and the "Who works tonight?" screen. |
@@ -179,7 +179,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/art/looks-turned.js` | 36 | Thrown books fly straight, and 100 can be in the air. Turning and shrinking a sprite for each one every frame costs several |
 | `src/art/looks.js` | 340 | Build looks (art-looks-1): what an Ink, Zap or Crit build looks like. Drawing only: no state, no timers, no particles, no Math.random. |
 | `src/art/menu-colors.js` | 6 | One colour per perk for its card (2.2 menu style, not wired in yet). Cream text (#fff4d8) on each is at least 5.5:1 (test/menu-style.test.js). |
-| `src/art/menu-foes.js` | 82 | Portraits of everything that can stop you (end of a shift) or that you have met (the Codex). A monster drawn from the side or the front poses with |
+| `src/art/menu-foes.js` | 86 | Portraits of everything that can stop you (end of a shift) or that you have met (the Codex). A monster drawn from the side or the front poses with |
 | `src/art/menu-icons.js` | 73 | Menu icons drawn by us: SVG text in a 48 x 48 box, ink outlines like the cast. Pure strings: no DOM, no network. |
 | `src/art/monster-dress.js` | 256 | The common monsters in their book's clothes (books 2 to 7). The monsters themselves are in src/enemy-art.js; this file only adds pieces to them. |
 | `src/art/night-editor.js` | 338 | The Night Editor (art for v2.0.0): the boss of The Night Shift, a huge owl editor who sleeps at the desk. Drawing only, no game rules. |
@@ -193,7 +193,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/art/specials-night.js` | 46 | "Closing time" (The Night Shift): four returned books on the floor, each with its own colour, and the gap in that colour waiting in the shelf. |
 | `src/art/specials-sunken.js` | 47 | "Bail out" (The Sunken Stacks): three big bronze valve wheels on leaking pipes, and the water climbing up the room. |
 | `src/art/specials-western.js` | 94 | "The train robbery" (The Western): a steam train that takes the whole room a minute to pass. Engine, tender, two freight cars and the mail car. |
-| `src/art/sunken.js` | 769 | The Sunken Stacks (book 2) art: Old Inkmaw, the tide and its gauge, and the coin, eel and boat in the toon look. |
+| `src/art/sunken.js` | 771 | The Sunken Stacks (book 2) art: Old Inkmaw, the tide and its gauge, and the coin, eel and boat in the toon look. |
 | `src/art/unwritten.js` | 858 | The Unwritten (book 7, the last) art: The Ghostwriter, Typos, Red Pen, Blot, First Draft, the floor that draws itself, theme, cover, spine, chapters. |
 | `src/art/western.js` | 897 | The Western (book 4) art: The Fastest Pen, the Gunslinger, Tumblepage, Rattlespine, Dust Jacket, Paper Vulture, the bell, the duel, theme, cover, spine, chapters. |
 | `src/specials/clockwork.js` | 69 | The Clockwork Archive's special room, "Stop the clock": three turning gears carry you; ride each to its brake before the hour strikes. Pure. |
@@ -214,11 +214,11 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/authors/author-western.js` | 46 | The Western's author: three quick shots down a line drawn on the floor. Shelves stop them: take cover or step aside. |
 | `src/authors/common.js` | 30 | Shared by the rogue authors' attacks (2.1). Pure: no DOM, no Math.random. |
 | `test/act2.test.js` | 130 | Act II foundation (v1.16.0): water layouts, themes, wings 11-12, tester-safe progress. Pure rules, no DOM. |
-| `test/art-authors.test.js` | 57 | The seven rogue authors (src/art/authors.js): every pose and mark on a stub canvas, the per-frame cost, and who owns which colour. |
+| `test/art-authors.test.js` | 54 | The seven rogue authors (src/art/authors.js): every pose and mark on a stub canvas, the per-frame cost, and who owns which colour. |
 | `test/art-clockwork.test.js` | 98 | The Clockwork Archive art (src/art/clockwork.js): every draw function runs for every state on a stub canvas, colours keep to their side, and the per-frame cost stays small. |
 | `test/art-conservatory.test.js` | 99 | The Overgrown Conservatory art (src/art/conservatory.js): every draw function runs for every state on a stub canvas, colours keep to their side, and the per-frame cost stays small. |
 | `test/art-dark-ending.test.js` | 48 | Monsters in the dark and the ending (src/art/dark-monsters.js, finale.js): everything draws on a stub canvas, on every screen, cheaply. |
-| `test/art-harbourmaster.test.js` | 49 | The Harbourmaster (src/art/harbourmaster.js): the one enemy allowed to be blue, and what keeps that readable. |
+| `test/art-harbourmaster.test.js` | 49 | The Harbourmaster (src/art/harbourmaster.js): what keeps a blue boss readable (every boss's colour: test/boss-colours.test.js). |
 | `test/art-horror.test.js` | 90 | The Horror art (src/art/horror.js): every draw function runs for every state on a stub canvas, colours keep to the enemy hues, and the per-frame cost stays small. |
 | `test/art-librarians-2.test.js` | 104 | The Archivist and the Deputy (src/art/librarians-2.js): every draw function in every state on a stub canvas, the player's colours only, floor contrast, reach, cost. |
 | `test/art-librarians.test.js` | 112 | The Cat and the Janitor (src/art/librarians.js): every draw function in every state on a stub canvas, the player's colours only, floor contrast, cost, and the choice screen. |
@@ -244,13 +244,14 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/book-progress.test.js` | 133 | What old and new saves have open under the books (src/book-progress.js). Saves in test/fixtures/saves are made up. |
 | `test/book-shapes.test.js` | 142 | The rooms of books 3 to 7: every new shape on every screen size, dense and sparse, and again under its own book's rule. |
 | `test/books.test.js` | 42 | The seven books' lists and helpers (src/books.js). Pure data, no DOM. |
+| `test/boss-colours.test.js` | 56 | Every boss in his book's colour (BOSS_HUES in src/palette.js): by name, away from the player's colours and the gold of coins, and clear of his own floor. |
 | `test/boss-names.test.js` | 38 | The names of the bosses of chapters 1-4 (src/boss-names.js): one each, short, no doubles, and nothing of theirs in a save. |
 | `test/bot-books.test.js` | 15 | The balance bot's per-book play (scripts/bot-books.mjs): the walk around shelves. |
 | `test/btnfade.test.js` | 11 |  |
 | `test/burst.test.js` | 28 | Every attack can be dodged: an elite's burst always leaves a gap a player fits through close to the elite. |
 | `test/centrepiece.test.js` | 57 | The middle of the room: which piece lies where, and that every piece stays flat, dull and inside the spawn zone. |
 | `test/chapters.test.js` | 30 | Chapter data (src/chapters.js): rooms, elite and boss room, curve, budget, unlock shift and theme come from the wing's book. |
-| `test/clarity.test.js` | 31 | In a full room you find yourself first, a boss keeps his face, and the title makes way for him (src/clarity.js, src/art/rim.js). |
+| `test/clarity.test.js` | 36 | In a full room you find yourself first, a boss keeps his face, and the title makes way for him (src/clarity.js, src/art/rim.js). |
 | `test/clockwork-enemies.test.js` | 264 | The Clockwork Archive's monsters and boss: every state change, fairness. Simulated players: clockwork-sim-*.test.js. |
 | `test/clockwork-rooms.test.js` | 143 | Book 6 in its own rooms (landscape phone grid): the chapters as data, the gears in every room, and The Grandfather's room, where |
 | `test/clockwork-sim-fights.test.js` | 23 | Simulated players against each Clockwork monster. npm test runs a short sample; CLOCK_SIM=100 runs the full table. |
@@ -288,6 +289,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/inkmaw.test.js` | 117 | Old Inkmaw's rules (src/inkmaw.js). |
 | `test/librarians.test.js` | 553 | The playable librarians (src/librarians.js, src/small-duel.js): pure rules, no DOM. `LIB_BALANCE=1 node --test test/librarians.test.js` |
 | `test/look-moments.test.js` | 49 |  |
+| `test/menu-foes.test.js` | 11 | Which portrait a menu shows (src/art/menu-foes.js): the author in his own chapter wears his prop. |
 | `test/menu-style.test.js` | 33 | The 2.2 menu style (docs/style-menus.md): readable colours, nothing under 11 px, no downloads, an icon for every Renovation. |
 | `test/merge-markers.test.js` | 15 | A leftover "=======" line sat in game.css from 1.26.3 to 1.35.0 and silently dropped the rule after it. |
 | `test/mix-a.test.js` | 31 | Books 3 and 4: each book's own monsters fill its rooms. Shares are of arrivals over rooms 1 to 8 (not the boss room), |
@@ -298,7 +300,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/new-perks.test.js` | 113 | v1.15.0 part B: Margin Notes, Last Chapter, Library Cat, Crossfire, plus the "What's new" card and NEW badges. Pure rules, no DOM. |
 | `test/newplayer.test.js` | 87 | New-player help (v1.13.0): menu unlock rules from saves, the guided-room flag, the Survive room table. Pure rules, no DOM. |
 | `test/night-editor-rules.test.js` | 135 | The Night Editor's rules (src/night-editor.js). The art has its own test (night-editor.test.js). |
-| `test/night-editor.test.js` | 45 | The Night Editor art (src/art/night-editor.js): every draw function runs for every state on a stub canvas, and stays inside its draw budget. |
+| `test/night-editor.test.js` | 41 | The Night Editor art (src/art/night-editor.js): every draw function runs for every state on a stub canvas, and stays inside its draw budget. |
 | `test/noise-tide.test.js` | 105 |  |
 | `test/noise.test.js` | 98 | Noise (v1.32.0): pure rules, no DOM. |
 | `test/old-saves-v131.test.js` | 56 | Saves and a backup code made by the real v1.31.0 game (test/fixtures/saves/v131-*: made-up play, no personal data), loaded by |
@@ -486,7 +488,7 @@ CURVE:9 · CURVE_ACT2:11 · CHAPTERS:13
 
 ## src/clarity.js
 
-RIM:4 · clamp01:5 · crowdAt:8 · rimAlpha:14 · away:17 · overBoss:21 · TALL:28 · bossUnder:30
+RIM:4 · clamp01:5 · crowdAt:8 · rimAlpha:14 · away:17 · overBoss:21 · TALL:28 · titleAlpha:30 · bossUnder:32
 
 ## src/clockwork-enemies.js
 
@@ -720,7 +722,7 @@ NOISE:4 · newNoise:25 · tierIndex:27 · tierOf:28 · startRoom:31 · onKill:39
 
 ## src/palette.js
 
-PLAYER:7 · ENEMY:26 · hueOf:29 · isEnemyHue:40 · bookLook:50
+PLAYER:7 · ENEMY:26 · hueOf:29 · BOSS_HUES:41 · isEnemyHue:52 · bookLook:62
 
 ## src/perf.js
 
@@ -747,8 +749,8 @@ QUIET:15 · SOUND:47 · QUIET_STATES:50 · MOVING:51 · noiseTier:53 · BODY:56 
 - **Background and lighting** (47–398): buildBackground:52 · drawRug:154 · drawSconce:165 · drawBracket:184 · drawFlagstones:200 · drawMast:218 · drawDeck:230 · drawHullRail:247 · drawWater:261 · waterTile:273 · drawWaterLive:274 · lampPositions:313 · lampList:320 · resetLights:322 · lightSprite:333 · glowCache:339 · glowSprite:340 · renderLights:350
 - **The frame: render() draws one frame, then the things it draws** (399–400): 
 - **The floor is baked at 2x (bg). Rescaling it to the screen every frame costs more than copying it, so a copy at the canvas's own** (401–861): fittedBg:406 · render:417 · drawThrownBook:509 · drawCat:539 · drawBook:554 · drawDashTrail:563 · drawMotes:576 · drawPlayer:591 · drawPlayerRim:615 · rim:621 · artEnv:627 · drawEnemy:628 · drawBossFrame:636 · flicker:654 · titleLamp:655 · darkLight:663 · drawOnto:665 · darkEdges:666 · drawTells:673 · drawBoss:683 · TETHER_DASH:717 · drawTether:719 · drawPuddle:731 · drawStamp:738 · drawTelegraph:747 · drawEvent:756 · drawPickup:790 · hazardSprite:804 · drawHazards:812 · drawRing:830 · drawParticles:837 · drawParticleList:841 · drawCoin:855
-- **HUD, touch controls and text** (862–1118): FONT:865 · txt:866 · safeLeftHud:875 · heartScale:886 · bossStripX0:889 · drawHUD:891 · TITLE_BOX:981 · titleCovers:982 · noiseMeterShown:989 · drawNoise:992 · drawSurviveTimer:1005 · drawGuidePrompt:1022 · cooldown:1035 · btnCache:1051 · setTouchButton:1052 · buttonSpots:1066 · fadeButtons:1074 · drawCrosshair:1084 · drawStick:1093 · aimStickShown:1101 · drawAimStick:1106
-- **Status marks and hit feedback (their state lives in state.js; main.js updates it)** (1119–1191): statusSprites:1122 · statusSprite:1124 · drawStatus:1143 · drawZaps:1164 · drawHitFx:1176
+- **HUD, touch controls and text** (862–1119): FONT:865 · txt:866 · safeLeftHud:875 · heartScale:886 · bossStripX0:889 · drawHUD:891 · TITLE_BOX:982 · titleSeen:983 · noiseMeterShown:990 · drawNoise:993 · drawSurviveTimer:1006 · drawGuidePrompt:1023 · cooldown:1036 · btnCache:1052 · setTouchButton:1053 · buttonSpots:1067 · fadeButtons:1075 · drawCrosshair:1085 · drawStick:1094 · aimStickShown:1102 · drawAimStick:1107
+- **Status marks and hit feedback (their state lives in state.js; main.js updates it)** (1120–1192): statusSprites:1123 · statusSprite:1125 · drawStatus:1144 · drawZaps:1165 · drawHitFx:1177
 
 ## src/room-events.js
 
@@ -816,7 +818,7 @@ clamp:5 · inout:7 · glow:8 · oval:9 · isFree:12 · upright:13 · byLeft:14 �
 
 ## src/toon.js
 
-rgbOf:18 · toHex:19 · dark:21 · light:23 · cache:26 · cacheGet:27 · cacheSet:28 · cacheDrop:30 · inDetail:33 · dropDetail:39 · canvas:40 · spr:47 · tint:61 · white:67 · outlineOf:69 · goldOf:79 · redOf:80 · put:81 · lightBucket:85 · bucketVec:87 · WORLD_L:88 · toon:95 · tEll:109 · tBox:110 · tPoly:111 · fillEll:116 · stroke:117 · eyeWhite:121 · pupilSprite:126 · pupilAt:133
+rgbOf:18 · toHex:19 · dark:21 · light:23 · cache:26 · cacheGet:27 · cacheSet:28 · cacheDrop:30 · inDetail:33 · dropDetail:39 · canvas:40 · spr:47 · tint:61 · white:67 · outlineOf:69 · goldOf:79 · redOf:80 · put:81 · lightBucket:85 · bucketVec:87 · WORLD_L:88 · toon:95 · tEll:109 · tBox:110 · tPoly:111 · fillEll:116 · stroke:117 · eyeWhite:121 · pupilSprite:126 · pupilAt:133 · ringed:138
 
 ## src/torn-pages-live.js
 
@@ -912,7 +914,7 @@ tapCounts:18 · freeFinale:21 · at:22 · glow:23 · txt:24 · layoutFinale:26 �
 
 ## src/art/harbourmaster.js
 
-HARBOUR_COL:10 · along:14 · shape:15 · curve:16 · rimmed:18 · hull:27 · cap:42 · ship:52 · brow:56 · hangs:58 · drawHarbourmaster:60 · warmHarbourmaster:70
+HARBOUR_COL:10 · along:14 · shape:15 · curve:16 · rimmed:18 · hull:21 · cap:36 · ship:46 · brow:50 · hangs:52 · drawHarbourmaster:54 · warmHarbourmaster:64
 
 ## src/art/horror.js
 
@@ -974,7 +976,7 @@ PERK_COLOR:2
 
 ## src/art/menu-foes.js
 
-face:16 · OWN:17 · room:40 · worms:41 · POSE:43 · BOSS:55 · ENV:56 · FOES:57 · shots:58 · shot:60 · foeFor:72 · drawFoe:78
+face:17 · OWN:18 · room:41 · worms:42 · POSE:44 · BOSS:56 · ENV:57 · FOES:58 · shots:59 · shot:61 · foeFor:73 · likeness:76 · drawFoe:82
 
 ## src/art/menu-icons.js
 
@@ -1030,9 +1032,9 @@ wheel:5 · crate:6 · frame:7 · engine:9 · wagon:22 · track:38 · smoke:39 ·
 
 ## src/art/sunken.js
 
-- **Old Inkmaw: a giant old eel of ink and drowned books** (100–443): plate:105 · body:115 · bez:128 · NECK:131 · atWater:133 · neck:134 · coil:135 · fan:137 · tailUp:143 · tailFlat:149 · EYES:152 · FACE:154 · nib:155 · rag:158 · eyeBall:161 · eyes:168 · brows:169 · HEADBOX:170 · head:171 · glow:200 · collar:203 · splash:209 · steam:213 · star:217 · blot:219 · blotRim:225 · IP:229 · pose:240 · coilsOf:254 · tailOf:258 · headFrame:259 · pupils:260 · lungeLag:266 · cut:268 · trail:270 · taper:277 · lurkBook:281 · drawUnder:282 · underTell:290 · reach:301 · stuckBody:312 · stuckLift:314 · wreck:315 · drawDown:320 · drawInkmaw:328 · spare:377 · fanPath:379 · fillShape:382 · chev:386 · bang:387 · roarArcs:388 · drawInkmawTell:389 · overDark:395 · drop:430 · drawInkPool:431 · drawInkPoolTell:437 · drawInkGlob:438
-- **The tide: three depths of water with a clear edge, foam at the shelves, rising and falling signs, and a gauge** (444–669): outlines:449 · trace:480 · makeTide:482 · loopsOf:483 · sheet:486 · wetAt:487 · rnd:489 · dryShelves:491 · drawEdge:492 · layersOf:494 · marksOf:535 · levelOf:546 · nextLevel:547 · bakeList:554 · boxOf:561 · plain:567 · baked:571 · copy:583 · freeBaked:588 · drawTide:591 · arrow:612 · drawTideTell:619 · wade:642 · drawWade:648 · tube:654 · tubeGlass:658 · waveUp:659 · drawTideGauge:660
-- **Coin, eel, boat: today's three, in the toon look, at today's size** (670–769): crown:673 · dressed:675 · stand:679 · bigK:680 · dotEye:682 · coinSpr:684 · coinTurn:691 · drawCoin:692 · drawCoinTell:697 · eelSpr:704 · eelFin:717 · eelLurk:718 · EEL_PH:719 · eelPart:720 · ringsE:721 · turnTo:723 · drawEel:724 · drawEelTell:736 · boatSpr:747 · boatFull:758 · boatPose:759 · drawBoat:760 · drawBoatTell:764
+- **Old Inkmaw: a giant old eel of ink and drowned books** (102–445): plate:107 · body:117 · bez:130 · NECK:133 · atWater:135 · neck:136 · coil:137 · fan:139 · tailUp:145 · tailFlat:151 · EYES:154 · FACE:156 · nib:157 · rag:160 · eyeBall:163 · eyes:170 · brows:171 · HEADBOX:172 · head:173 · glow:202 · collar:205 · splash:211 · steam:215 · star:219 · blot:221 · blotRim:227 · IP:231 · pose:242 · coilsOf:256 · tailOf:260 · headFrame:261 · pupils:262 · lungeLag:268 · cut:270 · trail:272 · taper:279 · lurkBook:283 · drawUnder:284 · underTell:292 · reach:303 · stuckBody:314 · stuckLift:316 · wreck:317 · drawDown:322 · drawInkmaw:330 · spare:379 · fanPath:381 · fillShape:384 · chev:388 · bang:389 · roarArcs:390 · drawInkmawTell:391 · overDark:397 · drop:432 · drawInkPool:433 · drawInkPoolTell:439 · drawInkGlob:440
+- **The tide: three depths of water with a clear edge, foam at the shelves, rising and falling signs, and a gauge** (446–671): outlines:451 · trace:482 · makeTide:484 · loopsOf:485 · sheet:488 · wetAt:489 · rnd:491 · dryShelves:493 · drawEdge:494 · layersOf:496 · marksOf:537 · levelOf:548 · nextLevel:549 · bakeList:556 · boxOf:563 · plain:569 · baked:573 · copy:585 · freeBaked:590 · drawTide:593 · arrow:614 · drawTideTell:621 · wade:644 · drawWade:650 · tube:656 · tubeGlass:660 · waveUp:661 · drawTideGauge:662
+- **Coin, eel, boat: today's three, in the toon look, at today's size** (672–771): crown:675 · dressed:677 · stand:681 · bigK:682 · dotEye:684 · coinSpr:686 · coinTurn:693 · drawCoin:694 · drawCoinTell:699 · eelSpr:706 · eelFin:719 · eelLurk:720 · EEL_PH:721 · eelPart:722 · ringsE:723 · turnTo:725 · drawEel:726 · drawEelTell:738 · boatSpr:749 · boatFull:760 · boatPose:761 · drawBoat:762 · drawBoatTell:766
 
 ## src/art/unwritten.js
 
@@ -1137,13 +1139,13 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 
 ## test/art-authors.test.js
 
-- 13: every author draws in every move, phase and motion setting, changes nothing and stays in budget
-- 21: every mark draws from any shape of numbers, and an unknown one still warns
-- 27: today\
-- 32: a beaten author draws from the blow to the last page
-- 36: warmed sprites are not built again, and can be given back
-- 43: covers keep to the enemy hues; pale paper, black and brass belong to nobody
-- 48: the seam\
+- 12: every author draws in every move, phase and motion setting, changes nothing and stays in budget
+- 20: every mark draws from any shape of numbers, and an unknown one still warns
+- 26: today\
+- 31: a beaten author draws from the blow to the last page
+- 35: warmed sprites are not built again, and can be given back
+- 42: every body has its own glow, bar and burst
+- 45: the seam\
 
 ## test/art-clockwork.test.js
 
@@ -1183,7 +1185,7 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 
 ## test/art-harbourmaster.test.js
 
-- 15: blue by name: he alone, with a pale rim all round and a warm glow
+- 15: blue by name, with a pale rim all round and a warm glow
 - 22: none of his strong colours comes near the player\
 - 27: his warnings stay red
 - 31: he draws in every mode, both channels and white, with at most three sprites, and changes nothing
@@ -1470,6 +1472,15 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 - 30: tiers: wing - 1 for existing wings, stored for new ones
 - 34: menu texts that name how many books or chapters there are agree with the data
 
+## test/boss-colours.test.js
+
+- 21: the list names the book bosses and the seven bodies of the authors, nobody else
+- 26: each main colour is in his book\
+- 31: small monsters, and what hurts, stay in the enemy hues
+- 36: no boss can be taken for something of the player\
+- 45: each stands out from his own floors by the game\
+- 52: Old Inkmaw against every depth, of today\
+
 ## test/boss-names.test.js
 
 - 13: chapters 1-4 of every book have a boss with a name, a book and a taunt; nobody else does
@@ -1508,6 +1519,7 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 - 14: your books fade over a boss and come back away from him, without a step
 - 19: the title makes way only while a boss is under it
 - 25: the rim: every librarian, one picture a frame, nothing new after the first
+- 32: the room title is hidden under the Harbourmaster\
 
 ## test/clockwork-enemies.test.js
 
@@ -1911,6 +1923,10 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 - 32: card loops: all 12 looks, at the level the card would bring
 - 41: story last hit: warm, at most 0.6 s, time comes back smoothly, never on top of a boss\
 
+## test/menu-foes.test.js
+
+- 7: a rogue author\
+
 ## test/menu-style.test.js
 
 - 15: menu text colours are at least 4.5:1 on what they sit on
@@ -1992,11 +2008,10 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 
 ## test/night-editor.test.js
 
-- 9: every pose draws in every phase, with and without motion, at any progress, within MAX_DRAWS
-- 22: desk, floor warnings and marks draw for every kind and wear
-- 31: sprites are built once and reused
-- 38: the boss wears enemy hues only (gold trim and paper aside)
-- 42: reduced motion holds the full warning; timed poses run 0 to 1
+- 8: every pose draws in every phase, with and without motion, at any progress, within MAX_DRAWS
+- 21: desk, floor warnings and marks draw for every kind and wear
+- 30: sprites are built once and reused
+- 38: reduced motion holds the full warning; timed poses run 0 to 1
 
 ## test/noise-tide.test.js
 

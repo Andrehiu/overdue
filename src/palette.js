@@ -34,8 +34,20 @@ export function hueOf(hex) {
   return (h * 60 + 360) % 360;
 }
 
-/** The one boss who may be blue (owner's pick for his harbour): src/art/harbourmaster.js. He wears a pale rim, and his warnings and shots stay red. */
-export const BLUE_BOSS = 'harbourmaster';
+/**
+ * The bosses who wear their book's colour instead of the enemy hues below (owner's pick, v2.1): boss kind -> [from, to] hue of his main colour,
+ * or null for ink black and paper. By name: everybody else keeps to the enemy hues. Warnings, shots, pages and marks stay red for them too.
+ */
+export const BOSS_HUES = {
+  editor: [20, 40], 'author-night': [20, 40],                   // brown owl, leather book
+  harbourmaster: [205, 228],                                    // harbour blue
+  inkmaw: [230, 245], 'author-sunken': [230, 245],              // deep sea blue towards violet
+  mort: [262, 285], 'author-horror': [262, 285],                // purple
+  pen: [30, 44], 'author-western': [30, 44],                    // sand and tan leather
+  perennial: [255, 295], 'author-green': [85, 125],             // violet petals, leaf green
+  grandfather: [25, 44], 'author-clock': [25, 44],              // dark wood and old brass
+  ghostwriter: null, 'author-draft': null,                      // ink black, paper, pencil grey
+};
 /** Hues reserved for enemies: pinks, reds and orange-reds (270°..40°, wrapping through 0°). */
 export function isEnemyHue(hex) {
   const n = parseInt(hex.slice(1), 16), c = [(n >> 16) & 255, (n >> 8) & 255, n & 255];

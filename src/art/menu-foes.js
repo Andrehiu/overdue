@@ -11,6 +11,7 @@ import { drawSqueaker, drawLongArm, drawWhisperer, drawQuietOne, drawMort } from
 import { drawTypos, drawBlot, drawPen, drawDraft, drawGhostwriter } from './unwritten.js';
 import { drawNightEditor } from './night-editor.js';
 import { AUTHOR_KINDS, drawAuthor } from './authors.js';
+import { propFor } from './author-props.js';
 
 const SKIN = '#f1b98a', HAIR = COL.patron.hair || '#d9742e', COAT = '#5a2f52';
 const face = (g, y, w, r) => { for (const s of [-1, 1]) { eyeWhite(g, s * w, y, r); fillEll(g, s * w + 1, y + 1, r * 0.42, r * 0.5, INK); stroke(g, [[s * (w + r), y - r * 1.5], [s * (w - r), y - r * 0.75]], INK, 4.5); } };
@@ -59,7 +60,7 @@ const shots = new Map();
 /** One monster on a canvas cut to its outline, `px` pixels on its longer side. Drawn once and kept. */
 function shot(id, px) {
   const key = `${id} ${px}`; if (shots.has(key)) return shots.get(key);
-  const paint = (g) => { g.lineJoin = g.lineCap = 'round'; if (OWN[id]) OWN[id](g); else { const [fn, more] = POSE[id]; fn(g, foe(more), ENV); } };
+  const [who, wing] = id.split('#'), paint = (g) => { g.lineJoin = g.lineCap = 'round'; if (OWN[who]) OWN[who](g); else { const [fn, more] = POSE[who]; fn(g, foe({ ...more, prop: propFor(who, +wing) }), ENV); } };
   const c = document.createElement('canvas'), n = c.width = c.height = 640, g = c.getContext('2d', { willReadFrequently: true });
   g.translate(n / 2, n / 2); g.save(); paint(g); g.restore();
   const a = g.getImageData(0, 0, n, n).data; let x0 = n, y0 = n, x1 = 0, y1 = 0;
@@ -68,8 +69,11 @@ function shot(id, px) {
   const q = out.getContext('2d'); q.scale(k, k); q.translate(n / 2 - x0 + 1, n / 2 - y0 + 1); inDetail(k, () => paint(q)); dropDetail();
   shots.set(key, out); return out;
 }
-/** Which portrait: `src` is the last heart's source (game.lastHit), `boss` the kind of the boss in the room ('' = none). */
-export function foeFor(src, boss = '') {
+/** Which portrait, as a name for drawFoe; a rogue author in his own chapter gets '#' and its wing, for his prop. `src` is the last heart's source (game.lastHit), `boss` the kind of the boss in the room ('' = none). */
+export function foeFor(src, boss = '', wing = 0) {
+  const id = likeness(src, boss); return propFor(id, wing) ? `${id}#${wing}` : id;
+}
+function likeness(src, boss) {
   const id = String(src || '').split(':').find((s) => OWN[s] || POSE[s]), b = BOSS[boss] || boss;
   if ((id === 'pen' && b === 'fastestpen') || (id === 'author' && POSE[b])) return b;   // the boss in the room is the closer likeness
   return id || (OWN[b] || POSE[b] ? b : src === 'duel' ? 'slinger' : 'slip');

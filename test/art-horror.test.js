@@ -70,7 +70,7 @@ const lum = (hex) => { const n = parseInt(hex.slice(1), 16); return 0.2126 * lin
 function hsl(h, s, l) { s /= 100; l /= 100; const a = s * Math.min(l, 1 - l), f = (n) => { const k = (n + h / 30) % 12; return l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); }; return '#' + [f(0), f(8), f(4)].map((v) => Math.round(v * 255).toString(16).padStart(2, '0')).join(''); }
 
 test('monster colours are enemy hues, brighter than the floor by the game\'s margin', () => {
-  for (const [who, cols] of Object.entries(H.COL)) for (const [n, hex] of Object.entries(cols)) assert.ok(isEnemyHue(hex) || lum(hex) > 0.7, `${who}.${n} ${hex}`);
+  for (const [who, cols] of Object.entries(H.COL)) if (who !== 'mort') for (const [n, hex] of Object.entries(cols)) assert.ok(isEnemyHue(hex) || lum(hex) > 0.7, `${who}.${n} ${hex}`);
   const floor = lum(hsl(H.HORROR_WING.floorHue, 18, plankL(23))), C = H.COL; let worst = 1;
   for (const [n, hex] of Object.entries({ quietCoat: C.quiet.coat, quietFace: C.quiet.skin, squeaker: C.squeaker.body, sleeve: C.arm.sleeve, hand: C.arm.hand, whisper: C.whisper.bubble, mortCape: C.mort.cape, mortFace: C.mort.skin })) { const d = lum(hex) - floor; worst = Math.min(worst, d); assert.ok(d >= 0.1, `${n}: ${d.toFixed(3)}`); }
   console.log('worst Horror body minus brightest plank:', worst.toFixed(3));

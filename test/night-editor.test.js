@@ -4,7 +4,6 @@ import assert from 'node:assert/strict';
 import { stubCanvas } from './art-stub.mjs';
 const { calls, ctx, reset } = stubCanvas();
 const N = await import('../src/art/night-editor.js');
-const { isEnemyHue } = await import('../src/palette.js');
 
 test('every pose draws in every phase, with and without motion, at any progress, within MAX_DRAWS', () => {
   let most = 0;
@@ -35,9 +34,6 @@ test('sprites are built once and reused', () => {
   assert.ok(a.sprites <= 48 && a.bytes < 10e6, `${a.sprites} sprites, ${a.bytes} bytes`);
 });
 
-test('the boss wears enemy hues only (gold trim and paper aside)', () => {
-  for (const [name, v] of Object.entries(N.COL)) for (const hex of [v].flat()) assert.ok(isEnemyHue(hex) || name === 'capBand', `${name} ${hex}`);
-});
 
 test('reduced motion holds the full warning; timed poses run 0 to 1', () => {
   for (const pose of N.POSES.filter((p) => p.startsWith('warn'))) { assert.equal(N.poseK({ pose, k: 0 }, false), 1); assert.equal(N.poseK({ pose, t: 0 }), 0); assert.equal(N.poseK({ pose, t: 9 }), 1); }

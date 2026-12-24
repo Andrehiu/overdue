@@ -26,6 +26,8 @@ export function overBoss(x, y, b) {
 
 export const UNDER_TITLE = 0.35;
 const TALL = { grandfather: 140, ghostwriter: 100 };   // px he reaches above his middle; 130 with a prop on (src/art/author-props.js); the others: their radius
+/** How visible the room title is over a boss: hidden while the Harbourmaster's cap is on it, faint over the others. */
+export const titleAlpha = (b, box) => (!bossUnder(b, box) ? 1 : b.bossKind === 'harbourmaster' ? 0 : UNDER_TITLE);
 /** Is the boss under the box {x, y, w, h} (world px)? */
 export function bossUnder(b, box) {
   if (away(b)) return false;

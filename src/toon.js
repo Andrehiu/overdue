@@ -134,3 +134,11 @@ export function pupilAt(ctx, p, x, y, lx, ly, r) {
   const o = r * 0.5;
   ctx.drawImage(p, x + lx * o - p.half, y + ly * o - p.half, p.half * 2, p.half * 2);
 }
+/** Draws `draw` into g with lines grown all round it, widest first: [[4.4, INK], [2.7, pale]]. Only for building a sprite of box [x0, y0, x1, y1] at d px a unit: the canvases it takes are let go. */
+export function ringed(g, [x0, y0, x1, y1], d, draw, rims) {
+  const w = x1 - x0, h = y1 - y0;
+  const sheet = (fn) => { const c = document.createElement('canvas'), q = c.getContext('2d'); c.width = Math.ceil(w * d); c.height = Math.ceil(h * d); q.scale(d, d); q.translate(-x0, -y0); q.lineJoin = q.lineCap = 'round'; fn(q); return c; };
+  const raw = sheet(draw);
+  for (const [r, col] of rims) g.drawImage(sheet((q) => { for (let i = 0; i < 24; i++) q.drawImage(raw, x0 + Math.cos(i / 24 * TAU) * r, y0 + Math.sin(i / 24 * TAU) * r, w, h); q.globalCompositeOperation = 'source-in'; q.fillStyle = col; q.fillRect(x0, y0, w, h); }), x0, y0, w, h);
+  g.drawImage(raw, x0, y0, w, h);
+}

@@ -42,10 +42,10 @@ export const FALL_S = 1.5;
 export const COL = {
   night: { cover: '#a06a3c', deep: '#5f3a20', card: '#f0cf9e', ribbon: '#ff4d5e', knob: '#6d4a30', ink: '#8a6a4c' },
   sunken: { cover: '#5a60d2', deep: '#2c2e78', page: '#f6ecd8', page2: '#c9cdf0', shell: '#fff1dc', tongue: '#8f94ea' },
-  horror: { cover: '#6a4296', deep: '#38225a', rim: '#ecd8ff', mouth: '#2a1444', gum: '#c9a2ee', thread: '#fff0e0' },
+  horror: { cover: '#8053b2', deep: '#432a6c', rim: '#ecd8ff', mouth: '#2a1444', gum: '#c9a2ee', thread: '#fff0e0' },
   western: { cover: '#d2ab72', deep: '#83603a', brim: '#a9804c', belt: '#543a26', glove: '#fff1e6', pen: '#ff4d5e' },
   green: { cover: '#6ea04a', deep: '#3c6230', petalA: '#ff7aa2', petalB: '#ffa04e', petalC: '#f0489a', heart: '#ffd3a6' },
-  clock: { cover: '#a27a48', deep: '#5c3f26', bell: '#c79c50', dial: '#fff3d6', hand: '#5c3f26' },
+  clock: { cover: '#a27a48', deep: '#5c3f26', bell: '#d2a24c', brass: '#d2a24c', dial: '#fff3d6', hand: '#5c3f26' },
   draft: { page: '#fbf6ea', page2: '#d9d3c6', red: '#e0243c', mark: '#5d5966', rubber: '#e8a9a4' },
 };
 export const TRIM = { page: '#fff1e2', line: '#c98a86', brass: '#b98a34', pencil: '#3a3642', leaf: '#5da04c', leafLt: '#86c05e', stem: '#3f7a3a', water: '#d8fbff', deepWater: '#06303f' };
@@ -54,7 +54,7 @@ const SIGN = { danger: '#ff4d5e', open: '#ffffff', eye: '#fff0ea' };
 export const AUTHOR_LOOK = {
   'author-night': { glow: 'rgba(255,190,120,1)', bar: '#b98048', burst: ['#a06a3c', '#fff1e2'] },
   'author-sunken': { glow: 'rgba(130,140,255,1)', bar: '#7278e2', burst: ['#5a60d2', '#f6ecd8'] },
-  'author-horror': { glow: 'rgba(200,140,255,1)', bar: '#9c66d4', burst: ['#6a4296', '#ecd8ff'] },
+  'author-horror': { glow: 'rgba(200,140,255,1)', bar: '#9c66d4', burst: ['#8053b2', '#ecd8ff'] },
   'author-western': { glow: 'rgba(255,205,140,1)', bar: '#d2ab72', burst: ['#d2ab72', '#fff1e6'] },
   'author-green': { glow: 'rgba(190,230,130,1)', bar: '#7fb255', burst: ['#6ea04a', '#ff7aa2'] },
   'author-clock': { glow: 'rgba(255,205,120,1)', bar: '#b98f45', burst: ['#7d5a38', '#c79c50'] },
@@ -356,8 +356,8 @@ const cog = (r, n, col) => part(`au|clock|cog${r}${col}`, [-r - 4, -r - 4, r + 4
 const casing = (p) => part(`au|clock|case${p}`, [-46, -46, 50, 46], (g) => {
   tBox(g, -26, -35, 66, 72, 4, TRIM.page, LV); for (const x of [36.6, 34]) stroke(g, [[x, -30], [x, 31]], TRIM.line, 1.2);   // page block
   tBox(g, -36, -39, 70, 78, 7, C.cover, LV); g.strokeStyle = C.deep; g.lineWidth = 3; g.beginPath(); g.roundRect(-30, -33, 58, 66, 4); g.stroke();
-  for (const [x, y] of [[-30, -33], [28, -33], [-30, 33], [28, 33]]) { const sx = Math.sign(x), sy = Math.sign(y); tPoly(g, [[x + sx * 5, y + sy * 5], [x + sx * 5, y - sy * 11], [x - sx * 11, y + sy * 5]], C.deep, LV, 2.8); fillEll(g, x + sx * 1.4, y + sy * 1.4, 2.2, 2.2, GOLD); }
-  tEll(g, -1, 0, 29, 29, C.deep, LV); fillEll(g, -1, 0, 25.4, 25.4, INK); fillEll(g, -1, 0, 24, 24, C.dial);
+  for (const [x, y] of [[-30, -33], [28, -33], [-30, 33], [28, 33]]) { const sx = Math.sign(x), sy = Math.sign(y); tPoly(g, [[x + sx * 5, y + sy * 5], [x + sx * 5, y - sy * 11], [x - sx * 11, y + sy * 5]], C.brass, LV, 2.8); fillEll(g, x + sx * 1.4, y + sy * 1.4, 2.2, 2.2, GOLD); }
+  tEll(g, -1, 0, 30, 30, C.brass, LV); fillEll(g, -1, 0, 25.4, 25.4, INK); fillEll(g, -1, 0, 24, 24, C.dial);
   for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, r = i % 3 ? 21.6 : 20; stroke(g, [[-1 + Math.cos(a) * r, Math.sin(a) * r], [-1 + Math.cos(a) * 23, Math.sin(a) * 23]], INK, i % 3 ? 1.6 : 3); }
   wear(g, p, [[-34, 16, 0.8, 0.8], [14, -36, 0.6, 0.8], [8, 34, -0.4, 0.7], [-28, -20, -0.6, 0.6]]);
 });
@@ -367,7 +367,7 @@ const bells = () => part('au|clock|bells', [-42, -30, 42, 18], (g) => {
 });
 const hammer = () => part('au|clock|hammer', [-10, -22, 10, 6], (g) => { stroke(g, [[0, 2], [0, -13]], INK, 6); stroke(g, [[0, 2], [0, -13]], GOLD, 2.6); tBox(g, -7, -19, 14, 8, 3, C.deep, LV); });
 const key = () => part('au|clock|key', [-26, -4, 26, 44], (g) => {   // pivot = where it enters the cover, bow at +y (turned to the side when drawn)
-  tBox(g, -4, 0, 8, 20, 2, TRIM.brass, LV); for (const s of [-1, 1]) { tEll(g, s * 12, 28, 11.4, 12, '#c79c50', LV, 0, 4); fillEll(g, s * 12, 28, 5.6, 6, INK); } tBox(g, -5, 18, 10, 18, 3, '#c79c50', LV);
+  tBox(g, -4, 0, 8, 20, 2, TRIM.brass, LV); for (const s of [-1, 1]) { tEll(g, s * 12, 28, 11.4, 12, C.brass, LV, 0, 4); fillEll(g, s * 12, 28, 5.6, 6, INK); } tBox(g, -5, 18, 10, 18, 3, C.brass, LV);
 });
 const tick = () => part('au|clock|hand', [-8, -28, 8, -12], (g) => { tPoly(g, [[-4, -15], [0, -26], [4, -15]], C.hand, LV, 2.6); });
 const topOf = (w) => part(`au|clock|top${w}`, PROP_BOX.clock, (g) => { lay(g, bells(), -1, -39); drawProp(g, w); });

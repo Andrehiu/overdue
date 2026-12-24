@@ -3,7 +3,7 @@
 // He is the ONE blue enemy (owner's pick, December 2026): every other body keeps to the enemy hues (src/palette.js isEnemyHue), the small paper boats
 // too. So he carries a pale rim all round, and test/art-harbourmaster.test.js guards the exception.
 // COST: three drawImage (ship with the white of his eye, pupil, eyelid with cap), no dearer than the plain shapes he had before.
-import { TAU, INK, GOLD, LIGHT, toon, fillEll, stroke } from '../toon.js';
+import { TAU, INK, GOLD, LIGHT, toon, fillEll, stroke, ringed } from '../toon.js';
 import { part, lay, ball, iris, lid, tinted } from './authors.js';
 
 /** hull; sail = its lit half, fold = its shaded half; line = the writing on it; mark = the bar on a fold; band and peak = the cap's; lid = his eyelid. */
@@ -14,14 +14,8 @@ const T = HARBOUR_COL, LV = [Math.cos(LIGHT), Math.sin(LIGHT)], RIM = [[4.4, INK
 const along = (g, pts) => { g.moveTo(...pts[0]); for (const p of pts.slice(1)) p.length === 2 ? g.lineTo(...p) : g.quadraticCurveTo(...p); };
 const shape = (g, pts, col, b, lw = 4.4) => toon(g, (q) => { along(q, pts); q.closePath(); }, col, { cx: b[0], cy: b[1], rx: b[2], ry: b[3] }, LV, lw);
 const curve = (g, pts, col, w) => { g.strokeStyle = col; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); along(g, pts); g.stroke(); };
-/** One sprite: the drawing with a pale line and an ink line all round it. The canvases it takes to grow them are let go. `over` is drawn on top, without a rim. */
-const rimmed = (key, box, draw, over = null, d = 2.5) => part(key, box, (g) => {
-  const [x0, y0, x1, y1] = box, w = x1 - x0, h = y1 - y0;
-  const sheet = (fn) => { const c = document.createElement('canvas'), q = c.getContext('2d'); c.width = Math.ceil(w * d); c.height = Math.ceil(h * d); q.scale(d, d); q.translate(-x0, -y0); q.lineJoin = q.lineCap = 'round'; fn(q); return c; };
-  const raw = sheet(draw);
-  for (const [r, col] of RIM) g.drawImage(sheet((q) => { for (let i = 0; i < 24; i++) q.drawImage(raw, x0 + Math.cos(i / 24 * TAU) * r, y0 + Math.sin(i / 24 * TAU) * r, w, h); q.globalCompositeOperation = 'source-in'; q.fillStyle = col; q.fillRect(x0, y0, w, h); }), x0, y0, w, h);
-  g.drawImage(raw, x0, y0, w, h); over?.(g);
-}, d);
+/** One sprite: the drawing with a pale line and an ink line all round it. `over` is drawn on top, without a rim. */
+const rimmed = (key, box, draw, over = null, d = 2.5) => part(key, box, (g) => { ringed(g, box, d, draw, RIM); over?.(g); }, d);
 
 /** The hull and sails, the right way up. */
 function hull(g) {

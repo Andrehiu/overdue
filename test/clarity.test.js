@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { stubCanvas } from './art-stub.mjs';
-import { crowdAt, rimAlpha, overBoss, bossUnder, OVER_BOSS, RIM } from '../src/clarity.js';
+import { crowdAt, rimAlpha, overBoss, bossUnder, titleAlpha, UNDER_TITLE, OVER_BOSS, RIM } from '../src/clarity.js';
 const { calls, ctx } = stubCanvas();
 const { drawRim } = await import('../src/art/rim.js');
 const { makeCourier, poseOf } = await import('../src/courier-motion.js');
@@ -27,4 +27,9 @@ test('the rim: every librarian, one picture a frame, nothing new after the first
   for (const w of who) drawRim(g, w, { x: 5, y: 5 }, pose, 1.3, 1);
   const n = calls.canvases; drawn = 0; for (const w of who) drawRim(g, w, { x: 5, y: 5 }, pose, 1.3, 0.6);
   assert.equal(drawn, who.length); assert.equal(calls.canvases, n); assert.equal(calls.nan, 0); assert.equal(g.depth, 0);
+});
+
+test('the room title is hidden under the Harbourmaster\'s cap, faint under the others, and there when he sails on', () => {
+  const box = { x: 515, y: 0, w: 230, h: 87 }, see = (o) => titleAlpha({ x: 630, y: 60, r: 50, bossKind: 'harbourmaster', ...o }, box);
+  assert.equal(see(), 0); assert.equal(see({ bossKind: 'grandfather' }), UNDER_TITLE); assert.equal(see({ x: 200 }), 1); assert.equal(see({ y: 480 }), 1); assert.equal(see({ dead: true }), 1); assert.equal(titleAlpha(null, box), 1);
 });

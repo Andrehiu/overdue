@@ -80,7 +80,7 @@ const T = C.CLOCKWORK_THEME, [H0, S0, LO, HI] = T.floor.stone, FLOOR = lum(hsl(H
 
 const PLATE = Math.max(FLOOR, lum('#432c1e'));   // the brightest riveted plate painted over it
 test('monster colours are enemy hues, brighter than the floor and the gears by the game\'s margin', () => {
-  for (const [who, cols] of Object.entries(C.COL)) for (const [n, hex] of Object.entries(cols)) assert.ok(isEnemyHue(hex) || lum(hex) > 0.6, `${who}.${n} ${hex}`);
+  for (const [who, cols] of Object.entries(C.COL)) if (who !== 'clock') for (const [n, hex] of Object.entries(cols)) assert.ok(isEnemyHue(hex) || lum(hex) > 0.6, `${who}.${n} ${hex}`);
   const K = C.COL; let worst = 1, onGear = 1;
   for (const [n, hex] of Object.entries({ hood: K.clock.hood, bob: K.clock.bob, weight: K.clock.weight, dial: K.clock.dial, tick: K.tick.body, tickDial: K.tick.dial, tickLeg: K.tick.leg, shark: K.shark.top, card: K.shark.card, crab: K.crab.body, claw: K.crab.claw, bird: K.cuckoo.bird, roof: K.cuckoo.roof })) { const d = lum(hex) - PLATE; worst = Math.min(worst, d); onGear = Math.min(onGear, lum(hex) - lum(C.BRASS.mid)); assert.ok(d >= 0.1, `${n}: ${d.toFixed(3)}`); }
   console.log('worst Clockwork body minus brightest floor:', worst.toFixed(3), 'minus gear plate:', onGear.toFixed(3)); assert.ok(onGear >= 0.08);

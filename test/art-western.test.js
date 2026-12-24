@@ -117,7 +117,7 @@ function hsl(h, s, l) { s /= 100; l /= 100; const a = s * Math.min(l, 1 - l), f 
 const HUE = W.WESTERN_WING.floorHue, FLOOR = hsl(HUE, HUE < 10 || HUE > 60 ? 18 : 35, plankL(23));   // the brightest plank buildBackground() can draw
 
 test('monster colours are enemy hues, brighter than the sand by the game\'s margin', () => {
-  for (const [who, cols] of Object.entries(W.COL)) for (const [n, hex] of Object.entries(cols)) assert.ok(isEnemyHue(hex) || lum(hex) > 0.7, `${who}.${n} ${hex}`);
+  for (const [who, cols] of Object.entries(W.COL)) if (who !== 'boss') for (const [n, hex] of Object.entries(cols)) assert.ok(isEnemyHue(hex) || lum(hex) > 0.7, `${who}.${n} ${hex}`);
   const C = W.COL; let worst = 1; assert.ok(!isEnemyHue(FLOOR), 'the sand is not an enemy hue');
   for (const [n, hex] of Object.entries({ bossHat: C.boss.hat, bossCoat: C.boss.coat, hat: C.slinger.hat, poncho: C.slinger.coat, scarf: C.slinger.scarf, glove: C.boss.glove, page: C.tumble.page, core: C.tumble.core, snake: C.rattle.a, snake2: C.rattle.b, jacket: C.jacket.coat, wing: C.vulture.wing, bird: C.vulture.body })) { const d = lum(hex) - lum(FLOOR); worst = Math.min(worst, d); assert.ok(d >= 0.1, `${n}: ${d.toFixed(3)}`); }
   console.log('worst Western body minus brightest plank:', worst.toFixed(3));

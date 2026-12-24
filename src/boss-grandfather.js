@@ -42,7 +42,7 @@ function step(e, dt) {
     if (v.type === 'warn') sound.play('spawn');
     else if (v.type === 'hit') sim.hurtPlayer(v.x, v.y, `boss:${v.by}`);
     else if (v.type === 'pages') { rulePages(v.list, 'page:chime'); sound.play('boss'); shake(0.15); }
-    else if (v.type === 'thud') { shake(0.3); sound.play('explode'); burst(v.x, v.y, 14, ['#ffd9a0', '#e2643c'], 160, 0.5); }
+    else if (v.type === 'thud') { shake(0.3); sound.play('explode'); burst(v.x, v.y, 14, ['#ffd9a0', '#94693f'], 160, 0.5); }
     else if (v.type === 'phase') { game.phaseTag = { text: `PHASE ${v.phase}`, t: 1.1 }; shake(0.2); sound.play('boss'); }
     else if (v.type === 'gear') sound.play('ring');
   }

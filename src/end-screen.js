@@ -32,7 +32,7 @@ function winner(g, w, h, d) {   // tonight's librarian on night blue with gold r
     const n = Math.min(w * 0.72, h * 0.74); g.save(); g.translate(w * 0.06, h * 0.05); g.rotate(-0.06); drawCover(g, book.id, Math.min(w * 0.42, h * 0.5)); g.restore(); drawWho(g, game.who, true, w - n * 0.98, h - n * 0.98, n, n, d);
   } else { const n = Math.min(w, h) * 0.97; drawWho(g, game.who, true, (w - n) / 2, h - n * 0.98, n, n, d); }
 }
-function loser(g, w, h, d) { plate(g, w, h, '#4a1c33', '#b04a42', 'rgba(255,190,110,.5)'); drawFoe(g, foeFor(game.lastHit, enemies.find((e) => e.bossKind)?.bossKind || ''), w, h, d); }
+function loser(g, w, h, d) { plate(g, w, h, '#4a1c33', '#b04a42', 'rgba(255,190,110,.5)'); drawFoe(g, foeFor(game.lastHit, enemies.find((e) => e.bossKind)?.bossKind || '', game.wingN), w, h, d); }
 
 /** The seven small books: how far you got. */
 function pips(text) {

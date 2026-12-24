@@ -1,4 +1,4 @@
-// The Harbourmaster (src/art/harbourmaster.js): the one enemy allowed to be blue, and what keeps that readable.
+// The Harbourmaster (src/art/harbourmaster.js): what keeps a blue boss readable (every boss's colour: test/boss-colours.test.js).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -7,13 +7,13 @@ import { stubCanvas } from './art-stub.mjs';
 const { calls, ctx } = stubCanvas();
 const H = await import('../src/art/harbourmaster.js');
 const { freeAuthor } = await import('../src/art/authors.js');
-const { PLAYER, BLUE_BOSS, hueOf, isEnemyHue } = await import('../src/palette.js');
+const { PLAYER, BOSS_HUES, hueOf, isEnemyHue } = await import('../src/palette.js');
 const C = H.HARBOUR_COL, rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), strong = (h) => Math.max(...rgb(h)) - Math.min(...rgb(h)) >= 60;
 const read = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8');
 const at = (h, more = {}) => ({ x: 0, y: 0, t: 1.3, phase: 1, h, ...more });
 
-test('blue by name: he alone, with a pale rim all round and a warm glow', () => {
-  assert.equal(BLUE_BOSS, 'harbourmaster');
+test('blue by name, with a pale rim all round and a warm glow', () => {
+  assert.ok(BOSS_HUES.harbourmaster, 'named in the list');
   assert.ok(!isEnemyHue(C.hull), 'the exception is needed for his hull');
   assert.ok(Math.min(...rgb(C.rim)) > 200, 'a pale rim');
   const art = read('art/harbourmaster.js'); for (const f of ['hull(g)', ' cap)']) assert.ok(art.split('\n').some((l, i, a) => (l + (a[i + 1] || '')).includes(f) && /rimmed\(/.test(l)), `${f} is rimmed`); assert.match(art, /RIM = \[\[[\d.]+, INK\], \[[\d.]+, T\.rim\]\]/);

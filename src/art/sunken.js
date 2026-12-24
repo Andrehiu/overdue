@@ -42,7 +42,7 @@
 //   | tide and gauge    27 drawImage                22 sprites and room sheets, 29 MB with all four levels; each level's sheets are built the first time it is shown
 //   | coin / eel / boat  3 / 5 / 4 drawImage each   11 / 76 / 10 sprites with every elite, outline and flash
 
-import { TAU, INK, LIGHT, SS, GOLD, spr, white, goldOf, redOf, cacheGet, cacheSet, toon, tEll, tBox, tPoly, fillEll, stroke, pupilSprite, lightBucket, bucketVec, dark, light } from '../toon.js';
+import { TAU, INK, LIGHT, SS, GOLD, spr, white, goldOf, redOf, cacheGet, cacheSet, toon, tEll, tBox, tPoly, fillEll, stroke, pupilSprite, lightBucket, bucketVec, dark, light, ringed } from '../toon.js';
 import { EEL } from '../water-enemies.js';
 
 export const INKMAW_STATES = ['up', 'under', 'rise', 'dive', 'warnLunge', 'lunge', 'warnSweep', 'sweep', 'warnSpit', 'spit', 'hit', 'stuck', 'defeated'];
@@ -52,7 +52,7 @@ export const TIDE_LEVELS = ['dry', 'ripple', 'knee-high', 'flood'];
 
 /** Body colours: all enemy hues, or paper-pale (asserted in the test, with the contrast on dry and flooded floor). */
 export const COL = {
-  inkmaw: { body: '#5a60d2', deep: '#2c2e78', belly: '#f3e6d2', brow: '#fff6ea', mouth: '#1c1440', tongue: '#ff7d8c', ink: '#2a2a66' },
+  inkmaw: { body: '#6e75e0', deep: '#34378c', rim: '#e6e9ff', belly: '#f3e6d2', brow: '#fff6ea', mouth: '#1c1440', tongue: '#ff7d8c', ink: '#2a2a66' },
   books: { a: '#8f94ea', b: '#c9b48a', c: '#3f449c', d: '#a9aef2' },
   eel: { body: '#e0486c', belly: '#ffcdb8', fin: '#a3264a' },
   boat: { paper: '#ffe6dc', fold: '#f5a9a4', sail: '#e0344a' },
@@ -80,6 +80,8 @@ function part(key, [x0, y0, x1, y1], draw, d = DENS) {
   }
   return c;
 }
+/** The same with a pale line and an ink line all round: Old Inkmaw, who is as blue as the water. */
+const rimmed = (key, box, draw) => part(key, box, (g) => ringed(g, box, DENS, draw, [[4.6, INK], [2.8, COL.inkmaw.rim]]));
 function whiteOf(c) {
   if (c._w) return c._w;
   const w = document.createElement('canvas'); w.width = c.width; w.height = c.height;
@@ -131,8 +133,8 @@ const bez = (a, b, c, d) => (t) => { const u = 1 - t; return [0, 1].map((i) => u
 const NECK = [2, -78];
 /** Cut a sprite off at the water line: a flat bottom that curves like the foam ring in front of it. */
 function atWater(g, xs, rx) { g.beginPath(); g.rect(-400, -400, 800, 400); for (const x of xs) { g.moveTo(x + rx, 0); g.ellipse(x, 0, rx, rx * 0.29, 0, 0, Math.PI); } g.clip(); }
-const neck = (d) => part(`im|neck|${d}`, [-88, -112, 62, 18], (g) => { atWater(g, [0], 48); body(g, bez([2, 14], [-34, -22], [-26, -58], NECK), (t) => mix(34, 27, t), 1, [0.3, 0.55, 0.8], LV[d]); });
-const coil = () => part('im|coil', [-104, -130, 104, 14], (g) => { atWater(g, [-44, 44], 36); body(g, bez([-44, 16], [-46, -92], [46, -92], [44, 16]), (t) => 24 + 5 * Math.sin(t * Math.PI), 1, [0.24, 0.41, 0.59, 0.76], LV[1]); });
+const neck = (d) => rimmed(`im|neck|${d}`, [-88, -112, 62, 18], (g) => { atWater(g, [0], 48); body(g, bez([2, 14], [-34, -22], [-26, -58], NECK), (t) => mix(34, 27, t), 1, [0.3, 0.55, 0.8], LV[d]); });
+const coil = () => rimmed('im|coil', [-104, -130, 104, 14], (g) => { atWater(g, [-44, 44], 36); body(g, bez([-44, 16], [-46, -92], [46, -92], [44, 16]), (t) => 24 + 5 * Math.sin(t * Math.PI), 1, [0.24, 0.41, 0.59, 0.76], LV[1]); });
 /** A fan of torn pages at the tail tip, along +x from (0,0). */
 function fan(g, s = 1) {
   g.save(); g.scale(s, s);
@@ -140,13 +142,13 @@ function fan(g, s = 1) {
   g.restore();
 }
 /** Tail out of the water, tip up. */
-const tailUp = (d) => part(`im|tail|${d}`, [-72, -166, 96, 14], (g) => {
+const tailUp = (d) => rimmed(`im|tail|${d}`, [-72, -166, 96, 14], (g) => {
   atWater(g, [0], 36);
   const P = bez([0, 14], [-36, -34], [-16, -78], [18, -96]); g.save(); g.translate(18, -96); g.rotate(-0.72); fan(g, 1.05); g.restore();
   body(g, P, (t) => mix(24, 8, t), 1, [0.34, 0.6], LV[d]);
 });
 /** Tail laid along +x for the sweep, 210 long. One per light angle, like every sprite that turns. */
-const tailFlat = (b) => part(`im|sweep|${b}`, [-26, -56, 226, 40], (g) => { g.save(); g.translate(166, 0); fan(g, 1.2); g.restore(); body(g, bez([0, 0], [60, 10], [120, -8], [172, 0]), (t) => mix(24, 9, t), 1, [0.24, 0.48, 0.72], bucketVec(b)); });
+const tailFlat = (b) => rimmed(`im|sweep|${b}`, [-26, -56, 226, 40], (g) => { g.save(); g.translate(166, 0); fan(g, 1.2); g.restore(); body(g, bez([0, 0], [60, 10], [120, -8], [172, 0]), (t) => mix(24, 9, t), 1, [0.24, 0.48, 0.72], bucketVec(b)); });
 
 // the head: seen from the side and a little from the front, snout toward +x, (0,0) = where the neck joins
 const EYES = [[82, -45, 12.5], [43, -39, 17]];   // far, near
@@ -168,7 +170,7 @@ function eyeBall(g, x, y, r, lid, face) {
 const eyes = (g, f) => { EYES.forEach(([x, y, r]) => eyeBall(g, x, y, r, FACE[f][3], f)); };
 const brows = (g, f, L) => { const [, near, far] = FACE[f]; for (const [x, y, a, s] of [[84, -61, far, 0.74], [40, -62, near, 1]]) { g.save(); g.translate(x, y); g.rotate(a); g.scale(s, s); tPoly(g, [[-25, 4], [-20, -7], [-8, -5], [2, -11], [12, -6], [24, -7], [21, 2], [26, 7], [8, 6], [-8, 9]], M.brow, L, 5); stroke(g, [[-12, 1], [13, -1]], '#d9a09c', 1.4); g.restore(); } };
 const HEADBOX = [-62, -138, 158, 96];
-const head = (f, d) => part(`im|head|${f}|${d}`, HEADBOX, (g) => {
+const head = (f, d) => rimmed(`im|head|${f}|${d}`, HEADBOX, (g) => {
   const L = LV[d], jaw = FACE[f][0], puff = f === 'puff';
   [[-20, -48, -0.75, 1.05], [2, -66, -0.3, 1.2], [26, -72, 0.06, 1]].forEach(([x, y, a, s], i) => plate(g, x, y, a, s, i + 1));   // a crest of books
   g.save(); g.translate(22, 6); g.rotate(jaw);   // lower jaw, hinged at the cheek
@@ -305,11 +307,11 @@ function reach(ctx, x0, y0, x1, y1, s, fl) {
   const n = Math.max(1, Math.floor(len / (54 * s)));
   for (let i = 0; i < n; i++) { ctx.save(); ctx.translate((i + 0.6) * len / n, up * 20 * s); if (up > 0) ctx.scale(1, -1); ctx.scale(s, s); lay(ctx, part(`im|plate|${i % 4}`, [-20, -36, 20, 16], (g) => plate(g, 0, 0, 0.16, 1, i)), fl); ctx.restore(); }
   const lx = Math.cos(LIGHT - a), ly = Math.sin(LIGHT - a), L = (c, w, o = 0) => { ctx.strokeStyle = fl ? '#fff' : c; ctx.lineWidth = w * s; ctx.beginPath(); ctx.moveTo(lx * o * s, ly * o * s); ctx.lineTo(len + lx * o * s, ly * o * s); ctx.stroke(); };
-  ctx.strokeStyle = INK; ctx.lineWidth = 60 * s; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(len, 0); ctx.stroke();
+  for (const [c, w] of [[INK, 69], [fl ? '#fff' : M.rim, 65.6], [INK, 60]]) { ctx.strokeStyle = c; ctx.lineWidth = w * s; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(len, 0); ctx.stroke(); }
   L(M.deep, 54); L(M.body, 45, 4); ctx.save(); ctx.translate(0, -up * 15 * s); L(M.belly, 15); ctx.restore(); L(light(M.body, 0.42), 6, 15);
   ctx.restore();
 }
-const stuckBody = (d) => part(`im|stuck|${d}`, [-352, -66, 44, 74], (g) => body(g, (t) => [mix(-6, -300, t), 20 * Math.sin(t * 7.4) * Math.min(1, t * 3) + 14], (t) => mix(29, 11, t), -1, [0.13, 0.27, 0.42, 0.57, 0.72, 0.86], LV[d], 150));
+const stuckBody = (d) => rimmed(`im|stuck|${d}`, [-352, -66, 44, 74], (g) => body(g, (t) => [mix(-6, -300, t), 20 * Math.sin(t * 7.4) * Math.min(1, t * 3) + 14], (t) => mix(29, 11, t), -1, [0.13, 0.27, 0.42, 0.57, 0.72, 0.86], LV[d], 150));
 /** The lying body without the part behind his head, for drawing again over the dark. */
 const stuckLift = (d) => part(`im|stucklift|${d}`, [-352, -66, 44, 74], (g) => { lay(g, stuckBody(d)); g.globalCompositeOperation = 'destination-out'; g.translate(-24, 14); g.rotate(0.05); lay(g, head('daze', d)); });
 const wreck = () => part('im|wreck', [-150, -92, 150, 62], (g) => {   // defeated: what is left of him

@@ -60,7 +60,7 @@ function handle(e, events) {
   for (const v of events) {
     if (v.type === 'warn') sound.play('spawn');
     else if (v.type === 'hit') sim.hurtPlayer(b.x, b.y, `boss:${b.attack}`);
-    else if (v.type === 'death') { sound.play('explode'); shake(0.4); burst(b.x, b.y, 30, ['#ff8fa0', '#c8f08a'], 200, 0.8); }
+    else if (v.type === 'death') { sound.play('explode'); shake(0.4); burst(b.x, b.y, 30, ['#b592ec', '#c8f08a'], 200, 0.8); }
     else if (v.type === 'moved') {
       e.anchor = { x: v.x, y: v.y }; e.x = v.x; e.y = v.y;
       burst(v.from.x, v.from.y, 18, ['#c8f08a', '#8ecb52'], 160, 0.6); burst(v.x, v.y, 18, ['#c8f08a', '#8ecb52'], 160, 0.6);
