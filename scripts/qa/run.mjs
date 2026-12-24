@@ -31,6 +31,7 @@ import { captureMoments } from './moments.mjs';
 import { BACK_MENUS, auditAll, backSpot, cardSweep, rowSweep, testerLine } from './menu-style.mjs';
 import { open as openStage } from '../art/menus-stage.mjs';
 import { duelTip } from './duel-tip.mjs';
+import { newLibrarianFlow } from './newlibrarian.mjs';
 import { BOSS_CASES, FRAME_MS, measureBossCase } from './bossload.mjs';
 
 const ROOT = resolve(new URL('../..', import.meta.url).pathname);
@@ -1442,7 +1443,7 @@ async function whoFlow(name, width, height, device) {
   const record = recorder(), area = `who/${name}`;
   const ctx = await browser.newContext({ ...devices[device], viewport: { width, height } });
   await ctx.addInitScript(() => { try { if (localStorage.getItem('qa.who') === null) { localStorage.setItem('qa.who', '1');
-    localStorage.setItem('overdue.tips.v1', '{"seen":["a2hs-off","bag-unlock","firstrun","duel-help"]}');
+    localStorage.setItem('overdue.tips.v1', '{"seen":["a2hs-off","bag-unlock","firstrun","duel-help","lib-cat"]}');
     localStorage.setItem('overdue.progress.v1', '{"v":1,"fines":5,"lifetime":5,"cleared":[1],"books":{"v":1,"opened":2,"librarians":["cat"],"who":"cat","notice":true}}'); } } catch {} });
   const page = await ctx.newPage(), errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -3539,6 +3540,7 @@ async function basicsFlow() {
   if (want('act2')) for (const [name, w, h, device] of [['844', 844, 390, 'iPhone 13 landscape'], ['667', 667, 331, 'iPhone 13 landscape'], ['portrait', 390, 844, 'iPhone 13']]) tasks.push(() => whoFlow(name, w, h, device));
   if (want('wings')) for (const [n, o] of [TARGETS[0], TARGETS.find(([k]) => /iphone-se/.test(k)) || TARGETS[0], TARGETS.find(([k]) => /^ipad-landscape$/.test(k)) || TARGETS[1]]) tasks.push(() => wingsFlow(n, o));
   if (want('act2')) tasks.push(() => act2Flow());
+  if (want('newlibrarian')) tasks.push(() => newLibrarianFlow({ browser, devices, url: URL0, recorder, shot, rooms: roomsIn(1) }));
   if (want('menus') || want('notice')) tasks.push(() => noticeFlow());
   if (want('menus') || want('notice')) tasks.push(() => releaseSaveFlow());
   if (want('menus') || want('gamepad')) tasks.push(() => gamepadFlow());

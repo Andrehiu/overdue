@@ -308,7 +308,7 @@ function pollGamepad() {
     pad.prev[i] = b(i);
   }
 }
-const PAD_BACK = '[data-act=back], [data-act=shopback], [data-act=bagback], [data-act=backupback], [data-act=resume], .art-hit[data-id=back]';
+const PAD_BACK = '.nl-later, [data-act=back], [data-act=shopback], [data-act=bagback], [data-act=backupback], [data-act=resume], .art-hit[data-id=back]';
 const PAD_MAIN = '.menu .primary, .art-hit[data-id=start]';
 function onPadPress(i) {
   sound.init();
@@ -322,7 +322,7 @@ function onPadPress(i) {
   if (game.state === 'paused' && i === 9) return resume();
   // Menus: the d-pad moves between the buttons you can see, A presses, B goes back.
   // The librarian choice, the ending, the 2.0 notice and the small cards lie over the screens, so they come first.
-  const host = document.getElementById('whoScreen') || document.getElementById('ending') || document.querySelector('#notice2:not([hidden]), .nudge:not([hidden])') || document.querySelector('.screen:not([hidden])');
+  const host = document.getElementById('newLib') || document.getElementById('whoScreen') || document.getElementById('ending') || document.querySelector('#notice2:not([hidden]), .nudge:not([hidden])') || document.querySelector('.screen:not([hidden])');
   if (!host) return;
   // offsetWidth is 0 for anything hidden, itself or by its parent; it also holds for position: fixed and on the turned page.
   const usable = () => [...host.querySelectorAll('button')].filter((b) => b.offsetWidth && !b.disabled).sort((a, b) => a.matches('.back-tl') - b.matches('.back-tl'));   // Back stands first on the screen but is never the first stop
@@ -1075,7 +1075,7 @@ function step(dt) {
   burstBudget.reset();
   if (game.state !== 'dying') game.timeScale = rampTime(game.timeScale, dt);
   const sdt = dt * game.timeScale;
-  if (game.state === 'playing' || game.state === 'waveclear') game.playTime += dt;
+  if (game.state === 'playing' || (game.state === 'waveclear' && !lib.newsUp())) game.playTime += dt;
   game.trauma = Math.max(0, game.trauma - dt * 1.5);
   game.flash = Math.max(0, game.flash - dt * 2.5);
   stepBossLine(dt);
@@ -1107,10 +1107,13 @@ function step(dt) {
   if (game.state === 'playing' && mech.specialDone?.()) endSurvive();
   else if (game.state === 'playing' && isSurvive()) { game.surviveT -= sdt; if (game.surviveT <= 0 && mech.canFinish?.() !== false) endSurvive(); }
   else if (game.state === 'playing' && !game.guide && !spawnQueue.length && !telegraphs.length && !enemies.length && !thiefOpen(game.event) && !dropOpen(game.event) && mech.canFinish?.() !== false) waveCleared();
-  if (game.state === 'waveclear') { game.clearT -= dt; if (game.clearT <= 0) (game.wingCleared ? (botDrive || !endsStory(wingDef()) ? showGameOver() : showEnding(showGameOver)) : showUpgrades()); }
-  if (game.state === 'dying') { game.deathT -= dt; if (game.deathT <= 0) showGameOver(); }
+  if (game.state === 'waveclear') { game.clearT -= dt; if (game.clearT <= 0) (game.wingCleared ? endShift(() => (botDrive || !endsStory(wingDef()) ? showGameOver() : showEnding(showGameOver))) : showUpgrades()); }
+  if (game.state === 'dying') { game.deathT -= dt; if (game.deathT <= 0) endShift(showGameOver); }
   actions.dash = actions.shhh = false;
 }
+
+/** A chapter is over, won or lost: anyone newly rescued is shown first. The bot goes straight on. */
+function endShift(next) { if (botDrive) next(); else if (!lib.newsUp()) { releaseTouches(); lib.announce(next); } }
 
 // ---- Guided first room (v1.13.0): three beats (move, DASH, SHHH), skippable, only on a brand-new player's first story run ----
 function playerSaves() {

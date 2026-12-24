@@ -28,6 +28,8 @@ import { initBookshelf, prepareStory, syncShelf, maybeNotice, hideNotice, showLo
 import { buildRecord, normalizeRuns, RUN_KEY, pushRun, encodeStats } from './runlog.js';
 import { waitingRun, savePaid, endSavedRun, dropSavedRun } from './saved-run.js';
 import { tonight } from './librarians.js';
+import { isLibrarianFlag } from './librarian-news.js';
+import { newNames } from './librarian-live.js';
 import { isOpen } from './book-progress.js';
 import { pauseClue } from './torn-pages.js';
 import { BACKUP_KEYS, encodeBackup, decodeBackup, describeBackup } from './backup.js';
@@ -525,7 +527,7 @@ export function showGameOver() {
     ['Time on shift', `${Math.floor(game.playTime / 60)}m ${Math.floor(game.playTime % 60)}s`],
     ...(Object.keys(game.owned).length ? [] : [['Perks', 'none']]),
   ];
-  layEnd(rows, { won, story, unlocked: res.unlockedWing });
+  layEnd(rows, { won, story, unlocked: res.unlockedWing, librarians: story ? newNames() : [] });
   const form = $('#scoreForm');
   form.hidden = story;
   const filed = story ? '' : autoFile(score);
@@ -557,7 +559,8 @@ export function initScreens() {
   });
   $('#btnBagOk').addEventListener('click', () => { $('#bagUnlock').hidden = true; sound.play('click'); });
   initBookshelf({ waitingWing: () => waiting()?.wing, start: (wing) => hooks.startRun('story', wing), leave: () => showScreen('title'), shelf: () => openStory() });
-  $('#btnShowTips').addEventListener('click', () => { setTips(normalizeTips(null)); saveTips(); toast('Tips will show again'); });
+  $('#btnShowTips').addEventListener('click', () => { setTips(normalizeTips({ seen: tips.seen.filter(isLibrarianFlag) })); saveTips();   // who was announced is not a tip
+    toast('Tips will show again'); });
   $('#btnShareStats').addEventListener('click', async () => {
     const btn = $('#btnShareStats'), say = (t) => { btn.textContent = t; setTimeout(() => { btn.textContent = 'Share stats'; }, 2400); };   // the label is the message: a toast would cover the settings
     let runs = []; try { runs = normalizeRuns(JSON.parse(localStorage.getItem(RUN_KEY))); } catch { /* none */ }
@@ -606,6 +609,7 @@ export function initScreens() {
     }
     resetArmedUntil = 0;
     setProgress(resetProgress(progress)); saveProgress(); dropSavedRun();
+    setTips(normalizeTips({ seen: tips.seen.filter((id) => !isLibrarianFlag(id)) })); saveTips();   // rescued again = announced again
     btnReset.textContent = 'Reset progress'; btnReset.classList.remove('armed');
     renderFineBadges(); sound.play('click'); toast('Progress reset: 0 fines, chapter 1, no Renovations');
   });
