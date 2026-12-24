@@ -2,9 +2,9 @@
 
 **State:** RUNNING (owner, 24 Dec 08:15 SGT: show the shelf to everyone before launch; not yet "ship")
 **Planner:** Overdue · planning 15, session_014kswNkh3ZM3C7uX4ZMpAjB (depth 2 of 8), branch `claude/affectionate-lovelace-3a52mz`. Took over from planning 14 (session_014kswNkPim7gw48MMmaDYwY, stopped).
-**Shared branch / release candidate:** `claude/books-200` @ **e1ce647**, version 2.0.0, candidate 2: shelf first, option A, Back top left, words, buttons, librarian screen. b819682 (all but 4 CSS lines): full QA 2,151 passed, 3 failed, fixed by those lines. Full QA and CI run 51485196394 on e1ce647 are running. `origin/main` (adf9374) is an ancestor. Candidate 1 was 70e2f26.
+**Shared branch / release candidate:** `claude/books-200` @ **e1ce647**, version 2.0.0, candidate 2: shelf first, option A, Back top left, words, buttons, librarian screen. b819682 (all but 4 CSS lines): full QA 2,151 passed, 3 failed, fixed by those lines. Full QA on e1ce647: 2,155 passed, 0 failed, 0 warnings; CI run 51485196394 must be green before the push to main. `origin/main` (adf9374) is an ancestor. Candidate 1 was 70e2f26.
 **Now:** the launch, `docs/plans/launch-2.0.md`. `main` is untouched; the owner has NOT said "ship".
-**Preview:** https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq (b819682). **Dashboard:** https://claude.ai/artifact/JY7B7d4EiqqAbJ6AmgCTPj, updated from `docs/plans/progress.json` (how: top of the archive).
+**Preview:** https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq (e1ce647). **Dashboard:** https://claude.ai/artifact/JY7B7d4EiqqAbJ6AmgCTPj, updated from `docs/plans/progress.json` (how: top of the archive).
 **History, merge log, older notes:** `docs/plans/books-status-archive.md`. Search it before asking or redoing something.
 
 ## Running

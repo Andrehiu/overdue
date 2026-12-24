@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-24T00:29:41Z",
- "headline": "2.0 gets one last change you asked for: everyone sees the bookshelf first. Then the full check again and the ship question. Nothing new is live.",
+ "updated": "2026-12-24T02:04:54Z",
+ "headline": "2.0 is ready: new menus, one word per thing, and 2,155 checks passed. It goes live only when you say ship.",
  "stages": [
   {
    "id": "s01",
@@ -198,8 +198,8 @@
    "id": "w43",
    "order": 8,
    "task": "Launch preparation (2.0)",
-   "latest": "Shelf first, Back at the top left, one word per thing",
-   "note": "Until 10:30"
+   "latest": "New menus, words, buttons and librarian screen are in the preview",
+   "note": "Done"
   },
   {
    "id": "w50",
@@ -278,9 +278,21 @@
    "title": "How do the duel’s quick shots feel?",
    "link": "https://claude.ai/artifact/WWcuSiBsP3mTP26t1oh9hp",
    "detail": "Right, too fast or too slow. Default: keep the speed as it is."
+  },
+  {
+   "id": "a10",
+   "order": 0,
+   "title": "Ship 2.0.0?",
+   "link": "https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq",
+   "detail": "Say ship and it goes live for everyone. Best first: The Sunken Stacks, chapter 3, on your iPhone."
   }
  ],
  "log": [
+  {
+   "id": "l57",
+   "at": "2026-12-24T02:04:54Z",
+   "text": "2.0 release candidate 2: new menus and small fixes in, 2,155 checks passed, 0 failed; preview updated"
+  },
   {
    "id": "l56",
    "at": "2026-12-24T00:29:41Z",
