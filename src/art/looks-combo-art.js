@@ -192,7 +192,7 @@ COMBOS.inkypaws = {
   from: 'Library Cat: the ears, the paw prints and the giant paw. Leaky Pen: all of them in dripping ink.', life: 0.46,
   book: { half: 40, back: 18, band: 17, frames: 2, draw(g, level, f) {
     for (let i = 0; i < level + 1; i++) { const x = -21 - i * 12, y = i % 2 ? 6 : -6, z = 0.25 - i * 0.014; A.librarycat.print(g, x, y, z * 1.42, INK); A.librarycat.print(g, x, y, z, F.ink); }
-    for (const s of [-1, 1]) { tPoly(g, [[3, s * 4], [16.5, s * 12.5], [12, s * 1.5]], CAT.fur, MID, 4); fillEll(g, 11, s * 7.4, 1.8, 1.2, CAT.pale, s * 0.6); }
+    for (const s of [-1, 1]) { tEll(g, 11, s * 5.6, 5.4, 4, CAT.fur, MID, s * 0.4, 4); fillEll(g, 12, s * 6, 2.4, 1.6, CAT.pale, s * 0.4); }
     tBox(g, -10, -8, 21, 16, 2.4, CAT.cover, MID); rect(g, -5, -5.4, 13, 10.8, PAGE); A.librarycat.print(g, 1.4, 0, 0.15, F.inkDeep);
     toon(g, blobs([[-10, -4, 5], [-11, 3, 5.4], [-6, 7.4, 3.6], [-5, -8, 3.4], [-15, 0 + f, 3.4]]), F.ink, { cx: -10, cy: 0, rx: 7, ry: 9 }, MID, 3);
   } },
@@ -262,6 +262,6 @@ export const PROPS = {
   trilogy: (g) => { for (const [y, n] of [[-9, 1], [9, 3], [0, 2]]) A.trilogy.volume(g, -6 - (n === 2 ? 3 : 0), y, n, 20, 8); },
   audiobook: (g) => on(g, -6, 0, 0, 0.95, () => LOOKS2.audiobook.book.draw(g, 3, 0)),
   popup: (g) => { for (const s of [-1, 1]) { tPoly(g, [[4, s * 2], [-8, s * 15], [-14, s * 10]], POP.paper, undefined, 3.6); tPoly(g, [[4, s * 1], [-14, s * 10], [-18, s * 3]], POP.mint, undefined, 3.6); } },
-  librarycat: (g) => { line(g, [[5, 0], [-5, 3], [-12, 1], [-16, -6]], CAT.fur, 5.4); fillEll(g, -16.4, -7, 3, 3, CAT.pale); },
+  librarycat: (g) => { line(g, [[5, 0], [-5, 3], [-12, 1], [-16, -6]], CAT.fur, 7.4); },
   lastchapter: (g) => { A.lastchapter.tongue(g, -2, -4, 0.2, 15, 5); A.lastchapter.tongue(g, -2, 4, -0.2, 19, 5.4); },
 };
