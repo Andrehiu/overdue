@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T02:45:28Z",
+ "updated": "2026-12-24T02:55:42Z",
  "headline": "2.0 gets one last change: in The Sunken Stacks, pools get a stone rim and the rising water turns pale. Then the full check and the ship question. Nothing new is live.",
  "stages": [
   {
@@ -295,6 +295,11 @@
   }
  ],
  "log": [
+  {
+   "id": "l60",
+   "at": "2026-12-24T02:55:42Z",
+   "text": "You chose: Old Inkmaw turns kelp green in 2.1"
+  },
   {
    "id": "l59",
    "at": "2026-12-24T02:45:28Z",
