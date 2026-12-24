@@ -228,6 +228,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/art-sunken.test.js` | 116 | The Sunken Stacks art (src/art/sunken.js): every draw function runs for every state on a stub canvas, colours keep to their side, and the per-frame cost stays small. |
 | `test/art-unwritten.test.js` | 162 | The Unwritten art (src/art/unwritten.js): every draw function runs for every state on a stub canvas, the floor repaints only what changed, colours keep to their side, and the per-frame cost stays small. |
 | `test/art-western.test.js` | 161 | The Western art (src/art/western.js): every draw function runs for every state on a stub canvas, colours keep to the enemy hues, and the per-frame cost stays small. |
+| `test/author-props.test.js` | 43 | The chapter authors' props (src/art/author-props.js): one each, no extra drawing, no colour that belongs to the player. Their pixels are measured in QA (bossclear). |
 | `test/authors-2.test.js` | 176 | The green, clock and draft rogue authors (2.1): fair warning, a dodge from everywhere in every room shape, clean ends. |
 | `test/authors.test.js` | 195 | 2.1: the rogue authors' attacks (src/authors/). Fair warning, a dodge from anywhere in the room, a clean end. |
 | `test/autoaim.test.js` | 46 |  |
@@ -336,7 +337,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/water-rooms.test.js` | 48 | v1.17.1: water rooms leave room to dodge: >= 55% of cells walkable (shelves included), every walkway >= 3 cells wide. |
 | `test/water-spawn.test.js` | 1 |  |
 | `test/western-enemies.test.js` | 106 |  |
-| `scripts/qa/run.mjs` | 3172 | OVERDUE! QA suite: `npm run qa` (full) or `npm run qa -- --ci` (relaxed perf thresholds for slow CI runners). |
+| `scripts/qa/run.mjs` | 3184 | OVERDUE! QA suite: `npm run qa` (full) or `npm run qa -- --ci` (relaxed perf thresholds for slow CI runners). |
 | `scripts/build.mjs` | 51 | Bundles the game into ONE self-contained HTML file (dist/overdue.html) plus dist/version.json. |
 | `scripts/serve.mjs` | 20 | Zero-dependency static server for local play: `npm run dev` then open http://localhost:5173 |
 | `scripts/codemap.mjs` | 119 | Generates CODEMAP.md: a token-cheap index of the code, so a session (person or AI) can jump straight |
@@ -1307,6 +1308,13 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 - 131: floor, shelves, lamps, dust and the player\
 - 136: the duel fits: ring, button and close-up stay on the screen and apart, at both phone sizes
 - 147: the close-up never covers the tip at the bottom, wherever the gunslinger and the player stand
+
+## test/author-props.test.js
+
+- 15: each chapter author has a prop of their own, and only on their own body
+- 22: a prop costs no extra drawing in any pose, and leaves the canvas and the boss as they were
+- 29: his sprites are built at the door, prop and all, and given back
+- 37: no prop wears the blues and teals of the player; green is only the Conservatory\
 
 ## test/authors-2.test.js
 
@@ -2302,7 +2310,7 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 
 ## scripts/qa/run.mjs
 
-results:44 · record:45 · want:49 · recorder:51 · pool:53 · sh:56 · TYPES:72 · TARGETS:82 · FULL_TARGETS:95 · FILL_JS:98 · TITLE_FIT_JS:99 · HIT:119 · HITS:120 · shot:121 · PINNED_CHECK:129 · FIT_CHECK:164 · RETURNING_SAVE:190 · TITLE_MENUS_JS:196 · screensFlow:200 · menusFlow:779 · noticeFlow:995 · V131_SAVES:1035 · releaseSaveFlow:1036 · gamepadFlow:1087 · PORTRAIT_DEVICES:1157 · portraitRotatedFlow:1161 · ROTATIONS:1256 · rotationFlow:1261 · shapesFlow:1291 · finesFlow:1321 · act2Flow:1371 · harbourFlow:1583 · hooksFlow:1621 · eventsFlow:1657 · editionsFlow:1741 · statusFlow:1952 · readabilityFlow:1985 · castFlow:1997 · atmosphereFlow:2026 · wingsFlow:2038 · dressingFlow:2135 · looksFlow:2149 · bossClearFlow:2158 · menuStyleFlow:2228 · momentsFlow:2238 · noiseFlow:2254 · perfMeterFlow:2314 · endScreenEdgeFlow:2356 · deeperPerksFlow:2393 · lookFeelFlow:2496 · newPlayerFlow:2573 · newPerksFlow:2674 · steadyContext:2731 · basicsFlow:2749 · perfSample:3004 · perfDetail:3012 · perfChecks:3018 · md:3159
+results:44 · record:45 · want:49 · recorder:51 · pool:53 · sh:56 · TYPES:72 · TARGETS:82 · FULL_TARGETS:95 · FILL_JS:98 · TITLE_FIT_JS:99 · HIT:119 · HITS:120 · shot:121 · PINNED_CHECK:129 · FIT_CHECK:164 · RETURNING_SAVE:190 · TITLE_MENUS_JS:196 · screensFlow:200 · menusFlow:779 · noticeFlow:995 · V131_SAVES:1035 · releaseSaveFlow:1036 · gamepadFlow:1087 · PORTRAIT_DEVICES:1157 · portraitRotatedFlow:1161 · ROTATIONS:1256 · rotationFlow:1261 · shapesFlow:1291 · finesFlow:1321 · act2Flow:1371 · harbourFlow:1583 · hooksFlow:1621 · eventsFlow:1657 · editionsFlow:1741 · statusFlow:1952 · readabilityFlow:1985 · castFlow:1997 · atmosphereFlow:2026 · wingsFlow:2038 · dressingFlow:2135 · looksFlow:2149 · bossClearFlow:2158 · menuStyleFlow:2240 · momentsFlow:2250 · noiseFlow:2266 · perfMeterFlow:2326 · endScreenEdgeFlow:2368 · deeperPerksFlow:2405 · lookFeelFlow:2508 · newPlayerFlow:2585 · newPerksFlow:2686 · steadyContext:2743 · basicsFlow:2761 · perfSample:3016 · perfDetail:3024 · perfChecks:3030 · md:3171
 
 ## scripts/build.mjs
 

@@ -2217,6 +2217,18 @@ async function bossClearFlow() {   // the chapter is saved when its boss falls, 
     const left = await page.evaluate(() => { const o = window.__overdue; o.startRun('story', 19); o.startWave(2); o.stepN(2); const in19 = !!o.quietRoom; o.startRun('story', 1); o.stepN(2); return { in19, after: !!o.quietRoom }; });
     record('bossclear', 'The Quiet One\'s room is gone once you leave The Horror', left.in19 && !left.after, JSON.stringify(left));
     await page.goto(URL0); await page.waitForFunction(() => window.__overdue);
+    const props = await page.evaluate(async () => {   // the chapter authors' props, by their pixels: whole inside their sprite, and clear of his eye
+      const { PROPS, PROP_BOX, drawProp, propFor } = await import('/src/art/author-props.js'), bad = [], S = 600, all = Object.keys(PROPS).map(Number);
+      const EYE = { night: [0, -2], sunken: [0, -4], horror: [0, -17], western: [3, -6], green: [0, 0], clock: [-1, 0], draft: [0, -1] };
+      for (const n of all) {
+        const c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }); c.width = c.height = S; g.translate(S / 2, S / 2); g.scale(2, 2); g.lineJoin = g.lineCap = 'round'; drawProp(g, n);
+        const a = g.getImageData(0, 0, S, S).data, kind = Object.keys(EYE).find((k) => propFor(`author-${k}`, n)), [ex, ey] = EYE[kind], b = PROP_BOX[n === 11 ? 'ring' : kind]; let out = 0, near = 999;
+        for (let i = 3, q = 0; i < a.length; i += 4, q++) if (a[i] > 8) { const x = (q % S - S / 2) / 2, y = (Math.floor(q / S) - S / 2) / 2; if (x < b[0] || x > b[2] || y < b[1] || y > b[3]) out++; near = Math.min(near, Math.hypot(x - ex, y - ey)); }
+        if (out || near < 17) bad.push(`${n}: ${out} px cut off, ${near.toFixed(1)} from the eye`);
+      }
+      return { n: all.length, bad };
+    });
+    record('bossclear', 'every chapter author\'s prop is whole and clear of his eye', props.n === 27 && !props.bad.length, JSON.stringify(props));
     const late = await lateArrivals(page);
     record('bossclear', 'The Ghostwriter falls with monsters still on their way: the ending comes by itself within 11 game seconds', late.fell && late.shown && late.wait < 11 && !late.left.length, JSON.stringify(late));
     record('bossclear', 'no page errors', !errs.length, errs.join('; ').slice(0, 200));
