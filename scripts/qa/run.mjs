@@ -2975,8 +2975,8 @@ async function perfMeterFlow() {   // v1.28.2: ?perf=1 overlay + stress slider f
   const ctx = await browser.newContext(devices['iPhone 13 landscape']);
   const page = await ctx.newPage();
   await page.goto(`${base}?debug=1`); await page.waitForFunction(() => window.__overdue);
-  const d = await page.evaluate(() => ({ box: !!document.getElementById('perfBox'), dpr: __overdue.ui().dpr, want: Math.min(2, window.devicePixelRatio || 1), n: __overdue.stress.n }));
-  record('perfmeter', 'no params: no overlay element, canvas ratio = min(2, devicePixelRatio), stress off', !d.box && d.dpr === d.want && d.n === 0, JSON.stringify(d));
+  const d = await page.evaluate(() => ({ box: !!document.getElementById('perfBox'), dpr: __overdue.ui().dpr, want: Math.min(2, window.devicePixelRatio || 1, Math.sqrt(1.6e6 / (parseFloat(document.getElementById('stage').style.width) * parseFloat(document.getElementById('stage').style.height)))), n: __overdue.stress.n }));
+  record('perfmeter', 'no params: no overlay element, canvas ratio = min(2, devicePixelRatio, what 1.6 million pixels allow), stress off', !d.box && Math.abs(d.dpr - d.want) < 0.01 && d.n === 0, JSON.stringify(d));
   await ctx.close();
   return record.list;
 }
