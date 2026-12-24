@@ -219,6 +219,7 @@ Renovations, the Book Bag, perk cards and doors keep their layouts.
 - Everything fits a landscape iPhone without scrolling, clear of the notch, and fills an iPad.
 - State is never shown by colour alone: locked, new, cleared and lost each have their own shape or mark.
 - Everybody sees the shelf first (owner, 24 Dec): title, shelf, book, play. A new player sees one open book, six chained ones, and one Start button that starts chapter 1 straight from the shelf.
+- Back sits at the top left in every menu, where the shelf has "Title", and stays there while the page scrolls (owner, 24 Dec).
 - The Hall of Fame and endless mode stay easy to reach from the title.
 
 **Main menu, chosen by the owner:** the Shelf. Seven spines stand on a lamp-lit shelf, and tapping one opens it to its chapters. A tappable mock-up of the shelf and the open book is in [Overdue hearts and bookshelf](https://claude.ai/artifact/UPFxxHFjraWsRcnEC748Bp). Follow its layout; the finished art comes from the Opus session.
