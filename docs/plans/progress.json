@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-24T09:50:13Z",
- "headline": "Overdue 2.0 is live, with 2.1 inside. Checked on the live page. Next: how it runs on your iPhone, then 2.0.1.",
+ "updated": "2026-12-24T10:23:56Z",
+ "headline": "Overdue 2.0 is live. Five helpers are now fixing everything on the 2.0.1 list.",
  "stages": [
   {
    "id": "s01",
@@ -277,6 +277,41 @@
    "task": "Two outside critics play 2.0 with 2.1",
    "latest": "Both done: 7.5 and 7.5 of 10",
    "note": "Done"
+  },
+  {
+   "id": "w50",
+   "order": 20,
+   "task": "2.0.1: bigger, rounded words in the rooms",
+   "latest": "Started",
+   "note": "Running"
+  },
+  {
+   "id": "w51",
+   "order": 21,
+   "task": "2.0.1: grand entrances for the book bosses, less red",
+   "latest": "Started",
+   "note": "Running"
+  },
+  {
+   "id": "w52",
+   "order": 22,
+   "task": "2.0.1: endless scores save themselves, continue a chapter",
+   "latest": "Started",
+   "note": "Running"
+  },
+  {
+   "id": "w53",
+   "order": 23,
+   "task": "2.0.1: speed, weak perks, balance",
+   "latest": "Started",
+   "note": "Running"
+  },
+  {
+   "id": "w54",
+   "order": 24,
+   "task": "2.0.1: three quiet title designs",
+   "latest": "Started",
+   "note": "Running"
   }
  ],
  "next": [
@@ -323,6 +358,11 @@
   }
  ],
  "log": [
+  {
+   "id": "l80",
+   "at": "2026-12-24T10:23:56Z",
+   "text": "2.0.1 started: five helpers fix the whole list"
+  },
   {
    "id": "l79",
    "at": "2026-12-24T09:50:13Z",
