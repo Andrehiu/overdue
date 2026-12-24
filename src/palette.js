@@ -34,6 +34,8 @@ export function hueOf(hex) {
   return (h * 60 + 360) % 360;
 }
 
+/** The one boss who may be blue (owner's pick for his harbour): src/art/harbourmaster.js. He wears a pale rim, and his warnings and shots stay red. */
+export const BLUE_BOSS = 'harbourmaster';
 /** Hues reserved for enemies: pinks, reds and orange-reds (270°..40°, wrapping through 0°). */
 export function isEnemyHue(hex) {
   const n = parseInt(hex.slice(1), 16), c = [(n >> 16) & 255, (n >> 8) & 255, n & 255];

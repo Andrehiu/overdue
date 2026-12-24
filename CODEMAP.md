@@ -51,7 +51,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/book-western.js` | 37 | Book 4, The Western (wings 24-28): its chapters as data, added through NEW_BOOKS in story.js. Pure (no DOM). |
 | `src/books.js` | 55 | The seven books of story mode: which wings belong to which book, in order. Pure data + helpers (no DOM), unit-tested. |
 | `src/bookshelf.js` | 156 | The story menus on screen: the bookshelf, the open book, the one-time 2.0 notice and the lost-chapter card on the end screen. |
-| `src/boss-authors.js` | 128 | 2.1: the seven kinds of rogue author (story only; endless keeps the plain 'author' in bosses.js). Each kind keeps the fan and the |
+| `src/boss-authors.js` | 129 | 2.1: the seven kinds of rogue author (story only; endless keeps the plain 'author' in bosses.js). Each kind keeps the fan and the |
 | `src/boss-editor.js` | 114 | The Night Editor in the game: the boss of chapter 5 of The Night Shift. Rules in night-editor.js, art in art/night-editor.js, |
 | `src/boss-ghostwriter.js` | 112 | The Unwritten, chapter 5: The Ghostwriter, the last boss. He writes the fight: words you can shoot, a red line, rubbed-out floor and two |
 | `src/boss-grandfather.js` | 70 | The Clockwork Archive, chapter 5: The Grandfather. A standing clock that never moves: pendulum, chime and falling weights (rules: |
@@ -60,7 +60,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/boss-names.js` | 39 | Who waits at the end of chapters 1-4 of every book: an author name and the book they wrote, to fit the look and the attack. |
 | `src/boss-pen.js` | 83 | The Western, chapter 5: The Fastest Pen. Three warned attacks you walk out of (rules: western-enemies.js penStep), and a quick-draw |
 | `src/boss-perennial.js` | 117 | The Overgrown Conservatory, chapter 5: The Perennial. Rooted; three lives, each with its own warned attack (rules: |
-| `src/bosses.js` | 129 | Bosses: creation and AI. Moved out of main.js unchanged. A new boss is one addBoss() call (src/monsters.js) from its own file |
+| `src/bosses.js` | 130 | Bosses: creation and AI. Moved out of main.js unchanged. A new boss is one addBoss() call (src/monsters.js) from its own file |
 | `src/btnfade.js` | 8 | DASH and SHHH! fade while something dangerous is under them (game.css `.under`), so it can be seen. Pure. |
 | `src/build-strip.js` | 110 | The "Your build" chips, their details popover and the pause screen's combos in reach. |
 | `src/card-loops.js` | 95 | The small slow loop on a perk card that changes the look: the new book at level 1, its hit at level 2, the librarian in costume at |
@@ -82,7 +82,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/effects.js` | 54 | Effects helpers: shake, lights, floating text, particles, hit feedback. Moved out of main.js unchanged. |
 | `src/end-screen.js` | 77 | Lays out the end of a shift: the portrait, the fines, three numbers and the rewards. screens.js decides what to say (the rows); this only places it. |
 | `src/enemies.js` | 340 | Enemies: creation, spawning and how each one behaves every step. Moved out of main.js unchanged. |
-| `src/enemy-art.js` | 680 | Enemy art: every enemy except the boss is drawn here. Look "Blend" (v1.12.0): library characters (own face per type) on their own |
+| `src/enemy-art.js` | 641 | Enemy art: every enemy except the boss is drawn here. Look "Blend" (v1.12.0): library characters (own face per type) on their own |
 | `src/entrance-live.js` | 48 | The rogue author's entrance in play: rules in src/entrance.js, picture in src/art/entrances.js. Story only: a boss with `e.au` calls |
 | `src/entrance.js` | 39 | How a rogue author arrives in a story room: the lamps dim, the closed book lands, opens, and its name is stamped on the floor. |
 | `src/events.js` | 68 | Room events (v1.29.0): some story rooms get a twist. Pure module (no DOM), unit-tested in test/events.test.js. |
@@ -123,13 +123,13 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/night-editor.js` | 190 | The Night Editor, rules only: the boss of chapter 5 of The Night Shift. An owl asleep at a desk that noise wakes, once per phase. |
 | `src/noise-tide.js` | 116 | The tide of The Sunken Stacks (book 2), driven by noise: one water level, 0..3, for the whole room. Loud play raises it higher and sooner, |
 | `src/noise.js` | 96 | Noise (v1.32.0, story only): kills make the room louder, louder rooms pay a bigger bonus and wake more enemies, SHHH! banks it. |
-| `src/palette.js` | 54 | Projectile colours. Pure module (no DOM), unit-tested. |
+| `src/palette.js` | 56 | Projectile colours. Pure module (no DOM), unit-tested. |
 | `src/perf.js` | 78 | Phone performance meter (v1.28.2, URL only: ?perf=1). Imported by main.js but every export is a no-op unless state.js says PERF. |
 | `src/perfmath.js` | 22 | Phone performance meter maths (v1.28.2, ?perf=1). Pure (no DOM), unit-tested in test/perfmath.test.js. |
 | `src/pictures.js` | 40 | The ending after the last boss, over the whole screen. What it looks like is src/art/finale.js (drawing only); this file mounts it, |
 | `src/props.js` | 61 | Floor props (v1.26.0): a few dark, desaturated book piles, carts and chairs baked into the cached background. |
 | `src/quiet-one.js` | 342 | The Quiet One (book 3, The Horror): a former librarian with no mouth who hunts by sound and can't be killed. |
-| `src/render.js` | 1190 | Rendering: the background, lighting, every draw* function, the HUD and touch controls. Reads state.js; changes nothing in the game. |
+| `src/render.js` | 1191 | Rendering: the background, lighting, every draw* function, the HUD and touch controls. Reads state.js; changes nothing in the game. |
 | `src/room-events.js` | 106 | Room events (v1.29.0): Late return (a thief runs off with a book) and Book drop (grab golden books). Rules in src/events.js. |
 | `src/runlog.js` | 108 | Run log (v1.14.0): one compact record per finished run, kept on this phone, plus the "Share stats" code. |
 | `src/screens.js` | 584 | DOM screens: menus, settings, Renovations shop, story menus, backup codes, leaderboard, game over. |
@@ -165,6 +165,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/art/dark-monsters.js` | 163 | Monsters in the dark: a thin moonlit edge outside the light. Drawing only: the lights themselves, hitboxes and game state are not touched. |
 | `src/art/entrances.js` | 104 | The rogue authors' entrances and the last hit of a story room. Drawing only: when and how long is src/entrance.js and src/look-moments.js. |
 | `src/art/finale.js` | 91 | The end of the whole game: one full-screen picture after The Ghostwriter falls, before the stats (not wired in yet). Drawing and layout only. |
+| `src/art/harbourmaster.js` | 66 | The Harbourmaster (wing 15's boss) in the toon style: the folded-paper flagship in the colours of his own harbour, with a peaked cap. Drawing only: |
 | `src/art/horror.js` | 735 | The Horror (book 3) art: The Quiet One, Squeaker, Long Arm, Whisperer, Mort Script, footprints, lamp flicker, theme, cover, spine, chapters. |
 | `src/art/librarians-2.js` | 407 | The next two librarians (art-librarians-2): the Archivist (with traps) and the Deputy (with the small duel), and their rescue poses. |
 | `src/art/librarians.js` | 526 | Two new librarians (art-librarians-1): the Cat and the Janitor, their rescue poses, and the "Who works tonight?" screen. |
@@ -178,7 +179,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/art/looks-turned.js` | 36 | Thrown books fly straight, and 100 can be in the air. Turning and shrinking a sprite for each one every frame costs several |
 | `src/art/looks.js` | 340 | Build looks (art-looks-1): what an Ink, Zap or Crit build looks like. Drawing only: no state, no timers, no particles, no Math.random. |
 | `src/art/menu-colors.js` | 6 | One colour per perk for its card (2.2 menu style, not wired in yet). Cream text (#fff4d8) on each is at least 5.5:1 (test/menu-style.test.js). |
-| `src/art/menu-foes.js` | 81 | Portraits of everything that can stop you (end of a shift) or that you have met (the Codex). A monster drawn from the side or the front poses with |
+| `src/art/menu-foes.js` | 82 | Portraits of everything that can stop you (end of a shift) or that you have met (the Codex). A monster drawn from the side or the front poses with |
 | `src/art/menu-icons.js` | 73 | Menu icons drawn by us: SVG text in a 48 x 48 box, ink outlines like the cast. Pure strings: no DOM, no network. |
 | `src/art/monster-dress.js` | 256 | The common monsters in their book's clothes (books 2 to 7). The monsters themselves are in src/enemy-art.js; this file only adds pieces to them. |
 | `src/art/night-editor.js` | 338 | The Night Editor (art for v2.0.0): the boss of The Night Shift, a huge owl editor who sleeps at the desk. Drawing only, no game rules. |
@@ -217,6 +218,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/art-clockwork.test.js` | 98 | The Clockwork Archive art (src/art/clockwork.js): every draw function runs for every state on a stub canvas, colours keep to their side, and the per-frame cost stays small. |
 | `test/art-conservatory.test.js` | 99 | The Overgrown Conservatory art (src/art/conservatory.js): every draw function runs for every state on a stub canvas, colours keep to their side, and the per-frame cost stays small. |
 | `test/art-dark-ending.test.js` | 48 | Monsters in the dark and the ending (src/art/dark-monsters.js, finale.js): everything draws on a stub canvas, on every screen, cheaply. |
+| `test/art-harbourmaster.test.js` | 45 | The Harbourmaster (src/art/harbourmaster.js): the one enemy allowed to be blue, and what keeps that readable. |
 | `test/art-horror.test.js` | 90 | The Horror art (src/art/horror.js): every draw function runs for every state on a stub canvas, colours keep to the enemy hues, and the per-frame cost stays small. |
 | `test/art-librarians-2.test.js` | 104 | The Archivist and the Deputy (src/art/librarians-2.js): every draw function in every state on a stub canvas, the player's colours only, floor contrast, reach, cost. |
 | `test/art-librarians.test.js` | 112 | The Cat and the Janitor (src/art/librarians.js): every draw function in every state on a stub canvas, the player's colours only, floor contrast, cost, and the choice screen. |
@@ -420,7 +422,7 @@ act:14 · motion:17 · view:19 · insets:24 · surface:34 · shelfNow:45 · book
 
 ## src/boss-authors.js
 
-AUTHOR_OF_BOOK:29 · authorKind:31 · forceAuthor:34 · RECOVER:37 · wet:39 · solid:40 · blocked:41 · context:43 · act:49 · sync:61 · summon:64 · step:73 · art:96 · artEnv:97 · fellAuthor:101 · drawFallen:102 · propHere:103 · readyAuthor:104 · leaveAuthor:105 · addAuthor:107
+AUTHOR_OF_BOOK:30 · authorKind:32 · forceAuthor:35 · RECOVER:38 · wet:40 · solid:41 · blocked:42 · context:44 · act:50 · sync:62 · summon:65 · step:74 · art:97 · artEnv:98 · fellAuthor:102 · drawFallen:103 · propHere:104 · readyAuthor:105 · leaveAuthor:106 · addAuthor:108
 
 ## src/boss-editor.js
 
@@ -456,7 +458,7 @@ PERENNIAL:19 · HURTABLE:21 · hurtable:22 · solid:24 · closed:25 · env:26 ·
 
 ## src/bosses.js
 
-pickAuthor:21 · bossKind:26 · spawnBoss:33 · harbourInit:50 · HM_RNG:54 · harbourStepAI:56 · bossAI:78 · authorStepAI:97
+pickAuthor:22 · bossKind:27 · spawnBoss:34 · harbourInit:51 · HM_RNG:55 · harbourStepAI:57 · bossAI:79 · authorStepAI:98
 
 ## src/btnfade.js
 
@@ -544,7 +546,7 @@ waterHeading:24 · boatDrop:30 · huntSt:43 · ponds:44 · huntDir:45 · STEPS:6
 
 ## src/enemy-art.js
 
-lift:21 · COL:30 · GOLEM_TRIM:42 · GOLD_TYPES:43 · BURST:46 · shape:54 · circ:59 · ell:60 · dot:61 · bead:64 · eelBody:70 · eelFin:85 · boatBody:91 · kit:101 · irisOf:110 · BUNNY_EYE:114 · bunnyBody:115 · bunnyPupil:132 · noticeBody:136 · noticePupil:154 · patronShoulders:158 · patronHead:169 · patronParts:188 · wormHeadFor:204 · wormHead:211 · WORM_ER:229 · wormPupil:230 · wormRad:231 · dressedTail:232 · bookmarkTail:233 · golemStack:238 · coinBody:259 · coinFace:267 · crownSprite:273 · halfOf:283 · put:286 · boxed:292 · like:294 · wearDress:298 · dressWorn:312 · setFor:316 · bodyWithOutline:371 · bobOf:385 · hopPhase:393 · shadowK:395 · rippleOf:404 · depthOf:407 · isHead:408 · drawEnemy:411 · BADGE:535 · GLYPH:536 · PIP_X:544 · pieStep:546 · badgeSprite:547 · drawBadge:566 · puddleSprite:577 · drawWorms:589 · drawHarbourmaster:644
+lift:21 · COL:30 · GOLEM_TRIM:42 · GOLD_TYPES:43 · BURST:46 · shape:54 · circ:59 · ell:60 · dot:61 · bead:64 · eelBody:70 · eelFin:85 · boatBody:91 · kit:101 · irisOf:110 · BUNNY_EYE:114 · bunnyBody:115 · bunnyPupil:132 · noticeBody:136 · noticePupil:154 · patronShoulders:158 · patronHead:169 · patronParts:188 · wormHeadFor:204 · wormHead:211 · WORM_ER:229 · wormPupil:230 · wormRad:231 · dressedTail:232 · bookmarkTail:233 · golemStack:238 · coinBody:259 · coinFace:267 · crownSprite:273 · halfOf:283 · put:286 · boxed:292 · like:294 · wearDress:298 · dressWorn:312 · setFor:316 · bodyWithOutline:371 · bobOf:385 · hopPhase:393 · shadowK:395 · rippleOf:404 · depthOf:407 · isHead:408 · drawEnemy:411 · BADGE:535 · GLYPH:536 · PIP_X:544 · pieStep:546 · badgeSprite:547 · drawBadge:566 · puddleSprite:577 · drawWorms:589
 
 ## src/entrance-live.js
 
@@ -718,7 +720,7 @@ NOISE:4 · newNoise:25 · tierIndex:27 · tierOf:28 · startRoom:31 · onKill:39
 
 ## src/palette.js
 
-PLAYER:7 · ENEMY:26 · hueOf:29 · isEnemyHue:38 · bookLook:48
+PLAYER:7 · ENEMY:26 · hueOf:29 · isEnemyHue:40 · bookLook:50
 
 ## src/perf.js
 
@@ -742,11 +744,11 @@ QUIET:15 · SOUND:47 · QUIET_STATES:50 · MOVING:51 · noiseTier:53 · BODY:56 
 
 ## src/render.js
 
-- **Background and lighting** (46–397): buildBackground:51 · drawRug:153 · drawSconce:164 · drawBracket:183 · drawFlagstones:199 · drawMast:217 · drawDeck:229 · drawHullRail:246 · drawWater:260 · waterTile:272 · drawWaterLive:273 · lampPositions:312 · lampList:319 · resetLights:321 · lightSprite:332 · glowCache:338 · glowSprite:339 · renderLights:349
-- **The frame: render() draws one frame, then the things it draws** (398–399): 
-- **The floor is baked at 2x (bg). Rescaling it to the screen every frame costs more than copying it, so a copy at the canvas's own** (400–860): fittedBg:405 · render:416 · drawThrownBook:508 · drawCat:538 · drawBook:553 · drawDashTrail:562 · drawMotes:575 · drawPlayer:590 · drawPlayerRim:614 · rim:620 · artEnv:626 · drawEnemy:627 · drawBossFrame:635 · flicker:653 · titleLamp:654 · darkLight:662 · drawOnto:664 · darkEdges:665 · drawTells:672 · drawBoss:682 · TETHER_DASH:716 · drawTether:718 · drawPuddle:730 · drawStamp:737 · drawTelegraph:746 · drawEvent:755 · drawPickup:789 · hazardSprite:803 · drawHazards:811 · drawRing:829 · drawParticles:836 · drawParticleList:840 · drawCoin:854
-- **HUD, touch controls and text** (861–1117): FONT:864 · txt:865 · safeLeftHud:874 · heartScale:885 · bossStripX0:888 · drawHUD:890 · TITLE_BOX:980 · titleCovers:981 · noiseMeterShown:988 · drawNoise:991 · drawSurviveTimer:1004 · drawGuidePrompt:1021 · cooldown:1034 · btnCache:1050 · setTouchButton:1051 · buttonSpots:1065 · fadeButtons:1073 · drawCrosshair:1083 · drawStick:1092 · aimStickShown:1100 · drawAimStick:1105
-- **Status marks and hit feedback (their state lives in state.js; main.js updates it)** (1118–1190): statusSprites:1121 · statusSprite:1123 · drawStatus:1142 · drawZaps:1163 · drawHitFx:1175
+- **Background and lighting** (47–398): buildBackground:52 · drawRug:154 · drawSconce:165 · drawBracket:184 · drawFlagstones:200 · drawMast:218 · drawDeck:230 · drawHullRail:247 · drawWater:261 · waterTile:273 · drawWaterLive:274 · lampPositions:313 · lampList:320 · resetLights:322 · lightSprite:333 · glowCache:339 · glowSprite:340 · renderLights:350
+- **The frame: render() draws one frame, then the things it draws** (399–400): 
+- **The floor is baked at 2x (bg). Rescaling it to the screen every frame costs more than copying it, so a copy at the canvas's own** (401–861): fittedBg:406 · render:417 · drawThrownBook:509 · drawCat:539 · drawBook:554 · drawDashTrail:563 · drawMotes:576 · drawPlayer:591 · drawPlayerRim:615 · rim:621 · artEnv:627 · drawEnemy:628 · drawBossFrame:636 · flicker:654 · titleLamp:655 · darkLight:663 · drawOnto:665 · darkEdges:666 · drawTells:673 · drawBoss:683 · TETHER_DASH:717 · drawTether:719 · drawPuddle:731 · drawStamp:738 · drawTelegraph:747 · drawEvent:756 · drawPickup:790 · hazardSprite:804 · drawHazards:812 · drawRing:830 · drawParticles:837 · drawParticleList:841 · drawCoin:855
+- **HUD, touch controls and text** (862–1118): FONT:865 · txt:866 · safeLeftHud:875 · heartScale:886 · bossStripX0:889 · drawHUD:891 · TITLE_BOX:981 · titleCovers:982 · noiseMeterShown:989 · drawNoise:992 · drawSurviveTimer:1005 · drawGuidePrompt:1022 · cooldown:1035 · btnCache:1051 · setTouchButton:1052 · buttonSpots:1066 · fadeButtons:1074 · drawCrosshair:1084 · drawStick:1093 · aimStickShown:1101 · drawAimStick:1106
+- **Status marks and hit feedback (their state lives in state.js; main.js updates it)** (1119–1191): statusSprites:1122 · statusSprite:1124 · drawStatus:1143 · drawZaps:1164 · drawHitFx:1176
 
 ## src/room-events.js
 
@@ -908,6 +910,10 @@ clamp01:10 · back:11 · closed:14 · corners:19 · box:20 · COVER:21 · cover:
 
 tapCounts:18 · freeFinale:21 · at:22 · glow:23 · txt:24 · layoutFinale:26 · napBunny:33 · zed:38 · lastPage:40 · mug:46 · paint:50 · drawFinale:82
 
+## src/art/harbourmaster.js
+
+HARBOUR_COL:10 · along:14 · shape:15 · curve:16 · rimmed:18 · ship:26 · cap:41 · face:48 · EYE:49 · drawHarbourmaster:51 · warmHarbourmaster:62
+
 ## src/art/horror.js
 
 - **The Quiet One: a former librarian in your old uniform, faded. No mouth. Sleeves too short for the arms.** (113–114): 
@@ -968,7 +974,7 @@ PERK_COLOR:2
 
 ## src/art/menu-foes.js
 
-face:15 · OWN:16 · room:39 · worms:40 · POSE:42 · BOSS:54 · ENV:55 · FOES:56 · shots:57 · shot:59 · foeFor:71 · drawFoe:77
+face:16 · OWN:17 · room:40 · worms:41 · POSE:43 · BOSS:55 · ENV:56 · FOES:57 · shots:58 · shot:60 · foeFor:72 · drawFoe:78
 
 ## src/art/menu-icons.js
 
@@ -1174,6 +1180,15 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 - 34: nobody is given away: hidden monsters, ink, bosses and The Quiet One have no edge
 - 40: a worm: its head has an edge and its body a line, at most four strokes for all worms
 - 44: the ending: every librarian on every screen, one picture a frame, taps count after a second
+
+## test/art-harbourmaster.test.js
+
+- 15: blue by name: he alone, with a pale rim all round and a warm glow
+- 22: none of his strong colours comes near the player\
+- 27: his warnings stay red
+- 31: he draws in every mode, both channels and white, with at most five sprites, and changes nothing
+- 37: his sprites are built at the door and given back when he is left
+- 42: the windup shake takes two numbers from Math.random, as it always has
 
 ## test/art-horror.test.js
 

@@ -1,7 +1,8 @@
 // Portraits of everything that can stop you (end of a shift) or that you have met (the Codex). A monster drawn from the side or the front poses with
 // its own room art, at the size shown; the few seen from above get a front-facing one here. Contact sheet: node scripts/art/menus-preview.mjs
 import { INK, light, tEll, tBox, tPoly, toon, fillEll, stroke, eyeWhite, inDetail, dropDetail } from '../toon.js';
-import { COL, drawEnemy, drawWorms, drawHarbourmaster } from '../enemy-art.js';
+import { COL, drawEnemy, drawWorms } from '../enemy-art.js';
+import { drawHarbourmaster } from './harbourmaster.js';
 import { drawEel, drawBoat, drawInkmaw } from './sunken.js';
 import { drawTick, drawShark, drawCrab, drawCuckoo, drawGrandfather } from './clockwork.js';
 import { drawTumblepage, drawRattlespine, drawDustJacket, drawVulture, drawGunslinger, drawFastestPen } from './western.js';

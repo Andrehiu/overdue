@@ -80,7 +80,7 @@ export function part(key, [x0, y0, x1, y1], draw, d = DENS) {
   return c;
 }
 /** The hit flash: the same sprite in one pale tone. The game lays it on at 34% (src/flash.js). */
-function tinted(c) {
+export function tinted(c) {
   if (c._t) return c._t;
   const w = document.createElement('canvas'); w.width = c.width; w.height = c.height;
   const g = w.getContext('2d'); g.drawImage(c, 0, 0); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = 0.92; g.fillStyle = '#fff0ec'; g.fillRect(0, 0, w.width, w.height);
@@ -121,7 +121,7 @@ const lid = (kind, col) => part(`au|all|lid|${kind}|${col}`, [-24, -24, 24, 24],
   if (kind === 'shut') { g.strokeStyle = INK; g.lineWidth = 4; g.beginPath(); g.arc(0, -4, 11, 0.4, Math.PI - 0.4); g.stroke(); }
 });
 /** The eye, looking at the player. Drawn again over the dark, so it is always the brightest thing on him. o = { s, lid, col, iris, tone, rot } */
-function eye(c, x, y, o) {
+export function eye(c, x, y, o) {
   const g = c.g, tone = o.tone || '#fff8ee', kind = o.lid || (c.dead ? 'cross' : c.stun ? 'dizzy' : c.move === 'rest' ? 'calm' : `angry${c.p}`), s = o.s || 1;
   if (c.lit && (c.flash || c.dead)) return;
   g.save(); g.translate(x, y); if (s !== 1) g.scale(s, s);

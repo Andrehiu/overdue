@@ -13,6 +13,7 @@ import { shake, burst } from './effects.js';
 import { sim } from './sim.js';
 import { authorCharge, authorDrift } from './author-moves.js';
 import { calm } from './authors/common.js';
+import { warmHarbourmaster } from './art/harbourmaster.js';
 import { propFor } from './art/author-props.js';
 import { drawAuthor, drawAuthorMarks, drawAuthorFallen, warmAuthor, freeAuthor, AUTHOR_KINDS, AUTHOR_LOOK } from './art/authors.js';
 import night from './authors/author-night.js';
@@ -101,7 +102,7 @@ let fallen = null, warmed = null;
 export function fellAuthor(e) { if (e.au) fallen = { kind: e.au.kind, prop: e.prop, x: e.x, y: e.y, phase: e.phase, vs: e.vs, at: game.time, t: 0 }; }
 export function drawFallen(ctx) { if (fallen) { fallen.t = game.time - fallen.at; drawAuthorFallen(ctx, fallen, artEnv()); } }
 const propHere = (kind) => (isStory() ? propFor(kind, game.wingN) : 0);
-export function readyAuthor(kind) { if (AUTHOR_KINDS.includes(kind)) warmAuthor((warmed = kind), propHere(kind)); }
+export function readyAuthor(kind) { if (kind === 'harbourmaster') { warmed = kind; warmHarbourmaster(); } if (AUTHOR_KINDS.includes(kind)) warmAuthor((warmed = kind), propHere(kind)); }
 export function leaveAuthor() { if (warmed) freeAuthor(warmed); fallen = warmed = null; }
 
 export function addAuthor(rules, extra = {}) {
