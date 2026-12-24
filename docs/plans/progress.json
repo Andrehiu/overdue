@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T04:48:37Z",
+ "updated": "2026-12-24T04:49:15Z",
  "headline": "You chose to launch 2.1 inside 2.0. Special rooms, music, boss entrances and boss colours are already merged; balance and clean-up are running. Nothing new is live.",
  "stages": [
   {
@@ -239,15 +239,29 @@
   {
    "id": "w44",
    "order": 9,
-   "task": "Clearer pools and rising water (2.0)",
-   "latest": "Done: water, brightness and Pause",
-   "note": "Working"
+   "task": "Clean-up of the new rooms, entrances and music",
+   "latest": "Started",
+   "note": "Running"
   },
   {
    "id": "w45",
    "order": 10,
    "task": "Bosses in their book's colour (2.1)",
    "latest": "Old Inkmaw in kelp green, then a new picture for you",
+   "note": "Running"
+  },
+  {
+   "id": "w46",
+   "order": 11,
+   "task": "Special rooms: fair in books 1-4?",
+   "latest": "Started",
+   "note": "Running"
+  },
+  {
+   "id": "w47",
+   "order": 12,
+   "task": "Special rooms: fair in books 5-7?",
+   "latest": "Started",
    "note": "Running"
   }
  ],
