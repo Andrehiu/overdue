@@ -137,7 +137,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/screens.js` | 617 | DOM screens: menus, settings, Renovations shop, story menus, backup codes, leaderboard, game over. |
 | `src/sim.js` | 4 | What main.js lends to the simulation code moved out of it (enemies.js, bosses.js and the rest), so those files never import main.js. |
 | `src/small-duel.js` | 81 | The Deputy's small duel: one enemy, no bell, no bluff. Pure module (no DOM), unit-tested in test/librarians.test.js. |
-| `src/special-rooms.js` | 171 | The glue for the special rooms (2.1): one room in chapter 2 and one in chapter 4 of each book, in place of a normal room. |
+| `src/special-rooms.js` | 172 | The glue for the special rooms (2.1): one room in chapter 2 and one in chapter 4 of each book, in place of a normal room. |
 | `src/state.js` | 151 | Shared game state: the world (game, player, arena, entity lists), the canvas handles and the saved-data stores. |
 | `src/status.js` | 146 | Status effects (v1.15.0 part A): ink, chill, static + Pop-up Book maths. Pure module (no DOM), unit-tested. |
 | `src/stopped.js` | 15 | What stopped you, by its shown name, for the end screen. `src` is the id of the last heart's source (game.lastHit). Pure; nothing is saved. |
@@ -204,7 +204,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/specials/index.js` | 11 | The special rooms, one pure module per book (the contract is at the top of src/special-rooms.js). A new room is one import here. |
 | `src/specials/nightshift.js` | 66 | The Night Shift's special room, "Closing time": pick up four returned books and walk each to its glowing gap on the shelves. Pure. |
 | `src/specials/place.js` | 90 | Shared by the special rooms (src/specials/*.js): what a room sees of its arena, where spots may go and a walk round shelves. Pure. |
-| `src/specials/sunken.js` | 50 | The Sunken Stacks' special room, "Bail out": hold three valves for 3 s each while the water rises. Pure. |
+| `src/specials/sunken.js` | 51 | The Sunken Stacks' special room, "Bail out": hold three valves for 3 s each while the water rises. Pure. |
 | `src/specials/unwritten.js` | 73 | The Unwritten's special room, "Finish the sentence": walk over the letters in order. The floor is written from one letter to the next, |
 | `src/specials/western.js` | 55 | The Western's special room, "The train robbery": a train rolls across the upper middle of the room, clear of thumbs and buttons; break three couplings before one gets away. Pure. |
 | `src/authors/author-clock.js` | 61 | The Clockwork author: the key winds up, then it rides one lap round the room the way the gears turn, leaving pages at each |
@@ -788,7 +788,7 @@ SMALL:6 · PHASE:14 · strongest:17 · createSmallDuel:24 · translate:35 · env
 
 ## src/special-rooms.js
 
-specialAt:42 · prepareArena:45 · common:49 · startSpecialRoom:52 · on:61 · clearSpot:63 · dropSpot:65 · shown:67 · view:68 · finish:71 · handle:81 · COL:96 · path:99 · env:105 · drawFloor:107 · drawLit:117 · drawHud:136 · specialState:170
+specialAt:42 · prepareArena:45 · common:49 · startSpecialRoom:52 · on:62 · clearSpot:64 · dropSpot:66 · shown:68 · view:69 · finish:72 · handle:82 · COL:97 · path:100 · env:106 · drawFloor:108 · drawLit:118 · drawHud:137 · specialState:171
 
 ## src/state.js
 
@@ -1097,7 +1097,7 @@ inCorner:7 · makeField:10 · clearBand:17 · freeCells:26 · dist:36 · pickSpo
 
 ## src/specials/sunken.js
 
-TIERS:6 · waterTop:10 · open:11 · target:12
+TIERS:7 · waterTop:11 · open:12 · target:13
 
 ## src/specials/unwritten.js
 

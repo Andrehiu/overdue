@@ -52,7 +52,8 @@ const common = (s) => (ENEMY_TYPES[s.type]?.optIn ? { type: 'bunny', elite: s.el
 export function startSpecialRoom(mod) {
   const rng = new Rng(hashString(`special:${layoutSeed(game.wingN, game.wave)}`));
   run = { mod, s: mod.create(rng, makeField(arena), specialTier(game.wingN)), heard: [], stash: null, over: null, t: 0, rng: new Rng(hashString(`special-wake:${game.seed}:${game.wingN}:${game.wave}`)) };
-  setSpawnQueue(spawnQueue.map(common));
+  const crowd = run.s.crowd ?? 1;   // a share of the room's monsters, taken evenly from the whole list
+  setSpawnQueue(spawnQueue.filter((_, i) => Math.floor((i + 1) * crowd) > Math.floor(i * crowd)).map(common));
   if (mod.quiet) { run.stash = spawnQueue; setSpawnQueue([]); return; }
   const last = spawnQueue.reduce((a, s) => Math.max(a, s.t), 0);
   if (last > 0 && last < STRETCH) for (const s of spawnQueue) s.t *= STRETCH / last;

@@ -3,7 +3,8 @@ import { drawBail } from '../art/specials-sunken.js';
 import { dist, pickSpot, route } from './place.js';
 
 // limit: seconds for the water to reach the top (each closed valve pushes it back). decay: how fast a valve springs open again.
-const TIERS = { 1: { limit: 60, decay: 0.3, back: 0.08 }, 2: { limit: 54, decay: 0.8, back: 0.06 } };
+// crowd: the share of the room's monsters that still come (chapter 2: 1 in 4 stays away, the wet floor makes them deadly).
+const TIERS = { 1: { limit: 60, decay: 0.3, back: 0.08, crowd: 0.75 }, 2: { limit: 54, decay: 0.8, back: 0.06 } };
 export const HOLD = 3, REACH = 40, SLICK = 0.5, WADE = 0.4;   // walking speed on the wet floor, and in the water
 const TALL = 0.8;   // share of the room's height the water can cover
 
