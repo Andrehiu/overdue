@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { stubCanvas } from './art-stub.mjs';
 import { makeCourier, stepCourier, courierEvent, poseOf } from '../src/courier-motion.js';
 import { isEnemyHue } from '../src/palette.js';
-import { THEMES, plankL } from '../src/themes.js';
+import { THEMES, plankL, DARK } from '../src/themes.js';
 
 const stub = stubCanvas(), L = await import('../src/art/librarians-2.js'), First = await import('../src/art/librarians.js');
 /** Run fn on a fresh context: it must balance save/restore, put alpha back and pass no NaN. Returns the drawImage count. */
@@ -97,7 +97,7 @@ test('no enemy hue in the colours, and none typed straight into the drawing code
 test('bodies stand out from the brightest floor plank of every theme, and armed traps and duel signs also far from any light', () => {
   const floor = Math.max(...planks.map(lumOf)); let worst = 1;
   for (const n of ['coat', 'hood', 'lens', 'vest', 'shirt', 'hat', 'scarf', 'depSkin', 'archSkin', 'drawer', 'rope']) { const d = lumOf(px(L.COL[n])) - floor; worst = Math.min(worst, d); assert.ok(d >= 0.1, `${n}: ${d.toFixed(3)}`); }
-  const dimFloor = Math.max(...planks.map((c) => lumOf(mix(c, [6, 4, 18], 0.8))));   // 0.8 dark = renderLights()
+  const dimFloor = Math.max(...planks.map((c) => lumOf(mix(c, [6, 4, 18], DARK.room))));   // the brightest dark of renderLights(): every other room is darker
   for (const [n, c] of [['trap edge', mix([10, 8, 12], px(L.COL.mint), 0.85)], ['trap teeth', mix([10, 8, 12], px(L.COL.sign), 0.85)], ['burst edge', mix([10, 8, 12], px(L.COL.mint), 0.75)], ['called sign', px(L.COL.sign)], ['duel hat edge', px(L.COL.edge)]]) assert.ok(lumOf(c) - dimFloor >= 0.2, n);
   console.log('worst body minus brightest plank:', worst.toFixed(3));
 });

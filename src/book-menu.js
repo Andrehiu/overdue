@@ -15,8 +15,8 @@ export const chapterLabel = (wing) => { const n = chapterOf(wing); return n ? `C
 /** "The Night Shift · Chapter 2" */
 export const placeName = (wing) => { const b = bookOf(wing); return b ? `${b.name} · ${chapterLabel(wing)}` : chapterLabel(wing); };
 
-/** The wing the one-tap Continue starts, as the shelf's button and the title say it. `again` (the first book's name) is set when
- *  there is nothing left to continue: all 35 chapters done and no lost chapter waiting. Both buttons then open that book. */
+/** The wing the one-tap Continue starts, as the title says it. `again` (the first book's name) is set when
+ *  there is nothing left to continue: all 35 chapters done and no lost chapter waiting. The button then opens that book. */
 export function contInfo(progress) {
   const wing = continueChapter(progress);
   const again = BOOKS.every((b) => isBookFinished(progress, b.id)) && cleared(progress).includes(wing);
@@ -28,13 +28,16 @@ export function spineState(progress, book, tester = false) {
   if (isBookFinished(progress, book.id)) return 'done';
   return tester || isBookOpen(progress, book.id) ? 'open' : 'locked';
 }
+/** How many books can be opened now. */
+export const openBooks = (progress, tester = false) => BOOKS.filter((b) => ['open', 'done'].includes(spineState(progress, b, tester))).length;
+/** `next` = the book Continue would open (it wears the "Next" tag), or null when nothing is left to continue. */
 export function shelfModel(progress, { tester = false, msg = '', sel = null } = {}) {
   const c = contInfo(progress);
-  // All 35 chapters done: the shelf says so. With no lost chapter left to continue either, its button goes back to the first book.
+  // All 35 chapters done: the shelf says so. With no lost chapter left to continue either, no book is next.
   const all = BOOKS.every((b) => isBookFinished(progress, b.id));
   return {
     fines: progress.fines, msg: msg || (all ? 'All seven books finished' : ''), sel,
-    cont: { chapter: c.chapter, name: c.name, ...(c.again ? { again: c.again } : {}) },
+    next: c.again ? null : bookOf(c.wing).id,
     books: BOOKS.map((b) => ({ id: b.id, state: spineState(progress, b, tester), done: b.main.filter((w) => cleared(progress).includes(w)).length, total: b.main.length })),
   };
 }

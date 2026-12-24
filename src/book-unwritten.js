@@ -20,7 +20,7 @@ const wing = (i, id, extra) => ({ act: 7, id, name: NAMES[i].name, floorHue: UNW
 export const UNWRITTEN_BOOK = {
   id: 'unwritten',
   chapter: { rooms: 9, elite: 5, boss: 9, curve: CURVE_ACT2, budgetMult: 1, unlockShift: 0, theme: 'unwritten', mechanic: 'ink', spawnMult: 1 },
-  theme: { act: 7, name: 'The Unwritten', short: 'Act VII', blurb: 'The room draws itself around you. Stay quiet and it stays.', colours: UNWRITTEN_THEME },
+  theme: { act: 7, name: 'The Unwritten', short: 'Book VII', blurb: 'The room draws itself around you. Stay quiet and it stays.', colours: UNWRITTEN_THEME },
   wings: [
     wing(0, 'firstpage', { icon: '📄', blurb: 'Blank paper. It draws itself where you walk.', intro: 'Nothing here yet. Walk, and there will be.', taunt: 'Start anywhere.', cleared: 'One page down.',
       shapes: ['scatter', 'pillars', 'reading'], hpBoost: 1.15, eliteShare: 1, weights: { bunny: 1, notice: 1.3, patron: 2.3, golem: 3.3, worm: 0 }, enemyTypes: { blot: 9 }, ink: { cfg: { share: [0.01, 0.015, 0.02, 0.03], every: [4, 3, 2.4, 2] }, extra: 0.6 }, chapter: { spawnMult: 1.43 } }),

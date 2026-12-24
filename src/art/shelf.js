@@ -35,7 +35,7 @@ export const OPEN_S = 0.5, LOST_S = 2.6;
 /** The books in shelf order, as drawn: names, rules and colours come from src/books.js. h = spine height share; lines = the short
  *  spine title (the full name is on the cover and the open book). */
 const LOOK = { nightshift: [['The Night', 'Shift'], 0.93], sunken: [['The Sunken', 'Stacks'], 1], horror: [['The', 'Horror'], 0.89], western: [['The', 'Western'], 0.97],
-  conservatory: [['The', 'Conservatory'], 0.99], clockwork: [['The', 'Clockwork'], 0.93], unwritten: [['The', 'Unwritten'], 0.94] };
+  conservatory: [['The Overgrown', 'Conservatory'], 0.99], clockwork: [['The Clockwork', 'Archive'], 0.93], unwritten: [['The', 'Unwritten'], 0.94] };
 export const BOOKS = LIST.map((b) => ({ id: b.id, name: b.name, rule: b.rule, color: b.spine, lines: LOOK[b.id][0], h: LOOK[b.id][1] }));
 export const bookOf = (id) => BOOKS.find((b) => b.id === id) || BOOKS[0];
 export const SPINE_STATES = ['done', 'open', 'locked', 'soon'];
@@ -46,7 +46,7 @@ export const CHAPTERS = Object.fromEntries(LIST.filter((b) => isBuilt(b)).map((b
   return [b.id, { chapters: rows(b.main), lost: rows(b.lost) }];
 }));
 export const NOTICE = {
-  title: 'Overdue 2.0', sub: 'The library has grown.', button: 'To the bookshelf',
+  title: 'Overdue 2.0', sub: 'The library has grown.', button: 'See the books',
   lines: [['Seven books', 'Story mode is now a shelf of books, five chapters each.'], ['Noise', 'Louder rooms pay more, and wake more.'], ['Librarians', 'Find them in the books, then play as them.']],
 };
 
@@ -85,9 +85,14 @@ const easeOut = (k) => 1 - (1 - k) ** 3;
 const rrect = (g, x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
 const circ = (g, x, y, r, c) => fillEll(g, x, y, r, r, c);
 /** Text that always fits: shrinks to `max` px wide. a: 'left' | 'center' | 'right'; ol = ink outline width. Returns the size used. */
+/** The size at which `width(size)` fits `max`. Measured again after each step: the iPhone's rounded font gets relatively wider as it gets smaller, so one cut in proportion is too little. */
+export function fitSize(width, size, max) {
+  for (let i = 0; i < 8; i++) { const m = width(size); if (m <= max) break; size *= Math.min(0.995, max / m); }
+  return size;
+}
 function txt(g, s, x, y, size, col, { a = 'left', w = 700, max = 0, ol = 0 } = {}) {
   g.font = `${w} ${size}px ${FONT}`;
-  if (max) { const m = g.measureText(s).width; if (m > max) { size *= max / m; g.font = `${w} ${size}px ${FONT}`; } }
+  if (max) size = fitSize((q) => { g.font = `${w} ${q}px ${FONT}`; return g.measureText(s).width; }, size, max);
   g.textAlign = a; g.textBaseline = 'alphabetic';
   if (ol) { g.strokeStyle = INK; g.lineWidth = ol; g.lineJoin = 'round'; g.strokeText(s, x, y); }
   g.fillStyle = col; g.fillText(s, x, y);
@@ -148,7 +153,8 @@ function starPts(x, y, R, r, n = 5) { return Array.from({ length: n * 2 }, (_, i
 export function drawEmblem(g, id, x, y, size) { g.save(); g.translate(x, y); g.scale(size / 40, size / 40); (EMBLEMS[id] || EMBLEMS.nightshift)(g); g.restore(); }
 
 // ================================================================ spines
-export function drawSpine(g, id, w, h, state, done = 0, total = 5) {
+/** `next`: the book Continue would open wears a "Next" tag instead of the bookmark. */
+export function drawSpine(g, id, w, h, state, done = 0, total = 5, next = false) {
   const b = bookOf(id), u = w / 78, pale = id === 'unwritten';
   if (state === 'soon') {   // not built: an empty dashed slot with a pencil note, clearly not a book yet
     rrect(g, 0, 0, w, h, 7 * u); g.fillStyle = '#3a2821'; g.fill(); g.setLineDash([9 * u, 7 * u]); g.strokeStyle = '#a58a76'; g.lineWidth = 3 * u; g.stroke(); g.setLineDash([]);
@@ -183,8 +189,9 @@ export function drawSpine(g, id, w, h, state, done = 0, total = 5) {
   } else if (state === 'done') tick(g, w / 2, h - 23 * u, 15 * u);
   else {
     slab(g, 6 * u, h - 39 * u, w - 12 * u, 29 * u, 8 * u, PAPER, 2.6 * u); txt(g, `${done} of ${total}`, w / 2, h - 19 * u, 17 * u, BROWN, { a: 'center', w: 800, max: w - 18 * u });
-    toon(g, (q) => { const x = w - 25 * u; q.moveTo(x, -14 * u); q.lineTo(x + 18 * u, -14 * u); q.lineTo(x + 18 * u, 27 * u); q.lineTo(x + 9 * u, 19 * u); q.lineTo(x, 27 * u); q.closePath(); }, '#ffe08a', { cx: w - 16 * u, cy: 6 * u, rx: 9 * u, ry: 20 * u }, undefined, 3.4 * u);   // the bookmark: this is where you are
+    if (!next) toon(g, (q) => { const x = w - 25 * u; q.moveTo(x, -14 * u); q.lineTo(x + 18 * u, -14 * u); q.lineTo(x + 18 * u, 27 * u); q.lineTo(x + 9 * u, 19 * u); q.lineTo(x, 27 * u); q.closePath(); }, '#ffe08a', { cx: w - 16 * u, cy: 6 * u, rx: 9 * u, ry: 20 * u }, undefined, 3.4 * u);   // the bookmark
   }
+  if (next) { slab(g, 5 * u, -17 * u, w - 10 * u, 27 * u, 8 * u, GOLD, 3 * u); txt(g, 'Next', w / 2, 2.5 * u, 18 * u, BROWN, { a: 'center', w: 900, max: w - 18 * u }); }
 }
 
 // ================================================================ chapter pictures (120 x 80)
@@ -378,22 +385,25 @@ function header(W, H, safe) {
   const s = insets(W, safe), u = Math.min(W / 844, H / 390), y = Math.max(s.t, Math.round(12 * u));
   return { s, u, back: { x: s.l + 6, y, w: Math.max(84, 92 * Math.min(u, 1.3)), h: 44 }, fines: { x: W - s.r - 8, y: y + 22 }, bottom: y + 44 };
 }
+/** Where Back is on every screen that has one (src/bookshelf.js puts the HTML menus' button there too). */
+export const backBox = (W, H, safe) => header(W, H, safe).back;
 export function layoutShelf(W, H, safe) {
   const L = header(W, H, safe), { s, u } = L, avail = W - s.l - s.r, tall = H / W > 0.6;
-  const btnH = Math.max(46, 50 * Math.min(u, 1.35)), plankH = 20 * u, gapY = Math.max(7, 9 * u);
-  L.go = { w: Math.min(avail - 20, Math.max(300, 336 * u)), h: btnH }; L.go.x = (W - L.go.w) / 2; L.go.y = H - s.b - btnH - (tall ? H * 0.045 : 0);
-  L.plankH = plankH; L.plankY = L.go.y - gapY - plankH - (tall ? H * 0.02 : 0);
+  const tipH = 38 * Math.min(Math.max(u, 1), 1.35), plankH = 20 * u, gapY = Math.max(7, 9 * u);
+  L.tip = { w: 240 * Math.max(1, Math.min(u, 1.35)), h: tipH, y: H - s.b - tipH - (tall ? H * 0.045 : 0) }; L.tip.x = (W - L.tip.w) / 2;   // one line of text under the plank
+  L.plankH = plankH; L.plankY = L.tip.y - gapY - plankH - (tall ? H * 0.02 : 0);
   const sw = Math.min((avail * 0.93) / 7.85, 78 * u * (tall ? 1.3 : 1)), gap = sw * 0.141, x0 = (s.l + W - s.r) / 2 - (sw * 7 + gap * 6) / 2;
-  const sh = Math.min(L.plankY - L.bottom - 10 * u, sw * (tall ? 3.75 : 3.13));
+  const sh = Math.min(L.plankY - L.bottom - 20 * u, sw * (tall ? 3.75 : 3.13));
   L.spines = BOOKS.map((b, i) => ({ x: x0 + i * (sw + gap), y: L.plankY - sh * b.h, w: sw, h: sh * b.h }));
   L.titleY = tall ? (L.bottom + L.plankY - sh) / 2 + 4 : L.back.y + 31; L.titleSize = tall ? 34 * u : 24;
   L.W = W; L.H = H; return L;
 }
+/** The book the keyboard and gamepad start on: the one with the Next tag, else the first. */
+export const mainBook = (model) => `b${Math.max(0, model.books.findIndex((b) => b.id === model.next))}`;
 export function shelfHits(L, model) {
   const say = { done: 'finished', open: 'open', locked: 'locked', soon: 'coming later' };
-  return [{ id: 'back', label: 'Title', ...L.back }, ...model.books.map((b, i) => ({ id: `b${i}`, label: `${b.state === 'soon' ? 'A later book' : bookOf(b.id).name}, ${say[b.state]}${b.state === 'open' ? `, ${b.done} of ${b.total} chapters` : ''}`, ...L.spines[i] })), { id: 'go', label: contLabel(model.cont), ...L.go }];
+  return [{ id: 'back', label: 'Title', ...L.back }, ...model.books.map((b, i) => ({ id: `b${i}`, label: `${b.state === 'soon' ? 'A later book' : bookOf(b.id).name}, ${say[b.state]}${b.state === 'open' ? `, ${b.done} of ${b.total} chapters` : ''}${b.id === model.next ? ', next' : ''}`, ...L.spines[i] }))];
 }
-const contLabel = (c) => (c?.again ? `Play again: ${c.again}` : c ? `Continue: ${c.chapter ? `chapter ${c.chapter}, ` : ''}${c.name}` : 'Start a new shift');
 const drawHeader = (g, L, back, fines) => {
   button(g, L.back, back, '#6b4636', CREAM, 17);
   txt(g, String(fines ?? 0), L.fines.x, L.fines.y + 7, 20, GOLD, { a: 'right', w: 800, ol: 4 });
@@ -420,12 +430,12 @@ function shelfScene(g, W, H, L, m) {
   const left = S0.x - L.s.l, right = W - L.s.r - S6.x - S6.w;
   if (left > 56 * u) sleepingCat(g, L.s.l + left / 2 - 2 * u, L.plankY, Math.min(1, left / (74 * u)) * u);
   if (right > 50 * u) globe(g, W - L.s.r - right / 2 + 2 * u, L.plankY, Math.min(1, right / (70 * u)) * u);
-  m.books.forEach((b, i) => { const s = L.spines[i]; if (i === m.sel) return; g.save(); g.translate(s.x, s.y); drawSpine(g, b.id, s.w, s.h, b.state, b.done, b.total); g.restore(); });
+  m.books.forEach((b, i) => { const s = L.spines[i]; if (i === m.sel) return; g.save(); g.translate(s.x, s.y); drawSpine(g, b.id, s.w, s.h, b.state, b.done, b.total, b.id === m.next); g.restore(); });
   drawHeader(g, L, 'Title', m.fines);
   const cx = tall ? Math.max(W / 2, lx + 150 * u) : W / 2, room = Math.min(W - 2 * (L.back.x + L.back.w) - 24, L.fines.x - 90 - cx > 0 ? 2 * (L.fines.x - 90 - cx) : 300);
   if (m.msg) { const y = tall ? L.titleY - 10 * u : L.back.y + 22; g.font = `700 17px ${FONT}`; const w = Math.min(room, g.measureText(m.msg).width + 34); rrect(g, cx - w / 2, y - 21, w, 42, 12); g.fillStyle = INK; g.fill(); g.strokeStyle = GOLD; g.lineWidth = 2; g.stroke(); txt(g, m.msg, cx, y + 6, 17, GOLD, { a: 'center', max: w - 24 }); }
-  else txt(g, 'Pick a book', Math.max(W / 2, lx + (tall ? 134 : 116) * u), L.titleY, L.titleSize, CREAM, { a: 'center', w: 800, ol: 5 });
-  button(g, L.go, contLabel(m.cont), TEAL, TEALINK, 18 * Math.min(1.25, Math.max(0.95, u)));
+  else txt(g, 'Choose a book', Math.max(W / 2, lx + (tall ? 144 : 128) * u), L.titleY, L.titleSize, CREAM, { a: 'center', w: 800, ol: 5 });
+  txt(g, 'Tap a book to see its chapters', W / 2, L.tip.y + L.tip.h / 2 + 6, 16 * Math.min(1.35, Math.max(1, u)), CREAM, { a: 'center', w: 700, max: L.tip.w, ol: 4 });
 }
 function sleepingCat(g, x, y, s) {   // the Library Cat, asleep on the end of the shelf
   g.save(); g.translate(x, y); g.scale(s, s); const c = '#8fa6c0';
@@ -445,7 +455,7 @@ export function drawShelf(ctx, W, H, model, env = {}) {
   const motion = env.motion !== false, t = env.t || 0;
   if (m.sel != null && L.spines[m.sel]) {   // the pressed book is pulled up
     const b = m.books[m.sel], r = L.spines[m.sel], up = 8 * L.u;
-    blit(ctx, pic(`spine|${b.id}|${b.state}|${b.done}|${b.total}`, r.w, r.h, 16 * L.u, (g) => drawSpine(g, b.id, r.w, r.h, b.state, b.done, b.total)), r.x, r.y - up);
+    blit(ctx, pic(`spine|${b.id}|${b.state}|${b.done}|${b.total}|${b.id === m.next}`, r.w, r.h, 16 * L.u, (g) => drawSpine(g, b.id, r.w, r.h, b.state, b.done, b.total, b.id === m.next)), r.x, r.y - up);
   }
   if (motion) {   // live piece: two slow sparkles on each finished book
     m.books.forEach((b, i) => { if (b.state !== 'done' || i === m.sel) return; const r = L.spines[i]; for (let j = 0; j < 2; j++) { const q = (t * 0.35 + j * 0.5 + i * 0.13) % 1; sparkle(ctx, r.x + r.w * (j ? 1.06 : -0.05), r.y + r.h * (0.16 + 0.5 * ((j * 0.55 + Math.floor(t * 0.35 + j * 0.5)) % 1)), 7 * L.u * Math.sin(q * Math.PI)); } });
@@ -475,7 +485,7 @@ const selOf = (book) => { const i = +String(book.sel || 'c0').slice(1); return S
 const startLabel = (book) => { const c = selOf(book) || book.chapters[0]; return c.state === 'locked' ? (String(book.sel)[0] === 'l' ? 'Not found yet' : locksWhy(book)) : `Start: ${c.name}`; };
 export function bookHits(L, book) {
   const say = { cleared: 'cleared', new: 'new', locked: 'locked' };
-  return [{ id: 'back', label: book.toTitle ? 'Title' : 'Shelf', ...L.back }, ...book.lost.map((l, i) => ({ id: `l${i}`, label: l.found ? `Lost chapter ${l.name}, found` : 'A lost chapter, not found yet', ...L.lost[i] })),
+  return [{ id: 'back', label: 'Books', ...L.back }, ...book.lost.map((l, i) => ({ id: `l${i}`, label: l.found ? `Lost chapter ${l.name}, found` : 'A lost chapter, not found yet', ...L.lost[i] })),
     { id: 'start', label: startLabel(book), ...L.start }, ...book.chapters.map((c, i) => ({ id: `c${i}`, label: `Chapter ${i + 1}, ${c.name}, ${say[c.state]}`, x: L.rows[i].x, y: L.rows[i].y - L.gap / 2, w: L.rows[i].w, h: L.rows[i].h + L.gap }))];
 }
 function spread(g, L, color) {   // cover board, page edges, two curved pages
@@ -496,8 +506,16 @@ export function chapterRow(g, r, i, c, on, color) {
   slab(g, x, y, w, h, 10, base, on ? 3.6 : 2); if (!on) { rrect(g, x, y, w, h, 10); g.strokeStyle = lock ? '#a08a68' : '#7a6040'; g.lineWidth = 2; g.stroke(); }
   framed(g, c.id, x + 5, y + 3.4, tw, th, 7, 2.2);
   if (lock) { g.save(); rrect(g, x + 5, y + 3.4, tw, th, 7); g.clip(); g.fillStyle = 'rgba(58,40,33,0.72)'; g.fillRect(x, y, tw + 10, h); g.restore(); padlock(g, x + 5 + tw / 2, y + h / 2 - th * 0.06, th * 0.62); }
-  const tag = (c.state === 'cleared' ? 40 : c.state === 'new' ? (c.best ? 74 : 58) : 68) * z, tx = x + tw + 15;
-  txt(g, `${i + 1}. ${c.name}`, tx, y + h / 2 + fs * 0.34, fs, on && !pale ? '#fff' : lock ? '#6f5a3e' : BROWN, { w: 800, max: x + w - tag - tx - 4, ol: on && !pale ? 3.6 : 0 });
+  // the tag's left edge, from its own measured width: the name ends 8 px before it
+  const say = c.state === 'locked' ? 'Locked' : c.state === 'new' ? c.best : '', tx = x + tw + 15;
+  g.font = `800 ${14 * z}px ${FONT}`; const tagX = x + w - (say ? 11 + g.measureText(say).width : (c.state === 'cleared' ? 34 : 55.2) * z);
+  const name = `${i + 1}. ${c.name}`, room = tagX - 8 - tx, fit = (s, q) => fitSize((v) => { g.font = `800 ${v}px ${FONT}`; return g.measureText(s).width; }, q, room);
+  let lines = [name], size = fit(name, fs);
+  if (size < 13.5) for (const m of name.matchAll(/ /g)) {   // too small on one line: two lines, broken where the type stays biggest ("5." keeps its word)
+    const two = [name.slice(0, m.index), name.slice(m.index + 1)], q = Math.min(...two.map((s) => fit(s, Math.min(fs, h * 0.36))));
+    if (two[0].length > 2 && q > size) { lines = two; size = q; }
+  }
+  lines.forEach((s, k) => txt(g, s, tx, y + h / 2 + size * (0.34 + (k - (lines.length - 1) / 2) * 1.04), size, on && !pale ? '#fff' : lock ? '#6f5a3e' : BROWN, { w: 800, ol: on && !pale ? 3.6 : 0 }));
   if (c.state === 'cleared') tick(g, x + w - 20 * z, y + h / 2 - 1, 11 * z);
   else if (c.state === 'new' && c.best) txt(g, c.best, x + w - 10, y + h / 2 + 5, 14 * z, on && !pale ? '#fff' : BROWN, { a: 'right', w: 800, ol: on && !pale ? 3 : 0 });
   else if (c.state === 'new') { slab(g, x + w - 54 * z, y + h / 2 - 13 * z, 46 * z, 24 * z, 8, GOLD, 2.4); txt(g, 'New', x + w - 31 * z, y + h / 2 + 4 * z, 14.5 * z, INK, { a: 'center', w: 800 }); }
@@ -520,7 +538,7 @@ function bookScene(g, W, H, L, m) {
   }
   const off = c.state === 'locked'; button(g, L.start, startLabel(m), off ? '#b9a684' : TEAL, off ? '#4a3a2a' : TEALINK, 18 * Math.min(1.25, Math.max(0.92, u)));
   m.chapters.forEach((ch, i) => chapterRow(g, L.rows[i], i, ch, m.sel === `c${i}`, b.color));
-  drawHeader(g, L, m.toTitle ? 'Title' : 'Shelf', m.fines);
+  drawHeader(g, L, 'Books', m.fines);
 }
 const glow2 = (g, x, y, r) => { const q = g.createRadialGradient(x, y, 10, x, y, r); q.addColorStop(0, 'rgba(255,197,107,0.45)'); q.addColorStop(1, 'rgba(255,197,107,0)'); g.fillStyle = q; g.fillRect(0, 0, 9999, 9999); };
 export function drawOpenBook(ctx, W, H, book, env = {}) {

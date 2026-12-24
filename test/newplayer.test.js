@@ -73,7 +73,7 @@ test('guided room beats: slow bunnies, one charger, a small crowd; prompts match
   assert.equal(guidePrompt(0), 'Drag anywhere to move. Books throw themselves.');
   assert.match(guidePrompt(0, { aimOff: true }), /second finger to aim/);
   assert.equal(guidePrompt(1), 'Tap DASH to dodge');
-  assert.equal(guidePrompt(2), 'Tap SHHH to push them back');
+  assert.equal(guidePrompt(2), 'Tap SHHH! to push them back');
   for (let i = 0; i < 3; i++) assert.ok(guidePrompt(i).length <= 60, 'one short line');
 });
 

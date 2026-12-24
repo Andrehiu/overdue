@@ -4,6 +4,8 @@
 import { forfeit } from './noise.js';
 import { $, contentRect, vh, tips, markTip, game, sound, progress, saveProgress, tipSeen, tester, stats, rl, saveTips, keys, DEBUG, settings, saveJSON, SETTINGS_KEY, freeQueue, makePlayer, backend, isStory, loadJSON, wingDef, touch, hooks, setProgress, setTips, setPlayer } from './state.js';
 import { player, viewScale, uiK } from './state.js';
+import { drawHeart } from './heart-art.js';
+import { heartsView } from './courier.js';
 import { H } from './arena.js';
 import { isBossWave } from './waves.js';
 import { BOOKS } from './books.js';
@@ -14,8 +16,8 @@ import { NEW_IN_1_15, NEW_IN_1_27, pips, byId, normalizeTips } from './upgrades.
 import { bagUnlocked, RENOVATIONS, level, nextCost, renoText, canBuy, buy, strapCost, slots, buyStrap, buyKit, normalizeProgress, resetProgress, bankStep, runBonuses, unlockEverything, PROGRESS_KEY } from './meta.js';
 import { KITS, kitById } from './kits.js';
 import { roomsIn, WINGS } from './story.js';
-import { STORY_CAP, bookOf, chapterOf } from './books.js';
-import { chapterLabel, contInfo, nextUp, placeName } from './book-menu.js';
+import { bookOf, chapterOf } from './books.js';
+import { chapterLabel, contInfo, nextUp, openBooks, placeName } from './book-menu.js';
 import { stoppedBy } from './stopped.js';
 import { iconize, setText, setLabel } from './icons.js';
 import { icon } from './art/menu-icons.js';
@@ -38,9 +40,39 @@ export function showScreen(id) {
   document.body.classList.toggle('in-game', id === null);
   if (id === 'title') { renderFineBadges(); renderMenus(); }
   if (id === 'pause') renderPauseWhere();
+  disarmQuit();
+  if (HEART_SCREENS.includes(id)) renderScreenHearts(id);
   syncShelf(id);
   if (id && id !== 'story') fitPinnedRow(document.getElementById(id));
 }
+/** Hearts now and at most, top left of the screens where you choose: the HUD's own hearts, with the numbers. */
+const HEART_SCREENS = ['upgrade', 'doors', 'pause'];
+function renderScreenHearts(id) {
+  const scr = document.getElementById(id);
+  let el = scr.querySelector(':scope > .scr-hearts');
+  if (!el) { el = document.createElement('div'); el.className = 'scr-hearts'; el.setAttribute('role', 'img'); el.append(document.createElement('canvas'), document.createElement('b')); scr.prepend(el); }
+  const hp = Math.max(0, player.hp), max = stats.maxHp, hv = heartsView(max, hp), c = el.firstChild, w = hv.hearts.length * 28, k = (window.devicePixelRatio || 1) * 0.6;
+  c.width = Math.ceil(w * k); c.height = Math.ceil(26 * k); c.style.width = `${w * 0.6}px`; c.style.height = `${26 * 0.6}px`;
+  const g = c.getContext('2d'); g.scale(k, k);
+  hv.hearts.forEach((h, i) => drawHeart(g, 14 + i * 28, 2, 22, h));
+  el.lastChild.textContent = `${hp}/${max}`;
+  el.setAttribute('aria-label', `Hearts ${hp} of ${max}`);
+}
+/** Quit ends the shift, so it takes two taps within 3 s, like Reset progress. */
+let quitArmedUntil = 0, quitTimer = 0;
+function disarmQuit() {
+  quitArmedUntil = 0; clearTimeout(quitTimer);
+  const b = document.querySelector('#pause [data-act=quit]');
+  if (b) { b.textContent = 'Quit to title'; b.classList.remove('armed', 'danger'); }
+}
+function armQuit(b) {
+  if (performance.now() < quitArmedUntil) return false;
+  quitArmedUntil = performance.now() + 3000;
+  b.textContent = 'Tap again to quit'; b.classList.add('armed', 'danger');
+  clearTimeout(quitTimer); quitTimer = setTimeout(disarmQuit, 3000);
+  return true;
+}
+
 /** Pause: which book, chapter and room this is (story only). */
 function renderPauseWhere() {
   const el = $('#pauseWhere');
@@ -48,14 +80,14 @@ function renderPauseWhere() {
   if (isStory()) el.textContent = `${placeName(game.wingN)} · Room ${game.wave}/${roomsIn(game.wingN)}`;
 }
 
-/** A returning player gets a one-tap Continue beside the bookshelf; a brand-new one a single Story button. */
+/** A returning player gets a one-tap Continue beside the books; a brand-new one a single Story button. */
 function renderStoryButtons() {
   const played = hasPlayed(hooks.playerSaves()), c = contInfo(progress);
   $('#btnContinue').hidden = !played;
   setLabel($('#btnContinue'), c.again ? '▶ Play again' : '▶ Continue');
   $('#btnContinue .cap').textContent = c.again || (c.chapter ? `${c.book} · chapter ${c.chapter}` : `Lost chapter: ${c.name}`);
-  $('#btnStory').classList.toggle('primary', !played);
-  setLabel($('#btnStory'), played ? '📚 Bookshelf' : '▶ Story'); $('#btnStory .cap').textContent = STORY_CAP;
+  $('#btnStory').classList.toggle('primary', !played); $('#btnStory').classList.toggle('pick', played);
+  setLabel($('#btnStory'), played ? '📚 Choose a book' : '▶ Story'); $('#btnStory .cap').textContent = played ? `${BOOKS.length} books · ${openBooks(progress, tester.on)} open` : 'choose a book';
 }
 
 /** The pinned bottom button row is never wider than the content column above it (the widest block on that screen); buttons wrap. */
@@ -415,7 +447,7 @@ let nextWing = null;
 const opensNextBook = (next) => bookOf(next) !== bookOf(game.wingN) && chapterOf(game.wingN) === 5 && chapterOf(next) === 1;
 const unlockedName = (wing) => (chapterOf(wing) === 1 ? bookOf(wing).name : `Chapter ${chapterOf(wing)}: ${WINGS[wing - 1].name}`);
 /** Open the story menus. */
-function openStory(opts) { prepareStory({ played: hasPlayed(hooks.playerSaves()), ...opts }); showScreen('story'); }
+function openStory(opts) { prepareStory(opts); showScreen('story'); }
 export function showGameOver() {
   const story = isStory(), won = story && game.wingCleared;
   const res = bankRun(won ? 'c' : 'd');
@@ -437,14 +469,14 @@ export function showGameOver() {
     ['Fines banked', fineLine], ['Fines to spend', `${progress.fines.toLocaleString()} 🪙`],
     ...(res.unlockedWing ? [['Unlocked', `🔓 ${unlockedName(res.unlockedWing)}`]] : []),
     ...(story ? [] : [['Score', score.toLocaleString() + (isBest ? ' ★ new personal best' : '')]]),
-    ...(story ? [] : [['Wave reached', game.wave]]), ['Disturbances shushed', game.kills], ['Best combo', game.bestCombo],
+    ...(story ? [] : [['Wave reached', game.wave]]), ['Enemies shushed', game.kills], ['Best streak', game.bestCombo],
     ['Time on shift', `${Math.floor(game.playTime / 60)}m ${Math.floor(game.playTime % 60)}s`],
     ...(Object.keys(game.owned).length ? [] : [['Perks', 'none']]),
   ];
   layEnd(rows, { won, story, unlocked: res.unlockedWing });
   const form = $('#scoreForm');
   form.hidden = story;
-  $('#submitMsg').textContent = story && !won ? 'Story runs aren’t ranked. Endless shift scores go to the Hall of Fame.' : '';
+  $('#submitMsg').textContent = story && !won ? 'Story shifts aren’t ranked. Endless shift scores go to the Hall of Fame.' : '';
   const nextBtn = $('#btnNextWing'), next = won ? nextUp(progress, game.wingN, tester.on) : null;
   nextBtn.hidden = !next;
   nextWing = next;
@@ -472,10 +504,10 @@ export function initScreens() {
     const btn = $('#btnShareStats'), say = (t) => { btn.textContent = t; setTimeout(() => { btn.textContent = 'Share stats'; }, 2400); };   // the label is the message: a toast would cover the settings
     let runs = []; try { runs = normalizeRuns(JSON.parse(localStorage.getItem(RUN_KEY))); } catch { /* none */ }
     const out = $('#statsOut');
-    if (!runs.length) { out.hidden = true; say('No runs yet'); return; }
+    if (!runs.length) { out.hidden = true; say('No shifts yet'); return; }
     const code = encodeStats(runs);
     out.value = code;
-    try { await navigator.clipboard.writeText(code); out.hidden = true; say(`Copied ${runs.length} run${runs.length === 1 ? '' : 's'} ✓`); }
+    try { await navigator.clipboard.writeText(code); out.hidden = true; say(`Copied ${runs.length} shift${runs.length === 1 ? '' : 's'} ✓`); }
     catch { out.hidden = false; out.focus(); out.select(); say('Copy the code below'); }
   });
   $('#btnBackup').addEventListener('click', () => { pendingRestore = null; $('#restoreConfirm').hidden = true; $('#backupOut').hidden = true; $('#backupIn').value = ''; backupMsg(''); showScreen('backup'); });
@@ -516,7 +548,7 @@ export function initScreens() {
     resetArmedUntil = 0;
     setProgress(resetProgress(progress)); saveProgress();
     btnReset.textContent = 'Reset progress'; btnReset.classList.remove('armed');
-    renderFineBadges(); sound.play('click'); toast('Progress reset: 0 fines, wing 1, no Renovations');
+    renderFineBadges(); sound.play('click'); toast('Progress reset: 0 fines, chapter 1, no Renovations');
   });
   document.body.classList.toggle('debug', DEBUG);
   $('#btnDebugFines').addEventListener('click', () => { setProgress({ ...progress, fines: progress.fines + 500 }); saveProgress(); renderFineBadges(); toast(`🪙 ${progress.fines} fines`); });
@@ -531,14 +563,14 @@ export function initScreens() {
     sound.init(); sound.play('click');
     const act = b.dataset.act;
     if (act === 'play') hooks.startRun('endless');
-    else if (act === 'again') hooks.startRun(game.mode, game.wingN);
+    else if (act === 'again') hooks.startRun(game.mode, game.wingN, { picked: true });   // no "Who works tonight?": the last librarian
     else if (act === 'guideskip') { if (game.guide && game.state === 'playing') hooks.endGuide(true); }
     else if (act === 'story') openStory();
     else if (act === 'continue') { const c = contInfo(progress); if (c.again) openStory({ book: 'nightshift', animate: true }); else hooks.startRun('story', c.wing); }
     else if (act === 'nextwing') {
       if (!nextWing) return;
       if (opensNextBook(nextWing)) { game.state = 'title'; hooks.clearWorld(); setPlayer(makePlayer()); openStory({ book: bookOf(nextWing).id, wing: nextWing, animate: true }); }
-      else hooks.startRun('story', nextWing);
+      else hooks.startRun('story', nextWing, { picked: true });
     }
     else if (act === 'shop') { shopReturn = currentScreen || 'title'; renderShop(); showScreen('shop'); }
     else if (act === 'bag') { bagReturn = currentScreen === 'story' ? 'story' : 'shop'; renderBag(); showScreen('bag'); }
@@ -554,6 +586,7 @@ export function initScreens() {
     else if (act === 'back') showScreen(game.state === 'paused' ? settingsReturn : 'title');
     else if (act === 'resume') hooks.resume();
     else if (act === 'quit' || act === 'menu') {
+      if (act === 'quit' && armQuit(b)) return;
       // Quitting mid-run still banks what you earned: every run counts.
       if (act === 'quit' && inRun()) { const res = bankRun('q'); if (res.banked) setTimeout(() => toast(`🪙 +${res.banked} fines banked`), 50); }
       game.state = 'title'; sound.setIntensity(0); sound.setMuffled(false); hooks.clearWorld(); freeQueue.length = 0; hooks.hideFreePerk(); setPlayer(makePlayer()); showScreen('title');

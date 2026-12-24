@@ -10,12 +10,12 @@ const { BOOK_ART } = await import('../src/book-art.js');
 
 const NOTCH = { l: 47, r: 47, t: 0, b: 21 };
 const SCREENS = [[844, 390, NOTCH], [844, 390, {}], [667, 331, {}], [667, 375, {}], [750, 342, NOTCH], [932, 430, { l: 59, r: 59, t: 0, b: 21 }], [1180, 820, {}], [1024, 768, { l: 0, r: 0, t: 24, b: 20 }]];
-const model = (states, extra) => ({ fines: 12345, books: S.BOOKS.map((b, i) => ({ id: b.id, state: states[i % states.length], done: 2, total: 5 })), cont: { chapter: 3, name: 'Lantern Harbour' }, msg: '', ...extra });
+const model = (states, extra) => ({ fines: 12345, books: S.BOOKS.map((b, i) => ({ id: b.id, state: states[i % states.length], done: 2, total: 5 })), next: 'nightshift', msg: '', ...extra });
 const book = (id, states, found, sel) => ({ id, fines: 5, sel, chapters: S.CHAPTERS[id].chapters.map(([i, name], k) => ({ id: i, name, state: states[k % states.length] })), lost: S.CHAPTERS[id].lost.map(([i, name]) => ({ id: i, name, found })) });
 const clean = (g, what) => { assert.equal(g.depth, 0, `${what}: unbalanced save/restore`); assert.equal(calls.nan, 0, `${what}: NaN`); };
 
 test('shelf: every spine state on every screen', () => {
-  for (const [W, H, safe] of SCREENS) for (const motion of [true, false]) for (const m of [...S.SPINE_STATES.map((s) => model([s])), model(S.SPINE_STATES, { sel: 1 }), model(['done'], { msg: 'Finish The Sunken Stacks to open', cont: null })]) {
+  for (const [W, H, safe] of SCREENS) for (const motion of [true, false]) for (const m of [...S.SPINE_STATES.map((s) => model([s])), model(S.SPINE_STATES, { sel: 1 }), model(['done'], { msg: 'Finish The Sunken Stacks to open', next: null })]) {
     const g = ctx(); reset(); S.drawShelf(g, W, H, m, { t: 1.3, motion, safe }); clean(g, `shelf ${W}`); assert.ok(g.count.drawImage <= 2);
   }
 });
@@ -25,6 +25,13 @@ test('open book: every row state, lost pages found or missing, every selection, 
     const g = ctx(); reset(); S.drawOpenBook(g, W, H, book(id, st, found, sel), { safe }); clean(g, `book ${id} ${W}`);
   }
   for (const open of [0, 0.3, 0.54, 0.56, 0.9, 1]) for (const motion of [true, false]) { const g = ctx(); reset(); S.drawOpenBook(g, 844, 390, book('sunken', ['new'], false, 'c0'), { open, motion }); clean(g, `opening ${open}`); }
+});
+
+test('sizes: the type is measured again after each cut, for a font that widens as it shrinks', () => {
+  const wide = (q) => q * 10 * (1 + Math.max(0, 24 - q) * 0.02);   // like the iPhone's rounded font
+  const q = S.fitSize(wide, 20, 120);
+  assert.ok(wide(q) <= 120 && q > 8, String(q)); assert.ok(wide(20 * 120 / wide(20)) > 120, 'one cut in proportion would be too little');
+  assert.equal(S.fitSize(wide, 20, 999), 20);
 });
 
 test('a book works before its art is registered, and after registerArt', () => {
@@ -82,16 +89,19 @@ test('a cleared chapter keeps 6 px between its name and the tick or New badge, a
     g.measureText = (s) => ({ width: s.length * size() * 0.6 });
     g.fillText = (s, x, y) => text.push({ s, x, right: x + g.measureText(s).width, size: size() });
     g.ellipse = (x, y, r) => circles.push({ x, y, r });
+    // a long name may stand on two lines: its words in order, the widest line counts
+    const nameAt = (from, want) => { const i = text.findIndex((t, k) => k >= from && want.startsWith(t.s)); if (i < 0) return null; const l = text[i].s === want ? [text[i]] : [text[i], text[i + 1]]; return l.map((t) => t?.s).join(' ') === want ? { right: Math.max(...l.map((t) => t.right)), size: l[0].size } : null; };
     b.chapters.forEach((c, i) => {
+      const from = text.length;
       S.chapterRow(g, rows[i], i, c, sel === `c${i}`, '#336699');
-      const name = text.find((t) => t.s === `${i + 1}. ${c.name}`), r = rows[i];
+      const name = nameAt(from, `${i + 1}. ${c.name}`), r = rows[i];
       const tick = circles.filter((q) => q.x > r.x + r.w / 2 && q.x < r.x + r.w && Math.abs(q.y - (r.y + r.h / 2 - 1)) < 0.5);
       assert.ok(name && tick.length, `${c.name}: name and tick drawn`);
       const gap = Math.min(...tick.map((q) => q.x - q.r)) - name.right - (i === 0 && sel === 'c0' ? 1.8 : 0);   // 1.8 = half the selected row's text outline
       assert.ok(gap >= 6, `${W}x${H} ${c.name}: ${gap.toFixed(1)} px`);
       assert.ok(name.size >= 11, `${W}x${H} ${c.name}: ${name.size.toFixed(1)} px type`);
       const n = text.length; S.chapterRow(g, r, i, { ...c, state: 'new' }, sel === `c${i}`, '#336699');   // not done: the same room before the New badge
-      const z = Math.min(1.45, Math.max(1, r.h / 54)), free = r.x + r.w - 54 * z - text[n].right - (i === 0 && sel === 'c0' ? 1.8 : 0);
+      const z = Math.min(1.45, Math.max(1, r.h / 54)), free = r.x + r.w - 54 * z - nameAt(n, `${i + 1}. ${c.name}`).right - (i === 0 && sel === 'c0' ? 1.8 : 0);
       assert.ok(free >= 6, `${W}x${H} ${c.name}: ${free.toFixed(1)} px to New`);
       if (W === 844 && !safe.l && sel === 'c0') names++;
     });

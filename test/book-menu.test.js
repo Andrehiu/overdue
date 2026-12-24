@@ -12,13 +12,21 @@ const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 test('shelf: a new save, a finished first book, and locked books', () => {
   const fresh = M.shelfModel(P({}));
   assert.deepEqual(fresh.books.map((b) => b.state), ['open', 'locked', 'locked', 'locked', 'locked', 'locked', 'locked']);
-  assert.deepEqual(fresh.cont, { chapter: 1, name: 'Front Desk' });
+  assert.equal(fresh.next, 'nightshift');
   const p = P({ cleared: range(1, 10), unlocked: 11 }), m = M.shelfModel(p);
   assert.deepEqual(m.books.slice(0, 2).map((b) => [b.state, b.done, b.total]), [['done', 5, 5], ['open', 0, 5]]);
   assert.equal(M.lockedWhy(P({}), 'sunken'), 'Finish The Night Shift to open');
   assert.equal(M.lockedWhy(P({}), 'conservatory'), 'Finish The Western to open');
   assert.equal(M.lockedWhy(P({}), 'unwritten'), 'Finish The Clockwork Archive to open');
   assert.equal(M.shelfModel(P({}), { tester: true }).books[1].state, 'open');
+});
+
+test('shelf: the Next tag is on the book Continue would open, for a brand-new player on The Night Shift', () => {
+  assert.equal(M.shelfModel(P({})).next, 'nightshift');
+  assert.equal(M.shelfModel(P({ cleared: [1, 4, 7, 10, 2], unlocked: 11 })).next, M.contInfo(P({ cleared: [1, 4, 7, 10, 2], unlocked: 11 })).wing > 10 ? 'sunken' : 'nightshift');
+  for (const p of [P({}), P({ cleared: [1, 2], unlocked: 3 })]) assert.equal(BOOKS.find((b) => b.id === M.shelfModel(p).next).name, M.contInfo(p).book);
+  assert.ok(M.shelfModel(P({}), { tester: true }).books.every((b) => b.state === 'open'));
+  assert.equal(M.openBooks(P({})), 1); assert.equal(M.openBooks(P({}), true), BOOKS.length);
 });
 
 test('open book: rows, best result, lost chapters and the starting selection', () => {
@@ -70,15 +78,14 @@ test('shelf: all seven books finished says so; lost chapters only, or half way, 
   const at = (done) => M.shelfModel(P({ cleared: done, unlocked: 44 }));
   const everything = at([...main, ...lost]);
   assert.equal(everything.msg, 'All seven books finished');
-  assert.equal(everything.cont.again, BOOKS[0].name);
+  assert.equal(everything.next, null);
   const lostLeft = at(main);
   assert.equal(lostLeft.msg, 'All seven books finished');
-  assert.equal(lostLeft.cont.again, undefined);
-  assert.equal(lostLeft.cont.chapter, null);   // the button offers the lost chapter still to play
+  assert.equal(lostLeft.next, 'nightshift');   // a lost chapter is still to play
   for (const some of [lost, main.slice(0, 12)]) {
     const m = at(some);
     assert.equal(m.msg, '');
-    assert.equal(m.cont.again, undefined);
+    assert.ok(m.next);
   }
 });
 
@@ -86,7 +93,7 @@ test('title and shelf: with every chapter done, Continue becomes "play again" th
   const main = BOOKS.flatMap((b) => b.main), lost = BOOKS.flatMap((b) => b.lost);
   const done = P({ cleared: [...main, ...lost], unlocked: 43 });
   assert.equal(M.contInfo(done).again, 'The Night Shift');
-  assert.equal(M.shelfModel(done).cont.again, 'The Night Shift');
+  assert.equal(M.shelfModel(done).next, null);
   for (const [what, p] of [['new player', P({})], ['mid-way', P({ cleared: [1, 2], unlocked: 3 })], ['every main chapter, lost ones left', P({ cleared: main, unlocked: 43 })],
     ['only the lost chapters', P({ cleared: lost, books: { opened: 1, pages: lost } })]]) assert.equal(M.contInfo(p).again, undefined, what);
 });

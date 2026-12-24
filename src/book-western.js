@@ -20,7 +20,7 @@ const wing = (i, id, extra) => ({ act: 4, id, name: NAMES[i], floorHue: WESTERN_
 export const WESTERN = {
   id: 'western',
   chapter: { rooms: 9, elite: 5, boss: 9, curve: CURVE_ACT2, budgetMult: 1, unlockShift: 0, theme: 'western', mechanic: 'duel', spawnMult: 1 },
-  theme: { act: 4, name: 'The Western', short: 'Act IV', blurb: 'When the bell rings, watch his hand.', colours: WESTERN_THEME },
+  theme: { act: 4, name: 'The Western', short: 'Book IV', blurb: 'When the bell rings, watch his hand.', colours: WESTERN_THEME },
   wings: [
     wing(0, 'highnoon', { icon: '🔔', blurb: 'A slow, honest duel. Loud pays more.', intro: 'High noon. Wait for the bell.', taunt: 'Read it and weep.', cleared: 'The street is yours.',
       shapes: ['scatter', 'pillars', 'reading', 'mainstreet'], eliteShare: 0.55, weights: { bunny: 0.32, notice: 0.34, patron: 0.23, golem: 0, worm: 0.84 }, enemyTypes: { tumble: 6.81 }, unlockShift: 1, chapter: { spawnMult: 1.53 }, western: ['drift', 'ruts'] }),

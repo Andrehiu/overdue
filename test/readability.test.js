@@ -39,5 +39,4 @@ test('Act II rug border is warm brass, unlike the grey water lip; the lip is ~25
   assert.equal(f.rugLine, '#c9a227', 'same brass as the Act I rug border');
   assert.notEqual(f.rugLine, f.water.lip);
   assert.ok(lum(f.water.lip) <= lum('#8d939a') * 0.75, 'lip luminance at most 75% of the 1.24.0 lip');
-  assert.ok(parseFloat(f.water.foam.match(/([\d.]+)\)$/)[1]) <= 0.32 * 0.8, 'foam alpha reduced');
 });

@@ -108,7 +108,7 @@ export function leaveAuthor() { if (warmed) freeAuthor(warmed); fallen = warmed 
 export function addAuthor(rules, extra = {}) {
   return addBoss(rules.kind, {
     spawnAt: extra.spawnAt || (() => ({ x: W / 2, y: 130 })),
-    intro: extra.intro || ((e) => ['ROGUE AUTHOR', e.book ? `${e.name}, “${e.book}”` : e.name]),
+    intro: extra.intro || ((e) => ['BOSS', e.book ? `${e.name}, “${e.book}”` : e.name]),
     lead: extra.lead,
     init(e) { const look = AUTHOR_LOOK[rules.kind]; if (look) { e.bar = look.bar; e.glow = look.glow; }
       e.prop = propHere(rules.kind); e.au = rules.create(); e.cr0 = e.cr; e.rng = new Rng(hashString(`${rules.kind}:${game.seed}:${isStory() ? game.wingN : 0}`)); },

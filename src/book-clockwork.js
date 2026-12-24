@@ -18,7 +18,7 @@ const wing = (i, id, extra) => ({ act: 6, id, name: NAMES[i].name, floorHue: CLO
 export const CLOCKWORK = {
   id: 'clockwork',
   chapter: { rooms: 9, elite: 5, boss: 9, curve: CURVE_ACT2, budgetMult: 1, unlockShift: 0, theme: 'clockwork', mechanic: 'gears', spawnMult: 1 },
-  theme: { act: 6, name: 'The Clockwork Archive', short: 'Act VI', blurb: 'The floor turns. Loud speeds it up, SHHH! turns it back.', colours: CLOCKWORK_THEME },
+  theme: { act: 6, name: 'The Clockwork Archive', short: 'Book VI', blurb: 'The floor turns. Loud speeds it up, SHHH! turns it back.', colours: CLOCKWORK_THEME },
   wings: [
     wing(0, 'clockingon', { icon: '⚙️', blurb: 'A slow gear under your feet. Stopwatches jump.', intro: 'Punch in. The floor already has.', taunt: 'You are late.', cleared: 'Clocked out.',
       shapes: ['scatter', 'pillars', 'reading'], hpBoost: 1.15, eliteShare: 0.85, weights: { bunny: 1, notice: 1.4, patron: 2.6, golem: 0, worm: 0 }, enemyTypes: { tick: 15 }, gears: { layout: 'first', count: [1, 2], pace: 0.8 }, chapter: { spawnMult: 1.27 } }),

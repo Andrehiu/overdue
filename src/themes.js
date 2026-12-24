@@ -3,8 +3,8 @@
 // lighting system (dark room, lamp pools, lantern) is NOT part of a theme, only colours are.
 // Later acts (Overgrown Conservatory, Clockwork Archive) are one more entry each.
 export const ACTS = [
-  { act: 1, name: 'The Library', short: 'Act I', blurb: 'Ten wings of the library, front desk to Restricted Section.' },
-  { act: 2, name: 'The Sunken Stacks', short: 'Act II', blurb: 'The basement flooded. Stone walkways, deep water, cold lanterns.' },
+  { act: 1, name: 'The Library', short: 'Book I', blurb: 'Ten chapters of the library, front desk to Restricted Section.' },
+  { act: 2, name: 'The Sunken Stacks', short: 'Book II', blurb: 'The basement flooded. Stone walkways, deep water, cold lanterns.' },
 ];
 
 const BOOKS_WARM = ['#c0392b', '#2980b9', '#27ae60', '#8e44ad', '#d35400', '#16a085', '#f1c40f', '#7f8c8d', '#e84393', '#2c3e50', '#b33939', '#218c74'];
@@ -23,8 +23,8 @@ export const THEMES = {
   2: {
     act: 2,
     floor: { kind: 'flagstone', stone: [196, 9, 14, 22], gap: 'rgba(0,0,0,0.5)', hue: 196, rug: '#173a44', rugLine: '#c9a227',
-      // v1.24.1: the rug border is brass like Act I (it used to match the grey water lip); lip and foam ~25% dimmer
-      water: { deep: '#06222b', mid: '#0b3a46', ripple: 'rgba(150,225,235,0.2)', glint: 'rgba(190,240,245,0.5)', edge: '#0c141a', lip: '#6a6e74', lipIn: '#44484d', foam: 'rgba(190,240,245,0.24)' } },
+      // v1.24.1: the rug border is brass like Act I (it used to match the grey water lip) · 2.0.0: deep pools almost black in a stone rim (lip)
+      water: { deep: '#02070d', ripple: 'rgba(150,225,235,0.1)', glint: 'rgba(150,205,220,0.12)', edge: '#090c12', lip: '#6b7682', lipIn: '#4c5763', lipHi: '#8b97a3' } },
     shelf: { shadow: '#2a3238', body: '#434e55', top: '#7d8c95', face: '#161c20', faceLine: 'rgba(190,225,240,0.12)', inside: '#0c1114', end: '#7d8c95', rim: '#6e7f89' },
     books: BOOKS_COOL,
     lamp: { base: '#1b2a30', bulb: '#d6f6ff', glow: 'rgba(130,215,235,0.55)', brass: '#a58a4c', brassHi: '#d9c183', halo: 'rgba(170,225,235,0.3)' },
@@ -44,6 +44,10 @@ export const WING_TINTS = {
   floodgates: { hue: 172, sat: 10, lamp: { bulb: '#d8fff0', glow: 'rgba(110,235,190,0.55)', halo: 'rgba(160,240,205,0.3)' } },   // verdigris gates, sea-green
   wreck:     { hue: 340, sat: 8,  deck: { hue: 24, sat: 26 }, lamp: { bulb: '#fff0dc', glow: 'rgba(255,215,170,0.5)', halo: 'rgba(255,225,190,0.3)' } },   // wine-dark stone, wet timber deck
 };
+/** How dark a room is far from any light, 0..1 (renderLights() in render.js), by book id. Brighter since 2.0.0: pools, tide, gears and vines have to read on a phone. */
+export const DARK = { room: 0.5, horror: 0.66, unwritten: 0.8, title: 0.55, lightsOut: 0.8, lastPhase: 0.06 };   // room = every book not named, lost chapters and endless · lightsOut = at least this while you own the cursed perk · lastPhase is added in a boss's last phase
+export const roomDark = (book, lightsOut = false) => Math.max(DARK[book] ?? DARK.room, lightsOut ? DARK.lightsOut : 0);
+
 const themeCache = new Map();
 /** A book file's theme (and, with `page` = {act, name, short, blurb}, its story-map page). `key` is what the book's chapter.theme names. */
 export function registerTheme(key, theme, page) {

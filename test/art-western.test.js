@@ -5,7 +5,7 @@ import { stubCanvas } from './art-stub.mjs';
 
 const stub = stubCanvas(), W = await import('../src/art/western.js');
 const { isEnemyHue } = await import('../src/palette.js');
-const { THEMES, plankL } = await import('../src/themes.js');
+const { THEMES, plankL, roomDark } = await import('../src/themes.js');
 const { registerArt, drawCover, drawPicture, BOOKS } = await import('../src/art/shelf.js');
 
 const CAST = [
@@ -124,7 +124,7 @@ test('monster colours are enemy hues, brighter than the sand by the game\'s marg
 });
 
 test('far from any lamp the eyes, the duel hand, the warnings and the ring keep the margin', () => {
-  const dim = (c) => c.map((v, i) => v + ([6, 4, 18][i] - v) * 0.8), floor = L(dim(px(FLOOR)));   // 0.8 dark = renderLights(); all of these are drawn after it
+  const dim = (c) => c.map((v, i) => v + ([6, 4, 18][i] - v) * roomDark('western')), floor = L(dim(px(FLOOR)));   // as dark as renderLights() makes it; all of these are drawn after it
   for (const [n, hex] of Object.entries({ eyes: '#ffffff', hand: W.COL.boss.glove, danger: W.SIGN.danger, mint: W.SIGN.mint, now: W.SIGN.now, stutter: W.SIGN.early, hat: W.COL.boss.hat })) { const d = lum(hex) - floor; assert.ok(d >= 0.1, `${n}: ${d.toFixed(3)}`); }
 });
 

@@ -479,7 +479,7 @@ const entry = (e) => { const w = WHO[e.id] || {}, found = !!w.name && (e.found |
 /** Buttons for mountHits() of shelf.js. Ids: 'back', 'start' (only for someone found), 'w0'.. in list order. */
 export function whoHits(L, m) {
   const E = m.list.map(entry), on = E[m.sel];
-  return [{ id: 'back', label: 'Shelf', ...L.back }, ...E.map((e, i) => ({ id: `w${i}`, label: e.found ? `${e.name}, ${e.hearts} hearts${i === m.sel ? ', works tonight' : ''}. ${e.line}` : `Not found yet. Hidden in ${e.book}`, x: L.tiles[i].x + L.tiles[i].w / 2 - Math.max(L.tiles[i].w, L.step) / 2, y: L.tiles[i].y - L.up, w: Math.max(L.tiles[i].w, L.step), h: L.tiles[i].h + L.up + L.plankH })), ...(on.found ? [{ id: 'start', label: `Start the night as ${on.name}`, ...L.start }] : [])];
+  return [{ id: 'back', label: m.back || 'Books', ...L.back }, ...E.map((e, i) => ({ id: `w${i}`, label: e.found ? `${e.name}, ${e.hearts} hearts${i === m.sel ? ', works tonight' : ''}. ${e.line}` : `Not found yet. Hidden in ${e.book}`, x: L.tiles[i].x + L.tiles[i].w / 2 - Math.max(L.tiles[i].w, L.step) / 2, y: L.tiles[i].y - L.up, w: Math.max(L.tiles[i].w, L.step), h: L.tiles[i].h + L.up + L.plankH })), ...(on.found ? [{ id: 'start', label: `Start the shift as ${on.name}`, ...L.start }] : [])];
 }
 function plate(g, r, rad, found, lw) {   // the night-blue board behind a portrait
   box(g, r.x, r.y, r.w, r.h, rad); const q = g.createLinearGradient(0, r.y, 0, r.y + r.h); q.addColorStop(0, found ? '#24508f' : '#15122b'); q.addColorStop(1, found ? '#5b8fc9' : '#2a2350'); g.fillStyle = q; g.fill(); g.strokeStyle = INK; g.lineWidth = lw; g.stroke();
@@ -489,7 +489,7 @@ export function drawWhoScreen(g, W, H, m, env = {}) {
   const L = layoutWho(W, H, env.safe, m.list.length), { u, card, pic, info, start, tall } = L, D = env.dpr || 2, E = m.list.map(entry), on = E[m.sel];
   g.fillStyle = '#35211a'; g.fillRect(0, 0, W, H); const pw = 96 * u; for (let i = 0; i * pw < W; i++) { g.fillStyle = i % 2 ? '#3e281f' : '#38231b'; g.fillRect(i * pw, 0, pw - 3 * u, H); }
   const cx = card.x + card.w / 2, q = g.createRadialGradient(cx, card.y + card.h / 2, 10, cx, card.y + card.h / 2, Math.max(W * 0.5, H * 0.6)); q.addColorStop(0, 'rgba(255,197,107,0.55)'); q.addColorStop(0.55, 'rgba(255,180,90,0.2)'); q.addColorStop(1, 'rgba(255,180,90,0)'); g.fillStyle = q; g.fillRect(0, 0, W, H);
-  button(g, L.back, 'Shelf', WOOD, CREAM, 17); txt(g, 'Who works tonight?', W / 2, L.back.y + 31, Math.max(23, (tall ? 30 : 25) * u), CREAM, { a: 'center', max: W - 2 * (L.back.x + L.back.w) - 20, ol: 5 });
+  button(g, L.back, m.back || 'Books', WOOD, CREAM, 17); txt(g, 'Who works tonight?', W / 2, L.back.y + 31, Math.max(23, (tall ? 30 : 25) * u), CREAM, { a: 'center', max: W - 2 * (L.back.x + L.back.w) - 20, ol: 5 });
   // the staff card
   box(g, card.x + 5, card.y + 7, card.w, card.h, 14); g.fillStyle = 'rgba(0,0,0,0.35)'; g.fill(); box(g, card.x, card.y, card.w, card.h, 14); g.fillStyle = '#d9c592'; g.fill(); box(g, card.x, card.y, card.w, card.h - 5, 14); g.fillStyle = PAPER; g.fill(); box(g, card.x, card.y, card.w, card.h, 14); g.strokeStyle = INK; g.lineWidth = 3.6; g.stroke();
   plate(g, pic, 9, on.found, 3); g.save(); box(g, pic.x, pic.y, pic.w, pic.h, 9); g.clip(); const n = Math.min(pic.w, pic.h) * 0.97; drawWho(g, on.id, on.found, pic.x + (pic.w - n) / 2, pic.y + pic.h - n * 0.98, n, n, D); g.restore();
@@ -498,7 +498,7 @@ export function drawWhoScreen(g, W, H, m, env = {}) {
   if (on.found) { const hv = heartsView(on.hearts, on.hearts), n = hv.hearts.length, st = Math.min(hs * 1.22, info.w / (n + (hv.more ? 1 : 0))), z = st / 1.22; y += 9 * f; for (let i = 0; i < n; i++) drawHeart(g, info.x + z / 2 + i * st, y + (hs - z) / 2, z, hv.hearts[i]); if (hv.more) txt(g, '+', info.x + n * st, y + hs * 0.8, hs, BROWN); y += hs; }
   if (!on.found) y += 7 * f;
   for (const w of words) txt(g, w, info.x, (y += ls * 1.22), ls, SOFT, { w: 600, max: info.w });
-  if (on.found) button(g, start, 'Start the night', '#2bb3a3', '#081f1c', 19 * Math.min(1.3, Math.max(0.95, u))); else { box(g, start.x, start.y, start.w, start.h, 12); g.fillStyle = '#e6d6ac'; g.fill(); g.setLineDash?.([7, 6]); g.strokeStyle = SOFT; g.lineWidth = 2; g.stroke(); g.setLineDash?.([]); badge(g, start.x + 25, start.y + start.h / 2, 11, true); txt(g, 'Locked', start.x + start.w / 2 + 12, start.y + start.h / 2 + 6, 18, SOFT, { a: 'center' }); }
+  if (on.found) button(g, start, 'Start the shift', '#2bb3a3', '#081f1c', 19 * Math.min(1.3, Math.max(0.95, u))); else { box(g, start.x, start.y, start.w, start.h, 12); g.fillStyle = '#e6d6ac'; g.fill(); g.setLineDash?.([7, 6]); g.strokeStyle = SOFT; g.lineWidth = 2; g.stroke(); g.setLineDash?.([]); badge(g, start.x + 25, start.y + start.h / 2, 11, true); txt(g, 'Locked', start.x + start.w / 2 + 12, start.y + start.h / 2 + 6, 18, SOFT, { a: 'center' }); }
   // the plank and everyone on it
   g.fillStyle = INK; g.fillRect(0, L.plankY - 2, W, L.plankH + 5); g.fillStyle = '#a56c43'; g.fillRect(0, L.plankY + 1, W, L.plankH - 5 * u); g.fillStyle = '#6d4329'; g.fillRect(0, L.plankY + 1 + L.plankH - 5 * u, W, 5 * u); g.fillStyle = '#d39a68'; g.fillRect(0, L.plankY + 1, W, 2.4 * u); g.fillStyle = 'rgba(12,6,6,0.42)'; g.fillRect(0, L.plankY + L.plankH + 3, W, H);
   E.forEach((e, i) => {
@@ -515,7 +515,7 @@ export function drawWhoScreen(g, W, H, m, env = {}) {
 export function mountWho(el, o) {
   let list = o.list, id = o.tonight || 'courier'; const cv = document.createElement('canvas'); cv.style.cssText = 'display:block;width:100%;height:100%;background:none'; el.replaceChildren(cv);
   const paint = () => {
-    const W = el.clientWidth, H = el.clientHeight, dpr = o.dpr || Math.min(3, globalThis.devicePixelRatio || 2), m = { list, sel: Math.max(0, list.findIndex((e) => e.id === id)) }; if (!W || !H) return;
+    const W = el.clientWidth, H = el.clientHeight, dpr = o.dpr || Math.min(3, globalThis.devicePixelRatio || 2), m = { list, back: o.back, sel: Math.max(0, list.findIndex((e) => e.id === id)) }; if (!W || !H) return;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); const g = cv.getContext('2d'); g.scale(dpr, dpr); const L = drawWhoScreen(g, W, H, m, { dpr, safe: o.safe });
     mountHits(el, whoHits(L, m), (hit) => { if (hit === 'back') return o.onBack?.(); if (hit === 'start') return o.onStart?.(id); const e = list[+hit.slice(1)]; id = e.id; paint(); if (entry(e).found) o.onPick?.(id); });
     for (const b of el.querySelectorAll('.art-hit')) if (b.dataset.id[0] === 'w') b.setAttribute('aria-pressed', String(b.dataset.id === `w${m.sel}`));

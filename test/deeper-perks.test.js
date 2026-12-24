@@ -54,7 +54,7 @@ test('heal-or-heart replaces the Reading break and the Patched Coat heart: no au
 
 test('Head Start and Bookend Brace gain text match the new behaviour', () => {
   const hs = RENOVATIONS.find((r) => r.id === 'headstart');
-  assert.match(hs.gain, /first perk/); assert.equal(hs.at(1), 'Pick your first perk before room 1'); assert.equal(hs.at(2), 'Pick your first 2 perks before room 1');
+  assert.match(hs.gain, /first perk/); assert.equal(hs.at(1), 'Choose your first perk before room 1'); assert.equal(hs.at(2), 'Choose your first 2 perks before room 1');
   assert.match(KITS.find((k) => k.id === 'brace').gain, /Spine Breaker 1\/3.*25%/);
   assert.match(KITS.find((k) => k.id === 'coat').gain, /Heal-or-heart/);
 });

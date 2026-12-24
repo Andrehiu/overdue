@@ -15,7 +15,7 @@ function localBackend() {
   };
   return {
     kind: 'device',
-    label: 'Best shifts on this device',
+    label: 'Hall of Fame',
     async top(limit = 10) { return read().slice(0, limit); },
     async submit(payload) {
       const rows = read();
@@ -58,7 +58,7 @@ function artifactBackend() {
       const col = await scores();
       const u = await user();
       const id = u && (await u.id());
-      if (!id) throw new Error('Sign in to claude.ai to sign the shared logbook.');
+      if (!id) throw new Error('Sign in to claude.ai to join the shared Hall of Fame.');
       const ref = col.doc(id);
       const prev = await ref.get();
       const best = prev.exists ? Number(prev.data().score) || 0 : -1;
@@ -67,8 +67,8 @@ function artifactBackend() {
         try { await ref.set({ ...payload, at: Date.now() }); saved = true; }
         catch (e) {
           const code = e && e.code;
-          if (code === 'permission_denied' || code === 'not_granted') throw new Error('Only people with Contributor access can sign this logbook.');
-          throw new Error((e && e.message) || 'The logbook could not be saved.');
+          if (code === 'permission_denied' || code === 'not_granted') throw new Error('Only people with Contributor access can add to this Hall of Fame.');
+          throw new Error((e && e.message) || 'The Hall of Fame could not be saved.');
         }
       }
       const mine = saved ? payload.score : best;

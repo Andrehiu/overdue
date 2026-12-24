@@ -54,6 +54,11 @@ export function tonight(pick, mode, rescued = []) {
   return mode === 'story' && rescued.includes(pick) && librarianById(pick).id === pick ? pick : 'courier';
 }
 
+/** Who can be picked: those found, or in tester mode everyone, without their being saved as found. */
+export const roster = (found = [], tester = false) => (tester ? LIBRARIANS.map((l) => l.id) : found);
+/** The save after a pick. A tester's pick is never saved, so the save reads as before once tester mode is off. */
+export const savePick = (progress, id, tester = false) => (tester ? progress : { ...progress, books: { ...progress.books, who: id } });
+
 /** Change a fresh stats object (baseStats()) for this librarian, before Renovations and kits. The courier changes nothing. */
 export function applyLibrarian(stats, id) {
   const l = librarianById(id), hearts = l.hearts - baseStats().maxHp;

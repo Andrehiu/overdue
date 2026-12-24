@@ -550,3 +550,19 @@ test('balance comparison', { skip: !process.env.LIB_BALANCE }, async () => {
   }
   console.table(rows);
 });
+
+test('a tester shift can pick anyone and changes nothing in the save', async () => {
+  const { roster, savePick, tonight, LIBRARIANS } = await import('../src/librarians.js');
+  const { normalizeProgress } = await import('../src/meta.js');
+  const save = normalizeProgress(null), before = JSON.stringify(save);
+  assert.deepEqual(roster(save.books.librarians, false), save.books.librarians);
+  assert.equal(roster(save.books.librarians, true).length, LIBRARIANS.length);
+  for (const { id } of LIBRARIANS) {
+    assert.equal(tonight(id, 'story', roster(save.books.librarians, true)), id);
+    assert.equal(savePick(save, id, true), save);
+  }
+  assert.equal(JSON.stringify(save), before);
+  assert.deepEqual(save.books.librarians, []);
+  assert.equal(savePick(save, 'cat').books.who, 'cat', 'outside tester mode the pick is saved as before');
+  assert.equal(tonight('cat', 'story', roster(save.books.librarians)), 'courier', 'and an unfound pick falls back');
+});
