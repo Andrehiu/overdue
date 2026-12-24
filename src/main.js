@@ -59,6 +59,7 @@ import { tideState } from './mechanic-noise-tide.js';
 import { inkEscape } from './boss-inkmaw.js';
 import { MONSTERS, BOSSES } from './monsters.js';
 import { bossKind } from './bosses.js';
+import * as authorProps from './art/author-props.js';
 import { forceAuthor, fellAuthor, readyAuthor, leaveAuthor } from './boss-authors.js';
 import { CHAPTER_AUTHORS } from './boss-names.js';
 import { entranceRate, entranceOn, entranceStop, clearEntrance, readyEntrance, nameCard } from './entrance-live.js';
@@ -1967,7 +1968,7 @@ requestAnimationFrame(frame);
 
 // Test hooks (only with ?debug) — used by the automated Playwright smoke test.
 if (DEBUG) {
-  window.__overdue = { sound,
+  window.__overdue = { sound, authorProps,
     startSpecial: (id, tier = 1) => {   // 2.1: a special room in its chapter (tier 1 = chapter 2, 2 = chapter 4)
       const mod = SPECIALS.find((m) => m.id === id), wing = mod && bookById(mod.book).main[tier === 2 ? 3 : 1];
       if (!wing) return false;

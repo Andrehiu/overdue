@@ -104,7 +104,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/librarians.js` | 400 | The playable librarians: courier (today's, unchanged), the Cat, the Janitor, the Archivist and the Deputy. Pure rules (no DOM), unit-tested in |
 | `src/look-moments.js` | 46 | When the slow look moments may play (pure rules, no drawing). Neither moment changes a simulation step: the real-time loop in main.js |
 | `src/looks-live.js` | 217 | The build looks in play: which look leads, and where its hits, stains, paths and tears are. Drawing state only: nothing here |
-| `src/main.js` | 2020 | OVERDUE! — Night Shift at the Meme Library |
+| `src/main.js` | 2021 | OVERDUE! — Night Shift at the Meme Library |
 | `src/mechanic-duel.js` | 468 | Book 4, The Western as a mechanic (src/mechanics.js): the four monsters here, the quick-draw duel below them. |
 | `src/mechanic-gears.js` | 250 | Book 6, The Clockwork Archive as a mechanic (src/mechanics.js): the gears in the floor here, the four monsters below them. |
 | `src/mechanic-harbour.js` | 30 | Wing 15's harbour as a mechanic (src/mechanics.js): the Harbourmaster's tells, under the pages and the lights. The boss itself is in src/bosses.js. |
@@ -165,7 +165,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/art/dark-monsters.js` | 163 | Monsters in the dark: a thin moonlit edge outside the light. Drawing only: the lights themselves, hitboxes and game state are not touched. |
 | `src/art/entrances.js` | 104 | The rogue authors' entrances and the last hit of a story room. Drawing only: when and how long is src/entrance.js and src/look-moments.js. |
 | `src/art/finale.js` | 91 | The end of the whole game: one full-screen picture after The Ghostwriter falls, before the stats (not wired in yet). Drawing and layout only. |
-| `src/art/harbourmaster.js` | 66 | The Harbourmaster (wing 15's boss) in the toon style: the folded-paper flagship in the colours of his own harbour, with a peaked cap. Drawing only: |
+| `src/art/harbourmaster.js` | 72 | The Harbourmaster (wing 15's boss) in the toon style: the folded-paper flagship in the colours of his own harbour, with a peaked cap. Drawing only: |
 | `src/art/horror.js` | 735 | The Horror (book 3) art: The Quiet One, Squeaker, Long Arm, Whisperer, Mort Script, footprints, lamp flicker, theme, cover, spine, chapters. |
 | `src/art/librarians-2.js` | 407 | The next two librarians (art-librarians-2): the Archivist (with traps) and the Deputy (with the small duel), and their rescue poses. |
 | `src/art/librarians.js` | 526 | Two new librarians (art-librarians-1): the Cat and the Janitor, their rescue poses, and the "Who works tonight?" screen. |
@@ -634,17 +634,17 @@ lead:19 · s:20 · pool:23 · flights:28 · clearLooks:32 · syncLook:35 · is:4
 
 ## src/main.js
 
-- **Setup, settings, content** (78–88): updateSourceBadge:83 · pickBook:87
-- **Canvas sizing (logical 960x540 or 540x960 on portrait phones, letterboxed, HiDPI aware)** (89–173): isPortraitScreen:93 · mqOriginal:95 · syncMediaRules:96 · applyRotation:110 · applyLayout:121 · resize:134 · updateRotateOverlay:146 · relayout:153 · relayoutSoon:160
-- **Input: keyboard + mouse, touch (virtual stick), gamepad** (174–336): actions:177 · pad:178 · toLogical:180 · onKeyPress:199 · endPointer:244 · releaseTouches:253 · syncTouches:258 · enableTouch:267 · pollGamepad:283 · onPadPress:302
-- **World state that only the simulation touches (the shared world is in state.js)** (337–344): rng:340 · emit:343
-- **Run / wave flow** (345–1036): keepAwake:349 · startRun:355 · dress:391 · clearWorld:393 · startWave:410 · killCost:465 · startNoiseRoom:466 · updateNoise:474 · bankNoise:489 · bannerQueue:496 · banner:497 · endSurvive:505 · settleRoom:518 · waveCleared:534 · doorText:560 · resolveMystery:566 · showUpgrades:575 · showHealPick:608 · showHeadStart:648 · showCursedOffer:661 · resolveCursedOffer:682 · afterPick:696 · nextRoom:702 · currentDoors:713 · showDoors:714 · chooseDoor:742 · enterDoor:749 · KIND_LABEL:761 · codexTip:763 · take:766 · codex:781 · saveCodex:782 · cardsArmed:787 · currentChoices:789 · rollOpts:790 · cardCount:792 · showPerkTip:795 · NEW_BADGES:807 · newIds:808 · badgeIds:809 · applyNew:810 · badgeShown:815 · renderCards:820 · banishCard:842 · cap:875 · buildCard:877 · queueFreePerk:938 · flushFreePerks:943 · hideFreePerk:944 · showNextFree:945 · hasFinishedRun:964 · updateFirstHint:967 · renderCodex:978 · pause:1003 · resume:1015 · die:1022
-- **Update** (1037–1313): step:1040 · playerSaves:1084 · startGuideBeat:1088 · updateGuide:1095 · endGuide:1113 · moveInput:1123 · nearestEnemy:1138 · updatePlayer:1149 · spawnBook:1238 · MARGIN_SIDE:1255 · marginBook:1256 · fire:1258 · abilityReady:1286 · inkBurst:1297
-- **Status effects (v1.15.0 part A: ink, chill, static, pops). The maths lives in src/status.js.** (1314–1416): hitsPerSec:1322 · zapArc:1324 · onBookHit:1336 · doZap:1347 · popAt:1362 · inkSplash:1390 · tickStatus:1404 · updateStatusFx:1412
-- **Enemies and bosses: SHHH, flow field, updateEnemies, the boss and Harbourmaster AI, hazards** (1417–1474): nextToShelf:1421 · doShhh:1429 · bossImmune:1467
-- **Damage and death: damageEnemy, killEnemy, Edition death effects, hurting the player** (1475–1658): damageEnemy:1478 · killEnemy:1528 · editionDeath:1579 · updateTethers:1595 · updatePuddles:1604 · updateStamps:1605 · buzz:1618 · hurtPlayer:1623
-- **Books in flight, orbiters, cats, hazards, rings, pickups, particles** (1659–1861): critChance:1663 · lastChapterMult:1664 · shelfBurstAt:1674 · updateBooks:1688 · updateHazards:1782 · updateRings:1808 · updatePickups:1822 · updateParticles:1840
-- **Main loop (fixed 120 Hz simulation, render every animation frame)** (1862–2020): frame:1867 · drawVersionLabels:1898 · checkForUpdate:1919 · applyUpdate:1939
+- **Setup, settings, content** (79–89): updateSourceBadge:84 · pickBook:88
+- **Canvas sizing (logical 960x540 or 540x960 on portrait phones, letterboxed, HiDPI aware)** (90–174): isPortraitScreen:94 · mqOriginal:96 · syncMediaRules:97 · applyRotation:111 · applyLayout:122 · resize:135 · updateRotateOverlay:147 · relayout:154 · relayoutSoon:161
+- **Input: keyboard + mouse, touch (virtual stick), gamepad** (175–337): actions:178 · pad:179 · toLogical:181 · onKeyPress:200 · endPointer:245 · releaseTouches:254 · syncTouches:259 · enableTouch:268 · pollGamepad:284 · onPadPress:303
+- **World state that only the simulation touches (the shared world is in state.js)** (338–345): rng:341 · emit:344
+- **Run / wave flow** (346–1037): keepAwake:350 · startRun:356 · dress:392 · clearWorld:394 · startWave:411 · killCost:466 · startNoiseRoom:467 · updateNoise:475 · bankNoise:490 · bannerQueue:497 · banner:498 · endSurvive:506 · settleRoom:519 · waveCleared:535 · doorText:561 · resolveMystery:567 · showUpgrades:576 · showHealPick:609 · showHeadStart:649 · showCursedOffer:662 · resolveCursedOffer:683 · afterPick:697 · nextRoom:703 · currentDoors:714 · showDoors:715 · chooseDoor:743 · enterDoor:750 · KIND_LABEL:762 · codexTip:764 · take:767 · codex:782 · saveCodex:783 · cardsArmed:788 · currentChoices:790 · rollOpts:791 · cardCount:793 · showPerkTip:796 · NEW_BADGES:808 · newIds:809 · badgeIds:810 · applyNew:811 · badgeShown:816 · renderCards:821 · banishCard:843 · cap:876 · buildCard:878 · queueFreePerk:939 · flushFreePerks:944 · hideFreePerk:945 · showNextFree:946 · hasFinishedRun:965 · updateFirstHint:968 · renderCodex:979 · pause:1004 · resume:1016 · die:1023
+- **Update** (1038–1314): step:1041 · playerSaves:1085 · startGuideBeat:1089 · updateGuide:1096 · endGuide:1114 · moveInput:1124 · nearestEnemy:1139 · updatePlayer:1150 · spawnBook:1239 · MARGIN_SIDE:1256 · marginBook:1257 · fire:1259 · abilityReady:1287 · inkBurst:1298
+- **Status effects (v1.15.0 part A: ink, chill, static, pops). The maths lives in src/status.js.** (1315–1417): hitsPerSec:1323 · zapArc:1325 · onBookHit:1337 · doZap:1348 · popAt:1363 · inkSplash:1391 · tickStatus:1405 · updateStatusFx:1413
+- **Enemies and bosses: SHHH, flow field, updateEnemies, the boss and Harbourmaster AI, hazards** (1418–1475): nextToShelf:1422 · doShhh:1430 · bossImmune:1468
+- **Damage and death: damageEnemy, killEnemy, Edition death effects, hurting the player** (1476–1659): damageEnemy:1479 · killEnemy:1529 · editionDeath:1580 · updateTethers:1596 · updatePuddles:1605 · updateStamps:1606 · buzz:1619 · hurtPlayer:1624
+- **Books in flight, orbiters, cats, hazards, rings, pickups, particles** (1660–1862): critChance:1664 · lastChapterMult:1665 · shelfBurstAt:1675 · updateBooks:1689 · updateHazards:1783 · updateRings:1809 · updatePickups:1823 · updateParticles:1841
+- **Main loop (fixed 120 Hz simulation, render every animation frame)** (1863–2021): frame:1868 · drawVersionLabels:1899 · checkForUpdate:1920 · applyUpdate:1940
 
 ## src/mechanic-duel.js
 
@@ -912,7 +912,7 @@ tapCounts:18 · freeFinale:21 · at:22 · glow:23 · txt:24 · layoutFinale:26 �
 
 ## src/art/harbourmaster.js
 
-HARBOUR_COL:10 · along:14 · shape:15 · curve:16 · rimmed:18 · ship:26 · cap:41 · face:48 · EYE:49 · drawHarbourmaster:51 · warmHarbourmaster:62
+HARBOUR_COL:10 · along:14 · shape:15 · curve:16 · rimmed:18 · hull:27 · cap:42 · ship:52 · brow:56 · drawHarbourmaster:58 · warmHarbourmaster:68
 
 ## src/art/horror.js
 
@@ -1186,7 +1186,7 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 - 15: blue by name: he alone, with a pale rim all round and a warm glow
 - 22: none of his strong colours comes near the player\
 - 27: his warnings stay red
-- 31: he draws in every mode, both channels and white, with at most five sprites, and changes nothing
+- 31: he draws in every mode, both channels and white, with at most three sprites, and changes nothing
 - 37: his sprites are built at the door and given back when he is left
 - 42: the windup shake takes two numbers from Math.random, as it always has
 

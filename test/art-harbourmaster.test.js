@@ -16,7 +16,7 @@ test('blue by name: he alone, with a pale rim all round and a warm glow', () => 
   assert.equal(BLUE_BOSS, 'harbourmaster');
   assert.ok(!isEnemyHue(C.hull), 'the exception is needed for his hull');
   assert.ok(Math.min(...rgb(C.rim)) > 200, 'a pale rim');
-  const art = read('art/harbourmaster.js'); assert.equal(art.match(/=> rimmed\(/g).length, 2, 'ship and cap are both rimmed'); assert.match(art, /RIM = \[\[[\d.]+, INK\], \[[\d.]+, T\.rim\]\]/);
+  const art = read('art/harbourmaster.js'); for (const f of ['hull(g)', ' cap)']) assert.ok(art.split('\n').some((l, i, a) => (l + (a[i + 1] || '')).includes(f) && /rimmed\(/.test(l)), `${f} is rimmed`); assert.match(art, /RIM = \[\[[\d.]+, INK\], \[[\d.]+, T\.rim\]\]/);
   const [r, , b] = H.HARBOUR_GLOW.match(/\d+/g).map(Number); assert.ok(r > b + 100, 'lantern gold, not red or blue');
 });
 test('none of his strong colours comes near the player\'s teal, and his stripe and flag are enemy red', () => {
@@ -28,9 +28,9 @@ test('his warnings stay red', () => {
   const marks = [...read('mechanic-harbour.js').matchAll(/rgba\((\d+),(\d+),(\d+)/g)].map((m) => m.slice(1).map(Number)).filter((c) => Math.max(...c) - Math.min(...c) >= 100);
   assert.ok(marks.length >= 5); for (const c of marks) assert.ok(c[0] === 255 && c[1] <= 130 && c[2] <= 140, `${c}`);
 });
-test('he draws in every mode, both channels and white, with at most five sprites, and changes nothing', () => {
+test('he draws in every mode, both channels and white, with at most three sprites, and changes nothing', () => {
   for (const mode of ['sail', 'swap', 'back', 'windup', 'charge', 'dive']) for (const lane of [0, 1]) for (const phase of [1, 2, 3, undefined]) for (const white of [false, true]) {
-    const e = at({ mode, lane }, { phase }), was = JSON.stringify(e), c = ctx(); H.drawHarbourmaster(c, e, 0.4, white); assert.equal(c.depth, 0); assert.equal(JSON.stringify(e), was); assert.ok(c.count.drawImage <= 5, `${c.count.drawImage}`);
+    const e = at({ mode, lane }, { phase }), was = JSON.stringify(e), c = ctx(); H.drawHarbourmaster(c, e, 0.4, white); assert.equal(c.depth, 0); assert.equal(JSON.stringify(e), was); assert.ok(c.count.drawImage <= 3, `${c.count.drawImage}`);
   }
   const c = ctx(); H.drawHarbourmaster(c, at(undefined), 0, false); assert.equal(c.depth, 0); assert.equal(calls.nan, 0);
 });

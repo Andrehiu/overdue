@@ -74,7 +74,7 @@ const server = createServer(async (req, res) => {
   const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   const file = join(SITE, path.endsWith('/') ? 'index.html' : path);
   if (!file.startsWith(SITE)) { res.writeHead(403).end(); return; }
-  try { res.writeHead(200, { 'Content-Type': TYPES[extname(file)] || 'application/octet-stream' }).end(await readFile(file)); }
+  try { const body = await readFile(file); res.writeHead(200, { 'Content-Type': TYPES[extname(file)] || 'application/octet-stream' }).end(body); }
   catch { res.writeHead(404).end(); }
 }).listen(0);
 const URL0 = `http://localhost:${server.address().port}/?debug=1`;
@@ -2217,8 +2217,8 @@ async function bossClearFlow() {   // the chapter is saved when its boss falls, 
     const left = await page.evaluate(() => { const o = window.__overdue; o.startRun('story', 19); o.startWave(2); o.stepN(2); const in19 = !!o.quietRoom; o.startRun('story', 1); o.stepN(2); return { in19, after: !!o.quietRoom }; });
     record('bossclear', 'The Quiet One\'s room is gone once you leave The Horror', left.in19 && !left.after, JSON.stringify(left));
     await page.goto(URL0); await page.waitForFunction(() => window.__overdue);
-    const props = await page.evaluate(async () => {   // the chapter authors' props, by their pixels: whole inside their sprite, and clear of his eye
-      const { PROPS, PROP_BOX, drawProp, propFor } = await import('/src/art/author-props.js'), bad = [], S = 600, all = Object.keys(PROPS).map(Number);
+    const props = await page.evaluate(() => {   // the chapter authors' props, by their pixels: whole inside their sprite, and clear of his eye
+      const { PROPS, PROP_BOX, drawProp, propFor } = window.__overdue.authorProps, bad = [], S = 600, all = Object.keys(PROPS).map(Number);
       const EYE = { night: [0, -2], sunken: [0, -4], horror: [0, -17], western: [3, -6], green: [0, 0], clock: [-1, 0], draft: [0, -1] };
       for (const n of all) {
         const c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }); c.width = c.height = S; g.translate(S / 2, S / 2); g.scale(2, 2); g.lineJoin = g.lineCap = 'round'; drawProp(g, n);

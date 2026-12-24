@@ -95,17 +95,17 @@ const live = (ctx, pts, col, w) => { ctx.lineCap = ctx.lineJoin = 'round'; ctx.s
 
 // ---------------------------------------------------------------- the eye they all share: the Ghostwriter's own mark
 const ER = 16;
-const ball = (tone) => part(`au|all|ball|${tone}`, [-22, -22, 22, 22], (g) => {
+export const ball = (tone) => part(`au|all|ball|${tone}`, [-22, -22, 22, 22], (g) => {
   fillEll(g, 0, 0, ER + 2.6, ER + 2.6, INK); fillEll(g, 0, 0, ER, ER, tone);
   g.save(); g.beginPath(); g.arc(0, 0, ER, 0, TAU); g.clip(); g.strokeStyle = 'rgba(90,20,50,0.22)'; g.lineWidth = 7; g.beginPath(); g.arc(3, 4, ER + 1.5, 0, TAU); g.stroke();
   for (const [a, l] of [[0.5, 5], [2.5, 6], [3.5, 4], [5.8, 5]]) stroke(g, [[Math.cos(a) * ER, Math.sin(a) * ER], [Math.cos(a + 0.12) * (ER - l), Math.sin(a + 0.12) * (ER - l)]], 'rgba(224,36,60,0.55)', 1); g.restore();
 });
-const iris = (col) => part(`au|all|iris|${col}`, [-11, -11, 11, 11], (g) => {
+export const iris = (col) => part(`au|all|iris|${col}`, [-11, -11, 11, 11], (g) => {
   fillEll(g, 0, 0, 9, 9, INK); fillEll(g, 0, 0, 7.6, 7.6, col); fillEll(g, 1.2, 1.8, 5.6, 5.2, light(col, 0.35)); fillEll(g, 0, 0, 4, 4.6, INK); fillEll(g, -2.8, -3.2, 2.3, 2.3, '#fff'); fillEll(g, 2.6, 3, 1, 1, '#fff');
 });
 const LIDS = ['calm', 'angry1', 'angry2', 'angry3', 'shut', 'dizzy', 'cross'];
 /** What lies over the eye: a lid in the cover's colour, or a whole other eye. */
-const lid = (kind, col) => part(`au|all|lid|${kind}|${col}`, [-24, -24, 24, 24], (g) => {
+export const lid = (kind, col) => part(`au|all|lid|${kind}|${col}`, [-24, -24, 24, 24], (g) => {
   if (kind === 'dizzy') { g.strokeStyle = INK; g.lineWidth = 2.8; g.beginPath(); for (let i = 0; i <= 60; i++) { const a = i / 60 * TAU * 2.4, r = 1 + i / 60 * 12; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.stroke(); return; }
   if (kind === 'cross') { for (const s of [-1, 1]) stroke(g, [[-7.5 * s, -7.5], [7.5 * s, 7.5]], INK, 5); return; }
   const full = kind === 'shut', c = light(col, 0.12);
@@ -121,7 +121,7 @@ const lid = (kind, col) => part(`au|all|lid|${kind}|${col}`, [-24, -24, 24, 24],
   if (kind === 'shut') { g.strokeStyle = INK; g.lineWidth = 4; g.beginPath(); g.arc(0, -4, 11, 0.4, Math.PI - 0.4); g.stroke(); }
 });
 /** The eye, looking at the player. Drawn again over the dark, so it is always the brightest thing on him. o = { s, lid, col, iris, tone, rot } */
-export function eye(c, x, y, o) {
+function eye(c, x, y, o) {
   const g = c.g, tone = o.tone || '#fff8ee', kind = o.lid || (c.dead ? 'cross' : c.stun ? 'dizzy' : c.move === 'rest' ? 'calm' : `angry${c.p}`), s = o.s || 1;
   if (c.lit && (c.flash || c.dead)) return;
   g.save(); g.translate(x, y); if (s !== 1) g.scale(s, s);
