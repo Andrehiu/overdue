@@ -19,7 +19,7 @@ const free = (x, y) => !isSolidPx(walkGrid(), x, y);
 const slowAt = (x, y) => (puddles.length ? puddleSlow(puddles, x, y, player.r) : 1);
 
 function init(e) {
-  e.name = NAME; e.hp = e.maxHp = editorHp(e.maxHp); e.bar = '#e0455a'; e.glow = 'hsla(350, 75%, 62%, 1)';
+  e.name = NAME; e.hp = e.maxHp = editorHp(e.maxHp); e.bar = '#b98048'; e.glow = 'rgba(255,190,120,1)';
   e.rooted = true;          // never pushed or stunned
   e.cr = -1000;             // touching it never hurts: only warned attacks do
   e.ed = newEditor(`${game.seed}:${game.wingN}`, { W, H });

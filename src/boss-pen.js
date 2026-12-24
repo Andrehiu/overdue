@@ -32,7 +32,7 @@ function init(e) {
   };
   e.busy = () => e.pen.state !== 'idle';
   e.remains = remains;
-  e.bar = '#e0455c'; e.glow = 'hsla(350, 75%, 60%, 1)';
+  e.bar = '#d2ab72'; e.glow = 'rgba(255,205,140,1)';
 }
 
 /** A slow walk between spots in the middle of the room, never into a shelf. */

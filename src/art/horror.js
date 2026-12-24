@@ -41,7 +41,7 @@ export const COL = {
   squeaker: { body: '#ff9a7c', belly: '#ffd9c8', ear: '#ff5c7e', key: '#ffb45a' },
   arm: { sleeve: '#f0664a', stripe: '#ffc0a0', hand: '#ffe2d8', cuff: '#c93a46' },
   whisper: { bubble: '#ffd0d4', hot: '#ff8f8a', lips: '#e8364f', mouth: '#4a0d1a', tongue: '#ff7d8c' },
-  mort: { cape: '#c22f4a', lining: '#ff7a55', suit: '#8e3350', skin: '#ffdccb', hair: '#7a2040', book: '#e8743c' },
+  mort: { cape: '#8b52c2', lining: '#d8aef5', suit: '#56357e', skin: '#ffe4d6', hair: '#3b2358', book: '#b58ad8' },
 };
 /** Colours of the signs drawn over the dark layer. */
 export const SIGN = { danger: '#ff4d5e', eye: '#fff0ea', ink: '#ff7088', hush: '#ffb9c2', rim: '#ffc9bf' };
@@ -509,7 +509,7 @@ const mCape = (v, d) => sprAt(`hm|cape|${v}|${d}`, { open: 75, wrap: 42, down: 4
 });
 const mSuit = (d) => sprAt(`hm|suit|${d}`, 27, 0, 14, (g) => {
   const L = LV[d];
-  for (const x of [-7, 8]) tEll(g, x, 32, 8, 4.4, '#5a1a30', L);
+  for (const x of [-7, 8]) tEll(g, x, 32, 8, 4.4, '#33204c', L);
   toon(g, (q) => { q.moveTo(-13, -8); q.lineTo(13, -8); q.quadraticCurveTo(17, 12, 13, 30); q.lineTo(-13, 30); q.quadraticCurveTo(-17, 12, -13, -8); q.closePath(); }, M.suit, { cx: 0, cy: 11, rx: 15, ry: 20 }, L);
   tPoly(g, [[-5, -6], [6, -6], [9, 7], [3, 4], [1, 12], [-2, 4], [-7, 8]], '#fff1ea', L, 3);   // cravat
   for (const y of [17, 24]) fillEll(g, 1, y, 1.8, 1.8, '#ffd9a0');

@@ -52,8 +52,8 @@ export const TIDE_LEVELS = ['dry', 'ripple', 'knee-high', 'flood'];
 
 /** Body colours: all enemy hues, or paper-pale (asserted in the test, with the contrast on dry and flooded floor). */
 export const COL = {
-  inkmaw: { body: '#d2446e', deep: '#7c1f45', belly: '#ffd6c4', brow: '#fff1ea', mouth: '#4a0a20', tongue: '#ff7d8c', ink: '#5a1236' },
-  books: { a: '#f0683c', b: '#ff9f86', c: '#e23a50', d: '#f5748c' },
+  inkmaw: { body: '#5a60d2', deep: '#2c2e78', belly: '#f3e6d2', brow: '#fff6ea', mouth: '#1c1440', tongue: '#ff7d8c', ink: '#2a2a66' },
+  books: { a: '#8f94ea', b: '#c9b48a', c: '#3f449c', d: '#a9aef2' },
   eel: { body: '#e0486c', belly: '#ffcdb8', fin: '#a3264a' },
   boat: { paper: '#ffe6dc', fold: '#f5a9a4', sail: '#e0344a' },
 };
@@ -278,18 +278,18 @@ function taper(ctx, pts, r0, r1, grow, col) {
   const n = pts.length - 1, steps = 5; ctx.strokeStyle = col; ctx.lineCap = ctx.lineJoin = 'round';
   for (let k = steps - 1; k >= 0; k--) { const a = Math.floor(k / steps * n), b = Math.floor((k + 1) / steps * n); ctx.lineWidth = (mix(r0, r1, (k + 0.3) / steps) + grow) * 2; ctx.beginPath(); ctx.moveTo(pts[a].x, pts[a].y); for (let i = a + 1; i <= b; i++) ctx.lineTo(pts[i].x, pts[i].y); ctx.stroke(); }
 }
-const lurkBook = () => part('im|lurk', [-10, -20, 12, 8], (g) => { g.fillStyle = '#8c2f58'; g.beginPath(); g.moveTo(-8, 6); g.lineTo(-7, -16); g.lineTo(7, -18); g.lineTo(9, 6); g.fill(); });
+const lurkBook = () => part('im|lurk', [-10, -20, 12, 8], (g) => { g.fillStyle = '#4a4fae'; g.beginPath(); g.moveTo(-8, 6); g.lineTo(-7, -16); g.lineTo(7, -18); g.lineTo(9, 6); g.fill(); });
 function drawUnder(ctx, e, env, s) {
   const p = trail(e, env, s), n = p.length - 1;
   ctx.save();
-  taper(ctx, p, 27 * s, 7 * s, 3.4 * s, '#a63a64'); taper(ctx, p, 27 * s, 7 * s, 0, '#380c2a');
+  taper(ctx, p, 27 * s, 7 * s, 3.4 * s, '#6a70d8'); taper(ctx, p, 27 * s, 7 * s, 0, '#17184a');
   for (let i = 0; i < 6; i++) { const j = Math.floor(n * (0.14 + i * 0.13)), q = p[j], u = p[j + 1] || q; ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(Math.atan2(q.y - u.y, q.x - u.x)); ctx.scale(s * (1.5 - i * 0.14), s * (1.5 - i * 0.14)); lay(ctx, lurkBook()); ctx.restore(); }
   ctx.restore();
 }
 /** The two eyes and the bow wave of the shape under the water. */
 function underTell(ctx, e, env, s) {
   const p = trail(e, env, s), a = p[1] ? Math.atan2(p[0].y - p[1].y, p[0].x - p[1].x) : 0;
-  ctx.save(); ctx.globalAlpha = UNDER_LIFT; taper(ctx, p, 27 * s, 7 * s, 3.4 * s, '#c9527a'); ctx.lineCap = ctx.lineJoin = 'round';
+  ctx.save(); ctx.globalAlpha = UNDER_LIFT; taper(ctx, p, 27 * s, 7 * s, 3.4 * s, '#8086ea'); ctx.lineCap = ctx.lineJoin = 'round';
   ctx.globalAlpha = 0.7; ctx.strokeStyle = SIGN.ink; ctx.lineWidth = 3 * s; ctx.setLineDash([16 * s, 11 * s]); ctx.beginPath(); p.forEach((q, i) => (i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y))); ctx.stroke(); ctx.setLineDash([]);
   ctx.globalAlpha = 1; ctx.translate(p[0].x, p[0].y); ctx.rotate(a); ctx.scale(s, s);
   const b = env.motion ? Math.sin(env.time * 4) * 2 : 0; ctx.lineCap = 'round';

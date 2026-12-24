@@ -58,7 +58,7 @@ import { TAU, INK, LIGHT, SS, spr, white, cacheGet, cacheSet, toon, tEll, tBox, 
 
 /** Body colours: ink-black (always with the pale RIM round it), paper, or an enemy hue. Asserted in the test, with the floor and paper contrast. */
 export const COL = {
-  ghost: { ink: '#1d1626', fold: '#4b3a63', page: '#fff8e8', quill: '#e0243c', shaft: '#ffd0c8' },
+  ghost: { ink: '#1d1626', fold: '#45424e', page: '#fff8e8', quill: '#e0243c', shaft: '#ffd0c8' },
   typo: { ink: '#1a1218', word: '#e0243c' },
   pen: { body: '#e0243c', cap: '#ff6b6b', nib: '#f3d9b0' },
   blot: { ink: '#1a1218', iris: '#e0243c' },

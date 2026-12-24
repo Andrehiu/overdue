@@ -40,25 +40,25 @@ export const FALL_S = 1.5;
 
 /** Body colours: enemy hues, black, or paper. Green is only the plants on the Conservatory's book, as on that book's monsters. */
 export const COL = {
-  night: { cover: '#d23c5c', deep: '#8a2440', card: '#ffc79a', ribbon: '#ff4d5e', knob: '#8e3350' },
-  sunken: { cover: '#b8407e', deep: '#74204e', page: '#ffdccb', page2: '#f2b3a6', shell: '#ffe9dc', tongue: '#ff6b81' },
-  horror: { cover: '#33182b', deep: '#1c0c19', rim: '#ffb9b0', mouth: '#7a1024', gum: '#c92f45', thread: '#ffd6c8' },
-  western: { cover: '#d8713c', deep: '#8f4526', brim: '#b4552c', belt: '#6e2f22', glove: '#fff1e6', pen: '#ff4d5e' },
-  green: { cover: '#c94a35', deep: '#7c2a24', petalA: '#ff7aa2', petalB: '#ffa04e', petalC: '#f0489a', heart: '#ffd3a6' },
-  clock: { cover: '#e2873a', deep: '#a34a26', bell: '#ff9d4a', dial: '#fff3d6', hand: '#e0243c' },
-  draft: { page: '#fbf4e2', page2: '#e9ddc6', red: '#e0243c', rubber: '#ff8fa0' },
+  night: { cover: '#a06a3c', deep: '#5f3a20', card: '#f0cf9e', ribbon: '#ff4d5e', knob: '#6d4a30', ink: '#8a6a4c' },
+  sunken: { cover: '#5a60d2', deep: '#2c2e78', page: '#f6ecd8', page2: '#c9cdf0', shell: '#fff1dc', tongue: '#8f94ea' },
+  horror: { cover: '#6a4296', deep: '#38225a', rim: '#ecd8ff', mouth: '#2a1444', gum: '#c9a2ee', thread: '#fff0e0' },
+  western: { cover: '#d2ab72', deep: '#83603a', brim: '#a9804c', belt: '#543a26', glove: '#fff1e6', pen: '#ff4d5e' },
+  green: { cover: '#6ea04a', deep: '#3c6230', petalA: '#ff7aa2', petalB: '#ffa04e', petalC: '#f0489a', heart: '#ffd3a6' },
+  clock: { cover: '#a27a48', deep: '#5c3f26', bell: '#c79c50', dial: '#fff3d6', hand: '#5c3f26' },
+  draft: { page: '#fbf6ea', page2: '#d9d3c6', red: '#e0243c', mark: '#5d5966', rubber: '#e8a9a4' },
 };
 export const TRIM = { page: '#fff1e2', line: '#c98a86', brass: '#b98a34', pencil: '#3a3642', leaf: '#5da04c', leafLt: '#86c05e', stem: '#3f7a3a', water: '#d8fbff', deepWater: '#06303f' };
 const SIGN = { danger: '#ff4d5e', open: '#ffffff', eye: '#fff0ea' };
 /** For the game: the light round him, his health bar and his death burst. */
 export const AUTHOR_LOOK = {
-  'author-night': { glow: 'rgba(255,90,120,1)', bar: '#e2455a', burst: ['#d23c5c', '#fff1e2'] },
-  'author-sunken': { glow: 'rgba(220,90,170,1)', bar: '#c94a8c', burst: ['#b8407e', '#ffdccb'] },
-  'author-horror': { glow: 'rgba(255,60,80,1)', bar: '#c92f45', burst: ['#33182b', '#ffd6c8'] },
-  'author-western': { glow: 'rgba(255,140,80,1)', bar: '#d8713c', burst: ['#d8713c', '#fff1e6'] },
-  'author-green': { glow: 'rgba(255,130,140,1)', bar: '#e8456f', burst: ['#ff7aa2', '#c94a35'] },
-  'author-clock': { glow: 'rgba(255,170,80,1)', bar: '#e2873a', burst: ['#e2873a', '#fff3d6'] },
-  'author-draft': { glow: 'rgba(255,225,215,1)', bar: '#e0243c', burst: ['#fbf4e2', '#e0243c'] },
+  'author-night': { glow: 'rgba(255,190,120,1)', bar: '#b98048', burst: ['#a06a3c', '#fff1e2'] },
+  'author-sunken': { glow: 'rgba(130,140,255,1)', bar: '#7278e2', burst: ['#5a60d2', '#f6ecd8'] },
+  'author-horror': { glow: 'rgba(200,140,255,1)', bar: '#9c66d4', burst: ['#6a4296', '#ecd8ff'] },
+  'author-western': { glow: 'rgba(255,205,140,1)', bar: '#d2ab72', burst: ['#d2ab72', '#fff1e6'] },
+  'author-green': { glow: 'rgba(190,230,130,1)', bar: '#7fb255', burst: ['#6ea04a', '#ff7aa2'] },
+  'author-clock': { glow: 'rgba(255,205,120,1)', bar: '#b98f45', burst: ['#7d5a38', '#c79c50'] },
+  'author-draft': { glow: 'rgba(240,238,230,1)', bar: '#a8a4b0', burst: ['#fbf6ea', '#5d5966'] },
 };
 
 // ---------------------------------------------------------------- helpers
@@ -150,11 +150,11 @@ function openHalf(g, d, cover, paper, lw) {
 }
 const nightL = (p) => part(`au|night|L${p}`, [-58, -48, 6, 44], (g) => {   // the date-due slip
   openHalf(g, -1, N.cover, TRIM.page); g.fillStyle = N.cover; g.beginPath(); g.moveTo(-39, -26); g.lineTo(-17, -29); g.lineTo(-17, -22); g.lineTo(-39, -19); g.fill();
-  for (let i = 0; i < 5; i++) { const y = -13 + i * 7.6; stroke(g, [[-40, y + 4], [-17, y + 3]], '#d9a8a0', 1); if (i < 4) { stroke(g, [[-38, y], [-31, y - 0.6]], i === 3 ? N.ribbon : N.knob, 2.6); stroke(g, [[-26, y - 0.8], [-19, y - 1.2]], i > 1 ? N.ribbon : N.knob, 2.6); } }
-  stroke(g, [[-28.6, -17], [-28.6, 21]], '#d9a8a0', 1); wear(g, p, [[-50, -22, 0.7, 0.8], [-34, 12, -0.4, 0.8], [-46, 14, -1, 0.7], [-22, -30, 1.6, 0.8]]);
+  for (let i = 0; i < 5; i++) { const y = -13 + i * 7.6; stroke(g, [[-40, y + 4], [-17, y + 3]], '#d8bd98', 1); if (i < 4) { stroke(g, [[-38, y], [-31, y - 0.6]], i === 3 ? N.knob : N.ink, 2.6); stroke(g, [[-26, y - 0.8], [-19, y - 1.2]], i > 1 ? N.knob : N.ink, 2.6); } }
+  stroke(g, [[-28.6, -17], [-28.6, 21]], '#d8bd98', 1); wear(g, p, [[-50, -22, 0.7, 0.8], [-34, 12, -0.4, 0.8], [-46, 14, -1, 0.7], [-22, -30, 1.6, 0.8]]);
 });
 const nightR = (p) => part(`au|night|R${p}`, [-6, -72, 58, 44], (g) => {   // the pocket, with its card up like a flag
-  g.save(); g.translate(31, -30); g.rotate(0.13); tBox(g, -10, -34, 20, 46, 2, '#fff6e6', LV); stroke(g, [[-6, -28], [6, -28]], N.ribbon, 3); lines(g, -6, 6, -22, 4, 4.6, N.knob, 1.6); g.restore();
+  g.save(); g.translate(31, -30); g.rotate(0.13); tBox(g, -10, -34, 20, 46, 2, '#fff6e6', LV); stroke(g, [[-6, -28], [6, -28]], N.knob, 3); lines(g, -6, 6, -22, 4, 4.6, N.knob, 1.6); g.restore();
   openHalf(g, 1, N.cover, TRIM.page);
   tPoly(g, [[15, -8], [22, -9], [28, -3], [34, -10], [41, -10], [41, 18], [15, 21]], N.card, LV, 3); stroke(g, [[19, 8], [37, 6]], N.knob, 2); stroke(g, [[19, 13], [31, 12]], N.knob, 1.6); lines(g, 15, 40, -26, 3, 5);
   wear(g, p, [[44, 2, 2, 0.8], [20, -30, 0.6, 0.8], [36, 22, -2.4, 0.8], [6, 20, -0.6, 0.8]]);
@@ -190,7 +190,7 @@ const swollen = (p) => part(`au|sunken|fan${p}`, [-66, -56, 66, 28], (g) => {   
     const i = j % 2 ? n - 1 - (j >> 1) : j >> 1; if ((i % 2 === 0) !== !!back0) continue;
     const a = mix(-Math.PI + 0.02, -0.02, i / (n - 1)), len = 53 + 5 * rnd(i, p) - (p === 3 && i % 5 === 2 ? 13 : 0);
     g.save(); g.translate(0, 14); g.rotate(a); blob(g, [[0, -3], [len * 0.5, -10, len * 0.72, -7], [len, -11, len + 2, -3], [len - 4, 1, len + 1, 5], [len * 0.9, 10, len * 0.7, 7], [len * 0.5, 8, 0, 3]], back0 ? W.page2 : W.page, [len * 0.55, 0, len * 0.5, 9], 3.4);
-    stroke(g, [[24, -1], [len * 0.7, -2], [len - 8, 1]], '#c97f86', 1.4); g.restore();
+    stroke(g, [[24, -1], [len * 0.7, -2], [len - 8, 1]], '#a3a6cc', 1.4); g.restore();
   }
 });
 const sunkenTop = (w) => part(`au|sunken|top${w}`, PROP_BOX.sunken, (g) => { lay(g, crown(), 33, -29, 0.7); drawProp(g, w); });
@@ -202,7 +202,7 @@ const hull = (p, w = 0) => (w ? part(`au|sunken|hull${p}|${w}`, PROP_BOX.ring, (
   wear(g, p, [[-26, 24, 0.4, 0.9], [20, 28, -0.6, 0.9], [34, 22, 0.6, 0.7], [-14, 34, -2.6, 0.7]]);
 }));
 const crown = () => part('au|sunken|crust', [-18, -14, 22, 14], (g) => { barnacle(g, -6, 2, 9, -0.2); barnacle(g, 7, 3, 7, 0.25); barnacle(g, 1, 7, 5); });
-const tongue = () => part('au|sunken|tongue', [-10, -4, 12, 42], (g) => { blob(g, [[-6, 0], [6, 0], [10, 14, 4, 24], [2, 30, 7, 37], [0, 32], [-7, 38], [-3, 26, -4, 22], [-9, 12, -6, 0]], W.tongue, [0, 17, 7, 18], 3.6); stroke(g, [[-1, 5], [1, 14], [-1, 24]], '#ffc4c4', 1.8); });
+const tongue = () => part('au|sunken|tongue', [-10, -4, 12, 42], (g) => { blob(g, [[-6, 0], [6, 0], [10, 14, 4, 24], [2, 30, 7, 37], [0, 32], [-7, 38], [-3, 26, -4, 22], [-9, 12, -6, 0]], W.tongue, [0, 17, 7, 18], 3.6); stroke(g, [[-1, 5], [1, 14], [-1, 24]], '#c9cdf6', 1.8); });
 const drip = () => part('au|sunken|drip', [-6, -8, 6, 6], (g) => { g.beginPath(); g.moveTo(0, -7); g.quadraticCurveTo(5, -1, 3.4, 2); g.arc(0, 1.6, 3.6, 0.2, Math.PI - 0.2); g.quadraticCurveTo(-5, -1, 0, -7); g.fillStyle = TRIM.water; g.strokeStyle = TRIM.deepWater; g.lineWidth = 1.6; g.fill(); g.stroke(); });
 const foam = (half) => part(`au|sunken|foam${half}`, [-72, -16, 72, 20], (g) => { if (half) { g.beginPath(); g.rect(-72, half > 0 ? 0 : -16, 144, half > 0 ? 20 : 16); g.clip(); } for (const [c, w] of [[TRIM.deepWater, 8], [TRIM.water, 3.6]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); for (let i = 0; i <= 48; i++) { const a = i / 48 * TAU, r = 1 + 0.05 * Math.sin(a * 7); g.lineTo(Math.cos(a) * 62 * r, Math.sin(a) * 11 * r); } g.closePath(); g.stroke(); } });
 const shade = () => part('au|sunken|shade', [-64, -26, 64, 26], (g) => { fillEll(g, 0, 0, 58, 19, 'rgba(60,14,48,0.55)'); fillEll(g, 0, 0, 44, 13, 'rgba(120,30,84,0.5)'); });
@@ -232,17 +232,17 @@ const jawTop = (p, w) => part(`au|horror|top${p}|${w}`, w ? PROP_BOX.horror : [-
   teethOf(g, MOUTH - 4, 1, 8, 32, 17, p);
   // the corners have peeled up into horns
   rimmed(g, [[-37, MOUTH], [-36, -36], [-40, -46, -52, -62], [-28, -56, -20, -48], [0, -44, 20, -48], [28, -56, 52, -62], [40, -46, 36, -36], [37, MOUTH], [0, MOUTH - 5, -37, MOUTH]], [0, -20, 36, 34]);
-  g.strokeStyle = '#7a3048'; g.lineWidth = 2.2; g.beginPath(); g.roundRect(-29, -39, 58, 60, 5); g.save(); g.beginPath(); g.rect(-40, -60, 80, 60 + MOUTH - 6); g.clip(); g.beginPath(); g.roundRect(-29, -39, 58, 60, 5); g.stroke(); g.restore();
-  for (const s of [-1, 1]) { stroke(g, [[s * 46, -57], [s * 34, -48]], '#8f4a5c', 2.4); fillEll(g, s * 23, -33, 2.4, 2.4, H.rim); }
+  g.strokeStyle = '#9468c4'; g.lineWidth = 2.2; g.beginPath(); g.roundRect(-29, -39, 58, 60, 5); g.save(); g.beginPath(); g.rect(-40, -60, 80, 60 + MOUTH - 6); g.clip(); g.beginPath(); g.roundRect(-29, -39, 58, 60, 5); g.stroke(); g.restore();
+  for (const s of [-1, 1]) { stroke(g, [[s * 46, -57], [s * 34, -48]], '#b58ad8', 2.4); fillEll(g, s * 23, -33, 2.4, 2.4, H.rim); }
   wear(g, p, [[-26, -8, -0.5, 1], [14, -36, 0.5, 0.9], [18, 2, -0.9, 0.9], [-24, -32, 0.6, 0.7]], H.gum);
 });
 const jawLow = (p) => part(`au|horror|low${p}`, [-48, -20, 48, 60], (g) => {
   teethOf(g, MOUTH - 7, -1, 7, 30, 15, p + 7);
   rimmed(g, [[-37, MOUTH], [0, MOUTH - 5, 37, MOUTH], [36, 40], [26, 44, 22, 41], [10, 47, 4, 42], [-8, 47, -14, 42], [-24, 46, -36, 40]], [0, 28, 36, 17]);
-  for (const x of [-24, -8, 10, 25]) stroke(g, [[x, 32], [x + 1, 38]], '#7a3048', 2);
-  g.strokeStyle = '#7a3048'; g.lineWidth = 2.2; g.beginPath(); g.moveTo(-29, 18); g.lineTo(-29, 31); g.lineTo(29, 31); g.lineTo(29, 18); g.stroke();
+  for (const x of [-24, -8, 10, 25]) stroke(g, [[x, 32], [x + 1, 38]], '#9468c4', 2);
+  g.strokeStyle = '#9468c4'; g.lineWidth = 2.2; g.beginPath(); g.moveTo(-29, 18); g.lineTo(-29, 31); g.lineTo(29, 31); g.lineTo(29, 18); g.stroke();
 });
-const throat = () => part('au|horror|throat', [-36, -30, 36, 30], (g) => { tEll(g, 0, 0, 31, 24, H.mouth, LV); for (const r of [24, 17, 10]) { g.strokeStyle = r === 17 ? '#b0283e' : '#3d0612'; g.lineWidth = 3; g.beginPath(); g.ellipse(0, 2, r, r * 0.76, 0, 0, TAU); g.stroke(); } });
+const throat = () => part('au|horror|throat', [-36, -30, 36, 30], (g) => { tEll(g, 0, 0, 31, 24, H.mouth, LV); for (const r of [24, 17, 10]) { g.strokeStyle = r === 17 ? '#7a4ab0' : '#160a26'; g.lineWidth = 3; g.beginPath(); g.ellipse(0, 2, r, r * 0.76, 0, 0, TAU); g.stroke(); } });
 const stitches = (loose) => part(`au|horror|stitch${loose}`, [-46, -14, 46, 16], (g) => {
   for (let i = 0; i < 7; i++) { const x = mix(-31, 31, i / 6), y = -3 * Math.sin((i + 0.5) / 7 * Math.PI); for (const [c, w] of [[INK, 6.4], [H.thread, 3]]) { if (loose) { stroke(g, [[x - 3, y - 7], [x + (i % 2 ? 3 : -1), y - 1]], c, w); continue; } stroke(g, [[x - 3.6, y - 7], [x + 3.6, y + 7]], c, w); stroke(g, [[x + 3.6, y - 7], [x - 3.6, y + 7]], c, w); } }
 });
@@ -257,7 +257,7 @@ function rigHorror(c) {
   if (gap < 0.2) D(c, stitches(0), 0, MOUTH); else D(c, stitches(1), 0, MOUTH - o);
   if (!c.lit) g.globalAlpha = 1;
   if (hide && c.lit) { g.globalAlpha = 0.5 * hide; const h = halo(); lay(g, h, 0, -17, 0, 1 + c.sw(8, 0.06)); g.globalAlpha = 1; }
-  eye(c, 0, -17 - o, { s: 1.06 + hide * 0.12, col: '#5c2a45', iris: '#ff3b4e', tone: '#ffe9dc', lift: 0.75 + 0.25 * hide, lid: hide > 0.5 && !c.flash && !c.stun ? 'angry3' : undefined }); g.restore();
+  eye(c, 0, -17 - o, { s: 1.06 + hide * 0.12, col: '#8252b4', iris: '#ff3b4e', tone: '#ffe9dc', lift: 0.75 + 0.25 * hide, lid: hide > 0.5 && !c.flash && !c.stun ? 'angry3' : undefined }); g.restore();
 }
 const halo = () => part('au|horror|halo', [-44, -44, 44, 44], (g) => { const q = g.createRadialGradient(0, 0, 12, 0, 0, 44); q?.addColorStop?.(0, 'rgba(255,60,80,0.8)'); q?.addColorStop?.(1, 'rgba(255,60,80,0)'); g.fillStyle = q || 'rgba(255,60,80,0.2)'; g.fillRect(-44, -44, 88, 88); });
 
@@ -280,7 +280,7 @@ const leather = (p, armed, w) => part(`au|western|body${p}${armed}|${w}`, w ? PR
   g.setLineDash([4, 4]); g.strokeStyle = '#ffd6b0'; g.lineWidth = 1.8; g.beginPath(); g.roundRect(-27, -24, 54, 54, 4); g.stroke(); g.setLineDash([]);
   for (const s of [-1, 1]) { g.strokeStyle = Q.deep; g.lineWidth = 2; g.beginPath(); g.arc(s * 19, 24, 6, s < 0 ? -1.6 : -3.2, s < 0 ? 1.4 : 0.1); g.stroke(); }   // tooling
   blob(g, [[-62, -48], [-50, -30, -30, -34], [0, -28, 30, -34], [50, -30, 62, -48], [62, -20, 34, -22], [0, -16, -34, -22], [-62, -20, -62, -48]], Q.brim, [0, -30, 58, 12]);   // the curled brim
-  stroke(g, [[-54, -34], [-34, -27], [0, -23], [34, -27], [54, -34]], light(Q.brim, 0.3), 1.8); stroke(g, [[-20, -38], [0, -34], [20, -38]], Q.pen, 4);
+  stroke(g, [[-54, -34], [-34, -27], [0, -23], [34, -27], [54, -34]], light(Q.brim, 0.3), 1.8); stroke(g, [[-20, -38], [0, -34], [20, -38]], Q.belt, 4);
   wear(g, p, [[-31, -4, 0.6, 1], [18, 12, -0.5, 0.9], [-24, 28, -0.6, 0.8], [30, -12, 2.4, 0.8]]);
   lay(g, belt()); lay(g, badge(), -21, -13, 0, 0.92);
 });
@@ -332,8 +332,8 @@ const flower = (col, n, wilt) => part(`au|green|fl${col}${wilt}`, [-22, -22, 22,
 const greenBook = (p, sad) => part(`au|green|book${p}${sad}`, [-66, -56, 66, 58], (g) => { const v = (sad ? -0.12 : 0.3) * 0.55; lay(g, greenHalf(-1, p), 0, 0, v, 0.96, 1); lay(g, greenHalf(1, p), 0, 0, -v, 0.96, 1); lay(g, spineOf('green', G.deep, TRIM.leafLt)); });
 const HEADS = [[G.petalA, 6, -28, -38, 1.05, -29, 30], [G.petalB, 7, 33, -35, 0.95, 27, 26]];
 const bouquet = (sad) => part(`au|green|bouquet${sad}`, sad ? [-78, -40, 82, 14] : [-52, -60, 54, 12], (g) => { lay(g, foliage(), 0, 0, 0, 1, sad ? 0.65 : 1); for (const [col, n, x, y, z, dx, dy] of HEADS) lay(g, flower(col, n, sad), x + sad * dx, y + sad * dy, 0.3, z); });
-const roots = () => part('au|green|roots', [-38, -6, 38, 34], (g) => { for (const [c, w] of [[INK, 1], [G.petalA, 0.5]]) for (const [x, y, b] of [[-30, 22, -22], [-13, 29, -4], [2, 24, 8], [16, 30, 10], [31, 20, 26]]) { g.strokeStyle = c === INK ? INK : '#a83a4c'; g.lineWidth = 9 * w + (c === INK ? 0 : 0.4); g.beginPath(); g.moveTo(x * 0.18, 0); g.quadraticCurveTo(b, 6, x, y); g.stroke(); } });
-const soil = () => part('au|green|soil', [-54, -14, 54, 18], (g) => { for (let i = 0; i < 11; i++) { const a = i / 11 * TAU; tEll(g, Math.cos(a) * 39, Math.sin(a) * 8 + 2, 8 + 4 * rnd(i), 5 + 2 * rnd(i, 2), i % 3 ? '#8a4a34' : '#a8604a', LV, 0, 3); } });
+const roots = () => part('au|green|roots', [-38, -6, 38, 34], (g) => { for (const [c, w] of [[INK, 1], [G.petalA, 0.5]]) for (const [x, y, b] of [[-30, 22, -22], [-13, 29, -4], [2, 24, 8], [16, 30, 10], [31, 20, 26]]) { g.strokeStyle = c === INK ? INK : '#7a5a34'; g.lineWidth = 9 * w + (c === INK ? 0 : 0.4); g.beginPath(); g.moveTo(x * 0.18, 0); g.quadraticCurveTo(b, 6, x, y); g.stroke(); } });
+const soil = () => part('au|green|soil', [-54, -14, 54, 18], (g) => { for (let i = 0; i < 11; i++) { const a = i / 11 * TAU; tEll(g, Math.cos(a) * 39, Math.sin(a) * 8 + 2, 8 + 4 * rnd(i), 5 + 2 * rnd(i, 2), i % 3 ? '#5f4a30' : '#7a6040', LV, 0, 3); } });
 const tall = (w) => part(`au|green|tall${w}`, PROP_BOX.green, (g) => { drawProp(g, w); });
 function rigGreen(c) {
   const { k, move, g } = c, q = move === 'tell' ? ease(k) : move === 'act' ? 1 : 0, sad = c.stun || c.dead ? 1 : 0;
@@ -367,7 +367,7 @@ const bells = () => part('au|clock|bells', [-42, -30, 42, 18], (g) => {
 });
 const hammer = () => part('au|clock|hammer', [-10, -22, 10, 6], (g) => { stroke(g, [[0, 2], [0, -13]], INK, 6); stroke(g, [[0, 2], [0, -13]], GOLD, 2.6); tBox(g, -7, -19, 14, 8, 3, C.deep, LV); });
 const key = () => part('au|clock|key', [-26, -4, 26, 44], (g) => {   // pivot = where it enters the cover, bow at +y (turned to the side when drawn)
-  tBox(g, -4, 0, 8, 20, 2, TRIM.brass, LV); for (const s of [-1, 1]) { tEll(g, s * 12, 28, 11.4, 12, '#ffb347', LV, 0, 4); fillEll(g, s * 12, 28, 5.6, 6, INK); } tBox(g, -5, 18, 10, 18, 3, '#ffb347', LV);
+  tBox(g, -4, 0, 8, 20, 2, TRIM.brass, LV); for (const s of [-1, 1]) { tEll(g, s * 12, 28, 11.4, 12, '#c79c50', LV, 0, 4); fillEll(g, s * 12, 28, 5.6, 6, INK); } tBox(g, -5, 18, 10, 18, 3, '#c79c50', LV);
 });
 const tick = () => part('au|clock|hand', [-8, -28, 8, -12], (g) => { tPoly(g, [[-4, -15], [0, -26], [4, -15]], C.hand, LV, 2.6); });
 const topOf = (w) => part(`au|clock|top${w}`, PROP_BOX.clock, (g) => { lay(g, bells(), -1, -39); drawProp(g, w); });
@@ -376,10 +376,10 @@ function rigClock(c) {
   const shake = c.motion && wind > 0.3 ? Math.sin(t * 60) * wind * 1.6 : 0, lean = go ? 0.2 * c.rideSide : 0;
   const keyA = go ? -t * 16 : wind ? wind * TAU * 2.25 : c.motion ? Math.floor(t) * 0.5 + ease(clamp01((t % 1) * 4)) * 0.5 : 0.4;
   g.save(); g.translate(shake, wind * 4 - (go && c.motion ? Math.abs(Math.sin(t * 13)) * 3 : 0)); if (lean) g.rotate(lean); g.scale(1 + wind * 0.06, 1 - wind * 0.08);
-  D(c, cog(20, 9, C.deep), -34, 24, sad ? 0.2 : spin); D(c, cog(15, 8, '#c9622c'), 28, -34, sad ? 0.5 : -spin * 1.3);
+  D(c, cog(20, 9, C.deep), -34, 24, sad ? 0.2 : spin); D(c, cog(15, 8, '#b98f45'), 28, -34, sad ? 0.5 : -spin * 1.3);
   // the key: turning seen from the side, so its bow opens and closes
   const w = c.motion || wind ? Math.cos(keyA) : 0.9; D(c, key(), 38, 4, -Math.PI / 2, Math.abs(w) < 0.16 ? 0.16 * (w < 0 ? -1 : 1) : w, 1.06);
-  D(c, cog(11, 7, '#c9622c'), -18, 41, spin * 1.8); D(c, cog(11, 7, '#c9622c'), 19, 41, spin * 1.8);
+  D(c, cog(11, 7, '#b98f45'), -18, 41, spin * 1.8); D(c, cog(11, 7, '#b98f45'), 19, 41, spin * 1.8);
   const ring = sad ? 0.2 : c.motion && (go || wind > 0.7) ? Math.sin(t * 55) * 0.07 : 0; if (c.w) D(c, topOf(c.w), 0, 0, ring * 0.4); else D(c, bells(), -1, -39, ring); if (!c.w) D(c, hammer(), -1, -42, sad ? 0.8 : c.motion && (go || wind > 0.7) ? Math.sin(t * 55) * 0.6 : 0);
   D(c, casing(c.p));
   const step = c.motion && !sad ? (go ? t * 9 : Math.floor(t * 2) + ease(clamp01((t * 2 % 1) * 5))) * TAU / 12 : 0.7; eye(c, -1, 0, { col: C.cover, iris: '#ff6a2e', tone: C.dial, s: 0.98 }); D(c, tick(), -1, 0, wind ? -wind * 8 : step);
@@ -408,8 +408,8 @@ const sheets = (p, v) => part(`au|draft|sheets${p}${v}`, [-66, -56, 66, 54], (g)
   for (const [x, y, r] of [[27, -22, 2.2], [40, -12, 2.6], [34, -28, 1.7], [44, -24, 1.5], [25, -29, 1.3]]) fillEll(g, x, y, r, r * 0.7, F.rubber, x);
   // writing, crossed out
   for (const [x0, x1, y] of [[-41, -20, -26], [-41, -24, -18], [-41, -26, -2], [-41, -23, 6], [-41, -14, 22], [22, 41, 8], [21, 40, 16], [14, 38, 24]]) { g.strokeStyle = '#8d8390'; g.lineWidth = 1.9; g.beginPath(); for (let x = x0; x <= x1; x += 2.4) g.lineTo(x, y + Math.sin(x * 1.7 + v * 2 + y) * 1.5); g.stroke(); }
-  for (const [a, b] of [[[-43, -21], [-21, -25]], [[20, 17], [42, 14]], [[-42, 24], [-13, 20]]]) stroke(g, [a, b], F.red, 2.8);
-  if (p > 1) { g.strokeStyle = F.red; g.lineWidth = 2.6; g.beginPath(); g.ellipse(-32, 2, 14, 9, -0.1, 0.4, TAU + 0.9); g.stroke(); } if (p > 2) for (const q of [[[-46, 28], [-26, -34], [-18, 27], [-4, -28]], [[24, 30], [32, -10], [44, 28]]]) stroke(g, q, 'rgba(224,36,60,0.75)', 2.8);
+  for (const [a, b] of [[[-43, -21], [-21, -25]], [[20, 17], [42, 14]], [[-42, 24], [-13, 20]]]) stroke(g, [a, b], F.mark, 2.8);
+  if (p > 1) { g.strokeStyle = F.mark; g.lineWidth = 2.6; g.beginPath(); g.ellipse(-32, 2, 14, 9, -0.1, 0.4, TAU + 0.9); g.stroke(); } if (p > 2) for (const q of [[[-46, 28], [-26, -34], [-18, 27], [-4, -28]], [[24, 30], [32, -10], [44, 28]]]) stroke(g, q, 'rgba(70,66,80,0.75)', 2.8);
 });
 const scribble = (v) => part(`au|draft|ring${v}`, [-28, -28, 28, 28], (g) => { g.strokeStyle = P2; g.lineWidth = 2.2; g.beginPath(); for (let i = 0; i <= 90; i++) { const a = i / 90 * TAU * 3 + v * 2, r = 19.6 + Math.sin(a * 2.3 + v) * 1.8 + (i / 90) * 1.6; g.lineTo(Math.cos(a) * r, Math.sin(a) * r * 0.98); } g.stroke(); for (let i = 0; i < 6; i++) { const a = -2.6 + i * 0.42; stroke(g, [[Math.cos(a) * 20, Math.sin(a) * 20], [Math.cos(a) * 26, Math.sin(a) * 26]], P2, 2); } });
 const pencil = () => part('au|draft|pencil', [-14, -46, 14, 46], (g) => {   // rubber end down at +y, tip up

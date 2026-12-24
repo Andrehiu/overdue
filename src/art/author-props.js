@@ -70,7 +70,7 @@ export const PROPS = {
   }],
   // ---- The Western: on the hat (the body turns round, so nothing here reads left to right)
   24: ['a ten-gallon hat with a big star', (g) => {
-    shape(g, [[-28, -36], [-37, -84, -20, -91], [-8, -92, 0, -82], [8, -92, 20, -91], [37, -84, 28, -36], [0, -28, -28, -36]], '#e2894a', [0, -62, 31, 28]); stroke(g, [[-27, -42], [0, -36], [27, -42]], '#7a2f1e', 7);
+    shape(g, [[-28, -36], [-37, -84, -20, -91], [-8, -92, 0, -82], [8, -92, 20, -91], [37, -84, 28, -36], [0, -28, -28, -36]], '#d2ab72', [0, -62, 31, 28]); stroke(g, [[-27, -42], [0, -36], [27, -42]], '#543a26', 7);
     tPoly(g, Array.from({ length: 10 }, (_, i) => { const r = i % 2 ? 7.4 : 17, a = -Math.PI / 2 + i * TAU / 10; return [Math.cos(a) * r, -60 + Math.sin(a) * r]; }), GOLD, LV, 3.8); fillEll(g, 0, -60, 3.6, 3.6, '#b0641e');
   }],
   25: ['a hand of cards in the hat band', (g) => {
@@ -110,7 +110,7 @@ export const PROPS = {
   }],
   35: ['a drawer of index cards', (g) => {
     for (const [x, y, c] of [[-24, -84, '#ffd9a0'], [-6, -92, PAPER], [13, -87, '#ffb3a0'], [29, -80, PAPER]]) { tBox(g, x - 12, y, 25, 44, 2, c, LV); tBox(g, x - 11, y - 7, 15, 9, 1.5, c, LV); g.fillStyle = c; g.fillRect(x - 9.6, y - 1, 12, 5); stroke(g, [[x - 7, y + 9], [x + 8, y + 9]], '#c0453c', 3); }
-    tBox(g, -43, -66, 86, 32, 3, '#8f3f24', LV); tBox(g, -13, -60, 26, 12, 2, PAPER, LV); stroke(g, [[-6, -54], [6, -54]], '#8f3f24', 3); cord(g, [[-6, -44], [0, -38, 6, -44]], GOLD, 3);
+    tBox(g, -43, -66, 86, 32, 3, '#64452b', LV); tBox(g, -13, -60, 26, 12, 2, PAPER, LV); stroke(g, [[-6, -54], [6, -54]], '#64452b', 3); cord(g, [[-6, -44], [0, -38, 6, -44]], GOLD, 3);
   }],
   36: ['a typewriter carriage', (g) => {
     at(g, 4, -66, 0.05, (q) => { tBox(q, -25, -44, 50, 60, 2, PAPER, LV); for (let i = 0; i < 4; i++) stroke(q, [[-17, -34 + i * 9], [i === 3 ? 0 : 17, -34 + i * 9]], i === 1 ? RED : '#9a7f86', 3.4); });

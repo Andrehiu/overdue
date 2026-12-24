@@ -50,9 +50,9 @@ export const COL = {
   puff: { body: '#ffc777', fluffA: '#ff9a4a', fluffB: '#ffb45c', mouth: '#7a2a18' },
   hog: { leafA: '#d1572c', leafB: '#ee8236', body: '#b8432a', face: '#f0b98a', foot: '#8a4a2a', berry: '#ff5c6e' },
   mantis: { body: '#ef8f86', wing: '#f3c9b4', head: '#ffb09a', arm: '#d8505f', blade: '#ff6b6b', leg: '#c9536a' },
-  rose1: { out: '#a81f3c', mid: '#d42f50', in: '#f04e6d', face: '#ffb0a0' },
-  rose2: { out: '#c2451c', mid: '#f0702c', in: '#ffa04e', face: '#ffd3a6' },
-  rose3: { out: '#7c1456', mid: '#b8246e', in: '#f0489a', face: '#ffb4d2' },
+  rose1: { out: '#6d48b0', mid: '#9068d0', in: '#b592ec', face: '#f0dcff' },
+  rose2: { out: '#843f9e', mid: '#b060cc', in: '#d694ea', face: '#fbdcff' },
+  rose3: { out: '#472a80', mid: '#6c42b4', in: '#9c72e2', face: '#e4ccff' },
   root: { cane: '#c23a50', deep: '#7a1c34', raw: '#ff9aa6', thorn: '#ffe2d0', dry: '#a8654c', dryLt: '#cf8f6a' },
 };
 export const STEM = { stem: '#4c8a3f', leaf: '#5da04c', leafLt: '#7ab35a', deep: '#3f7a3a' };
@@ -426,7 +426,7 @@ function petal(g, life, l, w, col, L, dry) {
 const RINGS = [[9, 38, 19, 16, 0], [8, 26, 17, 15, 0.4], [6, 15, 13, 12, 0.1]];
 const ringSpr = (life, i, dry) => part(`cr|ring|${dry ? 'dry' : life}|${i}`, (([, r, l]) => { const h = r + l * 1.42 + 5; return [-h, -h, h, h]; })(RINGS[i]), (g) => {
   const [n, r, l, w, o] = RINGS[i], c = roseCol(life), col = dry ? [dark(RO.dry, 0.3), RO.dry, RO.dryLt][i] : [c.out, c.mid, c.in][i];
-  if (!i && life > 1 && !dry) for (let j = 0; j < 9; j++) { const a = (j + 0.5) / 9 * TAU; g.save(); g.rotate(a); tPoly(g, [[40, -5], [life === 3 ? 65 : 60, 0], [40, 5]], life === 3 ? '#ff7ac0' : RO.thorn, bucketVec(lightBucket(a)), 4); g.restore(); }   // from the second life on: thorns behind the petals
+  if (!i && life > 1 && !dry) for (let j = 0; j < 9; j++) { const a = (j + 0.5) / 9 * TAU; g.save(); g.rotate(a); tPoly(g, [[40, -5], [life === 3 ? 65 : 60, 0], [40, 5]], life === 3 ? '#d9b8ff' : RO.thorn, bucketVec(lightBucket(a)), 4); g.restore(); }   // from the second life on: thorns behind the petals
   for (let j = 0; j < n; j++) { const a = j / n * TAU + o; g.save(); g.translate(Math.cos(a) * r, Math.sin(a) * r * 0.92); g.rotate(a); petal(g, dry ? 3 : life, l, w, j % 2 ? col : light(col, 0.09), bucketVec(lightBucket(a)), dry); g.restore(); }
 });
 const R_EYES = [[-7.6, -3], [7.6, -3]];

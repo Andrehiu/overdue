@@ -37,7 +37,7 @@ function init(e) {
   e.rev = { t: 0, skip: false }; e.under = true; e.dmgMult = e.gw.dmgMult;
   listenForSkip(e);
   e.remains = remains;
-  e.bar = '#8a6fd0'; e.glow = 'hsla(262, 70%, 66%, 1)';
+  e.bar = '#a8a4b0'; e.glow = 'rgba(240,238,230,1)';
 }
 
 /** What happened in his step that only he has to deal with; the rest is the same as for any monster. */

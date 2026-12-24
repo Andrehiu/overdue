@@ -30,10 +30,10 @@ export const MAX_DRAWS = 18;
 
 /** Body colours. All enemy hues (palette.js isEnemyHue) except the gold trim, like the golem. */
 export const COL = {
-  feather: ['#d9506a', '#e2455a', '#f0402f'],   // body per phase: rose, crimson, hot red
-  wing: ['#a83a58', '#a82c44', '#a81f28'],
-  face: '#ffd2b8', belly: '#ffc09c', beak: '#ff9a3d', coat: '#7c2546', cap: '#ff8fb1', capBand: '#ffe3ee',
-  visor: '#ff6a3d', pen: '#ff3b4e', penTip: '#7a0f1c', stamp: '#c93a46', pad: '#ff4d5e', blush: '#ff8a7a',
+  feather: ['#a8713f', '#9a5a2e', '#8a4522'],   // body per phase: tawny, chestnut, burnt umber
+  wing: ['#6f4728', '#63381d', '#552814'],
+  face: '#ffe3bd', belly: '#f0cf9e', beak: '#f0a040', coat: '#41332c', cap: '#c9a06c', capBand: '#fff1dc',
+  visor: '#6f8a3e', pen: '#ff3b4e', penTip: '#7a0f1c', stamp: '#c93a46', pad: '#ff4d5e', blush: '#e0a070',
 };
 export const TRIM = { gold: '#ffd54a', iris: '#ffb52e', page: '#fff1e2' };
 export const EDITOR_BURST = [COL.feather[0], COL.wing[0], COL.face];

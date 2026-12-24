@@ -54,7 +54,7 @@ function init(e) {
   e.ink = newInkmaw(`${game.seed}:${game.wingN}`, { W, H });
   e.last = { x: player.x, y: player.y }; env.playerVel.x = env.playerVel.y = 0;
   e.fig = figure(); e.globs = [];
-  e.glow = 'rgba(80,200,190,1)'; e.bar = '#2f9db4';
+  e.glow = 'rgba(130,140,255,1)'; e.bar = '#7278e2';
   follow(e);
   if (!tipSeen('inkmaw-tip')) { markTip('inkmaw-tip'); setTimeout(() => { if (game.boss === e && game.state === 'playing') toast('Lower the water to strand him.', 3600, true); }, 2600); }
 }

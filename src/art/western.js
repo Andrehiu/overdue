@@ -72,7 +72,7 @@ export const DECALS = ['drift', 'ruts', 'hooves'];
 
 /** Body colours. All enemy hues (red / orange / pink) or paper-pale; asserted in the test, with the floor contrast. */
 export const COL = {
-  boss: { hat: '#e0435c', band: '#7a2038', coat: '#ea7440', coatDark: '#b04a2c', vest: '#8a2c44', skin: '#ffc4a8', glove: '#fff1e6', boot: '#a83a50', tache: '#ffece0', pen: '#ff4d5e' },
+  boss: { hat: '#c09a63', band: '#5c4028', coat: '#d9b680', coatDark: '#9c7646', vest: '#6f5033', skin: '#ffd0ae', glove: '#fff1e6', boot: '#7d5835', tache: '#ffece0', pen: '#ff4d5e' },
   slinger: { hat: '#f2936a', band: '#a83a50', coat: '#e2587a', coatDark: '#a83658', vest: '#8a2c44', skin: '#ffc4a8', glove: '#fff1e6', boot: '#b84e3c', scarf: '#ff7048', pen: '#ff4d5e' },
   tumble: { page: '#ffe9dc', back: '#ffc2b0', line: '#e0607a', core: '#ffa58e' },
   rattle: { a: '#ff7f50', b: '#ee4f68', page: '#ffeadd', tail: '#ffb090' },

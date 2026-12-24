@@ -51,7 +51,7 @@ import { TAU, INK, LIGHT, SS, spr, white, cacheGet, cacheSet, toon, tEll, tBox, 
 
 /** Body colours. Enemy hues (red / orange / pink) or pale. Asserted in the test, with the floor and gear contrast. */
 export const COL = {
-  clock: { hood: '#c2512f', case: '#a8452b', roof: '#b34e2c', dial: '#fff3d6', bob: '#f0a030', core: '#d8433c', nose: '#f0a030', weight: '#e2643c' },
+  clock: { hood: '#94693f', case: '#76512f', roof: '#64442a', dial: '#fff3d6', bob: '#b98f45', core: '#94693f', nose: '#c79c50', weight: '#8f7446' },
   tick: { body: '#d8433c', hot: '#ff8a6b', dial: '#fff3d6', leg: '#e8584a' },
   shark: { top: '#e2643c', belly: '#ffd9b8', mouth: '#6a1420', card: '#fff3d6', card2: '#f6dfb4', tab: '#e0483a' },
   crab: { body: '#d8433c', claw: '#ff6f4a', arm: '#e8553f', leg: '#e8584a', paper: '#fff3d6' },
@@ -417,7 +417,7 @@ export function drawCuckooTell(ctx, e, env) {
 // The Grandfather: a clock as tall as the room. The pendulum sweeps the floor, the moustache points to where
 // ======================================================================
 export const GRANDFATHER_STATES = ['idle', 'point', 'sweep', 'warnChime', 'chime', 'warnWeights', 'weights', 'windup', 'hit', 'stopped', 'defeated'];
-const G = COL.clock, PIVOT = 62, FOOT = 312, G_EYES = [[-20, -14], [20, -14]], MOU = '#7a4a26';
+const G = COL.clock, PIVOT = 62, FOOT = 312, G_EYES = [[-20, -14], [20, -14]], MOU = '#4a3220';
 const phaseOf = (e) => Math.max(1, Math.min(3, Math.round(e.phase || 1)));
 /** Where each aim swings: [from, to], radians from straight down, + = to the right. */
 export const SWEEPS = { left: [0.1, -1.2], mid: [-0.5, 0.5], right: [-0.1, 1.2] };
@@ -435,7 +435,7 @@ const waistSpr = (open) => part(`kwg|waist|${open}`, [-82, 60, 82, 274], (g) => 
   tBox(g, -74, 58, 148, 212, 6, G.case, L0); for (const s of [-1, 1]) tBox(g, s * 64 - 5, 78, 10, 180, 4, dark(G.case, 0.18), L0);
   g.fillStyle = INK; g.beginPath(); g.roundRect(-54, 78, 108, 182, [30, 30, 4, 4]); g.fill(); g.fillStyle = '#2a0f0c'; g.beginPath(); g.roundRect(-50, 82, 100, 174, [27, 27, 2, 2]); g.fill();
   g.save(); g.beginPath(); g.roundRect(-50, 82, 100, 174, [27, 27, 2, 2]); g.clip(); for (const [x, y, r, n] of [[-28, 118, 26, 11], [24, 142, 32, 13], [-22, 184, 30, 12], [28, 214, 24, 10], [-30, 244, 22, 10]]) { g.beginPath(); cog(g, n, r, r * 0.8, x, y); g.fillStyle = open ? '#b5622c' : '#4a2016'; g.fill(); if (open) { g.strokeStyle = INK; g.lineWidth = 3; g.stroke(); } fillEll(g, x, y, r * 0.3, r * 0.3, '#2a0f0c'); } g.restore();
-  if (open) tPoly(g, [[50, 82], [78, 92], [78, 268], [50, 256]], '#d9835a', L0, 4);   // the door hangs open
+  if (open) tPoly(g, [[50, 82], [78, 92], [78, 268], [50, 256]], '#a87c4c', L0, 4);   // the door hangs open
 });
 const baseSpr = () => part('kwg|base', [-106, 254, 106, 326], (g) => { tBox(g, -88, 262, 176, 34, 5, G.roof, L0); tBox(g, -70, 270, 140, 18, 4, dark(G.case, 0.12), L0); tBox(g, -98, 292, 196, 20, 6, G.hood, L0); for (const s of [-1, 1]) tEll(g, s * 78, 316, 14, 7, BRASS.trim, L0); });
 /** Eyes, brows, mouth and cracks: drawn again at full strength over the dark. */

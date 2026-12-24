@@ -36,7 +36,7 @@ function init(e) {
   e.m = newMort(e.x, e.y); e.fig = figure(5); e.rng = new Rng(hashString(`mort:${game.seed}:${game.wingN}`));
   e.ward = (src, book) => ward(e, src, book);
   e.remains = mortRemains;
-  e.bar = '#e0455c'; e.glow = 'hsla(350, 75%, 60%, 1)';
+  e.bar = '#9c66d4'; e.glow = 'rgba(200,140,255,1)';
 }
 
 /** Noise beside him is heard as his own: The Quiet One comes for him. */

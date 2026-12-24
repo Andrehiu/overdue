@@ -40,7 +40,7 @@ function init(e) {
     return last ? Math.max(0, (e.hp - 1) / mult) : dmg;   // it withers, it doesn't die: only its rules can finish it
   };
   e.remains = remains;
-  e.bar = '#e8577a'; e.glow = 'hsla(345, 80%, 65%, 1)';
+  e.bar = '#9068d0'; e.glow = 'rgba(200,150,255,1)';
 }
 
 function bareRoots(e) {

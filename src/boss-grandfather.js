@@ -28,7 +28,7 @@ function init(e) {
   e.clamp = (dmg) => dmg * e.gf.dmgMult;
   e.hits = (b) => hitsClock(e, b);
   e.remains = remains;
-  e.bar = '#e2643c'; e.glow = 'hsla(15, 80%, 62%, 1)';
+  e.bar = '#b98f45'; e.glow = 'rgba(255,205,120,1)';
 }
 
 function step(e, dt) {
