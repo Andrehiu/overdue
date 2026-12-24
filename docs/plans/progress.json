@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T06:08:48Z",
+ "updated": "2026-12-24T06:16:52Z",
  "headline": "2.1 is merged into 2.0 and in the preview, with every bug found so far fixed. Only the balance of the special rooms is still open. Nothing new is live.",
  "stages": [
   {
@@ -240,8 +240,8 @@
    "id": "w44",
    "order": 9,
    "task": "Clean-up of the new rooms, entrances and music",
-   "latest": "Done: 7 bugs fixed",
-   "note": "Merged"
+   "latest": "An arrow shows the next goal in every special room",
+   "note": "Running"
   },
   {
    "id": "w45",
@@ -275,7 +275,7 @@
    "id": "w49",
    "order": 14,
    "task": "Two outside critics play 2.0 with 2.1",
-   "latest": "Started",
+   "latest": "Design: 7.5 of 10, nothing stops the launch. The other one is still playing",
    "note": "Running"
   }
  ],
@@ -323,6 +323,11 @@
   }
  ],
  "log": [
+  {
+   "id": "l71",
+   "at": "2026-12-24T06:16:52Z",
+   "text": "Design critic: 7.5 of 10. Special rooms get an arrow to the next goal"
+  },
   {
    "id": "l70",
    "at": "2026-12-24T06:08:48Z",
