@@ -58,6 +58,7 @@ import { forceAuthor, fellAuthor, readyAuthor, leaveAuthor } from './boss-author
 import { CHAPTER_AUTHORS } from './boss-names.js';
 import { renderCodexBooks } from './codex-books.js';
 import { pageReset, pageRoom, pageStep, pageSpot } from './torn-pages-live.js';
+import { RESUME_SCALE, rampTime } from './resume.js';
 import { walkGrid, wallRects, collideWorld, updateFlow, resetFlow, dropFlow } from './nav.js';
 import { setHazPat, radial } from './hazards.js';
 import { shake, addLight, floatText, burst, hitFx, hideHitFx, updateHitFx, pages } from './effects.js';
@@ -429,7 +430,7 @@ function startWave(n) {
   if (isStory()) startNoiseRoom(n);
   pageRoom(n, { story: isStory(), boss: isStory() && game.diff.kind === 'boss' });
   if (goldTipDue(stats.maxHp, tipSeen('gold-heart'))) { markTip('gold-heart'); setTimeout(() => { if (game.state === 'playing') toast(TIPS['gold-heart'], 3600, true); }, 1800); }
-  if (isNoisy() && !tipSeen('noise-tip')) { markTip('noise-tip'); setTimeout(() => { if (game.state === 'playing') toast('Louder pays more. SHHH! to bank it.', 3600, true); }, 1800); }
+  if (isNoisy() && !tipSeen('noise-tip')) { markTip('noise-tip'); setTimeout(() => { if (game.state === 'playing') toast('Noise charges SHHH! It banks your fines.', 3600, true); }, 1800); }
   if (isStory()) {
     const kind = game.diff.kind;
     const door = doorText(DOORS[game.door])?.banner;
@@ -740,7 +741,7 @@ function enterDoor(id, auto) {
   }
 }
 
-const KIND_LABEL = { combo: 'Unlocked', cursed: 'Banned' };
+const KIND_LABEL = { combo: 'Unlocked' };
 
 const codexTip = () => { if (!tipSeen('codex')) setTimeout(() => { if (game.state === 'gameover' || tipSeen('codex')) return; markTip('codex'); toast(TIPS.codex); }, 1700); };
 
@@ -997,6 +998,7 @@ function pause() {
 function resume() {
   if (game.state !== 'paused') return;
   game.state = 'playing';
+  game.timeScale = Math.min(game.timeScale, RESUME_SCALE);
   sound.setMuffled(false);
   showScreen(null);
 }
@@ -1023,7 +1025,7 @@ function step(dt) {
   game.time += dt;
   if (game.freeze > 0) { game.freeze -= dt; return; }
   burstBudget.reset();
-  if (game.state !== 'dying') game.timeScale = Math.min(1, game.timeScale + dt * 2);
+  if (game.state !== 'dying') game.timeScale = rampTime(game.timeScale, dt);
   const sdt = dt * game.timeScale;
   if (game.state === 'playing' || game.state === 'waveclear') game.playTime += dt;
   game.trauma = Math.max(0, game.trauma - dt * 1.5);
@@ -1407,11 +1409,16 @@ function nextToShelf(p) {
   return false;
 }
 
+/** SHHH! tapped before it is ready: say why, cost nothing. */
+function shhhNope(noisy) {
+  floatText(player.x, player.y - 26, noisy ? 'Needs noise' : 'Not ready yet', '#d9c6ff', 14, 0.9);
+  btnShhh.classList.remove('nope'); void btnShhh.offsetWidth; btnShhh.classList.add('nope');
+}
 function doShhh() {
   // Endless and the guided room: a recharge timer. Story: no timer, it needs noise, grows with it, and banks the pot.
   const p = player, noisy = isNoisy();
   if (mech.shhh?.()) return;
-  if (!shhhReady()) return;
+  if (!shhhReady()) return shhhNope(noisy);
   if (!noisy) p.shhhT = stats.shhhCd;
   const pw = noisy ? shhhPower(game.noise.n, shhhNeed(stats.shhhCd)) : { reach: 1, stun: 1, dmg: 1, riot: false };
   const R = stats.shhhRadius * pw.reach;

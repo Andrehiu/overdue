@@ -1123,7 +1123,7 @@ async function gamepadFlow() {
       await page.evaluate(() => { __overdue.startRun('story', 1); __overdue.god(); }); await page.waitForFunction(() => __overdue.game.state === 'playing');
       await press(START); ok('pause: Start opens it', await at() === 'pause', await at());
       await press(B); ok('pause: B goes on playing', await page.evaluate(() => __overdue.game.state === 'playing'));
-      await press(START); ok('pause: the d-pad reaches Quit', await go('quit')); await press(A); ok('pause: Quit leads to the title', await at() === 'title', await at());
+      await press(START); ok('pause: the d-pad reaches Quit', await go('quit')); await press(A); ok('pause: one A on Quit only arms it', await at() === 'pause', await at()); await press(A); ok('pause: a second A leads to the title', await at() === 'title', await at());
       await page.evaluate(() => { localStorage.removeItem('overdue.halloffame.v1'); localStorage.setItem('overdue.name.v1', '{"name":"TESTER"}'); const O = __overdue; O.startRun('story', 1); O.stats.maxHp = 5; O.player.hp = 1; O.player.inv = 0; O.die(); });
       await page.waitForSelector('#gameover:not([hidden])', { timeout: 20000 });
       ok('end screen: the d-pad reaches Title over visible buttons only', await go('menu'));
@@ -1317,13 +1317,13 @@ async function finesFlow(name, opts) {
     await page.reload(); await ready(); await installTiming(page);
     const after = await saved();
     record('act2', 'fines: a reload at room 5 keeps all 75', after === 75, `saved ${after}`);
-    await page.evaluate(() => { document.querySelector('#pause [data-act=quit]').click(); });
+    await page.evaluate(() => { const q = document.querySelector('#pause [data-act=quit]'); q.click(); q.click(); });
     record('act2', 'fines: quitting after the reload pays nothing twice', await saved() === 75, `saved ${await saved()}`);
     const hide = (hidden) => page.evaluate((h) => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => h }); document.dispatchEvent(new Event('visibilitychange')); }, hidden);
     await page.evaluate(() => { const O = __overdue; O.startRun('story', 1); O.startWave(2); O.god(); O.game.fines = 20; });
     await hide(true); await hide(false); await hide(true); await hide(false);
     const hidden = await saved();
-    await page.evaluate(() => { __overdue.game.fines = 31; document.querySelector('#pause [data-act=quit]').click(); });
+    await page.evaluate(() => { __overdue.game.fines = 31; const q = document.querySelector('#pause [data-act=quit]'); q.click(); q.click(); });
     record('act2', 'fines: hide, come back and play on, then quit: paid once', hidden === 95 && await saved() === 106, `after hiding ${hidden}, after quitting ${await saved()}`);
     await page.evaluate(() => { const O = __overdue; O.startRun('story', 1); O.god(); O.drive(true); O.killAll(); window.__stepUntil((o) => o.game.state !== 'playing', 120 * 10); });
     const room = await page.evaluate(() => ({ run: __overdue.game.fines, state: __overdue.game.state }));
@@ -1967,6 +1967,71 @@ async function statusFlow() {
 }
 
 // ---------------------------------------------------------------- v1.15.1: look & feel (enemy size, orbit books, Margin angles, boss phase change)
+async function buttonsFlow() {   // 2.0.0: buttons and cards during a shift (pause tap area, two-tap quit, banish spacing, hearts on choice screens)
+  const record = recorder(), url = URL0.replace('?debug=1', '') + '?debug=1', dir = join(OUT, 'buttons');
+  await mkdir(dir, { recursive: true });
+  const base = devices['iPhone 13 landscape'];
+  for (const [name, viewport] of [['844x390', { width: 844, height: 390 }], ['667x331', { width: 667, height: 331 }], ['portrait', { width: 390, height: 750 }]]) {
+    const ctx = await browser.newContext({ ...base, viewport, screen: viewport }), page = await ctx.newPage(), errs = [];
+    page.on('pageerror', (e) => errs.push(e.message));
+    await page.goto(url); await page.waitForFunction(() => window.__overdue); await installTiming(page);
+    const shot = async (n) => { await page.waitForTimeout(700); await page.screenshot({ path: join(dir, `${name}-${n}.png`) }); };   // fixed-wait ok: CSS animation settle before a screenshot or a measure
+    await page.evaluate(() => { const O = __overdue; O.startRun('story', 1); O.god(); O.stepN(5); });
+    const pause = await page.evaluate(() => {
+      const b = document.querySelector('#btnPause'), r = b.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2;
+      const hit = [[0, 0], [-21.5, 0], [21.5, 0], [0, -21.5], [0, 21.5]].filter(([dx, dy]) => document.elementFromPoint(x + dx, y + dy)?.closest('#btnPause')).length;
+      const gap = Math.min(...['#btnDash', '#btnShhh'].map((s) => { const q = document.querySelector(s).getBoundingClientRect(); return Math.max(q.x - (x + 23), (x - 23) - q.right, q.y - (y + 23), (y - 23) - q.bottom); }));
+      return { hit, size: b.offsetWidth, gap: Math.round(gap) };
+    });
+    record('buttons', `${name}: Pause reacts over at least 44x44 and stays clear of DASH and SHHH!`, pause.hit === 5 && pause.gap > 0, JSON.stringify(pause));
+    const nope = await page.evaluate(() => { const O = __overdue, n = O.game.noise.n; O.doShhh(); return { shake: document.querySelector('#btnShhh').classList.contains('nope'), cost: n - O.game.noise.n }; });
+    record('buttons', `${name}: SHHH! before it is ready shakes and costs no noise`, nope.shake && nope.cost === 0, JSON.stringify(nope));
+    await page.evaluate(() => { __overdue.stats.maxHp = 7; __overdue.player.hp = 3; document.querySelector('#btnPause').click(); }); await shot('pause');
+    const quit = await page.evaluate(() => { const q = document.querySelector('#pause [data-act=quit]'); q.click(); return { state: __overdue.game.state, text: q.textContent }; });
+    await shot('pause-armed');
+    const hearts = (id) => page.evaluate((id) => {
+      const scr = document.getElementById(id), h = scr.querySelector('.scr-hearts'); if (!h) return { shown: false };
+      const a = h.getBoundingClientRect(), over = [...scr.querySelectorAll('h2, .card, .door, .perk-tip:not([hidden]), .menu button, #pauseWhere:not([hidden])')].filter((e) => { const b = e.getBoundingClientRect(); return b.width && a.x < b.right - 1 && b.x < a.right - 1 && a.y < b.bottom - 1 && b.y < a.bottom - 1; });
+      return { shown: a.width > 0, text: h.textContent, over: over.map((e) => e.id || e.className) };
+    }, id);
+    const hp = await hearts('pause');
+    record('buttons', `${name}: hearts on Pause, over nothing`, hp.shown && !hp.over.length, JSON.stringify(hp));
+    record('buttons', `${name}: one tap on Quit only asks again`, quit.state === 'paused' && quit.text === 'Tap again to quit', JSON.stringify(quit));
+    // (the screenshot may outlast the 3 s window on a busy machine: arm again if it lapsed)
+    await page.evaluate(() => { const q = document.querySelector('#pause [data-act=quit]'); if (q.textContent !== 'Tap again to quit') q.click(); q.click(); });
+    record('buttons', `${name}: a second tap quits`, await page.evaluate(() => __overdue.game.state === 'title'));
+    await page.evaluate(() => { const O = __overdue; O.startRun('endless'); O.god(); O.drive(true); O.game.banishes = 2; O.killAll(); window.__stepUntil((o) => o.game.state === 'upgrade', 120 * 20); O.drive(false); });
+    await page.evaluate(() => { __overdue.stats.maxHp = 5; __overdue.player.hp = 3; __overdue.game.state = 'upgrade'; });
+    await page.waitForSelector('#cards .banish'); await page.waitForTimeout(900);   // fixed-wait ok: CSS animation settle before a screenshot or a measure
+    const ban = await page.evaluate((landscape) => [...document.querySelectorAll('#cards .card-wrap')].filter((w) => w.querySelector('.banish')).map((w) => {
+      const c = w.querySelector('.card'), b = w.querySelector('.banish'), r = b.getBoundingClientRect(), out = { gap: b.offsetTop - (c.offsetTop + c.offsetHeight), h: b.offsetHeight + 10 };
+      if (landscape) out.stray = [[r.x - 3, r.y + r.height / 2], [r.right + 3, r.y + r.height / 2], [r.x + r.width / 2, r.y - 6]].filter(([x, y]) => document.elementFromPoint(x, y)?.closest('.banish, .card')).length;
+      return out;
+    }), name !== 'portrait');
+    record('buttons', `${name}: Banish sits 12 px or more under its card, nothing reacts between or beside`, ban.length > 0 && ban.every((x) => x.gap >= 12 && !x.stray && x.h >= 40), JSON.stringify(ban));
+    await page.evaluate(() => { const t = document.querySelector('#perkTip'); t.hidden = false; t.textContent = 'A yellow line means this card completes a combo.'; const c = document.querySelectorAll('#cards .card'); c[0].classList.add('new'); c[1].querySelector('.stamp').textContent = 'Unlocked'; __overdue.toast('🏆 Masterwork: Hardcover Edition', 8000); });
+    await shot('perks');
+    const perks = await page.evaluate(() => {
+      const tip = document.querySelector('#perkTip').getBoundingClientRect(), t = document.querySelector('#toast').getBoundingClientRect(), cards = [...document.querySelectorAll('#cards .card .pic')].map((e) => e.getBoundingClientRect());
+      const meets = (a, b) => a.x < b.right - 1 && b.x < a.right - 1 && a.y < b.bottom - 1 && b.y < a.bottom - 1;
+      const tags = [document.querySelector('#cards .card.new .stamp') || null, document.querySelectorAll('#cards .card .stamp')[1]].filter(Boolean).map((e) => e.getBoundingClientRect()).filter((b) => b.width);
+      const scr = document.querySelector('#upgrade');
+      return { toastOnPicture: cards.filter((c) => meets(t, c)).length, tagOnHint: tags.filter((b) => meets(tip, b)).length, scroll: scr.scrollHeight - scr.clientHeight };
+    });
+    if (name !== 'portrait') record('buttons', `${name}: the message is off the card pictures, the hint line clear of the tags, no scrolling`, !perks.toastOnPicture && !perks.tagOnHint && perks.scroll <= 1, JSON.stringify(perks));
+    const hu = await hearts('upgrade');
+    record('buttons', `${name}: hearts on the perk screen, over nothing`, hu.shown && !hu.over.length, JSON.stringify(hu));
+    await page.evaluate(() => { const O = __overdue; O.startRun('story', 1); O.god(); O.drive(true); O.killAll(); window.__stepUntil((o) => o.game.state === 'upgrade' || o.game.state === 'doors', 120 * 20); O.drive(false); O.stats.maxHp = 5; O.player.hp = 3; });
+    await page.waitForTimeout(800);   // fixed-wait ok: CSS animation settle before a screenshot or a measure
+    if (await page.evaluate(() => __overdue.game.state === 'upgrade')) { await page.evaluate(() => document.querySelector('#cards .card').click()); await page.waitForSelector('#doors:not([hidden])'); }
+    await shot('doors');
+    const hd = await hearts('doors');
+    record('buttons', `${name}: hearts on the door screen, over nothing`, hd.shown && !hd.over.length, JSON.stringify(hd));
+    record('buttons', `${name}: no page errors`, !errs.length, errs.slice(0, 2).join(' | '));
+    await ctx.close();
+  }
+  return record.list;
+}
 async function readabilityFlow() {   // v1.24.0: value hierarchy (enemies and the player read against the floor); crops + squint copies land in qa-report/readability/
   const record = recorder();
   const dev = devices['iPhone 13 landscape'], url = URL0.replace('?debug=1', '');
@@ -2952,6 +3017,7 @@ async function basicsFlow() {
   if (want('readability')) tasks.push(() => readabilityFlow());
   if (want('atmosphere')) tasks.push(() => atmosphereFlow());
   if (want('dressing')) tasks.push(() => dressingFlow());
+  if (want('buttons')) tasks.push(() => buttonsFlow());
   if (want('looks')) tasks.push(() => looksFlow());
   if (want('looks') || want('bossclear')) tasks.push(() => bossClearFlow());
   if (want('looks')) for (const [n, d] of [['phone-844x390', { ...devices['iPhone 13 landscape'], viewport: { width: 844, height: 390 }, screen: { width: 844, height: 390 } }], ['iphone-se', { ...devices['iPhone 13 landscape'], viewport: { width: 667, height: 331 }, screen: { width: 667, height: 375 } }]]) tasks.push(() => momentsFlow(n, d));

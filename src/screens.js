@@ -4,6 +4,8 @@
 import { forfeit } from './noise.js';
 import { $, contentRect, vh, tips, markTip, game, sound, progress, saveProgress, tipSeen, tester, stats, rl, saveTips, keys, DEBUG, settings, saveJSON, SETTINGS_KEY, freeQueue, makePlayer, backend, isStory, loadJSON, wingDef, touch, hooks, setProgress, setTips, setPlayer } from './state.js';
 import { player, viewScale, uiK } from './state.js';
+import { drawHeart } from './heart-art.js';
+import { heartsView } from './courier.js';
 import { H } from './arena.js';
 import { isBossWave } from './waves.js';
 import { BOOKS } from './books.js';
@@ -37,9 +39,39 @@ export function showScreen(id) {
   document.body.classList.toggle('in-game', id === null);
   if (id === 'title') { renderFineBadges(); renderMenus(); }
   if (id === 'pause') renderPauseWhere();
+  disarmQuit();
+  if (HEART_SCREENS.includes(id)) renderScreenHearts(id);
   syncShelf(id);
   if (id && id !== 'story') fitPinnedRow(document.getElementById(id));
 }
+/** Hearts now and at most, top left of the screens where you choose: the HUD's own hearts, with the numbers. */
+const HEART_SCREENS = ['upgrade', 'doors', 'pause'];
+function renderScreenHearts(id) {
+  const scr = document.getElementById(id);
+  let el = scr.querySelector(':scope > .scr-hearts');
+  if (!el) { el = document.createElement('div'); el.className = 'scr-hearts'; el.setAttribute('role', 'img'); el.append(document.createElement('canvas'), document.createElement('b')); scr.prepend(el); }
+  const hp = Math.max(0, player.hp), max = stats.maxHp, hv = heartsView(max, hp), c = el.firstChild, w = hv.hearts.length * 28, k = (window.devicePixelRatio || 1) * 0.6;
+  c.width = Math.ceil(w * k); c.height = Math.ceil(26 * k); c.style.width = `${w * 0.6}px`; c.style.height = `${26 * 0.6}px`;
+  const g = c.getContext('2d'); g.scale(k, k);
+  hv.hearts.forEach((h, i) => drawHeart(g, 14 + i * 28, 2, 22, h));
+  el.lastChild.textContent = `${hp}/${max}`;
+  el.setAttribute('aria-label', `Hearts ${hp} of ${max}`);
+}
+/** Quit ends the shift, so it takes two taps within 3 s, like Reset progress. */
+let quitArmedUntil = 0, quitTimer = 0;
+function disarmQuit() {
+  quitArmedUntil = 0; clearTimeout(quitTimer);
+  const b = document.querySelector('#pause [data-act=quit]');
+  if (b) { b.textContent = 'Quit to title'; b.classList.remove('armed', 'danger'); }
+}
+function armQuit(b) {
+  if (performance.now() < quitArmedUntil) return false;
+  quitArmedUntil = performance.now() + 3000;
+  b.textContent = 'Tap again to quit'; b.classList.add('armed', 'danger');
+  clearTimeout(quitTimer); quitTimer = setTimeout(disarmQuit, 3000);
+  return true;
+}
+
 /** Pause: which book, chapter and room this is (story only). */
 function renderPauseWhere() {
   const el = $('#pauseWhere');
@@ -543,6 +575,7 @@ export function initScreens() {
     else if (act === 'back') showScreen(game.state === 'paused' ? settingsReturn : 'title');
     else if (act === 'resume') hooks.resume();
     else if (act === 'quit' || act === 'menu') {
+      if (act === 'quit' && armQuit(b)) return;
       // Quitting mid-run still banks what you earned: every run counts.
       if (act === 'quit' && inRun()) { const res = bankRun('q'); if (res.banked) setTimeout(() => toast(`🪙 +${res.banked} fines banked`), 50); }
       game.state = 'title'; sound.setIntensity(0); sound.setMuffled(false); hooks.clearWorld(); freeQueue.length = 0; hooks.hideFreePerk(); setPlayer(makePlayer()); showScreen('title');

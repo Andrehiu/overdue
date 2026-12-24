@@ -34,6 +34,12 @@ body.touch.in-game #touchUI { display: block; }
 #btnShhh { right: 6.4em; bottom: 1.2em; }
 #btnPause { right: calc(1em + var(--sa-r)); top: calc(max(4.6em, 3.2em) + var(--sa-t)); width: 3em !important; height: 3em !important; }
 
+/* Pause is small on screen; its tap area is at least 44 px. */
+#touchUI #btnPause::after { content: ""; position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; transform: translate(-50%, -50%); }
+#touchUI button.nope { animation: nope .35s linear; }
+@keyframes nope { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
+@media (prefers-reduced-motion: reduce) { #touchUI button.nope { animation: none; } }
+
 #touchUI button { width: 5.9em; height: 5.9em; font-size: .85em; font-weight: bold; }
 #btnDash { right: calc(1.35em + var(--sa-r)); bottom: calc(6.7em + var(--sa-b)); background: rgba(155,231,220,.12); border-color: var(--teal); }
 #btnShhh { right: calc(7em + var(--sa-r)); bottom: calc(1.6em + var(--sa-b)); background: rgba(180,140,255,.12); border-color: var(--violet); }
