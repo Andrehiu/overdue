@@ -70,7 +70,7 @@ function draw() {
     // Renovations and the Book Bag sit in the book's header row, left of the fines.
     const extra = $('#shelfExtra');
     extra.querySelector('.bag-btn').hidden = !bagUnlocked(progress);
-    extra.style.top = `${L.back.y}px`; extra.style.right = `${W - L.fines.x + 90}px`; extra.style.height = `${L.back.h}px`;
+    extra.style.top = `${L.back.y}px`; extra.style.right = `${W - L.fines.x + 46 + 13 * String(model.fines ?? 0).length}px`; extra.style.height = `${L.back.h}px`;
   }
   // The hit boxes only move when the screen or what it shows changes.
   const key = `${view.name}|${W}|${H}|${Object.values(env.safe)}|${JSON.stringify(model)}`;

@@ -432,7 +432,7 @@ function overDark(ctx, e, env, s, d, P) {
 const drop = () => spr('im|drop', 17, (g) => toon(g, (q) => { q.moveTo(0, -13); q.bezierCurveTo(5, -4, 9, 0, 9, 5); q.arc(0, 5, 9, 0, Math.PI); q.bezierCurveTo(-9, 0, -5, -4, 0, -13); q.closePath(); }, SIGN.ink, { cx: 0, cy: 2, rx: 9, ry: 12 }, LV[1]));
 export function drawInkPool(ctx, p, env) {
   const k = clamp01(p.k || 0), r = (p.r || 34) / 40, t = p.t ?? 9, s = r * (env.motion ? 1 + 0.35 * Math.exp(-t * 8) * Math.sin(t * 24) : 1);
-  if (k >= 1) return; ctx.globalAlpha = k > 0.8 ? (1 - k) * 5 : 1; at(ctx, blot(M.ink, SIGN.ink), p.x, p.y, s * 0.92, s * 1.14);   // round, like the floor it slows
+  if (k >= 1) return; ctx.globalAlpha = k > 0.8 ? 0.5 + (1 - k) * 2.5 : 1; at(ctx, blot(M.ink, SIGN.ink), p.x, p.y, s * 0.92, s * 1.14);   // round, like the floor it slows
   if (env.motion) { const b = (env.time * 0.8 + p.x * 0.13) % 1; ctx.strokeStyle = SIGN.ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p.x + Math.sin(p.x) * 14 * r, p.y + 8 * r, 1 + b * 6 * r, 0, TAU); ctx.stroke(); }
   ctx.globalAlpha = 1;
 }
@@ -446,6 +446,7 @@ export function drawInkGlob(ctx, g, env) {
 // ======================================================================
 // The tide: three depths of water with a clear edge, foam at the shelves, rising and falling signs, and a gauge
 // ======================================================================
+const NEAR = 4, AROUND = Array.from({ length: 8 }, (_, i) => [Math.cos(i * TAU / 8) * NEAR, Math.sin(i * TAU / 8) * NEAR]);
 const STEP = 6, PAD = 18;   // the edge is traced on a 6 px grid that reaches 18 px outside the room
 /** Closed outlines of the area under water at `level`, rounded so the 30 px cells don't show. Shelves count as wet when a neighbour is, so the edge runs under them. */
 function outlines(o, level) {
@@ -458,10 +459,11 @@ function outlines(o, level) {
   for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) { const cx = Math.max(0, Math.min(cols - 1, Math.floor((x * STEP - PAD) / cell))), cy = Math.max(0, Math.min(rows - 1, Math.floor((y * STEP - PAD) / cell))); f[y * gw + x] = wet[cy * cols + cx]; }
   for (let n = 0; n < 7; n++) { const q = new Float32Array(f.length); for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) { let s = 0, c = 0; for (let v = -1; v <= 1; v++) for (let u = -1; u <= 1; u++) { const a = x + u, b = y + v; if (a >= 0 && b >= 0 && a < gw && b < gh) { s += f[b * gw + a]; c++; } } q[y * gw + x] = s / c; } f = q; }
   for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) { const i = y * gw + x; f[i] = !x || !y || x === gw - 1 || y === gh - 1 ? 0 : f[i] + 0.1 * Math.sin(x * 0.55) * Math.sin(y * 0.5 + x * 0.2); }
-  // the rounding may move the line, but never swallow a wet cell or flood a dry one: the middle of each floor cell tells the truth
-  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
-    if (solid[y * cols + x]) continue; const on = wet[y * cols + x], a = Math.round(((x + 0.5) * cell + PAD) / STEP), b = Math.round(((y + 0.5) * cell + PAD) / STEP); if (f[b * gw + a] > 0.5 === !!on) continue;
-    for (let v = -2; v <= 2; v++) for (let u = -2; u <= 2; u++) { const i = (b + v) * gw + a + u, q = 0.72 - Math.hypot(u, v) * 0.09; f[i] = on ? Math.max(f[i], q) : Math.min(f[i], 1 - q); }
+  // the rounding may move the line, but never far: a point whose surroundings (NEAR px all round) are all wet or all dry floor stays so
+  const floorAt = (x, y) => { const a = Math.floor(x / cell), b = Math.floor(y / cell), i = b * cols + a; return a < 0 || b < 0 || a >= cols || b >= rows || solid[i] ? -1 : wet[i]; };
+  for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) {
+    const X = x * STEP - PAD, Y = y * STEP - PAD, on = floorAt(X, Y), i = y * gw + x; if (on < 0 || f[i] > 0.5 === !!on) continue;
+    if (AROUND.every(([a, b]) => { const v = floorAt(X + a, Y + b); return v < 0 || v === on; })) f[i] = on ? 0.56 : 0.44;
   }
   // marching squares: one or two directed segments per square, water always on the left, then joined end to start
   const next = new Map(), key = (x, y) => Math.round(x * 64) * 131071 + Math.round(y * 64), H = 0.5;
@@ -586,6 +588,8 @@ function copy(ctx, at, q, alpha) {
 export function freeBaked(tide, keep = []) {
   for (const [key, q] of Object.entries(tide.baked || {})) if (!keep.includes(q.l)) { q.canvas.width = q.canvas.height = 0; delete tide.baked[key]; }
 }
+/** Falling water still slows until it has gone, so it stays at least this visible until then. */
+export const FALL_SHOWS = 0.75;
 export function drawTide(ctx, tide, s, env) {
   const l = levelOf(s), to = nextLevel(s), k = to === l ? 0 : clamp01(s.k || 0), t = env.motion ? env.time : 0, at = plain(ctx), may = { left: env.motion ? 1 : Infinity };   // motion off: every sheet at once, or a later frame would differ from the first
   if (at) freeBaked(tide, [l, to]);
@@ -605,7 +609,7 @@ export function drawTide(ctx, tide, s, env) {
     ctx.globalAlpha = al * (env.motion ? 0.3 + 0.55 * Math.max(0, w) : 0.7); ctx.drawImage(L.a, 0, 0, tide.w, tide.h);
     if (env.motion) { ctx.globalAlpha = al * (0.3 + 0.55 * Math.max(0, -w)); ctx.drawImage(L.b, 0, 0, tide.w, tide.h); }
   };
-  one(l, 1 - ease(k)); one(to === l ? 0 : to, ease(k)); ctx.globalAlpha = 1;
+  one(l, to < l ? 1 - (1 - FALL_SHOWS) * ease(k) : 1 - ease(k)); one(to === l ? 0 : to, ease(k)); ctx.globalAlpha = 1;
 }
 const arrow = (up) => spr(`td|arrow|${up}`, 19, (g) => {   // rising: a double arrow outward. Falling: one arrow back in, with a drop left behind
   const c = up ? WATER.rise : WATER.fall, sh = up ? [[[-8, -10], [1, 0], [-8, 10]], [[2, -10], [11, 0], [2, 10]]] : [[[4, -10], [-6, 0], [4, 10]]];
@@ -626,7 +630,7 @@ export function drawTideTell(ctx, tide, s, env) {
     const dark = to === l && at && baked(tide, l, 'dark', at.s, may);
     if (dark) copy(ctx, at, dark, 1);
     else {
-      sheetAt(l, 'edge', 'edge', EDGE_LIFT * (1 - k * 0.8));
+      sheetAt(l, 'edge', 'edge', EDGE_LIFT * (1 - k * (dir < 0 ? 1 - FALL_SHOWS : 0.8)));
       sheetAt(l, 'a', 'a', GLINT * (1 - (dir < 0 ? k : 0)));   // a faint glint: wet floor differs from dry floor away from the lamps
     }
   }
@@ -637,7 +641,7 @@ export function drawTideTell(ctx, tide, s, env) {
   }
   ctx.globalAlpha = 1;
 }
-const wade = (l) => part(`td|wade|${l}`, [-32, -14, 32, 22], (g) => {   // r = 16: the water line round the feet, higher on the body as it gets deeper
+const wade = (l) => part(`td|wade|${l}`, [-32, -14, 32, 26], (g) => {   // r = 16: the water line round the feet, higher on the body as it gets deeper
   const rx = [0, 17, 20, 23][l], y = [0, 14, 11, 7][l], ry = rx * 0.32;
   if (l > 1) { g.beginPath(); g.ellipse(0, y, rx, ry, 0, 0, Math.PI); g.lineTo(-rx, y); g.fillStyle = l === 2 ? 'rgba(31,134,163,0.72)' : 'rgba(24,104,142,0.82)'; g.fill(); }
   for (const [c, w, k] of [[WATER.under, 4.6, 1], [WATER.line, 2.2, 1]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.ellipse(0, y, rx * k, ry * k, 0, l === 1 ? 0 : -0.25, l === 1 ? TAU : Math.PI + 0.25); g.stroke(); }

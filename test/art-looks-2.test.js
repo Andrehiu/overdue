@@ -20,11 +20,10 @@ const poses = () => {
   return out;
 };
 const STATES = [undefined, {}, { crowd: 1, seed: 2, age: 0.1, all: false, side: 3, who: 'cat', streak: 1, lost: 9, heartsK: 1, beat: 0.5 }, { crowd: 0.4, seed: -5, age: 0, all: true, side: 0, who: 'janitor', streak: 0.5, lost: 1, heartsK: 0.3 }];
-const PTS = [0, 0, 80, 40, 80, 40, 10, 90, 200, 100, 40, 30, 60, 70, 90, 10];
 function all(g, b, l, who) {
   for (const s of STATES) for (const motion of [true, false]) {
     for (const a of [0, -2.5]) L.drawLookBook(g, b, l, 10, 20, a, 1.3, motion, 1, s);
-    for (const k of [0, 0.1, 0.3, 0.6, 0.9, 0.999, 1]) { L.drawLookHit(g, b, l, 1, 2, 1, k, 24, motion, s); L.drawLookHitTop(g, b, l, 1, 2, 1, k, 24, motion, s); L.drawLookMark(g, b, l, 1, 2, k, 3, s); L.drawLookPath(g, b, l, PTS, k, motion, s); L.drawLookPathTop(g, b, l, PTS, k, motion, s); if (l === 3) L.drawLookUnlock(g, b, 1, 2, k, motion); }
+    for (const k of [0, 0.1, 0.3, 0.6, 0.9, 0.999, 1]) { L.drawLookHit(g, b, l, 1, 2, 1, k, 24, motion, s); L.drawLookHitTop(g, b, l, 1, 2, 1, k, 24, motion, s); L.drawLookMark(g, b, l, 1, 2, k, 3, s); if (l === 3) L.drawLookUnlock(g, b, 1, 2, k, motion); }
   }
   for (const [pose, motion] of poses()) for (const s of STATES) {
     const c = costumeFit(who, b, { x: 5, y: 5 }, pose, 1.3), v = s && { ...s, who };
@@ -36,7 +35,7 @@ test('warmLooks builds exactly SPRITES sprites per look, and drawing builds none
   for (const b of BUILDS_2) {
     const from = calls.canvases; L.warmLooks(b, 3); assert.equal(calls.canvases - from, SPRITES_2[b], b); assert.equal(L.SPRITES[b], SPRITES_2[b]);
     const g = ctx(), was = calls.canvases;
-    for (let a = 0; a < 6.3; a += 0.3) for (const s of [{ lost: a / 2, streak: a / 6, seed: Math.round(a * 3), age: a / 20, all: a > 3 }]) { const p = poseOf(makeCourier(), a, true); p.flash = false; L.drawLookBook(g, b, 3, a, a, a, a, true, 1, s); L.drawLookHit(g, b, 3, 0, 0, a, 0.3, 14, true, s); L.drawLookHitTop(g, b, 3, 0, 0, a, 0.7, 14, true, s); L.drawLookMark(g, b, 3, 0, 0, 0, Math.round(a * 3), s); L.drawLookPath(g, b, 3, PTS, 0.1); L.drawLookPathTop(g, b, 3, PTS, 0.1); L.drawLookFloor(g, b, 3, { x: 0, y: 0 }, p, 1, a, true, s); L.drawLookCourierUnder(g, b, 3, { x: 0, y: 0 }, p, 1, a, true, s); L.drawLookCourierOver(g, b, 3, { x: 0, y: 0 }, p, 1, a, true, s); L.drawLookUnlock(g, b, 0, 0, 0.3); }
+    for (let a = 0; a < 6.3; a += 0.3) for (const s of [{ lost: a / 2, streak: a / 6, seed: Math.round(a * 3), age: a / 20, all: a > 3 }]) { const p = poseOf(makeCourier(), a, true); p.flash = false; L.drawLookBook(g, b, 3, a, a, a, a, true, 1, s); L.drawLookHit(g, b, 3, 0, 0, a, 0.3, 14, true, s); L.drawLookHitTop(g, b, 3, 0, 0, a, 0.7, 14, true, s); L.drawLookMark(g, b, 3, 0, 0, 0, Math.round(a * 3), s); L.drawLookFloor(g, b, 3, { x: 0, y: 0 }, p, 1, a, true, s); L.drawLookCourierUnder(g, b, 3, { x: 0, y: 0 }, p, 1, a, true, s); L.drawLookCourierOver(g, b, 3, { x: 0, y: 0 }, p, 1, a, true, s); L.drawLookUnlock(g, b, 0, 0, 0.3); }
     assert.equal(calls.canvases, was, `${b}: a sprite was built mid-frame`);
   }
   console.log('sprites per look', JSON.stringify(SPRITES_2));
@@ -55,7 +54,7 @@ test('levels: 1 is the book, 2 adds the hit, 3 adds the librarian; a book is one
   const [pose] = poses()[0], P = { x: 0, y: 0 }; let worst = 0;
   for (const b of BUILDS_2) {
     assert.equal(count((g) => L.drawLookBook(g, b, 1, 0, 0, 0)), 1); assert.equal(count((g) => L.drawLookBook(g, b, 0, 0, 0, 0)), 0);
-    assert.equal(count((g) => { L.drawLookHit(g, b, 1, 0, 0, 0, 0.2); L.drawLookHitTop(g, b, 1, 0, 0, 0, 0.2); L.drawLookMark(g, b, 1, 0, 0, 0.2); L.drawLookPath(g, b, 1, PTS, 0.2); }), 0, b);
+    assert.equal(count((g) => { L.drawLookHit(g, b, 1, 0, 0, 0, 0.2); L.drawLookHitTop(g, b, 1, 0, 0, 0, 0.2); L.drawLookMark(g, b, 1, 0, 0, 0.2); }), 0, b);
     assert.ok(count((g) => L.drawLookHit(g, b, 2, 0, 0, 0, 0.2)) > 0 && count((g) => L.drawLookHitTop(g, b, 2, 0, 0, 0, 0.2)) > 0, b);
     const wear = (l) => count((g) => { for (const f of [L.drawLookFloor, L.drawLookCourierUnder, L.drawLookCourierOver]) f(g, b, l, P, pose, 1, 1, true, { lost: 3, streak: 1 }); });
     assert.equal(wear(2), 0, b); assert.ok(wear(3) > 0, b); worst = Math.max(worst, wear(3));
@@ -96,9 +95,13 @@ test('a torn enemy is always drawn: twice while split, once otherwise, and the h
   for (let k = 0; k < 1; k += 0.05) { const g = ctx(); let far = 0; g.translate = (x, y) => { far = Math.max(far, Math.hypot(x, y)); }; L.drawLookSplit(g, 'plottwist', 3, 5, 5, 14, 1, k, true, () => {}); assert.ok(far <= 4.001); }
 });
 
-test('hits stay short, paths stay small, costumes fit all three librarians', () => {
+test('hits stay short, costumes fit all three librarians', () => {
   for (const b of L.BUILDS) assert.ok(L.lookLife(b) >= 0.2 && L.lookLife(b) <= 0.7, b);
-  const long = Array.from({ length: 80 }, (_, i) => (i * 37) % 300); assert.ok(count((g) => L.drawLookPath(g, 'bookmark', 3, long, 0.1)) <= 11); assert.equal(count((g) => { L.drawLookPath(g, 'bookmark', 3, [], 0.1); L.drawLookPath(g, 'bookmark', 3, [1, 2], 0.1); L.drawLookPath(g, 'bookmark', 3, null, 0.1); }), 0);
   const pose = poseOf(makeCourier(), 0, true);
   for (const b of BUILDS_2) for (const who of ['cat', 'janitor']) { const f = costumeFit(who, b, { x: 10, y: 20 }, pose, 1); assert.ok(f.gs >= 0.8 && f.gs <= 1.1 && Math.abs(f.p.x - 10) <= 5 && (f.gs !== 1 || f.p.x !== 10 || b === 'trilogy'), `${who} ${b}`); }
+});
+
+test('no look draws the way a book has flown: a line across the room reads as a fault', async () => {
+  const { readFileSync } = await import('node:fs');
+  assert.ok(!Object.keys(L).some((k) => /path/i.test(k)), 'looks.js draws no paths'); assert.ok(!/f\.pts|LookPath/.test(readFileSync(new URL('../src/looks-live.js', import.meta.url), 'utf8')), 'looks-live.js keeps no flight points');
 });
