@@ -12,8 +12,8 @@
 | Session | Task | Branch |
 |---|---|---|
 | session_014kswNmpM8geuTrHGCjumMD (authors artist, Opus) | Done and merged (acacf62). Free | `claude/authors-art` |
-| session_014kswNjiphHxtZ9fyaDQNBg (artist, Opus) | Clean-up merged (b51ae23); now a line about special rooms in the "Overdue 2.0" notice (words shown to the owner 13:15) | `claude/water-clear` |
-| session_014kswNhRFxQrG6ihHX6wfz6 (code review of the 2.1 parts, Opus) | Reads 4721066..8bdee3e for bugs, report about 14:15 | none |
+| session_014kswNjiphHxtZ9fyaDQNBg (artist, Opus) | Notice line about special rooms, and the 3 review bugs: title music stays muffled after a run; companions wake everything in "Don't wake it"; the Sunken "wash" sound stops early | `claude/water-clear` |
+| session_014kswNhRFxQrG6ihHX6wfz6 (code review, Opus) | Done 13:24 on 8bdee3e: 3 bugs, no crash, stuck room or lost save. Not checked: real Safari, Brace and Tote kits in special rooms, gamepad, backup codes, single file. Free | none |
 | session_014kswNizWV8a4sJ4TXn1geR (Sonnet) | Balance A: wings 2, 7, 13, 17, 20, 22, 25, 27 | `claude/special-balance-a` |
 | session_014kswNmNSQ6BSYPucAzjHhA (Sonnet) | Balance B: wings 30, 32, 35, 37, 40, 42 | `claude/special-balance-b` |
 

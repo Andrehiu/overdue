@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T05:13:32Z",
+ "updated": "2026-12-24T05:24:46Z",
  "headline": "2.1 is merged into 2.0 and in the preview; the first full check passed. Balance and clean-up of the special rooms are still running. Nothing new is live.",
  "stages": [
   {
@@ -240,15 +240,15 @@
    "id": "w44",
    "order": 9,
    "task": "Clean-up of the new rooms, entrances and music",
-   "latest": "Done: 4 bugs fixed",
-   "note": "Merged"
+   "latest": "Fixing the 3 bugs from the review",
+   "note": "Running"
   },
   {
    "id": "w45",
    "order": 10,
    "task": "Bosses in their book's colour (2.1)",
-   "latest": "All 15 bosses have their final colours",
-   "note": "Last checks"
+   "latest": "Done and merged",
+   "note": "Merged"
   },
   {
    "id": "w46",
@@ -268,8 +268,8 @@
    "id": "w48",
    "order": 13,
    "task": "Independent bug hunt in the 2.1 parts",
-   "latest": "Started",
-   "note": "Running"
+   "latest": "Done: 3 bugs found, no crash or lost save",
+   "note": "Done"
   }
  ],
  "next": [
@@ -316,6 +316,11 @@
   }
  ],
  "log": [
+  {
+   "id": "l68",
+   "at": "2026-12-24T05:24:46Z",
+   "text": "Independent review: 3 bugs found, being fixed; no crash, stuck room or lost save"
+  },
   {
    "id": "l67",
    "at": "2026-12-24T05:13:32Z",
