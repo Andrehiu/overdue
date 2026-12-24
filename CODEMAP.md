@@ -83,7 +83,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/end-screen.js` | 77 | Lays out the end of a shift: the portrait, the fines, three numbers and the rewards. screens.js decides what to say (the rows); this only places it. |
 | `src/enemies.js` | 341 | Enemies: creation, spawning and how each one behaves every step. Moved out of main.js unchanged. |
 | `src/enemy-art.js` | 641 | Enemy art: every enemy except the boss is drawn here. Look "Blend" (v1.12.0): library characters (own face per type) on their own |
-| `src/entrance-live.js` | 61 | A story boss's entrance in play: rules in src/entrance.js, pictures in src/art/entrances.js (rogue authors) and entrances-books.js (book bosses). |
+| `src/entrance-live.js` | 62 | A story boss's entrance in play: rules in src/entrance.js, pictures in src/art/entrances.js (rogue authors) and entrances-books.js (book bosses). |
 | `src/entrance.js` | 45 | How a rogue author arrives in a story room: the lamps dim, the closed book lands, opens, and its name is stamped on the floor. |
 | `src/events.js` | 68 | Room events (v1.29.0): some story rooms get a twist. Pure module (no DOM), unit-tested in test/events.test.js. |
 | `src/falloff.js` | 15 | v1.19.0 hit falloff: every bounce and every pierce makes that book hit softer, so |
@@ -167,7 +167,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/art/conservatory.js` | 845 | The Overgrown Conservatory (book 5) art: The Perennial, Snapdragon, Pollen Puff, Hedge Hog, Mantiscript, the vines, theme, cover, spine, chapters. |
 | `src/art/dark-monsters.js` | 163 | Monsters in the dark: a thin moonlit edge outside the light. Drawing only: the lights themselves, hitboxes and game state are not touched. |
 | `src/art/entrances-books.js` | 96 | How the book bosses arrive (story only), each in his own way. Drawing only: when and how long is src/entrance.js, the same as the rogue authors. |
-| `src/art/entrances.js` | 111 | The rogue authors' entrances and the last hit of a story room. Drawing only: when and how long is src/entrance.js and src/look-moments.js. |
+| `src/art/entrances.js` | 123 | The rogue authors' entrances and the last hit of a story room. Drawing only: when and how long is src/entrance.js and src/look-moments.js. |
 | `src/art/finale.js` | 91 | The end of the whole game: one full-screen picture after The Ghostwriter falls, before the stats (not wired in yet). Drawing and layout only. |
 | `src/art/harbourmaster.js` | 68 | The Harbourmaster (wing 15's boss) in the toon style: the folded-paper flagship in the colours of his own harbour, with a peaked cap. Drawing only: |
 | `src/art/horror.js` | 735 | The Horror (book 3) art: The Quiet One, Squeaker, Long Arm, Whisperer, Mort Script, footprints, lamp flicker, theme, cover, spine, chapters. |
@@ -273,7 +273,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/duel.test.js` | 424 | ---- Simulated players. A player is what they do with each duel: the time they tap (or null). ---- |
 | `test/editions.test.js` | 245 | Editions (v1.21.0): pure rules, no DOM. Story only; endless must compose exactly as before. |
 | `test/enemy-art.test.js` | 36 | Enemy art colours and the patron ripple (pure data from src/enemy-art.js; no canvas needed). |
-| `test/entrance.test.js` | 62 | The rogue authors' entrance (src/entrance.js) and its picture (src/art/entrances.js); the warm last hit is in look-moments.test.js. |
+| `test/entrance.test.js` | 70 | The rogue authors' entrance (src/entrance.js) and its picture (src/art/entrances.js); the warm last hit is in look-moments.test.js. |
 | `test/events.test.js` | 141 | Room events (v1.29.0): picker rules, thief flee, book drop. Pure rules, no DOM. |
 | `test/falloff.test.js` | 31 |  |
 | `test/fame.test.js` | 32 | v2.0.1: an endless score files itself on this device; submitting renames that row, never adds one. |
@@ -351,7 +351,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/water-spawn.test.js` | 1 |  |
 | `test/western-enemies.test.js` | 106 |  |
 | `test/words.test.js` | 64 | One word per thing in every text a player can read (2.0.0). Book, chapter, room, shift; wave is endless only; enemies, fines, |
-| `scripts/qa/run.mjs` | 3601 | OVERDUE! QA suite: `npm run qa` (full) or `npm run qa -- --ci` (relaxed perf thresholds for slow CI runners). |
+| `scripts/qa/run.mjs` | 3624 | OVERDUE! QA suite: `npm run qa` (full) or `npm run qa -- --ci` (relaxed perf thresholds for slow CI runners). |
 | `scripts/build.mjs` | 51 | Bundles the game into ONE self-contained HTML file (dist/overdue.html) plus dist/version.json. |
 | `scripts/serve.mjs` | 20 | Zero-dependency static server for local play: `npm run dev` then open http://localhost:5173 |
 | `scripts/codemap.mjs` | 119 | Generates CODEMAP.md: a token-cheap index of the code, so a session (person or AI) can jump straight |
@@ -562,7 +562,7 @@ lift:21 · COL:30 · GOLEM_TRIM:42 · GOLD_TYPES:43 · BURST:46 · shape:54 · c
 
 ## src/entrance-live.js
 
-bossArrives:15 · entranceRate:23 · entranceOn:31 · entranceStop:33 · clearEntrance:34 · arrives:36 · cardOf:38 · entranceHides:40 · entranceNamed:42 · nameCard:44 · entranceShake:46 · drawEntranceFloor:47 · drawEntranceTop:52 · titled:56 · readyEntrance:57 · poseEntrance:60
+bossArrives:15 · entranceRate:23 · entranceOn:31 · entranceStop:33 · clearEntrance:34 · arrives:36 · spotFor:38 · cardOf:39 · entranceHides:41 · entranceNamed:43 · nameCard:45 · entranceShake:47 · drawEntranceFloor:48 · drawEntranceTop:53 · titled:57 · readyEntrance:58 · poseEntrance:61
 
 ## src/entrance.js
 
@@ -932,7 +932,7 @@ clamp01:10 · back:11 · span:12 · BODY:14 · soft:19 · puff:20 · sheet:21 ·
 
 ## src/art/entrances.js
 
-clamp01:12 · back:13 · closed:16 · corners:21 · box:22 · COVER:23 · cover:32 · CARD:35 · wobble:36 · stock:39 · frame:43 · PAPER:45 · fitText:54 · card:55 · BOOK_PAPER:61 · known:63 · cardFor:65 · cardBox:68 · drawNameCard:70 · glow:76 · mote:77 · actor:78 · drawEntrance:79 · warm:98 · leaf:99 · drawLastHit:101 · warmEntrance:110
+clamp01:12 · back:13 · closed:16 · corners:21 · box:22 · COVER:23 · cover:32 · CARD:35 · wobble:36 · stock:39 · frame:43 · PAPER:45 · fitText:54 · card:55 · BOOK_PAPER:61 · known:63 · cardBox:66 · heroBox:68 · bodyBox:69 · shared:70 · cardSpot:72 · drawNameCard:82 · glow:88 · mote:89 · actor:90 · drawEntrance:91 · warm:110 · leaf:111 · drawLastHit:113 · warmEntrance:122
 
 ## src/art/finale.js
 
@@ -1725,6 +1725,7 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 - 37: a boss who lands on you does nothing until you have stood clear of him once
 - 45: the book bosses: every moment draws on sprites built at the door, and leaves the canvas as it was
 - 57: the Grandfather points out his first swing only once his opening line is gone
+- 62: the name card keeps clear of the player and of the boss, inside the room, wherever the player stands
 
 ## test/events.test.js
 
@@ -2412,7 +2413,7 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 
 ## scripts/qa/run.mjs
 
-results:45 · record:46 · want:50 · recorder:52 · pool:54 · sh:57 · TYPES:73 · TARGETS:83 · FULL_TARGETS:96 · FILL_JS:99 · TITLE_FIT_JS:100 · HIT:120 · HITS:121 · shot:122 · PINNED_CHECK:130 · FIT_CHECK:165 · RETURNING_SAVE:191 · TITLE_MENUS_JS:197 · screensFlow:201 · menusFlow:781 · noticeFlow:1000 · V131_SAVES:1052 · releaseSaveFlow:1053 · gamepadFlow:1104 · PORTRAIT_DEVICES:1176 · pauseAfterDrag:1181 · tapsAfterDrag:1200 · portraitRotatedFlow:1222 · ROTATIONS:1323 · rotationFlow:1328 · shapesFlow:1358 · finesFlow:1388 · whoFlow:1440 · act2Flow:1492 · harbourFlow:1704 · hooksFlow:1742 · eventsFlow:1778 · editionsFlow:1862 · statusFlow:2073 · specialsFlow:2107 · roomTextFlow:2178 · shopWidthFlow:2232 · buttonsFlow:2250 · arrivalsFlow:2318 · readabilityFlow:2362 · castFlow:2374 · atmosphereFlow:2403 · wingsFlow:2415 · dressingFlow:2512 · looksFlow:2526 · bossClearFlow:2535 · menuStyleFlow:2617 · momentsFlow:2645 · noiseFlow:2661 · perfMeterFlow:2721 · endScreenEdgeFlow:2763 · deeperPerksFlow:2800 · lookFeelFlow:2903 · newPlayerFlow:2980 · newPerksFlow:3097 · steadyContext:3154 · basicsFlow:3172 · perfSample:3433 · perfDetail:3441 · perfChecks:3447 · md:3588
+results:45 · record:46 · want:50 · recorder:52 · pool:54 · sh:57 · TYPES:73 · TARGETS:83 · FULL_TARGETS:96 · FILL_JS:99 · TITLE_FIT_JS:100 · HIT:120 · HITS:121 · shot:122 · PINNED_CHECK:130 · FIT_CHECK:165 · RETURNING_SAVE:191 · TITLE_MENUS_JS:197 · screensFlow:201 · menusFlow:781 · noticeFlow:1000 · V131_SAVES:1052 · releaseSaveFlow:1053 · gamepadFlow:1104 · PORTRAIT_DEVICES:1176 · pauseAfterDrag:1181 · tapsAfterDrag:1200 · portraitRotatedFlow:1222 · ROTATIONS:1323 · rotationFlow:1328 · shapesFlow:1358 · finesFlow:1388 · whoFlow:1440 · act2Flow:1492 · harbourFlow:1704 · hooksFlow:1742 · eventsFlow:1778 · editionsFlow:1862 · statusFlow:2073 · specialsFlow:2107 · roomTextFlow:2178 · shopWidthFlow:2232 · buttonsFlow:2250 · arrivalsFlow:2318 · readabilityFlow:2385 · castFlow:2397 · atmosphereFlow:2426 · wingsFlow:2438 · dressingFlow:2535 · looksFlow:2549 · bossClearFlow:2558 · menuStyleFlow:2640 · momentsFlow:2668 · noiseFlow:2684 · perfMeterFlow:2744 · endScreenEdgeFlow:2786 · deeperPerksFlow:2823 · lookFeelFlow:2926 · newPlayerFlow:3003 · newPerksFlow:3120 · steadyContext:3177 · basicsFlow:3195 · perfSample:3456 · perfDetail:3464 · perfChecks:3470 · md:3611
 
 ## scripts/build.mjs
 

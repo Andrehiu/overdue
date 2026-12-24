@@ -59,3 +59,11 @@ test('the Grandfather points out his first swing only once his opening line is g
   const secs = +/LINE_SECS = ([\d.]+)/.exec(readFileSync(new URL('../src/screens.js', import.meta.url), 'utf8'))[1];
   assert.ok(CLOCK.grandfather.wake >= secs, `${CLOCK.grandfather.wake} s against ${secs} s`);
 });
+test('the name card keeps clear of the player and of the boss, inside the room, wherever the player stands', () => {
+  const cut = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h, W = 1260, H = 582;
+  for (const [kind, x, y] of [['mort', 630, 170], ['author-green', 630, 170], ['grandfather', 630, 175]]) for (let hx = 40; hx < W; hx += 30) for (let hy = 40; hy < H; hy += 30) {
+    const b = A.cardBox(A.cardSpot(kind, x, y, { x: hx, y: hy }, W, H));
+    assert.ok(!cut(b, A.heroBox({ x: hx, y: hy })), `${kind} player ${hx},${hy}`); assert.ok(!cut(b, A.bodyBox(kind, x, y)), `${kind} body ${hx},${hy}`);
+    assert.ok(b.x >= 0 && b.y >= 0 && b.x + b.w <= W && b.y + b.h <= H, `${kind} edge ${hx},${hy}`);
+  }
+});
