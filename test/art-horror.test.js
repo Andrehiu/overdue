@@ -18,7 +18,7 @@ globalThis.document = { createElement: () => { made++; const x = stubCtx(); retu
 
 const H = await import('../src/art/horror.js');
 const { isEnemyHue } = await import('../src/palette.js');
-const { THEMES, plankL } = await import('../src/themes.js');
+const { THEMES, plankL, roomDark } = await import('../src/themes.js');
 
 const CAST = [
   ['The Quiet One', H.drawQuietOne, H.drawQuietTell, H.QUIET_STATES, 16], ['Squeaker', H.drawSqueaker, H.drawSqueakerTell, H.SQUEAKER_STATES, 10], ['Long Arm', H.drawLongArm, H.drawArmTell, H.ARM_STATES, 11],
@@ -78,7 +78,7 @@ test('monster colours are enemy hues, brighter than the floor by the game\'s mar
 
 test('The Quiet One still stands out far from any light: eyes, face and rim keep the margin', () => {
   const px = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), L = (c) => 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]);
-  const dim = (c) => mix(c, [6, 4, 18], 0.8), floor = L(dim(px(hsl(H.HORROR_WING.floorHue, 18, plankL(23))))), face = dim(px(H.COL.quiet.skin)), cap = dim(px(H.COL.quiet.cap));   // 0.8 dark = renderLights()
+  const dim = (c) => mix(c, [6, 4, 18], roomDark('horror')), floor = L(dim(px(hsl(H.HORROR_WING.floorHue, 18, plankL(23))))), face = dim(px(H.COL.quiet.skin)), cap = dim(px(H.COL.quiet.cap));   // as dark as renderLights() makes it
   for (const [n, c] of [['face and hands', mix(face, px(H.COL.quiet.skin), H.DIM_LIFT)], ['rim', mix(cap, px(H.SIGN.rim), 0.7)], ['eyes', px('#ffffff')], ['footprints', mix(dim(px('#1d1830')), px(H.SIGN.ink), 0.85)]]) { const d = L(c) - floor; console.log(`dim ${n}: +${d.toFixed(3)}`); assert.ok(d >= 0.1, `${n}: ${d.toFixed(3)}`); }
 });
 

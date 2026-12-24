@@ -16,7 +16,7 @@ globalThis.document = { createElement: () => { made++; const x = stubCtx(), c = 
 
 const S = await import('../src/art/sunken.js');
 const { isEnemyHue } = await import('../src/palette.js');
-const { plankL } = await import('../src/themes.js');
+const { plankL, roomDark } = await import('../src/themes.js');
 
 const ENVS = [{ time: 3.7, motion: true, look: { x: 50, y: 80 }, playing: true }, { time: 0, motion: false }];
 const clean = (c, what) => { assert.equal(c.depth, 0, `${what}: save and restore match`); assert.equal(c.globalAlpha, 1, `${what}: alpha is put back`); };
@@ -110,6 +110,6 @@ test('bodies, pages and coins stand out from the dry floor by the game\'s margin
 });
 
 test('far from any light the eyes, his head, the warnings and the water edge still read', () => {
-  const dim = (c) => mix(c, [6, 4, 18], 0.8), floor = L(dim(under[3]));   // 0.8 dark = renderLights()
+  const dim = (c) => mix(c, [6, 4, 18], roomDark('sunken')), floor = L(dim(under[3]));   // as dark as renderLights() makes it
   for (const [n, c, min] of [['eyes', px(S.SIGN.eye), 0.1], ['head', mix(dim(px(S.COL.inkmaw.body)), px(S.COL.inkmaw.body), S.DIM_LIFT), 0.02], ['danger', px(S.SIGN.danger), 0.1], ['shape under water', mix(dim(px('#a63a64')), px('#c9527a'), S.UNDER_LIFT), 0.02], ['edge', mix(dim(px(S.WATER.line)), px(S.WATER.line), S.EDGE_LIFT), 0.1]]) { const d = L(c) - floor; console.log(`dim ${n}: +${d.toFixed(3)}`); assert.ok(d >= min, `${n}: ${d.toFixed(3)}`); }
 });

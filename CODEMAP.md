@@ -126,7 +126,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/pool-rim.js` | 43 | The stone rim round the deep pools: which strips of a pool's own cells are stone and which are open water. Pure (no DOM); drawn by src/render.js. |
 | `src/props.js` | 61 | Floor props (v1.26.0): a few dark, desaturated book piles, carts and chairs baked into the cached background. |
 | `src/quiet-one.js` | 342 | The Quiet One (book 3, The Horror): a former librarian with no mouth who hunts by sound and can't be killed. |
-| `src/render.js` | 1192 | Rendering: the background, lighting, every draw* function, the HUD and touch controls. Reads state.js; changes nothing in the game. |
+| `src/render.js` | 1194 | Rendering: the background, lighting, every draw* function, the HUD and touch controls. Reads state.js; changes nothing in the game. |
 | `src/resume.js` | 5 | Time scale after Pause: the fight comes back slowly, so a tap on Resume isn't a hit. main.js ramps game.timeScale at 2 per second. |
 | `src/room-events.js` | 106 | Room events (v1.29.0): Late return (a thief runs off with a book) and Book drop (grab golden books). Rules in src/events.js. |
 | `src/runlog.js` | 108 | Run log (v1.14.0): one compact record per finished run, kept on this phone, plus the "Share stats" code. |
@@ -138,7 +138,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/stopped.js` | 15 | What stopped you, by its shown name, for the end screen. `src` is the id of the last heart's source (game.lastHit). Pure; nothing is saved. |
 | `src/story-end.js` | 12 | The last scene of the story, one step at a time (pure, test/story-end.test.js). The room behind it is over: whatever arrives late (a blot |
 | `src/story.js` | 284 | Story mode: handmade library wings (7 rooms each in Act I, 9 in Act II), unlocked in order. Pure module (no DOM) so it is unit-tested. |
-| `src/themes.js` | 67 | Act themes (v1.16.0): one object per act, read by buildBackground() and the lamp glow in main.js. |
+| `src/themes.js` | 71 | Act themes (v1.16.0): one object per act, read by buildBackground() and the lamp glow in main.js. |
 | `src/tide.js` | 55 | Rising tide (v1.30.0, wing 17 "The Floodgates"): every TIDE.period seconds the water creeps over the stone next to it. |
 | `src/title-flicker.js` | 16 | The title's lamp: every 20 to 30 s the top right wall lamp dims and comes back, twice, softly (pure, test/title-flicker.test.js). |
 | `src/title-layer.js` | 23 | Puts the title's quiet touches (src/title-touches.js) on the screen: a small canvas between the dark veil and the text, half size, so it is as soft as the room behind it. |
@@ -287,6 +287,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/readability.test.js` | 43 | v1.24.0 readability: enemies must be brighter than the floor they stand on (value hierarchy), every wing floor stays distinct, planks are flatter. |
 | `test/record-fixed.test.js` | 28 | The story refactor must change nothing: recompute every recorded number and compare with test/fixtures/fixed.json. |
 | `test/resume.test.js` | 12 |  |
+| `test/room-dark.test.js` | 16 | How dark each book's rooms are (DARK in src/themes.js, drawn by renderLights()). The owner chose brighter rooms for 2.0.0. |
 | `test/rooms.test.js` | 69 | Rooms +20% (v1.14.0): story grids are bigger, endless keeps the legacy grid, every shape stays valid at the new sizes. |
 | `test/runlog.test.js` | 70 | Run log (v1.14.0): record build, ring buffer, Share stats code. Pure rules, no DOM. |
 | `test/shelf.test.js` | 111 | The bookshelf art (src/art/shelf.js): every draw function runs for every state on a stub canvas; layouts fit and tap targets are big enough. |
@@ -709,11 +710,11 @@ QUIET:15 · SOUND:47 · QUIET_STATES:50 · MOVING:51 · noiseTier:53 · BODY:56 
 
 ## src/render.js
 
-- **Background and lighting** (46–403): buildBackground:51 · drawRug:154 · drawSconce:165 · drawBracket:184 · drawFlagstones:200 · drawMast:218 · drawDeck:230 · drawHullRail:247 · drawWater:262 · waterTile:279 · drawWaterLive:280 · lampPositions:315 · lampList:322 · resetLights:324 · lightSprite:335 · glowCache:341 · glowSprite:342 · renderLights:353
-- **The frame: render() draws one frame, then the things it draws** (404–405): 
-- **The floor is baked at 2x (bg). Rescaling it to the screen every frame costs more than copying it, so a copy at the canvas's own** (406–862): fittedBg:411 · render:422 · drawThrownBook:511 · drawCat:541 · drawBook:556 · drawDashTrail:565 · drawMotes:578 · drawPlayer:593 · drawPlayerRim:617 · rim:623 · artEnv:629 · drawEnemy:630 · drawBossFrame:638 · flicker:656 · titleLamp:657 · darkLight:665 · drawOnto:667 · darkEdges:668 · drawTells:675 · drawBoss:684 · TETHER_DASH:718 · drawTether:720 · drawPuddle:732 · drawStamp:739 · drawTelegraph:748 · drawEvent:757 · drawPickup:791 · hazardSprite:805 · drawHazards:813 · drawRing:831 · drawParticles:838 · drawParticleList:842 · drawCoin:856
-- **HUD, touch controls and text** (863–1119): FONT:866 · txt:867 · safeLeftHud:876 · heartScale:887 · bossStripX0:890 · drawHUD:892 · TITLE_BOX:982 · titleCovers:983 · noiseMeterShown:990 · drawNoise:993 · drawSurviveTimer:1006 · drawGuidePrompt:1023 · cooldown:1036 · btnCache:1052 · setTouchButton:1053 · buttonSpots:1067 · fadeButtons:1075 · drawCrosshair:1085 · drawStick:1094 · aimStickShown:1102 · drawAimStick:1107
-- **Status marks and hit feedback (their state lives in state.js; main.js updates it)** (1120–1192): statusSprites:1123 · statusSprite:1125 · drawStatus:1144 · drawZaps:1165 · drawHitFx:1177
+- **Background and lighting** (47–405): buildBackground:52 · drawRug:155 · drawSconce:166 · drawBracket:185 · drawFlagstones:201 · drawMast:219 · drawDeck:231 · drawHullRail:248 · drawWater:263 · waterTile:280 · drawWaterLive:281 · lampPositions:316 · lampList:323 · resetLights:325 · lightSprite:336 · glowCache:342 · glowSprite:343 · renderLights:354
+- **The frame: render() draws one frame, then the things it draws** (406–407): 
+- **The floor is baked at 2x (bg). Rescaling it to the screen every frame costs more than copying it, so a copy at the canvas's own** (408–864): fittedBg:413 · render:424 · drawThrownBook:513 · drawCat:543 · drawBook:558 · drawDashTrail:567 · drawMotes:580 · drawPlayer:595 · drawPlayerRim:619 · rim:625 · artEnv:631 · drawEnemy:632 · drawBossFrame:640 · flicker:658 · titleLamp:659 · darkLight:667 · drawOnto:669 · darkEdges:670 · drawTells:677 · drawBoss:686 · TETHER_DASH:720 · drawTether:722 · drawPuddle:734 · drawStamp:741 · drawTelegraph:750 · drawEvent:759 · drawPickup:793 · hazardSprite:807 · drawHazards:815 · drawRing:833 · drawParticles:840 · drawParticleList:844 · drawCoin:858
+- **HUD, touch controls and text** (865–1121): FONT:868 · txt:869 · safeLeftHud:878 · heartScale:889 · bossStripX0:892 · drawHUD:894 · TITLE_BOX:984 · titleCovers:985 · noiseMeterShown:992 · drawNoise:995 · drawSurviveTimer:1008 · drawGuidePrompt:1025 · cooldown:1038 · btnCache:1054 · setTouchButton:1055 · buttonSpots:1069 · fadeButtons:1077 · drawCrosshair:1087 · drawStick:1096 · aimStickShown:1104 · drawAimStick:1109
+- **Status marks and hit feedback (their state lives in state.js; main.js updates it)** (1122–1194): statusSprites:1125 · statusSprite:1127 · drawStatus:1146 · drawZaps:1167 · drawHitFx:1179
 
 ## src/resume.js
 
@@ -761,7 +762,7 @@ chapterCache:29 · chapterFor:31 · roomsIn:41 · eliteRoom:42 · bossRoom:43 ·
 
 ## src/themes.js
 
-ACTS:5 · BOOKS_WARM:10 · BOOKS_COOL:12 · THEMES:14 · WING_TINTS:37 · themeCache:47 · registerTheme:49 · themeFor:54 · themeOf:62 · plankL:66
+ACTS:5 · BOOKS_WARM:10 · BOOKS_COOL:12 · THEMES:14 · WING_TINTS:37 · DARK:48 · roomDark:49 · themeCache:51 · registerTheme:53 · themeFor:58 · themeOf:66 · plankL:70
 
 ## src/tide.js
 
@@ -1956,6 +1957,10 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 ## test/resume.test.js
 
 - 5: after Pause the fight ramps from a fifth of full speed to full speed within half a second
+
+## test/room-dark.test.js
+
+- 7: every book, and endless, is 0.5 dark; The Horror is darker than the rest; The Unwritten is as it was; Lights Out keeps the old dark
 
 ## test/rooms.test.js
 

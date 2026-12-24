@@ -44,6 +44,10 @@ export const WING_TINTS = {
   floodgates: { hue: 172, sat: 10, lamp: { bulb: '#d8fff0', glow: 'rgba(110,235,190,0.55)', halo: 'rgba(160,240,205,0.3)' } },   // verdigris gates, sea-green
   wreck:     { hue: 340, sat: 8,  deck: { hue: 24, sat: 26 }, lamp: { bulb: '#fff0dc', glow: 'rgba(255,215,170,0.5)', halo: 'rgba(255,225,190,0.3)' } },   // wine-dark stone, wet timber deck
 };
+/** How dark a room is far from any light, 0..1 (renderLights() in render.js), by book id. Brighter since 2.0.0: pools, tide, gears and vines have to read on a phone. */
+export const DARK = { room: 0.5, horror: 0.66, unwritten: 0.8, title: 0.55, lightsOut: 0.8, lastPhase: 0.06 };   // room = every book not named, lost chapters and endless · lightsOut = at least this while you own the cursed perk · lastPhase is added in a boss's last phase
+export const roomDark = (book, lightsOut = false) => Math.max(DARK[book] ?? DARK.room, lightsOut ? DARK.lightsOut : 0);
+
 const themeCache = new Map();
 /** A book file's theme (and, with `page` = {act, name, short, blurb}, its story-map page). `key` is what the book's chapter.theme names. */
 export function registerTheme(key, theme, page) {

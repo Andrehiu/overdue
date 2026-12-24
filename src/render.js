@@ -20,7 +20,8 @@ import { studCount, heartsView, HEART_ROW, HEART_TIERS } from './courier.js';
 import { drawHeart, heartPath } from './heart-art.js';
 import { Rng, hashString, TAU, clamp } from './util.js';
 import { WINGS, roomsIn, SURVIVE_SECONDS, chapterFor } from './story.js';
-import { themeFor, plankL } from './themes.js';
+import { themeFor, plankL, DARK, roomDark } from './themes.js';
+import { bookOf } from './books.js';
 import { pieceFor } from './centrepiece.js';
 import { drawCentrepiece } from './art/centrepieces.js';
 import { isWaterType } from './water-enemies.js';
@@ -351,7 +352,8 @@ function glowSprite(color) {
 const RIM_LIFT = 0.5;
 let poolBase = null, poolCtx = null, poolAt = -1;
 function renderLights() {
-  const darkness = game.state === 'title' ? 0.55 : game.boss && game.boss.phase === 3 ? 0.86 + Math.sin(game.time * 23) * 0.04 : 0.8;
+  const room = roomDark(game.mode === 'story' ? bookOf(game.wingN)?.id : null, !!game.owned.lightsout);
+  const darkness = game.state === 'title' ? DARK.title : game.boss && game.boss.phase === 3 ? room + DARK.lastPhase + Math.sin(game.time * 23) * 0.04 : room;
   // The lamp pools and the room-centre glow barely move (a ±4 px shimmer), so they are punched into a cached full-darkness layer that is rebuilt
   // at ~15 Hz and blitted once at the frame's darkness (same result as punching them every frame: darkness × Π(1 − alpha × sprite)).
   const L = (c, x, y, r, a = 1) => { c.globalAlpha = clamp(a, 0, 1); c.drawImage(lightSprite, (x - r) * LS, (y - r) * LS, r * 2 * LS, r * 2 * LS); };
