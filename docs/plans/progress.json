@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T14:51:28Z",
+ "updated": "2026-12-24T15:04:26Z",
  "headline": "Overdue 2.0 is live. Five helpers are now fixing everything on the 2.0.1 list.",
  "stages": [
   {
@@ -289,7 +289,7 @@
    "id": "r2",
    "order": 21,
    "task": "2.0.1: grand entrances for the book bosses, less red",
-   "latest": "Done: entrances, colours, speed check",
+   "latest": "Checking name cards at your screen size",
    "note": "Running"
   },
   {
@@ -310,7 +310,7 @@
    "id": "r5",
    "order": 24,
    "task": "2.0.1: the grey British Shorthair in every place",
-   "latest": "Drawing 3 ways to explain each book",
+   "latest": "Building the pages that explain each book",
    "note": "Working"
   },
   {
@@ -324,7 +324,7 @@
    "id": "r7",
    "order": 26,
    "task": "2.2: outfits and book covers",
-   "latest": "Done: the looks are in 2.2",
+   "latest": "Calmer fights: no damage numbers, bigger hearts",
    "note": "Working"
   }
  ],
@@ -372,6 +372,11 @@
   }
  ],
  "log": [
+  {
+   "id": "l90",
+   "at": "2026-12-24T15:04:26Z",
+   "text": "You chose A with the bar of B. New: calmer fights, bigger hearts, no damage numbers"
+  },
   {
    "id": "l89",
    "at": "2026-12-24T14:51:28Z",
