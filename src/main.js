@@ -313,7 +313,7 @@ function pollGamepad() {
     pad.prev[i] = b(i);
   }
 }
-const PAD_BACK = '[data-act=back], [data-act=shopback], [data-act=bagback], [data-act=backupback], [data-act=resume], .art-hit[data-id=back], #btnPageGo';
+const PAD_BACK = '.nl-later, [data-act=back], [data-act=shopback], [data-act=bagback], [data-act=backupback], [data-act=resume], .art-hit[data-id=back], #btnPageGo';
 const PAD_MAIN = '.menu .primary, .art-hit[data-id=start]';
 function onPadPress(i) {
   sound.init();
@@ -327,7 +327,7 @@ function onPadPress(i) {
   if (game.state === 'paused' && i === 9) return resume();
   // Menus: the d-pad moves between the buttons you can see, A presses, B goes back.
   // The librarian choice, the ending, the 2.0 notice and the small cards lie over the screens, so they come first.
-  const host = document.getElementById('whoScreen') || document.getElementById('ending') || document.querySelector('#notice2:not([hidden]), .nudge:not([hidden])') || document.querySelector('.screen:not([hidden])');
+  const host = document.getElementById('newLib') || document.getElementById('whoScreen') || document.getElementById('ending') || document.querySelector('#notice2:not([hidden]), .nudge:not([hidden])') || document.querySelector('.screen:not([hidden])');
   if (!host) return;
   // offsetWidth is 0 for anything hidden, itself or by its parent; it also holds for position: fixed and on the turned page.
   const usable = () => [...host.querySelectorAll('button')].filter((b) => b.offsetWidth && !b.disabled).sort((a, b) => a.matches('.back-tl') - b.matches('.back-tl'));   // Back stands first on the screen but is never the first stop
@@ -1082,7 +1082,7 @@ function step(dt) {
   burstBudget.reset();
   if (game.state !== 'dying') game.timeScale = rampTime(game.timeScale, dt);
   const sdt = dt * game.timeScale;
-  if (game.state === 'playing' || game.state === 'waveclear') game.playTime += dt;
+  if (game.state === 'playing' || (game.state === 'waveclear' && !lib.newsUp())) game.playTime += dt;
   game.trauma = Math.max(0, game.trauma - dt * 1.5);
   game.flash = Math.max(0, game.flash - dt * 2.5);
   stepBossLine(dt);
@@ -1114,10 +1114,14 @@ function step(dt) {
   if (game.state === 'playing' && mech.specialDone?.()) endSurvive();
   else if (game.state === 'playing' && isSurvive()) { game.surviveT -= sdt; if (game.surviveT <= 0 && mech.canFinish?.() !== false) endSurvive(); }
   else if (game.state === 'playing' && !game.guide && !spawnQueue.length && !telegraphs.length && !enemies.length && !thiefOpen(game.event) && !dropOpen(game.event) && mech.canFinish?.() !== false) waveCleared();
-  if (game.state === 'waveclear') { game.clearT -= dt; if (game.clearT <= 0) (game.wingCleared ? (botDrive || !endsStory(wingDef()) ? showGameOver() : showEnding(showGameOver)) : showUpgrades()); }
-  if (game.state === 'dying') { game.deathT -= dt; if (game.deathT <= 0) showGameOver(); }
+  if (game.state === 'waveclear') { game.clearT -= dt; if (game.clearT <= 0) (game.wingCleared ? endShift(() => (botDrive || !endsStory(wingDef()) ? showGameOver() : showEnding(showGameOver))) : showUpgrades()); }
+  if (game.state === 'dying') { game.deathT -= dt; if (game.deathT <= 0) endShift(showGameOver); }
   actions.dash = actions.shhh = false;
 }
+
+/** A chapter is over, won or lost: anyone newly rescued is shown first. The bot goes straight on. */
+// The result is banked and logged first: closing the app on that screen loses nothing. showGameOver() gets the same numbers back.
+function endShift(next) { if (botDrive) next(); else if (!lib.newsUp()) { bankRun(game.wingCleared ? 'c' : 'd'); releaseTouches(); lib.announce(next); } }
 
 // ---- Guided first room (v1.13.0): three beats (move, DASH, SHHH), skippable, only on a brand-new player's first story run ----
 function playerSaves() {
@@ -1552,19 +1556,6 @@ function damageEnemy(e, dmg, kx, ky, crit, src = 'other', indirect = false) {
   if (!quiet) hitFx(e.x, e.y);
   const kbScale = e.type === 'boss' ? 0.05 : e.type === 'golem' ? 0.3 : 1;
   e.vx += kx * kbScale; e.vy += ky * kbScale;
-  const shown = Number.isInteger(dmg) ? dmg : dmg.toFixed(1);
-  // Damage numbers: crits and boss hits always; routine hits only while the screen is calm.
-  // Rapid hits on one target merge into a single climbing number instead of a smear.
-  const prev = e.dmgText;
-  if (prev && prev.life > prev.max - 0.25 && texts.includes(prev)) {
-    prev.sum += dmg; prev.crit = prev.crit || crit;
-    const tot = Number.isInteger(prev.sum) ? prev.sum : prev.sum.toFixed(1);
-    prev.text = `${tot}`; prev.life = prev.max; prev.x = clamp(e.x, 70, W - 70);
-    if (crit) { prev.color = '#ffd54a'; prev.size = 18 * uiK; }
-  } else if (crit || e.type === 'boss' || texts.length < 8) {
-    floatText(e.x + (Math.random() - 0.5) * 10, e.y - e.r, `${shown}`, crit ? '#ffd54a' : src === 'ink' ? PLAYER.inkRim : src === 'zap' ? PLAYER.static : src === 'pop' ? PLAYER.pop : '#e8e0cc', crit ? 18 : 13, crit ? 0.7 : 0.5);
-    e.dmgText = texts[texts.length - 1]; e.dmgText.sum = dmg; e.dmgText.crit = crit;
-  }
   if (!quiet) sound.play(crit ? 'crit' : 'hit', e.type === 'boss' ? 0.6 : 1);
   // Hit-stop on the boss sells impact, but chained on every hit it slowed late fights to ~0.4x speed.
   // Budget: only crits / big hits, and at most one micro-freeze per 0.3s of game time.
@@ -1599,7 +1590,7 @@ function killEnemy(e, src = 'other') {
   if (mech.calm?.()) { /* no pops, no ink splashes */ }
   else if (stats.popRadius && (!isStatusSource(src) || (src === 'pop' && stats.finale && popGen === 1))) popAt(e.x, e.y, src === 'pop' ? 1 : 0);
   if (!mech.calm?.() && stats.indelible && e.inkT > 0 && e.inkGen === 0 && !isStatusSource(src)) inkSplash(e);
-  if (e.type === 'coin') { game.fines += 1; floatText(e.x, e.y - 12, '+1 🪙', '#ffd54a', 12, 0.7); }
+  if (e.type === 'coin') { game.fines += 1; }
   // From wing 4, elites burst into a ring of pages as they go down: don't stand on them.
   if (e.elite && game.diff && game.diff.deathBurst && game.state === 'playing' && src !== 'duel') { setHazPat('page:elite-burst'); radial(e.x, e.y, game.diff.deathBurst, 120, Math.random() * TAU); }
   if (e.edition && game.state === 'playing' && src !== 'cleanup' && src !== 'duel') editionDeath(e);   // (debug killAll must not spawn copies / stamps)

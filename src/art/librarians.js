@@ -461,11 +461,11 @@ export function layoutWho(W, H, safe = {}, n = 3) {
   const pic = { x: card.x + pad, y: y + pad, w: Math.min((h - pad * 2) * 1.12, w * 0.42), h: h - pad * 2 }, ix = pic.x + pic.w + pad * 1.4, info = { x: ix, y: pic.y, w: card.x + w - pad * 1.2 - ix, h: pic.h }, bh = Math.max(46, 50 * Math.min(1.35, u));
   return { W, H, s, u, tall, back, card, pad, pic, info, start: { x: ix, y: info.y + info.h - bh, w: info.w, h: bh }, tiles, step, up, plankY, plankH };
 }
-const entry = (e) => { const w = WHO[e.id] || {}, found = !!w.name && (e.found || e.id === 'courier'), b = e.book || w.book; return { id: e.id, found, name: w.name, short: w.short, line: e.line || w.line, hearts: e.hearts ?? w.hearts ?? 5, book: BOOKS.some((q) => q.id === b) ? bookOf(b).name : b || 'a later book', bookId: BOOKS.some((q) => q.id === b) ? b : null }; };
+const entry = (e) => { const w = WHO[e.id] || {}, found = !!w.name && (e.found || e.id === 'courier'), b = e.book || w.book; return { id: e.id, found, fresh: found && !!e.fresh, name: w.name, short: w.short, line: e.line || w.line, hearts: e.hearts ?? w.hearts ?? 5, book: BOOKS.some((q) => q.id === b) ? bookOf(b).name : b || 'a later book', bookId: BOOKS.some((q) => q.id === b) ? b : null }; };
 /** Buttons for mountHits() of shelf.js. Ids: 'back', 'start' (only for someone found), 'w0'.. in list order. */
 export function whoHits(L, m) {
   const E = m.list.map(entry), on = E[m.sel];
-  return [{ id: 'back', label: m.back || 'Books', ...L.back }, ...E.map((e, i) => ({ id: `w${i}`, label: e.found ? `${e.name}, ${e.hearts} hearts${i === m.sel ? ', works tonight' : ''}. ${e.line}` : `Not found yet. Hidden in ${e.book}`, x: L.tiles[i].x + L.tiles[i].w / 2 - Math.max(L.tiles[i].w, L.step) / 2, y: L.tiles[i].y - L.up, w: Math.max(L.tiles[i].w, L.step), h: L.tiles[i].h + L.up + L.plankH })), ...(on.found ? [{ id: 'start', label: `Start the shift as ${on.name}`, ...L.start }] : [])];
+  return [{ id: 'back', label: m.back || 'Books', ...L.back }, ...E.map((e, i) => ({ id: `w${i}`, label: e.found ? `${e.fresh ? 'New: ' : ''}${e.name}, ${e.hearts} hearts${i === m.sel ? ', works tonight' : ''}. ${e.line}` : `Not found yet. Hidden in ${e.book}`, x: L.tiles[i].x + L.tiles[i].w / 2 - Math.max(L.tiles[i].w, L.step) / 2, y: L.tiles[i].y - L.up, w: Math.max(L.tiles[i].w, L.step), h: L.tiles[i].h + L.up + L.plankH })), ...(on.found ? [{ id: 'start', label: `Start the shift as ${on.name}`, ...L.start }] : [])];
 }
 function plate(g, r, rad, found, lw) {   // the night-blue board behind a portrait
   box(g, r.x, r.y, r.w, r.h, rad); const q = g.createLinearGradient(0, r.y, 0, r.y + r.h); q.addColorStop(0, found ? '#24508f' : '#15122b'); q.addColorStop(1, found ? '#5b8fc9' : '#2a2350'); g.fillStyle = q; g.fill(); g.strokeStyle = INK; g.lineWidth = lw; g.stroke();
@@ -493,6 +493,7 @@ export function drawWhoScreen(g, W, H, m, env = {}) {
     plate(g, r, 8, e.found, 2.6); g.save(); box(g, r.x + 1, r.y + 1, r.w - 2, r.h - 2, 7); g.clip(); drawWho(g, e.id, e.found, r.x + 2, r.y + 3, r.w - 4, r.h - 3, D); g.restore();
     if (!e.found && e.bookId) { const b = 9.5 * Math.max(1, k); fillEll(g, r.x + b * 0.9, r.y + b * 0.9, b + 1.8, b + 1.8, INK); fillEll(g, r.x + b * 0.9, r.y + b * 0.9, b, b, bookOf(e.bookId).color); drawEmblem(g, e.bookId, r.x + b * 0.9, r.y + b * 0.9, b * 1.5); }
     if (sel && e.found || !e.found) badge(g, r.x + r.w - 6 * k, r.y + 6 * k, 8 * Math.max(1, k), !e.found);
+    if (e.fresh) { const s = Math.max(11, 11 * k), w = s * 3.3, hh = s + 6, x = r.x - 3, y = r.y - 5; box(g, x, y, w, hh, 6); g.fillStyle = GOLD; g.fill(); g.strokeStyle = INK; g.lineWidth = 2.2; g.stroke(); txt(g, 'NEW', x + w / 2, y + hh / 2 + s * 0.36, s, INK, { a: 'center', w: 900 }); }
     txt(g, e.found ? e.short : 'Hidden', t.x + t.w / 2, L.plankY + L.plankH * 0.62, Math.max(13, 13.5 * u), sel ? GOLD : CREAM, { a: 'center', max: L.step - 8, ol: 3.4 });
   });
   return L;

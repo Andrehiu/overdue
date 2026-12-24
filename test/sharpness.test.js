@@ -1,19 +1,23 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { sharpness, slowWatch, MAX_PIXELS, MIN_DPR } from '../src/sharpness.js';
+import { sharpness, slowWatch, MAX_PIXELS, CAP_FLOOR, MIN_DPR } from '../src/sharpness.js';
 
-test('an iPhone keeps 2x; bigger screens draw at most about 1.6 million pixels', () => {
+test('the four sizes: iPhone 2x, the 951x669 screen about 1.59x, both iPads 1.5x', () => {
   assert.equal(sharpness(3, 844, 390), 2);
-  for (const [w, h] of [[951, 669], [1180, 820], [1366, 1024]]) assert.ok(Math.abs(w * h * sharpness(3, w, h) ** 2 - MAX_PIXELS) < 1);
+  assert.ok(Math.abs(951 * 669 * sharpness(3, 951, 669) ** 2 - MAX_PIXELS) < 1);
+  assert.equal(sharpness(2, 1180, 820), CAP_FLOOR);
+  assert.equal(sharpness(2, 1366, 1024), CAP_FLOOR);
   assert.equal(sharpness(1, 951, 669), 1, 'never above the screen');
 });
 
 test('stepping goes down twice at most and never below 1.25', () => {
-  const at = (step) => sharpness(3, 951, 669, step);
-  assert.ok(at(1) < at(0) && at(2) < at(1));
-  assert.equal(at(2), MIN_DPR);
-  assert.equal(at(9), MIN_DPR);
-  assert.equal(sharpness(3, 1366, 1024, 2), sharpness(3, 1366, 1024), 'already below 1.25: nothing to step');
+  for (const [w, h] of [[951, 669], [1180, 820], [1366, 1024]]) {
+    const at = (step) => sharpness(3, w, h, step);
+    assert.ok(at(1) < at(0) && at(2) < at(1));
+    assert.equal(at(2), MIN_DPR);
+    assert.equal(at(9), MIN_DPR);
+  }
+  assert.equal(sharpness(1, 1366, 1024, 2), 1);
 });
 
 test('two seconds of slow play step down once; fast play, menus and gaps never do', () => {

@@ -6,6 +6,7 @@ import { drawWho } from './art/librarians.js';
 import { drawPicture, drawCover } from './art/shelf.js';
 import { drawFoe, foeFor } from './art/menu-foes.js';
 import { bookOf } from './books.js';
+import { LIBRARIANS } from './librarians.js';
 import { WINGS } from './story.js';
 
 const el = (tag, cls = '', html = '') => { const n = document.createElement(tag); if (cls) n.className = cls; n.innerHTML = html; return n; };
@@ -41,7 +42,7 @@ function pips(text) {
 }
 
 /** `rows` = [label, value] pairs in reading order. */
-export function layEnd(rows, { won, story, unlocked }) {
+export function layEnd(rows, { won, story, unlocked, librarians = [] }) {
   const dl = $('#goStats'), main = $('#gameover .cols > div'), left = new Map(rows.map(([k, v]) => [k, String(v)]));
   for (const old of main.querySelectorAll('.go-face, .rewards')) { const lost = old.querySelector('#goLost'); if (lost) old.after(lost); old.remove(); }
   $('#gameover').className = `screen ${won ? 'won' : 'lost'} ${story ? 'story' : 'endless'}`;
@@ -70,6 +71,12 @@ export function layEnd(rows, { won, story, unlocked }) {
   if (prize) {
     const u = el('div', 's-unlock', '<canvas aria-hidden="true"></canvas><p><small>Unlocked</small></p>'); u.lastChild.append(prize.replace('🔓 ', '')); rewards.append(u);
     paint(u.firstChild, (g, w, h) => drawPicture(g, WINGS[unlocked - 1].id, w, h));
+  }
+  if (librarians.length) {
+    const u = el('div', 's-unlock s-newlib', '<canvas aria-hidden="true"></canvas><p><small></small></p>'), ids = librarians.map((n) => LIBRARIANS.find((l) => l.name === n).id);
+    u.lastChild.firstChild.textContent = librarians.length > 1 ? 'New librarians' : 'New librarian';
+    u.lastChild.append(librarians.join(', ')); rewards.append(u);
+    paint(u.firstChild, (g, w, h, d) => ids.forEach((id, i) => drawWho(g, id, true, (i * w) / ids.length, 0, w / ids.length, h, d)));
   }
   rewards.append($('#goLost')); dl.after(rewards);   // .rewards:empty-looking rows are hidden in CSS while #goLost is hidden
   paint(face.firstChild, won ? winner : loser);

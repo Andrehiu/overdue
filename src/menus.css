@@ -1,6 +1,6 @@
 /* The one look of every menu, dialog, tip and toast (rules: docs/style-menus.md): wood wall, cream paper, ink outlines, one rounded typeface.
    Loads after game.css. Sizes come from the tokens below, never from a screen's own numbers; nothing is under 11 px. */
-#stage {
+#stage, #newLib {   /* (that overlay is outside the stage) */
   --ink-line: #140a08; --wall: #35211a; --wall2: #3e281f; --paper: #fff4d8; --paper2: #f0dfb6; --paper-edge: #d9c592; --rule: #e2d0a2;
   --brown: #2a1a14; --soft: #5b4335; --cream: #f3ead2; --wood: #6b4636; --wood-hi: #80543f; --wood-lo: #432a20;
   --teal-b: #2bb3a3; --teal-hi: #8fe0d5; --teal-lo: #1a776c; --teal-ink: #0b574e; --on-teal: #081f1c;
@@ -40,16 +40,16 @@
 body:not(.touch) .no-touch { display: inline; }
 
 /* =============================================================== buttons: wood; teal = the one main action; gold = spends fines; brick = cannot be undone */
-.screen button, .nudge button, #updateBar {
+.screen button, .nudge button, #newLib button, #updateBar {
   --b: var(--wood); --hi: var(--wood-hi); --lo: var(--wood-lo); min-height: 44px; padding: 0 1.1em;
   font-size: var(--t2); font-weight: 800; line-height: 1.1; color: var(--paper); white-space: nowrap; border: 2.6px solid var(--ink-line); border-radius: 12px;
   background: linear-gradient(var(--hi) 0 3px, var(--b) 3px calc(100% - 5px), var(--lo) calc(100% - 5px)); }
-:is(.screen, .nudge) button.primary, #updateBar { --b: var(--teal-b); --hi: var(--teal-hi); --lo: var(--teal-lo); color: var(--on-teal); }
+:is(.screen, .nudge, #newLib) button.primary, #updateBar { --b: var(--teal-b); --hi: var(--teal-hi); --lo: var(--teal-lo); color: var(--on-teal); }
 .screen button.danger { --b: var(--brick); --hi: var(--brick-hi); --lo: var(--brick-lo); }
 .screen button.danger.armed { --b: var(--gold); --hi: var(--gold-hi); --lo: var(--gold-lo); color: var(--brown); }
-.screen button:active, .nudge button:active { transform: translateY(2px); }
+.screen button:active, .nudge button:active, #newLib button:active { transform: translateY(2px); }
 .screen button:disabled { background: #4a372d; color: #cdb999; cursor: not-allowed; }
-:is(.screen, .nudge) :is(button, input, textarea):focus-visible, .free-perk:focus-visible, #updateBar:focus-visible { outline: 4px solid var(--gold); outline-offset: 2px; }
+:is(.screen, .nudge, #newLib) :is(button, input, textarea):focus-visible, .free-perk:focus-visible, #updateBar:focus-visible { outline: 4px solid var(--gold); outline-offset: 2px; }
 .menu { display: flex; flex-direction: column; gap: var(--g); min-width: calc(270px * var(--ui-scale)); }
 .menu.row { flex-direction: row; justify-content: center; min-width: 0; }
 
@@ -444,3 +444,22 @@ body:not(.in-game) #bossLine { display: none; }   /* never over the Paused butto
 .bp-tag.t1 { background: #5fd6c7; }
 #btnPageGo { flex: none; min-height: 44px; height: clamp(44px, 7.8cqh, 64px); width: clamp(180px, 27cqw, 320px); margin-top: min(2.4cqh, 18px); font-size: clamp(17px, 2.1cqw, 24px); }
 .bp-again { flex: none; margin-top: min(1.3cqh, 10px) !important; font-size: clamp(11.5px, 1.5cqw, 17px); font-weight: 700; text-shadow: var(--outline); }
+
+/* =============================================================== "New librarian!" (librarian-news-screen.js sets --k from the turned page, so no vw/vh) */
+#newLib { position: fixed; inset: 0; z-index: 41; display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 10fr); box-sizing: border-box; overflow: hidden; color: #fff; text-align: center; background: #24508f; }
+#newLib > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#newLib > .nl-stage { min-height: 0; }
+#newLib > .nl-text { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(7px * var(--k, 1)); min-height: 0; padding: 8px 14px 8px 4px; }
+#newLib :is(h2, p) { margin: 0; }
+#newLib h2 { font-size: calc(33px * var(--k, 1)); font-weight: 900; line-height: 1.05; color: var(--gold); -webkit-text-stroke: .16em var(--ink-line); paint-order: stroke fill; white-space: nowrap; }
+#newLib .nl-name { font-size: calc(25px * var(--k, 1)); font-weight: 900; line-height: 1.1; text-shadow: var(--outline); }
+#newLib .nl-diff { font-size: max(12px, calc(15px * var(--k, 1))); font-weight: 800; color: var(--gold-hi); text-shadow: var(--outline); }
+#newLib .nl-line { max-width: 24em; font-size: max(13px, calc(17px * var(--k, 1))); font-weight: 800; line-height: 1.25; padding: .35em .8em; color: var(--brown); background: var(--paper); border: 2.6px solid var(--ink-line); border-radius: 11px; }
+#newLib .nl-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: calc(4px * var(--k, 1)); }
+#newLib button { min-height: max(46px, calc(50px * var(--k, 1))); font-size: max(14px, calc(18px * var(--k, 1))); }
+#newLib .nl-hint { font-size: max(11px, calc(13px * var(--k, 1))); font-weight: 700; text-shadow: var(--outline); }
+#newLib:not(.nl-armed) button { pointer-events: none; }
+@keyframes nl-in { from { opacity: 0; transform: translateY(14px) scale(.96); } }
+#newLib > .nl-text { animation: nl-in .35s ease-out both; }
+@media (prefers-reduced-motion: reduce) { #newLib > .nl-text { animation: none; } }
+.s-newlib canvas { background: #24508f; }
