@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-24T02:04:54Z",
- "headline": "2.0 is ready: new menus, one word per thing, and 2,155 checks passed. It goes live only when you say ship.",
+ "updated": "2026-12-24T02:18:30Z",
+ "headline": "2.0 gets one last change: in The Sunken Stacks, pools get a stone rim and the rising water turns pale. Then the full check and the ship question. Nothing new is live.",
  "stages": [
   {
    "id": "s01",
@@ -235,6 +235,13 @@
    "task": "Always find yourself in a crowd (2.0)",
    "latest": "2.0 fixes joined into the later releases (2.1)",
    "note": "Done"
+  },
+  {
+   "id": "w44",
+   "order": 9,
+   "task": "Clearer pools and rising water (2.0)",
+   "latest": "Started: stone rim, darker pools, see-through water",
+   "note": "Working"
   }
  ],
  "next": [
@@ -242,7 +249,7 @@
    "id": "n11",
    "order": 1,
    "title": "One question: ship 2.0?",
-   "detail": "Ready now. Waiting for your \"ship\"."
+   "detail": "After the clearer water: full check, preview, then your \"ship\"."
   },
   {
    "id": "n16",
@@ -278,16 +285,14 @@
    "title": "How do the duel’s quick shots feel?",
    "link": "https://claude.ai/artifact/WWcuSiBsP3mTP26t1oh9hp",
    "detail": "Right, too fast or too slow. Default: keep the speed as it is."
-  },
-  {
-   "id": "a10",
-   "order": 0,
-   "title": "Ship 2.0.0?",
-   "link": "https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq",
-   "detail": "Say ship and it goes live for everyone. Best first: The Sunken Stacks, chapter 3, on your iPhone."
   }
  ],
  "log": [
+  {
+   "id": "l58",
+   "at": "2026-12-24T02:18:30Z",
+   "text": "You chose: a stone rim round the pools, so the rising water no longer looks like a place you can't walk"
+  },
   {
    "id": "l57",
    "at": "2026-12-24T02:04:54Z",
