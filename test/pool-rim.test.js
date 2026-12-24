@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as A from '../src/arena.js';
-import { RIM, poolRim, rimSides, cutOut } from '../src/pool-rim.js';
+import { RIM, poolRim, rimSides } from '../src/pool-rim.js';
 
 const area = (l) => l.reduce((n, r) => n + r.w * r.h, 0);
 const covers = (l, x, y) => l.some((r) => x > r.x && x < r.x + r.w && y > r.y && y < r.y + r.h);
@@ -27,10 +27,4 @@ test('every pool side and corner that meets floor has a rim, and no rim lies on 
     }
   }
   assert.ok(rooms > 100 && shapes.size === 4, `${rooms} rooms, shapes ${[...shapes]}`);
-});
-
-test('the lift leaves out exactly the boxes it is given', () => {
-  const list = [{ x: 0, y: 0, w: 100, h: 11 }, { x: 0, y: 11, w: 11, h: 50 }], out = cutOut(list, [{ x0: 40, y0: -5, x1: 60, y1: 20 }, { x0: 50, y0: -5, x1: 70, y1: 5 }, { x0: 300, y0: 0, x1: 310, y1: 9 }]);
-  assert.equal(area(out), area(list) - 20 * 11 - 10 * 5);
-  assert.ok(!covers(out, 50, 5) && !covers(out, 65, 2) && covers(out, 65, 8) && covers(out, 5, 30));
 });

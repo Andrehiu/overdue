@@ -123,10 +123,10 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/perf.js` | 78 | Phone performance meter (v1.28.2, URL only: ?perf=1). Imported by main.js but every export is a no-op unless state.js says PERF. |
 | `src/perfmath.js` | 22 | Phone performance meter maths (v1.28.2, ?perf=1). Pure (no DOM), unit-tested in test/perfmath.test.js. |
 | `src/pictures.js` | 40 | The ending after the last boss, over the whole screen. What it looks like is src/art/finale.js (drawing only); this file mounts it, |
-| `src/pool-rim.js` | 61 | The stone rim round the deep pools: which strips of a pool's own cells are stone and which are open water. Pure (no DOM); drawn by src/render.js. |
+| `src/pool-rim.js` | 43 | The stone rim round the deep pools: which strips of a pool's own cells are stone and which are open water. Pure (no DOM); drawn by src/render.js. |
 | `src/props.js` | 61 | Floor props (v1.26.0): a few dark, desaturated book piles, carts and chairs baked into the cached background. |
 | `src/quiet-one.js` | 342 | The Quiet One (book 3, The Horror): a former librarian with no mouth who hunts by sound and can't be killed. |
-| `src/render.js` | 1199 | Rendering: the background, lighting, every draw* function, the HUD and touch controls. Reads state.js; changes nothing in the game. |
+| `src/render.js` | 1192 | Rendering: the background, lighting, every draw* function, the HUD and touch controls. Reads state.js; changes nothing in the game. |
 | `src/resume.js` | 5 | Time scale after Pause: the fight comes back slowly, so a tap on Resume isn't a hit. main.js ramps game.timeScale at 2 per second. |
 | `src/room-events.js` | 106 | Room events (v1.29.0): Late return (a thief runs off with a book) and Book drop (grab golden books). Rules in src/events.js. |
 | `src/runlog.js` | 108 | Run log (v1.14.0): one compact record per finished run, kept on this phone, plus the "Share stats" code. |
@@ -277,7 +277,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/owned-bias.test.js` | 34 | v1.27.1 Masterwork reach: owned perks below max are offered more often. Pure rules, no DOM. |
 | `test/pen-dodge.test.js` | 50 | The Fastest Pen can always be dodged on foot: every attack, from anywhere round him. The player reacts 0.4 s after the warning and only |
 | `test/perfmath.test.js` | 35 | v1.28.2 phone performance meter: the stats maths behind ?perf=1. Pure, no DOM. |
-| `test/pool-rim.test.js` | 37 | The deep pools' stone rim (src/pool-rim.js): it goes round every pool, on the pool's own cells only. |
+| `test/pool-rim.test.js` | 31 | The deep pools' stone rim (src/pool-rim.js): it goes round every pool, on the pool's own cells only. |
 | `test/privacy-scan.test.js` | 39 |  |
 | `test/qa-stats.test.js` | 18 |  |
 | `test/qa-timing.test.js` | 29 | Ratchet: scripts/qa/run.mjs may not gain fixed-time waits. Fixed waits made QA flaky in v1.21.0, v1.21.2, v1.23.0 and v1.23.1 |
@@ -697,7 +697,7 @@ density:12 · covered:17 · endsStory:18 · showEnding:20 · openEnding:24
 
 ## src/pool-rim.js
 
-poolRim:5 · stack:20 · rimSides:31 · cutOut:44
+poolRim:5 · stack:20 · rimSides:31
 
 ## src/props.js
 
@@ -709,11 +709,11 @@ QUIET:15 · SOUND:47 · QUIET_STATES:50 · MOVING:51 · noiseTier:53 · BODY:56 
 
 ## src/render.js
 
-- **Background and lighting** (46–409): buildBackground:51 · drawRug:153 · drawSconce:164 · drawBracket:183 · drawFlagstones:199 · drawMast:217 · drawDeck:229 · drawHullRail:246 · drawWater:261 · drawRimLit:278 · waterTile:288 · drawWaterLive:289 · lampPositions:324 · lampList:331 · resetLights:333 · lightSprite:344 · glowCache:350 · glowSprite:351 · renderLights:361
-- **The frame: render() draws one frame, then the things it draws** (410–411): 
-- **The floor is baked at 2x (bg). Rescaling it to the screen every frame costs more than copying it, so a copy at the canvas's own** (412–869): fittedBg:417 · render:428 · drawThrownBook:518 · drawCat:548 · drawBook:563 · drawDashTrail:572 · drawMotes:585 · drawPlayer:600 · drawPlayerRim:624 · rim:630 · artEnv:636 · drawEnemy:637 · drawBossFrame:645 · flicker:663 · titleLamp:664 · darkLight:672 · drawOnto:674 · darkEdges:675 · drawTells:682 · drawBoss:691 · TETHER_DASH:725 · drawTether:727 · drawPuddle:739 · drawStamp:746 · drawTelegraph:755 · drawEvent:764 · drawPickup:798 · hazardSprite:812 · drawHazards:820 · drawRing:838 · drawParticles:845 · drawParticleList:849 · drawCoin:863
-- **HUD, touch controls and text** (870–1126): FONT:873 · txt:874 · safeLeftHud:883 · heartScale:894 · bossStripX0:897 · drawHUD:899 · TITLE_BOX:989 · titleCovers:990 · noiseMeterShown:997 · drawNoise:1000 · drawSurviveTimer:1013 · drawGuidePrompt:1030 · cooldown:1043 · btnCache:1059 · setTouchButton:1060 · buttonSpots:1074 · fadeButtons:1082 · drawCrosshair:1092 · drawStick:1101 · aimStickShown:1109 · drawAimStick:1114
-- **Status marks and hit feedback (their state lives in state.js; main.js updates it)** (1127–1199): statusSprites:1130 · statusSprite:1132 · drawStatus:1151 · drawZaps:1172 · drawHitFx:1184
+- **Background and lighting** (46–403): buildBackground:51 · drawRug:154 · drawSconce:165 · drawBracket:184 · drawFlagstones:200 · drawMast:218 · drawDeck:230 · drawHullRail:247 · drawWater:262 · waterTile:279 · drawWaterLive:280 · lampPositions:315 · lampList:322 · resetLights:324 · lightSprite:335 · glowCache:341 · glowSprite:342 · renderLights:353
+- **The frame: render() draws one frame, then the things it draws** (404–405): 
+- **The floor is baked at 2x (bg). Rescaling it to the screen every frame costs more than copying it, so a copy at the canvas's own** (406–862): fittedBg:411 · render:422 · drawThrownBook:511 · drawCat:541 · drawBook:556 · drawDashTrail:565 · drawMotes:578 · drawPlayer:593 · drawPlayerRim:617 · rim:623 · artEnv:629 · drawEnemy:630 · drawBossFrame:638 · flicker:656 · titleLamp:657 · darkLight:665 · drawOnto:667 · darkEdges:668 · drawTells:675 · drawBoss:684 · TETHER_DASH:718 · drawTether:720 · drawPuddle:732 · drawStamp:739 · drawTelegraph:748 · drawEvent:757 · drawPickup:791 · hazardSprite:805 · drawHazards:813 · drawRing:831 · drawParticles:838 · drawParticleList:842 · drawCoin:856
+- **HUD, touch controls and text** (863–1119): FONT:866 · txt:867 · safeLeftHud:876 · heartScale:887 · bossStripX0:890 · drawHUD:892 · TITLE_BOX:982 · titleCovers:983 · noiseMeterShown:990 · drawNoise:993 · drawSurviveTimer:1006 · drawGuidePrompt:1023 · cooldown:1036 · btnCache:1052 · setTouchButton:1053 · buttonSpots:1067 · fadeButtons:1075 · drawCrosshair:1085 · drawStick:1094 · aimStickShown:1102 · drawAimStick:1107
+- **Status marks and hit feedback (their state lives in state.js; main.js updates it)** (1120–1192): statusSprites:1123 · statusSprite:1125 · drawStatus:1144 · drawZaps:1165 · drawHitFx:1177
 
 ## src/resume.js
 
@@ -1887,7 +1887,6 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 ## test/pool-rim.test.js
 
 - 10: every pool side and corner that meets floor has a rim, and no rim lies on a walkable cell, a shelf, a screen edge or a join
-- 32: the lift leaves out exactly the boxes it is given
 
 ## test/privacy-scan.test.js
 

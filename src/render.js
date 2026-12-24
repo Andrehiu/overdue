@@ -7,7 +7,7 @@ import { $, fps, game, arena, ctx, settings, player, courier, stats, books, haza
 import * as lib from './librarian-live.js';
 import { drawLooksFloor, drawLooksTop, drawLookThrown, drawLookOrbiter, drawSplitEnemy, drawLooksUnderfoot, drawLooksUnder, drawLooksOver, looksShake, ownBolts, setLookScale } from './looks-live.js';
 import { W, H, SAFE, CELL, COLS, ROWS, areaK, PORTRAIT } from './arena.js';
-import { RIM, poolRim, rimSides, cutOut } from './pool-rim.js';
+import { RIM, poolRim, rimSides } from './pool-rim.js';
 import { under } from './btnfade.js';
 import { crowdAt, rimAlpha, overBoss, bossUnder, UNDER_TITLE } from './clarity.js';
 import { drawRim } from './art/rim.js';
@@ -49,6 +49,7 @@ import { ZAP_LIFE } from './status.js';
 /** The pre-rendered floor, shelves and rug for the current room (rebuilt by buildBackground()). */
 export let bg = null;
 export function buildBackground() {
+  poolAt = -1;   // the lamp layer holds this room's pool rims
   bg = document.createElement('canvas');
   bg.width = W * 2; bg.height = H * 2; // render at 2x for crispness on HiDPI
   const g = bg.getContext('2d');
@@ -257,31 +258,21 @@ function drawHullRail(g, h) {
 
 /** Deep water, drawn once into the cached background: almost black, with a raised stone rim just inside the edge (it means "no way through";
  *  the rising water, which you can walk in, is pale). The faint ripple is drawn per frame by drawWaterLive() from two cached tiles. */
-let pools = null;   // for the current room: rim and south (its near sides) as rectangles, open (the water inside) as a path
+let pools = null;   // the current room's stone (rim) and the water inside it (open), as paths
 function drawWater(g, theme) {
   const wt = theme.floor.water, path = (list) => { const p = new Path2D(); for (const r of list) p.rect(r.x, r.y, r.w, r.h); return p; };
   const { rim, open } = poolRim(arena.water, COLS, ROWS, CELL), sides = rimSides(arena.water, COLS, ROWS, CELL), stone = path(rim);
-  pools = { rim, open: path(open), south: sides.filter((q) => q[4]).map(([x0, y0, x1]) => ({ x: x0, y: y0 - RIM, w: x1 - x0, h: RIM })) };
+  pools = { rim: stone, open: path(open) };
   g.fillStyle = wt.deep; for (const w of arena.waterRects) g.fillRect(w.x, w.y, w.w, w.h);
   g.save(); g.clip(stone);
   g.fillStyle = wt.lip; g.fill(stone);
-  g.fillStyle = wt.lipIn; g.fill(path(pools.south));   // the near side shows its face, in shadow
+  g.fillStyle = wt.lipIn; for (const [x0, y0, x1, , south] of sides) if (south) g.fillRect(x0, y0 - RIM, x1 - x0, RIM);   // the near side shows its face, in shadow
   const lines = (width, color) => { g.lineWidth = width; g.strokeStyle = color; g.beginPath(); for (const [x0, y0, x1, y1] of sides) { g.moveTo(x0, y0); g.lineTo(x1, y1); } g.stroke(); };
   g.lineCap = 'square';
   lines(8, wt.lipHi); lines(4, wt.edge);   // centred on the pool's edge and clipped to the rim: half of each shows
   g.fillStyle = wt.edge;   // joints between the stones
   for (const [x0, y0, x1, y1] of sides) if ((x0 + y0) / CELL % 2) { if (y0 === y1) g.fillRect(x0 - 1, y0 - RIM, 2, RIM * 2); else g.fillRect(x0 - RIM, y0 - 1, RIM * 2, 2); }
   g.restore();
-}
-/** Far from the lamps the rim would drown in the dark: some of its own colour over the lights, but never over the player or a monster. */
-const RIM_LIFT = 0.5;
-function drawRimLit() {
-  const wt = waterTheme.floor.water, box = (o, w, up, down) => ({ x0: o.x - w, y0: o.y - up, x1: o.x + w, y1: o.y + down }), holes = [box(player, 26, 34, 24)];
-  for (const e of enemies) if (!e.under) holes.push(e.type === 'boss' ? box(e, e.r * 2.4, e.r * 1.6, e.r * 1.6) : box(e, e.r * 1.2, e.r * 1.7, e.r));
-  const lift = (list, color, alpha) => { ctx.globalAlpha = alpha; ctx.fillStyle = color; ctx.beginPath(); for (const r of cutOut(list, holes)) ctx.rect(r.x, r.y, r.w, r.h); ctx.fill(); };
-  lift(pools.rim, wt.lip, RIM_LIFT);
-  lift(pools.south, wt.edge, 0.25);
-  ctx.globalAlpha = 1;
 }
 // Water motion (v1.24.0): two small tiles built once, tiled across each water rect with a slow drift.
 let waterTheme = null, waterPat = null, glintPat = null;
@@ -357,6 +348,7 @@ function glowSprite(color) {
   glowCache.set(color, c); return c;
 }
 
+const RIM_LIFT = 0.5;
 let poolBase = null, poolCtx = null, poolAt = -1;
 function renderLights() {
   const darkness = game.state === 'title' ? 0.55 : game.boss && game.boss.phase === 3 ? 0.86 + Math.sin(game.time * 23) * 0.04 : 0.8;
@@ -370,6 +362,8 @@ function renderLights() {
     poolCtx.globalCompositeOperation = 'destination-out';
     for (const [x, y] of LAMPS) L(poolCtx, x, y, 170 + Math.sin(game.time * 3 + x) * 4, 0.8);
     L(poolCtx, W / 2, H / 2, 200, 0.35);
+    // The pools' stone rim keeps half its light far from the lamps, or "no way through" drowns in the dark. Thinner dark, not paint on top: a shot over the rim gets brighter, never dimmer.
+    if (waterTheme && game.state !== 'title') { poolCtx.setTransform(LS, 0, 0, LS, 0, 0); poolCtx.globalAlpha = RIM_LIFT; poolCtx.fill(pools.rim); poolCtx.setTransform(1, 0, 0, 1, 0, 0); }
   }
   lctx.globalCompositeOperation = 'copy'; lctx.globalAlpha = darkness;
   lctx.drawImage(poolBase, 0, 0);
@@ -475,7 +469,6 @@ export function render() {
   if (FX) fxDrawWorld(ctx);
 
   if (settings.lights) { renderLights(); darkEdges(); if (game.state === 'title') titleLamp(); else titleTouches(null); }
-  if (waterTheme && settings.lights && game.state !== 'title') drawRimLit();
   drawLooksTop(ctx);
   mech.drawLit?.(ctx);   // after the lights, under every warning (the Conservatory's vine edges)
   lib.drawTop(ctx, touch.enabled ? 1.3 : 1);

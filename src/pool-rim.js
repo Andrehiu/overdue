@@ -40,21 +40,3 @@ export function rimSides(water, cols, rows, cell) {
   }
   return out;
 }
-/** `list` without the parts under `holes` (boxes { x0, y0, x1, y1 }): the lift over the dark leaves out whoever stands at the rim. */
-export function cutOut(list, holes) {
-  let out = list;
-  for (const h of holes) {
-    if (!out.some((r) => r.x < h.x1 && r.x + r.w > h.x0 && r.y < h.y1 && r.y + r.h > h.y0)) continue;
-    const next = [];
-    for (const r of out) {
-      const x1 = r.x + r.w, y1 = r.y + r.h, a = Math.max(r.x, h.x0), b = Math.min(x1, h.x1), c = Math.max(r.y, h.y0), d = Math.min(y1, h.y1);
-      if (a >= b || c >= d) { next.push(r); continue; }
-      if (c > r.y) next.push({ x: r.x, y: r.y, w: r.w, h: c - r.y });
-      if (d < y1) next.push({ x: r.x, y: d, w: r.w, h: y1 - d });
-      if (a > r.x) next.push({ x: r.x, y: c, w: a - r.x, h: d - c });
-      if (b < x1) next.push({ x: b, y: c, w: x1 - b, h: d - c });
-    }
-    out = next;
-  }
-  return out;
-}
