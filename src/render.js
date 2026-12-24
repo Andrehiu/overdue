@@ -390,7 +390,7 @@ function renderLights() {
   for (let i = 0; i < books.length && i < 24; i++) G(books[i].x, books[i].y, 22, books[i].color, bookGlow);
   for (const h of hazards) G(h.x, h.y, 18, 'rgba(255,80,80,1)', 0.6);
   for (const f of flashes) if (f.color) G(f.x, f.y, f.r * 0.6, f.color, 0.4 * (f.life / f.max));
-  if (game.boss) G(game.boss.x, game.boss.y, 120, game.boss.glow || 'rgba(120,70,255,1)', 0.35);
+  if (game.boss) G(game.boss.x, game.boss.y, 120, (window.__hl?.length > 1 ? 'rgba(255,190,100,1)' : game.boss.glow) || 'rgba(120,70,255,1)', 0.35);
   ctx.globalAlpha = 1;
   ctx.globalCompositeOperation = 'source-over';
 }
@@ -647,7 +647,8 @@ function drawBossFrame(ctx, e, white = false) {
 }
 addMonster('boss', { draw: (ctx, e) => drawBossFrame(ctx, e) });
 addBoss('author', { draw: (g, e, look, white) => drawBoss(e, look, white) });
-addBoss('harbourmaster', { draw: drawHarbourmaster });
+import { drawHarbourLook } from './art/harbour-looks.js';
+addBoss('harbourmaster', { draw: (g, e, look, white) => { const k = window.__hl; if (!k) return drawHarbourmaster(g, e, look, white); if (!white) drawHarbourLook(g, k, { flip: e.h.lane === 0 && ['sail', 'swap', 'back'].includes(e.h.mode), aim: look, time: e.t, phase: e.phase }); } });
 
 /** The title only: now and then the top right wall lamp dims and comes back (title-flicker.js). Off with reduced motion or without flashes. */
 const flicker = {};
