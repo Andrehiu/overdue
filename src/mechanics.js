@@ -23,6 +23,7 @@
 //   frozen() · holdSpawns()             true = monsters and their pages stand still · no new ones arrive
 //   paintFloor(g)         baked into the floor · drawOver(ctx) right after the monsters
 //   ownsStrip()           true = its own line stands under ROOM n/n · goalSpot() = { x, y } of the next thing to do, or null: monsters hit beside it flash softer
+//   hidesTitle()          true = something hangs over ROOM n/n and the noise bar: they are not drawn
 //   litToo()              extra figures ({ type, x, y, paint(ctx, e, env) }) that get the moonlit edge in the dark
 //   drawMarker(ctx)       the very last thing in the room, over damage numbers, under the HUD
 //   drawFloor(ctx)        floor decals · drawTells(ctx) under the enemy pages and the lights · drawAbove(ctx) after the lights · drawHud(ctx)

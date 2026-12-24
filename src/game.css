@@ -62,6 +62,7 @@ body.touch.in-game #touchUI { display: block; }
 #touchUI .ico { width: 1.5em; height: 1.5em; fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 1px rgba(0,0,0,.8)); }
 #touchUI #btnShhh .ico rect { fill: #fff; stroke: none; }
 #touchUI button.cooling .ico { display: none; }
+@media (max-height: 460px), (max-width: 460px) { #touchUI button.two .ico { display: none; } }   /* BANK over the amount needs the whole ring on a phone */
 #touchUI button.cooling { filter: grayscale(.85) brightness(.75); box-shadow: none; }
 #touchUI :is(#btnDash, #btnShhh) .lbl { font-size: max(1em, var(--room-text, 11px)); }   /* never under 11 px (10 on the smallest phones) */
 #touchUI button.cooling .lbl { font-size: max(.7em, var(--room-text, 11px)); opacity: .8; }

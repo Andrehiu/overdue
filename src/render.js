@@ -30,8 +30,7 @@ import { isWaterType } from './water-enemies.js';
 import { shadowK, drawWorms, drawEnemy as drawArtEnemy, puddleSprite, PUDDLE_HALF } from './enemy-art.js';
 import { drawHarbourmaster } from './art/harbourmaster.js';
 import { covered } from './pictures.js';
-import { lampDim } from './title-flicker.js';
-import { titleTouches } from './title-layer.js';
+import { titleCovers } from './title-shelf-live.js';
 import { motion } from './bookshelf.js';
 import { drawDarkEdges } from './art/dark-monsters.js';
 import { FX, fxDrawFloor, fxDrawWorld, fxDrawTop, fxInked, fxStreak } from './fx.js';
@@ -430,7 +429,7 @@ function fittedBg(s) {
 }
 
 export function render() {
-  if (covered()) return;   // the ending picture fills the screen: nothing under it to draw
+  if (covered() || (game.state === 'title' && titleCovers())) return;   // the ending picture or the title fills the screen: nothing under it to draw
   const s = viewScale * dpr;
   setLookScale(s);
   const tr = game.trauma * game.trauma;
@@ -479,7 +478,7 @@ export function render() {
   if (PERF) drawParticleList(stress.parts);
   if (FX) fxDrawWorld(ctx);
 
-  if (settings.lights) { renderLights(); darkEdges(); if (game.state === 'title') titleLamp(); else titleTouches(null); }
+  if (settings.lights) { renderLights(); darkEdges(); }
   drawLooksTop(ctx);
   drawWarmHit(ctx);
   mech.drawLit?.(ctx);   // after the lights, under every warning (the Conservatory's vine edges)
@@ -668,15 +667,6 @@ addMonster('boss', { draw: (ctx, e) => drawBossFrame(ctx, e) });
 addBoss('author', { draw: (g, e, look, white) => drawBoss(e, look, white) });
 addBoss('harbourmaster', { draw: drawHarbourmaster });
 
-/** The title only: now and then the top right wall lamp dims and comes back (title-flicker.js). Off with reduced motion or without flashes. */
-const flicker = {};
-function titleLamp() {
-  const now = performance.now() / 1000, may = motion() && !$('#title').hidden, k = may ? lampDim(flicker, now) : 0;
-  titleTouches(may ? flicker : null, now, { W, H, lamps: LAMPS, rects: arena.rects }); if (!k) return;
-  const [x, y] = LAMPS.reduce((a, b) => (b[0] - b[1] > a[0] - a[1] ? b : a)), r = 95, g = ctx.createRadialGradient(x, y, 3, x, y, r);
-  g.addColorStop(0, `rgba(9,7,15,${k})`); g.addColorStop(0.35, `rgba(9,7,15,${k * 0.75})`); g.addColorStop(1, 'rgba(9,7,15,0)');
-  ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2);
-}
 /** A thin moonlit edge on every monster outside the light (src/art/dark-monsters.js). The lights are untouched. */
 const darkLight = { lamps: null, player: null, reach: 230, W: 0, H: 0, boss: null, hull: false };
 let darkT = 0;
@@ -936,7 +926,7 @@ function drawHUD() {
   }
   // Wave info
   const left = enemies.length + telegraphs.length + spawnQueue.length;
-  const seen = titleSeen(); ctx.globalAlpha = seen;
+  const seen = mech.hidesTitle?.() ? 0 : titleSeen(); ctx.globalAlpha = seen;
   if (isStory()) {
     txt(`ROOM ${game.wave}/${roomsIn(game.wingN)}`, UW / 2, 26, 18, game.diff && game.diff.kind !== 'normal' ? '#ffd54a' : '#e8d9b0', 'center');
     if (game.state === 'playing' && isSurvive()) drawSurviveTimer();
@@ -1021,7 +1011,7 @@ function titleSeen() {
 }
 
 /** Story rooms show the meter, except while the boss-intro strip covers its spot. */
-export const noiseMeterShown = () => isNoisy() && game.state === 'playing' && !(game.bannerT > 0 && game.bannerTop);
+export const noiseMeterShown = () => isNoisy() && game.state === 'playing' && !(game.bannerT > 0 && game.bannerTop) && !mech.hidesTitle?.();
 
 /** Noise meter under the room label: the bar, the tier marks and the tier name. No red or pink: those mean enemies. */
 function drawNoise(y) {
@@ -1091,7 +1081,7 @@ function setTouchButton(btn, k, secs, label) {
   if (btnCache.get(btn) === key) return;
   btnCache.set(btn, key);
   btn.style.setProperty('--k', k.toFixed(3));
-  btn.classList.toggle('cooling', !ready);
+  btn.classList.toggle('cooling', !ready); btn.classList.toggle('two', label.includes('\n'));
   btn.querySelector('.cd').textContent = text;
   btn.querySelector('.lbl').textContent = label;
 }

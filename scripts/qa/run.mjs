@@ -2171,6 +2171,51 @@ async function resumeFlow(name, viewport) {
   return record.list;
 }
 
+// 2.0.1: the title is the bookshelf: a new player, a returning one and a waiting run, on a phone, a small phone, an iPad and turned.
+async function titleFlow(name, viewport) {
+  const record = recorder(), area = `title/${name}`, ctx = await browser.newContext({ ...devices['iPhone 13 landscape'], viewport, screen: viewport }), page = await ctx.newPage(), errs = [];
+  page.on('pageerror', (e) => errs.push(e.message));
+  const boot = async () => { await page.goto(URL0); await page.waitForFunction(() => window.__overdue && document.querySelector('.title-shelf')?.width > 0); };
+  const look = async (tag, more = '') => {
+    await page.screenshot({ path: join(OUT, `title-${tag}-${name}.png`), animations: 'disabled' });
+    const noFs = await page.addStyleTag({ content: '.fs-only { display: none !important; }' });   // as on an iPhone
+    await page.screenshot({ path: join(OUT, `title-${tag}-${name}-iphone.png`), animations: 'disabled' }); await noFs.evaluate((e) => e.remove());
+    const out = await page.evaluate(() => {
+      const t = document.getElementById('title'), on = (e) => e.offsetParent && e.getClientRects().length, bs = [...t.querySelectorAll('button')].filter(on);
+      return { fits: t.scrollHeight <= t.clientHeight + 2, small: bs.filter((b) => b.offsetHeight < 44).map((b) => b.dataset.act), cut: [...t.querySelectorAll('h1, p, button, .cap')].filter((e) => on(e) && e.scrollWidth > e.clientWidth + 2).map((e) => e.textContent.trim().slice(0, 30)),
+        tiny: [...t.querySelectorAll('.cap')].filter(on).filter((c) => parseFloat(getComputedStyle(c).fontSize) < 11).length, buttons: bs.length, menus: bs.map((b) => b.dataset.act), cap: t.querySelector('#btnContinue .cap').textContent };
+    });
+    record(area, `${tag}: fits, every button 44 px, no words cut or under 11 px`, out.fits && !out.small.length && !out.cut.length && !out.tiny && (tag === 'new' || ['play', 'shop', 'howto', 'leaderboard', 'codex', 'settings'].every((a) => out.menus.includes(a))) && (!more || out.cap.endsWith(more)), JSON.stringify(out));
+  };
+  try {
+    await ctx.addInitScript(() => { try { if (!localStorage.getItem('overdue.tips.v1')) localStorage.setItem('overdue.tips.v1', '{"seen":["a2hs-off","bag-unlock"]}'); } catch { /* blocked */ } });
+    await boot(); await look('new');
+    await page.evaluate(() => { localStorage.setItem('overdue.tips.v1', '{"seen":["a2hs-off","bag-unlock","firstrun"]}'); __overdue.unlockAll(); __overdue.setFines(1234); localStorage.setItem('overdue.best.v1', '{"score":900,"wave":6}'); localStorage.setItem('overdue.codex.v1', '{"seen":["damage"],"found":[]}'); });
+    await boot(); await look('returning');
+    await page.evaluate(() => { __overdue.startRun('story', 13); __overdue.startWave(3); });
+    await boot(); await look('waiting', 'room 3');
+    for (const fines of [23456, 123456]) {
+      const out = await page.evaluate((n) => {
+        __overdue.setFines(n);
+        const b = document.querySelector('#title .shop-btn'), box = b.getBoundingClientRect(), r = document.createRange(), out = [];
+        for (const part of b.childNodes) { r.selectNodeContents(part); for (const q of r.getClientRects()) out.push(Math.max(box.left - q.left, q.right - box.right, box.top - q.top, q.bottom - box.bottom)); }
+        const cap = b.querySelector('.cap');
+        return { over: Math.round(Math.max(...out)), px: parseFloat(getComputedStyle(cap).fontSize), cap: cap.textContent };
+      }, fines);
+      record(area, `${fines.toLocaleString('en-US')} fines stay inside the Renovations button, caption 11 px or more`, out.over < -1 && out.px >= 11 && /fines to spend$/.test(out.cap), JSON.stringify(out));
+    }
+    const edges = await page.evaluate(() => { const r = document.getElementById('title').getBoundingClientRect(); return [r.left, r.top, innerWidth - r.right, innerHeight - r.bottom].map(Math.round); });
+    record(area, 'the wall fills the whole screen', edges.every((e) => e <= 0), edges.join(', '));
+    const still = await page.evaluate(async () => { const c = document.getElementById('game'), a = c.toDataURL(); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); return a === c.toDataURL(); });
+    record(area, 'the room behind the title is not drawn', still);
+    await page.click('#title [data-act=story]');
+    record(area, 'Choose a book: the shelf comes up into the light', await page.evaluate(() => document.getElementById('story').classList.contains('from-title')));
+    record(area, 'no page errors', !errs.length, errs.slice(0, 3).join('; '));
+  } catch (e) { record(area, 'title flow', false, e.message.split('\n')[0]); }
+  await ctx.close();
+  return record.list;
+}
+
 async function specialsFlow(name, viewport) {
   const record = recorder(), area = `specials/${name}`, ctx = await browser.newContext({ ...devices['iPhone 13 landscape'], viewport, screen: viewport }), page = await ctx.newPage(), errs = [];
   page.on('pageerror', (e) => errs.push(e.message));
@@ -2268,7 +2313,7 @@ async function roomTextFlow(name, viewport) {
       ...[8, 15, 18, 23, 28, 33, 38, 43].map((w) => [`boss-${w}`, (O, q) => { O.startRun('story', q, { noGuide: true }); O.startWave(9); O.god(); for (let i = 0; i < 2400 && !(O.game.boss && O.game.bannerT > 0 && O.game.bannerTop); i++) O.stepN(1); O.stepN(60); }, w]),
       ...['author-night', 'author-sunken', 'author-horror', 'author-western', 'author-green', 'author-clock', 'author-draft'].map((k) => [k, (O, q) => { O.startAuthor(q, 20); O.god(); O.game.bannerT = 0; for (let i = 0; i < 2400 && !O.nameCard(); i++) O.stepN(1); O.stepN(30); }, k]),
       ['endless-boss', (O) => { O.startRun('endless'); O.startWave(10); O.god(); O.stepN(500); }],
-      ['duel-bell', (O) => { O.startRun('story', 24); O.startWave(3); O.god(); for (let i = 0; i < 7200 && O.duel?.duel?.state !== 'toll'; i++) { O.player.hp = 999; O.stepN(1); } O.stepN(20); }],
+      ['duel-bell', (O) => { O.startRun('story', 24); O.startWave(3); O.god(); for (let i = 0; i < 7200 && O.duel?.duel?.state !== 'toll'; i++) { O.player.hp = 999; O.stepN(1); } O.stepN(20); window.__bellOver = O.noiseMeterShown(); }],
       ['trapped', (O) => { for (let k = 0; k < 30; k++) { O.startRun('story', [7, 12, 17, 22, 27, 32][k % 6]); const q = O.lib.plan(); if (q) { O.startWave(q.room); O.god(); O.stepN(500); break; } } }],
     ];
     const least = viewport.width === 667 ? 10 : 11, bad = { small: [], font: [], cut: [], over: [], rule: [] }; let words = 0;
@@ -2292,6 +2337,7 @@ async function roomTextFlow(name, viewport) {
     record(area, "every word in a room is in the menus' rounded font", !bad.font.length, bad.font.join('; '));
     record(area, 'no word is cut off at the edge of the screen', !bad.cut.length, bad.cut.join('; '));
     record(area, "a special room's rule stays under its timer", !bad.rule.length, bad.rule.join('; '));
+    record(area, "the duel bell hangs alone: no noise bar and no room number under it", await page.evaluate(() => window.__bellOver) === false);
     record(area, 'no line lies on another', !bad.over.length, bad.over.join('; '));
     const deals = [];
     for (const n of [3, 4, 5]) {   // the perk screen: a Masterwork message lies on no card, the hint line on no tag
@@ -3492,6 +3538,7 @@ async function basicsFlow() {
   if (want('endscreen')) tasks.push(() => endScreenEdgeFlow());
   if (want('menus') || want('menustyle')) tasks.push(() => menuStyleFlow());
   if (want('perfmeter')) tasks.push(() => perfMeterFlow());
+  if (want('title')) for (const [n, w, h] of [['844x390', 844, 390], ['667x331', 667, 331], ['ipad', 1180, 820], ['portrait', 390, 844]]) tasks.push(() => titleFlow(n, { width: w, height: h }));
   if (want('resume')) for (const [n, w, h] of [['844x390', 844, 390], ['667x331', 667, 331]]) tasks.push(() => resumeFlow(n, { width: w, height: h }));
   if (want('newplayer')) for (const [name, opts] of TARGETS) tasks.push(() => newPlayerFlow(name, opts));
   if (want('newperks')) tasks.push(() => newPerksFlow(...TARGETS[0]));
