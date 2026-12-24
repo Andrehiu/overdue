@@ -11,6 +11,7 @@ const SHHH_WHEN = { early: 0, rowdy: 0.6, riot: 0.88, never: Infinity };
 let SHHH_AT = 0;
 const PULL = 1.2;                       // orbit builds are drawn toward the nearest melee enemy (cost units, see chooseMove)
 const HUG = 30;                         // px: an orbit build keeps ordinary enemies this much closer than other builds do (books only hit what is in reach)   // chance the bot notices a given shockwave ring (v1.19.1: 1.19.0 never dodged rings, which killed it far more than people die)
+const SPECIAL_DODGE = 90, SPECIAL_PULL = 0.6;   // special rooms: dodge anything this close (px); what heading for the goal is worth against it
 const DECIDE_EVERY = 4;                 // steps (1/120 s each): the bot re-thinks at 30 Hz
 
 /** Play one run. progress = the save to start from. Never throws: failures come back as outcome 'error'. */
@@ -30,6 +31,7 @@ export function playRun(o, { wing, policy, progress, force = [], ban = [], build
     for (const [id, lvl] of force) for (let i = 0; i < lvl; i++) o.grant(id);   // --force-perks: bot only, never in the game
     const t0 = Date.now();
     let prev = null, stuck = 0, outcome = null, timeoutLeft = null, timeoutDump = null, lastDoor = null, seen = 0;
+    let sp = null;                      // the special room (2.1), if this run reached it
     const trace = [];                   // per room: hearts on entry and the door taken (for diagnosing spike rooms)
     for (let guard = 0; guard < 3e6 && !outcome; guard++) {
       const st = g.state;
@@ -49,12 +51,13 @@ export function playRun(o, { wing, policy, progress, force = [], ban = [], build
       }
       if (st !== 'playing' && st !== 'waveclear' && st !== 'dying') { outcome = 'error'; errors.push(`unexpected state ${st}`); break; }
       stuck = 0;
-      if (st === 'playing' && g.wave !== seen) { seen = g.wave; trace.push({ room: g.wave, hp: o.player.hp, door: lastDoor, taken: { ...o.runCounters.taken } }); lastDoor = null; }
+      if (st === 'playing' && g.wave !== seen) { seen = g.wave; trace.push({ room: g.wave, hp: o.player.hp, at: g.playTime, door: lastDoor, taken: { ...o.runCounters.taken } }); lastDoor = null; }
       if (st === 'playing') {
         if (g.waveT > roomTimeout || Date.now() - t0 > wallMs) { outcome = 'timeout'; timeoutLeft = o.enemies.map((e) => `${e.type}${e.under ? '~' : ''}@${Math.round(Math.hypot(e.x - o.player.x, e.y - o.player.y))}`).join(','); timeoutDump = { shape: o.arena.shape, grid: o.grid(), p: [Math.round(o.player.x), Math.round(o.player.y)], e: o.enemies.map((e) => [e.type, Math.round(e.x), Math.round(e.y), Math.round(e.r), +(e.ghostT || 0).toFixed(1), !!e.tryMove, !!e.under]) }; break; }
         prev = think(o, prev, human, book && ((mv) => book(o, mv, mem, { human, hunt, loud, careless, style })));
       } else o.setBotInput({ x: 0, y: 0 });
       o.stepN(human ? HUMAN_DECIDE_EVERY : DECIDE_EVERY);
+      if (o.special) sp = { id: o.special.id, room: g.wave, over: o.special.over, t: Math.round(o.special.t), n: o.special.goal.n, of: o.special.goal.of };
       const R = o.duel;   // The Western: what every duel of the run came to
       if (R?.duel) { mem.duels ||= { rooms: 0, clean: 0, early: 0, late: 0 }; if (mem.room !== R) { mem.room = R; mem.duels.rooms++; mem.last = { clean: 0, early: 0, late: 0 }; } for (const k of ['clean', 'early', 'late']) { mem.duels[k] += R.stats[k] - mem.last[k]; mem.last[k] = R.stats[k]; } }
       if (g.boss) bossSecs += (human ? HUMAN_DECIDE_EVERY : DECIDE_EVERY) / 120;
@@ -70,7 +73,7 @@ export function playRun(o, { wing, policy, progress, force = [], ban = [], build
     const sm = o.statusMetrics;   // v1.15.0 status perks: stun shares, chain and burst numbers (src/status.js)
     if (sm) metrics.status = { kills: sm.kills, inkKills: sm.inkKills, bursts: sm.bursts, burstHist: sm.burstHist.slice(), maxStatusKills1s: sm.maxStatusKills1s, maxPopChain: sm.maxPopChain, bossSec: sm.bossSec, bossFrozenSec: sm.bossFrozenSec, eliteSec: sm.eliteSec, eliteFrozenSec: sm.eliteFrozenSec };
     const n = g.noise, nz = n && { banked: n.banked, lost: Math.round(n.lost), shushes: n.shushes, peak: Math.round(n.peak * 100) / 100, maxPot: Math.round(maxPot) };
-    return { noise: nz, wing, policy, build: buildName, picks: g.picks.slice(), owned: { ...g.owned }, outcome, timeoutLeft, timeoutDump, room, hearts: o.player.hp, fines: banked ?? Math.round(g.fines), time: Math.round(g.playTime), kills: g.kills, errors, trace, metrics, ghost: [o.ghostStat.g, o.ghostStat.n], record: g.lastRun, bossSecs, pageSeen, pageFound: g.pageFound, duels: mem.duels, quiet: g.quiet ? { ...g.quiet } : null, lures: mem.lures || 0, warns: mem.warns || 0, wet: mem.wet || 0, frames: mem.frames || 0 };
+    return { sp, noise: nz, wing, policy, build: buildName, picks: g.picks.slice(), owned: { ...g.owned }, outcome, timeoutLeft, timeoutDump, room, hearts: o.player.hp, fines: banked ?? Math.round(g.fines), time: Math.round(g.playTime), kills: g.kills, errors, trace, metrics, ghost: [o.ghostStat.g, o.ghostStat.n], record: g.lastRun, bossSecs, pageSeen, pageFound: g.pageFound, duels: mem.duels, quiet: g.quiet ? { ...g.quiet } : null, lures: mem.lures || 0, warns: mem.warns || 0, wet: mem.wet || 0, frames: mem.frames || 0 };
   } catch (e) {
     return { wing, policy, outcome: 'error', room: g.wave, hearts: 0, fines: 0, time: Math.round(g.playTime || 0), errors: [String(e && e.message || e)] };
   } finally {
@@ -102,7 +105,8 @@ export function think(o, prev, human, book = null) {
   const stamps = (o.stamps || []).filter((m) => { if (m.noticed === undefined) m.noticed = Math.random() < RING_DODGE; return m.noticed; }).map((m) => ({ x: m.x, y: m.y, r: o.stampR }));   // Due Date rings (v1.21.0): same "people miss some" rule
   const tethers = o.tethers().filter((t) => { if (t.e.noticed === undefined) t.e.noticed = Math.random() < RING_DODGE; return t.e.noticed; });   // Bound Together lines (v1.22.0)
   const puddles = o.puddles.map((m) => ({ x: m.x, y: m.y, r: o.puddleR }));
-  let mv = chooseMove({ x: p.x, y: p.y, threats, rings, stamps, tethers, puddles, hug: o.stats.orbiters ? HUG : 0, pull: o.stats.orbiters ? { list: o.enemies.filter((e) => !e.dead && e.type !== 'patron'), k: PULL } : null, isSolid: o.isSolid, W: o.W, H: o.H, prev });
+  const field = { x: p.x, y: p.y, threats, rings, stamps, tethers, puddles, hug: o.stats.orbiters ? HUG : 0, pull: o.stats.orbiters ? { list: o.enemies.filter((e) => !e.dead && e.type !== 'patron'), k: PULL } : null, isSolid: o.isSolid, W: o.W, H: o.H, prev };
+  let mv = chooseMove(field);
   // Closest thing that will hit us: used for dashing, and to pick a direction if we would otherwise stand still.
   let nearest = null, nd = Infinity, close = 0, danger = false;
   for (const t of threats) {
@@ -119,7 +123,10 @@ export function think(o, prev, human, book = null) {
     mv = { x: mv.x * c - mv.y * sn, y: mv.x * sn + mv.y * c };
   }
   const special = o.special && !o.special.over ? o.special : null;   // 2.1: walk the room's goal unless something is on us
-  if (special) { if (!(nd < 40)) { const to = special.bot(), d = Math.hypot(to.x - p.x, to.y - p.y) || 1; mv = { x: (to.x - p.x) / d, y: (to.y - p.y) / d }; } }
+  if (special) {   // walk the goal; with something close, pick the dodging step that still heads there, as a person does
+    const to = special.bot(), d = Math.hypot(to.x - p.x, to.y - p.y) || 1, goal = { x: (to.x - p.x) / d, y: (to.y - p.y) / d, k: SPECIAL_PULL };
+    mv = nd < SPECIAL_DODGE ? chooseMove({ ...field, goal }) : goal;
+  }
   else if (book) mv = book(mv);
   const trap = o.game.who === 'archivist' ? trapper(o, p, nd, mv) : null;
   if (trap) mv = trap.mv;

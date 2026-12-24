@@ -55,7 +55,7 @@ const play = async (wing, progress, seed) => {
     window.__reseed((seed * 2654435761) >>> 0);
     window.__overdue.game.time = 0;
     const r = m.playRun(window.__overdue, { wing, policy, progress, human, hunt, loud, style });
-    return { quiet: r.quiet, duels: r.duels, outcome: r.outcome, killer: r.record?.killer, room: r.room, errors: r.errors, taken: r.metrics?.taken || {}, bossSecs: r.bossSecs, pageSeen: r.pageSeen, pageFound: r.pageFound, warns: r.warns, wet: r.wet, frames: r.frames, trace: r.trace, time: window.__overdue.game.time, after: window.__overdue.progress };
+    return { sp: r.sp, quiet: r.quiet, duels: r.duels, outcome: r.outcome, killer: r.record?.killer, room: r.room, errors: r.errors, taken: r.metrics?.taken || {}, bossSecs: r.bossSecs, pageSeen: r.pageSeen, pageFound: r.pageFound, warns: r.warns, wet: r.wet, frames: r.frames, pt: r.time, trace: r.trace, time: window.__overdue.game.time, after: window.__overdue.progress };
   }, { wing, progress, seed, policy: POLICY || (wing > 18 ? 'mixed' : 'rare'), human: HUMAN, hunt: HUNT, loud: LOUD, style: STYLE });
   await page.context().close();
   return out;
@@ -122,6 +122,7 @@ for (const wing of MEASURE) {
     + (q.time ? ` · Quiet One hits/min ${(q.hits * 60 / q.time).toFixed(2)}` : '')
     + ` · hearts lost ${Object.entries(lost).sort((a, b) => b[1] - a[1]).slice(0, arg('all', '') ? 99 : 8).map(([k, v]) => `${k} ${v}`).join(', ')}`
     + (arg('rooms', '') ? ` · ${roomReport(out, Number(arg('rooms', '')))}` : '')
+    + (arg('json', '') ? `\nJSON ${JSON.stringify(out.map((r) => ({ o: r.outcome, room: r.room, sp: r.sp, end: r.pt, rooms: r.trace.map((t, i) => { const a = r.trace[i + 1]?.taken || r.taken; return { room: t.room, secs: Math.round((r.trace[i + 1]?.at ?? r.pt) - t.at), lost: Object.entries(a).reduce((s, [k, v]) => s + Math.max(0, v - (t.taken[k] || 0)), 0) }; }) })))}` : '')
     + (PAGES[wing] ? ` · page out ${n((r) => r.pageSeen)}, found ${n((r) => r.pageFound)}` : '') + (errors.length ? ` · errors ${errors.length}: ${errors[0]}` : ''));
 }
 await browser.close(); server.close();

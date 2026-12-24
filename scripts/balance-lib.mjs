@@ -129,6 +129,8 @@ export function chooseMove(s) {
     const ex = Math.min(qx, s.W - qx), ey = Math.min(qy, s.H - qy);
     const px = ex < 70 ? (70 - ex) / 70 : 0, py = ey < 70 ? (70 - ey) / 70 : 0;
     cost += 3 * (px + py) + 6 * px * py;
+    // A place we are trying to get to (2.1 special rooms): s.goal = { x, y (unit direction), k (how much it is worth) }.
+    if (s.goal) cost -= s.goal.k * (dx * s.goal.x + dy * s.goal.y);
     if (s.prev) cost -= 0.25 * (dx * s.prev.x + dy * s.prev.y);   // small bias against jitter
     if (cost < bestCost) { bestCost = cost; best = { x: dx, y: dy }; }
   }

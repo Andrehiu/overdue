@@ -6,7 +6,7 @@ import { TAU } from '../util.js';
 import { route } from './place.js';
 
 // limit: until the hour strikes. pull: seconds on the brake. spin: rad/s. slip: how fast a half-pulled brake lets go.
-const TIERS = { 1: { limit: 68, pull: 4.5, spin: 0.62, slip: 0 }, 2: { limit: 62, pull: 4.6, spin: 0.62, slip: 0.25 } };
+const TIERS = { 1: { limit: 68, pull: 4.5, spin: 0.62, slip: 0 }, 2: { limit: 74, pull: 4.6, spin: 0.62, slip: 0.25 } };
 export const REACH = 34;
 const RIM = 0.66;   // the brake's distance from the hub, as a share of the gear's radius
 const PACE = 0.64;
