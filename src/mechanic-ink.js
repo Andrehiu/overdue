@@ -3,7 +3,7 @@
 import { ROUND, readable } from './roomtext.js';
 import { W, H, CELL, COLS, ROWS } from './arena.js';
 import { newInk, step as stepInk, shush, erase, isClearAt, isHoleAt, isSolidAt } from './ink.js';
-import { ghostKeepOut, newTypos, newPen, newBlot, newDraft, split, struck, stepAll } from './unwritten-enemies.js';
+import { ghostKeepOut, newTypos, newPen, newBlot, newDraft, split, struck, stepAll, lanesOut } from './unwritten-enemies.js';
 import { fitFloor, rectsOf, openStage, fitTypos, fitPen, fitBlot, fitDraft } from './fit/unwritten.js';
 import { figure, override } from './fit/common.js';
 import * as ART from './art/unwritten.js';
@@ -342,6 +342,7 @@ addMechanic('ink', {
   step(dt) {
     if (!R) return;
     if (R.extra !== 1) { game.noise.extra *= R.extra; R.extra = 1; }
+    monsterEnv.lanes = lanesOut(enemies.map((e) => !e.dead && (e.gw || e.type === 'pen' && e.w)));
     stepRoom(dt);
   },
   noise,

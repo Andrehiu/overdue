@@ -136,8 +136,8 @@ function marks(ctx, x, y, w, h, env, t, s = 1) { const o = env.motion ? 2.5 + 2.
 function warnMark(ctx, x, y, env, t, s = 1) { put(ctx, bang(), x, y, s * (env.motion ? 1.05 + 0.5 * Math.exp(-t * 9) : 1.05)); }
 /** A danger area: faint, with a stronger part that grows to full as the blow comes. path(k) adds the shape at size k. */
 function area(ctx, path, k) {
-  ctx.fillStyle = 'rgba(255,77,94,0.17)'; ctx.beginPath(); path(1); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.stroke(); ctx.strokeStyle = SIGN.danger; ctx.lineWidth = 2.6; ctx.stroke();
-  if (k > 0.02) { ctx.fillStyle = 'rgba(255,77,94,0.34)'; ctx.beginPath(); path(k); ctx.fill(); }
+  ctx.fillStyle = 'rgba(255,77,94,0.09)'; ctx.beginPath(); path(1); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.stroke(); ctx.strokeStyle = SIGN.danger; ctx.lineWidth = 2.6; ctx.stroke();
+  if (k > 0.02) { ctx.fillStyle = 'rgba(255,77,94,0.24)'; ctx.beginPath(); path(k); ctx.fill(); }
 }
 /** Danger areas leave a clear round window over env.look (the player), so whoever stands in one is never tinted or lined over. */
 const CLEAR = 27;
@@ -213,7 +213,7 @@ export function drawTickTell(ctx, e, env) {
   if (s === 'burst') { const q = progress(e, 0.4); if (q >= 1) return; ctx.globalAlpha = 1 - q * 0.6; for (const [c, w] of [[INK, 9], [SIGN.dust, 5]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.arc(e.x, e.y, R * (m ? 0.5 + 0.5 * Math.sqrt(q) : 1), 0, TAU); ctx.stroke(); } ctx.globalAlpha = (1 - q) * 0.7; put(ctx, boom(), e.x, e.y, R / 37 * (m ? 0.45 + 0.55 * Math.sqrt(q) : 0.85)); ctx.globalAlpha = 1; return; }
   if (s === 'defeated') return;
   if (s === 'warn') { const D = e.range ?? 110, q = progress(e, 0.6); spare(ctx, env, () => { at(ctx, e.x, e.y, 0, 1, 1, () => area(ctx, (u) => ctx.arc(0, 0, D * u, 0, TAU), q)); chevs(ctx, e.x, e.y, a, 34 * k, D - 14, 30, 0.75); }); }
-  if (s === 'jump' && e.land) spare(ctx, env, () => { const p = e.land, h = p.half; ctx.fillStyle = 'rgba(255,77,94,0.17)'; at(ctx, e.x, e.y, Math.atan2(p.y - e.y, p.x - e.x), 1, 1, () => { ctx.beginPath(); ctx.roundRect(-h, -h, Math.hypot(p.x - e.x, p.y - e.y) + h * 2, h * 2, h); ctx.fill(); }); at(ctx, p.x, p.y, 0, 1, 1, () => area(ctx, (u) => ctx.arc(0, 0, p.r * u, 0, TAU), 1)); });
+  if (s === 'jump' && e.land) spare(ctx, env, () => { const p = e.land, h = p.half; ctx.fillStyle = 'rgba(255,77,94,0.09)'; at(ctx, e.x, e.y, Math.atan2(p.y - e.y, p.x - e.x), 1, 1, () => { ctx.beginPath(); ctx.roundRect(-h, -h, Math.hypot(p.x - e.x, p.y - e.y) + h * 2, h * 2, h); ctx.fill(); }); at(ctx, p.x, p.y, 0, 1, 1, () => area(ctx, (u) => ctx.arc(0, 0, p.r * u, 0, TAU), 1)); });
   if (s === 'ride' || s === 'thrown') { const n = countOf(e); if (n <= 3) { ctx.globalAlpha = [0, 1, 0.75, 0.5][n]; blast(ctx, e.x, e.y, R, s === 'ride' ? (3 - n + clamp01(e.pip ?? t % 1)) / 3 : 0); ctx.globalAlpha = 1; } }
   if (!e.flash) tickFig(ctx, e, o, () => { ctx.globalAlpha = s === 'ride' || s === 'jump' || s === 'thrown' ? 0.8 : DIM_LIFT; tickLegs(ctx, env, o); put(ctx, tickBody(o.f)); ctx.globalAlpha = 1; put(ctx, tickGlow(o.f)); if (o.f !== 'hit') pupils(ctx, T_EYES, 4, lookAt(e, env), 1, o.f === 'calm' ? INK : HOT); });
   if (s === 'walk') { const u = m ? (env.time + (e.seed || 0)) % 1 : 0.2; if (u < 0.45) { ctx.globalAlpha = 1 - u / 0.45; for (const d of [-1, 1]) arcs(ctx, e.x, e.y - 4 * k, (24 + u * 12) * k, d > 0 ? -0.5 : Math.PI + 0.5, 0.35, SIGN.dust, 2.2); ctx.globalAlpha = 1; } }   // every tick can be seen

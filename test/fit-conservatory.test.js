@@ -12,7 +12,7 @@ const C = await import('../src/art/conservatory.js');
 const src = readFileSync(new URL('../src/conservatory-enemies.js', import.meta.url), 'utf8');
 const W = 900, H = 600, env = (x, y, free = () => true) => ({ W, H, free, player: { x, y, r: PLAYER_R } }), P = PLAYER_R, art = { time: 1, motion: true };
 /** Shapes of the danger colour that show the whole attack (not the part that fills up). */
-const danger = (tell, f) => { const c = traceCtx(); tell(c, f, art); return c.shapes.filter((s) => s.fill === 'rgba(255,77,94,0.17)'); };
+const danger = (tell, f) => { const c = traceCtx(); tell(c, f, art); return c.shapes.filter((s) => s.fill === 'rgba(255,77,94,0.09)'); };
 const box = (r, x = 450, y = 300) => [x - r, y - r, x + r, y + r];
 const gaps = {}; const ok = (name, r) => { gaps[name] = +r.gap.toFixed(1); assert.ok(r.hits > 20 && r.drawn > 20, `${name}: ${r.hits} hits`); assert.ok(r.gap <= 4, `${name}: ${r.gap.toFixed(1)} px at ${r.at}`); };
 

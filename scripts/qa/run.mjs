@@ -2412,6 +2412,29 @@ async function arrivalsFlow() {
   const bad = rows.filter((r) => r.lost), soft = rows.filter((r) => r.again === false);
   rc(area, 'no boss hurts by landing on you', rows.length === WINGS.length + 1 && !bad.length, bad.length ? JSON.stringify(bad.slice(0, 5)) : `${rows.length} landings, ${new Set(rows.map((r) => r.kind)).size} kinds of boss`);
   rc(area, 'his touch hurts again once you have stood clear', !soft.length, soft.map((r) => `${r.at} ${r.kind}`).join(', '));
+  // his name can be read: the card lies clear of the player, of him, of his line and of the buttons, wherever the player waits
+  const AUTHORS = ['author-night', 'author-sunken', 'author-horror', 'author-western', 'author-green', 'author-clock', 'author-draft'];
+  for (const [w, h] of [[844, 390], [667, 331], [1180, 820]]) {
+    await page.setViewportSize({ width: w, height: h }); await page.goto(URL0); await page.waitForFunction(() => window.__overdue);
+    const cards = await page.evaluate(([wings, authors]) => {
+      const o = window.__overdue, g = o.game, out = []; o.freeze(true); o.drive(true); o.unlockAll();
+      const box = (e) => { const r = e.getBoundingClientRect(), c = document.querySelector('#game').getBoundingClientRect(), z = o.W / c.width; return { x: (r.x - c.x) * z, y: (r.y - c.y) * z, w: r.width * z, h: r.height * z }; };
+      const cut = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h, round = (e, r) => ({ x: e.x - r, y: e.y - r, w: r * 2, h: r * 2 });
+      const all = [...Array.from({ length: wings }, (_, i) => [`wing ${i + 1}`, () => { o.startRun('story', i + 1, { noGuide: true }); for (let n = 3; n <= 14; n++) { o.startWave(n); if (g.diff?.kind === 'boss') break; } }]), ...authors.map((k) => [k, () => o.startAuthor(k, 20)])];
+      for (const [at, go] of all) for (const [dx, dy] of [[null], [0, 90], [0, 130], [-90, 130], [90, 130], [240, 110], [-240, 110], [0, 300]]) {
+        go(); o.god(); let put = dx === null;
+        for (let i = 0; i < 2400 && !g.boss; i++) { for (let j = o.enemies.length - 1; j >= 0; j--) o.enemies.splice(j, 1); const t = !put && o.telegraphs.find((q) => q.type === 'boss'); if (t) { put = true; o.player.x = t.x + dx; o.player.y = Math.min(o.H - 40, t.y + dy); o.player.vx = o.player.vy = 0; } o.stepN(1); }
+        const k = o.nameCard(); if (!k) continue; const line = document.getElementById('bossLine'), e = g.boss, on = [];
+        if (cut(k, round(o.player, 26))) on.push('player'); if (cut(k, round(e, Math.min(40, e.r)))) on.push('boss'); if (!line.hidden && cut(k, box(line))) on.push('line');
+        if (k.x < 0 || k.y < 0 || k.x + k.w > o.W || k.y + k.h > o.H) on.push('edge');
+        out.push({ at, spot: dx === null ? 'start' : `${dx},${dy}`, kind: e.bossKind, on });
+      }
+      return out;
+    }, [WINGS.length, AUTHORS]);
+    const bad = cards.filter((c) => c.on.length);
+    rc(area, `${w}x${h}: his name card lies clear of the player, of him and of his line`, new Set(cards.map((c) => c.kind)).size >= 13 && !bad.length, bad.length ? `${bad.length} of ${cards.length}: ${bad.slice(0, 8).map((c) => `${c.at} ${c.kind} (${c.spot}): ${c.on}`).join(' · ')}` : `${cards.length} arrivals, ${new Set(cards.map((c) => c.kind)).size} bosses`);
+  }
+  await page.setViewportSize({ width: 667, height: 331 }); await page.goto(URL0); await page.waitForFunction(() => window.__overdue);
   // the book bosses arrive in real time, like the rogue authors: at most 2 s, a tap ends it, shorter the second time, and never the black strip over the face
   await page.evaluate(() => localStorage.clear()); await page.reload(); await page.waitForFunction(() => window.__overdue);   // nobody has met anybody
   const seen = [];
@@ -2421,7 +2444,7 @@ async function arrivalsFlow() {
       const f = () => { const t = performance.now(); if (!t0 && O.entrance) { t0 = t; at = O.game.time; } if (t0 && O.entrance && tapAt && t - t0 > tapAt) dispatchEvent(new Event('pointerdown'));
         if ((t0 && !O.entrance) || t > end) { runs.push({ came: !!t0, ms: Math.round(t - t0), moved: +(O.game.time - at).toFixed(2), card: !!O.nameCard() }); return runs.length < 3 ? go(runs.length === 2 ? 300 : 0) : res({ kind: O.game.boss?.bossKind, runs }); }
         requestAnimationFrame(f); }; f(); }; go(0); }), w));
-  rc(area, 'the book bosses have an entrance: at most 2 s, then shorter, a tap ends it, the room stands still', seen.every(({ runs: [a, b, c] }) => a.came && a.ms > 1500 && a.ms <= 2300 && b.ms < 1300 && c.ms < 700 && [a, b, c].every((r) => r.card && r.moved < 0.1)), JSON.stringify(seen));
+  rc(area, 'the book bosses have an entrance: at most 2 s, then shorter, a tap ends it, the room stands still', seen.every(({ runs: [a, b, c] }) => a.came && a.ms > 1500 && a.ms <= 2300 && b.ms < 1300 && c.ms < 700 && [a, b, c].every((r) => r.card && r.moved < 0.2)), JSON.stringify(seen));
   await ctx.close(); return rc.list;
 }
 

@@ -13,7 +13,7 @@ const NA = await import('../src/art/night-editor.js'), SA = await import('../src
 
 const src = (f) => readFileSync(new URL(`../src/${f}.js`, import.meta.url), 'utf8'), DT = 1 / 240, art = { time: 1, motion: true }, W = 1260, H = 570;
 const env = (x, y, o) => ({ W, H, player: { x, y, r: P }, playerSpeed: 210, playerVel: { x: 0, y: 0 }, noise: 0.9, level: 2, hpFrac: 1, ...o });
-const RED = /rgba\(255,77,94,0\.1[67]\)/, red = (draw) => { const c = traceCtx(); draw(c); return c.shapes.filter((s) => RED.test(s.fill)); };
+const RED = /rgba\(255,77,94,0\.(?:09|1[67])\)/, red = (draw) => { const c = traceCtx(); draw(c); return c.shapes.filter((s) => RED.test(s.fill)); };
 const gaps = {}; const ok = (name, r) => { gaps[name] = Math.max(gaps[name] || 0, +r.gap.toFixed(1)); assert.ok(r.hits > 15 && r.drawn > 15, `${name}: ${r.hits} hits, ${r.drawn} drawn`); assert.ok(r.gap <= 4, `${name}: ${r.gap.toFixed(1)} px at ${r.at}`); };
 const clone = (e) => { const { rng, ...rest } = e, c = structuredClone(rest); c.rng = Object.assign(Object.create(Object.getPrototypeOf(rng)), rng); return c; };
 

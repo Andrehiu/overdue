@@ -9,7 +9,7 @@ import { lineOfSight } from '../src/flowfield.js';
 import { chooseTarget } from '../src/autoaim.js';
 import { makePath } from '../src/quiet-one.js';
 import { NOISE } from '../src/noise.js';
-import { UNWRITTEN as U, stepAll, struck, split, newTypos, spell, newPen, newBlot, newDraft, newGhostwriter, findSafe, lineDist } from '../src/unwritten-enemies.js';
+import { UNWRITTEN as U, stepAll, struck, split, newTypos, spell, newPen, newBlot, newDraft, newGhostwriter, lanesOut, findSafe, lineDist } from '../src/unwritten-enemies.js';
 
 const DT = 1 / 60;
 const ROOMS = +process.env.UNWRITTEN_SIM || 4;
@@ -78,6 +78,21 @@ test('red pen: aims across the room (0.9 s or more), strikes along it, erases un
   const spot = findSafe((x, y, rr) => lineDist(l2[0].line, x, y) <= l2[0].line.w + rr, e2.player, e2, 100);
   e2.player = { ...spot, r: 11 };
   assert.equal(of(until(l2, e2, (m) => m.state === 'lifted').ev, 'hit').length, 0);
+});
+
+test('red pens: never more than two wall-to-wall lanes at once, and everybody still gets a turn', () => {
+  const env = open(), list = Array.from({ length: 7 }, (_, i) => newPen(100 + i * 110, 100 + (i % 3) * 150, env.rng)), struckOnce = new Set();
+  let most = 0;
+  for (let t = 0; t < 40; t += DT) {
+    env.player = { x: 480 + 250 * Math.cos(t), y: 270 + 150 * Math.sin(t), r: 11 };
+    env.lanes = lanesOut(list);
+    stepAll(list, DT, env);
+    most = Math.max(most, lanesOut(list));
+    for (const m of list) if (m.state === 'strike') struckOnce.add(m);
+  }
+  assert.equal(most, U.pen.lanes); assert.equal(U.pen.lanes, 2);
+  assert.equal(struckOnce.size, 7);
+  assert.equal(lanesOut([{ type: 'ghostwriter', state: 'warnStrike' }, { type: 'pen', state: 'aim', dead: true }, { type: 'pen', state: 'lifted' }, false]), 1, 'his own line counts, a spent one does not');
 });
 
 test('blot: one big becomes three small; they hide for a limited time and must come out', () => {
