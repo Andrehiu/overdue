@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T11:49:03Z",
+ "updated": "2026-12-24T11:54:19Z",
  "headline": "Overdue 2.0 is live. Five helpers are now fixing everything on the 2.0.1 list.",
  "stages": [
   {
@@ -212,7 +212,7 @@
    "id": "w51",
    "order": 1,
    "task": "Art for the special rooms (2.1)",
-   "latest": "Five boss entrances and quick taps merged; less red next",
+   "latest": "All merged; last speed check running",
    "note": "Done"
   },
   {
@@ -289,7 +289,7 @@
    "id": "w51",
    "order": 21,
    "task": "2.0.1: grand entrances for the book bosses, less red",
-   "latest": "Five boss entrances and quick taps merged; less red next",
+   "latest": "All merged; last speed check running",
    "note": "Running"
   },
   {
@@ -358,6 +358,11 @@
   }
  ],
  "log": [
+  {
+   "id": "l85",
+   "at": "2026-12-24T11:54:19Z",
+   "text": "2.0.1: less red in books 5 to 7, and boss names no longer lie under you"
+  },
   {
    "id": "l84",
    "at": "2026-12-24T11:49:03Z",
