@@ -25,7 +25,8 @@ export const ROOMS = [
   { id: 'cafe', name: 'Café', book: 'nightshift', line: 'one snack before a story shift',
     steps: ['Night tea: +1 Reroll', 'Shortbread: +1 Banish', 'Cinnamon toast: +10% fines'] },
   { id: 'map', name: 'Map Room', book: 'sunken', line: 'see further past the doors',
-    steps: ['shows one door after the next room', 'shows both doors after the next room', 'also shows the kind of room after those'] },
+    steps: ['shows one door after the next room', 'shows both doors after the next room', 'also shows the kind of room after those'],
+    now: ['Now you see one door after the next room.', 'Now you see both doors after the next room.', 'Now you see both doors after the next room, and what kind of room follows.'] },
   { id: 'gallery', name: 'Gallery', book: 'horror', line: 'what you have done, on the walls',
     steps: ['the spines of the books you finished', 'the librarians you rescued', 'your trophy'] },
 ];

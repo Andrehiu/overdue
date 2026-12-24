@@ -84,6 +84,9 @@ body:not(.touch) .no-touch { display: inline; }
 .screen .lib-card.picked { border-color: var(--gold); box-shadow: 0 0 0 2px var(--ink-line), var(--drop); }
 .lib-card canvas { display: block; width: 100%; height: auto; }
 .lib-foot { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 3px 8px; font-weight: 900; font-size: var(--t3); }
+/* the padlock of a shut room, as on a locked chapter: a body with its shackle */
+.lib-lock { position: relative; width: 11px; height: 9px; margin: 5px 2px 0 0; border: 1.8px solid var(--ink-line); border-radius: 2px; background: #cbb893; }
+.lib-lock::before { content: ""; position: absolute; left: 1px; bottom: 100%; width: 3px; height: 4px; border: 1.8px solid var(--ink-line); border-bottom: 0; border-radius: 5px 5px 0 0; }
 .lib-dots { display: flex; gap: 3px; } .lib-dots i { width: 9px; height: 9px; border-radius: 50%; border: 1.8px solid var(--ink-line); background: #cbb893; } .lib-dots i.on { background: var(--teal-b); }
 .lib-card.fresh::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 50% 40%, rgba(255, 224, 140, .95), rgba(255, 200, 90, 0) 70%); animation: lib-light .9s ease-out forwards; }
 @keyframes lib-light { to { opacity: 0; } }

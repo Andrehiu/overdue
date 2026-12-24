@@ -36,14 +36,38 @@ function steam(g, x, y) {
   g.strokeStyle = 'rgba(255, 250, 235, .75)'; g.lineWidth = 2.2;
   for (const d of [-4, 4]) { g.beginPath(); g.moveTo(x + d, y); g.quadraticCurveTo(x + d + 5, y - 6, x + d, y - 12); g.quadraticCurveTo(x + d - 5, y - 17, x + d, y - 22); g.stroke(); }
 }
-/** Step 0: cracks, a cobweb, fallen planks and loose pages. */
-function ruin(g) {
+/** What each ruin still shows of the room to come, under the dust: dark tones, so it never reads as restored. */
+const HINT = {
+  cafe(g) {   // the counter and the machine under a sheet
+    const w = ROOM_W, f = FLOOR;
+    g.beginPath(); ((q) => { q.moveTo(w - 118, f); q.lineTo(w - 108, f - 50); q.quadraticCurveTo(w - 84, f - 60, w - 60, f - 56); q.lineTo(w - 54, f - 88); q.quadraticCurveTo(w - 36, f - 98, w - 18, f - 88); q.lineTo(w - 12, f - 54); q.quadraticCurveTo(w - 2, f - 46, w - 4, f); q.quadraticCurveTo(w - 30, f - 7, w - 56, f); q.quadraticCurveTo(w - 86, f - 7, w - 118, f); q.closePath(); })(g); g.fillStyle = '#453f52'; g.fill(); inked(g, 2);
+    g.strokeStyle = '#332d40'; g.lineWidth = 2;
+    for (const x of [w - 92, w - 68, w - 32]) path(g, [[x, f - 46], [x - 4, f - 26], [x + 1, f - 9]]);
+  },
+  map(g) {   // a torn map hanging from one corner, and a toppled globe
+    const w = ROOM_W, f = FLOOR;
+    g.save(); g.translate(34, 26); g.rotate(0.42);
+    g.beginPath(); [[0, 0], [96, 0], [92, 30], [74, 38], [80, 54], [52, 46], [34, 62], [0, 56]].forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.fillStyle = '#6a604c'; g.fill(); inked(g, 2);
+    g.fillStyle = '#48594e'; g.beginPath(); g.ellipse(28, 24, 16, 10, 0.3, 0, 7); g.ellipse(64, 20, 13, 8, -0.3, 0, 7); g.fill();
+    g.restore(); fillEll(g, 34, 26, 3.5, 3.5, '#8d8676');
+    g.save(); g.translate(w - 44, f - 14); g.rotate(1.9); tBox(g, -3, 14, 6, 12, 1, '#4a382b'); tEll(g, 0, 0, 16, 16, '#35505e');
+    g.fillStyle = '#46604a'; g.beginPath(); g.ellipse(-5, -5, 7, 5, 0.5, 0, 7); g.ellipse(6, 6, 5, 4, -0.4, 0, 7); g.fill(); g.restore();
+  },
+  gallery(g) {   // crooked empty frames
+    for (const [x, y, w, h, r] of [[46, 56, 46, 52, -0.2], [118, 44, 50, 40, 0.14], [214, 62, 40, 50, 0.3]]) {
+      g.save(); g.translate(x, y); g.rotate(r); tBox(g, -w / 2, -h / 2, w, h, 3, '#6b5a2e'); box(g, -w / 2 + 6, -h / 2 + 6, w - 12, h - 12, 1, '#1b1623'); inked(g, 1.6); g.restore();
+    }
+  },
+};
+/** Step 0: cracks, a cobweb, the room's hints, fallen planks and loose pages. */
+function ruin(g, id) {
   const w = ROOM_W, f = FLOOR;
   g.strokeStyle = '#0d0912'; g.lineWidth = 2.2;
   path(g, [[w * 0.62, 0], [w * 0.57, 22], [w * 0.67, 40], [w * 0.6, 66], [w * 0.66, 84]]); path(g, [[w * 0.57, 22], [w * 0.5, 34]]); path(g, [[w * 0.2, f - 70], [w * 0.26, f - 52], [w * 0.2, f - 36]]);
   g.strokeStyle = 'rgba(200, 196, 215, .5)'; g.lineWidth = 1;
   for (const k of [14, 26, 40, 54]) { g.beginPath(); g.moveTo(0, k); g.quadraticCurveTo(k * 0.4, k * 0.4, k, 0); g.stroke(); }
   for (const [a, b] of [[54, 0], [46, 24], [30, 42], [0, 54]]) path(g, [[0, 0], [a, b]]);
+  HINT[id](g);
   for (const [x, y, l, r] of [[w * 0.42, f - 10, 86, -0.42], [w * 0.62, f - 4, 70, 0.22], [w * 0.3, f - 3, 56, -0.06]]) { g.save(); g.translate(x, y); g.rotate(r); tBox(g, -l / 2, -5, l, 10, 2, '#5b4334'); g.restore(); }
   for (const [x, y, r] of [[w * 0.16, f + 6, 0.3], [w * 0.8, f + 9, -0.3], [w * 0.55, f + 13, 0.1], [w * 0.88, f - 2, 0.7]]) { g.save(); g.translate(x, y); g.rotate(r); box(g, -7, -4, 14, 8, 1, '#a39a86'); inked(g, 1.2); g.restore(); }
 }
@@ -106,7 +130,7 @@ export function drawRoom(g, id, step, has) {
   box(g, 0, f, w, 30, 0, step ? '#7a4f30' : '#352720');
   for (let x = 0; x < w; x += 48) box(g, x + (step ? 0 : 3), f, 1.6, 30, 0, 'rgba(0, 0, 0, .35)');
   box(g, 0, f, w, 2.5, 0, INK);
-  if (!step) { ruin(g); g.restore(); return; }
+  if (!step) { ruin(g, id); g.restore(); return; }
   if (step >= 2) lamp(g, id === 'map' ? 180 : w / 2, 26, step >= 3);
   ROOM[id](g, step, has);
   if (step < 3) { g.fillStyle = step === 1 ? 'rgba(8, 4, 14, .42)' : 'rgba(8, 4, 14, .2)'; g.fillRect(0, 0, w, h); }

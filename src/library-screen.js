@@ -39,8 +39,9 @@ function card(r, again) {
   b.dataset.room = r.id; b.setAttribute('aria-pressed', String(r.id === picked));
   b.setAttribute('aria-label', `${r.name}, ${n} of ${STEPS} steps restored${roomOpen(progress, r.id) ? '' : `. ${lockLine(r.id)}`}`);
   const c = el('canvas'); c.width = ROOM_W * DENSITY; c.height = ROOM_H * DENSITY; c.getContext('2d').drawImage(picture(r.id, n), 0, 0);
-  const dots = el('span', 'lib-dots');
-  for (let i = 0; i < STEPS; i++) dots.appendChild(el('i', i < n ? 'on' : ''));
+  const locked = !n && !roomOpen(progress, r.id);
+  const dots = el('span', locked ? 'lib-lock' : 'lib-dots');   // a shut room wears a padlock where the steps would be
+  if (!locked) for (let i = 0; i < STEPS; i++) dots.appendChild(el('i', i < n ? 'on' : ''));
   const foot = el('span', 'lib-foot'); foot.append(el('span', 'lib-name', r.name), dots);
   b.append(c, foot);
   b.addEventListener('click', () => { picked = r.id; sound.play('click'); again(`.lib-card[data-room="${r.id}"]`); });
@@ -63,8 +64,8 @@ export function renderLibrary(panel, { changed }) {
     const has = hasNow();
     text.appendChild(el('span', '', `${has.spines.filter(Boolean).length} of ${has.spines.length} books · ${has.who.filter((w) => w.found).length} of ${has.who.length} librarians · ${has.cleared} chapters cleared`));
   }
-  if (r.id === 'map' && n) text.appendChild(el('span', '', `Now: ${r.steps[n - 1]}`));
-  text.appendChild(el('span', '', !open && !n ? lockLine(r.id) : n < STEPS ? `Next: ${r.steps[n]}` : 'Fully restored.'));
+  if (r.now && n) text.appendChild(el('span', '', r.now[n - 1]));
+  text.appendChild(el('span', '', !open && !n ? lockLine(r.id) : n < STEPS ? `Next: ${r.steps[n].replace(': ', ', ')}` : 'Fully restored.'));
   if (r.id === 'cafe' && n) {
     const tray = el('div', 'lib-snacks');
     for (const s of SNACKS.filter((x) => x.step <= n)) {
