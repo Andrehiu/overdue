@@ -12,6 +12,7 @@ import { baseStats, normalizeTips, ORBIT_RING } from './upgrades.js';
 import { newCounters } from './runlog.js';
 import { newNoise, shhhNeed } from './noise.js';
 import { TAU } from './util.js';
+import { setRoomText } from './roomtext.js';
 import { makeCourier } from './courier-motion.js';
 
 export const canvas = document.getElementById('game');
@@ -143,7 +144,7 @@ export const setSpawnQueue = (v) => { spawnQueue = v; };
 export const setFps = (v) => { fps = v; };
 export const setRotated = (v) => { rotated = v; };
 /** Canvas metrics, set together by resize() in main.js. */
-export const setView = (_dpr, _viewScale, _uiK, _UW, _UH) => { dpr = _dpr; viewScale = _viewScale; uiK = _uiK; UW = _UW; UH = _UH; };
+export const setView = (_dpr, _viewScale, _uiK, _UW, _UH) => { dpr = _dpr; viewScale = _viewScale; uiK = _uiK; UW = _UW; UH = _UH; setRoomText(W * viewScale, viewScale); };
 
 // Game actions that live in main.js but that screens.js must call. main.js fills this at boot (before the first frame),
 // so screens.js never imports main.js. Called by name: hooks.startRun(...).

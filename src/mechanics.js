@@ -22,6 +22,7 @@
 //   aimable(e)            false = auto-aim passes this enemy over · aim(from, to) = the throw angle auto-aim should use · placed(player) = move the start spot
 //   frozen() · holdSpawns()             true = monsters and their pages stand still · no new ones arrive
 //   paintFloor(g)         baked into the floor · drawOver(ctx) right after the monsters
+//   drawMarker(ctx)       the very last thing in the room, over damage numbers, under the HUD
 //   drawFloor(ctx)        floor decals · drawTells(ctx) under the enemy pages and the lights · drawAbove(ctx) after the lights · drawHud(ctx)
 export const MECHANICS = {};
 export const addMechanic = (id, hooks) => (MECHANICS[id] = { ...MECHANICS[id], ...hooks });

@@ -6,13 +6,13 @@ import { Rng, hashString } from './util.js';
 import { roomsIn, eliteRoom, roomReward } from './story.js';
 import { UPGRADES, comboHints, masterworkFor } from './upgrades.js';
 
-// id · icon · name · line (plain words, shown on the card) · banner (room banner subtitle)
+// id · icon · name · line (plain words, shown on the card) · gain (its reward alone, for a door to a special room) · banner (room banner subtitle)
 // eliteAdd: extra elite share · budgetMult: spawn budget multiplier · biteWing: from this wing elites also get +50% HP and fire 30% faster · fineMult: fines multiplier · fineMin: floor for the reduced fines
 export const DOORS = {
-  rare:    { id: 'rare', icon: '💰', name: 'Rare Books', line: 'More enemies, more elites · ×2 fines + a better perk choice', banner: '💰 Rare Books: double fines, better perks', eliteAdd: 0.35, budgetMult: 1.15, biteWing: 4, eliteHpMult: 1.3, eliteFireMult: 1.15, fineMult: 2 },
-  rest:    { id: 'rest', icon: '☕', name: 'Break Room', line: 'Heal 1 ♥ · fewer fines', banner: '☕ Break Room: +1 ♥, fewer fines', fineMult: 0.5, fineMin: 3, heal: 1 },
-  mystery: { id: 'mystery', icon: '🎲', name: 'Mystery Shelf', line: 'Same room · 50/50: bonus perk or a cursed book', banner: '🎲 Mystery Shelf: 50/50 bonus perk or cursed book' },
-  stacks:  { id: 'stacks', icon: '🚪', name: 'The Stacks', line: 'A normal room · normal fines', banner: '🚪 The Stacks: a normal room' },
+  rare:    { id: 'rare', icon: '💰', name: 'Rare Books', line: 'More enemies, more elites · ×2 fines + a better perk choice', gain: '×2 fines + a better perk choice', banner: '💰 Rare Books: double fines, better perks', eliteAdd: 0.35, budgetMult: 1.15, biteWing: 4, eliteHpMult: 1.3, eliteFireMult: 1.15, fineMult: 2 },
+  rest:    { id: 'rest', icon: '☕', name: 'Break Room', line: 'Heal 1 ♥ · fewer fines', gain: 'Heal 1 ♥ · fewer fines', banner: '☕ Break Room: +1 ♥, fewer fines', fineMult: 0.5, fineMin: 3, heal: 1 },
+  mystery: { id: 'mystery', icon: '🎲', name: 'Mystery Shelf', line: 'Same room · 50/50: bonus perk or a cursed book', gain: '50/50: bonus perk or a cursed book', banner: '🎲 Mystery Shelf: 50/50 bonus perk or cursed book' },
+  stacks:  { id: 'stacks', icon: '🚪', name: 'The Stacks', line: 'A normal room · normal fines', gain: 'Normal fines', banner: '🚪 The Stacks: a normal room' },
   // Fixed doors in front of the elite room and the Rogue Author: same screen every room, no choice.
   elite:   { id: 'elite', icon: '★', name: 'Elite room', line: 'They fight back', banner: '★ Elite room: they fight back', fixed: true },
   author:  { id: 'author', icon: '📕', name: 'Boss', line: 'The chapter’s last stand', banner: 'A boss approaches…', fixed: true },
@@ -33,6 +33,9 @@ export function doorOffer(seed, wing, clearedRoom, { atFullHp = false, fewRest =
   const skipRest = fewRest && new Rng(hashString(`fewrest:${seed}:${wing}:${clearedRoom}`)).chance(0.5);
   return picks.map((id) => (id === 'rest' && (atFullHp || skipRest) ? 'stacks' : id));
 }
+
+/** The words on a door's card. A door to a special room (`special` = its module) names that room and keeps the door's own reward. */
+export const doorLine = (d, special = null) => (special ? `${special.title}: a room with its own challenge\n${d.gain}` : d.line);
 
 /** The door to walk through without a choice screen: the single offered door (fixed Elite / Author doors), else null. */
 export function soleDoor(offer) { return offer && offer.length === 1 ? offer[0] : null; }

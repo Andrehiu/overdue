@@ -5,7 +5,7 @@ import { SPECIALS } from '../src/specials/index.js';
 import { SPECIAL_ROOMS, roomKind, roomGoal, specialTier, difficulty } from '../src/story.js';
 import { chapterOf, BOOKS } from '../src/books.js';
 import { play, room, reachable, SCREENS, SHAPES } from './helpers/special-harness.js';
-import { keepOut, clearOf, nudge, HELP, PAGE, DROP } from '../src/specials/place.js';
+import { keepOut, clearOf, nudge, HELP, PAGE, DROP, markerAt, ARROW, HOP, thin } from '../src/specials/place.js';
 import { rescueSpot } from '../src/librarians.js';
 import { landingSpot } from '../src/torn-pages.js';
 import { Rng } from '../src/util.js';
@@ -20,6 +20,14 @@ test('special rooms: one in chapter 2 and one in chapter 4 of every book, a plai
     assert.equal(specialTier(wing), chapterOf(wing) === 4 ? 2 : 1);
     assert.equal(difficulty(wing, n).kind, 'normal');
   }
+});
+
+test('fewer monsters only in Bail out of chapter 2, a quarter of them, and the room is still won', () => {
+  for (const mod of SPECIALS) for (const tier of [1, 2]) assert.equal(room(mod, { seed: 1, tier }).s.crowd, mod.id === 'bail' && tier === 1 ? 0.75 : undefined, `${mod.id} tier ${tier}`);
+  const list = Array.from({ length: 20 }, (_, i) => i);
+  assert.deepEqual(thin(list), list);
+  assert.deepEqual(thin(list, 0.75), list.filter((i) => i % 4 !== 0));
+  assert.equal(play(SPECIALS.find((m) => m.id === 'bail'), { seed: 1, tier: 1 }).result, 'done');
 });
 
 for (const mod of SPECIALS) {
@@ -99,5 +107,27 @@ test('a trapped librarian, a torn page and a dropped heart never lie on what a r
       const d = nudge(f, shapes, p.x, p.y, DROP);
       assert.ok(clearOf(shapes, d.x, d.y, DROP) && !f.solid(d.x, d.y), `${at}: a heart dropped on ${Math.round(p.x)},${Math.round(p.y)} stays there`);
     }
+  }
+});
+
+test('the arrow sits on the next goal of every room, on screen and off the HUD, and goes when the room is over', () => {
+  for (const mod of SPECIALS) for (const screen of SCREENS) for (const tier of [1, 2]) {
+    const { f, s } = room(mod, { seed: 3, tier, shape: SHAPES[0], screen }), p = { ...f.spawn }, seen = new Set(), k = 2.2; let missing = 0, frames = 0;
+    for (let i = 0; i < 80 * 30 && !s.over; i++) {
+      const c = { player: p, W: f.W, H: f.H, noise: 0, solid: f.solid, wet: () => false, enemies: [], books: [], heard: [], motion: true }, to = mod.bot(s, c), d = Math.hypot(to.x - p.x, to.y - p.y), v = 210 * (mod.playerSpeed?.(s, p.x, p.y) ?? 1) / 30;
+      if (d > 1) { p.x += (to.x - p.x) / d * Math.min(d, v); p.y += (to.y - p.y) / d * Math.min(d, v); }
+      for (const e of mod.step(s, 1 / 30, c)) if (e.type === 'push') { p.x += e.dx; p.y += e.dy; }
+      if (s.over) break;
+      const m = markerAt(mod, s, f.W, f.H, k), g = mod.goal(s); frames++;
+      if (!m) { missing++; assert.ok(mod.id === 'train' && !mod.spots(s).some((q) => q.state === 'next' && q.x < f.W + 17), `${mod.id}: no arrow though the goal can be seen`); continue; }
+      seen.add(g.n);
+      assert.ok(m.spot.state === 'next' || m.spot.kind === 'brake', `${mod.id}: ${m.spot.kind} is ${m.spot.state}`);
+      if (mod.id !== 'train') assert.ok(Math.hypot(m.spot.x - g.x, m.spot.y - g.y) < 45, `${mod.id}: arrow on ${m.spot.kind}, ${Math.round(Math.hypot(m.spot.x - g.x, m.spot.y - g.y))} px from the goal`);
+      const [y0, y1] = m.dir > 0 ? [m.y - (ARROW + HOP) * k, m.y] : [m.y, m.y + (ARROW + HOP) * k];
+      assert.ok(y0 >= 95 && y1 <= f.H && m.x >= 10 * k && m.x <= f.W - 10 * k, `${mod.id}: arrow at ${Math.round(m.x)}, ${Math.round(y0)}..${Math.round(y1)}`);
+    }
+    assert.ok(s.over && seen.size === mod.goal(s).of, `${mod.id}: an arrow for each of its goals (${[...seen]})`);
+    assert.equal(markerAt(mod, s, f.W, f.H, k), null, `${mod.id}: gone when the room is over`);
+    assert.ok(missing < frames * (mod.id === 'train' ? 0.7 : 0.001));
   }
 });

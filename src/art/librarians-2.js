@@ -30,6 +30,7 @@
 // SIZE. Drawn for the same 13 px body as the courier (38 x 30 units before gs): Archivist 38 x 30, Deputy 38 x 40 with the books on the hips.
 // COST. One cached sprite per part and light direction (8). No path is built per frame. Counts and drawImage per frame: printed by test/art-librarians-2.test.js.
 import { TAU, INK, GOLD, spr, white, lightBucket, bucketVec, toon, tEll, tBox, tPoly, fillEll, stroke, dark } from '../toon.js';
+import { ROUND, signScale } from '../roomtext.js';
 import { drawCourierAbove } from '../courier-art.js';
 import { costumeOf } from './looks-rules.js';
 import { PLAYER } from '../palette.js';
@@ -335,13 +336,13 @@ const spot = { x: 0, y: 0 };
 export function trapSpot(p, aim, gs = 1) { spot.x = p.x + Math.cos(aim) * 24 * gs; spot.y = p.y + Math.sin(aim) * 24 * gs; return spot; }
 
 // ---------------------------------------------------------------- the small duel: only what western.js does not have
-const lettering = (g, s, x, y, size, col) => { g.font = `900 ${size}px ui-rounded, "Arial Rounded MT Bold", system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = col; g.fillText(s, x, y); };
+const lettering = (g, s, x, y, size, col) => { g.font = `900 ${size}px ${ROUND}`; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = col; g.fillText(s, x, y); };
 /** Four wedges round a target: the shape of drawDuelRing(), small. */
 const target = (g, x, y, r, col, on) => { g.strokeStyle = INK; g.lineWidth = 5; g.beginPath(); g.arc(x, y, r, 0, TAU); g.stroke(); g.strokeStyle = col; g.lineWidth = 2.4; g.stroke(); for (let i = 0; i < 4; i++) { g.save(); g.translate(x, y); g.rotate((i + 0.5) * TAU / 4); if (on) tPoly(g, [[r + 4.6, -3], [r - 2.4, 0], [r + 4.6, 3]], '#ffffff', undefined, 2.6); g.restore(); } };
 const readyPlate = () => flat('ready', 36, (g) => { g.fillStyle = INK; g.beginPath(); g.roundRect(-33, -11, 66, 22, 9); g.fill(); g.fillStyle = C.mint; g.beginPath(); g.roundRect(-30.6, -8.6, 61.2, 17.2, 7); g.fill(); g.fillStyle = C.deep; g.beginPath(); g.roundRect(-30.6, -8.6, 21, 17.2, 7); g.fill(); target(g, -20, 0, 4.4, C.mint, true); lettering(g, 'DUEL', 10.4, 4.7, 13.5, '#06312b'); });
 const GAUGE = 8, gauge = (n) => flat(`gauge${n}`, 14, (g) => { fillEll(g, 0, 0, 10, 10, 'rgba(12,20,24,0.82)'); for (let i = 0; i < GAUGE; i++) { const a = -Math.PI / 2 + (i / GAUGE) * TAU; g.strokeStyle = i < n ? C.mint : 'rgba(159,176,184,0.5)'; g.lineWidth = i < n ? 3 : 1.6; g.lineCap = 'butt'; g.beginPath(); g.arc(0, 0, 7, a + 0.1, a + TAU / GAUGE - 0.1); g.stroke(); } });
 export function drawDuelReady(ctx, p, k, gs = 1, t = 0, motion = true) {
-  const y = p.y + 25 * gs + 7; if (k >= 1) at(ctx, readyPlate(), p.x, y, 1 + (motion ? Math.sin(t * 7) * 0.05 : 0)); else at(ctx, gauge(Math.floor(clamp01(k) * GAUGE)), p.x, y - 2, 0.9);
+  const y = p.y + 25 * gs + 7; if (k >= 1) at(ctx, readyPlate(), p.x, y + (signScale(13.5) - 1) * 11, signScale(13.5) + (motion ? Math.sin(t * 7) * 0.05 : 0)); else at(ctx, gauge(Math.floor(clamp01(k) * GAUGE)), p.x, y - 2, 0.9);
 }
 const youSign = () => flat('you', 34, (g) => {
   toon(g, (q) => { q.roundRect(-27, -13, 54, 21, 7); q.moveTo(-7, 6); q.lineTo(0, 18); q.lineTo(7, 6); }, C.sign, { cx: 0, cy: 0, rx: 1, ry: 1 }, undefined, 5); g.fillStyle = C.sign; g.fillRect(-22, -10, 44, 17);
@@ -352,7 +353,7 @@ const headTop = (e, o) => (o.top ?? (e.r || 13) * 1.4);
 export function drawCalledOut(ctx, e, o = NONE) {
   const k = clamp01(o.k ?? 1), m = o.motion !== false, r = e.r || 13, d = r + 7 + (m ? 26 * (1 - ease(k)) : 0);
   for (let i = 0; i < 4; i++) turn(ctx, corner(), e.x + (i === 0 || i === 3 ? d : -d), e.y + (i < 2 ? d : -d), (i * TAU) / 4, 0.9);
-  at(ctx, youSign(), e.x, e.y - headTop(e, o) - 25 + (m ? Math.sin((o.t || 0) * 6) * 2 : 0), m ? 0.6 + 0.4 * ease(Math.min(1, k * 2)) : 1);
+  at(ctx, youSign(), e.x, e.y - headTop(e, o) - 25 - (signScale(14) - 1) * 18 + (m ? Math.sin((o.t || 0) * 6) * 2 : 0), signScale(14) * (m ? 0.6 + 0.4 * ease(Math.min(1, k * 2)) : 1));
 }
 const blackHat = () => flat('bhat', 25, (g) => {   // a side view, because monsters stand upright. Black hat = the other side; the Deputy's is white. Brim at y = 0, light edge for the dark
   const top = (q) => { q.moveTo(-9, 0); q.quadraticCurveTo(-9.6, -14, -4.6, -14.4); q.quadraticCurveTo(0, -10.6, 4.6, -14.4); q.quadraticCurveTo(9.6, -14, 9, 0); q.closePath(); }, brim = (q) => { q.moveTo(-17, -4.6); q.quadraticCurveTo(-9, 1, 0, 0); q.quadraticCurveTo(9, 1, 17, -4.6); q.quadraticCurveTo(12, 5, 0, 4.4); q.quadraticCurveTo(-12, 5, -17, -4.6); q.closePath(); };

@@ -171,3 +171,11 @@ test('Act II doors: rooms 1-8 of a 9-room wing get offers, elite door before roo
   }
   assert.equal(doorOffer(7, 10, 7).length, 0); assert.deepEqual(doorOffer(7, 10, 6), ['author']);   // Act I unchanged
 });
+
+test('a door to a special room names it and keeps its own reward; no other door changes', async () => {
+  const { DOORS, doorLine } = await load('doors'), { SPECIALS } = await load('specials/index');
+  for (const id of ['rare', 'rest', 'mystery', 'stacks']) {
+    assert.equal(doorLine(DOORS[id]), DOORS[id].line);
+    for (const s of SPECIALS) { const line = doorLine(DOORS[id], s); assert.ok(line.startsWith(`${s.title}: `) && line.endsWith(DOORS[id].gain) && !/normal room|same room/i.test(line), line); }
+  }
+});

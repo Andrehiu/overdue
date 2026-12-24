@@ -17,7 +17,7 @@ const arc = (r) => part(`sp|${B}|arc|${r}`, [-r, -r, r, 12], (g) => { g.lineCap 
 const chevron = () => part(`sp|${B}|chev`, [-9, -10, 9, 10], (g) => { for (const [c, w] of [[INK, 7], [PALE, 3.2]]) stroke(g, [[-3, -6], [4, 0], [-3, 6]], c, w); });
 /** The brake: a plate with a slot, and a lever with a pale ball. k = how far it is pulled. */
 const plate = (on) => part(`sp|${B}|plate${on ? 1 : 0}`, [-20, -20, 20, 20], (g) => { tEll(g, 0, 0, 15, 15, on ? '#7fc4b8' : '#8b8fa8', L); fillEll(g, 0, 0, 10, 4, INK); });
-const lever = () => part(`sp|${B}|lever`, [-10, -34, 10, 8], (g) => { tBox(g, -3.5, -24, 7, 28, 3, '#b9bdd2', L); tEll(g, 0, -25, 7, 7, PALE, L, 0, 4); });
+const lever = (hot) => part(`sp|${B}|lever${hot ? 1 : 0}`, [-10, -34, 10, 8], (g) => { tBox(g, -3.5, -24, 7, 28, 3, hot ? '#d9f6f0' : '#858aa3', L); tEll(g, 0, -25, 7, 7, hot ? '#ffffff' : '#9aa6bd', L, 0, 4); });
 const spark = () => part(`sp|${B}|spark`, [-9, -3, 9, 3], (g) => { stroke(g, [[-6, 0], [6, 0]], '#fff1c9', 3); });
 
 export function drawClock(s, ctx, env) {
@@ -33,7 +33,7 @@ export function drawClock(s, ctx, env) {
     const done = g.k >= 1, x = g.x + Math.cos(g.a) * g.r * RIM, y = g.y + Math.sin(g.a) * g.r * RIM, hot = g === n, open = Math.sin(g.a) < 0, busy = rising(m, `k${i}`, g.k, env) && !done, age = since(m, `d${i}`, done, env);
     const lean = done ? 1.15 * back(clamp01(age / 0.25)) : -0.55 + 1.5 * g.k + (busy && env.motion ? Math.sin(t * 45) * 0.05 : 0);
     if (lit && hot && open && !busy) at(ctx, 0.8, () => lay(ctx, halo(B, TEAL), x, y, 0, 0.75));
-    const glow = done ? 0.25 : hot ? (busy ? 0.25 : open ? 0.7 : 0.4) : 0.3; show(ctx, lit, glow, plate(done || (hot && open)), x, y); show(ctx, lit, glow, lever(), x, y, lean);
+    const glow = done ? 0.15 : hot ? (busy ? 0.35 : open ? 1 : 0.6) : 0.12, big = hot ? 1.4 : 1; show(ctx, lit, glow, plate(done || (hot && open)), x, y, 0, big, big); show(ctx, lit, glow, lever(hot), x, y, lean, big, big);   // the next one is the big bright one
     if (busy) for (let j = 0; j < 6; j++) { const u = env.motion ? (t * 2.4 + j * 0.31) % 1 : 0.5, a = -2.6 + j * 0.42; at(ctx, (1 - u) * 1.6, () => lay(ctx, spark(), x + Math.cos(a) * (12 + 26 * u), y + Math.sin(a) * (12 + 26 * u) + 14 * u * u, a, 1 - 0.5 * u)); }
   });
 }

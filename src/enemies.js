@@ -11,6 +11,7 @@ import { thiefBlocked } from './events.js';
 import { speedMult } from './noise.js';
 import { game, player, arena, stats, enemies, telegraphs, rings, puddles, spawnQueue, sound, isStory, isNoisy, tipSeen, markTip, wingDef } from './state.js';
 import { toast } from './screens.js';
+import { justLanded } from './entrance.js';
 import { clamp, TAU } from './util.js';
 import { MONSTERS, BOSSES, addMonster } from './monsters.js';
 import { walkGrid, collideWorld, spawnPoint, seek } from './nav.js';
@@ -331,8 +332,8 @@ export function updateEnemies(dt) {
     }
     // Contact damage
     if (game.state === 'playing' || game.state === 'waveclear') {
-      const dx = p.x - e.x, dy = p.y - e.y, d = Math.hypot(dx, dy);
-      if (d < p.r + (e.cr ?? e.r) - 3 && !(e.trans > 0) && !e.under) sim.hurtPlayer(e.x, e.y, e.type === 'boss' && (e.mode === 'charge' || (e.harbour && e.mode === 'ram')) ? 'boss:charge' : e.type, !!e.elite);
+      const dx = p.x - e.x, dy = p.y - e.y, d = Math.hypot(dx, dy), landing = e.type === 'boss' && justLanded(e, p);
+      if (d < p.r + (e.cr ?? e.r) - 3 && !(e.trans > 0) && !e.under && !landing) sim.hurtPlayer(e.x, e.y, e.type === 'boss' && (e.mode === 'charge' || (e.harbour && e.mode === 'ram')) ? 'boss:charge' : e.type, !!e.elite);
     }
   }
   for (let i = enemies.length - 1; i >= 0; i--) if (enemies[i].dead) enemies.splice(i, 1);

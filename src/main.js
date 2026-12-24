@@ -27,7 +27,7 @@ import { splits, splitHp, SPLIT, STAMP, MAX_STAMPS, stampStep, inStamp, hardback
 import { tidePhase } from './tide.js';
 import { chapterFor, WINGS, roomsIn, bossRoom, eliteRoom, SURVIVE_SECONDS, difficulty, composeRoom, layoutSeed, roomShape, openShape, specialRoom, composeExtra } from './story.js';
 import { placeName } from './book-menu.js';
-import { DOORS, soleDoor, doorOffer, applyDoor, doorReward, mysteryPrize, rarePick } from './doors.js';
+import { DOORS, doorLine, soleDoor, doorOffer, applyDoor, doorReward, mysteryPrize, rarePick } from './doors.js';
 import { GUIDE_FLAG, shouldGuide, GUIDE_BEATS, badgeFlag, badgedCards } from './newplayer.js';
 import { normalizeProgress, applyRenovations, runBonuses, unlockEverything } from './meta.js';
 import { applyKits, bagFlags, braceWeight, stampCards, applyStamp, healPickDue, kitField } from './kits.js';
@@ -36,7 +36,7 @@ import { FX, fxBind, fxClear, fxBounce, fxShelf, fxInkSplash, fxUnlock, fxUpdate
 import { NOISE, newNoise, startRoom, onKill, onHit, fade, bank, reinforce, shhhNeed, shhhPower } from './noise.js';
 import { DEBUG, PERF, DPR_OVERRIDE, stress, $, content, rotated, touch, vw, vh, arena, game, player, courier, uiK, UW, UH, stage, dpr, canvas, viewScale, sound, contentRect, toContent, keys, mouse, settings, progress, stats, rl, zaps, makePlayer, freeQueue, enemies, books, hazards, rings, telegraphs, pickups, particles, texts, flashes, cats, stamps, puddles, HITFX, spawnQueue, isStory, isSurvive, isNoisy, shhhReady, wingDef, tipSeen, markTip, loadJSON, saveJSON, tips, btnDash, btnShhh, BOSS_TRANS, comboMult, orbitRest, orbiterPositions, ORBIT_SCALE, tester, TESTER_KEY, saveProgress, hooks, setProgress, setStats, setRl, setPlayer, setArena, setSpawnQueue, setFps, setRotated, setView, setTester, fps } from './state.js';
 import { showEnding, endsStory } from './pictures.js';
-import { setSetting, toast, showScreen, BEST_KEY, showGameOver, bankRun, bankSoFar, lockLandscape, renderFineBadges, maybeNudge, isStandalone, initScreens, stepBossLine, clearBossLine } from './screens.js';
+import { setSetting, toast, showScreen, BEST_KEY, showGameOver, bankRun, bankSoFar, lockLandscape, renderFineBadges, maybeNudge, isStandalone, askDrop, initScreens, stepBossLine, clearBossLine } from './screens.js';
 import { newEvent, updateEvent, forceEvent } from './room-events.js';
 import { freeFresh, renderBuild, closeBuildPop, renderReach } from './build-strip.js';
 import { updateOrbiters, updateCats, ORBIT_RADIUS } from './companions.js';
@@ -45,6 +45,7 @@ import { mech, setMechanic, addMechanic } from './mechanics.js';
 import './mechanic-harbour.js';
 import { bookById } from './books.js';
 import { specialAt, startSpecialRoom, specialState, prepareArena, dropSpot, clearSpot } from './special-rooms.js';
+import { GAME_FIELDS, saveRoom, saveHit, letGo, endSavedRun, dropSavedRun, statsOf, noiseOf, countersOf } from './saved-run.js';
 import { SPECIALS } from './specials/index.js';
 import { HELP } from './specials/place.js';
 import { quietRoom } from './mechanic-quiet-one.js';
@@ -64,7 +65,8 @@ import { bossKind } from './bosses.js';
 import * as authorProps from './art/author-props.js';
 import { forceAuthor, fellAuthor, readyAuthor, leaveAuthor } from './boss-authors.js';
 import { CHAPTER_AUTHORS } from './boss-names.js';
-import { entranceRate, entranceOn, entranceStop, clearEntrance, readyEntrance, nameCard } from './entrance-live.js';
+import { smallest } from './roomtext.js';
+import { entranceRate, entranceOn, entranceStop, clearEntrance, readyEntrance, nameCard, poseEntrance } from './entrance-live.js';
 import { renderCodexBooks } from './codex-books.js';
 import { pageReset, pageRoom, pageStep, pageSpot } from './torn-pages-live.js';
 import { RESUME_SCALE, rampTime } from './resume.js';
@@ -143,6 +145,7 @@ function resize() {
   setView(DPR_OVERRIDE || Math.min(2, window.devicePixelRatio || 1), cw / W, k, W / k, H / k);   // dpr, viewScale, uiK, UW, UH (state.js)
   stage.style.width = cw + 'px'; stage.style.height = ch + 'px';
   stage.style.setProperty('--ui-scale', String(Math.max(0.55, Math.min(1.25, scale * uiK))));
+  document.body.style.setProperty('--room-text', `${smallest(cw)}px`);   // the buttons over play
   canvas.width = Math.round(cw * dpr); canvas.height = Math.round(ch * dpr);
 }
 /** Rotate the page for touch devices held in portrait (no overlay since v1.17.1). A real orientation change mid-run pauses it, so the player
@@ -283,8 +286,10 @@ for (const b of [btnDash, btnShhh]) { b.addEventListener('pointerdown', () => b.
 $('#btnShhh').addEventListener('pointerdown', (e) => { e.preventDefault(); if (!lib.shhhDown()) actions.shhh = true; });
 for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) $('#btnShhh').addEventListener(t, () => { if (lib.shhhUp()) actions.shhh = true; });   // the Deputy: a short press is SHHH!, held it calls a duel
 $('#btnPause').addEventListener('click', () => (game.state === 'playing' ? pause() : null));
-// A touch pauses at once: right after a joystick drag the browser may send no click. preventDefault also stops the click, so one tap cannot reach the Paused screen.
-$('#btnPause').addEventListener('touchstart', (e) => { e.preventDefault(); pause(); }, { passive: false });
+// Whatever is tapped in play answers the touch itself: right after a joystick drag the browser may send no click. preventDefault also stops the click, so one tap does one thing.
+const onTouch = (el, act) => el.addEventListener('touchstart', (e) => { e.preventDefault(); act(); }, { passive: false });
+onTouch($('#btnPause'), () => pause());
+onTouch($('#btnGuideSkip'), () => { if (game.guide && game.state === 'playing') { sound.play('click'); endGuide(true); } });
 
 function pollGamepad() {
   const gps = navigator.getGamepads ? navigator.getGamepads() : [];
@@ -361,6 +366,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && ga
 /** mode 'endless' (classic waves) or 'story' (one wing of ROOMS_PER_WING rooms). */
 function startRun(mode = 'endless', wing = 1, opts = {}) {
   sound.init();
+  if (mode === 'story' && !opts.resume && !opts.dropOk && !tester.on && askDrop(() => startRun(mode, wing, { ...opts, dropOk: true }))) return;   // a run is waiting
   if (mode === 'story' && !opts.picked && !opts.noGuide && lib.askWho(() => startRun(mode, wing, { ...opts, picked: true }))) return;   // who works tonight?
   lib.closeWho();
   keepAwake();
@@ -383,14 +389,29 @@ function startRun(mode = 'endless', wing = 1, opts = {}) {
   player.hp = stats.maxHp;
   player.revives = bonus.revives;
   freeQueue.length = 0; hideFreePerk();
+  // v2.0.1: a story run owns the saved-run slot; endless and tester runs leave what is in it alone.
+  if (mode === 'story' && !tester.on && !opts.resume) dropSavedRun(); else letGo();
+  if (opts.resume) return comeBack(opts.resume);
   // Bookend Brace: you start with Spine Breaker 1/3 (its +25% shelf bursts are a kit stat, see kits.js).
   if (game.flags.brace) { const u = byId('spinebreaker'); queueFreePerk(u, 'Bookend Brace'); take(u); }
   // Head Start: you pick your first perk(s) from 3 cards before room/wave 1 (level n = n picks; never specials or cursed books).
   game.headLeft = game.headTotal = bonus.startPerks;
   // v1.13.0: the very first story run opens with a short guided room (skippable). Debug hooks pass noGuide.
-  if (!opts.noGuide && shouldGuide(playerSaves(), mode, game.wingN)) game.guide = { beat: -1, t: 0, gap: 0.8, used: false, done: false };
+  if (opts.guide || (!opts.noGuide && shouldGuide(playerSaves(), mode, game.wingN))) game.guide = { beat: -1, t: 0, gap: 0.8, used: false, done: false };
   if (game.headLeft > 0) showHeadStart(); else startWave(1);
   if (touch.enabled && settings.autoaim === false && !game.guide) setTimeout(() => toast('Auto-aim off: drag a second finger to aim and throw'), 0);
+}
+
+/** Back into the saved run: the room it was in, from its start, held on the Paused screen until the player says so. */
+function comeBack(r) {
+  game.seed = r.seed; rng = new Rng(r.rng);
+  for (const k of GAME_FIELDS) game[k] = r.game[k];
+  Object.assign(game, { banished: new Set(r.banished), noise: noiseOf(r), headLeft: 0, headTotal: 0 });
+  setStats(statsOf(r)); setRl(countersOf(r)); syncLook();
+  Object.assign(player, { hp: r.hp, revives: r.revives, throws: r.throws });
+  lib.resumeRun(game.who);
+  startWave(r.room);
+  pause();
 }
 
 /** The common monsters' clothes: put on at a chapter's door, given back when the run is left (src/art/monster-dress.js). */
@@ -417,6 +438,7 @@ function clearWorld() {
 function startWave(n) {
   releaseTouches();
   game.wave = n; game.settled = null;
+  if (isStory() && !tester.on && (n !== 1 || !game.guide)) saveRoom({ wing: game.wingN, room: n, seed: game.seed, rng: rng.state, game, stats, player, noise: game.noise, counters: rl });   // before the room draws anything
   clearWorld();
   game.diff = isStory() ? applyDoor(difficulty(game.wingN, n), game.door) : null;
   if (game.diff && game.flags.stamp) game.diff = applyStamp(game.diff);   // Due-Date Stamp: a player-chosen cost on top of the curve
@@ -533,6 +555,7 @@ function settleRoom() {
   game.fines += fine;
   if (game.event?.kind === 'drop') for (let i = pickups.length - 1; i >= 0; i--) if (pickups[i].type === 'goldbook') pickups.splice(i, 1);   // books still on the floor don't count
   const wingDone = isStory() && game.wave >= bossRoom(game.wingN);
+  if (wingDone) endSavedRun();
   const noisePay = wingDone ? bankNoise() : 0;   // clearing the wing banks the pot
   game.wingCleared = wingDone;
   if (wingDone) bankRun('c'); else bankSoFar();
@@ -567,7 +590,7 @@ function waveCleared() {
 /** A door's words. Where the Mystery Shelf can't give a cursed book yet, it doesn't say it might. */
 function doorText(d) {
   if (d?.id !== 'mystery' || !noCursedPrize(game.mode, game.wingN, progress.cleared)) return d;
-  return { ...d, line: 'Same room · a bonus perk', banner: '🎲 Mystery Shelf: a bonus perk' };
+  return { ...d, line: 'Same room · a bonus perk', gain: 'A bonus perk', banner: '🎲 Mystery Shelf: a bonus perk' };
 }
 
 /** Mystery Shelf prize: 50% a cursed book you don't own (offered: take it or walk away), otherwise a bonus perk pick before the normal one. */
@@ -739,7 +762,7 @@ function showDoors(offer) {
     b.querySelector('.key').textContent = String(i + 1);
     b.querySelector('.icon').innerHTML = icon(d.id);
     b.querySelector('strong').textContent = d.name;
-    b.querySelector('.line').textContent = doorText(d).line;
+    b.querySelector('.line').textContent = doorLine(doorText(d), d.fixed ? null : specialAt(game.wingN, game.wave + 1));
     b.addEventListener('click', () => chooseDoor(id));
     box.appendChild(b);
   });
@@ -961,7 +984,7 @@ function showNextFree() {
   el.querySelector('.fp-icon').innerHTML = upgradeIcon(byId(f.id));
   el.querySelector('strong').textContent = f.name;
   el.querySelector('.fp-gain').textContent = f.gain;
-  el.addEventListener('click', (e) => { e.stopPropagation(); showNextFree(); });
+  el.addEventListener('click', (e) => { e.stopPropagation(); showNextFree(); }); onTouch(el, showNextFree);
   $('#freePerks').appendChild(el);
   freeEl = el;
   sound.play('upgrade');
@@ -1660,7 +1683,9 @@ function hurtPlayer(sx, sy, src = 'other', elite = false) {
   lib.note('hurt');
   sound.play('hurt');
   burst(p.x, p.y, 18, ['#ff6b6b', '#fff'], 200, 0.5);
-  if (p.hp <= 0 && p.revives > 0) {
+  const revived = p.hp <= 0 && p.revives > 0;
+  if (isStory()) { if (p.hp <= 0 && !revived) endSavedRun(); else saveHit(revived ? Math.min(2, stats.maxHp) : p.hp, p.revives - (revived ? 1 : 0), revived); }
+  if (revived) {
     // Second Wind (Renovation): back up with 2 hearts, and the room's pages are swept away.
     p.revives--; p.hp = Math.min(2, stats.maxHp); p.inv = 2.2;
     hazards.length = 0; rings.length = 0; stamps.length = 0; puddles.length = 0;
@@ -1989,13 +2014,13 @@ if (DEBUG) {
     startSpecial: (id, tier = 1) => {   // 2.1: a special room in its chapter (tier 1 = chapter 2, 2 = chapter 4)
       const mod = SPECIALS.find((m) => m.id === id), wing = mod && bookById(mod.book).main[tier === 2 ? 3 : 1];
       if (!wing) return false;
-      startRun('story', wing, { noGuide: true });
+      startRun('story', wing, { noGuide: true, dropOk: true });
       startWave(specialRoom(wing));
       return true;
     },
     redrawNotice, get special() { return specialState(); }, clearSpot: (x, y) => clearSpot(x, y, HELP),
     startAuthor: (kind, wing = 1, room) => {   // 2.1: any rogue author in any room
-      startRun('story', wing, { noGuide: true });
+      startRun('story', wing, { noGuide: true, dropOk: true });
       const k = forceAuthor(kind);
       startWave(room ?? roomsIn(game.wingN));
       spawnQueue.length = 0; telegraphs.length = 0; spawnQueue.push({ type: 'boss', t: 0.2 });
@@ -2004,7 +2029,7 @@ if (DEBUG) {
     lib: lib.debug, game, get bg() { return bg; }, get arena() { return arena; }, get tester() { return tester; }, get cats() { return cats; }, grid: () => `${COLS}x${ROWS}`, get player() { return player; }, get rings() { return rings; }, get stamps() { return stamps; }, stampR: STAMP.r, get puddles() { return puddles; }, puddleR: PUDDLE.r, tethers: () => enemies.filter((e) => e.lead && tethered(e)).map((e) => ({ e, ax: e.x, ay: e.y, bx: e.mate.x, by: e.mate.y })), HARDBACK, TETHER, damageEnemy, counts: () => ({ books: books.length, hazards: hazards.length, rings: rings.length, particles: particles.length, texts: texts.length, flashes: flashes.length, enemies: enemies.length }), get stats() { return stats; }, ghostStat, enemies, get content() { return content; },
     clearSpawns: () => { spawnQueue.length = 0; telegraphs.length = 0; },   // scripts/danger.mjs: a room with one kind only
     fire, orbiterPositions, consts: { STORY_ENEMY_SCALE, ORBIT_RADIUS, ORBIT_RING, ORBIT_SCALE, BOSS_TRANS, MARGIN_SIDE },   // QA only (v1.15.1 look & feel checks)
-    get waterHunt() { return waterHunt; }, get holding() { return lookHolding(); }, get entrance() { return entranceOn(); }, nameCard, toast, shhhReady, doShhh, get noisy() { return isNoisy(); }, noiseMeterShown, materialise, makeEnemy, freeze: (on) => { debugFreeze = !!on; }, startRun: (m, w) => startRun(m, w, { noGuide: true }), startWave, get guide() { return game.guide; }, tipsSeen: () => tips.seen.slice(), setSurviveT: (t) => { game.surviveT = t; }, killAll: () => { for (const e of [...enemies]) killEnemy(e, 'cleanup'); spawnQueue.length = 0; telegraphs.length = 0; },
+    get waterHunt() { return waterHunt; }, get holding() { return lookHolding(); }, get entrance() { return entranceOn(); }, poseEntrance, nameCard, toast, shhhReady, doShhh, get noisy() { return isNoisy(); }, noiseMeterShown, telegraphs, materialise, makeEnemy, freeze: (on) => { debugFreeze = !!on; }, startRun: (m, w, o = {}) => startRun(m, w, { noGuide: true, dropOk: true, ...o }), startWave, get guide() { return game.guide; }, tipsSeen: () => tips.seen.slice(), setSurviveT: (t) => { game.surviveT = t; }, killAll: () => { for (const e of [...enemies]) killEnemy(e, 'cleanup'); spawnQueue.length = 0; telegraphs.length = 0; },
     get progress() { return progress; }, setFines: (n) => { setProgress({ ...progress, fines: n }); saveProgress(); renderFineBadges(); },
     unlockAll: () => { setProgress(unlockEverything(progress)); saveProgress(); },
 
@@ -2032,6 +2057,6 @@ if (DEBUG) {
     pickCard: (i) => { cardsArmedAt = 0; document.querySelectorAll('#cards .card')[i]?.click(); },
     pickDoor: (id) => { cardsArmedAt = 0; chooseDoor(id); },
     maybeNudge: (won, secs) => maybeNudge(won, secs), isStandalone,
-    setProgress: (raw) => { setProgress(normalizeProgress(raw)); saveProgress(); }, setRenews: (n) => { game.renews = n; }, die: () => { player.hp = 1; player.inv = 0; hurtPlayer(player.x + 1, player.y); },
+    setProgress: (raw) => { setProgress(normalizeProgress(raw)); saveProgress(); }, setRenews: (n) => { game.renews = n; }, die: () => { player.hp = 1; player.inv = 0; hurtPlayer(player.x + 1, player.y); }, hurt: () => { player.inv = 0; hurtPlayer(player.x + 1, player.y); },
   };
 }

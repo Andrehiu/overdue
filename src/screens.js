@@ -13,8 +13,9 @@ import { isBookOpen } from './book-progress.js';
 import { unlockedMenus, MENUS, newUnlocks, UNLOCK_FLAG, unlockToast, whatsNewAction, hasPlayed, whatsNewFlag, badgeFlag } from './newplayer.js';
 import { BUILD } from './version.js';
 import { NEW_IN_1_15, NEW_IN_1_27, pips, byId, normalizeTips } from './upgrades.js';
-import { bagUnlocked, RENOVATIONS, level, nextCost, renoText, canBuy, buy, strapCost, slots, buyStrap, buyKit, normalizeProgress, resetProgress, bankStep, runBonuses, unlockEverything, PROGRESS_KEY } from './meta.js';
+import { bagUnlocked, RENOVATIONS, level, nextCost, renoText, canBuy, buy, strapCost, slots, buyStrap, buyKit, toggleBag, normalizeProgress, resetProgress, bankStep, runBonuses, unlockEverything, PROGRESS_KEY } from './meta.js';
 import { KITS, kitById } from './kits.js';
+import { fileLocal, autoName } from './backend.js';
 import { roomsIn, WINGS } from './story.js';
 import { bookOf, chapterOf } from './books.js';
 import { chapterLabel, contInfo, nextUp, openBooks, placeName } from './book-menu.js';
@@ -24,6 +25,10 @@ import { icon } from './art/menu-icons.js';
 import { layEnd } from './end-screen.js';
 import { initBookshelf, prepareStory, syncShelf, maybeNotice, hideNotice, showLostCard } from './bookshelf.js';
 import { buildRecord, normalizeRuns, RUN_KEY, pushRun, encodeStats } from './runlog.js';
+import { waitingRun, savePaid, endSavedRun, dropSavedRun } from './saved-run.js';
+import { tonight } from './librarians.js';
+import { isOpen } from './book-progress.js';
+import { pauseClue } from './torn-pages.js';
 import { BACKUP_KEYS, encodeBackup, decodeBackup, describeBackup } from './backup.js';
 import { buttonSpots } from './render.js';
 
@@ -35,7 +40,7 @@ export function showScreen(id) {
   if (id !== 'title') hideNotice();
   if (id !== currentScreen) $('#bagUnlock').hidden = true;
   currentScreen = id;
-  hooks.closeBuildPop(); $('#nudge').hidden = true; if (id && id !== 'pause') clearBossLine();
+  hooks.closeBuildPop(); $('#nudge').hidden = true; closeDrop(); if (id && id !== 'pause') clearBossLine();
   if (id) showDueNudge(id);
   document.body.classList.toggle('in-game', id === null);
   if (id === 'title') { renderFineBadges(); renderMenus(); }
@@ -78,14 +83,33 @@ function renderPauseWhere() {
   const el = $('#pauseWhere');
   el.hidden = !isStory();
   if (isStory()) el.textContent = `${placeName(game.wingN)} · Room ${game.wave}/${roomsIn(game.wingN)}`;
+  const clue = $('#pauseClue');
+  clue.textContent = isStory() && !game.pageFound ? pauseClue({ wing: game.wingN, room: game.wave, boss: game.diff?.kind === 'boss', owned: progress.books.pages }) : '';
+  clue.hidden = !clue.textContent;
 }
+
+/** The saved story run this player can go back to, or null (tester mode plays its own runs and leaves it be). */
+const waiting = () => (tester.on ? null : waitingRun({ open: (w) => isOpen(progress, w), knownWho: (id) => tonight(id, 'story', progress.books?.librarians || []) === id }));
+const shortPlace = (wing) => (chapterOf(wing) ? `${bookOf(wing).name} · ch ${chapterOf(wing)}` : WINGS[wing - 1].name);
+/** Starting a story run while another waits: one line and a choice. True = asked, and `go` runs if the player says so. */
+let dropGo = null;
+export function askDrop(go) {
+  const run = waiting();
+  if (!run) return false;
+  dropGo = go;
+  $('#dropRunText').textContent = `This ends your shift in ${placeName(run.wing)}.`;
+  $('#dropRun').hidden = false;
+  if (!touch.enabled) $('#btnDropNo').focus();
+  return true;
+}
+const closeDrop = () => { dropGo = null; $('#dropRun').hidden = true; };
 
 /** A returning player gets a one-tap Continue beside the books; a brand-new one a single Story button. */
 function renderStoryButtons() {
-  const played = hasPlayed(hooks.playerSaves()), c = contInfo(progress);
+  const run = waiting(), played = !!run || hasPlayed(hooks.playerSaves()), c = contInfo(progress);
   $('#btnContinue').hidden = !played;
-  setLabel($('#btnContinue'), c.again ? '▶ Play again' : '▶ Continue');
-  $('#btnContinue .cap').textContent = c.again || (c.chapter ? `${c.book} · chapter ${c.chapter}` : `Lost chapter: ${c.name}`);
+  setLabel($('#btnContinue'), c.again && !run ? '▶ Play again' : '▶ Continue');
+  $('#btnContinue .cap').textContent = run ? `${shortPlace(run.wing)} · room ${run.room}` : c.again || (c.chapter ? `${c.book} · chapter ${c.chapter}` : `Lost chapter: ${c.name}`);
   $('#btnStory').classList.toggle('primary', !played); $('#btnStory').classList.toggle('pick', played);
   setLabel($('#btnStory'), played ? '📚 Choose a book' : '▶ Story'); $('#btnStory .cap').textContent = played ? `${BOOKS.length} books · ${openBooks(progress, tester.on)} open` : 'choose a book';
 }
@@ -221,7 +245,7 @@ function renderBag() {
     const owned = !!progress.kits[k.id];
     list.appendChild(kitRow({ id: k.id, icon: k.icon, name: k.name, gain: k.gain, price: k.price, story: !!k.story, owned,
       label: owned ? '✓ Owned' : `🪙 ${k.cost.toLocaleString()}`, disabled: owned || progress.fines < k.cost, affordable: !owned && progress.fines >= k.cost,
-      onBuy: () => { if (progress.kits[k.id] || progress.fines < k.cost) return; setProgress(buyKit(progress, k.id)); saveProgress(); sound.play('upgrade'); toast(`${k.icon} ${k.name} bought! Pack it in the row above.`); renderBag(); } }));
+      onBuy: () => { if (progress.kits[k.id] || progress.fines < k.cost) return; setProgress(toggleBag(buyKit(progress, k.id), k.id)); saveProgress(); sound.play('upgrade'); toast(`${k.icon} ${k.name} bought! ${progress.bag.includes(k.id) ? 'Packed.' : 'Your bag is full: swap it in above.'}`); renderBag(); } }));
   }
 }
 /** The packed row: one button per slot; tap a slot to cycle through the kits you own. */
@@ -296,7 +320,7 @@ function savedProgress() {
 /** Add what this run has earned and not yet banked. The Renovation multiplier is the one the run started with. */
 function bankToDate() {
   const res = bankStep(savedProgress(), { fines: game.fines, fineMult: game.fineRate, mode: tester.on ? 'tester' : game.mode, wing: game.wingN, room: game.wave, cleared: game.wingCleared }, game.paid);
-  game.paid = res.paid; setProgress(res.progress); saveProgress();
+  game.paid = res.paid; setProgress(res.progress); saveProgress(); savePaid(res.paid);
   return res;
 }
 /** Mid-run: a cleared room or wave, or the page hidden or closed. The run goes on. */
@@ -348,7 +372,7 @@ export function toast(msg, ms = 1600, low = false) {
 }
 
 // ---- The boss's opening line: a paper panel at the bottom middle, over his health bar; if the player stands there it goes above them ----
-const LINE_SECS = 2.6;
+export const LINE_SECS = 2.6;
 let lineT = 0, heldTip = null, lastTip = null;
 /** A boss is up, or due in this room (story: the last room; endless: every fifth wave): his bar is, or will be, at the bottom. */
 const bossDue = () => !!game.boss || (isStory() ? game.diff?.kind === 'boss' : isBossWave(game.wave));
@@ -405,6 +429,25 @@ async function toggleFullscreen() {
     }
   } catch { toast('Fullscreen isn\u2019t available here'); }
 }
+
+/** An endless score files itself on this device the moment the shift ends, so closing the app can't lose it. Submit renames that row.
+ *  The name row says so (a line of its own doesn't fit a phone); returns a line only when saving failed. */
+function autoFile(score) {
+  filedAt = 0;
+  const label = $('#scoreForm label'), btn = $('#scoreForm button');
+  label.textContent = 'Your name:'; btn.textContent = 'Submit';
+  if (!score) return '';
+  const at = Date.now(), remembered = loadJSON('overdue.name.v1').name, name = autoName(remembered);
+  let rank = 0;
+  try { rank = fileLocal({ name, score, wave: game.wave, kills: game.kills, kit: game.kit }, at); } catch (e) { return e.message; }
+  if (!rank) return '';
+  filedAt = at;
+  if (backend.kind !== 'device') label.textContent = 'Saved here. Name:';
+  else if (name === remembered) { label.textContent = `Saved #${rank} as`; btn.textContent = 'Rename'; }
+  else label.textContent = `Saved #${rank}. Your name:`;
+  return '';
+}
+let filedAt = 0;   // the `at` of this shift's row on this device
 
 async function loadLeaderboard(list, highlight = null) {
   for (const h of document.querySelectorAll('.lb-title')) h.textContent = backend.label;
@@ -476,7 +519,8 @@ export function showGameOver() {
   layEnd(rows, { won, story, unlocked: res.unlockedWing });
   const form = $('#scoreForm');
   form.hidden = story;
-  $('#submitMsg').textContent = story && !won ? 'Story shifts aren’t ranked. Endless shift scores go to the Hall of Fame.' : '';
+  const filed = story ? '' : autoFile(score);
+  $('#submitMsg').textContent = story && !won ? 'Story shifts aren’t ranked. Endless shift scores go to the Hall of Fame.' : filed;
   const nextBtn = $('#btnNextWing'), next = won ? nextUp(progress, game.wingN, tester.on) : null;
   nextBtn.hidden = !next;
   nextWing = next;
@@ -489,7 +533,7 @@ export function showGameOver() {
   $('#toast').hidden = true; clearTimeout(toastTimer);
   showScreen('gameover');
   showLostCard(story ? game.pageFound : null);
-  if (!story) loadLeaderboard($('#goList'));
+  if (!story) loadLeaderboard($('#goList'), filedAt && backend.kind === 'device' ? { name: autoName(loadJSON('overdue.name.v1').name), score } : null);
   maybeNudge(won, game.playTime);
   if (!touch.enabled) (story ? (nextBtn.hidden ? $('#btnAgain') : nextBtn) : $('#nameInput')).focus();
 }
@@ -497,6 +541,11 @@ export function showGameOver() {
 /** Wire up the screens' buttons and listeners. main.js calls this once at boot, at the point where these listeners used to be registered (the order of listeners on `document` matters). */
 export function initScreens() {
   iconize(document.getElementById('stage'));
+  // the Codex is long: each button brings its card up under the heading
+  for (const b of document.querySelectorAll('.codex-jump button')) b.addEventListener('click', () => {
+    const scr = $('#codex'), card = $('#' + b.dataset.jump).parentElement;
+    sound.play('click'); scr.scrollTop = card.offsetTop - scr.querySelector('h2').offsetHeight - 6;
+  });
   $('#btnBagOk').addEventListener('click', () => { $('#bagUnlock').hidden = true; sound.play('click'); });
   initBookshelf({ start: (wing) => hooks.startRun('story', wing), leave: () => showScreen('title'), shelf: () => openStory() });
   $('#btnShowTips').addEventListener('click', () => { setTips(normalizeTips(null)); saveTips(); toast('Tips will show again'); });
@@ -532,6 +581,7 @@ export function initScreens() {
     try {
       for (const k of BACKUP_KEYS) { if (k in keys) localStorage.setItem(k, k === PROGRESS_KEY ? JSON.stringify(normalizeProgress(JSON.parse(keys[k]))) : keys[k]); else localStorage.removeItem(k); }
     } catch { backupMsg('Couldn’t write to this phone’s storage. Nothing may have changed.', true); return; }
+    dropSavedRun();   // a run from before the restore would rewind it
     backupMsg('Restored! Reloading…'); $('#restoreConfirm').hidden = true;
     setTimeout(() => location.reload(), 700); // reload so every part of the game starts from the restored data
   });
@@ -546,7 +596,7 @@ export function initScreens() {
       return;
     }
     resetArmedUntil = 0;
-    setProgress(resetProgress(progress)); saveProgress();
+    setProgress(resetProgress(progress)); saveProgress(); dropSavedRun();
     btnReset.textContent = 'Reset progress'; btnReset.classList.remove('armed');
     renderFineBadges(); sound.play('click'); toast('Progress reset: 0 fines, chapter 1, no Renovations');
   });
@@ -566,7 +616,7 @@ export function initScreens() {
     else if (act === 'again') hooks.startRun(game.mode, game.wingN, { picked: true });   // no "Who works tonight?": the last librarian
     else if (act === 'guideskip') { if (game.guide && game.state === 'playing') hooks.endGuide(true); }
     else if (act === 'story') openStory();
-    else if (act === 'continue') { const c = contInfo(progress); if (c.again) openStory({ book: 'nightshift', animate: true }); else hooks.startRun('story', c.wing); }
+    else if (act === 'continue') { const run = waiting(), c = contInfo(progress); if (run) hooks.startRun('story', run.wing, { resume: run, picked: true }); else if (c.again) openStory({ book: 'nightshift', animate: true }); else hooks.startRun('story', c.wing); }
     else if (act === 'nextwing') {
       if (!nextWing) return;
       if (opensNextBook(nextWing)) { game.state = 'title'; hooks.clearWorld(); setPlayer(makePlayer()); openStory({ book: bookOf(nextWing).id, wing: nextWing, animate: true }); }
@@ -588,10 +638,12 @@ export function initScreens() {
     else if (act === 'quit' || act === 'menu') {
       if (act === 'quit' && armQuit(b)) return;
       // Quitting mid-run still banks what you earned: every run counts.
-      if (act === 'quit' && inRun()) { const res = bankRun('q'); if (res.banked) setTimeout(() => toast(`🪙 +${res.banked} fines banked`), 50); }
+      if (act === 'quit' && inRun()) { if (isStory()) endSavedRun(); const res = bankRun('q'); if (res.banked) setTimeout(() => toast(`🪙 +${res.banked} fines banked`), 50); }
       game.state = 'title'; sound.setIntensity(0); sound.setMuffled(false); hooks.clearWorld(); freeQueue.length = 0; hooks.hideFreePerk(); setPlayer(makePlayer()); showScreen('title');
     }
   });
+  $('#btnDropNo').addEventListener('click', () => { sound.play('click'); closeDrop(); });
+  $('#btnDropYes').addEventListener('click', () => { const go = dropGo; sound.play('click'); closeDrop(); go?.(); });
   $('#btnNudgeOk').addEventListener('click', closeNudge);
   $('#btnNudgeOff').addEventListener('click', () => { markTip('a2hs-off'); closeNudge(); });
   $('#scoreForm').addEventListener('submit', async (e) => {
@@ -605,7 +657,8 @@ export function initScreens() {
     const btn = e.submitter || $('#scoreForm button');
     btn.disabled = true; msg.textContent = 'Filing your record…';
     try {
-      const res = await backend.submit(payload);
+      const res = await backend.submit(payload, filedAt || undefined);
+      if (backend.kind !== 'device' && filedAt) { try { fileLocal(payload, filedAt); } catch { /* the shared board has it */ } }
       msg.textContent = res.message;
       $('#scoreForm').hidden = true;
       loadLeaderboard($('#goList'), payload);

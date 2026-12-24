@@ -21,14 +21,15 @@
 //           { type: 'spawn', cost } (monsters from the wing's mix) · { type: 'push', dx, dy } (carry the player) ·
 //           { type: 'spend', book } (a thrown book is used up) · { type: 'done' } · { type: 'fail' }
 // Failing costs nothing: the room goes on as a normal clear room. Winning ends it with a better pick (or double fines after a Rare door).
+import { ROUND, readable } from './roomtext.js';
 import { SPECIALS } from './specials/index.js';
-import { makeField, clearBand, keepOut, clearOf, nudge, DROP } from './specials/place.js';
+import { thin, makeField, clearBand, keepOut, clearOf, nudge, DROP, markerAt, ARROW, HOP, TOP } from './specials/place.js';
 import { addMechanic } from './mechanics.js';
 import { ENEMY_TYPES } from './waves.js';
 import { composeExtra, layoutSeed, specialRoom, specialTier } from './story.js';
 import { bookOf } from './books.js';
 import { W, H, CELL, COLS } from './arena.js';
-import { game, arena, player, enemies, books, spawnQueue, setSpawnQueue, settings, sound, UW } from './state.js';
+import { game, arena, player, enemies, books, spawnQueue, setSpawnQueue, settings, sound, UW, uiK, viewScale } from './state.js';
 import { burst, floatText } from './effects.js';
 import { sim } from './sim.js';
 import { Rng, hashString, TAU, clamp } from './util.js';
@@ -52,13 +53,15 @@ const common = (s) => (ENEMY_TYPES[s.type]?.optIn ? { type: 'bunny', elite: s.el
 export function startSpecialRoom(mod) {
   const rng = new Rng(hashString(`special:${layoutSeed(game.wingN, game.wave)}`));
   run = { mod, s: mod.create(rng, makeField(arena), specialTier(game.wingN)), heard: [], stash: null, over: null, t: 0, rng: new Rng(hashString(`special-wake:${game.seed}:${game.wingN}:${game.wave}`)) };
-  setSpawnQueue(spawnQueue.map(common));
+  setSpawnQueue(thin(spawnQueue, run.s.crowd).map(common));
   if (mod.quiet) { run.stash = spawnQueue; setSpawnQueue([]); return; }
   const last = spawnQueue.reduce((a, s) => Math.max(a, s.t), 0);
   if (last > 0 && last < STRETCH) for (const s of spawnQueue) s.t *= STRETCH / last;
 }
 
 const on = () => !!run && !run.over;
+/** Does a dash wake something here? The DASH button is dimmed (it still works). */
+export const dashIsNoise = () => on() && !!run.mod.quiet;
 /** May a thing of this size (specials/place.js) lie here? Always true outside a special room. */
 export const clearSpot = (x, y, size) => !shown() || clearOf(keepOut(run.mod, run.s), x, y, size);
 /** Where a dropped heart or coffee comes to rest: never on top of what the room is about. */
@@ -132,13 +135,25 @@ function drawLit(ctx) {
   ctx.restore();
 }
 
+const arrowK = () => Math.max(uiK, 1 / viewScale);   // never under 16 px on the screen
+const arrow = () => markerAt(run.mod, run.s, W, H, arrowK(), Math.max(TOP, 68 * uiK));
+/** The one arrow all seven rooms share, over the monsters, their flashes and the numbers. */
+function drawMarker(ctx) {
+  const m = on() && game.state !== 'title' && arrow(); if (!m) return;
+  const hop = settings.motion ? HOP * Math.abs(Math.sin(game.time * 4.5)) : 0;
+  ctx.save(); ctx.translate(m.x, m.y - m.dir * hop * arrowK()); ctx.scale(arrowK(), arrowK() * m.dir);
+  ctx.beginPath(); for (const [x, y] of [[0, 0], [-10, -9], [-4, -9], [-4, -ARROW], [4, -ARROW], [4, -9], [10, -9]]) ctx.lineTo(x, y); ctx.closePath();
+  ctx.lineJoin = 'round'; ctx.lineWidth = 7; ctx.strokeStyle = '#0c1420'; ctx.stroke(); ctx.lineWidth = 2; ctx.strokeStyle = '#e9fffa'; ctx.stroke(); ctx.fillStyle = '#35dcc6'; ctx.fill();
+  ctx.restore();
+}
+
 /** The one counter in the top strip. */
 function drawHud(ctx) {
   if (!on() || game.state !== 'playing') return;
   const g = run.mod.goal(run.s), t = Math.ceil(g.left);
   const text = `${run.mod.title}  ${g.n}/${g.of}  ·  ${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
   ctx.save();
-  ctx.font = '700 15px system-ui, sans-serif'; ctx.textAlign = 'center';
+  ctx.font = `800 ${readable(15 * uiK) / uiK}px ${ROUND}`; ctx.textAlign = 'center';
   ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(0,0,0,0.75)'; ctx.strokeText(text, UW / 2, 45);
   ctx.fillStyle = '#cfe8ff'; ctx.fillText(text, UW / 2, 45);
   ctx.restore();
@@ -163,8 +178,8 @@ addMechanic('special', {
   ownsStrip: () => on(),
   specialDone: () => run?.over === 'done',
   wonWord: () => (run?.over === 'done' ? run.mod.won || 'DONE!' : null),
-  drawFloor, drawLit, drawHud,
+  drawFloor, drawLit, drawMarker, drawHud,
 });
 
 /** For the debug hook and the balance bot. */
-export const specialState = () => run && { id: run.mod.id, over: run.over, t: run.t, s: run.s, goal: run.mod.goal(run.s), spots: run.mod.spots(run.s), bot: () => run.mod.bot(run.s, view()) };
+export const specialState = () => run && { id: run.mod.id, over: run.over, t: run.t, s: run.s, goal: run.mod.goal(run.s), spots: run.mod.spots(run.s), marker: on() ? arrow() : null, bot: () => run.mod.bot(run.s, view()) };

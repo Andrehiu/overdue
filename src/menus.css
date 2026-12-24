@@ -261,9 +261,9 @@ body:has(#upgrade:not([hidden]), #doors:not([hidden])) #toast { top: auto; botto
 
 /* =============================================================== pause */
 #pause { display: grid; grid-template-columns: calc(300px * var(--ui-scale)) minmax(0, calc(600px * var(--ui-scale))); justify-content: center; align-content: center; column-gap: calc(var(--g) * 2.4); }
-#pause > * { margin: 0; } #pause h2 { grid-area: 1 / 1; align-self: end; } #pauseWhere { grid-area: 2 / 1; line-height: 1.2; }
-#pause .menu { grid-area: 3 / 1; min-width: 0; align-self: start; } #pause .menu button { min-height: 50px; }
-#pauseBuild { grid-area: 1 / 2 / span 2; align-self: end; } #pauseCombos { grid-area: 3 / 2; align-self: start; }
+#pause > * { margin: 0; } #pause h2 { grid-area: 1 / 1; align-self: end; } #pauseWhere { grid-area: 2 / 1; line-height: 1.2; } #pauseClue { grid-area: 3 / 1; line-height: 1.2; font-weight: 800; text-wrap: balance; }
+#pause .menu { grid-area: 4 / 1; min-width: 0; align-self: start; } #pause .menu button { min-height: 50px; }
+#pauseBuild { grid-area: 1 / 2 / span 3; align-self: end; } #pauseCombos { grid-area: 4 / 2; align-self: start; }
 #pause:not(:has(#pauseBuild:not([hidden]))) { grid-template-columns: calc(340px * var(--ui-scale)); }
 #pauseBuild, #pauseCombos { padding: calc(var(--g) * .8) var(--g) calc(var(--g) * .8 + 3px); } #pauseBuild .build-label { width: 100%; }
 .reach { display: grid; gap: 4px; font-size: var(--t3); text-align: left; } .reach-label { text-align: center; }
@@ -310,6 +310,9 @@ body:has(#upgrade:not([hidden]), #doors:not([hidden])) #toast { top: auto; botto
 .reno .cost-line { color: #8f1d24; } .reno .tag-story { grid-area: 1 / 2; color: var(--blue); font-weight: 800; }
 .bar { display: inline-flex; gap: 1.5px; border: 1.8px solid var(--ink-line); border-radius: 4px; background: var(--ink-line); overflow: hidden; } .bar i { width: max(4.5px, calc(8px * var(--ui-scale))); height: max(7px, calc(10px * var(--ui-scale))); background: #dccb9f; } .bar i.on { background: var(--teal-b); }
 .screen .buy { position: relative; flex: none; min-height: 34px; width: max(62px, calc(86px * var(--ui-scale))); padding: 0 .1em; border-radius: 10px; } .buy::after { content: ""; position: absolute; inset: -5px -4px; }
+@media (min-width: 700px) and (max-width: 1100px) and (min-height: 600px) {   /* a small 4:3 iPad: both columns and their buttons fit the panel */
+  .shop-list { column-gap: 14px; } .reno small.lvl .bar i { width: 5px; } .screen .buy { width: 88px; }
+}
 .screen .buy.affordable { --b: var(--gold); --hi: var(--gold-hi); --lo: var(--gold-lo); color: var(--brown); }
 .screen .buy:disabled { font-size: var(--t3); background: #e5d5ac; color: #4d3a2c; border: 2px dashed #8b7561; }
 .balance { font-size: calc(var(--t2) * 1.25); font-weight: 900; color: var(--gold); text-shadow: var(--outline); }
@@ -322,6 +325,7 @@ body:has(#upgrade:not([hidden]), #doors:not([hidden])) #toast { top: auto; botto
 
 /* =============================================================== Codex and How to play */
 #codex .codex-cols { flex-wrap: wrap; width: 100%; } #codex .codex-cols > div { flex: 1 1 calc(300px * var(--ui-scale)); padding: var(--g) var(--g) calc(var(--g) + 3px); } #codexProgress { font-weight: 800; }
+.codex-jump { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; flex: none; } .codex-jump button { min-height: 40px; padding: 4px 12px; }
 .codex-list { list-style: none; padding: 0; display: grid; gap: 3px; margin-top: 5px !important; }
 .codex-list li { display: flex; gap: 8px; align-items: center; min-height: 40px; border-top: 1.5px solid var(--rule); padding: 3px 0; line-height: 1.15; } .codex-list li > div { min-width: 0; }
 .codex-list li.group { min-height: 0; padding: 6px 0 2px; font-weight: 900; color: var(--teal-ink); border-top: 0; }
@@ -349,6 +353,7 @@ body:has(#upgrade:not([hidden]), #doors:not([hidden])) #toast { top: auto; botto
 .nudge { position: absolute; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; background: rgba(20, 10, 8, .72); font-size: var(--t2); }
 .nudge-card { width: min(calc(560px * max(.8, var(--ui-scale))), 92%); max-height: 94%; overflow: auto; padding: var(--g) calc(var(--g) * 1.5) calc(var(--g) + 5px); line-height: 1.25; font-weight: 600; }
 .nudge-card h3 { margin: 0 0 .3em; font-size: calc(var(--t1) * .86); font-weight: 900; line-height: 1.1; } .nudge-card p { margin: 0 0 .4em; } .nudge-card ol { margin: 0 0 .7em; padding-left: 1.4em; } .nudge-card .menu.row { gap: 8px; }
+#dropRunText { text-wrap: balance; }
 #toast { position: absolute; z-index: 25; top: 4.5em; left: 50%; transform: translateX(-50%); width: max-content; max-width: 80%; padding: .35em 1em; font-size: var(--t2); font-weight: 800; line-height: 1.15; text-align: center; color: var(--paper); background: #4a2f26; border: 2.6px solid var(--ink-line); border-radius: 99px; box-shadow: 0 3px 0 rgba(0, 0, 0, .35); pointer-events: none; }
 #toast.low { top: auto; bottom: 4.2em; max-width: 60%; } #toast.foot { top: auto; bottom: .5em; }
 #toast.strip { top: auto; bottom: max(var(--floor, 5px), calc(var(--sa-b, 0px) * .5)); max-width: 60%; border-radius: 12px; font-size: var(--t3); padding: .15em .9em; border-width: 2px; }
@@ -397,3 +402,11 @@ body:not(.in-game) #bossLine { display: none; }   /* never over the Paused butto
 /* with a tip on a short screen there is no room to push the cards down: the tags come inside the card instead */
 @media (max-height: 360px) { #upgrade:has(.perk-tip:not([hidden])) { gap: 2px; } #upgrade:has(.perk-tip:not([hidden])) #cards { margin-top: 0; } #upgrade:has(.perk-tip:not([hidden])) .card .stamp, #upgrade:has(.perk-tip:not([hidden])) .card.new::before { top: -2px; } }
 @media (max-height: 360px) { #upgrade:has(.perk-tip:not([hidden])) .screen .card, #upgrade:has(.perk-tip:not([hidden])) .card { padding-bottom: 3px; } }
+
+/* v2.0.1: the box with a code to copy takes the help lines' place; a short screen has no room for both */
+.progress-tools:has(#statsOut:not([hidden])) > p { display: none; }
+/* v2.0.1: the endless end screen on a very short phone (844x340) fits without scrolling */
+@media (max-height: 360px) {
+  #gameover.endless .cols { padding-top: 3px; padding-bottom: 6px; } #gameover.endless .cols > div:first-child { row-gap: 3px; } #gameover.endless #goStats { gap: 3px; }
+  #gameover.endless .s-num { padding: 0 2px; } #gameover.endless .s-num dd { line-height: 1.1; } #gameover.endless .s-fines { padding-top: 1px; padding-bottom: 4px; } #gameover.endless #scoreForm :is(button, input) { min-height: 34px; }
+}

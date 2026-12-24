@@ -35,6 +35,9 @@ export function freeCells(f, [x0, y0, x1, y1] = [0, 0, 1, 1]) {
 
 export const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
+/** `share` of a list (a room's monsters), dropped evenly along it. */
+export const thin = (list, share = 1) => list.filter((_, i) => Math.floor((i + 1) * share) > Math.floor(i * share));
+
 /** A free spot in `box`, at least `gap` px from everything in `avoid` (the gap shrinks until something fits). */
 export function pickSpot(f, rng, box, avoid = [], gap = 110, ok = null) {
   for (let g = gap; ; g -= 20) {
@@ -86,4 +89,20 @@ export function nudge(f, shapes, x, y, size, far = 260) {
   if (clearOf(shapes, x, y, size)) return { x, y };
   for (let r = 15; r <= far; r += 15) for (let i = 0; i < 24; i++) { const a = (i / 24) * Math.PI * 2, u = x + Math.cos(a) * r, v = y + Math.sin(a) * r; if (ok(u, v)) return { x: u, y: v }; }
   return { x, y };
+}
+
+// ---- the arrow over the next thing to do ----
+/** How far above its spot the arrow's tip hangs, px: clear of the picture. */
+const LIFT = { brake: 54, valve: 36, bud: 32, candle: 38, coupling: 26, letter: 28, book: 22, gap: 20 };
+export const ARROW = 16, HOP = 5;   // px: its height, and how far it bounces
+/** Where the arrow points: { x, y (the tip), dir: 1 down | -1 up, spot }, or null when nothing is left to do or it can't be seen yet. */
+export function markerAt(mod, s, W, H, k = 1, hud = TOP) {   // k: how much bigger the arrow is drawn, so it is 16 px on a phone too; hud: where the top strip ends
+  if (s.over) return null;
+  const g = mod.goal(s); if (g.n >= g.of) return null;
+  const all = mod.spots(s), next = all.filter((p) => p.state === 'next' && p.ring !== false), pool = next.length ? next : all.filter((p) => p.kind === 'brake');   // a brake on the far side of its gear is not 'next' yet
+  const spot = pool.reduce((a, p) => (!a || Math.hypot(p.x - g.x, p.y - g.y) < Math.hypot(a.x - g.x, a.y - g.y) ? p : a), null);
+  if (!spot || spot.x > W + 22 || spot.x < -22) return null;   // the train's hook, still outside
+  const lift = LIFT[spot.kind] || 30, high = spot.y - lift - (ARROW + HOP) * k;
+  const under = high < hud || (high < H * 0.22 && (spot.x < W * 0.12 || spot.x > W * 0.88));   // the HUD: the top strip, the fines, Pause
+  return { x: Math.max(14 * k, Math.min(W - 14 * k, spot.x)), y: spot.y + (under ? lift : -lift), dir: under ? -1 : 1, size: ARROW * k, spot };
 }

@@ -51,10 +51,13 @@ export function playRun(o, { wing, policy, progress, force = [], ban = [], build
       stuck = 0;
       if (st === 'playing' && g.wave !== seen) { seen = g.wave; trace.push({ room: g.wave, hp: o.player.hp, door: lastDoor, taken: { ...o.runCounters.taken } }); lastDoor = null; }
       if (st === 'playing') {
+        const here = trace[trace.length - 1];   // how long the room took, and how a special room ended
         if (g.waveT > roomTimeout || Date.now() - t0 > wallMs) { outcome = 'timeout'; timeoutLeft = o.enemies.map((e) => `${e.type}${e.under ? '~' : ''}@${Math.round(Math.hypot(e.x - o.player.x, e.y - o.player.y))}`).join(','); timeoutDump = { shape: o.arena.shape, grid: o.grid(), p: [Math.round(o.player.x), Math.round(o.player.y)], e: o.enemies.map((e) => [e.type, Math.round(e.x), Math.round(e.y), Math.round(e.r), +(e.ghostT || 0).toFixed(1), !!e.tryMove, !!e.under]) }; break; }
         prev = think(o, prev, human, book && ((mv) => book(o, mv, mem, { human, hunt, loud, careless, style })));
       } else o.setBotInput({ x: 0, y: 0 });
       o.stepN(human ? HUMAN_DECIDE_EVERY : DECIDE_EVERY);
+      const here = trace[trace.length - 1];   // how long the room took, and how its special room ended
+      if (here && here.room === g.wave) { here.dur = g.waveT; if (o.special) here.special = o.special.over || 'running'; }
       const R = o.duel;   // The Western: what every duel of the run came to
       if (R?.duel) { mem.duels ||= { rooms: 0, clean: 0, early: 0, late: 0 }; if (mem.room !== R) { mem.room = R; mem.duels.rooms++; mem.last = { clean: 0, early: 0, late: 0 }; } for (const k of ['clean', 'early', 'late']) { mem.duels[k] += R.stats[k] - mem.last[k]; mem.last[k] = R.stats[k]; } }
       if (g.boss) bossSecs += (human ? HUMAN_DECIDE_EVERY : DECIDE_EVERY) / 120;
@@ -102,7 +105,10 @@ export function think(o, prev, human, book = null) {
   const stamps = (o.stamps || []).filter((m) => { if (m.noticed === undefined) m.noticed = Math.random() < RING_DODGE; return m.noticed; }).map((m) => ({ x: m.x, y: m.y, r: o.stampR }));   // Due Date rings (v1.21.0): same "people miss some" rule
   const tethers = o.tethers().filter((t) => { if (t.e.noticed === undefined) t.e.noticed = Math.random() < RING_DODGE; return t.e.noticed; });   // Bound Together lines (v1.22.0)
   const puddles = o.puddles.map((m) => ({ x: m.x, y: m.y, r: o.puddleR }));
-  let mv = chooseMove({ x: p.x, y: p.y, threats, rings, stamps, tethers, puddles, hug: o.stats.orbiters ? HUG : 0, pull: o.stats.orbiters ? { list: o.enemies.filter((e) => !e.dead && e.type !== 'patron'), k: PULL } : null, isSolid: o.isSolid, W: o.W, H: o.H, prev });
+  const special = o.special && !o.special.over ? o.special : null;   // 2.1: walk the room's goal, dodging on the way as a person does
+  let goal = null;
+  if (special) { const to = special.bot(), d = Math.hypot(to.x - p.x, to.y - p.y), k = Math.min(1, d / 20) / (d || 1); goal = { x: (to.x - p.x) * k, y: (to.y - p.y) * k }; }
+  let mv = chooseMove({ goal, x: p.x, y: p.y, threats, rings, stamps, tethers, puddles, hug: o.stats.orbiters ? HUG : 0, pull: o.stats.orbiters ? { list: o.enemies.filter((e) => !e.dead && e.type !== 'patron'), k: PULL } : null, isSolid: o.isSolid, W: o.W, H: o.H, prev });
   // Closest thing that will hit us: used for dashing, and to pick a direction if we would otherwise stand still.
   let nearest = null, nd = Infinity, close = 0, danger = false;
   for (const t of threats) {
@@ -113,14 +119,12 @@ export function think(o, prev, human, book = null) {
     if (t.w === 1.6 ? d < 34 && towards : d < p.r + 14) danger = true;
   }
   for (const g of rings) if (Math.abs(Math.hypot(g.x - p.x, g.y - p.y) - g.r) < g.width / 2 + p.r + 14) danger = true;   // a ring is about to cross us: dash through it
-  if (!mv.x && !mv.y && nearest && nd < 90) { const d = Math.hypot(p.x - nearest.x, p.y - nearest.y) || 1; mv = { x: (p.x - nearest.x) / d, y: (p.y - nearest.y) / d }; }
+  if (!special && !mv.x && !mv.y && nearest && nd < 90) { const d = Math.hypot(p.x - nearest.x, p.y - nearest.y) || 1; mv = { x: (p.x - nearest.x) / d, y: (p.y - nearest.y) / d }; }
   if (human && (mv.x || mv.y)) {   // sloppy steering: up to ±0.45 rad off, and 25% of dash chances missed
     const a = (Math.random() - 0.5) * 0.9, c = Math.cos(a), sn = Math.sin(a);
     mv = { x: mv.x * c - mv.y * sn, y: mv.x * sn + mv.y * c };
   }
-  const special = o.special && !o.special.over ? o.special : null;   // 2.1: walk the room's goal unless something is on us
-  if (special) { if (!(nd < 40)) { const to = special.bot(), d = Math.hypot(to.x - p.x, to.y - p.y) || 1; mv = { x: (to.x - p.x) / d, y: (to.y - p.y) / d }; } }
-  else if (book) mv = book(mv);
+  if (book && !special) mv = book(mv);
   const trap = o.game.who === 'archivist' ? trapper(o, p, nd, mv) : null;
   if (trap) mv = trap.mv;
   o.setBotInput(mv);

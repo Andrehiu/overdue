@@ -154,6 +154,7 @@
     <section id="pause" class="screen" hidden>
       <h2>Paused</h2>
       <p id="pauseWhere" class="muted small" hidden></p>
+      <p id="pauseClue" class="small" hidden></p>
       <div class="menu">
         <button data-act="resume" class="primary">Resume</button>
         <button data-act="settings">Settings</button>
@@ -167,6 +168,13 @@
       <button data-act="back" class="back-tl">Back</button>
       <h2>Library Codex</h2>
       <p id="codexProgress" class="muted"></p>
+      <nav class="codex-jump" aria-label="Jump to">
+        <button type="button" data-jump="codexCombos">Combos</button>
+        <button type="button" data-jump="codexMasters">Masterworks</button>
+        <button type="button" data-jump="codexCreatures">Enemies</button>
+        <button type="button" data-jump="codexPages">Pages</button>
+        <button type="button" data-jump="codexWho">Librarians</button>
+      </nav>
       <div class="cols codex-cols">
         <div><h3>Collected Works<small class="cap">perk combos</small></h3><ul id="codexCombos" class="codex-list"></ul></div>
         <div><h3>Masterworks<small class="cap">max-level bonuses</small></h3><ul id="codexMasters" class="codex-list"></ul></div>
@@ -252,6 +260,13 @@
         <p>Add <b>Overdue!</b> to your Home Screen. Safari can wipe a website’s saved data after about a week, but an installed app keeps it.</p>
         <ol><li>Tap the <b>Share</b> button <span aria-hidden="true">⎙</span> in Safari</li><li>Choose <b>Add to Home Screen</b></li></ol>
         <div class="menu row"><button id="btnNudgeOk" type="button" class="primary">Got it</button><button id="btnNudgeOff" type="button">Don’t show again</button></div>
+      </div>
+    </div>
+    <div id="dropRun" class="nudge" role="dialog" aria-label="A shift is waiting" hidden>
+      <div class="nudge-card">
+        <h3 id="dropRunText"></h3>
+        <p>Fines you already banked stay.</p>
+        <div class="menu row"><button id="btnDropNo" type="button" class="primary">Keep it</button><button id="btnDropYes" type="button">Start new shift</button></div>
       </div>
     </div>
     <div id="notice2" class="notice2" role="dialog" aria-label="Overdue 2.0" hidden><canvas aria-hidden="true"></canvas></div>
