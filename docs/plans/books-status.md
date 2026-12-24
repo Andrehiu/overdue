@@ -10,7 +10,7 @@
 ## Running
 | Session | Task | Branch | Until (SGT) |
 |---|---|---|---|
-| session_014kswNkNRNfAQ1ikeCisWQo (menus) | Shelf first for everyone, option A (Continue only on the title), one word per thing in all texts, chapter names clear of the "New" tag, tester line off the buttons, Back at the top left in every menu (owner, 24 Dec) | `claude/menus-shelf-first` (or `claude/menus-style`) | 10:30 |
+| session_014kswNkNRNfAQ1ikeCisWQo (menus) | Shelf first for everyone, option A (Continue only on the title), one word per thing in all texts, audit fixes (words, pause and Banish tap areas, two-tap quit), chapter names clear of the "New" tag, tester line off the buttons, Back at the top left in every menu (owner, 24 Dec) | `claude/menus-shelf-first` (or `claude/menus-style`) | 11:15 |
 
 Free, keep their machines: authors artist session_014kswNmpM8geuTrHGCjumMD, mix A session_014kswNkv3f4iJFCJyxM8o1v, fixer session_014kswNhE9i4Xd7ecyfX3ZbL, session B session_014kswNjfncx6q9RftK3kow8.
 
@@ -23,11 +23,11 @@ Free, keep their machines: authors artist session_014kswNmpM8geuTrHGCjumMD, mix 
 3. After the ship: lessons to docs/lessons.md, a row in docs/retro.md, ROADMAP.md state, 2.0.1 list below.
 
 ## Questions for the owner (work goes on with the default; don't ask again)
-- Asked 24 Dec 08:35: "chapter" or "stage" for the five parts of a book? Default: chapter.
 - Pick a chapter up after closing the app: 2.0.1 (default) or 2.0? Needs new saved data.
 - Boss entrances: 2.1 (default) or 2.0? Endless harder after wave 40: stays as it is (default).
 
 ## Notes
+- **After 2.0 (planner audit, 24 Dec):** the texts in a room still use the old typewriter font while menus use the rounded one: owner's choice, 2.0.1. Reroll sits top right (rarely used: stays). End-screen buttons stay in the middle (once per shift).
 - **For 2.0.1 (from the 2.1 merge):** wing 15 boss at 4x slowdown: 16.3-16.4 ms on 2.0 against 14.0 on next-210 before the merge (limit 16.7). So 2.0 itself got about 2 ms slower there; find what costs it (suspect, unproven: the light rim). This corrects "machine noise only".
 - **For 2.0.1:** portrait joystick "drag up" QA falls short in 1-3% of drags, always against a shelf in a random room: give that check a fixed seed.
 - **For 2.0.1 (seen in the candidate screenshots):** on the perk screen the Masterwork message covers a card's picture for a moment, and the hint line is partly under the "Unlocked" and "New" tags.

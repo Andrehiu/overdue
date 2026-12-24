@@ -219,7 +219,8 @@ Renovations, the Book Bag, perk cards and doors keep their layouts.
 - Everything fits a landscape iPhone without scrolling, clear of the notch, and fills an iPad.
 - State is never shown by colour alone: locked, new, cleared and lost each have their own shape or mark.
 - Everybody sees the shelf first (owner, 24 Dec): title, shelf, book, play. A new player sees one open book, six chained ones, and the "Next" tag on The Night Shift; Start is inside the book.
-- **One word per thing (owner, 24 Dec: "standardise how we use words across the whole game"):** Book = one of the seven stories; Chapter = one of its five parts (asked: "stage" instead?); Room = one fight in a chapter; Wave = one round, endless only; Shift = one attempt. Never wing, stage, act or run in player texts; names such as Children's Wing stay.
+- **One word per thing (owner, 24 Dec: "standardise how we use words across the whole game"):** Book = one of the seven stories; Chapter = one of its five parts (owner confirmed over "stage"); Room = one fight in a chapter; Wave = one round, endless only; Shift = one attempt. Never wing, stage, act or run in player texts; names such as Children's Wing stay.
+- **More words (planner audit, 24 Dec, on the owner's ask):** Combo = a pair of perks; streak = the kill chain; enemies (not monsters, creatures); boss (Rogue Author is only the endless tome); fines (not coins); throw speed; crit; SHHH! with the mark; choose (not pick); "not again this shift" for Banish.
 - **Continue is only on the title (owner, 24 Dec, option A).** Beside it "Choose a book"; the shelf has no main button, only "Tap a book to see its chapters" and a "Next" tag.
 - Back sits at the top left in every menu, where the shelf has "Title", and stays there while the page scrolls (owner, 24 Dec).
 - The Hall of Fame and endless mode stay easy to reach from the title.
