@@ -15,8 +15,7 @@ import './boss-editor.js';
 import { authorCharge, authorDrift } from './author-moves.js';
 import { authorKind, forcedAuthor } from './boss-authors.js';
 import { chapterBoss } from './boss-names.js';
-import { authorArrives } from './entrance-live.js';
-import { cardBox } from './art/entrances.js';
+import { bossArrives, arrives, cardOf } from './entrance-live.js';
 import { HARBOUR_GLOW } from './art/harbourmaster.js';
 
 const pickAuthor = () => {
@@ -41,11 +40,11 @@ export function spawnBoss(x, y) {
   game.boss = e;
   const [title, sub] = BOSSES[kind].intro(e);
   sim.banner(title, sub, undefined, true);
-  const grand = isStory() && !!e.au;   // a story rogue author: he gets an entrance, and his name lies on the floor below him
-  if (isStory()) bossLine(e.name, wingDef().taunt, grand ? cardBox(e.x, e.y, W, H) : null);   // its clock is the game's, so it runs its full time after the entrance
+  const grand = isStory() && arrives(e);   // a story boss: he gets an entrance, and his name lies on the floor below him
+  if (isStory()) bossLine(e.name, wingDef().taunt, grand ? cardOf(e) : null);   // its clock is the game's, so it runs its full time after the entrance
   sound.play('boss'); sound.setIntensity(2);
   shake(0.7);
-  if (grand) authorArrives(e);
+  if (grand) bossArrives(e, sub);
 }
 
 function harbourInit(e) {

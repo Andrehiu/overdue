@@ -372,7 +372,7 @@ export function toast(msg, ms = 1600, low = false) {
 }
 
 // ---- The boss's opening line: a paper panel at the bottom middle, over his health bar; if the player stands there it goes above them ----
-const LINE_SECS = 2.6;
+export const LINE_SECS = 2.6;
 let lineT = 0, heldTip = null, lastTip = null;
 /** A boss is up, or due in this room (story: the last room; endless: every fifth wave): his bar is, or will be, at the bottom. */
 const bossDue = () => !!game.boss || (isStory() ? game.diff?.kind === 'boss' : isBossWave(game.wave));
