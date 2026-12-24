@@ -28,6 +28,7 @@ import { captureDressing, captureHud, hudSafeArea } from './dressing.mjs';
 import { captureLooks, goldTip, PICTURES } from './looks.mjs';
 import { bossClear, lateArrivals } from './boss-clear.mjs';
 import { captureMoments } from './moments.mjs';
+import { phoneTour } from './phone.mjs';
 import { BACK_MENUS, auditAll, backSpot, cardSweep, rowSweep, testerLine } from './menu-style.mjs';
 import { open as openStage } from '../art/menus-stage.mjs';
 import { duelTip } from './duel-tip.mjs';
@@ -2237,6 +2238,15 @@ async function titleFlow(name, viewport) {
   return record.list;
 }
 
+// 2.0.1: every screen on the owner's phone (951 x 669, held either way), and the same nothing-sticks-out check at the other sizes.
+const PHONE_SIZES = [[951, 669], [669, 951], [844, 390], [667, 331], [1180, 820]];
+async function phoneFlow([w, h]) {
+  const record = recorder(), dir = join(OUT, 'phone', `${w}x${h}`);
+  await mkdir(dir, { recursive: true });
+  await phoneTour(browser, devices, URL0, [w, h], { record, area: `phone/${w}x${h}`, dir, top: Math.min(w, h) >= 600 ? 28 : 0 });
+  return record.list;
+}
+
 async function specialsFlow(name, viewport) {
   const record = recorder(), area = `specials/${name}`, ctx = await browser.newContext({ ...devices['iPhone 13 landscape'], viewport, screen: viewport }), page = await ctx.newPage(), errs = [];
   page.on('pageerror', (e) => errs.push(e.message));
@@ -3559,6 +3569,7 @@ async function basicsFlow() {
   if (want('menus') || want('menustyle')) tasks.push(() => menuStyleFlow());
   if (want('perfmeter')) tasks.push(() => perfMeterFlow());
   if (want('title')) for (const [n, w, h] of [['844x390', 844, 390], ['667x331', 667, 331], ['ipad', 1180, 820], ['portrait', 390, 844]]) tasks.push(() => titleFlow(n, { width: w, height: h }));
+  if (want('phone')) for (const size of PHONE_SIZES) tasks.push(() => phoneFlow(size));
   if (want('resume')) for (const [n, w, h] of [['844x390', 844, 390], ['667x331', 667, 331]]) tasks.push(() => resumeFlow(n, { width: w, height: h }));
   if (want('newplayer')) for (const [name, opts] of TARGETS) tasks.push(() => newPlayerFlow(name, opts));
   if (want('newperks')) tasks.push(() => newPerksFlow(...TARGETS[0]));

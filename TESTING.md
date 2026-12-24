@@ -112,3 +112,7 @@ A check that exists only in the full flow does not run on the fit-only sizes: th
 - [ ] Sound plays after the first tap; music isn't too loud
 - [ ] Touch: drag to move, DASH/SHHH reachable with thumbs, no accidental perk picks
 - [ ] Feels smooth in a late boss fight on an actual phone
+
+## Screen layouts
+- `node scripts/qa/run.mjs --only=phone` pictures every screen at 951x669 (both ways up), 844x390, 667x331 and iPad in `qa-report/phone/`, and fails if words or rows reach outside their card or the screen, because the owner's phone is a size the other checks missed.
+- A new screen or dialog gets a stop in `scripts/qa/phone.mjs`, so it is covered too.

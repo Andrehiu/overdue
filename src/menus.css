@@ -152,7 +152,8 @@ body.touch .touch-hint { display: block; }
 #goStats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--g) * .8); }
 #goStats dt { color: var(--soft); font-size: var(--t3); font-weight: 700; line-height: 1.15; } #goStats dd { font-weight: 900; line-height: 1.1; }
 .s-where, .s-fines, .s-score { grid-column: 1 / -1; }
-.s-where { display: flex; align-items: baseline; gap: .35em; white-space: nowrap; }
+.s-where { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .35em; white-space: nowrap; }   /* long book and chapter names: the room bar takes its own line rather than leave the card */
+.s-where dd { min-width: 0; white-space: normal; }
 #goStats .s-where dt { font-size: var(--t2); color: var(--soft); } .s-where dt:first-child::after { content: " ·"; }
 .where-room { margin-left: auto !important; flex: none; } .s-where { letter-spacing: -.01em; }
 .rooms { display: inline-flex; gap: 2.5px; align-items: center; } .rooms span { margin-left: 4px; }
