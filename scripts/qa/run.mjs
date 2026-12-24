@@ -2047,6 +2047,16 @@ async function editionsFlow() {
       return { free: +free.toFixed(1), wet: +wet.toFixed(1), ratio: +(wet / free).toFixed(3) };
     });
     record(area, 'Damp: walking through puddles slows the player by ~30%', slow.ratio > 0.62 && slow.ratio < 0.78, JSON.stringify(slow));
+    const feet = await page.evaluate(() => {   // slowed = seen: the water line lies round the feet in a puddle, also in a room without a tide
+      const O = window.__overdue, c = document.querySelector('#game'), k = c.width / O.W, at = (x) => {
+        O.puddles.length = 0; O.puddles.push({ x, y: O.player.y, t: 0 }); O.render();
+        return c.getContext('2d').getImageData(Math.round((O.player.x - 24) * k), Math.round((O.player.y - 4) * k), Math.round(48 * k), Math.round(26 * k)).data;
+      };
+      O.freeze(true); const dry = at(O.player.x + 300), wet = at(O.player.x); O.puddles.length = 0; O.freeze(false);
+      let n = 0; for (let i = 0; i < wet.length; i += 4) if (wet[i] + wet[i + 1] + wet[i + 2] > 560 && dry[i] + dry[i + 1] + dry[i + 2] < 400) n++;
+      return { bright: n, share: +(n / (wet.length / 4)).toFixed(3) };
+    });
+    record(area, 'Damp: ripples show round the feet while a puddle slows you', feet.share > 0.02, JSON.stringify(feet));
   }
   // ---- open book at iPhone SE size: the long Sunken Stacks chapter names, every row and Start on screen ----
   {

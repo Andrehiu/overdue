@@ -78,7 +78,7 @@ import { startCardLoops, cardCost } from './card-loops.js';
 import { iconEl, setText, upgradeIcon } from './icons.js';
 import { icon } from './art/menu-icons.js';
 import { PERK_COLOR } from './art/menu-colors.js';
-import { lookRoomStart, lookKilled, lookCleared, lookRate, lookSkip, lookHolding, syncLook, clearLooks, lookThrown, lookBookHit, lookZap, lookPop, lookWall, lookPierce, lookBounce, lookWrap, lookEnded, lead as lookLead } from './looks-live.js';
+import { lookRoomStart, lookKilled, lookCleared, lookRate, lookSkip, lookHolding, syncLook, clearLooks, lookThrown, lookBookHit, lookZap, lookPop, lookWall, lookPierce, lookBounce, lead as lookLead } from './looks-live.js';
 import { makeEnemy, materialise, updateSpawning, updateEnemies, waterHunt, ghostStat, STORY_ENEMY_SCALE } from './enemies.js';
 
 // ======================================================================
@@ -1756,7 +1756,6 @@ function updateBooks(dt) {
     // Bouncy Bookmark level 2: leave through one wall, come back through the opposite one.
     if (b.wraps > 0 && (b.x < 0 || b.y < 0 || b.x >= W || b.y >= H)) {
       b.x = (b.x + W) % W; b.y = (b.y + H) % H; ox = b.x; oy = b.y;
-      lookWrap(b, ox, oy);
       b.wraps--; b.life += 0.4; b.hit.clear(); b.wrapN = trips + 1;
       b.dmgMult = Math.min(2, b.dmgMult * 1.25);   // +25% per trip, capped at x2
       burst(b.x, b.y, 6, ['#9be7dc', '#fff'], 90, 0.3);
@@ -1821,7 +1820,7 @@ function updateBooks(dt) {
       b.hit.add(th); th.hp--; th.hitT = 0.2; b.hitAny = true; sound.play('hit'); burst(b.x, b.y, 6, ['#ffd54a', '#fff'], 120, 0.3);
       if (b.pierce > 0) { b.pierce--; b.indirect = true; b.fall = afterStep(b.fall, b); } else remove = true;
     }
-    if (remove) { bookEnded(rl, b.age, b.hitAny); lookEnded(b); books.splice(i, 1); }
+    if (remove) { bookEnded(rl, b.age, b.hitAny); books.splice(i, 1); }
   }
 }
 
