@@ -2161,7 +2161,6 @@ async function resumeFlow(name, viewport) {
     // the book route to the waiting chapter: its button says Continue, and asks: go back, or start over
     const pick = async () => {
       await reload(); await page.click('#title [data-act=story]'); await page.click('#story .art-hit[data-id=b0]');
-      await page.click('#story .art-hit[data-id=c1]');   // chapter 2, the waiting one
       const label = await page.getAttribute('#story .art-hit[data-id=start]:not([aria-label=""])', 'aria-label');
       await page.click('#story .art-hit[data-id=start]');
       return ev((label) => ({ label, text: document.querySelector('#dropRunText').textContent, buttons: [...document.querySelectorAll('#dropRun button')].map((b) => b.textContent) }), label);

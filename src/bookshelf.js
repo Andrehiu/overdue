@@ -87,7 +87,7 @@ const focusMain = () => { if (!touch.enabled) $(`#story .art-hit[data-id="${main
 function redraw() { draw(); focusMain(); }
 
 function openBook(id, { wing = null, animate = true } = {}) {
-  Object.assign(view, { name: 'book', book: id, sel: selFor(progress, id, wing, tester.on), msg: '', press: null, openAt: animate ? performance.now() : 0 });
+  Object.assign(view, { name: 'book', book: id, sel: selFor(progress, id, wing ?? act.waitingWing?.(), tester.on), msg: '', press: null, openAt: animate ? performance.now() : 0 });
 }
 function tap(id) {
   sound.init(); sound.play('click');
