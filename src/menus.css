@@ -82,22 +82,33 @@ body:not(.touch) .no-touch { display: inline; }
 
 /* =============================================================== the title: the original, quiet and dark (owner's choice): blurred room, glowing logo, glass buttons, typewriter letters.
    Only its small text follows the 11 px rule. Nothing here may get louder. */
-#title { font-family: ui-monospace, Menlo, Consolas, "Liberation Mono", monospace; background: radial-gradient(ellipse at center, rgba(16, 10, 30, .55), rgba(5, 3, 12, .92)); backdrop-filter: blur(2px); gap: .2em; --pad-t: max(4px, var(--sa-t)); color: #f3ead2; }
-.title-touch { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }   /* src/title-layer.js: over the dark veil, under the text */
-.logo { margin: 0; font-size: max(34px, calc(54px * var(--ui-scale))); font-weight: 700; line-height: 1.05; letter-spacing: .08em; color: var(--gold); text-shadow: 0 0 .3em rgba(255, 213, 74, .5), .06em .06em 0 #6c3cff; animation: flicker 4s infinite; }
+/* The title (2.0.1): the bookshelf after closing time. The picture is a canvas behind everything (src/title-shelf-live.js). */
+#title { isolation: isolate; justify-content: flex-start; gap: 0; --pad-t: max(var(--sa-t), calc(46px * var(--ui-scale))); --pad-b: max(4px, var(--sa-b)); background: var(--wall); }
+#title > :first-child, #title > :last-child { margin: 0; }
+#title.tall { --pad-t: 17vh; }
+.title-shelf { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+.logo { margin: 0; flex: none; font-size: max(40px, calc(72px * var(--ui-scale))); font-weight: 900; line-height: 1; letter-spacing: .02em; white-space: nowrap; color: var(--gold); -webkit-text-stroke: .14em var(--ink-line); paint-order: stroke fill; filter: drop-shadow(0 4px 0 var(--ink-line)); }
 .logo span { color: #ff6b81; }
-@keyframes flicker { 0%, 92%, 100% { opacity: 1; } 93% { opacity: .5; } 95% { opacity: 1; } 96% { opacity: .7; } }
-.tag { color: #b48cff; font-size: calc(19px * var(--ui-scale)); letter-spacing: .15em; text-transform: uppercase; }
-.blurb { max-width: 34em; margin: .2em 0 .6em; color: #b6a98a; }
-#title .menu { gap: max(4px, calc(7px * var(--ui-scale))); min-width: max(300px, calc(400px * var(--ui-scale))); }
-.story-row, .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: max(4px, calc(6px * var(--ui-scale))); }
-.story-row > button:only-child, .story-row > [hidden] + button, .menu-grid.three > :last-child:not([hidden]) { grid-column: 1 / -1; }
-#title .menu button { min-height: max(33px, calc(50px * var(--ui-scale))); padding: 0 .5em; font-size: max(13px, calc(16px * var(--ui-scale))); font-weight: 400; color: #f3ead2; background: rgba(255, 255, 255, .06); border: 2px solid rgba(243, 234, 210, .25); border-radius: .5em; }
-#title .menu button.primary { background: #ffd54a; border-color: #ffd54a; color: #241a00; font-weight: 700; }
-#title .menu button.pick { border-color: #ffd54a; color: #ffd54a; } #title .pick .cap { color: #ffe9a0; }
-#title .menu .shop-btn { border-color: rgba(255, 213, 74, .6); } #title .fine-count { color: #ffd54a; }
-#title .story-row button { min-height: max(42px, calc(60px * var(--ui-scale))); } #title .menu .fs-only { min-height: max(33px, calc(40px * var(--ui-scale))); }
-#title .cap { font-size: max(11px, calc(12px * var(--ui-scale))); font-weight: 400; letter-spacing: -.03em; line-height: 1.1; color: #b6a98a; } #title .primary .cap { color: #4d3c0c; }
+.tag { flex: none; margin: calc(9px * var(--ui-scale)) 0 calc(14px * var(--ui-scale)) !important; font-size: max(13px, calc(18px * var(--ui-scale))); font-weight: 800; color: var(--cream); text-shadow: var(--outline); }
+/* Choose a book: the shelf comes up into the light instead of a cut. */
+#story.from-title > canvas { animation: shelf-light .4s ease-out; }
+@keyframes shelf-light { from { filter: brightness(.35); } }
+#title .menu { flex: none; gap: max(5px, calc(8px * var(--ui-scale))); width: min(62%, max(384px, calc(560px * var(--ui-scale)))); min-width: 0; }
+.story-row, .shift-row, .menu-grid { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: max(5px, calc(8px * var(--ui-scale))); }
+.shift-row:not(:has(> :not([hidden]))) { display: none; }
+#title .menu button { min-height: 44px; padding: 0 4px 3px; font-size: max(13px, calc(18px * var(--ui-scale))); text-shadow: 0 1px 0 rgba(20, 10, 8, .75); }
+#title .menu button.primary { min-height: max(46px, calc(62px * var(--ui-scale))); font-size: max(16px, calc(21px * var(--ui-scale))); text-shadow: none; }
+#title .story-row button { min-height: max(46px, calc(62px * var(--ui-scale))); }
+.menu-grid button { font-size: max(12px, calc(16px * var(--ui-scale))) !important; white-space: normal !important; }
+#title .fine-count { color: var(--gold); }
+#title .cap { font-size: max(11px, calc(13px * var(--ui-scale))); font-weight: 600; letter-spacing: -.02em; line-height: 1.1; color: var(--paper); opacity: .9; white-space: normal; }
+#title .primary .cap { color: var(--on-teal); font-weight: 800; opacity: 1; }
+#title.newcomer .logo { font-size: max(46px, calc(84px * var(--ui-scale))); }
+#title.newcomer .tag { margin-bottom: calc(24px * var(--ui-scale)) !important; }
+#title.newcomer .menu { width: min(62%, max(300px, calc(396px * var(--ui-scale)))); }
+#title .foot { margin-top: auto; flex: none; padding-top: 3px; display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; column-gap: .9em; }
+#title .foot p { flex: none; }
+#title .foot .touch-hint { flex-basis: 100%; }
 .fs-only { display: none; }
 @media (pointer: coarse) { .fs-only { display: block; } }
 @media (display-mode: standalone), (display-mode: fullscreen) { .fs-only { display: none !important; } }
@@ -105,10 +116,8 @@ body:not(.touch) .no-touch { display: inline; }
 body.touch .touch-hint { display: block; }
 @media (pointer: coarse) { .touch-hint { display: block; } }
 .version-label { font-size: var(--t3); font-variant-numeric: tabular-nums; }
-#title :is(.touch-hint, #source, .version-label) { font-size: max(11px, calc(12px * var(--ui-scale))); font-weight: 400; line-height: 1.15; } #title .muted { color: #b6a98a; }
+#title :is(.touch-hint, #source, .version-label) { font-size: max(11px, calc(13px * var(--ui-scale))); font-weight: 600; line-height: 1.15; text-shadow: 0 1px 2px #000, 0 0 5px #000; } #title .muted { color: #c9b795; }
 .version-label .tester-tag { color: var(--gold); font-weight: 800; margin-left: .4em; }
-@media (max-height: 800px) { .blurb { display: none; } }
-@media (min-height: 641px) { #title { gap: .6em; } .logo { font-size: calc(68px * var(--ui-scale)); } #title .menu { min-width: calc(330px * var(--ui-scale)); } #title .cap { font-size: max(11px, calc(10.4px * var(--ui-scale))); } }
 
 /* =============================================================== your build: chips with our icon, a short name and the level */
 .build { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 5px; max-width: 100%; }
@@ -394,9 +403,8 @@ body:not(.in-game) #bossLine { display: none; }   /* never over the Paused butto
   .screen#bag > h2 { font-size: 18px; } .bag-info { line-height: 1.05; }
   h3 .cap { display: block; margin-left: 0; }
   .shop-list { padding: 0 9px 5px; } .reno { gap: 6px; } #bag .reno { min-height: 0; padding: 0; } #bag .reno strong { line-height: 1.02; } #bag .reno small { line-height: 1.02; letter-spacing: -.03em; } #bag .menu.row { margin-top: 0; } #bag .bag-slot { min-height: 36px; } #bag .buy { width: 54px; } #bag .reno .icon { width: 24px; } #bag .shop-list { padding: 0 7px 4px; column-gap: 9px; } .screen#bag > h2 { min-height: 20px; }
-  #title { gap: 2px; --pad-t: 3px; } .logo { font-size: 32px; } #title .tag { font-size: 12px; }
 }
-@media (prefers-reduced-motion: reduce) { .screen, .logo, .cards.dealing .card-wrap, .doors.dealing .door, .card-wrap.leaving, .card-wrap.dealt-one, .free-perk, .build-item.fresh, .card .hint.pulse { animation: none; } .card .hint.pulse { outline: 2px solid var(--gold-lo); } }
+@media (prefers-reduced-motion: reduce) { .screen, #story.from-title > canvas, .cards.dealing .card-wrap, .doors.dealing .door, .card-wrap.leaving, .card-wrap.dealt-one, .free-perk, .build-item.fresh, .card .hint.pulse { animation: none; } .card .hint.pulse { outline: 2px solid var(--gold-lo); } }
 @media (max-height: 360px) { body:has(#upgrade:not([hidden]), #doors:not([hidden])) #toast { bottom: 0; font-size: var(--t3); padding: 0 .9em; border-width: 2px; } }
 @media (max-height: 360px) { #upgrade #upgradeTitle { min-height: 26px; } #upgrade #buildStrip { margin-top: -2px; margin-bottom: -1px; } }
 /* with a tip on a short screen there is no room to push the cards down: the tags come inside the card instead */

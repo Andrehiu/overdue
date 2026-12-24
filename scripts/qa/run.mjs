@@ -2170,6 +2170,37 @@ async function resumeFlow(name, viewport) {
   return record.list;
 }
 
+// 2.0.1: the title is the bookshelf: a new player, a returning one and a waiting run, on a phone, a small phone, an iPad and turned.
+async function titleFlow(name, viewport) {
+  const record = recorder(), area = `title/${name}`, ctx = await browser.newContext({ ...devices['iPhone 13 landscape'], viewport, screen: viewport }), page = await ctx.newPage(), errs = [];
+  page.on('pageerror', (e) => errs.push(e.message));
+  const boot = async () => { await page.goto(URL0); await page.waitForFunction(() => window.__overdue && document.querySelector('.title-shelf')?.width > 0); };
+  const look = async (tag, more = '') => {
+    await page.screenshot({ path: join(OUT, `title-${tag}-${name}.png`), animations: 'disabled' });
+    const out = await page.evaluate(() => {
+      const t = document.getElementById('title'), on = (e) => e.offsetParent && e.getClientRects().length, bs = [...t.querySelectorAll('button')].filter(on);
+      return { fits: t.scrollHeight <= t.clientHeight + 2, small: bs.filter((b) => b.offsetHeight < 44).map((b) => b.dataset.act), cut: [...t.querySelectorAll('h1, p, button, .cap')].filter((e) => on(e) && e.scrollWidth > e.clientWidth + 2).map((e) => e.textContent.trim().slice(0, 30)),
+        tiny: [...t.querySelectorAll('.cap')].filter(on).filter((c) => parseFloat(getComputedStyle(c).fontSize) < 11).length, buttons: bs.length, menus: bs.map((b) => b.dataset.act), cap: t.querySelector('#btnContinue .cap').textContent };
+    });
+    record(area, `${tag}: fits, every button 44 px, no words cut or under 11 px`, out.fits && !out.small.length && !out.cut.length && !out.tiny && (tag === 'new' || ['play', 'shop', 'howto', 'leaderboard', 'codex', 'settings'].every((a) => out.menus.includes(a))) && (!more || out.cap.endsWith(more)), JSON.stringify(out));
+  };
+  try {
+    await ctx.addInitScript(() => { try { if (!localStorage.getItem('overdue.tips.v1')) localStorage.setItem('overdue.tips.v1', '{"seen":["a2hs-off","bag-unlock"]}'); } catch { /* blocked */ } });
+    await boot(); await look('new');
+    await page.evaluate(() => { localStorage.setItem('overdue.tips.v1', '{"seen":["a2hs-off","bag-unlock","firstrun"]}'); __overdue.unlockAll(); __overdue.setFines(1234); localStorage.setItem('overdue.best.v1', '{"score":900,"wave":6}'); localStorage.setItem('overdue.codex.v1', '{"seen":["damage"],"found":[]}'); });
+    await boot(); await look('returning');
+    await page.evaluate(() => { __overdue.startRun('story', 13); __overdue.startWave(3); });
+    await boot(); await look('waiting', 'room 3');
+    const still = await page.evaluate(async () => { const c = document.getElementById('game'), a = c.toDataURL(); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); return a === c.toDataURL(); });
+    record(area, 'the room behind the title is not drawn', still);
+    await page.click('#title [data-act=story]');
+    record(area, 'Choose a book: the shelf comes up into the light', await page.evaluate(() => document.getElementById('story').classList.contains('from-title')));
+    record(area, 'no page errors', !errs.length, errs.slice(0, 3).join('; '));
+  } catch (e) { record(area, 'title flow', false, e.message.split('\n')[0]); }
+  await ctx.close();
+  return record.list;
+}
+
 async function specialsFlow(name, viewport) {
   const record = recorder(), area = `specials/${name}`, ctx = await browser.newContext({ ...devices['iPhone 13 landscape'], viewport, screen: viewport }), page = await ctx.newPage(), errs = [];
   page.on('pageerror', (e) => errs.push(e.message));
@@ -3491,6 +3522,7 @@ async function basicsFlow() {
   if (want('endscreen')) tasks.push(() => endScreenEdgeFlow());
   if (want('menus') || want('menustyle')) tasks.push(() => menuStyleFlow());
   if (want('perfmeter')) tasks.push(() => perfMeterFlow());
+  if (want('title')) for (const [n, w, h] of [['844x390', 844, 390], ['667x331', 667, 331], ['ipad', 1180, 820], ['portrait', 390, 844]]) tasks.push(() => titleFlow(n, { width: w, height: h }));
   if (want('resume')) for (const [n, w, h] of [['844x390', 844, 390], ['667x331', 667, 331]]) tasks.push(() => resumeFlow(n, { width: w, height: h }));
   if (want('newplayer')) for (const [name, opts] of TARGETS) tasks.push(() => newPlayerFlow(name, opts));
   if (want('newperks')) tasks.push(() => newPerksFlow(...TARGETS[0]));
