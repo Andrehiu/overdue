@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T06:18:21Z",
+ "updated": "2026-12-24T06:38:04Z",
  "headline": "Both outside critics give 2.0 with 2.1 a 7.5 of 10: nothing broken. Two unfair moments and the special rooms' goals are being fixed before launch. Nothing new is live.",
  "stages": [
   {
@@ -247,8 +247,8 @@
    "id": "w45",
    "order": 10,
    "task": "No hit before a boss has landed; honest doors",
-   "latest": "Started",
-   "note": "Running"
+   "latest": "Done: bosses, doors, texts, captives",
+   "note": "Merged"
   },
   {
    "id": "w46",
@@ -323,6 +323,11 @@
   }
  ],
  "log": [
+  {
+   "id": "l73",
+   "at": "2026-12-24T06:38:04Z",
+   "text": "A boss can't hurt you by landing on you; doors name the special room"
+  },
   {
    "id": "l72",
    "at": "2026-12-24T06:18:21Z",
