@@ -99,7 +99,7 @@ test('choice screen: 1 to 7 librarians fit iPhone landscape beside the notch and
 });
 test('choice screen: Start only for someone found, hidden ones keep their name secret, only listed librarians are shown', () => {
   const show = (sel, list = listOf(5)) => { const c = stubCtx(), l = L.drawWhoScreen(c, 844, 390, { list, sel }); whole(c, 'who'); return { words: c.words.join('|'), hits: L.whoHits(l, { list, sel }) }; };
-  const cat = show(1), jan = show(2), arc = show(3); assert.match(cat.words, /The Cat\|/); assert.match(cat.words, /Start the night/); assert.ok(cat.hits.some((h) => h.id === 'start')); assert.equal(cat.words.split('Hidden').length - 1, 3);
+  const cat = show(1), jan = show(2), arc = show(3); assert.match(cat.words, /The Cat\|/); assert.match(cat.words, /Start the shift/); assert.ok(cat.hits.some((h) => h.id === 'start')); assert.equal(cat.words.split('Hidden').length - 1, 3);
   for (const q of [jan, arc]) { assert.match(q.words, /Not found yet/); assert.match(q.words, /Locked/); assert.ok(!q.hits.some((h) => h.id === 'start')); } assert.ok(!/Janitor/.test(jan.words + jan.hits.map((h) => h.label))); assert.match(jan.words.replaceAll('|', ' '), /The Sunken Stacks/); assert.match(arc.words, /A <b>ook/);
   assert.ok(show(3, listOf(5, 5)).words.includes('Not found yet'), 'an id without art cannot be started'); for (const id of L.WHO_IDS) for (const found of [true, false]) L.drawWho(stubCtx(), id, found, 0, 0, 100, 100);
   L.registerWho('x', { name: 'The Tester', short: 'Tester', hearts: 4, line: 'Tests.', portrait: (g) => g.fillRect(0, 0, 1, 1) }); assert.match(show(5, listOf(6, 6)).words, /The Tester/);

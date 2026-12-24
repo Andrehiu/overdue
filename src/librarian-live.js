@@ -2,7 +2,7 @@
 // Rules: src/librarians.js (+ small-duel.js). Art: src/art/librarians-2.js (covers all five), joined only through src/fit/librarians.js.
 // Every call here does nothing for the Book Courier, so the courier plays and draws exactly as before.
 import { game, player, stats, enemies, hazards, settings, courier, progress, setProgress, saveProgress, tester, sound, touch } from './state.js';
-import { newLibrarian, tonight, applyLibrarian, stepLibrarian, duelCalm, tryHurl, librarianById, LIBRARIANS, planRescue, rescueSpot, rescueCleared, canDuel, holdDuel, tapDuel, cancelDuel, duelView } from './librarians.js';
+import { newLibrarian, tonight, applyLibrarian, stepLibrarian, duelCalm, tryHurl, librarianById, LIBRARIANS, planRescue, roster, savePick, rescueSpot, rescueCleared, canDuel, holdDuel, tapDuel, cancelDuel, duelView } from './librarians.js';
 import { drawLibrarian, drawLibrarianOver, drawLibrarianAbove, librarianGhost, warmLibrarian, drawTrap, drawTrapTop, drawDuelReady, drawCalledOut, drawDuelist, SMALL_SHOT } from './art/librarians-2.js';
 import { drawDuelRing, drawHandClose, drawHugeBook, drawDuelResult, duelLayout } from './art/western.js';
 import { fitRing, fitHand, fitResult } from './fit/western.js';
@@ -43,11 +43,14 @@ let steppedAt = 0;            // performance.now() of the last step, for a DRAW 
 export const active = () => !!s && !!s.rule;
 export const note = (k) => { if (s?.rule) notes[k] = true; };
 
+let testerPick = null;        // tester mode's choice, kept for this visit only
+const picked = () => (tester.on && testerPick) || progress.books?.who;
+
 /** Run start: the one place that says who plays. Returns the stats with the librarian's hearts and speed. */
 export function startRun(mode, stats) {
-  game.who = tonight(progress.books?.who, mode, progress.books?.librarians);
+  game.who = tonight(picked(), mode, roster(progress.books?.librarians, tester.on));
   const kinds = mode === 'story' ? Array.from({ length: roomsIn(game.wingN) }, (_, i) => roomKind(game.wingN, i + 1)) : null;
-  plan = kinds && planRescue(game.seed, game.wingN, kinds, progress.books?.librarians);
+  plan = kinds && planRescue(game.seed, game.wingN, kinds, [...(progress.books?.librarians || []), game.who]);   // never the one you are playing (a tester may play one not found)
   roomStart(0);   // drawn as themselves at once, behind the Head Start cards too
   return applyLibrarian(stats, game.who);
 }
@@ -278,7 +281,7 @@ export const nameOf = (id) => librarianById(id).name;
 // ---------------------------------------------------------------- "Who works tonight?", before a story run once someone is rescued
 /** True = the choice is on screen and `go` runs from its Start button. False = nobody to choose from: start as before. */
 export function askWho(go) {
-  const rescued = progress.books?.librarians || [];
+  const rescued = roster(progress.books?.librarians, tester.on);
   if (!LIBRARIANS.some((l) => l.book && rescued.includes(l.id))) return false;
   closeWho();
   if (!document.getElementById('whoCss')) document.head.append(Object.assign(document.createElement('style'), { id: 'whoCss', textContent: SHELF_CSS }));
@@ -286,13 +289,14 @@ export function askWho(go) {
   el.id = 'whoScreen';
   el.style.cssText = 'position:fixed;inset:0;z-index:40;overflow:hidden;background:#35211a';
   document.body.append(el);
-  const pick = (id) => { setProgress({ ...progress, books: { ...progress.books, who: id } }); saveProgress(); sound.play('click'); };
+  const pick = (id) => { if (tester.on) testerPick = id; else { setProgress(savePick(progress, id)); saveProgress(); } sound.play('click'); };
+  const back = document.getElementById('story')?.hidden === false ? 'Books' : 'Title';   // what is underneath
   const list = LIBRARIANS.map((l) => ({
     id: l.id, found: !l.book || rescued.includes(l.id), book: l.book, line: l.line,
     hearts: applyKits(applyRenovations(applyLibrarian(baseStats(), l.id), progress), progress.bag, 'story').maxHp,   // as the HUD will show them
   }));
   const screen = mountWho(el, {
-    list, tonight: tonight(progress.books?.who, 'story', rescued), safe: safeArea(),
+    list, back, tonight: tonight(picked(), 'story', rescued), safe: safeArea(),
     onPick: pick, onBack: () => { sound.play('click'); closeWho(); }, onStart: (id) => { pick(id); closeWho(); go(); },
   });
   onResize = () => screen.paint();

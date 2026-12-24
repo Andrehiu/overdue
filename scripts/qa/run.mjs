@@ -1346,9 +1346,63 @@ async function finesFlow(name, opts) {
     });
     const first = await lateDraw();
     record('act2', 'the first duel ever, drawn late: no heart lost, and it says so', first.rang && first.hit !== 'duel' && /no heart lost/i.test(first.said), JSON.stringify(first));
-    const second = await lateDraw();
+    let second = await lateDraw();
+    for (let k = 0; k < 3 && second.hit !== 'duel'; k++) second = await lateDraw();   // a monster's touch just before can shield the shot: draw again
     record('act2', 'the second duel, drawn late: a heart as before', second.rang && second.hit === 'duel' && !/no heart lost/i.test(second.said), JSON.stringify(second));
     record('act2', 'fines: no page errors', errors.length === 0, errors.join(' | '));
+  } finally { await ctx.close(); }
+  return record.list;
+}
+
+// 2.0: "Who works tonight?" comes up from Continue and from inside a book only, and a tester's pick never reaches the save.
+async function whoFlow(name, width, height, device) {
+  const record = recorder(), area = `who/${name}`;
+  const ctx = await browser.newContext({ ...devices[device], viewport: { width, height } });
+  await ctx.addInitScript(() => { try { if (localStorage.getItem('qa.who') === null) { localStorage.setItem('qa.who', '1');
+    localStorage.setItem('overdue.tips.v1', '{"seen":["a2hs-off","bag-unlock","firstrun","duel-help"]}');
+    localStorage.setItem('overdue.progress.v1', '{"v":1,"fines":5,"lifetime":5,"cleared":[1],"books":{"v":1,"opened":2,"librarians":["cat"],"who":"cat","notice":true}}'); } } catch {} });
+  const page = await ctx.newPage(), errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  const press = (sel) => page.evaluate((sel) => document.querySelector(sel).click(), sel);
+  const who = () => page.evaluate(() => { const el = document.getElementById('whoScreen'); if (!el) return null; const b = el.querySelector('.art-hit[data-id=back]');
+    return { back: b.getAttribute('aria-label'), h: b.offsetHeight, x: b.offsetLeft, y: b.offsetTop, start: el.querySelector('.art-hit[data-id=start]')?.getAttribute('aria-label'), found: [...el.querySelectorAll('.art-hit[data-id^=w]')].filter((x) => !/Not found/.test(x.getAttribute('aria-label'))).length }; });
+  const run = () => page.evaluate(() => ({ state: __overdue.game.state, who: __overdue.game.who, screen: !!document.getElementById('whoScreen') }));
+  const saved = () => page.evaluate(() => JSON.stringify(JSON.parse(localStorage.getItem('overdue.progress.v1')).books));
+  const over = async (end) => { await page.evaluate(end); await page.waitForFunction(() => __overdue.game.state === 'gameover', null, { timeout: 30000 }); await page.evaluate(() => { clearInterval(window.__qaEnd); __overdue.drive(false); }); };
+  try {
+    await page.goto(URL0); await page.waitForFunction(() => window.__overdue, null, { timeout: 15000 });
+    await press('#title [data-act=continue]'); await page.waitForSelector('#whoScreen .art-hit');
+    const c = await who(); await shot(page, `who-${name}`);
+    record(area, 'from Continue: the screen comes up, back says "Title" (top left, at least 44 px), and "Start the shift"', c && c.back === 'Title' && c.h >= 44 && c.x < width / 4 && /^Start the shift/.test(c.start), JSON.stringify(c));
+    await press('#whoScreen .art-hit[data-id=start]');
+    await over(() => { const O = __overdue; O.stats.maxHp = 5; O.player.hp = 1; O.player.inv = 0; O.die(); });
+    await press('#btnAgain');
+    let r = await run();
+    record(area, 'Retry goes straight in with the last librarian', !r.screen && r.state === 'playing' && r.who === 'cat', JSON.stringify(r));
+    await over(() => { const O = __overdue; O.startWave(7); O.god(); O.drive(true); O.killAll(); window.__qaEnd = setInterval(() => { if (O.game.state === 'gameover') { clearInterval(window.__qaEnd); O.drive(false); } else { O.killAll(); O.stepN(120); } }, 20); });
+    await press('#btnNextWing');
+    r = await run();
+    record(area, 'Next chapter goes straight in with the last librarian', !r.screen && r.state === 'playing' && r.who === 'cat', JSON.stringify(r));
+    await page.reload(); await page.waitForFunction(() => window.__overdue);
+    await press('#title [data-act=story]'); await page.waitForSelector('#story .art-hit[data-id=b0]'); await press('#story .art-hit[data-id=b0]');
+    await page.waitForSelector('#story .art-hit[data-id=start]'); await press('#story .art-hit[data-id=start]');
+    await page.waitForSelector('#whoScreen .art-hit');
+    const b = await who();
+    record(area, 'from inside a book: the screen comes up and back says "Books"', b.back === 'Books', JSON.stringify(b));
+    await press('#whoScreen .art-hit[data-id=back]');
+    record(area, 'back returns to the book', await page.evaluate(() => !document.getElementById('whoScreen') && !document.getElementById('story').hidden));
+    const before = await saved();
+    await page.evaluate(() => localStorage.setItem('overdue.tester.v1', '{"on":true}'));
+    await page.reload(); await page.waitForFunction(() => window.__overdue);
+    await press('#title [data-act=continue]'); await page.waitForSelector('#whoScreen .art-hit');
+    const t = await who();
+    await press('#whoScreen .art-hit[data-id=w4]'); await shot(page, `who-${name}-tester`);
+    await press('#whoScreen .art-hit[data-id=start]');
+    r = await run();
+    record(area, 'tester mode: all five can be chosen and played', t.found === 5 && r.who === 'deputy', JSON.stringify({ found: t.found, ...r }));
+    await page.evaluate(() => localStorage.setItem('overdue.tester.v1', '{"on":false}'));
+    record(area, 'after tester mode the librarians and the pick in the save are as before', await saved() === before, `${before} -> ${await saved()}`);
+    record(area, 'no page errors', errors.length === 0, errors.join(' | '));
   } finally { await ctx.close(); }
   return record.list;
 }
@@ -2922,6 +2976,7 @@ async function basicsFlow() {
   if (want('act2')) for (const [name, opts] of [TARGETS[0], TARGETS.find(([n]) => /ipad/i.test(n) && !/mini/i.test(n)) || TARGETS[1], TARGETS.find(([n]) => /iphone-se/i.test(n)) || TARGETS[0]]) tasks.push(() => harbourFlow(name, opts));
   if (want('act2')) tasks.push(() => hooksFlow(...TARGETS[0]));
   if (want('act2')) tasks.push(() => finesFlow(...TARGETS[0]));
+  if (want('act2')) for (const [name, w, h, device] of [['844', 844, 390, 'iPhone 13 landscape'], ['667', 667, 331, 'iPhone 13 landscape'], ['portrait', 390, 844, 'iPhone 13']]) tasks.push(() => whoFlow(name, w, h, device));
   if (want('wings')) for (const [n, o] of [TARGETS[0], TARGETS.find(([k]) => /iphone-se/.test(k)) || TARGETS[0], TARGETS.find(([k]) => /^ipad-landscape$/.test(k)) || TARGETS[1]]) tasks.push(() => wingsFlow(n, o));
   if (want('act2')) tasks.push(() => act2Flow());
   if (want('menus') || want('notice')) tasks.push(() => noticeFlow());
