@@ -5,7 +5,7 @@ import { SPECIALS } from '../src/specials/index.js';
 import { SPECIAL_ROOMS, roomKind, roomGoal, specialTier, difficulty } from '../src/story.js';
 import { chapterOf, BOOKS } from '../src/books.js';
 import { play, room, reachable, SCREENS, SHAPES } from './helpers/special-harness.js';
-import { keepOut, clearOf, nudge, HELP, PAGE, DROP, markerAt, ARROW, HOP } from '../src/specials/place.js';
+import { keepOut, clearOf, nudge, HELP, PAGE, DROP, markerAt, ARROW, HOP, thin } from '../src/specials/place.js';
 import { rescueSpot } from '../src/librarians.js';
 import { landingSpot } from '../src/torn-pages.js';
 import { Rng } from '../src/util.js';
@@ -20,6 +20,14 @@ test('special rooms: one in chapter 2 and one in chapter 4 of every book, a plai
     assert.equal(specialTier(wing), chapterOf(wing) === 4 ? 2 : 1);
     assert.equal(difficulty(wing, n).kind, 'normal');
   }
+});
+
+test('fewer monsters only in Bail out of chapter 2, a quarter of them, and the room is still won', () => {
+  for (const mod of SPECIALS) for (const tier of [1, 2]) assert.equal(room(mod, { seed: 1, tier }).s.crowd, mod.id === 'bail' && tier === 1 ? 0.75 : undefined, `${mod.id} tier ${tier}`);
+  const list = Array.from({ length: 20 }, (_, i) => i);
+  assert.deepEqual(thin(list), list);
+  assert.deepEqual(thin(list, 0.75), list.filter((i) => i % 4 !== 0));
+  assert.equal(play(SPECIALS.find((m) => m.id === 'bail'), { seed: 1, tier: 1 }).result, 'done');
 });
 
 for (const mod of SPECIALS) {

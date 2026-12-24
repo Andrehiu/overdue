@@ -22,7 +22,7 @@
 //           { type: 'spend', book } (a thrown book is used up) · { type: 'done' } · { type: 'fail' }
 // Failing costs nothing: the room goes on as a normal clear room. Winning ends it with a better pick (or double fines after a Rare door).
 import { SPECIALS } from './specials/index.js';
-import { makeField, clearBand, keepOut, clearOf, nudge, DROP, markerAt, ARROW, HOP, TOP } from './specials/place.js';
+import { thin, makeField, clearBand, keepOut, clearOf, nudge, DROP, markerAt, ARROW, HOP, TOP } from './specials/place.js';
 import { addMechanic } from './mechanics.js';
 import { ENEMY_TYPES } from './waves.js';
 import { composeExtra, layoutSeed, specialRoom, specialTier } from './story.js';
@@ -52,8 +52,7 @@ const common = (s) => (ENEMY_TYPES[s.type]?.optIn ? { type: 'bunny', elite: s.el
 export function startSpecialRoom(mod) {
   const rng = new Rng(hashString(`special:${layoutSeed(game.wingN, game.wave)}`));
   run = { mod, s: mod.create(rng, makeField(arena), specialTier(game.wingN)), heard: [], stash: null, over: null, t: 0, rng: new Rng(hashString(`special-wake:${game.seed}:${game.wingN}:${game.wave}`)) };
-  const crowd = run.s.crowd ?? 1;   // a share of the room's monsters, taken evenly from the whole list
-  setSpawnQueue(spawnQueue.filter((_, i) => Math.floor((i + 1) * crowd) > Math.floor(i * crowd)).map(common));
+  setSpawnQueue(thin(spawnQueue, run.s.crowd).map(common));
   if (mod.quiet) { run.stash = spawnQueue; setSpawnQueue([]); return; }
   const last = spawnQueue.reduce((a, s) => Math.max(a, s.t), 0);
   if (last > 0 && last < STRETCH) for (const s of spawnQueue) s.t *= STRETCH / last;

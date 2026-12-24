@@ -35,6 +35,9 @@ export function freeCells(f, [x0, y0, x1, y1] = [0, 0, 1, 1]) {
 
 export const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
+/** `share` of a list (a room's monsters), dropped evenly along it. */
+export const thin = (list, share = 1) => list.filter((_, i) => Math.floor((i + 1) * share) > Math.floor(i * share));
+
 /** A free spot in `box`, at least `gap` px from everything in `avoid` (the gap shrinks until something fits). */
 export function pickSpot(f, rng, box, avoid = [], gap = 110, ok = null) {
   for (let g = gap; ; g -= 20) {
