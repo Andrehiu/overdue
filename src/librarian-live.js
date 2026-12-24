@@ -57,6 +57,12 @@ export function startRun(mode, stats) {
   return applyLibrarian(stats, game.who);
 }
 
+/** A saved run comes back with the librarian it had, whatever is picked now. */
+export function resumeRun(who) {
+  game.who = who;
+  plan = planRescue(game.seed, game.wingN, Array.from({ length: roomsIn(game.wingN) }, (_, i) => roomKind(game.wingN, i + 1)), [...(progress.books?.librarians || []), who]);
+}
+
 export function roomStart(n) {
   s = game.who === 'courier' ? null : newLibrarian(game.who, hashString(`${game.seed}:${game.wingN}:${n}`));
   for (const k in notes) delete notes[k];
