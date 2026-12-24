@@ -24,14 +24,15 @@
     <section id="title" class="screen" hidden>
       <h1 class="logo">OVERDUE<span>!</span></h1>
       <p class="tag">Night Shift at the Meme Library</p>
-      <p class="blurb">The library is closed. The books are not. Keep the peace by any (quiet) means necessary.</p>
       <div class="menu">
         <div class="story-row">
           <button id="btnContinue" data-act="continue" class="primary" hidden>▶ Continue<small class="cap"></small></button>
           <button id="btnStory" data-act="story" class="primary">▶ Story<small class="cap"></small></button>
         </div>
-        <button data-act="play" data-menu="endless" hidden>∞ Endless shift<small class="cap">survive as long as you can</small></button>
-        <button data-act="shop" data-menu="shop" class="shop-btn" hidden>🪙 Renovations <span class="fine-count"></span><small class="cap">permanent upgrades</small></button>
+        <div class="shift-row">
+          <button data-act="play" data-menu="endless" hidden>∞ Endless shift<small class="cap">survive as long as you can</small></button>
+          <button data-act="shop" data-menu="shop" class="shop-btn" hidden>🪙 Renovations <span class="fine-count"></span><small class="cap">permanent upgrades</small></button>
+        </div>
         <div class="menu-grid">
           <button data-act="howto">How to play</button>
           <button data-act="leaderboard" data-menu="leaderboard" hidden>Hall of Fame<small class="cap">high scores</small></button>
@@ -40,9 +41,11 @@
         </div>
         <button data-act="fullscreen" class="fs-only">⛶ Fullscreen</button>
       </div>
-      <p id="firstHint" class="touch-hint small">Drag to move · books throw themselves</p>
-      <p id="source" class="muted small"></p>
-      <p class="version-label muted"></p>
+      <div class="foot">
+        <p id="firstHint" class="touch-hint small">Drag to move · books throw themselves</p>
+        <p id="source" class="muted small"></p>
+        <p class="version-label muted"></p>
+      </div>
     </section>
 
     <section id="howto" class="screen has-back" hidden>

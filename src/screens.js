@@ -23,6 +23,7 @@ import { stoppedBy } from './stopped.js';
 import { iconize, setText, setLabel } from './icons.js';
 import { icon } from './art/menu-icons.js';
 import { layEnd } from './end-screen.js';
+import { syncTitle } from './title-shelf-live.js';
 import { initBookshelf, prepareStory, syncShelf, maybeNotice, hideNotice, showLostCard } from './bookshelf.js';
 import { buildRecord, normalizeRuns, RUN_KEY, pushRun, encodeStats } from './runlog.js';
 import { waitingRun, savePaid, endSavedRun, dropSavedRun } from './saved-run.js';
@@ -38,7 +39,7 @@ export function showScreen(id) {
   if (id) hooks.releaseTouches();   // a menu opened: any finger still on the stick is no longer steering
   for (const s of SCREENS) $('#' + s).hidden = s !== id;
   if (id !== 'title') hideNotice();
-  if (id !== currentScreen) $('#bagUnlock').hidden = true;
+  if (id !== currentScreen) { $('#bagUnlock').hidden = true; $('#story').classList.toggle('from-title', id === 'story' && currentScreen === 'title'); }
   currentScreen = id;
   hooks.closeBuildPop(); $('#nudge').hidden = true; closeDrop(); if (id && id !== 'pause') clearBossLine();
   if (id) showDueNudge(id);
@@ -48,6 +49,7 @@ export function showScreen(id) {
   disarmQuit();
   if (HEART_SCREENS.includes(id)) renderScreenHearts(id);
   syncShelf(id);
+  syncTitle(id);
   if (id && id !== 'story') fitPinnedRow(document.getElementById(id));
 }
 /** Hearts now and at most, top left of the screens where you choose: the HUD's own hearts, with the numbers. */
@@ -107,6 +109,7 @@ const closeDrop = () => { dropGo = null; $('#dropRun').hidden = true; };
 /** A returning player gets a one-tap Continue beside the books; a brand-new one a single Story button. */
 function renderStoryButtons() {
   const run = waiting(), played = !!run || hasPlayed(hooks.playerSaves()), c = contInfo(progress);
+  $('#title').classList.toggle('newcomer', !played);
   $('#btnContinue').hidden = !played;
   setLabel($('#btnContinue'), c.again && !run ? '▶ Play again' : '▶ Continue');
   $('#btnContinue .cap').textContent = run ? `${shortPlace(run.wing)} · room ${run.room}` : c.again || (c.chapter ? `${c.book} · chapter ${c.chapter}` : `Lost chapter: ${c.name}`);
@@ -159,8 +162,6 @@ function renderMenus() {
   stampNewPlayer();
   renderStoryButtons();
   if (!maybeNotice(hasPlayed(hooks.playerSaves()))) maybeBagUnlock(1400);
-  const grid = document.querySelector('#title .menu-grid');
-  if (grid) grid.classList.toggle('three', [...grid.children].filter((b) => !b.hidden).length % 2 === 1);
 }
 
 // ---- New-player stamp (v1.15.0): a brand-new player gets the NEW badges marked as seen, so nothing is "new" to them ----
