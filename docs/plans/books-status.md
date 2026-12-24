@@ -34,6 +34,7 @@ The launch split is done and merged. Free, keep their machines: menus session_01
 - Boss entrances: 2.1 (default) or 2.0? Endless harder after wave 40: stays as it is (default).
 
 ## Notes
+- **2.2 approved by the owner (24 Dec): "build both the library and the looks"**, prices as shown (library 11,600, looks 9,000). docs/handoffs/2.2-library-and-looks.md, base claude/next-220 (from f80462c). Ships after 2.0.1.
 - **2.0.1 part B merged** (claude/next-201 = f80462c): entrances, name cards beside the player, at most 2 Red Pen lanes, fainter danger fill in books 5-7, shots with a pale edge (every book and endless; look only). Speed old/new still to come.
 - **Owner picked title C and a grey British Shorthair for every cat, much cuter** (24 Dec). docs/handoffs/2.0.1-cat-and-title.md: part F = the designer session (E), branch claude/critic-designer; part G = the coder of part C, branch claude/special-balance-a.
 - **2.0.1 part C complete** (claude/next-201 = d953639): a story chapter waits on the device (`overdue.run.v1`, src/saved-run.js). New player data key: add it to CLAUDE.md's list at release. Next for C: the title screen, once the owner picks A, B or C.
