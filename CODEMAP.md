@@ -332,7 +332,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/roomtext.test.js` | 21 |  |
 | `test/runlog.test.js` | 70 | Run log (v1.14.0): record build, ring buffer, Share stats code. Pure rules, no DOM. |
 | `test/saved-run.test.js` | 118 | v2.0.1: the story run that waits on the device. Closing the app must never retry a fight or pay twice. |
-| `test/sharpness.test.js` | 28 |  |
+| `test/sharpness.test.js` | 32 |  |
 | `test/shelf.test.js` | 111 | The bookshelf art (src/art/shelf.js): every draw function runs for every state on a stub canvas; layouts fit and tap targets are big enough. |
 | `test/special-finish.test.js` | 24 | A won special room stays in sight until the next room; a failed one does not (src/special-rooms.js). |
 | `test/special-rooms.test.js` | 148 | The special rooms of 2.1 (src/specials/): each can be won, can be failed, always ends and has everything within walking reach. |
@@ -2251,9 +2251,9 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 
 ## test/sharpness.test.js
 
-- 5: an iPhone keeps 2x; bigger screens draw at most about 1.6 million pixels
-- 11: stepping goes down twice at most and never below 1.25
-- 19: two seconds of slow play step down once; fast play, menus and gaps never do
+- 5: the four sizes: iPhone 2x, the 951x669 screen about 1.59x, both iPads 1.5x
+- 13: stepping goes down twice at most and never below 1.25
+- 23: two seconds of slow play step down once; fast play, menus and gaps never do
 
 ## test/shelf.test.js
 
