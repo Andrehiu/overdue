@@ -33,7 +33,7 @@ function lines(s) {
 const written = (s, x, y) => lines(s).some(([a, b]) => off(a, b, x, y) < WIDE);
 
 export default {
-  id: 'sentence', book: 'unwritten', title: 'Finish the sentence', line: 'Walk over the letters in order. Stay on the ink.', won: 'FINISHED!',
+  id: 'sentence', book: 'unwritten', title: 'Finish the sentence', line: 'Walk over the letters in order. Stay on the ink.', rule: 'Letters in order', won: 'FINISHED!',
   create(rng, f, tier = 1) {
     const T = TIERS[tier], letters = [];
     // Left, right, left, right: each letter is across the room from the one before.
