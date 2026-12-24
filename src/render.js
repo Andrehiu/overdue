@@ -529,7 +529,7 @@ export function render() {
     ctx.fillRect(0, 0, W, H);
   }
   ctx.setTransform(s * uiK, 0, 0, s * uiK, 0, 0);   // HUD: drawn on the UW x UH canvas so it keeps its on-screen size
-  if (game.state === 'playing' || game.state === 'waveclear' || game.state === 'dying') { drawHUD(); mech.drawHud?.(ctx, safeLeftHud() + 8, 70 * heartScale() + 8); drawPageNews(ctx); }
+  if (game.state === 'playing' || game.state === 'waveclear' || game.state === 'dying') { drawHUD(); mech.drawHud?.(ctx, safeLeftHud() + 8, 70 * heartScale() + 8, HUD_UI); drawShhhHint(); drawPageNews(ctx); }
   ctx.setTransform(s, 0, 0, s, 0, 0);               // sticks and crosshair follow the finger in world coordinates (sizes scaled by uiK)
   if (touch.enabled && touch.moveId !== null) drawStick();
   if (aimStickShown()) drawAimStick();
@@ -958,7 +958,7 @@ function drawHUD() {
     if (game.state === 'playing' && !game.boss) txt(`${left} ${left === 1 ? 'enemy' : 'enemies'} left`, UW / 2, 44, 11, 'rgba(232,217,176,0.8)', 'center');
   }
   ctx.globalAlpha = Math.max(seen, UNDER_TITLE);
-  if (noiseMeterShown()) drawNoise(isSurvive() ? 108 : mech.ownsStrip?.() ? 68 : 58);
+  if (noiseMeterShown()) drawNoise(noiseY());
   ctx.globalAlpha = 1;
   drawGuidePrompt();
   // Cooldowns
@@ -1036,6 +1036,32 @@ function titleSeen() {
 export const noiseMeterShown = () => isNoisy() && game.state === 'playing' && !(game.bannerT > 0 && game.bannerTop) && !mech.hidesTitle?.();
 
 /** Noise meter under the room label: the bar, the tier marks and the tier name. No red or pink: those mean enemies. */
+const noiseY = () => (isSurvive() ? 108 : mech.ownsStrip?.() ? 68 : 58);
+let signOn = false;
+/** What a mechanic's own HUD may use. under = where a second bar goes, right under the noise bar (null while that is hidden). */
+const HUD_UI = {
+  txt,
+  get under() { return noiseMeterShown() ? { x: UW / 2 - 90, y: noiseY() + 17, w: 120 } : null; },
+  /** The words beside a book's sign, only while it runs fast (from Rowdy). They hold until the noise is well down, so they never flicker. */
+  sign(n, x, y, fast, what, dx = 54) { signOn = n >= (signOn ? 0.5 : 0.6); if (signOn) { txt(fast, x + dx, y + 34, 14, '#e6ff9e'); txt(what, x + dx, y + 54, 13, '#f3ead2'); } },
+};
+/** "SHHH! lowers it": a small label over the SHHH! button while the room's mechanic wants it, and SHHH! can go off. Never under DASH. */
+function drawShhhHint() {
+  const say = game.state === 'playing' && shhhReady() && mech.shhhHint?.();
+  if (!say) return;
+  const px = readable(13 * uiK) / uiK, h = px + 9;
+  ctx.font = FONT(px, 900);
+  const w = ctx.measureText(say).width + 18;
+  let right = 80 + w / 2, bottom = UH - 62;   // without touch: over the ring in the corner
+  if (touch.enabled) {
+    const [dash, shhh] = buttonSpots();
+    if (!shhh) return;
+    right = Math.min(shhh.x + shhh.r, dash.x - dash.r - 10) / uiK; bottom = (shhh.y - shhh.r) / uiK - 8;
+  }
+  const x = Math.max(6, right - w), y = bottom - h;
+  ctx.fillStyle = '#8fe0d5'; ctx.strokeStyle = '#140a08'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.roundRect(x, y, w, h, h / 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#081f1c'; ctx.textAlign = 'center'; ctx.fillText(say, x + w / 2, y + h / 2 + px * 0.36);
+}
 function drawNoise(y) {
   const n = game.noise.n, i = tierIndex(n), t = NOISE.tiers[i], w = 120, x = UW / 2 - 90, was = ctx.globalAlpha;
   ctx.fillStyle = 'rgba(0,0,0,0.65)'; ctx.fillRect(x - 2, y - 2, w + 4, 13);

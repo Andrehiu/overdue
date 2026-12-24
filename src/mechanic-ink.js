@@ -7,7 +7,7 @@ import { ghostKeepOut, newTypos, newPen, newBlot, newDraft, split, struck, stepA
 import { fitFloor, rectsOf, openStage, fitTypos, fitPen, fitBlot, fitDraft } from './fit/unwritten.js';
 import { figure, override } from './fit/common.js';
 import * as ART from './art/unwritten.js';
-import { game, player, arena, stats, enemies, rings, pickups, hazards, settings, sound, spawnQueue, telegraphs, wingDef, isNoisy, tipSeen, markTip, hooks } from './state.js';
+import { game, player, arena, stats, enemies, rings, pickups, hazards, settings, sound, spawnQueue, telegraphs, wingDef, isNoisy, hooks } from './state.js';
 import { Rng, hashString, pushCircleOutOfRect } from './util.js';
 import { addMechanic, mech, MECHANICS } from './mechanics.js';
 import { cacheDrop } from './toon.js';
@@ -20,11 +20,9 @@ import { stepStoryEnd } from './story-end.js';
 import { resetFlow, seek } from './nav.js';
 import { pageSpot } from './torn-pages-live.js';
 import * as lib from './librarian-live.js';
-import { toast } from './screens.js';
 
 /** The book's own sprites, dropped when you leave it (the cover and chapter pictures, 'uwx|', stay with the menus). */
 const OWN_ART = /^(u[bdghpt]|uw)\|/;
-export const INK_TIP = 'Noise rubs out the floor. Stay quiet and it stays.';
 let R = null;   // the running room
 
 const roomSeed = (tag) => hashString(`${tag}:${game.wingN}:${game.wave}`);
@@ -100,7 +98,6 @@ function applyInk(events) {
   let paths = false;
   for (const v of events) {
     if (v.type === 'paths') paths = true;
-    else if (v.type === 'warn' && !tipSeen('ink-tip')) { markTip('ink-tip'); toast(INK_TIP, 4200, true); }
   }
   if (paths) rebuild();
 }
@@ -364,7 +361,7 @@ addMechanic('ink', {
   drawAbove(ctx) { if (R?.live) drawEnding(ctx); },
   canFinish: () => !R?.ending || R.ending.done,
   holdSpawns: () => !!R?.ending,
-  drawHud(ctx, left = 8, top = 78) { if (R?.live) ART.drawEraserNoise(ctx, left, top, R.ink.level, artEnv()); },
+  drawHud(ctx, left = 8, top = 78, ui) { if (!R?.live) return; ART.drawEraserNoise(ctx, left, top, R.ink.level, artEnv()); ui?.sign(R.ink.level, left, top, 'RUBBING OUT', 'FLOOR'); },
   paintFloor(g) { ART.paintFloor(g, W, H, (roomSeed('floor') % 97) + 1); },
   paintShelf(g, s) { ART.paintShelf(g, s.x, s.y, s.w, s.h, (((s.x * 7 + s.y * 13) / 30) | 0) % 89 + 1); },
 });

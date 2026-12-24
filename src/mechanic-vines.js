@@ -7,19 +7,17 @@ import { newVines, step as vineStep, cut, forget, crush, blockedRects, blockedSh
 import { vineView, fitVines, vineCut, fitSnap, fitPuff, fitCloud, fitBurst, fitSneeze, fitHog, fitMantis } from './fit/conservatory.js';
 import { figure, override } from './fit/common.js';
 import * as ART from './art/conservatory.js';
-import { game, player, arena, stats, enemies, books, cats, pickups, telegraphs, settings, sound, wingDef, isNoisy, tipSeen, markTip, orbiterPositions } from './state.js';
+import { game, player, arena, stats, enemies, books, cats, pickups, telegraphs, settings, sound, wingDef, isNoisy, orbiterPositions } from './state.js';
 import { isStatusSource } from './status.js';
 import { Rng, hashString, pushCircleOutOfRect } from './util.js';
 import { addMechanic } from './mechanics.js';
 import { addMonster } from './monsters.js';
 import { resetFlow, seek, collideWorld } from './nav.js';
-import { toast } from './screens.js';
 import { floatText, burst } from './effects.js';
 import { sim } from './sim.js';
 import { shootHazard, setHazPat } from './hazards.js';
 import { hurtable, rootKilled } from './boss-perennial.js';
 
-export const VINE_TIP = 'Your books cut the vines. Loud makes them grow.';
 const ORBIT_CUT = 9, CAT_CUT = 12, PICKUP_CLEAR = 14;   // px
 let R = null;   // the running room
 
@@ -205,8 +203,6 @@ function stepVines(dt) {
   fitVines(R.v, R.view, dt, isNoisy() ? game.noise.n : 0, isNoisy());
   stepPlants(dt);
   for (const v of stepSeedRings(R.seeds, dt)) throwPages(v);
-  R.tipT -= dt;
-  if (R.tipT <= 0 && !tipSeen('vines-tip')) { markTip('vines-tip'); toast(VINE_TIP, 4200, true); }
 }
 
 /** A few seconds of growth before you arrive, so the room opens with vines in it (never near you). */
@@ -219,7 +215,7 @@ function newRoom() {
   const opts = wingDef().vines || {}, room = { cols: COLS, rows: ROWS, cell: CELL, solid: arena.solid, walk: arena.walk || arena.solid };
   const v = newVines(roomSeed('vines'), room, opts);
   return { v, view: vineView(v), art: ART.makeVines({ w: W, h: H, cell: CELL, cols: COLS, rows: ROWS, solid: arena.solid }),
-    keep: [], noises: [], last: new Map(), dashing: false, cutT: 0, cuts: 0, tipT: 1.2,
+    keep: [], noises: [], last: new Map(), dashing: false, cutT: 0, cuts: 0,
     seq: 1, seeds: [], clouds: [], sneeze: newSneeze(), sneezeFig: {}, corpses: [], rng: new Rng(roomSeed('sneeze')) };
 }
 
@@ -285,7 +281,7 @@ addMechanic('vines', {
   drawLit,
   drawAbove,
   aimable: (e) => e.type !== 'boss' || hurtable(e),   // while it regrows, the books go for the roots
-  drawHud(ctx, left = 8, top = 78) { if (R) ART.drawVineNoise(ctx, left, top, R.view, artEnv()); },
+  drawHud(ctx, left = 8, top = 78, ui) { if (!R) return; ART.drawVineNoise(ctx, left, top, R.view, artEnv()); ui?.sign(R.view.noise || 0, left, top, 'GROWING FAST', 'VINES'); },
   paintFloor,
   paintShelf(g, s) { ART.paintShelf(g, s.x, s.y, s.w, s.h, (((s.x * 7 + s.y * 13) / 30) | 0) % 89 + 1); },
 });

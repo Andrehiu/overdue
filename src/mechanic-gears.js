@@ -6,18 +6,16 @@ import { createGears, updateGears, reverseGears, carry, bend, aimThrough } from 
 import { fitTick, fitShark, fitCrab, fitCuckoo, fitLetter, fitGear, standClock, clearForGears } from './fit/clockwork.js';
 import { figure, override } from './fit/common.js';
 import * as ART from './art/clockwork.js';
-import { game, player, arena, stats, enemies, books, hazards, pickups, telegraphs, settings, sound, wingDef, isNoisy, tipSeen, markTip } from './state.js';
+import { game, player, arena, stats, enemies, books, hazards, pickups, telegraphs, settings, sound, wingDef, isNoisy } from './state.js';
 import { Rng, hashString, pushCircleOutOfRect } from './util.js';
 import { addMechanic, mech, MECHANICS } from './mechanics.js';
 import { addMonster } from './monsters.js';
 import { resetFlow, seek } from './nav.js';
 import { shootHazard, setHazPat } from './hazards.js';
-import { toast } from './screens.js';
 import { burst, shake } from './effects.js';
 import { cacheDrop } from './toon.js';
 import { sim } from './sim.js';
 
-export const GEAR_TIP = 'The floor turns. Loud speeds it up, SHHH! turns it back.';
 /** The chapter's own art, dropped when you leave the Archive (cover and chapter pictures, 'kwx|', stay with the menus). */
 const OWN_ART = /^kw[gkqrstu]\|/;
 let R = null;   // the running room
@@ -160,8 +158,6 @@ function stepRoom(dt) {
   updateGears(R.gears, dt, { noise: isNoisy() ? game.noise.n : 0, noiseEffect: isNoisy(), walkSpeed: stats.speed });
   ride(dt);
   for (const v of stepTickRings(R.rings, dt)) { rulePages(v.list, `page:${v.by}`, null); sound.play('shoot'); }
-  R.tipT -= dt;
-  if (R.tipT <= 0 && !tipSeen('gears-tip')) { markTip('gears-tip'); toast(GEAR_TIP, 4200, true); }
 }
 
 /** He has run down: the case no longer blocks the way (so nothing he drops is out of reach). */
@@ -173,7 +169,7 @@ function newRoom() {
   const start = boss ? standClock(arena, grandfatherSpot(W, H), H, COLS, CELL) : null;   // after the shelves are cleared: it copies them
   const opts = { ...wingDef().gears, ...floor, ...(boss ? { start, keepOut: [grandfatherKeepOut(W, H)] } : {}) };
   return { gears: createGears(arena, W, H, roomSeed('gears'), opts), figs: [], start, boss, rng: new Rng(hashString(`clock:${game.seed}:${game.wingN}:${game.wave}`)),
-    seq: 1, corpses: [], rings: [], tipT: 1.2 };
+    seq: 1, corpses: [], rings: [] };
 }
 
 // ---------------------------------------------------------------- drawing
@@ -240,7 +236,7 @@ addMechanic('gears', {
   drawOver,
   drawLit,
   drawAbove,
-  drawHud(ctx, left = 8, top = 78) { if (R) ART.drawGearNoise(ctx, left, top, R.gears.list[0]?.noise || 0, artEnv()); },
+  drawHud(ctx, left = 8, top = 78, ui) { if (!R) return; const n = R.gears.list[0]?.noise || 0; ART.drawGearNoise(ctx, left, top, n, artEnv()); ui?.sign(n, left, top, 'TURNING FAST', 'FLOOR', 66); },
   paintFloor(g) { ART.paintFloor(g, W, H, (roomSeed('floor') % 97) + 1); },
   paintShelf(g, s) { ART.paintShelf(g, s.x, s.y, s.w, s.h, (((s.x * 7 + s.y * 13) / 30) | 0) % 89 + 1); },
 });

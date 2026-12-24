@@ -80,6 +80,8 @@ function draw() {
   if (!$('#shelfTester').hidden) placeTester(L, env.safe);
 }
 function loop() { raf = 0; if ($('#story').hidden) return; draw(); raf = requestAnimationFrame(loop); }
+/** The book that lies open in #story. */
+export const openBookId = () => view.book;
 const mainId = () => (view.name === 'shelf' ? mainBook(shelfNow()) : 'start');
 /** What the gamepad starts on in the open menu: the book with the Next tag, or Start. */
 export const storyMain = () => $(`#story .art-hit[data-id="${mainId()}"]`);

@@ -1,7 +1,7 @@
 // Books 1 and 2, the bosses and the tide: rules (night-editor.js, inkmaw.js, noise-tide.js) to art (art/night-editor.js, art/sunken.js). See fit/common.js.
 //   The Night Editor draws at the ctx origin:  ctx.translate(e.x, e.y); drawNightEditor(ctx, fitEditor(e, f), env);  after the lights: t = fitEditorTell(e, p, o); if (t) drawEditorTell(ctx, t.kind, t, env)
 //   Old Inkmaw draws in the room:              drawInkmaw(ctx, fitInkmaw(e, f, p), env)   (and the Tell with the same figure, after the lights)
-//   The tide needs no fit: newNoiseTide()'s own object is the `s` of drawTide / drawTideTell / drawTideGauge, makeTide(tideRoom(s)) makes the room. drawWade: wadeLevel().
+//   The tide needs no fit: newNoiseTide()'s own object is the `s` of drawTide / drawTideTell / drawWaterBar, makeTide(tideRoom(s)) makes the room. drawWade: wadeLevel().
 import { EDITOR } from '../night-editor.js';
 import { INKMAW } from '../inkmaw.js';
 import { artRoom, wetAt } from '../noise-tide.js';

@@ -1,0 +1,27 @@
+<!doctype html>
+<!-- The one picture: explain-options.png. Serve the repo root and open this page at 1000 px wide. Pictures only: nothing here is loaded by the game. -->
+<html lang="en"><meta charset="utf-8"><title>Overdue! how a book explains itself: A, B or C</title><link rel="stylesheet" href="screen.css"><style>
+body{width:1000px;background:#2a1a14;color:#f3ead2;font:600 25px/1.35 var(--round);padding:26px 24px 34px}
+h1{font-size:44px;font-weight:900;line-height:1.1;margin-bottom:8px}section{margin-top:34px;padding-top:24px;border-top:4px solid #a56c43}
+header{display:flex;gap:18px;align-items:center;margin-bottom:12px}header b,.h{font-size:34px;font-weight:900;line-height:1.15;display:block}
+i.L{font-style:normal;display:grid;place-items:center;width:62px;height:62px;border-radius:14px;border:4px solid #140a08;background:#ffd54a;color:#140a08;font-weight:900;font-size:42px;flex:none}
+.pick{display:inline-block;background:#2bb3a3;color:#081f1c;border-radius:99px;padding:1px 18px;font-size:26px;font-weight:800;margin-left:12px;vertical-align:4px}
+.cap{margin:16px 0 8px}.cap em{font-style:normal;color:#ffd54a;font-weight:900}
+.f{position:relative;overflow:hidden;border-radius:12px}.f>.scr{transform-origin:0 0}.two{display:grid;grid-template-columns:1fr 1fr;gap:18px 14px}
+</style><body><h1>How should a book explain itself?</h1><p>Three ways, shown for The Sunken Stacks at your phone's size. In all three the game stands still first, and one tap starts it.</p><script type="module">
+import { screen, sign, BOOKS } from './screen.js';
+const S = (name, w = 951) => { const e = screen(name), W = name.endsWith('-s') ? 667 : 951, H = name.endsWith('-s') ? 331 : 669, f = document.createElement('div'); f.className = 'f'; f.style.cssText = `width:${w}px;height:${H * w / W}px`; e.style.transform = `scale(${w / W})`; f.append(e); return f; };
+const add = (html, to = document.body) => { const d = document.createElement('div'); d.innerHTML = html; const n = d.firstElementChild; to.append(n); return n; };
+const T = [['A', 'Two pages of the book', 'A1', 'Left page: what happens. Right page: what you do.', 'A2', 'Every part of the glass gets a word: WATER, LOUD, RISING. SLOW shows at your feet, and SHHH! says it lowers the water.'],
+  ['B', 'Point at the real thing', 'B1', 'The room goes dark, except the glass, the water and SHHH!.', 'B2', 'The glass is gone. The water sits right under the noise bar, so you see one push the other.'],
+  ['C', 'One wide picture', 'C1', 'The same corner of the room, three times.', 'C2', 'The glass stays as it is, and a note slides out of it when the water moves. After three times it stops.']];
+for (const [l, t, a, at, b, bt] of T) { const s = add(`<section><header><i class="L">${l}</i><b>${t}${l === 'A' ? '<span class="pick">My pick</span>' : ''}</b></header></section>`);
+  add(`<p class="cap"><em>First time in the book.</em> ${at}</p>`, s); s.append(S(a)); add(`<p class="cap"><em>While you play.</em> ${bt}</p>`, s); s.append(S(b)); }
+add('<section><span><b style="color:#ffd54a">Why A:</b> the same two pages work for all seven books, and the words stay on the glass, so nothing is missed. You can also mix: for example “A, with the glass of C”.</span></section>');
+let s = add('<section><b class="h">A on a small phone</b></section>'), g; add('<p class="cap">First time in the book, then while you play</p>', s); s.append(S('A1-s')); add('<div style="height:14px"></div>', s); s.append(S('A2-s'));
+s = add('<section><b class="h">A, where to read it again</b></section>'); g = add('<div class="two" style="margin-top:12px"></div>', s); g.append(S('pause', 469), S('book', 469));
+s = add('<section><b class="h">A for all seven books</b></section>'); add('<p class="cap">The two pages, and under them the sign you see while you play.</p>', s); g = add('<div class="two"></div>', s);
+BOOKS.forEach((b, i) => { const d = add('<div></div>', g); d.append(S('A1' + (i + 1), 469)); const q = sign(i + 1); q.style.marginTop = '6px'; d.append(q); });
+await Promise.all([...document.querySelectorAll('.scr,.pic,.st')].map((e) => { const m = /url\("?(.*?)"?\)/.exec(getComputedStyle(e).backgroundImage); if (!m) return; const im = new Image(); im.src = m[1]; return im.decode(); }));
+document.body.dataset.ready = 1;
+</script></html>

@@ -195,7 +195,7 @@ function posesPage() {
     S.drawInkmaw(ctx, e, env); hero(ctx, key, px, py, Math.atan2(e.y - py, e.x - px), dt); S.drawWade(ctx, { x: px, y: py, r: 17 }, wetL(px, py), env);
     if (!on('#lights')) lightRoom(ctx, R, px, py, time, sel.state === 'under' ? null : e);
     S.drawTideTell(ctx, tide, s, env); for (const [q, c] of small) q[2](ctx, c, env); S.drawInkmawTell(ctx, e, env); inkOver(ctx, more, env);
-    S.drawTideGauge(ctx, 40, 36, s, env);
+    S.drawWaterBar(ctx, 60, 40, 120, s);
   }));
   // 2. every Inkmaw pose
   const CW = 650, CH = 330, N = 3, cols = N, rowsN = Math.ceil(S.INKMAW_STATES.length / N), sw = CW * cols, sh = CH * rowsN, flat = tideFor(sw, sh, [], () => 1), sbg = buildRoom(sw, sh, T2, stone, [], []), SR = { W: sw, H: sh, theme: T2, lamps: [] }, show2 = stage($('#sheet'), sw, sh);
@@ -208,7 +208,7 @@ function posesPage() {
   }));
   // 3. the four water levels side by side
   { const w = 360, h = 300, show3 = stage($('#tides'), w * 4, h), sv = [[180, 60, 120, 60]], b = buildRoom(w, h, T2, stone, sv, []), td = tideFor(w, h, sv, (x, y) => (x + y * 0.4 > 110 ? 1 : 0)), k2 = [{}, {}, {}, {}];
-    frame($('#tides'), (time, dt) => show3((ctx) => { const env = { time, motion: !reduced(), look: { x: 0, y: 150 } }; for (let l = 0; l < 4; l++) { ctx.save(); ctx.translate(l * w, 0); ctx.beginPath(); ctx.rect(0, 0, w - 6, h); ctx.clip(); ctx.drawImage(b, 0, 0, w, h); S.drawTide(ctx, td, { level: l }, env); hero(ctx, k2[l], 130, 190, 0, dt); S.drawWade(ctx, { x: 130, y: 190, r: 17 }, l, env); const e = { ...smallOne('Boat', {}, time, 260, 210), r: 12 }; S.drawBoat(ctx, e, env); if (on('#dim')) { lightRoom(ctx, { W: w, H: h, theme: T2, lamps: [], lc: (b.lc ||= document.createElement('canvas')) }, 130, 190, time); } S.drawTideTell(ctx, td, { level: l }, env); S.drawTideGauge(ctx, 12, 14, { level: l, noise: l / 3 }, env); ctx.restore(); } })); }
+    frame($('#tides'), (time, dt) => show3((ctx) => { const env = { time, motion: !reduced(), look: { x: 0, y: 150 } }; for (let l = 0; l < 4; l++) { ctx.save(); ctx.translate(l * w, 0); ctx.beginPath(); ctx.rect(0, 0, w - 6, h); ctx.clip(); ctx.drawImage(b, 0, 0, w, h); S.drawTide(ctx, td, { level: l }, env); hero(ctx, k2[l], 130, 190, 0, dt); S.drawWade(ctx, { x: 130, y: 190, r: 17 }, l, env); const e = { ...smallOne('Boat', {}, time, 260, 210), r: 12 }; S.drawBoat(ctx, e, env); if (on('#dim')) { lightRoom(ctx, { W: w, H: h, theme: T2, lamps: [], lc: (b.lc ||= document.createElement('canvas')) }, 130, 190, time); } S.drawTideTell(ctx, td, { level: l }, env); S.drawWaterBar(ctx, 26, 14, 120, { level: l }); ctx.restore(); } })); }
   // 4. coin, eel, boat: phone size and three times that
   for (const [name, draw, tell, states] of SMALL) for (const zoom of [1, 3]) { const n = states.length, c = 84, h = 74, cv = $(`#${name.toLowerCase()}-${zoom}`), b = buildRoom(c * n, h, T2, stone, [], []), sh2 = stage(cv, c * n, h, zoom), td = tideFor(c * n, h, [], () => 1), R4 = { W: c * n, H: h, theme: T2, lamps: [] };
     frame(cv, (time) => sh2((ctx) => { const env = { time, motion: !reduced(), playing: true, look: { x: on('#left') ? -900 : c * n + 900, y: 60 } }; ctx.drawImage(b, 0, 0, c * n, h); if (name !== 'Coin') S.drawTide(ctx, td, { level: 2 }, env); const es = states.map(([, st], i) => smallOne(name, st, time + i * 0.13, c * (i + 0.5), h / 2 + 5)); for (const e of es) draw(ctx, e, env); if (on('#dim')) lightRoom(ctx, R4, null, 0, time); for (const e of es) tell(ctx, e, env); })); }

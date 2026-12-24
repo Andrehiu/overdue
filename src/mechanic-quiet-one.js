@@ -9,7 +9,7 @@ import { fitQuiet, fitFlicker, fitSqueaker, fitLongArm, fitWhisperer } from './f
 import { figure, override } from './fit/common.js';
 import * as ART from './art/horror.js';
 import { NOISE } from './noise.js';
-import { game, player, arena, enemies, books, puddles, rings, settings, stats, sound, isStory, isNoisy, wingDef, tipSeen, markTip } from './state.js';
+import { game, player, arena, enemies, books, puddles, rings, settings, stats, sound, isStory, isNoisy, wingDef } from './state.js';
 import { puddleSlow } from './editions.js';
 import { Rng, hashString } from './util.js';
 import { addMechanic } from './mechanics.js';
@@ -17,7 +17,6 @@ import { addMonster } from './monsters.js';
 import { setHazPat, fan } from './hazards.js';
 import * as lib from './librarian-live.js';
 import { lampList } from './render.js';
-import { toast } from './screens.js';
 import { shake, burst } from './effects.js';
 import { sim } from './sim.js';
 
@@ -75,7 +74,6 @@ function build() {
     sim.discover('enemy:longarm');
     R.props.push({ kind: 'arm', m: newLongArm(g.x, g.y, g.dx, g.dy), fig: figure(10 + i), hp, aim: { x: g.x + g.dx * 14, y: g.y + g.dy * 14, r: LONG_ARM.r, pvx: 0, pvy: 0 } });
   }
-  if (!tipSeen('quiet-one')) { markTip('quiet-one'); setTimeout(() => { if (game.state === 'playing') toast('The Quiet One hunts by sound. Stay quiet, and keep out of its reach.', 4200, true); }, 1800); }
 }
 
 /** Books against the furniture: a book stops at it. */

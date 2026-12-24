@@ -4,12 +4,11 @@ import { CELL, COLS, ROWS } from './arena.js';
 import { newNoiseTide, stepTide, tideSlow } from './noise-tide.js';
 import { poolSlow } from './inkmaw.js';
 import { tideRoom, wadeLevel } from './fit/bosses.js';
-import { makeTide, freeBaked, drawTide, drawTideTell, drawTideGauge, drawWade, drawInkPool } from './art/sunken.js';
+import { makeTide, freeBaked, drawTide, drawTideTell, drawWaterBar, drawWade, drawInkPool } from './art/sunken.js';
 import { chapterOf } from './books.js';
 import { layoutSeed } from './story.js';
 import { isWaterType } from './water-enemies.js';
-import { game, arena, settings, sound, tipSeen, markTip } from './state.js';
-import { toast } from './screens.js';
+import { game, arena, settings, sound } from './state.js';
 import { MECHANICS, addMechanic } from './mechanics.js';
 import './mechanic-harbour.js';
 
@@ -36,13 +35,6 @@ function drop() {
   tide = art = null; shushed = false;
 }
 
-function firstLine() {
-  if (tipSeen('tide-tip')) return;
-  markTip('tide-tip');
-  const wait = tipSeen('noise-tip') ? 1800 : 5600;   // the noise line, if this is its first room too, goes first
-  setTimeout(() => { if (tide && game.state === 'playing') toast('Loud raises the water. SHHH! lowers it.', 3600, true); }, wait);
-}
-
 // Water only slows walkers: not the player's dash, not bosses, swimmers or paper that flies.
 const wades = (e) => !e.under && e.type !== 'boss' && e.type !== 'notice' && !isWaterType(e.type);
 
@@ -53,7 +45,6 @@ const hooks = {
     art = makeTide(tideRoom(tide));
     tide.art = art;   // for QA: which levels are built
     artEnv(); warm();
-    firstLine();
   },
   leave: drop,
   step(dt) {
@@ -71,7 +62,13 @@ const hooks = {
   wading: (x, y) => (tide ? Math.max(wadeLevel(tide, x, y), game.boss?.ink && poolSlow(game.boss.ink, x, y) < 1 ? 1 : 0) : 0),   // the tide, or his ink on dry floor
   drawWade(ctx, o) { if (tide && wades(o)) drawWade(ctx, o, wadeLevel(tide, o.x, o.y), env); },
   drawAbove(ctx) { if (art && game.state !== 'title') drawTideTell(ctx, art, tide, artEnv()); },
-  drawHud(ctx, left, top) { if (tide) drawTideGauge(ctx, left, top, tide, artEnv()); },
+  drawHud(ctx, left, top, ui) {   // right under the noise bar, so you see one push the other
+    const at = tide && ui?.under;
+    if (!at) return;
+    drawWaterBar(ctx, at.x, at.y, at.w, tide);
+    ui.txt(tide.dir > 0 ? 'WATER RISING' : tide.dir < 0 ? 'WATER FALLING' : 'WATER', at.x + at.w + 10, at.y + 10, 14, tide.dir > 0 ? '#e6ff9e' : '#bfeef0');
+  },
+  shhhHint: () => (tide && (tide.level > 0 || tide.dir > 0) ? 'SHHH! lowers it' : ''),
 };
 
 addMechanic('noise-tide', hooks);
