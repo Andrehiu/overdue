@@ -870,17 +870,28 @@ function txt(t, x, y, px, color, align = 'left', max = 0) {
 }
 
 // Left safe-area inset (notch) in HUD units: how far the canvas's left edge sits inside the inset, measured through a probe that reads --sa-l. Cached until the view changes.
-let safeKey = '', safeLeft = 0, safeProbe = null;
+let safeKey = '', safeLeft = 0, safeProbe = null, clearTop = 0;
 window.addEventListener('resize', () => { safeKey = ''; });
 function safeLeftHud() {
   const key = `${viewScale}|${uiK}`;
   if (key !== safeKey) {
     safeKey = key;
-    if (!safeProbe) { safeProbe = document.createElement('div'); safeProbe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;padding-left:var(--sa-l,0px)'; document.body.appendChild(safeProbe); }
+    if (!safeProbe) { safeProbe = document.createElement('div'); safeProbe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;padding-left:var(--sa-l,0px);padding-top:var(--sa-t,0px);margin-top:var(--corner,0px)'; document.body.appendChild(safeProbe); }
+    const at = getComputedStyle(safeProbe); clearTop = Math.max(parseFloat(at.paddingTop) || 0, parseFloat(at.marginTop) || 0);   // the status strip, or the corner it sits in
     safeLeft = Math.max(0, (parseFloat(getComputedStyle(safeProbe).paddingLeft) || 0) - canvas.getBoundingClientRect().left) / (viewScale * uiK);
   }
   return safeLeft;
 }
+
+/** How far (HUD units) the top right block moves down so that its top, drawn at `y`, is below the phone's clock and wifi. */
+let rightTop = 0;
+function rightDrop(y) {
+  safeLeftHud();   // refreshes the insets when the view changes
+  const box = canvas.getBoundingClientRect(), k = viewScale * uiK, top = document.documentElement.classList.contains('rot') ? innerWidth - box.right : box.top;
+  const dy = Math.max(0, (clearTop - top) / k - y); rightTop = top + (y + dy) * k; return dy;
+}
+/** For QA: where the score or streak starts, in px from the top of the game. */
+export const hudRightTop = () => rightTop;
 
 /** Hearts are drawn at least ~14 css px tall on phones (21 css px with the outline): HUD-unit scale of the hearts/fines block. */
 const heartScale = () => clamp(21 / (22 * viewScale * uiK), 1, 2.2);
@@ -902,6 +913,7 @@ function drawHUD() {
   if (game.event?.kind === 'drop' && game.state === 'playing') txt(`✨ ${game.event.got}/${DROP.need}`, 14, coinY + 28, 16, game.event.got >= DROP.need ? '#9be7dc' : '#ffd54a');   // Book drop counter
   ctx.restore();
   // Score + combo
+  ctx.save(); ctx.translate(0, rightDrop(isStory() ? 40 : 10));
   if (!isStory()) txt(Math.floor(game.score).toLocaleString(), UW - 16, 32, 24, '#fff', 'right');   // story runs aren't ranked: no score
   const m = comboMult();
   if (game.combo > 1) {
@@ -909,6 +921,7 @@ function drawHUD() {
     ctx.fillStyle = 'rgba(255,255,255,0.15)'; ctx.fillRect(UW - 136, 58, 120, 4);
     ctx.fillStyle = '#9be7dc'; ctx.fillRect(UW - 136, 58, 120 * clamp(game.comboT / 2.5, 0, 1), 4);
   }
+  ctx.restore();
   // Wave info
   const left = enemies.length + telegraphs.length + spawnQueue.length;
   const seen = mech.hidesTitle?.() ? 0 : titleSeen(); ctx.globalAlpha = seen;

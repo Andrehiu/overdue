@@ -21,7 +21,7 @@ import { dressOf } from './art/monster-dress.js';
 import { bookOf, chapterOf } from './books.js';
 import { writtenAt } from './music.js';
 import { freeDark } from './art/dark-monsters.js';
-import { bg, buildBackground, resetLights, render, statusSprite, aimStickShown, bossStripX0, noiseMeterShown } from './render.js';
+import { bg, buildBackground, resetLights, render, statusSprite, aimStickShown, bossStripX0, noiseMeterShown, hudRightTop } from './render.js';
 
 import { splits, splitHp, SPLIT, STAMP, MAX_STAMPS, stampStep, inStamp, hardbackHit, HARDBACK, TETHER, tetherHit, tetherStep, unbind, tethered, puddleExpire, puddleSlow, PUDDLE } from './editions.js';
 import { tidePhase } from './tide.js';
@@ -2022,7 +2022,7 @@ if (DEBUG) {
       startWave(specialRoom(wing));
       return true;
     },
-    redrawNotice, get special() { return specialState(); }, clearSpot: (x, y) => clearSpot(x, y, HELP),
+    redrawNotice, ending: () => showEnding(() => {}), hudRightTop: () => hudRightTop(), get special() { return specialState(); }, clearSpot: (x, y) => clearSpot(x, y, HELP),
     startAuthor: (kind, wing = 1, room) => {   // 2.1: any rogue author in any room
       startRun('story', wing, { noGuide: true, dropOk: true });
       const k = forceAuthor(kind);
