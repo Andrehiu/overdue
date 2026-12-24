@@ -34,6 +34,7 @@ The launch split is done and merged. Free, keep their machines: menus session_01
 - Boss entrances: 2.1 (default) or 2.0? Endless harder after wave 40: stays as it is (default).
 
 ## Notes
+- **2.0.1 part B, item 4 merged** (da4d71a): SKIP and the free-perk card answer the touch at once.
 - **2.0.1 part A, item 1 merged** (00f3864 -> claude/next-201 = 42347a6): rounded, readable words in rooms. Next base for all parts: 42347a6.
 - **2.0.1 part C, items 1 and 6 merged** into claude/next-201 (6d8a6d1): endless scores save themselves, two steadier checks.
 - **2.0.1 part E done:** three title designs, docs/mockups/title-2.0.1/ (from 3003abb), sent to the owner 24 Dec; waiting for a letter. Designer and planner pick C. For the coder: 3 rows of buttons, captions at least 11 px or gone at 667x331, Fullscreen fits as a 4th row (B) or over the plank (C), C needs new places for the quiet touches; check iPad and the notch.
