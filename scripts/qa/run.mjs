@@ -995,7 +995,8 @@ async function menusFlow(name, opts) {
 // ---------------------------------------------------------------- v1.35.0: the 2.0 notice (built, on only with ?debug=1) and the end screen heading
 async function noticeFlow() {
   const record = recorder();
-  for (const [name, dev] of [['iphone', devices['iPhone 13 landscape']], ['se', devices['iPhone SE landscape']], ['ipad', devices['iPad Pro 11 landscape']]]) {
+  for (const [name, dev] of [['iphone', devices['iPhone 13 landscape']], ['se', devices['iPhone SE landscape']], ['ipad', devices['iPad Pro 11 landscape']],
+    ...[['667x331', 667, 331], ['844x340', 844, 340], ['portrait', 390, 844]].map(([n, width, height]) => [n, { ...devices['iPhone 13 landscape'], viewport: { width, height }, screen: { width, height } }])]) {
     const area = `notice/${name}`;
     const ctx = await browser.newContext({ ...dev, notice2: true });
     await ctx.addInitScript(() => { try { if (localStorage.getItem('overdue.tips.v1') === null) localStorage.setItem('overdue.tips.v1', '{"seen":["a2hs-off","bag-unlock"]}'); } catch {} });
@@ -1008,6 +1009,17 @@ async function noticeFlow() {
       await page.waitForSelector('#notice2 .art-hit');
       const b = await page.$eval('#notice2 .art-hit', (e) => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && r.height >= 40; });
       record(area, 'a returning player sees it, button on screen', b);
+      const fit = await page.evaluate(() => {   // draw it once more and write down every word: size and place in CSS px
+        const P = CanvasRenderingContext2D.prototype, old = P.fillText, out = [], host = document.getElementById('notice2'), btn = host.querySelector('.art-hit');
+        P.fillText = function (t, x, y, ...a) { const m = this.getTransform(), px = parseFloat(this.font.match(/([\d.]+)px/)[1]); out.push({ t, px, x, y, right: this.textAlign === 'left' ? x + this.measureText(t).width : 0, bold: this.font.includes('800'), k: m.a }); return old.call(this, t, x, y, ...a); };
+        try { __overdue.redrawNotice(); } finally { P.fillText = old; }
+        const top = parseFloat(btn.style.top), right = parseFloat(btn.style.left) + parseFloat(btn.style.width), body = out.slice(out.findIndex((o) => o.t === 'Seven books'), -1), bad = [];
+        body.forEach((o, i) => { if (o.right > right + 1) bad.push(`${o.t}: too wide`); if (i && o.y - body[i - 1].y < o.px * 1.1) bad.push(`${o.t}: on the line above`); });
+        for (const o of out) if (o.px < 11) bad.push(`${o.t}: ${o.px.toFixed(1)} px`);
+        if (body.at(-1).y + 4 > top) bad.push('the last line touches the button');
+        return { heads: body.filter((o) => o.bold).map((o) => o.t), bad, least: Math.min(...out.map((o) => o.px)) };
+      });
+      record(area, 'its four lines fit above the button, nothing under 11 px', fit.heads.length === 4 && !fit.bad.length, JSON.stringify(fit));
       await shot(page, `notice-${name}`);
       // A gamepad's A must press the notice's button, not a title button under it
       await page.evaluate(() => { window.__padA = false; navigator.getGamepads = () => [{ axes: [0, 0, 0, 0], buttons: [{ pressed: window.__padA }] }]; });

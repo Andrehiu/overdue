@@ -58,7 +58,7 @@ import './boss-grandfather.js';
 import './boss-ghostwriter.js';
 import { tideState } from './mechanic-noise-tide.js';
 import { inkEscape } from './boss-inkmaw.js';
-import { storyMain } from './bookshelf.js';
+import { storyMain, redrawNotice } from './bookshelf.js';
 import { MONSTERS, BOSSES } from './monsters.js';
 import { bossKind } from './bosses.js';
 import * as authorProps from './art/author-props.js';
@@ -1989,7 +1989,7 @@ if (DEBUG) {
       startWave(specialRoom(wing));
       return true;
     },
-    get special() { return specialState(); }, clearSpot: (x, y) => clearSpot(x, y, HELP),
+    redrawNotice, get special() { return specialState(); }, clearSpot: (x, y) => clearSpot(x, y, HELP),
     startAuthor: (kind, wing = 1, room) => {   // 2.1: any rogue author in any room
       startRun('story', wing, { noGuide: true });
       const k = forceAuthor(kind);

@@ -104,7 +104,7 @@ test("What's new: once for a returning player, never for a fresh install, never 
   assert.equal(whatsNewAction(ret, '2.0.1'), 'show', 'a 1.32 player jumping to 2.0.1 still sees it once');
   assert.equal(whatsNewAction(ret, 'dev'), 'show');
   assert.equal(WHATS_NEW.release, '2.0.0');
-  assert.ok(NOTICE.lines.length <= 3 && /Seven books/.test(NOTICE.lines[0][0]), 'the notice returning players read tells of the bookshelf');
+  assert.ok(NOTICE.lines.length <= 4 && /Seven books/.test(NOTICE.lines[0][0]), 'the notice returning players read tells of the bookshelf');
   assert.equal(cmpVersion('1.9.0', '1.15.0'), -1);
 });
 
