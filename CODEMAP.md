@@ -32,7 +32,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 
 | File | Lines | What it is |
 |---|---|---|
-| `index.html` | 289 | Page shell: menus and screens as `<section id>` |
+| `index.html` | 295 | Page shell: menus and screens as `<section id>` |
 | `src/arena.js` | 663 | Procedural, mirrored library layouts on a grid. Pure module (no DOM) so it is unit-testable. |
 | `src/audio.js` | 270 | 100% procedural audio: every sound effect and the adaptive soundtrack are synthesised |
 | `src/author-moves.js` | 35 | What every rogue author does with its body: the drift and the charge. Moved out of bosses.js unchanged (endless uses them too). |
@@ -136,7 +136,8 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/roomtext.js` | 12 | The words in a room: one typeface (the menus' own) and a smallest size on the screen. No imports, so the art files can ask too. |
 | `src/runlog.js` | 108 | Run log (v1.14.0): one compact record per finished run, kept on this phone, plus the "Share stats" code. |
 | `src/saved-run.js` | 86 | The story run that waits on this device (v2.0.1): "Continue" goes back to the room you were in. |
-| `src/screens.js` | 670 | DOM screens: menus, settings, Renovations shop, story menus, backup codes, leaderboard, game over. |
+| `src/screens.js` | 673 | DOM screens: menus, settings, Renovations shop, story menus, backup codes, leaderboard, game over. |
+| `src/shop-tabs.js` | 19 | The Renovations screen's three tabs (2.2): Upgrades, Library, Looks. A panel plugs itself in with onShopTab(); this file |
 | `src/sim.js` | 4 | What main.js lends to the simulation code moved out of it (enemies.js, bosses.js and the rest), so those files never import main.js. |
 | `src/small-duel.js` | 81 | The Deputy's small duel: one enemy, no bell, no bluff. Pure module (no DOM), unit-tested in test/librarians.test.js. |
 | `src/special-rooms.js` | 186 | The glue for the special rooms (2.1): one room in chapter 2 and one in chapter 4 of each book, in place of a normal room. |
@@ -360,7 +361,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 
 ## index.html
 
-Screens: title:24 · howto:48 · settings:86 · backup:116 · leaderboard:133 · upgrade:139 · doors:148 · pause:154 · codex:167 · story:187 · shop:196 · bag:205 · gameover:220
+Screens: title:24 · howto:48 · settings:86 · backup:116 · leaderboard:133 · upgrade:139 · doors:148 · pause:154 · codex:167 · story:187 · shop:196 · bag:211 · gameover:226
 
 ## src/arena.js
 
@@ -790,7 +791,11 @@ GAME_FIELDS:13 · store:18 · write:19 · saveRoom:22 · saveHit:32 · savePaid:
 
 ## src/screens.js
 
-SCREENS:35 · showScreen:37 · HEART_SCREENS:54 · renderScreenHearts:55 · disarmQuit:68 · armQuit:73 · renderPauseWhere:82 · waiting:92 · shortPlace:93 · askDrop:96 · closeDrop:105 · renderStoryButtons:108 · pinnedObservers:118 · fitPinnedRow:119 · renderMenus:151 · stampNewPlayer:167 · renderFineBadges:174 · levelBar:180 · renderShop:181 · kitRow:216 · renderBag:234 · renderBagRow:252 · maybeBagUnlock:279 · renderBookRules:288 · showBookRules:298 · logRun:304 · savedProgress:316 · bankToDate:321 · bankSoFar:327 · bankRun:330 · inRun:338 · backupMsg:342 · readAllKeys:345 · setSetting:350 · toast:360 · bossDue:378 · liftOffBar:381 · bossLine:389 · stepBossLine:408 · clearBossLine:416 · lockLandscape:420 · toggleFullscreen:423 · autoFile:435 · loadLeaderboard:452 · isStandalone:475 · maybeNudge:476 · showDueNudge:481 · closeNudge:486 · opensNextBook:490 · unlockedName:491 · openStory:493 · showGameOver:494 · initScreens:542
+SCREENS:36 · showScreen:38 · HEART_SCREENS:55 · renderScreenHearts:56 · disarmQuit:69 · armQuit:74 · renderPauseWhere:83 · waiting:93 · shortPlace:94 · askDrop:97 · closeDrop:106 · renderStoryButtons:109 · pinnedObservers:119 · fitPinnedRow:120 · renderMenus:152 · stampNewPlayer:168 · renderFineBadges:175 · levelBar:181 · renderShop:182 · kitRow:218 · renderBag:236 · renderBagRow:254 · maybeBagUnlock:281 · renderBookRules:290 · showBookRules:300 · logRun:306 · savedProgress:318 · bankToDate:323 · bankSoFar:329 · bankRun:332 · inRun:340 · backupMsg:344 · readAllKeys:347 · setSetting:352 · toast:362 · bossDue:380 · liftOffBar:383 · bossLine:391 · stepBossLine:410 · clearBossLine:418 · lockLandscape:422 · toggleFullscreen:425 · autoFile:437 · loadLeaderboard:454 · isStandalone:477 · maybeNudge:478 · showDueNudge:483 · closeNudge:488 · opensNextBook:492 · unlockedName:493 · openStory:495 · showGameOver:496 · initScreens:544
+
+## src/shop-tabs.js
+
+SHOP_TABS:3 · renderers:4 · onShopTab:8 · shopTab:9 · showShopTab:12
 
 ## src/sim.js
 

@@ -71,6 +71,11 @@ body:not(.touch) .no-touch { display: inline; }
 .screen.has-back > h2 { position: sticky; top: 0; z-index: 3; box-sizing: border-box; height: var(--head); padding-top: max(var(--sa-t), calc(var(--back-y, 12px) - 4px)); }
 #codex.has-back > h2 { align-self: stretch; justify-content: center; margin: 0 calc(-1 * var(--pad-r)) 0 calc(-1 * var(--pad-l)); background: linear-gradient(var(--wall) calc(100% - 4px), var(--ink-line) 0); }
 #settings > .progress-tools, #howto:has(#btnBookRules[hidden]) > p.small, #shop:has(.bag-btn[hidden]) > .shop-list { margin-bottom: auto; }
+/* the Renovations tabs stand where the heading stood (same height, so Back and the fines keep their places) */
+.shop-tabs { position: sticky; top: 0; z-index: 3; flex: none; box-sizing: border-box; height: var(--head); padding-top: max(var(--sa-t), calc(var(--back-y, 12px) - 4px)); display: flex; justify-content: center; align-items: center; gap: 6px; }
+.screen .shop-tabs button { padding: 0 .8em; }
+.screen .shop-tabs button[aria-selected="true"] { --b: var(--gold); --hi: var(--gold-hi); --lo: var(--gold-lo); color: var(--brown); }
+.shop-panel { flex: none; width: 100%; max-width: calc(1030px * var(--ui-scale)); display: flex; flex-direction: column; align-items: center; gap: var(--gap); margin-bottom: auto; }
 /* a bottom row with nothing to show gives its space to the content */
 .screen.has-back > .menu.row:last-child:not(:has(> :not([hidden]))) { display: none; }
 

@@ -31,7 +31,7 @@
           <button id="btnStory" data-act="story" class="primary">▶ Story<small class="cap"></small></button>
         </div>
         <button data-act="play" data-menu="endless" hidden>∞ Endless shift<small class="cap">survive as long as you can</small></button>
-        <button data-act="shop" data-menu="shop" class="shop-btn" hidden>🪙 Renovations <span class="fine-count"></span><small class="cap">permanent upgrades</small></button>
+        <button data-act="shop" data-menu="shop" class="shop-btn" hidden>🪙 Renovations <span class="fine-count"></span><small class="cap">upgrades, library, looks</small></button>
         <div class="menu-grid">
           <button data-act="howto">How to play</button>
           <button data-act="leaderboard" data-menu="leaderboard" hidden>Hall of Fame<small class="cap">high scores</small></button>
@@ -195,11 +195,17 @@
 
     <section id="shop" class="screen has-back" hidden>
       <button data-act="shopback" class="back-tl">Back</button>
-      <h2>Renovations</h2>
-      <p class="muted small">Spend fines on permanent upgrades. They apply to every shift, story and endless. Fines come from enemy drops, cleared rooms and bosses, and you keep them even when you lose.</p>
+      <div class="shop-tabs" role="tablist" aria-label="Renovations">
+        <button type="button" role="tab" data-shoptab="upgrades" aria-selected="true">Upgrades</button>
+        <button type="button" role="tab" data-shoptab="library" aria-selected="false">Library</button>
+        <button type="button" role="tab" data-shoptab="looks" aria-selected="false">Looks</button>
+      </div>
+      <p class="muted small" data-tab="upgrades">Spend fines on permanent upgrades. They apply to every shift, story and endless. Fines come from enemy drops, cleared rooms and bosses, and you keep them even when you lose.</p>
       <p class="fine-balance balance"></p>
-      <ul id="shopList" class="shop-list"></ul>
-      <div class="menu row"><button data-act="bag" class="bag-btn" hidden>🎒 Book Bag</button></div>
+      <div id="libraryPanel" class="shop-panel" data-tab="library" hidden></div>
+      <div id="looksPanel" class="shop-panel" data-tab="looks" hidden></div>
+      <ul id="shopList" class="shop-list" data-tab="upgrades"></ul>
+      <div class="menu row" data-tab="upgrades"><button data-act="bag" class="bag-btn" hidden>🎒 Book Bag</button></div>
     </section>
 
     <section id="bag" class="screen has-back" hidden>
