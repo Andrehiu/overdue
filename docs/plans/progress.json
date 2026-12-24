@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T11:34:07Z",
+ "updated": "2026-12-24T11:49:03Z",
  "headline": "Overdue 2.0 is live. Five helpers are now fixing everything on the 2.0.1 list.",
  "stages": [
   {
@@ -219,15 +219,15 @@
    "id": "w52",
    "order": 1,
    "task": "Special rooms for all seven books (2.1)",
-   "latest": "All merged. Next: the title screen you pick",
+   "latest": "Building title C, the bookshelf after closing time",
    "note": "Done"
   },
   {
    "id": "w54",
    "order": 1,
    "task": "New room layouts (2.0)",
-   "latest": "Done: three designs, waiting for your letter",
-   "note": "Done"
+   "latest": "Drawing the grey British Shorthair, everywhere a cat appears",
+   "note": "Working"
   },
   {
    "id": "w55",
@@ -296,7 +296,7 @@
    "id": "w52",
    "order": 22,
    "task": "2.0.1: endless scores save themselves, continue a chapter",
-   "latest": "All merged. Next: the title screen you pick",
+   "latest": "Building title C, the bookshelf after closing time",
    "note": "Running"
   },
   {
@@ -310,8 +310,8 @@
    "id": "w54",
    "order": 24,
    "task": "2.0.1: three quiet title designs",
-   "latest": "Done: three designs, waiting for your letter",
-   "note": "Done"
+   "latest": "Drawing the grey British Shorthair, everywhere a cat appears",
+   "note": "Working"
   }
  ],
  "next": [
@@ -336,13 +336,6 @@
  ],
  "asks": [
   {
-   "id": "a11",
-   "order": 0,
-   "title": "Title screen: A, B or C?",
-   "link": "https://claude.ai/artifact/JY7B7d4EiqqAbJ6AmgCTPj",
-   "detail": "The picture is in our chat. My pick: C, the bookshelf after closing time."
-  },
-  {
    "id": "a3",
    "order": 1,
    "title": "Does 2.0 run smoothly on your iPhone?",
@@ -365,6 +358,11 @@
   }
  ],
  "log": [
+  {
+   "id": "l84",
+   "at": "2026-12-24T11:49:03Z",
+   "text": "You picked title C; every cat becomes a cute grey British Shorthair"
+  },
   {
    "id": "l83",
    "at": "2026-12-24T11:34:07Z",

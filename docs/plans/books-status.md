@@ -34,6 +34,7 @@ The launch split is done and merged. Free, keep their machines: menus session_01
 - Boss entrances: 2.1 (default) or 2.0? Endless harder after wave 40: stays as it is (default).
 
 ## Notes
+- **Owner picked title C and a grey British Shorthair for every cat, much cuter** (24 Dec). docs/handoffs/2.0.1-cat-and-title.md: part F = the designer session (E), branch claude/critic-designer; part G = the coder of part C, branch claude/special-balance-a.
 - **2.0.1 part C complete** (claude/next-201 = d953639): a story chapter waits on the device (`overdue.run.v1`, src/saved-run.js). New player data key: add it to CLAUDE.md's list at release. Next for C: the title screen, once the owner picks A, B or C.
 - **2.0.1 at claude/next-201 = e7df114:** B items 1, 2, 4 and C items 1, 3-6 merged. Open: A items 2-6 + BANK label too wide in the ring (QA noise), B name card clear of the hero + item 3, C item 2 (continue a chapter) + 'Staff' -> 'Librarians', D all.
 - **2.0.1 part B, item 4 merged** (da4d71a): SKIP and the free-perk card answer the touch at once.
