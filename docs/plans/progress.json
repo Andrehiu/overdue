@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-24T06:38:04Z",
- "headline": "Both outside critics give 2.0 with 2.1 a 7.5 of 10: nothing broken. Two unfair moments and the special rooms' goals are being fixed before launch. Nothing new is live.",
+ "updated": "2026-12-24T06:47:19Z",
+ "headline": "The release version of 2.0 with 2.1 is ready and in the preview. The last full check is running. Nothing new is live.",
  "stages": [
   {
    "id": "s01",
@@ -240,8 +240,8 @@
    "id": "w44",
    "order": 9,
    "task": "Clean-up of the new rooms, entrances and music",
-   "latest": "An arrow shows the next goal in every special room",
-   "note": "Running"
+   "latest": "Done: arrows to the next goal",
+   "note": "Merged"
   },
   {
    "id": "w45",
@@ -261,8 +261,8 @@
    "id": "w47",
    "order": 12,
    "task": "Special rooms: fair in books 5-7?",
-   "latest": "2 of 6 chapters measured",
-   "note": "Running"
+   "latest": "Done: one room got 12 more seconds",
+   "note": "Merged"
   },
   {
    "id": "w48",
@@ -323,6 +323,11 @@
   }
  ],
  "log": [
+  {
+   "id": "l74",
+   "at": "2026-12-24T06:47:19Z",
+   "text": "Release version ready; the last full check is running"
+  },
   {
    "id": "l73",
    "at": "2026-12-24T06:38:04Z",
