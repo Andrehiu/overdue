@@ -104,3 +104,14 @@ test('a saved random stream carries on where it stopped', () => {
   const b = new Rng(a.state);
   assert.deepEqual([b.float(), b.float()], [a.float(), a.float()]);
 });
+
+test('the save is a copy: what a fight changes afterwards is not written with a later hit or bank', () => {
+  const s = room();
+  store.clear(); saveRoom(s);
+  s.noise.pot = 500; s.game.owned.popup = 3;
+  saveHit(1, 0);
+  savePaid(9);
+  const stored = JSON.parse(store.get(RUN_SAVE_KEY));
+  assert.notEqual(stored.noise.pot, 500);
+  assert.notEqual(stored.game.owned.popup, 3);
+});
