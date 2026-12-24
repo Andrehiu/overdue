@@ -1115,7 +1115,8 @@ function step(dt) {
 }
 
 /** A chapter is over, won or lost: anyone newly rescued is shown first. The bot goes straight on. */
-function endShift(next) { if (botDrive) next(); else if (!lib.newsUp()) { releaseTouches(); lib.announce(next); } }
+// The result is banked and logged first: closing the app on that screen loses nothing. showGameOver() gets the same numbers back.
+function endShift(next) { if (botDrive) next(); else if (!lib.newsUp()) { bankRun(game.wingCleared ? 'c' : 'd'); releaseTouches(); lib.announce(next); } }
 
 // ---- Guided first room (v1.13.0): three beats (move, DASH, SHHH), skippable, only on a brand-new player's first story run ----
 function playerSaves() {
