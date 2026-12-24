@@ -85,6 +85,24 @@ export const PROPS = {
     const rope = (w, c) => { g.strokeStyle = c; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.ellipse(4, -82, 45, 15, -0.12, 0, TAU); g.moveTo(-34, -74); g.quadraticCurveTo(-28, -58, -8, -50); g.stroke(); };
     rope(10.4, INK); rope(6.2, '#ffcf8a'); g.setLineDash([2.4, 6]); rope(6.2, '#c07a3a'); g.setLineDash([]); tEll(g, -35, -74, 7, 6, '#ffcf8a', LV, 0, 3.6);
   }],
+  // ---- The Overgrown Conservatory: in place of the tall middle flower
+  29: ['a watering can full of fern', (g) => {
+    for (const [a, n, l] of [[-1.25, 7, 54], [-0.62, 7, 46], [0.5, 7, 46], [1.15, 7, 54]]) at(g, 0, -66, a, (q) => { cord(q, [[0, 0], [0, -l]], '#3f7a3a', 3); for (let i = 1; i < n; i++) for (const s of [-1, 1]) at(q, 0, -l * i / n, s * 1.05, (h) => shape(h, [[-3, 0], [-4, -9, 0, -15 + i], [4, -9, 3, 0]], '#86c05e', [0, -7, 4, 8], 2.6)); });
+    cord(g, [[16, -62], [38, -66, 40, -44]], '#e2574c', 4.4); cord(g, [[-16, -46], [-42, -68]], '#e2574c', 7, 6); tEll(g, -44, -70, 5, 9, '#ff8a6e', LV, 0.7); tBox(g, -19, -72, 38, 36, 5, '#e2574c', LV); stroke(g, [[-16, -56], [16, -56]], '#ffc9a8', 4);
+  }],
+  30: ['a box of tissues, all but used up', (g) => {
+    shape(g, [[-13, -70], [-20, -84, -34, -98], [-18, -96, -10, -90], [-8, -104, 2, -116], [4, -102, 10, -94], [20, -100, 36, -98], [20, -86, 13, -70]], '#fff8ee', [0, -88, 22, 18]); stroke(g, [[-8, -88], [-3, -76]], '#e3b9b4', 2.8); stroke(g, [[10, -92], [5, -76]], '#e3b9b4', 2.8);
+    tPoly(g, [[-29, -74], [29, -74], [35, -64], [-35, -64]], '#ffb3c8', LV); fillEll(g, 0, -69, 19, 3.6, INK); tBox(g, -35, -64, 70, 25, 2, '#e8456f', LV); for (const x of [-22, 0, 22]) tPoly(g, [[x, -60], [x + 8, -52], [x, -44], [x - 8, -52]], '#ffd3a6', LV, 0.1);
+    at(g, -46, -52, -0.3, (q) => { tEll(q, 0, 0, 9, 8, '#fff8ee', LV); stroke(q, [[-4, -1], [1, 2], [4, -3]], '#e3b9b4', 2.4); });
+  }],
+  31: ['a signpost, no help at all', (g) => {
+    cord(g, [[2, -34], [2, -104]], WOOD, 7, 5); fillEll(g, 2, -106, 5, 4, INK);
+    for (const [y, d, a, c] of [[-94, -1, -0.07, '#ffd9a0'], [-75, -1, 0.09, '#ffb27a'], [-56, 1, 0.03, '#ffd9a0']]) at(g, 2, y, a, (q) => { tPoly(q, [[d * -26, -8], [d * 24, -8], [d * 38, 0], [d * 24, 8], [d * -26, 8]], c, LV, 4); stroke(q, [[d * -14, 0], [d * 20, 0]], '#a8432f', 3); stroke(q, [[d * 13, -4.4], [d * 20, 0], [d * 13, 4.4]], '#a8432f', 3); });
+  }],
+  32: ['two belladonna bells', (g) => {
+    for (const s of [-1, 1]) { cord(g, [[0, -34], [s * 4, -108, s * 38, -92]], '#5da04c', 4); at(g, s * 39, -90, s * -0.12, (q) => { shape(q, [[-7, 0], [-15, 10, -15, 26], [-20, 34], [-8, 30], [0, 37], [8, 30], [20, 34], [15, 26], [15, 10, 7, 0]], '#a53a8a', [0, 18, 15, 18]); shape(q, [[-9, 3], [0, -8, 9, 3], [0, 7, -9, 3]], '#86c05e', [0, 0, 9, 5], 3); stroke(q, [[-6, 12], [-7, 26]], '#e08fd0', 3); }); }
+    tEll(g, 0, -70, 12, 12, '#3a1a44', LV); fillEll(g, -4, -74, 3.4, 3, '#e9b8ff'); for (const a of [-2.6, -1.57, -0.5]) at(g, 0, -80, a + 1.57, (q) => shape(q, [[-3.4, 2], [0, -13], [3.4, 2]], '#86c05e', [0, -5, 4, 7], 2.8));
+  }],
 };
 /** Whose props hang on which body: the prop number is the chapter's wing. */
 const BODY = { 'author-night': [1, 7], 'author-sunken': [11, 17], 'author-horror': [19, 22], 'author-western': [24, 27], 'author-green': [29, 32], 'author-clock': [34, 37], 'author-draft': [39, 42] };
