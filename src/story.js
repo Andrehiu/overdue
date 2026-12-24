@@ -239,8 +239,6 @@ export function composeRoom(wing, room, rng, d = difficulty(wing, room), edRng =
       for (const s of wave.spawns) if (def.enemyTypes?.[s.type]) s.t = +(s.t * def.early).toFixed(3);
       wave.spawns.sort((a, b) => a.t - b.t);
     }
-    // One early scare: a single elite halfway through the third room of the first chapter.
-    if (wing === 1 && room === SCARE_ROOM && wave.spawns.length) wave.spawns[wave.spawns.length >> 1].elite = true;
     return wave;
   }
   // Survive: a rising siege. The total budget is split into three chunks weighted toward the end (20% / 30% / 50%),
@@ -256,6 +254,8 @@ export function composeRoom(wing, room, rng, d = difficulty(wing, room), edRng =
     for (const s of part) spawns.push({ ...s, t: +Math.min(SURVIVE_END, start + (s.t - t0) * k).toFixed(3) });
   });
   spawns.sort((a, b) => a.t - b.t);
+  // One early scare: a single elite halfway through the third room of the first chapter (a Survive room).
+  if (wing === 1 && room === SCARE_ROOM) spawns[spawns.length >> 1].elite = true;
   return { wave: pos, boss: false, spawns };
 }
 

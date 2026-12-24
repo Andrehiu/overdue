@@ -336,7 +336,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/status.test.js` | 200 | Status effects (v1.15.0 part A): freeze rule, boss immunity, chain rule, proc scaling, ink/chill/zap maths. Pure, no DOM. |
 | `test/stopped.test.js` | 17 |  |
 | `test/story-end.test.js` | 22 | The last scene must end whatever is still on its way when The Ghostwriter falls (src/story-end.js). |
-| `test/story-meta.test.js` | 461 | Story wings (C) + late-fee Renovations (A): pure rules, no DOM. |
+| `test/story-meta.test.js` | 462 | Story wings (C) + late-fee Renovations (A): pure rules, no DOM. |
 | `test/sunken-play.test.js` | 60 | The Sunken Stacks in play (books stage 5): the tide in every room of its five main chapters, on phone, tall and iPad screens. |
 | `test/tide.test.js` | 87 | v1.30.0: wing 17's rising tide (pure schedule + flood mask) and wing 18's hull room shape. |
 | `test/title-flicker.test.js` | 17 | The lamp on the title (src/title-flicker.js): rare, irregular, soft. |
@@ -2314,7 +2314,7 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 - 420: every wing has an intro, taunt and cleared line, each 1-80 characters
 - 427: saves: an Act II best of 7 (the 1.16.0 boss) stays cleared with wing 12 unlocked; best clamps per wing (7 in Act I, 9 in Act II)
 - 444: v1.28.1 late ramp: wings 1-2 HP unchanged, wing 7+ HP higher than v1.28.0
-- 454: chapter 1 has one early scare: a single elite in room 3, none in rooms 1 and 2
+- 454: chapter 1 has an early scare: room 3 always holds an elite, room 1 never
 
 ## test/sunken-play.test.js
 
