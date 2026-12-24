@@ -8,13 +8,15 @@
 
 import { TAU, INK, spr, white, lightBucket, bucketVec, tEll, tBox, fillEll, stroke } from './toon.js';
 import { PLAYER } from './palette.js';
+import { worn } from './wardrobe.js';
+import { coverKey, drawHat, drawTomeAt, drawTrim, jacketOf, outfitKey } from './art/outfits.js';
 
-const J = '#2bb3a3', COFFEE = '#c69c6d', CAP = '#46d1be', BRIM = '#0d3d37', SKIN = '#f1c27d', LEATHER = '#8a5a2b', STRAP = '#5a3818', GOLD = '#ffd54a';
+const COFFEE = '#c69c6d', SKIN = '#f1c27d', LEATHER = '#8a5a2b', STRAP = '#5a3818', GOLD = '#ffd54a';
 const CREAM = 'rgba(243,230,200,0.9)';   // pale rim round the body (v1.24.0: the player is the brightest silhouette)
 
 /** One cached part: `draw(g, L)` paints it around (0,0); key variants (studs, coffee, flash) pick different sprites. */
 const part = (name, b, variant, half, draw) => spr(`cp|${name}|${b}|${variant}`, half, (g) => draw(g, bucketVec(b)));
-const jacket = (coffee) => (coffee ? COFFEE : J);
+const jacket = (coffee) => (coffee ? COFFEE : jacketOf());
 
 const drawFoot = (g, L) => { tEll(g, 0, 0, 3.6, 2.6, '#7a4a22', L); };
 const drawSatchel = (g, L, studs) => {
@@ -29,15 +31,16 @@ const drawOffArm = (g, L, coffee) => { tEll(g, 0, 0, 4.4, 3.4, jacket(coffee), L
 const drawBody = (g, L, coffee) => {
   fillEll(g, 0, 0, 12.6, 16.4, CREAM);
   tEll(g, 0, 0, 9.5, 13.5, jacket(coffee), L);
+  if (!coffee) drawTrim(g);
   stroke(g, [[-8, -9], [5, 10]], STRAP, 3); stroke(g, [[-8, -9], [5, 10]], '#a86f38', 1.2);
   fillEll(g, -1.5, 0.5, 1.3, 1.3, GOLD);
 };
 const drawBookArm = (g, L, coffee) => { tEll(g, 0, 0, 5.2, 3.6, jacket(coffee), L); };
-const drawHand = (g, L, book) => {   // the hand, with the blue book in it unless the throw just left it
+const drawHand = (g, L, book) => {   // the hand, with your book in it unless the throw just left it
   if (book) {
     g.save(); g.translate(2.2, 0); g.rotate(0.15);
-    tBox(g, -1, -4.5, 8, 10, 1.6, PLAYER.book, L);
-    g.fillStyle = '#f3ead2'; g.fillRect(5.2, -3.7, 1.4, 8.4); g.fillStyle = '#d4a72c'; g.fillRect(-1, 0, 7.6, 1.1); g.fillStyle = 'rgba(255,255,255,0.35)'; g.fillRect(0.6, -4.5, 3.6, 1.2);
+    if (worn.cover !== 'plain') drawTomeAt(g, 3.2, 0.5, 7.8, L);
+    else { tBox(g, -1, -4.5, 8, 10, 1.6, PLAYER.book, L); g.fillStyle = '#f3ead2'; g.fillRect(5.2, -3.7, 1.4, 8.4); g.fillStyle = '#d4a72c'; g.fillRect(-1, 0, 7.6, 1.1); g.fillStyle = 'rgba(255,255,255,0.35)'; g.fillRect(0.6, -4.5, 3.6, 1.2); }
     g.restore();
   }
   tEll(g, 0, 0, 2.8, 2.8, SKIN, L);
@@ -46,23 +49,15 @@ const drawHead = (g, L, bald) => {
   tEll(g, 0, 0, 7.4, 7.4, SKIN, L);
   if (bald) { fillEll(g, -1.8, 0, 5.4, 5.8, '#3a2418'); fillEll(g, -2.8, -1.6, 2, 1.5, '#5a3a26'); }
 };
-const drawCap = (g, L) => {
-  tEll(g, 0, 0, 6.2, 6.2, CAP, L);
-  g.strokeStyle = 'rgba(13,61,55,0.6)'; g.lineWidth = 0.8;
-  for (const a of [-0.9, 0.9]) { g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a) * 6, Math.sin(a) * 6); g.stroke(); }
-  tEll(g, 9.2, 0, 4.4, 6.4, BRIM, L);
-  g.strokeStyle = GOLD; g.lineWidth = 1; g.beginPath(); g.ellipse(9.2, 0, 3.3, 5.3, 0, -1.2, 1.2); g.stroke();
-  fillEll(g, 0, 0, 1.6, 1.6, GOLD);
-};
 
 const P_FOOT = (b) => part('foot', b, '', 7, drawFoot);
 const P_SAT = (b, s) => part('sat', b, s, 12, (g, L) => drawSatchel(g, L, s));
-const P_OFF = (b, c) => part('off', b, +c, 11, (g, L) => drawOffArm(g, L, c));
-const P_BODY = (b, c) => part('body', b, +c, 20, (g, L) => drawBody(g, L, c));
-const P_BARM = (b, c) => part('barm', b, +c, 9, (g, L) => drawBookArm(g, L, c));
-const P_HAND = (b, bk) => part('hand', b, +bk, 13, (g, L) => drawHand(g, L, bk));
+const P_OFF = (b, c) => part('off', b, +c + outfitKey(), 11, (g, L) => drawOffArm(g, L, c));
+const P_BODY = (b, c) => part('body', b, +c + outfitKey(), 20, (g, L) => drawBody(g, L, c));
+const P_BARM = (b, c) => part('barm', b, +c + outfitKey(), 9, (g, L) => drawBookArm(g, L, c));
+const P_HAND = (b, bk) => part('hand', b, +bk + (bk ? coverKey() : ''), 13, (g, L) => drawHand(g, L, bk));
 const P_HEAD = (b, bald) => part('head', b, +bald, 11, (g, L) => drawHead(g, L, bald));
-const P_CAP = (b) => part('cap', b, '', 16, drawCap);
+const P_CAP = (b, small) => (worn.outfit === 'courier' ? part('cap', b, '', 16, (g, L) => drawHat(g, L)) : part('cap', b, +small + outfitKey(), 18, (g, L) => drawHat(g, L, worn.outfit, small)));
 /** The courier's silhouette tinted teal, for the dash ghosts (cached, drawn at low alpha). */
 export const courierGhost = () => spr('cp|ghost', 20, (g) => { fillEll(g, 0, 0, 11.5, 15.4, '#9be7dc'); g.fillStyle = '#9be7dc'; g.fillRect(-20, -8, 14, 16); });
 
@@ -77,9 +72,10 @@ const at = (ctx, c, flash, x, y) => { const s = flash ? white(c) : c; ctx.drawIm
 
 /**
  * Draw the courier at (p.x, p.y) from a pose. `gs` = touch scale (1.3). The caller has set globalAlpha for the invulnerability blink.
+ * `smallHat` = a perk's headwear is worn (perkHeadwear() in art/looks-rules.js): only a plain cap in the outfit's colours goes under it.
  * Order, back to front: feet, satchel, off arm, body, book arm, hand (+ book), head, cap.
  */
-export function drawCourier(ctx, p, pose, studs, coffee, gs) {
+export function drawCourier(ctx, p, pose, studs, coffee, gs, smallHat = false) {
   const rot = pose.rot, bk = lightBucket(rot), fl = pose.flash;
   ctx.save();
   ctx.translate(p.x + pose.recoilX + pose.leanX, p.y + pose.recoilY + pose.leanY - pose.hopLift);
@@ -97,7 +93,7 @@ export function drawCourier(ctx, p, pose, studs, coffee, gs) {
   // head turns on its own when idle; the cap rides on it, pushed about by its spring
   ctx.save(); ctx.translate(2.5, 0); if (pose.headTurn) ctx.rotate(pose.headTurn);
   at(ctx, P_HEAD(bk, !pose.capOn), fl, 0, 0);
-  if (pose.capOn) at(ctx, P_CAP(bk), fl, -1 + pose.capX, pose.capY);
+  if (pose.capOn) at(ctx, P_CAP(bk, smallHat), fl, -1 + pose.capX, pose.capY);
   ctx.restore();
   ctx.restore();
 }
@@ -117,12 +113,12 @@ export function drawCourierBelow(ctx, m) {
   }
   ctx.globalAlpha = 1;
 }
-export function drawCourierAbove(ctx, m, p, pose) {
+export function drawCourierAbove(ctx, m, p, pose, smallHat = false) {
   if (pose.capFly) {
     const cx = p.x + pose.capDX * pose.capD, cy = p.y + pose.capDY * pose.capD, s = 1 + pose.capZ / 90;
     fillEll(ctx, cx + 2, cy + 4, 6, 3, 'rgba(0,0,0,0.35)');
     ctx.save(); ctx.translate(cx, cy - pose.capZ); ctx.rotate(pose.rot + pose.capRot); ctx.scale(s, s);
-    const c = P_CAP(lightBucket(pose.rot + pose.capRot)); ctx.drawImage(c, -c.half, -c.half, c.half * 2, c.half * 2);
+    const c = P_CAP(lightBucket(pose.rot + pose.capRot), smallHat); ctx.drawImage(c, -c.half, -c.half, c.half * 2, c.half * 2);
     ctx.restore();
   }
   if (pose.stars) for (let i = 0; i < 3; i++) { const a = pose.starPhase + (i * TAU) / 3; star(ctx, p.x + Math.cos(a) * 13, p.y - 8 + Math.sin(a) * 5); }

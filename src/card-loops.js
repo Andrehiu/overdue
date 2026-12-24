@@ -4,6 +4,7 @@ import { game, settings } from './state.js';
 import { drawLookBook, drawLookHit, drawLookHitTop, drawLookCourierUnder, drawLookCourierOver, drawLookFloor } from './art/looks.js';
 import { drawLibrarian, drawLibrarianOver, costumeFit } from './art/librarians-2.js';
 import { drawCourier } from './courier-art.js';
+import { perkHeadwear } from './art/looks-rules.js';
 import { makeCourier, poseOf } from './courier-motion.js';
 import { newLibrarian } from './librarians.js';
 import { fitLibrarian } from './fit/librarians.js';
@@ -87,7 +88,7 @@ function librarian(ctx, build, t, motion) {
   const px = p.x, py = p.y;   // costumeFit() answers with one shared object
   drawLookFloor(ctx, build, 3, { x: px, y: py }, pose, cg, t, motion, s);
   drawLookCourierUnder(ctx, build, 3, { x: px, y: py }, pose, cg, t, motion, s);
-  if (who === 'courier') drawCourier(ctx, at, pose, 0, false, gs);
+  if (who === 'courier') drawCourier(ctx, at, pose, 0, false, gs, perkHeadwear(build, 3));
   else { fitLibrarian(newLibrarian(who, 1), f, motion); drawLibrarian(ctx, who, at, pose, 0, false, gs, f); }
   drawLookCourierOver(ctx, build, 3, { x: px, y: py }, pose, cg, t, motion, s);
   if (who !== 'courier') drawLibrarianOver(ctx, who, build, at, pose, gs, f);

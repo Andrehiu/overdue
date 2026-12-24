@@ -7,7 +7,10 @@ import { entranceOn, entranceHides, entranceNamed, entranceShake, drawEntranceFl
 import { NOISE, tierIndex, shhhNeed } from './noise.js';
 import { $, fps, game, arena, ctx, settings, player, courier, stats, books, hazards, enemies, rings, telegraphs, flashes, wingDef, viewScale, dpr, canvas, pickups, puddles, orbitCalm, orbiterPositions, orbitRest, ORBIT_SCALE, cats, zaps, stamps, texts, uiK, touch, mouse, BOSS_TRANS, short, particles, isStory, UW, comboMult, spawnQueue, isSurvive, btnDash, btnShhh, UH, DEBUG, HITFX, PERF, LIGHTRES, stress, isNoisy, shhhReady, contentRect } from './state.js';
 import * as lib from './librarian-live.js';
-import { drawLooksFloor, drawLooksTop, drawWarmHit, drawLookThrown, drawLookOrbiter, drawSplitEnemy, drawLooksUnderfoot, drawLooksUnder, drawLooksOver, looksShake, ownBolts, setLookScale } from './looks-live.js';
+import { drawLooksFloor, drawLooksTop, drawWarmHit, drawLookThrown, drawLookOrbiter, drawSplitEnemy, drawLooksUnderfoot, drawLooksUnder, drawLooksOver, looksShake, looksHeadwear, ownBolts, setLookScale } from './looks-live.js';
+import { worn } from './wardrobe.js';
+import { flyingCover } from './art/outfits.js';
+import { drawTurned } from './art/looks-turned.js';
 import { W, H, SAFE, CELL, COLS, ROWS, areaK, PORTRAIT } from './arena.js';
 import { RIM, poolRim, rimSides } from './pool-rim.js';
 import { under } from './btnfade.js';
@@ -526,7 +529,8 @@ function drawThrownBook(b) {
   if (b.hurled) return lib.drawPage(ctx, b);
   if (drawLookThrown(ctx, b)) return;
   const L = b.look;
-  if (!L || L.plain) return drawBook(b.x, b.y, b.rot, b.color, b.scale || 1);
+  const own = worn.cover !== 'plain' && b.color === PLAYER.book;   // your own cover; a saga book keeps its green
+  if (!L || L.plain) return own ? drawCover(b.x, b.y, b.rot, b.scale || 1) : drawBook(b.x, b.y, b.rot, b.color, b.scale || 1);
   const s = L.size * (b.scale || 1);
   ctx.save(); ctx.translate(b.x, b.y);
   ctx.rotate(L.pointed ? Math.atan2(b.vy, b.vx) : b.rot);
@@ -544,13 +548,22 @@ function drawThrownBook(b) {
   if (L.glint) { // Plot Twist: arrowhead
     ctx.fillStyle = PLAYER.glint; ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(7, -4.5); ctx.lineTo(7, 4.5); ctx.fill();
   }
-  ctx.fillStyle = b.color; ctx.fillRect(-7, -5, 14, 10);
-  ctx.fillStyle = '#f3ead2'; ctx.fillRect(-5, -4, 11, 8);
-  ctx.fillStyle = b.color; ctx.fillRect(-7, -5, 3, 10);
+  if (own) { const c = flyingCover(); ctx.drawImage(c, -c.half, -c.half, c.half * 2, c.half * 2); }
+  else {
+    ctx.fillStyle = b.color; ctx.fillRect(-7, -5, 14, 10);
+    ctx.fillStyle = '#f3ead2'; ctx.fillRect(-5, -4, 11, 8);
+    ctx.fillStyle = b.color; ctx.fillRect(-7, -5, 3, 10);
+  }
   if (L.crack) { ctx.fillStyle = PLAYER.crack; ctx.fillRect(-6.6, -4.5, 1.6, 3); ctx.fillRect(-5.6, -1.5, 1.6, 3); ctx.fillRect(-6.6, 1.5, 1.6, 3); }
   ctx.restore();
 }
 
+/** A plain throw in the cover you picked: one copy of a ready-made sprite. */
+function drawCover(x, y, rot, scale) {
+  const c = flyingCover();
+  if (drawTurned(ctx, c, x, y, rot, scale)) return;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(scale, scale); ctx.drawImage(c, -c.half, -c.half, c.half * 2, c.half * 2); ctx.restore();
+}
 function drawBook(x, y, rot, color, scale) {
   ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(scale, scale);
   ctx.fillStyle = color; ctx.fillRect(-7, -5, 14, 10);
@@ -603,17 +616,17 @@ function drawPlayer() {
   if (lib.active()) lib.drawBody(ctx, pose, studCount(game.kit), p.rapidT > 0, gs, () => drawLooksUnder(ctx, pose, gs), () => drawLooksOver(ctx, pose, gs));
   else {
     drawLooksUnder(ctx, pose, gs);
-    drawCourier(ctx, p, pose, studCount(game.kit), p.rapidT > 0, gs);
+    drawCourier(ctx, p, pose, studCount(game.kit), p.rapidT > 0, gs, looksHeadwear());
     drawLooksOver(ctx, pose, gs);
   }
   ctx.save(); ctx.translate(p.x, p.y); if (touch.enabled) ctx.scale(1.3, 1.3); rim(13, 0.6); ctx.restore();
-  if (lib.active()) lib.drawAbove(ctx, pose); else drawCourierAbove(ctx, courier, p, pose);
+  if (lib.active()) lib.drawAbove(ctx, pose); else drawCourierAbove(ctx, courier, p, pose, looksHeadwear());
   ctx.globalAlpha = 1;
 }
 
 /** The rim round the body, above costume, effects and darkness, but under the due-date stamps: you find yourself first. Steady while the body blinks. */
 function drawPlayerRim() {
-  drawRim(ctx, game.who, player, poseOf(courier, player.aim, settings.motion), touch.enabled ? 1.3 : 1, rimAlpha(crowdAt(player, enemies, hazards, books)));
+  drawRim(ctx, game.who, player, poseOf(courier, player.aim, settings.motion), touch.enabled ? 1.3 : 1, rimAlpha(crowdAt(player, enemies, hazards, books)), looksHeadwear());
 }
 
 const OUTLINE = '#120a06';

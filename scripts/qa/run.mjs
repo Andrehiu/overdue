@@ -27,6 +27,7 @@ import { captureAtmosphere, motionReading } from './atmosphere.mjs';
 import { captureCast } from './cast.mjs';
 import { captureDressing, captureHud, hudSafeArea } from './dressing.mjs';
 import { captureLooks, goldTip, PICTURES } from './looks.mjs';
+import { SIZES as WARDROBE_SIZES, wardrobeCheck } from './wardrobe.mjs';
 import { bossClear, lateArrivals } from './boss-clear.mjs';
 import { captureMoments } from './moments.mjs';
 import { BACK_MENUS, auditAll, backSpot, cardSweep, rowSweep, testerLine } from './menu-style.mjs';
@@ -2377,6 +2378,13 @@ async function shopWidthFlow() {
   }
   return record.list;
 }
+async function wardrobeFlow(size) {   // 2.2: outfits and book covers, the Looks tab
+  const record = recorder(), area = `wardrobe/${size[0]}`, dir = join(OUT, 'wardrobe');
+  await mkdir(dir, { recursive: true });
+  try { const bad = await wardrobeCheck(browser, size, URL0.replace('?debug=1', ''), join(dir, `${size[0]}.png`)); record(area, 'try on, buy once with a double tap, too dear, wear, reload; nothing cut off, 11 px, 44 px taps, no page errors', !bad.length, bad.slice(0, 4).join('; ')); }
+  catch (e) { record(area, 'wardrobe flow completed', false, e.message.split('\n')[0]); }
+  return record.list;
+}
 async function buttonsFlow() {   // 2.0.0: buttons and cards during a shift (pause tap area, two-tap quit, banish spacing, hearts on choice screens)
   const record = recorder(), url = URL0.replace('?debug=1', '') + '?debug=1', dir = join(OUT, 'buttons');
   await mkdir(dir, { recursive: true });
@@ -3529,6 +3537,7 @@ async function basicsFlow() {
   if (want('dressing')) tasks.push(() => dressingFlow());
   if (want('buttons')) tasks.push(() => buttonsFlow());
   if (want('menus') || want('shop')) tasks.push(() => shopWidthFlow());
+  if (want('menus') || want('wardrobe')) for (const z of WARDROBE_SIZES) tasks.push(() => wardrobeFlow(z));
   if (want('roomtext')) for (const [n, w, h] of [['844x390', 844, 390], ['667x331', 667, 331], ['ipad', 1180, 820], ['portrait', 390, 844]]) tasks.push(() => roomTextFlow(n, { width: w, height: h }));
   if (want('specials')) for (const [n, w, h] of [['844x390', 844, 390], ['667x331', 667, 331], ['ipad', 1180, 820], ['portrait', 390, 844]]) tasks.push(() => specialsFlow(n, { width: w, height: h }));
   if (want('looks')) tasks.push(() => looksFlow());

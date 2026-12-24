@@ -14,6 +14,7 @@ import { newNoise, shhhNeed } from './noise.js';
 import { TAU } from './util.js';
 import { setRoomText } from './roomtext.js';
 import { makeCourier } from './courier-motion.js';
+import { setWorn } from './wardrobe.js';
 
 export const canvas = document.getElementById('game');
 export const ctx = canvas.getContext('2d');
@@ -37,6 +38,7 @@ sound.sfxOn = settings.sfx; sound.musicOn = settings.music;
 export const content = CATALOGUE;
 // Late fees: permanent progression (fines + Renovations + story unlocks). Its own key; no old save is touched.
 export let progress = normalizeProgress(loadJSON(PROGRESS_KEY));
+setWorn(progress);
 export const saveProgress = () => saveJSON(PROGRESS_KEY, progress);
 // Hidden tester switch (v1.16.0): 7 taps on the title's version line. Its own additive key; progress is never touched.
 // In tester mode every wing is playable, but runs don't count for first-clear bonuses, best rooms or unlocks (fines still bank).
@@ -134,7 +136,7 @@ export let fps = 60;
 
 // Setters: an importing module cannot assign to an imported `let`, so each reassigned one has a setter here.
 export const setTester = (v) => { tester = v; };
-export const setProgress = (v) => { progress = v; };
+export const setProgress = (v) => { progress = v; setWorn(v); };
 export const setTips = (v) => { tips = v; };
 export const setStats = (v) => { stats = v; };
 export const setRl = (v) => { rl = v; };

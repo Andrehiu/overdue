@@ -8,6 +8,7 @@
 import { roomsIn, WINGS, firstClearBonus } from './story.js';
 import { normalizeBooks, afterClear, openWings } from './book-progress.js';
 import { normalizeLibrary, snackOf } from './library.js';
+import { normalizeWardrobe } from './wardrobe.js';
 import { KITS, kitById, cleanBag, slotsFor, STRAP_COSTS, MAX_STRAPS } from './kits.js';
 
 export const PROGRESS_KEY = 'overdue.progress.v1';
@@ -59,9 +60,10 @@ export function normalizeProgress(raw) {
   const bag = cleanBag(p.bag, kits, straps);
   // Books (additive, v1.33.0): what the old rules had open is kept for good, and unlocking is by books (src/book-progress.js).
   // It is taken from `raw`, so anything that rewrites progress must spread the whole object.
+  const wardrobe = normalizeWardrobe(p.wardrobe);   // outfits and book covers (additive, 2.2): only there once something is owned
   // The library (2.2, additive and optional): there only once something has been restored.
   const library = normalizeLibrary(p);
-  return { v: 1, fines: int(p.fines, 0, 1e9), lifetime: int(p.lifetime, 0, 1e9), unlocked, best, cleared, reno, kits, straps, bag, books: normalizeBooks(raw), ...(library ? { library } : {}) };
+  return { v: 1, fines: int(p.fines, 0, 1e9), lifetime: int(p.lifetime, 0, 1e9), unlocked, best, cleared, reno, kits, straps, bag, books: normalizeBooks(raw), ...(library ? { library } : {}), ...(wardrobe && { wardrobe }) };
 }
 
 export const level = (progress, id) => progress.reno[id] || 0;
