@@ -14,6 +14,7 @@
 //  art          drawing helpers the combo looks reuse (looks-combo-art.js)
 //  unlock       { hit: [name, variant, spin], pair, bit: part name }   pair = the hit's variants 0 and 1, this far apart
 import { TAU, INK, GOLD, toon, tEll, tBox, tPoly, fillEll, stroke } from '../toon.js';
+import { CAT_COL, catEars, catHead, headAlongX } from './cat.js';
 
 const MID = [0, 0], BRASS = '#c99f2e', PAGE = '#f3ead2';
 export const rnd = (n) => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
@@ -236,11 +237,11 @@ export const LOOKS2 = {};
   };
   function ghost(g, who, thrown) {
     const E = (x, y, rx, ry) => { g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, TAU); g.lineWidth = 2.6; g.strokeStyle = C.pale; g.stroke(); g.fillStyle = C.ghost; g.fill(); }, cat = who === 'cat';   // each part with a pale rim, back to front, so the figure reads
-    if (cat) { const tail = [[-8, 0], [-13, 3], [-17, 1], [-19, -5]]; stroke(g, tail, C.pale, 7.6); stroke(g, tail, C.ghost, 5); }
+    if (cat) { const tail = [[-10, 0], [-14, 2.6], [-17.4, 0.6], [-18.6, -5]]; stroke(g, tail, C.pale, 9.4); stroke(g, tail, C.ghost, 6.8); }
     if (who === 'courier') { g.beginPath(); g.roundRect(-20, -7.6, 13, 15.2, 3); g.lineWidth = 2.6; g.strokeStyle = C.pale; g.stroke(); g.fillStyle = C.ghost; g.fill(); }
     E(4, -11.4, 5, 3.4); E(0, 0, 9.6, cat ? 11.4 : 13.6); E(6, 10.6, 5.4, 3.6); E(thrown ? 17 : 11, 10.8, 3, 3); if (who === 'janitor') { E(-14.5, 0, 8.6, 8.6); E(-14.5, 0, 5, 5); }
-    if (cat) for (const s of [-1, 1]) { poly(g, [[6, s * 6], [2.6, s * 15.4], [-3, s * 5]]); g.lineWidth = 2.6; g.strokeStyle = C.pale; g.stroke(); g.fillStyle = C.ghost; g.fill(); }
-    E(2.5, 0, 7.6, 8); if (who === 'courier') { E(1.5, 0, 6, 6); E(10.6, 0, 3.8, 6); } if (who === 'janitor') { E(-1, 0, 5.4, 8); for (const s of [-1, 1]) E(10.4, s * 4, 2, 4); } if (cat) for (const s of [-1, 1]) E(7, s * 4.3, 3.2, 3.2);
+    if (cat) { for (const s of [-1, 1]) E(-5.4, s * 8.6, 4.4, 3.6); E(4.6, 0, 10.2, 13); for (const s of [-1, 1]) E(5.4, s * 6, 3.6, 3.6); }
+    if (!cat) E(2.5, 0, 7.6, 8); if (who === 'courier') { E(1.5, 0, 6, 6); E(10.6, 0, 3.8, 6); } if (who === 'janitor') { E(-1, 0, 5.4, 8); for (const s of [-1, 1]) E(10.4, s * 4, 2, 4); }
     if (!thrown) volume(g, 14, 10.6, 0, 9, 8);
   }
 }
@@ -357,7 +358,7 @@ export const LOOKS2 = {};
 
 // ================================================================ Library Cat: paw prints, one giant paw, and the cat along for the ride
 {
-  const C = { fur: '#a3bad4', deep: '#647c99', dark: '#33455a', pale: '#dbe9f7', collar: '#2fc4b2', hood: '#3f9fb0', cover: '#4f6f96', stain: '#3d4c60', page: PAGE };
+  const C = { fur: '#aab5c8', deep: CAT_COL.deep, dark: '#33455a', pale: '#dbe9f7', collar: '#2fc4b2', hood: '#3f9fb0', cover: '#4f6f96', stain: '#3d4c60', page: PAGE };
   const TOES = [[-25, -5, 8, 10.5, -0.5], [-9.5, -20, 8.4, 11.4, -0.15], [9.5, -20, 8.4, 11.4, 0.15], [25, -5, 8, 10.5, 0.5]];
   const pad = (q) => { q.moveTo(0, 0); q.bezierCurveTo(12, 0, 24, 14, 21, 25); q.bezierCurveTo(18, 35, 8, 29, 0, 30); q.bezierCurveTo(-8, 29, -18, 35, -21, 25); q.bezierCurveTo(-24, 14, -12, 0, 0, 0); q.closePath(); };
   /** A flat paw print, toes to +x. */
@@ -366,7 +367,7 @@ export const LOOKS2 = {};
     art: { print, pad, TOES }, col: C, life: 0.42,
     book: { half: 38, back: 18, band: 16, frames: 1, draw(g, level) {
       for (let i = 0; i < level + 1; i++) { const x = -19 - i * 11.5, y = i % 2 ? 6 : -6, z = 0.18 - i * 0.012; print(g, x, y, z * 1.55, INK); print(g, x, y, z, C.pale); }
-      for (const s of [-1, 1]) tPoly(g, [[4, s * 4], [14, s * 9.6], [10.5, s * 1.5]], C.fur, MID, 4);   // the book has ears
+      for (const s of [-1, 1]) tEll(g, 9.6, s * 4.8, 4.6, 3.2, C.fur, MID, s * 0.35, 4);   // the book has ears: small and round
       tBox(g, -9, -7.4, 19, 14.8, 2, C.cover, MID); rect(g, -5, -5, 11, 10, C.page); print(g, 0, 0, 0.13, C.dark); rect(g, -8.8, -7, 2, 14, C.collar);
     } },
     hits: { paw: [1, (g) => {
@@ -379,14 +380,13 @@ export const LOOKS2 = {};
     mark(g, v) { g.scale(1, 0.72); print(g, 0, 0, 0.36, C.stain, -Math.PI / 2 + (v ? 0.4 : -0.3)); },
     parts: {
       hood: [23, true, 1, (g, L) => {   // the ears belong to the hood: teal, wide apart
-        for (const s of [-1, 1]) { tPoly(g, [[5.6, s * 6.4], [0, s * 20], [-9, s * 6]], C.hood, L, 4); tPoly(g, [[2, s * 9], [-0.6, s * 15.6], [-5, s * 8.4]], C.pale, L, 0.1); }
+        for (const s of [-1, 1]) { tEll(g, -2.4, s * 12, 5.4, 6.4, C.hood, L, s * 0.25, 4); fillEll(g, -2, s * 12.8, 2.8, 3.6, C.pale, s * 0.25); }
         toon(g, (q) => { q.moveTo(5.5, -8.8); q.quadraticCurveTo(-5, -13, -13, 0); q.quadraticCurveTo(-5, 13, 5.5, 8.8); q.quadraticCurveTo(0.5, 0, 5.5, -8.8); }, C.hood, { cx: -3, cy: 0, rx: 10, ry: 10 }, L);
       }],
       rider: [21, true, 2, (g, L, v) => {   // the helper cat, lying across the head: grey-blue, teal collar, closed eyes
-        const tail = v ? [[-9, 1], [-15, 4], [-18, 0]] : [[-9, 1], [-14, -3], [-18, 1]]; line(g, tail, C.deep, 3.4, 3.6);
-        for (const s of [-1, 1]) tEll(g, 5, s * 5.6, 3.4, 2.2, C.pale, L, 0, 3); tEll(g, -3, 0, 7.4, 6.2, C.fur, L, 0, 3.8); for (const x of [-6.5, -3]) stroke(g, [[x, -3.6], [x - 0.8, 0], [x, 3.6]], C.deep, 1.3);
-        for (const s of [-1, 1]) tPoly(g, [[8, s * 3], [4.4, s * 8], [3.4, s * 2]], C.deep, L, 3); tEll(g, 7, 0, 5, 5, C.fur, L, 0, 3.6); stroke(g, [[2.6, -3.4], [1.9, 0], [2.6, 3.4]], C.collar, 1.8);
-        for (const s of [-1, 1]) stroke(g, [[8.6, s * 1.2], [9.4, s * 2.3], [8.8, s * 3.4]], INK, 1.1); fillEll(g, 11.4, 0, 0.9, 1.2, INK);
+        const tail = v ? [[-9, 1], [-14, 4], [-17, 0.4]] : [[-9, 1], [-13.4, -3], [-17, 0.6]]; line(g, tail, C.fur, 4.6, 3.6);
+        for (const s of [-1, 1]) tEll(g, 9.6, s * 4.6, 3, 2.3, C.fur, L, 0, 3); tEll(g, -3.6, 0, 7.4, 6.6, C.fur, L, 0, 3.8); stroke(g, [[-0.6, -5], [-1.6, 0], [-0.6, 5]], C.collar, 2.4);
+        g.translate(5, 0); headAlongX(g, 0.25, L, (l) => { catEars(g, false, l, 11); catHead(g, 'shut', l, 11, 5); });
       }],
       bit: [15, false, 1, (g) => { print(g, 0, 0, 0.36, INK); print(g, 0, 0, 0.26, C.pale); }],
     },

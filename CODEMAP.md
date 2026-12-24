@@ -130,7 +130,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/pool-rim.js` | 43 | The stone rim round the deep pools: which strips of a pool's own cells are stone and which are open water. Pure (no DOM); drawn by src/render.js. |
 | `src/props.js` | 61 | Floor props (v1.26.0): a few dark, desaturated book piles, carts and chairs baked into the cached background. |
 | `src/quiet-one.js` | 342 | The Quiet One (book 3, The Horror): a former librarian with no mouth who hunts by sound and can't be killed. |
-| `src/render.js` | 1220 | Rendering: the background, lighting, every draw* function, the HUD and touch controls. Reads state.js; changes nothing in the game. |
+| `src/render.js` | 1205 | Rendering: the background, lighting, every draw* function, the HUD and touch controls. Reads state.js; changes nothing in the game. |
 | `src/resume.js` | 5 | Time scale after Pause: the fight comes back slowly, so a tap on Resume isn't a hit. main.js ramps game.timeScale at 2 per second. |
 | `src/room-events.js` | 106 | Room events (v1.29.0): Late return (a thief runs off with a book) and Book drop (grab golden books). Rules in src/events.js. |
 | `src/roomtext.js` | 12 | The words in a room: one typeface (the menus' own) and a smallest size on the screen. No imports, so the art files can ask too. |
@@ -163,6 +163,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/western-enemies.js` | 218 | The Western (book 4): four monsters and the boss's three attacks. Pure rules (no DOM), unit-tested in test/western-enemies.test.js. |
 | `src/art/author-props.js` | 147 | One prop for each chapter author (src/boss-names.js), so the four of a book, who share a body, can be told apart by outline. |
 | `src/art/authors.js` | 635 | The seven rogue authors (art for v2.1.0): one binding per book, each with its own attack. Drawing only, no game rules. |
+| `src/art/cat.js` | 81 | The one cat of the library (2.0.1): a grey British Shorthair. Every cat in the game takes its head, tail and colours from here: The Cat (librarians.js), |
 | `src/art/centrepieces.js` | 219 | The middle of the room, one set per book: painted once into the cached background (render.js buildBackground), so it costs nothing per frame. |
 | `src/art/clockwork.js` | 719 | The Clockwork Archive (book 6) art: The Grandfather, Tick, Card Shark, Qwerty Crab, Cuckoo, the turning gears, theme, cover, spine, chapters. |
 | `src/art/conservatory.js` | 845 | The Overgrown Conservatory (book 5) art: The Perennial, Snapdragon, Pollen Puff, Hedge Hog, Mantiscript, the vines, theme, cover, spine, chapters. |
@@ -173,7 +174,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/art/harbourmaster.js` | 68 | The Harbourmaster (wing 15's boss) in the toon style: the folded-paper flagship in the colours of his own harbour, with a peaked cap. Drawing only: |
 | `src/art/horror.js` | 735 | The Horror (book 3) art: The Quiet One, Squeaker, Long Arm, Whisperer, Mort Script, footprints, lamp flicker, theme, cover, spine, chapters. |
 | `src/art/librarians-2.js` | 408 | The next two librarians (art-librarians-2): the Archivist (with traps) and the Deputy (with the small duel), and their rescue poses. |
-| `src/art/librarians.js` | 527 | Two new librarians (art-librarians-1): the Cat and the Janitor, their rescue poses, and the "Who works tonight?" screen. |
+| `src/art/librarians.js` | 512 | Two new librarians (art-librarians-1): the Cat and the Janitor, their rescue poses, and the "Who works tonight?" screen. |
 | `src/art/looks-2-builds.js` | 446 | The nine builds of art-looks-2: only what each one looks like. When and where to call them: src/art/looks-2.js. Drawing only, like looks.js. |
 | `src/art/looks-2.js` | 172 | Build looks 2 (art-looks-2): the other nine perks. Same rules and same calls as src/art/looks.js, which passes these builds on, so the game only imports looks.js. |
 | `src/art/looks-base.js` | 41 | What the first three build looks (looks.js) and the combo looks (looks-combo.js) share: their colours, small shapes and floor marks. |
@@ -185,11 +186,11 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/art/looks.js` | 340 | Build looks (art-looks-1): what an Ink, Zap or Crit build looks like. Drawing only: no state, no timers, no particles, no Math.random. |
 | `src/art/menu-colors.js` | 6 | One colour per perk for its card (2.2 menu style, not wired in yet). Cream text (#fff4d8) on each is at least 5.5:1 (test/menu-style.test.js). |
 | `src/art/menu-foes.js` | 86 | Portraits of everything that can stop you (end of a shift) or that you have met (the Codex). A monster drawn from the side or the front poses with |
-| `src/art/menu-icons.js` | 73 | Menu icons drawn by us: SVG text in a 48 x 48 box, ink outlines like the cast. Pure strings: no DOM, no network. |
+| `src/art/menu-icons.js` | 74 | Menu icons drawn by us: SVG text in a 48 x 48 box, ink outlines like the cast. Pure strings: no DOM, no network. |
 | `src/art/monster-dress.js` | 256 | The common monsters in their book's clothes (books 2 to 7). The monsters themselves are in src/enemy-art.js; this file only adds pieces to them. |
 | `src/art/night-editor.js` | 338 | The Night Editor (art for v2.0.0): the boss of The Night Shift, a huge owl editor who sleeps at the desk. Drawing only, no game rules. |
 | `src/art/rim.js` | 33 | The light rim round the librarian's body (src/clarity.js says how strong). One ready-made sprite per librarian, so one drawImage a frame: |
-| `src/art/shelf.js` | 667 | The bookshelf (art for v2.0.0): the story menu, the open book, torn pages and the "Overdue 2.0" notice. Drawing and layout only, no game rules. |
+| `src/art/shelf.js` | 664 | The bookshelf (art for v2.0.0): the story menu, the open book, torn pages and the "Overdue 2.0" notice. Drawing and layout only, no game rules. |
 | `src/art/specials-clock.js` | 40 | "Stop the clock" (The Clockwork Archive): three great floor gears, each with a brake lever that rides round on it. |
 | `src/art/specials-common.js` | 46 | Shared by the special rooms' pictures (src/art/specials-<book>.js). Each exports one function, called from its room's draw(s, ctx, env): |
 | `src/art/specials-draft.js` | 40 | "Finish the sentence" (The Unwritten): letters pencilled on scraps of paper, and a pen that writes the floor from one to the next. |
@@ -762,11 +763,11 @@ QUIET:15 · SOUND:47 · QUIET_STATES:50 · MOVING:51 · noiseTier:53 · BODY:56 
 
 ## src/render.js
 
-- **Background and lighting** (52–413): buildBackground:57 · drawRug:160 · drawSconce:171 · drawBracket:190 · drawFlagstones:209 · drawMast:227 · drawDeck:239 · drawHullRail:256 · drawWater:271 · waterTile:288 · drawWaterLive:289 · lampPositions:324 · lampList:331 · resetLights:333 · lightSprite:344 · glowCache:350 · glowSprite:351 · renderLights:362
-- **The frame: render() draws one frame, then the things it draws** (414–415): 
-- **The floor is baked at 2x (bg). Rescaling it to the screen every frame costs more than copying it, so a copy at the canvas's own** (416–878): fittedBg:421 · render:432 · drawThrownBook:525 · drawCat:555 · drawBook:570 · drawDashTrail:579 · drawMotes:592 · drawPlayer:607 · drawPlayerRim:631 · rim:637 · artEnv:643 · drawEnemy:644 · drawBossFrame:652 · flicker:670 · titleLamp:671 · darkLight:679 · drawOnto:681 · darkEdges:682 · drawTells:689 · drawBoss:699 · TETHER_DASH:734 · drawTether:736 · drawPuddle:748 · drawStamp:755 · drawTelegraph:764 · drawEvent:773 · drawPickup:807 · hazardSprite:821 · drawHazards:829 · drawRing:847 · drawParticles:854 · drawParticleList:858 · drawCoin:872
-- **HUD, touch controls and text** (879–1147): FONT:882 · txt:884 · safeLeftHud:895 · heartScale:906 · bossStripX0:909 · drawHUD:911 · bossSpot:1004 · TITLE_BOX:1010 · titleSeen:1011 · noiseMeterShown:1018 · drawNoise:1021 · drawSurviveTimer:1034 · drawGuidePrompt:1051 · cooldown:1064 · btnCache:1080 · setTouchButton:1081 · buttonSpots:1095 · fadeButtons:1103 · drawCrosshair:1113 · drawStick:1122 · aimStickShown:1130 · drawAimStick:1135
-- **Status marks and hit feedback (their state lives in state.js; main.js updates it)** (1148–1220): statusSprites:1151 · statusSprite:1153 · drawStatus:1172 · drawZaps:1193 · drawHitFx:1205
+- **Background and lighting** (53–414): buildBackground:58 · drawRug:161 · drawSconce:172 · drawBracket:191 · drawFlagstones:210 · drawMast:228 · drawDeck:240 · drawHullRail:257 · drawWater:272 · waterTile:289 · drawWaterLive:290 · lampPositions:325 · lampList:332 · resetLights:334 · lightSprite:345 · glowCache:351 · glowSprite:352 · renderLights:363
+- **The frame: render() draws one frame, then the things it draws** (415–416): 
+- **The floor is baked at 2x (bg). Rescaling it to the screen every frame costs more than copying it, so a copy at the canvas's own** (417–863): fittedBg:422 · render:433 · drawThrownBook:526 · drawBook:555 · drawDashTrail:564 · drawMotes:577 · drawPlayer:592 · drawPlayerRim:616 · rim:622 · artEnv:628 · drawEnemy:629 · drawBossFrame:637 · flicker:655 · titleLamp:656 · darkLight:664 · drawOnto:666 · darkEdges:667 · drawTells:674 · drawBoss:684 · TETHER_DASH:719 · drawTether:721 · drawPuddle:733 · drawStamp:740 · drawTelegraph:749 · drawEvent:758 · drawPickup:792 · hazardSprite:806 · drawHazards:814 · drawRing:832 · drawParticles:839 · drawParticleList:843 · drawCoin:857
+- **HUD, touch controls and text** (864–1132): FONT:867 · txt:869 · safeLeftHud:880 · heartScale:891 · bossStripX0:894 · drawHUD:896 · bossSpot:989 · TITLE_BOX:995 · titleSeen:996 · noiseMeterShown:1003 · drawNoise:1006 · drawSurviveTimer:1019 · drawGuidePrompt:1036 · cooldown:1049 · btnCache:1065 · setTouchButton:1066 · buttonSpots:1080 · fadeButtons:1088 · drawCrosshair:1098 · drawStick:1107 · aimStickShown:1115 · drawAimStick:1120
+- **Status marks and hit feedback (their state lives in state.js; main.js updates it)** (1133–1205): statusSprites:1136 · statusSprite:1138 · drawStatus:1157 · drawZaps:1178 · drawHitFx:1190
 
 ## src/resume.js
 
@@ -904,6 +905,10 @@ LV:6 · shape:7 · cord:9 · at:10 · heart:11 · PROPS:13 · BODY:140 · propFo
 - **Putting him together** (430–470): RIG:433 · kindOf:434 · sides:435 · sideOf:436 · looks:437 · pose:438 · poseOf:439 · swing:450 · figure:451 · drawAuthor:458 · drawAuthorFallen:461
 - **Floor marks (room coordinates, after the lights)** (471–635): near:475 · spare:482 · area:492 · chev:496 · due:497 · fin:498 · pool:499 · jaw:500 · ear:503 · sight:504 · vineTip:505 · knot:506 · burstPages:507 · along:510 · lane:511 · chevrons:512 · disc:513 · ring:515 · oval:518 · poolK:530 · holePath:531 · drawGround:533 · MARK:542 · thinLane:585 · cane:586 · plain:597 · OWN:599 · BOX:600 · cutLane:601 · fromHim:603 · windup:610 · drawAuthorMarks:611 · warmAuthor:624 · freeAuthor:633
 
+## src/art/cat.js
+
+CAT_COL:10 · catEars:14 · skull:23 · catHead:25 · headAlongX:52 · helper:56 · helperTail:64 · drawHelperCat:66 · catAsleep:74
+
 ## src/art/centrepieces.js
 
 line:8 · ell:9 · ring:10 · poly:11 · rect:12 · box:13 · write:14 · polar:15 · blob:17 · tiles:24 · DRAW:27 · drawCentrepiece:215
@@ -964,11 +969,11 @@ NEW_WHO:39 · BASE:40 · ACTS:41 · TRAP_STATES:42 · COL:45 · clamp01:53 · ea
 
 ## src/art/librarians.js
 
-WHO_IDS:50 · ACTS:51 · SWEEP:53 · COL:55 · clamp01:62 · ease:63 · at:64 · turn:65 · part:66 · flat:67 · bucketStep:69 · actOf:71 · FACE:72 · puppet:75 · rotOf:86 · liftOf:87 · face:90 · speedLines:102 · hushLines:103 · blueBook:104 · CAT:110 · CAT_EARS_BACK:144 · drawCat:145 · JAN:171 · mopAt:207 · sweepAngle:212 · hurlPath:214 · drawJanitor:220 · cage:256 · bookPile:261 · DRAW:265 · drawLibrarian:267 · tremble:273 · shade:274 · freeBurst:275 · drawLibrarianOver:278 · above:289 · drawLibrarianAbove:291 · librarianGhost:299 · FIT:305 · fitOut:311 · costumeFit:313 · hissTicks:321 · claws:323 · hissBurst:331 · hissAt:332 · drawHiss:344 · drawHissTop:345 · wet:350 · suds:354 · sudsAt:355 · sweepFade:356 · drawSweep:357 · drawSweepTop:362 · wad:365 · drawHurled:370 · pipStrip:371 · drawBucketPips:376 · helpSign:377 · drawHelpSign:381 · warmLibrarian:384 · eyesFront:393 · PORTRAIT:394 · WHO:424 · registerWho:430 · someone:431 · hidden:433 · drawWho:444 · box:451 · txt:452 · lines:456 · button:459 · badge:464 · layoutWho:470 · entry:479 · whoHits:481 · plate:485 · drawWhoScreen:489 · mountWho:516
+WHO_IDS:51 · ACTS:52 · SWEEP:54 · COL:56 · clamp01:63 · ease:64 · at:65 · turn:66 · part:67 · flat:68 · bucketStep:70 · actOf:72 · FACE:73 · puppet:76 · rotOf:87 · liftOf:88 · face:91 · speedLines:103 · hushLines:104 · blueBook:105 · CAT:112 · CAT_HATS:131 · CAT_EARS_BACK:132 · drawCat:133 · JAN:159 · mopAt:195 · sweepAngle:200 · hurlPath:202 · drawJanitor:208 · cage:244 · bookPile:249 · DRAW:253 · drawLibrarian:255 · tremble:261 · shade:262 · freeBurst:263 · drawLibrarianOver:266 · above:277 · drawLibrarianAbove:279 · librarianGhost:287 · FIT:293 · fitOut:299 · costumeFit:301 · hissTicks:309 · claws:311 · hissBurst:319 · hissAt:320 · drawHiss:332 · drawHissTop:333 · wet:338 · suds:342 · sudsAt:343 · sweepFade:344 · drawSweep:345 · drawSweepTop:350 · wad:353 · drawHurled:358 · pipStrip:359 · drawBucketPips:364 · helpSign:365 · drawHelpSign:369 · warmLibrarian:372 · eyesFront:381 · PORTRAIT:382 · WHO:409 · registerWho:415 · someone:416 · hidden:418 · drawWho:429 · box:436 · txt:437 · lines:441 · button:444 · badge:449 · layoutWho:455 · entry:464 · whoHits:466 · plate:470 · drawWhoScreen:474 · mountWho:501
 
 ## src/art/looks-2-builds.js
 
-MID:18 · rnd:19 · blit:20 · clamp01:21 · line:22 · rect:23 · sheet:25 · poly:28 · outline:29 · wave:30 · LOOKS2:32
+MID:19 · rnd:20 · blit:21 · clamp01:22 · line:23 · rect:24 · sheet:26 · poly:29 · outline:30 · wave:31 · LOOKS2:33
 
 ## src/art/looks-2.js
 
@@ -1012,7 +1017,7 @@ face:17 · OWN:18 · room:41 · worms:42 · POSE:44 · BOSS:56 · ENV:57 · FOES
 
 ## src/art/menu-icons.js
 
-shape:5 · edge:6 · ring:7 · coin:8 · star:11 · book:12 · ART:13 · svg:69 · icon:70 · pairIcon:71 · bestIcon:72
+shape:5 · edge:6 · ring:7 · coin:8 · star:11 · book:12 · CATEYE:13 · ART:14 · svg:70 · icon:71 · pairIcon:72 · bestIcon:73
 
 ## src/art/monster-dress.js
 
@@ -1028,7 +1033,7 @@ body:10 · grown:15 · rimSprite:19 · drawRim:25
 
 ## src/art/shelf.js
 
-- **Teal, cream and gold only: a big pale page standing in a teal halo. Coins are small gold discs and enemy pages small red squares, so size, shape and colour all differ.** (560–667): pageArt:563 · pagePic:569 · pageOnly:570 · drawTornPage:571 · lostPanel:577 · drawLostFound:590 · drawLostCard:597 · layoutNotice:600 · noticeHits:607 · noticeIcon:608 · drawNoticeIcon:616 · noticeScene:617 · drawNotice:639 · mountHits:653 · warmShelf:666
+- **Teal, cream and gold only: a big pale page standing in a teal halo. Coins are small gold discs and enemy pages small red squares, so size, shape and colour all differ.** (557–664): pageArt:560 · pagePic:566 · pageOnly:567 · drawTornPage:568 · lostPanel:574 · drawLostFound:587 · drawLostCard:594 · layoutNotice:597 · noticeHits:604 · noticeIcon:605 · drawNoticeIcon:613 · noticeScene:614 · drawNotice:636 · mountHits:650 · warmShelf:663
 
 ## src/art/specials-clock.js
 

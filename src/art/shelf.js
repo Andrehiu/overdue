@@ -27,6 +27,7 @@
 import { BOOKS as LIST, isBuilt } from '../books.js';
 import { WINGS } from '../story.js';
 import { TAU, INK, GOLD, light, dark, tEll, tBox, tPoly, toon, fillEll, stroke, eyeWhite } from '../toon.js';
+import { catAsleep } from './cat.js';
 
 export const FONT = 'ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", Nunito, Inter, Arial, system-ui, sans-serif';
 const CREAM = '#f3ead2', PAPER = '#fff4d8', PAPER2 = '#f0dfb6', BROWN = '#2a1a14', SOFT = '#5b4335', TEAL = '#2bb3a3', TEALINK = '#081f1c';
@@ -438,12 +439,8 @@ function shelfScene(g, W, H, L, m) {
   else txt(g, 'Choose a book', Math.max(W / 2, lx + (tall ? 144 : 128) * u), L.titleY, L.titleSize, CREAM, { a: 'center', w: 800, ol: 5 });
   txt(g, 'Tap a book to see its chapters', W / 2, L.tip.y + L.tip.h / 2 + 6, 16 * Math.min(1.35, Math.max(1, u)), CREAM, { a: 'center', w: 700, max: L.tip.w, ol: 4 });
 }
-function sleepingCat(g, x, y, s) {   // the Library Cat, asleep on the end of the shelf
-  g.save(); g.translate(x, y); g.scale(s, s); const c = '#8fa6c0';
-  tEll(g, 0, -15, 29, 16, c, undefined, 0, 4); tEll(g, 16, -5, 18, 5, dark(c, 0.12), undefined, -0.08, 3.6);
-  for (const q of [-1, 1]) tPoly(g, [[-18 + q * 10, -21], [-18 + q * 12, -35], [-18 + q * 2, -27]], c, undefined, 3.6); tEll(g, -18, -17, 14, 12, c, undefined, 0, 4);
-  for (const q of [-1, 1]) { g.strokeStyle = INK; g.lineWidth = 2.4; g.beginPath(); g.arc(-18 + q * 5.5, -18, 3.2, 0.3, Math.PI - 0.3); g.stroke(); } fillEll(g, -18, -12.6, 1.9, 1.4, INK); g.restore();
-}
+/** The Library Cat, asleep on the end of the shelf: stands on y, about 60 wide at s = 1. The title screen uses it too. */
+export function sleepingCat(g, x, y, s) { g.save(); g.translate(x, y); g.scale(s, s); catAsleep(g); g.restore(); }
 function globe(g, x, y, s) {
   g.save(); g.translate(x, y); g.scale(s, s); tBox(g, -14, -7, 28, 7, 3, '#8a5a3a'); stroke(g, [[0, -8], [0, -16]], INK, 7); stroke(g, [[0, -8], [0, -16]], GOLD, 3.4);
   g.strokeStyle = INK; g.lineWidth = 7; g.beginPath(); g.arc(0, -37, 25, -0.9, 2.3); g.stroke(); g.strokeStyle = GOLD; g.lineWidth = 3.4; g.stroke(); tEll(g, 0, -37, 20, 20, '#3f8fc9', undefined, 0, 4);
