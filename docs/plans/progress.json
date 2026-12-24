@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T11:56:01Z",
+ "updated": "2026-12-24T12:05:57Z",
  "headline": "Overdue 2.0 is live. Five helpers are now fixing everything on the 2.0.1 list.",
  "stages": [
   {
@@ -282,7 +282,7 @@
    "id": "r1",
    "order": 20,
    "task": "2.0.1: bigger, rounded words in the rooms",
-   "latest": "Readable words merged; signs and rims next",
+   "latest": "Signs, brighter edges and softer flashes merged; one label left",
    "note": "Running"
   },
   {
@@ -303,28 +303,28 @@
    "id": "r4",
    "order": 23,
    "task": "2.0.1: speed, weak perks, balance",
-   "latest": "Started",
+   "latest": "Speed checked; now the weak perks",
    "note": "Running"
   },
   {
    "id": "r5",
    "order": 24,
    "task": "2.0.1: the grey British Shorthair in every place",
-   "latest": "Drawing the grey British Shorthair, everywhere a cat appears",
+   "latest": "Before and after picture is in our chat",
    "note": "Working"
   },
   {
    "id": "r6",
    "order": 25,
    "task": "2.2: the library you rebuild",
-   "latest": "Rebuilding the library with the new pictures",
+   "latest": "Library tab is in; rebuilding the rooms",
    "note": "Working"
   },
   {
    "id": "r7",
    "order": 26,
    "task": "2.2: outfits and book covers",
-   "latest": "Drawing outfits and book covers for a real room",
+   "latest": "Outfits and covers drawn in real rooms; now the screen",
    "note": "Working"
   }
  ],
@@ -372,6 +372,11 @@
   }
  ],
  "log": [
+  {
+   "id": "l87",
+   "at": "2026-12-24T12:05:57Z",
+   "text": "First pictures: the grey cat, and outfits and covers in real rooms"
+  },
   {
    "id": "l86",
    "at": "2026-12-24T11:56:01Z",
