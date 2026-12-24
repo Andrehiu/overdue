@@ -34,6 +34,7 @@ The launch split is done and merged. Free, keep their machines: menus session_01
 - Boss entrances: 2.1 (default) or 2.0? Endless harder after wave 40: stays as it is (default).
 
 ## Notes
+- **2.0.1 at claude/next-201 = 38b66f6** (24 Dec 20:30 SGT): A and B complete, title C merged (fixes sent to C: fines amount in the caption, wall to the screen edge). Speed old/new, paired: wing 15 -2.2%, wing 20 +2.3%, wing 40 -2.4%, noise about the same size; under 5% can't be settled here. Open: cat (E), title fixes (C), part D, then version, full QA, critic, ship question.
 - **2.0.1 part A items 2-6 merged** (claude/next-201 = 0f91873). Open for A: BANK label (QA noise fails 2). Speed wings 15/20/40 old/new: with B. **2.2:** tabs merged (claude/next-220 = fb1a895, worktree /home/user/ov220); looks aa39eee seen, Comic becomes violet (pink = enemy colour), owner told. **Cat:** before/after picture sent to the owner; glasses gone, waiting for a yes.
 - progress.json session ids: r1-r5 = 2.0.1 parts A-E/F, r6 = library, r7 = looks (w50-w54 were used twice; fixed).
 - **2.2 sessions:** H library session_014kswNmbGL1QMUS1NJHgR9v (Sonnet, claude/library-22); I looks session_014kswNiWpMQnkzN2T6WSQB9 (Opus, claude/looks-22). H pushes the tabs first: merge into claude/next-220, then tell I.
