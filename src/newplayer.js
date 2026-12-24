@@ -61,13 +61,8 @@ export function guidePrompt(beat, { aimOff = false, used = false } = {}) {
 // Flags are plain ids in the tips store's `seen` list (additive, like the unlock flags above): `whatsnew-<release>` once the card was
 // handled, `badge-<perk id>` once that perk's NEW badge was shown. Old saves load unchanged; "Show tips again" resets both.
 
-/** The one-time card for a big release. Add a new entry only for big releases; small ones never show a card. */
-export const WHATS_NEW = {
-  release: '1.32.0',
-  title: 'New in 1.32: noise',
-  lines: ['The library hears you. Kills make noise: louder rooms pay more and wake more. SHHH! banks your bonus.'],
-  button: 'Got it',
-};
+/** The big release a brand-new player is stamped for. What returning players read is the "Overdue 2.0" notice: NOTICE in src/art/shelf.js. */
+export const WHATS_NEW = { release: '2.0.0' };
 export const whatsNewFlag = (card = WHATS_NEW) => `whatsnew-${card.release}`;
 export const badgeFlag = (id) => `badge-${id}`;
 

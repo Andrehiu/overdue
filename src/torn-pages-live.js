@@ -10,6 +10,8 @@ import { drawTornPage, drawLostFound, LOST_S } from './art/shelf.js';
 import { walkGrid } from './nav.js';
 import { addLight } from './effects.js';
 import { Rng, hashString } from './util.js';
+import { clearSpot } from './special-rooms.js';
+import { PAGE } from './specials/place.js';
 
 let hunt = null, spot = null, news = null;
 
@@ -24,7 +26,7 @@ export function pageStep(dt) {
   if (news && (news.t += dt) > LOST_S) news = null;
   if (game.state !== 'playing' && game.state !== 'waveclear') return;
   if (game.state === 'playing' && stepHunt(hunt, dt, { noise: game.noise.n, alive: enemies.length > 0 })) {
-    spot = landingSpot({ walk: walkGrid(), cols: COLS, rows: ROWS, cell: CELL, x: player.x, y: player.y, rng: new Rng(hashString(`page:${game.seed}:${game.wingN}:${game.wave}`)) });
+    spot = landingSpot({ walk: walkGrid(), cols: COLS, rows: ROWS, cell: CELL, x: player.x, y: player.y, rng: new Rng(hashString(`page:${game.seed}:${game.wingN}:${game.wave}`)), clear: (x, y) => clearSpot(x, y, PAGE) });
     sound.play('ready'); addLight(spot.x, spot.y, 120, 0.8, '#9be7dc');
   }
   if (spot && Math.hypot(player.x - spot.x, player.y - spot.y) < player.r + 14) take();

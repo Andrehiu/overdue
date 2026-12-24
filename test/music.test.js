@@ -141,3 +141,14 @@ test('music: SHHH! drops a theme, and a small dip can\'t soften it', () => {
   e.play('spawn'); e.play('shhh'); e.play('spawn');
   assert.deepEqual(dips, [0.45, 1, 0.08, 1]);
 });
+
+test("music: one piece at a time: today's music is shut off while a book's theme plays, long chords and all", () => {
+  const { e, notes } = engine(null, 1), to = [];
+  assert.equal(e.plain.gain.value, 1);
+  e.plain.gain.setTargetAtTime = (v) => to.push(v);
+  e.playStep(0, 0, 0.1);
+  assert.ok(notes.length && notes.every((n) => n.dest === e.plain));
+  e.setTheme('western'); assert.deepEqual(to, [0]);
+  e.setTheme(null); assert.deepEqual(to, [0, 1]);
+  assert.equal(engine('western', 1).e.plain.gain.value, 0, 'sound that starts inside a book');
+});

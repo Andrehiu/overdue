@@ -22,7 +22,8 @@ const out = await page.evaluate(async () => {
   const t0 = performance.now(); while (performance.now() - t0 < 5000) { await new Promise(requestAnimationFrame); frames++; }
   const cost = spent / 5000 * (1000 / 60);
   g.state = 'playing'; o.waveCleared(); const end = s.finishing - s.ctx.currentTime; ok('a cleared room plays the finish', end > 1.9 && end <= 2, true);
-  document.querySelector('[data-act="quit"]').click(); await wait(80); ok('back at the title', id(), 'today'); ok('nothing left waiting', [s.finishing, s.bus], [0, null]);
+  for (let i = 0; i < 2; i++) document.querySelector('[data-act="quit"]').click(); await wait(80);   // Quit asks twice
+  ok('back at the title', id(), 'today'); ok('nothing left waiting', [s.finishing, s.bus], [0, null]);
   go(0, 3); await wait(80); ok('endless', id(), 'today');
   return { rows, cost, frames };
 });

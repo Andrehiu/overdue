@@ -59,6 +59,7 @@ export class SoundEngine {
     this.noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
     const d = this.noiseBuf.getChannelData(0);
     for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    this.plain = ctx.createGain(); this.plain.gain.value = this.theme ? 0 : 1; this.plain.connect(this.music);   // today's music (playStep), silent while a book's theme plays
     this.duck = ctx.createGain(); this.duck.connect(this.music);   // only the themes run through it
     if (this.theme) this.newBus();
   }
@@ -167,7 +168,7 @@ export class SoundEngine {
     const lvl = this.intensity;
     const s = step % 16;
     const chord = PROGRESSION[Math.floor(step / 16)];
-    const m = this.music;
+    const m = this.plain;
     if (s === 0) {
       // Soft pad — always on.
       chord.triad.forEach((iv) => this.tone({ type: 'triangle', f: midiHz(chord.root + 12 + iv), dur: sd * 16, vol: lvl ? 0.04 : 0.07, at, attack: 0.3, dest: m }));
@@ -202,6 +203,7 @@ export class SoundEngine {
     this.theme = th; this.step = 0; this.roomNoise = 0; this.level = levelFor(this.intensity, 0);
     if (!this.ctx) return;
     this.dropBus();
+    this.plain.gain.setTargetAtTime(th ? 0 : 1, this.ctx.currentTime, 0.07);   // a long chord of the title never sounds under a book's first bar
     if (this.finishing) { this.finishing = 0; this.muffle.frequency.cancelScheduledValues(this.ctx.currentTime); }
     if (th) this.newBus();
     this.nextTime = this.ctx.currentTime + 0.1;
