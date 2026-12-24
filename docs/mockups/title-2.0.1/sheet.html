@@ -1,0 +1,20 @@
+<!doctype html>
+<!-- The one picture: title-options.png. Each screen is title.html, live, at 844x390. Render at 1000 px wide, density 2. -->
+<html lang="en"><meta charset="utf-8"><title>Overdue! title screen: A, B or C</title><style>
+*{box-sizing:border-box;margin:0}body{width:1000px;background:#2a1a14;color:#f3ead2;font:600 27px/1.35 ui-rounded,"SF Pro Rounded",Nunito,Inter,Arial,sans-serif;padding:26px 24px 30px}
+h1{font-size:44px;font-weight:900;line-height:1.1;margin-bottom:18px}
+.strip{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.strip>div{position:relative}
+.f{position:relative;overflow:hidden;border-radius:12px;width:var(--w);height:calc(var(--w)*390/844)}iframe{border:0;width:844px;height:390px;transform-origin:0 0;transform:scale(calc(var(--k)))}
+i{font-style:normal;display:inline-grid;place-items:center;width:62px;height:62px;border-radius:14px;border:4px solid #140a08;background:#ffd54a;color:#140a08;font-weight:900;font-size:42px;line-height:1;flex:none}
+section{margin-top:34px;padding-top:26px;border-top:4px solid #a56c43}header{display:flex;gap:18px;align-items:center;margin-bottom:16px}header b{font-size:34px;font-weight:900;line-height:1.15;display:block}
+.pick{display:inline-block;background:#2bb3a3;color:#081f1c;border-radius:99px;padding:1px 18px;font-size:26px;font-weight:800;margin-left:12px;vertical-align:4px}
+.new{display:flex;flex-wrap:wrap;gap:22px;align-items:center;margin-top:14px}.strip i{position:absolute;left:8px;top:8px;width:44px;height:44px;font-size:29px;border-width:3px}
+</style><body><h1>Title screen: A, B or C?</h1><div class="strip" id="s"></div><script>
+const T={a:['Same title, better letters','Same dark room and same places. Only the lettering changes.','Smallest change. Next to the bookshelf it still looks like another game.'],
+b:['The lights stay on','The room you play in, no longer blurred, with your librarian in the lamplight.','Three rows of buttons instead of five, so the room can be seen.'],
+c:['The bookshelf after closing time','One lamp, a sleeping cat, and the books you have opened.','The shelf fills up as you play. A tap on Choose a book just turns the lights up.']};
+const f=(v,p,w)=>`<div class="f" style="--w:${w}px;--k:${w/844}"><iframe src="title.html?v=${v}&p=${p}"></iframe></div>`;
+s.innerHTML=Object.keys(T).map(v=>`<div>${f(v,'old',309)}<i>${v.toUpperCase()}</i></div>`).join('');
+for(const v in T)document.body.insertAdjacentHTML('beforeend',`<section><header><i>${v.toUpperCase()}</i><div><b>${T[v][0]}${v==='c'?'<span class="pick">My pick</span>':''}</b>${T[v][1]}</div></header>${f(v,'old',952)}<div class="new">${f(v,'new',440)}<p style="flex:1"><b style="color:#ffd54a">\u2190 New player</b></p><p style="flex-basis:100%">${T[v][2]}</p></div></section>`);
+document.body.insertAdjacentHTML('beforeend','<section><b style="color:#ffd54a">Why C:</b> it is the same place as the next screen, so the two finally match, and it stays quiet: one lamp, nothing moving. It is a little lighter than today, and the room is gone. To keep the room, take B.</section>');
+</script>

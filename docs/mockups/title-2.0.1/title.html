@@ -1,0 +1,120 @@
+<!doctype html>
+<!-- Overdue! title screen, three quiet options (2.0.1, part E). Pictures only: nothing here is loaded by the game.
+     Serve the repo root (python3 -m http.server) and open docs/mockups/title-2.0.1/title.html?v=a|b|c&p=old|new[&fs=1]
+     It draws with the game's own art modules; room.webp is the title room captured from the game at 844x390. -->
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Overdue! title options</title>
+<style>
+:root{--ink:#140a08;--cream:#f3ead2;--gold:#ffd54a;--round:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",Nunito,Inter,Arial,system-ui,sans-serif;
+  --outline:-1.6px 0 var(--ink),1.6px 0 var(--ink),0 -1.6px var(--ink),0 1.6px var(--ink),-1.1px -1.1px var(--ink),1.1px -1.1px var(--ink),-1.1px 1.1px var(--ink),1.1px 1.1px var(--ink)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:#06040c}
+body{font-family:var(--round);color:var(--cream)}
+#bg,#room{position:absolute;inset:0;width:100%;height:100%}
+#room{background:url(room.webp) center/100% 100%}
+main{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+h1{font-weight:900;line-height:1;white-space:nowrap}
+h1 span{color:#ff6b81}
+.menu{display:grid;gap:6px;width:404px}
+.row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+button{font:800 14.5px/1.15 var(--round);color:var(--cream);min-height:44px;padding:3px 8px;border:0;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;white-space:nowrap}
+button small{font-weight:600;font-size:11px;opacity:.86;margin-top:1px}
+button b{display:flex;align-items:center;gap:6px;font-weight:inherit}
+button svg{width:19px;height:19px}
+.foot{font-size:11px;font-weight:600;color:#b3a58c;text-align:center;line-height:1.35}
+.new .old,.old .new-only{display:none!important}
+body:not(.fs) .fsb{display:none}
+
+/* A: the same title, better letters. Same room, same dark, same places, same see-through buttons. */
+.a #room{filter:blur(2px)}
+.a #room::after{content:"";position:absolute;inset:-9px;background:radial-gradient(ellipse at center,rgba(16,10,30,.62),rgba(5,3,12,.9))}
+.a h1{font-size:50px;letter-spacing:.045em;color:var(--gold);text-shadow:.055em .06em 0 #6c3cff,0 0 20px rgba(255,213,74,.38)}
+.a .tag{color:#c3a4ff;font-weight:700;font-size:15.5px;margin:4px 0 9px;letter-spacing:.01em}
+.a button{background:rgba(24,17,32,.72);border:2px solid rgba(243,234,210,.28);min-height:41px}
+.a .go{background:var(--gold);border-color:var(--gold);color:#2a1a14}
+.a .shop{border-color:rgba(255,213,74,.62)} .a .shop i{color:var(--gold);font-style:normal}
+.a .foot{margin-top:7px}
+.a.new h1{font-size:62px} .a.new .tag{font-size:18px;margin-bottom:18px}
+
+/* B and C share the menus' own buttons */
+.b button,.c button{--b:#6b4636;--hi:#80543f;--lo:#432a20;border:2.6px solid var(--ink);background:linear-gradient(var(--hi) 0 3px,var(--b) 3px calc(100% - 5px),var(--lo) calc(100% - 5px));text-shadow:0 1px 0 rgba(20,10,8,.75);padding-bottom:6px}
+.b .go,.c .go{--b:#2bb3a3;--hi:#8fe0d5;--lo:#1a776c;color:#081f1c;text-shadow:none;min-height:52px;font-size:17px}
+.b .big,.c .big{min-height:52px;font-size:16px}
+.b .shop i,.c .shop i{color:var(--gold);font-style:normal}
+.b .go small,.c .go small{opacity:1;font-weight:700}
+.b h1,.c h1{color:var(--gold);letter-spacing:.02em;-webkit-text-stroke:9px var(--ink);paint-order:stroke fill;filter:drop-shadow(0 4px 0 #140a08)}
+.b .tag,.c .tag{color:var(--cream);font-weight:800;font-size:15.5px;text-shadow:var(--outline)}
+.b .foot,.c .foot{color:#c9b795;text-shadow:0 1px 2px #000,0 0 5px #000}
+.b .menu,.c .menu{width:452px;gap:7px} .b .row,.c .row{gap:7px}
+.b .small button,.c .small button{font-size:13px;padding-left:3px;padding-right:3px}
+
+/* B: the lights stay on in the room. No blur; the room you play in, at night, with the librarian in the lamplight. */
+.b #room::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 58% 74% at 50% 50%,rgba(8,5,16,.66) 45%,rgba(8,5,16,.3) 78%,rgba(8,5,16,.42))}
+.b h1{font-size:60px} .b .tag{margin:9px 0 15px} .b .foot{margin-top:12px}
+.b.new h1{font-size:72px} .b.new .tag{font-size:18px;margin:12px 0 22px}
+.new .menu{width:320px!important}
+.new .go{min-height:58px!important;font-size:20px!important}
+
+/* C: the bookshelf after closing time. */
+.c main{justify-content:flex-start;padding-top:41px}
+.c h1{font-size:62px} .c .tag{margin:8px 0 13px}
+.c .foot{position:absolute;bottom:9px;left:0;right:0}
+.c.new main{padding-top:52px} .c.new h1{font-size:72px} .c.new .tag{font-size:18px;margin:11px 0 20px}
+</style>
+<body><div id="room"></div><canvas id="bg"></canvas>
+<main><h1>OVERDUE<span>!</span></h1><p class="tag">Night Shift at the Meme Library</p>
+<div class="menu"></div><p class="foot"></p></main>
+<script type="module">
+import { icon } from '/src/art/menu-icons.js';
+import { drawSpine } from '/src/art/shelf.js';
+import { drawCourier } from '/src/courier-art.js';
+import { makeCourier, poseOf } from '/src/courier-motion.js';
+import { TAU, INK, GOLD, dark, tEll, tBox, tPoly, toon, fillEll, stroke } from '/src/toon.js';
+const q = new URLSearchParams(location.search), v = q.get('v') || 'b', who = q.get('p') || 'old', isNew = who === 'new';
+document.body.className = `${v} ${who}${q.has('fs') ? ' fs' : ''}`;
+const btn = (label, cap = '', cls = '', ic = '') => `<button class="${cls}"><b>${ic && icon(ic)}<span>${label}</span></b>${cap && `<small>${cap}</small>`}</button>`;
+const story = isNew ? btn('▶ Story', 'choose a book', 'go') : `<div class="row">${btn('▶ Continue', 'The Sunken Stacks · chapter 3', 'go')}${btn('Choose a book', '7 books · 2 open', 'big')}</div>`;
+const endless = btn('∞ Endless shift', 'survive as long as you can'), shop = btn('Renovations · <i>1,234 fines</i>', 'permanent upgrades', 'shop', 'coin');
+const how = btn('How to play'), hall = btn('Hall of Fame', 'high scores'), codex = btn('Library Codex', 'your collection'), set = btn('Settings');
+const fs = btn('Fullscreen', '', 'fsb');
+document.querySelector('.menu').innerHTML = story + (isNew ? `<div class="row">${how}${set}</div>`
+  : v === 'a' ? `${endless}${shop}<div class="row">${how}${hall}</div><div class="row">${codex}${set}</div>`
+  : `<div class="row">${endless}${shop}</div><div class="row small">${how}${hall}${codex}${set}</div>`) + fs;
+document.querySelector('.foot').innerHTML = (isNew ? 'Drag to move · books throw themselves<br>' : v === 'a' ? '25 titles on the shelves · 37 bosses at large<br>' : '25 titles on the shelves · 37 bosses at large · ') + 'v2.0.1';
+
+const W = innerWidth, H = innerHeight, c = document.querySelector('#bg'), d = devicePixelRatio; c.width = W * d; c.height = H * d;
+const k = Math.min(1, W / 844); document.querySelector('main').style.zoom = k;   // small phones: everything a size smaller, so nothing overlaps
+const g = c.getContext('2d'); g.scale(d, d); g.lineJoin = g.lineCap = 'round';
+const glow = (x, y, r, stops) => { const s = g.createRadialGradient(x, y, 2, x, y, r); stops.forEach(([k, col]) => s.addColorStop(k, col)); g.fillStyle = s; g.fillRect(0, 0, W, H); };
+if (v === 'b') {   // the librarian and the lantern, standing where the game starts, left of the menu
+  const x = W * 0.125, y = H * 0.72;
+  g.globalCompositeOperation = 'lighter'; glow(x, y, 150, [[0, 'rgba(255,190,100,.34)'], [0.45, 'rgba(255,170,80,.13)'], [1, 'rgba(255,170,80,0)']]); g.globalCompositeOperation = 'source-over';
+  fillEll(g, x, y + 16, 34, 12, 'rgba(0,0,0,.4)');
+  drawCourier(g, { x, y }, poseOf(makeCourier(), 0, false), 0, false, 1.55 * k);
+}
+if (v === 'c') {
+  const u = Math.min(H / 390, k), py = H * 0.79, lx = W / 2;
+  for (let i = 0, w = 96 * u; i * w < W; i++) { g.fillStyle = i % 2 ? '#3e281f' : '#38231b'; g.fillRect(i * w, 0, w, H); g.fillStyle = 'rgba(255,220,170,.05)'; g.fillRect(i * w, 0, 3, H); g.fillStyle = '#2f1d16'; g.fillRect(i * w - 2, 0, 2, H); }
+  // the books: the ones you have opened stand in the light, the rest are shapes in the dark. It fills up as you play.
+  const w = 38 * u, put = (id, x, h, state, read) => { g.save(); g.translate(x, py - h); g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.roundRect(5, 5, w, h - 4, 5); g.fill(); drawSpine(g, id, w, h, state, read, 5); g.restore(); };
+  const hs = isNew ? [136, 118, 132, 137, 124, 128] : [118, 132, 137, 124, 128], x0 = W * (isNew ? .15 : .118), bw = 25 * u;
+  put('nightshift', x0, 126 * u, isNew ? 'open' : 'done', isNew ? 0 : 5); if (!isNew) put('sunken', x0 + w + 3, 136 * u, 'open', 2);
+  // plank
+  g.fillStyle = INK; g.fillRect(0, py - 2, W, 22); g.fillStyle = '#a56c43'; g.fillRect(0, py + 1, W, 10); g.fillStyle = '#6d4329'; g.fillRect(0, py + 11, W, 6); g.fillStyle = '#d39a68'; g.fillRect(0, py + 1, W, 2.4);
+  cat(x0 - 36 * u, py, .82 * u);
+  // night: everything darkens away from the lamp
+  glow(lx, H * .2, W * .56, [[0, 'rgba(255,190,100,.34)'], [0.42, 'rgba(120,70,40,.08)'], [0.74, 'rgba(12,6,10,.42)'], [1, 'rgba(8,4,8,.74)']]);
+  g.fillStyle = 'rgba(12,6,6,.5)'; g.fillRect(0, py + 20, W, H);
+  // lamp, over the name
+  const by = 27 * u; stroke(g, [[lx, -4], [lx, by - 14 * u]], INK, 6 * u); stroke(g, [[lx, -4], [lx, by - 14 * u]], '#b98a16', 2.6 * u);
+  fillEll(g, lx, by + 1, 9 * u, 6 * u, '#fff4d8'); toon(g, (p) => { p.moveTo(lx - 27 * u, by); p.quadraticCurveTo(lx - 20 * u, by - 20 * u, lx, by - 20 * u); p.quadraticCurveTo(lx + 20 * u, by - 20 * u, lx + 27 * u, by); p.closePath(); }, '#3fae7a', { cx: lx, cy: by - 9 * u, rx: 27 * u, ry: 11 * u }, undefined, 4 * u);
+  hs.forEach((h, i) => dim(W * (isNew ? .765 : .795) + i * (bw + 2.5), h * u));
+  function dim(x, h) { g.fillStyle = INK; g.beginPath(); g.roundRect(x - 2, py - h - 2, bw + 4, h + 2, 6); g.fill(); g.fillStyle = '#21140f'; g.beginPath(); g.roundRect(x, py - h, bw, h - 2, 5); g.fill(); g.fillStyle = '#2d1c15'; g.fillRect(x + 5, py - h + 5, 3, h - 12); g.fillStyle = '#3a2a16'; for (const k of [.12, .34, .86]) g.fillRect(x, py - h + h * k, bw, 2.5); }
+}
+function cat(x, y, s) {   // sleepingCat() from src/art/shelf.js
+  g.save(); g.translate(x, y); g.scale(s, s); const k = '#8fa6c0';
+  tEll(g, 0, -15, 29, 16, k, undefined, 0, 4); tEll(g, 16, -5, 18, 5, dark(k, 0.12), undefined, -0.08, 3.6);
+  for (const e of [-1, 1]) tPoly(g, [[-18 + e * 10, -21], [-18 + e * 12, -35], [-18 + e * 2, -27]], k, undefined, 3.6); tEll(g, -18, -17, 14, 12, k, undefined, 0, 4);
+  for (const e of [-1, 1]) { g.strokeStyle = INK; g.lineWidth = 2.4; g.beginPath(); g.arc(-18 + e * 5.5, -18, 3.2, 0.3, Math.PI - 0.3); g.stroke(); } fillEll(g, -18, -12.6, 1.9, 1.4, INK); g.restore();
+}
+document.body.dataset.ready = 1;
+</script>
