@@ -323,7 +323,7 @@ body.touch .touch-hint { display: block; }
 .shelf-screen > canvas, .notice2 > canvas { position: absolute; inset: 0; margin: 0; } .shelf-screen > .art-hits { margin: 0; }
 .shelf-screen .art-hit { min-height: 0; }
 .shelf-extra { position: absolute; z-index: 2; display: flex; gap: 6px; margin: 0 !important; } .shelf-extra button { min-width: 44px; min-height: 0; padding: 0 .7em; }
-.shelf-tester { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); font-size: var(--t3); font-weight: 700; color: var(--gold); white-space: nowrap; pointer-events: none; }
+.shelf-tester { position: absolute; z-index: 1; margin: 0; display: flex; align-items: center; justify-content: center; text-align: center; font-size: max(11px, calc(var(--t3) * .9)); font-weight: 700; line-height: 1.1; color: var(--gold); pointer-events: none; } .shelf-tester[hidden] { display: none; }
 .notice2 { position: absolute; inset: 0; z-index: 30; }
 
 /* =============================================================== over everything: dialogs, toasts, a free perk, the update bar */

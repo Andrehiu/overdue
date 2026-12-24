@@ -42,24 +42,30 @@ function surface(host) {
 }
 
 // ---- the shelf and the open book (screen #story) ----
-const shelfNow = () => { const m = shelfModel(progress, { tester: tester.on, msg: view.msg, sel: view.press }); return view.played ? m : { ...m, cont: null }; };
-const bookNow = () => ({ ...bookModel(progress, view.book, view.sel, { tester: tester.on }), toTitle: !view.played });   // the back button says where it goes
+const shelfNow = () => shelfModel(progress, { tester: tester.on, played: view.played, msg: view.msg, sel: view.press });
+const bookNow = () => bookModel(progress, view.book, view.sel, { tester: tester.on });
+
+/** The TESTER line, where nothing else is: left of the shelf's button, or in the book's header between Back and Renovations. */
+function placeTester(L, safe) {
+  const el = $('#shelfTester'), r = view.name === 'shelf' ? { ...L.go, x: safe.l + 8, w: L.go.x - safe.l - 20 } : { ...L.back, x: L.back.x + L.back.w + 12, w: $('#shelfExtra').offsetLeft - L.back.x - L.back.w - 24 };
+  Object.assign(el.style, { left: `${r.x}px`, top: `${r.y}px`, width: `${r.w}px`, height: `${r.h}px` });
+}
 
 function draw() {
   const host = $('#story'), s = surface(host);
   if (!s) return;
   const { ctx, W, H, env } = s;
-  let hits, model;
+  let hits, model, L;
   if (view.name === 'shelf') {
     model = shelfNow();
     drawShelf(ctx, W, H, model, env);
-    hits = shelfHits(layoutShelf(W, H, env.safe), model);
+    L = layoutShelf(W, H, env.safe); hits = shelfHits(L, model);
   } else {
     model = bookNow();
     const open = view.openAt && env.motion ? Math.min(1, (performance.now() - view.openAt) / 1000 / OPEN_S) : 1;
     if (open < 1) drawShelf(ctx, W, H, shelfNow(), env); else view.openAt = 0;
     drawOpenBook(ctx, W, H, model, { ...env, open });
-    const L = layoutBook(W, H, env.safe, model.lost.length);
+    L = layoutBook(W, H, env.safe, model.lost.length);
     hits = bookHits(L, model);
     // Renovations and the Book Bag sit in the book's header row, left of the fines.
     const extra = $('#shelfExtra');
@@ -70,7 +76,8 @@ function draw() {
   const key = `${view.name}|${W}|${H}|${JSON.stringify(model)}`;
   if (key !== shown) { shown = key; mountHits(host, hits, tap); }
   $('#shelfExtra').hidden = view.name !== 'book' || !!view.openAt;
-  $('#shelfTester').hidden = !tester.on;
+  $('#shelfTester').hidden = !tester.on || !!view.openAt;
+  if (!$('#shelfTester').hidden) placeTester(L, env.safe);
 }
 function loop() { raf = 0; if ($('#story').hidden) return; draw(); raf = requestAnimationFrame(loop); }
 const focusMain = () => { if (!touch.enabled) $(`#story .art-hit[data-id="${view.name === 'shelf' ? 'go' : 'start'}"]`)?.focus(); };
@@ -84,24 +91,23 @@ function tap(id) {
   if (view.name === 'shelf') {
     if (id === 'back') return act.leave();
     const again = id === 'go' && shelfModel(progress).cont.again;
-    if (id === 'go' && !again) return act.start(view.played ? contInfo(progress).wing : 1);
+    if (id === 'go' && !again) return act.start(contInfo(progress).wing);
     const i = again ? 0 : +id.slice(1), book = BOOKS[i], state = spineState(progress, book, tester.on);
     if (state === 'soon' || state === 'locked') Object.assign(view, { msg: lockedWhy(progress, book.id), press: i });
     else openBook(book.id);
   } else {
-    if (id === 'back') { if (!view.played) return act.leave(); Object.assign(view, { name: 'shelf', openAt: 0 }); }
+    if (id === 'back') Object.assign(view, { name: 'shelf', openAt: 0 });
     else if (id === 'start') { const w = wingOfSel(view.book, view.sel); if (playable(progress, w, tester.on)) return act.start(w); }
     else view.sel = id;
   }
   redraw();
 }
 
-/** Before showing #story: `book` opens that book (with the opening if `animate`); otherwise the shelf, and for a player who has
- *  never finished a run (`played` false) the first book, straight away. */
+/** Before showing #story: `book` opens that book (with the opening if `animate`); otherwise the shelf, for everybody.
+ *  `played` false (no finished run yet): its button says Start instead of Continue. */
 export function prepareStory({ played = true, book = null, wing = null, animate = false } = {}) {
   view.played = played; view.msg = ''; view.press = null; shown = '';
   if (book) openBook(book, { wing, animate });
-  else if (!played) openBook('nightshift', { animate: false });
   else Object.assign(view, { name: 'shelf', openAt: 0 });
 }
 /** Call after every screen change. */

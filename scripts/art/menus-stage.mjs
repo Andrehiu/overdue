@@ -6,7 +6,7 @@ import { extname, join, resolve } from 'node:path';
 
 export const ROOT = resolve(new URL('../..', import.meta.url).pathname);
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
-export const SIZES = { big: [844, 390], small: [667, 331], mid: [750, 342], ipad: [1180, 820], turned: [390, 844] };   // turned = an iPhone held upright: the page turns itself
+export const SIZES = { big: [844, 390], small: [667, 331], mid: [750, 342], ipad: [1180, 820], turned: [390, 844], max: [932, 430], bar: [844, 340] };   // turned = an iPhone held upright: the page turns itself
 /** Every menu, by the state it is shown in. */
 export const SCREENS = ['cleared', 'book', 'over', 'over14', 'endless', 'endless14', 'perks', 'perkslong', 'perks4', 'perks5', 'perks14', 'cursed', 'combo', 'heal', 'offer', 'doors', 'pause', 'pause14', 'settings', 'backup', 'shop', 'bag', 'codex', 'howto', 'fame', 'title', 'titlenew', 'shelf', 'openbook', 'nudge', 'bagcard', 'toast', 'chip'];
 

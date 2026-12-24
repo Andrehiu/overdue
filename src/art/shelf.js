@@ -85,9 +85,14 @@ const easeOut = (k) => 1 - (1 - k) ** 3;
 const rrect = (g, x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
 const circ = (g, x, y, r, c) => fillEll(g, x, y, r, r, c);
 /** Text that always fits: shrinks to `max` px wide. a: 'left' | 'center' | 'right'; ol = ink outline width. Returns the size used. */
+/** The size at which `width(size)` fits `max`. Measured again after each step: the iPhone's rounded font gets relatively wider as it gets smaller, so one cut in proportion is too little. */
+export function fitSize(width, size, max) {
+  for (let i = 0; i < 8; i++) { const m = width(size); if (m <= max) break; size *= Math.min(0.995, max / m); }
+  return size;
+}
 function txt(g, s, x, y, size, col, { a = 'left', w = 700, max = 0, ol = 0 } = {}) {
   g.font = `${w} ${size}px ${FONT}`;
-  if (max) { const m = g.measureText(s).width; if (m > max) { size *= max / m; g.font = `${w} ${size}px ${FONT}`; } }
+  if (max) size = fitSize((q) => { g.font = `${w} ${q}px ${FONT}`; return g.measureText(s).width; }, size, max);
   g.textAlign = a; g.textBaseline = 'alphabetic';
   if (ol) { g.strokeStyle = INK; g.lineWidth = ol; g.lineJoin = 'round'; g.strokeText(s, x, y); }
   g.fillStyle = col; g.fillText(s, x, y);
@@ -393,7 +398,7 @@ export function shelfHits(L, model) {
   const say = { done: 'finished', open: 'open', locked: 'locked', soon: 'coming later' };
   return [{ id: 'back', label: 'Title', ...L.back }, ...model.books.map((b, i) => ({ id: `b${i}`, label: `${b.state === 'soon' ? 'A later book' : bookOf(b.id).name}, ${say[b.state]}${b.state === 'open' ? `, ${b.done} of ${b.total} chapters` : ''}`, ...L.spines[i] })), { id: 'go', label: contLabel(model.cont), ...L.go }];
 }
-const contLabel = (c) => (c?.again ? `Play again: ${c.again}` : c ? `Continue: ${c.chapter ? `chapter ${c.chapter}, ` : ''}${c.name}` : 'Start a new shift');
+const contLabel = (c) => (c.again ? `Play again: ${c.again}` : `${c.start ? 'Start' : 'Continue'}: ${c.chapter ? `chapter ${c.chapter}, ` : ''}${c.name}`);
 const drawHeader = (g, L, back, fines) => {
   button(g, L.back, back, '#6b4636', CREAM, 17);
   txt(g, String(fines ?? 0), L.fines.x, L.fines.y + 7, 20, GOLD, { a: 'right', w: 800, ol: 4 });
@@ -475,7 +480,7 @@ const selOf = (book) => { const i = +String(book.sel || 'c0').slice(1); return S
 const startLabel = (book) => { const c = selOf(book) || book.chapters[0]; return c.state === 'locked' ? (String(book.sel)[0] === 'l' ? 'Not found yet' : locksWhy(book)) : `Start: ${c.name}`; };
 export function bookHits(L, book) {
   const say = { cleared: 'cleared', new: 'new', locked: 'locked' };
-  return [{ id: 'back', label: book.toTitle ? 'Title' : 'Shelf', ...L.back }, ...book.lost.map((l, i) => ({ id: `l${i}`, label: l.found ? `Lost chapter ${l.name}, found` : 'A lost chapter, not found yet', ...L.lost[i] })),
+  return [{ id: 'back', label: 'Shelf', ...L.back }, ...book.lost.map((l, i) => ({ id: `l${i}`, label: l.found ? `Lost chapter ${l.name}, found` : 'A lost chapter, not found yet', ...L.lost[i] })),
     { id: 'start', label: startLabel(book), ...L.start }, ...book.chapters.map((c, i) => ({ id: `c${i}`, label: `Chapter ${i + 1}, ${c.name}, ${say[c.state]}`, x: L.rows[i].x, y: L.rows[i].y - L.gap / 2, w: L.rows[i].w, h: L.rows[i].h + L.gap }))];
 }
 function spread(g, L, color) {   // cover board, page edges, two curved pages
@@ -496,8 +501,16 @@ export function chapterRow(g, r, i, c, on, color) {
   slab(g, x, y, w, h, 10, base, on ? 3.6 : 2); if (!on) { rrect(g, x, y, w, h, 10); g.strokeStyle = lock ? '#a08a68' : '#7a6040'; g.lineWidth = 2; g.stroke(); }
   framed(g, c.id, x + 5, y + 3.4, tw, th, 7, 2.2);
   if (lock) { g.save(); rrect(g, x + 5, y + 3.4, tw, th, 7); g.clip(); g.fillStyle = 'rgba(58,40,33,0.72)'; g.fillRect(x, y, tw + 10, h); g.restore(); padlock(g, x + 5 + tw / 2, y + h / 2 - th * 0.06, th * 0.62); }
-  const tag = (c.state === 'cleared' ? 40 : c.state === 'new' ? (c.best ? 74 : 58) : 68) * z, tx = x + tw + 15;
-  txt(g, `${i + 1}. ${c.name}`, tx, y + h / 2 + fs * 0.34, fs, on && !pale ? '#fff' : lock ? '#6f5a3e' : BROWN, { w: 800, max: x + w - tag - tx - 4, ol: on && !pale ? 3.6 : 0 });
+  // the tag's left edge, from its own measured width: the name ends 8 px before it
+  const say = c.state === 'locked' ? 'Locked' : c.state === 'new' ? c.best : '', tx = x + tw + 15;
+  g.font = `800 ${14 * z}px ${FONT}`; const tagX = x + w - (say ? 11 + g.measureText(say).width : (c.state === 'cleared' ? 34 : 55.2) * z);
+  const name = `${i + 1}. ${c.name}`, room = tagX - 8 - tx, fit = (s, q) => fitSize((v) => { g.font = `800 ${v}px ${FONT}`; return g.measureText(s).width; }, q, room);
+  let lines = [name], size = fit(name, fs);
+  if (size < 13.5) for (const m of name.matchAll(/ /g)) {   // too small on one line: two lines, broken where the type stays biggest ("5." keeps its word)
+    const two = [name.slice(0, m.index), name.slice(m.index + 1)], q = Math.min(...two.map((s) => fit(s, Math.min(fs, h * 0.36))));
+    if (two[0].length > 2 && q > size) { lines = two; size = q; }
+  }
+  lines.forEach((s, k) => txt(g, s, tx, y + h / 2 + size * (0.34 + (k - (lines.length - 1) / 2) * 1.04), size, on && !pale ? '#fff' : lock ? '#6f5a3e' : BROWN, { w: 800, ol: on && !pale ? 3.6 : 0 }));
   if (c.state === 'cleared') tick(g, x + w - 20 * z, y + h / 2 - 1, 11 * z);
   else if (c.state === 'new' && c.best) txt(g, c.best, x + w - 10, y + h / 2 + 5, 14 * z, on && !pale ? '#fff' : BROWN, { a: 'right', w: 800, ol: on && !pale ? 3 : 0 });
   else if (c.state === 'new') { slab(g, x + w - 54 * z, y + h / 2 - 13 * z, 46 * z, 24 * z, 8, GOLD, 2.4); txt(g, 'New', x + w - 31 * z, y + h / 2 + 4 * z, 14.5 * z, INK, { a: 'center', w: 800 }); }
@@ -520,7 +533,7 @@ function bookScene(g, W, H, L, m) {
   }
   const off = c.state === 'locked'; button(g, L.start, startLabel(m), off ? '#b9a684' : TEAL, off ? '#4a3a2a' : TEALINK, 18 * Math.min(1.25, Math.max(0.92, u)));
   m.chapters.forEach((ch, i) => chapterRow(g, L.rows[i], i, ch, m.sel === `c${i}`, b.color));
-  drawHeader(g, L, m.toTitle ? 'Title' : 'Shelf', m.fines);
+  drawHeader(g, L, 'Shelf', m.fines);
 }
 const glow2 = (g, x, y, r) => { const q = g.createRadialGradient(x, y, 10, x, y, r); q.addColorStop(0, 'rgba(255,197,107,0.45)'); q.addColorStop(1, 'rgba(255,197,107,0)'); g.fillStyle = q; g.fillRect(0, 0, 9999, 9999); };
 export function drawOpenBook(ctx, W, H, book, env = {}) {
