@@ -9,7 +9,7 @@ export const UNLOCK_FLAG = { endless: 'unlock-endless', shop: 'unlock-shop', cod
 /** The four menus that start hidden: the title button's data-act, the toast text when it appears. */
 export const MENUS = [
   { id: 'endless', act: 'play', label: 'Endless', line: 'survive as long as you can' },
-  { id: 'shop', act: 'shop', label: 'Renovations', line: 'permanent upgrades' },
+  { id: 'shop', act: 'shop', label: 'Renovations', line: 'upgrades, library, looks' },
   { id: 'codex', act: 'codex', label: 'Library Codex', line: 'your collection' },
   { id: 'leaderboard', act: 'leaderboard', label: 'Hall of Fame', line: 'high scores' },
 ];

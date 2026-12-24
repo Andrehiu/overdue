@@ -25,7 +25,7 @@ function patches(s, b) {
 const tangled = (s, x, y) => s.buds.some((b) => patches(s, b).some((p) => Math.hypot(p.x - x, p.y - y) < PATCH));
 
 export default {
-  id: 'heart', book: 'conservatory', title: 'Prune the heart', line: 'Cut the three buds. Vines slow you down.', won: 'PRUNED!',
+  id: 'heart', book: 'conservatory', title: 'Prune the heart', line: 'Cut the three buds. Vines slow you down.', rule: 'Cut the buds', won: 'PRUNED!',
   create(rng, f, tier = 1) {
     const root = { x: f.W / 2, y: f.H * 0.42 }, buds = [];
     // Far left high, far right low, then back left low: the walk crosses the root's vines.

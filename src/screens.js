@@ -31,6 +31,8 @@ import { isOpen } from './book-progress.js';
 import { pauseClue } from './torn-pages.js';
 import { BACKUP_KEYS, encodeBackup, decodeBackup, describeBackup } from './backup.js';
 import { buttonSpots } from './render.js';
+import { onShopTab, showShopTab } from './shop-tabs.js';
+import { renderWardrobe } from './wardrobe-screen.js';
 
 const SCREENS = ['title', 'howto', 'settings', 'leaderboard', 'upgrade', 'doors', 'pause', 'gameover', 'codex', 'story', 'shop', 'bag', 'backup'];
 let settingsReturn = 'title', shopReturn = 'title', currentScreen = 'title';
@@ -209,6 +211,7 @@ function renderShop() {
     li.append(ic, body, b);
     list.appendChild(li);
   }
+  showShopTab();
 }
 
 // ---- Book Bag (v1.18.0): buy kits and straps, and pack them (screen #bag, row #bagRow) ----
@@ -393,6 +396,7 @@ export function bossLine(name, words, card = null) {
   if (!tip.hidden && tip.classList.contains('strip')) { heldTip = lastTip; tip.hidden = true; }
   el.hidden = false; el.style.maxWidth = ''; el.style.left = '50%'; lineT = LINE_SECS;
   const c = $('#game'), z = c.offsetHeight / H, py = c.offsetTop + player.y * z, px = player.x * z + c.offsetLeft, h = $('#stage').offsetHeight;
+  el.children[0].style.display = ''; if (card && h - up - el.offsetHeight < c.offsetTop + (card.y + card.h) * z) el.children[0].style.display = 'none';   // two lines of words: his name is on the card right above
   const wide = $('#stage').offsetWidth, tall = el.offsetHeight; let mid = wide / 2, w = el.offsetWidth;
   if (Math.abs(px - mid) < w / 2 + 30 && py + 30 > h - up - tall) {   // above the player, or beside them where his name card lies there
     const over = h - py + 44, foot = card ? c.offsetTop + (card.y + card.h) * z : 0;
@@ -607,6 +611,8 @@ export function initScreens() {
     box.checked = !!settings[box.dataset.k];
     box.addEventListener('change', () => setSetting(box.dataset.k, box.checked));
   });
+  onShopTab('looks', (panel) => renderWardrobe(panel, renderFineBadges));
+  for (const tab of document.querySelectorAll('#shop [data-shoptab]')) tab.addEventListener('click', () => { sound.init(); sound.play('click'); showShopTab(tab.dataset.shoptab); });
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-act]');
     if (!b) return;
@@ -622,7 +628,7 @@ export function initScreens() {
       if (opensNextBook(nextWing)) { game.state = 'title'; hooks.clearWorld(); setPlayer(makePlayer()); openStory({ book: bookOf(nextWing).id, wing: nextWing, animate: true }); }
       else hooks.startRun('story', nextWing, { picked: true });
     }
-    else if (act === 'shop') { shopReturn = currentScreen || 'title'; renderShop(); showScreen('shop'); }
+    else if (act === 'shop') { shopReturn = currentScreen || 'title'; showShopTab('upgrades'); renderShop(); showScreen('shop'); }
     else if (act === 'bag') { bagReturn = currentScreen === 'story' ? 'story' : 'shop'; renderBag(); showScreen('bag'); }
     else if (act === 'bagback') { if (bagReturn === 'shop') renderShop(); showScreen(bagReturn); }
     else if (act === 'shopback') showScreen(shopReturn);

@@ -40,7 +40,7 @@ test('unlock announcements fire once per menu: flagged ids are not reported agai
   assert.deepEqual(newUnlocks(u, []), ['endless', 'shop']);
   assert.deepEqual(newUnlocks(u, [UNLOCK_FLAG.endless]), ['shop']);
   assert.deepEqual(newUnlocks(u, [UNLOCK_FLAG.endless, UNLOCK_FLAG.shop]), []);
-  assert.equal(unlockToast('shop'), '🔓 Renovations unlocked: permanent upgrades');
+  assert.equal(unlockToast('shop'), '🔓 Renovations unlocked: upgrades, library, looks');
 });
 
 test('flags live in the tips store: existing tip saves stay valid and the store keeps its shape', async () => {

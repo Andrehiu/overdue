@@ -20,7 +20,7 @@ const OUT = {
   gardener: { jacket: '#5f9a4b', hat: '#e3cb8b', brim: '#4d7a3a' },
   professor: { jacket: '#7c5bb0', hat: '#3c3357', brim: '#2b2440' },
 };
-const COV = { plain: '#3f7fd6', comic: '#e06aa8', homework: '#58a86a', news: '#cfd2d6', atlas: '#c99a5b', starry: '#3a3f86' };
+const COV = { plain: '#3f7fd6', comic: '#a56be3', homework: '#58a86a', news: '#cfd2d6', atlas: '#c99a5b', starry: '#3a3f86' };
 export const OUTFIT_COLORS = OUT, COVER_COLORS = COV;
 
 export const outfitKey = (id = worn.outfit) => (id === 'courier' ? '' : `|o:${id}`);
@@ -79,8 +79,8 @@ export function drawHat(g, L, id = worn.outfit, small = false) {
 const DECO = {
   plain(g) { rect(g, -15, -5, 25, 3.5, '#d4a72c'); },
   comic(g) {
-    g.fillStyle = '#ffffff'; g.beginPath(); for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, r = i % 2 ? 5.5 : 10; g.lineTo(-3 + Math.cos(a) * r, -3 + Math.sin(a) * r); } g.closePath(); g.fill();
-    g.fillStyle = '#7c3f9a'; g.beginPath(); g.moveTo(-5, -9); g.lineTo(-1, -9); g.lineTo(-2.1, -1); g.lineTo(-3.9, -1); g.fill(); fillEll(g, -3, 1.6, 1.5, 1.5, '#7c3f9a');
+    g.fillStyle = '#ffe45c'; g.beginPath(); for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, r = i % 2 ? 5.5 : 10; g.lineTo(-3 + Math.cos(a) * r, -3 + Math.sin(a) * r); } g.closePath(); g.fill();
+    g.fillStyle = '#4a2380'; g.beginPath(); g.moveTo(-5, -9); g.lineTo(-1, -9); g.lineTo(-2.1, -1); g.lineTo(-3.9, -1); g.fill(); fillEll(g, -3, 1.6, 1.5, 1.5, '#4a2380');
   },
   homework(g) { for (let y = -15; y < 18; y += 6) fillEll(g, -12, y, 2, 2, INK); rect(g, -6, -12, 13, 8, PAGE); stroke(g, [[-4, -8], [5, -8]], SOFT, 1.4); },
   news(g) { rect(g, -11, -15, 18, 5, '#2e3138'); for (let y = -6; y < 16; y += 4) stroke(g, [[-10, y], [6, y]], '#6d727b', 1.4); rect(g, -3, -6, 9, 9, '#8a909a'); },
@@ -98,7 +98,7 @@ export function drawTome(g, id = worn.cover, L) { tBox(g, -15, -20, 30, 40, 4, C
 export function drawTomeAt(g, x, y, w, L, id = worn.cover) { g.save(); g.translate(x, y); g.scale(w / 30, w / 30); drawTome(g, id, L); g.restore(); }
 
 /** In flight a book is some 9 px long on a phone, so each cover keeps one bold mark. The pale edge says "yours" for every cover, as the plain book's pages do. */
-const FLY = {   // the comic's burst is yellow here: enemy pages are red with a white middle
+const FLY = {
   comic(g) { g.fillStyle = '#ffe45c'; g.beginPath(); for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6, r = i % 2 ? 2 : 4; g.lineTo(1 + Math.cos(a) * r * 1.15, Math.sin(a) * r); } g.closePath(); g.fill(); },
   homework(g) { rect(g, 0, -2.4, 4.4, 4.8, PAGE); for (const y of [-3.2, 0, 3.2]) fillEll(g, -4.8, y, 0.9, 0.9, INK); },
   news(g) { rect(g, -5.4, -3.8, 2.6, 7.6, '#2e3138'); for (const x of [-0.8, 1.8, 4.4]) rect(g, x, -3.4, 1.1, 6.8, '#6d727b'); },

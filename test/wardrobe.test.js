@@ -5,6 +5,7 @@ import { stubCanvas } from './art-stub.mjs';
 import { OUTFITS, COVERS, buyItem, canBuyItem, itemsOf, kindOf, nameOfItem, normalizeWardrobe, ownsItem, priceOf, setWorn, wearItem, wearing, worn } from '../src/wardrobe.js';
 import { normalizeProgress, resetProgress, recordRun, applyRenovations, runBonuses } from '../src/meta.js';
 import { encodeBackup, decodeBackup } from '../src/backup.js';
+import { hueOf, isEnemyHue } from '../src/palette.js';
 import { baseStats } from '../src/upgrades.js';
 
 const { calls, ctx } = stubCanvas();
@@ -54,6 +55,10 @@ test('it survives a load, a run and a backup; Reset progress clears it', () => {
   const back = decodeBackup(encodeBackup({ 'overdue.progress.v1': JSON.stringify(p) }));
   assert.deepEqual(normalizeProgress(JSON.parse(back.keys['overdue.progress.v1'])).wardrobe, again.wardrobe);
   assert.equal(resetProgress(again).wardrobe, undefined);
+});
+
+test('every cover you buy keeps clear of the enemies\' pink and red (the atlas is brown: tan, never orange-red)', () => {
+  for (const c of COVERS) assert.ok(c.id === 'atlas' ? hueOf(art.COVER_COLORS.atlas) > 30 : !isEnemyHue(art.COVER_COLORS[c.id]), c.id);
 });
 
 test('nothing in it changes how you play', () => {
