@@ -50,13 +50,15 @@ export async function newLibrarianFlow({ browser, devices, url, recorder, shot, 
     await start(page); await lose(page);
     const a = await news(page);
     await page.tap('#newLib .nl-later');
-    await page.waitForSelector('#newLib[data-who=janitor].nl-armed', { timeout: 10000 });
+    const first = await end(page);
+    record(area, 'chapter lost with two waiting: one screen, the other waits', a.who === 'cat' && !first.news && /New librarianThe Cat$/.test(first.row) && (await stored(page)).seen.join() === 'lib-cat', JSON.stringify({ a: a.who, first }));
+    await page.tap('#btnAgain'); await lose(page);
     const b = await news(page);
-    record(area, 'chapter lost with two waiting: one after the other', a.who === 'cat' && b.who === 'janitor' && /5% slower/.test(b.text), `${a.who}, ${b.who}: ${b.text}`);
+    record(area, '...and comes at the next chapter end', b.who === 'janitor' && /5% slower/.test(b.text), b.text);
     await shot(page, 'news-951-janitor');
     await page.tap('#newLib .nl-play');
     const e = await end(page), s = await stored(page);
-    record(area, '"Later" keeps the courier, "Play as" picks; the end row names both', /New librariansThe Cat, The Janitor/.test(e.row) && s.who === 'janitor' && s.seen.length >= 2, JSON.stringify({ e, s }));
+    record(area, '"Later" keeps the courier, "Play as" picks', /New librarianThe Janitor$/.test(e.row) && s.who === 'janitor' && s.seen.join() === 'lib-cat,lib-janitor', JSON.stringify({ e, s }));
     await shot(page, 'news-951-end-two');
     await page.tap('#gameover [data-act=menu]'); await page.tap('#title [data-act=continue]');
     await page.waitForSelector('#whoScreen .art-hit');
@@ -65,11 +67,28 @@ export async function newLibrarianFlow({ browser, devices, url, recorder, shot, 
     await shot(page, 'news-951-who');
   });
 
+  await flow('picked-and-fresh', '951', ['cat', 'janitor'], async (page, area) => {
+    await page.evaluate(() => { const p = JSON.parse(localStorage.getItem('overdue.progress.v1')); p.books.who = 'cat'; localStorage.setItem('overdue.progress.v1', JSON.stringify(p)); });
+    await page.reload(); await page.waitForFunction(() => window.__overdue);
+    await start(page); await lose(page);
+    const n = await news(page), s = await stored(page);
+    record(area, 'the one picked now is never announced: marked seen quietly, the next one shows', n.who === 'janitor' && s.seen.includes('lib-cat'), `${n.who} ${s.seen.join()}`);
+    await page.tap('#newLib .nl-later'); await end(page);
+    await page.evaluate(() => { const t = JSON.parse(localStorage.getItem('overdue.tips.v1')), p = JSON.parse(localStorage.getItem('overdue.progress.v1'));
+      p.books.librarians.push('archivist', 'deputy'); t.seen.push('lib-at-deputy-1'); localStorage.setItem('overdue.tips.v1', JSON.stringify(t)); localStorage.setItem('overdue.progress.v1', JSON.stringify(p)); });
+    await page.reload(); await page.waitForFunction(() => window.__overdue);
+    await start(page); await lose(page);
+    const f = await news(page);
+    record(area, 'one freed in this chapter goes ahead of an older one still waiting', f.who === 'deputy', f.who);
+  });
+
   await flow('archivist-deputy', '951', ['archivist', 'deputy'], async (page, area) => {
     await start(page); await lose(page);
     const a = await news(page); await shot(page, 'news-951-archivist');
     await page.keyboard.press('Escape');
-    await page.waitForSelector('#newLib[data-who=deputy].nl-armed', { timeout: 10000 }); await shot(page, 'news-951-deputy');
+    await end(page);
+    await page.tap('#btnAgain'); await lose(page);
+    await news(page); await shot(page, 'news-951-deputy');
     const focus = await page.evaluate(() => document.activeElement?.className);
     await page.keyboard.press('Enter');
     const e = await end(page);
@@ -118,8 +137,10 @@ export async function newLibrarianFlow({ browser, devices, url, recorder, shot, 
       await page.waitForSelector(`#newLib[data-who=${who}].nl-armed`, { timeout: 30000 });
       await shot(page, `four-${size}-${who}`);
       await page.tap('#newLib .nl-later');
+      await end(page);
+      if (who !== 'deputy') { await page.tap('#btnAgain'); await lose(page); }
     }
-    record(area, 'all four come one after the other', !(await end(page)).news);
+    record(area, 'four waiting take four chapter ends', (await stored(page)).seen.length === 4);
   });
 
   for (const [size] of SIZES) await flow(`fit-${size}`, size, ['cat'], async (page, area) => {

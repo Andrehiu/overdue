@@ -74,7 +74,7 @@ export function layEnd(rows, { won, story, unlocked, librarians = [] }) {
   }
   if (librarians.length) {
     const u = el('div', 's-unlock s-newlib', '<canvas aria-hidden="true"></canvas><p><small></small></p>'), ids = librarians.map((n) => LIBRARIANS.find((l) => l.name === n).id);
-    u.lastChild.firstChild.textContent = librarians.length > 1 ? 'New librarians' : 'New librarian';
+    u.lastChild.firstChild.textContent = 'New librarian';
     u.lastChild.append(librarians.join(', ')); rewards.append(u);
     paint(u.firstChild, (g, w, h, d) => ids.forEach((id, i) => drawWho(g, id, true, (i * w) / ids.length, 0, w / ids.length, h, d)));
   }

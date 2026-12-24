@@ -180,6 +180,7 @@ addMechanic('special', {
   playerSpeed: (x, y) => (on() && run.mod.playerSpeed ? run.mod.playerSpeed(run.s, x, y) : 1),
   targets: () => (on() && run.mod.targets ? run.mod.targets(run.s) : []),
   ownsStrip: () => on(),
+  ruleLine: () => on() && !!run.mod.rule,   // the noise bar then starts lower (render.js)
   goalSpot: () => (on() ? arrow()?.spot || null : null),
   specialDone: () => run?.over === 'done',
   wonWord: () => (run?.over === 'done' ? run.mod.won || 'DONE!' : null),

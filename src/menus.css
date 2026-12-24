@@ -273,6 +273,7 @@ body:has(#upgrade:not([hidden]), #doors:not([hidden])) #toast { top: auto; botto
 /* =============================================================== pause */
 #pause { display: grid; grid-template-columns: calc(300px * var(--ui-scale)) minmax(0, calc(600px * var(--ui-scale))); justify-content: center; align-content: center; column-gap: calc(var(--g) * 2.4); }
 #pause > * { margin: 0; } #pause h2 { grid-area: 1 / 1; align-self: end; } #pauseWhere { grid-area: 2 / 1; line-height: 1.2; } #pauseClue { grid-area: 3 / 1; line-height: 1.2; font-weight: 800; text-wrap: balance; }
+#pause [data-act=quit]:has(.cap) { padding-block: 5px 9px; line-height: 1.15; }   /* the second line stays off the button's lower edge */
 #pause .menu { grid-area: 4 / 1; min-width: 0; align-self: start; } #pause .menu button { min-height: 50px; }
 #btnPausePages .short { display: none; }
 @media (max-height: 460px), (max-width: 460px) {   /* a phone with a build beside the menu: Settings and "How it works" share a row, so four buttons take the height of three */

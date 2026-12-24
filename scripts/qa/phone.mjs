@@ -2,7 +2,7 @@
 // Each stop is pictured (when `dir` is given) and checked: no visible words or rows reach outside their card or the screen.
 import { join } from 'node:path';
 import { BOOKS } from '../../src/books.js';
-import { WINGS, roomsIn } from '../../src/story.js';
+import { WINGS, roomsIn, chapterFor } from '../../src/story.js';
 
 /** In the page: what sticks out. Looks at the top-most menu, dialog or screen that is up. */
 export const outside = () => {
@@ -93,6 +93,15 @@ export async function phoneTour(browser, devices, url, size, { top = 28, dir = n
     }
     await tap('#btnPause'); await stop('pause');
     await boot(); await play(11, 9); await ev(() => { __overdue.stepN(400); __overdue.drive(false); }); await stop('boss');
+    // each book's HUD piece fades over a boss like the noise bar: the water bar, and the signs of the vines, gears and ink books
+    const faded = {};
+    for (const [mechanic, key] of [['noise-tide', 'water'], ['vines', 'sign'], ['gears', 'sign'], ['ink', 'sign']]) {
+      const wing = WINGS.findIndex((w, i) => (w.mechanic ?? chapterFor(i + 1).mechanic) === mechanic && (w.boss ?? chapterFor(i + 1).boss)) + 1;
+      await boot(); await ev(([w, r]) => { const O = __overdue; O.drive(true); O.startRun('story', w, { dropOk: true, picked: true, noGuide: true }); O.god(); O.startWave(r); for (let i = 0; i < 1500 && !O.game.boss; i++) { O.player.inv = 9; O.stepN(1); } O.stepN(300); O.game.bannerT = 0; O.drive(false); }, [wing, roomsIn(wing)]);
+      const draw = (on) => ev(async ([key, on]) => { const O = __overdue, at = O.hudSeen()[key], b = O.game.boss; if (at && b) { b.x = at.x; b.y = on ? at.y : at.y + 450; } O.render(); return O.hudSeen()[key]?.a; }, [key, on]);
+      await frames(); faded[mechanic] = [await draw(true), await draw(false)];
+    }
+    record(area, 'a boss under the water bar or a book\'s sign: it fades as the noise bar does, and comes back', Object.values(faded).every(([on, off]) => on < 0.5 && off === 1), JSON.stringify(faded));
     await boot(); await play(11, 3); await ev(() => { const O = __overdue; O.showUpgrades(); O.showCards(['bookmark', 'plottwist', 'spinebreaker', 'trilogy']); document.getElementById('cards').classList.remove('dealing'); }); await page.waitForTimeout(900); await stop('perks');
     await boot(); await play(11, 3); await ev(() => __overdue.showDoors(['rare', 'mystery'])); await page.waitForTimeout(900); await stop('doors');
     await boot(); await play(11, 3); await ev(() => { __overdue.player.hp = 1; __overdue.player.revives = 0; __overdue.die(); }); await end(); await page.waitForTimeout(900); await stop('end-lost');
