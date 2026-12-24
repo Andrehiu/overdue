@@ -30,9 +30,9 @@ import { isWaterType } from './water-enemies.js';
 import { shadowK, drawWorms, drawEnemy as drawArtEnemy, puddleSprite, PUDDLE_HALF } from './enemy-art.js';
 import { drawHarbourmaster } from './art/harbourmaster.js';
 import { covered } from './pictures.js';
-import { lampDim } from './title-flicker.js';
-import { titleTouches } from './title-layer.js';
+import { titleCovers } from './title-shelf-live.js';
 import { motion } from './bookshelf.js';
+import { drawHelperCat } from './art/cat.js';
 import { drawDarkEdges } from './art/dark-monsters.js';
 import { FX, fxDrawFloor, fxDrawWorld, fxDrawTop, fxInked, fxStreak } from './fx.js';
 import { PLAYER } from './palette.js';
@@ -430,7 +430,7 @@ function fittedBg(s) {
 }
 
 export function render() {
-  if (covered()) return;   // the ending picture fills the screen: nothing under it to draw
+  if (covered() || (game.state === 'title' && titleCovers())) return;   // the ending picture or the title fills the screen: nothing under it to draw
   const s = viewScale * dpr;
   setLookScale(s);
   const tr = game.trauma * game.trauma;
@@ -462,6 +462,7 @@ export function render() {
   if (stats.ink || stats.chill || stats.staticChance) for (const e of enemies) if (e.inkT > 0 || e.chillT > 0 || e.frozenT > 0 || e.staticT > 0) { drawStatus(e); if (FX && e.inkT > 0) fxInked(ctx, e); }   // only runs with a status perk
   for (const b of books) { if (FX) fxStreak(ctx, b); const k = overBoss(b.x, b.y, game.boss); if (k < 1) ctx.globalAlpha = k; drawThrownBook(b); ctx.globalAlpha = 1; }
   if (PERF) for (const b of stress.books) drawThrownBook(b);   // ?perf=1 stress (v1.28.2)
+  for (const c of cats) drawHelperCat(ctx, c, game.time);   // behind the player, so a helper never covers your face
   if (game.state !== 'title' && game.state !== 'gameover' && !(game.state === 'dying' && game.deathT < 1.5)) {
     orbiterPositions().forEach((o, k) => { ctx.globalAlpha = Math.min(orbitRest[k] > 0 ? 0.4 : 1 - 0.55 * orbitCalm.k, overBoss(o.x, o.y, game.boss)); if (!drawLookOrbiter(ctx, o, ORBIT_SCALE)) drawBook(o.x, o.y, o.a * 2, PLAYER.orbit, ORBIT_SCALE); ctx.globalAlpha = 1; });
     const tP = PERF ? performance.now() : 0;
@@ -469,7 +470,6 @@ export function render() {
     mech.drawWade?.(ctx, player);
     if (PERF) perfMark('player', performance.now() - tP);
   }
-  for (const c of cats) drawCat(c);
   lib.drawRescue(ctx);
   mech.drawTells?.(ctx);
   drawHazards();
@@ -479,7 +479,7 @@ export function render() {
   if (PERF) drawParticleList(stress.parts);
   if (FX) fxDrawWorld(ctx);
 
-  if (settings.lights) { renderLights(); darkEdges(); if (game.state === 'title') titleLamp(); else titleTouches(null); }
+  if (settings.lights) { renderLights(); darkEdges(); }
   drawLooksTop(ctx);
   drawWarmHit(ctx);
   mech.drawLit?.(ctx);   // after the lights, under every warning (the Conservatory's vine edges)
@@ -548,22 +548,6 @@ function drawThrownBook(b) {
   ctx.fillStyle = '#f3ead2'; ctx.fillRect(-5, -4, 11, 8);
   ctx.fillStyle = b.color; ctx.fillRect(-7, -5, 3, 10);
   if (L.crack) { ctx.fillStyle = PLAYER.crack; ctx.fillRect(-6.6, -4.5, 1.6, 3); ctx.fillRect(-5.6, -1.5, 1.6, 3); ctx.fillRect(-6.6, 1.5, 1.6, 3); }
-  ctx.restore();
-}
-
-/** Library Cat: a small grey-blue cat with a teal collar (a sprite-sized shape, no shadowBlur). */
-function drawCat(c) {
-  const f = c.face || 1, y = c.y - (c.hop || 0), moving = c.leap > 0;
-  ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(c.x, c.y + 8, 9, 3.5, 0, 0, TAU); ctx.fill();
-  ctx.save(); ctx.translate(c.x, y); ctx.scale(f, 1);
-  ctx.fillStyle = PLAYER.cat;
-  ctx.beginPath(); ctx.ellipse(0, 2, moving ? 10 : 8, moving ? 4.5 : 5.5, 0, 0, TAU); ctx.fill();          // body (stretches mid-pounce)
-  ctx.beginPath(); ctx.arc(7, -2, 5, 0, TAU); ctx.fill();                                                    // head
-  ctx.beginPath(); ctx.moveTo(4, -5); ctx.lineTo(5.5, -10); ctx.lineTo(8, -6); ctx.moveTo(8, -6); ctx.lineTo(10.5, -10); ctx.lineTo(11, -4); ctx.fill(); // ears
-  ctx.strokeStyle = PLAYER.cat; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.moveTo(-7, 1); ctx.quadraticCurveTo(-14, -4 + Math.sin(game.time * (c.calm ? 1.5 : 6) + c.i) * 3, -12, c.calm ? 2 : -9); ctx.stroke();   // tail
-  ctx.fillStyle = PLAYER.catCollar; ctx.fillRect(3, 0, 2.5, 5);                                              // teal collar
-  ctx.fillStyle = '#10202a'; if (c.calm) ctx.fillRect(7, -2.2, 3.5, 0.9); else ctx.fillRect(8, -3, 1.5, 1.5);   // (calm: eyes shut)                                                 // eye
   ctx.restore();
 }
 
@@ -668,15 +652,6 @@ addMonster('boss', { draw: (ctx, e) => drawBossFrame(ctx, e) });
 addBoss('author', { draw: (g, e, look, white) => drawBoss(e, look, white) });
 addBoss('harbourmaster', { draw: drawHarbourmaster });
 
-/** The title only: now and then the top right wall lamp dims and comes back (title-flicker.js). Off with reduced motion or without flashes. */
-const flicker = {};
-function titleLamp() {
-  const now = performance.now() / 1000, may = motion() && !$('#title').hidden, k = may ? lampDim(flicker, now) : 0;
-  titleTouches(may ? flicker : null, now, { W, H, lamps: LAMPS, rects: arena.rects }); if (!k) return;
-  const [x, y] = LAMPS.reduce((a, b) => (b[0] - b[1] > a[0] - a[1] ? b : a)), r = 95, g = ctx.createRadialGradient(x, y, 3, x, y, r);
-  g.addColorStop(0, `rgba(9,7,15,${k})`); g.addColorStop(0.35, `rgba(9,7,15,${k * 0.75})`); g.addColorStop(1, 'rgba(9,7,15,0)');
-  ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2);
-}
 /** A thin moonlit edge on every monster outside the light (src/art/dark-monsters.js). The lights are untouched. */
 const darkLight = { lamps: null, player: null, reach: 230, W: 0, H: 0, boss: null, hull: false };
 let darkT = 0;

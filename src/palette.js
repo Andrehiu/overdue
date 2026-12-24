@@ -13,7 +13,7 @@ export const PLAYER = {
   trail: '#9be7dc',    // Dewey Decimal Guidance: teal dotted homing trail
   glint: '#ffffff',    // Plot Twist: white arrowhead (pierce)
   crack: '#ffd54a',    // Spine Breaker: glowing cracked spine
-  cat: '#8fa6c0',      // Library Cat: grey-blue fur
+  cat: '#98a4b8',      // every cat: the blue-grey coat of a British Shorthair (src/art/cat.js)
   catCollar: '#2fc4b2', // Library Cat: teal collar
   // Status effects (v1.15.0): each its own colour, none an enemy hue
   ink: '#9a6bff',      // Leaky Pen: violet ink drop

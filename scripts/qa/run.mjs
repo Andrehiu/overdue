@@ -1469,6 +1469,7 @@ async function whoFlow(name, width, height, device) {
     await page.reload(); await page.waitForFunction(() => window.__overdue);
     await press('#title [data-act=story]'); await page.waitForSelector('#story .art-hit[data-id=b0]'); await press('#story .art-hit[data-id=b0]');
     await page.waitForSelector('#story .art-hit[data-id=start]'); await press('#story .art-hit[data-id=start]');
+    await page.click('#btnDropYes');   // chapter 2 is waiting after the reload: start it over (2.0.1)
     await page.waitForSelector('#whoScreen .art-hit');
     const b = await who();
     record(area, 'from inside a book: the screen comes up and back says "Books"', b.back === 'Books', JSON.stringify(b));
@@ -2157,6 +2158,27 @@ async function resumeFlow(name, viewport) {
     await page.screenshot({ path: join(OUT, `resume-drop-${name}.png`) });
     if (asked) await page.click('#btnDropNo');
     record(area, 'starting another chapter asks first; "Keep it" keeps the run', !!asked && JSON.stringify(await saved()) === before, String(asked));
+    // the book route to the waiting chapter: its button says Continue, and asks: go back, or start over
+    const pick = async () => {
+      await reload(); await page.click('#title [data-act=story]'); await page.click('#story .art-hit[data-id=b0]');
+      const label = await page.getAttribute('#story .art-hit[data-id=start]:not([aria-label=""])', 'aria-label');
+      await page.click('#story .art-hit[data-id=start]');
+      return ev((label) => ({ label, text: document.querySelector('#dropRunText').textContent, buttons: [...document.querySelectorAll('#dropRun button')].map((b) => b.textContent) }), label);
+    };
+    const room = JSON.parse(before).room;
+    const onward = await pick();
+    await page.screenshot({ path: join(OUT, `resume-same-${name}.png`), animations: 'disabled' });
+    await page.click('#btnDropNo'); await page.waitForFunction(() => __overdue.game.state === 'paused');
+    const at = await snap();
+    record(area, 'the waiting chapter, picked in its book: "Continue" goes back to the room, no librarian screen', /^Continue: /.test(onward.label) && onward.text === `Your shift is waiting at room ${room}` && onward.buttons.join('|') === 'Continue|Start over' && at.room === room && !(await ev(() => !!document.getElementById('whoScreen'))), JSON.stringify({ ...onward, room: at.room }));
+    await pick();
+    await page.click('#btnDropYes'); await page.waitForFunction(() => document.getElementById('whoScreen') || __overdue.game.state === 'playing');
+    const over = await ev(() => ({ who: !!document.getElementById('whoScreen') }));
+    if (over.who) await page.click('#whoScreen .art-hit[data-id=start]');
+    await page.waitForFunction(() => __overdue.game.state === 'playing');
+    const fresh = await snap();
+    const next = await saved();
+    record(area, '"Start over" drops the run and starts the chapter as usual', fresh.room === 1 && next.room === 1 && next.seed !== JSON.parse(before).seed, JSON.stringify({ ...over, room: fresh.room, saved: next.room }));
     // a save the game can't use is dropped without a word
     for (const [what, raw] of [['broken', '{"v":1,'], ['from an unknown wing', JSON.stringify({ ...JSON.parse(before), wing: 99 })]]) {
       await ev((r) => localStorage.setItem('overdue.run.v1', r), raw); await reload();
@@ -2166,6 +2188,51 @@ async function resumeFlow(name, viewport) {
     record(area, 'one write of the run takes under 2 ms', ms < 2, `${ms.toFixed(2)} ms, ${before.length} characters`);
     record(area, 'no page errors', !errs.length, errs.slice(0, 3).join('; '));
   } catch (e) { record(area, 'resume flow', false, e.message.split('\n')[0]); }
+  await ctx.close();
+  return record.list;
+}
+
+// 2.0.1: the title is the bookshelf: a new player, a returning one and a waiting run, on a phone, a small phone, an iPad and turned.
+async function titleFlow(name, viewport) {
+  const record = recorder(), area = `title/${name}`, ctx = await browser.newContext({ ...devices['iPhone 13 landscape'], viewport, screen: viewport }), page = await ctx.newPage(), errs = [];
+  page.on('pageerror', (e) => errs.push(e.message));
+  const boot = async () => { await page.goto(URL0); await page.waitForFunction(() => window.__overdue && document.querySelector('.title-shelf')?.width > 0); };
+  const look = async (tag, more = '') => {
+    await page.screenshot({ path: join(OUT, `title-${tag}-${name}.png`), animations: 'disabled' });
+    const noFs = await page.addStyleTag({ content: '.fs-only { display: none !important; }' });   // as on an iPhone
+    await page.screenshot({ path: join(OUT, `title-${tag}-${name}-iphone.png`), animations: 'disabled' }); await noFs.evaluate((e) => e.remove());
+    const out = await page.evaluate(() => {
+      const t = document.getElementById('title'), on = (e) => e.offsetParent && e.getClientRects().length, bs = [...t.querySelectorAll('button')].filter(on);
+      return { fits: t.scrollHeight <= t.clientHeight + 2, small: bs.filter((b) => b.offsetHeight < 44).map((b) => b.dataset.act), cut: [...t.querySelectorAll('h1, p, button, .cap')].filter((e) => on(e) && e.scrollWidth > e.clientWidth + 2).map((e) => e.textContent.trim().slice(0, 30)),
+        tiny: [...t.querySelectorAll('.cap')].filter(on).filter((c) => parseFloat(getComputedStyle(c).fontSize) < 11).length, buttons: bs.length, menus: bs.map((b) => b.dataset.act), cap: t.querySelector('#btnContinue .cap').textContent };
+    });
+    record(area, `${tag}: fits, every button 44 px, no words cut or under 11 px`, out.fits && !out.small.length && !out.cut.length && !out.tiny && (tag === 'new' || ['play', 'shop', 'howto', 'leaderboard', 'codex', 'settings'].every((a) => out.menus.includes(a))) && (!more || out.cap.endsWith(more)), JSON.stringify(out));
+  };
+  try {
+    await ctx.addInitScript(() => { try { if (!localStorage.getItem('overdue.tips.v1')) localStorage.setItem('overdue.tips.v1', '{"seen":["a2hs-off","bag-unlock"]}'); } catch { /* blocked */ } });
+    await boot(); await look('new');
+    await page.evaluate(() => { localStorage.setItem('overdue.tips.v1', '{"seen":["a2hs-off","bag-unlock","firstrun"]}'); __overdue.unlockAll(); __overdue.setFines(1234); localStorage.setItem('overdue.best.v1', '{"score":900,"wave":6}'); localStorage.setItem('overdue.codex.v1', '{"seen":["damage"],"found":[]}'); });
+    await boot(); await look('returning');
+    await page.evaluate(() => { __overdue.startRun('story', 13); __overdue.startWave(3); });
+    await boot(); await look('waiting', 'room 3');
+    for (const fines of [23456, 123456]) {
+      const out = await page.evaluate((n) => {
+        __overdue.setFines(n);
+        const b = document.querySelector('#title .shop-btn'), box = b.getBoundingClientRect(), r = document.createRange(), out = [];
+        for (const part of b.childNodes) { r.selectNodeContents(part); for (const q of r.getClientRects()) out.push(Math.max(box.left - q.left, q.right - box.right, box.top - q.top, q.bottom - box.bottom)); }
+        const cap = b.querySelector('.cap');
+        return { over: Math.round(Math.max(...out)), px: parseFloat(getComputedStyle(cap).fontSize), cap: cap.textContent };
+      }, fines);
+      record(area, `${fines.toLocaleString('en-US')} fines stay inside the Renovations button, caption 11 px or more`, out.over < -1 && out.px >= 11 && /fines to spend$/.test(out.cap), JSON.stringify(out));
+    }
+    const edges = await page.evaluate(() => { const r = document.getElementById('title').getBoundingClientRect(); return [r.left, r.top, innerWidth - r.right, innerHeight - r.bottom].map(Math.round); });
+    record(area, 'the wall fills the whole screen', edges.every((e) => e <= 0), edges.join(', '));
+    const still = await page.evaluate(async () => { const c = document.getElementById('game'), a = c.toDataURL(); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); return a === c.toDataURL(); });
+    record(area, 'the room behind the title is not drawn', still);
+    await page.click('#title [data-act=story]');
+    record(area, 'Choose a book: the shelf comes up into the light', await page.evaluate(() => document.getElementById('story').classList.contains('from-title')));
+    record(area, 'no page errors', !errs.length, errs.slice(0, 3).join('; '));
+  } catch (e) { record(area, 'title flow', false, e.message.split('\n')[0]); }
   await ctx.close();
   return record.list;
 }
@@ -3491,6 +3558,7 @@ async function basicsFlow() {
   if (want('endscreen')) tasks.push(() => endScreenEdgeFlow());
   if (want('menus') || want('menustyle')) tasks.push(() => menuStyleFlow());
   if (want('perfmeter')) tasks.push(() => perfMeterFlow());
+  if (want('title')) for (const [n, w, h] of [['844x390', 844, 390], ['667x331', 667, 331], ['ipad', 1180, 820], ['portrait', 390, 844]]) tasks.push(() => titleFlow(n, { width: w, height: h }));
   if (want('resume')) for (const [n, w, h] of [['844x390', 844, 390], ['667x331', 667, 331]]) tasks.push(() => resumeFlow(n, { width: w, height: h }));
   if (want('newplayer')) for (const [name, opts] of TARGETS) tasks.push(() => newPlayerFlow(name, opts));
   if (want('newperks')) tasks.push(() => newPerksFlow(...TARGETS[0]));
@@ -3498,7 +3566,8 @@ async function basicsFlow() {
   if (want('basics')) tasks.unshift(() => basicsFlow());
   const t0 = Date.now();
   // Report order stays stable: screens (full, then fit), menus, rotation, shapes, regardless of finish order.
-  for (const list of await pool(tasks, JOBS)) results.push(...list);
+  const guarded = tasks.map((task, i) => () => task().catch((e) => { const detail = e.message.split('\n')[0]; console.log(`❌ flow ${i} crashed · ${detail}`); return [{ area: `flow ${i}`, check: 'ran to the end', ok: false, detail }]; }));
+  for (const list of await pool(guarded, JOBS)) results.push(...list);
   console.log(`(parallel section: ${tasks.length} flows, ${JOBS} at a time, ${Math.round((Date.now() - t0) / 1000)}s)`);
 }
 

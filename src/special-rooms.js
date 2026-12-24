@@ -23,7 +23,7 @@
 // Failing costs nothing: the room goes on as a normal clear room. Winning ends it with a better pick (or double fines after a Rare door).
 import { ROUND, readable } from './roomtext.js';
 import { SPECIALS } from './specials/index.js';
-import { thin, makeField, clearBand, keepOut, clearOf, nudge, DROP, markerAt, ARROW, HOP, TOP } from './specials/place.js';
+import { thin, makeField, clearBand, keepOut, clearOf, nudge, DROP, markerAt, ARROW, HOP, TOP, lateSpawns } from './specials/place.js';
 import { addMechanic } from './mechanics.js';
 import { ENEMY_TYPES } from './waves.js';
 import { composeExtra, layoutSeed, specialRoom, specialTier } from './story.js';
@@ -77,7 +77,7 @@ function finish(how) {
   if (how !== 'fail') return;
   game.bannerT = 0;   // the answer shows at once
   // The room carries on as a normal one: what was held back arrives now.
-  if (run.stash) { for (const s of run.stash) spawnQueue.push({ ...s, t: game.waveT + 1 + s.t }); spawnQueue.sort((a, b) => a.t - b.t); run.stash = null; }
+  if (run.stash) { spawnQueue.push(...lateSpawns(run.stash, game.waveT, STRETCH)); spawnQueue.sort((a, b) => a.t - b.t); run.stash = null; }
   sim.banner('NEVER MIND.', 'Clear the room.', 2);
 }
 

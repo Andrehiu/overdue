@@ -43,7 +43,7 @@ function surface(host) {
 
 // ---- the shelf and the open book (screen #story) ----
 const shelfNow = () => shelfModel(progress, { tester: tester.on, msg: view.msg, sel: view.press });
-const bookNow = () => bookModel(progress, view.book, view.sel, { tester: tester.on });
+const bookNow = () => bookModel(progress, view.book, view.sel, { tester: tester.on, waiting: act.waitingWing?.() });
 
 /** The TESTER line, where nothing else is: left of the shelf's line of text, or in the book's header between Back and Renovations. */
 function placeTester(L, safe) {
@@ -87,7 +87,7 @@ const focusMain = () => { if (!touch.enabled) $(`#story .art-hit[data-id="${main
 function redraw() { draw(); focusMain(); }
 
 function openBook(id, { wing = null, animate = true } = {}) {
-  Object.assign(view, { name: 'book', book: id, sel: selFor(progress, id, wing, tester.on), msg: '', press: null, openAt: animate ? performance.now() : 0 });
+  Object.assign(view, { name: 'book', book: id, sel: selFor(progress, id, wing ?? act.waitingWing?.(), tester.on), msg: '', press: null, openAt: animate ? performance.now() : 0 });
 }
 function tap(id) {
   sound.init(); sound.play('click');
@@ -168,4 +168,4 @@ export function showLostCard(wing) {
   requestAnimationFrame(paint);
 }
 
-export function initBookshelf({ start, leave, shelf }) { Object.assign(act, { start, leave, shelf }); }
+export function initBookshelf({ start, leave, shelf, waitingWing }) { Object.assign(act, { start, leave, shelf, waitingWing }); }

@@ -23,6 +23,7 @@ import { stoppedBy } from './stopped.js';
 import { iconize, setText, setLabel } from './icons.js';
 import { icon } from './art/menu-icons.js';
 import { layEnd } from './end-screen.js';
+import { syncTitle } from './title-shelf-live.js';
 import { initBookshelf, prepareStory, syncShelf, maybeNotice, hideNotice, showLostCard } from './bookshelf.js';
 import { buildRecord, normalizeRuns, RUN_KEY, pushRun, encodeStats } from './runlog.js';
 import { waitingRun, savePaid, endSavedRun, dropSavedRun } from './saved-run.js';
@@ -38,7 +39,7 @@ export function showScreen(id) {
   if (id) hooks.releaseTouches();   // a menu opened: any finger still on the stick is no longer steering
   for (const s of SCREENS) $('#' + s).hidden = s !== id;
   if (id !== 'title') hideNotice();
-  if (id !== currentScreen) $('#bagUnlock').hidden = true;
+  if (id !== currentScreen) { $('#bagUnlock').hidden = true; $('#story').classList.toggle('from-title', id === 'story' && currentScreen === 'title'); }
   currentScreen = id;
   hooks.closeBuildPop(); $('#nudge').hidden = true; closeDrop(); if (id && id !== 'pause') clearBossLine();
   if (id) showDueNudge(id);
@@ -48,6 +49,7 @@ export function showScreen(id) {
   disarmQuit();
   if (HEART_SCREENS.includes(id)) renderScreenHearts(id);
   syncShelf(id);
+  syncTitle(id);
   if (id && id !== 'story') fitPinnedRow(document.getElementById(id));
 }
 /** Hearts now and at most, top left of the screens where you choose: the HUD's own hearts, with the numbers. */
@@ -92,21 +94,28 @@ function renderPauseWhere() {
 const waiting = () => (tester.on ? null : waitingRun({ open: (w) => isOpen(progress, w), knownWho: (id) => tonight(id, 'story', progress.books?.librarians || []) === id }));
 const shortPlace = (wing) => (chapterOf(wing) ? `${bookOf(wing).name} · ch ${chapterOf(wing)}` : WINGS[wing - 1].name);
 /** Starting a story run while another waits: one line and a choice. True = asked, and `go` runs if the player says so. */
-let dropGo = null;
-export function askDrop(go) {
+let dropGo = null, keepGo = null;
+export function askDrop(go, wing) {
   const run = waiting();
   if (!run) return false;
-  dropGo = go;
-  $('#dropRunText').textContent = `This ends your shift in ${placeName(run.wing)}.`;
+  // The picked chapter is the waiting one: go back to the room, or start it over. Any other: keep the run, or end it.
+  const same = run.wing === wing;
+  dropGo = same ? () => { dropSavedRun(); go(); } : go;
+  keepGo = same ? () => hooks.startRun('story', run.wing, { resume: run, picked: true }) : null;
+  $('#dropRunText').textContent = same ? `Your shift is waiting at room ${run.room}` : `This ends your shift in ${placeName(run.wing)}.`;
+  $('#dropRun p').hidden = same;
+  $('#btnDropNo').textContent = same ? 'Continue' : 'Keep it';
+  $('#btnDropYes').textContent = same ? 'Start over' : 'Start new shift';
   $('#dropRun').hidden = false;
   if (!touch.enabled) $('#btnDropNo').focus();
   return true;
 }
-const closeDrop = () => { dropGo = null; $('#dropRun').hidden = true; };
+const closeDrop = () => { dropGo = keepGo = null; $('#dropRun').hidden = true; };
 
 /** A returning player gets a one-tap Continue beside the books; a brand-new one a single Story button. */
 function renderStoryButtons() {
   const run = waiting(), played = !!run || hasPlayed(hooks.playerSaves()), c = contInfo(progress);
+  $('#title').classList.toggle('newcomer', !played);
   $('#btnContinue').hidden = !played;
   setLabel($('#btnContinue'), c.again && !run ? '▶ Play again' : '▶ Continue');
   $('#btnContinue .cap').textContent = run ? `${shortPlace(run.wing)} · room ${run.room}` : c.again || (c.chapter ? `${c.book} · chapter ${c.chapter}` : `Lost chapter: ${c.name}`);
@@ -159,8 +168,6 @@ function renderMenus() {
   stampNewPlayer();
   renderStoryButtons();
   if (!maybeNotice(hasPlayed(hooks.playerSaves()))) maybeBagUnlock(1400);
-  const grid = document.querySelector('#title .menu-grid');
-  if (grid) grid.classList.toggle('three', [...grid.children].filter((b) => !b.hidden).length % 2 === 1);
 }
 
 // ---- New-player stamp (v1.15.0): a brand-new player gets the NEW badges marked as seen, so nothing is "new" to them ----
@@ -173,7 +180,9 @@ function stampNewPlayer() {
 // ---- Late fees UI: fines balance, Renovations shop, story wing select ----
 export function renderFineBadges() {
   for (const el of document.querySelectorAll('.fine-balance')) setText(el, `🪙 ${progress.fines.toLocaleString()} fines`);
-  for (const el of document.querySelectorAll('.fine-count')) el.textContent = progress.fines ? `· ${progress.fines.toLocaleString()} fines` : '';
+  const spend = $('#title .shop-btn .cap');   // the amount is the caption: five digits don't fit beside the name
+  spend.textContent = progress.fines ? `${progress.fines.toLocaleString()} fines to spend` : 'permanent upgrades';
+  spend.classList.toggle('fine-count', !!progress.fines);
 }
 
 /** A level as a row of small blocks: 3 of 10 filled. */
@@ -547,7 +556,7 @@ export function initScreens() {
     sound.play('click'); scr.scrollTop = card.offsetTop - scr.querySelector('h2').offsetHeight - 6;
   });
   $('#btnBagOk').addEventListener('click', () => { $('#bagUnlock').hidden = true; sound.play('click'); });
-  initBookshelf({ start: (wing) => hooks.startRun('story', wing), leave: () => showScreen('title'), shelf: () => openStory() });
+  initBookshelf({ waitingWing: () => waiting()?.wing, start: (wing) => hooks.startRun('story', wing), leave: () => showScreen('title'), shelf: () => openStory() });
   $('#btnShowTips').addEventListener('click', () => { setTips(normalizeTips(null)); saveTips(); toast('Tips will show again'); });
   $('#btnShareStats').addEventListener('click', async () => {
     const btn = $('#btnShareStats'), say = (t) => { btn.textContent = t; setTimeout(() => { btn.textContent = 'Share stats'; }, 2400); };   // the label is the message: a toast would cover the settings
@@ -642,7 +651,7 @@ export function initScreens() {
       game.state = 'title'; sound.setIntensity(0); sound.setMuffled(false); hooks.clearWorld(); freeQueue.length = 0; hooks.hideFreePerk(); setPlayer(makePlayer()); showScreen('title');
     }
   });
-  $('#btnDropNo').addEventListener('click', () => { sound.play('click'); closeDrop(); });
+  $('#btnDropNo').addEventListener('click', () => { const go = keepGo; sound.play('click'); closeDrop(); go?.(); });
   $('#btnDropYes').addEventListener('click', () => { const go = dropGo; sound.play('click'); closeDrop(); go?.(); });
   $('#btnNudgeOk').addEventListener('click', closeNudge);
   $('#btnNudgeOff').addEventListener('click', () => { markTip('a2hs-off'); closeNudge(); });
