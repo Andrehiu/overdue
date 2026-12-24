@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T00:16:54Z",
+ "updated": "2026-12-24T00:29:41Z",
  "headline": "2.0 gets one last change you asked for: everyone sees the bookshelf first. Then the full check again and the ship question. Nothing new is live.",
  "stages": [
   {
@@ -198,8 +198,8 @@
    "id": "w43",
    "order": 8,
    "task": "Launch preparation (2.0)",
-   "latest": "Bookshelf first for everyone",
-   "note": "Until 09:20"
+   "latest": "Shelf first, Back at the top left, one word per thing",
+   "note": "Until 10:30"
   },
   {
    "id": "w50",
@@ -281,6 +281,11 @@
   }
  ],
  "log": [
+  {
+   "id": "l56",
+   "at": "2026-12-24T00:29:41Z",
+   "text": "You chose: Continue only on the title, Back at the top left in every menu, and the same words across the whole game"
+  },
   {
    "id": "l55",
    "at": "2026-12-24T00:16:54Z",
