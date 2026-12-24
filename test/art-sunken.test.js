@@ -113,3 +113,10 @@ test('far from any light the eyes, his head, the warnings and the water edge sti
   const dim = (c) => mix(c, [6, 4, 18], roomDark('sunken')), floor = L(dim(under[3]));   // as dark as renderLights() makes it
   for (const [n, c, min] of [['eyes', px(S.SIGN.eye), 0.1], ['head', mix(dim(px(S.COL.inkmaw.body)), px(S.COL.inkmaw.body), S.DIM_LIFT), 0.02], ['danger', px(S.SIGN.danger), 0.1], ['shape under water', mix(dim(px(S.COL.inkmaw.body)), px(S.COL.inkmaw.wake), S.UNDER_LIFT), 0.02], ['edge', mix(dim(px(S.WATER.line)), px(S.WATER.line), S.EDGE_LIFT), 0.1]]) { const d = L(c) - floor; console.log(`dim ${n}: +${d.toFixed(3)}`); assert.ok(d >= min, `${n}: ${d.toFixed(3)}`); }
 });
+
+test('falling water stays plain to see until it stops slowing: the sheet of the old level never fades under FALL_SHOWS', () => {
+  const tide = room(), seen = [], c = stubCtx(); S.drawTide(stubCtx(), tide, { level: 2 }, ENVS[1]); S.drawTide(stubCtx(), tide, { level: 1 }, ENVS[1]);
+  const was = c.drawImage; c.drawImage = function (img, ...r) { if (img === tide.layers[2].base) seen.push(this.globalAlpha); return was?.call(this, img, ...r); };
+  for (const k of [0, 0.5, 0.99]) S.drawTide(c, tide, { level: 2, dir: -1, k }, ENVS[1]);
+  assert.equal(seen.length, 3); assert.ok(seen.every((a) => a >= S.FALL_SHOWS - 1e-9), seen.join(' ')); assert.ok(S.FALL_SHOWS >= 0.5);
+});

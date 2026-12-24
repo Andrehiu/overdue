@@ -3,7 +3,7 @@
 // BUILDS_2 = 'bookmark' | 'spinebreaker' | 'plottwist' | 'dewey' | 'trilogy' | 'audiobook' | 'popup' | 'librarycat' | 'lastchapter' (the perk ids). Levels as in looks.js.
 //
 // EXTRA STATE. Every looks.js call takes one more, last argument `s`: one plain object the game keeps and refills. Every field may be missing; the first three builds ignore it.
-//   crowd   0..1, how full the room is: fades hits, glints, marks and paths (books, enemies and the librarian stay). For Ink, Zap and Crit multiply ctx.globalAlpha by lookFade(s) yourself.
+//   crowd   0..1, how full the room is: fades hits, glints and marks (books, enemies and the librarian stay). For Ink, Zap and Crit multiply ctx.globalAlpha by lookFade(s) yourself.
 //   seed    a number fixed per hit: which paper figure pops up, which note is played. drawLookHit / drawLookHitTop.
 //   age     popup: seconds since this book was thrown (it opens in flight; missing = open). drawLookBook.
 //   all     trilogy: false = one book of the three hit (three small bars); anything else = all three hit ("THE END"). drawLookHit / Top.
@@ -19,13 +19,11 @@
 //
 // CALLS looks.js did not have (all drawn from looks.js too; each does nothing for other builds or lower levels):
 //  Layer 1, FLOOR:
-//   drawLookPath(ctx, build, level, pts, k, motion, s)            bookmark level 2+. pts = [x0, y0, x1, y1, ...]: throw, each bounce, end. k = age / PATH_LIFE. Pool of PATH_CAP, at most PATH_PTS points used.
 //   drawLookFloor(ctx, build, level, p, pose, gs, t, motion, s)   level 3, before everything else of the librarian: audiobook beat, spinebreaker footfall, lastchapter glow.
 //  With the ENEMIES:
 //   drawLookSplit(ctx, build, level, x, y, r, angle, k, motion, draw)   plottwist level 2+, instead of drawEnemy(e) while k < 1 (k = age / SPLIT_LIFE). draw = () => drawEnemy(e), called twice, once per
 //                                                             half. The halves never part by more than 4 px a side, and the enemy is drawn whole when k >= 1, for other builds and with reduced motion.
 //  Layer 2, BOOKS: orbiting books call drawLookBook(ctx, 'audiobook', level, o.x, o.y, o.a, t, motion, scale) with the orbit rest alpha set, so the records are what circles the librarian.
-//  Layer 4, GLINT: drawLookPathTop(...)                       same arguments as drawLookPath.
 //  lookShake(build, level, pose, motion)  -> px to add to the camera's y this frame (spinebreaker level 3, a footfall, at most 0.9; 0 with reduced motion).
 //
 // COST. Sprites are toon-cached once each: the count per look is in SPRITES_2 (level 3, one librarian). A book is 1 drawImage in every look. Measured numbers: node scripts/art/looks-2-preview.mjs --cost.
@@ -38,13 +36,13 @@ export const BUILDS_2 = Object.keys(LOOKS2);
 export const LOOK_PERKS_2 = Object.fromEntries(Object.entries({
   bookmark: 'm_infinite', spinebreaker: 'm_demolition', plottwist: 'm_twist', dewey: 'm_congress', trilogy: 'm_saga', audiobook: 'm_surround', popup: 'm_finale', librarycat: 'm_colony', lastchapter: 'm_cliffhanger',
 }).filter(([b]) => LOOKS2[b]).map(([b, m]) => [b, [b, m]]));
-export const PATH_LIFE = 0.55, PATH_CAP = 8, PATH_PTS = 6, SPLIT_LIFE = 0.26;
+export const SPLIT_LIFE = 0.26;
 const NONE = {}, HIT_HALF = 56;
 /** Distinct sprites per look at level 3 with one librarian (test: warmLooks builds exactly these, and nothing is built while drawing). A hurt flash adds a white copy of the parts on show. */
 export const SPRITES_2 = Object.fromEntries(BUILDS_2.map((b) => [b, countOf(LOOKS2[b])]));
 function countOf(B) {
   const sum = (o, f) => Object.values(o || {}).reduce((n, v) => n + f(v), 0);
-  return B.book.frames + sum(B.hits, (h) => h[0]) + sum(B.glints, (h) => h[0]) + 2 + sum(B.path, () => 2) + sum(B.parts, ([, lit, n]) => (typeof n === 'function' ? n('courier').length : n) * (lit ? 8 : 1));
+  return B.book.frames + sum(B.hits, (h) => h[0]) + sum(B.glints, (h) => h[0]) + 2 + sum(B.parts, ([, lit, n]) => (typeof n === 'function' ? n('courier').length : n) * (lit ? 8 : 1));
 }
 export const isLook2 = (b) => !!b && Object.hasOwn(LOOKS2, b);
 export const lookLife2 = (b) => LOOKS2[b].life;
@@ -56,7 +54,6 @@ const bookSprite = (b, level, f) => { const k = LOOKS2[b].book; return spr(`l2|$
 const hitSprite = (b, name, v) => spr(`l2|${b}|hit|${name}|${v}`, LOOKS2[b].hits[name][2] || HIT_HALF, (g) => LOOKS2[b].hits[name][1](g, v));
 const glintSprite = (b, name, v) => spr(`l2|${b}|glint|${name}|${v}`, LOOKS2[b].hits[name][2] || HIT_HALF, (g) => LOOKS2[b].glints[name][1](g, v));
 const markSprite = (b, v) => spr(`l2|${b}|mark|${v}`, 20, (g) => LOOKS2[b].mark(g, v));
-const pathSprite = (b, name, thin) => { const q = LOOKS2[b].path[name]; return spr(`l2|${b}|path|${name}|${+thin}`, q[0], (g) => q[1](g, thin)); };
 const partSprite = (b, name, v, light) => { const [half, lit, , draw] = LOOKS2[b].parts[name], n = lit ? light : 0; return spr(`l2|${b}|part|${name}|${v}|${n}`, half, (g) => draw(g, lit ? bucketVec(n) : [0, 0], v)); };
 
 /** As stamp() in looks.js: sprite at (x, y), turned and scaled, at `alpha` of the current alpha; `band` skips the empty top and bottom of long thin art. */
@@ -92,20 +89,6 @@ export function mark2(ctx, b, level, x, y, k, seed = 0, s = NONE) {
   if (level < 2 || k >= 1) return; const z = level > 2 ? 1.35 : 1;
   stamp(ctx, markSprite(b, seed & 1), x, y, 0, z * (seed & 2 ? -1 : 1), z, 0.75 * Math.min(1, (1 - k) * 2) * lookFade(s));
 }
-
-// ---------------------------------------------------------------- the ribbon's path
-function pathAt(ctx, thin, b, level, pts, k, motion, s) {
-  if (!isLook2(b) || !LOOKS2[b].path || level < 2 || k >= 1 || !pts) return;
-  const strip = pathSprite(b, 'strip', thin), knot = pathSprite(b, 'knot', thin), a = (k < 0.5 ? 1 : (1 - k) * 2) * lookFade(s) * (thin ? 0.7 : 1), w = (level > 2 ? 1.2 : 1) * (motion ? 1 - k * 0.45 : 1);
-  const from = Math.max(0, pts.length - PATH_PTS * 2);   // a book that bounced for long keeps only its last corners
-  for (let i = from; i + 3 < pts.length; i += 2) {
-    const dx = pts[i + 2] - pts[i], dy = pts[i + 3] - pts[i + 1], d = Math.hypot(dx, dy); if (d < 6) continue;
-    stamp(ctx, strip, pts[i] + dx / 2, pts[i + 1] + dy / 2, Math.atan2(dy, dx), d / 120, w, a, 7);
-  }
-  for (let i = from + 2; i + 3 < pts.length; i += 2) stamp(ctx, knot, pts[i], pts[i + 1], 0, w, w, a);
-}
-export function drawLookPath(ctx, b, level, pts, k, motion = true, s = NONE) { pathAt(ctx, false, b, level, pts, k, motion, s); }
-export function drawLookPathTop(ctx, b, level, pts, k, motion = true, s = NONE) { additive(ctx, () => pathAt(ctx, true, b, level, pts, k, motion, s)); }
 
 // ---------------------------------------------------------------- an enemy torn in two
 const TEAR = [-1, -0.62, -0.3, 0.05, 0.4, 0.7, 1];
@@ -165,7 +148,6 @@ export function warm2(b, level, who = 'courier') {
   if (level < 2) return;
   for (const [name, [n]] of Object.entries(B.hits)) for (let v = 0; v < n; v++) { hitSprite(b, name, v); if (B.glints[name]) glintSprite(b, name, v); }
   markSprite(b, 0); markSprite(b, 1);
-  if (B.path) for (const name of Object.keys(B.path)) { pathSprite(b, name, false); pathSprite(b, name, true); }
   if (level < 3) return;
   for (const [name, [, lit, n]] of Object.entries(B.parts)) for (const v of typeof n === 'function' ? n(who) : Array.from({ length: n }, (_, i) => i)) for (let i = 0; i < (lit ? 8 : 1); i++) partSprite(b, name, v, i);
 }

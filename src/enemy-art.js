@@ -572,16 +572,6 @@ function drawBadge(ctx, e, top) {
   ctx.drawImage(flash ? white(c) : c, e.x - c.half * k, y - c.half * k, c.half * 2 * k, c.half * 2 * k);
 }
 
-/** Damp puddle decal: one cached dark-blue circle with a lighter rim (v1.22.0). Drawn scaled to the puddle's radius. */
-export const PUDDLE_HALF = 16;
-export function puddleSprite() {
-  return spr('puddle', PUDDLE_HALF, (g) => {
-    g.fillStyle = 'rgba(40,90,160,0.7)'; g.beginPath(); g.ellipse(0, 0, 14, 11, 0, 0, TAU); g.fill();
-    g.strokeStyle = 'rgba(150,205,255,0.8)'; g.lineWidth = 1.4; g.beginPath(); g.ellipse(0, 0, 14, 11, 0, 0, TAU); g.stroke();
-    g.strokeStyle = 'rgba(190,230,255,0.5)'; g.lineWidth = 0.9; g.beginPath(); g.ellipse(-3, -2, 5, 3, 0, 3.4, 5.6); g.stroke();   // a glint
-  });
-}
-
 /**
  * Every worm is ONE tube per colour (an outline pass, a base pass, a shadow side and a highlight toward the lamps, joint bands) instead of a row of circles.
  * With motion on, each segment sways a little sideways in a wave that travels down the chain (drawing only). The last segment wears a bookmark. Call before the enemy loop.

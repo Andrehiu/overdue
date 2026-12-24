@@ -27,7 +27,9 @@ import { bookOf } from './books.js';
 import { pieceFor } from './centrepiece.js';
 import { drawCentrepiece } from './art/centrepieces.js';
 import { isWaterType } from './water-enemies.js';
-import { shadowK, drawWorms, drawEnemy as drawArtEnemy, puddleSprite, PUDDLE_HALF } from './enemy-art.js';
+import { drawPuddles, drawPuddlesTop } from './art/puddles.js';
+import { drawWade } from './art/sunken.js';
+import { shadowK, drawWorms, drawEnemy as drawArtEnemy } from './enemy-art.js';
 import { drawHarbourmaster } from './art/harbourmaster.js';
 import { covered } from './pictures.js';
 import { titleCovers } from './title-shelf-live.js';
@@ -39,7 +41,7 @@ import { PLAYER } from './palette.js';
 import { perfMark } from './perf.js';
 import { poseOf } from './courier-motion.js';
 import { drawCourier, drawCourierBelow, drawCourierAbove, courierGhost } from './courier-art.js';
-import { tethered, TETHER, PUDDLE, stampProgress, STAMP, stampWarn } from './editions.js';
+import { tethered, TETHER, PUDDLE, puddleReach, puddleSlow, stampProgress, STAMP, stampWarn } from './editions.js';
 import { MONSTERS, BOSSES, addMonster, addBoss, tells } from './monsters.js';
 import { bossKind } from './bosses.js';
 import { dashIsNoise } from './special-rooms.js';
@@ -451,7 +453,7 @@ export function render() {
   mech.drawFloor?.(ctx);   // the room's mechanic: floor decals (wing 17's flooded stone)
   drawFallen(ctx);   // a beaten rogue author lies where it fell
   drawEntranceFloor(ctx);   // a new one's name, stamped on the floor
-  for (const s of puddles) drawPuddle(s);   // floor decals: under every enemy, the player and the lighting (v1.22.0)
+  drawPuddles(ctx, puddles, puddleReach(player.r), PUDDLE.life, settings.motion ? game.time : 0);   // floor decals: under every enemy, the player and the lighting (v1.22.0)
   if (FX) fxDrawFloor(ctx);
   for (const e of enemies) { if (isWaterType(e.type) || e.fixed || entranceHides(e)) continue; const k = shadowK(e, settings.motion); ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(e.x + 2, e.y + e.r * 0.8, e.r * 0.75 * k, e.r * 0.32 * k, 0, 0, TAU); ctx.fill(); }
   const tE = PERF ? performance.now() : 0;
@@ -467,7 +469,7 @@ export function render() {
     orbiterPositions().forEach((o, k) => { ctx.globalAlpha = Math.min(orbitRest[k] > 0 ? 0.4 : 1 - 0.55 * orbitCalm.k, overBoss(o.x, o.y, game.boss)); if (!drawLookOrbiter(ctx, o, ORBIT_SCALE)) drawBook(o.x, o.y, o.a * 2, PLAYER.orbit, ORBIT_SCALE); ctx.globalAlpha = 1; });
     const tP = PERF ? performance.now() : 0;
     drawPlayer();
-    mech.drawWade?.(ctx, player);
+    drawWading();
     if (PERF) perfMark('player', performance.now() - tP);
   }
   lib.drawRescue(ctx);
@@ -480,6 +482,7 @@ export function render() {
   if (FX) fxDrawWorld(ctx);
 
   if (settings.lights) { renderLights(); darkEdges(); }
+  drawPuddlesTop(ctx, puddles, puddleReach(player.r), player);
   drawLooksTop(ctx);
   drawWarmHit(ctx);
   mech.drawLit?.(ctx);   // after the lights, under every warning (the Conservatory's vine edges)
@@ -490,7 +493,7 @@ export function render() {
   if (FX) fxDrawTop(ctx);
   if (game.state !== 'title' && game.state !== 'gameover' && game.state !== 'dying') drawPlayerRim();
   if (settings.lights && settings.motion && game.state !== 'gameover') drawMotes();   // above the dark overlay: they sit in the lamp pools
-  // Damp puddles are on the floor layer (drawn before the enemies); Bound Together tethers are hazards, so above the dark overlay like the stamps
+  // Bound Together tethers are hazards, so above the dark overlay like the stamps
   for (const e of enemies) if (e.lead && tethered(e)) drawTether(e, e.mate);
   for (const s of stamps) drawStamp(s);   // above the dark overlay on purpose: a hazard must read at a glance (lighting itself unchanged)
   drawPage(ctx);
@@ -588,6 +591,13 @@ function drawMotes() {
   }
 }
 
+/** The water line round the player's feet, whenever water slows them: the room's (mech.wading) or a Damp monster's puddle. */
+const wadeEnv = { time: 0, motion: true }, wader = { x: 0, y: 0, r: 0 };
+function drawWading() {
+  const l = Math.max(mech.wading?.(player.x, player.y) || 0, puddles.length && puddleSlow(puddles, player.x, player.y, player.r) < 1 ? 1 : 0); if (!l) return;
+  wadeEnv.time = game.time; wadeEnv.motion = settings.motion; wader.x = player.x; wader.y = player.y; wader.r = touch.enabled ? 21 : 16;   // as big as they are drawn, so it lies round the feet
+  drawWade(ctx, wader, l, wadeEnv);
+}
 function drawPlayer() {
   const p = player, pose = poseOf(courier, p.aim, settings.motion), gs = touch.enabled ? 1.3 : 1;
   drawLooksUnderfoot(ctx, pose, gs);
@@ -723,13 +733,6 @@ function drawTether(a, b) {
   ctx.restore();
 }
 const TETHER_BREAK = TETHER.breakAfter;
-/** Damp puddle: the cached sprite, fading over its last 0.5 s. */
-function drawPuddle(s) {
-  const c = puddleSprite(), k = PUDDLE.r / 14, fade = Math.min(1, (PUDDLE.life - s.t) / 0.5);
-  ctx.globalAlpha = Math.max(0, fade) * 0.7;
-  ctx.drawImage(c, s.x - PUDDLE_HALF * k, s.y - PUDDLE_HALF * k, PUDDLE_HALF * 2 * k, PUDDLE_HALF * 2 * k);
-  ctx.globalAlpha = 1;
-}
 /** Due Date stamp (v1.21.1): bright enemy-red ring + faint fill, an arc that sweeps closed over 1.2 s, whiter pulse in the last 0.25 s. */
 function drawStamp(s) {
   const k = stampProgress(s), r = STAMP.r, warn = stampWarn(s), pulse = warn && Math.sin(s.t * 50) > 0;
