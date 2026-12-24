@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-23T22:07:22Z",
- "headline": "2.0 is ready: every check passes and the preview is up to date. It goes live only when you say \"ship\".",
+ "updated": "2026-12-24T00:16:54Z",
+ "headline": "2.0 gets one last change you asked for: everyone sees the bookshelf first. Then the full check again and the ship question. Nothing new is live.",
  "stages": [
   {
    "id": "s01",
@@ -198,8 +198,8 @@
    "id": "w43",
    "order": 8,
    "task": "Launch preparation (2.0)",
-   "latest": "Boss lines, tips, first win and How to play are done",
-   "note": "Done"
+   "latest": "Bookshelf first for everyone",
+   "note": "Until 09:20"
   },
   {
    "id": "w50",
@@ -259,13 +259,6 @@
  ],
  "asks": [
   {
-   "id": "a10",
-   "order": 0,
-   "title": "Ship 2.0?",
-   "link": "https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq",
-   "detail": "Write \"ship\" in the planner chat. It can't be rolled back to 1.31, only fixed forward."
-  },
-  {
    "id": "a3",
    "order": 1,
    "title": "Is the preview slower than the live game on your phone?",
@@ -288,6 +281,11 @@
   }
  ],
  "log": [
+  {
+   "id": "l55",
+   "at": "2026-12-24T00:16:54Z",
+   "text": "You chose: the bookshelf comes first for everyone, new players too"
+  },
   {
    "id": "l54",
    "at": "2026-12-23T22:07:22Z",

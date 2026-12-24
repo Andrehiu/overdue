@@ -1,21 +1,24 @@
-# Books status (updated 24 Dec 2026, 06:15 SGT)
+# Books status (updated 24 Dec 2026, 08:17 SGT)
 
-**State:** WAITING FOR OWNER ("ship" asked 24 Dec, 06:15 SGT)
+**State:** RUNNING (owner, 24 Dec 08:15 SGT: show the shelf to everyone before launch; not yet "ship")
 **Planner:** Overdue · planning 15, session_014kswNkh3ZM3C7uX4ZMpAjB (depth 2 of 8), branch `claude/affectionate-lovelace-3a52mz`. Took over from planning 14 (session_014kswNkPim7gw48MMmaDYwY, stopped).
-**Shared branch / release candidate:** `claude/books-200` @ **70e2f26**, version 2.0.0. Full QA here 2,053 passed, 0 failed (1 fps warning, no GPU); unit tests 864 pass; its CI run 51444265397 green. `origin/main` (adf9374) is an ancestor. **Stages merged:** 17 of 17. Don't push to it before the ship: the candidate is this exact commit.
+**Shared branch / release candidate:** `claude/books-200` @ **70e2f26**, version 2.0.0. Full QA here 2,053 passed, 0 failed (1 fps warning, no GPU); unit tests 864 pass; its CI run 51444265397 green. `origin/main` (adf9374) is an ancestor. **Stages merged:** 17 of 17. A new candidate follows after the shelf-first change.
 **Now:** the launch, `docs/plans/launch-2.0.md`. `main` is untouched; the owner has NOT said "ship".
 **Preview:** https://claude.ai/artifact/CBzv11PcsvgqZnNnYNMJaq (70e2f26). **Dashboard:** https://claude.ai/artifact/JY7B7d4EiqqAbJ6AmgCTPj, updated from `docs/plans/progress.json` (how: top of the archive).
 **History, merge log, older notes:** `docs/plans/books-status-archive.md`. Search it before asking or redoing something.
 
 ## Running
-Nothing. 2.0 waits for the owner.
+| Session | Task | Branch | Until (SGT) |
+|---|---|---|---|
+| session_014kswNkNRNfAQ1ikeCisWQo (menus) | Shelf first for everyone, chapter names clear of the "New" tag, tester line off the buttons | `claude/menus-shelf-first` (or `claude/menus-style`) | 09:20 |
 
-Free, keep their machines: authors artist session_014kswNmpM8geuTrHGCjumMD, mix A session_014kswNkv3f4iJFCJyxM8o1v, menus session_014kswNkNRNfAQ1ikeCisWQo, fixer session_014kswNhE9i4Xd7ecyfX3ZbL, session B session_014kswNjfncx6q9RftK3kow8.
+Free, keep their machines: authors artist session_014kswNmpM8geuTrHGCjumMD, mix A session_014kswNkv3f4iJFCJyxM8o1v, fixer session_014kswNhE9i4Xd7ecyfX3ZbL, session B session_014kswNjfncx6q9RftK3kow8.
 
 **Last balance changes (bot wins, 96-120 games):** wing 2 84% (target 80), 4 68% (70), 7 53% (60), 16 33 -> 68% (spawnMult 1.7, eliteShare 0.65), 31 59 -> 51% (target 42; hpBoost 1.55). Still easy, accepted: 34 and 35 (+16, +12 over 48 games).
 
 ## Next
-1. Owner writes "ship": follow "After ship" in launch-2.0.md with 70e2f26.
+1. Review and merge the shelf change, full QA here and in CI on the new candidate, update the preview, then ask "ship" again. Before asking the owner to try something in the preview, walk the path yourself from an EMPTY save (missed on 24 Dec).
+   After "ship": follow launch-2.0.md with the new commit.
 2. Done 07:05: 70e2f26 merged into next-210 (e1f00f6; 932 unit tests pass; its full QA 2,059 passed, 2 failed, both explained in Notes).
 3. After the ship: lessons to docs/lessons.md, a row in docs/retro.md, ROADMAP.md state, 2.0.1 list below.
 

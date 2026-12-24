@@ -19,7 +19,7 @@ Overdue’s story mode becomes seven books of five chapters, shipped as **one bi
 - **22 Dec, The Western:** monsters stop arriving during a duel. After a clean draw everything on screen is cleared, there is a brief respite, then monsters come again.
 - **22 Dec 19:35, latest: up to 4 sessions at once**, art included, until the owner says otherwise.
 - **22 Dec: two small fixes go into stage 4:** long names no longer cut off in the room label (limit is 18 characters, "The Restricted Section" has 22), and the Codex pop-up moves off the game-over heading.
-- **22 Dec: marked as v2.0, with a bigger notice on the title screen.** The title shows v2.0. Returning players see one large "Overdue 2.0" notice on the title screen the first time they open it: the shelf of seven books, noise and librarians, each in one plain line, and one button to the bookshelf. It shows once and fits a landscape iPhone without scrolling. New players skip it and go straight to their first book.
+- **22 Dec: marked as v2.0, with a bigger notice on the title screen.** The title shows v2.0. Returning players see one large "Overdue 2.0" notice on the title screen the first time they open it: the shelf of seven books, noise and librarians, each in one plain line, and one button to the bookshelf. It shows once and fits a landscape iPhone without scrolling. New players skip the notice. (Owner, 24 Dec: they no longer skip the shelf.)
   - It replaces the small what's-new cards of stages 1 to 17 (1.32's noise card included): players jump from 1.31 to 2.0, so they get one notice.
   - Drawn by the bookshelf art session in wave 2 (three looks, one pick). Built in stage 4, final words after stage 17.
   - The installed app's icon and name stay as they are, because changing them makes everyone add the game again.
@@ -218,7 +218,7 @@ Renovations, the Book Bag, perk cards and doors keep their layouts.
 - From the title, a returning player starts the next chapter in at most two taps.
 - Everything fits a landscape iPhone without scrolling, clear of the notch, and fills an iPad.
 - State is never shown by colour alone: locked, new, cleared and lost each have their own shape or mark.
-- A new player sees one open book and one Start button.
+- Everybody sees the shelf first (owner, 24 Dec): title, shelf, book, play. A new player sees one open book, six chained ones, and one Start button that starts chapter 1 straight from the shelf.
 - The Hall of Fame and endless mode stay easy to reach from the title.
 
 **Main menu, chosen by the owner:** the Shelf. Seven spines stand on a lamp-lit shelf, and tapping one opens it to its chapters. A tappable mock-up of the shelf and the open book is in [Overdue hearts and bookshelf](https://claude.ai/artifact/UPFxxHFjraWsRcnEC748Bp). Follow its layout; the finished art comes from the Opus session.
