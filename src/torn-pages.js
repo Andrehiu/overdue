@@ -32,6 +32,12 @@ export function hintLines(lostWing) {
   return [`Hidden in chapter ${chapterOf(+w)}.`, PAGES[w].when === 'loud' ? 'Skip SHHH!, get to Riot there.' : `Stay quiet for ${QUIET_S} s there.`];
 }
 
+/** The line on the Paused screen: only where a page can drop right now (same rooms as newHunt). */
+export function pauseClue(where) {
+  const h = newHunt({ story: true, ...where });
+  return h ? `A torn page hides here. ${h.when === 'loud' ? 'Skip SHHH! and get to Riot.' : `Stay quiet for ${QUIET_S} s.`}` : '';
+}
+
 /** The hunt for this room, or null: story rooms of a hiding chapter from room 2, never the boss room, never once it is owned. */
 export function newHunt({ story, wing, room, boss, owned = [] }) {
   const p = PAGES[wing];
