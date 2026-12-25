@@ -4,7 +4,7 @@ The plan and the owner's decisions, kept current by the planner session. **Plann
 Coder sessions are tagged `overdue-coder` and titled `Overdue · v<version> <topic>`; their prompts are saved in `docs/handoffs/`.
 
 ## Current state (planning 15, 2026-12-24)
-- **Live: v2.0.0 (f751140)**, with 2.1 inside, on the owner's "Ship it", Pages green 24 Dec 17:48 SGT. Seven books, noise, librarians, 14 special rooms. Critics 7.5 and 7.5. Next: **2.0.1** (fixes; list in `docs/plans/books-status.md` Notes and `docs/plans/roadmap-2x.md`), then the roadmap. No way back to 1.31: roll forward only.
+- **Live: v2.0.1 (e46dc1d)**, on the owner's "Ship", Pages green 25 Dec 10:27 SGT: phone fixes, less lag, calmer fights, book pages, New librarian! screen. v2.0.0 (with 2.1 inside) went live 24 Dec. Next: the story (owner picks the premise), then 2.2 library and looks (`claude/next-220`), then `docs/plans/roadmap-2x.md`. No way back to 1.31: roll forward only.
 - **Releases after 2.0 (owner, 23 Dec: "Make a product roadmap and do as much work as we can first"): `docs/plans/roadmap-2x.md`.** Built on `claude/next-210`; 2.0 goes first.
 - **FOLLOW `docs/plans/books.md` (owner, 22 Dec).** Story becomes seven books of five chapters, built in 17 stages on `claude/books-200`, tested once at the end, shipped once as v2.0.0 on the owner's "ship". Live progress: `docs/plans/books-status.md`. Chapter and monster detail: `docs/plans/books-direction.md`. `main` stays v1.31.0.
 - The older plans below (R2/R3 cast, perk-looks 1.31, wings 19-20, Acts III-V drafts) are replaced by the books plan where they overlap.

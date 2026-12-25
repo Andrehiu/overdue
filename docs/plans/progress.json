@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-24T19:36:46Z",
- "headline": "Overdue 2.0 is live. Five helpers are now fixing everything on the 2.0.1 list.",
+ "updated": "2026-12-25T02:28:13Z",
+ "headline": "2.0.1 is live. Next: the story you choose, then the library and looks.",
  "stages": [
   {
    "id": "s01",
@@ -330,32 +330,25 @@
  ],
  "next": [
   {
-   "id": "n11",
+   "id": "n18",
    "order": 1,
-   "title": "One question: ship 2.0?",
-   "detail": "After the clearer water: full check, preview, then your \"ship\"."
+   "title": "Play 2.0.1 on your phone",
+   "detail": "Especially a crowded Sunken Stacks room: is the lag gone, and can you tell your attacks from the enemy's?"
   },
   {
-   "id": "n16",
+   "id": "n19",
    "order": 2,
-   "title": "After the ship: play on phones",
-   "detail": "The 15-item phone list, then five real people."
+   "title": "The story",
+   "detail": "Pick one of the eight ideas, A to H. My pick is A, The book nobody borrowed."
   },
   {
-   "id": "n17",
+   "id": "n20",
    "order": 3,
-   "title": "2.0.1",
-   "detail": "Pick up a chapter after closing the app, stronger Ricochet and other weak perks, small perk-screen fixes."
+   "title": "The library and looks",
+   "detail": "Built. Needs the 2.0.1 fixes added, a full check and your ship. After Sunday 27 Dec."
   }
  ],
  "asks": [
-  {
-   "id": "a3",
-   "order": 1,
-   "title": "Does 2.0 run smoothly on your iPhone?",
-   "link": "https://andrehiu.github.io/overdue/",
-   "detail": "Best test: The Sunken Stacks, chapter 3 boss. Seven taps on the version line of the title open every chapter."
-  },
   {
    "id": "a1",
    "order": 2,
@@ -369,9 +362,20 @@
    "title": "How do the duel’s quick shots feel?",
    "link": "https://claude.ai/artifact/WWcuSiBsP3mTP26t1oh9hp",
    "detail": "Right, too fast or too slow. Default: keep the speed as it is."
+  },
+  {
+   "id": "a4",
+   "order": 1,
+   "title": "Which story, A to H?",
+   "detail": "My pick is A, The book nobody borrowed. A mix is fine too."
   }
  ],
  "log": [
+  {
+   "id": "l96",
+   "at": "2026-12-25T02:28:13Z",
+   "text": "2.0.1 is live"
+  },
   {
    "id": "l95",
    "at": "2026-12-24T19:36:46Z",
