@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-26T16:21:26Z",
- "headline": "2.0.1 is live. The story is written and waits for your OK.",
+ "updated": "2026-12-26T17:09:24Z",
+ "headline": "2.0.1 is live. The story gets built from 09:05 on Sunday.",
  "stages": [
   {
    "id": "s01",
@@ -339,7 +339,7 @@
    "id": "n19",
    "order": 2,
    "title": "The story",
-   "detail": "Written out in full. Read it, then say yes or what to change."
+   "detail": "You said yes. Three helpers build it from Sunday 09:05, then a full check, then your ship."
   },
   {
    "id": "n20",
@@ -362,15 +362,14 @@
    "title": "How do the duel’s quick shots feel?",
    "link": "https://claude.ai/artifact/WWcuSiBsP3mTP26t1oh9hp",
    "detail": "Right, too fast or too slow. Default: keep the speed as it is."
-  },
-  {
-   "id": "a4",
-   "order": 1,
-   "title": "Is the story right?",
-   "detail": "Every new line is on one page, with an ending you can try."
   }
  ],
  "log": [
+  {
+   "id": "l98",
+   "at": "2026-12-26T17:09:24Z",
+   "text": "You said yes to the story. Building starts Sunday 09:05"
+  },
   {
    "id": "l97",
    "at": "2026-12-26T16:21:26Z",

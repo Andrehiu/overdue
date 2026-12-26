@@ -1,6 +1,6 @@
 # The story: O. Verdue (draft for the owner, 27 Dec 2026)
 
-Status: written, not approved, nothing built. Premise A, "The book nobody borrowed", chosen by the owner on 27 Dec ("Yeah sounds cool").
+Status: approved by the owner on 27 Dec ("Yes"), building as 2.1.0: `docs/handoffs/2.1.0-story.md`. Premise A, "The book nobody borrowed", chosen by the owner on 27 Dec ("Yeah sounds cool").
 
 ## In short
 A shy writer signed his first book O. VERDUE. Everyone read it as the late stamp and dropped it in the returns bin. He tried six more under made-up names; nobody borrowed those either, and the stories grew loud. So he wrote a night-shift worker who opens every book: you. The seven final bosses = voices in his head, each a reason he gave up; the chapter 1-4 bosses = his made-up names (the Harbourmaster is a character, not a name); librarians = people he crossed out; the Quiet One = the librarian who said SHHH!, written without a mouth; a lost shift = he crosses you out and writes you again; Ira Sure (chapter 4 of The Unwritten) = the version before you.
