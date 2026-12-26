@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-25T02:28:13Z",
- "headline": "2.0.1 is live. Next: the story you choose, then the library and looks.",
+ "updated": "2026-12-26T16:21:26Z",
+ "headline": "2.0.1 is live. The story is written and waits for your OK.",
  "stages": [
   {
    "id": "s01",
@@ -339,7 +339,7 @@
    "id": "n19",
    "order": 2,
    "title": "The story",
-   "detail": "Pick one of the eight ideas, A to H. My pick is A, The book nobody borrowed."
+   "detail": "Written out in full. Read it, then say yes or what to change."
   },
   {
    "id": "n20",
@@ -366,11 +366,16 @@
   {
    "id": "a4",
    "order": 1,
-   "title": "Which story, A to H?",
-   "detail": "My pick is A, The book nobody borrowed. A mix is fine too."
+   "title": "Is the story right?",
+   "detail": "Every new line is on one page, with an ending you can try."
   }
  ],
  "log": [
+  {
+   "id": "l97",
+   "at": "2026-12-26T16:21:26Z",
+   "text": "The story is written, every line of it"
+  },
   {
    "id": "l96",
    "at": "2026-12-25T02:28:13Z",
