@@ -28,7 +28,7 @@ import { captureAtmosphere, motionReading } from './atmosphere.mjs';
 import { captureCast } from './cast.mjs';
 import { captureDressing, captureHud, hudSafeArea } from './dressing.mjs';
 import { captureLooks, goldTip, PICTURES } from './looks.mjs';
-import { SIZES as WARDROBE_SIZES, wardrobeCheck } from './wardrobe.mjs';
+import { SIZES as WARDROBE_SIZES, coverFlow, wardrobeCheck } from './wardrobe.mjs';
 import { pagesCheck } from './pages.mjs';
 import { storyCheck } from './story.mjs';
 import { bossClear, farewell, lateArrivals } from './boss-clear.mjs';
@@ -2468,6 +2468,12 @@ async function shopWidthFlow() {
   }
   return record.list;
 }
+async function coversFlow() {   // 2.2: a bought cover stays on thrown books at perk levels 1 and 2
+  const record = recorder(), dir = join(OUT, 'wardrobe'); await mkdir(dir, { recursive: true });
+  try { const bad = await coverFlow(browser, { ...devices['iPhone 13 landscape'], viewport: { width: 844, height: 390 } }, URL0.replace('?debug=1', ''), (n) => join(dir, `cover-${n.replace(' ', '-')}.png`)); record('wardrobe/covers', 'Comic stays on the thrown book with a perk at 1/3 and 2/3; at 3/3, Masterwork, a combo and with the free cover the perk\'s own book flies', !bad.length, bad.join('; ')); }
+  catch (e) { record('wardrobe/covers', 'covers flow completed', false, e.message.split('\n')[0]); }
+  return record.list;
+}
 async function wardrobeFlow(size) {   // 2.2: outfits and book covers, the Looks tab
   const record = recorder(), area = `wardrobe/${size[0]}`, dir = join(OUT, 'wardrobe');
   await mkdir(dir, { recursive: true });
@@ -3667,6 +3673,7 @@ async function basicsFlow() {
   if (want('dressing')) tasks.push(() => dressingFlow());
   if (want('buttons')) tasks.push(() => buttonsFlow());
   if (want('menus') || want('shop')) tasks.push(() => shopWidthFlow());
+  if (want('looks') || want('wardrobe')) tasks.push(() => coversFlow());
   if (want('menus') || want('wardrobe')) for (const z of WARDROBE_SIZES) tasks.push(() => wardrobeFlow(z));
   if (want('roomtext')) for (const [n, w, h] of [['844x390', 844, 390], ['667x331', 667, 331], ['ipad', 1180, 820], ['portrait', 390, 844]]) tasks.push(() => roomTextFlow(n, { width: w, height: h }));
   if (want('specials')) for (const [n, w, h] of [['844x390', 844, 390], ['667x331', 667, 331], ['ipad', 1180, 820], ['portrait', 390, 844]]) tasks.push(() => specialsFlow(n, { width: w, height: h }));

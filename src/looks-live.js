@@ -8,8 +8,10 @@ import { poseOf } from './courier-motion.js';
 import { costumeFit } from './art/librarians-2.js';
 import * as moment from './look-moments.js';
 import { clamp } from './util.js';
+import { worn } from './wardrobe.js';
+import { PLAYER } from './palette.js';
 import {
-  leadLook, secondLook, isCombo, looksLike, costumeOf, effectLevel, warmLooks, setLookScale, lookLife, lookShake, HIT_CAP, MARK_CAP, MARK_LIFE, UNLOCK_LIFE, SPLIT_LIFE,
+  leadLook, secondLook, isCombo, looksLike, costumeOf, effectLevel, coverStays, drawLookCover, warmLookCover, warmLooks, setLookScale, lookLife, lookShake, HIT_CAP, MARK_CAP, MARK_LIFE, UNLOCK_LIFE, SPLIT_LIFE,
   drawLookMark, drawLookUnlock, drawLookHit, drawLookHitTop, drawLookBolt, drawLookBoltTop, drawLookBook,
   drawLookSplit, drawLookFloor, drawLookCourierUnder, drawLookCourierOver,
 } from './art/looks.js';
@@ -42,6 +44,7 @@ export function syncLook() {
   lead.build = build; lead.level = level; s.second = lead.second = second;
   clearLooks();
   warmLooks(build, level, game.who, second);
+  if (coverStays(build, level, worn.cover)) warmLookCover(build, level, second, worn.cover);
 }
 
 const is = (b) => looksLike(lead.build, b);   // this look, or a combo with it as one of its two perks
@@ -159,15 +162,22 @@ function eachBolt(ctx, draw) {
   ctx.globalAlpha = was;
 }
 
-/** Layer 2: a thrown book in the lead look. False = draw it as before (side, split and saga books keep their own look, but for the two combos about them). */
+/** What a thrown book wears: 'cover' = the cover you bought with the lead perk round it, 'look' = the lead perk's own book, null = as before (side, split and saga books keep their own look, but for the two combos about them). */
+export function thrownWears(b) {
+  if (!lead.build || !(b.child && lead.build === 'unreliable') && (!b.look || (b.margin && lead.build !== 'crossfire') || b.child)) return null;   // Crossfire is about the angled books, so they wear the look too
+  return b.color === PLAYER.book && coverStays(lead.build, lead.level, worn.cover) ? 'cover' : 'look';
+}
+/** Layer 2: a thrown book in the lead look. False = draw it as before. */
 export function drawLookThrown(ctx, b) {
-  if (!lead.build) return false;
+  const wears = thrownWears(b); if (!wears) return false;
   s.half = undefined; s.age = b.age;
-  if (b.child && lead.build === 'unreliable') {   // the split book's two halves fly on as two different halves
+  if (b.child) {   // Unreliable: the split book's two halves fly on as two different halves
     if (!halves.has(b)) halves.set(b, side++ & 1);
     s.half = halves.get(b);
-  } else if (!b.look || (b.margin && lead.build !== 'crossfire') || b.child) return false;   // Crossfire is about the angled books, so they wear the look too
-  drawLookBook(ctx, lead.build, lead.level, b.x, b.y, Math.atan2(b.vy, b.vx), game.time, settings.motion, b.scale || 1, s);
+  }
+  const angle = Math.atan2(b.vy, b.vx);
+  if (wears === 'cover') drawLookCover(ctx, lead.build, lead.level, worn.cover, b.x, b.y, angle, game.time, settings.motion, b.scale || 1, s);
+  else drawLookBook(ctx, lead.build, lead.level, b.x, b.y, angle, game.time, settings.motion, b.scale || 1, s);
   return true;
 }
 /** Audiobook: the records are what circles the librarian. */

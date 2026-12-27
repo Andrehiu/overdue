@@ -85,7 +85,7 @@ import { startCardLoops, cardCost } from './card-loops.js';
 import { iconEl, setText, upgradeIcon } from './icons.js';
 import { icon } from './art/menu-icons.js';
 import { PERK_COLOR } from './art/menu-colors.js';
-import { lookRoomStart, lookKilled, lookCleared, lookRate, lookSkip, lookHolding, syncLook, clearLooks, lookThrown, lookBookHit, lookZap, lookPop, lookWall, lookPierce, lookBounce, lead as lookLead } from './looks-live.js';
+import { lookRoomStart, lookKilled, lookCleared, lookRate, lookSkip, lookHolding, syncLook, thrownWears, clearLooks, lookThrown, lookBookHit, lookZap, lookPop, lookWall, lookPierce, lookBounce, lead as lookLead } from './looks-live.js';
 import { makeEnemy, materialise, updateSpawning, updateEnemies, waterHunt, ghostStat, STORY_ENEMY_SCALE } from './enemies.js';
 
 // ======================================================================
@@ -2057,7 +2057,7 @@ if (DEBUG) {
     noiseTide: tideState, inkEscape, useMechanic: (hooks) => { addMechanic('qa', hooks); qaMechanic = 'qa'; }, setTide: (t) => { game.tideT = t; game.tidePh = tidePhase(t).phase; },   // QA: jump to a point of the tide cycle (v1.30.0)
     bossStripX0, render, god: () => { player.hp = 999; stats.maxHp = 999; },
     grant: (id) => { if (!game.owned[id] || byId(id).kind !== 'master') take(byId(id)); },   // a Masterwork already granted by its 3/3 is not applied twice
-    get statusMetrics() { return sm; }, get look() { return lookLead; }, cardCost, zaps, statusSprite, get runCounters() { return rl; }, get lastRun() { return game.lastRun; }, ui: () => ({ uiK, viewScale, dpr, W, H, UW, UH }), sharpness: (d) => { setView(d, viewScale, uiK, UW, UH); canvas.width = Math.round(parseFloat(stage.style.width) * d); canvas.height = Math.round(parseFloat(stage.style.height) * d); },
+    get statusMetrics() { return sm; }, get look() { return lookLead; }, thrownWears, cardCost, zaps, statusSprite, get runCounters() { return rl; }, get lastRun() { return game.lastRun; }, ui: () => ({ uiK, viewScale, dpr, W, H, UW, UH }), sharpness: (d) => { setView(d, viewScale, uiK, UW, UH); canvas.width = Math.round(parseFloat(stage.style.width) * d); canvas.height = Math.round(parseFloat(stage.style.height) * d); },
     showCards: (ids) => renderCards(ids.map(byId)),
     showHealPick, waveCleared, forceEvent, pickupsList: () => pickups, hazardsList: () => hazards, get page() { return pageSpot(); }, get event() { return game.event; },
     showFreePerk: (id, label) => { queueFreePerk(byId(id), label); flushFreePerks(); }, showUpgrades, showDoors, nextRoom, texts, get cursedOffer() { return game.cursedOffer; }, takeCursed: (take) => { cardsArmedAt = 0; resolveCursedOffer(take); }, get rareId() { return game.rareId; }, get door() { return game.door; },

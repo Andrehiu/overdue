@@ -1,4 +1,6 @@
 // The Looks tab (2.2): real taps at every size asked for. Try on, buy with a double tap, too dear, wear, close and open again; nothing cut off, text 11 px, taps 44 px (40 at 667x331).
+import { writeFile } from 'node:fs/promises';
+
 export const SIZES = [['844x390', 844, 390], ['667x331', 667, 331], ['951x669', 951, 669], ['ipad', 1180, 740], ['ipad-4x3', 1024, 768], ['portrait', 390, 844]];
 
 export async function wardrobeCheck(browser, [name, width, height], url, shot) {
@@ -41,4 +43,29 @@ export async function wardrobeCheck(browser, [name, width, height], url, shot) {
   if (shot) await page.screenshot({ path: shot });
   await ctx.close();
   return [...bad, ...errors];
+}
+
+/** In a real fight (book 1): what each thrown book wears, with Comic on and with the free cover, for Leaky Pen 1, 2 and 3, its Masterwork, and a combo. Pictures of the fight go to `dir`. */
+export async function coverFlow(browser, device, url, picture) {
+  const bad = [], CASES = [['level 1', ['leakypen'], 'cover'], ['level 2', ['leakypen', 'leakypen'], 'cover'], ['level 3', ['leakypen', 'leakypen', 'leakypen'], 'look'], ['Masterwork', ['leakypen', 'leakypen', 'leakypen', 'm_indelible'], 'look'], ['combo', ['leakypen', 'static', 'conductive'], 'look']];
+  const one = async (cover) => {
+    const ctx = await browser.newContext({ ...device, deviceScaleFactor: 2 }), page = await ctx.newPage(); page.on('pageerror', (e) => bad.push(e.message));
+    await ctx.addInitScript((cover) => { window.__qaNoNotice = true; localStorage.setItem('overdue.progress.v1', JSON.stringify({ v: 1, fines: 0, lifetime: 9000, cleared: [1, 2, 3], unlocked: 3, wardrobe: cover ? { own: [cover], cover } : undefined })); }, cover);
+    await page.goto(`${url}${url.includes('?') ? '&' : '?'}debug=1`); await page.waitForFunction(() => window.__overdue);
+    for (const [name, grants, want] of CASES) {
+      const { got, png } = await page.evaluate((grants) => {
+        const O = __overdue;
+        O.drive(true); O.unlockAll(); O.startRun('story', 3); O.startWave(5); for (const id of grants) O.grant(id);
+        const book = () => O.books.some((b) => b.look && !b.margin && !b.child); let i = 0;
+        for (; i < 1200 && !(i > 240 && book()); i++) { O.setBotInput({ x: Math.cos(i / 150), y: Math.sin(i / 150) }); O.stepN(1); O.player.hp = O.stats.maxHp; O.player.inv = 1; if (i % 60 === 0 && O.enemies.length < 6) { const e = O.makeEnemy('bunny', O.player.x + 150, O.player.y - 60); e.hp = e.maxHp = 50; } }
+        O.render(); const png = document.querySelector('canvas').toDataURL(), on = O.books.filter((b) => b.look && !b.margin && !b.child).map(O.thrownWears);
+        return { got: [...new Set(on)].join() || `none after ${i} steps`, png };
+      }, grants);
+      const expect = cover || want !== 'cover' ? want : 'look'; if (got !== expect) bad.push(`${cover || 'free cover'}, ${name}: ${got}, not ${expect}`);
+      if (picture && cover) await writeFile(picture(name), Buffer.from(png.split(',')[1], 'base64'));
+    }
+    await ctx.close();
+  };
+  await Promise.all([one('comic'), one(null)]);
+  return bad;
 }

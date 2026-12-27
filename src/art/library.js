@@ -76,13 +76,26 @@ const ROOM = {
   cafe(g, n) {
     const w = ROOM_W, f = FLOOR;
     tBox(g, 12, f - 86, 58, 8, 2, '#8a5a34'); books(g, 17, f - 87, 46);
-    if (n < 2) { tBox(g, 40, f - 10, 70, 8, 2, '#5b4334'); return; }
+    g.fillStyle = '#8e4a7a'; g.beginPath(); g.ellipse(w / 2, f + 14, 74, 9, 0, 0, 7); g.fill(); inked(g, 2); g.strokeStyle = '#d9b48a'; g.lineWidth = 1.6; g.beginPath(); g.ellipse(w / 2, f + 14, 66, 6.4, 0, 0, 7); g.stroke();
+    if (n === 1) {   // the first win: a clean floor, one table under the lamp, and a big steaming cup of night tea
+      const x = w / 2;
+      tBox(g, x - 4, f - 34, 8, 40, 2, '#5a3818'); tBox(g, x - 18, f + 3, 36, 6, 3, '#5a3818'); tEll(g, x, f - 36, 46, 9, '#d9b48a');
+      tEll(g, x, f - 40, 21, 4.6, '#f3ead2');
+      g.strokeStyle = INK; g.lineWidth = 8; g.beginPath(); g.arc(x + 15, f - 55, 7, -1.5, 1.5); g.stroke(); g.strokeStyle = '#46d1be'; g.lineWidth = 3.6; g.beginPath(); g.arc(x + 15, f - 55, 7, -1.5, 1.5); g.stroke();
+      tBox(g, x - 15, f - 67, 30, 26, 7, '#46d1be'); fillEll(g, x, f - 65, 12, 3, '#9a5a24');
+      g.save(); g.translate(x, f - 70); g.scale(1.5, 1.5); steam(g, 0, 0); g.restore();
+      tBox(g, w - 62, f - 26, 34, 5, 2, '#a5713f'); tBox(g, w - 58, f - 22, 5, 22, 1, '#5a3818'); tBox(g, w - 37, f - 22, 5, 22, 1, '#5a3818');   // a stool, and the broom that did it
+      g.save(); g.translate(w - 14, f); g.rotate(0.12); tBox(g, -2.5, -92, 5, 72, 2, '#a5713f'); tPoly(g, [[-5, -24], [5, -24], [11, -1], [-11, -1]], '#e0b95a'); g.restore();
+      return;
+    }
     tBox(g, w - 104, f - 46, 92, 46, 5, '#8a5a34'); box(g, w - 98, f - 38, 80, 30, 3, '#6f4526'); tBox(g, w - 110, f - 54, 104, 10, 3, '#d9b48a');
     tBox(g, w - 54, f - 90, 36, 36, 5, '#9aa6b2'); fillEll(g, w - 36, f - 79, 5, 5, '#1f2a33'); box(g, w - 46, f - 68, 20, 4, 1, '#2a333c');
-    tEll(g, 60, f - 34, 32, 7, '#d9b48a'); tBox(g, 56, f - 28, 8, 28, 2, '#5a3818'); tBox(g, 46, f - 50, 15, 13, 3, '#f3ead2');
-    if (n < 3) return;
-    steam(g, 54, f - 54); tEll(g, 74, f - 41, 9, 3, '#ffffff'); tEll(g, 72, f - 44, 4.5, 3, '#c98845'); tEll(g, 79, f - 44, 4.5, 3, '#c98845');
+    tEll(g, 60, f - 34, 32, 7, '#d9b48a'); tBox(g, 56, f - 28, 8, 28, 2, '#5a3818'); tBox(g, 46, f - 50, 15, 13, 3, '#46d1be'); steam(g, 54, f - 54);
+    if (n < 3) { tEll(g, w - 86, f - 57, 15, 3, '#ffffff'); for (const d of [-7, 1, 8]) tBox(g, w - 89 + d, f - 65, 6, 7, 1.5, '#e3b265'); return; }   // the shortbread
+    tEll(g, 74, f - 41, 9, 3, '#ffffff'); tEll(g, 72, f - 44, 4.5, 3, '#c98845'); tEll(g, 79, f - 44, 4.5, 3, '#c98845');
     tBox(g, w - 94, f - 68, 13, 13, 3, '#46d1be'); tBox(g, w - 76, f - 68, 13, 13, 3, '#f3ead2'); steam(g, w - 70, f - 71);
+    g.strokeStyle = INK; g.lineWidth = 2; g.beginPath(); g.moveTo(0, 14); g.quadraticCurveTo(w / 4, 40, w / 2 - 14, 12); g.moveTo(w / 2 + 14, 12); g.quadraticCurveTo(w * 0.75, 40, w, 14); g.stroke();   // a string of lights
+    for (const [x, y, c] of [[22, 21, '#ffd54a'], [54, 27, '#8fdcd6'], [88, 25, '#ffd54a'], [w - 88, 25, '#ffd54a'], [w - 54, 27, '#8fdcd6'], [w - 22, 21, '#ffd54a']]) { fillEll(g, x, y + 2, 9, 9, 'rgba(255,214,120,.22)'); tEll(g, x, y + 3, 3.6, 4.4, c, undefined, 0, 2.4); }
     sleepingCat(g, w / 2 + 8, f, 0.62);
   },
   map(g, n) {
@@ -131,8 +144,9 @@ export function drawRoom(g, id, step, has) {
   for (let x = 0; x < w; x += 48) box(g, x + (step ? 0 : 3), f, 1.6, 30, 0, 'rgba(0, 0, 0, .35)');
   box(g, 0, f, w, 2.5, 0, INK);
   if (!step) { ruin(g, id); g.restore(); return; }
-  if (step >= 2) lamp(g, id === 'map' ? 180 : w / 2, 26, step >= 3);
+  const cafe = id === 'cafe';   // the first and cheapest step of all: its lamp burns from step 1, so 750 fines feel like a win
+  if (cafe || step >= 2) lamp(g, id === 'map' ? 180 : w / 2, 26, cafe || step >= 3);
   ROOM[id](g, step, has);
-  if (step < 3) { g.fillStyle = step === 1 ? 'rgba(8, 4, 14, .42)' : 'rgba(8, 4, 14, .2)'; g.fillRect(0, 0, w, h); }
+  if (step < 3 && !cafe) { g.fillStyle = step === 1 ? 'rgba(8, 4, 14, .42)' : 'rgba(8, 4, 14, .2)'; g.fillRect(0, 0, w, h); }
   g.restore();
 }

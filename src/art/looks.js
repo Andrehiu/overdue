@@ -41,7 +41,8 @@ import { COMBO_PARTS, isCombo, looksLike, costumeOf, effectLevel, leadOf, second
 export { setLookScale } from './looks-turned.js';
 export { LOOK_COL } from './looks-base.js';
 export { SPLIT_LIFE, lookFade, lookShake, drawLookSplit } from './looks-2.js';
-export { isCombo, looksLike, costumeOf, effectLevel } from './looks-rules.js';
+export { isCombo, looksLike, costumeOf, effectLevel, coverStays } from './looks-rules.js';
+import { coverBook, warmCover } from './looks-cover.js';
 export const COMBO_BUILDS = Object.keys(COMBO_PARTS);
 
 export const BUILDS = ['ink', 'zap', 'crit', ...BUILDS_2];
@@ -113,6 +114,12 @@ export function drawLookBook(ctx, build, level, x, y, angle, t = 0, motion = tru
   const c = bookSprite(build, level, frameAt(t + x * 0.003, 12, BOOK_FRAMES, motion)), bx = x - Math.cos(angle) * back, by = y - Math.sin(angle) * back;
   if (!drawTurned(ctx, c, bx, by, angle, scale, BOOK_BAND)) stamp(ctx, c, bx, by, angle, scale, scale, 1, BOOK_BAND);
 }
+/** The same moment with a bought cover on the book: the perk's effect round it (looks-cover.js). For coverStays() only. */
+export function drawLookCover(ctx, build, level, id, x, y, angle, t = 0, motion = true, scale = 1, s = {}) {
+  const q = coverBook(build, level, s.second || null, bookOf(build), id, x, t, motion, s), rot = q.spin ? (motion ? t * q.spin : 0.6) : angle, bx = x - Math.cos(rot) * q.back * scale, by = y - Math.sin(rot) * q.back * scale;
+  if (!drawTurned(ctx, q.c, bx, by, rot, scale, q.band)) stamp(ctx, q.c, bx, by, rot, scale, scale, 1, q.band);
+}
+export const warmLookCover = (build, level, second, id) => warmCover(build, level, second, bookOf(build), id);
 
 // ---------------------------------------------------------------- hits (behind the enemy, reaching out past it)
 const HIT = {
