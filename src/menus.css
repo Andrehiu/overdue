@@ -77,7 +77,7 @@ body:not(.touch) .no-touch { display: inline; }
 #shop > .shop-tabs { padding-left: 120px; }   /* the fines stand beside Back: the top right corner is the phone's clock */
 .screen .shop-tabs button { padding: 0 .8em; }
 /* the "new" dot: Renovations and its Library tab, until that tab is opened */
-.screen button.has-news { position: relative; } .screen button.has-news::before { content: ""; position: absolute; top: -5px; right: -5px; width: 11px; height: 11px; border-radius: 50%; background: var(--gold); border: 2.4px solid var(--ink-line); }
+.screen button.has-news { position: relative; } .screen button.has-news::before { content: ""; position: absolute; top: -5px; right: 1px; width: 11px; height: 11px; border-radius: 50%; background: var(--gold); border: 2.4px solid var(--ink-line); }
 .screen .shop-tabs button[aria-selected="true"] { --b: var(--gold); --hi: var(--gold-hi); --lo: var(--gold-lo); color: var(--brown); }
 .shop-panel { flex: none; width: 100%; max-width: calc(1030px * var(--ui-scale)); display: flex; flex-direction: column; align-items: center; gap: var(--gap); margin-bottom: auto; }
 /* the library tab: the rooms fill the width the height allows, so it fits a short phone without scrolling */
