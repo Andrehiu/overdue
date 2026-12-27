@@ -71,99 +71,100 @@ Backfilled on 27 Dec from the notes and the helpers' reports since 23 Dec; choic
 | 58 | Logic: the ending waits for a tap at every step; the first tap shows the whole step, the next goes on | None | Not given |
 | 59 | Logic: close the game before the stamp and the ending doesn't count as seen; the win is already saved | None | The stamp is the moment that counts |
 | 60 | Logic: after the first stamp, taps wait 1 s; on later wins they don't | None | You must read OVERDUE before the letters move |
-| 61 | Look and feel: no new sounds; the stamp uses the game's explosion sound | None | Not given |
+| 61 | Sound: the stamp has its own soft wooden thump with a small ink-pad click, always the same pitch, and the music doesn't dip for it | The game's explosion sound (the first version) | It's the quiet high point of the story |
 | 62 | Technical: if an ending picture fails to draw, you go straight to the result | None | Nothing may stand between you and the result |
+| 63 | Look: the Perennial's roots get the same light tint as the boss, instead of solid white | The small enemies' stronger tint | They belong to the boss |
 
 ## 2.0.1 (live)
 | # | Chosen | Other options | Why |
 |---|---|---|---|
-| 63 | Who gets the eye in a fight: danger, you, hearts, enemies, your books, effects last; your hits at about 60%, screen shake 14 to 8 | None written down; you saw a before and after picture | Your note: "I can't tell my attacks from enemy anymore" |
-| 64 | Enemy shots get a pale edge, danger areas are fainter in books 5 to 7, at most 2 red lanes at a time | None written down | Two critics found those books too red |
-| 65 | Final bosses get their own entrance: 2 s the first time, 0.9 s later, a tap skips it | Cut the Ghostwriter's 3 s page to 2 s as well (kept at 3) | His page needs time to be read |
-| 66 | Boss names lie on the floor beside you | The old black strip over the boss's face | The strip hid what you were meant to look at |
-| 67 | New librarian! shows a big portrait from the front, with the move in a small window | Figures from above (the first version, sent back) | From above you mostly saw a hat |
-| 68 | At most one New librarian! per chapter | All in a row; only the newest | Four in a row after a loss felt wrong |
-| 69 | Nothing hurts for 1 s after a boss's entrance | None on record | Other chapters had the same early hits |
-| 70 | The water bar and the books' signs fade over a boss | Move them aside in boss rooms | The noise bar already works this way |
-| 71 | The picture's sharpness has a cap, never under 1.5x; it goes lower only when a device is slow | A lower cap for everyone | That made iPads blurry |
-| 72 | Puddles are drawn clearly, also over the dark | Leave out the line over the dark (a little faster) | You asked to see what slows you down |
-| 73 | Weak perks hit harder in the story; no perk got weaker | None on record | Those builds already died before the boss |
-| 74 | Chapter 1, room 3 has one tougher enemy; a failed "Don't wake it" sends its enemies over 35 s | All at once, as before (Don't wake it) | An early scare, and a loss you can survive |
-| 75 | Quit to title keeps your shift and takes one tap | Lose the shift, with a second tap to confirm (as before) | Closing the app already kept it |
-| 76 | Ripples at your feet show you're slow, no word SLOW | The word SLOW, as in the drawing you saw | The screen was already too noisy, and the page explains it |
-| 77 | "SHHH! lowers it" hides while SHHH! isn't charged | Show it whenever the water is up | A tap would do nothing then |
-| 78 | GROWING FAST, TURNING FAST and RUBBING OUT stay on until the noise is well down | None | With one limit they would flicker |
-| 79 | "How it works" stands in the open book's top row | On the page itself, as drawn | No room there on small phones |
-| 80 | Pause, small phones: "How it works" shares a row with Settings | A row of its own (built first) | Pause then had to scroll |
-| 81 | Boss and special rooms leave the explanation for the next room | None | Nothing covers a big moment |
-| 82 | The Horror's page says that SHHH! calls the Quiet One | None | It's the opposite of the other books |
-| 83 | Cat: a tuft of fur flies off when hurt | Glasses flying off, as before | The glasses are gone |
-| 84 | Helper cats are lighter with a pale edge | The same grey as The Cat | Plain grey vanished in dark rooms |
-| 85 | Helper cats walk behind you | In front, as before | They covered your face |
-| 86 | Stray Colony's second cat wears violet, the first teal | None | You can tell them apart |
-| 87 | Cat: copper eyes, not the warmest copper | A warmer copper | Those colours belong to enemies |
-| 88 | Known flaw: three perk hats at level 3 cover part of The Cat's eyes | A hat further back | A test limits how far back a hat may sit |
-| 89 | Title: all three options were still and dark | Moving scenes with thrown books | You had turned busy ones down |
-| 90 | Title: fewer rows, small buttons together | The old five rows | The picture needed the room |
-| 91 | Dropped hearts are 27 px instead of 14, and 31 px when you're at half health or less | None on record | You asked for more prominent hearts |
-| 92 | Each enemy shot has its own dark ring and is drawn on top | None on record | They used to lie under your sparks |
-| 93 | Harmless red, pink and orange sparks became paper-coloured | None on record | Red belongs to danger |
-| 94 | An enemy you hit gets a tint instead of turning white | None on record | Calmer |
-| 95 | The "+1 coin" pop-ups went as well | None on record (the owner asked only for the damage numbers) | Not given |
-| 96 | Your effects fade further as a room fills up; your books stay at 72% or more | None on record | Danger stays readable in a crowd |
-| 97 | New librarian!: the move plays in a small room scene, facing you | None | Readable at that size |
-| 98 | NEW stays on a librarian you haven't played yet | None | Not given |
-| 99 | Logic: a shift is saved at the start of each room, never inside one | None on record | A half-fought room can't be restored fairly; closing on the perk cards replays the room you had cleared |
-| 100 | Logic: the boost for weak perks is only in the story | None on record | Hall of Fame scores stay comparable |
-| 101 | Logic: no perk level may lower your damage | Leave it, as the first version did | A card must never make you weaker |
-| 102 | Logic: a librarian you're already playing is never announced as new | None on record | "New!" is wrong for someone you know |
-| 103 | Logic: the Grandfather's first swing comes 1.3 s later | None on record | His speech card covered the warning |
-| 104 | Logic: room words and the noise bar hide while the duel bell is up | None on record | They lay over the duel |
-| 105 | Technical: the picture is capped at 1.6 million pixels and gets coarser only when frames stay slow | None on record | Your screen drew 2.5 million, which caused the lag |
-| 106 | Technical: the speed limit in the test stayed at 16.7 ms although the wave 15 boss sits right on it | None on record | A looser test would hide a real slowdown |
-| 107 | Technical: shipped with about 8% slower drawing of that boss on devices without a graphics chip | Drop the dark line on puddles | Phones have a graphics chip; you were told before the ship |
-| 108 | Logic: a new librarian counts as shown only when you tap a button | None | Closing the game there doesn't lose the news |
-| 109 | Technical: which chapter freed a librarian is saved for good | Keep it only while playing | That was lost on a resumed shift |
-| 110 | Logic: first-time messages the book pages replace are gone; those about survive rooms, gold hearts, Inkmaw and editions stay | None | The pages don't explain those |
-| 111 | Logic: the lost chapters of The Sunken Stacks never show the water pages | None | They have no rising water |
-| 112 | Logic: "Show tips again" brings the book pages back, "Reset progress" doesn't. A bit odd: a full reset repeats the story but not the pages | None | Tips already worked that way |
-| 113 | Technical: the 14 page pictures sit in the game file: 254 KB, about 18% bigger | None on record | The game stays one file that works offline |
-| 114 | Logic: a "full" room is 10 effects' worth; enemies and their shots count too, so your effects also calm down in a crowd you haven't hit yet | None on record | Not given |
-| 115 | Feel: effects last 60 to 100% of their old time, and up to 30% less again in a full room | None on record | You asked for less noise |
-| 116 | Look: bosses still flash fully white when hit; only smaller enemies get the tint | None on record | Not given |
-| 117 | Look: coffee cups are bigger too, 20 px, one step smaller than hearts | None on record | Hearts come first |
-| 118 | Look: hearts and cups never blink out fully in their last 3 s | The old blink, which hid them completely | You can still find them |
-| 119 | Logic: the bigger heart appears at half health, not at a fixed number of hearts | None on record | It fits every librarian |
+| 64 | Who gets the eye in a fight: danger, you, hearts, enemies, your books, effects last; your hits at about 60%, screen shake 14 to 8 | None written down; you saw a before and after picture | Your note: "I can't tell my attacks from enemy anymore" |
+| 65 | Enemy shots get a pale edge, danger areas are fainter in books 5 to 7, at most 2 red lanes at a time | None written down | Two critics found those books too red |
+| 66 | Final bosses get their own entrance: 2 s the first time, 0.9 s later, a tap skips it | Cut the Ghostwriter's 3 s page to 2 s as well (kept at 3) | His page needs time to be read |
+| 67 | Boss names lie on the floor beside you | The old black strip over the boss's face | The strip hid what you were meant to look at |
+| 68 | New librarian! shows a big portrait from the front, with the move in a small window | Figures from above (the first version, sent back) | From above you mostly saw a hat |
+| 69 | At most one New librarian! per chapter | All in a row; only the newest | Four in a row after a loss felt wrong |
+| 70 | Nothing hurts for 1 s after a boss's entrance | None on record | Other chapters had the same early hits |
+| 71 | The water bar and the books' signs fade over a boss | Move them aside in boss rooms | The noise bar already works this way |
+| 72 | The picture's sharpness has a cap, never under 1.5x; it goes lower only when a device is slow | A lower cap for everyone | That made iPads blurry |
+| 73 | Puddles are drawn clearly, also over the dark | Leave out the line over the dark (a little faster) | You asked to see what slows you down |
+| 74 | Weak perks hit harder in the story; no perk got weaker | None on record | Those builds already died before the boss |
+| 75 | Chapter 1, room 3 has one tougher enemy; a failed "Don't wake it" sends its enemies over 35 s | All at once, as before (Don't wake it) | An early scare, and a loss you can survive |
+| 76 | Quit to title keeps your shift and takes one tap | Lose the shift, with a second tap to confirm (as before) | Closing the app already kept it |
+| 77 | Ripples at your feet show you're slow, no word SLOW | The word SLOW, as in the drawing you saw | The screen was already too noisy, and the page explains it |
+| 78 | "SHHH! lowers it" hides while SHHH! isn't charged | Show it whenever the water is up | A tap would do nothing then |
+| 79 | GROWING FAST, TURNING FAST and RUBBING OUT stay on until the noise is well down | None | With one limit they would flicker |
+| 80 | "How it works" stands in the open book's top row | On the page itself, as drawn | No room there on small phones |
+| 81 | Pause, small phones: "How it works" shares a row with Settings | A row of its own (built first) | Pause then had to scroll |
+| 82 | Boss and special rooms leave the explanation for the next room | None | Nothing covers a big moment |
+| 83 | The Horror's page says that SHHH! calls the Quiet One | None | It's the opposite of the other books |
+| 84 | Cat: a tuft of fur flies off when hurt | Glasses flying off, as before | The glasses are gone |
+| 85 | Helper cats are lighter with a pale edge | The same grey as The Cat | Plain grey vanished in dark rooms |
+| 86 | Helper cats walk behind you | In front, as before | They covered your face |
+| 87 | Stray Colony's second cat wears violet, the first teal | None | You can tell them apart |
+| 88 | Cat: copper eyes, not the warmest copper | A warmer copper | Those colours belong to enemies |
+| 89 | Known flaw: three perk hats at level 3 cover part of The Cat's eyes | A hat further back | A test limits how far back a hat may sit |
+| 90 | Title: all three options were still and dark | Moving scenes with thrown books | You had turned busy ones down |
+| 91 | Title: fewer rows, small buttons together | The old five rows | The picture needed the room |
+| 92 | Dropped hearts are 27 px instead of 14, and 31 px when you're at half health or less | None on record | You asked for more prominent hearts |
+| 93 | Each enemy shot has its own dark ring and is drawn on top | None on record | They used to lie under your sparks |
+| 94 | Harmless red, pink and orange sparks became paper-coloured | None on record | Red belongs to danger |
+| 95 | An enemy you hit gets a tint instead of turning white | None on record | Calmer |
+| 96 | The "+1 coin" pop-ups went as well | None on record (the owner asked only for the damage numbers) | Not given |
+| 97 | Your effects fade further as a room fills up; your books stay at 72% or more | None on record | Danger stays readable in a crowd |
+| 98 | New librarian!: the move plays in a small room scene, facing you | None | Readable at that size |
+| 99 | NEW stays on a librarian you haven't played yet | None | Not given |
+| 100 | Logic: a shift is saved at the start of each room, never inside one | None on record | A half-fought room can't be restored fairly; closing on the perk cards replays the room you had cleared |
+| 101 | Logic: the boost for weak perks is only in the story | None on record | Hall of Fame scores stay comparable |
+| 102 | Logic: no perk level may lower your damage | Leave it, as the first version did | A card must never make you weaker |
+| 103 | Logic: a librarian you're already playing is never announced as new | None on record | "New!" is wrong for someone you know |
+| 104 | Logic: the Grandfather's first swing comes 1.3 s later | None on record | His speech card covered the warning |
+| 105 | Logic: room words and the noise bar hide while the duel bell is up | None on record | They lay over the duel |
+| 106 | Technical: the picture is capped at 1.6 million pixels and gets coarser only when frames stay slow | None on record | Your screen drew 2.5 million, which caused the lag |
+| 107 | Technical: the speed limit in the test stayed at 16.7 ms although the wave 15 boss sits right on it | None on record | A looser test would hide a real slowdown |
+| 108 | Technical: shipped with about 8% slower drawing of that boss on devices without a graphics chip | Drop the dark line on puddles | Phones have a graphics chip; you were told before the ship |
+| 109 | Logic: a new librarian counts as shown only when you tap a button | None | Closing the game there doesn't lose the news |
+| 110 | Technical: which chapter freed a librarian is saved for good | Keep it only while playing | That was lost on a resumed shift |
+| 111 | Logic: first-time messages the book pages replace are gone; those about survive rooms, gold hearts, Inkmaw and editions stay | None | The pages don't explain those |
+| 112 | Logic: the lost chapters of The Sunken Stacks never show the water pages | None | They have no rising water |
+| 113 | Logic: "Show tips again" brings the book pages back, "Reset progress" doesn't. A bit odd: a full reset repeats the story but not the pages | None | Tips already worked that way |
+| 114 | Technical: the 14 page pictures sit in the game file: 254 KB, about 18% bigger | None on record | The game stays one file that works offline |
+| 115 | Logic: a "full" room is 10 effects' worth; enemies and their shots count too, so your effects also calm down in a crowd you haven't hit yet | None on record | Not given |
+| 116 | Feel: effects last 60 to 100% of their old time, and up to 30% less again in a full room | None on record | You asked for less noise |
+| 117 | Look: every boss you hit gets a light tint (34%), softer than on the small enemies (55%) | None on record | A boss is big, so full white would blind you |
+| 118 | Look: coffee cups are bigger too, 20 px, one step smaller than hearts | None on record | Hearts come first |
+| 119 | Look: hearts and cups never blink out fully in their last 3 s | The old blink, which hid them completely | You can still find them |
+| 120 | Logic: the bigger heart appears at half health, not at a fixed number of hearts | None on record | It fits every librarian |
 
 ## 2.0.0 (live)
 | # | Chosen | Other options | Why |
 |---|---|---|---|
-| 120 | Everywhere the same words: enemies, fines, streak for kills in a row, combo for a pair of perks | The mixed words it had before | Two names for one thing confuse |
-| 121 | The Harbourmaster's glow is lantern gold and his health bar blue | The red glow enemies normally have | Red turned his blue boat purple |
-| 122 | 27 props, one for each smaller boss, such as a pillow for the alarm clock | One draft per boss; you could change any | You can tell them apart by their outline |
-| 123 | Technical: never go back to 1.31, only fix forward | None on record | 1.31 would drop the new books' progress on its first save |
-| 124 | Logic: no trapped librarian in a special room | None on record | Two goals at once |
+| 121 | Everywhere the same words: enemies, fines, streak for kills in a row, combo for a pair of perks | The mixed words it had before | Two names for one thing confuse |
+| 122 | The Harbourmaster's glow is lantern gold and his health bar blue | The red glow enemies normally have | Red turned his blue boat purple |
+| 123 | 27 props, one for each smaller boss, such as a pillow for the alarm clock | One draft per boss; you could change any | You can tell them apart by their outline |
+| 124 | Technical: never go back to 1.31, only fix forward | None on record | 1.31 would drop the new books' progress on its first save |
+| 125 | Logic: no trapped librarian in a special room | None on record | Two goals at once |
 
 ## 2.2 library and looks (built, not live)
 | # | Chosen | Other options | Why |
 |---|---|---|---|
-| 125 | The Comic book cover is violet | Pink | Pink is an enemy colour |
-| 126 | Ruined rooms hint at what they become: a sheet over the counter, a torn map, crooked frames | None written down | You see what you're saving for |
-| 127 | The new grey cat has no glasses | Glasses, as the old cat had | Its eyes are what makes it cute |
-| 128 | A thrown cover shows one bold mark | The full cover from the picture you saw | A thrown book is about 9 px long on a phone |
-| 129 | Thrown covers get a pale edge and a thin dark line | Only the pale edge (tried) | Pale covers faded in The Unwritten |
-| 130 | Comic's burst is yellow | A white middle | White looked like an enemy page |
-| 131 | The small courier in the chapter pictures stays teal whatever you wear | None on record | Not given |
-| 132 | A bought cover doesn't show where a perk has its own book, and the Archivist's traps stay blue | None on record | Not given |
-| 133 | No message when a room is restored; the light and sound are the moment | A message (tried) | It covered the room you had just changed |
-| 134 | The dust sheet is drawn flat | With a bright highlight (first version) | It looked like an object on top |
-| 135 | Logic: snacks one at a time, changeable any time: +1 Reroll, +1 Banish or +10% fines (this multiplies with Fine Collector) | None | No extra power in a fight |
-| 136 | Logic: a second tap within 0.8 s of a restore buys nothing | None | No double spending |
-| 137 | Logic: the Map Room shows the real next offers: one door, then both, then the room after | None | It's never wrong |
-| 138 | Technical: purchases go in one new save field; going back to a version before 2.2 would lose them. Hard to undo | None | Old saves stay as they are |
-| 139 | Technical: "1.2 to 1.9 good shifts per step, about 14 in all" is worked out from the reward rules, not measured | None | The test player can't clear books 3 to 7 |
-| 140 | Logic: buying a look puts it on at once | None on record | Not given |
-| 141 | Logic: one tap on Buy pays, without "are you sure?" and without refunds | None on record | The button shows the price, and a second tap can't pay twice |
-| 142 | Logic: one outfit and one cover at a time, chosen separately | None on record | Not given |
-| 143 | Logic: a look you only tried on is forgotten when you leave | None on record | What you wear is what you see |
-| 144 | Technical: nothing extra is saved until your first purchase; an unknown look falls back to the free one | None on record | Old saves stay as they are |
+| 126 | The Comic book cover is violet | Pink | Pink is an enemy colour |
+| 127 | Ruined rooms hint at what they become: a sheet over the counter, a torn map, crooked frames | None written down | You see what you're saving for |
+| 128 | The new grey cat has no glasses | Glasses, as the old cat had | Its eyes are what makes it cute |
+| 129 | A thrown cover shows one bold mark | The full cover from the picture you saw | A thrown book is about 9 px long on a phone |
+| 130 | Thrown covers get a pale edge and a thin dark line | Only the pale edge (tried) | Pale covers faded in The Unwritten |
+| 131 | Comic's burst is yellow | A white middle | White looked like an enemy page |
+| 132 | The small courier in the chapter pictures stays teal whatever you wear | None on record | Not given |
+| 133 | A bought cover doesn't show where a perk has its own book, and the Archivist's traps stay blue | None on record | Not given |
+| 134 | No message when a room is restored; the light and sound are the moment | A message (tried) | It covered the room you had just changed |
+| 135 | The dust sheet is drawn flat | With a bright highlight (first version) | It looked like an object on top |
+| 136 | Logic: snacks one at a time, changeable any time: +1 Reroll, +1 Banish or +10% fines (this multiplies with Fine Collector) | None | No extra power in a fight |
+| 137 | Logic: a second tap within 0.8 s of a restore buys nothing | None | No double spending |
+| 138 | Logic: the Map Room shows the real next offers: one door, then both, then the room after | None | It's never wrong |
+| 139 | Technical: purchases go in one new save field; going back to a version before 2.2 would lose them. Hard to undo | None | Old saves stay as they are |
+| 140 | Technical: "1.2 to 1.9 good shifts per step, about 14 in all" is worked out from the reward rules, not measured | None | The test player can't clear books 3 to 7 |
+| 141 | Logic: buying a look puts it on at once | None on record | Not given |
+| 142 | Logic: one tap on Buy pays, without "are you sure?" and without refunds | None on record | The button shows the price, and a second tap can't pay twice |
+| 143 | Logic: one outfit and one cover at a time, chosen separately | None on record | Not given |
+| 144 | Logic: a look you only tried on is forgotten when you leave | None on record | What you wear is what you see |
+| 145 | Technical: nothing extra is saved until your first purchase; an unknown look falls back to the free one | None on record | Old saves stay as they are |
