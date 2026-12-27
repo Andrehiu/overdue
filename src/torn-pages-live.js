@@ -11,6 +11,8 @@ import { walkGrid } from './nav.js';
 import { addLight } from './effects.js';
 import { Rng, hashString } from './util.js';
 import { clearSpot } from './special-rooms.js';
+import { toast } from './screens.js';
+import { PAGE_LINES } from './story-lines.js';
 import { PAGE } from './specials/place.js';
 
 let hunt = null, spot = null, news = null;
@@ -39,6 +41,7 @@ function take() {
   const next = addPage(progress, lost);
   if (!tester.on) { setProgress(next); saveProgress(); }   // saved at once, so a death doesn't lose it; tester runs don't unlock
   game.pageFound = lost;                                    // the lost chapter, for the end screen
+  if (PAGE_LINES[lost]) toast(PAGE_LINES[lost], 4200, true);   // what was written on it
   news = { t: 0, id: WINGS[lost - 1].id, name: WINGS[lost - 1].name, found: book.lost.filter((w) => isOpen(next, w)).length, total: book.lost.length };
 }
 

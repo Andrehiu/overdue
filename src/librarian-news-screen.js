@@ -105,18 +105,20 @@ export function differences({ hearts, courierHearts, speed }) {
   return out.join(' · ');
 }
 
-/** o = { id, name, line, hearts, courierHearts, speed, onPlay(), onLater() }. A thrown drawing error goes to the caller. */
+/** o = { id, name, line, cut, hearts, courierHearts, speed, onPlay(), onLater() }. A thrown drawing error goes to the caller. */
 export function showNewLibrarian(o) {
   closeNews();
   const root = el('div'), canvas = el('canvas'), stage = el('div', 'nl-stage'), text = el('div', 'nl-text');
   root.id = 'newLib'; root.dataset.who = o.id; canvas.setAttribute('aria-hidden', 'true');
-  root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', `New librarian: ${o.name}. ${o.line}`);
+  root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', `New librarian: ${o.name}. ${o.line} ${o.cut || ''}`);
   const diff = differences(o), play = el('button', 'primary nl-play', `Play as ${o.name} next`), later = el('button', 'nl-later', 'Later'), row = el('div', 'nl-buttons');
   play.type = later.type = 'button';
   row.append(play, later);
   text.append(el('h2', '', 'New librarian!'), el('p', 'nl-name', o.name));
   if (diff) text.append(el('p', 'nl-diff', diff));
-  text.append(el('p', 'nl-line', o.line), row, el('p', 'nl-hint', 'Choose who works tonight before each shift.'));
+  const what = el('p', 'nl-line', o.line);
+  if (o.cut) what.append(el('span', 'nl-cut', o.cut));
+  text.append(what, row, el('p', 'nl-hint', 'Choose who works tonight before each shift.'));
   root.append(canvas, stage, text);
   document.body.append(root);
 

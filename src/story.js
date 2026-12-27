@@ -75,7 +75,7 @@ export const MAX_BURST = 8;
 const everyRoom = (e, more = {}) => Object.fromEntries(Array.from({ length: 9 }, (_, i) => [i + 1, { ...e, ...more[i + 1] }]));
 export const WINGS = [
   { act: 1, id: 'frontdesk', shapes: ['scatter', 'reading'], icon: '🛎️', name: 'Front Desk', blurb: 'Where every shift begins. Dust bunnies and overdue notices.',
-    intro: "Clock in. The returns bin is growling.", taunt: "Your fines have fines now, dear.", cleared: "Front Desk quiet. The bell rings for no one.",
+    intro: "Clock in. Nobody remembers hiring you.", taunt: "Your fines have fines now, dear.", cleared: "Front Desk quiet. The bell rings for no one.",
     weights: { golem: 0.6 }, floorHue: 25, rug: '#4a1622' },
   { act: 1, id: 'children', editions: ['annotated'], roomEase: everyRoom({ deathBurst: 8 }), shapes: ['pillars', 'scatter'], icon: '🧸', name: "Children's Wing", blurb: 'Small readers, big messes. Bunnies everywhere.',
     intro: "Story time is over. The bunnies didn't hear.", taunt: "Story time is over. Pay up.", cleared: "Nap time, finally. Every last bunny.",
@@ -102,7 +102,7 @@ export const WINGS = [
     intro: "Wide open floor. Nowhere to hide. Nowhere.", taunt: "You are here. Not for long.", cleared: "Map Room charted. You are, in fact, here.",
     unlockShift: 5, density: -1, gapMult: 0.8, floorHue: 160, rug: '#173d38' },
   { act: 1, id: 'restricted', editions: ['duedate', 'overdue'], boss: 'editor', roomEase: everyRoom({ deathBurst: 5 }, { 3: { budget: 0.97, weights: { patron: 0.5 } }, 5: { weights: { patron: 0.5 } } }), shapes: ['maze', 'bridge', 'aisles'], icon: '🔒', name: 'The Restricted Section', blurb: 'The last door. Everything that was banned is awake.',
-    intro: "The last door. Everything banned is awake.", taunt: "Every story ends. Yours ends overdue.", cleared: "The library sleeps. Shift complete. SHHH!",
+    intro: "The last door. Someone is still correcting.", taunt: "Not good enough. Again.", cleared: "The red pen goes down.",
     unlockShift: 5, eliteBonus: 0.07, gapMult: 0.85, chapter: { spawnMult: 1.28 }, floorHue: 0, rug: '#3d0d14' },
   // ---- Act II: The Sunken Stacks (v1.16.0). Wings 11-20 arrive in batches; this is the first.
   // `enemyTypes` is the hook for Act II's own enemies (Ink Eel, Paper Boat: part B, see waves.js optIn): extra weights merged into `weights`.
@@ -134,7 +134,7 @@ export const WINGS = [
   // Wing 18's twist is the hull room (arena.js): a sunken ship's deck with masts for cover and water all round. Elite and boss rooms are on deck too.
   // Its boss is Old Inkmaw (src/boss-inkmaw.js).
   { act: 2, id: 'wreck', mechanic: 'noise-tide', boss: 'inkmaw', editions: ['bound', 'overdue'], forced: 'hull', shapes: ['hull', 'causeway', 'islands'], icon: '⛵', name: 'The Wreck', blurb: 'A sunken ship, wide open to the sea. Boats and eels have moved in.',
-    intro: "The ship went down with every overdue book aboard.", taunt: "Abandon ship. Or your fines. Your choice.", cleared: "The Wreck groans and settles. Nothing left to salvage.",
+    intro: "The ship went down with every book he hid aboard.", taunt: "Let them sink. Nobody looks down here.", cleared: "The sea gives one book back.",
     weights: { golem: 1.3, patron: 1.2, worm: 1.1, bunny: 3 }, enemyTypes: { eel: 1.4, boat: 1.5 }, unlockShift: 7, eliteBonus: 0.14, eliteCap: 0.42, budgetBoost: 1.34, gapMult: 0.62, chapter: { spawnMult: 2.1 }, roomCrowd: 40, floorHue: 340, rug: '#3a1424' },
 ];
 

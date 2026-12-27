@@ -32,7 +32,7 @@ export const CONSERVATORY = {
       shapes: ['aisles', 'pillars', 'reading', 'parterre'], hpBoost: 1.55, eliteShare: 0.2, weights: { bunny: 1, notice: 1.3, patron: 0.64, worm: 1, golem: 1.1 }, enemyTypes: { snapdragon: 9, puff: 9.9 }, vines: { cfg: { snare: { every: 5, warn: 1 } }, walls: true }, chapter: { spawnMult: 1.598 } }),
     wing(3, 'nightgarden', { icon: '🌙', blurb: 'Vines follow noise. They hold enemies back too.', intro: 'The garden listens at night.', taunt: 'Quiet, you.', cleared: 'Moonset.',
       shapes: ['scatter', 'reading', 'pillars'], hpBoost: 1.35, eliteShare: 0.25, weights: { bunny: 1, notice: 1.1, patron: 0.74, golem: 0.63, worm: 0.66 }, enemyTypes: { puff: 9, snapdragon: 7.5, hog: 8, mantis: 7 }, vines: { cfg: { snare: { every: 5, warn: 1 } }, steer: true }, unlockShift: 2, chapter: { spawnMult: 1.766 } }),
-    wing(4, 'perennial', { icon: '🌹', blurb: 'It comes back until its roots are cut.', intro: 'Every spring it is back. So is its fine.', taunt: 'See you next spring.', cleared: 'Pulled up by the roots.',
+    wing(4, 'perennial', { icon: '🌹', blurb: 'It comes back until its roots are cut.', intro: "Every spring he sends it out. Every spring it's back.", taunt: 'Returned again. See you next spring.', cleared: 'Pulled up by the roots. One bud left.',
       boss: 'perennial', shapes: ['pillars', 'reading', 'scatter'], hpBoost: 1.35, eliteShare: 0.27, weights: { bunny: 1, patron: 1.6, notice: 1.1, golem: 1.1, worm: 0.3 }, enemyTypes: { puff: 5.3, snapdragon: 3.5, hog: 4.3, mantis: 3.6 }, vines: { cfg: { snare: { every: 5, warn: 1 } } }, unlockShift: 1, chapter: { spawnMult: 2 } }),
   ],
 };

@@ -35,6 +35,7 @@ import { BACK_MENUS, auditAll, backSpot, cardSweep, rowSweep, testerLine } from 
 import { open as openStage } from '../art/menus-stage.mjs';
 import { duelTip } from './duel-tip.mjs';
 import { newLibrarianFlow } from './newlibrarian.mjs';
+import { storyLinesFlow } from './story-lines.mjs';
 import { BOSS_CASES, FRAME_MS, measureBossCase } from './bossload.mjs';
 
 const ROOT = resolve(new URL('../..', import.meta.url).pathname);
@@ -3629,6 +3630,7 @@ async function basicsFlow() {
   if (want('wings')) for (const [n, o] of [TARGETS[0], TARGETS.find(([k]) => /iphone-se/.test(k)) || TARGETS[0], TARGETS.find(([k]) => /^ipad-landscape$/.test(k)) || TARGETS[1]]) tasks.push(() => wingsFlow(n, o));
   if (want('act2')) tasks.push(() => act2Flow());
   if (want('newlibrarian')) tasks.push(() => newLibrarianFlow({ browser, devices, url: URL0, recorder, shot, rooms: roomsIn(1) }));
+  if (want('storylines')) tasks.push(() => storyLinesFlow({ browser, devices, url: URL0, recorder, shot, rooms: roomsIn }));
   if (want('menus') || want('notice')) tasks.push(() => noticeFlow());
   if (want('menus') || want('notice')) tasks.push(() => releaseSaveFlow());
   if (want('menus') || want('gamepad')) tasks.push(() => gamepadFlow());

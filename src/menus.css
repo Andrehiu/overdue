@@ -464,3 +464,5 @@ body:not(.in-game) #bossLine { display: none; }   /* never over the Paused butto
 #newLib > .nl-text { animation: nl-in .35s ease-out both; }
 @media (prefers-reduced-motion: reduce) { #newLib > .nl-text { animation: none; } }
 .s-newlib canvas { background: #24508f; }
+#newLib .nl-cut { display: block; font-style: italic; color: #a01c28; }   /* red pen */
+.codex-list .cut { display: block; font-style: italic; font-weight: 700; color: #a01c28; }

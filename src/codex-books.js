@@ -3,13 +3,15 @@
 import './book-art.js';
 import { drawPicture } from './art/shelf.js';
 import { drawWho } from './art/librarians.js';
-import { drawFoe } from './art/menu-foes.js';
+import { drawFoe, foeFor } from './art/menu-foes.js';
 import { $, progress } from './state.js';
 import { BOOKS, isBuilt } from './books.js';
 import { isOpen } from './book-progress.js';
 import { LIBRARIANS } from './librarians.js';
 import { hintFor } from './torn-pages.js';
-import { WINGS } from './story.js';
+import { WINGS, bossRoom } from './story.js';
+import { chapterBoss } from './boss-names.js';
+import { CUT, PAGE_LINES, bossNote } from './story-lines.js';
 import { CREATURES, isMet } from './codex-creatures.js';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
@@ -34,14 +36,19 @@ export function renderCodexBooks(codex) {
       const has = isMet(c, BOOKS, codex.seen, progress.best);
       entry(notes, has, has ? canvas(40, 40, (g, d) => drawFoe(g, c.type, 40, 40, d)) : el('span', 'icon', '?'), has ? c.name : '???', has ? c.how : `Lives in ${b.name}`);
     }
+    for (const w of b.main) {   // the chapter bosses you have reached
+      const boss = chapterBoss(w);
+      if (boss && (progress.cleared.includes(w) || (progress.best?.[w] || 0) >= bossRoom(w))) entry(notes, true, canvas(40, 40, (g, d) => drawFoe(g, foeFor('author', '', w), 40, 40, d)), boss.name, bossNote(boss, progress.cleared));
+    }
     if (b.lost.length) pages.appendChild(el('li', 'group', b.name));
     for (const w of b.lost) {
       const has = isOpen(progress, w), def = WINGS[w - 1];
-      entry(pages, has, has ? canvas(48, 32, (g) => drawPicture(g, def.id, 48, 32)) : el('span', 'icon', '?'), has ? def.name : '???', has ? 'Lost chapter, found' : hintFor(w));
+      entry(pages, has, has ? canvas(48, 32, (g) => drawPicture(g, def.id, 48, 32)) : el('span', 'icon', '?'), has ? def.name : '???', has ? PAGE_LINES[w] || 'Lost chapter, found' : hintFor(w));
     }
     for (const l of LIBRARIANS.filter((x) => x.book === b.id)) {
       const has = !!progress.books?.librarians?.includes(l.id);
       entry(who, has, canvas(40, 40, (g, d) => drawWho(g, l.id, has, 0, 0, 40, 40, d)), has ? l.name : '???', has ? l.line : `Hidden in ${b.name}`);
+      if (has && CUT[l.id]) who.lastChild.lastChild.append(el('small', 'cut', CUT[l.id]));
     }
   }
 }
