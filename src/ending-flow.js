@@ -16,7 +16,7 @@ export const FULL = { offer: 2.8, card: 0.9, name: 3.6, dawn: 1.1 };
 /** The stamp: it comes down, lands, is read as OVERDUE, and the letters slide apart. */
 export const STAMP = { down: 0.3, read: 1.6, split: 0.9 };
 /** In `overdue.tips.v1` from the moment the stamp has landed: his name stands on the books, and the ending can be skipped. */
-export const ENDING_FLAG = 'end-signed';
+export const ENDING_FLAG = 'story-ending';
 export const isEndingFlag = (id) => typeof id === 'string' && id.startsWith('end-');
 
 const clamp01 = (v) => Math.max(0, Math.min(1, v)), ease = (k) => k * k * (3 - 2 * k);

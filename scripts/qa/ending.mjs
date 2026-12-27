@@ -22,7 +22,7 @@ export async function endingFlow({ browser, devices, url, recorder, shot, rooms 
   const until = (page, step, t) => page.waitForFunction(([s, t]) => { const e = document.getElementById('ending'); return e?.dataset.step === s && +e.dataset.t >= t; }, [step, t], { timeout: 20000 });
   const step = (page) => page.evaluate(() => document.getElementById('ending')?.dataset.step ?? null);
   const over = (page) => page.waitForFunction(() => __overdue.game.state === 'gameover' && !document.getElementById('ending'), null, { timeout: 15000 });
-  const seen = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('overdue.tips.v1')).seen.includes('end-signed'));
+  const seen = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('overdue.tips.v1')).seen.includes('story-ending'));
   const tap = (page) => page.tap('#ending .end-go');
   /** A tap at a point of the turned or straight page, well away from the stamp. */
   const beside = async (page) => { const p = await page.evaluate(() => { const r = document.getElementById('ending').getBoundingClientRect(); return { x: r.x + r.width * 0.5, y: r.y + r.height * 0.5 }; }); await page.touchscreen.tap(p.x, p.y); };
@@ -49,7 +49,7 @@ export async function endingFlow({ browser, devices, url, recorder, shot, rooms 
   });
 
   await flow('again', '844', async (page, area) => {
-    await page.evaluate(() => { const t = JSON.parse(localStorage.getItem('overdue.tips.v1')); t.seen.push('end-signed'); localStorage.setItem('overdue.tips.v1', JSON.stringify(t)); }); await page.reload(); await page.waitForFunction(() => window.__overdue);
+    await page.evaluate(() => { const t = JSON.parse(localStorage.getItem('overdue.tips.v1')); t.seen.push('story-ending'); localStorage.setItem('overdue.tips.v1', JSON.stringify(t)); }); await page.reload(); await page.waitForFunction(() => window.__overdue);
     await win(page); await until(page, 'offer', 1.1); await shot(page, 'ending-again'); await page.tap('#ending .end-skip'); await over(page); record(area, 'seen before: one tap on Skip goes to the result', true);
   });
   await flow('gamepad', '844', async (page, area) => {
