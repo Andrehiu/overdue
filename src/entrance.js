@@ -36,6 +36,10 @@ export function justLanded(e, p) {
   if (!e.landed) e.landed = Math.hypot(p.x - e.x, p.y - e.y) > p.r + Math.max(e.cr ?? e.r, e.r) + LAND_GAP;
   return !e.landed;
 }
+/** Story: nothing hurts for GRACE seconds after a boss's entrance, because the entrance lies over every warning that began before it (a vine's
+ *  snare closed 0.2 s after). `e.calm` = the game time his entrance ended; endless bosses have none. */
+export const GRACE = 1;
+export const spared = (e, now) => e?.calm !== undefined && now - e.calm < GRACE;
 const part = (u, [a, b]) => Math.max(0, Math.min(1, (u - a) / (b - a)));
 /** Where every part of the picture is: each 0..1. Reduced motion holds the finished picture. */
 export function pose(q) {

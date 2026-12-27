@@ -44,6 +44,7 @@ export function spawnBoss(x, y) {
   if (isStory()) bossLine(e.name, wingDef().taunt, grand ? cardOf(e) : null);   // its clock is the game's, so it runs its full time after the entrance
   sound.play('boss'); sound.setIntensity(2);
   shake(0.7);
+  if (isStory()) e.calm = game.time;   // the room stands still while he arrives, so this is also when it ends
   if (grand) bossArrives(e, sub);
 }
 

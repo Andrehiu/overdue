@@ -28,7 +28,7 @@ export const CLOCKWORK = {
       shapes: ['reading', 'pillars', 'scatter', 'gearworks', 'escapement'], eliteShare: 0.5, weights: { bunny: 1, notice: 1.2, golem: 2.3, patron: 0.26, worm: 0 }, enemyTypes: { tick: 9.2, shark: 3.9, crab: 3.1 }, gears: { layout: 'floor' }, chapter: { spawnMult: 1.3 } }),
     wing(3, 'belfry', { icon: '🔔', blurb: 'Ride the gears. SHHH! turns the crowd away.', intro: 'The bells count you in.', taunt: 'Ding. Overdue.', cleared: 'The belfry is quiet.',
       shapes: ['scatter', 'pillars', 'reading', 'gearworks', 'escapement'], eliteShare: 0.5, weights: { bunny: 1, notice: 1.2, golem: 2.3, patron: 0.28, worm: 0 }, enemyTypes: { tick: 8.9, shark: 2.7, crab: 2.1, cuckoo: 1.4 }, gears: { layout: 'floor' }, chapter: { spawnMult: 1.301 } }),
-    wing(4, 'grandfather', { icon: '🕰️', blurb: 'He strikes, he swings. Then he winds down.', intro: 'He has been counting your days.', taunt: 'Time is up.', cleared: 'He stopped. So did the fine.',
+    wing(4, 'grandfather', { icon: '🕰️', blurb: 'He strikes, he swings. Then he winds down.', intro: 'He has been counting the days since.', taunt: 'Too late. It is always too late.', cleared: 'He stopped. It was never too late.',
       boss: 'grandfather', shapes: ['pillars', 'reading', 'scatter'], eliteShare: 0.42, weights: { bunny: 1, notice: 1.2, golem: 2.7, patron: 0.57, worm: 0 }, enemyTypes: { tick: 7.1, shark: 2.1, crab: 2.1, cuckoo: 1.3 }, gears: { layout: 'floor' }, unlockShift: 2, chapter: { spawnMult: 1.305 } }),
   ],
 };

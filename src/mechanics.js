@@ -16,17 +16,18 @@
 //   calm()                true = nothing of yours attacks by itself (companions, pops, bursts, ink, zaps, a DASH that hurts); SHHH! still does
 //   playerWalls(p, fromX, fromY)        the rects that stop the player (null = the room's own)
 //   playerSpeed(x, y) · enemyPace(e)    multiplier on walking speed
-//   drawGround(ctx) under all floor things · drawWade(ctx, figure) after each figure · drawHud(ctx, left, top)
+//   drawGround(ctx) under all floor things · drawWade(ctx, enemy) after each enemy · wading(x, y) = how deep the player stands in water that slows (0 = dry, 1..3): ripples at the feet · drawHud(ctx, left, top)
 //   bigDuel()             true while the room's own duel runs or can be called (the Deputy waits)
 //   targets()                           extra things auto-aim may throw at: [{x, y, r}]
 //   aimable(e)            false = auto-aim passes this enemy over · aim(from, to) = the throw angle auto-aim should use · placed(player) = move the start spot
 //   frozen() · holdSpawns()             true = monsters and their pages stand still · no new ones arrive
 //   paintFloor(g)         baked into the floor · drawOver(ctx) right after the monsters
 //   ownsStrip()           true = its own line stands under ROOM n/n · goalSpot() = { x, y } of the next thing to do, or null: monsters hit beside it flash softer
+//   ruleLine()            true = a second line stands under its own one: the noise bar starts lower
 //   hidesTitle()          true = something hangs over ROOM n/n and the noise bar: they are not drawn
 //   litToo()              extra figures ({ type, x, y, paint(ctx, e, env) }) that get the moonlit edge in the dark
 //   drawMarker(ctx)       the very last thing in the room, over damage numbers, under the HUD
-//   drawFloor(ctx)        floor decals · drawTells(ctx) under the enemy pages and the lights · drawAbove(ctx) after the lights · drawHud(ctx)
+//   drawFloor(ctx)        floor decals · drawTells(ctx) after the lights, under the enemy pages · drawAbove(ctx) after the lights · drawHud(ctx)
 export const MECHANICS = {};
 export const addMechanic = (id, hooks) => (MECHANICS[id] = { ...MECHANICS[id], ...hooks });
 

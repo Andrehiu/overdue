@@ -1,6 +1,6 @@
 /* The one look of every menu, dialog, tip and toast (rules: docs/style-menus.md): wood wall, cream paper, ink outlines, one rounded typeface.
    Loads after game.css. Sizes come from the tokens below, never from a screen's own numbers; nothing is under 11 px. */
-#stage {
+#stage, #newLib {   /* (that overlay is outside the stage) */
   --ink-line: #140a08; --wall: #35211a; --wall2: #3e281f; --paper: #fff4d8; --paper2: #f0dfb6; --paper-edge: #d9c592; --rule: #e2d0a2;
   --brown: #2a1a14; --soft: #5b4335; --cream: #f3ead2; --wood: #6b4636; --wood-hi: #80543f; --wood-lo: #432a20;
   --teal-b: #2bb3a3; --teal-hi: #8fe0d5; --teal-lo: #1a776c; --teal-ink: #0b574e; --on-teal: #081f1c;
@@ -40,16 +40,16 @@
 body:not(.touch) .no-touch { display: inline; }
 
 /* =============================================================== buttons: wood; teal = the one main action; gold = spends fines; brick = cannot be undone */
-.screen button, .nudge button, #updateBar {
+.screen button, .nudge button, #newLib button, #updateBar {
   --b: var(--wood); --hi: var(--wood-hi); --lo: var(--wood-lo); min-height: 44px; padding: 0 1.1em;
   font-size: var(--t2); font-weight: 800; line-height: 1.1; color: var(--paper); white-space: nowrap; border: 2.6px solid var(--ink-line); border-radius: 12px;
   background: linear-gradient(var(--hi) 0 3px, var(--b) 3px calc(100% - 5px), var(--lo) calc(100% - 5px)); }
-:is(.screen, .nudge) button.primary, #updateBar { --b: var(--teal-b); --hi: var(--teal-hi); --lo: var(--teal-lo); color: var(--on-teal); }
+:is(.screen, .nudge, #newLib) button.primary, #updateBar { --b: var(--teal-b); --hi: var(--teal-hi); --lo: var(--teal-lo); color: var(--on-teal); }
 .screen button.danger { --b: var(--brick); --hi: var(--brick-hi); --lo: var(--brick-lo); }
 .screen button.danger.armed { --b: var(--gold); --hi: var(--gold-hi); --lo: var(--gold-lo); color: var(--brown); }
-.screen button:active, .nudge button:active { transform: translateY(2px); }
+.screen button:active, .nudge button:active, #newLib button:active { transform: translateY(2px); }
 .screen button:disabled { background: #4a372d; color: #cdb999; cursor: not-allowed; }
-:is(.screen, .nudge) :is(button, input, textarea):focus-visible, .free-perk:focus-visible, #updateBar:focus-visible { outline: 4px solid var(--gold); outline-offset: 2px; }
+:is(.screen, .nudge, #newLib) :is(button, input, textarea):focus-visible, .free-perk:focus-visible, #updateBar:focus-visible { outline: 4px solid var(--gold); outline-offset: 2px; }
 .menu { display: flex; flex-direction: column; gap: var(--g); min-width: calc(270px * var(--ui-scale)); }
 .menu.row { flex-direction: row; justify-content: center; min-width: 0; }
 
@@ -131,6 +131,7 @@ body:not(.touch) .no-touch { display: inline; }
 #title .cap.fine-count { color: var(--gold); opacity: 1; }
 #title .cap { font-size: max(11px, calc(13px * var(--ui-scale))); font-weight: 600; letter-spacing: -.02em; line-height: 1.1; color: var(--paper); opacity: .9; white-space: normal; }
 #title .primary .cap { color: var(--on-teal); font-weight: 800; opacity: 1; }
+#title #btnContinue .cap { white-space: nowrap; }
 #title.newcomer .logo { font-size: max(46px, calc(84px * var(--ui-scale))); }
 #title.newcomer .tag { margin-bottom: calc(24px * var(--ui-scale)) !important; }
 #title.newcomer .menu { width: min(62%, max(300px, calc(396px * var(--ui-scale)))); }
@@ -180,7 +181,8 @@ body.touch .touch-hint { display: block; }
 #goStats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--g) * .8); }
 #goStats dt { color: var(--soft); font-size: var(--t3); font-weight: 700; line-height: 1.15; } #goStats dd { font-weight: 900; line-height: 1.1; }
 .s-where, .s-fines, .s-score { grid-column: 1 / -1; }
-.s-where { display: flex; align-items: baseline; gap: .35em; white-space: nowrap; }
+.s-where { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .35em; white-space: nowrap; }   /* long book and chapter names: the room bar takes its own line rather than leave the card */
+.s-where dd { min-width: 0; white-space: normal; }
 #goStats .s-where dt { font-size: var(--t2); color: var(--soft); } .s-where dt:first-child::after { content: " ·"; }
 .where-room { margin-left: auto !important; flex: none; } .s-where { letter-spacing: -.01em; }
 .rooms { display: inline-flex; gap: 2.5px; align-items: center; } .rooms span { margin-left: 4px; }
@@ -299,7 +301,15 @@ body:has(#upgrade:not([hidden]), #doors:not([hidden])) #toast { top: auto; botto
 /* =============================================================== pause */
 #pause { display: grid; grid-template-columns: calc(300px * var(--ui-scale)) minmax(0, calc(600px * var(--ui-scale))); justify-content: center; align-content: center; column-gap: calc(var(--g) * 2.4); }
 #pause > * { margin: 0; } #pause h2 { grid-area: 1 / 1; align-self: end; } #pauseWhere { grid-area: 2 / 1; line-height: 1.2; } #pauseClue { grid-area: 3 / 1; line-height: 1.2; font-weight: 800; text-wrap: balance; }
+#pause [data-act=quit]:has(.cap) { padding-block: 5px 9px; line-height: 1.15; }   /* the second line stays off the button's lower edge */
 #pause .menu { grid-area: 4 / 1; min-width: 0; align-self: start; } #pause .menu button { min-height: 50px; }
+#btnPausePages .short { display: none; }
+@media (max-height: 460px), (max-width: 460px) {   /* a phone with a build beside the menu: Settings and "How it works" share a row, so four buttons take the height of three */
+  #pause:has(#pauseBuild:not([hidden])):has(#btnPausePages:not([hidden])) .menu { display: grid; grid-template-columns: 1fr 1fr; }
+  #pause:has(#pauseBuild:not([hidden])):has(#btnPausePages:not([hidden])) :is([data-act=resume], [data-act=quit]) { grid-column: 1 / -1; }
+  #pause:has(#pauseBuild:not([hidden])) :is([data-act=settings], #btnPausePages) { padding-inline: 2px; }
+  #pause:has(#pauseBuild:not([hidden])) #btnPausePages .long { display: none; } #pause:has(#pauseBuild:not([hidden])) #btnPausePages .short { display: inline; }
+}
 #pauseBuild { grid-area: 1 / 2 / span 3; align-self: end; } #pauseCombos { grid-area: 4 / 2; align-self: start; }
 #pause:not(:has(#pauseBuild:not([hidden]))) { grid-template-columns: calc(340px * var(--ui-scale)); }
 #pauseBuild, #pauseCombos { padding: calc(var(--g) * .8) var(--g) calc(var(--g) * .8 + 3px); } #pauseBuild .build-label { width: 100%; }
@@ -381,6 +391,7 @@ body:has(#upgrade:not([hidden]), #doors:not([hidden])) #toast { top: auto; botto
 .codex-jump { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; flex: none; } .codex-jump button { min-height: 40px; padding: 4px 12px; }
 .codex-list { list-style: none; padding: 0; display: grid; gap: 3px; margin-top: 5px !important; }
 .codex-list li { display: flex; gap: 8px; align-items: center; min-height: 40px; border-top: 1.5px solid var(--rule); padding: 3px 0; line-height: 1.15; } .codex-list li > div { min-width: 0; }
+.codex-list.letter li.found strong { font-style: italic; font-weight: 700; color: #1f3f7a; } .codex-list.letter li.signed { justify-content: flex-end; font-size: 1.15em; font-style: italic; font-weight: 800; color: #c0182b; } .letter-open { min-height: 44px; }
 .codex-list li.group { min-height: 0; padding: 6px 0 2px; font-weight: 900; color: var(--teal-ink); border-top: 0; }
 .codex-list .icon { flex: none; width: max(40px, calc(48px * var(--ui-scale))); text-align: center; font-size: 22px; font-weight: 900; line-height: 1; } .codex-list .icon .m-ico { width: 34px; height: 34px; vertical-align: middle; } .codex-list .icon .two { width: 40px; height: 24px; }
 .codex-list strong { display: block; font-weight: 900; } .codex-list small { display: block; font-weight: 600; color: var(--soft); }
@@ -430,6 +441,8 @@ body:not(.in-game) #bossLine { display: none; }   /* never over the Paused butto
   #settings:has(#statsOut:not([hidden])) .toggles label { min-height: 27px; } #settings #statsOut { height: 24px; } #settings .progress-tools { padding-block: 5px 8px; }
   .screen#howto { --gap: 5px; } #howto .cols > * { padding: 5px 10px 8px; } #howto .cols > .howto-controls, #howto .cols > :first-child { flex: 1; } #howto .cols > :last-child { flex: 1.4; } #howto .controls { display: block; } #howto .controls :is(dt, dd) { display: inline; } #howto .controls dd::after { content: "\A"; white-space: pre; } #howto .controls dt { margin-right: .5em; } #howto .cols { line-height: 1.13; gap: 8px; } .bestiary, .controls { gap: 1px 8px; } .perks-box { padding: 1px 12px 4px; }
 }
+/* a lost story shift on a phone carries one more line under the title (story-lines.js): the gaps give it the room, the text stays */
+@media (max-height: 460px) { #gameover:not(.won):has(#goSub:not([hidden])) { gap: 2px; } #gameover:not(.won):has(#goSub:not([hidden])) .cols { padding-block: 4px 6px; } #gameover:not(.won):has(#goSub:not([hidden])) .cols > div:first-child { row-gap: 3px; } }
 @media (max-width: 760px) {
   #gameover h2 { font-size: 18px; } #gameover .cols > div:first-child { column-gap: 9px; row-gap: 4px; } #goStats { gap: 4px; } #gameover .cols { padding: 5px 7px 8px; }
   .s-where, #goStats .s-where dt { font-size: 12px; letter-spacing: -.01em; } .rooms { gap: 1.5px; }
@@ -463,3 +476,40 @@ body:not(.in-game) #bossLine { display: none; }   /* never over the Paused butto
   #gameover.endless .cols { padding-top: 3px; padding-bottom: 6px; } #gameover.endless .cols > div:first-child { row-gap: 3px; } #gameover.endless #goStats { gap: 3px; }
   #gameover.endless .s-num { padding: 0 2px; } #gameover.endless .s-num dd { line-height: 1.1; } #gameover.endless .s-fines { padding-top: 1px; padding-bottom: 4px; } #gameover.endless #scoreForm :is(button, input) { min-height: 34px; }
 }
+
+/* =============================================================== "How this book works": two pages of the open book, over the still room or on the wall.
+   Sizes come from the screen itself (cq units): the pictures take what is left, so it fits every phone and iPad. */
+#bookpage { container-type: size; justify-content: center; gap: 0; padding: max(6px, var(--sa-t)) var(--pad-r) max(6px, var(--sa-b)) var(--pad-l); overflow: hidden; }
+#bookpage.over { background: rgba(8, 5, 16, .74); }
+#bookpage > :is(:first-child, :last-child) { margin-block: 0; }
+#bookpage h2 { flex: none; font-size: clamp(18px, 5.2cqh, 40px); margin: 0 0 min(1.8cqh, 14px); }
+.bp-cover { flex: 0 1 42cqw; min-height: 0; width: min(100%, 91cqw, 172cqh); display: flex; border: max(3px, .42cqw) solid var(--ink-line); border-radius: min(1.7cqw, 18px); padding: 1.15cqw; background: var(--spine); box-shadow: 0 1.2cqh 0 rgba(0, 0, 0, .4); }
+.bp-page { position: relative; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; padding: 1.5cqw 1.5cqw 1.2cqw; border-radius: 9px 2px 2px 9px; background: linear-gradient(270deg, #d9bd8a, var(--paper) 34px); box-shadow: inset 0 -5px 0 var(--paper-edge); }
+.bp-page + .bp-page { border-radius: 2px 9px 9px 2px; background: linear-gradient(90deg, #d9bd8a, var(--paper) 34px); }
+.bp-pic { flex: 1 1 0; min-height: 0; border: max(3px, .42cqw) solid var(--ink-line); border-radius: min(1.15cqw, 12px); background: center / cover; }
+.bp-page p { flex: none; height: 2.5em; margin-top: 1cqh !important; font-size: clamp(14px, min(2.3cqw, 4.4cqh), 26px); font-weight: 800; line-height: 1.2; color: #3a2016; display: flex; align-items: center; justify-content: center; text-wrap: balance; }
+.bp-tag { position: absolute; z-index: 1; left: .4cqw; top: .4cqw; padding: .1em .65em; font-size: clamp(13px, min(2.1cqw, 4cqh), 24px); font-weight: 900; color: var(--ink-line); background: var(--gold); border: max(2.4px, .3cqw) solid var(--ink-line); border-radius: .5em; transform: rotate(-3deg); }
+.bp-tag.t1 { background: #5fd6c7; }
+#btnPageGo { flex: none; min-height: 44px; height: clamp(44px, 7.8cqh, 64px); width: clamp(180px, 27cqw, 320px); margin-top: min(2.4cqh, 18px); font-size: clamp(17px, 2.1cqw, 24px); }
+.bp-again { flex: none; margin-top: min(1.3cqh, 10px) !important; font-size: clamp(11.5px, 1.5cqw, 17px); font-weight: 700; text-shadow: var(--outline); }
+
+/* =============================================================== "New librarian!" (librarian-news-screen.js sets --k from the turned page, so no vw/vh) */
+#newLib { position: fixed; inset: 0; z-index: 41; display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 10fr); box-sizing: border-box; overflow: hidden; color: #fff; text-align: center; background: #24508f; }
+#newLib > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#newLib > .nl-stage { min-height: 0; }
+#newLib > .nl-text { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(7px * var(--k, 1)); min-height: 0; padding: 8px 14px 8px 4px; }
+#newLib :is(h2, p) { margin: 0; }
+#newLib h2 { font-size: calc(33px * var(--k, 1)); font-weight: 900; line-height: 1.05; color: var(--gold); -webkit-text-stroke: .16em var(--ink-line); paint-order: stroke fill; white-space: nowrap; }
+#newLib .nl-name { font-size: calc(25px * var(--k, 1)); font-weight: 900; line-height: 1.1; text-shadow: var(--outline); }
+#newLib .nl-diff { font-size: max(12px, calc(15px * var(--k, 1))); font-weight: 800; color: var(--gold-hi); text-shadow: var(--outline); }
+#newLib .nl-line { max-width: 24em; font-size: max(13px, calc(17px * var(--k, 1))); font-weight: 800; line-height: 1.25; padding: .35em .8em; color: var(--brown); background: var(--paper); border: 2.6px solid var(--ink-line); border-radius: 11px; }
+#newLib .nl-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: calc(4px * var(--k, 1)); }
+#newLib button { min-height: max(46px, calc(50px * var(--k, 1))); font-size: max(14px, calc(18px * var(--k, 1))); }
+#newLib .nl-hint { font-size: max(11px, calc(13px * var(--k, 1))); font-weight: 700; text-shadow: var(--outline); }
+#newLib:not(.nl-armed) button { pointer-events: none; }
+@keyframes nl-in { from { opacity: 0; transform: translateY(14px) scale(.96); } }
+#newLib > .nl-text { animation: nl-in .35s ease-out both; }
+@media (prefers-reduced-motion: reduce) { #newLib > .nl-text { animation: none; } }
+.s-newlib canvas { background: #24508f; }
+#newLib .nl-cut { display: block; font-style: italic; color: #a01c28; }   /* red pen */
+.codex-list .cut { display: block; font-style: italic; font-weight: 700; color: #a01c28; }

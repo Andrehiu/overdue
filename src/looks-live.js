@@ -1,4 +1,4 @@
-// The build looks in play: which look leads, and where its hits, stains, paths and tears are. Drawing state only: nothing here
+// The build looks in play: which look leads, and where its hits, stains and tears are. Drawing state only: nothing here
 // changes the game, and nothing draws from the game's random numbers. The art and its contract: src/art/looks.js, looks-2.js.
 import { game, player, stats, enemies, zaps, settings, touch, courier, isStory, fullMotion } from './state.js';
 import { W, H } from './arena.js';
@@ -9,13 +9,14 @@ import { costumeFit } from './art/librarians-2.js';
 import * as moment from './look-moments.js';
 import { clamp } from './util.js';
 import {
-  leadLook, secondLook, isCombo, looksLike, costumeOf, effectLevel, warmLooks, setLookScale, lookLife, lookFade, lookShake, HIT_CAP, MARK_CAP, MARK_LIFE, UNLOCK_LIFE, PATH_LIFE, PATH_CAP, SPLIT_LIFE,
-  drawLookMark, drawLookUnlock, drawLookHit, drawLookHitTop, drawLookBolt, drawLookBoltTop, drawLookBook, drawLookPath, drawLookPathTop,
+  leadLook, secondLook, isCombo, looksLike, costumeOf, effectLevel, warmLooks, setLookScale, lookLife, lookShake, HIT_CAP, MARK_CAP, MARK_LIFE, UNLOCK_LIFE, SPLIT_LIFE,
+  drawLookMark, drawLookUnlock, drawLookHit, drawLookHitTop, drawLookBolt, drawLookBoltTop, drawLookBook,
   drawLookSplit, drawLookFloor, drawLookCourierUnder, drawLookCourierOver,
 } from './art/looks.js';
 
 import { perkHeadwear } from './art/looks-rules.js';
 import { overBoss } from './clarity.js';
+import { CALM, strength as calm, aged } from './attention.js';
 export { setLookScale };
 export const lead = { build: null, level: 0, second: null };   // second = the other strong perk, whose accent the lead's book carries (never with a combo)
 const s = { crowd: 0, seed: 0, age: undefined, all: true, side: 0, who: 'courier', streak: 0, lost: 0, heartsK: 0, second: null, half: undefined };   // one bag, refilled
@@ -24,13 +25,12 @@ const s = { crowd: 0, seed: 0, age: undefined, all: true, side: 0, who: 'courier
 function pool(n, make) { const list = Array.from({ length: n }, make); let next = 0; return { list, take: () => { const q = list[next]; next = (next + 1) % n; q.on = true; return q; }, clear: () => { for (const q of list) q.on = false; } }; }
 const hits = pool(HIT_CAP, () => ({ on: false, x: 0, y: 0, a: 0, r: 0, t: 0, seed: 0, all: true }));
 const marks = pool(MARK_CAP, () => ({ on: false, x: 0, y: 0, t: 0, seed: 0 }));
-const paths = pool(PATH_CAP, () => ({ on: false, pts: null, t: 0 }));
 const SAME_TIME = 0.1, SAME_SPOT = 16;   // s, px
 let flights = new WeakMap(), splits = new WeakMap(), halves = new WeakMap(), unlock = null, count = 0, side = 0;
 const m = moment.newMoments();
 
 /** A new room: nothing stays lying about. (A level-3 moment picked between rooms still plays.) */
-export function clearLooks() { hits.clear(); marks.clear(); paths.clear(); flights = new WeakMap(); splits = new WeakMap(); halves = new WeakMap(); }
+export function clearLooks() { hits.clear(); marks.clear(); flights = new WeakMap(); splits = new WeakMap(); halves = new WeakMap(); }
 
 /** game.owned changed (a perk picked, a new run). */
 export function syncLook() {
@@ -62,7 +62,7 @@ function addHit(x, y, a, r, all = true) {
 /** A book left the hand. `main` = one of the straight books of a throw; `group` = the object those books share. */
 export function lookThrown(b, group) {
   if (!lead.build) return;
-  flights.set(b, { group, missing: player.hp < stats.maxHp, hit: false, turned: false, pts: is('bookmark') && strength() > 1 ? [b.x, b.y] : null });
+  flights.set(b, { group, missing: player.hp < stats.maxHp, hit: false, turned: false });
 }
 export function lookBookHit(b, e, crit) {
   const f = flights.get(b), a = Math.atan2(b.vy, b.vx);
@@ -99,11 +99,7 @@ export function lookPierce(b, e) {
   splits.set(e, { a, t: game.time });
   return addHit(e.x, e.y, a, e.r);
 }
-/** A bounce (or a wrap, which starts a new line). */
-export function lookBounce(b) { const f = flights.get(b); if (!f) return; f.turned = true; if (f.pts) f.pts.push(b.x, b.y); }
-export function lookWrap(b, fromX, fromY) { const f = flights.get(b); if (!f?.pts) return; endPath(f, fromX, fromY); f.pts = [b.x, b.y]; }
-export function lookEnded(b) { const f = flights.get(b); if (f?.pts) endPath(f, b.x, b.y); }
-function endPath(f, x, y) { f.pts.push(x, y); const q = paths.take(); q.pts = f.pts; q.t = game.time; f.pts = null; }
+export function lookBounce(b) { const f = flights.get(b); if (f) f.turned = true; }
 
 // ---------------------------------------------------------------- drawing
 function refill() {
@@ -112,17 +108,22 @@ function refill() {
   s.lost = Math.max(0, Math.ceil(stats.maxHp - player.hp)); s.heartsK = clamp(s.lost / Math.max(1, stats.maxHp - 1), 0, 1);
   s.age = undefined; s.half = undefined; s.all = true; s.who = game.who;
 }
+let share = 1;   // this effect's share of the budget (src/attention.js), set once a frame by render()
+export const setShare = (v) => { share = v; };
+export const liveHits = () => { let n = 0; const life = lead.build ? lookLife(lead.build) : 1; for (const q of hits.list) if (q.on && game.time - q.t < life) n++; return n; };
+/** Draw one effect at its calm size and strength. The look's own fade for a full room is off: the budget does that. */
+function calmly(ctx, kind, x, y, draw) {
+  const z = CALM[kind].z, crowd = s.crowd; s.crowd = 0;
+  ctx.save(); ctx.globalAlpha *= calm(kind, share); ctx.translate(x, y); ctx.scale(z, z); ctx.translate(-x, -y); draw(); ctx.restore(); s.crowd = crowd;
+}
 const age = (q, life) => (q.on ? (game.time - q.t) / life : 1);
-const first = () => lead.build === 'ink' || lead.build === 'zap' || lead.build === 'crit';   // those three do not fade themselves
 
-/** Layer 1: stains, the unlock moment, hits, paths and bolts, under every warning, pickup and enemy. */
+/** Layer 1: stains, the unlock moment, hits and bolts, under every warning, pickup and enemy. */
 export function drawLooksFloor(ctx) {
   const { build, level } = lead; if (!build) return;
   refill();
   const motion = settings.motion, was = ctx.globalAlpha;
-  if (first()) ctx.globalAlpha = was * lookFade(s);
-  for (const q of marks.list) { const k = age(q, MARK_LIFE); if (k < 1) drawLookMark(ctx, build, level, q.x, q.y, k, q.seed, s); }
-  for (const q of paths.list) { const k = age(q, PATH_LIFE); if (k < 1) drawLookPath(ctx, 'bookmark', strength(), q.pts, k, motion, s); }
+  for (const q of marks.list) { const k = aged('mark', age(q, MARK_LIFE), share); if (k < 1) calmly(ctx, 'mark', q.x, q.y, () => drawLookMark(ctx, build, level, q.x, q.y, k, q.seed, s)); }
   eachHit(ctx, drawLookHit);
   eachBolt(ctx, drawLookBolt);
   ctx.globalAlpha = was;
@@ -139,23 +140,21 @@ export function drawWarmHit(ctx) { if (m.warm) drawLastHit(ctx, m.warm.x, m.warm
 export function drawLooksTop(ctx) {
   const { build, level } = lead; if (!build) return;
   const was = ctx.globalAlpha;
-  if (first()) ctx.globalAlpha = was * lookFade(s);
   eachHit(ctx, drawLookHitTop, true);
   eachBolt(ctx, drawLookBoltTop);
   if (m.costume) showpiece(ctx, true);
-  for (const q of paths.list) { const k = age(q, PATH_LIFE); if (k < 1) drawLookPathTop(ctx, 'bookmark', strength(), q.pts, k, settings.motion, s); }
   ctx.globalAlpha = was;
 }
 function eachHit(ctx, draw, top = false) {   // the top outlines fade over a boss, or they pile up on his face
   const life = lookLife(lead.build), was = ctx.globalAlpha;
-  for (const q of hits.list) { const k = age(q, life); if (k >= 1) continue; s.seed = q.seed; s.all = q.all; if (top) ctx.globalAlpha = was * overBoss(q.x, q.y, game.boss); draw(ctx, lead.build, lead.level, q.x, q.y, q.a, k, q.r, settings.motion, s); }
+  for (const q of hits.list) { const kind = top ? 'glint' : 'hit', k = aged(kind, age(q, life), share); if (k >= 1) continue; s.seed = q.seed; s.all = q.all; if (top) ctx.globalAlpha = was * overBoss(q.x, q.y, game.boss); calmly(ctx, kind, q.x, q.y, () => draw(ctx, lead.build, lead.level, q.x, q.y, q.a, k, q.r, settings.motion, s)); }
   ctx.globalAlpha = was;
 }
 /** Zap level 2+ draws its own bolts in place of drawZaps(). */
 export const ownBolts = () => is('zap') && strength() > 1;
 function eachBolt(ctx, draw) {
   if (!ownBolts()) return;
-  const was = ctx.globalAlpha; if (combo()) ctx.globalAlpha = was * lookFade(s);
+  const was = ctx.globalAlpha; ctx.globalAlpha = was * calm('bolt', share);
   for (const z of zaps) { const p = z.pts, k = clamp(1 - z.life / ZAP_LIFE, 0, 0.99); for (let i = 0; i + 5 < p.length; i += 4) draw(ctx, lead.build, lead.level, p[i], p[i + 1], p[i + 4], p[i + 5], k, i / 4 + ((p[0] | 0) & 1)); }
   ctx.globalAlpha = was;
 }

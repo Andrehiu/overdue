@@ -40,7 +40,7 @@ import { COMBOS } from './looks-combo-art.js';
 import { COMBO_PARTS, isCombo, looksLike, costumeOf, effectLevel, leadOf, secondOf } from './looks-rules.js';
 export { setLookScale } from './looks-turned.js';
 export { LOOK_COL } from './looks-base.js';
-export { PATH_LIFE, PATH_CAP, SPLIT_LIFE, lookFade, lookShake, drawLookPath, drawLookPathTop, drawLookSplit } from './looks-2.js';
+export { SPLIT_LIFE, lookFade, lookShake, drawLookSplit } from './looks-2.js';
 export { isCombo, looksLike, costumeOf, effectLevel } from './looks-rules.js';
 export const COMBO_BUILDS = Object.keys(COMBO_PARTS);
 

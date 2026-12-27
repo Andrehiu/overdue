@@ -42,6 +42,7 @@
 //   |                                               a closing cell adds 1, plus 1 for each side on the border of its patch
 //   | pollen, sneeze, petal shots 10 sprites, 0.3 MB · cover + spine 3.3 MB · five chapter pictures 6.2 MB (built only when shown)
 
+import { faint, BOSS_FLASH } from '../flash.js';
 import { ROUND, signScale } from '../roomtext.js';
 import { TAU, INK, LIGHT, SS, spr, white, cacheGet, cacheSet, toon, tEll, tBox, tPoly, fillEll, stroke, eyeWhite, pupilSprite, lightBucket, bucketVec, dark, light } from '../toon.js';
 
@@ -550,7 +551,10 @@ export function drawPerennial(ctx, e, env) {
   const sw = m ? Math.sin(env.time * 1.6) * 0.035 : 0, low = o.s === 'wilt' ? 1 - o.dry * 0.45 : o.s === 'regrow' ? 0.55 + 0.45 * o.stem : 1;
   for (const d of [-1, 1]) at(ctx, e.x, gy - 6 * s, sw * d, s, s * low, () => put(ctx, runners(d), 0, 0, 1, fl));
   put(ctx, mound(o.s === 'exposed' ? 1 : 0), e.x, gy + 2 * s, s, fl);
-  if (o.s === 'exposed') for (const r of perennialRoots(e)) { rootArm(ctx, e.x, gy, r, s, fl || r.flash); put(ctx, rootBulb(r.cut ? 1 : 0), r.x, r.y, s * (m && !r.cut ? 1 + 0.06 * Math.sin(t * 7) : 1), fl || !!r.flash); }
+  if (o.s === 'exposed') for (const r of perennialRoots(e)) {
+    const rs = s * (m && !r.cut ? 1 + 0.06 * Math.sin(t * 7) : 1), root = (white) => { rootArm(ctx, e.x, gy, r, s, white); put(ctx, rootBulb(r.cut ? 1 : 0), r.x, r.y, rs, white); };
+    root(fl); if (r.flash && !fl) faint(ctx, BOSS_FLASH.alpha, () => root(true));   // a hit root tints like the boss, never solid white
+  }
   const out = o.s === 'lash' ? 1 : o.s === 'warnLash' ? shoot(o.k) : 0; if (o.s === 'warnLash' && !out) coil(ctx, e, o, s);
   // the stem leans to wherever the flower is
   const fx = o.x + o.shake, fy = o.y; if (o.stem > 0.03) { ctx.save(); ctx.translate(e.x, gy); ctx.scale(s, s); ctx.transform(1, 0, -fx / GROUND * 0.9, 1, 0, 0); const h = clamp01((GROUND - fy) / GROUND); ctx.scale(1, Math.max(0.12, h)); put(ctx, roseStem(o.dry > 0.6 ? 1 : 0), 0, -64, 1, fl); ctx.restore(); }

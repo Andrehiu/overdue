@@ -13,7 +13,7 @@ export const costumeOf = (build) => (isCombo(build) ? COMBO_PARTS[build][0] : bu
 /** Level 3 costumes with something of their own on the head: an outfit's hat gives way to it (never two hats). */
 const HEADWEAR = ['ink', 'crit', 'audiobook', 'popup', 'librarycat'];
 export const perkHeadwear = (build, level) => level > 2 && HEADWEAR.includes(costumeOf(build));
-/** A combo is drawn in full from the moment it is taken, so its parents' level 2 effects (paths, bolts, tears) show at level 1 too. */
+/** A combo is drawn in full from the moment it is taken, so its parents' level 2 effects (bolts, tears) show at level 1 too. */
 export const effectLevel = (build, level) => (isCombo(build) ? Math.max(2, level) : level);
 
 /** Level of one build: 3 with its Masterwork. `perks` = LOOK_PERKS. */

@@ -6,6 +6,7 @@
 //
 // Each check exists because something real slipped through once (see TESTING.md).
 import { WINGS } from '../../src/story.js';
+import { grandfatherCase } from '../../src/fit/clockwork.js';
 import { chromium, devices } from 'playwright';
 import { createServer } from 'node:http';
 import { execSync } from 'node:child_process';
@@ -28,11 +29,17 @@ import { captureCast } from './cast.mjs';
 import { captureDressing, captureHud, hudSafeArea } from './dressing.mjs';
 import { captureLooks, goldTip, PICTURES } from './looks.mjs';
 import { SIZES as WARDROBE_SIZES, wardrobeCheck } from './wardrobe.mjs';
-import { bossClear, lateArrivals } from './boss-clear.mjs';
+import { pagesCheck } from './pages.mjs';
+import { storyCheck } from './story.mjs';
+import { bossClear, farewell, lateArrivals } from './boss-clear.mjs';
 import { captureMoments } from './moments.mjs';
+import { phoneTour } from './phone.mjs';
 import { BACK_MENUS, auditAll, backSpot, cardSweep, rowSweep, testerLine } from './menu-style.mjs';
 import { open as openStage } from '../art/menus-stage.mjs';
 import { duelTip } from './duel-tip.mjs';
+import { newLibrarianFlow } from './newlibrarian.mjs';
+import { storyLinesFlow } from './story-lines.mjs';
+import { endingFlow } from './ending.mjs';
 import { BOSS_CASES, FRAME_MS, measureBossCase } from './bossload.mjs';
 
 const ROOT = resolve(new URL('../..', import.meta.url).pathname);
@@ -114,9 +121,10 @@ const TITLE_FIT_JS = () => {
 const browser = await chromium.launch();
 // The 2.0 notice would cover the title of every returning-save flow; noticeFlow and releaseSaveFlow check it on their own.
 const newContext = browser.newContext.bind(browser);
-browser.newContext = async ({ notice2 = false, ...opts } = {}) => {
+browser.newContext = async ({ notice2 = false, pages = false, ...opts } = {}) => {
   const ctx = await newContext(opts);
   if (!notice2) await ctx.addInitScript(() => { window.__qaNoNotice = true; });
+  if (!pages) await ctx.addInitScript(() => { window.__qaNoPages = true; });   // "How this book works": pagesFlow() checks it on its own
   return ctx;
 };
 // The bookshelf and the open book are canvases with a real button over each thing that can be tapped.
@@ -635,8 +643,11 @@ async function screensFlow(name, opts, full) {
     // Reset progress (Settings): needs two taps, then fines, Renovations and unlocks are gone
     await tap('#gameover [data-act=menu]'); await page.waitForTimeout(250);
     await tap('#title [data-act=settings]'); await page.waitForTimeout(250);
+    const tipsNow = () => page.evaluate(() => JSON.parse(localStorage.getItem('overdue.tips.v1') || '{}').seen || []);
+    const tipsBefore = await tipsNow(), stays = (id) => id.startsWith('story-') || id.startsWith('lib-');   // the story and who was announced stay told
     await tap('#btnShowTips'); await page.waitForTimeout(150);
-    record(area, 'Show tips again resets the tips', await page.evaluate(() => (JSON.parse(localStorage.getItem('overdue.tips.v1') || '{}').seen || []).length === 0));
+    const tipsAfter = await tipsNow();
+    record(area, 'Show tips again resets the tips', tipsBefore.some((id) => !stays(id)) && JSON.stringify(tipsAfter) === JSON.stringify(tipsBefore.filter(stays)), JSON.stringify({ before: tipsBefore, after: tipsAfter }));
     // the second tap has to land within 3 s of the first: the game's clock stands still for the two, or a slow machine "waits" too long
     await page.evaluate(() => { const real = performance.now.bind(performance), t = real(); performance.now = () => t; window.__unhold = () => { performance.now = real; }; });
     await tap('#btnResetProgress'); await page.waitForTimeout(150);
@@ -1052,7 +1063,7 @@ async function noticeFlow() {
 
 /** v2.0.0: what a real player gets, so the shipped page without ?debug. Saves made by the v1.31.0 game (made-up play) see the notice until its
  *  button is pressed and never after, lose nothing, and Continue names the right chapter; a first visit has no notice. */
-const V131_SAVES = [['v131-full', 'The Night Shift · chapter 4'], ['v131-wing10-cleared', 'The Sunken Stacks · chapter 1'], ['v131-all-18-cleared', 'The Horror · chapter 1']];
+const V131_SAVES = [['v131-full', 'Night Shift · ch 4'], ['v131-wing10-cleared', 'Sunken Stacks · ch 1'], ['v131-all-18-cleared', 'Horror · ch 1']];
 async function releaseSaveFlow() {
   const record = recorder(), url = URL0.replace('?debug=1', '');
   const phone = devices['iPhone 13 landscape'], size = (width, height) => ({ ...phone, viewport: { width, height }, screen: { width, height } });
@@ -1160,8 +1171,21 @@ async function gamepadFlow() {
       await page.evaluate(() => { __overdue.startRun('story', 1); __overdue.god(); }); await page.waitForFunction(() => __overdue.game.state === 'playing');
       await press(START); ok('pause: Start opens it', await at() === 'pause', await at());
       await press(B); ok('pause: B goes on playing', await page.evaluate(() => __overdue.game.state === 'playing'));
-      await press(START); ok('pause: the d-pad reaches Quit', await go('quit')); await press(A); ok('pause: one A on Quit only arms it', await at() === 'pause', await at()); await press(A); ok('pause: a second A leads to the title', await at() === 'title', await at());
-      await page.evaluate(() => { localStorage.removeItem('overdue.halloffame.v1'); localStorage.setItem('overdue.name.v1', '{"name":"TESTER"}'); const O = __overdue; O.startRun('story', 1); O.stats.maxHp = 5; O.player.hp = 1; O.player.inv = 0; O.die(); });
+      // A story shift waits (2.0.1), so one A quits it; an endless one ends, so it still takes two
+      await page.evaluate(() => { __overdue.startWave(3); }); await frames();
+      await press(START); ok('pause: the d-pad reaches Quit', await go('quit')); await press(A); ok('pause: one A on Quit leaves a story shift', await at() === 'title', await at());
+      const waiting = () => page.evaluate(() => JSON.parse(localStorage.getItem('overdue.run.v1') || 'null')?.room);
+      ok('pause: the quit shift waits at its room', await waiting() === 3, await waiting());
+      ok('title: the d-pad reaches Continue', await go('continue')); await press(A);
+      ok('title: Continue brings the shift back, paused, at that room', await at() === 'pause' && await page.evaluate(() => __overdue.game.mode === 'story' && __overdue.game.wave === 3), `${await at()} ${await page.evaluate(() => __overdue.game.wave)}`);
+      await press(B); ok('pause: B goes on with the brought-back shift', await page.evaluate(() => __overdue.game.state === 'playing'));
+      await page.evaluate(() => { localStorage.removeItem('overdue.halloffame.v1'); const O = __overdue; O.startRun('endless'); O.god(); O.game.score = 500; }); await page.waitForFunction(() => __overdue.game.state === 'playing');
+      const rows = () => page.evaluate(() => JSON.parse(localStorage.getItem('overdue.halloffame.v1') || '[]').map((r) => r.score));
+      await press(START); await go('quit'); await press(A); ok('endless pause: one A on Quit only arms it', await at() === 'pause' && !(await rows()).length, await at());
+      await press(A); ok('endless pause: a second A leads to the title', await at() === 'title', await at());
+      const filed = await rows();
+      ok('endless pause: quitting files the score, once', filed.length === 1 && filed[0] >= 500, JSON.stringify(filed));
+      await page.evaluate(() => { localStorage.removeItem('overdue.halloffame.v1'); localStorage.setItem('overdue.name.v1', '{"name":"TESTER"}'); const O = __overdue; O.startRun('story', 1, { dropOk: true }); O.stats.maxHp = 5; O.player.hp = 1; O.player.inv = 0; O.die(); });
       await page.waitForSelector('#gameover:not([hidden])', { timeout: 20000 });
       ok('end screen: the d-pad reaches Title over visible buttons only', await go('menu'));
       await page.evaluate(() => document.getElementById('scoreForm').requestSubmit()); await frames();
@@ -1444,7 +1468,7 @@ async function whoFlow(name, width, height, device) {
   const record = recorder(), area = `who/${name}`;
   const ctx = await browser.newContext({ ...devices[device], viewport: { width, height } });
   await ctx.addInitScript(() => { try { if (localStorage.getItem('qa.who') === null) { localStorage.setItem('qa.who', '1');
-    localStorage.setItem('overdue.tips.v1', '{"seen":["a2hs-off","bag-unlock","firstrun","duel-help"]}');
+    localStorage.setItem('overdue.tips.v1', '{"seen":["a2hs-off","bag-unlock","firstrun","duel-help","lib-cat"]}');
     localStorage.setItem('overdue.progress.v1', '{"v":1,"fines":5,"lifetime":5,"cleared":[1],"books":{"v":1,"opened":2,"librarians":["cat"],"who":"cat","notice":true}}'); } } catch {} });
   const page = await ctx.newPage(), errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -1471,6 +1495,7 @@ async function whoFlow(name, width, height, device) {
     await page.reload(); await page.waitForFunction(() => window.__overdue);
     await press('#title [data-act=story]'); await page.waitForSelector('#story .art-hit[data-id=b0]'); await press('#story .art-hit[data-id=b0]');
     await page.waitForSelector('#story .art-hit[data-id=start]'); await press('#story .art-hit[data-id=start]');
+    await page.click('#btnDropYes');   // chapter 2 is waiting after the reload: start it over (2.0.1)
     await page.waitForSelector('#whoScreen .art-hit');
     const b = await who();
     record(area, 'from inside a book: the screen comes up and back says "Books"', b.back === 'Books', JSON.stringify(b));
@@ -2048,6 +2073,16 @@ async function editionsFlow() {
       return { free: +free.toFixed(1), wet: +wet.toFixed(1), ratio: +(wet / free).toFixed(3) };
     });
     record(area, 'Damp: walking through puddles slows the player by ~30%', slow.ratio > 0.62 && slow.ratio < 0.78, JSON.stringify(slow));
+    const feet = await page.evaluate(() => {   // slowed = seen: the water line lies round the feet in a puddle, also in a room without a tide
+      const O = window.__overdue, c = document.querySelector('#game'), k = c.width / O.W, at = (x) => {
+        O.puddles.length = 0; O.puddles.push({ x, y: O.player.y, t: 0 }); O.render();
+        return c.getContext('2d').getImageData(Math.round((O.player.x - 24) * k), Math.round((O.player.y - 4) * k), Math.round(48 * k), Math.round(26 * k)).data;
+      };
+      O.freeze(true); const dry = at(O.player.x + 300), wet = at(O.player.x); O.puddles.length = 0; O.freeze(false);
+      let n = 0; for (let i = 0; i < wet.length; i += 4) if (wet[i] + wet[i + 1] + wet[i + 2] > 560 && dry[i] + dry[i + 1] + dry[i + 2] < 400) n++;
+      return { bright: n, share: +(n / (wet.length / 4)).toFixed(3) };
+    });
+    record(area, 'Damp: ripples show round the feet while a puddle slows you', feet.share > 0.02, JSON.stringify(feet));
   }
   // ---- open book at iPhone SE size: the long Sunken Stacks chapter names, every row and Start on screen ----
   {
@@ -2130,6 +2165,29 @@ async function resumeFlow(name, viewport) {
       record(area, `closed after a hit (${kind} room): Continue names the room, opens it paused, the hit stays`, was.hp < before.full && cap.shown && cap.cap.endsWith(`room ${was.room}`) && now.room === was.room && now.wing === was.wing && now.hp === was.hp && now.seed === was.seed && now.special === was.special && (kind !== 'boss' || (!!was.boss && await bossBack())) && now.fines === was.fines, `hp ${before.full} → ${was.hp} → ${now.hp}, "${cap.cap}", ${now.special || kind}`);
       if (kind === 'special') { await reload(); await page.screenshot({ path: join(OUT, `resume-title-${name}.png`) }); await page.click('#btnContinue'); await page.screenshot({ path: join(OUT, `resume-paused-${name}.png`) }); }
     }
+    // 2.0.1: Quit is the same as closing: the shift waits, one tap, and nothing is paid twice
+    for (const kind of ['normal', 'special', 'boss']) {
+      await ev(([k, rooms]) => { const O = __overdue; O.drive(true); if (k === 'special') O.startSpecial('closing', 1); else { O.startRun('story', 2); O.startWave(k === 'boss' ? rooms : 3); } O.stepN(120); O.game.fines = 40; O.player.inv = 0; O.hurt(); O.stepN(2); }, [kind, roomsIn(2)]);
+      const was = await snap(); await ev(() => { __overdue.drive(false); document.querySelector('#btnPause').click(); });
+      const label = await page.textContent('#pause [data-act=quit]');
+      await page.click('#pause [data-act=quit]');
+      const out = await snap(), cap = await title();
+      await page.click('#btnContinue'); await page.waitForFunction(() => __overdue.game.state === 'paused');
+      const now = await snap(); await page.click('#pause [data-act=quit]'); const again = await snap();
+      record(area, `quit from a ${kind} room: one tap, the shift waits, fines banked once`, label === `Quit to titleyour shift waits at room ${was.room}` && out.state === 'title' && cap.cap.endsWith(`room ${was.room}`) && now.room === was.room && now.hp === was.hp && now.special === was.special && out.fines === was.fines + 40 && again.fines === out.fines, `"${label}", banked ${was.fines} → ${out.fines} → ${again.fines}, hp ${was.hp} → ${now.hp}`);
+    }
+    // perk cards and doors have no Quit button: closing there replays the room just cleared
+    for (const where of ['cards', 'doors']) {
+      await ev((w) => { const O = __overdue; O.drive(true); O.startRun('story', 2); O.startWave(3); if (w === 'doors') O.showDoors(['rare', 'mystery']); else O.showUpgrades(); }, where);
+      const now = await resume();
+      record(area, `closed on the ${where}: Continue opens that room again`, now.room === 3 && now.wing === 2, `room ${now.room}`);
+    }
+    // an endless shift quit from Pause files its score, once
+    const rows = () => ev(() => JSON.parse(localStorage.getItem('overdue.halloffame.v1') || '[]').length);
+    const had = await rows();
+    await ev(() => { const O = __overdue; O.drive(true); O.startRun('endless'); O.god(); O.stepN(60); O.game.score = 4321; O.drive(false); document.querySelector('#btnPause').click(); const q = document.querySelector('#pause [data-act=quit]'); q.click(); q.click(); q.click(); });
+    const filed = await rows();
+    record(area, 'quitting an endless shift saves its score, once', filed === had + 1 && (await snap()).state === 'title', `${had} → ${filed} rows`);
     // the used revive stays used
     await ev(() => { const O = __overdue; O.drive(true); O.startRun('story', 2); O.startWave(3); O.stepN(60); O.die(); });
     const up = await snap(), back = await resume();
@@ -2159,6 +2217,27 @@ async function resumeFlow(name, viewport) {
     await page.screenshot({ path: join(OUT, `resume-drop-${name}.png`) });
     if (asked) await page.click('#btnDropNo');
     record(area, 'starting another chapter asks first; "Keep it" keeps the run', !!asked && JSON.stringify(await saved()) === before, String(asked));
+    // the book route to the waiting chapter: its button says Continue, and asks: go back, or start over
+    const pick = async () => {
+      await reload(); await page.click('#title [data-act=story]'); await page.click('#story .art-hit[data-id=b0]');
+      const label = await page.getAttribute('#story .art-hit[data-id=start]:not([aria-label=""])', 'aria-label');
+      await page.click('#story .art-hit[data-id=start]');
+      return ev((label) => ({ label, text: document.querySelector('#dropRunText').textContent, buttons: [...document.querySelectorAll('#dropRun button')].map((b) => b.textContent) }), label);
+    };
+    const room = JSON.parse(before).room;
+    const onward = await pick();
+    await page.screenshot({ path: join(OUT, `resume-same-${name}.png`), animations: 'disabled' });
+    await page.click('#btnDropNo'); await page.waitForFunction(() => __overdue.game.state === 'paused');
+    const at = await snap();
+    record(area, 'the waiting chapter, picked in its book: "Continue" goes back to the room, no librarian screen', /^Continue: /.test(onward.label) && onward.text === `Your shift is waiting at room ${room}` && onward.buttons.join('|') === 'Continue|Start over' && at.room === room && !(await ev(() => !!document.getElementById('whoScreen'))), JSON.stringify({ ...onward, room: at.room }));
+    await pick();
+    await page.click('#btnDropYes'); await page.waitForFunction(() => document.getElementById('whoScreen') || __overdue.game.state === 'playing');
+    const over = await ev(() => ({ who: !!document.getElementById('whoScreen') }));
+    if (over.who) await page.click('#whoScreen .art-hit[data-id=start]');
+    await page.waitForFunction(() => __overdue.game.state === 'playing');
+    const fresh = await snap();
+    const next = await saved();
+    record(area, '"Start over" drops the run and starts the chapter as usual', fresh.room === 1 && next.room === 1 && next.seed !== JSON.parse(before).seed, JSON.stringify({ ...over, room: fresh.room, saved: next.room }));
     // a save the game can't use is dropped without a word
     for (const [what, raw] of [['broken', '{"v":1,'], ['from an unknown wing', JSON.stringify({ ...JSON.parse(before), wing: 99 })]]) {
       await ev((r) => localStorage.setItem('overdue.run.v1', r), raw); await reload();
@@ -2217,6 +2296,15 @@ async function titleFlow(name, viewport) {
   return record.list;
 }
 
+// 2.0.1: every screen on the owner's phone (951 x 669, held either way), and the same nothing-sticks-out check at the other sizes.
+const PHONE_SIZES = [[951, 669], [669, 951], [844, 390], [667, 331], [1180, 820]];
+async function phoneFlow([w, h]) {
+  const record = recorder(), dir = join(OUT, 'phone', `${w}x${h}`);
+  await mkdir(dir, { recursive: true });
+  await phoneTour(browser, devices, URL0, [w, h], { record, area: `phone/${w}x${h}`, dir, top: Math.min(w, h) >= 600 ? 28 : 0 });
+  return record.list;
+}
+
 async function specialsFlow(name, viewport) {
   const record = recorder(), area = `specials/${name}`, ctx = await browser.newContext({ ...devices['iPhone 13 landscape'], viewport, screen: viewport }), page = await ctx.newPage(), errs = [];
   page.on('pageerror', (e) => errs.push(e.message));
@@ -2245,6 +2333,8 @@ async function specialsFlow(name, viewport) {
       return { goals, trapped, under, onTop };
     });
     record(area, 'the 14 special rooms: nothing to do lies under a button, the fines or at the edge', out.goals >= 40 && !out.under.length, `${out.goals} goals; ${out.under.join('; ')}`);
+    const low = await page.evaluate(() => { const O = __overdue; O.startSpecial('closing', 1); O.render(); return { rule: O.special.rule, noiseTop: O.hudSeen().noiseTop }; });
+    record(area, 'the noise bar starts below a special room\'s rule line', !low.rule || low.noiseTop >= 74, JSON.stringify(low));
     record(area, 'no trapped librarian in a special room: one goal at a time', out.trapped >= 12 && !out.onTop.length, `${out.trapped} runs with one; ${out.onTop.join('; ')}`);
     // the doors in front of a special room name it and keep their own reward, and the words fit the card; in front of any other room they are as before
     const doors = await page.evaluate(() => {
@@ -2405,6 +2495,9 @@ async function buttonsFlow() {   // 2.0.0: buttons and cards during a shift (pau
     const nope = await page.evaluate(() => { const O = __overdue, n = O.game.noise.n; O.doShhh(); return { shake: document.querySelector('#btnShhh').classList.contains('nope'), cost: n - O.game.noise.n }; });
     record('buttons', `${name}: SHHH! before it is ready shakes and costs no noise`, nope.shake && nope.cost === 0, JSON.stringify(nope));
     await page.evaluate(() => { __overdue.stats.maxHp = 7; __overdue.player.hp = 3; document.querySelector('#btnPause').click(); }); await shot('pause');
+    const waits = await page.evaluate(() => document.querySelector('#pause [data-act=quit]').textContent);
+    record('buttons', `${name}: quitting a story shift says the shift waits`, /^Quit to titleyour shift waits at room \d+$/.test(waits), waits);
+    await page.evaluate(() => { document.querySelector('#pause [data-act=resume]').click(); __overdue.startRun('endless'); __overdue.god(); __overdue.stats.maxHp = 7; __overdue.player.hp = 3; document.querySelector('#btnPause').click(); });
     const quit = await page.evaluate(() => { const q = document.querySelector('#pause [data-act=quit]'); q.click(); return { state: __overdue.game.state, text: q.textContent }; });
     await shot('pause-armed');
     const hearts = (id) => page.evaluate((id) => {
@@ -2467,8 +2560,8 @@ async function arrivalsFlow() {
         if (!g.boss) { p.inv = spot ? 0 : 1; if (spot) { p.x = spot.x; p.y = spot.y; p.vx = p.vy = 0; } }
         const b = g.boss; if (spot && b) { p.x = b.x; p.y = b.y; p.inv = 0; }
         const hp = p.hp; o.stepN(1); if (g.boss && at === null) { at = g.time; r = { kind: g.boss.bossKind, x: g.boss.x, y: g.boss.y }; if (!spot) return r; }
-        if (p.hp < hp && at !== null && g.time - at < 0.8) lost ||= `${(g.time - at).toFixed(2)} s ${g.lastHit}`; p.hp = 5;
-        if (at !== null && g.time - at > 0.8) break;
+        if (p.hp < hp && at !== null && (g.time - at < 0.8 || /^boss(:charge)?$/.test(g.lastHit))) lost ||= `${(g.time - at).toFixed(2)} s ${g.lastHit}`; p.hp = 5;
+        if (at !== null && g.time - at > 1.6) break;   // past the calm second: his body still must not
       }
       const e = g.boss, reach = (e.cr ?? e.r) + p.r; let again = null;   // he hurts by touch: step away, then back
       if (reach > 20 && !e.under) { 
@@ -2484,25 +2577,44 @@ async function arrivalsFlow() {
   const bad = rows.filter((r) => r.lost), soft = rows.filter((r) => r.again === false);
   rc(area, 'no boss hurts by landing on you', rows.length === WINGS.length + 1 && !bad.length, bad.length ? JSON.stringify(bad.slice(0, 5)) : `${rows.length} landings, ${new Set(rows.map((r) => r.kind)).size} kinds of boss`);
   rc(area, 'his touch hurts again once you have stood clear', !soft.length, soft.map((r) => `${r.at} ${r.kind}`).join(', '));
+  // standing still at the start spot: nothing hurts within a second after any story boss's entrance (it hid a vine's warning), and after that things do again
+  await page.setViewportSize({ width: 951, height: 669 }); await page.goto(URL0); await page.waitForFunction(() => window.__overdue);
+  const calm = await page.evaluate((wings) => {
+    const o = window.__overdue, g = o.game, out = []; o.freeze(true); o.drive(true); o.unlockAll();
+    for (let w = 1; w <= wings; w++) {
+      o.startRun('story', w, { noGuide: true }); for (let n = 3; n <= 14; n++) { o.startWave(n); if (g.diff?.kind === 'boss') break; }
+      const p = o.player, x = p.x, y = p.y, still = () => { p.x = x; p.y = y; p.hp = 5; o.stepN(1); };
+      for (let i = 0; i < 3000 && (!g.boss || g.boss.rev); i++) { p.inv = 0; still(); }
+      p.inv = 0; const t0 = g.time; let hit = null; for (let i = 0; i < 720 && !hit; i++) { still(); if (p.hp < 5) hit = { t: +(g.time - t0).toFixed(2), by: g.lastHit }; }
+      out.push({ w, kind: g.boss?.bossKind, ...hit });
+    }
+    return out;
+  }, WINGS.length);
+  const early = calm.filter((c) => !c.kind || c.t < 1);
+  rc(area, 'nothing hurts within a second after a boss has arrived, and later it does', calm.length === WINGS.length && !early.length && calm.filter((c) => c.t).length > WINGS.length / 2, JSON.stringify(early.length ? early : calm.map((c) => `${c.w} ${c.kind} ${c.t ?? '-'} ${c.by ?? ''}`)));
   // his name can be read: the card lies clear of the player, of him, of his line and of the buttons, wherever the player waits
   const AUTHORS = ['author-night', 'author-sunken', 'author-horror', 'author-western', 'author-green', 'author-clock', 'author-draft'];
-  for (const [w, h] of [[844, 390], [667, 331], [1180, 820]]) {
+  for (const [w, h] of [[844, 390], [667, 331], [951, 669], [1180, 820]]) {   // 951x669: the squarest phone, so the narrowest room
     await page.setViewportSize({ width: w, height: h }); await page.goto(URL0); await page.waitForFunction(() => window.__overdue);
-    const cards = await page.evaluate(([wings, authors]) => {
+    const cards = await page.evaluate(([wings, authors, clock]) => {
       const o = window.__overdue, g = o.game, out = []; o.freeze(true); o.drive(true); o.unlockAll();
       const box = (e) => { const r = e.getBoundingClientRect(), c = document.querySelector('#game').getBoundingClientRect(), z = o.W / c.width; return { x: (r.x - c.x) * z, y: (r.y - c.y) * z, w: r.width * z, h: r.height * z }; };
       const cut = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h, round = (e, r) => ({ x: e.x - r, y: e.y - r, w: r * 2, h: r * 2 });
       const all = [...Array.from({ length: wings }, (_, i) => [`wing ${i + 1}`, () => { o.startRun('story', i + 1, { noGuide: true }); for (let n = 3; n <= 14; n++) { o.startWave(n); if (g.diff?.kind === 'boss') break; } }]), ...authors.map((k) => [k, () => o.startAuthor(k, 20)])];
-      for (const [at, go] of all) for (const [dx, dy] of [[null], [0, 90], [0, 130], [-90, 130], [90, 130], [240, 110], [-240, 110], [0, 300]]) {
+      const met = new Map();   // each boss once, in the first room that has him
+      for (const [at, go] of all) for (const [dx, dy] of [[null], [0, 90], [0, 130], [-90, 130], [90, 130], [240, 110], [-240, 110], [0, 300], [-230, 0], [230, 0], [0, -120], [150, -110], [-150, -110]]) {
         go(); o.god(); let put = dx === null;
-        for (let i = 0; i < 2400 && !g.boss; i++) { for (let j = o.enemies.length - 1; j >= 0; j--) o.enemies.splice(j, 1); const t = !put && o.telegraphs.find((q) => q.type === 'boss'); if (t) { put = true; o.player.x = t.x + dx; o.player.y = Math.min(o.H - 40, t.y + dy); o.player.vx = o.player.vy = 0; } o.stepN(1); }
+        for (let i = 0; i < 2400 && !g.boss; i++) { for (let j = o.enemies.length - 1; j >= 0; j--) o.enemies.splice(j, 1); const t = !put && o.telegraphs.find((q) => q.type === 'boss'); if (t) { put = true; o.player.x = t.x + dx; o.player.y = Math.max(30, Math.min(o.H - 40, t.y + dy)); o.player.vx = o.player.vy = 0; } o.stepN(1); }
+        if (!met.has(g.boss?.bossKind)) met.set(g.boss?.bossKind, at); if (met.get(g.boss?.bossKind) !== at) break;
         const k = o.nameCard(); if (!k) continue; const line = document.getElementById('bossLine'), e = g.boss, on = [];
-        if (cut(k, round(o.player, 26))) on.push('player'); if (cut(k, round(e, Math.min(40, e.r)))) on.push('boss'); if (!line.hidden && cut(k, box(line))) on.push('line');
+        if (cut(k, round(o.player, 26))) on.push('player'); const back = Math.atan2(e.y - o.player.y, e.x - o.player.x), eel = [0, 80, 160, 240, 320].map((d) => round({ x: e.x + Math.cos(back) * d, y: e.y + Math.sin(back) * d }, 28));
+        const body = e.bossKind === 'grandfather' ? clock.map((q) => ({ x: e.x + q.x, y: e.y + q.y, w: q.w, h: q.h })) : e.bossKind === 'inkmaw' ? eel : [round(e, Math.min(40, e.r))];   // the clock's whole case (his pendulum hangs in it), the eel's length
+        if (body.some((q) => cut(k, q))) on.push('boss'); if (!line.hidden && cut(k, box(line))) on.push('line');
         if (k.x < 0 || k.y < 0 || k.x + k.w > o.W || k.y + k.h > o.H) on.push('edge');
         out.push({ at, spot: dx === null ? 'start' : `${dx},${dy}`, kind: e.bossKind, on });
       }
       return out;
-    }, [WINGS.length, AUTHORS]);
+    }, [WINGS.length, AUTHORS, grandfatherCase({ x: 0, y: 0 })]);
     const bad = cards.filter((c) => c.on.length);
     rc(area, `${w}x${h}: his name card lies clear of the player, of him and of his line`, new Set(cards.map((c) => c.kind)).size >= 13 && !bad.length, bad.length ? `${bad.length} of ${cards.length}: ${bad.slice(0, 8).map((c) => `${c.at} ${c.kind} (${c.spot}): ${c.on}`).join(' · ')}` : `${cards.length} arrivals, ${new Set(cards.map((c) => c.kind)).size} bosses`);
   }
@@ -2638,7 +2750,7 @@ async function wingsFlow(name, opts) {
     const dead = await page.evaluate(() => { const O = __overdue, b = O.enemies.find((e) => e.type === 'boss'); O.drive(true); O.damageEnemy(b, 1e9, 0, 0, false, 'other'); O.stepN(60); const melting = O.enemies.includes(b) && b.ink.state === 'defeated'; O.stepN(360); O.drive(false); return { melting, gone: !O.enemies.includes(b) }; });
     record(area, `${name}/${tag}: beaten, Inkmaw melts first and is then gone`, dead.melting && dead.gone, JSON.stringify(dead));
     const lines = await page.evaluate(() => __overdue.tipsSeen());
-    record(area, `${name}/${tag}: the two first-time lines were shown (water, Inkmaw)`, lines.includes('tide-tip') && lines.includes('inkmaw-tip'), lines.join(','));
+    record(area, `${name}/${tag}: the Inkmaw's first-time line was shown`, lines.includes('inkmaw-tip'), lines.join(','));
     // ---- wing 18: the hull room
     await begin(18, 5, light); await bunny();
     await page.evaluate(() => { const O = __overdue; O.makeEnemy('boat', O.W * 0.25, 45); O.makeEnemy('eel', O.W / 2 + 200, O.H - 45); O.freeze(true); }); await frames(); await snap(`w18-hull-${tag}`);
@@ -2693,15 +2805,24 @@ async function looksFlow() {   // v1.34.0: the 12 build looks at levels 1-3 (pic
   record('looks', 'gold-heart tip: none at 5 max hearts, shown at 6, only once per save', tip.five === 0 && tip.six === 1 && tip.again === 1 && tip.errors.length === 0, JSON.stringify(tip));
   return record.list;
 }
+async function pagesFlow(name, viewport) {   // 2.0.1: "How this book works", the water bar and the sign words (scripts/qa/pages.mjs)
+  const record = recorder(), area = `pages/${name}`;
+  try { await pagesCheck(browser, { ...devices['iPhone 13 landscape'], viewport, screen: viewport }, URL0, OUT, name, (what, pass, d = '') => record(area, what, !!pass, d)); } catch (e) { record(area, 'the whole flow ran', false, e.message.slice(0, 300) + (e.stack.match(/pages.mjs:\d+/g) || []).join(' ')); }
+  return record.list;
+}
+async function storyFlow(name, viewport) {     // 2.1.0: the opening, the library cards and the letter (scripts/qa/story.mjs)
+  const record = recorder(), area = `story/${name}`;
+  try { await storyCheck(browser, { ...devices['iPhone 13 landscape'], viewport, screen: viewport }, URL0, OUT, name, (what, pass, d = '') => record(area, what, !!pass, d)); } catch (e) { record(area, 'the whole flow ran', false, e.message.slice(0, 300) + (e.stack.match(/story.mjs:\d+/g) || []).join(' ')); }
+  return record.list;
+}
 async function bossClearFlow() {   // the chapter is saved when its boss falls, and counted once (scripts/qa/boss-clear.mjs)
   const record = recorder();
   const ctx = await browser.newContext(devices['iPhone 13 landscape']), page = await ctx.newPage(), errs = [];
   page.on('pageerror', (e) => errs.push(e.message));
   try {
-    for (const wing of [5, 43]) {   // an ordinary boss (the clear banner) and The Ghostwriter (his 5.8 s last scene)
+    for (const wing of [5, 43]) {   // an ordinary boss (the clear banner) and The Ghostwriter (his 2 s last scene)
       await page.goto(URL0); await page.waitForFunction(() => window.__overdue);
-      const { atOnce, end, behind } = await bossClear(page, wing);
-      record('bossclear', `wing ${wing}: no closing line is left behind the stats`, !behind.length, behind.join(' | '));
+      const { atOnce, end } = await bossClear(page, wing);
       if (wing === 43) await page.screenshot({ path: join(OUT, 'bossclear-43.png') });
       record('bossclear', `wing ${wing}: cleared and banked as the boss falls, nothing added again on the end screen`, atOnce.cleared.includes(wing) && atOnce.lifetime > 0 && end.lifetime === atOnce.lifetime && end.fines === atOnce.fines, JSON.stringify({ atOnce, end }));
     }
@@ -2769,6 +2890,10 @@ async function bossClearFlow() {   // the chapter is saved when its boss falls, 
     record('bossclear', 'every chapter author\'s prop is whole and clear of his eye', props.n === 27 && !props.bad.length, JSON.stringify(props));
     const late = await lateArrivals(page);
     record('bossclear', 'The Ghostwriter falls with monsters still on their way: the ending comes by itself within 11 game seconds', late.fell && late.shown && late.wait < 11 && !late.left.length, JSON.stringify(late));
+    await page.goto(URL0); await page.waitForFunction(() => window.__overdue);
+    const bye = await farewell(page, (n) => shot(page, n));
+    record('bossclear', 'The Ghostwriter falls to real damage: saved that moment, nothing hurts, and no words over it', bye.dead && bye.saved && bye.hpAfter === bye.hp && !bye.words.some((w) => /author|nobody left|THE END/i.test(w)), JSON.stringify(bye));
+    record('bossclear', 'his last scene leads to the ending\'s first picture by itself; quick taps do nothing in its first second, then one cuts it short', bye.step === 'offer' && bye.scene > 1.9 && bye.scene < 2.5 && bye.tapped.early > 0.8 && bye.tapped.end < 1.6, JSON.stringify({ step: bye.step, scene: bye.scene, wait: bye.wait, tapped: bye.tapped }));
     record('bossclear', 'no page errors', !errs.length, errs.join('; ').slice(0, 200));
   } catch (e) { record('bossclear', 'boss clear flow completed', false, e.message.split('\n')[0]); }
   await ctx.close();
@@ -2827,7 +2952,7 @@ async function noiseFlow(name, opts) {
   const snap = (n) => page.screenshot({ path: join(dir, `${name}-${n}.png`) });
   try {
     await page.goto(URL0); await page.evaluate(RETURNING_SAVE_JS);
-    await page.evaluate(() => localStorage.setItem('overdue.tips.v1', JSON.stringify({ seen: ['a2hs-off', 'whatsnew-2.0.0', 'noise-tip', 'survive-room'] })));
+    await page.evaluate(() => localStorage.setItem('overdue.tips.v1', JSON.stringify({ seen: ['a2hs-off', 'whatsnew-2.0.0', 'survive-room'] })));
     await page.reload(); await page.waitForFunction(() => window.__overdue);
     const room = (wing, n, noise, pot) => page.evaluate(([wing, n, noise, pot]) => {
       const O = __overdue; O.freeze(false); O.unlockAll(); O.startRun('story', wing); O.startWave(n); O.god(); O.drive(true);
@@ -2916,8 +3041,8 @@ async function perfMeterFlow() {   // v1.28.2: ?perf=1 overlay + stress slider f
   const ctx = await browser.newContext(devices['iPhone 13 landscape']);
   const page = await ctx.newPage();
   await page.goto(`${base}?debug=1`); await page.waitForFunction(() => window.__overdue);
-  const d = await page.evaluate(() => ({ box: !!document.getElementById('perfBox'), dpr: __overdue.ui().dpr, want: Math.min(2, window.devicePixelRatio || 1), n: __overdue.stress.n }));
-  record('perfmeter', 'no params: no overlay element, canvas ratio = min(2, devicePixelRatio), stress off', !d.box && d.dpr === d.want && d.n === 0, JSON.stringify(d));
+  const d = await page.evaluate(() => ({ box: !!document.getElementById('perfBox'), dpr: __overdue.ui().dpr, want: Math.min(2, window.devicePixelRatio || 1, Math.max(1.5, Math.sqrt(1.6e6 / (parseFloat(document.getElementById('stage').style.width) * parseFloat(document.getElementById('stage').style.height))))), n: __overdue.stress.n }));
+  record('perfmeter', 'no params: no overlay element, canvas ratio = min(2, devicePixelRatio, what 1.6 million pixels allow), stress off', !d.box && Math.abs(d.dpr - d.want) < 0.01 && d.n === 0, JSON.stringify(d));
   await ctx.close();
   return record.list;
 }
@@ -3190,6 +3315,8 @@ async function newPlayerFlow(name, opts) {
     })());
     await beatReady(1, 0);
     const b1 = await page.evaluate(() => ({ beat: __overdue.guide.beat, n: __overdue.enemies.length, slow: __overdue.enemies.every((e) => e.speed < 70) }));
+    const hello = await page.evaluate(() => ({ sub: __overdue.game.bannerSub, skip: document.querySelector('#btnGuideSkip').textContent }));
+    record(area, 'the training room opens with the story line, and Skip says what it skips', /Nobody remembers hiring you/.test(hello.sub) && /Skip training/.test(hello.skip), JSON.stringify(hello));
     await shot(page, `${name}-guide-1-move`);
     record(area, 'beat 1: a few slow bunnies, move prompt', b1.beat === 0 && b1.n >= 1 && b1.slow, JSON.stringify(b1));
     await clearBeat(); await beatReady(1, 1); await page.waitForTimeout(400);
@@ -3526,6 +3653,9 @@ async function basicsFlow() {
   if (want('act2')) for (const [name, w, h, device] of [['844', 844, 390, 'iPhone 13 landscape'], ['667', 667, 331, 'iPhone 13 landscape'], ['portrait', 390, 844, 'iPhone 13']]) tasks.push(() => whoFlow(name, w, h, device));
   if (want('wings')) for (const [n, o] of [TARGETS[0], TARGETS.find(([k]) => /iphone-se/.test(k)) || TARGETS[0], TARGETS.find(([k]) => /^ipad-landscape$/.test(k)) || TARGETS[1]]) tasks.push(() => wingsFlow(n, o));
   if (want('act2')) tasks.push(() => act2Flow());
+  if (want('ending')) tasks.push(() => endingFlow({ browser, devices, url: URL0, recorder, shot, rooms: roomsIn(43) }));
+  if (want('newlibrarian')) tasks.push(() => newLibrarianFlow({ browser, devices, url: URL0, recorder, shot, rooms: roomsIn(1) }));
+  if (want('storylines')) tasks.push(() => storyLinesFlow({ browser, devices, url: URL0, recorder, shot, rooms: roomsIn }));
   if (want('menus') || want('notice')) tasks.push(() => noticeFlow());
   if (want('menus') || want('notice')) tasks.push(() => releaseSaveFlow());
   if (want('menus') || want('gamepad')) tasks.push(() => gamepadFlow());
@@ -3540,6 +3670,8 @@ async function basicsFlow() {
   if (want('menus') || want('wardrobe')) for (const z of WARDROBE_SIZES) tasks.push(() => wardrobeFlow(z));
   if (want('roomtext')) for (const [n, w, h] of [['844x390', 844, 390], ['667x331', 667, 331], ['ipad', 1180, 820], ['portrait', 390, 844]]) tasks.push(() => roomTextFlow(n, { width: w, height: h }));
   if (want('specials')) for (const [n, w, h] of [['844x390', 844, 390], ['667x331', 667, 331], ['ipad', 1180, 820], ['portrait', 390, 844]]) tasks.push(() => specialsFlow(n, { width: w, height: h }));
+  if (want('pages')) for (const [n, w, h] of [['844x390', 844, 390], ['667x331', 667, 331], ['951x669', 951, 669], ['ipad', 1180, 820], ['portrait', 390, 844]]) tasks.push(() => pagesFlow(n, { width: w, height: h }));
+  if (want('story')) for (const [n, w, h] of [['844x390', 844, 390], ['667x331', 667, 331], ['951x669', 951, 669], ['ipad', 1180, 820], ['portrait', 390, 844]]) tasks.push(() => storyFlow(n, { width: w, height: h }));
   if (want('looks')) tasks.push(() => looksFlow());
   if (want('looks') || want('bossclear')) tasks.push(() => bossClearFlow());
   if (want('looks')) for (const [n, d] of [['phone-844x390', { ...devices['iPhone 13 landscape'], viewport: { width: 844, height: 390 }, screen: { width: 844, height: 390 } }], ['iphone-se', { ...devices['iPhone 13 landscape'], viewport: { width: 667, height: 331 }, screen: { width: 667, height: 375 } }]]) tasks.push(() => momentsFlow(n, d));
@@ -3548,6 +3680,7 @@ async function basicsFlow() {
   if (want('menus') || want('menustyle')) tasks.push(() => menuStyleFlow());
   if (want('perfmeter')) tasks.push(() => perfMeterFlow());
   if (want('title')) for (const [n, w, h] of [['844x390', 844, 390], ['667x331', 667, 331], ['ipad', 1180, 820], ['portrait', 390, 844]]) tasks.push(() => titleFlow(n, { width: w, height: h }));
+  if (want('phone')) for (const size of PHONE_SIZES) tasks.push(() => phoneFlow(size));
   if (want('resume')) for (const [n, w, h] of [['844x390', 844, 390], ['667x331', 667, 331]]) tasks.push(() => resumeFlow(n, { width: w, height: h }));
   if (want('newplayer')) for (const [name, opts] of TARGETS) tasks.push(() => newPlayerFlow(name, opts));
   if (want('newperks')) tasks.push(() => newPerksFlow(...TARGETS[0]));
@@ -3555,7 +3688,8 @@ async function basicsFlow() {
   if (want('basics')) tasks.unshift(() => basicsFlow());
   const t0 = Date.now();
   // Report order stays stable: screens (full, then fit), menus, rotation, shapes, regardless of finish order.
-  for (const list of await pool(tasks, JOBS)) results.push(...list);
+  const guarded = tasks.map((task, i) => () => task().catch((e) => { const detail = e.message.split('\n')[0]; console.log(`❌ flow ${i} crashed · ${detail}`); return [{ area: `flow ${i}`, check: 'ran to the end', ok: false, detail }]; }));
+  for (const list of await pool(guarded, JOBS)) results.push(...list);
   console.log(`(parallel section: ${tasks.length} flows, ${JOBS} at a time, ${Math.round((Date.now() - t0) / 1000)}s)`);
 }
 

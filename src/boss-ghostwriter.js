@@ -25,7 +25,7 @@ function listenForSkip(e) {
   e.rev.off = () => { removeEventListener('pointerdown', skip, { capture: true }); removeEventListener('keydown', skip, { capture: true }); };
 }
 function endReveal(e) {
-  e.rev.off?.(); e.rev = null; e.under = false;
+  e.rev.off?.(); e.rev = null; e.under = false; if (e.calm !== undefined) e.calm = game.time;
   bossLine(e.name, wingDef().taunt);
 }
 
@@ -104,7 +104,7 @@ addMonster('letter', { step(e) { if (e.w.dead || e.w.owner.dead) e.dead = true; 
 addBoss('ghostwriter', {
   ownPhases: true, plain: true,
   spawnAt: () => ghostSpot(W, H), lead: 'Somebody is writing you in…',
-  intro: () => ['THE GHOSTWRITER', 'He wrote every author you beat'],
+  intro: () => ['THE GHOSTWRITER', 'Somebody has to write the ending.'],
   init, step, draw, tell,
   shushed: () => {},
 });

@@ -7,11 +7,12 @@ import { entranceOn, entranceHides, entranceNamed, entranceShake, drawEntranceFl
 import { NOISE, tierIndex, shhhNeed } from './noise.js';
 import { $, fps, game, arena, ctx, settings, player, courier, stats, books, hazards, enemies, rings, telegraphs, flashes, wingDef, viewScale, dpr, canvas, pickups, puddles, orbitCalm, orbiterPositions, orbitRest, ORBIT_SCALE, cats, zaps, stamps, texts, uiK, touch, mouse, BOSS_TRANS, short, particles, isStory, UW, comboMult, spawnQueue, isSurvive, btnDash, btnShhh, UH, DEBUG, HITFX, PERF, LIGHTRES, stress, isNoisy, shhhReady, contentRect } from './state.js';
 import * as lib from './librarian-live.js';
-import { drawLooksFloor, drawLooksTop, drawWarmHit, drawLookThrown, drawLookOrbiter, drawSplitEnemy, drawLooksUnderfoot, drawLooksUnder, drawLooksOver, looksShake, looksHeadwear, ownBolts, setLookScale } from './looks-live.js';
+import { drawLooksFloor, drawLooksTop, drawWarmHit, drawLookThrown, drawLookOrbiter, drawSplitEnemy, drawLooksUnderfoot, drawLooksUnder, drawLooksOver, looksShake, looksHeadwear, liveHits, setShare, ownBolts, setLookScale } from './looks-live.js';
 import { worn } from './wardrobe.js';
 import { flyingCover } from './art/outfits.js';
 import { drawTurned } from './art/looks-turned.js';
 import { W, H, SAFE, CELL, COLS, ROWS, areaK, PORTRAIT } from './arena.js';
+import { SHAKE, strength, aged, loadOf, shareOf, follow, harmless, harmlessRing, glowEach, pickupLook, blink, CALM } from './attention.js';
 import { RIM, poolRim, rimSides } from './pool-rim.js';
 import { under } from './btnfade.js';
 import { crowdAt, rimAlpha, overBoss, titleAlpha, UNDER_TITLE, bossBox } from './clarity.js';
@@ -30,9 +31,12 @@ import { bookOf } from './books.js';
 import { pieceFor } from './centrepiece.js';
 import { drawCentrepiece } from './art/centrepieces.js';
 import { isWaterType } from './water-enemies.js';
-import { shadowK, drawWorms, drawEnemy as drawArtEnemy, puddleSprite, PUDDLE_HALF } from './enemy-art.js';
+import { drawPuddles, drawPuddlesTop } from './art/puddles.js';
+import { drawWade } from './art/sunken.js';
+import { shadowK, drawWorms, drawEnemy as drawArtEnemy } from './enemy-art.js';
 import { drawHarbourmaster } from './art/harbourmaster.js';
 import { covered } from './pictures.js';
+import { storyUp } from './letter-screen.js';
 import { titleCovers } from './title-shelf-live.js';
 import { motion } from './bookshelf.js';
 import { drawHelperCat } from './art/cat.js';
@@ -42,7 +46,7 @@ import { PLAYER } from './palette.js';
 import { perfMark } from './perf.js';
 import { poseOf } from './courier-motion.js';
 import { drawCourier, drawCourierBelow, drawCourierAbove, courierGhost } from './courier-art.js';
-import { tethered, TETHER, PUDDLE, stampProgress, STAMP, stampWarn } from './editions.js';
+import { tethered, TETHER, PUDDLE, puddleReach, puddleSlow, stampProgress, STAMP, stampWarn } from './editions.js';
 import { MONSTERS, BOSSES, addMonster, addBoss, tells } from './monsters.js';
 import { bossKind } from './bosses.js';
 import { dashIsNoise } from './special-rooms.js';
@@ -406,9 +410,10 @@ function renderLights() {
   const lampGlow = themeFor(game.mode === 'story' ? wingDef() : null, game.mode === 'story' ? chapterFor(game.wingN).theme : undefined).lamp.glow;
   for (const [x, y] of LAMPS) { G(x, y, 90, lampGlow, 0.5); G(x, y, 42, lampGlow, 0.22); }   // v1.25.0: the pool is a little warmer at its centre
   const bookGlow = books.length > 24 ? 0.25 : 0.45;
-  for (let i = 0; i < books.length && i < 24; i++) G(books[i].x, books[i].y, 22, books[i].color, bookGlow);
+  for (let i = 0; i < books.length && i < 24; i++) G(books[i].x, books[i].y, 22, books[i].color, bookGlow * strength('glow', share));
   for (const h of hazards) G(h.x, h.y, 18, 'rgba(255,80,80,1)', 0.6);
-  for (const f of flashes) if (f.color) G(f.x, f.y, f.r * 0.6, f.color, 0.4 * (f.life / f.max));
+  const glowA = 0.4 * strength('glow', share) * glowEach(flashes.length);
+  for (const f of flashes) if (f.color) G(f.x, f.y, f.r * 0.6, harmless(f.color), glowA * (f.life / f.max));
   if (game.boss) G(game.boss.x, game.boss.y, 120, game.boss.glow || 'rgba(120,70,255,1)', 0.35);
   ctx.globalAlpha = 1;
   ctx.globalCompositeOperation = 'source-over';
@@ -432,30 +437,37 @@ function fittedBg(s) {
   return fit;
 }
 
+// How full the room is, once a frame: every effect of yours takes its strength from this one share (src/attention.js).
+let share = 1, shareT = 0;
+function takeStock() {
+  let scraps = 0, waves = 0; for (const q of HITFX) if (q.on && !q.hide) scraps++; for (const g of rings) if (g.friendly) waves++;
+  const to = shareOf(loadOf({ hits: liveHits() + zaps.length, rings: waves, sparks: particles.length, scraps, books: books.length, foes: enemies.length, shots: hazards.length }));
+  share = game.time < shareT ? to : follow(share, to, game.time - shareT); shareT = game.time; setShare(share);
+}
 export function render() {
-  if (covered() || (game.state === 'title' && titleCovers())) return;   // the ending picture or the title fills the screen: nothing under it to draw
+  if (covered() || storyUp() || (game.state === 'title' && titleCovers())) return;   // the ending picture or the title fills the screen: nothing under it to draw
   const s = viewScale * dpr;
   setLookScale(s);
   const tr = game.trauma * game.trauma;
-  const ox = settings.motion ? (Math.random() * 2 - 1) * tr * 14 : 0;
-  const oy = (settings.motion ? (Math.random() * 2 - 1) * tr * 14 : 0) + looksShake() + entranceShake();
+  const ox = settings.motion ? (Math.random() * 2 - 1) * tr * SHAKE : 0;
+  const oy = (settings.motion ? (Math.random() * 2 - 1) * tr * SHAKE : 0) + looksShake() + entranceShake();
   const floor = bg && fittedBg(s), bx = Math.round(ox * s), by = Math.round(oy * s);   // whole pixels: a straight copy, even while shaking
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   if (!floor || bx || by || canvas.width > floor.width || canvas.height > floor.height) { ctx.fillStyle = CLEAR; ctx.fillRect(0, 0, canvas.width, canvas.height); }
   if (floor) ctx.drawImage(floor, bx, by);
   ctx.setTransform(s, 0, 0, s, ox * s, oy * s);
+  takeStock();
   if (waterTheme) drawWaterLive();
   drawLooksFloor(ctx);
   lib.drawFloor(ctx);
 
   mech.drawGround?.(ctx);   // the room's mechanic: under everything that lies on the floor (the Sunken Stacks' water)
   for (const t of telegraphs) drawTelegraph(t);
-  for (const k of pickups) drawPickup(k);
   mech.drawFloor?.(ctx);   // the room's mechanic: floor decals (wing 17's flooded stone)
   drawFallen(ctx);   // a beaten rogue author lies where it fell
   drawEntranceFloor(ctx);   // a new one's name, stamped on the floor
-  for (const s of puddles) drawPuddle(s);   // floor decals: under every enemy, the player and the lighting (v1.22.0)
-  if (FX) fxDrawFloor(ctx);
+  drawPuddles(ctx, puddles, puddleReach(player.r), PUDDLE.life, settings.motion ? game.time : 0);   // floor decals: under every enemy, the player and the lighting (v1.22.0)
+  if (FX) faint(ctx, strength('mark', share), () => fxDrawFloor(ctx));
   for (const e of enemies) { if (isWaterType(e.type) || e.fixed || entranceHides(e)) continue; const k = shadowK(e, settings.motion); ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(e.x + 2, e.y + e.r * 0.8, e.r * 0.75 * k, e.r * 0.32 * k, 0, 0, TAU); ctx.fill(); }
   const tE = PERF ? performance.now() : 0;
   drawWorms(ctx, enemies, settings.motion);
@@ -463,39 +475,43 @@ export function render() {
   mech.drawOver?.(ctx);   // over the monsters, under the books, pages and player (The Western's dust)
   if (PERF) perfMark('enemies', performance.now() - tE);
   if (stats.ink || stats.chill || stats.staticChance) for (const e of enemies) if (e.inkT > 0 || e.chillT > 0 || e.frozenT > 0 || e.staticT > 0) { drawStatus(e); if (FX && e.inkT > 0) fxInked(ctx, e); }   // only runs with a status perk
-  for (const b of books) { if (FX) fxStreak(ctx, b); const k = overBoss(b.x, b.y, game.boss); if (k < 1) ctx.globalAlpha = k; drawThrownBook(b); ctx.globalAlpha = 1; }
+  const calmBook = strength('book', share);
+  for (const b of books) { if (FX && b.bn) faint(ctx, calmBook * 0.7, () => fxStreak(ctx, b)); ctx.globalAlpha = calmBook * overBoss(b.x, b.y, game.boss); drawThrownBook(b); ctx.globalAlpha = 1; }
   if (PERF) for (const b of stress.books) drawThrownBook(b);   // ?perf=1 stress (v1.28.2)
   for (const c of cats) drawHelperCat(ctx, c, game.time);   // behind the player, so a helper never covers your face
   if (game.state !== 'title' && game.state !== 'gameover' && !(game.state === 'dying' && game.deathT < 1.5)) {
     orbiterPositions().forEach((o, k) => { ctx.globalAlpha = Math.min(orbitRest[k] > 0 ? 0.4 : 1 - 0.55 * orbitCalm.k, overBoss(o.x, o.y, game.boss)); if (!drawLookOrbiter(ctx, o, ORBIT_SCALE)) drawBook(o.x, o.y, o.a * 2, PLAYER.orbit, ORBIT_SCALE); ctx.globalAlpha = 1; });
     const tP = PERF ? performance.now() : 0;
     drawPlayer();
-    mech.drawWade?.(ctx, player);
+    drawWading();
     if (PERF) perfMark('player', performance.now() - tP);
   }
   lib.drawRescue(ctx);
-  mech.drawTells?.(ctx);
-  drawHazards();
-  for (const g of rings) drawRing(g);
+  for (const g of rings) if (g.friendly) drawRing(g);
   if (zaps.length && !ownBolts()) drawZaps();
   drawParticles();
   if (PERF) drawParticleList(stress.parts);
-  if (FX) fxDrawWorld(ctx);
+  if (FX) faint(ctx, strength('ring', share), () => fxDrawWorld(ctx));
 
   if (settings.lights) { renderLights(); darkEdges(); }
+  drawPuddlesTop(ctx, puddles, puddleReach(player.r), player);
   drawLooksTop(ctx);
   drawWarmHit(ctx);
   mech.drawLit?.(ctx);   // after the lights, under every warning (the Conservatory's vine edges)
   lib.drawTop(ctx, touch.enabled ? 1.3 : 1);
-  if (tells) drawTells();   // after the lights, so a tell reads in the dark
-  mech.drawAbove?.(ctx);
   if (player.trail.length) drawDashTrail();
   if (FX) fxDrawTop(ctx);
+  for (const k of pickups) drawPickup(k);   // above your own effects and the dark: rank 3 of src/attention.js
+  mech.drawTells?.(ctx);
+  if (tells) drawTells();   // after the lights, so a tell reads in the dark
+  mech.drawAbove?.(ctx);
   if (game.state !== 'title' && game.state !== 'gameover' && game.state !== 'dying') drawPlayerRim();
   if (settings.lights && settings.motion && game.state !== 'gameover') drawMotes();   // above the dark overlay: they sit in the lamp pools
-  // Damp puddles are on the floor layer (drawn before the enemies); Bound Together tethers are hazards, so above the dark overlay like the stamps
+  // Bound Together tethers are hazards, so above the dark overlay like the stamps
   for (const e of enemies) if (e.lead && tethered(e)) drawTether(e, e.mate);
   for (const s of stamps) drawStamp(s);   // above the dark overlay on purpose: a hazard must read at a glance (lighting itself unchanged)
+  for (const g of rings) if (!g.friendly) drawRing(g);
+  drawHazards();   // rank 1: what can hurt you lies over everything in the room, the dark included
   drawPage(ctx);
   if (game.event) drawEvent(game.event);   // v1.29.0: thief and golden books also sit above the dark overlay, so they read in a dim room
 
@@ -517,7 +533,7 @@ export function render() {
     ctx.fillRect(0, 0, W, H);
   }
   ctx.setTransform(s * uiK, 0, 0, s * uiK, 0, 0);   // HUD: drawn on the UW x UH canvas so it keeps its on-screen size
-  if (game.state === 'playing' || game.state === 'waveclear' || game.state === 'dying') { drawHUD(); mech.drawHud?.(ctx, safeLeftHud() + 8, 70 * heartScale() + 8); drawPageNews(ctx); }
+  if (game.state === 'playing' || game.state === 'waveclear' || game.state === 'dying') { drawHUD(); mech.drawHud?.(ctx, safeLeftHud() + 8, 70 * heartScale() + 8, HUD_UI); drawShhhHint(); drawPageNews(ctx); }
   ctx.setTransform(s, 0, 0, s, 0, 0);               // sticks and crosshair follow the finger in world coordinates (sizes scaled by uiK)
   if (touch.enabled && touch.moveId !== null) drawStick();
   if (aimStickShown()) drawAimStick();
@@ -601,6 +617,13 @@ function drawMotes() {
   }
 }
 
+/** The water line round the player's feet, whenever water slows them: the room's (mech.wading) or a Damp monster's puddle. */
+const wadeEnv = { time: 0, motion: true }, wader = { x: 0, y: 0, r: 0 };
+function drawWading() {
+  const l = Math.max(mech.wading?.(player.x, player.y) || 0, puddles.length && puddleSlow(puddles, player.x, player.y, player.r) < 1 ? 1 : 0); if (!l) return;
+  wadeEnv.time = game.time; wadeEnv.motion = settings.motion; wader.x = player.x; wader.y = player.y; wader.r = touch.enabled ? 21 : 16;   // as big as they are drawn, so it lies round the feet
+  drawWade(ctx, wader, l, wadeEnv);
+}
 function drawPlayer() {
   const p = player, pose = poseOf(courier, p.aim, settings.motion), gs = touch.enabled ? 1.3 : 1;
   drawLooksUnderfoot(ctx, pose, gs);
@@ -638,13 +661,14 @@ function rim(r, a = 0.55) {
 
 // What draws each type: its own `draw` in the monster table (src/monsters.js), else src/enemy-art.js.
 const artEnv = { player: null, playing: false, motion: true };
-const NEAR_GOAL = 80, GOAL_FLASH = 0.6;
+const NEAR_GOAL = 80, GOAL_FLASH = 0.6;   // beside a special room's goal the white never gets stronger than this
 function drawEnemy(e) {
   const draw = MONSTERS[e.type]?.draw;
   artEnv.player = player; artEnv.playing = game.state === 'playing'; artEnv.motion = settings.motion;
   const paint = draw || drawArtEnemy, spot = e.flash > 0 && !e.bossKind ? mech.goalSpot?.() : null;
-  if (!spot || Math.hypot(e.x - spot.x, e.y - spot.y) > NEAR_GOAL) return paint(ctx, e, artEnv);
-  const hit = e.flash; e.flash = 0; paint(ctx, e, artEnv); e.flash = hit; faint(ctx, GOAL_FLASH, () => paint(ctx, e, artEnv));   // beside a special room's goal: a tint, not a white blot
+  if (!(e.flash > 0) || e.bossKind) return paint(ctx, e, artEnv);
+  const near = spot && Math.hypot(e.x - spot.x, e.y - spot.y) <= NEAR_GOAL, white = strength('white', share);
+  const hit = e.flash; e.flash = 0; paint(ctx, e, artEnv); e.flash = hit; faint(ctx, near ? Math.min(GOAL_FLASH, white) : white, () => paint(ctx, e, artEnv));   // a tint over the monster, not a white blot
 }
 /** The common boss frame (turned toward the player, scaled, transforming); each boss draws itself inside it. `white` draws the art's white pose:
  *  bosses get it only as a faint copy on top (src/flash.js), so e.flash is off for the normal drawing. */
@@ -736,13 +760,6 @@ function drawTether(a, b) {
   ctx.restore();
 }
 const TETHER_BREAK = TETHER.breakAfter;
-/** Damp puddle: the cached sprite, fading over its last 0.5 s. */
-function drawPuddle(s) {
-  const c = puddleSprite(), k = PUDDLE.r / 14, fade = Math.min(1, (PUDDLE.life - s.t) / 0.5);
-  ctx.globalAlpha = Math.max(0, fade) * 0.7;
-  ctx.drawImage(c, s.x - PUDDLE_HALF * k, s.y - PUDDLE_HALF * k, PUDDLE_HALF * 2 * k, PUDDLE_HALF * 2 * k);
-  ctx.globalAlpha = 1;
-}
 /** Due Date stamp (v1.21.1): bright enemy-red ring + faint fill, an arc that sweeps closed over 1.2 s, whiter pulse in the last 0.25 s. */
 function drawStamp(s) {
   const k = stampProgress(s), r = STAMP.r, warn = stampWarn(s), pulse = warn && Math.sin(s.t * 50) > 0;
@@ -796,16 +813,23 @@ function drawEvent(ev) {
   }
 }
 
+/** A light, a pale edge and a slow pulse behind what you can pick up (sizes: src/attention.js). Over your own effects and the dark, under every enemy shot. */
 function drawPickup(k) {
   if (k.type === 'goldbook') return;   // drawn by drawEvent, above the dark overlay
-  const bob = Math.sin(k.t * 5) * 2;
-  if (k.life < 3 && Math.floor(k.t * 10) % 2) return;
-  if (k.type === 'heart') { ctx.fillStyle = '#ff6b81'; heartPath(ctx, k.x, k.y - 8 + bob, 14); ctx.fill(); }
-  else {
-    ctx.fillStyle = '#f3ead2'; ctx.fillRect(k.x - 6, k.y - 6 + bob, 12, 13);
-    ctx.fillStyle = '#6f4e37'; ctx.fillRect(k.x - 5, k.y - 5 + bob, 10, 4);
-    ctx.strokeStyle = '#f3ead2'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(k.x + 7, k.y + bob, 3, -1.2, 1.2); ctx.stroke();
+  const look = pickupLook(k.type, player.hp, stats.maxHp), beat = settings.motion ? Math.sin(k.t * Math.PI * 2 * look.beat) : 0, s = look.s * (1 + 0.07 * beat), y = k.y + (settings.motion ? Math.sin(k.t * 3) * 1.5 : 0), halo = look.halo * (1 + 0.1 * beat);
+  ctx.globalAlpha = blink(k.life, settings.motion ? k.t : k.t / 2) * look.glow;
+  ctx.drawImage(glowSprite('rgba(255,250,225,1)'), k.x - halo, y - halo, halo * 2, halo * 2);
+  ctx.globalAlpha = blink(k.life, settings.motion ? k.t : k.t / 2); ctx.lineJoin = ctx.lineCap = 'round';
+  if (k.type === 'heart') {
+    heartPath(ctx, k.x, y - s * 0.52, s);
+    ctx.strokeStyle = '#120a06'; ctx.lineWidth = s * 0.34; ctx.stroke(); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = s * 0.2; ctx.stroke();
+    ctx.fillStyle = '#ff5c78'; ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.beginPath(); ctx.ellipse(k.x - s * 0.22, y - s * 0.24, s * 0.1, s * 0.07, -0.7, 0, TAU); ctx.fill();
+  } else {   // a coffee cup
+    const u = s / 13, cup = () => { ctx.beginPath(); ctx.rect(k.x - 6 * u, y - 6 * u, 12 * u, 13 * u); ctx.moveTo(k.x + 7.6 * u, y - 2.4 * u); ctx.arc(k.x + 7 * u, y, 3 * u, -1.2, 1.2); };
+    cup(); ctx.strokeStyle = '#120a06'; ctx.lineWidth = 5 * u; ctx.stroke(); ctx.strokeStyle = '#fff6dc'; ctx.lineWidth = 2 * u; ctx.stroke();
+    ctx.fillStyle = '#fff6dc'; ctx.fillRect(k.x - 6 * u, y - 6 * u, 12 * u, 13 * u); ctx.fillStyle = '#6f4e37'; ctx.fillRect(k.x - 5 * u, y - 5 * u, 10 * u, 4.5 * u);
   }
+  ctx.globalAlpha = 1;
 }
 
 /** Enemy pages: solid red with a dark outline and a pulsing hot rim, so they never read as your books.
@@ -822,11 +846,11 @@ const hazardSprite = (() => {
 function drawHazards() {
   if (!hazards.length) return;
   const pulse = 0.5 + 0.5 * Math.sin(game.time * 14);
-  ctx.strokeStyle = `rgba(255,60,80,${0.35 + pulse * 0.4})`; ctx.lineWidth = 2;
   ctx.beginPath();
-  const r = 9 + pulse * 1.5;
+  const r = 9.5 + pulse * 1.5;
   for (const h of hazards) { if (h.own) continue; ctx.moveTo(h.x + r, h.y); ctx.arc(h.x, h.y, r, 0, TAU); }
-  ctx.stroke();
+  ctx.strokeStyle = 'rgba(18,6,10,0.6)'; ctx.lineWidth = 7; ctx.stroke();   // a dark ground of its own: a shot stands out on a pale floor, a red lane and your own light
+  ctx.strokeStyle = `rgba(255,60,80,${0.6 + pulse * 0.4})`; ctx.lineWidth = 2; ctx.stroke();
   const base = ctx.getTransform();
   for (const h of hazards) {
     if (h.own) continue;   // drawn by the room's mechanic (the Crab's letters)
@@ -838,7 +862,7 @@ function drawHazards() {
 }
 
 function drawRing(g) {
-  ctx.strokeStyle = g.friendly ? `rgba(${g.color || '155,231,220'},${g.life * (g.faint ? 0.45 : 1)})` : `rgba(255,159,67,${0.4 + g.life * 0.6})`;
+  ctx.strokeStyle = g.friendly ? `rgba(${harmlessRing(g.color || '155,231,220')},${g.life * (g.faint ? 0.45 : 1) * strength('ring', share)})` : `rgba(255,159,67,${0.4 + g.life * 0.6})`;
   ctx.lineWidth = g.friendly ? (g.faint ? 2 : 6 * g.life + 1) : g.width;
   ctx.beginPath(); ctx.arc(g.x, g.y, g.r, 0, TAU); ctx.stroke();
   if (!g.friendly) { ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 2; ctx.stroke(); }
@@ -850,11 +874,12 @@ function drawParticles() {
 }
 function drawParticleList(list) {
   for (const q of list) {
-    ctx.globalAlpha = clamp(q.life / q.max, 0, 1);
-    ctx.fillStyle = q.color;
-    if (q.shape === 'circ') { ctx.beginPath(); ctx.arc(q.x, q.y, q.size * (q.life / q.max), 0, TAU); ctx.fill(); }
+    const f = 1 - aged('spark', 1 - q.life / q.max, share); if (f <= 0) continue;
+    ctx.globalAlpha = Math.min(1, f) * strength('spark', share);
+    ctx.fillStyle = harmless(q.color);
+    if (q.shape === 'circ') { ctx.beginPath(); ctx.arc(q.x, q.y, q.size * CALM.spark.z * (q.life / q.max), 0, TAU); ctx.fill(); }
     else if (q.shape === 'page') {
-      ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.rot); ctx.scale(Math.cos(q.rot * 2), 1);
+      ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.rot); ctx.scale(Math.cos(q.rot * 2) * CALM.spark.z, CALM.spark.z);
       ctx.fillRect(-q.size, -q.size * 0.7, q.size * 2, q.size * 1.4); ctx.restore();
     } else ctx.fillRect(q.x - q.size / 2, q.y - q.size / 2, q.size, q.size);
   }
@@ -883,17 +908,30 @@ function txt(t, x, y, px, color, align = 'left', max = 0) {
 }
 
 // Left safe-area inset (notch) in HUD units: how far the canvas's left edge sits inside the inset, measured through a probe that reads --sa-l. Cached until the view changes.
-let safeKey = '', safeLeft = 0, safeProbe = null;
+let safeKey = '', safeLeft = 0, safeProbe = null, clearTop = 0;
 window.addEventListener('resize', () => { safeKey = ''; });
 function safeLeftHud() {
   const key = `${viewScale}|${uiK}`;
   if (key !== safeKey) {
     safeKey = key;
-    if (!safeProbe) { safeProbe = document.createElement('div'); safeProbe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;padding-left:var(--sa-l,0px)'; document.body.appendChild(safeProbe); }
+    if (!safeProbe) { safeProbe = document.createElement('div'); safeProbe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;padding-left:var(--sa-l,0px);padding-top:var(--sa-t,0px);margin-top:var(--corner,0px)'; document.body.appendChild(safeProbe); }
+    const at = getComputedStyle(safeProbe); clearTop = Math.max(parseFloat(at.paddingTop) || 0, parseFloat(at.marginTop) || 0);   // the status strip, or the corner it sits in
     safeLeft = Math.max(0, (parseFloat(getComputedStyle(safeProbe).paddingLeft) || 0) - canvas.getBoundingClientRect().left) / (viewScale * uiK);
   }
   return safeLeft;
 }
+
+/** How far (HUD units) the top right block moves down so that its top, drawn at `y`, is below the phone's clock and wifi. */
+let rightTop = 0;
+function rightDrop(y) {
+  safeLeftHud();   // refreshes the insets when the view changes
+  const box = canvas.getBoundingClientRect(), k = viewScale * uiK, top = document.documentElement.classList.contains('rot') ? innerWidth - box.right : box.top;
+  const dy = Math.max(0, (clearTop - top) / k - y); rightTop = top + (y + dy) * k; return dy;
+}
+/** For QA: the book's HUD pieces, and where the noise bar starts. */
+export const hudSeen = () => ({ ...seenAt, noiseTop: noiseY() - 2 });
+/** For QA: where the score or streak starts, in px from the top of the game. */
+export const hudRightTop = () => rightTop;
 
 /** Hearts are drawn at least ~14 css px tall on phones (21 css px with the outline): HUD-unit scale of the hearts/fines block. */
 const heartScale = () => clamp(21 / (22 * viewScale * uiK), 1, 2.2);
@@ -915,6 +953,7 @@ function drawHUD() {
   if (game.event?.kind === 'drop' && game.state === 'playing') txt(`✨ ${game.event.got}/${DROP.need}`, 14, coinY + 28, 16, game.event.got >= DROP.need ? '#9be7dc' : '#ffd54a');   // Book drop counter
   ctx.restore();
   // Score + combo
+  ctx.save(); ctx.translate(0, rightDrop(isStory() ? 40 : 10));
   if (!isStory()) txt(Math.floor(game.score).toLocaleString(), UW - 16, 32, 24, '#fff', 'right');   // story runs aren't ranked: no score
   const m = comboMult();
   if (game.combo > 1) {
@@ -922,6 +961,7 @@ function drawHUD() {
     ctx.fillStyle = 'rgba(255,255,255,0.15)'; ctx.fillRect(UW - 136, 58, 120, 4);
     ctx.fillStyle = '#9be7dc'; ctx.fillRect(UW - 136, 58, 120 * clamp(game.comboT / 2.5, 0, 1), 4);
   }
+  ctx.restore();
   // Wave info
   const left = enemies.length + telegraphs.length + spawnQueue.length;
   const seen = mech.hidesTitle?.() ? 0 : titleSeen(); ctx.globalAlpha = seen;
@@ -934,7 +974,7 @@ function drawHUD() {
     if (game.state === 'playing' && !game.boss) txt(`${left} ${left === 1 ? 'enemy' : 'enemies'} left`, UW / 2, 44, 11, 'rgba(232,217,176,0.8)', 'center');
   }
   ctx.globalAlpha = Math.max(seen, UNDER_TITLE);
-  if (noiseMeterShown()) drawNoise(isSurvive() ? 108 : mech.ownsStrip?.() ? 68 : 58);
+  if (noiseMeterShown()) drawNoise(noiseY());
   ctx.globalAlpha = 1;
   drawGuidePrompt();
   // Cooldowns
@@ -1012,6 +1052,38 @@ function titleSeen() {
 export const noiseMeterShown = () => isNoisy() && game.state === 'playing' && !(game.bannerT > 0 && game.bannerTop) && !mech.hidesTitle?.();
 
 /** Noise meter under the room label: the bar, the tier marks and the tier name. No red or pink: those mean enemies. */
+const noiseY = () => (isSurvive() ? 108 : mech.ruleLine?.() ? 76 : mech.ownsStrip?.() ? 68 : 58);
+const seenAt = {};   // for QA: how strongly each of a book's HUD pieces was last drawn, and its middle in world px
+let signOn = false;
+/** What a mechanic's own HUD may use. under = where a second bar goes, right under the noise bar (null while that is hidden). */
+const HUD_UI = {
+  txt,
+  /** A book's own HUD piece (`key`: its box in HUD units) fades over a boss exactly as the noise bar does. */
+  seen(key, x, y, w, h) {
+    const box = { x: x * uiK, y: y * uiK, w: w * uiK, h: h * uiK }, a = game.boss ? Math.max(titleAlpha(game.boss, box), UNDER_TITLE) : 1;
+    seenAt[key] = { a, x: box.x + box.w / 2, y: box.y + box.h / 2 }; return a;
+  },
+  get under() { return noiseMeterShown() ? { x: UW / 2 - 90, y: noiseY() + 17, w: 120 } : null; },
+  /** The words beside a book's sign, only while it runs fast (from Rowdy). They hold until the noise is well down, so they never flicker. */
+  sign(n, x, y, fast, what, dx = 54) { signOn = n >= (signOn ? 0.5 : 0.6); if (signOn) { txt(fast, x + dx, y + 34, 14, '#e6ff9e'); txt(what, x + dx, y + 54, 13, '#f3ead2'); } },
+};
+/** "SHHH! lowers it": a small label over the SHHH! button while the room's mechanic wants it, and SHHH! can go off. Never under DASH. */
+function drawShhhHint() {
+  const say = game.state === 'playing' && shhhReady() && mech.shhhHint?.();
+  if (!say) return;
+  const px = readable(13 * uiK) / uiK, h = px + 9;
+  ctx.font = FONT(px, 900);
+  const w = ctx.measureText(say).width + 18;
+  let right = 80 + w / 2, bottom = UH - 62;   // without touch: over the ring in the corner
+  if (touch.enabled) {
+    const [dash, shhh] = buttonSpots();
+    if (!shhh) return;
+    right = Math.min(shhh.x + shhh.r, dash.x - dash.r - 10) / uiK; bottom = (shhh.y - shhh.r) / uiK - 8;
+  }
+  const x = Math.max(6, right - w), y = bottom - h;
+  ctx.fillStyle = '#8fe0d5'; ctx.strokeStyle = '#140a08'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.roundRect(x, y, w, h, h / 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#081f1c'; ctx.textAlign = 'center'; ctx.fillText(say, x + w / 2, y + h / 2 + px * 0.36);
+}
 function drawNoise(y) {
   const n = game.noise.n, i = tierIndex(n), t = NOISE.tiers[i], w = 120, x = UW / 2 - 90, was = ctx.globalAlpha;
   ctx.fillStyle = 'rgba(0,0,0,0.65)'; ctx.fillRect(x - 2, y - 2, w + 4, 13);
@@ -1188,7 +1260,7 @@ function drawZaps() {
   if (!zaps.length) return;
   ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   for (const z of zaps) {
-    ctx.globalAlpha = clamp(z.life / ZAP_LIFE, 0, 1);
+    ctx.globalAlpha = clamp(z.life / ZAP_LIFE, 0, 1) * strength('bolt', share);
     ctx.beginPath(); ctx.moveTo(z.pts[0], z.pts[1]);
     for (let i = 2; i < z.pts.length; i += 2) ctx.lineTo(z.pts[i], z.pts[i + 1]);
     ctx.strokeStyle = PLAYER.static; ctx.lineWidth = 3; ctx.stroke();
@@ -1199,12 +1271,12 @@ function drawZaps() {
 function drawHitFx() {
   for (let i = 0; i < HITFX.length; i++) {
     const q = HITFX[i]; if (!q.on || q.hide) continue;
-    const f = q.life / q.max;
+    const f = 1 - aged('spark', 1 - q.life / q.max, share), a = strength('spark', share); if (f <= 0) continue;
     if (q.ring) {
-      ctx.globalAlpha = 0.85 * f; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(q.x, q.y, 6 + 16 * (1 - f), 0, TAU); ctx.stroke();
+      ctx.globalAlpha = 0.85 * f * a; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(q.x, q.y, 5 + 9 * (1 - f), 0, TAU); ctx.stroke();
     } else {
-      ctx.globalAlpha = Math.min(1, f * 1.6); ctx.fillStyle = '#f3ead2';
+      ctx.globalAlpha = Math.min(1, f * 1.6) * a; ctx.fillStyle = '#f3ead2';
       ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.rot); ctx.scale(Math.cos(q.rot * 2), 1);
       ctx.fillRect(-3.5, -2.5, 7, 5); ctx.restore();
     }

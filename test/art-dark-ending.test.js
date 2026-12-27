@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { stubCanvas } from './art-stub.mjs';
 const { calls, ctx, reset } = stubCanvas();
+const E = await import('../src/ending-flow.js');
 const D = await import('../src/art/dark-monsters.js'), F = await import('../src/art/finale.js');
 const { drawEnemy, drawWorms } = await import('../src/enemy-art.js'), { WHO } = await import('../src/art/librarians.js');
 const NOTCH = { l: 47, r: 47, t: 0, b: 21 }, SCREENS = [[844, 390, NOTCH], [844, 390, {}], [667, 331, {}], [932, 430, { l: 59, r: 59, t: 0, b: 21 }], [1180, 820, {}], [1024, 768, { t: 24 }]];
@@ -41,9 +42,16 @@ test('a worm: its head has an edge and its body a line, at most four strokes for
   const list = []; for (let w = 0; w < 5; w++) for (let i = 0, L = null; i < 7; i++) { const e = mon('worm', { x: i * 16, y: w * 40 + (i % 3) * 5, leader: L }); list.push(e); L = e; }
   const base = ctx(); drawWorms(base, list, true); drawn(list); const g = drawn(list); clean(g, 'worms'); assert.equal(g.count.drawImage, 5); let strokes = 0; const h = ctx(); h.stroke = () => { strokes++; }; h.globalAlpha = 1; D.drawDarkEdges(h, list, one, NIGHT, 1); assert.ok(strokes >= 1 && strokes <= 4, `${strokes} strokes`);
 });
-test('the ending: every librarian on every screen, one picture a frame, taps count after a second', () => {
-  for (const [W, H, safe] of SCREENS) for (const who of Object.keys(WHO)) for (const motion of [true, false]) { reset(); F.drawFinale(ctx(), W, H, who, { t: 0, safe, motion }); const g = ctx(); F.drawFinale(g, W, H, who, { t: 2, safe, motion }); clean(g, `${who} ${W}`); assert.equal(g.count.drawImage, 1); }
-  assert.equal(F.tapCounts(0.99), false); assert.equal(F.tapCounts(1), true);
+test('the ending: every step and librarian on every screen, the scene painted once, nothing off its place', () => {
+  const steps = [['offer', 3], ['card', 2], ['name', 0.2], ['name', 1], ['name', 4], ['dawn', 2]];
+  for (const [W, H, safe] of [...SCREENS, [951, 669, {}]]) for (const motion of [true, false]) for (const [step, t] of steps) {
+    const env = { v: E.view({ step, t }, motion), t, age: t, safe, motion, hop: 0.5 }; F.drawFinale(ctx(), W, H, 'cat', env); const made = calls.canvases, g = ctx(); F.drawFinale(g, W, H, 'cat', env); clean(g, `${step} ${W}`); assert.equal(calls.canvases, made, `${step}: painted again`);
+    const L = F.layoutFinale(W, H, safe), { card: c, stamp: s } = L, right = W - (safe.r || 0);
+    assert.ok(c.x > (safe.l || 0) && s.x + s.w <= right && s.x > c.x + c.w && s.w >= 88 && c.y > L.titleY && c.y + c.h < L.tapY, `${W}x${H} ${JSON.stringify([c, s])}`);
+    if (H > 600 && H < 700) assert.ok(s.y > 90, 'the stamp keeps clear of the clock');
+  }
+  for (const who of Object.keys(WHO)) { const g = ctx(); F.drawFinale(g, 844, 390, who, { v: E.view({ step: 'dawn', t: 2 }), t: 2, age: 2 }); clean(g, who); }
+  F.freeFinale();
 });
 
 test('the darkest books get a wider, stronger edge that comes in sooner, and the squeaking toys get one too', () => {

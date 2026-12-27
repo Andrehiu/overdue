@@ -12,6 +12,7 @@ export function stubCanvas() {
           if (k === 'save') o.depth++; if (k === 'restore') o.depth--;
           if ((k === 'arc' && a[2] < 0) || (k === 'ellipse' && (a[2] < 0 || a[3] < 0))) throw new Error(`${k}: negative radius`);
           if (k === 'measureText') return { width: String(a[0]).length * (parseFloat(/([\d.]+)px/.exec(o.font || '10px')[1]) * 0.58) };
+          if (k === 'getImageData') return { data: new Uint8ClampedArray(a[2] * a[3] * 4) };
           if (k.startsWith('create')) return { addColorStop() {} };
           return undefined;
         };

@@ -3,7 +3,8 @@
 // when each one appears and hands over what a tap may do, through initBookshelf().
 import './book-art.js';
 import { SHELF_CSS, OPEN_S, backBox, layoutShelf, drawShelf, mainBook, shelfHits, layoutBook, drawOpenBook, bookHits, layoutNotice, drawNotice, noticeHits, drawLostCard, mountHits, freeShelf } from './art/shelf.js';
-import { $, progress, saveProgress, setProgress, settings, sound, tester, touch } from './state.js';
+import { $, progress, saveProgress, setProgress, settings, sound, tester, tips, tipSeen, touch } from './state.js';
+import { ENDING_FLAG } from './ending-flow.js';
 import { BOOKS, bookOf } from './books.js';
 import { bagUnlocked } from './meta.js';
 import { bookModel, lostNews, lockedWhy, playable, selFor, shelfModel, spineState, wingOfSel } from './book-menu.js';
@@ -11,7 +12,7 @@ import { bookModel, lostNews, lockedWhy, playable, selFor, shelfModel, spineStat
 /** The "Overdue 2.0" notice, for everyone since v2.0.0. QA flows that aren't about it switch it off, or it would cover their title. */
 export const NOTICE_ON = !window.__qaNoNotice;
 
-const act = { start: () => {}, leave: () => {}, shelf: () => {} };   // set by screens.js
+const act = { start: () => {}, leave: () => {}, shelf: () => {}, card: () => {}, ending: () => {} };   // set by screens.js
 const style = document.createElement('style'); style.textContent = SHELF_CSS; document.head.appendChild(style);
 const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)');
 export const motion = () => settings.motion && !reduced?.matches;
@@ -42,8 +43,8 @@ function surface(host) {
 }
 
 // ---- the shelf and the open book (screen #story) ----
-const shelfNow = () => shelfModel(progress, { tester: tester.on, msg: view.msg, sel: view.press });
-const bookNow = () => bookModel(progress, view.book, view.sel, { tester: tester.on });
+const shelfNow = () => shelfModel(progress, { tester: tester.on, msg: view.msg, sel: view.press, signed: tipSeen(ENDING_FLAG) });
+const bookNow = () => bookModel(progress, view.book, view.sel, { tester: tester.on, waiting: act.waitingWing?.(), seen: tips.seen });
 
 /** The TESTER line, where nothing else is: left of the shelf's line of text, or in the book's header between Back and Renovations. */
 function placeTester(L, safe) {
@@ -70,7 +71,7 @@ function draw() {
     // Renovations and the Book Bag sit in the book's header row, left of the fines.
     const extra = $('#shelfExtra');
     extra.querySelector('.bag-btn').hidden = !bagUnlocked(progress);
-    extra.style.top = `${L.back.y}px`; extra.style.right = `${W - L.fines.x + 90}px`; extra.style.height = `${L.back.h}px`;
+    extra.style.top = `${L.back.y}px`; extra.style.right = `${W - L.fines.x + 46 + 13 * String(model.fines ?? 0).length}px`; extra.style.height = `${L.back.h}px`;
   }
   // The hit boxes only move when the screen or what it shows changes.
   const key = `${view.name}|${W}|${H}|${Object.values(env.safe)}|${JSON.stringify(model)}`;
@@ -80,6 +81,8 @@ function draw() {
   if (!$('#shelfTester').hidden) placeTester(L, env.safe);
 }
 function loop() { raf = 0; if ($('#story').hidden) return; draw(); raf = requestAnimationFrame(loop); }
+/** The book that lies open in #story. */
+export const openBookId = () => view.book;
 const mainId = () => (view.name === 'shelf' ? mainBook(shelfNow()) : 'start');
 /** What the gamepad starts on in the open menu: the book with the Next tag, or Start. */
 export const storyMain = () => $(`#story .art-hit[data-id="${mainId()}"]`);
@@ -87,7 +90,7 @@ const focusMain = () => { if (!touch.enabled) $(`#story .art-hit[data-id="${main
 function redraw() { draw(); focusMain(); }
 
 function openBook(id, { wing = null, animate = true } = {}) {
-  Object.assign(view, { name: 'book', book: id, sel: selFor(progress, id, wing, tester.on), msg: '', press: null, openAt: animate ? performance.now() : 0 });
+  Object.assign(view, { name: 'book', book: id, sel: selFor(progress, id, wing ?? act.waitingWing?.(), tester.on), msg: '', press: null, openAt: animate ? performance.now() : 0 });
 }
 function tap(id) {
   sound.init(); sound.play('click');
@@ -98,6 +101,8 @@ function tap(id) {
     openBook(book.id);
   } else {
     if (id === 'back') Object.assign(view, { name: 'shelf', openAt: 0 });
+    else if (id === 'card') return act.card(bookNow().card);
+    else if (id === 'ending') return act.ending(redraw);
     else if (id === 'start') { const w = wingOfSel(view.book, view.sel); if (playable(progress, w, tester.on)) return act.start(w); }
     else view.sel = id;
   }
@@ -168,4 +173,4 @@ export function showLostCard(wing) {
   requestAnimationFrame(paint);
 }
 
-export function initBookshelf({ start, leave, shelf }) { Object.assign(act, { start, leave, shelf }); }
+export function initBookshelf({ start, leave, shelf, waitingWing, card, ending }) { Object.assign(act, { start, leave, shelf, waitingWing, card, ending }); }

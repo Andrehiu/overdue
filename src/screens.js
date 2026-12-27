@@ -3,7 +3,7 @@
 // `hooks` (state.js), which main.js fills at boot, so this file never imports main.js.
 import { forfeit } from './noise.js';
 import { $, contentRect, vh, tips, markTip, game, sound, progress, saveProgress, tipSeen, tester, stats, rl, saveTips, keys, DEBUG, settings, saveJSON, SETTINGS_KEY, freeQueue, makePlayer, backend, isStory, loadJSON, wingDef, touch, hooks, setProgress, setTips, setPlayer } from './state.js';
-import { player, viewScale, uiK } from './state.js';
+import { player, viewScale, uiK, isNoisy } from './state.js';
 import { drawHeart } from './heart-art.js';
 import { heartsView } from './courier.js';
 import { H } from './arena.js';
@@ -24,10 +24,16 @@ import { iconize, setText, setLabel } from './icons.js';
 import { icon } from './art/menu-icons.js';
 import { layEnd } from './end-screen.js';
 import { syncTitle } from './title-shelf-live.js';
-import { initBookshelf, prepareStory, syncShelf, maybeNotice, hideNotice, showLostCard } from './bookshelf.js';
+import { initBookshelf, prepareStory, syncShelf, maybeNotice, hideNotice, showLostCard, openBookId } from './bookshelf.js';
 import { buildRecord, normalizeRuns, RUN_KEY, pushRun, encodeStats } from './runlog.js';
-import { waitingRun, savePaid, endSavedRun, dropSavedRun } from './saved-run.js';
+import { waitingRun, savePaid, endSavedRun, dropSavedRun, owns, letGo } from './saved-run.js';
 import { tonight } from './librarians.js';
+import { isLibrarianFlag } from './librarian-news.js';
+import { shiftLine, countShift, UNWRITTEN_FIRST } from './story-lines.js';
+import { isStoryFlag, endingPending } from './letter.js';
+import { showEnding } from './pictures.js';
+import { showOpening, showCard } from './letter-screen.js';
+import { newNames } from './librarian-live.js';
 import { isOpen } from './book-progress.js';
 import { pauseClue } from './torn-pages.js';
 import { BACKUP_KEYS, encodeBackup, decodeBackup, describeBackup } from './backup.js';
@@ -35,8 +41,9 @@ import { buttonSpots } from './render.js';
 import { showShopTab, onShopTab } from './shop-tabs.js';
 import { renderLibrary } from './library-screen.js';
 import { renderWardrobe } from './wardrobe-screen.js';
+import { showPages, closePages } from './page-screen.js';
 
-const SCREENS = ['title', 'howto', 'settings', 'leaderboard', 'upgrade', 'doors', 'pause', 'gameover', 'codex', 'story', 'shop', 'bag', 'backup'];
+const SCREENS = ['title', 'howto', 'settings', 'leaderboard', 'upgrade', 'doors', 'pause', 'gameover', 'codex', 'story', 'shop', 'bag', 'backup', 'bookpage'];
 let settingsReturn = 'title', shopReturn = 'title', currentScreen = 'title';
 export function showScreen(id) {
   if (id) hooks.releaseTouches();   // a menu opened: any finger still on the stick is no longer steering
@@ -68,12 +75,16 @@ function renderScreenHearts(id) {
   el.lastChild.textContent = `${hp}/${max}`;
   el.setAttribute('aria-label', `Hearts ${hp} of ${max}`);
 }
-/** Quit ends the shift, so it takes two taps within 3 s, like Reset progress. */
+/** A story shift is saved at each room, so quitting it is like closing the app: it waits. */
+const shiftWaits = () => isStory() && owns();
+/** Any other quit ends the shift, so it takes two taps within 3 s, like Reset progress. */
 let quitArmedUntil = 0, quitTimer = 0;
 function disarmQuit() {
   quitArmedUntil = 0; clearTimeout(quitTimer);
   const b = document.querySelector('#pause [data-act=quit]');
-  if (b) { b.textContent = 'Quit to title'; b.classList.remove('armed', 'danger'); }
+  if (!b) return;
+  b.textContent = 'Quit to title'; b.classList.remove('armed', 'danger');
+  if (shiftWaits()) b.insertAdjacentHTML('beforeend', `<span class="cap">your shift waits at room ${game.wave}</span>`);
 }
 function armQuit(b) {
   if (performance.now() < quitArmedUntil) return false;
@@ -88,6 +99,7 @@ function renderPauseWhere() {
   const el = $('#pauseWhere');
   el.hidden = !isStory();
   if (isStory()) el.textContent = `${placeName(game.wingN)} · Room ${game.wave}/${roomsIn(game.wingN)}`;
+  $('#btnPausePages').hidden = !isNoisy();   // a book's rule: story only, and not in the guided room
   const clue = $('#pauseClue');
   clue.textContent = isStory() && !game.pageFound ? pauseClue({ wing: game.wingN, room: game.wave, boss: game.diff?.kind === 'boss', owned: progress.books.pages }) : '';
   clue.hidden = !clue.textContent;
@@ -95,19 +107,27 @@ function renderPauseWhere() {
 
 /** The saved story run this player can go back to, or null (tester mode plays its own runs and leaves it be). */
 const waiting = () => (tester.on ? null : waitingRun({ open: (w) => isOpen(progress, w), knownWho: (id) => tonight(id, 'story', progress.books?.librarians || []) === id }));
-const shortPlace = (wing) => (chapterOf(wing) ? `${bookOf(wing).name} · ch ${chapterOf(wing)}` : WINGS[wing - 1].name);
+/** One line under Continue, so the book's name is shortened: "Conservatory · ch 4 · room 9". */
+const shortBook = (name) => name.replace(/^The /, '').replace('Overgrown ', '');
+const shortPlace = (wing) => (chapterOf(wing) ? `${shortBook(bookOf(wing).name)} · ch ${chapterOf(wing)}` : WINGS[wing - 1].name);
 /** Starting a story run while another waits: one line and a choice. True = asked, and `go` runs if the player says so. */
-let dropGo = null;
-export function askDrop(go) {
+let dropGo = null, keepGo = null;
+export function askDrop(go, wing) {
   const run = waiting();
   if (!run) return false;
-  dropGo = go;
-  $('#dropRunText').textContent = `This ends your shift in ${placeName(run.wing)}.`;
+  // The picked chapter is the waiting one: go back to the room, or start it over. Any other: keep the run, or end it.
+  const same = run.wing === wing;
+  dropGo = same ? () => { dropSavedRun(); go(); } : go;
+  keepGo = same ? () => hooks.startRun('story', run.wing, { resume: run, picked: true }) : null;
+  $('#dropRunText').textContent = same ? `Your shift is waiting at room ${run.room}` : `This ends your shift in ${placeName(run.wing)}.`;
+  $('#dropRun p').hidden = same;
+  $('#btnDropNo').textContent = same ? 'Continue' : 'Keep it';
+  $('#btnDropYes').textContent = same ? 'Start over' : 'Start new shift';
   $('#dropRun').hidden = false;
   if (!touch.enabled) $('#btnDropNo').focus();
   return true;
 }
-const closeDrop = () => { dropGo = null; $('#dropRun').hidden = true; };
+const closeDrop = () => { dropGo = keepGo = null; $('#dropRun').hidden = true; };
 
 /** A returning player gets a one-tap Continue beside the books; a brand-new one a single Story button. */
 function renderStoryButtons() {
@@ -115,9 +135,9 @@ function renderStoryButtons() {
   $('#title').classList.toggle('newcomer', !played);
   $('#btnContinue').hidden = !played;
   setLabel($('#btnContinue'), c.again && !run ? '▶ Play again' : '▶ Continue');
-  $('#btnContinue .cap').textContent = run ? `${shortPlace(run.wing)} · room ${run.room}` : c.again || (c.chapter ? `${c.book} · chapter ${c.chapter}` : `Lost chapter: ${c.name}`);
+  $('#btnContinue .cap').textContent = run ? `${shortPlace(run.wing)} · room ${run.room}` : c.again || (c.chapter ? `${shortBook(c.book)} · ch ${c.chapter}` : `Lost: ${c.name}`);
   $('#btnStory').classList.toggle('primary', !played); $('#btnStory').classList.toggle('pick', played);
-  setLabel($('#btnStory'), played ? '📚 Choose a book' : '▶ Story'); $('#btnStory .cap').textContent = played ? `${BOOKS.length} books · ${openBooks(progress, tester.on)} open` : 'choose a book';
+  setLabel($('#btnStory'), played ? '📚 Choose a book' : '▶ Story'); $('#btnStory .cap').textContent = endingPending(progress, tips.seen) ? 'a book is waiting' : played ? `${BOOKS.length} books · ${openBooks(progress, tester.on)} open` : 'choose a book';   // quiet, and gone once the ending was seen
 }
 
 /** The pinned bottom button row is never wider than the content column above it (the widest block on that screen); buttons wrap. */
@@ -315,7 +335,9 @@ function logRun(result) {
       reno: progress.reno, time: game.playTime, maxHp: stats.maxHp, counters: rl, events: game.eventLog, noise: game.mode === 'story' ? game.noise : null });
     game.lastRun = rec;
     let runs = []; try { runs = normalizeRuns(JSON.parse(localStorage.getItem(RUN_KEY))); } catch { /* none yet */ }
-    localStorage.setItem(RUN_KEY, JSON.stringify(pushRun(runs, rec)));
+    const next = pushRun(runs, rec);
+    localStorage.setItem(RUN_KEY, JSON.stringify(next));
+    if (game.mode === 'story' && !tester.on) { setTips({ seen: countShift(tips.seen, next.filter((r) => r.mode === 's').length) }); saveTips(); }
   } catch { /* storage blocked or full */ }
 }
 
@@ -437,6 +459,12 @@ async function toggleFullscreen() {
   } catch { toast('Fullscreen isn\u2019t available here'); }
 }
 
+/** An endless shift is over (death or quit): the personal best and the Hall of Fame row. Story shifts aren't ranked, so the numbers keep meaning the same thing. */
+function keepScore() {
+  const score = Math.floor(game.score), isBest = score > (loadJSON(BEST_KEY).score || 0);
+  if (isBest) saveJSON(BEST_KEY, { score, wave: game.wave });
+  return { score, isBest, filed: autoFile(score) };
+}
 /** An endless score files itself on this device the moment the shift ends, so closing the app can't lose it. Submit renames that row.
  *  The name row says so (a line of its own doesn't fit a phone); returns a line only when saving failed. */
 function autoFile(score) {
@@ -496,6 +524,12 @@ let nextWing = null;
 /** After chapter 5 the book closes and the next one opens. */
 const opensNextBook = (next) => bookOf(next) !== bookOf(game.wingN) && chapterOf(game.wingN) === 5 && chapterOf(next) === 1;
 const unlockedName = (wing) => (chapterOf(wing) === 1 ? bookOf(wing).name : `Chapter ${chapterOf(wing)}: ${WINGS[wing - 1].name}`);
+/** A lost shift's one small line (story-lines.js), never the one said last. */
+function lostLine() {
+  const said = shiftLine(tips.seen, isOpen(progress, UNWRITTEN_FIRST));
+  if (!tester.on) { setTips({ seen: said.seen }); saveTips(); }
+  return said.text;
+}
 /** Open the story menus. */
 function openStory(opts) { prepareStory(opts); showScreen('story'); }
 export function showGameOver() {
@@ -505,13 +539,9 @@ export function showGameOver() {
   sound.setMuffled(true);
   if (won) sound.play('wave');
   markTip('firstrun'); if (!story) markTip('endless-run'); hooks.updateFirstHint(); freeQueue.length = 0; hooks.hideFreePerk();
-  const score = Math.floor(game.score);
-  // Personal best + Hall of Fame stay endless-only, so the numbers keep meaning the same thing.
-  const best = loadJSON(BEST_KEY);
-  const isBest = !story && score > (best.score || 0);
-  if (isBest) saveJSON(BEST_KEY, { score, wave: game.wave });
+  const { score, isBest, filed } = story ? { score: 0, isBest: false, filed: '' } : keepScore();
   $('#goTitle').textContent = won ? `${wingDef().name}: cleared!` : 'Shift over';
-  $('#goSub').textContent = won ? wingDef().cleared : ''; $('#goSub').hidden = !won;
+  $('#goSub').textContent = won ? wingDef().cleared : story ? lostLine() : ''; $('#goSub').hidden = !story;
   const fineLine = `+${res.banked.toLocaleString()} 🪙${res.firstClear ? ' (first clear!)' : ''}${story && game.noise.banked ? ` · ${game.noise.banked} from noise` : ''}`;
   const rows = [
     ...(story ? [[bookOf(game.wingN).name, `${chapterLabel(game.wingN)} · ${wingDef().name}`], ['Room reached', won ? `${roomsIn(game.wingN)}/${roomsIn(game.wingN)} ✓` : `${game.wave}/${roomsIn(game.wingN)}`]] : []),
@@ -523,10 +553,9 @@ export function showGameOver() {
     ['Time on shift', `${Math.floor(game.playTime / 60)}m ${Math.floor(game.playTime % 60)}s`],
     ...(Object.keys(game.owned).length ? [] : [['Perks', 'none']]),
   ];
-  layEnd(rows, { won, story, unlocked: res.unlockedWing });
+  layEnd(rows, { won, story, unlocked: res.unlockedWing, librarians: story ? newNames() : [] });
   const form = $('#scoreForm');
   form.hidden = story;
-  const filed = story ? '' : autoFile(score);
   $('#submitMsg').textContent = story && !won ? 'Story shifts aren’t ranked. Endless shift scores go to the Hall of Fame.' : filed;
   const nextBtn = $('#btnNextWing'), next = won ? nextUp(progress, game.wingN, tester.on) : null;
   nextBtn.hidden = !next;
@@ -554,8 +583,9 @@ export function initScreens() {
     sound.play('click'); scr.scrollTop = card.offsetTop - scr.querySelector('h2').offsetHeight - 6;
   });
   $('#btnBagOk').addEventListener('click', () => { $('#bagUnlock').hidden = true; sound.play('click'); });
-  initBookshelf({ start: (wing) => hooks.startRun('story', wing), leave: () => showScreen('title'), shelf: () => openStory() });
-  $('#btnShowTips').addEventListener('click', () => { setTips(normalizeTips(null)); saveTips(); toast('Tips will show again'); });
+  initBookshelf({ card: (c) => showCard(c), ending: (back) => showEnding(back, { fromBook: true, who: tonight(progress.books?.who, 'story', progress.books?.librarians || []) }), waitingWing: () => waiting()?.wing, start: (wing) => hooks.startRun('story', wing), leave: () => showScreen('title'), shelf: () => openStory() });
+  $('#btnShowTips').addEventListener('click', () => { setTips(normalizeTips({ seen: tips.seen.filter((id) => isLibrarianFlag(id) || isStoryFlag(id)) })); saveTips();   // who was announced and what the story told are not tips
+    toast('Tips will show again'); });
   $('#btnShareStats').addEventListener('click', async () => {
     const btn = $('#btnShareStats'), say = (t) => { btn.textContent = t; setTimeout(() => { btn.textContent = 'Share stats'; }, 2400); };   // the label is the message: a toast would cover the settings
     let runs = []; try { runs = normalizeRuns(JSON.parse(localStorage.getItem(RUN_KEY))); } catch { /* none */ }
@@ -604,6 +634,7 @@ export function initScreens() {
     }
     resetArmedUntil = 0;
     setProgress(resetProgress(progress)); saveProgress(); dropSavedRun();
+    setTips(normalizeTips({ seen: tips.seen.filter((id) => !isLibrarianFlag(id) && !isStoryFlag(id)) })); saveTips();   // rescued again = announced again; the story is told again too
     btnReset.textContent = 'Reset progress'; btnReset.classList.remove('armed');
     renderFineBadges(); sound.play('click'); toast('Progress reset: 0 fines, chapter 1, no Renovations');
   });
@@ -637,6 +668,9 @@ export function initScreens() {
     else if (act === 'bagback') { if (bagReturn === 'shop') renderShop(); showScreen(bagReturn); }
     else if (act === 'shopback') showScreen(shopReturn);
     else if (act === 'fullscreen') toggleFullscreen();
+    else if (act === 'pages') { if (currentScreen === 'pause') showPages(bookOf(game.wingN).id, 'pause'); else showPages(openBookId(), 'story'); }
+    else if (act === 'pagesgo') closePages();
+    else if (act === 'opening') showOpening(() => {});
     else if (act === 'howto') { renderBookRules(); showScreen('howto'); }
     else if (act === 'bookrules') showBookRules($('#bookRules').hidden);
     else if (act === 'codex') { hooks.renderCodex(); showScreen('codex'); }
@@ -646,13 +680,19 @@ export function initScreens() {
     else if (act === 'back') showScreen(game.state === 'paused' ? settingsReturn : 'title');
     else if (act === 'resume') hooks.resume();
     else if (act === 'quit' || act === 'menu') {
-      if (act === 'quit' && armQuit(b)) return;
+      const waits = act === 'quit' && shiftWaits();
+      if (act === 'quit' && !waits && armQuit(b)) return;
       // Quitting mid-run still banks what you earned: every run counts.
-      if (act === 'quit' && inRun()) { if (isStory()) endSavedRun(); const res = bankRun('q'); if (res.banked) setTimeout(() => toast(`🪙 +${res.banked} fines banked`), 50); }
+      if (act === 'quit' && inRun()) {
+        let res;
+        if (waits) { res = bankToDate(); letGo(); }   // exactly what closing the app does: fines banked so far, the noise pot stays with the room
+        else { if (isStory()) endSavedRun(); else keepScore(); res = bankRun('q'); }
+        if (res.banked) setTimeout(() => toast(`🪙 +${res.banked} fines banked`), 50);
+      }
       game.state = 'title'; sound.setIntensity(0); sound.setMuffled(false); hooks.clearWorld(); freeQueue.length = 0; hooks.hideFreePerk(); setPlayer(makePlayer()); showScreen('title');
     }
   });
-  $('#btnDropNo').addEventListener('click', () => { sound.play('click'); closeDrop(); });
+  $('#btnDropNo').addEventListener('click', () => { const go = keepGo; sound.play('click'); closeDrop(); go?.(); });
   $('#btnDropYes').addEventListener('click', () => { const go = dropGo; sound.play('click'); closeDrop(); go?.(); });
   $('#btnNudgeOk').addEventListener('click', closeNudge);
   $('#btnNudgeOff').addEventListener('click', () => { markTip('a2hs-off'); closeNudge(); });

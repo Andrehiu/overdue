@@ -12,6 +12,8 @@ import { editionPlan } from './editions.js';
 import { CHAPTERS, CURVE, CURVE_ACT2 } from './chapters.js';
 import { bookOf, chapterOf, tierOf, setBuiltWings, EXISTING_WINGS } from './books.js';
 import { registerTheme } from './themes.js';
+import { baseStats, CRIT_DMG_STEP } from './upgrades.js';
+import { TRILOGY_SHARE } from './falloff.js';
 import { HORROR } from './book-horror.js';
 import { WESTERN } from './book-western.js';
 import { CONSERVATORY } from './book-conservatory.js';
@@ -73,7 +75,7 @@ export const MAX_BURST = 8;
 const everyRoom = (e, more = {}) => Object.fromEntries(Array.from({ length: 9 }, (_, i) => [i + 1, { ...e, ...more[i + 1] }]));
 export const WINGS = [
   { act: 1, id: 'frontdesk', shapes: ['scatter', 'reading'], icon: '🛎️', name: 'Front Desk', blurb: 'Where every shift begins. Dust bunnies and overdue notices.',
-    intro: "Clock in. The returns bin is growling.", taunt: "Your fines have fines now, dear.", cleared: "Front Desk quiet. The bell rings for no one.",
+    intro: "Clock in. Nobody remembers hiring you.", taunt: "Your fines have fines now, dear.", cleared: "Front Desk quiet. The bell rings for no one.",
     weights: { golem: 0.6 }, floorHue: 25, rug: '#4a1622' },
   { act: 1, id: 'children', editions: ['annotated'], roomEase: everyRoom({ deathBurst: 8 }), shapes: ['pillars', 'scatter'], icon: '🧸', name: "Children's Wing", blurb: 'Small readers, big messes. Bunnies everywhere.',
     intro: "Story time is over. The bunnies didn't hear.", taunt: "Story time is over. Pay up.", cleared: "Nap time, finally. Every last bunny.",
@@ -100,7 +102,7 @@ export const WINGS = [
     intro: "Wide open floor. Nowhere to hide. Nowhere.", taunt: "You are here. Not for long.", cleared: "Map Room charted. You are, in fact, here.",
     unlockShift: 5, density: -1, gapMult: 0.8, floorHue: 160, rug: '#173d38' },
   { act: 1, id: 'restricted', editions: ['duedate', 'overdue'], boss: 'editor', roomEase: everyRoom({ deathBurst: 5 }, { 3: { budget: 0.97, weights: { patron: 0.5 } }, 5: { weights: { patron: 0.5 } } }), shapes: ['maze', 'bridge', 'aisles'], icon: '🔒', name: 'The Restricted Section', blurb: 'The last door. Everything that was banned is awake.',
-    intro: "The last door. Everything banned is awake.", taunt: "Every story ends. Yours ends overdue.", cleared: "The library sleeps. Shift complete. SHHH!",
+    intro: "The last door. Someone is still correcting.", taunt: "Not good enough. Again.", cleared: "The red pen goes down.",
     unlockShift: 5, eliteBonus: 0.07, gapMult: 0.85, chapter: { spawnMult: 1.28 }, floorHue: 0, rug: '#3d0d14' },
   // ---- Act II: The Sunken Stacks (v1.16.0). Wings 11-20 arrive in batches; this is the first.
   // `enemyTypes` is the hook for Act II's own enemies (Ink Eel, Paper Boat: part B, see waves.js optIn): extra weights merged into `weights`.
@@ -132,7 +134,7 @@ export const WINGS = [
   // Wing 18's twist is the hull room (arena.js): a sunken ship's deck with masts for cover and water all round. Elite and boss rooms are on deck too.
   // Its boss is Old Inkmaw (src/boss-inkmaw.js).
   { act: 2, id: 'wreck', mechanic: 'noise-tide', boss: 'inkmaw', editions: ['bound', 'overdue'], forced: 'hull', shapes: ['hull', 'causeway', 'islands'], icon: '⛵', name: 'The Wreck', blurb: 'A sunken ship, wide open to the sea. Boats and eels have moved in.',
-    intro: "The ship went down with every overdue book aboard.", taunt: "Abandon ship. Or your fines. Your choice.", cleared: "The Wreck groans and settles. Nothing left to salvage.",
+    intro: "The ship went down with every book he hid aboard.", taunt: "Let them sink. Nobody looks down here.", cleared: "The sea gives one book back.",
     weights: { golem: 1.3, patron: 1.2, worm: 1.1, bunny: 3 }, enemyTypes: { eel: 1.4, boat: 1.5 }, unlockShift: 7, eliteBonus: 0.14, eliteCap: 0.42, budgetBoost: 1.34, gapMult: 0.62, chapter: { spawnMult: 2.1 }, roomCrowd: 40, floorHue: 340, rug: '#3a1424' },
 ];
 
@@ -224,6 +226,8 @@ const mix = (def, room) => ({ ...def.weights, ...def.enemyTypes, ...def.roomEase
 /** A wing's `eliteShare` thins the random elites of its ordinary rooms (their pages and bursts were most of the hearts lost); the elite room stays all elite. */
 const eliteOf = (def, d) => (d.eliteChance >= 1 ? 1 : d.eliteChance * (def.eliteShare ?? 1));
 
+export const SCARE_ROOM = 3;
+
 /** The spawn list for a story room. Layout seeds are fixed per wing+room; spawns vary with the run seed. `d` = difficulty with a door applied. */
 export function composeRoom(wing, room, rng, d = difficulty(wing, room), edRng = new Rng(hashString(`editions:${wing}:${room}`))) {
   const def = WINGS[wing - 1];
@@ -252,6 +256,8 @@ export function composeRoom(wing, room, rng, d = difficulty(wing, room), edRng =
     for (const s of part) spawns.push({ ...s, t: +Math.min(SURVIVE_END, start + (s.t - t0) * k).toFixed(3) });
   });
   spawns.sort((a, b) => a.t - b.t);
+  // One early scare: a single elite halfway through the third room of the first chapter (a Survive room).
+  if (wing === 1 && room === SCARE_ROOM) spawns[spawns.length >> 1].elite = true;
   return { wave: pos, boss: false, spawns };
 }
 
@@ -291,3 +297,48 @@ export function roomReward(wing, room) {
   return kind === 'boss' ? Math.round(0.9 * (25 + wing * 8)) : kind === 'elite' ? Math.round(1.25 * (10 + wing * 3)) : Math.round(1.6 * (3 + wing));
 }
 export const firstClearBonus = (wing) => 30 + 10 * wing;
+
+// Perk families are unequal, so story monsters take more from a weak family's OWN damage.
+// STORY ONLY (endless scores stay comparable). One row per boss: extra damage per perk level held. bounce: books that bounced or
+// homed, and shelf bursts; status: ink, zap, pop; pet: orbiting books and the cat; multi: every book. SHHH!, duels and the rest never
+// get it. FAMILY_CAP is the most one source can be multiplied. No perk level may ever lower a build's damage, so the extra only fades
+// where more books (Trilogy) or crits (Footnotes) replace it, and only as fast as they do (bookGain). Measured with scripts/build-families.mjs.
+export const FAMILY_PERKS = {
+  multi: ['trilogy', 'plottwist', 'footnotes'], bounce: ['bookmark', 'dewey', 'spinebreaker'],
+  status: ['leakypen', 'static', 'popup'], pet: ['audiobook', 'librarycat', 'lastchapter'],
+};
+export const FAMILY_CAP = 6;
+export const BOSS_FAMILY = {
+  author:        { bounce: 0.35, status: 0.3 },   // every rogue author
+  editor:        { bounce: 0.45, status: 0.4 },
+  harbourmaster: { bounce: 0.65, status: 0.4 },
+  inkmaw:        { bounce: 0.6, status: 0.4 },
+  mort:          {},                              // The Quiet One already evens the families out
+  pen:           { bounce: 0.55, status: 0.2 },
+  perennial:     { bounce: 0.75, status: 0.4, pet: 0.15, multi: 0.15 },   // the one boss Multi-shot is slowest against
+  grandfather:   { bounce: 0.65, status: 0.4 },
+  ghostwriter:   { bounce: 0.65, status: 0.4, pet: 0.1 },
+};
+// The same for the ordinary monsters of a story room, where the weak families mostly die (extra damage per perk level held).
+const BASE = baseStats();
+export const ROOM_FAMILY = { bounce: 1.8, status: 0.4, pet: 0.45 };
+const SOURCE_FAMILY = { burst: 'bounce', ink: 'status', zap: 'status', pop: 'status', orbit: 'pet', cat: 'pet' };
+/** `trick`: a thrown book that bounced, or one that homes. */
+export function bossFamilyMult(boss, owned, src, trick = false) {
+  return familyMult(BOSS_FAMILY[String(boss).split('-')[0]] || {}, owned, src, trick);
+}
+/** How much more a book build surely deals thanks to Trilogy and Footnotes: half of the extra books land, and the average crit. */
+export function bookGain(owned, src) {
+  if (src !== 'throw' && src !== 'crit' && src !== 'burst') return 1;   // ink, zaps, pops, orbit and the cat gain nothing sure
+  const books = 1 + (owned.trilogy || 0) * TRILOGY_SHARE / 2;
+  if (src === 'burst') return books;
+  const n = owned.footnotes || 0, avg = (chance, mult) => 1 + chance * (mult - 1);
+  return books * avg(BASE.critChance + 0.15 * n, BASE.critMult + CRIT_DMG_STEP * n) / avg(BASE.critChance, BASE.critMult);
+}
+/** The multiplier for one hit, from a row of BOSS_FAMILY or ROOM_FAMILY. */
+export function familyMult(row, owned, src, trick = false) {
+  const levels = (f) => FAMILY_PERKS[f].reduce((a, id) => a + (owned[id] || 0), 0);
+  const book = src === 'throw' || src === 'crit', fam = book ? (trick ? 'bounce' : null) : SOURCE_FAMILY[src];
+  const full = Math.min(FAMILY_CAP, 1 + (fam ? (row[fam] || 0) * levels(fam) : 0));   // what the family gets on its own
+  return Math.min(FAMILY_CAP, Math.max(1, full / bookGain(owned, src)) + (book ? (row.multi || 0) * levels('multi') : 0));
+}

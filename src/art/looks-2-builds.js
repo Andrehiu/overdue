@@ -55,10 +55,6 @@ export const LOOKS2 = {};
     glints: { bow: [1, (g) => { g.strokeStyle = C.pale; g.lineWidth = 2; loops(g, (path) => { g.beginPath(); path(g); g.stroke(); }); g.globalCompositeOperation = 'destination-out'; fillEll(g, 0, -2, 13, 13, '#000'); }] },
     place(put, q) { put('bow', 0, q.x, q.y, Math.sin(q.k * 9) * (q.motion ? 0.12 : 0), q.size * q.grow * 0.8, q.size * q.grow * 0.8, q.fade); },
     mark(g, v) { const w = wave(-15, 15, 4, v * 2).map(([x, y]) => [x, y * 0.7]); stroke(g, w, C.stain, 4.4); stroke(g, w, C.deep, 1); },
-    path: {   // the zigzag a book has flown, as one laid ribbon with a knot at every bounce
-      strip: [64, (g, thin) => { const w = Array.from({ length: 21 }, (_, i) => [-60 + i * 6, Math.sin(i * 0.63) * 2.2]); if (thin) { stroke(g, w, C.ribbon, 1.8); return; } line(g, w, C.ribbon, 5.4); stroke(g, w.map(([x, y]) => [x, y - 1.2]), C.pale, 1.1); }],
-      knot: [14, (g, thin) => { if (thin) { g.strokeStyle = C.deep; g.lineWidth = 1.4; g.strokeRect(-6, -6, 12, 12); return; } swallow(g, -1, 0, 0.6, 3); swallow(g, 1, 0, 2.5, 3); tBox(g, -5, -5, 10, 10, 2.5, C.ribbon); }],
-    },
     parts: {
       scarf: [20, true, 1, (g, L) => {
         toon(g, (q) => { q.ellipse(0, 0, 10, 12.4, 0, 0, TAU); q.closePath(); q.moveTo(9.5, 0); q.arc(2.5, 0, 7, 0, TAU, true); }, C.ribbon, { cx: -1, cy: 0, rx: 11, ry: 14 }, L);

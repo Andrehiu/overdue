@@ -60,7 +60,7 @@ const room = () => S.makeTide({ w: 1470, h: 679, cell, cols, rows, depth, solid 
 test('the tide draws at every level, rising, falling and still', () => {
   const tide = room(), before = made, px0 = pixels, t0 = performance.now(); let most = 0;
   for (const level of [0, 1, 2, 3]) for (const dir of [-1, 0, 1]) for (const k of [undefined, 0, 0.5, 1]) for (const noise of [0, 0.4, 1]) for (const env of ENVS) {
-    const c = stubCtx(), s = { level, dir, k, noise }; S.drawTide(c, tide, s, env); S.drawTideTell(c, tide, s, env); most = Math.max(most, c.drawn - 0); S.drawTideGauge(c, 10, 10, s, env); S.drawWade(c, { x: 1, y: 1, r: 16 }, level, env); clean(c, `tide ${level} ${dir}`);
+    const c = stubCtx(), s = { level, dir, k, noise }; S.drawTide(c, tide, s, env); S.drawTideTell(c, tide, s, env); most = Math.max(most, c.drawn - 0); S.drawWaterBar(c, 20, 10, 120, s); S.drawWade(c, { x: 1, y: 1, r: 16 }, level, env); clean(c, `tide ${level} ${dir}`);
   }
   console.log(`tide: ${made - before} sprites and sheets, ${((pixels - px0) * 4 / 1048576).toFixed(1)} MB for all levels of one room, at most ${most} drawImage a frame, built in ${(performance.now() - t0).toFixed(0)} ms on the stub`);
   assert.ok(most <= S.COST.tide, `needs ${most}`);
@@ -112,4 +112,11 @@ test('bodies, pages and coins stand out from the dry floor by the game\'s margin
 test('far from any light the eyes, his head, the warnings and the water edge still read', () => {
   const dim = (c) => mix(c, [6, 4, 18], roomDark('sunken')), floor = L(dim(under[3]));   // as dark as renderLights() makes it
   for (const [n, c, min] of [['eyes', px(S.SIGN.eye), 0.1], ['head', mix(dim(px(S.COL.inkmaw.body)), px(S.COL.inkmaw.body), S.DIM_LIFT), 0.02], ['danger', px(S.SIGN.danger), 0.1], ['shape under water', mix(dim(px(S.COL.inkmaw.body)), px(S.COL.inkmaw.wake), S.UNDER_LIFT), 0.02], ['edge', mix(dim(px(S.WATER.line)), px(S.WATER.line), S.EDGE_LIFT), 0.1]]) { const d = L(c) - floor; console.log(`dim ${n}: +${d.toFixed(3)}`); assert.ok(d >= min, `${n}: ${d.toFixed(3)}`); }
+});
+
+test('falling water stays plain to see until it stops slowing: the sheet of the old level never fades under FALL_SHOWS', () => {
+  const tide = room(), seen = [], c = stubCtx(); S.drawTide(stubCtx(), tide, { level: 2 }, ENVS[1]); S.drawTide(stubCtx(), tide, { level: 1 }, ENVS[1]);
+  const was = c.drawImage; c.drawImage = function (img, ...r) { if (img === tide.layers[2].base) seen.push(this.globalAlpha); return was?.call(this, img, ...r); };
+  for (const k of [0, 0.5, 0.99]) S.drawTide(c, tide, { level: 2, dir: -1, k }, ENVS[1]);
+  assert.equal(seen.length, 3); assert.ok(seen.every((a) => a >= S.FALL_SHOWS - 1e-9), seen.join(' ')); assert.ok(S.FALL_SHOWS >= 0.5);
 });

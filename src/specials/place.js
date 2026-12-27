@@ -106,3 +106,11 @@ export function markerAt(mod, s, W, H, k = 1, hud = TOP) {   // k: how much bigg
   const under = high < hud || (high < H * 0.22 && (spot.x < W * 0.12 || spot.x > W * 0.88));   // the HUD: the top strip, the fines, Pause
   return { x: Math.max(14 * k, Math.min(W - 14 * k, spot.x)), y: spot.y + (under ? lift : -lift), dir: under ? -1 : 1, size: ARROW * k, spot };
 }
+
+/** Held-back monsters come in after all (a failed quiet room): from a second after `now`, spread over at least `over` seconds. */
+export function lateSpawns(stash, now, over) {
+  const last = stash.reduce((a, s) => Math.max(a, s.t), 0);
+  // A list that all arrives together is dealt out one by one, in its own order.
+  const at = last >= over ? (s) => s.t : last > 0 ? (s) => (s.t * over) / last : (s, i) => (i * over) / stash.length;
+  return stash.map((s, i) => ({ ...s, t: now + 1 + at(s, i) }));
+}

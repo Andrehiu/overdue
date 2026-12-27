@@ -27,6 +27,7 @@ Or play online at **https://andrehiu.github.io/overdue/**. On a phone, use **Sha
 ## What's inside
 
 - **Two modes:**
+  - **The story (2.1.0):** seven books nobody ever borrowed wake up every night. Three opening pictures, a line on the library card in the back of each finished book, and an ending. All its words: `docs/plans/story.md`; in the code: `src/letter.js`, `src/story-lines.js`, `src/ending-flow.js`.
   - **Story: a shelf of seven books.** Each book has **five chapters**, played in order; clearing chapter 5 opens the next book. One run is one chapter: pick a perk after every room, beat an **elite room** halfway and a boss in the last room. Every book has a rule of its own:
 
     | Book | Rooms per chapter | Its rule | Boss of chapter 5 |

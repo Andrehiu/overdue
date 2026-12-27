@@ -62,26 +62,32 @@ const BOOK_PAPER = { editor: 'author-night', inkmaw: 'author-sunken', mort: 'aut
 export const NAMED_BOSSES = Object.keys(BOOK_PAPER);
 const known = (kind) => (PAPER[kind] ? kind : BOOK_PAPER[kind] || 'author-night');
 export const CARD_DROP = 122;   // px below him
-/** A card's box with its trimmings, from its middle (world px). */
-export const cardBox = (c) => ({ x: c.x - HW - 14, y: c.y - HH - 12, w: HW * 2 + 28, h: HH * 2 + 24 });
-/** What the card keeps off: the player, and the boss's own body (The Grandfather's case is tall and wide). */
+/** A card's box with its trimmings, from its middle (world px). c.k = its size, 1 unless the room is too narrow for it. */
+export const cardBox = ({ x, y, k = 1 }) => ({ x: x - (HW + 14) * k, y: y - (HH + 12) * k, w: (HW * 2 + 28) * k, h: (HH * 2 + 24) * k });
+/** What the card keeps off: the player, and the boss's own body with the parts that tell what he will do: The Grandfather's whole case
+ *  (his pendulum hangs in it), and Old Inkmaw's length behind him, who comes in from the far side of the player. */
 export const heroBox = (p) => ({ x: p.x - 34, y: p.y - 46, w: 68, h: 80 });
-export const bodyBox = (kind, x, y) => (kind === 'grandfather' ? { x: x - 108, y: y - 164, w: 216, h: 490 } : { x: x - 60, y: y - 70, w: 120, h: 130 });
+export function bodyBoxes(kind, x, y, hero = null) {
+  if (kind === 'grandfather') return [{ x: x - 112, y: y - 164, w: 224, h: 490 }];
+  const own = { x: x - 60, y: y - 70, w: 120, h: 130 }; if (kind !== 'inkmaw' || !hero) return [own];
+  const a = Math.atan2(y - hero.y, x - hero.x); return [own, ...[60, 120, 180, 240, 300, 360].map((d) => ({ x: x + Math.cos(a) * d - 42, y: y + Math.sin(a) * d - 42, w: 84, h: 84 }))];
+}
 const shared = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
-/** The middle of his name card: below him (The Grandfather's beside him), or moved over when the player stands there. Fixed as he arrives. */
+/** His name card's middle and size: below him, or beside him where he is tall or the player stands there; smaller where a side is too narrow. Fixed as he arrives. */
 export function cardSpot(kind, x, y, hero, W, H) {
-  const fit = (cx, cy) => ({ x: Math.max(HW + 20, Math.min(W - HW - 20, cx)), y: Math.max(HH + 60, Math.min(H - HH - 14, cy)) }), big = kind === 'grandfather', y0 = big ? y + 142 : y + CARD_DROP;
-  const spots = big ? [fit(x + 330, y0), fit(x - 370, y0), fit(x + 370, y0 - 120), fit(x - 370, y0 - 120)] : [fit(x, y0)];
-  if (hero) { const over = HW + 14 + 35; if (!big) spots.push(fit(hero.x - over, y0), fit(hero.x + over, y0), fit(x - HW - 80, y), fit(x + HW + 80, y)); }
-  const keep = [bodyBox(kind, x, y)]; if (hero) keep.push(heroBox(hero));
+  const fit = (cx, cy, k = 1) => ({ x: Math.max((HW + 20) * k, Math.min(W - (HW + 20) * k, cx)), y: Math.max(HH + 60, Math.min(H - HH - 14, cy)), k }), keep = bodyBoxes(kind, x, y, hero), body = keep[0], tall = kind === 'grandfather';
+  const beside = (side, cy) => { const room = side < 0 ? body.x : W - body.x - body.w, k = Math.max(0.7, Math.min(1, (room - 8) / (HW * 2 + 34))), half = (HW + 14) * k + 4; return fit(side < 0 ? body.x - half : body.x + body.w + half, cy, k); };
+  const y0 = kind === 'grandfather' ? y + 142 : y + CARD_DROP, spots = tall ? [beside(1, y0), beside(-1, y0), beside(1, y0 - 120), beside(-1, y0 - 120)] : [fit(x, y0)];
+  if (hero && !tall) { const over = HW + 14 + 35; spots.push(fit(hero.x - over, y0), fit(hero.x + over, y0), beside(-1, y), beside(1, y), beside(-1, y0), beside(1, y0), beside(-1, y0 + 120), beside(1, y0 + 120)); }
+  if (hero) keep.push(heroBox(hero));
   let best = spots[0], least = Infinity;
-  for (const c of spots) { const b = cardBox(c), n = keep.reduce((t, k) => t + shared(b, k), 0); if (n < least) { best = c; least = n; } if (!n) break; }
+  for (const c of spots) { const b = cardBox(c), n = keep.reduce((t, q) => t + shared(b, q), 0); if (n < least) { best = c; least = n; } if (!n) break; }
   return best;
 }
 /** grow 0..1 = the stamp coming down. */
 export function drawNameCard(ctx, q, alpha = 1, grow = 1) {
-  if (alpha <= 0 || grow <= 0) return; const kind = known(q.kind), was = ctx.globalAlpha, { x, y } = q.card || cardSpot(q.kind, q.x, q.y, null, q.W, q.H);
-  ctx.globalAlpha = was * alpha * clamp01(grow * 2); lay(ctx, card(kind, q.name, q.book, kind !== q.kind && !!BOOK_PAPER[q.kind]), x, y, PAPER[kind].tilt, mix(1.5, 1, grow * grow)); ctx.globalAlpha = was;
+  if (alpha <= 0 || grow <= 0) return; const kind = known(q.kind), was = ctx.globalAlpha, { x, y, k = 1 } = q.card || cardSpot(q.kind, q.x, q.y, null, q.W, q.H);
+  ctx.globalAlpha = was * alpha * clamp01(grow * 2); lay(ctx, card(kind, q.name, q.book, kind !== q.kind && !!BOOK_PAPER[q.kind]), x, y, PAPER[kind].tilt, k * mix(1.5, 1, grow * grow)); ctx.globalAlpha = was;
 }
 
 // ---------------------------------------------------------------- the entrance
