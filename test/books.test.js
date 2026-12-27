@@ -33,8 +33,6 @@ test('tiers: wing - 1 for existing wings, stored for new ones', () => {
 });
 test('menu texts that name how many books or chapters there are agree with the data', async () => {
   const { NOTICE } = await import('../src/art/shelf.js');
-  const { WORDS } = await import('../src/art/finale.js');
   const books = countWord(BOOKS.length), chapters = countWord(BOOKS[0].main.length);
   assert.equal(NOTICE.lines[0][0].toLowerCase(), `${books} books`); assert.match(NOTICE.lines[0][1], new RegExp(`\\b${chapters} chapters`));
-  assert.match(WORDS.sub, new RegExp(`\\b${books} books`));
 });

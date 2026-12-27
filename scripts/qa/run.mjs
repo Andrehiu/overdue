@@ -37,6 +37,7 @@ import { open as openStage } from '../art/menus-stage.mjs';
 import { duelTip } from './duel-tip.mjs';
 import { newLibrarianFlow } from './newlibrarian.mjs';
 import { storyLinesFlow } from './story-lines.mjs';
+import { endingFlow } from './ending.mjs';
 import { BOSS_CASES, FRAME_MS, measureBossCase } from './bossload.mjs';
 
 const ROOT = resolve(new URL('../..', import.meta.url).pathname);
@@ -3635,6 +3636,7 @@ async function basicsFlow() {
   if (want('act2')) for (const [name, w, h, device] of [['844', 844, 390, 'iPhone 13 landscape'], ['667', 667, 331, 'iPhone 13 landscape'], ['portrait', 390, 844, 'iPhone 13']]) tasks.push(() => whoFlow(name, w, h, device));
   if (want('wings')) for (const [n, o] of [TARGETS[0], TARGETS.find(([k]) => /iphone-se/.test(k)) || TARGETS[0], TARGETS.find(([k]) => /^ipad-landscape$/.test(k)) || TARGETS[1]]) tasks.push(() => wingsFlow(n, o));
   if (want('act2')) tasks.push(() => act2Flow());
+  if (want('ending')) tasks.push(() => endingFlow({ browser, devices, url: URL0, recorder, shot, rooms: roomsIn(43) }));
   if (want('newlibrarian')) tasks.push(() => newLibrarianFlow({ browser, devices, url: URL0, recorder, shot, rooms: roomsIn(1) }));
   if (want('storylines')) tasks.push(() => storyLinesFlow({ browser, devices, url: URL0, recorder, shot, rooms: roomsIn }));
   if (want('menus') || want('notice')) tasks.push(() => noticeFlow());

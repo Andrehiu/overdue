@@ -33,12 +33,12 @@ export function spineState(progress, book, tester = false) {
 /** How many books can be opened now. */
 export const openBooks = (progress, tester = false) => BOOKS.filter((b) => ['open', 'done'].includes(spineState(progress, b, tester))).length;
 /** `next` = the book Continue would open (it wears the "Next" tag), or null when nothing is left to continue. */
-export function shelfModel(progress, { tester = false, msg = '', sel = null } = {}) {
+export function shelfModel(progress, { tester = false, msg = '', sel = null, signed = false } = {}) {
   const c = contInfo(progress);
   // All 35 chapters done: the shelf says so. With no lost chapter left to continue either, no book is next.
   const all = BOOKS.every((b) => isBookFinished(progress, b.id));
   return {
-    fines: progress.fines, msg: msg || (all ? 'All seven books finished' : ''), sel,
+    fines: progress.fines, msg: msg || (all ? 'All seven books finished' : ''), sel, ...(signed ? { signed } : {}),   // his name is on the spines
     next: c.again ? null : bookOf(c.wing).id,
     books: BOOKS.map((b) => ({ id: b.id, state: spineState(progress, b, tester), done: b.main.filter((w) => cleared(progress).includes(w)).length, total: b.main.length })),
   };

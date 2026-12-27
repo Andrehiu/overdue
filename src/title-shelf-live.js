@@ -1,12 +1,13 @@
 // Puts the title's bookshelf (src/art/title-shelf.js) on the screen: one canvas behind the title's words, painted once when the title
 // is shown or changes size. It costs nothing while it stands still; every 20 to 30 s one quiet touch plays for a few seconds
 // (eyes blink among the shut books, or the cat breathes). Reduced motion holds still.
-import { $, progress, tester } from './state.js';
+import { $, progress, tester, tipSeen } from './state.js';
+import { ENDING_FLAG, SAY } from './ending-flow.js';
 import { insets, motion } from './bookshelf.js';
 import { shelfModel } from './book-menu.js';
 import { layoutTitleShelf, drawTitleBack, drawTitleCat, drawTitleNight, drawBlink, breathAt, QUIET } from './art/title-shelf.js';
 
-let canvas = null, L = null, back = null, night = null, timer = 0, raf = 0, turn = 0, seen = null;
+let canvas = null, L = null, back = null, night = null, timer = 0, raf = 0, turn = 0, seen = null, title0 = null;
 
 const sheet = (w, h, d, draw) => {
   const c = document.createElement('canvas'); c.width = Math.ceil(w * d); c.height = Math.ceil(h * d);
@@ -21,6 +22,7 @@ function frame(breath = 0, blink = null) {
 }
 /** Lay out and paint again (the title was shown, its buttons changed, or the screen did). */
 export function paintTitle() {
+  title0 ??= $('#title .tag').textContent; $('#title .tag').textContent = tipSeen(ENDING_FLAG) ? SAY.dawn[0] : title0;   // after the ending
   const title = $('#title'), menu = title.querySelector('.menu'), W = title.clientWidth, H = title.clientHeight;
   if (title.hidden || !W || !H) return;
   if (!canvas) { canvas = document.createElement('canvas'); canvas.className = 'title-shelf'; canvas.setAttribute('aria-hidden', 'true'); title.appendChild(canvas); }

@@ -3,7 +3,8 @@
 // when each one appears and hands over what a tap may do, through initBookshelf().
 import './book-art.js';
 import { SHELF_CSS, OPEN_S, backBox, layoutShelf, drawShelf, mainBook, shelfHits, layoutBook, drawOpenBook, bookHits, layoutNotice, drawNotice, noticeHits, drawLostCard, mountHits, freeShelf } from './art/shelf.js';
-import { $, progress, saveProgress, setProgress, settings, sound, tester, tips, touch } from './state.js';
+import { $, progress, saveProgress, setProgress, settings, sound, tester, tips, tipSeen, touch } from './state.js';
+import { ENDING_FLAG } from './ending-flow.js';
 import { BOOKS, bookOf } from './books.js';
 import { bagUnlocked } from './meta.js';
 import { bookModel, lostNews, lockedWhy, playable, selFor, shelfModel, spineState, wingOfSel } from './book-menu.js';
@@ -42,7 +43,7 @@ function surface(host) {
 }
 
 // ---- the shelf and the open book (screen #story) ----
-const shelfNow = () => shelfModel(progress, { tester: tester.on, msg: view.msg, sel: view.press });
+const shelfNow = () => shelfModel(progress, { tester: tester.on, msg: view.msg, sel: view.press, signed: tipSeen(ENDING_FLAG) });
 const bookNow = () => bookModel(progress, view.book, view.sel, { tester: tester.on, waiting: act.waitingWing?.(), seen: tips.seen });
 
 /** The TESTER line, where nothing else is: left of the shelf's line of text, or in the book's header between Back and Renovations. */
