@@ -397,6 +397,8 @@ body:not(.in-game) #bossLine { display: none; }   /* never over the Paused butto
   #settings:has(#statsOut:not([hidden])) .toggles label { min-height: 27px; } #settings #statsOut { height: 24px; } #settings .progress-tools { padding-block: 5px 8px; }
   .screen#howto { --gap: 5px; } #howto .cols > * { padding: 5px 10px 8px; } #howto .cols > .howto-controls, #howto .cols > :first-child { flex: 1; } #howto .cols > :last-child { flex: 1.4; } #howto .controls { display: block; } #howto .controls :is(dt, dd) { display: inline; } #howto .controls dd::after { content: "\A"; white-space: pre; } #howto .controls dt { margin-right: .5em; } #howto .cols { line-height: 1.13; gap: 8px; } .bestiary, .controls { gap: 1px 8px; } .perks-box { padding: 1px 12px 4px; }
 }
+/* a lost story shift on a phone carries one more line under the title (story-lines.js): the gaps give it the room, the text stays */
+@media (max-height: 460px) { #gameover:not(.won):has(#goSub:not([hidden])) { gap: 2px; } #gameover:not(.won):has(#goSub:not([hidden])) .cols { padding-block: 4px 6px; } #gameover:not(.won):has(#goSub:not([hidden])) .cols > div:first-child { row-gap: 3px; } }
 @media (max-width: 760px) {
   #gameover h2 { font-size: 18px; } #gameover .cols > div:first-child { column-gap: 9px; row-gap: 4px; } #goStats { gap: 4px; } #gameover .cols { padding: 5px 7px 8px; }
   .s-where, #goStats .s-where dt { font-size: 12px; letter-spacing: -.01em; } .rooms { gap: 1.5px; }
