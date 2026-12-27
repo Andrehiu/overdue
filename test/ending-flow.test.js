@@ -1,7 +1,8 @@
 // The ending, step by step (src/ending-flow.js): the words as the owner read them, and what a tap may do when.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { STEPS, SAY, LINE_AT, FULL, STAMP, ENDING_FLAG, isEndingFlag, newEnding, pass, tap, view } from '../src/ending-flow.js';
+import { STEPS, SAY, LINE_AT, FULL, STAMP, ENDING_FLAG, newEnding, pass, tap, view } from '../src/ending-flow.js';
+import { isStoryFlag } from '../src/letter.js';
 import { normalizeTips } from '../src/upgrades.js';
 const run = (e, s, motion = true) => { let thumps = 0; for (let i = 0; i < s * 60; i++) thumps += pass(e, 1 / 60, motion); return thumps; };
 
@@ -27,4 +28,4 @@ test('the stamp lands once, is read as OVERDUE, then the letters slide apart, th
 test('the first time there is no Skip; after that one tap goes to the result from every step', () => {
   for (const step of STEPS) { assert.equal(tap({ ...newEnding(false), step, t: 9 }, 'skip'), null); assert.equal(tap({ ...newEnding(true), step, t: 1 }, 'skip'), 'done'); }
 });
-test('the flag lives in the tips and survives "Show tips again"', () => { assert.ok(isEndingFlag(ENDING_FLAG) && !isEndingFlag('endless-run')); assert.deepEqual(normalizeTips({ seen: [ENDING_FLAG] }).seen, [ENDING_FLAG]); });
+test('the flag lives in the tips and survives "Show tips again"', () => { assert.ok(isStoryFlag(ENDING_FLAG) && !isStoryFlag('endless-run')); assert.deepEqual(normalizeTips({ seen: [ENDING_FLAG] }).seen, [ENDING_FLAG]); });

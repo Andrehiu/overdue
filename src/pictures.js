@@ -52,7 +52,7 @@ function openEnding(next, seen) {
     const now = performance.now(), W = vw(), H = vh(), d = density(), w = Math.round(W * d), h = Math.round(H * d), move = motion(), dt = Math.min(0.1, (now - was) / 1000); was = now; if (!W || !H) return;
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     try {
-      if (pass(flow, dt, move)) { sound.play('explode'); if (!tester.on) markTip(ENDING_FLAG); }
+      if (pass(flow, dt, move)) { sound.play('stamp'); if (!tester.on) markTip(ENDING_FLAG); }
       place(W, H); el.dataset.t = flow.t.toFixed(2);
       const ctx = canvas.getContext('2d'); ctx.setTransform(d, 0, 0, d, 0, 0);
       drawFinale(ctx, W, H, game.who, { v: view(flow, move), t: flow.t, age: (now - from) / 1000, motion: move, hop: Math.max(0, 1 - (now - hop) / 350), dpr: d, safe: insets() });
