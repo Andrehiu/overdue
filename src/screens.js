@@ -29,6 +29,7 @@ import { buildRecord, normalizeRuns, RUN_KEY, pushRun, encodeStats } from './run
 import { waitingRun, savePaid, endSavedRun, dropSavedRun, owns, letGo } from './saved-run.js';
 import { tonight } from './librarians.js';
 import { isLibrarianFlag } from './librarian-news.js';
+import { LIBRARY_FLAG, isRoomFlag, roomNews, roomFlagsNow, roomOpenedBy } from './room-news.js';
 import { shiftLine, countShift, UNWRITTEN_FIRST } from './story-lines.js';
 import { isStoryFlag, endingPending } from './letter.js';
 import { showEnding } from './pictures.js';
@@ -190,7 +191,7 @@ function renderMenus() {
 // ---- New-player stamp (v1.15.0): a brand-new player gets the NEW badges marked as seen, so nothing is "new" to them ----
 function stampNewPlayer() {
   if (whatsNewAction({ seen: tips.seen, played: hasPlayed(hooks.playerSaves()) }, BUILD.version) !== 'stamp') return;
-  markTip(whatsNewFlag());
+  markTip(whatsNewFlag()); markTip(LIBRARY_FLAG);
   for (const id of [...NEW_IN_1_15, ...NEW_IN_1_27]) markTip(badgeFlag(id));
 }
 
@@ -200,6 +201,8 @@ export function renderFineBadges() {
   const spend = $('#title .shop-btn .cap');   // the amount is the caption: five digits don't fit beside the name
   spend.textContent = progress.fines ? `${progress.fines.toLocaleString()} fines to spend` : 'upgrades, library, looks';
   spend.classList.toggle('fine-count', !!progress.fines);
+  const news = roomNews(progress, tips.seen);   // the library can be rebuilt, or a new room of it
+  for (const b of document.querySelectorAll('[data-act=shop], [data-shoptab=library]')) { b.classList.toggle('has-news', news); if (news) b.setAttribute('aria-description', 'new'); else b.removeAttribute('aria-description'); }
 }
 
 /** A level as a row of small blocks: 3 of 10 filled. */
@@ -553,7 +556,8 @@ export function showGameOver() {
     ['Time on shift', `${Math.floor(game.playTime / 60)}m ${Math.floor(game.playTime % 60)}s`],
     ...(Object.keys(game.owned).length ? [] : [['Perks', 'none']]),
   ];
-  layEnd(rows, { won, story, unlocked: res.unlockedWing, librarians: story ? newNames() : [] });
+  layEnd(rows, { won, story, unlocked: res.unlockedWing, librarians: story ? newNames() : [], room: won ? roomOpenedBy(progress, game.wingN, res.firstClear) : null });
+  renderFineBadges();
   const form = $('#scoreForm');
   form.hidden = story;
   $('#submitMsg').textContent = story && !won ? 'Story shifts aren’t ranked. Endless shift scores go to the Hall of Fame.' : filed;
@@ -584,7 +588,7 @@ export function initScreens() {
   });
   $('#btnBagOk').addEventListener('click', () => { $('#bagUnlock').hidden = true; sound.play('click'); });
   initBookshelf({ card: (c) => showCard(c), ending: (back) => showEnding(back, { fromBook: true, who: tonight(progress.books?.who, 'story', progress.books?.librarians || []) }), waitingWing: () => waiting()?.wing, start: (wing) => hooks.startRun('story', wing), leave: () => showScreen('title'), shelf: () => openStory() });
-  $('#btnShowTips').addEventListener('click', () => { setTips(normalizeTips({ seen: tips.seen.filter((id) => isLibrarianFlag(id) || isStoryFlag(id)) })); saveTips();   // who was announced and what the story told are not tips
+  $('#btnShowTips').addEventListener('click', () => { setTips(normalizeTips({ seen: tips.seen.filter((id) => isLibrarianFlag(id) || isStoryFlag(id) || isRoomFlag(id) || id === LIBRARY_FLAG) })); saveTips();   // who was announced and what the story told are not tips
     toast('Tips will show again'); });
   $('#btnShareStats').addEventListener('click', async () => {
     const btn = $('#btnShareStats'), say = (t) => { btn.textContent = t; setTimeout(() => { btn.textContent = 'Share stats'; }, 2400); };   // the label is the message: a toast would cover the settings
@@ -634,9 +638,9 @@ export function initScreens() {
     }
     resetArmedUntil = 0;
     setProgress(resetProgress(progress)); saveProgress(); dropSavedRun();
-    setTips(normalizeTips({ seen: tips.seen.filter((id) => !isLibrarianFlag(id) && !isStoryFlag(id)) })); saveTips();   // rescued again = announced again; the story is told again too
+    setTips(normalizeTips({ seen: tips.seen.filter((id) => !isLibrarianFlag(id) && !isStoryFlag(id) && !isRoomFlag(id)) })); saveTips();   // rescued again = announced again; the story is told again too
     btnReset.textContent = 'Reset progress'; btnReset.classList.remove('armed');
-    renderFineBadges(); sound.play('click'); toast('Progress reset: 0 fines, chapter 1, no Renovations');
+    renderFineBadges(); sound.play('click'); toast('Progress reset: 0 fines, chapter 1, no Renovations, library or looks');
   });
   document.body.classList.toggle('debug', DEBUG);
   $('#btnDebugFines').addEventListener('click', () => { setProgress({ ...progress, fines: progress.fines + 500 }); saveProgress(); renderFineBadges(); toast(`🪙 ${progress.fines} fines`); });
@@ -645,7 +649,7 @@ export function initScreens() {
     box.checked = !!settings[box.dataset.k];
     box.addEventListener('change', () => setSetting(box.dataset.k, box.checked));
   });
-  onShopTab('library', (panel) => renderLibrary(panel, { changed: renderFineBadges }));
+  onShopTab('library', (panel) => { roomFlagsNow(progress).forEach(markTip); renderFineBadges(); renderLibrary(panel, { changed: renderFineBadges, waiting }); });
   onShopTab('looks', (panel) => renderWardrobe(panel, renderFineBadges));
   for (const tab of document.querySelectorAll('#shop [data-shoptab]')) tab.addEventListener('click', () => { sound.init(); sound.play('click'); showShopTab(tab.dataset.shoptab); });
   document.addEventListener('click', (e) => {

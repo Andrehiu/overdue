@@ -1,9 +1,10 @@
 // The Looks tab of the Renovations screen (2.2): try on outfits and book covers, buy them, wear them. Rules and prices: src/wardrobe.js; art: src/art/outfits.js.
 // Tapping a card only tries it on. Plain buttons and small canvases: the page is built once and then only repainted.
 import { progress, saveProgress, setProgress, sound } from './state.js';
-import { COVERS, OUTFITS, buyItem, canBuyItem, kindOf, nameOfItem, ownsItem, priceOf, wearItem, wearing } from './wardrobe.js';
+import { COVERS, OUTFITS, buyItem, canBuyItem, kindOf, nameOfItem, outfitNote, ownsItem, priceOf, wearItem, wearing } from './wardrobe.js';
 import { drawPerson, drawTome } from './art/outfits.js';
 import { setText } from './icons.js';
+import { tonight } from './librarians.js';
 
 const el = (tag, cls = '', text = '') => { const n = document.createElement(tag); if (cls) n.className = cls; n.textContent = text; return n; };
 const view = { outfit: 'courier', cover: 'plain', at: 'courier' };   // what is tried on, and the card tapped last
@@ -54,7 +55,7 @@ function show(panel) {
     b.setAttribute('aria-pressed', String(i === id));
     const mine = ownsItem(progress, i); setText(state, on[kindOf(i)] === i ? 'On' : mine ? 'Yours' : `${priceOf(i).toLocaleString('en-US')} 🪙`); state.className = mine ? 'mine' : '';
   }
-  p.name.textContent = nameOfItem(id); p.note.textContent = !own && short > 0 ? `${short.toLocaleString('en-US')} more fines to go.` : 'Only a look. Plays the same.';
+  p.name.textContent = nameOfItem(id); p.note.textContent = !own && short > 0 ? `${short.toLocaleString('en-US')} more fines to go.` : outfitNote(id, tonight(progress.books?.who, 'story', progress.books?.librarians || [])) || 'Only a look. Plays the same.';
   setText(p.act, isOn ? 'On' : own ? (kindOf(id) === 'outfit' ? 'Wear' : 'Use') : `Buy ${priceOf(id).toLocaleString('en-US')} 🪙`);
   p.act.disabled = isOn || (!own && !canBuyItem(progress, id));
   p.big.again();

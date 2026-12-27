@@ -49,6 +49,7 @@ body:not(.touch) .no-touch { display: inline; }
 .screen button.danger.armed { --b: var(--gold); --hi: var(--gold-hi); --lo: var(--gold-lo); color: var(--brown); }
 .screen button:active, .nudge button:active, #newLib button:active { transform: translateY(2px); }
 .screen button:disabled { background: #4a372d; color: #cdb999; cursor: not-allowed; }
+:is(.screen, .nudge, #newLib) button.primary:disabled { color: #cdb999; }   /* not the dark ink of a teal button */
 :is(.screen, .nudge, #newLib) :is(button, input, textarea):focus-visible, .free-perk:focus-visible, #updateBar:focus-visible { outline: 4px solid var(--gold); outline-offset: 2px; }
 .menu { display: flex; flex-direction: column; gap: var(--g); min-width: calc(270px * var(--ui-scale)); }
 .menu.row { flex-direction: row; justify-content: center; min-width: 0; }
@@ -73,7 +74,10 @@ body:not(.touch) .no-touch { display: inline; }
 #settings > .progress-tools, #howto:has(#btnBookRules[hidden]) > p.small, #shop:has(.bag-btn[hidden]) > .shop-list { margin-bottom: auto; }
 /* the Renovations tabs stand where the heading stood (same height, so Back and the fines keep their places) */
 .shop-tabs { position: sticky; top: 0; z-index: 3; flex: none; box-sizing: border-box; height: var(--head); padding-top: max(var(--sa-t), calc(var(--back-y, 12px) - 4px)); display: flex; justify-content: center; align-items: center; gap: 6px; }
+#shop > .shop-tabs { padding-left: 120px; }   /* the fines stand beside Back: the top right corner is the phone's clock */
 .screen .shop-tabs button { padding: 0 .8em; }
+/* the "new" dot: Renovations and its Library tab, until that tab is opened */
+.screen button.has-news { position: relative; } .screen button.has-news::before { content: ""; position: absolute; top: -5px; right: -5px; width: 11px; height: 11px; border-radius: 50%; background: var(--gold); border: 2.4px solid var(--ink-line); }
 .screen .shop-tabs button[aria-selected="true"] { --b: var(--gold); --hi: var(--gold-hi); --lo: var(--gold-lo); color: var(--brown); }
 .shop-panel { flex: none; width: 100%; max-width: calc(1030px * var(--ui-scale)); display: flex; flex-direction: column; align-items: center; gap: var(--gap); margin-bottom: auto; }
 /* the library tab: the rooms fill the width the height allows, so it fits a short phone without scrolling */
@@ -90,13 +94,15 @@ body:not(.touch) .no-touch { display: inline; }
 .lib-dots { display: flex; gap: 3px; } .lib-dots i { width: 9px; height: 9px; border-radius: 50%; border: 1.8px solid var(--ink-line); background: #cbb893; } .lib-dots i.on { background: var(--teal-b); }
 .lib-card.fresh::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 50% 40%, rgba(255, 224, 140, .95), rgba(255, 200, 90, 0) 70%); animation: lib-light .9s ease-out forwards; }
 @keyframes lib-light { to { opacity: 0; } }
-.lib-info { display: flex; align-items: center; gap: var(--g); padding: 5px 10px 8px; text-align: left; background: var(--sheet); color: var(--brown); border: 3px solid var(--ink-line); border-radius: 14px; box-shadow: var(--drop); }
+/* always as high as the Café with its snacks, so the rooms above stay where they are whichever is picked */
+.lib-info { --snack: 44px; box-sizing: border-box; min-height: calc(var(--t2) * 1.15 + var(--t3) * 1.2 + var(--snack) + 24px); display: flex; align-items: center; gap: var(--g); padding: 5px 10px 8px; text-align: left; background: var(--sheet); color: var(--brown); border: 3px solid var(--ink-line); border-radius: 14px; box-shadow: var(--drop); }
 .lib-text { flex: 1; min-width: 0; display: grid; gap: 2px; font-size: var(--t3); font-weight: 600; line-height: 1.2; } .lib-text strong { font-weight: 900; font-size: var(--t2); line-height: 1.15; } .lib-text > span { color: var(--soft); }
 .lib-snacks { display: flex; flex-wrap: wrap; gap: 6px; }
 .screen .lib-snack { min-height: 44px; padding: 0 .6em; font-size: var(--t3); }
 .screen .lib-snack[aria-pressed="true"] { --b: var(--teal-b); --hi: var(--teal-hi); --lo: var(--teal-lo); color: var(--on-teal); }
+.lib-from { align-self: center; font-weight: 800; color: var(--teal-ink); }
 .screen .lib-restore { flex: none; padding: 0 .8em; white-space: nowrap; }
-@media (max-height: 360px) { .screen .lib-snack { min-height: 40px; } }
+@media (max-height: 360px) { .screen .lib-snack { min-height: 40px; } .lib-info { --snack: 40px; } }
 /* the Map Room's line, under the door screen's heading */
 .door-map { font-size: var(--t3); font-weight: 800; color: #fff0d2; line-height: 1.15; }
 /* a bottom row with nothing to show gives its space to the content */
@@ -198,6 +204,7 @@ body.touch .touch-hint { display: block; }
 .rewards > * { flex: 1 1 0; min-width: 0; min-height: max(44px, calc(58px * var(--ui-scale))); }
 .s-unlock { display: flex; align-items: center; gap: 8px; background: var(--blue); color: #fff; border: 2.6px solid var(--ink-line); border-radius: 11px; padding: 3px 8px 3px 4px; }
 .s-unlock canvas { flex: none; width: max(48px, calc(66px * var(--ui-scale))); height: max(34px, calc(46px * var(--ui-scale))); border-radius: 7px; border: 2px solid var(--ink-line); }
+.rewards:has(> :nth-child(4):not([hidden])) .s-unlock { padding-left: 8px; font-size: var(--t3); } .rewards:has(> :nth-child(4):not([hidden])) .s-unlock canvas { display: none; }   /* four things at once: words only */
 .s-unlock p { font-weight: 900; line-height: 1.08; } .s-unlock small { display: block; font-weight: 700; color: #e4efff; }
 .go-lost { width: auto; height: max(44px, calc(58px * var(--ui-scale))); }
 #goBuild { justify-content: flex-start; }
@@ -363,7 +370,7 @@ body:has(#upgrade:not([hidden]), #doors:not([hidden])) #toast { top: auto; botto
 .screen .buy.affordable { --b: var(--gold); --hi: var(--gold-hi); --lo: var(--gold-lo); color: var(--brown); }
 .screen .buy:disabled { font-size: var(--t3); background: #e5d5ac; color: #4d3a2c; border: 2px dashed #8b7561; }
 .balance { font-size: calc(var(--t2) * 1.25); font-weight: 900; color: var(--gold); text-shadow: var(--outline); }
-.screen:is(#shop, #bag) .balance { position: absolute; right: calc(var(--pad-r) + 6px); top: calc(var(--back-y, 12px) + 8px); margin: 0; }
+.screen:is(#shop, #bag) .balance { position: absolute; left: calc(var(--back-x, 18px) + var(--back-w, 92px) + 10px); top: calc(var(--back-y, 12px) + 8px); margin: 0; }
 .screen:is(#shop, #bag) > p.small { display: none; }
 .bag-top { width: 100%; }
 .bag-row { display: flex; align-items: center; justify-content: center; gap: 4px 10px; } .bag-label { font-weight: 800; white-space: nowrap; } .bag-slots { display: flex; gap: 6px; }

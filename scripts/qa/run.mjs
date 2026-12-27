@@ -644,7 +644,7 @@ async function screensFlow(name, opts, full) {
     await tap('#gameover [data-act=menu]'); await page.waitForTimeout(250);
     await tap('#title [data-act=settings]'); await page.waitForTimeout(250);
     const tipsNow = () => page.evaluate(() => JSON.parse(localStorage.getItem('overdue.tips.v1') || '{}').seen || []);
-    const tipsBefore = await tipsNow(), stays = (id) => id.startsWith('story-') || id.startsWith('lib-');   // the story and who was announced stay told
+    const tipsBefore = await tipsNow(), stays = (id) => /^(story-|lib-|library-tab|restore-)/.test(id);   // the story, who was announced and the library stay told
     await tap('#btnShowTips'); await page.waitForTimeout(150);
     const tipsAfter = await tipsNow();
     record(area, 'Show tips again resets the tips', tipsBefore.some((id) => !stays(id)) && JSON.stringify(tipsAfter) === JSON.stringify(tipsBefore.filter(stays)), JSON.stringify({ before: tipsBefore, after: tipsAfter }));
