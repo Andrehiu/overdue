@@ -36,7 +36,7 @@ test('players who finished books before find their lines; his name only after th
 });
 test('the open book: a tappable card once earned, clear of the title row, the lost chapters and Start', () => {
   for (const [W, H] of [[951, 669], [844, 390], [667, 331], [1180, 820]]) for (const b of BOOKS) {
-    const m = bookModel(cleared(all), b.id, 'c0'), L = layoutBook(W, H, {}, m.lost.length), hit = bookHits(L, m).find((h) => h.id === 'card'); assert.ok(hit, b.id);
+    const m = bookModel(cleared(all), b.id, 'c0', { seen: [ENDING_FLAG] }), L = layoutBook(W, H, {}, m.lost.length), hit = bookHits(L, m).find((h) => h.id === 'card'); assert.ok(hit, b.id);
     const bottom = m.lost.length ? L.lost[0].y : L.start.y; assert.ok(hit.y >= L.left.y && hit.y + hit.h <= bottom && hit.x >= L.inner.x - 1 && hit.x + hit.w <= L.inner.x + L.inner.w + 1, `${b.id} ${W}x${H} ${JSON.stringify(hit)}`);
     assert.ok(hit.w >= 44 && hit.h >= 40, `${b.id} ${W}x${H} ${hit.w}x${hit.h}`);
     if (m.lost.length) assert.ok(!bookModel(cleared(all), b.id, 'l0').card, 'a lost chapter picked: its own words need the room');

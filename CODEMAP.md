@@ -313,7 +313,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/horror-enemies.test.js` | 110 | The Horror's three small monsters: Squeaker, Long Arm, Whisperer. |
 | `test/ink.test.js` | 240 | The drawn floor (book 7): every state change, the floor under the player, never sealing, and the cost of a step. |
 | `test/inkmaw.test.js` | 117 | Old Inkmaw's rules (src/inkmaw.js). |
-| `test/letter.test.js` | 59 | The opening, the cards in the back of the books and the letter in the Codex: when they come, and the words as the owner approved them. |
+| `test/letter.test.js` | 58 | The opening, the cards in the back of the books and the letter in the Codex: when they come, and the words as the owner approved them. |
 | `test/librarian-news.test.js` | 47 |  |
 | `test/librarians.test.js` | 579 | The playable librarians (src/librarians.js, src/small-duel.js): pure rules, no DOM. `LIB_BALANCE=1 node --test test/librarians.test.js` |
 | `test/library-card.test.js` | 31 | The library card: one drawing for the card screen, the open book, the Codex letter and the ending. |
@@ -2055,13 +2055,13 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 
 ## test/letter.test.js
 
-- 15: three pictures and seven lines, two short lines at a time at most
-- 19: the opening comes once, before a story chapter, never over a waiting shift or Endless
-- 23: the card comes when the fifth chapter finishes its book for the first time
-- 31: players who finished books before find their lines; his name only after the ending
-- 38: the open book: a tappable card once earned, clear of the title row, the lost chapters and Start
-- 47: the three pictures draw at every size, moving or still
-- 52: an ending never seen is offered in The Unwritten, where the card is
+- 14: three pictures and seven lines, two short lines at a time at most
+- 18: the opening comes once, before a story chapter, never over a waiting shift or Endless
+- 22: the card comes when the fifth chapter finishes its book for the first time
+- 30: players who finished books before find their lines; his name only after the ending
+- 37: the open book: a tappable card once earned, clear of the title row, the lost chapters and Start
+- 46: the three pictures draw at every size, moving or still
+- 51: an ending never seen is offered in The Unwritten, where the card is
 
 ## test/librarian-news.test.js
 
