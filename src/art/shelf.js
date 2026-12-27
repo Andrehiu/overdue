@@ -39,6 +39,7 @@ const LOOK = { nightshift: [['The Night', 'Shift'], 0.93], sunken: [['The Sunken
   conservatory: [['The Overgrown', 'Conservatory'], 0.99], clockwork: [['The Clockwork', 'Archive'], 0.93], unwritten: [['The', 'Unwritten'], 0.94] };
 export const BOOKS = LIST.map((b) => ({ id: b.id, name: b.name, rule: b.rule, color: b.spine, lines: LOOK[b.id][0], h: LOOK[b.id][1] }));
 export const bookOf = (id) => BOOKS.find((b) => b.id === id) || BOOKS[0];
+const AUTHOR = 'O. Verdue';
 export const SPINE_STATES = ['done', 'open', 'locked', 'soon'];
 export const ROW_STATES = ['cleared', 'new', 'locked'];
 /** Chapters and lost chapters of the built books, as [picture id, name]: lists from src/books.js, wings from src/story.js. */
@@ -155,8 +156,8 @@ function starPts(x, y, R, r, n = 5) { return Array.from({ length: n * 2 }, (_, i
 export function drawEmblem(g, id, x, y, size) { g.save(); g.translate(x, y); g.scale(size / 40, size / 40); (EMBLEMS[id] || EMBLEMS.nightshift)(g); g.restore(); }
 
 // ================================================================ spines
-/** `next`: the book Continue would open wears a "Next" tag instead of the bookmark. */
-export function drawSpine(g, id, w, h, state, done = 0, total = 5, next = false) {
+/** `next`: the book Continue would open wears a "Next" tag instead of the bookmark. `signed`: his name at the foot of the title, after the ending. */
+export function drawSpine(g, id, w, h, state, done = 0, total = 5, next = false, signed = false) {
   const b = bookOf(id), u = w / 78, pale = id === 'unwritten';
   if (state === 'soon') {   // not built: an empty dashed slot with a pencil note, clearly not a book yet
     rrect(g, 0, 0, w, h, 7 * u); g.fillStyle = '#3a2821'; g.fill(); g.setLineDash([9 * u, 7 * u]); g.strokeStyle = '#a58a76'; g.lineWidth = 3 * u; g.stroke(); g.setLineDash([]);
@@ -174,7 +175,8 @@ export function drawSpine(g, id, w, h, state, done = 0, total = 5, next = false)
   g.fillStyle = INK; g.fillRect(0, h - 51.6 * u, w, 7.6 * u); g.fillStyle = band; g.fillRect(0, h - 50 * u, w * 0.72, 4.4 * u); g.fillStyle = dark(band, 0.35); g.fillRect(w * 0.72, h - 50 * u, w, 4.4 * u);
   g.restore();
   drawEmblem(g, id, w / 2 - (state === 'open' ? 8 * u : 0), 38.5 * u, 36 * u);
-  const y0 = 66 * u, y1 = h - (state === 'locked' ? 61 : 55) * u, len = y1 - y0 - 3 * u;
+  if (signed && state !== 'locked') txt(g, AUTHOR, w / 2, h - 57 * u, 14.5 * u, pale ? '#c0182b' : '#fff', { a: 'center', w: 800, max: w - 8 * u, ol: pale ? 0 : 3.4 * u });
+  const y0 = 66 * u, y1 = h - (state === 'locked' ? 61 : signed ? 73 : 55) * u, len = y1 - y0 - 3 * u;
   g.save(); g.translate(w / 2, (y0 + y1) / 2); g.rotate(-Math.PI / 2);
   // all lines share one size: the largest that lets the longest one fit
   g.font = `800 100px ${FONT}`; const wide = Math.max(...b.lines.map((s) => g.measureText(s).width)), n = b.lines.length, fs = Math.min(24 * u, (len / wide) * 100, (w * 0.84) / (n * 1.1));
@@ -368,6 +370,8 @@ const COVERS = {
   },
 };
 export const COVER_IDS = Object.keys(COVERS);
+/** His name on a plate at the foot of a cover, after the ending. */
+export function signCover(g, w) { const u = w / 150; g.save(); g.scale(u, u); slab(g, 33, 172, 84, 20, 5, PAPER, 2.6); txt(g, AUTHOR, 75, 187, 14.5, '#c0182b', { a: 'center', w: 900 }); g.restore(); }
 /** The front cover, 3:4 (width decides the scale). Books without a cover yet get a plain one in their colour with the emblem. */
 export function drawCover(g, id, w, h = w * 4 / 3) {
   const b = bookOf(id), s = w / 150, fn = extra[id]?.cover;
@@ -432,7 +436,7 @@ function shelfScene(g, W, H, L, m) {
   const left = S0.x - L.s.l, right = W - L.s.r - S6.x - S6.w;
   if (left > 56 * u) sleepingCat(g, L.s.l + left / 2 - 2 * u, L.plankY, Math.min(1, left / (74 * u)) * u);
   if (right > 50 * u) globe(g, W - L.s.r - right / 2 + 2 * u, L.plankY, Math.min(1, right / (70 * u)) * u);
-  m.books.forEach((b, i) => { const s = L.spines[i]; if (i === m.sel) return; g.save(); g.translate(s.x, s.y); drawSpine(g, b.id, s.w, s.h, b.state, b.done, b.total, b.id === m.next); g.restore(); });
+  m.books.forEach((b, i) => { const s = L.spines[i]; if (i === m.sel) return; g.save(); g.translate(s.x, s.y); drawSpine(g, b.id, s.w, s.h, b.state, b.done, b.total, b.id === m.next, m.signed); g.restore(); });
   drawHeader(g, L, 'Title', m.fines);
   const cx = tall ? Math.max(W / 2, lx + 150 * u) : W / 2, room = Math.min(W - 2 * (L.back.x + L.back.w) - 24, L.fines.x - 90 - cx > 0 ? 2 * (L.fines.x - 90 - cx) : 300);
   if (m.msg) { const y = tall ? L.titleY - 10 * u : L.back.y + 22; g.font = `700 17px ${FONT}`; const w = Math.min(room, g.measureText(m.msg).width + 34); rrect(g, cx - w / 2, y - 21, w, 42, 12); g.fillStyle = INK; g.fill(); g.strokeStyle = GOLD; g.lineWidth = 2; g.stroke(); txt(g, m.msg, cx, y + 6, 17, GOLD, { a: 'center', max: w - 24 }); }
@@ -453,7 +457,7 @@ export function drawShelf(ctx, W, H, model, env = {}) {
   const motion = env.motion !== false, t = env.t || 0;
   if (m.sel != null && L.spines[m.sel]) {   // the pressed book is pulled up
     const b = m.books[m.sel], r = L.spines[m.sel], up = 8 * L.u;
-    blit(ctx, pic(`spine|${b.id}|${b.state}|${b.done}|${b.total}|${b.id === m.next}`, r.w, r.h, 16 * L.u, (g) => drawSpine(g, b.id, r.w, r.h, b.state, b.done, b.total, b.id === m.next)), r.x, r.y - up);
+    blit(ctx, pic(`spine|${b.id}|${b.state}|${b.done}|${b.total}|${b.id === m.next}|${!!m.signed}`, r.w, r.h, 16 * L.u, (g) => drawSpine(g, b.id, r.w, r.h, b.state, b.done, b.total, b.id === m.next, m.signed)), r.x, r.y - up);
   }
   if (motion) {   // live piece: two slow sparkles on each finished book
     m.books.forEach((b, i) => { if (b.state !== 'done' || i === m.sel) return; const r = L.spines[i]; for (let j = 0; j < 2; j++) { const q = (t * 0.35 + j * 0.5 + i * 0.13) % 1; sparkle(ctx, r.x + r.w * (j ? 1.06 : -0.05), r.y + r.h * (0.16 + 0.5 * ((j * 0.55 + Math.floor(t * 0.35 + j * 0.5)) % 1)), 7 * L.u * Math.sin(q * Math.PI)); } });

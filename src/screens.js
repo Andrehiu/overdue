@@ -29,6 +29,7 @@ import { buildRecord, normalizeRuns, RUN_KEY, pushRun, encodeStats } from './run
 import { waitingRun, savePaid, endSavedRun, dropSavedRun, owns, letGo } from './saved-run.js';
 import { tonight } from './librarians.js';
 import { isLibrarianFlag } from './librarian-news.js';
+import { isEndingFlag } from './ending-flow.js';
 import { newNames } from './librarian-live.js';
 import { isOpen } from './book-progress.js';
 import { pauseClue } from './torn-pages.js';
@@ -568,7 +569,7 @@ export function initScreens() {
   });
   $('#btnBagOk').addEventListener('click', () => { $('#bagUnlock').hidden = true; sound.play('click'); });
   initBookshelf({ waitingWing: () => waiting()?.wing, start: (wing) => hooks.startRun('story', wing), leave: () => showScreen('title'), shelf: () => openStory() });
-  $('#btnShowTips').addEventListener('click', () => { setTips(normalizeTips({ seen: tips.seen.filter(isLibrarianFlag) })); saveTips();   // who was announced is not a tip
+  $('#btnShowTips').addEventListener('click', () => { setTips(normalizeTips({ seen: tips.seen.filter((id) => isLibrarianFlag(id) || isEndingFlag(id)) })); saveTips();   // who was announced and the ending are not tips
     toast('Tips will show again'); });
   $('#btnShareStats').addEventListener('click', async () => {
     const btn = $('#btnShareStats'), say = (t) => { btn.textContent = t; setTimeout(() => { btn.textContent = 'Share stats'; }, 2400); };   // the label is the message: a toast would cover the settings
@@ -618,7 +619,7 @@ export function initScreens() {
     }
     resetArmedUntil = 0;
     setProgress(resetProgress(progress)); saveProgress(); dropSavedRun();
-    setTips(normalizeTips({ seen: tips.seen.filter((id) => !isLibrarianFlag(id)) })); saveTips();   // rescued again = announced again
+    setTips(normalizeTips({ seen: tips.seen.filter((id) => !isLibrarianFlag(id) && !isEndingFlag(id)) })); saveTips();   // rescued again = announced again
     btnReset.textContent = 'Reset progress'; btnReset.classList.remove('armed');
     renderFineBadges(); sound.play('click'); toast('Progress reset: 0 fines, chapter 1, no Renovations');
   });

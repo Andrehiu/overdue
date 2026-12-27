@@ -1,9 +1,10 @@
 // Lays out the end of a shift: the portrait, the fines, three numbers and the rewards. screens.js decides what to say (the rows); this only places it.
-import { $, enemies, game } from './state.js';
+import { $, enemies, game, tipSeen } from './state.js';
+import { ENDING_FLAG } from './ending-flow.js';
 import { icon } from './art/menu-icons.js';
 import { setText } from './icons.js';
 import { drawWho } from './art/librarians.js';
-import { drawPicture, drawCover } from './art/shelf.js';
+import { drawPicture, drawCover, signCover } from './art/shelf.js';
 import { drawFoe, foeFor } from './art/menu-foes.js';
 import { bookOf } from './books.js';
 import { LIBRARIANS } from './librarians.js';
@@ -30,7 +31,7 @@ function winner(g, w, h, d) {   // tonight's librarian on night blue with gold r
   for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283, y = h * 0.52, far = w + h; g.beginPath(); g.moveTo(w / 2, y); g.lineTo(w / 2 + Math.cos(a - 0.12) * far, y + Math.sin(a - 0.12) * far); g.lineTo(w / 2 + Math.cos(a + 0.12) * far, y + Math.sin(a + 0.12) * far); g.fill(); }
   const book = bookOf(game.wingN);
   if (book.main.at(-1) === game.wingN) {
-    const n = Math.min(w * 0.72, h * 0.74); g.save(); g.translate(w * 0.06, h * 0.05); g.rotate(-0.06); drawCover(g, book.id, Math.min(w * 0.42, h * 0.5)); g.restore(); drawWho(g, game.who, true, w - n * 0.98, h - n * 0.98, n, n, d);
+    const n = Math.min(w * 0.72, h * 0.74); g.save(); g.translate(w * 0.06, h * 0.05); g.rotate(-0.06); const cw = Math.min(w * 0.42, h * 0.5); drawCover(g, book.id, cw); if (tipSeen(ENDING_FLAG)) signCover(g, cw); g.restore(); drawWho(g, game.who, true, w - n * 0.98, h - n * 0.98, n, n, d);
   } else { const n = Math.min(w, h) * 0.97; drawWho(g, game.who, true, (w - n) / 2, h - n * 0.98, n, n, d); }
 }
 function loser(g, w, h, d) { plate(g, w, h, '#4a1c33', '#b04a42', 'rgba(255,190,110,.5)'); drawFoe(g, foeFor(game.lastHit, enemies.find((e) => e.bossKind)?.bossKind || '', game.wingN), w, h, d); }

@@ -314,8 +314,8 @@ function pollGamepad() {
     pad.prev[i] = b(i);
   }
 }
-const PAD_BACK = '.nl-later, [data-act=back], [data-act=shopback], [data-act=bagback], [data-act=backupback], [data-act=resume], .art-hit[data-id=back], #btnPageGo';
-const PAD_MAIN = '.menu .primary, .art-hit[data-id=start]';
+const PAD_BACK = '.nl-later, .end-skip, [data-act=back], [data-act=shopback], [data-act=bagback], [data-act=backupback], [data-act=resume], .art-hit[data-id=back], #btnPageGo';
+const PAD_MAIN = '.end-go, .menu .primary, .art-hit[data-id=start]';
 function onPadPress(i) {
   sound.init();
   lookSkip();
@@ -2021,7 +2021,7 @@ if (DEBUG) {
       startWave(specialRoom(wing));
       return true;
     },
-    redrawNotice, ending: () => showEnding(() => {}), hudRightTop: () => hudRightTop(), hudSeen: () => hudSeen(), get special() { return specialState(); }, clearSpot: (x, y) => clearSpot(x, y, HELP),
+    redrawNotice, ending: (o) => showEnding(() => {}, o), hudRightTop: () => hudRightTop(), hudSeen: () => hudSeen(), get special() { return specialState(); }, clearSpot: (x, y) => clearSpot(x, y, HELP),
     startAuthor: (kind, wing = 1, room) => {   // 2.1: any rogue author in any room
       startRun('story', wing, { noGuide: true, dropOk: true });
       const k = forceAuthor(kind);
