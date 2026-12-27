@@ -61,6 +61,8 @@ export function setWorn(progress) {
   Object.assign(worn, next);
   changed(before);
 }
+/** Said under an outfit while someone else is picked: `who` = tonight's librarian. '' for the Book Courier and for books, which all throw. */
+export const outfitNote = (id, who) => (kindOf(id) === 'outfit' && who !== 'courier' ? 'Only the Book Courier wears it.' : '');
 export const priceOf = (id) => itemOf(id)?.cost ?? 0;
 export const nameOfItem = (id) => itemOf(id)?.name || '';
 export const itemsOf = (kind) => KINDS[kind];

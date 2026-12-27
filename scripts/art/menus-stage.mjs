@@ -29,6 +29,7 @@ const PLAY = (name) => {
   if (name === 'backup') { tap('#title [data-act=settings]'); tap('#btnBackup'); tap('#btnCopyBackup'); document.querySelector('#backupIn').value = document.querySelector('#backupOut').value; return tap('#btnRestoreBackup'); }
   if (name === 'bag') { O.setProgress({ ...O.progress, straps: 1, kits: { cart: true, badge: true }, bag: ['cart', 'badge'] }); tap('#title [data-act=shop]'); return tap('#shop [data-act=bag]'); }
   if (name === 'shelf' || name === 'openbook') { tap('#title [data-act=story]'); return name === 'openbook' && setTimeout(() => tap('#story .art-hit[data-id=b0]'), 200); }
+  if (name === 'book') O.setProgress({ ...O.progress, cleared: [1, 2, 4, 7] });   // the first book's last chapter: the next book, and the Café can be rebuilt
   O.startRun(name.startsWith('endless') ? 'endless' : 'story', name === 'book' ? 10 : name === 'cleared' ? 7 : 2); O.freeze(true);
   const own = /14$/.test(name) ? MANY : ['perkslong', 'perks4', 'perks5'].includes(name) ? ['dewey', 'dewey', 'audiobook', 'audiobook', 'librarycat', 'librarycat'] : ['trilogy', 'trilogy', 'dewey', 'bookmark', 'static', 'librarycat'];
   for (const id of own) O.grant(id);

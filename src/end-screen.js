@@ -9,6 +9,7 @@ import { drawFoe, foeFor } from './art/menu-foes.js';
 import { bookOf } from './books.js';
 import { LIBRARIANS } from './librarians.js';
 import { WINGS } from './story.js';
+import { ROOM_W, ROOM_H, drawRoom } from './art/library.js';
 
 const el = (tag, cls = '', html = '') => { const n = document.createElement(tag); if (cls) n.className = cls; n.innerHTML = html; return n; };
 /** Paint `fn(g, w, h)` on a canvas at the size it is shown, again whenever that size changes. */
@@ -43,7 +44,7 @@ function pips(text) {
 }
 
 /** `rows` = [label, value] pairs in reading order. */
-export function layEnd(rows, { won, story, unlocked, librarians = [] }) {
+export function layEnd(rows, { won, story, unlocked, librarians = [], room = null }) {
   const dl = $('#goStats'), main = $('#gameover .cols > div'), left = new Map(rows.map(([k, v]) => [k, String(v)]));
   for (const old of main.querySelectorAll('.go-face, .rewards')) { const lost = old.querySelector('#goLost'); if (lost) old.after(lost); old.remove(); }
   $('#gameover').className = `screen ${won ? 'won' : 'lost'} ${story ? 'story' : 'endless'}`;
@@ -78,6 +79,10 @@ export function layEnd(rows, { won, story, unlocked, librarians = [] }) {
     u.lastChild.firstChild.textContent = 'New librarian';
     u.lastChild.append(librarians.join(', ')); rewards.append(u);
     paint(u.firstChild, (g, w, h, d) => ids.forEach((id, i) => drawWho(g, id, true, (i * w) / ids.length, 0, w / ids.length, h, d)));
+  }
+  if (room) {   // a finished book lets a room of the library be rebuilt: said once, here
+    const u = el('div', 's-unlock s-room', '<canvas aria-hidden="true"></canvas><p><small>Renovations</small></p>'); u.lastChild.append(`The ${room.name} can be rebuilt`); rewards.append(u);
+    paint(u.firstChild, (g, w, h) => { const k = Math.max(w / ROOM_W, h / ROOM_H); g.translate((w - ROOM_W * k) / 2, (h - ROOM_H * k) / 2); g.scale(k, k); drawRoom(g, room.id, 0, null); });
   }
   rewards.append($('#goLost')); dl.after(rewards);   // .rewards:empty-looking rows are hidden in CSS while #goLost is hidden
   paint(face.firstChild, won ? winner : loser);

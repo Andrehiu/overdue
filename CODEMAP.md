@@ -85,7 +85,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/duel.js` | 402 | The Western (book 4): the quick-draw duel. Pure module (no DOM), own seeded random stream, unit-tested in test/duel.test.js. |
 | `src/editions.js` | 167 | Editions (v1.21.0; Hardback, Bound Together and Damp v1.22.0): a twist on an existing enemy, shown by a badge. Story mode only. Pure module (no DOM), unit-tested in test/editions.test.js. |
 | `src/effects.js` | 56 | Effects helpers: shake, lights, floating text, particles, hit feedback. Moved out of main.js unchanged. |
-| `src/end-screen.js` | 85 | Lays out the end of a shift: the portrait, the fines, three numbers and the rewards. screens.js decides what to say (the rows); this only places it. |
+| `src/end-screen.js` | 90 | Lays out the end of a shift: the portrait, the fines, three numbers and the rewards. screens.js decides what to say (the rows); this only places it. |
 | `src/ending-flow.js` | 57 | The ending, step by step (2.1.0; the words are docs/plans/story.md): he holds out a book, the empty card, the player's stamp, the name in it, |
 | `src/enemies.js` | 341 | Enemies: creation, spawning and how each one behaves every step. Moved out of main.js unchanged. |
 | `src/enemy-art.js` | 631 | Enemy art: every enemy except the boss is drawn here. Look "Blend" (v1.12.0): library characters (own face per type) on their own |
@@ -112,8 +112,8 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/librarian-news-screen.js` | 173 | The "New librarian!" screen: one rescued librarian at a time, large, with a small loop of their move, before the chapter's end screen. librarian-live.js |
 | `src/librarian-news.js` | 24 | Who has been rescued but not yet shown on the "New librarian!" screen, and who has not worked a shift yet. Pure: flags live in the |
 | `src/librarians.js` | 409 | The playable librarians: courier (today's, unchanged), the Cat, the Janitor, the Archivist and the Deputy. Pure rules (no DOM), unit-tested in |
-| `src/library-screen.js` | 97 | The library tab of the Renovations screen (#libraryPanel): the three rooms side by side, and under them the picked one with |
-| `src/library.js` | 82 | The library (2.2): fines rebuild a place. Three rooms, each restored in 3 steps. Pure module (no DOM), unit-tested in |
+| `src/library-screen.js` | 100 | The library tab of the Renovations screen (#libraryPanel): the three rooms side by side, and under them the picked one with |
+| `src/library.js` | 86 | The library (2.2): fines rebuild a place. Three rooms, each restored in 3 steps. Pure module (no DOM), unit-tested in |
 | `src/look-moments.js` | 46 | When the slow look moments may play (pure rules, no drawing). Neither moment changes a simulation step: the real-time loop in main.js |
 | `src/looks-live.js` | 219 | The build looks in play: which look leads, and where its hits, stains and tears are. Drawing state only: nothing here |
 | `src/main.js` | 2079 | OVERDUE! — Night Shift at the Meme Library |
@@ -147,10 +147,11 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/render.js` | 1286 | Rendering: the background, lighting, every draw* function, the HUD and touch controls. Reads state.js; changes nothing in the game. |
 | `src/resume.js` | 5 | Time scale after Pause: the fight comes back slowly, so a tap on Resume isn't a hit. main.js ramps game.timeScale at 2 per second. |
 | `src/room-events.js` | 106 | Room events (v1.29.0): Late return (a thief runs off with a book) and Book drop (grab golden books). Rules in src/events.js. |
+| `src/room-news.js` | 15 | Has the player been told about the library? Pure, unit-tested in test/room-news.test.js. Flags live in the `seen` list of overdue.tips.v1. |
 | `src/roomtext.js` | 12 | The words in a room: one typeface (the menus' own) and a smallest size on the screen. No imports, so the art files can ask too. |
 | `src/runlog.js` | 108 | Run log (v1.14.0): one compact record per finished run, kept on this phone, plus the "Share stats" code. |
 | `src/saved-run.js` | 89 | The story run that waits on this device (v2.0.1): "Continue" goes back to the room you were in. |
-| `src/screens.js` | 720 | DOM screens: menus, settings, Renovations shop, story menus, backup codes, leaderboard, game over. |
+| `src/screens.js` | 724 | DOM screens: menus, settings, Renovations shop, story menus, backup codes, leaderboard, game over. |
 | `src/sharpness.js` | 30 | How sharp the game canvas is (device pixels per CSS px). Pure: main.js applies it. |
 | `src/shop-tabs.js` | 19 | The Renovations screen's three tabs (2.2): Upgrades, Library, Looks. A panel plugs itself in with onShopTab(); this file |
 | `src/sim.js` | 4 | What main.js lends to the simulation code moved out of it (enemies.js, bosses.js and the rest), so those files never import main.js. |
@@ -173,8 +174,8 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/util.js` | 135 | Small, dependency-free helpers shared by the game and its unit tests. |
 | `src/version.js` | 22 | Which build of the game is running. The build script injects the real values |
 | `src/vines.js` | 364 | Vines (book 5, The Overgrown Conservatory): they grow from walls and shelves and close paths; anything you throw cuts them. |
-| `src/wardrobe-screen.js` | 69 | The Looks tab of the Renovations screen (2.2): try on outfits and book covers, buy them, wear them. Rules and prices: src/wardrobe.js; art: src/art/outfits.js. |
-| `src/wardrobe.js` | 67 | The wardrobe (2.2): outfits for the Book Courier and covers for the books every librarian throws. Only looks: nothing here touches stats. |
+| `src/wardrobe-screen.js` | 70 | The Looks tab of the Renovations screen (2.2): try on outfits and book covers, buy them, wear them. Rules and prices: src/wardrobe.js; art: src/art/outfits.js. |
+| `src/wardrobe.js` | 69 | The wardrobe (2.2): outfits for the Book Courier and covers for the books every librarian throws. Only looks: nothing here touches stats. |
 | `src/water-enemies.js` | 171 | Act II water enemies (v1.16.0 part B): Ink Eel and Paper Boat. Pure rules (no DOM), unit-tested in test/water-enemies.test.js. |
 | `src/waves.js` | 79 | Budget-based wave composer. Pure + seeded => every run with the same seed plays the same waves. |
 | `src/western-enemies.js` | 218 | The Western (book 4): four monsters and the boss's three attacks. Pure rules (no DOM), unit-tested in test/western-enemies.test.js. |
@@ -358,6 +359,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/record-fixed.test.js` | 28 | The story refactor must change nothing: recompute every recorded number and compare with test/fixtures/fixed.json. |
 | `test/resume.test.js` | 12 |  |
 | `test/room-dark.test.js` | 16 | How dark each book's rooms are (DARK in src/themes.js, drawn by renderLights()). The owner chose brighter rooms for 2.0.0. |
+| `test/room-news.test.js` | 58 | Telling the player about the library: once on the end screen, a dot until the Library tab was opened. And what shut rooms, snacks and outfits say. |
 | `test/rooms.test.js` | 69 | Rooms +20% (v1.14.0): story grids are bigger, endless keeps the legacy grid, every shape stays valid at the new sizes. |
 | `test/roomtext.test.js` | 21 |  |
 | `test/runlog.test.js` | 70 | Run log (v1.14.0): record build, ring buffer, Share stats code. Pure rules, no DOM. |
@@ -597,7 +599,7 @@ shake:7 · addLight:10 · floatText:14 · particle:18 · burst:19 · hitFxSlot:2
 
 ## src/end-screen.js
 
-el:13 · paint:15 · plate:24 · winner:28 · loser:37 · pips:40 · layEnd:46
+el:14 · paint:16 · plate:25 · winner:29 · loser:38 · pips:41 · layEnd:47
 
 ## src/ending-flow.js
 
@@ -705,11 +707,11 @@ TUNE:14 · LIBRARIANS:44 · librarianById:51 · tonight:54 · roster:59 · saveP
 
 ## src/library-screen.js
 
-cache:12 · el:14 · button:15 · hasNow:18 · picture:25 · card:36 · renderLibrary:52
+cache:13 · el:15 · button:16 · hasNow:19 · picture:26 · card:37 · renderLibrary:53
 
 ## src/library.js
 
-PRICES:11 · SNACKS:17 · ROOMS:24 · roomById:34 · step:36 · normalizeLibrary:39 · stepsOf:50 · roomOpen:51 · lockLine:53 · priceOf:54 · canRestore:55 · restore:58 · snackOf:66 · snackById:67 · chooseSnack:68 · mapLine:76
+PRICES:11 · SNACKS:17 · ROOMS:24 · roomById:34 · step:36 · normalizeLibrary:39 · stepsOf:50 · roomOpen:51 · lockLine:53 · lockedLines:55 · priceOf:56 · canRestore:57 · restore:60 · snackOf:68 · snackById:69 · snackWaits:71 · chooseSnack:72 · mapLine:80
 
 ## src/look-moments.js
 
@@ -857,6 +859,10 @@ rampTime:4
 
 forceEvent:13 · newEvent:15 · updateEvent:27 · updateThief:34 · updateDrop:74
 
+## src/room-news.js
+
+roomFlag:6 · isRoomFlag:7 · roomFlagsNow:10 · roomNews:12 · roomOpenedBy:14
+
 ## src/roomtext.js
 
 smallest:4 · setRoomText:7 · readable:9 · signScale:11
@@ -871,7 +877,7 @@ GAME_FIELDS:13 · store:18 · write:19 · saveRoom:22 · saveHit:33 · savePaid:
 
 ## src/screens.js
 
-SCREENS:46 · showScreen:48 · HEART_SCREENS:66 · renderScreenHearts:67 · shiftWaits:79 · disarmQuit:82 · armQuit:89 · renderPauseWhere:98 · waiting:109 · shortBook:111 · shortPlace:112 · askDrop:115 · closeDrop:130 · renderStoryButtons:133 · pinnedObservers:144 · fitPinnedRow:145 · renderMenus:177 · stampNewPlayer:191 · renderFineBadges:198 · levelBar:206 · renderShop:207 · kitRow:243 · renderBag:261 · renderBagRow:279 · maybeBagUnlock:306 · renderBookRules:315 · showBookRules:325 · logRun:331 · savedProgress:345 · bankToDate:350 · bankSoFar:356 · bankRun:359 · inRun:367 · backupMsg:371 · readAllKeys:374 · setSetting:379 · toast:389 · bossDue:407 · liftOffBar:410 · bossLine:418 · stepBossLine:437 · clearBossLine:445 · lockLandscape:449 · toggleFullscreen:452 · keepScore:463 · autoFile:470 · loadLeaderboard:487 · isStandalone:510 · maybeNudge:511 · showDueNudge:516 · closeNudge:521 · opensNextBook:525 · unlockedName:526 · lostLine:528 · openStory:534 · showGameOver:535 · initScreens:578
+SCREENS:47 · showScreen:49 · HEART_SCREENS:67 · renderScreenHearts:68 · shiftWaits:80 · disarmQuit:83 · armQuit:90 · renderPauseWhere:99 · waiting:110 · shortBook:112 · shortPlace:113 · askDrop:116 · closeDrop:131 · renderStoryButtons:134 · pinnedObservers:145 · fitPinnedRow:146 · renderMenus:178 · stampNewPlayer:192 · renderFineBadges:199 · levelBar:209 · renderShop:210 · kitRow:246 · renderBag:264 · renderBagRow:282 · maybeBagUnlock:309 · renderBookRules:318 · showBookRules:328 · logRun:334 · savedProgress:348 · bankToDate:353 · bankSoFar:359 · bankRun:362 · inRun:370 · backupMsg:374 · readAllKeys:377 · setSetting:382 · toast:392 · bossDue:410 · liftOffBar:413 · bossLine:421 · stepBossLine:440 · clearBossLine:448 · lockLandscape:452 · toggleFullscreen:455 · keepScore:466 · autoFile:473 · loadLeaderboard:490 · isStandalone:513 · maybeNudge:514 · showDueNudge:519 · closeNudge:524 · opensNextBook:528 · unlockedName:529 · lostLine:531 · openStory:537 · showGameOver:538 · initScreens:582
 
 ## src/sharpness.js
 
@@ -963,11 +969,11 @@ VINES:18 · VINE_STATES:41 · DIRS:43 · noiseTier:45 · growthRate:46 · byTier
 
 ## src/wardrobe-screen.js
 
-el:8 · view:9 · onSpent:10 · looks:11 · picture:14 · person:25 · book:26 · build:28 · show:51 · renderWardrobe:63
+el:9 · view:10 · onSpent:11 · looks:12 · picture:15 · person:26 · book:27 · build:29 · show:52 · renderWardrobe:64
 
 ## src/wardrobe.js
 
-OUTFITS:7 · COVERS:15 · KINDS:23 · FREE:24 · ALL:25 · itemOf:26 · kindOf:27 · normalizeWardrobe:30 · wearing:37 · ownsItem:38 · canBuyItem:39 · wearItem:42 · buyItem:47 · worn:54 · changed:55 · onWornChange:57 · setWorn:58 · priceOf:64 · nameOfItem:65 · itemsOf:66
+OUTFITS:7 · COVERS:15 · KINDS:23 · FREE:24 · ALL:25 · itemOf:26 · kindOf:27 · normalizeWardrobe:30 · wearing:37 · ownsItem:38 · canBuyItem:39 · wearItem:42 · buyItem:47 · worn:54 · changed:55 · onWornChange:57 · setWorn:58 · outfitNote:65 · priceOf:66 · nameOfItem:67 · itemsOf:68
 
 ## src/water-enemies.js
 
@@ -2391,6 +2397,16 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 ## test/room-dark.test.js
 
 - 7: every book, and endless, is 0.5 dark; The Horror is darker than the rest; The Unwritten is as it was; Lights Out keeps the old dark
+
+## test/room-news.test.js
+
+- 15: an updating player gets the dot once, with or without a finished book
+- 21: a brand-new player gets it with the first finished book, and again with each next room
+- 27: the flags are their own: no librarian or story flag, and only the rooms\
+- 32: the end screen names the room only on the first clear that finishes its book, in any order
+- 41: a shut room says what opens it, what the first step gives and what it costs
+- 48: a snack that the waiting shift does not carry counts from the next shift
+- 54: an outfit says who wears it while someone else works tonight
 
 ## test/rooms.test.js
 

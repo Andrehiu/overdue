@@ -1,11 +1,12 @@
 // The library tab of the Renovations screen (#libraryPanel): the three rooms side by side, and under them the picked one with
 // its Restore button. Rules and prices: src/library.js. Pictures: src/art/library.js, drawn once per state and kept.
 import { progress, saveProgress, setProgress, sound, fullMotion } from './state.js';
-import { ROOMS, STEPS, SNACKS, roomById, stepsOf, roomOpen, lockLine, priceOf, canRestore, restore, snackOf, chooseSnack } from './library.js';
+import { ROOMS, STEPS, SNACKS, roomById, stepsOf, roomOpen, lockLine, lockedLines, snackWaits, priceOf, canRestore, restore, snackOf, chooseSnack } from './library.js';
 import { ROOM_W, ROOM_H, drawRoom } from './art/library.js';
 import { BOOKS } from './books.js';
 import { isBookFinished } from './book-progress.js';
 import { LIBRARIANS } from './librarians.js';
+import { setText } from './icons.js';
 
 const DENSITY = 2, SETTLE_MS = 800;   // after a step is bought, a second tap inside this time buys nothing
 let picked = 'cafe', settleUntil = 0, fresh = null;
@@ -48,9 +49,9 @@ function card(r, again) {
   return b;
 }
 
-/** `changed()` redraws the fines in the screen's corner. No toast: it would cover the picture that just changed. */
-export function renderLibrary(panel, { changed }) {
-  const again = (focus) => { renderLibrary(panel, { changed }); panel.querySelector(focus)?.focus(); };
+/** `changed()` redraws the fines at the top; `waiting()` = the waiting shift or null. No toast: it would cover the picture that just changed. */
+export function renderLibrary(panel, { changed, waiting }) {
+  const again = (focus) => { renderLibrary(panel, { changed, waiting }); panel.querySelector(focus)?.focus(); };
   panel.textContent = '';
 
   const wall = el('div', 'lib-wall');
@@ -65,7 +66,8 @@ export function renderLibrary(panel, { changed }) {
     text.appendChild(el('span', '', `${has.spines.filter(Boolean).length} of ${has.spines.length} books · ${has.who.filter((w) => w.found).length} of ${has.who.length} librarians · ${has.cleared} chapters cleared`));
   }
   if (r.now && n) text.appendChild(el('span', '', r.now[n - 1]));
-  text.appendChild(el('span', '', !open && !n ? lockLine(r.id) : n < STEPS ? `Next: ${r.steps[n].replace(': ', ', ')}` : 'Fully restored.'));
+  if (!open && !n) for (const line of lockedLines(r.id)) { const s = el('span'); setText(s, line); text.appendChild(s); }
+  else text.appendChild(el('span', '', n < STEPS ? `Next: ${r.steps[n].replace(': ', ', ')}` : 'Fully restored.'));
   if (r.id === 'cafe' && n) {
     const tray = el('div', 'lib-snacks');
     for (const s of SNACKS.filter((x) => x.step <= n)) {
@@ -75,6 +77,7 @@ export function renderLibrary(panel, { changed }) {
       b.addEventListener('click', () => { setProgress(chooseSnack(progress, s.id)); saveProgress(); sound.play('click'); again(`[data-snack="${s.id}"]`); });
       tray.appendChild(b);
     }
+    if (snackWaits(waiting(), snackOf(progress)?.id)) tray.appendChild(el('span', 'lib-from', 'From your next shift'));
     text.appendChild(tray);
   }
   info.appendChild(text);

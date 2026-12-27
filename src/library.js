@@ -51,6 +51,8 @@ export const stepsOf = (progress, id) => progress.library?.[id] || 0;
 export const roomOpen = (progress, id) => { const r = roomById(id); return !!r && isBookFinished(progress, r.book); };
 /** What a shut room says: the book that opens it. */
 export const lockLine = (id) => `Finish ${bookById(roomById(id).book).name} to start here`;
+/** ... and what waits behind it: the first step's price and gain. */
+export const lockedLines = (id) => [lockLine(id), `Then ${PRICES[id][0].toLocaleString('en-US')} 🪙: ${roomById(id).steps[0].replace(': ', ', ')}`];
 export const priceOf = (progress, id) => (stepsOf(progress, id) >= STEPS || !PRICES[id] ? null : PRICES[id][stepsOf(progress, id)]);
 export const canRestore = (progress, id) => { const c = priceOf(progress, id); return c !== null && roomOpen(progress, id) && progress.fines >= c; };
 
@@ -65,6 +67,8 @@ export function restore(progress, id) {
 /** The snack taken into story shifts (null until the Café serves one). */
 export const snackOf = (progress) => SNACKS.find((s) => s.id === progress.library?.snack && stepsOf(progress, 'cafe') >= s.step) || null;
 export const snackById = (id) => SNACKS.find((s) => s.id === id) || null;
+/** The waiting shift keeps the snack it started with: does `id` only count from the next one? `run` = the waiting shift or null. */
+export const snackWaits = (run, id) => !!run && !!id && (run.game.snack || null) !== id;
 export function chooseSnack(progress, id) {
   const s = snackById(id);
   return s && stepsOf(progress, 'cafe') >= s.step ? { ...progress, library: { ...progress.library, snack: id } } : progress;
