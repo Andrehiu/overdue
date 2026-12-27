@@ -49,7 +49,7 @@ npm run build   # dist/overdue.html (single file) + dist/version.json; this is e
 6. **Never say "live" until the "Deploy to GitHub Pages" run for that commit is green.** If it fails with
    "Fetching artifact metadata failed", that's a GitHub hiccup: start a fresh run (Actions → Deploy to GitHub Pages → Run workflow, i.e. workflow_dispatch) and check again. Don't use
    "re-run failed jobs": it re-uploads into the same run and fails with "Multiple artifacts named github-pages".
-7. **Log taste calls** in `docs/taste.md` as you make them: any choice of look, wording, feel or flow the owner's request didn't settle, with the options you considered and why ("none written down" if there were none; never invent one). Helpers list theirs in their report; the planner adds the rows and shows the owner the new ones before asking to ship.
+7. **Log every choice you make for the owner** in `docs/decisions.md` as you make it: look, wording, feel, flow, logic (rules, edge cases, numbers, what is saved) and technical choices they'd notice or find hard to undo, when their request didn't settle it. Give the options you considered and why ("none" if there were none; never invent one). Helpers list theirs in their report; the planner adds the rows and shows the owner the new ones before asking to ship.
 8. Players see the new version on next open; the title screen shows `v<version> · <commit>`.
 
 ## Product rules (owner decisions, don't change without asking)
