@@ -11,11 +11,11 @@ Backfilled on 27 Dec from the notes and the helpers' reports since 23 Dec; choic
 ## Story, 2.1.0 (not live, easy to change)
 | # | Chosen | Other options | Why |
 |---|---|---|---|
-| 1 | The twist: the first book was signed O. VERDUE and everyone read it as the late stamp | An ordinary real name on the cover (my first version); he stamps the books OVERDUE himself so they look borrowed | It explains the game's title and why nobody borrowed the books |
+| 1 | The twist: the first book was signed O. VERDUE and everyone read it as the late stamp | An ordinary real name on the cover (the first version) | It explains the game's title and why nobody borrowed the books |
 | 2 | His story is a letter: one line on a library card per finished book | A full page after each book (my first pitch) | Nobody wants a wall of text after a boss |
 | 3 | The seven final bosses are voices in his head; the smaller bosses are his made-up names | All bosses are made-up names | The first book carries his real name, so its boss can't be a made-up one |
 | 4 | Only the seven final chapters and the very first chapter get new lines | Rewrite the lines of all 43 chapters | The other jokes work and don't fight the story |
-| 5 | When you lose: vague lines first, "Draft 14" only once you reach the last book | The draft number from the start | The number would give the twist away |
+| 5 | When you lose: vague lines first, "Draft 14" only once you reach the last book | None on record | The number would give the twist away |
 | 6 | The freed librarians' notes are jokes in red pen ("Cut: sleeps through every scene.") | None | Fits the game's dry humour |
 | 7 | The opening: three moving pictures of books with angry faces, one tap each | One picture in three steps was allowed; no other idea was drawn | It says who you are and why you fight without a page of text |
 | 8 | "Borrowed by: nobody" above his notes | Only "Borrowed by" (the first drawing) | It read as if his note had borrowed the book |
@@ -51,7 +51,7 @@ Backfilled on 27 Dec from the notes and the helpers' reports since 23 Dec; choic
 | 38 | A torn page's line shows at the bottom for 4.2 s when you pick it up | None | Clear of the fight |
 | 39 | Quitting counts toward "Draft 14" but shows no line | None | Not given |
 | 40 | Logic: returning players get the opening before their next chapter, never on top of a shift that's waiting | None on record | Nobody misses it, and nobody is interrupted |
-| 41 | Logic: finished books from before 2.1.0 get their cards silently | A card screen for each one, in a row | A queue of screens annoyed in New librarian! too |
+| 41 | Logic: finished books from before 2.1.0 get their cards silently | None on record | A queue of screens annoyed in New librarian! too |
 | 42 | Logic: tester mode shows no card at a chapter's end | None on record | Nothing is saved in tester mode |
 | 43 | Logic: "Draft 14" counts on from the shifts already on the phone (at most 50) | None on record | Old players don't start at 1 |
 | 44 | Logic: "Show tips again" doesn't repeat the story; "Reset progress" does | None on record | A story isn't a tip |
@@ -67,11 +67,11 @@ Backfilled on 27 Dec from the notes and the helpers' reports since 23 Dec; choic
 | 50 | Boss names lie on the floor beside you | The old black strip over the boss's face | The strip hid what you were meant to look at |
 | 51 | New librarian! shows a big portrait from the front, with the move in a small window | Figures from above (the first version, sent back) | From above you mostly saw a hat |
 | 52 | At most one New librarian! per chapter | All in a row; only the newest | Four in a row after a loss felt wrong |
-| 53 | Nothing hurts for 1 s after a boss's entrance | Change only the vine trap that caused it | Other chapters had the same early hits |
+| 53 | Nothing hurts for 1 s after a boss's entrance | None on record | Other chapters had the same early hits |
 | 54 | The water bar and the books' signs fade over a boss | Move them aside in boss rooms | The noise bar already works this way |
 | 55 | The picture's sharpness has a cap, never under 1.5x; it goes lower only when a device is slow | A lower cap for everyone | That made iPads blurry |
 | 56 | Puddles are drawn clearly, also over the dark | Leave out the line over the dark (a little faster) | You asked to see what slows you down |
-| 57 | Weak perks hit harder in the story; no perk got weaker | A boost against bosses only (tried first) | Those builds already died before the boss |
+| 57 | Weak perks hit harder in the story; no perk got weaker | None on record | Those builds already died before the boss |
 | 58 | Chapter 1, room 3 has one tougher enemy; a failed "Don't wake it" sends its enemies over 35 s | All at once, as before (Don't wake it) | An early scare, and a loss you can survive |
 | 59 | Quit to title keeps your shift and takes one tap | Lose the shift, with a second tap to confirm (as before) | Closing the app already kept it |
 | 60 | Ripples at your feet show you're slow, no word SLOW | The word SLOW, as in the drawing you saw | The screen was already too noisy, and the page explains it |
@@ -93,27 +93,27 @@ Backfilled on 27 Dec from the notes and the helpers' reports since 23 Dec; choic
 | 76 | Each enemy shot has its own dark ring and is drawn on top | None on record | They used to lie under your sparks |
 | 77 | Harmless red, pink and orange sparks became paper-coloured | None on record | Red belongs to danger |
 | 78 | An enemy you hit gets a tint instead of turning white | None on record | Calmer |
-| 79 | The "+1 coin" pop-ups went as well | Remove only the damage numbers, as you asked | Not given |
+| 79 | The "+1 coin" pop-ups went as well | None on record (the owner asked only for the damage numbers) | Not given |
 | 80 | Your effects fade further as a room fills up; your books stay at 72% or more | None on record | Danger stays readable in a crowd |
 | 81 | New librarian!: the move plays in a small room scene, facing you | None | Readable at that size |
 | 82 | NEW stays on a librarian you haven't played yet | None | Not given |
 | 83 | Logic: a shift is saved at the start of each room, never inside one | None on record | A half-fought room can't be restored fairly; closing on the perk cards replays the room you had cleared |
-| 84 | Logic: the boost for weak perks is only in the story | In Endless as well | Hall of Fame scores stay comparable |
+| 84 | Logic: the boost for weak perks is only in the story | None on record | Hall of Fame scores stay comparable |
 | 85 | Logic: no perk level may lower your damage | Leave it, as the first version did | A card must never make you weaker |
-| 86 | Logic: a librarian you're already playing is never announced as new | Announce everyone once | "New!" is wrong for someone you know |
+| 86 | Logic: a librarian you're already playing is never announced as new | None on record | "New!" is wrong for someone you know |
 | 87 | Logic: the Grandfather's first swing comes 1.3 s later | None on record | His speech card covered the warning |
 | 88 | Logic: room words and the noise bar hide while the duel bell is up | None on record | They lay over the duel |
 | 89 | Technical: the picture is capped at 1.6 million pixels and gets coarser only when frames stay slow | None on record | Your screen drew 2.5 million, which caused the lag |
-| 90 | Technical: the speed limit in the test stayed at 16.7 ms although the wave 15 boss sits right on it | Raise the limit | A looser test would hide a real slowdown |
+| 90 | Technical: the speed limit in the test stayed at 16.7 ms although the wave 15 boss sits right on it | None on record | A looser test would hide a real slowdown |
 | 91 | Technical: shipped with about 8% slower drawing of that boss on devices without a graphics chip | Drop the dark line on puddles | Phones have a graphics chip; you were told before the ship |
 
 ## 2.0.0 (live)
 | # | Chosen | Other options | Why |
 |---|---|---|---|
-| 92 | Everywhere the same words: enemies, fines, streak for kills in a row, combo for a pair of perks | Monsters or creatures; coins | Two names for one thing confuse |
+| 92 | Everywhere the same words: enemies, fines, streak for kills in a row, combo for a pair of perks | The mixed words it had before | Two names for one thing confuse |
 | 93 | The Harbourmaster's glow is lantern gold and his health bar blue | The red glow enemies normally have | Red turned his blue boat purple |
 | 94 | 27 props, one for each smaller boss, such as a pillow for the alarm clock | One draft per boss; you could change any | You can tell them apart by their outline |
-| 95 | Technical: never go back to 1.31, only fix forward | Go back if something breaks | 1.31 would drop the new books' progress on its first save |
+| 95 | Technical: never go back to 1.31, only fix forward | None on record | 1.31 would drop the new books' progress on its first save |
 | 96 | Logic: no trapped librarian in a special room | None on record | Two goals at once |
 
 ## 2.2 library and looks (built, not live)
