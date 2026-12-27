@@ -1,7 +1,7 @@
 // The opening, the cards in the back of the books and the letter in the Codex: when they come, and the words as the owner approved them.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { OPENING, LETTER, OPENING_FLAG, ENDING_FLAG, isStoryFlag, openingDue, cardDue, cardOf, letterRows, isSigned } from '../src/letter.js';
+import { OPENING, LETTER, OPENING_FLAG, ENDING_FLAG, isStoryFlag, endingPending, openingDue, cardDue, cardOf, letterRows, isSigned } from '../src/letter.js';
 import { BOOKS } from '../src/books.js';
 import { bookModel } from '../src/book-menu.js';
 import { layoutBook, bookHits } from '../src/art/shelf.js';
@@ -47,4 +47,11 @@ test('the three pictures draw at every size, moving or still', () => {
   const { calls, ctx } = stubCanvas();
   for (const [W, H] of [[951, 669], [844, 390], [667, 331], [1180, 820]]) for (const step of [0, 1, 2]) for (const motion of [true, false]) for (const t of [0, 0.5, 3]) { const g = ctx(); drawOpening(g, W, H, { step, t, motion, dpr: 2, line: OPENING[step], tap: 1 }); assert.equal(g.depth, 0); }
   assert.equal(calls.nan, 0); freeOpening();
+});
+test('an ending never seen is offered in The Unwritten, where the card is', () => {
+  const done = cleared(all);
+  assert.ok(endingPending(done) && !endingPending(done, [ENDING_FLAG]) && !endingPending(cleared([1, 2])));
+  const offer = bookModel(done, 'unwritten', 'c0'), seen = bookModel(done, 'unwritten', 'c0', { seen: [ENDING_FLAG] });
+  assert.ok(offer.ending && !offer.card && !seen.ending && seen.card.sign);
+  assert.ok(!bookModel(done, 'horror', 'c0').ending, 'only the last book');
 });

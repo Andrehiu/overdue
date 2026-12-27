@@ -30,7 +30,8 @@ import { waitingRun, savePaid, endSavedRun, dropSavedRun, owns, letGo } from './
 import { tonight } from './librarians.js';
 import { isLibrarianFlag } from './librarian-news.js';
 import { shiftLine, countShift, UNWRITTEN_FIRST } from './story-lines.js';
-import { isStoryFlag } from './letter.js';
+import { isStoryFlag, endingPending } from './letter.js';
+import { showEnding } from './pictures.js';
 import { showOpening, showCard } from './letter-screen.js';
 import { newNames } from './librarian-live.js';
 import { isOpen } from './book-progress.js';
@@ -133,7 +134,7 @@ function renderStoryButtons() {
   setLabel($('#btnContinue'), c.again && !run ? '▶ Play again' : '▶ Continue');
   $('#btnContinue .cap').textContent = run ? `${shortPlace(run.wing)} · room ${run.room}` : c.again || (c.chapter ? `${shortBook(c.book)} · ch ${c.chapter}` : `Lost: ${c.name}`);
   $('#btnStory').classList.toggle('primary', !played); $('#btnStory').classList.toggle('pick', played);
-  setLabel($('#btnStory'), played ? '📚 Choose a book' : '▶ Story'); $('#btnStory .cap').textContent = played ? `${BOOKS.length} books · ${openBooks(progress, tester.on)} open` : 'choose a book';
+  setLabel($('#btnStory'), played ? '📚 Choose a book' : '▶ Story'); $('#btnStory .cap').textContent = endingPending(progress, tips.seen) ? 'a book is waiting' : played ? `${BOOKS.length} books · ${openBooks(progress, tester.on)} open` : 'choose a book';   // quiet, and gone once the ending was seen
 }
 
 /** The pinned bottom button row is never wider than the content column above it (the widest block on that screen); buttons wrap. */
@@ -578,7 +579,7 @@ export function initScreens() {
     sound.play('click'); scr.scrollTop = card.offsetTop - scr.querySelector('h2').offsetHeight - 6;
   });
   $('#btnBagOk').addEventListener('click', () => { $('#bagUnlock').hidden = true; sound.play('click'); });
-  initBookshelf({ card: (c) => showCard(c), waitingWing: () => waiting()?.wing, start: (wing) => hooks.startRun('story', wing), leave: () => showScreen('title'), shelf: () => openStory() });
+  initBookshelf({ card: (c) => showCard(c), ending: (back) => showEnding(back, { fromBook: true, who: tonight(progress.books?.who, 'story', progress.books?.librarians || []) }), waitingWing: () => waiting()?.wing, start: (wing) => hooks.startRun('story', wing), leave: () => showScreen('title'), shelf: () => openStory() });
   $('#btnShowTips').addEventListener('click', () => { setTips(normalizeTips({ seen: tips.seen.filter((id) => isLibrarianFlag(id) || isStoryFlag(id)) })); saveTips();   // who was announced and what the story told are not tips
     toast('Tips will show again'); });
   $('#btnShareStats').addEventListener('click', async () => {

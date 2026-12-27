@@ -36,7 +36,7 @@ import { perfInit, perfRecord, stressUpdate } from './perf.js';
 import { FX, fxBind, fxClear, fxBounce, fxShelf, fxInkSplash, fxUnlock, fxUpdate } from './fx.js';
 import { NOISE, newNoise, startRoom, onKill, onHit, fade, bank, reinforce, shhhNeed, shhhPower } from './noise.js';
 import { DEBUG, PERF, DPR_OVERRIDE, stress, $, content, rotated, touch, vw, vh, arena, game, player, courier, uiK, UW, UH, stage, dpr, canvas, viewScale, sound, contentRect, toContent, keys, mouse, settings, progress, stats, rl, zaps, makePlayer, freeQueue, enemies, books, hazards, rings, telegraphs, pickups, particles, texts, flashes, cats, stamps, puddles, HITFX, spawnQueue, isStory, isSurvive, isNoisy, shhhReady, wingDef, tipSeen, markTip, loadJSON, saveJSON, tips, btnDash, btnShhh, BOSS_TRANS, comboMult, orbitRest, orbiterPositions, ORBIT_SCALE, tester, TESTER_KEY, saveProgress, hooks, setProgress, setStats, setRl, setPlayer, setArena, setSpawnQueue, setFps, setRotated, setView, setTester, fps } from './state.js';
-import { showEnding, endsStory } from './pictures.js';
+import { showEnding, endsStory, covered, leaveEnding } from './pictures.js';
 import { askOpening, cardThen, showCard, storyUp } from './letter-screen.js';
 import { setSetting, toast, showScreen, BEST_KEY, showGameOver, bankRun, bankSoFar, lockLandscape, renderFineBadges, maybeNudge, isStandalone, askDrop, initScreens, stepBossLine, clearBossLine } from './screens.js';
 import { newEvent, updateEvent, forceEvent } from './room-events.js';
@@ -332,6 +332,7 @@ function onPadPress(i) {
   // The librarian choice, the ending, the 2.0 notice and the small cards lie over the screens, so they come first.
   const host = document.getElementById('newLib') || document.getElementById('storyScreen') || document.getElementById('whoScreen') || document.getElementById('ending') || document.querySelector('#notice2:not([hidden]), .nudge:not([hidden])') || document.querySelector('.screen:not([hidden])');
   if (!host) return;
+  if (i === 1 && host.id === 'ending' && leaveEnding()) return;   // B backs out of an ending watched from the book
   // offsetWidth is 0 for anything hidden, itself or by its parent; it also holds for position: fixed and on the turned page.
   const usable = () => [...host.querySelectorAll('button')].filter((b) => b.offsetWidth && !b.disabled).sort((a, b) => a.matches('.back-tl') - b.matches('.back-tl'));   // Back stands first on the screen but is never the first stop
   const btns = usable();
@@ -484,7 +485,7 @@ function startWave(n, back = false) {
   if (isStory()) {
     const kind = game.diff.kind;
     const door = doorText(DOORS[game.door])?.banner;
-    const sub = game.guide ? 'Quick training: you can skip it' : kind === 'boss' ? BOSSES[bossKind()].lead || 'A boss approaches…' : kind === 'elite' ? '★ Elite room: they fight back' : n === 1 ? wingDef().intro : door || wingDef().name;
+    const sub = kind === 'boss' ? BOSSES[bossKind()].lead || 'A boss approaches…' : kind === 'elite' ? '★ Elite room: they fight back' : n === 1 ? wingDef().intro : door || wingDef().name;
     const evSub = game.event ? EVENT_BANNER[game.event.kind] + (door && kind === 'normal' ? ' · ' + door.replace(/:.*/, '') : '') : '';
     game.kicker = game.guide ? '' : placeName(game.wingN);   // shown over the ROOM banner (the guided room's prompt sits there)
     game.titleBanner = special ? special.title.toUpperCase() : null;   // a special room announces itself by name
@@ -1087,7 +1088,7 @@ function step(dt) {
   burstBudget.reset();
   if (game.state !== 'dying') game.timeScale = rampTime(game.timeScale, dt);
   const sdt = dt * game.timeScale;
-  if (game.state === 'playing' || (game.state === 'waveclear' && !lib.newsUp() && !storyUp())) game.playTime += dt;
+  if (game.state === 'playing' || (game.state === 'waveclear' && !lib.newsUp() && !storyUp() && !covered())) game.playTime += dt;
   game.trauma = Math.max(0, game.trauma - dt * 1.5);
   game.flash = Math.max(0, game.flash - dt * 2.5);
   stepBossLine(dt);

@@ -12,7 +12,7 @@ import { bookModel, lostNews, lockedWhy, playable, selFor, shelfModel, spineStat
 /** The "Overdue 2.0" notice, for everyone since v2.0.0. QA flows that aren't about it switch it off, or it would cover their title. */
 export const NOTICE_ON = !window.__qaNoNotice;
 
-const act = { start: () => {}, leave: () => {}, shelf: () => {}, card: () => {} };   // set by screens.js
+const act = { start: () => {}, leave: () => {}, shelf: () => {}, card: () => {}, ending: () => {} };   // set by screens.js
 const style = document.createElement('style'); style.textContent = SHELF_CSS; document.head.appendChild(style);
 const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)');
 export const motion = () => settings.motion && !reduced?.matches;
@@ -102,6 +102,7 @@ function tap(id) {
   } else {
     if (id === 'back') Object.assign(view, { name: 'shelf', openAt: 0 });
     else if (id === 'card') return act.card(bookNow().card);
+    else if (id === 'ending') return act.ending(redraw);
     else if (id === 'start') { const w = wingOfSel(view.book, view.sel); if (playable(progress, w, tester.on)) return act.start(w); }
     else view.sel = id;
   }
@@ -172,4 +173,4 @@ export function showLostCard(wing) {
   requestAnimationFrame(paint);
 }
 
-export function initBookshelf({ start, leave, shelf, waitingWing, card }) { Object.assign(act, { start, leave, shelf, waitingWing, card }); }
+export function initBookshelf({ start, leave, shelf, waitingWing, card, ending }) { Object.assign(act, { start, leave, shelf, waitingWing, card, ending }); }

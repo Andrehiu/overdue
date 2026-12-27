@@ -1,6 +1,6 @@
 // What the story menus show, worked out from a save: the shelf, the open book, "next chapter" and the book / chapter / room labels.
 // Pure (no DOM), unit-tested. Drawing: src/art/shelf.js. Screens: src/bookshelf.js. Unlock rules: src/book-progress.js.
-import { cardOf } from './letter.js';
+import { cardOf, endingPending } from './letter.js';
 import { BOOKS, bookById, bookOf, chapterOf, isBuilt, nextChapter } from './books.js';
 import { hintLines } from './torn-pages.js';
 import { PAGE_LINES } from './story-lines.js';
@@ -65,6 +65,7 @@ export function bookModel(progress, bookId, sel, { tester = false, waiting = nul
     const best = progress.best?.[w];
     return { id: WINGS[w - 1].id, name: WINGS[w - 1].name, state: done.includes(w) ? 'cleared' : playable(progress, w, tester) ? 'new' : 'locked', ...(best && !done.includes(w) ? { best: `Room ${best}/${roomsIn(w)}` } : {}) };
   };
+  const ending = bookId === 'unwritten' && endingPending(progress, seen);   // the offer stands where the card is, until it was seen
   const w = wingOfSel(bookId, sel), found = playable(progress, w, tester);
   const editions = (String(sel)[0] !== 'l' || found) && WINGS[w - 1]?.editions;
   return {
@@ -72,7 +73,7 @@ export function bookModel(progress, bookId, sel, { tester = false, waiting = nul
     ...(waiting === w ? { resume: true } : {}),   // the picked chapter has a shift waiting: Start says Continue
     lost: book.lost.map((x) => ({ id: WINGS[x - 1].id, name: WINGS[x - 1].name, found: playable(progress, x, tester) })),
     ...(editions && editions.length ? { note: `Editions: ${editions.map(editionName).join(' · ')}` } : {}),
-    ...(card ? { card } : {}),   // finished: the library card in its back
+    ...(ending ? { ending } : card ? { card } : {}),   // finished: the library card in its back
     ...(String(sel)[0] === 'l' && !found ? { hint: hintLines(w) } : {}),
     ...(String(sel)[0] === 'l' && found && PAGE_LINES[w] ? { rule: PAGE_LINES[w] } : {}),   // the page's own words, where the book's rule stands, beside its lost chapters
   };

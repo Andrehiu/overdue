@@ -641,8 +641,11 @@ async function screensFlow(name, opts, full) {
     // Reset progress (Settings): needs two taps, then fines, Renovations and unlocks are gone
     await tap('#gameover [data-act=menu]'); await page.waitForTimeout(250);
     await tap('#title [data-act=settings]'); await page.waitForTimeout(250);
+    const tipsNow = () => page.evaluate(() => JSON.parse(localStorage.getItem('overdue.tips.v1') || '{}').seen || []);
+    const tipsBefore = await tipsNow(), stays = (id) => id.startsWith('story-') || id.startsWith('lib-');   // the story and who was announced stay told
     await tap('#btnShowTips'); await page.waitForTimeout(150);
-    record(area, 'Show tips again resets the tips', await page.evaluate(() => (JSON.parse(localStorage.getItem('overdue.tips.v1') || '{}').seen || []).length === 0));
+    const tipsAfter = await tipsNow();
+    record(area, 'Show tips again resets the tips', tipsBefore.some((id) => !stays(id)) && JSON.stringify(tipsAfter) === JSON.stringify(tipsBefore.filter(stays)), JSON.stringify({ before: tipsBefore, after: tipsAfter }));
     // the second tap has to land within 3 s of the first: the game's clock stands still for the two, or a slow machine "waits" too long
     await page.evaluate(() => { const real = performance.now.bind(performance), t = real(); performance.now = () => t; window.__unhold = () => { performance.now = real; }; });
     await tap('#btnResetProgress'); await page.waitForTimeout(150);
@@ -3300,6 +3303,8 @@ async function newPlayerFlow(name, opts) {
     })());
     await beatReady(1, 0);
     const b1 = await page.evaluate(() => ({ beat: __overdue.guide.beat, n: __overdue.enemies.length, slow: __overdue.enemies.every((e) => e.speed < 70) }));
+    const hello = await page.evaluate(() => ({ sub: __overdue.game.bannerSub, skip: document.querySelector('#btnGuideSkip').textContent }));
+    record(area, 'the training room opens with the story line, and Skip says what it skips', /Nobody remembers hiring you/.test(hello.sub) && /Skip training/.test(hello.skip), JSON.stringify(hello));
     await shot(page, `${name}-guide-1-move`);
     record(area, 'beat 1: a few slow bunnies, move prompt', b1.beat === 0 && b1.n >= 1 && b1.slow, JSON.stringify(b1));
     await clearBeat(); await beatReady(1, 1); await page.waitForTimeout(400);
