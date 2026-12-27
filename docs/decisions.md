@@ -231,3 +231,22 @@ Most consequential first: hard to undo or touches saves and balance, then what e
 | 153 | Logic: one outfit and one cover at a time, chosen separately | None on record | Not given |
 | 154 | Logic: a look you only tried on is forgotten when you leave | None on record | What you wear is what you see |
 | 155 | Technical: nothing extra is saved until your first purchase; an unknown look falls back to the free one | None on record | Old saves stay as they are |
+| 156 | Logic: a bought cover stays on thrown books at perk levels 1 and 2; from level 3, with a Masterwork and with combos, the perk's own book flies | Only say in the shop that perks replace it | You see what you paid for, and level 3 stays the reward |
+| 157 | Look: the perk's effect is drawn behind the cover, not over it | None | The cover's mark stays free |
+| 158 | Look: with Trilogy only the middle book wears the cover | All three (not tried) | Three small covers can't be read |
+| 159 | Look: with Audiobook the cover rides on the record; the circling records stay plain | None | The circling ones aren't thrown |
+| 160 | Look: with Spine Breaker the cover is 1.45x as big, with brass corners | None | That perk's book is the heavy one |
+| 161 | Look: no ink stains on the cover | Stains (tried, removed) | They broke the cover's pale edge |
+| 162 | Look: Footnotes keeps its pale tip on a cover | A gold tip (tried) | Gold is the coins' colour |
+| 163 | Look: perk cards still show the perk's own book | None | The card explains the perk |
+| 164 | Look: the Café's lamp burns from step 1; none of its steps is dimmed | None | Step 2 would look darker than step 1 |
+| 165 | Look: big cup, stool and broom only in Café step 1; from step 2 a small cup on a side table | None | The counter needs the room |
+| 166 | Look: Café step 2 adds shortbread, step 3 a string of lights | None | Each step has to add something you see |
+| 167 | Look: the Map Room and the Gallery keep their dim first steps | None | Only the Café was asked for; they may feel poor too |
+| 168 | Look: fines stand beside Back, tabs moved right | Lower them by 90 px | Lower would cover the content |
+| 169 | Look: the Book Bag's fines moved too | Leave them | Both screens match |
+| 170 | Flow: the "new" dot goes away only when the Library tab is opened | Clear each dot on its own | The tab would be easily missed |
+| 171 | Flow: updating players get the dot once, even with no finished book; new players with their first finished book | None | The library is new to updating players |
+| 172 | Flow: "Show tips again" doesn't bring the dot back; Reset progress does | None | None on record |
+| 173 | Look: with four rewards on the end screen, their pictures give way to words | None | Phones would have to scroll |
+| 174 | Wording: an outfit that's too dear says "N more fines to go", not who wears it | None | The heading already says who wears it |
