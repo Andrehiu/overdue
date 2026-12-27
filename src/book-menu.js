@@ -1,5 +1,6 @@
 // What the story menus show, worked out from a save: the shelf, the open book, "next chapter" and the book / chapter / room labels.
 // Pure (no DOM), unit-tested. Drawing: src/art/shelf.js. Screens: src/bookshelf.js. Unlock rules: src/book-progress.js.
+import { cardOf } from './letter.js';
 import { BOOKS, bookById, bookOf, chapterOf, isBuilt, nextChapter } from './books.js';
 import { hintLines } from './torn-pages.js';
 import { editionName } from './editions.js';
@@ -57,8 +58,8 @@ export function selFor(progress, bookId, wing = null, tester = false) {
 }
 export const wingOfSel = (bookId, sel) => { const b = bookById(bookId); return (String(sel)[0] === 'l' ? b.lost : b.main)[+String(sel).slice(1)]; };
 
-export function bookModel(progress, bookId, sel, { tester = false, waiting = null } = {}) {
-  const book = bookById(bookId), done = cleared(progress);
+export function bookModel(progress, bookId, sel, { tester = false, waiting = null, seen = [] } = {}) {
+  const book = bookById(bookId), done = cleared(progress), card = String(sel)[0] !== 'l' && cardOf(progress, bookId, seen);   // a picked lost chapter needs its room on the page
   const row = (w) => {
     const best = progress.best?.[w];
     return { id: WINGS[w - 1].id, name: WINGS[w - 1].name, state: done.includes(w) ? 'cleared' : playable(progress, w, tester) ? 'new' : 'locked', ...(best && !done.includes(w) ? { best: `Room ${best}/${roomsIn(w)}` } : {}) };
@@ -70,6 +71,7 @@ export function bookModel(progress, bookId, sel, { tester = false, waiting = nul
     ...(waiting === w ? { resume: true } : {}),   // the picked chapter has a shift waiting: Start says Continue
     lost: book.lost.map((x) => ({ id: WINGS[x - 1].id, name: WINGS[x - 1].name, found: playable(progress, x, tester) })),
     ...(editions && editions.length ? { note: `Editions: ${editions.map(editionName).join(' · ')}` } : {}),
+    ...(card ? { card } : {}),   // finished: the library card in its back
     ...(String(sel)[0] === 'l' && !found ? { hint: hintLines(w) } : {}),
   };
 }

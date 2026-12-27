@@ -24,6 +24,7 @@
 // COST: each screen is painted once into a cached layer per state (key = everything that shows). A frame is then 1 drawImage plus 2 small sparkles per finished book (3 on the notice).
 // The torn page is 2 drawImage + 2 sparkle fills. No image files, no filters, no shadowBlur, no network, no storage.
 
+import { drawLibraryCard } from './library-card.js';
 import { BOOKS as LIST, isBuilt } from '../books.js';
 import { WINGS } from '../story.js';
 import { TAU, INK, GOLD, light, dark, tEll, tBox, tPoly, toon, fillEll, stroke, eyeWhite } from '../toon.js';
@@ -476,7 +477,11 @@ export function layoutBook(W, H, safe, nLost = 5) {
   const n = Math.max(1, nLost), sq = Math.max(44, Math.min((iw - 6 * (n - 1)) / n, 60 * u * (tall ? 1.35 : 1))), sg = n > 1 ? Math.min(14 * u, (iw - sq * n) / (n - 1)) : 0;
   L.foundY = L.start.y - Math.max(7, 9 * u); L.fs = tall ? 19 : Math.max(13, 15 * Math.min(1.2, u));
   const sy = L.foundY - L.fs * 0.95 - Math.max(3, 5 * u) - sq; L.lost = Array.from({ length: nLost }, (_, i) => ({ x: ix + i * (sq + sg), y: sy, w: sq, h: sq })); L.lostY = sy - Math.max(5, 7 * u);
-  L.titleY = L.left.y + pad + 26 * Math.min(1.5, u); L.tall = tall; return L;
+  L.titleY = L.left.y + pad + 26 * Math.min(1.5, u); L.tall = tall;
+  // the library card of a finished book: small, above the lost chapters where a book has them, else on the free part of the page
+  if (nLost) { const cw = Math.max(76, Math.min(100 * u, iw * 0.24)), ch = cw * 0.62; L.card = { x: ix + iw - cw, y: sy - 8 - ch, w: cw, h: ch, mini: true }; }
+  else { const pic = L.lostY - 15 * u - L.titleY - 70 * u > 90, top = pic ? L.lostY - 22 * u : L.titleY + 62 * Math.min(1.3, u), room = L.start.y - top - 14 * u, ch = Math.min(room, iw * 0.62 * 0.92); L.card = { x: ix + (iw - ch / 0.62) / 2, y: top + (L.start.y - top - ch) / 2, w: ch / 0.62, h: ch }; }
+  return L;
 }
 const locksWhy = (book) => { const i = book.chapters.findIndex((c) => c.state === 'locked'); return i > 0 ? `Clear chapter ${i} first` : 'Locked'; };
 const selOf = (book) => { const i = +String(book.sel || 'c0').slice(1); return String(book.sel)[0] === 'l' ? book.lost[i] && { ...book.lost[i], state: book.lost[i].found ? 'new' : 'locked' } : book.chapters[i]; };
@@ -484,7 +489,7 @@ const startLabel = (book) => { const c = selOf(book) || book.chapters[0]; return
 export function bookHits(L, book) {
   const say = { cleared: 'cleared', new: 'new', locked: 'locked' };
   return [{ id: 'back', label: 'Books', ...L.back }, ...book.lost.map((l, i) => ({ id: `l${i}`, label: l.found ? `Lost chapter ${l.name}, found` : 'A lost chapter, not found yet', ...L.lost[i] })),
-    { id: 'start', label: startLabel(book), ...L.start }, ...book.chapters.map((c, i) => ({ id: `c${i}`, label: `Chapter ${i + 1}, ${c.name}, ${say[c.state]}`, x: L.rows[i].x, y: L.rows[i].y - L.gap / 2, w: L.rows[i].w, h: L.rows[i].h + L.gap }))];
+    ...(book.card ? [{ id: 'card', label: `The card in the back: ${book.card.line}`, ...L.card }] : []), { id: 'start', label: startLabel(book), ...L.start }, ...book.chapters.map((c, i) => ({ id: `c${i}`, label: `Chapter ${i + 1}, ${c.name}, ${say[c.state]}`, x: L.rows[i].x, y: L.rows[i].y - L.gap / 2, w: L.rows[i].w, h: L.rows[i].h + L.gap }))];
 }
 function spread(g, L, color) {   // cover board, page edges, two curved pages
   const { board: b, left: l, right: r, u } = L, m = b.x + b.w / 2, d = 9 * u;
@@ -527,13 +532,14 @@ function bookScene(g, W, H, L, m) {
   const lines = wrap(g, m.rule ?? b.rule, rs, 600, q.w); let y = L.titleY + rs * 0.35 + fs * 0.42;
   for (const s of lines) { txt(g, s, q.x, (y += rs * 0.82), rs, SOFT, { w: 600 }); y += rs * 0.36; }
   const limit = (L.lost.length ? L.lostY : L.start.y) - L.fs - 4;   // the note is left out where the page has no room (small phones)
-  if (m.note && y + L.fs * 1.25 <= limit) txt(g, m.note, q.x, (y += L.fs * 1.25), L.fs, SOFT, { w: 800, max: q.w });
+  if (m.note && y + L.fs * 1.25 <= limit) txt(g, m.note, q.x, (y += L.fs * 1.25), L.fs, SOFT, { w: 800, max: m.card && L.card.mini ? q.w - L.card.w - 10 : q.w });
   const top = y + 4 * u, room = L.lostY - 15 * u - top, c = selOf(m) || m.chapters[0];
   if (room > 90) framed(g, c.id, q.x, top + 8, q.w, room - 22, 10, 4);   // iPad: the selected chapter's picture fills the page
   if (L.lost.length) {
     txt(g, m.hint ? m.hint[0] : 'Lost chapters', q.x, L.lostY, L.fs + 1, SOFT, { w: 800, max: q.w }); m.lost.forEach((l, i) => lostSquare(g, L.lost[i], l, m.sel === `l${i}`));
     txt(g, m.hint ? m.hint[1] : `${m.lost.filter((l) => l.found).length} of ${m.lost.length} torn pages found`, q.x, L.foundY, L.fs, SOFT, { w: 600, max: q.w });
   }
+  if (m.card) { const r = L.card; g.save(); g.translate(r.x + r.w / 2, r.y + r.h / 2); g.rotate(r.mini ? 0.07 : -0.025); g.fillStyle = 'rgba(60,35,10,0.28)'; rrect(g, -r.w / 2 + 3, -r.h / 2 + 5, r.w, r.h, r.w * 0.04); g.fill(); drawLibraryCard(g, -r.w / 2, -r.h / 2, r.w, r.mini ? { scribble: 2, book: m.id } : { ...m.card, min: 11 }); g.restore(); }
   const off = c.state === 'locked'; button(g, L.start, startLabel(m), off ? '#b9a684' : TEAL, off ? '#4a3a2a' : TEALINK, 18 * Math.min(1.25, Math.max(0.92, u)));
   m.chapters.forEach((ch, i) => chapterRow(g, L.rows[i], i, ch, m.sel === `c${i}`, b.color));
   drawHeader(g, L, 'Books', m.fines);

@@ -28,6 +28,7 @@ import { captureCast } from './cast.mjs';
 import { captureDressing, captureHud, hudSafeArea } from './dressing.mjs';
 import { captureLooks, goldTip, PICTURES } from './looks.mjs';
 import { pagesCheck } from './pages.mjs';
+import { storyCheck } from './story.mjs';
 import { bossClear, lateArrivals } from './boss-clear.mjs';
 import { captureMoments } from './moments.mjs';
 import { phoneTour } from './phone.mjs';
@@ -2795,6 +2796,11 @@ async function pagesFlow(name, viewport) {   // 2.0.1: "How this book works", th
   try { await pagesCheck(browser, { ...devices['iPhone 13 landscape'], viewport, screen: viewport }, URL0, OUT, name, (what, pass, d = '') => record(area, what, !!pass, d)); } catch (e) { record(area, 'the whole flow ran', false, e.message.slice(0, 300) + (e.stack.match(/pages.mjs:\d+/g) || []).join(' ')); }
   return record.list;
 }
+async function storyFlow(name, viewport) {     // 2.1.0: the opening, the library cards and the letter (scripts/qa/story.mjs)
+  const record = recorder(), area = `story/${name}`;
+  try { await storyCheck(browser, { ...devices['iPhone 13 landscape'], viewport, screen: viewport }, URL0, OUT, name, (what, pass, d = '') => record(area, what, !!pass, d)); } catch (e) { record(area, 'the whole flow ran', false, e.message.slice(0, 300) + (e.stack.match(/story.mjs:\d+/g) || []).join(' ')); }
+  return record.list;
+}
 async function bossClearFlow() {   // the chapter is saved when its boss falls, and counted once (scripts/qa/boss-clear.mjs)
   const record = recorder();
   const ctx = await browser.newContext(devices['iPhone 13 landscape']), page = await ctx.newPage(), errs = [];
@@ -3642,6 +3648,7 @@ async function basicsFlow() {
   if (want('roomtext')) for (const [n, w, h] of [['844x390', 844, 390], ['667x331', 667, 331], ['ipad', 1180, 820], ['portrait', 390, 844]]) tasks.push(() => roomTextFlow(n, { width: w, height: h }));
   if (want('specials')) for (const [n, w, h] of [['844x390', 844, 390], ['667x331', 667, 331], ['ipad', 1180, 820], ['portrait', 390, 844]]) tasks.push(() => specialsFlow(n, { width: w, height: h }));
   if (want('pages')) for (const [n, w, h] of [['844x390', 844, 390], ['667x331', 667, 331], ['951x669', 951, 669], ['ipad', 1180, 820], ['portrait', 390, 844]]) tasks.push(() => pagesFlow(n, { width: w, height: h }));
+  if (want('story')) for (const [n, w, h] of [['844x390', 844, 390], ['667x331', 667, 331], ['951x669', 951, 669], ['ipad', 1180, 820], ['portrait', 390, 844]]) tasks.push(() => storyFlow(n, { width: w, height: h }));
   if (want('looks')) tasks.push(() => looksFlow());
   if (want('looks') || want('bossclear')) tasks.push(() => bossClearFlow());
   if (want('looks')) for (const [n, d] of [['phone-844x390', { ...devices['iPhone 13 landscape'], viewport: { width: 844, height: 390 }, screen: { width: 844, height: 390 } }], ['iphone-se', { ...devices['iPhone 13 landscape'], viewport: { width: 667, height: 331 }, screen: { width: 667, height: 375 } }]]) tasks.push(() => momentsFlow(n, d));

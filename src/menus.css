@@ -347,6 +347,7 @@ body:has(#upgrade:not([hidden]), #doors:not([hidden])) #toast { top: auto; botto
 .codex-jump { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; flex: none; } .codex-jump button { min-height: 40px; padding: 4px 12px; }
 .codex-list { list-style: none; padding: 0; display: grid; gap: 3px; margin-top: 5px !important; }
 .codex-list li { display: flex; gap: 8px; align-items: center; min-height: 40px; border-top: 1.5px solid var(--rule); padding: 3px 0; line-height: 1.15; } .codex-list li > div { min-width: 0; }
+.codex-list.letter li.found strong { font-style: italic; font-weight: 700; color: #1f3f7a; } .codex-list.letter li.signed { justify-content: flex-end; font-size: 1.15em; font-style: italic; font-weight: 800; color: #c0182b; } .letter-open { min-height: 44px; }
 .codex-list li.group { min-height: 0; padding: 6px 0 2px; font-weight: 900; color: var(--teal-ink); border-top: 0; }
 .codex-list .icon { flex: none; width: max(40px, calc(48px * var(--ui-scale))); text-align: center; font-size: 22px; font-weight: 900; line-height: 1; } .codex-list .icon .m-ico { width: 34px; height: 34px; vertical-align: middle; } .codex-list .icon .two { width: 40px; height: 24px; }
 .codex-list strong { display: block; font-weight: 900; } .codex-list small { display: block; font-weight: 600; color: var(--soft); }

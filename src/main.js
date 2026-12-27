@@ -37,6 +37,7 @@ import { FX, fxBind, fxClear, fxBounce, fxShelf, fxInkSplash, fxUnlock, fxUpdate
 import { NOISE, newNoise, startRoom, onKill, onHit, fade, bank, reinforce, shhhNeed, shhhPower } from './noise.js';
 import { DEBUG, PERF, DPR_OVERRIDE, stress, $, content, rotated, touch, vw, vh, arena, game, player, courier, uiK, UW, UH, stage, dpr, canvas, viewScale, sound, contentRect, toContent, keys, mouse, settings, progress, stats, rl, zaps, makePlayer, freeQueue, enemies, books, hazards, rings, telegraphs, pickups, particles, texts, flashes, cats, stamps, puddles, HITFX, spawnQueue, isStory, isSurvive, isNoisy, shhhReady, wingDef, tipSeen, markTip, loadJSON, saveJSON, tips, btnDash, btnShhh, BOSS_TRANS, comboMult, orbitRest, orbiterPositions, ORBIT_SCALE, tester, TESTER_KEY, saveProgress, hooks, setProgress, setStats, setRl, setPlayer, setArena, setSpawnQueue, setFps, setRotated, setView, setTester, fps } from './state.js';
 import { showEnding, endsStory } from './pictures.js';
+import { askOpening, cardThen, showCard, storyUp } from './letter-screen.js';
 import { setSetting, toast, showScreen, BEST_KEY, showGameOver, bankRun, bankSoFar, lockLandscape, renderFineBadges, maybeNudge, isStandalone, askDrop, initScreens, stepBossLine, clearBossLine } from './screens.js';
 import { newEvent, updateEvent, forceEvent } from './room-events.js';
 import { freeFresh, renderBuild, closeBuildPop, renderReach } from './build-strip.js';
@@ -45,6 +46,7 @@ import { sim } from './sim.js';
 import { mech, setMechanic, addMechanic } from './mechanics.js';
 import './mechanic-harbour.js';
 import { bookById } from './books.js';
+import { cardOf } from './letter.js';
 import { pagesDue } from './book-pages.js';
 import { PAGES_ON, showPages, closePages, pagesOpen, pagesKey, tipLater } from './page-screen.js';
 import { specialAt, startSpecialRoom, specialState, prepareArena, dropSpot, clearSpot } from './special-rooms.js';
@@ -314,8 +316,8 @@ function pollGamepad() {
     pad.prev[i] = b(i);
   }
 }
-const PAD_BACK = '.nl-later, [data-act=back], [data-act=shopback], [data-act=bagback], [data-act=backupback], [data-act=resume], .art-hit[data-id=back], #btnPageGo';
-const PAD_MAIN = '.menu .primary, .art-hit[data-id=start]';
+const PAD_BACK = '.nl-later, .st-back, [data-act=back], [data-act=shopback], [data-act=bagback], [data-act=backupback], [data-act=resume], .art-hit[data-id=back], #btnPageGo';
+const PAD_MAIN = '.menu .primary, .st-go, .art-hit[data-id=start]';
 function onPadPress(i) {
   sound.init();
   lookSkip();
@@ -328,7 +330,7 @@ function onPadPress(i) {
   if (game.state === 'paused' && i === 9) return resume();
   // Menus: the d-pad moves between the buttons you can see, A presses, B goes back.
   // The librarian choice, the ending, the 2.0 notice and the small cards lie over the screens, so they come first.
-  const host = document.getElementById('newLib') || document.getElementById('whoScreen') || document.getElementById('ending') || document.querySelector('#notice2:not([hidden]), .nudge:not([hidden])') || document.querySelector('.screen:not([hidden])');
+  const host = document.getElementById('newLib') || document.getElementById('storyScreen') || document.getElementById('whoScreen') || document.getElementById('ending') || document.querySelector('#notice2:not([hidden]), .nudge:not([hidden])') || document.querySelector('.screen:not([hidden])');
   if (!host) return;
   // offsetWidth is 0 for anything hidden, itself or by its parent; it also holds for position: fixed and on the turned page.
   const usable = () => [...host.querySelectorAll('button')].filter((b) => b.offsetWidth && !b.disabled).sort((a, b) => a.matches('.back-tl') - b.matches('.back-tl'));   // Back stands first on the screen but is never the first stop
@@ -374,6 +376,7 @@ function startRun(mode = 'endless', wing = 1, opts = {}) {
   sound.init();
   if (mode === 'story' && !opts.resume && !opts.dropOk && !tester.on && askDrop(() => startRun(mode, wing, { ...opts, dropOk: true }), wing)) return;   // a run is waiting
   if (mode === 'story' && !opts.picked && !opts.noGuide && lib.askWho(() => startRun(mode, wing, { ...opts, picked: true }))) return;   // who works tonight?
+  if (!opts.noGuide && !opts.opened && askOpening({ story: mode === 'story', resume: !!opts.resume }, () => startRun(mode, wing, { ...opts, picked: true, opened: true }))) return;   // once: what this night shift is
   lib.closeWho();
   keepAwake();
   forceAuthor(null);
@@ -565,6 +568,7 @@ function settleRoom() {
   if (wingDone) endSavedRun();
   const noisePay = wingDone ? bankNoise() : 0;   // clearing the wing banks the pot
   game.wingCleared = wingDone;
+  game.firstClear = wingDone && !tester.on && !progress.cleared.includes(game.wingN);   // before it is banked: the card in the back of a finished book comes once
   if (wingDone) bankRun('c'); else bankSoFar();
   return (game.settled = { bonus, fine, wingDone, noisePay });
 }
@@ -1083,7 +1087,7 @@ function step(dt) {
   burstBudget.reset();
   if (game.state !== 'dying') game.timeScale = rampTime(game.timeScale, dt);
   const sdt = dt * game.timeScale;
-  if (game.state === 'playing' || (game.state === 'waveclear' && !lib.newsUp())) game.playTime += dt;
+  if (game.state === 'playing' || (game.state === 'waveclear' && !lib.newsUp() && !storyUp())) game.playTime += dt;
   game.trauma = Math.max(0, game.trauma - dt * 1.5);
   game.flash = Math.max(0, game.flash - dt * 2.5);
   stepBossLine(dt);
@@ -1122,7 +1126,7 @@ function step(dt) {
 
 /** A chapter is over, won or lost: anyone newly rescued is shown first. The bot goes straight on. */
 // The result is banked and logged first: closing the app on that screen loses nothing. showGameOver() gets the same numbers back.
-function endShift(next) { if (botDrive) next(); else if (!lib.newsUp()) { bankRun(game.wingCleared ? 'c' : 'd'); releaseTouches(); lib.announce(next); } }
+function endShift(next) { if (botDrive) next(); else if (!lib.newsUp() && !storyUp()) { bankRun(game.wingCleared ? 'c' : 'd'); releaseTouches(); lib.announce(() => cardThen(next)); } }
 
 // ---- Guided first room (v1.13.0): three beats (move, DASH, SHHH), skippable, only on a brand-new player's first story run ----
 function playerSaves() {
@@ -2021,7 +2025,7 @@ if (DEBUG) {
       startWave(specialRoom(wing));
       return true;
     },
-    redrawNotice, ending: () => showEnding(() => {}), hudRightTop: () => hudRightTop(), hudSeen: () => hudSeen(), get special() { return specialState(); }, clearSpot: (x, y) => clearSpot(x, y, HELP),
+    redrawNotice, ending: () => showEnding(() => {}), bookCard: (id) => showCard(cardOf({ cleared: bookById(id).main }, id)), hudRightTop: () => hudRightTop(), hudSeen: () => hudSeen(), get special() { return specialState(); }, clearSpot: (x, y) => clearSpot(x, y, HELP),
     startAuthor: (kind, wing = 1, room) => {   // 2.1: any rogue author in any room
       startRun('story', wing, { noGuide: true, dropOk: true });
       const k = forceAuthor(kind);
