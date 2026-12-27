@@ -48,19 +48,19 @@ export async function storyLinesFlow({ browser, devices, url, recorder, shot, ro
     });
   }
   // The chapter 5 lines where they show: the room 1 banner, the boss's line, the cleared line.
-  await flow('chapters', '667', [], async (page, area) => {
+  for (const [size] of SIZES) await flow('chapters', size, [], async (page, area) => {
     for (const w of [1, ...FIVES]) {
       await start(page, w);
       await page.waitForFunction(() => __overdue.game.bannerT > 0.3 && __overdue.game.bannerT < 1.4, null, { timeout: 15000 }).catch(() => {});
-      await shot(page, `story-667-intro-${w}`);
+      await shot(page, `story-${size}-intro-${w}`);
       if (w === 1) continue;
       await page.evaluate((n) => { const O = __overdue; O.god(); O.startWave(n); }, rooms(w));
       await page.waitForSelector('#bossLine:not([hidden])', { timeout: 30000 });
       record(area, `chapter ${w}: the boss's line is on screen whole`, await inside(page, '#bossLine'), await page.textContent('#bossLine'));
-      await shot(page, `story-667-taunt-${w}`);
+      await shot(page, `story-${size}-taunt-${w}`);
     }
   });
-  for (const size of ['667', '951']) {
+  for (const [size] of SIZES) {
     await flow('cleared', size, [], async (page, area) => {
       for (const w of FIVES) {
         await start(page, w);
@@ -102,14 +102,14 @@ export async function storyLinesFlow({ browser, devices, url, recorder, shot, ro
       for (const n of ['Archive', 'Map Room']) { await page.tap(`#story .art-hit[aria-label^="Lost chapter ${n},"]`); await shot(page, `story-${size}-book-${n[0].toLowerCase()}`); }
     });
   }
-  await flow('pickup', '667', [], async (page, area) => {
+  for (const [size] of SIZES) await flow('pickup', size, [], async (page, area) => {
     await page.evaluate(() => { const p = JSON.parse(localStorage.getItem('overdue.progress.v1')); p.books.pages = []; p.books.opened = 1; localStorage.setItem('overdue.progress.v1', JSON.stringify(p)); });
     await page.reload(); await page.waitForFunction(() => window.__overdue);
     await start(page, 4);
     await page.evaluate(() => { const O = __overdue; O.god(); O.startWave(2); window.__qaLoud = setInterval(() => { O.game.noise.n = 1; if (O.page) { O.player.x = O.page.x; O.player.y = O.page.y; clearInterval(window.__qaLoud); } }, 50); });
     await page.waitForFunction(() => document.getElementById('toast').textContent.includes('card in the back'), null, { timeout: 30000 });
     record(area, 'the page says its line when picked up, whole', await inside(page, '#toast'), await page.textContent('#toast'));
-    await shot(page, 'story-667-pickup');
+    await shot(page, `story-${size}-pickup`);
   });
   return record.list;
 }
