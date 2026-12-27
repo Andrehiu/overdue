@@ -313,7 +313,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/letter.test.js` | 51 | The opening, the cards in the back of the books and the letter in the Codex: when they come, and the words as the owner approved them. |
 | `test/librarian-news.test.js` | 47 |  |
 | `test/librarians.test.js` | 579 | The playable librarians (src/librarians.js, src/small-duel.js): pure rules, no DOM. `LIB_BALANCE=1 node --test test/librarians.test.js` |
-| `test/library-card.test.js` | 30 | The library card: one drawing for the card screen, the open book, the Codex letter and the ending. |
+| `test/library-card.test.js` | 31 | The library card: one drawing for the card screen, the open book, the Codex letter and the ending. |
 | `test/look-moments.test.js` | 49 |  |
 | `test/menu-foes.test.js` | 11 | Which portrait a menu shows (src/art/menu-foes.js): the author in his own chapter wears his prop. |
 | `test/menu-style.test.js` | 33 | The 2.2 menu style (docs/style-menus.md): readable colours, nothing under 11 px, no downloads, an icon for every Renovation. |

@@ -14,16 +14,17 @@ test('every book has its card: its name, the whole line in at most four rows, no
   for (const b of BOOKS) for (const w of [150, 300, 500]) {
     const c = stub(), h = drawLibraryCard(c, 5, 5, w, { book: b.id, line, min: 11 });
     assert.equal(h, cardHeight(w)); assert.equal(c.depth, 0); assert.ok(c.said.includes(b.name));
-    const rows = c.said.filter((t) => t !== b.name && t !== 'Borrowed by'); assert.equal(rows.join(' '), line); assert.ok(rows.length <= 4); assert.ok(rows.every((t) => t.includes(' ')), 'no word alone on a row');
+    const rows = c.said.filter((t) => t !== b.name && t !== 'Borrowed by: nobody'); assert.equal(rows.join(' '), line); assert.ok(rows.length <= 4); assert.ok(rows.every((t) => t.includes(' ')), 'no word alone on a row');
   }
 });
 test('the line is written letter by letter', () => {
   const c = stub(); drawLibraryCard(c, 0, 0, 300, { book: 'western', line: 'After that, I struck first.', k: 0.5 }); assert.equal(c.said.slice(2).join(' ').trim(), 'After that, I');
-  const d = stub(); drawLibraryCard(d, 0, 0, 300, { book: 'western', line: 'After that, I struck first.', k: 0 }); assert.deepEqual(d.said, ['The Western', 'Borrowed by']);
+  const d = stub(); drawLibraryCard(d, 0, 0, 300, { book: 'western', line: 'After that, I struck first.', k: 0 }); assert.deepEqual(d.said, ['The Western', 'Borrowed by: nobody']);
 });
 test('no stamp until it falls; its letters and his name', () => {
   const said = (o) => { const c = stub(); drawLibraryCard(c, 0, 0, 300, o); assert.equal(c.depth, 0); return c.said; };
   assert.ok(!said({ stamp: 0 }).includes('O') && !said().includes('O'));
   for (const o of [{ stamp: 0.3 }, { stamp: 1 }, { stamp: 1, split: 0.5 }, { stamp: 1, split: 1 }]) { const t = said(o); assert.ok(t.includes('O') && t.includes('VERDUE')); }
+  assert.ok(said().includes('Borrowed by') && !said({ stamp: 1 }).includes('Borrowed by: nobody'), 'the empty card leaves it open');
   assert.ok(said({ sign: true }).includes(NAME)); const b = stampBox(10, 10, 300); assert.ok(b.x > 10 && b.x + b.w < 310 && b.y + b.h < 10 + cardHeight(300));
 });
