@@ -21,7 +21,7 @@ export async function pagesCheck(browser, dev, url, out, tag, ok) {
   const open = async (seen = [], extra = '') => {
     const ctx = await browser.newContext({ ...dev, pages: true }), page = await ctx.newPage(), errs = [];
     page.on('pageerror', (e) => errs.push(e.message));
-    await page.goto(url); await page.evaluate((seen) => { localStorage.clear(); localStorage.setItem('overdue.tips.v1', JSON.stringify({ seen: ['a2hs-off', 'bag-unlock', 'guided-room', 'firstrun', ...seen] })); }, seen);
+    await page.goto(url); await page.evaluate((seen) => { localStorage.clear(); localStorage.setItem('overdue.tips.v1', JSON.stringify({ seen: ['a2hs-off', 'bag-unlock', 'guided-room', 'firstrun', 'story-opening', ...seen] })); }, seen);
     await page.goto(url + extra); await page.waitForFunction(() => window.__overdue); await page.evaluate(() => (__overdue.unlockAll(), __overdue.setProgress({ ...__overdue.progress, cleared: Array.from({ length: 42 }, (_, i) => i + 1) })));
     return { ctx, page, errs, state: () => page.evaluate(() => ({ state: __overdue.game.state, pages: !document.querySelector('#bookpage').hidden, t: __overdue.game.waveT, seen: __overdue.tipsSeen() })) };
   };

@@ -4,7 +4,7 @@ import './book-art.js';
 import { drawPicture } from './art/shelf.js';
 import { drawWho } from './art/librarians.js';
 import { drawFoe, foeFor } from './art/menu-foes.js';
-import { $, progress } from './state.js';
+import { $, progress, tips } from './state.js';
 import { BOOKS, isBuilt } from './books.js';
 import { isOpen } from './book-progress.js';
 import { LIBRARIANS } from './librarians.js';
@@ -12,6 +12,8 @@ import { hintFor } from './torn-pages.js';
 import { WINGS, bossRoom } from './story.js';
 import { chapterBoss } from './boss-names.js';
 import { CUT, PAGE_LINES, bossNote } from './story-lines.js';
+import { letterRows, isSigned } from './letter.js';
+import { NAME } from './art/library-card.js';
 import { CREATURES, isMet } from './codex-creatures.js';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
@@ -27,7 +29,15 @@ function canvas(w, h, draw) {
   return c;
 }
 
+/** Every line he wrote on the library cards, in order; his name under it once the ending has told it. */
+function renderLetter() {
+  const list = $('#codexLetter'); list.textContent = '';
+  for (const r of letterRows(progress)) { const li = el('li', r.line ? 'found' : 'locked'), body = el('div'); body.append(el('strong', '', r.line || '???'), el('small', '', r.line ? r.book : `In the back of ${r.book}`)); li.append(body); list.appendChild(li); }
+  if (isSigned(progress, tips.seen)) list.appendChild(el('li', 'signed', NAME));
+}
+
 export function renderCodexBooks(codex) {
+  renderLetter();
   const notes = $('#codexCreatures'), pages = $('#codexPages'), who = $('#codexWho');
   notes.textContent = pages.textContent = who.textContent = '';
   for (const b of built()) {

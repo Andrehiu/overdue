@@ -33,6 +33,7 @@ import { drawWade } from './art/sunken.js';
 import { shadowK, drawWorms, drawEnemy as drawArtEnemy } from './enemy-art.js';
 import { drawHarbourmaster } from './art/harbourmaster.js';
 import { covered } from './pictures.js';
+import { storyUp } from './letter-screen.js';
 import { titleCovers } from './title-shelf-live.js';
 import { motion } from './bookshelf.js';
 import { drawHelperCat } from './art/cat.js';
@@ -441,7 +442,7 @@ function takeStock() {
   share = game.time < shareT ? to : follow(share, to, game.time - shareT); shareT = game.time; setShare(share);
 }
 export function render() {
-  if (covered() || (game.state === 'title' && titleCovers())) return;   // the ending picture or the title fills the screen: nothing under it to draw
+  if (covered() || storyUp() || (game.state === 'title' && titleCovers())) return;   // the ending picture or the title fills the screen: nothing under it to draw
   const s = viewScale * dpr;
   setLookScale(s);
   const tr = game.trauma * game.trauma;

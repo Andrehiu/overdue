@@ -3,7 +3,7 @@
 // when each one appears and hands over what a tap may do, through initBookshelf().
 import './book-art.js';
 import { SHELF_CSS, OPEN_S, backBox, layoutShelf, drawShelf, mainBook, shelfHits, layoutBook, drawOpenBook, bookHits, layoutNotice, drawNotice, noticeHits, drawLostCard, mountHits, freeShelf } from './art/shelf.js';
-import { $, progress, saveProgress, setProgress, settings, sound, tester, touch } from './state.js';
+import { $, progress, saveProgress, setProgress, settings, sound, tester, tips, touch } from './state.js';
 import { BOOKS, bookOf } from './books.js';
 import { bagUnlocked } from './meta.js';
 import { bookModel, lostNews, lockedWhy, playable, selFor, shelfModel, spineState, wingOfSel } from './book-menu.js';
@@ -11,7 +11,7 @@ import { bookModel, lostNews, lockedWhy, playable, selFor, shelfModel, spineStat
 /** The "Overdue 2.0" notice, for everyone since v2.0.0. QA flows that aren't about it switch it off, or it would cover their title. */
 export const NOTICE_ON = !window.__qaNoNotice;
 
-const act = { start: () => {}, leave: () => {}, shelf: () => {} };   // set by screens.js
+const act = { start: () => {}, leave: () => {}, shelf: () => {}, card: () => {} };   // set by screens.js
 const style = document.createElement('style'); style.textContent = SHELF_CSS; document.head.appendChild(style);
 const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)');
 export const motion = () => settings.motion && !reduced?.matches;
@@ -43,7 +43,7 @@ function surface(host) {
 
 // ---- the shelf and the open book (screen #story) ----
 const shelfNow = () => shelfModel(progress, { tester: tester.on, msg: view.msg, sel: view.press });
-const bookNow = () => bookModel(progress, view.book, view.sel, { tester: tester.on, waiting: act.waitingWing?.() });
+const bookNow = () => bookModel(progress, view.book, view.sel, { tester: tester.on, waiting: act.waitingWing?.(), seen: tips.seen });
 
 /** The TESTER line, where nothing else is: left of the shelf's line of text, or in the book's header between Back and Renovations. */
 function placeTester(L, safe) {
@@ -100,6 +100,7 @@ function tap(id) {
     openBook(book.id);
   } else {
     if (id === 'back') Object.assign(view, { name: 'shelf', openAt: 0 });
+    else if (id === 'card') return act.card(bookNow().card);
     else if (id === 'start') { const w = wingOfSel(view.book, view.sel); if (playable(progress, w, tester.on)) return act.start(w); }
     else view.sel = id;
   }
@@ -170,4 +171,4 @@ export function showLostCard(wing) {
   requestAnimationFrame(paint);
 }
 
-export function initBookshelf({ start, leave, shelf, waitingWing }) { Object.assign(act, { start, leave, shelf, waitingWing }); }
+export function initBookshelf({ start, leave, shelf, waitingWing, card }) { Object.assign(act, { start, leave, shelf, waitingWing, card }); }

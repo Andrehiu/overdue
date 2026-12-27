@@ -180,6 +180,7 @@
       <h2>Library Codex</h2>
       <p id="codexProgress" class="muted"></p>
       <nav class="codex-jump" aria-label="Jump to">
+        <button type="button" data-jump="codexLetter">Letter</button>
         <button type="button" data-jump="codexCombos">Combos</button>
         <button type="button" data-jump="codexMasters">Masterworks</button>
         <button type="button" data-jump="codexCreatures">Enemies</button>
@@ -187,6 +188,7 @@
         <button type="button" data-jump="codexWho">Librarians</button>
       </nav>
       <div class="cols codex-cols">
+        <div><h3>The Letter<small class="cap">from the back of the books</small></h3><button type="button" data-act="opening" class="letter-open">Read the opening again</button><ul id="codexLetter" class="codex-list letter"></ul></div>
         <div><h3>Collected Works<small class="cap">perk combos</small></h3><ul id="codexCombos" class="codex-list"></ul></div>
         <div><h3>Masterworks<small class="cap">max-level bonuses</small></h3><ul id="codexMasters" class="codex-list"></ul></div>
         <div><h3>Field Notes<small class="cap">enemies you have met</small></h3><ul id="codexCreatures" class="codex-list"></ul></div>

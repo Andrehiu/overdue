@@ -25,6 +25,7 @@ const TASKS = [
   ['A special room (2.1)', 'one pure file in `src/specials/` + `index.js`; the contract and the glue: `src/special-rooms.js`; which room: `story.js` `SPECIAL_ROOMS`'],
   ['Player feel (move, dash, fire)', '`main.js` `updatePlayer()`, `fire()`, `spawnBook()`'],
   ['How this book works (two pages per book)', '`src/book-pages.js` (words, which room) · `src/page-screen.js` (the screen) · `src/page-pics.js` (pictures) · CSS `#bookpage`'],
+  ['The story: opening, library cards, letter', '`src/letter.js` (words, when) · `src/letter-screen.js` (screens) · `src/art/opening.js` (pictures) · `src/art/library-card.js` (the card) · CSS `.codex-list.letter`'],
   ['A menu / screen', '`index.html` `<section id=…>` + `src/screens.js` `SCREENS`, the `data-act` click handler, `render*()` for that screen · CSS in `src/menus.css` (scope tokens to the component)'],
   ['HUD, drawing, lighting', '`src/render.js` `drawHUD()`, `render()`, `buildBackground()`, `renderLights()`'],
   ['Shared state (world, canvas, saves)', '`src/state.js`: read it from anywhere; to reassign a `let`, use its `setXxx()`; screens call game code through `hooks`'],
