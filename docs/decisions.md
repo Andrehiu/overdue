@@ -8,7 +8,43 @@ Left out: choices the owner made, plain bug fixes with one right answer, and cod
 "None" = the maker says nothing else was considered. "None on record" / "none written down" = nobody noted it. Never invent an option afterwards.
 Backfilled on 27 Dec from the notes and the helpers' reports since 23 Dec; choices made before that, or never reported, are missing.
 
-## Story, 2.1.0 (not live, easy to change)
+## Ranked by impact
+Most consequential first: hard to undo or touches saves and balance, then what every player sees, then details. Show the owner this part, never the whole list. Every row not named here is a detail.
+
+| Rank | Row | Chosen | Other options | Why it matters |
+|---|---|---|---|---|
+| 1 | 84, 111 | Weak perks hit harder, but only in the story | None on record | It changes how hard the story is for every player. In test games those builds went from winning 6 to 29% of chapters to 31 to 44%. |
+| 2 | 110 | A shift is saved at the start of each room | None on record | Close the game on the perk cards and you play that room again. |
+| 3 | 1 | The twist: O. VERDUE was his real name, and everyone read it as the late stamp | An ordinary name on the cover | The whole story hangs on it. |
+| 4 | 74, 107 | In a fight, danger is brightest and your own hits are toned down to about 60% | None on record | It changes how every fight looks. Too calm would make your attacks feel weak. |
+| 5 | 82, 116 | The picture is a little less sharp on big screens | A lower limit for everyone (made iPads blurry) | It fixed your lag, and everyone sees it. |
+| 6 | 149 | Library and looks purchases go in a new part of the save | None | Hard to undo: after 2.2, going back to an older version would lose what players bought. |
+| 7 | 146 | Café snack: +10% fines, on top of the Fine Collector bonus | None | It decides how fast players can buy everything. |
+| 8 | 152 | One tap buys a look: no "are you sure?", no refund | None on record | A wrong tap can cost hundreds of fines. |
+| 9 | 4 | Only chapter 1 and the seven finales got new story lines | Rewrite all 43 chapters | Most chapters still tell jokes instead of the story. |
+| 10 | 69 | If you missed the ending, you can watch it from the last book | Win the last chapter again | Players who had already finished get the ending without a fight. |
+| 11 | 86 | Quit to title keeps your shift, with one tap | see row | |
+| 12 | 3 | The seven final bosses are voices in his head; the smaller ones are his made-up names | see row | |
+| 13 | 5 | Losing shows vague lines first, "Draft 14" only near the end | see row | |
+| 14 | 2 | His story is one line per finished book, on a library card | see row | |
+| 15 | 62 | The Ghostwriter sinks down whole and looks at you | see row | |
+| 16 | 85 | Chapter 1, room 3 has one tougher enemy | see row | |
+| 17 | 80 | Nothing hurts for 1 second after a boss arrives | see row | |
+| 18 | 134 | Never go back to version 1.31, only fix forward | see row | |
+| 19 | 124 | The explanation pages made the game file 18% bigger | see row | |
+| 20 | 87 | Ripples at your feet show you're slow, without the word SLOW | see row | |
+| 21 | 106 | The "+1 coin" pop-ups went too | see row | |
+| 22 | 102 | Dropped hearts are twice as big | see row | |
+| 23 | 75 | At most two red danger lanes at once | see row | |
+| 24 | 76 | Final bosses get a 2-second entrance; a tap skips it | see row | |
+| 25 | 7 | The opening is three pictures of angry books | see row | |
+| 26 | 38 | Returning players see the opening too | see row | |
+| 27 | 79 | At most one New librarian! screen per chapter | see row | |
+| 28 | 131 | The same words everywhere: enemies, fines, streak, combo | see row | |
+| 29 | 123 | Reset progress repeats the story, but not the explanation pages | see row | |
+| 30 | 99 | Known flaw: three perk hats can cover part of The Cat's eyes | see row | |
+
+## Story, 2.1.0 (live)
 | # | Chosen | Other options | Why |
 |---|---|---|---|
 | 1 | The twist: the first book was signed O. VERDUE and everyone read it as the late stamp | An ordinary real name on the cover (the first version) | It explains the game's title and why nobody borrowed the books |

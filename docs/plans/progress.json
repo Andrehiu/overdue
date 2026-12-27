@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-26T17:09:24Z",
- "headline": "2.0.1 is live. The story gets built from 09:05 on Sunday.",
+ "updated": "2026-12-27T06:11:33Z",
+ "headline": "2.1.0, the story, is live. Next: the library and the looks.",
  "stages": [
   {
    "id": "s01",
@@ -365,6 +365,11 @@
   }
  ],
  "log": [
+  {
+   "id": "l99",
+   "at": "2026-12-27T06:11:33Z",
+   "text": "2.1.0 is live: O. Verdue's story, from the opening to the stamp"
+  },
   {
    "id": "l98",
    "at": "2026-12-26T17:09:24Z",
