@@ -25,6 +25,7 @@
 // The torn page is 2 drawImage + 2 sparkle fills. No image files, no filters, no shadowBlur, no network, no storage.
 
 import { drawLibraryCard } from './library-card.js';
+import { ENDING_OFFER } from '../letter.js';
 import { BOOKS as LIST, isBuilt } from '../books.js';
 import { WINGS } from '../story.js';
 import { TAU, INK, GOLD, light, dark, tEll, tBox, tPoly, toon, fillEll, stroke, eyeWhite } from '../toon.js';
@@ -485,6 +486,8 @@ export function layoutBook(W, H, safe, nLost = 5) {
   // the library card of a finished book: small, above the lost chapters where a book has them, else on the free part of the page
   if (nLost) { const cw = Math.max(76, Math.min(100 * u, iw * 0.24)), ch = cw * 0.62; L.card = { x: ix + iw - cw, y: sy - 8 - ch, w: cw, h: ch, mini: true }; }
   else { const pic = L.lostY - 15 * u - L.titleY - 70 * u > 90, top = pic ? L.lostY - 22 * u : L.titleY + 62 * Math.min(1.3, u), room = L.start.y - top - 14 * u, ch = Math.min(room, iw * 0.62 * 0.92); L.card = { x: ix + (iw - ch / 0.62) / 2, y: top + (L.start.y - top - ch) / 2, w: ch / 0.62, h: ch }; }
+  // an ending not seen yet stands where the card is (only The Unwritten, which has no lost chapters): one line and one button
+  if (!nLost) { const bw = Math.min(iw, Math.max(220, 240 * Math.min(1.3, u))), bh = Math.max(46, 48 * Math.min(1.3, u)); L.offer = { x: ix + (iw - bw) / 2, y: Math.min(L.start.y - bh - 12, L.card.y + L.card.h / 2 + 4), w: bw, h: bh }; }
   return L;
 }
 const locksWhy = (book) => { const i = book.chapters.findIndex((c) => c.state === 'locked'); return i > 0 ? `Clear chapter ${i} first` : 'Locked'; };
@@ -493,7 +496,7 @@ const startLabel = (book) => { const c = selOf(book) || book.chapters[0]; return
 export function bookHits(L, book) {
   const say = { cleared: 'cleared', new: 'new', locked: 'locked' };
   return [{ id: 'back', label: 'Books', ...L.back }, ...book.lost.map((l, i) => ({ id: `l${i}`, label: l.found ? `Lost chapter ${l.name}, found` : 'A lost chapter, not found yet', ...L.lost[i] })),
-    ...(book.card ? [{ id: 'card', label: `The card in the back: ${book.card.line}`, ...L.card }] : []), { id: 'start', label: startLabel(book), ...L.start }, ...book.chapters.map((c, i) => ({ id: `c${i}`, label: `Chapter ${i + 1}, ${c.name}, ${say[c.state]}`, x: L.rows[i].x, y: L.rows[i].y - L.gap / 2, w: L.rows[i].w, h: L.rows[i].h + L.gap }))];
+    ...(book.ending ? [{ id: 'ending', label: `${ENDING_OFFER} Watch the ending`, ...L.offer }] : []), ...(book.card ? [{ id: 'card', label: `The card in the back: ${book.card.line}`, ...L.card }] : []), { id: 'start', label: startLabel(book), ...L.start }, ...book.chapters.map((c, i) => ({ id: `c${i}`, label: `Chapter ${i + 1}, ${c.name}, ${say[c.state]}`, x: L.rows[i].x, y: L.rows[i].y - L.gap / 2, w: L.rows[i].w, h: L.rows[i].h + L.gap }))];
 }
 function spread(g, L, color) {   // cover board, page edges, two curved pages
   const { board: b, left: l, right: r, u } = L, m = b.x + b.w / 2, d = 9 * u;
@@ -544,6 +547,7 @@ function bookScene(g, W, H, L, m) {
     txt(g, m.hint ? m.hint[1] : `${m.lost.filter((l) => l.found).length} of ${m.lost.length} torn pages found`, q.x, L.foundY, L.fs, SOFT, { w: 600, max: q.w });
   }
   if (m.card) { const r = L.card; g.save(); g.translate(r.x + r.w / 2, r.y + r.h / 2); g.rotate(r.mini ? 0.07 : -0.025); g.fillStyle = 'rgba(60,35,10,0.28)'; rrect(g, -r.w / 2 + 3, -r.h / 2 + 5, r.w, r.h, r.w * 0.04); g.fill(); drawLibraryCard(g, -r.w / 2, -r.h / 2, r.w, r.mini ? { scribble: 2, book: m.id } : { ...m.card, min: 11 }); g.restore(); }
+  if (m.ending) { const r = L.offer, size = Math.max(15, 19 * Math.min(1.3, u)); txt(g, ENDING_OFFER, r.x + r.w / 2, r.y - Math.max(10, 12 * u), size, BROWN, { a: 'center', w: 800, max: q.w }); button(g, r, 'Watch the ending', GOLD, INK, 18 * Math.min(1.25, Math.max(0.92, u))); }
   const off = c.state === 'locked'; button(g, L.start, startLabel(m), off ? '#b9a684' : TEAL, off ? '#4a3a2a' : TEALINK, 18 * Math.min(1.25, Math.max(0.92, u)));
   m.chapters.forEach((ch, i) => chapterRow(g, L.rows[i], i, ch, m.sel === `c${i}`, b.color));
   drawHeader(g, L, 'Books', m.fines);

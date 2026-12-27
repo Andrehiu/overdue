@@ -1,7 +1,7 @@
 // The opening, the cards in the back of the books and the letter in the Codex: when they come, and the words as the owner approved them.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { OPENING, LETTER, OPENING_FLAG, ENDING_FLAG, isStoryFlag, openingDue, cardDue, cardOf, letterRows, isSigned, CARD, cardTap } from '../src/letter.js';
+import { OPENING, LETTER, OPENING_FLAG, ENDING_FLAG, isStoryFlag, endingPending, openingDue, cardDue, cardOf, letterRows, isSigned, CARD, cardTap } from '../src/letter.js';
 import { BOOKS } from '../src/books.js';
 import { bookModel } from '../src/book-menu.js';
 import { layoutBook, bookHits } from '../src/art/shelf.js';
@@ -36,7 +36,7 @@ test('players who finished books before find their lines; his name only after th
 });
 test('the open book: a tappable card once earned, clear of the title row, the lost chapters and Start', () => {
   for (const [W, H] of [[951, 669], [844, 390], [667, 331], [1180, 820]]) for (const b of BOOKS) {
-    const m = bookModel(cleared(all), b.id, 'c0'), L = layoutBook(W, H, {}, m.lost.length), hit = bookHits(L, m).find((h) => h.id === 'card'); assert.ok(hit, b.id);
+    const m = bookModel(cleared(all), b.id, 'c0', { seen: [ENDING_FLAG] }), L = layoutBook(W, H, {}, m.lost.length), hit = bookHits(L, m).find((h) => h.id === 'card'); assert.ok(hit, b.id);
     const bottom = m.lost.length ? L.lost[0].y : L.start.y; assert.ok(hit.y >= L.left.y && hit.y + hit.h <= bottom && hit.x >= L.inner.x - 1 && hit.x + hit.w <= L.inner.x + L.inner.w + 1, `${b.id} ${W}x${H} ${JSON.stringify(hit)}`);
     assert.ok(hit.w >= 44 && hit.h >= 40, `${b.id} ${W}x${H} ${hit.w}x${hit.h}`);
     if (m.lost.length) assert.ok(!bookModel(cleared(all), b.id, 'l0').card, 'a lost chapter picked: its own words need the room');
@@ -53,4 +53,11 @@ test('the card: drumming completes the line, then it stands for 0.8 s; an untouc
   const [show, close, ...more] = drum(0.2, true); assert.equal(show[0], 'show'); assert.equal(close[0], 'close'); assert.equal(more.length, 0); assert.ok(close[1] - show[1] >= CARD.stand - 1e-9 && close[1] < 1.7, JSON.stringify([show, close]));
   const full = CARD.from + CARD.write; assert.equal(cardTap(full + 0.7), null); assert.equal(cardTap(full + 0.81), 'close', 'written by itself: one tap'); assert.equal(cardTap(0.3), null);
   assert.deepEqual(drum(0.2, false).map((d) => d[0]), ['close'], 'motion off: it is all there at once');
+});
+test('an ending never seen is offered in The Unwritten, where the card is', () => {
+  const done = cleared(all);
+  assert.ok(endingPending(done) && !endingPending(done, [ENDING_FLAG]) && !endingPending(cleared([1, 2])));
+  const offer = bookModel(done, 'unwritten', 'c0'), seen = bookModel(done, 'unwritten', 'c0', { seen: [ENDING_FLAG] });
+  assert.ok(offer.ending && !offer.card && !seen.ending && seen.card.sign);
+  assert.ok(!bookModel(done, 'horror', 'c0').ending, 'only the last book');
 });

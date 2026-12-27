@@ -28,6 +28,9 @@ export function cardDue({ story = false, wing = 0, first = false, progress = {} 
 }
 /** His name stands under it only once the ending has told it. */
 export const isSigned = (progress, seen = []) => isBookFinished(progress, 'unwritten') && seen.includes(ENDING_FLAG);
+/** The Unwritten is finished and the ending was never seen (closed before the stamp, or finished before 2.1.0): its open book offers it. */
+export const endingPending = (progress, seen = []) => isBookFinished(progress, 'unwritten') && !seen.includes(ENDING_FLAG);
+export const ENDING_OFFER = 'He’s still holding out a book.';
 /** The card in the back of this book, or null while the book isn't finished. */
 export const cardOf = (progress, bookId, seen = []) => (LETTER[bookId] && isBookFinished(progress, bookId) ? { book: bookId, line: LETTER[bookId], sign: bookId === 'unwritten' && isSigned(progress, seen) } : null);
 /** The card's seconds: it slides in, the line writes itself, and a tap puts it away only once the whole line has stood there for `stand`: the last throws of a fight are taps too. */
