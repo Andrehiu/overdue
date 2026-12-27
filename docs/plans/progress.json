@@ -330,22 +330,16 @@
  ],
  "next": [
   {
-   "id": "n18",
+   "id": "n21",
    "order": 1,
-   "title": "Play 2.0.1 on your phone",
-   "detail": "Especially a crowded Sunken Stacks room: is the lag gone, and can you tell your attacks from the enemy's?"
+   "title": "Play the story on your phone",
+   "detail": "Start any chapter: the opening comes first. The bottom of the title should say v2.1.0."
   },
   {
-   "id": "n19",
+   "id": "n22",
    "order": 2,
-   "title": "The story",
-   "detail": "You said yes. Three helpers build it from Sunday 09:05, then a full check, then your ship."
-  },
-  {
-   "id": "n20",
-   "order": 3,
-   "title": "The library and looks",
-   "detail": "Built. Needs the 2.0.1 fixes added, a full check and your ship. After Sunday 27 Dec."
+   "title": "The library and looks (2.2)",
+   "detail": "Built. The story is being added to it now, then a full check and your ship."
   }
  ],
  "asks": [
