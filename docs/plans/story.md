@@ -25,6 +25,7 @@ Intro becomes: Clock in. Nobody remembers hiring you.
 | The Unwritten | The Ghostwriter | the writer himself | Somebody has been writing all of this. | The last line is mine. | The page is yours. |
 
 ## The letter: one line on the card in the back of each finished book
+Heading on these cards: "Borrowed by: nobody". Only the ending's card says "Borrowed by" with an empty line.
 1. I wrote a book and signed it. They put it in the returns bin.
 2. So I hid the next one under another name. It sank.
 3. I read one out loud. Somebody said SHHH!
