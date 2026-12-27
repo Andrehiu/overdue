@@ -550,7 +550,7 @@ const G0 = COL.ghost, GU = 28, FACE_Y = -39, GROUND = 62, NIB = 25, WZ = 1.45, W
 /** How big he is drawn, about his middle: 1 = 220 x 270 at r 50, 0.75 = 165 x 203. Only the figure: hitbox, words, letters, warnings, targets and borrowed bosses keep their sizes. */
 export const GHOST_SCALE = 0.75;
 const figK = (e) => (e.r || 50) / GU * GHOST_SCALE;   // figure units: the owner's drawing, hitbox middle at (0, -10)
-const GDUR = { write: 1.8, alive: 1.4, warnStrike: 1, strike: 0.45, warnErase: 1.2, erase: 1.2, rewrite: 1.8, borrow: 2.6, defeated: 2.4, reveal: 3.4 };
+const GDUR = { write: 1.8, alive: 1.4, warnStrike: 1, strike: 0.45, warnErase: 1.2, erase: 1.2, rewrite: 1.8, borrow: 2.6, defeated: 2, reveal: 3.4 };
 const robePath = (q) => { q.moveTo(-34, -30); q.bezierCurveTo(-34, -88, 34, -88, 36, -30); q.bezierCurveTo(46, 4, 56, 30, 61, 54); q.quadraticCurveTo(0, 66, -57, 54); q.bezierCurveTo(-52, 30, -46, 6, -34, -30); q.closePath(); };
 const robe = () => part('ug|robe', [-62, -80, 66, 66], (g) => {
   g.beginPath(); robePath(g); g.fillStyle = G0.ink; g.fill(); g.save(); g.clip(); g.fillStyle = '#33274a'; g.beginPath(); g.ellipse(-16, -30, 26, 48, 0.12, 0, TAU); g.fill(); g.fillStyle = G0.ink; g.beginPath(); g.ellipse(-9, -22, 27, 52, 0.12, 0, TAU); g.fill();
@@ -580,7 +580,6 @@ const facePage = (m, ph) => part(`ug|face|${m}|${ph}`, [-27, -30, 27, 30], (g) =
   if (m === 'angry') { g.fillStyle = c; g.beginPath(); g.moveTo(-6, 6.6); g.quadraticCurveTo(0, 1.4, 7, 6); g.quadraticCurveTo(0, 12, -6, 6.6); g.fill(); } tear();
 });
 const glint = (n) => spr(`ug|glint|${n}`, 4, (g) => fillEll(g, 0, 0, n > 2 ? 2.5 : 1.9, n > 2 ? 2.9 : 2.3, n > 2 ? '#ff4d5e' : G0.quill));
-const puddle = () => part('ug|puddle', [-74, -24, 74, 26], (g) => { g.fillStyle = G0.ink; g.beginPath(); for (let i = 0; i <= 70; i++) { const a = i / 70 * TAU, r = 1 + 0.12 * Math.sin(a * 6) + 0.07 * Math.sin(a * 11 + 1); g.lineTo(Math.cos(a) * 58 * r, Math.sin(a) * 16 * r); } g.fill(); fillEll(g, -22, -6, 14, 2.6, 'rgba(255,255,255,0.4)', -0.06); fillEll(g, 64, 6, 5, 2.6, G0.ink); fillEll(g, -66, -5, 4, 2.2, G0.ink); }, 2);
 // ---------------------------------------------------------------- its words
 const wordOf = (e) => String(e.word || (GHOST_WORDS[e.cast] ? e.cast : 'RAIN')).toUpperCase().slice(0, 7), kindOf = (e) => GHOST_WORDS[wordOf(e)], atOf = (e) => e.at || { x: e.x, y: e.y + 95 };
 const NOG = { beginPath() {}, moveTo() {}, lineTo() {}, stroke() {} };
@@ -719,11 +718,17 @@ function reveal(ctx, e, env, tell) {
     if (up < 0.5 && q > 0.63) { ctx.globalAlpha = 1; for (let j = 0; j < 4; j++) limbLive(ctx, [[-52 + j * 9, -40], [-46 + j * 4, -20 + 50 * clamp01((q - 0.63) / 0.15) + rnd(j) * 8]], 3.4, 'body'); } ctx.globalAlpha = 1; });
   if (up > 0) { const o = ghostPose({ ...e, state: 'idle' }, env); o.sx = Math.max(0.05, up); o.x = -42 * (1 - up); o.sy = 0.5 + 0.5 * up; o.y = m ? o.y * up : 0; o.f = up < 0.8 ? 'none' : 'calm'; o.tool = up > 0.9 ? 'quill' : null; ghostFig(ctx, e, o, () => ghostBody(ctx, e, env, o, !tell && e.flash, tell ? 0.8 : 1)); }
 }
-function ghostEnd(ctx, e, env, tell) {   // the ink runs out of it, the page floats down, the quill stays standing
-  const q = env.motion ? progress(e, GDUR.defeated) : 1, k = figK(e), a = clamp01(q / 0.55), f = clamp01((q - 0.1) / 0.8), o = { ...ghostPose({ ...e, state: 'open' }, env), hand2: null }; o.hand = [-40, 40];
-  at(ctx, e.x, e.y + (10 + GROUND - 4) * k, 0, k, k, () => { const z = 0.35 + 0.65 * a; if (!tell) put(ctx, rimOf(puddle()), 0, 0, z); put(ctx, puddle(), 0, 0, z); if (tell) { ctx.globalAlpha = 0.6; put(ctx, rimOf(puddle()), 0, 0, z); ctx.globalAlpha = 1; put(ctx, puddle(), 0, 0, z); } });
-  if (a < 1) { o.sy = 0.84 * (1 - a) + 0.04; o.sx = 1.06 + a * 0.3; ghostFig(ctx, e, o, () => { if (!e.flash) put(ctx, rimOf(robe())); put(ctx, robe(), 0, 0, 1, !tell && !!e.flash); }); }
-  at(ctx, e.x, e.y + 10 * k, 0, k, k, () => { ctx.globalAlpha = tell ? 0.8 : 1; at(ctx, 48, GROUND - 20, 0.2, 0.8, 0.8, () => put(ctx, quill())); at(ctx, Math.sin(f * 7) * 14 * (1 - f) - 4, mix(FACE_Y, GROUND - 10, f), Math.sin(f * 7 + 1) * 0.3 * (1 - f) - 0.1 * f, 1, mix(1, 0.86, f), () => put(ctx, facePage(f > 0.5 ? 'end' : 'dead', e.phase === 3 ? 2 : 1))); ctx.globalAlpha = 1; });
+/** He has lost: he sinks to the floor, whole, lays the quill down in front of him and looks at you. The rings and drops of ink round him come slower and die away. */
+function ghostEnd(ctx, e, env, tell) {
+  const q = env.motion ? progress(e, GDUR.defeated) : 1, k = figK(e), d = ease(clamp01(q / 0.42)), calm = clamp01(q / 0.8), t = q * GDUR.defeated, o = ghostPose({ ...e, state: 'open' }, { ...env, motion: false });
+  Object.assign(o, { f: d < 0.4 ? 'wince' : 'calm', lean: 0.07 * (1 - d) * Math.cos(t * 9), sy: 1 - 0.2 * d, sx: 1 + 0.07 * d, y: 10 * d, fa: mix(0.14, 0.03, d), fx: 0, fy: mix(0, 4, d), hand: [mix(-56, -50, d), mix(-6, 46, d)], hand2: [mix(56, 50, d), mix(-2, 48, d)] });
+  if (!tell) {
+    shadow(ctx, e.x, e.y + (GROUND + 16) * k, 66 * k, 13 * k);
+    if (calm < 1) at(ctx, e.x, e.y + (GROUND + 14) * k, 0, k, 0.3 * k, () => { for (let i = 0; i < 3; i++) { const u = (Math.sqrt(q) * 2.2 + i / 3) % 1; ctx.globalAlpha = (1 - u) * (1 - calm); ctx.strokeStyle = G0.ink; ctx.lineWidth = 9 * (1 - u) + 2; ctx.beginPath(); ctx.arc(0, 0, 70 + u * 74, 0, TAU); ctx.stroke(); } ctx.globalAlpha = 1; });
+  }
+  ghostFig(ctx, e, o, () => ghostBody(ctx, e, { ...env, time: 0, motion: false }, o, false, 1));
+  const f = ease(clamp01(q / 0.36)); at(ctx, e.x + mix(-56, 34, f) * k, e.y + mix(4, GROUND + 42, f) * k, mix(0.1, -1.45, f), k, k, () => put(ctx, quill()));
+  if (tell && env.motion && calm < 1) for (let i = 0; i < 9; i++) { const a = -Math.PI * (0.08 + 0.84 * rnd(i, 71)), u = clamp01(q / (0.3 + 0.4 * rnd(i, 72))), r = 62 + 46 * u; if (u >= 1) continue; const x = e.x + Math.cos(a) * r * k, y = e.y + (Math.sin(a) * 74 * Math.sin(u * Math.PI) + 60 * u) * k, z = (3 + 3 * rnd(i, 73)) * k; fillEll(ctx, x, y, z + 1.6, z + 1.6, RIM); fillEll(ctx, x, y, z, z, G0.ink); }
 }
 /** Size and inputs: see the contract at the top. Order: its word and the borrowed boss first, then the figure, so the pen is always on top. */
 export function drawGhostwriter(ctx, e, env) {

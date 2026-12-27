@@ -13,7 +13,7 @@ export const HINT = { offer: 'Tap to go on', card: 'Tap the stamp', name: 'Tap t
 export const TAP_AFTER = 1;
 /** Seconds into the step: when each line comes, and when everything is there. */
 export const LINE_AT = { offer: [0.4, 2.2], card: [0.3], name: [3], dawn: [0.5] };
-export const FULL = { offer: 2.8, card: 0.9, name: 3.6, dawn: 1.1 };
+export const FULL = { offer: 2.8, card: 0.9, name: 3.6, dawn: 1.2 };
 /** The stamp: it comes down, lands, is read as OVERDUE, and the letters slide apart. */
 export const STAMP = { down: 0.3, read: 1.6, split: 0.9 };
 /** In `overdue.tips.v1` from the moment the stamp has landed: his name stands on the books, and the ending can be skipped. */
@@ -37,6 +37,7 @@ export function tap(e, on = 'go') {
   if (on === 'skip') return e.seen ? 'done' : null;
   if (e.step === 'card') { if (on !== 'go') return 'hop'; go(e, 'name'); return 'stamp'; }
   if (e.step === 'name' && e.t < STAMP.down + (e.seen ? 0 : 1)) return null;   // the word is read before the letters move
+  if (e.step === 'dawn' && e.t < FULL.dawn) return null;   // the last line is never tapped away unread
   if (e.t < FULL[e.step]) { e.t = FULL[e.step]; return 'show'; }
   if (e.step === 'dawn') return 'done';
   go(e, STEPS[STEPS.indexOf(e.step) + 1]); return 'next';

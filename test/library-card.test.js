@@ -26,5 +26,6 @@ test('no stamp until it falls; its letters and his name', () => {
   assert.ok(!said({ stamp: 0 }).includes('O') && !said().includes('O'));
   for (const o of [{ stamp: 0.3 }, { stamp: 1 }, { stamp: 1, split: 0.5 }, { stamp: 1, split: 1 }]) { const t = said(o); assert.ok(t.includes('O') && t.includes('VERDUE')); }
   assert.ok(said().includes('Borrowed by') && !said({ stamp: 1 }).includes('Borrowed by: nobody'), 'the empty card leaves it open');
+  const last = (sign) => said({ book: 'unwritten', line: 'So I wrote someone.', sign }); assert.ok(last(true).includes('Borrowed by: you') && last(false).includes('Borrowed by: nobody'), 'you borrowed it, once he has signed');
   assert.ok(said({ sign: true }).includes(NAME)); const b = stampBox(10, 10, 300); assert.ok(b.x > 10 && b.x + b.w < 310 && b.y + b.h < 10 + cardHeight(300));
 });

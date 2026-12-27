@@ -30,5 +30,15 @@ export function cardDue({ story = false, wing = 0, first = false, progress = {} 
 export const isSigned = (progress, seen = []) => isBookFinished(progress, 'unwritten') && seen.includes(ENDING_FLAG);
 /** The card in the back of this book, or null while the book isn't finished. */
 export const cardOf = (progress, bookId, seen = []) => (LETTER[bookId] && isBookFinished(progress, bookId) ? { book: bookId, line: LETTER[bookId], sign: bookId === 'unwritten' && isSigned(progress, seen) } : null);
+/** The card's seconds: it slides in, the line writes itself, and a tap puts it away only once the whole line has stood there for `stand`: the last throws of a fight are taps too. */
+export const CARD = { arm: 0.45, from: 0.45, write: 1.4, stand: 0.8 };
+/** When the whole line is there: by itself, or from the tap (`shown`, or null) that completed it. */
+export const cardFull = (shown = null, moves = true) => Math.min(shown ?? Infinity, moves ? CARD.from + CARD.write : 0);
+/** A tap t seconds into the card: null (nothing), 'show' (the rest of the line at once) or 'close'. */
+export function cardTap(t, shown = null, moves = true) {
+  const full = cardFull(shown, moves);
+  if (t < CARD.arm) return null;
+  return t < full ? 'show' : t >= full + CARD.stand ? 'close' : null;
+}
 /** The letter for the Codex: every book in order, with its line once earned. */
 export const letterRows = (progress) => BOOKS.map((b) => ({ id: b.id, book: b.name, line: isBookFinished(progress, b.id) ? LETTER[b.id] : null }));

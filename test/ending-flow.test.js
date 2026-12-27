@@ -23,7 +23,8 @@ test('the stamp lands once, is read as OVERDUE, then the letters slide apart, th
     assert.ok(apart.t - landed.t > 1.2 && line.t > done.t - 0.01, JSON.stringify([landed.t, apart.t, done.t, line.t]));
     if (!motion) assert.ok(seen.every((v) => v.shake === 0 && v.tool === 0 && (v.split === 0 || v.split === 1)));
   }
-  const e = { ...newEnding(), step: 'name' }; pass(e, STAMP.down + 0.5); assert.equal(tap(e), null, 'the word is read first'); pass(e, 0.6); assert.equal(tap(e), 'show'); assert.equal(view(e).split, 1); assert.equal(tap(e), 'next'); assert.equal(tap(e), 'show'); assert.equal(tap(e), 'done');
+  const e = { ...newEnding(), step: 'name' }; pass(e, STAMP.down + 0.5); assert.equal(tap(e), null, 'the word is read first'); pass(e, 0.6); assert.equal(tap(e), 'show'); assert.equal(view(e).split, 1); assert.equal(tap(e), 'next'); assert.equal(e.step, 'dawn');
+  let t = 0; for (; tap(e) !== 'done'; t += 0.1) pass(e, 0.1); assert.ok(t >= 1.19 && t < 1.35, `quick taps leave the last line alone for 1.2 s: ${t}`);
 });
 test('the first time there is no Skip; after that one tap goes to the result from every step', () => {
   for (const step of STEPS) { assert.equal(tap({ ...newEnding(false), step, t: 9 }, 'skip'), null); assert.equal(tap({ ...newEnding(true), step, t: 1 }, 'skip'), 'done'); }

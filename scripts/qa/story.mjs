@@ -67,7 +67,15 @@ export async function storyCheck(browser, dev, url, out, tag, ok) {
   });
   await run('a book finished', { cleared: [1, 2, 4, 7, 11], seen: ['story-opening', 'guided-room', 'firstrun', 'pages-nightshift'], librarians: ['cat'], codex: ['worm'] }, async (page) => {
     const win = () => page.evaluate(() => { const O = __overdue; O.startRun('story', 10, { noPages: false, dropOk: true }); O.startWave(10); O.god(); O.stats.maxHp = 999; const t = setInterval(() => { if (O.game.state === 'waveclear' || O.game.state === 'gameover') return clearInterval(t); if (O.game.state === 'playing') { O.player.hp = 999; O.killAll(); } }, 100); });
-    await win(); await page.waitForSelector('#newLib.nl-armed', { timeout: 60000 }); ok('New librarian! comes first', !(await up(page))); await page.tap('#newLib .nl-later');
+    await win(); await page.waitForSelector('#newLib.nl-armed', { timeout: 60000 }); ok('New librarian! comes first', !(await up(page)));
+    await page.evaluate(() => {   // a thumb still fighting: a tap every 0.2 s, on whatever lies there. Notes when the whole line first stood there, and when the card went
+      const P = CanvasRenderingContext2D.prototype, real = P.fillText, d = window.__drum = { taps: 0 };
+      P.fillText = function (s, ...a) { if (this.canvas.parentElement?.id === 'storyScreen' && /bin\.$/.test(s)) d.full ??= performance.now(); return real.call(this, s, ...a); };
+      const id = setInterval(() => { const go = document.querySelector('#storyScreen .st-go'); if (!go) { if (d.taps) { d.gone = performance.now(); clearInterval(id); P.fillText = real; } return; } d.taps++; go.click(); }, 200);
+    });
+    await page.tap('#newLib .nl-later'); await page.waitForFunction(() => window.__drum.gone, null, { timeout: 20000 });
+    const drum = await page.evaluate(() => ({ taps: window.__drum.taps, stood: Math.round(window.__drum.gone - window.__drum.full) })); ok('a tap every 0.2 s: the whole line still stands for 0.8 s', drum.stood >= 750, JSON.stringify(drum));
+    await page.evaluate(() => { const p = JSON.parse(localStorage.getItem('overdue.progress.v1')); p.cleared = p.cleared.filter((n) => n !== 10); localStorage.setItem('overdue.progress.v1', JSON.stringify(p)); }); await page.reload(); await page.waitForFunction(() => window.__overdue); await win();
     await ready(page); const s = await page.evaluate(() => ({ saved: JSON.parse(localStorage.getItem('overdue.progress.v1')).cleared.includes(10), state: __overdue.game.state }));
     ok('the chapter is saved before the card shows, the result waits', s.saved && s.state === 'waveclear', JSON.stringify(s));
     const l = await page.evaluate(LAYOUT); ok('the line is written in full, 11 px or more, on the screen', /I wrote a book.*returns bin\./.test(l.text) && !/Verdue/.test(l.text) && !l.bad.length, l.text + l.bad.join(' | ')); await picture(page, 'card');

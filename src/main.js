@@ -1611,7 +1611,7 @@ function killEnemy(e, src = 'other') {
     shake(1); game.flash = 0.6;
     sound.play('explode'); sound.setIntensity(1);
     hazards.length = 0;
-    if (isStory()) banner('AUTHOR DEFEATED', `${e.name} has been… shelved.`);
+    if (isStory()) { if (!endsStory(wingDef())) banner('AUTHOR DEFEATED', `${e.name} has been… shelved.`); }   // the last one falls without a word
     else { banner('AUTHOR DEFEATED', `${e.name} has been… shelved. +1 Reroll`); game.renews = (game.renews || 0) + 1; }
     pickups.push({ type: 'heart', x: e.x, y: e.y, t: 0, life: 20 });
   }

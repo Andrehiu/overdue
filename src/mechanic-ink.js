@@ -231,13 +231,14 @@ function kill(e) {
 function threw(p) { if (R) R.threw = p.aim; return false; }
 
 // ---------------------------------------------------------------- the end of the story
-export const ENDING = { fallen: 2.4, lines: ['Every author you beat was him.', 'There is nobody left to write it.', 'The page is yours now.'], every: 1, dur: 5.8 };
-/** The Ghostwriter has fallen: his last scene (fig = his picture), then the closing lines. The room is not cleared until they are done. */
+export const ENDING = { dur: 2 };
+/** The Ghostwriter has fallen: he sinks down and looks at you, without a word (fig = his picture). The room is not cleared until it is over; the ending (ending-flow.js) says the rest. */
 export function startEnding(fig) {
   if (!R || R.ending) return;
   spawnQueue.length = 0; telegraphs.length = 0;
   R.ending = { t: 0, fig, done: false };
-  hooks.bossFell?.();   // the chapter is won here: saved now, not after the closing lines
+  if (R.live) applyInk(shush(R.ink, W / 2, H / 2, W + H, refreshInkEnv()));   // every hole is drawn shut again: the ink is quiet
+  hooks.bossFell?.();   // the chapter is won here: saved now, not after his last scene
   if (typeof addEventListener !== 'function') return;
   const end = R.ending, skip = () => { if (end.t > 0.4) end.done = true; };   // not the tap that was already aiming
   addEventListener('pointerdown', skip, { capture: true });
@@ -255,22 +256,12 @@ function drawEnding(ctx) {
   const end = R.ending;
   if (!end) return;
   const a = artEnv(), f = end.fig;
-  f.t = end.t; f.k = Math.min(1, end.t / ENDING.fallen);
+  f.t = end.t; f.k = Math.min(1, end.t / ENDING.dur);
   ART.drawGhostwriter(ctx, f, a); ART.drawGhostwriterTell(ctx, f, a);
-  const from = ENDING.fallen;
-  if (end.done || end.t < from) return;   // over (run out or tapped through): the chapter's banner and stats get a clean room
-  ctx.save();
-  ctx.fillStyle = `rgba(7,5,13,${Math.min(0.72, (end.t - from) * 1.5)})`; ctx.fillRect(0, 0, W, H);
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `800 ${readable(22)}px ${ROUND}`; ctx.fillStyle = '#fff3d6';
-  ENDING.lines.forEach((line, i) => {
-    const k = Math.max(0, Math.min(1, (end.t - from - i * ENDING.every) * 2.5));
-    if (k > 0) { ctx.globalAlpha = k; ctx.fillText(line, W / 2, H / 2 + (i - (ENDING.lines.length - 1) / 2) * 34); }
-  });
-  ctx.restore();
 }
 
 function stepRoom(dt) {
-  if (R.ending) stepEnding(dt);   // before `live`: his scene always runs out
+  if (R.ending) return stepEnding(dt);   // before `live`: his scene always runs out. And nothing is rubbed out any more
   if (!R.live) return;
   for (const e of enemies) if (!e.fig && (FIT[e.type] || e.type === 'typo')) { adopt(e); if (e.type === 'typo' || e.type === 'draft') dress(e); }
   hatch();

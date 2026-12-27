@@ -22,13 +22,7 @@ export async function bossClear(page, wing) {
   await page.evaluate(() => window.__overdue.freeze(false));   // the tap below is taken on the page's own clock, so the loop runs again
   // After The Ghostwriter one picture comes before the stats: tap it (it takes no tap in its first second)
   await page.waitForFunction(() => (window.__overdue.game.state === 'playing' && window.__overdue.killAll(), document.querySelector('#ending button')?.click(), window.__overdue.game.state === 'gameover'), null, { timeout: 90000, polling: 250 });
-  // The Ghostwriter's closing lines must be gone once the stats are up: collect the text drawn over two more frames
-  const behind = await page.evaluate(() => new Promise((done) => {
-    const proto = CanvasRenderingContext2D.prototype, real = proto.fillText, seen = new Set();
-    proto.fillText = function (text, ...a) { if (/Every author|nobody left|page is yours/.test(text)) seen.add(text); return real.call(this, text, ...a); };
-    requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => { proto.fillText = real; done([...seen]); })));
-  }));
-  return { atOnce, end: await read(), behind };
+  return { atOnce, end: await read() };
 }
 
 /** The Ghostwriter falls while things are still on their way (a blot that splits a moment later, a queued helper, one being drawn in): nobody sweeps
@@ -46,4 +40,31 @@ export async function lateArrivals(page) {
   });
   const shown = await page.waitForSelector('#ending', { timeout: 60000 }).then(() => true, () => false);
   return { fell: from.dead, shown, ...(await page.evaluate((t) => ({ wait: +(window.__overdue.game.time - t).toFixed(1), left: window.__overdue.enemies.map((e) => e.type) }), from.t)) };
+}
+
+/** The Ghostwriter falls to real damage (killAll() skips his last scene): saved that moment, no words over it, nothing hurts, and the ending's first
+ *  picture follows by itself after about 2 game seconds (0.3 more for the hit itself), or at once with a tap. `shot(name)` takes a picture. */
+export async function farewell(page, shot) {
+  const fall = () => page.evaluate((room) => {
+    const o = window.__overdue; localStorage.removeItem('overdue.progress.v1'); o.unlockAll(); o.freeze(true); o.startRun('story', 43, { dropOk: true, picked: true, noGuide: true }); o.startWave(room);
+    const boss = () => o.enemies.find((e) => e.type === 'boss');
+    for (let i = 0; i < 6000 && !boss(); i++) o.stepN(1);
+    const b = boss(); if (b.rev) b.rev.skip = true; o.stepN(2);
+    b.hp = b.maxHp * 0.15; for (let i = 0; i < 6000 && !(b.phase === 3 && !b.under); i++) { o.player.inv = 1; o.stepN(1); }   // as in a real fight: his last page, torn
+    for (let i = 0; i < 600 && !b.dead; i++) { o.damageEnemy(b, 1e7); if (!b.dead) o.stepN(1); }
+    window.__words = new Set(); const P = CanvasRenderingContext2D.prototype, real = P.fillText;
+    P.fillText = function (s, ...a) { if (this.canvas === document.querySelector('canvas')) window.__words.add(String(s)); return real.call(this, s, ...a); };
+    return { dead: !!b.dead, saved: (JSON.parse(localStorage.getItem('overdue.progress.v1'))?.cleared || []).includes(43), hp: o.player.hp, t: o.game.time };
+  }, bossRoom(43));
+  const first = await fall(), out = { ...first };
+  for (const [name, n] of [['1', 24], ['2', 60], ['3', 132]]) { await page.evaluate((n) => { const o = window.__overdue; o.makeEnemy('bunny', o.player.x, o.player.y); o.stepN(n); o.render(); }, n); await shot?.(`farewell-${name}`); }
+  Object.assign(out, await page.evaluate((t) => {
+    const o = window.__overdue; for (let i = 0; i < 600 && o.game.state === 'playing'; i++) o.stepN(1); const scene = +(o.game.time - t).toFixed(2), hpAfter = o.player.hp;
+    for (let i = 0; i < 1200 && !document.getElementById('ending'); i++) { o.stepN(1); if (i % 20 === 0) o.render(); }
+    return { hpAfter, scene, wait: +(o.game.time - t).toFixed(2), step: document.getElementById('ending')?.dataset.step ?? null, words: [...window.__words] };
+  }, first.t));
+  await page.reload(); await page.waitForFunction(() => window.__overdue);
+  const again = await fall();
+  out.tapped = await page.evaluate((t) => { const o = window.__overdue; o.stepN(90); dispatchEvent(new PointerEvent('pointerdown')); for (let i = 0; i < 600 && o.game.state === 'playing'; i++) o.stepN(1); return +(o.game.time - t).toFixed(2); }, again.t);
+  return out;
 }

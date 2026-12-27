@@ -29,7 +29,7 @@ import { captureDressing, captureHud, hudSafeArea } from './dressing.mjs';
 import { captureLooks, goldTip, PICTURES } from './looks.mjs';
 import { pagesCheck } from './pages.mjs';
 import { storyCheck } from './story.mjs';
-import { bossClear, lateArrivals } from './boss-clear.mjs';
+import { bossClear, farewell, lateArrivals } from './boss-clear.mjs';
 import { captureMoments } from './moments.mjs';
 import { phoneTour } from './phone.mjs';
 import { BACK_MENUS, auditAll, backSpot, cardSweep, rowSweep, testerLine } from './menu-style.mjs';
@@ -2808,10 +2808,9 @@ async function bossClearFlow() {   // the chapter is saved when its boss falls, 
   const ctx = await browser.newContext(devices['iPhone 13 landscape']), page = await ctx.newPage(), errs = [];
   page.on('pageerror', (e) => errs.push(e.message));
   try {
-    for (const wing of [5, 43]) {   // an ordinary boss (the clear banner) and The Ghostwriter (his 5.8 s last scene)
+    for (const wing of [5, 43]) {   // an ordinary boss (the clear banner) and The Ghostwriter (his 2 s last scene)
       await page.goto(URL0); await page.waitForFunction(() => window.__overdue);
-      const { atOnce, end, behind } = await bossClear(page, wing);
-      record('bossclear', `wing ${wing}: no closing line is left behind the stats`, !behind.length, behind.join(' | '));
+      const { atOnce, end } = await bossClear(page, wing);
       if (wing === 43) await page.screenshot({ path: join(OUT, 'bossclear-43.png') });
       record('bossclear', `wing ${wing}: cleared and banked as the boss falls, nothing added again on the end screen`, atOnce.cleared.includes(wing) && atOnce.lifetime > 0 && end.lifetime === atOnce.lifetime && end.fines === atOnce.fines, JSON.stringify({ atOnce, end }));
     }
@@ -2879,6 +2878,10 @@ async function bossClearFlow() {   // the chapter is saved when its boss falls, 
     record('bossclear', 'every chapter author\'s prop is whole and clear of his eye', props.n === 27 && !props.bad.length, JSON.stringify(props));
     const late = await lateArrivals(page);
     record('bossclear', 'The Ghostwriter falls with monsters still on their way: the ending comes by itself within 11 game seconds', late.fell && late.shown && late.wait < 11 && !late.left.length, JSON.stringify(late));
+    await page.goto(URL0); await page.waitForFunction(() => window.__overdue);
+    const bye = await farewell(page, (n) => shot(page, n));
+    record('bossclear', 'The Ghostwriter falls to real damage: saved that moment, nothing hurts, and no words over it', bye.dead && bye.saved && bye.hpAfter === bye.hp && !bye.words.some((w) => /author|nobody left|THE END/i.test(w)), JSON.stringify(bye));
+    record('bossclear', 'his last scene leads to the ending\'s first picture by itself; a tap cuts it short', bye.step === 'offer' && bye.scene > 1.9 && bye.scene < 2.5 && bye.tapped < 0.9, JSON.stringify({ step: bye.step, scene: bye.scene, wait: bye.wait, tapped: bye.tapped }));
     record('bossclear', 'no page errors', !errs.length, errs.join('; ').slice(0, 200));
   } catch (e) { record('bossclear', 'boss clear flow completed', false, e.message.split('\n')[0]); }
   await ctx.close();

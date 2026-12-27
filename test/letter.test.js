@@ -1,7 +1,7 @@
 // The opening, the cards in the back of the books and the letter in the Codex: when they come, and the words as the owner approved them.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { OPENING, LETTER, OPENING_FLAG, ENDING_FLAG, isStoryFlag, openingDue, cardDue, cardOf, letterRows, isSigned } from '../src/letter.js';
+import { OPENING, LETTER, OPENING_FLAG, ENDING_FLAG, isStoryFlag, openingDue, cardDue, cardOf, letterRows, isSigned, CARD, cardTap } from '../src/letter.js';
 import { BOOKS } from '../src/books.js';
 import { bookModel } from '../src/book-menu.js';
 import { layoutBook, bookHits } from '../src/art/shelf.js';
@@ -47,4 +47,10 @@ test('the three pictures draw at every size, moving or still', () => {
   const { calls, ctx } = stubCanvas();
   for (const [W, H] of [[951, 669], [844, 390], [667, 331], [1180, 820]]) for (const step of [0, 1, 2]) for (const motion of [true, false]) for (const t of [0, 0.5, 3]) { const g = ctx(); drawOpening(g, W, H, { step, t, motion, dpr: 2, line: OPENING[step], tap: 1 }); assert.equal(g.depth, 0); }
   assert.equal(calls.nan, 0); freeOpening();
+});
+test('the card: drumming completes the line, then it stands for 0.8 s; an untouched one the same', () => {
+  const drum = (every, moves) => { let shown = null; const did = []; for (let t = every; t < 9; t += every) { const d = cardTap(t, shown, moves); if (!d) continue; did.push([d, t]); if (d === 'close') break; shown = t; } return did; };
+  const [show, close, ...more] = drum(0.2, true); assert.equal(show[0], 'show'); assert.equal(close[0], 'close'); assert.equal(more.length, 0); assert.ok(close[1] - show[1] >= CARD.stand - 1e-9 && close[1] < 1.7, JSON.stringify([show, close]));
+  const full = CARD.from + CARD.write; assert.equal(cardTap(full + 0.7), null); assert.equal(cardTap(full + 0.81), 'close', 'written by itself: one tap'); assert.equal(cardTap(0.3), null);
+  assert.deepEqual(drum(0.2, false).map((d) => d[0]), ['close'], 'motion off: it is all there at once');
 });

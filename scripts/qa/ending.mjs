@@ -39,7 +39,9 @@ export async function endingFlow({ browser, devices, url, recorder, shot, rooms 
     await tap(page); await until(page, 'name', 0.8); await shot(page, `ending-${size}-3-overdue`);
     record(area, 'from the stamp on, it is remembered', await seen(page));
     await until(page, 'name', 3.7); await shot(page, `ending-${size}-4-name`);
-    await tap(page); await until(page, 'dawn', 1.2); await shot(page, `ending-${size}-5-dawn`);
+    await tap(page); await at(page, 'dawn');
+    if (size === '844') { const early = await page.evaluate(() => { const e = document.getElementById('ending'), t = +e.dataset.t; document.querySelector('#ending .end-go').click(); return { t, up: !!document.getElementById('ending') }; }); record(area, 'the last line: a quick tap does nothing', early.t < 1.2 && early.up, JSON.stringify(early)); }
+    await until(page, 'dawn', 1.3); await shot(page, `ending-${size}-5-dawn`);
     await tap(page); await over(page); record(area, 'five pictures, then the result', await page.evaluate(() => !document.getElementById('gameover').hidden));
     await shot(page, `ending-${size}-6-result`);
     await page.evaluate(() => __overdue.toMenu?.()); await page.reload(); await page.waitForFunction(() => window.__overdue);
@@ -55,11 +57,11 @@ export async function endingFlow({ browser, devices, url, recorder, shot, rooms 
   await flow('gamepad', '844', async (page, area) => {
     await page.evaluate(() => { window.__pad = []; navigator.getGamepads = () => [{ axes: [0, 0, 0, 0], buttons: Array.from({ length: 16 }, (_, i) => ({ pressed: window.__pad.includes(i) })) }]; });
     const press = async (i) => { await page.evaluate((i) => new Promise((r) => { window.__pad = [i]; requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => { window.__pad = []; requestAnimationFrame(() => requestAnimationFrame(r)); }))); }), i); };
-    await win(page); await until(page, 'offer', 2.9); await press(0); await until(page, 'card', 1.1); await press(0); await until(page, 'name', 3.7); await press(0); await until(page, 'dawn', 1.2); await press(0); await over(page);
+    await win(page); await until(page, 'offer', 2.9); await press(0); await until(page, 'card', 1.1); await press(0); await until(page, 'name', 3.7); await press(0); await until(page, 'dawn', 1.3); await press(0); await over(page);
     record(area, 'button A goes through all of it, the stamp too', await seen(page));
   });
   await flow('no-motion', '844', async (page, area) => {
-    await win(page); await until(page, 'offer', 2.9); await tap(page); await until(page, 'card', 1.1); await tap(page); await until(page, 'name', 0.5); await shot(page, 'ending-still-overdue'); await until(page, 'name', 3.7); await shot(page, 'ending-still-name'); await tap(page); await until(page, 'dawn', 1.2); await tap(page); await over(page);
+    await win(page); await until(page, 'offer', 2.9); await tap(page); await until(page, 'card', 1.1); await tap(page); await until(page, 'name', 0.5); await shot(page, 'ending-still-overdue'); await until(page, 'name', 3.7); await shot(page, 'ending-still-name'); await tap(page); await until(page, 'dawn', 1.3); await tap(page); await over(page);
     record(area, 'the same steps with motion off', await seen(page));
   }, { reducedMotion: 'reduce' });
   await flow('broken-picture', '844', async (page, area) => {

@@ -2,7 +2,7 @@
 //
 //   drawLibraryCard(ctx, x, y, w, opts) -> the card's height     top left at x, y; w wide in the units ctx is in. Straight: rotate ctx for a tilt.
 //     opts = { book: id from books.js (its name on a band in its cover's colour; none = a plain band),
-//              line: what he wrote on it (its heading then says "Borrowed by: nobody"; the ending's empty card leaves it open), k: 0..1 how much of it is written (default 1),
+//              line: what he wrote on it (its heading then says "Borrowed by: nobody", and "you" once he has signed it; the ending's empty card leaves it open), k: 0..1 how much of it is written (default 1),
 //              scribble: n rows of handwriting too small to read (a card shown tiny: no letters at all, name included),
 //              sign: his name under the line (after the ending),
 //              stamp: 0..1 the stamp comes down (0 = none, 1 = landed), split: 0..1 its letters slide apart, OVERDUE -> O. VERDUE }
@@ -65,7 +65,7 @@ export function drawLibraryCard(ctx, x, y, w, opts = {}) {
     g.textAlign = 'left'; g.lineWidth = px * 0.3; g.strokeStyle = INK; g.strokeText(book.name, 16, 22 + px * 0.36); g.fillStyle = PAPER; g.fillText(book.name, 16, 22 + px * 0.36);
   }
   for (let i = 0; i < (opts.scribble || 0); i++) { g.strokeStyle = PEN; g.lineWidth = 6.5; g.beginPath(); for (let q = 0; q <= (i ? 14 : 22); q++) g[q ? 'lineTo' : 'moveTo'](22 + q * 11, 92 + i * 40 + (q % 2 ? -8 : 5)); g.stroke(); }
-  if (!opts.scribble) { g.font = font(Math.max(12.5, min), 800); g.textAlign = 'left'; g.fillStyle = BROWN; g.fillText(opts.line ? 'Borrowed by: nobody' : 'Borrowed by', 16, 59.5); }
+  if (!opts.scribble) { g.font = font(Math.max(12.5, min), 800); g.textAlign = 'left'; g.fillStyle = BROWN; g.fillText(!opts.line ? 'Borrowed by' : opts.sign ? 'Borrowed by: you' : 'Borrowed by: nobody', 16, 59.5); }
   if (opts.line) {
     let px = Math.max(19, min), list; g.textAlign = 'left';
     do { g.font = font(px, 700, 'italic '); list = balanced(g, opts.line, U - 34); px -= 0.5; } while (list.length > (opts.sign ? 3 : 4) && px > min);
