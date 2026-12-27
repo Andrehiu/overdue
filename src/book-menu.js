@@ -2,6 +2,7 @@
 // Pure (no DOM), unit-tested. Drawing: src/art/shelf.js. Screens: src/bookshelf.js. Unlock rules: src/book-progress.js.
 import { BOOKS, bookById, bookOf, chapterOf, isBuilt, nextChapter } from './books.js';
 import { hintLines } from './torn-pages.js';
+import { PAGE_LINES } from './story-lines.js';
 import { editionName } from './editions.js';
 import { continueChapter, isBookFinished, isBookOpen, isOpen, normalizeBooks } from './book-progress.js';
 import { WINGS, roomsIn } from './story.js';
@@ -71,6 +72,7 @@ export function bookModel(progress, bookId, sel, { tester = false, waiting = nul
     lost: book.lost.map((x) => ({ id: WINGS[x - 1].id, name: WINGS[x - 1].name, found: playable(progress, x, tester) })),
     ...(editions && editions.length ? { note: `Editions: ${editions.map(editionName).join(' · ')}` } : {}),
     ...(String(sel)[0] === 'l' && !found ? { hint: hintLines(w) } : {}),
+    ...(String(sel)[0] === 'l' && found && PAGE_LINES[w] ? { rule: PAGE_LINES[w] } : {}),   // the page's own words, where the book's rule stands, beside its lost chapters
   };
 }
 

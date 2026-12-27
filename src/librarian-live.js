@@ -16,6 +16,7 @@ import { roomsIn, roomKind } from './story.js';
 import { addLibrarian } from './book-progress.js';
 import { newsFor, seenFlag, rescueFlag, playedFlag, isFresh } from './librarian-news.js';
 import { showNewLibrarian, closeNews, newsOpen } from './librarian-news-screen.js';
+import { CUT } from './story-lines.js';
 import { makeCourier, poseOf } from './courier-motion.js';
 import { toast } from './screens.js';
 import { mountWho } from './art/librarians.js';
@@ -345,7 +346,7 @@ export function announce(next) {
   const l = librarianById(id);
   const done = () => { markTip(seenFlag(id)); announced = [l.name]; sound.play('click'); closeNews(); next(); };
   try {
-    showNewLibrarian({ id, name: l.name, line: l.line, speed: l.speed, hearts: hearts(id), courierHearts: hearts('courier'), onLater: done, onPlay: () => { setProgress(savePick(progress, id)); saveProgress(); done(); } });
+    showNewLibrarian({ id, name: l.name, line: l.line, cut: CUT[id], speed: l.speed, hearts: hearts(id), courierHearts: hearts('courier'), onLater: done, onPlay: () => { setProgress(savePick(progress, id)); saveProgress(); done(); } });
     sound.play('upgrade');
   } catch (e) { console.error(e); closeNews(); next(); }   // no picture: the result at once, and they are announced next time
 }

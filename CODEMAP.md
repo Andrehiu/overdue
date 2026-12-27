@@ -46,7 +46,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/book-clockwork.js` | 35 | Book 6, The Clockwork Archive (wings 34-38): its chapters as data, added through NEW_BOOKS in story.js. Pure (no DOM). |
 | `src/book-conservatory.js` | 39 | Book 5, The Overgrown Conservatory (wings 29-33): its chapters as data, added through NEW_BOOKS in story.js. Pure (no DOM). |
 | `src/book-horror.js` | 32 | Book 3, The Horror (wings 19-23): its chapters as data, added through NEW_BOOKS in story.js. Pure (no DOM). |
-| `src/book-menu.js` | 94 | What the story menus show, worked out from a save: the shelf, the open book, "next chapter" and the book / chapter / room labels. |
+| `src/book-menu.js` | 96 | What the story menus show, worked out from a save: the shelf, the open book, "next chapter" and the book / chapter / room labels. |
 | `src/book-pages.js` | 29 | "How this book works": two pages per book, the first time a player starts a room of it (the screen: src/page-screen.js, the pictures: src/page-pics.js). |
 | `src/book-progress.js` | 88 | What a save has open under the books (pure, no DOM, unit-tested). It adds ONE optional field, `books`, inside |
 | `src/book-shapes.js` | 124 | Room shapes that belong to one book (books 3 to 7, two each). Pure data and list-building: bookArena() in src/arena.js checks every wall against |
@@ -72,7 +72,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/chapters.js` | 18 | What a book's chapters (wings) are made of, by book id. Pure data (no imports), read through chapterFor(wing) in story.js. |
 | `src/clarity.js` | 41 | Who comes first in a full room: how strong the rim round the librarian is, how much your own books fade over a boss's face, and |
 | `src/clockwork-enemies.js` | 480 | The Clockwork Archive's monsters (book 6): Tick, Card Shark, Qwerty Crab, Cuckoo and the boss, The Grandfather. |
-| `src/codex-books.js` | 48 | The Codex by book: Field Notes grouped by the book each creature lives in, the torn pages and the librarians. |
+| `src/codex-books.js` | 55 | The Codex by book: Field Notes grouped by the book each creature lives in, the torn pages and the librarians. |
 | `src/codex-creatures.js` | 45 | The creatures of the Codex's Field Notes, and when one counts as met. Pure (no DOM), unit-tested in test/codex-creatures.test.js. |
 | `src/companions.js` | 88 | What fights beside you: the orbiting books and the Library Cat. Moved out of main.js unchanged. |
 | `src/conservatory-enemies.js` | 495 | The Overgrown Conservatory's monsters and boss (book 5). Pure rules (no DOM), unit-tested in test/conservatory-enemies.test.js. |
@@ -103,8 +103,8 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/ink.js` | 386 | The drawn floor (book 7, The Unwritten): the room is blank paper that draws itself around the player, and noise erases it again. |
 | `src/inkmaw.js` | 212 | Old Inkmaw, rules only: the boss of chapter 5 of The Sunken Stacks, a giant eel. Higher water makes him bolder; when the water drops he is |
 | `src/kits.js` | 88 | The Book Bag (v1.18.0): permanent kits bought with fines, packed before a run. Pure module (no DOM), unit-tested. |
-| `src/librarian-live.js` | 372 | The playable librarians in the game: who works tonight, their rules each step, what their events do and how they are drawn. |
-| `src/librarian-news-screen.js` | 171 | The "New librarian!" screen: one rescued librarian at a time, large, with a small loop of their move, before the chapter's end screen. librarian-live.js |
+| `src/librarian-live.js` | 373 | The playable librarians in the game: who works tonight, their rules each step, what their events do and how they are drawn. |
+| `src/librarian-news-screen.js` | 173 | The "New librarian!" screen: one rescued librarian at a time, large, with a small loop of their move, before the chapter's end screen. librarian-live.js |
 | `src/librarian-news.js` | 24 | Who has been rescued but not yet shown on the "New librarian!" screen, and who has not worked a shift yet. Pure: flags live in the |
 | `src/librarians.js` | 409 | The playable librarians: courier (today's, unchanged), the Cat, the Janitor, the Archivist and the Deputy. Pure rules (no DOM), unit-tested in |
 | `src/look-moments.js` | 46 | When the slow look moments may play (pure rules, no drawing). Neither moment changes a simulation step: the real-time loop in main.js |
@@ -143,7 +143,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/roomtext.js` | 12 | The words in a room: one typeface (the menus' own) and a smallest size on the screen. No imports, so the art files can ask too. |
 | `src/runlog.js` | 108 | Run log (v1.14.0): one compact record per finished run, kept on this phone, plus the "Share stats" code. |
 | `src/saved-run.js` | 89 | The story run that waits on this device (v2.0.1): "Continue" goes back to the room you were in. |
-| `src/screens.js` | 700 | DOM screens: menus, settings, Renovations shop, story menus, backup codes, leaderboard, game over. |
+| `src/screens.js` | 709 | DOM screens: menus, settings, Renovations shop, story menus, backup codes, leaderboard, game over. |
 | `src/sharpness.js` | 30 | How sharp the game canvas is (device pixels per CSS px). Pure: main.js applies it. |
 | `src/sim.js` | 4 | What main.js lends to the simulation code moved out of it (enemies.js, bosses.js and the rest), so those files never import main.js. |
 | `src/small-duel.js` | 81 | The Deputy's small duel: one enemy, no bell, no bluff. Pure module (no DOM), unit-tested in test/librarians.test.js. |
@@ -152,12 +152,13 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/status.js` | 146 | Status effects (v1.15.0 part A): ink, chill, static + Pop-up Book maths. Pure module (no DOM), unit-tested. |
 | `src/stopped.js` | 15 | What stopped you, by its shown name, for the end screen. `src` is the id of the last heart's source (game.lastHit). Pure; nothing is saved. |
 | `src/story-end.js` | 12 | The last scene of the story, one step at a time (pure, test/story-end.test.js). The room behind it is over: whatever arrives late (a blot |
+| `src/story-lines.js` | 55 | 2.1.0, part 1: the story's lines for places that already exist (docs/plans/story.md has them; use them as written). Pure. |
 | `src/story.js` | 345 | Story mode: handmade library wings (7 rooms each in Act I, 9 in Act II), unlocked in order. Pure module (no DOM) so it is unit-tested. |
 | `src/themes.js` | 71 | Act themes (v1.16.0): one object per act, read by buildBackground() and the lamp glow in main.js. |
 | `src/tide.js` | 55 | Rising tide (v1.30.0, wing 17 "The Floodgates"): every TIDE.period seconds the water creeps over the stone next to it. |
 | `src/title-shelf-live.js` | 62 | Puts the title's bookshelf (src/art/title-shelf.js) on the screen: one canvas behind the title's words, painted once when the title |
 | `src/toon.js` | 145 | Toon renderer (v1.31.0, Cast redesign R1). The shared look of the cast: every part is a path + a base colour, cached ONCE into an |
-| `src/torn-pages-live.js` | 58 | Torn pages in the game: the drop, the pickup, the save and the drawing. Rules in torn-pages.js, art in art/shelf.js. |
+| `src/torn-pages-live.js` | 61 | Torn pages in the game: the drop, the pickup, the save and the drawing. Rules in torn-pages.js, art in art/shelf.js. |
 | `src/torn-pages.js` | 86 | Torn pages, rules only (pure, unit-tested in test/torn-pages.test.js): which main chapter hides which lost chapter's page, |
 | `src/unwritten-enemies.js` | 799 | The Unwritten's monsters (book 7): Typos, Red Pen, Blot, First Draft and the boss, The Ghostwriter. |
 | `src/upgrades.js` | 409 | Perks offered between waves. Pure data + a seeded roller (no DOM), so it is unit-tested. |
@@ -350,6 +351,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/status.test.js` | 200 | Status effects (v1.15.0 part A): freeze rule, boss immunity, chain rule, proc scaling, ink/chill/zap maths. Pure, no DOM. |
 | `test/stopped.test.js` | 17 |  |
 | `test/story-end.test.js` | 22 | The last scene must end whatever is still on its way when The Ghostwriter falls (src/story-end.js). |
+| `test/story-lines.test.js` | 45 |  |
 | `test/story-meta.test.js` | 462 | Story wings (C) + late-fee Renovations (A): pure rules, no DOM. |
 | `test/sunken-play.test.js` | 60 | The Sunken Stacks in play (books stage 5): the tide in every room of its five main chapters, on phone, tall and iPad screens. |
 | `test/tide.test.js` | 87 | v1.30.0: wing 17's rising tide (pure schedule + flood mask) and wing 18's hull room shape. |
@@ -367,7 +369,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/water-spawn.test.js` | 1 |  |
 | `test/western-enemies.test.js` | 106 |  |
 | `test/words.test.js` | 64 | One word per thing in every text a player can read (2.0.0). Book, chapter, room, shift; wave is endless only; enemies, fines, |
-| `scripts/qa/run.mjs` | 3872 | OVERDUE! QA suite: `npm run qa` (full) or `npm run qa -- --ci` (relaxed perf thresholds for slow CI runners). |
+| `scripts/qa/run.mjs` | 3874 | OVERDUE! QA suite: `npm run qa` (full) or `npm run qa -- --ci` (relaxed perf thresholds for slow CI runners). |
 | `scripts/build.mjs` | 51 | Bundles the game into ONE self-contained HTML file (dist/overdue.html) plus dist/version.json. |
 | `scripts/serve.mjs` | 20 | Zero-dependency static server for local play: `npm run dev` then open http://localhost:5173 |
 | `scripts/codemap.mjs` | 120 | Generates CODEMAP.md: a token-cheap index of the code, so a session (person or AI) can jump straight |
@@ -426,7 +428,7 @@ wing:13 · HORROR:15
 
 ## src/book-menu.js
 
-cleared:9 · playable:11 · chapterLabel:14 · placeName:16 · contInfo:20 · spineState:26 · openBooks:32 · shelfModel:34 · lockedWhy:45 · selFor:52 · wingOfSel:58 · bookModel:60 · nextUp:79 · lostNews:88
+cleared:10 · playable:12 · chapterLabel:15 · placeName:17 · contInfo:21 · spineState:27 · openBooks:33 · shelfModel:35 · lockedWhy:46 · selFor:53 · wingOfSel:59 · bookModel:61 · nextUp:81 · lostNews:90
 
 ## src/book-pages.js
 
@@ -530,7 +532,7 @@ CLOCK:30 · dist:51 · free:52 · speedOf:53 · base:55 · enter:58 · ride:62 �
 
 ## src/codex-books.js
 
-el:15 · built:16 · entry:17 · canvas:21 · renderCodexBooks:28
+el:17 · built:18 · entry:19 · canvas:23 · renderCodexBooks:30
 
 ## src/codex-creatures.js
 
@@ -654,11 +656,11 @@ SHELF_PERKS:8 · KITS:13 · kitById:27 · STRAP_COSTS:30 · slotsFor:32 · clean
 
 ## src/librarian-live.js
 
-f:40 · notes:41 · active:47 · note:48 · picked:51 · startRun:54 · worked:65 · resumeRun:68 · roomStart:75 · placeRescue:83 · free:89 · roomCleared:92 · rescueShown:103 · rf:104 · drawRescue:105 · step:111 · run:123 · duelEnv:126 · stepHold:127 · duelling:137 · shhhDown:139 · shhhUp:151 · button:157 · hushed:163 · stepShot:165 · ON:175 · killed:214 · tryThrow:217 · drawPage:219 · TURNS:222 · steer:224 · slow:238 · shown:245 · drawFloor:247 · drawTop:255 · called:267 · drawDuel:268 · covered:289 · drawBody:291 · drawAbove:298 · ghost:299 · nameOf:300 · askWho:303 · closeWho:328 · announced:334 · newNames:336 · announce:339 · safeArea:354 · autoDuel:365 · debug:371
+f:41 · notes:42 · active:48 · note:49 · picked:52 · startRun:55 · worked:66 · resumeRun:69 · roomStart:76 · placeRescue:84 · free:90 · roomCleared:93 · rescueShown:104 · rf:105 · drawRescue:106 · step:112 · run:124 · duelEnv:127 · stepHold:128 · duelling:138 · shhhDown:140 · shhhUp:152 · button:158 · hushed:164 · stepShot:166 · ON:176 · killed:215 · tryThrow:218 · drawPage:220 · TURNS:223 · steer:225 · slow:239 · shown:246 · drawFloor:248 · drawTop:256 · called:268 · drawDuel:269 · covered:290 · drawBody:292 · drawAbove:299 · ghost:300 · nameOf:301 · askWho:304 · closeWho:329 · announced:335 · newNames:337 · announce:340 · safeArea:355 · autoDuel:366 · debug:372
 
 ## src/librarian-news-screen.js
 
-clamp01:16 · span:17 · FRAME:20 · LOOP:21 · STILL_AT:22 · figure:24 · foe:28 · shrunk:32 · MOVE:33 · room:77 · newsOpen:91 · closeNews:92 · el:97 · differences:100 · showNewLibrarian:109 · backdrop:162
+clamp01:16 · span:17 · FRAME:20 · LOOP:21 · STILL_AT:22 · figure:24 · foe:28 · shrunk:32 · MOVE:33 · room:77 · newsOpen:91 · closeNews:92 · el:97 · differences:100 · showNewLibrarian:109 · backdrop:164
 
 ## src/librarian-news.js
 
@@ -828,7 +830,7 @@ GAME_FIELDS:13 · store:18 · write:19 · saveRoom:22 · saveHit:33 · savePaid:
 
 ## src/screens.js
 
-SCREENS:39 · showScreen:41 · HEART_SCREENS:59 · renderScreenHearts:60 · shiftWaits:72 · disarmQuit:75 · armQuit:82 · renderPauseWhere:91 · waiting:102 · shortBook:104 · shortPlace:105 · askDrop:108 · closeDrop:123 · renderStoryButtons:126 · pinnedObservers:137 · fitPinnedRow:138 · renderMenus:170 · stampNewPlayer:184 · renderFineBadges:191 · levelBar:199 · renderShop:200 · kitRow:235 · renderBag:253 · renderBagRow:271 · maybeBagUnlock:298 · renderBookRules:307 · showBookRules:317 · logRun:323 · savedProgress:335 · bankToDate:340 · bankSoFar:346 · bankRun:349 · inRun:357 · backupMsg:361 · readAllKeys:364 · setSetting:369 · toast:379 · bossDue:397 · liftOffBar:400 · bossLine:408 · stepBossLine:427 · clearBossLine:435 · lockLandscape:439 · toggleFullscreen:442 · keepScore:453 · autoFile:460 · loadLeaderboard:477 · isStandalone:500 · maybeNudge:501 · showDueNudge:506 · closeNudge:511 · opensNextBook:515 · unlockedName:516 · openStory:518 · showGameOver:519 · initScreens:562
+SCREENS:40 · showScreen:42 · HEART_SCREENS:60 · renderScreenHearts:61 · shiftWaits:73 · disarmQuit:76 · armQuit:83 · renderPauseWhere:92 · waiting:103 · shortBook:105 · shortPlace:106 · askDrop:109 · closeDrop:124 · renderStoryButtons:127 · pinnedObservers:138 · fitPinnedRow:139 · renderMenus:171 · stampNewPlayer:185 · renderFineBadges:192 · levelBar:200 · renderShop:201 · kitRow:236 · renderBag:254 · renderBagRow:272 · maybeBagUnlock:299 · renderBookRules:308 · showBookRules:318 · logRun:324 · savedProgress:338 · bankToDate:343 · bankSoFar:349 · bankRun:352 · inRun:360 · backupMsg:364 · readAllKeys:367 · setSetting:372 · toast:382 · bossDue:400 · liftOffBar:403 · bossLine:411 · stepBossLine:430 · clearBossLine:438 · lockLandscape:442 · toggleFullscreen:445 · keepScore:456 · autoFile:463 · loadLeaderboard:480 · isStandalone:503 · maybeNudge:504 · showDueNudge:509 · closeNudge:514 · opensNextBook:518 · unlockedName:519 · lostLine:521 · openStory:527 · showGameOver:528 · initScreens:571
 
 ## src/sharpness.js
 
@@ -862,6 +864,10 @@ OTHER:5 · stoppedBy:8
 
 stepStoryEnd:5
 
+## src/story-lines.js
+
+CUT:5 · PAGE_LINES:13 · LOST_BEFORE:25 · LOST_AFTER:32 · isStoryFlag:39 · read:40 · write:41 · shiftCount:43 · countShift:45 · shiftLine:48 · bossNote:54
+
 ## src/story.js
 
 chapterCache:31 · chapterFor:33 · roomsIn:43 · eliteRoom:44 · bossRoom:45 · curveRoom:46 · SURVIVE_CHUNKS:54 · SURVIVE_ROOMS:55 · roomGoal:57 · SPECIAL_ROOMS:61 · specialRoom:62 · specialTier:64 · everyRoom:75 · WINGS:76 · NEW_BOOKS:143 · addBook:144 · actOf:154 · roomKind:157 · capTier:171 · wingBudget:172 · wingHp:173 · paceTier:178 · rawGap:184 · easeGap:188 · difficulty:189 · threat:220 · mix:224 · eliteOf:227 · composeRoom:232 · composeExtra:265 · layoutSeed:271 · forcedRoom:273 · openShape:276 · roomShape:282 · roomReward:294 · firstClearBonus:299 · FAMILY_PERKS:306 · BOSS_FAMILY:311 · ROOM_FAMILY:324 · SOURCE_FAMILY:325 · bossFamilyMult:327 · bookGain:331 · familyMult:339
@@ -884,7 +890,7 @@ rgbOf:18 · toHex:19 · dark:21 · light:23 · cache:26 · cacheGet:27 · cacheS
 
 ## src/torn-pages-live.js
 
-pageSpot:19 · pageReset:20 · pageRoom:21 · pageStep:25 · take:35 · drawPage:46 · drawPageNews:51
+pageSpot:21 · pageReset:22 · pageRoom:23 · pageStep:27 · take:37 · drawPage:49 · drawPageNews:54
 
 ## src/torn-pages.js
 
@@ -2376,6 +2382,14 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 - 12: the scene lasts its time and no longer, whatever arrives and whenever
 - 17: a tap ends it early and a broken clock still ends it
 
+## test/story-lines.test.js
+
+- 10: every freed librarian has a Cut line, every torn page a line
+- 15: the chapter lines fit their limits
+- 21: a lost shift: never the same line twice in a row, across both lists and after a save round trip
+- 34: an older save starts its count from the run log
+- 40: no spoiler in the Codex before The Unwritten is cleared
+
 ## test/story-meta.test.js
 
 - 7: every room is harder than the one before it, in every wing
@@ -2526,7 +2540,7 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 
 ## scripts/qa/run.mjs
 
-results:50 · record:51 · want:55 · recorder:57 · pool:59 · sh:62 · TYPES:78 · TARGETS:88 · FULL_TARGETS:101 · FILL_JS:104 · TITLE_FIT_JS:105 · HIT:126 · HITS:127 · shot:128 · PINNED_CHECK:136 · FIT_CHECK:171 · RETURNING_SAVE:197 · TITLE_MENUS_JS:203 · screensFlow:207 · menusFlow:787 · noticeFlow:1006 · V131_SAVES:1058 · releaseSaveFlow:1059 · gamepadFlow:1110 · PORTRAIT_DEVICES:1195 · pauseAfterDrag:1200 · tapsAfterDrag:1219 · portraitRotatedFlow:1241 · ROTATIONS:1342 · rotationFlow:1347 · shapesFlow:1377 · finesFlow:1407 · whoFlow:1459 · act2Flow:1512 · harbourFlow:1724 · hooksFlow:1762 · eventsFlow:1798 · editionsFlow:1882 · statusFlow:2103 · resumeFlow:2139 · titleFlow:2247 · PHONE_SIZES:2292 · phoneFlow:2293 · specialsFlow:2300 · roomTextFlow:2373 · shopWidthFlow:2445 · buttonsFlow:2463 · arrivalsFlow:2534 · readabilityFlow:2620 · castFlow:2632 · atmosphereFlow:2661 · wingsFlow:2673 · dressingFlow:2770 · looksFlow:2784 · pagesFlow:2793 · bossClearFlow:2798 · menuStyleFlow:2880 · momentsFlow:2908 · noiseFlow:2924 · perfMeterFlow:2984 · endScreenEdgeFlow:3026 · deeperPerksFlow:3063 · lookFeelFlow:3166 · newPlayerFlow:3243 · newPerksFlow:3362 · steadyContext:3419 · basicsFlow:3437 · perfSample:3704 · perfDetail:3712 · perfChecks:3718 · md:3859
+results:51 · record:52 · want:56 · recorder:58 · pool:60 · sh:63 · TYPES:79 · TARGETS:89 · FULL_TARGETS:102 · FILL_JS:105 · TITLE_FIT_JS:106 · HIT:127 · HITS:128 · shot:129 · PINNED_CHECK:137 · FIT_CHECK:172 · RETURNING_SAVE:198 · TITLE_MENUS_JS:204 · screensFlow:208 · menusFlow:788 · noticeFlow:1007 · V131_SAVES:1059 · releaseSaveFlow:1060 · gamepadFlow:1111 · PORTRAIT_DEVICES:1196 · pauseAfterDrag:1201 · tapsAfterDrag:1220 · portraitRotatedFlow:1242 · ROTATIONS:1343 · rotationFlow:1348 · shapesFlow:1378 · finesFlow:1408 · whoFlow:1460 · act2Flow:1513 · harbourFlow:1725 · hooksFlow:1763 · eventsFlow:1799 · editionsFlow:1883 · statusFlow:2104 · resumeFlow:2140 · titleFlow:2248 · PHONE_SIZES:2293 · phoneFlow:2294 · specialsFlow:2301 · roomTextFlow:2374 · shopWidthFlow:2446 · buttonsFlow:2464 · arrivalsFlow:2535 · readabilityFlow:2621 · castFlow:2633 · atmosphereFlow:2662 · wingsFlow:2674 · dressingFlow:2771 · looksFlow:2785 · pagesFlow:2794 · bossClearFlow:2799 · menuStyleFlow:2881 · momentsFlow:2909 · noiseFlow:2925 · perfMeterFlow:2985 · endScreenEdgeFlow:3027 · deeperPerksFlow:3064 · lookFeelFlow:3167 · newPlayerFlow:3244 · newPerksFlow:3363 · steadyContext:3420 · basicsFlow:3438 · perfSample:3706 · perfDetail:3714 · perfChecks:3720 · md:3861
 
 ## scripts/build.mjs
 

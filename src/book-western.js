@@ -30,7 +30,7 @@ export const WESTERN = {
       shapes: ['scatter', 'pillars', 'reading'], eliteShare: 1.15, weights: { bunny: 0.32, notice: 0.3, patron: 0.08, golem: 0, worm: 0.93 }, enemyTypes: { tumble: 3.94, rattler: 3.57, dust: 2.38 }, unlockShift: 1, chapter: { spawnMult: 1.56 }, western: ['ruts'] }),
     wing(3, 'wanted', { icon: '📜', blurb: 'From Rowdy up, hold SHHH! to call the duel.', intro: 'Your face is on the wall. Make noise.', taunt: 'Dead or overdue.', cleared: 'The poster comes down.',
       shapes: ['pillars', 'reading', 'scatter'], eliteShare: 1.3, weights: { bunny: 0.4, notice: 0.38, patron: 0.32, golem: 0.21, worm: 0.69 }, enemyTypes: { tumble: 3.51, rattler: 4.06, dust: 2.71, vulture: 3.81 }, unlockShift: 1, chapter: { spawnMult: 1.57 }, western: ['hooves', 'ruts'] }),
-    wing(4, 'fastestpen', { icon: '🖊️', blurb: 'He duels three times. One of them is a lie.', intro: 'He signed every warrant himself.', taunt: 'Faster than your excuses.', cleared: 'Out of ink.',
+    wing(4, 'fastestpen', { icon: '🖊️', blurb: 'He duels three times. One of them is a lie.', intro: 'He signed every warrant. Never with his own name.', taunt: 'I strike first. Then nobody laughs.', cleared: 'Out of ink. Nobody laughed.',
       boss: 'pen', crowd: 16, shapes: ['pillars', 'reading', 'scatter'], eliteShare: 1.27, weights: { bunny: 0.43, notice: 0.41, patron: 0.31, golem: 0.18, worm: 0.67 }, enemyTypes: { tumble: 3.7, rattler: 4.31, dust: 2.87, vulture: 4.05 }, unlockShift: 2, chapter: { spawnMult: 1.765 }, western: ['drift', 'hooves', 'ruts'] }),
   ],
 };
