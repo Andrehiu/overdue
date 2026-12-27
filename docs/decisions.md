@@ -25,6 +25,20 @@ A running record of every decision the owner's request didn't settle (owner's ru
 - Number them, so the owner can answer with a number.
 - A taste the owner confirms more than once becomes a product rule in CLAUDE.md, so nobody asks again.
 
+## 2.2, ranked by impact (not live)
+| Rank | Row | Chosen | Other options | Why it matters |
+|---|---|---|---|---|
+| 1 | 149 | Purchases go in one new save field | None | After 2.2, going back to an older version loses what players bought |
+| 2 | 152, 151 | One tap buys a look and puts it on: no "are you sure?", no refund | None on record | A wrong tap costs 500 to 1,500 fines |
+| 3 | 146 | A snack before a story shift: +1 Reroll, +1 Banish or +10% fines; no fighting power | None | Sets how much the library helps |
+| 4 | 156 | A bought cover shows on thrown books at perk levels 1 and 2; at level 3 the perk's book takes over | Only say so in the shop | Decides how long players see what they paid for |
+| 5 | 150 | Prices are set from the game's formulas, not from real play | None | They could turn out too high or too low |
+| 6 | 148 | The Map Room shows the real next doors | None | Lets players plan ahead |
+| 7 | 171, 170 | A yellow dot until you open the Library tab, also for players who just updated | Clear each dot on its own | It's how players find out about all this |
+| 8 | 168 | Your fines stand beside Back | Lower them by 90 px | Moves something every player uses |
+| 9 | 139 | A thrown cover shows one bold mark | The full cover from the picture | Differs from the picture the owner saw |
+| 10 | 167 | The Map Room and the Gallery still look dim after their first step | None | A first purchase there may feel poor |
+
 ## Ranked by impact
 Most consequential first: hard to undo or touches saves and balance, then what every player sees, then details. Show the owner this part, never the whole list. Every row not named here is a detail.
 
