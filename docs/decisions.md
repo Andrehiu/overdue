@@ -75,7 +75,7 @@ Backfilled on 27 Dec from the notes and the helpers' reports since 23 Dec; choic
 | 62 | The Ghostwriter's fall: he sinks down whole, lays his red pen in front of you and looks at you; no words | The old scene (a puddle and three lines that gave the twist away); the pen beside him (tried) | The old scene contradicted "He doesn't disappear" |
 | 63 | "AUTHOR DEFEATED" doesn't flash for him, and all holes in the floor close when he falls | Leave the holes as they were (tried) | New holes kept opening in the quiet moment |
 | 64 | A tap skips his fall only after 1 s | After 0.4 s, as before | A fighting thumb skipped it |
-| 65 | "Nobody has ever seen his face." describes the last chapter, and "Somebody has to write the ending." stands under his name | "He wrote every author you beat" in both places, as before | It gave the twist away; his shout "I WROTE THEM ALL" stays |
+| 65 | "Nobody has ever seen his face." describes the last chapter; the line under his name (which players practically never see) is "Somebody has to write the ending." | "He wrote every author you beat" in both places, as before | It gave the twist away; his shout "I WROTE THEM ALL" stays |
 | 66 | Library card: the first tap finishes the line, the next closes it once it has stood for 0.8 s | One tap leaves, even halfway (the first version) | A fighting thumb closed it unread |
 | 67 | The ending's last picture ignores taps for 1.2 s | None | Quick taps skipped "Borrowed once. By you." |
 | 68 | After the ending, book 7's card says "Borrowed by: you" | "Borrowed by: nobody", as in the script | It contradicted the title |
