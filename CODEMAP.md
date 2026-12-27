@@ -37,7 +37,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `index.html` | 303 | Page shell: menus and screens as `<section id>` |
 | `src/arena.js` | 663 | Procedural, mirrored library layouts on a grid. Pure module (no DOM) so it is unit-testable. |
 | `src/attention.js` | 62 | Who gets the eye in a busy fight, in one order for every effect. Pure: the numbers and the budget; drawn by src/render.js and src/looks-live.js. |
-| `src/audio.js` | 270 | 100% procedural audio: every sound effect and the adaptive soundtrack are synthesised |
+| `src/audio.js` | 272 | 100% procedural audio: every sound effect and the adaptive soundtrack are synthesised |
 | `src/author-moves.js` | 35 | What every rogue author does with its body: the drift and the charge. Moved out of bosses.js unchanged (endless uses them too). |
 | `src/autoaim.js` | 44 | Auto-aim target choice (v1.15.3). Pure: main.js passes in what it knows (enemies, a line-of-sight test), so this is unit-tested. |
 | `src/backend.js` | 97 | Score storage. The game is fully static, so there are two places a Hall of Fame can live: |
@@ -176,7 +176,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/art/cat.js` | 81 | The one cat of the library (2.0.1): a grey British Shorthair. Every cat in the game takes its head, tail and colours from here: The Cat (librarians.js), |
 | `src/art/centrepieces.js` | 219 | The middle of the room, one set per book: painted once into the cached background (render.js buildBackground), so it costs nothing per frame. |
 | `src/art/clockwork.js` | 719 | The Clockwork Archive (book 6) art: The Grandfather, Tick, Card Shark, Qwerty Crab, Cuckoo, the turning gears, theme, cover, spine, chapters. |
-| `src/art/conservatory.js` | 845 | The Overgrown Conservatory (book 5) art: The Perennial, Snapdragon, Pollen Puff, Hedge Hog, Mantiscript, the vines, theme, cover, spine, chapters. |
+| `src/art/conservatory.js` | 849 | The Overgrown Conservatory (book 5) art: The Perennial, Snapdragon, Pollen Puff, Hedge Hog, Mantiscript, the vines, theme, cover, spine, chapters. |
 | `src/art/dark-monsters.js` | 168 | Monsters in the dark: a thin moonlit edge outside the light. Drawing only: the lights themselves, hitboxes and game state are not touched. |
 | `src/art/entrances-books.js` | 96 | How the book bosses arrive (story only), each in his own way. Drawing only: when and how long is src/entrance.js, the same as the rogue authors. |
 | `src/art/entrances.js` | 129 | The rogue authors' entrances and the last hit of a story room. Drawing only: when and how long is src/entrance.js and src/look-moments.js. |
@@ -355,6 +355,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/special-finish.test.js` | 24 | A won special room stays in sight until the next room; a failed one does not (src/special-rooms.js). |
 | `test/special-rooms.test.js` | 148 | The special rooms of 2.1 (src/specials/): each can be won, can be failed, always ends and has everything within walking reach. |
 | `test/stale-player.test.js` | 43 | startRun() replaces the player object (state.js setPlayer), so a module-level object that captured it goes stale |
+| `test/stamp-sound.test.js` | 22 |  |
 | `test/status.test.js` | 200 | Status effects (v1.15.0 part A): freeze rule, boss immunity, chain rule, proc scaling, ink/chill/zap maths. Pure, no DOM. |
 | `test/stopped.test.js` | 17 |  |
 | `test/story-end.test.js` | 22 | The last scene must end whatever is still on its way when The Ghostwriter falls (src/story-end.js). |
@@ -979,13 +980,13 @@ line:8 · ell:9 · ring:10 · poly:11 · rect:12 · box:13 · write:14 · polar:
 
 ## src/art/conservatory.js
 
-- **Snapdragon: rooted to the spot, but the neck stretches** (141–211): SNAP_STATES:144 · JAW:146 · snapHead:148 · snapEye:161 · snapGlow:168 · snapBase:169 · neckLeaf:172 · snapHeadAt:174 · snapFace:186 · snapFaceOf:187 · snapPupil:188 · snapTurn:192 · drawSnap:193 · drawSnapTell:203
-- **Pollen Puff: harmless until it pops** (212–278): PUFF_STATES:215 · puffRing:217 · puffFace:219 · mote:223 · burst:224 · husk:225 · drawPuff:229 · puffPupils:239 · drawPuffTell:241 · eyeWhiteAt:249 · dustBlob:250 · curlSpr:254 · cloudOf:255 · drawPollen:257 · drawPollenTell:262 · sneezeSpr:266 · dropSpr:269 · aimSpr:270 · drawSneeze:272
-- **Hedge Hog: a topiary that got loose** (279–335): HOG_STATES:282 · quills:285 · hogBody:288 · hogFace:293 · hogGlow:297 · hogFoot:298 · hogBall:299 · hogShade:300 · heap:303 · speed:304 · drawHog:305 · hogPupil:320 · drawHogTell:322
-- **Mantiscript: a loose page, until it isn't** (336–406): MANTIS_STATES:339 · mPage:341 · mBody:347 · mHead:352 · M_EYES:356 · mantisEyes:357 · mGlow:358 · mArm:360 · mWreck:364 · mantisPose:366 · mantisArm:374 · drawMantis:375 · mantisPupils:386 · drawMantisTell:388
-- **The Perennial: a rose with pages for petals. Dies and comes back, twice, until its roots are cut** (407–599): PERENNIAL_STATES:410 · lifeOf:412 · roseCol:413 · petal:415 · RINGS:427 · ringSpr:428 · R_EYES:433 · roseEyes:434 · roseFace:444 · roseGlow:450 · roseStem:451 · runners:457 · mound:464 · budSpr:469 · loosePetal:474 · thornSpr:475 · spikes:477 · crack:481 · rootBulb:483 · compost:488 · rosehip:494 · RP:497 · rosePose:507 · perennialRoots:522 · rootArm:523 · cane:525 · lanesOf:529 · coil:531 · flower:532 · rosePupils:538 · spikeUp:540 · drawPerennial:541 · flowerSheet:564 · WARNS:565 · RING:566 · ringPath:568 · petalRing:570 · drawPerennialTell:577 · drawPetalShot:597 · drawPetalShotTell:598
-- **Vines: they grow along floor cells in four steps, and close them** (600–759): VINE_STEPS:603 · VINE:605 · rnd:610 · makeVines:611 · stepAt:612 · solidAt:613 · knot:615 · cutLink:617 · strandsOf:622 · massPath:636 · vLeaf:645 · line:646 · paintVines:647 · sideThorns:661 · thornAt:662 · paintEdges:664 · scaleOf:673 · makeTiles:675 · patches:684 · bake:693 · copy:710 · popLeaf:715 · drawVines:717 · closeSpr:726 · closeSide:731 · isClosing:732 · cutHalf:733 · slash:734 · pushSpr:735 · drawVinesTell:737 · potSpr:750 · waveSpr:751 · drawVineNoise:753
-- **The place: theme, floor and shelf dressing, cover, spine, chapter pictures** (760–845): CONSERVATORY_THEME:764 · CONSERVATORY_WING:772 · paintFloor:774 · paintShelf:780 · CHAPTERS:785 · STILL:786 · figure:787 · moonGlow:788 · title:789 · bough:791 · wavy:792 · glass:794 · bars:795 · tiles:796 · bookcase:797 · tinyCourier:799 · hedge:803 · SCENES:804 · picture:826 · drawChapter:827 · drawCover:828 · drawSpine:837 · CONSERVATORY_ART:844
+- **Snapdragon: rooted to the spot, but the neck stretches** (142–212): SNAP_STATES:145 · JAW:147 · snapHead:149 · snapEye:162 · snapGlow:169 · snapBase:170 · neckLeaf:173 · snapHeadAt:175 · snapFace:187 · snapFaceOf:188 · snapPupil:189 · snapTurn:193 · drawSnap:194 · drawSnapTell:204
+- **Pollen Puff: harmless until it pops** (213–279): PUFF_STATES:216 · puffRing:218 · puffFace:220 · mote:224 · burst:225 · husk:226 · drawPuff:230 · puffPupils:240 · drawPuffTell:242 · eyeWhiteAt:250 · dustBlob:251 · curlSpr:255 · cloudOf:256 · drawPollen:258 · drawPollenTell:263 · sneezeSpr:267 · dropSpr:270 · aimSpr:271 · drawSneeze:273
+- **Hedge Hog: a topiary that got loose** (280–336): HOG_STATES:283 · quills:286 · hogBody:289 · hogFace:294 · hogGlow:298 · hogFoot:299 · hogBall:300 · hogShade:301 · heap:304 · speed:305 · drawHog:306 · hogPupil:321 · drawHogTell:323
+- **Mantiscript: a loose page, until it isn't** (337–407): MANTIS_STATES:340 · mPage:342 · mBody:348 · mHead:353 · M_EYES:357 · mantisEyes:358 · mGlow:359 · mArm:361 · mWreck:365 · mantisPose:367 · mantisArm:375 · drawMantis:376 · mantisPupils:387 · drawMantisTell:389
+- **The Perennial: a rose with pages for petals. Dies and comes back, twice, until its roots are cut** (408–603): PERENNIAL_STATES:411 · lifeOf:413 · roseCol:414 · petal:416 · RINGS:428 · ringSpr:429 · R_EYES:434 · roseEyes:435 · roseFace:445 · roseGlow:451 · roseStem:452 · runners:458 · mound:465 · budSpr:470 · loosePetal:475 · thornSpr:476 · spikes:478 · crack:482 · rootBulb:484 · compost:489 · rosehip:495 · RP:498 · rosePose:508 · perennialRoots:523 · rootArm:524 · cane:526 · lanesOf:530 · coil:532 · flower:533 · rosePupils:539 · spikeUp:541 · drawPerennial:542 · flowerSheet:568 · WARNS:569 · RING:570 · ringPath:572 · petalRing:574 · drawPerennialTell:581 · drawPetalShot:601 · drawPetalShotTell:602
+- **Vines: they grow along floor cells in four steps, and close them** (604–763): VINE_STEPS:607 · VINE:609 · rnd:614 · makeVines:615 · stepAt:616 · solidAt:617 · knot:619 · cutLink:621 · strandsOf:626 · massPath:640 · vLeaf:649 · line:650 · paintVines:651 · sideThorns:665 · thornAt:666 · paintEdges:668 · scaleOf:677 · makeTiles:679 · patches:688 · bake:697 · copy:714 · popLeaf:719 · drawVines:721 · closeSpr:730 · closeSide:735 · isClosing:736 · cutHalf:737 · slash:738 · pushSpr:739 · drawVinesTell:741 · potSpr:754 · waveSpr:755 · drawVineNoise:757
+- **The place: theme, floor and shelf dressing, cover, spine, chapter pictures** (764–849): CONSERVATORY_THEME:768 · CONSERVATORY_WING:776 · paintFloor:778 · paintShelf:784 · CHAPTERS:789 · STILL:790 · figure:791 · moonGlow:792 · title:793 · bough:795 · wavy:796 · glass:798 · bars:799 · tiles:800 · bookcase:801 · tinyCourier:803 · hedge:807 · SCENES:808 · picture:830 · drawChapter:831 · drawCover:832 · drawSpine:841 · CONSERVATORY_ART:848
 
 ## src/art/dark-monsters.js
 
@@ -2387,6 +2388,10 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 
 - 12: every module-level object that holds the player is refreshed
 - 34: no module-level object keeps the room size it saw at load
+
+## test/stamp-sound.test.js
+
+- 21: the stamp is silent with sound off
 
 ## test/status.test.js
 

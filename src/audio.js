@@ -129,6 +129,8 @@ export class SoundEngine {
       case 'crit': this.tone({ type: 'square', f: 880 * r, f2: 1320, dur: 0.08, vol: 0.12 }); this.tone({ type: 'square', f: 300, f2: 120, dur: 0.08, vol: 0.12 }); break;
       case 'kill': this.tone({ type: 'square', f: 660 * r * p, f2: 990 * p, dur: 0.07, vol: 0.12 }); this.noise({ dur: 0.12, vol: 0.18, type: 'highpass', f: 1500, f2: 5000 }); break;
       case 'explode': this.noise({ dur: 0.6, vol: 0.5, f: 1600, f2: 80, q: 0.8 }); this.tone({ type: 'sine', f: 120, f2: 35, dur: 0.5, vol: 0.5 }); break;
+      // v2.1.0, the ending's stamp: a soft wooden thump, then the small click of the ink pad. Shorter and quieter than 'explode'.
+      case 'stamp': this.tone({ type: 'sine', f: 150, f2: 62, dur: 0.16, vol: 0.38 }); this.noise({ dur: 0.08, vol: 0.2, f: 600, f2: 160 }); this.noise({ dur: 0.025, vol: 0.12, type: 'bandpass', f: 2600, q: 4, at: 0.05 }); break;
       case 'dash': this.noise({ dur: 0.18, vol: 0.22, type: 'bandpass', f: 500, f2: 3500, q: 1.5 }); break;
       case 'hurt': this.tone({ type: 'sawtooth', f: 400, f2: 70, dur: 0.35, vol: 0.3 }); this.noise({ dur: 0.25, vol: 0.3, f: 900 }); break;
       case 'shhh': this.noise({ dur: 0.9, vol: 0.45, type: 'bandpass', f: 4200, f2: 3000, q: 3, attack: 0.06 }); this.tone({ type: 'sine', f: 90, f2: 40, dur: 0.5, vol: 0.4 }); break;
