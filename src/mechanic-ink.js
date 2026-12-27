@@ -240,7 +240,7 @@ export function startEnding(fig) {
   if (R.live) applyInk(shush(R.ink, W / 2, H / 2, W + H, refreshInkEnv()));   // every hole is drawn shut again: the ink is quiet
   hooks.bossFell?.();   // the chapter is won here: saved now, not after his last scene
   if (typeof addEventListener !== 'function') return;
-  const end = R.ending, skip = () => { if (end.t > 0.4) end.done = true; };   // not the tap that was already aiming
+  const end = R.ending, skip = () => { if (end.t >= 1) end.done = true; };   // not the taps of the fight
   addEventListener('pointerdown', skip, { capture: true });
   addEventListener('keydown', skip, { capture: true });
   end.off = () => { removeEventListener('pointerdown', skip, { capture: true }); removeEventListener('keydown', skip, { capture: true }); };

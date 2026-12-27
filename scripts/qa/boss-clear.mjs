@@ -43,7 +43,7 @@ export async function lateArrivals(page) {
 }
 
 /** The Ghostwriter falls to real damage (killAll() skips his last scene): saved that moment, no words over it, nothing hurts, and the ending's first
- *  picture follows by itself after about 2 game seconds (0.3 more for the hit itself), or at once with a tap. `shot(name)` takes a picture. */
+ *  picture follows by itself after about 2 game seconds (0.3 more for the hit itself), or with a tap after its first second (quick taps before that do nothing). `shot(name)` takes a picture. */
 export async function farewell(page, shot) {
   const fall = () => page.evaluate((room) => {
     const o = window.__overdue; localStorage.removeItem('overdue.progress.v1'); o.unlockAll(); o.freeze(true); o.startRun('story', 43, { dropOk: true, picked: true, noGuide: true }); o.startWave(room);
@@ -65,6 +65,6 @@ export async function farewell(page, shot) {
   }, first.t));
   await page.reload(); await page.waitForFunction(() => window.__overdue);
   const again = await fall();
-  out.tapped = await page.evaluate((t) => { const o = window.__overdue; o.stepN(90); dispatchEvent(new PointerEvent('pointerdown')); for (let i = 0; i < 600 && o.game.state === 'playing'; i++) o.stepN(1); return +(o.game.time - t).toFixed(2); }, again.t);
+  out.tapped = await page.evaluate((t) => { const o = window.__overdue; const tap = () => dispatchEvent(new PointerEvent('pointerdown')); for (let i = 0; i < 6; i++) { o.stepN(18); tap(); } const early = o.game.state === 'playing' ? +(o.game.time - t).toFixed(2) : 0; while (o.game.state === 'playing' && o.game.time - t < 1.45) o.stepN(1); tap(); for (let i = 0; i < 600 && o.game.state === 'playing'; i++) o.stepN(1); return { early, end: +(o.game.time - t).toFixed(2) }; }, again.t);
   return out;
 }

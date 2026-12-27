@@ -2881,7 +2881,7 @@ async function bossClearFlow() {   // the chapter is saved when its boss falls, 
     await page.goto(URL0); await page.waitForFunction(() => window.__overdue);
     const bye = await farewell(page, (n) => shot(page, n));
     record('bossclear', 'The Ghostwriter falls to real damage: saved that moment, nothing hurts, and no words over it', bye.dead && bye.saved && bye.hpAfter === bye.hp && !bye.words.some((w) => /author|nobody left|THE END/i.test(w)), JSON.stringify(bye));
-    record('bossclear', 'his last scene leads to the ending\'s first picture by itself; a tap cuts it short', bye.step === 'offer' && bye.scene > 1.9 && bye.scene < 2.5 && bye.tapped < 0.9, JSON.stringify({ step: bye.step, scene: bye.scene, wait: bye.wait, tapped: bye.tapped }));
+    record('bossclear', 'his last scene leads to the ending\'s first picture by itself; quick taps do nothing in its first second, then one cuts it short', bye.step === 'offer' && bye.scene > 1.9 && bye.scene < 2.5 && bye.tapped.early > 0.8 && bye.tapped.end < 1.6, JSON.stringify({ step: bye.step, scene: bye.scene, wait: bye.wait, tapped: bye.tapped }));
     record('bossclear', 'no page errors', !errs.length, errs.join('; ').slice(0, 200));
   } catch (e) { record('bossclear', 'boss clear flow completed', false, e.message.split('\n')[0]); }
   await ctx.close();
