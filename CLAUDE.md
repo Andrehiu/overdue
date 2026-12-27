@@ -49,7 +49,7 @@ npm run build   # dist/overdue.html (single file) + dist/version.json; this is e
 6. **Never say "live" until the "Deploy to GitHub Pages" run for that commit is green.** If it fails with
    "Fetching artifact metadata failed", that's a GitHub hiccup: start a fresh run (Actions → Deploy to GitHub Pages → Run workflow, i.e. workflow_dispatch) and check again. Don't use
    "re-run failed jobs": it re-uploads into the same run and fails with "Multiple artifacts named github-pages".
-7. **Log every choice you make for the owner** in `docs/decisions.md` as you make it: look, wording, feel, flow, logic (rules, edge cases, numbers, what is saved) and technical choices they'd notice or find hard to undo, when their request didn't settle it. Give the options you considered and why ("none" if there were none; never invent one). Helpers list theirs in their report; the planner adds the rows, ranks them by impact at the top of that file, and shows the owner only the biggest ones, highest first, at most 10, before asking to ship.
+7. **Log every choice you make for the owner** (look, wording, flow, logic, technical) in `docs/decisions.md` as you make it, with the options you really considered. The rules are at the top of that file. Helpers list theirs in their report; the planner shows the owner at most 10 before asking to ship, biggest impact first.
 8. Players see the new version on next open; the title screen shows `v<version> · <commit>`.
 
 ## Product rules (owner decisions, don't change without asking)

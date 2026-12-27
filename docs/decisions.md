@@ -1,12 +1,28 @@
 # Decisions made for the owner
 
-A running list (owner's rule, 27 Dec 2026, widened the same day from taste to all choices). A row goes in when a planner, coder or artist settles something the owner's request left open:
-- **Look and wording**, **feel and flow**;
-- **Logic**: rules, what happens when, edge cases, numbers, what is saved;
-- **Design and technical choices** the owner would notice, pay for or find hard to undo (speed, saves, order of work).
-Left out: choices the owner made, plain bug fixes with one right answer, and code details nobody outside the code would notice.
-"None" = the maker says nothing else was considered. "None on record" / "none written down" = nobody noted it. Never invent an option afterwards.
-Backfilled on 27 Dec from the notes and the helpers' reports since 23 Dec; choices made before that, or never reported, are missing.
+A running record of every decision the owner's request didn't settle (owner's rule, 27 Dec 2026). Backfilled from the notes and the helpers' reports since 23 Dec; earlier or never reported choices are missing. "None on record" / "none written down" = nobody noted it.
+
+## What to record
+- Look, wording, feel and flow.
+- Logic: rules, what happens when, edge cases, numbers, what is saved.
+- Technical choices the owner would notice, pay for or find hard to undo.
+- Leave out the owner's own decisions (ROADMAP Decisions), bug fixes with one right answer, and code details nobody outside the code would notice, because they bury the ones that matter.
+
+## How to record
+- Add the row when you make the choice, not afterwards, because the reasons get lost.
+- Each row: what you chose, the other options you really considered, why, and whether it is live.
+- If you considered nothing else, write "none"; never invent an option afterwards, because it misleads the owner.
+- Helpers list their choices in their report; whoever leads the work adds them.
+
+## How to show the owner
+- Before you ask to ship, show at most 10, biggest impact first, because a long list isn't read.
+- Rank in this order: hard to undo (saves, privacy, money); changes how it plays or works for everyone; what every user sees; details.
+- One plain sentence each: what you decided, why it matters, what the alternative was.
+- Name it clearly if a choice goes beyond the request or differs from what the owner was told.
+- Mark what isn't live yet, because that is cheapest to change.
+- Fold the rest away, still ranked; say how many there are.
+- Number them, so the owner can answer with a number.
+- A taste the owner confirms more than once becomes a product rule in CLAUDE.md, so nobody asks again.
 
 ## Ranked by impact
 Most consequential first: hard to undo or touches saves and balance, then what every player sees, then details. Show the owner this part, never the whole list. Every row not named here is a detail.
