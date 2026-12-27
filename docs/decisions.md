@@ -7,6 +7,7 @@ A running record of every decision the owner's request didn't settle (owner's ru
 - Logic: rules, what happens when, edge cases, numbers, what is saved.
 - Technical choices the owner would notice, pay for or find hard to undo.
 - Leave out the owner's own decisions (ROADMAP Decisions), bug fixes with one right answer, and code details nobody outside the code would notice, because they bury the ones that matter.
+- Only Overdue's decisions. A design choice that would hold in any project goes to dev-sop's `templates/DESIGN.md`, proposed to the owner first.
 
 ## How to record
 - Add the row when you make the choice, not afterwards, because the reasons get lost.
