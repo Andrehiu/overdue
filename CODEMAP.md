@@ -292,7 +292,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/dressing.test.js` | 85 | v1.26.0 dressing: Book Courier studs, HUD hearts rule, Act II wing tints, floor props. Pure rules, no DOM. |
 | `test/duel.test.js` | 424 | ---- Simulated players. A player is what they do with each duel: the time they tap (or null). ---- |
 | `test/editions.test.js` | 245 | Editions (v1.21.0): pure rules, no DOM. Story only; endless must compose exactly as before. |
-| `test/ending-flow.test.js` | 31 | The ending, step by step (src/ending-flow.js): the words as the owner read them, and what a tap may do when. |
+| `test/ending-flow.test.js` | 32 | The ending, step by step (src/ending-flow.js): the words as the owner read them, and what a tap may do when. |
 | `test/enemy-art.test.js` | 36 | Enemy art colours and the patron ripple (pure data from src/enemy-art.js; no canvas needed). |
 | `test/entrance.test.js` | 75 | The rogue authors' entrance (src/entrance.js) and its picture (src/art/entrances.js); the warm last hit is in look-moments.test.js. |
 | `test/events.test.js` | 141 | Room events (v1.29.0): picker rules, thief flee, book drop. Pure rules, no DOM. |
@@ -590,7 +590,7 @@ el:13 · paint:15 · plate:24 · winner:28 · loser:37 · pips:40 · layEnd:46
 
 ## src/ending-flow.js
 
-STEPS:3 · SAY:4 · HINT:10 · LINE_AT:14 · FULL:15 · STAMP:17 · isEndingFlag:20 · clamp01:22 · newEnding:23 · pass:25 · go:30 · tap:35 · view:45
+STEPS:4 · SAY:5 · HINT:11 · LINE_AT:15 · FULL:16 · STAMP:18 · clamp01:22 · newEnding:23 · pass:25 · go:30 · tap:35 · view:45
 
 ## src/enemies.js
 
@@ -1827,11 +1827,11 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 
 ## test/ending-flow.test.js
 
-- 8: the words are the script, at most two short lines at a time
-- 12: a tap meant for the fight does nothing, and never stamps
-- 18: the stamp lands once, is read as OVERDUE, then the letters slide apart, then the line comes
-- 27: the first time there is no Skip; after that one tap goes to the result from every step
-- 30: the flag lives in the tips and survives "Show tips again"
+- 9: the words are the script, at most two short lines at a time
+- 13: a tap meant for the fight does nothing, and never stamps
+- 19: the stamp lands once, is read as OVERDUE, then the letters slide apart, then the line comes
+- 28: the first time there is no Skip; after that one tap goes to the result from every step
+- 31: the flag lives in the tips and survives "Show tips again"
 
 ## test/enemy-art.test.js
 

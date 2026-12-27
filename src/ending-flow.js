@@ -1,5 +1,6 @@
 // The ending, step by step (2.1.0; the words are docs/plans/story.md): he holds out a book, the empty card, the player's stamp, the name in it,
 // and the morning after. Pure: what a tap does and what is on the screen at which moment. Drawing: src/art/finale.js. Screen: src/pictures.js.
+import { ENDING_FLAG } from './letter.js';
 export const STEPS = ['offer', 'card', 'name', 'dawn'];
 export const SAY = {
   offer: ["He doesn't disappear. He holds out a book.", '"Nobody has ever read this far."'],
@@ -16,8 +17,7 @@ export const FULL = { offer: 2.8, card: 0.9, name: 3.6, dawn: 1.1 };
 /** The stamp: it comes down, lands, is read as OVERDUE, and the letters slide apart. */
 export const STAMP = { down: 0.3, read: 1.6, split: 0.9 };
 /** In `overdue.tips.v1` from the moment the stamp has landed: his name stands on the books, and the ending can be skipped. */
-export const ENDING_FLAG = 'story-ending';
-export const isEndingFlag = (id) => id === ENDING_FLAG;
+export { ENDING_FLAG };   // letter.js defines it: the letter is signed by it
 
 const clamp01 = (v) => Math.max(0, Math.min(1, v)), ease = (k) => k * k * (3 - 2 * k);
 export const newEnding = (seen = false) => ({ step: 'offer', t: 0, seen: !!seen, landed: false });
