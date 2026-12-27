@@ -181,6 +181,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/art/horror.js` | 735 | The Horror (book 3) art: The Quiet One, Squeaker, Long Arm, Whisperer, Mort Script, footprints, lamp flicker, theme, cover, spine, chapters. |
 | `src/art/librarians-2.js` | 408 | The next two librarians (art-librarians-2): the Archivist (with traps) and the Deputy (with the small duel), and their rescue poses. |
 | `src/art/librarians.js` | 513 | Two new librarians (art-librarians-1): the Cat and the Janitor, their rescue poses, and the "Who works tonight?" screen. |
+| `src/art/library-card.js` | 82 | The library card in the back of a book: one drawing used by the card screen, the open book, the letter in the Codex and the ending. Drawing only. |
 | `src/art/looks-2-builds.js` | 442 | The nine builds of art-looks-2: only what each one looks like. When and where to call them: src/art/looks-2.js. Drawing only, like looks.js. |
 | `src/art/looks-2.js` | 154 | Build looks 2 (art-looks-2): the other nine perks. Same rules and same calls as src/art/looks.js, which passes these builds on, so the game only imports looks.js. |
 | `src/art/looks-base.js` | 41 | What the first three build looks (looks.js) and the combo looks (looks-combo.js) share: their colours, small shapes and floor marks. |
@@ -307,6 +308,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/inkmaw.test.js` | 117 | Old Inkmaw's rules (src/inkmaw.js). |
 | `test/librarian-news.test.js` | 47 |  |
 | `test/librarians.test.js` | 579 | The playable librarians (src/librarians.js, src/small-duel.js): pure rules, no DOM. `LIB_BALANCE=1 node --test test/librarians.test.js` |
+| `test/library-card.test.js` | 30 | The library card: one drawing for the card screen, the open book, the Codex letter and the ending. |
 | `test/look-moments.test.js` | 49 |  |
 | `test/menu-foes.test.js` | 11 | Which portrait a menu shows (src/art/menu-foes.js): the author in his own chapter wears his prop. |
 | `test/menu-style.test.js` | 33 | The 2.2 menu style (docs/style-menus.md): readable colours, nothing under 11 px, no downloads, an icon for every Renovation. |
@@ -1003,6 +1005,10 @@ NEW_WHO:39 · BASE:40 · ACTS:41 · TRAP_STATES:42 · COL:45 · clamp01:53 · ea
 ## src/art/librarians.js
 
 WHO_IDS:51 · ACTS:52 · SWEEP:54 · COL:56 · clamp01:63 · ease:64 · at:65 · turn:66 · part:67 · flat:68 · bucketStep:70 · actOf:72 · FACE:73 · puppet:76 · rotOf:87 · liftOf:88 · face:91 · speedLines:103 · hushLines:104 · blueBook:105 · CAT:112 · CAT_HATS:131 · CAT_EARS_BACK:132 · drawCat:133 · JAN:159 · mopAt:195 · sweepAngle:200 · hurlPath:202 · drawJanitor:208 · cage:244 · bookPile:249 · DRAW:253 · drawLibrarian:255 · tremble:261 · shade:262 · freeBurst:263 · drawLibrarianOver:266 · above:277 · drawLibrarianAbove:279 · librarianGhost:287 · FIT:293 · fitOut:299 · costumeFit:301 · hissTicks:309 · claws:311 · hissBurst:319 · hissAt:320 · drawHiss:332 · drawHissTop:333 · wet:338 · suds:342 · sudsAt:343 · sweepFade:344 · drawSweep:345 · drawSweepTop:350 · wad:353 · drawHurled:358 · pipStrip:359 · drawBucketPips:364 · helpSign:365 · drawHelpSign:369 · warmLibrarian:372 · eyesFront:381 · PORTRAIT:382 · WHO:409 · registerWho:415 · someone:416 · hidden:418 · drawWho:429 · box:436 · txt:437 · lines:441 · button:444 · badge:449 · layoutWho:455 · entry:464 · whoHits:466 · plate:470 · drawWhoScreen:474 · mountWho:502
+
+## src/art/library-card.js
+
+cardHeight:19 · stampBox:20 · clamp01:21 · font:22 · rows:25 · balanced:31 · lettering:32 · drawStamp:35 · drawLibraryCard:48
 
 ## src/art/looks-2-builds.js
 
@@ -2048,6 +2054,12 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 - 541: balance comparison
 - 554: a tester shift can pick anyone and changes nothing in the save
 - 570: nobody is trapped in a special room; every other room keeps its turn, and nobody is lost
+
+## test/library-card.test.js
+
+- 12: every book has its card: its name, the whole line in at most four rows, nothing left open
+- 20: the line is written letter by letter
+- 24: no stamp until it falls; its letters and his name
 
 ## test/look-moments.test.js
 
