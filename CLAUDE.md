@@ -49,7 +49,8 @@ npm run build   # dist/overdue.html (single file) + dist/version.json; this is e
 6. **Never say "live" until the "Deploy to GitHub Pages" run for that commit is green.** If it fails with
    "Fetching artifact metadata failed", that's a GitHub hiccup: start a fresh run (Actions → Deploy to GitHub Pages → Run workflow, i.e. workflow_dispatch) and check again. Don't use
    "re-run failed jobs": it re-uploads into the same run and fails with "Multiple artifacts named github-pages".
-7. Players see the new version on next open; the title screen shows `v<version> · <commit>`.
+7. **Log taste calls** in `docs/taste.md` as you make them: any choice of look, wording, feel or flow the owner's request didn't settle, with the options you considered and why ("none written down" if there were none; never invent one). Helpers list theirs in their report; the planner adds the rows and shows the owner the new ones before asking to ship.
+8. Players see the new version on next open; the title screen shows `v<version> · <commit>`.
 
 ## Product rules (owner decisions, don't change without asking)
 - **Mobile only, landscape** (since v1.10.1): iPhone landscape is the main target; iPad must also fill the screen. In portrait, touch devices show the game rotated 90° so it is always landscape (since v1.17.1; no rotate overlay). **Desktop is unsupported:** it may keep working, but it isn't tested, designed for or fixed; keep the keyboard/mouse code (handy for debugging) but don't build desktop features. Gamepads stay supported (they work with phones and iPads).
