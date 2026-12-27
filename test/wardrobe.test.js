@@ -15,6 +15,7 @@ const { drawRim } = await import('../src/art/rim.js');
 const { drawWho } = await import('../src/art/librarians.js');
 const { perkHeadwear } = await import('../src/art/looks-rules.js');
 const { cacheGet } = await import('../src/toon.js');
+const L = await import('../src/art/looks.js'), { ROUND } = await import('../src/art/looks-cover.js');
 const { makeCourier, courierEvent, stepCourier, poseOf } = await import('../src/courier-motion.js');
 
 const ids = [...OUTFITS, ...COVERS].map((i) => i.id);
@@ -92,10 +93,30 @@ test('every outfit and cover draws in every pose, for as many copies as the plai
   assert.equal(calls.nan, 0);
 });
 
+test('a bought cover stays on the book at perk levels 1 and 2; level 3, combos and the free cover are the perk\'s own book', () => {
+  for (const b of L.BUILDS) for (const c of COVERS) assert.deepEqual([0, 1, 2, 3].map((l) => L.coverStays(b, l, c.id)), c.cost ? [false, true, true, false] : [false, false, false, false], `${b} ${c.id}`);
+  for (const b of L.COMBO_BUILDS) for (const l of [1, 2, 3]) assert.ok(!L.coverStays(b, l, 'comic'), b);
+  assert.ok(!L.coverStays(null, 0, 'comic'));
+});
+
+test('a cover with any perk, alone or with a second one, is one copy, no longer than the perk\'s own book; nothing is painted in the room', () => {
+  assert.deepEqual(Object.keys(ROUND).sort(), [...L.BUILDS].sort());
+  for (const b of L.BUILDS) for (const level of [1, 2]) for (const second of [null, ...(level > 1 ? L.BUILDS.filter((x) => x !== b) : [])]) for (const c of COVERS.slice(1)) {
+    L.warmLookCover(b, level, second, c.id); const made = calls.canvases, s = { second, age: 0.1 };
+    for (const t of [0, 0.4, 1.3]) for (const motion of [true, false]) {
+      const g = ctx(), own = ctx(); L.drawLookCover(g, b, level, c.id, 5, 5, 1, t, motion, 1, s); assert.equal(g.count.drawImage, 1); assert.equal(g.depth, 0);
+      if (c.id === 'comic') { L.warmLooks(b, level, 'courier', second); L.drawLookBook(own, b, level, 5, 5, 1, t, motion, 1, s); assert.equal(own.count.drawImage, 1); }
+    }
+    if (c.id !== 'comic') assert.equal(calls.canvases, made, `${b} ${level} ${second} ${c.id}`);
+  }
+  assert.equal(calls.nan, 0);
+});
+
 test('taking something off lets its sprites go', () => {
   const at = { x: 0, y: 0 }, p = buyItem(buyItem(rich(), 'night'), 'comic');
   setWorn(p); drawCourier(ctx(), at, poses[0], 0, false, 1); drawRim(ctx(), 'courier', at, poses[0], 1, 1); art.flyingCover();
   assert.ok(cacheGet('rim|courier|o:night') && cacheGet('cover|c:comic'));
-  setWorn(wearItem(wearItem(p, 'courier'), 'plain'));
+  L.warmLookCover('ink', 1, null, 'comic'); assert.ok(cacheGet('lv|ink|1||0|c:comic'));
+  setWorn(wearItem(wearItem(p, 'courier'), 'plain')); assert.ok(!cacheGet('lv|ink|1||0|c:comic'));
   assert.ok(!cacheGet('rim|courier|o:night') && !cacheGet('cover|c:comic'));
 });

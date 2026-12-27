@@ -13,6 +13,8 @@ export const costumeOf = (build) => (isCombo(build) ? COMBO_PARTS[build][0] : bu
 /** Level 3 costumes with something of their own on the head: an outfit's hat gives way to it (never two hats). */
 const HEADWEAR = ['ink', 'crit', 'audiobook', 'popup', 'librarycat'];
 export const perkHeadwear = (build, level) => level > 2 && HEADWEAR.includes(costumeOf(build));
+/** A bought cover stays on the thrown book while its perk is at level 1 or 2; from level 3, and with a combo, the perk's own book is the reward. */
+export const coverStays = (build, level, cover) => cover !== 'plain' && !!build && level > 0 && level < 3 && !isCombo(build);
 /** A combo is drawn in full from the moment it is taken, so its parents' level 2 effects (bolts, tears) show at level 1 too. */
 export const effectLevel = (build, level) => (isCombo(build) ? Math.max(2, level) : level);
 

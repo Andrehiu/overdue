@@ -105,12 +105,13 @@ const FLY = {
   atlas(g) { stroke(g, [[0.2, -2.4], [4.6, 2.4]], '#2c5f6b', 1.7); stroke(g, [[0.2, 2.4], [4.6, -2.4]], '#2c5f6b', 1.7); for (const x of [-5, -2.6]) rect(g, x, -0.6, 1.4, 1.4, '#6b4420'); },
   starry(g) { fillEll(g, 1.4, 0, 3.2, 3.2, PAGE); fillEll(g, 2.9, -1, 2.6, 2.6, COV.starry); for (const [x, y] of [[-4.4, -2.4], [-3.4, 2.6]]) fillEll(g, x, y, 0.9, 0.9, '#ffffff'); },
 };
-export const flyingCover = (id = worn.cover) => spr(`cover|c:${id}`, 9.5, (g) => {
+export function drawFlying(g, id = worn.cover) {
   g.fillStyle = 'rgba(20,10,8,0.7)'; g.beginPath(); g.roundRect(-8.8, -6.8, 17.6, 13.6, 2.8); g.fill();   // for the pale paper floors of book 7
   g.fillStyle = PAGE; g.beginPath(); g.roundRect(-8, -6, 16, 12, 2.2); g.fill();
   g.fillStyle = COV[id]; g.beginPath(); g.roundRect(-6.8, -4.8, 13.6, 9.6, 1.4); g.fill();
   FLY[id](g);
-});
+}
+export const flyingCover = (id = worn.cover) => spr(`cover|c:${id}`, 9.5, (g) => drawFlying(g, id));
 
 // ---------------------------------------------------------------- from the front
 const HAT = {
