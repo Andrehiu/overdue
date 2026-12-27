@@ -104,7 +104,7 @@ addMonster('letter', { step(e) { if (e.w.dead || e.w.owner.dead) e.dead = true; 
 addBoss('ghostwriter', {
   ownPhases: true, plain: true,
   spawnAt: () => ghostSpot(W, H), lead: 'Somebody is writing you in…',
-  intro: () => ['THE GHOSTWRITER', 'He wrote every author you beat'],
+  intro: () => ['THE GHOSTWRITER', 'Somebody has to write the ending.'],
   init, step, draw, tell,
   shushed: () => {},
 });
