@@ -25,7 +25,7 @@ A running record of every decision the owner's request didn't settle (owner's ru
 - Number them, so the owner can answer with a number.
 - A taste the owner confirms more than once becomes a product rule in CLAUDE.md, so nobody asks again.
 
-## 2.2, ranked by impact (not live)
+## 2.2, ranked by impact (live)
 | Rank | Row | Chosen | Other options | Why it matters |
 |---|---|---|---|---|
 | 1 | 149 | Purchases go in one new save field | None | After 2.2, going back to an older version loses what players bought |
@@ -222,7 +222,7 @@ Most consequential first: hard to undo or touches saves and balance, then what e
 | 134 | Technical: never go back to 1.31, only fix forward | None on record | 1.31 would drop the new books' progress on its first save |
 | 135 | Logic: no trapped librarian in a special room | None on record | Two goals at once |
 
-## 2.2 library and looks (built, not live)
+## 2.2 library and looks (live)
 | # | Chosen | Other options | Why |
 |---|---|---|---|
 | 136 | The Comic book cover is violet | Pink | Pink is an enemy colour |

@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-27T06:11:33Z",
- "headline": "2.1.0, the story, is live. Next: the library and the looks.",
+ "updated": "2026-12-28T01:36:06Z",
+ "headline": "2.2.0, the library and the looks, is live.",
  "stages": [
   {
    "id": "s01",
@@ -330,16 +330,16 @@
  ],
  "next": [
   {
-   "id": "n21",
+   "id": "n23",
    "order": 1,
-   "title": "Play the story on your phone",
-   "detail": "Start any chapter: the opening comes first. The bottom of the title should say v2.1.0."
+   "title": "Try the library and looks on your phone",
+   "detail": "Open Renovations. The bottom of the title should say v2.2.0."
   },
   {
-   "id": "n22",
+   "id": "n24",
    "order": 2,
-   "title": "The library and looks (2.2)",
-   "detail": "Built. The story is being added to it now, then a full check and your ship."
+   "title": "Make flooded rooms lighter to draw",
+   "detail": "The water is the biggest part of the painting work. Waits for your yes."
   }
  ],
  "asks": [
@@ -359,6 +359,11 @@
   }
  ],
  "log": [
+  {
+   "id": "l100",
+   "at": "2026-12-28T01:36:06Z",
+   "text": "2.2.0 is live: rebuild the library, dress the Book Courier, pick book covers"
+  },
   {
    "id": "l99",
    "at": "2026-12-27T06:11:33Z",

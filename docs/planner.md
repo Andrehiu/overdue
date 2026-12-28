@@ -35,7 +35,7 @@ Loaded only by planner sessions (CLAUDE.md points here), so coders and testers d
   as soon as the game code is final. A QA-only or docs-only merge never blocks it. Testers don't count toward the owner's 4-session limit.
 - Read the tester report, spot-check key numbers and screenshots, then report to the owner with numbers and ask to ship.
 - QA-only changes (scripts/qa, test/, no game code, no version bump) ship on 2 green CI runs of the branch.
-- Ship to `main` only on the owner's "ship". After the Pages run is green, add one row to `docs/retro.md`.
+- Ship to `main` only on the owner's "ship". The commit that goes to `main` must not carry `[skip ci]`, or the push starts no deploy (2.2.0); then start it by hand. After the Pages run is green, add one row to `docs/retro.md`.
 - QA soaks: one soak on CI (local runs never reproduced CI-only flakes), fix flakes failing ≥ 2/10, log the rest; never chase 0/10 (1.26.1 took ~6 h for 5 fixes).
 - QA-only changes still need the owner's "ship" before main.
 - Balance: borderline builds run 100 bot runs, not 40 (Orbit swung 23 pts at 40). At 40 runs, noise is ±12 pts (1.27.0 tester: 4 of 8 cells moved ≥ 10). Every bot target names its exact command (policy, renos, runs). Re-checks beyond one per release run only when the owner asks.
