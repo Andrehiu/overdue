@@ -264,3 +264,10 @@ Most consequential first: hard to undo or touches saves and balance, then what e
 | 172 | Flow: "Show tips again" doesn't bring the dot back; Reset progress does | None | None on record |
 | 173 | Look: with four rewards on the end screen, their pictures give way to words | None | Phones would have to scroll |
 | 174 | Wording: an outfit that's too dear says "N more fines to go", not who wears it | None | The heading already says who wears it |
+
+## 2.2.1 faster flooded rooms (not live)
+| # | Chosen | Other options | Why |
+|---|---|---|---|
+| 175 | Technical: the wet parts of the water are copied in a few large pieces | Many small pieces (tried): paints 35% less instead of 32% in Old Inkmaw's room, but the script took 10.6 to 15.6 ms and failed the speed check | Less painting isn't worth more script time |
+| 176 | Look: where a perk's marks lie on the floor, that spot is drawn the old way | Always use the joined picture: marks would show on top of the water | The look must not change |
+| 177 | Technical: about 5 MB more memory while the water stands still | No joined picture: only about 24% less painting in Old Inkmaw's room | Needed for 30%; the highest use stays the same |
