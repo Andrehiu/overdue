@@ -44,6 +44,7 @@
 
 import { TAU, INK, LIGHT, SS, GOLD, spr, white, goldOf, redOf, cacheGet, cacheSet, toon, tEll, tBox, tPoly, fillEll, stroke, pupilSprite, lightBucket, bucketVec, dark, light, ringed } from '../toon.js';
 import { EEL } from '../water-enemies.js';
+import { BLOCK, newMask, markBox, markLines, markArea, join, rects, touched, stillHeld } from '../wet-blocks.js';
 
 export const INKMAW_STATES = ['up', 'under', 'rise', 'dive', 'warnLunge', 'lunge', 'warnSweep', 'sweep', 'warnSpit', 'spit', 'hit', 'stuck', 'defeated'];
 /** The point in 'rise' where he breaks the surface: the warning ends and he is out. */
@@ -483,7 +484,7 @@ function outlines(o, level) {
 }
 const trace = (g, loops) => { g.beginPath(); for (const p of loops) { p.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); } };
 
-export function makeTide(room) { return { ...room, loops: {}, layers: {}, marks: {}, baked: {}, scale: 0 }; }
+export function makeTide(room) { return { ...room, loops: {}, layers: {}, marks: {}, baked: {}, masks: {}, held: null, scale: 0 }; }
 const loopsOf = (tide, l) => (tide.loops[l] ||= outlines(tide, l));
 /** The drawn edge of the water at a level, as closed loops (even-odd). */
 export const waterEdge = loopsOf;
@@ -519,9 +520,9 @@ function layersOf(tide, l) {
   });
   const edge = sheet(tide, 1, (g) => { drawEdge(g, all); dryShelves(g, tide); });   // for over the dark: the line again
   const wave = (v) => sheet(tide, 0.5, (g) => {   // the moving light on the water, in two halves that take turns
-    g.save(); clipTo(g, all); const n = Math.round(w * h / [1, 9000, 6200, 5200][l]);
-    for (let i = 0; i < n; i++) {
-      const x = rnd(i, v + 1) * w, y = rnd(i, v + 5) * h, q = 0.7 + rnd(i, v + 9) * 0.6; g.strokeStyle = i % 3 ? 'rgba(170,236,238,0.6)' : 'rgba(235,255,255,0.75)'; g.lineWidth = l === 3 ? 4 : 2.6; g.beginPath();
+    g.save(); clipTo(g, all);
+    for (const [i, x, y, q] of ripples(tide, l, v)) {
+      g.strokeStyle = i % 3 ? 'rgba(170,236,238,0.6)' : 'rgba(235,255,255,0.75)'; g.lineWidth = l === 3 ? 4 : 2.6; g.beginPath();
       if (l === 1) { g.ellipse(x, y, 15 * q, 5 * q, 0, 0, TAU); if (i % 2) g.ellipse(x, y, 25 * q, 9 * q, 0, 0.3, 2.6); }                                      // drops: rings
       else if (l === 2) { g.moveTo(x - 24 * q, y); g.quadraticCurveTo(x - 12 * q, y - 9, x, y); g.quadraticCurveTo(x + 12 * q, y + 9, x + 24 * q, y); }        // knee-high: small waves
       else { g.moveTo(x - 46 * q, y + 7); g.quadraticCurveTo(x - 18 * q, y - 15, x + 6 * q, y); g.quadraticCurveTo(x + 24 * q, y + 11, x + 48 * q, y - 3); }   // flood: long swells
@@ -529,7 +530,19 @@ function layersOf(tide, l) {
     }
     g.restore(); dryShelves(g, tide);
   });
+  masksOf(tide, l);   // now, while the room loads, and not on the frame that bakes a sheet
   return (tide.layers[l] = { base, edge, a: wave(0), b: wave(20) });
+}
+/** The ripples of one half (v = 0 or 20) at level l, as [i, x, y, size]. */
+function ripples(tide, l, v) { const { w, h } = tide; return Array.from({ length: Math.round(w * h / [1, 9000, 6200, 5200][l]) }, (_, i) => [i, rnd(i, v + 1) * w, rnd(i, v + 5) * h, 0.7 + rnd(i, v + 9) * 0.6]); }
+/** Where each layer of level l has paint (src/wet-blocks.js). Reaches = half the widest line, plus 2 to 3 px that scaling smears. Change a layer above, change its line here; `npm run qa -- --only=paint` checks it. */
+function masksOf(tide, l) {
+  if (tide.masks[l]) return tide.masks[l];
+  const { w, h, cell: C } = tide, all = loopsOf(tide, l), mask = () => newMask(w, h), area = markArea(mask(), all, 3), base = markLines(join(mask(), area), all, 5);
+  for (let i = 1; i < l; i++) markLines(base, loopsOf(tide, l - i), 13);   // the soft rim of a deeper step
+  for (let y = 0; y < tide.rows; y++) for (let x = 0; x < tide.cols; x++) if (tide.solid[y * tide.cols + x] && [[0, 1], [0, -1], [-1, 0], [1, 0]].some(([a, b]) => wetAt(tide, x + a, y + b, l))) markBox(base, x * C - 11, y * C - 11, x * C + C + 11, y * C + C + 11);   // foam
+  const wave = (v) => { const m = mask(), [a, b] = [0, [28, 12], [27, 9], [51, 15]][l]; for (const [, x, y, q] of ripples(tide, l, v)) markBox(m, x - a * q - 5, y - b * q - 5, x + a * q + 5, y + b * q + 5, area); return m; };
+  return (tide.masks[l] = { base, edge: markLines(mask(), all, 5), a: wave(0), b: wave(20) });
 }
 /** Where the rising / falling arrows sit: along the edge of `level`, up to 18, evenly spread, never on a shelf. (nx, ny) points at the dry side. */
 function marksOf(tide, l) {
@@ -577,21 +590,58 @@ function baked(tide, l, kind, s, may) {
   const canvas = document.createElement('canvas'); canvas.width = Math.max(1, Math.ceil(c * s) - x); canvas.height = Math.max(1, Math.ceil(d * s) - y);
   const g = canvas.getContext('2d'); g.setTransform(s, 0, 0, s, -x, -y);
   for (const [name, al] of bakeList(kind)) { g.globalAlpha = al; g.drawImage(L[name], 0, 0, tide.w, tide.h); }
-  return (tide.baked[key] = { canvas, x, y, l });
+  // only the blocks with paint are copied, cut on whole pixels of the sheet
+  const M = masksOf(tide, l), wet = bakeList(kind).map(([name]) => M[name]).reduce(join);
+  return (tide.baked[key] = { canvas, x, y, l, wet, parts: partsOf({ canvas, x, y }, wet, s) });
 }
-/** A baked sheet, copied pixel for pixel. */
-function copy(ctx, at, q, alpha) {
+/** A mask as pieces of a baked sheet, in the sheet's own pixels: [x, y, w, h]. */
+function partsOf({ canvas, x, y }, mask, s) {
+  const X = (v) => Math.max(0, Math.min(canvas.width, Math.round(v * BLOCK * s) - x)), Y = (v) => Math.max(0, Math.min(canvas.height, Math.round(v * BLOCK * s) - y));
+  return rects(mask).map(([a, b, c, d]) => [X(a), Y(b), X(c) - X(a), Y(d) - Y(b)]).filter((p) => p[2] > 0 && p[3] > 0);
+}
+/** A baked sheet, copied pixel for pixel, without its empty blocks. */
+function copy(ctx, at, q, alpha, parts = q.parts) {
   if (alpha <= 0.004) return;
-  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = Math.min(1, alpha); ctx.drawImage(q.canvas, at.x + q.x, at.y + q.y); ctx.restore();
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = Math.min(1, alpha);
+  for (const [x, y, w, h] of parts) ctx.drawImage(q.canvas, x, y, w, h, at.x + q.x + x, at.y + q.y + y, w, h);
+  ctx.restore();
 }
+const freeHeld = (tide) => { const c = tide.held.canvas; c.width = c.height = 0; tide.held = null; };
 /** Give back the baked sheets (all, or those of levels not in `keep`). */
 export function freeBaked(tide, keep = []) {
+  if (tide.held && !keep.includes(tide.held.level)) freeHeld(tide);
   for (const [key, q] of Object.entries(tide.baked || {})) if (!keep.includes(q.l)) { q.canvas.width = q.canvas.height = 0; delete tide.baked[key]; }
+}
+/**
+ * While the level holds, the room's floor and the standing water are one picture: copied once instead of the floor and then the water over it.
+ * floor = the room's floor as a canvas at the screen's own scale, id = what it was made of (a new room, a new id), boxes = where something
+ * else lies on the floor, under the water: there the bare floor is put back and drawTide() lays the water over it, as always. null = could be
+ * anywhere. False = nothing was drawn, copy the floor yourself.
+ */
+export function drawHeldFloor(ctx, tide, s, env, floor, id, boxes) {
+  tide.laid = null;
+  const now = { level: levelOf(s), dir: Math.sign(s.dir || 0), scale: 0, floor: id, motion: env.motion }, at = plain(ctx);
+  if (now.dir && tide.held) freeHeld(tide);   // the next level needs the room
+  if (!at || !boxes || now.dir || !now.level) return false;
+  now.scale = at.s;
+  const have = (kind) => tide.scale === at.s && tide.baked[`${now.level}|${kind}`], q = have(env.motion ? 'floor' : 'still');
+  if (!q || (env.motion && !(have('a') && have('b') && have('dark')))) return false;   // last in line, so no frame bakes two pictures
+  if (!stillHeld(tide.held, now)) {   // two plain copies, so no hitch. The canvas is used again
+    const c = tide.held?.canvas || document.createElement('canvas'); if (c.width !== floor.width || c.height !== floor.height) { c.width = floor.width; c.height = floor.height; }
+    const g = c.getContext('2d', { alpha: false }); g.drawImage(floor, 0, 0); g.drawImage(q.canvas, q.x, q.y);
+    tide.held = { ...now, canvas: c };
+  }
+  const bare = boxes.length ? partsOf(q, touched(q.wet, boxes), at.s) : [];
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.drawImage(tide.held.canvas, at.x, at.y);
+  for (const [x, y, w, h] of bare) ctx.drawImage(floor, q.x + x, q.y + y, w, h, at.x + q.x + x, at.y + q.y + y, w, h);
+  ctx.restore(); tide.laid = bare;
+  return true;
 }
 /** Falling water still slows until it has gone, so it stays at least this visible until then. */
 export const FALL_SHOWS = 0.75;
 export function drawTide(ctx, tide, s, env) {
   const l = levelOf(s), to = nextLevel(s), k = to === l ? 0 : clamp01(s.k || 0), t = env.motion ? env.time : 0, at = plain(ctx), may = { left: env.motion ? 1 : Infinity };   // motion off: every sheet at once, or a later frame would differ from the first
+  const laid = tide.laid; tide.laid = null;   // drawHeldFloor() has laid the water already, but for these pieces
   if (at) freeBaked(tide, [l, to]);
   const one = (n, al) => {
     if (!n) return; const w = Math.sin(t * [0, 2.6, 1.8, 1.2][n]), still = !env.motion;
@@ -599,7 +649,7 @@ export function drawTide(ctx, tide, s, env) {
     const floor = at && baked(tide, n, still ? 'still' : 'floor', at.s, may), waves = at && !still && ['a', 'b'].map((h) => baked(tide, n, h, at.s, may));
     if (al <= 0.01) return;
     if (floor && (still || (waves[0] && waves[1]))) {
-      copy(ctx, at, floor, al);
+      copy(ctx, at, floor, al, laid || undefined);
       // one half is rising from its faintest: add just the difference (0.68 = the strokes' own alpha)
       if (!still) copy(ctx, at, waves[w > 0 ? 0 : 1], al * (0.55 * Math.abs(w)) / (1 - 0.3 * 0.68));
       return;

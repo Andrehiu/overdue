@@ -20,6 +20,8 @@ export const CALM = {
   white: { a: 0.55, z: 1,    life: 1,    floor: 0.55 },   // the white of a monster you hit: a tint, never a blank shape
   glow:  { a: 0.45, z: 1,    life: 1,    floor: 0.4 },
 };
+/** How far from its spot a look's hit, stain and bolt paint at most, at those sizes, in room pixels (test/looks-reach.test.js measures every look). */
+export const REACH = { hit: 120, mark: 40, bolt: 30 };
 /** Glows in one place add up to a white hole, so they share what two may have. */
 export const glowEach = (n) => Math.min(1, 2 / Math.max(n, 1));
 export const SHAKE = 8;        // px at full trauma (was 14)

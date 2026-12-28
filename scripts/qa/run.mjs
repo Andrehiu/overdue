@@ -40,6 +40,7 @@ import { duelTip } from './duel-tip.mjs';
 import { newLibrarianFlow } from './newlibrarian.mjs';
 import { storyLinesFlow } from './story-lines.mjs';
 import { endingFlow } from './ending.mjs';
+import { paintFlow } from './paint.mjs';
 import { BOSS_CASES, FRAME_MS, measureBossCase } from './bossload.mjs';
 
 const ROOT = resolve(new URL('../..', import.meta.url).pathname);
@@ -3669,6 +3670,7 @@ async function basicsFlow() {
   if (want('readability')) tasks.push(() => readabilityFlow());
   if (want('library')) tasks.push(async () => { const record = recorder(); await libraryFlow({ browser, devices, url: URL0, record, shot }); return record.list; });
   if (want('arrivals')) tasks.push(() => arrivalsFlow());
+  if (want('paint')) tasks.push(async () => { const record = recorder(); await paintFlow(browser, ROOT, record); return record.list; });
   if (want('atmosphere')) tasks.push(() => atmosphereFlow());
   if (want('dressing')) tasks.push(() => dressingFlow());
   if (want('buttons')) tasks.push(() => buttonsFlow());

@@ -7,7 +7,7 @@ import { entranceOn, entranceHides, entranceNamed, entranceShake, drawEntranceFl
 import { NOISE, tierIndex, shhhNeed } from './noise.js';
 import { $, fps, game, arena, ctx, settings, player, courier, stats, books, hazards, enemies, rings, telegraphs, flashes, wingDef, viewScale, dpr, canvas, pickups, puddles, orbitCalm, orbiterPositions, orbitRest, ORBIT_SCALE, cats, zaps, stamps, texts, uiK, touch, mouse, BOSS_TRANS, short, particles, isStory, UW, comboMult, spawnQueue, isSurvive, btnDash, btnShhh, UH, DEBUG, HITFX, PERF, LIGHTRES, stress, isNoisy, shhhReady, contentRect } from './state.js';
 import * as lib from './librarian-live.js';
-import { drawLooksFloor, drawLooksTop, drawWarmHit, drawLookThrown, drawLookOrbiter, drawSplitEnemy, drawLooksUnderfoot, drawLooksUnder, drawLooksOver, looksShake, looksHeadwear, liveHits, setShare, ownBolts, setLookScale } from './looks-live.js';
+import { drawLooksFloor, looksOnFloor, drawLooksTop, drawWarmHit, drawLookThrown, drawLookOrbiter, drawSplitEnemy, drawLooksUnderfoot, drawLooksUnder, drawLooksOver, looksShake, looksHeadwear, liveHits, setShare, ownBolts, setLookScale } from './looks-live.js';
 import { worn } from './wardrobe.js';
 import { flyingCover } from './art/outfits.js';
 import { drawTurned } from './art/looks-turned.js';
@@ -454,9 +454,9 @@ export function render() {
   const floor = bg && fittedBg(s), bx = Math.round(ox * s), by = Math.round(oy * s);   // whole pixels: a straight copy, even while shaking
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   if (!floor || bx || by || canvas.width > floor.width || canvas.height > floor.height) { ctx.fillStyle = CLEAR; ctx.fillRect(0, 0, canvas.width, canvas.height); }
-  if (floor) ctx.drawImage(floor, bx, by);
-  ctx.setTransform(s, 0, 0, s, ox * s, oy * s);
   takeStock();
+  ctx.setTransform(s, 0, 0, s, ox * s, oy * s);
+  if (floor && !mech.drawRoom?.(ctx, floor, bg, lib.floorClear() ? looksOnFloor() : null)) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(floor, bx, by); ctx.setTransform(s, 0, 0, s, ox * s, oy * s); }
   if (waterTheme) drawWaterLive();
   drawLooksFloor(ctx);
   lib.drawFloor(ctx);

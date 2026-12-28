@@ -4,7 +4,7 @@ import { CELL, COLS, ROWS } from './arena.js';
 import { newNoiseTide, stepTide, tideSlow } from './noise-tide.js';
 import { poolSlow } from './inkmaw.js';
 import { tideRoom, wadeLevel } from './fit/bosses.js';
-import { makeTide, freeBaked, drawTide, drawTideTell, drawWaterBar, drawWade, drawInkPool } from './art/sunken.js';
+import { makeTide, freeBaked, drawTide, drawHeldFloor, drawTideTell, drawWaterBar, drawWade, drawInkPool } from './art/sunken.js';
 import { chapterOf } from './books.js';
 import { layoutSeed } from './story.js';
 import { isWaterType } from './water-enemies.js';
@@ -54,6 +54,7 @@ const hooks = {
   noise(x, y, loud, kind) { if (kind === 'shhh') shushed = true; },
   playerSpeed: (x, y) => tideSlow(tide, x, y) * (game.boss?.ink ? poolSlow(game.boss.ink, x, y) : 1),   // the tide and his ink add up
   enemyPace: (e) => (wades(e) ? tideSlow(tide, e.x, e.y) : 1),
+  drawRoom: (ctx, floor, id, boxes) => !!art && game.state !== 'title' && drawHeldFloor(ctx, art, tide, artEnv(), floor, id, boxes),
   drawGround(ctx) {   // under pickups, enemies and pages, so the water never covers them
     if (!art || game.state === 'title') return;
     drawTide(ctx, art, tide, artEnv());

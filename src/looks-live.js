@@ -18,7 +18,7 @@ import {
 
 import { perkHeadwear } from './art/looks-rules.js';
 import { overBoss } from './clarity.js';
-import { CALM, strength as calm, aged } from './attention.js';
+import { CALM, REACH, strength as calm, aged } from './attention.js';
 export { setLookScale };
 export const lead = { build: null, level: 0, second: null };   // second = the other strong perk, whose accent the lead's book carries (never with a combo)
 const s = { crowd: 0, seed: 0, age: undefined, all: true, side: 0, who: 'courier', streak: 0, lost: 0, heartsK: 0, second: null, half: undefined };   // one bag, refilled
@@ -136,6 +136,17 @@ export function drawLooksFloor(ctx) {
     const k = (game.time - unlock.t) / UNLOCK_LIFE;
     if (k < 1) drawLookUnlock(ctx, unlock.build, unlock.x, unlock.y, k, motion); else unlock = null;
   }
+}
+const onFloor = [];
+/** Where drawLooksFloor() will draw this frame, as boxes [x0, y0, x1, y1]; null = a large effect, anywhere. */
+export function looksOnFloor() {
+  onFloor.length = 0; if (!lead.build) return onFloor;
+  if (m.costume || unlock) return null;
+  const add = (x, y, u, v, r) => onFloor.push([Math.min(x, u) - r, Math.min(y, v) - r, Math.max(x, u) + r, Math.max(y, v) + r]), life = lookLife(lead.build);
+  for (const q of marks.list) if (aged('mark', age(q, MARK_LIFE), share) < 1) add(q.x, q.y, q.x, q.y, REACH.mark);
+  for (const q of hits.list) if (aged('hit', age(q, life), share) < 1) add(q.x, q.y, q.x, q.y, REACH.hit);
+  if (ownBolts()) for (const { pts: p } of zaps) for (let i = 0; i + 5 < p.length; i += 4) add(p[i], p[i + 1], p[i + 4], p[i + 5], REACH.bolt);
+  return onFloor;
 }
 /** The last blow of a story room, over the dark. */
 export function drawWarmHit(ctx) { if (m.warm) drawLastHit(ctx, m.warm.x, m.warm.y, m.warm.t / moment.WARM_LIFE, W, H); }

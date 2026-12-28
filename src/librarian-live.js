@@ -252,6 +252,8 @@ export function drawFloor(ctx) {
   else if (f.act === 'sweep') drawSweep(ctx, player, f);
   for (const tr of f.traps) drawTrap(ctx, tr, game.time, settings.motion);
 }
+/** True when drawFloor() will draw nothing. */
+export const floorClear = () => !shown() || (!s.traps?.length && !['hiss', 'hiss-windup', 'sweep'].includes(f.act));
 /** After the lighting: what has to read in the dark. */
 export function drawTop(ctx, gs) {
   if (rescueShown() && !plan.freed) {   // drawn again after the lights: found at a glance in a dark corner
