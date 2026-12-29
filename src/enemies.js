@@ -6,7 +6,8 @@ import { isWaterType, DRY_SWAP, EEL, BOAT, eelInit, eelStep, boatInit, boatStep,
 import { isEligible, EDITIONS, hardbackInit, hardbackPips, hardbackStep, overdueStep, OVERDUE, bind, dampStep, puddleAdd } from './editions.js';
 import { chillFactor } from './status.js';
 import { mech } from './mechanics.js';
-import { curveRoom, paceTier } from './story.js';
+import { curveRoom, ownPace, paceTier } from './story.js';
+import { catchUp, facing } from './spawn-pace.js';
 import { thiefBlocked } from './events.js';
 import { speedMult } from './noise.js';
 import { game, player, arena, stats, enemies, telegraphs, rings, puddles, spawnQueue, sound, isStory, isNoisy, tipSeen, markTip, wingDef } from './state.js';
@@ -181,6 +182,10 @@ export function updateSpawning(dt) {
   // a worm is a chain of WORM_PARTS; a waiting one holds until the whole chain fits
   const parts = (s) => (s.type === 'worm' ? WORM_PARTS : s.type === 'boss' ? 0 : 1);
   const crowd = () => enemies.filter((e) => e.type !== 'boss').length + telegraphs.reduce((a, t) => a + parts(t), 0);
+  if (isStory() && !game.guide && ownPace(game.wingN, game.wave)) {   // nearly empty: the next group now, everything behind it as much sooner
+    const by = catchUp(spawnQueue, game.waveT, facing(enemies, telegraphs));
+    if (by) for (const s of spawnQueue) s.t -= by;
+  }
   while (spawnQueue.length && spawnQueue[0].t <= game.waveT && (cap === Infinity || spawnQueue[0].type === 'boss' || crowd() + parts(spawnQueue[0]) <= cap)) {
     const s = spawnQueue.shift();
     // Water enemies spawn on water; in a room without water they swap for a dry enemy of about the same cost.

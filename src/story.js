@@ -228,10 +228,15 @@ const eliteOf = (def, d) => (d.eliteChance >= 1 ? 1 : d.eliteChance * (def.elite
 
 export const SCARE_ROOM = 3;
 
+/** Spawn gaps of the ordinary story rooms, next to what difficulty() says (2.2.1: rooms felt slow). Survive and special rooms have their own timeline, endless never sees it. */
+export const STORY_PACE = 0.7;
+/** Does the room run on its spawn list alone? Then it goes at STORY_PACE and catches up when nearly empty (src/spawn-pace.js). */
+export const ownPace = (wing, room) => roomGoal(wing, room) !== 'survive' && room !== specialRoom(wing);
+
 /** The spawn list for a story room. Layout seeds are fixed per wing+room; spawns vary with the run seed. `d` = difficulty with a door applied. */
 export function composeRoom(wing, room, rng, d = difficulty(wing, room), edRng = new Rng(hashString(`editions:${wing}:${room}`))) {
   const def = WINGS[wing - 1];
-  const opts = { boss: d.kind === 'boss', weights: mix(def, room), unlockShift: def.unlockShift ?? chapterFor(wing).unlockShift, gapMult: d.gapMult, eliteChance: eliteOf(def, d) };
+  const opts = { boss: d.kind === 'boss', weights: mix(def, room), unlockShift: def.unlockShift ?? chapterFor(wing).unlockShift, gapMult: d.gapMult * (ownPace(wing, room) ? STORY_PACE : 1), eliteChance: eliteOf(def, d) };
   const plan = editionPlan(def, room, roomsIn(wing), edRng);   // v1.21.0 Editions: own seeded stream, so the main rng is untouched
   if (plan) opts.edition = plan;
   const pos = curveRoom(room, wing);

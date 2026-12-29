@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Rng } from '../src/util.js';
 import { HARDBACK, hardbackPips, hardbackInit, hardbackHit, hardbackStep, TETHER, segDist, tetherHit, tetherStep, bind, unbind, tethered, PUDDLE, dampStep, puddleAdd, puddleExpire, inPuddle, puddleSlow, ELIGIBLE, SURCHARGE, editionRate, editionCost, splits, splitHp, SPLIT, STAMP, stampStep, stampProgress, stampWarn, inStamp, overdueStep, overdueFill, OVERDUE, EDITIONS } from '../src/editions.js';
-import { WINGS, roomsIn, difficulty, composeRoom, curveRoom, eliteRoom } from '../src/story.js';
+import { WINGS, roomsIn, difficulty, composeRoom, curveRoom, eliteRoom, STORY_PACE } from '../src/story.js';
 import { composeWave, ENEMY_TYPES } from '../src/waves.js';
 
 const EDITION_WINGS = {
@@ -55,7 +55,7 @@ test('wings without Editions, and endless, compose exactly as before (own stream
   // A no-edition wing is plain composeWave with the old options: same spawns, and the main rng is left in the same state.
   const d = difficulty(1, 2), def = WINGS[0], r1 = new Rng(9), r2 = new Rng(9);
   const room = composeRoom(1, 2, r1, d, new Rng(1));
-  const old = composeWave(curveRoom(2, 1), r2, { boss: false, weights: { ...def.weights, ...def.enemyTypes }, unlockShift: def.unlockShift || 0, gapMult: d.gapMult, eliteChance: d.eliteChance, budget: d.budget });
+  const old = composeWave(curveRoom(2, 1), r2, { boss: false, weights: { ...def.weights, ...def.enemyTypes }, unlockShift: def.unlockShift || 0, gapMult: d.gapMult * STORY_PACE, eliteChance: d.eliteChance, budget: d.budget });
   assert.deepEqual(room, old);
   assert.equal(r1.next(), r2.next());
 });

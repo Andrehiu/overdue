@@ -1604,7 +1604,9 @@ async function act2Flow() {
       O.stepN(40 * 120);                                         // spawns done and everyone has walked for a while
       const before = new Map(O.enemies.map((e) => [e, [e.x, e.y]]));
       O.stepN(15 * 120);
-      for (const e of O.enemies) { const b = before.get(e); if (!b || ['eel', 'boat', 'coin', 'worm', 'boss', 'patron'].includes(e.type)) continue; if (Math.hypot(e.x - b[0], e.y - b[1]) < 12 && Math.hypot(e.x - O.player.x, e.y - O.player.y) > 140) bad.push(`w${w} r${room} s${seed} ${e.type}@${Math.round(e.x)},${Math.round(e.y)}`); }
+      const still = [];   // 2.2.1: a crowd of 40-90 can wedge one for a while; it fails only if another 30 s don't move it either (stuck for good)
+      for (const e of O.enemies) { const b = before.get(e); if (!b || ['eel', 'boat', 'coin', 'worm', 'boss', 'patron'].includes(e.type)) continue; if (Math.hypot(e.x - b[0], e.y - b[1]) < 12 && Math.hypot(e.x - O.player.x, e.y - O.player.y) > 140) still.push([e, e.x, e.y]); }
+      if (still.length) { O.stepN(30 * 120); for (const [e, x, y] of still) if (O.enemies.includes(e) && Math.hypot(e.x - x, e.y - y) < 12) bad.push(`w${w} r${room} s${seed} ${e.type}@${Math.round(e.x)},${Math.round(e.y)}`); }
     }
     Math.random = realRandom; O.drive(false); O.setSetting('sfx', sfx0); return bad;
   });

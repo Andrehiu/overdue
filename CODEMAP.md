@@ -87,7 +87,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/effects.js` | 56 | Effects helpers: shake, lights, floating text, particles, hit feedback. Moved out of main.js unchanged. |
 | `src/end-screen.js` | 90 | Lays out the end of a shift: the portrait, the fines, three numbers and the rewards. screens.js decides what to say (the rows); this only places it. |
 | `src/ending-flow.js` | 57 | The ending, step by step (2.1.0; the words are docs/plans/story.md): he holds out a book, the empty card, the player's stamp, the name in it, |
-| `src/enemies.js` | 341 | Enemies: creation, spawning and how each one behaves every step. Moved out of main.js unchanged. |
+| `src/enemies.js` | 346 | Enemies: creation, spawning and how each one behaves every step. Moved out of main.js unchanged. |
 | `src/enemy-art.js` | 631 | Enemy art: every enemy except the boss is drawn here. Look "Blend" (v1.12.0): library characters (own face per type) on their own |
 | `src/entrance-live.js` | 62 | A story boss's entrance in play: rules in src/entrance.js, pictures in src/art/entrances.js (rogue authors) and entrances-books.js (book bosses). |
 | `src/entrance.js` | 49 | How a rogue author arrives in a story room: the lamps dim, the closed book lands, opens, and its name is stamped on the floor. |
@@ -156,13 +156,14 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/shop-tabs.js` | 19 | The Renovations screen's three tabs (2.2): Upgrades, Library, Looks. A panel plugs itself in with onShopTab(); this file |
 | `src/sim.js` | 4 | What main.js lends to the simulation code moved out of it (enemies.js, bosses.js and the rest), so those files never import main.js. |
 | `src/small-duel.js` | 81 | The Deputy's small duel: one enemy, no bell, no bluff. Pure module (no DOM), unit-tested in test/librarians.test.js. |
+| `src/spawn-pace.js` | 23 | Catch-up (2.2.1, story only): a room with almost nobody left sends its next group at once instead of making you wait. |
 | `src/special-rooms.js` | 192 | The glue for the special rooms (2.1): one room in chapter 2 and one in chapter 4 of each book, in place of a normal room. |
 | `src/state.js` | 154 | Shared game state: the world (game, player, arena, entity lists), the canvas handles and the saved-data stores. |
 | `src/status.js` | 146 | Status effects (v1.15.0 part A): ink, chill, static + Pop-up Book maths. Pure module (no DOM), unit-tested. |
 | `src/stopped.js` | 15 | What stopped you, by its shown name, for the end screen. `src` is the id of the last heart's source (game.lastHit). Pure; nothing is saved. |
 | `src/story-end.js` | 12 | The last scene of the story, one step at a time (pure, test/story-end.test.js). The room behind it is over: whatever arrives late (a blot |
 | `src/story-lines.js` | 55 | 2.1.0, part 1: the story's lines for places that already exist (docs/plans/story.md has them; use them as written). Pure. |
-| `src/story.js` | 345 | Story mode: handmade library wings (7 rooms each in Act I, 9 in Act II), unlocked in order. Pure module (no DOM) so it is unit-tested. |
+| `src/story.js` | 350 | Story mode: handmade library wings (7 rooms each in Act I, 9 in Act II), unlocked in order. Pure module (no DOM) so it is unit-tested. |
 | `src/themes.js` | 71 | Act themes (v1.16.0): one object per act, read by buildBackground() and the lamp glow in main.js. |
 | `src/tide.js` | 55 | Rising tide (v1.30.0, wing 17 "The Floodgates"): every TIDE.period seconds the water creeps over the stone next to it. |
 | `src/title-shelf-live.js` | 64 | Puts the title's bookshelf (src/art/title-shelf.js) on the screen: one canvas behind the title's words, painted once when the title |
@@ -369,6 +370,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/saved-run.test.js` | 118 | v2.0.1: the story run that waits on the device. Closing the app must never retry a fight or pay twice. |
 | `test/sharpness.test.js` | 32 |  |
 | `test/shelf.test.js` | 111 | The bookshelf art (src/art/shelf.js): every draw function runs for every state on a stub canvas; layouts fit and tap targets are big enough. |
+| `test/spawn-pace.test.js` | 58 | Faster story rooms (2.2.1): closer spawn groups (STORY_PACE in src/story.js) and the catch-up when a room is nearly empty (src/spawn-pace.js). |
 | `test/special-finish.test.js` | 24 | A won special room stays in sight until the next room; a failed one does not (src/special-rooms.js). |
 | `test/special-rooms.test.js` | 148 | The special rooms of 2.1 (src/specials/): each can be won, can be failed, always ends and has everything within walking reach. |
 | `test/stale-player.test.js` | 43 | startRun() replaces the player object (state.js setPlayer), so a module-level object that captured it goes stale |
@@ -396,7 +398,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/western-enemies.test.js` | 106 |  |
 | `test/wet-blocks.test.js` | 72 | The pieces of water that get copied (src/wet-blocks.js) and when the picture of floor and still water may be shown again. |
 | `test/words.test.js` | 64 | One word per thing in every text a player can read (2.0.0). Book, chapter, room, shift; wave is endless only; enemies, fines, |
-| `scripts/qa/run.mjs` | 3911 | OVERDUE! QA suite: `npm run qa` (full) or `npm run qa -- --ci` (relaxed perf thresholds for slow CI runners). |
+| `scripts/qa/run.mjs` | 3913 | OVERDUE! QA suite: `npm run qa` (full) or `npm run qa -- --ci` (relaxed perf thresholds for slow CI runners). |
 | `scripts/build.mjs` | 51 | Bundles the game into ONE self-contained HTML file (dist/overdue.html) plus dist/version.json. |
 | `scripts/serve.mjs` | 20 | Zero-dependency static server for local play: `npm run dev` then open http://localhost:5173 |
 | `scripts/codemap.mjs` | 122 | Generates CODEMAP.md: a token-cheap index of the code, so a session (person or AI) can jump straight |
@@ -611,7 +613,7 @@ STEPS:4 · SAY:5 · HINT:11 · LINE_AT:15 · FULL:16 · STAMP:18 · clamp01:22 �
 
 ## src/enemies.js
 
-waterHeading:25 · boatDrop:31 · huntSt:44 · ponds:45 · huntDir:46 · STEPS:65 · DEF:129 · hpScaleNow:143 · makeEnemy:144 · pairPoint:167 · updateSpawning:176 · materialise:205 · editionInit:226 · editionTip:234 · move:242 · ghostStat:243 · updateEnemies:244
+waterHeading:26 · boatDrop:32 · huntSt:45 · ponds:46 · huntDir:47 · STEPS:66 · DEF:130 · hpScaleNow:144 · makeEnemy:145 · pairPoint:168 · updateSpawning:177 · materialise:210 · editionInit:231 · editionTip:239 · move:247 · ghostStat:248 · updateEnemies:249
 
 ## src/enemy-art.js
 
@@ -899,6 +901,10 @@ sim:3
 
 SMALL:6 · PHASE:14 · strongest:17 · createSmallDuel:24 · translate:35 · env:49 · running:50 · calmNow:52 · decided:54 · stepSmallDuel:56 · tapSmallDuel:61 · cancelSmallDuel:67 · smallView:75
 
+## src/spawn-pace.js
+
+CATCH_UP:3 · facing:10 · catchUp:18
+
 ## src/special-rooms.js
 
 specialAt:43 · prepareArena:46 · common:50 · startSpecialRoom:53 · on:62 · dashIsNoise:64 · clearSpot:66 · dropSpot:68 · shown:70 · view:71 · finish:74 · handle:84 · COL:99 · path:102 · env:108 · drawFloor:110 · drawLit:120 · arrowK:138 · arrow:139 · drawMarker:141 · BONUS:150 · drawHud:152 · specialState:191
@@ -925,7 +931,7 @@ CUT:5 · PAGE_LINES:13 · LOST_BEFORE:25 · LOST_AFTER:32 · isStoryFlag:39 · r
 
 ## src/story.js
 
-chapterCache:31 · chapterFor:33 · roomsIn:43 · eliteRoom:44 · bossRoom:45 · curveRoom:46 · SURVIVE_CHUNKS:54 · SURVIVE_ROOMS:55 · roomGoal:57 · SPECIAL_ROOMS:61 · specialRoom:62 · specialTier:64 · everyRoom:75 · WINGS:76 · NEW_BOOKS:143 · addBook:144 · actOf:154 · roomKind:157 · capTier:171 · wingBudget:172 · wingHp:173 · paceTier:178 · rawGap:184 · easeGap:188 · difficulty:189 · threat:220 · mix:224 · eliteOf:227 · composeRoom:232 · composeExtra:265 · layoutSeed:271 · forcedRoom:273 · openShape:276 · roomShape:282 · roomReward:294 · firstClearBonus:299 · FAMILY_PERKS:306 · BOSS_FAMILY:311 · ROOM_FAMILY:324 · SOURCE_FAMILY:325 · bossFamilyMult:327 · bookGain:331 · familyMult:339
+chapterCache:31 · chapterFor:33 · roomsIn:43 · eliteRoom:44 · bossRoom:45 · curveRoom:46 · SURVIVE_CHUNKS:54 · SURVIVE_ROOMS:55 · roomGoal:57 · SPECIAL_ROOMS:61 · specialRoom:62 · specialTier:64 · everyRoom:75 · WINGS:76 · NEW_BOOKS:143 · addBook:144 · actOf:154 · roomKind:157 · capTier:171 · wingBudget:172 · wingHp:173 · paceTier:178 · rawGap:184 · easeGap:188 · difficulty:189 · threat:220 · mix:224 · eliteOf:227 · ownPace:234 · composeRoom:237 · composeExtra:270 · layoutSeed:276 · forcedRoom:278 · openShape:281 · roomShape:287 · roomReward:299 · firstClearBonus:304 · FAMILY_PERKS:311 · BOSS_FAMILY:316 · ROOM_FAMILY:329 · SOURCE_FAMILY:330 · bossFamilyMult:332 · bookGain:336 · familyMult:344
 
 ## src/themes.js
 
@@ -2476,6 +2482,13 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 - 82: the torn page keeps out of enemy hues
 - 84: a cleared chapter keeps 6 px between its name and the tick or New badge, all 35 names
 
+## test/spawn-pace.test.js
+
+- 11: catch-up: with few monsters left the next group is due now, not before 0.8 s, never with an empty queue
+- 19: a worm counts once, its body and a boss never; announced monsters count
+- 36: groups keep their inner spacing and their order; noise extras join in and are never lost
+- 46: STORY_PACE: ordinary story rooms bring the same monsters, closer together; Survive and special rooms are as they were
+
 ## test/special-rooms.test.js
 
 - 14: special rooms: one in chapter 2 and one in chapter 4 of every book, a plain room away from the hard ones
@@ -2706,7 +2719,7 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 
 ## scripts/qa/run.mjs
 
-results:56 · record:57 · want:61 · recorder:63 · pool:65 · sh:68 · TYPES:84 · TARGETS:94 · FULL_TARGETS:107 · FILL_JS:110 · TITLE_FIT_JS:111 · HIT:132 · HITS:133 · shot:134 · PINNED_CHECK:142 · FIT_CHECK:177 · RETURNING_SAVE:203 · TITLE_MENUS_JS:209 · screensFlow:213 · menusFlow:796 · noticeFlow:1015 · V131_SAVES:1067 · releaseSaveFlow:1068 · gamepadFlow:1119 · PORTRAIT_DEVICES:1204 · pauseAfterDrag:1209 · tapsAfterDrag:1228 · portraitRotatedFlow:1250 · ROTATIONS:1351 · rotationFlow:1356 · shapesFlow:1386 · finesFlow:1416 · whoFlow:1468 · act2Flow:1521 · harbourFlow:1733 · hooksFlow:1771 · eventsFlow:1807 · editionsFlow:1891 · statusFlow:2112 · resumeFlow:2148 · titleFlow:2256 · PHONE_SIZES:2301 · phoneFlow:2302 · specialsFlow:2309 · roomTextFlow:2382 · shopWidthFlow:2454 · coversFlow:2472 · wardrobeFlow:2478 · buttonsFlow:2485 · arrivalsFlow:2556 · readabilityFlow:2642 · castFlow:2654 · atmosphereFlow:2683 · wingsFlow:2695 · dressingFlow:2792 · looksFlow:2806 · pagesFlow:2815 · storyFlow:2820 · bossClearFlow:2825 · menuStyleFlow:2910 · momentsFlow:2938 · noiseFlow:2954 · perfMeterFlow:3014 · endScreenEdgeFlow:3056 · deeperPerksFlow:3093 · lookFeelFlow:3196 · newPlayerFlow:3273 · newPerksFlow:3394 · steadyContext:3451 · basicsFlow:3469 · perfSample:3743 · perfDetail:3751 · perfChecks:3757 · md:3898
+results:56 · record:57 · want:61 · recorder:63 · pool:65 · sh:68 · TYPES:84 · TARGETS:94 · FULL_TARGETS:107 · FILL_JS:110 · TITLE_FIT_JS:111 · HIT:132 · HITS:133 · shot:134 · PINNED_CHECK:142 · FIT_CHECK:177 · RETURNING_SAVE:203 · TITLE_MENUS_JS:209 · screensFlow:213 · menusFlow:796 · noticeFlow:1015 · V131_SAVES:1067 · releaseSaveFlow:1068 · gamepadFlow:1119 · PORTRAIT_DEVICES:1204 · pauseAfterDrag:1209 · tapsAfterDrag:1228 · portraitRotatedFlow:1250 · ROTATIONS:1351 · rotationFlow:1356 · shapesFlow:1386 · finesFlow:1416 · whoFlow:1468 · act2Flow:1521 · harbourFlow:1735 · hooksFlow:1773 · eventsFlow:1809 · editionsFlow:1893 · statusFlow:2114 · resumeFlow:2150 · titleFlow:2258 · PHONE_SIZES:2303 · phoneFlow:2304 · specialsFlow:2311 · roomTextFlow:2384 · shopWidthFlow:2456 · coversFlow:2474 · wardrobeFlow:2480 · buttonsFlow:2487 · arrivalsFlow:2558 · readabilityFlow:2644 · castFlow:2656 · atmosphereFlow:2685 · wingsFlow:2697 · dressingFlow:2794 · looksFlow:2808 · pagesFlow:2817 · storyFlow:2822 · bossClearFlow:2827 · menuStyleFlow:2912 · momentsFlow:2940 · noiseFlow:2956 · perfMeterFlow:3016 · endScreenEdgeFlow:3058 · deeperPerksFlow:3095 · lookFeelFlow:3198 · newPlayerFlow:3275 · newPerksFlow:3396 · steadyContext:3453 · basicsFlow:3471 · perfSample:3745 · perfDetail:3753 · perfChecks:3759 · md:3900
 
 ## scripts/build.mjs
 

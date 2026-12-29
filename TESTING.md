@@ -62,6 +62,7 @@ A check that exists only in the full flow does not run on the fit-only sizes: th
 | Net | Run | What it covers |
 |---|---|---|
 | Fixed recording | `npm test` (`test/record-fixed.test.js`) | All 18 wings × every room × 3 seeds (difficulty, spawns, room shape, layout, fines) and endless waves 1–30 × 5 seeds. A mismatch names wing, room and field. Re-record only for an intended change: `npm run record:fixed` |
+| Story pace (2.2.1) | `npm test` (`test/spawn-pace.test.js`) | Ordinary story rooms bring the same monsters closer together (`STORY_PACE`); a nearly empty room sends its next group at once (`CATCH_UP`: spacing and order kept, extras never lost). Survive, special, guided and endless rooms are untouched. After changing either number: `node scripts/record-fixed.mjs`, then a balance run |
 | Live trace | Before the change: `npm run trace -- --record <file>`. After: `npm run trace -- --compare <file>` | Plays each wing's normal, elite and boss room and endless waves 3, 5, 10 (about 15 s on 4 cores). Names the first second and fields that differ per room. Any change to the order of `Math.random` calls shows up, cosmetic ones included |
 
 - [ ] A baseline is only good for the commit and browser it was recorded with; don't commit one
