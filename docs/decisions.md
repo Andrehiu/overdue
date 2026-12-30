@@ -277,3 +277,15 @@ Most consequential first: hard to undo or touches saves and balance, then what e
 | 181 | Logic: a monster due within 0.21 s isn't pulled forward | None | It belongs to a group already arriving |
 | 182 | Logic: the shortest gap stays 0.45 s | Lower it | Shared with Endless |
 | 183 | Technical: the check for monsters standing still at a shore now fails only if one is still stuck 30 s later. The owner OK'd it with "Ship", 30 Dec | Leave it red | 5 of 960 rooms before this change, 4 of 960 after: an old, rare case that solves itself |
+
+## 2.2.2 creaky boards (not live)
+
+| # | Decision | Other options considered | Why |
+|---|---|---|---|
+| 184 | Logic: once a creak or dash wakes something in "Don't wake it", you can throw, run and dash until it is gone | Prototype rule for this room only | The owner's report: one creak was certain death; the rule now covers every special room |
+| 185 | Logic: during the fight nothing more wakes, the candle keeps its progress, the timer runs on | Stop the timer during a fight | Tried both: stopping it won no more often |
+| 186 | Logic: a kill no longer counts as noise there | None | Killing the last monster woke the next ones |
+| 187 | Logic: 0.6 s after a fight in which nothing wakes | None at all | The last blow must not start the next fight |
+| 188 | Wording: "Fight them off!" replaces "Walk, don't dash" during a fight | None | Says what to do now |
+| 189 | Technical: the balance bot stops to fight in this room | Leave it walking to the candle | A candle doesn't light during a fight |
+| 190 | Technical: the companions check follows the new rule | None | The old check asked for the behaviour that was the bug |
