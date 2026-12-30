@@ -265,7 +265,7 @@ Most consequential first: hard to undo or touches saves and balance, then what e
 | 173 | Look: with four rewards on the end screen, their pictures give way to words | None | Phones would have to scroll |
 | 174 | Wording: an outfit that's too dear says "N more fines to go", not who wears it | None | The heading already says who wears it |
 
-## 2.2.1 faster flooded rooms, faster spawns (not live)
+## 2.2.1 faster flooded rooms, faster spawns (live)
 | # | Chosen | Other options | Why |
 |---|---|---|---|
 | 175 | Technical: the wet parts of the water are copied in a few large pieces | Many small pieces (tried): paints 35% less instead of 32% in Old Inkmaw's room, but the script took 10.6 to 15.6 ms and failed the speed check | Less painting isn't worth more script time |
@@ -276,4 +276,4 @@ Most consequential first: hard to undo or touches saves and balance, then what e
 | 180 | Logic: boss and elite rooms speed up too | Leave boss rooms out | Their crowd limits still hold; a boss comes up to 0.4 s sooner |
 | 181 | Logic: a monster due within 0.21 s isn't pulled forward | None | It belongs to a group already arriving |
 | 182 | Logic: the shortest gap stays 0.45 s | Lower it | Shared with Endless |
-| 183 | Technical: the check for monsters standing still at a shore now fails only if one is still stuck 30 s later. Needs the owner's OK | Leave it red | 5 of 960 rooms before this change, 4 of 960 after: an old, rare case that solves itself |
+| 183 | Technical: the check for monsters standing still at a shore now fails only if one is still stuck 30 s later. The owner OK'd it with "Ship", 30 Dec | Leave it red | 5 of 960 rooms before this change, 4 of 960 after: an old, rare case that solves itself |

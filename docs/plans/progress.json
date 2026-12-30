@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-28T01:36:06Z",
- "headline": "2.2.0, the library and the looks, is live.",
+ "updated": "2026-12-30T14:03:24Z",
+ "headline": "2.2.1 is live: monsters arrive faster.",
  "stages": [
   {
    "id": "s01",
@@ -330,16 +330,10 @@
  ],
  "next": [
   {
-   "id": "n23",
+   "id": "n25",
    "order": 1,
-   "title": "Try the library and looks on your phone",
-   "detail": "Open Renovations. The bottom of the title should say v2.2.0."
-  },
-  {
-   "id": "n24",
-   "order": 2,
-   "title": "Make flooded rooms lighter to draw",
-   "detail": "The water is the biggest part of the painting work. Waits for your yes."
+   "title": "Hear what reviewers say about the new pace",
+   "detail": "Too slow, right or too crowded? And in which chapter?"
   }
  ],
  "asks": [
@@ -359,6 +353,11 @@
   }
  ],
  "log": [
+  {
+   "id": "l101",
+   "at": "2026-12-30T14:03:24Z",
+   "text": "2.2.1 is live: story rooms are about 15% shorter, flooded rooms are lighter to draw"
+  },
   {
    "id": "l100",
    "at": "2026-12-28T01:36:06Z",
