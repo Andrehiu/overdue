@@ -105,7 +105,7 @@ export function think(o, prev, human, book = null) {
   const stamps = (o.stamps || []).filter((m) => { if (m.noticed === undefined) m.noticed = Math.random() < RING_DODGE; return m.noticed; }).map((m) => ({ x: m.x, y: m.y, r: o.stampR }));   // Due Date rings (v1.21.0): same "people miss some" rule
   const tethers = o.tethers().filter((t) => { if (t.e.noticed === undefined) t.e.noticed = Math.random() < RING_DODGE; return t.e.noticed; });   // Bound Together lines (v1.22.0)
   const puddles = o.puddles.map((m) => ({ x: m.x, y: m.y, r: o.puddleR }));
-  const special = o.special && !o.special.over ? o.special : null;   // 2.1: walk the room's goal, dodging on the way as a person does
+  const special = o.special && !o.special.over && !(o.special.id === 'candles' && o.special.awake) ? o.special : null;   // 2.1: walk the room's goal, dodging on the way as a person does
   let goal = null;
   if (special) { const to = special.bot(), d = Math.hypot(to.x - p.x, to.y - p.y), k = Math.min(1, d / 20) / (d || 1); goal = { x: (to.x - p.x) * k, y: (to.y - p.y) * k }; }
   let mv = chooseMove({ goal, x: p.x, y: p.y, threats, rings, stamps, tethers, puddles, hug: o.stats.orbiters ? HUG : 0, pull: o.stats.orbiters ? { list: o.enemies.filter((e) => !e.dead && e.type !== 'patron'), k: PULL } : null, isSolid: o.isSolid, W: o.W, H: o.H, prev });

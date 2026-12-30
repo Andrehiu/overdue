@@ -5,15 +5,18 @@
 //   { id, book, title, line, rule,                 line = the goal in one short sentence (the room banner); rule = the same in 2 to 4 words (stays under the timer)
 //     create(rng, f, tier) -> s,                   f = makeField(arena) (specials/place.js): { W, H, cell, cols, rows, solid(x,y), spawn }
 //                                                  tier 1 = chapter 2, 2 = chapter 4 (harder). All state goes in s.
-//     step(s, dt, c) -> events,                    c = { player, W, H, noise, solid, wet, enemies, books, heard: [{x,y,kind}], motion }
-//                                                  (read only; heard = 'throw' | 'dash' | 'kill' | 'shhh' since the last step)
+//     step(s, dt, c) -> events,                    c = { player, W, H, noise, solid, wet, enemies, awake, books, heard: [{x,y,kind}], motion }
+//                                                  (read only; heard = 'throw' | 'dash' | 'kill' | 'shhh' since the last step;
+//                                                  awake = a monster is alive or on its way)
 //     goal(s) -> { n, of, left, x, y },            the counter, seconds left, and where the next thing to do is (it glows)
 //     spots(s) -> [{ shape, x, y, r | w,h, kind, state, k?, reach?, light? }],
 //                                                  shape 'circle' | 'rect'; state 'next' | 'idle' | 'held' | 'done'; k = progress 0..1
 //     bot(s, c) -> { x, y },                       the point a sensible player walks at next (specials/place.js route())
 //   }
 //   Optional: keep(s) -> shapes (as spots) nothing else may lie on; needed when the picture is bigger than its spots, or moves ·
-//     quiet (the room's own monsters wait until it fails) · throws: false (and companions wait) · playerSpeed(s, x, y) · targets(s) (auto-aim) ·
+//     quiet (the room's own monsters wait until it fails) · throws: false (your throws and companions wait, but ONLY while
+//     nothing is awake: no room may send monsters at someone who can't fight back) · fightRule (the rule line while something is awake) ·
+//     playerSpeed(s, x, y) · targets(s) (auto-aim) ·
 //     won (the big word when it is won) · band(H) -> [y0, y1] (no shelves there) ·
 //     draw(s, ctx, env): all the room's own shapes, for the artist. Called twice a frame: env.lit false = bodies on the floor,
 //     env.lit true = line work over the lights (stroke style is set). env.spots = spots(s). A spot with ring: false gets no outline.
@@ -29,7 +32,7 @@ import { ENEMY_TYPES } from './waves.js';
 import { composeExtra, layoutSeed, specialRoom, specialTier } from './story.js';
 import { bookOf } from './books.js';
 import { W, H, CELL, COLS } from './arena.js';
-import { game, arena, player, enemies, books, spawnQueue, setSpawnQueue, settings, sound, UW, uiK, viewScale } from './state.js';
+import { game, arena, player, enemies, telegraphs, books, spawnQueue, setSpawnQueue, settings, sound, UW, uiK, viewScale } from './state.js';
 import { burst, floatText } from './effects.js';
 import { sim } from './sim.js';
 import { Rng, hashString, TAU, clamp } from './util.js';
@@ -60,8 +63,13 @@ export function startSpecialRoom(mod) {
 }
 
 const on = () => !!run && !run.over;
-/** Does a dash wake something here? The DASH button is dimmed (it still works). */
-export const dashIsNoise = () => on() && !!run.mod.quiet;
+/** Is a monster alive, announced or about to be? Then you may fight, in every special room (2.2.2). */
+const awake = () => spawnQueue.length > 0 || telegraphs.length > 0 || enemies.some((e) => !e.dead);
+/** The room holds your throws, and everything that fights beside you waits too. */
+const holding = () => on() && run.mod.throws === false && !awake();
+const ruleNow = () => (run.mod.fightRule && awake() ? run.mod.fightRule : run.mod.rule);
+/** Does a dash wake something here, now? The DASH button is dimmed (it still works). */
+export const dashIsNoise = () => on() && !!run.mod.quiet && !awake();
 /** May a thing of this size (specials/place.js) lie here? Always true outside a special room. */
 export const clearSpot = (x, y, size) => !shown() || clearOf(keepOut(run.mod, run.s), x, y, size);
 /** Where a dropped heart or coffee comes to rest: never on top of what the room is about. */
@@ -69,7 +77,7 @@ export const dropSpot = (x, y) => (shown() ? nudge(run.s.f, keepOut(run.mod, run
 /** Drawn while it runs, and after it is won until the next room: the last book, valve or coupling gets to finish. */
 const shown = () => !!run && run.over !== 'fail' && game.state !== 'title';
 const view = () => ({ player, W, H, noise: game.noise.n, solid: run.s.f.solid, wet: (x, y) => !!arena.water && arena.water[Math.floor(y / CELL) * COLS + Math.floor(x / CELL)] === 1,
-  enemies, books, heard: run.heard, motion: settings.motion });
+  enemies, awake: awake(), books, heard: run.heard, motion: settings.motion });
 
 function finish(how) {
   if (run.over) return;
@@ -157,7 +165,7 @@ function drawHud(ctx) {
   ctx.font = `800 ${readable(15 * uiK) / uiK}px ${ROUND}`; ctx.textAlign = 'center';
   ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(0,0,0,0.75)'; ctx.strokeText(text, UW / 2, 45);
   ctx.fillStyle = '#cfe8ff'; ctx.fillText(text, UW / 2, 45);
-  if (run.mod.rule) { ctx.strokeText(run.mod.rule, UW / 2, 61); ctx.fillStyle = COL.next; ctx.fillText(run.mod.rule, UW / 2, 61); }
+  const rule = ruleNow(); if (rule) { ctx.strokeText(rule, UW / 2, 61); ctx.fillStyle = COL.next; ctx.fillText(rule, UW / 2, 61); }
   if (run.bonus && game.time - run.bonus.at < BONUS.secs) { const x = UW / 2 + ctx.measureText(text).width / 2 + 12; ctx.textAlign = 'left'; ctx.strokeText(run.bonus.text, x, 45); ctx.fillStyle = COL.next; ctx.fillText(run.bonus.text, x, 45); }
   ctx.restore();
 }
@@ -175,8 +183,8 @@ addMechanic('special', {
   noise(x, y, loud, kind) { if (on()) run.heard.push({ x, y, kind }); },
   leave() { run = null; },
   canFinish: () => !run || run.over === 'fail',
-  throwsOn: () => !(on() && run.mod.throws === false),
-  calm: () => on() && run.mod.throws === false,   // you hold your throws, so everything that fights beside you waits too
+  throwsOn: () => !holding(),
+  calm: holding,
   playerSpeed: (x, y) => (on() && run.mod.playerSpeed ? run.mod.playerSpeed(run.s, x, y) : 1),
   targets: () => (on() && run.mod.targets ? run.mod.targets(run.s) : []),
   ownsStrip: () => on(),
@@ -188,4 +196,4 @@ addMechanic('special', {
 });
 
 /** For the debug hook and the balance bot. */
-export const specialState = () => run && { id: run.mod.id, rule: run.mod.rule, over: run.over, t: run.t, s: run.s, goal: run.mod.goal(run.s), spots: run.mod.spots(run.s), marker: on() ? arrow() : null, bot: () => run.mod.bot(run.s, view()) };
+export const specialState = () => run && { id: run.mod.id, rule: ruleNow(), awake: awake(), holding: holding(), over: run.over, t: run.t, s: run.s, goal: run.mod.goal(run.s), spots: run.mod.spots(run.s), marker: on() ? arrow() : null, bot: () => run.mod.bot(run.s, view()) };

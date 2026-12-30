@@ -97,6 +97,37 @@ test("candles: a dash or a creaking board wakes something, and enough of it ends
   assert.equal(play(mod, { seed: 2 }, () => null, { heard: () => [{ kind: 'throw' }] }).events.filter((e) => e.type === 'spawn').length, 0);
 });
 
+/** "Don't wake it" step by step: `awake` = what the glue would say, `heard` = the noises of that step. */
+function candleRoom(tier = 1) {
+  const mod = SPECIALS.find((m) => m.id === 'candles'), { f, s } = room(mod, { seed: 2, tier }), player = { ...f.spawn };
+  return { mod, s, player, step(secs, { awake = false, heard = [] } = {}) { const out = []; for (let i = 0; i < Math.max(1, Math.round(secs * 60)); i++) out.push(...mod.step(s, 1 / 60, { player, W: f.W, H: f.H, enemies: [], awake, heard: i ? [] : heard.map((kind) => ({ kind })), motion: true })); return out; } };
+}
+const wakes = (ev) => ev.filter((e) => e.type === 'spawn').length;
+
+test('candles: a creak wakes something once; the fight wakes nothing more, whatever you do; then it is quiet again', () => {
+  for (const tier of [1, 2]) {
+    const r = candleRoom(tier), [b1, b2, b3] = r.s.boards, speed = () => r.mod.playerSpeed(r.s);
+    r.step(1); assert.ok(speed() < 0.6);
+    Object.assign(r.player, { x: b1.x, y: b1.y }); assert.equal(wakes(r.step(0)), 1); assert.equal(speed(), 1, 'full speed at once');
+    assert.equal(wakes(r.step(3, { awake: true })), 0); assert.equal(speed(), 1);
+    Object.assign(r.player, { x: b2.x, y: b2.y }); assert.equal(wakes(r.step(2, { awake: true, heard: ['dash', 'kill', 'throw', 'shhh'] })), 0, 'a board, a dash, a kill');
+    assert.equal(wakes(r.step(0, { heard: ['kill', 'shhh', 'dash'] })), 0, 'the SHHH! or dash that beats the last one'); assert.ok(speed() < 0.6, 'quiet again');
+    assert.equal(wakes(r.step(3)), 0, 'standing on the board from the fight'); assert.equal(r.s.woke, 1);
+    Object.assign(r.player, { x: b3.x, y: b3.y }); assert.equal(wakes(r.step(0)), 1, 'the next board creaks as before');
+  }
+});
+
+test('candles: a candle keeps its progress in a fight, the timer runs on, and the last wake still ends the room', () => {
+  for (const tier of [1, 2]) {
+    const r = candleRoom(tier), v = r.s.candles[0], at = { x: v.x, y: v.y }, away = { ...r.player };
+    Object.assign(r.player, at); r.step(1); const k = v.k; assert.ok(k > 0.3 && k < 1);
+    r.step(4, { awake: true }); assert.equal(v.k, k, 'not lit during the fight'); Object.assign(r.player, away); r.step(4, { awake: true }); assert.equal(v.k, k, 'and not lost'); assert.ok(r.s.t > 8.9);
+    let ev = []; for (let i = 0; i < 10 && !r.s.over; i++) { ev.push(...r.step(0, { heard: ['dash'] })); if (!r.s.over) ev.push(...r.step(2, { awake: true }), ...r.step(1)); }
+    assert.equal(wakes(ev), tier === 1 ? 5 : 4); assert.equal(ev.at(-1).type, 'fail');
+    const slow = candleRoom(tier); assert.equal(slow.step(75, { awake: true }).at(-1).type, 'fail', 'one that never goes away: the timer still ends the room');
+  }
+});
+
 test('a trapped librarian, a torn page and a dropped heart never lie on what a room is about: 50 seeds a room, every shape and screen', () => {
   for (const mod of SPECIALS) for (let seed = 1; seed <= 50; seed++) for (const screen of SCREENS) for (const shape of SHAPES) {
     const tier = 1 + (seed % 2), { f, s, arena } = room(mod, { seed, tier, shape, screen }), shapes = keepOut(mod, s), at = `${mod.id} ${shape} ${screen.toFixed(2)} seed ${seed}`;
@@ -134,7 +165,7 @@ test('the arrow sits on the next goal of every room, on screen and off the HUD, 
 });
 
 test('every special room has a rule of 2 to 4 words for the line under its timer', () => {
-  for (const m of SPECIALS) { const n = m.rule.split(' ').length; assert.ok(n >= 2 && n <= 4 && m.rule.length <= 26, `${m.id}: ${m.rule}`); }
+  for (const m of SPECIALS) for (const rule of [m.rule, m.fightRule ?? m.rule]) { const n = rule.split(' ').length; assert.ok(n >= 2 && n <= 4 && rule.length <= 26, `${m.id}: ${rule}`); }
 });
 
 test("a failed quiet room's monsters come in spread out, never all at once", () => {

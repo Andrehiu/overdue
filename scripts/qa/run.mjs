@@ -2355,21 +2355,40 @@ async function specialsFlow(name, viewport) {
     record(area, '"Don\'t wake it" dims DASH, the other rooms do not', hushed[0] && !hushed[1], hushed.join(', '));
     const arrow = await page.evaluate(() => ['closing', 'bail', 'candles', 'heart', 'clock', 'sentence'].map((id) => { const O = __overdue; O.startSpecial(id, 1); O.stepN(2); const m = O.special.marker, k = m && (document.getElementById('game').getBoundingClientRect()[document.body.classList.contains('rot') ? 'height' : 'width'] / O.W); return { id, there: !!m, px: m ? Math.round(m.size * k * 10) / 10 : 0 }; }));
     record(area, 'the arrow over the next goal is there and big enough to see (14 px or more)', arrow.every((a) => a.there && a.px >= 14), JSON.stringify(arrow));
-    // "Don't wake it": you hold your throws there, so whatever fights by itself waits too, and starts again the moment the room fails (woke may be 1: a monster can knock you onto a creaking board)
+    // "Don't wake it" (2.2.2): while nothing is awake your throws and companions wait; the moment something is, both fight, and the last one gone it is quiet again
     const calm = await page.evaluate(() => {
       const O = __overdue, out = {};
       for (const [name, perks] of [['cat', { librarycat: 3 }], ['audiobook', { audiobook: 3 }], ['everything', { librarycat: 3, audiobook: 3, popup: 3, leakypen: 3, static: 3 }]]) {
         O.startSpecial('candles', 1); O.god(); O.setBotInput({ x: 0, y: 0 });
         for (const [id, n] of Object.entries(perks)) for (let i = 0; i < n; i++) O.grant(id);
         const put = () => { for (let i = 0; i < 6; i++) O.makeEnemy('bunny', O.player.x + 70 * Math.cos(i), O.player.y + 70 * Math.sin(i)); };
-        put(); const k0 = O.game.kills; O.stepN(600); const during = O.game.kills - k0, woke = O.special.s.woke;
+        const held = () => { O.stepN(2); return O.special.holding && O.cats.every((c) => c.calm); }, auto = O.settings.autofire;
+        const hurt = () => O.enemies.reduce((n, e) => n + (e.dead ? 0 : e.maxHp - e.hp), 0) + O.game.kills;   // kills, plus damage to those still up
+        let k0 = hurt(); const quiet = held();
+        O.settings.autofire = false; put(); O.stepN(480); const during = hurt() - k0;   // companions alone
+        O.settings.autofire = true; for (let i = 0; i < 2400 && O.special.awake; i++) O.stepN(1);   // and your own throws finish it
+        O.settings.autofire = auto; const woke = O.special.s.woke, left = O.enemies.filter((e) => !e.dead).length, again = !left && held(); k0 = hurt();
         O.special.s.t = 999; for (let i = 0; i < 60 && O.special.over !== 'fail'; i++) O.stepN(1);   // a hit's freeze (0.06 s) holds the room still for a few steps
         const failed = O.special.over === 'fail'; put(); O.stepN(480);
-        out[name] = { during, woke, failed, after: O.game.kills - k0 };
+        out[name] = { quiet, during, left, again, woke, failed, after: hurt() - k0 };
       }
       return out;
     });
-    record(area, "Don't wake it: companions wait while the room runs, and fight again once it fails", Object.values(calm).every((c) => !c.during && c.failed && c.after > 0), JSON.stringify(calm));
+    // The owner's report: after one creak the room must be playable. Step on a board, stand and throw: it ends quiet, one wake spent, the candle where it was
+    const creak = await page.evaluate(() => {
+      const O = __overdue, out = [];
+      for (const tier of [1, 2]) {
+        O.startSpecial('candles', tier); O.god(); O.setBotInput({ x: 0, y: 0 }); O.stepN(2);
+        const s = O.special.s, b = s.boards[0], auto = O.settings.autofire; O.settings.autofire = true; s.candles[0].k = 0.5;
+        O.player.x = b.x; O.player.y = b.y; O.stepN(1); const k = s.candles[0].k, woke = s.woke, rule = O.special.rule, free = !O.special.holding; let most = 0, steps = 0;
+        for (; steps < 3600 && O.special.awake; steps++) { O.stepN(1); most = Math.max(most, O.enemies.length); }
+        const kept = s.candles[0].k >= k - 0.01; O.stepN(60); O.settings.autofire = auto;
+        out.push({ tier, woke, most, free, rule, kept, secs: Math.round(steps / 12) / 10, after: s.woke, quiet: O.special.holding, said: O.special.rule, over: O.special.over });
+      }
+      return out;
+    });
+    record(area, "Don't wake it: what a creak wakes can be fought off, then it is quiet again", creak.every((c) => c.woke === 1 && c.most > 0 && c.free && c.kept && c.after === 1 && c.quiet && !c.over && c.rule !== c.said), JSON.stringify(creak));
+    record(area, "Don't wake it: companions wait while nothing is awake, and fight while something is", Object.values(calm).every((c) => c.quiet && c.during > 0 && !c.left && c.again && c.failed && c.after > 0), JSON.stringify(calm));
     await page.evaluate(() => { __overdue.drive(false); __overdue.startAuthor('author-night', 2); }); await page.waitForFunction(() => !document.getElementById('bossLine').hidden);
     const seen = () => page.evaluate(() => document.getElementById('bossLine').offsetHeight > 0), before = await seen();
     await page.evaluate(() => document.getElementById('btnPause').click()); const paused = await seen();
