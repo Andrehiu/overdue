@@ -278,7 +278,7 @@ Most consequential first: hard to undo or touches saves and balance, then what e
 | 182 | Logic: the shortest gap stays 0.45 s | Lower it | Shared with Endless |
 | 183 | Technical: the check for monsters standing still at a shore now fails only if one is still stuck 30 s later. The owner OK'd it with "Ship", 30 Dec | Leave it red | 5 of 960 rooms before this change, 4 of 960 after: an old, rare case that solves itself |
 
-## 2.2.2 creaky boards (not live)
+## 2.2.2 creaky boards (live)
 
 | # | Decision | Other options considered | Why |
 |---|---|---|---|

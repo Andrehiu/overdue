@@ -4,7 +4,8 @@ The plan and the owner's decisions, kept current by the planner session. **Plann
 Coder sessions are tagged `overdue-coder` and titled `Overdue · v<version> <topic>`; their prompts are saved in `docs/handoffs/`.
 
 ## Current state (planning 15, 2026-12-24)
-- **Live: v2.2.1 (ddc59df)**, on the owner's "Ship", Pages green 30 Dec 22:02 SGT: monsters arrive faster in story mode (reviews: levels too slow), flooded rooms paint 32 to 45% less. v2.2.0 (library and looks) 28 Dec, v2.1.0 (the story) 27 Dec.
+- **Live: v2.2.2 (d071a10)**, on the owner's "Ship 2.2.2", Pages green 31 Dec 09:58 SGT: one creak in "Don't wake it" was certain death; now you can fight back.
+- v2.2.1 (ddc59df), on the owner's "Ship", Pages green 30 Dec 22:02 SGT: monsters arrive faster in story mode (reviews: levels too slow), flooded rooms paint 32 to 45% less. v2.2.0 (library and looks) 28 Dec, v2.1.0 (the story) 27 Dec.
 - **Releases after 2.0 (owner, 23 Dec: "Make a product roadmap and do as much work as we can first"): `docs/plans/roadmap-2x.md`.** Built on `claude/next-210`; 2.0 goes first.
 - **FOLLOW `docs/plans/books.md` (owner, 22 Dec).** Story becomes seven books of five chapters, built in 17 stages on `claude/books-200`, tested once at the end, shipped once as v2.0.0 on the owner's "ship". Live progress: `docs/plans/books-status.md`. Chapter and monster detail: `docs/plans/books-direction.md`. `main` stays v1.31.0.
 - The older plans below (R2/R3 cast, perk-looks 1.31, wings 19-20, Acts III-V drafts) are replaced by the books plan where they overlap.

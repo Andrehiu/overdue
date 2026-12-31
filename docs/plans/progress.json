@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-30T14:03:24Z",
- "headline": "2.2.1 is live: monsters arrive faster.",
+ "updated": "2026-12-31T01:59:14Z",
+ "headline": "2.2.2 is live: you can fight back after a creaky board.",
  "stages": [
   {
    "id": "s01",
@@ -353,6 +353,11 @@
   }
  ],
  "log": [
+  {
+   "id": "l102",
+   "at": "2026-12-31T01:59:14Z",
+   "text": "2.2.2 is live: in Don't wake it you can fight what a creaky board wakes"
+  },
   {
    "id": "l101",
    "at": "2026-12-30T14:03:24Z",
