@@ -63,7 +63,7 @@ export function layEnd(rows, { won, story, unlocked, librarians = [], room = nul
     const s = pair('s-score', 'Score'), d = s.lastChild, [n, ...rest] = d.textContent.split(' ');
     d.textContent = n; if (rest.length) { const b = el('dd', 's-best'); b.textContent = rest.join(' '); s.append(b); } dl.append(s);
   }
-  // "+137 🪙 (first clear!) · 55 from noise": the amount large, the rest as small notes
+  // "+137 🪙 (first clear!)": the amount large, the rest as small notes
   const banked = left.get('Fines banked'), [, amount] = banked.match(/^(\+[\d,]+)/), notes = banked.slice(amount.length).replace('🪙', '').split('·').map((s) => s.trim().replace(/^\(|\)$/g, '')).filter(Boolean);
   const fines = el('div', 's-fines', `<dt>Fines banked${notes.map((n) => `<span>${n}</span>`).join('')}</dt><dd class="big">${icon('coin')}<span>${amount}</span></dd>`);
   left.delete('Fines banked'); fines.append(...pair('', 'Fines to spend').childNodes); dl.append(fines);

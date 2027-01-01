@@ -47,7 +47,7 @@ test('the bell and the duel draw in every state', () => {
     for (const k of [0, 0.5, 1]) { go('toll', (c) => W.drawTollRing(c, { x: 5, y: 5, k, R: 700 }, env)); go('edges', (c) => W.drawEdges(c, 844, 390, k, env)); go('dust', (c) => W.drawDustCloud(c, { x: 0, y: 0, R: 90, k, seed: 2 }, env)); for (const now of [false, true]) for (const pressed of [false, true]) go('button', (c) => W.drawDrawButton(c, 0, 0, 34, { k, now, pressed }, env)); }
     for (const r of [0, 20, 46, 50, 90, 240]) for (const stutter of [false, true]) go('ring', (c) => W.drawDuelRing(c, { x: 0, y: 0, r, hit: 46, band: 9, stutter, t: 0.3 }, env));
     for (const who of ['boss', 'slinger']) for (const state of [...W.HAND_STATES, 'nonsense']) go('hand', (c) => W.drawHandClose(c, 0, 0, 150, 100, { who, state, t: 0.3 }, env));
-    for (const t of [0, 0.3, 3]) { go('bank', (c) => W.drawBankNow(c, 0, 0, 34, { t }, env)); for (const angle of [0, 3]) go('book', (c) => W.drawHugeBook(c, { x: 0, y: 0, angle, t }, env)); for (const kind of W.RESULTS) go(kind, (c) => W.drawDuelResult(c, 0, 0, { kind, t }, env)); go('bounty', (c) => W.drawBounty(c, 0, 0, { amount: 60, t }, env)); }
+    for (const t of [0, 0.3, 3]) { for (const angle of [0, 3]) go('book', (c) => W.drawHugeBook(c, { x: 0, y: 0, angle, t }, env)); for (const kind of W.RESULTS) go(kind, (c) => W.drawDuelResult(c, 0, 0, { kind, t }, env)); go('bounty', (c) => W.drawBounty(c, 0, 0, { amount: 60, t }, env)); }
     for (const kind of [...W.DECALS, 'nonsense']) go('decal', (c) => W.drawFloorDecal(c, kind, 0, 0));
   }
   console.log(`bell, duel, dust, decals: ${stub.calls.canvases - a} sprites, no piece needs more than ${most} drawImage`); assert.ok(most <= 10);

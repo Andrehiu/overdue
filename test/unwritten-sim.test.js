@@ -152,7 +152,7 @@ test('share of floor erased while playing, by noise tier', (t) => {
   let last = 0;
   for (const tier of TIERS) {
     const share = mean(Array.from({ length: ROOMS }, (_, i) => play('none', i + 1, NOISE.tiers[tier].at, 0.25).share));
-    row(t, NOISE.tiers[tier].name, `${(share * 100).toFixed(1)}%`, `${I.INK.share[tier] * 100}%`);
+    row(t, `loud ${NOISE.tiers[tier].at}`, `${(share * 100).toFixed(1)}%`, `${I.INK.share[tier] * 100}%`);
     assert.ok(share > last && share <= I.INK.share[tier]);
     last = share;
   }
@@ -167,7 +167,7 @@ test('hits per minute, per monster: answering warnings after 0.25 s beats ignori
       const run = (react) => { let h = 0, s = 0; for (let i = 1; i <= rooms; i++) { const r = play(kind, i, NOISE.tiers[tier].at, react); h += r.hits; s += r.secs; } return (h / s) * 60; };
       const a = run(0.25), b = run(null);
       totals[0] += a; totals[1] += b;
-      row(t, kind, NOISE.tiers[tier].name, a.toFixed(1), b.toFixed(1));
+      row(t, kind, `loud ${NOISE.tiers[tier].at}`, a.toFixed(1), b.toFixed(1));
     }
     if (kind !== 'typo' && kind !== 'blot') assert.ok(totals[1] > 0, `${kind} can hurt`);   // a moving, throwing player rarely lets those two touch: unwritten-enemies.test.js
     // Blots only hurt by touch; Typos and the Ghostwriter aim where you were, so a player on the move dodges much of it either way
@@ -192,7 +192,7 @@ test('a room of Blots and a Ghostwriter can always be finished', (t) => {
   for (const [kind, opts] of [['blot', { blots: 4 }], ['ghostwriter', {}], ['typo', {}]]) for (const tier of TIERS) {
     const runs = Array.from({ length: ROOMS }, (_, i) => play(kind, i + 1, NOISE.tiers[tier].at, 0.25, { ...opts, clear: true, seconds: 240 }));
     const secs = runs.map((r) => r.secs);
-    row(t, kind, NOISE.tiers[tier].name, `${runs.filter((r) => r.cleared || r.secs < 240).length}/${ROOMS}`, median(secs).toFixed(0), Math.max(...secs).toFixed(0));
+    row(t, kind, `loud ${NOISE.tiers[tier].at}`, `${runs.filter((r) => r.cleared || r.secs < 240).length}/${ROOMS}`, median(secs).toFixed(0), Math.max(...secs).toFixed(0));
     assert.ok(runs.every((r) => r.secs < 240), `${kind} tier ${tier}: ${secs}`);
   }
 });

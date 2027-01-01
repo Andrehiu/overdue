@@ -35,7 +35,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 
 | File | Lines | What it is |
 |---|---|---|
-| `index.html` | 310 | Page shell: menus and screens as `<section id>` |
+| `index.html` | 309 | Page shell: menus and screens as `<section id>` |
 | `src/arena.js` | 663 | Procedural, mirrored library layouts on a grid. Pure module (no DOM) so it is unit-testable. |
 | `src/attention.js` | 64 | Who gets the eye in a busy fight, in one order for every effect. Pure: the numbers and the budget; drawn by src/render.js and src/looks-live.js. |
 | `src/audio.js` | 272 | 100% procedural audio: every sound effect and the adaptive soundtrack are synthesised |
@@ -56,8 +56,8 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/book-western.js` | 37 | Book 4, The Western (wings 24-28): its chapters as data, added through NEW_BOOKS in story.js. Pure (no DOM). |
 | `src/books.js` | 53 | The seven books of story mode: which wings belong to which book, in order. Pure data + helpers (no DOM), unit-tested. |
 | `src/bookshelf.js` | 177 | The story menus on screen: the bookshelf, the open book, the one-time 2.0 notice and the lost-chapter card on the end screen. |
-| `src/boss-authors.js` | 129 | 2.1: the seven kinds of rogue author (story only; endless keeps the plain 'author' in bosses.js). Each kind keeps the fan and the |
-| `src/boss-editor.js` | 114 | The Night Editor in the game: the boss of chapter 5 of The Night Shift. Rules in night-editor.js, art in art/night-editor.js, |
+| `src/boss-authors.js` | 128 | 2.1: the seven kinds of rogue author (story only; endless keeps the plain 'author' in bosses.js). Each kind keeps the fan and the |
+| `src/boss-editor.js` | 110 | The Night Editor in the game: the boss of chapter 5 of The Night Shift. Rules in night-editor.js, art in art/night-editor.js, |
 | `src/boss-ghostwriter.js` | 112 | The Unwritten, chapter 5: The Ghostwriter, the last boss. He writes the fight: words you can shoot, a red line, rubbed-out floor and two |
 | `src/boss-grandfather.js` | 70 | The Clockwork Archive, chapter 5: The Grandfather. A standing clock that never moves: pendulum, chime and falling weights (rules: |
 | `src/boss-inkmaw.js` | 97 | Old Inkmaw in the game (boss of wing 18). Rules: src/inkmaw.js. Art: src/art/sunken.js. Joined by src/fit/bosses.js. |
@@ -82,12 +82,12 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/courier-motion.js` | 153 | Courier motion, "Punchy" preset (v1.31.0). Pure maths, no DOM, unit-tested (test/courier-motion.test.js): springs, pose timelines, |
 | `src/courier.js` | 17 | The Book Courier (v1.26.0): the pure rules behind the new player sprite and HUD hearts. No DOM, unit-tested. |
 | `src/doors.js` | 99 | Story doors: after most rooms you pick the next room from 2 doors. Pure module (no DOM) so it is unit-tested. |
-| `src/duel.js` | 402 | The Western (book 4): the quick-draw duel. Pure module (no DOM), own seeded random stream, unit-tested in test/duel.test.js. |
+| `src/duel.js` | 393 | The Western (book 4): the quick-draw duel. Pure module (no DOM), own seeded random stream, unit-tested in test/duel.test.js. |
 | `src/editions.js` | 167 | Editions (v1.21.0; Hardback, Bound Together and Damp v1.22.0): a twist on an existing enemy, shown by a badge. Story mode only. Pure module (no DOM), unit-tested in test/editions.test.js. |
 | `src/effects.js` | 56 | Effects helpers: shake, lights, floating text, particles, hit feedback. Moved out of main.js unchanged. |
 | `src/end-screen.js` | 90 | Lays out the end of a shift: the portrait, the fines, three numbers and the rewards. screens.js decides what to say (the rows); this only places it. |
 | `src/ending-flow.js` | 57 | The ending, step by step (2.1.0; the words are docs/plans/story.md): he holds out a book, the empty card, the player's stamp, the name in it, |
-| `src/enemies.js` | 346 | Enemies: creation, spawning and how each one behaves every step. Moved out of main.js unchanged. |
+| `src/enemies.js` | 343 | Enemies: creation, spawning and how each one behaves every step. Moved out of main.js unchanged. |
 | `src/enemy-art.js` | 631 | Enemy art: every enemy except the boss is drawn here. Look "Blend" (v1.12.0): library characters (own face per type) on their own |
 | `src/entrance-live.js` | 62 | A story boss's entrance in play: rules in src/entrance.js, pictures in src/art/entrances.js (rogue authors) and entrances-books.js (book bosses). |
 | `src/entrance.js` | 49 | How a rogue author arrives in a story room: the lamps dim, the closed book lands, opens, and its name is stamped on the floor. |
@@ -116,11 +116,11 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/library.js` | 86 | The library (2.2): fines rebuild a place. Three rooms, each restored in 3 steps. Pure module (no DOM), unit-tested in |
 | `src/look-moments.js` | 46 | When the slow look moments may play (pure rules, no drawing). Neither moment changes a simulation step: the real-time loop in main.js |
 | `src/looks-live.js` | 240 | The build looks in play: which look leads, and where its hits, stains and tears are. Drawing state only: nothing here |
-| `src/main.js` | 2079 | OVERDUE! — Night Shift at the Meme Library |
-| `src/mechanic-duel.js` | 473 | Book 4, The Western as a mechanic (src/mechanics.js): the four monsters here, the quick-draw duel below them. |
+| `src/main.js` | 2050 | OVERDUE! — Night Shift at the Meme Library |
+| `src/mechanic-duel.js` | 468 | Book 4, The Western as a mechanic (src/mechanics.js): the four monsters here, the quick-draw duel below them. |
 | `src/mechanic-gears.js` | 246 | Book 6, The Clockwork Archive as a mechanic (src/mechanics.js): the gears in the floor here, the four monsters below them. |
 | `src/mechanic-harbour.js` | 30 | Wing 15's harbour as a mechanic (src/mechanics.js): the Harbourmaster's tells, under the pages and the lights. The boss itself is in src/bosses.js. |
-| `src/mechanic-ink.js` | 362 | Book 7, The Unwritten as a mechanic (src/mechanics.js): the floor that draws itself here, the four monsters below it. |
+| `src/mechanic-ink.js` | 360 | Book 7, The Unwritten as a mechanic (src/mechanics.js): the floor that draws itself here, the four monsters below it. |
 | `src/mechanic-noise-tide.js` | 79 | The Sunken Stacks' noise tide as a mechanic (src/mechanics.js). Rules: src/noise-tide.js. Art: src/art/sunken.js. Joined by src/fit/bosses.js. |
 | `src/mechanic-quiet-one.js` | 225 | Book 3, The Horror: The Quiet One and the floor monsters as a mechanic (src/mechanics.js). The rules are in src/quiet-one.js and |
 | `src/mechanic-tide.js` | 56 | Wing 17's rising tide as a mechanic (src/mechanics.js). The rules (when, where, how slow) are in src/tide.js. |
@@ -132,9 +132,9 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/music.js` | 233 | Each book's own music (books 2 to 7) as pure data: keys, chords, tunes, instruments, and which of them play when. No Web Audio here; src/audio.js plays it. |
 | `src/nav.js` | 62 | Where walkers can go: walls and water, the spawn edge and the flow field to the player. Moved out of main.js unchanged. |
 | `src/newplayer.js` | 90 | New-player help (v1.13.0): which menus a player has earned, and the scripted first room. Pure module (no DOM), unit-tested. |
-| `src/night-editor.js` | 190 | The Night Editor, rules only: the boss of chapter 5 of The Night Shift. An owl asleep at a desk that noise wakes, once per phase. |
+| `src/night-editor.js` | 185 | The Night Editor, rules only: the boss of chapter 5 of The Night Shift. An owl asleep at a desk that wakes by itself, once per phase. |
 | `src/noise-tide.js` | 116 | The tide of The Sunken Stacks (book 2), driven by noise: one water level, 0..3, for the whole room. Loud play raises it higher and sooner, |
-| `src/noise.js` | 96 | Noise (v1.32.0, story only): kills make the room louder, louder rooms pay a bigger bonus and wake more enemies, SHHH! banks it. |
+| `src/noise.js` | 32 | Loudness (story only): kills make a room louder, time, a hit and SHHH! make it quieter. Nothing shows it and it costs or pays nothing by |
 | `src/page-pics.js` | 19 | The pictures on "How this book works" (src/page-screen.js): two real rooms per book, left and right page. 640 x 474 WebP, inline so the game stays one file and works offline. |
 | `src/page-screen.js` | 54 | The screen "How this book works" (#bookpage): two pages of the open book. Which room opens with it: src/book-pages.js (pure). |
 | `src/palette.js` | 69 | Projectile colours. Pure module (no DOM), unit-tested. |
@@ -144,14 +144,14 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/pool-rim.js` | 43 | The stone rim round the deep pools: which strips of a pool's own cells are stone and which are open water. Pure (no DOM); drawn by src/render.js. |
 | `src/props.js` | 61 | Floor props (v1.26.0): a few dark, desaturated book piles, carts and chairs baked into the cached background. |
 | `src/quiet-one.js` | 342 | The Quiet One (book 3, The Horror): a former librarian with no mouth who hunts by sound and can't be killed. |
-| `src/render.js` | 1286 | Rendering: the background, lighting, every draw* function, the HUD and touch controls. Reads state.js; changes nothing in the game. |
+| `src/render.js` | 1266 | Rendering: the background, lighting, every draw* function, the HUD and touch controls. Reads state.js; changes nothing in the game. |
 | `src/resume.js` | 5 | Time scale after Pause: the fight comes back slowly, so a tap on Resume isn't a hit. main.js ramps game.timeScale at 2 per second. |
 | `src/room-events.js` | 106 | Room events (v1.29.0): Late return (a thief runs off with a book) and Book drop (grab golden books). Rules in src/events.js. |
 | `src/room-news.js` | 15 | Has the player been told about the library? Pure, unit-tested in test/room-news.test.js. Flags live in the `seen` list of overdue.tips.v1. |
 | `src/roomtext.js` | 12 | The words in a room: one typeface (the menus' own) and a smallest size on the screen. No imports, so the art files can ask too. |
-| `src/runlog.js` | 108 | Run log (v1.14.0): one compact record per finished run, kept on this phone, plus the "Share stats" code. |
-| `src/saved-run.js` | 89 | The story run that waits on this device (v2.0.1): "Continue" goes back to the room you were in. |
-| `src/screens.js` | 724 | DOM screens: menus, settings, Renovations shop, story menus, backup codes, leaderboard, game over. |
+| `src/runlog.js` | 107 | Run log (v1.14.0): one compact record per finished run, kept on this phone, plus the "Share stats" code. |
+| `src/saved-run.js` | 91 | The story run that waits on this device (v2.0.1): "Continue" goes back to the room you were in. |
+| `src/screens.js` | 722 | DOM screens: menus, settings, Renovations shop, story menus, backup codes, leaderboard, game over. |
 | `src/sharpness.js` | 30 | How sharp the game canvas is (device pixels per CSS px). Pure: main.js applies it. |
 | `src/shop-tabs.js` | 19 | The Renovations screen's three tabs (2.2): Upgrades, Library, Looks. A panel plugs itself in with onShopTab(); this file |
 | `src/sim.js` | 4 | What main.js lends to the simulation code moved out of it (enemies.js, bosses.js and the rest), so those files never import main.js. |
@@ -168,8 +168,8 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/tide.js` | 55 | Rising tide (v1.30.0, wing 17 "The Floodgates"): every TIDE.period seconds the water creeps over the stone next to it. |
 | `src/title-shelf-live.js` | 64 | Puts the title's bookshelf (src/art/title-shelf.js) on the screen: one canvas behind the title's words, painted once when the title |
 | `src/toon.js` | 145 | Toon renderer (v1.31.0, Cast redesign R1). The shared look of the cast: every part is a path + a base colour, cached ONCE into an |
-| `src/torn-pages-live.js` | 61 | Torn pages in the game: the drop, the pickup, the save and the drawing. Rules in torn-pages.js, art in art/shelf.js. |
-| `src/torn-pages.js` | 86 | Torn pages, rules only (pure, unit-tested in test/torn-pages.test.js): which main chapter hides which lost chapter's page, |
+| `src/torn-pages-live.js` | 73 | Torn pages in the game: the drop, the pickup, the save and the drawing. Rules in torn-pages.js, art in art/shelf.js. |
+| `src/torn-pages.js` | 88 | Torn pages, rules only (pure, unit-tested in test/torn-pages.test.js): which main chapter hides which lost chapter's page, |
 | `src/unwritten-enemies.js` | 799 | The Unwritten's monsters (book 7): Typos, Red Pen, Blot, First Draft and the boss, The Ghostwriter. |
 | `src/upgrades.js` | 409 | Perks offered between waves. Pure data + a seeded roller (no DOM), so it is unit-tested. |
 | `src/util.js` | 135 | Small, dependency-free helpers shared by the game and its unit tests. |
@@ -228,7 +228,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/art/sunken.js` | 819 | The Sunken Stacks (book 2) art: Old Inkmaw, the tide and its gauge, and the coin, eel and boat in the toon look. |
 | `src/art/title-shelf.js` | 91 | The title screen's picture (2.0.1, title C "the bookshelf after closing time"): the books you have opened stand in the lamplight, |
 | `src/art/unwritten.js` | 869 | The Unwritten (book 7, the last) art: The Ghostwriter, Typos, Red Pen, Blot, First Draft, the floor that draws itself, theme, cover, spine, chapters. |
-| `src/art/western.js` | 899 | The Western (book 4) art: The Fastest Pen, the Gunslinger, Tumblepage, Rattlespine, Dust Jacket, Paper Vulture, the bell, the duel, theme, cover, spine, chapters. |
+| `src/art/western.js` | 893 | The Western (book 4) art: The Fastest Pen, the Gunslinger, Tumblepage, Rattlespine, Dust Jacket, Paper Vulture, the bell, the duel, theme, cover, spine, chapters. |
 | `src/specials/clockwork.js` | 70 | The Clockwork Archive's special room, "Stop the clock": three turning gears carry you; ride each to its brake before the hour strikes. Pure. |
 | `src/specials/conservatory.js` | 64 | The Overgrown Conservatory's special room, "Prune the heart": cut three buds of one big root while its vines grow across the floor. Pure. |
 | `src/specials/horror.js` | 59 | The Horror's special room, "Don't wake it": cross the dark room by three candles. A dash, a SHHH! or a creaking board wakes something. Then you |
@@ -242,7 +242,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/authors/author-draft.js` | 41 | The Unwritten's author: rubs out the floor in a ring round itself (src/ink.js rules: warned, never from under you, never sealing |
 | `src/authors/author-green.js` | 66 | The Conservatory's author: roots itself and three vine lines grow to where you stand, then snap. Walk off them, or put a book |
 | `src/authors/author-horror.js` | 38 | The Horror's author: closes (only its eye shows), listens, and snaps where you last made noise. Throws and dashes are heard; |
-| `src/authors/author-night.js` | 35 | The Night Shift's author: stamps DUE where you stand, three in a row. Keep moving. Pure rules (see common.js). |
+| `src/authors/author-night.js` | 34 | The Night Shift's author: stamps DUE where you stand, three in a row. Keep moving. Pure rules (see common.js). |
 | `src/authors/author-sunken.js` | 57 | The Sunken Stacks' author: dives (can't be hit, a wake shows where it swims) and comes up beside you in a splash. The splash |
 | `src/authors/author-western.js` | 46 | The Western's author: three quick shots down a line drawn on the floor. Shelves stop them: take cover or step aside. |
 | `src/authors/common.js` | 30 | Shared by the rogue authors' attacks (2.1). Pure: no DOM, no Math.random. |
@@ -267,7 +267,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/attention.test.js` | 41 | One order of attention for a busy fight (src/attention.js): danger, you, pickups, monsters, your books, your effects. |
 | `test/author-props.test.js` | 43 | The chapter authors' props (src/art/author-props.js): one each, no extra drawing, no colour that belongs to the player. Their pixels are measured in QA (bossclear). |
 | `test/authors-2.test.js` | 176 | The green, clock and draft rogue authors (2.1): fair warning, a dodge from everywhere in every room shape, clean ends. |
-| `test/authors.test.js` | 195 | 2.1: the rogue authors' attacks (src/authors/). Fair warning, a dodge from anywhere in the room, a clean end. |
+| `test/authors.test.js` | 194 | 2.1: the rogue authors' attacks (src/authors/). Fair warning, a dodge from anywhere in the room, a clean end. |
 | `test/autoaim.test.js` | 46 |  |
 | `test/backup.test.js` | 63 | Save backup code (v1.13.1): pure encode / decode / validate rules, no DOM. |
 | `test/balance.test.js` | 176 | Balance bot (v1.7.1 tooling): pure helpers only, no browser. See scripts/balance-lib.mjs. |
@@ -303,7 +303,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/deeper-perks.test.js` | 71 | v1.27.0 deeper perks: codex migration, heal-or-heart, Head Start and Bookend Brace text. Pure rules, no DOM. |
 | `test/doors.test.js` | 182 | Story doors (v1.7.0): pure rules, no DOM. |
 | `test/dressing.test.js` | 85 | v1.26.0 dressing: Book Courier studs, HUD hearts rule, Act II wing tints, floor props. Pure rules, no DOM. |
-| `test/duel.test.js` | 424 | ---- Simulated players. A player is what they do with each duel: the time they tap (or null). ---- |
+| `test/duel.test.js` | 423 | ---- Simulated players. A player is what they do with each duel: the time they tap (or null). ---- |
 | `test/editions.test.js` | 245 | Editions (v1.21.0): pure rules, no DOM. Story only; endless must compose exactly as before. |
 | `test/ending-flow.test.js` | 33 | The ending, step by step (src/ending-flow.js): the words as the owner read them, and what a tap may do when. |
 | `test/enemy-art.test.js` | 36 | Enemy art colours and the patron ripple (pure data from src/enemy-art.js; no canvas needed). |
@@ -343,10 +343,10 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/music.test.js` | 187 | Each book's own music (src/music.js) and the scheduler that plays it (src/audio.js), on a stand-in audio clock. |
 | `test/new-perks.test.js` | 115 | v1.15.0 part B: Margin Notes, Last Chapter, Library Cat, Crossfire, plus the "What's new" card and NEW badges. Pure rules, no DOM. |
 | `test/newplayer.test.js` | 87 | New-player help (v1.13.0): menu unlock rules from saves, the guided-room flag, the Survive room table. Pure rules, no DOM. |
-| `test/night-editor-rules.test.js` | 135 | The Night Editor's rules (src/night-editor.js). The art has its own test (night-editor.test.js). |
+| `test/night-editor-rules.test.js` | 124 | The Night Editor's rules (src/night-editor.js). The art has its own test (night-editor.test.js). |
 | `test/night-editor.test.js` | 41 | The Night Editor art (src/art/night-editor.js): every draw function runs for every state on a stub canvas, and stays inside its draw budget. |
 | `test/noise-tide.test.js` | 105 |  |
-| `test/noise.test.js` | 98 | Noise (v1.32.0): pure rules, no DOM. |
+| `test/noise.test.js` | 61 | Loudness (src/noise.js): pure rules, no DOM. Nothing shows it; the books' rules and the music read it. |
 | `test/old-saves-v131.test.js` | 56 | Saves and a backup code made by the real v1.31.0 game (test/fixtures/saves/v131-*: made-up play, no personal data), loaded by |
 | `test/owned-bias.test.js` | 34 | v1.27.1 Masterwork reach: owned perks below max are offered more often. Pure rules, no DOM. |
 | `test/pen-dodge.test.js` | 50 | The Fastest Pen can always be dodged on foot: every attack, from anywhere round him. The player reacts 0.4 s after the warning and only |
@@ -367,7 +367,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/rooms.test.js` | 69 | Rooms +20% (v1.14.0): story grids are bigger, endless keeps the legacy grid, every shape stays valid at the new sizes. |
 | `test/roomtext.test.js` | 21 |  |
 | `test/runlog.test.js` | 70 | Run log (v1.14.0): record build, ring buffer, Share stats code. Pure rules, no DOM. |
-| `test/saved-run.test.js` | 118 | v2.0.1: the story run that waits on the device. Closing the app must never retry a fight or pay twice. |
+| `test/saved-run.test.js` | 126 | v2.0.1: the story run that waits on the device. Closing the app must never retry a fight or pay twice. |
 | `test/sharpness.test.js` | 32 |  |
 | `test/shelf.test.js` | 111 | The bookshelf art (src/art/shelf.js): every draw function runs for every state on a stub canvas; layouts fit and tap targets are big enough. |
 | `test/spawn-pace.test.js` | 58 | Faster story rooms (2.2.1): closer spawn groups (STORY_PACE in src/story.js) and the catch-up when a room is nearly empty (src/spawn-pace.js). |
@@ -383,7 +383,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/sunken-play.test.js` | 60 | The Sunken Stacks in play (books stage 5): the tide in every room of its five main chapters, on phone, tall and iPad screens. |
 | `test/tide.test.js` | 87 | v1.30.0: wing 17's rising tide (pure schedule + flood mask) and wing 18's hull room shape. |
 | `test/title-shelf.test.js` | 32 | The title's bookshelf (src/art/title-shelf.js): every book has a place, nothing stands behind the buttons, the touches stay quiet. |
-| `test/torn-pages.test.js` | 59 | Torn pages (src/torn-pages.js): the table, when a page comes out, where it lands. |
+| `test/torn-pages.test.js` | 63 | Torn pages (src/torn-pages.js): the table, when a page comes out, where it lands. |
 | `test/unwritten-dodge.test.js` | 185 | The Ghostwriter can always be dodged on foot: every attack, every phase, every room shape, phone and iPad, dry and with holes at Riot's cap, |
 | `test/unwritten-enemies.test.js` | 258 | The Unwritten's monsters and boss: every state change, fairness, and simulated players with auto-throw on real rooms with a drawn floor. |
 | `test/unwritten-sim.test.js` | 224 | The Unwritten played by a simulated player with auto-throw (it never aims), on real rooms with the drawn floor and its noise. |
@@ -398,14 +398,14 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/western-enemies.test.js` | 106 |  |
 | `test/wet-blocks.test.js` | 72 | The pieces of water that get copied (src/wet-blocks.js) and when the picture of floor and still water may be shown again. |
 | `test/words.test.js` | 64 | One word per thing in every text a player can read (2.0.0). Book, chapter, room, shift; wave is endless only; enemies, fines, |
-| `scripts/qa/run.mjs` | 3932 | OVERDUE! QA suite: `npm run qa` (full) or `npm run qa -- --ci` (relaxed perf thresholds for slow CI runners). |
+| `scripts/qa/run.mjs` | 3931 | OVERDUE! QA suite: `npm run qa` (full) or `npm run qa -- --ci` (relaxed perf thresholds for slow CI runners). |
 | `scripts/build.mjs` | 51 | Bundles the game into ONE self-contained HTML file (dist/overdue.html) plus dist/version.json. |
 | `scripts/serve.mjs` | 20 | Zero-dependency static server for local play: `npm run dev` then open http://localhost:5173 |
 | `scripts/codemap.mjs` | 122 | Generates CODEMAP.md: a token-cheap index of the code, so a session (person or AI) can jump straight |
 
 ## index.html
 
-Screens: title:24 · howto:51 · settings:89 · backup:119 · leaderboard:136 · upgrade:142 · doors:151 · pause:158 · bookpage:172 · codex:179 · story:201 · shop:211 · bag:226 · gameover:241
+Screens: title:24 · howto:51 · settings:88 · backup:118 · leaderboard:135 · upgrade:141 · doors:150 · pause:157 · bookpage:171 · codex:178 · story:200 · shop:210 · bag:225 · gameover:240
 
 ## src/arena.js
 
@@ -489,11 +489,11 @@ act:15 · motion:18 · view:20 · insets:25 · surface:35 · shelfNow:46 · book
 
 ## src/boss-authors.js
 
-AUTHOR_OF_BOOK:30 · authorKind:32 · forceAuthor:35 · RECOVER:38 · wet:40 · solid:41 · blocked:42 · context:44 · act:50 · sync:62 · summon:65 · step:74 · art:97 · artEnv:98 · fellAuthor:102 · drawFallen:103 · propHere:104 · readyAuthor:105 · leaveAuthor:106 · addAuthor:108
+AUTHOR_OF_BOOK:29 · authorKind:31 · forceAuthor:34 · RECOVER:37 · wet:39 · solid:40 · blocked:41 · context:43 · act:49 · sync:61 · summon:64 · step:73 · art:96 · artEnv:97 · fellAuthor:101 · drawFallen:102 · propHere:103 · readyAuthor:104 · leaveAuthor:105 · addAuthor:107
 
 ## src/boss-editor.js
 
-free:18 · slowAt:19 · init:21 · env:35 · step:49 · act:58 · fall:78 · art:86 · artEnv:87 · draw:90 · tell:100
+free:18 · slowAt:19 · init:21 · env:35 · step:48 · act:57 · fall:74 · art:82 · artEnv:83 · draw:86 · tell:96
 
 ## src/boss-ghostwriter.js
 
@@ -593,7 +593,7 @@ DOORS:11 · POOL:21 · doorOffer:24 · doorLine:38 · soleDoor:41 · applyDoor:4
 
 ## src/duel.js
 
-DUEL:45 · CHAPTERS:68 · RUNNING:77 · tierFor:78 · createDuel:81 · startRoom:87 · holdsRoom:93 · invulnerable:95 · bossDamage:97 · volleyOrder:100 · volleyGaps:113 · duelPending:121 · bossFloor:123 · blocked:125 · enter:127 · begin:129 · canCall:140 · pickTarget:144 · holdCall:153 · call:163 · maybeStart:172 · layout:188 · pose:207 · closedAt:210 · release:219 · startVolley:224 · endVolley:234 · runVolley:242 · resolve:260 · moreDuels:273 · abort:275 · cancel:287 · step:295 · tap:355 · clamp01:371 · ringView:372 · figure:377 · volleyView:387 · view:397
+DUEL:44 · CHAPTERS:65 · RUNNING:74 · createDuel:77 · startRoom:83 · holdsRoom:89 · invulnerable:91 · bossDamage:93 · volleyOrder:96 · volleyGaps:109 · duelPending:117 · bossFloor:119 · blocked:121 · enter:123 · begin:125 · canCall:136 · pickTarget:140 · holdCall:149 · call:159 · maybeStart:168 · layout:183 · pose:202 · closedAt:205 · release:214 · startVolley:219 · endVolley:229 · runVolley:237 · resolve:255 · moreDuels:266 · abort:268 · cancel:279 · step:287 · tap:346 · clamp01:362 · ringView:363 · figure:368 · volleyView:378 · view:388
 
 ## src/editions.js
 
@@ -613,7 +613,7 @@ STEPS:4 · SAY:5 · HINT:11 · LINE_AT:15 · FULL:16 · STAMP:18 · clamp01:22 �
 
 ## src/enemies.js
 
-waterHeading:26 · boatDrop:32 · huntSt:45 · ponds:46 · huntDir:47 · STEPS:66 · DEF:130 · hpScaleNow:144 · makeEnemy:145 · pairPoint:168 · updateSpawning:177 · materialise:210 · editionInit:231 · editionTip:239 · move:247 · ghostStat:248 · updateEnemies:249
+waterHeading:25 · boatDrop:31 · huntSt:44 · ponds:45 · huntDir:46 · STEPS:65 · DEF:129 · hpScaleNow:143 · makeEnemy:144 · pairPoint:167 · updateSpawning:176 · materialise:209 · editionInit:230 · editionTip:238 · move:246 · ghostStat:247 · updateEnemies:248
 
 ## src/enemy-art.js
 
@@ -733,17 +733,17 @@ lead:23 · s:24 · pool:27 · flights:31 · clearLooks:35 · syncLook:38 · is:5
 - **Canvas sizing (logical 960x540 or 540x960 on portrait phones, letterboxed, HiDPI aware)** (102–188): isPortraitScreen:106 · mqOriginal:108 · syncMediaRules:109 · applyRotation:123 · applyLayout:134 · resize:148 · updateRotateOverlay:161 · relayout:168 · relayoutSoon:175
 - **Input: keyboard + mouse, touch (virtual stick), gamepad** (189–358): actions:192 · pad:193 · toLogical:195 · onKeyPress:215 · endPointer:260 · releaseTouches:269 · syncTouches:274 · enableTouch:283 · onTouch:299 · pollGamepad:303 · onPadPress:322
 - **World state that only the simulation touches (the shared world is in state.js)** (359–366): rng:362 · emit:365
-- **Run / wave flow** (367–1089): keepAwake:371 · startRun:377 · comeBack:417 · dress:430 · clearWorld:432 · startWave:450 · killCost:508 · startNoiseRoom:509 · updateNoise:517 · bankNoise:532 · bannerQueue:539 · banner:540 · endSurvive:548 · settleRoom:561 · waveCleared:579 · doorText:605 · resolveMystery:611 · showUpgrades:620 · showHealPick:653 · showHeadStart:693 · showCursedOffer:706 · resolveCursedOffer:727 · afterPick:741 · nextRoom:747 · MAP_KIND:758 · currentDoors:759 · showDoors:760 · chooseDoor:793 · enterDoor:800 · KIND_LABEL:812 · codexTip:814 · take:817 · codex:832 · saveCodex:833 · cardsArmed:838 · currentChoices:840 · rollOpts:841 · cardCount:843 · showPerkTip:846 · NEW_BADGES:858 · newIds:859 · badgeIds:860 · applyNew:861 · badgeShown:866 · renderCards:871 · banishCard:893 · cap:926 · buildCard:928 · queueFreePerk:989 · flushFreePerks:994 · hideFreePerk:995 · showNextFree:996 · hasFinishedRun:1015 · updateFirstHint:1018 · renderCodex:1029 · pause:1054 · resume:1066 · die:1075
-- **Update** (1090–1370): step:1093 · endShift:1138 · playerSaves:1141 · startGuideBeat:1145 · updateGuide:1152 · endGuide:1170 · moveInput:1180 · nearestEnemy:1195 · updatePlayer:1206 · spawnBook:1295 · MARGIN_SIDE:1312 · marginBook:1313 · fire:1315 · abilityReady:1343 · inkBurst:1354
-- **Status effects (v1.15.0 part A: ink, chill, static, pops). The maths lives in src/status.js.** (1371–1473): hitsPerSec:1379 · zapArc:1381 · onBookHit:1393 · doZap:1404 · popAt:1419 · inkSplash:1447 · tickStatus:1461 · updateStatusFx:1469
-- **Enemies and bosses: SHHH, flow field, updateEnemies, the boss and Harbourmaster AI, hazards** (1474–1536): nextToShelf:1478 · shhhNope:1487 · doShhh:1491 · bossImmune:1529
-- **Damage and death: damageEnemy, killEnemy, Edition death effects, hurting the player** (1537–1717): BY_ITSELF:1541 · damageEnemy:1542 · killEnemy:1584 · editionDeath:1636 · updateTethers:1652 · updatePuddles:1661 · updateStamps:1662 · buzz:1675 · hurtPlayer:1680
-- **Books in flight, orbiters, cats, hazards, rings, pickups, particles** (1718–1919): critChance:1722 · lastChapterMult:1723 · shelfBurstAt:1733 · updateBooks:1747 · updateHazards:1840 · updateRings:1866 · updatePickups:1880 · updateParticles:1898
-- **Main loop (fixed 120 Hz simulation, render every animation frame)** (1920–2079): frame:1925 · drawVersionLabels:1957 · checkForUpdate:1978 · applyUpdate:1998
+- **Run / wave flow** (367–1065): keepAwake:371 · startRun:377 · comeBack:417 · dress:430 · clearWorld:432 · startWave:450 · killCost:507 · startNoiseRoom:508 · bannerQueue:516 · banner:517 · endSurvive:525 · settleRoom:538 · waveCleared:555 · doorText:581 · resolveMystery:587 · showUpgrades:596 · showHealPick:629 · showHeadStart:669 · showCursedOffer:682 · resolveCursedOffer:703 · afterPick:717 · nextRoom:723 · MAP_KIND:734 · currentDoors:735 · showDoors:736 · chooseDoor:769 · enterDoor:776 · KIND_LABEL:788 · codexTip:790 · take:793 · codex:808 · saveCodex:809 · cardsArmed:814 · currentChoices:816 · rollOpts:817 · cardCount:819 · showPerkTip:822 · NEW_BADGES:834 · newIds:835 · badgeIds:836 · applyNew:837 · badgeShown:842 · renderCards:847 · banishCard:869 · cap:902 · buildCard:904 · queueFreePerk:965 · flushFreePerks:970 · hideFreePerk:971 · showNextFree:972 · hasFinishedRun:991 · updateFirstHint:994 · renderCodex:1005 · pause:1030 · resume:1042 · die:1051
+- **Update** (1066–1346): step:1069 · endShift:1114 · playerSaves:1117 · startGuideBeat:1121 · updateGuide:1128 · endGuide:1146 · moveInput:1156 · nearestEnemy:1171 · updatePlayer:1182 · spawnBook:1271 · MARGIN_SIDE:1288 · marginBook:1289 · fire:1291 · abilityReady:1319 · inkBurst:1330
+- **Status effects (v1.15.0 part A: ink, chill, static, pops). The maths lives in src/status.js.** (1347–1449): hitsPerSec:1355 · zapArc:1357 · onBookHit:1369 · doZap:1380 · popAt:1395 · inkSplash:1423 · tickStatus:1437 · updateStatusFx:1445
+- **Enemies and bosses: SHHH, flow field, updateEnemies, the boss and Harbourmaster AI, hazards** (1450–1506): nextToShelf:1454 · shhhNope:1463 · doShhh:1467 · bossImmune:1499
+- **Damage and death: damageEnemy, killEnemy, Edition death effects, hurting the player** (1507–1688): BY_ITSELF:1511 · damageEnemy:1512 · killEnemy:1554 · editionDeath:1606 · updateTethers:1622 · updatePuddles:1631 · updateStamps:1632 · buzz:1645 · hurtPlayer:1650
+- **Books in flight, orbiters, cats, hazards, rings, pickups, particles** (1689–1890): critChance:1693 · lastChapterMult:1694 · shelfBurstAt:1704 · updateBooks:1718 · updateHazards:1811 · updateRings:1837 · updatePickups:1851 · updateParticles:1869
+- **Main loop (fixed 120 Hz simulation, render every animation frame)** (1891–2050): frame:1896 · drawVersionLabels:1928 · checkForUpdate:1949 · applyUpdate:1969
 
 ## src/mechanic-duel.js
 
-COIN:24 · art:25 · still:26 · roomSeed:29 · artEnv:30 · FIT:33 · rules:37 · STEP:43 · HIT:91 · fighting:96 · gunDown:97 · duelRunning:99 · screen:102 · layoutAt:117 · closeUpAt:119 · findSpot:122 · duelEnv:135 · leave:148 · stepOut:155 · clearShots:168 · beat:170 · LESSON:172 · ON:176 · handle:227 · padHeld:236 · isHeld:237 · pressShhh:239 · stepPress:247 · stepShot:258 · stepDuel:268 · slingerPose:286 · O:293 · drawWorld:296 · spotlight:328 · drawShot:337 · drawHud:345 · drawCall:370 · duelRoom:380 · dropCoin:383 · collect:385 · payCoins:388 · stepRoom:395 · coinDot:404 · drawFloor:411 · drawOver:423 · paintFloor:429 · newRoom:434
+COIN:24 · art:25 · still:26 · roomSeed:29 · artEnv:30 · FIT:33 · rules:37 · STEP:43 · HIT:91 · fighting:96 · gunDown:97 · duelRunning:99 · screen:102 · layoutAt:117 · closeUpAt:119 · findSpot:122 · duelEnv:135 · leave:148 · stepOut:155 · clearShots:168 · beat:170 · LESSON:172 · ON:176 · handle:224 · padHeld:233 · isHeld:234 · pressShhh:236 · stepPress:244 · stepShot:255 · stepDuel:265 · slingerPose:283 · O:290 · drawWorld:293 · spotlight:325 · drawShot:334 · drawHud:342 · drawCall:365 · duelRoom:375 · dropCoin:378 · collect:380 · payCoins:383 · stepRoom:390 · coinDot:399 · drawFloor:406 · drawOver:418 · paintFloor:424 · newRoom:429
 
 ## src/mechanic-gears.js
 
@@ -755,7 +755,7 @@ drawHarbourTells:9
 
 ## src/mechanic-ink.js
 
-roomSeed:28 · art:29 · artEnv:30 · rebuild:34 · probe:43 · playerWalls:45 · things:57 · onTheFloor:58 · keepReachable:70 · bodies:84 · inkEnv:85 · refreshInkEnv:87 · applyInk:97 · solidAt:105 · vel2:106 · monsterEnv:108 · refreshEnv:115 · rulePages:124 · act:136 · adopt:149 · hatch:164 · dress:174 · sync:176 · stepCrew:178 · stepMonsterOf:187 · FIT:200 · DRAW:201 · posed:202 · paint:204 · monster:214 · hit:218 · kill:219 · threw:231 · ENDING:234 · startEnding:236 · stepEnding:248 · drawEnding:255 · stepRoom:263 · newRoom:273 · placed:281 · noise:292 · drawGround:299 · page:300 · eachPage:302 · drawFloorOver:314 · drawLit:324 · inkRoom:361
+roomSeed:28 · art:29 · artEnv:30 · rebuild:34 · probe:43 · playerWalls:45 · things:57 · onTheFloor:58 · keepReachable:70 · bodies:84 · inkEnv:85 · refreshInkEnv:87 · applyInk:97 · solidAt:105 · vel2:106 · monsterEnv:108 · refreshEnv:115 · rulePages:124 · act:136 · adopt:149 · hatch:164 · dress:174 · sync:176 · stepCrew:178 · stepMonsterOf:187 · FIT:200 · DRAW:201 · posed:202 · paint:204 · monster:214 · hit:218 · kill:219 · threw:231 · ENDING:234 · startEnding:236 · stepEnding:248 · drawEnding:255 · stepRoom:263 · newRoom:273 · placed:281 · noise:292 · drawGround:299 · page:300 · eachPage:302 · drawFloorOver:314 · drawLit:324 · inkRoom:359
 
 ## src/mechanic-noise-tide.js
 
@@ -803,7 +803,7 @@ UNLOCK_FLAG:7 · MENUS:10 · unlockToast:16 · hasPlayed:19 · unlockedMenus:27 
 
 ## src/night-editor.js
 
-EDITOR:18 · editorHp:36 · editorHome:38 · loudness:39 · bodyFree:41 · escapeSpot:48 · heading:66 · tellDanger:72 · newEditor:85 · enter:92 · plan:99 · attack:109 · strike:126 · restFor:142 · stepEditor:144
+EDITOR:17 · editorHp:33 · editorHome:35 · bodyFree:37 · escapeSpot:44 · heading:62 · tellDanger:68 · newEditor:81 · enter:88 · plan:95 · attack:105 · strike:122 · restFor:138 · stepEditor:140
 
 ## src/noise-tide.js
 
@@ -811,7 +811,7 @@ TIDE:11 · chapterCfg:24 · N4:25 · tideDepth:32 · newNoiseTide:75 · artRoom:
 
 ## src/noise.js
 
-NOISE:4 · newNoise:25 · tierIndex:27 · tierOf:28 · startRoom:31 · onKill:39 · fade:48 · onHit:51 · bank:58 · forfeit:65 · shhhNeed:68 · shhhPower:71 · speedMult:77 · reinforce:86
+NOISE:5 · newNoise:15 · tierIndex:17 · startRoom:20 · onKill:23 · fade:29 · onHit:30 · onShhh:31
 
 ## src/page-pics.js
 
@@ -851,11 +851,11 @@ QUIET:15 · SOUND:47 · QUIET_STATES:50 · MOVING:51 · noiseTier:53 · BODY:56 
 
 ## src/render.js
 
-- **Background and lighting** (59–421): buildBackground:64 · drawRug:167 · drawSconce:178 · drawBracket:197 · drawFlagstones:216 · drawMast:234 · drawDeck:246 · drawHullRail:263 · drawWater:278 · waterTile:295 · drawWaterLive:296 · lampPositions:331 · lampList:338 · resetLights:340 · lightSprite:351 · glowCache:357 · glowSprite:358 · renderLights:369
-- **The frame: render() draws one frame, then the things it draws** (422–423): 
-- **The floor is baked at 2x (bg). Rescaling it to the screen every frame costs more than copying it, so a copy at the canvas's own** (424–896): fittedBg:429 · takeStock:442 · render:447 · drawThrownBook:544 · drawCover:578 · drawBook:583 · drawDashTrail:592 · drawMotes:605 · wadeEnv:621 · drawWading:622 · drawPlayer:627 · drawPlayerRim:651 · rim:657 · artEnv:663 · drawEnemy:665 · drawBossFrame:675 · darkLight:693 · drawOnto:695 · darkEdges:696 · drawTells:705 · drawBoss:715 · TETHER_DASH:750 · drawTether:752 · drawStamp:764 · drawTelegraph:773 · drawEvent:782 · drawPickup:817 · hazardSprite:837 · drawHazards:846 · drawRing:864 · drawParticles:871 · drawParticleList:875 · drawCoin:890
-- **HUD, touch controls and text** (897–1213): FONT:900 · txt:902 · safeLeftHud:913 · rightDrop:926 · hudSeen:932 · hudRightTop:934 · heartScale:937 · bossStripX0:940 · drawHUD:942 · hudBox:1036 · bossSpot:1038 · TITLE_BOX:1044 · titleSeen:1045 · noiseMeterShown:1052 · noiseY:1055 · seenAt:1056 · HUD_UI:1059 · drawShhhHint:1071 · drawNoise:1087 · drawSurviveTimer:1100 · drawGuidePrompt:1117 · cooldown:1130 · btnCache:1146 · setTouchButton:1147 · buttonSpots:1161 · fadeButtons:1169 · drawCrosshair:1179 · drawStick:1188 · aimStickShown:1196 · drawAimStick:1201
-- **Status marks and hit feedback (their state lives in state.js; main.js updates it)** (1214–1286): statusSprites:1217 · statusSprite:1219 · drawStatus:1238 · drawZaps:1259 · drawHitFx:1271
+- **Background and lighting** (58–420): buildBackground:63 · drawRug:166 · drawSconce:177 · drawBracket:196 · drawFlagstones:215 · drawMast:233 · drawDeck:245 · drawHullRail:262 · drawWater:277 · waterTile:294 · drawWaterLive:295 · lampPositions:330 · lampList:337 · resetLights:339 · lightSprite:350 · glowCache:356 · glowSprite:357 · renderLights:368
+- **The frame: render() draws one frame, then the things it draws** (421–422): 
+- **The floor is baked at 2x (bg). Rescaling it to the screen every frame costs more than copying it, so a copy at the canvas's own** (423–895): fittedBg:428 · takeStock:441 · render:446 · drawThrownBook:543 · drawCover:577 · drawBook:582 · drawDashTrail:591 · drawMotes:604 · wadeEnv:620 · drawWading:621 · drawPlayer:626 · drawPlayerRim:650 · rim:656 · artEnv:662 · drawEnemy:664 · drawBossFrame:674 · darkLight:692 · drawOnto:694 · darkEdges:695 · drawTells:704 · drawBoss:714 · TETHER_DASH:749 · drawTether:751 · drawStamp:763 · drawTelegraph:772 · drawEvent:781 · drawPickup:816 · hazardSprite:836 · drawHazards:845 · drawRing:863 · drawParticles:870 · drawParticleList:874 · drawCoin:889
+- **HUD, touch controls and text** (896–1193): FONT:899 · txt:901 · safeLeftHud:912 · rightDrop:925 · hudSeen:931 · hudRightTop:933 · heartScale:936 · bossStripX0:939 · drawHUD:941 · hudBox:1031 · bossSpot:1033 · TITLE_BOX:1039 · titleSeen:1040 · underTitle:1047 · seenAt:1048 · HUD_UI:1051 · drawShhhHint:1064 · drawSurviveTimer:1081 · drawGuidePrompt:1098 · cooldown:1111 · btnCache:1127 · setTouchButton:1128 · buttonSpots:1142 · fadeButtons:1150 · drawCrosshair:1159 · drawStick:1168 · aimStickShown:1176 · drawAimStick:1181
+- **Status marks and hit feedback (their state lives in state.js; main.js updates it)** (1194–1266): statusSprites:1197 · statusSprite:1199 · drawStatus:1218 · drawZaps:1239 · drawHitFx:1251
 
 ## src/resume.js
 
@@ -875,15 +875,15 @@ smallest:4 · setRoomText:7 · readable:9 · signScale:11
 
 ## src/runlog.js
 
-DEALT_SOURCES:11 · newCounters:16 · addDealt:29 · addTaken:31 · bookEnded:33 · sampleFlight:38 · histPercentile:41 · round:49 · roundMap:50 · buildRecord:58 · pushRun:77 · isRecord:83 · normalizeRuns:85 · encodeStats:90 · decodeStats:96
+DEALT_SOURCES:11 · newCounters:16 · addDealt:29 · addTaken:31 · bookEnded:33 · sampleFlight:38 · histPercentile:41 · round:49 · roundMap:50 · buildRecord:58 · pushRun:76 · isRecord:82 · normalizeRuns:84 · encodeStats:89 · decodeStats:95
 
 ## src/saved-run.js
 
-GAME_FIELDS:13 · store:18 · write:19 · saveRoom:22 · saveHit:33 · savePaid:40 · owns:46 · letGo:48 · endSavedRun:50 · dropSavedRun:52 · int:54 · num:55 · obj:56 · validRun:59 · waitingRun:71 · statsOf:82 · noiseOf:83 · countersOf:84
+GAME_FIELDS:13 · store:18 · write:19 · saveRoom:22 · saveHit:33 · savePaid:40 · owns:46 · letGo:48 · endSavedRun:50 · dropSavedRun:52 · int:54 · num:55 · obj:56 · validRun:59 · waitingRun:71 · statsOf:82 · noiseOf:83 · owedOf:85 · countersOf:86
 
 ## src/screens.js
 
-SCREENS:47 · showScreen:49 · HEART_SCREENS:67 · renderScreenHearts:68 · shiftWaits:80 · disarmQuit:83 · armQuit:90 · renderPauseWhere:99 · waiting:110 · shortBook:112 · shortPlace:113 · askDrop:116 · closeDrop:131 · renderStoryButtons:134 · pinnedObservers:145 · fitPinnedRow:146 · renderMenus:178 · stampNewPlayer:192 · renderFineBadges:199 · levelBar:209 · renderShop:210 · kitRow:246 · renderBag:264 · renderBagRow:282 · maybeBagUnlock:309 · renderBookRules:318 · showBookRules:328 · logRun:334 · savedProgress:348 · bankToDate:353 · bankSoFar:359 · bankRun:362 · inRun:370 · backupMsg:374 · readAllKeys:377 · setSetting:382 · toast:392 · bossDue:410 · liftOffBar:413 · bossLine:421 · stepBossLine:440 · clearBossLine:448 · lockLandscape:452 · toggleFullscreen:455 · keepScore:466 · autoFile:473 · loadLeaderboard:490 · isStandalone:513 · maybeNudge:514 · showDueNudge:519 · closeNudge:524 · opensNextBook:528 · unlockedName:529 · lostLine:531 · openStory:537 · showGameOver:538 · initScreens:582
+SCREENS:46 · showScreen:48 · HEART_SCREENS:66 · renderScreenHearts:67 · shiftWaits:79 · disarmQuit:82 · armQuit:89 · renderPauseWhere:98 · waiting:109 · shortBook:111 · shortPlace:112 · askDrop:115 · closeDrop:130 · renderStoryButtons:133 · pinnedObservers:144 · fitPinnedRow:145 · renderMenus:177 · stampNewPlayer:191 · renderFineBadges:198 · levelBar:208 · renderShop:209 · kitRow:245 · renderBag:263 · renderBagRow:281 · maybeBagUnlock:308 · renderBookRules:317 · showBookRules:327 · logRun:333 · savedProgress:347 · bankToDate:352 · bankSoFar:358 · bankRun:361 · inRun:368 · backupMsg:372 · readAllKeys:375 · setSetting:380 · toast:390 · bossDue:408 · liftOffBar:411 · bossLine:419 · stepBossLine:438 · clearBossLine:446 · lockLandscape:450 · toggleFullscreen:453 · keepScore:464 · autoFile:471 · loadLeaderboard:488 · isStandalone:511 · maybeNudge:512 · showDueNudge:517 · closeNudge:522 · opensNextBook:526 · unlockedName:527 · lostLine:529 · openStory:535 · showGameOver:536 · initScreens:580
 
 ## src/sharpness.js
 
@@ -951,11 +951,11 @@ rgbOf:18 · toHex:19 · dark:21 · light:23 · cache:26 · cacheGet:27 · cacheS
 
 ## src/torn-pages-live.js
 
-pageSpot:21 · pageReset:22 · pageRoom:23 · pageStep:27 · take:37 · drawPage:49 · drawPageNews:54
+pageSpot:21 · pageReset:22 · pageHit:24 · pageRoom:25 · pageStep:29 · take:40 · drawPage:52 · drawHunt:56 · drawPageNews:66
 
 ## src/torn-pages.js
 
-at:7 · PAGES:9 · hintFor:20 · hintLines:29 · pauseClue:36 · newHunt:42 · stepHunt:49 · landingSpot:64
+PAGES:7 · hintFor:19 · hintLines:28 · pauseClue:35 · newHunt:41 · stepHunt:48 · huntProgress:60 · landingSpot:66
 
 ## src/unwritten-enemies.js
 
@@ -1225,14 +1225,14 @@ LIT_H:8 · layoutTitleShelf:14 · drawTitleBack:44 · drawTitleCat:55 · drawTit
 
 ## src/art/western.js
 
-- **The two gunslingers share one rig. Units: y = 0 is the hitbox centre, feet at +33, the front hand is on the +x side** (165–389): penShape:169 · gLeg:173 · gBody:179 · gHolster:193 · gUpper:199 · FINGERS:200 · HANDS:206 · gloveShape:207 · gFore:215 · gHand:220 · GEYE:221 · GFACE:223 · gEyes:224 · gHead:230 · gGlow:239 · hatShape:240 · gHat:247 · gHatRim:248 · gHeap:249 · GP:258 · aimAngle:277 · gunPose:280 · gunFrame:300 · gunArm:303 · drawGun:309 · gunPupils:330 · DUELING:335 · gunTell:336 · splat:357 · muzzle:358 · drawGunslinger:360 · drawGunslingerTell:361 · drawFastestPen:362 · drawFastestPenTell:364 · FANS:386 · bottle:387 · drop:388
-- **Tumblepage: a ball of loose pages that rolls and grows. Units: ball radius 16. The face stays upright while the paper turns** (390–434): tumbleSize:394 · tFringe:395 · tBall:402 · tCrease:403 · tFace:404 · tPage:409 · drawTumblepage:410 · tumbleFace:428 · drawTumblepageTell:429
-- **Rattlespine: a snake of book spines. Units at r = 13; head faces +x** (435–500): rSeg:439 · b8:440 · rRattle:441 · rCoil:442 · rHead:445 · REYE:452 · rEye:453 · rattlePose:455 · rattleHead:465 · seg:470 · drawRattlespine:471 · drawRattlespineTell:493
-- **Dust Jacket: a coat with nobody inside. Its eyes are its buttons. Units at r = 15, hem at +18** (501–546): jBody:505 · jSleeve:513 · jEyes:514 · jHeap:515 · JP:517 · jacketPose:518 · jFrame:523 · jFace:524 · drawDustJacket:525 · drawDustJacketTell:532 · puff:538 · drawDustCloud:540
-- **Paper Vulture: folded from the obituary page. Units at r = 13. x, y is the shadow on the floor, the bird flies above it** (547–592): vWing:551 · vBody:552 · vHead:558 · loot:563 · coinFace:564 · vHeap:565 · vultureHeight:567 · vPose:568 · vFace:575 · drawVulture:576 · drawVultureTell:585
-- **The bell (screen space) and its rings on the floor (world)** (593–639): bellBody:597 · bellYoke:603 · pip:604 · drawBell:605 · drawTollRing:615 · bankLabel:619 · drawBankNow:620 · drawEdges:624 · btnFace:629 · drawDrawButton:634
-- **The duel: the ring, the hand, the huge book, the result, the bounty, the clean draw** (640–814): wedge:643 · drawDuelRing:645 · tipStrip:668 · duelLayout:669 · bigFinger:676 · bigHand:677 · closeBack:691 · closeHand:701 · closePen:702 · drawHandClose:704 · closeBang:716 · bigBook:718 · drawHugeBook:724 · RES:729 · plate:730 · drawDuelResult:731 · coin:736 · bountyPaper:737 · drawBounty:738 · keepOff:746 · FAN_COL:747 · fanBook:748 · fanGlove:749 · paperBit:750 · burst:751 · holePage:753 · cracks:760 · fanBack:763 · drawFanHand:764 · drawFanShot:772 · drawFanHit:780 · drawSlam:787 · countPlate:802 · drawFanCount:803 · DRAW_DECAL:808 · drawFloorDecal:813
-- **Cover (150 x 200), spine (78 x 216) and the five chapter pictures (120 x 80), for registerArt() or any box** (815–899): STILL:818 · wash:819 · moon:820 · stars:821 · flatP:822 · house:824 · courier:831 · cast:836 · PICS:838 · wash2:879 · coverArt:880 · WESTERN_ART:889 · drawCover:890 · drawSpine:892 · drawChapter:898
+- **The two gunslingers share one rig. Units: y = 0 is the hitbox centre, feet at +33, the front hand is on the +x side** (164–388): penShape:168 · gLeg:172 · gBody:178 · gHolster:192 · gUpper:198 · FINGERS:199 · HANDS:205 · gloveShape:206 · gFore:214 · gHand:219 · GEYE:220 · GFACE:222 · gEyes:223 · gHead:229 · gGlow:238 · hatShape:239 · gHat:246 · gHatRim:247 · gHeap:248 · GP:257 · aimAngle:276 · gunPose:279 · gunFrame:299 · gunArm:302 · drawGun:308 · gunPupils:329 · DUELING:334 · gunTell:335 · splat:356 · muzzle:357 · drawGunslinger:359 · drawGunslingerTell:360 · drawFastestPen:361 · drawFastestPenTell:363 · FANS:385 · bottle:386 · drop:387
+- **Tumblepage: a ball of loose pages that rolls and grows. Units: ball radius 16. The face stays upright while the paper turns** (389–433): tumbleSize:393 · tFringe:394 · tBall:401 · tCrease:402 · tFace:403 · tPage:408 · drawTumblepage:409 · tumbleFace:427 · drawTumblepageTell:428
+- **Rattlespine: a snake of book spines. Units at r = 13; head faces +x** (434–499): rSeg:438 · b8:439 · rRattle:440 · rCoil:441 · rHead:444 · REYE:451 · rEye:452 · rattlePose:454 · rattleHead:464 · seg:469 · drawRattlespine:470 · drawRattlespineTell:492
+- **Dust Jacket: a coat with nobody inside. Its eyes are its buttons. Units at r = 15, hem at +18** (500–545): jBody:504 · jSleeve:512 · jEyes:513 · jHeap:514 · JP:516 · jacketPose:517 · jFrame:522 · jFace:523 · drawDustJacket:524 · drawDustJacketTell:531 · puff:537 · drawDustCloud:539
+- **Paper Vulture: folded from the obituary page. Units at r = 13. x, y is the shadow on the floor, the bird flies above it** (546–591): vWing:550 · vBody:551 · vHead:557 · loot:562 · coinFace:563 · vHeap:564 · vultureHeight:566 · vPose:567 · vFace:574 · drawVulture:575 · drawVultureTell:584
+- **The bell (screen space) and its rings on the floor (world)** (592–633): bellBody:596 · bellYoke:602 · pip:603 · drawBell:604 · drawTollRing:614 · drawEdges:618 · btnFace:623 · drawDrawButton:628
+- **The duel: the ring, the hand, the huge book, the result, the bounty, the clean draw** (634–808): wedge:637 · drawDuelRing:639 · tipStrip:662 · duelLayout:663 · bigFinger:670 · bigHand:671 · closeBack:685 · closeHand:695 · closePen:696 · drawHandClose:698 · closeBang:710 · bigBook:712 · drawHugeBook:718 · RES:723 · plate:724 · drawDuelResult:725 · coin:730 · bountyPaper:731 · drawBounty:732 · keepOff:740 · FAN_COL:741 · fanBook:742 · fanGlove:743 · paperBit:744 · burst:745 · holePage:747 · cracks:754 · fanBack:757 · drawFanHand:758 · drawFanShot:766 · drawFanHit:774 · drawSlam:781 · countPlate:796 · drawFanCount:797 · DRAW_DECAL:802 · drawFloorDecal:807
+- **Cover (150 x 200), spine (78 x 216) and the five chapter pictures (120 x 80), for registerArt() or any box** (809–893): STILL:812 · wash:813 · moon:814 · stars:815 · flatP:816 · house:818 · courier:825 · cast:830 · PICS:832 · wash2:873 · coverArt:874 · WESTERN_ART:883 · drawCover:884 · drawSpine:886 · drawChapter:892
 
 ## src/specials/clockwork.js
 
@@ -1288,7 +1288,7 @@ HORROR:5
 
 ## src/authors/author-night.js
 
-NIGHT:4 · stampRadius:5
+NIGHT:4
 
 ## src/authors/author-sunken.js
 
@@ -1539,10 +1539,10 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 
 ## test/authors.test.js
 
-- 156: night: three stamps 0.45 s apart, wider when the room is Rowdy or a Riot
-- 162: sunken: under water it can\
-- 175: horror: SHHH! fools it, so it snaps at nothing
-- 187: western: the line stops at the first shelf
+- 156: night: three stamps 0.45 s apart
+- 161: sunken: under water it can\
+- 174: horror: SHHH! fools it, so it snaps at nothing
+- 186: western: the line stops at the first shelf
 
 ## test/autoaim.test.js
 
@@ -1845,28 +1845,28 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 
 ## test/duel.test.js
 
-- 31: every state in order, with its events; progress runs 0..1
-- 49: clean: one shot per enemy, the gunslinger last; the bounty by tier, counted up shot by shot; no noise, no enemy shot
-- 67: volley: at most 1.0 s with 1, 10 and 60 enemies, gaps speed up, the crowd frozen and the player safe even when the crowd moves
-- 88: volley order: nearest first, round the room, gunslinger (or boss) last; a gone target costs no time and no bounty
-- 104: volley interrupted: the run ends or the room changes, it ends cleanly
-- 120: a boss takes 12% and never dies of it
-- 126: early: a miss, noise up one tier, no shot; late: the gunslinger shoots once
-- 144: the window: at least 0.30 s at the slowest, never under 0.18 s at Riot, and a tap is judged by its own time
-- 164: tap during the tolls is SHHH!, never DRAW; a dead time follows the swap; the tier is read after the tolls
-- 179: bluffs: the hand shows it at least 0.35 s before the ring lies, over 200 seeds; never two in a row
-- 216: the hand drops only when the band lights: never during the ring, and a tap right then is clean
-- 230: Wanted: hold SHHH! 0.4 s to call, on the nearest elite else the nearest enemy
-- 242: the volley view feeds the art: each book flies to its landing, the huge one winds up first
-- 258: when it starts: not in the first 5 s, not while stunned, during a boss warning or with no enemy; calm first, but not for ever
-- 268: Wanted: from Rowdy up the player calls it, on any enemy, once each time the noise climbs there
-- 288: a death on either side mid-duel unfreezes everything
-- 300: the room is held only while a duel runs
-- 308: the boss duels three times at his health marks: honest, bluff, crowd moving
-- 332: off switch: duels false
-- 340: no soft lock: 200 rooms per chapter with random play, noise, deaths and frame times
-- 371: same seed = same run
-- 411: simulated players: the average player is clean about 80% at Quiet and about 50% at Riot
+- 32: every state in order, with its events; progress runs 0..1
+- 50: clean: one shot per enemy, the gunslinger last; the bounty of each chapter, counted up shot by shot; no enemy shot
+- 70: volley: at most 1.0 s with 1, 10 and 60 enemies, gaps speed up, the crowd frozen and the player safe even when the crowd moves
+- 91: volley order: nearest first, round the room, gunslinger (or boss) last; a gone target costs no time and no bounty
+- 107: volley interrupted: the run ends or the room changes, it ends cleanly
+- 123: a boss takes 12% and never dies of it
+- 129: early: a miss, no shot; late: the gunslinger shoots once
+- 146: the window: at least 0.30 s at the slowest, never under 0.18 s at the hardest, and a tap is judged by its own time
+- 166: tap during the tolls is SHHH!, never DRAW; a dead time follows the swap
+- 180: bluffs: the hand shows it at least 0.35 s before the ring lies, over 200 seeds; never two in a row
+- 217: the hand drops only when the band lights: never during the ring, and a tap right then is clean
+- 231: Wanted: hold SHHH! 0.4 s to call, on the nearest elite else the nearest enemy
+- 243: the volley view feeds the art: each book flies to its landing, the huge one winds up first
+- 259: when it starts: not in the first 5 s, not while stunned, during a boss warning or with no enemy; calm first, but not for ever
+- 269: Wanted: the player calls it on any enemy whenever SHHH! is ready, once a room; uncalled it comes by itself, later than elsewhere
+- 287: a death on either side mid-duel unfreezes everything
+- 299: the room is held only while a duel runs
+- 307: the boss duels three times at his health marks: honest, bluff, crowd moving
+- 331: off switch: duels false
+- 339: no soft lock: 200 rooms per chapter with random play, deaths and frame times
+- 370: same seed = same run
+- 410: simulated players: the average player is clean about 80% at the easiest step and about 50% at the hardest
 
 ## test/editions.test.js
 
@@ -2273,16 +2273,15 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 
 ## test/night-editor-rules.test.js
 
-- 21: asleep, stirring, awake, then warning, attack and rest; every state is a pose the art draws
-- 31: noise wakes it sooner; a silent player cannot stall it
-- 39: a louder wake-up is angrier and pays more; warnings stay as long
-- 49: asleep it takes half damage and ordinary monsters keep coming
-- 55: SHHH! while it stirs sends it back to sleep, once per phase
-- 69: each phase settles back to sleep first; phase 1 uses two attacks, phase 3 chains two; then it is defeated
-- 82: it can not be hurt while settling, and never touches the player without a warning
-- 91: the storm has gaps a player fits through
-- 99: every attack has a safe spot the player can reach: every room shape, phone and iPad, 20 seeds, slowed too
-- 125: a silent player and a Riot player can both finish; same seed, same fight
+- 20: asleep, stirring, awake, then warning, attack and rest; every state is a pose the art draws
+- 30: it wakes by its own timer, the same for everyone
+- 38: asleep it takes half damage and ordinary monsters keep coming
+- 44: SHHH! while it stirs sends it back to sleep, once per phase
+- 58: each phase settles back to sleep first; phase 1 uses two attacks, phase 3 chains two; then it is defeated
+- 71: it can not be hurt while settling, and never touches the player without a warning
+- 80: the storm has gaps a player fits through
+- 88: every attack has a safe spot the player can reach: every room shape, phone and iPad, 20 seeds, slowed too
+- 114: a player who fights back and one who never answers a warning can both finish; same seed, same fight
 
 ## test/night-editor.test.js
 
@@ -2303,16 +2302,12 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 
 ## test/noise.test.js
 
-- 16: tier edges: 0.30 Murmur, 0.60 Rowdy, 0.88 Riot
-- 22: a kill adds its share of the room fines times the tier bonus, and makes noise (bigger is louder)
-- 36: a room never pays more than its own enemies plus the reinforcement cap, however many are summoned
-- 42: a hit cuts the noise and drops half the pot; death or quitting loses the rest; a clear or SHHH! banks whole coins
-- 49: noise fades slowly and carries through doors with the pot
-- 56: reinforcements: none when Quiet, faster when louder, capped at +40% of the room
-- 66: enemies only ever speed up with noise
-- 70: SHHH! needs 12% noise, more with Returns Cart, less with Loud Reader, and grows from the old SHHH!
-- 80: endless keeps its 8 s SHHH! and its waves; reinforcements use their own rng
-- 90: run log: noise is an optional field and old codes still decode
+- 14: the four steps the books count in: 0, 0.3, 0.6, 0.88
+- 18: a kill makes the room louder (bigger is louder), and nothing in it is money
+- 28: time, a hit and SHHH! make it quieter; a door does not
+- 37: SHHH! is one recharge timer: 8 s, longer with Returns Cart, a third with Loud Reader, and no text asks for noise
+- 43: endless keeps its 8 s SHHH! and its waves; the extra monsters of a special room use their own rng
+- 53: run log: the SHHH! count is an optional field, and records with the old bonus still decode
 
 ## test/old-saves-v131.test.js
 
@@ -2462,6 +2457,7 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 - 89: every perk at its top level survives the trip through JSON
 - 101: a saved random stream carries on where it stopped
 - 108: the save is a copy: what a fight changes afterwards is not written with a later hit or bank
+- 119: a run that waited since before 2.3.0: its unpaid noise bonus is owed once, and only what still exists comes back
 
 ## test/sharpness.test.js
 
@@ -2607,10 +2603,10 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 
 - 10: every page sits in a main chapter and opens a lost chapter of the same book, once
 - 19: no hunt in endless, lost or unlisted chapters, room 1, a boss room, or once it is owned
-- 25: loud: the first time noise reaches Riot
-- 32: quiet: 12 s in a row below Murmur with monsters alive; noise resets it, an empty room does not count
-- 42: it lands on reachable open floor 100 to 220 px from the player
-- 53: the Pause screen gives the clue only where a page can still drop
+- 25: streak: the first time the kill streak reaches 15
+- 35: unhit: 20 s in a row without a hit while monsters are alive; a hit starts it again, an empty room does not count
+- 46: it lands on reachable open floor 100 to 220 px from the player
+- 57: the Pause screen gives the clue only where a page can still drop
 
 ## test/unwritten-dodge.test.js
 
@@ -2725,7 +2721,7 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 
 ## scripts/qa/run.mjs
 
-results:56 · record:57 · want:61 · recorder:63 · pool:65 · sh:68 · TYPES:84 · TARGETS:94 · FULL_TARGETS:107 · FILL_JS:110 · TITLE_FIT_JS:111 · HIT:132 · HITS:133 · shot:134 · PINNED_CHECK:142 · FIT_CHECK:177 · RETURNING_SAVE:203 · TITLE_MENUS_JS:209 · screensFlow:213 · menusFlow:796 · noticeFlow:1015 · V131_SAVES:1067 · releaseSaveFlow:1068 · gamepadFlow:1119 · PORTRAIT_DEVICES:1204 · pauseAfterDrag:1209 · tapsAfterDrag:1228 · portraitRotatedFlow:1250 · ROTATIONS:1351 · rotationFlow:1356 · shapesFlow:1386 · finesFlow:1416 · whoFlow:1468 · act2Flow:1521 · harbourFlow:1735 · hooksFlow:1773 · eventsFlow:1809 · editionsFlow:1893 · statusFlow:2114 · resumeFlow:2150 · titleFlow:2258 · PHONE_SIZES:2303 · phoneFlow:2304 · specialsFlow:2311 · roomTextFlow:2403 · shopWidthFlow:2475 · coversFlow:2493 · wardrobeFlow:2499 · buttonsFlow:2506 · arrivalsFlow:2577 · readabilityFlow:2663 · castFlow:2675 · atmosphereFlow:2704 · wingsFlow:2716 · dressingFlow:2813 · looksFlow:2827 · pagesFlow:2836 · storyFlow:2841 · bossClearFlow:2846 · menuStyleFlow:2931 · momentsFlow:2959 · noiseFlow:2975 · perfMeterFlow:3035 · endScreenEdgeFlow:3077 · deeperPerksFlow:3114 · lookFeelFlow:3217 · newPlayerFlow:3294 · newPerksFlow:3415 · steadyContext:3472 · basicsFlow:3490 · perfSample:3764 · perfDetail:3772 · perfChecks:3778 · md:3919
+results:56 · record:57 · want:61 · recorder:63 · pool:65 · sh:68 · TYPES:84 · TARGETS:94 · FULL_TARGETS:107 · FILL_JS:110 · TITLE_FIT_JS:111 · HIT:132 · HITS:133 · shot:134 · PINNED_CHECK:142 · FIT_CHECK:177 · RETURNING_SAVE:203 · TITLE_MENUS_JS:209 · screensFlow:213 · menusFlow:796 · noticeFlow:1015 · V131_SAVES:1067 · releaseSaveFlow:1068 · gamepadFlow:1119 · PORTRAIT_DEVICES:1204 · pauseAfterDrag:1209 · tapsAfterDrag:1228 · portraitRotatedFlow:1250 · ROTATIONS:1351 · rotationFlow:1356 · shapesFlow:1386 · finesFlow:1416 · whoFlow:1468 · act2Flow:1521 · harbourFlow:1735 · hooksFlow:1773 · eventsFlow:1809 · editionsFlow:1893 · statusFlow:2114 · resumeFlow:2150 · titleFlow:2258 · PHONE_SIZES:2303 · phoneFlow:2304 · specialsFlow:2311 · roomTextFlow:2401 · shopWidthFlow:2474 · coversFlow:2492 · wardrobeFlow:2498 · buttonsFlow:2505 · arrivalsFlow:2576 · readabilityFlow:2662 · castFlow:2674 · atmosphereFlow:2703 · wingsFlow:2715 · dressingFlow:2812 · looksFlow:2826 · pagesFlow:2835 · storyFlow:2840 · bossClearFlow:2845 · menuStyleFlow:2930 · momentsFlow:2958 · noiseFlow:2974 · perfMeterFlow:3034 · endScreenEdgeFlow:3076 · deeperPerksFlow:3113 · lookFeelFlow:3216 · newPlayerFlow:3293 · newPerksFlow:3414 · steadyContext:3471 · basicsFlow:3489 · perfSample:3763 · perfDetail:3771 · perfChecks:3777 · md:3918
 
 ## scripts/build.mjs
 

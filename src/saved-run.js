@@ -24,7 +24,7 @@ export function saveRoom(s) {
   for (const k of GAME_FIELDS) game[k] = s.game[k];
   const counters = {};
   for (const [k, v] of Object.entries(s.counters)) counters[k] = ArrayBuffer.isView(v) ? Array.from(v) : v;
-  // A copy, not the live objects: a later write (a hit, fines banked) must not carry the fight's progress, like its noise pot, into the save.
+  // A copy, not the live objects: a later write (a hit, fines banked) must not carry the fight's progress, like its loudness, into the save.
   current = JSON.parse(JSON.stringify({ v: 1, wing: s.wing, room: s.room, seed: s.seed, rng: s.rng, hp: s.player.hp, revives: s.player.revives, throws: s.player.throws,
     stats: s.stats, game, banished: [...s.game.banished], noise: s.noise, counters }));
   write();
@@ -80,7 +80,9 @@ export function waitingRun(check) {
 
 /** The saved stats and counters, over fresh ones so a field a later version adds is there. */
 export const statsOf = (r) => Object.assign(baseStats(), r.stats);
-export const noiseOf = (r) => Object.assign(newNoise(), r.noise);
+export const noiseOf = (r) => { const s = newNoise(); for (const k in s) if (Number.isFinite(r.noise[k])) s[k] = r.noise[k]; return s; };
+/** A run that waited since before 2.3.0 can hold a bonus that was never paid: it is paid now. */
+export const owedOf = (r) => Math.max(0, Math.round(Number(r.noise.pot) || 0));
 export function countersOf(r) {
   const c = newCounters();
   for (const [k, v] of Object.entries(r.counters)) if (k in c) c[k] = ArrayBuffer.isView(c[k]) ? c[k].constructor.from(v) : v;

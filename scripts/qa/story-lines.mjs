@@ -106,7 +106,7 @@ export async function storyLinesFlow({ browser, devices, url, recorder, shot, ro
     await page.evaluate(() => { const p = JSON.parse(localStorage.getItem('overdue.progress.v1')); p.books.pages = []; p.books.opened = 1; localStorage.setItem('overdue.progress.v1', JSON.stringify(p)); });
     await page.reload(); await page.waitForFunction(() => window.__overdue);
     await start(page, 4);
-    await page.evaluate(() => { const O = __overdue; O.god(); O.startWave(2); window.__qaLoud = setInterval(() => { O.game.noise.n = 1; if (O.page) { O.player.x = O.page.x; O.player.y = O.page.y; clearInterval(window.__qaLoud); } }, 50); });
+    await page.evaluate(() => { const O = __overdue; O.god(); O.startWave(2); window.__qaHunt = setInterval(() => { if (!O.page) { O.game.combo = 15; O.game.comboT = 2; } if (O.page) { O.player.x = O.page.x; O.player.y = O.page.y; clearInterval(window.__qaHunt); } }, 50); });
     await page.waitForFunction(() => document.getElementById('toast').textContent.includes('card in the back'), null, { timeout: 30000 });
     record(area, 'the page says its line when picked up, whole', await inside(page, '#toast'), await page.textContent('#toast'));
     await shot(page, `story-${size}-pickup`);

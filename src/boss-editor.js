@@ -1,7 +1,7 @@
 // The Night Editor in the game: the boss of chapter 5 of The Night Shift. Rules in night-editor.js, art in art/night-editor.js,
 // joined by fit/bosses.js. This file only feeds the rules and acts on their events.
 import { W, H, CELL, isSolidPx } from './arena.js';
-import { game, player, hazards, telegraphs, puddles, stats, sound, settings, isNoisy, tipSeen, markTip } from './state.js';
+import { game, player, hazards, telegraphs, puddles, stats, sound, settings, tipSeen, markTip } from './state.js';
 import { addBoss } from './monsters.js';
 import { newEditor, stepEditor, editorHp, editorHome, EDITOR } from './night-editor.js';
 import { drawNightEditor, drawEditorDesk, drawEditorTell, drawEditorHit, DESK_POSES, EDITOR_BURST } from './art/night-editor.js';
@@ -24,11 +24,11 @@ function init(e) {
   e.cr = -1000;             // touching it never hurts: only warned attacks do
   e.ed = newEditor(`${game.seed}:${game.wingN}`, { W, H });
   e.dmgMult = e.ed.dmgMult;
-  e.env = { W, H, player, playerVel: { x: 0, y: 0 }, free, slowAt, noise: 0, shhh: false, noiseEffect: true, lastX: null, lastY: 0 };
+  e.env = { W, H, player, playerVel: { x: 0, y: 0 }, free, slowAt, shhh: false, lastX: null, lastY: 0 };
   e.fig = {}; e.tellO = {}; e.hitO = {};
   if (!tipSeen('editor-wake')) {
     markTip('editor-wake');
-    setTimeout(() => { if (game.state === 'playing' && game.boss === e) toast('Shh! It wakes when you\'re loud.', 3600, true); }, 1200);
+    setTimeout(() => { if (game.state === 'playing' && game.boss === e) toast('It wakes up soon. SHHH! as it stirs sends it back to sleep.', 3600, true); }, 1200);
   }
 }
 
@@ -41,7 +41,6 @@ function env(e, dt) {
   }
   v.lastX = player.x; v.lastY = player.y;
   v.playerSpeed = stats.speed; v.dash = player.dashT > 0;
-  v.noiseEffect = isNoisy(); v.noise = v.noiseEffect ? game.noise.n : 0;
   v.hpFrac = e.down ? 0 : e.hp / e.maxHp;
   return v;
 }
@@ -66,9 +65,6 @@ function act(e, q) {
   else if (q.type === 'adds') {
     for (let i = 0; i < q.n; i++) telegraphs.push({ type: i ? 'notice' : 'bunny', ...spawnPoint(), t: 0, dur: 0.85, elite: false });
     sound.play('spawn');
-  } else if (q.type === 'woke') {
-    const coins = Math.round(game.noise.roomFines * q.bonus);
-    if (coins > 0) { game.noise.pot += coins; floatText(e.x, e.y - 70, `+${coins} 🪙 at risk`, '#ffd54a', 14, 1.4); }
   } else if (q.type === 'shushed') floatText(e.x, e.y - 60, 'Back to sleep', '#9be7dc', 16, 1.3);
   else if (q.type === 'phase') { game.phaseTag = { text: `PHASE ${q.phase}`, t: 1.1 }; shake(0.2); sound.play('boss'); }
   else if (q.type === 'dead') { e.under = false; sim.killEnemy(e, e.by); }

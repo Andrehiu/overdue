@@ -101,11 +101,11 @@ export async function pagesCheck(browser, dev, url, out, tag, ok) {
       ok('gamepad and return: no page errors', !errs.length, errs.join(' | '));
     } finally { await ctx.close(); }
   }
-  // ---- in play: the water bar, the small label at SHHH!, the words by the signs
+  // ---- in play: the water's sign, the small label at SHHH!, the words by the signs
   {
     const { ctx, page, errs } = await open(BOOKS.map(([id]) => `pages-${id}`));
     try {
-      // player.inv: a hit in the last steps would drop the noise to 60% and take the words away, so nothing can hit during a look.
+      // player.inv: a hit in the last steps would make the room calmer and take the words away, so nothing can hit during a look.
       const look = (wing, set) => page.evaluate(([wing, set]) => {
         const O = __overdue, P = CanvasRenderingContext2D.prototype, fill = P.fillText, words = [], c = document.querySelector('#game'), box = c.getBoundingClientRect(), z = c.width / c.offsetWidth;
         O.freeze(true); O.startRun('story', wing); O.startWave(3); O.god(); O.player.inv = 1e9; O.stepN(200); O.game.bannerT = 0; O.game.event = null; new Function('O', set)(O); O.stepN(2); O.player.hp = O.stats.maxHp;
@@ -116,11 +116,11 @@ export async function pagesCheck(browser, dev, url, out, tag, ok) {
         return { words, dash: at('#btnDash'), shhh: at('#btnShhh'), pause: at('#btnPause'), seen: box.width > 0 };
       }, [wing, set]);
       const min = Math.max(dev.viewport.width, dev.viewport.height) >= 740 ? 10.95 : 9.95, hit = (w, b) => w.x < b.x + b.w && w.x + w.w > b.x && w.y - w.px < b.y + b.h && w.y > b.y;
-      const tide = (level, dir, noise) => `const t = O.noiseTide(); Object.assign(t, { level: ${level}, dir: ${dir}, phase: '${dir > 0 ? 'rising' : dir < 0 ? 'falling' : level ? 'hold' : 'calm'}', t: 0.5, wait: 99, k: 0.4 }); O.game.noise.n = ${noise}; O.game.noise.pot = 24;`;
+      const tide = (level, dir, noise) => `const t = O.noiseTide(); Object.assign(t, { level: ${level}, dir: ${dir}, phase: '${dir > 0 ? 'rising' : dir < 0 ? 'falling' : level ? 'hold' : 'calm'}', t: 0.5, wait: 99, k: 0.4 }); O.game.noise.n = ${noise};`;
       const has = (r, t) => r.words.find((w) => w.t === t);
-      for (const [level, dir, noise, word, hint] of [[1, 1, 0.8, 'WATER RISING', 1], [2, 0, 0.8, 'WATER', 1], [1, -1, 0.8, 'WATER FALLING', 1], [0, 0, 0.8, 'WATER', 0], [2, 0, 0.02, 'WATER', 0]]) {
-        const r = await look(11, tide(level, dir, noise)), w = has(r, word), h = has(r, 'SHHH! lowers it'), tier = r.words.find((q) => /^(QUIET|MURMUR|ROWDY|RIOT)$/.test(q.t));
-        ok(`water ${level}/${dir}: "${word}" right under the noise bar${hint ? ', "SHHH! lowers it" at the button' : ', no label at the button'}`, w && tier && w.y > tier.y && w.y - tier.y < 34 && w.px >= min && !!h === !!hint && ![r.dash, r.shhh, r.pause].some((b) => hit(w, b) || (h && hit(h, b))) && (!h || h.px >= min), JSON.stringify({ w, h, tier }));
+      for (const [level, dir, noise, word, hint] of [[1, 1, 0.8, 'WATER RISING', 1], [2, 0, 0.8, 'WATER', 1], [1, -1, 0.8, 'WATER FALLING', 1], [0, 0, 0.8, 'WATER', 0], [2, 0, 0.02, 'WATER', 1]]) {
+        const r = await look(11, tide(level, dir, noise)), w = has(r, word), h = has(r, 'SHHH! lowers it'), loud = has(r, 'LOUD: IT RISES FASTER');
+        ok(`water ${level}/${dir}: "${word}" at the left${noise > 0.5 ? " with the line that loud play speeds it up" : ", no line about loud play"}${hint ? ', "SHHH! lowers it" at the button' : ', no label at the button'}`, w && w.x < 40 && w.px >= min && !!loud === noise > 0.5 && (!loud || (loud.px >= min && loud.y > w.y && loud.x < 40)) && !!h === !!hint && ![r.dash, r.shhh, r.pause].some((b) => hit(w, b) || (h && hit(h, b))) && (!h || h.px >= min), JSON.stringify({ w, h, loud }));
       }
       await page.screenshot({ path: join(out, `pages-water-${tag}.png`) });
       for (const [wing, fast, what] of [[29, 'GROWING FAST', 'VINES'], [34, 'TURNING FAST', 'FLOOR'], [39, 'RUBBING OUT', 'FLOOR']]) {

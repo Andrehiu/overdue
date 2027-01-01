@@ -1,7 +1,7 @@
 // The Deputy's small duel: one enemy, no bell, no bluff. Pure module (no DOM), unit-tested in test/librarians.test.js.
 // The clock, the ring, the clean window, the late settle and tap()'s late-frame correction are src/duel.js's own: this file only
 // lays out a shorter duel on a duel.js state and renames its events. src/librarians.js holds the charge meter and calls this.
-import { DUEL, createDuel, step, tap, view, tierFor } from './duel.js';
+import { DUEL, createDuel, step, tap, view } from './duel.js';
 
 export const SMALL = {
   call: 0.45,             // the arm comes out and YOU! pops in; then the stare
@@ -20,9 +20,9 @@ export function strongest(enemies = [], from, reach = SMALL.reach) {
     .sort((a, b) => !!b.elite - !!a.elite || (b.hp || 0) - (a.hp || 0) || d(a) - d(b))[0] || null;
 }
 
-/** A running duel against enemy `target`. `rng` (util.js Rng) sets the stare; `noise` 0..1 sets the tier, as in The Western. */
-export function createSmallDuel(rng, target, noise = 0) {
-  const d = createDuel(0, 1), tier = tierFor(noise), T = DUEL.ring[tier];
+/** A running duel against enemy `target`. `rng` (util.js Rng) sets the stare. Always the easiest step of The Western's duels. */
+export function createSmallDuel(rng, target) {
+  const d = createDuel(0, 1), tier = 0, T = DUEL.ring[tier];
   const stareAt = SMALL.call, ringAt = stareAt + rng.float(SMALL.stare[0], SMALL.stare[1]), perfectAt = ringAt + T, openAt = perfectAt - DUEL.lag[tier] / 2;
   Object.assign(d, {
     tier, state: 'stepOut', stateAt: 0, stateLen: SMALL.call, toll: DUEL.tolls, plan: { bluff: 0, frozen: false, froze: false }, target: 1,
@@ -31,7 +31,7 @@ export function createSmallDuel(rng, target, noise = 0) {
   return { d, e: target };
 }
 
-/** duel.js events as the small duel's own. Freezing, throws, noise and coins are The Western's and are dropped. */
+/** duel.js events as the small duel's own. Freezing, throws and coins are The Western's and are dropped. */
 function translate(s, events, out) {
   for (const v of events) {
     if (v.type === 'result') {
@@ -46,7 +46,7 @@ function translate(s, events, out) {
   return out;
 }
 
-const env = (s, down) => ({ enemies: 1, playerDown: down, gunslingerAlive: !s.e.dead, noise: 0, targets: [{ id: 1, x: s.e.x, y: s.e.y }], player: { x: 0, y: 0 } });
+const env = (s, down) => ({ enemies: 1, playerDown: down, gunslingerAlive: !s.e.dead, targets: [{ id: 1, x: s.e.x, y: s.e.y }], player: { x: 0, y: 0 } });
 export const running = (s) => s.d.state !== 'over' && s.d.state !== 'idle';
 /** True until the result (and a clean draw's one shot): the room is calm. The result card is not part of it. */
 export const calmNow = (s) => running(s) && s.d.state !== 'result';

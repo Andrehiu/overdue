@@ -2,10 +2,9 @@
 // charge, and has one attack of its own (src/authors/<kind>.js, pure) in place of the spiral phase and mixed into the last phase.
 // This file is the glue: register a kind with addAuthor(rules, extra), extra = { on?(e, event), context?(c, e), spawnAt?, intro?, lead? }.
 import { W, H, COLS, ROWS, CELL, isSolidPx } from './arena.js';
-import { game, player, arena, enemies, telegraphs, books, sound, settings, isNoisy, isStory } from './state.js';
+import { game, player, arena, enemies, telegraphs, books, sound, settings, isStory } from './state.js';
 import { addBoss, BOSSES } from './monsters.js';
 import { bookOf } from './books.js';
-import { tierIndex } from './noise.js';
 import { Rng, hashString, TAU } from './util.js';
 import { walkGrid, spawnPoint } from './nav.js';
 import { setHazPat, shootHazard, fan, radial } from './hazards.js';
@@ -42,7 +41,7 @@ const solid = (x, y) => isSolidPx(arena.solid, x, y);
 const blocked = (x, y) => isSolidPx(walkGrid(), x, y);
 
 function context(e, phase, extra) {
-  const c = { x: e.x, y: e.y, r: e.r, W, H, player, rng: e.rng, tier: e.tier || 0, noise: isNoisy() ? tierIndex(game.noise.n) : 0, phase, solid, blocked, wet, books };
+  const c = { x: e.x, y: e.y, r: e.r, W, H, player, rng: e.rng, tier: e.tier || 0, phase, solid, blocked, wet, books };
   extra.context?.(c, e);
   return c;
 }

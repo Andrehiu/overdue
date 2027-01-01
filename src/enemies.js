@@ -9,8 +9,7 @@ import { mech } from './mechanics.js';
 import { curveRoom, ownPace, paceTier } from './story.js';
 import { catchUp, facing } from './spawn-pace.js';
 import { thiefBlocked } from './events.js';
-import { speedMult } from './noise.js';
-import { game, player, arena, stats, enemies, telegraphs, rings, puddles, spawnQueue, sound, isStory, isNoisy, tipSeen, markTip, wingDef } from './state.js';
+import { game, player, arena, stats, enemies, telegraphs, rings, puddles, spawnQueue, sound, isStory, tipSeen, markTip, wingDef } from './state.js';
 import { toast } from './screens.js';
 import { justLanded } from './entrance.js';
 import { clamp, TAU } from './util.js';
@@ -253,7 +252,6 @@ export function updateEnemies(dt) {
   if (huntSt.sink) {   // safety net: stragglers nobody can reach sink ("the water drains"), so a room can never stall
     for (const e of enemies) if (isWaterType(e.type) && !e.dead) { e.dead = true; burst(e.x, e.y, 14, ['#9ad8e0', '#fff'], 100, 0.6); floatText(e.x, e.y - 14, 'Sunk', '#bfeaf0', 13, 1); }
   }
-  const loud = isNoisy() ? speedMult(game.noise.n) : 1;   // noise only ever speeds enemies up (bosses keep their own pace)
   for (const e of enemies) {
     e.t += dt;
     e.flash = Math.max(0, e.flash - dt);
@@ -272,7 +270,6 @@ export function updateEnemies(dt) {
     else if (!lib.steer(e, dt, move)) { MONSTERS[e.type]?.step?.(e, dt, move); lib.slow(e, dt, move); }
     let mx = move.x, my = move.y;
     e.tryMove = e.stun <= 0 && game.state === 'playing' && e.speed > 0 && Math.hypot(mx, my) > e.speed * 0.3 && Math.hypot(p.x - e.x, p.y - e.y) > p.r + e.r + 40;   // v1.17.0: ghosting only while it is really trying to walk
-    if (e.type !== 'boss') { mx *= loud; my *= loud; }
     if (e.chillT > 0) { const f = chillFactor(e); mx *= f; my *= f; }   // Cold Storage (bosses get half the slow)
     if (mech.enemyPace) { const f = mech.enemyPace(e); mx *= f; my *= f; }   // the room's mechanic (wing 17's flooded stone slows walkers)
     // Elites return fire: an aimed page (a 3-page fan from wing 7) when they can see you.

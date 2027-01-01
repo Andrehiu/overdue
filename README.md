@@ -42,7 +42,7 @@ Or play online at **https://andrehiu.github.io/overdue/**. On a phone, use **Sha
 
     - **Bosses:** chapters 1 to 4 end with a **Rogue Author**, each with a name and a bestseller of their own, and an attack that only that book's authors have (chapter 3 of The Sunken Stacks has The Harbourmaster instead). The elite room is room 4 of 7, or room 5 of 9.
     - **Lost chapters:** eight extra chapters, five in The Night Shift and three in The Sunken Stacks. A torn page hidden in a main chapter opens each one; the open book says where to look and whether to be loud or quiet.
-    - **Noise:** kills make the room louder (Quiet, Murmur, Rowdy, Riot). Louder rooms pay a bigger bonus and wake more enemies; SHHH! banks the bonus.
+    - **SHHH!** is ready again after 8 s, as in Endless. Playing loud only matters in the books whose rule says so (the water, vines, gears and ink, each with its own sign).
     - **Librarians:** each of the first four books has someone to rescue from chapter 2 on (the Cat, the Janitor, the Archivist, the Deputy). After that you choose who works tonight, each with a rule of their own.
     - **Difficulty only goes up:** every room is harder than the one before it, every main chapter harder than the one before it in its book, and each book ends harder than the last.
     - Some rooms of the first two books are **⏱️ Survive rooms**: stay alive for 30 seconds while enemies keep coming.
@@ -115,7 +115,7 @@ src/story.js        every chapter ("wing" in the code): rooms, difficulty    (un
 src/mechanics.js    the hooks for a book's own rule; one mechanic-*.js file per rule
 src/bosses.js       boss creation and AI; one boss-*.js file per boss
 src/monsters.js     the table of what each monster does and how it is drawn
-src/noise.js        noise: tiers, bonus, reinforcements                      (unit-tested)
+src/noise.js        loudness, for the books that read it                    (unit-tested)
 src/librarians.js   the playable librarians and their rescue                 (unit-tested)
 src/torn-pages.js   which chapter hides which lost chapter's page            (unit-tested)
 src/art/            drawing only: books, bosses, monsters, build looks, menu portraits

@@ -4,8 +4,7 @@ import { ROUND, readable, signScale } from './roomtext.js';
 import { bossLit, faint, BOSS_FLASH } from './flash.js';
 import { drawFallen } from './boss-authors.js';
 import { entranceOn, entranceHides, entranceNamed, entranceShake, drawEntranceFloor, drawEntranceTop } from './entrance-live.js';
-import { NOISE, tierIndex, shhhNeed } from './noise.js';
-import { $, fps, game, arena, ctx, settings, player, courier, stats, books, hazards, enemies, rings, telegraphs, flashes, wingDef, viewScale, dpr, canvas, pickups, puddles, orbitCalm, orbiterPositions, orbitRest, ORBIT_SCALE, cats, zaps, stamps, texts, uiK, touch, mouse, BOSS_TRANS, short, particles, isStory, UW, comboMult, spawnQueue, isSurvive, btnDash, btnShhh, UH, DEBUG, HITFX, PERF, LIGHTRES, stress, isNoisy, shhhReady, contentRect } from './state.js';
+import { $, fps, game, arena, ctx, settings, player, courier, stats, books, hazards, enemies, rings, telegraphs, flashes, wingDef, viewScale, dpr, canvas, pickups, puddles, orbitCalm, orbiterPositions, orbitRest, ORBIT_SCALE, cats, zaps, stamps, texts, uiK, touch, mouse, BOSS_TRANS, short, particles, isStory, UW, comboMult, spawnQueue, isSurvive, btnDash, btnShhh, UH, DEBUG, HITFX, PERF, LIGHTRES, stress, shhhReady, contentRect } from './state.js';
 import * as lib from './librarian-live.js';
 import { drawLooksFloor, looksOnFloor, drawLooksTop, drawWarmHit, drawLookThrown, drawLookOrbiter, drawSplitEnemy, drawLooksUnderfoot, drawLooksUnder, drawLooksOver, looksShake, looksHeadwear, liveHits, setShare, ownBolts, setLookScale } from './looks-live.js';
 import { worn } from './wardrobe.js';
@@ -20,7 +19,7 @@ import { drawRim } from './art/rim.js';
 import { vineRoom } from './mechanic-vines.js';
 import { vineCells } from './vines.js';
 import { mech } from './mechanics.js';
-import { drawPage, drawPageNews } from './torn-pages-live.js';
+import { drawPage, drawPageNews, drawHunt } from './torn-pages-live.js';
 import { planProps, drawProp } from './props.js';
 import { studCount, heartsView, HEART_ROW, HEART_TIERS } from './courier.js';
 import { drawHeart, heartPath } from './heart-art.js';
@@ -533,7 +532,7 @@ export function render() {
     ctx.fillRect(0, 0, W, H);
   }
   ctx.setTransform(s * uiK, 0, 0, s * uiK, 0, 0);   // HUD: drawn on the UW x UH canvas so it keeps its on-screen size
-  if (game.state === 'playing' || game.state === 'waveclear' || game.state === 'dying') { drawHUD(); mech.drawHud?.(ctx, safeLeftHud() + 8, 70 * heartScale() + 8, HUD_UI); drawShhhHint(); drawPageNews(ctx); }
+  if (game.state === 'playing' || game.state === 'waveclear' || game.state === 'dying') { drawHUD(); mech.drawHud?.(ctx, safeLeftHud() + 8, 70 * heartScale() + 8, HUD_UI); drawShhhHint(); drawPageNews(ctx, underTitle()); }
   ctx.setTransform(s, 0, 0, s, 0, 0);               // sticks and crosshair follow the finger in world coordinates (sizes scaled by uiK)
   if (touch.enabled && touch.moveId !== null) drawStick();
   if (aimStickShown()) drawAimStick();
@@ -928,8 +927,8 @@ function rightDrop(y) {
   const box = canvas.getBoundingClientRect(), k = viewScale * uiK, top = document.documentElement.classList.contains('rot') ? innerWidth - box.right : box.top;
   const dy = Math.max(0, (clearTop - top) / k - y); rightTop = top + (y + dy) * k; return dy;
 }
-/** For QA: the book's HUD pieces, and where the noise bar starts. */
-export const hudSeen = () => ({ ...seenAt, noiseTop: noiseY() - 2 });
+/** For QA: the book's HUD pieces. */
+export const hudSeen = () => ({ ...seenAt });
 /** For QA: where the score or streak starts, in px from the top of the game. */
 export const hudRightTop = () => rightTop;
 
@@ -949,7 +948,6 @@ function drawHUD() {
   const coinY = 52;
   drawCoin(24, coinY);
   txt(String(game.fines), 36, coinY + 6, 16, '#ffd54a');
-  if (isNoisy() && game.noise.pot >= 0.5) txt(`+${Math.round(game.noise.pot)}`, 44 + ctx.measureText(String(game.fines)).width, coinY + 6, 16, '#9be7dc');   // unbanked noise bonus
   if (game.event?.kind === 'drop' && game.state === 'playing') txt(`✨ ${game.event.got}/${DROP.need}`, 14, coinY + 28, 16, game.event.got >= DROP.need ? '#9be7dc' : '#ffd54a');   // Book drop counter
   ctx.restore();
   // Score + combo
@@ -973,28 +971,25 @@ function drawHUD() {
     txt(`WAVE ${game.wave}`, UW / 2, 26, 18, '#e8d9b0', 'center');
     if (game.state === 'playing' && !game.boss) txt(`${left} ${left === 1 ? 'enemy' : 'enemies'} left`, UW / 2, 44, 11, 'rgba(232,217,176,0.8)', 'center');
   }
-  ctx.globalAlpha = Math.max(seen, UNDER_TITLE);
-  if (noiseMeterShown()) drawNoise(noiseY());
   ctx.globalAlpha = 1;
+  drawHunt(ctx, underTitle(), txt);
   drawGuidePrompt();
   // Cooldowns
   const dashReady = player.dashStock > 0;
-  const noisy = isNoisy(), kDash = dashReady ? 1 : clamp(1 - player.dashCd / stats.dashCd, 0, 1);
-  // Story (v1.32.0): the SHHH ring fills with noise, and shows what a SHHH! would bank. Endless: the recharge timer.
-  const kShhh = noisy ? (shhhReady() ? 1 : clamp(game.noise.n / shhhNeed(stats.shhhCd), 0, 0.99)) : clamp(1 - player.shhhT / stats.shhhCd, 0, 1);
-  const shhhSecs = noisy ? 0 : player.shhhT, shhhLabel = noisy && kShhh >= 1 && game.noise.pot >= 0.5 ? `BANK\n${Math.round(game.noise.pot)}` : 'SHHH!';
+  const kDash = dashReady ? 1 : clamp(1 - player.dashCd / stats.dashCd, 0, 1);
+  const kShhh = clamp(1 - player.shhhT / stats.shhhCd, 0, 1);
   const dashLabel = stats.dashCharges > 1 ? `DASH×${player.dashStock}` : 'DASH';
   if (touch.enabled) {
     // On touch the on-screen buttons show their own cooldown rings + countdown.
     btnDash.classList.toggle('hushed', dashIsNoise());
     setTouchButton(btnDash, kDash, dashReady ? 0 : player.dashCd, dashLabel);
     const duel = lib.button();   // the Deputy: hold to duel, then DRAW
-    setTouchButton(btnShhh, duel ? duel.k : kShhh, duel ? 0 : shhhSecs, duel ? duel.label : shhhLabel);
-    fadeButtons(!duel && shhhLabel.startsWith('BANK') && shhhReady());
+    setTouchButton(btnShhh, duel ? duel.k : kShhh, duel ? 0 : player.shhhT, duel ? duel.label : 'SHHH!');
+    fadeButtons();
     if (player.rapidT > 0) cooldown(30, UH - 30, '☕x2', player.rapidT / 6, '#c69c6d');
   } else {
     cooldown(30, UH - 30, dashLabel, kDash, '#9be7dc', dashReady ? 0 : player.dashCd);
-    cooldown(80, UH - 30, shhhLabel, kShhh, '#b48cff', shhhSecs);
+    cooldown(80, UH - 30, 'SHHH!', kShhh, '#b48cff', player.shhhT);
     if (player.rapidT > 0) cooldown(130, UH - 30, '☕x2', player.rapidT / 6, '#c69c6d');
   }
   // Boss bar
@@ -1040,7 +1035,7 @@ function bossSpot() {
   return { y: BOSSES[bossKind()].spawnAt().y / uiK, r: LANDING_R / uiK };
 }
 
-/** A boss under the room title and noise meter: they fade, as DASH and SHHH! do. */
+/** A boss under the room title: it fades, as DASH and SHHH! do. */
 const TITLE_BOX = { x: 0, y: 0, w: 0, h: 0 };
 function titleSeen() {
   if (!game.boss) return 1;
@@ -1048,24 +1043,22 @@ function titleSeen() {
   return titleAlpha(game.boss, TITLE_BOX);
 }
 
-/** Story rooms show the meter, except while the boss-intro strip covers its spot. */
-export const noiseMeterShown = () => isNoisy() && game.state === 'playing' && !(game.bannerT > 0 && game.bannerTop) && !mech.hidesTitle?.();
-
-/** Noise meter under the room label: the bar, the tier marks and the tier name. No red or pink: those mean enemies. */
-const noiseY = () => (isSurvive() ? 108 : mech.ruleLine?.() ? 76 : mech.ownsStrip?.() ? 68 : 58);
+/** HUD y of what hangs under the room's name. */
+const underTitle = () => (isSurvive() ? 108 : mech.ruleLine?.() ? 76 : mech.ownsStrip?.() ? 68 : 58);
 const seenAt = {};   // for QA: how strongly each of a book's HUD pieces was last drawn, and its middle in world px
 let signOn = false;
-/** What a mechanic's own HUD may use. under = where a second bar goes, right under the noise bar (null while that is hidden). */
+/** What a mechanic's own HUD may use. */
 const HUD_UI = {
   txt,
-  /** A book's own HUD piece (`key`: its box in HUD units) fades over a boss exactly as the noise bar does. */
+  /** A book's own HUD piece (`key`: its box in HUD units) fades over a boss as the room title does. */
   seen(key, x, y, w, h) {
     const box = { x: x * uiK, y: y * uiK, w: w * uiK, h: h * uiK }, a = game.boss ? Math.max(titleAlpha(game.boss, box), UNDER_TITLE) : 1;
     seenAt[key] = { a, x: box.x + box.w / 2, y: box.y + box.h / 2 }; return a;
   },
-  get under() { return noiseMeterShown() ? { x: UW / 2 - 90, y: noiseY() + 17, w: 120 } : null; },
-  /** The words beside a book's sign, only while it runs fast (from Rowdy). They hold until the noise is well down, so they never flicker. */
-  sign(n, x, y, fast, what, dx = 54) { signOn = n >= (signOn ? 0.5 : 0.6); if (signOn) { txt(fast, x + dx, y + 34, 14, '#e6ff9e'); txt(what, x + dx, y + 54, 13, '#f3ead2'); } },
+  /** Is the room loud enough to say so? It holds until the room is clearly calmer, so the words never flicker. */
+  loud: (n) => (signOn = n >= (signOn ? 0.5 : 0.6)),
+  /** The words beside a book's sign, only while it runs fast (loud play). */
+  sign(n, x, y, fast, what, dx = 54) { if (HUD_UI.loud(n)) { txt(fast, x + dx, y + 34, 14, '#e6ff9e'); txt(what, x + dx, y + 54, 13, '#f3ead2'); } },
 };
 /** "SHHH! lowers it": a small label over the SHHH! button while the room's mechanic wants it, and SHHH! can go off. Never under DASH. */
 function drawShhhHint() {
@@ -1084,18 +1077,6 @@ function drawShhhHint() {
   ctx.fillStyle = '#8fe0d5'; ctx.strokeStyle = '#140a08'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.roundRect(x, y, w, h, h / 2); ctx.fill(); ctx.stroke();
   ctx.fillStyle = '#081f1c'; ctx.textAlign = 'center'; ctx.fillText(say, x + w / 2, y + h / 2 + px * 0.36);
 }
-function drawNoise(y) {
-  const n = game.noise.n, i = tierIndex(n), t = NOISE.tiers[i], w = 120, x = UW / 2 - 90, was = ctx.globalAlpha;
-  ctx.fillStyle = 'rgba(0,0,0,0.65)'; ctx.fillRect(x - 2, y - 2, w + 4, 13);
-  ctx.fillStyle = t.color;
-  if (i === 3 && settings.motion) ctx.globalAlpha = was * (0.75 + 0.25 * Math.sin(game.time * 9));
-  ctx.fillRect(x, y, w * n, 9);
-  ctx.globalAlpha = was;
-  ctx.fillStyle = 'rgba(255,255,255,0.6)';
-  for (const m of NOISE.tiers.slice(1)) ctx.fillRect(x + w * m.at, y - 2, 1.5, 13);
-  txt(t.name.toUpperCase(), x + w + 10, y + 10, 14, t.color);
-}
-
 /** Survive rooms: a big countdown at the top centre (digits + a shrinking bar); pulses red in the last 5 s. */
 function drawSurviveTimer() {
   const left = Math.max(0, game.surviveT), t = Math.ceil(left), last = left <= 5;
@@ -1166,12 +1147,11 @@ export function buttonSpots() {
   if (!list.every((s) => s.r > 0)) return [];   // not shown yet
   spotsFor = key; return (spots = list);
 }
-function fadeButtons(bankReady) {
+function fadeButtons() {
   if (game.state !== 'playing') return;
   const v = vineRoom()?.vines, vines = v ? vineCells(v).filter((q) => q.left > 0).map((q) => ({ x: q.x, y: q.y, r: v.cell / 2 })) : [];
   for (const s of buttonSpots()) {
-    const hit = !(s.btn === btnShhh && (bankReady || s.btn.classList.contains('tolling')))
-      && (under(s.x, s.y, s.r, enemies) || under(s.x, s.y, s.r, hazards) || under(s.x, s.y, s.r, vines));
+    const hit = (under(s.x, s.y, s.r, enemies) || under(s.x, s.y, s.r, hazards) || under(s.x, s.y, s.r, vines));
     s.btn.classList.toggle('under', hit);
   }
 }

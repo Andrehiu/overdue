@@ -63,12 +63,12 @@ const hooks = {
   wading: (x, y) => (tide ? Math.max(wadeLevel(tide, x, y), game.boss?.ink && poolSlow(game.boss.ink, x, y) < 1 ? 1 : 0) : 0),   // the tide, or his ink on dry floor
   drawWade(ctx, o) { if (tide && wades(o)) drawWade(ctx, o, wadeLevel(tide, o.x, o.y), env); },
   drawAbove(ctx) { if (art && game.state !== 'title') drawTideTell(ctx, art, tide, artEnv()); },
-  drawHud(ctx, left, top, ui) {   // right under the noise bar, so you see one push the other
-    const at = tide && ui?.under;
-    if (!at) return;
-    ctx.save(); ctx.globalAlpha = ui.seen('water', at.x - 16, at.y - 4, at.w + 145, 20);
-    drawWaterBar(ctx, at.x, at.y, at.w, tide);
-    ui.txt(tide.dir > 0 ? 'WATER RISING' : tide.dir < 0 ? 'WATER FALLING' : 'WATER', at.x + at.w + 10, at.y + 10, 14, tide.dir > 0 ? '#e6ff9e' : '#bfeef0');
+  drawHud(ctx, left = 8, top = 78, ui) {   // the water's own sign, where the other books have theirs
+    if (!tide || !ui) return;
+    ctx.save(); ctx.globalAlpha = ui.seen('water', left, top, 150, 62);
+    drawWaterBar(ctx, left + 18, top + 4, 96, tide);
+    ui.txt(tide.dir > 0 ? 'WATER RISING' : tide.dir < 0 ? 'WATER FALLING' : 'WATER', left + 4, top + 36, 14, tide.dir > 0 ? '#e6ff9e' : '#bfeef0');
+    if (ui.loud(tide.noise)) ui.txt('LOUD: IT RISES FASTER', left + 4, top + 55, 13, '#f3ead2');
     ctx.restore();
   },
   shhhHint: () => (tide && (tide.level > 0 || tide.dir > 0) ? 'SHHH! lowers it' : ''),

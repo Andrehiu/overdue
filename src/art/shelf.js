@@ -51,7 +51,7 @@ export const CHAPTERS = Object.fromEntries(LIST.filter((b) => isBuilt(b)).map((b
 }));
 export const NOTICE = {
   title: 'Overdue 2.0', sub: 'The library has grown.', button: 'See the books',
-  lines: [['Seven books', 'Story mode is now a shelf of books, five chapters each.'], ['Noise', 'Louder pays more, wakes more.'], ['Librarians', 'Find them, then play as them.'],
+  lines: [['Seven books', 'Story mode is now a shelf of books, five chapters each.'], ['Torn pages', 'Find them to open lost chapters.'], ['Librarians', 'Find them, then play as them.'],
     ['Special rooms', 'Each book has its own challenge. Win it for a better perk.']],
 };
 
@@ -618,12 +618,12 @@ export function layoutNotice(W, H, safe) {
 export const noticeHits = (L, copy = NOTICE) => [{ id: 'shelf', label: copy.button, ...L.shelf }];
 const noticeIcon = [
   (g) => { [[-15, -0.28, '#2f6fc0', 'nightshift'], [0, 0, '#1f9a8c', 'sunken'], [15, 0.28, '#6a4fb0', 'horror']].forEach(([x, r, c, e]) => { g.save(); g.translate(x, Math.abs(r) * 14); g.rotate(r); bx(g, -9, -23, 18, 44, 3, c); g.fillStyle = GOLD; g.fillRect(-7.5, 10, 15, 3); drawEmblem(g, e, 0, -8, 15); g.restore(); }); },
-  (g) => { for (const s of [1, 2, 3]) for (const [c, w] of [[INK, 7], [s === 3 ? '#ff6b4a' : s === 2 ? '#ffb347' : GOLD, 3.6]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(-13, 2, 9 + s * 8.6, -0.72, 0.72); g.stroke(); } g.save(); g.translate(-14, 2); g.rotate(-0.3); book(g, 0, 0, 25, 31, '#3f7fd6'); g.restore(); for (const [x, y] of [[-30, -18], [-14, -26]]) stroke(g, [[x + 3, y + 4], [x, y]], INK, 3); },
+  (g) => { g.scale(0.95, 0.95); drawTornPage(g, 0, 2, { motion: false }); },
   (g) => { for (const [x, y, s, cap, skin, hair] of [[-17, 3, 0.86, '#8f7bff', '#8d5a3b', '#2a1a14'], [17, 3, 0.86, '#7bd88f', '#f3d3ae', '#b5743a'], [0, 0, 1.06, '#46d1be', '#f1c27d', '#3a2418']]) { g.save(); g.translate(x, y); g.scale(s, s); tEll(g, 0, 20, 14, 10, cap, undefined, 0, 3.4); tEll(g, 0, 1, 12.5, 12.5, hair, undefined, 0, 3.4); fillEll(g, 0, 3.6, 10, 9.4, skin); for (const q of [-1, 1]) { eyeWhite(g, q * 4.4, 3, 2.9); circ(g, q * 4.2, 3.5, 1.6, INK); } g.strokeStyle = INK; g.lineWidth = 1.7; g.beginPath(); g.arc(0, 7, 2.6, 0.3, Math.PI - 0.3); g.stroke(); toon(g, (p) => { p.moveTo(-13, -4); p.quadraticCurveTo(-11, -17, 0, -17); p.quadraticCurveTo(11, -17, 13, -4); p.closePath(); }, cap, { cx: 0, cy: -10, rx: 13, ry: 7 }, undefined, 3.2); circ(g, 0, -10, 2.2, GOLD); g.restore(); } },
   (g) => { bx(g, -19, -25, 38, 50, 5, '#8a5a3a'); g.fillStyle = '#1d1424'; rrect(g, -12, -18, 24, 43, 3); g.fill(); g.fillStyle = 'rgba(255,213,74,0.28)'; g.fill();   // an open door with a star in it
     g.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 6.2 : 14; g.lineTo(Math.cos(a) * r, 2 + Math.sin(a) * r); } g.closePath(); g.lineJoin = 'round'; g.strokeStyle = INK; g.lineWidth = 5; g.stroke(); g.fillStyle = GOLD; g.fill(); },
 ];
-/** One of the four notice icons (0 books, 1 noise, 2 librarians, 3 special rooms), 64 px box centred at x, y at size 64. */
+/** One of the four notice icons (0 books, 1 torn pages, 2 librarians, 3 special rooms), 64 px box centred at x, y at size 64. */
 export function drawNoticeIcon(g, i, x, y, size) { g.save(); g.translate(x, y); g.scale(size / 64, size / 64); noticeIcon[i](g); g.restore(); }
 function noticeScene(g, W, H, L, copy) {
   const { u, left: l, right: r } = L; g.fillStyle = 'rgba(8,4,8,0.82)'; g.fillRect(0, 0, W, H); glow2(g, W / 2, H * 0.4, W * 0.5);

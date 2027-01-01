@@ -124,7 +124,7 @@ export function step(dt) {
 const run = (ev) => ON[ev.type]?.(ev);
 
 // ---------------------------------------------------------------- the Deputy
-const duelEnv = () => ({ x: player.x, y: player.y, enemies, bigDuel: !!game.boss || !!mech.bigDuel?.(), down: game.state === 'dying', noise: game.noise.n });
+const duelEnv = () => ({ x: player.x, y: player.y, enemies, bigDuel: !!game.boss || !!mech.bigDuel?.(), down: game.state === 'dying' });
 function stepHold(dt) {
   if (auto !== null) autoDuel();
   if (!hold || hold.called) return;

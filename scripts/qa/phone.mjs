@@ -93,7 +93,7 @@ export async function phoneTour(browser, devices, url, size, { top = 28, dir = n
     }
     await tap('#btnPause'); await stop('pause');
     await boot(); await play(11, 9); await ev(() => { __overdue.stepN(400); __overdue.drive(false); }); await stop('boss');
-    // each book's HUD piece fades over a boss like the noise bar: the water bar, and the signs of the vines, gears and ink books
+    // each book's HUD piece fades over a boss like the room's title: the water bar, and the signs of the vines, gears and ink books
     const faded = {};
     for (const [mechanic, key] of [['noise-tide', 'water'], ['vines', 'sign'], ['gears', 'sign'], ['ink', 'sign']]) {
       const wing = WINGS.findIndex((w, i) => (w.mechanic ?? chapterFor(i + 1).mechanic) === mechanic && (w.boss ?? chapterFor(i + 1).boss)) + 1;
@@ -101,7 +101,7 @@ export async function phoneTour(browser, devices, url, size, { top = 28, dir = n
       const draw = (on) => ev(async ([key, on]) => { const O = __overdue, at = O.hudSeen()[key], b = O.game.boss; if (at && b) { b.x = at.x; b.y = on ? at.y : at.y + 450; } O.render(); return O.hudSeen()[key]?.a; }, [key, on]);
       await frames(); faded[mechanic] = [await draw(true), await draw(false)];
     }
-    record(area, 'a boss under the water bar or a book\'s sign: it fades as the noise bar does, and comes back', Object.values(faded).every(([on, off]) => on < 0.5 && off === 1), JSON.stringify(faded));
+    record(area, 'a boss under the water bar or a book\'s sign: it fades, and comes back', Object.values(faded).every(([on, off]) => on < 0.5 && off === 1), JSON.stringify(faded));
     await boot(); await play(11, 3); await ev(() => { const O = __overdue; O.showUpgrades(); O.showCards(['bookmark', 'plottwist', 'spinebreaker', 'trilogy']); document.getElementById('cards').classList.remove('dealing'); }); await page.waitForTimeout(900); await stop('perks');
     await boot(); await play(11, 3); await ev(() => __overdue.showDoors(['rare', 'mystery'])); await page.waitForTimeout(900); await stop('doors');
     await boot(); await play(11, 3); await ev(() => { __overdue.player.hp = 1; __overdue.player.revives = 0; __overdue.die(); }); await end(); await page.waitForTimeout(900); await stop('end-lost');

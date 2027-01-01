@@ -32,14 +32,13 @@ export function walkTo(o, tx, ty) {
 }
 
 /**
- * The Night Shift. Pick up a torn page. Walk out of the Night Editor's warnings (after a reaction time). Bank with SHHH! at Rowdy.
+ * The Night Shift. Pick up a torn page. Walk out of the Night Editor's warnings (after a reaction time). SHHH! with two monsters close.
  * While the Editor stirs: shush it back to sleep when in trouble, otherwise let it wake (no SHHH!).
  */
-export function playNightShift(o, mv, mem, { human = false, hunt = false } = {}) {
+export function playNightShift(o, mv, mem, { human = false } = {}) {
   const g = o.game, p = o.player, b = g.boss, ed = b && !b.down ? b.ed : null;
-  let want = o.shhhReady() && g.noise.n >= 0.6;
+  let want = o.shhhReady() && o.enemies.filter((e) => Math.hypot(e.x - p.x, e.y - p.y) < o.stats.shhhRadius * 0.85).length >= 2;
   if (o.page) { mem.page = true; mv = walkTo(o, o.page.x, o.page.y) || mv; }
-  if (hunt && !mem.page && !ed) want = false;   // after a loud page (the shelf's hint): hold the noise until it drops
   if (ed && ed.state !== mem.state) { mem.state = ed.state; if (ed.state.startsWith('warn')) mem.warns = (mem.warns || 0) + 1; }
   if (ed && ed.state === 'stirring' && !ed.shushed) want = o.shhhReady() && (p.hp <= 2 || o.enemies.length > 7);
   const tell = ed && ed.state.startsWith('warn') ? ed.tell : null;
@@ -58,7 +57,7 @@ export function playNightShift(o, mv, mem, { human = false, hunt = false } = {})
 }
 
 /**
- * The Sunken Stacks. Walk out of Old Inkmaw's warnings (people miss some). Bank with SHHH! while the water is up, or when crowded.
+ * The Sunken Stacks. Walk out of Old Inkmaw's warnings (people miss some). SHHH! while the water is up, or when crowded.
  * `loud` = a player who never SHHHs, for comparing time spent in the water. mem.wet / mem.frames = decisions taken standing in water.
  */
 export function playSunken(o, mv, mem, { loud = false } = {}) {
@@ -75,7 +74,7 @@ const gauss = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * M
 /**
  * The Western. Draws 0.25 s (plus a normal spread) after the hand drops; `careless` '1' never draws in half the duels, 'never' in none,
  * 'off' takes the duels out (to measure what they are worth). Never taps before that
- * (a player who watches the hand). Calls Wanted's duels in a crowd at Rowdy, dashes their shot, and walks out of The Fastest Pen's line and ink.
+ * (a player who watches the hand). Calls Wanted's duels in a crowd, dashes their shot, and walks out of The Fastest Pen's line and ink.
  */
 export function playWestern(o, mv, mem, { careless = '0' } = {}) {
   const R = o.duel, p = o.player, g = o.game;
@@ -88,7 +87,7 @@ export function playWestern(o, mv, mem, { careless = '0' } = {}) {
   }
   const near = o.enemies.filter((e) => e.type !== 'slinger' && Math.hypot(e.x - p.x, e.y - p.y) < o.stats.shhhRadius * 0.85).length;
   let want = !running && (o.noisy ? o.shhhReady() && near >= 2 : near >= 4 && p.shhhT <= 0);
-  const call = d.cfg.caller === 'player' && !d.boss && d.state === 'idle' && d.armed && g.noise.n >= 0.6 && g.waveT >= 5 && o.enemies.length >= 4;
+  const call = d.cfg.caller === 'player' && !d.boss && d.state === 'idle' && !d.done && o.shhhReady() && g.waveT >= 5 && o.enemies.length >= 4;
   R.botHold = call || !!R.press;
   if (call) want = !R.press; else if (R.press) want = false;
   if (R.shot && R.shot.t > R.shot.flight * 0.4 && p.dashStock > 0) { R.shot.noticed ??= Math.random() < (careless === '0' ? 0.8 : 0.4); if (R.shot.noticed) o.actions.dash = true; }

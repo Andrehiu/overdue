@@ -266,7 +266,7 @@ export function composeRoom(wing, room, rng, d = difficulty(wing, room), edRng =
   return { wave: pos, boss: false, spawns };
 }
 
-/** Noise reinforcements (v1.32.0): one group of about `cost`, themed like the room. The caller passes its own rng, so nothing else shifts. */
+/** Extra monsters (a special room that fails, or wakes something): one group of about `cost`, themed like the room. The caller passes its own rng, so nothing else shifts. */
 export function composeExtra(wing, room, rng, d, cost) {
   const def = WINGS[wing - 1];
   return composeWave(curveRoom(room, wing), rng, { boss: false, budget: cost, weights: mix(def, room), unlockShift: def.unlockShift ?? chapterFor(wing).unlockShift, eliteChance: eliteOf(def, d) }).spawns;

@@ -511,9 +511,9 @@ async function screensFlow(name, opts, full) {
     await page.waitForTimeout(600); // fixed-wait ok: banner settle before the next step
     record(area, 'before the elite room (after room 3) there is no door screen: straight into the elite room with a banner', d5.state === 'playing' && d5.n === 0 && d5.door === 'elite' && d5.toast, JSON.stringify(d5));
     await page.evaluate(() => { __overdue.startWave(1); });
-    // v1.32.0: story SHHH runs on noise, which carries into the next room; endless keeps its cooldown
-    const shhhStory = await page.evaluate(() => { const O = __overdue; O.game.noise.n = 0.5; O.game.noise.pot = 7; O.startWave(2); return { n: O.game.noise.n, pot: O.game.noise.pot, ready: O.shhhReady() }; });
-    record(area, 'story: noise and the unbanked bonus carry into the next room, SHHH ready', shhhStory.n === 0.5 && shhhStory.pot === 7 && shhhStory.ready, JSON.stringify(shhhStory));
+    // 2.3.0: SHHH! is the same timer in story and endless, and it carries into the next room
+    const shhhStory = await page.evaluate(() => { const O = __overdue; O.game.noise.n = 0.5; O.player.shhhT = 0; O.startWave(2); const ready = O.shhhReady(); O.player.shhhT = 5; O.startWave(3); return { n: O.game.noise.n, ready, t: O.player.shhhT, wait: !O.shhhReady() }; });
+    record(area, 'story: how loud it is and the SHHH! timer carry into the next room', shhhStory.n === 0.5 && shhhStory.ready && shhhStory.t === 5 && shhhStory.wait, JSON.stringify(shhhStory));
     const shhhEndless = await page.evaluate(() => { const O = __overdue; O.startRun('endless'); O.player.shhhT = 9; O.startWave(2); const t = O.player.shhhT; O.startRun('story', 1); O.god(); return t; });
     record(area, 'endless: SHHH cooldown carries over', shhhEndless === 9, `shhhT ${shhhEndless}`);
     // v1.14.0: story rooms are the bigger grid, endless keeps the old one, and the touch buttons keep their size in both
@@ -2336,8 +2336,6 @@ async function specialsFlow(name, viewport) {
       return { goals, trapped, under, onTop };
     });
     record(area, 'the 14 special rooms: nothing to do lies under a button, the fines or at the edge', out.goals >= 40 && !out.under.length, `${out.goals} goals; ${out.under.join('; ')}`);
-    const low = await page.evaluate(() => { const O = __overdue; O.startSpecial('closing', 1); O.render(); return { rule: O.special.rule, noiseTop: O.hudSeen().noiseTop }; });
-    record(area, 'the noise bar starts below a special room\'s rule line', !low.rule || low.noiseTop >= 74, JSON.stringify(low));
     record(area, 'no trapped librarian in a special room: one goal at a time', out.trapped >= 12 && !out.onTop.length, `${out.trapped} runs with one; ${out.onTop.join('; ')}`);
     // the doors in front of a special room name it and keep their own reward, and the words fit the card; in front of any other room they are as before
     const doors = await page.evaluate(() => {
@@ -2418,7 +2416,7 @@ async function roomTextFlow(name, viewport) {
     await page.goto(URL0); await page.waitForFunction(() => window.__overdue); await page.evaluate(() => __overdue.unlockAll());
     const scenes = [
       ['chapter-banner', (O) => { O.startRun('story', 12); O.stepN(60); }],
-      ['full-hud', (O) => { O.startRun('story', 12); O.startWave(4); O.god(); O.game.noise.n = 1; O.game.noise.pot = 1234; O.game.combo = 128; O.game.comboT = 2; O.game.fines = 23456; O.player.rapidT = 5; O.stepN(200); O.game.bannerT = 0; }],
+      ['full-hud', (O) => { O.startRun('story', 12); O.startWave(4); O.god(); O.game.noise.n = 1; O.game.combo = 128; O.game.comboT = 2; O.game.fines = 23456; O.player.rapidT = 5; O.stepN(200); O.game.bannerT = 0; }],
       ['endless', (O) => { O.startRun('endless'); O.startWave(4); O.god(); O.game.score = 1234567; O.game.combo = 45; O.game.comboT = 2; O.stepN(100); O.game.bannerT = 0; }],
       ['survive', (O) => { O.startRun('story', 1); O.startWave(3); O.god(); O.stepN(500); }],
       ['guided-room', (O) => { O.startRun('story', 1); O.stepN(200); }],
@@ -2426,7 +2424,9 @@ async function roomTextFlow(name, viewport) {
       ...[8, 15, 18, 23, 28, 33, 38, 43].map((w) => [`boss-${w}`, (O, q) => { O.startRun('story', q, { noGuide: true }); O.startWave(9); O.god(); for (let i = 0; i < 2400 && !(O.game.boss && O.game.bannerT > 0 && O.game.bannerTop); i++) O.stepN(1); O.stepN(60); }, w]),
       ...['author-night', 'author-sunken', 'author-horror', 'author-western', 'author-green', 'author-clock', 'author-draft'].map((k) => [k, (O, q) => { O.startAuthor(q, 20); O.god(); O.game.bannerT = 0; for (let i = 0; i < 2400 && !O.nameCard(); i++) O.stepN(1); O.stepN(30); }, k]),
       ['endless-boss', (O) => { O.startRun('endless'); O.startWave(10); O.god(); O.stepN(500); }],
-      ['duel-bell', (O) => { O.startRun('story', 24); O.startWave(3); O.god(); for (let i = 0; i < 7200 && O.duel?.duel?.state !== 'toll'; i++) { O.player.hp = 999; O.stepN(1); } O.stepN(20); window.__bellOver = O.noiseMeterShown(); }],
+      ['duel-bell', (O) => { O.startRun('story', 24); O.startWave(3); O.god(); for (let i = 0; i < 7200 && O.duel?.duel?.state !== 'toll'; i++) { O.player.hp = 999; O.stepN(1); } O.stepN(20); }],
+      ['page-streak', (O) => { O.setProgress({ ...O.progress, books: { ...O.progress.books, pages: [], opened: 1 } }); O.startRun('story', 1); O.startWave(2); O.god(); O.stepN(300); O.game.combo = 9; O.game.comboT = 2; O.game.bannerT = 0; O.stepN(1); }],
+      ['page-unhit', (O) => { O.startRun('story', 7); O.startWave(2); O.god(); O.stepN(900); O.game.bannerT = 0; O.stepN(1); O.unlockAll(); }],
       ['trapped', (O) => { for (let k = 0; k < 30; k++) { O.startRun('story', [7, 12, 17, 22, 27, 32][k % 6]); const q = O.lib.plan(); if (q) { O.startWave(q.room); O.god(); O.stepN(500); break; } } }],
     ];
     const least = viewport.width === 667 ? 10 : 11, bad = { small: [], font: [], cut: [], over: [], rule: [] }; let words = 0;
@@ -2450,7 +2450,6 @@ async function roomTextFlow(name, viewport) {
     record(area, "every word in a room is in the menus' rounded font", !bad.font.length, bad.font.join('; '));
     record(area, 'no word is cut off at the edge of the screen', !bad.cut.length, bad.cut.join('; '));
     record(area, "a special room's rule stays under its timer", !bad.rule.length, bad.rule.join('; '));
-    record(area, "the duel bell hangs alone: no noise bar and no room number under it", await page.evaluate(() => window.__bellOver) === false);
     record(area, 'no line lies on another', !bad.over.length, bad.over.join('; '));
     const deals = [];
     for (const n of [3, 4, 5]) {   // the perk screen: a Masterwork message lies on no card, the hint line on no tag
@@ -2520,8 +2519,8 @@ async function buttonsFlow() {   // 2.0.0: buttons and cards during a shift (pau
       return { hit, size: b.offsetWidth, gap: Math.round(gap) };
     });
     record('buttons', `${name}: Pause reacts over at least 44x44 and stays clear of DASH and SHHH!`, pause.hit === 5 && pause.gap > 0, JSON.stringify(pause));
-    const nope = await page.evaluate(() => { const O = __overdue, n = O.game.noise.n; O.doShhh(); return { shake: document.querySelector('#btnShhh').classList.contains('nope'), cost: n - O.game.noise.n }; });
-    record('buttons', `${name}: SHHH! before it is ready shakes and costs no noise`, nope.shake && nope.cost === 0, JSON.stringify(nope));
+    const nope = await page.evaluate(() => { const O = __overdue; O.player.shhhT = 4; O.doShhh(); return { shake: document.querySelector('#btnShhh').classList.contains('nope'), t: O.player.shhhT, used: O.game.noise.shushes }; });
+    record('buttons', `${name}: SHHH! before it is ready shakes and keeps its timer`, nope.shake && nope.t === 4 && nope.used === 0, JSON.stringify(nope));
     await page.evaluate(() => { __overdue.stats.maxHp = 7; __overdue.player.hp = 3; document.querySelector('#btnPause').click(); }); await shot('pause');
     const waits = await page.evaluate(() => document.querySelector('#pause [data-act=quit]').textContent);
     record('buttons', `${name}: quitting a story shift says the shift waits`, /^Quit to titleyour shift waits at room \d+$/.test(waits), waits);
@@ -2971,7 +2970,7 @@ async function momentsFlow(name, device) {   // slow look moments: card loops, t
   record(area, 'no page errors', !r.errors.length, r.errors.slice(0, 3).join('; '));
   return record.list;
 }
-// v1.32.0: noise HUD per tier, SHHH! ready, a Riot SHHH!, a cleared wing with the bonus banked (shots in qa-report/noise/).
+// 2.3.0: there is no noise bar, bonus or extra monster; SHHH! is a timer; only the books with a rule about it react to a loud room (shots in qa-report/noise/).
 async function noiseFlow(name, opts) {
   const record = recorder(), area = `noise/${name}`, dir = join(OUT, 'noise');
   await mkdir(dir, { recursive: true });
@@ -2982,48 +2981,48 @@ async function noiseFlow(name, opts) {
     await page.goto(URL0); await page.evaluate(RETURNING_SAVE_JS);
     await page.evaluate(() => localStorage.setItem('overdue.tips.v1', JSON.stringify({ seen: ['a2hs-off', 'whatsnew-2.0.0', 'survive-room'] })));
     await page.reload(); await page.waitForFunction(() => window.__overdue);
-    const room = (wing, n, noise, pot) => page.evaluate(([wing, n, noise, pot]) => {
-      const O = __overdue; O.freeze(false); O.unlockAll(); O.startRun('story', wing); O.startWave(n); O.god(); O.drive(true);
-      O.stepN(120 * 4); O.game.bannerT = 0; O.game.freeze = 0; O.game.noise.n = noise; O.game.noise.pot = pot; O.game.fines = 136; O.freeze(true); O.drive(false);
-      O.render();
-    }, [wing, n, noise, pot]);
-    for (const [tier, noise, pot] of [['quiet', 0.05, 0], ['murmur', 0.42, 9], ['rowdy', 0.72, 37], ['riot', 0.95, 888]]) {
-      await room(7, 3, noise, pot); await snap(`tier-${tier}`);
-      const hud = await page.evaluate(() => { const O = __overdue, { UW } = O.ui(); return { left: UW / 2 - 92, heartsRight: O.bossStripX0(), label: document.querySelector('#btnShhh .lbl').textContent, ready: O.shhhReady() }; });
-      record(area, `${tier}: meter starts right of the hearts block; SHHH label matches`, hud.left >= hud.heartsRight && (tier === 'quiet' ? !hud.ready && hud.label === 'SHHH!' : hud.ready && hud.label === `BANK\n${pot}`), JSON.stringify(hud));
+    await page.evaluate(() => { const fill = CanvasRenderingContext2D.prototype.fillText; CanvasRenderingContext2D.prototype.fillText = function (t, ...a) { window.__said?.push(String(t)); return fill.call(this, t, ...a); }; });
+    const OLD = /QUIET|MURMUR|ROWDY|RIOT|BANK|Needs noise|from noise|noise bonus|Dropped/i;
+    // wing, room, loud: what the room says and how it plays when it is silent and when it is as loud as it gets
+    const room = (wing, n, noise, seconds = 12) => page.evaluate(([wing, n, noise, seconds]) => {
+      const O = __overdue; O.freeze(false); O.unlockAll(); O.startRun('story', wing, { noGuide: true }); O.startWave(n); O.god(); O.drive(true);
+      for (let i = 0; i < 120 * seconds; i++) { O.game.noise.n = noise; O.player.inv = 9; O.stepN(1); }
+      O.game.bannerT = 0; O.game.freeze = 0; O.freeze(true); O.drive(false); window.__said = []; O.render();
+      const said = window.__said; window.__said = null;
+      return { said, label: document.querySelector('#btnShhh .lbl')?.textContent || '', ready: O.shhhReady() };
+    }, [wing, n, noise, seconds]);
+    for (const [book, wing] of [['nightshift', 7], ['sunken', 11], ['horror', 19], ['western', 27], ['green', 29], ['clockwork', 34], ['draft', 39]]) {
+      const loud = await room(wing, 3, 1), words = [...loud.said, loud.label].filter((t) => OLD.test(t)); await snap(`loud-${book}`);
+      record(area, `${book}: a loud room has no noise bar and no bonus, and SHHH! is ready on its timer`, !words.length && loud.label === 'SHHH!' && loud.ready, JSON.stringify({ words, label: loud.label, ready: loud.ready }));
+      const sign = { sunken: 'LOUD: IT RISES FASTER', green: 'GROWING FAST', clockwork: 'TURNING FAST', draft: 'RUBBING OUT' }[book];
+      if (sign) { const calm = await room(wing, 3, 0); record(area, `${book}: its own sign says so while the room is loud, and only then`, loud.said.includes(sign) && !calm.said.includes(sign), JSON.stringify({ loud: loud.said.includes(sign), calm: calm.said.includes(sign) })); }
     }
-    await room(7, 7, 0.95, 124); await snap('riot-boss');
-    const intro = await page.evaluate(() => {   // boss intro at Riot with a 4-digit bonus: no meter behind the strip, the amount fits the ring
-      const O = __overdue; O.freeze(false); O.startRun('story', 7); O.startWave(7); O.god(); O.drive(true);
-      for (let i = 0; i < 1200 && !(O.game.bannerTop && O.game.bannerT > 0); i++) O.stepN(1);
-      O.stepN(30); O.game.noise.n = 0.95; O.game.noise.pot = 1250; O.game.freeze = 0; O.freeze(true); O.drive(false); O.render();
-      const b = document.getElementById('btnShhh'), B = b.getBoundingClientRect(), L = b.querySelector('.lbl').getBoundingClientRect();
-      const reach = Math.max(...[[L.left, L.top], [L.right, L.top], [L.left, L.bottom], [L.right, L.bottom]].map(([x, y]) => Math.hypot(x - B.left - B.width / 2, y - B.top - B.height / 2)));
-      return { strip: O.game.bannerTop && O.game.bannerT > 0, meter: O.noiseMeterShown(), label: b.querySelector('.lbl').textContent, reach: Math.round(reach), inner: Math.round(B.width / 2 - 4) };
+    const same = await page.evaluate(() => {   // Night Shift: nobody can hurt anyone, and each one leaves after 4 s, so the room sends all it has; and one monster walks at you for a second
+      const O = __overdue, p = O.player, sent = {}, walked = {}; O.freeze(false); O.drive(true); O.setBotInput({ x: 0, y: 0 });
+      for (const noise of [0, 0, 1]) {   // (the first one warms up)
+        const rand = Math.random; let q = 7; Math.random = () => ((q = (q * 16807) % 2147483647) / 2147483647);
+        O.startRun('story', 5, { noGuide: true }); O.startWave(4); O.god(); O.stats.damage = 0;
+        O.game.time = 0; const seen = new Set();
+        for (let i = 0; i < 120 * 60 && O.game.state === 'playing'; i++) { O.game.noise.n = noise; p.hp = 999; p.inv = 9; O.stepN(1); for (const e of O.enemies) { e.qaT = (e.qaT || 0) + 1; if (e.qaT > 480) O.enemies.splice(O.enemies.indexOf(e), 1); if (!e.copy) seen.add(e); } }
+        sent[noise] = seen.size;
+        O.startWave(2); O.enemies.splice(0); p.inv = 9; O.makeEnemy('bunny', p.x + 260, p.y); const e = O.enemies.at(-1); let far = 0;
+        for (let i = 0; i < 120; i++) { O.game.noise.n = noise; const x = e.x, y = e.y; O.stepN(1); far += Math.hypot(e.x - x, e.y - y); } walked[noise] = Math.round(far);
+        Math.random = rand;
+      }
+      O.drive(false); return { sent, walked };
     });
-    await snap('boss-intro-riot');
-    record(area, 'boss intro hides the noise meter; a 4-digit BANK fits inside the SHHH ring', intro.strip && !intro.meter && intro.label === 'BANK\n1250' && intro.reach <= intro.inner, JSON.stringify(intro));
-    const riot = await page.evaluate(() => {
-      const O = __overdue; O.freeze(false); O.drive(true); const p = O.player;
-      O.game.noise.n = 1; O.game.noise.pot = 90; O.books.length = 0; O.hazards.length = 0;
-      for (let i = 0; i < 12; i++) { const a = (i / 12) * 6.283; O.hazards.push({ x: p.x + Math.cos(a) * 90, y: p.y + Math.sin(a) * 90, vx: 0, vy: 0, r: 6, life: 5, t: 0 }); }
-      O.enemies.splice(0);   // whatever the SHHH hits may answer with new pages (an elite's death, a boss changing phase), which isn't what this checks
-      const fines = O.game.fines; O.doShhh(); const out = { books: O.books.length, pages: O.hazards.length, banked: O.game.fines - fines, noise: O.game.noise.n, pot: O.game.noise.pot };
-      O.stepN(12); O.freeze(true); O.drive(false); O.render(); return out;
+    record(area, 'Night Shift: a loud room brings no extra monster and nothing moves faster', same.sent[0] >= 8 && same.sent[0] === same.sent[1] && Math.abs(same.walked[1] / same.walked[0] - 1) < 0.1, JSON.stringify(same));
+    const shhh = await page.evaluate(() => {
+      const O = __overdue; O.freeze(false); O.drive(true); O.startRun('story', 7, { noGuide: true }); O.startWave(3); O.god(); O.enemies.splice(0); const p = O.player, out = {};
+      const at = (d) => { O.makeEnemy('bunny', p.x + d, p.y); const e = O.enemies.at(-1); e.hp = e.maxHp = 50; return e; };
+      for (const noise of [0, 1]) { O.enemies.splice(0); O.game.noise.n = noise; p.shhhT = 0; O.game.fines = 100; const near = at(60); O.doShhh(); const t = p.shhhT; for (let i = 0; i < 90 && near.hp === 50; i++) { O.stepN(1); } out[noise] = { t, hit: Math.round((50 - near.hp) * 10) / 10, stun: near.stun > 0, fines: O.game.fines, again: O.shhhReady() }; }
+      for (let i = 0; i < 120 * 9 && !O.shhhReady(); i++) { O.player.hp = 999; O.stepN(1); } out.back = O.shhhReady(); O.drive(false); return out;
     });
-    await snap('riot-shhh');
-    record(area, 'Riot SHHH: enemy pages become your books, the pot is banked, noise resets', riot.books >= 12 && riot.books <= 110 && riot.pages === 0 && riot.banked >= 90 && riot.noise === 0 && riot.pot === 0, JSON.stringify(riot));
-    const hit = await page.evaluate(() => { const O = __overdue; O.freeze(false); O.startRun('story', 1); O.startWave(2); O.game.noise.n = 0.9; O.game.noise.pot = 30; O.player.hp = 3; O.player.inv = 0; O.die(); return { pot: O.game.noise.pot, n: O.game.noise.n }; });
-    record(area, 'death loses the unbanked bonus (a hit drops half first)', hit.pot === 15 && hit.n < 0.6, JSON.stringify(hit));
-    await page.waitForFunction(() => __overdue.game.state === 'gameover', null, { timeout: 15000 });
-    record(area, 'after death nothing unbanked is left or banked', await page.evaluate(() => __overdue.game.noise.pot === 0 && __overdue.game.noise.banked === 0 && __overdue.game.noise.lost === 30 && __overdue.lastRun.nz.l === 30));
-    const clear = await page.evaluate(() => { const O = __overdue; O.startRun('story', 1); O.startWave(7); O.god(); O.game.noise.n = 0.9; O.game.noise.pot = 55; O.killAll(); O.game.bannerT = 0; O.waveCleared(); return { banner: O.game.bannerSub, banked: O.game.noise.banked, pot: O.game.noise.pot }; });
-    await page.waitForFunction(() => __overdue.game.bannerT > 0 && __overdue.game.state === 'waveclear');
-    await page.evaluate(() => __overdue.render()); await snap('wing-cleared-banner');
-    record(area, 'clearing the wing banks the bonus', clear.banked === 55 && clear.pot === 0 && /55 noise bonus banked/.test(clear.banner), JSON.stringify(clear));
-    await page.waitForFunction(() => __overdue.game.state === 'gameover', null, { timeout: 15000 });
-    await snap('wing-cleared-screen');
-    record(area, 'wing cleared screen shows the noise bonus', await page.evaluate(() => /55 from noise/.test(document.getElementById('goStats').textContent)));
+    record(area, 'SHHH! costs 8 s, does the same silent or loud, pays nothing, and comes back by itself', shhh[0].t === 8 && shhh[1].t === 8 && shhh[0].hit === shhh[1].hit && shhh[0].stun && shhh[1].stun && shhh[1].fines === 100 && !shhh[1].again && shhh.back, JSON.stringify(shhh));
+    const clear = await page.evaluate(() => { const O = __overdue; O.startRun('story', 1, { noGuide: true }); O.startWave(7); O.god(); O.game.noise.n = 0.9; O.killAll(); O.game.bannerT = 0; O.waveCleared(); return O.game.bannerSub; });
+    await page.waitForFunction(() => __overdue.game.state === 'gameover', null, { timeout: 15000 }); await snap('wing-cleared-screen');
+    const stats = await page.evaluate(() => document.getElementById('gameover').textContent);
+    record(area, 'a cleared chapter speaks of no noise bonus', !OLD.test(clear) && !/noise/i.test(clear + stats), clear);
     const endless = await page.evaluate(() => { const O = __overdue; O.startRun('endless'); O.killAll(); return { noisy: O.noisy, n: O.game.noise.n, cd: O.stats.shhhCd }; });
     record(area, 'endless has no noise', !endless.noisy && endless.n === 0 && endless.cd === 8, JSON.stringify(endless));
     record(area, 'no page errors', errors.length === 0, errors.join('; ').slice(0, 200));
@@ -3355,8 +3354,8 @@ async function newPlayerFlow(name, opts) {
     const b3 = await page.evaluate(() => ({ beat: __overdue.guide?.beat, hl: document.querySelector('#btnShhh').classList.contains('guide-hl'), dashHl: document.querySelector('#btnDash').classList.contains('guide-hl'), n: __overdue.enemies.length }));
     await shot(page, `${name}-guide-3-shhh`);
     record(area, 'beat 3: a small crowd, SHHH highlighted (not DASH)', b3.beat === 2 && b3.hl && !b3.dashHl && b3.n >= 3, JSON.stringify(b3));
-    const used = await page.evaluate(() => { const O = __overdue; O.actions.shhh = true; O.stepN(2); return { used: O.guide?.used, t: O.player.shhhT, noise: O.game.noise.n }; });
-    record(area, 'guided room: SHHH works with no noise and the beat sees it used', used.used === true && used.t > 0 && used.noise === 0, JSON.stringify(used));
+    const used = await page.evaluate(() => { const O = __overdue; O.actions.shhh = true; O.stepN(2); return { used: O.guide?.used, t: O.player.shhhT }; });
+    record(area, 'guided room: SHHH works and the beat sees it used', used.used === true && used.t > 0, JSON.stringify(used));
     // cannot die: the player has 1 heart and takes hits
     const safe = await page.evaluate(async () => { const O = __overdue; O.player.hp = 1; O.player.inv = 0; O.die(); await new Promise((r) => setTimeout(r, 400)); return { hp: O.player.hp, state: O.game.state }; });
     record(area, 'cannot die in the guided room', safe.hp === 1 && safe.state === 'playing', JSON.stringify(safe));
@@ -3853,14 +3852,14 @@ if (want('perf')) {
   await shot(page, 'perf-story-late');
   record('perf', `story wing 10 game speed ≥ ${PERF.sim}x`, story.sim >= PERF.sim, `${perfDetail(story)} · ${story.hazards} pages in flight`);
   await perfChecks(page, 'story wing 10', story);
-  // v1.32.0: a late story boss with the noise held at a full Riot (reinforcements and faster enemies).
-  await page.evaluate(() => { const O = __overdue; O.unlockAll(); O.startRun('story', 10); O.startWave(7); O.god(); window.__riot = setInterval(() => { O.game.noise.n = 1; }, 100); });
+  // A late story boss while the room is held as loud as it gets.
+  await page.evaluate(() => { const O = __overdue; O.unlockAll(); O.startRun('story', 10); O.startWave(7); O.god(); window.__loud = setInterval(() => { O.game.noise.n = 1; }, 100); });
   await page.waitForTimeout(5000); // fixed-wait ok: warm-up of a real-time perf sample
-  const riot = await perfSample(page, 7);
-  await shot(page, 'perf-riot-boss');
-  record('perf', `story wing 10 boss in a full Riot game speed ≥ ${PERF.sim}x`, riot.sim >= PERF.sim, perfDetail(riot));
-  await perfChecks(page, 'story wing 10 boss, full Riot', riot);
-  await page.evaluate(() => clearInterval(window.__riot));
+  const loud = await perfSample(page, 7);
+  await shot(page, 'perf-loud-boss');
+  record('perf', `story wing 10 boss, as loud as it gets: game speed ≥ ${PERF.sim}x`, loud.sim >= PERF.sim, perfDetail(loud));
+  await perfChecks(page, 'story wing 10 boss, loud', loud);
+  await page.evaluate(() => clearInterval(window.__loud));
   // v1.26.2: boss rooms with the enemy count pushed to a real fight's peak (and 1.5x), CPU throttled 4x (a phone-ish core): JS frame = update + draw, median of 5 x 120 frames.
   // Judged on the throttled frame (<= 16.7 ms = a 60 fps budget); raster is not in these numbers (it runs in the GPU process), see TESTING.md.
   {

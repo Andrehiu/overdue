@@ -21,7 +21,6 @@
 // THE BELL AND THE DUEL. CSS px = screen space over everything (HUD); world px = the room, always AFTER renderLights().
 // | drawBell         | CSS px    | 60 x 92 at s = 1       | (ctx, x centre, y top, { drop 0..1, tolls 0..3, tt: seconds since the last toll, s }, env). Reduced motion: still, only the pips fill
 // | drawTollRing     | world px  | grows to o.R           | (ctx, { x, y: where the gunslinger enters, k 0..1, R }, env) one per toll. Reduced motion: draws nothing
-// | drawBankNow      | CSS px    | round the SHHH! button | (ctx, x, y, r of the button, { t }, env) while the bell tolls
 // | drawEdges        | CSS px    | the whole screen       | (ctx, W, H, k 0..1, env) the screen edges darken. Never covers the middle; BEFORE drawHandClose and drawDrawButton
 // | drawDrawButton   | CSS px    | radius r               | (ctx, x, y, r, { k 0..1: SHHH! turns into DRAW, now, pressed }, env)
 // | drawDuelRing     | world px  | radius o.r             | (ctx, { x, y, r: radius now, hit: the perfect radius (>= 2.6 e.r for the boss, 3 e.r for a Gunslinger, so it never covers a hand), band: +- px that count, stutter, t, nowT: seconds since now began (optional) }, env). The art lights up "now" itself: |r - hit| <= band, unless the game says it with o.now. r below the band = late
@@ -43,7 +42,7 @@
 //
 // Duel states in order: enter -> stare -> (bluff -> stare)* -> twitch -> draw -> shot | hit -> defeated. twitch (hand LOW, closed on the pen) = honest: the ring runs on.
 //   bluff (hand HIGH, open, empty) = a lie is coming: show the pose at least 0.35 s before the ring lies, then pass stutter: true. Watching the hand always wins.
-// With the states of src/duel.js: toll 1-3 -> drawBell, drawTollRing, drawBankNow · step-out -> enter, drawEdges, drawDrawButton k · stare -> stare · ring -> stare or bluff, drawDuelRing, drawHandClose
+// With the states of src/duel.js: toll 1-3 -> drawBell, drawTollRing · step-out -> enter, drawEdges, drawDrawButton k · stare -> stare · ring -> stare or bluff, drawDuelRing, drawHandClose
 //   · now -> twitch · result -> draw, then hit, defeated (clean) or shot (early, late), drawDuelResult, drawBounty · over -> idle. Every radius and progress is an input.
 // duelLayout(W, H, g, hit, btn, hero) gives the start radius and the close-up's place, so nothing leaves the screen or hides under the button.
 // The game supplies: when a duel starts, every speed and window, the bounty, sounds, and which enemies are frozen.
@@ -615,11 +614,6 @@ export function drawBell(ctx, x, y, o, env) {
 export function drawTollRing(ctx, o, env) {
   const k = clamp01(o.k ?? 0.5); if (!env.motion || k >= 1) return; const r = mix(20, o.R || 700, 1 - (1 - k) ** 2);
   ctx.globalAlpha = (1 - k) * 0.9; ring(ctx, o.x, o.y, r, 'rgba(20,10,8,0.5)', 13); ring(ctx, o.x, o.y, r, GOLD, 6); ctx.globalAlpha = (1 - k) * 0.4; ring(ctx, o.x, o.y, Math.max(0, r - 16), GOLD, 3); ctx.globalAlpha = 1;
-}
-const bankLabel = () => picture('wb|bank', 104, 30, (g) => { toon(g, (q) => { q.roundRect(3, 3, 98, 20, 8); }, '#e9dcff', { cx: 52, cy: 13, rx: 49, ry: 10 }, undefined, 3.6); sign(g, 'BANK NOW', 52, 13.6, 14, '#2a1546', 0, 88); });
-export function drawBankNow(ctx, x, y, r, o, env) {
-  const p = env.motion ? ((o && o.t) || 0) * 1.5 % 1 : 0.35; ctx.globalAlpha = 1 - p * 0.8; ring(ctx, x, y, r + 5 + p * 13, SIGN.violet, 5); ctx.globalAlpha = 1; ring(ctx, x, y, r + 4, INK, 6); ring(ctx, x, y, r + 4, '#e9dcff', 3.4);
-  const s0 = Math.max(0.8, r / 34), s = signScale(14, s0); ctx.drawImage(bankLabel(), x + 24 * s0 - 104 * s, y - r - 34 * s, 104 * s, 30 * s);
 }
 export function drawEdges(ctx, W, H, k, env) {
   const a = clamp01(env.motion ? k : k > 0 ? 1 : 0); if (!a) return;

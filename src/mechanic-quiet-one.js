@@ -8,8 +8,7 @@ import { newSqueaker, squeakerStep, newLongArm, longArmStep, longArmSpots, longA
 import { fitQuiet, fitFlicker, fitSqueaker, fitLongArm, fitWhisperer } from './fit/horror.js';
 import { figure, override } from './fit/common.js';
 import * as ART from './art/horror.js';
-import { NOISE } from './noise.js';
-import { game, player, arena, enemies, books, puddles, rings, settings, stats, sound, isStory, isNoisy, wingDef } from './state.js';
+import { game, player, arena, enemies, books, puddles, rings, settings, stats, sound, isStory, wingDef } from './state.js';
 import { puddleSlow } from './editions.js';
 import { Rng, hashString } from './util.js';
 import { addMechanic } from './mechanics.js';
@@ -20,6 +19,7 @@ import { lampList } from './render.js';
 import { shake, burst } from './effects.js';
 import { sim } from './sim.js';
 
+const PACE = QUIET.tiers[0];   // it hears every sound, but how loud the room is altogether never changes its ears or its pace
 const STEP_EVERY = 0.4;   // s between footstep sounds while moving: its aim needs them to lead (quiet-one.js)
 const KILL_LOUD = 0.8;    // in the game a monster going down carries further than the rules' default: it is what calls it to the crowd
 // The Whisperer's shout throws pages at where you are going, twice (warning: its whole fill, the last step 1.4 s).
@@ -53,7 +53,7 @@ function freeSpot(rng, taken, far) {
 function build() {
   const path = makePath(arena.walk || arena.solid, COLS, ROWS, CELL);
   R.path = path;
-  R.env = { W, H, player, playerSpeed: stats.speed, noise: 0, noiseEffect: true, sounds: [], path, free: path.free, targets: [], bookHits: [], lamps: lampList().map(([x, y]) => ({ x, y })), doors: [], reduced: { motion: false }, tiers: NOISE.tiers.slice(1).map((t) => t.at) };
+  R.env = { W, H, player, playerSpeed: stats.speed, noise: 0, noiseEffect: true, sounds: [], path, free: path.free, targets: [], bookHits: [], lamps: lampList().map(([x, y]) => ({ x, y })), doors: [], reduced: { motion: false }};
   R.q = newQuietOne(roomSeed('quiet'), R.env);
   R.fig = figure(1);
   R.lampFigs = R.env.lamps.map(() => ({}));
@@ -135,7 +135,7 @@ function step(dt) {
   env.bookHits.length = 0;
   if (q.pushCd <= 0) for (const b of books) if (b.life > 0 && Math.hypot(b.x - q.x, b.y - q.y) < q.r + b.r) { env.bookHits.push({ dx: b.vx, dy: b.vy }); b.life = 0; break; }
   env.playerSpeed = stats.speed * (puddles.length ? puddleSlow(puddles, player.x, player.y, player.r) : 1);
-  env.noise = game.noise.n; env.noiseEffect = isNoisy(); env.reduced.motion = !settings.motion;
+  env.noise = PACE; env.reduced.motion = !settings.motion;
   if (q.state === 'reach') strikeTargets(); else env.targets.length = 0;
   env.sounds = R.sounds;
   const events = quietStep(q, dt, env);

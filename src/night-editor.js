@@ -1,4 +1,4 @@
-// The Night Editor, rules only: the boss of chapter 5 of The Night Shift. An owl asleep at a desk that noise wakes, once per phase.
+// The Night Editor, rules only: the boss of chapter 5 of The Night Shift. An owl asleep at a desk that wakes by itself, once per phase.
 // Pure module (no DOM), own seeded random stream, unit-tested in test/night-editor.test.js. State names are the poses in src/art/night-editor.js.
 // The game owns drawing, sound, HP, damage and spawning; stepEditor() returns events for it to act on.
 //
@@ -7,23 +7,20 @@
 //              ('hit' in the art is a flash, not a rules state.)
 //
 // env = { W, H, player: {x, y, r}, playerVel: {x, y}, playerSpeed (unslowed), free(x, y) -> bool, slowAt(x, y) -> 0..1, dash (truthy while dashing),
-//         noise (0..1), shhh (true on the step SHHH! fires), hpFrac (hp / max), noiseEffect (default true) }
+//         shhh (true on the step SHHH! fires), hpFrac (hp / max) }
 // EVENTS       {type:'state', from, to} · {type:'warn', what, time, x, y} · {type:'hit', by, damage, x, y} · {type:'phase', phase}
-//              {type:'woke', phase, anger, bonus} (bonus = share of the room's fines to add) · {type:'shushed'} · {type:'adds', n} (spawn ordinary monsters)
+//              {type:'woke', phase} · {type:'shushed'} · {type:'adds', n} (spawn ordinary monsters)
 //              {type:'pages', by, list:[{x, y, vx, vy, life}]} (spawn as enemy pages; no wing speed multiplier) · {type:'thud', x, y, r} · {type:'dead'}
 import { clamp, Rng, hashString, angleDiff } from './util.js';
-import { NOISE, tierIndex } from './noise.js';
 
 /** Every number in one block. Distances in px, times in s. */
 export const EDITOR = {
   r: 40,
   hpMult: 0.79,                        // x the chapter's normal boss HP
   react: 0.25,                         // every attack can be escaped by a player who starts this long after the warning
-  sleep: [11, 4, 4], minSleep: 1.2,    // silent sleep per phase (it always wakes by itself); noise shortens it
-  wakeBoost: 3, quietAt: 0.1, loudAt: 0.9,
+  sleep: [6, 2.5, 2.5],                // s asleep per phase
   stir: 1.2, settle: 1.2, sleepDmg: 0.5, phaseAt: [0.66, 0.33],
-  rest: [0.6, 0.5, 0.45], haste: 0.3, // pause between attacks, shortened by anger (warnings never change)
-  finesShare: 0.15,                    // x the noise tier's bonus, per wake
+  rest: [0.55, 0.46, 0.41],            // pause between attacks
   addsEvery: 6, adds: 2,
   attacks: [['pen', 'stamp'], ['pen', 'stamp', 'storm'], ['pen', 'stamp', 'storm']], chain: [1, 1, 2],
   pen: { warn: 0.8, strike: 0.35, len: 440, w: 56 },
@@ -36,7 +33,6 @@ export const EDITOR = {
 export const editorHp = (bossHp) => Math.round(bossHp * EDITOR.hpMult);
 /** Where the desk stands. */
 export const editorHome = (W, H) => ({ x: W / 2, y: Math.max(120, H * 0.27) });
-const loudness = (n) => clamp((n - EDITOR.quietAt) / (EDITOR.loudAt - EDITOR.quietAt), 0, 1);
 
 const bodyFree = (env, x, y, r) => x >= r && y >= r && x <= env.W - r && y <= env.H - r
   && (!env.free || (env.free(x - r, y) && env.free(x + r, y) && env.free(x, y - r) && env.free(x, y + r)));
@@ -84,7 +80,7 @@ export function tellDanger(tell, x, y, r) {
 
 export function newEditor(seed, env) {
   const at = editorHome(env.W, env.H);
-  return { type: 'nighteditor', x: at.x, y: at.y, r: EDITOR.r, state: 'asleep', pose: 'asleep', t: 0, dur: 0, k: 0, phase: 1, anger: 0, wake: 0,
+  return { type: 'nighteditor', x: at.x, y: at.y, r: EDITOR.r, state: 'asleep', pose: 'asleep', t: 0, dur: 0, k: 0, phase: 1, wake: 0,
     aim: Math.PI / 2, look: Math.PI / 2, under: false, contact: false, dmgMult: EDITOR.sleepDmg, shushed: false, tell: null, chain: 0, last: null,
     addsT: EDITOR.addsEvery / 2, dead: false, rng: new Rng(hashString(`night-editor:${seed}`)) };
 }
@@ -139,19 +135,19 @@ function strike(e, env, ev) {
   }
 }
 
-const restFor = (e) => EDITOR.rest[e.phase - 1] / (1 + EDITOR.haste * e.anger);
+const restFor = (e) => EDITOR.rest[e.phase - 1];
 
 export function stepEditor(e, dt, env) {
   const ev = [];
   if (e.dead) return ev;
   e.t += dt;
-  const noise = env.noiseEffect === false ? 0 : env.noise || 0, frac = env.hpFrac ?? 1;
+  const frac = env.hpFrac ?? 1;
   e.look = Math.atan2(env.player.y - e.y, env.player.x - e.x);
   if (frac <= 0 && e.state !== 'defeated') { e.tell = null; enter(e, 'defeated', ev, EDITOR.dead); }
   const want = frac <= EDITOR.phaseAt[1] ? 3 : frac <= EDITOR.phaseAt[0] ? 2 : 1;
   // A warned attack always finishes; then it settles back to sleep for the next phase.
   if (want > e.phase && (e.state === 'awake' || e.state === 'asleep' || e.state === 'stirring')) {
-    e.phase = want; e.shushed = false; e.wake = 0; e.anger = 0; e.chain = 0; e.last = null; e.tell = null;
+    e.phase = want; e.shushed = false; e.wake = 0; e.chain = 0; e.last = null; e.tell = null;
     ev.push({ type: 'phase', phase: want });
     enter(e, 'settling', ev, EDITOR.settle);
   }
@@ -161,13 +157,12 @@ export function stepEditor(e, dt, env) {
     if (e.addsT <= 0) { e.addsT = EDITOR.addsEvery; ev.push({ type: 'adds', n: EDITOR.adds }); }
   }
   if (s === 'asleep') {
-    e.wake = Math.min(1, e.wake + (dt * (1 + EDITOR.wakeBoost * loudness(noise))) / EDITOR.sleep[e.phase - 1]);
-    if (e.wake >= 1 && e.t >= EDITOR.minSleep) enter(e, 'stirring', ev, EDITOR.stir);
+    e.wake = Math.min(1, e.wake + dt / EDITOR.sleep[e.phase - 1]);
+    if (e.wake >= 1) enter(e, 'stirring', ev, EDITOR.stir);
   } else if (s === 'stirring') {
     if (env.shhh && !e.shushed) { e.shushed = true; e.wake = 0; ev.push({ type: 'shushed' }); enter(e, 'asleep', ev); }
     else if (e.t >= e.dur) {
-      e.anger = loudness(noise);
-      ev.push({ type: 'woke', phase: e.phase, anger: e.anger, bonus: env.noiseEffect === false ? 0 : NOISE.tiers[tierIndex(noise)].bonus * EDITOR.finesShare });
+      ev.push({ type: 'woke', phase: e.phase });
       enter(e, 'awake', ev, restFor(e));
     }
   } else if (s === 'awake') {

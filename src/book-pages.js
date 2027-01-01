@@ -1,10 +1,10 @@
 // "How this book works": two pages per book, the first time a player starts a room of it (the screen: src/page-screen.js, the pictures: src/page-pics.js).
-// Pure module (no DOM), unit-tested in test/book-pages.test.js. The words must stay true to the rules: noise-tide.js, quiet-one.js, duel.js, vines.js, gears.js, ink.js.
+// Pure module (no DOM), unit-tested in test/book-pages.test.js. The words must stay true to the rules: upgrades.js (shhhCd), noise-tide.js, quiet-one.js, duel.js, vines.js, gears.js, ink.js.
 import { bookOf } from './books.js';
 
 /** Per book: the left page (what happens), the right page (what you do). tag = the corner label, pic = a key of PICS. */
 export const BOOK_PAGES = {
-  nightshift: [{ tag: 'Loud', pic: '1a', text: 'Loud pays a bonus for every kill, but more enemies come.' }, { tag: 'SHHH!', pic: '1b', text: 'SHHH! banks the bonus. A hit drops half of it.' }],
+  nightshift: [{ tag: 'Move', pic: '1a', text: 'Your books fly by themselves. Keep moving and clear the room.' }, { tag: 'SHHH!', pic: '1b', text: 'SHHH! pushes them back. Wait a moment and it is ready again.' }],
   sunken: [{ tag: 'Loud', pic: '2a', text: 'Water rises to the green arrows, faster when loud. It slows you.' }, { tag: 'SHHH!', pic: '2b', text: 'Each SHHH! lets the water down one mark.' }],
   horror: [{ tag: 'Loud', pic: '3a', text: 'The Quiet One hunts by sound. Even SHHH! calls it.' }, { tag: 'Quiet', pic: '3b', text: 'Nothing can kill it. Go quiet and walk away.' }],
   western: [{ tag: 'Wait', pic: '4a', text: 'The bell rings: a duel! Watch his hand, and wait.' }, { tag: 'Now!', pic: '4b', text: 'His hand drops? Tap DRAW to clear the room.' }],

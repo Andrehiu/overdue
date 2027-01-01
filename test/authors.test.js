@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { setGrid, gridForAspect, generateArena, isSolidPx, SHAPES, WATER_SHAPES, HULL_SHAPE, CELL, W, H } from '../src/arena.js';
 import { Rng, pushCircleOutOfRect } from '../src/util.js';
 import { calm } from '../src/authors/common.js';
-import night, { NIGHT, stampRadius } from '../src/authors/author-night.js';
+import night, { NIGHT } from '../src/authors/author-night.js';
 import sunken, { SUNKEN } from '../src/authors/author-sunken.js';
 import horror, { HORROR } from '../src/authors/author-horror.js';
 import western, { WESTERN, shotLine } from '../src/authors/author-western.js';
@@ -153,10 +153,9 @@ for (const rules of KINDS) {
   });
 }
 
-test('night: three stamps 0.45 s apart, wider when the room is Rowdy or a Riot', () => {
+test('night: three stamps 0.45 s apart', () => {
   assert.deepEqual([NIGHT.stamps, NIGHT.gap], [3, 0.45]);
   assert.ok(NIGHT.warn >= 0.6);
-  assert.ok(stampRadius(0) < stampRadius(2) && stampRadius(2) < stampRadius(3));
 });
 
 test('sunken: under water it can\'t be hit, and flooded floor makes the splash wider', () => {

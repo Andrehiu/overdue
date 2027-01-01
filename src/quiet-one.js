@@ -1,7 +1,7 @@
 // The Quiet One (book 3, The Horror): a former librarian with no mouth who hunts by sound and can't be killed.
 // Pure rules (no DOM), unit-tested in test/quiet-one.test.js. It learns where things are ONLY from the sounds in env.sounds;
 // the player's position is used just to keep the appearance distance and to test whether a strike landed.
-// The game owns drawing, audio, damage and the noise meter; step() returns events for it to act on.
+// The game owns drawing, audio and damage; step() returns events for it to act on.
 //
 // env = { W, H, player: {x, y, r}, playerSpeed, noise: 0..1, noiseEffect (false = ignore the meter),
 //         sounds: [{x, y, loud, kind}] (this step only), path(x0, y0, x1, y1) -> unit {x, y} or null,

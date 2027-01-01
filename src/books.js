@@ -6,7 +6,7 @@ let built = EXISTING_WINGS;         // how many wings exist now; story.js raises
 export const setBuiltWings = (n) => { built = n; };
 // This is the one list of books: names, rules, spine colours and wings. src/art/shelf.js only draws them.
 export const BOOKS = [
-  { id: 'nightshift', name: 'The Night Shift', rule: 'Louder pays more, and wakes more.', spine: '#2f6fc0', main: [1, 2, 4, 7, 10], lost: [3, 5, 6, 8, 9], boss: 'The Night Editor' },
+  { id: 'nightshift', name: 'The Night Shift', rule: 'Clear a room, then choose the next door.', spine: '#2f6fc0', main: [1, 2, 4, 7, 10], lost: [3, 5, 6, 8, 9], boss: 'The Night Editor' },
   { id: 'sunken', name: 'The Sunken Stacks', rule: 'The tide rises. Loud raises it faster.', spine: '#1f9a8c', main: [11, 13, 15, 17, 18], lost: [12, 14, 16], boss: 'Old Inkmaw' },
   { id: 'horror', name: 'The Horror', rule: "The Quiet One hunts by sound, and nothing can kill it.", spine: '#6a4fb0', main: [19, 20, 21, 22, 23], lost: [], boss: 'Mort Script' },
   { id: 'western', name: 'The Western', rule: 'When the bell rings, draw in time to clear the room.', spine: '#c98a45', main: [24, 25, 26, 27, 28], lost: [], boss: null },

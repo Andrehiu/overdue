@@ -6,7 +6,7 @@
 //   node scripts/qa/trace.mjs --compare <file>   replay and name the first second (and fields) that differ, per room
 //   options: --jobs=N (default 4 or the CPU count) · --only=<part of a case name>, e.g. --only="wing 15"
 //   --pixels also draws the frame every 5th game second and hashes the canvas (for moving drawing code; record and compare with the same flag)
-// Build cases play the 12 perks at 3/3 with their Masterworks (and the combos those unlock), and noise at Riot with a SHHH!.
+// Build cases play the 12 perks at 3/3 with their Masterworks (and the combos those unlock), and a loud room with a SHHH!.
 // Needs the ?debug=1 hooks (window.__overdue). Same commit and browser => identical files.
 import { chromium } from 'playwright';
 import { execFileSync } from 'node:child_process';
@@ -97,7 +97,7 @@ function play({ mode, wing, room, kind, seed, seconds, bossDamage, perks, riot, 
       [g.state, g.kills, r(g.score), r(g.fines), g.tidePh, g.event?.kind || ''],
       [a.shape, fnv(Array.from(a.walk || a.solid).join(''))],
     ];
-    if (perks) world.push(xy(o.zaps.map((z) => ({ x: z.pts[0], y: z.pts[1], r: z.pts.length }))), [r(g.noise.n), r(g.noise.pot), g.noise.banked, g.noise.shushes], o.counts().flashes);
+    if (perks) world.push(xy(o.zaps.map((z) => ({ x: z.pts[0], y: z.pts[1], r: z.pts.length }))), [r(g.noise.n), g.noise.shushes], o.counts().flashes);
     return {
       t, hash: fnv(JSON.stringify(world)), state: g.state,
       enemies: c.enemies, types: Object.keys(types).sort().map((k) => `${k}:${types[k]}`).join(' '),
@@ -115,7 +115,7 @@ function play({ mode, wing, room, kind, seed, seconds, bossDamage, perks, riot, 
     o.setBotInput({ x: Math.cos(t * 0.8), y: Math.sin(t * 0.8) });   // a wide circle
     if (i % 40 === 15) o.actions.dash = true;
     if (i % 70 === 35) { o.actions.shhh = true; if (riot) g.noise.n = 1; }
-    if (riot && i % 70 === 5) g.noise.n = 0.95;   // kills and pages at Riot before the SHHH!
+    if (riot && i % 70 === 5) g.noise.n = 0.95;   // a loud room before the SHHH!
     o.stepN(STEPS);
     if (i % 10 === 9) {
       const s = snap((i + 1) / 10);

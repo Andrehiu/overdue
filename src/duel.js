@@ -23,29 +23,27 @@
 //   duelStart                 stop auto-throw            throwsOn          resume auto-throw
 //   freeze / unfreeze         enemies and their pages (during the tolls and draw only when the chapter freezes the crowd; always during a volley)
 //   toll {n}                  ring the bell
-//   shhh                      the player tapped during the tolls: do the normal SHHH! (bank)
+//   shhh                      the player tapped during the tolls: do the normal SHHH!
 //   stepOut {target, boss}    pick the gunslinger (target = the enemy id the player called, else null)
 //   swap {button}             'draw' | 'shhh'
 //   stare · ring {dur} · hand {pose} · bluff {kind} · now {window}
 //   result {result, tier}
 //   volleyStart {targets, times, noisy:false}     ids in shot order; times = planned s from now
-//   shot {id, x, y, n, of, last, boss, coins}     beat that enemy now (kills add no noise, pay their normal coins); add `coins` to the unbanked bonus.
+//   shot {id, x, y, n, of, last, boss, coins}     beat that enemy now (kills pay their normal coins); add `coins` to the fines.
 //                                                 boss: true = don't kill it, take bossDamage(hp, maxHp). last = the huge book
 //   volleyEnd {coins, aborted}                    `coins` = the bounty left over (the last target was gone): add it too
 //   enemyShot {damage, flight, dodgeable}         the gunslinger shoots first; DASH dodges it
-//   noiseUp {tiers, to}       raise noise to at least `to`
 //   abort {reason}            'playerDown' | 'gunslingerDown' | 'noEnemies' | 'cancelled'
 //
-// env (what the game passes in): { noise 0..1, roomT s, enemies (alive, including the gunslinger), stunned, bossWarning, playerDown,
+// env (what the game passes in): { ready (SHHH! can go off: chapter 4's call), roomT s, enemies (alive, including the gunslinger), stunned, bossWarning, playerDown,
 //   gunslingerAlive (only read after stepOut), nearest (px to the closest enemy), roomFines, bossHp (0..1, boss room only),
 //   player {x, y}, targets [{id, x, y, boss?, gunslinger?}] (every enemy on the screen), isAlive(id) (optional, read during a volley) }
 
 import { Rng, hashString } from './util.js';
 
 export const DUEL = {
-  tierAt: [0, 0.3, 0.6, 0.88],             // noise tiers Quiet, Murmur, Rowdy, Riot (same marks as the noise meter)
   toll: 0.55, tolls: 3, stepOut: 0.6, dead: 0.35, result: 0.7,
-  stare: [[0.8, 1.5], [0.7, 1.3], [0.6, 1.2], [0.5, 1.1]],   // [min, max] s by tier
+  stare: [[0.8, 1.5], [0.7, 1.3], [0.6, 1.2], [0.5, 1.1]],   // [min, max] s by step of difficulty (CHAPTERS: `tier`)
   ring: [1.5, 1.3, 1.1, 0.9],              // s for the ring to close, by tier (x chapter ringScale)
   lag: [0.3, 0.283, 0.267, 0.25],          // the clean window by tier (s): it opens as the hand drops and the ring's band lights
   settle: 0.05,                            // step() calls 'late' this long after the window, so a queued tap is still judged by its own time
@@ -56,37 +54,35 @@ export const DUEL = {
   volley: { beat: 0.15, from: 0.09, to: 0.04, pause: 0.2, max: 1.0 },   // gaps go from `from` to `to`; all of it, beat and pause too, within `max`
   bossHit: 0.12,                           // share of max health the boss loses to a clean draw; it can never be the last hit
   shot: { damage: 1, flight: 0.45 },
-  bounty: [0.15, 0.25, 0.4, 0.6],          // share of the room's fines for a clean draw, by tier
   firstAt: 5, spread: 6,                   // auto duels: not before firstAt s, plus up to `spread` s at random
   calm: 110, patience: 15,                 // no enemy closer than `calm` px; after `patience` s of waiting, any distance
-  callTier: 2,                             // 'player' chapters: from Rowdy the player calls it
-  callHold: 0.4,                           // ... by holding SHHH! this long
+  callHold: 0.4, callBy: 12,               // 'player' chapters: you call it by holding SHHH! this long, once a room; uncalled, it comes by itself this much later
   bossMarks: [0.75, 0.5, 0.25], bossWait: 8,   // boss duels at these health shares; a duel that can't start within bossWait s is dropped
 };
 
-/** Chapter settings: bluff = chance of a bluff, crowdFrozen, caller 'auto' | 'player', ringScale (>1 = slower ring), boss = the boss room's duels. */
+/** Chapter settings: bluff = chance of a bluff, crowdFrozen, caller 'auto' | 'player', ringScale (>1 = slower ring),
+ *  tier = how hard it is (0..3: the stare, the ring and the clean window), bounty = share of the room's fines for a clean draw, boss = the boss room's duels. */
 export const CHAPTERS = {
-  1: { bluff: 0, crowdFrozen: true, caller: 'auto', ringScale: 1.25 },    // High Noon
-  2: { bluff: 0.7, crowdFrozen: true, caller: 'auto', ringScale: 1 },     // The Saloon
-  3: { bluff: 0.35, crowdFrozen: false, caller: 'auto', ringScale: 1 },   // The Night Train
-  4: { bluff: 0.35, crowdFrozen: false, caller: 'player', ringScale: 1 }, // Wanted
-  5: { bluff: 0.35, crowdFrozen: false, caller: 'auto', ringScale: 1,     // The Fastest Pen
+  1: { bluff: 0, crowdFrozen: true, caller: 'auto', ringScale: 1.25, tier: 0, bounty: 0.15 },    // High Noon
+  2: { bluff: 0.7, crowdFrozen: true, caller: 'auto', ringScale: 1, tier: 1, bounty: 0.25 },     // The Saloon
+  3: { bluff: 0.35, crowdFrozen: false, caller: 'auto', ringScale: 1, tier: 1, bounty: 0.25 },   // The Night Train
+  4: { bluff: 0.35, crowdFrozen: false, caller: 'player', ringScale: 1, tier: 2, bounty: 0.4 }, // Wanted
+  5: { bluff: 0.35, crowdFrozen: false, caller: 'auto', ringScale: 1, tier: 2, bounty: 0.4,     // The Fastest Pen
     boss: [{ bluff: 0, crowdFrozen: true }, { bluff: 1, crowdFrozen: true }, { bluff: 0, crowdFrozen: false }] },
 };
 
 const RUNNING = ['toll', 'stepOut', 'stare', 'ring', 'now'];
-export const tierFor = (noise) => DUEL.tierAt.reduce((best, at, i) => ((noise || 0) >= at - 1e-9 ? i : best), 0);
 
 /** `opts` overrides chapter settings; `duels: false` plays the book without duels. */
 export function createDuel(seed, chapter = 1, opts = {}) {
-  const d = { seed, chapter, cfg: { duels: true, ...(CHAPTERS[chapter] || CHAPTERS[1]), ...opts }, rng: new Rng(hashString(`duel:${seed}:${chapter}`)), lastBluff: false, armed: true };
+  const d = { seed, chapter, cfg: { duels: true, ...(CHAPTERS[chapter] || CHAPTERS[1]), ...opts }, rng: new Rng(hashString(`duel:${seed}:${chapter}`)), lastBluff: false };
   return startRoom(d);
 }
 
-/** Call at every new room (after cancel() if a duel may still run). `boss: true` in the boss room. The random stream, the no-double-bluff memory and Wanted's call carry over. */
+/** Call at every new room (after cancel() if a duel may still run). `boss: true` in the boss room. The random stream and the no-double-bluff memory carry over. */
 export function startRoom(d, { boss = false } = {}) {
   return Object.assign(d, { state: 'idle', clock: 0, stateAt: 0, stateLen: 0, boss: boss && !!d.cfg.boss, done: 0, waited: 0, plan: null,
-    autoAt: DUEL.firstAt + d.rng.next() * DUEL.spread, target: null, toll: 0, tier: 0, hand: 'stare', handAt: 0, lie: null, result: null, t: null, volley: null, called: false });
+    autoAt: DUEL.firstAt + d.rng.next() * DUEL.spread + (d.cfg.caller === 'player' ? DUEL.callBy : 0), target: null, toll: 0, tier: 0, hand: 'stare', handAt: 0, lie: null, result: null, t: null, volley: null, called: false });
 }
 
 /** True while a duel runs: the room must not be finished. */
@@ -136,9 +132,9 @@ function begin(d, env, target, ev) {
   ev.push({ type: 'toll', n: 1 });
 }
 
-/** Is a call available right now? While it is, SHHH! acts on release (a tap banks) and holding it calls the duel. */
-export const canCall = (d, env) => !!(d.cfg.duels && d.cfg.caller === 'player' && !d.boss && d.state === 'idle' && d.armed
-  && tierFor(env.noise) >= DUEL.callTier && env.roomT >= DUEL.firstAt && !blocked(env));
+/** Is a call available right now? While it is, SHHH! acts on release (a tap is the plain SHHH!) and holding it calls the duel. */
+export const canCall = (d, env) => !!(d.cfg.duels && d.cfg.caller === 'player' && !d.boss && d.state === 'idle' && !d.done && env.ready !== false
+  && env.roomT >= DUEL.firstAt && !blocked(env));
 
 /** Who steps out on a call: the nearest elite, else the nearest enemy. Bosses never. */
 export function pickTarget(targets = [], from = { x: 0, y: 0 }) {
@@ -157,14 +153,14 @@ export function holdCall(d, held, env) {
 }
 
 /**
- * Chapter 4: the player calls the duel on enemy `target`. One call each time the noise climbs to Rowdy: it comes back only after the noise
- * has been below Rowdy again. Returns events ([] = refused: too quiet, used up, too early, or a bad moment).
+ * Chapter 4: the player calls the duel on enemy `target`, once a room, whenever SHHH! is ready. Returns events ([] = refused: already
+ * fought, SHHH! not ready, too early, or a bad moment).
  */
 export function call(d, env, target = null) {
   const ev = [];
   if (canCall(d, env)) {
     begin(d, env, target, ev);
-    d.armed = false; d.called = true;
+    d.called = true;
   }
   return ev;
 }
@@ -178,7 +174,6 @@ function maybeStart(d, dt, env, ev) {
     return;
   }
   if (d.done > 0 || env.roomT < d.autoAt || blocked(env)) return;
-  if (d.cfg.caller === 'player' && tierFor(env.noise) >= DUEL.callTier) return;   // loud enough: the player decides
   d.waited += dt;
   if (env.nearest !== undefined && env.nearest < DUEL.calm && d.waited < DUEL.patience) return;
   begin(d, env, null, ev);
@@ -186,7 +181,7 @@ function maybeStart(d, dt, env, ev) {
 
 // The whole duel after the tolls is laid out at step-out, in clock time, so a tap is judged against fixed moments, never against frames.
 function layout(d, at, env) {
-  const tier = tierFor(env.noise), rng = d.rng, T = DUEL.ring[tier] * d.cfg.ringScale;
+  const tier = d.cfg.tier, rng = d.rng, T = DUEL.ring[tier] * d.cfg.ringScale;
   const stareAt = at + DUEL.stepOut, ringAt = stareAt + rng.float(DUEL.stare[tier][0], DUEL.stare[tier][1]);
   const bluff = !d.lastBluff && d.plan.bluff > 0 && rng.chance(d.plan.bluff);
   d.lastBluff = bluff;
@@ -225,7 +220,7 @@ function startVolley(d, at, env, ev) {
   if (!d.plan.froze) { d.plan.froze = true; ev.push({ type: 'freeze' }); }
   const list = volleyOrder(env.targets || [], env.player), gaps = volleyGaps(list.length);
   d.volley = { queue: list.map((t, i) => ({ t, gap: gaps[i] })), prevAt: at, fired: 0, of: list.length,
-    coins: Math.max(1, Math.round((env.roomFines || 0) * DUEL.bounty[d.tier])) };
+    coins: Math.max(1, Math.round((env.roomFines || 0) * d.cfg.bounty)) };
   let sum = 0;
   ev.push({ type: 'volleyStart', targets: list.map((t) => t.id), times: gaps.map((g) => (sum += g)), noisy: false });
   enter(d, 'volley', at, sum);
@@ -265,12 +260,10 @@ function resolve(d, result, at, env, ev) {
   if (result === 'clean') return startVolley(d, at, env, ev);
   release(d, ev);
   enter(d, 'result', at, DUEL.result);
-  const to = DUEL.tierAt[Math.min(DUEL.tierAt.length - 1, tierFor(env.noise) + 1)];
   if (result === 'late') ev.push({ type: 'enemyShot', ...DUEL.shot, dodgeable: true });
-  ev.push({ type: 'noiseUp', tiers: 1, to });
 }
 
-const moreDuels = (d) => (d.boss ? d.done < DUEL.bossMarks.length : d.cfg.caller === 'player');
+const moreDuels = (d) => d.boss && d.done < DUEL.bossMarks.length;
 
 function abort(d, reason, ev) {
   const consumed = d.state !== 'toll';
@@ -278,7 +271,6 @@ function abort(d, reason, ev) {
   release(d, ev);
   ev.push({ type: 'abort', reason });
   if (consumed) d.done++;
-  else if (d.called) d.armed = true;   // the call was never used
   d.hand = 'stare'; d.handAt = d.clock;
   enter(d, consumed && !moreDuels(d) ? 'over' : 'idle', d.clock, 0);
 }
@@ -296,7 +288,6 @@ export function step(d, dt, env) {
   const ev = [];
   if (!d.cfg.duels) return ev;
   d.clock += dt;
-  if (tierFor(env.noise) < DUEL.callTier) d.armed = true;
   if (d.state === 'volley') {
     if (env.playerDown) { endVolley(d, d.clock, ev, true); enter(d, 'over', d.clock, 0); } else runVolley(d, env, ev);
     return ev;

@@ -174,7 +174,7 @@ function drawDuelScene(ctx, D, S, time, dt, key, Rm, bg, small) {
   if (F) fanScore(ctx, F, D.t, SPOT[0] + 200, SPOT[1], T.bounty, env);
   css(() => {
     if (P === 'bell' || P === 'enter') W.drawBell(ctx, w / 2, 0, { drop: P === 'enter' ? Math.max(0, 1 - D.t / 0.3) : D.drop, tolls: D.tolls, tt: D.tt, s: z }, env);
-    if (P === 'bell') { W.drawDrawButton(ctx, bx, by, br, { k: 0 }, env); if (D.tolls) W.drawBankNow(ctx, bx, by, br, { t: D.t }, env); } else if (dueling) W.drawDrawButton(ctx, bx, by, br, { k: P === 'enter' ? D.morph : ['clean', 'early', 'late'].includes(P) ? Math.max(0, 1 - Math.max(0, D.t - 0.6) * 3) : 1, now: P === 'twitch' && Math.abs(D.r - D.hit) <= D.band, pressed: P === 'clean' && D.t < 0.15 }, env);
+    if (P === 'bell') { W.drawDrawButton(ctx, bx, by, br, { k: 0 }, env); } else if (dueling) W.drawDrawButton(ctx, bx, by, br, { k: P === 'enter' ? D.morph : ['clean', 'early', 'late'].includes(P) ? Math.max(0, 1 - Math.max(0, D.t - 0.6) * 3) : 1, now: P === 'twitch' && Math.abs(D.r - D.hit) <= D.band, pressed: P === 'clean' && D.t < 0.15 }, env);
     if (['stare', 'bluff', 'twitch'].includes(P)) W.drawHandClose(ctx, LY.hand.x, LY.hand.y, LY.hand.w, LY.hand.h, { who: D.who, state: P, t: D.t }, env);
   });
 }

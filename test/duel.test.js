@@ -6,7 +6,7 @@ import { Rng } from '../src/util.js';
 const { DUEL, CHAPTERS } = D;
 const DT = 1 / 60;
 const crowd = (n) => [...Array.from({ length: n - 1 }, (_, i) => ({ id: i + 1, x: 100 + 50 * Math.cos(i), y: 100 + 50 * Math.sin(i * 2) })), { id: 99, x: 101, y: 101, gunslinger: true }];
-const env = (o = {}) => ({ noise: 0, roomT: 30, enemies: 5, roomFines: 40, nearest: 300, gunslingerAlive: true, player: { x: 0, y: 0 }, targets: crowd(5), ...o });
+const env = (o = {}) => ({ ready: true, roomT: 30, enemies: 5, roomFines: 40, nearest: 300, gunslingerAlive: true, player: { x: 0, y: 0 }, targets: crowd(5), ...o });
 const types = (ev) => ev.map((e) => e.type);
 /** Step until `pred(events, view)`; returns every event seen. */
 function until(d, pred, e = env(), dt = DT, max = 4000) {
@@ -19,7 +19,8 @@ function until(d, pred, e = env(), dt = DT, max = 4000) {
   assert.fail(`never got there (state ${d.state})`);
 }
 const to = (d, state, e) => until(d, () => d.state === state, e);
-const duelAt = (chapter, noise = 0, seed = 1, opts = {}) => { const d = D.createDuel(seed, chapter, opts); to(d, 'toll', env({ noise })); return d; };
+const duelAt = (chapter, tier = CHAPTERS[chapter].tier, seed = 1, opts = {}) => { const d = D.createDuel(seed, chapter, { tier, ...opts }); to(d, 'toll', env()); return d; };
+const TIERS = [0, 1, 2, 3];
 /** A tap `rel` seconds after the moment `key` of the running duel, pressed between two frames. */
 function tapAt(d, key, rel, e) {
   const target = d.t[key] + rel;
@@ -42,13 +43,13 @@ test('every state in order, with its events; progress runs 0..1', () => {
   }
   assert.deepEqual(seen, ['toll1', 'toll2', 'toll3', 'stepOut', 'stare', 'ring', 'now', 'result', 'over']);
   assert.deepEqual(types(all), ['duelStart', 'freeze', 'toll', 'toll', 'toll', 'stepOut', 'swap', 'stare', 'ring', 'hand', 'now',
-    'swap', 'result', 'unfreeze', 'throwsOn', 'enemyShot', 'noiseUp']);
+    'swap', 'result', 'unfreeze', 'throwsOn', 'enemyShot']);
   assert.equal(D.view(d).button, 'shhh');
 });
 
-test('clean: one shot per enemy, the gunslinger last; the bounty by tier, counted up shot by shot; no noise, no enemy shot', () => {
-  const bounties = DUEL.tierAt.map((noise) => {
-    const e = env({ noise }), d = duelAt(1, noise);
+test('clean: one shot per enemy, the gunslinger last; the bounty of each chapter, counted up shot by shot; no enemy shot', () => {
+  const bounties = Object.keys(CHAPTERS).map((chapter) => {
+    const e = env(), d = duelAt(+chapter);
     to(d, 'ring', e);
     const { events } = tapAt(d, 'perfectAt', 0, e);
     assert.equal(result(events), 'clean');
@@ -56,12 +57,14 @@ test('clean: one shot per enemy, the gunslinger last; the bounty by tier, counte
     assert.deepEqual(shots.map((x) => x.id).sort((a, b) => a - b), [1, 2, 3, 4, 99]);
     assert.ok(shots.at(-1).id === 99 && shots.at(-1).last && shots.filter((x) => x.last).length === 1);
     assert.deepEqual(shots.map((x) => x.n), [1, 2, 3, 4, 5]);
-    assert.ok(!types(all).includes('noiseUp') && !types(all).includes('enemyShot'));
+    assert.ok(!types(all).includes('enemyShot'));
     assert.equal(all.find((x) => x.type === 'volleyStart').noisy, false);
-    assert.deepEqual(types(all.slice(-3)), ['volleyEnd', 'unfreeze', 'throwsOn']);
+    assert.ok(types(all.slice(-3)).includes('volleyEnd') && types(all).at(-1) === 'throwsOn');
     return shots.reduce((a, x) => a + x.coins, 0) + all.find((x) => x.type === 'volleyEnd').coins;
   });
-  assert.deepEqual(bounties, [6, 10, 16, 24]);
+  assert.deepEqual(bounties, Object.values(CHAPTERS).map((c) => Math.round(40 * c.bounty)));
+  assert.deepEqual(bounties, [...bounties].sort((a, b) => a - b), 'a harder duel never pays less');
+  const tiers = Object.values(CHAPTERS).map((c) => c.tier); assert.deepEqual(tiers, [...tiers].sort(), 'never easier than the chapter before');
 });
 
 test('volley: at most 1.0 s with 1, 10 and 60 enemies, gaps speed up, the crowd frozen and the player safe even when the crowd moves', () => {
@@ -123,15 +126,14 @@ test('a boss takes 12% and never dies of it', () => {
   assert.equal(D.bossDamage(1, 1000), 0);
 });
 
-test('early: a miss, noise up one tier, no shot; late: the gunslinger shoots once', () => {
-  const e = env({ noise: 0.35 });
-  let d = duelAt(1, 0.35);
+test('early: a miss, no shot; late: the gunslinger shoots once', () => {
+  const e = env();
+  let d = duelAt(1);
   to(d, 'ring', e);
   let { events } = tapAt(d, 'openAt', -0.02, e);
   assert.equal(result(events), 'early');
-  assert.equal(events.find((x) => x.type === 'noiseUp').to, 0.6);
   assert.ok(!types(events).includes('enemyShot') && !types(events).includes('hugeBook') && !types(events).includes('bounty'));
-  d = duelAt(1, 0.35);
+  d = duelAt(1);
   to(d, 'ring', e);
   ({ events } = tapAt(d, 'lateAt', 0.01, e));
   assert.equal(result(events), 'late');
@@ -141,14 +143,14 @@ test('early: a miss, noise up one tier, no shot; late: the gunslinger shoots onc
   assert.equal(D.tap(d, 0, e).used, false, 'after the result the button is SHHH! again');
 });
 
-test('the window: at least 0.30 s at the slowest, never under 0.18 s at Riot, and a tap is judged by its own time', () => {
+test('the window: at least 0.30 s at the slowest, never under 0.18 s at the hardest, and a tap is judged by its own time', () => {
   for (let tier = 0; tier < 4; tier++) {
     const w = DUEL.lag[tier];
     assert.ok(w >= (tier === 0 ? 0.3 : 0.18), `tier ${tier}: ${w}`);
-    if (tier) assert.ok(w <= DUEL.lag[tier - 1] && DUEL.ring[tier] < DUEL.ring[tier - 1], 'louder = faster');
-    const noise = DUEL.tierAt[tier], e = env({ noise });
+    if (tier) assert.ok(w <= DUEL.lag[tier - 1] && DUEL.ring[tier] < DUEL.ring[tier - 1], 'harder = faster');
+    const e = env();
     for (const [key, rel, want] of [['openAt', -0.001, 'early'], ['openAt', 0.001, 'clean'], ['lateAt', -0.001, 'clean'], ['lateAt', 0.001, 'late']]) {
-      const d = duelAt(1, noise);
+      const d = duelAt(1, tier);
       to(d, 'ring', e);
       assert.equal(result(tapAt(d, key, rel, e).events), want, `tier ${tier} ${key} ${rel}`);
     }
@@ -161,16 +163,15 @@ test('the window: at least 0.30 s at the slowest, never under 0.18 s at Riot, an
   assert.equal(result(D.tap(d, d.t.lateAt - d.clock - 0.005, e).events), 'clean');
 });
 
-test('tap during the tolls is SHHH!, never DRAW; a dead time follows the swap; the tier is read after the tolls', () => {
-  const d = duelAt(1, 0.9), loud = env({ noise: 0.9 });
+test('tap during the tolls is SHHH!, never DRAW; a dead time follows the swap', () => {
+  const d = duelAt(1), loud = env();
   for (const toll of [1, 2, 3]) {
     until(d, () => d.toll === toll, loud);
     const r = D.tap(d, 0.01, loud);
     assert.deepEqual(types(r.events), ['shhh']);
     assert.equal(d.state, 'toll');
   }
-  to(d, 'stepOut', env({ noise: 0 }));   // SHHH! reset the noise
-  assert.equal(d.tier, 0);
+  to(d, 'stepOut');
   const r = D.tap(d, DUEL.dead - 0.05, env());
   assert.ok(r.used && !r.events.length && d.state === 'stepOut');
   assert.equal(result(D.tap(d, DUEL.dead + 0.01, env()).events), 'early');
@@ -180,11 +181,11 @@ test('bluffs: the hand shows it at least 0.35 s before the ring lies, over 200 s
   let bluffs = 0;
   const kinds = new Set();
   for (let seed = 1; seed <= 200; seed++) {
-    const d = D.createDuel(seed, 2);
+    const d = D.createDuel(seed, 2, { tier: seed % 4 });
     let last = false;
     for (let room = 0; room < 4; room++) {
       D.startRoom(d);
-      const e = env({ noise: DUEL.tierAt[(seed + room) % 4] });
+      const e = env();
       const rings = [], ev = [], poses = [];
       while (d.state !== 'over') {
         ev.push(...D.step(d, DT, e).map((x) => ({ ...x, at: d.clock })));
@@ -215,13 +216,13 @@ test('bluffs: the hand shows it at least 0.35 s before the ring lies, over 200 s
 
 test('the hand drops only when the band lights: never during the ring, and a tap right then is clean', () => {
   for (let tier = 0; tier < 4; tier++) {
-    const e = env({ noise: DUEL.tierAt[tier] }), d = duelAt(1, DUEL.tierAt[tier]);
+    const e = env(), d = duelAt(1, tier);
     to(d, 'ring', e); until(d, () => d.state === 'now', e, 0.001);
     for (let v = D.view(d); v.state === 'now'; D.step(d, 0.001, e), v = D.view(d)) {
       assert.equal(v.hand.pose, 'twitch');
       assert.ok(Math.abs(v.ring.r) <= v.ring.band + 0.002 || d.clock > d.t.lateAt, 'band lit');
     }
-    const r = duelAt(1, DUEL.tierAt[tier]);
+    const r = duelAt(1, tier);
     to(r, 'ring', e);
     for (; r.state === 'ring'; D.step(r, 0.001, e)) { const v = D.view(r); assert.ok(v.hand.pose === 'stare' && v.ring.r > v.ring.band - 0.002); }
   }
@@ -231,8 +232,8 @@ test('Wanted: hold SHHH! 0.4 s to call, on the nearest elite else the nearest en
   const targets = [{ id: 1, x: 10, y: 0 }, { id: 2, x: 90, y: 0, elite: true }, { id: 3, x: 50, y: 0, elite: true }, { id: 4, x: 1, y: 0, boss: true }];
   assert.equal(D.pickTarget(targets).id, 3);
   assert.equal(D.pickTarget(targets.slice(0, 1)).id, 1);
-  const d = D.createDuel(1, 4), e = env({ noise: 0.7, targets });
-  assert.ok(D.canCall(d, e) && !D.canCall(d, env({ noise: 0.4 })) && !D.canCall(D.createDuel(1, 2), e));
+  const d = D.createDuel(1, 4), e = env({ targets });
+  assert.ok(D.canCall(d, e) && !D.canCall(d, env({ ready: false })) && !D.canCall(D.createDuel(1, 2), e));
   assert.deepEqual(D.holdCall(d, 0.2, e), { k: 0.5, events: [] });
   const r = D.holdCall(d, 0.4, e);
   assert.ok(r.k === 1 && types(r.events)[0] === 'duelStart' && d.target === 3 && !D.canCall(d, e));
@@ -265,24 +266,22 @@ test('when it starts: not in the first 5 s, not while stunned, during a boss war
   to(d, 'toll', env({ nearest: 40 }));
 });
 
-test('Wanted: from Rowdy up the player calls it, on any enemy, once each time the noise climbs there', () => {
-  const d = D.createDuel(1, 4), loud = env({ noise: 0.7 });
-  for (let i = 0; i < 1800; i++) D.step(d, DT, loud);
-  assert.equal(d.state, 'idle');
-  assert.deepEqual(D.call(d, env({ noise: 0.5 }), 7), [], 'too quiet');
-  assert.deepEqual(D.call(d, env({ noise: 0.7, stunned: true }), 7), []);
-  assert.deepEqual(types(D.call(d, loud, 7)), ['duelStart', 'toll']);
-  const ev = to(d, 'stepOut', loud);
-  assert.equal(ev.find((x) => x.type === 'stepOut').target, 7);
-  to(d, 'idle', loud);
-  assert.deepEqual(D.call(d, loud, 8), [], 'used up while it stays loud');
+test('Wanted: the player calls it on any enemy whenever SHHH! is ready, once a room; uncalled it comes by itself, later than elsewhere', () => {
+  const d = D.createDuel(1, 4), e = env({ enemies: 5 });
+  assert.deepEqual(D.call(d, env({ ready: false }), 7), [], 'SHHH! is not ready');
+  assert.deepEqual(D.call(d, env({ roomT: 4 }), 7), [], 'the room just began');
+  assert.deepEqual(D.call(d, env({ stunned: true }), 7), []);
+  assert.deepEqual(types(D.call(d, e, 7)), ['duelStart', 'toll']);
+  assert.equal(to(d, 'stepOut', e).find((x) => x.type === 'stepOut').target, 7);
+  to(d, 'over', e);
+  assert.deepEqual(D.call(d, e, 8), [], 'one a room');
   D.startRoom(d);
-  assert.deepEqual(D.call(d, loud, 8), [], 'a new room does not give it back');
-  D.step(d, DT, env({ noise: 0.5, stunned: true }));   // (stunned, so no duel comes by itself)
-  assert.equal(D.call(d, loud, 8).length, 2, 'it dropped and climbed back');
-  to(d, 'idle', loud);
-  to(D.createDuel(1, 4), 'toll', env({ noise: 0.1 }));   // below Rowdy it comes by itself
-  assert.deepEqual(D.call(D.createDuel(1, 1), loud, 1), [], 'other chapters have no call');
+  assert.equal(D.call(d, e, 8).length, 2, 'the next room gives it back');
+  D.step(d, DT, env({ playerDown: false, enemies: 0 }));
+  assert.ok(d.state === 'idle' && D.canCall(d, e), 'a call broken off before anyone stepped out is not used up');
+  for (let seed = 1; seed < 50; seed++) assert.ok(D.createDuel(seed, 4).autoAt >= DUEL.firstAt + DUEL.callBy);
+  to(D.createDuel(1, 4), 'toll', e);
+  assert.deepEqual(D.call(D.createDuel(1, 1), e, 1), [], 'other chapters have no call');
 });
 
 test('a death on either side mid-duel unfreezes everything', () => {
@@ -332,12 +331,12 @@ test('the boss duels three times at his health marks: honest, bluff, crowd movin
 test('off switch: duels false', () => {
   const d = D.createDuel(1, 5, { duels: false });
   D.startRoom(d, { boss: true });
-  for (let i = 0; i < 1800; i++) assert.deepEqual(D.step(d, DT, env({ bossHp: 0.1, noise: 1 })), []);
-  assert.deepEqual(D.call(d, env({ noise: 1 })), []);
+  for (let i = 0; i < 1800; i++) assert.deepEqual(D.step(d, DT, env({ bossHp: 0.1 })), []);
+  assert.deepEqual(D.call(d, env()), []);
   assert.ok(!D.holdsRoom(d) && D.bossFloor(d) === 0 && !D.tap(d, 0, env()).used);
 });
 
-test('no soft lock: 200 rooms per chapter with random play, noise, deaths and frame times', () => {
+test('no soft lock: 200 rooms per chapter with random play, deaths and frame times', () => {
   for (const chapter of Object.keys(CHAPTERS).map(Number)) {
     const rng = new Rng(chapter), d = D.createDuel(chapter, chapter);
     let duels = 0;
@@ -350,7 +349,7 @@ test('no soft lock: 200 rooms per chapter with random play, noise, deaths and fr
         const dt = rng.chance(0.02) ? 0.2 : DT;
         t += dt;
         hp = Math.max(D.bossFloor(d), hp - (boss ? dt / 40 : 0));
-        const e = env({ roomT: t, noise: rng.next(), nearest: rng.float(0, 400), stunned: rng.chance(0.05), bossWarning: rng.chance(0.05),
+        const e = env({ roomT: t, ready: rng.chance(0.7), nearest: rng.float(0, 400), stunned: rng.chance(0.05), bossWarning: rng.chance(0.05),
           targets: crowd(1 + Math.floor(rng.next() * 20)), isAlive: () => !rng.chance(0.05), enemies: rng.chance(0.002) ? 0 : 3, playerDown: rng.chance(0.0005), gunslingerAlive: !rng.chance(0.002), bossHp: boss ? hp : undefined });
         act(D.step(d, dt, e));
         if (rng.chance(0.01)) act(D.tap(d, rng.float(0, dt), e).events);
@@ -371,7 +370,7 @@ test('no soft lock: 200 rooms per chapter with random play, noise, deaths and fr
 test('same seed = same run', () => {
   const run = (seed) => {
     const d = D.createDuel(seed, 2), log = [];
-    for (let room = 0; room < 10; room++) { D.startRoom(d); for (let i = 0; i < 1200; i++) for (const e of D.step(d, DT, env({ noise: (room % 4) * 0.3 }))) log.push([i, e.type, e.kind, e.pose]); }
+    for (let room = 0; room < 10; room++) { D.startRoom(d); for (let i = 0; i < 1200; i++) for (const e of D.step(d, DT, env())) log.push([i, e.type, e.kind, e.pose]); }
     return JSON.stringify(log);
   };
   assert.equal(run(9), run(9));
@@ -390,7 +389,7 @@ const PLAYERS = {
   never: () => null,
 };
 function simulate(player, tier, bluff, n = 4000) {
-  const rng = new Rng(11), d = D.createDuel(2, 1, { bluff: bluff ? 1 : 0 }), e = env({ noise: DUEL.tierAt[tier] });
+  const rng = new Rng(11), d = D.createDuel(2, 1, { bluff: bluff ? 1 : 0, tier }), e = env();
   const out = { clean: 0, early: 0, late: 0, bounty: 0, hits: 0 };
   for (let i = 0; i < n; i++) {
     D.cancel(d); D.startRoom(d); d.lastBluff = false;
@@ -401,22 +400,22 @@ function simulate(player, tier, bluff, n = 4000) {
     if (at === null) ev = until(d, () => d.state === 'result', e, 0.05);
     else ev = D.tap(d, at - d.clock, e).events;
     out[result(ev)]++;
-    if (result(ev) === 'clean') out.bounty += DUEL.bounty[tier];
+    if (result(ev) === 'clean') out.bounty += CHAPTERS[1].bounty;
     out.hits += ev.filter((x) => x.type === 'enemyShot').length;
   }
   for (const k in out) out[k] /= n;
   return out;
 }
 
-test('simulated players: the average player is clean about 80% at Quiet and about 50% at Riot', () => {
+test('simulated players: the average player is clean about 80% at the easiest step and about 50% at the hardest', () => {
   const rows = [];
   for (const player of Object.keys(PLAYERS)) for (const bluff of [false, true]) for (let tier = 0; tier < 4; tier++) {
     const r = simulate(player, tier, bluff);
-    rows.push({ player, duel: bluff ? 'bluff' : 'honest', tier: ['Quiet', 'Murmur', 'Rowdy', 'Riot'][tier], ...r });
+    rows.push({ player, duel: bluff ? 'bluff' : 'honest', tier, ...r });
     if (player === 'perfect') assert.equal(r.clean, 1);
     if (player === 'never') { assert.equal(r.late, 1); assert.equal(r.hits, 1, 'at most one hit per duel'); assert.equal(r.bounty, 0); }
-    if (player === 'average' && !bluff && tier === 0) assert.ok(Math.abs(r.clean - 0.8) < 0.04, `Quiet ${r.clean}`);
-    if (player === 'average' && !bluff && tier === 3) assert.ok(Math.abs(r.clean - 0.5) < 0.04, `Riot ${r.clean}`);
+    if (player === 'average' && !bluff && tier === 0) assert.ok(Math.abs(r.clean - 0.8) < 0.04, `easiest ${r.clean}`);
+    if (player === 'average' && !bluff && tier === 3) assert.ok(Math.abs(r.clean - 0.5) < 0.04, `hardest ${r.clean}`);
     if (player === 'average' && bluff) assert.ok(Math.abs(r.early - FOOLED) < 0.04, `bluff early ${r.early}`);
   }
   if (process.env.DUEL_TABLE) console.table(rows);

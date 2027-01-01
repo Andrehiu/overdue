@@ -16,10 +16,9 @@ function run(e, seconds, env = {}, until = () => false) {
   return log;
 }
 const states = (log) => log.filter((v) => v.type === 'state').map((v) => v.to);
-const wakeAt = (noise, extra = {}) => { const e = N.newEditor(1, open); return run(e, 30, { noise, ...extra }, () => e.state === 'awake').find((v) => v.type === 'woke'); };
 
 test('asleep, stirring, awake, then warning, attack and rest; every state is a pose the art draws', () => {
-  const e = N.newEditor(1, open), log = run(e, 40, { noise: 0 }), seen = states(log);
+  const e = N.newEditor(1, open), log = run(e, 40), seen = states(log);
   assert.deepEqual(seen.slice(0, 2), ['stirring', 'awake']);
   assert.ok(seen[2].startsWith('warn'));
   assert.equal(seen[3], seen[2].replace('warn', 'attack'));
@@ -28,22 +27,12 @@ test('asleep, stirring, awake, then warning, attack and rest; every state is a p
   assert.ok(e.k >= 0 && e.k <= 1);
 });
 
-test('noise wakes it sooner; a silent player cannot stall it', () => {
-  const quiet = wakeAt(0), mid = wakeAt(0.4), riot = wakeAt(0.95);
-  assert.ok(quiet && riot.at < mid.at && mid.at < quiet.at);
-  assert.ok(quiet.at <= N.EDITOR.sleep[0] + N.EDITOR.stir + 0.2);
-  assert.ok(riot.at < quiet.at / 2);
-  assert.equal(wakeAt(0.95, { noiseEffect: false }).at, quiet.at);
-});
-
-test('a louder wake-up is angrier and pays more; warnings stay as long', () => {
-  const quiet = wakeAt(0), riot = wakeAt(0.95);
-  assert.equal(quiet.anger, 0);
-  assert.equal(quiet.bonus, 0);
-  assert.equal(riot.anger, 1);
-  assert.ok(riot.bonus > wakeAt(0.4).bonus);
-  assert.equal(wakeAt(0.95, { noiseEffect: false }).bonus, 0);
-  for (const noise of [0, 0.95]) for (const w of run(N.newEditor(2, open), 30, { noise }).filter((v) => v.type === 'warn')) assert.equal(w.time, N.EDITOR[w.what].warn);
+test('it wakes by its own timer, the same for everyone', () => {
+  const at = (extra) => { const e = N.newEditor(1, open); return run(e, 30, extra, () => e.state === 'awake').find((v) => v.type === 'woke'); };
+  const w = at({}), due = N.EDITOR.sleep[0] + N.EDITOR.stir;
+  assert.ok(w.at >= due - 0.1 && w.at <= due + 0.2, `${w.at}`);
+  assert.deepEqual(at({ noise: 0.95 }), w, 'loud play changes nothing');
+  assert.ok(!('bonus' in w), 'and it pays nothing extra');
 });
 
 test('asleep it takes half damage and ordinary monsters keep coming', () => {
@@ -122,12 +111,12 @@ test('every attack has a safe spot the player can reach: every room shape, phone
   for (const [kind, n] of Object.entries(seen)) assert.ok(n >= rooms * 0.95, `${kind} fair in only ${n}/${rooms} rooms`);
 });
 
-test('a silent player and a Riot player can both finish; same seed, same fight', () => {
-  for (const noise of [0, 0.95]) for (const answers of [true, false]) for (let n = 0; n < 2; n++) assert.ok(fight('editor', n, noise, answers).won, `noise ${noise} ${answers} ${n}`);
+test('a player who fights back and one who never answers a warning can both finish; same seed, same fight', () => {
+  for (const answers of [true, false]) for (let n = 0; n < 2; n++) assert.ok(fight('editor', n, 0.4, answers).won, `${answers} ${n}`);
   assert.deepEqual(fight('editor', 3, 0.4, true), fight('editor', 3, 0.4, true));
 });
 
-test(`simulated player beside today's wing 10 boss: length within 20% at Murmur`, () => {
+test(`simulated player beside today's wing 10 boss: length within 20%`, () => {
   const n = FULL ? 100 : 12, mine = measure('editor', n, NOISE_TIERS.murmur, true), today = measure('tome10', n, NOISE_TIERS.murmur, true);
   assert.ok(Math.abs(mine.secs / today.secs - 1) <= 0.2, `${mine.secs} s vs ${today.secs} s`);
   if (FULL) console.table(table('editor', 'tome10', n));

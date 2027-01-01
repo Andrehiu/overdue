@@ -92,7 +92,7 @@ function editor(seed) {
     return {
       e,
       step(dt, base) {
-        for (const v of N.stepEditor(e, dt, { ...env, player: base.player, noise: base.noise, playerVel: base.vel, hpFrac: left / hp })) {
+        for (const v of N.stepEditor(e, dt, { ...env, player: base.player, playerVel: base.vel, hpFrac: left / hp })) {
           if (v.type === 'warn') { const tell = e.tell; ctx.warn(v.time, (x, y, r) => N.tellDanger(tell, x, y, r)); }
           else if (v.type === 'hit') ctx.hit(v.by);
           else if (v.type === 'pages') ctx.pages.push(...v.list.map((q) => ({ ...q })));

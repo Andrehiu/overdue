@@ -8,7 +8,7 @@ import { newWind, windAt, tumbleStep, tumbleBounce, rattlerStep, dustStep, addCl
 import { fitTumble, fitRattler, fitDust, fitDustCloud, fitVulture, fitDuelist, fitBell, edges, fitButton, fitRing, fitHand, fitResult, fitVolley } from './fit/western.js';
 import { figure, override } from './fit/common.js';
 import * as ART from './art/western.js';
-import { game, player, arena, enemies, books, hazards, rings, stamps, settings, stats, sound, wingDef, canvas, btnShhh, btnDash, keys, contentRect, isNoisy, tipSeen, markTip } from './state.js';
+import { game, player, arena, enemies, books, hazards, rings, stamps, settings, stats, sound, wingDef, canvas, btnShhh, btnDash, keys, contentRect, shhhReady, tipSeen, markTip } from './state.js';
 import { Rng, hashString } from './util.js';
 import { addMechanic } from './mechanics.js';
 import { addMonster } from './monsters.js';
@@ -109,7 +109,7 @@ function screen() {
       if (q?.width) also.push({ x: q.left - c.left + q.width / 2, y: q.top - c.top + q.height / 2, r: q.width / 2 });
     }
     for (const x of [40, 130]) also.push({ x, y: 30, r: 34 });                  // hearts and fines, top left
-    also.push({ x: c.width / 2, y: 22, r: 44 });                                // room name and noise meter
+    also.push({ x: c.width / 2, y: 22, r: 44 });                                // room name
     R.screen = { W: c.width, H: c.height, z: c.width / W, btn, also };
   }
   return R.screen;
@@ -137,7 +137,7 @@ function duelEnv() {
   let near = Infinity;
   for (const e of alive) if (e.type !== 'slinger') near = Math.min(near, Math.hypot(e.x - player.x, e.y - player.y));
   return {
-    noise: game.noise.n, roomT: game.waveT, enemies: alive.length, stunned: smallDuel(), bossWarning: !!boss?.busy?.(), playerDown: player.hp <= 0 || game.state === 'dying',
+    ready: shhhReady(), roomT: game.waveT, enemies: alive.length, stunned: smallDuel(), bossWarning: !!boss?.busy?.(), playerDown: player.hp <= 0 || game.state === 'dying',
     gunslingerAlive: !gunDown(), nearest: near, roomFines: Math.round(roomReward(game.wingN, game.wave) * stats.fineMult), bossHp: boss ? boss.hp / boss.maxHp : 1,
     player, targets: alive.map((e) => ({ id: e, x: e.x, y: e.y, elite: !!e.elite, boss: e.type === 'boss', gunslinger: e === R.gun })),
     isAlive: (e) => !e.dead,
@@ -166,7 +166,7 @@ function stepOut(boss) {
 }
 
 function clearShots() { hazards.length = 0; rings.length = 0; stamps.length = 0; }
-/** The volley kills outright: no armour, no flood of new pages (main.js pays coins and adds no noise for src 'duel'). */
+/** The volley kills outright: no armour, no flood of new pages (main.js pays coins for src 'duel'). */
 function beat(e) { e.edition = undefined; e.under = false; sim.damageEnemy(e, e.hp, 0, 0, false, 'duel'); if (!e.dead) sim.damageEnemy(e, e.hp + 999, 0, 0, false, 'duel'); }
 
 const LESSON = {
@@ -202,14 +202,12 @@ const ON = {
     R.hits.push({ x: e.x, y: e.y, angle: a, n: v.n, last: v.last, boss: v.boss, at: game.time });
     player.aim = a;
     if (v.boss) { e.trans = 0; e.chillT = e.frozenT = 0; sim.damageEnemy(e, bossDamage(e.hp, e.maxHp), 0, 0, false, 'duel'); } else beat(e);
-    if (isNoisy()) game.noise.pot += v.coins; else game.fines += v.coins;
-    R.total += v.coins;
+    game.fines += v.coins; R.total += v.coins;
     sound.play(v.last ? 'explode' : 'crit', 1 + Math.min(v.n, 12) * 0.05);
     shake(v.last ? 0.5 : 0.12);
   },
   volleyEnd(v) {
-    if (isNoisy()) game.noise.pot += v.coins; else game.fines += v.coins;
-    R.total += v.coins;
+    game.fines += v.coins; R.total += v.coins;
     if (!v.aborted) {
       for (const e of [...enemies]) if (e.type !== 'boss' && !e.dead) beat(e);   // whatever was born during the volley goes too
       R.respite = RESPITE; R.bounty = { amount: R.total, at: game.time };
@@ -221,12 +219,11 @@ const ON = {
     const g = R.gun || R.spot || player;
     R.shot = { x: g.x, y: g.y, t: 0, flight: v.flight, dodged: false }; sound.play('shoot');
   },
-  noiseUp(v) { if (isNoisy()) game.noise.n = Math.max(game.noise.n, v.to); },
   abort() { R.shot = null; leave(); R.res = null; },
 };
 const handle = (events) => { for (const e of events) ON[e.type](e); };
 
-// ---- holding SHHH! (Wanted): a tap banks on release, a hold calls the duel
+// ---- holding SHHH! (Wanted): a tap is the plain SHHH! on release, a hold calls the duel
 let held = false;
 if (typeof window !== 'undefined') {
   btnShhh.addEventListener('pointerdown', () => { held = true; });
@@ -344,7 +341,6 @@ function drawShot(ctx, s) {
 /** Screen space, over the HUD: the dark edges, the bell, the hand, DRAW and the result. */
 function drawHud(ctx) {
   const d = R.duel, v = view(d), env = artEnv(), call = d.cfg.caller === 'player' && !d.boss && (R.press || canCall(d, duelEnv()));
-  btnShhh.classList.toggle('tolling', v.state === 'toll');   // the button under "BANK NOW" keeps a readable label (game.css)
   document.getElementById('toast')?.classList.toggle('duel', v.state !== 'idle');   // a tip then stays off the bell and the hand (game.css)
   if (v.state === 'idle' && !call && !R.res) return;
   const s = screen(), k = canvas.width / s.W;
@@ -353,7 +349,6 @@ function drawHud(ctx) {
   if (dim) ART.drawEdges(ctx, s.W, s.H, dim, env);
   const bell = fitBell(d, v, O.bell);
   if (bell) { bell.s = Math.min(1, s.H / 375); ART.drawBell(ctx, s.W / 2, 0, bell, env); }
-  if (v.state === 'toll') ART.drawBankNow(ctx, s.btn.x, s.btn.y, s.btn.r, { t: d.clock }, env);
   if (R.gun && v.state !== 'volley' && v.state !== 'result') {
     const h = fitHand(d, v, O.hand);
     if (h) { R.layout ||= closeUpAt(R.gun, d.boss ? HIT.boss : HIT.slinger); const at = R.layout.hand; ART.drawHandClose(ctx, at.x, at.y, at.w, at.h, h, env); }
@@ -439,16 +434,16 @@ function newRoom() {
 addMechanic('duel', {
   roomStart(n) {
     R = newRoom();
-    btnShhh.style.opacity = ''; btnShhh.classList.remove('tolling');
+    btnShhh.style.opacity = '';
     const chapter = chapterOf(game.wingN) || 1, key = `${game.seed}:${game.wingN}`;
     if (run?.key !== key || n === 1) run = { key, duel: createDuel(game.seed, chapter) };
     R.duel = startRoom(run.duel, { boss: game.diff?.kind === 'boss' });
-    if (run.duel.cfg.caller === 'player' && !tipSeen('duel-call')) { markTip('duel-call'); const room = R; tipLater(2600, () => { if (R === room && game.state === 'playing') toast('Make it Rowdy, then hold SHHH! to call a duel.', 4200, true); }); }
+    if (run.duel.cfg.caller === 'player' && !tipSeen('duel-call')) { markTip('duel-call'); const room = R; tipLater(2600, () => { if (R === room && game.state === 'playing') toast('Hold SHHH! to call a duel, once in every room.', 4200, true); }); }
   },
   step(dt) { if (R) { stepRoom(dt); stepDuel(dt); } },
   hidesTitle: () => !!R?.duel && !!fitBell(R.duel, view(R.duel), O.bell),   // the bell hangs there
-  leave() { btnShhh.style.opacity = ''; btnShhh.classList.remove('tolling'); R = null; },
-  roomEnd() { if (!R) return; handle(cancel(R.duel)); if (R.gun) leave(); payCoins(); btnShhh.style.opacity = ''; btnShhh.classList.remove('tolling'); },
+  leave() { btnShhh.style.opacity = ''; R = null; },
+  roomEnd() { if (!R) return; handle(cancel(R.duel)); if (R.gun) leave(); payCoins(); btnShhh.style.opacity = ''; },
   shhh: pressShhh,
   bigDuel: () => !!R?.duel && (fighting() || !!R.press || canCall(R.duel, duelEnv())),   // the Deputy's small duel never overlaps the room's
   throwsOn: () => !R?.holding,

@@ -14,7 +14,7 @@
 //   npm run balance -- --policies=rare,rest --jobs=4
 //   npm run balance -- --renos=p65 --human=1   (p65 = 65% of every multi-level Renovation; human = reaction delay + sloppy dodging)
 //   npm run balance -- --dodge=0.8   (chance the bot notices each Patron shockwave ring; 0 = old 1.19.0 bot that never dodged them)
-//   npm run balance -- --shhh=early|rowdy|riot|never   (v1.32.0: when the bot SHHHs, which banks the noise bonus; default early)
+//   npm run balance -- --shhh=never   (the bot never uses SHHH!)
 //   npm run balance -- --policies=mystery --cursed=take|walk   (always Mystery Shelf; take or walk away from its cursed book)
 import { chromium } from 'playwright';
 import { createServer } from 'node:http';

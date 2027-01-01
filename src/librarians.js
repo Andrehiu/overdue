@@ -292,7 +292,7 @@ export function holdDuel(s, held, env) {
   const k = Math.min(1, Math.max(0, held / DUEL.callHold));
   if (k < 1) return { k, events: [] };
   const e = strongest(env.enemies, env);
-  s.duel = createSmallDuel(s.rng, e, env.noise);
+  s.duel = createSmallDuel(s.rng, e);
   s.charge = 0;
   return { k, events: [{ type: 'duelStart', e }] };
 }

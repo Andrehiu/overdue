@@ -108,10 +108,18 @@ test('a saved random stream carries on where it stopped', () => {
 test('the save is a copy: what a fight changes afterwards is not written with a later hit or bank', () => {
   const s = room();
   store.clear(); saveRoom(s);
-  s.noise.pot = 500; s.game.owned.popup = 3;
+  s.noise.n = 0.5; s.game.owned.popup = 3;
   saveHit(1, 0);
   savePaid(9);
   const stored = JSON.parse(store.get(RUN_SAVE_KEY));
-  assert.notEqual(stored.noise.pot, 500);
+  assert.notEqual(stored.noise.n, 0.5);
   assert.notEqual(stored.game.owned.popup, 3);
+});
+
+test('a run that waited since before 2.3.0: its unpaid noise bonus is owed once, and only what still exists comes back', async () => {
+  const { noiseOf, owedOf } = await import('../src/saved-run.js');
+  const old = { noise: { n: 0.4, pot: 36.6, banked: 12, lost: 3, shushes: 5, peak: 0.9, roomFines: 20, roomCost: 14, shares: 1.4, extra: 5, wait: 2, bossCost: 0 } };
+  assert.equal(owedOf(old), 37);
+  assert.deepEqual(noiseOf(old), { n: 0.4, shushes: 5, peak: 0.9, roomCost: 14 });
+  assert.equal(owedOf({ noise: noiseOf(old) }), 0); assert.equal(owedOf({ noise: { pot: 'x' } }), 0);
 });

@@ -91,7 +91,7 @@ export const UPGRADES = [
 
   // ---- cursed books: big upside, real cost ----
   cursed({ id: 'bannedbook', icon: '💀', short: 'Banned Book', name: 'Banned Book', kw: 'Cursed', desc: '+50% book damage, books pierce 1 enemy. Lose a third of your max hearts.', apply: (s, p) => { s.damage += 0.5; s.pierce += 1; s.maxHp = Math.max(1, s.maxHp - Math.max(1, Math.round(s.maxHp / 3))); if (p) p.hp = Math.min(p.hp, s.maxHp); } }),
-  cursed({ id: 'loudreader', icon: '📢', short: 'Loud Reader', name: 'Loud Reader', kw: 'Cursed', desc: 'SHHH! is ready 3× sooner (story: a third of the noise), is 50% bigger and stuns longer. Enemies move 15% faster.', apply: (s) => { s.shhhCd /= 3; s.shhhRadius *= 1.5; s.shhhStun *= 1.5; s.enemySpeedMult *= 1.15; } }),
+  cursed({ id: 'loudreader', icon: '📢', short: 'Loud Reader', name: 'Loud Reader', kw: 'Cursed', desc: 'SHHH! is ready 3× sooner, is 50% bigger and stuns longer. Enemies move 15% faster.', apply: (s) => { s.shhhCd /= 3; s.shhhRadius *= 1.5; s.shhhStun *= 1.5; s.enemySpeedMult *= 1.15; } }),
   cursed({ id: 'lightsout', icon: '🕯️', short: 'Lights Out', name: 'Lights Out', kw: 'Cursed', desc: '+50% fines and score. Your lantern shrinks to half.', needsLights: true, apply: (s) => { s.scoreMult *= 1.5; s.fineMult *= 1.5; s.lanternScale *= 0.5; } }),
 
   // ---- Collected Works: own both perks to unlock (every perk is in at least one) ----

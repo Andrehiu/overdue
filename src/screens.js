@@ -1,7 +1,6 @@
 // DOM screens: menus, settings, Renovations shop, story menus, backup codes, leaderboard, game over.
 // Split out of main.js in v1.24.1 with no behaviour change. Game actions it needs (start a run, resume ...) come in through
 // `hooks` (state.js), which main.js fills at boot, so this file never imports main.js.
-import { forfeit } from './noise.js';
 import { $, contentRect, vh, tips, markTip, game, sound, progress, saveProgress, tipSeen, tester, stats, rl, saveTips, keys, DEBUG, settings, saveJSON, SETTINGS_KEY, freeQueue, makePlayer, backend, isStory, loadJSON, wingDef, touch, hooks, setProgress, setTips, setPlayer } from './state.js';
 import { player, viewScale, uiK, isNoisy } from './state.js';
 import { drawHeart } from './heart-art.js';
@@ -361,7 +360,6 @@ export function bankSoFar() { if (inRun() && !game.banked) bankToDate(); }
 /** End the run's banking once (game over, wing cleared, or quitting mid-run). */
 export function bankRun(result = 'q') {
   if (game.banked) return game.banked;
-  forfeit(game.noise);   // death or quitting: the unbanked noise bonus is lost (a cleared wing banked it already)
   logRun(result);
   const res = bankToDate();
   game.banked = res;
@@ -545,7 +543,7 @@ export function showGameOver() {
   const { score, isBest, filed } = story ? { score: 0, isBest: false, filed: '' } : keepScore();
   $('#goTitle').textContent = won ? `${wingDef().name}: cleared!` : 'Shift over';
   $('#goSub').textContent = won ? wingDef().cleared : story ? lostLine() : ''; $('#goSub').hidden = !story;
-  const fineLine = `+${res.banked.toLocaleString()} 🪙${res.firstClear ? ' (first clear!)' : ''}${story && game.noise.banked ? ` · ${game.noise.banked} from noise` : ''}`;
+  const fineLine = `+${res.banked.toLocaleString()} 🪙${res.firstClear ? ' (first clear!)' : ''}`;
   const rows = [
     ...(story ? [[bookOf(game.wingN).name, `${chapterLabel(game.wingN)} · ${wingDef().name}`], ['Room reached', won ? `${roomsIn(game.wingN)}/${roomsIn(game.wingN)} ✓` : `${game.wave}/${roomsIn(game.wingN)}`]] : []),
     ...(!won && stoppedBy(game.lastHit, game.lastHitBoss, game.lastHitElite) ? [['Stopped by', stoppedBy(game.lastHit, game.lastHitBoss, game.lastHitElite)]] : []),
@@ -689,7 +687,7 @@ export function initScreens() {
       // Quitting mid-run still banks what you earned: every run counts.
       if (act === 'quit' && inRun()) {
         let res;
-        if (waits) { res = bankToDate(); letGo(); }   // exactly what closing the app does: fines banked so far, the noise pot stays with the room
+        if (waits) { res = bankToDate(); letGo(); }   // exactly what closing the app does: fines banked so far
         else { if (isStory()) endSavedRun(); else keepScore(); res = bankRun('q'); }
         if (res.banked) setTimeout(() => toast(`🪙 +${res.banked} fines banked`), 50);
       }
