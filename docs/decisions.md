@@ -289,3 +289,15 @@ Most consequential first: hard to undo or touches saves and balance, then what e
 | 188 | Wording: "Fight them off!" replaces "Walk, don't dash" during a fight | None | Says what to do now |
 | 189 | Technical: the balance bot stops to fight in this room | Leave it walking to the candle | A candle doesn't light during a fight |
 | 190 | Technical: the companions check follows the new rule | None | The old check asked for the behaviour that was the bug |
+
+## 2.3.0 what can be hit, and the noise bar (not live)
+
+| # | Decision | Other options considered | Why |
+|---|---|---|---|
+| 191 | Look: body outline teal instead of white | White, none, faint grey (all tried in pictures) | White outshouts the ring; without an outline the smaller body gets lost in a crowd |
+| 192 | Look: Trilogy's see-through side figures are gone, and Audiobook's beat lines, Last Chapter's glow and Spine Breaker's dust too | None | They made the body look bigger |
+| 193 | Look: cloaks, coat tails and wings lie smaller on the back | None | Behind the body they'd stick out |
+| 194 | Look: perk cards and the trapped librarian show the new size too | None | They should match the room |
+| 195 | Look: the pale ground ring at the feet stays | Remove it (tried) | It helps you find yourself |
+| 196 | Look: on the Deputy the hat hides most perks | None | As before, but nothing shows beside it any more |
+| 197 | Logic: torn pages come out at a 15 streak (5) or after 20 s without a hit (3) | None | Noise is going; both can be seen while playing |
