@@ -1,7 +1,7 @@
 // The playable librarians in the game: who works tonight, their rules each step, what their events do and how they are drawn.
 // Rules: src/librarians.js (+ small-duel.js). Art: src/art/librarians-2.js (covers all five), joined only through src/fit/librarians.js.
 // Every call here does nothing for the Book Courier, so the courier plays and draws exactly as before.
-import { game, player, stats, enemies, hazards, settings, courier, progress, setProgress, saveProgress, tester, sound, touch, tips, markTip } from './state.js';
+import { game, player, stats, enemies, hazards, settings, courier, progress, setProgress, saveProgress, tester, sound, bodyScale, tips, markTip } from './state.js';
 import { newLibrarian, tonight, applyLibrarian, stepLibrarian, duelCalm, tryHurl, librarianById, LIBRARIANS, planRescue, roster, savePick, rescueSpot, rescueCleared, canDuel, holdDuel, tapDuel, cancelDuel, duelView } from './librarians.js';
 import { drawLibrarian, drawLibrarianOver, drawLibrarianAbove, librarianGhost, warmLibrarian, drawTrap, drawTrapTop, drawDuelReady, drawCalledOut, drawDuelist, SMALL_SHOT } from './art/librarians-2.js';
 import { drawDuelRing, drawHandClose, drawHugeBook, drawDuelResult, duelLayout } from './art/western.js';
@@ -106,7 +106,7 @@ const rf = {};
 export function drawRescue(ctx) {
   if (!rescueShown()) return;
   rf.act = plan.freed ? 'freed' : 'trapped'; rf.k = plan.freed ? (game.time - plan.at) / FREED_LIFE : 0; rf.t = game.time; rf.motion = settings.motion;
-  drawLibrarian(ctx, plan.id, plan.spot, poseOf(still, Math.PI / 2, settings.motion), 0, false, touch.enabled ? 1.3 : 1, rf);
+  drawLibrarian(ctx, plan.id, plan.spot, poseOf(still, Math.PI / 2, settings.motion), 0, false, bodyScale(), rf);
 }
 
 export function step(dt) {
@@ -290,14 +290,13 @@ function drawDuel(ctx, gs) {
 }
 /** No hurt blink for the Cat's own cover after a DASH. */
 export const covered = () => !!s && s.cover > 0;
-/** The player, instead of the courier's puppet. under/over are the level-3 costume's two halves. */
-export function drawBody(ctx, pose, studs, coffee, gs, under, over) {
+/** The player, instead of the courier's puppet. */
+export function drawBody(ctx, pose, studs, coffee, gs) {
   fitLibrarian(s, f, settings.motion);
-  under();
   drawLibrarian(ctx, s.id, player, pose, studs, coffee, gs, f);
-  over();
-  drawLibrarianOver(ctx, s.id, lead.level > 2 ? lead.build : null, player, pose, gs, f);
 }
+/** What says who this is, once more over a level 3 costume. After drawBody(). */
+export const drawFace = (ctx, pose, gs) => drawLibrarianOver(ctx, s.id, lead.build, player, pose, gs, f);
 export const drawAbove = (ctx, pose) => drawLibrarianAbove(ctx, s.id, courier, player, pose);
 export const ghost = () => librarianGhost(s.id);
 export const nameOf = (id) => librarianById(id).name;

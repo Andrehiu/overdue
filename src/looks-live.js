@@ -8,12 +8,13 @@ import { poseOf } from './courier-motion.js';
 import { costumeFit } from './art/librarians-2.js';
 import * as moment from './look-moments.js';
 import { clamp } from './util.js';
+import { drawInCostume } from './art/dressed.js';
 import { worn } from './wardrobe.js';
 import { PLAYER } from './palette.js';
 import {
   leadLook, secondLook, isCombo, looksLike, costumeOf, effectLevel, coverStays, drawLookCover, warmLookCover, warmLooks, setLookScale, lookLife, lookShake, HIT_CAP, MARK_CAP, MARK_LIFE, UNLOCK_LIFE, SPLIT_LIFE,
   drawLookMark, drawLookUnlock, drawLookHit, drawLookHitTop, drawLookBolt, drawLookBoltTop, drawLookBook,
-  drawLookSplit, drawLookFloor, drawLookCourierUnder, drawLookCourierOver,
+  drawLookSplit,
 } from './art/looks.js';
 
 import { perkHeadwear } from './art/looks-rules.js';
@@ -228,11 +229,14 @@ function showpiece(ctx, top) {
 }
 
 // ---------------------------------------------------------------- the librarian (level 3)
-export function drawLooksUnderfoot(ctx, pose, gs) { if (lead.level > 2) { refill(); drawLookFloor(ctx, lead.build, lead.level, player, pose, gs, game.time, settings.motion, s); } }
-/** Where the costume sits on whoever is playing: the courier's own spot, or the fit for this librarian. */
-const fitted = (pose, gs) => (game.who === 'courier' ? { p: player, gs } : costumeFit(game.who, lead.build, player, pose, gs));
-export function drawLooksUnder(ctx, pose, gs) { const c = fitted(pose, gs); drawLookCourierUnder(ctx, lead.build, lead.level, c.p, pose, c.gs, game.time, settings.motion, s); }
-export function drawLooksOver(ctx, pose, gs) { const c = fitted(pose, gs); drawLookCourierOver(ctx, lead.build, lead.level, c.p, pose, c.gs, game.time, settings.motion, s); }
+/** A level 3 costume is on. */
+export const looksWorn = () => !!lead.build && lead.level > 2;
+/** The librarian in it, no wider than without (src/art/dressed.js): body(g) draws the librarian, head(g) goes over the back half, face(g) over everything. */
+export function drawLooksWorn(ctx, pose, gs, body, head, face) {
+  refill();
+  const fit = game.who === 'courier' ? { p: player, gs } : costumeFit(game.who, lead.build, player, pose, gs);   // where the costume sits on whoever is playing
+  drawInCostume(ctx, lead.build, lead.level, player, pose, gs, fit, game.time, settings.motion, s, body, head, face);
+}
 /** A perk's hood, crown or headphones are on. */
 export const looksHeadwear = () => perkHeadwear(lead.build, lead.level);
 /** Spine Breaker's footfall: px to add to the camera's y. */

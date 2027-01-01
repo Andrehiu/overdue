@@ -1,12 +1,12 @@
 // The light rim round the librarian's body (src/clarity.js says how strong). One ready-made sprite per librarian, so one drawImage a frame:
-// a pale line with an ink line outside it, so it stands out on dark floors, pale costumes and red pages alike.
+// a teal line with an ink line outside it: the cardigan's colour, which no enemy has. Not pale: the one pale line over the body is the ring round what can be hit (hit-ring.js).
 import { TAU, INK, spr } from '../toon.js';
 import { drawCourier } from '../courier-art.js';
 import { makeCourier, poseOf } from '../courier-motion.js';
 import { drawLibrarian } from './librarians-2.js';
 import { outfitKey } from './outfits.js';
 
-export const RIM_COLOR = '#f4fff9', RIM_W = 2.1, RIM_INK = 1.7;
+export const RIM_COLOR = '#37d6bd', RIM_W = 1.8, RIM_INK = 1.4;
 const HALF = 40, STILL = { x: 0, y: 0 };
 /** `small`: the outfit's hat makes way for a perk's headwear, so its rim does too. */
 const nameOf = (who, small) => (who === 'courier' ? `${who}${small && outfitKey() ? '|small' : ''}${outfitKey()}` : who);
