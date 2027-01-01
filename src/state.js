@@ -2,6 +2,7 @@
 // Every other module reads these through live imports; a module that needs to REASSIGN one calls its setXxx below
 // (an importer cannot assign to an imported binding). main.js, render.js and screens.js all import from here, and this file
 // imports no game module, so there are no import cycles.
+import { TOUCH_BODY } from './hit-area.js';
 import { SoundEngine } from './audio.js';
 import { CATALOGUE } from './catalogue.js';
 import { normalizeProgress, PROGRESS_KEY } from './meta.js';
@@ -74,6 +75,8 @@ export const toContent = (cx, cy) => (rotated ? { x: cy, y: innerWidth - cx } : 
 export const keys = new Set();
 export const mouse = { x: W / 2, y: H / 2, down: false, seen: false };
 export const touch = { enabled: false, moveId: null, mx0: 0, my0: 0, mx: 0, my: 0, aimId: null, ax0: 0, ay0: 0, ax: 0, ay: 0, dead: 10, aimed: false };
+/** How big the librarian is drawn (the hit area never changes: src/hit-area.js). */
+export const bodyScale = () => (touch.enabled ? TOUCH_BODY : 1);
 export const btnDash = $('#btnDash'), btnShhh = $('#btnShhh');
 // ======================================================================
 // World state

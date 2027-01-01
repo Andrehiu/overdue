@@ -4,9 +4,9 @@ import { ROUND, readable, signScale } from './roomtext.js';
 import { bossLit, faint, BOSS_FLASH } from './flash.js';
 import { drawFallen } from './boss-authors.js';
 import { entranceOn, entranceHides, entranceNamed, entranceShake, drawEntranceFloor, drawEntranceTop } from './entrance-live.js';
-import { $, fps, game, arena, ctx, settings, player, courier, stats, books, hazards, enemies, rings, telegraphs, flashes, wingDef, viewScale, dpr, canvas, pickups, puddles, orbitCalm, orbiterPositions, orbitRest, ORBIT_SCALE, cats, zaps, stamps, texts, uiK, touch, mouse, BOSS_TRANS, short, particles, isStory, UW, comboMult, spawnQueue, isSurvive, btnDash, btnShhh, UH, DEBUG, HITFX, PERF, LIGHTRES, stress, shhhReady, contentRect } from './state.js';
+import { $, fps, game, arena, ctx, settings, player, courier, stats, books, hazards, enemies, rings, telegraphs, flashes, wingDef, viewScale, dpr, canvas, pickups, puddles, orbitCalm, orbiterPositions, orbitRest, ORBIT_SCALE, cats, zaps, stamps, texts, uiK, touch, bodyScale, mouse, BOSS_TRANS, short, particles, isStory, UW, comboMult, spawnQueue, isSurvive, btnDash, btnShhh, UH, DEBUG, HITFX, PERF, LIGHTRES, stress, shhhReady, contentRect } from './state.js';
 import * as lib from './librarian-live.js';
-import { drawLooksFloor, looksOnFloor, drawLooksTop, drawWarmHit, drawLookThrown, drawLookOrbiter, drawSplitEnemy, drawLooksUnderfoot, drawLooksUnder, drawLooksOver, looksShake, looksHeadwear, liveHits, setShare, ownBolts, setLookScale } from './looks-live.js';
+import { drawLooksFloor, looksOnFloor, drawLooksTop, drawWarmHit, drawLookThrown, drawLookOrbiter, drawSplitEnemy, looksWorn, drawLooksWorn, looksShake, looksHeadwear, liveHits, setShare, ownBolts, setLookScale } from './looks-live.js';
 import { worn } from './wardrobe.js';
 import { flyingCover } from './art/outfits.js';
 import { drawTurned } from './art/looks-turned.js';
@@ -16,6 +16,8 @@ import { RIM, poolRim, rimSides } from './pool-rim.js';
 import { under } from './btnfade.js';
 import { crowdAt, rimAlpha, overBoss, titleAlpha, UNDER_TITLE, bossBox } from './clarity.js';
 import { drawRim } from './art/rim.js';
+import { drawHitRing } from './art/hit-ring.js';
+import { shotRadius } from './hit-area.js';
 import { vineRoom } from './mechanic-vines.js';
 import { vineCells } from './vines.js';
 import { mech } from './mechanics.js';
@@ -44,7 +46,7 @@ import { FX, fxDrawFloor, fxDrawWorld, fxDrawTop, fxInked, fxStreak } from './fx
 import { PLAYER } from './palette.js';
 import { perfMark } from './perf.js';
 import { poseOf } from './courier-motion.js';
-import { drawCourier, drawCourierBelow, drawCourierAbove, courierGhost } from './courier-art.js';
+import { drawCourier, drawCourierHead, drawCourierBelow, drawCourierAbove, courierGhost } from './courier-art.js';
 import { tethered, TETHER, PUDDLE, puddleReach, puddleSlow, stampProgress, STAMP, stampWarn } from './editions.js';
 import { MONSTERS, BOSSES, addMonster, addBoss, tells } from './monsters.js';
 import { bossKind } from './bosses.js';
@@ -497,7 +499,7 @@ export function render() {
   drawLooksTop(ctx);
   drawWarmHit(ctx);
   mech.drawLit?.(ctx);   // after the lights, under every warning (the Conservatory's vine edges)
-  lib.drawTop(ctx, touch.enabled ? 1.3 : 1);
+  lib.drawTop(ctx, bodyScale());
   if (player.trail.length) drawDashTrail();
   if (FX) fxDrawTop(ctx);
   for (const k of pickups) drawPickup(k);   // above your own effects and the dark: rank 3 of src/attention.js
@@ -589,7 +591,7 @@ function drawBook(x, y, rot, color, scale) {
 
 /** v1.25.0 dash trail: up to 3 fading thin teal outlines of the cardigan (alpha <= 0.35), drawn after the dark overlay so they show at phone size. Outline only, so an enemy under one stays visible. Off with reduced motion (nothing is pushed). */
 function drawDashTrail() {   // v1.31.0: up to 4 fading teal copies of the courier's silhouette
-  const gs = touch.enabled ? 1.3 : 1, g = lib.active() ? lib.ghost() : courierGhost();
+  const gs = bodyScale(), g = lib.active() ? lib.ghost() : courierGhost();
   for (const t of player.trail) {
     ctx.globalAlpha = 0.3 * clamp(t.life / 0.2, 0, 1);
     ctx.save(); ctx.translate(t.x, t.y); ctx.rotate(t.a); ctx.scale(gs, gs);
@@ -620,12 +622,11 @@ function drawMotes() {
 const wadeEnv = { time: 0, motion: true }, wader = { x: 0, y: 0, r: 0 };
 function drawWading() {
   const l = Math.max(mech.wading?.(player.x, player.y) || 0, puddles.length && puddleSlow(puddles, player.x, player.y, player.r) < 1 ? 1 : 0); if (!l) return;
-  wadeEnv.time = game.time; wadeEnv.motion = settings.motion; wader.x = player.x; wader.y = player.y; wader.r = touch.enabled ? 21 : 16;   // as big as they are drawn, so it lies round the feet
+  wadeEnv.time = game.time; wadeEnv.motion = settings.motion; wader.x = player.x; wader.y = player.y; wader.r = 16 * bodyScale();   // as big as they are drawn, so it lies round the feet
   drawWade(ctx, wader, l, wadeEnv);
 }
 function drawPlayer() {
-  const p = player, pose = poseOf(courier, p.aim, settings.motion), gs = touch.enabled ? 1.3 : 1;
-  drawLooksUnderfoot(ctx, pose, gs);
+  const p = player, pose = poseOf(courier, p.aim, settings.motion), gs = bodyScale();
   drawCourierBelow(ctx, courier);
   ctx.globalAlpha = p.inv > 0 && !lib.covered() && Math.floor(game.time * 18) % 2 ? 0.35 : 1;
   const sk = pose.shadowK;
@@ -635,29 +636,22 @@ function drawPlayer() {
   ctx.beginPath(); ctx.ellipse(p.x, p.y + 9 * gs, 18 * gs, 8 * gs, 0, 0, TAU);
   ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fill();
   ctx.strokeStyle = 'rgba(243,230,200,0.65)'; ctx.lineWidth = 2.5; ctx.stroke();   // v1.24.0: pale ring (was gold, which read like a pickup)
-  if (lib.active()) lib.drawBody(ctx, pose, studCount(game.kit), p.rapidT > 0, gs, () => drawLooksUnder(ctx, pose, gs), () => drawLooksOver(ctx, pose, gs));
-  else {
-    drawLooksUnder(ctx, pose, gs);
-    drawCourier(ctx, p, pose, studCount(game.kit), p.rapidT > 0, gs, looksHeadwear());
-    drawLooksOver(ctx, pose, gs);
-  }
-  ctx.save(); ctx.translate(p.x, p.y); if (touch.enabled) ctx.scale(1.3, 1.3); rim(13, 0.6); ctx.restore();
+  const who = lib.active(), studs = studCount(game.kit), coffee = p.rapidT > 0, small = looksHeadwear();
+  const body = who ? (g) => lib.drawBody(g, pose, studs, coffee, gs) : (g) => drawCourier(g, p, pose, studs, coffee, gs, small);
+  if (!looksWorn()) body(ctx);
+  else if (who) drawLooksWorn(ctx, pose, gs, body, null, (g) => lib.drawFace(g, pose, gs));
+  else drawLooksWorn(ctx, pose, gs, body, (g) => drawCourierHead(g, p, pose, gs, small));
   if (lib.active()) lib.drawAbove(ctx, pose); else drawCourierAbove(ctx, courier, p, pose, looksHeadwear());
   ctx.globalAlpha = 1;
 }
 
-/** The rim round the body, above costume, effects and darkness, but under the due-date stamps: you find yourself first. Steady while the body blinks. */
+/** The outline of the body, and on it the ring round what can be hit: above costume, effects and darkness, under what can hurt you. Steady while the body blinks. */
 function drawPlayerRim() {
-  drawRim(ctx, game.who, player, poseOf(courier, player.aim, settings.motion), touch.enabled ? 1.3 : 1, rimAlpha(crowdAt(player, enemies, hazards, books)), looksHeadwear());
+  drawRim(ctx, game.who, player, poseOf(courier, player.aim, settings.motion), bodyScale(), rimAlpha(crowdAt(player, enemies, hazards, books)), looksHeadwear());
+  drawHitRing(ctx, player.x, player.y, shotRadius(player));
 }
 
 const OUTLINE = '#120a06';
-/** Warm rim light on the upper-left edge (the lamps' side), in world orientation. */
-function rim(r, a = 0.55) {
-  ctx.strokeStyle = `rgba(255,226,170,${a})`; ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.arc(0, 0, r - 1, Math.PI * 1.05, Math.PI * 1.6); ctx.stroke();
-}
-
 // What draws each type: its own `draw` in the monster table (src/monsters.js), else src/enemy-art.js.
 const artEnv = { player: null, playing: false, motion: true };
 const NEAR_GOAL = 80, GOAL_FLASH = 0.6;   // beside a special room's goal the white never gets stronger than this

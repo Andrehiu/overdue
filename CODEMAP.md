@@ -68,7 +68,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/bosses.js` | 130 | Bosses: creation and AI. Moved out of main.js unchanged. A new boss is one addBoss() call (src/monsters.js) from its own file |
 | `src/btnfade.js` | 8 | DASH and SHHH! fade while something dangerous is under them (game.css `.under`), so it can be seen. Pure. |
 | `src/build-strip.js` | 110 | The "Your build" chips, their details popover and the pause screen's combos in reach. |
-| `src/card-loops.js` | 96 | The small slow loop on a perk card that changes the look: the new book at level 1, its hit at level 2, the librarian in costume at |
+| `src/card-loops.js` | 92 | The small slow loop on a perk card that changes the look: the new book at level 1, its hit at level 2, the librarian in costume at |
 | `src/catalogue.js` | 140 | Built-in book catalogue: the titles you throw and the authors bosses are named after. |
 | `src/centrepiece.js` | 25 | Which centrepiece lies in the middle of a story room (src/art/centrepieces.js draws it). Pure (no DOM), unit-tested. |
 | `src/chapters.js` | 18 | What a book's chapters (wings) are made of, by book id. Pure data (no imports), read through chapterFor(wing) in story.js. |
@@ -78,7 +78,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/codex-creatures.js` | 45 | The creatures of the Codex's Field Notes, and when one counts as met. Pure (no DOM), unit-tested in test/codex-creatures.test.js. |
 | `src/companions.js` | 88 | What fights beside you: the orbiting books and the Library Cat. Moved out of main.js unchanged. |
 | `src/conservatory-enemies.js` | 495 | The Overgrown Conservatory's monsters and boss (book 5). Pure rules (no DOM), unit-tested in test/conservatory-enemies.test.js. |
-| `src/courier-art.js` | 135 | The Book Courier as a paper puppet (v1.31.0, Cast redesign R1). Replaces the single cached sprite of v1.26.0. |
+| `src/courier-art.js` | 147 | The Book Courier as a paper puppet (v1.31.0, Cast redesign R1). Replaces the single cached sprite of v1.26.0. |
 | `src/courier-motion.js` | 153 | Courier motion, "Punchy" preset (v1.31.0). Pure maths, no DOM, unit-tested (test/courier-motion.test.js): springs, pose timelines, |
 | `src/courier.js` | 17 | The Book Courier (v1.26.0): the pure rules behind the new player sprite and HUD hearts. No DOM, unit-tested. |
 | `src/doors.js` | 99 | Story doors: after most rooms you pick the next room from 2 doors. Pure module (no DOM) so it is unit-tested. |
@@ -101,6 +101,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/harbour.js` | 149 | The Harbourmaster (v1.17.0): the wing-15 boss. A huge folded-paper flagship that sails in two water channels along the top and bottom walls. |
 | `src/hazards.js` | 15 | Enemy pages: the one way anything shoots at the player. Moved out of main.js unchanged. |
 | `src/heart-art.js` | 22 | One HUD heart (gold hearts: one row of five, extra max health adds a colour). Drawing only; which heart is which: heartsView() in courier.js. |
+| `src/hit-area.js` | 8 | What can be hit, for the ring that shows it (src/art/hit-ring.js). The rule itself is the shot test in src/main.js; test/hit-area.test.js fails if the two numbers ever differ. |
 | `src/horror-enemies.js` | 122 | The Horror's three small monsters (book 3): Squeaker, Long Arm and Whisperer. Their noise is what calls The Quiet One. |
 | `src/icons.js` | 39 | Our own icons in place of system emoji, wherever a menu shows one. The rules files keep their emoji (they are plain data and still reach |
 | `src/ink.js` | 386 | The drawn floor (book 7, The Unwritten): the room is blank paper that draws itself around the player, and noise erases it again. |
@@ -108,14 +109,14 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/kits.js` | 88 | The Book Bag (v1.18.0): permanent kits bought with fines, packed before a run. Pure module (no DOM), unit-tested. |
 | `src/letter-screen.js` | 93 | The story's own full screens: the opening (three pictures) and the library card in the back of a finished book. What and when: src/letter.js (pure); |
 | `src/letter.js` | 48 | The story's opening and the letter: the lines on the library cards in the back of the seven books (words: docs/plans/story.md). |
-| `src/librarian-live.js` | 375 | The playable librarians in the game: who works tonight, their rules each step, what their events do and how they are drawn. |
+| `src/librarian-live.js` | 374 | The playable librarians in the game: who works tonight, their rules each step, what their events do and how they are drawn. |
 | `src/librarian-news-screen.js` | 173 | The "New librarian!" screen: one rescued librarian at a time, large, with a small loop of their move, before the chapter's end screen. librarian-live.js |
 | `src/librarian-news.js` | 24 | Who has been rescued but not yet shown on the "New librarian!" screen, and who has not worked a shift yet. Pure: flags live in the |
 | `src/librarians.js` | 409 | The playable librarians: courier (today's, unchanged), the Cat, the Janitor, the Archivist and the Deputy. Pure rules (no DOM), unit-tested in |
 | `src/library-screen.js` | 100 | The library tab of the Renovations screen (#libraryPanel): the three rooms side by side, and under them the picked one with |
 | `src/library.js` | 86 | The library (2.2): fines rebuild a place. Three rooms, each restored in 3 steps. Pure module (no DOM), unit-tested in |
 | `src/look-moments.js` | 46 | When the slow look moments may play (pure rules, no drawing). Neither moment changes a simulation step: the real-time loop in main.js |
-| `src/looks-live.js` | 240 | The build looks in play: which look leads, and where its hits, stains and tears are. Drawing state only: nothing here |
+| `src/looks-live.js` | 244 | The build looks in play: which look leads, and where its hits, stains and tears are. Drawing state only: nothing here |
 | `src/main.js` | 2050 | OVERDUE! — Night Shift at the Meme Library |
 | `src/mechanic-duel.js` | 468 | Book 4, The Western as a mechanic (src/mechanics.js): the four monsters here, the quick-draw duel below them. |
 | `src/mechanic-gears.js` | 246 | Book 6, The Clockwork Archive as a mechanic (src/mechanics.js): the gears in the floor here, the four monsters below them. |
@@ -144,7 +145,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/pool-rim.js` | 43 | The stone rim round the deep pools: which strips of a pool's own cells are stone and which are open water. Pure (no DOM); drawn by src/render.js. |
 | `src/props.js` | 61 | Floor props (v1.26.0): a few dark, desaturated book piles, carts and chairs baked into the cached background. |
 | `src/quiet-one.js` | 342 | The Quiet One (book 3, The Horror): a former librarian with no mouth who hunts by sound and can't be killed. |
-| `src/render.js` | 1266 | Rendering: the background, lighting, every draw* function, the HUD and touch controls. Reads state.js; changes nothing in the game. |
+| `src/render.js` | 1260 | Rendering: the background, lighting, every draw* function, the HUD and touch controls. Reads state.js; changes nothing in the game. |
 | `src/resume.js` | 5 | Time scale after Pause: the fight comes back slowly, so a tap on Resume isn't a hit. main.js ramps game.timeScale at 2 per second. |
 | `src/room-events.js` | 106 | Room events (v1.29.0): Late return (a thief runs off with a book) and Book drop (grab golden books). Rules in src/events.js. |
 | `src/room-news.js` | 15 | Has the player been told about the library? Pure, unit-tested in test/room-news.test.js. Flags live in the `seen` list of overdue.tips.v1. |
@@ -158,7 +159,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/small-duel.js` | 81 | The Deputy's small duel: one enemy, no bell, no bluff. Pure module (no DOM), unit-tested in test/librarians.test.js. |
 | `src/spawn-pace.js` | 23 | Catch-up (2.2.1, story only): a room with almost nobody left sends its next group at once instead of making you wait. |
 | `src/special-rooms.js` | 200 | The glue for the special rooms (2.1): one room in chapter 2 and one in chapter 4 of each book, in place of a normal room. |
-| `src/state.js` | 154 | Shared game state: the world (game, player, arena, entity lists), the canvas handles and the saved-data stores. |
+| `src/state.js` | 157 | Shared game state: the world (game, player, arena, entity lists), the canvas handles and the saved-data stores. |
 | `src/status.js` | 146 | Status effects (v1.15.0 part A): ink, chill, static + Pop-up Book maths. Pure module (no DOM), unit-tested. |
 | `src/stopped.js` | 15 | What stopped you, by its shown name, for the end screen. `src` is the id of the last heart's source (game.lastHit). Pure; nothing is saved. |
 | `src/story-end.js` | 12 | The last scene of the story, one step at a time (pure, test/story-end.test.js). The room behind it is over: whatever arrives late (a blot |
@@ -188,10 +189,12 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/art/clockwork.js` | 719 | The Clockwork Archive (book 6) art: The Grandfather, Tick, Card Shark, Qwerty Crab, Cuckoo, the turning gears, theme, cover, spine, chapters. |
 | `src/art/conservatory.js` | 849 | The Overgrown Conservatory (book 5) art: The Perennial, Snapdragon, Pollen Puff, Hedge Hog, Mantiscript, the vines, theme, cover, spine, chapters. |
 | `src/art/dark-monsters.js` | 168 | Monsters in the dark: a thin moonlit edge outside the light. Drawing only: the lights themselves, hitboxes and game state are not touched. |
+| `src/art/dressed.js` | 44 | The librarian in a level 3 costume: whatever the perk, no wider than the librarian. Players take what they see for what can be hit, and no perk changes that. |
 | `src/art/entrances-books.js` | 96 | How the book bosses arrive (story only), each in his own way. Drawing only: when and how long is src/entrance.js, the same as the rogue authors. |
 | `src/art/entrances.js` | 129 | The rogue authors' entrances and the last hit of a story room. Drawing only: when and how long is src/entrance.js and src/look-moments.js. |
 | `src/art/finale.js` | 143 | The end of the whole game, after The Ghostwriter falls and before the result (2.1.0): he holds out a book, the empty card, the player's stamp, and the |
 | `src/art/harbourmaster.js` | 68 | The Harbourmaster (wing 15's boss) in the toon style: the folded-paper flagship in the colours of his own harbour, with a peaked cap. Drawing only: |
+| `src/art/hit-ring.js` | 11 | The ring round what can be hit (src/hit-area.js): a true circle round the tested point. It doesn't lean, hop or blink with the body, and no perk or outfit changes it. |
 | `src/art/horror.js` | 735 | The Horror (book 3) art: The Quiet One, Squeaker, Long Arm, Whisperer, Mort Script, footprints, lamp flicker, theme, cover, spine, chapters. |
 | `src/art/librarians-2.js` | 411 | The next two librarians (art-librarians-2): the Archivist (with traps) and the Deputy (with the small duel), and their rescue poses. |
 | `src/art/librarians.js` | 510 | Two new librarians (art-librarians-1): the Cat and the Janitor, their rescue poses, and the "Who works tonight?" screen. |
@@ -323,6 +326,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/gears.test.js` | 169 | Gears (book 6): placement in every real room shape, the 45% cap, easing, reversal, curving books and the aim helper. |
 | `test/ghostwriter-room.test.js` | 103 | The Ghostwriter in his own room (wing 43, the last room, phone and iPad): every attack dodged on foot from any spot, holes included. |
 | `test/harbour.test.js` | 120 | The Harbourmaster (v1.17.0): the harbour room and the boss's timers. Pure rules, deterministic with a seeded Rng. |
+| `test/hit-area.test.js` | 36 | You see what can be hit: the ring is the shot test's own circle, and no perk makes the librarian look bigger (src/hit-area.js, src/art/hit-ring.js, src/art/dressed.js). |
 | `test/horror-enemies.test.js` | 110 | The Horror's three small monsters: Squeaker, Long Arm, Whisperer. |
 | `test/ink.test.js` | 240 | The drawn floor (book 7): every state change, the floor under the player, never sealing, and the cost of a step. |
 | `test/inkmaw.test.js` | 117 | Old Inkmaw's rules (src/inkmaw.js). |
@@ -537,7 +541,7 @@ freeFresh:7 · renderBuild:13 · pop:45 · closeBuildPop:46 · openBuildPop:50 �
 
 ## src/card-loops.js
 
-FIT:17 · at:22 · s:23 · cardCost:24 · startCardLoops:27 · tick:32 · place:51 · drawLoop:68 · loopArt:69 · librarian:84
+FIT:18 · at:23 · s:24 · cardCost:25 · startCardLoops:28 · tick:33 · place:52 · drawLoop:69 · loopArt:70 · librarian:85
 
 ## src/catalogue.js
 
@@ -577,7 +581,7 @@ PLANTS:24 · BOSS_ATTACKS:41 · dist:43 · toward:44 · ahead:46 · fanPages:48 
 
 ## src/courier-art.js
 
-part:18 · jacket:19 · drawFoot:21 · drawSatchel:22 · drawOffArm:30 · drawBody:31 · drawBookArm:38 · drawHand:39 · drawHead:48 · P_FOOT:53 · P_SAT:54 · P_OFF:55 · P_BODY:56 · P_BARM:57 · P_HAND:58 · P_HEAD:59 · P_CAP:60 · courierGhost:62 · draw:64 · at:71 · drawCourier:78 · star:102 · drawCourierBelow:108 · drawCourierAbove:116
+part:18 · jacket:19 · drawFoot:21 · drawSatchel:22 · drawOffArm:30 · drawBody:31 · drawBookArm:38 · drawHand:39 · drawHead:48 · P_FOOT:53 · P_SAT:54 · P_OFF:55 · P_BODY:56 · P_BARM:57 · P_HAND:58 · P_HEAD:59 · P_CAP:60 · courierGhost:62 · draw:64 · at:71 · drawCourier:78 · head:97 · drawCourierHead:105 · star:114 · drawCourierBelow:120 · drawCourierAbove:128
 
 ## src/courier-motion.js
 
@@ -667,6 +671,10 @@ setHazPat:6 · shootHazard:8 · fan:13 · radial:14
 
 HEART_COLS:2 · heartPath:5 · drawHeart:15
 
+## src/hit-area.js
+
+shotRadius:4
+
 ## src/horror-enemies.js
 
 SQUEAKER:9 · LONG_ARM:10 · WHISPERER:11 · to:14 · progress:18 · base:19 · newSqueaker:22 · squeakerStep:25 · newLongArm:45 · longArmHittable:47 · inGrab:50 · longArmStep:57 · longArmSpots:75 · newWhisperer:90 · whispererStep:95
@@ -697,7 +705,7 @@ OPENING:7 · LETTER:9 · isStoryFlag:20 · openingDue:23 · cardDue:25 · isSign
 
 ## src/librarian-live.js
 
-f:41 · notes:42 · active:48 · note:49 · picked:52 · startRun:55 · worked:66 · resumeRun:69 · roomStart:76 · placeRescue:84 · free:90 · roomCleared:93 · rescueShown:104 · rf:105 · drawRescue:106 · step:112 · run:124 · duelEnv:127 · stepHold:128 · duelling:138 · shhhDown:140 · shhhUp:152 · button:158 · hushed:164 · stepShot:166 · ON:176 · killed:215 · tryThrow:218 · drawPage:220 · TURNS:223 · steer:225 · slow:239 · shown:246 · drawFloor:248 · floorClear:256 · drawTop:258 · called:270 · drawDuel:271 · covered:292 · drawBody:294 · drawAbove:301 · ghost:302 · nameOf:303 · askWho:306 · closeWho:331 · announced:337 · newNames:339 · announce:342 · safeArea:357 · autoDuel:368 · debug:374
+f:41 · notes:42 · active:48 · note:49 · picked:52 · startRun:55 · worked:66 · resumeRun:69 · roomStart:76 · placeRescue:84 · free:90 · roomCleared:93 · rescueShown:104 · rf:105 · drawRescue:106 · step:112 · run:124 · duelEnv:127 · stepHold:128 · duelling:138 · shhhDown:140 · shhhUp:152 · button:158 · hushed:164 · stepShot:166 · ON:176 · killed:215 · tryThrow:218 · drawPage:220 · TURNS:223 · steer:225 · slow:239 · shown:246 · drawFloor:248 · floorClear:256 · drawTop:258 · called:270 · drawDuel:271 · covered:292 · drawBody:294 · drawFace:299 · drawAbove:300 · ghost:301 · nameOf:302 · askWho:305 · closeWho:330 · announced:336 · newNames:338 · announce:341 · safeArea:356 · autoDuel:367 · debug:373
 
 ## src/librarian-news-screen.js
 
@@ -725,7 +733,7 @@ newMoments:10 · reached:12 · roomStart:14 · skip:19 · killed:21 · cleared:2
 
 ## src/looks-live.js
 
-lead:23 · s:24 · pool:27 · flights:31 · clearLooks:35 · syncLook:38 · is:50 · combo:51 · addHit:53 · lookThrown:66 · lookBookHit:70 · fullHit:82 · lookOrbitHit:91 · lookPounce:95 · lookZap:96 · lookPop:97 · lookWall:98 · lookPierce:99 · lookBounce:105 · refill:108 · setShare:115 · liveHits:116 · calmly:118 · age:122 · drawLooksFloor:125 · onFloor:140 · looksOnFloor:142 · drawWarmHit:152 · drawLooksTop:154 · eachHit:162 · ownBolts:168 · eachBolt:169 · thrownWears:177 · drawLookThrown:182 · drawLookOrbiter:195 · drawSplitEnemy:201 · lookRoomStart:208 · lookKilled:209 · lookCleared:211 · lookRate:216 · lookSkip:217 · lookHolding:219 · showpiece:223 · drawLooksUnderfoot:231 · fitted:233 · drawLooksUnder:234 · drawLooksOver:235 · looksHeadwear:237 · looksShake:239
+lead:24 · s:25 · pool:28 · flights:32 · clearLooks:36 · syncLook:39 · is:51 · combo:52 · addHit:54 · lookThrown:67 · lookBookHit:71 · fullHit:83 · lookOrbitHit:92 · lookPounce:96 · lookZap:97 · lookPop:98 · lookWall:99 · lookPierce:100 · lookBounce:106 · refill:109 · setShare:116 · liveHits:117 · calmly:119 · age:123 · drawLooksFloor:126 · onFloor:141 · looksOnFloor:143 · drawWarmHit:153 · drawLooksTop:155 · eachHit:163 · ownBolts:169 · eachBolt:170 · thrownWears:178 · drawLookThrown:183 · drawLookOrbiter:196 · drawSplitEnemy:202 · lookRoomStart:209 · lookKilled:210 · lookCleared:212 · lookRate:217 · lookSkip:218 · lookHolding:220 · showpiece:224 · looksWorn:233 · drawLooksWorn:235 · looksHeadwear:241 · looksShake:243
 
 ## src/main.js
 
@@ -851,11 +859,11 @@ QUIET:15 · SOUND:47 · QUIET_STATES:50 · MOVING:51 · noiseTier:53 · BODY:56 
 
 ## src/render.js
 
-- **Background and lighting** (58–420): buildBackground:63 · drawRug:166 · drawSconce:177 · drawBracket:196 · drawFlagstones:215 · drawMast:233 · drawDeck:245 · drawHullRail:262 · drawWater:277 · waterTile:294 · drawWaterLive:295 · lampPositions:330 · lampList:337 · resetLights:339 · lightSprite:350 · glowCache:356 · glowSprite:357 · renderLights:368
-- **The frame: render() draws one frame, then the things it draws** (421–422): 
-- **The floor is baked at 2x (bg). Rescaling it to the screen every frame costs more than copying it, so a copy at the canvas's own** (423–895): fittedBg:428 · takeStock:441 · render:446 · drawThrownBook:543 · drawCover:577 · drawBook:582 · drawDashTrail:591 · drawMotes:604 · wadeEnv:620 · drawWading:621 · drawPlayer:626 · drawPlayerRim:650 · rim:656 · artEnv:662 · drawEnemy:664 · drawBossFrame:674 · darkLight:692 · drawOnto:694 · darkEdges:695 · drawTells:704 · drawBoss:714 · TETHER_DASH:749 · drawTether:751 · drawStamp:763 · drawTelegraph:772 · drawEvent:781 · drawPickup:816 · hazardSprite:836 · drawHazards:845 · drawRing:863 · drawParticles:870 · drawParticleList:874 · drawCoin:889
-- **HUD, touch controls and text** (896–1193): FONT:899 · txt:901 · safeLeftHud:912 · rightDrop:925 · hudSeen:931 · hudRightTop:933 · heartScale:936 · bossStripX0:939 · drawHUD:941 · hudBox:1031 · bossSpot:1033 · TITLE_BOX:1039 · titleSeen:1040 · underTitle:1047 · seenAt:1048 · HUD_UI:1051 · drawShhhHint:1064 · drawSurviveTimer:1081 · drawGuidePrompt:1098 · cooldown:1111 · btnCache:1127 · setTouchButton:1128 · buttonSpots:1142 · fadeButtons:1150 · drawCrosshair:1159 · drawStick:1168 · aimStickShown:1176 · drawAimStick:1181
-- **Status marks and hit feedback (their state lives in state.js; main.js updates it)** (1194–1266): statusSprites:1197 · statusSprite:1199 · drawStatus:1218 · drawZaps:1239 · drawHitFx:1251
+- **Background and lighting** (60–422): buildBackground:65 · drawRug:168 · drawSconce:179 · drawBracket:198 · drawFlagstones:217 · drawMast:235 · drawDeck:247 · drawHullRail:264 · drawWater:279 · waterTile:296 · drawWaterLive:297 · lampPositions:332 · lampList:339 · resetLights:341 · lightSprite:352 · glowCache:358 · glowSprite:359 · renderLights:370
+- **The frame: render() draws one frame, then the things it draws** (423–424): 
+- **The floor is baked at 2x (bg). Rescaling it to the screen every frame costs more than copying it, so a copy at the canvas's own** (425–889): fittedBg:430 · takeStock:443 · render:448 · drawThrownBook:545 · drawCover:579 · drawBook:584 · drawDashTrail:593 · drawMotes:606 · wadeEnv:622 · drawWading:623 · drawPlayer:628 · drawPlayerRim:649 · artEnv:656 · drawEnemy:658 · drawBossFrame:668 · darkLight:686 · drawOnto:688 · darkEdges:689 · drawTells:698 · drawBoss:708 · TETHER_DASH:743 · drawTether:745 · drawStamp:757 · drawTelegraph:766 · drawEvent:775 · drawPickup:810 · hazardSprite:830 · drawHazards:839 · drawRing:857 · drawParticles:864 · drawParticleList:868 · drawCoin:883
+- **HUD, touch controls and text** (890–1187): FONT:893 · txt:895 · safeLeftHud:906 · rightDrop:919 · hudSeen:925 · hudRightTop:927 · heartScale:930 · bossStripX0:933 · drawHUD:935 · hudBox:1025 · bossSpot:1027 · TITLE_BOX:1033 · titleSeen:1034 · underTitle:1041 · seenAt:1042 · HUD_UI:1045 · drawShhhHint:1058 · drawSurviveTimer:1075 · drawGuidePrompt:1092 · cooldown:1105 · btnCache:1121 · setTouchButton:1122 · buttonSpots:1136 · fadeButtons:1144 · drawCrosshair:1153 · drawStick:1162 · aimStickShown:1170 · drawAimStick:1175
+- **Status marks and hit feedback (their state lives in state.js; main.js updates it)** (1188–1260): statusSprites:1191 · statusSprite:1193 · drawStatus:1212 · drawZaps:1233 · drawHitFx:1245
 
 ## src/resume.js
 
@@ -911,7 +919,7 @@ specialAt:46 · prepareArena:49 · common:53 · startSpecialRoom:56 · on:65 · 
 
 ## src/state.js
 
-- **World state** (78–154): game:81 · spawnQueue:94 · enemies:95 · makePlayer:97 · comboMult:102 · isSurvive:104 · isNoisy:106 · shhhReady:108 · saveTips:112 · tipSeen:113 · markTip:114 · freeQueue:115 · zaps:117 · orbitRest:121 · orbitCalm:122 · orbiterPositions:123 · cats:132 · setTester:138 · setProgress:139 · setTips:140 · setStats:141 · setRl:142 · setPlayer:143 · setArena:144 · setSpawnQueue:145 · setFps:146 · setRotated:147 · setView:149 · hooks:153
+- **World state** (81–157): game:84 · spawnQueue:97 · enemies:98 · makePlayer:100 · comboMult:105 · isSurvive:107 · isNoisy:109 · shhhReady:111 · saveTips:115 · tipSeen:116 · markTip:117 · freeQueue:118 · zaps:120 · orbitRest:124 · orbitCalm:125 · orbiterPositions:126 · cats:135 · setTester:141 · setProgress:142 · setTips:143 · setStats:144 · setRl:145 · setPlayer:146 · setArena:147 · setSpawnQueue:148 · setFps:149 · setRotated:150 · setView:152 · hooks:156
 
 ## src/status.js
 
@@ -1049,6 +1057,10 @@ line:8 · ell:9 · ring:10 · poly:11 · rect:12 · box:13 · write:14 · polar:
 
 yes:19 · BRIGHT:21 · WHO:23 · clamp01:28 · edgeOf:31 · glint:42 · fall:49 · darkAt:50 · ownLight:58 · ready:67 · freeDark:80 · stack:82 · pass:83 · NONE:109 · fade:113 · drawEdge:120 · drawDarkEdges:136 · dir:153 · wormEdges:154
 
+## src/art/dressed.js
+
+BACK:9 · OTHER:10 · q:12 · backFit:15 · drawInCostume:21 · drawDressed:32
+
 ## src/art/entrances-books.js
 
 clamp01:10 · back:11 · span:12 · BODY:14 · soft:19 · puff:20 · sheet:21 · weed:22 · sun:23 · petal:24 · leaflet:25 · bakeShade:27 · about:32 · dust:33 · eyes:34 · SCENE:37 · drawBookEntrance:87 · GLOWS:93 · warmBook:94 · freeBooks:95
@@ -1064,6 +1076,10 @@ freeFinale:23 · at:24 · glow:25 · txt:26 · layoutFinale:28 · napBunny:38 ·
 ## src/art/harbourmaster.js
 
 HARBOUR_COL:10 · along:14 · shape:15 · curve:16 · rimmed:18 · hull:21 · cap:36 · ship:46 · brow:50 · hangs:52 · drawHarbourmaster:54 · warmHarbourmaster:64
+
+## src/art/hit-ring.js
+
+RING:5 · drawHitRing:6
 
 ## src/art/horror.js
 
@@ -2082,6 +2098,12 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 - 89: sailing: laps along a channel, changes channel after a lap; contact is none in a channel, full while ramming, none while changing channel
 - 100: Harbourmaster HP is the boss formula x 0.85; wings 14-15 cap the random-elite chance but stay harder by threat
 - 109: the first broadside waits for the boss banner (>= 2.5 s, and never while the banner is up)
+
+## test/hit-area.test.js
+
+- 12: the ring is the circle the shot test uses
+- 20: ring and outline never look like danger, and the body is drawn small on touch
+- 24: every perk and combo at level 3 paints only on the librarian, as one picture
 
 ## test/horror-enemies.test.js
 

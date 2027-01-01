@@ -1,9 +1,10 @@
 // The small slow loop on a perk card that changes the look: the new book at level 1, its hit at level 2, the librarian in costume at
 // level 3. It fills the card's picture window (.pic, sized by src/menus.css, at least 44 px high). Runs only while the perk screen is open. A picture only.
 import { game, settings } from './state.js';
-import { drawLookBook, drawLookHit, drawLookHitTop, drawLookCourierUnder, drawLookCourierOver, drawLookFloor } from './art/looks.js';
+import { drawLookBook, drawLookHit, drawLookHitTop } from './art/looks.js';
 import { drawLibrarian, drawLibrarianOver, costumeFit } from './art/librarians-2.js';
-import { drawCourier } from './courier-art.js';
+import { drawCourier, drawCourierHead } from './courier-art.js';
+import { drawInCostume } from './art/dressed.js';
 import { perkHeadwear } from './art/looks-rules.js';
 import { makeCourier, poseOf } from './courier-motion.js';
 import { newLibrarian } from './librarians.js';
@@ -13,9 +14,9 @@ import { inDetail, dropDetail } from './toon.js';
 import { unturned } from './art/looks-turned.js';
 
 const LOOP = 2000, H = 46;   // the art is drawn on a box H units tall, whatever size it is shown at
-// The pictures that reach above or below the window: build + level: [scale, shift down in art units]. Measured over a whole loop (every librarian at level 3).
-const FIT = { ink2: [0.71, -2], ink3: [0.95, -5], zap2: [0.72, 0], crit2: [0.56, -10], crit3: [0.9, 0], bookmark2: [0.95, -5], spinebreaker2: [0.58, -1], plottwist2: [0.72, 0],
-  dewey1: [0.7, 0], dewey2: [0.83, 0], trilogy2: [0.57, 1], trilogy3: [0.59, 0], audiobook2: [0.61, 1], audiobook3: [0.7, -4], popup1: [0.84, 0], popup2: [0.73, -7], librarycat2: [0.56, 3], lastchapter2: [0.55, 1] };
+// The pictures that reach above or below the window: build + level: [scale, shift down in art units]. Measured over a whole loop. Level 3 is the librarian, and no costume is wider than that.
+const FIT = { ink2: [0.71, -2], zap2: [0.72, 0], crit2: [0.56, -10], bookmark2: [0.95, -5], spinebreaker2: [0.58, -1], plottwist2: [0.72, 0],
+  dewey1: [0.7, 0], dewey2: [0.83, 0], trilogy2: [0.57, 1], audiobook2: [0.61, 1], popup1: [0.84, 0], popup2: [0.73, -7], librarycat2: [0.56, 3], lastchapter2: [0.55, 1] };
 // Combos always show their book and hit (cardLook), measured the same way.
 Object.assign(FIT, { cyoa2: [0.59, 4], unreliable2: [0.59, 0], collapsing2: [0.66, 0], annotated2: [0.55, 0], crossfire2: [0.69, 0], conductive2: [0.6, 0], inkbombs2: [0.6, 2], feedback2: [0.52, 0], inkypaws2: [0.5, 1], irony2: [0.56, 0] });
 const still = makeCourier();   // never moves
@@ -83,13 +84,8 @@ function loopArt(ctx, px, W, { build, level }, k, motion) {
 
 function librarian(ctx, build, t, motion) {
   const who = game.who, pose = poseOf(still, 0, motion), gs = 0.8;
-  let p = at, cg = gs;
-  if (who !== 'courier') { const fit = costumeFit(who, build, at, pose, gs); p = fit.p; cg = fit.gs; }
-  const px = p.x, py = p.y;   // costumeFit() answers with one shared object
-  drawLookFloor(ctx, build, 3, { x: px, y: py }, pose, cg, t, motion, s);
-  drawLookCourierUnder(ctx, build, 3, { x: px, y: py }, pose, cg, t, motion, s);
-  if (who === 'courier') drawCourier(ctx, at, pose, 0, false, gs, perkHeadwear(build, 3));
-  else { fitLibrarian(newLibrarian(who, 1), f, motion); drawLibrarian(ctx, who, at, pose, 0, false, gs, f); }
-  drawLookCourierOver(ctx, build, 3, { x: px, y: py }, pose, cg, t, motion, s);
-  if (who !== 'courier') drawLibrarianOver(ctx, who, build, at, pose, gs, f);
+  const courier = who === 'courier', hat = perkHeadwear(build, 3), fit = courier ? { p: at, gs } : costumeFit(who, build, at, pose, gs);
+  if (!courier) fitLibrarian(newLibrarian(who, 1), f, motion);
+  drawInCostume(ctx, build, 3, at, pose, gs, fit, t, motion, s, (g) => (courier ? drawCourier(g, at, pose, 0, false, gs, hat) : drawLibrarian(g, who, at, pose, 0, false, gs, f)),
+    courier ? (g) => drawCourierHead(g, at, pose, gs, hat) : null, courier ? null : (g) => drawLibrarianOver(g, who, build, at, pose, gs, f));
 }

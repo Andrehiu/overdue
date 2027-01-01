@@ -90,11 +90,23 @@ export function drawCourier(ctx, p, pose, studs, coffee, gs, smallHat = false) {
   at(ctx, P_BODY(bk, coffee), fl, 0, 0);
   at(ctx, P_BARM(bk, coffee), fl, 6 + pose.armX * 0.6, 10);
   draw(ctx, P_HAND(bk, pose.showBook), fl, 11 + pose.armX, 10.5);
-  // head turns on its own when idle; the cap rides on it, pushed about by its spring
+  head(ctx, pose, bk, smallHat);
+  ctx.restore();
+}
+/** The head turns on its own when idle; the cap rides on it, pushed about by its spring. */
+function head(ctx, pose, bk, smallHat) {
+  const fl = pose.flash;
   ctx.save(); ctx.translate(2.5, 0); if (pose.headTurn) ctx.rotate(pose.headTurn);
   at(ctx, P_HEAD(bk, !pose.capOn), fl, 0, 0);
   if (pose.capOn) at(ctx, P_CAP(bk, smallHat), fl, -1 + pose.capX, pose.capY);
   ctx.restore();
+}
+/** The head once more, over what a perk's costume puts on the back. */
+export function drawCourierHead(ctx, p, pose, gs, smallHat = false) {
+  ctx.save();
+  ctx.translate(p.x + pose.recoilX + pose.leanX, p.y + pose.recoilY + pose.leanY - pose.hopLift); ctx.scale(gs, gs);
+  ctx.rotate(pose.vA); ctx.scale(pose.along, 1 / pose.along); ctx.rotate(pose.rot - pose.vA); ctx.scale(pose.throwSX * pose.breath, pose.throwSY * pose.breath);
+  head(ctx, pose, lightBucket(pose.rot), smallHat);
   ctx.restore();
 }
 
