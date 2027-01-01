@@ -135,7 +135,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/newplayer.js` | 90 | New-player help (v1.13.0): which menus a player has earned, and the scripted first room. Pure module (no DOM), unit-tested. |
 | `src/night-editor.js` | 185 | The Night Editor, rules only: the boss of chapter 5 of The Night Shift. An owl asleep at a desk that wakes by itself, once per phase. |
 | `src/noise-tide.js` | 116 | The tide of The Sunken Stacks (book 2), driven by noise: one water level, 0..3, for the whole room. Loud play raises it higher and sooner, |
-| `src/noise.js` | 33 | Loudness (story only): kills make a room louder, time, a hit and SHHH! make it quieter. Nothing shows it and it costs or pays nothing by |
+| `src/noise.js` | 38 | Loudness (story only): kills make a room louder, time, a hit and SHHH! make it quieter. Nothing shows it and it costs or pays nothing by |
 | `src/page-pics.js` | 19 | The pictures on "How this book works" (src/page-screen.js): two real rooms per book, left and right page. 640 x 474 WebP, inline so the game stays one file and works offline. |
 | `src/page-screen.js` | 54 | The screen "How this book works" (#bookpage): two pages of the open book. Which room opens with it: src/book-pages.js (pure). |
 | `src/palette.js` | 69 | Projectile colours. Pure module (no DOM), unit-tested. |
@@ -350,7 +350,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/night-editor-rules.test.js` | 124 | The Night Editor's rules (src/night-editor.js). The art has its own test (night-editor.test.js). |
 | `test/night-editor.test.js` | 41 | The Night Editor art (src/art/night-editor.js): every draw function runs for every state on a stub canvas, and stays inside its draw budget. |
 | `test/noise-tide.test.js` | 105 |  |
-| `test/noise.test.js` | 62 | Loudness (src/noise.js): pure rules, no DOM. Nothing shows it; the books' rules and the music read it. |
+| `test/noise.test.js` | 68 | Loudness (src/noise.js): pure rules, no DOM. Nothing shows it; the books' rules and the music read it. |
 | `test/old-saves-v131.test.js` | 56 | Saves and a backup code made by the real v1.31.0 game (test/fixtures/saves/v131-*: made-up play, no personal data), loaded by |
 | `test/owned-bias.test.js` | 34 | v1.27.1 Masterwork reach: owned perks below max are offered more often. Pure rules, no DOM. |
 | `test/pen-dodge.test.js` | 50 | The Fastest Pen can always be dodged on foot: every attack, from anywhere round him. The player reacts 0.4 s after the warning and only |
@@ -819,7 +819,7 @@ TIDE:11 · chapterCfg:24 · N4:25 · tideDepth:32 · newNoiseTide:75 · artRoom:
 
 ## src/noise.js
 
-NOISE:5 · newNoise:16 · tierIndex:18 · startRoom:21 · onKill:24 · fade:30 · onHit:31 · onShhh:32
+NOISE:5 · newNoise:16 · tierIndex:18 · startRoom:21 · onKill:24 · fade:31 · onHit:36 · onShhh:37
 
 ## src/page-pics.js
 
@@ -2327,9 +2327,10 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 - 14: the four steps the books count in: 0, 0.3, 0.6, 0.88
 - 18: a kill makes the room louder (bigger is louder), and nothing in it is money
 - 28: time, a hit and SHHH! make it quieter; a door does not
-- 38: SHHH! is one recharge timer: 8 s, longer with Returns Cart, a third with Loud Reader, and no text asks for noise
-- 44: endless keeps its 8 s SHHH! and its waves; the extra monsters of a special room use their own rng
-- 54: run log: the SHHH! count is an optional field, and records with the old bonus still decode
+- 37: Night Shift: the loudness swells and settles by itself, for the music; the other books keep theirs
+- 44: SHHH! is one recharge timer: 8 s, longer with Returns Cart, a third with Loud Reader, and no text asks for noise
+- 50: endless keeps its 8 s SHHH! and its waves; the extra monsters of a special room use their own rng
+- 60: run log: the SHHH! count is an optional field, and records with the old bonus still decode
 
 ## test/old-saves-v131.test.js
 

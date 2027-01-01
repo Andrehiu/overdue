@@ -7,13 +7,13 @@ export const NOISE = {
   perRoom: 0.7,        // loudness from killing everything in a room's own spawn list (bigger enemies cost more, so they are louder)
   elite: 1.5,          // elites are this much louder
   fade: 0.01,          // lost per second of play
-  calm: 3,             // in Night Shift it fades this much faster: no rule reads it there, only the music, which should rise and settle
+  swell: { top: 0.6, fade: 0.15 },   // in Night Shift, where only the music reads it: past `top` it settles to 0 at `fade` a second, then rises again
   hitKeep: 0.6,        // a hit keeps this share
   shhhKeep: 0,         // SHHH! keeps this share
 };
 
-/** n = the loudness now, shushes = SHHH!s this run (run log), peak = the loudest it was. */
-export const newNoise = () => ({ n: 0, shushes: 0, peak: 0, roomCost: 1 });
+/** n = the loudness now (settling = on its way to 0, Night Shift), shushes = SHHH!s this run (run log), peak = the loudest it was. */
+export const newNoise = () => ({ n: 0, shushes: 0, peak: 0, roomCost: 1, settling: false });
 
 export const tierIndex = (n) => NOISE.tiers.reduce((best, t, i) => (n >= t.at - 1e-9 ? i : best), 0);
 
@@ -27,6 +27,11 @@ export function onKill(s, cost, { elite = false } = {}) {
   s.peak = Math.max(s.peak, s.n);
 }
 
-export const fade = (s, dt, calm = 1) => { s.n = Math.max(0, s.n - NOISE.fade * calm * dt); };
+/** `swells` = the loudness comes and goes by itself (Night Shift). */
+export function fade(s, dt, swells = false) {
+  if (swells && s.n >= NOISE.swell.top) s.settling = true;
+  s.n = Math.max(0, s.n - (swells && s.settling ? NOISE.swell.fade : NOISE.fade) * dt);
+  if (s.n === 0) s.settling = false;
+}
 export const onHit = (s) => { s.n *= NOISE.hitKeep; };
 export const onShhh = (s) => { s.n *= NOISE.shhhKeep; s.shushes++; };

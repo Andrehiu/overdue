@@ -66,7 +66,7 @@ export const CHAPTERS = {
   1: { bluff: 0, crowdFrozen: true, caller: 'auto', ringScale: 1.25, tier: 0, bounty: 0.15 },    // High Noon
   2: { bluff: 0.7, crowdFrozen: true, caller: 'auto', ringScale: 1, tier: 1, bounty: 0.25 },     // The Saloon
   3: { bluff: 0.35, crowdFrozen: false, caller: 'auto', ringScale: 1, tier: 1, bounty: 0.25 },   // The Night Train
-  4: { bluff: 0.35, crowdFrozen: false, caller: 'player', ringScale: 1, tier: 2, bounty: 0.4 }, // Wanted
+  4: { bluff: 0.35, crowdFrozen: false, caller: 'player', ringScale: 1, tier: 1, bounty: 0.4 }, // Wanted
   5: { bluff: 0.35, crowdFrozen: false, caller: 'auto', ringScale: 1, tier: 2, bounty: 0.4,     // The Fastest Pen
     boss: [{ bluff: 0, crowdFrozen: true }, { bluff: 1, crowdFrozen: true }, { bluff: 0, crowdFrozen: false }] },
 };

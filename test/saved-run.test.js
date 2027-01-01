@@ -120,6 +120,6 @@ test('a run that waited since before 2.3.0: its unpaid noise bonus is owed once,
   const { noiseOf, owedOf } = await import('../src/saved-run.js');
   const old = { noise: { n: 0.4, pot: 36.6, banked: 12, lost: 3, shushes: 5, peak: 0.9, roomFines: 20, roomCost: 14, shares: 1.4, extra: 5, wait: 2, bossCost: 0 } };
   assert.equal(owedOf(old), 37);
-  assert.deepEqual(noiseOf(old), { n: 0.4, shushes: 5, peak: 0.9, roomCost: 14 });
+  assert.deepEqual(noiseOf(old), { n: 0.4, shushes: 5, peak: 0.9, roomCost: 14, settling: false });
   assert.equal(owedOf({ noise: noiseOf(old) }), 0); assert.equal(owedOf({ noise: { pot: 'x' } }), 0);
 });

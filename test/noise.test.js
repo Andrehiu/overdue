@@ -22,17 +22,23 @@ test('a kill makes the room louder (bigger is louder), and nothing in it is mone
   assert.ok(Math.abs(b.n - NOISE.perRoom * 5 / 20) < 1e-9);
   const was = a.n; onKill(a, 0); assert.equal(a.n, was, 'coins and split copies are silent');
   const loud = at(0.99); startRoom(loud, 4); onKill(loud, 4); assert.equal(loud.n, 1, 'it stops at 1');
-  assert.deepEqual(Object.keys(newNoise()).sort(), ['n', 'peak', 'roomCost', 'shushes']);
+  assert.deepEqual(Object.keys(newNoise()).sort(), ['n', 'peak', 'roomCost', 'settling', 'shushes']);
 });
 
 test('time, a hit and SHHH! make it quieter; a door does not', () => {
   const s = at(0.5);
   fade(s, 1); assert.ok(Math.abs(s.n - (0.5 - NOISE.fade)) < 1e-9);
-  const q = at(0.5); fade(q, 1, NOISE.calm); assert.ok(q.n < s.n, 'Night Shift settles faster');
   const before = s.n; startRoom(s, 30); assert.equal(s.n, before);
   onHit(s); assert.ok(Math.abs(s.n - before * NOISE.hitKeep) < 1e-9);
   const h = s.n; onShhh(s); assert.ok(Math.abs(s.n - h * NOISE.shhhKeep) < 1e-9 && s.shushes === 1);
   fade(s, 1000); assert.equal(s.n, 0);
+});
+
+test('Night Shift: the loudness swells and settles by itself, for the music; the other books keep theirs', () => {
+  const s = at(NOISE.swell.top), other = at(NOISE.swell.top); let t = 0;
+  for (; s.n > 0 && t < 20; t += 0.1) { fade(s, 0.1, true); fade(other, 0.1); }
+  assert.ok(t > 3 && t < 5, `${t} s`); assert.equal(s.settling, false); assert.ok(other.n > 0.5);
+  const low = at(0.5); fade(low, 1, true); assert.ok(Math.abs(low.n - (0.5 - NOISE.fade)) < 1e-9, 'below the top it fades as elsewhere');
 });
 
 test('SHHH! is one recharge timer: 8 s, longer with Returns Cart, a third with Loud Reader, and no text asks for noise', () => {
