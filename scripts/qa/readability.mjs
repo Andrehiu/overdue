@@ -110,7 +110,9 @@ export async function ringReading(browser, device, url) {
     O.render();
     const c = document.querySelector('canvas'), g = c.getContext('2d'), k = c.width / O.W, p = O.player;
     const at = (dx) => { const d = g.getImageData(Math.round((p.x + dx) * k), Math.round((p.y + 12) * k), 1, 1).data; return d[0] + d[1] + d[2]; };
-    let ring = 0; for (let dx = -28; dx <= -22; dx++) ring = Math.max(ring, at(dx));
+    // Where the ring is on that line, from the size the player is drawn at: an ellipse 18 x 8 round a point 9 below them, times the scale (drawPlayer in src/render.js).
+    const gs = O.bodyScale(), edge = Math.round(-18 * gs * Math.sqrt(1 - ((12 - 9 * gs) / (8 * gs)) ** 2));
+    let ring = 0; for (let dx = edge - 2; dx <= edge + 2; dx++) ring = Math.max(ring, at(dx));
     const floor = Math.max(at(-40), at(-37), at(-34), at(-32));
     return { ring, floor, ratio: ring / Math.max(1, floor) };
   });
