@@ -12,7 +12,7 @@ export const PAGES = {
 };
 export const FIRST_ROOM = 2;
 export const STREAK = 15;                      // kills in one streak (the counter at the top right)
-export const UNHIT_S = 20;                     // seconds in a row without being hit, counted while monsters are alive
+export const UNHIT_S = 15;                     // seconds in a row without being hit, counted while monsters are alive
 export const NEAR = 100, FAR = 220;            // the page lands this far from the player, px
 
 /** One line for the shelf: where to look for this lost chapter's page. '' for a wing that hides none. */

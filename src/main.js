@@ -35,7 +35,7 @@ import { mapLine, stepsOf, snackOf, snackById } from './library.js';
 import { applyKits, bagFlags, braceWeight, stampCards, applyStamp, healPickDue, kitField } from './kits.js';
 import { perfInit, perfRecord, stressUpdate } from './perf.js';
 import { FX, fxBind, fxClear, fxBounce, fxShelf, fxInkSplash, fxUnlock, fxUpdate } from './fx.js';
-import { newNoise, startRoom, onKill, onHit, onShhh, fade } from './noise.js';
+import { NOISE, newNoise, startRoom, onKill, onHit, onShhh, fade } from './noise.js';
 import { DEBUG, PERF, DPR_OVERRIDE, stress, $, content, rotated, touch, vw, vh, arena, game, player, courier, uiK, UW, UH, stage, dpr, canvas, viewScale, sound, contentRect, toContent, keys, mouse, settings, progress, stats, rl, zaps, makePlayer, freeQueue, enemies, books, hazards, rings, telegraphs, pickups, particles, texts, flashes, cats, stamps, puddles, HITFX, spawnQueue, isStory, isSurvive, isNoisy, shhhReady, wingDef, tipSeen, markTip, loadJSON, saveJSON, tips, btnDash, btnShhh, BOSS_TRANS, comboMult, orbitRest, orbiterPositions, ORBIT_SCALE, tester, TESTER_KEY, saveProgress, hooks, setProgress, setStats, setRl, setPlayer, setArena, setSpawnQueue, setFps, setRotated, setView, setTester, fps } from './state.js';
 import { showEnding, endsStory, covered, leaveEnding } from './pictures.js';
 import { askOpening, cardThen, showCard, storyUp } from './letter-screen.js';
@@ -1099,7 +1099,7 @@ function step(dt) {
   if (game.ammoT > 7) { game.ammoT = 0; game.ammo = pickBook(); }
 
   if (game.state === 'playing') updateGuide(sdt);
-  if (game.state === 'playing' && isNoisy()) { fade(game.noise, sdt); sound.setNoise(game.noise.n); }
+  if (game.state === 'playing' && isNoisy()) { fade(game.noise, sdt, game.wingN <= 10 ? NOISE.calm : 1); sound.setNoise(game.noise.n); }
   pageStep(sdt);
   if (game.state === 'playing' && mech.specialDone?.()) endSurvive();
   else if (game.state === 'playing' && isSurvive()) { game.surviveT -= sdt; if (game.surviveT <= 0 && mech.canFinish?.() !== false) endSurvive(); }

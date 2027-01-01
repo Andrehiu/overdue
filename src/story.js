@@ -295,11 +295,15 @@ export function roomShape(wing, room) {
   return order.find((x) => x !== prev && x !== next) || order.find((x) => x !== prev) || order[0];
 }
 
-/** Fines (🪙) for clearing a room. First clears of a wing pay a one-time bonus on top. */
+/** What the noise bonus paid until 2.2.2, now part of the room pay: [last wing of the book, x]. Measured: 30 bot runs a chapter. */
+const PAY_BOOKS = [[10, 1.2], [18, 1.04], [23, 1.12], [33, 1], [43, 1.08]];
+const PLAIN = { normal: (w) => 1.6 * (3 + w), elite: (w) => 1.25 * (10 + w * 3), boss: (w) => 0.9 * (25 + w * 8) };
+/** Fines (🪙) for clearing a room; a later chapter never pays less than an earlier one. First clears of a wing pay a one-time bonus on top. */
 export function roomReward(wing, room) {
-  // Seven rooms pay about what ten did: normal rooms x1.6, elite x1.25, boss x0.9 (a wing's total stays within 10% of the old one).
-  const kind = roomKind(wing, room);
-  return kind === 'boss' ? Math.round(0.9 * (25 + wing * 8)) : kind === 'elite' ? Math.round(1.25 * (10 + wing * 3)) : Math.round(1.6 * (3 + wing));
+  const plain = PLAIN[roomKind(wing, room)] || PLAIN.normal;
+  let pay = 0;
+  for (const [last, x] of PAY_BOOKS) { pay = Math.max(pay, plain(Math.min(wing, last)) * x); if (wing <= last) break; }
+  return Math.round(pay);
 }
 export const firstClearBonus = (wing) => 30 + 10 * wing;
 

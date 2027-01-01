@@ -28,6 +28,7 @@ test('a kill makes the room louder (bigger is louder), and nothing in it is mone
 test('time, a hit and SHHH! make it quieter; a door does not', () => {
   const s = at(0.5);
   fade(s, 1); assert.ok(Math.abs(s.n - (0.5 - NOISE.fade)) < 1e-9);
+  const q = at(0.5); fade(q, 1, NOISE.calm); assert.ok(q.n < s.n, 'Night Shift settles faster');
   const before = s.n; startRoom(s, 30); assert.equal(s.n, before);
   onHit(s); assert.ok(Math.abs(s.n - before * NOISE.hitKeep) < 1e-9);
   const h = s.n; onShhh(s); assert.ok(Math.abs(s.n - h * NOISE.shhhKeep) < 1e-9 && s.shushes === 1);

@@ -83,7 +83,7 @@ test('door fines: Rare ×2, Break Room halved (rounded up, min 3), the others no
     assert.equal(doorReward(wing, room, 'rest'), Math.max(3, Math.ceil(base / 2)));
     for (const id of ['mystery', 'stacks', 'elite', 'author', null]) assert.equal(doorReward(wing, room, id), base);
   }
-  assert.equal(doorReward(1, 2, 'rest'), 3);   // base 4 -> 2 -> floor of 3
+  assert.equal(doorReward(1, 2, 'rest'), 4);   // half of 8
 });
 
 test('Mystery Shelf: deterministic, only unowned unbanned cursed books, otherwise a bonus perk', async () => {

@@ -231,7 +231,7 @@ function fanSection(Rm, bg) {
   });
 }
 const MOMENTS = [
-  ['toll 1', { phase: 'bell', t: 1, drop: 1, tolls: 1, tt: 0.28 }], ['toll 3, bank now', { phase: 'bell', t: 2.9, drop: 1, tolls: 3, tt: 0.2 }], ['steps out', { phase: 'enter', t: 0.4, morph: 0.7, tolls: 3 }], ['stare', { phase: 'stare', t: 0.5, share: 0.8 }], ['bluff, hand first', { phase: 'bluff', t: 0.2, share: 0.6 }], ['bluff', { phase: 'bluff', t: 0.6, share: 0.4 }], ['now', { phase: 'twitch', t: 0.14, r: 0 }],
+  ['toll 1', { phase: 'bell', t: 1, drop: 1, tolls: 1, tt: 0.28 }], ['toll 3', { phase: 'bell', t: 2.9, drop: 1, tolls: 3, tt: 0.2 }], ['steps out', { phase: 'enter', t: 0.4, morph: 0.7, tolls: 3 }], ['stare', { phase: 'stare', t: 0.5, share: 0.8 }], ['bluff, hand first', { phase: 'bluff', t: 0.2, share: 0.6 }], ['bluff', { phase: 'bluff', t: 0.6, share: 0.4 }], ['now', { phase: 'twitch', t: 0.14, r: 0 }],
   ['clean', { phase: 'clean', kind: 'clean', t: 0.33 }], ['bounty', { phase: 'clean', kind: 'clean', t: 1.2 }], ['too soon', { phase: 'early', kind: 'early', t: 0.72 }], ['too slow', { phase: 'late', kind: 'late', t: 0.18 }],
 ];
 function posesPage() {

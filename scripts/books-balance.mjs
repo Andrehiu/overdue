@@ -4,7 +4,7 @@
 // 2. Then --runs games per chapter from those saves: clear rate, the Night Editor's hits per minute, torn pages found.
 //   --dist=<folder> (another build, e.g. of an older commit)  --saves=<file> (write the campaigns' saves there, or reuse them)
 //   --measure=11,13 (measure only these; campaigns still play --wings in order) --loud=1 (Sunken Stacks: never SHHH!)
-//   --hunt=1 (hold SHHH! until a loud page drops)  --runs=40 --campaigns=8 --wings=1,2,4,7,10 --policy=rare --human=0 --jobs=4
+//   --runs=40 --campaigns=8 --wings=1,2,4,7,10 --policy=rare --human=0 --jobs=4
 //   --renos=max (books 3 on: every Renovation, no campaigns)  --style=quiet|loud|lure (The Horror)
 //   --json=<file> (with one --measure: every run's trace)
 //   --seed=100 (the first measured game's seed)
@@ -25,7 +25,7 @@ const ROOT = resolve(new URL('..', import.meta.url).pathname);
 const arg = (name, dflt) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? dflt;
 const RUNS = Number(arg('runs', 40)), CAMPAIGNS = Number(arg('campaigns', 8)), WINGS = arg('wings', '1,2,4,7,10').split(',').map(Number);
 const MEASURE = arg('measure', '') ? arg('measure', '').split(',').map(Number) : WINGS, LOUD = arg('loud', '0') === '1';
-const HUNT = arg('hunt', '0') === '1', POLICY = arg('policy', ''), STYLE = arg('style', 'quiet'), MAX_RENOS = arg('renos', '') === 'max', HUMAN = arg('human', '0') === '1', JOBS = Number(arg('jobs', Math.min(4, cpus().length))), TRIES = 6;
+const POLICY = arg('policy', ''), STYLE = arg('style', 'quiet'), MAX_RENOS = arg('renos', '') === 'max', HUMAN = arg('human', '0') === '1', JOBS = Number(arg('jobs', Math.min(4, cpus().length))), TRIES = 6;
 
 const DIST = resolve(ROOT, arg('dist', 'dist')), SAVES = arg('saves', '');
 if (!process.argv.some((a) => a.startsWith('--dist='))) execSync('npm run build --silent', { cwd: ROOT, stdio: 'pipe' });
@@ -52,13 +52,13 @@ async function fresh() {
 
 const play = async (wing, progress, seed) => {
   const page = await fresh();
-  const out = await page.evaluate(async ({ wing, progress, seed, policy, human, hunt, loud, style }) => {
+  const out = await page.evaluate(async ({ wing, progress, seed, policy, human, loud, style }) => {
     const m = await import('/__bot/balance-bot.mjs');
     window.__reseed((seed * 2654435761) >>> 0);
     window.__overdue.game.time = 0;
-    const r = m.playRun(window.__overdue, { wing, policy, progress, human, hunt, loud, style });
+    const r = m.playRun(window.__overdue, { wing, policy, progress, human, loud, style });
     return { quiet: r.quiet, duels: r.duels, outcome: r.outcome, killer: r.record?.killer, room: r.room, errors: r.errors, taken: r.metrics?.taken || {}, bossSecs: r.bossSecs, pageSeen: r.pageSeen, pageFound: r.pageFound, warns: r.warns, wet: r.wet, frames: r.frames, trace: r.trace, time: window.__overdue.game.time, after: window.__overdue.progress };
-  }, { wing, progress, seed, policy: POLICY || (wing > 18 ? 'mixed' : 'rare'), human: HUMAN, hunt: HUNT, loud: LOUD, style: STYLE });
+  }, { wing, progress, seed, policy: POLICY || (wing > 18 ? 'mixed' : 'rare'), human: HUMAN, loud: LOUD, style: STYLE });
   await page.context().close();
   return out;
 };

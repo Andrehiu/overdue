@@ -5,7 +5,7 @@
 // `au` is the state the art reads (`e.au`): { kind, move: 'idle'|'tell'|'act'|'rest', k: 0..1 of that move, t: seconds in it,
 //   marks: [{ type, x, y, r | x2, y2, w, k }], under (true = can't be hit), stun: 0..1 }. Everything that can hurt is in `marks`.
 // An attack is running while au.move !== 'idle'; it ends by calling calm(au).
-// `c` (context, built by the glue): { x, y, r (the boss), W, H, player: { x, y, r }, rng, tier 0..3, noise 0..3 (Quiet..Riot), phase 2|3,
+// `c` (context, built by the glue): { x, y, r (the boss), W, H, player: { x, y, r }, rng, tier 0..3, phase 2|3,
 //   solid(x, y) shelf, blocked(x, y) shelf or water, wet(x, y) flooded floor, books (the player's flying books) }
 // Events: { type: 'hit', x, y } · { type: 'pages', x, y, angles, speed } · { type: 'move', x, y } · { type: 'sound', id }
 //   · { type: 'burst', x, y } (splash/thud particles) · anything else goes to the glue's `on(e, event)`.

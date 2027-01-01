@@ -134,7 +134,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/newplayer.js` | 90 | New-player help (v1.13.0): which menus a player has earned, and the scripted first room. Pure module (no DOM), unit-tested. |
 | `src/night-editor.js` | 185 | The Night Editor, rules only: the boss of chapter 5 of The Night Shift. An owl asleep at a desk that wakes by itself, once per phase. |
 | `src/noise-tide.js` | 116 | The tide of The Sunken Stacks (book 2), driven by noise: one water level, 0..3, for the whole room. Loud play raises it higher and sooner, |
-| `src/noise.js` | 32 | Loudness (story only): kills make a room louder, time, a hit and SHHH! make it quieter. Nothing shows it and it costs or pays nothing by |
+| `src/noise.js` | 33 | Loudness (story only): kills make a room louder, time, a hit and SHHH! make it quieter. Nothing shows it and it costs or pays nothing by |
 | `src/page-pics.js` | 19 | The pictures on "How this book works" (src/page-screen.js): two real rooms per book, left and right page. 640 x 474 WebP, inline so the game stays one file and works offline. |
 | `src/page-screen.js` | 54 | The screen "How this book works" (#bookpage): two pages of the open book. Which room opens with it: src/book-pages.js (pure). |
 | `src/palette.js` | 69 | Projectile colours. Pure module (no DOM), unit-tested. |
@@ -163,7 +163,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `src/stopped.js` | 15 | What stopped you, by its shown name, for the end screen. `src` is the id of the last heart's source (game.lastHit). Pure; nothing is saved. |
 | `src/story-end.js` | 12 | The last scene of the story, one step at a time (pure, test/story-end.test.js). The room behind it is over: whatever arrives late (a blot |
 | `src/story-lines.js` | 55 | 2.1.0, part 1: the story's lines for places that already exist (docs/plans/story.md has them; use them as written). Pure. |
-| `src/story.js` | 350 | Story mode: handmade library wings (7 rooms each in Act I, 9 in Act II), unlocked in order. Pure module (no DOM) so it is unit-tested. |
+| `src/story.js` | 354 | Story mode: handmade library wings (7 rooms each in Act I, 9 in Act II), unlocked in order. Pure module (no DOM) so it is unit-tested. |
 | `src/themes.js` | 71 | Act themes (v1.16.0): one object per act, read by buildBackground() and the lamp glow in main.js. |
 | `src/tide.js` | 55 | Rising tide (v1.30.0, wing 17 "The Floodgates"): every TIDE.period seconds the water creeps over the stone next to it. |
 | `src/title-shelf-live.js` | 64 | Puts the title's bookshelf (src/art/title-shelf.js) on the screen: one canvas behind the title's words, painted once when the title |
@@ -346,7 +346,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/night-editor-rules.test.js` | 124 | The Night Editor's rules (src/night-editor.js). The art has its own test (night-editor.test.js). |
 | `test/night-editor.test.js` | 41 | The Night Editor art (src/art/night-editor.js): every draw function runs for every state on a stub canvas, and stays inside its draw budget. |
 | `test/noise-tide.test.js` | 105 |  |
-| `test/noise.test.js` | 61 | Loudness (src/noise.js): pure rules, no DOM. Nothing shows it; the books' rules and the music read it. |
+| `test/noise.test.js` | 62 | Loudness (src/noise.js): pure rules, no DOM. Nothing shows it; the books' rules and the music read it. |
 | `test/old-saves-v131.test.js` | 56 | Saves and a backup code made by the real v1.31.0 game (test/fixtures/saves/v131-*: made-up play, no personal data), loaded by |
 | `test/owned-bias.test.js` | 34 | v1.27.1 Masterwork reach: owned perks below max are offered more often. Pure rules, no DOM. |
 | `test/pen-dodge.test.js` | 50 | The Fastest Pen can always be dodged on foot: every attack, from anywhere round him. The player reacts 0.4 s after the warning and only |
@@ -379,7 +379,7 @@ Line numbers are `name:line`. `npm test` fails if this file is stale; run `npm r
 | `test/stopped.test.js` | 17 |  |
 | `test/story-end.test.js` | 22 | The last scene must end whatever is still on its way when The Ghostwriter falls (src/story-end.js). |
 | `test/story-lines.test.js` | 45 |  |
-| `test/story-meta.test.js` | 462 | Story wings (C) + late-fee Renovations (A): pure rules, no DOM. |
+| `test/story-meta.test.js` | 465 | Story wings (C) + late-fee Renovations (A): pure rules, no DOM. |
 | `test/sunken-play.test.js` | 60 | The Sunken Stacks in play (books stage 5): the tide in every room of its five main chapters, on phone, tall and iPad screens. |
 | `test/tide.test.js` | 87 | v1.30.0: wing 17's rising tide (pure schedule + flood mask) and wing 18's hull room shape. |
 | `test/title-shelf.test.js` | 32 | The title's bookshelf (src/art/title-shelf.js): every book has a place, nothing stands behind the buttons, the touches stay quiet. |
@@ -811,7 +811,7 @@ TIDE:11 · chapterCfg:24 · N4:25 · tideDepth:32 · newNoiseTide:75 · artRoom:
 
 ## src/noise.js
 
-NOISE:5 · newNoise:15 · tierIndex:17 · startRoom:20 · onKill:23 · fade:29 · onHit:30 · onShhh:31
+NOISE:5 · newNoise:16 · tierIndex:18 · startRoom:21 · onKill:24 · fade:30 · onHit:31 · onShhh:32
 
 ## src/page-pics.js
 
@@ -931,7 +931,7 @@ CUT:5 · PAGE_LINES:13 · LOST_BEFORE:25 · LOST_AFTER:32 · isStoryFlag:39 · r
 
 ## src/story.js
 
-chapterCache:31 · chapterFor:33 · roomsIn:43 · eliteRoom:44 · bossRoom:45 · curveRoom:46 · SURVIVE_CHUNKS:54 · SURVIVE_ROOMS:55 · roomGoal:57 · SPECIAL_ROOMS:61 · specialRoom:62 · specialTier:64 · everyRoom:75 · WINGS:76 · NEW_BOOKS:143 · addBook:144 · actOf:154 · roomKind:157 · capTier:171 · wingBudget:172 · wingHp:173 · paceTier:178 · rawGap:184 · easeGap:188 · difficulty:189 · threat:220 · mix:224 · eliteOf:227 · ownPace:234 · composeRoom:237 · composeExtra:270 · layoutSeed:276 · forcedRoom:278 · openShape:281 · roomShape:287 · roomReward:299 · firstClearBonus:304 · FAMILY_PERKS:311 · BOSS_FAMILY:316 · ROOM_FAMILY:329 · SOURCE_FAMILY:330 · bossFamilyMult:332 · bookGain:336 · familyMult:344
+chapterCache:31 · chapterFor:33 · roomsIn:43 · eliteRoom:44 · bossRoom:45 · curveRoom:46 · SURVIVE_CHUNKS:54 · SURVIVE_ROOMS:55 · roomGoal:57 · SPECIAL_ROOMS:61 · specialRoom:62 · specialTier:64 · everyRoom:75 · WINGS:76 · NEW_BOOKS:143 · addBook:144 · actOf:154 · roomKind:157 · capTier:171 · wingBudget:172 · wingHp:173 · paceTier:178 · rawGap:184 · easeGap:188 · difficulty:189 · threat:220 · mix:224 · eliteOf:227 · ownPace:234 · composeRoom:237 · composeExtra:270 · layoutSeed:276 · forcedRoom:278 · openShape:281 · roomShape:287 · PAY_BOOKS:299 · PLAIN:300 · roomReward:302 · firstClearBonus:308 · FAMILY_PERKS:315 · BOSS_FAMILY:320 · ROOM_FAMILY:333 · SOURCE_FAMILY:334 · bossFamilyMult:336 · bookGain:340 · familyMult:348
 
 ## src/themes.js
 
@@ -2305,9 +2305,9 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 - 14: the four steps the books count in: 0, 0.3, 0.6, 0.88
 - 18: a kill makes the room louder (bigger is louder), and nothing in it is money
 - 28: time, a hit and SHHH! make it quieter; a door does not
-- 37: SHHH! is one recharge timer: 8 s, longer with Returns Cart, a third with Loud Reader, and no text asks for noise
-- 43: endless keeps its 8 s SHHH! and its waves; the extra monsters of a special room use their own rng
-- 53: run log: the SHHH! count is an optional field, and records with the old bonus still decode
+- 38: SHHH! is one recharge timer: 8 s, longer with Returns Cart, a third with Loud Reader, and no text asks for noise
+- 44: endless keeps its 8 s SHHH! and its waves; the extra monsters of a special room use their own rng
+- 54: run log: the SHHH! count is an optional field, and records with the old bonus still decode
 
 ## test/old-saves-v131.test.js
 
@@ -2564,22 +2564,22 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 - 180: roomGoal: never room 1, the elite or the boss room; capped per wing; deterministic; most wings have one
 - 197: a Survive room is never easier than the same room played plain, and its spawns fill the whole timer
 - 220: Survive rooms build up: every spawn lands well before the buzzer and the budget arrives in a rising crescendo
-- 243: fines: a full 7-room wing pays within 10% of the old 10-room wing, elite and boss stay the biggest
-- 253: fines: an Act II wing keeps Act II\
-- 264: an old 10-room save loads safely: best clamps to 7, wing 1 stays cleared, wing 2 stays unlocked
-- 271: composeWave without story options is unchanged (endless runs stay reproducible)
-- 281: story layouts are fixed per room and every room is connected
-- 296: Renovation costs rise with level and every stat stays finite at max
-- 311: Renovation cards show now -> next, "Now: none" at level 0 and "Maxed" at the top (v1.16.3)
-- 329: buying spends fines, refuses when broke or maxed
-- 341: runs bank fines, unlock the next wing once, and saves repair themselves
-- 367: a lost wing-1 run that dies in the room after the elite room still affords the cheapest Renovation
-- 376: every wing has room shapes; elite and boss rooms are open; shapes do not repeat back to back
-- 395: even the worst door route (cheapest door every time) still affords the cheapest Renovation by the room after the elite room
-- 420: every wing has an intro, taunt and cleared line, each 1-80 characters
-- 427: saves: an Act II best of 7 (the 1.16.0 boss) stays cleared with wing 12 unlocked; best clamps per wing (7 in Act I, 9 in Act II)
-- 444: v1.28.1 late ramp: wings 1-2 HP unchanged, wing 7+ HP higher than v1.28.0
-- 454: chapter 1 has an early scare: room 3 always holds an elite, room 1 never
+- 243: fines: a full 7-room wing pays within 10% of the old 10-room wing plus the 20% its noise bonus paid until 2.2.2, elite and boss stay the biggest
+- 253: fines: every room pays at least the plain formula, no chapter pays less than the one before it; elite and boss stay the biggest
+- 267: an old 10-room save loads safely: best clamps to 7, wing 1 stays cleared, wing 2 stays unlocked
+- 274: composeWave without story options is unchanged (endless runs stay reproducible)
+- 284: story layouts are fixed per room and every room is connected
+- 299: Renovation costs rise with level and every stat stays finite at max
+- 314: Renovation cards show now -> next, "Now: none" at level 0 and "Maxed" at the top (v1.16.3)
+- 332: buying spends fines, refuses when broke or maxed
+- 344: runs bank fines, unlock the next wing once, and saves repair themselves
+- 370: a lost wing-1 run that dies in the room after the elite room still affords the cheapest Renovation
+- 379: every wing has room shapes; elite and boss rooms are open; shapes do not repeat back to back
+- 398: even the worst door route (cheapest door every time) still affords the cheapest Renovation by the room after the elite room
+- 423: every wing has an intro, taunt and cleared line, each 1-80 characters
+- 430: saves: an Act II best of 7 (the 1.16.0 boss) stays cleared with wing 12 unlocked; best clamps per wing (7 in Act I, 9 in Act II)
+- 447: v1.28.1 late ramp: wings 1-2 HP unchanged, wing 7+ HP higher than v1.28.0
+- 457: chapter 1 has an early scare: room 3 always holds an elite, room 1 never
 
 ## test/sunken-play.test.js
 
@@ -2604,7 +2604,7 @@ newAu:13 · enter:15 · tick:17 · calm:19 · caught:22 · onLane:24 · inRoom:2
 - 10: every page sits in a main chapter and opens a lost chapter of the same book, once
 - 19: no hunt in endless, lost or unlisted chapters, room 1, a boss room, or once it is owned
 - 25: streak: the first time the kill streak reaches 15
-- 35: unhit: 20 s in a row without a hit while monsters are alive; a hit starts it again, an empty room does not count
+- 35: unhit: 15 s in a row without a hit while monsters are alive; a hit starts it again, an empty room does not count
 - 46: it lands on reachable open floor 100 to 220 px from the player
 - 57: the Pause screen gives the clue only where a page can still drop
 

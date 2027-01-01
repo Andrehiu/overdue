@@ -32,7 +32,7 @@ test('streak: the first time the kill streak reaches 15', () => {
   assert.equal(T.huntProgress(h, 20), null);
 });
 
-test('unhit: 20 s in a row without a hit while monsters are alive; a hit starts it again, an empty room does not count', () => {
+test('unhit: 15 s in a row without a hit while monsters are alive; a hit starts it again, an empty room does not count', () => {
   const h = T.newHunt({ story: true, wing: 2, room: 3 }), n = T.UNHIT_S;
   for (let i = 0; i < n - 1; i++) assert.equal(T.stepHunt(h, 1, calm), false);
   assert.equal(T.huntProgress(h).now, n - 1);
@@ -57,6 +57,6 @@ test('it lands on reachable open floor 100 to 220 px from the player', () => {
 test('the Pause screen gives the clue only where a page can still drop', async () => {
   const { pauseClue } = await import('../src/torn-pages.js');
   assert.match(pauseClue({ wing: 1, room: 2, boss: false, owned: [] }), /Reach a 15 streak/);
-  assert.match(pauseClue({ wing: 2, room: 3, boss: false, owned: [] }), /Go 20 s without a hit/);
+  assert.match(pauseClue({ wing: 2, room: 3, boss: false, owned: [] }), /Go 15 s without a hit/);
   for (const where of [{ wing: 1, room: 1 }, { wing: 1, room: 9, boss: true }, { wing: 1, room: 2, owned: [3] }, { wing: 3, room: 2 }]) assert.equal(pauseClue({ owned: [], ...where }), '', JSON.stringify(where));
 });

@@ -36,7 +36,7 @@ test('open book: rows, best result, lost chapters and the starting selection', (
   assert.deepEqual(b.chapters.map((c) => c.state), ['cleared', 'new', 'locked', 'locked', 'locked']);
   assert.equal(b.chapters[1].best, 'Room 4/7'); assert.equal(b.chapters[0].best, undefined);
   assert.equal(b.lost.every((l) => !l.found), true); assert.equal(b.hint, undefined);
-  assert.deepEqual(M.bookModel(p, 'nightshift', 'l1').hint, ['Hidden in chapter 2.', 'Go 20 s without a hit there.']);
+  assert.deepEqual(M.bookModel(p, 'nightshift', 'l1').hint, ['Hidden in chapter 2.', 'Go 15 s without a hit there.']);
   assert.equal(M.selFor(P({ cleared: range(1, 10) }), 'nightshift'), 'c4', 'a finished book offers its last chapter');
   assert.equal(M.selFor(p, 'nightshift', 1), 'c0', 'a named wing wins');
 });

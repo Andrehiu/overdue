@@ -240,24 +240,27 @@ test('Survive rooms build up: every spawn lands well before the buzzer and the b
   assert.ok(rooms >= 7);
 });
 
-test('fines: a full 7-room wing pays within 10% of the old 10-room wing, elite and boss stay the biggest', async () => {
+test('fines: a full 7-room wing pays within 10% of the old 10-room wing plus the 20% its noise bonus paid until 2.2.2, elite and boss stay the biggest', async () => {
   const { roomReward, ROOMS_PER_WING, ELITE_ROOM, BOSS_ROOM } = await load('story');
   for (let w = 1; w <= 10; w++) {
-    const old = 8 * (3 + w) + (10 + 3 * w) + (25 + 8 * w);
+    const old = 1.2 * (8 * (3 + w) + (10 + 3 * w) + (25 + 8 * w));
     let now = 0; for (let r = 1; r <= ROOMS_PER_WING; r++) now += roomReward(w, r);
     assert.ok(Math.abs(now - old) / old <= 0.1, `wing ${w}: ${now} vs old ${old}`);
     assert.ok(roomReward(w, BOSS_ROOM) > roomReward(w, ELITE_ROOM) && roomReward(w, ELITE_ROOM) > roomReward(w, 1));
   }
 });
 
-test('fines: an Act II wing keeps Act II\'s per-room pay (9 rooms pay ~9/7 of the 7-room formula); elite and boss stay the biggest', async () => {
+test('fines: every room pays at least the plain formula, no chapter pays less than the one before it; elite and boss stay the biggest', async () => {
   const { roomReward, roomKind } = await load('story');
-  for (const w of [11, 12]) {
-    const plain = Math.round(1.6 * (3 + w)), elite = Math.round(1.25 * (10 + w * 3)), boss = Math.round(0.9 * (25 + w * 8));
-    let total = 0;
-    for (let r = 1; r <= 9; r++) { total += roomReward(w, r); assert.equal(roomReward(w, r), roomKind(w, r) === 'boss' ? boss : roomKind(w, r) === 'elite' ? elite : plain); }
-    assert.equal(total, 7 * plain + elite + boss);
-    assert.ok(roomReward(w, 9) > roomReward(w, 5) && roomReward(w, 5) > roomReward(w, 1));
+  for (let w = 1; w <= 43; w++) {
+    const last = w <= 10 ? 7 : 9;
+    for (let r = 1; r <= last; r++) {
+      const kind = roomKind(w, r), plain = kind === 'boss' ? 0.9 * (25 + w * 8) : kind === 'elite' ? 1.25 * (10 + w * 3) : 1.6 * (3 + w), x = roomReward(w, r) / plain;
+      assert.ok(x > 0.98 && x < 1.27, `wing ${w} room ${r}: x${x.toFixed(2)}`);
+      if (w > 1 && w !== 11) assert.ok(roomReward(w, r) >= roomReward(w - 1, r), `wing ${w} room ${r} pays less than the chapter before`);
+    }
+    const elite = [2, 3, 4, 5, 6].find((r) => roomKind(w, r) === 'elite');
+    assert.ok(roomReward(w, last) > roomReward(w, elite) && roomReward(w, elite) > roomReward(w, 1));
   }
 });
 

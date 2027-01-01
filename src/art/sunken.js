@@ -31,7 +31,7 @@
 //   | drawTide(ctx, tide, s, env)        floor decal: after the background, before pickups, enemies and pages, so the water never covers them
 //   | drawWade(ctx, { x, y, r }, level, env)   straight after any figure standing on a wet cell: the water line round its feet (y = hitbox centre)
 //   | drawTideTell(ctx, tide, s, env)    AFTER renderLights(): the edge line, and arrows that point out (rising) or back in (falling)
-//   | drawWaterBar(ctx, x, y, w, s)     HUD, right under the noise bar: a drop left of x and three parts, w wide, 11 high
+//   | drawWaterBar(ctx, x, y, w, s)     HUD, at the left under the coins: a drop left of x and three parts, w wide, 11 high
 //
 // COIN, EEL, BOAT   drawCoin / drawEel / drawBoat(ctx, e, env), same e as today's drawEnemy() (t, vs, size, stun, elite, flash, shootT; eel: ph, phT, fired, upLen; boat: dropT, dropFlash).
 //   They place themselves at e.x, e.y and wear the elite outline and crown; env.playing as today. The edition badge stays with the caller.
