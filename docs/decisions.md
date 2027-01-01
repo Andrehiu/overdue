@@ -300,4 +300,12 @@ Most consequential first: hard to undo or touches saves and balance, then what e
 | 194 | Look: perk cards and the trapped librarian show the new size too | None | They should match the room |
 | 195 | Look: the pale ground ring at the feet stays | Remove it (tried) | It helps you find yourself |
 | 196 | Look: on the Deputy the hat hides most perks | None | As before, but nothing shows beside it any more |
-| 197 | Logic: torn pages come out at a 15 streak (5) or after 20 s without a hit (3) | None | Noise is going; both can be seen while playing |
+| 197 | Logic: torn pages come out at a 15 streak (5) or after 15 s without a hit (3) | 20 s: the page came out less often than today (chapter 13: 20 of 30 visits instead of 30) | Noise is going; both can be seen while playing |
+| 198 | Logic: noise stays only as a book's own rule (water, vines, gears, floor) | Remove it everywhere; keep the bar | The owner's choice A |
+| 199 | Logic: SHHH! is a plain attack every 8 s and no longer turns enemy pages into your books at Riot | None | Nothing else needed the bar |
+| 200 | Money: room pay up (Night Shift +20%, Horror +12%, Clockwork and Unwritten +8%, Sunken +4%) | None | Fines per room stay as they were (+1.9%); someone who often banked at Riot can earn less |
+| 201 | Logic: Western duels have a fixed step per chapter; chapter 4 lets you call one duel per room | Chapter 4 one step harder | Harder cost clears (15 to 10 of 90) |
+| 202 | Logic: losing a duel no longer makes the room louder; duel coins are paid at once | None | There is no bonus to lose any more |
+| 203 | Logic: the Night Editor wakes after 6 s, later 2.5 s, and pays no noise bonus | None | No noise in The Night Shift |
+| 204 | Logic: the Deputy's own small duel always uses the easiest step | None | It used to follow the noise |
+| 205 | Logic: a waiting shift from 2.2.2 gets its unbanked bonus once | None | Nobody loses coins |
